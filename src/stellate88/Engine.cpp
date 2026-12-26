@@ -685,8 +685,17 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     // note (the new pluck's finger damps it: the old note's own note off, the finger landing over a few ms) unless it
     // slurs on it: the old note still held, the new one not struck with it (30 ms) and within five frets (a hammer-on
     // or a pull-off: the string re-stopped, no new pluck), or a slide (the pattern's slide, or a glide: the hand moves
-    // along the string). Notes on other strings ring on over each other
-    int carryFrom = -1, carryOp = -1;
+    // along the string). Notes on other strings ring on over each other.
+    // A glide is for one line. With other strings held it is a chord, or a line over one: a note there is plucked, and does
+    // not drag a string of the chord along to it (unless the pattern says slide)
+    // A note that set off from the line's last, and another struck with it: a chord after all. It is simply there, before it has
+    // gone anywhere, and so is this one
+    bool chordAfterAll = false;
+    if (TrackRt& r = trk[size_t(t)]; tr.mode == MODE_POLY && P.glideMode == GM_LEGATO && !slide && r.slid >= 0 && sampleClock + uint64_t(std::max(0, blockPos)) - r.slidAt <= uint64_t(0.03 * sr)) {
+        Voice& w = vs[r.slid];
+        if (w.on && w.note != note) { chordAfterAll = true; w.pitch = w.pitchTarget; w.move = {}; }
+    }
+    int carryFrom = -1, carryOp = -1, fingers = 0; // (fingers: the strings held as the note comes, before it takes one of them)
     float neck = -1;
     if (tr.mode == MODE_POLY && !paraOn(tr)) {
         const int gk = soloPlucked(P);
@@ -698,6 +707,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
             const TrackRt& rt0 = trk[size_t(t)];
             const uint64_t now0 = sampleClock + uint64_t(std::max(0, blockPos));
             const bool apart0 = now0 - rt0.lastStartAt > uint64_t(0.03 * sr);
+            for (int i = 0; i < numVoices; ++i) fingers += vs[i].on && vs[i].held && !vs[i].over && vs[i].pad < 0;
             // For a chord, find a reachable free course before damping a
             // finger already down. Keep normal hammer-ons and slides intact.
             if (P.player>0 && !apart0 && !slide && profile.frets>0) {
@@ -731,7 +741,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
                 guitar::lastPlace(w.ops[gk].pl.buf, ws, wf);
                 if (ws != pl.string) continue;
                 const bool near = std::abs(pl.fret - wf) <= 5 && pl.fret >= 0 && wf >= 0;
-                const bool slur = (w.held && apart0 && near) || (slide && near);
+                const bool slur = near && (slide || (w.held && apart0 && (P.glide <= 0 || (fingers <= 1 && !rt0.inChord && !chordAfterAll))));
                 if (slur && w.note != note) { retarget(w, note, vel, P, flags, slide || P.glide > 0); return i; }
                 static_assert(sizeof guitarWas == sizeof(float) * kind::memLen, "the whole of an operator's memory");
                 if (carryFrom < 0) { carryFrom = i; std::memcpy(guitarWas, w.ops[gk].pl.buf, sizeof guitarWas); } // (the string as it stood)
@@ -808,7 +818,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     const Voice* lv = rt.lastVoice >= 0 && rt.lastVoice != vi ? &vs[rt.lastVoice] : nullptr;
     int othersHeld = 0;
     for (int i = 0; i < numVoices; ++i) othersHeld += i != vi && i != rt.lastVoice && vs[i].on && vs[i].held;
-    const bool lineHeld = lv != nullptr && lv->on && lv->held && lv->note == int(rt.lastPitch) && othersHeld == 0; // one line, played legato
+    const bool lineHeld = lv != nullptr && lv->on && lv->held && lv->note == int(rt.lastPitch) && othersHeld == 0 && fingers <= 1 && !rt.inChord && !chordAfterAll; // one line, played legato
     const bool glides = P.glide > 0 || P.drv.porta > 0; // (a driver's portamento glides as a glide time does)
     const bool glide = rt.lastPitch >= 0 && apart && (P.glideMode == GM_ALWAYS ? glides : P.glideMode == GM_SLIDE ? slide : lineHeld && glides);
     if (ready >= 0) { if (glide) vs[vi].pitch = reached; vs[vi].nstack = 0; strikeAgain(vs[vi], note, vel, P, flags, glide); return vi; }

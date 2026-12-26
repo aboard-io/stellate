@@ -804,7 +804,7 @@ bool Studio::gmProgram(int t, int p, bool publishNow) {
     Json* tracks = doc.find("tracks");
     if (!cardIn("GM") || tracks == nullptr || t < 0 || size_t(t) >= tracks->size() || p < 0 || p > 128) return false;
     Json& tr = tracks->at(size_t(t));
-    const int mode_ = tr["mode_"].integer(0);
+    const int mode_ = tr["mode"].integer(0);
     if (mode_ == 3 || mode_ == 4) return false; // (a DRUMS track's pads and an AUDIO track's clips are not a program's)
     Json pa = gmPatch(p, tr["patch"]);
     if (!pa.isObject()) return false;
