@@ -456,7 +456,9 @@ Json smartMix(const Song& s, const Json& doc, const Json& opts) {
         return tgt[std::clamp(role, 0, ROLE_COUNT - 1)] - (!behind[size_t(t)] ? 0.0 : role == ROLE_VOICE ? CHOIR_BACK_DB : LEAD_BACK_DB);
     };
     // (opts.raise: dB over its place for a part that would be lost there: SmartClear.h)
-    auto offsetOf = [&](int t) { return placeOf(t) + std::clamp(opts["raise"][size_t(t)].num(0), 0.0, 3.0); };
+    // (opts.words {t, db}: where the words of the one who sings them are followed, from her place: SmartClear.h)
+    const Json& words = opts["words"];
+    auto offsetOf = [&](int t) { return placeOf(t) + std::clamp(opts["raise"][size_t(t)].num(0), 0.0, 3.0) + (words["t"].integer(-1) == t ? words["db"].num(0) : 0); };
     const auto on = [&](const char* k) { return !(opts[k].isNumber() && opts[k].num() == 0); };
     Json ops = Json::array();
     std::vector<Json> perTrack(size_t(s.nTracks), Json::object());

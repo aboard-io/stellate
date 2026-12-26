@@ -397,7 +397,7 @@ C.defs('audio', [
       let e = 0; for (const q of clips(c)) e = Math.max(e, (q.at || 0) + A.clipSteps(q, c.s.bpm || 120));
       const cl = { media: id, at: Math.ceil(e / 16 - 1e-9) * 16, from: 0, len: 0, loops: 1, fadeIn: 0, fadeOut: 0, gain: 0, lock: 1, bpm: c.s.bpm || 120 };
       ast().clip = clips(c).length; ast().sel = null; Host.say(g.group + ' on tape, bar ' + (cl.at / 16 + 1));
-      return [O.set(['tracks', c.t, 'clips'], clips(c).concat([cl]))];
+      return window.S88Cells.fitted(c.s, [O.set(['tracks', c.t, 'clips'], clips(c).concat([cl]))], Host.say);
     } },
   { id: 'audio.split', needs: c => tapeNeeds(c) || (cutAt(c) >= 0 ? null : ['audio.select', { from: Math.floor((span(chosen(c))[0] + span(chosen(c))[1]) / 2), to: span(chosen(c))[1] }]), args: { k: 'int?', at: 'int?' }, label: 'CUT THE TAPE HERE', short: 'CUT HERE', icon: 'del',
     when: (c, a) => isAudio(c) && cutAt(c, a) >= 0 && clips(c).length < 256 && (clips(c)[clipK(c, a)].loops || 1) === 1, whyNot: () => 'Select from where the cut goes, inside the clip, or drag in from its edge', tip: 'Cut the clip in two where the selection starts. Nothing moves', gen: () => ({}),
@@ -418,7 +418,7 @@ C.defs('audio', [
       a.fadeOut = n; b.fadeIn = Math.round(ms * rb / 1000);
       if (x.back) a.at = Math.max(0, (b.at || 0) - steps); else b.at = Math.max(0, (a.at || 0) + steps);
       ast().clip = k; Host.say('Spliced, ' + Math.round(ms) + ' ms across the join');
-      return [O.set(['tracks', c.t, 'clips'], l)];
+      return window.S88Cells.fitted(c.s, [O.set(['tracks', c.t, 'clips'], l)], Host.say);
     } },
   { id: 'audio.angle', needs: tapeNeeds, args: { value: 'num' }, label: 'THE SPLICE\'S ANGLE', short: 'ANGLE', noIcon: 'a field', tip: 'How long a splice takes to cross from one clip to the next, in ms', get: () => ast().angle,
     gen: (c, r) => ({ value: rnd(r, 200) }), run: (c, a) => { ast().angle = Math.max(0, Math.min(500, Math.round(+a.value || 0))); } },

@@ -48,7 +48,7 @@ To open a studio:
 
 To leave, click the cross at the top right, or press Escape. Your own song has not changed.
 
-On [the map of the library](library.md#the-map-of-the-library), the studios stand in the box **Studios**.
+On [the map](library.md#the-library-on-the-map), the studios stand under the song, in the row **Studios**.
 
 ## Doing a lesson
 

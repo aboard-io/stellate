@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const Host = window.S88Host;
-const M = window.S88, A = window.S88App, U = window.S88State.U, C = window.S88C, O = window.S88Ops, H = window.S88Chords, D = window.S88D, L = window.S88L;
+const M = window.S88, A = window.S88App, U = window.S88State.U, C = window.S88C, O = window.S88Ops, E = window.S88Edits, H = window.S88Chords, D = window.S88D, L = window.S88L;
 const clamp = Host.clamp;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 
@@ -456,8 +456,9 @@ C.defs('global', [
       PS(c.s).forEach((pr, p) => { ops.push(O.set(CP(p), pr.chords.map(ch => H.modulateChord(ch, from, to)))); if (pr.home) ops.push(O.set(['progs', p, 'home'], H.modulateChord(pr.home, from, to))); });
       const move = (/** @type {Note[]} */ ns) => ns.map(n => Object.assign({}, n, { n: clamp(H.modulateNote(n.n, from, to), 0, 127) }));
       c.s.tracks.forEach((tr, t) => { if (tr.mode === 3 || (tr.mode === 4 && (tr.clips || []).length)) return; tr.patterns.forEach((pt, k) => {
-        if (pt.notes.length) ops.push(O.set(['tracks', t, 'patterns', k, 'notes'], move(pt.notes)));
-        (pt.subs || []).forEach((sb, j) => ops.push(O.set(['tracks', t, 'patterns', k, 'subs', j, 'vars'], sb.vars.map(v => Object.assign({}, v, { notes: move(v.notes) }))))); }); });
+        E.musics(pt).forEach(({ at, q }) => { const T = ['tracks', t, 'patterns', k, ...at];
+          if (q.notes.length) ops.push(O.set(T.concat('notes'), move(q.notes)));
+          (q.subs || []).forEach((/** @type {Sub} */ sb, /** @type {number} */ j) => ops.push(O.set(T.concat('subs', j, 'vars'), sb.vars.map(v => Object.assign({}, v, { notes: move(v.notes) }))))); }); }); });
       Host.say('The song is in ' + M.NOTE_NAMES[to.key] + ' ' + to.scale.toLowerCase() + '. Its chords and notes went with it');
       return sync(c.s, ops); } },
   { id: 'prog.transpose', args: { d: 'int', p: 'int' }, label: 'TRANSPOSE THE SEQUENCE', icon: (c, a) => a.d < 0 ? 'down' : 'up', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length > 0, tip: (c, a) => 'Every chord of the sequence a step ' + (a.d < 0 ? 'down' : 'up') + '', gen: (c, r) => Object.assign(progArgs(c, r), { d: r() < 0.5 ? -1 : 1 }),

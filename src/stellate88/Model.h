@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "SingerPhrase.h"
 #include "ScorePlayer.h"
 #include "BowedModels.h"
 #include "Tracks.h"
@@ -335,6 +336,9 @@ struct Op {
     // "singCoarse", "singFine"), not SAMPLE's coarse and the oscillators' fine: an operator made a VOICE keeps those, and an
     // older song's singer must sing where it did
     float singCoarse = 0, singFine = 0;
+    // THE SINGER's phrasing (SingerPhrase.h): how much, 0..100, and as whom: 0 SONG, 1 FOLK, 2 PATTER, 3 POPULAR
+    float phrasing = 80;
+    int phraseAs = 1;
     // STYLE (JSON "style", Speech.h SingStyle): how the singer sings, CLASSICAL, POP or one of POP's sub-styles
     // (docs/VOICE-POP.md); missing, an older song's singer sings CLASSICAL, as the first fits had it
     int vstyle = 0;
@@ -367,6 +371,13 @@ struct Op {
     int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
     int out = 0;          // 0 = parent track strip, 1..numGroups = split directly to Submix Chip SUB 1–4
 };
+inline bool isSinger(const Op& o) { return o.type == OP_VOICE && o.engine == 6; } // (THE SINGER, SE_SINGER: SingerTrack.cpp)
+// The operator THE SINGER's one line sings: the first that asks for her and for nobody beside her. Any other (a choir, a
+// second SINGER in the patch) is SUNG's
+template <class P> const Op* singerOf(const P& p) {
+    for (const Op& o : p.ops) if (isSinger(o) && o.choir <= 1 && o.seng[0] < 0) return &o;
+    return nullptr;
+}
 inline bool isSingingOp(const Op& o) { return o.type == OP_VOICE || (o.type == OP_BUILT && o.builtVoxMask != 0); }
 // what a new operator of a type starts with, over Op's defaults (pos, wave and so on)
 void applyTypeDefaults(Op& o, int type);
@@ -792,6 +803,12 @@ struct Track {
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own
     int into = -1;            // PLAYS INTO: the track whose instrument its notes play (songFromJson checks it); -1: its own
+    // THE SINGER: how she phrases each of `words`, HER_TAKES times over, and the tempo that was read at. (The engine keeps
+    // it from song to song, and works it out again when what it comes from has changed)
+    std::shared_ptr<const std::vector<singer::Reading>> her;
+    double herBpm = 120;
+    uint64_t herNotes = 0;    // all that a note is given to a singer with: another, and what she has heard of is given again
+    int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY
     int word = 0;
@@ -1132,6 +1149,7 @@ struct Song {
     // the tempo curve (Tempo.h): curve, the points with the swell over them (SONG mode); lilt, the swell alone at the
     // song's tempo (no points, or a scene looping). Neither: the steady clock, and an older stepped map's `tempo`
     TempoMap curve, lilt;
+    int singers = 0;          // the tracks THE SINGER sings (SingerTrack.cpp)
     ScorePlay play;              // the score player (ScorePlayer.h)
     double bpmAt(int bar) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= bar) b = t.second; else break; } return b; }
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets

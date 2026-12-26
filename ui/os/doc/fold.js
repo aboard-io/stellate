@@ -120,15 +120,17 @@ function fold(song, most = MAX) {
     /** @param {Note} x @returns {Note} */
     const remap = x => Object.assign({}, x, { n: plan.map[padOf(x.n, lenB)] });
     /** @param {Pattern} q */
+    const alone = q => { delete q.spans; delete q.srcs; delete q.made; }; // (the clips a pattern was written for are not in it any more: cells.js)
+    /** @param {Pattern} q */
     const remapMangles = q => { (q.mangles || []).forEach(m => { if (m.p && typeof m.p.note === 'number') { const k = padOf(m.p.note, lenB); if (plan.map[k] != null) m.p.note = plan.map[k]; } }); };
     for (const [qa, qb] of plan.combos) {
       const P = B.patterns[qb]; // (a combo always has b's pattern: qb >= 0)
-      if (qa < 0) { const q = clone(P); q.notes = q.notes.map(remap); remapMangles(q); q.name = String(q.name || 'B').slice(0, 16); A.patterns.push(q); continue; }
+      if (qa < 0) { const q = clone(P); q.notes = q.notes.map(remap); remapMangles(q); alone(q); q.name = String(q.name || 'B').slice(0, 16); A.patterns.push(q); continue; }
       const Q = clone(A.patterns[qa]), L = lcm(Q.len, P.len);
       /** @param {Note[]} notes @param {number} len */
       const tile = (notes, len) => { /** @type {Note[]} */ const out = []; for (let o = 0; o < L; o += len) for (const x of notes) out.push(Object.assign({}, x, { s: x.s + o })); return out; };
       Q.notes = tile(Q.notes, Q.len).concat(tile(P.notes.map(remap), P.len)).sort((x, y) => x.s - y.s || x.n - y.n);
-      Q.len = L; Q.name = (String(Q.name || 'A').slice(0, 7) + '+' + String(P.name || 'B').slice(0, 8)).slice(0, 16);
+      Q.len = L; alone(Q); Q.name = (String(Q.name || 'A').slice(0, 7) + '+' + String(P.name || 'B').slice(0, 8)).slice(0, 16);
       A.patterns.push(Q);
     }
     s.scenes.forEach((sc, k) => {

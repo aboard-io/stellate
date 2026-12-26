@@ -28,7 +28,7 @@ let genre = {
     sound: "Electric guitar, model", level: 1, pan: -14, reverb: 18,
     effect: {type: "warm", amount: 55, mix: 80}, grows: {type: "HALL 16", low: 4, high: 12},
   },
-  lead: {phrases: "vary", level: 2, echo: 10, reverb: 20},
+  lead: {hers: false, phrases: "vary", level: 2, echo: 10, reverb: 20},
   bassline: {style: "blues shuffle"},
   comping: {style: "boogie"}, played: {repeats: {chords: "close", rhythm: "close"}},
   melody: {style: "blues", by: {riff: 2, answer: 2}, chromatic: 0},
