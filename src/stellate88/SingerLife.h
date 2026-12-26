@@ -10,6 +10,8 @@
 namespace s88 {
 namespace singer {
 
+void prepareLife();                         // what is worked out once, before any sound
+
 class Life {
 public:
     void reset(uint32_t seed);

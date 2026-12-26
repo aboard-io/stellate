@@ -70,7 +70,7 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
     if (size >= 20 && (std::memcmp(bytes, "S88PNET1", 8) == 0 || std::memcmp(bytes, "S88PNET2", 8) == 0 || std::memcmp(bytes, "S88VOX4", 7) == 0)) {
         return s88::pnet::registry().loadCard(bytes, size_t(size)) ? 1 : 0;
     }
-    if (s88::singer::Card::is(bytes, size_t(size))) return s88::singer::loadCard(bytes, size_t(size)) ? 1 : 0; // (THE SINGER's)
+    if (s88::singer::Card::is(bytes, size_t(size))) return studio->loadSinger(bytes, size_t(size)) ? 1 : 0; // (THE SINGER's)
     return studio->loadCard(nm, json != nullptr ? json : "{}", bytes, size_t(size));
 }
 

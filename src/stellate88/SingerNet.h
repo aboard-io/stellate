@@ -45,8 +45,10 @@ struct Card {
         float flicker[BINS] = {}, intake[BANDS] = {};
     } life;
     bool load(const uint8_t* data, size_t size);
+    bool sane() const;                      // every number is one, and one that can be
     static bool is(const uint8_t* data, size_t size);
 };
+void prepareNet();                          // what is worked out once: before any sound, and not on the audio thread
 const Card* card();                         // the one that is loaded, or null: safe on the audio thread
 bool loadCard(const uint8_t* data, size_t size);
 

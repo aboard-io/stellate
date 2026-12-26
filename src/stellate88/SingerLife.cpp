@@ -11,7 +11,15 @@ constexpr double FLICKERS = 0.008;              // s: and a harmonic's own level
 constexpr double PHRASE = 0.15;                 // s: a rest as long as this ends a phrase
 constexpr double ENDS = 1.3;                    // s: how far from a phrase's end she may begin to tire
 constexpr float SETTLES = 0.2f;                 // of a change, each frame: an end that is only now known is no step
+// where each level is, in octaves, and the edges of what is looked at
+struct Ruler {
+    std::array<double, BINS> octave {};
+    double low = s88m::log2(150.0), high = s88m::log2(1000.0), reach = s88m::log2(2.5);
+    Ruler() { for (int i = 0; i < BINS; ++i) octave[size_t(i)] = s88m::log2(levelHz(i)); }
+};
+const Ruler& ruler() { static const Ruler r; return r; }
 } // namespace
+void prepareLife() { ruler(); }
 
 void Life::reset(uint32_t s) {
     seed = s;
@@ -37,12 +45,9 @@ void Life::next(const Card& c, int frame, const Vibrato& v) {
 
 // open_up of life.py: it smooths over 16 frames each way, and here it is 8
 void Life::opens(const float* env, int sound, Frame& f) {
-    static const std::array<double, BINS> OCTAVE = [] { // where each level is
-        std::array<double, BINS> x {};
-        for (int i = 0; i < BINS; ++i) x[size_t(i)] = s88m::log2(levelHz(i));
-        return x;
-    }();
-    static const double LOW = s88m::log2(150.0), HIGH = s88m::log2(1000.0), REACH = s88m::log2(2.5);
+    const Ruler& r = ruler();
+    const auto& OCTAVE = r.octave;
+    const double LOW = r.low, HIGH = r.high, REACH = r.reach;
     float most = -1000;
     int from = 0, to = 0;
     for (int i = 0; i < BINS && OCTAVE[size_t(i)] < HIGH; ++i) if (OCTAVE[size_t(i)] > LOW) { if (to == 0) from = i; to = i + 1; most = std::max(most, env[i]); }

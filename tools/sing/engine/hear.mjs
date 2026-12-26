@@ -66,10 +66,10 @@ export function songOf(name, { op = {}, bars = 1 } = {}) {
   const vib = phrase.vibrato, notes = [];
   let at = bars * 16;
   for (const [pitch, beats, w] of phrase.notes) {
-    if (pitch !== 'r') notes.push({ s: Math.floor(at), o: at % 1, n: step(pitch), l: beats * 4, v: 100, w });
+    if (pitch !== 'r') notes.push({ s: Math.round(at), o: (at - Math.round(at)) * 100, n: step(pitch), l: beats * 4, v: 100, w });
     at += beats * 4;
   }
-  const patch = patchOf(vib ? { vibRate: vib.rate, vibDelay: vib.delay * 1000, ...op } : op, vib ? { vib: vib.depth } : {});
+  const patch = patchOf(vib ? { vibRate: vib.rate, vibDelay: vib.delay * 1000, ...op } : op, vib ? { vib: vib.depth * 2 } : {});
   return { song: { v: 2, name, bpm: phrase.tempo, mix: { gain: 1, glue: 0, tape: 0 }, tracks: [{ name: 'LEAD', mode: 1, level: 80, sends: [0, 0, 0], patch,
     patterns: [{ name: 'A', len: Math.ceil(at / 16) * 16, notes }] }] }, secs: at / 4 * 60 / phrase.tempo + 0.6 };
 }

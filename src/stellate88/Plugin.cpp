@@ -182,7 +182,7 @@ public:
         studio.loadTables(resourceString("tables.json"), static_cast<const uint8_t*>(tables.getData()), tables.getSize());
         // THE SINGER's card: without it SUNG has her songs
         juce::MemoryBlock her;
-        if (readResource("cards/singer.bin", her)) s88::singer::loadCard(static_cast<const uint8_t*>(her.getData()), her.getSize());
+        if (readResource("cards/singer.bin", her)) studio.loadSinger(static_cast<const uint8_t*>(her.getData()), her.getSize());
         // a card's files (THE GM CARD, section 58: cards/gm.json, cards/gm.bin), read when it is put in
         studio.readAsset = [](const std::string& path, std::vector<uint8_t>& out) {
             juce::MemoryBlock b;

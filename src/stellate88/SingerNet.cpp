@@ -1,6 +1,7 @@
 // THE SINGER's net (SingerNet.h)
 #include "SingerNet.h"
 #include <atomic>
+#include <mutex>
 
 namespace s88 {
 namespace singer {
@@ -10,7 +11,18 @@ constexpr float FINE = 1.f / 8192;          // and that of a number within 1
 constexpr double PI = 3.14159265358979323846;
 const char MAGIC[8] = { 'S', '8', '8', 'S', 'I', 'N', 'G', '1' };
 std::atomic<const Card*> loaded { nullptr };
-std::vector<std::unique_ptr<const Card>> kept; // (a card replaced is kept: a block may still be reading it)
+// Cards are taken one at a time, whoever brings them: several plug-ins may open together, each with the same card
+struct Shelf {
+    std::mutex one;
+    std::vector<std::unique_ptr<const Card>> kept; // (a card replaced is kept: a block may still be reading it)
+    uint64_t mark = 0;                             // of the bytes of the last
+};
+Shelf& shelf() { static Shelf s; return s; }
+uint64_t markOf(const uint8_t* p, size_t n) {
+    uint64_t h = 14695981039346656037ull ^ n;
+    for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull;
+    return h;
+}
 
 void fix(const float* x, int n, float step, int16_t* out) {
     const float k = 1 / step;
@@ -26,6 +38,30 @@ float gelu(float x) {
     const double z = std::fabs(double(x)) * 0.70710678118654752, t = 1 / (1 + 0.3275911 * z);
     const double e = 1 - t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * s88m::exp(-z * z);
     return float(double(x) * 0.5 * (1 + (x < 0 ? -e : e)));
+}
+
+// the pitch's broad curves over the levels and bands
+const std::array<float, CURVES * (BINS + BANDS)>& waves() {
+    static const std::array<float, CURVES * (BINS + BANDS)> WAVES = [] {
+        std::array<float, CURVES * (BINS + BANDS)> w {};
+        for (int k = 0; k < CURVES; ++k) {
+            for (int i = 0; i < BINS; ++i) w[size_t(k * BINS + i)] = float(s88m::cos(PI * k * i / (BINS - 1)));
+            for (int i = 0; i < BANDS; ++i) w[size_t(CURVES * BINS + k * BANDS + i)] = float(s88m::cos(PI * k * i / (BANDS - 1)));
+        }
+        return w;
+    }();
+    return WAVES;
+}
+constexpr int SOFTLY = 6;                   // frames either side of one that a walk is smoothed over
+const std::array<float, 2 * SOFTLY + 1>& smooth() {
+    static const std::array<float, 2 * SOFTLY + 1> SMOOTH = [] {
+        std::array<float, 2 * SOFTLY + 1> s {};
+        double all = 0;
+        for (int i = -SOFTLY; i <= SOFTLY; ++i) all += s88m::exp(-i * i / 4.5);
+        for (int i = -SOFTLY; i <= SOFTLY; ++i) s[size_t(i + SOFTLY)] = float(s88m::exp(-i * i / 4.5) / all);
+        return s;
+    }();
+    return SMOOTH;
 }
 
 struct Reader {
@@ -91,22 +127,57 @@ bool Card::load(const uint8_t* data, size_t size) {
     static_assert(sizeof(Life) == sizeof(float) * (16 + BINS + BANDS), "all floats, on the card too");
     r.take(&life, sizeof life);
     habits.differs = life.consonant;
-    return r.ok && r.p == r.end;
+    return r.ok && r.p == r.end && sane();
 }
+// A card that was damaged, or made wrong, is refused here: nothing later looks at a number twice
+bool Card::sane() const {
+    const auto all = [](const float* x, size_t n, float low, float high) {
+        for (size_t i = 0; i < n; ++i) if (!(x[i] >= low && x[i] <= high)) return false; // (nor is what is no number)
+        return true;
+    };
+    const auto each = [&](const std::vector<float>& v, float most) { return all(v.data(), v.size(), -most, most); };
+    const auto one = [&](float x, float low, float high) { return all(&x, 1, low, high); };
+    const auto layer = [&](const pnet::RowMat& m, const std::vector<float>& b) { return each(m.scale, 1e3f) && each(b, 1e4f); };
+    bool ok = one(much, 0, 4) && one(slow, 0, 4) && one(gain, -40, 40) && one(lowest, 4, 12) && one(highest, 4, 12) && one(most, 0, 60) && highest > lowest + 0.1f;
+    ok = ok && each(sound, 1e3f) && each(stress, 1e3f) && each(part, 1e3f) && layer(begin, beginB) && layer(turn, turnB) && layer(out, outB);
+    for (int b = 0; b < BLOCKS; ++b) ok = ok && layer(hear[b], hearB[b]) && layer(say[b], sayB[b]);
+    ok = ok && each(envMean, 300) && each(envSpread, 300) && each(noiseMean, 300) && each(noiseSpread, 300);
+    ok = ok && each(pitchA, 1e3f) && each(pitchAB, 1e3f) && each(pitchB, 1e3f) && each(pitchBB, 1e3f);
+    ok = ok && all(manner, MANNERS, -100, 100) && each(force, 60) && all(swell[0], BANDS, -1, 1) && all(swell[1], BANDS, -1, 1) && each(climb, 60);
+    for (int s = PAU + 1; s < SOUNDS; ++s) for (const auto& l : habits.length[s]) ok = ok && l.least >= (isVowel(s) ? 0 : 0.001) && l.full >= l.least && l.full < 2;
+    const auto burst = [&](const Habits::Burst& b) { return one(b.late, 0, 2) && one(b.often, -1, 1); };
+    for (const auto& a : habits.burst) for (const auto& b : a) for (const auto& c : b) for (const auto& d : c) for (const auto& e : d) ok = ok && burst(e);
+    for (const auto& a : habits.place) for (const auto& b : a) ok = ok && burst(b);
+    for (const auto& a : habits.any) ok = ok && burst(a);
+    const Life& l = life;
+    ok = ok && one(l.quick, 0, 100) && one(l.slow, 0, 100) && one(l.sway, 0, 12) && one(l.spent, 0, 24) && one(l.airy, 0, 24) && one(l.dip, 0, 24);
+    ok = ok && one(l.rest, 0.05f, 60) && one(l.inhale, 0.05f, 5) && one(l.rate, 0, 1) && one(l.depth, 0, 1) && one(l.grows, 0, 1) && one(l.grown, 0.01f, 20);
+    ok = ok && one(l.beat, 0, 0.1f) && one(l.furthest, 0, 0.1f) && one(l.pace, 0, 1) && one(l.consonant, 0, 0.5f);
+    return ok && all(l.flicker, BINS, 0, 24) && all(l.intake, BANDS, -300, 60);
+}
+
+void prepareNet() { waves(); smooth(); }
 
 const Card* card() { return loaded.load(std::memory_order_acquire); }
 bool loadCard(const uint8_t* data, size_t size) {
+    if (!Card::is(data, size)) return false;
+    Shelf& s = shelf();
+    const std::lock_guard<std::mutex> lock(s.one);
+    const uint64_t mark = markOf(data, size);
+    if (!s.kept.empty() && mark == s.mark) return true; // (the one that is in)
     auto c = std::make_unique<Card>();
     if (!c->load(data, size)) return false;
-    kept.push_back(std::move(c));
-    loaded.store(kept.back().get(), std::memory_order_release);
+    prepareNet();
+    s.kept.push_back(std::move(c));
+    s.mark = mark;
+    loaded.store(s.kept.back().get(), std::memory_order_release);
     return true;
 }
 
 // ====================================================================== what it is told
 // tools/sing/learned/sheet.py: nothing reaches further than two sounds either way, and time is told near an edge only
 void told(const Planner& plan, const Card& card, int frame, int& near, float* x) {
-    static const double FADES[] = { 0.004, 0.010, 0.025, 0.060 }, BURSTS[] = { 0.005, 0.015, 0.040 };
+    static constexpr double FADES[] = { 0.004, 0.010, 0.025, 0.060 }, BURSTS[] = { 0.005, 0.015, 0.040 };
     constexpr double NEAR = 0.125, BESIDE = 0.050, LONG = 0.25;
     near = plan.placeOf((frame + 0.5) * HOP, near);
     const double t = frame * HOP;
@@ -140,7 +211,7 @@ void told(const Planner& plan, const Card& card, int frame, int& near, float* x)
 
 void Walk::reset(uint32_t s) { seed = s; made = 0; }
 void Walk::grow(int to) {
-    static const double KEEPS[2] = { 0.12, 0.5 }; // s: how long a movement and a manner last (tools/sing/learned/data.py)
+    static constexpr double KEEPS[2] = { 0.12, 0.5 }; // s: how long a movement and a manner last (tools/sing/learned/data.py)
     for (; made < to; ++made)
         for (int w = 0; w < WAYS; ++w) {
             uint32_t h = seed ^ (uint32_t(made) * 0x9E3779B1u) ^ (uint32_t(w) * 0x85EBCA77u);
@@ -152,13 +223,7 @@ void Walk::grow(int to) {
         }
 }
 void Walk::at(int frame, const Card& c, float* moves, float* manner) {
-    static const std::array<float, 2 * SOFT + 1> SMOOTH = [] {
-        std::array<float, 2 * SOFT + 1> s {};
-        double all = 0;
-        for (int i = -SOFT; i <= SOFT; ++i) all += s88m::exp(-i * i / 4.5);
-        for (int i = -SOFT; i <= SOFT; ++i) s[size_t(i + SOFT)] = float(s88m::exp(-i * i / 4.5) / all);
-        return s;
-    }();
+    const auto& SMOOTH = smooth();
     grow(frame + SOFT + 1);
     float now[WAYS] = {};
     for (int i = -SOFT; i <= SOFT; ++i)
@@ -169,8 +234,7 @@ void Walk::at(int frame, const Card& c, float* moves, float* manner) {
 
 // ====================================================================== the net
 void Net::reset() {
-    for (int& n : next) n = 0;
-    for (auto& l : x) l.fill(0);            // (before the start there is nothing: she was taught so)
+    for (int& n : next) n = 0;              // (before the start there is nothing, as she was taught: step() sees to it)
 }
 
 void Net::again(int frame, int keep) {
@@ -236,14 +300,7 @@ bool Net::step(const Card& c, Told& t, int goal) {
 // More pulses a second make each harmonic stronger, 6 dB an octave, past the pitches she speaks at. Inside them the
 // net bends the spectrum by a few dB, in a few broad curves
 void pitched(const Card& c, float f0, float* env, float* noise) {
-    static const std::array<float, CURVES*(BINS + BANDS)> WAVES = [] {
-        std::array<float, CURVES*(BINS + BANDS)> w {};
-        for (int k = 0; k < CURVES; ++k) {
-            for (int i = 0; i < BINS; ++i) w[size_t(k * BINS + i)] = float(s88m::cos(PI * k * i / (BINS - 1)));
-            for (int i = 0; i < BANDS; ++i) w[size_t(CURVES * BINS + k * BANDS + i)] = float(s88m::cos(PI * k * i / (BANDS - 1)));
-        }
-        return w;
-    }();
+    const auto& WAVES = waves();
     const float at = s88m::log2(f0), high = std::max(c.lowest, std::min(c.highest, at));
     const float x = (high - (c.lowest + c.highest) / 2) / (c.highest - c.lowest) * 2;
     float h[HIDDEN], bend[2 * CURVES];

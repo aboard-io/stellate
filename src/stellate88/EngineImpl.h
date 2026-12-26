@@ -176,6 +176,7 @@ struct Engine::Voice {
     // Live slots bypass Machine::retune. Start at the patch and glide subsequent edits.
     float rackNow[12] = {}, rackGoal[12] = {};
     int rackLeft[12] = {};
+    bool says = false;   // (SAY IT: SUNG reads the line)
     bool posted = false; // (its key was pressed by another track's POST OFFICE: that letter's key up is the one that lets it go)
     bool pedalWaiting = false, laneCaught = false;
     uint64_t graceAt = 0; // a sung MONO note let go: released at this sample unless a next note joins it legato

@@ -323,6 +323,7 @@ public:
     // message thread (or before audio starts)
     void prepare(double sampleRate, int maxBlock);
     void setSnapshot(std::unique_ptr<Snapshot> s);
+    void prepareSingers();   // THE SINGER's card has come, or the rate changed (not on the audio thread while it plays)
     void collectGarbage();
     bool command(const Command& c) { return commands.push(c); }
     bool popRecord(RecordEvent& e) { return records.pop(e); }
@@ -821,7 +822,7 @@ private:
     // pat: a STEP's pattern; an ON's sound + 1 (0: the track's). u, ut, lead: a sung note's syllable, the track whose
     // words it is in, its consonants' lead (NoteEv). chord: a STEP's (root | tones << 4)
     // layer: an ON or OFF for a MANGLE operator's layer (-1 the track's own)
-    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; int32_t before = 0; }; // (len: a STEP's length, in sixteenths)
+    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; int32_t before = 0; double step = -1e300; }; // (len: a STEP's length, in sixteenths; step: the place its note is written at, before swing and consonants)
     static constexpr int maxPending = 4096;
     Pending pend[maxPending];
     int numPending = 0;
@@ -879,19 +880,23 @@ private:
     // THE SINGER (SingerTrack.cpp): a line for each track she sings
     struct Singers;
     struct SingersGone { void operator()(Singers* s) const; };
-    std::unique_ptr<Singers, SingersGone> singers;
-    void provisionSingers(const Song& s);
+    static std::unique_ptr<Singers, SingersGone> makeSingers();
+    const std::unique_ptr<Singers, SingersGone> singers = makeSingers();
+    struct SongClock;
+    void provisionSingers(Song& s);
+    singer::Line* lineOf(int t) const;
     singer::Line* singerOn(int t) const;
+    bool hers(const Voice& v, const Patch& P, const Op& o) const;
     double singerAhead(int t, double tempo) const;
-    float singerPitch(int t, int note) const;
-    double clockOf(double pos) const; // the sample a place in the song falls on (while the song plays)
-    void singerSong(int t, double at, double len, int note, int vel, const Word* w);
+    float singerPitch(int t, int note, const Op& o) const;
+    double clockOf(double pos) const;       // the sample a place in the song is at, near enough to now
+    void singerSong(int t, int from, int snd, double at, double step, double len, int note, int vel, int lead, const Word* w);
     int singerPress(int t, int note, int vel);
     void singerLift(int t, int note);
-    void singerForget(int t, double at);
+    void singerRelease(int t, bool now);
+    void unschedule(int t, double step);
     void singersStop();
-    void singersPace();
-    singer::Pace paceNow() const;
+    void singersHeed();
     bool renderSinger(int t, int i0, int i1);
     const Word* sungWord(int t);      // the syllable a note sings (Synth.cpp)
     LagSlot<RackOuts> rackOuts[numTracks];

@@ -126,6 +126,7 @@ void Engine::prepare(double rate, int block) {
     const int vbCount = 4 * (maxBlock / CTL + 2) + 1;
     for (int k = 0; k < vbCount; ++k) vblocks.push_back(std::make_unique<VoiceBlock>());
     if (graph.workerCount() > 0) workerBlocks();
+    prepareSingers();
     sendBuf.assign(size_t(numFx * 2 * maxBlock), 0.f);
     fxOut.assign(size_t(numFx * 2 * maxBlock), 0.f);
     recMono.assign(size_t(maxBlock), 0.f);
@@ -427,6 +428,15 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         rt.padSeen = pm;
     }
     if (bar >= 0) rebaseAt(edge, bar);
+    else if (p->atBar && playing) // (looping a pattern: what a singer's track was scheduled ahead of the others is done again)
+        for (int t = 0; t < S.nTracks; ++t) {
+            TrackRt& rt = trk[size_t(t)];
+            const long k = std::max(0L, long(std::ceil((edge - rt.origin) / DIV_STEPS[S.tracks[size_t(t)].div] - 1e-6)));
+            if (rt.ahead <= 0 || rt.k <= k) continue;
+            unschedule(t, edge);
+            rt.k = k;
+            rt.barK0 = -1;
+        }
     return true;
 }
 
@@ -436,25 +446,9 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
 void Engine::rebaseAt(double edge, long bar) {
     const Song& S = cur->song;
     warpSeat = true;
+    unschedule(-1, edge);
     const long len = std::max(1, S.loop[1] - S.loop[0]);
     if (bar < 0 || bar >= len) bar = 0;
-    int dropped[512][2], nd = 0;
-    for (int i = 0; i < numPending;) {
-        const Pending& e = pend[i];
-        const int type = e.type & 7;
-        if (e.pos >= edge - 1e-9 && (type == ev::ON || type == ev::STEP || type == ev::HR)) {
-            if (type == ev::ON && nd < 512) { dropped[nd][0] = e.t; dropped[nd][1] = e.note; ++nd; }
-            pend[i] = pend[--numPending];
-        } else ++i;
-    }
-    for (int k = 0; k < nd; ++k) { // each dropped note's end, the first of its pitch from the edge
-        int best = -1;
-        for (int i = 0; i < numPending; ++i) {
-            const Pending& e = pend[i];
-            if ((e.type & 7) == ev::OFF && e.t == dropped[k][0] && e.note == dropped[k][1] && e.pos >= edge - 1e-9 && (best < 0 || e.pos < pend[best].pos)) best = i;
-        }
-        if (best >= 0) pend[best] = pend[--numPending];
-    }
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
         const Track& tr = S.tracks[size_t(t)];
@@ -1565,6 +1559,7 @@ void Engine::voiceStatus(int t, float decay) {
 }
 
 void Engine::releaseTrack(int t, bool hard) {
+    singerRelease(t, hard);
     if (hard) trk[size_t(t)].performer={};
     for (int vi = 0; vi < 2 * numVoices; ++vi) { // (and its layers')
         Voice& v = voiceAt(t, vi);

@@ -367,6 +367,12 @@ struct Op {
     int out = 0;          // 0 = parent track strip, 1..numGroups = split directly to Submix Chip SUB 1–4
 };
 inline bool isSinger(const Op& o) { return o.type == OP_VOICE && o.engine == 6; } // (THE SINGER, SE_SINGER: SingerTrack.cpp)
+// The operator THE SINGER's one line sings: the first that asks for her and for nobody beside her. Any other (a choir, a
+// second SINGER in the patch) is SUNG's
+template <class P> const Op* singerOf(const P& p) {
+    for (const Op& o : p.ops) if (isSinger(o) && o.choir <= 1 && o.seng[0] < 0) return &o;
+    return nullptr;
+}
 inline bool isSingingOp(const Op& o) { return o.type == OP_VOICE || (o.type == OP_BUILT && o.builtVoxMask != 0); }
 // what a new operator of a type starts with, over Op's defaults (pos, wave and so on)
 void applyTypeDefaults(Op& o, int type);
@@ -791,6 +797,7 @@ struct Track {
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own
     int into = -1;            // PLAYS INTO: the track whose instrument its notes play (songFromJson checks it); -1: its own
+    int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY
     int word = 0;

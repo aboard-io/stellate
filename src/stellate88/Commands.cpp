@@ -6,6 +6,7 @@
 #include "Kinds.h"
 #include "Built.h"
 #include "Studio.h"
+#include "SingerNet.h"
 #include <set>
 #include "Words.h"
 #include "Dests.h"
@@ -543,6 +544,17 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         Json r = Json::object(); r.set("in", false); return r;
     }
     if (cmd == "cards") return cardsJson();
+    if (cmd == "singer") { // (THE SINGER) {card: is hers in, tracks: the ones she sings}. Any other SINGER is sung by SUNG
+        Json r = Json::object(), on = Json::array();
+        for (int t = 0; t < last->nTracks && singer::card() != nullptr; ++t) {
+            const Track& tr = last->tracks[size_t(t)];
+            bool sings = singerOf(tr.patch) != nullptr;
+            for (const auto& sound : tr.sounds) sings = sings || singerOf(sound.patch) != nullptr;
+            if (sings && tr.mode != MODE_DRUMS && tr.mode != MODE_AUDIO) on.push(t);
+        }
+        r.set("card", singer::card() != nullptr); r.set("tracks", std::move(on));
+        return r;
+    }
     if (cmd == "gmProgram") return gmProgram(I(0, -1), I(1, -1)); // (t, p 0..127, 128 the drum kit) -> bool: the song changed (fetch it)
     if (cmd == "getSamples") {
         Json out = Json::array();

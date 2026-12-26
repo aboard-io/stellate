@@ -309,6 +309,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.on = true;
     v.by = rt.nextBy >= 0 ? rt.nextBy : t;
     v.pedalWaiting = v.laneCaught = v.posted = false;
+    v.says = sayAll;
     v.held = !drum;
     v.released = false;
     v.note = note;
@@ -591,7 +592,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         v.spDone = false;
         for (int i = voiceOp; i < numOps; ++i) { // each VOICE / Neural9 VOX operator its own section
             const Op& o = P.ops[size_t(i)];
-            if (!isSingingOp(o) || !v.choirs[i] || (isSinger(o) && !layer && singerOn(t) != nullptr)) continue; // (THE SINGER's own line sings)
+            if (!isSingingOp(o) || !v.choirs[i] || hers(v, P, o)) continue; // (THE SINGER's own line sings)
             ChoirSetup cs;
             choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
             cs.seed = rnd(t);
@@ -704,7 +705,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
             v.spDone = false;
             for (int vo = 0; vo < numOps; ++vo) { // every section sings it
                 const Op& o = P.ops[size_t(vo)];
-                if (!isSingingOp(o) || !v.choirs[vo] || (isSinger(o) && v.layer < 0 && singerOn(v.t) != nullptr)) continue;
+                if (!isSingingOp(o) || !v.choirs[vo] || hers(v, P, o)) continue;
                 ChoirSetup cs;
                 choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, false, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
                 cs.seed = rnd(v.t);
@@ -1147,7 +1148,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         for (int vo = 0; vo < numOps; ++vo) {
             const Op& o = P.ops[size_t(vo)];
             if (!isSingingOp(o)) continue;
-            if (isSinger(o) && v.layer < 0 && singerOn(v.t) != nullptr) { // (THE SINGER's line sings: the voice only lasts as long as its note)
+            if (hers(v, P, o)) { // (THE SINGER's line sings: the voice only lasts as long as its note)
                 anyV = true;
                 opLv[vo] = 0;
                 if (!v.released) allDone = false;

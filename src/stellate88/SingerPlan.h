@@ -30,7 +30,7 @@ inline bool isNasal(int s) { return s >= M && s <= NG; }
 inline bool isNear(int s) { return s >= L && s <= Y; }
 const char* nameOf(int sound);
 
-struct Said { uint8_t sound = PAU, stress = 0, part = NONE; };
+struct Said { uint8_t sound = PAU, stress = 0, part = NONE; bool slow = false; }; // slow: a doubled or a long sound
 
 // A syllable (or a whole word on one note): its sounds, and when it is sung. `end` may be NEVER.
 struct Syllable {
@@ -39,7 +39,8 @@ struct Syllable {
     int nOnset = 0, nCore = 0, nCoda = 0;
     double start = 0, end = 0;
     float midi = 60, level = 1;
-    int note = 0;
+    int note = 0;                           // whose it is: the sound of the track that sings it
+    double lead = -1;                       // s: how long its first consonants take. Under 0: as long as they do
 };
 // What a note's events say, in these sounds. False if there is no vowel in it.
 bool syllableOf(const std::vector<SungEvent>& events, Syllable& out);
@@ -75,7 +76,7 @@ float chanceOf(uint32_t seed, uint32_t what, uint32_t when);
 
 class Planner {
 public:
-    static constexpr int KEPT = 256;        // phones, a power of two
+    static constexpr int KEPT = 512;        // phones, a power of two
 
     void reset();
     void lively(uint32_t s) { seed = s; }   // no consonant is twice as long as before. 0: every one is exact
@@ -89,6 +90,7 @@ public:
     void carryTo(double end) { line.end = end; }
     void rest();                            // nothing follows what is being sung: its consonants, and silence
     void finish();                          // the line is over: the silence after it ends
+    double least(const Syllable& s) const;  // s: the least its first consonants can take
     void provide(double until);             // a vowel whose end is not settled is begun, if it starts before `until`
 
     // ---- by hand
@@ -122,6 +124,7 @@ private:
     void add(Run& r, Said s, int part, double more = 1) const;
     static void fit(const Run& r, double room, double* out);
     void put(Said s, double end, int note, float level);
+    static void aim(Run& r, double lead);
     void between(const Syllable& a, const Syllable* b, Run& coda, Run& onset) const;
     void vowels(double start, double end);
     void settle(const Syllable* after);
@@ -146,7 +149,7 @@ private:
     int lineNo = 0;
     double now = 0;                         // the end of the last phone put down
 
-    static constexpr int MOVES = 64, WAVES = 32;
+    static constexpr int MOVES = 96, WAVES = 96;
     std::array<Move, MOVES> moves;
     std::array<Wave, WAVES> waves;
     int nMoves = 0, nWaves = 0;

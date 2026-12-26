@@ -265,6 +265,12 @@ void sounds() {
 }
 
 // ---- a phrase as the engine sings it: `ahead` seconds before the end of each block, notes are given to the line
+// (a place in this song is a second)
+struct Seconds : Clock {
+    double rate;
+    explicit Seconds(double r) : rate(r) {}
+    double at(double place) const override { return std::floor(place * rate + 0.5); }
+};
 std::vector<float> asInASong(const std::string& name, double rate, int block, double before = 1, Manners m = Manners()) {
     static Line line;
     line.reset();
@@ -274,7 +280,10 @@ std::vector<float> asInASong(const std::string& name, double rate, int block, do
     size_t given = 0;
     for (size_t at = 0; at < out.size(); at += size_t(block)) {
         while (given < n.start.size() && (n.start[given] + before) * rate < double(at + size_t(block)) + 1.7 * rate) {
-            line.sung(std::floor((n.start[given] + before) * rate + 0.5), std::floor((n.end[given] + before) * rate + 0.5), n.said[given].midi, 1, n.kind[given], n.said[given]);
+            Line::Note note;
+            note.place = note.step = n.start[given] + before; note.length = n.end[given] - n.start[given];
+            note.midi = n.said[given].midi; note.kind = n.kind[given]; note.s = n.said[given];
+            line.sung(note, Seconds(rate));
             ++given;
         }
         line.add(*card(), s, m, &out[at], int(std::min(size_t(block), out.size() - at)), at);

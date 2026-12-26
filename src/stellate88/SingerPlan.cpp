@@ -41,12 +41,15 @@ bool syllableOf(const std::vector<SungEvent>& events, Syllable& out) {
     out.nOnset = out.nCore = out.nCoda = 0;
     Said all[3 * Syllable::MOST];
     int n = 0, from = -1, to = -1;
+    bool doubled = false;                   // (a small tsu: the sound after it is held)
     for (const SungEvent& e : events) {
+        if (e.ph == PH_Q) { doubled = true; continue; }
         const int s = e.ph == PH_SIL ? -1 : soundOf(e.ph);
         if (s < 0 || n == 3 * Syllable::MOST) continue;
         const Part part = e.flags & PF_ONSET ? ONSET : e.flags & PF_CODA ? CODA : NUCLEUS;
         if (part == NUCLEUS) { if (from < 0) from = n; to = n; }
-        all[n++] = { uint8_t(s), uint8_t(e.stress > 0), part };
+        all[n++] = { uint8_t(s), uint8_t(e.stress > 0), part, doubled || (e.flags & PF_LONG) != 0 };
+        doubled = false;
     }
     const auto take = [](std::array<Said, Syllable::MOST>& a, int& k, Said s) { if (k < Syllable::MOST) a[size_t(k++)] = s; };
     for (int i = 0; i < n; ++i) {
@@ -54,6 +57,7 @@ bool syllableOf(const std::vector<SungEvent>& events, Syllable& out) {
         else if (i < from) take(out.onset, out.nOnset, all[i]);
         else take(out.core, out.nCore, all[i]);
     }
+    if (to - from >= Syllable::MOST) out.core.back() = all[to]; // (too long a word: it still ends on its last vowel)
     return from >= 0;
 }
 
@@ -74,15 +78,29 @@ void Planner::add(Run& r, Said s, int part, double more) const {
     const Habits::Length& l = habits->length[s.sound][part == CODA ? 1 : 0];
     s.part = uint8_t(part);
     r.said[r.n] = s;
-    double full = l.full * more;
+    double full = l.full * more, least = l.least;
     if (seed != 0) {
         const double chance = double(chanceOf(seed, uint32_t(r.n * 2 + (part == CODA)), uint32_t(lineNo)));
-        full = std::max(double(l.least), full * (1 + double(habits->differs) * std::max(-3.5, std::min(3.5, chance))));
+        full = std::max(least, full * (1 + double(habits->differs) * std::max(-3.5, std::min(3.5, chance))));
     }
-    if (stretch < 1) full = l.least + stretch * (full - l.least);
+    if (s.slow) { full *= 1.6; least *= 1.3; }
+    if (stretch < 1) full = least + stretch * (full - least);
     else if (stretch > 1) full *= stretch;
     r.full[r.n] = full;
-    r.least[r.n++] = l.least;
+    r.least[r.n++] = least;
+}
+// A note may say how long before its beat it begins: its first consonants take that, or the least they can
+void Planner::aim(Run& r, double lead) {
+    if (lead < 0 || r.n == 0) return;
+    double full = 0, least = 0;
+    for (int i = 0; i < r.n; ++i) { full += r.full[i]; least += r.least[i]; }
+    const double want = std::max(lead, least), w = full > least ? (want - least) / (full - least) : 0;
+    for (int i = 0; i < r.n; ++i) r.full[i] = want > full ? r.full[i] * want / full : r.least[i] + w * (r.full[i] - r.least[i]);
+}
+double Planner::least(const Syllable& s) const {
+    double all = 0;
+    for (int i = 0; i < s.nOnset; ++i) all += habits->length[s.onset[size_t(i)].sound][0].least * (s.onset[size_t(i)].slow ? 1.3 : 1);
+    return all;
 }
 // The run's lengths, squeezed alike into `room`
 void Planner::fit(const Run& r, double room, double* out) {
@@ -102,6 +120,7 @@ void Planner::between(const Syllable& a, const Syllable* b, Run& coda, Run& onse
     }
     if (b == nullptr) return;
     for (int i = 0; i < b->nOnset; ++i) add(onset, b->onset[size_t(i)], ONSET, shared && i == 0 ? 1.3 : 1);
+    aim(onset, b->lead);
     if (a.nCoda == 0 && b->nOnset == 0 && a.core[size_t(a.nCore - 1)].sound == b->core[0].sound) {
         onset.said[0] = { PAU, 0, NONE };
         onset.full[0] = onset.least[0] = STOP;
@@ -132,7 +151,7 @@ void Planner::vowels(double start, double end) {
     double solid = 0, weight = 0;
     for (int i = 0; i < line.nCore; ++i) {
         const Said& s = line.core[size_t(i)];
-        if (s.part == NUCLEUS) weight += s.stress ? 2 : 1;
+        if (s.part == NUCLEUS) weight += (s.stress ? 2 : 1) * (s.slow ? 1.6 : 1);
         else solid += habits->length[s.sound][0].least;
     }
     const double left = std::max(end - start - solid, 0.5 * (end - start));
@@ -140,7 +159,7 @@ void Planner::vowels(double start, double end) {
     double t = start;
     for (int i = 0; i < line.nCore; ++i) {
         const Said& s = line.core[size_t(i)];
-        const double w = s.part == NUCLEUS ? (s.stress ? 2 : 1) : 0;
+        const double w = s.part == NUCLEUS ? (s.stress ? 2 : 1) * (s.slow ? 1.6 : 1) : 0;
         t += (s.part == NUCLEUS ? 0 : habits->length[s.sound][0].least) * squeeze + left * w / weight;
         put(s, i == line.nCore - 1 ? end : t, line.note, line.level);
     }
@@ -160,6 +179,7 @@ void Planner::push(const Syllable& s) {
         Run onset;
         double longs[2 * Syllable::MOST], all = 0, least = 0;
         for (int i = 0; i < s.nOnset; ++i) { add(onset, s.onset[size_t(i)], ONSET); least += onset.least[i]; }
+        aim(onset, s.lead);
         // (a line that starts with the song has no time before it: quick consonants, and then a late vowel)
         fit(onset, std::max(least, s.start - 0.01), longs);
         for (int i = 0; i < onset.n; ++i) all += longs[i];
@@ -226,6 +246,7 @@ void Planner::open(const Syllable& s) {
     Run onset;
     double longs[2 * Syllable::MOST], all = 0;
     for (int i = 0; i < s.nOnset; ++i) add(onset, s.onset[size_t(i)], ONSET);
+    aim(onset, s.lead);
     const double pause = s.start - now;
     fit(onset, std::max(pause - 0.02, 0.5 * pause), longs);
     for (int i = 0; i < onset.n; ++i) all += longs[i];
@@ -276,7 +297,11 @@ void Planner::cut(double t) {
     now = p.t1;
     begun = 0;
     changed = std::min(changed, t - 0.02);
-    trimWaves(t + 0.11);
+    // nor does the pitch go where it was going to
+    while (nMoves > 0 && moves[size_t(nMoves - 1)].start >= t) latest -= moves[size_t(--nMoves)].by;
+    free = nMoves > 0 ? moves[size_t(nMoves - 1)].end : 0;
+    while (nWaves > 0 && waves[size_t(nWaves - 1)].start >= t) --nWaves;
+    if (nWaves > 0) waves[size_t(nWaves - 1)].end = std::min(waves[size_t(nWaves - 1)].end, t + 0.11);
 }
 void Planner::released(double t, bool closes) {
     if (!active || line.start > t) { // (nothing sung yet, or nothing any more: what was planned goes)
