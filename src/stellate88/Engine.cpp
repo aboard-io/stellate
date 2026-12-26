@@ -627,7 +627,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
             if (P.priority == KP_LOW ? note > k : note < k) { if (v.nstack < 16) v.stack[v.nstack++] = note; return solo; }
         }
         // (the same key again, on an instrument that is tongued, is another note: slurred to itself it was one long one)
-        const bool again = overlap && note == v.note && breathGoesOn(v, P, 0);
+        const bool tongued = overlap && v.snd == pg && breathGoesOn(v, P, 0), again = tongued && note == v.note;
         const bool strike = !legato || again || (P.again && !(slide && P.glideMode == GM_SLIDE));
         if (!strike && v.snd == pg) {
             retarget(v, note, vel, P, flags, glide);
@@ -642,7 +642,11 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         return solo;
     }
     // GUITAR (one guitar on a POLY track): a string is one voice. A note on a string still sounding stops that string's
+        // (a breath of its own, for an accent, takes no finger off the keys: those down before it are still down)
+        int down[16], nDown = 0;
+        if (tongued) for (int i = std::max(0, v.nstack - 15); i < v.nstack; ++i) down[nDown++] = v.stack[i];
     // note (the new pluck's finger damps it: the old note's own note off, the finger landing over a few ms) unless it
+        if (nDown > 0) { std::copy_n(down, nDown, v.stack); v.stack[nDown] = note; v.nstack = nDown + 1; }
     // slurs on it: the old note still held, the new one not struck with it (30 ms) and within five frets (a hammer-on
     // or a pull-off: the string re-stopped, no new pluck), or a slide (the pattern's slide, or a glide: the hand moves
     // along the string). Notes on other strings ring on over each other
@@ -727,7 +731,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         for (int i = 0; i < P.voices; ++i) {
             const Voice& v = vs[i];
             const bool free = !v.on || !v.held;
-            if (v.on && v.note == note && v.snd == pg && v.pad < 0) same = i;
+            if (v.on && v.note == note && v.snd == pg && v.pad < 0 && !(players && v.held)) same = i; // (a player still blowing keeps his)
             if (free && !rest) { rest = true; old = ~uint64_t(0); }
             if (free == rest && uint64_t(v.age) < old) { old = uint64_t(v.age); vi = i; }
         }
@@ -741,7 +745,13 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
             if (s < best) { best = s; vi = i; }
         }
     }
-    if (tr.mode == MODE_POLY && !paraOn(tr) && keeps(vs[vi], P, pg, flags)) { vs[vi].nstack = 0; strikeAgain(vs[vi], note, vel, P, flags, P.glide > 0); return vi; }
+    // a circuit kept running (KEEP) is struck again as it stands. One of several players is another matter: only one who has just let
+    // go goes on, on his own breath, and the nearest of them; whoever is still blowing keeps his note
+    if (P.keep && tr.mode == MODE_POLY && !paraOn(tr) && keeps(vs[vi], P, pg, flags)) { vs[vi].nstack = 0; strikeAgain(vs[vi], note, vel, P, flags, P.glide > 0); return vi; }
+    int ready = -1;
+    if (players && !P.keep)
+        for (int i = 0; i < numVoices; ++i)
+            if (!vs[i].held && keeps(vs[i], P, pg, flags) && (ready < 0 || std::abs(vs[i].note - note) < std::abs(vs[ready].note - note))) ready = i;
     // (where the line has got to: its last key; or, if that note was still on its way there, no further than it had come)
     double reached = -1;
     if (const TrackRt& r = trk[size_t(t)]; r.lastPitch >= 0) {
@@ -749,10 +759,8 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         const Voice* w = r.lastVoice >= 0 ? &vs[r.lastVoice] : nullptr;
         if (w != nullptr && w->on && w->fadeStep <= 0 && w->pad < 0 && w->note == int(r.lastPitch) && std::fabs(w->pitch - reached) > .5) reached = w->pitch;
     }
-    makeRoom(t, P.cost, t * numVoices + vi);
-    steal(vs[vi]);
-    vs[vi].pad = -1;
-    vs[vi].snd = pg;
+    if (ready >= 0) vi = ready;
+    else { makeRoom(t, P.cost, t * numVoices + vi); steal(vs[vi]); vs[vi].pad = -1; vs[vi].snd = pg; }
     // poly glide: a new voice slides from the track's last note (ALWAYS), only into a slide (SLIDE), or (LEGATO) only
     // while that last note is still held and nothing else is: one line, played legato. Never from a note that started
     // with this one (within 30 ms: a chord, a strum), and never under LEGATO because other notes are held (chords, a
@@ -771,6 +779,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     // a string plucked while it sounds: the pluck laid on what it, the other strings and the box were doing
     if (carryFrom >= 0 && carryOp >= 0)
         guitar::inherit(vs[vi].ops[carryOp].pl.buf, guitarWas, carryFrom != vi ? vs[carryFrom].ops[carryOp].pl.buf : nullptr);
+    if (ready >= 0) { if (glide) vs[vi].pitch = reached; vs[vi].nstack = 0; strikeAgain(vs[vi], note, vel, P, flags, glide); return vi; }
     return vi;
 }
 
