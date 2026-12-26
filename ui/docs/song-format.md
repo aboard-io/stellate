@@ -916,6 +916,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `cl` | whole number, -1 to 400 | -1 | How long before the beat the consonants start, in milliseconds. -1 is as long as they are |
 | `rv` | whole number, 0 to 127 | 64 | The release velocity |
 | `f` | number, 0 to 60 | 0 | A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none |
+| `j` | whole number, 0 to 15 | 0 | On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on |
 | `x` | object | none | What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time |
 
 This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.

@@ -912,6 +912,7 @@ ph = The sounds of the syllable, in ARPAbet
 cl = How long before the beat the consonants start, in milliseconds. -1 is as long as they are
 rv = The release velocity
 f = A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none
+j = On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on
 x = What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time
 id = In a sub: the name that lines from this note use. 0 is none
 lines = In a sub: the lines that end on this note. Each has `from`, the `id` of the note that decides, `when` (PLAYS or RESTS) and `then` (PLAY or STOP)

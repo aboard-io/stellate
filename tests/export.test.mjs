@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInThisContext } from 'node:vm';
 const ui = f => new URL('../ui/' + f, import.meta.url), read = f => readFileSync(ui(f)), require = createRequire(import.meta.url);
-for (const f of ['os/doc/gm-table.js', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(read(f).toString());
+for (const f of ['os/doc/gm-table.js', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/score-marks.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(read(f).toString());
 const X = globalThis.S88Export, factory = require('../ui/s88engine.js');
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
@@ -123,6 +123,12 @@ for (const wait of [401, 1024]) {
   check(w.tracks[3].notes.length === 8 && w.tracks[3].notes[0].join() === '480,480,72,100' && w.tracks[1].notes.length === 12, 'as written: the notes of the patterns and no more');
   const p = await run({ musicxml: 'played', midi: 'written', split: true }), n = p.notes.map(f => f.name), page = globalThis.S88MusicXml.read(new TextDecoder().decode(p.notes[p.notes.length - 1].bytes)); check(n.length === 5 && n[1] === 'MIDI/01 BASS.mid' && n[4] === 'Test song.musicxml' && page.parts[0].notes.length === 12 && page.parts[0].notes.every((x, i) => Math.abs(x.t * 4 - (Math.floor(i / 3) * 16 + [0, 4, 10][i % 3])) < 0.01) && page.parts[2].notes.length === lead.notes.length, 'as played on the page, each note on its step, and a MIDI file a track: ' + n.join(', ')); }
 
+// what a score has the hands do is on the page, though the notes come back by MIDI, which has no word for it
+{ const n = (s, key, j, l = 3) => ({ s, n: key, l, v: 90, ...(j ? { j } : {}) }), notes = [n(0, 60, 0), n(4, 64, 4), n(8, 67, 12), n(12, 67, 8)];
+  const s = { ...song, tracks: [{ ...song.tracks[1], out: 0, patterns: [{ name: 'A', len: 16, notes }] }], groups: [], scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 1 }] };
+  const how = async as => { const q = await run({ song: s, times: table(96, 16), to: 16, musicxml: as }); return globalThis.S88MusicXml.read(new TextDecoder().decode(q.notes.at(-1).bytes)).parts[0].notes.map(x => x.how || 0).join(); };
+  const a = await how('written'), b = await how('played'); check(a === '0,4,12,8' && b === a, 'pizz. and con sord. on the page, as written ' + a + ' and as played ' + b); }
+
 // the folder
 { const b = new Uint8Array(await new Blob(X.folder(r, job({ stems: true, midi: 'played' }))).arrayBuffer()), dir = mkdtempSync(join(tmpdir(), 's88zip-')), p = join(dir, 'x.zip'); writeFileSync(p, b);
   const q = spawnSync('python3', ['-I', '-c', 'import zipfile,sys\nz=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None\nprint("\\n".join(z.namelist()))', p], { encoding: 'utf8' });
@@ -143,6 +149,12 @@ for (const wait of [401, 1024]) {
   const curve = { ...song, tempo: [{ bar: 0, bpm: 90, to: 'LINE' }, { bar: 4, bpm: 150 }] }, map = ctxM().tempoMap(curve), times = Float64Array.from({ length: 65 }, (_, i) => map.at(i)), c = await run({ song: curve, times, midi: 'played', format: '16' }), m = midi(c.midi);
   const off = Math.max(...m.tracks[1].notes.map((x, i) => Math.abs(x[0] - (Math.floor(i / 3) * 16 + [0, 4, 10][i % 3]) * 240)));
   check(m.tracks[0].tempo.length > 50 && off <= 2 && Math.abs(c.seconds - map.secs) < 1e-4, 'a tempo that climbs from 90 to 150: ' + m.tracks[0].tempo.length + ' tempos in the file, the notes within ' + off + ' ticks of the grid'); }
+// a score whose players wait at the end of bar 2: bars 1 and 2 are longer by that wait, all of their notes are in the file, whole, and none of bar 3's
+{ const score = { ...song, play: { amount: 100, phrases: [0, 20, 32, 40, 64, 64], tune: [[0, 0]] } }, map = ctxM().tempoMap(score), times = Float64Array.from({ length: 65 }, (_, i) => i === 64 ? map.secs : map.at(i));
+  const c = await run({ song: score, times, to: 32, midi: 'played', format: '16' }), notes = midi(c.midi).tracks[1].notes, plain = midi(r.midi).tracks[1].notes.filter(x => x[0] < 32 * 240);
+  const off = Math.max(...notes.map((x, i) => Math.max(Math.abs(x[0] - plain[i][0]), Math.abs(x[1] - plain[i][1]))));
+  check(Math.abs(c.seconds - times[32]) < 1e-4 && c.seconds > 5.05 && notes.length === plain.length && off <= 4, `two bars of a score that waits at their end: ${c.seconds.toFixed(3)} s, ${notes.length} notes, within ${off} ticks`);
+  const whole = await run({ song: score, times, midi: 'played', format: '16' }), last = midi(whole.midi).tracks[1].notes; check(Math.abs(whole.seconds - times[64]) < 1e-4 && last.length === 12, 'and the whole of it ends with its players: ' + whole.seconds.toFixed(3) + ' s'); }
 
 // the Studio's automation, which its page applies as the song plays: a master that rises
 { const w = { S88: ctxM(), S88Export: X, S88L10n: require('../ui/lib/l10n/index.js') }; new Function('window', read('export-page.js').toString())(w);

@@ -213,7 +213,7 @@ async function testWorkletAndWebBackend(useSab) {
   pageCtx.self = pageCtx;
 
   vm.runInContext(fs.readFileSync(path.join(UI, 'model.js'), 'utf8'), pageCtx, { filename: 'model.js' });
-  vm.runInContext(fs.readFileSync(path.join(UI, 'web-backend.js'), 'utf8'), pageCtx, { filename: 'web-backend.js' });
+  for (const f of ['sound-carry.js', 'web-backend.js']) vm.runInContext(fs.readFileSync(path.join(UI, f), 'utf8'), pageCtx, { filename: f });
   vm.runInContext(fs.readFileSync(path.join(UI, 'bridge.js'), 'utf8'), pageCtx, { filename: 'bridge.js' });
 
   // Wait for worklet ready + M.ready

@@ -17,7 +17,7 @@ Doc.history = history; Doc.future = future;
 Doc.errors = []; // ops refused, for the tests and the status line
 Doc.listeners = [];
 // What must hold of a part of the song whoever changed it (nothing on the Tape Table stands in anything else): each rule is
-// given the song before (null: a song just loaded) and after, and says nothing, the ops that put it right, or {no: why not}
+// given the song before (null: a song just loaded), after, and the ops between, and says nothing, the ops that put it right, or {no: why not}
 Doc.rules = []; Doc.onRefused = null; // (who says why not)
 Doc.log = null; // set by the tests: every dispatch {label, ops, source}
 // A listener can associate transient screen state with a recorded operation.
@@ -78,7 +78,7 @@ Doc.dispatch = (ops, o = {}) => {
     try { d = O.apply(d, O.clone(op)); } catch (e) { return refuse(o, op, [/** @type {Error} */ (e).message]); }
   }
   if (o.source !== 'engine') for (const f of Doc.rules) {
-    const more = f(M.song, d); if (!more) continue;
+    const more = f(M.song, d, ops); if (!more) continue;
     if (!Array.isArray(more)) { if (Doc.onRefused) Doc.onRefused(more.no); return false; }
     for (const op of more) { const errs = S.checkOp(d, op); if (errs.length) return refuse(o, op, errs); d = O.apply(d, O.clone(op)); }
     ops = ops.concat(more);

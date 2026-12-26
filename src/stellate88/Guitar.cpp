@@ -19,6 +19,7 @@
 #include "StringContact.h"
 #include "Maths.h"
 #include "Model.h"
+#include "Touch.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -505,6 +506,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const int nC = std::clamp(P.course, 1, 3), mostN = nC > 1 ? MAXN / nC : MAXN;
     double cents[3] = { 0, 0, 0 };
     if (nC > 1) for (int q = 0; q < nC; ++q) cents[q] = P.courseCents * (double(q) / (nC - 1) - 0.5) * (1 + 0.2 * rng.bi()) + 0.12 * P.courseCents * rng.bi();
+    touch::Dice dice(c.dice);
     for (int k = 1; k <= mostN; ++k) {
         const double f = f1 * k * std::sqrt((1 + B * k * k) / (1 + B));
         if (f > fMax) break;
@@ -512,6 +514,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         const double sn = s88m::sin(PI * k * beta);
         const double comb = (sn < 0 ? -1 : 1) * (P.blur > 0 ? std::sqrt((sn * sn + P.blur * P.blur) / (1 + P.blur * P.blur)) : std::max(std::fabs(sn), 0.02)); // (a finger is not a point: no comb notch is bottomless)
         double a = amp * comb / (P.struck > 0 ? 1 + (1 - P.struck) * (k - 1) : double(k)) * (P.steep == 1 ? 1 / std::sqrt(1 + (fs / fc) * (fs / fc)) : s88m::pow(1 + (fs / fc) * (fs / fc), -.5 * P.steep));
+        if (c.loose > 0) a *= s88m::pow(10.0, double(c.loose) * (k > 1 ? 1 : .35) * dice.throw_() / 20) * (1 + .3 * double(c.wet) * dice.bi()); // (each stroke its own: Touch.h)
         const double pull = a; // (the string's own pull on the bridge, before the body)
         if (!nB) a *= s88m::pow(10.0, grid(P.H, fs) / 20);
         if(model==0 && !nB && k>=2)a*=radiation[std::min(2,k-2)];

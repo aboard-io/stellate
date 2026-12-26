@@ -373,9 +373,12 @@ int main() {
             Rig d({ "GUITAR", DOBRO, 200, 200, mode, 0, 0, 0, 0 }, far_, 2); d.host(4, 0, 32); d.host(.01, 0, 32);
             check(std::fabs(d.e().pitchNow(0, 60) - 60) < .5, "a host's loop goes round and the first note is there, semitones off", d.e().pitchNow(0, 60) - 60);
         }
-        Rig e(corn, far_, 2); e.host(4, 0, 32); const double turn = double(e.out.size()) / SR; e.host(.5, 0, 32);
-        off = 0; for (int i = 1; i < 22; ++i) off = std::max(off, std::fabs(loud(e.out, i * .02, .02) - loud(e.out, turn + i * .02, .02)));
-        check(off < 1, "and is blown as it was the first time, dB apart in any 20 ms", off);
+        // (each time round has its own dice, as our own loop has; so against the same time round after a last note as quiet as the first)
+        Rig e(corn, far_, 2), quiet(corn, note(0, 60, 15.9, 30) + "," + note(16, 60, 16, 30), 2);
+        for (Rig* r : { &e, &quiet }) r->host(4, 0, 32);
+        const double turn = double(e.out.size()) / SR; for (Rig* r : { &e, &quiet }) r->host(.5, 0, 32);
+        off = 0; for (int i = 2; i < 22; ++i) off = std::max(off, std::fabs(loud(quiet.out, turn + i * .02, .02) - loud(e.out, turn + i * .02, .02)));
+        check(off < 1, "and is blown as after a quiet last note, dB apart in any 20 ms", off);
         // another song put in while nothing plays: the hand is not where the last one left it. (The same song, edited: it is)
         double from[2];
         for (int i = 0; i < 2; ++i) {

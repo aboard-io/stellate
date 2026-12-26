@@ -13,6 +13,7 @@
 #include "Kinds.h"
 #include "Model.h"
 #include "Radiation.h"
+#include "Touch.h"
 #include <algorithm>
 #include <cmath>
 
@@ -48,6 +49,7 @@ struct Bank {
     Tongue reeds[2];
     float flow[2], target, pressure, airRate, mix, mixT, rest, restT, thick, leak, kUp, kDown, size, grow, rate, share, kick, hiss, dc, dcy, dcr, hp, hpK, gain, drive, ring;
     int model;
+    float own, shift;    // (this reed, this time: how soon its pallet opens. own: as thrown; shift: by as much as there is a player)
     Biquad air, down, mouth;
     float mouthK;
     double pipe;         // the bamboo: once there and back, in samples; what comes back, and its losses
@@ -72,6 +74,8 @@ void controlBank(Mem m, const Ctl& c, bool first) {
     // ---- the player's air: BREATH and the key's velocity
     // (under its threshold a tongue lies still: the softest touches keep just over it, and are shaded the rest of the way)
     const float vel0 = clip(c.vel, 0, 1), under = vel0 < .33f ? .33f - vel0 : 0.f, vel = vel0 + .9f * under;
+    if (first) { touch::Dice d(c.loose > 0 ? c.dice : c.gesture()); s.own = .55f * d.throw_(); } // (thrown for every note: PLAYER may be turned up under it)
+    s.shift = c.loose > 0 ? float(s88m::exp2(double(std::min(1.5f, c.loose) * s.own))) : 1.f;
     s.share = float(s88m::pow(double(.32f + .864f * vel), FITP("uv", fit(fitted::FREE_UV))));
     s.target = c.held ? clip(c.pos, 0, 1) / .866f * s.share : 0; // (BREATH 110: as fitted)
     // ---- the tongue: its rest over the slot (GAP), the slot's depth, the leak round its edges, against its swing
@@ -95,7 +99,7 @@ void controlBank(Mem m, const Ctl& c, bool first) {
     s.rate = float(1 - s88m::exp(-1 / (.006 * c.sr)));
     // (soft notes are leaned into: recorded, 80 to 150 ms to speak at pp, 25 to 50 at ff; the lungs slower than the bellows)
     const double lean = c.held ? (s.model == 1 || s.model >= 3 ? 12 : 6) * double((1 - vel) * (1 - vel)) : 0;
-    s.airRate = float(1 - s88m::exp(-1 / (.0075 * (1 + lean) * c.sr)));
+    s.airRate = float(1 - s88m::exp(-1 / (.0075 * (1 + lean) * double(s.shift) * c.sr)));
     s.gain = 1.2f * float(s88m::pow(10.0, -double(under))) * float(s88m::pow(double(.32f + .864f * vel), FITP("lvlv", fit(fitted::FREE_LVLV)))) * (1 - .5f * clip(c.damping, 0, 1))
         * float(s88m::exp(.11513 * FITP("even", fit(fitted::FREE_EVEN)) * s88m::log2(hz0 / 440))); // (the maker's voicing: dB an octave, so the keyboard is level)
     if (first) {
@@ -106,7 +110,7 @@ void controlBank(Mem m, const Ctl& c, bool first) {
         s.dcr = float(s88m::exp(-2 * PI * 15 / c.sr));
         s.mix = s.mixT; s.rest = s.restT;
         // (the pallet opens: the first puff bends the tongue a little, a harder key more)
-        const float k = float(FITP("kick", fit(fitted::FREE_KICK))) * (.3f + .7f * vel);
+        const float k = float(FITP("kick", fit(fitted::FREE_KICK))) * (.3f + .7f * vel) * (c.loose > 0 ? clip(1 / (s.shift * s.shift), .25f, 2.5f) : 1.f);
         for (auto& r : s.reeds) { r.x = 0; r.v = k; }
     }
 }

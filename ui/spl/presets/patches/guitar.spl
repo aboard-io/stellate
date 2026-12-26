@@ -7,9 +7,14 @@ let presets = []
 # The other plucked instruments modelled the same way (docs/GUITAR.md section 8): a harp, a ukulele, a banjo and a sitar
 # fitted to recordings; a mandolin, an oud, a koto, a hammered dulcimer and the fifteen after them worked out from
 # their strings and a relative's box.
+# (a player who plucks no two alike, but not on the guqin, whose hands are written: docs/PLAYER.md)
 def plucked(name, place, wave, cons, about)
+  let who = {player: 50, handling: 20}
+  if name == "Guqin, model"
+    who = {}
+  end
   return patch(fill({name: name,
-    patch: {filter: 0, slop: 0, ops: [{type: "GUITAR", wave: wave, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: cons}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]},
+    patch: fill({filter: 0, slop: 0, ops: [{type: "GUITAR", wave: wave, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: cons}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]}, who),
     flat: {env: about}}, place))
 end
 
@@ -76,6 +81,7 @@ push(presets, patch({
   about: "A fingertip on six strings and a body that knocks; the open strings ring along.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "GUITAR", wave: 0, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
@@ -87,6 +93,7 @@ push(presets, patch({
   about: "A flat-top with steel strings: brighter and longer, a pick's edge.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "GUITAR", wave: 1, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
@@ -99,6 +106,7 @@ push(presets, patch({
   about: "Each string doubled by a thin one an octave up.",
   patch: {
     filter: 0, slop: 3,
+    player: 50, handling: 20,
     ops: [
       {type: "GUITAR", wave: 1, vel: 0, pos: 70, posY: 58, posZ: 0, damp: 52, snap: 50, cons: 60},
       {type: "GUITAR", wave: 1, ratio: 5, fine: 4, level: 55, vel: 0, pos: 78, posY: 50, posZ: 0, damp: 50, snap: 40, cons: 40},
@@ -308,6 +316,7 @@ push(presets, patch({
   about: "A solid body, clean through its pickup, with no amplifier.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "GUITAR", wave: 2, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
