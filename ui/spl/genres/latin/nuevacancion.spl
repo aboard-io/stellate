@@ -47,9 +47,9 @@ let genre = {
     style: "folk song", notes: [4, 8], rhythms: [[0, 2, 4, 6, 8, 12], [2, 4, 6, 8, 10, 12], [0, 3, 4, 6, 8, 12]],
     offbeat: 20, shape: {falls: 2, arch: 3}, leaps: 28, chorus: {higher: 3, new: 1},
   },
-  texture: {sound: "Charango, model", plays: "strum", player: "CHARANGO", octave: 1, level: -15},
+  texture: {sound: "Charango, model", plays: "strum", player: "CHARANGO", level: -15},
   counter: {sound: "Pan pipes, model", plays: "varied", player: "ZAMPONA", level: 3},
-  rhythm: {sound: "Quena, model", plays: "unison", player: "QUENA", octave: 1, level: 4},
+  rhythm: {sound: "Quena, model", plays: "unison", player: "QUENA", level: 4},
   voice: {sound: "Tenor duet, sung", plays: "thirds", player: "CHOIR", level: 0},
   style: {glue: 2},
 }

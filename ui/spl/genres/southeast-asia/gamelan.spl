@@ -48,9 +48,9 @@ let genre = {
   },
   percussion: {sound: "Gamelan kit, model", player: "GONG, KETUK", level: 21},
   texture: {
-    sound: "Saron, model", plays: "skeleton", player: "SLENTHEM", octave: -2, level: 4,
+    sound: "Saron, model", plays: "skeleton", player: "SLENTHEM", octave: -1, level: 4,
   },
-  counter: {sound: "Saron, model", plays: "running", player: "PEKING", level: -2},
+  counter: {sound: "Saron, model", plays: "running", player: "PEKING", octave: 1, level: -2},
   style: {sound: "world", mix: "GAMELAN", glue: 2},
 }
 

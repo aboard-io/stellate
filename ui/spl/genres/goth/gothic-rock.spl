@@ -31,7 +31,7 @@ let genre = {
     moves: {shape: "vibrato", depth: 2},
   },
   melody: {style: "cold song"},
-  texture: {sound: "String machine", plays: "held", player: "SYNTH", level: -14},
+  texture: {sound: "String machine", plays: "held", player: "SYNTH", level: -3},
   style: {glue: 4},
 }
 

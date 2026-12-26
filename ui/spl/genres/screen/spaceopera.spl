@@ -44,7 +44,7 @@ let genre = {
     sound: "Kettle drum, built", plays: "kettledrums", player: "KETTLEDRUMS", level: 2,
   },
   texture: {
-    sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: -12,
+    sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: 4,
   },
   counter: {
     sound: "Brass section, model", plays: "stabs", player: "TROMBONES", level: 4,

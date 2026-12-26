@@ -33,7 +33,7 @@ let genre = {
     chromatic: 0,
   },
   texture: {
-    sound: "Theorbo, model", plays: "running", player: "THEORBO", octave: -1, level: 6,
+    sound: "Theorbo, model", plays: "running", player: "THEORBO", level: 6,
   },
   style: {sound: "classical"},
 }

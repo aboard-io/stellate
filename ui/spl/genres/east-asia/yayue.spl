@@ -39,7 +39,7 @@ let genre = {
   },
   texture: {sound: "Pan pipes, model", plays: "unison", player: "PAIXIAO", level: -2},
   rhythm: {sound: "Bell plate, model", plays: "unison", player: "BIANQING", octave: 1, level: -6},
-  counter: {sound: "Sho, model", plays: "unison", player: "SHENG", octave: 1, level: -6},
+  counter: {sound: "Sho, model", plays: "fifths", player: "SHENG", level: -6},
   voice: {sound: "Tenor duet, sung", plays: "unison", player: "CHOIR", level: 4},
   style: {sound: "world", mix: "ANCIENT", glue: 1},
 }
@@ -60,7 +60,7 @@ let reading = {
   lacks: ["erhu", "synth", "gong", "guitar", "bass guitar"],
   rhythm: "Even long notes without syncopation. A drum fills the end of the phrase; a wooden box is struck to begin and a wooden tiger scraped to stop.",
   melody: "Four notes, a rest, four notes, moving by step or small leap and never ornamented.",
-  harmony: "None. All voices and instruments double one line in octaves.",
+  harmony: "None. All double one line in octaves, and the mouth organ adds its fifths.",
   instruments: "Bianzhong bells, bianqing stones, qin and se zithers, flutes, paixiao, sheng, ocarina, drums; a choir; rows of dancers.",
   form: "Named stages of the ceremony: welcoming the spirits, offerings, seeing them off, a hymn to each.",
   production: "An open court: wide, slow to die away.",

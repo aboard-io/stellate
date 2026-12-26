@@ -37,7 +37,7 @@ let genre = {
     sound: "Tenor duet, sung", plays: "unison", player: "LOW, LEFT", octave: -1, level: 3,
   },
   rhythm: {
-    sound: "Cornett, model", plays: "varied", player: "CORNETT", level: 8, pan: -40,
+    sound: "Cornett, model", plays: "varied", player: "CORNETT", level: -3, pan: -40,
     reverb: 58,
   },
   style: {mix: "CHORAL", glue: 0},

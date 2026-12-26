@@ -45,7 +45,7 @@ let genre = {
     sound: "Samba kit, model", steps: {rim: [0, 4, 8, 12], clap: [4, 12]}, player: "CHIMTA",
     level: 29,
   },
-  counter: {sound: "Recorder, model", plays: "varied", player: "ALGOZA", level: 4},
+  counter: {sound: "Recorder, model", plays: "varied", player: "ALGOZA", level: 0},
   voice: {
     sound: "Tenor duet, sung", plays: "refrain", player: "DANCERS", level: -1,
   },

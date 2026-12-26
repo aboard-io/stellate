@@ -32,7 +32,7 @@ let genre = {
     player: "RATTLE", level: 14,
   },
   counter: {
-    sound: "Recorder, model", plays: "varied", player: "FLUTE TWO", octave: 0, level: 0,
+    sound: "Recorder, model", plays: "varied", player: "FLUTE TWO", octave: 0, level: -11,
   },
   voice: {
     sound: "Recorder, model", plays: "refrain", player: "FLUTE TWO", level: 1,

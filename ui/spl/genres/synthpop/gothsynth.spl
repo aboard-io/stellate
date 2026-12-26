@@ -40,7 +40,7 @@ let genre = {
     sound: "Synth strings, sampled", plays: "drone and fifth", player: "DARK STRINGS", level: 9,
   },
   rhythm: {
-    sound: "Pulse lead", plays: "arpeggio", player: "SECOND SEQ", octave: -1,
+    sound: "Pulse lead", plays: "arpeggio", player: "SECOND SEQ", level: -3, octave: -1,
   },
   counter: {
     sound: "Tremolo guitar, sampled", plays: "unison",

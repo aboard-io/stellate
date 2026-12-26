@@ -44,7 +44,7 @@ let genre = {
     rests: 22, leaps: 28,
   },
   rhythm: {sound: "Upright piano, model", plays: "stride", player: "PIANO", level: 4},
-  texture: {sound: "Clarinet, model", plays: "unison", player: "CLARINET", octave: 1, level: 0},
+  texture: {sound: "Clarinet, model", plays: "unison", player: "CLARINET", octave: 1, level: 8},
   counter: {sound: "Violin, model", plays: "varied", player: "VIOLIN", octave: 0, level: 0},
   voice: {sound: "Muted trumpet, model", plays: "varied", player: "TRUMPET", level: 0},
   style: {sound: "vintage", mix: "EAST ASIAN", glue: 3},

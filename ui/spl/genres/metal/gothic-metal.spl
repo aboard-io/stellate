@@ -28,10 +28,10 @@ let genre = {
     style: "metal song", notes: [2, 5], range: [-5, 6], shape: {arch: 3, falls: 1}, leaps: 24,
   },
   rhythm: {
-    sound: "Grand piano, model", plays: "arpeggio", player: "PIANO", level: -14,
+    sound: "Grand piano, model", plays: "arpeggio", player: "PIANO", level: 2,
   },
   texture: {
-    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -10,
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -1,
   },
   voice: {sound: "Soprano, sung", plays: "own", player: "SOPRANO", level: 0},
   style: {sound: "metal"},

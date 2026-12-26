@@ -30,10 +30,11 @@ end
 # wears a cake of wet dough and is deeper than a tabla's
 def pakhawaj()
   return [drum("TA", "Pakhawaj kit, model/TA", 104), drum("DIN", "Pakhawaj kit, model/DIN", 92),
-    drum("GA", "Pakhawaj kit, model/GA", 104), drum("KA", "Pakhawaj kit, model/KA", 78), drum("TI", "Pakhawaj kit, model/TI", 74)]
+    drum("GA", "Pakhawaj kit, model/GA", 104), drum("KA", "Pakhawaj kit, model/KA", 78), drum("TI", "Pakhawaj kit, model/TI", 74),
+    drum("TE", "Pakhawaj kit, model/TE", 74)]
 end
 def pakhawaj_strokes()
-  return {dha: ["TA", "GA"], dhi: ["DIN", "GA"], din: ["DIN"], ta: ["TA"], ne: ["TA"], ti: ["TI"], te: ["TI"], kit: ["TI"],
+  return {dha: ["TA", "GA"], dhi: ["DIN", "GA"], din: ["DIN"], ta: ["TA"], ne: ["TA"], ti: ["TI"], te: ["TE"], kit: ["TI"],
     ka: ["KA"], ga: ["GA"], ge: ["GA"], di: ["DIN"]}
 end
 

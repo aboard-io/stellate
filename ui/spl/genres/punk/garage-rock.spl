@@ -41,7 +41,7 @@ let genre = {
     sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: 4,
   },
   texture: {
-    sound: "Combo organ, synth", plays: "eighth notes", player: "ORGAN", level: 12,
+    sound: "Combo organ, synth", plays: "eighth notes", player: "ORGAN", level: 3,
   },
   style: {sound: "hard-rock", mix: "PUNK"},
 }

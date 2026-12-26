@@ -30,7 +30,7 @@ genres/celtic/jig	FEET	Clap and tap kit, model	World kit, model	pad STAMP
 genres/celtic/jig	WHISTLE	Tin whistle, model	Flute, model	both seats; it is played where it sounds, so no octave up
 genres/celtic/jig	PIPES	Uilleann pipes, model	Oboe, model	
 genres/africa/kwela	PENNYWHISTLE	Tin whistle, model	Tin whistle, sampled	against a sampled one: listen before changing it
-genres/brazil/choro	(new)	Cavaquinho, model		the reading has one, and the genre has no seat for it
+genres/brazil/choro	chords	Cavaquinho, model		already there: it comes with MAXIXE
 genres/brazil/maxixe	CAVAQUINHO	Cavaquinho, model	Ukulele, model	
 genres/brazil/maxixe	drums	Salsa kit, model	Hand drum kit, model	pads GUIRO LONG and GUIRO SHORT in place of the shaker
 genres/brazil/samba	CAVAQUINHO	Cavaquinho, model	Ukulele, model	

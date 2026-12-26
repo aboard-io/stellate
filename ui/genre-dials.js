@@ -151,8 +151,12 @@ function play(c, dials, groups) {
   const l = turned(dials, 'play').filter(([n]) => !groups || groups.includes(DIALS[n].group)); if (!l.length) return c.bars;
   for (let m = 0; m < 4; ++m) for (let b = 0; b < c.total; ++b) c.bars[m][b] = (c.bars[m][b] || []).map(x => copy(x));   // (bars may be shared where the music repeats)
   c.live = Array.from({ length: c.total }, (_, b) => b).filter(b => [0, 1, 2, 3].some(m => heard(c, m, b)));
+  const own = c.strokes && new Set([...c.strokes, ...c.bars[DRUMS].flatMap(row => row.map(x => x.n))]);
   const kept = c.bars[DRUMS].map(row => row.filter(x => c.always?.['KSCHOTRB'[x.n]]?.includes(x.s)).map(x => copy(x)));
   for (const [n, v] of l) { c.dial = n; DIALS[n].play(c, v); }
+  // on a tabla or a gong the pads are strokes: a dial plays more of the genre's own, and none it does not use,
+  // but for a stamp, a clap and a bell
+  if (own) c.bars[DRUMS].forEach((row, b) => { c.bars[DRUMS][b] = row.filter(x => own.has(x.n)); });
   // what the genre says a drum never plays, or always does, a dial does not change
   for (const row of c.bars[DRUMS]) if (row && row.length) for (const [k, steps] of Object.entries(c.never || {})) { const n = 'KSCHOTRB'.indexOf(k); for (let i = row.length; i--; ) if (row[i].n === n && steps.includes(row[i].s)) row.splice(i, 1); }
   c.bars[DRUMS].forEach((row, b) => { if (row.length) for (const x of kept[b]) if (!row.some(y => y.s === x.s && y.n === x.n)) row.push(x); });

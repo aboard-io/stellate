@@ -21,7 +21,7 @@ let genre = {
     kick: [{at: 0, hard: true}],
     clap: [{at: 8, hard: true}],
     snare: [0, 4],
-    then: [{clap: [{at: 8, hard: true}], snare: [0, 4]}, {kick: [0], clap: [{at: 4, hard: true}], snare: [0, 8]}, {clap: [{at: 0, hard: true}, {at: 8, hard: true}], snare: [4]}],
+    then: [{kick: [], clap: [{at: 8, hard: true}], snare: [0, 4]}, {kick: [0], clap: [{at: 4, hard: true}], snare: [0, 8]}, {kick: [], clap: [{at: 0, hard: true}, {at: 8, hard: true}], snare: [4]}],
     cycle: true, kit: "Clap and tap kit, model", level: 18, reverb: 14,
   },
   bass: {

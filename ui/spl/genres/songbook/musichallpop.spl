@@ -37,7 +37,7 @@ let genre = {
     player: "TRIANGLE",
   },
   texture: {
-    sound: "Bass clarinet, model", plays: "oompah", player: "BASS CLAR", level: -8,
+    sound: "Bass clarinet, model", plays: "oompah", player: "BASS CLAR", level: 8,
   },
   counter: {sound: "Clarinet, model", plays: "own", player: "CLARINETS", level: 4},
   voice: {sound: "Tenor duet, sung", plays: "thirds", player: "AAH", level: -11},

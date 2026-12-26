@@ -34,7 +34,7 @@ let genre = {
   bassline: {style: "rock eighths"},
   melody: {by: {song: 3, arpeggio: 1}, notes: [4, 8], range: [-2, 7], repeats: 26},
   rhythm: {
-    sound: "Crunch guitar, sampled", plays: "rock chords", player: "GUITAR 2", level: 2,
+    sound: "Crunch guitar, sampled", plays: "rock chords", player: "GUITAR 2", level: -4,
   },
   voice: {
     sound: "Lead singer, sung", plays: "counter", player: "SECOND VOICE", level: -10,

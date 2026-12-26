@@ -48,7 +48,7 @@ let genre = {
     bars: 1, player: "TAMBORA", level: 0,
   },
   texture: {sound: "Trumpet, model", plays: "unison", player: "TRUMPETS", octave: 1, level: 0},
-  counter: {sound: "Clarinet, model", plays: "varied", player: "CLARINETS", octave: 1, level: 4},
+  counter: {sound: "Clarinet, model", plays: "varied", player: "CLARINETS", octave: 1, level: 12},
   voice: {sound: "Trombone, model", plays: "sixths", player: "TROMBONES", level: 3},
   style: {sound: "latin", mix: "MEXICAN", air: true},
 }

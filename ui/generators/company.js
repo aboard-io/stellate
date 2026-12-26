@@ -19,9 +19,10 @@ const TUNES = {
   unison: 'The tune, where it lies best', thirds: 'The tune a third below', sixths: 'The tune a sixth below', answers: 'A reply where the lead breathes', counter: 'Long notes that move against the tune',
   skeleton: 'Only the notes of the tune that fall on a beat', running: 'Quick notes that fill the tune in', held: 'One long note a chord', stabs: 'Short hits with the kick', own: 'A tune of its own',
   alto: 'The inner part next under the tune, a note of the chord that moves as little as it can', tenor: 'The inner part under the alto, in the same words at the same time',
+  fifths: 'The tune with its fifth over it, and the octave on long notes: two or three pipes at once, as a mouth organ plays',
   varied: 'The tune at the same time, in its own way', refrain: 'The group\'s reply, the same each time: where the turns are its, or the whole of a chorus',
 };
-const CHORDS = { held: 'The chord, held', stabs: 'The chord, hit short with the kick', arpeggio: 'The chord, a note at a time', varied: TUNES.varied, unison: TUNES.unison, skeleton: TUNES.skeleton, running: TUNES.running };
+const CHORDS = { held: 'The chord, held', stabs: 'The chord, hit short with the kick', arpeggio: 'The chord, a note at a time', varied: TUNES.varied, unison: TUNES.unison, skeleton: TUNES.skeleton, running: TUNES.running, fifths: TUNES.fifths };
 const LOW = { drone: 'The key note, held', 'drone and fifth': 'The key note and its fifth, in turn', pulse: 'The key note on every beat', held: 'The root of each chord, held',
   kettledrums: 'Two kettledrums, on the key note and its fifth: struck where the chords allow, rolled into what comes next' };
 const DRUMS = {
@@ -55,8 +56,13 @@ function compose(role, plays, c) {
   const under = (b, x, by) => { let n = step(x.n, -by); const P = pcs(b, x.s); if (x.l >= c.BT && !P.includes(mod(n, 12)) && P.some(p => [1, 11].includes(mod(n - p, 12)))) n = step(n, -1); return n; };
   if (plays === 'varied') return Ensemble.varied({ ...c, bars: c.bars[3] });
   if (plays === 'refrain') return Ensemble.refrain({ ...c, made: c.turns && c.bars[3], bars: c.bars[3] });
-  if (role === 'LEAD' || (role === 'KEYS' && ['unison', 'skeleton', 'running'].includes(plays))) {
+  if (role === 'LEAD' || (role === 'KEYS' && ['unison', 'skeleton', 'running', 'fifths'].includes(plays))) {
     if (plays === 'unison') for (let b = 0; b < c.total; ++b) for (const x of lead(b)) add(b, x.s, fit(x.n + lift), x.l, x.v * 0.86, x.o);
+    if (plays === 'fifths') for (let b = 0; b < c.total; ++b) for (const x of lead(b)) {
+      const n = fit(x.n + lift), over = [7, 5].find(q => inKey(n + q)), also = over == null ? [] : [n + over <= hi ? n + over : n + over - 12];
+      if (x.l >= c.BT) also.push(n + 12);
+      for (const [i, q] of [n, ...also].entries()) if (q >= lo && q <= hi) add(b, x.s, q, x.l, x.v * (i ? 0.72 : 0.86), x.o);
+    }
     if (plays === 'thirds' || plays === 'sixths') for (let b = 0; b < c.total; ++b) if (sec(b).role !== 'INTRO' || asked(b)) for (const x of lead(b)) { const n = under(b, x, plays === 'thirds' ? 2 : 5); add(b, x.s, fit(n), x.l, x.v * 0.82, x.o); }
     if (plays === 'skeleton') for (let b = 0; b < c.total; ++b) { const l = lead(b); let was = null; c.starts.forEach((s, i) => { const x = l.filter(y => y.s <= s).pop() || l.find(y => y.s < (c.starts[i + 1] ?? c.N)); if (x) was = x.n + lift; if (was != null && l.length) add(b, s, fit(was), (c.starts[i + 1] ?? c.N) - s, 84); }); }
     if (plays === 'running') running();

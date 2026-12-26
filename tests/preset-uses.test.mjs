@@ -33,7 +33,7 @@ for (const f of files('ui/spl/repertoire')) for (const [, n] of readFileSync(new
 B.setGenres(J('ui/genres.json')); B.setCast(J('ui/cast.json')); B.usePresets(lists);
 for (const g of B.genres()) for (const m of [0, 1, 2, 3]) want(m ? 'patches' : 'kits', B.soundFor(B.genre(g.name), m), 'the genre ' + g.name);
 for (const [t, of] of Object.entries({ SOUNDS: B.SOUNDS, WHO: B.WHO, AMPS: B.AMPS })) for (const n of Object.values(of)) if (n) want('patches', n, 'B.' + t);
-for (const n of Object.keys(B.RANGES)) want('patches', n, 'B.RANGES');
+for (const n of Object.keys({ ...B.RANGES, ...B.REACH })) want('patches', n, 'B.RANGES');
 // (KIT: the drummer's. A kit that another player has goes by its name alone)
 for (const n of Object.keys(B.SOUND_TRIMS)) want(n.startsWith('KIT ') || named(lists.kits, n) ? 'kits' : 'patches', n.replace(/^KIT /, ''), 'B.SOUND_TRIMS');
 for (const n of [...B.MACHINE_KITS, ...Object.values(B.KITS)]) want('kits', n, 'B.KITS');

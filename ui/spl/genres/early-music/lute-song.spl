@@ -41,7 +41,7 @@ let genre = {
     pan: -8,
   },
   counter: {
-    sound: "Bass viol, model", plays: "counter", player: "TENOR VIOL", octave: -1, level: -6,
+    sound: "Bass viol, model", plays: "counter", player: "TENOR VIOL", level: -6,
     pan: 18,
   },
   style: {sound: "early", mix: "EARLY MUSIC", glue: 0},
