@@ -130,6 +130,10 @@ struct Unit {
     virtual double lost() const { return 0; }   // given up as heat or sound since reset(), J (when books is on)
     virtual bool done() const { return true; }  // nothing more to hear once the key is up
     virtual void setLook(RackLook*) {}         // a rack's: what its lamps ask of it (RackLook.h), or null
+    // one of the instrument's whose face moves with more than its outputs say (Taps.h, TAP_UNITS): whether that is looked at,
+    // and then, thirty times a second, all of it as numbers, at most so many. Returns how many it is
+    virtual void watched(bool) {}
+    virtual int says(float* out, int most) { (void)out; (void)most; return 0; }
     bool books = false;
     uint64_t plugged[maxIn / 64] = {}, heard = 0; // the inputs a cord is in and the outputs one is taken from, a bit each (set by the graph): what a jack normally gets, it gets until then
     bool plug(int i) const { return plugged[i >> 6] >> (i & 63) & 1; }

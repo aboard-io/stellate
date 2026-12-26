@@ -83,7 +83,7 @@ let live = null;
 let ends = [];
 function stop() { for (const end of ends.splice(0)) end(); if (!live) return; root.cancelAnimationFrame(live.frame); live.level.stop(); live.wave.stop(); live = null; }
 function bind(el, faces, hand) {
-  stop(); CL().bind(el, faces.filter(q => q.spec), hand.track); const list = [];
+  stop(); CL().bind(el, faces.filter(q => q.spec), hand.track, hand); const list = [];
   for (const q of faces) if (q.west) {
     const box = el.querySelector(`[data-wh-west="${root.CSS.escape(q.name)}"]`); if (!box) continue;
     ends.push(WD().make({ state: root.S88WestLab.faceOf(q), track: hand.track, turn: (set, grip, held) => hand.turn(q.name, set, grip, held), done: hand.done, note: hand.note, off: hand.off, say: hand.say }).face(box));

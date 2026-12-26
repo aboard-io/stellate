@@ -50,6 +50,8 @@ headless (`tests/core.test.mjs`).
 - **`S88RackMatrix`**: a rack's matrix switches (docs/MATRIX-CABINET.md): sliders, sides, links, and what each line joins.
 - **`S88Wholes`**: a synth with a face of its own as one module of a rack (docs/RACKS.md, Whole instruments): which there are, their
   jacks, their own program beside the rack's, their size in a case, and one put in, taken apart or set to another of its programs
+- **`S88RackLabs`**: a lab as a module of a rack, each module with a state of its own: what it is set to, one turn of its face as the ops for one
+  step, a command of the lab done to it, what its unit in the engine is told, and what that unit says back for its face to draw.
 - **`S88RackTracks`**: a drum machine as one module of a rack: its kit and beat kept in the track (`units`), given an engine track of
   their own when the song goes to the engine, and any track command done to one of them (docs/RACKS.md, Whole instruments).
 - **`S88RackCase`**: a rack's Eurorack case (docs/EURORACK.md): its rows, HP, depth and supply, where its modules stand, what a

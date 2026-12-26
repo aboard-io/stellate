@@ -1,0 +1,11 @@
+# DRONE LAB
+# Run from an empty machine: node tools/spl.js ui/spl/racks/drone-lab.spl
+# @icon T_OSC
+# @title Drone Lab
+# @about Four voices in a ring of feedback, with twelve slow wheels that turn everything.
+use "classics"
+
+track.select t=1
+drone_lab(rack("DRONE LAB"), "cab55", {})
+pattern.len value=64
+note.add notes=[{s: 0, n: 45, l: 62, v: 96}]

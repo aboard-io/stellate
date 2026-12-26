@@ -188,3 +188,22 @@ def acid(root, text)
   end
   return out
 end
+
+# the drone room, whole: PROGRAM is one of its own, cab55 to begin with. It sounds as long as a key is down, and its tail after.
+# AT: {x, y, z, feedback, drive, space, level}, each from -1 to 1, added to what the room is set to
+def drone_lab(r, program, at)
+  let m = module(r, "DRONE LAB")
+  design.model unit="dronelab" mod=m.name id=m.p x=m.x y=m.y face=m.face row=m.row config={program: program}
+  for k in keys(at)
+    design.param id=m.p + ".i_" + k name="v" value=at[k]
+  end
+  for k in ["x", "y", "z", "feedback", "drive", "space", "level"]
+    design.ride id=m.p + ".i_" + k
+  end
+  design.wire from=m.p + ".o_left" out=0 to="out" in=0
+  design.wire from=m.p + ".o_right" out=0 to="out" in=1
+  design.juice amount=0
+  play(r, 8000)
+  track.mode v=1
+  return {r: r, m: m}
+end

@@ -70,6 +70,11 @@ struct TrackNets {
     void before(const List& l, int t, uint64_t now, int n, const unit::SongClock& song);
     // after them: the instruments' own sound, added to L and R times gain; true while any sounds
     bool after(const List& l, int t, uint64_t now, int n, const unit::SongClock& song, float gain, float* L, float* R);
+    // what those that say something of themselves say (Taps.h, TAP_UNITS), and whether they are to measure it; the audio thread's
+    void watched(const List& l, int t, bool on);
+    int says(const List& l, int t, float* out, int room) const;
+    Shared* sounding(const List& l, int t, int seat) const;
+    bool looked = false;
 };
 
 } // namespace graph

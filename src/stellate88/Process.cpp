@@ -1373,6 +1373,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 float said[RackLook::HEAD + RackLook::EACH * RackLook::MOST];
                 tapBank.pushFrame(chanPl, TAP_RACK, said, rackLook.frame(said));
             }
+            const bool units = tWatch && tapBank.placeNeeds(chanPl, TAP_UNITS);
+            graph::TrackNets& nets = trk[size_t(t)].nets;
+            nets.watched(tr.nets, t, units);
+            if (units && tapBank.frameDue(chanPl, TAP_UNITS, n)) {
+                float said[1000]; // (a frame is no longer than a tap's ring: Taps.h, RING_CAP)
+                tapBank.pushFrame(chanPl, TAP_UNITS, said, nets.says(tr.nets, t, said, 1000));
+            }
             if (tWatch && tapBank.frameDue(chanPl, TAP_VOICES, n)) { // (which slot has which note)
                 float said[3 * numVoices];
                 for (int vi = 0; vi < numVoices; ++vi) {

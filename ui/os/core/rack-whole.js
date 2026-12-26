@@ -38,6 +38,7 @@ const ALL = [
   { id: 'orrery', title: 'Orrery', rack: 'orrery', unit: 'orrery', w: 1290, h: 886, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('FM', 'fm'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: STEREO },
   { id: 'silverfish', title: 'Silverfish', rack: 'silverfish', unit: 'silverfish', w: 900, h: 432, rows: 1, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('ACCENT', 'accent'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
   { id: 'wavecube', title: 'Wave Cube', rack: 'wave-cube', unit: 'wavecube', lab: 'waves', w: 990, h: 600, rows: 2, jacks: [port('X', 'x'), port('Y', 'y'), port('Z', 'z'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
+  { id: 'dronelab', title: 'Drone Lab', rack: 'drone-lab', unit: 'dronelab', lab: 'drone', w: 1320, h: 1154, rows: 3, jacks: [port('CUBE X', 'x'), port('CUBE Y', 'y'), port('CUBE Z', 'z'), port('FEEDBACK', 'feedback'), port('DRIVE', 'drive'), port('SPACE', 'space'), port('LEVEL', 'level')], outs: STEREO },
   drawn('dx7', 'DX7', 'sb-dx7', [add('BRIGHT', 'panel.index/v', 1.6), add('FEEDBACK', 'op6.fb/amt', .5)]),
   drawn('cz101', 'CZ-101', 'sb-cz101', [add('BRIGHT', 'dcw.amt/amt', 1.1), add('RING', 'ring.mix/x')]),
   drawn('ppg', 'PPG Wave', 'sb-ppg', [add('WAVE', 'waveposition.at/v', 5), cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
@@ -58,7 +59,7 @@ const ALL = [
 /** whether W has controls of its own beside its unit's inputs (rack.face) @param {Whole} w */
 const faced = w => !!(w.page || w.lab);
 /** what knows the face of W: the controls it has (faceOf) and what they turn (turned) @param {Whole} w */
-const lab = w => (w.lab === 'waves' ? WAVES : w.lab === 'west' ? root.S88WestLab : root.S88SynthbookLab);
+const lab = w => (w.lab === 'waves' ? WAVES : w.lab === 'drone' ? root.S88RackLabs.of(w) : w.lab === 'west' ? root.S88WestLab : root.S88SynthbookLab);
 /** the wave cube's: which waves are in it. It reads any set a TABLE operator does, the factory's, the song's own and its recorded cubes */
 const WAVES = {
   /** the sets of SONG for it: [{ name, sides: how many ways it goes }]. (Two of them are not waves to be heard at a pitch) @param {any} song */

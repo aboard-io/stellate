@@ -693,6 +693,16 @@ void Runtime::setLook(RackLook* l) {
     look = l;
     for (size_t s = 0; s < st.size(); ++s) if (st[s].u && P->slots[s].name == "rack") st[s].u->setLook(l);
 }
+void Runtime::watched(bool on) { for (St& q : st) if (q.mine && q.u) q.u->watched(on); }
+int Runtime::says(float* out, int most) const {
+    int n = 0;
+    for (size_t s = 0; s < st.size(); ++s) {
+        if (!st[s].mine || !st[s].u || n + 2 >= most) continue;
+        const int k = st[s].u->says(out + n + 2, most - n - 2); if (k <= 0) continue;
+        out[n] = float(RackLook::tagOf(P->slots[s].name.c_str()) & 0xffffff); out[n + 1] = float(k); n += 2 + k;
+    }
+    return n;
+}
 void Runtime::lookNow() {
     RackLook& l = *look;
     const RackLook::List& q = l.list();

@@ -715,7 +715,7 @@ function turn(el, value, done) {
 }
 /** controls of a drawn face, by the names the drawing has for them: SET is { its name: 0 to 1 }. All that one GRIP moves is one step, however long it is HELD */
 function turnFace(module, set, grip, held) {
-  const k = Object.keys(set)[0]; turned(module, 'grip ' + grip, module + ' ' + k, t => ['rack.face', { name: module, set: t.set = { ...t.set, ...set } }], false, held);
+  const k = Object.keys(set)[0]; turned(module, 'grip ' + grip, module + (k === 'acts' ? '' : ' ' + k), t => ['rack.face', { name: module, set: t.set = { ...t.set, ...set } }], false, held);
 }
 function turned(node, name, label, to, done, held) {
   if (state.turn && (state.turn.node !== node || state.turn.name !== name)) finishTurn();

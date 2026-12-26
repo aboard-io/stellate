@@ -120,6 +120,13 @@
    "cabinet": ""
   },
   {
+   "id": "drone-lab",
+   "title": "Drone Lab",
+   "design": "DRONE LAB",
+   "about": "Four voices in a ring of feedback, with twelve slow wheels that turn everything.",
+   "cabinet": "drone-lab"
+  },
+  {
    "id": "east",
    "title": "East bass",
    "design": "EAST",

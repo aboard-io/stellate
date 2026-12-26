@@ -987,6 +987,7 @@ interface S88RackNetApi {
 declare var S88RackNet: S88RackNetApi;
 /** a whole instrument as one module of a rack (os/core/rack-whole.js) */
 declare var S88Wholes: any;
+declare var S88RackLabs: any;
 /** a whole track in a rack (os/core/rack-tracks.js) */
 declare var S88RackTracks: any;
 declare var S88SynthbookLab: any;

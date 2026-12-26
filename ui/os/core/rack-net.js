@@ -72,7 +72,7 @@ const parts = g => {
   for (const n of g.nodes) if (n.type === 'MODEL') { if (of.has(n.mod)) error = error || n.mod + ' is two models'; of.set(n.mod, n); }
   if (FX() && FX().heavy(g) > FX().MOST) error = error || FX().FULL; // (a mode turned to a heavier one)
   const ties = new Map(); for (const w of (g.ties || g.wires)) { const a = by.get(w.from), b = by.get(w.to); if (tie(a) && tie(b)) for (const [x, y] of [[a, b], [b, a]]) (ties.get(x.mod) || ties.set(x.mod, new Set()).get(x.mod)).add(y.mod); }
-  const fx = (/** @type {string} */ m) => !!FX() && of.has(m) && FX().isFx(of.get(m).unit), whole = (/** @type {string} */ m) => W() && of.has(m) ? W().kind(of.get(m)) : null;
+  const fx = (/** @type {string} */ m) => !!FX() && of.has(m) && FX().once(of.get(m).unit), whole = (/** @type {string} */ m) => W() && of.has(m) ? W().kind(of.get(m)) : null;
   const jacks = (/** @type {string} */ m) => g.nodes.filter((/** @type {any} */ n) => n.type === 'MODEL IN' && n.mod === m && into.has(n.id));
   const let_go = new Set([...of.keys()].filter(m => W() && root.S88RackTracks.isTrack(of.get(m)) || whole(m) && jacks(m).some((/** @type {any} */ n) => n.port === 'gate' && !unitOf(of.get(m)).in.some((/** @type {any} */ i) => i.name === 'gate')))), two = let_go.size > 0;
   // has a node anything in it of an instrument the keys let go of (0), and anything else (1)
@@ -93,7 +93,7 @@ const parts = g => {
   // PART: on the way out, where a sum is parted. A node that is parted and is also whole somewhere is two nodes
   const parted = (/** @type {any} */ c, /** @type {string} */ id) => two && (c.own ? from(1, id) : from(0, id)), keeps = (/** @type {any} */ c, /** @type {any} */ w, /** @type {boolean} */ part) => !two || !part || from(c.own ? 0 : 1, w.from);
   const model = (/** @type {any} */ c0, /** @type {string} */ m) => {
-    const c = home(c0, m); if (c.seen.has('u ' + m)) return; c.seen.add('u ' + m); const n = of.get(m); if (!n) return; c.models.push({ mod: m, n, slot: slot(c, m) });
+    const c = home(c0, m); if (c.seen.has('u ' + m)) return; c.seen.add('u ' + m); const n = of.get(m); if (!n) return; c.models.push({ mod: m, n, slot: slot(c, m), ...(fx(m) && !let_go.has(m) ? { keyed: 1 } : {}) });
     for (const j of jacks(m)) for (const w of into.get(j.id)) {
       if (two && fx(m)) { for (const q of sides) if (from(q.own ? 0 : 1, w.from)) cable(q, w, j, slot(c, m), true); } else cable(c, w, j, slot(c, m), false);
     }
@@ -169,6 +169,7 @@ const through = g => {
   return out;
 };
 const slotName = (/** @type {string} */ mod) => 'u ' + mod.replace(/\./g, '_');
+/** the lab that model N is, if it is one (rack-lab.js): what it tells its unit is not what the song keeps */ const LAB = (/** @type {any} */ n) => root.S88RackLabs && W() ? root.S88RackLabs.of(W().kind(n)) : null;
 /** design E as a patch, or a cube of eight, for a NET operator. HAND: how the operator that plays it holds a note and how far a soft one is quieter ({ a, d, s, r, vel }), which its instruments
  * built of parts keep to as they would alone, but for one that has a hand of its own (rack-whole.js, join). EFFECT: an insert's, whose TRACK IN is the track it is on, and which goes on from note to note @param {any} e @param {any} [o] { scale, key, effect } @returns {any} */
 const netOf = (e, o = {}) => {
@@ -194,7 +195,7 @@ const netOf = (e, o = {}) => {
       // (a whole instrument built of parts: its own knobs that are moved, and what it hears: its voice's wiring, in its own slot)
       const q = m.n.inner ? W().entry(g, m.n) : null; if (q) cables.push(...wiring(q, m.slot, !!o.effect));
       const tail = W() ? W().effects(m.n) : [], loud = (c.heard.has(m.mod) ? 1 : 0) * (m.n.trim || 1);
-      slots.push({ name: m.slot, unit: m.n.unit, ...(q ? { config: config(q, { ...o, hand: m.n.hand || o.hand, twin: wholes.indexOf(m.n) }) } : FX() && FX().isFx(m.n.unit) ? FX().slot(m.n, o) : m.n.unit === 'nest' && !m.n.config ? { config: U().library[Math.round(value(m.n, 'patch'))] || U().library[0] } : m.n.config ? { config: m.n.config } : {}), level: tail.length ? 0 : loud, set, ...(c.own && !(FX() && FX().isFx(m.n.unit)) ? alone : {}) });
+      slots.push({ name: m.slot, unit: m.n.unit, ...(q ? { config: config(q, { ...o, hand: m.n.hand || o.hand, twin: wholes.indexOf(m.n) }) } : FX() && FX().isFx(m.n.unit) ? FX().slot(m.n, o) : m.n.unit === 'nest' && !m.n.config ? { config: U().library[Math.round(value(m.n, 'patch'))] || U().library[0] } : LAB(m.n) ? { config: LAB(m.n).heard(m.n) } : m.n.config ? { config: m.n.config } : {}), level: tail.length ? 0 : loud, set, ...(c.own && !m.keyed ? alone : {}) });
     }
     // an instrument's own effects, one after another in its way out: what is patched from its outputs is after them
     /** @type {Map<string, string>} */ const ends = new Map();
@@ -238,5 +239,5 @@ const filled = (net, micro, o = {}) => {
   }
   return JSON.stringify(j);
 };
-root.S88RackNet = { CABLES, MODELS, unitOf, has, add, split, parts, netOf, over, config, filled, norm, sides, own };
+root.S88RackNet = { CABLES, MODELS, unitOf, has, add, split, parts, netOf, over, config, filled, norm, sides, own, slotName };
 })();
