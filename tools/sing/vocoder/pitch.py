@@ -82,7 +82,49 @@ def track(x, rate, frames, low=65.0, high=1100.0):
             f0[j], voiced[j] = hz[s], True
         s = back[j][s]
     voiced = without_short(voiced, 6)
+    f0, voiced = to_the_edges(x, rate, f0, voiced, high)
     return between(f0, voiced), voiced
+
+
+ALIKE = 0.75         # how like the next period a stretch must be, to be the voice's first or last
+FURTHEST = 10        # frames: how far the voice is followed past where the track found it
+
+
+def to_the_edges(x, rate, f0, voiced, high):
+    """The voice followed out to its first and last periods.
+
+    The track looks at 23 ms at a time, and starts and stops some 20 ms inside the voice. Left so, those periods
+    would be made again as noise. Here a single period is held against its neighbour on the voice's side, whatever
+    their sizes, and as long as the two are alike the voice is there."""
+    f0, voiced = f0.copy(), voiced.copy()
+    loud = np.sqrt(np.mean(x * x)) * 0.01
+    for a, b in runs(voiced):
+        for j, way in ((a, -1), (b - 1, 1)):
+            for _ in range(FURTHEST):
+                near, j = j, j + way
+                if j < 0 or j >= len(f0) or voiced[j]:
+                    break
+                hz = beside(x, rate, int(round(j * HOP * rate)), f0[near], -way, loud)
+                if not hz or hz > high:
+                    break
+                f0[j], voiced[j] = hz, True
+    return f0, voiced
+
+
+def beside(x, rate, at, hz, way, loud):
+    """The pitch at `at`, from the period about it and the one after (way 1) or before (-1); 0 if they differ."""
+    period = rate / hz
+    long = int(round(period))
+    lags = np.arange(int(period * 0.88), int(period * 1.12) + 2)
+    first = at - long // 2
+    if min(first, first + way * lags[-1]) < 0 or max(first, first + way * lags[-1]) + long > len(x):
+        return 0
+    one = x[first:first + long]
+    size = np.sqrt(np.mean(one * one))
+    others = x[first + way * lags[:, None] + np.arange(long)]
+    like = others @ one / (np.sqrt(np.sum(others ** 2, 1)) * size * np.sqrt(long) + 1e-12)
+    best = int(like.argmax())
+    return rate / lags[best] if like[best] > ALIKE and size > loud else 0
 
 
 def runs(mask):

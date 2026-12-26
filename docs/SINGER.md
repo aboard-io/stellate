@@ -69,6 +69,9 @@ its replacement, built from nothing. Three designs were made apart and agreed on
 - A 16 kHz recording (slt) has nothing over 7.5 kHz: `env` drops by 60 dB there, and the noise is silence. `vocoder.analyse.widen` makes up the rest from the last band
   heard. It is a guess: use it in both voices or in neither.
 
+- Frames made before 25 December 2026, 21:30, must be made again: `analyse` lost the first and last 20 ms of each
+  voiced stretch to noise, and counted the voice's own movement as breath.
+
 In Python: `sys.path.insert(0, 'tools/sing')`, then `from vocoder import analyse, render, load, save`, and
 `from vocoder.torch_render import render_torch` to train through.
 

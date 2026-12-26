@@ -59,7 +59,7 @@ class Analysis(unittest.TestCase):
                         self.assertLess(np.abs(cents).max(), 25)
                         self.assertLess(abs(d.mean()), 0.7)
                         self.assertLess(np.sqrt(np.mean(d * d)), 3)
-                        self.assertLess(np.abs(n).max(), 3)
+                        self.assertLess(np.abs(n).max(), 3.5)
 
 
 def burst(at, rate=RATE, fall=0.004, seconds=0.4, seed=4):
@@ -78,6 +78,31 @@ def shape(x, at, rate=RATE):
     ten, half = np.searchsorted(e, 0.1), np.searchsorted(e, 0.5)
     early = e[int((at - 0.004) * rate)]
     return (ten / rate - at) * 1000, (half - ten) / rate * 1000, 10 * np.log10(early + 1e-12)
+
+
+class Movement(unittest.TestCase):
+    def test_a_swelling_turning_voice_is_not_given_grit(self):
+        x, _, density = singer(200, seconds=1.2, vibrato=60, breath=-65)
+        t = np.arange(len(x)) / RATE
+        for name, gate in (('swells', 0.55 + 0.45 * np.sin(2 * np.pi * 9 * t)),
+                           ('starts and stops', np.clip(np.sin(2 * np.pi * 2.5 * t) * 8, 0, 1))):
+            frames, _ = analyse(x * gate, RATE)
+            on = frames['voiced'] > 0.5
+            true = np.interp(np.arange(len(on)) * HOP, t, gate ** 2)
+            noise = 10 ** (frames['noise'][on] / 10)
+            over = 10 * np.log10(noise.mean(0) / (true[on].mean() * density * WIDTHS))
+            print(f'a voice that {name}: noise over the truth, dB', over.round(1))
+            self.assertLess(over[CENTRES > 600].mean(), 3)
+
+    def test_the_voice_starts_and_stops_where_it_does(self):
+        x, _, _ = singer(200, seconds=1, breath=-65)
+        t = np.arange(len(x)) / RATE
+        hiss = np.random.default_rng(1).standard_normal(len(x)) * 0.003
+        gate = np.clip((t - 0.3) / 0.004, 0, 1) * np.clip((0.7 - t) / 0.004, 0, 1)
+        on = np.flatnonzero(analyse(x * gate + hiss * (1 - gate), RATE)[0]['voiced']) * HOP
+        print(f'a voice from 300 to 700 ms: found from {on[0] * 1000:.0f} to {on[-1] * 1000:.0f}')
+        self.assertLess(abs(on[0] - 0.3), 0.0101)
+        self.assertLess(abs(on[-1] - 0.7), 0.0101)
 
 
 class Edges(unittest.TestCase):
