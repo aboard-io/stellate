@@ -30,6 +30,10 @@ const source = f => fs.readFileSync(path.join(root, 'ui', f), 'utf8');
 /** the line of a file that has these words */
 const line = (file, words) => { const i = source(file).split('\n').findIndex(s => s.includes(words)); assert(i >= 0, file + ' has no ' + words); return i + 1; };
 
+/** where these words end in a text, from a place on, or -1: in a joined file they are without their spaces, and with any quotes (tools/targets/slim.mjs) */
+const endOf = (text, words, from) => {
+  const re = new RegExp(words.match(/\w+|\S/g).map(w => /['"]/.test(w) ? '[\'"`]' : /\w/.test(w) ? w : '\\' + w).join('\\s*'), 'g'); re.lastIndex = from; return re.exec(text) ? re.lastIndex : -1; };
+
 /** a file on its way out, with the faults in it: the file itself, or a joined one that has it in it */
 function broken(at, data) {
   const file = at.replace(/^[\\/]/, '');
@@ -37,9 +41,9 @@ function broken(at, data) {
   if (!/\.js$/.test(file)) return data;
   let text = data.toString('utf8'), some = false;
   for (const [f, after, more] of MADE) {
-    const from = file === f ? 0 : text.indexOf(`/* ${f} */\n`), i = from < 0 ? -1 : text.indexOf(after, from);
+    const from = file === f ? 0 : text.indexOf(`/* ${f} */\n`), i = from < 0 ? -1 : endOf(text, after, from);
     if (i < 0) continue;
-    text = text.slice(0, i + after.length) + more + text.slice(i + after.length); some = true;
+    text = text.slice(0, i) + more + text.slice(i); some = true;
   }
   return some ? Buffer.from(text) : data;
 }
