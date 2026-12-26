@@ -14,7 +14,7 @@ const busy = x => !!x && x.type !== 'OFF';
 const inset = ({ x, y, w, h }, a, b = a) => [x + a, y + b, Math.max(.01, w - 2 * a), Math.max(.01, h - 2 * b)];
 const quad = q => [q.x, q.y, q.w, q.h];
 
-W.S88SurfaceMap = function (g, { pictures, changed }) {
+W.S88SurfaceMap = function (g, { pictures, library, changed }) {
 // ======================================================================= where things are
 const NAMES = () => ({ song: msg('surface-stage-clips'), sound: msg('tabs-sound'), effects: msg('tabs-effects'),
   mix: msg('tabs-mix'), shared: msg('districts-shared'), master: msg('daw-master') });
@@ -410,6 +410,20 @@ function shelf(pen, thing) {
   const q = g.browse.shelves.find(s => 'world.' + s.id === thing.id), size = Math.min(40, pen.h, pen.w);
   if (q) pen.image(iconOf(q.icon), 0, 0, size, size, '');
 }
+/** a folder of the library has the icon of what is in it, and a thing its picture, or its icon */
+function folder(pen, thing) {
+  const icon = library()?.icon(thing.id), size = Math.min(40, pen.h, pen.w);
+  if (icon) pen.image(iconOf(icon), 0, 0, size, size, '');
+}
+const drawnOf = new Map();
+function entry(pen, thing) {
+  const from = library(), { id } = thing;
+  if (!from) return;
+  // (a sound's own drawing takes a moment, and there may be hundreds in sight)
+  if (thing.data.more & 8 && pen.w > 60 && pen.h > 34 && !drawnOf.has(id)) later(id, () => { drawnOf.set(id, from.picture(id) || ''); return true; });
+  const src = drawnOf.get(id), icon = from.icon(id), wide = Math.min(pen.w, pen.h * 1.6), size = Math.min(40, pen.h, pen.w);
+  if (src) pen.image(src, 0, 0, wide, wide / 1.6, thing.name); else if (icon) pen.image(iconOf(icon), 0, 0, size, size, '');
+}
 const signs = new Map();
 function iconOf(name) {
   if (!signs.has(name)) signs.set(name, image((/^synth:/.test(name) ? W.S88Plain.icon(name, 24).innerHTML : W.S88Icons.svg(name, 24)
@@ -501,6 +515,6 @@ const colors = () => Object.fromEntries([
 // (a map that is still showing the song before this one has tracks that are gone)
 const here = draw => (pen, thing) => /^t\d/.test(thing.id) && !S().tracks[trackOf(thing.id)] ? undefined : draw(pen, thing);
 for (const [name, draw] of Object.entries(pictured)) pictured[name] = here(draw);
-return { layouts, turned, pictures: pictured, studio, studios, shelf, flow, partAt, colors, ink };
+return { layouts, turned, pictures: pictured, studio, studios, shelf, folder, entry, flow, partAt, colors, ink };
 };
 })(window);

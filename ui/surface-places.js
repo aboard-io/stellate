@@ -42,8 +42,8 @@ function meaning(id) {
   return OF_SONG[id] ? { tab: id, t: null } : null;
 }
 
-/** what one may do first in a song that nothing is written in: where each leads, by the addresses of the library */
-const FIRST = [['sounds', 'surface-first-sound'], ['genres', 'surface-first-genre'], ['learn.lessons', 'surface-first-lesson']];
+/** what one may do first in a song that nothing is written in: where on the map each leads */
+const FIRST = [['world.sounds', 'surface-first-sound'], ['world.genres', 'surface-first-genre'], ['rooms.lessons', 'surface-first-lesson']];
 
 /** Everything there is, in the order of the plan (ui/surface-plan.js): the song as its sound flows, then the studios, the library and the
  * manual. rooms: [{ id, name }] a page of its own each. groups: { id, name, items } of studios, racks and lessons. book: the parts

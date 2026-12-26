@@ -5947,7 +5947,6 @@ surface-more-parts = { $count } more
 surface-track-said-empty = { $name }, track { $index }. Plays nothing yet
 surface-page-title = { $song }, a song in { -brand }
 studio-bar = Song and playing
-studio-library-map = Map of the library
 studio-places = Places
 studio-room = Room
 studio-rooms = Rooms

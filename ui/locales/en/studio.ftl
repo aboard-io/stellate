@@ -2307,7 +2307,6 @@ surface-page-title = { $song }, a song in { -brand }
 # The bar across the top of the page, as a name for people who cannot see it.
 studio-bar = Song and playing
 # The map of all the sounds, songs, studios and lessons there are.
-studio-library-map = Map of the library
 # The list, at the side of the page, of the song, its tracks and the rooms.
 studio-places = Places
 studio-room = Room

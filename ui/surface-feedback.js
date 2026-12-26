@@ -9,7 +9,6 @@ W.S88SurfaceFeedback = g => {
   /** the editor that is in front, with its track; the room; the map; the song; or the page one starts at */
   function screen() {
     if (W.S88Start.open) return { id: 'start', name: msg('feedback-front') };
-    if (surface().mapped) return { id: 'lib', name: msg('studio-library-map') };
     const { at, name, view } = nav().where(), t = Places.meaning(at)?.t, track = t == null ? null : W.S88.song.tracks[t];
     if (at === 'all' || !at) return { id: 'all', name: /map/.test(view) ? msg('app-map') : msg('app-song') };
     return { id: at, name: track ? g.nice(track.name) + ', ' + name : name || msg('app-song') };

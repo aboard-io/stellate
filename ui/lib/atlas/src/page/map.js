@@ -91,12 +91,14 @@ function mountMap(box, app) {
     words: { map: app.words('view.map') }, icon: like => app.signOf(like, '') || '',
     traits(/** @type {any} */ n) {
       const t = app.thing(n.id), q = t && app.openOf(t);
-      return q ? { width: q.width, height: q.height, scroll: q.scroll, zoom: q.zoom || 'none' } : null;
+      return q && q.near !== false ? { width: q.width, height: q.height, scroll: q.scroll, zoom: q.zoom || 'none' } : null;
     },
     // (it has arrived: what grew out of the map is there now)
     mount(/** @type {any} */ n) { if (n.id !== sent && app.hasMap()) app.open(n.id); },
     moved() {
       if (led || !map?.ready || map.lock.state !== 'free' || app.state().front !== null) return;
+      // (sent somewhere while a thing was still closing: now it can go)
+      if (waits) { waits = false; show(); return; }
       if (chosen() !== app.state().chosen) app.choose(chosen());
     },
     told(/** @type {string} */ t) { if (!led && app.state().front === null) app.say(t); },
@@ -120,7 +122,7 @@ function mountMap(box, app) {
   }
 
   /** goes on from what the state says to what the map shows */
-  let pending = '';
+  let pending = '', waits = false;
   function show() {
     const target = app.state().chosen;
     if (target !== pending) pending = app.immediate(target) ? target : '';
@@ -155,7 +157,8 @@ function mountMap(box, app) {
       }
       if (at === 'free' && id === null && s.eye && same(s.eye) !== eyed) eyeTo(s.eye);
     } finally { led = false; }
-    if (s.chosen === null || app.thing(s.chosen)) {
+    waits = id === null && at !== 'free' && s.chosen !== null && s.chosen !== was;
+    if (!waits && (s.chosen === null || app.thing(s.chosen))) {
       was = s.chosen;
       pending = '';
     }
