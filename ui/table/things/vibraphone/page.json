@@ -1,0 +1,102 @@
+{
+  "id": "table/vibraphone",
+  "sentence": "Six metal bars whose tubes are opened and shut by one turning shaft, so that a chord breathes.",
+  "chain": {
+    "makes": "Aluminium bars, struck with wool",
+    "shapes": "A tube under each, and a vane that opens and shuts it twice in a turn",
+    "stands": "At the height of a table, with the belt in front"
+  },
+  "play": {
+    "how": "Strike the bars with keys. Take the blue wheel to turn the vanes by hand, or put a belt on. The barrel then plays the bars by itself.",
+    "range": [
+      60,
+      81
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        8
+      ],
+      [
+        0,
+        64,
+        8
+      ],
+      [
+        4,
+        67,
+        8
+      ],
+      [
+        8,
+        72,
+        12
+      ]
+    ]
+  },
+  "question": "What does the shaft stop, the bar or the tube?",
+  "defines": [
+    {
+      "what": "They ring on",
+      "listen": "A bar still sounds when the next is struck.",
+      "remove": {
+        "set": "RING",
+        "to": 0
+      },
+      "then": "Each is a short, dull knock.",
+      "measure": {
+        "of": "how long the sound goes on",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "The vanes turn",
+      "listen": "The chord swells and sinks, all the notes at once.",
+      "remove": {
+        "set": "MOTOR",
+        "to": 0
+      },
+      "then": "It is even, and dies away in a straight line.",
+      "measure": {
+        "of": "how much the loudness goes up and down",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Wool",
+      "listen": "A stroke begins softly.",
+      "remove": {
+        "set": "HARD",
+        "to": 100
+      },
+      "then": "Hard rubber, and it is nearly a bell.",
+      "measure": {
+        "of": "brightness of the first tenth of a second",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Wind in the tubes",
+      "why": "Nobody turns the shaft. Put a fan beside it, and it turns when the air does."
+    },
+    {
+      "name": "On a belt",
+      "why": "The vanes keep time with the drums, since the same belt turns both."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/tongues",
+      "why": "Struck steel with one body for all of it."
+    },
+    {
+      "id": "table/geneva",
+      "why": "The same bars, if you ask for them, on a wheel."
+    }
+  ],
+  "history": "The motor was put in for the sound of it, in the 1920s. Good players soon learned when to turn it off.",
+  "care": "A drop of oil on the shaft. A squeak is as loud as a note."
+}

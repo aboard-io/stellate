@@ -59,8 +59,10 @@ try {
     // ---- six things standing, played: how long a frame takes, and how much there is to draw
     await p.evaluate(() => { const run = (id, a) => S88C.exec('tabletop.' + id, a); run('use', { preset: 'ball' }); for (const [x, y] of [[-50, 0], [60, -10], [0, -50]]) run('add', { kind: 'fan', x, y }); run('add', { kind: 'ball', x: 40, y: 50 }); S88.start(); S88Table.page.room.all(true); }); await settled();
     await p.evaluate(() => S88.liveNoteOn(S88App.tabletopTrack(), 48, 110)); await p.waitForTimeout(1500);
-    const pace = await p.evaluate(() => new Promise(done => { const at = []; const go = t => { at.push(t); if (at.length < 61) requestAnimationFrame(go); else { const d = at.slice(1).map((v, i) => v - at[i]).sort((a, b) => a - b); done({ middle: d[30], worst: d[57] }); } }; requestAnimationFrame(go); })); console.log(width, 'six things, ms a frame', JSON.stringify(pace), 'drawn', await p.evaluate(() => S88Table.page.room.state.calls ?? null));
-    await shot('six'); assert(pace.middle < 34, `a frame takes ${pace.middle} ms`); assert(await p.evaluate(() => S88Table.page.room.state.calls) <= 60, 'one draw for all the parts of a kind');
+    const frames = async what => { const pace = await p.evaluate(() => new Promise(done => { const at = []; const go = t => { at.push(t); if (at.length < 61) requestAnimationFrame(go); else { const d = at.slice(1).map((v, i) => v - at[i]).sort((a, b) => a - b); done({ middle: d[30], worst: d[57] }); } }; requestAnimationFrame(go); })), calls = await p.evaluate(() => S88Table.page.room.state.calls); console.log(width, what + ', ms a frame', JSON.stringify(pace), 'drawn', calls); assert(pace.middle < 34, `${what}: a frame takes ${pace.middle} ms`); return calls; };
+    const six = await frames('six things'); await shot('six'); assert(six <= 60, 'one draw for all the parts of a kind');
+    // ---- and the tables with the most on them: the drum machine's bass wheel, and the gong, the pipes, the chimes and the vanes
+    for (const preset of ['bass-wheel', 'water-and-glass']) { await p.evaluate(preset => { S88C.exec('tabletop.use', { t: S88App.tabletopTrack(), preset }); S88Table.page.room.all(true); }, preset); await settled(); await p.waitForTimeout(2500); const calls = await frames(preset); await shot(preset); assert(calls <= 100, `${preset}: ${calls} draws`); }
     await p.close();
   }
   assert.deepEqual(errors, []);
