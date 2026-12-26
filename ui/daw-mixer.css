@@ -76,11 +76,13 @@
 /* ---- the devices: a wire goes through all of them, with a + on it */
 .dvplus { position: relative; display: grid; place-items: center }
 .dvplus::before { content: ""; position: absolute; left: -10px; right: -10px; top: calc(50% - 1.5px); height: 3px; background: var(--c); opacity: .55 }
-.pl .dvplus .pl-b { position: relative; width: 36px; min-width: 36px; min-height: 36px; padding: 0 !important; border-radius: 50% }
+.pl .dvplus .pl-b { position: relative; width: 30px; min-width: 30px; min-height: 30px; padding: 0 !important; border-radius: 50% }
 .pl .phone > .g-el.dvplus { height: 44px !important }
 .phone > .dvplus::before { left: 50%; right: auto; top: -10px; bottom: -10px; width: 3px; height: auto }
 .pl .phone > .dvplus .pl-b { width: 44px; min-height: 44px }
 .dvface { height: 100%; box-sizing: border-box; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; background: var(--tint, #eef1f1); color: var(--c); font-size: 13px; font-weight: 600; text-align: center }
+.phone .dvface { min-height: 96px }
+.dvsung { display: flex; flex-direction: column; gap: 6px; height: 100% } .dvsung h4 { margin: 0; font-size: 13px; font-weight: 700 } .dvsung > div { flex: 1; min-height: 0 }
 .dvgrip { cursor: grab; touch-action: pan-x pan-y }
 .dv > .up { z-index: 3; position: relative; box-shadow: 0 10px 26px rgba(24,30,34,.3) }
 .dv > .gives { opacity: .55 }
