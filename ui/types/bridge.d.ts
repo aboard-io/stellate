@@ -114,6 +114,8 @@ interface S88Model {
   /** which document the engine is asked about, and which look at it (S88Doc.standing) */
   standing?: () => { song: number; look: number };
   /** the notes that the engine has and the song has not yet, waited for */
+  /** S88Ops.follow */
+  follow?: S88OpsApi['follow'];
   recorded?: () => Promise<unknown>;
   /** may the engine have notes that the song has not yet? */
   unheard?: () => boolean;

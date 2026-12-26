@@ -78,7 +78,8 @@ await M.stutter(false);
 // Notes are recorded in the engine, and fetched from it. What it did to the song it was sent is done to the song there is now
 {
   vm.runInContext(readFileSync(ui('os/doc/ops.js'), 'utf8'), ctx, { filename: 'ops.js' });
-  const O = window.S88Ops, soon = ms => new Promise(r => setTimeout(r, ms));
+  const O = window.S88Ops; M.follow = O.follow;
+  const soon = ms => new Promise(r => setTimeout(r, ms));
   let at = { song: 1, look: 1 }, came = 0;
   const write = song => { M.song = song; M.commit(); }, set = (...path) => write(O.applyAll(M.song, [O.set(path.slice(0, -1), path.at(-1))]));
   M.standing = () => ({ ...at });

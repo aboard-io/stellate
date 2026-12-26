@@ -577,11 +577,11 @@ M.songJSON = () => JSON.stringify(M.song);
 // the engine's song (recorded notes, slices to a kit): what the engine has done to the song it was sent is done to the song that
 // there is now, as ops of the screen's kernel. So what the screen has changed meanwhile stays, and what the engine is never sent
 // is no difference. One after another: the next begins from what the last one found
-/** @type {Promise<unknown>} */ let fetched = Promise.resolve();
+/** @type {Promise<unknown> | null} */ let fetching = null;
 /** @param {string} [why] */
 function fetchSong(why) {
-  const next = fetched.then(() => fetchNow(why));
-  fetched = next.catch(() => {});
+  const next = fetching ? fetching.then(() => fetchNow(why)) : fetchNow(why);
+  const mine = fetching = next.catch(() => {}).then(() => { if (fetching === mine) fetching = null; });
   return next;
 }
 /** @param {string} [why] */
@@ -599,49 +599,19 @@ async function fetchNow(why) {
   if (!json || json === 'null') return; // (it has none yet)
   if (!M.onEngineSong || !M.song) { loadSong(json); M.onSongChanged && M.onSongChanged(M.song); return; }
   const got = typeof json === 'string' ? JSON.parse(json) : json;
-  if (!why || !base) { M.onEngineSong(strip(got, M.song), why); return; } // (its own song, when the program starts)
-  const before = JSON.parse(String(was)), mine = strip(before, base.song), its = strip(got, base.song);
+  const { follow } = M;
+  if (!why || !base || !follow) { M.onEngineSong(strip(got, M.song), why); return; } // (its own song, when the program starts)
+  const before = JSON.parse(String(was));
+  // (which pattern plays is told by the status)
+  before.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { if (got.tracks[t]) got.tracks[t].cur = tr.cur; });
+  const mine = strip(before, base.song), its = strip(got, base.song);
   // (what it was sent since has not taken these away again, unless that was a whole song: they are not sent back to it)
   if (sent && sentOf && wholeRevision <= revision) {
-    sent = engineDid(before, got, sent);
-    sentOf = { song: engineDid(mine, its, sentOf.song), of };
+    sent = follow(before, got, sent);
+    sentOf = { song: follow(mine, its, sentOf.song), of };
   }
-  M.onEngineSong(engineDid(mine, its, M.song, base.song), why);
+  M.onEngineSong(follow(mine, its, M.song, base.song), why);
 }
-/** what is done from WAS to ITS, done to NOW. Which pattern plays is told by the status. FROM: the song that was sent, by which a
- * track is found that has moved since @param {any} was @param {any} its @param {any} now @param {any} [from] */
-function engineDid(was, its, now, from) {
-  const O = /** @type {any} */ (window).S88Ops;
-  /** @type {Map<string, Path>} */ const notes = new Map();
-  /** where track T is now, -1 when it is gone @param {number} t */
-  const moved = t => {
-    if (!from || now.tracks[t] === from.tracks[t]) return t;
-    const i = now.tracks.indexOf(from.tracks[t]);
-    if (i >= 0 || now.tracks[t]?.name === from.tracks[t]?.name) return i >= 0 ? i : t;
-    return now.tracks.findIndex((/** @type {any} */ x) => x.name === from.tracks[t]?.name);
-  };
-  /** a path of WAS, in NOW @param {Path} path @returns {Path} */
-  const there = path => path[0] === 'tracks' && path.length > 1 ? ['tracks', moved(+path[1]), ...path.slice(2)] : path;
-  for (const op of O.diff(was, its)) {
-    const { path } = op;
-    if (path[0] === 'tracks' && path[2] === 'cur') continue;
-    if (path[0] === 'tracks' && path[2] === 'patterns' && path[4] === 'notes') { notes.set(path.slice(0, 5).join(), path.slice(0, 5)); continue; }
-    // (what the screen has written there itself since stays)
-    if (!O.equal(O.get(was, path), O.get(now, there(path)))) continue;
-    try { now = O.apply(now, { ...op, path: there(path) }); } catch { /* its place is gone */ }
-  }
-  for (const path of notes.values()) {
-    const here = O.get(now, there(path)), a = O.get(was, path) || [], b = O.get(its, path) || [];
-    if (!Array.isArray(here)) continue;
-    // (note by note, where the pattern has been changed here too)
-    const text = (/** @type {any[]} */ l) => new Set(l.map(n => JSON.stringify(n))), old = text(a), young = text(b);
-    const next = O.equal(here, a) ? b : here.filter(n => !old.has(JSON.stringify(n)) || young.has(JSON.stringify(n)));
-    const have = text(next);
-    now = O.apply(now, O.set(there(path), next === b ? O.clone(b) : next.concat(b.filter((/** @type {any} */ n) => !old.has(JSON.stringify(n)) && !have.has(JSON.stringify(n))))));
-  }
-  return now;
-}
-
 /** the notes that the engine has and the song has not yet: waited for, before what they were played on goes */
 M.recorded = () => fetchSong('RECORDED');
 

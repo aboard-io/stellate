@@ -138,6 +138,8 @@ interface S88OpsApi {
   get(doc: any, path: Path): any;
   apply<D>(doc: D, op: Op): D;
   invert(doc: any, op: Op): Op;
+  /** what was done from WAS to ITS, done to NOW */
+  follow(was: any, its: any, now: any, from?: any): any;
   applyAll<D>(doc: D, ops: Op[]): D;
   invertAll(doc: any, ops: Op[]): Op[];
   equal(a: any, b: any): boolean;

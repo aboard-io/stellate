@@ -348,6 +348,7 @@ M.onEngineOps = (ops, label) => {
 };
 M.onEngineSong = (song, label) => Doc.engineSong(song, label);
 M.standing = Doc.standing;
+M.follow = window.S88Ops.follow;
 M.onSongChanged = () => {};
 
 // ======================================================================= a change to the song, as the command that makes it

@@ -104,6 +104,37 @@ O.diff = (a, b, path = [], out = []) => {
   if (!O.equal(a, b)) out.push({ op: 'set', path, value: clone(b) });
   return out;
 };
+/** what is done from WAS to ITS, done to NOW, which has gone its own way since: what the engine recorded into the song it was sent
+ * (bridge.js). FROM: that song as the screen had it, by which a track is found that has moved @type {S88OpsApi['follow']} */
+O.follow = (was, its, now, from) => {
+  /** @type {Map<string, Path>} */ const notes = new Map();
+  /** where track T is now, -1 when it is gone @param {number} t */
+  const moved = t => {
+    if (!from || now.tracks[t] === from.tracks[t]) return t;
+    const i = now.tracks.indexOf(from.tracks[t]);
+    if (i >= 0 || now.tracks[t]?.name === from.tracks[t]?.name) return i >= 0 ? i : t;
+    return now.tracks.findIndex((/** @type {any} */ x) => x.name === from.tracks[t]?.name);
+  };
+  /** a path of WAS, in NOW @param {Path} path @returns {Path} */
+  const there = path => path[0] === 'tracks' && path.length > 1 ? ['tracks', moved(+path[1]), ...path.slice(2)] : path;
+  for (const op of O.diff(was, its)) {
+    const { path } = op;
+    if (path[0] === 'tracks' && path[2] === 'patterns' && path[4] === 'notes') { notes.set(path.slice(0, 5).join(), path.slice(0, 5)); continue; }
+    // (what the screen has written there itself since stays)
+    if (!O.equal(O.get(was, path), O.get(now, there(path)))) continue;
+    try { now = O.apply(now, { ...op, path: there(path) }); } catch { /* its place is gone */ }
+  }
+  for (const path of notes.values()) {
+    const here = O.get(now, there(path)), a = O.get(was, path) || [], b = O.get(its, path) || [];
+    if (!Array.isArray(here)) continue;
+    // (note by note, where the pattern has been changed here too)
+    const text = (/** @type {any[]} */ l) => new Set(l.map(n => JSON.stringify(n))), old = text(a), young = text(b);
+    const next = O.equal(here, a) ? b : here.filter(n => !old.has(JSON.stringify(n)) || young.has(JSON.stringify(n)));
+    const have = text(next);
+    now = O.apply(now, O.set(there(path), next === b ? O.clone(b) : next.concat(b.filter((/** @type {any} */ n) => !old.has(JSON.stringify(n)) && !have.has(JSON.stringify(n))))));
+  }
+  return now;
+};
 // shorthand for the composed edits
 O.set = (path, value) => ({ op: 'set', path, value });
 O.splice = (path, at, n, items) => ({ op: 'splice', path, at, n, items: items || [] });
