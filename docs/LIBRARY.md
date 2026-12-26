@@ -515,10 +515,23 @@ a plan or a scale of time. Its boxes stay exactly where `place` puts them and ar
 never gathered, and a long low row opens too. Use `heads` for the names of its
 rows and columns, which stay at the edge of the window. Name the layout in a rule
 (`{ kind: 'row', set: { layout: 'acme/table:row' } }`) so that the map knows it
-before it is opened. What is at the very top has no kind, so its layout says that it `fits`. Several rows of the same shape with the same shares have a common scale.
+before it is opened. What is at the very top has no kind, so its layout says that
+it `fits`. Several rows of the same shape with the same shares have a common scale.
+Such a map may be higher than its window: `tall` says by how much.
 Set `bare` on a kind whose picture is all of it, such as the notes on that scale.
 Use `joins` of an overlay for what feeds what, and `live` for what moves,
-such as a line at the time that is being played.
+such as a line at the time that is being played. `ruler` draws over the held names
+too, and `controls` puts things to press on the map itself.
+
+What opens over a map goes back to where the eye was when it closes: by Escape, by
+Close, by a pinch, or by four notches of the wheel with Ctrl or Cmd. A body keeps a
+pinch for itself with `zoom`, and gives it up at the end of its own scale. Set
+`near: false` in `open` for a thing that only a command opens. Set `door: true` in
+the data of an item that leads to another place. It is no tab beside its neighbours.
+
+A frame spends a few milliseconds on pictures, first on those that show nothing yet.
+A kind whose pictures take more than 8 ms three times in a row is named in the
+console. It is drawn all the same.
 
 Only install trusted plug-ins and source implementations. Treat data as JSON.
 Validate external data, image URLs and CSS inputs before use. Keep command
