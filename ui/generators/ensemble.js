@@ -137,21 +137,30 @@ function stopped(neck, n, hand = 0) {
   if (best < 0 && n > strings[0]) best = strings.length - 1;   // (past the top fret: further up the last string)
   return best < 0 ? { string: 0, fret: n - strings[0] } : { string: best, fret: n - strings[best] };
 }
+/** the strings of a whole chord under a hand that crosses them: one each, the highest note on the highest string that has it. A
+ * note on its own is where the engine has it. notes: low to high; gives the string of each, null where there is none left */
+function fingered(neck, notes, hand = 0) {
+  if (notes.length < 2) return notes.map(n => stopped(neck, n, hand).string);
+  const [strings, frets] = neck, left = strings.map((o, i) => [o, i]).sort((a, b) => b[0] - a[0]);
+  return notes.slice().reverse().map(n => { const k = left.findIndex(([o]) => n >= o && n - o <= frets); return k < 0 ? null : left.splice(k, 1)[0][1]; }).reverse();
+}
 /** notes held for as long as the string would sound: until it is played again, or the fingers leave it for another chord. An
  * open string has no finger on it, and rings on into a chord that has its note. The same key again is let go as it is struck. For
  * another key the finger lands on the string a sixteenth before: two notes that met exactly would cross as soon as a player is a
  * hair late, and the second be a slur and not a pluck. No note is made shorter but for that, and where the hand leaves it.
  * c: {hands: the bars of each hand on the one instrument, sound, N, chord(bar, step): the notes of the chord there, 0..11}
+ * strums: the fingers cross all the strings, so a chord has a string for each note, and is let go when the next one is struck.
  * The last hand is the fingers'. It sits at the fret, up to the seventh, where the fewest of its notes in a row share a string
  * (a chord played high and all on the top string cannot ring), and that fret is the answer; a thumb stays at the nut */
 function ringing(c) {
   const strings = strung(c.sound), fingers = c.hands[c.hands.length - 1], hand = strings ? seat(strings, fingers) : 0, total = Math.max(...c.hands.map(h => h.length)), all = [], on = new Map();
-  for (const bars of c.hands) bars.forEach((l, b) => (l || []).forEach(x => { const at = stopped(strings, x.n, bars === fingers ? hand : 0), e = { x, t: b * c.N + x.s, ...at }; all.push(e); if (!on.has(at.string)) on.set(at.string, []); on.get(at.string).push(e); }));
+  const chords = new Map(); if (c.strums && strings) fingers.forEach(l => { for (const s of new Set((l || []).map(x => x.s))) { const own = l.filter(x => x.s === s).sort((p, q) => p.n - q.n); if (own.length > 1) fingered(strings, own.map(x => x.n)).forEach((string, i) => { if (string != null) chords.set(own[i], { string, fret: own[i].n - strings[0][string], whole: true }); }); } });
+  for (const bars of c.hands) bars.forEach((l, b) => (l || []).forEach(x => { const at = chords.get(x) || stopped(strings, x.n, bars === fingers ? hand : 0), e = { x, t: b * c.N + x.s, ...at }; all.push(e); if (!on.has(at.string)) on.set(at.string, []); on.get(at.string).push(e); }));
   const plays = Array.from({ length: total }, (_, b) => c.hands.some(h => h[b]?.length)), half = c.N / 2;
-  for (const { x, t, string, fret } of all) {
+  for (const { x, t, string, fret, whole } of all) {
     let end = Math.min(total * c.N, t + 2 * c.N);                       // (by two bars there is little left of it)
     const next = on.get(string).filter(e => e.t > t).sort((a, b) => a.t - b.t || (a.x.n === x.n ? 1 : -1))[0];   // (of two at once, another key)
-    const off = next ? Math.max(t + 1, next.t - (next.x.n === x.n ? 0 : 1)) : Infinity;
+    const off = next ? Math.max(t + 1, next.t - (next.x.n === x.n || whole && next.whole ? 0 : 1)) : Infinity;
     if (off <= end) end = off;
     const here = c.chord(Math.floor(t / c.N), t % c.N), same = here.join();
     let stop = Infinity;                                                // (and here it is damped, however long it was written)
@@ -280,7 +289,7 @@ function hushed(p) {
   return hush.size ? hush : null;
 }
 
-const API = { COURSES, offBeats, hushed, secAt, looped, strummed, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, calling, pace, leadsIn, ringing, stopped, strung };
+const API = { COURSES, offBeats, hushed, secAt, looped, strummed, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, calling, pace, leadsIn, ringing, stopped, fingered, strung };
 root.S88Ensemble = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

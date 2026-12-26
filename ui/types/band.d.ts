@@ -45,6 +45,8 @@ interface BandCycle { id: string; name: string; by: string; meter: any; steps: n
 interface BandGenre {
   motion?: { m: number; type: string; low: number; high: number }[];
   tradition?: string; score?: string; tuning?: Tuning; practice?: string;
+  /** how its players play (ui/generators/played.js), one word for all of them or one for each seat */
+  played?: Partial<Record<'repeats' | 'dynamics' | 'accents' | 'strums' | 'room', string | Record<string, string>>>;
   /** how its tunes are made: the melody engine's parameters (melody.js); seed: the tune's own dice */
   melody?: { style?: string; seed?: number; [parameter: string]: unknown };
   /** the other generators' parameters: the bass line, how chords are struck, the drummer, a rapper's flow */

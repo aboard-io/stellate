@@ -14,6 +14,7 @@ let genre = {
     sections: [{role: "verse", name: "Pulse", bars: 8, with: ["chords", "percussion"]}, {role: "verse", name: "Marimba", bars: 16, with: ["chords", "percussion", "lead"]}, {role: "verse", name: "Second marimba", bars: 16, with: ["chords", "percussion", "lead", "counter"]}, {role: "chorus", name: "New chord", bars: 16}, {role: "verse", name: "First chord", bars: 16, with: ["chords", "percussion", "lead", "counter", "bass"]}, {role: "chorus", name: "Voices", bars: 16}, {role: "verse", name: "Pulse", bars: 8, with: ["chords", "percussion"]}],
   },
   practice: "interlock",
+  played: {repeats: "exact", dynamics: "gentle", accents: "even", room: "none"},
   dials: {varies: 10, imitation: 25, broken: 0, swells: 45, touch: 45, space: 45},
   drums: {
     plays: false, kit: "Hand drum kit, sampled", level: 1, echo: 60, reverb: 58,

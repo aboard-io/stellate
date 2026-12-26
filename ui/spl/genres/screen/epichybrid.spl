@@ -9,6 +9,7 @@ let genre = {
     chorus: [[1, 6, 3, 7], [6, 7, 1, 3]], bridge: [4, 4, 6, 6, 3, 3, 7, 7], held: false,
     settle: true,
   },
+  played: {repeats: {bass: "exact", chords: "exact"}},
   form: {
     energy: [25, 45, 60, 85, 30, 95, 100],
     sections: [{role: "verse", name: "Pulse", bars: 4, with: ["chords"]}, {role: "verse", name: "One cello", bars: 8, with: ["chords", "bass", "counter"]}, {role: "verse", name: "Rising", bars: 8, with: ["drums", "chords", "bass", "counter", "texture", "percussion"]}, {role: "chorus", name: "Theme", bars: 8}, {role: "bridge", name: "Quiet", bars: 8, with: ["rhythm", "counter", "texture"]}, {role: "chorus", name: "Theme", bars: 8}, {role: "chorus", name: "Everything", bars: 8, tempo: [100, 104]}],

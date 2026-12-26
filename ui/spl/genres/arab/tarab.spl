@@ -9,6 +9,7 @@ let genre = {
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
+  played: {repeats: "exact", dynamics: "level", strums: "block", room: "none"},
   form: {
     into: "steps", even: true,
     sections: [{role: "verse", name: "Muqaddima", bars: 8, with: ["drums", "bass", "chords", "counter", "texture"]}, {role: "verse", name: "Layali", bars: 8, with: ["lead", "chords", "drone"], tempo: [66, 70]}, {role: "verse", name: "Madhhab", bars: 16}, {role: "bridge", name: "Ghusn", bars: 16, tempo: 96}, {role: "verse", name: "Madhhab", bars: 8}, {role: "chorus", name: "Ghusn", bars: 16, tempo: [98, 106]}, {role: "verse", name: "Madhhab", bars: 8}],
