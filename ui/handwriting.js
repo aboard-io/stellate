@@ -1,4 +1,4 @@
-// The Handwriting room (docs/HANDWRITING.md), at #lab:handwriting/in. A board, a tray, and a hand. What is written goes to the
+// The Board half of the Handwriting room (docs/HANDWRITING.md; the room is handwriting-room.js). A board, a tray, and a hand. What is written goes to the
 // song by the commands of ui/os/app/handwriting.js. What the hand does now goes straight to the engine, and is not kept.
 (function (root) {
 'use strict';
@@ -14,7 +14,8 @@ function stop() {
   root.S88Plain.closeMenu();
 }
 
-function mount(el, host) {
+/** SEG: the switch between the room's two halves, which stands first in its bar */
+function mount(el, host, seg) {
   if (page && el.contains(page.box)) return;
   stop();
   const { S88: M, S88App: A, S88C: C, S88Ops: O, S88Plain: P, S88HandArt: art } = root;
@@ -222,7 +223,7 @@ function mount(el, host) {
     if (run('hand.wipe')) { go(false); say(msg('hand-read-wiped')); }
   }, { title: msg('hand-wipe-tip') });
   const tray = h('div', { class: 'hw-tray' }, tools, angle, again, wipe, more, extra);
-  const box = h('section', { class: 'pl hw' }, P.defs(), h('div', { class: 'hw-bar' }, which, presets, send), board, tray);
+  const box = h('section', { class: 'pl hw' }, P.defs(), h('div', { class: 'hw-bar' }, seg, which, presets, send), board, tray);
   el.replaceChildren(box);
 
   // -------------------------------------------------------------- what is written, drawn
@@ -540,5 +541,5 @@ function mount(el, host) {
   page.frame = requestAnimationFrame(tick);
 }
 
-root.S88Handwriting = { mount, stop };
+root.S88HandBoard = { mount, stop };
 })(window);

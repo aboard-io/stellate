@@ -7,8 +7,8 @@ import { room } from './room.mjs';
 const ROWS = [
   ['lab:fork', '.fk-bar', '.pl-b, .pl-pick'],
   ['lab:fork', '.fk-row', '.pl-b'],
-  ['lab:handwriting', '.hw-bar', '.pl-b'],
-  ['lab:handwriting', '.hw-tray', '.hw-tools, .rg, .pl-b'],
+  ['lab:handwriting', '.hw-bar', '.hs-halves, .pl-b'],
+  ['lab:handwriting', '.lock-row', '.rg, .pl-b, .pl-pick'],
   ['lab:life', '.lf-tabs', '.k-seg'],
   ['lab:film', '.ws-monitor', '.p-btn:not(.ws-frames *), .rg, .ws-frames'],
   ['room:compose', '.w-from', '.pl-seg'],
