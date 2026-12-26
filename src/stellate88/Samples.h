@@ -2,6 +2,7 @@
 // and the wavetable ROM. A Bank is copied cheaply (sample data is shared), so the audio thread can be
 // handed a new one.
 #pragma once
+#include "Frames.h"
 #include "Tables.h"
 #include <cstdint>
 #include <memory>
@@ -23,10 +24,20 @@ struct Sample {
     std::string card;      // a ROM card's (section 41): its own memory, not the 16 MB ROM's
     int stored = 2;        // bytes a frame where it is kept: 2, or 1 on a card of companded samples (THE GM CARD, 58)
     bool user = false;
-    std::shared_ptr<const std::vector<float>> data;
+    std::shared_ptr<const Frames> data;
     std::vector<int> slices; // empty until chopped
     int groupIndex = -1;
-    size_t length() const { return data ? data->size() : 0; }
+    // (Pieces.h) where its frames are in their file's data, in bytes, when they were left there: they come when a song uses the
+    // sample and go when none does. -1: they came with the rest, or were made here. Until they come DATA is null and it is silent
+    long at = -1;
+    size_t frames = 0;     // how many there are, here or there
+    mutable uint32_t used = 0; // the turn (songTurn) a song last had it
+    size_t length() const { return data ? data->size() : frames; }
+    const char* file() const { return stored == 1 ? card.c_str() : "samples"; }
+    size_t storedBytes() const { return frames * size_t(stored); }
+    bool lacks() const { return at >= 0 && !data; }
+    void put(std::vector<uint8_t>&& bytes); // a card's frames come (mu-law)
+    void put(std::vector<int16_t>&& pcm);   // the library's
 };
 
 struct SampleZone { // velocity layers, then round robin candidates in each
@@ -45,10 +56,12 @@ struct Bank {
     std::vector<Sample> samples;
     std::vector<SampleGroup> groups;
     std::shared_ptr<const TableRom> tables = builtinTableRom();
+    std::shared_ptr<const uint32_t> turn; // (a song's copy: its songTurn, held as long as the song is)
     size_t romSampleBytes = 0; // the library's sample data as the ROM holds it (entries may share it)
 
     // Reads samples.json + samples.wav (16-bit mono PCM; offset and len count samples). Returns false
-    // (and adds a synthetic BLIP) if they don't parse.
+    // (and adds a synthetic BLIP) if they don't parse. No WAV but a size: that many bytes of data are elsewhere (Pieces.h),
+    // and this is the list alone; so with a card's.
     bool loadLibrary(const std::string& json, const uint8_t* wav, size_t size);
     // A card of samples put in (THE GM CARD, section 58): its list (JSON: {samples: [...]}) and its data (mu-law, a byte
     // a frame). Returns how many samples it added (0: nothing read); dropCard takes a card's out again

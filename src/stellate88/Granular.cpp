@@ -105,7 +105,7 @@ float tick(Mem m, float) {
         v.next += gap * (1 + 0.9 * double(v.spray * v.rng.bi())); // (SPRAY throws the starts too)
         if (v.next < 1) v.next = 1;
     }
-    const float* d = v.smp->data->data();
+    const FrameRef d = v.smp->data->data();
     const long L = long(v.smp->length());
     float out = 0;
     for (int k = 0, seen = 0; k < MAXG && seen < v.live; ++k) {

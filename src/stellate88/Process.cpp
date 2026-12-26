@@ -175,8 +175,7 @@ float cubeBridgeSample(int cubeIdx, double phase, double x01, double y01, double
     const auto& sets = g_pcmBank->tables->sets;
     const int idx = std::clamp(cubeIdx, 0, int(sets.size()) - 1);
     const WaveSet& ws = sets[size_t(idx)];
-    if (!ws.ready()) ws.ensure();
-    if (!ws.ready() || ws.frames <= 0) return 0.f;
+    if (!ws.ready() || ws.frames <= 0) return 0.f; // (its waves are made with the song, Studio::lookUp: never here)
     const int lvl = ws.levelFor(inc);
     const float p[3] = {
         float(std::clamp(x01, 0.0, 1.0)) * float(std::max(0, ws.dims[0] - 1)),

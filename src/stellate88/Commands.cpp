@@ -269,6 +269,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "sungFind")
         return sungFind(sung.cache,med.find(a[0]["media"].integer(-1)),a[0]);
     if (cmd == "sungState") return sung.state();
+    if ((cmd == "audioPeaks" || cmd == "audioPcm" || cmd == "audioHash" || cmd == "audioEdit" || cmd == "audioCubeTake" || cmd == "tablePut") && !haveTake(I(0, -1))) return Json();
     if (cmd == "audioList") {
         Json out = Json::array();
         const std::set<int> off = unloaded(), used = mediaOfSong(doc);
@@ -276,7 +277,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             const Media& m = kv.second;
             Json o = Json::object();
             o.set("id", m.id); o.set("kind", m.kind == MEDIA_CUBE ? "CUBE" : "AUDIO"); o.set("name", m.name);
-            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes())); if (m.take) { o.set("rate", m.rate()); if (!m.take->packed.empty()) o.set("pack", 1); }
+            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes())); if (m.take) { o.set("rate", m.rate()); if (!m.take->packed.empty()) o.set("pack", 1); if (away(m.id)) o.set("away", 1); }
             if (m.bpm > 0) o.set("bpm", m.bpm);
             if (m.kind == MEDIA_CUBE) { o.set("pts", m.pts); Json d = Json::array(); for (int k = 0; k < 3; ++k) d.push(m.dims[k]); o.set("dims", d); }
             o.set("used", used.count(m.id) > 0);
@@ -351,7 +352,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         const int i = bnk.findGroup(a[0].str(""));
         int rr = 0;
         const int at = i >= 0 ? bnk.pick(i, 60, 100, 0, rr, 0) : -1;
-        if (at < 0 || size_t(at) >= bnk.samples.size() || !bnk.samples[size_t(at)].data) return Json();
+        if (!have(at) || at < 0 || size_t(at) >= bnk.samples.size() || !bnk.samples[size_t(at)].data) return Json();
         Resynth r;
         kind::analyseResynth(bnk.samples[size_t(at)], r);
         if (r.frames < 1) return Json();
@@ -529,9 +530,9 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             for (float v : *s.data) pk = std::max(pk, std::fabs(v));
             const float want = float(std::clamp(o["peak"].num(1), 0.0, 1.0));
             if (pk > 0 && std::fabs(want - pk) > 1e-6f) {
-                auto d = std::make_shared<std::vector<float>>(*s.data);
-                for (auto& v : *d) v = std::round(v * want / pk * 32767) / 32767;
-                s.data = std::move(d);
+                std::vector<int16_t> d(s.length());
+                for (size_t k = 0; k < d.size(); ++k) d[k] = int16_t(std::round((*s.data)[k] * want / pk * 32767));
+                s.data = std::make_shared<Frames>(std::move(d), FrameRef::MADE16);
             }
         }
         bnk.index();
@@ -578,7 +579,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "getSample") {
         const int i = I(0, -1);
-        if (i < 0 || size_t(i) >= bnk.samples.size()) return Json();
+        if (!have(i) || i < 0 || size_t(i) >= bnk.samples.size()) return Json();
         Json meta = sampleMeta(i);
         const Sample& s = bnk.samples[size_t(i)];
         std::vector<int16_t> pcm(s.length());
@@ -601,6 +602,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             if (k >= 0 && k + 1 < int(s.sectionStart.size())) bar = s.sectionStart[size_t(k)];
         }
         if (bar < 0) return false;
+        goingTo = bar; goingAt = ticks;
         C request { C::Locate, bar };
         if (a[0].has("preview")) {
             request.preview = transitionFromJson(a[0]["preview"]);
@@ -825,6 +827,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "microRun") { // (49, VOICE DESIGN: the tests) a DSP-88 program run on a block: [program, left, right, four knobs 0..100, rate, scale, key, voice, gate, velocity,
                              // (49.4) the KEY (mono, or null), the track's note, the song playing, [bpm, place, sixteenths a sample]] -> [left, right]
         mc::Prog p = mc::fromJson(a[0]);
+        for (const auto& m : p.irs) if (!m.name.empty() && m.name[0] != '@' && !have(bnk.findGroup(m.name))) return Json();
         resolveImpulses(p, bnk); // (spec 73: a CONV on a sample heard outside a song too)
         mc::Machine m;
         m.load(p, a[4].isNumber() ? D(4) : 48000.0);

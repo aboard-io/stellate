@@ -18,7 +18,7 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {numb
 /** @param {string[]} groups @param {number} pitch the sample nearest this pitch */
 const sampleOf = (groups, pitch) => {
   const all = /** @type {any[]} */ (M.samples || []);
-  for (const g of groups) { const zs = all.filter(s => s && s.group === g && s.data && s.data.length); if (!zs.length) continue;
+  for (const g of groups) { const zs = all.filter(s => s && s.group === g && (s.len || s.data?.length)); if (!zs.length) continue;
     return zs.reduce((a, b) => Math.abs((b.root || 60) - pitch) < Math.abs((a.root || 60) - pitch) ? b : a); }
   return null;
 };
@@ -37,10 +37,10 @@ const tone = (out, at, kind, pitch) => {
     out[i0 + i] += kind === 'kick' ? Math.sin(2 * Math.PI * (50 + 120 * Math.exp(-t * 30)) * t) * e * 0.9 : kind === 'snare' ? noise * e * 0.5 : kind === 'hat' ? noise * e * 0.25
       : Math.sin(2 * Math.PI * 440 * Math.pow(2, (pitch - 69) / 12) * t) * e * 0.4; }
 };
-const phrase = () => {
+const phrase = async () => {
   const out = new Float32Array(RATE * SECS);
-  const kick = sampleOf(['STD KICK', 'KICK', 'ROOM KICK'], 36), snare = sampleOf(['STD SNARE', 'ROOM SNARE'], 38), hat = sampleOf(['STD HAT', 'ROOM HAT'], 42);
-  const keys = sampleOf(['KALIMBA', 'MARIMBA', 'HARP', 'CELESTA', 'GRAND PIANO'], 72);
+  const [kick, snare, hat, keys] = await Promise.all([sampleOf(['STD KICK', 'KICK', 'ROOM KICK'], 36), sampleOf(['STD SNARE', 'ROOM SNARE'], 38), sampleOf(['STD HAT', 'ROOM HAT'], 42),
+    sampleOf(['KALIMBA', 'MARIMBA', 'HARP', 'CELESTA', 'GRAND PIANO'], 72)].map(async s => { const data = s && await M.sampleData(s).catch(() => null); return data ? { rate: s.rate, root: s.root, data } : null; }));
   const hit = (/** @type {any} */ s, /** @type {string} */ kind, /** @type {number} */ at, /** @type {number} */ g, /** @type {number} */ p) => { if (s) lay(out, s, at, s.root || p, g, 0.45); else tone(out, at, kind, p); };
   for (const at of [0, 0.75, 1.0]) hit(kick, 'kick', at, 0.9, 36);
   for (const at of [0.5, 1.5]) hit(snare, 'snare', at, 0.7, 38);
@@ -202,7 +202,7 @@ A.tape = {
   useClock: f => { anchor(); T.clock = f; for (const s of T.strips) s.t0 = now(); },
   stop: () => { T.stopped = true; stop(); },
   /** the tape as a test or a port makes it: the phrase, now (the library may have come since) */
-  make: () => { original = phrase(); T.strips = [strip(original), Object.assign(strip(original), { on: false })]; T.made = true; },
+  make: async () => { original = await phrase(); T.strips = [strip(original), Object.assign(strip(original), { on: false })]; T.made = true; },
 };
 /** @param {CommandArgs} a */
 const kOf = a => a.strip === 1 ? 1 : 0;
@@ -348,7 +348,7 @@ const shows = /** @type {Record<string, () => Promise<void>>} */ ({
 A.roomKinds.tape = {
   async open() {
     if (A.playing()) C.exec('transport.stop');
-    if (!T.made) A.tape.make();
+    if (!T.made) await A.tape.make();
     stop(); fresh(); Object.assign(T, { speed: 1, rev: false, fb: 0, gap: 0.3, wear: 0, tool: '', stopped: false });
     T.pending = true; U.room.track = 0;
   },

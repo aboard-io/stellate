@@ -54,6 +54,37 @@ try {
     assert.equal(JSON.stringify(await drum(1)), whole, 'as it was before it was played');
     assert.equal(await ev(() => window.S88Doc.history.length), steps);
 
+    // what a hand sets on that drum while its line plays stays, and only the line's own setting goes back
+    await k('play').click();
+    await p.waitForFunction(() => window.S88.song.tracks[0].kit[1].strip?.level < 60, null, { timeout: 20000 });
+    await ev(() => window.S88C.exec('pad.pan', { t: 0, pad: 1, value: -40 }));
+    assert.deepEqual(await ev(() => { const q = window.S88Doc.atRest(window.S88.song).tracks[0].kit[1].strip; return [q.level, q.pan]; }), [100, -40], 'in the song that is kept');
+    await k('play').click();
+    await p.waitForTimeout(500);
+    assert.deepEqual(await ev(() => { const q = window.S88.song.tracks[0].kit[1].strip; return [q.level, q.pan]; }), [100, -40], 'the pan is kept');
+    // (undone and done again after it stopped, neither has the line's own value in it)
+    await ev(() => window.S88Doc.undo());
+    assert.equal(JSON.stringify(await drum(1)), whole);
+    await ev(() => window.S88Doc.redo());
+    assert.deepEqual(await ev(() => { const q = window.S88.song.tracks[0].kit[1].strip; return [q.level, q.pan]; }), [100, -40]);
+    await ev(() => window.S88Doc.undo());
+
+    // what a hand sets on the line's own control is what it goes back to; and a line turned off in mid-song lets go at once
+    await k('play').click();
+    const line = await ev(() => window.S88.song.automation.at(-1).id), level = () => ev(() => window.S88.song.tracks[0].kit[1].strip?.level);
+    await p.waitForFunction(() => window.S88.song.tracks[0].kit[1].strip?.level < 60, null, { timeout: 20000 });
+    if (!small) assert.ok(Math.abs(await k('lv0.1').getAttribute('aria-valuenow') - await ev(() => window.S88DawTracks.toUp(20))) < 1.5, 'its fader is where the line is');
+    await ev(() => window.S88C.exec('pad.level', { t: 0, pad: 1, value: 70 }));
+    await ev(id => window.S88C.exec('auto.toggle', { id }), line);
+    await p.waitForFunction(() => window.S88.song.tracks[0].kit[1].strip?.level === 70, null, { timeout: 5000 });
+    await ev(id => window.S88C.exec('auto.toggle', { id }), line);
+    await p.waitForFunction(() => window.S88.song.tracks[0].kit[1].strip?.level < 60, null, { timeout: 5000 });
+    await k('play').click();
+    await p.waitForTimeout(500);
+    assert.equal(await level(), 70);
+    while (await ev(() => window.S88Doc.history.length) > steps) await ev(() => window.S88Doc.undo());
+    assert.equal(JSON.stringify(await drum(1)), whole);
+
     // every line put away and shown again: its button on a desk, the Lanes menu on a phone
     const all = async () => { if (small) { await k('rows').click(); await item('All automation').click(); } else await k('autos').click(); await settle(); };
     assert.equal(await p.locator('.rh.deep').count(), 2);

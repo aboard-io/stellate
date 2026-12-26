@@ -30,7 +30,7 @@ Sample made(int n, double hz, int root) { // a sample: a sine at hz (or 1s when 
     s.root = root;
     auto d = std::make_shared<std::vector<float>>(size_t(n));
     for (int i = 0; i < n; ++i) (*d)[size_t(i)] = hz > 0 ? float(0.5 * std::sin(2 * M_PI * hz * i / SR)) : 1.f;
-    s.data = d;
+    s.data = std::make_shared<Frames>(std::move(*d));
     return s;
 }
 struct Knobs { float pos = 0.3f, size = 0.5f, spray = 0, dens = 50, detune = 0, pw = 50; };

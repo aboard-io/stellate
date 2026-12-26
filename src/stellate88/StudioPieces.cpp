@@ -1,0 +1,190 @@
+// Pieces of the big files, as a song needs them (Pieces.h)
+#include "Built.h"
+#include "Instrument.h"
+#include "PlayerNet.h"
+#include "SingerNet.h"
+#include "Speech.h"
+#include "Studio.h"
+#include <algorithm>
+#include <cmath>
+#include <set>
+
+namespace s88 {
+
+namespace {
+// each sound of a song: its tracks', their kits', programs' and layers'
+template <class F> void eachPatch(const Song& s, F&& fn) {
+    for (int t = 0; t < s.nTracks; ++t) {
+        const Track& tr = s.tracks[size_t(t)];
+        fn(tr.patch);
+        for (const Patch& p : tr.kit) fn(p);
+        for (const auto& l : tr.layers) fn(l.patch);
+        for (const auto& sd : tr.sounds) {
+            fn(sd.patch);
+            for (const Patch& p : sd.kit) fn(p);
+            for (const auto& l : sd.layers) fn(l.patch);
+        }
+    }
+}
+} // namespace
+
+// The names in a song looked up, for the engine: its tables, samples and impulses. Then what of them is not here
+void Studio::lookUp(Snapshot& s) {
+    const uint32_t now = songTurn(true);
+    resolveTables(s.song, s.bank.tables.get());
+    applySampleLoops(s.song, s.bank);
+    resolveSamples(s.song, s.bank); // (and marks the impulses' samples as used)
+    auto& own = bnk.samples;
+    const auto use = [&](int i) { // a sample, with the others that its keys and velocities choose from
+        if (i < 0 || size_t(i) >= own.size()) return;
+        own[size_t(i)].used = now;
+        const int g = own[size_t(i)].groupIndex;
+        if (g < 0) return;
+        for (const auto& z : bnk.groups[size_t(g)].zones) for (const auto& c : z.cands) for (int k : c) own[size_t(k)].used = now;
+    };
+    for (size_t i = 0; i < own.size() && i < s.bank.samples.size(); ++i) own[i].used = std::max(own[i].used, s.bank.samples[i].used);
+    const auto net = [&](int k) { // (0 THE SINGER's, 1 the man's, 2 VOX ML's)
+        Pieces::Net& n = pieces.nets[k];
+        n.used = now;
+        if (pieces.on && !n.refused && (k < 2 ? singer::card(singer::Who(k)) == nullptr : !pnet::registry().vox4.loaded)) pieces.want(n.file, 0, 0);
+    };
+    eachPatch(s.song, [&](const Patch& p) {
+        if (const Op* o = singerOf(p)) { net(o->mixed || !singsLow(*o) ? 0 : 1); if (o->mixed) net(1); } // (men and women together: both)
+        for (const Op& o : p.ops) {
+            if (o.type == OP_SAMPLE || o.type == OP_ADD || o.type == OP_SPECTRA || o.type == OP_SPLICE || o.type == OP_FORMANT) use(o.sample);
+            if ((o.type == OP_VOICE && (o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0)) || o.builtVoxMask != 0) net(2);
+            if (o.type != OP_BUILT) continue;
+            const auto& made = built::check(built::descOf(o.inst, o.wave)); // (Neural 9: a core that plays a recording, or a cube, by its number)
+            if (made.inst) for (const auto& part : made.inst->parts) if (part.kind == "ddsp") {
+                int cube = 0; bool cubes = false; // (the first cube, when it says none; a number past them all is the last)
+                for (const auto& kv : part.set) {
+                    const int i = int(std::lround(kv.second));
+                    if (kv.first == "pcmA" || kv.first == "pcmB") use(i);
+                    else if (kv.first == "cubeIdx") { cube = i; cubes = true; }
+                    else if (kv.first == "coreA" || kv.first == "coreB") cubes = cubes || i == 11;
+                }
+                const auto& sets = s.bank.tables->sets;
+                if (cubes && !sets.empty()) sets[size_t(std::clamp(cube, 0, int(sets.size()) - 1))].ensure();
+            }
+        }
+    });
+    for (const Sample& m : own) if (m.used >= now && m.lacks()) pieces.want(m.file(), size_t(m.at), m.storedBytes());
+    for (const WaveSet& w : bnk.tables->sets) if (w.used >= now && w.lacks()) pieces.want("tables", size_t(w.place), w.storedBytes());
+    lastTurn = now;
+    s.bank.turn = std::make_shared<const uint32_t>(now);
+    songs.push_back(s.bank.turn);
+    letGo();
+    dropKept();
+    // (what was let go goes from this song's copy of the bank too)
+    for (size_t i = 0; i < own.size() && i < s.bank.samples.size(); ++i) if (!own[i].data) s.bank.samples[i].data = nullptr;
+}
+
+// What no song uses any more, let go: all but the latest of it
+void Studio::letGo() {
+    const uint32_t now = songTurn();
+    // the oldest song that is still held (one may play on while the next waits for its bar)
+    uint32_t oldest = now;
+    songs.erase(std::remove_if(songs.begin(), songs.end(), [&](const std::weak_ptr<const uint32_t>& w) {
+        const auto t = w.lock();
+        if (t) oldest = std::min(oldest, *t);
+        return !t;
+    }), songs.end());
+    size_t sum = 0;
+    // (each song has its own hold on its recordings, so these go at once)
+    std::vector<const Sample*> idle;
+    std::set<const void*> held; // (entries that share their data are one)
+    for (const Sample& m : bnk.samples) if (m.at >= 0 && m.data && m.used >= lastTurn) held.insert(m.data.get());
+    for (const Sample& m : bnk.samples) if (m.at >= 0 && m.data && m.used < lastTurn && held.insert(m.data.get()).second) idle.push_back(&m);
+    std::sort(idle.begin(), idle.end(), [](const Sample* a, const Sample* b) { return a->used > b->used; });
+    std::set<const void*> gone;
+    for (const Sample* m : idle) if ((sum += m->data->bytes()) > Pieces::IDLE) gone.insert(m->data.get());
+    if (!gone.empty()) for (Sample& m : bnk.samples) if (gone.count(m.data.get())) m.data = nullptr;
+    // a set of waves is in one place for them all: when no song that is held has it
+    std::vector<const WaveSet*> sets;
+    for (const WaveSet& w : bnk.tables->sets) if (w.place >= 0 && w.used < oldest && !w.lacks()) sets.push_back(&w);
+    std::sort(sets.begin(), sets.end(), [](const WaveSet* a, const WaveSet* b) { return a->used > b->used; });
+    for (const WaveSet* w : sets) if ((sum += (w->mips->size() + w->raw->size()) * sizeof(float)) > Pieces::IDLE) w->go();
+    for (int k = 0; k < 3; ++k) {
+        Pieces::Net& n = pieces.nets[k];
+        if (!n.in || n.used >= oldest) continue;
+        n.in = false;
+        if (k == 2) { pnet::registry().vox4 = {}; continue; }
+        eng->singersReset(); // (nobody sings by it: no song has one)
+        singer::dropCard(singer::Who(k));
+    }
+}
+
+// A sample's frames are wanted by a command, now. False: they were not here, and are asked for; the command says that it
+// lacked them, and is given again once they have come (WasmApi.cpp, s88_lacked)
+bool Studio::have(int i) {
+    if (i < 0 || size_t(i) >= bnk.samples.size() || !bnk.samples[size_t(i)].lacks()) return true;
+    const Sample& m = bnk.samples[size_t(i)];
+    m.used = songTurn(); // (not let go before it is read)
+    pieces.want(m.file(), size_t(m.at), m.storedBytes());
+    return !(lacked = true);
+}
+
+// A net's file can be had, after it could not (the page fetched it again)
+bool Studio::netAgain(const std::string& card) {
+    for (auto& n : pieces.nets) if (n.file == "cards/" + card + ".bin") { n.refused = false; publish(); return true; }
+    return false;
+}
+
+std::string Studio::need() {
+    if (!streams.empty()) stream();
+    std::string s;
+    for (Piece& p : pieces.out) {
+        if (p.told) continue;
+        p.told = true;
+        s += (s.empty() ? "[" : ",") + ("[" + std::to_string(p.id) + ",\"" + p.file + "\"," + std::to_string(p.at) + "," + std::to_string(p.bytes) + "]");
+    }
+    return s.empty() ? s : s + "]";
+}
+
+uint8_t* Studio::pieceRoom(int id, size_t bytes) {
+    for (size_t i = 0; i < pieces.out.size(); ++i) {
+        Piece& p = pieces.out[i];
+        if (p.id != id) continue;
+        const bool net = p.file.compare(0, 6, "cards/") == 0;
+        if (bytes == 0 && net) for (auto& n : pieces.nets) if (p.file == n.file) n.refused = true; // (once is enough)
+        const bool take = p.file.compare(0, 5, "take/") == 0;
+        if (take && (bytes != p.bytes || !partRoom(p))) partCame(p, true), bytes = 0;
+        if ((bytes != p.bytes && !net) || bytes == 0) { pieces.out.erase(pieces.out.begin() + long(i)); return nullptr; }
+        if (take) { p.in = true; return p.room(); }
+        eng->collectGarbage(); // (the song before, and what only it had)
+        const bool card = p.file != "samples" && p.file != "tables";
+        if (card) p.data.resize(bytes); else p.pcm.resize(bytes / 2);
+        p.in = true;
+        return p.room();
+    }
+    return nullptr;
+}
+
+bool Studio::piecesDone() {
+    bool any = false;
+    for (Piece& p : pieces.out) {
+        if (!p.in) continue;
+        if (p.part || p.part16) { any |= partCame(p, false); continue; } // (the song has the take already)
+        any = true;
+        for (int k = 0; k < 3; ++k) if (p.file == pieces.nets[k].file) {
+            pieces.nets[k].in = k == 2 ? pnet::registry().loadCard(p.data.data(), p.data.size()) : singer::loadCard(p.data.data(), p.data.size());
+            pieces.nets[k].refused = !pieces.nets[k].in;
+            if (k < 2) eng->prepareSingers();
+        }
+        if (p.file == "tables") {
+            for (const WaveSet& w : bnk.tables->sets) if (w.place == long(p.at) && w.storedBytes() == p.bytes) { w.come(std::move(p.pcm)); break; }
+            continue;
+        }
+        std::shared_ptr<const Frames> data; // (entries that share data share it here too)
+        for (Sample& m : bnk.samples) {
+            if (m.at != long(p.at) || m.storedBytes() != p.bytes || p.file != m.file()) continue;
+            if (!data) { if (m.stored == 1) m.put(std::move(p.data)); else m.put(std::move(p.pcm)); data = m.data; }
+            else m.data = data;
+        }
+    }
+    pieces.out.erase(std::remove_if(pieces.out.begin(), pieces.out.end(), [](const Piece& p) { return p.in; }), pieces.out.end());
+    if (any) publish();
+    return any;
+}
+
+} // namespace s88

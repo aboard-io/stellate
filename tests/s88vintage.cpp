@@ -136,7 +136,7 @@ int main() {
         check(vin::mulawEncode(0) == 0 && vin::mulawDecode(vin::mulawEncode(1)) == 1.f && vin::mulawDecode(vin::mulawEncode(-1)) == -1.f, "MU-LAW 8: 0 is 0, full scale round trips");
         const float q = vin::mulawDecode(vin::mulawEncode(0.002f)), ql = std::round(0.002f * 128) / 128;
         check(std::fabs(q - 0.002f) < 0.0005f && std::fabs(ql - 0.002f) > 0.001f, "MU-LAW 8 keeps a quiet tail (0.002 -> " + f3(q * 1000) + "e-3) where LINEAR 8 rounds it away");
-        const auto r8 = vin::roundTrip({ 0.5f, -1.f, 0.30f }, vin::CODEC_LINEAR8);
+        const auto r8 = vin::roundTrip(Frames(std::vector<float> { 0.5f, -1.f, 0.30f }), vin::CODEC_LINEAR8);
         check(r8[0] == 0.5f && r8[1] == -1.f && r8[2] == 38.f / 128, "LINEAR 8: a byte, -128..127 over 128");
     }
     // ================================================================ the loop's crossfade

@@ -50,12 +50,12 @@ function onDrum(s, g, was) {
   const q = PADS[g.param], P = ['tracks', g.track | 0, 'kit', g.pad | 0], get = (/** @type {any[]} */ path) => path.reduce((x, k) => x?.[k], s);
   const pad = get(P);
   if (!q || !pad) return null;
-  const base = { of: g, lo: g.lo ?? q.lo, hi: g.hi ?? q.hi, half: 1, id: P.concat(q.at).join('.') };
+  const base = { of: g, lo: g.lo ?? q.lo, hi: g.hi ?? q.hi, half: 1, path: P.concat(q.at), id: P.concat(q.at).join('.') };
   if (g.param === 'decay') {
     const long = heard(pad).map((/** @type {number} */ k) => ({ path: P.concat('ops', k, 'env', 'd'), ms: 0 }));
     for (const x of long) x.ms = was(x.path);
-    const first = long[0]?.ms;
-    return long.length ? { ...base, writes: (/** @type {number} */ x) => long.map((/** @type {any} */ y) =>
+    const first = Math.max(0, ...long.map((/** @type {any} */ y) => y.ms)); // (the longest is the drum's length: a click before it is not)
+    return long.length ? { ...base, half: 10, writes: (/** @type {number} */ x) => long.map((/** @type {any} */ y) =>
       [y.path, clamp(Math.round(first > 0 ? y.ms * longOf(x) / first : longOf(x)), 0, 10000)]) } : null;
   }
   const path = P.concat(q.at), home = P.concat('strip');
@@ -129,7 +129,7 @@ function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
   if (mod === 'bus') return s.groups && s.groups[k] ? { ...out, path: ['groups', k, pid === 'bus_pan' ? 'pan' : 'level'] } : null;
   if (mod === 'send') return s.fx && s.fx[k] ? { ...out, path: ['fx', k, pid === 'send_feed' ? 'feed' : 'ret'] } : null;
   if (!tr || root.S88App?.sheets?.knob(g)) return null; // (one of ui/os/app/sheets.js: it is in the print already)
-  if (g.pad >= 0 && !def.padPath) return tr.mode === 3 ? onDrum(s, g, was) : null;
+  if (g.pad != null && g.pad >= 0 && !def.padPath) return tr.mode === 3 ? onDrum(s, g, was) : null;
   if (tr.mode === 3 && g.pad != null && g.pad >= 0 && g.pad < 16 && def.padPath) return { ...out, path: ['tracks', t, 'kit', g.pad | 0, ...def.padPath] };
   if (tr.mode !== 3 && def.opPath) return { ...out, path: ['tracks', t, 'patch', ...def.opPath] };
   const index = findEngineParamIdx(t, pid); return index < 0 ? null : { ...out, index };

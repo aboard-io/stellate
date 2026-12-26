@@ -32,20 +32,21 @@ std::vector<Alive>& alive() { static std::vector<Alive> v; return v; } // (the m
 
 std::shared_ptr<const void> read(const Json& c) {
     const std::lock_guard<std::mutex> hold(aliveMutex());
-    // its waves, by the marks that the song's reader put beside their names (Model.cpp, netWaves). They are the built-in ones, which
-    // are never many, and each that was once asked for is kept for good: a drone that sounds may still be fading out of it
-    static std::map<std::string, std::shared_ptr<const WaveSet>> sets; const TableRom* own = builtinTableRom().get();
+    // its waves, by the marks that the song's reader put beside their names (Model.cpp, netWaves); it holds on to them
+    struct Held { std::vector<std::shared_ptr<const WaveSet>> sets; std::shared_ptr<const drone::Spec> spec; };
+    auto held = std::make_shared<Held>(); const TableRom* own = builtinTableRom().get();
     auto is = std::make_shared<drone::Spec>(*drone::read(c["drone"].str(""))); is->rom = own;
     std::shared_ptr<const drone::Spec> s = drone::resolve(*is, [&](const std::string& name) -> const WaveSet* {
-        const std::string mark = c["at"][name].str(""); auto& w = sets[mark]; if (!w && !mark.empty()) w = keptSet(mark);
-        if (w) return w.get();
+        const std::string mark = c["at"][name].str("");
+        if (auto w = keptSet(mark)) { held->sets.push_back(w); return w.get(); }
         const WaveSet* q = own->find(name); if (q == nullptr) q = &own->sets[0]; q->ensure(); return q;
     }); auto& all = alive(); const std::string name = c["name"].str("");
     for (size_t i = 0; i < all.size();) {
         if (const auto body = all[i].body.lock()) { if (all[i].name == name) body->provision(*s, all[i].sr); ++i; }
         else all.erase(all.begin() + long(i));
     }
-    return s;
+    held->spec = s;
+    return std::shared_ptr<const void>(held, s.get());
 }
 
 struct DroneLab final : Unit {

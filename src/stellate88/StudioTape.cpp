@@ -410,7 +410,7 @@ void Studio::tableFromSong(const Json& old) {
     }
     if (id == tapeMedia) return;
     const Media* m = med.find(id);
-    if (!m || !m->take) return;
+    if (!m || !m->take || !haveTake(id)) return;
     const double k = sr / m->take->rate;
     const auto t = tapeTake(m, sr);
     if (!t) return;

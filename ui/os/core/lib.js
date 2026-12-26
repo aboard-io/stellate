@@ -251,7 +251,7 @@ L.songWithMedia = async json => {
 };
 L.songPNG = async (name) => {
   const song = window.S88Doc.own(), us = L.userSamples();
-  const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data, v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
+  const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data || [], v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
   const {song:file,media} = await L.songWithMedia(JSON.stringify(song));
   if (media.length) file.media = media;
   if (name && name !== song.name) file.name = name;

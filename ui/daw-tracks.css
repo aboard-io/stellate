@@ -248,5 +248,8 @@
 .pl .hb.kit { background: none } .pl .hb.kit:hover { background: rgba(28,30,33,.12) }
 .pl .arr.small .keys.three .hb { width: 36px } .arr.small .keys.three .hb::after { inset-inline: 1px }
 .pl .arr.small .hb.kit[aria-expanded=true]::after { background: var(--tint) }
+/* (something moves it by itself: on a phone its button is not there to say so) */
+.arr.small span.moved { text-decoration: underline 2px var(--c); text-underline-offset: 2px }
+.pl .arr.small .rh.sub.lanesfoot .pl-b { min-width: var(--tap); min-height: var(--tap); justify-content: center }
 .drumset { display: grid; gap: 6px; padding: 3px 12px 6px; min-width: 228px }
 .arr.small .rh.sub { padding-inline-end: 0 } .pl .arr.small .rh.sub .pl-b { padding: 0 3px !important; min-width: 24px; justify-content: flex-start; gap: 3px } .arr.small .rh.sub .pl-b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .arr.small .rh.sub .pl-b:first-child { min-width: 0; flex: 1 }

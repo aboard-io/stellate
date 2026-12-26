@@ -4,16 +4,16 @@
 
 namespace s88::n9 {
 using namespace eng;
-inline float frame(int mode, const float* d, double p, double rate, size_t end, int loop) {
-    return mode == vin::INTERP_CUBIC ? hermite(d, p, end, loop) : mode == vin::INTERP_SINC ? vin::readSinc(d, p, rate, end, loop) : vin::read(mode, d, p, end, loop);
+inline float frame(int mode, FrameRef d, double p, double rate, size_t end, int loop) {
+    return mode == vin::INTERP_CUBIC ? vin::cubic(d, p, end, loop) : mode == vin::INTERP_SINC ? vin::readSinc(d, p, rate, end, loop) : vin::read(mode, d, p, end, loop);
 }
 // One sampler for scalar voices and looping SIMD lanes. Preserve reverse,
 // fractional loop endpoints, slices and the one-shot release transition.
 inline float pcm(OpState& s, const Op& o, const VoiceBlock& b, int k, int u, float pm) {
     float w = 0;
     const Sample* sm = b.smp[k];
-    if (sm == nullptr || sm->length() < 2) return 0;
-    const float* d = sm->data->data();
+    if (sm == nullptr || !sm->data || sm->length() < 2) return 0; // (its frames on their way: it waits where it is)
+    const FrameRef d = sm->data->data();
     const double end = std::min(s.end, double(sm->length()));
     double p = s.sp[u];
     const double rate = b.srate[k][u];

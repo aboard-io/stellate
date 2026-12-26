@@ -145,7 +145,7 @@ float tick(Mem m, float pm) {
         v.wait += grain::wait(v.scatter, v.rng);
     }
     float mid = 0, side = 0;
-    const float* d = v.smp != nullptr ? v.smp->data->data() : nullptr;
+    const FrameRef d = v.smp != nullptr ? v.smp->data->data() : FrameRef();
     const long L = v.smp != nullptr ? long(v.smp->length()) : 0;
     const double push = double(pm) * v.period;
     for (int k = 0, left = v.live; k < MAXP && left > 0; ++k) {
@@ -153,7 +153,7 @@ float tick(Mem m, float pm) {
         if (g.len <= 0) continue;
         --left; // (counted down apart from `live`: one that ends here must not hide the last)
         float x;
-        if (d != nullptr) {
+        if (d) {
             const double at = g.at + push;
             const double fl = std::floor(at);
             const long i = fl < -4 ? -4 : fl > double(L + 4) ? L + 4 : long(fl);
