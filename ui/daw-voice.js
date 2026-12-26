@@ -83,11 +83,11 @@ window.S88Daw.plug('sound', g => {
       sections: [{
         w: [3, 3, 4],
         body: () => {
-          const area = h('textarea', { class: 'pl-in', rows: 2, 'data-k': 'vocal.lyric', 'aria-label': msg('voice-lyrics'), placeholder: msg('voice-lyric-placeholder'), maxlength: 2000, style: { width: '100%', resize: 'none', 'box-sizing': 'border-box', 'min-height': '54px' } });
+          const area = h('textarea', { class: 'pl-in words', rows: 3, 'data-k': 'vocal.lyric', 'aria-label': msg('voice-lyrics'), placeholder: msg('voice-lyric-placeholder'), maxlength: 2000 });
           area.value = initial;
           const langSel = h('select', { class: 'pl-pick', 'data-k': 'vocal.lang', 'aria-label': msg('voice-singing-lang'), style: { flex: '1', 'min-width': '0' }, onchange: e => { act('track.lang', { value: langs[e.target.selectedIndex] || 'EN' }); } },
             langs.map(code => h('option', { value: code, selected: code === curLang }, singing[code]?.() || code)));
-          return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '7px', height: '100%', 'justify-content': 'center' } },
+          return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '7px', height: '100%' } },
             herLine,
             h('label', { style: { display: 'flex', 'align-items': 'center', gap: '6px', 'font-size': '12.5px', 'font-weight': '600' } }, msg('voice-singing-lang'), langSel),
             area,

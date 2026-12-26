@@ -373,8 +373,8 @@ for (let i = 0; i < 100; i++) {
   assert.deepEqual(errs, [], `Invalid built song for ${gName}@${seed}: ${errs.slice(0, 4).join('; ')}`);
   for (const tr of song.tracks) {
     for (const p of tr.patterns) {
-      for (const n of p.notes) {
-        assert.ok(Number.isFinite(n.s + n.n + n.l + n.v) && n.s >= 0 && n.s < p.len && n.l >= 1, `Bad note in ${gName}@${seed}`);
+      for (const n of p.notes) { // (a strummed or tongued note lets go inside its step: the schema's shortest is 0.01)
+        assert.ok(Number.isFinite(n.s + n.n + n.l + n.v) && n.s >= 0 && n.s < p.len && n.l >= 0.01, `Bad note in ${gName}@${seed}`);
       }
     }
   }

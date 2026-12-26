@@ -199,6 +199,8 @@ await test('there and back', async () => {
   const p = await open('');
   await p.evaluate(() => S88Surface.page.enter('rack:west-208'));
   await frame(p).locator('.rk-page').waitFor();
+  // (one rack is made at a time: while the first is, another is not begun)
+  await p.waitForFunction(() => { const R = document.querySelector('#daw iframe').contentWindow.S88RackStudio; return R?.state.rack === 'west-208' && !R.state.busy; });
   await ROOMS.rack.move(p);
   await becomes(p, ROOMS.rack.says, 'the case');
   await go(p, 'rack:west-208/in');

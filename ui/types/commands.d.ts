@@ -37,7 +37,7 @@ interface CommandSpec {
     path(ctx: CommandCtx, args: CommandArgs): Path;
     min?: Lazy<number>; max?: Lazy<number>; def?: Lazy<any>; step?: number; opts?: Lazy<any[]>;
     fmt?: (v: any) => string; map?(v: any, ctx: CommandCtx, args: CommandArgs): any;
-    also?(ctx: CommandCtx, args: CommandArgs, v: any): Op[] | null | undefined;
+    also?(ctx: CommandCtx, args: CommandArgs, v: any): Op[] | false | null | undefined;
     /** ops that go first (a place the value goes made where it is missing) */
     prep?(ctx: CommandCtx, args: CommandArgs): Op[] | null | undefined;
     show?(v: any): any; unshow?(v: any): any; choices?(ctx: CommandCtx, args: CommandArgs): any[] | undefined; fmtOf?(ctx: CommandCtx, args: CommandArgs): ((v: any) => string) | null | undefined;

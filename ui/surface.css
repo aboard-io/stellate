@@ -86,8 +86,8 @@ body { background: #f4f3ee }
   background: #fff; touch-action: auto; overflow: hidden;
   --sheet: #fff; --paper: #f3f5f5; --soft: #dfe3e3; --ink: var(--pl-ink); --facts: var(--pl-soft); --edge: #9aa1a5; --focus: #1d5bff }
 .finder [hidden] { display: none !important }
-.finder .top { flex: none; display: flex; gap: 6px; padding-block: 10px 8px; padding-inline: 12px 8px }
-.finder .top .pl-in { flex: 1; min-width: 0; font-size: 1rem; min-height: 36px; height: auto }
+.finder .top { flex: none; display: flex; gap: 6px; padding-block: 10px 8px; padding-inline: 12px }
+.finder .top .pl-in { flex: 1; min-width: 0; font-size: .875rem; min-height: 36px; height: auto }
 .pl .finder .likes { flex: none; justify-content: flex-start; gap: 10px; margin: 0 4px 4px; padding: 0 8px !important; min-height: 32px; font-weight: 600 !important }
 .finder .where-in { flex: none; order: -1; display: flex; align-items: flex-start; padding: 6px 8px 0; max-height: 25%; overflow: auto }
 .finder .way { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; padding-top: 3px }
@@ -105,11 +105,11 @@ body { background: #f4f3ee }
 .finder .found h3 small { font-weight: 500; font-size: inherit }
 .finder .more { padding: 8px 12px; color: var(--pl-soft); font-weight: 600; cursor: pointer }
 .finder .row { box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px;
-  min-height: max(36px, 2.25rem); padding: 5px 12px; cursor: pointer; overflow-wrap: anywhere }
+  min-height: max(34px, 2.125rem); padding: 4px 12px; cursor: pointer; overflow-wrap: anywhere }
 .finder .row .ic { display: grid; place-items: center; width: 24px }
-.finder .row b { display: block; font-weight: 600 }
+.finder .row b { display: block; font-size: .875rem; font-weight: 600 }
 .finder .row em { display: block; font-style: normal; font-size: .8125rem; color: var(--pl-soft) }
-.finder .row small { max-width: 8.5em; font-size: .8125rem; text-align: end; color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.finder .row small { max-width: 8.5em; font-size: .75rem; text-align: end; color: var(--pl-soft); font-variant-numeric: tabular-nums }
 .finder .row.playing .ic { color: var(--pl-hot) }
 @media (hover: hover) { .finder :is(.row, .more):hover { background: #eef1f1 } }
 .finder .row[aria-selected=true], .finder .row[aria-selected=true]:hover { background: var(--pl-ink); color: #fff; font-weight: 500 }
@@ -121,7 +121,7 @@ body { background: #f4f3ee }
 @media (pointer: coarse) {
   .finder .row { min-height: 44px }
   .pl .finder :is(.pl-b, .way .pl-b) { min-height: 44px; min-width: 44px }
-  .finder .top .pl-in { min-height: 44px }
+  .finder .top .pl-in { min-height: 44px; font-size: 1rem }
   .finder .way { padding-top: 0 }
 }
 /* the sounds like one (ui/alike-page.js), over the lists */
