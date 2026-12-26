@@ -13,6 +13,7 @@ let genre = {
     energy: "auto",
     sections: [{role: "verse", name: "Subject", bars: 4, with: ["lead"]}, {role: "chorus", name: "Answer", bars: 4, with: ["counter", "voice"]}, {role: "verse", name: "In the pedals", bars: 4, with: ["bass", "voice", "texture"]}, {role: "bridge", name: "Episode", bars: 8, with: ["chords", "texture", "voice"]}, {role: "chorus", name: "Middle entry", bars: 4, with: ["counter", "texture", "voice"]}, {role: "bridge", name: "Episode", bars: 8, with: ["chords", "texture", "lead"]}, {role: "verse", name: "Pedals again", bars: 4, with: ["bass", "voice", "texture", "chords"]}, {role: "verse", name: "Close", bars: 8, with: ["drone", "lead", "voice", "texture", "chords"], tempo: [98, 80]}],
   },
+  played: {repeats: "exact", dynamics: "shaped", room: "none"},
   dials: {
     trills: 10, graces: none, varies: 0, strum: none, rubato: none, slows: 10, contrast: 20,
     touch: 58,

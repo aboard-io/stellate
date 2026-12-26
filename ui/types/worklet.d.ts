@@ -53,3 +53,6 @@ declare var __s88now: () => number;
 
 /** the worklet's own timing of process() (the 'cpu' call's worklet: ui/types/bridge.d.ts has it for the page) */
 interface WorkletTiming { ms: number; peak: number; late: number; blocks: number; slow?: { cmd: string; ms: number } | null }
+
+/** a rehearsal (ui/rehearsal.js): the notes struck first, [track, key], and the milliseconds it may take */
+interface Rehearsal { ms: number; strikes: [number, number][] }

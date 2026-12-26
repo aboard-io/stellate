@@ -84,6 +84,7 @@ markers = The markers on the song, each with a name and a time
 io = The inputs, outputs, headphone mixes and MIDI ports of the song, and its low latency mode
 tempo = The points of the tempo curve: see [Tempo point](#tempo-point)
 swell = Leans the time inside every bar, in percent. The bar keeps its length
+play = How players bring a printed score to life: `amount` in percent, where the `phrases` end, which track has the `tune` from where on, and the swells written on held notes, in `loud`. Places are in sixteenths from the start
 labs = What the labs of the Studio are set to, by the name of the lab: see [Lab commands](ref/cmd-labs.md). The engine does not read it
 scenes = The scenes: see [Scene](#scene)
 sections = The arrangement, in order: see [Section](#section)
@@ -890,6 +891,7 @@ notes = The notes: see [Note](#note)
 mangles = The mangles, in order: see [Mangle](#mangle)
 lanes = The lanes: see [Lane](#lane)
 subs = The sub patterns: see [Sub](#sub)
+spans = The clips inside it, where a clip starts or stops part way through a part of the song. Each has `s`, the step where it starts, its `len` in steps, its `name`, and `on`, 1 when it goes on from the part before
 shaped = What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it
 @@end
 
@@ -911,6 +913,7 @@ ph = The sounds of the syllable, in ARPAbet
 cl = How long before the beat the consonants start, in milliseconds. -1 is as long as they are
 rv = The release velocity
 f = A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none
+j = On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on
 x = What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time
 id = In a sub: the name that lines from this note use. 0 is none
 lines = In a sub: the lines that end on this note. Each has `from`, the `id` of the note that decides, `when` (PLAYS or RESTS) and `then` (PLAY or STOP)

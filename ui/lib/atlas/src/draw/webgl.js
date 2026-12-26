@@ -450,6 +450,7 @@ function webgl(canvas, g, o) {
       n = 0;
       there = setup();
     },
+    rest() { pics.rest(t => { if (there && !g.isContextLost()) g.deleteTexture(t); n = 0; }); },
     close() {
       pics.close(t => { if (there && !g.isContextLost()) g.deleteTexture(t); });
       type.close();

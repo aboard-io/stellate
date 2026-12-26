@@ -55,6 +55,15 @@ function pitches(G, B, w) { const r = G.make(Object.assign(JSON.parse(JSON.strin
 // ---- what a script asks for and the song does not have
 const SEATS = ['drums', 'bass', 'chords', 'lead'], half = 0.5;
 const seatOf = (song, seat) => (song.band.added || []).find(x => x.seat === seat)?.track ?? -1;   // (the track a seat plays on)
+/** how long each note of a part counts in the tune: all of it, but for the step by which a slur is held into the next note, which is
+ * the next one's. A slur is one note on its own that ends one step inside the next one, alone too and of another pitch; two voices
+ * sounding together each count whole @param {any[][]} bars @param {number} N steps to a bar @returns {Map<any, number>} */
+function lengths(bars, N) {
+  const at = new Map(); bars.forEach((l, b) => l.forEach(n => { const t = b * N + n.s; if (!at.has(t)) at.set(t, []); at.get(t).push(n); }));
+  const times = [...at.keys()].sort((a, b) => a - b), out = new Map();
+  times.forEach((t, i) => { const now = at.get(t), next = at.get(times[i + 1]), over = now[0].l - (times[i + 1] - t), slur = now.length === 1 && next?.length === 1 && next[0].n !== now[0].n && over > 0 && over <= 1; for (const n of now) out.set(n, slur ? n.l - over : n.l); });
+  return out;
+}
 /** every player, section and setting of the script that came to nothing: ['the counter is silent'] */
 function unheard(B, G, name, seeds = SEEDS) {
   const g = B.genre(name), lost = new Map(), asked = new Set(['drums', 'bass', 'chords', 'lead']);
@@ -86,6 +95,14 @@ function unheard(B, G, name, seeds = SEEDS) {
   return [...lost].filter(([, by]) => by.has('any') || by.size > seeds.length * half).map(([w]) => w);
 }
 
+/** the chord under a moment of a bar, in half steps over the home note; `part` runs from 0 to 1 through the bar */
+function chordAt(song, bar, part) {
+  const halves = String(song.band.chords?.[bar] || '').split('|');
+  return halves[Math.min(halves.length - 1, Math.floor(part * halves.length))].split('.').filter(Boolean).map(Number);
+}
+/** what a chord brings in from outside the song's own seven notes: a tune that follows it there has not left its key */
+const borrowed = (chord, scale) => scale.length < 7 ? [] : chord.filter(k => !scale.includes(k));
+
 /** each claim against each song: [{claim, made, ok}] */
 function check(B, G, name, reading, seeds = SEEDS) {
   const out = [], say = (claim, made, ok, seed) => out.push({ claim, made, ok: !!ok, seed });
@@ -95,9 +112,13 @@ function check(B, G, name, reading, seeds = SEEDS) {
     const meter = G.meterOf({ meter: song.band.meter }); const free = !!song.band.free || song.band.text !== undefined && !P.some(p => p.kit);   // (a chant's words give its time)
     say('meter ' + reading.meter.join(' or '), free ? 'free' : meter, reading.meter.includes(free ? 'free' : meter), seed);
     // the tune: what the lead and the voices beside it sing and play, over the home note
-    const sung = P.filter(p => !p.kit && p.seat !== 1 && p.chords <= 0.1 && p.name !== 'RISER'), pitched = sung.filter(p => !(p.seat === 3 && song.band.cast?.voice === 'RAP')), lines = pitched.length ? pitched : sung,   // (a rapper's pitch is speech: the scale is in what the others play)
-      away = b => song.band.form.find(f => b >= f.start && b < f.start + f.bars)?.own || {}, tune = (lines.length ? lines : P.filter(p => !p.kit)).flatMap(p => p.bars.flatMap((l, b) => away(b).scale ? [] : l.map(n => [((n.n - song.key - (away(b).key || 0) - (song.band.lift && b >= song.band.lift.bar ? song.band.lift.by : 0)) % 12 + 12) % 12, n.l]))), all = tune.reduce((a, x) => a + x[1], 0);
-    const parts = reading.scale.map(w => { const l = pitches(G, B, w); return l ? tune.reduce((a, [k, n]) => a + (l.some(x => Math.abs(x - tuned(k)) < 0.26) ? n : 0), 0) / (all || 1) : 0; }), best = parts.indexOf(Math.max(...parts));
+    // (whoever spells the chords out, held or broken, plays no tune)
+    const g = B.genre(name), spells = new Set((g.extras || []).filter(x => ['held', 'arpeggio'].includes(x.plays)).map(x => x.name.toLowerCase()));
+    const under = new Set((song.band.added || []).filter(x => spells.has(x.seat)).map(x => x.track)); if (g.comping?.style) under.add(song.band.members[2]);
+    const sung = P.filter(p => !p.kit && p.seat !== 1 && p.chords <= 0.1 && p.name !== 'RISER' && !under.has(p.t)), pitched = sung.filter(p => !(p.seat === 3 && song.band.cast?.voice === 'RAP')), lines = pitched.length ? pitched : sung,   // (a rapper's pitch is speech: the scale is in what the others play)
+      away = b => song.band.form.find(f => b >= f.start && b < f.start + f.bars)?.own || {}, tune = (lines.length ? lines : P.filter(p => !p.kit)).flatMap(p => { const long = lengths(p.bars, N); return p.bars.flatMap((l, b) => away(b).scale ? [] : l.map(n => [((n.n - song.key - (away(b).key || 0) - (song.band.lift && b >= song.band.lift.bar ? song.band.lift.by : 0)) % 12 + 12) % 12, long.get(n), chordAt(song, b, n.s / N)])); }), all = tune.reduce((a, x) => a + x[1], 0);
+    const home = B.MODES[g.mode] || B.MODES[g.subj] || [];   // (the seven notes its chords are built on)
+    const parts = reading.scale.map(w => { const l = pitches(G, B, w); return l ? tune.reduce((a, [k, n, chord]) => a + (l.some(x => Math.abs(x - tuned(k)) < 0.26) || borrowed(chord, home).includes(k) ? n : 0), 0) / (all || 1) : 0; }), best = parts.indexOf(Math.max(...parts));
     if (all) say('scale ' + reading.scale.map(s => [].concat(s).join(' ')).join(' or '), Math.round(parts[best] * 100) + '% of the tune in ' + [].concat(reading.scale[best]).join(' '), parts[best] >= 0.85, seed);
     for (const [lane, steps] of Object.entries(reading.steps || {})) {
       const round = 2 ** Math.ceil(Math.log2(Math.floor(Math.max(...steps) / N) + 1)),   // (a cycle of 1, 2, 4 or 8 bars)
@@ -126,7 +147,7 @@ function check(B, G, name, reading, seeds = SEEDS) {
   return out;
 }
 
-module.exports = { shape, check, unheard, players, PARTS, SEEDS };
+module.exports = { shape, check, lengths, unheard, players, PARTS, SEEDS };
 if (require.main === module) (async () => {
   const argv = process.argv.slice(2), R = require('./genres.js'), G = require('../ui/genre-spl.js'), { band } = await import('./genre_songs.mjs'), B = band();
   const { families } = JSON.parse(fs.readFileSync(path.join(R.DIR, 'families.json'), 'utf8')), at = R.folders(), n = argv.indexOf('--family'), all = JSON.parse(fs.readFileSync(path.join(R.DIR, 'index.json'), 'utf8')).genres;

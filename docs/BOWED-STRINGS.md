@@ -98,6 +98,14 @@ These work on all four instruments.
 
 A string is one voice. A note on a string that still rings takes that voice up again, waves and all, on a poly track as on a mono one. The bow belongs to the track (`BowPlayer.h`): its speed, weight and heat go over to another string if it is there within 30 ms. The dip at a slur on a poly track is now under 1 dB at the median, from 5 to 7. A string is still chosen from the pitch. Run the command in `tests/cello-contact.cpp` to check all four at 44.1, 48 and 96 kHz.
 
+## Strokes in a score
+
+A score says which notes share a bow (docs/SCORE-PLAYER.md). Until then a line of separate notes that touch was one stroke, and a short note ended as if cut: 40 dB down 80 ms after its end. The bow slowed as it left, and a stopping bow brakes the string.
+
+- **Lifted.** The bow leaves while it still moves, in 2.5 ms. The string is then free: it keeps more of its motion each round trip and rings on. A dotted B4 is 6 dB down after 80 ms.
+- **Turned.** At a new stroke up to 45 % of the string's motion is kept, by how short the note is. A line of separate bows dips 8 dB at each, a slurred one not at all.
+- **Quick.** A short marked note starts with the bow already moving.
+
 ## Sections
 
 `src/stellate88/Section.cpp` holds eight more PHYS models: VIOLINS, VIOLAS, CELLOS, BASSES, and the same four plucked. A note is up to

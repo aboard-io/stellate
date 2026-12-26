@@ -271,6 +271,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     mem.incident=&incident;
                 }
                 mono = s.kind.tick ? s.kind.tick(mem,(ring ? 0.f : pm + fbk) + pressure) * (ring ? ringIn : 1.f) * rsign : 0.f;
+                if (s.kind.open) mono = s.kind.opened(mono);
                 if(mem.incident && opLv[k]>0 && opW[k]>0 && std::isfinite(incident)){
                     plate.couple(i+j,clampf(incident,-2,2),notch[k],opW[k]);
                 }

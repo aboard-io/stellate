@@ -121,7 +121,7 @@ await test('cards', async () => {
   const p = await open('mix');
   await still(p);
   assert.equal(await hash(p), '#mix');
-  await p.evaluate(() => { document.querySelector('.draw .mxall').scrollLeft = 600; });
+  await p.evaluate(() => { document.querySelector('.draw .mxall').scrollLeft = 110; });
   const said = await becomes(p, /^#mix@\w+$/, 'the card in view'), q = await open(said, 390, 844);
   await still(q);
   const seen = await q.evaluate(id => {

@@ -12,8 +12,8 @@ if (window.__JUCE__) return;
 const M = window.S88 = window.S88 || /** @type {any} */ ({});
 /** @type {Record<string, Set<(json: string) => void>>} */
 const listeners = { s88status: new Set() };
-/** @type {Map<number, (v: any) => void>} */
-const pending = new Map(); // (each answer the engine's JSON, as EngineCall's)
+/** @type {Map<number, { done: (v: any) => void, owner: AudioWorkletNode }>} */
+const pending = new Map(); // (each answer the engine's JSON, as EngineCall's, and the node it was asked of)
 let nextId = 1, midiOn = false;
 /** @type {AudioContext | null} */
 let ctx = null;
@@ -94,28 +94,142 @@ function syncTapPoll() {
 const toBase64 = (/** @type {ArrayBufferView} */ buf) => { const u = new Uint8Array(/** @type {ArrayBufferLike} */ (buf.buffer || buf), buf.byteOffset || 0, buf.byteLength); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, /** @type {number[]} */ (/** @type {unknown} */ (u.subarray(i, i + 0x8000)))); return btoa(s); }; // (apply reads the bytes as a list)
 const fromBase64 = (/** @type {string} */ b64) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; ++i) u[i] = s.charCodeAt(i); return u; };
 
-/** @param {Record<string, unknown>} msg @param {Transferable[]} [transfer] @returns {Promise<any>} the engine's answer (its JSON, as EngineCall's) */
+// What the engine was told that a new one must be told again, and when it was last told anything (ui/sound-carry.js)
+const Carry = window.S88SoundCarry, journal = Carry.journal();
+let told = 0, toldAt = -Infinity;
+/** to the engine that is heard @param {any} msg @param {Transferable[]} [transfer] */
+function send(msg, transfer) {
+  if (Carry.changes(msg)) { ++told; toldAt = performance.now(); }
+  journal.note(msg);
+  /** @type {AudioWorkletNode} */ (node).port.postMessage(msg, transfer || []);
+}
+/** one node asked, and its answer (its JSON, as EngineCall's)
+ *  @type {(owner: AudioWorkletNode, msg: any, transfer?: Transferable[]) => Promise<any>} */
+const ask = (owner, msg, transfer) => new Promise(done => {
+  const id = nextId++; pending.set(id, { done, owner });
+  if (owner === node) send({ ...msg, id }, transfer); else owner.port.postMessage({ ...msg, id }, transfer || []);
+});
+/** the engine that is heard asked @param {Record<string, unknown>} msg @param {Transferable[]} [transfer] @returns {Promise<any>} */
 function post(msg, transfer) {
-  const owner = /** @type {AudioWorkletNode} */ (node);
-  const result = new Promise(resolve => {
-    const id = nextId++;
-    pending.set(id, resolve);
-    owner.port.postMessage({ ...msg, id }, transfer || []);
-  });
-  if (msg.type === 'takePut' || /^(setSong|replaceSong|setValues|editSong|audioPut)$/.test(String(msg.cmd))) {
-    void post({ type: 'call', cmd: 'sungJobs', args: [] }).then(jobs => {
-      for (const job of jobs || []) void sungWork(job, owner);
-    });
-  }
+  const owner = /** @type {AudioWorkletNode} */ (node), result = ask(owner, msg, transfer);
+  const cmd = String(msg.cmd), args = /** @type {any[]} */ (msg.args || []);
+  if (/^(setSong|replaceSong)$/.test(cmd)) void rehearsal?.want(String(args[0]));
+  else if (cmd === 'editSong' && (args[0] || []).some((/** @type {any} */ e) => e[0][2] !== 'patterns')) rehearseNew(); // (a song opened may come so, by its parts)
+  else if (cmd === 'setValues' && SOUNDS.test(JSON.stringify(args[0].map((/** @type {any} */ e) => e[0])))) { clearTimeout(soon); soon = setTimeout(rehearseNew, 500); } // (a knob, once it rests)
+  if (msg.type === 'takePut' || /^(setSong|replaceSong|setValues|editSong|audioPut)$/.test(cmd)) sungJobs(owner);
   return result;
 }
+const sungJobs = (/** @type {AudioWorkletNode} */ owner) => ask(owner, { type: 'call', cmd: 'sungJobs', args: [] }).then(jobs => {
+  for (const job of jobs || []) void sungWork(job, owner);
+});
+
+// The rehearsal (ui/rehearsal.js): a song's sounds, and a sound changed since, played to nobody first
+const SOUNDS = /"(patch|kit|sounds|inserts|fx)"/, PLAY_WAITS = 400; // (ms, the most a Play waits for the sounds to be struck)
+const phone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches || (/** @type {any} */ (navigator).deviceMemory || 8) < 4;
+const playing = () => !!(M.status && M.status.transport && M.status.transport.playing);
+/** @type {any} */
+let rehearsal = null, soon = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined), plays = 0;
+/** an engine of its own on an offline context @param {{ seconds: number, ms: number, strikes: [number, number][] }} o */
+async function stage({ seconds, ms, strikes }) {
+  const rate = /** @type {AudioContext} */ (ctx).sampleRate, ac = new OfflineAudioContext(2, rate * seconds, rate);
+  await ac.audioWorklet.addModule('s88engine.js?v=107'); await programs(ac);
+  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm: wasmBytes, rehearsal: { ms, strikes } } });
+  n.connect(ac.destination);
+  return { node: n, render: () => ac.startRendering() };
+}
+const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehearsal.fresh(M.song).length) void rehearsal.want(M.songForEngine()); };
 
 const B = window.S88Boot; // the start-up log (ui/model.js): what loads here, when, and what it found
 let unplugged = false;
+/** @type {any} */
+let buffer = null; // (how much sound is kept ready: ui/sound-buffer.js)
+/** what else sounds on the page's audio: engines of the labs' own, and sources @type {Set<unknown>} */
+const guests = new Set();
+/** the sound opened, with the buffer that is wanted, and its worklet's programs in it */
+function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = buffer ? buffer.hint : 'interactive') {
+  const ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: hint });
+  // (what the page itself plays on it, a sample tried or a tone: it is not closed under one)
+  for (const make of /** @type {const} */ (['createBufferSource', 'createOscillator', 'createConstantSource'])) {
+    if (!ac[make]) continue;
+    const was = /** @type {() => any} */ (ac[make].bind(ac));
+    /** @type {any} */ (ac)[make] = () => {
+      const source = was(), start = source.start.bind(source);
+      source.start = (/** @type {any[]} */ ...at) => { guests.add(source); source.addEventListener('ended', () => guests.delete(source)); start(...at); };
+      return source;
+    };
+  }
+  ac.addEventListener('statechange', () => { if (ac !== ctx) return; if (/** @type {string} */ (ac.state) === 'interrupted') { wanted = true; armWake(); } else if (ac.state === 'running') wanted = false; }); // (interrupted: iOS's own)
+  return ac;
+}
+const programs = async (/** @type {BaseAudioContext} */ ac) => {
+  await ac.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
+  await ac.audioWorklet.addModule('worklet.js?13'); // (a changed file needs a new tag: tools/cache_tags.mjs)
+};
+// The sound opened again with another buffer. A new engine is made beside the one that is heard and given all it holds; only then,
+// and only if nothing has sounded or been asked for meanwhile, is it the one that is heard. If anything goes wrong the old one goes on.
+const QUIET = 700, PREPARE = 20000, WAKES = 1500, ANSWERS = 2000; // (ms: nothing told for that long first; at most to prepare, to start, to answer)
+let statusAt = -Infinity;
+/** whether the engine could be taken away now, with nobody the wiser */
+const atRest = () => !!ctx && ctx.state === 'running' && !mic && !place && !comparison && !reviving && !unplugged && !guests.size
+  && performance.now() - statusAt < 300 && performance.now() - toldAt > QUIET && !Carry.atWork(M.status);
+const within = (/** @type {number} */ ms, /** @type {Promise<any>} */ p, why = 'It took too long') => {
+  /** @type {any} */ let timer;
+  return Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no(new Error(why)), ms); })]).finally(() => clearTimeout(timer));
+};
+/** @param {AudioContextLatencyCategory | number} hint @returns {Promise<boolean>} whether it was changed */
+async function reopenSound(hint) {
+  const old = ctx, was = node, words = told;
+  if (!old || !was || !wasmBytes || !atRest()) return false;
+  const still = () => { if (ctx !== old || node !== was || told !== words || !atRest()) throw new Error('It is wanted now'); };
+  const ac = openSound(hint), woken = ac.resume(); // (at once, while a press that asked for it still counts)
+  /** @type {AudioWorkletNode | null} */ let made = null;
+  const prepare = async () => {
+    await within(WAKES, woken, 'It did not start');
+    await ac.audioWorklet.addModule('s88engine.js?v=107'); await programs(ac); still();
+    const sink = /** @type {any} */ (old).sinkId;
+    if (sink && typeof (/** @type {any} */ (ac).setSinkId) === 'function') await /** @type {any} */ (ac).setSinkId(sink);
+    const next = plug(ac); made = next.node;
+    await next.ready;
+    const to = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) => Promise.race([ask(next.node, m, t), next.failed]);
+    await Carry.fill(to, { roms, cards: ownCards(), from: (/** @type {any} */ m) => ask(was, m), still });
+    for (const m of journal.again(M.status)) { still(); await to(m); }
+    still();
+  };
+  try { await within(PREPARE, prepare()); still(); } catch (e) {
+    if (made) drop(made);
+    ac.close().catch(() => {}); return false;
+  }
+  ctx = ac; node = made;
+  renewed();
+  try { was.disconnect(); } catch (e) { /* not connected */ }
+  // (questions the old one was asked are answered before it goes)
+  const asked = [...pending.values()].filter(p => p.owner === was);
+  const answered = new Promise(ok => { const look = setInterval(() => { if (![...pending.values()].some(p => asked.includes(p))) { clearInterval(look); ok(null); } }, 20); setTimeout(() => { clearInterval(look); ok(null); }, ANSWERS); });
+  void answered.then(() => { drop(was); old.close().catch(() => {}); });
+  void sungJobs(/** @type {AudioWorkletNode} */ (/** @type {unknown} */ (made)));
+  return true;
+}
+/** a node done with: its questions answered with null, so nothing waits on them for ever @param {AudioWorkletNode} n */
+function drop(n) {
+  n.onprocessorerror = n.port.onmessage = null;
+  try { n.disconnect(); } catch (e) { /* not connected */ }
+  n.port.postMessage({ type: 'dispose' });
+  for (const [id, p] of pending) if (p.owner === n) { pending.delete(id); p.done(null); }
+}
+/** another engine is heard: the taps begin again, asked for by whoever watches (ui/bridge.js) */
+function renewed() {
+  tapSab = null; tapSabHdr = null; tapSabData = null; tapSabCopy = null; tapSabSeq = 0; tapPoolSent = false; tapActive = 0; syncTapPoll();
+  for (const fn of listeners.s88renewed || []) fn('');
+}
+/** the cards of samples put in since the start (THE GM CARD) */
+const ownCards = () => Object.entries(M.cardBytes || {}).filter(([, c]) => c && c.json).map(([name, c]) => ({ name, json: c.json, bytes: c.bytes }));
 async function boot() {
-  const AC = window.AudioContext || window.webkitAudioContext;
   B.begin('audio', 'AUDIO OUT');
-  const ac = ctx = new AC({ latencyHint: 'interactive' }); // (ac: the same, for the callbacks below)
+  let store = null; try { store = window.localStorage; } catch (e) { /* not allowed here */ }
+  buffer = window.S88SoundBuffer && !document.body?.dataset?.script ? window.S88SoundBuffer.create({ store, reopen: reopenSound, changed: () => { const M = /** @type {any} */ (window).S88; if (M && M.onSoundBuffer) M.onSoundBuffer(); } }) : null;
+  const ac = ctx = openSound(); // (ac: the same, while it starts)
+  if (window.S88Rehearsal && typeof OfflineAudioContext !== 'undefined' && !document.body?.dataset?.script)
+    rehearsal = window.S88Rehearsal.create({ stage, small: phone, may: () => !!wasmBytes && !(phone && playing()), told: (/** @type {any} */ x) => { /** @type {any} */ (M).rehearsed = x; } });
   // iPhone and iPad (Safari 17+): play through the ring/silent switch, as a music app does (the default 'auto' is
   // muted by it, as a web page's beeps are)
   try { const nav = /** @type {Navigator & { audioSession?: { type: string } }} */ (navigator); if (nav.audioSession) nav.audioSession.type = 'playback'; } catch (e) { /* older Safari */ }
@@ -129,7 +243,7 @@ async function boot() {
   const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   const away = () => { if (!touch || !ctx || ctx.state !== 'running') return; wanted = true; ctx.suspend().catch(() => {}); };
   const back = () => { if (!ctx || !wanted || ctx.state === 'running' || document.visibilityState === 'hidden') return;
-    ctx.resume().then(() => { if (ac.state === 'running') wanted = false; else armWake(); }, armWake); };
+    ctx.resume().then(() => { if (ctx && ctx.state === 'running') wanted = false; else armWake(); }, armWake); };
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' ? away() : back());
   // The page going away (a reload, another address, the tab closed), on every machine: silent at once. (Paul: "when
   // I reload the page it loads and then plays a second of audio ... from the song that was playing before": Safari
@@ -142,31 +256,29 @@ async function boot() {
     if (!e.persisted) ctx.close().catch(() => {});
   });
   window.addEventListener('pageshow', e => {
-    if (e.persisted && unplugged && node && ac.state !== 'closed') { node.connect(speakers(ac)); unplugged = false; }
+    if (e.persisted && unplugged && node && ctx && ctx.state !== 'closed') { node.connect(speakers(ctx)); unplugged = false; }
     back();
   });
   window.addEventListener('focus', back);
-  ctx.addEventListener('statechange', () => { if (/** @type {string} */ (ac.state) === 'interrupted') { wanted = true; armWake(); } else if (ac.state === 'running') wanted = false; }); // (interrupted: iOS's own)
   B.begin('engine', 'ENGINE');
   const studio=!!document.body?.dataset?.script; // (the page that runs song scripts: silent unless it is a lesson's, script.html?sound)
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
   const [wasm] = await Promise.all([fetch('s88engine.wasm?v=107', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
     ctx.audioWorklet.addModule('s88engine.js?v=107')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
-  await ctx.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
-  await ctx.audioWorklet.addModule('worklet.js?12'); // (a changed file needs a new tag: tools/cache_tags.mjs. ?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
+  await programs(ctx);
   wasmBytes = wasm;
-  const ready = plug();
-  const IO = /** @type {any} */ (window).S88MidiIO, ac0 = ctx;
+  const first = plug(ctx), ready = first.ready; node = first.node;
+  const IO = /** @type {any} */ (window).S88MidiIO;
   if (IO) midiIO = IO.create({ // (to the node there is now: a revived one too)
-    post: (/** @type {any} */ m) => /** @type {AudioWorkletNode} */ (node).port.postMessage(m), call: (/** @type {string} */ c, /** @type {unknown[]} */ ...a) => call(c, ...a),
-    midi: (/** @type {number} */ st, /** @type {number} */ d1, /** @type {number} */ d2) => { const M = /** @type {any} */ (window).S88; if (!M || !M.onMidiIn || !M.onMidiIn(st, d1, d2)) /** @type {AudioWorkletNode} */ (node).port.postMessage({ type: 'midi', status: st, d1, d2 }); }, // (M.onMidiIn: a knob that follows a controller, ui/midi-knobs.js)
+    post: send, call: (/** @type {string} */ c, /** @type {unknown[]} */ ...a) => call(c, ...a),
+    midi: (/** @type {number} */ st, /** @type {number} */ d1, /** @type {number} */ d2) => { const M = /** @type {any} */ (window).S88; if (!M || !M.onMidiIn || !M.onMidiIn(st, d1, d2)) send({ type: 'midi', status: st, d1, d2 }); }, // (M.onMidiIn: a knob that follows a controller, ui/midi-knobs.js)
     now: () => performance.now(),
     sysex: (/** @type {Uint8Array} */ b) => { const M = /** @type {any} */ (window).S88; if (M && M.onMidiSysex) M.onMidiSysex(b); }, // (spec 70: a voice or a bank in)
     // a time on performance.now()'s clock as the audio's frame, and back: when a frame is heard (the output's own
     // timestamp where the browser gives one, else now plus the latency it reports)
-    frameOf: (/** @type {number} */ ms) => Math.round((ac0.currentTime + (ms - performance.now()) / 1000) * ac0.sampleRate),
-    msOf: (/** @type {number} */ f) => {
+    frameOf: (/** @type {number} */ ms) => { const ac0 = /** @type {AudioContext} */ (ctx); return Math.round((ac0.currentTime + (ms - performance.now()) / 1000) * ac0.sampleRate); },
+    msOf: (/** @type {number} */ f) => { const ac0 = /** @type {AudioContext} */ (ctx);
       const ts = typeof ac0.getOutputTimestamp === 'function' ? ac0.getOutputTimestamp() : null;
       if (ts && ts.performanceTime && ts.contextTime != null) return ts.performanceTime + (f / ac0.sampleRate - ts.contextTime) * 1000;
       return performance.now() + (f / ac0.sampleRate - ac0.currentTime + (ac0.outputLatency || 0) + (ac0.baseLatency || 0)) * 1000;
@@ -272,20 +384,27 @@ function compare(/** @type {()=>void} */ reset) {
 let wasmBytes = null;
 /** @type {{ lib?: { json: string, buf: ArrayBuffer }, tables?: { json: string, buf: ArrayBuffer }, pnet?: { name: string, buf: ArrayBuffer }[] }} */
 const roms = {};
-/** @returns {Promise<void>} */
-function plug() {
-  const ac = /** @type {AudioContext} */ (ctx);
-  const n = node = new AudioWorkletNode(ac, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { wasm: wasmBytes } }); // (the input: the microphone, section 44)
-  n.connect(speakers(ac));
-  n.onprocessorerror = () => { revive(); };
-  return new Promise((resolve, reject) => {
+/** @param {AudioContext} ac @returns {{ node: AudioWorkletNode, ready: Promise<void>, failed: Promise<never> }} */
+function plug(ac) {
+  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { wasm: wasmBytes } }); // (the input: the microphone, section 44)
+  n.connect(ac === ctx ? speakers(ac) : ac.destination);
+  let fail = (/** @type {Error} */ _) => {}; const failed = /** @type {Promise<never>} */ (new Promise((_, no) => { fail = no; })); failed.catch(() => {});
+  n.onprocessorerror = () => { fail(new Error('The engine stopped')); if (n === node) revive(); };
+  const ready = /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
     n.port.onmessage = e => {
       const d = e.data;
-      if (d.type === 'status') { for (const fn of listeners.s88status) fn(d.json); return; }
-      if (d.type === 'tap') {
+      if (d.type === 'result') { const p = pending.get(d.id); if (p) { pending.delete(d.id); p.done(d.data || JSON.parse(d.json)); } return; }
+      if (d.type === 'ready') return resolve();
+      if (d.type === 'error') return reject(new Error(d.message));
+      if (n !== node) { if (d.type === 'tap') n.port.postMessage({ ...d, type: 'tapReturn' }, [d.buf]); return; } // (one not yet heard, or no more)
+      if (d.type === 'status') {
+        statusAt = performance.now();
+        for (const fn of listeners.s88status) fn(d.json);
+        const st = M.status; if (buffer && st) buffer.look({ wall: d.wall, behind: d.behind, heard: st.voices > 0 || playing(), rest: atRest() });
+      } else if (d.type === 'tap') {
         const buf = d.buf, len = d.len | 0;
         try {
-          if (node === n && tapActive && tapSabCopy && len > 0 && len <= TAP_BYTES) {
+          if (tapActive && tapSabCopy && len > 0 && len <= TAP_BYTES) {
             for (let i = 0; i < len; ++i) tapSabCopy[i] = d.bytes[i];
             emitTapBytes(tapSabCopy, len);
           }
@@ -294,40 +413,31 @@ function plug() {
           tapTransfer[0] = buf;
           n.port.postMessage(d, tapTransfer);
         }
-        return;
-      }
-      if (d.type === 'midiout' || d.type === 'clockin') { if (midiIO) midiIO.fromWorklet(d); return; }
-      if (d.type === 'result') { const done = pending.get(d.id); if (done) { pending.delete(d.id); done(d.data || JSON.parse(d.json)); } return; }
-      if (d.type === 'ready') {
-        void post({ type: 'call', cmd: 'sungJobs', args: [] });
-        resolve();
-      }
-      if (d.type === 'error') reject(new Error(d.message));
+      } else if (d.type === 'midiout' || d.type === 'clockin') { if (midiIO) midiIO.fromWorklet(d); }
     };
-  });
+  }));
+  return { node: n, ready: Promise.race([ready, failed]), failed };
 }
 // The worklet failed (an exception out of its process(): the browser stops that node for good, and before this the
 // sound was gone until a reload; Paul, 2026-12-12: "the audio cuts out and I have to reload"). A new node with the
-// same engine, the ROMs put back in, the song sent again whole (the bridge's M.resendSong); M.onRevive says so on the
-// screen. Answers still pending from the dead node answer null, so nothing waits on them for ever. A card of samples
-// put in since the start (THE GM CARD) is not put back: the next use loads it again.
+// same engine: the ROMs and cards put back in, the song sent again whole (the bridge's M.resendSong), and what was said to it since
+// it started; M.onRevive says so on the screen. Its recordings went with it: ui/takes.js has those it kept.
 let reviving = false;
 async function revive() {
   if (reviving || !ctx || !wasmBytes) return;
   reviving = true;
   M.stopPreview?.();
-  const was = !!(M.status && M.status.transport && M.status.transport.playing); // (playing: it plays on)
+  const st = M.status, was = playing(), again = journal.again(st); // (playing: it plays on)
   try {
-    try { /** @type {AudioWorkletNode} */ (node).disconnect(); } catch (e) { /* not connected */ }
-    for (const done of pending.values()) done(null);
-    pending.clear();
-    tapSab = null; tapSabHdr = null; tapSabData = null; tapSabCopy = null; tapSabSeq = 0; tapPoolSent = false; tapActive = 0; syncTapPoll();
-    await plug();
-    if (roms.lib) await post({ type: 'library', json: roms.lib.json, bytes: roms.lib.buf.slice(0) });
-    if (roms.tables) { const b = roms.tables.buf.slice(0); await post({ type: 'tables', json: roms.tables.json, bytes: b }, [b]); }
-    if (roms.pnet) for (const c of roms.pnet) { const b = c.buf.slice(0); await post({ type: 'card', name: c.name, json: '{}', bytes: b }, [b]); }
+    const dead = /** @type {AudioWorkletNode} */ (node), next = plug(ctx); node = next.node;
+    drop(dead); renewed();
+    await next.ready;
+    const to = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) => Promise.race([ask(next.node, m, t), next.failed]);
+    await Carry.fill(to, { roms, cards: ownCards() });
     if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); }
-    if (was) await post({ type: 'call', cmd: 'play', args: [] });
+    for (const m of again) await to(m);
+    if (was && st?.transport.mode === 'SONG') await to({ type: 'call', cmd: 'locate', args: [{ bar: st.transport.bar }] });
+    if (was) await to({ type: 'call', cmd: 'play', args: [] });
     M.revived = (M.revived || 0) + 1;
     if (typeof M.onRevive === 'function') M.onRevive();
   } catch (e) { console.error('STELLATE 88: the engine could not be restarted', e); }
@@ -602,6 +712,10 @@ async function call(cmd, ...args) {
       if (!(r && r.error)) return r;
     }
   }
+  if (cmd === 'play' || cmd === 'stop') { // (a Play waits a moment for sounds not made before to be struck: a hand's notes never do)
+    const mine = ++plays;
+    if (cmd === 'play' && rehearsal?.running) { await rehearsal.ready(PLAY_WAITS); if (mine !== plays) return false; }
+  }
   return post({ type: 'call', cmd, args });
 }
 
@@ -705,10 +819,12 @@ window.S88Web = {
         else if(playing)ended();
       }
     };
+    guests.add(n);
     n.connect(ctx.destination);
     for(const [cmd,...args] of [['setSong',json],['transport',{mode:'SONG'}],['play']])
       n.port.postMessage({type:'call',cmd,args,id:cmd});
     return ()=>{
+      guests.delete(n);
       n.onprocessorerror=n.port.onmessage=null;
       n.port.postMessage({type:'dispose'});
       n.disconnect();
@@ -720,7 +836,7 @@ window.S88Web = {
   // samples(): the sample ROM and the neural cards too (some 40 MB, so only when a song asks for them), once they are in.
   // card(name): a card of samples (M.CARD_BITS) put in
   /** @param {{ status?: (s: any) => void, failed?: (why: string) => void }} [o] */
-  async engine(o = {}) {
+  async engine(o = {}) { // (while there is one, the page's audio is not opened again under it)
     await window.S88Web?.ready();
     const ac = /** @type {AudioContext} */ (ctx);
     start();
@@ -728,7 +844,8 @@ window.S88Web = {
     const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm: wasmBytes } });
     let id = 0, gone = false;
     /** @type {Map<number, (x: any) => void>} */ const waiting = new Map();
-    const dispose = () => { if (gone) return; gone = true; n.onprocessorerror = n.port.onmessage = null; n.port.postMessage({ type: 'dispose' }); n.disconnect(); n.port.close(); for (const f of waiting.values()) f(null); waiting.clear(); };
+    guests.add(n);
+    const dispose = () => { if (gone) return; gone = true; guests.delete(n); n.onprocessorerror = n.port.onmessage = null; n.port.postMessage({ type: 'dispose' }); n.disconnect(); n.port.close(); for (const f of waiting.values()) f(null); waiting.clear(); };
     const fail = (/** @type {string} */ why) => { if (gone) return; dispose(); if (o.failed) o.failed(why); };
     const ask = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) => new Promise(done => { if (gone) return done(null); m.id = ++id; waiting.set(m.id, done); n.port.postMessage(m, t); });
     n.onprocessorerror = () => fail('The engine stopped');
@@ -793,6 +910,7 @@ window.S88Web = {
   removeEventListener: (name, fn) => { listeners[name] && listeners[name].delete(fn); },
   start,
   context: () => ctx,
+  soundBuffer: () => buffer, // (ui/sound-buffer.js)
   output: () => node, // (what plays the song, to look at)
   revive, // (the engine's node made again, as after a failure: what onprocessorerror runs; the tests run it by hand)
   async loadStudioBanks() {
@@ -800,7 +918,7 @@ window.S88Web = {
   },
   ready: () => booted || (booted = boot()),
   banks: async () => { await (booted || (booted = boot())); await banked; }, // (the ROMs in the engine: the bridge waits on them before it reads the engine's samples)
-  midi: (status, d1, d2) => node && node.port.postMessage({ type: 'midi', status, d1, d2 }),
+  midi: (status, d1, d2) => node && send({ type: 'midi', status, d1, d2 }),
   async enableMidi() { // a MIDI keyboard on the computer, as the plugin gets MIDI from the host; and the ports out (section 60)
     if (midiOn || !navigator.requestMIDIAccess) return midiOn;
     if (booted) await booted.catch(() => {}); // (the worklet, which MIDI out comes from)
@@ -819,7 +937,8 @@ window.S88Web = {
     if (booted) await booted.catch(() => {});
     if (!node) return { id: -1, error: 'The audio engine is not ready.' };
     ensureTapTransport();
-    const res = await post({ type: 'tapWatch', placeKind, index, slot, kind, hz });
+    const owner = node, res = await post({ type: 'tapWatch', placeKind, index, slot, kind, hz });
+    if (owner !== node) return { id: -1, error: 'Another engine is heard now.' };
     if (res && typeof res.id === 'number' && res.id >= 0) { tapActive++; syncTapPoll(); }
     return res || { id: -1, error: 'Engine taps did not respond.' };
   },

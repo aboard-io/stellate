@@ -17,15 +17,16 @@ Doc.history = history; Doc.future = future;
 Doc.errors = []; // ops refused, for the tests and the status line
 Doc.listeners = [];
 // What must hold of a part of the song whoever changed it (nothing on the Tape Table stands in anything else): each rule is
-// given the song before (null: a song just loaded) and after, and says nothing, the ops that put it right, or {no: why not}
+// given the song before (null: a song just loaded), after, and the ops between, and says nothing, the ops that put it right, or {no: why not}
 Doc.rules = []; Doc.onRefused = null; // (who says why not)
 Doc.log = null; // set by the tests: every dispatch {label, ops, source}
 // A listener can associate transient screen state with a recorded operation.
 // The forward operations keep their identity through grouping, undo and redo.
-/** @param {string} why @param {Op[]} ops @param {Op[]} recorded */
-const changed = (why, ops = [], recorded = ops) => {
+// played: the song changed by playing itself (a lane that moves a setting), many times a second, and nothing was done to it.
+/** @param {string} why @param {Op[]} ops @param {Op[]} recorded @param {{ played?: boolean }} [more] */
+const changed = (why, ops = [], recorded = ops, more = {}) => {
   if (M.commit) M.commit();
-  for (const f of Doc.listeners) f(why, ops, recorded);
+  for (const f of Doc.listeners) f(why, ops, recorded, more);
 };
 
 // A temporary song gets its own undo branches. Detach the entries so even a
@@ -78,7 +79,7 @@ Doc.dispatch = (ops, o = {}) => {
     try { d = O.apply(d, O.clone(op)); } catch (e) { return refuse(o, op, [/** @type {Error} */ (e).message]); }
   }
   if (o.source !== 'engine') for (const f of Doc.rules) {
-    const more = f(M.song, d); if (!more) continue;
+    const more = f(M.song, d, ops); if (!more) continue;
     if (!Array.isArray(more)) { if (Doc.onRefused) Doc.onRefused(more.no); return false; }
     for (const op of more) { const errs = S.checkOp(d, op); if (errs.length) return refuse(o, op, errs); d = O.apply(d, O.clone(op)); }
     ops = ops.concat(more);
@@ -96,7 +97,7 @@ Doc.dispatch = (ops, o = {}) => {
     if (o.source === 'engine') for (const l of played) l.push({ label: o.label || 'ENGINE', ops: recorded });
   }
   if (Doc.log) Doc.log.push({ label: o.label, ops, source: o.source || 'user' });
-  changed(o.source || 'user', ops, recorded);
+  changed(o.source || 'user', ops, recorded, { played: !!o.played });
   return true;
 };
 /** @param {DispatchOpts} o @param {Op} op @param {string[]} errs @returns {false} */

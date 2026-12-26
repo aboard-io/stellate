@@ -106,6 +106,7 @@ function create(canvas, o = {}) {
   return {
     stats, measure: type.measure,
     draw(list, w, h, ground = GROUND) { if (plain) plain(list, w, h, ground); else gl?.draw(list, w, h, ground); },
+    /** nobody sees it for a while: the pictures are sent again when somebody does */ rest() { gl?.rest?.(); },
     look(look) {
       if (look.paints) named = look.paints;
       if (look.type && type.fonts(look.type)) late();

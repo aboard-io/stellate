@@ -53,6 +53,8 @@ These are not part of the manual. They say how the program is built, and why.
 | [Piano](PIANO.md), [guitar and drums](GUITAR.md), [electric pianos, mallets and bells](STRUCK.md), [bowed strings](BOWED-STRINGS.md), [wind](WIND.md), [shouts, birds and machines](WILD.md) | One each |
 | [The voice](VOICE.md) | With [pop singing](VOICE-POP.md) and [measurements](VOICE-MEASURED.md) |
 | [The player](PLAYER.md) | Hands, bow and breath |
+| [The score player](SCORE-PLAYER.md) | What is read from a printed score, and what the players add to it |
+| [The sound's buffer](SOUND-BUFFER.md) | Gaps in the sound, how they are counted, and what the page does about them |
 | [Cubes](CUBE.md) | Sounds with three directions |
 | [The cabinets](RACKS.md) | The big modular systems, and every panel in them |
 | [Listening tests](LISTENING-TESTS.md) | Compare models with recordings by ear, and the score that goes with it |

@@ -32,5 +32,5 @@ ok('a bass line typed plays in place of the one made, and another can be had und
     for (const way of Object.keys(Co.WAYS[role]).filter(w => w !== 'own')) for (const tune of [lead, [[], [], [], []]]) for (const range of [[36, 61], [48, 72], [55, 80]]) {
       const c = { seed: 7, bars: [kicks, [], [], tune], secs: [{ role: 'VERSE', start: 0, bars: 4 }], total: 4, N, BT: 4, starts: [0, 4, 8, 12], key: 0, scale, chords, range }, out = Co.compose(role, way, c); assert.deepEqual(out, Co.compose(role, way, c), 'the same again');
       out.forEach((bar, b) => bar.forEach(x => { assert(x.s >= 0 && x.s < N && x.l >= 1 && x.s + x.l <= N && Number.isInteger(x.n), seat + ' ' + way); if (role === 'DRUMS') assert(x.n >= 0 && x.n < 8); else assert(x.n >= range[0] - 12 && x.n <= range[1] && (scale.includes(x.n % 12) || chords[b][0].includes(x.n % 12)), seat + ' ' + way + ' ' + x.n); }));
-      if (tune === lead && way !== 'answers') assert(out.flat().length, way + ' plays something'); } }
+      if (tune === lead && way !== 'answers' && way !== 'as written') assert(out.flat().length, way + ' plays something'); } }
   console.log('ok   the company: ' + Object.values(Co.WAYS).reduce((a, w) => a + Object.keys(w).length, 0) + ' ways, in key and in range'); }

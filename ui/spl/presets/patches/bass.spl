@@ -22,6 +22,7 @@ push(presets, patch({
   about: "Long strings, a big body and the finger's wide soft pluck.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "GUITAR", wave: 5, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: a quick fall at the pluck, then a long ring"},
@@ -82,6 +83,7 @@ push(presets, patch({
   about: "Four strings fingered over a pickup, with no amplifier.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "GUITAR", wave: 3, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
@@ -93,6 +95,7 @@ push(presets, patch({
   about: "The same bass with a pick: a nearer, harder pluck.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "GUITAR", wave: 4, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
@@ -104,6 +107,7 @@ push(presets, patch({
   about: "No frets: the string sings against the bare wood.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "GUITAR", wave: 16, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: a finger's end, not a fret, holds the string"},
@@ -116,6 +120,7 @@ push(presets, patch({
   about: "The thumb knocks the string down on the frets.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "GUITAR", wave: 17, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: a clack, then it rings"},
@@ -126,6 +131,7 @@ push(presets, patch({
   about: "A finger hooks the string and lets it snap on the frets.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "GUITAR", wave: 18, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: a clack, then it rings"},

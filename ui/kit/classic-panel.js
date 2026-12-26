@@ -75,7 +75,7 @@ function wheels(box, track) {
     root.S88C.exec('track.knob', { t: track, key: el.dataset.clWheel, value: v }, { label: el.getAttribute('aria-label'), merge: 'wheel ' + track + ' ' + el.dataset.clWheel, ...(el.dataset.back ? { history: false } : {}) }); void done; };
   box.querySelectorAll('[data-cl-wheel]').forEach(el => {
     const mid = () => (+el.dataset.min + +el.dataset.max) / 2, now = () => +el.getAttribute('aria-valuenow'), span = +el.dataset.max - +el.dataset.min;
-    el.addEventListener('pointerdown', ev => {
+    root.S88Hold.over(el, ev => {
       if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); el.classList.add('is-dragging'); const y = ev.clientY, was = now(), k = 80 * el.getBoundingClientRect().height / 102;
       // (followed on the window, and not on the wheel: the page may be drawn again under the finger, and one that goes back to its middle must)
       const move = e => { if (e.pointerId === ev.pointerId) put(el, was + (y - e.clientY) / k * span); }, up = e => { if (e && e.pointerId !== undefined && e.pointerId !== ev.pointerId || e && e.type === 'blur' && e.target !== root) return; el.classList.remove('is-dragging'); for (const [t, f] of ON) root.removeEventListener(t, f, true); held.delete(up); if (el.dataset.back) put(el, mid()); };

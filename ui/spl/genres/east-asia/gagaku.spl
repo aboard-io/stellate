@@ -12,6 +12,7 @@ let genre = {
     sections: [{role: "verse", name: "Flute", bars: 4, with: ["counter", "percussion"], tempo: 74}, {role: "verse", name: "Mouth organs", bars: 4, with: ["counter", "percussion", "chords", "lead"], tempo: 76}, {role: "verse", name: "All", bars: 16, tempo: [80, 92]}, {role: "chorus", name: "All, faster", bars: 12, tempo: [94, 112]}, {role: "verse", name: "Close", bars: 4, with: ["lead", "bass", "voice"], tempo: [90, 56]}],
     key_change: -1,
   },
+  played: {repeats: "exact", dynamics: "shaped", accents: "even", room: "none"},
   dials: {space: 65, slides: 45, rubato: 10, pauses: 10, swells: 30},
   drums: {plays: false, kit: "World kit, model"},
   bass: {

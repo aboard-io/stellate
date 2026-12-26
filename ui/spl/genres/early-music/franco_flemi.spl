@@ -13,6 +13,7 @@ let genre = {
   form: {
     sections: [{role: "verse", name: "Superius", bars: 4, with: ["lead"]}, {role: "verse", name: "Altus enters", bars: 4, with: ["lead", "counter"]}, {role: "verse", name: "Tenor enters", bars: 4, with: ["voice", "counter", "chords"]}, {role: "chorus", name: "All four", bars: 8}, {role: "bridge", name: "Lower voices", bars: 8, with: ["voice", "bass"]}, {role: "verse", name: "Upper voices", bars: 8, with: ["lead", "counter"]}, {role: "chorus", name: "All four", bars: 8, tempo: [98, 78]}],
   },
+  played: {repeats: "exact", dynamics: "shaped", accents: "even", room: "none"},
   dials: {graces: none, imitation: 55, lilt: none, slows: 15, touch: 76},
   bass: {player: "BASSUS", level: 0, pan: 12, reverb: 48},
   chords: {

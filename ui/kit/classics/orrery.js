@@ -128,7 +128,7 @@ function alive(box, track, face) {
   }
   const round = v => Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100; let grips = 0;
   function pulled(el, get, set, across) {
-    el.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); const was = get(), at = across ? ev.clientX : ev.clientY, k = box.getBoundingClientRect().width / W, merge = 'orrery ' + track + ' ' + ++grips; el.classList.add('is-dragging');
+    root.S88Hold.over(el, ev => { if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); const was = get(), at = across ? ev.clientX : ev.clientY, k = box.getBoundingClientRect().width / W, merge = 'orrery ' + track + ' ' + ++grips; el.classList.add('is-dragging');
       const move = e => { let v = was + (across ? e.clientX - at : at - e.clientY) / k / 70; if (Math.abs(v) < 0.025) v = 0; if (round(v) !== get()) set(round(v), merge); }, up = () => { el.classList.remove('is-dragging'); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); if (get() === 0) set(0); };
       el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); });
     el.addEventListener('dblclick', () => set(0));
