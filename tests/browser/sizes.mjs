@@ -33,13 +33,11 @@ async function sizes(browser,name,touch,sizes) {
       assert.ok(drawn<5,`${name} ${width}x${height}: the editor was drawn ${drawn} times while nothing changed`);
     }
   };
-  for (const tab of ['notes','sound','mix']) {
-    await p.evaluate(tab=>S88Surface.visit('t0/'+tab,0),tab);
+  for (const place of ['t0.notes','t0.sound','mix','room:neuron/in']) {
+    assert.ok(await p.evaluate(place=>S88Surface.visit(place,0),place),'nothing is called '+place);
+    await p.waitForTimeout(800);
     await turned();
   }
-  await p.evaluate(()=>S88Surface.visit('room:neuron/in',0));
-  await p.waitForTimeout(1200);
-  await turned();
   assert.equal(await p.evaluate(()=>window.notices),0,name+': the browser gave up on the layout');
   // one that is raised all the same reaches nothing of the page
   assert.equal(await p.evaluate(()=>{
