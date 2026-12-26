@@ -1,5 +1,6 @@
 // THE SINGER's net (SingerNet.h)
 #include "SingerNet.h"
+#include <algorithm>
 #include <atomic>
 #include <mutex>
 
@@ -181,6 +182,14 @@ bool loadCard(const uint8_t* data, size_t size) {
     s.mark[who] = mark;
     loaded[who].store(s.kept.back().get(), std::memory_order_release);
     return true;
+}
+
+void dropCard(Who who) {
+    Shelf& s = shelf();
+    const std::lock_guard<std::mutex> lock(s.one);
+    const Card* c = loaded[who].exchange(nullptr);
+    s.mark[who] = 0;
+    s.kept.erase(std::remove_if(s.kept.begin(), s.kept.end(), [&](const std::unique_ptr<const Card>& k) { return k.get() == c; }), s.kept.end());
 }
 
 // ====================================================================== what it is told

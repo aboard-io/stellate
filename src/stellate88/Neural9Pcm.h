@@ -12,7 +12,7 @@ inline float frame(int mode, FrameRef d, double p, double rate, size_t end, int 
 inline float pcm(OpState& s, const Op& o, const VoiceBlock& b, int k, int u, float pm) {
     float w = 0;
     const Sample* sm = b.smp[k];
-    if (sm == nullptr || sm->length() < 2) return 0;
+    if (sm == nullptr || !sm->data || sm->length() < 2) return 0; // (its frames on their way: it waits where it is)
     const FrameRef d = sm->data->data();
     const double end = std::min(s.end, double(sm->length()));
     double p = s.sp[u];

@@ -6,6 +6,7 @@
 #include "Audio.h"
 #include "SungTake.h"
 #include "Json.h"
+#include "Pieces.h"
 #include <array>
 #include <functional>
 #include <map>
@@ -177,7 +178,20 @@ public:
 
     void publish(bool atBar = false);
 
+    // the big files a piece at a time (Pieces.h, StudioPieces.cpp)
+    std::string need();                           // what is lacked and was not asked for yet, as JSON; or nothing
+    uint8_t* pieceRoom(int id, size_t bytes);     // where a piece goes
+    bool piecesDone();                            // those put in are taken up
+    bool lacked = false;                          // the command just given wants a sample that is on its way: it is to be given again
+    bool waiting() const { return !pieces.out.empty(); } // (some are on their way)
+
 private:
+    Pieces pieces;
+    void lookUp(Snapshot& s);
+    void letGo();
+    uint32_t lastTurn = 0;                               // the last song made ready
+    std::vector<std::weak_ptr<const uint32_t>> songs;    // and those made ready that are still held
+    bool have(int sample);
     Json sampleMeta(int i) const;
     void applyRecord(const RecordEvent& e);
     void writeNote(const RecordEvent& e, Json& pattern);

@@ -63,6 +63,7 @@ struct Card {
     static bool is(const uint8_t* data, size_t size);
 };
 void prepareNet();                          // what is worked out once: before any sound, and not on the audio thread
+void dropCard(Who who);                     // let go, where nothing sings by it: a browser's engine, between two blocks
 const Card* card(Who who);                  // the one that is loaded, or null: safe on the audio thread
 bool loadCard(const uint8_t* data, size_t size); // hers or his: the card says
 

@@ -351,7 +351,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         const int i = bnk.findGroup(a[0].str(""));
         int rr = 0;
         const int at = i >= 0 ? bnk.pick(i, 60, 100, 0, rr, 0) : -1;
-        if (at < 0 || size_t(at) >= bnk.samples.size() || !bnk.samples[size_t(at)].data) return Json();
+        if (!have(at) || at < 0 || size_t(at) >= bnk.samples.size() || !bnk.samples[size_t(at)].data) return Json();
         Resynth r;
         kind::analyseResynth(bnk.samples[size_t(at)], r);
         if (r.frames < 1) return Json();
@@ -578,7 +578,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "getSample") {
         const int i = I(0, -1);
-        if (i < 0 || size_t(i) >= bnk.samples.size()) return Json();
+        if (!have(i) || i < 0 || size_t(i) >= bnk.samples.size()) return Json();
         Json meta = sampleMeta(i);
         const Sample& s = bnk.samples[size_t(i)];
         std::vector<int16_t> pcm(s.length());
@@ -825,6 +825,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "microRun") { // (49, VOICE DESIGN: the tests) a DSP-88 program run on a block: [program, left, right, four knobs 0..100, rate, scale, key, voice, gate, velocity,
                              // (49.4) the KEY (mono, or null), the track's note, the song playing, [bpm, place, sixteenths a sample]] -> [left, right]
         mc::Prog p = mc::fromJson(a[0]);
+        for (const auto& m : p.irs) if (!m.name.empty() && m.name[0] != '@' && !have(bnk.findGroup(m.name))) return Json();
         resolveImpulses(p, bnk); // (spec 73: a CONV on a sample heard outside a song too)
         mc::Machine m;
         m.load(p, a[4].isNumber() ? D(4) : 48000.0);

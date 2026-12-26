@@ -9,6 +9,7 @@
 #include <cstring>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifdef __EMSCRIPTEN__
@@ -49,7 +50,8 @@ S88_API void s88_init(double sampleRate, int block) {
     moutData.reserve(size_t(s88::Engine::maxMidiOut) * 3 + 3); // (the audio thread never allocates)
 }
 
-// The sample library: samples.json's text and samples.wav's bytes, both in the heap
+// The sample library: samples.json's text and samples.wav's bytes, both in the heap. This, the wavetables and a card of
+// samples may be given their list alone: no bytes, and the size of the file's data. s88_need then says what is wanted of it
 S88_API int s88_load_library(const char* json, const uint8_t* bytes, int size) {
     if (!studio) studio = std::make_unique<s88::Studio>();
     return studio->loadLibrary(json != nullptr ? json : "[]", bytes, size_t(size > 0 ? size : 0)) ? 1 : 0;
@@ -66,7 +68,8 @@ S88_API int s88_load_tables(const char* json, const uint8_t* bytes, int size) {
 S88_API int s88_load_card(const char* name, const char* json, const uint8_t* bytes, int size) {
     if (!studio) studio = std::make_unique<s88::Studio>();
     const std::string nm = name != nullptr ? name : "";
-    if (size <= 0 || bytes == nullptr) { studio->dropCard(nm); return 0; }
+    if (size <= 0) { studio->dropCard(nm); return 0; }
+    if (bytes == nullptr) return studio->loadCard(nm, json != nullptr ? json : "{}", nullptr, size_t(size)); // (its list alone: Pieces.h)
     if (size >= 20 && (std::memcmp(bytes, "S88PNET1", 8) == 0 || std::memcmp(bytes, "S88PNET2", 8) == 0 || std::memcmp(bytes, "S88VOX4", 7) == 0)) {
         return s88::pnet::registry().loadCard(bytes, size_t(size)) ? 1 : 0;
     }
@@ -105,10 +108,24 @@ S88_API const char* s88_call(const char* cmd, const char* argsJson) {
     }
 #endif
     bool handled = false;
+    studio->lacked = false;
     const s88::Json r = studio->call(cmd != nullptr ? cmd : "", args, handled);
     result = handled ? r.dump() : "null";
     return result.c_str();
 }
+
+// Pieces of the big files (Pieces.h). What the song lacks and has not asked for, as JSON: [[id, file, at, bytes], ...], or ""
+S88_API const char* s88_need() {
+    static std::string need;
+    need = studio ? studio->need() : "";
+    return need.c_str();
+}
+// where a piece's bytes go (0: it is not wanted now); 0 bytes: it cannot come
+S88_API uint8_t* s88_piece(int id, int bytes) { return studio ? studio->pieceRoom(id, size_t(bytes > 0 ? bytes : 0)) : nullptr; }
+// those put in are taken up, and the song has them
+S88_API int s88_pieces_done() { return studio && studio->piecesDone() ? 1 : 0; }
+// the command just given wanted sounds that are not here yet: give what s88_need says, then the command again
+S88_API int s88_lacked() { return studio && std::exchange(studio->lacked, false) ? 1 : 0; }
 
 // A MIDI message for the next block, at a frame offset in it
 S88_API void s88_midi(int offset, int status, int d1, int d2) {

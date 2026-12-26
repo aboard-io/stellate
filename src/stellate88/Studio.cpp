@@ -17,11 +17,13 @@ Studio::Studio() : eng(std::make_unique<Engine>()) {}
 bool Studio::loadLibrary(const std::string& json, const uint8_t* wav, size_t size) {
     const bool ok = bnk.loadLibrary(json, wav, size);
     ++samplesVer;
+    if (wav == nullptr) pieces.on = true, publish(); // (the list alone: what the song has of it is asked for)
     return ok;
 }
 
 bool Studio::loadTables(const std::string& json, const uint8_t* wav, size_t size) {
     const bool ok = bnk.loadTables(json, wav, size);
+    pieces.on = pieces.on || wav == nullptr;
     publish();
     return ok;
 }
@@ -46,9 +48,7 @@ void Studio::publish(bool atBar) {
     s->bank = bnk;
     const std::set<int> out = unloaded();
     addCubes(s->song, out); // (14.9: the song's cubes, before the operators look their tables up)
-    resolveTables(s->song, s->bank.tables.get());
-    applySampleLoops(s->song, s->bank);
-    resolveSamples(s->song, s->bank);
+    lookUp(*s);
     resolveAudio(s->song, med, &warpPools, &sung, takeRoom()); // (section 44)
     noteCardsUsed(s->song);
     bringTheMan(s->song);
@@ -307,9 +307,7 @@ bool Studio::setValues(const Json& edits) {
         auto snap = std::make_unique<Snapshot>();
         snap->song = *last;
         snap->bank = bnk;
-        resolveTables(snap->song, snap->bank.tables.get());
-        applySampleLoops(snap->song, snap->bank);
-        resolveSamples(snap->song, snap->bank);
+        lookUp(*snap);
         resolveAudio(snap->song, med, &warpPools, &sung, takeRoom());
         noteCardsUsed(snap->song);
         eng->setSnapshot(std::move(snap));
@@ -353,9 +351,7 @@ bool Studio::setValues(const Json& edits) {
     auto snap = std::make_unique<Snapshot>();
     snap->song = std::move(s);
     snap->bank = bnk;
-    resolveTables(snap->song, snap->bank.tables.get());
-    applySampleLoops(snap->song, snap->bank);
-    resolveSamples(snap->song, snap->bank);
+    lookUp(*snap);
     bool clips = false;
     for (int t = 0; t < snap->song.nTracks; ++t) clips = clips || !snap->song.tracks[size_t(t)].clips.empty();
     if (clips) resolveAudio(snap->song, med, &warpPools, &sung, takeRoom()); // (*last has the clips, not their takes)
@@ -431,9 +427,7 @@ bool Studio::editSong(const Json& edits) {
         auto snap = std::make_unique<Snapshot>();
         snap->song = std::move(s);
         snap->bank = bnk;
-        resolveTables(snap->song, snap->bank.tables.get());
-        applySampleLoops(snap->song, snap->bank);
-        resolveSamples(snap->song, snap->bank);
+        lookUp(*snap);
         resolveAudio(snap->song, med, &warpPools, &sung, takeRoom());
         noteCardsUsed(snap->song);
         eng->setSnapshot(std::move(snap));
@@ -776,6 +770,8 @@ void Studio::writeNote(const RecordEvent& e, Json& pattern) {
 
 void Studio::idle() {
     eng->collectGarbage();
+    dropKept();
+    if (songs.size() > 1) letGo(); // (a song that has gone since may have been the last with its waves)
     // perform ramps: their values into the song and back to the host's controls
     for (int i = 0; i < numPerformTargets; ++i) {
         float v;
@@ -845,8 +841,8 @@ Json Studio::cardsJson() const {
         Json c = kv.second;
         int n = 0;
         double bytes = 0;
-        std::set<const void*> seen;
-        for (const auto& sm : bnk.samples) if (sm.card == kv.first && sm.stored == 1) { ++n; if (sm.data && seen.insert(sm.data.get()).second) bytes += double(sm.length()); }
+        std::set<std::pair<const void*, long>> seen; // (here, or where in the card)
+        for (const auto& sm : bnk.samples) if (sm.card == kv.first && sm.stored == 1) { ++n; if (seen.insert({ sm.data.get(), sm.at }).second) bytes += double(sm.length()); }
         c.set("in", n > 0);
         c.set("samples", n);
         c.set("bytes", bytes);
@@ -922,6 +918,7 @@ int Studio::grabTape(double secsBack, double secsLen) {
 }
 
 std::vector<int> Studio::chop(int si, int how, double bpm, double sixteenths) {
+    if (!have(si)) return {};
     const double rate = si >= 0 && size_t(si) < bnk.samples.size() ? bnk.samples[size_t(si)].rate : 32000;
     std::vector<int> s = bnk.chop(si, how, bpm > 0 && sixteenths > 0 ? sixteenths * 15 / bpm * rate : 0);
     samplesChanged();
@@ -1412,9 +1409,7 @@ bool Studio::startCube(int t, const std::string& name) {
     snap->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(s)))); // (a big thing for a small stack)
     snap->bank = bnk;
     addCubes(snap->song, unloaded());
-    resolveTables(snap->song, snap->bank.tables.get());
-    applySampleLoops(snap->song, snap->bank);
-    resolveSamples(snap->song, snap->bank);
+    lookUp(*snap);
     job->e->setSnapshot(std::move(snap));
     job->name = name.empty() ? tr["name"].str("TRACK") : name;
     job->frames.assign(size_t(cubeCells * 8), {});
@@ -1517,6 +1512,11 @@ Json Studio::cubeStatus() const {
 }
 
 void Studio::addCubes(Song& s, const std::set<int>& out) {
+    for (auto it = cubeSets.begin(); it != cubeSets.end();) { // (one that the song has no more: its waves are megabytes, and quickly made again)
+        bool has = false;
+        for (const auto& c : doc["cubes"].items()) has = has || int(c["media"].integer(-1)) == it->first;
+        it = has ? std::next(it) : cubeSets.erase(it);
+    }
     for (const auto& c : doc["cubes"].items()) {
         const int id = int(c["media"].integer(-1));
         const Media* md = med.find(id);
@@ -1644,11 +1644,11 @@ Json Studio::budgetJson() const {
         }
         return it->second;
     };
-    std::set<const void*> seen;
+    std::set<std::pair<const void*, long>> seen;
     for (const auto& sm : bnk.samples) if (!sm.card.empty()) {
         Json& c0 = card(sm.card);
         c0.set("samples", c0["samples"].integer(0) + 1);
-        if (sm.data && seen.insert(sm.data.get()).second) c0.set("bytes", c0["bytes"].num(0) + double(sm.length()) * sm.stored);
+        if (sm.length() > 0 && seen.insert({ sm.data.get(), sm.at }).second) c0.set("bytes", c0["bytes"].num(0) + double(sm.length()) * sm.stored);
     }
     if (bnk.tables) for (const auto& w : bnk.tables->sets) if (!w.card.empty()) {
         Json& c0 = card(w.card);

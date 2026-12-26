@@ -11,12 +11,28 @@
 
 namespace s88 {
 
+// G.711's mu-law: each byte's float
+static const float* mulaw() {
+    static const std::vector<float> table = [] {
+        std::vector<float> t(256);
+        for (int c = 0; c < 256; ++c) {
+            const int u = ~c & 0xFF, e = (u >> 4) & 7, mm = u & 0x0F, v = (((mm << 3) + 0x84) << e) - 0x84;
+            t[size_t(c)] = float(u & 0x80 ? -v : v) / 32768.f;
+        }
+        return t;
+    }();
+    return table.data();
+}
+void Sample::put(std::vector<uint8_t>&& bytes) { data = std::make_shared<Frames>(std::move(bytes), mulaw()); }
+void Sample::put(std::vector<int16_t>&& pcm) { data = std::make_shared<Frames>(std::move(pcm), FrameRef::ROM16); }
+
 // an entry of samples.json (or a card's list) as a Sample, its data not yet read
 static Sample sampleOf(const Json& m, size_t len) {
     Sample s;
     s.name = m["name"].str("");
     s.group = m["group"].str(s.name);
     s.cat = m["cat"].str("USER");
+    s.frames = len;
     s.vel = m["vel"].integer(1);
     s.rr = m["rr"].integer(1);
     s.rate = m["rate"].integer(32000);
@@ -40,7 +56,9 @@ bool Bank::loadLibrary(const std::string& json, const uint8_t* wav, size_t size)
     const uint8_t* data = nullptr;
     size_t bytes = 0;
     int bits = 0, ch = 0, rate = 0;
-    if (ok && meta.isArray() && wavData(wav, size, data, bytes, bits, ch, rate) && ch == 1) {
+    const bool listed = wav == nullptr && size > 0; // (the frames are elsewhere: 16 bits each)
+    if (listed) { bits = 16; ch = 1; bytes = size; }
+    if (ok && meta.isArray() && (listed || wavData(wav, size, data, bytes, bits, ch, rate)) && ch == 1) {
         const size_t width = size_t(bits / 8), total = bytes / width;
         static const std::vector<float> table = [] { // (an 8-bit file's)
             std::vector<float> t(256);
@@ -54,14 +72,16 @@ bool Bank::loadLibrary(const std::string& json, const uint8_t* wav, size_t size)
             if (off + len > total || len == 0) continue;
             Sample s = sampleOf(m, len);
             if (!s.card.empty()) romSampleBytes -= std::min(romSampleBytes, len * 2); // (a card's own data, kept apart)
+            if (listed) { s.at = long(off * 2); samples.push_back(std::move(s)); continue; }
             auto& d = shared[off];
             if (d && d->size() == len) s.data = d;
             else if (width == 2) {
                 const uint8_t* p = data + off * 2;
                 std::vector<int16_t> x(len);
                 for (size_t i = 0; i < len; ++i) x[i] = int16_t(uint16_t(p[2 * i] | p[2 * i + 1] << 8));
-                s.data = d = std::make_shared<Frames>(std::move(x), FrameRef::ROM16);
-            } else s.data = d = std::make_shared<Frames>(std::vector<uint8_t>(data + off, data + off + len), table.data());
+                s.put(std::move(x));
+                d = s.data;
+            } else d = s.data = std::make_shared<Frames>(std::vector<uint8_t>(data + off, data + off + len), table.data());
             samples.push_back(std::move(s));
         }
     }
@@ -88,14 +108,6 @@ int Bank::loadCard(const std::string& name, const std::string& json, const uint8
     bool ok = false;
     const Json meta = Json::parse(json, &ok);
     if (!ok || !meta.isObject() || name.empty()) return 0;
-    static const std::vector<float> table = [] {
-        std::vector<float> t(256);
-        for (int c = 0; c < 256; ++c) {
-            const int u = ~c & 0xFF, e = (u >> 4) & 7, mm = u & 0x0F, v = (((mm << 3) + 0x84) << e) - 0x84;
-            t[size_t(c)] = float(u & 0x80 ? -v : v) / 32768.f;
-        }
-        return t;
-    }();
     dropCard(name, false);
     int n = 0;
     std::map<size_t, std::shared_ptr<const Frames>> shared; // (zones that share data share it here too)
@@ -107,8 +119,9 @@ int Bank::loadCard(const std::string& name, const std::string& json, const uint8
         cardNames.insert(s.group);
         s.stored = 1;
         auto it = shared.find(off);
-        if (it != shared.end() && it->second->size() == len) s.data = it->second;
-        else s.data = shared[off] = std::make_shared<Frames>(std::vector<uint8_t>(data + off, data + off + len), table.data());
+        if (data == nullptr) s.at = long(off);
+        else if (it != shared.end() && it->second->size() == len) s.data = it->second;
+        else { s.put(std::vector<uint8_t>(data + off, data + off + len)); shared[off] = s.data; }
         samples.push_back(std::move(s));
         ++n;
     }
@@ -237,7 +250,9 @@ static void impulseOf(const Bank& b, const std::string& name, std::shared_ptr<co
     data.reset(); rate = 0;
     if (name.empty() || name[0] == '@') return;
     const int i = b.findGroup(name);
-    if (i < 0 || !b.samples[size_t(i)].data) return;
+    if (i < 0) return;
+    b.samples[size_t(i)].used = songTurn();
+    if (!b.samples[size_t(i)].data) return;
     const auto& of = b.samples[size_t(i)].data;
     rate = b.samples[size_t(i)].rate;
     const std::lock_guard<std::mutex> hold(mu);

@@ -16,18 +16,16 @@ module.exports = async function offline(rate) {
     return p;
   };
   m._s88_init(rate, 128);
-  for (const [load, name] of [
-    [m._s88_load_library, 'samples'],
-    [m._s88_load_tables, 'tables'],
-  ]) {
+  // (the banks' lists, and then what a song reads of them, as in a browser: src/stellate88/Pieces.h)
+  const P = globalThis.S88Engine.pieces(m);
+  /** @type {Record<string, Buffer>} */ const files = {};
+  for (const [kind, name] of [['library', 'samples'], ['tables', 'tables']]) {
     const wav = fs.readFileSync(path.join(UI, name + '.wav')),
-      json = text(fs.readFileSync(path.join(UI, name + '.json'), 'utf8'));
-    const at = m._malloc(wav.length);
-    m.HEAPU8.set(wav, at);
-    load(json, at, wav.length);
-    m._free(at);
-    m._free(json);
+      { at, bytes } = globalThis.S88Engine.wavData(wav);
+    files[name] = wav.subarray(at, at + bytes);
+    P.list(kind, fs.readFileSync(path.join(UI, name + '.json'), 'utf8'), bytes);
   }
+  const read = (/** @type {string} */ file, /** @type {number} */ at, /** @type {number} */ n) => (files[file] ? files[file].subarray(at, at + n) : null); // (no nets that sing: her part is SUNG's here)
   const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3 };
   /** @type {Map<number, any>} */
   const tapWatchers = new Map();
@@ -71,7 +69,7 @@ module.exports = async function offline(rate) {
     call(/** @type {string} */ cmd, /** @type {any[]} */ ...args) {
       const a = text(cmd),
         b = text(JSON.stringify(args)),
-        r = JSON.parse(m.UTF8ToString(m._s88_call(a, b)));
+        r = JSON.parse(P.run(read, () => m.UTF8ToString(m._s88_call(a, b))));
       m._free(a);
       m._free(b);
       return r;
