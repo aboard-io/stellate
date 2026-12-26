@@ -132,7 +132,10 @@ void Engine::handOff(int s, int lay, int note, int rvel) {
     held &= ~mine;
     // another track holds the key: it stays down (a MONO instrument takes this one off its stack, if it was on it)
     if (held != 0 && (!had || sharesKeys(t, lay))) return;
+    TrackRt& in = trk[size_t(t)];
+    if (s != t) in.nextPos = trk[size_t(s)].nextPos;
     if (lay < 0) lift(t, note, rvel); else liftLayer(t, lay, note, rvel);
+    if (s != t) in.nextPos = -1;
 }
 
 void Engine::letGo(int t) {
