@@ -35,6 +35,8 @@ try {
     assert.deepEqual(song,{issues:[],drums:3,tracks:6,bars:48,swing:56});
     await enter('learn:first');
     await key('layer-hook').waitFor();
+    await tap('back');
+    await page.waitForFunction(()=>location.href.includes('house.9'));
     console.log('house OK');
   }
   for(const genre of ['minuet','soul','folk']){

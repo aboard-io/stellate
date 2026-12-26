@@ -227,17 +227,18 @@ root.S88First = function (el,g,reading) {
     if (focus) stage.querySelector('[data-k="'+focus+'"]')?.focus({preventScroll:true});
   }
   draw();
-  return {paint() {},close(){closed=true;stop();player.end();house?.close();}};
+  // the address says the style and the step, and goes no further than has been written
   root.S88Rooms.stand({
-    view: () => styles[store.id] ? store.id + '.' + (store[store.id].at + 1) : '',
+    view: () => styles[store.id] ? store.id + '.' + ((store[store.id]?.at || 0) + 1) : '',
     go(v) {
-      const [id, step] = v.split('.');
+      const [id, step] = v.split('.'), k = Math.round(+step) - 1;
       if (!styles[id]) return;
-      choose(id);
-      const d = store[id], k = Math.round(+step) - 1;
-      // (no further than one has written)
+      if (id !== store.id) { house?.close(); house = null; stage.hidden = false; choose(id); }
+      if (house) return house.go(k);
+      const d = store[id];
       if (k >= 0 && k < d.at) { d.at = k; save(); draw(); }
     },
   });
+  return {paint() {},close(){closed=true;stop();player.end();house?.close();}};
 };
 })(window);

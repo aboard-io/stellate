@@ -224,16 +224,55 @@ function lfoArt(g, w, h, i, ink = '#111', cycles = 1) {
   if (D.RANDOM.includes(l.shape)) dot(g, w - 6, Y(mine[1])); else (st().spread ? [3, 2, 1, 0] : [0]).forEach(k => dot(g, (ph ? ph.lfo[4 * i + k] : (mine[0] + st().spread / 360 * k) % 1) * w / cycles, Y(mine[k + 1]), st().spread ? 2.5 : 3.5, st().spread ? COLORS[k] : '#FFB800'));
 }
 const small = (parent, paint) => { const c = el(parent, 'canvas'); lab.paint.push(() => { const f = fit(c); if (f) paint(f.g, f.w, f.h); }); return c; };
+// The choice of clock lives beside the rate. A wheel replaces the rate with a
+// fraction. Keep the two written numbers even when the fraction reduces.
+function wheelRate(ks, l, id) {
+  const group = el(ks, 'div', 'dl-row dl-gears');
+  const choose = (key, title, count, label = String) => {
+    const box = el(group, 'label');
+    if (key !== 'wheel') el(box, 'span', '', title);
+    const field = el(box, 'select', 'p-btn');
+    field.dataset.key = id + '.' + key;
+    field.setAttribute('aria-label', title);
+    for (let i = 1; i <= count; ++i) el(field, 'option', '', label(i)).value = String(i);
+    field.value = String(l[key]);
+    field.onchange = () => run('set', { control: field.dataset.key, value: +field.value });
+    return field;
+  };
+  choose('wheel', msg('drone-lab-on-wheel'), D.VOICES, index => msg('drone-lab-wheel', { index }));
+  const over = choose('over', msg('drone-lab-cycles'), D.GEAR);
+  el(group, 'span', 'dl-per', '/');
+  const under = choose('under', msg('drone-lab-revolutions'), D.GEAR);
+  const period = el(group, 'span', 'dl-period');
+  let last = '';
+  const update = () => {
+    const s = st(), holes = s.voices[l.wheel - 1].holes, cycle = D.lfoSecs(l, bpm(), s);
+    const key = [holes, cycle, l.over, l.under].join();
+    if (last === key) return;
+    last = key;
+    const seconds = t => +t.toPrecision(3);
+    period.textContent = msg('drone-lab-wheel-period', { holes, turn: seconds(cycle * l.over / l.under), cycle: seconds(cycle) });
+  };
+  update();
+  lab.paint.push(update);
+  return {
+    lo: 0, hi: D.gears.length - 1, step: 1,
+    get: () => D.gears.findIndex(g => g.over * l.under === g.under * l.over),
+    set: i => { Object.assign(l, D.gears[Math.round(i)]); over.value = String(l.over); under.value = String(l.under); },
+    show: () => D.lfoTime(l),
+  };
+}
 function lfos(parent) {
   const s = st(), sec = section(parent, 'LFOs', 'dl-lfos'), rack = el(parent, 'div', 'dl-rack'); // (the twelve stay in sight as the page goes by: they are dragged to what is under them)
   parent.insertBefore(rack, sec); sec.head.remove(); rack.setAttribute('role', 'group'); rack.setAttribute('aria-label', msg('drone-lab-lfos')); el(rack, 'h3', 'raw-card-title', msg('drone-lab-lfos-caps'));
   const tiles = el(rack, 'div', 'dl-tiles'); lab.hint = el(rack, 'div', 'dl-hint'); lab.hint.setAttribute('role', 'status'); lab.hint.hidden = true;
   s.lfos.forEach((l, i) => {
-    const n = i + 1, used = s.routes.filter(r => r.lfo === n).length, t = el(tiles, 'div', 'dl-lfo' + (i === lab.lfo ? ' on' : '') + (used ? ' used' : '')), face = btn(t, 'dl-lfo-face', null, 'LFO ' + n + (used ? ', on ' + used + ' controls' : ''));
+    const n = i + 1, used = s.routes.filter(r => r.lfo === n && !D.ratePaused(s, r.to)).length, t = el(tiles, 'div', 'dl-lfo' + (i === lab.lfo ? ' on' : '') + (used ? ' used' : '')), face = btn(t, 'dl-lfo-face', null, used ? msg('drone-lab-lfo-used', { index: n, count: used }) : msg('drone-lab-lfo-number', { index: n }));
     face.dataset.key = 'lfo ' + n; face.setAttribute('aria-pressed', i === lab.lfo); face.title = msg('drone-lab-drag-it-onto-any-control-hold');
     small(face, (g, w, h) => lfoArt(g, w, h, i, used || i === lab.lfo ? '#111' : '#8C887C'));
     carry(face, { kind: 'lfo', id: n }, { tap: () => { lab.lfo = i; draw(); }, long: () => { lab.lfo = i; draw(); shape(i); } });
-    const j = btn(t, 'dl-jack', String(n), 'Connect LFO ' + n); j.title = msg('drone-lab-tap-then-tap-a-control'); j.dataset.key = 'jack ' + n; carry(j, { kind: 'lfo', id: n });
+    el(face, 'span', 'dl-tile-number', n);
+    const j = btn(t, 'dl-jack', String(n), msg('drone-lab-connect-lfo', { index: n })); j.title = msg('drone-lab-tap-then-tap-a-control'); j.dataset.key = 'jack ' + n; carry(j, { kind: 'lfo', id: n });
   });
   const i = lab.lfo, l = s.lfos[i], id = 'lfo' + (i + 1), row = el(sec, 'div', 'dl-lfo-row'), M = root.S88;
   const wave = el(row, 'div', 'dl-wave');
@@ -242,11 +281,21 @@ function lfos(parent) {
   pic.dataset.key = 'shape';
   const caption = el(null, 'span', '', label);
   const ks = el(row, 'div', 'dl-ks'), last = M.LFO_DIVS.length - 1, sync = { name: 'LFO ' + (i + 1) + ' TIME', label: msg('drone-lab-time'), lo: 1, hi: last, step: 1, def: 14, show: v => M.LFO_DIVS[Math.round(v)], get: () => l.div, set: v => { l.div = Math.round(v); }, read: D.reads.list(M.LFO_DIVS) };
-  const HW = root.S88HwControls, rate = l.div ? sync : D.control(s, id + '.rate');
+  const modes = [['free', msg('drone-lab-free')], ['time', msg('drone-lab-in-time')], ['wheel', msg('drone-lab-on-wheel')]];
+  const mode = L.seg(msg('drone-lab-clock'), modes, l.wheel ? 'wheel' : l.div ? 'time' : 'free', key => {
+    if (key === 'wheel') run('set', { control: id + '.wheel', value: l.wheel || 1 });
+    else run('choose', { control: id + '.div', value: M.LFO_DIVS[key === 'free' ? 0 : l.div || 14] });
+  });
+  mode.classList.add('dl-clock');
+  mode.querySelector('[data-v="time"]').dataset.key = 'intime';
+  ks.append(mode);
+  const HW = root.S88HwControls, rate = l.wheel ? wheelRate(ks, l, id) : l.div ? sync : D.control(s, id + '.rate');
   const depth = D.control(s, id + '.depth');
-  const rateKnob = knob(ks, id + '.rate', { control: rate, done: () => placeGrip() });
-  if (l.div) rateKnob.removeAttribute('data-ctl');
-  const time = btn(ks, 'p-btn' + (l.div ? ' active' : ''), 'In time', 'LFO ' + (i + 1) + ' in time with the song', () => run('choose', { control: id + '.div', value: M.LFO_DIVS[l.div ? 0 : 14] })); time.setAttribute('aria-pressed', !!l.div); time.dataset.key = 'intime';
+  const rateKnob = l.wheel ? null : knob(ks, id + (l.div ? '.div' : '.rate'), { control: rate, done: () => placeGrip() });
+  if (l.div) {
+    rateKnob.removeAttribute('data-ctl');
+    rateKnob.face.firstElementChild.dataset.key = id + '.rate';
+  }
   const depthKnob = knob(ks, id + '.depth', { control: depth, done: () => placeGrip() });
   knob(ks, id + '.phase');
   const svg = HW.plotLayer(wave, 100, 100);
@@ -261,9 +310,9 @@ function lfos(parent) {
     write(x, y) {
       // A vertical drag must leave fractional rates from presets alone.
       if (Math.abs(speed() - x) > 1e-9) rate.set(HW.snap(rate.lo + x * n, rate.lo, rate.hi, rate.step));
-      depth.set(Math.round(y * 100));
+      if (Math.abs(depth.get() / 100 - y) > 1e-9) depth.set(Math.round(y * 100));
       push();
-      rateKnob.sync();
+      rateKnob?.sync();
       depthKnob.sync();
     },
   });
@@ -279,9 +328,21 @@ function lfos(parent) {
     g.stroke();
   });
   pic.append(caption);
+  // At phone width the whole tile selects or drags. Keep tap-to-connect beside the selected wave.
+  const connect = btn(wave, 'p-btn dl-connect', msg('drone-lab-connect-lfo', { index: i + 1 }));
+  connect.title = msg('drone-lab-tap-then-tap-a-control');
+  carry(connect, { kind: 'lfo', id: i + 1 });
   const all = { name: 'LFO phase, voice to voice', label: msg('drone-lab-voice-to-voice'), lo: 0, hi: 180, step: 5, def: 0, show: v => Math.round(v) + '°', get: () => s.spread, set: v => { s.spread = v; } }, sp = el(ks, 'div', 'dl-ctl dl-spread'); knob(sp, 'spread', { control: all }).removeAttribute('data-ctl'); sp.title = msg('drone-lab-each-voice-hears-every-lfo-this');
-  const goes = el(row, 'div', 'dl-goes'), mine = s.routes.filter(r => r.lfo === i + 1); el(goes, 'span', 'dl-goes-t', mine.length ? msg('drone-lab-moves') : msg('drone-lab-drag-it-onto-anything-with-a'));
-  for (const r of mine) { const c = D.control(s, r.to); if (!c) continue; const g = el(goes, 'span', 'dl-goes-i'); routeChip(g, r, c.name); el(g, 'span', '', c.name); }
+  const goes = el(row, 'div', 'dl-goes'), mine = s.routes.filter(r => r.lfo === i + 1);
+  el(goes, 'span', 'dl-goes-t', mine.length ? msg('drone-lab-moves') : msg('drone-lab-drag-it-onto-anything-with-a'));
+  for (const r of mine) {
+    const c = D.control(s, r.to);
+    if (!c) continue;
+    const g = el(goes, 'span', 'dl-goes-i');
+    const name = D.ratePaused(s, r.to) ? msg('drone-lab-rate-paused', { name: c.name }) : c.name;
+    routeChip(g, r, name);
+    el(g, 'span', '', name);
+  }
 }
 // an LFO's shape, chosen from a cube: the plain ones along the top, then a set of waves and the place in it
 function shape(i) {
@@ -349,7 +410,7 @@ function orbits(parent) {
   const s = st(), sec = section(parent, 'Orbits', 'dl-orb dl-fb'), left = el(sec, 'div', 'dl-ring dl-sky'), g = svg('svg', { viewBox: '0 0 560 460', role: 'group', 'aria-label': msg('drone-lab-the-voices-round-your-head-from') }, left), right = el(sec, 'div', 'dl-fb-r');
   const on = s.voices.map((v, k) => k).filter(k => s.voices[k].orbit), far = v => D.metres(v.size) * (1 + v.stretch / 100), scale = () => 205 / Math.max(1.5, ...on.map(k => far(s.voices[k]))); let px = scale();
   const rings = svg('g', {}, g), ways = svg('g', {}, g), head = svg('g', { class: 'dl-me', transform: 'translate(280 230)' }, g); svg('path', { d: HEAD }, head); svg('circle', { r: 13 }, head); const hands = svg('g', {}, g), X = p => 280 + p[0] * px, Y = p => 230 - p[1] * px;
-  const ring = () => { rings.replaceChildren(); for (const m of [0.5, 1, 2, 4, 8]) if (m * px > 24 && m * px < 222) { svg('circle', { cx: 280, cy: 230, r: m * px, class: 'dl-ring-o' }, rings); svg('text', { x: 283, y: 230 - m * px - 3, class: 'dl-node-w' }, rings).textContent = msg('unit-m', { value: root.S88Units.number(m) }); } }; ring();
+  const ring = () => { rings.replaceChildren(); for (const m of [0.5, 1, 2, 4, 8]) if (m * px > 24 && m * px < 222) { svg('circle', { cx: 280, cy: 230, r: m * px, class: 'dl-ring-o' }, rings); svg('text', { x: 283, y: 230 - m * px - 3, class: 'dl-node-w' }, rings).textContent = msg('unit-m', { value: root.S88Units.number(m, { upTo: 1 }) }); } }; ring();
   const behind = [], all = [], knobs = k => right.querySelectorAll(`[data-ctl^="v${k + 1}."]`).forEach(w => w.sync && w.sync());
   for (const k of on) {
     const v = s.voices[k], ink = COLORS[k], id = 'v' + (k + 1), up = svg('path', { stroke: ink, class: 'dl-way-up' }, ways), down = svg('path', { stroke: ink, class: 'dl-way-up low' }, ways);
@@ -638,12 +699,34 @@ function travel(parent) {
 }
 /** the pulse: its clock, and each voice's pegs and damper. (The machine has the same on its wheels) */
 function pulses(parent) {
-  const s = st(), sec = section(parent, 'Pulse', 'dl-pulse'), top = el(sec, 'div', 'dl-ks'), pulse = s.pulse, beats = { name: 'Pulse tempo', label: msg('drone-lab-tempo'), lo: 1, hi: D.DELAY_DIVS, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => pulse.div, set: v => { pulse.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) };
-  knob(top, 'pulse.rate', pulse.div ? { control: beats } : {}); const time = btn(top, 'p-btn' + (pulse.div ? ' active' : ''), 'In time', 'The pulse in time with the song', () => run('choose', { control: 'pulse.div', value: root.S88.LFO_DIVS[pulse.div ? 0 : 9] })); time.setAttribute('aria-pressed', !!pulse.div); time.dataset.key = 'pulse in time'; knob(top, 'pulse.swing'); knob(top, 'pulse.soft');
-  s.voices.forEach((v, k) => { const row = el(sec, 'div', 'dl-pegs'), id = 'v' + (k + 1); row.style.setProperty('--dl', COLORS[k]); row.style.setProperty('--dl-ink', ON[k]); el(row, 'span', 'dl-num', k + 1); const holes = el(row, 'div', 'dl-holes'), list = []; holes.setAttribute('role', 'group'); holes.setAttribute('aria-label', msg('drone-lab-pegs-of-voice', { index: k + 1 }));
-    const lay = () => { holes.replaceChildren(); list.length = 0; for (let i = 0; i < v.holes; ++i) { const b = btn(holes, 'dl-hole', null, 'Voice ' + (k + 1) + ', hole ' + (i + 1), () => { D.peg(v, i); push(); mark(); ks.querySelectorAll('[data-ctl]').forEach(x => x.sync && x.sync()); }); b.dataset.key = 'peg' + k + '.' + i; list.push(b); } mark(); }, mark = () => list.forEach((b, i) => { const on = v.shut > 0 && v.pegs[i] > 0; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); });
-    const ks = el(row, 'div', 'dl-ks'); knob(ks, id + '.holes', { color: COLORS[k], done: lay }); knob(ks, id + '.shut', { color: COLORS[k], done: mark }); knob(ks, id + '.fall', { color: COLORS[k] }); lay();
-    lab.paint.push(() => { const n = now(), at = n && v.shut > 0 ? Math.floor(n.tick) % v.holes : -1; list.forEach((b, i) => b.classList.toggle('at', i === at)); }); });
+  const s = st(), sec = section(parent, msg('drone-lab-pulse'), 'dl-pulse'), top = el(sec, 'div', 'dl-ks'), pulse = s.pulse, beats = { name: msg('drone-lab-pulse-tempo'), label: msg('drone-lab-tempo'), lo: 1, hi: root.S88.LFO_DIVS.length - 1, step: 1, def: 9, show: v => root.S88.LFO_DIVS[Math.round(v)], get: () => pulse.div, set: v => { pulse.div = Math.round(v); }, read: D.reads.list(root.S88.LFO_DIVS) };
+  if (pulse.div) knob(top, 'pulse.div', { control: beats }).removeAttribute('data-ctl');
+  else knob(top, 'pulse.rate');
+  const time = btn(top, 'p-btn' + (pulse.div ? ' active' : ''), msg('drone-lab-in-time'), msg('drone-lab-pulse-time'), () => run('choose', { control: 'pulse.div', value: root.S88.LFO_DIVS[pulse.div ? 0 : 9] })); time.setAttribute('aria-pressed', !!pulse.div); time.dataset.key = 'pulse in time'; knob(top, 'pulse.swing'); const soft = knob(top, 'pulse.soft');
+  const damper = knob(top, 'pulse.follower');
+  damper.title = msg('drone-lab-damper-weight-tip');
+  const bar = knob(top, 'pulse.bar');
+  bar.title = msg('drone-lab-damper-bar-tip');
+  el(bar, 'span', 'dl-bar-direction', msg('drone-lab-bar-direction'));
+  const down = v => v.shut > 0 && D.heard(s, v);
+  const pegged = v => down(v) && v.pegs.slice(0, v.holes).some(h => h > 0);
+  const showDampers = () => {
+    const active = s.voices.some(pegged);
+    soft.hidden = damper.hidden = !active;
+    bar.hidden = !active || s.voices.filter(down).length < 2;
+  };
+  s.voices.forEach((v, k) => { const row = el(sec, 'div', 'dl-pegs'), id = 'v' + (k + 1); row.style.setProperty('--dl', COLORS[k]); row.style.setProperty('--dl-ink', ON[k]); const label = el(row, 'div', 'dl-wheel-name');
+    el(label, 'b', '', msg('drone-lab-wheel', { index: k + 1 }));
+    const tied = D.tied(s, k);
+    if (tied.length) el(label, 'span', 'dl-tied', msg('drone-lab-tied', { numbers: tied.join(', ') }));
+    const holes = el(row, 'div', 'dl-holes'), list = []; holes.setAttribute('role', 'group'); holes.setAttribute('aria-label', msg('drone-lab-pegs-of-voice', { index: k + 1 }));
+    const lay = () => { holes.replaceChildren(); list.length = 0; for (let i = 0; i < v.holes; ++i) { const b = btn(holes, 'dl-hole', null, msg('drone-lab-hole', { index: k + 1, hole: i + 1 }), () => { D.peg(v, i); push(); mark(); ks.querySelectorAll('[data-ctl]').forEach(x => x.sync && x.sync()); }); b.dataset.key = 'peg' + k + '.' + i; list.push(b); } mark(); }, mark = () => {
+      showDampers();
+      fall.hidden = !pegged(v);
+      list.forEach((b, i) => { const on = v.shut > 0 && v.pegs[i] > 0; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); });
+    };
+    const ks = el(row, 'div', 'dl-ks'); knob(ks, id + '.holes', { color: COLORS[k], done: lay }); knob(ks, id + '.shut', { color: COLORS[k], done: mark }); const fall = knob(ks, id + '.fall', { color: COLORS[k] }); lay();
+    lab.paint.push(() => { const n = now(), at = n && (v.shut > 0 || tied.length) ? D.tooth(n.tick, pulse.swing) % v.holes : -1; list.forEach((b, i) => b.classList.toggle('at', i === at)); }); });
 }
 /** the page as a machine (ui/drone-machine.js, ui/drone-desk.js) */
 const VIEW = 's88.drone-lab.view'; lab.view = (() => { try { return root.localStorage.getItem(VIEW) === 'machine' ? 'machine' : 'panel'; } catch (e) { return 'panel'; } })();

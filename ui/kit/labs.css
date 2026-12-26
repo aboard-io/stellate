@@ -160,7 +160,7 @@
 .dl-jack { flex: 0 0 24px; padding: 0; border: 0; border-left: var(--b1); background: var(--rec); color: #111; font: 600 12px var(--sans); cursor: grab; touch-action: none; } .dl-lfo.used .dl-jack { background: var(--pl-ink); color: #fff; }
 .dl-hint { position: absolute; left: 8px; top: 100%; padding: 4px 9px; border-radius: 8px; background: var(--ink); color: #fff; font: 600 13px var(--sans); pointer-events: none; }
 .dl .dl-lfos { border-top: 0; margin-top: -10px; }
-.dl-lfo-row { display: grid; grid-template-columns: 200px auto minmax(0, 1fr); gap: 8px 18px; align-items: center; }
+.dl-lfo-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(170px, .2fr); gap: 8px 18px; align-items: center; }
 .dl-lfo-big { padding: 0; border: var(--b1); border-radius: var(--r); background: #fff; cursor: pointer; } .dl-lfo-big canvas { display: block; width: 100%; height: 58px; } .dl-lfo-big span { display: block; padding: 2px 5px; border-top: var(--b1); font: 600 12px var(--sans); text-align: left; color: #111; }
 .dl-spread { padding-left: 12px; border-left: var(--b1); }
 .dl-goes { display: flex; flex-wrap: wrap; gap: 5px 12px; align-items: center; } .dl-goes-i { display: inline-flex; align-items: center; gap: 5px; font: 400 12px var(--sans); }
@@ -237,13 +237,50 @@
 .dm-key:focus-visible { box-shadow: 0 0 0 2px #FFF, 0 0 0 4px #111; }
 .dm-say { margin: 0; min-height: 19px; font: 400 13px/19px var(--sans); color: var(--ink); }
 .dl-here { position: absolute; width: 1px; height: 1px; }
-.dl-pegs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.dl-holes { display: flex; flex-wrap: wrap; gap: 4px; flex: 0 1 512px; }
+.dl-pulse { container: pulse / inline-size; }
+.dl-pegs { display: grid; grid-template-columns: 86px 380px minmax(0, 1fr); align-items: center; gap: 8px 14px; }
+.dl-wheel-name { display: grid; justify-items: start; gap: 4px; font: 600 13px var(--sans); }
+.dl-wheel-name b { border-left: 5px solid var(--dl); padding-left: 5px; }
+.dl-holes { display: grid; grid-template-columns: repeat(8, 44px); gap: 4px; }
+@container pulse (width < 720px) {
+  .dl-pegs { grid-template-columns: 86px minmax(0, 1fr); }
+  .dl-pegs > .dl-ks { grid-column: 2; }
+}
+@container pulse (width < 480px) {
+  .dl-holes { grid-template-columns: repeat(4, 44px); }
+  .dl-pegs > .dl-ks { grid-column: 1 / -1; }
+}
+@container pulse (width < 288px) {
+  .dl-pegs { grid-template-columns: minmax(0, 1fr); }
+}
+.dl-bar-direction { font: 600 12px var(--sans); }
 .dl-hole { width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--r); box-shadow: var(--lift); border-radius: 50%; background: var(--up); cursor: pointer; }
 .dl-hole:hover { background: var(--rec); } .dl-hole.on { background: var(--dl); } .dl-hole.at { outline: 2px solid var(--ink); outline-offset: 1px; }
 .is-machine > :not(.dl-plate) { filter: grayscale(1); }
 
 .dl-mod { display: flex; flex-direction: column; gap: 4px; padding: 5px 8px 7px; background: var(--pl-well); border-radius: var(--r); min-width: 0; } .dl-mod-t { font: 600 12px var(--sans); } .dl-mod .dl-ks { flex: 1; justify-content: space-around; }
+.dl-clock { flex: 0 1 auto; width: fit-content; }
+.dl-gears { align-items: flex-end; font: 600 12px var(--sans); }
+.dl-gears label { display: grid; gap: 3px; }
+.dl-per { line-height: 44px; }
+.dl-period { flex: 1 0 100%; width: 0; min-width: 100%; font-weight: 400; }
+.dl-tile-number, .dl .dl-connect { display: none; }
+.dl-clock [role=radio], .dl-gears select, .dl-pulse .p-btn, .dl-hole, .dl-lfo-row .hw-ctl, .dl-pulse .hw-ctl { min-width:44px; min-height:44px; }
+.dl-gears select { padding:0 6px; }
+.dl-tied { padding:4px 7px; border-radius:var(--r); background:var(--rec); color:#111; font:600 13px var(--sans); }
+@media (max-width:640px) {
+  .dl-rack { top: 0; padding: 0; border: 0; }
+  .dl .dl-tiles { gap: 0 4px; }
+  .dl .dl-lfo { height: 44px; border: 0; box-shadow: inset 0 0 0 1px var(--ink); }
+  .dl .dl-lfo.on { outline-offset: -2px; }
+  .dl .dl-jack { display: none; }
+  .dl .dl-lfo-face { position: relative; padding: 2px; }
+  .dl-tile-number { display: block; position: absolute; top: 2px; left: 2px; padding: 1px 3px; background: var(--rec); color: #111; font: 600 12px var(--sans); }
+  .dl-lfo.used .dl-tile-number { background: var(--pl-ink); color: #fff; }
+  .dl .dl-connect { display: inline-flex; min-height: 44px; margin-top: 4px; }
+  .dl-lfo-row .dl-amt, .dl-pulse .dl-amt { min-width:44px; min-height:44px; }
+  .dl .dl-gears { gap:4px; }
+}
 .dl-wave { position:relative; --grip:#ffb800; --rim:#111; }
 .dl-wave .dl-lfo-big { width:100%; }
 .dl-wave .hw-plot { height:58px; top:2px; }
