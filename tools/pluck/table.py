@@ -64,8 +64,10 @@ def guitars():
     open(path, 'w').write('\n'.join(out) + '\n' + was[a:])
 
 
-SKLEN = dict(hz=64, loss=64, dead=3, rise=16, fast=16, slow=16, slowDb=16, fc=3, lev=3)
+SKLEN = dict(hz=64, loss=64, dead=3, ph=64, rise=16, fast=16, slow=16, slowDb=16, fc=3, lev=3)
 SKORD = ['key', 'nMode', 'nStroke', 'hz', 'loss', 'g', 'dead', 'band', 'rise', 'fast', 'slow', 'slowDb', 'fc', 'lev', 'tilt', 'glide', 'wire', 'grains', 'gain', 'contact']
+
+SKMORE = ['ph', 'wander', 'vary', 'varyLoss', 'varyCents', 'top', 'glideMs']  # (what differs from stroke to stroke: written where a fit has it)
 
 
 def skins(only=()):  # (only: these rows alone are written again)
@@ -83,12 +85,13 @@ def skins(only=()):  # (only: these rows alone are written again)
         if only and names.get(i) not in only and i < len(at) - 1: out += kept(i); continue  # (as it stands, whether or not its fit is here)
         if r is None: out.append('    {}, // %d: not fitted' % i); continue
         name, j = r; p = settle(name, j['prof']); p.setdefault('contact', [0]); out.append('    { "%s", // %d: %s' % (name.upper(), i, j.get('note') or '%d strokes fitted, %d held out' % tuple(j['strokes']))); line = '     '
-        for k in SKORD:
+        ord = SKORD + (SKMORE if 'ph' in p else [])
+        for k in ord:
             if k in ('g', 'band'):
                 w = len(p[k]) // 3; s = '{ ' + ', '.join(arr(p[k][a * w:a * w + w], w) for a in range(3)) + ' }'
             elif k in SKLEN: s = arr(p[k], SKLEN[k])
             else: s = num(p[k][0], 'strings' if k in ('nMode', 'nStroke') else '')
-            line += ' ' + s + (',' if k != SKORD[-1] else ' },')
+            line += ' ' + s + (',' if k != ord[-1] else ' },')
             if len(line) > 150: out.append(line); line = '     '
         out.append(line)
     out.append('};'); open(path, 'w').write('\n'.join(out) + '\n')

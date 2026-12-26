@@ -264,6 +264,13 @@ add_executable(s88wild tools/wild/play.cpp) # WILD's models by themselves (docs/
 target_link_libraries(s88wild PRIVATE s88_engine)
 add_test(NAME s88wild COMMAND s88wild fuzz 60)
 add_test(NAME s88hand COMMAND s88wild HAND fuzz 60) # (docs/HANDS.md)
+add_executable(s88tabla tests/s88tabla.cpp) # (a pair of drums: what one stroke takes from another)
+target_link_libraries(s88tabla PRIVATE s88_engine)
+add_test(NAME s88tabla COMMAND s88tabla)
+add_executable(s88skinread tests/s88skinread.cpp src/stellate88/Struck.cpp) # (the numbers of a drum, read from a file by the tools that fit it)
+target_compile_definitions(s88skinread PRIVATE GUITAR_FIT)
+target_link_libraries(s88skinread PRIVATE s88_engine)
+add_test(NAME s88skinread COMMAND s88skinread)
 add_executable(s88wildunits tests/s88wildunits.cpp) # WILD's units, joined to things
 target_link_libraries(s88wildunits PRIVATE s88_engine)
 add_test(NAME s88wildunits COMMAND s88wildunits)

@@ -6,7 +6,7 @@ import numpy as np
 
 REF = os.environ.get('STELLATE_REF', os.path.expanduser('~/dev/stellate-ref'))
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
-CACHE = os.path.join(ROOT, 'build/lab/cache')
+CACHE = os.path.join(REF, 'fit-cache/pluck')  # (decoded recordings stay with the recordings, never in a checkout)
 SR = 48000
 NAMES = dict(c=0, d=2, e=4, f=5, g=7, a=9, b=11)
 

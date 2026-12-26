@@ -236,8 +236,23 @@ RackLook* Engine::looksAt(const Voice& v, int op) const {
 }
 
 void Engine::hears(kind::Ctl& c, const Voice& v) const {
-    c.voice = v.pad >= 0 ? v.pad : v.layer >= 0 ? 0 : std::clamp(int(&v - &voices[0]) - v.t * numVoices, 0, numVoices - 1);
+    c.voice = v.pad >= 0 ? v.pad : v.layer >= 0 ? 0 : v.slot;
     c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played;
+}
+
+// One player has one pair of drums: an operator of one sound (every pad of a kit that has its tabla there), or of one MANGLE
+// layer of it. A track keeps eight pairs; the one longest unused gives way.
+kind::Laid* Engine::drumsOf(const Voice& v, int op, uint64_t now) {
+    if (v.t < 0 || v.t >= numTracks) return nullptr;
+    const int key = (v.snd * (maxLayers + 1) + v.layer + 1) * numOps + op;
+    kind::Laid* at = nullptr;
+    for (auto& l : trk[size_t(v.t)].laid) {
+        if (l.key == key) { at = &l; break; }
+        if (at == nullptr || l.used < at->used) at = &l;
+    }
+    if (at->key != key) { at->clear(); at->key = key; }
+    at->used = now + 1;
+    return at;
 }
 
 void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now) {
@@ -275,6 +290,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
         articulate(c,o,rt.lane);
     }
     spread(c, o, unisonOf(o), 0);
+    if (o.type == OP_HAND) c.laid = drumsOf(v, int(&s - v.ops), now);
     if (v.layer < 0 && !c.drum && c.track >= 0) { c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops]; c.hand->taken = false; }
     kind::noteOn(s.kind, s.pl.buf, c);
     // (the bow was moving already: the note is as loud as the one it left)
