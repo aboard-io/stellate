@@ -159,9 +159,9 @@ played: {repeats: {all: "varied", drums: "exact"}, accents: "offbeat", room: "an
 | `dynamics` | `level`, `gentle`, `shaped`, `wide`: how far the loudness moves with the beat, the phrase and the line |
 | `accents` | `first`, `backbeat`, `offbeat`, `swing`, `even`: where it leans |
 | `strums` | `block`, `strummed`, `rolled`, `hands`, `section`: how the notes of a chord are struck. Left out, the instrument says |
-| `room` | `none`, `leaves`, `answers`: whether an accompaniment thins out while the tune moves, and replies where it rests |
+| `room` | `none`, `leaves`, `answers`: whether an accompaniment steps back while the tune moves, and replies where it rests |
 
-Left out, the genre's `style` says (`KINDS` in `ui/generators/played.js`). The first time a figure is heard it is as written. The change is one a player makes: a ghost note, a stroke left out, another inversion, a push, a step into the next chord. The same seed makes the same ones, and they are notes of the song like any other.
+Left out, the genre's `style` says (`KINDS` in `ui/generators/played.js`). The first time a figure is heard it is as written. The change is one a player makes: a ghost note, a stroke only brushed, another inversion, a push, a step into the next chord. The same seed makes the same ones, and they are notes of the song like any other.
 
 **What stays exact, and why:**
 
@@ -170,13 +170,14 @@ Left out, the genre's `style` says (`KINDS` in `ui/generators/played.js`). The f
 | Techno, trance, house and break drums and bass; robot pop, the Berlin school, chip music | A sequencer plays them, and that is the sound |
 | Minimalism | The piece is the figure and how it slowly changes |
 | Gamelan, gong kebyar, mbira's rattle, Ewe bells, candombe's drums, and every genre that interlocks | A part fits into the gaps of another: move one note and both are lost |
+| A drone: a tanpura, sympathetic strings, any player in the `drone` seat | It is there to be the same |
 | Any bell, clave, gong, clap, shaker or `timeline` | The others find their place by it |
 | Gagaku and yayue | The part is fixed, and handed down |
 | Chorales, fugues, motets, serial music, studies | Every note is the composer's. Only the loudness is the player's |
 | `written` lines, `loop`, refrains | The genre wrote them out |
 | Hip-hop and trap drums and bass | The loop is the instrument |
 
-A written pattern for a hand drum keeps every stroke, and may gain light ones between.
+A written pattern for a hand drum keeps every stroke, and may gain light ones between. A strumming hand keeps going: a stroke may be lighter, never missing. A section of players (strings, brass, reeds) reads its part, so it adds nothing but another inversion or a longer chord.
 
 ### Inside the instrument
 

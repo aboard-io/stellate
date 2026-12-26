@@ -3822,10 +3822,10 @@ B.build = (song, o) => {
   turning.play(dialled(res.bars, reach(g)), dials);
   for (const m of want) E.calling(res.bars[m] || [], form.secs, SEATED4[m]);
   // what each player's hand does with it, the tune first, so that the others hear it as it is played (generators/played.js)
-  const Hands = generators().played, bpm = (o.bpm != null && Number.isFinite(Number(o.bpm))) ? clamp(Math.round(Number(o.bpm)), 48, 210) : B.bpmOf(g, seed), record = g.style || styleOfG(g), by = (/** @type {string} */ seat, /** @type {string} */ sound) => Hands.hands(g.played, record, seat, sound);
+  const Hands = generators().played, bpm = (o.bpm != null && Number.isFinite(Number(o.bpm))) ? clamp(Math.round(Number(o.bpm)), 48, 210) : B.bpmOf(g, seed), record = g.style || styleOfG(g), by = (/** @type {string} */ seat, /** @type {string} */ sound, /** @type {string} */ who = '') => Hands.hands(g.played, record, seat, sound, who);
   if (!ch) for (const m of [3, 2, 1, 0]) if (want.includes(m) && res.bars[m]) {
     const sound = B.soundFor(g, m).replace('PATCH:', ''), taken = (g.extras || []).some(x => ['answers', 'refrain'].includes(x.plays || '')) || !!g.turns || !!g.practice || (dials.answers || 0) > 20;
-    Hands.play(res.bars[m], handed88(g, K, form, H, { seat: SEATED4[m], m, sound, seed, bpm, range: reach(g)(m), tune: res.bars[3] || [], line: m === 3, poly: gx.flags.has('HARM'), fixed: keeps88(g, m), reply: m === 2 && !taken && !isPad(sound) && !DRIVEN(gx.amp) }), by(SEATED4[m], sound));
+    Hands.play(res.bars[m], handed88(g, K, form, H, { seat: SEATED4[m], m, sound, seed, bpm, range: reach(g)(m), tune: res.bars[3] || [], line: m === 3, poly: gx.flags.has('HARM'), fixed: keeps88(g, m), reply: m === 2 && !taken && !isPad(sound) && !DRIVEN(gx.amp) }), by(SEATED4[m], sound, g.who?.[m - 1]));
   }
   if (ch) ch.lyrics = res.bars.map(rows => rows.flat().map(x => x.tok).filter(Boolean).join(' '));
   // (whose tune it is where the lead rests: the keys, in a solo of their own)
@@ -3925,7 +3925,7 @@ B.build = (song, o) => {
     // (his hand: a bell, a clave and a line written out are kept to the letter, and so is a tune another player leads)
     const kept = way ? ['timeline', 'clave', 'bells', 'gongs', 'as written'].includes(way) || !!player.written : false, chordal = m === 2 && !['unison', 'skeleton', 'running', 'fifths', 'held'].includes(way), told = player.sound || B.soundFor(pg, m).replace('PATCH:', '');
     // (a hand drum whose figure is written keeps every stroke of it, and adds the light ones between: a bell or a cycle adds nothing)
-    const skin = !m && !!player.pattern && !player.plays && !keeps && g.practice !== 'INTERLOCK' && /hand drum|world kit|samba|salsa|tabla|dhol/i.test(told) && !/bell|clave|gong|agogo|cascara|shaker|maraca|cabasa|guiro|tambourine|clap|block|cymbal|taal|tala/i.test(player.name + ' ' + (player.who || '')), manner = by(seatName, told);
+    const skin = !m && !!player.pattern && !player.plays && !keeps && g.practice !== 'INTERLOCK' && /hand drum|world kit|samba|salsa|tabla|dhol/i.test(told) && !/bell|clave|gong|agogo|cascara|shaker|maraca|cabasa|guiro|tambourine|clap|block|cymbal|taal|tala/i.test(player.name + ' ' + (player.who || '')), manner = by(seatName, told, player.who || player.name);
     if (skin && manner.repeats !== 'exact') manner.repeats = 'close';
     if (m === 2 || m === 3 || (!m && (skin || !kept && !player.pattern)))
       Hands.play(music.bars[m], handed88(g, K, form, H, { seat: seatName, m, sound: told, seed: sd, bpm, range: reach(pg)(m), tune: res.bars[3] || [], line: !!m && !chordal, fixed: kept && !skin || !!player.loop || way === 'stabs' && m === 3, reply: false, ...(skin ? { keep: true } : {}) }), manner);
