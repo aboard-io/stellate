@@ -10,7 +10,7 @@ const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops,
 const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_lanes', VKEY = 's88_daw_video', GREY = '#4d5358';
 
 window.S88DawRows = g => {
-const { U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card } = g;
+const { U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, wideOf } = g;
 let on = { chords: true, trans: false, feel: false, tempo: false, video: false }; try { on = { ...on, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { /* (none kept) */ }
 let mv = null; const moves = () => mv || (mv = window.S88DawMoves({ ...g, X: api }));
 const show = (id, v = !on[id]) => { on[id] = v; try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) { /* (not kept) */ } paint(); };
@@ -84,14 +84,14 @@ function chordRow(W, ppb) {
   // (too narrow for a chord at a time: a block for each run of parts on the same chords, naming as many as fit)
   const beats = s.progs.flatMap(p => p.chords.map(c => c.beats || 4)), one = Math.min(...beats, 4) / 4 * ppb;
   if (one < 26) { const go = k => { U.k = k; U.tab = 'chords'; U.shut = false; paint(); }; for (let k = 0; k < s.sections.length;) { const id = (sceneAt(k) || {}).prog, k0 = k; let b = 0; while (k < s.sections.length && (sceneAt(k) || {}).prog === id) b += secBars(s.sections[k++]);
-    const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName); let words = ''; for (const n of names) { if ((words + n).length * 7.4 + 14 > w) { words += words ? '\u2026' : ''; break; } words += (words ? '   ' : '') + n; }
+    const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName), words = window.S88MusicLabels.wholeIn(names, x => wideOf(x, 13) + 14 <= w);
     row.append(h('button', { type: 'button', class: 'chd many', 'data-k': 'ch' + k0, 'aria-label': msg('rows-chords-list', { chords: names.join(', ') }), title: names.join('  '), style: { left: secStart(k0) * ppb + 1 + 'px', width: w + 'px' }, onclick: () => go(k0) }, words)); }
     return { id: 'chords', h: 28, head: name(msg('rows-chords')), row }; }
   for (const { k, c, at, long } of chordsAlong()) {
     const w = long * ppb, nm = chordName(c), first = at === secStart(k);
     row.append(h('button', { type: 'button', class: 'chd', 'aria-label': msg('rows-in', { name: nm, part: secName(k) }), title: nm,
       tabindex: first ? 0 : -1, style: { left: at * ppb + 1 + 'px', width: Math.max(3, w - 2) + 'px', '--c': hueOf(c) },
-      onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, w >= nm.length * 7 + 4 ? nm : ''));
+      onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, wideOf(nm, 13) + 8 <= w ? nm : ''));
   }
   return { id: 'chords', h: 28, head: name(msg('rows-chords')), row };
 }

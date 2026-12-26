@@ -5972,6 +5972,11 @@ dock-open = Open
 dock-smaller = Under the song
 dock-tracks = Tracks
 dock-whole = Fill the window
+mixer-add-group = Add a group
+mixer-all-channels = All channels
+mixer-more = More for the mixer
+mixer-output = Output
+mixer-open-channel = { $name }, open its channel
 mixer-add-effect-to = Add an effect to { $name }
 # A clip of the song, taken along by the mouse or a finger: the bar it comes to, and its beat (5.3)
 hands-bar = Bar { $at }
@@ -6027,7 +6032,6 @@ track-return = Return
 track-silent = Silent
 track-volume = Volume
 track-volume-of = Volume of { $name }
-track-whole-song = Whole song
 
 ## Snap
 

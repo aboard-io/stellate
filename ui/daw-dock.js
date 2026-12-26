@@ -20,9 +20,9 @@ function now() {
 /** whose the open things are: the clip, the track, or nothing where they are the whole song's */
 function whose(tab) {
   const s = song(), t = U.t, tr = s.tracks[t];
-  if (!tr || tab === 'mixer' || !tab) return null;
+  if (!tr || !tab) return null;
   const sound = { sign: SI.of(tr).id, c: g.color(t) }, name = g.nice(tr.name);
-  if (tab === 'devices') return U.bus ? { sign: 'mixer', c: '#555a60', name: g.busName(U.bus) } : { ...sound, name };
+  if (tab !== 'clip') return U.bus ? { sign: 'mixer', c: '#555a60', name: g.busName(U.bus) } : { ...sound, name };
   if (U.tab === 'chords') return { sign: 'keys', c: '#555a60', name: msg('tabs-chords'), of: g.secName(U.k) };
   const p = tr.patterns?.[g.patAt(U.k, t)];
   return { ...sound, name: tr.mode === 4 || !p ? name : g.nice(p.name), of: tr.mode === 4 || !p ? '' : name + ', ' + g.secName(U.k) };
@@ -34,7 +34,7 @@ function go(tab) {
 }
 function draw(el) {
   const tab = now(), phone = page.isPhone(), it = whose(tab), whole = page.isWhole();
-  const key = [W.S88L10n.lang(), tab, phone, whole, JSON.stringify(it)].join('|');
+  const key = [W.S88L10n.lang(), tab, tab === 'mixer' && g.MX?.says(), phone, whole, JSON.stringify(it)].join('|');
   if (el.dataset.is === key) return;
   const had = el.contains(document.activeElement) && document.activeElement.dataset.k;
   el.dataset.is = key;
@@ -49,6 +49,7 @@ function draw(el) {
   el.replaceChildren(tabs, ...(phone ? [] : [
     it ? h('span', { class: 'dkof', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 16)), h('b', null, it.name), it.of && h('small', null, it.of)) : '',
     h('span', { class: 'sp' }),
+    tab === 'mixer' && g.MX ? h('span', { class: 'dktools' }, g.MX.tools()) : '',
     tab ? tool('dock.whole', whole ? msg('dock-smaller') : msg('dock-whole'), 'whole', page.whole, whole) : '',
     tool('dock.shut', tab ? msg('dock-close') : msg('dock-open'), tab ? 'down' : 'up', () => tab ? page.close() : go('clip')),
   ]));
