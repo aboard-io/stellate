@@ -2069,7 +2069,12 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             }
             rt.nextX = -1;
             break;
-        case ev::OFF: if (e.layer >= 0) noteOffLayer(e.t, e.layer, e.note, e.vel); else noteOff(e.t, e.note, e.vel); break; // (vel: its release velocity)
+        case ev::OFF: // (vel: its release velocity)
+            if (e.layer >= 0) { noteOffLayer(e.t, e.layer, e.note, e.vel); break; }
+            rt.nextPos = e.pos; // (a finger lifted off a written note is a gesture too: back to the note under it)
+            noteOff(e.t, e.note, e.vel);
+            rt.nextPos = -1;
+            break;
         case ev::HR: hardRestart(e.t, e.layer); break;
         case ev::STEP:
             rt.playStep = e.pat >= 0 ? e.local : -1;

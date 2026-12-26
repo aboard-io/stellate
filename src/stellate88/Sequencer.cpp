@@ -228,6 +228,23 @@ void Engine::launchScene(int i, const int8_t* pats, int setMask, int mutesBefore
     sceneAt = at;
 }
 
+// The take is over: PLAY, STOP, a jump, a host's loop, another song. What the transport let go rings out, and belongs to it: no note
+// that begins goes on with its breath, slides from it, or is plucked on its string. The players put their hands back where they
+// start: a first note comes from nowhere. (Not a track where a key is still down: somebody is playing it across the join.)
+void Engine::endTake() {
+    for (auto& v : voices) if (v.on && !v.held) v.over = true;
+    for (int t = 0; t < numTracks; ++t) {
+        TrackRt& rt = trk[size_t(t)];
+        rt.lastPitch = -1; rt.lastStartAt = 0; rt.lastVoice = -1; rt.accRun = 0; rt.lastAccentAge = 0;
+        rt.moved = false; rt.movedAt = 0; rt.moveSince = 0;
+        const auto mine = voices.begin() + t * numVoices;
+        if (std::any_of(mine, mine + numVoices, [](const Voice& v) { return v.on && v.held; })) continue;
+        if (rt.performer.sound >= 0) rt.before = rt.performer; // (what still rings is as it was let go)
+        rt.performer = {};
+        for (auto& h : rt.bowHand) h = {};
+    }
+}
+
 // a performance begins, by PLAY or by a host's: the dice, the clocks and what the players remember are as they are at every start
 void Engine::freshTake() {
     seedStreams(cur->song.seed); // a song replays the same each time
@@ -236,14 +253,10 @@ void Engine::freshTake() {
     for (bool& h : insHush) h = false; // (the designs heard again)
     groupHush = false;
     for (auto& v : voices) if (!v.on) v.age = 0; // (and its notes find the voices in the same order as the first time)
-    // (the notes numbered from one again, if none is still sounding: a held note's small drift is drawn off its number)
-    if (std::none_of(voices.begin(), voices.end(), [](const Voice& v) { return v.on; })) {
-        ageCount = 0;
-        for (auto& rt : trk) { rt.newestAge = 0; rt.performer = {}; for (auto& h : rt.bowHand) h = {}; }
-    }
-    for (auto& rt : trk) { // the performance's memory across notes, fresh: no glide from the last take's last note
-        rt.lastPitch = -1; rt.lastStartAt = 0; rt.lastVoice = -1; rt.accRun = 0; rt.lastAccentAge = 0;
-        rt.moves = 0; rt.movedAt = 0; rt.starts = 0; rt.performer = {};
+    noteCount = 0;
+    endTake();
+    for (auto& rt : trk) { // and what is counted since PLAY
+        rt.moves = 0; rt.starts = 0;
         rt.haveVowel = false; rt.nSung = 0; rt.word = 0; rt.songWord = -1;
         for (double& f : rt.lastFollow) f = -1;
         for (auto& r : rt.rr) for (int& x : r) x = 0;
@@ -274,6 +287,7 @@ void Engine::stop() {
     if (!playing) return;
     playing = false;
     allOffSoft();
+    endTake();
     freeForm.reset();
     numPending = 0;
     for (auto& rt : trk) {
@@ -301,6 +315,7 @@ void Engine::relocate(double pos) {
     warpSeat = true; // (a place given: on a curve, the whole sample playing up to it reaches)
     const Song& S = cur->song;
     if (numPending > 0 || pos != 0) allOffSoft();
+    endTake();
     {
         FreeMidiEvent dummy[64];
         (void)freeForm.flushActiveNotes(dummy, 64);
@@ -320,7 +335,6 @@ void Engine::relocate(double pos) {
         rt.pass = mode == 1 ? 0 : int(rt.k / len);
         if (rt.queued >= 0) rt.queuedAt = nextBar;
         if (rt.muteHold >= 0) schedule(nextBar, ev::MUTE, t, 0, 0); // a scene still waiting: at the new bar
-        rt.performer = {}; // (a jump: another breath, and no hand on the strings that still ring from there)
         rt.barK0 = -1;
         rt.carry.clear(); for (auto& R : rt.lay) { R.carry.clear(); R.barK0 = -1; }
         if (mode == 1 && !tr.sounds.empty()) { // (the sound the section there plays: live notes play it too)

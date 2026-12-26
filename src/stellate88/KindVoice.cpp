@@ -397,7 +397,11 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.vel = vel;
     hears(c, v);
     c.seed = seed;
-    if (v.t >= 0 && v.t < numTracks) c.who = diceAt(v.t, trk[size_t(v.t)].starts, 0x6E57u + uint32_t(note)) | 1u;
+    if (v.t >= 0 && v.t < numTracks) {
+        // (two operators, or two pads, struck by one note are two players: alike they would add up as one twice as loud)
+        const uint32_t which = uint32_t(&s - v.ops) + 4 * uint32_t(v.pad + 1);
+        c.who = diceAt(v.t, trk[size_t(v.t)].starts, 0x6E57u + uint32_t(note) + 128 * which) | 1u;
+    }
     c.soft = v.t >= 0 && v.t < numTracks ? trk[size_t(v.t)].soft : 0.f; // (THE PEDALS: the soft pedal as the note starts)
     c.pos = kind::clip(o.pos / 127, 0, 1);
     c.posY = kind::clip(o.posY / 127, 0, 1);
@@ -444,7 +448,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.note = v.note;
     c.vel = v.vel;
     hears(c, v);
-    c.seed = uint32_t(v.age * 2654435761u + 1);
+    c.seed = uint32_t(v.number * 2654435761u + 1);
     c.pos = pos;
     c.posY = posY;
     c.posZ = posZ;
@@ -456,12 +460,13 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
-        perform(c,o,rt.performer,v.gesture,patchOf(v),rt.lane);
+        perform(c,o,v.over ? rt.before : rt.performer,v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
     }
     spread(c, o, nu, det);
-    // (a note that was taken away and is fading is no longer in anyone's hands: it left a cuica's thumb where it had been)
-    if (v.layer < 0 && !c.drum && c.track >= 0 && v.fadeStep <= 0) c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops];
+    // (a note that was taken away and is fading, or that a take which is over left ringing, is no longer in anyone's hands: it left
+    // a cuica's thumb where it had been)
+    if (v.layer < 0 && !c.drum && c.track >= 0 && v.fadeStep <= 0 && !v.over) c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops];
     s.kind.shelf(c);
     kind::control(s.kind, s.pl.buf, c);
 }

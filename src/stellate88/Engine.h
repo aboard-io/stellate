@@ -519,6 +519,8 @@ private:
     bool handMuted(int t) const;     // this track's notes are not to sound (its MUTE, another's SOLO)
     void quietHands();
     void letGo(int t);               // every key it holds on the instrument comes up
+    bool playersOn(int t) const;
+    int timesDown(int t, int note) const;
     bool sharesKeys(int t, int lay) const;
     int handOn(int s, int lay, int note, int vel, int flags, int snd, int u, int ut, int lead);
     void handOff(int s, int lay, int note, int rvel);
@@ -773,6 +775,7 @@ private:
     double before16(double pos, double secs) const; // how many sixteenths before pos so many seconds are
     // each track's own random stream (2026-12-09): one track's notes or sound never move another's draws
     uint32_t rnd(int t);
+    uint32_t throwOf(Voice& v); // a sounding voice's own: the track's dice, unless its take is over (they are the new one's now)
     void seedStreams(uint32_t songSeed); // the streams from the song seed (made, and at PLAY)
     float frand(int t) { return float(rnd(t) >> 8) / float(1 << 24); }      // 0..1
     float srand(int t) { return frand(t) * 2 - 1; }                         // -1..1
@@ -800,7 +803,8 @@ private:
     float guitarWas[4096] = {}; // a guitar string as it stood when it was plucked again (Engine.cpp noteOn)
     std::vector<NoteExpr> voiceExprs; // each voice's note's curves (Mpe.h)
     std::vector<std::unique_ptr<Patch>> voicePatches; // each voice's moved copy of its patch (Dests.h)
-    uint64_t ageCount = 0;
+    uint64_t ageCount = 0;  // (one more with every note: which is the newer. It only goes up)
+    uint64_t noteCount = 0; // and the notes since PLAY (Voice::number)
     uint32_t seeds[numTracks] = {}; // rnd(t)'s streams, each from the track's number (Engine())
     double bpm = 120;
     double bpmGoal = 120, bpmRate = 0; // a tempo change while playing: the goal, and the glide toward it (BPM a sample)
@@ -965,6 +969,7 @@ private:
     uint64_t sampleClock = 0;
     uint32_t diceAt(int t, uint32_t count, uint32_t salt) const; // (Synth.cpp: a gesture's, by its place in the song)
     void freshTake(); // (Sequencer.cpp: a performance begins, here or in a host)
+    void endTake();   // and one ends: nothing that begins goes on from it (Sequencer.cpp)
     uint64_t cardOrigin = 0; // the sample PLAY was pressed on: the voice cards' slow drift runs from it (a song replays the same)
     int blockPos = 0;      // the sample in the block being handled (MIDI, events)
     double free16 = 0;     // the step clock while the transport is stopped (live ARPs, inserts)
