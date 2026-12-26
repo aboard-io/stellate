@@ -187,19 +187,16 @@ function mount(el, host) {
   for (const [i, key] of ['flutter', 'appetite', 'fray', 'mending', 'mix'].entries()) {
     const name = msg(NAMES[key]);
     const about = msg(HELP[key]);
-    const label = h('span', { 'aria-hidden': 'true' });
     const format = value => root.S88Units.percent(value);
-    const slider = P.slider({
+    const slider = P.range({
       id: key, label: name, about, format, min: 0, max: 100, step: 1,
       def: defaults.p[i] ?? defaults.mix,
       set: (value, drag) => run('moth.set', { key, value }, 'moth.' + t + key + drag),
     });
     slider.setAttribute('aria-description', about);
-    slider.append(label);
     slider.show = slot => {
       const v = key === 'mix' ? slot.mix : slot.p[i] ?? defaults.p[i];
       slider.sees(v);
-      write(label, msg('moth-amount', { name, value: format(v) }));
     };
     controls[key] = slider;
   }
@@ -233,7 +230,7 @@ function mount(el, host) {
     if (run('insert.bypass', { slot }))
       say(msg(off ? 'moth-read-enable' : 'moth-read-bypass'));
   });
-  const extra = h('div', { class: 'mt-extra', id: 'mt-extra' },
+  const extra = h('div', { class: 'rg-lines rg-more', id: 'mt-extra' },
     controls.fray, controls.mending, place, presets, bypass);
   const more = button('more', [msg('moth-more'), P.icon('down', 14)], () => {
     more.setAttribute('aria-expanded', String(extra.classList.toggle('open')));
@@ -243,9 +240,9 @@ function mount(el, host) {
   const use = button('use', msg('moth-use'), () => {
     if (run('moth.use')) say(msg('moth-read-enable'));
   });
-  const bar = h('div', { class: 'mt-bar' },
-    use, controls.flutter, controls.appetite, controls.mix, more, extra, note);
-  const box = h('section', { class: 'pl mt' }, P.defs(), bar, lamp, account, speech);
+  const bar = h('div', { class: 'rg-lines mt-bar' },
+    use, controls.flutter, controls.appetite, controls.mix, more, extra);
+  const box = h('section', { class: 'pl mt' }, P.defs(), bar, note, lamp, account, speech);
   el.replaceChildren(box);
   const observer = new ResizeObserver(([entry]) => {
     const { width, height } = entry.contentRect;

@@ -20,7 +20,7 @@ const control = (/** @type {any} */ c, /** @type {any} */ o) => {
   let mine = -1; for (const k of ['pointerdown', 'keydown', 'wheel']) f.addEventListener(k, () => { mine = c.U.room.step; }, { capture: true, passive: true });
   root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ v) => { if (mine === c.U.room.step) o.set(v); }, format: o.txt });
   // (told by what it shows, not by what it was last told: a hand may have moved it since, just before it was hidden)
-  f.tell = () => { const s = spec(); if (!f.classList.contains('is-dragging') && (Number(f.getAttribute('aria-valuenow')) !== s.val || f.getAttribute('aria-valuetext') !== s.txt)) f.updateInfoSpec(s); };
+  f.tell = () => f.updateInfoSpec(spec());
   return f;
 };
 /** the browser starts sound at a touch, and the touches here are on this page, not the instrument's hidden one */
@@ -49,7 +49,7 @@ views.dj = c => {
     const parts = /** @type {Record<string, any>} */ ({ play, nudge, pitch: slide({ name: 'Pitch', lo: -8, hi: 8, step: 0.05, get: () => dj.deck(k).pitch, set: (/** @type {number} */ v) => ex('dj.pitch', { deck: k, value: v }), txt: pct }), hi: eq('hi', 'High'), mid: eq('mid', 'Mid'), low: eq('low', 'Low') });
     all.addEventListener('pointerdown', (/** @type {any} */ e) => { if (!U.room.finished) return; const r = all.getBoundingClientRect(); ex('dj.seek', { deck: k, at: clamp((e.clientX - r.left) / r.width, 0, 1) }); });
     all.addEventListener('keydown', (/** @type {any} */ e) => { const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 8, PageDown: -8 }[e.key]; if (!by || !U.room.finished) return; e.preventDefault(); e.stopPropagation(); const d = dj.deck(k), n = d.secs * d.bpm / 240; ex('dj.seek', { deck: k, at: clamp((d.beat / 4 + by) / n, 0, 0.999) }); });
-    const el = h('section.ld-deck', { 'aria-label': msg('lesson-decks-deck', { deck: AB[k] }), style: '--ld: var(--' + DECK[k] + ')' }, h('div.ld-deck-top', null, h('b.ld-letter', null, AB[k]), name, where, tempo), all, h('div.ld-hands', null, parts.play, parts.nudge), h('div.ld-slides', null, parts.pitch, parts.hi, parts.mid, parts.low));
+    const el = h('section.ld-deck', { 'aria-label': msg('lesson-decks-deck', { deck: AB[k] }), style: '--ld: var(--' + DECK[k] + ')' }, h('div.ld-deck-top', null, h('b.ld-letter', null, AB[k]), name, where, tempo), all, h('div.ld-hands', null, parts.play, parts.nudge), h('div.ld-slides.rg-lines.fill', null, parts.pitch, parts.hi, parts.mid, parts.low));
     return { k, el, name, tempo, where, all, parts };
   });
   const xf = control(c, { name: 'Crossfader', lo: 0, hi: 100, get: () => dj.xf(), set: (/** @type {number} */ v) => ex('dj.xfade', { value: v }), txt: (/** @type {number} */ v) => v <= 0 ? 'A only' : v >= 100 ? 'B only' : v === 50 ? 'both' : Math.round(v) + '% B', opts: { size: 'lg', name: 'Crossfader, from A to B' } });
@@ -232,7 +232,7 @@ views.tape = c => {
   const wear = control(c, { name: 'Wear', lo: 0, hi: 1, step: 0.01, get: () => T.state().wear, set: (/** @type {number} */ v) => ex('tape.wear', { value: v }), txt: pc });
   const reverse = kit.button(msg('lesson-decks-reverse'), () => ex('tape.reverse'), { icon: 'clipReverse', pressed: false }), record = kit.button(msg('lesson-decks-record-a-pass'), () => ex('tape.record'), { icon: 'rec', title: msg('lesson-decks-the-tape-as-it-plays-now') });
   const parts = /** @type {Record<string, any>} */ ({ speed, gap, feedback, wear, reverse, record });
-  const acts = h('div.ld-hands', null, reverse, record), hands = h('div.ld-panel', null, h('div.ld-slides', null, speed, gap, feedback, wear), acts);
+  const acts = h('div.ld-hands', null, reverse, record), hands = h('div.ld-panel', null, h('div.ld-slides.rg-lines.fill', null, speed, gap, feedback, wear), acts);
 
   const drawDrift = (/** @type {any} */ d) => {
     const f = kit.fit(drift); if (!f) return; const { g, w, h: H } = f, st = T.state(), span = clamp(d.meet ? d.meet * 1.15 : 12, 6, 30), pps = w / span, len = [d.la, d.lb];
@@ -334,7 +334,7 @@ views.dnb = c => {
     for (let i = 0; i < n; ++i) { const s = s0 + i, x = sl[D.cell(ROLLING, s % pl)], sn = snares.includes(s); if (sn) { q.fillStyle = hue('red'); q.fillRect(i * cw + 0.5, 0, cw - 1, o.h); } if (x) { q.fillStyle = sn ? '#fff' : hue('ink'); q.fillText(x.name, (i + 0.5) * cw, o.h / 2); } }
   };
   /** the reese's knobs, in per cent of their travel, as the lesson counts them */
-  const knobs = h('div.ld-knobs', { role: 'group', 'aria-label': msg('lesson-decks-the-reese') }), turn = (spec.knobs || []).map((/** @type {any} */ b) => {
+  const knobs = h('div.ld-knobs.rg-lines', { role: 'group', 'aria-label': msg('lesson-decks-the-reese') }), turn = (spec.knobs || []).map((/** @type {any} */ b) => {
     const now = () => A.roomKnob(b.module, b.knob), at = () => { const k = now(); return k ? Math.round(A.roomTravel(b, k).at(k.value) * 100) : 0; };
     const f = control(c, { knob: true, name: b.label, lo: 0, hi: 100, def: at(), get: at, txt: (/** @type {number} */ v) => Math.round(v) + '%', opts: { size: 'lg', accent: 'var(--blue)' },
       set: (/** @type {number} */ v) => { const k = now(); if (!k) return; Object.assign(U.design, { tool: 5, prog: U.room.prog }); ex('design.param', { id: k.node, name: k.param, value: A.roomTravel(b, k).to(v / 100) }); } }); // (the design the commands turn: the reese's)

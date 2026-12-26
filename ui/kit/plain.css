@@ -79,7 +79,7 @@
 /* a low bar in a row that says its name and value itself */
 .rg.thin { height: calc(var(--mod) * 4); padding: 0 } .rg.bare > :is(b, output, .rg-pic) { display: none }
 /* standing: as wide as a line is high. While it is turned its value is said the right way up */
-.rg.up { flex-direction: column-reverse; justify-content: space-between; width: var(--unit); height: 100%; min-height: calc(var(--mod) * 20); padding: 0 0 calc(var(--mod) * 2); cursor: ns-resize; touch-action: pan-x }
+.rg.up { flex-direction: column-reverse; justify-content: space-between; width: var(--unit); height: 100%; min-height: calc(var(--mod) * 20); padding: calc(var(--mod) * 2) 0; cursor: ns-resize; touch-action: pan-x }
 .rg.up :is(b, output) { writing-mode: vertical-rl; transform: rotate(180deg) } .rg.up .rg-pic { display: grid; width: 100%; height: var(--cell) } .rg.up b { padding-inline: calc(var(--mod) * 2) 0 } .rg.up .rg-pic + b { padding-inline-start: 0 }
 .rg.up i { inset: auto 0 calc(min(var(--n), var(--mid)) * 100%) 0; width: auto; height: calc(max(var(--n) - var(--mid), var(--mid) - var(--n)) * 100%); background: linear-gradient(var(--c), var(--c)) right / var(--rail) 100% no-repeat, color-mix(in srgb, var(--c) 15%, transparent) }
 .rg.up u { left: auto; right: 0; bottom: clamp(calc(var(--mod) * .5), calc(var(--n) * 100% - var(--mod) * .25), calc(100% - var(--mod))); width: calc(var(--mod) * 1.5); height: calc(var(--mod) * .5); border-radius: 1px 0 0 1px }

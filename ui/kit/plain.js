@@ -120,7 +120,7 @@ function range(o) {
     const end = keep => { if (over) return; over = true; const n = keep ? (o.parse || number)(box.value) : NaN; root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags)); o.done && o.done(); } };
     for (const k of ['pointerdown', 'dblclick']) box.addEventListener(k, ev => ev.stopPropagation());
     box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { end(ev.key === 'Enter'); e.focus({ preventScroll: true }); } });
-    box.addEventListener('blur', () => end(true)); e.append(box); root.S88Plain.typing = box; box.focus(); if (first == null) box.select();
+    box.addEventListener('blur', () => end(true)); e.append(box); root.S88Plain.typing = box; box.focus(); if (first == null) box.select(); else box.setSelectionRange(first.length, first.length);
   };
   e.addEventListener('keydown', ev => { if (ev.target !== e || ev.metaKey || ev.ctrlKey || ev.altKey) return; const digit = /^[0-9.,-]$/.test(ev.key); if (digit || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); e.typed(digit ? ev.key : null); } });
   return e;

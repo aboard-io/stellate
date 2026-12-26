@@ -20,7 +20,7 @@ try {
   assert.ok((await lab()).print,'the print opened again'); assert.equal((await lab()).layers[0].marks.length,1);
   await c.scrollIntoViewIfNeeded(); const b2=await c.boundingBox(); await p.mouse.move(b2.x+50,b2.y+40); await p.mouse.down(); await p.mouse.move(b2.x+90,b2.y+90,{steps:5}); await p.mouse.up();
   assert.equal((await lab()).layers[0].marks.length,2); await p.evaluate(()=>window.S88Doc.undo()); assert.equal((await lab()).layers[0].marks.length,1,'one stroke, one step');
-  await p.getByLabel('Exposure',{exact:true}).nth(1).fill('20'); assert.equal((await lab()).layers[1].exposure,20); await p.evaluate(()=>window.S88Doc.undo()); assert.equal((await lab()).layers[1].exposure,55); assert.equal(await p.getByLabel('Exposure',{exact:true}).nth(1).inputValue(),'55','the page follows');
+  const exposure=p.getByRole('slider',{name:'Exposure',exact:true}).nth(1); await exposure.focus(); await p.keyboard.type('20'); await p.keyboard.press('Enter'); assert.equal((await lab()).layers[1].exposure,20); await p.evaluate(()=>window.S88Doc.undo()); assert.equal((await lab()).layers[1].exposure,55); assert.equal(await p.getByRole('slider',{name:'Exposure',exact:true}).nth(1).getAttribute('aria-valuenow'),'55','the page follows');
   await p.getByLabel('Print through').selectOption('multiply'); assert.equal((await lab()).blend,'multiply');
   await p.enter('lab:glitch');
   await p.getByText('Set incoming wipe').click();

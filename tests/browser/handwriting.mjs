@@ -31,10 +31,11 @@ async function at(width) {
     await p.mouse.up();
   }
   const fit = await p.evaluate(() => {
+    const least = matchMedia('(pointer: coarse)').matches ? 44 : 36; // (a line of the grid: docs/GRID.md)
     const board = document.querySelector('.hw-board').getBoundingClientRect();
     const all = [...document.querySelectorAll('.hw button, .hw select, .hw .rg')].map(e => e.getBoundingClientRect()).filter(r => r.width);
     return { wide: document.documentElement.scrollWidth <= innerWidth, tall: document.documentElement.scrollHeight <= innerHeight,
-      board: board.height / innerHeight, small: all.filter(r => r.width < 44 || r.height < 44).length,
+      board: board.height / innerHeight, small: all.filter(r => r.width < 44 || r.height < least).length,
       off: all.filter(r => r.right > innerWidth || r.bottom > innerHeight + 1).length };
   });
   assert(fit.wide && fit.tall && fit.board > .55 && !fit.small && !fit.off, JSON.stringify(fit));

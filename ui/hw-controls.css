@@ -53,7 +53,6 @@
 .hw-ctl.hw-sl-h .hw-sl-cap { top: calc(50% - var(--cap-w) / 2); width: var(--cap-l); height: var(--cap-w); left: calc(var(--p) * 100% - var(--cap-l) / 2); border-radius: 50%; }
 
 /* sliders or knobs that are read together: an envelope, a filter's bands */
-.hw-bank { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 14px; }
 @media (pointer: coarse) { .hw-sl-h { min-height: 44px; } }
 
 .hw-plot { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }

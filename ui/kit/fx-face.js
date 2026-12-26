@@ -87,15 +87,10 @@ function control(ctx, k, big) {
   if (short) { ctl = h('div', { class: 'ff-seg', role: 'radiogroup', 'aria-label': name }, pick.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'data-k': id + ':' + v, 'data-v': v, onclick: () => { ctx.put(k, v, once()); host.paint(); }, onkeydown: e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...ctl.children], n = l[clamp(l.indexOf(e.currentTarget) + d, 0, l.length - 1)]; n.click(); n.focus(); } }, t)));
     sees = v => { const on = pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))[0]; for (const b of ctl.children) { b.setAttribute('aria-checked', String(+b.dataset.v === on)); b.tabIndex = +b.dataset.v === on ? 0 : -1; } }; }
   else if (pick) { ctl = h('select', { class: 'pl-pick', 'data-k': id, 'aria-label': name, onchange: e => { ctx.put(k, pick[e.target.selectedIndex][0], once()); host.paint(); } }, pick.map(([, t]) => h('option', null, t))); sees = v => { ctl.selectedIndex = pick.indexOf(pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))); }; }
-  else { ctl = K().control({ id, k: q.id, label: name, value: read(), min: q.min, max: q.max, def: q.def, mid: q.low < 0 && q.high > 0 && q.low === -q.high, hue: jobOf(q), icon: q.unit === ':1' ? 'squeeze' : undefined, size: big === 'S' ? 'S' : big ? 'L' : 'M', shape: big === true ? 'cap' : 'dial', format: v => valueOf(q, v, nice), set: (v, m) => ctx.put(k, v, m), done: host.paint }); sees = v => ctl.sees(v); ctl.removeAttribute('title');
-    ctl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); type(); } }); }
-  // (a tap types a number. A second one straight after it is a double click, which puts it back)
-  let wait = 0, from = null;
-  if (!pick) { ctl.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY, performance.now()]; clearTimeout(wait); });
-    ctl.addEventListener('pointerup', e => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 4 && performance.now() - from[2] < 350) wait = root.setTimeout(type, 280); from = null; });
-    ctl.addEventListener('dblclick', () => clearTimeout(wait)); }
+  else { ctl = K().control({ id, k: q.id, label: name, value: read(), min: q.min, max: q.max, def: q.def, mid: q.low < 0 && q.high > 0 && q.low === -q.high, hue: jobOf(q), icon: q.unit === ':1' ? 'squeeze' : undefined, up: false, parse: text => { const v = typed(q, text); if (v != null) { ctx.put(k, v, once()); host.paint(); } return NaN; }, /* (as it was written, between two steps too) */ format: v => valueOf(q, v, nice), set: (v, m) => ctx.put(k, v, m), done: host.paint }); sees = v => ctl.sees(v); ctl.removeAttribute('title');
+  }
   const label = h('button', { type: 'button', class: 'ff-name', 'data-k': id + '.menu', 'aria-haspopup': 'menu', 'aria-label': msg('fxface-about-setting', { name }), onclick: e => menu(e.currentTarget) }, h('span', null, name), icon('down', 11));
-  const by = h('div', { class: 'ff-by' }), el = h('div', { class: 'ff-c' + (big === true ? ' big' : '') + (pick ? ' pick' : ''), oncontextmenu: e => { e.preventDefault(); menu(label); } }, h('div', { class: 'ff-hold' }, ctl), label, by);
+  const by = h('div', { class: 'ff-by' }), el = h('div', { class: 'ff-c' + (big === true ? ' big' : '') + (pick ? ' pick' : ' line'), oncontextmenu: e => { e.preventDefault(); menu(label); } }, h('div', { class: 'ff-hold' }, ctl), label, by);
   /** the number, typed */
   function type() {
     const box = h('input', { class: 'pl-in', inputmode: 'decimal', value: valueOf(q, read(), nice), 'aria-label': name, onkeydown: e => { if (e.key !== 'Enter') return; const v = typed(q, box.value); if (v == null) { box.setAttribute('aria-invalid', 'true'); return; } P().closeMenu(); ctx.put(k, v, once()); host.paint(); ctl.focus({ preventScroll: true }); } });
@@ -128,25 +123,17 @@ function control(ctx, k, big) {
     const v = read(), reach = pick ? null : ctx.moves.reach(k, v), list = ctx.moves.routes(k), key = JSON.stringify([list.map(([r, i]) => [r.src, r.amt, i]), reach]);
     sees(v); if (key === drawn) return; drawn = key;
     by.replaceChildren(...list.map(([r, i]) => h('button', { type: 'button', 'data-k': id + '.by.' + i, 'aria-label': msg('fxface-moves', { source: sourceName(r.src), name }), onclick: e => { if (!ctx.drafts) mover(e.currentTarget, i); } }, sourceName(r.src))));
-    const svg = !pick && ctl.querySelector('svg'); if (!svg) return; svg.querySelector('.ff-reach')?.remove();
-    if (reach) { const pt = f => { const a = Math.PI * (0.75 + f * 1.5); return (50 + Math.cos(a) * 52).toFixed(2) + ' ' + (50 + Math.sin(a) * 52).toFixed(2); }, a = reach[0] / 100, b = Math.max(a + 0.005, reach[1] / 100), arc = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-      arc.setAttribute('class', 'ff-reach'); arc.setAttribute('d', `M${pt(a)}A52 52 0 ${b - a > 2 / 3 ? 1 : 0} 1 ${pt(b)}`); svg.append(arc); }
+    if (pick) return;
+    // (how far it is taken, along the bar's top edge, as on every other bar)
+    const way = ctl.querySelector('.rg-way'); way.querySelector('.ff-reach')?.remove();
+    if (reach) way.append(h('s', { class: 'ff-reach', style: { left: reach[0] + '%', width: Math.max(1, reach[1] - reach[0]) + '%' } }));
   }
   el.position = row => {
     if (pick) return;
-    const svg = ctl.querySelector('svg');
-    if (!svg) return;
-    let dot = svg.querySelector('.ff-position');
-    const v = row?.[k === 'mix' ? 2 : k + 3];
-    if (!Number.isFinite(v) || !svg.querySelector('.ff-reach')) { dot?.remove(); return; }
-    if (!dot) {
-      dot = doc.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      dot.setAttribute('class', 'ff-position'); dot.setAttribute('r', '5');
-      svg.append(dot);
-    }
-    const a = Math.PI * (0.75 + clamp(v / 100, 0, 1) * 1.5);
-    dot.setAttribute('cx', String(50 + Math.cos(a) * 52));
-    dot.setAttribute('cy', String(50 + Math.sin(a) * 52));
+    const way = ctl.querySelector('.rg-way'), v = row?.[k === 'mix' ? 2 : k + 3]; let dot = way.querySelector('.ff-position');
+    if (!Number.isFinite(v) || !way.querySelector('.ff-reach')) { dot?.remove(); return; }
+    if (!dot) way.append(dot = h('s', { class: 'ff-position' }));
+    dot.style.left = clamp(v, 0, 100) + '%';
   };
   el.show = show; show(); return el;
 }

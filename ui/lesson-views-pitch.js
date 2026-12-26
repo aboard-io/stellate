@@ -43,14 +43,14 @@ function wave(rate) {
 
 root.S88LessonRoom.views.pitch = (/** @type {any} */ c) => {
   const { h, A, U, live, ex, w } = c, Room = A.pitchRoom, shelf = w.S88World;
-  const ringBox = h('div.pt-ring', null), string = h('div.pt-string', null), beat = h('div.pt-beats', null), picks = h('div.pt-row', { role: 'group', 'aria-label': msg('lesson-pitch-tunings') }), homes = h('div.pt-row', { role: 'group', 'aria-label': msg('lesson-pitch-home') }), acts = h('div.pt-row', null), chords = h('div.pt-chords', { role: 'group', 'aria-label': msg('lesson-pitch-chords') }), tells = h('div.pt-tells', null), dials = h('div.pt-set', null), bars = h('div.pt-bars', { role: 'group', 'aria-label': msg('lesson-pitch-bars') }), mine = h('div.pt-row.pt-mine', null), keep = h('div.pt-row', null);
+  const ringBox = h('div.pt-ring', null), string = h('div.pt-string', null), beat = h('div.pt-beats', null), picks = h('div.pt-row', { role: 'group', 'aria-label': msg('lesson-pitch-tunings') }), homes = h('div.pt-row', { role: 'group', 'aria-label': msg('lesson-pitch-home') }), acts = h('div.pt-row', null), chords = h('div.pt-chords', { role: 'group', 'aria-label': msg('lesson-pitch-chords') }), tells = h('div.pt-tells', null), dials = h('div.pt-set.rg-lines', null), bars = h('div.pt-bars', { role: 'group', 'aria-label': msg('lesson-pitch-bars') }), mine = h('div.pt-row.pt-mine', null), keep = h('div.pt-row', null);
   const hands = h('div.pt-hands', null, mine, chords, dials, bars), el = h('div.pt', null, ringBox, string, h('div.pt-side', null, picks, homes, acts, tells, beat, hands, keep));
   /** @type {any} */ let pic = null, line = null, dial = null; const hide = (/** @type {any} */ e, /** @type {boolean} */ on) => { if (e.hidden !== on) e.hidden = on; };
   /** draw a group again, and leave the hand where it was */
   const again = (/** @type {HTMLElement} */ box, /** @type {any[]} */ kids) => { const k = box.contains(document.activeElement) ? [...box.querySelectorAll('button')].indexOf(/** @type {any} */ (document.activeElement)) : -1; box.replaceChildren(...kids); if (k >= 0) { const b = box.querySelectorAll('button')[k]; if (b) b.focus(); } };
   const button = (/** @type {string} */ text, /** @type {() => void} */ go, /** @type {any} */ o = {}) => h('button.pt-b' + (o.cls || ''), { type: 'button', disabled: !!o.off, 'aria-pressed': o.on == null ? undefined : String(!!o.on), 'data-is': o.is, onclick: go }, text);
   const slider = (/** @type {string} */ name, /** @type {number[]} */ r, /** @type {number} */ by, /** @type {() => number} */ get, /** @type {(v: number) => void} */ put, /** @type {(v: number) => string} */ txt) => {
-    const f = h('div.ln-dial', null), spec = () => { const v = Math.round(get() / by) * by; return { control: 'slider', lbl: '', lo: r[0], hi: r[1], step: by, val: v, def: r[0], txt: txt(v), opts: { name, vertical: false, length: Math.min(420, Math.max(220, (el.clientWidth || 340) - 40)) } }; };
+    const f = h('div.ln-dial', null), spec = () => { const v = Math.round(get() / by) * by; return { control: 'slider', lbl: '', lo: r[0], hi: r[1], step: by, val: v, def: r[0], txt: txt(v), opts: { name, hue: 'pitch', icon: 'dial' } }; };
     root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ v) => put(v), format: txt }); return { f, name, paint: () => { const q = spec(); live(f, q.val + q.txt, () => f.updateInfoSpec(q)); } };
   };
   const key = (/** @type {KeyboardEvent} */ e) => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !el.isConnected || U.room.phase === 'show') return; const on = /** @type {any} */ (e.target); if (on && on.closest && on.closest('input:not([type=range]), textarea, select, [contenteditable]')) return;
@@ -105,7 +105,7 @@ root.S88LessonRoom.views.pitch = (/** @type {any} */ c) => {
       : slide === 'touch' ? slider(msg('lesson-pitch-where'), [5, 95], 0.5, () => { const q = Room.now(); return q.touch || q.string < 0.96 ? q.string * 100 : place * 100; }, v => { place = v / 100; ex('tune.touch', { at: place }); }, v => msg('lesson-pitch-along', { n: one(v) }))
       : slide === 'move' ? slider(msg('lesson-pitch-note'), n.range, 0.5, () => Room.now().move, v => ex('tune.move', { cents: v }), v => msg('lesson-pitch-n-cents', { n: one(v - (n.held[0] || 0)) }))
       : slide === 'size' ? slider(msg('lesson-pitch-size'), [690, 706], 0.1, () => Room.now().fifth, v => ex('tune.size', { cents: v }), v => msg('lesson-pitch-n-cents', { n: one(v) })) : null;
-      dials.replaceChildren(...(dial ? [h('p.lv-lbl', { 'aria-hidden': 'true' }, dial.name), dial.f] : [])); }); if (dial && slide) dial.paint();
+      dials.replaceChildren(...(dial ? [dial.f] : [])); }); if (dial && slide) dial.paint();
     const give = fin || !!st.keep; hide(keep, !give); live(keep, String(give) + n.taken, () => { const b = c.kit.button(msg('lesson-pitch-add'), () => { c.add(); ex('tune.keep'); }, { main: true, icon: 'plus' }); keep.replaceChildren(b, h('span.lv-note', { role: 'status' }, n.taken ? msg('lesson-pitch-added') : '')); });
     const none = [mine, chords, dials, bars].every(q => q.hidden); hide(hands, none);
   } };

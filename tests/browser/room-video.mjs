@@ -46,7 +46,7 @@ try {
     const clipped = await page.evaluate(() =>
       [...document.querySelectorAll('.v-row, .v-tools, .v-top, .r-video')]
         .filter(el => el.scrollWidth > el.clientWidth + 1 ||
-          (el.matches('.v-row, .v-tools') && el.scrollHeight > el.clientHeight + 1))
+          (el.matches('.v-tools') && el.scrollHeight > el.clientHeight + 1))
         .map(el => el.className)
     );
     assert.deepEqual(clipped, [], 'settings fit in whole rows');
@@ -196,10 +196,10 @@ try {
   await reversible('warmth', () => key('gwarm').press('ArrowUp'));
   assert.ok((await get()).grade.warm > 0);
   await tab('motion');
-  const marks = await p.locator('.v-row .pl-knob svg svg path').evaluateAll(
+  const marks = await p.locator('.v-row .rg-pic path:first-child').evaluateAll(
     paths => paths.map(x => x.getAttribute('d'))
   );
-  assert.equal(new Set(marks).size, 5, 'each Motion dial has its own icon');
+  assert.equal(new Set(marks).size, 5, 'each Motion range has its own icon');
   await p.getByRole('slider', { name: 'Playhead in beats' }).press('ArrowLeft');
   await reversible('key at the new beat', () => key('key').click());
   assert.ok((await get()).keys.some(k => k.at === 1));

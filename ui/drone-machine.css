@@ -5,12 +5,12 @@
 .dm-keys { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .dm-key { position: absolute; width: 34px; height: 34px; margin: -17px; border-radius: 50%; outline: none; }
 .dm-key:focus-visible { box-shadow: 0 0 0 2px #FFF, 0 0 0 4px #111; }
-.dm-say { margin: 0; min-height: 19px; font: 400 13px/19px var(--sans); color: var(--ink); }
+.dm-say { margin: 0; min-height: 18px; font: 400 14px/18px var(--sans); color: var(--ink); }
 /* in a rack: the plate is the panel, what the hand is on is told in the strip over it, and an effect is chosen from a list of the page's own */
 .cl-dronelab .dm { position: absolute; inset: 0; gap: 0; }
 .cl-dronelab .dm-frame { position: absolute; left: 0; top: 46px; width: 1320px; max-width: none; margin: 0; border: 0; border-top: 1.5px solid #111; border-radius: 0; box-sizing: content-box; }
 .cl-dronelab .dm-plate { touch-action: pan-x pan-y; }
-.cl-dronelab .dm-say { position: absolute; left: 560px; top: 0; width: 744px; height: 46px; display: flex; align-items: center; font-size: 15px; line-height: 18px; color: #111; overflow: hidden; }
+.cl-dronelab .dm-say { position: absolute; left: 560px; top: 0; width: 744px; height: 48px; display: flex; align-items: center; font-size: 15px; line-height: 18px; color: #111; overflow: hidden; }
 .cl-dronelab > .dm-still { position: absolute; left: 0; top: 47px; width: 1320px; height: 1108px; }
 .dm-top { position: absolute; z-index: 2; left: 190px; top: 2px; display: flex; gap: 8px; }
 .dm-top select { width: 174px; height: 42px; margin: 0; padding: 0 8px; border: 1.5px solid #111; border-radius: 6px; background: #fff; color: #111; font: 600 15px "Avenir Next", system-ui, sans-serif; cursor: pointer; }

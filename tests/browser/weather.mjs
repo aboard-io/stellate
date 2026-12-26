@@ -20,13 +20,14 @@ try {
     const part = id => p.locator('.wx [data-k="' + id + '"]');
     await p.waitForFunction(() => document.querySelector('.wx-words')?.textContent);
     const size = await p.evaluate(() => {
+      const least = matchMedia('(pointer: coarse)').matches ? 44 : 36; // (a line of the grid: docs/GRID.md)
       const stage = document.querySelector('.wx canvas').getBoundingClientRect();
       const items = [...document.querySelectorAll('.wx [data-k]')]
         .map(el => el.getBoundingClientRect()).filter(r => r.width);
       return [document.documentElement.scrollWidth <= innerWidth,
         document.documentElement.scrollHeight <= innerHeight,
         stage.height > innerHeight*0.7, items.length,
-        items.every(r => r.width >= 44 && r.height >= 44 && r.bottom <= stage.top)];
+        items.every(r => r.width >= 44 && r.height >= least && r.bottom <= stage.top)];
     });
     assert.deepEqual(size, [true, true, true, phone ? 4 : 10, true]);
     assert.match(await p.locator('.wx-stage [role=status]').textContent(), /Ida/);
