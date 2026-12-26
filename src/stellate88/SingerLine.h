@@ -108,7 +108,7 @@ private:
     };
     static constexpr double NOT_YET = -1e9;
     double when(const Kept& k) const { return std::max(seconds(k.start) + k.off, k.soonest); } // s
-    struct Key { int key = 0; float midi = 60; };
+    struct Key { int key = 0; float midi = 60; Under under; }; // (under: what a group sings to this key alone)
     // One who sings the line: the only one, or one of a group. All of them sing the net's frames, each in their own time
     struct Throat {
         Sound sound;

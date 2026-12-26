@@ -485,7 +485,7 @@ void Line::byHand(double now, const Manners& m) {
         }
         const bool legato = nKeys > 0;
         if (nKeys == KEYS) { std::copy(keys.begin() + 1, keys.end(), keys.begin()); --nKeys; }
-        keys[size_t(nKeys++)] = { d.key, d.midi };
+        keys[size_t(nKeys++)] = { d.key, d.midi, d.s.under };
         // keys struck together are a chord: she takes the highest, and one syllable
         if (legato && score.plan.singing() && score.plan.current().start > now) {
             if (group > 1) { chordNow(now + HOP); continue; }
@@ -528,6 +528,7 @@ void Line::byHand(double now, const Manners& m) {
 
 // A group shares the keys that are down. The top one's note, and the others' from it
 float Line::chordOf(Under& chord) const {
+    if (nKeys == 1) { chord = keys[0].under; return keys[0].midi; }
     std::array<float, KEYS> tones;
     for (int i = 0; i < nKeys; ++i) tones[size_t(i)] = keys[size_t(i)].midi;
     std::sort(tones.begin(), tones.begin() + nKeys, std::greater<float>());

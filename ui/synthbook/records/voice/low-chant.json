@@ -18,44 +18,44 @@
   "defines": [
     {
       "what": "Several men",
-      "listen": "The sound has a width. They stand apart, and no two begin or tune quite alike.",
+      "listen": "The sound has a width, and it shimmers. No two begin or tune quite alike.",
       "on": "makes",
       "remove": { "singers": 1 },
       "then": "All but one fall silent. The sound shrinks to a point in front of you.",
       "measure": { "name": "width", "goes": "down" }
     },
     {
-      "what": "An open vowel",
-      "listen": "There is a glow over the low note, high up, where the open mouths let it through.",
-      "on": "shapes",
-      "remove": { "vowel": 100 },
-      "then": "The lips round to an oo. The glow goes out.",
-      "measure": { "name": "bright", "goes": "down" }
+      "what": "Full voices",
+      "listen": "They are not humming. There is an edge high over the low note, where the folds shut hard.",
+      "on": "makes",
+      "remove": { "effort": 0 },
+      "then": "They sing as if someone were asleep. The edge goes and the note is round and dark.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "down" }
     },
     {
-      "what": "A long throat",
-      "listen": "The sound is thick in the middle and full of chest.",
-      "on": "shapes",
-      "remove": { "patch.speech.size": 60 },
-      "then": "The throats are made longer than any man's. The middle sinks, and it is the singing of giants.",
-      "measure": { "name": "band", "of": [600, 1500], "goes": "down" }
+      "what": "A row of men",
+      "listen": "One is at your left hand and another at your right. You could point at them.",
+      "on": "stands",
+      "remove": { "room": 0 },
+      "then": "All five stand on one spot, inside one another. It is still a crowd, heard through a keyhole.",
+      "measure": { "name": "width", "goes": "down" }
     }
   ],
   "strange": [
     {
-      "name": "Growled",
-      "say": "The folds above the vocal folds join in. Some traditions use this on purpose, and train for years.",
-      "set": { "growl": 100 }
+      "name": "In fifths",
+      "say": "Every note brings two more with it, a fifth away on either side. Singers did this in church a thousand years ago.",
+      "set": { "they-sing": 2 }
     },
     {
-      "name": "Creaking",
-      "say": "The voice falls through its own floor.",
-      "set": { "creak": 100 }
+      "name": "All breath",
+      "say": "Five men asked to be quiet, all at once.",
+      "set": { "breath": 100 }
     },
     {
-      "name": "Whistled",
-      "say": "Only the wind in the throat.",
-      "set": { "whistle": 100 }
+      "name": "Women join",
+      "say": "The women take the same line an octave up, and the group grows a roof.",
+      "set": { "men-and-women": 1 }
     }
   ],
   "relatives": [
@@ -90,7 +90,7 @@
         "where": "Northern Illinois University Press"
       }
     ],
-    "inferred": "These are copies of one modelled throat, each a little different in time and tune. A real choir is less alike and listens to itself, which these do not."
+    "inferred": "These are copies of one learned voice, each a little different in time, tune, breath and throat. A real choir is less alike and listens to itself, which these do not."
   },
   "care": {
     "whose": "No tradition is modelled here. The chant of a church, a monastery or a temple belongs to those who sing it there.",

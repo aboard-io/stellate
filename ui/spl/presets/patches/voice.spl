@@ -275,7 +275,7 @@ push(presets, patch({
   about: "Eight men and women in open harmony, spread across the room.",
   patch: {
     filter: 0, cut: 127, width: 100, speech: {vib: 0},
-    ops: [singers("both", 8, {harmony: 4, spread: 50})],
+    ops: [singers("both", 8, {harmony: 4, stage: 50})],
     mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "ooh ooh ooh ooh",
@@ -308,7 +308,7 @@ push(presets, patch({
   about: "Eight men and women on one tune, the men an octave under; from two notes on they share the chord.",
   patch: {
     filter: 0, cut: 127, width: 80, speech: {vib: 0},
-    ops: [singers("both", 8, {spread: 40})],
+    ops: [singers("both", 8, {stage: 50})],
     mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "hallelujah hallelujah",

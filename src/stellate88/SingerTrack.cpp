@@ -213,6 +213,15 @@ int intoReach(float* notes, int count, bool men) {
     std::sort(notes, notes + count, std::greater<float>());
     return int(std::unique(notes, notes + count, [](float a, float b) { return std::fabs(a - b) < 0.05f; }) - notes);
 }
+// One line's part of a group's chord `all`: its notes in `own`, the top one first, shared among its singers. beside: a
+// line of men sings beside the women's
+singer::Under partOf(const Track& t, const Op& o, const float* all, int notes, bool beside, bool men, float* own) {
+    int count = 0;
+    const int octaves = o.singCoarse != 0 ? 0 : men ? t.hisOctaves : t.herOctaves;
+    for (int i = 0; i < notes; ++i) if (!beside || theirs(i, notes, men)) own[count++] = all[i] + float(12 * octaves);
+    count = intoReach(own, count, t.mixed ? men : t.byMan);
+    return singer::shared(own, count, !t.mixed ? o.choir : men ? o.choir / 2 : (o.choir + 1) / 2);
+}
 singer::Line::Kind kindOf(const Word* w) {
     return w == nullptr || w->kind == 1 ? singer::Line::CARRY : w->kind == 2 ? singer::Line::BREATH : singer::Line::WORD;
 }
@@ -385,14 +394,9 @@ void Engine::singerSong(int t, int from, int snd, double at, double step, double
     for (const bool men : { false, true }) {
         singer::Line* const who = men ? menBeside(t) : line;
         if (who == nullptr) continue;
-        const bool low = tr.mixed ? men : tr.byMan;
         float own[8];
-        int count = 0;
-        for (int i = 0; i < notes; ++i) if (!tr.mixed || menBeside(t) == nullptr || theirs(i, notes, men))
-            own[count++] = all[i] + float(o->singCoarse == 0 ? 12 * (men ? tr.hisOctaves : tr.herOctaves) : 0);
-        count = intoReach(own, count, low);
+        n.s.under = partOf(tr, *o, all, notes, menBeside(t) != nullptr, men, own);
         n.midi = own[0];
-        n.s.under = singer::shared(own, count, tr.mixed ? (men ? o->choir / 2 : (o->choir + 1) / 2) : o->choir);
         who->sung(n, SongClock(*this));
     }
 }
@@ -417,6 +421,16 @@ int Engine::singerPress(int t, int note, int vel) {
     singer::Line::Kind kind = kindOf(w);
     if (w != nullptr && !singer::syllableOf(w->ev, s) && kind == singer::Line::WORD) kind = singer::Line::CARRY;
     s.note = g;
+    if (o.choir > 1 && o.harmony != HM_UNISON) { // (one key is a chord, as one note of the song is)
+        float all[8] = { float(keyPitch(t, note)) }, own[8];
+        const int notes = harmonized(o, cur->song, all);
+        singer::Line* const men = menBeside(t);
+        for (singer::Line* who : { line, men }) if (who != nullptr) {
+            s.under = partOf(tr, o, all, notes, men != nullptr, who == men, own);
+            who->press(note, own[0], loudness(vel, o), kind, s);
+        }
+        return u;
+    }
     line->press(note, singerPitch(t, note, o), loudness(vel, o), kind, s);
     if (singer::Line* men = menBeside(t)) men->press(note, singerPitch(t, note, o) + float(o.singCoarse == 0 ? 12 * (tr.hisOctaves - tr.herOctaves) : 0), loudness(vel, o), kind, s);
     return u;
@@ -531,7 +545,7 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     if (o->choir > 1) {
         const bool beside = tr.mixed && menBeside(t) != nullptr;
         m.singers = !beside ? o->choir : men ? o->choir / 2 : (o->choir + 1) / 2;
-        m.scatter = o->scatter / 100; m.detune = o->detune; m.unlike = 2 - o->blend / 50; m.wide = std::min(1.f, o->spread / 50);
+        m.scatter = o->scatter / 100; m.detune = o->detune; m.unlike = 2 - o->blend / 50; m.wide = std::min(1.f, o->stage / 50);
     }
     float left = 1 - clampf(o->pan / 64, -1, 1), right = 2 - left;
     const float gain = s88m::pow(10.f, card->gain / 20) * LEVEL * o->level / 100 * P.level / 100;
