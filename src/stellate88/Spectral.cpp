@@ -49,7 +49,7 @@ const Hann HANN;
 
 // a window of the sample from frame `at`, into re (im zeroed), and its transform
 void window(const Sample& sm, long at, float* re, float* im) {
-    const float* d = sm.data->data();
+    const FrameRef d = sm.data->data();
     const long len = long(sm.length());
     for (int i = 0; i < N; ++i) {
         const long j = at + i;
@@ -158,7 +158,7 @@ void crossFrame(Mem m, Voc& v) {
     if (loops && p >= sm.loopEnd - N) p = sm.loop + std::fmod(p - (sm.loopEnd - N), double(sm.loopEnd - N - sm.loop));
     // both windows in one transform: the sample its real part, the tone its imaginary
     float re[N], im[N], sp[BINS], tp[BINS], tr[BINS], ti[BINS], ts[BINS];
-    const float* d = sm.data->data();
+    const FrameRef d = sm.data->data();
     const long at = long(p), L = long(sm.length()), oldest = v.fed ? 1 : 0; // (fed: the newest is at `made` itself)
     for (int i = 0; i < N; ++i) {
         const long j = at + i;

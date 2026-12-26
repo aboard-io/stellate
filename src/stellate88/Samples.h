@@ -2,6 +2,7 @@
 // and the wavetable ROM. A Bank is copied cheaply (sample data is shared), so the audio thread can be
 // handed a new one.
 #pragma once
+#include "Frames.h"
 #include "Tables.h"
 #include <cstdint>
 #include <memory>
@@ -23,7 +24,7 @@ struct Sample {
     std::string card;      // a ROM card's (section 41): its own memory, not the 16 MB ROM's
     int stored = 2;        // bytes a frame where it is kept: 2, or 1 on a card of companded samples (THE GM CARD, 58)
     bool user = false;
-    std::shared_ptr<const std::vector<float>> data;
+    std::shared_ptr<const Frames> data;
     std::vector<int> slices; // empty until chopped
     int groupIndex = -1;
     size_t length() const { return data ? data->size() : 0; }

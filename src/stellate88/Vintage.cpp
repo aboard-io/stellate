@@ -3,6 +3,7 @@
 #include "Vintage.h"
 #include "Model.h"
 #include "Samples.h"
+#include <array>
 #include <map>
 #include <mutex>
 #include <tuple>
@@ -162,16 +163,30 @@ float mulawDecode(uint8_t b) {
     return float(b & 128 ? -a : a);
 }
 
-std::vector<float> roundTrip(const std::vector<float>& d, int codec) {
-    std::vector<float> out(d.size());
-    if (codec == CODEC_MULAW) { for (size_t i = 0; i < d.size(); ++i) out[i] = mulawDecode(mulawEncode(d[i])); return out; }
-    if (codec == CODEC_LINEAR8) { for (size_t i = 0; i < d.size(); ++i) out[i] = float(std::clamp(std::lround(double(d[i]) * 128), -128L, 127L)) / 128; return out; }
-    if (codec != CODEC_BLOCK && codec != CODEC_ADPCM) return d;
-    std::vector<int16_t> pcm(d.size());
-    for (size_t i = 0; i < d.size(); ++i) pcm[i] = int16_t(std::clamp(std::lround(double(std::isfinite(d[i]) ? d[i] : 0.f) * 32767), -32768L, 32767L));
-    const std::vector<int16_t> back = codec == CODEC_BLOCK ? blockDecode(blockEncode(pcm), pcm.size()) : adpcmDecode(adpcmEncode(pcm), pcm.size());
-    for (size_t i = 0; i < d.size(); ++i) out[i] = float(back[i]) / 32767;
-    return out;
+namespace {
+// each byte's float: MULAW's, and LINEAR8's (the byte is its signed step)
+const float* mulawTable() {
+    static const auto t = [] { std::array<float, 256> x {}; for (int c = 0; c < 256; ++c) x[size_t(c)] = mulawDecode(uint8_t(c)); return x; }();
+    return t.data();
+}
+const float* linearTable() {
+    static const auto t = [] { std::array<float, 256> x {}; for (int c = 0; c < 256; ++c) x[size_t(c)] = float(int8_t(c)) / 128; return x; }();
+    return t.data();
+}
+} // namespace
+
+Frames roundTrip(const Frames& in, int codec) {
+    const size_t n = in.size();
+    const FrameRef d = in.data();
+    if (codec == CODEC_MULAW || codec == CODEC_LINEAR8) {
+        std::vector<uint8_t> b(n);
+        for (size_t i = 0; i < n; ++i) b[i] = codec == CODEC_MULAW ? mulawEncode(d[i]) : uint8_t(int8_t(std::clamp(std::lround(double(d[i]) * 128), -128L, 127L)));
+        return Frames(std::move(b), codec == CODEC_MULAW ? mulawTable() : linearTable());
+    }
+    if (codec != CODEC_BLOCK && codec != CODEC_ADPCM) return Frames(in.floats());
+    std::vector<int16_t> pcm(n);
+    for (size_t i = 0; i < n; ++i) pcm[i] = int16_t(std::clamp(std::lround(double(std::isfinite(d[i]) ? d[i] : 0.f) * 32767), -32768L, 32767L));
+    return Frames(codec == CODEC_BLOCK ? blockDecode(blockEncode(pcm), n) : adpcmDecode(adpcmEncode(pcm), n), FrameRef::MADE16);
 }
 
 void loopCrossfade(std::vector<float>& d, int loop, int end, int n) {
@@ -190,20 +205,21 @@ void loopCrossfade(std::vector<float>& d, int loop, int end, int n) {
 namespace {
 using Key = std::tuple<const void*, int, int, int, int>; // the data, the codec, the crossfade's frames, the loop
 std::mutex cacheMu;
-std::map<Key, std::shared_ptr<const std::vector<float>>> cache;
+struct Copy { std::weak_ptr<const Frames> of; std::shared_ptr<const Frames> made; }; // (OF: another recording may come to be at the same place)
+std::map<Key, Copy> cache;
 constexpr size_t maxFrames = size_t(16) << 20; // (an operator's copies: past this, its samples play as stored)
 
-std::shared_ptr<const std::vector<float>> coded(const Sample& sm, int codec, int xf) {
+std::shared_ptr<const Frames> coded(const Sample& sm, int codec, int xf) {
     const int len = int(sm.length()), end = sm.loopEnd > 0 ? std::min(sm.loopEnd, len) : len;
     if (sm.loop < 0) xf = 0;
+    if (codec == CODEC_NONE && xf <= 0) return sm.data;
     const Key k { sm.data.get(), codec, xf, sm.loop, end };
     std::lock_guard<std::mutex> lock(cacheMu);
     auto it = cache.find(k);
-    if (it != cache.end()) return it->second;
-    if (cache.size() > 256) for (auto q = cache.begin(); q != cache.end();) q = q->second.use_count() == 1 ? cache.erase(q) : std::next(q);
-    auto d = std::make_shared<std::vector<float>>(roundTrip(*sm.data, codec));
-    if (xf > 0) loopCrossfade(*d, sm.loop, end, xf);
-    cache.emplace(k, d);
+    if (it != cache.end() && it->second.of.lock() == sm.data) return it->second.made;
+    auto d = std::make_shared<const Frames>(roundTrip(*sm.data, codec));
+    if (xf > 0) { auto x = d->floats(); loopCrossfade(x, sm.loop, end, xf); d = std::make_shared<const Frames>(std::move(x)); }
+    cache[k] = { sm.data, d };
     return d;
 }
 
@@ -236,6 +252,9 @@ void resolveVintage(Song& s, const Bank& b) {
             for (auto& o : tr.sound(g).ops) make(o, b);
             for (auto& p : tr.kitOf(g)) for (auto& o : p.ops) make(o, b);
         }
+    // copies that no song has any more go (the one that plays still has its own while the next is made)
+    const std::lock_guard<std::mutex> lock(cacheMu);
+    for (auto q = cache.begin(); q != cache.end();) q = q->second.made.use_count() == 1 ? cache.erase(q) : std::next(q);
 }
 
 } // namespace vin

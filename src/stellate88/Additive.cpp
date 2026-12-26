@@ -34,7 +34,7 @@ struct Add {
 
 // the sample's harmonics where it stands: a Hann window of WIN frames, each harmonic's level
 void analyse(Add& a, const Sample& sm, double pos) {
-    const float* d = sm.data->data();
+    const FrameRef d = sm.data->data();
     const long len = long(sm.length());
     const double w0 = 2 * PI * sampleHz(sm) / double(sm.rate);
     const long at = long(pos) - WIN / 2;
@@ -150,7 +150,7 @@ float tick(Mem m, float) {
 }
 
 // (57.8) one partial's level in a Hann window of w frames centred at `at`: a sine of amplitude A reads A
-double levelAt(const float* d, long len, long at, int w, double om) {
+double levelAt(FrameRef d, long len, long at, int w, double om) {
     double sr = 0, si = 0;
     const double c = s88m::cos(om), s = s88m::sin(om), wc = s88m::cos(2 * PI / w), ws = s88m::sin(2 * PI / w);
     double x = 1, y = 0, hx = 1, hy = 0;
@@ -171,7 +171,7 @@ double levelAt(const float* d, long len, long at, int w, double om) {
 void analyseResynth(const Sample& sm, Resynth& out) {
     out = Resynth {};
     if (!sm.data || sm.length() < 16) return;
-    const float* d = sm.data->data();
+    const FrameRef d = sm.data->data();
     const long len = long(sm.length());
     const double sr = double(sm.rate), f0 = sampleHz(sm);
     // the window: four periods of the sample's pitch (512 to 4096 frames), so its harmonics stand apart

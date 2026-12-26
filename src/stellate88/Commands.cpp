@@ -529,9 +529,9 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             for (float v : *s.data) pk = std::max(pk, std::fabs(v));
             const float want = float(std::clamp(o["peak"].num(1), 0.0, 1.0));
             if (pk > 0 && std::fabs(want - pk) > 1e-6f) {
-                auto d = std::make_shared<std::vector<float>>(*s.data);
-                for (auto& v : *d) v = std::round(v * want / pk * 32767) / 32767;
-                s.data = std::move(d);
+                std::vector<int16_t> d(s.length());
+                for (size_t k = 0; k < d.size(); ++k) d[k] = int16_t(std::round((*s.data)[k] * want / pk * 32767));
+                s.data = std::make_shared<Frames>(std::move(d), FrameRef::MADE16);
             }
         }
         bnk.index();

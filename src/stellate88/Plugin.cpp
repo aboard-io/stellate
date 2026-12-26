@@ -12,6 +12,7 @@
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_gui_extra/juce_gui_extra.h>
+#include <cstring>
 #include <mutex>
 #include <set>
 
@@ -431,12 +432,9 @@ public:
             s.root = v.getProperty("root", 60);
             s.loop = v.getProperty("loop", -1);
             s.rate = v.getProperty("rate", 32000);
-            auto d = std::make_shared<std::vector<float>>(pcm != nullptr ? pcm->getSize() / 2 : 0);
-            if (pcm != nullptr) {
-                const auto* p = static_cast<const int16_t*>(pcm->getData());
-                for (size_t k = 0; k < d->size(); ++k) (*d)[k] = float(p[k]) / 32767.f;
-            }
-            s.data = std::move(d);
+            std::vector<int16_t> d(pcm != nullptr ? pcm->getSize() / 2 : 0);
+            if (pcm != nullptr) std::memcpy(d.data(), pcm->getData(), d.size() * 2);
+            s.data = std::make_shared<s88::Frames>(std::move(d), s88::FrameRef::MADE16);
             s.slices = slices;
             bank.samples.push_back(std::move(s));
         }
