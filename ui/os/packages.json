@@ -300,6 +300,7 @@
     "tape-heads.js",
     "tape-time.js",
     "defs.js",
+    "filter-curves.js",
     "transport.js",
     "commands.js",
     "menu.js",

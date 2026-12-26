@@ -10,70 +10,77 @@ Use a filter to make a sound darker or thinner, to give it a resonance, or to ma
 
 [The list of filters](ref/ref-filters.md) has one line for each of the 40 models, with what SHAPE does and what the model costs. A filter for a whole track is an insert effect: see [The effects rack](effects-rack.md).
 
-## The controls of the filter
+## The filter on its line
 
-![The box Filter with More open: 1 the drawing of the filter, 2 its point, for the cutoff and the resonance, 3 how far the envelope moves the cutoff, 4 the key, 5 the model, 6 its shape, 7 the second filter](img/filters-row.png)
+The instrument on the tab **Devices** shows its filter as one line: its name, its type, and a drawing of what it lets through. The low notes are at the left and the high notes at the right. The line falls where the filter takes sound away.
 
-The instrument on the tab **Devices** shows its filter as a drawing. The low notes are at the left and the high notes at the right. The line falls where the filter takes sound away. Its point sets two things. Drag it to the side for **Bright**, and up or down for **Edge**. Press the name **Filter** to see both as numbers.
+- Drag the point on the drawing to the side for **Bright**, the cutoff, and up or down for **Edge**, the resonance.
+- Press the name **Filter** to see both as numbers.
+- Press the type, such as **Low 12**, to choose another one.
 
-**All settings** shows the box **Filter**, and **More** in that box shows the whole of it. **Drive** and **Grit** are in the box **Colour**.
+A drum has a filter of its own, on the card with its name.
+
+## Choosing a type
+
+To choose the type of a filter:
+
+1. Click the name of the track.
+2. Open the tab **Devices**.
+3. Press the type on the line **Filter**.
+   A window opens with every type, in families. Each has a drawing of what it does.
+4. Press a type.
+   The sound has it at once. When the song is not playing, a note plays.
+5. Try others, by a press or with the arrow keys.
+6. Press **Done**, or Escape.
+
+All the types that you try are one step for Undo. A type that you go back to has the settings that you left it with.
+
+![The window Filter: 1 the point, for the cutoff and the resonance, 2 the setting that this type alone has, 3 how far the envelope moves the cutoff, 4 the second filter, 5 the type](img/filters-row.png)
+
+The window shows only the settings that the type has.
 
 Table: The controls of a filter
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **Filter** | | | Chooses the filter. **Off** lets the sound through. |
-| **Bright** | 0 to 127 | 100 | Sets the cutoff, the pitch at which the filter works. |
-| **Edge** | 0 to 127 | 20 | Raises the sound at the cutoff. Near the top, many models ring or whistle. |
-| **Drive** | 0 to 100% | 0% | Pushes the sound into the filter, which distorts. At 0% nothing is added. |
-| **Grit** | 0 to 100% | 0% | Adds rough distortion. |
-| **Shape** | | | Moves the cutoff over the note, by an envelope. |
+| **Bright** | 0 to 127 | 110 | Sets the cutoff, the pitch at which the filter works. |
+| **Edge** | 0 to 127 | 10 | Raises the sound at the cutoff. Near the top, many types ring or whistle. |
 | **Sweep** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
 | **Follow** | 0 to 100% | 30% | Makes the cutoff rise with the key, so that high notes keep their brightness. |
 
-Some models have one more value, SHAPE, from 0 to 127 with a default of 64. It changes the character of the model. On the screen it is **Filter shape**. In a script its key is `fshape`: `patch.value key="fshape" value=90`. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
+Many types have one more setting, with a name that says what it does there: **Steepness**, **Vowel**, **Morph**, **Damping** and others. In a script it has one name for all of them, SHAPE: its key is `fshape`, and it goes from 0 to 127. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
 
-A model that has a number in its name is that many decibels steep for each octave. LOW 24 removes more above the cutoff than LOW 12.
+A type that has a number in its name is that many decibels steep for each octave. Low 24 removes more above the cutoff than Low 12.
+
+When a filter was **Off**, the type that you choose gets a cutoff where it is heard. The two combs and Flange get some resonance too, for they do little without it.
 
 ## The second filter
 
-A sound can have a second filter, with the same models. It starts **Off**. While it is on, the sound goes through the first filter, then the drive, then the second filter. The first filter chooses what is distorted, and the second one takes away what you do not want of the result.
+A sound can have a second filter, with the same types. It starts **Off**. While it is on, the sound goes through the first filter, then the drive, then the second filter. The first filter chooses what is distorted, and the second one takes away what you do not want of the result.
 
 To add a second filter:
 
-1. Press **All settings** on the instrument.
-2. Press **More** on the box **Filter**.
-3. Choose a model in the list under **Second filter**.
-   The box **Second filter** appears after the box **Colour**.
+1. Press the type on the line **Filter**.
+2. Press **Second**, at the top of the window.
+3. Press a type.
+   What lies between the two filters appears under the settings: **Push** and **Drive**.
 
-![The second filter of a track: 1 the drive, 2 the cutoff of the second filter, 3 its resonance, 4 how far the envelope moves it, 5 the gain into the drive](img/filters-second.png)
+![The second filter of a track: 1 the first filter, 2 the second, 3 the cutoff of the second, 4 the gain into the drive, 5 the drive](img/filters-second.png)
 
-Table: The controls of the second filter
+Table: Between the two filters
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **Bright** | 0 to 127 | 127 | Sets the cutoff of the second filter. |
-| **Edge** | 0 to 127 | 0 | Raises the sound at that cutoff. |
-| **Sweep** | −127 to 127 | 0 | Sets how far the envelope of the filter moves that cutoff. |
 | **Push** | −24 to 24 dB | 0 dB | Makes the sound louder or softer on its way into the drive. When **Drive** is at 0 it does nothing. |
+| **Drive** | 0 to 127 | 0 | Distorts what comes out of the first filter. |
 
 **Follow** works on both filters. The presets Throat bass, Muttering bass and Caged lead use two filters. On a track that shares one filter between its keys, both filters come after the drive.
 
-On a drum pad, a command sets the second filter: `patch.value key="filter2" value=2`.
+With **All settings**, the second filter has a card of its own.
 
-## Choosing and setting a filter
+## A filter on a whole track
 
-To set the filter of a track:
-
-1. Click the name of the track.
-2. Open the tab **Devices**, and press **All settings**.
-3. Press **More** on the box **Filter**, and choose a model in the list **Filter**.
-4. Drag the point of the drawing to the left until the sound is as dark as you want.
-   The line falls earlier, and the high notes go away.
-5. Drag the point up to raise the sound at the cutoff.
-   The line has a peak there.
-
-Press the name **Filter** on the drawing for the numbers: **Bright** is the cutoff, and **Edge** is the peak. Hold Shift while you drag one of them for fine steps. Double-click the point to put both back.
+The effect **Multimode** has all of these types, for all that a track plays. Add it from the tab **Devices**. Its type is at the top of its card, and opens the same window. See [The effects rack](effects-rack.md).
 
 ## Moving the cutoff with an envelope
 
@@ -312,13 +319,13 @@ row(["CHIP 12", "LED 12"], 60, 80, 110)
 
 ## In SPL
 
-These lines set the filter of the selected track. The filter has a number, which is its place in the list: 0 is OFF and 2 is LOW 24.
+These lines set the filter of the selected track. The filter has a number, which is its place in the list: 0 is OFF and 2 is LOW 24. [`filter.type`](ref/cmd-modulation.md#filter-type) chooses a type as the window does, with settings where it is heard; `which=2` is the second filter.
 
 ```spl
 song.init
 track.select t=2
 sound.init
-patch.value key="filter" value=2
+filter.type value=2
 patch.value key="cut" value=50
 patch.value key="res" value=60
 patch.value key="fenv" value=40

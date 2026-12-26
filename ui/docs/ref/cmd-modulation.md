@@ -29,6 +29,7 @@ Table: Commands on this page
 | [`env.value`](#env-value) | Sets one of the four values of an envelope: attack, decay, sustain or release. |
 | [`filter.lay`](#filter-lay) | Makes the filter follow a path of the song's library: X moves the cutoff, Y the resonance and Z the envelope amount. |
 | [`filter.record`](#filter-record) | Keeps a movement of the filter as a path that loops, and routes it to the cutoff, the resonance and the envelope amount. |
+| [`filter.type`](#filter-type) | Which of the library's filters the sound goes through. |
 | [`filter.wander`](#filter-wander) | Makes a path that wanders slowly around the filter's settings, and routes it to the cutoff, the resonance and the envelope amount. |
 | [`lfo.delay`](#lfo-delay) | Sets how long an LFO takes to come in after a note starts. |
 | [`lfo.depth`](#lfo-depth) | Sets how much of an LFO reaches all of its routes. |
@@ -515,6 +516,26 @@ and 10 more changes
 
 See also: [`filter.wander`](cmd-modulation.md#filter-wander), [`filter.lay`](cmd-modulation.md#filter-lay), [`lfo.record`](cmd-modulation.md#lfo-record).
 
+## filter.type
+
+```text
+filter.type value=WHOLE [which=WHOLE] [cut=NUMBER] [res=NUMBER] [shape=NUMBER]
+```
+
+Which of the library's filters the sound goes through.
+
+Table: Arguments of filter.type
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  |  |
+| `which` | whole number | No |  |  |  |
+| `cut` | number | No |  |  |  |
+| `res` | number | No |  |  |  |
+| `shape` | number | No |  |  |  |
+
+See also: [`filter.lay`](cmd-modulation.md#filter-lay), [`filter.record`](cmd-modulation.md#filter-record), [`filter.wander`](cmd-modulation.md#filter-wander).
+
 ## filter.wander
 
 ```text
@@ -833,7 +854,7 @@ song.tracks[2].patch.lfo[0].shape: was 0, now 4
 song.tracks[2].patch.lfo[0].pos: was 0, now 63.5
 ```
 
-See also: [`lfo.sync`](cmd-modulation.md#lfo-sync), [`lfo.rate`](cmd-modulation.md#lfo-rate), [`lfo.step`](cmd-modulation.md#lfo-step), [Modulation](../modulation.md#a-wave-that-repeats).
+See also: [`lfo.sync`](cmd-modulation.md#lfo-sync), [`lfo.rate`](cmd-modulation.md#lfo-rate), [`lfo.step`](cmd-modulation.md#lfo-step), [Modulation](../modulation.md#an-lfo-in-a-script).
 
 ## lfo.step
 
