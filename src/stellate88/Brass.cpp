@@ -14,6 +14,7 @@
 // length (Pyle 2010's brassiness potential). The player: breath, lip (tension, a slot up or down), tongue, flutter;
 // mutes at the bell. The operator's memory holds the lines; the operator's envelope is the breath.
 #include "Bore.h"
+#include "Touch.h"
 #include "Family.h"
 #include "Fit.h"
 #include "Kinds.h"
@@ -98,6 +99,17 @@ inline Cx bqResp(const Biquad& q, Cx z1, Cx z2) {
     return (Cx { q.b0, 0 } + Cx { q.b1, 0 } * z1 + Cx { q.b2, 0 } * z2) / (Cx { 1, 0 } + Cx { q.a1, 0 } * z1 + Cx { q.a2, 0 } * z2);
 }
 
+// No two notes start alike. In played phrases the time a note takes to come varies by half an octave on a trombone and more than one
+// on a horn, and its first 50 ms are 2 to 6 dB brighter or duller; ours were within a quarter of an octave and 1.4 dB. The breath comes
+// sooner or later, and with it goes how surely the player has the note in the mouth before it sounds. By horn (the trumpets' and the
+// cornett's were heard and approved as they are): how far notes differ, how much later than it is set to one comes on the whole, and the
+// latest, in octaves. A horn's and a tuba's come in half the time ours took, so theirs go to the quick side; a short low note that came
+// late was over before it had a pitch, and only its air was heard
+struct Own { float apart, later, latest; };
+constexpr Own OWN_START[5] = { {}, {}, { 1.2f, 0, .8f }, { 1.2f, -.6f, .5f }, { .8f, -.8f, 0 } };
+// A note ends where it was played. As the breath left them the lips let every note fall 15 to 35 cents, the same rubbery bend on each;
+// a recorded trombone ends 5 cents up, a tuba 4 down, a horn 10 up. How much shorter the bore is by the time the note is let go
+constexpr float ENDS[5] = { 0, 0, .012f, .016f, .019f };
 struct Brass {
     const HornDef* h = nullptr;
     // K: samples of the engine's to one of the model's (a long bore at a high rate); N: of the model's to one of its
@@ -108,6 +120,8 @@ struct Brass {
     // the breath's envelope (the operator's: its attack the lungs, its release the breath let go)
     int stage = 0;
     float env = 0, eA = 0, eD = 0, eS = 1, eR = 0;
+    float ends = 0; // (ENDS, by PLAYER)
+    float rise = 0; // this note's own start: octaves by which its breath comes slower than it is set to (OWN_START)
     double t = 0, tn = 0;
     bool held = true, stopped = false;
     // the player's controls, targets set a block and followed a sample
@@ -304,16 +318,19 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const HornDef& H = *S.h;
     // ---- past the ends of its range the next size of the family carries on (Family.h): the note at the end, on a horn
     // `size` times as long, so everything below is worked out at a rate that much higher and the lines hold it
-    const double size = wind::familySize(c.note, H.lo, H.hi);
+    // (the tuba's second resonance is weak, and an echo of it takes a twentieth of a second: under B1, where the third runs out of valves,
+    // a note blew air for a tenth to a quarter of a second before it had a pitch, or never found one. So the longer tuba begins there,
+    // with the bell of this one)
+    const double beyond = wind::familySize(c.note, H.lo, H.hi), size = model == 4 ? wind::familySize(c.note, 35, H.hi) : beyond;
     if (first || size != S.size) {
         S.size = size;
         // the model's own rate: the horn's design rate under 75 kHz, and the longest bore inside its line
-        const double dMax = c.sr * size / (H.fOpen * s88m::pow(2.0, -H.maxV / 12.0));
+        const double dMax = c.sr * size / (H.fOpen * s88m::pow(2.0, -(size > beyond ? 7 : H.maxV) / 12.0)); // (six valves on the third resonance, and a bend)
         int K = 1;
         while (c.sr / K > 50000 || c.sr * size / K > 75000 || dMax / K > MAXD - NSEC * NLD - 8) ++K;
         const int N = K == 1 && c.sr * size < 20000 ? 2 : 1; // (a horn this short is worked out twice a sample)
         if (first || K != S.K || N != S.N) { S.K = K; S.N = N; S.fs = c.sr * N / K; S.T = float(1 / S.fs); S.sub = 0; }
-        S.radi.set(model == CORNETT ? CORNETT_RAD : radiation::BRASS_RAD[model], S.fs * size);
+        S.radi.set(model == CORNETT ? CORNETT_RAD : radiation::BRASS_RAD[model], S.fs * beyond);
         S.mute = -1; // (the mutes' filters are the horn's size too)
     }
     // the fitted constants (FitTables.h, docs/FIT.md): lines over the range, read at the key sounding
@@ -337,6 +354,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.dcR = float(s88m::exp(-2 * PI * 8 / fsR)); S.relG = float(s88m::exp(-1 / (0.03 * fsR)));
     // ---- the breath's envelope: the operator's own (the model shapes its loudness: Kinds.h done)
     S.eA = float(o.env.a < 1 ? 1 : o.env.a) / 1000;
+    if (S.rise != 0) S.eA *= float(s88m::exp2(double(S.rise)));
     S.eD = float(o.env.d < 1 ? 1 : o.env.d) / 1000;
     S.eS = clip(o.env.s / 100, 0, 1);
     S.eR = float(o.env.r < 5 ? 5 : o.env.r) / 1000;
@@ -372,6 +390,12 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.note = c.note;
     }
     if (first) { S.seed = c.gesture(); S.flow = clip(c.vel, 0, 1); S.nudge = 1; }
+    if (first || light) {
+        const float before = S.rise;
+        const Own& own = OWN_START[S.model < 5 ? S.model : 0];
+        S.rise = c.touch > 0 ? std::min(own.latest, std::min(1.5f, c.touch) * (own.later + own.apart * ::s88::touch::Dice(c.dice ^ 0x71c3u).throw_())) : 0.f;
+        S.eA *= float(s88m::exp2(double(S.rise - before)));
+    }
     wind::Touch touch;
     if (light || (slur && model == CORNETT)) {
         touch = wind::touchOf(c, *how, S.tn, S.seed, S.notes + 1);
@@ -460,6 +484,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.hXk = rate(0.004, fsR); // (a valve travels in about 10 ms)
     // the slide: SLIDE quick (25 ms) to a smear (300 ms)
     const float SL = clip(c.posZ, 0, 1);
+    S.ends = c.touch > 0 && S.model < 5 ? std::min(1.f, c.touch) * ENDS[S.model] : 0.f;
     S.offK = rate(0.015, fsR); S.offG = float(s88m::exp(-S.dA / fsR / 0.06));
     S.kSlide = rate(H.slide ? 0.025 * s88m::pow(12.0, double(SL)) : FITP("bglide", 0.012), fsR);
     // the half valve (VALVE): a second path a semitone longer (or shorter, if valve two is down), mixed in
@@ -540,6 +565,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.tauK = rate(0.0008 + 0.008 * (1 - TG), fsR);
         S.pm = 0;
         S.lead = float(FITP("lead", 1)) * clip(1.5f - 3 * std::abs(sOff), 0, 1); S.leadK = float(s88m::exp(-1 / (FITP("leadt", .11) * (size > 1 ? size : 1) * fsR))); S.leadP = 0; S.leadW = float(target / size / fsR);
+        if (S.rise != 0) S.lead *= float(s88m::exp2(-.4 * double(S.rise)));
         S.lipHz = S.lipHzT;
         S.fl = S.flT;
         S.tn = 0;
@@ -737,6 +763,7 @@ float core(Brass& S, float* b, float pmod) {
     {
         double off = 1;
         if (S.settle != 0 && !wait) { off += double(S.settle); S.settle *= S.settleK; if (std::fabs(S.settle) < 1e-6f) S.settle = 0; }
+        if (S.ends != 0) off -= double(S.ends * S.off);
         const float xa = lagrange(b, BORE, S.w, S.dA * off);
         float xv = xa;
         if (S.moving) { const float h = S.hX > 1 ? 1 : S.hX; xv = xa + (lagrange(b, BORE, S.w, S.dB * off) - xa) * h; }

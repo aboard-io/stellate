@@ -190,6 +190,7 @@ static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     const float in = std::clamp((time - .06f) * 5, 0.f, 1.f), much = brass ? 1.7f : pipe ? .9f : OPEN[std::min(o.wave, 9)];
     c.tilt = k * (much * push + 1.6f * s.hard * sure - .4f * weak * sure
         + in * (1.4f * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)) + .5f * bow::restless(s.dice ^ 0x6c1u, 4.6 * double(time))));
+    if (brass && o.wave >= 2 && o.wave <= 4 && time < .1f) c.tilt += 2 * k * (1 - time / .1f) * touch::Dice(s.dice ^ 0x1f7u).throw_();
     if (brass ? o.wave != 3 && o.wave != 4 : o.wave < 4) { // (a saxophone's jaw, a trumpeter's hand, once the note is settled; the trumpets' own LFO has the pitch)
         const float shake = k * touch::shake(s, time, 14, brass ? 5.4f : 5.1f);
         if (!brass || o.wave == 2) c.hz *= s88m::exp2(shake * (brass ? .7f : 1.f) / 1200);
