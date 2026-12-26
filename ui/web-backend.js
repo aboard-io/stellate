@@ -229,8 +229,9 @@ async function boot() {
   let store = null; try { store = window.localStorage; } catch (e) { /* not allowed here */ }
   buffer = window.S88SoundBuffer && !document.body?.dataset?.script ? window.S88SoundBuffer.create({ store, reopen: reopenSound, changed: () => { const M = /** @type {any} */ (window).S88; if (M && M.onSoundBuffer) M.onSoundBuffer(); } }) : null;
   const ac = ctx = openSound(); // (ac: the same, while it starts)
-  if (window.S88Rehearsal && typeof OfflineAudioContext !== 'undefined' && !document.body?.dataset?.script)
-    rehearsal = window.S88Rehearsal.create({ stage, small: phone, may: () => !!wasmBytes && !(phone && playing()), told: (/** @type {any} */ x) => { /** @type {any} */ (M).rehearsed = x; } });
+  // (not on a phone: it is a second engine, 270 MB in Safari, and a page past what a phone allows is closed. docs/SOUND-BUFFER.md)
+  if (window.S88Rehearsal && typeof OfflineAudioContext !== 'undefined' && !phone && !document.body?.dataset?.script)
+    rehearsal = window.S88Rehearsal.create({ stage, small: phone, may: () => !!wasmBytes, told: (/** @type {any} */ x) => { /** @type {any} */ (M).rehearsed = x; } });
   // iPhone and iPad (Safari 17+): play through the ring/silent switch, as a music app does (the default 'auto' is
   // muted by it, as a web page's beeps are)
   try { const nav = /** @type {Navigator & { audioSession?: { type: string } }} */ (navigator); if (nav.audioSession) nav.audioSession.type = 'playback'; } catch (e) { /* older Safari */ }
