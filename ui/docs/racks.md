@@ -232,6 +232,29 @@ Table: The jacks of Fourth Hand
 
 To see every setting, with the felt, the drum's pitch and each pin as numbers, click **More**, then **All settings**.
 
+### Stellate 85
+
+[Stellate 85](#lab:stellate-85/in) is a small 8-bit studio with four tracks. In a rack it is one instrument, with its four screens on its front.
+
+![Stellate 85 in a rack: 1 plays the song, 2 the four screens, 3 the patterns of the piece in order, 4 the volume of a track, 5 mutes a track, 6 changes the order](img/racks-85.png)
+
+To put it in a song:
+
+1. Open **Stellate 85** from the group **Whole instruments** in the Library.
+2. Click **PLAY**.
+   The song starts, and the piece plays with it at the tempo of the song.
+3. Click **4 FILE**.
+4. Click the name of a demo, or **NEW PIECE**.
+5. Click **2 NOTES** to write notes, or **3 SOUND** to change a sound.
+
+The keys play one track of it. To play another, click **4 FILE**, and select it under **KEYS PLAY**. Under **WITH THE SONG**, **THE WHOLE PIECE** plays the piece again and again. **A PATTERN FOR EACH OF THE TRACK'S** plays pattern A with the first pattern of the track, B with the second, and so on.
+
+The jacks **CHIP**, **FM**, **SPEECH** and **DRUMS** are the four tracks apart. A track with a cable in its jack is not in **OUT L** and **OUT R**.
+
+A Stellate 85 uses four of the 32 tracks that a song has. When fewer are free, it is not added, and a message says so.
+
+On a phone, click **More**, then **All settings**, to see the screens as wide as the phone.
+
 ### Drum machines
 
 Boom Machine and Club Machine are whole instruments too. In a rack each has its own kit and its own beat. Two of the same kind have two beats. They all follow the tempo of the song and start and stop with it.

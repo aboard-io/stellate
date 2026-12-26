@@ -40,7 +40,7 @@ const ALL = [
   { id: 'wavecube', title: 'Wave Cube', rack: 'wave-cube', unit: 'wavecube', lab: 'waves', w: 990, h: 600, rows: 2, jacks: [port('X', 'x'), port('Y', 'y'), port('Z', 'z'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
   { id: 'dronelab', title: 'Drone Lab', rack: 'drone-lab', unit: 'dronelab', lab: 'drone', w: 1320, h: 1154, rows: 3, jacks: [port('CUBE X', 'x'), port('CUBE Y', 'y'), port('CUBE Z', 'z'), port('FEEDBACK', 'feedback'), port('DRIVE', 'drive'), port('SPACE', 'space'), port('LEVEL', 'level')], outs: STEREO },
   { id: 'fourthhand', title: 'Fourth Hand', rack: 'fourth-hand', unit: 'fourthhand', lab: 'fourth', alone: 1, w: 760, h: 897, rows: 2, jacks: [port('CRANK', 'crank'), port('WOOD', 'wood'), port('LEVEL', 'level')], outs: [['pitch', 'TONGUE'], ['gate', 'PLUCK'], ['drum', 'BLOW'], ...STEREO] },
-  { id: 'eightyfive', title: 'STELLATE 85', rack: 'stellate-85', unit: 'eightyfive', lab: 's85', alone: 1, w: 1000, h: 750, rows: 2, jacks: [port('LEVEL', 'level')], outs: [['chip', 'CHIP'], ['fm', 'FM'], ['speech', 'SPEECH'], ['drums', 'DRUMS'], ...STEREO] },
+  { id: 'eightyfive', title: 'STELLATE 85', rack: 'stellate-85', unit: 'eightyfive', lab: 's85', alone: 1, w: 1000, h: 880, rows: 2, jacks: [port('LEVEL', 'level')], outs: [['chip', 'CHIP'], ['fm', 'FM'], ['speech', 'SPEECH'], ['drums', 'DRUMS'], ...STEREO] },
   drawn('dx7', 'DX7', 'sb-dx7', [add('BRIGHT', 'panel.index/v', 1.6), add('FEEDBACK', 'op6.fb/amt', .5)]),
   drawn('cz101', 'CZ-101', 'sb-cz101', [add('BRIGHT', 'dcw.amt/amt', 1.1), add('RING', 'ring.mix/x')]),
   drawn('ppg', 'PPG Wave', 'sb-ppg', [add('WAVE', 'waveposition.at/v', 5), cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),

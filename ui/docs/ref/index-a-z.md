@@ -1180,6 +1180,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [States and lines of a copy](../effects.md#states-and-lines-of-a-copy), The effect block
 - [Steep](ref-filters.md#steep), Filters
 - [Steep filters](../filters.md#steep-filters), Filters
+- [Stellate 85](../racks.md#stellate-85), Modular racks
 - [Stellate 85](../studios.md#stellate-85), Studios and rooms
 - [STELLATE on a phone](../phone.md)
 - [Step N checks nothing](../spl-errors.md#step-n-checks-nothing), Error messages

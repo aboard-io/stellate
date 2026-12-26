@@ -43,7 +43,7 @@ of its own, so it takes none of the rack's instructions, and a module put beside
   `dx7>op2.ph`. The drawn page's settings are in `sheet`.
 - a **track**: a MODEL whose unit is `track` (`boom`, `club`). It is a whole drum track of the engine, with its kit and its own beat,
   lent to the rack (below).
-- a **lab**: a MODEL whose unit is an instrument that has a page of its own (`dronelab`, `fourthhand`), with the page's own state (below).
+- a **lab**: a MODEL whose unit is an instrument that has a page of its own (`dronelab`, `fourthhand`, `eightyfive`), with the page's own state (below).
 
 `S88Wholes.ALL` is the list: id, title, rack file, rows, width, jacks. To add one, add a line there, and its rack file.
 
@@ -58,6 +58,7 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | Wave Cube | X, Y, Z, LEVEL | OUT |
 | Drone Lab | CUBE X, CUBE Y, CUBE Z, FEEDBACK, DRIVE, SPACE, LEVEL | OUT L, OUT R |
 | Fourth Hand | CRANK, WOOD, LEVEL | TONGUE, PLUCK, BLOW, OUT L, OUT R |
+| STELLATE 85 | LEVEL | CHIP, FM, SPEECH, DRUMS, OUT L, OUT R |
 | DX7 | BRIGHT, FEEDBACK, LEVEL | OUT |
 | CZ-101 | BRIGHT, RING, LEVEL | OUT |
 | PPG Wave | WAVE, CUTOFF, RESO, LEVEL | OUT |
@@ -105,6 +106,17 @@ comes out: PLUCK is a gate of half a sixteenth, TONGUE the note in octaves, and 
 a sheet over the page, at the page's own size (`ui/kit/rack-lab-face.js`). The Fourth Hand's is the plain view of its page. The Drone Lab's
 (`S88RackLabFace.list`) is made from the lab's own settings, all of them in groups, with what the LFOs move and the feedback circle first.
 `S88RackLabFace.hold` is what a lab's face needs of the rack: its state, what its unit says, one gesture as one step.
+
+The STELLATE 85 is a lab whose sound is four tracks (`lab-s85.js`, `rack-tracks.js`, `src/stellate88/UnitEighty.cpp`). Its state is
+`{part, plays, piece}`: what the keys play (one part, or ALL: the three pitched ones by their ranges), whether the whole piece goes
+round with the song (SONG) or a pattern of it goes with each of the track's (PATTERNS), and the piece. `expand` gives its four parts four
+of the engine's 32 tracks, lent to the unit, which mixes them, sends each to its own jack, strikes and lets go the keys on the part
+they play (`Neighbours::strike`, `held`), and says how loud each is and what the wave is. A part with a cord in its own jack is not in
+OUT L and OUT R. The piece's tempo is not used: the song's is. A part sounds as the same part kept as a track of the song does, within
+half a decibel. It is one of the eight machines of a song, and it is refused, in words, when four tracks are not free.
+
+Its face is the studio's own page (`S88Stellate85.make()`), one for each module, laid out for one size (`.s5-set`), with `host.rack` for
+its state and its hand. PLAY is the song's transport. All settings is the same page as wide as the screen, which is the one for a phone.
 
 ### A drum machine is a track
 

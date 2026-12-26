@@ -302,6 +302,14 @@ cords of a rack ([RACKS](RACKS.md), A lab is a unit with a state). Its waves are
 | CPU, one watch, the song running | 2.3% of a core, 3.6% in the browser's engine (as a track's instrument 1.9% and 2.9%) |
 | CPU, two in one rack | 3.2% of a core, 5.0% in the browser's engine. The slowest block of a hundred takes 0.25 ms of 2.7 |
 
+**STELLATE 85** (docs/STELLATE-85.md; `UnitEighty.cpp`, `lab-s85.js`): no classic, and the last of the instruments with a page of their own to stand in a rack.
+
+| Measured (`tests/rack-85-whole.test.mjs`) | Here |
+| --- | --- |
+| Loudness of each part, against the same part as a track of the song | within 0.5 dB |
+| CPU, one, the song running | 5.2% of a core, 7.8% in the browser's engine (as four tracks of the song 3.9% and 5.9%); 2.0% while the song stands |
+| CPU, two in one rack | 8.9% of a core, 13.1% in the browser's engine |
+
 ## Panels
 
 One new file draws a whole instrument from a layout: `ui/kit/classic-panel.js`. It uses the rendered parts and their hands, keys and

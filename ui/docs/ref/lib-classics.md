@@ -30,6 +30,7 @@ Table: Functions of classics
 | [`acid`](#acid) | Writes a line of notes from a string, one word for each step. |
 | [`drone_lab`](#drone-lab) | The drone room, whole: PROGRAM is one of its own, cab55 to begin with. |
 | [`fourth_hand`](#fourth-hand) | The Fourth Hand, whole: START is one of its own, tune, beat or three. |
+| [`eighty_five`](#eighty-five) | The STELLATE 85, whole: PIECE is one of its own (library s85). |
 
 ## classic
 
@@ -627,6 +628,23 @@ Table: Parameters of fourth_hand
 | --- | --- | --- |
 | `r` | map | The rack that `rack` or `eurorack` returned. |
 | `start` |  |  |
+| `at` |  |  |
+
+## eighty_five
+
+```text
+eighty_five(r, piece, part, at)
+```
+
+The STELLATE 85, whole: PIECE is one of its own (library s85). It plays with the song, at the song's tempo; the keys play PART: CHIP, FM, SPEECH, DRUMS, or ALL, the three that have notes. AT: {level}, from -1 to 1.
+
+Table: Parameters of eighty_five
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `piece` |  |  |
+| `part` | string | The name of the new node inside the module. |
 | `at` |  |  |
 
 ## Related topics

@@ -882,6 +882,7 @@ This index lists every function, library function, command and block word of SPL
 - [effect_insert](lib-sdk.md#effect-insert), The sdk library
 - [effect_spl](lib-sdk.md#effect-spl), The sdk library
 - [eighths](lib-genres.md#eighths), The genres library
+- [eighty_five](lib-classics.md#eighty-five), The classics library
 - [ELLIPTIC](words-dsp.md#elliptic), Sound program nodes
 - [emptied](lib-beat.md#emptied), The beat library
 - [ENCODE](words-dsp.md#encode), Sound program nodes
