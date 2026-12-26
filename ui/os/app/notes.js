@@ -63,17 +63,37 @@ A.selectAfterEdit = (c, ops, after, target=c.p) => {
   if (ops.length) selections.set(ops[0], { key: selKey(c), result:c.t+':'+target, before: sel(c), after: after.slice() });
   return ops;
 };
+/** the notes numbered IDXS, once the rule has taken out some of them (E.oneAtATime) @param {number[]} idxs @param {Op[]} ops @param {string} key */
+const afterRule = (idxs, ops, key) => ops.reduce((l, o) => {
+  if (!E.byRule.has(o) || o.op !== 'splice' || o.path[1] + ':' + o.path[3] !== key) return l;
+  const at = /** @type {number} */ (o.at);
+  return l.filter(i => i !== at).map(i => i > at ? i - 1 : i);
+}, idxs);
 window.S88Doc.listeners.push((why, applied, recorded) => {
   const undo = why === 'undo', replay = undo || why === 'redo';
   const ops = replay ? recorded : applied;
+  // (what the rule took out: the rest are counted again, and what was chosen is kept by its number for undo)
+  if (!replay && U.roll.sel.length && !ops.some(o => selections.has(o)) && ops.some(o => E.byRule.has(o))) {
+    const key = U.roll.selKey;
+    selections.set(ops[0], { key, result: key, before: U.roll.sel.slice(), after: U.roll.sel.slice() });
+  }
   // A collapsed run restores the earliest input or the last result.
   for (let k = 0; k < ops.length; k++) {
     const i = undo ? ops.length - 1 - k : k;
-    const entry = selections.get(ops[i]);
+    let entry = selections.get(ops[i]);
     if (!entry) continue;
+    if (!replay && ops.some(o => E.byRule.has(o))) { const { result } = entry; entry = { ...entry, after: afterRule(entry.after, ops, result) }; }
     if (!replay && recorded[i]) selections.set(recorded[i], entry);
     const c = C.ctx();
     if (selKey(c) === (undo ? entry.key : entry.result)) setSel(c, undo ? entry.before : entry.after);
+  }
+  // What is played while it records is in the song already, from the engine: the same rule, as part of the same step
+  if (why === 'engine' && recorded.length) {
+    const step = window.S88Doc.history[window.S88Doc.history.length - 1];
+    if (!step?.heard || !step.ops.some(o => o.path[2] === 'patterns' && o.path[4] === 'notes')) return;
+    let was; try { was = O.applyAll(M.song, O.clone(step.inv)); } catch { return; }
+    const more = E.oneAtATime(was, M.song, step.ops);
+    if (more) window.S88Doc.settle(more, step);
   }
 });
 const addAndSelect = (/** @type {CommandCtx} */ c, /** @type {Note[]} */ notes) =>
@@ -125,7 +145,8 @@ A.rhythmPlace = (c, a) => { const row = rhythmRow(c, a), q = rhythmCube(c, a); r
 const barOf = c => A.arrangeParts.stepsPerBar(c.tr.div);
 /** why a row takes no path ('' it does) @param {CommandCtx} c @param {CommandArgs} a */
 const rhythmPathProblem = (c, a) => rhythmProblem(c, a) || (!c.drum && Math.floor(c.pat.len / barOf(c)) < 2 ? 'A pattern of two bars or more: a place a bar' : '');
-function pasteStep(/** @type {CommandCtx} */ c) {
+function pasteStep(/** @type {CommandCtx} */ c, /** @type {number | undefined} */ at = undefined) {
+  if (at != null) return clamp(Math.floor(at), 0, E.gridLength(c.pat, c.drum) - 1);
   const playing=playStepNow(c);
   if (playing!=null) return playing;
   return Math.ceil(sel(c).reduce((end,i)=>{
@@ -141,10 +162,10 @@ A.pasteStatus = (c=C.ctx()) => {
   if (!fits) return 'NO ROOM · DESELECT';
   return 'PASTE AT '+(at+1)+(fits<clip.notes.length ? ' · '+fits+'/'+clip.notes.length+' FIT' : '');
 };
-function pasteProblem(/** @type {CommandCtx} */ c) {
+function pasteProblem(/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a = {}) {
   if (!U.roll.clip) return 'Copy some notes first';
   if (U.roll.clip.drum!==c.drum) return 'Drum hits paste into a drum track, notes into the others';
-  const at=pasteStep(c);
+  const at=pasteStep(c, a?.at);
   if (!U.roll.clip.notes.some(note=>at+note.s<rowLength(c,note.n))) return 'No room after the selection. Deselect to paste at step 1.';
   return '';
 }
@@ -200,7 +221,7 @@ const ZOOM = /** @type {{ x: [number, number], y: [number, number] }} */ ({ x: [
 const zoomKept = (/** @type {CommandCtx} */ c) => c.tr.mode === 4 ? U.roll.zoom.sung ||= { x: 0, y: 0 } : U.roll.zoom[c.drum ? 'drum' : 'notes'], zoomAxes = (/** @type {{ axis?: string }} */ a) => /** @type {('x' | 'y')[]} */ (a.axis === 'both' ? ['x', 'y'] : a.axis === 'x' || a.axis === 'y' ? [a.axis] : []);
 const zoomTo = (/** @type {CommandCtx} */ c, /** @type {{ to?: number, d?: number }} */ a, /** @type {'x' | 'y'} */ k) => { if (a.to != null) return a.to > 0 ? clamp(a.to, ...ZOOM[k]) : 0; const was = zoomKept(c)[k] || A.rollFit[k]; return clamp(was * Math.pow(1.3, a.d || 0), k === 'x' ? Math.max(ZOOM.x[0], Math.min(was, A.rollFit.least)) : ZOOM.y[0], ZOOM[k][1]); };
 const LP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'lanes']);
-window.S88Doc.rules.push(E.sameMangles);
+window.S88Doc.rules.push(E.sameMangles, E.oneAtATime);
 const MP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'mangles']);
 const S3 = window.S88Schema;
 // what a lane can move: the perform parameters and sound targets, and each mangle's parameters
@@ -496,8 +517,8 @@ C.defs('notes', [
   { id: 'sel.delete', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'DELETE NOTES', icon: 'trash', keys: ['backspace', 'delete'], requires: ['notes.sel'], tip: 'Remove the selected notes', gen: () => ({}), run: c => A.selectAfterEdit(c, E.removeNotes(c.s, c.t, c.p, sel(c)), []) },
   { id: 'sel.copy', needs: selNeeds, args: {}, whyNot: 'Select some notes first', label: 'COPY', icon: 'noteCopy', keys: ['cmd+c'], requires: ['notes.sel'], tip: 'Copy the selected notes', gen: () => ({}), run: c => { const ns = sel(c).map(i => c.pat.notes[i]), s0 = Math.min(...ns.map(n => n.s)); U.roll.clip = { notes: ns.map(n => Object.assign({}, n, { s: n.s - s0 })), span: Math.max(...ns.map(n => n.s + NL(n))) - s0, drum: c.drum }; Host.say('Copied ' + ns.length + (ns.length===1?' note':' notes')); } },
   { id: 'sel.cut', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'CUT', icon: 'noteCut', keys: ['cmd+x'], requires: ['notes.sel'], tip: 'Copy the selected notes to the clipboard and remove them', gen: () => ({}), run: c => { /** @type {RunnableCommand} */ (C.get('sel.copy')).run(c, {}); return /** @type {RunnableCommand} */ (C.get('sel.delete')).run(c, {}); } },
-  { id: 'sel.paste', needs: c => U.roll.clip && U.roll.clip.drum === c.drum ? null : selNeeds(c) || (hasSel(c) ? ['sel.copy', {}] : null), args: {}, whyNot: pasteProblem, label: 'PASTE', icon: 'notePaste', keys: ['cmd+v'], when: c => !pasteProblem(c), tip: c => pasteProblem(c) || A.pasteStatus(c).replace('PASTE AT ','Paste at step ').replace(' FIT',' fit'), gen: () => ({}),
-    run: (c) => { const cl = U.roll.clip, at = pasteStep(c);
+  { id: 'sel.paste', needs: c => U.roll.clip && U.roll.clip.drum === c.drum ? null : selNeeds(c) || (hasSel(c) ? ['sel.copy', {}] : null), args: { at: 'num?' }, whyNot: pasteProblem, label: 'PASTE', icon: 'notePaste', keys: ['cmd+v'], when: (c, a) => !pasteProblem(c, a), tip: (c, a) => pasteProblem(c, a) || a.at != null && 'Paste at step ' + (Math.floor(a.at) + 1) || A.pasteStatus(c).replace('PASTE AT ','Paste at step ').replace(' FIT',' fit'), gen: () => ({}),
+    run: (c, a) => { const cl = U.roll.clip, at = pasteStep(c, a.at);
       const notes = /** @type {NonNullable<typeof cl>} */ (cl).notes.map(n => Object.assign({}, n, { s: at + n.s })).filter(n => n.s < rowLength(c,n.n)); return addAndSelect(c, notes); } },
   { id: 'sel.dup', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'DUPLICATE NOTES', icon: 'noteRepeat', keys: ['cmd+d'], requires: ['notes.sel'], tip: 'Duplicate the selection after itself, or a step later where there is no room', gen: () => ({}),
     run: c => { const ns = sel(c).map(i => c.pat.notes[i]), s0 = Math.min(...ns.map(n => n.s)), span = Math.ceil(Math.max(...ns.map(n => n.s + NL(n))) - s0); const by = (/** @type {number} */ d) => ns.map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + d, id: 0, lines: [] }))).filter(n => n.s < rowLength(c,n.n)), after = by(span); return addAndSelect(c, after.length ? after : by(1)); } },
