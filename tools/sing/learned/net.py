@@ -48,25 +48,16 @@ class Net(nn.Module):
         waves = lambda n: torch.stack([torch.cos(math.pi * k * step(n)) for k in range(CURVES)])
         self.register_buffer('env_curves', waves(BINS))
         self.register_buffer('noise_curves', waves(BANDS))
-        # dB an octave: 8 up to 1.5 kHz, falling to -4 at 4.5 kHz. The women of VocalSet differ by more than that
-        # between their low and high harmonics (17 to 23 dB against 4), but they sing louder as they climb.
-        at = torch.linspace(0, 1, BINS)
-        self.register_buffer('climb', 8 - 12 * ((at - 0.494) / 0.272).clamp(0, 1), persistent=False)
         for name, n in (('env', BINS), ('noise', BANDS)):
             self.register_buffer(f'{name}_mean', torch.zeros(n))
             self.register_buffer(f'{name}_spread', torch.ones(n))
 
     def pitch(self, f0):
-        """What the pitch does, in dB: (env, noise).
-
-        Past her own pitches one plain rule goes on (`climb`): the low harmonics grow and the top ones do not, as
-        in six women of VocalSet. Without it a voice fades as it climbs, and is shrill."""
-        true = torch.log2(f0)
-        high = true.clamp(LOWEST, HIGHEST)
-        climb = (true - high)[..., None] * self.climb
+        """What the pitch does, in dB: (env, noise). Over the pitches she speaks at it is height.py's business."""
+        high = torch.log2(f0).clamp(LOWEST, HIGHEST)
         x = (high - (LOWEST + HIGHEST) / 2) / (HIGHEST - LOWEST) * 2
         bend = MOST * torch.tanh(self.pitched(x[..., None]))
-        return bend[..., :CURVES] @ self.env_curves + climb, bend[..., CURVES:] @ self.noise_curves
+        return bend[..., :CURVES] @ self.env_curves, bend[..., CURVES:] @ self.noise_curves
 
     def forward(self, names, numbers, moves, manner, f0):
         """All (batch, frames, ...). Gives env and noise in dB, and the voice as a logit."""

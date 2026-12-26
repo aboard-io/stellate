@@ -14,8 +14,9 @@ import torch
 import life
 import where
 from data import Movement, wander
+from height import FROM, Height
 from net import Net
-from phones import BURSTING, NASALS, VOWELS, stop_places
+from phones import BURSTING, NASALS, RINGING, VOWELS, stop_places
 from sheet import HOP, places, told
 from vocoder import render, save, write_wav
 from vocoder.analyse import widen
@@ -71,6 +72,7 @@ class Singer:
         self.net = Net()
         self.net.load_state_dict(torch.load(where.MADE / weights, map_location='cpu'))
         self.net.eval()
+        self.height = Height(self.usual())
 
     def timed(self, phones):
         """The plan's sounds, with each stop's burst put where she puts it.
@@ -110,6 +112,18 @@ class Singer:
             out['pulse'] = self.pulse
         return narrow(out)
 
+    def usual(self):
+        """Her envelope in the middle of each sound she can hold, at the pitch where height begins."""
+        out, count = {}, 120
+        rest = dict(ph='PAU', stress=0, part='none', t0=0, t1=0.1)
+        for ph in RINGING:
+            held = dict(ph=ph, stress=1, part='nucleus' if ph in VOWELS else 'coda', t0=0.1, t1=0.5)
+            frames = self.frames([rest, held, dict(rest, t0=0.5, t1=0.6)], np.full(count, FROM, 'f4'),
+                                 moves=np.zeros((count, len(self.movement.ways)), 'f4'),
+                                 manner=np.tile(self.manner, (count, 1)))
+            out[ph] = frames['env'][50:70].mean(0)
+        return out
+
     def breath(self):
         """The noise of her own H, before the plainest vowel: what a breath taken is made of."""
         rest = dict(stress=0, part='none')
@@ -126,7 +140,7 @@ class Singer:
             return self.frames(phones, f0, seed=seed), f0
         rng = np.random.default_rng(seed + 2000)
         frames = self.frames(phones, f0, seed=seed)
-        frames['env'] = life.open_up(frames['env'], f0, phones)
+        frames['env'] = self.height(frames['env'], f0, phones)
         level, airy = life.effort(phones, count, rng)
         frames['env'] = frames['env'] + life.lean(level, frames['env'].shape[1]) + life.flicker(count, rng)
         sung = level + airy * frames['voiced']

@@ -26,9 +26,9 @@ from vocoder.torch_render import render_torch
 
 DEVICE = 'mps'
 FRAMES, BATCH = 256, 16
-HEARD = 53             # envelope levels under 7.5 kHz: the rest was made up
+HEARD, HISSED = data.HEARD, data.HISSED
 WEIGHT = torch.cat([torch.ones(HEARD), torch.full((BINS - HEARD,), 0.15)]).to(DEVICE)
-HISS = torch.cat([torch.ones(16), torch.full((BANDS - 16,), 0.3)]).to(DEVICE)
+HISS = torch.cat([torch.ones(HISSED), torch.full((BANDS - HISSED,), 0.3)]).to(DEVICE)
 SIZES = (512, 1024, 2048)
 
 
@@ -36,14 +36,19 @@ def to(x, kind=torch.float32):
     return torch.as_tensor(np.asarray(x), dtype=kind, device=DEVICE)
 
 
-def batch_of(sheets, rng, movement=None, stretch=True):
+def batch_of(sheets, rng, movement=None, stretch=True, places=None):
+    """Pieces of her sentences. The last quarter are each cut about a stop, the rarer ones more often than she says
+    them (data.a_stop)."""
     keys = list(sheets)
     rows = []
-    for _ in range(BATCH):
-        one = sheets[keys[rng.integers(len(keys))]]
+    for i in range(BATCH):
+        name, about = keys[rng.integers(len(keys))], None
+        if places and i >= BATCH - BATCH // 4:
+            name, about = data.a_stop(places, rng)
+        one = sheets[name]
         long = movement is not None and stretch and rng.random() < 0.6
         more = data.stretched(one, movement, rng) if long else dict(one, whole=True)
-        row = data.piece(more, FRAMES, rng)
+        row = data.piece(more, FRAMES, rng, about)
         row.update(real=more['whole'] and len(more['env']) >= FRAMES, name=one['name'])
         rows.append(row)
     out = {k: to(np.stack([r[k] for r in rows])) for k in
@@ -62,8 +67,9 @@ def frame_loss(env, noise, voice, b, trust=None):
     e = ((env - b['env']).abs() * on * loud * WEIGHT * trust).sum() / (on.sum() * BINS + 1)
     audible = torch.sigmoid((torch.maximum(b['noise'], noise.detach()) + 72) / 5) * 0.9 + 0.1
     audible = torch.maximum(audible, (b['care'][..., None] > 1).float())       # a silence before a burst is heard
-    deaf = lambda x: x.clamp(min=-85)                                         # under this nobody hears
-    n = ((deaf(noise) - deaf(b['noise'])).abs() * audible * HISS * trust).mean()
+    # under -85 dB nobody hears: where hers is under it, the net's may be anywhere under it too
+    apart = torch.where(b['noise'] > -85, (noise - b['noise']).abs(), F.relu(noise + 85))
+    n = (apart * audible * HISS * trust).mean()
     step = lambda x: x[:, 2:] - x[:, :-2]
     move = ((step(env) - step(b['env'])).abs() * on[:, 2:] * on[:, :-2] * loud[:, 2:] * WEIGHT * trust[:, 1:-1]).mean()
     v = F.binary_cross_entropy_with_logits(voice, b['voiced'])
@@ -115,9 +121,10 @@ def first(sheets, steps):
 def run(net, learn, steps, rng, rate):
     best = torch.optim.AdamW(net.parameters(), rate, weight_decay=0.01)
     slow = torch.optim.lr_scheduler.OneCycleLR(best, rate, total_steps=steps, pct_start=0.05)
+    places = data.stops(learn)
     since = time.time()
     for i in range(steps):
-        b = batch_of(learn, rng)
+        b = batch_of(learn, rng, places=places)
         env, noise, voice = net(b['names'], b['numbers'], b['moves'], b['manner'], b['f0'])
         loss, parts = frame_loss(env, noise, voice, b)
         best.zero_grad()
@@ -213,17 +220,18 @@ def second(net, sheets, movement, steps, save):
     torch.manual_seed(2)
     learn = {k: s for k, s in sheets.items() if not s['held']}
     sound = recordings(learn)
-    pulse = data.her_pulse(sheets)
+    pulse, places = data.her_pulse(sheets), data.stops(learn)
     critics = torch.nn.ModuleList([Critic(HEARD + 1), Critic(BANDS)]).to(DEVICE)
     best = torch.optim.AdamW(net.parameters(), 5e-4, betas=(0.8, 0.99), weight_decay=0.01)
     judge = torch.optim.AdamW(critics.parameters(), 4e-4, betas=(0.8, 0.99), weight_decay=0.01)
-    late = [torch.optim.lr_scheduler.OneCycleLR(o, r, total_steps=steps, pct_start=0.05)
-            for o, r in ((best, 5e-4), (judge, 4e-4))]
+    begin = steps // 6                                     # the critics begin here, and so does their clock
+    late, judge_late = [torch.optim.lr_scheduler.OneCycleLR(o, r, total_steps=n, pct_start=0.05)
+                        for o, r, n in ((best, 5e-4, steps), (judge, 4e-4, steps - begin))]
     mean = {k: v.detach().clone() for k, v in net.state_dict().items()}
     print(len(learn), 'to learn from')
-    since, begin = time.time(), steps // 6
+    since = time.time()
     for i in range(steps):
-        b = batch_of(learn, rng, movement)
+        b = batch_of(learn, rng, movement, places=places)
         # a quarter of the pieces move as she might have, not as she did: only the critic can judge those
         drawn = torch.zeros(BATCH, device=DEVICE)
         moves = b['moves'].clone()
@@ -234,7 +242,7 @@ def second(net, sheets, movement, steps, save):
         loss, parts = frame_loss(env, noise, voice, b, 1 - 0.7 * drawn)
         said = torch.sigmoid(voice)
         # through the vocoder: half at her pitch, against the recording; half shifted, against her own frames
-        real = [r for r in range(BATCH // 4, BATCH) if b['rows'][r]['real']][:4]
+        real = [int(r) for r in rng.permutation(np.arange(BATCH // 4, BATCH)) if b['rows'][r]['real']][:4]
         start = int(rng.integers(1 << 19))
         cut = slice(int(rng.integers(0, FRAMES - 160)), None)
         cut = slice(cut.start, cut.start + 160)
@@ -265,6 +273,7 @@ def second(net, sheets, movement, steps, save):
             judge.zero_grad()
             worse.backward()
             judge.step()
+            judge_late.step()
             for c, m, h in zip(critics, made, hers):
                 mark, felt = c(m, b['names'])
                 with torch.no_grad():
@@ -276,8 +285,7 @@ def second(net, sheets, movement, steps, save):
         loss.backward()
         torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
         best.step()
-        for s in late:
-            s.step()
+        late.step()
         with torch.no_grad():
             for k, v in net.state_dict().items():
                 mean[k].lerp_(v, 0.002 if i > 1000 else 0.02)

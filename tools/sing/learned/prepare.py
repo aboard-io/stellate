@@ -1,5 +1,9 @@
-"""Recordings to frames, four at a time: prepare.py. Kept in build/sing/learned/frames."""
+"""Recordings to frames, four at a time: prepare.py. Kept in build/sing/learned/frames.
+
+They are made again if what makes them has changed (`stamp`)."""
+import hashlib
 from multiprocessing import Pool
+from pathlib import Path
 
 import numpy as np
 
@@ -19,8 +23,19 @@ def one(name):
     return len(f0)
 
 
+def stamp():
+    """A name for the code the frames come from."""
+    code = [where.HERE.parent / 'vocoder' / f for f in ('analyse.py', 'grid.py', 'pitch.py', 'render.py')]
+    return hashlib.sha256(b''.join(p.read_bytes() for p in [*code, Path(__file__)])).hexdigest()
+
+
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
+    made_by = OUT / 'made-by.txt'
+    if not made_by.exists() or made_by.read_text() != stamp():
+        for old in OUT.glob('*.npz'):
+            old.unlink()
+    made_by.write_text(stamp())
     names = [n for n in where.sentences() if not (OUT / f'{n}.npz').exists()]
     with Pool(4) as pool:
         total = sum(pool.imap_unordered(one, names, 8))
