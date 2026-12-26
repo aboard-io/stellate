@@ -106,7 +106,7 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | Room registry, lazy load and door buttons, rooms.js:11–35 | Door | Subject and availability | Owner, route | F2. Prefix routes bypass kind lookup. Resolve to the same id as the map before mounting. |
 | Frame host, room-host.js:41–52 | Tool mark | Session summary | Owner, one frame | F2. Keys cross the frame but there is no shared gesture boundary. Route Escape after menus and pass start-edge state to host. |
 | `compose` genre, draft and idea grid, room-compose.js:69–86, :140 | Sprouting bars | Draft form and idea | Page, compose | F3 R. Project draft before generating or playing. |
-| `harmony` chord options and drag, room-harmony.js:20, :43–62 | Chord wheel | Active chord and neighbours | Desk, audition and edit | F2 R. Current chord index lives in mount. Keep it by progression. |
+| `harmony` chords along time, reasons and pictures: room-harmony.js, room-harmony-maps.js, chord-flow.js (with daw-rows.js) | Chord wheel | Active chord and neighbours | Dock, desk and phone, audition and edit | F2 R. The chosen chord is U.chords, so the row and the editor agree. |
 | `tuning` interval editor, room-tuning.js:20, :57 | Offset ladder | Scope and deviations | Page, edit scale | F1. Typed input is local. Persist pending steps before resize or exit. |
 | `score` engraving and writing, room-score.js:48, :68, :94 | Staff | Measures and voices | Grid, read and edit | F3 R. Supply staff geometry without mounting writer. Keep observer cleanup. |
 | `remix` launches parts, room-remix.js:8, daw.js:177–186 | Launch matrix | Queued and playing cells | Desk, launch and take | F2. Uses window dimensions. Size cells against container and retain launch state in engine. |

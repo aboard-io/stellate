@@ -37,6 +37,9 @@ reason('IV iv I', 1, 'darkens'); reason('I iv I', 1, 'borrowed-four'); reason('I
 reason('I I:MAJ7', 1, 'shimmers'); reason('I I:7 IV', 1, 'leans-on'); reason('i i:M7', 1, 'widens', 'MINOR'); reason('I V:SUS4 vi', 1, 'open'); reason('I bVI', 1, 'one-thread');
 reason('i IV', 1, 'bright-four', 'DORIAN'); reason('I bVII', 1, 'borrowed'); reason('I VII', 1, 'seven-below', 'MIXOLYDIAN'); reason('I I::1 IV', 1, 'under'); reason('I I IV', 1, 'again');
 reason('I:7 IV:7 I:7', 1, 'blues-four'); reason('vi:M7 I', 1, 'lets-go'); reason('i II', 1, 'two-above', 'PHRYGIAN');
+reason('i bII', 1, 'above-home', 'DORIAN'); reason('i:M7 i', 1, 'lets-go', 'MINOR'); reason('i i:MIN9', 1, 'colours', 'MINOR');
+// the first chord of all has its root lowest, and turns up from there: in every key
+check([...Array(12).keys()].every(key => W.inversions(chords('I:MAJ7 V'), { key, scale: 'MAJOR' }, 0).map(v => v.inv).join() === '0,1,2,3'), 'the first chord goes up from its root');
 const turn = (text, i, id) => { const l = chords(text), v = W.inversions(l, C_MAJ, i).find(x => x.on); check(v && v.why.id === id, text + ', its bass: ' + (v ? v.why.id : 'none')); };
 turn('ii I::2 V I', 1, 'waits'); turn('I V::2 I::1', 1, 'passes'); turn('I IV::2 I', 1, 'rocks'); turn('IV V:7:3 I::1', 1, 'seventh-falls'); turn('I I::1 IV', 1, 'steps-on');
 
@@ -55,6 +58,7 @@ const testReason = (l, s, b, n, i, w, say) => {
   const set = k => k < 0 ? null : new Set(M.chordPcs(l[k], s.key, s.scale).tones.map(t => mod(M.chordPcs(l[k], s.key, s.scale).root + t))), p = set(b), x = set(i), y = set(n), a = w.a, home = mod(s.key), one = (u, v) => mod(pcOf(v) - pcOf(u)) === 1;
   if (w.id === 'keeps-all') claim([...p].every(q => x.has(q)) && x.size === p.size + 1 && !p.has(pcOf(a.note)), () => say() + ': all of the chord before is there');
   if (w.id === 'lets-go') claim([...x].every(q => p.has(q)) && p.size - x.size === a.count, () => say() + ': it leaves, and nothing comes');
+  if (w.id === 'above-home') claim(one(a.home, a.note) && pcOf(a.home) === home, () => say() + ': one key over home');
   if (w.id === 'one-thread') claim([...x].filter(q => p.has(q)).join() === String(pcOf(a.note)), () => say() + ': one note in both');
   if (w.id === 'arrives' || w.id === 'not-yet') claim(one(a.lead, a.home) && p.has(pcOf(a.lead)) && x.has(home) && pcOf(a.home) === home, () => say() + ': the leading note rises home');
   if (w.id === 'own-pull') claim(one(a.lead, a.to) && x.has(pcOf(a.lead)) && y.has(pcOf(a.to)), () => say() + ': its third leads to the next root');

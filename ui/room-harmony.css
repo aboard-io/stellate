@@ -21,14 +21,13 @@
 .h-slot.on { background: var(--hc); color: #fff }
 .h-slot.turned:not(.on) { background: color-mix(in srgb, #e0a020 30%, #fff) }
 .h-slot.now { box-shadow: inset 0 -6px 0 #4fe08a }
-.pl .h-ch { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: stretch; padding: 0 0 0 12px; text-align: start; border-radius: 6px; color: inherit; background: none; cursor: grab; user-select: none; -webkit-user-select: none }
+.pl .h-ch { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: stretch; padding: 0 6px 0 12px; text-align: start; border-radius: 6px; color: inherit; background: none; cursor: grab; user-select: none; -webkit-user-select: none }
 .h-ch > span { display: flex; align-items: baseline; justify-content: space-between; gap: 12px }
 .h-ch b { font-size: 18px; font-weight: 700; line-height: 24px; white-space: nowrap }
 .h-ch i { font-style: normal; font-size: 12px; white-space: nowrap; opacity: .75 }
 .h-ch small { font-size: 14px; line-height: 18px; white-space: nowrap; opacity: .85 }
-.h-turns { flex: none; width: 24px; display: grid; grid-template-rows: 1fr 1fr; margin: 3px 0 3px 3px }
+.h-turns { flex: none; width: 24px; display: grid; grid-template-rows: 1fr 1fr; gap: 3px; margin: 3px 0 3px 3px }
 .pl .h-turns button { display: grid; place-items: center; padding: 0; min-width: 0; min-height: 0; border-radius: 3px; background: rgba(255, 255, 255, .16); color: #fff }
-.pl .h-turns button + button { margin-top: 3px }
 .pl .h-turns button:hover { background: rgba(255, 255, 255, .34) }
 .pl .h-turns button:disabled { opacity: .35 }
 .pl :is(.h-ch, .h-edge):focus-visible { outline: 2px solid var(--pl-ink); outline-offset: -3px }
@@ -37,8 +36,9 @@
 .h-edge::after { content: ""; width: 3px; height: 24px; border-radius: 3px; background: currentColor; opacity: .35 }
 .h-edge:hover::after, .h-edge:focus-visible::after { opacity: .9 }
 .pl .h-add { position: absolute; top: 0; height: 100%; width: 36px; min-width: 36px; padding: 0 !important; border-radius: 6px; display: grid; place-items: center; border: 1px dashed var(--pl-soft); color: var(--pl-soft); background: none }
-.h-past { position: absolute; top: 0; bottom: 0; pointer-events: none; border-inline-start: 2px solid #b3260a; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .45) 0 6px, transparent 6px 12px) }
-.h-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; min-height: 30px; margin-top: 3px; font-size: 14px; color: var(--pl-soft) }
+.h-past { position: absolute; top: 0; bottom: 0; pointer-events: none; border-inline-start: 3px solid #b3260a; background: repeating-linear-gradient(135deg, #b3260a 0 3px, #fff 3px 6px) bottom / 100% 6px no-repeat }
+.h-slot.past:not(.on) .h-ch { opacity: .6 }
+.h-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; min-height: 30px; margin: -6px 0; font-size: 14px; color: var(--pl-soft) }
 .h-foot .late { color: #b3260a; font-weight: 600 }
 .h-foot .told { color: var(--pl-ink); font-weight: 600 }
 .pl .h-foot .pl-b { min-height: 30px; margin: 0 -6px; padding: 0 6px !important; color: var(--hc) }
@@ -57,8 +57,8 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 
 /* the chosen chord, beside the chords that could follow it */
 .h-main { display: grid; gap: 12px; grid-template-columns: minmax(330px, 2fr) minmax(0, 5fr); align-items: start }
-.h-ahead { display: grid; gap: 12px; min-width: 0 }
-.h-main:not(:has(.h-hand)) { grid-template-columns: minmax(0, 1fr) }
+.h-side { display: grid; gap: 12px; min-width: 0 }
+.h-main.none { grid-template-columns: minmax(0, 1fr) }
 .h-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 6px }
 .h-hand h3 { font-size: 24px; line-height: 30px; flex: 1; white-space: nowrap }
 .h-hand .h-top { flex-wrap: nowrap; align-items: flex-start }
@@ -94,7 +94,6 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 .h-take > span > b { font-weight: 600 }
 .r-harmony .h-facts { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 12px; color: var(--pl-soft); padding-top: 3px }
 .h-facts > span { white-space: nowrap }
-.h-take .h-facts { margin-top: auto }
 .pl .h-try { position: absolute; right: 6px; top: 6px }
 
 /* the pictures */
@@ -130,6 +129,10 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 .h-sounds label { display: flex; align-items: center; gap: 6px }
 .h-sounds label b { font-weight: 600; border-inline-start: 4px solid var(--c); padding-inline-start: 6px; border-radius: 3px }
 
+/* (the chosen chord, what could come next, and only then what it is made of) */
+.r-harmony.phone .h-side { display: contents }
+.r-harmony.phone .h-made { order: 1 }
+.r-harmony.phone .h-fitting { order: 2 }
 .r-harmony.phone :is(.h-main, .h-views) { grid-template-columns: minmax(0, 1fr) }
 .r-harmony.phone .h-sounds { display: grid; grid-template-columns: 1fr }
 .r-harmony.phone .h-sounds label { justify-content: space-between }
@@ -137,7 +140,8 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 .r-harmony.phone .h-next .pl-seg button { flex: 1 1 auto; padding: 0 6px }
 @media (pointer: coarse) {
   .r-harmony { --hrow: 96px }
-  .h-turns { width: 45px }
+  .h-ch small { white-space: normal }
+  .h-turns { width: 45px; margin-block: 0 }
   .h-edge { width: 24px }
   .pl .h-add { width: 45px }
   .pl .h-kinds .pl-b, .pl .h-foot .pl-b { min-height: var(--tap) }

@@ -82,6 +82,8 @@ body.pl { background: var(--pl-ground) }
 .pl .chd:hover { background: color-mix(in srgb, var(--c) 38%, #fff) }
 .pl .chd.on { background: var(--c); color: #fff }
 .pl .chd-n { position: absolute; inset: 0; padding: 0; color: inherit; font: inherit; text-align: center; user-select: none; -webkit-user-select: none }
+/* (the part ends before this chord does) */
+.pl .chd.cut { border-inline-end: 3px solid #b3260a }
 /* (its way out and its edge are there when a hand is on it, and stay on the one that is chosen) */
 .pl .chd-x { position: absolute; right: 9px; top: 0; bottom: 0; width: 18px; padding: 0; display: grid; place-items: center; color: inherit; opacity: 0 }
 .chd-e { position: absolute; right: 0; top: 0; bottom: 0; width: 9px; cursor: ew-resize; opacity: 0; background: linear-gradient(currentColor, currentColor) center / 2px 60% no-repeat }

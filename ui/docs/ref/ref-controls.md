@@ -1366,13 +1366,13 @@ Table: The Recording room. Tempo, Straighten
 | **How far** | 1 to 100 | Sets how far they move. |
 | **Straighten** | Button | Moves the hits of the clip on to the grid. |
 
-## The Chords room
+## The chord editor
 
-Holds the chords of one part: their order, their length, their notes and what fits them.
+Holds the chords of one part: their order, their length, their notes, and what could come next.
 
 Open it at [`#room:harmony/in`](#room:harmony/in).
 
-Table: The Chords room
+Table: The chord editor
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -1380,42 +1380,65 @@ Table: The Chords room
 | **Key** | 12 choices | Sets the key of the song. |
 | **Scale** | 16 choices | Sets the scale of the song. |
 | **Hear them round** | ON, OFF | Plays the chords again and again. |
+| **Smooth voices** | Button | Turns the chords so that the bass moves as little as it can. |
+| **Notes** | ON, OFF | Shows the notes of each chord, and where they go. |
 | **Known progressions** | Menu | Puts in a progression that many songs use. |
+| **More about chords** | Menu | Opens the tuning, and the music of the world. |
 | **Different chords** | Button | Gives this part chords of its own, when other parts share them. |
 
-Table: The Chords room. Chords along the part
+Table: The chord editor. Chords along the part
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **A chord** | Drag | Chooses the chord. Drag it to move it, and drag its right edge for its length. |
-| **Length** | 1 to 16 beats | Sets how long the chord lasts. |
+| **A chord** | Drag | Chooses the chord. Drag it along to move it, and up or down to turn it. |
+| **Length** | 1 to 64 beats | Sets how long the chord lasts. |
+| **Turn it up** | Button | Goes to the next inversion up. |
+| **Turn it down** | Button | Goes to the next inversion down. |
+| **Add a chord** | Menu | Adds a chord after the last one. |
 
-Table: The Chords room. The notes of each chord
+Table: The chord editor. The notes of each chord
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **A voice** | C1 to C7 | Moves one note of the chord. Drag it up or down. |
 
-Table: The Chords room. Chords that fit
+Table: The chord editor. This chord
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Pressing a chord** | Hears it, Changes the chord, Adds it after | Sets what a press does in this box. |
-| **A chord that fits** | Button | Hears the chord or puts it in. Those that fit best come first. |
+| **Move earlier** | Button | Puts the chord before the one in front of it. |
+| **Move later** | Button | Puts the chord after the next one. |
+| **Copy** | Button | Puts the same chord in again after it. |
+| **Remove** | Button | Takes the chord out. |
+| **A beat shorter** | Button | Takes a beat off the chord. |
+| **Length** | 1 to 16 beats | Sets how long the chord lasts. |
+| **A beat longer** | Button | Adds a beat to the chord. |
+| **Inversion** | 3 or 4 choices | Chooses the note of the chord that is lowest. |
 
-Table: The Chords room. This chord
+Table: The chord editor. What could come next
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Pressing a chord** | Add after, Change, Only hear it | Sets what a press on a chord does here and in the pictures. |
+| **A chord offered** | Button | Adds the chord, or puts it in the place of the chosen one. |
+| **Hear the move** | Button | Plays the move to that chord. The song does not change. |
+
+Table: The chord editor. Kind of chord
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **Kind** | 18 choices | Chooses the kind of the chord. |
-| **Inversion** | Root, 1st, 2nd, 3rd | Chooses the note of the chord that is lowest. |
 | **Bass note** | 13 choices | Puts another note under the chord. |
 | **Held bass** | 13 choices | Holds one bass note under the chords that follow. |
 | **Root below** | ON, OFF | Adds the root one octave lower. |
-| **Repeat it** | Button | Puts the same chord in again after it. |
-| **Remove** | Button | Takes the chord out. |
 
-Table: The Chords room. How each sound follows
+Table: The chord editor. Chords that fit
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A chord that fits** | Button | Hears the chord or puts it in. Those that fit best come first. |
+
+Table: The chord editor. How each sound follows
 
 | Control | Range | Function |
 | --- | --- | --- |

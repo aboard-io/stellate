@@ -59,6 +59,17 @@
     "chord.q"
    ]
   },
+  "chord.invert": {
+   "about": "Turns a chord to its next inversion up or down, in the order of the lowest note, as it lies after the chord before it. At the end of the row it does nothing.",
+   "args": {
+    "d": "1 is up and -1 is down."
+   },
+   "example": "chord.inv p=0 i=1 value=0\nchord.invert p=0 i=1 d=1",
+   "see": [
+    "chord.inv",
+    "prog.smooth"
+   ]
+  },
   "chord.bass": {
    "about": "Puts a different note in the bass of a chord, as in C/G.",
    "args": {
@@ -401,6 +412,14 @@
    "see": [
     "prog.rotate",
     "chord.move"
+   ]
+  },
+  "prog.smooth": {
+   "about": "Turns the chords of a sequence so that the bass moves as little as it can. The first chord stays as it is, and so does a chord with a bass or notes of its own.",
+   "example": "prog.smooth p=0",
+   "see": [
+    "chord.invert",
+    "chord.inv"
    ]
   },
   "prog.rotate": {

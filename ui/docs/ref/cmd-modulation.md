@@ -833,7 +833,7 @@ song.tracks[2].patch.lfo[0].shape: was 0, now 4
 song.tracks[2].patch.lfo[0].pos: was 0, now 63.5
 ```
 
-See also: [`lfo.sync`](cmd-modulation.md#lfo-sync), [`lfo.rate`](cmd-modulation.md#lfo-rate), [`lfo.step`](cmd-modulation.md#lfo-step), [Modulation](../modulation.md#a-wave-that-repeats).
+See also: [`lfo.sync`](cmd-modulation.md#lfo-sync), [`lfo.rate`](cmd-modulation.md#lfo-rate), [`lfo.step`](cmd-modulation.md#lfo-step), [Modulation](../modulation.md#an-lfo-in-a-script).
 
 ## lfo.step
 

@@ -154,10 +154,10 @@ chord-help-blues-four = IV, in a blues: where the second line begins. Its flat s
 chord-help-blues-home = Home, in a blues. Its flat seventh is at rest here.
 chord-help-borrowed = Borrowed from the minor key of the same home. Rock and film music like its lift.
 chord-help-borrowed-four = IV with a low third, borrowed from the minor key. When home comes, that third falls one key.
-chord-help-bright-four = IV with a high third, in minor: the bright sound of the dorian scale. Funk and folk both use it.
+chord-help-bright-four = IV, and major though home is minor: the bright sound of the dorian scale. Funk and folk both use it.
 chord-help-bright-two = II with a high third. Bossa nova lets one note of it fall, and it becomes ii.
 chord-help-five-of-three = The middle of a two, five, one. It leans on home, and jazz players colour it freely.
-chord-help-five-soft = V with a low third. In a minor key it is softer, and it hardly pulls.
+chord-help-five-soft = It stands where V does, but it is minor: softer, and it hardly pulls.
 chord-help-flat-two = It stands in for V: the same restless pair of notes, and a bass that slides down one key to home.
 chord-help-for-five = It has the restless notes of V7 without its root, and it leans on home in the same way.
 chord-help-four-minor = IV, in a minor key: away from home, and still dark.
@@ -197,6 +197,7 @@ chords-changed-in = { $count ->
    *[other] Changed in { $count } parts, which play the same chords: { $parts }
     }
 chords-copy = Copy it
+chords-cut = longer than what is left of { $part }
 chords-earlier = Move it earlier
 chords-edit = Open the editor
 chords-hear = Hear it
@@ -1252,6 +1253,7 @@ harmony-beats = { $count ->
     [one] { $chord }, { $numeral }, one beat
    *[other] { $chord }, { $numeral }, { $count } beats
     }
+harmony-best-is = { $chord } leads best.
 harmony-borrowed-from = Borrowed from { $name }
 # What a press on a chord does.
 harmony-changes = Change { $chord }
@@ -1277,6 +1279,7 @@ harmony-far = { $by ->
     [2] a tone
    *[other] { $by } semitones
     }
+harmony-fill-the-window = Fill the window
 harmony-fits = { $long }, as long as { $part }
 harmony-follow-as-written = As written
 harmony-follow-by-semitones = By semitones
@@ -1320,6 +1323,7 @@ harmony-kind-minor-7 = Minor 7
 harmony-kind-minor-9 = Minor 9
 harmony-kind-sus-2 = Sus 2
 harmony-kind-sus-4 = Sus 4
+harmony-kind-of-chord = Kind of chord
 harmony-known-progressions = Known progressions
 harmony-lattice = Lattice
 harmony-lattice-of-fifths-and-thirds = Lattice of fifths and thirds
@@ -1338,6 +1342,7 @@ harmony-none = None
 harmony-notes = Notes
 harmony-notes-about = Show every note of each chord, and where it goes
 harmony-only-changes-now = Only { $part } changes now
+harmony-now-is = { $chord } now.
 harmony-of-the-key = in the key
 harmony-offered = offered next
 harmony-own-bass = { $note } was put below it by hand. Press one of these to have a note of the chord there.

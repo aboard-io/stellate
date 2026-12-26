@@ -98,6 +98,17 @@ await page.locator('[data-k=back]').click(); assert.equal(await ev(() => S88.son
 // a phone: nothing wider than the screen
 await page.setViewportSize({ width: 390, height: 844 });
 for (const id of ['tuning', 'harmony']) { await page.keyboard.press('Escape'); await visit('room:' + id + '/in'); await page.waitForSelector('.r-' + id + ' .rcard'); assert.ok(await ev(k => { const e = document.querySelector('.r-' + k); return e.scrollWidth <= e.clientWidth + 1; }, id), id + ' fits a phone'); }
+// under a finger: the chords in the dock, every control on a chord as big as a finger, and a tap turns it
+{
+  const f = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); f.on('pageerror', e => errors.push(String(e)));
+  await f.goto(home()); await f.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 }); await f.evaluate(() => S88App.nav.open('chords'));
+  await f.locator('.r-harmony.phone [data-k=ch1]').tap({ position: { x: 20, y: 20 } }); await f.locator('.h-slot.on[data-i="1"]').waitFor();
+  assert.ok(await f.evaluate(() => [...document.querySelectorAll('.r-harmony :is(.pl-b, .h-turns button, .pl-seg button)')].every(e => { const r = e.getBoundingClientRect(); return !r.width || r.width >= 44 && r.height >= 44; })), 'a finger can press each');
+  const inv = () => f.evaluate(() => S88.song.progs[0].chords[1].inv || 0), was = await inv(); await f.locator('.h-turns button:not(:disabled)').first().tap(); await f.waitForTimeout(200); assert.notEqual(await inv(), was);
+  assert.match(await f.locator('.h-slot.on small').innerText(), /inversion|root/); // (and it is noted on the chord)
+  assert.ok(await f.evaluate(() => [...document.querySelectorAll('.h-slot b, .h-card .h-what b, .h-lows b')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')), 'no name is cut');
+  await f.close();
+}
 assert.deepEqual(errors, []);
 await browser.close();
 console.log('the chords and the tuning, in their rooms');

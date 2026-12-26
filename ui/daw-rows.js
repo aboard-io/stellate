@@ -82,7 +82,7 @@ function curve(o) {
 // ======================================================================= the chords and the transitions
 const HUES = ['#3566bf', '#27855a', '#b8740a', '#7350bd', '#cf5522', '#1b7d90', '#b83e80'], DEG = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const F = window.S88ChordFlow(g);
-/** every chord along the song: { k: its part, i: which of the part's chords, n: which along it (they may go round), c, at, long } in bars */
+/** every chord along the song: { k: its part, i: which of the part's chords, n: which along it (they may go round), c, at, long } in bars, and whether the part ends before it does (cut) */
 function chordsAlong() {
   const s = S(), out = [];
   s.sections.forEach((q, k) => {
@@ -90,7 +90,7 @@ function chordsAlong() {
     if (!list.some(c => c.beats > 0)) return;
     for (let b = 0, n = 0; b < len; ++n) {
       const c = list[n % list.length], long = Math.min(c.beats || 4, len - b);
-      out.push({ k, i: n % list.length, n, c, at: secStart(k) + b / 4, long: long / 4 });
+      out.push({ k, i: n % list.length, n, c, at: secStart(k) + b / 4, long: long / 4, cut: long < (c.beats || 4) });
       b += long;
     }
   });
@@ -118,17 +118,17 @@ function chordRuns(row, ppb) {
 /** One chord on its bars. A hand moves it along or turns it, its right edge says how long it lasts, and it has its own way out; the
  *  right button, or a finger that rests, has all of it in words (ui/chord-flow.js) */
 function chordBlock(x, ppb, redraw) {
-  const { k, i, n, c, at, long } = x, w = long * ppb - 2, of = F.of(k), on = k === U.k && U.tab === 'chords' && !U.shut && F.at(of) === i && n < of.list.length;
+  const { k, i, n, c, at, long, cut } = x, w = long * ppb - 2, of = F.of(k), on = k === U.k && U.tab === 'chords' && !U.shut && F.at(of) === i && n < of.list.length;
   const full = chordName(c), name = [full, chordName({ ...c, inv: 0, bass: undefined })].find(q => wideOf(q, 13) + 9 <= w) || '', key = 'ch' + k + '.' + n, grips = w >= (coarse() ? 72 : 36), out = w >= wideOf(name, 13) + 9 + (coarse() ? 60 : 36), turn = F.turnOf(of, i);
   let hold = { far: false };
   const view = { wide: () => ppb / 4, beat: px => { const r = document.querySelector('.xrow.chords').getBoundingClientRect(), lap = Math.floor(n / of.list.length) * of.total; return (px - r.left) / ppb * 4 - secStart(k) * 4 - lap; }, redraw, tell: true };
-  const main = h('button', { type: 'button', class: 'chd-n', 'data-k': key, 'aria-label': msg('rows-in', { name: full, part: secName(k) }) + (turn ? '. ' + turn.brief : ''), 'aria-pressed': String(on), title: turn ? full + ', ' + turn.brief : full, tabindex: on || (n === 0 && !(k === U.k && F.at(of))) ? 0 : -1,
+  const main = h('button', { type: 'button', class: 'chd-n', 'data-k': key, 'aria-label': msg('rows-in', { name: full, part: secName(k) }) + (turn ? '. ' + turn.brief : ''), 'aria-pressed': String(on), title: [full, turn && turn.brief, cut && msg('chords-cut', { part: secName(k) })].filter(Boolean).join(', '), tabindex: on || (n === 0 && !(k === U.k && F.at(of))) ? 0 : -1,
     onclick: () => { if (!hold.far) openChord(k, i); } }, name);
   window.S88Hold.over(main, ev => { hold = F.body(ev, k, i, view); });
   window.S88Hold.rests(main, () => F.actions(main, k, i, () => openChord(k, i)));
   const go = to => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-k="ch${k}.${n - i + to}"]`)?.focus({ preventScroll: true })));
   main.addEventListener('keydown', ev => F.keys(ev, k, i, { enter: () => openChord(k, i), focus: go, tell: true }));
-  const el = h('div', { class: 'chd' + (on ? ' on' : ''), style: { left: at * ppb + 1 + 'px', width: Math.max(3, w) + 'px', '--c': hueOf(c) } }, main);
+  const el = h('div', { class: 'chd' + (on ? ' on' : '') + (cut ? ' cut' : ''), style: { left: at * ppb + 1 + 'px', width: Math.max(3, w) + 'px', '--c': hueOf(c) } }, main);
   if (!grips) return el;
   const label = msg('fxface-remove', { name: full }), edge = h('span', { class: 'chd-e', title: msg('harmony-edge'), 'aria-hidden': 'true' });
   window.S88Hold.over(edge, ev => { ev.preventDefault(); F.edge(ev, k, i, view); });

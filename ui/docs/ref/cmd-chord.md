@@ -32,6 +32,7 @@ Table: Commands on this page
 | [`chord.dup`](#chord-dup) | Copies a chord and puts the copy after it. |
 | [`chord.fifth`](#chord-fifth) | Moves one chord a step round the circle of fifths. |
 | [`chord.inv`](#chord-inv) | Sets the inversion of a chord: which of its notes is the lowest. |
+| [`chord.invert`](#chord-invert) | Turns a chord to its next inversion up or down, in the order of the lowest note, as it lies after the chord before it. |
 | [`chord.move`](#chord-move) | Moves a chord to another place in the sequence. |
 | [`chord.pedal`](#chord-pedal) | Holds one bass note under a chord and the chords after it. |
 | [`chord.q`](#chord-q) | Sets the quality of a chord: major, minor, a seventh and so on. |
@@ -63,6 +64,7 @@ Table: Commands on this page
 | [`prog.set.keep`](#prog-set-keep) | Saves a sequence in a set of your own, for use in other songs. |
 | [`prog.set.remove`](#prog-set-remove) | Deletes a sequence from a set of your own, or the whole set. |
 | [`prog.set.rename`](#prog-set-rename) | Names a sequence in a set of your own, or names the set. |
+| [`prog.smooth`](#prog-smooth) | Turns the chords of a sequence so that the bass moves as little as it can. |
 | [`prog.time`](#prog-time) | Makes a sequence play twice as fast or twice as slow by changing the length of every chord. |
 | [`prog.toArrange`](#prog-toarrange) | Makes one scene, or every scene, play a sequence. |
 | [`prog.transpose`](#prog-transpose) | Moves every chord of a sequence up or down the scale. |
@@ -280,6 +282,33 @@ song.progs[0].chords[1].inv: was 0, now 1
 ```
 
 See also: [`chord.bass`](cmd-chord.md#chord-bass), [`chord.voicing`](cmd-chord.md#chord-voicing), [`chord.q`](cmd-chord.md#chord-q).
+
+## chord.invert
+
+```text
+chord.invert d=WHOLE i=WHOLE p=WHOLE
+```
+
+Turns a chord to its next inversion up or down, in the order of the lowest note, as it lies after the chord before it. At the end of the row it does nothing.
+
+Table: Arguments of chord.invert
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `d` | whole number | Yes |  |  | 1 is up and -1 is down. |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+chord.inv p=0 i=1 value=0
+chord.invert p=0 i=1 d=1
+```
+
+```result
+song.progs[0].chords[1].inv: was 0, now 1
+```
+
+See also: [`chord.inv`](cmd-chord.md#chord-inv), [`prog.smooth`](cmd-chord.md#prog-smooth).
 
 ## chord.move
 
@@ -1139,6 +1168,31 @@ prog.set.rename set="MY SONGS" i=0 value="SLOW ONE"
 The song does not change.
 
 See also: [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.set.remove`](cmd-chord.md#prog-set-remove).
+
+## prog.smooth
+
+```text
+prog.smooth p=WHOLE
+```
+
+Turns the chords of a sequence so that the bass moves as little as it can. The first chord stays as it is, and so does a chord with a bass or notes of its own.
+
+Table: Arguments of prog.smooth
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.smooth p=0
+```
+
+```result
+song.progs[0].chords[1].inv: was 0, now 1
+song.progs[0].chords[3].inv: was 0, now 1
+```
+
+See also: [`chord.invert`](cmd-chord.md#chord-invert), [`chord.inv`](cmd-chord.md#chord-inv).
 
 ## prog.time
 
