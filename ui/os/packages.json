@@ -15,6 +15,7 @@
    "files": [
     "model.js",
     "midi-io.js",
+    "sound-buffer.js",
     "web-backend.js",
     "bridge.js"
    ],
