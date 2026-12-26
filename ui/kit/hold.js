@@ -106,7 +106,8 @@ function over(el, begin, tap) {
     if (e.button || !e.isPrimary || last === e) return;
     last = e;
     const ways = scrolls(el), { clientX, clientY } = e;
-    asks = { e, ways, timer: W.setTimeout(() => take(clientX, clientY), RESTS) };
+    // (a page that was busy hears late of a finger that has long gone on: what waits is heard first)
+    asks = { e, ways, timer: W.setTimeout(() => W.requestAnimationFrame(() => { if (asks?.e === e) asks.timer = W.setTimeout(() => take(clientX, clientY), 0); }), RESTS) };
     if (!ways.x && !ways.y) take(clientX, clientY);
   });
   el.addEventListener('touchmove', e => {
@@ -120,6 +121,12 @@ function over(el, begin, tap) {
     // (from where it came down: what it holds stays under it)
     take(asks.e.clientX, asks.e.clientY);
   }, { passive: false });
+  // (a finger that is going the way the page scrolls is not resting, even before the page goes)
+  el.addEventListener('pointermove', e => {
+    if (!asks || e.pointerId !== asks.e.pointerId) return;
+    const x = Math.abs(e.clientX - asks.e.clientX), y = Math.abs(e.clientY - asks.e.clientY);
+    if (Math.max(x, y) >= SURE && asks.ways[x > y ? 'x' : 'y']) forget();
+  });
   el.addEventListener('pointerup', e => { if (asks) { forget(); tap?.(e); } has = false; });
   el.addEventListener('pointercancel', () => { forget(); has = false; });
 }
