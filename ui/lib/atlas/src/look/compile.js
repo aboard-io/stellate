@@ -268,7 +268,7 @@ function compile(theme, mode = 'light', o = {}) {
     names, ramp, theme: from, name: w.name, mode, dark, colors: c, type: w.type, space: w.space, shape: w.shape, open: w.open,
     motion: w.motion, rules, faults, met,
     /** what moves things. When these are the same in two looks, nothing is laid out again */
-    geometry: JSON.stringify([w.type.text, w.type.code, w.type.steps, w.type.weight, w.type.case, w.space, w.open,
+    geometry: JSON.stringify([w.type.text, w.type.code, w.type.steps, w.type.weight, w.type.case, w.type.cut, w.space, w.open,
       rules.map((/** @type {any} */ r) => [r.kind, r.depth, r.set.opensAt, r.set.layout, r.set.sign])
         .filter(r => r.slice(2).some((/** @type {any} */ v) => v !== undefined))]),
     /** What moves things of this kind at this depth: opensAt, as a share of the usual, the layout of what is
@@ -295,6 +295,7 @@ function compile(theme, mode = 'light', o = {}) {
      * round them larger together */
     scale: Math.round(20 * w.type.steps.reduce((/** @type {number} */ sum, /** @type {number} */ n, /** @type {number} */ i) =>
       sum + n / STEPS[i], 0) / 6) / 20,
+    /** a name with no room for all of it is written with an ellipsis */ cuts: w.type.cut !== false,
     /** the weights and capitals of words are those that they are laid out with */
     plainType: w.type.case.heading !== 'upper' && weights.heading === 700 && weights.opens === 600
       && weights.leaf === 500 && weights.note === 400,

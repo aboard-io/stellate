@@ -292,8 +292,9 @@ function rested(song) {
   return s;
 }
 A.songAtRest = () => hand.size ? rested(S()) : S();
-/** the song to keep: without a rack that is only looked at, too */
-const plain = () => rested(window.S88Doc.own());
+window.S88Doc.atRest = song => hand.size ? rested(song) : song;
+/** the song to keep */
+const plain = () => O.clone(window.S88Doc.own());
 
 // ======================================================================= the video: its row, and its place in the drawer. Loaded when first shown
 let vid = 0, proj = null, vkey = ''; const V = { vid_sel_scene: 0, vid_sel_obj: '', vid_part: '', vid_dialog: '', zoom_row: 'video', vid_sync_playhead: true }, rt = {}, VE = () => window.S88VideoEngine, VP = () => window.S88VideoPictures, VA = o => window.S88Video.act(o);

@@ -325,7 +325,7 @@ function first(box, thing) {
 
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
-  const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null, from: g.U.t,
+  const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null,
     // (what is done with all of the room is beside its name)
     tools: h('span', { class: 'rtools' }) };
   asked = null;
@@ -354,12 +354,11 @@ function roomBody(box, thing) {
       mine.gone = true;
       mine.on?.close?.();
       if (!own) el.contentWindow?.S88RoomHost?.leave();
-      // (a rack that was only looked at goes from the song again, with its track)
-      if (Doc.lookDone()) {
-        A.U.track = g.U.t = Math.min(mine.from, S().tracks.length - 1);
-        // (nothing of it rings on, for the next thing in its place to show)
-        if (!g.playing()) M.allOff();
-      }
+      // (notes just played into a rack that is only looked at keep it, and may be on their way still)
+      if (g.recording() && Doc.looked()) {
+        const { look } = Doc.standing();
+        M.recorded().catch(console.error).then(() => { if (Doc.standing().look === look) unlook(); });
+      } else unlook();
       // (it may be closed before it is all there, and its track is taken already)
       if (!mine.on && mine.before != null) mine.took = { was: mine.before, now: g.U.t };
       giveBack(mine);
@@ -372,6 +371,10 @@ function roomBody(box, thing) {
       requestAnimationFrame(besides);
     },
   };
+}
+/** a rack that was only looked at goes from the song again, with its track. Nothing of it rings on */
+function unlook() {
+  if (Doc.lookDone() && !g.playing()) M.allOff();
 }
 /** the track that was chosen before a room took one of its own */
 function giveBack({ took }) { if (took && g.U.t === took.now && took.was < S().tracks.length) A.U.track = g.U.t = took.was; }
@@ -534,6 +537,17 @@ function bar() {
     title: msg('surface-it-becomes-the-instrument-of-this'), onclick: useRoom }, msg('app-use-on', { name: g.nice(track.name) }))] : []));
 }
 A.reference.hearingChanged = () => bar();
+// (what is chosen on the page, beside what is chosen in the song's commands: a room that was only looked at gives both back)
+const chosen = Doc.here;
+Doc.here = () => {
+  const back = chosen();
+  if (!g) return back;
+  const { t, pad, sel } = g.U;
+  return () => {
+    back();
+    if (t < S().tracks.length) Object.assign(g.U, { t, pad, sel });
+  };
+};
 // ---- the browser at the side. Whether it is open is remembered, and so is how wide it is and how high the dock
 const KEPT = 's88_song_view', MANY = 1200;
 let keptView = {};
@@ -739,6 +753,8 @@ function visit(address) {
   }
   const to = Places.address(id);
   if (to) {
+    // (this is the Song view, from wherever one comes: the map has an address of its own)
+    if (to.song && mapped()) shell('classic');
     const part = to.tab === 'notes' && at ? g.notesView().part(at) : null;
     if (part != null) to.k = part;
     const own = busOf(to.place) || (mapped() && to.place && app.thing(to.place) ? to.place : Places.editor(to.tab, to.t ?? g.U.t));
@@ -1249,7 +1265,9 @@ function make() {
   shape = JSON.stringify(tree);
   data = W.S88LibraryMap.over(tree, g, pictures);
   app = Atlas.createAtlas(box, {
-    data, use: [plugin()], shell: 'stellate/studio:classic', mode: 'light', type: type(), words: words(),
+    data, use: [plugin()], shell: 'stellate/studio:classic', mode: 'light', type: type(),
+    // (a name is there whole, or a sign stands for it)
+    theme: { name: 'stellate', type: { cut: false } }, words: words(),
     // (the program's own keys and its own history)
     keys: { undo: null, redo: null, 'choose.out': null },
     history: { get canUndo() { return Doc.canUndo(); }, get canRedo() { return Doc.canRedo(); }, undo: () => exec('edit.undo'), redo: () => exec('edit.redo') },

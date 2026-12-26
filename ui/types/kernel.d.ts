@@ -174,7 +174,9 @@ interface FoldReport { name: string; how: string; into: string; sound?: number }
 /** an undo step (store.js): the ops, and the ops that undo them */
 interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean; /** recorded by the engine */ heard?: boolean }
 /** how a dispatch is remembered (store.js) */
-interface DispatchOpts { label?: string; history?: boolean; played?: boolean; source?: 'user' | 'engine'; merge?: string | null }
+interface DispatchOpts { label?: string; history?: boolean; played?: boolean; settles?: boolean; source?: 'user' | 'engine' | 'remote'; merge?: string | null }
+/** what a listener is told besides (store.js) */
+interface DocNews { played?: boolean; look?: boolean; others?: Op[] }
 /** ui/os/doc/store.js: window.S88Doc */
 interface S88DocApi {
   checkpoint(): () => void;
@@ -182,7 +184,7 @@ interface S88DocApi {
   /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
   rules: ((was: Song | null, is: Song, ops?: Op[]) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
-  listeners: ((why: string, applied: Op[], recorded: Op[], more?: { played?: boolean; look?: boolean }) => void)[];
+  listeners: ((why: string, applied: Op[], recorded: Op[], more?: DocNews) => void)[];
   rules: ((was: any, is: any) => any)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
   load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean }): boolean;
@@ -200,14 +202,18 @@ interface S88DocApi {
   cancelRun(from:number, redo:HistoryEntry[]):void;
   /** what a hand does until it is let go: kept, or cancelled as if it had never been (ui/kit/hold.js) */
   provisional(): { keep(): void; cancel(): void };
-  /** what a room takes only to open: in the song, but no step of undo until a part of it is changed */
-  look<T>(label: string, work: () => T): T;
-  /** the room is closed; true when what it took has gone again, false when it was changed, and is kept as one step */
+  /** what a room takes only to open, unless it has it: in the song, but no step of undo until a command writes the song */
+  look<T>(label: string, work: () => T, has: () => boolean): T | undefined;
+  /** the room is closed; true when what it took has gone again, false when it is kept, or there was nothing */
   lookDone(): boolean;
   /** is something only looked at? Kept with nothing changed, it is a step of undo */
   looked(): boolean; keep(): boolean;
-  /** the song without what is only looked at */
+  /** the song to save, send or export: without what is only looked at, and as it is when nothing plays */
   own(): Song;
+  /** set by the page: what is chosen now, and the way to choose it again; a song without what plays has moved in it */
+  here: (() => () => void) | null; atRest: ((song: Song) => Song) | null;
+  /** which document this is, and which look at it */
+  standing(): { song: number; look: number };
   /** how many songs have been loaded */
   loads: number;
   sync(label?: string): boolean;

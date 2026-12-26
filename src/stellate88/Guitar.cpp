@@ -584,10 +584,11 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // the glide: the string longer, so tighter, the wider it swings: sharp at the pluck by the square of its size,
     // falling back as the swing dies (twice as fast as the sound does, in two stages as the sound does)
     if (P.glide > 0 && stretch0 > 0) {
-        const double size = s88m::pow(10.0, (levDb - cs.gain - P.lev[1]) / 10), g0 = std::min(P.glide * size, 150.0) / 1200 * 0.693147;
+        const double size = s88m::pow(10.0, (levDb - cs.gain - P.lev[1]) / 10), g0 = std::min(P.glide * size, 150.0) / 1200 * 0.693147 / (1 + .3 * std::min(1.f, c.player)); // (a player's harder strokes sharpen it by more than the softer ones do not, and he tunes to what he hears)
         n.gl = float(g0); n.glFast = float(0.7 * g0); n.glSlow = float(0.3 * g0);
-        n.glMulF = float(s88m::exp(-2 * std::max(stretch1 / stretch0, 0.5) * 3 * CHUNK / c.sr));
-        n.glMulS = float(s88m::exp(-2 * std::max(stretchS / stretch0, 0.2) * CHUNK / c.sr));
+        const double fall = c.player > 0 ? loss0 / lossScale : 1; // (a player's longer ring is not a longer sharpness: it comes down as the string's own would)
+        n.glMulF = float(s88m::exp(-2 * std::max(stretch1 / stretch0, 0.5) * fall * 3 * CHUNK / c.sr));
+        n.glMulS = float(s88m::exp(-2 * std::max(stretchS / stretch0, 0.2) * fall * CHUNK / c.sr));
         for (int j = 0; j < n.nM; ++j) { const double w = n.turn[j] * g0, cs_ = s88m::cos(w), sn = s88m::sin(w), pr = n.pr[j], pi = n.pi[j]; n.pr[j] = float(pr * cs_ - pi * sn); n.pi[j] = float(pr * sn + pi * cs_); }
     }
     n.nStr = n.nM;
@@ -970,7 +971,7 @@ void block(kind::Mem m, const kind::Ctl& c) {
     if (m.st) kind::state<strings::Modal>(m).prepare(c);
     if (n.held && !c.held && c.player>0 && n.fretted && n.fret>0) {
         setScrape(n,1400);
-        scrape(n,.012f*c.handling,7);
+        scrape(n,.0072f*c.handling,7);
     }
     n.held = c.held;
     // a slur (Engine.cpp noteOn: a hammer-on, a pull-off or a slide on the string sounding): the key moves under the

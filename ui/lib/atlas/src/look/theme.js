@@ -18,7 +18,7 @@ const CODE = ['name', 'keyword', 'string', 'number', 'comment', 'method', 'plain
 const KEYS = /** @type {Record<string, string[]>} */ ({
   theme: ['name', 'from', 'color', 'type', 'space', 'shape', 'open', 'motion', 'rules', 'modes', 'repair'],
   color: [...FILLS, ...INKS, ...LINES, 'on', 'code', 'series', 'given', 'kinds', 'own'],
-  type: ['text', 'code', 'steps', 'line', 'weight', 'case', 'tracking'],
+  type: ['text', 'code', 'steps', 'line', 'weight', 'case', 'tracking', 'cut'],
   space: ['pad', 'target'], shape: ['corner', 'edge', 'lift'], open: ['at'], motion: ['fly', 'open'],
   rule: ['kind', 'depth', 'state', 'where', 'set'],
   weight: ['heading', 'opens', 'leaf', 'note'], on: [...FILLS, 'kind'], code: CODE,
@@ -125,6 +125,7 @@ function faultsOf(theme) {
       bad('theme.steps', `${at}type.steps`, y.steps.length + ' sizes', '6 sizes', '[11, 12, 14, 17, 21, 26]');
     (y.steps || []).forEach((/** @type {any} */ v, /** @type {number} */ i) => number(v, `${at}type.steps[${i}]`, 11, 72));
     number(y.line, `${at}type.line`, 1, 2);
+    if (y.cut != null && typeof y.cut !== 'boolean') bad('theme.cut', `${at}type.cut`, y.cut, 'true or false', 'cut: false');
     number(t?.space?.pad, `${at}space.pad`, 0, 40);
     number(t?.space?.target, `${at}space.target`, 24, 96);
     number(t?.shape?.corner, `${at}shape.corner`, 0, 40);

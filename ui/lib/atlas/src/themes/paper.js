@@ -31,7 +31,7 @@ export default defineTheme({
     text: '"Avenir Next", system-ui, sans-serif',
     code: 'ui-monospace, "SF Mono", Menlo, monospace',
     steps: [11, 12, 14, 17, 21, 26], line: 1.4,
-    weight: { heading: 700, opens: 600, leaf: 500, note: 400 }, case: { heading: 'none' }, tracking: { heading: 0 },
+    weight: { heading: 700, opens: 600, leaf: 500, note: 400 }, case: { heading: 'none' }, tracking: { heading: 0 }, cut: true,
   },
   space: { pad: 8, target: 44 },
   shape: { corner: 4, edge: 1, lift: 0.13 },

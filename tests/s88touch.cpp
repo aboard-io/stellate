@@ -17,14 +17,14 @@ using Sound = std::vector<float>;
 namespace {
 int failures = 0;
 void check(bool ok, const std::string& what, double got) { std::printf("%s %s (%.4g)\n", ok ? "ok  " : "FAIL", what.c_str(), got); if (!ok) ++failures; }
-struct Player { const char* type; int wave, player, mode = 0, tremolo = 50, level = 90; };
+struct Player { const char* type; int wave, player, mode = 0, tremolo = 50, level = 90; const char* set = nullptr; }; // (set: the operator's knobs, where the test is of a preset's)
 std::string num(double v) { return std::to_string(v); }
 std::string num(int v) { return std::to_string(v); }
 std::string note(double s, int n, double l, int v = 90) { const int at = int(std::floor(s)); return "{\"s\":" + num(at) + ",\"o\":" + num(int(std::lround((s - at) * 100))) + ",\"n\":" + num(n) + ",\"l\":" + num(l) + ",\"v\":" + num(v) + "}"; }
 std::string clipNote(double t, int n, double l, int v = 90) { return "{\"t\":" + num(t / 4) + ",\"dur\":" + num(l / 4) + ",\"pitch\":" + num(n) + ",\"vel\":" + num(v) + "}"; }
 std::string patch(const Player& p) {
-    return "{\"name\":\"T\",\"algo\":11,\"filter\":0,\"level\":" + num(p.level) + ",\"player\":" + num(p.player) + ",\"ops\":[{\"type\":\"" + p.type + "\",\"wave\":" + num(p.wave) + ",\"snap\":" + num(p.tremolo) +
-        ",\"pos\":80,\"posY\":64,\"level\":100,\"cons\":" + num(std::string(p.type) == "PHYS" && kind::sectionOf(p.wave) ? 60 : 45) + ",\"env\":{\"a\":5,\"d\":400,\"s\":100,\"r\":60}}]}";
+    return "{\"name\":\"T\",\"algo\":11,\"filter\":0,\"level\":" + num(p.level) + ",\"player\":" + num(p.player) + ",\"ops\":[{\"type\":\"" + p.type + "\",\"wave\":" + num(p.wave) + (p.set ? std::string(p.set) + "}]}" : ",\"snap\":" + num(p.tremolo) +
+        ",\"pos\":80,\"posY\":64,\"level\":100,\"cons\":" + num(std::string(p.type) == "PHYS" && kind::sectionOf(p.wave) ? 60 : 45) + ",\"env\":{\"a\":5,\"d\":400,\"s\":100,\"r\":60}}]}");
 }
 // sound: a second sound the section plays, or none; clip: the notes are a free clip's, in beats, and `notes` is its list
 std::string song(const Player& p, const std::string& notes, int bars, const Player* sound = nullptr, bool clip = false, const std::string& extra = "") {
@@ -88,7 +88,25 @@ std::vector<Player> all() {
     return { { "PIANO", 0, 50 }, { "STRUCK", 7, 50 }, { "GUITAR", 1, 50 }, { "PHYS", 13, 50 }, { "BRASS", 0, 50, 1 }, { "WIND", 10, 50, 1 }, { "HAND", kind::HAND_SURDO, 50 },
              { "PHYS", kind::PHYS_SECTIONS, 100 }, { "PHYS", kind::PHYS_SECTIONS + 2, 100, 0, 85 } };
 }
+// (the bank's own violin: a bow's place, its speed and its slow start are what a turning bow costs it)
+const char* const VIOLIN = ",\"level\":100,\"pos\":40,\"posY\":66,\"posZ\":94,\"damp\":18,\"snap\":0,\"cons\":100,\"breath\":40,\"dens\":62,\"env\":{\"a\":24,\"d\":300,\"s\":100,\"r\":165}";
 std::string named(const Player& p) { return std::string(p.type) + " " + num(p.wave) + (p.tremolo > 50 ? " (tremolo)" : ""); }
+// How much louder a sound is for having a player: some two hundred strokes of its players against as many of the bare sound, at six keys, dB: the
+// mean of their decibels, and of their power. A player moves each stroke; were he to move the mean, every mix would move with it
+std::pair<double, double> louder(const Player& p, int vel, int strokes = 12) {
+    constexpr int TRACKS = 24, BARE = 6; static const int keys[] = { 48, 60, 67, 55, 72, 64 }; const int block = 128, on = 96, off = 88;
+    std::string tracks; for (int t = 0; t < TRACKS; ++t) { Player q = p; if (t < BARE) q.player = 0; tracks += std::string(t ? "," : "") + "{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,\"patch\":" + patch(q) + "}"; }
+    Studio st; st.prepare(48000, block); if (!st.setSong("{\"v\":4,\"bpm\":120,\"seed\":7,\"tracks\":[" + tracks + "],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}")) return { 99, 99 };
+    Engine& e = st.engine(); Sound L(block), R(block); std::vector<Sound> each(TRACKS * 2, Sound(block)); std::vector<float*> outs(size_t(numTracks) * 2, nullptr); for (size_t i = 0; i < each.size(); ++i) outs[i] = each[i].data();
+    double power[TRACKS] = {}, sums[TRACKS] = {}, now[TRACKS] = {};
+    const auto run = [&](int blocks, bool listen) { for (int i = 0; i < blocks; ++i) { e.process(L.data(), R.data(), outs.data(), block); if (listen) for (int t = 0; t < TRACKS; ++t) for (float x : each[size_t(t) * 2]) now[t] += double(x) * double(x); } };
+    run(80, false);
+    for (int i = 0; i < strokes; ++i) { for (int t = 0; t < TRACKS; ++t) (void)e.noteOn(t, keys[t % BARE], vel); run(on, true); for (int t = 0; t < TRACKS; ++t) { e.noteOff(t, keys[t % BARE]); power[t] += now[t]; sums[t] += 10 * std::log10(now[t] + 1e-14); now[t] = 0; } run(off, false); }
+    double heard = 0, given = 0;
+    for (int t = BARE; t < TRACKS; ++t) heard += (sums[t] - sums[t % BARE]) / strokes / (TRACKS - BARE);
+    for (int k = 0; k < BARE; ++k) { double q = 0; for (int t = k + BARE; t < TRACKS; t += BARE) q += power[t] / (TRACKS / BARE - 1); given += 10 * std::log10((q + 1e-14) / (power[k] + 1e-14)) / BARE; }
+    return { heard, given };
+}
 }
 int main(int argc, char** argv) {
     std::string notes, chords;
@@ -119,6 +137,8 @@ int main(int argc, char** argv) {
         if (print) return 0;
         check(most < .01, "PLAYER 0 is as it was before there was a touch, dB apart at most", most);
     }
+    for (const Player& p : { Player { "PIANO", 0, 50 }, { "STRUCK", 0, 50 }, { "STRUCK", 7, 50 }, { "STRUCK", 15, 50 }, { "GUITAR", 0, 50 }, { "GUITAR", 2, 50 }, { "PHYS", 13, 50 }, { "PHYS", 9, 100, 0, 50, 90, VIOLIN }, { "PHYS", 29, 50 }, { "BRASS", 0, 50 }, { "WIND", 1, 50 }, { "WIND", 10, 50 }, { "HAND", kind::HAND_SURDO, 50 }, { "HAND", kind::HAND_KENONG, 50 } })
+        for (int vel : { 40, 80, 115 }) { const auto d = louder(p, vel); check(std::fabs(d.first + d.second) / 2 < .3, named(p) + ": a player makes it neither louder nor softer, two hundred strokes at " + num(vel) + ", dB: their mean " + num(d.first).substr(0, 5) + ", their power's " + num(d.second).substr(0, 5), (d.first + d.second) / 2); }
     for (Player p : all()) {
         const std::string who = named(p) + ": ";
         double none = 0, some = 0;
