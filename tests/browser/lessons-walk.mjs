@@ -204,10 +204,10 @@ function beginner() {
       ['Turn the roll into a rise', button('Add Dropify'), '[data-k=sec1]'],
       ['Make the gap a full beat', async () => {
         // (where the step before says that a transition is, and what the page then calls it)
-        await go(k('rows')); await go(page.locator('.pl-pop').getByText('Transitions', { exact: true })); await away();
+        // (the lane of transitions is there from when the first one was put on)
         assert.match(await k('tn1').innerText(), /Dropify/);
         await button('Use both bars')();
-      }, '[data-k=sec1]'],
+      }, '[data-k=tn1]'],
       ['Give the kick a backbeat', () => tap([5, 13, 21, 29], 3), '[data-k=row2]'],
       ['Choose a sound for the impact', sound('Rave chord stab', 'Keys'), replace],
       ['Save it for the drop', async () => { await different(); await tap([1], 60); }, only],
