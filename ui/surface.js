@@ -439,14 +439,19 @@ function sideTurn(on) {
   if (sideOpen() === on) return;
   if (!small()) keepView({ side: on });
   if (!on) return finder.close();
-  const over = room?.id;
+  const over = small() ? '' : windowed();
   if (finder.shut) finder.open(null); else app.run('place.open', { id: 'library' });
-  // (a room that is open stays the one that is at: a window is only seen while it is)
-  if (over && !small()) app.run('place.open', { id: over });
+  if (over) app.run('place.open', { id: over });
 }
+/** the window that lies over the song: a room, a studio, or Perform or Video. It is only seen while it is the one in front, so what is
+ *  put beside it gives the front back */
+const windowed = () => covered() || (ABOVE.includes(editing()) ? editing() : '');
 /** the browser as it was left, or, in a wide window that has not had it yet, open */
 function besides() {
-  if (finder.shut && !small() && !room && (keptView.side ?? innerWidth >= MANY)) finder.appear();
+  if (!finder.shut || small() || !(keptView.side ?? innerWidth >= MANY)) return;
+  const over = windowed();
+  finder.appear();
+  if (over) app.run('place.open', { id: over });
 }
 /** the sizes that a hand gave the browser and the dock, as their grips have them */
 for (const e of ['pointerup', 'keyup']) addEventListener(e, v => {
@@ -603,6 +608,8 @@ function visit(address) {
     return opened().includes(id);
   }
   if (id.startsWith('manual.')) { if (!chapters.has(id.slice(7))) return false; enter(id); return true; }
+  // (a room has no page of its own in the library: its name is the room)
+  if (W.S88Rooms.of(id) && !mapped()) { look(); enter({ id, view: at }); return true; }
   // (only the map has a camera, so that is what an address with one is of)
   const eye = Where.camera(at);
   if (eye) {
