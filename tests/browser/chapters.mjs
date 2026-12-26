@@ -12,6 +12,10 @@ try {
   await p.locator('.read nav button').nth(places - 1).click(); await p.waitForFunction(() => { const l = document.querySelectorAll('.words.page h2'), r = l[l.length - 1].getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; });
   const to = await p.evaluate(() => { const a = [...document.querySelectorAll('.words.page a')].find(a => /^[\w-]+\.md$/.test(a.getAttribute('href')) && a.getAttribute('href') !== 'mixing.md'); a.click(); return a.getAttribute('href').slice(0, -3); });
   await p.waitForFunction(t => location.hash.includes('manual.' + t), to);
+  // a link to a script opens it
+  await up('#manual.river');
+  await p.locator('.words.page a[href^="#spl:songs/river"]').first().click();
+  await p.waitForFunction(() => location.hash.startsWith('#spl:songs/river'));
   // a word that no title or heading has
   await up('#map');
   await p.locator('#library-map .map-tools button').filter({ hasText: 'Find' }).click();
