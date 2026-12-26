@@ -76,7 +76,7 @@ public:
     // is there anything to sing, or still sounding?
     bool busy() const { return awake || nNotes > 0 || nDone > 0; }
     bool holds() const { return down.any(); } // a key is down
-    bool hurried() const { return awake && net.done() - frame <= 20; }
+    bool hurried(double now) const;         // little is ready of what sounds next, or she is about to begin
     int singsWith() const { return with; }  // the sound (Syllable::note) of what she sings now, or is about to
     // n samples from `clock` on, added to out. `most`: how many pieces of work she may do at once when she is behind
     void add(const Card& c, const Studio& s, const Manners& m, float* out, int n, uint64_t clock, int most = 8);

@@ -117,6 +117,9 @@ void Line::stop() {
     if (awake) { done[0] = Done(); done[0].what = Done::STOP; nDone = 1; }
     else score.haveVowel = false;
 }
+bool Line::hurried(double now) const {
+    return awake ? net.done() - frame <= 20 : nDone > 0 || (nNotes > 0 && kept[0].start < now + WARMS * rate);
+}
 void Line::hush() {
     nKeys = nDone = nGiven = 0;
     down.reset();

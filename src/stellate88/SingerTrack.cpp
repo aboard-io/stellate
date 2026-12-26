@@ -18,18 +18,26 @@ struct Engine::Singers {
     std::atomic<const singer::Studio*> studio { nullptr };
     const Op plain;                                             // what she sings by when her patch has gone
     int most = 8;                                               // the pieces of work each line may do at once, this block
+    uint64_t shared = ~0ull;                                    // (the block it was worked out for)
+    void share(uint64_t now);
 };
 void Engine::SingersGone::operator()(Singers* s) const { delete s; }
+// All the singers there can be may do about so much work in one block when they are behind: 12 pieces a frame are
+// 2.4 a millisecond, and so many times that. A share each, and never less than twice what keeps up
+void Engine::Singers::share(uint64_t now) {
+    constexpr int HURRY = 10;
+    if (shared == now) return;
+    shared = now;
+    int behind = 0;
+    for (auto& l : line) if (const singer::Line* one = l.load(std::memory_order_acquire)) behind += one->hurried(double(now));
+    most = std::clamp(HURRY / std::max(1, behind), 2, 8);
+}
 std::unique_ptr<Engine::Singers, Engine::SingersGone> Engine::makeSingers() { return std::unique_ptr<Singers, SingersGone>(new Singers()); }
 
 namespace {
 constexpr int LOWEST = 55, HIGHEST = 76;    // G3 to E5: where a tune should lie
 // what brings her as loud as the engine's other singers, before the card's own gain
 constexpr float LEVEL = 1.5f;
-
-// All the singers there can be may do about so much work in one block when they are behind: 12 pieces a frame are
-// 2.4 a millisecond, and so many times that. A share each, and never less than twice what keeps up
-constexpr int HURRY = 10;
 
 // What every singer at one rate shares is made once for all the engines there are, and kept
 const singer::Studio* studioFor(double rate) {
@@ -128,19 +136,15 @@ struct Engine::SongClock : singer::Clock {
     double at(double place) const override { return engine.clockOf(place); }
     const Engine& engine;
 };
-// Each block, before its notes: where the song is and which hands are muted, and how the work is shared
+// Each block, before its notes: where the song is and which hands are muted
 void Engine::singersHeed() {
     uint32_t muted = 0;
     for (int t = 0; t < cur->song.nTracks; ++t) if (shared(t) && handMuted(t)) muted |= 1u << t;
-    int behind = 0;
     const SongClock clock(*this);
     for (auto& l : singers->line) {
         singer::Line* line = l.load(std::memory_order_acquire);
-        if (line == nullptr || !line->busy()) continue;
-        if (playing) line->heed(clock, double(sampleClock), muted);
-        behind += line->hurried();
+        if (line != nullptr && line->busy() && playing) line->heed(clock, double(sampleClock), muted);
     }
-    singers->most = std::clamp(HURRY / std::max(1, behind), 2, 8);
 }
 
 // ---- a song's note, as it is scheduled: track `from`'s, for `snd` of the track t it plays on
@@ -227,6 +231,7 @@ bool Engine::renderSinger(int t, int i0, int i1) {
         if (!other) line->stop();
         o = &singers->plain;
     }
+    singers->share(sampleClock);
     singer::Manners m;
     m.breath = (o->breath - 50) * 0.24f;    // 50: as she is; 12 dB either way
     m.effort = (o->effort - 50) / 10;
