@@ -55,6 +55,7 @@ Table: Commands on this page
 | [`song.swing`](#song-swing) | Plays every second step late, for a rhythm that swings. |
 | [`song.tapTempo`](#song-taptempo) | Call once on each beat. |
 | [`song.tuning`](#song-tuning) | Chooses the tuning of the whole song from the list that comes with STELLATE. |
+| [`song.zoom`](#song-zoom) | The bars of the song wider, over 1, or narrower, under 1: 2 is twice as wide, and 0 shows the whole song. |
 | [`tempo.clear`](#tempo-clear) | Makes the tempo one all through: it takes away every point of the curve and the swell. |
 | [`tempo.point`](#tempo-point) | Puts a point on the tempo curve: the tempo at a bar. |
 | [`tempo.pointDel`](#tempo-pointdel) | Takes a point out of the tempo curve. |
@@ -1182,6 +1183,22 @@ song.tuning: added a map
 ```
 
 See also: [`tuning.set`](cmd-track.md#tuning-set), [`tuning.import`](cmd-track.md#tuning-import), [Tunings and scales](../tunings.md).
+
+## song.zoom
+
+```text
+song.zoom by=NUMBER
+```
+
+The bars of the song wider, over 1, or narrower, under 1: 2 is twice as wide, and 0 shows the whole song.
+
+Table: Arguments of song.zoom
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | number | Yes |  |  |  |
+
+See also: [`song.tapTempo`](cmd-song.md#song-taptempo), [`song.tuning`](cmd-song.md#song-tuning).
 
 ## tempo.clear
 

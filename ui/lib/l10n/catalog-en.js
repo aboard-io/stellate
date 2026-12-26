@@ -4341,6 +4341,7 @@ daw-remove = Remove { $name }
 daw-remove-chord = Remove { $chord }
 daw-rename = Rename…
 daw-repeat-it = Repeat it
+daw-parts = Parts
 daw-rows = Rows
 daw-saved = Saved { $name }
 daw-second-filter = Second filter

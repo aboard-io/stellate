@@ -19028,6 +19028,10 @@
     "text": "song.tuning"
    },
    {
+    "id": "song-zoom",
+    "text": "song.zoom"
+   },
+   {
     "id": "tempo-clear",
     "text": "tempo.clear"
    },

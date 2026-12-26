@@ -151,8 +151,11 @@ const addHere = (el, k, t) => { const tr = S().tracks[t], used = tr.patterns.map
   if (!used.length) { const e = tr.patterns.findIndex(p => !p.notes.length); if (e >= 0) put(e); else fresh(); return; }
   menu(el, [{ head: msg('daw-in', { name: nice(tr.name), part: secName(k) }) }, { label: msg('daw-new-empty'), go: fresh }, '-', ...used.map(x => ({ label: nice(x.p.name), note: msg('daw-pattern-notes', { count: x.p.notes.length }), go: () => put(x.i) }))], { label: msg('daw-add') }); };
 /** the room for the bars in BOX, and how wide they are all together before a hand has made them wider */
-const laneRoom = box => box.clientWidth - (box.clientWidth < 640 ? 124 : 216) - 54;
+const headWide = box => box.clientWidth < 640 ? 124 : 216;
+const laneRoom = box => box.clientWidth - headWide(box) - 54;
 const laneLeast = box => Math.max(laneRoom(box), bars() * (box.clientWidth < 640 ? 9 : 7));
+/** how wide a bar of the song is in BOX, at the zoom it has */
+const barWide = box => Math.round(laneLeast(box) * U.zoom) / bars();
 /** the zoom at which COUNT bars are what is seen in BOX. An address may ask for more bars than a hand can: then all of them fit */
 const zoomFor = (box, count) => {
   const room = laneRoom(box), least = laneLeast(box), seen = count < bars() ? room + 54 : room;
@@ -176,9 +179,15 @@ function fitted(name, px) {
 function arrange(box) {
   const s = S(), n = s.tracks.length, phone = box.clientWidth < 640, W = Math.round(laneLeast(box) * U.zoom); ppb = W / bars();
   const top = X.top(W, ppb), under = s.tracks.map((_, t) => X.under(t, W)), extra = top.concat(under.flat()).reduce((a, x) => a + x.h, 0);
-  const avail = box.clientHeight - 38 - 48 - 4 - extra; rh = clamp(Math.floor(avail / n), 44, 78);
-  const wide = z => { const v = $('.surface'), mid = v ? (v.scrollLeft + v.clientWidth / 2) / ppb : 0; U.zoom = clamp(z, 1, 12); paint(); requestAnimationFrame(() => requestAnimationFrame(() => { const q = $('.surface'); if (q) q.scrollLeft = mid * ppb - q.clientWidth / 2; })); };
-  const left = h('div', { class: 'left' }, h('div', { class: 'rowtop' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'rows', title: msg('daw-chords-transitions-feel-tempo-video-and'), onclick: e => X.menu(e.currentTarget) }, msg('daw-rows'), icon('down', 14)), h('span', { class: 'sp' }), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'data-k': 'narrow', 'aria-label': msg('daw-narrower'), disabled: U.zoom <= 1, onclick: () => wide(U.zoom / 1.6) }, '\u2212'), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'data-k': 'wide', 'aria-label': msg('daw-wider'), disabled: U.zoom >= 12, onclick: () => wide(U.zoom * 1.6) }, '+')));
+  const avail = box.clientHeight - (phone ? 48 : 0) - 38 - 48 - 4 - extra; rh = clamp(Math.floor(avail / n), 44, 78);
+  const wide = by => C.exec('song.zoom', { by }), last = U.zoom <= 1, most = U.zoom >= 12;
+  const near = () => [
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'narrow', title: msg('daw-narrower'), 'aria-label': msg('daw-narrower'), disabled: last, onclick: () => wide(1 / 1.6) }, '\u2212'),
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'wide', title: msg('daw-wider'), 'aria-label': msg('daw-wider'), disabled: most, onclick: () => wide(1.6) }, '+')];
+  const rows = h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'rows', title: msg('daw-chords-transitions-feel-tempo-video-and'), onclick: e => X.menu(e.currentTarget) }, msg('daw-rows'), icon('down', 14));
+  // (on a phone the heads of the rows are too narrow for all three: they have a row of their own over the song)
+  const tools = [rows, h('span', { class: 'sp' }), near()];
+  const left = h('div', { class: 'left' }, h('div', { class: 'rowtop' }, phone ? h('b', null, msg('daw-parts')) : tools));
   const right = h('div', { class: 'lane', style: { width: W + 52 + 'px' } }), put = x => { x.head.style.height = x.h + 'px'; left.append(x.head); right.append(x.row); };
   const wideOf = k => { let w = 0; for (let j = k; j < k + secRun(k); ++j) w += secBars(s.sections[j]) * ppb; return w; };
   const ruler = h('div', { class: 'ruler' }, s.sections.map((x, k) => { const again = k && secName(k) === secName(k - 1), end = (secStart(k) + secBars(x)) * ppb; return [h('button', { type: 'button', class: 'sec' + (again ? ' again' : '') + (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? ' run' : '') + (secBars(x) * ppb < 62 ? ' tight' : '') + (secBars(x) * ppb < 40 ? ' tiny' : ''), 'aria-label': msg('surface-part-said', { name: secName(k), index: k + 1, bar: secStart(k) + 1, count: secBars(x) }), 'data-k': 'sec' + k, title: msg('daw-bars', { part: secName(k), value: secBars(x) }), 'aria-pressed': String(U.k === k), style: { left: secStart(k) * ppb + 1 + 'px', width: secBars(x) * ppb - (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? 0 : 2) + 'px' }, onclick: e => { if (U.k === k) secMenu(e.currentTarget, k); else { U.k = k; goBar(secStart(k)); paint(); } }, oncontextmenu: e => { e.preventDefault(); secMenu(e.currentTarget, k); } }, again && U.k !== k ? '' : h('span', null, U.k === k && secRun(k) > 1 ? secName(k) : fitted(secName(k), wideOf(k)))),
@@ -194,7 +203,7 @@ function arrange(box) {
   });
   left.append(h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add', disabled: n >= A.maxTracks(), onclick: e => menu(e.currentTarget, TRACK_KINDS.map(([name, mode]) => ({ label: msg(name), go: () => addTrack(mode) })), { label: msg('districts-add-sound') }) }, icon('plus', 16), msg('districts-add-sound'))));
   right.append(h('div', { class: 'rowend' }), h('div', { class: 'head2' }));
-  return h('div', { class: 'surface' }, h('div', { class: 'arr' + (phone ? ' small' : ''), style: { '--rh': rh + 'px' } }, left, right));
+  return [phone && h('div', { class: 'songtop' }, tools), h('div', { class: 'surface', 'data-bars': '' }, h('div', { class: 'arr' + (phone ? ' small' : ''), style: { '--rh': rh + 'px' } }, left, right))].filter(Boolean);
 }
 /** the recordings on a track, each from a bar to a bar */
 const clipSpans = t => { const K = window.S88Clips, T = window.S88Takes, s = S(), clock = K.clock(s, M.tempoMap(s)), of = id => (T && T.info(id)) || {}, take = { rate: id => of(id).rate || 48000, len: id => of(id).frames || 0 }; return (s.tracks[t].clips || []).map(c => ({ c, name: c.name || msg('daw-recording'), from: c.at / 16, to: (of(c.media).frames ? K.geo(c, take, clock).end : c.at + 32) / 16 })); };
@@ -464,7 +473,7 @@ function keep(f) {
   const place = e => (e.closest('.room') ? 'room ' : ''), name = e => place(e) + (e.dataset.scroll || 'work' + U.view), all = () => [...document.querySelectorAll('.surface, [data-scroll]')], on = document.activeElement;
   const k = on && on.dataset ? on.dataset.k : null, where = k && place(on), sc = all().map(e => [name(e), e.scrollLeft, e.scrollTop]);
   f();
-  for (const e of all()) { const w = sc.find(x => x[0] === name(e)); if (w) { e.scrollLeft = w[1]; e.scrollTop = w[2]; } }
+  for (const e of all()) { const w = sc.find(x => x[0] === name(e)); if (w) { if (e.dataset.bars == null) e.scrollLeft = w[1]; e.scrollTop = w[2]; } }
   if (k && document.activeElement !== on) { const e = [...document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`)].find(q => place(q) === where); if (e) e.focus({ preventScroll: true }); }
 }
 let due = 0;
@@ -521,7 +530,7 @@ async function openPage() {
   LENT = helpers(); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ zoomFor, notesView: () => N.view(), songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange, work, headEl, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, sharedKnobs, padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ zoomFor, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange, work, headEl, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, sharedKnobs, padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();

@@ -26,7 +26,7 @@ Table: What is different on a phone
 | **Library** is a word in the bar. | A magnifying glass opens the Library, over the whole screen. |
 | The editor stands under the song. | The editor fills the screen, and its boxes go down the page. |
 | The head of a track has its level and **S**. | The head has the name, **M** and three dots. The level is in the mix. |
-| **−** and **+** make the bars narrower and wider. | A finger moves the song sideways. |
+| **Rows**, **−** and **+** stand beside the names of the parts. | They have a row of their own over the song. |
 
 ## Moving about with a finger
 
@@ -37,7 +37,7 @@ Table: Touch, and what it does
 | Tap | Does what a click does. |
 | Press and hold a block of notes | Opens its menu. |
 | Drag up or down | Moves the page. |
-| Two fingers, apart or together | On the map, go nearer or further. |
+| Two fingers, apart or together | On the map, go nearer or further. In the song, make the bars wider or narrower. |
 | Drag on a knob | Turns it. |
 
 To work on a track:
