@@ -29,10 +29,6 @@ if song.tracks[3].patch.ops[0].engine == 6
   eq.set t=3 eq={on: 1, low: 64, lowF: 64, mid: 75, midF: 80, midQ: 45, high: 74, highF: 88, cut: 79.9}
   track.send t=3 k=0 value=8
   track.send t=3 k=1 value=26
-  # A BUILD plays the last beats over and over, and an ECHO OUT cuts the song: here both fall on "river road" as she sings it
-  for k in [2, 4, 6, 10]
-    section.transition k=k mode=""
-  end
 end
 
 # ---- the film: the photo at the back, stars over it, the words sung a syllable at a time

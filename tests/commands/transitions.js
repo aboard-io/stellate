@@ -77,5 +77,32 @@ module.exports = (H, assert) => {
     assert(!heard(3.55,3.98),'gap');
     assert(heard(4.05,4.5),'next section');
   };
+  // SUGGEST TRANSITIONS keeps off sung words: a BUILD plays the last beat again, and an ECHO OUT cuts.
+  /** a VERSE of four bars, a CHORUS and a VERSE again; the singer's last word in each ends where it is told, in sixteenths
+   * @param {{ ends?: number, first?: number, w?: string, engine?: number }} [o] */
+  const suggested = ({ ends = 64, first = 8, w = 'home', engine = 6 } = {}) => {
+    const s = M.initSong(), sung = () => ({ name: 'A', len: 64, notes: [{ s: first, n: 64, l: 4, v: 100, w }, { s: ends - 8, n: 64, l: 8, v: 100, w }] });
+    s.tracks = [M.newTrack(0, { name: 'VOICE', mode: 1, patch: M.patch({ ops: [{ type: 'VOICE', engine }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] }) })];
+    s.tracks[0].patterns = [sung(), sung()];
+    s.scenes = ['VERSE', 'CHORUS'].map((name, i) => ({ id: 's' + i, name, color: 'SKY', pats: [i] }));
+    s.sections = ['s0', 's1', 's0'].map(scene => ({ scene, bars: 4 }));
+    C.exec('song.load', { song: s, fresh: true });
+    C.exec('section.autoTx');
+    return M.song.sections.map(x => x.transition ? x.transition.mode + ' ' + x.transition.length : '');
+  };
+  T['transitions: over words that last to the end, there are none'] = () => {
+    for (const engine of [5, 6]) assert.deepEqual(suggested({ engine }), ['', '', ''], 'whoever sings');
+  };
+  T['transitions: after the last word, and shorter if they must be'] = () => {
+    assert.deepEqual(suggested({ ends: 40 }), ['BUILD 1 BAR', 'ECHO OUT 1/2 BAR', 'SLOWDOWN 1 BAR'], 'a bar and a half is free');
+    assert.deepEqual(suggested({ ends: 53 }), ['BUILD 1/4 BAR', 'ECHO OUT 1/4 BAR', 'SLOWDOWN 1/2 BAR'], 'the beat that a BUILD repeats has no word');
+    assert.deepEqual(suggested({ ends: 58 }), ['FILTER DROP 1/4 BAR', 'FILTER DROP 1/4 BAR', 'SLOWDOWN 1/4 BAR'], 'and with a beat left, one that repeats nothing');
+  };
+  T['transitions: a word on the next downbeat keeps its consonant'] = () => {
+    assert.deepEqual(suggested({ ends: 40, first: 0 }), ['FILTER DROP 1 BAR', 'FILTER DROP 1/2 BAR', 'SLOWDOWN 1 BAR']);
+  };
+  T['transitions: a voice without words is as any other sound'] = () => {
+    assert.deepEqual(suggested({ w: '' }), ['BUILD 1 BAR', 'ECHO OUT 1/2 BAR', 'SLOWDOWN 2 BARS']);
+  };
   return T;
 };
