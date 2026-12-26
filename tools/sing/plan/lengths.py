@@ -2,7 +2,8 @@
 
     python -I tools/sing/plan/lengths.py [the corpus's lab folder]     writes lengths.json
 
-`onset` is a consonant that a vowel or another consonant follows, `coda` one that a vowel comes before. `full` is
+`onset` is a consonant that a vowel or another consonant follows, `coda` one that a vowel comes before, and `last` one
+that a vowel comes before and a silence follows: a speaker, and a singer, draws out the end of a line. `full` is
 the middle length; `least` is three quarters of a quick one's (one in ten is quicker), for a fast line leaves less
 time than speech does, but never under what its kind needs to be heard.
 
@@ -27,6 +28,11 @@ NEEDS = {'S': .060, 'SH': .065, 'Z': .050, 'ZH': .055, 'F': .050, 'TH': .045, 'H
 OPENS = VOWELS | set('LRWY')
 STOPS = set('PTKBDG')
 TAP = 0.040          # s: a stop as short as this is a tap
+
+
+# s: at the end of a line, where the corpus's own labels are wrong: from labels put right by hearing where the
+# spectrum turns (the learned singer's, 73 M's and 33 R's)
+ENDS = {'M': .135, 'R': .150}
 
 
 def read_lab(path):
@@ -54,13 +60,19 @@ def measure(folder):
                 found[ph, 'onset'].append(long)
             if a in VOWELS and b not in VOWELS:
                 found[ph, 'coda'].append(long)
+            if a in VOWELS and b == 'PAU':
+                found[ph, 'last'].append(long)
             found[ph, 'any'].append(long)
     table = {}
     for ph, need in NEEDS.items():
         table[ph] = {}
-        for part in ('onset', 'coda'):
-            s = sorted(found[ph, part] if len(found[ph, part]) >= 20 else found[ph, 'any'])
+        for part in ('onset', 'coda', 'last'):
+            few = 8 if part == 'last' else 20
+            spare = found[ph, 'coda' if part == 'last' and len(found[ph, 'coda']) >= 20 else 'any']
+            s = sorted(found[ph, part] if len(found[ph, part]) >= few else spare)
             full = max(s[len(s) // 2], need)
+            if part == 'last':
+                full = ENDS.get(ph, full)
             least = min(max(0.75 * s[len(s) // 10], need), full)
             table[ph][part] = {'full': round(full, 3), 'least': round(least, 3)}
     return table

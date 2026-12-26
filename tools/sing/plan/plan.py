@@ -71,9 +71,18 @@ def fit(run, room):
     return [r[4] * room / least for r in run], True
 
 
+def closing(cluster, rest):
+    """The lengths of a syllable's last consonants. Before a rest the very last is drawn out."""
+    out = lengths(cluster, 'coda')
+    if out and rest:
+        ends = LENGTHS[out[-1][0]]['last']
+        out[-1][3:] = max(ends['full'], out[-1][3]), out[-1][4]
+    return out
+
+
 def between(this, after):
     """The consonants from one syllable's vowel to the next one's: (closing, opening)."""
-    coda, onset = lengths(this['coda'], 'coda'), lengths(after['onset'], 'onset') if after else []
+    coda, onset = closing(this['coda'], after is None), lengths(after['onset'], 'onset') if after else []
     if after and coda and onset and coda[-1][0] == onset[0][0]:
         # one closing of the mouth serves both: "that time", "bus stop"
         coda.pop()
