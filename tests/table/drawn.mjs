@@ -20,7 +20,7 @@ export function drawn(kind, { set = {}, told = [], loud = 0 } = {}) {
       const m = made[name] === undefined ? (made[name] = look.more ? look.more(K, name) : null) : made[name]; if (!m) return; let M = move(P.M, o); if (o.size != null) M = K.mul(M, Array.isArray(o.size) ? K.size(...o.size) : K.size(o.size));
       const points = []; for (let i = 0; i < m.v.length; i += 8) points.push([0, 1, 2].map(e => M[e] * m.v[i] + M[4 + e] * m.v[i + 1] + M[8 + e] * m.v[i + 2] + M[12 + e])); out.push({ name, material, points });
     } };
-  const own = { kind, set }, rim = k.gear ? { at: 3.3, sign: 1, jam: false, steps: T.steps(own), r: T.rim(own), arm: T.arm(own), teeth: 0, pace: 6 } : null;
+  const own = { kind, set }, rim = k.gear ? { at: 3.3, sign: 1, jam: false, steps: T.steps(own), r: T.rim(own), arm: T.arm(own), teeth: 0, arbors: k.gear.arbors.map(q => ({ x: q[0], y: q[1], k: q[2], teeth: 0 })), pace: 6 } : null;
   look.draw(P, { rim, pins: [[0, 90], [4, 40]], dice: () => 0.5, v: id => { const d = T.dial(k, id); return d ? T.meant(d, at(id)) : 0; }, at, loud, wind: [0, 0], told, eased: i => told[i] || 0, goes: i => told[i] || 0, secs: 1, still: false, chosen: false });
   return out;
 }

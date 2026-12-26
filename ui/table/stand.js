@@ -178,11 +178,12 @@ function make(room, T) {
     e.at += (n[4] || 0) * dt; if (heard !== e.heard) { const d = n[3] - e.at; e.at = Math.abs(d) > 1.5 ? n[3] : e.at + d * 0.3; e.heard = heard; } return e.at;
   };
   /** how a wheel's teeth stand when its train is at nothing: in the gaps of the wheel that turns it. An angle on the table */
-  const teeth = (t, deep = 0) => {
-    const q = train(t), b = q.by >= 0 && !q.belt && deep < 24 && thing(q.by); if (!b) return 0;
-    const a = Math.atan2(t.y - b.y, t.x - b.x), u = (a - teeth(b, deep + 1)) * TEETH * T.steps(b) / TAU; return a + Math.PI - (0.5 - u) * TAU / (TEETH * T.steps(t));
+  const teeth = (t, i = 0, deep = 0) => {
+    const q = train(t), b = q.by >= 0 && !q.belt && deep < 24 && q.on[0] === i && thing(q.by); if (!b) return 0; // (the other arbors of a set stand as they please)
+    const own = T.rims(t)[i], its = T.rims(b)[q.on[1]]; if (!own || !its) return 0;
+    const a = Math.atan2(own.y - its.y, own.x - its.x), u = (a - teeth(b, q.on[1], deep + 1)) * TEETH * T.steps(b) / TAU; return a + Math.PI - (0.5 - u) * TAU / (TEETH * T.steps(t));
   };
-  const rimOf = (t, dt) => { const k = kindOf(t); if (!k.gear) return null; const q = train(t), n = T.steps(t); return { at: q.root < 0 ? 0 : roll_(q.root, dt) * q.ratio, sign: q.sign, jam: q.jam, steps: n, r: T.rim(t), arm: T.arm(t), teeth: teeth(t) - t.turn * Math.PI / 180, pace: (told(q.root)?.[4] || 0) * q.ratio }; };
+  const rimOf = (t, dt) => { const k = kindOf(t); if (!k.gear) return null; const q = train(t), n = T.steps(t); return { at: q.root < 0 ? 0 : roll_(q.root, dt) * q.ratio, sign: q.sign, jam: q.jam, steps: n, r: T.rim(t), arm: T.arm(t), teeth: teeth(t) - t.turn * Math.PI / 180, arbors: k.gear.arbors.map((a, i) => ({ x: a[0], y: a[1], k: a[2], teeth: teeth(t, i) - t.turn * Math.PI / 180 })), pace: (told(q.root)?.[4] || 0) * q.ratio }; };
   /** the engine's own chance (World::dice): what is worn is drawn as worn */
   const dice = (slot, n) => { let x = (Math.imul(state.seed, 7919) + Math.imul(slot, 104729) + n) >>> 0; x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15; x = Math.imul(x, 0x846ca68b); x ^= x >>> 16; return ((x >>> 8) & 0xffffff) / 16777216; };
   const given = (t, dt) => {
@@ -199,7 +200,7 @@ function make(room, T) {
   const beyond = t => { const a = t.turn * Math.PI / 180, d = T.arm(t) + 8.2; return kindOf(t).gear.rim.length ? [3, 7, 11].map(h => [t.x + Math.cos(a) * d, h, t.y + Math.sin(a) * d]) : []; };
   const G = {
     key: '',
-    all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t), z = T.sizeOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: k.size[2], more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
+    all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t), z = T.sizeOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: k.size[2], more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
     /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
     feet(X, Z) {

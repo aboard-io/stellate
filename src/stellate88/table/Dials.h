@@ -80,6 +80,18 @@ struct mainspring {
         { "TICK", LINEAR, 0.f, 1.f, 34.f },
     };
 };
+struct needleplate {
+    enum { COUNT, TIMES, SECOND, SLIP, WIDE, DEEP, LEVEL };
+    static constexpr Dial LIST[] = {
+        { "COUNT", CHOICE, 16.f, 32.f, 0.f },
+        { "TIMES", CHOICE, -7.f, 7.f, 78.6f },
+        { "SECOND", LINEAR, 0.f, 60.f, 38.f },
+        { "SLIP", LINEAR, 0.f, 100.f, 30.f },
+        { "WIDE", LINEAR, 0.f, 100.f, 70.f },
+        { "DEEP", LINEAR, 0.f, 100.f, 60.f },
+        { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
+    };
+};
 struct pegwheel {
     enum { COUNT, GEAR, WORN, STRIKES, TUNE, RING, HARD, LEVEL, HAMMER };
     static constexpr Dial LIST[] = {
@@ -92,6 +104,21 @@ struct pegwheel {
         { "HARD", LINEAR, 0.f, 100.f, 50.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 78.f },
         { "HAMMER", SWITCH, 0.f, 1.f, 100.f },
+    };
+};
+struct singwheel {
+    enum { COUNT, LEATHER, PRESS, SINGS, DEGREE, OCTAVE, APART, RING, LEVEL, TOUCHES };
+    static constexpr Dial LIST[] = {
+        { "COUNT", CHOICE, 8.f, 32.f, 16.7f },
+        { "LEATHER", LINEAR, 5.f, 100.f, 58.f },
+        { "PRESS", LINEAR, 0.f, 100.f, 50.f },
+        { "SINGS", CHOICE, 0.f, 3.f, 0.f },
+        { "DEGREE", CHOICE, 1.f, 7.f, 0.f },
+        { "OCTAVE", CHOICE, 1.f, 5.f, 50.f },
+        { "APART", LINEAR, 0.f, 4.f, 14.f },
+        { "RING", LINEAR, 0.f, 100.f, 50.f },
+        { "LEVEL", LINEAR, 0.f, 100.f, 74.f },
+        { "TOUCHES", SWITCH, 0.f, 1.f, 100.f },
     };
 };
 struct the_drop {

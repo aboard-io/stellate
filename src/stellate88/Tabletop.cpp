@@ -51,7 +51,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     const Json j = Json::parse(text, &ok);
     if (!ok || !j.isObject()) return out;
     s.seed = uint32_t(j["seed"].integer(1));
-    s.bars = std::clamp(num(j, "bars", 4), 1.f, 16.f);
+    s.bars = std::clamp(num(j, "bars", 4), 1.f, 64.f);
     s.level = std::clamp(num(j, "level", 100), 0.f, 200.f) * 0.01f;
     s.cloth = std::clamp(num(j, "cloth", 0), 0.f, 1.f);
     const Json& pour = j["pour"];

@@ -6,7 +6,10 @@
 #include "Fan.h"
 #include "Harp.h"
 #include "Mainspring.h"
+#include "Needleplate.h"
 #include "Pegwheel.h"
+#include "Singwheel.h"
+#include "Stepgears.h"
 #include "Tape.h"
 #include "TheDrop.h"
 
@@ -49,6 +52,9 @@ inline const Solid in_parts[] = {
 inline const Solid mainspring_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 6.f, 5.1f, 21.f },
 };
+inline const Solid needleplate_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 6.f, 8.8f, 10.6f },
+};
 inline const Solid out_parts[] = {
     { Solid::BOX, -0.3f, 0.f, 0.f, 9.8f, 6.5f, 5.8f },
 };
@@ -56,6 +62,27 @@ inline const Solid pegwheel_parts[] = {
     { Solid::CYLINDER, 8.2f, 0.f, 0.f, 7.4f, 14.f },
     { Solid::BOX, 17.4f, 0.f, 0.f, 2.4f, 4.f, 13.f },
     { Solid::BOX, 4.4f, 0.f, 7.5f, 26.4f, 1.f, 5.5f },
+};
+inline const Solid singwheel_parts[] = {
+    { Solid::BOX, 4.2f, 0.f, 0.f, 8.4f, 17.f, 15.f },
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 1.8f, 15.f },
+};
+inline const Solid stepgears_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 9.2f, 1.6f },
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 7.6f, 17.f },
+    { Solid::CYLINDER, 9.f, 0.f, 0.f, 3.3f, 17.f },
+    { Solid::CYLINDER, 4.5f, 7.794f, 0.f, 3.3f, 17.f },
+    { Solid::CYLINDER, -4.5f, 7.794f, 0.f, 3.3f, 17.f },
+    { Solid::CYLINDER, -9.f, 0.f, 0.f, 3.3f, 17.f },
+    { Solid::CYLINDER, -4.5f, -7.794f, 0.f, 3.3f, 17.f },
+    { Solid::CYLINDER, 4.5f, -7.794f, 0.f, 3.3f, 17.f },
+    { Solid::CYLINDER, 0.f, 0.f, 17.f, 11.8f, 12.f },
+    { Solid::CYLINDER, 9.f, 0.f, 17.f, 3.4f, 12.f },
+    { Solid::CYLINDER, 4.5f, 7.794f, 17.f, 4.8f, 12.f },
+    { Solid::CYLINDER, -4.5f, 7.794f, 17.f, 5.7f, 12.f },
+    { Solid::CYLINDER, -9.f, 0.f, 17.f, 6.3f, 12.f },
+    { Solid::CYLINDER, -4.5f, -7.794f, 17.f, 6.8f, 12.f },
+    { Solid::CYLINDER, 4.5f, -7.794f, 17.f, 7.6f, 12.f },
 };
 inline const Solid tape_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 10.9f, 14.1f, 7.9f },
@@ -71,7 +98,7 @@ inline const Solid the_drop_parts[] = {
     { Solid::BOX, 52.f, -30.9f, 3.f, 16.f, 84.2f, 840.f },
     { Solid::BOX, 67.25f, -35.75f, 3.f, 14.5f, 69.5f, 840.f },
 };
-constexpr int KINDS = 10;
+constexpr int KINDS = 13;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -84,11 +111,17 @@ inline const Kind KIND[KINDS] = {
     { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1,
       in_parts, 1, nullptr },
     { "mainspring", dials::mainspring::LIST, 5, 13.f, 13.f, 27.f, 1900.f, 0, 1,
-      mainspring_parts, 1, []() -> Thing* { return new Mainspring(); }, { 3.6f, 6.f, 10.f, -1, 0u, true, false } },
+      mainspring_parts, 1, []() -> Thing* { return new Mainspring(); }, { 3.6f, 6.f, 10.f, -1, 0u, true, false, 9.2f } },
+    { "needleplate", dials::needleplate::LIST, 7, 18.f, 18.f, 17.f, 1600.f, 1, 1,
+      needleplate_parts, 1, []() -> Thing* { return new Needleplate(); }, { 3.6f, 6.f, 0.f, 0, 0u, false, false, 9.2f } },
     { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0,
       out_parts, 1, nullptr },
     { "pegwheel", dials::pegwheel::LIST, 9, 36.f, 19.f, 17.f, 1500.f, 0, 1,
-      pegwheel_parts, 3, []() -> Thing* { return new Pegwheel(); }, { 3.6f, 17.f, 0.f, 0, 7u, false, true } },
+      pegwheel_parts, 3, []() -> Thing* { return new Pegwheel(); }, { 3.6f, 17.f, 0.f, 0, 7u, false, true, 9.2f } },
+    { "singwheel", dials::singwheel::LIST, 10, 30.f, 17.f, 15.f, 1700.f, 0, 1,
+      singwheel_parts, 2, []() -> Thing* { return new Singwheel(); }, { 3.6f, 12.f, 0.f, 0, 1u, false, false, 4.5f } },
+    { "stepgears", nullptr, 0, 33.f, 31.f, 29.f, 2600.f, 0, 0,
+      stepgears_parts, 15, []() -> Thing* { return new Stepgears(); }, { 3.6f, 6.f, 6.f, -1, 0u, false, false, 9.2f } },
     { "tape", nullptr, 0, 11.f, 15.f, 7.f, 1500.f, 1, 1,
       tape_parts, 1, []() -> Thing* { return new Tape(); } },
     { "the-drop", dials::the_drop::LIST, 9, 150.f, 148.f, 240.f, 290000.f, 1, 1,

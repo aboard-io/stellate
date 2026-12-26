@@ -233,7 +233,7 @@
   "tabletop.bars": {
    "about": "Sets how often everything goes back to where it was put. This is what makes a song the same each time it is played.",
    "args": {
-    "value": "1, 2, 4, 8 or 16 bars.",
+    "value": "1, 2, 4, 8, 16, 32 or 64 bars.",
     "t": "The track, counted from 0. Leave it out for the track the Table is on."
    },
    "needs": "a Table in the song",

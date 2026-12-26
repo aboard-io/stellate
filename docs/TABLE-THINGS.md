@@ -46,6 +46,8 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `price 1.2` | hundredths of one processor core. The test measures it |
 | `preset "Summer" SPEED 64 NEAR 70` | the first is what people hear first |
 | `gear COUNT 3.6 17` | it is a toothed wheel lying flat: how many steps round (a number, or a dial that says), how many centimetres a step is, how high it stands. 3.6 for all of them, so their teeth fit. `drives` at the end: it turns the others and is turned by none |
+| `gear … reach 4.5` | what stands at its rim is at least so far out; 9.2 if you leave it out |
+| `arbor X Y RATIO` | the gear stands here and not in the middle, and its rim goes by RATIO as far. As many as it has: a wheel that stands at another one changes its speed. `t.rim.arbors` has them for the drawing |
 | `solid … rim` | X is measured from the wheel's rim (from 9.2 cm at the least), so it moves out as the wheel grows |
 | `pins` | it holds pegs: `t.pins` in the song, `[step, height]`, 48 at most, and `w.me().pin` in the engine |
 | `prints` | it calls `w.hit()`: what it strikes can be written down as notes on a new track |

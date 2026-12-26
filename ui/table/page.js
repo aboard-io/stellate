@@ -169,7 +169,7 @@ function mount(el, host) {
     set(msg('tabletop-title'), byDrag(msg('tabletop-level'), s.level, 0, 200, v => root.S88Units.percent(v), (value, g) => run('tabletop.level', { value }, g), { def: 100, about: msg('tabletop-level-tip') }), byDrag(msg('tabletop-light'), s.light, 0, 100, v => root.S88Units.percent(v), (value, g) => run('tabletop.light', { value }, g), { def: 80, about: msg('tabletop-light-tip') }),
       btn(msg('tabletop-cloth'), null, () => run('tabletop.cloth'), { on: s.cloth, tip: msg('tabletop-cloth-tip'), k: 'cloth' }), h('span', { class: 'tb-cost', title: msg('tabletop-price-tip') }, msg('tabletop-price', { price: T.price(s) }))),
     set(msg('tabletop-from'), P.choice(msg('tabletop-from'), [['TRACK', msg('tabletop-from-track')], ['KEYS', msg('tabletop-from-keys')]], s.from, value => run('tabletop.from', { value }))),
-    set(msg('tabletop-bars'), P.choice(msg('tabletop-bars'), [1, 2, 4, 8, 16].map(n => [n, String(n)]), s.bars, value => run('tabletop.bars', { value })), h('p', { class: 'tt-note' }, msg('tabletop-bars-tip'))),
+    set(msg('tabletop-bars'), P.choice(msg('tabletop-bars'), [1, 2, 4, 8, 16, 32, 64].map(n => [n, String(n)]), s.bars, value => run('tabletop.bars', { value })), h('p', { class: 'tt-note' }, msg('tabletop-bars-tip'))),
     s.pour ? set(msg('tabletop-pour'), msg('tabletop-at', { x: s.pour[0], y: s.pour[1] }),
       btn(msg('tabletop-stop-pour'), null,
         () => run('tabletop.pour', { x: 0, y: 0, grams: 0 }), { k: 'dry' })) : null,

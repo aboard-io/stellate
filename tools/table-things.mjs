@@ -60,8 +60,10 @@ export function parse(text, name = '') {
     else if (w === 'in' || w === 'out') t[w + 's'].push(a[0]);
     else if (w === 'belt') { t.belt = [num(0), num(1), num(2), num(3)]; if (!(t.belt[3] > 0)) say('belt X Y HIGH R: where the wheel is that it goes round'); }
     else if (w === 'gear') { // gear HOW-MANY STEP HIGH [drives]: a toothed wheel lying flat about its middle, of so many steps (a number, or the control that says) of so many cm
-      const n = Number.isFinite(+a[0]) ? +a[0] : a[0]; t.gear = { steps: n, step: num(1), high: num(2), drives: a[3] === 'drives', rim: [] };
-      if (!(t.gear.step > 0) || !(t.gear.high > 0)) say('gear STEPS CENTIMETRES HIGH [drives]');
+      const n = Number.isFinite(+a[0]) ? +a[0] : a[0]; t.gear = { steps: n, step: num(1), high: num(2), drives: a.includes('drives'), reach: a.includes('reach') ? +a[a.indexOf('reach') + 1] : 9.2, rim: [], arbors: [] };
+      if (!(t.gear.step > 0) || !(t.gear.high > 0)) say('gear STEPS CENTIMETRES HIGH [drives] [reach CENTIMETRES]');
+    } else if (w === 'arbor') { // arbor X Y RATIO: its teeth are not about its middle but here, and go by RATIO as far. As many as it has
+      if (!t.gear || !(num(2) > 0)) say('arbor X Y RATIO, after gear'); else t.gear.arbors.push([num(0), num(1), num(2)]);
     } else if (w === 'pins') t.pins = true;
     else if (w === 'prints') t.prints = true;
     else if (w === 'only') t.one = true;
@@ -127,7 +129,7 @@ export function check(name) {
     if (!page.plain) {
       for (const k of ['chain', 'play', 'question', 'defines', 'strange', 'relatives']) if (!page[k]) say(`page.json has no ${k}`);
       if ((page.defines || []).length !== 3) say('page.json says three things that define it');
-      for (const d of page.defines || []) for (const k of ['what', 'listen', 'remove', 'then', 'measure']) if (!d[k]) say(`page.json: ${d.what || 'one'} has no ${k}`); else if (k === 'remove' && !dial(d.remove.set)) say(`page.json: ${d.what} removes ${d.remove.set}, which there is not`);
+      for (const d of page.defines || []) for (const k of t.dials.length ? ['what', 'listen', 'remove', 'then', 'measure'] : ['what', 'listen']) if (!d[k]) say(`page.json: ${d.what || 'one'} has no ${k}`); else if (k === 'remove' && !dial(d.remove.set)) say(`page.json: ${d.what} removes ${d.remove.set}, which there is not`);
       for (const s of page.strange || []) if (!t.presets.some(([p]) => p === s.name)) say(`page.json: ${s.name} is no preset of it`);
     }
   }
@@ -204,7 +206,7 @@ export function written() {
     return `    { Solid::${shape.toUpperCase()}, ${values.map(f).join(', ')} },`;
   });
   const shifts = t => t.solids.reduce((n, _, i) => n | (t.gear?.rim.includes(i) ? 1 << i : 0), 0);
-  const gears = t => { const g = t.gear, at = g && typeof g.steps === 'string' ? t.dials.findIndex(d => d.id === g.steps) : -1; return g ? `, { ${f(g.step)}, ${f(g.high)}, ${at < 0 ? f(g.steps) : '0.f'}, ${at}, ${shifts(t)}u, ${g.drives}, ${t.pins} }` : ''; };
+  const gears = t => { const g = t.gear, at = g && typeof g.steps === 'string' ? t.dials.findIndex(d => d.id === g.steps) : -1; return g ? `, { ${f(g.step)}, ${f(g.high)}, ${at < 0 ? f(g.steps) : '0.f'}, ${at}, ${shifts(t)}u, ${g.drives}, ${t.pins}, ${f(g.reach)} }` : ''; };
   const shapes = list.map(t => [
     `inline const Solid ${cId(t.id)}_parts[] = {`, ...(t.solids.length ? parts(t) : ['    { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },']), '};',
   ].join('\n')).join('\n');

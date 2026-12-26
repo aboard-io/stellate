@@ -464,6 +464,24 @@ Press the spring drive to set the time. **Out of beat** makes every second tick 
 
 Drag the drive low down to move the whole machine. Drag one wheel away and it stops. Put it down near any other tooth and it turns again. Three wheels that all touch each other cannot turn, so they stand still.
 
+### The drone clock
+
+Choose **Start from**, then **Drone clock**. A spring drive turns a set of step gears, and each gear turns a wheel at its own speed. Leather on a wheel's rim rubs two glasses, bars, strings or bowls. They sing while the leather goes by, and ring on after it.
+
+Drag a singing wheel from one of the step gears to another, and it swells faster or more slowly. The number of holes in a gear's collar says how much slower it is: two for half, eight for an eighth.
+
+Table: Settings of a singing wheel
+
+| Setting | What it does |
+| --- | --- |
+| **Leather** | How much of the rim sings. At 100% it never stops. |
+| **Leans on it** | How hard the wheel presses. More is louder and rougher. |
+| **Sings** | Glasses, bars, strings or bowls. |
+| **Note** | Which note of the song's scale. Change the song's key, and all of them follow. |
+| **Apart** | How far the two are out of tune. They beat that often. |
+
+The needle plate draws a figure on smoked glass. The sound led through it goes where the needle goes: from side to side, and duller when the needle is far from you.
+
 In a script:
 
 ```spl

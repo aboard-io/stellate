@@ -12,6 +12,8 @@ const POSES = {
   ball: [0, 50, 100].map(BAT => ({ set: { BAT } })),
   harp: [0, 100].map(TOUCH => ({ set: { TOUCH } })),
   pegwheel: [...Array.from({ length: 13 }, (_, i) => ({ set: { STRIKES: i / 12 * 100 } })), { set: { COUNT: 0 } }, { set: { COUNT: 100 } }, { set: { HAMMER: 0 } }],
+  singwheel: [0, 33.3, 66.7, 100].flatMap(SINGS => [0, 16.7, 100].map(COUNT => ({ set: { SINGS, COUNT } }))),
+  needleplate: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
 };
 const ROPES = { airbed: ['trim'] }; // (a hose, that lies as it is pushed)
 let chance = 7; const dice = () => { chance = (chance * 16807) % 2147483647; return chance / 2147483647; };

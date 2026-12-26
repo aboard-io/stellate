@@ -21,7 +21,7 @@ struct Put {
     float ratio = 0;
 
     float steps() const { const Gear& g = kind->gear; return g.dial < 0 ? g.steps : dial[g.dial]; }
-    float arm() const { return std::max(9.2f, rim()); } // how far out what stands at its rim is: a small wheel has a long arm
+    float arm() const { return std::max(kind->gear.reach, rim()); } // how far out what stands at its rim is: a small wheel has a long arm
     float rim() const { return steps() * kind->gear.step * 0.15915494f; }
 
     Vec local(Vec p) const {
@@ -225,7 +225,7 @@ public:
     int samples = 0;
     Vec source(int i) const {
         const Put& p = put[i];
-        const float out = p.kind->gear.pins ? p.arm() + 8 : 0; // (what a wheel's hammer strikes stands beyond its rim)
+        const float out = p.kind->gear.rim ? p.arm() + (p.kind->gear.pins ? 8.f : 3.5f) : 0.f; // (what a wheel's hammer strikes stands beyond its rim)
         return { p.x + s88m::cos(p.turn) * out, p.y + s88m::sin(p.turn) * out, p.kind->h * 0.6f };
     }
     const Reel* reel = nullptr;      // null where the song has no tape, or nobody is listening

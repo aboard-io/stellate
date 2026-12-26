@@ -93,7 +93,7 @@ Table: Arguments of tabletop.bars
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | 1, 2, 4, 8 or 16 bars. |
+| `value` | whole number | Yes |  |  | 1, 2, 4, 8, 16, 32 or 64 bars. |
 | `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.

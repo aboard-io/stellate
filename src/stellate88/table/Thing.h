@@ -100,6 +100,7 @@ struct Gear {
     float steps = 0; int dial = -1;                  // how many steps, or the dial that says
     unsigned rim = 0;                                // which of its solids stand at the rim, wherever that is
     bool drives = false, pins = false;               // it turns by itself; it has pegs
+    float reach = 9.2f;                              // what stands at its rim is this far out at the least
 };
 
 // what the table's list says of a kind (written by tools/table-things.mjs from every thing.spl)

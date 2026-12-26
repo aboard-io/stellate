@@ -61,15 +61,19 @@ const steps = t => { const g = kind(t.kind).gear; return !g ? 0 : typeof g.steps
 /** how far its teeth are from its middle @param {any} t */
 const rim = t => { const g = kind(t.kind).gear; return g ? steps(t) * g.step / (2 * Math.PI) : 0; };
 /** how far out what stands at its rim is: a small wheel has a long arm, so drums stand in line. World.h has it too @param {any} t */
-const arm = t => Math.max(9.2, rim(t));
+const arm = t => Math.max(kind(t.kind).gear?.reach ?? 9.2, rim(t));
 /** its solids: those that stand at its rim, and the wheel itself @param {any} t */
 const solidsOf = t => { const k = kind(t.kind), g = k.gear; if (!g) return k.solids; const r = rim(t); return [...k.solids.map((/** @type {any[]} */ q, /** @type {number} */ i) => (g.rim.includes(i) ? [q[0], q[1] + arm(t), ...q.slice(2)] : q)), ['cylinder', 0, 0, 0, Math.max(0.5, r - 0.15), g.high]]; };
 /** how large it stands, about its middle @param {any} t */
-const sizeOf = t => { const k = kind(t.kind); if (!k.gear) return k.size; const r = rim(t), far = Math.max(r, ...k.gear.rim.map((/** @type {number} */ i) => { const q = k.solids[i]; return arm(t) + q[1] + (q[0] === 'box' ? q[4] / 2 : q[4]); })); return [2 * far, Math.max(2 * r, k.gear.rim.length ? 16 : 0), k.size[2]]; };
+const sizeOf = t => { const k = kind(t.kind); if (!k.gear || k.gear.arbors.length) return k.size; const r = rim(t), far = Math.max(r, ...k.gear.rim.map((/** @type {number} */ i) => { const q = k.solids[i]; return arm(t) + q[1] + (q[0] === 'box' ? q[4] / 2 : q[4]); })); return [2 * far, Math.max(2 * r, k.gear.rim.length ? 16 : 0), k.size[2]]; };
 const MESH = 0.25, NEAR = 2.2; // cm: how far from just touching two rims still turn each other, and from where one put down falls into the other's teeth
 const geared = (/** @type {any} */ s) => s.things.filter((/** @type {any} */ t) => kind(t.kind).gear);
-const between = (/** @type {any} */ a, /** @type {any} */ b) => Math.hypot(a.x - b.x, a.y - b.y) - rim(a) - rim(b);
-/** what turns what: slot -> { root, ratio (how far its rim goes for a step of the root's), sign (which way round), by (the wheel it has it from), jam }.
+/** its rims: { x, y (the middle, on the table), r, k (how far it goes for a step of the thing's own) }. A gear has one, a set of step gears
+ *  (thing.spl's `arbor`) one on each arbor, and all of those turn the same way @param {any} t @returns {any[]} */
+const rims = t => { const g = kind(t.kind).gear, r = rim(t); if (!g) return []; if (!g.arbors.length) return [{ x: t.x, y: t.y, r, k: 1 }]; const a = t.turn * Math.PI / 180, c = Math.cos(a), n = Math.sin(a); return g.arbors.map((/** @type {number[]} */ q) => ({ x: t.x + q[0] * c - q[1] * n, y: t.y + q[0] * n + q[1] * c, r, k: q[2] })); };
+/** every rim of one against every rim of the other, the nearest to touching first: { off (cm between them), i, j, p, q } @param {any} a @param {any} b @returns {any[]} */
+const bites = (a, b) => { const other = rims(b); return rims(a).flatMap((p, i) => other.map((q, j) => ({ off: Math.hypot(p.x - q.x, p.y - q.y) - p.r - q.r, i, j, p, q }))).sort((m, n) => Math.abs(m.off) - Math.abs(n.off)); };
+/** what turns what: slot -> { root, ratio (how far its rim goes for a step of the root's), sign (which way round), by (the wheel it has it from), on (which rim of its own, in which of that one's), jam }.
  *  A ring of wheels that would each have to turn both ways stands still, all of it, as it would @param {any} s */
 const trains = s => {
   const out = /** @type {Record<number, any>} */ ({}), g = geared(s), drives = (/** @type {any} */ t) => (kind(t.kind).gear.drives ? 0 : s.strings.some((/** @type {any} */ q) => q[5] && q[2] === t.slot && !kind(at(s, q[0]).kind).gear) ? 1 : 2);
@@ -77,10 +81,10 @@ const trains = s => {
     if (out[first.slot]) continue;
     const all = [first]; let jam = false; out[first.slot] = { root: first.slot, ratio: 1, sign: 1, by: -1, jam: false };
     for (const a of all) for (const b of g) {
-      if (a === b) continue; const belt = s.strings.some((/** @type {any} */ q) => q[5] && ((q[0] === a.slot && q[2] === b.slot) || (q[0] === b.slot && q[2] === a.slot))), touch = Math.abs(between(a, b)) <= MESH;
-      for (const [on, sign, ratio] of [[touch, -out[a.slot].sign, out[a.slot].ratio], [belt, out[a.slot].sign, out[a.slot].ratio * steps(b) / steps(a)]]) {
+      if (a === b) continue; const belt = s.strings.some((/** @type {any} */ q) => q[5] && ((q[0] === a.slot && q[2] === b.slot) || (q[0] === b.slot && q[2] === a.slot))), touch = bites(a, b).filter(q => Math.abs(q.off) <= MESH);
+      for (const [on, sign, ratio, teeth] of [...touch.map(q => [true, -out[a.slot].sign, out[a.slot].ratio * q.p.k / q.q.k, [q.j, q.i]]), [belt, out[a.slot].sign, out[a.slot].ratio * steps(b) / steps(a)]]) {
         if (!on) continue; const had = out[b.slot];
-        if (!had) { out[b.slot] = { root: first.slot, ratio, sign, by: a.slot, belt: !touch, jam: false }; all.push(b); } else if (had.sign !== sign || Math.abs(had.ratio - ratio) > 1e-6) jam = true;
+        if (!had) { out[b.slot] = { root: first.slot, ratio, sign, by: a.slot, on: teeth || [0, 0], belt: !teeth, jam: false }; all.push(b); } else if (had.sign !== sign || Math.abs(had.ratio - ratio) > 1e-6) jam = true;
       }
     }
     if (jam) for (const t of all) Object.assign(out[t.slot], { jam: true, ratio: 0 });
@@ -90,13 +94,14 @@ const trains = s => {
 /** a wheel put down close to others: the place where its teeth are in theirs, or where it is @param {any} s @param {any} t @param {any[]} loop */
 const meshed = (s, t, loop) => {
   const k = kind(t.kind); if (!k.gear) return [t.x, t.y];
-  const near = geared(s).filter((/** @type {any} */ o) => o.slot !== t.slot).map((/** @type {any} */ o) => ({ o, off: Math.abs(between(t, o)) })).filter((/** @type {any} */ q) => q.off < NEAR).sort((/** @type {any} */ a, /** @type {any} */ b) => a.off - b.off), tries = [];
-  const r = rim(t), turn = (/** @type {any} */ o) => { const l = Math.hypot(t.x - o.x, t.y - o.y) || 1, d = r + rim(o); return [o.x + (t.x - o.x) / l * d, o.y + (t.y - o.y) / l * d]; };
-  if (near.length > 1) { // (between two of them: where both rims touch its own)
-    const [a, b] = [near[0].o, near[1].o], ra = r + rim(a), rb = r + rim(b), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), u = (ra * ra - rb * rb + d * d) / (2 * d), h2 = ra * ra - u * u;
-    if (d > 0 && h2 >= 0) { const h = Math.sqrt(h2); tries.push(...[h, -h].map(q => [a.x + (dx * u - dy * q) / d, a.y + (dy * u + dx * q) / d]).sort((p, q) => Math.hypot(p[0] - t.x, p[1] - t.y) - Math.hypot(q[0] - t.x, q[1] - t.y)).slice(0, 1)); }
+  const near = geared(s).filter((/** @type {any} */ o) => o.slot !== t.slot).flatMap((/** @type {any} */ o) => bites(t, o)).filter((/** @type {any} */ q) => Math.abs(q.off) < NEAR).sort((/** @type {any} */ a, /** @type {any} */ b) => Math.abs(a.off) - Math.abs(b.off)), tries = [];
+  /** @param {any} m its rim's middle, so that its own is where that asks */ const by = (m, /** @type {number[]} */ at_) => [t.x + at_[0] - m.x, t.y + at_[1] - m.y];
+  const turn = (/** @type {any} */ { p, q }) => { const l = Math.hypot(p.x - q.x, p.y - q.y) || 1, d = p.r + q.r; return by(p, [q.x + (p.x - q.x) / l * d, q.y + (p.y - q.y) / l * d]); };
+  if (near.length > 1 && near[0].i === near[1].i) { // (between two of them: where both rims touch its own)
+    const p = near[0].p, a = near[0].q, b = near[1].q, ra = p.r + a.r, rb = p.r + b.r, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), u = (ra * ra - rb * rb + d * d) / (2 * d), h2 = ra * ra - u * u;
+    if (d > 0 && h2 >= 0) { const h = Math.sqrt(h2); tries.push(...[h, -h].map(q => by(p, [a.x + (dx * u - dy * q) / d, a.y + (dy * u + dx * q) / d])).sort((m, n) => Math.hypot(m[0] - t.x, m[1] - t.y) - Math.hypot(n[0] - t.x, n[1] - t.y)).slice(0, 1)); }
   }
-  tries.push(...near.map((/** @type {any} */ q) => turn(q.o)));
+  tries.push(...near.map(turn));
   const others = bodies(s, loop).filter(b => b.id !== 'g' + t.slot);
   for (const [x, y] of tries) if (Math.hypot(x - t.x, y - t.y) < NEAR * 1.6 && Solid.clear({ id: 'g' + t.slot, x: r1(x), y: r1(y), turn: t.turn, solids: solidsOf(t) }, others)) return [r1(x), r1(y)];
   return [t.x, t.y];
@@ -111,10 +116,11 @@ const resized = (was, s, loop) => {
   const train = trains(was), go = new Map(), old = (/** @type {number} */ k) => at(was, k), here = bodies(s, loop), free_ = here.filter(b => b.id[0] !== 'g' || !train[+b.id.slice(1)]), down = /** @type {any[]} */ ([]);
   const body = (/** @type {any} */ t, /** @type {number[]} */ p) => ({ id: 'g' + t.slot, x: p[0], y: p[1], turn: p[2], solids: solidsOf(t) }), stands = (/** @type {any} */ t, /** @type {number[]} */ p) => { go.set(t.slot, p); down.push(body(t, p)); };
   // (nor in the teeth of another wheel than the one that turns it, which might lock them all)
-  const lone = (/** @type {any} */ t, /** @type {number[]} */ p, /** @type {number} */ by) => [...go].every(([k, o]) => k === by || Math.abs(Math.hypot(p[0] - o[0], p[1] - o[1]) - rim(t) - rim(at(s, k))) > 2 * MESH);
+  const lone = (/** @type {any} */ t, /** @type {number[]} */ p, /** @type {number} */ by) => [...go].every(([k, o]) => k === by || bites({ ...t, x: p[0], y: p[1], turn: p[2] }, { ...at(s, k), x: o[0], y: o[1], turn: o[2] }).every(q => Math.abs(q.off) > 2 * MESH));
   for (const t of geared(s).sort((/** @type {any} */ a, /** @type {any} */ b) => depth(train, a.slot) - depth(train, b.slot))) {
     const q = train[t.slot]; if (!q || q.by < 0) { stands(t, [t.x, t.y, t.turn]); continue; }
-    const a = old(t.slot), b = old(q.by), p = go.get(q.by) || [b.x, b.y, 0], d = rim(t) + rim(at(s, q.by)), way = Math.atan2(a.y - b.y, a.x - b.x), out = (/** @type {number} */ w) => (q.belt ? [r1(p[0] + a.x - b.x), r1(p[1] + a.y - b.y)] : [r1(p[0] + Math.cos(w) * d), r1(p[1] + Math.sin(w) * d)]);
+    const a = old(t.slot), b = old(q.by), p = go.get(q.by) || [b.x, b.y, b.turn], own = rims(a)[q.on[0]], its = rims(b)[q.on[1]], now = rims({ ...at(s, q.by), x: p[0], y: p[1], turn: p[2] })[q.on[1]], d = rim(t) + now.r, way = Math.atan2(own.y - its.y, own.x - its.x);
+    const out = (/** @type {number} */ w) => (q.belt ? [r1(p[0] + a.x - b.x), r1(p[1] + a.y - b.y)] : [r1(now.x + Math.cos(w) * d + a.x - own.x), r1(now.y + Math.sin(w) * d + a.y - own.y)]);
     let put_ = [...out(way), t.turn], found = false;
     // (where its hammer would stand in something it looks another way, and where that does not help it goes round the wheel it is turned by)
     for (const w of [0, 15, -15, 30, -30, 45, -45, 60, -60, 90, -90, 120, -120, 150, -150, 180]) { for (const u of [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]) { const tryIt = [...out(way + w * Math.PI / 180), (t.turn + u + 360) % 360]; if (Solid.clear(body(t, tryIt), [...free_, ...down]) && lone(t, tryIt, q.by)) { put_ = tryIt; found = true; break; } } if (found) break; }
@@ -183,7 +189,7 @@ const state = (s, loop) => {
   const gestures = (s.gestures || []).filter((/** @type {any} */ g) => { const t = g && at(g[0]); return t && dial(kind(t.kind), g[1]) && Array.isArray(g[2]) && g[2].length > 1; });
   const ears = things.find((/** @type {any} */ t) => t.slot === s.chosen && !plain(t.kind));
   return settled({ v: VERSION, ...(pour ? { pour } : {}), from: s.from === 'KEYS' ? 'KEYS' : 'TRACK', things, strings, chosen: ears ? ears.slot : (things.find((/** @type {any} */ t) => !plain(t.kind)) || { slot: -1 }).slot,
-    mics, bars: [1, 2, 4, 8, 16].includes(s.bars) ? s.bars : 4, level: clamp(num(s.level, 100), 0, 200), cloth: s.cloth ? 1 : 0, seed: clamp(num(s.seed, 1) | 0, 1, 9999), light: clamp(num(s.light, 80), 0, 100), ...(gestures.length ? { gestures } : {}) }, loop || []);
+    mics, bars: [1, 2, 4, 8, 16, 32, 64].includes(s.bars) ? s.bars : 4, level: clamp(num(s.level, 100), 0, 200), cloth: s.cloth ? 1 : 0, seed: clamp(num(s.seed, 1) | 0, 1, 9999), light: clamp(num(s.light, 80), 0, 100), ...(gestures.length ? { gestures } : {}) }, loop || []);
 };
 /** the ends of strings that stand on the table as things do, and are no instrument */
 const plain = (/** @type {string} */ id) => id === 'in' || id === 'out';
@@ -385,5 +391,5 @@ if (H) H.define({ id: 'tabletop', v: VERSION, title: 'THE TABLE', about: msg('ta
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, arm, solidsOf, sizeOf, trains, pegs, WANTS, fits, plain, acts: ACTS, fresh, spec, insert, price, clone };
+root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, arm, solidsOf, sizeOf, trains, pegs, WANTS, fits, plain, acts: ACTS, fresh, spec, insert, price, clone };
 })();
