@@ -170,7 +170,7 @@ def ways(net, sheets):
         return keep / spread, says * spread[:, None]
 
     print('manner')
-    keep_slow, _ = main_ways(slow, MANNERS, np.ones(84))
+    keep_slow, slow_says = main_ways(slow, MANNERS, np.ones(84))
     print('movement')
     keep, says = main_ways(quick, MOVES, care)
     held = []
@@ -191,6 +191,9 @@ def ways(net, sheets):
         filters.append(a)
         sizes.append((y - x @ a).std())
     movement = data.Movement(says, np.array(filters), np.array(sizes))
+    learned = {k: sheets[k] for k in learn}
+    movement.slow_ways = slow_says.astype('f4')
+    movement.targets = data.targets(learned, movement.slow_ways)
     want = np.concatenate(held).std(0)
     got = movement.draw(20000, np.random.default_rng(0)).std(0)
     movement.sizes = movement.sizes * want / got
@@ -324,7 +327,8 @@ def main():
         movement, manner = ways(net, sheets)
         times = bursts(sheets)
         np.savez(where.MADE / 'ways.npz', ways=movement.ways, filters=movement.filters, sizes=movement.sizes,
-                 manner=manner, bursts=json.dumps(times),
+                 manner=manner, bursts=json.dumps(times), slow_ways=movement.slow_ways,
+                 targets=np.stack(list(movement.targets.values())), target_names=list(movement.targets),
                  **{f'moves {k}': s['moves'] for k, s in sheets.items() if s['held']},
                  **{f'manner {k}': s['manner'] for k, s in sheets.items() if s['held']})
         second(net, sheets, movement, steps or 20000, lambda w: torch.save(w, where.MADE / 'second.pt'))

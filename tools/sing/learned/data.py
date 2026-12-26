@@ -16,6 +16,7 @@ class Movement:
 
     def __init__(self, ways, filters, sizes):
         self.ways, self.filters, self.sizes = ways, filters, sizes     # (6, 84), (6, 4), (6,)
+        self.targets, self.slow_ways = {}, None
 
     def draw(self, frames, rng, much=1.0):
         warm = 200
@@ -58,8 +59,41 @@ def steady(one, p):
     return int(at[np.abs(env[at + 3] - env[at - 3])[:, :50].mean(1).argmin()])
 
 
+def target_name(p):
+    """Which held sound this is. The weak AH and ER are sounds of their own."""
+    return p['ph'] + ('0' if p['ph'] in ('AH', 'ER') and not p['stress'] else '')
+
+
+def targets(sheets, slow_ways):
+    """For each sound that can be held, one real moment of hers: the most usual of her longest and clearest.
+
+    It is a single moment and not a mean, for a mean of many mouths is nobody's mouth. The slow manner of that
+    moment is taken off, and a sentence puts its own back on."""
+    found = {}
+    for one in sheets.values():
+        for p in one['phones'][1:-3]:
+            if p['part'] != 'nucleus' and p['ph'] not in NASALS and p['ph'] != 'L':
+                continue
+            s = steady(one, p)
+            if s is None or (p['part'] == 'nucleus' and not p['stress'] and target_name(p)[-1] != '0'):
+                continue
+            both = np.concatenate([one['env'][s - 2:s + 3], one['noise'][s - 2:s + 3]], 1).mean(0)
+            both = both - one['manner'][s] @ slow_ways
+            found.setdefault(target_name(p), []).append((p['t1'] - p['t0'], both))
+    out = {}
+    for name, rows in found.items():
+        rows.sort(key=lambda r: -r[0])
+        x = np.stack([r[1] for r in rows[:max(12, len(rows) // 4)]])
+        e = x[:, :50]
+        far = np.abs(e[:, None] - e).mean(2)
+        out[name] = x[np.median(far, 1).argmin()].astype('f4')
+    return out
+
+
 def stretched(one, movement, rng, chance=0.35):
-    """The same sentence with some of its vowels held, and her own small movements going on through them."""
+    """The same sentence with some of its vowels held, and her own small movements going on through them.
+
+    A sound held for longer comes nearer to the target of its kind, all the way in a tenth of a second."""
     pieces = {k: [] for k in (*KEPT, 'moves', 'manner')}
     phones, late, done = [], 0.0, 0
     for p in one['phones']:
@@ -77,12 +111,22 @@ def stretched(one, movement, rng, chance=0.35):
             z0, z1 = one['moves'][s], one['moves'][s + 1]
             edge = np.minimum(1, np.minimum(np.arange(1, more + 1), np.arange(more, 0, -1)) / 8)[:, None]
             z = z * edge + (z0 * (1 - w) + z1 * w) * (1 - edge)
+            i = np.arange(1, more + 1)
+            there = np.clip(np.minimum(i, more + 1 - i) / 20, 0, 1)[:, None]
+            there = there * there * (3 - 2 * there)
+            aim = movement.targets.get(target_name(p))
+            if aim is not None:
+                aim = aim + one['manner'][s] @ movement.slow_ways
+                aim = {'env': aim[:64], 'noise': aim[64:]}
             about = {}
             for k, ways in (('env', movement.ways[:, :64]), ('noise', movement.ways[:, 64:])):
                 a, b = one[k][s] - z0 @ ways, one[k][s + 1] - z1 @ ways
                 if k == 'noise':      # one frame's noise is a rough guess of itself: take the middle's
                     a = b = one[k][s - 2:s + 4].mean(0) - one['moves'][s - 2:s + 4].mean(0) @ ways
-                about[k] = a * (1 - w) + b * w + z @ ways
+                base = a * (1 - w) + b * w
+                if aim is not None:
+                    base = base * (1 - there) + aim[k] * there
+                about[k] = base + z @ ways
             pieces['env'].append(about['env'])
             pieces['noise'].append(about['noise'])
             pieces['voiced'].append(np.ones(more, 'f4'))

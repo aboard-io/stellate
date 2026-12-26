@@ -1,6 +1,7 @@
 """Sing plans: sing.py [plan.json ...]. All of tools/sing/phrases if none is named.
 
-For each it writes NAME.wav and NAME.npz (docs/SINGER.md, "The frames, exactly") to build/sing/learned/sung.
+For each it writes NAME.wav and NAME.npz (docs/SINGER.md, "The frames, exactly") to build/sing/learned/sung: only
+what her recordings hold, up to 7.5 kHz. NAME-wide has the top that the vocoder's `widen` makes up.
 """
 import json
 import sys
@@ -9,6 +10,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from scipy.ndimage import gaussian_filter1d
+from scipy.signal import lfilter
 
 import where
 from data import Movement
@@ -16,17 +19,37 @@ from net import Net
 from phones import BURSTING
 from sheet import HOP, told
 from vocoder import render, save, write_wav
+from vocoder.analyse import widen
+from vocoder.grid import EDGES, FLOOR, GRID
 
 LOUD = -16.0                 # dB rms of a phrase's loud half
 
 
+SLT = 16000                  # her recordings' rate
+
+
+def narrow(frames):
+    """As `analyse` leaves a 16 kHz recording: nothing over 7.5 kHz. The net was taught a made-up top as well."""
+    out = {k: np.array(v) for k, v in frames.items()}
+    out['env'][:, GRID > 0.47 * SLT] -= 60
+    out['noise'][:, EDGES[1:] > 0.5 * SLT] = FLOOR
+    return out
+
+
+def wander(frames, ways, rng, long=0.25):
+    """A slow walk about nothing, of size one, that forgets itself in so many seconds."""
+    a = np.exp(-HOP / long)
+    x = lfilter([np.sqrt(1 - a * a)], [1, -a], rng.standard_normal((frames + 400, ways)), axis=0)[400:]
+    return gaussian_filter1d(x, 6, axis=0).astype('f4')
+
+
 class Singer:
-    def __init__(self, weights='second.pt', much=1.0):
+    def __init__(self, weights='second.pt', much=1.0, slow=0.15):
         with np.load(where.MADE / 'ways.npz') as f:
             self.movement = Movement(f['ways'], f['filters'], f['sizes'])
             self.manner = f['manner']
             self.bursts = json.loads(str(f['bursts']))
-        self.much = much
+        self.much, self.slow = much, slow
         self.net = Net()
         self.net.load_state_dict(torch.load(where.MADE / weights, map_location='cpu'))
         self.net.eval()
@@ -55,13 +78,13 @@ class Singer:
         if moves is None:
             moves = self.movement.draw(count, np.random.default_rng(seed), self.much)
         if manner is None:
-            manner = np.repeat(self.manner[None], count, 0)
+            manner = self.manner + self.slow * wander(count, len(self.manner), np.random.default_rng(seed + 1000))
         t = lambda x, kind=torch.float32: torch.as_tensor(np.asarray(x), dtype=kind)[None]
         env, noise, voice = self.net(t(names, torch.long), t(numbers), t(moves), t(manner), t(f0))
         # her voice is on or off; between frames the vocoder draws a line
         voiced = (voice[0] > 0).numpy().astype('f4')
         noise = noise[0].numpy().clip(-120, None)
-        return {'env': env[0].numpy(), 'noise': noise, 'voiced': voiced, 'hop': HOP}
+        return narrow({'env': env[0].numpy(), 'noise': noise, 'voiced': voiced, 'hop': HOP})
 
     def sing(self, plan, seed=1):
         count = min(len(plan['f0']), round(plan['phones'][-1]['t1'] / HOP))
@@ -88,8 +111,9 @@ def main():
         frames, f0 = singer.sing(plan)
         took = time.time() - since
         name = path.name.replace('.plan.json', '').replace('.json', '')
-        save(out / f'{name}.npz', frames)
-        write_wav(out / f'{name}.wav', even_loudness(render(frames, f0)))
+        for end, some in (('', frames), ('-wide', widen(frames, SLT))):
+            save(out / f'{name}{end}.npz', some)
+            write_wav(out / f'{name}{end}.wav', even_loudness(render(some, f0)))
         print(f'{name}: {len(f0) * HOP:.1f} s, the net took {took:.2f} s on one core')
 
 

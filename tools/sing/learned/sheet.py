@@ -1,7 +1,8 @@
 """What the net is told, frame by frame. The trainer and the singer both ask here, so they cannot disagree.
 
-Nothing reaches further than two sounds either way, and time is told only near an edge: in the middle of a long
-note every frame is told the same, so nothing can drift.
+Nothing reaches further than two sounds either way. Time is told only near an edge, and the sounds on either side
+fade from hearing away from it. So in the middle of a long note every frame is told the same, the vowel and nothing
+more: it cannot drift, and it is the same vowel whatever stands beside it.
 """
 import numpy as np
 
@@ -12,7 +13,8 @@ AROUND = (-2, -1, 0, 1, 2)
 NEAR = 0.125                             # s: further from an edge than this is "the middle"
 FADES = (0.010, 0.025, 0.060)            # s: how the edges fade
 BURST_FADES = (0.005, 0.015, 0.040)
-NUMBERS = 4 * len(FADES) // 2 + 2 + 3 + 2 * len(BURST_FADES) + 1
+BESIDE = 0.050                           # s: how the sounds on either side fade
+NUMBERS = 2 * len(FADES) + 2 + 2 + 2 * len(BURST_FADES) + 1 + 2
 REST = dict(ph='PAU', stress=0, part='none', t0=0, t1=0.25)
 
 
@@ -40,7 +42,8 @@ def told(phones, frames):
     a, b = np.minimum(since, NEAR), np.minimum(left, NEAR)
     out = [np.exp(-since / f) for f in FADES] + [np.exp(-left / f) for f in FADES]
     out += [a / NEAR, b / NEAR]
-    out += [lasts[at], lasts[at + 1], lasts[at + 2]]
+    before, after = np.exp(-since / BESIDE), np.exp(-left / BESIDE)
+    out += [lasts[at] * before, lasts[at + 2] * after]
     burst = np.array([p.get('burst') if p.get('burst') is not None else np.nan for p in phones], float)
     # a frame hears of the burst of its own sound, or of the one just gone
     own, gone = burst[at], np.append(np.nan, burst[:-1])[at]
@@ -48,4 +51,5 @@ def told(phones, frames):
     for f in BURST_FADES:
         out += [np.where(d >= 0, np.exp(-np.abs(d) / f), 0), np.where(d < 0, np.exp(-np.abs(d) / f), 0)]
     out += [np.where(np.isin(names[:, 2, 0], [INDEX[p] for p in BURSTING]) & np.isnan(own), 1.0, 0)]
+    out += [before, after]                # the net takes these two off the end: see Net.forward
     return names, np.nan_to_num(np.stack(out, 1)).astype('f4')

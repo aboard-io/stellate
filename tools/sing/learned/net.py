@@ -62,6 +62,9 @@ class Net(nn.Module):
     def forward(self, names, numbers, moves, manner, f0):
         """All (batch, frames, ...). Gives env and noise in dB, and the voice as a logit."""
         n = torch.cat([self.sound(names[..., 0]), self.stress(names[..., 1]), self.part(names[..., 2])], -1)
+        before, after = numbers[..., -2:-1], numbers[..., -1:]
+        near = torch.cat([before, before, torch.ones_like(before), after, after], -1)
+        n = n * near[..., None]
         x = torch.cat([n.flatten(2), numbers, moves, manner], 2).transpose(1, 2)
         x = self.begin(x)
         for block in self.blocks:

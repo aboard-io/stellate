@@ -1,7 +1,8 @@
 """Is it her, is it clear, and is it one person: measure.py [weights]. Numbers only; an ear has the last word.
 
 Kept-back sentences: the net's frames against the recording's own frames, both through the vocoder, so that the
-vocoder's faults are in both. The net has her timing and her pitch, but not her movements or her manner.
+vocoder's faults are in both. The net has her timing, her pitch, and three slow numbers of her manner, but not
+her movements. "One manner" is as it sings: it has only her timing and her pitch.
 """
 import json
 import sys
@@ -51,7 +52,7 @@ def burst_step(noise, j):
 
 def kept_back(singer, sheets, sounds=None):
     ways = np.load(where.MADE / 'ways.npz')
-    rows = {k: [] for k in ('lsd', 'worst', 'level', 'voicing', *SHOWN)}
+    rows = {k: [] for k in ('lsd', 'worst', 'level', 'voicing', 'flat', *SHOWN)}
     lean = {k: [] for k in SHOWN}
     move = {(who, gap): [] for who in ('hers', 'net') for gap in (1, 5, 20)}
     hills, steps, bands = {'hers': [], 'net': []}, [], []
@@ -63,6 +64,8 @@ def kept_back(singer, sheets, sounds=None):
         flat = singer.frames(one['phones'], one['f0'], moves=moves)
         x, y = render(one, one['f0']), render(frames, one['f0'])
         far = distance(x, 48000, y, 48000, 7500)
+        z = render(flat, one['f0'])
+        rows['flat'].append(distance(x, 48000, z, 48000, 7500)['lsd'])
         for k in ('lsd', 'worst', 'level'):
             rows[k].append(far[k])
         for k in SHOWN:
@@ -81,9 +84,10 @@ def kept_back(singer, sheets, sounds=None):
                     steps.append(burst_step(one['noise'], j) + burst_step(frames['noise'], j))
         bands.append(np.mean(10 ** (frames['noise'] / 10), 0) / np.mean(10 ** (one['noise'] / 10), 0))
         if sounds is not None:
-            sounds[one['name']] = {'hers': x, 'net': y, 'net, one manner': render(flat, one['f0'])}
+            sounds[one['name']] = {'hers': x, 'net': y, 'net, one manner': z}
     print(f'kept back: {len(sheets)} sentences')
-    print('  distance, dB: whole %.2f, worst twentieth %.2f' % (np.mean(rows['lsd']), np.mean(rows['worst'])))
+    print('  distance, dB: whole %.2f, worst twentieth %.2f; one manner %.2f' %
+          (np.mean(rows['lsd']), np.mean(rows['worst']), np.mean(rows['flat'])))
     for k in SHOWN:
         print(f'    {k:7} {np.mean(rows[k]):.2f} apart, {np.mean(lean[k]):+.2f} leaning')
     print('  voicing wrong in %.1f %% of frames' % (100 * np.mean(rows['voicing'])))
@@ -130,6 +134,7 @@ def one_person(singer, sheets):
     print('one person, on held notes at 220 Hz')
     print('  the same vowel beside other consonants: %.2f dB apart, worst %.2f' % (np.mean(same), np.max(same)))
     print('  two different vowels: %.2f dB apart, nearest %.2f' % (np.mean(other), np.min(other)))
+    print('  hills and valleys in held vowels: %.2f dB' % np.mean([relief(e[None]) for e in held.values()]))
     hers = {}
     for one in sheets:
         for p, a, b in vowels_of(one):
@@ -145,8 +150,24 @@ def one_person(singer, sheets):
         tones[hz] = singer.frames(phones, np.full(272, hz, 'f4'), moves=np.zeros((272, 6), 'f4'))['env'][90:170].mean(0)
     print('  AA over two octaves, against 220 Hz, dB:', {k: round(gap(t, tones[220]), 2) for k, t in tones.items()})
     long = singer.timed(syllable('M', 'AA', 'N', 3.0))
-    f = singer.frames(long, np.full(712, 220, 'f4'), moves=np.zeros((712, 6), 'f4'))['env'][80:620]
+    f = singer.frames(long, np.full(712, 220, 'f4'), moves=np.zeros((712, 6), 'f4'))['env'][160:540]
     print('  drift over a 3 s note with the movements off: %.3f dB' % np.abs(f - f[0]).max())
+
+
+# Eight held notes of four women in VocalSet (straight, a and i, about 260 Hz), through the vocoder's analysis: how far
+# the envelope goes in so many frames, dB. A held vowel should move about so much.
+SINGERS = {1: 0.37, 5: 0.76, 20: 1.45, 60: 1.86}
+
+
+def held_notes(singer):
+    out = {g: [] for g in SINGERS}
+    for v in VOWELS:
+        plan = dict(phones=syllable('M', v, 'N', 4.0), f0=np.full(912, 260.0))
+        env = singer.sing(plan)[0]['env'][100:800, :HEARD]
+        for g in SINGERS:
+            out[g].append(np.abs(env[g:] - env[:-g]).mean())
+    print('a held vowel moves, dB:', {f'{g * 5} ms': (round(float(np.mean(x)), 2), 'singers', SINGERS[g])
+                                      for g, x in out.items()})
 
 
 def joins(singer):
@@ -207,5 +228,6 @@ if __name__ == '__main__':
     sounds = {}
     kept_back(singer, SPEECH, sounds)
     one_person(singer, SPEECH)
+    held_notes(singer)
     joins(singer)
     recognised(sounds)
