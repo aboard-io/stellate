@@ -51,7 +51,7 @@ builders.radiophonic=(el,host)=>{
   }
   const play=k=>{ if(!render(k))return; const C=command('radiophonic.play'); if(C)C.exec('radiophonic.play',k==null?{}:{deck:k+1}); else{B.player.stop();B.player.play(B.mix(lab.st,k).data);} };
   const deck=k=>{
-    const d=lab.st.decks[k], view=canvas(360,100), name=h('span',{},title(d.source));
+    const d=lab.st.decks[k], view=canvas(360,100);
     const HW = root.S88HwControls;
     const picture = h('div', { class: 'ws-cut' }, view);
     const svg = HW.plotLayer(picture, 360, 100);
@@ -72,8 +72,7 @@ builders.radiophonic=(el,host)=>{
       selection.setAttribute('x', String(q.begin * 3.6));
       selection.setAttribute('width', String(Math.max(0, q.end - q.begin) * 3.6));
       for (const key of ['begin', 'end']) {
-        fields[key].querySelector('input').value = q[key];
-        fields[key].querySelector('output').textContent = q[key];
+        fields[key].sees(q[key]);
       }
       for (const place of grips) place();
     }
@@ -113,10 +112,10 @@ builders.radiophonic=(el,host)=>{
         lab.put(s=>{s.decks[k].source=take.name;});build();
       }catch{info.textContent=msg('sound-workshops-could-not-decode-this-recording');}
     }});
-    const names=Store.get('radiophonic').setting(lab.st,(k+1)+'.source').names, source=pick('Deck '+(k+1)+' source',names.map(n=>[n,title(n)]),d.source,v=>{set('source',true)(v);name.textContent=title(v);});
+    const names=Store.get('radiophonic').setting(lab.st,(k+1)+'.source').names, source=pick('Deck '+(k+1)+' source',names.map(n=>[n,title(n)]),d.source,set('source',true));
     const rev=button(msg('sound-workshops-reverse'),()=>{const on=lab.st.decks[k].reverse?0:1;set('reverse')(on);rev.setAttribute('aria-pressed',String(!!on));});
     rev.setAttribute('aria-pressed',String(!!d.reverse));
-    return panel('Deck '+(k+1),source,name,picture,file,
+    return panel('Deck '+(k+1),source,picture,file,
       fields.begin, fields.end,
       range('Speed',.25,3,d.speed,set('speed'),.05),range('Start, s',0,8,d.start,set('start'),.025),
       range('Copies',1,32,d.count,set('count')),range('Level',0,100,d.level,set('level')),

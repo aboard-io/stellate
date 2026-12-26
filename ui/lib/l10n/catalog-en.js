@@ -4986,6 +4986,13 @@ io-browser-audio = Sound through the browser
 io-browser-audio-backend = Sound through the browser
 io-buffer = Buffer
 io-buffer-size = Buffer size
+io-buffer-auto = Automatic
+io-buffer-live = Small, for playing live
+io-buffer-songs = Large, for listening
+io-buffer-gaps = { $gaps ->
+    [one] { $gaps } gap in the sound
+   *[other] { $gaps } gaps in the sound
+  } since the page opened
 io-bus-name = { $dir ->
         [in] New input bus name
        *[other] New output bus name
@@ -5024,9 +5031,8 @@ io-khz = { $value } { -khz }
 io-limit = Limit
 io-loopback-unavailable = Nothing came back
 io-low-latency-mode-limit-in-milliseconds = The longest delay while you play, in milliseconds
-io-low-latency-ms = Quick, { $value } { -ms }
-io-low-latency-off = Quick while you play: off
-io-low-latency-on = Quick while you play: on
+io-low-latency-ms = Low delay, { $value } { -ms }
+io-low-latency = Low delay
 io-main = Main
 io-measuring = Measuring…
 io-midi-inputs-outputs-clock-mpe = MIDI inputs and outputs
@@ -7599,7 +7605,7 @@ sound-workshops-rhythmicon = Rhythmicon
 sound-workshops-solo = Solo
 optical-labs-choose-wipe-mode-and-two-consecutive = Choose wipe mode and two consecutive scenes.
 optical-labs-draw-on-the-picture-a-scratch = Draw on the picture. A scratch returns with its frame.
-optical-labs-frame-of = Frame { $index } / { $count }
+optical-labs-frame-of = { $index } / { $count }
 optical-labs-frames-over = { $count } frames over { $time }
 optical-labs-keep-clip = Keep clip
 optical-labs-kept-in = Kept in { $name }

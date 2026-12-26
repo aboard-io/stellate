@@ -262,11 +262,10 @@ function el(parent, tag, cls, text, more) { const x = root.document.createElemen
 /** a button. key: what finds it again after a redraw */
 function button(parent, text, key, act, { on, label, off, color, cls } = {}) { const b = el(parent, 'button', cls || '', text, { 'data-k': key }); b.type = 'button'; if (on != null) b.setAttribute('aria-pressed', !!on); if (label) { b.setAttribute('aria-label', label); b.title = label; } if (off) b.disabled = true; if (color) b.style.setProperty('--on', color); b.onclick = act; return b; }
 function menu(parent, label, key, list, value, pick) { const s = el(parent, 'select', '', null, { 'aria-label': label, 'data-k': key }); list.forEach(([v, text]) => { const o = el(s, 'option', '', text); o.value = v; }); s.value = String(value); s.onchange = () => pick(s.value); return s; }
-/** a control of sixteen places */
+/** a control of sixteen places: the page's one range (ui/kit/plain.js), in this machine's own dress */
 function sixteen(parent, label, key, value, read, set, color) {
-  const r = el(parent, 'input', '', null, { type: 'range', min: 0, max: 15, step: 1, 'aria-label': label, 'data-k': key }); r.value = value; r.style.setProperty('--on', color);
-  const fill = () => { r.style.setProperty('--at', (+r.value + 1) * 6.25 + '%'); r.setAttribute('aria-valuetext', read(+r.value)); }; fill();
-  r.oninput = () => { fill(); set(+r.value); }; r.onchange = () => { if (doc()) doc().seal(); buttons(); }; return r;
+  const r = root.S88Plain.range({ id: key, label, value, min: 0, max: 15, step: 1, color, bare: true, format: read, set, done() { if (doc()) doc().seal(); buttons(); } });
+  r.classList.add('s5-sixteen'); parent.append(r); return r;
 }
 const view = v => { release(); S.view = v; S.step = false; draw(); };
 const track = t => { release(); if (S.t !== t) S.cur.s = 0; S.t = t; S.picked.clear(); S.chord = 0; S.cur.n = clamp(S.cur.n, T().lo, T().hi); look(); };

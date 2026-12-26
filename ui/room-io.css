@@ -16,6 +16,7 @@
 .io-table { width: 100%; border-collapse: collapse; font-size: 13px }
 .io-table th { text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--pl-soft); padding: 6px 6px; border-bottom: 1px solid #d7dddd; white-space: nowrap }
 .io-table td { padding: 6px; border-bottom: 1px solid #e9eeee; vertical-align: middle }
+.io-table .rg { min-width: calc(var(--cell) * 3) }
 .io-tname { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap }
 .io-dot { width: 9px; height: 9px; border-radius: 3px; flex: none }
 .pl .io-arm { min-width: 48px; min-height: 30px; padding: 0 8px !important; font-size: 12px; font-weight: 700 }
@@ -24,9 +25,6 @@
 .io-pill.ok { background: #dff1e8; color: var(--io-ok) }
 .io-pill.warn { background: #faeed7; color: var(--io-warn) }
 .io-pill.err { background: #f8dfdf; color: var(--io-arm) }
-.io-cue-sl { display: flex; align-items: center; gap: 5px; min-width: 110px }
-.io-cue-sl input[type=range] { flex: 1; accent-color: var(--ioc); min-width: 64px }
-.io-cue-sl span { font-size: 11px; color: var(--pl-soft); width: 28px; text-align: end }
 .io-ping-out { font-size: 14px; font-weight: 700; color: var(--ioc) }
 .io-midi-row { display: grid; grid-template-columns: minmax(140px, 1.4fr) auto auto auto auto 86px; gap: 8px; align-items: center; padding: 6px 8px; background: #f5f7f7; border-radius: 9px; margin-bottom: 5px; font-size: 13px }
 .io-midi-row label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--pl-soft); white-space: nowrap }

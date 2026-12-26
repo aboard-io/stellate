@@ -364,14 +364,29 @@ function bindControl(el, onChange, read) {
   };
 }
 
-/** the hands on every knob and slider under rootEl */
+/** the hands on every knob and slider under rootEl, and every setting (settingHtml) */
 function bindControls(rootEl, onChange, read) {
-  if (rootEl) rootEl.querySelectorAll('[data-hw-knob], [data-hw-slider]').forEach(el => bindControl(el, onChange, read));
+  if (!rootEl) return;
+  rootEl.querySelectorAll('[data-hw-knob], [data-hw-slider]').forEach(el => bindControl(el, onChange, read));
+  rootEl.querySelectorAll('[data-hw-setting]').forEach(el => {
+    const o = JSON.parse(el.dataset.hwSetting);
+    el.removeAttribute('data-hw-setting');
+    attachControl(el, o, { read, format: v => formatValue(v, readSpec({ ...o, min: o.lo, max: o.hi })), update: (v, quiet) => onChange(el, v, { done: !quiet }) });
+  });
+}
+
+/** A setting in a page that is written as text: a place for the one range, which bindControls puts there.
+ *  o: label, name, min, max, step, value, def, unit, valueText, vertical, k, hue, icon, attrs (on the place, which the page is told of) */
+function settingHtml(o) {
+  const { min = 0, max = 100, step, value, def, unit, valueText, label, name, vertical, k, hue, icon } = o;
+  return `<div class="rg-hold" data-hw-setting="${esc(JSON.stringify({ lbl: label, lo: min, hi: max, step, val: value, def, unit, txt: valueText, opts: { name, vertical, k, hue, icon } }))}"${attrsOf(o)}></div>`;
 }
 
 /** A setting written as data ({ control, lbl, lo, hi, step, val, def, txt, ... }): the one range (ui/kit/plain.js), put into el and told
- * there what it is. opts.name is its whole name, for a reader; opts.vertical stands it up. host.update(value, quiet): quiet while
- * it moves, not when it is let go. host.format(value, fmt, unit): its readout. A setting on a page is this. A knob on a panel is above. */
+ * there what it is. opts.name is its whole name, for a reader; opts.vertical stands it up;
+ * opts.k, hue and icon are what it is, when its name does not say (ui/kit/controls.js). host.update(value, quiet): quiet while
+ * it moves, not when it is let go. host.format(value, fmt, unit): its readout; host.read(text, shown): a typed one, as a number.
+ * el.moves(least, most, now): how far something else takes it, each a share of its length. A setting on a page is this. A knob on a panel is above. */
 function attachControl(el, first, host) {
   let spec = first, range = null, moved = null;
   const id = el.dataset.k;
@@ -380,17 +395,23 @@ function attachControl(el, first, host) {
   const say = v => v === spec.val && spec.txt != null ? spec.txt : host.format ? host.format(v, spec.fmt, spec.unit) : String(v) + (spec.unit || '');
   const finish = () => {
     el.classList.remove('is-dragging');
-    if (moved == null) return;
+    if (moved == null || !el.isConnected) { moved = null; return; } // (a page that has moved on is not told of it)
     const v = moved;
     moved = null;
     host.update(v, false);
   };
   const draw = () => {
-    const o = spec.opts || {}, min = spec.lo, max = spec.hi, curve = curveOf({ ...o, min, max, unit: spec.unit }), label = spec.lbl || o.name || '';
+    const o = spec.opts || {}, min = spec.lo, max = spec.hi, curve = curveOf({ ...o, min, max, unit: spec.unit }), label = said(spec.lbl || o.name || '');
     range = root.S88Controls.control({
-      id, k: o.k, label, min, max, step: spec.step, value: spec.val, def: spec.def, up: !!o.vertical, mid: min < 0 && max > 0 ? 0 : undefined,
+      id, k: o.k, hue: o.hue, icon: o.icon, label, min, max, step: spec.step, value: spec.val, def: spec.def, up: !!o.vertical, mid: min < 0 && max > 0 ? 0 : undefined,
       curve: curve === 'lin' ? undefined : { to: u => valueAt(u, min, max, curve), from: v => normFor(v, min, max, curve) },
       format: say,
+      // (what is typed may lie between two steps: 3/2 on a wheel that turns by ones)
+      parse: host.read && (text => {
+        const n = host.read(text, range.querySelector('output').textContent, range);
+        if (n != null && Number.isFinite(n)) { const v = clamp(n, min, max); el.sees(v); host.update(v, false); }
+        return NaN;
+      }),
       // (the arrows go on until they are let go. What is typed, or put back, is done at once)
       set(v, gesture) { moved = v; if (/^drag/.test(gesture)) el.classList.add('is-dragging'); host.update(v, true); },
       done: finish,
@@ -400,6 +421,13 @@ function attachControl(el, first, host) {
     range.addEventListener('blur', finish);
     el.replaceChildren(range);
   };
+  el.moves = (least, most, now) => {
+    let span = range.querySelector('.rg-way > s');
+    if (!span) range.querySelector('.rg-way').append(span = document.createElement('s'));
+    span.style.cssText = `left: ${least * 100}%; width: ${(most - least) * 100}%; --now: ${most > least ? (now - least) / (most - least) : 0}`;
+  };
+  /** something else has moved it */
+  el.sees = v => { if (!el.classList.contains('is-dragging')) { spec = { ...spec, val: v, txt: null }; range.sees(v); } };
   const shape = q => JSON.stringify([q.lo, q.hi, q.step, q.lbl, q.opts, q.unit]);
   draw();
   el.updateInfoSpec = next => {
@@ -646,6 +674,7 @@ root.S88HwControls = {
   renderToggleHtml,
   updateKnobElement,
   updateMod,
+  settingHtml,
   attachControl,
   bindControl, bindControls,
   bindKnobs: bindControls,

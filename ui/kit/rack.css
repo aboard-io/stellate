@@ -55,11 +55,6 @@
 .rkb-pop-sec { display: flex; flex-direction: column; gap: 8px; }
 .rkb-pop-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rkb-pop-row { display: flex; align-items: center; }
-.rkb-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; min-height: 36px; }
-.rkb-row .pl-pick { flex: 0 1 170px; max-width: 180px; min-width: 0; }
-.rkb-outs { display: flex; flex-direction: column; gap: 6px; }
-.rkb-juice input { flex: 1 1 auto; min-width: 80px; width: auto; }
-.rkb-juice output { min-width: 28px; text-align: end; font-variant-numeric: tabular-nums; }
 .rkb-meta { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; font-weight: 500; font-size: 13px; color: var(--pl-soft); }
 .rkb-about, .rkb-counts { margin: 0; line-height: 1.4; }
 

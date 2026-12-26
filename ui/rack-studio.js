@@ -135,11 +135,11 @@ function outsHtml(s) {
     (s.groups || []).length < M().MAX_GROUPS ? [msg('rack-studio-new-group')] : []
   );
   const rows = outs.map(o =>
-    `<label class="rkb-row"><span>Out ${o.n}</span><select class="pl-pick" data-rk-sel="aux${o.n}" aria-label="Aux output ${o.n}">${
+    `<label><b>Out ${o.n}</b><select class="pl-pick" data-rk-sel="aux${o.n}" aria-label="Aux output ${o.n}">${
       places.map((n, i) => opt(i, n, i === (to[o.n - 1] || 0))).join('')
     }</select></label>`
   ).join('');
-  return `<div class="rkb-outs" role="group" aria-label="${esc(msg('rack-studio-aux-outputs'))}" title="${esc(msg('rack-studio-aux-outputs-tip'))}">${rows}</div>`;
+  return `<div class="rkb-outs rg-lines fill" role="group" aria-label="${esc(msg('rack-studio-aux-outputs'))}" title="${esc(msg('rack-studio-aux-outputs-tip'))}">${rows}</div>`;
 }
 // A form is a draft until Keep. Pointing at a cap here never turns it.
 let making = null;
@@ -414,8 +414,9 @@ function barHtml(rack) {
   const makeBtn = !nowRack.at ? '' : `<button type="button" class="pl-b" data-rk-act="instrument">${esc(msg('rack-make'))}</button>`;
   const againBtn = `<button type="button" class="pl-b" data-rk-act="again" title="${esc(msg('rack-studio-start-again-tip'))}">${esc(msg('rack-studio-start-again'))}</button>`;
   const cablesBtn = state.classic ? '' : `<button type="button" class="pl-b" data-rk-act="cables" aria-pressed="${state.cables}">${esc(msg('rack-studio-cables'))}</button>`;
-  const juiceCtl = !hasJuice ? '' : `<label class="rkb-row rkb-juice" title="${esc(msg('rack-studio-juice-tip'))}"><span>${esc(msg('rack-studio-juice'))}</span><input type="range" min="0" max="100" step="1" value="${e && e.juice || 0}" data-rk-juice aria-label="${esc(msg('rack-studio-juice'))}"><output>${e && e.juice || 0}</output></label>`;
-  const colourCtl = looks.length <= 1 ? '' : `<label class="rkb-row"><span>${esc(msg('rack-studio-colour'))}</span><select class="pl-pick" data-rk-sel="colour" aria-label="${esc(msg('rack-studio-colour'))}">${looks.map(l => opt(l.name, nice(l.name), l.name === worn)).join('')}</select></label>`;
+  const juiceCtl = !hasJuice ? '' : HW().settingHtml({ label: msg('rack-studio-juice'), k: 'drive', value: e && e.juice || 0, def: 0, attrs: { title: msg('rack-studio-juice-tip'), 'data-rk-juice': '', 'data-rk-node': '', 'data-rk-param': '@juice' } });
+  const colourCtl = looks.length <= 1 ? '' : `<label><b>${esc(msg('rack-studio-colour'))}</b><select class="pl-pick" data-rk-sel="colour" aria-label="${esc(msg('rack-studio-colour'))}">${looks.map(l => opt(l.name, nice(l.name), l.name === worn)).join('')}</select></label>`;
+  const lookLines = colourCtl || juiceCtl ? `<div class="rg-lines fill">${colourCtl}${juiceCtl}</div>` : '';
   const zoomLabel = msg('rack-studio-zoom-level', { level: root.S88Units ? root.S88Units.percent(state.scale * 100) : pct() });
   const zoomCtl = `<div class="pl-seg rkb-zoom-seg" role="group" aria-label="${esc(msg('rack-studio-zoom'))}"><button type="button" data-rk-act="out" title="${esc(msg('rack-studio-zoom-out'))} (−)" aria-label="${esc(msg('rack-studio-zoom-out'))}">−</button><button type="button" class="rkb-zoom" data-rk-act="full" title="${esc(msg('rack-studio-full-tip'))}" aria-label="${esc(zoomLabel)}">${pct()}</button><button type="button" data-rk-act="in" title="${esc(msg('rack-studio-zoom-in'))} (+)" aria-label="${esc(msg('rack-studio-zoom-in'))}">+</button><button type="button" data-rk-act="fit" title="${esc(msg('rack-studio-fit-tip'))}" aria-pressed="${state.fit === 'all'}">${esc(msg('rack-studio-fit'))}</button></div>`;
   const moreBtn = `<button type="button" class="pl-b rkb-more" data-rk-act="more" aria-expanded="${state.more}" aria-controls="rk-more-pop">${esc(msg('rack-studio-more'))}<i aria-hidden="true">▾</i></button>`;
@@ -451,7 +452,7 @@ function barHtml(rack) {
     rowHtml = grp('is-patch', patchRow) + grp('is-rack', rackRow) + selBar + moreBtn;
     popPatch = metaHtml + (!state.only && !isDesk ? `<div class="rkb-pop-row">${trackPick}</div>` : '') + outsHtml(s) + `<div class="rkb-pop-acts">${againBtn}</div>`;
     popRack = `<div class="rkb-pop-acts">${cased && !isDesk ? CP().buttons(['case', 'spl']) : ''}${CU().buttons()}${makeBtn}${alone}</div>`;
-    popLook = (cablesBtn ? `<div class="rkb-pop-acts">${cablesBtn}</div>` : '') + colourCtl + juiceCtl;
+    popLook = (cablesBtn ? `<div class="rkb-pop-acts">${cablesBtn}</div>` : '') + lookLines;
     popView = `<div class="rkb-pop-acts">${zoomCtl}</div>`;
   } else if (isPhone) {
     const patchRow = state.only ? '' : patchBtn + trackPick;
@@ -459,7 +460,7 @@ function barHtml(rack) {
     rowHtml = patchRow + rackRow + moreBtn;
     popPatch = metaHtml + outsHtml(s) + `<div class="rkb-pop-acts">${againBtn}</div>`;
     popRack = `<div class="rkb-pop-acts">${cased ? CP().buttons(['case', 'spl']) : ''}${CU().buttons()}${makeBtn}${alone}</div>`;
-    popLook = (cablesBtn ? `<div class="rkb-pop-acts">${cablesBtn}</div>` : '') + colourCtl + juiceCtl;
+    popLook = (cablesBtn ? `<div class="rkb-pop-acts">${cablesBtn}</div>` : '') + lookLines;
     popView = `<div class="rkb-pop-acts">${zoomCtl}</div>`;
   } else if (mode === 'mid') {
     const patchRow = state.only ? '' : patchBtn + trackPick;
@@ -467,14 +468,14 @@ function barHtml(rack) {
     rowHtml = grp('is-patch', patchRow) + grp('is-rack', rackRow) + grp('is-view', zoomCtl) + moreBtn;
     popPatch = metaHtml + outsHtml(s) + `<div class="rkb-pop-acts">${againBtn}</div>`;
     popRack = `<div class="rkb-pop-acts">${makeBtn}${alone}</div>`;
-    popLook = (cablesBtn ? `<div class="rkb-pop-acts">${cablesBtn}</div>` : '') + colourCtl + juiceCtl;
+    popLook = (cablesBtn ? `<div class="rkb-pop-acts">${cablesBtn}</div>` : '') + lookLines;
   } else {
     const patchRow = state.only ? '' : patchBtn + trackPick;
     const rackRow = (cased ? CP().buttons() : addBtn) + CU().buttons() + makeBtn;
     rowHtml = grp('is-patch', patchRow) + grp('is-rack', rackRow) + grp('is-look', cablesBtn) + grp('is-view', zoomCtl) + moreBtn;
     popPatch = metaHtml + outsHtml(s) + `<div class="rkb-pop-acts">${againBtn}</div>`;
     popRack = alone && `<div class="rkb-pop-acts">${alone}</div>`;
-    popLook = colourCtl + juiceCtl;
+    popLook = lookLines;
   }
 
   const secs = [
@@ -502,8 +503,8 @@ function rackNow() {
 /** what tells a control of the page from the others, so that it keeps the keyboard when the page is drawn again */
 const HOLDS = ['data-rk-juice', 'data-cu-side', 'data-cu-act', 'data-cu-corner', 'data-cu-axis', 'data-cu-level', 'data-cu-into', 'data-cu-amt', 'data-cu-mode', 'data-cu-kind', 'data-cu-track', 'data-cu-path', 'data-cu-step', 'data-rc-act', 'data-rc-group', 'data-rc-kind', 'data-rc-case', 'data-rc-size', 'data-rc-q', 'data-rk-title', 'data-rk-act', 'data-rk-tab', 'data-rk-sel', 'data-rk-jack', 'data-rk-key', 'data-mx-key', 'data-mx', 'data-mx-link', 'data-mx-num'];
 function draw() {
-  const at = document.activeElement, el = state.el; if (!el || !el.isConnected) return;
-  let keep = ''; if (at && el.contains(at)) { const a = HOLDS.find(x => at.hasAttribute(x)); keep = a ? `[${a}="${CSS.escape(at.getAttribute(a))}"]` : at.dataset.rkNode ? `[data-rk-node="${CSS.escape(at.dataset.rkNode)}"][data-rk-param="${CSS.escape(at.dataset.rkParam)}"]` : ''; }
+  let at = document.activeElement; const el = state.el; if (!el || !el.isConnected) return;
+  let keep = ''; if (at && el.contains(at)) { at = at.closest('.rg-hold') || at; const a = HOLDS.find(x => at.hasAttribute(x)); keep = a ? `[${a}="${CSS.escape(at.getAttribute(a))}"]` : at.dataset.rkNode ? `[data-rk-node="${CSS.escape(at.dataset.rkNode)}"][data-rk-param="${CSS.escape(at.dataset.rkParam)}"]` : ''; }
   const field = at?.dataset.mk;
   const caret = field && at.selectionStart;
   if (field) {
@@ -511,7 +512,7 @@ function draw() {
     if (at.dataset.i != null) keep += `[data-i="${at.dataset.i}"]`;
   }
   redraw(el); arrows(el);
-  const next = keep && el.querySelector(keep); if (next && document.activeElement !== next) { next.focus({ preventScroll: true }); const g = next.closest('.k-rove'); if (g && root.S88Kit) root.S88Kit.rove(g, next); }
+  const own = keep && el.querySelector(keep), next = own && own.querySelector('.rg') || own; if (next && document.activeElement !== next) { next.focus({ preventScroll: true }); const g = next.closest('.k-rove'); if (g && root.S88Kit) root.S88Kit.rove(g, next); }
   if (next && caret != null) next.setSelectionRange(caret, caret);
   if (el._rkRove) el._rkRove();
 }
@@ -1050,6 +1051,7 @@ function bindPage(el, only) {
   if (HW() && HW().bindKnobs) for (const at of only || [el.querySelector('.rk-case') || el]) HW().bindKnobs(at, (k, v, info) => { stale(k); turn(k, v, !!(info && info.done)); const names = k.getAttribute('aria-label') || '', m = state.rack3.modules.find(x => names.startsWith(x.name + ' ') && x.knobs.some(q => q.node === k.dataset.rkNode && q.param === k.dataset.rkParam)), q = m && m.knobs.find(x => x.node === k.dataset.rkNode && x.param === k.dataset.rkParam), d = q && R().dial(q, state.types.get(q.node) || '', m.name);
     if (q && q.name === 'BASE' && HP()) { HP().retune(state.el, v); if (state.hold && state.key && info && info.done) press(Math.round(v)); }
     const text = d ? reading(v, d) : null; if (text) say(names + ': ' + text); return text; });
+  if (!only) HW()?.bindControls(el.querySelector('[data-rk-juice]')?.parentElement, (k, v, { done }) => turn(k, v, done));
   if (CP()) CP().bind(el, PAGE); CU().bind(el, PAGE); if (el._rkBound) return; el._rkBound = true;
   bindMaking(el);
   el._rkOff = new AbortController();
@@ -1088,8 +1090,6 @@ function bindPage(el, only) {
     else if (act) ACTS[act.dataset.rkAct]();
     else if (sw) { const on = sw.getAttribute('aria-pressed') !== 'true', mark = Doc().mark(), t = state.track, mono = sw.dataset.clMono, name = sw.getAttribute('aria-label'); edit(sw.getAttribute('aria-label'), 'rack.param', { node: sw.dataset.rkNode, name: sw.dataset.rkParam, value: on ? 1 : 0 }, name + (on ? ' on' : ' off')); if (mono) { root.S88C.exec('track.mode', { v: on ? 1 : 0 }, { at: { track: t }, label: name }); Doc().gather(mark, name); } } // (UNISON: every voice on one key, so the track is MONO)
   });
-  const juice = done => ev => { const q = ev.target.closest && ev.target.closest('[data-rk-juice]'); if (!q) return; const v = Number(q.value); q.nextElementSibling.textContent = String(v); turn({ dataset: { rkNode: '', rkParam: '@juice' }, getAttribute: () => 'JUICE' }, v, done); };
-  el.addEventListener('input', juice(false)); el.addEventListener('change', juice(true));
   el.addEventListener('change', ev => {
     const own = ev.target.closest('select[data-rk-unit]'); if (own) { unitDo(own); return; }
     const q = ev.target.closest('[data-rk-sel]'); if (!q) return;

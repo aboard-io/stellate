@@ -33,7 +33,7 @@
 .lv-stack { display: grid; gap: 14px; min-width: 0; }
 .lv-lbl { margin: 0; font: 600 13px var(--sans); }
 .lv-note { margin: 0; min-height: 1.3em; font-size: 14px; color: var(--mut); }
-.lv-mix { display: flex; justify-content: center; align-items: flex-end; gap: clamp(16px, 6vw, 72px); padding: 12px 0; }
+.lv-mix { display: flex; flex-wrap: wrap; gap: var(--mod); padding: 12px 0; }
 .lv-fader { opacity: 0.4; }
 .lv-fader.is-on { opacity: 1; }
 .lv-places, .lv-chords { display: grid; gap: 8px; }
@@ -58,4 +58,4 @@
 .pic { display: grid; gap: 14px; padding: 14px 20px 24px; }
 .pic-screen { display: block; width: 100%; max-width: min(960px, 99vh); aspect-ratio: 16 / 10; image-rendering: pixelated; border-radius: 14px; background: #000; }
 .pic-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; max-width: min(960px, 99vh); }
-.pic-at { flex: 1 1 200px; min-height: var(--btn-h); accent-color: var(--blue); }
+.rg.pic-at { flex: 1 1 200px; width: auto; height: 36px; }

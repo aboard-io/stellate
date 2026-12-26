@@ -22,12 +22,11 @@
 .kp-out { fill: none; stroke: var(--ink); stroke-width: 7; } .kp-in { fill: none; stroke: color-mix(in srgb, var(--amber) calc(100% * var(--now, 0)), var(--surf)); stroke-width: 3; }
 .kp-join.is-chosen .kp-hit { stroke: var(--amber); } .kp-foot { flex: none; border-top: var(--b1); background: var(--bg); }
 .kp-row { display: flex; align-items: center; gap: 6px 14px; min-height: 40px; padding: 4px 12px; } .kp-ends { flex: 1 1 200px; min-width: 0; font: 400 13px/1.35 var(--sans); } .kp-ends b { font-weight: 600; }
-.kp-set { display: inline-flex; align-items: center; gap: 8px; flex: 0 1 220px; } .kp-set output { width: 40px; text-align: right; font: 600 12px var(--sans); } .kp-amt { flex: 1 1 0; min-width: 70px; height: 24px; accent-color: var(--ink); }
+.rg.kp-amt { flex: 0 1 var(--six); width: auto; }
 .kp-row .p-btn { width: 28px; height: 28px; min-height: 0; padding: 0; justify-content: center; }
 .kp-list { flex: 1 1 auto; overflow: auto; } .kp-list ul { margin: 0; padding: 0; list-style: none; } .kp-list li { border-bottom: var(--b1); } .kp-list .k-empty-txt { padding: 16px 12px; }
 .kp-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; } .kp-add select { flex: 1 1 150px; min-width: 0; min-height: var(--btn-h); }
-@media (pointer: coarse) { .kp-row .p-btn { width: 44px; height: 44px; } .kp-amt { height: 44px; } .kp-add select, .kp-add .p-btn { min-height: 44px; font-size: 16px; } }
+@media (pointer: coarse) { .kp-row .p-btn { width: 44px; height: 44px; } .kp-add select, .kp-add .p-btn { min-height: 44px; font-size: 16px; } }
 @container (max-width: 560px) { .kp-key { display: none; } }
-@media (max-width: 560px) { .kp-row { flex-wrap: wrap; } .kp-row .kp-set { flex-basis: 60%; margin-left: 38px; flex-grow: 1; } .kp-key { display: none; } }
+@media (max-width: 560px) { .kp-row { flex-wrap: wrap; } .kp-row .kp-amt { flex-basis: 60%; margin-left: 38px; flex-grow: 1; } .kp-key { display: none; } }
 .kp-part.is-open { outline: 2px solid var(--blue); outline-offset: 1px; } .kp-so[data-ref$=".+"] i { border-style: dashed; }
-.kp-set output { white-space: nowrap; width: auto; min-width: 48px; }
