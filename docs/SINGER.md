@@ -360,8 +360,11 @@ soft in the five songs below. So SMART MIX, when it listens, sets her by how muc
 Blind, QAWWALI was better so in all eight hearings. In NEW RIVER, whose levels nobody had set, it was even: the words are easier,
 the drums weaker.
 
-A genre composed for her is mixed by its notes first, then listened to for 50 seconds, which takes 8 to 16 s of a desktop's
-time. A song from a script has its levels in the script.
+A genre composed for her or for him is mixed by its notes, and opens and plays at once. SMART MIX hears 50 seconds of it behind
+the music, in a worker: 8 to 16 s of a desktop's time, longer on a busy one. Then the levels settle (`listenBehind` in
+`ui/os/app/band.js`). They wait for a rest between two of the singer's phrases, a fader moved by hand stays where it is, and the
+loudness, which was 8 dB low in COUNTRY, comes up by half a decibel a second. One undo takes back the song and its levels. A song
+from a script has its levels in the script.
 
 **What was measured** (25 December 2026, an M-series Mac with much else running):
 
@@ -409,7 +412,8 @@ What stood in her way was mostly not her:
 - **A guitar that plays her tune with her** hides her consonants (RIVER ROAD), and so does a shimmer on her. Turn them down.
 - **SMART MIX set a singer anywhere** from 10 dB under the band to 8 over it. See "In the mix".
 - **A transition over her last words.** BUILD plays the last beats again, faster and faster, and ECHO OUT cuts the song. In RIVER
-  ROAD both fell on "river road" (bars 12, 20, 28 and 44), and were heard as a rattle and a hole. She sings through them now.
+  ROAD both fell on "river road" (bars 12, 20, 28 and 44), and were heard as a rattle and a hole. SUGGEST TRANSITIONS now
+  keeps off sung words (`clearOfWords` in `ui/os/app/arrange.js`), whoever sings them.
 - **The key.** RIVER ROAD is a fourth lower for her. Its longest notes are still the hardest to follow.
 
 A QAWWALI has a party of men behind the lead. They are SUNG: see "What duets and choirs still need".

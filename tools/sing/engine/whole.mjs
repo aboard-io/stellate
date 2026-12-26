@@ -29,6 +29,7 @@ async function make(of, before) {
   H.frames(1);
   const did = await w.S88Spl.run(song ? readFileSync(script, 'utf8') : `band.seed value=88\nband.newSong genre="${of}"\n`, w.S88App.splHost);
   if (!did.ok) throw Error(`${of}, line ${did.line}: ${did.error}`);
+  await w.S88App.settling; // (SMART MIX, behind the song)
   return JSON.parse(JSON.stringify(w.S88.song));
 }
 
