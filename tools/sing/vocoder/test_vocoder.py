@@ -6,7 +6,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from vocoder import BANDS, BINS, HOP, RATE, analyse, render  # noqa: E402
+from vocoder import BANDS, HOP, RATE, analyse, render  # noqa: E402
+from vocoder.analyse import widen  # noqa: E402
 from vocoder.grid import CENTRES, EDGES, FLOOR, GRID, HIGH, WIDTHS, band_gains, phase_matrix, read  # noqa: E402
 
 
@@ -77,6 +78,18 @@ def shape(x, at, rate=RATE):
     ten, half = np.searchsorted(e, 0.1), np.searchsorted(e, 0.5)
     early = e[int((at - 0.004) * rate)]
     return (ten / rate - at) * 1000, (half - ten) / rate * 1000, 10 * np.log10(early + 1e-12)
+
+
+class Widening(unittest.TestCase):
+    def test_a_narrow_recording_is_given_air_and_keeps_what_it_had(self):
+        x, _, _ = singer(200, seconds=0.5, rate=16000, breath=-50)
+        frames, _ = analyse(x, 16000)
+        wide = widen(frames, 16000)
+        self.assertEqual(frames['noise'][50, -1], FLOOR)
+        self.assertGreater(wide['noise'][50, -1], -60)
+        heard = EDGES[1:] < 7200
+        np.testing.assert_array_equal(wide['noise'][:, heard], frames['noise'][:, heard])
+        self.assertTrue(np.all(np.diff(wide['env'][50, GRID > 7300]) < 0))
 
 
 class Bursts(unittest.TestCase):

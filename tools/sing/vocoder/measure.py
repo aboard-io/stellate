@@ -1,7 +1,8 @@
 """How far a copy is from its recording (docs/VOICE.md, section 1: the same measure, 40 bands a frame)."""
 import numpy as np
 
-from . import grid
+from . import grid, pitch
+from .analyse import attacks
 from .grid import HOP, erb
 from .pitch import windows
 
@@ -41,3 +42,29 @@ def distance(x, x_rate, y, y_rate, top=10000.0):
         parts[name] = (float(np.sqrt(np.mean(s * s))), float(np.mean(s)))
     return {'lsd': float(each.mean()), 'worst': float(np.quantile(each, 0.95)), 'bands': parts,
             'level': float(np.mean(whole(b) - whole(a))), 'each': each}
+
+
+def tuning(sound, rate, asked):
+    """How far a sound's pitch, tracked afresh, is from the f0 asked for: (median, nine in ten under), in cents."""
+    f0, voiced = pitch.track(sound, rate, len(asked))
+    inside = np.convolve(voiced, np.ones(9), 'same') > 8.5         # not the voice's first and last frames
+    off = np.abs(1200 * np.log2(f0[inside] / np.asarray(asked)[inside]))
+    return float(np.median(off)), float(np.quantile(off, 0.9))
+
+
+def bursts(x, x_rate, y, y_rate, voiced):
+    """At each burst of the recording: how many dB the sound jumps there, in the recording and in the copy, and how
+    many ms apart the two jumps are. [(own, copy, apart)]"""
+    def jumps(s, rate, at):
+        t = at + np.arange(-6, 6.5, 0.5) / 1000
+        power = np.concatenate([[0], np.cumsum(s * s)])
+        mean = lambda a, b: (power[np.clip((b * rate).astype(int), 0, len(s))]
+                             - power[np.clip((a * rate).astype(int), 0, len(s))]) / ((b - a) * rate) + 1e-12
+        rise = 10 * np.log10(mean(t, t + 0.003) / mean(t - 0.008, t - 0.0005))
+        return rise.max(), t[rise.argmax()]
+    out = []
+    for cut in attacks(x, x_rate, voiced):
+        own, when = jumps(x, x_rate, cut / x_rate)
+        copy, then = jumps(y, y_rate, cut / x_rate)
+        out.append((float(own), float(copy), float(then - when) * 1000))
+    return out

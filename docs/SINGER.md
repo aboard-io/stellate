@@ -77,3 +77,10 @@ from the middle of one sound to the middle of the next, chosen and joined) and *
 
 The owner hears the same phrases, in an unknown order: the old singer, joined, learned, and a real voice through the
 vocoder. If the real voice through the vocoder sounds silly, the vocoder goes and not the voice.
+
+### The ladder
+
+`python -I tools/sing/ladder/ladder.py` writes `build/sing/ladder`: one man and one woman (VocalSet) singing Row your
+boat, as recorded (a), through the vocoder (b), with our pitch (c), and with our timing too (d). The first step that
+sounds wrong is the layer that is wrong. Five of the speaker's sentences go as far as (b). Its numbers say how far
+each copy is from its recording, which is not the same as how it sounds.
