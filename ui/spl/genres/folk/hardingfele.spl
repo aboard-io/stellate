@@ -31,7 +31,7 @@ let genre = {
     leaps: 24, repeats: 16, phrases: {aabb: 2, abab: 2}, chorus: {higher: 3, new: 1},
   },
   percussion: {
-    sound: "Clap and tap kit, model", steps: {kick: [0, 14]}, bars: 1, player: "FOOT", level: 20,
+    sound: "Clap and tap kit, model", steps: {kick: [0, 14]}, bars: 1, player: "FOOT", level: 11,
   },
   drone: {
     sound: "Tanpura, synth", plays: "drone and fifth", player: "UNDERSTRINGS", octave: 1,

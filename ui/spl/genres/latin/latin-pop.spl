@@ -56,7 +56,7 @@ let genre = {
     steps: {snare: [2, 10], tom: [6, 7, 14, 15], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
     bars: 1, player: "CONGAS", level: 0,
   },
-  texture: {sound: "Brass section, model", plays: "horn stabs", player: "BRASS", level: -4},
+  texture: {sound: "Brass section, model", plays: "horn stabs", player: "BRASS", level: -2},
   counter: {sound: "Trumpet, model", plays: "answers", player: "TRUMPET", level: -2},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "BACKING", level: -2},
   style: {sound: "dance-pop", mix: "LATIN", glue: 3},

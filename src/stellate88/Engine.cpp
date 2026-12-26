@@ -386,7 +386,6 @@ void Engine::swapIn() {
 }
 
 bool Engine::adopt(Snapshot* p, bool rebase) {
-    if (cur != nullptr && !retired.push(cur)) return false;
     // the arrangement's bar playing now, in the song going out: from the latest loop start any track has reached (at a
     // loop's end, the tracks that wrapped already say bar 0)
     // (called at a bar's edge, or within a sample before it)
@@ -397,6 +396,8 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         for (int t = 0; t < cur->song.nTracks && t < numTracks; ++t) if (trk[size_t(t)].origin <= edge + 1e-6) o = std::max(o, trk[size_t(t)].origin);
         if (o > -1e299) bar = long(std::lround((edge - o) / 16));
     }
+    // retired only now: the message thread may delete it at once, so nothing above may read it after this
+    if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
     Song& S = cur->song;
     link(S);

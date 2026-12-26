@@ -20,7 +20,7 @@ let genre = {
   },
   drums: {plays: false},
   bass: {
-    sound: "Bass viol, model", player: "BASS VIOL", level: -6, pan: 14, reverb: 24,
+    sound: "Bass viol, model", player: "BASS VIOL", level: 5, pan: 14, reverb: 24,
   },
   chords: {
     sound: "Lute, synth", player: "LUTE", plays: "line", level: 26, pan: -8, reverb: 20,
@@ -41,7 +41,7 @@ let genre = {
     pan: -8,
   },
   counter: {
-    sound: "Bass viol, model", plays: "counter", player: "TENOR VIOL", level: -6,
+    sound: "Bass viol, model", plays: "counter", player: "TENOR VIOL", level: 6,
     pan: 18,
   },
   style: {sound: "early", mix: "EARLY MUSIC", glue: 0},

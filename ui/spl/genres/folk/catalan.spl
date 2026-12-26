@@ -47,7 +47,7 @@ let genre = {
   },
   percussion: {
     sound: "Clap and tap kit, model", steps: {snare: [2, 6, 10, 14], clap: [{at: 8, hard: true}]},
-    player: "PALMAS", level: 8,
+    player: "PALMAS", level: 22,
   },
   counter: {
     sound: "Nylon guitar, model", plays: "own", player: "SOLO GUITAR", level: 4,

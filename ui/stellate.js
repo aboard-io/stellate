@@ -4898,7 +4898,7 @@ const JAPAN = /J-POP|CITY POP|ENKA|SHIBUYA|VISUAL|ANIME|KAYO|J JAZZ|VERSAILLES|G
 B.lyricBankOf = g => { const st = styleOfG(g), key = JAPAN.test(idiom(g)) ? 'japan' : LYRIC_OF_STYLE[st] || 'pop', bank = LYRICS[key]; const lang = Object.keys(bank)[0]; return { key, lang, text: bank[lang] }; };
 // a text into syllables, one a note: 'mor-ning' is 'mor-' then 'ning'
 /** @param {string | null | undefined} text */
-const sylls = text => String(text || '').toLowerCase().replace(/[^a-z' \-]/g, ' ').split(/\s+/).filter(Boolean).flatMap(w => { const p = w.split('-').filter(Boolean); return p.map((x, i) => i + 1 < p.length ? x + '-' : x); });
+const sylls = text => String(text || '').toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z' \-]/g, ' ').split(/\s+/).filter(Boolean).flatMap(w => { const p = w.split('-').filter(Boolean); return p.map((x, i) => i + 1 < p.length ? x + '-' : x); });
 B.syllables = sylls;
 // the words onto the singer's notes (a track that sings): each section its stream (the verses in turn, the chorus the same
 // each time, the bridge), a pattern its own where two sections sing it differently, its loops a SUB of the lines after

@@ -28,7 +28,7 @@ let genre = {
   comping: {style: "heterophony"},
   melody: {style: "reel", range: [-2, 8], phrases: {aabb: 2, abac: 3}},
   percussion: {
-    sound: "Clap and tap kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: 18,
+    sound: "Clap and tap kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: 6,
   },
   drone: {
     sound: "Violin, model", plays: "drone and fifth", player: "OPEN STRING", level: -11,
