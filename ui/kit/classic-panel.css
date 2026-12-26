@@ -181,3 +181,11 @@
 .or-amount i { position: absolute; top: 5px; bottom: 5px; left: var(--l); width: var(--n); min-width: 2px; border-radius: 3px; background: var(--hand); }
 .or-off { width: 16px; height: 15px; margin: 0; padding: 0; border: 0; background: none; color: #8d9ab8; font: 700 11px/15px var(--sans); cursor: pointer; }
 .or-route.is-free .or-off, .or-route.is-free .or-amount { visibility: hidden; }
+/* the wave cube, and which waves are in it */
+.cl-cube { position: absolute; touch-action: none; }
+.cl-still { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cl-waves { position: absolute; display: flex; gap: 6px; height: 40px; }
+.cl-waves select { flex: 1; min-width: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 6px; background: #f1ece0; color: #16292d; font: 600 17px "Avenir Next", system-ui, sans-serif; cursor: pointer; }
+.cl-way { width: 44px; margin: 0; padding: 8px; border: 0; border-radius: 6px; background: #f1ece0; cursor: pointer; }
+.cl-way path { fill: none; stroke: #16292d; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cl-way:focus-visible, .cl-waves select:focus-visible { outline: 3px solid var(--blue, #1D5BFF); outline-offset: 1px; }

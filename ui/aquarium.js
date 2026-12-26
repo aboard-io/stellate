@@ -132,19 +132,16 @@ function mount(el, host) {
   for (const [i, key] of ['sink', 'bubbles', 'hunger', 'water', 'mix'].entries()) {
     const name = msg(NAMES[key]);
     const about = msg(HELP[key]);
-    const label = h('span', { 'aria-hidden': 'true' });
     const format = value => root.S88Units.percent(value);
-    const slider = P.slider({
+    const slider = P.range({
       id: key, label: name, about, format, min: 0, max: 100, step: 1,
       def: defaults.p[i] ?? defaults.mix,
       set: (value, drag) => run('aquarium.set', { key, value }, 'aquarium.' + t + key + drag),
     });
     slider.setAttribute('aria-description', about);
-    slider.append(label);
     slider.show = slot => {
       const v = key === 'mix' ? slot.mix : slot.p[i] ?? defaults.p[i];
       slider.sees(v);
-      write(label, msg('aquarium-amount', { name, value: format(v) }));
     };
     controls[key] = slider;
   }
@@ -177,7 +174,7 @@ function mount(el, host) {
     if (run('insert.bypass', { slot }))
       say(msg(off ? 'aquarium-read-enable' : 'aquarium-read-bypass'));
   });
-  const extra = h('div', { class: 'aq-extra', id: 'aq-extra' },
+  const extra = h('div', { class: 'rg-lines rg-more', id: 'aq-extra' },
     controls.hunger, controls.water, place, presets, bypass);
   const more = button('more', [msg('aquarium-more'), P.icon('down', 14)], () => {
     more.setAttribute('aria-expanded', String(extra.classList.toggle('open')));
@@ -187,9 +184,9 @@ function mount(el, host) {
   const use = button('use', msg('aquarium-use'), () => {
     if (run('aquarium.use')) say(msg('aquarium-read-enable'));
   });
-  const bar = h('div', { class: 'aq-bar' },
-    use, controls.sink, controls.bubbles, controls.mix, more, extra, note);
-  const box = h('section', { class: 'pl aq' }, P.defs(), bar, glass, account, speech);
+  const bar = h('div', { class: 'rg-lines aq-bar' },
+    use, controls.sink, controls.bubbles, controls.mix, more, extra);
+  const box = h('section', { class: 'pl aq' }, P.defs(), bar, note, glass, account, speech);
   el.replaceChildren(box);
 
   let paint, lastSlot, lastReport, lastTrack = '', lastDraw = -Infinity, lastTap = -Infinity;

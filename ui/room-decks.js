@@ -5,7 +5,7 @@
 'use strict';
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
-const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, icon, menu, slider } = P, knob = window.S88Controls.control;
+const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, icon, menu } = P, knob = window.S88Controls.control;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), HUE = ['#cf5522', '#1b7d90'], AB = 'AB', BEATS = 16; // (beats across the window)
 let index = null, kept = [];
 window.S88Rooms.made.decks = async (el, g) => {
@@ -28,8 +28,8 @@ window.S88Rooms.made.decks = async (el, g) => {
   const stateOf = k => { const d = deck(k), o = deck(1 - k); return [d.state, d.name, d.playing, d.pitch, o.state, o.tempo, d.eq.low, d.eq.mid, d.eq.hi, d.vol].join('|'); }, was = ['', ''];
   const gain = v => v <= D.EQ_MIN ? msg('decks-off') : Units.db(v);
   function side(k) {
-    const d = deck(k), o = deck(1 - k), ready = d.state === 'READY', need = ready && o.state === 'READY' ? (o.tempo / d.bpm - 1) * 100 : null, far = need != null && Math.abs(need) > 8, same = need != null && Math.abs(d.tempo - o.tempo) < 0.05, n = 'deck' + k, C1 = HUE[k];
-    const eq = (label, band) => knob({ id: n + band, k: n + band, label, min: D.EQ_MIN, max: D.EQ_MAX, size: 'M', def: 0, value: d.eq[band], hue: 'tone', shape: 'cap', color: C1, format: gain, set: v => act('dj.eq', { deck: k, band, value: v }) });
+    const d = deck(k), o = deck(1 - k), ready = d.state === 'READY', need = ready && o.state === 'READY' ? (o.tempo / d.bpm - 1) * 100 : null, far = need != null && Math.abs(need) > 8, same = need != null && Math.abs(d.tempo - o.tempo) < 0.05, n = 'deck' + k;
+    const eq = (label, band) => knob({ id: n + band, k: n + band, label, min: D.EQ_MIN, max: D.EQ_MAX, def: 0, mid: 0, value: d.eq[band], hue: 'tone', format: gain, set: v => act('dj.eq', { deck: k, band, value: v }) });
     const over = h('canvas', { class: 'dk-over', role: 'slider', tabindex: 0, 'data-k': n + 'over', 'aria-label': msg('decks-place-in-the-song-deck', { value: AB[k] }), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(d.secs ? d.pos / d.secs * 100 : 0), title: msg('decks-press-to-go-there') });
     const to = e => { if (deck(k).state !== 'READY') return; const r = over.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 0.999), beat = 4 * 60 / d.bpm; act('dj.seek', { deck: k, at: Math.floor(x * d.secs / beat) * beat / d.secs }); };
     over.onpointerdown = to; over.onkeydown = e => { const q = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!q || !ready) return; e.preventDefault(); e.stopPropagation(); const now = deck(k), at = now.pos + q * 4 * 60 / d.bpm; act('dj.seek', { deck: k, at: clamp(at / d.secs, 0, 0.999) }); };
@@ -39,11 +39,11 @@ window.S88Rooms.made.decks = async (el, g) => {
         h('button', { type: 'button', class: 'pl-b', 'data-k': n + 'cue', disabled: !ready, title: d.playing ? msg('decks-stop-and-go-back-to-the') : msg('decks-playing-starts-from-here-and-comes'), onclick: () => { act('dj.cue', { deck: k }); if (!d.playing) g.say(msg('decks-the-cue-is-here')); draw(); } }, d.playing ? msg('decks-back-to-cue') : msg('decks-set-cue')),
         h('button', { type: 'button', class: 'pl-b', 'data-k': n + 'match', disabled: need == null || far || same, title: far ? msg('decks-the-two-tempos-are-too-far') : msg('decks-this-song-at-the-other-s'), onclick: () => { act('dj.sync', { deck: k }); draw(); } }, same ? msg('decks-tempo-matched') : msg('decks-match-tempo')),
         h('span', { class: 'dk-push' }, [[-1, msg('decks-hold-it-back-a-little'), 'back1'], [1, msg('decks-push-it-on-a-little'), 'fwd']].map(([dir, words, ic]) => h('button', { type: 'button', class: 'pl-b', disabled: !ready, 'data-k': n + 'push' + dir, 'aria-label': words, title: words, onclick: () => act('dj.nudge', { deck: k, dir }) }, icon(ic, 15))))),
-      h('div', { class: 'dk-knobs' }, eq(msg('decks-low'), 'low'), eq(msg('decks-middle'), 'mid'), eq(msg('decks-high'), 'hi'), knob({ id: n + 'pitch', k: n + 'pitch', label: msg('decks-speed'), size: 'M', min: -8, max: 8, step: 0.1, def: 0, mid: true, value: d.pitch, hue: 'time', shape: 'cap', color: C1, format: v => Units.percent(+v, { places: 1, sign: true }), about: msg('decks-faster-is-higher-too-as-on'), set: v => ready && act('dj.pitch', { deck: k, value: v }) }), knob({ id: n + 'vol', k: n + 'vol', label: msg('decks-level'), size: 'M', min: 0, max: 100, def: 80, value: d.vol, hue: 'level', shape: 'cap', color: C1, set: v => act('dj.fader', { deck: k, value: v }) }))];
+      h('div', { class: 'rg-lines fill dk-knobs' }, eq(msg('decks-low'), 'low'), eq(msg('decks-middle'), 'mid'), eq(msg('decks-high'), 'hi'), knob({ id: n + 'pitch', k: n + 'pitch', label: msg('decks-speed'), min: -8, max: 8, step: 0.1, def: 0, mid: true, value: d.pitch, hue: 'time', format: v => Units.percent(+v, { places: 1, sign: true }), about: msg('decks-faster-is-higher-too-as-on'), set: v => ready && act('dj.pitch', { deck: k, value: v }) }), knob({ id: n + 'vol', k: n + 'vol', label: msg('decks-level'), min: 0, max: 100, def: 80, value: d.vol, hue: 'level', set: v => act('dj.fader', { deck: k, value: v }) }))];
   }
   const play = k => { if (deck(k).state !== 'READY') return; if (g.playing()) g.play(); act('dj.play', { deck: k }); draw(); };
   const draw = () => { if (P.dragging) return; for (const k of [0, 1]) { const now = stateOf(k); if (now === was[k]) continue; was[k] = now; g.keep(() => sides[k].replaceChildren(...side(k))); } };
-  const cross = slider({ id: 'xf', label: msg('decks-from-deck-a-to-deck-b'), min: 0, max: 100, value: D.xf(), def: 50, color: '#1c1e21', set: v => act('dj.xfade', { value: v }) });
+  const cross = P.range({ id: 'xf', bare: true, mid: true, label: msg('decks-from-deck-a-to-deck-b'), min: 0, max: 100, value: D.xf(), def: 50, color: '#1c1e21', set: v => act('dj.xfade', { value: v }) });
   mid.append(near, h('div', { class: 'dk-x' }, h('b', { style: { color: HUE[0] } }, 'A'), cross, h('b', { style: { color: HUE[1] } }, 'B')), h('span', { class: 'dk-word' }, msg('decks-crossfader')));
 
   // ======================================================================= the waves

@@ -47,9 +47,7 @@ A.worldScaleOps = (s, x, tuningOnly) => [...(tuningOnly ? [] : [O.set(['scale'],
     ...(tuningOnly ? { tuning: x.id } : { scale: x.id, tuning: '' }) }, x)];
 // ---- softened singers and sung syllables for examples with words
 const SINGERS = /** @type {Record<string, { cons: number, vib: number, cut: number }>} */ ({
-  'Alto, sung': { cons: 50, vib: 16, cut: 80 },
   'Cantor, sung': { cons: 50, vib: 14, cut: 82 },
-  'Soprano, sung': { cons: 45, vib: 30, cut: 76 },
   'Low chant, sung': { cons: 45, vib: 12, cut: 78 },
 });
 const VEL = { strong: 74, weak: 60 };
@@ -58,6 +56,7 @@ const soft = (name, more) => {
   const p = L.presetNamed('patches', name), s = SINGERS[name];
   if (!p || !L.patchFrom) return null;
   const q = L.patchFrom(p);
+  if (M.singerOf(q)) { delete q.lyric; return q; } // (THE SINGER is soft enough)
   if (!s) return q;
   const op = q.ops.find((/** @type {any} */ o) => o && o.type === 'VOICE');
   if (!op) return q;
@@ -66,7 +65,8 @@ const soft = (name, more) => {
   Object.assign(q, { filter: 1, cut: s.cut, res: 0, speech: Object.assign({}, q.speech, { vib: s.vib, glide: 50 }) });
   return q;
 };
-A.worldSingers = SINGERS;
+/** does a sound sing words? @param {string} name */
+A.worldSings = name => !!SINGERS[name] || /^(Alto|Soprano), sung$/.test(name);
 A.worldSoft = soft;
 
 /** map a part's sung words and phonetic overrides onto its notes @param {any} raw @param {any[]} notes */

@@ -152,10 +152,12 @@ function choose(el, id) { const p = el._p; if (p.chosen === id) return; p.chosen
 
 // ---- one join's settings, and the list of them all
 function row(el, c, only) {
-  const s = el._p.spec, words = v => (c.say ? c.say(v) : Math.round(v) + '%'), now = c.amount ?? 100, val = h('output', {}, words(now));
-  const send = done => { val.textContent = words(+amount.value); tell(el, Object.assign({ what: 'amount', id: c.id, value: +amount.value }, done && { done })); };
-  const amount = h('input.kp-amt', { type: 'range', min: c.lo ?? 0, max: c.hi ?? 100, step: c.step ?? 1, 'data-k': 'a' + c.id, 'aria-label': 'Amount, ' + sayJoin(s, c), oninput: () => send(), onchange: () => send(true) }); amount.value = String(now); amount.setAttribute('aria-valuetext', words(now));
-  return h(only ? 'div.kp-row' : 'li.kp-row', { style: { '--col': colourOf(s, end(c.one)[0]) } }, h('i.is-' + c.what, { title: c.what === 'joint' ? 'A joint: each pushes on the other' : 'A signal, one way' }), h('span.kp-ends', {}, h('b', {}, nameOf(s, c.one)), c.what === 'joint' ? ' ↔ ' : ' → ', h('b', {}, nameOf(s, c.two))), h('span.kp-set', {}, amount, val), s.fixed ? null : h('button.p-btn.ico-only', { 'data-k': 'x' + c.id, title: 'Remove', 'aria-label': 'Remove ' + sayJoin(s, c), onclick: () => { el._p.chosen = ''; tell(el, { what: 'remove', id: c.id }); } }, art('trash', 14)));
+  const s = el._p.spec, words = v => (c.say ? c.say(v) : Math.round(v) + '%'), now = c.amount ?? 100, lo = c.lo ?? 0, hi = c.hi ?? 100;
+  let v = now;
+  const send = done => tell(el, Object.assign({ what: 'amount', id: c.id, value: v }, done && { done }));
+  const amount = root.S88Plain.range({ id: 'a' + c.id, label: 'Amount', value: now, min: lo, max: hi, step: c.step ?? 1, mid: lo < 0 && hi > 0 ? 0 : undefined, color: colourOf(s, end(c.one)[0]), format: words, set: n => { v = n; send(); }, done: () => send(true) });
+  amount.classList.add('kp-amt'); amount.setAttribute('aria-label', 'Amount, ' + sayJoin(s, c));
+  return h(only ? 'div.kp-row' : 'li.kp-row', { style: { '--col': colourOf(s, end(c.one)[0]) } }, h('i.is-' + c.what, { title: c.what === 'joint' ? 'A joint: each pushes on the other' : 'A signal, one way' }), h('span.kp-ends', {}, h('b', {}, nameOf(s, c.one)), c.what === 'joint' ? ' ↔ ' : ' → ', h('b', {}, nameOf(s, c.two))), amount, s.fixed ? null : h('button.p-btn.ico-only', { 'data-k': 'x' + c.id, title: 'Remove', 'aria-label': 'Remove ' + sayJoin(s, c), onclick: () => { el._p.chosen = ''; tell(el, { what: 'remove', id: c.id }); } }, art('trash', 14)));
 }
 function inspect(el) {
   const p = el._p, old = el.querySelector('.kp-foot'), c = joins(p.spec).find(x => x.id === p.chosen); if (old) old.remove();

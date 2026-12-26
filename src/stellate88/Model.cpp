@@ -20,7 +20,9 @@
 #include <cctype>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <map>
+#include <mutex>
 #include "Maths.h"
 
 namespace s88 {
@@ -815,13 +817,13 @@ void lifeFrom(Sub& u, const Json& j, int key, const std::string& scale, bool dru
 Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums, std::vector<NoteExpr>& exprs) {
     Pattern p;
     p.name = j["name"].str("A");
-    p.len = std::clamp(inum(j, "len", 16), 1, 1024); // (a band section of 64 bars at most)
+    p.len = std::clamp(inum(j, "len", 16), 1, 4096); // (a band section of 64 bars at most, or a STELLATE 85's whole piece in a rack: 64 places of four)
     if (drums) for (size_t i = 0; i < size_t(maxPads) && i < j["padSteps"].size(); ++i)
         p.padSteps[i] = uint16_t(std::clamp(j["padSteps"][i].integer(0), 0, 256));
     std::vector<const Json*> from; // (each note as written, for the SUBs' lines and groups)
     for (const auto& n : j["notes"].items()) {
         NoteEv e = noteFrom(n);
-        if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 4096) { exprFrom(n, e, exprs); p.notes.push_back(e); from.push_back(&n); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
+        if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 16384) { exprFrom(n, e, exprs); p.notes.push_back(e); from.push_back(&n); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
     }
     // A SUB covers editable steps, including hits beyond the kit wrap.
     // Its variation still advances once per pass of the kit.
@@ -1438,6 +1440,39 @@ int insertTypeIndex(const std::string& name) {
 }
 
 
+// a patch of units, TEXT, whose wave cubes and drones say which waves they read (UnitCube.cpp, UnitDrone.cpp): each name looked up, an
+// operator's way or a drone's (which knows no waves of the song), and the mark of what was found put beside it. The same text for the same waves: nothing of the patch is made again
+static std::shared_ptr<const std::string> netWaves(const std::shared_ptr<const std::string>& text, const std::function<const WaveSet*(const std::string&, bool)>& find) {
+    if (!text || (text->find("\"wavecube\"") == std::string::npos && text->find("\"dronelab\"") == std::string::npos)) return text;
+    using Names = std::vector<std::pair<std::string, bool>>; // (true: a drone's)
+    struct Done { std::shared_ptr<const std::string> from, to; Names names; std::vector<std::string> marks; };
+    static std::mutex mu; static std::vector<Done> done;
+    const std::lock_guard<std::mutex> lock(mu);
+    const auto marksOf = [&](const Names& names) { std::vector<std::string> m; for (const auto& n : names) { const WaveSet* w = find(n.first, n.second); m.push_back(w != nullptr ? keepSet(*w) : std::string()); } return m; };
+    for (Done& d : done) if (d.from == text || *d.from == *text) { const auto m = marksOf(d.names); if (m == d.marks) return d.to; }
+    Done d; d.from = text; bool ok = false; Json j = Json::parse(*text, &ok); if (!ok) return text;
+    const std::function<void(Json&, int)> patch = [&](Json& p, int deep) {
+        if (Json* c = p.find("cube"); c != nullptr && c->isArray()) for (Json& q : c->items()) patch(q, deep);
+        Json* l = p.find("slots"); if (l == nullptr || !l->isArray()) return;
+        for (Json& q : l->items()) {
+            Json* c = q.isObject() ? q.find("config") : nullptr; if (c == nullptr || !c->isObject()) continue;
+            if (q["unit"].str("") == "nest" && deep < 4) { patch(*c, deep + 1); continue; }
+            const auto look = [&](const std::string& name, bool drones) { d.names.push_back({ name, drones }); d.marks.push_back(marksOf({ d.names.back() })[0]); return d.marks.back(); };
+            if (q["unit"].str("") == "wavecube") c->set("at", look((*c)["set"].str(""), false));
+            if (q["unit"].str("") != "dronelab") continue;
+            Json at = Json::object(); const auto spec = drone::read((*c)["drone"].str(""));
+            for (const drone::Spec* e = spec.get(); e != nullptr; e = e->from.get()) {
+                for (const auto& name : e->cube) at.set(name, look(name, true));
+                for (const auto& f : e->lfo) if (f.shape == LFO_CUBE) at.set(f.table, look(f.table, true));
+            }
+            c->set("at", at);
+        }
+    };
+    patch(j, 0); d.to = std::make_shared<const std::string>(j.dump());
+    if (done.size() >= 64) done.erase(done.begin());
+    done.push_back(d); return d.to;
+}
+
 void resolveTables(Song& s, const TableRom* rom) {
     auto find = [&](const std::string& name) -> const WaveSet* {
         for (const auto& t : s.tables) if (t.name == name && t.frames > 0) return &t;
@@ -1512,6 +1547,15 @@ void resolveTables(Song& s, const TableRom* rom) {
             o.tab = made;
         }
     };
+    const auto either = [&](const std::string& name, bool drones) -> const WaveSet* { if (!drones || rom == nullptr || rom->sets.empty()) return drones ? nullptr : find(name); const WaveSet* w = rom->find(name); if (w == nullptr) w = &rom->sets[0]; w->ensure(); return w; };
+    const auto nets = [&](Patch& P) { for (auto& o : P.ops) if (o.type == OP_NET) o.net = netWaves(o.net, either); };
+    for (auto& tr : s.tracks) {
+        for (int g = 0; g <= int(tr.sounds.size()); ++g) { nets(tr.sound(g)); for (auto& p : tr.kitOf(g)) nets(p); }
+        for (auto& l : tr.layers) nets(l.patch);
+        for (auto& d : tr.sounds) for (auto& l : d.layers) nets(l.patch);
+        for (auto& x : tr.inserts) if (x.type == INS_USER) x.net = netWaves(x.net, either);
+    }
+    for (auto& g : s.groups) for (auto& x : g.inserts) if (x.type == INS_USER) x.net = netWaves(x.net, either);
     for (auto& tr : s.tracks) for (auto& x : tr.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
     for (auto& g : s.groups) for (auto& x : g.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
     for (auto& tr : s.tracks)

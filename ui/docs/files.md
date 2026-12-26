@@ -15,18 +15,29 @@ To make a sound file, a MIDI file or a video of a song, see [Exporting](exportin
 The browser keeps the open song as you work, and it is there when you open STELLATE again. It is a working copy and not a safe one:
 
 - Opening another song replaces it.
-- Clearing the browser's data for the site removes it, and removes your copies too.
+- Clearing the browser's data for the site removes it, and removes your saved songs too.
 - Another browser or another computer does not have it.
 
 Table: The ways to keep a song
 
 | Way | What you get | When to use it |
 | --- | --- | --- |
-| **Keep a copy** | A copy in this browser, under Songs in the Library. | For versions of a song as you work. |
+| **Save** | The song in this browser, under Songs, Yours in the Library. | As you work. |
+| **Save as…** | Another one there, under another name. | For versions of a song. |
 | **Save as a disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
 | **Copy a link** | An address that holds the song. | To send a small song in a message. |
 
 > **Warning:** A link does not have the recordings of the song. A disk has them.
+
+### In another music program
+
+When STELLATE 88 runs as a plug-in, the music program saves the whole song in its own session, with its recordings, its film and what the labs are set to. You do not have to save the song in STELLATE too. The session does not keep these:
+
+- The steps that you can undo.
+- A rack, a pattern or a value that you are only trying.
+- The place where you were on the page.
+
+A change goes to the session about half a second after your hand rests.
 
 ## The menu of the song
 
@@ -40,24 +51,32 @@ Table: The menu of the song
 | **Write a new song** | Opens the Compose room: see [Genres](genres.md). |
 | **Open…** | Opens the Library at the songs, with yours first. |
 | **Open a file** | Opens a file from your computer. |
-| **Keep a copy** | Keeps the song in this browser, under its name. |
+| **Save** | Saves the song in this browser, in place of what you saved before. |
+| **Save as…** | Saves the song under another name, and leaves what you saved before as it was. |
 | **Rename…** | Changes the name of the song. |
 | **Export** | Opens [the Export room](exporting.md). |
 | **Save as a disk** | Saves the picture that holds the song. |
 | **Copy a link** | Copies the address that holds the song. |
 
-![The menu of the song: 1 the name that opens it, 2 opens a file, 3 keeps a copy, 4 opens the Export room, 5 saves a disk, 6 copies a link](img/files-picture.png)
+![The menu of the song: 1 the name that opens it, 2 opens a file, 3 saves the song, 4 opens the Export room, 5 saves a disk, 6 copies a link](img/files-picture.png)
 
-## Keeping a copy
+## Saving
 
-To keep a copy of the open song:
+To save the open song:
 
 1. Click the name of the song in the bar.
-2. Choose **Rename…**, if the name is not the one that you want.
-3. Click the name again, and choose **Keep a copy**.
-   A message says that the song is kept, under Songs, Yours.
+2. Choose **Save**, or press Command-S. On Windows and Linux the key is Control.
+   A message says that the song is saved, under Songs, Yours.
 
-To open a copy:
+The next **Save** replaces what you saved before. If you rename the song, its saved song has the new name after the next **Save**.
+
+To keep a version and go on with another:
+
+1. Choose **Save as…** in the menu of the song, or press Shift-Command-S.
+2. Write a name, then click **Save**.
+   The open song has the new name, and **Save** goes there from now on.
+
+To open a saved song:
 
 1. Choose **Open…** in the menu of the song.
    The Library opens at the songs.

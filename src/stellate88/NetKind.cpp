@@ -187,6 +187,7 @@ void Registry::provision(Song& s, double sr) {
     for (auto& u : uses) { u->peers = still; kept.push_back(u); }
 }
 
+bool TrackNets::self(const List& l) { for (const auto& u : l) if (u && u->pool && u->pool->prog->anySelf) return true; return false; }
 void TrackNets::before(const List& l, int t, uint64_t now, int n, const unit::SongClock& song) {
     for (int i = 0; i < most; ++i) {
         At& a = at[i]; const Use* u = i < int(l.size()) ? l[size_t(i)].get() : nullptr; Pool* p = u ? u->pool.get() : nullptr;
@@ -217,6 +218,23 @@ bool TrackNets::after(const List& l, int t, uint64_t now, int n, const unit::Son
         any = true;
     }
     return any;
+}
+
+// the shared instruments of seat I, or null (before a pool is looked at: it may be gone, as in after())
+Shared* TrackNets::sounding(const List& l, int t, int i) const {
+    Pool* p = at[i].pool;
+    if (p == nullptr || i >= int(l.size()) || !(p == l[size_t(i)]->pool.get() || l[size_t(i)]->knows(p))) return nullptr;
+    return p->sharedOf(t, i);
+}
+void TrackNets::watched(const List& l, int t, bool on) {
+    if (!on && !looked) return;
+    looked = on;
+    for (int i = 0; i < most; ++i) if (Shared* s = sounding(l, t, i)) s->run.watched(on);
+}
+int TrackNets::says(const List& l, int t, float* out, int room) const {
+    int n = 0;
+    for (int i = 0; i < most; ++i) if (const Shared* s = sounding(l, t, i)) n += s->run.says(out + n, room - n);
+    return n;
 }
 
 } // namespace graph

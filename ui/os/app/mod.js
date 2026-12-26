@@ -224,6 +224,16 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (VIDKEY[cmd]) id = 'VID ' + ((a.ch != null ? a.ch | 0 : ((window.S88App.vidSel && window.S88App.vidSel()) | 0)) + 1) + ' ' + VIDKEY[cmd]; // (the picture's: MODULATE from VID's controls, Paul's "same idea")
   return id && M.destOf(id) ? { id, t } : null;
 };
+/** what moves the setting at a place in the song, for its control to show: [{by: -1..1 of its length, name}]
+ *  @type {(at: string) => {by: number, name: string}[]} */
+A.movedAt = at => {
+  const m = /^tracks\.(\d+)\.(?:(patch)\.)?(?:ops\.(\d)\.)?(\w+)(?:\.(\d))?$/.exec(String(at || '')), tr = m && M.song?.tracks[+m[1]];
+  if (!m || !tr?.patch?.mod?.length) return [];
+  const [, , patch, op, key, n] = m;
+  const id = op != null ? OPKEY[key] && 'OP ' + OPN[+op] + ' ' + OPKEY[key] : patch ? PATCHKEY[key] : key === 'sends' ? 'SEND ' + 'ABC'[+(n || 0)] : { level: 'LEVEL', pan: 'PAN' }[key];
+  if (!id) return [];
+  return tr.patch.mod.filter((/** @type {any} */ r) => r && r.amt && r.src > 0 && dstId(r) === id).map((/** @type {any} */ r) => ({ by: r.amt / 100, name: String(r.src) }));
+};
 /** @type {Record<string, string>} */
 const KEY_OF_DEST = Object.fromEntries(Object.entries(OPKEY).map(([k, v]) => [v, k]));
 // a destination as a person reads it: an insert's parameter by the insert it is (INSERT 1 · TRANCE GATE · RATE),

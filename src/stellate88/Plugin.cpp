@@ -334,8 +334,13 @@ public:
         const std::lock_guard<std::mutex> lock(studioLock);
         studio.syncTable(true);
         studio.syncLoops(true); // (61.5: the loops as takes, saved with the song's)
+        const s88::Json song = studio.savedSong(); // (without a rack that is only looked at, or a pattern that is only tried)
         juce::ValueTree state("stellate88");
-        state.setProperty("song", juce::String(studio.songJson(true)), nullptr);
+        state.setProperty("song", juce::String(song.dump()), nullptr);
+        if (!studio.pageText().empty()) { // (all of it, as the page has it: Studio::pageSong)
+            state.setProperty("page", juce::String::fromUTF8(studio.pageText().c_str()), nullptr);
+            if (const std::string sent = studio.pageSent(); !sent.empty()) state.setProperty("pageSent", juce::String::fromUTF8(sent.c_str()), nullptr);
+        }
         state.setProperty("loopTrim", studio.engine().loopTrimMs.load(), nullptr); // (61.5: the round trip's hand trim)
         state.setProperty("follow", studio.engine().follow.load(), nullptr);
         state.setProperty("mpe", int(studio.engine().mpeNow.load()), nullptr); // (the zones and their bend ranges: Mpe.h)
@@ -375,7 +380,8 @@ public:
         state.appendChild(samples, nullptr);
         // ---- the takes and cubes the song plays (section 44), with their ids
         juce::ValueTree media("media");
-        std::set<int> used = s88::mediaOfSong(studio.song());
+        std::set<int> used = s88::mediaOfSong(song);
+        for (int id : studio.pageMedia()) used.insert(id);
         for (int id : studio.tableTakes()) used.insert(id);
         for (int id : studio.loopTakes()) used.insert(id);
         for (const auto& kv : studio.media().items) {
@@ -480,7 +486,8 @@ public:
 
         e.selected = int(state.getProperty("selected", 0));
         studio.setTransport(state.getProperty("mode", 0), 0, state.getProperty("metro", 0), state.getProperty("quant", 100));
-        studio.setSong(state.getProperty("song").toString().toStdString());
+        if (studio.restoreSong(state.getProperty("song").toString().toStdString()))
+            studio.restorePage(state.getProperty("page").toString().toStdString(), state.getProperty("pageSent").toString().toStdString());
         studio.samplesChanged();
     }
 
@@ -903,7 +910,7 @@ private:
         }
         // JUCE escapes every quote in nested JSON by repeatedly copying the entire message.
         // A single UTF-8 base64 payload keeps the transfer linear, including large SPL sources.
-        if (cmd == "getSong" && r.isString()) {
+        if ((cmd == "getSong" || cmd == "getPageSong") && r.isString()) {
             const auto& json = r.str();
             return juce::Base64::toBase64(json.data(), json.size());
         }

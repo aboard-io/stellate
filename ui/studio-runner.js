@@ -567,9 +567,9 @@ function bindDrag(el, onMove, onStart, onEnd) {
   el.addEventListener('lostpointercapture', finish);
 }
 
-// a room's settings as panel knobs (ui/hw-controls.js), each 0 to 1: [key, label, value now]
+// a room's settings (ui/hw-controls.js), each 0 to 1: [key, label, value now]
 function knobBank(attr, list) {
-  return `<div class="hw-bank">${list.map(([k, label, v, def]) => root.S88HwControls.renderKnobHtml({ label, min: 0, max: 100, value: Math.round(v * 100), def: Math.round((def ?? v) * 100), unit: '%', attrs: { [attr]: k } })).join('')}</div>`;
+  return `<div class="rg-lines">${list.map(([k, label, v, def]) => root.S88HwControls.settingHtml({ label, value: Math.round(v * 100), def: Math.round((def ?? v) * 100), unit: '%', attrs: { [attr]: k } })).join('')}</div>`;
 }
 
 /** a studio on the page, whose bar already has its name: what it is, its script, and what it has */
@@ -772,9 +772,9 @@ function renderSdkStudio(container, spec, host, roomPath) {
     if (root.S88SdkPanels.has(k)) return root.S88SdkPanels.draw(node, k === 'song_form' && !(songNow.sections || []).length ? { sections: DEFAULT_FORM } : songNow);
     if (k === 'mixer') {
       const trs = Array.isArray(node.tracks) ? node.tracks : [0, 1, 2, 3];
-      return `<div class="hw-bank">${trs.map(ti => {
+      return `<div class="rg-lines">${trs.map(ti => {
         const tr = (songNow && songNow.tracks && songNow.tracks[ti]) || { level: 80 };
-        return root.S88HwControls.renderSliderHtml({ label: String(tr.name || msg('studio-runner-track', { n: ti + 1 })).slice(0, 10), name: msg('studio-runner-level-of', { name: tr.name || msg('studio-runner-track', { n: ti + 1 }) }), value: tr.level ?? 80, def: 80, attrs: { 'data-sdk-mix': ti } });
+        return root.S88HwControls.settingHtml({ k: 'level', label: String(tr.name || msg('studio-runner-track', { n: ti + 1 })), name: msg('studio-runner-level-of', { name: tr.name || msg('studio-runner-track', { n: ti + 1 }) }), value: tr.level ?? 80, def: 80, attrs: { 'data-sdk-mix': ti } });
       }).join('')}</div>`;
     }
     if (k === 'keyboard') {

@@ -1,8 +1,8 @@
 {
  "version": "1.0.0-rc.1",
- "commit": "8e02249b15f9230285fcf633a17f6a19043586e5",
+ "commit": "c78e655d00f61945b630a1f4896bc694915cf8d2",
  "files": {
-  "docs/LIBRARY.md": "0f38d6808aa7f9be",
+  "docs/LIBRARY.md": "3a5318c381f21b28",
   "docs/ZUI-DESIGN.md": "10b1fcf102dfe615",
   "docs/ZUI-KINDS.md": "c5e3a28eba3a6c1c",
   "docs/ZUI-LINKS.md": "f253f3e19aa029cc",
@@ -291,7 +291,7 @@
   "ui/lib/atlas/src/core/places.js": "4cd5b227beff159a",
   "ui/lib/atlas/src/core/plugin.js": "a7d036c67a8d7f7a",
   "ui/lib/atlas/src/core/registry.js": "9fd42564768ce3a9",
-  "ui/lib/atlas/src/core/shell.js": "96a5bb59b18f5e3b",
+  "ui/lib/atlas/src/core/shell.js": "db615c07f9a118fc",
   "ui/lib/atlas/src/core/shells.js": "6fa32d052e157499",
   "ui/lib/atlas/src/core/slowly.js": "5a9c93fab2d1c17d",
   "ui/lib/atlas/src/core/walk.js": "5a43e5bb7b3e46c4",

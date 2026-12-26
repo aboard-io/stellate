@@ -238,15 +238,14 @@ function mount(el, host) {
   const N = v => root.S88L10n.number(v, { maximumFractionDigits: 1 }), U = root.S88Units;
   const sliders = {};
   function slider(key, label, about, format, step) {
-    const [min, max, def] = F.SETTINGS[key], text = h('span', { 'aria-hidden': 'true' });
-    const s = P.slider({ id: key, label, about, format, min, max, step, def, set: (v, drag) => { change(key, v, key + drag); again(); } });
-    s.append(text);
+    const [min, max, def] = F.SETTINGS[key];
+    const s = P.range({ id: key, label, about, format, min, max, step, def, set: (v, drag) => { change(key, v, key + drag); again(); } });
     s.title = about;
-    s.shows = v => { s.sees(v); write(text, msg('fork-setting', { name: label, value: format(v) })); };
+    s.shows = v => s.sees(v);
     return sliders[key] = s;
   }
   const mm = v => msg('fork-millimetres', { value: N(v) });
-  const extra = h('div', { class: 'fk-extra', id: 'fk-extra' },
+  const extra = h('div', { class: 'rg-lines fk-extra', id: 'fk-extra' },
     slider('ring', msg('fork-ring'), msg('fork-ring-help'), v => msg('fork-seconds', { value: N(v) }), .1),
     slider('hard', msg('fork-hard'), msg('fork-hard-help'), v => U.percent(v), 1),
     F.TINES.map((key, i) => slider(key, msg('fork-tine', { number: i + 1 }), msg('fork-tine-help'), mm, .5)));

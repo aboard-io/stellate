@@ -20,6 +20,7 @@ try {
   assert.match(await p.locator('.dl-period').innerText(), /8 holes .* s per turn .* s per LFO cycle/);
   for (const width of [390, 1280, 375]) {
     await p.setViewportSize({width, height: 812});
+    await p.waitForFunction(phone => document.querySelector('.dl-holes').children[7].getBoundingClientRect().top > document.querySelector('.dl-holes').children[0].getBoundingClientRect().top === phone, width < 400); // (its own page is laid out a moment after the window)
     const rows = await p.locator('.dl-holes').evaluateAll(groups => groups.map(group => {
       const rects = [...group.children].map(b => b.getBoundingClientRect());
       return {left: rects[0].left, first: rects.filter(r => r.top === rects[0].top).length, count: rects.length};
@@ -53,7 +54,7 @@ try {
   assert.ok(await bar.isHidden());
   await p.locator('[data-key="peg1.1"]').click();
   assert.ok(await bar.isVisible());
-  const small = await p.locator('.dl-clock button, .dl-gears select, .dl-wave .hw-reach, .dl-hole, .dl-pulse .hw-ctl, .dl-lfo button').evaluateAll(es =>
+  const small = await p.locator('.dl-clock button, .dl-gears select, .dl-wave .hw-reach, .dl-hole, .dl-pulse .rg, .dl-lfo button').evaluateAll(es =>
     es.filter(e => e.getClientRects().length).filter(e => { const r = e.getBoundingClientRect(); return r.width < 43.99 || r.height < 43.99; }).map(e => e.outerHTML.slice(0, 100)));
   assert.deepEqual(small, []);
   await p.locator('[data-key="peg1.1"]').click();

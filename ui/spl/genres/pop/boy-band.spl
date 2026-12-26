@@ -27,7 +27,7 @@ let genre = {
     sound: "Nylon guitar, model", player: "GUITAR", level: 0, pan: -16, reverb: 24,
   },
   lead: {
-    player: "FIRST VOICE", phrases: "hold", in_thirds: true, sings: "SOFT", level: -8, echo: 10,
+    his: true, player: "FIRST VOICE", phrases: "hold", in_thirds: true, sings: "SOFT", level: -8, echo: 10,
     reverb: 28,
   },
   comping: {style: "fingerpicked"},
@@ -38,7 +38,7 @@ let genre = {
   rhythm: {sound: "Tine piano, model", plays: "held", player: "E PIANO"},
   texture: {sound: "Slow strings, model", plays: "held", player: "STRINGS", level: 7},
   counter: {sound: "Tenor duet, sung", plays: "thirds", player: "THE OTHERS"},
-  voice: {sound: "Alto, sung", plays: "own", player: "SECOND VOICE"},
+  voice: {sound: "Cantor, sung", plays: "own", player: "SECOND VOICE"},
   style: {sound: "pop", air: true, glue: 3},
 }
 

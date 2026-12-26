@@ -332,9 +332,9 @@ colour.sound part="OBOE" name="Harp, model"
 ```result
 song.tracks[1].patch.name: was "Oboe, model", now "Harp, model"
 song.tracks[1].patch.gain: was 2.7, now 13.81
-song.tracks[1].patch.player: was 58, now 0
-song.tracks[1].patch.ops[0].type: was "WIND", now "GUITAR"
-and 12 more changes
+song.tracks[1].patch.player: was 58, now 50
+song.tracks[1].patch.handling: was 50, now 20
+and 13 more changes
 ```
 
 See also: [`colour.octave`](cmd-colour.md#colour-octave), [`colour.level`](cmd-colour.md#colour-level).

@@ -33,7 +33,7 @@ let genre = {
     sound: "Drifting saw pad", player: "WARM SYNTH", level: -6, pan: -12, chorus: 0, reverb: 22,
   },
   lead: {
-    player: "HIS VOICE", sings: "SOFT", level: -4, pan: -4, echo: 0, reverb: 12,
+    his: true, player: "HIS VOICE", sings: "SOFT", level: -4, pan: -4, echo: 0, reverb: 12,
   },
   melody: {
     style: "quiet song", notes: [5, 8], offbeat: 22, range: [-2, 6], leaps: 14,

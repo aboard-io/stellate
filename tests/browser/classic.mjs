@@ -44,12 +44,12 @@ try {
 
   // ---- the frame: one bar, a head for every track with the same things on it, and the rows of what they go through
   assert.equal(await p.locator('.head[data-t]').count(), await song(p, 's.tracks.length'));
-  for (const what of ['.name', '.m', '.s', '.r', '.lvl', '.pl-sl:not(.pan)', '.pl-sl.pan', '.lanes', '.more']) {
+  for (const what of ['.name', '.m', '.s', '.r', '.lvl', '.rg.thin:not(.pan)', '.rg.pan', '.lanes', '.more']) {
     assert.equal(await p.locator('.head[data-t] ' + what).count(), await song(p, 's.tracks.length'), 'every head has ' + what);
   }
   assert.equal(await p.locator('.head[data-bus=master]').count(), 1);
   // the faders stand in one column, down to the master, and one says how loud it is while the hand is on it
-  assert.equal(await p.evaluate(() => new Set([...document.querySelectorAll('.head > .pl-sl:not(.pan)')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.width].map(Math.round).join(); })).size), 1);
+  assert.equal(await p.evaluate(() => new Set([...document.querySelectorAll('.head > .rg.thin:not(.pan)')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.width].map(Math.round).join(); })).size), 1);
   const loud = () => p.evaluate(() => { const e = document.querySelector('[data-k=lv1]'); return [getComputedStyle(e, '::after').opacity, e.getAttribute('aria-valuetext')]; });
   assert.equal((await loud())[0], '0');
   await k(p, 'lv1').hover();
@@ -354,7 +354,7 @@ try {
   const at = () => q.evaluate(() => S88Surface.page.g.where()), until = (f, a) => q.waitForFunction(f, a, { timeout: 15000 });
   const level = () => q.evaluate(() => Math.max(...[...document.querySelectorAll('.head[data-t] .lvl')].map(e => +e.style.getPropertyValue('--m') || 0)));
   // (what the song is said to be, without a menu)
-  for (const [id, words] of [['start', /./], ['tempo-menu', /101/], ['metre-menu', /4\/4/], ['key-menu', /E major/]]) assert.match(await k(q, id).evaluate(e => e.textContent + (e.getAttribute('aria-label') || '')), words);
+  for (const [id, words] of [['start', /./], ['tempo-menu', /101/], ['metre-menu', /4\/4/], ['key-menu', /B major/]]) assert.match(await k(q, id).evaluate(e => e.textContent + (e.getAttribute('aria-label') || '')), words);
   assert.equal(await q.locator('.bar .lvl').count() > 0, true, 'and how loud all of it is');
 
   // the clocks, the playhead and the meters go and stop together
@@ -519,6 +519,24 @@ try {
     await q.keyboard.press('Escape');
   }
 
+  // The track that is chosen stands whole over the dock, also when it is chosen in the mixer
+  {
+    const whole = t => q.waitForFunction(t => {
+      const box = document.querySelector('[data-in=main] .surface'), at = box.querySelector(`.head[data-t="${t}"]`).getBoundingClientRect(), all = box.getBoundingClientRect();
+      return at.top >= box.querySelector('.rowtop').getBoundingClientRect().bottom - 1 && at.bottom <= all.top + box.clientHeight + 1;
+    }, t, { timeout: 4000 });
+    const last = await q.evaluate(() => window.S88.song.tracks.length - 1);
+    if (!await q.locator('.mxst').count()) await k(q, 'dock.mixer').click();
+    await k(q, 'stt' + last).click();
+    await whole(last);
+    await k(q, 'stt0').click();
+    await whole(0);
+    await k(q, 'dock.devices').click();
+    await k(q, 'tr1').click();
+    // (its pane has arrived, and has the front)
+    await q.waitForFunction(() => /^t1\b/.test(window.S88Surface.app.state.front));
+  }
+
   // F6 goes round the parts of the window, and out of the browser again; Shift goes the other way
   {
     const part = () => q.evaluate(() => { const e = document.activeElement; return e.closest('.finder') ? 'browser' : e.closest('.bar') ? 'bar' : e.closest('.za-f')?.dataset.in; });
@@ -679,7 +697,7 @@ try {
       await f.waitForTimeout(80);
     }
   }
-  { const at = await f.evaluate(() => { const r = [...document.querySelectorAll('[data-in=main] :is(.pl-knob, .pc-fd, .pc-sl)')].map(e => e.getBoundingClientRect()).find(r => r.width && r.top > 200 && r.bottom < 780); return [r.left + r.width / 2, r.top + r.height / 2]; }), was = await whole();
+  { const at = await f.evaluate(() => { const r = [...document.querySelectorAll('[data-in=main] .rg')].map(e => e.getBoundingClientRect()).find(r => r.width && r.top > 200 && r.bottom < 780); return [r.left + r.width / 2, r.top + r.height / 2]; }), was = await whole();
     await finger(at, [at[0] + 6, at[1] + 60], 400);
     assert.notEqual(await whole(), was, 'after a rest on it the finger has the knob'); }
   { await f.evaluate(() => { for (const e of document.querySelectorAll('[data-in=main] *')) if (e.scrollTop) e.scrollTop = 0; });
@@ -732,6 +750,37 @@ try {
   await f.keyboard.type('flute');
   await f.waitForFunction(() => document.activeElement === document.querySelector('.finder input') && document.activeElement.value === 'flute');
   assert.equal(await f.evaluate(() => S88Surface.page.g.playing()), false);
+  // ---- on a phone nothing in the mixer crosses the border of what it is in, and the Map has the same mixer as the song
+  {
+    const crosses = (box, inside) => f.evaluate(([box, inside]) => [...document.querySelectorAll(box)].filter(e => e.checkVisibility()).flatMap(e => {
+      const r = e.getBoundingClientRect();
+      return [...e.querySelectorAll(inside)].filter(x => { const q = x.getBoundingClientRect(); return q.width && (q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.bottom > r.bottom + 0.5); }).map(x => (e.dataset.card || e.className) + ': ' + (x.dataset.k || x.className || x.tagName));
+    }), [box, inside]);
+    const all = 'button, select, input, output, em, .pl-sl, .pl-fd, .foot';
+    await f.evaluate(() => { location.hash = '#mix'; });
+    await f.locator('.mxall.lines').waitFor();
+    assert.deepEqual(await crosses('.mxln', all), []);
+    const high = await f.locator('.mxln').evaluateAll(l => [...new Set(l.map(e => e.offsetHeight))]);
+    assert.equal(high.length, 1, 'rows of ' + high);
+    await k(f, 'stt0').tap();
+    await f.locator('.mxone').waitFor();
+    assert.deepEqual(await crosses('.mxone .mxst', all), []);
+    const left = await f.locator('.mxone :is(.mxr.out em, .mxs > span, .panr em)').evaluateAll(l => [...new Set(l.filter(e => e.offsetWidth).map(e => Math.round(e.getBoundingClientRect().left)))]);
+    assert.equal(left.length, 1, 'names that begin at ' + left);
+    await f.locator('.mxwrap button').first().tap();
+    await k(f, 'mx.console').tap();
+    await f.locator('.g-mod').first().waitFor();
+    assert.deepEqual(await crosses('.g-mod', all), []);
+    await f.locator('.mxwrap button').first().tap();
+    await f.getByRole('button', { name: 'Map', exact: true }).tap();
+    await f.waitForTimeout(600);
+    await f.evaluate(() => { location.hash = '#mix'; });
+    await f.locator('.mxall.lines').waitFor();
+    await f.evaluate(() => { location.hash = '#t0.strip'; });
+    await f.locator('.g-mod.strip').first().waitFor();
+    await f.waitForTimeout(400);
+    assert.deepEqual(await crosses('.g-mod.strip', all), []);
+  }
   await f.context().close();
 
   assert.deepEqual(errors, [], 'no errors in the page');

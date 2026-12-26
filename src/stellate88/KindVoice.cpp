@@ -218,23 +218,35 @@ static void reedsBy(kind::Ctl& c, const Op& o, const touch::Bellows& b, const to
     c.loose = k;
 }
 // bows: the arm and the hand on it
-static void bowedBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float time) {
+// fresh: how much of a new stroke it is, 1 from rest .. 0 a finger under a bow that goes on
+static void bowedBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float time, float fresh) {
     const float k = c.touch;
     touch::Held h = touch::held(s, time);
     h.push += between(c) + c.lean;
+    // In a score a long note gives way by a couple of decibels once it is there, and the parts that move under it are heard; not where
+    // the note is to grow by more than that.
+    if (s.length > 1.2f && c.scored > 0) {
+        const float x = std::clamp((time - .5f) / 1.1f, 0.f, 1.f), free = std::clamp(2 - .5f * c.lean, 0.f, 1.f);
+        h.push -= 2.5f * std::min(1.f, c.scored) * free * x * x * (3 - 2 * x);
+    }
     c.vel = strike(o, s, c.vel, k);
     c.posY = kind::clip(c.posY + k * (.05f * s.place - .012f * h.push), 0, 1);
     if (!kind::sectionOf(o.wave)) c.bowMotion *= dB(k * .35f * h.push);
     c.pos = kind::clip(c.pos * dB(k * .5f * h.push), 0, 1);
     c.loose = k; c.wet = s.weak ? 1.f : 0.f;
-    c.tilt = k * (.6f * h.push + 1.3f * s.hard - .4f * s.turn + 1.1f * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)));
-    c.tilt += 2.5f * c.sings; // (the tune is played nearer the bridge)
     const int which = kind::bowedOf(o.wave);
+    const bool one = which >= 0 && which < 4, upper = one && which < 3; // (upper: the violin, the viola and the cello)
+    // Where a score asks a note to grow or to fade, the arm does that and wanders half as much: else one swell in four was lost in it.
+    const float own = 1 - .5f * std::min(1.f, c.scored) * std::min(1.f, .4f * std::fabs(c.lean));
+    c.tilt = k * (.6f * h.push + 1.3f * s.hard - .4f * s.turn + (upper ? 6.f * own : 1.1f) * bow::restless(s.dice ^ 0x2b5u, (upper ? 1.6 : .9) * double(time)));
+    if (upper) c.posY = kind::clip(c.posY + k * .12f * own * bow::restless(s.dice ^ 0x2b9u, 1.45 * double(time)), 0, 1);
+    if (upper && time < .12f && fresh > 0) c.tilt += k * fresh * (1 - time / .12f) * (1 + 2 * touch::Dice(s.dice ^ 0x1f7u).throw_()); // (the bite: more or less of the top)
+    c.tilt += 2.5f * c.sings; // (the tune is played nearer the bridge)
     // (what a bow that turns, and a hand that rocks, take from each or give it, dB: with it a hundred strokes are as loud as the bare string's)
     static constexpr float GIVES[4] = { .12f, .65f, -.55f, .95f };
-    const bool one = which >= 0 && which < 4;
     c.air = dB(k * .6f * h.push);
-    c.loud = dB((one ? k * GIVES[which] : 0.f) + (c.scored > 0 ? .5f * c.lean + c.scored * (one ? bow::even(which, c.note) : 0.f) : 0.f));
+    c.loud = dB((one ? k * GIVES[which] : 0.f) + (c.scored > 0 ? .5f * c.lean + c.scored * (one ? bow::even(which, c.note) : 0.f) : 0.f)
+        + (upper ? k * fresh * (touch::comes(s, time, 9, c.brisk) + .6f * (c.vel - .6f)) : 0.f));
 }
 static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& wind,const Gesture& g,
                     const Patch& patch,const float* lanes) {
@@ -273,7 +285,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
     } else if (const int bowed=o.type==OP_PHYS ? kind::bowedOf(o.wave) : -1; bowed>=0) {
         c.posY=kind::clip(c.posY+.026f*touch,0,1);
         c.pos=kind::clip(c.pos*(1+.21f*fittedOnset(kind::bowedLike(bowed))+.035f*touch-.075f*c.shift),0,1);
-        const auto h=bow::hold(kind::bowedLike(bowed),c.note,c.vel,c.seed,c.clock,time,amount,c.sings);
+        const auto h=bow::hold(bowed,kind::bowedLike(bowed),c.note,c.vel,c.seed,c.clock,time,amount,c.sings,g.connection);
         c.bowMotion=h.speed;
         c.hz*=h.pitch;
     }
@@ -334,7 +346,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
         } else if (o.type==OP_PHYS && ((o.wave>=13 && o.wave<=15) || o.wave==kind::PHYS_MELODICA)) c.pos*=o.wave==14||o.wave==kind::PHYS_MELODICA?c.air:c.supply;
         if (c.touch>0 && o.type==OP_PHYS && kind::freeReed(o.wave)) reedsBy(c,o,wind,g.hit,time);
     }
-    if (c.touch>0 && onBow(o)) bowedBy(c,o,g.hit,time);
+    if (c.touch>0 && onBow(o)) bowedBy(c,o,g.hit,time,g.travel>0 ? 0.f : 1-.6f*kind::clip((g.connection-.7f)*3.3f,0,1));
 }
 static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
     if (o.type == OP_PIANO || o.type == OP_GUITAR || o.type == OP_STRUCK || (o.type==OP_PHYS && kind::bowedOf(o.wave)>=0))

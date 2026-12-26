@@ -45,6 +45,8 @@ function space(sp) {
   if (g) { let i = 0; while (i < 9 && g[i + 1][1] < sp.seconds) ++i; const f = clamp((sp.seconds - g[i][1]) / (g[i + 1][1] - g[i][1] || 1), 0, 1); x.p[0] = Math.round((i + f) * 10); e = g[i][0] + f * (g[i + 1][0] - g[i][0]); }
   return { slot: x, db: e + (MUSIC[sp.type] || 0) + dB(1.4 * ret / 100) };
 }
+// dB less of the hall on a singer of words: nearly twice as many were heard so (docs/SINGER.md, "In whole songs")
+const WORDS_DRY = 8;
 // a seat in a hall (metres: right of the microphone, and away from it): Barron's model of sound in a hall. How loud it is
 // heard direct against a seat at `near`, the room's sound against that, and where it stands between left and right
 function seat(hall, [x, y]) {
@@ -162,7 +164,9 @@ function plan(now, song, K, amount, rep, heard, more) {
   const { mics = [], era = null, habit: yours = null } = more || {}, micOf = (tr, p) => { const w = tr.mic || p.mic || (p.seat && K.hall && K.hall.heard) || (K.bare ? null : K.heard), m = w && mics.find(q => q.name === (Array.isArray(w) ? w[0] : w.name || w)); return m ? { m, near: Array.isArray(w) ? w[1] : w.near } : null; };
   const t = clamp(amount, 0, 100) / 100, rows = [], whole = [], by = (rep && rep.tracks) || [], at = i => by.find(r => r.t === i) || {};
   const spaces = (K.spaces || []).map(sp => Object.assign({ name: sp.name }, space(sp))), hall = K.hall && spaces.find(s => s.name === K.hall.space);
-  const back = x => x.sit.wet + (K.hall.trim || 0), count = new Map(), next = song.tracks.map(tr => { const role = at(song.tracks.indexOf(tr)).role || guess(tr), p = partFor(K, tr, role), n = count.get(p) || 0; count.set(p, n + 1); return { tr, role, p, n, i: song.tracks.indexOf(tr), more: 0 }; });
+  // (one of THE SINGERS with words to be followed has less of the hall than her seat would give her)
+  const worded = tr => !!M.singerOn(tr) && tr.patterns.some(q => q.notes.some(n => n.w));
+  const back = x => x.sit.wet + (K.hall.trim || 0) - (worded(x.tr) ? WORDS_DRY : 0), count = new Map(), next = song.tracks.map(tr => { const role = at(song.tracks.indexOf(tr)).role || guess(tr), p = partFor(K, tr, role), n = count.get(p) || 0; count.set(p, n + 1); return { tr, role, p, n, i: song.tracks.indexOf(tr), more: 0 }; });
   // the desk's tools for a part: what the song had of them goes as the console comes in, and the console's come in as it goes on.
   // Then how loud the part is with them on, and at a compressor (`dry`)
   const chain = x => {
@@ -231,7 +235,10 @@ function plan(now, song, K, amount, rep, heard, more) {
     // the loudness: what the parts come to together where they stand now, and what has to go into the master for the song to come out right
     if (mx.loudness != null && rep && rep.master && live.length) {
       const sum = 10 * Math.log10(live.reduce((a, x) => a + (x.rep.activity || 0.01) * Math.pow(10, (x.heard + x.up + A) / 10), 0));
-      m.gain = r1(clamp(m0.gain + (into(book, mx.loudness, K.name) - own.whole - sum - m0.gain) * t, -24, 24));
+      // (heard.json was learned with all of the hall on her: what was taken away is made up)
+      const withHall = less => live.reduce((n, x) => n + (x.rep.activity || 0.01) * Math.pow(10, (x.heard + x.up + A) / 10) * (1 + (x.sit ? Math.pow(10, (back(x) + (less || !worded(x.tr) ? 0 : WORDS_DRY)) / 10) : 0)), 0);
+      const lost = 10 * Math.log10(withHall(false) / withHall(true));
+      m.gain = r1(clamp(m0.gain + (into(book, mx.loudness, K.name) - own.whole - sum + lost - m0.gain) * t, -24, 24));
     }
     top0.mix = m;
   }

@@ -14,7 +14,7 @@
   max-width: min(1180px, calc((100vh - 170px) * 1.53));
   margin: 0 auto;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: inset 0 0 68px rgba(54, 44, 30, 0.24);
   background-color: #e4dfd4;
   background-image:
@@ -119,7 +119,7 @@
 .sb-toc {
   position: relative;
   z-index: 2;
-  padding: 22px 26px 24px 48px;
+  padding: 24px 24px 24px 48px;
   font-family: "Bradley Hand", "Noteworthy", "Chalkboard SE", "Segoe Print", Georgia, serif;
   color: #1a1611;
 }
@@ -128,11 +128,11 @@
   align-items: baseline;
   justify-content: space-between;
   border-bottom: 2px solid #2b241c;
-  padding-bottom: 8px;
-  margin-bottom: 14px;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
 }
 .sb-toc-title {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 600;
   letter-spacing: 0.08em;
 }
@@ -149,32 +149,32 @@
 @media (max-width: 1020px) {
   .sb-toc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 600px) { .sb-toc { padding: 18px 14px; } .sb-toc-grid { grid-template-columns: minmax(0, 1fr); } .sb-toc-head { display: block; } .sb-toc-item { min-height: 44px; } }
+@media (max-width: 600px) { .sb-toc { padding: 18px 12px; } .sb-toc-grid { grid-template-columns: minmax(0, 1fr); } .sb-toc-head { display: block; } .sb-toc-item { min-height: var(--tap); } }
 .sb-toc-ch {
   border: 1px dashed rgba(42, 34, 24, 0.45);
   background: rgba(248, 244, 234, 0.45);
-  padding: 8px;
+  padding: 6px;
 }
 .sb-toc-ch-h {
   font-size: 14px;
   font-weight: 600;
   color: #9e2411;
   border-bottom: 1px solid rgba(42, 34, 24, 0.35);
-  padding-bottom: 4px;
+  padding-bottom: 3px;
   margin-bottom: 6px;
 }
 .sb-toc-item {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px;
+  gap: 6px;
   width: 100%;
   text-align: left;
   appearance: none;
   border: 0;
   border-bottom: 1px dotted rgba(42, 34, 24, 0.25);
   background: transparent;
-  padding: 5px 2px;
+  padding: 6px 2px;
   cursor: pointer;
   font-family: inherit;
   font-size: 14px;
@@ -187,8 +187,8 @@
   color: #665c4c;
 }
 .sb-toc-foot {
-  margin-top: 14px;
-  padding: 8px 12px;
+  margin-top: 12px;
+  padding: 6px 12px;
   background: #f6f3ec;
   border: 1px solid #d4ccbc;
   font-size: 14px;

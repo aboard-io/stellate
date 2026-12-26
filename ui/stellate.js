@@ -487,21 +487,26 @@ function kindName(g) { return idiom(g) + ' ' + B.tagOf(g); }
 B.setCast = doc => { listedGenres = null; CAST = doc || null; return !!CAST; };
 B.cast = () => CAST;
 // the genre's vocal style: { style, about, range, op, solo, backing, legacy, speech, patch, sing } (null: no overlay)
+// (a woman's part by name: these presets are THE SINGER)
+const HER_SOUND = /^(Alto|Soprano), sung$/;
 // Which of THE SINGERs a genre's lead is, by its voice and its range (docs/SINGER.md, "The switch"): 'woman', 'man', or ''
 // for speech, a robot, and a voice that growls or creaks, which neither has learned
-/** @param {BandGenreRef} g @param {any} v @returns {'' | 'man' | 'woman'} */
-function singerFor(g, v) {
+/** @param {BandGenreRef} g @param {any} v @param {string} snd its sound: a second voice has its own @returns {'' | 'man' | 'woman'} */
+function singerFor(g, v, snd) {
   const type = v.op?.voiceType ?? 1, M = (typeof window !== 'undefined' && window.S88) || S88, [low, high] = v.range || [48, 69];
+  const says = (/** @type {any} */ (g).flags || []), named = HER_SOUND.test(snd);
+  if (named && snd !== B.soundFor(/** @type {any} */ (g), 3)) return 'woman'; // (whoever sings the lead, and however)
   if (v.keep || type > 3 || v.delivery || (v.sing?.growl || 0) > 25 || (v.sing?.fry || 0) > 40 || !M?.isHis) return '';
-  if ((/** @type {any} */ (g).flags || []).includes('HERS')) return 'woman'; // (a genre that says so)
+  if (says.includes('HIS')) return 'man';   // (a genre that says so, or whose lead is by name a woman's)
+  if (says.includes('HERS') || named) return 'woman';
   return M.isHis(type, Array.from({ length: high - low + 1 }, (_, i) => low + i)) ? 'man' : 'woman';
 }
-B.vocalStyleFor = g => {
+B.vocalStyleFor = (g, snd) => {
   if (!CAST || !CAST.voices || !g) return null;
   const name = g.voice && CAST.voices[g.voice] ? g.voice : B.isChant(g) ? 'CHANT' : (CAST.singerStyles || {})[B.tagOf(g)] || 'LEAD';
   const v = CAST.voices[name] || CAST.voices.LEAD;
   if (!v) return null;
-  return Object.assign({ style: CAST.voices[name] ? name : 'LEAD', by: singerFor(g, v) }, clone(v));
+  return Object.assign({ style: CAST.voices[name] ? name : 'LEAD', by: singerFor(g, v, snd || B.soundFor(/** @type {any} */ (g), 3)) }, clone(v));
 };
 // the sounds a style casts: a solo singer (Lead singer, sung) or a choir; a whisper, a robot, a vocoder or a formant bass is
 // the genre's own choice of instrument and stays as it is
@@ -552,9 +557,11 @@ function castVoice(P, v, m, snd) {
   if (!vops.length) return false;
   // (SUNG may be THE SINGER now, a woman or a man, who sings what one person sang, an alto alone too. A choir keeps the old voice)
   const M = (typeof window !== 'undefined' && window.S88) || S88, group = CAST_CHOIR.test(snd || '') || vops[0].choir > 1;
-  const given = m === 3 && !!v.by && (!group || snd === 'Alto, sung') && !!M?.sungIsHer?.();
+  const given = m === 3 && !!v.by && (!group || snd === 'Alto, sung') && !!M?.sungIsNew?.(v.by === 'man');
   const keys = singKeys(), lead = m === 3, choir = group && !given;
   vops.forEach(o => {
+    // (the alto and the soprano are THE SINGER, who has learned no speech and no growl: those are SUNG's)
+    if (lead && !given && HER_SOUND.test(snd || '')) Object.assign(o, M?.SING_DEFAULTS);
     const op = Object.assign({}, v.op || {});
     if (!lead) delete op.voiceType; // (a choir behind the singer keeps its own voices unless the style says)
     Object.assign(o, op, lead && !choir ? v.solo || {} : v.backing ? (({ range, ...b }) => b)(v.backing) : {});
@@ -576,8 +583,10 @@ B.phrasingOf = voice => { const at = B.PHRASINGS.indexOf((CAST && CAST.phrasing 
 function castTrack(song, t, m, g, gx) {
   const tr = song.tracks[t];
   if (!m || gx.chant || !tr || !tr.patch || !castable(tr.sound)) return;
+  const style = B.vocalStyleFor(g, tr.sound), her = m !== 3 && HER_SOUND.test(tr.sound || '') && tr.patch.ops.find(o => o.type === 'VOICE');
+  if (her) her.phraseAs = B.phrasingOf(style?.style);       // (a second voice phrases as the first does)
   if (m !== 3 && !(m === 2 && CAST_CHOIR.test(/** @type {string} */ (tr.sound)))) return;   // (castable: a sound)
-  castVoice(tr.patch, B.vocalStyleFor(g), m, tr.sound);
+  castVoice(tr.patch, style, m, tr.sound);
 }
 // the guitarist's amp follows the guitar the cast hands them (the amp drives the playing: power chords, CHUGS and PICKS,
 // the amp's chain, a strum): a distorted guitar cast where Stellate had a pluck plays as a distorted guitar
@@ -4670,7 +4679,7 @@ B.moreLike = (song0, o) => {
       const base = T.R.tracks[T.byM[m]], trimD = soundTrim(rt.sound, m) - soundTrim(base.sound, m);
       tr.level = toEnd(base.level * Math.pow(10, trimD / 20)); // (the new instrument at the target's level for it)
       tr.sound = rt.sound;
-    } else if (sings && !voiceOp(rt.patch) && h01(seed, t, 11) < a && castable(tr.sound)) castVoice(tr.patch, B.vocalStyleFor(T.g), m === 3 ? 3 : 2, tr.sound); // (a singer the target has no singer for: its voice cast the target's way, section 27)
+    } else if (sings && !voiceOp(rt.patch) && h01(seed, t, 11) < a && castable(tr.sound)) castVoice(tr.patch, B.vocalStyleFor(T.g, tr.sound), m === 3 ? 3 : 2, tr.sound); // (a singer the target has no singer for: its voice cast the target's way, section 27)
     if (h01(seed, t, 12) < a) { tr.sends = clone(rt.sends); tr.inserts = clone(rt.inserts || []); if (rt.eq) tr.eq = clone(rt.eq); else delete tr.eq; if (!extra) tr.pan = rt.pan; }
     if (h01(seed, t, 13) < a && !extra && tr.sound !== rt.sound) tr.level = Math.round(lerp(tr.level, toEnd(rt.level)) * 10) / 10; // (the member's other tracks keep their balance)
   });

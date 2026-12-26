@@ -122,14 +122,14 @@ try {
     assert.equal(await p.getAttribute(canopy, 'aria-valuenow'), '0');
 
     await p.enter('lab:radiophonic');
-    const input = '.ws-three input[type=range]';
-    const start = await p.locator(input).first().inputValue();
+    const edge = n => p.locator('.ws-three .rg').nth(n).getAttribute('aria-valuenow');
+    const start = await edge(0);
     await pull('.ws-cut [data-grip=begin]', 50, 0, async () => {
-      assert.notEqual(await p.locator(input).first().inputValue(), start);
+      assert.notEqual(await edge(0), start);
     });
     assert.equal(await p.locator('.ws-cut .hw-grip').count(), 6);
     await p.locator('.ws-cut [data-grip=end]').first().press('Home');
-    assert(+await p.locator(input).nth(1).inputValue() > +start);
+    assert(+await edge(1) > +start);
 
     await p.enter('lab:synthbook');
     await p.locator('.bk-notebook').click();

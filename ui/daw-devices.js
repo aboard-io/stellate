@@ -20,8 +20,10 @@ const dots = (k, name, go) => button(k, icon('more', 16), e => go(e.currentTarge
 function main(cards) {
   const of = (id, n) => (cards.find(q => String(q.id).startsWith(id))?.sections[0].list || []).filter(Boolean).slice(0, n);
   const shape = of('shape', 9), model = of('model', 4);
-  // (the shape's are faders, as high as the card: they come first)
-  return [...shape.slice(0, 1), ...shape.slice(1).slice(-1), ...model, ...of('filter', 6 - model.length)];
+  // (attack and release become one line, so there are six: a block as high as it is wide)
+  // (bright and edge are one line too)
+  const filter = of('filter', 6 - model.length), one = filter[1]?.pcFor?.k === 'res';
+  return [...shape.slice(0, 1), ...shape.slice(1).slice(-1), ...model, ...filter.slice(0, one ? 6 : 5 - model.length)];
 }
 function instrument(t) {
   const tr = S().tracks[t], sound = SI.of(tr), all = g.soundCards().filter(q => q.id && !ELSEWHERE.test(q.id));
@@ -42,14 +44,16 @@ function instrument(t) {
   const words = !model && !cube && !wide && sings[0], sung = () => h('div', { class: 'dvsung' }, h('h4', null, words.name), words.sections[0].body());
   const face = model ? model.sections[0].body : cube ? cube.sections[0].body : words ? sung : () => h('div', { class: 'dvface', style: { '--c': color(t) } }, icon(sound.id, 44), h('span', null, sound.name));
   const card = { ...own, id: 'device' + t, most: 9, cls: 'inst', sections: [{ body: face, fits: !model && !cube, w: model ? [3, 4, 6] : cube || words ? [3, 3, 4] : [1, 1, 1], list: wide ? [] : main(all) }] };
-  return wide ? [card, ...all.filter(q => q !== cube && q.id !== 'instrument')] : [card, ...sings.filter(q => q !== words)];
+  // (its microphones are part of it: while they are up, they stand next to it)
+  const mics = all.filter(q => q.id === 'mics');
+  return [card, ...mics, ...(wide ? all.filter(q => q !== cube && q.id !== 'instrument' && q.id !== 'mics') : sings.filter(q => q !== words))];
 }
 
 // ======================================================================= the effects
 /** a place for another effect. slot: that of the effect it goes before, or null for the last */
 function plus(at, slot, full) {
   const k = slot == null ? 'addfx' : 'addfx.' + slot;
-  return { fixed: true, px: 38, w: [1, 1, 1], el: h('div', { class: 'dvplus' }, full ? null : h('button', { type: 'button', class: 'pl-b', 'data-k': k, 'aria-haspopup': 'menu', 'aria-label': msg('districts-add-effect'), title: msg('districts-add-effect'),
+  return { fixed: true, px: full ? 6 : 30, w: [1, 1, 1], el: h('div', { class: 'dvplus' }, full ? null : h('button', { type: 'button', class: 'pl-b', 'data-k': k, 'aria-haspopup': 'menu', 'aria-label': msg('districts-add-effect'), title: msg('districts-add-effect'),
     onclick: e => g.effectMenu(e.currentTarget, at, slot == null ? undefined : (name, group) => {
       const merge = 'fx+' + performance.now(), list = () => (at.t != null ? S().tracks[at.t] : S().groups[at.g]).inserts, to = A.insertFree(list());
       if (g.addEffect(at, name, group, merge) && to !== slot) act('insert.move', { ...at, slot: to, to: slot }, merge);
@@ -100,7 +104,7 @@ function cards() {
 
 /** an effect taken by its name goes with the hand, and is put before or after the ones it passes */
 function drag(box, at) {
-  if (box.classList.contains('phone')) return; // (there they lie one under another, and the menu of each moves it)
+  if (box.matches('.phone, .rows')) return; // (there they lie in rows, and the menu of each moves it)
   const all = [...box.querySelectorAll('[data-slot]')];
   if (all.length < 2) return;
   all.forEach((e, i) => {

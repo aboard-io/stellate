@@ -48,6 +48,8 @@ To give a voice of a sound a cube:
 
 If the voice was a model or a recording, the cube takes its place, and Undo brings it back.
 
+A cube can also stand in a rack, with cables for X, Y and Z. See [Wave Cube](racks.md#wave-cube).
+
 ## Drag through one
 
 The next cells play four chords on the set VOWEL CUBE. Drag inside the cube for X and Y, and drag the rail for Z. The line under the cube is the wave at the point.

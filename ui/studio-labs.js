@@ -139,10 +139,10 @@ const LOSS_PRESETS = [
 // ============================================================================
 // PURE TESTABLE HELPERS
 // ============================================================================
-// a lab's settings as panel knobs (ui/hw-controls.js): [key, label, lowest, highest, where a double-click puts it]
+// a lab's settings (ui/hw-controls.js): [key, label, lowest, highest, where a double-click puts it]
 function knobs(o, list, unit, after) {
-  const box = LK().h('div.hw-bank'), HW = root.S88HwControls;
-  box.innerHTML = list.map(([k, label, min, max, def]) => HW.renderKnobHtml({ label, min, max, value: o[k], def, unit, attrs: { 'data-lab': k } })).join('');
+  const box = LK().h('div.rg-lines'), HW = root.S88HwControls;
+  box.innerHTML = list.map(([k, label, min, max, def]) => HW.settingHtml({ label, min, max, value: o[k], def, unit, attrs: { 'data-lab': k } })).join('');
   HW.bindControls(box, (el, v) => { o[el.getAttribute('data-lab')] = v; if (after) after(); });
   return box;
 }

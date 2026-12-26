@@ -1,6 +1,7 @@
 #include "Tables.h"
 #include "Json.h"
 #include "S88Fft.h"
+#include <algorithm>
 #include <cmath>
 #include <complex>
 #include <cstring>
@@ -250,6 +251,35 @@ WaveSet cubeWaveSet(const std::string& name, const std::string& cat, int pts, co
     w.pending->pcm.assign(pcm.begin(), pcm.begin() + long(size_t(frames) * P));
     w.ensure(); // (here, off the audio thread: a copy of the set then shares what it built)
     return w;
+}
+
+namespace {
+struct Kept { std::string mark; std::shared_ptr<const WaveSet> set; };
+std::mutex keptMutex;
+std::vector<Kept>& keptSets() { static std::vector<Kept> k; return k; } // (the last ones asked for, the newest at the end. The ROM's share its waves)
+constexpr size_t keptMost = 96;
+} // namespace
+
+std::string keepSet(const WaveSet& w) {
+    if (w.frames < 1) return "";
+    w.ensure(); if (!w.ready()) return "";
+    const std::lock_guard<std::mutex> hold(keptMutex); auto& all = keptSets();
+    const auto newest = [&](size_t i) { std::rotate(all.begin() + long(i), all.begin() + long(i) + 1, all.end()); return all.back().mark; };
+    for (size_t i = 0; i < all.size(); ++i) if (all[i].set->mips == w.mips) return newest(i);
+    uint64_t h = 1469598103934665603ull; const auto mix = [&](uint32_t v) { h = (h ^ v) * 1099511628211ull; };
+    for (int a = 0; a < 3; ++a) mix(uint32_t(w.dims[a]));
+    mix(uint32_t(w.pts)); for (float x : *w.mips) { uint32_t v; std::memcpy(&v, &x, sizeof v); mix(v); }
+    std::string mark; for (int i = 60; i >= 0; i -= 4) mark += "0123456789abcdef"[(h >> i) & 15];
+    for (size_t i = 0; i < all.size(); ++i) if (all[i].mark == mark) return newest(i); // (a drawn set, read again from the song)
+    if (all.size() >= keptMost) all.erase(all.begin());
+    all.push_back({ mark, std::make_shared<const WaveSet>(w) });
+    return mark;
+}
+std::shared_ptr<const WaveSet> keptSet(const std::string& mark) {
+    if (mark.empty()) return nullptr;
+    const std::lock_guard<std::mutex> hold(keptMutex);
+    for (const Kept& k : keptSets()) if (k.mark == mark) return k.set;
+    return nullptr;
 }
 
 WaveSet makeWaveSet(const std::string& name, const std::string& cat, const std::vector<std::vector<float>>& frames, const int* dims) {

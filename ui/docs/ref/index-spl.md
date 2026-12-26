@@ -797,6 +797,7 @@ This index lists every function, library function, command and block word of SPL
 - [DRIVE](words-dsp.md#drive), Sound program nodes
 - [driver](lib-euro-shapers.md#driver), The euro-shapers library
 - [driver921a](lib-cabinet.md#driver921a), The cabinet library
+- [drone_lab](lib-classics.md#drone-lab), The classics library
 - [drone.back](cmd-labs.md#drone-back), Lab commands
 - [drone.carry](cmd-labs.md#drone-carry), Lab commands
 - [drone.choose](cmd-labs.md#drone-choose), Lab commands
@@ -881,6 +882,7 @@ This index lists every function, library function, command and block word of SPL
 - [effect_insert](lib-sdk.md#effect-insert), The sdk library
 - [effect_spl](lib-sdk.md#effect-spl), The sdk library
 - [eighths](lib-genres.md#eighths), The genres library
+- [eighty_five](lib-classics.md#eighty-five), The classics library
 - [ELLIPTIC](words-dsp.md#elliptic), Sound program nodes
 - [emptied](lib-beat.md#emptied), The beat library
 - [ENCODE](words-dsp.md#encode), Sound program nodes
@@ -1063,6 +1065,7 @@ This index lists every function, library function, command and block word of SPL
 - [four](lib-songs.md#four), The songs library
 - [fourfades](lib-euro-sound.md#fourfades), The euro-sound library
 - [fourpans](lib-matrix.md#fourpans), The matrix library
+- [fourth_hand](lib-classics.md#fourth-hand), The classics library
 - [fourth.bare](cmd-fourth.md#fourth-bare), Fourth Hand commands
 - [fourth.clear](cmd-fourth.md#fourth-clear), Fourth Hand commands
 - [fourth.keep](cmd-fourth.md#fourth-keep), Fourth Hand commands
@@ -3584,6 +3587,7 @@ This index lists every function, library function, command and block word of SPL
 - [walk_chord](lib-cube-harmony.md#walk-chord), The cube-harmony library
 - [walnut](lib-classics.md#walnut), The classics library
 - [wander](lib-cube-paths.md#wander), The cube-paths library
+- [wave_cube](lib-classics.md#wave-cube), The classics library
 - [wavecloud](lib-euro-sound.md#wavecloud), The euro-sound library
 - [wavecube](lib-widgets.md#wavecube), The widgets library
 - [wavefolder](lib-euro-shapers.md#wavefolder), The euro-shapers library

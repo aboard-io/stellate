@@ -210,6 +210,8 @@ interface S88DocApi {
   /** (SPL, 53) the undo steps since history had `from`, made one */
   collapse(from: number, label: string): void;
   cancelRun(from:number, redo:HistoryEntry[]):void;
+  /** what is made ready for a step that may come: it goes under that step, or back as if it had never been. null: nothing was made */
+  ready(work: () => void): { under(step: HistoryEntry): void; back(): void } | null;
   /** what a hand does until it is let go: kept, or cancelled as if it had never been (ui/kit/hold.js) */
   provisional(): { keep(): void; cancel(): void };
   /** what a room takes only to open, unless it has it: in the song, but no step of undo until a command writes the song */

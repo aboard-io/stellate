@@ -247,19 +247,19 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   const dialKnob = d => window.S88Controls.control({ id: 'dial' + d.name, k: d.name, label: g.nice(d.label), min: 0, max: 100, def: d.rest, value: (draft().dials || {})[d.name] ?? d.rest, format: v => Math.round(v) + '', set: v => { run('design.genre.dial', { name: d.name, value: Math.round(v) }); soon(); }, done: () => g.paint() });
   const knob = (idk, label, min, max, value, def, set, format) => window.S88Controls.control({ id: idk, k: idk, label, min, max, def, value, format, shape: 'slider', set: v => { set(Math.round(v)); soon(); }, done: () => g.paint() });
   const factory = () => M.band.genre(base()) || {};
-  const pickOf = (f, label) => { const c = C.get('design.genre.pick'), opts = c.opts({ s: S() }, { f }), at = c.get({ s: S() }, { f }), word = { mode: v => cap((MODE[v] || v).split(',')[0]), chord: v => ({ PLAIN: msg('compose-chords-plain'), SEVENS: msg('compose-chords-sevenths'), NINE: msg('compose-chords-ninths'), DOM7: msg('compose-chords-bluesy'), JAZZ: msg('compose-chords-jazz') })[v] || v, plan: v => cap(FORMS[v] || v) }[f] || (v => g.nice(v)); return h('label', { class: 'w-field' }, label, select(label, 'p' + f, opts.map((o, i) => [i, word(o.label)]), at, v => { run('design.genre.pick', { f, value: +v }); soon(); g.paint(); })); };
+  const pickOf = (f, label) => { const c = C.get('design.genre.pick'), opts = c.opts({ s: S() }, { f }), at = c.get({ s: S() }, { f }), word = { mode: v => cap((MODE[v] || v).split(',')[0]), chord: v => ({ PLAIN: msg('compose-chords-plain'), SEVENS: msg('compose-chords-sevenths'), NINE: msg('compose-chords-ninths'), DOM7: msg('compose-chords-bluesy'), JAZZ: msg('compose-chords-jazz') })[v] || v, plan: v => cap(FORMS[v] || v) }[f] || (v => g.nice(v)); return h('label', null, h('b', null, label), select(label, 'p' + f, opts.map((o, i) => [i, word(o.label)]), at, v => { run('design.genre.pick', { f, value: +v }); soon(); g.paint(); })); };
   const middle = () => { const d = draft(); if (!d) return h('section', { class: 'rcard w-what' }, h('p', { class: 'rnone' }, msg('compose-choose-a-genre-to-begin'))); const f = factory(), mem = A.band.bandMembers(), names = (d.sounds || []).map(x => String(x).split(':').pop().split(',')[0]), dd = C.get('design.genre.density');
     return h('section', { class: 'rcard w-what', 'aria-label': msg('compose-the-genre') }, h('div', { class: 'w-head' }, h('h3', null, nameOf(own().includes(d.name) ? d.name : base())), h('span', { class: 'w-say' }, [d.place, d.year && Units.year(d.year)].filter(Boolean).join(', '))),
       h('div', { class: 'w-about' }, h('dl', null, says(d).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])), h('div', { class: 'w-pic' }, beatPic(d))),
-      h('div', { class: 'w-dials' }, knob('w-bpm', msg('compose-speed'), 40, 220, d.bpm, f.bpm || d.bpm, v => run('design.genre.num', { f: 'bpm', value: v }), v => Units.bpm(v)), knob('w-density', msg('compose-drum-hits'), 0, 64, dd.get({ s: S() }, {}), 20, v => run('design.genre.density', { value: v }), v => msg('compose-hits-a-bar', { count: Math.round(v) }))),
+      h('div', { class: 'rg-lines fill w-dials' }, knob('w-bpm', msg('compose-speed'), 40, 220, d.bpm, f.bpm || d.bpm, v => run('design.genre.num', { f: 'bpm', value: v }), v => Units.bpm(v)), knob('w-density', msg('compose-drum-hits'), 0, 64, dd.get({ s: S() }, {}), 20, v => run('design.genre.density', { value: v }), v => msg('compose-hits-a-bar', { count: Math.round(v) }))),
       h('div', { class: 'w-two' }, h('div', null, h('h4', null, msg('compose-energy')), h('div', { class: 'w-curves', role: 'group', 'aria-label': msg('compose-energy') }, ENERGY.map((t, v) => { const at = C.get('design.genre.curve').get({ s: S() }, {}) === v; return h('button', { type: 'button', class: 'pl-b' + (at ? ' on' : ''), 'data-k': 'curve' + v, 'aria-pressed': String(at), 'aria-label': t, title: t, onclick: () => { run('design.genre.curve', { value: v }); soon(); g.paint(); } }, curve(v)); }))),
         h('div', null, h('h4', null, msg('compose-length')), choice(msg('compose-length'), [['LOOP', msg('compose-one-part')], ['SHORT', msg('compose-32-bars')], ['FULL', msg('compose-whole-song')]], A.band.bandLength(), v => { run('band.length', { value: v }); soon(); g.paint(); }))),
       h('h4', null, msg('compose-who-plays')), h('div', { class: 'w-who' }, [msg('compose-drums'), msg('compose-bass'), msg('compose-chords'), msg('compose-tune')].map((t, m) => h('button', { type: 'button', class: 'pl-b' + (mem[m] ? ' on' : ''), 'data-k': 'm' + m, 'aria-pressed': String(!!mem[m]), onclick: () => { run('band.member', { m }); soon(); g.paint(); } }, h('b', null, t), h('small', null, names[m] ? g.nice(names[m]) : '')))),
       h('h4', null, msg('compose-the-song-it-writes')), shapeEl(),
       h('div', { class: 'w-foot' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'again', onclick: () => { st.seed = st.seed % 9000 + 1; soon(); say(msg('compose-another-one')); g.paint(); } }, msg('compose-another-take')), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'w-more', 'aria-expanded': String(more), onclick: () => { more = !more; paint(); } }, msg('app-more'), icon(more ? 'back1' : 'fwd', 14)))); };
   const moreEl = () => { const d = draft(), all = window.S88GenreDials.DIALS, mine = Object.keys(d.dials || {}).concat(Object.keys(factory().dials || {})), shown = n => mine.includes(n), by = new Map(); for (const x of Object.values(all)) { if (st.every || shown(x.name)) by.set(x.group, (by.get(x.group) || []).concat(x)); }
-    return h('section', { class: 'rcard w-more', 'aria-label': msg('compose-more-of-the-genre') }, h('h3', null, msg('compose-how-it-is-played'), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'w-every', 'aria-pressed': String(!!st.every), onclick: () => { st.every = !st.every; paint(); } }, msg('compose-every-dial'))), h('div', { class: 'w-fields' }, pickOf('mode', msg('compose-scale')), pickOf('chord', msg('compose-chords')), pickOf('plan', msg('compose-shape'))),
-      h('div', { class: 'w-mods' }, [...by].map(([k, l]) => h('section', { class: 'pc-mod' }, h('h4', null, GROUP[k] || g.nice(k)), h('div', { class: 'kn' }, l.map(x => { const e = dialKnob(x); e.title = x.about; return e; })))), !by.size && h('p', { class: 'w-say' }, msg('compose-this-genre-sets-none-turn-on')))); };
+    return h('section', { class: 'rcard w-more', 'aria-label': msg('compose-more-of-the-genre') }, h('h3', null, msg('compose-how-it-is-played'), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'w-every', 'aria-pressed': String(!!st.every), onclick: () => { st.every = !st.every; paint(); } }, msg('compose-every-dial'))), h('div', { class: 'rg-lines fill w-fields' }, pickOf('mode', msg('compose-scale')), pickOf('chord', msg('compose-chords')), pickOf('plan', msg('compose-shape'))),
+      h('div', { class: 'w-mods' }, [...by].map(([k, l]) => h('section', { class: 'pc-mod' }, h('h4', null, GROUP[k] || g.nice(k)), h('div', { class: 'rg-lines fill' }, l.map(x => { const e = dialKnob(x); e.title = x.about; return e; })))), !by.size && h('p', { class: 'w-say' }, msg('compose-this-genre-sets-none-turn-on')))); };
   const actions = () => { const d = draft(), sound = S().tracks[T()] || {}, isOwn = d && own().includes(d.name), card = (t, about, what, label, picker) => h('div', { class: 'w-act' }, h('b', null, t), picker || h('span', { class: 'w-say' }, about), h('div', { class: 'w-two-b' }, hearBut(what, t), h('button', { type: 'button', class: 'pl-b', 'data-k': 'put-' + what, disabled: busy === 'put', onclick: () => put(what) }, label)));
     return d && h('section', { class: 'rcard w-do', 'aria-label': msg('compose-what-to-do-with-it') }, h('h3', null, msg('compose-write-it')), card(msg('compose-a-new-song'), msg('compose-the-one-shown-here-your-song'), 'song', msg('compose-open-as-the-song')), card(msg('compose-one-part-of-this-song'), '', 'part', msg('compose-write-the-part-again'), partPick()), card(msg('compose-one-sound-of-this-song'), '', 'sound', msg('compose-write-the-sound-again'), soundPick(true)),
       h('h3', null, msg('compose-your-own-genre')), h('p', { class: 'w-say' }, isOwn ? (changed() ? msg('compose-changed-since-you-kept-it') : msg('compose-this-one-is-yours')) : msg('compose-change-the-dials-then-keep-it')), (() => { const go = () => { const n = box.value.trim(); if (!n) return box.focus(); if (M.band.isFactoryGenre(n.toUpperCase())) return say(msg('compose-there-is-a-genre-by-that')); Promise.resolve(run('design.genre.save', { value: n })).then(() => { say(msg('compose-is-kept-under-yours', { name: g.nice(n) })); st.family = 'Yours'; st.words = ''; madeKey = ''; soon(); g.paint(); if (g.browse.again) g.browse.again(); }); }, box = h('input', { class: 'pl-in', 'data-k': 'ownname', maxlength: 24, 'aria-label': msg('compose-its-name'), placeholder: msg('compose-its-name'), value: isOwn ? g.nice(d.name) : '', onkeydown: e => { if (e.key === 'Enter') go(); } }); return h('div', { class: 'w-keep' }, box, h('button', { type: 'button', class: 'pl-b', 'data-k': 'keep', onclick: go }, msg('compose-keep-it'))); })(),
@@ -363,12 +363,17 @@ window.S88Rooms.made.compose = async (el, g, id) => {
       });
       return ctl;
     };
+    /** what it goes between, said at its two ends. (its own words say all of it, for a reader) */
+    const between = (ctl, a, b) => {
+      ctl.append(h('span', { class: 'w-sl-end', 'aria-hidden': 'true' }, a),
+        h('span', { class: 'w-sl-end', 'aria-hidden': 'true' }, b));
+      return ctl;
+    };
     const master = control('sl-pos', msg('compose-slider-position'), sl.position, 0,
       position, 'band.slider', value => ({ value }), v => {
         number.textContent = pct(v);
         board.style.setProperty('--progress', v / 100);
       });
-    master.classList.add('w-sl-master');
     const swap = slideButton('sl-compare', sl.comparing
       ? msg('compose-slider-hear-slid') : msg('compose-slider-hear-orig'),
     () => act('band.sliderCompare', {}), { class: 'pl-b', 'aria-pressed': String(sl.comparing) });
@@ -398,9 +403,10 @@ window.S88Rooms.made.compose = async (el, g, id) => {
       chooser(choose, blend ? sl.blendGenre : sl.genre, blend ? sl.genre : ''));
       return board;
     }
-    if (second) board.append(control('sl-mix', msg('compose-slider-mix-amount'),
-      sl.blendAmount, 50, value => msg('compose-slider-journey', { from: name, to: second, value }),
-      'band.sliderTarget', mix => ({ genre: sl.genre, blend: sl.blendGenre, mix })));
+    if (second) board.append(h('div', { class: 'w-sl-row' }, h('b', null, msg('compose-slider-mix-amount')),
+      between(control('sl-mix', msg('compose-slider-mix-amount'),
+        sl.blendAmount, 50, value => msg('compose-slider-journey', { from: name, to: second, value }),
+        'band.sliderTarget', mix => ({ genre: sl.genre, blend: sl.blendGenre, mix })), name, second)));
     board.append(master);
     // (a sound nobody has named is called Init: its track says more)
     const named = tr => tr.sound || (/^init$/i.test(tr.patch?.name || '') ? '' : tr.patch?.name) || tr.name;
@@ -465,8 +471,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
             : msg('compose-slider-freeze', { label }),
         });
       return h('div', { class: 'w-sl-row' + (held ? ' held' : '') },
-        h('div', { class: 'w-sl-label' }, h('span', null, a), hold, h('span', null, b)),
-        ctl, row.changed && h('p', { class: 'w-sl-why' }, changes[id](row)));
+        hold, between(ctl, a, b), row.changed && h('p', { class: 'w-sl-why' }, changes[id](row)));
     };
     board.append(h('div', { role: 'group', 'aria-label': msg('compose-slider-layers') },
       h('p', { class: 'w-sl-guide' }, msg('compose-slider-guide')), sl.account.map(lane)));

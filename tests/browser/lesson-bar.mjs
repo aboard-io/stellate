@@ -69,7 +69,7 @@ try {
     if (!small) await until(async () => /90 BPM 3\/4/.test(await tempo()), 'the minuet is at 90, in three');
 
     // closed, the bar is the song's again
-    await p.getByRole('button', { name: /^(Close|Back to everything)/ }).filter({ visible: true }).first().click();
+    await p.getByRole('button', { name: /^(Close|Back to the song)/ }).filter({ visible: true }).first().click();
     if (!small) await until(async () => /111 BPM/.test(await tempo()), 'the tempo is the song’s again');
     assert.equal(await key('record').isDisabled(), false);
 

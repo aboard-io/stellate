@@ -1,5 +1,5 @@
 {
- "about": "The classics library holds four whole instruments, each a single module in a rack: a silver bass machine, two keyboards and a semi-modular synthesizer. It also has two short ways to write their notes.",
+ "about": "The classics library holds whole instruments, each a single module in a rack: a silver bass machine, three keyboards, a semi-modular synthesizer and a cube of waves. It also has two short ways to write their notes.",
  "intro": "Each function makes the module and puts the rack on the selected track. It also sets how the keys play: one voice or five, which key wins, and what is kept from one note to the next. The first knobs of each are the ones that lanes, LFOs and MIDI knobs move, as **RACK 1** and on.",
  "guide": [
   "racks",
@@ -102,6 +102,23 @@
     "name": "FIELD CASE"
    },
    "notes": "A cord takes the place of what the jack had behind it"
+  },
+  "wave_cube": {
+   "about": "Makes WAVE CUBE, an instrument that plays one point in a set of waves. The point moves in three directions.",
+   "params": {
+    "waves": "(string) The name of a set of waves, such as \"VOWEL CUBE\"",
+    "at": "(map) The settings to start from, by name, such as `{x: 0.4}`. `x`, `y` and `z` go from 0 to 1. The names are in the table, without `i_`. An empty map leaves every knob as it is"
+   },
+   "example": "use \"classics\"\ntrack.select t=2\nwave_cube(rack(\"CUBE\"), \"VOWEL CUBE\", {x: 0.3, wander: 0.5, round: 8})\nnote.add notes=chords(48, [[0, 14, [0, 7, 15]]])",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:quintet",
+    "cube.wander"
+   ],
+   "panel": {
+    "call": "wave_cube(r, \"VOWEL CUBE\", {})",
+    "name": "WAVE CUBE"
+   }
   },
   "chords": {
    "about": "Writes chords in a short form.",

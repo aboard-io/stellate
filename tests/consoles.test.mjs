@@ -21,6 +21,11 @@ assert(P.wrong({ name: 'x', parts: [{ for: ['LEAD'], wet: { barn: -9 } }] }).len
 { // a seat twice as far is about 6 dB softer direct, and hears more of the room
   const h = Ks.find(k => k.hall).hall, near = P.seat(h, [0, 5]), far = P.seat(h, [0, 10.5]); assert(near.db - far.db > 4 && near.db - far.db < 7); assert(far.wet > near.wet + 3); assert(P.seat(h, [-4, 3.5]).pan < -50); }
 
+{ // a new singer with words has 8 dB less of the hall than her seat gives; humming, or the old voice, has all of it
+  const K = Ks.find(k => k.name === 'Chamber'), wet = (engine, w) => { const s = clone(M.song), t = s.tracks[3]; t.mode = 0; t.sounds = []; t.patch = M.patch({ name: 'Lead singer, sung', ops: [M.op({ type: 'VOICE', engine })] });
+    t.patterns[0].notes = [{ s: 0, n: 64, l: 4, v: 100, ...(w && { w }) }]; return P.plan(s, s, K, 100, null, null, { mics }).ops.find(o => o.path.join() === 'tracks,3,sends').value[0]; };
+  assert(Math.abs(20 * Math.log10(wet(6, 'song') / wet(6)) + 8) < .3); assert.equal(wet(5, 'song'), wet(6)); }
+
 const start = plain(M.song);
 for (const K of Ks) {
   const n = Doc.history.length; await C.exec('mix.console', { value: K.name });

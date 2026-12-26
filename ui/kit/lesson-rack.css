@@ -2,21 +2,21 @@
    (rack-studio.css, kit/rack.css). The knobs are at the right of what the lesson is about: the rack, or the sequencer. */
 .lrk { container: lrk / inline-size; isolation: isolate; min-width: 0; align-self: start; }
 .lrk [hidden] { display: none; }
-.lrk-in { display: grid; grid-template: "find find" "rack knobs" "seq seq" "tools tools" / minmax(0, 1fr) auto; gap: 12px 16px; align-items: start; }
+.lrk-in { display: grid; grid-template: "find find" "rack knobs" "seq seq" "tools tools" / minmax(0, 1fr) auto; gap: 12px 18px; align-items: start; }
 .lrk.is-line .lrk-in { grid-template-areas: "find find" "seq knobs" "rack rack" "tools tools"; }
 
-.lrk-top { grid-area: find; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
-.lrk-find { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; }
+.lrk-top { grid-area: find; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.lrk-find { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; }
 .lrk-find-lbl { font-weight: 600; }
 .lrk-want { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .lrk-want.is-done { color: var(--mut); }
 .lrk-want.is-done .lrk-to { border-color: var(--green); }
-.lrk-to { min-height: 30px; padding: 0 10px; border: 0; border-radius: var(--r); box-shadow: var(--lift); background: var(--up); color: var(--ink); font: 600 12px var(--sans); cursor: pointer; }
+.lrk-to { min-height: 30px; padding: 0 12px; border: 0; border-radius: var(--r); box-shadow: var(--lift); background: var(--up); color: var(--ink); font: 600 12px var(--sans); cursor: pointer; }
 .lrk-to:hover { background: var(--rec); }
 
 .lrk-rackbox { grid-area: rack; min-width: 0; }
 /* (its height is kept whatever it says: the jacks may not move under a hand) */
-.lrk-hand { display: flex; flex: 1 0 100%; align-items: center; gap: 4px 8px; height: 36px; line-height: 1.3; font-size: 13px; color: var(--mut); }
+.lrk-hand { display: flex; flex: 1 0 100%; align-items: center; gap: 6px; height: 36px; line-height: 18px; font-size: 14px; color: var(--mut); }
 .lrk-rack { height: auto; }
 .lrk-rack .rk-view { max-height: max(420px, calc(100vh - 430px)); overscroll-behavior: contain; }
 .lrk-rack .rk-title { box-sizing: border-box; display: grid; place-items: center; cursor: default; touch-action: auto; }
@@ -28,43 +28,41 @@
 @keyframes lrk-found { 0%, 60% { background: rgba(255, 184, 0, 0.55); } 100% { background: transparent; } }
 .is-found { animation: lrk-found 1.2s; }
 
-.lrk-knobs { grid-area: knobs; padding: 10px; background: var(--rec); }
-.lrk-dials { display: grid; grid-template-columns: repeat(2, 88px); gap: 10px 6px; justify-items: center; margin-top: 8px; }
-.is-line .lrk-dials { grid-template-columns: repeat(3, 88px); }
-.lrk-knob { box-sizing: border-box; min-width: 84px; padding: 4px 2px; }
+.lrk-knobs { grid-area: knobs; padding: 12px; background: var(--rec); }
+.lrk-dials { margin-top: 6px; }
 .lrk-knob.is-asked { outline: 3px solid var(--amber); }
 .lrk-knob.is-shown { outline: 3px solid var(--green); }
 
-.lrk-seq { grid-area: seq; display: grid; gap: 10px; min-width: 0; justify-items: start; }
-.lrk-grid { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; width: 100%; }
-.lrk-step { display: grid; gap: 4px; padding: 4px; border-radius: 8px; background: var(--rec); }
+.lrk-seq { grid-area: seq; display: grid; gap: 12px; min-width: 0; justify-items: start; }
+.lrk-grid { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.lrk-step { display: grid; gap: 6px; padding: 3px; border-radius: 6px; background: var(--rec); }
 .lrk-step.is-beat { background: var(--pl-well); }
-.lrk-n { justify-self: center; font: 600 12px/16px var(--sans); color: var(--mut); }
+.lrk-n { justify-self: center; font: 600 12px/18px var(--sans); color: var(--mut); }
 .lrk-step button { min-width: 0; padding: 0; border: 0; border-radius: 6px; background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 12px var(--sans); cursor: pointer; }
-.lrk-step .lrk-note { height: 44px; font-size: 14px; color: var(--mut); }
+.lrk-step .lrk-note { height: var(--tap); font-size: 14px; color: var(--mut); }
 .lrk-step .lrk-note.is-on { background: var(--pl-ink); color: #fff; }
 .lrk-step .lrk-note.is-sel { outline: 3px solid var(--blue); outline-offset: -1px; }
-.lrk-step .lrk-sw { height: 28px; }
+.lrk-step .lrk-sw { height: 30px; }
 .lrk-step .lrk-sw:disabled { color: var(--mut); opacity: 0.55; cursor: default; }
 .lrk-step .lrk-sw[aria-pressed="true"] { background: var(--pl-ink); color: #fff; }
 .lrk-step.is-now { background: var(--pl-ink); }
 .lrk-step.is-now .lrk-n { color: #fff; }
 .lrk-step.is-shown, .lrk-hit.is-shown { outline: 3px solid var(--green); }
 .lrk-pitchbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.lrk-pitch { min-width: 13em; font-size: 13px; }
-.lrk-pitches { display: flex; flex-wrap: wrap; gap: 4px; }
-.lrk-key { min-width: 40px; height: 36px; padding: 0 4px; border: 0; border-radius: 6px; background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
+.lrk-pitch { min-width: 13em; font-size: 14px; }
+.lrk-pitches { display: flex; flex-wrap: wrap; gap: 6px; }
+.lrk-key { min-width: 40px; height: 36px; padding: 0 3px; border: 0; border-radius: 6px; background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 14px var(--sans); cursor: pointer; }
 .lrk-key.is-root { background: #ffe3a6; }
 .lrk-key[aria-pressed="true"] { outline: 3px solid var(--blue); outline-offset: -1px; }
 .lrk-key:disabled { opacity: 0.55; cursor: default; }
 
-.lrk-grid.is-drums { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 4px; }
-.lrk-half { display: grid; grid-template-columns: 44px repeat(8, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.lrk-grid.is-drums { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.lrk-half { display: grid; grid-template-columns: 42px repeat(8, minmax(0, 1fr)); gap: 6px; align-items: center; }
 .lrk-half:nth-child(2) { grid-template-columns: 0 repeat(8, minmax(0, 1fr)); }
 .lrk-half:nth-child(2) .lrk-drum { visibility: hidden; width: 0; overflow: hidden; }
-.lrk-drum { font: 600 13px var(--sans); }
-.lrk-n.is-now { border-radius: 5px; background: var(--pl-ink); color: #fff; justify-self: stretch; text-align: center; }
-.lrk-hit { height: 44px; min-width: 0; padding: 0; border: 0; border-radius: 6px; background: var(--surf); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+.lrk-drum { font: 600 14px var(--sans); }
+.lrk-n.is-now { border-radius: 6px; background: var(--pl-ink); color: #fff; justify-self: stretch; text-align: center; }
+.lrk-hit { height: var(--tap); min-width: 0; padding: 0; border: 0; border-radius: 6px; background: var(--surf); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
 .lrk-hit.is-beat { background: var(--pl-well); }
 .lrk-hit:hover { box-shadow: 0 0 0 1px var(--ink); }
 .lrk-hit.is-asked { box-shadow: inset 0 0 0 3px var(--amber); }
@@ -78,17 +76,16 @@
 @container lrk (max-width: 900px) {
   .lrk-in { grid-template: "find" "rack" "knobs" "seq" "tools" / minmax(0, 1fr); }
   .lrk.is-line .lrk-in { grid-template-areas: "find" "seq" "knobs" "rack" "tools"; }
-  .lrk-dials, .is-line .lrk-dials { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
   .lrk-want.is-big { display: inline-flex; }
   .lrk-find:not(:has(.lrk-want:not(.is-big))):not([hidden]) { display: flex; }
 }
 @container lrk (max-width: 640px) {
-  .lrk-hand { height: 70px; }
+  .lrk-hand { height: 60px; }
   .lrk-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .lrk-grid.is-drums { grid-template-columns: minmax(0, 1fr); }
   .lrk-half, .lrk-half:nth-child(2) { grid-template-columns: 40px repeat(8, minmax(0, 1fr)); }
   .lrk-half:nth-child(2) .lrk-drum { visibility: visible; width: auto; overflow: visible; }
   .lrk-step .lrk-sw { height: 36px; }
-  .lrk-key { height: 44px; min-width: 44px; }
-  .lrk-to { min-height: 40px; }
+  .lrk-key { height: var(--tap); min-width: var(--tap); }
+  .lrk-to { min-height: 42px; }
 }

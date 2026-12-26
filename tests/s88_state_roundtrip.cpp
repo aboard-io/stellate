@@ -5,8 +5,11 @@
 //    loads into a brand-new Studio instance, re-renders, and asserts BIT-IDENTICAL audio (and again for C).
 // 2. Feeds malformed, truncated, out-of-range, and extreme JSON inputs into Studio::setSong() +
 //    Engine::process() and asserts zero crashes, finite bounded output, and healed == 0.
+// 4. The page's own song, whole, which a host saves beside the one that is played (Studio::pageSong).
+// 3. A host saves, and gives a song back, while the page has something in the song that is only heard (Studio::ownSong).
 #include "s88_test_kit.h"
 #include "../src/stellate88/Studio.h"
+#include "../src/stellate88/Audio.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -147,11 +150,126 @@ static void testAdversarialJson(Suite& t) {
     t.ok("all " + std::to_string(ran) + " adversarial JSON inputs handled cleanly");
 }
 
+// ---- what is only heard: a rack that is looked at, a pattern that is tried
+/** a song of so many tracks, the last an AUDIO track with one take on it */
+static Json small(const std::string& name, int tracks, int take) {
+    Json song = Json::parse("{\"v\":4,\"bpm\":120,\"tracks\":[],\"scenes\":[],\"sections\":[]}");
+    song.set("name", name);
+    for (int t = 0; t < tracks; ++t)
+        song.find("tracks")->push(Json::parse("{\"name\":\"KEYS\",\"mode\":0,\"level\":80,\"cur\":0,\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}"));
+    Json audio = Json::parse("{\"name\":\"VOICE\",\"mode\":4,\"level\":80,\"cur\":0,\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}],\"clips\":[]}");
+    Json clip = Json::object();
+    clip.set("media", take); clip.set("at", 0);
+    audio.find("clips")->push(clip);
+    song.find("tracks")->push(audio);
+    return song;
+}
+/** the same with a track more, which is looked at, and another take in the place of its own */
+static Json lookedAt(Json song) {
+    song.find("tracks")->push(Json::parse("{\"name\":\"RACK\",\"mode\":0,\"level\":80,\"cur\":0,\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}"));
+    song.find("tracks")->at(1).find("clips")->at(0).set("media", 9);
+    return song;
+}
+static void run(Studio& st, int blocks) {
+    std::vector<float> L(256), R(256);
+    for (int b = 0; b < blocks; ++b) { st.engine().process(L.data(), R.data(), nullptr, 256, nullptr, 0); st.idle(); }
+}
+static bool told(Studio& st, const char* cmd, Json what) {
+    Json args = Json::array();
+    args.push(std::move(what));
+    bool handled = false;
+    return st.call(cmd, args, handled).num(0) != 0 && handled;
+}
+static int restored(Studio& st) { return Json::parse(st.statusJson(false))["restored"].integer(-1); }
+static size_t notes(const Json& song) { return song["tracks"][0]["patterns"][0]["notes"].size(); }
+
+static void testSaveDuringLook(Suite& t) {
+    Studio st;
+    st.prepare(48000.0, 512);
+    const Json own = small("MINE", 1, 7), looked = lookedAt(own);
+    t.check(st.setSong(own) && st.savedSong()["tracks"].size() == 2, "with nothing looked at, the song is saved as it is");
+    t.check(told(st, "ownSong", own.dump()) && st.setSong(looked), "a rack is looked at");
+    run(st, 4);
+    t.check(st.song()["tracks"].size() == 3 && st.savedSong()["tracks"].size() == 2, "the rack is heard, and is not saved");
+    t.check(mediaOfSong(st.savedSong()).count(7) == 1 && mediaOfSong(st.savedSong()).count(9) == 0, "the takes that are saved are those of the song without it");
+
+    st.setTransport(0, 1, 0, 0);
+    st.command({ Command::Play });
+    run(st, 20);
+    st.command({ Command::LiveNoteOn, 0, 64, 100 });
+    run(st, 40);
+    st.command({ Command::LiveNoteOff, 0, 64, 64 });
+    run(st, 10);
+    t.check(notes(st.song()) == 1 && notes(st.savedSong()) == 1, "a note that is recorded meanwhile is saved");
+    t.check(st.savedSong()["tracks"][0]["patterns"][0].dump() == st.song()["tracks"][0]["patterns"][0].dump(), "as long as it was held");
+    st.command({ Command::Stop });
+    run(st, 2);
+    int level = -1;
+    for (int i = 0; i < numParams && level < 0; ++i) {
+        char id[32], name[32];
+        if (std::string(paramInfo(i, id, name).id) == "t1_level") level = i;
+    }
+    if (t.check(level >= 0, "track 1 has a level")) {
+        st.paramFromHost(level, 33.f);
+        t.check(std::fabs(paramFromJson(st.savedSong(), level) - 33.f) < 1e-3f, "and so is what the host's hand does");
+    }
+    t.check(!told(st, "ownSong", "{\"tracks\":[]}") && st.savedSong()["tracks"].size() == 2, "what is no song is refused");
+    t.check(told(st, "ownSong", Json()) && st.savedSong()["tracks"].size() == 3, "the rack is kept: it is saved");
+
+    t.check(told(st, "ownSong", own.dump()) && told(st, "backToOwn", Json()), "the window is closed on a rack, and another opened");
+    t.check(st.song()["tracks"].size() == 2 && !told(st, "backToOwn", Json()), "the new one begins with the song without it");
+}
+
+static void testLoadDuringLook(Suite& t) {
+    Studio st;
+    st.prepare(48000.0, 512);
+    const Json own = small("MINE", 1, 7), other = small("HOST", 1, 8);
+    t.check(st.setSong(lookedAt(own)) && st.ownSong(own), "a rack is looked at");
+    const int before = restored(st);
+    t.check(!st.restoreSong("not a song") && st.savedSong()["name"].str() == "MINE" && restored(st) == before, "a state that cannot be read changes nothing");
+    t.check(st.restoreSong(other.dump()), "the host gives a song back");
+    run(st, 4);
+    t.check(st.song()["name"].str() == "HOST" && st.savedSong()["name"].str() == "HOST", "it is what is heard, and what is saved next");
+    t.check(st.savedSong()["tracks"].size() == 2, "without the rack");
+    t.check(restored(st) == before + 1, "and the page is told");
+}
+
+static void testPageSong(Suite& t) {
+    Studio st;
+    st.prepare(48000.0, 512);
+    const Json own = small("MINE", 1, 7);
+    const auto page = [&] { bool ok = false; Json j = Json::parse(st.pageSong(), &ok); t.check(ok, "it is JSON"); return j; };
+    const std::string text = R"({"name":"MINE","labs":{"drone":1},"tracks":[{"mode":0,"kindWas":{"AUDIO":{"mode":)" + std::to_string(int(MODE_AUDIO)) + R"(,"clips":[{"media":12}]}}}]})";
+    t.check(st.setSong(own) && page().isNull(), "a page that has said nothing: there is none");
+    t.check(!st.pageSong(text, st.songVersion() - 1) && page().isNull(), "one that has not seen the last notes is refused");
+    t.check(st.pageSong(text, st.songVersion()) && page()["song"].dump() == Json::parse(text).dump() && !page().has("sent"), "the page's song is kept as it is");
+    t.check(st.pageMedia().count(12) == 1 && mediaOfSong(st.savedSong()).count(12) == 0, "with the takes that only it has");
+    const Json was = st.song();
+    int level = -1;
+    for (int i = 0; i < numParams && level < 0; ++i) {
+        char id[32], name[32];
+        if (std::string(paramInfo(i, id, name).id) == "t1_level") level = i;
+    }
+    st.paramFromHost(level, 33.f);
+    t.check(page()["sent"].dump() == was.dump(), "the host moves a level: the song there was before goes with it");
+    // a session, saved and opened again
+    const std::string song = st.savedSong().dump(), kept = st.pageText(), sent = st.pageSent();
+    Studio next;
+    next.prepare(48000.0, 512);
+    t.check(next.restoreSong(song), "the session is opened");
+    next.restorePage(kept, sent);
+    t.check(next.pageSong() == st.pageSong(), "with the page's song, and what it was sent");
+    t.check(next.restoreSong(small("HOST", 1, 8).dump()) && next.pageSong() == "null", "another session, from before: nothing of the last one");
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     Suite suite("s88stateroundtrip");
     suite.add("factory-songs-bit-identical", testFactorySongRoundTrip);
     suite.add("adversarial-json-resilience", testAdversarialJson);
+    suite.add("save-during-a-look", testSaveDuringLook);
+    suite.add("load-during-a-look", testLoadDuringLook);
+    suite.add("the-pages-own-song", testPageSong);
     return suite.run(argc, argv);
 }

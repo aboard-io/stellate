@@ -14,7 +14,7 @@ try {
   await p.evaluate(() => { const M = window.S88, s = JSON.parse(JSON.stringify(M.song)); s.tracks = [M.newTrack(0, { name: 'ONE', mode: 0 }), M.newTrack(1, { name: 'TWO', mode: 0 })]; s.scenes = s.scenes.slice(0, 1).map(x => ({ ...x, pats: [0, 0] })); delete s.sections; window.S88Doc.load(s); }); await p.waitForTimeout(300);
   const now = path => p.evaluate(path => { const s = window.S88.song; return { v: path.reduce((o, k) => o?.[k], s), notes: s.tracks[0].patterns[0].notes.length, steps: window.S88Doc.history.length }; }, path);
 
-  for (const [name, sel, path, dy] of [['a fader of the mixer', '[data-strip=t1] .pl-fd', ['tracks', 1, 'level'], 1], ['the master', '[data-strip=master] .pl-fd', ['master'], 1]]) await check(name, async () => {
+  for (const [name, sel, path, dy] of [['a fader of the mixer', '[data-strip=t1] .rg.up', ['tracks', 1, 'level'], 1], ['the master', '[data-strip=master] .rg.up', ['master'], 1]]) await check(name, async () => {
     const was = await now(path); await p.waitForTimeout(400); const b = await p.locator(sel).first().boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
     await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + 12 * dy, { steps: 3 }); await record(p, 1); await p.mouse.move(x, y + 24 * dy, { steps: 3 }); await record(p, 2); await p.mouse.move(x, y + 36 * dy, { steps: 3 });
     assert.notEqual((await now(path)).v, was.v, 'heard as it turns'); await p.mouse.up(); await p.waitForTimeout(100); const end = await now(path); assert.equal(end.notes, was.notes + 2);

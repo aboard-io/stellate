@@ -18,8 +18,8 @@ const root = /** @type {Any} */ (typeof window !== 'undefined' ? window : global
 const M = () => root.S88, MC = () => root.S88Micro, S = () => root.S88Racks;
 /** a slot is ten nanoseconds a sample: an effect of eight is heavy, and a track runs four (as in UnitFx.h) */
 const HEAVY = 8, MOST = 4, JACKS = 8;
-const FULL = 'This rack has four heavy effects, the most it can run. Take one out, or choose a lighter one';
-const CROWDED = 'The racks of this track have four heavy effects, the most a track can run. Take one out, or choose a lighter one';
+const FULL = 'This rack has four heavy effects, Drone Labs or Fourth Hands, the most it can run. Take one out, or choose a lighter one';
+const CROWDED = 'The racks of this track have four heavy effects, Drone Labs or Fourth Hands, the most a track can run. Take one out, or choose a lighter one';
 /** the shelves of the drawer, in their order, and the colour of the plates on each */
 const KINDS = /** @type {[string, string][]} */ ([
   ['space', '#27406b'], ['echo', '#3a5f73'], ['modulation', '#4d3f7a'], ['drive', '#a8472c'],
@@ -29,6 +29,8 @@ const KINDS = /** @type {[string, string][]} */ ([
 const plateOf = (/** @type {string} */ kind) => (KINDS.find(k => k[0] === kind) || ['', '#1f5c4a'])[1];
 const slug = (/** @type {string} */ s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 const isFx = (/** @type {Any} */ unit) => /^fx:/.test(String(unit || ''));
+/** one that stands once for its track, whatever plays on it: an effect, and a lab (UnitDrone.cpp, UnitFourth.cpp), which is as heavy as one can be */
+const HELD = /^(dronelab|fourthhand)$/, once = (/** @type {Any} */ unit) => isFx(unit) || HELD.test(String(unit || '')) || unit === 'eightyfive'; // (the last is tracks of the engine's, and light: UnitEighty.cpp)
 const slotsOf = (/** @type {number} */ cycles) => Math.ceil(cycles / 30);
 const copy = (/** @type {Any} */ x) => JSON.parse(JSON.stringify(x));
 
@@ -168,6 +170,7 @@ const topOf = (g, n, d) => {
   return top;
 };
 const isHeavy = (/** @type {Any} */ g, /** @type {Any} */ n) => {
+  if (HELD.test(n.unit)) return true;
   const d = ofNode(n); return !!d && slotsOf(d.cost(modeOf(n), topOf(g, n, d))) >= HEAVY;
 };
 /** how many heavy effects graph G has @param {Any} g */
@@ -287,5 +290,5 @@ const defs = song => all(song).map((/** @type {Any} */ d) => ({
   lib: 'euro-effects', fn: 'effect', title: 'EURO ' + d.name, args: [JSON.stringify(d.name)], group: 'EFFECT',
   kind: d.kind, about: sentence(d.about || d.name), heavy: slotsOf(d.cost(0)) >= HEAVY,
 }));
-root.S88RackFx = { KINDS, HEAVY, MOST, FULL, CROWDED, isFx, crowded, of, ofNode, all, add, unit, slot, heavy, isHeavy, modeOf, dials, face, defs, slotsOf };
+root.S88RackFx = { KINDS, HEAVY, MOST, FULL, CROWDED, isFx, once, crowded, of, ofNode, all, add, unit, slot, heavy, isHeavy, modeOf, dials, face, defs, slotsOf };
 })();

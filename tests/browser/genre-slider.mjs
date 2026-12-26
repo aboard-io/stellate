@@ -27,10 +27,10 @@ try {
     // (cur is the pattern a track is playing at this moment: playback moves it, not the slider)
     const song = () => page.evaluate(() => JSON.stringify(S88.song, (k, v) => k === 'cur' ? undefined : v));
     const drag = async (k, fraction) => {
-      const bar = key(k).locator('.way');
+      const bar = key(k).locator('.rg-way');
       const { x, y, width: length, height } = await bar.boundingBox();
       const start = Number(await key(k).getAttribute('aria-valuenow')) / 100;
-      const at = p => x + 17 + p * (length - 34);
+      const at = p => x + p * length;
       await page.mouse.move(at(start), y + height / 2);
       await page.mouse.down();
       await page.mouse.move(at((start + fraction) / 2), y + height / 2, { steps: 4 });
@@ -47,12 +47,12 @@ try {
       const board = document.querySelector('.w-slider');
       const rows = [...board.querySelectorAll('.w-sl-row')];
       const rect = node => node.getBoundingClientRect();
-      const rail = rect(board.querySelector('[data-k=sl-pos] .way'));
+      const rail = rect(board.querySelector('[data-k=sl-pos] .rg-way'));
       return {
         count: rows.length,
         aligned: rows.every(row => {
-          const r = rect(row.querySelector('.way'));
-          return r.left === rail.left && r.width === rail.width;
+          const r = rect(row.querySelector('.rg-way')), top = rect(rows[0].querySelector('.rg-way'));
+          return r.left === top.left && r.right === rail.right;
         }),
         visible: rows.filter(row => rect(row).bottom <= innerHeight).length,
         overflow: [board, board.parentElement, document.documentElement]

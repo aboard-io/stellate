@@ -16,7 +16,7 @@ const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { 
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
 
 /** how wide the heads are, how high the ruler is, and the room after the last bar */
-const MORE = 22, SMALL = 640, HEAD = { big: 304, small: 133 }, RULER = { big: 66, small: 87 }, AFTER = 52;
+const MORE = 24, SMALL = 640, HEAD = { big: 300, small: 138 }, RULER = { big: 66, small: 90 }, AFTER = 54;
 const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big, rulerHigh = box => box.clientWidth < SMALL ? RULER.small : RULER.big;
 /** a shared effect, a group and the master have no colour of their own */
 const INK = '#555a60';
@@ -61,7 +61,7 @@ const key = (cls, k, inside, label, on, go, more) => h('button', { type: 'button
 /** left, right or the middle. It goes out from its middle, so it is not taken for the volume */
 const short = v => { const n = Math.round(v); return !n ? msg('mixer-centre') : msg(n < 0 ? 'mixer-left' : 'mixer-right', { value: Math.abs(n) }); };
 function place(id, name, path, value) {
-  const e = slider({ id, song: path.join('.'), label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, value: value || 0, color: INK, about: msg('track-pan'),
+  const e = slider({ id, song: path.join('.'), label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, mid: true, value: value || 0, color: INK, about: msg('track-pan'),
     format: g.panText, short, set: g.set(path, 'PAN'), done: paint });
   e.classList.add('pan');
   e.title = msg('track-pan');
@@ -72,7 +72,7 @@ const volume = (id, name, path, value, c, def = 80) => slider({ id, song: path.j
 const meter = at => h('i', { class: 'lvl', 'data-m': at, 'aria-hidden': 'true' });
 /** every head is made here, with the same things in the same places */
 function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small }) {
-  const own = e => !e.target.closest('.hb, .pl-sl');
+  const own = e => !e.target.closest('.hb, .rg');
   const el = h('div', { ...at, class: 'head' + cls + (on ? ' on' : '') + (off ? ' off' : ''), style: { '--c': c, '--tint': tint(c) },
     onclick: e => { if (own(e)) choose(); }, ondblclick: e => { if (own(e)) open(); },
   },
@@ -269,8 +269,9 @@ function loopBar(wide, ppb) {
       const x = clamp(barAt(e, strip), 0, bars), least = Math.floor(Math.min(x0, x));
       if (!moved && Math.abs(x - x0) * ppb < 4) return;
       moved = true;
-      if (end === 'from') now = { from: Math.min(Math.round(x), r0.to - 1), to: r0.to };
-      else if (end === 'to') now = { from: r0.from, to: Math.max(Math.round(x), r0.from + 1) };
+      // (an end goes as far as the hand does, wherever on it the hand is)
+      if (end === 'from') now = { from: clamp(Math.round(r0.from + x - x0), 0, r0.to - 1), to: r0.to };
+      else if (end === 'to') now = { from: r0.from, to: clamp(Math.round(r0.to + x - x0), r0.from + 1, bars) };
       else if (mine) { const from = clamp(Math.round(r0.from + x - x0), 0, bars - long); now = { from, to: from + long }; }
       else now = { from: least, to: Math.max(least + 1, Math.ceil(Math.max(x0, x) - 0.1)) };
       bar.classList.add('on');
@@ -290,7 +291,8 @@ function parts(ppb, began, small) {
     while (last + 1 < n && name(last + 1) === name(k)) ++last;
     const wide = long * ppb - (last > k ? 0 : 1), on = U.k === k, menuOf = () => { if (U.k !== k) { U.k = k; paint(); } const el = document.querySelector(`.parts [data-k="sec${k}.menu"]`) || document.querySelector(`.parts [data-k="sec${k}"]`); if (el) { el.focus({ preventScroll: true }); g.secMenu(el, k); } };
     // (on a phone it is under the name, and else beside it: then the name may have to be shorter)
-    const whole = (end(last) - from) * ppb, beside = on && !small && g.fitted(name(k), wide - MORE), more1 = on && (small ? wide >= 24 : more ? wide >= MORE : !!beside);
+    // (it gives way where the name would be one letter: the right button and a second press still open the menu)
+    const whole = (end(last) - from) * ppb, fits = on && !small && g.fitted(name(k), wide - MORE), beside = fits && (fits.length > 1 || fits === g.fitted(name(k), whole)) ? fits : '', more1 = on && (small ? wide >= 24 : more ? wide >= MORE : !!beside);
     const flag = h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (last > k ? ' run' : ''), 'data-k': 'sec' + k, 'aria-pressed': String(U.k === k), title: msg('daw-bars', { part: name(k), value: long }), 'aria-haspopup': on ? 'menu' : null,
       'aria-label': msg('surface-part-said', { name: name(k), index: k + 1, bar: from + 1, count: long }), style: { left: from * ppb + 'px', width: wide + 'px' },
       onclick: e => { if (U.k === k && (!e.detail || touch())) return menuOf(); U.k = k; U.mark = null; if (!g.playing()) g.goBar(from); paint(); }, ondblclick: () => { if (!touch()) C.exec('transport.loopBars', { from, to: from + long }); } }, more ? '' : h('span', null, more1 && !small ? beside : g.fitted(name(k), whole)));
@@ -381,7 +383,7 @@ const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['daw-keys-st
 const BESIDE = 600;
 /** the song in BOX, which it goes by. What it is made of, for the page to put in the box */
 function arrange(box) {
-  const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 70 : 58, began = g.starts();
+  const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 72 : 60, began = g.starts();
   const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6;
   const quick = (k, label, sign, go, off, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-disabled': off == null ? null : String(!!off), onclick: go, ...more }, icon(sign, 18));
   const drop = (k, label, words, go) => h('button', { type: 'button', class: 'pl-b pl-q drop', 'data-k': k, 'aria-label': label, title: label, 'aria-haspopup': 'menu', onclick: go }, words, icon('down', 13));
@@ -427,7 +429,7 @@ function arrange(box) {
     put({ h: 36, row: h('div', { class: 'xrow', style: { height: '36px' } }), head: h('div', { class: 'rh sub' },
       h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `tr${t}.addlane`, onclick: e => g.X.laneMenu(e.currentTarget, t) }, icon('plus', 14), msg('track-add-automation'))) });
   });
-  put({ h: 52, row: h('div', { class: 'xrow', style: { height: '52px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
+  put({ h: 54, row: h('div', { class: 'xrow', style: { height: '54px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
     'aria-haspopup': 'menu', disabled: s.tracks.length >= A.maxTracks(), onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
   for (const q of buses(small)) { const cv = h('canvas', { 'aria-hidden': 'true' }); papers.push(cv); left.append(q); right.append(h('div', { class: 'track bus', 'data-row': q.dataset.bus }, cv)); }
   right.append(h('div', { class: 'head2' }));

@@ -18,7 +18,8 @@ async function make(of, before) {
   const { boot } = createRequire(import.meta.url)(join(root, 'tests/headless.js')), H = boot();
   await H.ready;
   const w = globalThis.window, script = join(root, `ui/spl/songs/${of}.spl`);
-  w.S88.SUNG = before ? w.S88.SING_DEFAULTS.engine : w.S88.SINGER_DEFAULTS.engine;
+  const sung = before ? w.S88.SING_DEFAULTS.engine : w.S88.SINGER_DEFAULTS.engine;
+  w.S88.SUNG = { woman: sung, man: sung };
   const song = existsSync(script);
   if (!song) { // (a song's levels are in its script, and tools/make_songs.js has no engine either)
     const engine = await start({ cards });
