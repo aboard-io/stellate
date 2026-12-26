@@ -323,8 +323,10 @@ function levelAt(x, from, hz, width = 1.5) {
   // the top keys (the last review: 11 to 14 dB more at pp, 8.7 dB over the held note at A7)
   const sum = a => 10 * Math.log10(a.reduce((x, b) => x + 10 ** (b / 10), 0));
   for (const [k, v] of [[84, 33], [89, 33], [100, 80]]) {
-    const r = await modelRelease(k, v, 1), before = r.upRe.map((u, i) => u - r.rise[i]);
-    const re = sum(r.upRe.slice(6)), hi = re - sum(before.slice(6)); // (re: against the whole held note)
+    // (the mean of eight strokes: a player's differ by a dB or two up there)
+    const eight = [];
+    for (let i = 0; i < 8; ++i) { const r = await modelRelease(k, v, 1), before = r.upRe.map((u, j) => u - r.rise[j]), re = sum(r.upRe.slice(6)); eight.push([re, re - sum(before.slice(6))]); } // (re: against the whole held note)
+    const [re, hi] = [0, 1].map(j => eight.reduce((a, b) => a + b[j], 0) / 8);
     console.log(`key up at ${k} v${v}: ${hi.toFixed(1)} dB over 4 kHz against the same before, ${re.toFixed(1)} against the held note`);
     // (a soft top note has next to nothing up there after a second: 35 dB under the note itself is no hiss to hear)
     assert(hi < 3 || re < -35, `key up at ${k} v${v} adds no hiss (${hi.toFixed(1)} dB)`);
@@ -355,7 +357,8 @@ function levelAt(x, from, hz, width = 1.5) {
 {
   // the una corda (CC67): the hammer moves over, two of three strings struck, the felt softer where the strings had
   // not packed it; the unstruck string rings in sympathy, the aftersound longer. Half way lies between
-  const { play, rate } = await modelEngine();
+  // (PLAYER at 0: the same stroke each time, so that the pedal is all that differs)
+  const same = { ...GRAND, player: 0 }, { play: playAs, rate } = await modelEngine(), play = (events, secs, patch = same) => playAs(events, secs, patch);
   const level = (x, a, b) => { let s = 0; const i0 = Math.round(a * rate), i1 = Math.round(b * rate); for (let i = i0; i < i1; ++i) s += x[i] * x[i]; return 10 * Math.log10(s / (i1 - i0)); };
   const at = cc => { let L = 0, C = 0, F = 0; const keys = [48, 60, 72];
     for (const key of keys) {
@@ -371,7 +374,7 @@ function levelAt(x, from, hz, width = 1.5) {
   for (const q of ['C', 'F']) assert((half[q] - off[q]) * (full[q] - half[q]) >= 0, `half way lies between (${q})`);
   assert(half.L > full.L && half.L < off.L + 0.2, 'half way is louder than all the way, and no louder than up (0.2 dB, nothing to hear)');
   // the UNA CORDA switch is the pedal down
-  const sw = { ...GRAND, ops: GRAND.ops.map(o => (o.type === 'PIANO' ? { ...o, wave: 1 } : o)) };
+  const sw = { ...same, ops: GRAND.ops.map(o => (o.type === 'PIANO' ? { ...o, wave: 1 } : o)) };
   const a = play([[0, 'cc', 67, 127], [0.05, 'on', 60, 80]], 0.6), b = play([[0.05, 'on', 60, 80]], 0.6, sw);
   assert(Math.abs(level(a, 0.05, 0.6) - level(b, 0.05, 0.6)) < 0.3, 'the UNA CORDA switch is the pedal down');
 }

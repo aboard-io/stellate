@@ -171,8 +171,6 @@ static float between(const kind::Ctl& c) {
     const float off = std::fabs(12 * s88m::log2(float(c.hz) / 440) + 69 - float(c.note));
     return off > 12 ? 0.f : -2.f * std::clamp((off - .35f) * .8f, 0.f, 1.f);
 }
-// A lip set hard one way or the other is held there: it has no room to wander.
-static float lipped(float y, float by) { return kind::clip(y + by * std::clamp(10 * std::min(y, 1 - y), 0.f, 1.f), 0, 1); }
 // winds and brass: the tongue, stroke by stroke, and the breath
 static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float time) {
     const float k = c.touch, weak = s.turn;
@@ -198,7 +196,7 @@ static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
         c.tilt += .09f * shake; c.air *= dB(.04f * shake);
     }
     c.hz *= s88m::exp2(k * h.cents / 1200);
-    if (!pipe) c.posY = lipped(c.posY, k * .012f * s.place);
+    if (!pipe) c.posY = kind::clip(c.posY + k * .012f * s.place, 0, 1);
     const float firm = pipe ? sure : 1.f;
     c.loose = k * s.hard * firm; c.wet = weak * firm; // (the tongue: harder or softer than the last)
     touch::Dice d(s.dice ^ 0x3C6EF372u);
@@ -330,7 +328,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
         if (c.touch>0 && (o.type==OP_WIND || o.type==OP_BRASS)) blownBy(c,o,g.hit,time);
         if (o.type==OP_WIND || o.type==OP_BRASS) {
             c.pos*=c.air;
-            if (!paired) c.posY=lipped(c.posY,touch*.009f-c.shift*onset*.024f);
+            if (!paired) c.posY=kind::clip(c.posY+touch*.009f-c.shift*onset*.024f,0,1);
             if (!paired || g.connection>0 || c.touch>0)
                 c.tongue=kind::clip(o.cons*.01f*(1-(paired?.18f:.58f)*c.connection)+(paired?0.f:.04f*touch)+(paired?.6f:1.f)*(.10f*c.loose-.06f*std::min(1.5f,c.touch)*c.wet),0,1);
         } else if (o.type==OP_PHYS && ((o.wave>=13 && o.wave<=15) || o.wave==kind::PHYS_MELODICA)) c.pos*=o.wave==14||o.wave==kind::PHYS_MELODICA?c.air:c.supply;
