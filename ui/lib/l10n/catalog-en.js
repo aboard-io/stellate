@@ -5951,6 +5951,7 @@ start-theory-about = Start with two notes. Try thirds, triads, inversions and se
 surface-chapter = Chapter
 surface-in-this-chapter = In this chapter
 surface-it-becomes-the-instrument-of-this = It becomes the instrument of this sound, with what you have
+surface-it-stays-in-the-song = It stays in the song when this is closed
     made in it
 surface-map-bass = Bass
 surface-map-effect = Effect

@@ -713,7 +713,8 @@ const ready = () => loading = loading || (async () => {
   if (!state.data) state.data = await (await fetch('spl/racks.json')).json();
   if (!root.S88Micro) await script('os/core/micro.js');
   if (!root.S88Racks) await script('os/core/racks.js');
-  Doc().listeners.push(why => { Promise.resolve().then(() => refresh(why)); });
+  // (a rack only looked at that leaves the song: its page is being closed)
+  Doc().listeners.push((why, _, __, more) => { if (!more?.look) Promise.resolve().then(() => refresh(why)); });
 })().catch(e => { loading = null; throw e; });
 
 const melodic = t => t && t.mode !== 3 && t.mode !== 4;
@@ -727,6 +728,23 @@ function trackFor(s, taken = []) {
   const now = state.host && state.host.melodicTrack ? state.host.melodicTrack() : 0; return free(now) ? now : s.tracks.findIndex((_, i) => free(i));
 }
 const same = (a, b) => JSON.stringify((a || []).map(n => [n.s, n.n, n.l, n.v])) === JSON.stringify((b || []).map(n => [n.s, n.n, n.l, n.v]));
+/** what rack file IT is built of, BUILT, put on its tracks, as one step */
+function mounted(built, it, { track = null, fresh = false }) {
+  Doc().sync(); const from = Doc().history.length, taken = [], over = [];
+  for (const x of built) {
+    const cur = song(), t = track != null && !taken.length ? track : fresh && !taken.length && state.track >= 0 ? state.track : trackFor(cur, taken);
+    const more = t === cur.tracks.length; if (more) root.S88C.exec('track.add', { mode: 0 });
+    else if (!R().rackAt(cur, t) && !empty(cur.tracks[t])) over.push((t + 1) + ' ' + cur.tracks[t].name);
+    const p = (song().tracks[t].patterns || [])[0], own = p && p.notes && p.notes.length && !same(p.notes, state.notes);
+    if (root.S88C.exec('sound.put', { sound: { built: x, notes: !own }, ...(more ? { name: it.title.toUpperCase().slice(0, 16) } : {}) }, { at: { track: t }, label: it.title.toUpperCase() }) === false) throw new Error('The song holds 64 designs, and has them all');
+    if (!taken.length) { state.track = t; state.notes = clone(x.notes); } taken.push(t);
+  }
+  Doc().collapse(from, it.title.toUpperCase());
+  if (over.length) {
+    const back = Doc().history.length > from ? 'Undo brings' : 'If you change nothing here, closing it brings';
+    state.status = `It plays track ${over.join(' and ')}, with the notes that were there. ${back} back the old sound.`;
+  }
+}
 /** rack file ID built from its script and put on track T (its own choice when none); FRESH: even if a track has it already */
 async function mountRack(id, { track = null, fresh = false } = {}) {
   if (state.busy) return false; state.busy = true;
@@ -739,17 +757,9 @@ async function mountRack(id, { track = null, fresh = false } = {}) {
     if (!fresh && track == null && have >= 0) { state.track = have; return true; }
     const b = await R().run(await fetchText('spl/racks/' + id + '.spl'), { lib });
     if (!b.ok) throw new Error(it.title + ', line ' + b.line + ': ' + b.error);
-    Doc().sync(); const from = Doc().history.length, taken = [], over = [];
-    for (const x of b.built) {
-      const cur = song(), t = track != null && !taken.length ? track : fresh && !taken.length && state.track >= 0 ? state.track : trackFor(cur, taken);
-      const more = t === cur.tracks.length; if (more) root.S88C.exec('track.add', { mode: 0 });
-      else if (!R().rackAt(cur, t) && !empty(cur.tracks[t])) over.push((t + 1) + ' ' + cur.tracks[t].name);
-      const p = (song().tracks[t].patterns || [])[0], own = p && p.notes && p.notes.length && !same(p.notes, state.notes);
-      if (root.S88C.exec('sound.put', { sound: { built: x, notes: !own }, ...(more ? { name: it.title.toUpperCase().slice(0, 16) } : {}) }, { at: { track: t }, label: it.title.toUpperCase() }) === false) throw new Error('The song holds 64 designs, and has them all');
-      if (!taken.length) { state.track = t; state.notes = clone(x.notes); } taken.push(t);
-    }
-    Doc().collapse(from, it.title.toUpperCase());
-    if (over.length) state.status = 'It plays track ' + over.join(' and ') + ', with the notes that were there. Undo brings back the old sound.';
+    // (opened, it is only looked at: ui/os/doc/store.js. Chosen in the page, it is a change like any other)
+    if (fresh || track != null) mounted(b.built, it, { track, fresh });
+    else Doc().look(it.title.toUpperCase(), () => mounted(b.built, it, {}));
     return true;
   } catch (e) { state.status = String(e && e.message || e); state.bad = true; return false; }
   finally { state.busy = false; draw(); if (state.host && state.host.changed) state.host.changed(state.track); }

@@ -304,7 +304,7 @@ function first(box, thing) {
 
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
-  const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null,
+  const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null, from: g.U.t,
     // (what is done with all of the room is beside its name)
     tools: h('span', { class: 'rtools' }) };
   asked = null;
@@ -332,6 +332,13 @@ function roomBody(box, thing) {
     close() {
       mine.gone = true;
       mine.on?.close?.();
+      if (!own) el.contentWindow?.S88RoomHost?.leave();
+      // (a rack that was only looked at goes from the song again, with its track)
+      if (Doc.lookDone()) {
+        A.U.track = g.U.t = Math.min(mine.from, S().tracks.length - 1);
+        // (nothing of it rings on, for the next thing in its place to show)
+        if (!g.playing()) M.allOff();
+      }
       // (it may be closed before it is all there, and its track is taken already)
       if (!mine.on && mine.before != null) mine.took = { was: mine.before, now: g.U.t };
       giveBack(mine);
@@ -492,9 +499,15 @@ function bar() {
   dock.paint();
   $('h1.where').textContent = g.nice(S().name);
   document.title = msg('surface-page-title', { song: g.nice(S().name) });
-  const host = hostNow(), track = S().tracks[g.U.t], now = host && track ? [host.id, g.U.t, track.name, W.S88L10n.lang()].join('|') : '';
+  const host = hostNow(), track = S().tracks[g.U.t], looked = !!room && Doc.looked();
+  const now = looked ? 'look|' + W.S88L10n.lang() : host && track ? [host.id, g.U.t, track.name, W.S88L10n.lang()].join('|') : '';
   if (!room?.tools || room.tools.dataset.is === now) return;
   room.tools.dataset.is = now;
+  // (a rack is in the song only while it is open, until something in it is changed, or it is used)
+  if (looked) {
+    return void room.tools.replaceChildren(h('button', { type: 'button', class: 'pl-b', 'data-k': 'uselook',
+      title: msg('surface-it-stays-in-the-song'), onclick: () => Doc.keep() }, msg('browse-use')));
+  }
   room.tools.replaceChildren(...(now ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'putstudio',
     title: msg('surface-it-becomes-the-instrument-of-this'), onclick: useRoom }, msg('app-use-on', { name: g.nice(track.name) }))] : []));
 }
@@ -597,7 +610,7 @@ const heldPlace = () => { try { return decodeURIComponent(Where.split(location.h
 const ofLibrary = (way, id) => 'map/' + way + '/' + encodeURIComponent(id);
 /** the address of what is in front. A room is a step of the browser's history, so Back leaves it */
 function address() {
-  if (still || waiting || sought || !ready) return;
+  if (still || waiting || sought || arriving || !ready) return;
   const inside = covered(), now = here(), { place } = now, hash = '#' + Where.join(now);
   // (where one is in it is written when that has come to rest)
   if (heldPlace() === decodeURIComponent(place)) { if (inside) pushed ||= !!history.state?.room; return; }
@@ -657,7 +670,7 @@ const cardAt = () => !finder.shut && finder.chosen?.id || '';
 let arriving = 0;
 addEventListener('popstate', () => {
   clearTimeout(arriving);
-  arriving = setTimeout(() => { arriving = 0; }, 1000);
+  arriving = setTimeout(() => { arriving = 0; address(); }, 1000);
 });
 addEventListener('hashchange', () => {
   clearTimeout(arriving);

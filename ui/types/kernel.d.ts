@@ -182,7 +182,7 @@ interface S88DocApi {
   /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
   rules: ((was: Song | null, is: Song, ops?: Op[]) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
-  listeners: ((why: string, applied: Op[], recorded: Op[], more?: { played?: boolean }) => void)[];
+  listeners: ((why: string, applied: Op[], recorded: Op[], more?: { played?: boolean; look?: boolean }) => void)[];
   rules: ((was: any, is: any) => any)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
   load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean }): boolean;
@@ -200,6 +200,14 @@ interface S88DocApi {
   cancelRun(from:number, redo:HistoryEntry[]):void;
   /** what a hand does until it is let go: kept, or cancelled as if it had never been (ui/kit/hold.js) */
   provisional(): { keep(): void; cancel(): void };
+  /** what a room takes only to open: in the song, but no step of undo until a part of it is changed */
+  look<T>(label: string, work: () => T): T;
+  /** the room is closed; true when what it took has gone again, false when it was changed, and is kept as one step */
+  lookDone(): boolean;
+  /** is something only looked at? Kept with nothing changed, it is a step of undo */
+  looked(): boolean; keep(): boolean;
+  /** the song without what is only looked at */
+  own(): Song;
   /** how many songs have been loaded */
   loads: number;
   sync(label?: string): boolean;
