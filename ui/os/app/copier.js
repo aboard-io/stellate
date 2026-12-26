@@ -176,7 +176,7 @@ async function keep(c, a) {
   return false;
 }
 
-A.copier = { table, presets, desk, store, find, factor, heard, sized, test, somewhere: Desk.somewhere, reset() { Desk.stop(); Object.assign(desk, { list: [], on: 0, busy: '', error: '', next: 1 }); turn(); } };
+A.copier = { table, presets, desk, store, find, factor, heard, sized, test, somewhere: Desk.somewhere, reset() { if (heard()) Desk.stop(); Object.assign(desk, { list: [], on: 0, busy: '', error: '', next: 1 }); turn(); } };
 window.S88Doc.listeners.push(why => { if (why === 'load') A.copier.reset(); });
 
 const setError = (c, a) => store.fits(a.key, a.value) ? '' : msg('copier-bad-value');
