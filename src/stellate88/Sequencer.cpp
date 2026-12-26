@@ -502,9 +502,11 @@ void Engine::scheduleStep(int t, long k) {
     if (k >= rt.lookTo) rt.lookTo = 0;
     if (k >= rt.lookPast) rt.lookPast = 0;
     rt.looking = k < rt.lookPast;
+    int step = -1;
     if (const double at = stepPos(t, k); numPending < maxPending && !(k < rt.lookTo && at < rt.lookFrom - 1e-9)) {
         schedule(at, ev::STEP, t, local & 127, 0);
         Pending& e = pend[numPending - 1];
+        step = numPending - 1;
         e.pat = int16_t(plays ? pat : -1); e.local = int16_t(local); e.pass = int32_t(std::min(pass, 1 << 30)); e.before = int32_t(plays ? playsBefore(S, t, mode, k) : 0);
         e.len = float(stepPos(t, k + 1) - at); // (a shaped lane moves through it)
         { // the chord under this step (JUST tunes a choir to its root)
@@ -565,6 +567,15 @@ void Engine::scheduleStep(int t, long k) {
             scheduleNote(t, q, R.bar, i, k0, snd, lsings, from, R.lastFollow);
         }
     }
+    // a lane on the sound itself is what this step's notes are struck with: a player a little early (HUMAN, or as written) has
+    // changed his hand by then, so the step lands with its first note
+    if (step < 0 || !plays) return;
+    const auto& lanes = tr.patterns[size_t(pat)].lanes;
+    if (std::none_of(lanes.begin(), lanes.end(), [](const LaneDef& l) { return l.on && l.dst == LD_DEST && padMutePad(l.dest) < 0; })) return;
+    double first = pend[step].pos;
+    for (int i = step + 1; i < numPending; ++i) if ((pend[i].type & 7) == ev::ON && pend[i].t == t) first = std::min(first, pend[i].pos);
+    pend[step].len += float(pend[step].pos - first);
+    pend[step].pos = first;
 }
 
 // one note of a bar onto the pending queue (the track's, lay -1, or a MANGLE operator's layer): where it falls (swing,
