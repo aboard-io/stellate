@@ -116,10 +116,10 @@ function refuse(o, op, errs) {
 // ======================================================================= a look
 // A room (a rack, a studio) may need a track and a sound before there is anything to see. What it takes to open is a LOOK: it
 // is in the song, so that it is heard, but it is no step of undo, and Doc.own is the song without it. When the room is closed
-// (Doc.settle) the song is as it was. The first step that changes a part of what was taken keeps it: the look goes into the
-// history under that step, and at the end all from there on is one step. Doc.keep keeps it with nothing changed (Use), which is a
-// step itself.
-/** @type {{ entry: HistoryEntry, kept: boolean, used?: boolean, before: HistoryEntry | null } | null} */ let look = null;
+// (Doc.settle) the song is as it was. The first step that changes a part of what was taken keeps it: at the end all from that
+// step on is one step, with the look under it. Doc.keep keeps it with nothing changed (Use), which is a step itself.
+/** first: the step that keeps it. before: the last step there was @type {{ entry: HistoryEntry, first: HistoryEntry | null, before: HistoryEntry | null } | null} */
+let look = null;
 let taking = false;
 /** @param {Op[]} ops @param {Op[]} inv */
 const taken = (ops, inv) => {
@@ -134,20 +134,17 @@ const touches = (was, op) => {
   const n = was.path.length;
   return was.op === 'set' || op.path.length <= n || Number(op.path[n]) >= /** @type {number} */ (was.at);
 };
-const keeps = (/** @type {Op[]} */ ops) => !!look && !look.kept && ops.some(op => look?.entry.ops.some(was => touches(was, op)));
-/** a step of undo, over the look that it keeps @param {HistoryEntry} e */
+/** a step of undo: the first that changes what is only looked at keeps it @param {HistoryEntry} e */
 const record = e => {
-  if (look && keeps(e.ops)) { history.push(look.entry); look.kept = true; }
+  if (look && !look.first && e.ops.some(op => look?.entry.ops.some(was => touches(was, op)))) look.first = e;
   history.push(e);
 };
-/** the steps that kept the look are undone: it is only looked at again */
-const lift = () => { if (look?.kept && !look.used && history[history.length - 1] === look.entry) { history.pop(); look.kept = false; } };
-/** where a run of steps begins that began at FROM: a look that it kept is under it @param {number} from */
-const after = from => from + (look?.kept && history[from] === look.entry ? 1 : 0);
+/** the step E is gone, or is a part of the step NOW @param {HistoryEntry} e @param {HistoryEntry | null} now */
+const gone = (e, now) => { if (look && look.first === e) look.first = now; };
 /** WORK takes what a room needs to open: LABEL is its name if it is kept @template T @param {string} label @param {() => T} work @returns {T} */
 Doc.look = (label, work) => {
   Doc.settle(); Doc.sync(); Doc.seal();
-  look = { entry: { label, ops: [], inv: [], merge: null }, kept: false, before: history[history.length - 1] || null };
+  look = { entry: { label, ops: [], inv: [], merge: null }, first: null, before: history[history.length - 1] || null };
   taking = true;
   let done = false;
   try { const got = work(); Doc.sync(); done = true; return got; }
@@ -157,33 +154,37 @@ Doc.look = (label, work) => {
 Doc.settle = () => {
   if (!look || taking) return false;
   Doc.sync();
-  const { entry, kept, before } = look, own = kept ? null : Doc.own();
+  const { entry, first, before } = look, own = Doc.own();
   // (something else in the song uses it by now, a design say: then it stays)
-  const used = !!own && S.invariants(own).some((/** @type {string} */ e) => !S.invariants(M.song).includes(e));
+  const used = !first && S.invariants(own).some((/** @type {string} */ e) => !S.invariants(M.song).includes(e));
   look = null;
-  if (kept || used) {
-    if (used) history.splice(history.indexOf(/** @type {HistoryEntry} */ (before)) + 1, 0, entry);
-    const at = history.indexOf(entry);
-    if (kept && at >= 0) Doc.collapse(at, entry.label);
-    return false;
-  }
-  if (!entry.ops.length) return false;
+  if (used) history.splice(history.indexOf(/** @type {HistoryEntry} */ (before)) + 1, 0, entry);
+  if (first) under(entry, first);
+  if (first || used || !entry.ops.length) return false;
   replay(entry.inv);
   // (what was undone of it cannot be done again without it)
-  let gone = future.length;
-  while (gone && !future[gone - 1].ops.some(op => entry.ops.some(was => touches(was, op)))) --gone;
-  future.splice(0, gone);
+  let last = future.length;
+  while (last && !future[last - 1].ops.some(op => entry.ops.some(was => touches(was, op)))) --last;
+  future.splice(0, last);
   changed('undo', entry.inv, [], { look: true });
   return true;
 };
+/** the look ENTRY and all from the step FIRST on, one step @param {HistoryEntry} entry @param {HistoryEntry} first */
+function under(entry, first) {
+  const at = history.indexOf(first);
+  if (at < 0) return;
+  Doc.collapse(at, entry.label);
+  if (first === entry) return;
+  const e = history[at];
+  e.ops = entry.ops.concat(e.ops); e.inv = e.inv.concat(entry.inv); e.merge = null;
+}
 /** is there something in the song that is only looked at? */
-Doc.looked = () => !!look && !look.kept && look.entry.ops.length > 0;
+Doc.looked = () => !!look && !look.first && look.entry.ops.length > 0;
 /** it stays, as it is */
 Doc.keep = () => {
-  if (!look || !Doc.looked()) return false;
   Doc.sync();
-  if (!look.kept) { history.push(look.entry); trim(); future.length = 0; }
-  look.kept = look.used = true;
+  if (!look || !Doc.looked()) return false;
+  history.push(look.first = look.entry); trim(); future.length = 0;
   changed('user', [], look.entry.ops);
   return true;
 };
@@ -192,16 +193,16 @@ Doc.own = () => look && Doc.looked() ? O.applyAll(M.song, O.clone(look.entry.inv
 
 /** @param {number} from */
 function takeRun(from) {
-  from = after(from);
   const entries=history.splice(from);
   const ops=entries.flatMap(e=>e.ops), inv=entries.reverse().flatMap(e=>e.inv);
-  return {ops,inv};
+  return {ops,inv,entries};
 }
 // (SPL, 53) the undo steps made since history had `from`, made one (a script's RUN: one step, whatever it ran)
 Doc.collapse = (from, label) => {
-  from = after(from);
   if (history.length - from < 2) { if (history.length > from) history[history.length - 1].label = label; trim(); return; }
-  history.push({ label, ...takeRun(from), merge: null }); trim();
+  const { ops, inv, entries } = takeRun(from), e = { label, ops, inv, merge: null };
+  for (const x of entries) gone(x, e);
+  history.push(e); trim();
 };
 // a run of commands (a script, a console line): the song looked at for changes made in place once before and once
 // after, not before each command (that look walks the whole song: 89% of a script's time). Nested runs count.
@@ -246,8 +247,8 @@ const replay = (ops) => { M.song = O.applyAll(M.song, O.clone(ops)); shadow = O.
 // but keep the redo branch that existed before the first command.
 Doc.cancelRun = (from, redo) => {
   if (from<0 || from>=history.length) return;
-  const {ops,inv}=takeRun(from);
-  lift();
+  const {ops,inv,entries}=takeRun(from);
+  for (const e of entries) gone(e, null);
   replay(inv);
   future.splice(0,future.length,...redo);
   changed('undo',inv,ops);
@@ -280,9 +281,9 @@ Doc.undo = () => {
   Doc.sync();
   if (!Doc.canUndo()) return null;
   // (what was kept in a room that is still open is looked at again)
-  if (look?.used && history[history.length - 1] === look.entry) { look.used = false; lift(); changed('undo'); return look.entry.label; }
+  if (look && history[history.length - 1] === look.entry) { history.pop(); look.first = null; changed('undo'); return look.entry.label; }
   const e = /** @type {HistoryEntry} */ (history.pop());
-  lift();
+  gone(e, null);
   replay(e.inv);
   future.push(e);
   changed('undo', e.inv, e.ops);
@@ -299,7 +300,7 @@ Doc.redo = () => {
   return e.label;
 };
 // (what was done before a room was opened is not undone under it)
-Doc.canUndo = () => history.length > 0 && !(look && !look.kept && history[history.length - 1] === look.before);
+Doc.canUndo = () => history.length > 0 && !(look && !look.first && history[history.length - 1] === look.before);
 Doc.canRedo = () => future.length > 0;
 Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; if (look) look.before = null; };
 // the engine's edits: host automation and the pattern playing (no undo step), recorded notes (one)

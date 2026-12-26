@@ -19,7 +19,8 @@ const seen = p => p.evaluate(async () => {
   await new Promise(done => setTimeout(done, 700));
   const D = S88Doc, kept = await S88KeptSong.get();
   return { song: JSON.stringify(S88.song), undo: D.history.length, redo: D.future.length, can: D.canUndo(), t: S88Surface.page.g.U.t,
-    kept: kept ? kept.tracks.map(t => t.name).join() : '' };
+    // (it is kept every half minute, whatever has been done)
+    kept: !kept || kept.tracks.length === D.own().tracks.length };
 });
 const names = p => p.evaluate(() => S88.song.tracks.map(t => t.name));
 /** the room is there, with what it took: its frame */
