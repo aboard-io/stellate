@@ -210,8 +210,13 @@ void Engine::liveUpTo(int t, int lay, int note, uint64_t at, int rvel, int src) 
         const LiveRt::Out o = L.outs[note][q];
         if (o.own != own) { L.outs[note][kept++] = o; continue; } // (another keyboard's finger on the same key)
         if (o.on > at) {
-            if (numLive < maxLive) { pushLive(o.on + 1, ev::OFF, t, o.n, rvel, 0, lay, own); continue; }
-            for (int i = 0; i < numLive; ++i) if (liveQ[i].own == own && liveQ[i].type == ev::ON && liveQ[i].t == t && liveQ[i].layer == lay && liveQ[i].note == o.n) { liveQ[i] = liveQ[--numLive]; break; } // (no room for its end: it does not start)
+            // still to sound, and its key is up already: it ends by itself, so it has a number of its own. By the key's, its end
+            // would let go the same key pressed again meanwhile
+            LiveEv* down = std::find_if(liveQ, liveQ + numLive, [&](const LiveEv& e) { return e.own == own && e.type == ev::ON && e.t == t && e.layer == lay && e.note == o.n && e.at == o.on; });
+            if (down == liveQ + numLive) continue;
+            if (numLive == maxLive) { *down = liveQ[--numLive]; continue; } // (no room for its end: it does not start)
+            const uint32_t alone = down->own = nextStroke();
+            pushLive(o.on + 1, ev::OFF, t, o.n, rvel, 0, lay, alone);
         } else if (lay < 0) noteOff(t, o.n, rvel, own);
         else noteOffLayer(t, lay, o.n, rvel, own);
     }
@@ -280,7 +285,7 @@ int Engine::liveNoteOn(int t, int n, int vel, int src) {
     if (!even(tr) && onThird((std::round(at) + off / 100.0) * DIV_STEPS[tr.div])) off += (at - std::round(at)) * 100 > off ? 1 : -1;
     const int nn = tr.mode == MODE_DRUMS ? tr.padOf(n) : n;
     RecordEvent e;
-    e.on = true; e.t = t; e.pat = rt.cur; e.s = s; e.n = nn; e.v = vel; e.o = std::clamp(off, -50, 50); e.l = 1;
+    e.on = true; e.t = t; e.pat = rt.cur; e.s = s; e.n = nn; e.v = vel; e.o = std::clamp(off, -50, 50); e.l = 1; e.src = src;
     TrackRt::Rec* r = rt.recOf(keyStroke(src, n));
     if (r == nullptr) r = rt.recOf(0);
     if (r == nullptr) return 0; // (more keys down than hands have)
@@ -304,7 +309,7 @@ void Engine::recordOff(int t, int n, int rvel, int src) {
     const int pat = std::clamp(r->pat, 0, int(tr.patterns.size()) - 1);
     const double now = writtenAt(t, pos16) / DIV_STEPS[tr.div];
     RecordEvent e;
-    e.on = false; e.t = t; e.pat = pat; e.s = r->s; e.n = r->n;
+    e.on = false; e.t = t; e.pat = pat; e.s = r->s; e.n = r->n; e.src = src;
     e.l = std::clamp(int(std::lround(now - r->at)), 1, tr.patterns[size_t(pat)].len);
     e.rv = std::clamp(rvel, 0, 127); // (how the key came up: the note's rv, section 57.7)
     records.push(e);
