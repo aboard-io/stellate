@@ -4,7 +4,7 @@ let genre = {
   name: "SHAABI", group: "ARAB POP",
   about: "Listen for the two low strokes at the head of the bar, close together, and for the accordion that finishes the singer's sentences",
   year: 1975, place: "Cairo", tempo: [100, 122],
-  feel: {swing: 54},
+  feel: {swing: 52},
   key: ["D", "G", "A"], scale: "bayati", tune_scale: "bayati",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,

@@ -1984,7 +1984,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             } else off = int(std::floor((pend[i].pos - p0) * sps));
             if (now) {
                 const Pending& e = pend[i];
-                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd, e.x, e.before };
+                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd, e.x, e.before, e.from };
                 ++nd;
                 pend[i] = pend[--numPending];
             } else ++i;
@@ -2045,6 +2045,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         TrackRt& rt = trk[size_t(std::clamp(int(e.t), 0, numTracks - 1))];
         switch (type) {
         case ev::ON:
+            endBefore(e, due + di, nd - di);
             rt.nextX = e.x;
             if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
             else { trk[size_t(e.t)].nextLen = e.len; noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead); trk[size_t(e.t)].nextLen = 0; }

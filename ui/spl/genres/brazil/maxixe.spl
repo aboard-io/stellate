@@ -2,7 +2,7 @@
 # guitar and a big low horn, and the first tune keeps coming back.
 let genre = {
   name: "MAXIXE", from: "LUNDU", year: 1895, place: "Rio de Janeiro", tempo: [96, 108],
-  feel: {swing: 54},
+  feel: {swing: 52},
   key: ["C", "F", "G"],
   harmony: {
     verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, {chord: 6, as: "7"}, 2, 2, 5, 5, 1, 1]],

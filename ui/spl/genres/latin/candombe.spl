@@ -4,7 +4,7 @@ let genre = {
   name: "CANDOMBE", group: "AFRO-URUGUAYAN",
   about: "Listen for the wood first. When the drums come in the pattern goes quiet, and everybody is still playing to it",
   year: 1956, place: "Montevideo", dated: "common", tempo: [112, 128],
-  feel: {swing: 54, loose: true},
+  feel: {swing: 52, loose: true},
   key: ["A", "D", "G"], scale: "minor", tune_scale: "minor",
   theory: {rhythm: "rhythm/uruguay/candombe", player: "percussion"},
   harmony: {

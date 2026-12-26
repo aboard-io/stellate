@@ -4,7 +4,7 @@ let genre = {
   name: "FUJI", group: "NIGERIAN",
   about: "Listen for how little there is besides drums and a voice, and for how full it is",
   year: 1970, place: "Ibadan", tempo: [124, 140],
-  feel: {swing: 55, loose: true},
+  feel: {swing: 53, loose: true},
   key: ["A", "G", "B"], scale: "minor", tune_scale: "penta minor",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,

@@ -712,6 +712,8 @@ private:
     double swung(double at) const; // a place in sixteenths, with the song's swing
     bool patternFor(int t, long k, int& pat, int& local) const;
     void schedule(double pos, uint8_t type, int t, int note, int vel, int flags = 0);
+    struct Due;
+    void endBefore(const Due& on, Due* next, int count);
     void renderSpan(int i0, int i1);
     // ---- Free-Form linear tracks (Audio & MIDI) running simultaneously alongside session tracks
     FreeFormEngine freeForm;
@@ -821,11 +823,11 @@ private:
     // pat: a STEP's pattern; an ON's sound + 1 (0: the track's). u, ut, lead: a sung note's syllable, the track whose
     // words it is in, its consonants' lead (NoteEv). chord: a STEP's (root | tones << 4)
     // layer: an ON or OFF for a MANGLE operator's layer (-1 the track's own)
-    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; int32_t before = 0; }; // (len: a STEP's length, in sixteenths)
+    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; int32_t before = 0; double from = -1; }; // (len: a STEP's length, in sixteenths; from: where an ON's or an OFF's note was written to start, before the player's looseness)
     static constexpr int maxPending = 4096;
     Pending pend[maxPending];
     int numPending = 0;
-    struct Due { int off; uint8_t type; int8_t t; uint8_t note, vel, flags; double pos; int16_t pat, local; int32_t pass; int16_t u, lead; int8_t ut, layer; uint16_t chord; float len; int seq; int16_t x; int32_t before; }; // (seq: its place as taken, which orders events at one position)
+    struct Due { int off; uint8_t type; int8_t t; uint8_t note, vel, flags; double pos; int16_t pat, local; int32_t pass; int16_t u, lead; int8_t ut, layer; uint16_t chord; float len; int seq; int16_t x; int32_t before; double from; }; // (seq: its place as taken, which orders events at one position)
     Due due[maxPending];
 
     // buffers

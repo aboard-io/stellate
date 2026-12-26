@@ -128,26 +128,27 @@ function stopped(neck, n, hand = 0) {
   return best < 0 ? { string: 0, fret: n - strings[0] } : { string: best, fret: n - strings[best] };
 }
 /** notes held for as long as the string would sound: until it is played again, or the fingers leave it for another chord. An
- * open string has no finger on it, and rings on into a chord that has its note. No note is made shorter but for this. The finger lands on a
- * string a sixteenth before it is played again: two notes that met exactly there would cross as soon as a player is a hair late,
- * and the end of the first would let go of the second, or the second would be a slur and not a pluck.
+ * open string has no finger on it, and rings on into a chord that has its note. The same key again is let go as it is struck. For
+ * another key the finger lands on the string a sixteenth before: two notes that met exactly would cross as soon as a player is a
+ * hair late, and the second be a slur and not a pluck. No note is made shorter but for that.
  * c: {hands: the bars of each hand on the one instrument, sound, N, chord(bar, step): the notes of the chord there, 0..11}
  * The last hand is the fingers'. It sits at the fret, up to the seventh, where the fewest of its notes in a row share a string
  * (a chord played high and all on the top string cannot ring), and that fret is the answer; a thumb stays at the nut */
 function ringing(c) {
   const strings = strung(c.sound), fingers = c.hands[c.hands.length - 1], hand = strings ? seat(strings, fingers) : 0, total = Math.max(...c.hands.map(h => h.length)), all = [], on = new Map();
-  for (const bars of c.hands) bars.forEach((l, b) => (l || []).forEach(x => { const at = stopped(strings, x.n, bars === fingers ? hand : 0), e = { x, t: b * c.N + x.s, ...at }; all.push(e); if (!on.has(at.string)) on.set(at.string, []); on.get(at.string).push(e.t); }));
+  for (const bars of c.hands) bars.forEach((l, b) => (l || []).forEach(x => { const at = stopped(strings, x.n, bars === fingers ? hand : 0), e = { x, t: b * c.N + x.s, ...at }; all.push(e); if (!on.has(at.string)) on.set(at.string, []); on.get(at.string).push(e); }));
   const plays = Array.from({ length: total }, (_, b) => c.hands.some(h => h[b]?.length)), half = c.N / 2;
   for (const { x, t, string, fret } of all) {
     let end = Math.min(total * c.N, t + 2 * c.N);                       // (by two bars there is little left of it)
-    const again = Math.min(...on.get(string).filter(u => u > t));
-    if (again <= end) end = Math.max(t + 1, again - 1);
+    const next = on.get(string).filter(e => e.t > t).sort((a, b) => a.t - b.t || (a.x.n === x.n ? 1 : -1))[0];   // (of two at once, another key)
+    const off = next ? Math.max(t + 1, next.t - (next.x.n === x.n ? 0 : 1)) : Infinity;
+    if (off <= end) end = off;
     const here = c.chord(Math.floor(t / c.N), t % c.N), same = here.join();
     for (let u = (Math.floor(t / half) + 1) * half; u < end; u += half) {
       const b = Math.floor(u / c.N), next = c.chord(b, u % c.N);
       if (!plays[b] || (next.join() !== same && (fret || !next.includes(mod(x.n, 12))))) end = u;   // (a bar's rest is a hand laid on the strings)
     }
-    x.l = Math.max(x.l, end - t); if (t + x.l >= again) x.l = Math.max(1, again - t - 1);
+    x.l = Math.min(Math.max(x.l, end - t), off - t);
   }
   return hand;
 }

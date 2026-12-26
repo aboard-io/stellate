@@ -3,7 +3,7 @@
 let genre = {
   name: "CONTRADANZA", group: "AFRO-CUBAN", year: 1803, place: "Havana", tempo: [88, 104],
   meter: "2/4",
-  feel: {swing: 54, loose: true},
+  feel: {swing: 52, loose: true},
   key: ["D", "G", "C"],
   harmony: {
     verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 5, 1, 5, 1, 4, 5, 1]],

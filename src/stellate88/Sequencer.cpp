@@ -536,6 +536,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         if (S.swingDiv == 8 && std::fabs(std::fabs(off * D) - 0.33) < 0.006) at += written - swung(double(ks) * D) - off * D;
         // (its end swings as the next note's start does, so what was written to last until then does)
         const double lasts = S.swing == 50 ? double(x.len) * D : swung(written + double(x.len) * D) - swung(written);
+        const double start = at;
         int vel = x.v;
         humanizeNote(S, t, k0, lay < 0 ? i : i + 4096 * (lay + 1), D, tr.human, at, vel); // (a layer's own dice)
         // the syllable it sings: its own, or (a choir part singing another track's words) the one sounding there when it
@@ -590,10 +591,34 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         }
         const int before = numPending;
         schedule(at - early, ev::ON, t, x.n, vel, fl); // (a render shows the note on its step)
-        if (numPending > before) { Pending& e = pend[numPending - 1]; e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = singing ? float(lasts) : 0.f; }
+        if (numPending > before) { Pending& e = pend[numPending - 1]; e.from = start; e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = singing ? float(lasts) : 0.f; }
         if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
-        if (!drum && x.len > 0) { const int b2 = numPending; schedule(at + lasts - (warpOn ? 0 : 2 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) pend[numPending - 1].layer = int8_t(lay); }
+        if (!drum && x.len > 0) { const int b2 = numPending; schedule(at + lasts - (warpOn ? 0 : 2 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) { pend[numPending - 1].layer = int8_t(lay); pend[numPending - 1].from = start; } }
     }
+}
+
+// A key struck again is let go first. A player's looseness (or a consonant sung early) can bring a stroke in before the end of
+// the one before it on that key, and that end would stop the new stroke. So the end is taken now: from the events of this
+// block still to come (next, count of them) or from those after it. Only the track's own, on the same layer, and of a note
+// written earlier: two written at one place are one stroke of two, and end when they are told
+void Engine::endBefore(const Due& on, Due* next, int count) {
+    if (on.from < 0) return;
+    if (!sharesKeys(playsOn[on.t], on.layer)) { // (a MONO instrument has its own stack of keys, and so has one player blowing. A section is its players')
+        const int in = playsOn[on.t];
+        int held = 0;
+        for (int i = 0; i < numVoices; ++i) { const Voice& v = voices[size_t(in * numVoices + i)]; held += v.on && v.held && v.layer < 0; }
+        if (cur->song.tracks[size_t(in)].mode != MODE_POLY || held < 2) return;
+    }
+    const auto same = [&](const auto& e, int type) { return (e.type & 7) == type && e.t == on.t && e.layer == on.layer && e.note == on.note; };
+    const auto waits = [&](double from) { // (not yet struck itself: its end stays, or it would never end)
+        for (int i = 0; i < count; ++i) if (same(next[i], ev::ON) && next[i].from == from) return true;
+        for (int i = 0; i < numPending; ++i) if (same(pend[i], ev::ON) && pend[i].from == from) return true;
+        return false;
+    };
+    const auto ends = [&](const auto& e) { return same(e, ev::OFF) && e.from >= 0 && e.from < on.from - 1e-6 && !waits(e.from); };
+    const auto end = [&](int vel) { if (on.layer >= 0) noteOffLayer(on.t, on.layer, on.note, vel); else noteOff(on.t, on.note, vel); };
+    for (int i = 0; i < count; ++i) if (ends(next[i])) { end(next[i].vel); next[i].type = ev::DONE; }
+    for (int i = 0; i < numPending;) if (ends(pend[i])) { end(pend[i].vel); pend[i] = pend[--numPending]; } else ++i;
 }
 
 // a step: the pattern's lanes take their values there (a lane's -1 holds its last); the rest go; a lane on DECAY

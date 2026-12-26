@@ -129,7 +129,7 @@ D('floats', 'TIME', 'A tune that comes late, and lands with the others on the st
     e.was = x.o || 0;
     x.o = e.was + clamp(Math.round(by * (0.5 + hash(c.seed + ' f ' + place(c, b) + ' ' + x.s) % 50 / 100)), 0, Math.max(0, room));
   });
-  // (a note held up to the same key again must be let go before it: its end would let go of the new one)
+  // (a note held up to the same key again is let go before it: in the notes, and in a file for another machine, one key sounds one thing at a time)
   line.forEach(({ x, t }, i) => { const next = line.slice(i + 1).find(q => q.x.n === x.n && q.t > t); if (next && t + x.l >= next.t && (x.o || 0) > (next.x.o || 0)) { if (x.l > 1) x.l = Math.max(1, next.t - t - 1); else x.o = next.x.o || 0; } });
 } });
 D('rubato', 'TIME', 'Phrases that press on and then give the time back', { time(c, v, put) { for (const p of phrases(c)) { const a = v / 100 * (0.8 + hash(c.seed + ' t ' + phraseKey(p)) % 5 / 10); put(p.from, 1 - 0.05 * a); put(p.from + p.n * 0.45, 1 + 0.09 * a); put(p.from + p.n - lastBeat(c), 1 - 0.24 * a); } } });

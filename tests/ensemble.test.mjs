@@ -13,11 +13,12 @@ const ok = s => console.log('ok   ' + s), C = [0, 4, 7], F = [0, 5, 9];
   for (const [k, v] of Object.entries(E.COURSES)) assert.deepEqual(v, engine[k], k + ' is strung and fretted as the engine has it');
   ok('strings and frets are the engine\'s');
 }
-{ // a string rings until just before it is played again, and a stopped one until the chord changes
+{ // a string rings until it is played again, and a stopped one until the chord changes
   const row = l => l.map(([s, n, len = 1, o = 0]) => ({ s, n, l: len, o })), chord = b => (b % 2 ? F : C);
   const play = (bars, sound = 'Steel guitar, model') => { const h = bars.map(row); E.ringing({ hands: [h], sound, N: 16, chord }); return h.map(l => l.map(x => x.l)); };
-  assert.deepEqual(play([[[0, 60, 1, 14], [4, 60]], [[0, 65]]])[0], [3, 12], 'let go a sixteenth before the string is struck again: a late note\'s end would cut the next one off');
-  assert.deepEqual(play([[[0, 60, 8], [4, 60]], []])[0], [3, 12], 'one written too long as well');
+  assert.deepEqual(play([[[0, 60, 1, 14], [4, 60]], [[0, 65]]])[0], [4, 12], 'a key struck again rings until it is');
+  assert.deepEqual(play([[[0, 60, 8], [4, 60]], []])[0], [4, 12], 'and one written too long no further');
+  assert.deepEqual(play([[[0, 40], [4, 41]], []])[0], [3, 12], 'for another key the finger is on the string a sixteenth before: a note still held would make it a slur');
   assert.deepEqual(play([[[8, 64]], [[4, 53]], []])[0], [8], 'an open E is not in F: it stops there');
   assert.deepEqual(play([[[8, 60]], [[4, 53]]], 'Harp, model')[0], [24], 'a harp\'s C is, and rings over the bar line');
   ok('strings ring until they are played again, or the hand moves');
