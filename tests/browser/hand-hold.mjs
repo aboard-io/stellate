@@ -392,6 +392,28 @@ part('once', async () => {
   assert.equal(n.drawn, 1, 'twelve turns between two pictures are drawn once');
   assert.ok(n.went > 0, 'Movement goes along the song');
   assert.ok(n.of && n.kept === n.of, `Movement is not made again: ${n.kept} of ${n.of} kept`);
+
+  // while the hand turns on, Movement is stretched and not made again; at rest it is made for the new width
+  const at = await p.evaluate(async () => {
+    window.S88C.exec('auto.add', { track: 1, param: 'cutoff', points: [{ bar: 2, val: 0.3 }, { bar: 12, val: 0.7 }] });
+    await new Promise(f => setTimeout(f, 400));
+    const v = document.querySelector('.surface'), r = v.getBoundingClientRect(), dot = document.querySelectorAll('.mv .dotp')[1], wide = () => dot.getBoundingClientRect().width;
+    const w0 = wide(), out = { kept: 0, thin: [] };
+    for (let i = 0; i < 6; ++i) {
+      document.querySelector('.surface').dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -5, clientX: r.left + 300, clientY: r.top + 100 }));
+      await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+      out.kept += dot.isConnected;
+      out.thin.push(Math.abs(wide() - w0));
+    }
+    const x = dot.getBoundingClientRect().x;
+    await new Promise(f => setTimeout(f, 500));
+    const now = document.querySelectorAll('.mv .dotp')[1];
+    return { ...out, again: now !== dot, moved: now.getBoundingClientRect().x - x, scale: document.querySelector('.mvslide').style.transform };
+  });
+  assert.equal(at.kept, 6, 'Movement is not made again under a hand that zooms');
+  assert.ok(Math.max(...at.thin) < 0.5, 'its points are not stretched: ' + at.thin);
+  assert.ok(at.again && at.scale.endsWith('scaleX(1)'), 'at rest it is made for its width: ' + at.scale);
+  near(at.moved, 0, 1, 'and stays where it was');
   const took = d => p.locator('.mv').evaluate((e, d) => !e.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ...d })), d);
   await p.evaluate(() => window.S88C.exec('song.zoom', { by: 0 }));
   await p.waitForTimeout(200);

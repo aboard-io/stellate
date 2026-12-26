@@ -316,9 +316,9 @@ const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['daw-keys-st
 function arrange(box) {
   const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 62 : 58, began = g.starts();
   const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6;
-  const quick = (k, label, sign, go, off, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, disabled: !!off, onclick: go, ...more }, icon(sign, 18));
+  const quick = (k, label, sign, go, off, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-disabled': off == null ? null : String(!!off), onclick: go, ...more }, icon(sign, 18));
   const left = h('div', { class: 'left' }, h('div', { class: 'rowtop', style: { height: RULER + 'px' } },
-    quick('rows', msg('track-lanes-over'), 'rows', e => g.X.menu(e.currentTarget), false, { 'aria-haspopup': 'menu' }), h('span', { class: 'sp' }),
+    quick('rows', msg('track-lanes-over'), 'rows', e => g.X.menu(e.currentTarget), null, { 'aria-haspopup': 'menu' }), h('span', { class: 'sp' }),
     quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12)));
   const right = h('div', { class: 'lane', style: { width: wide + AFTER + 'px' } }, ruler(wide, ppb, began, box));
   const put = x => { x.head.style.height = x.h + 'px'; left.append(x.head); right.append(x.row); };

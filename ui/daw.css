@@ -80,6 +80,8 @@ body.pl { background: var(--pl-ground) }
 .tip { position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); background: var(--pl-ink); color: #fff; border-radius: 7px; padding: 2px 8px; font: 600 13px/1.4 "Avenir Next", system-ui, sans-serif; white-space: nowrap; pointer-events: none; z-index: 9 } .ruler .tip { bottom: auto; top: calc(100% + 3px) }
 .curve { position: relative; background: #f7f8f8; border-radius: 8px; cursor: crosshair; box-shadow: 0 0 0 2px #eceeee inset } .curve > span svg { position: absolute; left: 0; top: 0 }
 .pl .dotp { position: absolute; width: 24px; height: 24px; margin-block: -12px 0; margin-inline: -12px 0; border-radius: 50%; cursor: grab; touch-action: none; z-index: 1 } .dotp::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2.5px var(--c), 0 1px 4px rgba(0,0,0,.3) }
+/* (Movement's lines are stretched while the bars are zoomed; their points and their ink are not) */
+.pl .mvslide .dotp { transform: scaleX(var(--thin, 1)) } .mvslide svg path { vector-effect: non-scaling-stroke }
 .vid .wait { margin: 0; padding: 20px 8px; color: var(--pl-soft) }
 .pl .vsc { position: absolute; top: 3px; bottom: 3px; padding: 0; border-radius: 8px; overflow: hidden; background: #24272b; color: #fff } .vsc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover } .vsc span { position: absolute; left: 8px; bottom: 5px; font-weight: 600; font-size: 13px; text-shadow: 0 1px 4px #000, 0 0 2px #000 } .pl .vsc[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--pl-ink) } .vid .grip { top: 16px }
 .stage { flex: none; height: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000 }

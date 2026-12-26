@@ -30,13 +30,14 @@ const say = s => {
   $('.say')?.remove();
   const e = h('div', { class: 'say', role: 'status', onclick: () => e.remove() }, h('span', null, s)), at = [...document.querySelectorAll('.lcd, .bar .hearing')].map(x => x.getBoundingClientRect()).find(r => r.width);
   const base = 15 * Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
-  if (at) Object.assign(e.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px', height: at.height + 'px' });
+  // (the display of a phone has room for the bar and no more)
+  if (at && at.width > 160) Object.assign(e.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px', height: at.height + 'px' });
   else e.classList.add('alone');
   document.body.append(e);
   // (more words are smaller, as far as they can be read; then the display is taller)
   const over = () => e.scrollHeight > e.clientHeight + 1;
   for (let size = base; size >= base * 0.8; --size) { e.style.fontSize = size + 'px'; if (!over()) break; }
-  if (at && over()) Object.assign(e.style, { height: 'auto', minHeight: at.height + 'px' });
+  if (at?.width > 160 && over()) Object.assign(e.style, { height: 'auto', minHeight: at.height + 'px' });
   clearTimeout(sayTimer);
   sayTimer = setTimeout(() => e.remove(), Math.max(2600, String(s).length * 55));
 };
