@@ -43,10 +43,12 @@ const told = () => !!(on && on.plan && on.plan.asks.length && on.frame && on.fra
 function watch(host, { graph, track, lamps, tell }) {
   if (on && on.track !== track) { note = 0; held = []; }
   const els = new Map([...host.querySelectorAll('[data-rkf]')].map(e => [e.dataset.rkf, e])), live = lamps.filter(l => els.has(l.id)), was = on && on.track === track ? on : null;
-  const old = new Map(was ? was.live.map((l, i) => [l.id, was.state[i]]) : []);
+  const old = new Map(was ? was.live.map((l, i) => [l.id, { ...was.state[i], el: was.els[i] }]) : []);
   // (a panel made again while it sounds goes on from where its lamps were)
   on = { host, graph, track, live, tell, els: live.map(l => els.get(l.id)), read: null, plan: null, made: null, frame: null, serial: -1, last: 0,
     state: live.map(l => ({ v: 0, shown: 0, lit: '', until: 0, ...(old.has(l.id) ? { v: old.get(l.id).v, until: old.get(l.id).until } : {}) })) };
+  // (one that was not made again shows what it did)
+  live.forEach((l, i) => { const w = old.get(l.id); if (w && w.el === on.els[i]) Object.assign(on.state[i], { shown: w.shown, lit: w.lit }); });
   live.forEach((l, i) => { if (on.state[i].v) show(l, on.els[i], on.state[i], on.state[i].v, false); });
   hear(); if (tell) tell(held); ask(); rack.live(); if (note) run();
 }

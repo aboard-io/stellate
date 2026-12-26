@@ -138,10 +138,10 @@ const pause = () => { for (const q of on) if (q.pause) q.pause(); };
 root.document?.addEventListener('visibilitychange', () => {
   if (root.document.hidden) pause();
 });
-/** the panels in EL, all of them: FACES, on TRACK */
+/** the panels in EL, all of them: FACES, on TRACK. One that has its hands already keeps them */
 function bind(el, faces, track) {
-  pause(); root.cancelAnimationFrame(frame);
-  on = [].concat(faces).flatMap(face => { const box = el.querySelector(`.cl-face[data-rk-module="${root.CSS.escape(face.name)}"]`); return box ? [one(box, face, track)] : []; });
+  const had = new Map(on.map(q => [q.box, q])); pause(); root.cancelAnimationFrame(frame);
+  on = [].concat(faces).flatMap(face => { const box = el.querySelector(`.cl-face[data-rk-module="${root.CSS.escape(face.name)}"]`); return box ? [had.get(box) || one(box, face, track)] : []; });
   if (!on.length) return;
   const run = () => {
     on = on.filter(q => { if (!q.box.isConnected && q.pause) q.pause(); return q.box.isConnected; }); if (!on.length) return;
