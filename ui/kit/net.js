@@ -90,7 +90,7 @@ const art = (n, z) => { const e = h('span.k-ico', { 'aria-hidden': 'true' }); if
 /** a number with its own range, in its own unit */
 function slide(el, i, now, set, extra) {
   const log = i.curve === 'log' && i.lo > 0, HW = root.S88HwControls, round = v => (Math.abs(v) < (i.hi - i.lo) / 4000 ? 0 : +v.toPrecision(5));
-  const r = root.S88Controls.control({
+  const r = root.S88Controls.control({ up: false,
     id: 'v' + i.name, k: i.name, label: nice(i.name), about: i.tip, value: now, min: i.lo, max: i.hi, step: log ? 1e-6 : (i.hi - i.lo) / 1000, def: i.def, mid: i.lo < 0 && i.hi > 0 ? 0 : undefined, disabled: st(el).fixed,
     curve: log && { to: u => HW.valueAt(u, i.lo, i.hi, 'log'), from: v => HW.normFor(v, i.lo, i.hi, 'log') },
     format: v => said(round(v), i), set: v => { set(round(v)); push(el, false); }, done: () => push(el, true),
