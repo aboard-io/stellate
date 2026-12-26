@@ -13,6 +13,7 @@
 //   start(g)                          with the page's helpers
 //   lfo(t, pad, i)                    { phase, value } now
 //   each(el, go)                      go(now) every frame while EL is in sight
+//   light(src)                        what a source moves is lit
 //   cube(at), cubeFar(at)             where the wave cube of a layer is read, and how far each of its ways can be taken
 (function () {
 'use strict';
@@ -40,7 +41,8 @@ function between(now, read) {
   const f = a ? clamp((now - newer.at) / clamp(newer.at - older.at, 16, 100), 0, 1) : 1;
   return { a: a || b, b, f, gap: a ? newer.at - older.at : 0 };
 }
-const RANDOM = new Set([6, 7, 12]), HISTORY = 32;
+// (chance has no shape of its own: what it gave last is kept, so many times a turn, to be drawn)
+const RANDOM = new Set([6, 7, 12]), HISTORY = 24, OFTEN = 8;
 /** by sound, "t.pad": what each LFO does now */
 const sounds = new Map();
 const lfoOf = (p, i) => p?.lfo?.[i] || M.DEFAULTS.lfo;
@@ -60,7 +62,7 @@ function shape(l, p, held) {
 function sound(t, pad, now) {
   const key = t + '.' + pad, p = V.sound({ t, pad });
   let s = sounds.get(key);
-  if (!s) sounds.set(key, s = { at: now, l: [0, 1, 2, 3].map(() => ({ phase: 0, value: 0, held: [0.4, -0.5], past: new Float32Array(HISTORY).fill(NaN) })) });
+  if (!s) sounds.set(key, s = { at: now, l: [0, 1, 2, 3].map(() => ({ phase: 0, value: 0, held: [0.4, -0.5], past: new Array(HISTORY).fill(0), step: 0 })) });
   if (s.at === now && s.made) return s.l;
   const dt = clamp(now - s.at, 0, 200) / 1000, told = pad < 0 && between(now, st => alive(st, t) && st.lfoNow?.[t]);
   s.at = now; s.made = true;
@@ -80,7 +82,9 @@ function sound(t, pad, now) {
       const y = shape(l, x.phase, x.held);
       x.value = (l.uni ? (y + 1) / 2 : y) * (l.depth ?? 100) / 100;
     }
-    if (RANDOM.has(l.shape)) x.past[Math.min(HISTORY - 1, Math.floor(x.phase * HISTORY))] = x.value;
+    if (!RANDOM.has(l.shape) || Math.floor(x.phase * OFTEN) === x.step) return;
+    x.step = Math.floor(x.phase * OFTEN);
+    x.past.shift(); x.past.push(x.value);
   });
   return s.l;
 }
@@ -266,6 +270,8 @@ W.S88ModLive = {
   get still() { return still.matches; },
   lfo: (t, pad, i, now) => sound(t, pad, now)[i],
   each(e, go) { each.set(e, go); io.observe(e); wake(); },
+  /** what a source of the chosen sound moves is lit, or nothing is */
+  light(src) { for (const m of marks) m.e.classList.toggle('mvlit', src != null && !!m.m && m.m.to.t === g.U.t && m.m.routes.some(r => r.src === src)); },
   /** what is marked now, for a test: [{ e, id }] */
   get marks() { return marks.map(m => ({ e: m.e, id: m.m?.to.id })); },
   cube(at) {

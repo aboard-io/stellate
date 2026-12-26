@@ -27,7 +27,7 @@ function wave(l) {
 function chip(src) {
   const i = V.lfo(src), svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle');
   svg.setAttribute('viewBox', `0 0 ${WIDE} ${HIGH}`); svg.setAttribute('aria-hidden', 'true');
-  dot.setAttribute('r', '3');
+  dot.setAttribute('r', '3');  dot.style.display = 'none';
   svg.append(path);
   if (i >= 0) svg.append(dot); else path.setAttribute('d', SIGNS[src] || '');
   const name = h('span'), count = h('small', { 'aria-hidden': 'true' });
@@ -39,6 +39,8 @@ function chip(src) {
   // (what a hand presses is heard as it goes up; this is Space, and a screen reader)
   e.addEventListener('click', ev => { if (!ev.detail && !off()) open(); });
   e.addEventListener('contextmenu', ev => { ev.preventDefault(); ev.stopPropagation(); if (!off()) open(); });
+  // (what it moves is lit while the hand or the keys are on it)
+  for (const [on, off] of [['pointerenter', 'pointerleave'], ['focus', 'blur']]) { e.addEventListener(on, () => L.light(src)); e.addEventListener(off, () => L.light(null)); }
   let key = '', drawn = '';
   const me = { e, src, show() {
     const { t, pad, tr } = whose(), p = V.sound({ t, pad }), l = p?.lfo?.[i] || M.DEFAULTS.lfo, none = !p || tr.mode === 4;
@@ -57,11 +59,13 @@ function chip(src) {
   } };
   if (i >= 0) L.each(e, now => {
     const { t, pad } = whose(), l = V.sound({ t, pad })?.lfo?.[i] || M.DEFAULTS.lfo;
-    if (now == null) { dot.setAttribute('transform', 'translate(-9 0)'); return; }
-    const x = L.lfo(t, pad, i, now), at = Math.floor(x.phase * 32);
-    // (a random one has no shape of its own: what it has thrown is what is drawn)
-    if (L.RANDOM.has(l.shape) && at !== drawn) { drawn = at; let v = 0; path.setAttribute('d', line(Array.from(x.past, q => (v = Number.isNaN(q) ? v : q)))); }
-    dot.setAttribute('transform', `translate(${(1 + x.phase * (WIDE - 2)).toFixed(1)} ${(HIGH / 2 - x.value * (HIGH / 2 - 2)).toFixed(1)})`);
+    // (nothing runs: there is no place on the wave to show)
+    dot.style.display = now == null ? 'none' : '';
+    if (now == null) return;
+    const x = L.lfo(t, pad, i, now), chance = L.RANDOM.has(l.shape);
+    // (chance has no shape of its own: its line is what it has given, up to now)
+    if (chance && x.step !== drawn) { drawn = x.step; path.setAttribute('d', line(x.past)); }
+    dot.setAttribute('transform', `translate(${(1 + (chance ? 1 : x.phase) * (WIDE - 2)).toFixed(1)} ${(HIGH / 2 - x.value * (HIGH / 2 - 2)).toFixed(1)})`);
   });
   chips.add(me);
   me.show();
@@ -81,11 +85,13 @@ function bar() {
   // (a phone has one, with the wave of the first LFO that moves something)
   const one = h('button', { type: 'button', class: 'mvchip one', 'data-k': 'movers.all', 'aria-haspopup': 'menu', onclick: e => sheet(e.currentTarget, true) }, h('span'));
   const mini = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle');
-  mini.setAttribute('viewBox', `0 0 ${WIDE} ${HIGH}`); mini.setAttribute('aria-hidden', 'true'); dot.setAttribute('r', '3'); mini.append(path, dot); one.prepend(mini);
+  mini.setAttribute('viewBox', `0 0 ${WIDE} ${HIGH}`); mini.setAttribute('aria-hidden', 'true'); dot.setAttribute('r', '3'); dot.style.display = 'none'; mini.append(path, dot); one.prepend(mini);
   const first = () => { const { t, pad } = whose(), p = V.sound({ t, pad }), i = V.LFOS.findIndex(src => (p?.mod || []).some(r => r && r.src === src && r.amt)); return { t, pad, i: Math.max(0, i), l: p?.lfo?.[Math.max(0, i)] || M.DEFAULTS.lfo }; };
   let key = '';
   L.each(one, now => {
-    if (now == null) { dot.setAttribute('transform', 'translate(-9 0)'); return; }
+    // (nothing runs: there is no place on the wave to show)
+    dot.style.display = now == null ? 'none' : '';
+    if (now == null) return;
     const { t, pad, i } = first(), x = L.lfo(t, pad, i, now);
     dot.setAttribute('transform', `translate(${(1 + x.phase * (WIDE - 2)).toFixed(1)} ${(HIGH / 2 - x.value * (HIGH / 2 - 2)).toFixed(1)})`);
   });
@@ -94,7 +100,7 @@ function bar() {
     if (now === key) return;
     key = now;
     path.setAttribute('d', wave(l));
-    one.lastChild.textContent = msg('mod-lfo');
+    one.lastChild.textContent = msg('mod-lfos');
     more.lastChild.textContent = msg('mod-more');
     for (const e of [one, more]) { e.setAttribute('aria-label', msg('mod-chips')); e.title = msg('mod-chips'); }
   } });

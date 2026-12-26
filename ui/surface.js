@@ -395,8 +395,9 @@ function unlook(room) {
 /** the track that was chosen before a room took one of its own */
 function giveBack({ took }) { if (took && g.U.t === took.now && took.was < S().tracks.length) A.U.track = g.U.t = took.was; }
 async function fill(mine, el, e) {
-  // (a room goes by its size, so it is made once it has one)
-  await new Promise(requestAnimationFrame);
+  // (a room goes by its size, so it is made once it has one: at once where it can be, or an empty page would be seen between)
+  await null;
+  if (!el.clientWidth) await new Promise(requestAnimationFrame);
   if (mine.gone) return;
   let on;
   if (mine.own.key === 'manual') on = await chapter(mine.id, el, e.at || e.view);

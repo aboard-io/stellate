@@ -35,7 +35,7 @@
 .mvsheet h4 { margin: 6px 6px 9px; font-size: 14px; font-weight: 700 } .mvsheet p { margin: 9px 6px 6px; font-size: 14px; line-height: 1.35; color: var(--pl-soft) }
 .mvset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 6px }
 .pl-pop .mvset .mvchip { justify-content: flex-start; width: 100%; height: var(--tap, 42px); padding: 0 9px; text-align: start }
-.mvset .mvchip span { flex: 1; overflow: hidden; text-overflow: ellipsis }
+.pl .mvset .mvchip span { flex: 1; white-space: normal; line-height: 1.15 }
 
 /* ---- what is carried */
 .mvtag { position: fixed; z-index: 2147483000; left: 0; top: 0; display: flex; align-items: center; gap: 6px; box-sizing: border-box; max-width: calc(100vw - 12px); min-height: 30px; padding: 6px 12px; border-radius: 6px; background: #1c1e21; color: #fff; font: 600 14px/1.3 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; box-shadow: 0 3px 12px rgba(24,30,34,.35); pointer-events: none }
@@ -45,7 +45,7 @@
 .mvtag.no b { color: #ffc9b3 }
 .mvcarry, .mvcarry * { cursor: grabbing !important }
 /* what can take it has a broken line round it; what cannot goes back */
-.mvcarry [data-mv=yes] { outline: 2px dashed var(--moves, #0b7fc4) !important; outline-offset: 1px; --moves: #0b7fc4 }
+.mvcarry [data-mv=yes] { outline: 1.5px dashed rgba(11,127,196,.62) !important; outline-offset: 0 }
 .mvcarry [data-mv=other] { opacity: .55 }
 .mvcarry [data-mv=no] { opacity: .28 }
 .mvcarry .rg-shape i[data-mv=yes] { outline-offset: 3px; border-radius: 50% }
@@ -57,20 +57,23 @@
 .mvways { position: fixed; z-index: 2147482999; pointer-events: none; font: 700 12px/1.2 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
 .mvways span { position: absolute; display: grid; place-items: center; box-sizing: border-box; border-radius: 6px; background: rgba(255,255,255,.94); box-shadow: 0 0 0 1px #0b7fc4, 0 2px 8px rgba(24,30,34,.2); color: #0b5f94; white-space: nowrap }
 .mvways span.on { background: #0b7fc4; color: #fff }
+/* (which way is which: a line each way through the handle) */
+.mvways.cross::before, .mvways.cross::after { content: ""; position: absolute; background: #0b7fc4 } .mvways.cross::before { left: calc(50% - 24px); right: auto; width: 48px; top: calc(50% - 1px); height: 2px } .mvways.cross::after { top: calc(50% - 24px); height: 48px; left: calc(50% - 1px); width: 2px }
 .mvways.cross span { height: 24px; padding: 0 9px } .mvways.cross [data-way=x] { left: calc(50% + 21px); top: calc(50% - 12px) } .mvways.cross [data-way=y] { left: 50%; top: calc(50% + 21px); transform: translateX(-50%) }
-.mvways.sides { display: grid; grid: auto / 1fr 1fr; gap: 6px; padding: 6px; box-sizing: border-box } .mvways.sides:has([data-way=z]) { grid-template-rows: 1fr 2fr }
-.mvways.sides span { position: static; place-items: end start; padding: 6px 12px; font-size: 24px; background: rgba(255,255,255,.3); box-shadow: inset 0 0 0 1px #0b7fc4 } .mvways.sides [data-way=x] { place-items: end; grid-column: 2 } .mvways.sides [data-way=y] { grid-column: 1 } .mvways.sides [data-way=z] { grid-column: 1 / -1; place-items: start center }
-.mvways.sides span.on { background: rgba(11,127,196,.28); box-shadow: inset 0 0 0 3px #0b7fc4; color: #0b5f94 }
+.mvways.sides { display: grid; grid: auto / 1fr 1fr; padding: 3px; box-sizing: border-box } .mvways.sides:has([data-way=z]) { grid-template-rows: 1fr 2fr }
+.mvways.sides span { position: static; place-items: end start; padding: 6px 12px; font-size: 18px; background: none; box-shadow: none; border-radius: 3px } .mvways.sides span:not(.on) b { visibility: hidden } .mvways.sides [data-way=x] { place-items: end; grid-column: 2 } .mvways.sides [data-way=y] { grid-column: 1 } .mvways.sides [data-way=z] { grid-column: 1 / -1; place-items: start center }
+.mvways.sides span.on { background: rgba(11,127,196,.16); color: #0b5f94 }
 .mvbubble { display: grid; gap: 9px; width: min(258px, calc(100vw - 40px)); padding: 6px } .mvbubble b { font-weight: 600; font-size: 14px; line-height: 1.35 } .mvbubble .rg b { font-size: inherit }
-.mvtold { width: min(282px, calc(100vw - 40px)); margin: 0; padding: 6px 9px; font-size: 14px; line-height: 1.4; white-space: normal }
+.mvbubble p { margin: 0; font-size: 14px; line-height: 1.4; white-space: normal } .mvacts { display: flex; justify-content: space-between; gap: 6px } .pl .mvbubble .bad { color: #b3261e }
 
 /* ---- what is moved: a band along the edge says how far, and a mark where it is now */
-.rg-way .mv-far { left: max(0%, calc(var(--a) * 100%)); right: auto; width: calc((min(1, var(--b)) - max(0, var(--a))) * 100%); opacity: .5 }
+.rg-way .mv-far { height: 4px; left: max(0%, calc(var(--a) * 100%)); right: auto; width: calc((min(1, var(--b)) - max(0, var(--a))) * 100%); opacity: .5 }
 .rg-way .mv-now { left: 0; width: 100%; height: 100%; background: none; pointer-events: none }
-.rg-way .mv-now::after { content: ""; position: absolute; left: -2px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: #0b7fc4; box-shadow: 0 0 0 1px rgba(255,255,255,.85) }
+.rg-way .mv-now::after { content: ""; position: absolute; left: -5px; top: 0; width: 10px; height: 10px; box-sizing: border-box; border: 1px solid #fff; border-radius: 50%; background: #0b7fc4 }
+.rg.mvlit, .mvlit > .rg-shape { outline: 3px solid rgba(11,127,196,.45); outline-offset: 1px; border-radius: 6px }
 .rg.up .mv-far { left: 0; width: calc(var(--mod) * .5); bottom: max(0%, calc(var(--a) * 100%)); height: calc((min(1, var(--b)) - max(0, var(--a))) * 100%) }
 .rg.up .mv-now { bottom: 0; width: 100%; height: 100% }
-.rg.up .mv-now::after { left: 0; right: 0; top: auto; bottom: -2px; width: auto; height: 3px }
+.rg.up .mv-now::after { left: 0; top: auto; bottom: -5px }
 .rg-way s[hidden] { display: none }
 .rg-shape .now { fill: none; stroke: #0b7fc4; stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: .9 } .rg-shape .far { fill: none; stroke: #0b7fc4; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .3 }
 .rg-shape u { position: absolute; width: 7px; height: 7px; margin: 0 0 -4px -4px; border-radius: 50%; background: #0b7fc4; box-shadow: 0 0 0 1px #fff; pointer-events: none } .rg-shape u.run { background: #1c1e21 }

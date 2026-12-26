@@ -130,7 +130,7 @@ function goOn(now) {
   turning = 0;
   if (!held || held.keys) return;
   turning = requestAnimationFrame(goOn);
-  const { x, y } = held, top = document.elementFromPoint(x, y), opener = top?.closest(OPENER);
+  const { x, y } = held, top = document.elementFromPoint(x, y), opener = !held.on?.one && top?.closest(OPENER) || null; // (not while it is over something that takes it)
   if (opener !== rested.e) { rested.e?.classList.remove('mvopens'); rested = { e: opener, since: now }; opener?.classList.add('mvopens'); }
   else if (opener && now - rested.since > OPENS) { opener.classList.remove('mvopens'); rested = { e: null, since: now }; opener.click(); requestAnimationFrame(again); }
   let moved = false, edge = false;
@@ -189,7 +189,7 @@ function letGo() {
   return was;
 }
 /** where a bubble stands: at what it was put on, though that is made again meanwhile */
-const spot = (e, x, y) => { const r = e.getBoundingClientRect(), small = r.width < 90 && r.height < 90; return { dataset: { k: e.dataset.k || '' }, isConnected: false, getBoundingClientRect: () => (small || x == null ? r : new DOMRect(x - 20, y - 8, 40, 16)) }; };
+const spot = (e, x, y) => { const r = e.getBoundingClientRect(), small = r.width < 90 && r.height < 90; return { whole: r, dataset: { k: e.dataset.k || '' }, isConnected: false, getBoundingClientRect: () => (small || x == null ? r : new DOMRect(x - 20, y - 8, 40, 16)) }; };
 
 /** put on a setting: it moves it from now on, and its amount is asked for */
 function put({ src, t, pad }, one, at) {
@@ -211,24 +211,34 @@ function amount(to, src, at, from = Doc.mark(), name = g.nice(A.destLabel(to.id,
     // (nought would take the route off, and the bubble with it)
     set: v => { const k = now()?.k ?? has.k, amt = Math.round(u.unshow(v) * 1000) / 1000; V.amount(to, k, amt || 0.1); if (!P.dragging) Doc.gather(from); },
     done: () => { Doc.gather(from); g.paint(); } });
-  const pop = P.menu(at, [h('div', { class: 'mvbubble', style: { '--c': g.color(to.t) } }, h('b', null, what), far), '-',
-    { label: msg('mod-settings', { source: V.name(src) }), go: () => settingsOf(to.t, to.pad, src) },
-    { label: msg('fxface-take-it-off'), bad: true, go: () => { const q = now(); if (q) V.off(to, q.k); g.paint(); } }], { label: what });
+  beside(at, h('div', { class: 'mvbubble', style: { '--c': g.color(to.t) } }, h('b', null, what), far, h('div', { class: 'mvacts' },
+    press(msg('mod-settings'), () => settingsOf(to.t, to.pad, src)),
+    press(msg('fxface-take-it-off'), () => { const q = now(); if (q) V.off(to, q.k); g.paint(); }, 'bad'))), what);
   far.focus({ preventScroll: true });
-  return pop;
+}
+const press = (label, go, cls = '') => h('button', { type: 'button', class: 'pl-b ' + cls, onclick: () => { P.closeMenu(); go(); } }, label);
+/** a bubble beside a control where there is room, so that the control is seen while it is set, and under it where there is none */
+function beside(at, what, label) {
+  P.menu(at, [what], { label });
+  const box = what.closest('.pl-pop'), r = at.getBoundingClientRect(), b = box.getBoundingClientRect(), e = at.whole || r;
+  if (innerWidth <= 820 || e.right + b.width + 18 > innerWidth) return;
+  box.style.left = e.right + 12 + 'px';
+  box.style.top = Math.max(8, Math.min(innerHeight - b.height - 8, r.top + r.height / 2 - b.height / 2)) + 'px';
 }
 /** over a control of another track: whose the LFO is, and that track's own in its place */
 function offer({ src, t, pad }, one, at) {
   const { to } = one, source = V.name(src), theirs = nameOfTrack(to.t), idle = !(V.sound(to).mod || []).some(r => r && r.amt && r.src === src);
   // (theirs moves nothing yet: it is to run as the one that was carried)
   const lfo = V.lfo(src) >= 0 && idle ? structuredClone(V.sound({ t, pad })?.lfo?.[V.lfo(src)] || {}) : {};
-  P.menu(at, [h('p', { class: 'mvtold' }, msg('mod-belongs', { source, track: nameOfTrack(t), name: one.name, other: theirs })),
-    { label: msg('mod-use-own', { source, track: theirs }), go: () => {
-      const from = Doc.mark(), had = V.route(to, src);
-      if (!had && V.wire(to, src, { lfo }) === false) return g.say(msg('mod-full'));
-      g.paint();
-      amount(to, src, at, from, one.name);
-    } }], { label: msg('mod-of-another', { name: one.name, track: theirs }) });
+  const own = press(msg('mod-use-own', { source, track: theirs }), () => {
+    const from = Doc.mark(), had = V.route(to, src);
+    if (!had && V.wire(to, src, { lfo }) === false) return g.say(msg('mod-full'));
+    g.paint();
+    amount(to, src, at, from, one.name);
+  });
+  beside(at, h('div', { class: 'mvbubble' }, h('p', null, msg('mod-belongs', { source, track: nameOfTrack(t), other: theirs })), own),
+    msg('mod-of-another', { name: one.name, track: theirs }));
+  own.focus({ preventScroll: true });
 }
 /** the settings of a source: its card, in Devices */
 function settingsOf(t, pad, src) {

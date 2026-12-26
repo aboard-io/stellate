@@ -6155,6 +6155,7 @@ right-comment = Comment on something here
 
 # What moves a sound, in the bar of Clip, Devices and Mixer: chips that are dragged onto controls (ui/mod-bar.js, ui/mod-drag.js)
 mod-lfo = LFO
+mod-lfos = LFOs
 mod-more = More
 mod-chips = LFOs, envelopes and more to move a control
 mod-chip =
@@ -6175,8 +6176,8 @@ mod-cannot = { $name } cannot be moved this way
 mod-of-another = { $name }: this is on { $track }
 mod-moves = { $source } moves { $name }
 mod-how-far = How far
-mod-settings = Settings of { $source }
-mod-belongs = { $source } is part of { $track }, and can only move { $track }. This control is on { $other }.
+mod-settings = Settings
+mod-belongs = This control is on { $other }. { $source } of { $track } can only move { $track }.
 mod-use-own = Use { $source } of { $track }
 mod-which-way = Which of the two?
 mod-full = This sound has all the routes it can have
