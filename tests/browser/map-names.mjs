@@ -1,5 +1,5 @@
 // node tests/browser/map-names.mjs
-// On the map of the song and the library's map there is no colored block without a name, however near or far, and what is in a
+// On the Map, in the song and in the library, there is no colored block without a name, however near or far, and what is in a
 // frame leaves its line to be seen.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
@@ -9,13 +9,12 @@ let blocks = 0;
 for (const [width, height] of [[1280, 800], [390, 844], [756, 402]]) for (const which of ['song', 'library']) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(home(which === 'song' ? '#song' : '#map/at/lib'));
+  await page.goto(home('#song'));
   await page.waitForFunction(() => window.S88Surface?.whole);
-  if (which === 'song') await page.evaluate(() => S88App.nav.shell('map'));
-  else await page.waitForFunction(() => S88Surface.atlas?.ready);
+  await page.evaluate(() => S88App.nav.shell('map'));
   await page.waitForTimeout(700);
-  await page.evaluate(w => { window.theMap = w === 'song' ? [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map : S88Surface.atlas.map || S88Surface.atlas; }, which);
-  for (const at of which === 'song' ? ['', 't3', 'rooms'] : ['', 'lib/studios', 'lib/songs']) for (const factor of [.6, 1, 1.5, 2.4, 4]) {
+  await page.evaluate(() => { window.theMap = [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map; });
+  for (const at of which === 'song' ? ['', 't3', 'rooms'] : ['library', 'world.sounds', 'world.songs']) for (const factor of [.6, 1, 1.5, 2.4, 4]) {
     await page.evaluate(([at, factor]) => { theMap.run('eye.home'); if (at) theMap.go(at, { ms: 0 }); theMap.run('eye.zoom', { factor, x: innerWidth / 2, y: innerHeight / 2 }); }, [at, factor]);
     await page.waitForTimeout(350);
     const l = await page.evaluate(w1 => {

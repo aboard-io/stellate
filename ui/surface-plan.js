@@ -20,7 +20,7 @@ const LEAST_ROWS = 6;
  * there are */
 const MAP = {
   wide: { across: { names: 10, song: 46, sound: 10, effects: 14, mix: 7, shared: 7, master: 6 },
-    down: { song: 68, studios: 13, library: 9.5, manual: 9.5 }, lane: .026 },
+    down: { song: 66.4, studios: 12.8, library: 11, manual: 9.8 }, lane: .026 },
 };
 /** A phone has the same order, and all of it is higher than the window: one goes down it as down a page. So here the bands are
  * parts of a hundred of the window, a row of tracks (each) is as high as a thumb however many there are, and the names of the

@@ -57,7 +57,7 @@ try {
     await m.locator('.surface').waitFor();
     await m.waitForTimeout(700);
     await pinch(m, key, -30, 500, 300, 4);
-    await pinch(m, key, 30, 500, 300, 8);
+    await pinch(m, key, 30, 500, 300, 3);
     assert.equal(await m.locator('.surface').count(), 1, key + ': all of the song, and still in it');
     await pinch(m, key, 30, 500, 300, 8);
     await m.waitForTimeout(900);

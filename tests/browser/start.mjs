@@ -122,7 +122,7 @@ try {
   await visit(shared,site+'#map/at/lib');
   assert.equal(await shared.locator(start).count(),0);
   await returnTo(shared);
-  assert.ok(await shared.evaluate(()=>S88Surface.mapped));
+  assert.ok(await shared.evaluate(()=>/:map$/.test(S88Surface.app.shell.effective)));
   assert.deepEqual(errors,[]);
   console.log('Learn, Compose, lesson resume, editor, phone and map OK');
 } finally {await browser.close();}

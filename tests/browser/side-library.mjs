@@ -278,10 +278,10 @@ async function check(viewport) {
     await p.waitForFunction(was => window.S88.song.tracks[1].name !== was, was);
     await p.locator('.dropmark').waitFor({ state: 'detached' });
 
-    // From the Map the way back leads to the same place.
-    await p.evaluate(() => { location.hash = '#map/at/lib'; });
-    await p.waitForFunction(() => /map/.test(window.S88Surface.app.shell.effective));
-    await p.evaluate(() => window.S88App.nav.song());
+    // It has its place on the Map too, and beside the song it is still what is chosen.
+    await p.evaluate(() => { location.hash = '#map/at/lib/sounds/patches:flute-model'; });
+    await p.waitForFunction(() => window.S88Surface.app.state.chosen === 'lib/sounds/patches:flute-model');
+    await p.evaluate(() => { window.S88App.nav.shell('classic'); window.S88Surface.finder.open('patches:flute-model', ''); });
     await thing.waitFor();
     assert.equal(await chosen(), 'patches:flute-model');
 

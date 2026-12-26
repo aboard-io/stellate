@@ -208,7 +208,11 @@ function soundOf(tr, is) {
 }
 /** what an effect does, as its face in the list has it. '' while it is still measured */
 const doing = new WeakMap();
+const asked = new WeakMap();
+/** the pictures of all of these are there, or have been waited for long enough: until then each has its mark */
+const shownAll = l => l.every(([x, color, send]) => effectPicture(x, color, send) || performance.now() - asked.get(x) > 4000);
 function effectPicture(x, color, send) {
+  if (!asked.has(x)) asked.set(x, performance.now());
   const had = doing.get(x);
   if (had) return had;
   later(x, () => {
@@ -220,7 +224,7 @@ function effectPicture(x, color, send) {
 }
 /** The plain mark of an effect, for where its picture is too small to read: one for each kind of picture that there is
  * (ui/kit/fx-measure.js): echoes fall, a room dies away, a filter bends, and so on */
-const MARKS = {
+const GLYPHS = {
   taps: 'M4 3v18M12 9v12M20 15v6', decay: 'M3 4v17h18c-10-2-16-7-18-17z', response: 'M2 8h8c6 0 6 11 12 12',
   transfer: 'M3 20c9 0 9-16 18-16', level: 'M3 21L12 9l9-3', cycle: 'M2 12c3-11 7-11 10 0s7 11 10 0',
   drift: 'M2 8c4-7 6 7 10 0s6 7 10 0M2 18c4-7 6 7 10 0s6 7 10 0', pitch: 'M3 20h6v-8h6V4h6', field: 'M12 21L3 5M12 21l9-16M12 21V3',
@@ -230,98 +234,135 @@ const MARKS = {
 const marked = new Map();
 function mark(x, color, send) {
   const kind = W.S88FxMeasure.kindOf({ ...x, send }), key = kind + color;
-  if (!marked.has(key)) marked.set(key, image(`<path d="${MARKS[kind] || MARKS.hits}" fill="${kind === 'decay' ? color : 'none'}" stroke="${color}"
+  if (!marked.has(key)) marked.set(key, image(`<path d="${GLYPHS[kind] || GLYPHS.hits}" fill="${kind === 'decay' ? color : 'none'}" stroke="${color}"
     stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"></path>`, 72, 72, '', '', '0 0 24 24'));
   return marked.get(key);
 }
 /** its picture is drawn from this width on */
 const READS = 38;
-/** an effect as a card: its picture, and its name in one line or two under it, where they go in whole */
+/** How names of one kind are written, the same way for all of them: whole, or their first letters and their number (Ver 1, V1).
+ * l: [name, the room it has]. Gives what writes a name so, or null where even the shortest do not go in: then none is written, for
+ * one here and one not there says that something is missing */
+const LETTERS = [99, 3, 1];
+const shorter = letters => name => {
+  if (letters > 20) return name;
+  const [first, ...rest] = name.split(' '), number = rest.findLast(q => /^\d+$/.test(q));
+  return first.slice(0, letters) + (number ? (letters > 1 ? ' ' : '') + number : '');
+};
+function written(pen, look, l) {
+  const least = new Map();
+  for (const [name, room] of l) if (name) least.set(name, Math.min(room, least.get(name) ?? Infinity));
+  const all = [...least];
+  return LETTERS.map(shorter).find(say => all.every(([name, room]) => pen.measure(say(name), look) <= room)
+    && new Set(all.map(([name]) => say(name))).size === all.length) || null;
+}
+/** the rows of one kind have one size, though each is drawn to whole px: so all of them go by the first */
+const evened = new Map();
+function even(pen, id) {
+  const kind = id.replace(/\d+/, ''), l = evened.get(kind) || [];
+  let one = l.find(q => Math.abs(q.w - pen.w) < 1.6 && Math.abs(q.h - pen.h) < 1.6);
+  if (!one) evened.set(kind, [one = { w: pen.w, h: pen.h }, ...l].slice(0, 12));
+  const call = name => (...q) => pen[name](...q);
+  return { ...one, ...Object.fromEntries(['rect', 'line', 'text', 'wrap', 'sign', 'image', 'sheet', 'measure', 'base'].map(q => [q, call(q)])) };
+}
+/** An effect as a card: its picture, and its name in one line or two under it. All of the effects of the tracks have as many lines as
+ * the longest of their names takes, and so have those that are shared: so all have the same picture or mark, and all a name or none */
 function card(pen, x, color, box, { send = false, plate = true, named = false } = {}) {
   const { x: x0, y, w, h } = box;
   if (plate) pen.rect(x0, y, w, h, { fill: x.on === 0 || x.on === false ? 'lane' : 'plate', corner: Math.min(6, h / 6) });
-  const name = g.nice(x.type), look = { size: 'note', weight: 'opens', ink: 'dark' }, one = pen.measure(name, look) <= w - 6;
-  const words = name.split(/(?<=[\s-])/), two = !one && words.length > 1 && words.every(q => pen.measure(q, look) <= w - 6);
+  const name = g.nice(x.type), look = { size: 'note', weight: 'opens', ink: 'dark' }, fits = q => pen.measure(q, look) <= w - 6;
+  const kind = (send ? S().fx.map(q => [q, color, true]) : S().tracks.flatMap((tr, t) => (tr.inserts || []).map(q => [q, g.color(t)])))
+    .filter(([q]) => busy(q)), all = kind.map(([q]) => g.nice(q.type));
+  const one = all.every(fits), two = !one && h >= 56 && all.every(q => fits(q) || q.split(/(?<=[\s-])/).length > 1);
   // (named: it is a place of its own on the map, so it has its name, if not all of it)
-  const rows = h >= 40 && (one || two || named) ? two ? 2 : 1 : 0, foot = rows * 14 + (rows ? 2 : 0);
-  const src = effectPicture(x, color, send), room = h - foot - 4, wide = Math.min(w - 4, room * 150 / 90), top = (room - wide * .6) / 2;
-  const small = Math.min(wide < READS ? w - 2 : 0, 22, h - 4);
+  const rows = h >= 40 && (w >= 40 || named) ? two ? 2 : 1 : 0, foot = rows * 14 + (rows ? 2 : 0);
+  const src = shownAll(kind) && effectPicture(x, color, send), room = h - foot - 4, wide = Math.min(w - 4, room * 150 / 90), top = (room - wide * .6) / 2;
+  const small = src && wide >= READS ? 0 : Math.min(w - 2, 22, h - 4);
   if (small >= 5) pen.image(mark(x, color, send), x0 + (w - small) / 2, y + (h - foot - small) / 2, small, small, name);
-  else if (src && room > 8) pen.image(src, x0 + (w - wide) / 2, y + 2 + top, wide, wide * .6, name);
-  // (too low for both: the name alone, where it is whole)
-  else if (one && !rows && h >= 14) pen.text(name, x0 + 3, y + (h - 13) / 2, look);
-  if (rows) pen.wrap(name, x0 + 3, small >= 5 ? y + (h - foot + small) / 2 + 2 : src ? y + 2 + top + wide * .6 + 2 : y + (h - foot) / 2, w - 6, rows, look);
+  else if (src) pen.image(src, x0 + (w - wide) / 2, y + 2 + top, wide, wide * .6, name);
+  if (rows) pen.wrap(name, x0 + 3, small >= 5 ? y + (h - foot + small) / 2 + 2 : y + 4 + top + wide * .6, w - 6, rows, look);
 }
 
+const clipName = (k, t) => { const p = S().tracks[t].patterns[g.patAt(k, t)]; return p ? g.nice(p.name) : ''; };
+/** the clips of all of the tracks have their names in one way */
+function clipNames(pen, look) {
+  const { sections, tracks } = S(), l = [];
+  sections.forEach((q, k) => {
+    const room = g.secBars(q) / g.bars() * pen.w - 8;
+    tracks.forEach((tr, t) => { if (tr.mode !== 4) l.push([clipName(k, t), room]); });
+  });
+  return written(pen, look, l);
+}
 const pictured = {
   /** the ruler: the parts, with the names that go in whole, and the numbers of their bars where there is room */
   arrangement(pen) {
-    const s = S(), bars = g.bars(), X = b => b / bars * pen.w;
+    const s = S(), bars = g.bars(), X = b => b / bars * pen.w, look = { size: 'text', weight: 'opens', ink: 'dark' };
+    const say = pen.h < 13 ? null : written(pen, look, s.sections.map((q, k) => [g.secName(k), X(g.secBars(q)) - 7]));
+    const least = Math.min(...s.sections.map(q => X(g.secBars(q)))), numbers = pen.h >= 34 && least > 20;
     s.sections.forEach((q, k) => {
-      const x = X(g.secStart(k)), w = X(g.secBars(q)), name = g.secName(k), look = { size: 'text', weight: 'opens', ink: 'dark' };
+      const x = X(g.secStart(k)), w = X(g.secBars(q));
       pen.rect(x, 0, Math.max(1, w - 1), pen.h, { fill: 'part', corner: Math.min(4, pen.h / 5) });
-      if (pen.h < 13 || pen.measure(name, look) > w - 9) return;
-      pen.text(name, x + 4, pen.h < 34 ? (pen.h - 14) / 2 : 4, look);
-      if (pen.h >= 34) pen.text(String(g.secStart(k) + 1), x + 4, pen.h - 16, { size: 'note', ink: 'faint' });
+      if (say) pen.text(say(g.secName(k)), x + 4, numbers ? 4 : (pen.h - 14) / 2, look);
+      if (numbers) pen.text(String(g.secStart(k) + 1), x + 4, pen.h - 16, { size: 'note', ink: 'faint' });
     });
   },
   chords(pen) {
     const bars = g.bars(), look = { size: 'note', weight: 'leaf', ink: 'dark' };
     // (from far off, the chord that each part begins with)
-    const all = g.X.chordsAlong(), near = all.length * 24 < pen.w;
-    const l = near ? all : S().sections.flatMap((q, k) => {
+    const all = g.X.chordsAlong(), first = S().sections.flatMap((q, k) => {
       const c = all.find(x => x.k === k);
       return c ? [{ ...c, long: g.secBars(q) }] : [];
     });
-    let free = 0;
+    // (nearer, each of them: as they are called, or only their roots, or without a name)
+    const root = q => /^[A-G][#b♯♭]?(m(?!aj))?/.exec(q)?.[0] || q, whole = q => q, small = pen.h < 12;
+    const goes = (l, say) => l.every(({ long, c }) => long / bars * pen.w >= 2 && pen.measure(say(g.chordName(c)), look) <= long / bars * pen.w - 4);
+    const [l, say] = small ? [first, null] : [[all, whole], [all, root], [first, whole], [first, root]].find(q => goes(...q)) || [first, null];
     for (const { at, long, c } of l) {
-      const name = g.chordName(c);
       const x = at / bars * pen.w, w = long / bars * pen.w;
       if (w < 2) continue;
       pen.rect(x, 0, Math.max(1, w - 1), pen.h, { fill: 'chord', corner: Math.min(3, pen.h / 5) });
-      if (pen.h < 12 || x < free || pen.measure(name, look) > w - 5) continue;
-      pen.text(name, x + 3, (pen.h - 13) / 2, look);
-      free = x + w;
+      if (say) pen.text(say(g.chordName(c)), x + 3, (pen.h - 13) / 2, look);
     }
   },
   /** what is done to the whole song as it plays: how each part goes over into the next */
   moves(pen) {
     const s = S(), bars = g.bars(), look = { size: 'note', weight: 'leaf', ink: 'dark' };
     pen.rect(0, 0, pen.w, pen.h, { fill: 'lane', corner: Math.min(4, pen.h / 5) });
-    s.sections.forEach((q, k) => {
-      if (!q.transition?.mode) return;
-      const end = (g.secStart(k) + g.secBars(q)) / bars * pen.w, w = Math.max(5, 1 / bars * pen.w), name = g.nice(q.transition.mode);
+    const w = Math.max(5, 1 / bars * pen.w), over = s.sections.flatMap((q, k) => q.transition?.mode
+      ? [{ end: (g.secStart(k) + g.secBars(q)) / bars * pen.w, name: g.nice(q.transition.mode), room: g.secBars(q) / bars * pen.w - w - 6 }] : []);
+    const say = pen.h < 13 ? null : written(pen, look, over.map(q => [q.name, q.room]));
+    for (const { end, name } of over) {
       pen.rect(end - w, 0, w, pen.h, { fill: 'part', corner: 3 });
-      if (pen.h >= 13 && pen.measure(name, look) < g.secBars(q) / bars * pen.w - w - 6)
-        pen.text(name, end - w - pen.measure(name, look) - 4, (pen.h - 13) / 2, look);
-    });
+      if (say) pen.text(say(name), end - w - pen.measure(say(name), look) - 4, (pen.h - 13) / 2, look);
+    }
   },
   /** the scenes of its film, once that is open */
   video(pen) {
     const bars = g.bars(), look = { size: 'note', weight: 'leaf', ink: 'dark' };
     pen.rect(0, 0, pen.w, pen.h, { fill: 'lane', corner: Math.min(4, pen.h / 5) });
     let at = 0;
-    for (const q of g.X.scenes()) {
+    const l = g.X.scenes(), say = pen.h < 13 ? null : written(pen, look, l.map(q => [q.name, q.bars / bars * pen.w - 8]));
+    for (const q of l) {
       const x = at / bars * pen.w, w = Math.min(pen.w - x, q.bars / bars * pen.w);
       at += q.bars;
       if (w <= 1) break;
       pen.rect(x, 0, w - 1, pen.h, { fill: 'part', corner: 3 });
-      if (pen.h >= 13 && pen.measure(q.name, look) < w - 8) pen.text(q.name, x + 4, (pen.h - 13) / 2, look);
+      if (say) pen.text(say(q.name), x + 4, (pen.h - 13) / 2, look);
     }
   },
   /** the clips of a track on the bars of the song, and nearer, their notes and their names */
   notes(pen, thing) {
     const t = trackOf(thing.id), { l, low, high } = clips(t), bars = g.bars(), X = b => b / bars * pen.w, tr = S().tracks[t];
     pen.rect(0, 0, pen.w, pen.h, { fill: 'lane', corner: Math.min(4, pen.h / 5) });
-    const named = pen.h >= 46, top = named ? 17 : pen.h * .12, room = pen.h - top - pen.h * .12;
+    const look = { size: 'note', weight: 'opens' }, say = pen.h >= 46 ? clipNames(pen, look) : null;
+    const named = !!say, top = named ? 17 : pen.h * .12, room = pen.h - top - pen.h * .12;
     const many = Math.max(tr.mode === 3 ? 6 : 10, high - low + 1), each = room / many, thick = Math.max(1, Math.min(6, each * .85));
     for (const c of l) {
       const x = X(c.from), w = Math.max(1, X(c.to) - x - 1);
       // (one that nothing is written in is pale)
       const none = c.k >= 0 && !c.notes.length;
       pen.rect(x, 0, w, pen.h, { fill: none ? 'tint' + t % COLORS : ink(t), corner: Math.min(5, pen.h / 5, w / 3) });
-      const name = named && c.k >= 0 ? g.nice(tr.patterns[g.patAt(c.k, t)].name) : '', look = { size: 'note', weight: 'opens', ink: none ? 'dark' : 'note' };
-      if (name && pen.measure(name, look) < w - 10) pen.text(name, x + 5, 3, look);
+      if (named && c.k >= 0) pen.text(say(clipName(c.k, t)), x + 4, 3, { ...look, ink: none ? 'dark' : 'note' });
       // (from far off a clip is a shape)
       if (pen.h < 10 || pen.w / bars < 3) continue;
       const lift = (many - (high - low + 1)) / 2;
@@ -353,10 +394,8 @@ const pictured = {
       pen.image(src, (pen.w - w) / 2, top + (pen.h - top - 8 - w / wide) / 2, w, w / wide, name);
       return;
     }
-    const w = Math.min(pen.w - 8, pen.h - 6, pen.w * .4, 40), room = pen.w - w - 14, fits = q => pen.measure(q, look) <= room;
-    // (a name that does not fit whole is left to a nearer look)
-    const one = fits(name), two = !one && pen.h >= 34 && name.includes(' ') && name.split(' ').every(fits);
-    const words = pen.h >= 12.5 && (one || two);
+    const w = Math.min(pen.w - 8, pen.h - 6, pen.w * .4, 40), room = pen.w - w - 12;
+    const two = pen.h >= 34 && pen.measure(name, look) > room && name.includes(' '), words = pen.h >= 12.5 && room >= 44;
     pen.image(sign, words ? 4 : (pen.w - w) / 2, (pen.h - w) / 2, w, w, name);
     if (words) pen.wrap(name, w + 9, (pen.h - (two ? 32 : 16)) / 2, room, two ? 2 : 1, look);
   },
@@ -386,7 +425,7 @@ const pictured = {
       const x = 6 + i * each, name = g.nice(f.type), look = { size: 'note', ink: 'dark' };
       pen.rect(x, pen.h * .78, each - 4, 4, { fill: 'part', corner: 2 });
       if (v) pen.rect(x, pen.h * .78, (each - 4) * v / 100, 4, { fill: ink(t), corner: 2 });
-      if (pen.h > 90 && pen.measure(name, look) < each - 4) pen.text(name, x, pen.h * .78 + 7, look);
+      if (pen.h > 90 && each > 34) pen.text(name, x, pen.h * .78 + 7, { ...look, most: each - 6 });
     });
   },
   bus(pen, thing) {
@@ -562,7 +601,8 @@ const colors = () => Object.fromEntries([
     .map(([name, pale]) => [name, { value: paler(g.color(t), pale), role: 'fill' }])).flat(),
   ...Object.entries(PAPER).map(([name, value]) => [name, { value, role: 'fill' }])]);
 // (a map that is still showing the song before this one has tracks that are gone)
-const here = draw => (pen, thing) => /^t\d/.test(thing.id) && !S().tracks[trackOf(thing.id)] ? undefined : draw(pen, thing);
+const here = draw => (pen, thing) => /^t\d/.test(thing.id) && !S().tracks[trackOf(thing.id)] ? undefined
+  : draw(/^(t\d+\.(notes|sound|effects|strip)|bus\d+)$/.test(thing.id) ? even(pen, thing.id) : pen, thing);
 for (const [name, draw] of Object.entries(pictured)) pictured[name] = here(draw);
 return { layouts, turned, pictures: pictured, studio, studios, shelf, folder, entry, chapter, flow, partAt, colors, ink };
 };

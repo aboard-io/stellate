@@ -12,7 +12,7 @@ const map = async (width, height, more = {}) => {
   await p.goto(home() + '#map');
   await until(p, () => window.S88Surface?.whole && /map/.test(window.S88Surface.app.shell.effective));
   await p.evaluate(() => { window.plane = () => [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map; });
-  await until(p, () => plane().scene?.of('t1.strip') && plane().scene.of('library'));
+  await until(p, () => plane().scene?.of('t1.strip') && plane().scene.of('rooms'));
   await p.waitForTimeout(500);
   return p;
 };
@@ -35,11 +35,14 @@ function inOrder(at, tracks) {
     if (t) assert(notes.y >= foot(at[`t${t - 1}.lines`]) - 1.5, 'the tracks are in their order');
   }
   for (const id of ['chords', 'moves', 'video']) { near(at[id].x, at.song.x, id + ' is on the ruler'); near(at[id].w, at.song.w, id); }
-  for (const [a, c] of [['whole', 'rooms'], ['rooms', 'library'], ['library', 'manual']]) assert(foot(at[a]) <= at[c].y + 1.5, a + ' over ' + c);
+  under(at, 'whole', 'rooms');
 }
+/** these bands are one under the other */
+const under = (at, ...l) => l.reduce((a, c) => { assert(at[a].y + at[a].h <= at[c].y + 1.5, a + ' over ' + c); return c; });
 try {
   const p = await map(1440, 900), tracks = await p.evaluate(() => S88.song.tracks.length), first = await places(p);
   inOrder(first, tracks);
+  under(first, 'rooms', 'library', 'manual');
   assert.equal(await p.evaluate(() => location.hash), '#map', 'the address says that one is on the map');
 
   // ---- a track gains an effect, and a studio is another size: nothing moves
@@ -85,16 +88,14 @@ try {
   await p.evaluate(() => { S88C.exec('go.shell', { name: 'classic' }); });
   await until(p, () => S88Surface.page.g.U.tab === 'sound' && S88Surface.page.g.U.t === 4 && S88Surface.app.state.open.some(q => q.id === 't4.sound'));
 
-  // ---- an empty song is short, says what to do first, and that is done in the library
+  // ---- an empty song is short, says what to do first, and a genre is chosen in its place on the map
   await p.evaluate(() => { const { g } = S88Surface.page; g.openSong(g.blankSong()); S88C.exec('go.shell', { name: 'map' }); });
   await until(p, () => plane().scene.of('first2'));
   await p.waitForTimeout(400);
   const empty = await places(p);
   assert(empty.rooms.y < first.rooms.y, 'the studios come up');
   await p.mouse.click(empty.first1.x + 20, empty.first1.y + empty.first1.h / 2 + 60);
-  await p.waitForTimeout(300);
-  await p.evaluate(() => { if (S88Surface.finder.shut) S88Surface.app.run('place.open', { id: 'first1' }); });
-  await until(p, () => !S88Surface.finder.shut && /^lib\/genres/.test(S88Surface.finder.node));
+  await until(p, () => S88Surface.app.state.chosen === 'world.genres' && S88Surface.finder.shut && !S88Surface.app.state.front);
   await p.close();
 
   // ---- the wheel over what lies between two things: the nearest thing comes to the hand, and no gap fills the window
@@ -147,14 +148,43 @@ try {
   near((await places(w)).whole.y, seam.whole.y, 'and in its place');
   await w.close();
 
-  // ---- a phone: the same order, every name whole
+  // ---- a phone: the same order, every name whole. All of it is higher than the window: one goes down it
   const q = await map(390, 844, { hasTouch: true, isMobile: true });
   inOrder(await places(q), tracks);
   const said = await q.evaluate(() => plane().drawn.filter(o => o.op === 'text' && o.role === 'heading').map(o => o.text));
-  for (const name of ['Clips', 'Sound', 'Effects', 'Mix', 'Shared', 'Master', 'Studios', 'Library']) assert(said.includes(name), name + ' is whole: ' + said);
+  for (const name of ['Clips', 'Sound', 'Effects', 'Mix', 'Shared', 'Master', 'Studios']) assert(said.includes(name), name + ' is whole: ' + said);
   const signs = await q.evaluate(() => plane().drawn.filter(o => o.op === 'drawing' && /\.sound drawing$/.test(o.id)).map(o => o.marks.find(m => m.op === 'image')).map(m => [m.w, m.h]));
   assert(signs.length === tracks && signs.every(([w, h]) => w === h && Math.abs(w - signs[0][0]) < .5), 'the signs of the sounds are of one size: ' + signs);
+  const sizes = await q.evaluate(() => {
+    const names = new Set(S88.song.tracks.map(t => S88Surface.page.g.nice(t.name)));
+    return plane().drawn.filter(o => o.op === 'text' && o.role === 'heading' && names.has(o.text)).map(o => o.size);
+  });
+  assert(sizes.length > 4 && sizes.every(z => z === sizes[0]), 'the names of the tracks are of one size: ' + sizes);
+  const { rooms: home0 } = await places(q);
+  await q.evaluate(() => S88Surface.app.go('library', { now: true }));
+  await q.waitForTimeout(500);
+  const below = await places(q);
+  under(below, 'rooms', 'library', 'manual');
+  near(below.rooms.w, home0.w, 'as wide as before');
+  // (a shelf is as large as a thumb, with its picture)
+  assert(below['world.genres'].w > 70 && below['world.genres'].h > 60, JSON.stringify(below['world.genres']));
   await q.close();
+
+  // ---- names of one kind are all there or none, and all written in one way
+  const n = await map(1440, 900);
+  for (const factor of [1, 1.3, 1.6, 2, 2.6]) {
+    await n.evaluate(f => { plane().run('eye.home'); plane().run('eye.zoom', { factor: f, x: 250, y: 200 }); }, factor);
+    await n.waitForTimeout(700);
+    const got = await n.evaluate(() => {
+      const say = id => plane().drawn.find(o => o.op === 'drawing' && o.id === id + ' drawing')?.marks.filter(m => m.op === 'text' && !/^\d+$/.test(m.text)).length;
+      const { sections, tracks } = S88.song, { g } = S88Surface.page;
+      const clips = tracks.map((_, t) => [say(`t${t}.notes`), sections.filter((q, k) => g.patAt(k, t) >= 0).length]).filter(([n], t) => n != null && tracks[t].mode !== 4);
+      return { parts: [say('song'), sections.length], clips };
+    });
+    assert([0, got.parts[1], undefined].includes(got.parts[0]), factor + ': every part has its name or none has: ' + got.parts);
+    assert(got.clips.every(([n]) => n === 0) || got.clips.every(([n, all]) => n === all), factor + ': the clips too: ' + JSON.stringify(got.clips));
+  }
+  await n.close();
   assert.deepEqual(errors, []);
   console.log('ok   map-plan');
 } finally { await b.close(); }
