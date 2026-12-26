@@ -9,6 +9,8 @@ const STEADY = 0.12; // two fingers that only move the page also drift apart a l
 
 /** what a hand does over the edge of an editor: the rest of that gesture is what is around it's (the map leaves by it) */
 let over = false;
+/** whether there is anything around to leave for. A page in a frame has the page that it is in, and the map says so of itself */
+let around = () => W.parent !== W;
 // (nobody around may want it: then the browser would make the whole page smaller)
 W.addEventListener('wheel', e => { if (over && (e.ctrlKey || e.metaKey) && !e.defaultPrevented) e.preventDefault(); }, { passive: false });
 
@@ -54,7 +56,7 @@ function on(el, o) {
     rest = W.setTimeout(() => { ours = over = false; gone = 1; }, REST);
     ours = true;
     gone *= times;
-    over = times < 1 && (over || !can || gone < BIG);
+    over = times < 1 && (over || !can || gone < BIG) && around();
     if (over) return;
     e.preventDefault();
     e.stopPropagation();
@@ -77,7 +79,7 @@ function on(el, o) {
     let times = far / was.far;
     if (was.live && times < 1) {
       was.gone *= times;
-      if (!o.can(times) || was.gone < BIG * 2) { was.live = false; over = true; }
+      if ((!o.can(times) || was.gone < BIG * 2) && around()) { was.live = false; over = true; }
     }
     if (over) {
       // (what the fingers came down on was drawn again, so the page no longer hears them: it is told, and the way out is as long)
@@ -189,5 +191,5 @@ function through(frame) {
     }, { passive: false });
   });
 }
-W.S88Pinch = { on, keys, through, turned, /** a hand is past the edge of what it is in, and goes on */ get over() { return over; } };
+W.S88Pinch = { on, keys, through, turned, /** @param {() => boolean} f */ leaves(f) { around = f; }, /** a hand is past the edge of what it is in, and goes on */ get over() { return over; } };
 })(/** @type {any} */ (window));

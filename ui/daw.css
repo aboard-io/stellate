@@ -122,6 +122,7 @@ body.pl { background: var(--pl-ground) }
   .nebar > :first-child { flex: 1 }
   .pl .nebar > :first-child button { flex: 1; min-width: 0; padding: 0; display: grid; place-items: center }
   .pl .nebar button, .pl .nebar select { min-height: 44px }
+  .pl .nebar .nezoom button { min-width: 44px; padding: 0 4px }
   .pl .nebar > .pl-b { width: 44px; padding: 0 !important }
   .pl .nebar > [aria-expanded=true] { box-shadow: var(--pl-sunk); background: #dfe3e3 }
   .nemid .side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; max-height: none }

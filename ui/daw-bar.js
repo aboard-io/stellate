@@ -32,7 +32,7 @@ function draw() {
   const metre = s.meter || { num: 4, den: 4 };
   const lcd = h('div', { class: 'lcd' },
     h('span', { class: 'pos', title: msg('app-bar-and-beat'), 'aria-label': msg('app-bar-and-beat') }),
-    !small && h('span', { class: 'clock', title: msg('bar-time'), 'aria-label': msg('bar-time') }),
+    wide > 940 && h('span', { class: 'clock', title: msg('bar-time'), 'aria-label': msg('bar-time') }),
     !small && h('button', { type: 'button', 'data-k': 'tempo-menu', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': msg('app-tempo') + ', ' + msg('app-bpm', { n: Math.round(s.bpm) }), onclick: e => g.tempoMenu(e.currentTarget) },
       h('b', null, String(Math.round(s.bpm * 10) / 10)), h('small', null, msg('bar-bpm'))),
     !small && h('button', { type: 'button', 'data-k': 'metre-menu', 'aria-haspopup': 'menu', title: msg('meter-title'), 'aria-label': msg('meter-title'), onclick: e => g.meterMenu(e.currentTarget) }, (metre.num || 4) + '/' + (metre.den || 4)),
@@ -40,18 +40,20 @@ function draw() {
       Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase()));
   const middle = h('div', { role: 'group', 'aria-label': msg('bar-playing') },
     !small && button('start', msg('app-back-to-start'), () => g.goBar(0), icon('back')),
-    button('play', on ? msg('app-stop') : msg('app-play'), g.play, null, { 'aria-pressed': String(on), html: on ? STOP : PLAY }),
+    // (Stop has a place of its own, where it is before the song plays too. Pressed when it stands still, the song is back at its start)
+    !small && button('stop', msg('app-stop'), () => on ? g.play() : g.goBar(0), null, { html: STOP }),
+    button('play', small && on ? msg('app-stop') : msg('app-play'), g.play, null, { 'aria-pressed': String(on), html: small && on ? STOP : PLAY }),
     button('record', rec ? msg('bar-stop-recording') : msg('playing-record'), g.record, h('i', { class: 'dot' }), { 'aria-pressed': String(rec) }),
-    !small && button('loop', msg('bar-loop'), g.TR.toggleLoop, icon('loop'), { 'aria-pressed': String(looped) }),
+    button('loop', msg('bar-loop'), g.TR.toggleLoop, icon('loop'), { 'aria-pressed': String(looped) }),
     !small && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro) }),
     lcd);
   const right = h('div', null,
-    small && button('undo', msg('app-undo'), step('edit.undo'), icon('undo'), { disabled: !Doc.canUndo() }),
     !small && [button('undo', msg('app-undo'), step('edit.undo'), icon('undo'), { disabled: !Doc.canUndo() }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { disabled: !Doc.canRedo() }),
-      h('span', { class: 'lr', title: msg('bar-level'), role: 'img', 'aria-label': msg('bar-level') }, ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m })))],
+      wide > 940 && h('span', { class: 'lr', title: msg('bar-level'), role: 'img', 'aria-label': msg('bar-level') }, ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m })))],
     P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], map ? 'map' : 'classic', page.go),
     W.S88Feedback.buttons());
   el.classList.toggle('small', small);
+  el.classList.toggle('mid', !small && wide < 1100);
   g.keep(() => el.replaceChildren(left, middle, right));
 }
 return {

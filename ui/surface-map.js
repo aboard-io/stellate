@@ -17,7 +17,7 @@ const quad = q => [q.x, q.y, q.w, q.h];
 W.S88SurfaceMap = function (g, { pictures, library, pictureOf, chapterOf, changed }) {
 // ======================================================================= where things are
 const NAMES = () => ({ song: msg('surface-stage-clips'), sound: msg('tabs-sound'), effects: msg('tabs-effects'),
-  mix: msg('tabs-mix'), shared: msg('districts-shared'), master: msg('daw-master') });
+  mix: msg('tabs-mix'), shared: msg('surface-stage-returns'), master: msg('daw-master') });
 const layouts = {
   /** the song, the studios, the library and the manual, from the top down */
   bands: {
@@ -61,13 +61,12 @@ const layouts = {
     heads(l, box) {
       const at = planned(box), { across } = at, [y, h] = at.over.at(-1), all = NAMES(), names = across.names[1];
       return [
-        { name: g.nice(S().name), at: [0, 0, names, at.stages[1]], side: 'top', id: 'whole' },
         { name: all.song, at: [across.song[0], 0, across.song[1], at.stages[1]], side: 'top', fills: across.song },
         ...Plan.STAGES.slice(1).map(q => ({ name: all[q], at: [across[q][0], y, across[q][1], h], side: 'top', fills: across[q],
           ...(q === 'mix' || q === 'master' ? { id: q, opens: true, fills: undefined } : {}) })),
         ...l.filter(t => Plan.LANES.includes(t.id)).map(t => ({ name: t.id === 'song' ? msg('surface-parts') : t.name, id: t.id, side: 'left',
           at: [0, at.over[Plan.LANES.indexOf(t.id)][0], names, h] })),
-        ...l.filter(t => t.kind === 'track').map(t => ({ name: t.name, id: t.id, color: g.color(trackOf(t.id)), side: 'left',
+        ...l.filter(t => t.kind === 'track').map(t => ({ name: t.name, id: t.id, color: g.color(trackOf(t.id)), side: 'left', on: () => trackOf(t.id) === g.U.t && !g.U.bus,
           at: [0, at.rows[trackOf(t.id)][0], names, at.each] })),
       ];
     },
@@ -240,21 +239,12 @@ function mark(x, color, send) {
 }
 /** its picture is drawn from this width on */
 const READS = 38;
-/** How names of one kind are written, the same way for all of them: whole, or their first letters and their number (Ver 1, V1).
- * l: [name, the room it has]. Gives what writes a name so, or null where even the shortest do not go in: then none is written, for
- * one here and one not there says that something is missing */
-const LETTERS = [99, 3, 1];
-const shorter = letters => name => {
-  if (letters > 20) return name;
-  const [first, ...rest] = name.split(' '), number = rest.findLast(q => /^\d+$/.test(q));
-  return first.slice(0, letters) + (number ? (letters > 1 ? ' ' : '') + number : '');
-};
+/** How names of one kind are written: by the rule of the Song view, whole or shorter (Ch 1, C1). l: [name, the room it has]. Gives what
+ * writes one so. Where one of them has no room even for the shortest, none is written, and it gives null: one here and none there
+ * says that something is missing */
 function written(pen, look, l) {
-  const least = new Map();
-  for (const [name, room] of l) if (name) least.set(name, Math.min(room, least.get(name) ?? Infinity));
-  const all = [...least];
-  return LETTERS.map(shorter).find(say => all.every(([name, room]) => pen.measure(say(name), look) <= room)
-    && new Set(all.map(([name]) => say(name))).size === all.length) || null;
+  const way = (name, room) => W.S88MusicLabels.nameIn(name, q => pen.measure(q, look) <= room);
+  return l.every(([name, room]) => !name || way(name, room)) ? way : null;
 }
 /** the rows of one kind have one size, though each is drawn to whole px: so all of them go by the first */
 const evened = new Map();
@@ -284,25 +274,39 @@ function card(pen, x, color, box, { send = false, plate = true, named = false } 
 }
 
 const clipName = (k, t) => { const p = S().tracks[t].patterns[g.patAt(k, t)]; return p ? g.nice(p.name) : ''; };
-/** the clips of all of the tracks have their names in one way */
+/** The clips of all of the tracks have their names in one way. It is found once for a width, for each row asks for it */
+let clipsNamed = { at: '', of: null, say: null };
 function clipNames(pen, look) {
-  const { sections, tracks } = S(), l = [];
+  const { sections, tracks } = S(), at = pen.w + '|' + g.tick;
+  if (clipsNamed.of === S() && clipsNamed.at === at) return clipsNamed.say;
+  const least = new Map();
   sections.forEach((q, k) => {
     const room = g.secBars(q) / g.bars() * pen.w - 8;
-    tracks.forEach((tr, t) => { if (tr.mode !== 4) l.push([clipName(k, t), room]); });
+    tracks.forEach((tr, t) => {
+      const name = tr.mode === 4 ? '' : clipName(k, t);
+      if (name) least.set(name, Math.min(room, least.get(name) ?? Infinity));
+    });
   });
-  return written(pen, look, l);
+  clipsNamed = { at, of: S(), say: written(pen, look, [...least]) };
+  return clipsNamed.say;
 }
 const pictured = {
   /** the ruler: the parts, with the names that go in whole, and the numbers of their bars where there is room */
   arrangement(pen) {
     const s = S(), bars = g.bars(), X = b => b / bars * pen.w, look = { size: 'text', weight: 'opens', ink: 'dark' };
-    const say = pen.h < 13 ? null : written(pen, look, s.sections.map((q, k) => [g.secName(k), X(g.secBars(q)) - 7]));
+    // (parts in a row with one name are one, as in the Song view)
+    const runs = [];
+    s.sections.forEach((q, k) => {
+      const name = g.secName(k), was = runs.at(-1), room = X(g.secBars(q));
+      if (was?.name === name) was.room += room; else runs.push({ k, name, room: room - 7 });
+    });
+    const say = pen.h < 13 ? null : written(pen, look, runs.map(q => [q.name, q.room]));
     const least = Math.min(...s.sections.map(q => X(g.secBars(q)))), numbers = pen.h >= 34 && least > 20;
     s.sections.forEach((q, k) => {
       const x = X(g.secStart(k)), w = X(g.secBars(q));
-      pen.rect(x, 0, Math.max(1, w - 1), pen.h, { fill: 'part', corner: Math.min(4, pen.h / 5) });
-      if (say) pen.text(say(g.secName(k)), x + 4, numbers ? 4 : (pen.h - 14) / 2, look);
+      const run = runs.find(q => q.k === k);
+      if (run) pen.rect(x, 0, Math.max(1, run.room + 6), pen.h, { fill: 'part', corner: Math.min(4, pen.h / 5) });
+      if (say && run) pen.text(say(run.name, run.room), x + 4, numbers ? 4 : (pen.h - 14) / 2, look);
       if (numbers) pen.text(String(g.secStart(k) + 1), x + 4, pen.h - 16, { size: 'note', ink: 'faint' });
     });
   },
@@ -330,10 +334,11 @@ const pictured = {
     pen.rect(0, 0, pen.w, pen.h, { fill: 'lane', corner: Math.min(4, pen.h / 5) });
     const w = Math.max(5, 1 / bars * pen.w), over = s.sections.flatMap((q, k) => q.transition?.mode
       ? [{ end: (g.secStart(k) + g.secBars(q)) / bars * pen.w, name: g.nice(q.transition.mode), room: g.secBars(q) / bars * pen.w - w - 6 }] : []);
-    const say = pen.h < 13 ? null : written(pen, look, over.map(q => [q.name, q.room]));
+    // (one of these is only told by the whole of its name)
+    const say = pen.h >= 13 && over.every(q => pen.measure(q.name, look) <= q.room);
     for (const { end, name } of over) {
       pen.rect(end - w, 0, w, pen.h, { fill: 'part', corner: 3 });
-      if (say) pen.text(say(name), end - w - pen.measure(say(name), look) - 4, (pen.h - 13) / 2, look);
+      if (say) pen.text(name, end - w - pen.measure(name, look) - 4, (pen.h - 13) / 2, look);
     }
   },
   /** the scenes of its film, once that is open */
@@ -347,7 +352,7 @@ const pictured = {
       at += q.bars;
       if (w <= 1) break;
       pen.rect(x, 0, w - 1, pen.h, { fill: 'part', corner: 3 });
-      if (say) pen.text(say(q.name), x + 4, (pen.h - 13) / 2, look);
+      if (say) pen.text(say(q.name, w - 8), x + 4, (pen.h - 13) / 2, look);
     }
   },
   /** the clips of a track on the bars of the song, and nearer, their notes and their names */
@@ -362,7 +367,7 @@ const pictured = {
       // (one that nothing is written in is pale)
       const none = c.k >= 0 && !c.notes.length;
       pen.rect(x, 0, w, pen.h, { fill: none ? 'tint' + t % COLORS : ink(t), corner: Math.min(5, pen.h / 5, w / 3) });
-      if (named && c.k >= 0) pen.text(say(clipName(c.k, t)), x + 4, 3, { ...look, ink: none ? 'dark' : 'note' });
+      if (named && c.k >= 0) pen.text(say(clipName(c.k, t), w - 7), x + 4, 3, { ...look, ink: none ? 'dark' : 'note' });
       // (from far off a clip is a shape)
       if (pen.h < 10 || pen.w / bars < 3) continue;
       const lift = (many - (high - low + 1)) / 2;
@@ -379,9 +384,10 @@ const pictured = {
     pen.rect(0, 0, pen.w, pen.h, { fill: l.length ? 'tint' + t % COLORS : 'lane', corner: Math.min(4, pen.h / 5) });
     l.forEach((lane, i) => {
       const y = i * each;
-      const line = g.moves.path(t, lane, pen.w, Math.max(3, each - 2));
+      // (a picture has so many points and no more: for a wobble over the whole of a long song they are further apart)
+      const long = Math.min(pen.w, 1700 / l.length), wide = pen.w / long, line = g.moves.path(t, lane, long, Math.max(3, each - 2));
       if (line.band) pen.rect(0, y + 1 + line.band[0], pen.w, Math.max(1, line.band[1] - line.band[0]), { fill: 'half' + t % COLORS });
-      else pen.line(line.map((v, k) => k % 2 ? y + 1 + v : v), { ink: ink(t), width: 1.4 });
+      else pen.line(line.map((v, k) => k % 2 ? y + 1 + v : v * wide), { ink: ink(t), width: 1.4 });
     });
   },
   sound(pen, thing) {
@@ -544,17 +550,13 @@ const flow = {
     (groups || []).forEach((_, i) => out.push({ from: 'group' + i, to: 'master', color: 'faint', much: .5 }));
     return out;
   },
+  /** the bars along the top, over the held names of the stages */
+  ruler(pen, at) { time(pen, at); },
   live(pen, at) {
     lanes = at.of;
     names(pen, at);
+    hand(pen, at);
     if (!g.playing()) return false;
-    const bar = g.barNow() / g.bars(), first = at.of('song'), rows = S().tracks.map((_, t) => at.of(`t${t}.notes`));
-    const lane = first || rows.find(Boolean);
-    if (lane) {
-      const seen = [first, ...rows].filter(Boolean), x = lane.x + bar * lane.w;
-      const top = Math.max(0, Math.min(...seen.map(q => q.y))), low = Math.max(...seen.map(q => q.y + q.h));
-      if (x > 0 && x < at.w) pen.rect(x - 1, top, 2, low - top, { fill: 'now' });
-    }
     S().tracks.forEach((_, t) => {
       const q = at.of(`t${t}.strip`), v = loud(M.meters[t]);
       if (q && v > .01 && q.h > 8) pen.rect(q.x + 6, q.y + q.h - 4, (q.w - 12) * v, 2.5, { fill: v > .97 ? 'now' : 'lit', corner: 1 });
@@ -564,11 +566,52 @@ const flow = {
     return true;
   },
 };
+/** where the names of the tracks end on the window: they are held over the bars once these have been left behind */
+function edgeOf(at) {
+  const row = S().tracks.map((_, t) => at.of('t' + t)).find(Boolean);
+  if (!row || row.x >= -1) return 0;
+  const { names } = Plan.along(shape(), row.w);
+  return Math.min(names[1], Math.max(Math.min(132, at.w * .3), row.x + names[1]));
+}
+/** a line around the clip that is chosen, as in the Song view */
+function hand(pen, at) {
+  const clip = g.TR.hand.chosen(), notes = clip && at.of(`t${clip.t}.notes`), edge = edgeOf(at);
+  if (!notes) return;
+  const X = b => notes.x + b / g.bars() * notes.w, x = Math.max(X(clip.from), edge), w = X(clip.to) - x - 1;
+  if (w > 2 && notes.h > 5) pen.rect(x, notes.y, w, notes.h, { edge: 'dark', width: 2, corner: Math.min(5, notes.h / 5) });
+}
+/** The bars of the song over its clips, held at the top as the names of the stages are: their numbers, as many as can be read, a
+ * line for each beat or bar when they are near, the loop that is on, and where the song is */
+const STEPS = [1, 2, 4, 8, 16, 32, 64, 128], HELD = 26;
+function time(pen, at) {
+  const first = at.of('song'), rows = S().tracks.map((_, t) => at.of(`t${t}.notes`)), lane = first || rows.find(Boolean);
+  if (!lane || !(lane.w > 0)) return;
+  const bars = g.bars(), each = lane.w / bars, X = b => lane.x + b * each, edge = Math.max(edgeOf(at), 0);
+  const step = STEPS.find(n => n * each >= 38 && (each >= 14 || n >= 8)) || 128;
+  const y = Math.max(0, first ? first.y - Math.max(HELD, first.h) : 0), low = y + (y ? Math.max(HELD, first.h) : HELD);
+  const fine = each >= 36 ? .25 : each >= 9 ? 1 : 0, from = Math.max(0, Math.floor((edge - lane.x) / each)), to = Math.min(bars, (at.w - lane.x) / each);
+  const { barLoop } = W.S88App, r = barLoop.on() ? barLoop.range() : null;
+  if (r) {
+    const x = Math.max(edge, X(r.from)), w = Math.min(at.w, X(r.to)) - x;
+    if (w > 0) pen.rect(x, low - 5, w, 4, { fill: 'loop', corner: 2 });
+  }
+  if (fine) for (let b = from; b < to; b += fine) if (X(b) >= edge) pen.rect(X(b), low - 4, 1, 3, { fill: b % 1 ? 'part' : 'faint' });
+  // (the word Clips stands at the left of them)
+  const word = pen.measure(NAMES().song, { size: 'name', weight: 'heading' }) + 14;
+  for (let b = Math.ceil(from / step) * step; b < to; b += step) {
+    if (X(b) < Math.max(edge, lane.x) + word || X(b) + 18 > Math.min(at.w, lane.x + lane.w)) continue;
+    pen.rect(X(b), low - 9, 1, 8, { fill: 'faint' });
+    pen.text(String(b + 1), X(b) + 4, low - 17, { size: 'note', ink: 'faint' });
+  }
+  const x = X(Math.min(bars, g.where())), seen = [first, ...rows].filter(Boolean), foot = Math.max(...seen.map(q => q.y + q.h));
+  if (x < Math.max(edge, lane.x - 1) || x > at.w) return;
+  pen.rect(x - 1, low - 8, 2, foot - low + 8, { fill: 'now' });
+  // (its head, but not where it would hide the word)
+  if (x > Math.max(edge, lane.x) + word - 8 || each > 6) pen.rect(x - 5, low - 9, 10, 7, { fill: 'now', corner: 3 });
+}
 /** What each lane of movement is, at the edge of the window, so it is there wherever in the song one looks */
 function names(pen, at) {
-  const look = { size: 'note', weight: 'opens', ink: 'dark' }, first = at.of('t0');
-  // (the names of the tracks are held over the lanes only once they have been left behind)
-  const edge = first && first.x >= -1 ? 0 : Math.min(132, at.w * .3);
+  const look = { size: 'note', weight: 'opens', ink: 'dark' }, edge = edgeOf(at);
   S().tracks.forEach((_, t) => {
     const q = at.of(`t${t}.lines`);
     if (!q || q.y > at.h || q.y + q.h < 0) return;
@@ -592,7 +635,7 @@ function partAt(id, x) {
   return S().sections.findLastIndex((_, k) => g.secStart(k) <= bar);
 }
 const PAPER = { part: '#dfe3e3', chord: '#f3ead0', lane: '#eceeee', plate: '#fbfbf9', note: '#ffffff', dark: '#1c1e21', faint: '#8a9095',
-  lit: '#2f9e5b', now: '#d23b1e' };
+  lit: '#2f9e5b', now: '#d23b1e', loop: '#2b62c4' };
 /** a colour with so much white in it, 0 to 1 */
 const paler = (c, by) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - by) + 255 * by)
   .toString(16).padStart(2, '0')).join('');
