@@ -289,6 +289,56 @@ try {
     assert.equal(await p.locator('.pl-pop').count(), 0);
   }
 
+  // ---- one letter for each thing a hand does all day, from the song and from each tab of the dock
+  const said = () => p.evaluate(() => document.querySelector('.say')?.textContent || '');
+  const inTall = on => p.waitForFunction(on => /tall/.test(S88Surface.app.shell.name) === on, on, { timeout: 5000 });
+  for (const place of ['', 'notes', 'sound', 'mix']) {
+    await p.evaluate(place => { const { g } = S88Surface.page; g.U.t = 1; g.U.bus = null; if (place) g.TR.openAt(place, 1); else { g.U.shut = true; g.paint(); } document.activeElement?.blur(); }, place);
+    await tabIs(p, { '': '', notes: 'clip', sound: 'devices', mix: 'mixer' }[place]);
+    for (const [key, what] of [['m', 'mute'], ['s', 'solo']]) {
+      const was = await song(p, 's.tracks[1].' + what);
+      await p.keyboard.press(key);
+      assert.equal(!!await song(p, 's.tracks[1].' + what), !was, key + ' in ' + (place || 'the song'));
+      await p.keyboard.press('ControlOrMeta+z');
+      assert.equal(!!await song(p, 's.tracks[1].' + what), !!was);
+    }
+    await p.keyboard.press('x');
+    await tabIs(p, place === 'mix' ? '' : 'mixer');
+    await p.keyboard.press('Shift+x');
+    await inTall(true);
+    await tabIs(p, 'mixer');
+    await p.keyboard.press('Shift+x');
+    await inTall(false);
+    await tabIs(p, 'mixer');
+    await p.keyboard.press('x');
+    await tabIs(p, '');
+  }
+  const sideOn = () => p.evaluate(() => document.querySelector('[data-k=side]')?.getAttribute('aria-pressed'));
+  const side = await sideOn();
+  await p.keyboard.press('b');
+  await p.waitForFunction(was => document.querySelector('[data-k=side]')?.getAttribute('aria-pressed') !== was, side);
+  await p.keyboard.press('b');
+  await p.waitForFunction(was => document.querySelector('[data-k=side]')?.getAttribute('aria-pressed') === was, side);
+  await p.evaluate(() => S88Surface.page.g.goBar(3));
+  await p.keyboard.press('Enter');
+  await p.waitForFunction(() => S88Surface.page.g.where() < 0.1);
+  await pressed(p, 'tr1.lanes', false);
+  await p.keyboard.press('a');
+  await pressed(p, 'tr1.lanes');
+  // (a track that has no movement yet asks what is to move)
+  await p.locator('.pl-pop').getByRole('menuitem', { name: 'Level', exact: true }).waitFor();
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => document.activeElement?.blur());
+  await p.keyboard.press('a');
+  await pressed(p, 'tr1.lanes', false);
+  await p.keyboard.press('ControlOrMeta+s');
+  await p.waitForFunction(() => /Songs, Yours/.test(document.querySelector('.say')?.textContent || ''));
+  // (and what is undone is said in plain words)
+  await p.keyboard.press('m');
+  await p.keyboard.press('ControlOrMeta+z');
+  await p.waitForFunction(() => /^Undone: [a-z]/.test(document.querySelector('.say')?.textContent || ''));
+  assert.doesNotMatch(await said(), /[A-Z]{3}/, 'no capitals: ' + await said());
+
   // ---- the browser is put away and comes back
   const browserOn = () => p.evaluate(() => !!document.querySelector('.finder')?.offsetWidth);
   const seen = await browserOn();

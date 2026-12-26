@@ -264,7 +264,7 @@ function keys(e) {
   }
   if (cmd) return false;
   if (k === 'backspace' || k === 'delete') { remove(c); return true; }
-  if (k === 'enter' && !e.target.closest('button:not(.cell, .clip4)')) { TR().openClip(c); return true; }
+  if (k === 'enter' && e.target.matches?.('.cell:focus-visible, .clip4:focus-visible')) { TR().openClip(c); return true; }
   const side = { arrowleft: -1, arrowright: 1 }[k], up = { arrowup: -1, arrowdown: 1 }[k];
   if (side) { const to = Math.max(0, grid(c.from) + side * unit()); if (to !== c.from) move(c, to, c.t, e.altKey); return true; }
   if (up) {

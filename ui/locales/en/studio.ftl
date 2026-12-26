@@ -6025,6 +6025,10 @@ mixer-open-channel = { $name }, open its channel
 mixer-add-effect-to = Add an effect to { $name }
 # A clip of the song, taken along by the mouse or a finger: the bar it comes to, and its beat (5.3)
 hands-bar = Bar { $at }
+keys-mute-on = { $name } is muted
+keys-mute-off = { $name } is heard
+keys-solo-on = { $name } is heard alone
+keys-solo-off = { $name } is no longer alone
 hands-clips = { $count ->
     [one] { $count } clip
    *[other] { $count } clips
