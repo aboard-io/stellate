@@ -130,7 +130,8 @@ consonants are early and her vowel is on the beat. A frame takes twelve pieces o
 the audio thread. Nothing is made there: no memory, no locks. The clock is samples, so a song, a live set and an export
 are the same, in blocks of any size. The rate changes only the last step.
 
-- A change of words, notes or tempo reaches her up to 1.7 s late. The controls below act at once.
+- A change of words or notes reaches her up to 1.7 s late. The controls below act at once.
+- A change of tempo moves what she was given, so she stays on the beat (`Line::paced`).
 - Another pattern, asked for as the first plays, does take over on its bar: what she was given after it is unsung.
 
 **By hand** nothing is known ahead, and she does this:
@@ -160,11 +161,12 @@ Velocity makes her louder, by `vel`. `BEND` bends her. The other settings of a V
 
 **What was measured** (25 December 2026, an M-series Mac with much else running):
 
-- The plan is the same as Python's in seven phrases: to 0.00001 s and 0.001 Hz.
-- 8 bits, a scale for each row: harmonics are 0.06 to 0.09 dB from the full weights. (6 bits: 0.3 dB. 4 bits: 1.3.)
-- The engine's frames are 0.03 dB from Python's with the same 8 bits, and its voicing is the same in every frame.
+- The plan is the same as Python's in seven phrases, without its chance: to 0.00001 s and 0.001 Hz.
+- What strays (beats, consonants, vibrato, level) has Python's sizes but its own chance.
+- 8 bits, a scale for each row: levels are 0.06 to 0.10 dB from the full weights. (6 bits: 0.3 dB. 4 bits: 1.3.)
+- The engine's frames are 0.03 dB from Python's with the same 8 bits, and its voicing differs in 1 frame of 18 734.
 - The harmonics' sound is 29 dB or more over its difference from Python's. The noise is another noise of the same size,
-  within 0.3 dB (0.5 at 44.1 and 96 kHz).
+  within 0.3 dB (0.6 at 44.1 and 96 kHz).
 - A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.85 MB; all of them share 4.4 MB.
 - The card is 2.1 MB to fetch. Her noises are made once, in 20 ms, off the audio thread.
 
@@ -179,8 +181,7 @@ After training, one command:
 
 It writes `ui/cards/singer.bin` (weights, pitch, lengths, bursts, breath, and the numbers of `life.py`), says what the 8
 bits lose, and writes again what the test compares with. Nothing in C++ changes unless the net's shape does. Then run
-`s88singer` and `singer.test.mjs`. If `plan/lengths.json` changed, make the phrases' plans again first:
-`python -I -m plan` in `tools/sing`.
+`s88singer` and `singer.test.mjs`.
 
 ## Retiring SUNG
 
