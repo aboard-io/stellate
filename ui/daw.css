@@ -41,6 +41,13 @@ body.pl { background: var(--pl-ground) }
 
 /* sections of one name in a row are one chip, a line between its parts; the name may run along it, and no further */
 .pl .sec.run { border-radius: 7px 0 0 7px; padding-inline-end: 0; overflow: visible; z-index: 1; box-shadow: 0 1px 1px rgba(24,30,34,.2) } .pl .sec.again { background: #fbfbfa; border-radius: 0 7px 7px 0; box-shadow: 0 1px 1px rgba(24,30,34,.2) } .pl .sec.again.run { border-radius: 0; z-index: 0 }
+.secheld {
+  position: sticky; z-index: 3; float: left; margin-top: 6px; height: 26px; padding: 0 6px; border-radius: 0 7px 7px 0;
+  background: #fbfbfa; color: var(--pl-ink); font-size: 13px; font-weight: 600; line-height: 25px; white-space: nowrap; pointer-events: none;
+}
+.secheld[hidden] { display: none }
+.secheld.tight { padding-inline: 5px 0; font-size: 12px }
+.secheld.on { background: var(--pl-ink); color: #fff }
 .sec.again::before { content: ""; position: absolute; left: 0; bottom: 0; width: 1px; height: 6px; background: #a3abac }
 .pl .sec.tight { padding-inline-start: 5px; font-size: 12px } .pl .sec.tight:not(.run) { padding-inline-end: 0; text-overflow: clip } .pl .sec.tiny { font-size: 11px; padding-inline-start: 3px }
 .pl .sec[aria-pressed=true].run { z-index: 2; min-width: max-content; padding-inline-end: 6px } .pl .sec[aria-pressed=true] { background: var(--pl-ink) }
@@ -120,7 +127,9 @@ body.pl { background: var(--pl-ground) }
 .move small { font-weight: 500; font-size: 13px; color: var(--pl-soft) } .pl .move.on { background: var(--pl-hot); color: #fff; box-shadow: var(--pl-sunk) } .move.on small { color: #fff }
 .none { margin: auto; text-align: center; color: var(--pl-soft); font-size: 15px; max-width: 420px } .none .pl-b { margin-top: 12px; color: var(--pl-ink) }
 
-.say { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--pl-ink); color: #fff; padding: 10px 18px; border-radius: 12px; font-weight: 600; box-shadow: 0 8px 28px rgba(0,0,0,.35); max-width: 90vw; pointer-events: none }
+.say { position: fixed; z-index: 60; display: grid; place-items: center start; box-sizing: border-box; padding: 2px 14px; overflow: hidden; background: #24292e; color: #fff; border-radius: 12px; font-size: 15px; font-weight: 600; line-height: 1.2; cursor: pointer }
+/* (a page with no bar has it over the rest) */
+.say.alone { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; padding: 10px 18px; box-shadow: 0 8px 28px rgba(0,0,0,.35) }
 
 .rh { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-block: 0; padding-inline: 9px 4px; font-size: 13px } .rh b { font-weight: 600; color: var(--pl-soft) } .rh.sub { padding-inline-start: 42px } .rh.off b { opacity: .5 }
 .pl .rh .pl-b { min-height: 30px; min-width: 30px; padding: 0 7px !important; font-size: 13px } .pl .rh .pickq { margin-inline-start: -7px }
@@ -136,11 +145,13 @@ body.pl { background: var(--pl-ground) }
 .tip { position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); background: var(--pl-ink); color: #fff; border-radius: 7px; padding: 2px 8px; font: 600 13px/1.4 "Avenir Next", system-ui, sans-serif; white-space: nowrap; pointer-events: none; z-index: 9 } .ruler .tip { bottom: auto; top: calc(100% + 3px) }
 .curve { position: relative; background: #f7f8f8; border-radius: 8px; cursor: crosshair; box-shadow: 0 0 0 2px #eceeee inset } .curve > span svg { position: absolute; left: 0; top: 0 }
 .pl .dotp { position: absolute; width: 24px; height: 24px; margin-block: -12px 0; margin-inline: -12px 0; border-radius: 50%; cursor: grab; touch-action: none; z-index: 1 } .dotp::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2.5px var(--c), 0 1px 4px rgba(0,0,0,.3) }
+/* (Movement's lines are stretched while the bars are zoomed; their points and their ink are not) */
+.pl .mvslide .dotp { transform: scaleX(var(--thin, 1)) } .mvslide svg path { vector-effect: non-scaling-stroke }
 .vid .wait { margin: 0; padding: 20px 8px; color: var(--pl-soft) }
 .pl .vsc { position: absolute; top: 3px; bottom: 3px; padding: 0; border-radius: 8px; overflow: hidden; background: #24272b; color: #fff } .vsc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover } .vsc span { position: absolute; left: 8px; bottom: 5px; font-weight: 600; font-size: 13px; text-shadow: 0 1px 4px #000, 0 0 2px #000 } .pl .vsc[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--pl-ink) } .vid .grip { top: 16px }
 .stage { flex: none; height: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000 }
-.vset { display: grid; grid-template-columns: auto 1fr; gap: 9px 12px; align-items: center; font-size: 13px } .vset b { font-weight: 600 } .vset > .pl-b, .vset .pl-pick { justify-self: start } .vb { grid-column: 1 / 3; display: flex; gap: 6px } .vset .pl-seg button { padding: 0 11px }
-.vthings { width: 262px; overflow: auto; flex: 1; min-height: 60px; margin-bottom: 9px } .vth { display: flex; align-items: center; gap: 2px } .pl .vth .pl-b { min-width: 32px; min-height: 30px; padding: 0 7px !important; font-size: 13px } .pl .vpick { flex: 1; min-width: 0; display: flex; gap: 9px; align-items: center; padding: 3px; border-radius: 8px; font-weight: 600; font-size: 13px; text-align: start } .vpick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .pl .vpick:hover, .pl .vpick[aria-pressed=true] { background: #e6e9e9 } .vpick img { width: 48px; height: 27px; border-radius: 4px; object-fit: cover; background: #24272b; flex: none }
+.vset { display: grid; grid-template-columns: auto 1fr; gap: 9px 12px; align-items: center; font-size: 13px } .vset b { font-weight: 600 } .vset > .pl-b, .vset .pl-pick { justify-self: start } .vset > .pl-seg { justify-self: start } .vb { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: 6px } .vset .pl-seg button { padding: 0 11px }
+.vthings { width: 262px; overflow: auto; flex: 1; min-height: 60px; margin-bottom: 9px } .vth { display: flex; align-items: center; gap: 2px } .pl .vth .pl-b { min-width: 32px; min-height: 30px; padding: 0 7px !important; font-size: 13px } .pl .vpick { flex: 1; min-width: 0; display: flex; gap: 9px; align-items: center; padding: 3px; border-radius: 8px; font-weight: 600; font-size: 13px; text-align: start } .vpick span { min-width: 0; overflow-wrap: anywhere; line-height: 1.15 } .pl .vpick:hover, .pl .vpick[aria-pressed=true] { background: #e6e9e9 } .vpick img { width: 48px; height: 27px; border-radius: 4px; object-fit: cover; background: #24272b; flex: none }
 .chips { display: flex; flex-wrap: wrap; gap: 3px } .pl .chips .pl-b { min-height: 32px; padding: 0 10px !important }
 
 @media (max-width: 820px) {

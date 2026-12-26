@@ -31,6 +31,7 @@ Table: The controls of the Score room
 | The names of the tracks | Show or hide the staff of a track. |
 | **One part**, **Whole song** | Choose how much of the song shows. |
 | **Metre** | Sets how many beats a bar has, and how long a beat is. [Rhythm](rhythm.md#setting-the-meter-and-swing) has the steps. |
+| **−**, **+** | Make the staves smaller or larger. A pinch does the same, and so does the wheel of the mouse with Ctrl or Command. |
 | **Fit notes** | Makes the patterns of the part as long as a bar. It appears when some are not. |
 | **Text** | Shows a track as text in ABC notation. |
 | **Save** | Saves the score as a drawing. |

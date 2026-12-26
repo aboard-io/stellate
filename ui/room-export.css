@@ -3,7 +3,7 @@
 .r-export .rcard { padding: 16px 18px 18px } .r-export .rcard > h3 { font-size: 16px; margin: 0 0 12px } .r-export .ex-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px } .r-export .rcard[inert] { opacity: .5 }
 .r-export .ex-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
 .r-export .ex-tiles-daw { grid-template-columns: repeat(3, minmax(0, 1fr)) }
-.r-export .ex-sub { margin: 14px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pl-soft) }
+.r-export .ex-sub { margin: 14px 0 8px; font-size: 14px; font-weight: 700 }
 .pl .r-export .ex-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 14px 16px; border-radius: 13px; text-align: start; background: linear-gradient(#fff, #eceeee); box-shadow: var(--pl-lift); font-size: 13px; color: var(--pl-soft) } .r-export .ex-tile svg { width: 62px; height: 50px; margin-bottom: 6px } .r-export .ex-tile b { font-size: 17px; color: var(--pl-ink) } .pl .r-export .ex-tile:disabled { opacity: .4 }
 .pl .r-export .ex-tile[aria-pressed=true] { background: radial-gradient(ellipse at 50% 0, #e4fbed, #b5f0cc); box-shadow: 0 0 0 2px #2c9c58, 0 0 14px rgba(79, 224, 138, .55); color: #234a33 }
 .r-export .ex-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 14px; font-weight: 600 } .r-export .ex-line + .ex-line { margin-top: 6px } .r-export .ex-what .ex-line { margin-top: 14px; justify-content: flex-start } .r-export .ex-sound .pl-pick { width: 210px } .r-export .ex-sound.off .ex-line { opacity: .45 }

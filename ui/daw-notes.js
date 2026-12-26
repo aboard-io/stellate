@@ -188,6 +188,9 @@ function notes(body, k0 = U.k, t0 = U.t) {
     if (sung) sung.reveal(roll, view, KW, TOP); if (!was) homes[keyNow] = stood(); laid = true; if (wish) grant(); draw(); note(); roll.onscroll = () => { if (!roll.isConnected) return; note(); /* (a page made again just after a scroll: this one is gone, and its place is no place) */ const [a, b, u, v] = seenNow(rows.length * RH); if (!drawn || a < drawn[0] || b > drawn[1] || u < drawn[2] || v > drawn[3]) draw(); };
   };
 
+  /** in its place before anything is drawn: a frame later, and the notes would be gone for one frame each time */
+  const soon = () => queueMicrotask(() => { if (roll.isConnected) fit(); else requestAnimationFrame(fit); });
+
   // ---- where one is in it, for the address: the bars of the song that are seen, and the pitches (ui/surface-where.js)
   let laid = false;
   const stood = () => [roll.scrollLeft, roll.scrollTop, sw(), RH], base = sung ? from0 : secStart(k), Where = () => window.S88SurfaceWhere;
@@ -230,8 +233,19 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const start = s => { const k = snap(); return k ? Math.floor(s / k) * k : Math.floor(s); }, taken = (s, n) => pat().notes.some(q => q.n === n && (drum ? q.s === s : s >= q.s && s < q.s + q.l));
   /** a note put at a place, if it is free */
   const put = (s0, n, l, id, ns = [n]) => { const s = start(s0); ns = ns.filter(q => !taken(s, q)); if (s >= len(n) || !ns.includes(n)) return -1; const o = snap() ? 0 : Math.round((s0 - s) * 100), was = pat().notes.length; if (!run('note.add', { notes: ns.map(q => ({ s, n: q, l: drum ? 1 : Math.min(l, len(q) - s), o })) }, id)) return -1; return was; }; // (gives the first one's place; ns: the chord a press writes)
-  let off = null; // (stops the drag under way, as if it had not been)
-  const drag = (e0, move, end) => { const el = e0.currentTarget; el.setPointerCapture(e0.pointerId); P.dragging = true; const m = ev => { move(ev); draw(); }, stop = off = () => { off = null; el.removeEventListener('pointermove', m); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); P.dragging = false; }, up = ev => { stop(); if (end) end(ev); paint(); }; el.addEventListener('pointermove', m); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); draw(); };
+  // ---- one press, from down to up, is one edit (ui/kit/hold.js): with a second finger it has never been
+  let off = null; // (the press under way)
+  /** what the press does while it is held and moved, and when it is let go */
+  const drag = (_, move, end) => { if (off) Object.assign(off, { move: ev => { move(ev); draw(); }, last: end }); draw(); };
+  const pressed = (ev, does) => {
+    off = window.S88Hold.start(ev, {
+      end(e) { const { last } = this; off = null; last?.(e); paint(); },
+      cancel() { off = null; box = null; if (w88) w88.quit(); pick([]); paint(); },
+    });
+    if (!off) return;
+    ev.currentTarget.setPointerCapture?.(ev.pointerId);
+    does(ev);
+  };
   const hear = (n, v) => { if (!playing()) heard(t, n, v); };
   let count = 0, born = 0;
   const moving = (ev, i, id) => { // what is selected goes where the pointer does; the end of a note is its length
@@ -257,8 +271,9 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const erase = (ev, id, row) => { const kill = e => { const w = where(e), i = hit(row == null ? w : { ...w, n: row }); if (i >= 0) run('notes.erase', { idxs: [i] }, id); }; kill(ev); drag(ev, kill); };
   const painting = (ev, id, row) => { let last = null; const dab = e => { const w = where(e), n = row ?? w.n, a = last ?? w.s, k = snap() || 1; for (let s = a; ; s += Math.sign(w.s - a) * k) { const over = w.s >= a ? s > w.s : s < w.s; put(start(over ? w.s : s), n, k, id); if (over || w.s === a) break; } last = w.s; }; dab(ev); hear(row ?? where(ev).n); drag(ev, dab); };
   const lasso = ev => { const w = where(ev), was = ev.shiftKey ? sel().slice() : []; drag(ev, e => { const z = where(e); box = [Math.min(w.X, z.X), Math.min(w.Y, z.Y), Math.max(w.X, z.X), Math.max(w.Y, z.Y)]; }, () => { const b = box; box = null; pick(was.concat(b ? pat().notes.map((n, i) => { const r = rowOf(n.n); return r >= 0 && x(at(n) + wide(n)) > b[0] && x(at(n)) < b[2] && (r + 1) * RH > b[1] && r * RH < b[3] ? i : -1; }).filter(i => i >= 0) : [])); }); };
-  const onNotes = ev => {
-    if (ev.button) return; ev.preventDefault(); cv.focus({ preventScroll: true }); const w = where(ev), i = hit(w), id = 'ne' + (++count) + performance.now(); if (w88 && w88.down(ctx, ev, w)) return; front(); if (sung) return sung.down(view, ev, w, i, id, { drag, lasso, where, tool, snap }); let z = tool(); if (ev.metaKey) z = z === 1 ? 0 : 1; if (drum) U.pad = w.n;
+  const onNotes = ev => { if (ev.button) return; ev.preventDefault(); pressed(ev, stroke); };
+  const stroke = ev => {
+    cv.focus({ preventScroll: true }); const w = where(ev), i = hit(w), id = 'ne' + (++count) + performance.now(); if (w88 && w88.down(ctx, ev, w)) return; front(); if (sung) return sung.down(view, ev, w, i, id, { drag, lasso, where, tool, snap }); let z = tool(); if (ev.metaKey) z = z === 1 ? 0 : 1; if (drum) U.pad = w.n;
     if (z === 4) return erase(ev, id); if (z === 3) return painting(ev, id); if (z === 7) return i >= 0 ? louder(ev, i, id) : lasso(ev);
     if (z === 5) { if (i >= 0) { const c = snap() || 1; run('note.split', { i, at: Math.round(w.s / c) * c }); } return; } if (z === 6) { if (i >= 0) run('note.join', { i }); return; }
     if (z === 0 && drum) return i >= 0 ? erase(ev, id, w.n) : painting(ev, id, w.n);
@@ -274,7 +289,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
   if (sung) { sung.lent({ snap });
     cv.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch' && !off && sung.move(view, where(ev), cv)) draw(); }); cv.addEventListener('pointerleave', () => { if (!off && sung.leave()) draw(); }); }
   // the loudness lane: drag across it to draw; it changes what is selected, else the row in front or every note there
-  const onLoud = ev => { if (ev.button) return; ev.preventDefault(); if (low) { front(); return low.down(ev, e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1; return { s: (e.clientX - r.left) * z / sw(), y: (e.clientY - r.top) * z, H: LOUD }; }); } const id = 'lo' + (++count) + performance.now(), pick = sel().slice(); let last = null;
+  const onLoud = ev => { if (ev.button) return; ev.preventDefault(); pressed(ev, loudly); };
+  const loudly = ev => { if (low) { front(); return low.down(ev, e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1; return { s: (e.clientX - r.left) * z / sw(), y: (e.clientY - r.top) * z, H: LOUD }; }); } const id = 'lo' + (++count) + performance.now(), pick = sel().slice(); let last = null;
     const set = e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1, a = { s: (e.clientX - r.left) * z / sw(), v: clamp((1 - ((e.clientY - r.top) * z - 4) / (LOUD - 8)) * 127, 1, 127) }, b = last || a, l = Math.min(a.s, b.s), u = Math.max(a.s, b.s), to = [];
       pat().notes.forEach((n, i) => { const m = at(n); if (pick.length ? !pick.includes(i) : drum && n.n !== U.pad) return; if (Math.floor(l) <= m && m <= u) { const f = a.s === b.s ? 1 : clamp((m + 0.5 - b.s) / (a.s - b.s), 0, 1); to.push([i, { v: Math.round(b.v + (a.v - b.v) * f) }]); } }); if (to.length) run('notes.set', { to }, id); last = a; };
     set(ev); drag(ev, set); };
@@ -282,32 +298,62 @@ function notes(body, k0 = U.k, t0 = U.t) {
 
   // ---- fingers. One that moves scrolls, as anywhere. A tap does what the tool does, and so does a finger held still for a moment and
   // then moved. The brush, the eraser and a note that is chosen take it at once. Two only ever scroll: what the first began is taken back
-  const fingers = new Set(); let held = null, top0 = null, two = null, pair = false;
-  const last = () => window.S88Doc.history[window.S88Doc.history.length - 1];
-  const press = () => { const q = held; if (!q) return; held = null; clearTimeout(q.wait); top0 = last(); (q.on === cv ? onNotes : onLoud)({ currentTarget: q.on, pointerId: q.id, button: 0, clientX: q.x, clientY: q.y, preventDefault() {} }); };
-  const letBe = () => { if (held) clearTimeout(held.wait); held = null; }, calledOff = () => { letBe(); if (!off) return; off(); P.dragging = pair; box = null; if (w88) w88.quit(); for (let i = 0; i < 9 && last() !== top0 && window.S88Doc.canUndo(); ++i) C.exec('edit.undo'); pick([]); };
-  roll.addEventListener('pointerdown', ev => { if (ev.pointerType !== 'touch') return; fingers.add(ev.pointerId); const on = [cv, loud].find(e => e.contains(ev.target)); if (on) ev.stopPropagation(); if (fingers.size > 1) { pair = P.dragging = true; calledOff(); return draw(); } if (!on) return; // (the page isn't made again until both are up: they are on this one)
-    held = { id: ev.pointerId, on, x: ev.clientX, y: ev.clientY, wait: setTimeout(press, 240) }; if (on === loud || [3, 4].includes(tool()) || (sung ? hit(where(ev)) >= 0 : sel().includes(hit(where(ev))))) press(); }, true); // (a finger on a sung note takes it at once: two fingers move the page)
+  const fingers = new Set();
+  let held = null, pair = false;
+  /** the press that a finger has waited for. up: it is let go already, so this is all of it */
+  const press = up => {
+    const q = held;
+    if (!q) return;
+    held = null;
+    clearTimeout(q.wait);
+    (q.on === cv ? onNotes : onLoud)({ currentTarget: q.on, pointerId: q.id, button: 0, clientX: q.x, clientY: q.y, preventDefault() {} });
+    if (up) window.S88Hold.finish(up);
+  };
+  const letBe = () => { if (held) clearTimeout(held.wait); held = null; };
+  roll.addEventListener('pointerdown', ev => {
+    if (ev.pointerType !== 'touch') return;
+    if (ev.isPrimary) fingers.clear();
+    fingers.add(ev.pointerId);
+    const on = [cv, loud].find(e => e.contains(ev.target));
+    if (on) ev.stopPropagation();
+    if (window.S88Hold.several) {
+      // (the page isn't made again until both are up: they are on this one)
+      if (fingers.size > 1) pair = P.dragging = true;
+      letBe();
+      return draw();
+    }
+    if (!on) return;
+    held = { id: ev.pointerId, on, x: ev.clientX, y: ev.clientY, wait: setTimeout(press, 240) };
+    // (a finger on a sung note takes it at once: two fingers move the page)
+    if (on === loud || [3, 4].includes(tool()) || (sung ? hit(where(ev)) >= 0 : sel().includes(hit(where(ev))))) press();
+  }, true);
   roll.addEventListener('pointermove', ev => { if (held && held.id === ev.pointerId && Math.hypot(ev.clientX - held.x, ev.clientY - held.y) > 8) letBe(); }, true);
-  const lifted = ev => { if (!fingers.delete(ev.pointerId)) return; if (pair && !fingers.size) { pair = P.dragging = false; paint(); } if (!held) return; if (ev.type === 'pointerup') press(); else letBe(); };
+  const lifted = ev => {
+    if (!fingers.delete(ev.pointerId)) return;
+    if (pair && !fingers.size) { pair = P.dragging = false; paint(); }
+    if (!held) return;
+    if (ev.type === 'pointerup') press(ev); else letBe();
+  };
   roll.addEventListener('pointerup', lifted, true); roll.addEventListener('pointercancel', lifted, true);
-  const mid = ev => [(ev.touches[0].clientX + ev.touches[1].clientX) / 2, (ev.touches[0].clientY + ev.touches[1].clientY) / 2];
-  roll.addEventListener('touchstart', ev => { two = ev.touches.length === 2 ? mid(ev) : null; }, { passive: true });
-  /** nearer or further by hand: what is under the hand stays there. Further ends where all of it is seen */
-  const nearer = (f, x, y) => {
-    const r = roll.getBoundingClientRect(), a = x - r.left - KW, b = y - r.top - TOP;
-    const s = (roll.scrollLeft + a) / sw(), w = (roll.scrollTop + b) / RH;
-    const tall = f > 1 || rows.length * RH > roll.clientHeight - TOP - LOUD;
-    run('roll.zoom', { axis: 'x', to: Math.max(A.rollFit.least, sw() * f) });
-    if (tall) run('roll.zoom', { axis: 'y', to: RH * f });
-    measure(...zoomed());
-    roll.scrollLeft = s * sw() - a;
-    roll.scrollTop = w * RH - b;
+  /** nearer or further by hand: what was at x0, y0 of the window is at x, y now. Further ends where all of it is seen */
+  const nearer = (f, x, y, x0, y0) => {
+    const r = roll.getBoundingClientRect(), z = roll.offsetWidth / r.width || 1; // (drawn larger whole, for larger type)
+    const px = v => (v - r.left) * z - KW, py = v => (v - r.top) * z - TOP;
+    const s = (roll.scrollLeft + px(x0)) / sw(), w = (roll.scrollTop + py(y0)) / RH;
+    if (f !== 1) {
+      const tall = f > 1 || rows.length * RH > roll.clientHeight - TOP - LOUD;
+      run('roll.zoom', { axis: 'x', to: Math.max(A.rollFit.least, sw() * f) });
+      if (tall) run('roll.zoom', { axis: 'y', to: RH * f });
+      measure(...zoomed());
+    }
+    roll.scrollLeft = s * sw() - px(x);
+    roll.scrollTop = w * RH - py(y);
     draw();
     note();
   };
   window.S88Pinch.on(roll, { by: nearer, can: f => !off && (f > 1 || sw() > A.rollFit.least * 1.01 || rows.length * RH > roll.clientHeight - TOP - LOUD + 1) });
-  roll.addEventListener('touchmove', ev => { if (!ev.cancelable) return; if (off) return ev.preventDefault(); if (!two || ev.touches.length !== 2) return; ev.preventDefault(); const m = mid(ev); roll.scrollLeft -= m[0] - two[0]; roll.scrollTop -= m[1] - two[1]; two = m; }, { passive: false });
+  // (what is dragged by a finger does not scroll as well)
+  roll.addEventListener('touchmove', ev => { if (ev.cancelable && off) ev.preventDefault(); }, { passive: false });
 
   // ---- the toolbar, and what is chosen
   const T = TOOLS.map((x, i) => [...x, i + 1]).filter(x => sung ? SUNG[x[0]] : x[drum ? 4 : 3]), now = T.find(x => x[2] === tool()) || T[sung ? 0 : 1], help = x => sung ? SUNG[x[0]]() : x[drum ? 4 : 3](), grids = [[spb, msg('notes-bar')], [cyc ? cyc.one : beatSteps, msg('notes-beat')], [(cyc ? cyc.one : beatSteps) / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0, msg('notes-off')]].filter(([v], i, l) => (v >= 1 || !v) && l.findIndex(z => z[0] === v) === i);
@@ -336,7 +382,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     !narrow && rowsPick(),
     h('div', { class: 'pl-seg nezoom', role: 'group', 'aria-label': msg('notes-zoom') }, [['minus', 'Zoom out', msg('notes-zoom-out'), { axis: 'both', d: -1 }], ['plus', 'Zoom in', msg('notes-zoom-in'), { axis: 'both', d: 1 }]].map(([i, dk, w, a]) => h('button', { type: 'button', 'data-k': dk, 'aria-label': w, title: w, disabled: !can('roll.zoom', a), onclick: () => { run('roll.zoom', a); paint(); } }, icon(i, 16))), h('button', { type: 'button', 'data-k': 'zoomfit', title: msg('notes-the-size-it-was-at-first'), disabled: !zoomed().some(Boolean), onclick: () => { run('roll.zoom', { axis: 'both', to: 0 }); paint(); } }, msg('notes-fit'))),
     sung ? sung.buttons() : [barsPick(), !narrow && [double(), w88 && w88.writes(ctx, writes), moreButton(), uses > 1 && different()]]);
-  if (sung) { body.append(bar, sung.knobs(draw), field); requestAnimationFrame(fit); live = { sung, e: roll.querySelector('.nep'), sw, KW }; return; }
+  if (sung) { body.append(bar, sung.knobs(draw), field); soon(); live = { sung, e: roll.querySelector('.nep'), sw, KW }; return; }
   const picked = sel().filter(i => p.notes[i]), one = p.notes[picked[0]];
   const all = (label, f, o) => [h('label', null, label), slider(Object.assign({ id: 'n.' + f, label, value: one[f], max: 100, color: col, set: (v, id) => { run('sel.field', { k: f, value: Math.round(v) }, id); draw(); }, done: () => { paint(); const q = pat().notes[picked[0]]; if (q) hear(q.n, q.v); } }, o))], b = (label, id, args) => h('button', { type: 'button', class: 'pl-b', disabled: !can(id, args), 'data-k': id + (args && (args.every || args.by) ? '.' + (args.every || args.by) : ''), onclick: () => { run(id, args); paint(); } }, label);
   const guidePick = () => { if (!window.S88World || !A.worldReady) return null; const W = window.S88World, lines = W.records(S(), 'rhythm').filter(x => x.kind === 'timeline'); if (!lines.length) { A.worldReady().then(l => { if (l.length && cv.isConnected) paint(); }); return null; }
@@ -351,7 +397,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const beside = w88 && w88.panel(ctx, rest) || one && side();
   if (beside) field.append(beside);
   if (!p.notes.length && !drum) roll.append(h('p', { class: 'nehint' }, msg('notes-press-to-add')));
-  body.append(bar, field); requestAnimationFrame(fit); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
+  body.append(bar, field); soon(); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
 }
 /** the keys, wherever the pointer is, while the notes are in front. The commands say which they are */
 const keys = e => {

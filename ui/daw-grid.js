@@ -37,6 +37,8 @@ const moreButton = (id, of) => h('button', { type: 'button', class: 'pl-b pl-q g
  *  thing with no card of its own. A section: {name, list, body: element or (width, height) => element, w: [least, wanted, most], fits: on a phone, as tall as what is in it}. The first
  *  is always shown. more: a function that gives the rest, asked for when it is open. last: how many of the first's controls, from the end, are always shown. extra: controls for the
  *  first where it has cells to spare. most: columns of controls when closed */
+/** what says that a body has more at its sides, as it was laid out last */
+const edges = new WeakMap();
 function lay(body, mods) {
   mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), H = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (W < 40) return;
   const phone = W < 640, N = phone ? 4 : Math.max(8, Math.round((W + GAP) / PITCH)), pitch = (W + GAP) / N, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / 84), 2, 5), px = u => u * pitch - GAP;
@@ -66,7 +68,11 @@ function lay(body, mods) {
     put.push([h('div', Object.assign({ class: 'card g-mod' + (a.is ? ' open' : '') + (m.off ? ' off' : '') + (m.cls ? ' ' + m.cls : ''), role: 'group', 'aria-label': m.name, 'data-card': m.id }, m.attrs || {}), secs), n]); }
   if (phone) { let at = 0, row = []; const end = () => { if (row.length && at < 4) row[row.length - 1][1] += 4 - at; at = 0; row = []; }; for (const q of put) { if (at + q[1] > 4) end(); row.push(q); at += q[1]; } end(); }
   body.append(...put.map(([e, n]) => { e.style.gridColumn = 'span ' + n; return e; })); put.forEach(([e]) => { if (e.tagName === 'CANVAS') e.style.width = '100%'; });
-  const edge = () => { body.classList.toggle('beyond', !phone && body.scrollLeft + body.clientWidth < body.scrollWidth - 4); body.classList.toggle('beyond-l', !phone && body.scrollLeft > 4); }; body.addEventListener('scroll', edge, { passive: true }); edge();
+  // (on a phone a body has its usual height, or what is in it needs)
+  if (phone) for (const b of body.querySelectorAll('.g-body')) if (b.scrollHeight > b.clientHeight + 2) b.style.height = 'auto';
+  // (one listener for each body, however often it is laid out again)
+  const edge = () => { body.classList.toggle('beyond', !phone && body.scrollLeft + body.clientWidth < body.scrollWidth - 4); body.classList.toggle('beyond-l', !phone && body.scrollLeft > 4); }; if (!edges.has(body)) body.addEventListener('scroll', () => edges.get(body)(), { passive: true });
+  edges.set(body, edge); edge();
 }
 return { lay, parts, open, moreButton };
 };

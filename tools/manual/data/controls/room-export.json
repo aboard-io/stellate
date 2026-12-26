@@ -112,8 +112,8 @@
   {
    "part": "Sound",
    "name": "WAV tags",
-   "range": "Standard, BWF",
-   "about": "Chooses what a WAV file says about itself. BWF adds the time and the maker."
+   "range": "Standard, Broadcast WAV",
+   "about": "Chooses what a WAV file says about itself. Broadcast WAV adds the time and the maker."
   }
  ]
 }

@@ -165,7 +165,7 @@ neuron-opens-the-filter = Opens the filter
 neuron-pad = Pad
 neuron-path = Path { $index }
 # A path is a line drawn through space. $axis is X, Y or Z.
-neuron-path-across = Path { $index }, { $axis }
+neuron-path-across = Path { $index } along { $axis }
 neuron-place = Place
 neuron-place-in = Place in { $name }
 neuron-place-number = Place { $index }

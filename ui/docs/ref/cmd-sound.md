@@ -45,7 +45,7 @@ Table: Commands on this page
 | [`sound.audition`](#sound-audition) | Plays one note of the selected sound: the pad on a drum track, or C in the keyboard's octave on the others. |
 | [`sound.blend`](#sound-blend) | Sets where the sound is between its four voices, as a point on a square. |
 | [`sound.blended`](#sound-blended) | Blends the four voices by one point, or leaves each at its own level. |
-| [`sound.builtGm`](#sound-builtgm) | Loads a General MIDI program through the single GM table (our fitted physical model where measured better, an ordinary synth patch for synth programs, or the Neural-DDSP network), or the 47-piece GM drum kit. |
+| [`sound.builtGm`](#sound-builtgm) | Loads a General MIDI program, or the General MIDI drum kit of 47 pieces. |
 | [`sound.builtHybrid`](#sound-builthybrid) | Loads one of seven modelled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. |
 | [`sound.edit`](#sound-edit) | Brings another sound of the track to the front, so that the sound commands and pages change it. |
 | [`sound.feed`](#sound-feed) | Lets another track work on a voice of the sound. |
@@ -941,7 +941,7 @@ See also: [`sound.blend`](cmd-sound.md#sound-blend).
 sound.builtGm value=WHOLE
 ```
 
-Loads a General MIDI program through the single GM table (our fitted physical model where measured better, an ordinary synth patch for synth programs, or the Neural-DDSP network), or the 47-piece GM drum kit.
+Loads a General MIDI program, or the General MIDI drum kit of 47 pieces. The General MIDI table says what plays a program: a physical model, an ordinary synth patch or the neural network.
 
 Table: Arguments of sound.builtGm
 
