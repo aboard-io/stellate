@@ -188,17 +188,31 @@ function notes(body, k0 = U.k, t0 = U.t) {
     q.notes.forEach((n, i) => { if (rowOf(n.n) < 0 && !drum) return; const mine = on.size ? on.has(i) : !drum || n.n === U.pad, H = n.v / 127 * (LOUD - 8), w = clamp(sw() - 5, 4, 14); v.globalAlpha = mine ? 1 : 0.18; v.fillStyle = col; v.beginPath(); v.roundRect(x(at(n)) + 2, LOUD - H, w, H, [3, 3, 0, 0]); v.fill(); v.globalAlpha = 1; });
   };
   /** how large a step and a row are: as the zoom says, or, where it has not been set, as fits */
-  /** the grid, and what stands beside it: a chosen note's settings, or More. They cut the grid short, and never change its
-   * scale, so that no note moves under the pointer */
+  /** the grid, and what stands beside it: a chosen note's settings, or More. They cut the grid short, and do not change its
+   * scale as they come, so that no note moves under the pointer. "Fit" goes by the room that they leave */
   const field = h('div', { class: 'nemid' }, roll);
-  const measure = (px, py) => { const room = roll.clientHeight - TOP - FOOT, wide0 = roll.clientWidth + field.clientWidth - roll.offsetWidth - KW, touch = matchMedia('(pointer: coarse)').matches;
+  const measure = (px, py) => { const room = roll.clientHeight - TOP - FOOT, free = roll.clientWidth - KW, wide0 = free + field.clientWidth - roll.offsetWidth, touch = matchMedia('(pointer: coarse)').matches;
     // (a finger wants wide steps, but a whole bar is seen at first: its beats are what one reads it by)
     const step = Math.min((drum ? 22 : 14) * (touch ? 1.8 : 1), wide0 / spb), fitX = Math.max(wide0 / grid, step), fitY = sung ? sung.rowH(room, rows) : drum ? clamp(Math.floor(room / rows.length), touch ? 38 : 28, touch ? 46 : 40) : touch ? 26 : 15; // (a finger needs more room than a pointer)
-    A.rollFit = { x: fitX, y: fitY, least: wide0 / grid };
-    W = Math.max(wide0, grid * (px || fitX)); RH = py || fitY; roll.style.setProperty('--rh', RH + 'px'); roll.classList.toggle('big', RH >= 19); roll.classList.toggle('two', RH >= 34); cv.style.width = ruler.style.width = loud.style.width = W + 'px'; if (sings) sings.el.style.width = W + 'px'; cv.style.height = rows.length * RH + 'px'; };
+    A.rollFit = { x: fitX, y: fitY, least: free / grid };
+    W = Math.max(free, grid * (px || fitX)); RH = py || fitY; roll.style.setProperty('--rh', RH + 'px'); roll.classList.toggle('big', RH >= 19); roll.classList.toggle('two', RH >= 34); cv.style.width = ruler.style.width = loud.style.width = W + 'px'; if (sings) sings.el.style.width = W + 'px'; cv.style.height = rows.length * RH + 'px'; };
   const zoomed = () => { const z = R().zoom[sung ? 'sung' : drum ? 'drum' : 'notes'] || {}; return [z.x, z.y]; }, keyNow = sung ? sung.key : [k, t, pi].join('.');
   // (what is in the middle stays there, at another size or in another place)
   const half = () => [(roll.clientWidth - KW) / 2, (roll.clientHeight - TOP - FOOT) / 2], note = () => { const [a, b] = half(); seen[keyNow] = { row: (roll.scrollTop + b) / RH, step: (roll.scrollLeft + a) / sw(), hi, fold, xs: Math.round(roll.scrollLeft / sw()), top: roll.scrollTop, left: roll.scrollLeft, y: roll.offsetTop, rh: RH, sw: sw(), ht: roll.clientHeight }; if (U.k === k && U.t === t) R().xs = seen[keyNow].xs; };
+  /** Rows of another height: the note nearest to PY is what one zooms at, not the bare middle, which is often empty. Nearer, it
+   * comes towards the middle of the window as far as the rows grow; further, it stays where it is. The chosen notes come first,
+   * and those in the bars that are seen. [how far down it is, from the top of the rows, and where it goes] */
+  const byNote = (py, top, was, now, left = roll.scrollLeft, step = sw()) => {
+    const high = roll.clientHeight - TOP - FOOT, across = roll.clientWidth - KW, mid = high / 2;
+    const all = pat().notes.map((n, i) => {
+      const from = at(n) * step - left, to = from + wide(n) * step;
+      return { own: sel().includes(i), row: rowOf(n.n), y: (rowOf(n.n) + 0.5) * was - top, off: Math.max(0, from - across, -to) };
+    }).filter(n => n.row >= 0);
+    if (!all.length || drum || sung) return [py, py];
+    const own = all.filter(n => n.own && !n.off && n.y > 0 && n.y < high), of = own.length ? own : all, near = Math.min(...of.map(n => n.off));
+    const y = of.filter(n => n.off <= near + 1).reduce((p, n) => (Math.abs(n.y - py) < Math.abs(p.y - py) ? n : p), { y: Infinity }).y;
+    return [y, now > was ? mid + (y - mid) * was / now : clamp(y, Math.min(now / 2, mid), Math.max(mid, high - now / 2))];
+  };
   leaving.add(function leave() {
     if (laid && !roll.isConnected) return leaving.delete(leave);
     const was = seen[keyNow];
@@ -206,7 +220,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   });
   const fit = () => {
     if (!roll.isConnected) return; const mine = U.k === k && U.t === t, xs = R().xs; measure(...zoomed()); const was = seen[keyNow], [a0, b0] = half();
-    if (was && was.fold === fold) { roll.scrollTop = (was.row + (drum || fold ? 0 : hi - was.hi)) * RH - b0; if (was.rh === RH && (!sung || was.ht === roll.clientHeight)) roll.scrollTop = was.top + (drum || fold ? 0 : hi - was.hi) * RH + roll.offsetTop - was.y; /* (what comes over the grid on a phone moves no note either) */ roll.scrollLeft = mine && was.xs !== xs ? xs * sw() : was.sw === sw() ? was.left : was.step * sw() - a0; } else if (!drum) { const heard = pat().notes.filter(q => q.p !== 0).map(q => q.n), ns = heard.length ? heard : [...used], m = ns.length ? (Math.min(...ns) + Math.max(...ns)) / 2 : homeNote(tr); let r = rows.findIndex(n => n <= m); if (r < 0) r = rows.length / 2; roll.scrollTop = r * RH - (roll.clientHeight - TOP - FOOT) / 2; }
+    if (was && was.fold === fold) { const [hold, goes] = was.rh === RH ? [b0, b0] : byNote(b0, was.top, was.rh, RH, was.left, was.sw); roll.scrollTop = ((was.top + hold) / was.rh + (drum || fold ? 0 : hi - was.hi)) * RH - goes; if (was.rh === RH && (!sung || was.ht === roll.clientHeight)) roll.scrollTop = was.top + (drum || fold ? 0 : hi - was.hi) * RH + roll.offsetTop - was.y; /* (what comes over the grid on a phone moves no note either) */ roll.scrollLeft = mine && was.xs !== xs ? xs * sw() : was.sw === sw() ? was.left : was.step * sw() - a0; } else if (!drum) { const heard = pat().notes.filter(q => q.p !== 0).map(q => q.n), ns = heard.length ? heard : [...used], m = ns.length ? (Math.min(...ns) + Math.max(...ns)) / 2 : homeNote(tr); let r = rows.findIndex(n => n <= m); if (r < 0) r = rows.length / 2; roll.scrollTop = r * RH - (roll.clientHeight - TOP - FOOT) / 2; }
     body.querySelector('[data-k=zoomfit]')?.setAttribute('aria-disabled', String(isWhole()));
     if (sung) sung.reveal(roll, view, KW, TOP); if (!was) homes[keyNow] = stood(); laid = true; if (wish) grant(); draw(); note(); roll.onscroll = () => { if (!roll.isConnected) return; note(); /* (a page made again just after a scroll: this one is gone, and its place is no place) */ const [a, b, u, v] = seenNow(rows.length * RH); if (!drawn || a < drawn[0] || b > drawn[1] || u < drawn[2] || v > drawn[3]) draw(); };
   };
@@ -362,7 +376,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const nearer = (f, x, y, x0, y0) => {
     const r = roll.getBoundingClientRect(), z = roll.offsetWidth / r.width || 1; // (drawn larger whole, for larger type)
     const px = v => (v - r.left) * z - KW, py = v => (v - r.top) * z - TOP;
-    const s = (roll.scrollLeft + px(x0)) / sw(), w = (roll.scrollTop + py(y0)) / RH;
+    const s = (roll.scrollLeft + px(x0)) / sw(), rh = RH, top = roll.scrollTop, left = roll.scrollLeft, step = sw();
     if (f !== 1) {
       const tall = f > 1 || rows.length * RH > roll.clientHeight - TOP - FOOT;
       run('roll.zoom', { axis: 'x', to: Math.max(A.rollFit.least, sw() * f) });
@@ -370,7 +384,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
       measure(...zoomed());
     }
     roll.scrollLeft = s * sw() - px(x);
-    roll.scrollTop = w * RH - py(y);
+    const [hold, goes] = rh === RH ? [py(y0), py(y0)] : byNote(py(y0), top, rh, RH, left, step);
+    roll.scrollTop = (top + hold) / rh * RH - goes - (y - y0) * z;
     draw();
     note();
   };
@@ -379,11 +394,18 @@ function notes(body, k0 = U.k, t0 = U.t) {
   roll.addEventListener('touchmove', ev => { if (ev.cancelable && off) ev.preventDefault(); }, { passive: false });
 
   /** all of it from end to end, as a finger may not have it at first, and the notes in the middle */
-  const isWhole = () => { const [x, y] = zoomed(), least = A.rollFit.least; return !y && (x ? Math.abs(x - least) < .02 * least : A.rollFit.x <= least * 1.001); };
+  const isWhole = () => { const [, y] = zoomed(), tall = tallest(); return W <= (roll.clientWidth - KW) * 1.01 && Math.abs((y || A.rollFit.y) - (tall || A.rollFit.y)) < .5; };
+  /** the height of a row at which every note is seen, where they would not be at the usual one. 0: the usual one */
+  const tallest = () => {
+    const l = drum || sung ? [] : pat().notes.map(n => rowOf(n.n)).filter(r => r >= 0); if (!l.length) return 0;
+    const fits = (roll.clientHeight - TOP - FOOT) / (Math.max(...l) - Math.min(...l) + 2);
+    return fits < A.rollFit.y ? Math.max(7, fits) : 0;
+  };
   const whole = () => {
     if (isWhole()) return;
     run('roll.zoom', { axis: 'both', to: 0 });
     if (A.rollFit.x > A.rollFit.least * 1.001) run('roll.zoom', { axis: 'x', to: A.rollFit.least });
+    if (tallest()) run('roll.zoom', { axis: 'y', to: tallest() });
     delete seen[keyNow];
     R().xs = 0;
     paint();

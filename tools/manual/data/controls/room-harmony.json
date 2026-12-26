@@ -21,12 +21,12 @@
    "about": "Sets the scale of the song."
   },
   {
-   "name": "Hear them round",
+   "name": "Loop chords",
    "range": "ON, OFF",
    "about": "Plays the chords again and again."
   },
   {
-   "name": "Smooth voices",
+   "name": "Smooth bass",
    "range": "Button",
    "about": "Turns the chords so that the bass moves as little as it can."
   },
@@ -68,13 +68,13 @@
   },
   {
    "part": "Chords along the part",
-   "name": "Turn it up",
+   "name": "Invert up",
    "range": "Button",
    "about": "Goes to the next inversion up."
   },
   {
    "part": "Chords along the part",
-   "name": "Turn it down",
+   "name": "Invert down",
    "range": "Button",
    "about": "Goes to the next inversion down."
   },
