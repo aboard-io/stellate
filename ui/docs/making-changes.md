@@ -2,39 +2,78 @@
 
 <!-- start -->
 
-A change is anything that alters the open song: a knob that you turn, a note that you draw, a command that you type. This chapter describes the controls that all the screens share, and how to choose, copy and undo.
+A change is anything that alters the open song: a setting that you drag, a note that you draw, a command that you type. This chapter describes the controls that all the screens share, and how to choose, copy and undo.
 
 ## Knobs and sliders
 
-A knob has its value in the middle and its name under it. A slider has a handle that shows the value. Both move from where they are, so you can press anywhere on them.
+Almost everything that you set in STELLATE is one kind of control: a bar with its name on the left and its value on the right. The bar fills as the value rises. A setting with two sides, such as pan, fills from its middle.
 
-To turn a knob:
+The colour says what kind of setting it is. Level is green, tone is orange, time is purple, pitch is blue, space is teal and dirt is red.
 
-1. Press on the knob.
-2. Drag up or to the right to raise the value, or down or to the left to lower it.
+Real knobs are only on drawn instruments: the [racks](racks.md), the [studios](studios.md) and the [classic synthesizers](synth-book.md). Those chapters say how to turn them.
+
+To change a setting:
+
+1. Press anywhere on the control.
+2. Drag to the right to raise the value, or to the left to lower it.
    The value changes as you move. You hear it at once if the song plays.
 3. Hold Shift while you drag for a fine movement.
 4. Let go.
    The whole drag counts as one change for Undo.
 
-Table: Turning a knob
+Some controls stand upright, such as the volumes in the mixer. Drag those up and down.
+
+To type a value:
+
+1. Press the number on the control.
+   The number becomes a field.
+2. Type the new value.
+3. Press Return.
+   The control goes to that value.
+
+A pan also reads words: type `25 left` or `25 right`. Escape leaves the old value.
+
+> **Note:** Drag a setting that shows decibels or hertz, such as **Volume** or the frequencies of the **EQ**. A number typed there counts on the inner scale of the setting, and not in the unit that you see.
+
+Table: What works on every control
 
 | Action | Effect |
 | --- | --- |
-| Drag 180 pixels | Goes through the whole range. |
+| Drag along its whole length | Goes through the whole range. |
 | Shift and drag | Moves at a fifth of the speed. |
-| Double-click | Puts back the usual value, on a knob that has one. |
+| Double-click | Puts back the usual value. |
+| Click with the right button | Opens a menu: **Type a value**, **Put it back** and **Follow a controller**. |
 | Arrow keys | Move by one step. |
 | Page Up, Page Down | Move by ten steps. |
 | Home, End | Go to the lowest and the highest value. |
+| Type a number | Starts a new value. |
 
-The keys work on the knob that has the ring round it. Click the knob, or reach it with Tab.
+A small diamond on the lower edge marks the usual value while the control is somewhere else. It shows how far you have gone, and where a double-click takes you. **Follow a controller** ties the setting to [a knob on a MIDI controller](midi.md#turning-a-knob-from-a-controller).
+
+The keys work on the control that has the ring round it. Click the control, or reach it with Tab.
 
 A square with a point in it sets two values at once. Drag the point, or move it with the arrow keys.
+
+## Envelopes, filters and equalisers
+
+Some settings make more sense together. An envelope, a filter and an equaliser are each drawn as a line with points on it, and the line is the shape that you hear. Where there is little room the drawing is as low as one control, and it still works.
+
+To change a shape:
+
+1. Drag a point to the side or up and down.
+   On **Filter**, to the side is **Bright** and up and down is **Edge**.
+2. Double-click a point to put its settings back.
+3. Press the name of the shape, such as **Envelope**.
+   Its settings appear as controls of their own, with their numbers.
+4. Press the name again to put them away.
+
+Use the points to find a sound by ear, and the settings when you want an exact number. With the arrow keys, Shift moves a point five times as far.
 
 ## More and Less
 
 A box in an editor holds the few controls that matter most. **More** in its corner opens the rest beside them, and **Less** closes them again. What you set under **More** still works when the box is closed.
+
+The instrument in the tab **Devices** has **All settings** instead. It shows the instrument with a few settings first, and a press on **All settings** shows [every box of the sound](sound.md#the-tab-sound).
 
 ## Menus
 
