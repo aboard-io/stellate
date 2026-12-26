@@ -43,17 +43,24 @@ window.S88Rooms.made.score = async (el, g) => {
   // ---- how large it is: the lines are written again for the size, so nothing goes out at the side
   let widest = MOST; // (the size at which one bar fills the line)
   const larger = () => K < Math.max(1.3, Math.min(MOST, widest)) - 0.01, smaller = () => K > LEAST + 0.01;
-  /** so many times as large, with the note nearest X, Y of the window left at its height */
-  function resize(times, x, y) {
+  /** what goes up and down: the paper, or on a phone the whole room */
+  const scroller = () => (paper.scrollHeight > paper.clientHeight + 1 ? paper : el);
+  /** the notes written there now, each with the sound and the time it is of: a line holds others once it is written again */
+  const written = () => lines.flatMap(l => [...l.row.querySelectorAll('.score-note')].map(e => {
+    const r = e.getBoundingClientRect();
+    return { t: l.p.t, s: +e.dataset.s0, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }));
+  /** so many times as large, with the note that was nearest X0, Y0 of the window at Y's height now */
+  function resize(times, x, y, x0 = x, y0 = y) {
+    if (times === 1) return void (scroller().scrollTop += y0 - y);
     if (times > 1 ? !larger() : !smaller()) return;
-    const notes = [...paper.querySelectorAll('.score-note')], to = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-    let near = -1, least = Infinity;
-    if (y != null) notes.forEach((e, i) => { const at = to(e), far = Math.hypot(at.x - x, at.y - y); if (far < least) { least = far; near = i; } });
-    const was = near < 0 ? 0 : to(notes[near]).y;
+    const nearest = (l, far) => l.reduce((a, b) => (a && far(a) <= far(b) ? a : b), null);
+    const note = y == null ? null : nearest(written(), q => Math.hypot(q.x - x0, q.y - y0));
     K = clamp(K * times, LEAST, times > 1 ? Math.max(1.3, Math.min(MOST, widest)) : MOST);
     draw();
-    const now = paper.querySelectorAll('.score-note')[near];
-    if (now) paper.scrollTop += to(now).y - was;
+    // (one held over a barline may begin elsewhere now: the nearest in time then)
+    const now = note && nearest(written().filter(q => q.t === note.t), q => Math.abs(q.s - note.s));
+    if (now) scroller().scrollTop += now.y - note.y + y0 - y;
   }
 
   // ---- the paper

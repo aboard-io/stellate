@@ -191,6 +191,10 @@ interface S88DocApi {
   /** (SPL, 53) the undo steps since history had `from`, made one */
   collapse(from: number, label: string): void;
   cancelRun(from:number, redo:HistoryEntry[]):void;
+  /** what a hand does until it is let go: kept, or cancelled as if it had never been (ui/kit/hold.js) */
+  provisional(): { keep(): void; cancel(): void };
+  /** how many songs have been loaded */
+  loads: number;
   sync(label?: string): boolean;
   undo(): string | null;
   redo(): string | null;

@@ -178,18 +178,18 @@ async function room(el, g) {
     }
     return { kind: 'pan' };
   }
-  const CURSOR = { cursor: 'text', pan: 'grab', clip: 'move', slip: 'ew-resize', start: 'col-resize', end: 'col-resize', fadeIn: 'pointer', fadeOut: 'pointer', mark: 'ew-resize', spot: 'crosshair', swipe: 'crosshair' }, fingers = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * HT / r.height]; };
+  const CURSOR = { cursor: 'text', pan: 'grab', clip: 'move', slip: 'ew-resize', start: 'col-resize', end: 'col-resize', fadeIn: 'pointer', fadeOut: 'pointer', mark: 'ew-resize', spot: 'crosshair', swipe: 'crosshair' }, at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * HT / r.height]; };
   const cursorTo = s => { P.cur = clamp(s, 0, end()); draw(); };
   function down(e) {
-    if (e.button) return; e.stopPropagation(); const [x, y] = at(e); cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [x, y]); cv.focus({ preventScroll: true });
-    if (fingers.size === 2) { const [a, b] = [...fingers.values()]; drag = { kind: 'pinch', d: Math.abs(a[0] - b[0]) || 1, px: P.px, mid: S((a[0] + b[0]) / 2) }; return; }
-    const u = under(x, y), s = S(x), c = u.i != null ? clips()[u.i] : null; Plain.dragging = true; drag = { ...u, x, y, s, px0: P.x, y0: P.laneY, was: c, moved: false, key: 'clip-drag:' + Date.now() };
+    if (e.button) return; e.stopPropagation(); cv.focus({ preventScroll: true });
+    // (with a second finger none of it has been: ui/kit/hold.js)
+    const over = () => { drag = null; g.paint(); }; if (!window.S88Hold.start(e, { move: moved, end: up, cancel: over })) return;
+    cv.setPointerCapture(e.pointerId); const [x, y] = at(e), u = under(x, y), s = S(x), c = u.i != null ? clips()[u.i] : null; drag = { ...u, x, y, s, px0: P.x, y0: P.laneY, was: c, moved: false, key: 'clip-drag:' + Date.now() };
     if (c) { if (sel() !== u.i) P.mark = -1; pickClip(u.i); if (c.comp) P.comp = c.comp; } if (u.kind === 'cursor') cursorTo(snapped(s)); if (u.kind === 'mark') P.mark = u.m;
     if (u.kind === 'swipe') { const k = comp(); P.lane = u.lane; drag.a0 = s - k.at; drag.a = drag.b = clamp(snapped(s) - k.at, 0, k.len); } draw();
   }
   function moved(e) {
-    const [x, y] = at(e), D = drag; if (!D) { cv.style.cursor = CURSOR[under(x, y).kind] || ''; return; } if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [x, y]);
-    if (D.kind === 'pinch') { if (fingers.size < 2) return; const [a, b] = [...fingers.values()]; P.px = clamp(D.px * (Math.abs(a[0] - b[0]) || 1) / D.d, 0.3, 3000); P.x = Math.max(0, D.mid - (a[0] + b[0]) / 2 / P.px); return draw(); }
+    const [x, y] = at(e), D = drag; if (!D) return;
     if (!D.moved && Math.abs(x - D.x) < 4 && Math.abs(y - D.y) < 4) return; D.moved = true; const s = S(x), free = e.altKey || e.metaKey, sn = q => (free ? q : snapped(q)), c = D.was;
     if (D.kind === 'pan') { P.x = Math.max(0, D.px0 - (x - D.x) / P.px); P.laneY = clamp(D.y0 - (y - D.y), 0, laneRoom()); return draw(); }
     if (D.kind === 'cursor') return cursorTo(sn(s));
@@ -199,15 +199,33 @@ async function room(el, g) {
     else if (D.kind === 'start') go1('clip.trim', { start: sn(s) }); else if (D.kind === 'end') go1('clip.trim', { end: sn(s) }); else if (D.kind === 'slip') go1('clip.slip', { by: (c.rev ? 1 : -1) * by * (G.len * G.loops / G.steps) }); else if (D.kind === 'mark') go1('clip.markMove', { i: D.m, at: sn(s) });
     else if (D.kind === 'fadeIn' || D.kind === 'fadeOut') { const len = G.len * G.loops, v = clamp(G.at(clamp(s, c.at, G.end - 1e-9)), 0, len); run('clip.set', { k: sel(), set: D.kind === 'fadeIn' ? { fadeIn: v } : { fadeOut: len - v } }, { merge: D.key, label: 'CLIP FADE' }); }
   }
-  function up(e) {
-    fingers.delete(e.pointerId); const D = drag; if (!D) return; if (D.kind === 'pinch') { if (!fingers.size) { drag = null; Plain.dragging = false; } return; } drag = null; Plain.dragging = false;
+  function up() {
+    const D = drag; if (!D) return; drag = null;
     if (D.kind === 'swipe') { const k = comp(); if (k && D.moved && Math.abs(D.b - D.a) > 0.02) takes.choose(D.lane, D.a, D.b); else if (k) { const p = k.parts.filter(q => q.q <= D.a + 1e-9).pop(), i = k.parts.indexOf(p); if (p && p.lane !== D.lane) takes.choose(D.lane, p.q, k.parts[i + 1] ? k.parts[i + 1].q : k.len); } } // (a press takes the whole part under it)
     else if (!D.moved && D.kind !== 'mark') { cursorTo(snapped(D.s)); if (D.kind === 'pan') { pickClip(-1); P.mark = -1; } }
     if (!D.moved && D.kind !== 'mark' && D.kind !== 'swipe' && !rec) g.goBar(Math.floor(P.cur / 16)); g.paint();
   }
   function twice(e) { const [x, y] = at(e), u = under(x, y); if (u.kind !== 'spot') return; const c = clips()[u.i], G = geo(c); let f = G.from + G.at(S(x)); const near = (c.hits || []).reduce((b, q) => (Math.abs(q - f) < Math.abs(b - f) ? q : b), Infinity); if (Math.abs(near - f) * G.steps / G.len * P.px < 10) f = near; act.mark(Math.round(f)); } // (on an attack, when there is one close by)
-  cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', moved); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('dblclick', twice);
-  view.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); if (e.ctrlKey || e.metaKey) return zoom(window.S88Pinch.turned(e), at(e)[0]); if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && laneRoom() && at(e)[1] > laneTop()) P.laneY = clamp(P.laneY + e.deltaY, 0, laneRoom()); else P.x = Math.max(0, P.x + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / P.px); draw(); }, { passive: false });
+  cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', e => { if (!drag) cv.style.cursor = CURSOR[under(...at(e)).kind] || ''; }); cv.addEventListener('dblclick', twice);
+  window.S88Pinch.on(view, {
+    can: times => !drag && (times > 1 ? P.px < 3000 : P.px > 0.3),
+    by(times, x, y, x0, y0) {
+      const wide = W / cv.getBoundingClientRect().width || 1, px = v => (v - cv.getBoundingClientRect().left) * wide, s = S(px(x0));
+      P.px = clamp(P.px * times, 0.3, 3000);
+      P.x = Math.max(0, s - px(x) / P.px);
+      P.laneY = clamp(P.laneY + (y0 - y) * wide, 0, laneRoom());
+      draw();
+    },
+  });
+  view.addEventListener('wheel', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey) return;
+    const { x, laneY } = P, across = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    if (!across && laneRoom() && at(e)[1] > laneTop()) P.laneY = clamp(laneY + e.deltaY, 0, laneRoom());
+    else P.x = clamp(x + (across ? e.deltaX : e.deltaY) / P.px, 0, Math.max(x, end() + 2 - W / P.px));
+    // (at the end of it the wheel is what is around it's)
+    if (P.x === x && P.laneY === laneY) return;
+    e.preventDefault(); e.stopPropagation(); draw();
+  }, { passive: false });
   el.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; view.classList.add('over'); }); el.addEventListener('dragleave', () => view.classList.remove('over')); el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); view.classList.remove('over'); const r = cv.getBoundingClientRect(); files(e.dataTransfer.files, snapped(Math.max(0, S(e.clientX - r.left)))); });
   function keys(e) {
     if (e.target !== cv || !isRow()) return false; const k = e.key, mod = e.metaKey || e.ctrlKey, step = e.shiftKey ? 16 : P.snap || 0.25; if (mod && k.toLowerCase() === 'd') { act.copy(); return true; } if (mod || e.altKey) return false;

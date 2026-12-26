@@ -14,17 +14,18 @@ function make(g) {
   const last = box => Math.max(0, g.bars() - (g.laneRoom(box) - 6) / g.barWide(box));
   /** the bars redrawn wherever they are shown, but not where they were moved by hand */
   const draw = but => g.keep(() => { for (const q of shown) if (q !== but && q.box.clientWidth) q.draw(); });
-  /** the zoom K, with what is at X of the window left there */
-  function about(q, k, x) {
-    const by = x - q.box.getBoundingClientRect().left - g.headWide(q.box);
-    const bar = U.from + by / g.barWide(q.box);
-    U.zoom = clamp(k, Math.min(1, U.zoom), MOST);
-    U.from = clamp(bar - by / g.barWide(q.box), 0, last(q.box));
-    draw();
-  }
-  /** the bars moved so many px, by a hand on Q */
-  function pan(q, x) {
-    U.from = clamp(U.from + x / g.barWide(q.box), 0, last(q.box));
+  /** the zoom at which all of the song is seen in BOX: nothing goes further out */
+  const whole = box => Math.min(1, g.zoomFor(box, g.bars()));
+  /** X of the window as px of the box, which is drawn larger whole for larger type (ui/surface.js) */
+  const inside = (box, x) => {
+    const r = box.getBoundingClientRect();
+    return (x - r.left) * (box.clientWidth / r.width || 1);
+  };
+  /** the zoom K, with the bar that was at X0 px of the box at X now */
+  function about(q, k, x, x0 = x) {
+    const head = g.headWide(q.box), bar = U.from + (x0 - head) / g.barWide(q.box);
+    U.zoom = clamp(k, whole(q.box), MOST);
+    U.from = clamp(bar - (x - head) / g.barWide(q.box), 0, last(q.box));
     draw();
   }
   /** what a hand does over Q: { box, view, draw, down }. down: moved up and down by so many px */
@@ -34,9 +35,11 @@ function make(g) {
     const stops = [
       Pinch.on(q.box, {
         // (no further than all of the song: then the same gesture leaves for the map)
-        can: times => !!q.view() && (times > 1 ? U.zoom < MOST : U.zoom > 1),
-        by: (times, x) => about(q, times > 1 ? U.zoom * times : Math.max(1, U.zoom * times), x),
-        pan(dx, dy) { if (dx) pan(q, -dx); if (dy) q.down?.(-dy); },
+        can: times => !!q.view() && (times > 1 ? U.zoom < MOST : U.zoom > whole(q.box) + 1e-6),
+        by(times, x, y, x0, y0) {
+          if (times !== 1 || x !== x0) about(q, U.zoom * times, inside(q.box, x), inside(q.box, x0));
+          if (y !== y0) q.down?.((y0 - y) * (q.box.clientWidth / q.box.getBoundingClientRect().width || 1));
+        },
       }),
       Pinch.keys(q.box, {
         step: way => C.exec('song.zoom', { by: STEP ** way }),
@@ -46,14 +49,14 @@ function make(g) {
     return () => { for (const stop of stops) stop(); shown.delete(q); };
   }
   return {
-    show, last,
+    show, last, whole,
     /** nearer by so many times, about the middle of what is seen. 0: the whole song */
     zoom(by) {
       const q = [...shown].find(x => x.box.clientWidth);
       if (!q) return false;
-      if (!by) { U.zoom = 1; U.from = 0; draw(); return true; }
-      const r = q.box.getBoundingClientRect(), head = g.headWide(q.box);
-      about(q, U.zoom * by, r.left + head + (r.width - head) / 2);
+      if (!by) { U.zoom = whole(q.box); U.from = 0; draw(); return true; }
+      const head = g.headWide(q.box);
+      about(q, U.zoom * by, head + (q.box.clientWidth - head) / 2);
       return true;
     },
     /** the bar at the left is another, moved by hand in Q */

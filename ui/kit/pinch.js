@@ -14,12 +14,29 @@ const turned = (/** @type {WheelEvent} */ e) => {
 
 /**
  * @param {HTMLElement} el what is zoomed. What is in it may be drawn again meanwhile
- * @param {{ by: (times: number, x: number, y: number) => void, can: (times: number) => boolean, pan?: (dx: number, dy: number) => void, two?: () => void }} o
- * by: so many times larger, about a point of the window. can: whether it goes any further that way. A gesture that begins where
- * it does not is left to what is around it, so pinching on when all is seen leaves for the map. pan: two fingers moved together.
- * two: a second finger is down, so what the first had begun to carry is let go
+ * @param {{ by: (times: number, x: number, y: number, x0: number, y0: number) => void, can: (times: number) => boolean }} o
+ * by: so many times larger, what was at x0, y0 of the window now at x, y: once a picture, however often the hand is heard. It is
+ * 1 where two fingers only move the page. can: whether it goes any further that way. A gesture that begins where it does not is
+ * left to what is around it, so pinching on when all is seen leaves for the map
  */
 function on(el, o) {
+  /** @type {{ times: number, x: number, y: number, x0: number, y0: number } | null} what the hand has done since the last picture */
+  let due = null;
+  let frame = 0;
+  const draw = () => {
+    W.cancelAnimationFrame(frame);
+    frame = 0;
+    const d = due;
+    due = null;
+    if (!d) return;
+    const times = d.times !== 1 && o.can(d.times) ? d.times : 1;
+    if (times !== 1 || d.x !== d.x0 || d.y !== d.y0) o.by(times, d.x, d.y, d.x0, d.y0);
+  };
+  const add = (/** @type {number} */ times, /** @type {number} */ x, /** @type {number} */ y, x0 = x, y0 = y) => {
+    due = due ? { ...due, times: due.times * times, x, y } : { times, x, y, x0, y0 };
+    frame ||= W.requestAnimationFrame(draw);
+  };
+
   let ours = false, rest = 0;
   const wheel = (/** @type {WheelEvent} */ e) => {
     if (e.defaultPrevented || !e.ctrlKey && !e.metaKey || !e.deltaY) return;
@@ -30,42 +47,45 @@ function on(el, o) {
     rest = W.setTimeout(() => { ours = false; }, REST);
     e.preventDefault();
     e.stopPropagation();
-    if (o.can(times)) o.by(times, e.clientX, e.clientY);
+    // (the pointer moved between two turns is no hand that moves the page)
+    if (due) Object.assign(due, { x0: e.clientX, y0: e.clientY });
+    add(times, e.clientX, e.clientY);
   };
 
   /** @type {{ far: number, x: number, y: number, live: boolean, on: EventTarget[] } | null} */
   let two = null;
+  /** the fingers that came down in here, each with what it came down on: one in here and one in another editor zoom neither */
+  let own = new Map();
   const apart = (/** @type {TouchList} */ t) => Math.max(20, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY));
   const middle = (/** @type {TouchList} */ t) => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
   const move = (/** @type {TouchEvent} */ e) => {
     if (!two || e.touches.length !== 2) return;
-    const { x, y } = middle(e.touches), far = apart(e.touches), times = far / two.far;
-    if (o.pan) {
-      if (e.cancelable) e.preventDefault();
-      o.pan(x - two.x, y - two.y);
-      Object.assign(two, { x, y });
-    }
-    if (!two.live) {
-      if (Math.abs(times - 1) < STEADY || !o.can(times)) return;
-      two.live = true;
-      two.far = far;
-    }
+    // (from the first move: once the browser has begun to scroll with it, it cannot be had back)
     if (e.cancelable) e.preventDefault();
-    if (far === two.far) return;
-    two.far = far;
-    if (o.can(times)) o.by(times, x, y);
+    const { x, y } = middle(e.touches), far = apart(e.touches), was = two;
+    let times = far / was.far;
+    if (!was.live && (Math.abs(times - 1) < STEADY || !o.can(times))) times = 1;
+    else { was.live = true; was.far = far; }
+    add(times, x, y, was.x, was.y);
+    Object.assign(was, { x, y });
   };
   const end = () => {
-    for (const t of two?.on || []) for (const k of ['touchend', 'touchcancel']) t.removeEventListener(k, end);
-    for (const t of two?.on || []) t.removeEventListener('touchmove', /** @type {any} */ (move));
+    for (const t of two?.on || []) {
+      t.removeEventListener('touchmove', /** @type {any} */ (move));
+      for (const k of ['touchend', 'touchcancel']) t.removeEventListener(k, end);
+    }
     two = null;
+    draw();
   };
   // (a finger is told of only to what it went down on, and that may be drawn again: so that is what is listened to)
   const start = (/** @type {TouchEvent} */ e) => {
     end();
-    if (e.touches.length !== 2) return;
-    o.two?.();
-    two = { far: apart(e.touches), ...middle(e.touches), live: false, on: [...new Set([e.touches[0].target, e.touches[1].target])] };
+    const all = [...e.touches], here = [...e.changedTouches].map(t => t.identifier);
+    // (a number is used again for a later finger, which may be on something else)
+    const mine = all.filter(t => here.includes(t.identifier) || own.get(t.identifier) === t.target);
+    own = new Map(mine.map(t => [t.identifier, t.target]));
+    if (all.length !== 2 || own.size !== 2) return;
+    two = { far: apart(e.touches), ...middle(e.touches), live: false, on: [...new Set(all.map(t => t.target))] };
     for (const t of two.on) {
       t.addEventListener('touchmove', /** @type {any} */ (move), { passive: false });
       for (const k of ['touchend', 'touchcancel']) t.addEventListener(k, end);
@@ -77,6 +97,7 @@ function on(el, o) {
   el.addEventListener('wheel', wheel, { passive: false });
   el.addEventListener('touchstart', start, { passive: true });
   return () => {
+    due = null;
     end();
     clearTimeout(rest);
     el.removeEventListener('wheel', wheel);

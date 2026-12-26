@@ -116,7 +116,8 @@ try {
   near(await bar(q, cx), under, 0.1, 'what is between them stays');
   await picture(q, 'song-zoom-390');
   await pinch([80, 60, 40, 20, 12]);
-  assert.equal(await zoom(q), 1);
+  await pinch([80, 60, 40, 20, 12]);
+  near(await zoom(q), await q.evaluate(() => { const g = S88Surface.page.g; return g.zoomFor(document.querySelector('.surface').closest('.pane'), g.bars()); }), 0.001, 'all of the song');
   assert.deepEqual(errors, []);
   console.log('how wide the bars of the song are: OK');
 } finally { await browser.close(); }

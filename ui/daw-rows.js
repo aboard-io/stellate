@@ -28,9 +28,23 @@ function curve(o) {
   const where = i => { const p = pts[i], e = dots[i]; e.style.left = X(p.bar) + 'px'; e.style.top = Y(p.val) + 'px'; e.setAttribute('aria-label', msg('rows-bar', { label: o.label, bar: +(p.bar + 1).toFixed(2), value: o.text(p.val) })); };
   const put = (i, b, v, id) => { const p = pts[i], lo = i ? pts[i - 1].bar + step : 0, hi = i < pts.length - 1 ? pts[i + 1].bar - step : n; p.bar = clamp(Math.round(b / step) * step, Math.min(lo, hi), Math.max(lo, hi)); p.val = clamp(v, 0, 1); where(i); line(); o.set(pts.map(q => ({ ...q })), id); };
   const drop = i => { if (pts.length <= (o.min || 0)) return; pts.splice(i, 1); o.set(pts.map(q => ({ ...q })), 'drop' + performance.now()); o.done(); };
-  const hold = (ev, i) => { ev.preventDefault(); ev.stopPropagation(); const id = 'pt' + performance.now(), e = dots[i], r = el.getBoundingClientRect(), tip = h('span', { class: 'tip' }); P.dragging = true; e.setPointerCapture(ev.pointerId); e.append(tip); tip.textContent = o.text(pts[i].val);
-    let moved = false; const x0 = ev.clientX, y0 = ev.clientY, move = q => { if (!moved && Math.hypot(q.clientX - x0, q.clientY - y0) < 3) return; moved = true; put(i, (q.clientX - r.left) / r.width * n, 1 - ((q.clientY - r.top) * o.h / r.height - 7) / (o.h - 14), id); tip.textContent = o.text(pts[i].val); }, up = () => { e.removeEventListener('pointermove', move); P.dragging = false; tip.remove(); o.done(); };
-    e.addEventListener('pointermove', move); e.addEventListener('pointerup', up, { once: true }); e.addEventListener('pointercancel', up, { once: true }); };
+  const hold = (ev, i) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const id = 'pt' + performance.now(), e = dots[i], r = el.getBoundingClientRect(), tip = h('span', { class: 'tip' });
+    const x0 = ev.clientX, y0 = ev.clientY;
+    let moved = false;
+    const move = q => {
+      if (!moved && Math.hypot(q.clientX - x0, q.clientY - y0) < 3) return;
+      moved = true;
+      put(i, (q.clientX - r.left) / r.width * n, 1 - ((q.clientY - r.top) * o.h / r.height - 7) / (o.h - 14), id);
+      tip.textContent = o.text(pts[i].val);
+    };
+    const end = () => { tip.remove(); o.done(); };
+    if (!window.S88Hold.start(ev, { move, end, cancel: end })) return;
+    e.append(tip);
+    tip.textContent = o.text(pts[i].val);
+  };
   const dot = i => { const e = h('button', { type: 'button', class: 'dotp', 'data-k': o.label + i, title: msg('rows-drag-to-move-press-twice-to', { value: o.text(pts[i].val) }), onpointerdown: ev => { if (!ev.button) hold(ev, dots.indexOf(e)); }, ondblclick: ev => { ev.stopPropagation(); drop(dots.indexOf(e)); },
     onkeydown: ev => { const k = dots.indexOf(e), d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, 0.02], ArrowDown: [0, -0.02] }[ev.key]; if (d) { ev.preventDefault(); P.dragging = true; put(k, pts[k].bar + d[0], pts[k].val + d[1], 'keys' + o.label + k); P.dragging = false; } else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); drop(k); } }, onblur: () => {} }); return e; };
   const all = () => { dots.forEach(e => e.remove()); dots = []; pts.forEach((_, i) => { const e = dot(i); dots.push(e); el.append(e); where(i); }); line(); };
@@ -239,8 +253,23 @@ function videoRow(W, ppb) {
   return { id: 'video', h: 58, head, row };
 }
 /** an edge dragged along the bars: done(bars) when it is let go */
-function stretch(ev, n0, ppb, done, most = 64) { if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); const e = ev.currentTarget, x0 = ev.clientX, left = parseFloat(e.style.left); let n = n0; const tip = h('span', { class: 'tip' }); e.append(tip); P.dragging = true; e.setPointerCapture(ev.pointerId); e.classList.add('hot'); const words = () => { tip.textContent = msg('count-bars', { count: n }); }; words();
-  e.onpointermove = q => { n = clamp(n0 + Math.round((q.clientX - x0) / ppb), 1, most); e.style.left = left + (n - n0) * ppb + 'px'; words(); }; e.onpointerup = e.onpointercancel = () => { e.onpointermove = e.onpointerup = e.onpointercancel = null; P.dragging = false; if (n !== n0) done(n); paint(); }; }
+function stretch(ev, n0, ppb, done, most = 64) {
+  if (ev.button) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  const e = ev.currentTarget, x0 = ev.clientX, left = parseFloat(e.style.left), tip = h('span', { class: 'tip' });
+  let n = n0;
+  const words = () => { tip.textContent = msg('count-bars', { count: n }); };
+  const move = q => {
+    n = clamp(n0 + Math.round((q.clientX - x0) / ppb), 1, most);
+    e.style.left = left + (n - n0) * ppb + 'px';
+    words();
+  };
+  if (!window.S88Hold.start(ev, { move, end() { if (n !== n0) done(n); paint(); }, cancel: paint })) return;
+  e.append(tip);
+  e.classList.add('hot');
+  words();
+}
 function changeMenu(el, i) { const by = {}; for (const c of VP().changes()) (by[c.group] = by[c.group] || []).push(c); const now = (project().scenes[i].trans || {}).mode; menu(el, Object.entries(by).flatMap(([k, l]) => [{ head: k }, ...l.map(c => ({ label: c.label, on: c.id === now, go: () => { V.vid_sel_scene = i; VA({ do: 'video_change', mode: c.id }); } }))]), { label: msg('rows-how-it-comes-in') }); }
 async function thingMenu(el, act) { const list = await VP().things(), by = {}; for (const c of list) { const k = c.group.startsWith('Solids') ? msg('rows-solids') : c.group; (by[k] = by[k] || []).push(c); } menu(el, Object.entries(by).map(([k, l]) => ({ label: k, note: l.length, go: () => menu(el, [{ head: k }, ...l.map(c => ({ label: c.label, go: () => act(c.id) }))]) })), { label: msg('rows-what-to-add') }); }
 /** the video, its scene, what is in it, and the thing that is chosen, as modules */

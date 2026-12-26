@@ -190,20 +190,25 @@ function fitted(name, px) {
   for (let n = Math.min(3, l.length); n > 1; --n) if (fits(l.slice(0, n).join('').trim() + number)) return l.slice(0, n).join('').trim() + number;
   return fits(l[0] + number) ? l[0] + number : l[0] || number;
 }
+/** the bar each part begins at, all in one go: secStart(k) counts from the first each time */
+const starts = () => {
+  let bar = 0;
+  return S().sections.map(x => { const at = bar; bar += secBars(x); return at; });
+};
 /** the name of the part at the left of what is seen, where its own has gone by: it stays while any of the part is seen */
 function holdName(view) {
   const s = S(), ruler = view?.querySelector('.ruler'), held = ruler?.querySelector('.secheld');
   if (!held) return;
-  const from = view.scrollLeft, end = k => (secStart(k) + secBars(s.sections[k])) * ppb;
+  const began = starts(), from = view.scrollLeft, end = k => (began[k] + secBars(s.sections[k])) * ppb;
   const at = s.sections.findIndex((_, k) => end(k) > from + 1);
   let a = Math.max(0, at), b = a;
   // (parts in a row with one name are one, but the chosen one has its own)
   const same = (j, k) => s.sections[j] && s.sections[k] && secName(j) === secName(k) && j !== U.k && k !== U.k;
   while (same(a - 1, a)) --a;
   while (same(b, b + 1)) ++b;
-  held.hidden = at < 0 || secStart(a) * ppb >= from;
+  held.hidden = at < 0 || began[a] * ppb >= from;
   if (held.hidden) return;
-  const long = end(b) - secStart(a) * ppb;
+  const long = end(b) - began[a] * ppb;
   held.textContent = fitted(secName(a), long);
   held.classList.toggle('on', a === U.k);
   held.classList.toggle('tight', long < 62);
@@ -211,10 +216,10 @@ function holdName(view) {
 }
 /** the song in BOX, which it goes by: its sounds down, its parts across */
 function arrange(box) {
-  const s = S(), n = s.tracks.length, phone = box.clientWidth < 640, W = Math.round(laneLeast(box) * U.zoom); ppb = W / bars();
+  const s = S(), began = starts(), n = s.tracks.length, phone = box.clientWidth < 640, W = Math.round(laneLeast(box) * U.zoom); ppb = W / bars();
   const top = X.top(W, ppb), under = s.tracks.map((_, t) => X.under(t, W)), extra = top.concat(under.flat()).reduce((a, x) => a + x.h, 0);
   const avail = box.clientHeight - (phone ? 48 : 0) - 38 - 48 - 4 - extra; rh = clamp(Math.floor(avail / n), 44, 78);
-  const wide = by => C.exec('song.zoom', { by }), last = U.zoom <= 1, most = U.zoom >= 12;
+  const wide = by => C.exec('song.zoom', { by }), last = U.zoom <= Math.min(1, zoomFor(box, bars())) + 1e-6, most = U.zoom >= 12;
   const near = () => [
     h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'narrow', title: msg('daw-narrower'), 'aria-label': msg('daw-narrower'), disabled: last, onclick: () => wide(1 / 1.6) }, '\u2212'),
     h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'wide', title: msg('daw-wider'), 'aria-label': msg('daw-wider'), disabled: most, onclick: () => wide(1.6) }, '+')];
@@ -224,7 +229,7 @@ function arrange(box) {
   const left = h('div', { class: 'left' }, h('div', { class: 'rowtop' }, phone ? h('b', null, msg('daw-parts')) : tools));
   const right = h('div', { class: 'lane', style: { width: W + 52 + 'px' } }), put = x => { x.head.style.height = x.h + 'px'; left.append(x.head); right.append(x.row); };
   const wideOf = k => { let w = 0; for (let j = k; j < k + secRun(k); ++j) w += secBars(s.sections[j]) * ppb; return w; };
-  const ruler = h('div', { class: 'ruler' }, s.sections.map((x, k) => { const again = k && secName(k) === secName(k - 1), end = (secStart(k) + secBars(x)) * ppb; return [h('button', { type: 'button', class: 'sec' + (again ? ' again' : '') + (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? ' run' : '') + (secBars(x) * ppb < 62 ? ' tight' : '') + (secBars(x) * ppb < 40 ? ' tiny' : ''), 'aria-label': msg('surface-part-said', { name: secName(k), index: k + 1, bar: secStart(k) + 1, count: secBars(x) }), 'data-k': 'sec' + k, title: msg('daw-bars', { part: secName(k), value: secBars(x) }), 'aria-pressed': String(U.k === k), style: { left: secStart(k) * ppb + 1 + 'px', width: secBars(x) * ppb - (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? 0 : 2) + 'px' }, onclick: e => { if (U.k === k) secMenu(e.currentTarget, k); else { U.k = k; goBar(secStart(k)); paint(); } }, oncontextmenu: e => { e.preventDefault(); secMenu(e.currentTarget, k); } }, again && U.k !== k ? '' : h('span', null, U.k === k && secRun(k) > 1 ? secName(k) : fitted(secName(k), wideOf(k)))),
+  const ruler = h('div', { class: 'ruler' }, s.sections.map((x, k) => { const again = k && secName(k) === secName(k - 1), end = (began[k] + secBars(x)) * ppb; return [h('button', { type: 'button', class: 'sec' + (again ? ' again' : '') + (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? ' run' : '') + (secBars(x) * ppb < 62 ? ' tight' : '') + (secBars(x) * ppb < 40 ? ' tiny' : ''), 'aria-label': msg('surface-part-said', { name: secName(k), index: k + 1, bar: began[k] + 1, count: secBars(x) }), 'data-k': 'sec' + k, title: msg('daw-bars', { part: secName(k), value: secBars(x) }), 'aria-pressed': String(U.k === k), style: { left: began[k] * ppb + 1 + 'px', width: secBars(x) * ppb - (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? 0 : 2) + 'px' }, onclick: e => { if (U.k === k) secMenu(e.currentTarget, k); else { U.k = k; goBar(began[k]); paint(); } }, oncontextmenu: e => { e.preventDefault(); secMenu(e.currentTarget, k); } }, again && U.k !== k ? '' : h('span', null, U.k === k && secRun(k) > 1 ? secName(k) : fitted(secName(k), wideOf(k)))),
     h('i', { class: 'grip', 'data-k': 'grip' + k, title: msg('daw-drag-to-make-longer-or-shorter', { part: secName(k) }), style: { left: end - 7 + 'px' }, onpointerdown: ev => X.stretch(ev, x.bars, ppb * (x.repeat || 1), b => act('section.bars', { k, bars: b })) })]; }),
     h('button', { type: 'button', class: 'pl-b pl-q addsec', 'aria-label': msg('districts-add-part'), title: msg('districts-add-part'), style: { left: W + 6 + 'px' }, onclick: () => { const k = s.sections.length - 1; if (act('section.copy', { k })) { U.k = k + 1; paint(); } } }, icon('plus', 16)));
   ruler.append(h('span', { class: 'secheld', 'aria-hidden': 'true', hidden: true, style: { left: headWide(box) + 'px' } }));
@@ -232,7 +237,7 @@ function arrange(box) {
   right.append(ruler); top.forEach(put);
   s.tracks.forEach((tr, t) => {
     const row = h('div', { class: 'track', 'data-t': t, style: { '--rh': rh + 'px' } }), cv = h('canvas'); row.append(cv);
-    if (LENT.marks.has(t)) LENT.marks.clips(row, t, ppb, rh); else s.sections.forEach((x, k) => { const p = patAt(k, t), full = p >= 0, wd = secBars(x) * ppb; row.append(h('button', { type: 'button', class: 'cell ' + (full ? 'full' : 'empty'), 'data-k': 'c' + k + '.' + t, 'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: secName(k), state: full ? 'full' : 'empty', pattern: full ? nice(tr.patterns[p].name) : '' }), 'aria-pressed': String(U.tab === 'notes' && !U.shut && U.k === k && U.t === t), style: { left: secStart(k) * ppb + 1 + 'px', width: wd - 2 + 'px' },
+    if (LENT.marks.has(t)) LENT.marks.clips(row, t, ppb, rh); else s.sections.forEach((x, k) => { const p = patAt(k, t), full = p >= 0, wd = secBars(x) * ppb; row.append(h('button', { type: 'button', class: 'cell ' + (full ? 'full' : 'empty'), 'data-k': 'c' + k + '.' + t, 'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: secName(k), state: full ? 'full' : 'empty', pattern: full ? nice(tr.patterns[p].name) : '' }), 'aria-pressed': String(U.tab === 'notes' && !U.shut && U.k === k && U.t === t), style: { left: began[k] * ppb + 1 + 'px', width: wd - 2 + 'px' },
       onclick: e => tr.mode === 4 ? pickTrack(t) : full ? pickCell(k, t) : addHere(e.currentTarget, k, t), oncontextmenu: e => { if (!full) return; e.preventDefault(); const el = e.currentTarget; menu(el, [{ label: msg('daw-leave-it-out-here'), go: () => act('cell.set', { k, t, p: -1, alone: S().sections.filter(y => y.scene === x.scene).length > 1 }) }, { label: msg('daw-make-this-one-different'), go: () => { if (act('cell.copyNotes', { k, t })) pickCell(k, t); } }]); } }, full ? '' : '+')); });
     left.append(headEl(t, true, LENT.trackSaid(t))); right.append(row); drawRow(cv, t, W); under[t].forEach(put);
   });
@@ -244,15 +249,15 @@ function arrange(box) {
 const clipSpans = t => { const K = window.S88Clips, T = window.S88Takes, s = S(), clock = K.clock(s, M.tempoMap(s)), of = id => (T && T.info(id)) || {}, take = { rate: id => of(id).rate || 48000, len: id => of(id).frames || 0 }; return (s.tracks[t].clips || []).map(c => ({ c, name: c.name || msg('daw-recording'), from: c.at / 16, to: (of(c.media).frames ? K.geo(c, take, clock).end : c.at + 32) / 16 })); };
 /** one sound's patterns along the song: runs of the same pattern are joined */
 function drawRow(cv, t, W) {
-  const s = S(), tr = s.tracks[t], c = sized(cv, W, rh), col = color(t), spb = perBar(tr); if (tr.mute) c.globalAlpha = 0.4;
+  const s = S(), began = starts().concat(bars()), tr = s.tracks[t], c = sized(cv, W, rh), col = color(t), spb = perBar(tr); if (tr.mute) c.globalAlpha = 0.4;
   c.fillStyle = '#dcdfdf'; c.beginPath(); c.roundRect(0, 3, W, rh - 6, 8); c.fill();
   if (LENT.marks.has(t)) return; // (each clip draws itself: ui/daw-marks.js)
   for (let k = 0; k < s.sections.length;) { const p = patAt(k, t); let e = k + 1; if (p < 0) { k = e; continue; } while (e < s.sections.length && patAt(e, t) === p) e++;
-    const x = secStart(k) * ppb + 1, w = (secStart(e) - secStart(k)) * ppb - 2, g = c.createLinearGradient(0, 4, 0, rh - 4);
+    const x = began[k] * ppb + 1, w = (began[e] - began[k]) * ppb - 2, g = c.createLinearGradient(0, 4, 0, rh - 4);
     g.addColorStop(0, `color-mix(in srgb, ${col} 80%, #fff)`); g.addColorStop(0.2, col); g.addColorStop(1, `color-mix(in srgb, ${col} 90%, #000)`);
     c.save(); if (tr.mute) c.globalAlpha = 0.35; c.shadowColor = 'rgba(24,30,34,.35)'; c.shadowBlur = 4; c.shadowOffsetY = 2; c.fillStyle = g; c.beginPath(); c.roundRect(x, 4, w, rh - 9, 7); c.fill(); c.restore();
     c.save(); c.beginPath(); c.roundRect(x, 4, w, rh - 9, 7); c.clip(); const pat = tr.patterns[p];
-    for (let j = k; j < e; ++j) { const a = secStart(j) * ppb, b = secBars(s.sections[j]); if (j > k) { c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(a, 4, 1, rh); } drawNotes(c, tr, pat, a + 5, b * ppb - 9, 10, rh - 21, b * spb, 'rgba(255,255,255,.95)'); }
+    for (let j = k; j < e; ++j) { const a = began[j] * ppb, b = secBars(s.sections[j]); if (j > k) { c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(a, 4, 1, rh); } drawNotes(c, tr, pat, a + 5, b * ppb - 9, 10, rh - 21, b * spb, 'rgba(255,255,255,.95)'); }
     c.restore(); k = e; }
 }
 /** what a new row can be: its name in the menu, and what it is made as */

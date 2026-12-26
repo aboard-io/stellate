@@ -134,7 +134,7 @@ function grown(root) {
     back.style.opacity = Math.min(1, e * 1.6); top.style.opacity = clamp((e - 0.5) * 2, 0, 1); top.style.top = r.top + 4 + 'px'; body.style.transform = `translateY(${by}px)`; body.style.clipPath = bh < full - 0.5 ? `inset(0 0 ${full - bh}px 0)` : ''; body.style.height = full + 'px'; body.style.opacity = Math.min(1, e * 3); body.classList.toggle('whole', e > 0.97);
     for (const s of lines) s.style.transform = `translateX(${r.x}px) scaleX(${r.U / made0})`;
     for (const [c, q] of waves) trace(sized(c, w, H), it.t, q, it.c, r.x, r.U, w, 8, H - 16, g.bars(), 2.2);
-    const c = sized(cv, w, ht); r.regions(c, ny, nh); c.globalAlpha = 0.5 * e; c.fillStyle = '#fff'; S().sections.forEach((q, k) => { const x = r.x + g.secStart(k) * r.U; if (k && x > headW() && x < w) c.fillRect(x - 1, y1, 2, ht); }); c.globalAlpha = 1; }
+    const c = sized(cv, w, ht); r.regions(c, ny, nh); c.globalAlpha = 0.5 * e; c.fillStyle = '#fff'; let bar = 0; S().sections.forEach((q, k) => { const x = r.x + bar * r.U; bar += g.secBars(q); if (k && x > headW() && x < w) c.fillRect(x - 1, y1, 2, ht); }); c.globalAlpha = 1; }
   return { el, get HEAD() { return headW(); }, show, hide: () => { if (!el.hidden) { el.hidden = true; it = null; made = ''; body.replaceChildren(); } }, scroll: d => { body.scrollTop += d; } };
 }
 return { lanes, far, grown, row, addWave, hands };
