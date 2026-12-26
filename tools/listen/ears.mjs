@@ -91,10 +91,11 @@ function listen(kind, files, n) {
   const schema = join(dir, 'answer.schema.json'), answer = join(dir, 'answer.json'); writeFileSync(schema, JSON.stringify(object({ takes: list(K.each) })));
   const names = kind === 'pair' || kind === 'which' ? [...new Set(files.map(f => f[0].slice(0, -1)))] : files.map(f => f[0]);
   return new Promise(ok => {
-    const c = spawn('codex', ['exec', '-C', dir, '--skip-git-repo-check', '-s', 'read-only', '-c', 'model_reasoning_effort=medium', '--output-schema', schema, '-o', answer, '-'], { stdio: ['pipe', 'ignore', 'ignore'] });
-    const timer = setTimeout(() => c.kill(), 15 * 60e3);
+    const c = spawn('codex', ['exec', '-C', dir, '--skip-git-repo-check', '-s', 'read-only', '-c', 'model_reasoning_effort=medium', '--output-schema', schema, '-o', answer, '-'], { stdio: ['pipe', 'ignore', 'pipe'] }); let last = '', late = false;
+    c.stderr.on('data', d => { last = (last + d).slice(-300); });
+    const timer = setTimeout(() => { late = true; c.kill(); }, 20 * 60e3);
     c.on('error', () => ok(null));
-    c.on('close', () => { clearTimeout(timer); let r = null; try { r = read(answer).takes; } catch { /* nothing was said */ } rmSync(dir, { recursive: true, force: true }); ok(r); });
+    c.on('close', () => { clearTimeout(timer); let r = null; try { r = read(answer).takes; } catch { console.log(late ? 'no answer in twenty minutes' : 'no answer: ' + last.trim().split('\n').at(-1)); } rmSync(dir, { recursive: true, force: true }); ok(r); });
     c.stdin.end((K.before ? RULES.split('\n').slice(0, -1).join('\n') + '\n' + K.before : RULES) + '\n' + K.ask + '\nThe files, one answer for each, "file" being its name without .wav: ' + names.join(', ') + '\n');
   });
 }
