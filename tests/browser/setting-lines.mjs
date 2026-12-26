@@ -1,5 +1,6 @@
 // The lines of an editor and of its shapes say what they are, and each does what the others do: an effect made in a studio has
 // its settings by their names, and the attack of a sound follows a controller, as any setting may.
+// A setting that is off is empty, and says so.
 import assert from 'node:assert/strict';
 import {chromium,home} from './site.mjs';
 const browser = await chromium.launch();
@@ -40,6 +41,17 @@ try {
   const after = await layers(), times = after[0]/before[0];
   assert.equal(after[0],Math.round((64/127)**3*5000));
   before.forEach((ms,i)=>assert.ok(Math.abs(after[i]-ms*times)<=1,'the layers keep their proportions'));
+
+  // ---- a point of a drawn envelope that there is none of
+  const off = await p.evaluate(()=>{
+    const path = ['tracks',1,'patch','menv','ls'], say = value => {
+      S88Doc.dispatch([S88Ops.set(path,value)]);
+      const g = S88Surface.page.g, e = g.G.one(path,S88Schema.at(path),'#000').querySelector('.rg')||g.G.one(path,S88Schema.at(path),'#000');
+      return [e.dataset.now,+e.style.getPropertyValue('--mid'),+e.style.getPropertyValue('--n')];
+    };
+    return [say(-1),say(3)];
+  });
+  assert.deepEqual(off,[['Off',0,0],['3',0,0.25]]);
 
   assert.deepEqual(errors,[]);
   console.log('setting lines OK');
