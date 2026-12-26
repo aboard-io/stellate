@@ -131,6 +131,18 @@ const draw = (tag, attrs) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `$
 const line = pts => pts.map((q, i) => (i ? 'L' : 'M') + f1(q[0]) + ' ' + f1(q[1])).join('');
 const words = (x, y, t, more = '') => `<text x="${f1(x)}" y="${f1(y)}" ${more}>${String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`;
 
+/** the levels of a small picture: a bar each, named, at its right. LEVELS: in dB, or null when nothing is measured */
+const METERS = 58;
+function meters(w, ht, levels) {
+  const tall = ht - 24;
+  return [msg('fxface-in'), msg('fxface-out')].map((name, i) => {
+    const x = w - METERS + 6 + i * 28, full = levels ? tall * clamp(1 + levels[i] / 60, 0, 1) : 0;
+    return draw('rect', { class: 'fs-meter', x, y: 4, width: 20, height: tall, rx: 4 }) +
+      (full > 0.5 ? draw('rect', { class: i ? 'fs-meter-out' : 'fs-meter-in', x, y: f1(4 + tall - full), width: 20, height: f1(full), rx: 4 }) : '') +
+      words(x + 10, ht - 5, name, 'text-anchor="middle"');
+  }).join('');
+}
+
 /** face: { id, sheet, place, small, p(), bpm(), mix(), ghost(k) the reach of what moves a setting or null, unit(more)
  *  for the test engine, probe(kind, p) its own program run on a test (or null), key() the song's { root, tones }, put(k, value, dragId), done(), value(k, v) in words, say(word, text) } */
 function view(face) {
@@ -182,10 +194,10 @@ function view(face) {
       });
     }
     const word = tap?.word() || '';
-    const now = face.small && word && levels ? {
-      at: {}, word, html: levels.map((v, i) => draw('rect', { class: i ? 'fs-meter-out' : 'fs-meter-in',
-        x: 4, y: ht * (i ? 0.55 : 0.25), width: (w - 8) * clamp(1 + v / 60, 0, 1), height: ht * 0.2 })).join('')
-    } : made.look(w, ht, word, track);
+    // (a small one is always the shape of the settings, still, with how loud it is before and after at its side)
+    const side = face.small && w >= 120 ? METERS : 0, now = made.look(w - side, ht, face.small ? '' : word, track);
+    if (face.small) now.word = !word ? 'settings' : word === 'live' && levels && Math.max(...levels) < -60 ? 'settings' : word;
+    if (side) now.html += meters(w, ht, word && levels);
     if (now.html !== was) { was = now.html; art.innerHTML = `<svg xmlns="${NS}" width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}">${now.html}</svg>`; }
     for (const g of grips) {
       const at = now.at[g.role + g.k];

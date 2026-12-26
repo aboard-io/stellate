@@ -30,6 +30,12 @@ const SRC = window.S88L10n.table(() => ({
   SLIDE: msg('moving-src-finger-slide'),
   BEND: msg('moving-src-pitch-bend')
 }));
+/** what moves a setting, in plain words: a wave, a place on a path, how hard a key is played */
+const source = name => {
+  const path = /^PATH (\d) (\w)$/.exec(name);
+  return path ? msg('moving-src-path', { index: +path[1], axis: path[2] }) : SRC[name] || (name === 'OFF' ? msg('moving-src-nothing') : name);
+};
+window.S88Moving = { source };
 const KINDS = window.S88L10n.table(() => ({
   VOICE: msg('moving-kinds-every-layer'),
   FILTER: msg('moving-kinds-filter'),
@@ -130,7 +136,7 @@ window.S88Daw.plug('sound', g => {
   const envMod = { id: 'env' + t, name: msg('moving-envelope'), actsW: 160, acts: [pick(msg('moving-which-envelope'), names, X.env, v => { X.env = v; X.i = 0; paint(); }, { k: 'whichenv' })], sections: [{ w: [4, 4, 6], body: envelope }], more: () => [{ name: msg('moving-shape'), w: [3, 3, 4], body: () => h('div', { class: 'mv-pills' }, SHAPES.map(([q, w]) => btn(w, () => { X.i = 0; run('env.shape', { ...at, ...(q ? { shape: q } : {}) }); hear(); paint(); }, { k: 'shape:' + (q || 'plain'), on: q ? null : shape == null })), !drawn && btn(msg('moving-draw-it-in-points'), () => go('env.mseg', at), { k: 'shape:points' }), at.where === 'menv' && h('b', null, msg('moving-the-free-envelope-moves-nothing-until'))) }, drawn && { name: msg('moving-points'), w: [3, 3, 4], body: points }].filter(Boolean) };
 
   // ======================================================================= What moves what
-  const srcs = M.MOD_SRCS.map((s, i) => [i, SRC[s] || nice(s).replace(/^Path/, 'Path')]).slice(1), routes = () => (now().mod || []).map((r, k) => ({ r, k })).filter(q => q.r && q.r.src && M.destId(q.r.dst) !== 'OFF');
+  const srcs = M.MOD_SRCS.map((s, i) => [i, source(s)]).slice(1), routes = () => (now().mod || []).map((r, k) => ({ r, k })).filter(q => q.r && q.r.src && M.destId(q.r.dst) !== 'OFF');
   const dst = d => { const o = M.destId(d), m = /^OP ([A-D]) (.*)$/.exec(o); if (m) { const k = 'ABCD'.indexOf(m[1]), j = ops.indexOf(k); return ops.length > 1 && j >= 0 ? msg('app-setting-of-layer', { name: nice(m[2]), index: j + 1 }) : nice(m[2]); } return nice(A.destLabel(o, t, true)).replace(/^Lfo (\d)/, (_, n) => msg('moving-wave', { index: +n })); }, amount = v => Units.number(v, { upTo: Math.abs(v) < 5 ? 1 : 0 }).replace('-', '\u2212');
   /** what can be moved, a kind at a time: the layers the sound has, then the rest */
   const targets = (el, now1, set) => { const G = M.MOD_GROUPS.filter(q => q.dsts.length && (!/^OP /.test(q.id) || ops.includes('ABCD'.indexOf(q.id[3])))), name = q => /^OP /.test(q.id) ? msg('moving-layer-number', { index: ops.indexOf('ABCD'.indexOf(q.id[3])) + 1 }) : KINDS[q.id] || nice(q.name), rare = q => RARE.includes(q.id);

@@ -7,7 +7,9 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
-const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P, S = () => M.song, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), K = 1.3; // (K: how big the staves are)
+const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P, S = () => M.song, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let K = 1.3; // how large the staves are
+const LEAST = 0.8, MOST = 3, STEP = 1.2;
 const minor = () => /MIN/i.test(String(S().scale || '')), meter = () => { const m = S().meter || {}, num = m.num || 4, den = m.den || 4; return { num, den, label: num + '/' + den, steps: Math.max(1, Math.round(num * 16 / den)) }; };
 const LETTER = [0, 0.5, 1, 1.5, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6], degree = n => Math.floor(n / 12) * 7 + LETTER[n % 12]; // (a black key lies between two letters: either may be written)
 /** how many half spaces under a staff's top line a pitch is written */
@@ -38,6 +40,29 @@ window.S88Rooms.made.score = async (el, g) => {
   /** the next pitch of the key up or down */
   const step = d => { const o = chosen(); if (!o) return 0; if (S().tracks[o.t].mode === 3) return d; const sc = M.SCALES[S().scale] || [0, 2, 4, 5, 7, 9, 11]; for (let n = d; Math.abs(n) < 12; n += d) if (sc.includes((((o.note.n + n - (S().key || 0)) % 12) + 12) % 12)) return n; return d; };
 
+  // ---- how large it is: the lines are written again for the size, so nothing goes out at the side
+  let widest = MOST; // (the size at which one bar fills the line)
+  const larger = () => K < Math.max(1.3, Math.min(MOST, widest)) - 0.01, smaller = () => K > LEAST + 0.01;
+  /** what goes up and down: the paper, or on a phone the whole room */
+  const scroller = () => (paper.scrollHeight > paper.clientHeight + 1 ? paper : el);
+  /** the notes written there now, each with the sound and the time it is of: a line holds others once it is written again */
+  const written = () => lines.flatMap(l => [...l.row.querySelectorAll('.score-note')].map(e => {
+    const r = e.getBoundingClientRect();
+    return { t: l.p.t, s: +e.dataset.s0, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }));
+  /** so many times as large, with the note that was nearest X0, Y0 of the window at Y's height now */
+  function resize(times, x, y, x0 = x, y0 = y) {
+    if (times === 1) return void (scroller().scrollTop += y0 - y);
+    if (times > 1 ? !larger() : !smaller()) return;
+    const nearest = (l, far) => l.reduce((a, b) => (a && far(a) <= far(b) ? a : b), null);
+    const note = y == null ? null : nearest(written(), q => Math.hypot(q.x - x0, q.y - y0));
+    K = clamp(K * times, LEAST, times > 1 ? Math.max(1.3, Math.min(MOST, widest)) : MOST);
+    draw();
+    // (one held over a barline may begin elsewhere now: the nearest in time then)
+    const now = note && nearest(written().filter(q => q.t === note.t), q => Math.abs(q.s - note.s));
+    if (now) scroller().scrollTop += now.y - note.y + y0 - y;
+  }
+
   // ---- the paper
   const paper = h('div', { class: 'paper', tabindex: 0, role: 'application', 'aria-label': msg('score-score-press-a-note-to-choose'), 'data-scroll': 'score' });
   const bar = h('div', { class: 'rbar' }), mid = h('div', { class: 'mid fill' }, paper), status = h('span', { class: 'pl-sr', 'aria-live': 'polite', style: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' } }); el.append(bar, mid, status);
@@ -46,7 +71,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const W = paper.clientWidth - parseFloat(getComputedStyle(paper).paddingLeft) * 2 - 4, all = parts(), m = meter(), total = long(), start = from(), key = S().key || 0, mode = minor(); lines = []; lit = [];
     if (W < 60) return; if (!all.some(p => p.notes.length)) { paper.replaceChildren(h('p', { class: 'rnone' }, all.length ? msg('score-no-notes-in-this-part-write') : msg('score-choose-a-sound-to-see-its'))); return; }
     const sig = p => [0, 1].map(first => Abc.engraveLine([{ notes: [], isDrums: p.isDrums, clef: p.clef }], { key, minor: mode, scale: K, ...(first ? { meter: m.label } : {}) })), sigs = all.map(sig), sw = Math.ceil(Math.max(...sigs.flat().map(r => r ? r.sigWidth : 0)));
-    const o = { start, steps: total, barSteps: m.steps, key, minor: mode }, shift = p => p.notes.map(n => ({ ...n, s: n.s + start })), need = Math.max(...all.map(p => Abc.lineStep([{ ...p, notes: shift(p) }], o) || 0)) * m.steps + 16, room = (W - sw) / K, most = Math.max(1, Math.ceil(total / m.steps)); let n = clamp(Math.floor(room / need), 1, most); if (most > n && n > 2 && n % 2) n--; const wide = Math.min(room / n, 660) / m.steps * 16;
+    const o = { start, steps: total, barSteps: m.steps, key, minor: mode }, shift = p => p.notes.map(n => ({ ...n, s: n.s + start })), need = Math.max(...all.map(p => Abc.lineStep([{ ...p, notes: shift(p) }], o) || 0)) * m.steps + 16, room = (W - sw) / K, most = Math.max(1, Math.ceil(total / m.steps)); let n = clamp(Math.floor(room / need), 1, most); widest = (W - sw) / need; if (most > n && n > 2 && n % 2) n--; const wide = Math.min(room / n, 660) / m.steps * 16;
     const box = document.createDocumentFragment();
     // (bars are counted from the song's first: a part that starts inside one has a short bar first, and lines break at barlines)
     const lead = start % m.steps; for (let b = 0; b * m.steps - lead < total; b += n) { const at = Math.max(0, b * m.steps - lead), steps = Math.min((b + n) * m.steps - lead, total) - at, sys = h('div', { class: 'sys' + (all.length > 1 ? '' : ' one') }, h('span', { class: 'bn', style: { left: sw + 4 + 'px' } }, String(Math.floor((start + at) / m.steps) + 1)));
@@ -78,21 +103,29 @@ window.S88Rooms.made.score = async (el, g) => {
   // ---- the page
   function draw() {
     const m = meter(), secs = S().sections, act = document.activeElement, was = act && bar.contains(act) ? act.dataset.k : null, set = a => { g.act('song.meter', a); g.paint(); }, k = clamp(U.k, 0, secs.length - 1), odd = !st.all && S().tracks.some((tr, t) => { const p = g.patAt(k, t); return p >= 0 && writes(t) && (tr.patterns[p].len * 16 / g.perBar(tr)) % m.steps; });
-    bar.replaceChildren(...[h('h2', null, msg('score-score')), h('div', { class: 'who', role: 'group', 'aria-label': msg('score-sounds') }, S().tracks.map((tr, t) => writes(t) && h('button', { type: 'button', class: 'pl-b', 'data-k': 'staff' + t, 'aria-pressed': String(st.on.has(t)), style: { '--c': color(t) }, onclick: () => { if (st.on.has(t)) { st.on.delete(t); if (U.t === t && st.on.size) U.t = [...st.on][0]; } else { st.on.add(t); U.t = t; } st.draft = null; g.paint(); draw(); } }, nice(tr.name))).filter(Boolean)), h('span', { class: 'sp' }),
+    bar.replaceChildren(...[window.S88Rooms.title(msg('score-score')), h('div', { class: 'who', role: 'group', 'aria-label': msg('score-sounds') }, S().tracks.map((tr, t) => writes(t) && h('button', { type: 'button', class: 'pl-b', 'data-k': 'staff' + t, 'aria-pressed': String(st.on.has(t)), style: { '--c': color(t) }, onclick: () => { if (st.on.has(t)) { st.on.delete(t); if (U.t === t && st.on.size) U.t = [...st.on][0]; } else { st.on.add(t); U.t = t; } st.draft = null; g.paint(); draw(); } }, nice(tr.name))).filter(Boolean)), h('span', { class: 'sp' }),
       choice(msg('score-shows'), [[false, msg('score-one-part')], [true, msg('score-whole-song')]], st.all, v => { st.all = v; draw(); }), !st.all && h('select', { class: 'pl-pick', 'aria-label': msg('score-part'), 'data-k': 'part', onchange: e => { U.k = e.target.selectedIndex; st.draft = null; g.paint(); draw(); } }, secs.map((_, i) => h('option', { selected: i === k }, (i + 1) + ' ' + g.secName(i)))),
       h('label', null, msg('score-metre'), h('select', { class: 'pl-pick sm', 'aria-label': msg('score-beats-in-a-bar'), 'data-k': 'beats', onchange: e => set({ num: e.target.selectedIndex + 1 }) }, Array.from({ length: 32 }, (_, i) => h('option', { selected: i + 1 === m.num }, String(i + 1)))), h('select', { class: 'pl-pick sm', 'aria-label': msg('score-what-note-a-beat-is'), 'data-k': 'unit', onchange: e => set({ den: [1, 2, 4, 8, 16][e.target.selectedIndex] }) }, [1, 2, 4, 8, 16].map(d => h('option', { selected: d === m.den }, String(d))))),
+      h('span', { class: 'size', role: 'group', 'aria-label': msg('score-size') },
+        h('button', { type: 'button', class: 'pl-b', 'data-k': 'smaller', title: msg('score-smaller'), 'aria-label': msg('score-smaller'), disabled: !smaller(), onclick: () => resize(1 / STEP) }, '\u2212'),
+        h('button', { type: 'button', class: 'pl-b', 'data-k': 'larger', title: msg('score-larger'), 'aria-label': msg('score-larger'), disabled: !larger(), onclick: () => resize(STEP) }, '+')),
       odd && h('button', { type: 'button', class: 'pl-b', 'data-k': 'fit', title: msg('score-every-sound-in-this-part-gets'), onclick: () => { g.act('section.fitMeter', { k }); g.paint(); } }, msg('score-fit-notes')),
       h('button', { type: 'button', class: 'pl-b', 'data-k': 'text', 'aria-pressed': String(st.text), onclick: () => { st.text = !st.text; st.draft = null; draw(); } }, msg('score-text')), h('button', { type: 'button', class: 'pl-b', 'data-k': 'save', title: msg('score-save-the-score-as-a-file'), 'aria-haspopup': 'menu', onclick: e => window.S88Plain.menu(e.currentTarget, [{ label: msg('score-a-picture'), note: msg('score-what-is-shown-svg'), go: save }, { label: msg('score-musicxml'), note: msg('score-the-whole-song-for-notation-programs'), go: () => window.S88ExportPage.ask({ mix: false, musicxml: 'written' }).then(r => g.say(r && r.error ? msg('score-not-saved', { error: r.error }) : msg('score-saved', { name: r.name })), x => g.say(msg('score-not-saved', { error: String((x.message || x)) }))) }], { label: msg('app-save') }) }, msg('app-save'))].filter(Boolean));
     if (was) { const e = bar.querySelector(`[data-k="${CSS.escape(was)}"]`); if (e) e.focus({ preventScroll: true }); }
     const typing = act && act.matches && act.matches('.r-score textarea'); if (!typing || !st.text) { const old = mid.querySelector('.text'); if (old) old.remove(); if (st.text) mid.append(textBox()); }
     engrave(); ring();
+    bar.querySelector('[data-k=larger]').disabled = !larger();
   }
   /** drawn again only when what it shows is another thing */
   const sig = () => JSON.stringify([U.k, U.t, S().meter, S().key, S().scale, paper.clientWidth, S().sections.map(q => [q.scene, q.bars, q.repeat]), [...st.on].map(t => S().tracks[t] && S().tracks[t].patterns.map(p => [p.len, p.notes.map(n => [n.s, n.n, n.l])]))]);
   const paint = () => { if (writes(U.t) && !st.on.has(U.t)) st.on = new Set([U.t]); const k = sig(); if (k === shown) return; shown = k; draw(); };
+  const hands = [
+    window.S88Pinch.on(paper, { can: times => (times > 1 ? larger() : smaller()), by: resize }),
+    window.S88Pinch.keys(el, { step: way => resize(STEP ** way), all: () => resize(1.3 / K) }),
+  ];
   let sys = null; const tick = () => { raf = requestAnimationFrame(tick); const s = g.playing() ? g.barNow() * 16 : -1; let first = null; for (const q of lit) { const is = s >= q.a && s < q.b; if (is !== !!q.is) { q.is = is; q.e.classList.toggle('lit', is); } if (is && !first) first = q.e; } const now = first && first.closest('.sys'); if (now && now !== sys) { sys = now; const r = now.getBoundingClientRect(), b = paper.getBoundingClientRect(); if (r.bottom > b.bottom || r.top < b.top) paper.scrollTop += r.top - b.top - 12; } };
   const watch = new ResizeObserver(() => paint()); if (!writes(U.t)) st.on = new Set([S().tracks.findIndex((_, t) => writes(t))]); paint(); watch.observe(paper); raf = requestAnimationFrame(tick);
-  return { paint, close: () => { cancelAnimationFrame(raf); watch.disconnect(); }, keys: ev => {
+  return { paint, close: () => { cancelAnimationFrame(raf); watch.disconnect(); for (const stop of hands) stop(); }, keys: ev => {
     if (ev.target.closest && ev.target.closest('textarea, select, input') || ev.metaKey || ev.ctrlKey) return false; const o = chosen(); if (!o || !paper.contains(document.activeElement)) return false; const oct = S().tracks[o.t].mode === 3 ? 0 : 12;
     if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { const d = ev.key === 'ArrowUp' ? 1 : -1; ev.preventDefault(); move(0, ev.shiftKey && oct ? d * oct : step(d)); tell(); return true; }
     if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); move(ev.key === 'ArrowLeft' ? -1 : 1, 0); tell(); return true; }

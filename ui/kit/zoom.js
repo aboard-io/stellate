@@ -9,27 +9,31 @@ const OWN = 'button, input, select, textarea, a, label, canvas, .hw-ctl, .mx-slo
 
 /**
  * @param {HTMLElement} host the page, which may draw its view again: listened to once
- * @param {{ view: () => HTMLElement | null, box: () => HTMLElement | null, scale: () => number, size: (k: number) => void, step: (way: number) => void, all: () => void, busy: () => boolean, min: number, max: number }} o
+ * @param {{ view: () => HTMLElement | null, box: () => HTMLElement | null, scale: () => number, size: (k: number) => void, step: (way: number) => void, all: () => void, busy: () => boolean, min: number, max: number,
+ *   about?: (k: number, x: number, y: number) => void, pan?: (x: number, y: number) => void }} o
+ * about and pan: of a page that goes to a scale and moves its view by itself. What is given back stops it
  */
 function bind(host, o) {
   let held = /** @type {any} */ (null);
+  const { signal, abort } = (c => ({ signal: c.signal, abort: () => c.abort() }))(new AbortController());
   /** the scale K, with what is under X, Y left under it */
-  const about = (k, x, y) => {
+  const about = o.about || ((k, x, y) => {
     const view = o.view(), box = o.box(), was = o.scale(); if (!view || !box) return; k = clamp(k, o.min, o.max); if (Math.abs(k - was) < 1e-4) return;
     const a = box.getBoundingClientRect(), now = Date.now();
     // (one run of the wheel is about one point: a scroll is whole pixels, and what each step rounds would add up)
     if (!held || held.box !== box || held.x !== x || held.y !== y || now - held.at > 400) held = { box, x, y, u: (x - a.left) / was, v: (y - a.top) / was, at: now }; else held.at = now;
     const { u, v } = held; o.size(k);
     const b = box.getBoundingClientRect(); view.scrollLeft += b.left + u * k - x; view.scrollTop += b.top + v * k - y;
-  };
-  host.addEventListener('scroll', () => { if (held && Date.now() - held.at > 100) held = null; }, true);
+  });
+  const pan = o.pan || ((x, y) => { const view = o.view(); if (view) { view.scrollLeft += x; view.scrollTop += y; } });
+  host.addEventListener('scroll', () => { if (held && Date.now() - held.at > 100) held = null; }, { capture: true, signal });
   const inside = t => { const view = o.view(); return !!(view && t && t.nodeType && view.contains(t)); };
 
   host.addEventListener('wheel', ev => { // (a trackpad's pinch is a wheel with Ctrl)
     if (!(ev.ctrlKey || ev.metaKey) || !inside(ev.target)) return; ev.preventDefault(); ev.stopPropagation();
     const d = ev.deltaY * (ev.deltaMode ? 33 : 1), far = Math.abs(d); // (a pinch goes with the fingers; a wheel's notch, 100 or so, is a quarter)
     about(o.scale() * Math.exp(-Math.sign(d) * Math.min(far, Math.max(25, far / 4)) * 0.01), ev.clientX, ev.clientY);
-  }, { passive: false, capture: true });
+  }, { passive: false, capture: true, signal });
 
   // two fingers: where each began stays under it
   let two = null; const down = new Map();
@@ -38,23 +42,23 @@ function bind(host, o) {
   const ours = new WeakSet(), held2 = t => inside(t) || ours.has(t), lost = ev => { if (!host.contains(ev.currentTarget)) FINGERS[ev.type](ev); };
   host.addEventListener('pointerdown', ev => {
     if (ev.pointerType !== 'touch') return; down.set(ev.pointerId, ev.target); if (!inside(ev.target) || ours.has(ev.target)) return;
-    ours.add(ev.target); for (const k in FINGERS) ev.target.addEventListener(k, lost, { passive: false });
-  }, true);
-  for (const k of ['pointerup', 'pointercancel']) root.document.addEventListener(k, ev => down.delete(ev.pointerId), true);
+    ours.add(ev.target); for (const k in FINGERS) ev.target.addEventListener(k, lost, { passive: false, signal });
+  }, { capture: true, signal });
+  for (const k of ['pointerup', 'pointercancel']) root.document.addEventListener(k, ev => down.delete(ev.pointerId), { capture: true, signal });
   const end2 = () => { two = null; }, FINGERS = /** @type {Record<string, (ev: any) => void>} */ ({ touchstart: ev => {
     if (ev.touches.length !== 2 || !held2(ev.touches[0].target) || !held2(ev.touches[1].target)) { two = null; return; }
     two = { ...mid(ev.touches), k: o.scale() }; ev.preventDefault();
     for (const [id, t] of [...down]) (t.isConnected ? t : host).dispatchEvent(new root.PointerEvent('pointercancel', { pointerId: id, pointerType: 'touch', bubbles: true })); // (what one of them had begun to turn or carry is let go)
     down.clear();
   }, touchmove: ev => {
-    if (!two || ev.touches.length !== 2) return; ev.preventDefault(); const m = mid(ev.touches), view = o.view();
-    if (view) { view.scrollLeft -= m.x - two.x; view.scrollTop -= m.y - two.y; } about(two.k * m.far / two.far, m.x, m.y); two.x = m.x; two.y = m.y;
+    if (!two || ev.touches.length !== 2) return; ev.preventDefault(); const m = mid(ev.touches);
+    pan(two.x - m.x, two.y - m.y); about(two.k * m.far / two.far, m.x, m.y); two.x = m.x; two.y = m.y;
   }, touchend: end2, touchcancel: end2 });
-  for (const k in FINGERS) host.addEventListener(k, FINGERS[k], { passive: false, capture: true });
+  for (const k in FINGERS) host.addEventListener(k, FINGERS[k], { passive: false, capture: true, signal });
   // (Safari's trackpad pinch is an event of its own)
   let from = 1;
-  host.addEventListener('gesturestart', ev => { if (inside(ev.target)) { ev.preventDefault(); from = o.scale(); } });
-  host.addEventListener('gesturechange', (/** @type {any} */ ev) => { if (inside(ev.target)) { ev.preventDefault(); if (!two) about(from * ev.scale, ev.clientX, ev.clientY); } });
+  host.addEventListener('gesturestart', ev => { if (inside(ev.target)) { ev.preventDefault(); from = o.scale(); } }, { signal });
+  host.addEventListener('gesturechange', (/** @type {any} */ ev) => { if (inside(ev.target)) { ev.preventDefault(); if (!two) about(from * ev.scale, ev.clientX, ev.clientY); } }, { signal });
 
   // the ground dragged; the middle button drags it from anywhere
   host.addEventListener('pointerdown', ev => {
@@ -66,15 +70,15 @@ function bind(host, o) {
     const end = e => { if (e.pointerId !== ev.pointerId) return; view.classList.remove('is-moving'); for (const [k, f] of ENDS) root.document.removeEventListener(k, f); };
     const ENDS = /** @type {[string, any][]} */ ([['pointermove', go], ['pointerup', end], ['pointercancel', end]]);
     for (const [k, f] of ENDS) root.document.addEventListener(k, f);
-  }, true);
+  }, { capture: true, signal });
 
   root.document.addEventListener('keydown', ev => {
     const t = /** @type {any} */ (ev.target), box = o.box();
     if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented || !box || !box.getClientRects().length || !host.contains(box) || t !== root.document.body && !host.contains(t) || t.closest('input, select, textarea, [contenteditable]')) return;
     if (ev.key === '+' || ev.key === '=') o.step(1); else if (ev.key === '-' || ev.key === '_') o.step(-1); else if (ev.key === '0') o.all(); else return;
     ev.preventDefault();
-  });
-  return { about };
+  }, { signal });
+  return { about, stop: abort };
 }
 /** something carried near the edge of a view: the view moves on, so that it can be carried on to what is outside */
 function edge(view, x, y) {

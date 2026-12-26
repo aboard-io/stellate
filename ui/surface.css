@@ -56,6 +56,18 @@ body { background: #f4f3ee }
 /* the song: its sounds down, its parts across */
 #daw .surface { height: 100%; box-sizing: border-box; border-radius: 0; box-shadow: none; background: var(--za-color-ground, #f4f3ee) }
 #daw .arr .left, #daw .arr .rowtop, #daw .ruler { background: var(--za-color-ground, #f4f3ee); border-radius: 0 }
+/* (two fingers make the bars wider, and are the page's own: the browser scrolls with one) */
+#daw .surface, .mv { touch-action: pan-x pan-y }
+/* (the name of a part stays in view as long as some of the part does) */
+.pl .sec:not(.run) { overflow: clip }
+.sec span { position: sticky; inset-inline-start: 224px }
+.arr.small .sec span { inset-inline-start: 132px }
+/* over the song on a phone: which rows there are, and how wide the bars are */
+.songtop { background: var(--za-color-ground, #f4f3ee); display: flex; align-items: center; height: 48px; padding: 0 8px; gap: 8px; box-sizing: border-box }
+.songtop .sp { flex: 1 }
+.pl .songtop .pl-b { min-width: 44px; min-height: 44px }
+.songtop + .surface { height: calc(100% - 48px) !important }
+.rowtop > b { padding-inline-start: 9px; font-size: 13px; color: var(--pl-soft) }
 .arr:not(.small) { grid-template-columns: 216px 1fr }
 .arr.small { grid-template-columns: 124px 1fr }
 .arr.small .head { grid-template-columns: 26px 1fr auto; gap: 0 6px; padding: 0 4px }
@@ -95,8 +107,11 @@ body { background: #f4f3ee }
 .mvall { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 8px }
 .pl .mvall .pl-b { gap: 8px; min-width: 0; max-width: 100%; height: auto; font-size: 13px } .mvall b { color: var(--pl-soft); font-weight: 600 }
  .mvnone { margin: 0; padding-block: 34px 30px; padding-inline: calc(var(--head) + 22px) 20px; max-width: 640px; font-size: 16px; color: var(--pl-soft); box-sizing: content-box }
-@media (max-width: 700px) { .mvhead small { display: none } .mvtop { padding: 6px 8px } .pl .mvadd .pl-b { padding: 0 5px; font-size: 12px } .mvadd .pl-b svg { display: none } }
-@media (max-width: 700px) { .mvhead .mvpick { display: none } .mvhead .kn { flex-direction: column; justify-content: center } }
+.mv.small .mvhead small, .mv.small .mvadd svg { display: none }
+.mv.small .mvtop { padding: 6px }
+.pl .mv.small .mvadd .pl-b { padding: 0 5px; font-size: 12px }
+.mv.small .mvpick { display: none }
+.mv.small .kn { flex-direction: column; justify-content: center }
 
 /* a modelled instrument on its card: a picture, turned from the card's own knobs */
 .mpic { display: block; width: 100%; height: 100%; pointer-events: none } .pl .mpic .mp { background: none }

@@ -1223,13 +1223,15 @@
       });
       return { ...film, scenes: film.scenes.map(x => (x === sc ? { ...sc, objects: shown } : x)) };
     };
-    // One hand at a time: what lets go of the drag there is, if any. Closing the room calls it, since what is let go of
-    // after that is never heard here, and the whole page waits while P.dragging is set.
-    let letGo = null, owed = false;
+    // One hand at a time, and a second finger takes back what the first did (ui/kit/hold.js)
+    const Hold = window.S88Hold;
+    let hand = null, owed = false;
+    const over = () => { hand = null; paint(); };
     // (a thing with room round it is moved by hand on the picture, at the line where it has keys)
     stage.addEventListener('pointerdown', e => {
       if (e.button || e.isPrimary === false) return;
-      letGo?.();
+      hand = Hold.start(e, { end: over, cancel: over });
+      if (!hand) return;
       stage.focus({ preventScroll: true });
       const r = stage.getBoundingClientRect(),
         p = place(st.bar),
@@ -1238,7 +1240,9 @@
       const hit = VE.hitTestObject(seen(p), p.i, p.beat / beatsIn(p.i), X(e) * 384, Y(e) * 216);
       st.seam = false;
       VA({ do: 'video_pick', scene: p.i, id: hit ? hit.obj.id : '' });
+      P.dragging = false;
       paint();
+      P.dragging = true;
       const o = chosen();
       if (!o) return;
       const at = own(),
@@ -1249,9 +1253,8 @@
       const moves = (o.keys || []).length > 0 || st.keys === identity(now()) ||
         A.film.POSE.some(k => o.start[k] !== o.end[k]);
       stage.setPointerCapture(e.pointerId);
-      P.dragging = true;
       let moved = false;
-      stage.onpointermove = q => {
+      hand.move = q => {
         // A shaky press moves nothing. Once it moves, it can be put back where it was.
         if (!moved && Math.hypot(X(q) - x0, Y(q) - y0) < 0.008) return;
         moved = true;
@@ -1263,13 +1266,6 @@
         else on('film.thingSet', { set: { start: to, end: to } }, id);
         stale = true;
       };
-      letGo = () => {
-        stage.onpointermove = stage.onpointerup = stage.onpointercancel = null;
-        P.dragging = false;
-        letGo = null;
-        paint();
-      };
-      stage.onpointerup = stage.onpointercancel = letGo;
     });
 
     // ===================================================================== the bars
@@ -1320,33 +1316,24 @@
     };
     const scrub = e => {
       if (e.button) return;
-      letGo?.();
       typed();
       e.preventDefault();
       const row = e.currentTarget,
         at = q => (q.clientX - lanes.getBoundingClientRect().left - labelWidth) / st.wide;
+      hand = Hold.start(e, { move: q => locate(q), end: over, cancel: over });
+      if (!hand) return;
       row.setPointerCapture(e.pointerId);
-      P.dragging = true;
       const locate = q => {
         const beat = snapped(at(q) * 4);
         // Do not scroll the ruler under a finger near the edge.
         seek(Math.min(beat, all() * 4 - (st.snap || 1 / 16)) / 4, false);
       };
       locate(e);
-      row.onpointermove = locate;
-      letGo = () => {
-        row.onpointermove = row.onpointerup = row.onpointercancel = null;
-        P.dragging = false;
-        letGo = null;
-        paint();
-      };
-      row.onpointerup = row.onpointercancel = letGo;
     };
     /** a clip moved, or one of its ends: at once with a mouse, after a moment's hold with a finger, which scrolls until then */
     const grab = (e, i, o, edge) => {
       if (e.button || e.isPrimary === false) return;
       e.stopPropagation();
-      letGo?.();
       const b = e.currentTarget.closest('.v-clip'),
         w = span(o, i),
         x0 = e.clientX,
@@ -1368,7 +1355,7 @@
           }, 280)
         : 0;
       const go = q => {
-        if (!live || q.pointerId !== e.pointerId) return;
+        if (!live) return;
         if (!moved && Math.hypot(q.clientX - x0, q.clientY - y0) < 4) return;
         moved = true;
         P.dragging = true;
@@ -1389,34 +1376,32 @@
           b.style.transform = 'translateY(' + down * tall() + 'px)';
         }
       };
-      // (held here and not by P.dragging, which stops the whole page: a finger may only be scrolling)
-      letGo = () => {
+      const off = () => {
         clearTimeout(timer);
-        document.removeEventListener('pointermove', go);
-        document.removeEventListener('pointerup', up);
-        document.removeEventListener('pointercancel', up);
         b.removeEventListener('touchmove', hold);
-        P.dragging = false;
         b.classList.remove('held');
-        letGo = null;
+        hand = null;
       };
-      const up = q => {
-        if (q.pointerId !== e.pointerId) return;
-        letGo?.();
-        if (q.type === 'pointercancel') {
+      // (waits: a finger may only be scrolling, and P.dragging stops the whole page)
+      hand = Hold.start(e, {
+        waits: true,
+        move: go,
+        end() {
+          off();
+          st.seam = false;
+          VA({ do: 'video_pick', scene: i, id: o.id });
+          if (moved && edge) trim(edge, d);
+          else if (moved) move(d, o.layer + down);
+          paint();
+        },
+        // (what was moved is drawn where it is in the song)
+        cancel() {
+          off();
           if (moved || owed) paint();
-          return;
-        }
-        st.seam = false;
-        VA({ do: 'video_pick', scene: i, id: o.id });
-        if (moved && edge) trim(edge, d);
-        else if (moved) move(d, o.layer + down);
-        paint();
-      };
+        },
+      });
+      if (!hand) return off();
       b.addEventListener('touchmove', hold, { passive: false });
-      document.addEventListener('pointermove', go);
-      document.addEventListener('pointerup', up);
-      document.addEventListener('pointercancel', up);
     };
     const block = (o, i, x0) => {
       const w = span(o, i),
@@ -1586,22 +1571,33 @@
     // ===================================================================== the top
     const clock = h('span', { class: 'v-clock' }),
       top = h('div', { class: 'rbar v-top' });
+    /** the bars so many times as wide, with what was at x0 of the window at x now */
+    const widen = (by, x, _, x0 = x) => {
+      const left = time.getBoundingClientRect().left;
+      const bar = (time.scrollLeft + x0 - left - labelWidth) / st.wide;
+      if (by !== 1) {
+        st.wide = clamp(st.wide * by, 12, 256);
+        paint();
+      }
+      time.scrollLeft = X(bar) - (x - left);
+    };
+    window.S88Pinch.on(time, {
+      can: times => (times > 1 ? st.wide < 256 : st.wide > 12) && !hand,
+      by(times, x, y, x0, y0) {
+        widen(times, x, y, x0);
+        time.scrollTop += y0 - y;
+      },
+    });
     const zoom = (sign, k, by, say) =>
       button(
         sign,
         k,
-        () => {
-          // (the line stays where it is on the screen)
-          const x = X(st.bar) - time.scrollLeft;
-          st.wide = clamp(st.wide * by, 12, 256);
-          paint();
-          time.scrollLeft = X(st.bar) - x;
-        },
+        () => widen(by, time.getBoundingClientRect().left + X(st.bar) - time.scrollLeft),
         { say }
       );
     const paintTop = () => {
       top.replaceChildren(
-        h('h2', null, msg('video-room-title')),
+        window.S88Rooms.title(msg('video-room-title')),
         clock,
         h(
           'label',
@@ -1665,7 +1661,7 @@
     function paint() {
       if (gone || P.dragging || !el.isConnected) return;
       // A clip under a finger must stay the one on the page, or the hand moves nothing. It is drawn when let go.
-      if (letGo) return void (owed = true);
+      if (hand) return void (owed = true);
       owed = false;
       // A background redraw must not replace a title while it is being typed.
       if (tools.contains(document.activeElement) && document.activeElement.matches('input[type=text]'))
@@ -1760,7 +1756,7 @@
       paint,
       close() {
         gone = true;
-        letGo?.();
+        if (hand) Hold.cancel();
         // (a dial's drag as well: it goes with the room, and its end is not heard)
         P.dragging = false;
         st.bin = false;

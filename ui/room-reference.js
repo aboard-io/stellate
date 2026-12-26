@@ -231,7 +231,7 @@ window.S88Rooms.made.reference = (el, g) => {
   let stop, timer, visible = false, bands, liveLevel, wasPlaying, closed = false, began = 0, wasEarly = false;
   const recent = [];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const title = h('div', { class: 'rbar' }, icon, h('h2', null, msg('ref-title')));
+  const title = h('div', { class: 'rbar' }, icon, window.S88Rooms.title(msg('ref-title')));
   if (still.matches) title.append(button(msg('ref-refresh'), 'refresh', () => draw(true)));
   const limit = h('span', null, msg('ref-limit'));
   const rail = h('span', { class: 'ref-rail', 'aria-hidden': 'true' }, h('i'));
