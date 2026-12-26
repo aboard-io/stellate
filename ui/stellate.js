@@ -1296,6 +1296,7 @@ Object.assign(B.RANGES, {
   'Tres, model': [55, 84], 'Tumbi, model': [62, 76], 'Jaw harp, model': [60, 88], 'Plucked cello, model': [36, 69],
   'Biwa, model': [40, 76], 'Pipa, model': [45, 88], 'Guqin, model': [36, 74], 'Guzheng, model': [38, 86],
   'Erhu, model': [62, 88], 'Jinghu, model': [69, 91], 'Sarangi, model': [48, 81], 'Bass viol, model': [38, 76],
+  'Bassoon, model': [34, 74], // (two songs have it for their bass, and sent it under its lowest note)
   'Plunger trumpet, model': [54, 82], 'Plunger trombone, model': [40, 72],
   'Saron, model': [60, 79], 'Kenong, model': [55, 76], 'Gong ageng, model': [31, 55],
 });
@@ -1307,7 +1308,7 @@ B.REACH = {
   'Bass section, model': [28, 55], 'Fiddle, model': [55, 88], 'Mandolin, model': [55, 88], 'Twelve-string, model': [40, 84],
   'Ukulele, model': [60, 88], 'Dulcimer, model': [48, 88], 'Tanpura, synth': [36, 60], 'Buzzing lyre, synth': [36, 64], 'Harmonica, model': [60, 93],
   'Soprano sax, model': [56, 87], 'Growl tenor sax, model': [44, 75], 'Funk alto sax, model': [49, 80],
-  'Muted trumpet, model': [54, 82], 'Flugelhorn, model': [52, 82], 'Piccolo, model': [74, 102], 'Bassoon, model': [34, 74],
+  'Muted trumpet, model': [54, 82], 'Flugelhorn, model': [52, 82], 'Piccolo, model': [74, 102],
   'Bass clarinet, model': [34, 75], 'Contrabassoon, model': [22, 55], 'Bandoneon, model': [48, 88],
   'Glockenspiel, model': [72, 103], 'Celesta, model': [60, 100], 'Kettle drum, built': [36, 60],
 };
