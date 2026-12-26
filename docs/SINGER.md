@@ -509,10 +509,10 @@ it has.
 The presets "Alto, sung" and "Soprano, sung" are hers whatever the switch says: the old alto and the old soprano are gone, and so is
 "Woman, sung", which was the same as these. "Man, sung" is his.
 
-What still has the old voice (`node tools/sing/engine/uses.mjs` lists it):
-
-1. The presets "Whisper" and "Narrator, spoken", in BRISTOLSOUND, MEMPHIS RAP and AVANT-FUNK.
-2. Songs saved with it, and the printed scores in `ui/spl/scores` that have a voice.
+Nothing we ship has the old voice (`node tools/sing/engine/uses.mjs` lists who sings what). A new VOICE, the start song, the demo songs
+and the scores are THE SINGERs'. Its two last sounds, Whisper and Narrator, are gone: a blind listener heard no word of the whisper from
+any of the engines, and CUBE hands what is SPOKEN to the old voice (`Speech.cpp`). The chip voices (Robot, Speech synth, Robot choir) and
+CUBE's (Vocoder voice, Vowel sweep, Talking bass) stay.
 
 Where a style shouts, growls or screams, nobody sings: neither of them can. A guitar has the part in DEATH METAL, BLACK METAL,
 GRINDCORE, METALCORE's verses, SLUDGE METAL, THRASH METAL, HARDCORE, CRUST and SCREAMO, a cello in GOTHIC METAL, and the vocoder in

@@ -364,7 +364,7 @@ B.SOUNDS = {
   'FM6:FLUTE': 'Flute, model', 'WHEEL:FULL ORGAN': 'Tonewheel organ, model', 'ANALOG:VIOLIN': 'Violin, model', 'FM6:TINE EP': 'Tine piano, model',
   'FM6:TRUMPET': 'Trumpet, model', 'FM6:SAX': 'Tenor sax, model', 'ANALOG:SQR BASS': 'Square bass', 'ANALOG:SUB BASS': 'Sub bass',
   'ANALOG:POLY SYNTH': 'Poly synth', 'FM6:BELL': 'FM bell', 'ANALOG:ACCORDION': 'Accordion, model', 'ANALOG:SAW LEAD': 'Saw lead',
-  'VOICE:WHISPER': 'Whisper', 'ANALOG:POLY BRASS': 'Poly brass', 'FM6:FM BASS': 'FM bass', 'ANALOG:LADDER BASS': 'Ladder bass',
+  'VOICE:WHISPER': 'Man, sung', 'ANALOG:POLY BRASS': 'Poly brass', 'FM6:FM BASS': 'FM bass', 'ANALOG:LADDER BASS': 'Ladder bass',
   'ANALOG:CLARINET': 'Clarinet, model', 'VOICE:WOW BASS': 'Talking bass', 'FM6:BRASS': 'Brass, FM', 'ANALOG:PWM STR': 'Pulse-width strings',
   'WHEEL:JAZZ PERC': 'Tonewheel organ, model', 'ANALOG:WIND': 'Breath and sine', 'PHYS:HARP': 'Harp, model', 'TRIO:SYNC LEAD': 'Sync lead',
   'WHEEL:ROCK DRIVE': 'Tonewheel organ, model', 'FM6:PLUCK': 'FM pluck', 'LOFI:ARP 8BIT': 'Crushed arp pluck', 'ANALOG:CHORUS PAD': 'Chorus pad',
@@ -451,7 +451,7 @@ function baseSound(g, member) {
   if (member === 3 && (g.flags || []).includes('LEADGTR') && !(who && B.WHO[who] && who !== 'LEAD GTR')) return g.amp === 'NYLON' ? 'Nylon guitar, model' : g.flags.includes('TREM') ? 'Tremolo guitar, sampled' : 'Gliding lead guitar';
   if (who && B.WHO[who]) return B.WHO[who];
   if (snd === 'PHYS:PLUCK') return member === 1 ? (who === 'BASS' ? 'Finger bass, model' : 'Upright bass, model') : who === 'GUITAR' ? 'Steel guitar, model' : 'Plucked string, synth';
-  if (who === 'SINGER' && snd.startsWith('VOICE:')) return snd === 'VOICE:CHOIR AAH' ? 'Soprano quartet, sung' : snd === 'VOICE:WHISPER' ? 'Whisper' : 'Lead singer, sung';
+  if (who === 'SINGER' && snd.startsWith('VOICE:')) return snd === 'VOICE:CHOIR AAH' ? 'Soprano quartet, sung' : 'Lead singer, sung';
   return B.SOUNDS[snd] || (member === 1 ? 'Fat saw bass' : member === 2 ? 'Soft saw pad' : 'Saw lead');
 }
 // what the singers sing: a text per kind of genre (a word a note)
@@ -1351,9 +1351,9 @@ B.RANGES = {
   'Saw lead': [48, 88], 'Square lead': [50, 88], 'Sync lead': [48, 88], 'Pulse lead': [50, 88], 'Gliding lead guitar': [52, 88], 'Tremolo guitar, sampled': [47, 84],
   'Tenor sax, sampled': [44, 75], 'Alto sax, sampled': [49, 80], 'Baritone sax, sampled': [36, 69], 'Clarinet, sampled': [50, 86], 'Trumpet, sampled': [54, 82],
   'Brass section, sampled': [46, 82], 'French horn, sampled': [41, 77], 'Tuba, sampled': [28, 58], 'Trombone, sampled': [40, 72], 'Cello, sampled': [36, 76], 'Low cello, sampled': [28, 55], 'Shehnai, sampled': [55, 84], 'Erhu, synth': [55, 86], 'Melodica, sampled': [53, 84],
-  'Lead singer, sung': [48, 74], 'Cantor, sung': [38, 58], 'Schola, sung': [38, 58], 'Low chant, sung': [36, 52], 'Organum pair, sung': [38, 58], 'Alto, sung': [53, 79], 'Tenor duet, sung': [38, 58], 'Alto trio, sung': [53, 79],
+  'Lead singer, sung': [48, 74], 'Man, sung': [38, 58], 'Cantor, sung': [38, 58], 'Schola, sung': [38, 58], 'Low chant, sung': [36, 52], 'Organum pair, sung': [38, 58], 'Alto, sung': [53, 79], 'Tenor duet, sung': [38, 58], 'Alto trio, sung': [53, 79],
   'Chorus, sung': [53, 79], 'Wide choir, sung': [53, 79], 'Chorus of women, sung': [53, 79], 'Chorus of men, sung': [38, 58],
-  'Soprano quartet, sung': [55, 79], 'Soprano, sung': [60, 81], 'Whisper': [48, 74], 'Robot, spoken': [45, 72], 'Bass choir, sung': [36, 55], 'Talking bass': [28, 55],
+  'Soprano quartet, sung': [55, 79], 'Soprano, sung': [60, 81], 'Robot, spoken': [45, 72], 'Bass choir, sung': [36, 55], 'Talking bass': [28, 55],
   'Nylon guitar, sampled': [40, 84], 'Steel guitar, sampled': [40, 84], 'Clean guitar, sampled': [40, 84], 'Jazz guitar, sampled': [40, 84], 'Crunch guitar, sampled': [40, 84], 'Driven guitar, sampled': [40, 84],
   'Fuzz guitar, sampled': [40, 84], 'Wah guitar, sampled': [40, 84], 'Guitar wall': [40, 84], 'Sitar, sampled': [48, 84], 'Banjo, sampled': [48, 84], 'Oud, sampled': [43, 79], 'Lute, synth': [43, 79], 'Koto, sampled': [48, 88],
   'Shamisen, sampled': [48, 84], 'Harp, sampled': [36, 96], 'Grand piano, sampled': [36, 96], 'Tine piano, FM': [40, 88], 'FM piano, sampled': [40, 88], 'Harpsichord, sampled': [41, 89], 'Accordion, sampled': [48, 84], 'Harmonium, sampled': [45, 84],
@@ -2215,7 +2215,7 @@ function dress(song, t, m, g, gx, o, sound) {
     if (tr.patch && g.mutes?.[m]) muffle(tr.patch);
     if (tr.patch && g.tone && g.tone[m]) tr.patch.cut = clamp((tr.patch.cut == null ? 110 : tr.patch.cut) - 8 * g.tone[m], 20, 127);
     if (m === 1 && gx.flags.has('ACID') && tr.patch) { tr.patch.glideMode = 2; tr.patch.glide = tr.patch.glide || 60; tr.patch.accent = Math.max(tr.patch.accent || 0, 70); }
-    if ((tr.patch && (tr.patch.ops || []).some(op => op.type === 'VOICE')) || /, (sung|spoken)$|^Whisper$|^Talking bass$|choir/i.test(snd)) tr.lyric = (o && o.lyric && m === 3) ? o.lyric : B.lyricFor(g, m);
+    if ((tr.patch && (tr.patch.ops || []).some(op => op.type === 'VOICE')) || /, (sung|spoken)$|^Talking bass$|choir/i.test(snd)) tr.lyric = (o && o.lyric && m === 3) ? o.lyric : B.lyricFor(g, m);
   }
   delete tr.insert; tr.inserts = [];
   tr.sends = [0, 0, 0];

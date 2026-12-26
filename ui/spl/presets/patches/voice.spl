@@ -453,17 +453,6 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Whisper", cat: "Voice", group: "Speech and robot", tags: ["spoken", "breath"],
-  about: "Words on breath alone, with no pitch.",
-  patch: {
-    filter: 0, width: 70, speech: {vib: 0, glide: 0},
-    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 25, d: 500, r: 300}, choir: 1, voiceType: 5, style: 9, diction: 82, cons: 88, breath: 90}],
-    mod: [{src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "OP A BREATH", amt: 40}],
-  },
-  lyric: "come home in the night",
-}))
-
-push(presets, patch({
   name: "Vocoder voice", cat: "Voice", group: "Speech and robot", tags: ["lyrics"],
   about: "Words carried by a saw instead of a throat.",
   patch: {
@@ -488,17 +477,6 @@ push(presets, patch({
     mod: [{src: 2, dst: "TABLE X", amt: 50}, {src: 5, dst: "VOICE VOLUME", amt: 15}, {src: 7, dst: "TABLE Z", amt: 60}],
   },
   note: "a buzz through a ten-pole predictor, the vowels in turn",
-}))
-
-push(presets, patch({
-  name: "Narrator, spoken", cat: "Voice", group: "Speech and robot", tags: ["spoken"],
-  about: "Reads the typed words in a deep plain voice.",
-  patch: {
-    filter: 0, width: 30, speech: {vib: 0, glide: 0},
-    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 10, d: 400, s: 95, r: 120}, voiceType: 0, style: 9, diction: 82, cons: 85, breath: 0}],
-  },
-  lyric: "the quick brown fox jumps over the lazy dog",
-  note: "spoken bass narrator using modeled cascade formant speech",
 }))
 
 push(presets, patch({
