@@ -377,6 +377,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [DRUM](ref-operators.md#drum), Operators
 - [Drum and pad commands](cmd-drum.md)
 - [Drum kits](../drum-kits.md)
+- [Drum machines](../racks.md#drum-machines), Modular racks
 - [Drum models](ref-drums.md)
 - [Drum rows](../spl-notation.md#drum-rows), Notation in strings
 - [Drums and bass](../grand-tour.md#drums-and-bass), The grand tour

@@ -142,9 +142,10 @@ To put a second drum machine beside the first:
 1. Open **Boom Machine** from the group **Whole instruments** in the Library.
 2. Click **Modules**, then **Whole instruments**.
 3. Click **Club Machine**.
-   It appears under the first one. You do not hear it yet.
-4. Click **Utility**, then **Euro Stereo Mix**.
-5. Join **OUT L** and **OUT R** of each machine to the inputs of the mixer, and the mixer to the output of the rack.
+   It appears under the first one, and you hear both.
+4. Click steps in its row of drums to give it a beat.
+
+You need no cables for this. When you join **L** or **R** of a machine to another module, a filter for example, you hear the machine through that module only.
 
 Table: The jacks of a drum machine
 

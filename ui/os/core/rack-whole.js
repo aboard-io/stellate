@@ -168,7 +168,8 @@ const wrap = (x, id, fx = []) => {
   next.nodes.push({ id: 'out', type: 'OUT', x: 480, y: 150 }); next.wires.push({ from: id + '.o_sound', out: 'out', to: 'out', in: 'L', normal: 1 }); if (wide) next.wires.push({ from: id + '.o_other', out: 'out', to: 'out', in: 'R', normal: 1 });
   x.graph = next; return '';
 };
-/** whole instrument ID put into rack G, from the rack it ships as (BUILT). It waits to be patched, as any module does.
+/** whole instrument ID put into rack G, from the rack it ships as (BUILT). It waits to be patched, as any module does; a drum machine, which no key plays,
+ * is heard at once, beside what is at OUT, until a cord takes it anywhere else (rack-passes.js, normals).
  * What its own rack had on the twelve knobs is on those that are free here. PATCH: the track's: { graph, name, moved: is a knob given } @param {any} g @param {any} built @param {any} [patch] */
 const join = (g, built, patch) => {
   const x = list(built.graph)[0], out = clone(g), ids = new Set(out.nodes.map((/** @type {any} */ n) => n.id)), mods = new Set(out.nodes.map((/** @type {any} */ n) => n.mod)); if (!x) return null;
@@ -176,6 +177,7 @@ const join = (g, built, patch) => {
   const mine = built.graph.nodes.filter((/** @type {any} */ n) => n.mod === x.name), own = new Set(mine.map((/** @type {any} */ n) => n.id)), to = (/** @type {string} */ id) => head + id.slice(was.length);
   out.nodes.push(...clone(mine).map((/** @type {any} */ n) => ({ ...n, id: to(n.id), mod: name, row: undefined })));
   out.wires.push(...built.graph.wires.filter((/** @type {any} */ w) => own.has(w.from) && own.has(w.to)).map((/** @type {any} */ w) => ({ ...w, from: to(w.from), to: to(w.to) })));
+  const end = x.whole.machine && out.nodes.find((/** @type {any} */ n) => n.type === 'OUT'); if (end) for (const w of built.graph.wires) if (w.normal && own.has(w.from)) out.wires.push({ ...w, from: to(w.from), to: end.id });
   const put = out.nodes.find((/** @type {any} */ n) => n.id === head + '.model'); if (!x.whole.machine) fit(put, built, patch);
   const used = new Set((out.moves || []).map((/** @type {any} */ m) => m.slot).concat(P().wants(out).routes.map((/** @type {any} */ r) => r.slot))), free = Array.from({ length: P().SLOTS }, (_, i) => i).filter(i => !used.has(i)), at0 = (/** @type {string} */ id) => id.startsWith(was + SEP) ? head + id.slice(was.length) : own.has(id) ? to(id) : '';
   const moves = clone(built.graph.moves || []).map((/** @type {any} */ m) => ({ ...m, node: at0(m.node) })).filter((/** @type {any} */ m) => m.node), asked = [...new Set(moves.map((/** @type {any} */ m) => m.slot))], place = new Map(asked.map((k, i) => [k, free.includes(/** @type {number} */ (k)) ? k : undefined]));

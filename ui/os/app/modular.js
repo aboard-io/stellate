@@ -104,7 +104,7 @@ const wholeInto = async (g, whole, patch = null) => { const b = whole.machine ? 
 const beside = (g, next) => {
   const T = NT(), had = new Set(g.nodes.map((/** @type {any} */ n) => n.id)), by = new Map(next.nodes.map((/** @type {any} */ n) => [n.id, n])), at = (/** @type {any} */ w) => typeof w.in === 'number' ? w.in : T[by.get(w.to).type].ins.findIndex((/** @type {any[]} */ q) => q[0] === w.in);
   const was = O.clone(g.wires).filter((/** @type {any} */ w) => by.has(w.to)), more = next.wires.filter((/** @type {any} */ w) => !had.has(w.from) || !had.has(w.to)), met = was.filter((/** @type {any} */ w) => more.some((/** @type {any} */ x) => x.to === w.to));
-  for (const w of met) w.normal = 1;
+  for (const w of met) if (more.some((/** @type {any} */ x) => x.to === w.to && !x.normal)) w.normal = 1;
   // (a side alone is heard on both: now that the other has something, it needs a cord of its own)
   for (const id of new Set(met.map((/** @type {any} */ w) => w.to))) for (const k of [0, 1]) if (by.get(id).type === 'OUT' && more.some((/** @type {any} */ w) => w.to === id && at(w) === 1 - k) && !was.some((/** @type {any} */ w) => w.to === id && at(w) === 1 - k))
     was.push(...met.filter((/** @type {any} */ w) => w.to === id && at(w) === k).map((/** @type {any} */ w) => ({ ...w, in: T.OUT.ins[1 - k][0] })));

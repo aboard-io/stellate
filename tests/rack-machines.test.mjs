@@ -35,6 +35,13 @@ test('two of the same machine in one rack, each with its own beat, kit and knobs
   assert.deepEqual(clone(tr().patterns[0].notes), one[0].notes); assert.deepEqual(clone(tr().kit), kit0); assert.notDeepEqual(clone(v.kit), kit0);
   const both = await heard(); await C.exec('edit.undo', {}); await C.exec('edit.undo', {}); assert(!same(both, await heard()));
 });
+test('a second one is heard at once, as it is by itself, until a cord takes it elsewhere', async () => {
+  await start(); const alone = await heard(); await add({ whole: 'club', title: 'Club Machine' }); assert(same(alone, await heard()), 'with nothing in its beat the first is as it was');
+  const [a, b] = names(); inside(b, 'drum.hit', { pad: 0, s: 2, on: true }); const both = await heard(); assert(!same(alone, both)); assert(both.r.some((v, i) => Math.abs(v - alone.r[i]) > .001), 'on both sides');
+  // (a module's own cord into OUT is beside them; a cord out of the second into anything takes it out)
+  await add(OSC); const lfo = R.rackOf(rack().g).modules.find(m => m.name === '901 LFO').jacks.filter(j => j.dir === 'out').at(-1), n = rack().g.wires.length; cord(lfo, jack('OUT', 'L', 'in')); assert.equal(rack().g.wires.length, n + 1); assert(names().every(x => Object.values(rack().g.wires).some(w => w.normal && w.from.startsWith(W.headOf(W.at(rack().g, x).node) + '.')))); await C.exec('edit.undo', {});
+  const rate = R.rackOf(rack().g).modules.find(m => m.name === '901 LFO').jacks.find(j => j.dir === 'in'); assert(rate); cord(jack(b, 'OUT L'), rate); assert(same(alone, await heard()), 'patched elsewhere it is not at OUT, and the first is'); void a;
+});
 test('it is the same at any block size, stopped, sent elsewhere in the song, and muted', async () => {
   const how = [[.8, 32], [.8, 64], [.8, 128]], moves = { stop: e => { e.stereo(.5); e.call('stop'); }, jump: e => { e.stereo(.33); e.call('stop'); e.call('play'); }, again: e => { e.stereo(.33); e.call('launchPattern', 1, 1); }, mute: e => { e.stereo(.2); e.call('set', 'tracks.1.mute', 1); } };
   await start(); await C.exec('pattern.new', {}, { at: { track: 1, pattern: 0 } }); assert.notEqual(C.exec('drum.hit', { pad: 1, s: 2, on: true }, { at: { track: 1, pattern: 1 } }), false); C.exec('pattern.launch', { i: 0 }, { at: { track: 1, pattern: 1 } });
@@ -64,8 +71,8 @@ test('the ninth is refused, and so is one there is no track left for, each in wo
   await start(); for (const [t, n] of [[1, 3], [0, 3], [2, 2]]) { await C.exec('track.select', { t }); if (t !== 1) await kit('boom', t); for (let k = 1; k < n; ++k) await add({ whole: k % 2 ? 'club' : 'boom', title: 'M' }); } assert.equal(T.count(M.song), T.MOST); const was = JSON.stringify(M.song);
   A.rackError = ''; assert.equal(await C.exec('rack.module', { def: { whole: 'club', title: 'M' } }), false); assert.match(A.rackError, /8 drum machines/); assert.equal(JSON.stringify(M.song), was);
   await start(); await add({ whole: 'club', title: 'M' }); const s = clone(M.song); while (s.tracks.length < 31) s.tracks.push(clone(s.tracks[2])); s.scenes.forEach(q => { q.pats = s.tracks.map(() => 0); }); Doc.load(s); await C.exec('track.select', { t: 1 });
-  await add({ whole: 'club', title: 'M' }); const [a, b, c] = names(), on = Doc.onRefused, l = []; assert.equal(Hosts.expand(M.song).tracks.length, 31); // (one that nothing hears takes no track)
-  Doc.onRefused = x => { l.push(x); }; const now = JSON.stringify(M.song), x = jack(b, 'OUT L'), y = jack('OUT', 'L', 'in'); void [a, c]; assert.equal(C.exec('rack.wire', { from: x.node, out: x.port, to: y.node, in: y.port }), false); Doc.onRefused = on; assert.match(l.join(), /32 tracks/); assert.equal(JSON.stringify(M.song), now);
+  assert.equal(Hosts.expand(M.song).tracks.length, 32); // (the second one is heard, so it has the last)
+  const now = JSON.stringify(M.song), l = [], on = Doc.onRefused; Doc.onRefused = x => { l.push(x); }; A.rackError = ''; const [no, said] = await say(() => C.exec('rack.module', { def: { whole: 'boom', title: 'M' } })); Doc.onRefused = on; assert.equal(no, false); assert.match(l.concat(said, A.rackError).join(), /32 tracks/); assert.equal(JSON.stringify(M.song), now);
 });
 test('the keys go from one to another and nothing that plays changes', async () => {
   await start(); await add({ whole: 'club', title: 'Club Machine' }); await add(OSC); const [a, b] = names(); await mix(a, b); inside(b, 'drum.hit', { pad: 0, s: 6, on: true }); assert.equal(T.front(M.song, 1), 'boom');
@@ -79,8 +86,7 @@ test('taken out, its beat goes with it, and the one with the keys gives them up'
 });
 test('one in a rack that the keys play has its own beat, and the song reads back as it was', async () => {
   await init(3); await C.exec('track.select', { t: 1 }); await (await import('./hosts-kit.mjs')).mountRack(W.get('walnut').rack, 1); await add({ whole: 'boom', title: 'Boom Machine' }); assert.equal(T.front(M.song, 1), 'rack'); assert.equal(tr().mode === 3, false);
-  const m = names().find(n => /BOOM/.test(n)); inside(m, 'drum.hit', { pad: 0, s: 0, on: true }); const quiet = await heard(); assert(rms(quiet.l) < 1e-5, 'it waits to be patched'); cord(jack(m, 'OUT L'), jack('OUT', 'L', 'in')); cord(jack(m, 'OUT R'), jack('OUT', 'R', 'in'));
-  const a = await heard(); assert(rms(a.l) > .003); const s = JSON.parse(JSON.stringify(M.song)); assert.deepEqual(clone(Hosts.strip(clone(Hosts.expand(M.song, true)), M.song)), s); Doc.load(s); assert.deepEqual(clone(M.song.tracks[1]), s.tracks[1]); assert(same(a, await heard()));
+  const m = names().find(n => /BOOM/.test(n)); inside(m, 'drum.hit', { pad: 0, s: 0, on: true }); const a = await heard(); assert(rms(a.l) > .003); const s = JSON.parse(JSON.stringify(M.song)); assert.deepEqual(clone(Hosts.strip(clone(Hosts.expand(M.song, true)), M.song)), s); Doc.load(s); assert.deepEqual(clone(M.song.tracks[1]), s.tracks[1]); assert(same(a, await heard()));
 });
 test('a song with none of them is given to the engine as it is: the very object', async () => {
   for (const id of ['first-light', 'night-shift', 'acid-jam', 'matrix-room', 'band-afrobeat', 'six-in-a-room']) { const s = JSON.parse(readFileSync(new URL('../ui/songs/' + id + '.json', import.meta.url), 'utf8')); assert.equal(T.expand(s), s); assert.equal(T.shrink(s, s), s); }

@@ -156,9 +156,11 @@ const remove = (g, id) => { g.nodes = g.nodes.filter(n => n.id !== id); g.wires 
 /** @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const param = (g, NTs, a) => { const n = nodeOf(g, a.id), q = n && NTs[n.type].params.find(x => x[0] === a.name); if (!n || !q) return;
   n.p = { ...n.p, [a.name]: n.slider ? clamp(Math.round(a.value), n.slider[1], n.slider[2]) : clamp(+a.value, q[2], q[3]) }; };
-/** a cable into a socket, in place of what was there; with ADD, beside it, and the two are added (micro.js, summed). A joint takes several @param {MicroGraph} g @param {Types} NTs @param {any} a */
+/** a cable into a socket, in place of what was there; with ADD, beside it, and the two are added (micro.js, summed). A joint takes several. What another
+ * jack gives OUT by itself (NORMAL) is no cable, and stays until that jack is patched elsewhere @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const wire = (g, NTs, a) => { const t = /** @type {MicroNode} */ (nodeOf(g, a.to)), inName = NTs[t.type].ins[a.in][0], f = /** @type {MicroNode} */ (nodeOf(g, a.from)), outName = NTs[f.type].outs[a.out][0];
-  g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === inName) && (a.add ? w.from === a.from && (w.out === a.out || w.out === outName) : t.type !== 'JOINT IN' || w.from === a.from))); g.wires.push(/** @type {any} */ ({ from: a.from, out: outName, to: a.to, in: inName, ...(a.cord ? { cord: 1 } : {}), ...(a.normal ? { normal: 1 } : {}) })); };
+  const other = (/** @type {any} */ w) => w.normal && t.type === 'OUT' && !(w.from === a.from && (w.out === a.out || w.out === outName));
+  g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === inName) && !other(w) && (a.add ? w.from === a.from && (w.out === a.out || w.out === outName) : t.type !== 'JOINT IN' || w.from === a.from))); g.wires.push(/** @type {any} */ ({ from: a.from, out: outName, to: a.to, in: inName, ...(a.cord ? { cord: 1 } : {}), ...(a.normal ? { normal: 1 } : {}) })); };
 /** @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const unwire = (g, NTs, a) => { const t = nodeOf(g, a.to), nm = t ? (NTs[t.type].ins[a.in] || [])[0] : ''; g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === nm) && (a.from == null || w.from === a.from) && (a.out == null || w.out === a.out || w.out === ((NTs[(nodeOf(g, w.from) || { type: '' }).type] || { outs: [] }).outs[a.out] || [])[0]))); };
 /** a module and every cable of it out of the rack @param {MicroGraph} g @param {string} name */

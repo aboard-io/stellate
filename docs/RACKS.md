@@ -86,6 +86,9 @@ its engine song is the same object. The seeds of the song's own tracks do not mo
 track as it is; one patched through a module is lent to the unit `track` (`src/stellate88/UnitTrack.cpp`). A cord into STRIKE strikes
 the drum 16 samples late, whatever the block. A drum with a cord in its own output is not in OUT L and OUT R.
 
+A machine put in a rack is heard at once: its two sides go to OUT by `normal` wires, beside whatever is there (`S88Wholes.join`).
+A cord from either side to any module but itself breaks both. A cord into OUT leaves the normals of other modules where they are.
+
 - **The keys** play one of them, or the rack's other modules: `rack.keys {name}`, and `rack.keys` with no name. The machine that has
   them is the track; what the others are played by stays with them.
 - **Any command of a track or a pattern** is done to a machine through `rack.inside {name, run, args}`: `run: 'drum.step'`,
