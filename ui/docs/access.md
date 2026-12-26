@@ -47,6 +47,7 @@ Table: Keys that work everywhere
 | / | Opens the Library. |
 | Escape | Closes what is on top: a menu, the Library or a room. With none of them open, it closes the editor under the song. |
 | Command-Z, Command-Shift-Z | Take back a change, and make it again. |
+| Command-S, Command-Shift-S | Save the song, or save it under another name. |
 
 On Windows and Linux, use Control in place of Command.
 

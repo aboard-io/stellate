@@ -354,7 +354,7 @@ try {
   const at = () => q.evaluate(() => S88Surface.page.g.where()), until = (f, a) => q.waitForFunction(f, a, { timeout: 15000 });
   const level = () => q.evaluate(() => Math.max(...[...document.querySelectorAll('.head[data-t] .lvl')].map(e => +e.style.getPropertyValue('--m') || 0)));
   // (what the song is said to be, without a menu)
-  for (const [id, words] of [['start', /./], ['tempo-menu', /101/], ['metre-menu', /4\/4/], ['key-menu', /E major/]]) assert.match(await k(q, id).evaluate(e => e.textContent + (e.getAttribute('aria-label') || '')), words);
+  for (const [id, words] of [['start', /./], ['tempo-menu', /101/], ['metre-menu', /4\/4/], ['key-menu', /B major/]]) assert.match(await k(q, id).evaluate(e => e.textContent + (e.getAttribute('aria-label') || '')), words);
   assert.equal(await q.locator('.bar .lvl').count() > 0, true, 'and how loud all of it is');
 
   // the clocks, the playhead and the meters go and stop together

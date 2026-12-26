@@ -125,7 +125,7 @@ Table: Ways to copy
 | A part that stays the same | Choose **Repeat it** in the menu of the part. |
 | A part that you want to change | Choose **Copy to vary** in the menu of the part. |
 | A track, with its sound and notes | Choose **Duplicate** in the menu of the track. |
-| A song | Choose **Keep a copy** in the menu of the song. |
+| A song | Choose **Save as…** in the menu of the song. |
 
 After **Copy to vary**, the two parts still share their notes until you change one. In the **Clip** tab, **Make this one different** gives the chosen part notes of its own.
 
