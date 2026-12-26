@@ -22,6 +22,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - `sync()`: edits made in place become ops.
   - `fromEngine(ops)` and `engineSong(song)`.
   - `listeners`.
+- **`S88Cells`**: the clips of a track where they are on the bars: `of`, `clips`, `at`, `move`, `trim`, `split`, `clear`, `kept`, `paste`. Each gives `{ ops }`, or `{ why }` in words.
 - **`S88Edits`, `S88Clips`, `S88FreeForm`**: the song's larger edits, as ops, and pure Free-Form timeline helpers.
 - **`S88Sung`**: the notes sung in a recording (`clip.sung`): found, moved, put in tune, cut and joined, as pure functions.
   - Tracks, patterns, scenes, sections, subs, variants, mangles, lanes and notes, e.g. `addTrack`, `removeTrack`,

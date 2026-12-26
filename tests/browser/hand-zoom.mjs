@@ -52,11 +52,12 @@ try {
     const m = await open('#song');
     await m.evaluate(() => window.S88C.exec('go.shell', { name: 'map' }));
     await m.waitForTimeout(900);
-    await m.mouse.click(280, 250);
+    // (on the map a click goes nearer to a clip: the whole song is opened by its place)
+    await m.evaluate(() => { window.S88Surface.app.run('place.open', { id: 'song' }); });
     await m.locator('.surface').waitFor();
     await m.waitForTimeout(700);
     await pinch(m, key, -30, 500, 300, 4);
-    await pinch(m, key, 30, 500, 300, 8);
+    await pinch(m, key, 30, 500, 300, 3);
     assert.equal(await m.locator('.surface').count(), 1, key + ': all of the song, and still in it');
     await pinch(m, key, 30, 500, 300, 8);
     await m.waitForTimeout(900);

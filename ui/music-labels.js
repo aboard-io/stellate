@@ -248,6 +248,31 @@ function segmentGraphemes(text, locale) {
 }
 
 /**
+ * The name of a clip or a part where there is room for it: whole, or shorter (Chorus 1, Ch 1, C1), or none. Never cut, so there are no
+ * dots. A name without a number is its first words, as many as there is room for, or how its first word begins
+ * @param {string} name @param {(text: string) => boolean} fits whether there is room for so much
+ */
+function nameIn(name, fits) {
+  const text = String(name || '').trim();
+  if (!text || fits(text)) return text;
+  const [, words, number] = /** @type {RegExpMatchArray} */ (text.match(/^(.*?)\s*(\d*)$/)), all = words.split(/\s+/), first = [...(all[0] || '')][0] || '';
+  // (how a word begins: Ch, Br, V, and Out, Int)
+  const begins = words.match(/^[^aeiouy\d\s]+(?=[aeiouy])/i)?.[0] || words.match(/^[aeiouy][a-z]{1,2}/i)?.[0] || first;
+  const shorter = number ? [begins.slice(0, 3) + ' ' + number, first + number] : [...all.slice(0, -1).map((_, i) => all.slice(0, all.length - 1 - i).join(' ')), begins.slice(0, 3), first];
+  return shorter.find(q => q && fits(q)) || '';
+}
+/** as many whole things of a list as there is room for, one after another: chords, which mean something else when they are cut */
+function wholeIn(list, fits, gap = '   ') {
+  let said = '';
+  for (const q of list) {
+    const next = said ? said + gap + q : q;
+    if (!fits(next)) break;
+    said = next;
+  }
+  return said;
+}
+
+/**
  * Pure CJK-aware line wrapper given a width measurement function `measure(str)`.
  * Preserves exact space wrapping for non-CJK text and smoothly breaks CJK text by word/grapheme.
  */
@@ -411,6 +436,8 @@ const api = {
   segmentWords,
   segmentGraphemes,
   wrapLines,
+  nameIn,
+  wholeIn,
 };
 
 root.S88MusicLabels = api;

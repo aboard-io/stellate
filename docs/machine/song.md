@@ -502,6 +502,7 @@ The engine is in one of two modes. In the song it plays the sections in order. I
 | `section.add`, `section.append`, `section.copy`, `section.ghost`, `section.unlink`, `section.move`, `section.bars`, `section.scene`, `section.remove` | the order; `ghost` repeats a section with the same scene, `copy` with a scene of its own |
 | `section.transition`, `section.txLen`, `section.autoTx` | transitions |
 | `cell.set`, `cell.newNotes`, `cell.copyNotes`, `cell.pad` | one track in one section |
+| `cell.move`, `cell.trim`, `cell.split`, `cell.repeat`, `cell.clear`, `cell.copy`, `cell.paste` | a clip of a track where it is on the bars, from 0: `at` is a bar it plays in. A clip that starts or stops inside a section is a pattern of that section alone, and the pattern's `spans` say where in it a clip is (ui/os/doc/cells.js) |
 
 The Studio's arrangement shows the sections along the top with a row a track under them. The code is `src/stellate88/Song3.cpp`, `Commands.cpp` and `ui/os/app/arrange.js`. The engine test is `tests/s88arrange.cpp`.
 

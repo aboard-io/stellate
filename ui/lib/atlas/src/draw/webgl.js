@@ -377,9 +377,11 @@ function webgl(canvas, g, o) {
   /** @param {Extract<Mark, { op: 'drawing' }>} q */
   function drawing(q) {
     const was = /** @type {const} */ ([left, top, unit, share]), x = left + q.x * unit, y = top + q.y * unit;
-    if (x > w || y > h || x + q.w * unit < 0 || y + q.h * unit < 0) return;
+    // (its sides are in its own measure, as its marks are)
+    const wide = q.w * q.unit, high = q.h * q.unit;
+    if (x > w || y > h || x + wide * unit < 0 || y + high * unit < 0) return;
     const deep = stack.length;
-    cutTo(q.x, q.y, q.w, q.h);
+    cutTo(q.x, q.y, wide, high);
     [left, top, unit, share] = [x, y, unit * q.unit, share * q.a];
     marks(q.marks);
     while (stack.length > deep) clip = stack.pop() || 0;
