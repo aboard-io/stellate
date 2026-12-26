@@ -30,7 +30,7 @@ let genre = {
   },
   lead: {phrases: "vary", level: 2, echo: 10, reverb: 20},
   bassline: {style: "blues shuffle"},
-  comping: {style: "boogie"},
+  comping: {style: "boogie"}, played: {repeats: {chords: "close", rhythm: "close"}},
   melody: {style: "blues", by: {riff: 2, answer: 2}, chromatic: 0},
   rhythm: {
     sound: "Upright piano, model", plays: "boogie", player: "PIANO", level: -16,

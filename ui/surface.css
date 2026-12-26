@@ -251,3 +251,22 @@ body { background: #f4f3ee }
 /* what the library says of itself (the shell, the place in front) is on the pressed button and in the title already:
    it is for a screen reader. The program's own messages are g.say */
 #daw .za-status { width: 1px; height: 1px; inset: 0 auto auto 0; padding: 0; overflow: hidden; clip-path: inset(50%) }
+
+/* what can be turned on the map itself (ui/surface-near.js): only the controls are pressed, and beside them the thing */
+.near { position: absolute; inset: 0; pointer-events: none }
+.near-card { position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: none; touch-action: none; animation: near .14s }
+.near.pl .both .hb { flex: 1; width: auto; min-width: 0 }
+.near-row.over { position: relative } .near-row.over > span { position: absolute; top: -3px; width: auto; left: 0 }
+@keyframes near { from { opacity: 0 } }
+.near-card :is(.hb, .pl-sl, .pl-knob, .pl-fd) { pointer-events: auto; touch-action: none }
+.near-card.strip { display: flex; flex-direction: column; justify-content: center; padding: 3px 8px; border-radius: 6px; background: #fbfbf9 }
+.near-row { display: flex; align-items: center; gap: 4px; min-height: 26px; width: 100%; max-width: 420px; margin-inline: auto }
+.near-row > span { flex: none; width: 58px; overflow: hidden; white-space: nowrap; font-size: 12px; font-weight: 600 }
+.near-row .pl-sl { flex: 1; min-width: 0 }
+.near-card.fx, .near-card.bus { display: flex; justify-content: center; align-items: end; gap: 2px; padding: 2px 0; background: #fbfbf9; border-radius: 0 0 6px 6px }
+.near-card.master { display: flex; justify-content: center; padding: 16px 0; background: #fbfbf9; border-radius: 6px }
+@media (pointer: coarse) {
+  .near-row { min-height: 44px }
+  .near.pl .hb { width: 44px; height: 40px; font-size: 14px; border-radius: 9px }
+  .near .pl-sl { height: 44px } .near .pl-sl i { top: 20px } .near .pl-sl u { top: 12px; width: 20px; height: 20px; margin-inline-start: -10px }
+}

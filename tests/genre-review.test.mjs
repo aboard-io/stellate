@@ -50,7 +50,7 @@ for (const { name } of genres) {
   assert(song.sections.length && song.sections.length === song.band.units.length, name);
   song.sections.forEach((s, i) => assert.equal(s.bars * 16, song.band.units[i].bars * pulse.transport, name));
   for (const tr of song.tracks) for (const p of tr.patterns) {
-    assert(p.notes.every(x => Number.isFinite(x.s + x.l + x.n + x.v) && x.s >= 0 && x.s < p.len && x.l >= 1), name);
+    assert(p.notes.every(x => Number.isFinite(x.s + x.l + x.n + x.v) && x.s >= 0 && x.s < p.len && x.l >= (tr.mode === 3 ? 1 : 0.35)), name);   // (a strummed sixteenth ends before the next stroke, which may be early)
   }
 }
 

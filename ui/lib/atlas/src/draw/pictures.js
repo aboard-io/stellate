@@ -51,6 +51,14 @@ function pictures(woke) {
         all.delete(src);
       }
     },
+    /** what the graphics processor has of them is given back, and they are sent again when they are drawn @param {(t: WebGLTexture) => void} free */
+    rest(free) {
+      for (const p of all.values()) {
+        for (const t of [p.small, p.big]) if (t) free(t);
+        p.small = p.big = null;
+        p.bytes = 0;
+      }
+    },
     /** what the graphics processor had is gone */
     forget() { for (const p of all.values()) { p.small = p.big = null; p.bytes = 0; } },
     /** @param {(t: WebGLTexture) => void} [free] */

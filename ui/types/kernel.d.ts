@@ -168,7 +168,7 @@ interface FoldReport { name: string; how: string; into: string; sound?: number }
 /** an undo step (store.js): the ops, and the ops that undo them */
 interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean }
 /** how a dispatch is remembered (store.js) */
-interface DispatchOpts { label?: string; history?: boolean; source?: 'user' | 'engine'; merge?: string | null }
+interface DispatchOpts { label?: string; history?: boolean; played?: boolean; source?: 'user' | 'engine'; merge?: string | null }
 /** ui/os/doc/store.js: window.S88Doc */
 interface S88DocApi {
   checkpoint(): () => void;

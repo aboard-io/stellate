@@ -1137,6 +1137,9 @@ tree-change = Change
 # Labs > New school
 tree-change-a-cable = Change a cable
 
+# Page > Feedback
+tree-change-a-comment = Change a comment
+
 # Song > Theory > Melody
 tree-change-a-note = Change a note
 
@@ -1338,6 +1341,9 @@ tree-clock-source = Clock source
 # Page > Go
 tree-close = Close
 
+# Page > Feedback
+tree-close-a-comment = Close a comment
+
 # Labs > The Table
 tree-cloth = Cloth
 
@@ -1376,6 +1382,18 @@ tree-come-in = Come in
 
 # Picture > Boxes
 tree-comes-in = Comes in
+
+# Page > Feedback
+tree-comment = Comment
+
+# Page > Feedback
+tree-comment-on-a-thing = Comment on a thing
+
+# Page > Feedback
+tree-comments = Comments
+
+# Page > Feedback
+tree-comments-as-data = Comments as data
 
 # Studios > Play
 tree-commit-route = Commit route
@@ -1460,6 +1478,9 @@ tree-copy-1-4-to-5-8 = Copy 1-4 to 5-8
 
 # Track > Pattern > Notes
 tree-copy-abc = Copy abc
+
+# Arrange > Cell
+tree-copy-clip = Copy clip
 
 # Track > Sound > Rack
 tree-copy-corner = Copy corner
@@ -1688,6 +1709,9 @@ tree-delay-compensation = Delay compensation
 
 # Design
 tree-delete = Delete
+
+# Page > Feedback
+tree-delete-a-comment = Delete a comment
 
 # Track > Sound > Presets
 tree-delete-a-preset = Delete a preset
@@ -2346,7 +2370,7 @@ tree-feed-b = Feed b
 # Choice for tracks.#.patch.mod.#.dst
 tree-feed-c = Feed c
 
-# Track > Sound > Layer
+# Page
 tree-feedback = Feedback
 
 # Labs > Drones
@@ -6186,6 +6210,9 @@ tree-op-d-vowel = Op d vowel
 # Page > Controls
 tree-open = Open
 
+# Page > Feedback
+tree-open-a-comment-again = Open a comment again
+
 # Song > File
 tree-open-a-disk = Open a disk
 
@@ -6860,6 +6887,9 @@ tree-particles = Particles
 
 # Arrange > Section > Transition > Step
 tree-parts = Parts
+
+# Arrange > Cell
+tree-paste-clip = Paste clip
 
 # Play > Jam
 tree-paste-invite = Paste invite
@@ -7682,6 +7712,9 @@ tree-remove-and-close-up = Remove and close up
 
 # Song > Inputs and outputs > Bus
 tree-remove-bus = Remove bus
+
+# Arrange > Cell
+tree-remove-clip = Remove clip
 
 # Track > Free clip
 tree-remove-free-clip = Remove free clip
@@ -8604,7 +8637,7 @@ tree-source = Source
 # Choice for tracks.#.patch.strip.insert.type
 tree-space = Space
 
-# Chords > Chord > Pedal
+# Track > Pattern
 tree-span = Span
 
 # Tape > Table > Air

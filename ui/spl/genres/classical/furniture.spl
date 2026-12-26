@@ -9,6 +9,7 @@ let genre = {
     energy: "flat",
     sections: [{role: "verse", name: "The pattern", bars: 4, times: 2}, {role: "verse", name: "Again", bars: 4, times: 8}],
   },
+  played: {repeats: "exact", dynamics: "gentle", room: "none"},
   dials: {
     graces: none, room: 15, broken: none, rubato: 0, pauses: none, slows: 0, swells: none,
     contrast: 0, touch: 34,

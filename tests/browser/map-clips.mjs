@@ -19,10 +19,24 @@ for (const [way, args] of [['canvas', []], ['webgl', ['--use-angle=swiftshader',
     await p.waitForTimeout(1500);
     assert.equal(await p.evaluate(() => !!document.querySelector('.za-map canvas').getContext('2d')), way === 'canvas', way);
     let steps = 0;
-    for (const notches of [0, 3, 2, 3]) {
-      steps += notches;
+    for (const notches of [0, 3, 2, 3, 'cut']) {
+      // (at the last distance one is cut short, one is cut in two with a hole, and one is moved inside its part)
+      const holes = notches !== 'cut' ? [] : await p.evaluate(() => {
+        const { hand } = window.S88Surface.page.g.TR, out = [], C = window.S88C;
+        const seen = t => { const q = window.map().scene.shown.find(q => q.id === `t${t}.notes`), of = window.S88Surface.page.g.bars();
+          return q && hand.clips(t).filter(c => c.i == null && c.to - c.from >= 4 && q.x + c.from / of * q.w > 160 && q.x + c.to / of * q.w < 1400); };
+        const all = window.S88.song.tracks.map((_, t) => [t, seen(t)]).filter(([, l]) => l?.length);
+        const [t, l] = all[0], c = l[0];
+        C.exec('cell.trim', { t, at: c.from, to: c.from + 2 });
+        out.push({ t, from: c.from + 2.2, to: c.to });
+        const [u, m] = all[1] || all[0], d = m.at(-1);
+        C.exec('cell.trim', { t: u, at: d.from, from: d.to - 1 });
+        out.push({ t: u, from: d.from, to: d.to - 1.2 });
+        return out;
+      });
+      if (notches !== 'cut') steps += notches;
       await p.mouse.move(820, 330);
-      for (let i = 0; i < notches; ++i) { await p.mouse.wheel(0, -120); await p.waitForTimeout(40); }
+      if (notches !== 'cut') for (let i = 0; i < notches; ++i) { await p.mouse.wheel(0, -120); await p.waitForTimeout(40); }
       await p.waitForTimeout(1200);
       // (at rest: a machine that draws without a graphics card takes its time)
       for (let was = '', same = 0; same < 4;) {
@@ -32,26 +46,29 @@ for (const [way, args] of [['canvas', []], ['webgl', ['--use-angle=swiftshader',
         await p.waitForTimeout(150);
       }
       // (a point near the left foot and one near the right foot of each clip that is in the window)
-      const all = await p.evaluate(() => {
-        const { g } = window.S88Surface.page, s = window.S88.song, at = document.querySelector('.za-map').getBoundingClientRect(), out = [];
+      const [all, hole] = await p.evaluate(holes => {
+        const { g } = window.S88Surface.page, s = window.S88.song, at = document.querySelector('.za-map').getBoundingClientRect(), out = [], hole = [];
         const held = Math.max(0, ...window.map().scene.bars.filter(q => /^t\d+$/.test(q.id)).map(q => q.w));
         s.tracks.forEach((tr, t) => {
           const q = window.map().scene.shown.find(q => q.id === `t${t}.notes`);
           if (!q || tr.mode === 4) return;
-          s.sections.forEach((sec, k) => {
-            const pattern = tr.patterns[g.patAt(k, t)];
-            if (!pattern?.notes.length) return;
-            const x = q.x + g.secStart(k) / g.bars() * q.w, w = g.secBars(sec) / g.bars() * q.w;
+          g.TR.hand.clips(t).forEach(({ from, to, name, k }) => {
+            if (!tr.patterns[g.patAt(k, t)]?.notes.length) return;
+            const x = q.x + from / g.bars() * q.w, w = (to - from) / g.bars() * q.w;
             for (const px of [x + Math.min(3, w * .3), x + w - 2 - Math.min(3, w * .3)]) {
               const y = q.y + q.h - Math.max(2, Math.min(4, q.h * .1));
-              if (px > held + 2 && px < at.width - 2 && y > 24 && y < at.height - 2) out.push({ clip: `t${t} ${g.secName(k)} ${k}`, x: px + at.left, y: y + at.top });
+              if (px > held + 2 && px < at.width - 2 && y > 24 && y < at.height - 2) out.push({ clip: `t${t} ${name} at ${from}`, x: px + at.left, y: y + at.top });
             }
           });
         });
-        return out;
-      });
+        for (const { t, from, to } of holes) {
+          const q = window.map().scene.shown.find(q => q.id === `t${t}.notes`);
+          for (const share of [.2, .5, .8]) hole.push({ clip: `t${t} at ${from}`, x: q.x + (from + (to - from) * share) / g.bars() * q.w + at.left, y: q.y + q.h / 2 + at.top });
+        }
+        return [out, hole];
+      }, holes);
       const shot = (await p.screenshot()).toString('base64');
-      const bare = await p.evaluate(async ([src, l]) => {
+      const pale = l => p.evaluate(async ([src, l]) => {
         const img = new Image();
         img.src = 'data:image/png;base64,' + src;
         await img.decode();
@@ -66,7 +83,9 @@ for (const [way, args] of [['canvas', []], ['webgl', ['--use-angle=swiftshader',
           for (let i = 0; i < d.length; i += 4) most = Math.max(most, Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]));
           return most < 40;
         }).map(q => q.clip);
-      }, [shot, all]);
+      }, [shot, l]), bare = await pale(all);
+      assert.equal((await pale(hole)).length, hole.length, `${way}: what was cut from a clip is not drawn`);
+      assert.equal(hole.length, notches === 'cut' ? 6 : 0);
       assert(all.length > 6, `${way}, ${steps} notches: ${all.length} feet of clips are in sight`);
       assert.deepEqual(bare, [], `${way}, ${steps} notches nearer: clips that are not drawn to their end`);
       console.log(`${way}, ${steps} notches nearer: ${all.length} feet of clips, all drawn`);
