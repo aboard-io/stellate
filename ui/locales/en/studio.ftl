@@ -223,6 +223,10 @@ count-beats = { $count ->
     [one] { $count } beat
    *[other] { $count } beats
     }
+count-sixteenths = { $count ->
+    [one] { $count } sixteenth
+   *[other] { $count } sixteenths
+    }
 # Hits of a drum.
 count-hits = { $count ->
     [one] { $count } hit
@@ -5969,10 +5973,8 @@ dock-smaller = Under the song
 dock-tracks = Tracks
 dock-whole = Fill the window
 mixer-add-effect-to = Add an effect to { $name }
-# A clip of the song, taken along by the mouse or a finger: the bar it starts at
-hands-bar = Bar { $from }
-# One of its ends is taken along: where it starts and where it ends
-hands-bars-to = { $from } to { $to }
+# A clip of the song, taken along by the mouse or a finger: the bar it comes to, and its beat (5.3)
+hands-bar = Bar { $at }
 hands-copy = Copy
 hands-cut = Cut
 hands-double = Duplicate
@@ -6011,6 +6013,7 @@ track-automation-of = Automation of { $name }
 track-cannot-record = { $name } can't be recorded on
 track-clip = Clip
 track-clips-of = Clips of { $name }
+track-lanes = Lanes
 track-lanes-over = Lanes over the tracks
 track-loop-about = Press to turn the loop on or off. Drag it, or its ends, to other bars
 track-loop-clip = Loop it
@@ -6025,3 +6028,17 @@ track-silent = Silent
 track-volume = Volume
 track-volume-of = Volume of { $name }
 track-whole-song = Whole song
+
+## Snap
+
+# What a clip falls on when it is moved, over the tracks: "Snap" stands before it
+snap-auto = Adaptive
+snap-auto-about = Goes by the zoom
+snap-bar = Bar
+snap-half = Half a bar
+snap-beat = Beat
+snap-eighth = 1/8
+snap-sixteenth = 1/16
+snap-off = Off
+snap-of = Snap: { $to }
+snap-fit-about = Show the whole song

@@ -77,7 +77,9 @@
 .arr .left { position: sticky; left: 0; z-index: 4; display: flex; flex-direction: column; background: var(--ground); border-inline-end: 1px solid var(--line) }
 .arr .rowtop { flex: none; box-sizing: border-box; display: flex; align-items: flex-end; gap: 2px; padding: 0 6px 6px; position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--line) }
 .arr .sp { flex: 1 }
-.pl .rowtop .pl-b { width: 32px; min-width: 32px; min-height: 32px; padding: 0 !important }
+.pl .rowtop .pl-b { width: 28px; min-width: 28px; min-height: 28px; padding: 0 !important; font-size: 13px }
+.pl .rowtop .drop, .pl .rowtop .fit { display: flex; align-items: center; gap: 4px; width: auto; padding: 0 7px !important }
+.rowtop .drop small { font-size: 13px; font-weight: 500; color: var(--pl-soft) }
 .arr .rowend { flex: none; display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--line); box-sizing: border-box }
 .pl .rowend .pl-b { padding: 0 10px !important }
 .lane { position: relative }
@@ -96,8 +98,9 @@
 .pl .track :is(.cell.full, .clip4)[aria-pressed=true]::after { inset-inline: auto 5px }
 .pl .cell.going { background: rgba(233,231,224,.6) }
 .pl .clip4.going { opacity: .4 }
-.cellghost { position: absolute; z-index: 4; top: 2px; bottom: 3px; border-radius: 5px; background: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 0 0 2px var(--c) inset, 0 4px 12px rgba(24,30,34,.3); pointer-events: none }
+.cellghost { position: absolute; z-index: 4; top: 2px; bottom: 3px; border-radius: 5px; background: color-mix(in srgb, var(--c) 72%, transparent); box-shadow: 0 0 0 2px var(--pl-ink) inset, 0 4px 12px rgba(24,30,34,.3); pointer-events: none }
 .cellghost::after { content: attr(data-said); position: absolute; inset-inline-start: 6px; top: 1px; padding: 1px 6px; border-radius: 4px; background: var(--pl-ink); color: #fff; font: 600 11px/15px "Avenir Next", system-ui, sans-serif; white-space: nowrap }
+.guide { position: absolute; z-index: 2; top: 38px; bottom: 0; width: 1px; margin-left: -.5px; background: var(--pl-ink); pointer-events: none }
 .cellghost.no { background: rgba(200,40,30,.25); box-shadow: 0 0 0 2px var(--pl-hot) inset }
 .head2 { position: absolute; z-index: 3; top: 17px; bottom: 0; left: -1px; width: 2px; background: var(--pl-hot); pointer-events: none }
 .head2::before { content: ""; position: absolute; left: -5px; top: 0; border: 6px solid transparent; border-top: 8px solid var(--pl-hot); border-bottom: 0 }

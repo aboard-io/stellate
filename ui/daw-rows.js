@@ -313,7 +313,7 @@ const api = { chordsAlong, scenes: () => vid === 2 ? project().scenes.map(q => (
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || on.chords) && S().progs.length && chordRow(W, ppb), (all || on.trans) && transRow(W, ppb), (all || on.feel || null) && feelRow(W), (all || on.tempo || (S().tempo || []).length > 0) && tempoRow(W), (all || on.video) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
   under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W))); },
-  menu: el => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: on[id] ? '\u2713' : '', on: on[id], go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') }], { label: msg('rows-rows') }) };
+  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: on[id] ? '\u2713' : '', on: on[id], go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') }, ...more], { label: msg('rows-rows') }) };
 return api;
 };
 })();

@@ -11,7 +11,22 @@ const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
  * the track; k: the part that a clip of notes starts in */
 const mac = /Mac|iP/.test(navigator.platform), keyName = text => (mac ? '⌘' : 'Ctrl ') + text;
 
+/** a place in the song as it is said: bar, beat and sixteenth, and only as much of it as there is */
+const placeText = at => { const n = Math.round(at * 16), l = [Math.floor(n / 16) + 1, Math.floor(n / 4) % 4 + 1, n % 4 + 1]; return l.slice(0, n % 4 ? 3 : n % 16 ? 2 : 1).join('.'); };
+/** how long that is, in bars, beats and sixteenths */
+const longText = long => {
+  const n = Math.max(1, Math.round(long * 16)), bars = Math.floor(n / 16), beats = Math.floor(n / 4) % 4, rest = n % 4;
+  return [bars && msg('count-bars', { count: bars }), beats && msg('count-beats', { count: beats }), rest && msg('count-sixteenths', { count: rest })].filter(Boolean).join(' ');
+};
+/** what a clip can fall on: by itself, so many bars, or nothing */
+const SNAPS = [['auto', 'snap-auto'], [1, 'snap-bar'], [1 / 2, 'snap-half'], [1 / 4, 'snap-beat'], [1 / 8, 'snap-eighth'], [1 / 16, 'snap-sixteenth'], [0, 'snap-off']], KEPT = 's88_song_snap';
+
 W.S88DawHands = g => {
+/** @type {number | 'auto'} */ let snap = 'auto';
+try { const was = JSON.parse(localStorage.getItem(KEPT) || '"auto"'); if (SNAPS.some(([v]) => v === was)) snap = was; } catch { /* (none kept) */ }
+const snapTo = v => { snap = v; try { localStorage.setItem(KEPT, JSON.stringify(v)); } catch { /* (not kept) */ } paint(); };
+const snaps = () => SNAPS.map(([v, name]) => ({ label: msg(name), on: v === snap, note: v === 'auto' ? msg(SNAPS.find(([q]) => q === (snap === 'auto' ? unit() : null))?.[1] || 'snap-auto-about') : '', go: () => snapTo(v) }));
+const snapName = () => msg(SNAPS.find(([v]) => v === snap)[1]);
 const { U, nice, act, edit, paint } = g, TR = () => g.TR;
 const recorded = t => S().tracks[t].mode === 4 && !S().tracks[t].free;
 /** the clips of a track, in the order they start @returns {Clip[]} */
@@ -124,9 +139,10 @@ function keys(e) {
 }
 
 // ======================================================================= the drag
-/** what a clip falls on: a bar, or a beat when the bars are wide */
-const unit = () => U.ppb >= 48 ? 0.25 : 1;
-const grid = v => Math.round(v / unit()) * unit();
+/** what a clip falls on, in bars: the one that was chosen, or by itself the smallest that is wide enough on the screen to be aimed at */
+const unit = () => typeof snap === 'number' ? snap || 1 / 16 : U.ppb >= 176 ? 1 / 16 : U.ppb >= 96 ? 1 / 8 : U.ppb >= 48 ? 1 / 4 : 1;
+/** (off, a recording lies wherever it is let go, and notes on a sixteenth) */
+const grid = (v, c) => snap === 0 && c?.i != null ? Math.round(v * 1000) / 1000 : Math.round(v / unit()) * unit();
 const END = 8;
 /** which end of a clip a press is on: 'from', 'to' or '' its middle */
 function endAt(e, el) {
@@ -142,16 +158,16 @@ function press(e, c, el) {
   const box = el.closest('.surface'), row = el.closest('.track'), scale = el.getBoundingClientRect().width / el.offsetWidth || 1, end = endAt(e, el);
   const began = { x: e.clientX, y: e.clientY, scroll: box.scrollLeft };
   /** @type {any} */ let ghost = null, now = null;
-  const off = () => { ghost?.remove(); el.classList.remove('going'); box.style.cursor = ''; };
+  const line = h('div', { class: 'guide', 'aria-hidden': 'true' }), off = () => { ghost?.remove(); line.remove(); el.classList.remove('going'); box.style.cursor = ''; };
   const show = ev => {
     const by = ((ev.clientX - began.x) / scale + box.scrollLeft - began.scroll) / U.ppb, copying = ev.altKey && !end;
     let { from, to } = c, t = c.t;
-    if (end === 'from') from = clamp(grid(c.from + by), 0, c.to - Math.min(unit(), c.to - c.from));
-    else if (end) to = Math.max(c.from + Math.min(unit(), c.to - c.from), grid(c.to + by));
+    if (end === 'from') from = clamp(grid(c.from + by, c), 0, c.to - Math.min(unit(), c.to - c.from));
+    else if (end) to = Math.max(c.from + Math.min(unit(), c.to - c.from), grid(c.to + by, c));
     else {
       const over = document.elementsFromPoint(ev.clientX, ev.clientY).find(q => q.matches?.('.track[data-t]'));
       if (over) t = +over.dataset.t;
-      from = Math.max(0, c.from + grid(by));
+      from = Math.max(0, c.from + grid(by, c));
       to = from + c.to - c.from;
     }
     now = { from, to, t, copying };
@@ -159,7 +175,10 @@ function press(e, c, el) {
     if (ghost.parentNode !== place) place.append(ghost);
     Object.assign(ghost.style, { left: from * U.ppb + 'px', width: Math.max(4, (to - from) * U.ppb - 1) + 'px' });
     ghost.classList.toggle('no', !can);
-    ghost.dataset.said = (copying ? '+ ' : '') + msg(end ? 'hands-bars-to' : 'hands-bar', { from: W.S88Units.number(from + 1, { places: 2 }), to: W.S88Units.number(to + 1, { places: 2 }) });
+    ghost.dataset.said = (copying ? '+ ' : '') + msg('hands-bar', { at: placeText(end === 'to' ? to : from) }) + ' · ' + longText(to - from);
+    // (a line through every track where the end that moves will be)
+    line.style.left = (end === 'to' ? to : from) * U.ppb + 'px';
+    if (!line.parentNode) box.querySelector('.lane').append(line);
     el.classList.toggle('going', !copying);
     // (at the side of the view, the song goes along)
     const r = box.getBoundingClientRect(), heads = box.querySelector('.left').offsetWidth * scale;
@@ -202,6 +221,6 @@ const hears = (c, open, on) => ({
   ondblclick: () => open(),
   oncontextmenu: e => { e.preventDefault(); W.S88Hold.cancel(); clipMenu(e.currentTarget, c, open); },
 });
-return { clips, chosen, choose, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, get kept() { return !!kept; } };
+return { snaps, snapName, unit, placeText, clips, chosen, choose, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, get kept() { return !!kept; } };
 };
 })();
