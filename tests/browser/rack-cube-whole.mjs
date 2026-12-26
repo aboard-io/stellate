@@ -16,12 +16,17 @@ const CV = '.cl-cube canvas', pull = async (p, sel, way) => { const b = await p.
 try {
   const errors = [], p = await room(browser, 'rack:wave-cube', { errors, viewport: { width: 1440, height: 900 } });
   await p.waitForSelector(CV); await wait(p, 600); await shot(p, 'alone-1440');
+  assert.equal(await p.evaluate(() => window.S88.song.tracks[window.S88RackStudio.state.track].mode), 0, 'chords can be played on it');
   // ---- alone: pulled across, then on past the near edge, which takes the sheet down; and by the rail
   const face = () => p.evaluate(() => { const f = document.querySelector('.cl-wavecube'), a = f.getBoundingClientRect(), k = a.width / f.offsetWidth; return [...f.querySelectorAll('[data-rk-node], canvas, select')].map(e => { const r = e.getBoundingClientRect(); return [(r.left - a.left) / k, (r.top - a.top) / k, r.width / k].map(Math.round); }); });
   const f0 = await face(), c0 = (await cubes(p))[0], d0 = await depth(p); await pull(p, CV, [[.45, .45], [.55, .4]]); const c1 = (await cubes(p))[0]; assert(c1[0] !== c0[0] || c1[1] !== c0[1], 'the point has moved'); assert.equal(c1[2], c0[2], 'and the sheet has not'); assert.equal(await depth(p), d0 + 1, 'one pull is one step');
   assert.equal(await p.evaluate(() => Math.round(document.querySelector('.cl-wavecube [data-rk-node$=".i_x"]').getAttribute('aria-valuenow'))), c1[0], 'its knob is where the point is');
   await pull(p, CV, [[.47, .45], [.47, .95]]); const c2 = (await cubes(p))[0]; assert(c2[2] < c1[2] - 5, 'past its edge the sheet comes too'); await pull(p, CV, [[.965, .5], [.965, .12]]); const c3 = (await cubes(p))[0]; assert(c3[2] > 85, 'the rail lifts it: ' + c3[2]); assert.deepEqual(c3.slice(0, 2), c2.slice(0, 2)); await shot(p, 'pulled');
   await undo(p); await undo(p); await undo(p); assert.deepEqual((await cubes(p))[0], c0); assert.equal(await p.evaluate(() => Math.round(+document.querySelector('.cl-cube canvas').getAttribute('aria-valuetext').match(/X (\d+)/)[1] / 1.27)), c0[0], 'the cube shows it');
+  // another song comes in the middle of a pull: nothing of it is moved
+  { const before = await p.evaluate(() => JSON.stringify(window.S88.song)), b = await p.locator(CV).first().boundingBox(), at = (x, y) => p.mouse.move(b.x + b.width * x, b.y + b.height * y, { steps: 4 }); await at(.45, .45); await p.mouse.down(); await at(.5, .43); assert.notDeepEqual((await cubes(p))[0], c0);
+    await p.evaluate(text => { window.S88Doc.load(JSON.parse(text)); }, before);
+    await at(.6, .4); await at(.62, .4); await wait(p); assert.deepEqual((await cubes(p))[0], c0, 'the other song is as it was'); await p.mouse.up(); await wait(p); assert.deepEqual((await cubes(p))[0], c0); assert.equal(await depth(p), 0); }
   // by key
   await p.locator(CV).focus(); await p.keyboard.press('Shift+ArrowRight'); await wait(p); assert((await cubes(p))[0][0] > c0[0]); await undo(p); assert.deepEqual((await cubes(p))[0], c0);
   // ---- the note that sounds: the ball is where the sound is, and goes back to its own place after it

@@ -279,6 +279,8 @@ of what is in it (`keepSet`, `Tables.h`), and the mark goes in the unit's config
 | --- | --- |
 | Its first 24 partials against a TABLE operator at the same point, four sets | within 3% of the whole |
 | Another set under a held note | no gap, and no jump over 1.6 times the wave's own |
+| CPU, one cube, four voices | 4.8% of a core, 7.1% in the browser's engine (QUINTET at four voices 8.3% and 11.4%) |
+| CPU, three cubes in one rack, four voices of each | 7.0% of a core, 10.2% in the browser's engine |
 
 ## Panels
 
