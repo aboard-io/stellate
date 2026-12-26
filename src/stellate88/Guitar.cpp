@@ -174,8 +174,13 @@ struct Note {
     struct Answer { int at, from; float r, i; } ans[NSYM];
     int nAns;
     int nStr, bodyAt, nBodyM;   // the modes: the string's own first, then the other strings', then the body's (from bodyAt)
-    float amp0;                 // the pluck's size (what a hammer, a pull or a fret passed is measured against)
-    float scr, scrMul, scrG, sB0, sA1, sA2, sS1, sS2; // the finger on the string: a band of noise, let fall (a slide's scrape, a hammer's tap)
+    float heard0;               // how loud the string was at the pluck, rms (what a hammer, a pull, a fret passed and every touch's noise is measured against)
+    // the finger on the string: a band of noise. scr a touch, let fall (a hammer's tap, a hand's shift); rub a slide, which
+    // follows how fast the finger goes. Both as shares of heard0
+    float scr, scrMul, scrG, sB0, sA1, sA2, sS1, sS2, sLp, sLpK, rub, rubTo, rubK;
+    float rubs, drags;          // how loud what stops the string rubs along it at a metre a second, and what it takes of the string as it goes (1/s at 1 kHz)
+    float len0;                 // the string's length at the pluck, m
+    double to;                  // where a slide has got to, as a share of the pluck's pitch
     float hold, holdMul;        // the string's pull on the bridge while the finger held it: the sound is the change from it
     float dcX, dcY, dcA;        // a 10 Hz DC block (the radiation passes no DC; the first samples' sum may hold some)
     float pickY1, pickY2, pickB0, pickA1, pickA2; // (an electric: the coil's resonance as a two-pole low-pass)
@@ -240,14 +245,15 @@ void setScrape(Note& n, double hz) { // (a band-pass, Q 1.5)
     const double w = 2 * PI * std::min(hz, 0.4 * n.sr) / n.sr, al = s88m::sin(w) / 3, a0 = 1 + al;
     n.sB0 = float(al / a0); n.sA1 = float(2 * s88m::cos(w) / a0); n.sA2 = float(-(1 - al) / a0);
 }
+// The band's rms is a third of the noise's: scrG makes `level` the noise's rms against the string's at the pluck
 void scrape(Note& n, float level, double ms) { n.scr = std::max(n.scr, level); n.scrMul = float(s88m::exp(-1 / (ms * 1e-3 * n.sr))); }
 // the string and the box kicked (a finger landing on a fret, leaving it sideways, a fret passed): each of the string's
 // partials given e of the pluck's size over its number, the box's modes e too, all from rest (sine phase: no step),
 // each by its own dice
 void kick(Note& n, float eString, float eBody) {
     settle(n);
-    for (int j = 0; j < n.nStr; ++j) n.zi[j] -= eString * n.amp0 / float(std::max<int>(n.part[j], 1)) * (0.5f + 0.5f * std::fabs(dice(n))) * (j & 1 ? 0.4f : 1.f);
-    for (int j = n.bodyAt; j < n.bodyAt + n.nBodyM; ++j) n.zi[j] -= eBody * n.amp0 * (0.6f + 0.4f * dice(n));
+    for (int j = 0; j < n.nStr; ++j) n.zi[j] -= eString * n.heard0 / float(std::max<int>(n.part[j], 1)) * (0.5f + 0.5f * std::fabs(dice(n))) * (j & 1 ? 0.4f : 1.f);
+    for (int j = n.bodyAt; j < n.bodyAt + n.nBodyM; ++j) n.zi[j] -= eBody * n.heard0 * (0.6f + 0.4f * dice(n));
 }
 
 // Aggregate solo-performance fit, tools/model_lab/fit_nylon.py. Each
@@ -324,6 +330,20 @@ bool smooth(int model) {
     enum { UPRIGHT = 5, OUD = 11, FRETLESS = 16, SHAMISEN = 19, GUQIN = 22, CELLO = 31, DOBRO = 32, PEDAL_STEEL = 33, TUMBI = 34 };
     for (int m : { UPRIGHT, OUD, FRETLESS, SHAMISEN, GUQIN, CELLO, DOBRO, PEDAL_STEEL, TUMBI }) if (m == model) return true;
     return false;
+}
+
+// What stops the string, sliding: how loud it rubs (a share of the pluck's loudness, at a metre a second) and what it takes
+// of the ring. Guesses, held to what is known: a polished bar on a string kept still behind it is all but silent, a thumb on
+// silk or a flat-wound string whispers, a finger on round-wound steel is heard. No recording of a long slide was to be had.
+struct Rub { float loud, takes; };
+Rub rubOf(int model) {
+    enum { ELECTRIC = 2, BASS = 3, PICKED = 4, GUQIN = 22, DOBRO = 32, PEDAL_STEEL = 33 };
+    if (model == PEDAL_STEEL) return { .0010f, .3f };
+    if (model == DOBRO) return { .0022f, .5f };
+    if (model == GUQIN) return { .0060f, 1.6f };
+    if (smooth(model)) return { .0050f, 3.f };
+    if (model >= ELECTRIC && model <= PICKED) return { .0060f, 3.f }; // (a pickup hears the string, not the finger)
+    return { .0120f, 3.f };
 }
 
 void startNote(kind::Mem m, const kind::Ctl& c, int model) {
@@ -509,7 +529,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         n.glMulS = float(s88m::exp(-2 * std::max(stretchS / stretch0, 0.2) * CHUNK / c.sr));
         for (int j = 0; j < n.nM; ++j) { const double w = n.turn[j] * g0, cs_ = s88m::cos(w), sn = s88m::sin(w), pr = n.pr[j], pi = n.pi[j]; n.pr[j] = float(pr * cs_ - pi * sn); n.pi[j] = float(pr * sn + pi * cs_); }
     }
-    n.nStr = n.nM; n.amp0 = float(amp);
+    n.nStr = n.nM;
+    { double e = 0; for (int j = 0; j < n.nStr; ++j) { const double w = loudness(n, j); e += w * w * (double(n.zr[j]) * n.zr[j] + double(n.zi[j]) * n.zi[j]); } n.heard0 = float(std::sqrt(.5 * e)); }
     n.feedK = P.feed[0] > 0 && !touches ? float(1 - s88m::exp(-P.feed[2] * FEED / c.sr)) : 0; n.swing0 = std::max(swingOf(n), 1e-9f); n.feedAt = 0;
     // the other open strings in sympathy: each partial of theirs near one of the note's, driven through the bridge.
     // x(t) = a k (e^(s_n t) - e^(s_o t)) / (s_n - s_o): a mode of theirs rising from nothing (its share goes to the
@@ -626,23 +647,37 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             n.bS1[k] = n.bS2[k] = 0;
             if (n.bG[k] != 0) n.burst = true;
         }
+        // An instrument worked out from a relative (derive.py) has the relative's noise against the pluck and a box of its own
+        // that answers more or less than the relative's: held to what recorded ones have against their tone (a Martin -23 dB,
+        // a dan tranh -18, a sitar -20 in the first 40 ms). A shamisen's plectrum comes down on the skin, 5 dB more; a biwa's
+        // was let do the same and drowned its soft notes; flesh and nail on the guqin's silk are quieter (both guesses)
+        if (n.burst && (model == 10 || model >= 19)) {
+            double e = 0; for (int k = 0; k < NBURST; ++k) if (n.bG[k] != 0) e += .5 * s88m::pow(10.0, (P.burstDb[k] + bd + tilt * (k - 3)) / 10);
+            const double most = n.heard0 * s88m::pow(10.0, (model == 19 ? -15 : model == 21 ? -22 : model == 22 ? -25 : -20) / 20.0), is = amp * std::sqrt(e);
+            if (is > most) for (int k = 0; k < NBURST; ++k) n.bG[k] *= float(most / is);
+        }
         n.env1 = n.env2 = 1;
         n.mul1 = float(s88m::exp(-1 / (std::max(0.5, P.burstMs) * 1e-3 * c.sr)));
         n.mul2 = float(s88m::exp(-1 / (0.002 * c.sr))); // (a rise of 2 ms: the finger leaving, not a tick)
         n.envEnd = 1e-4f;
     }
     if (!n.nz) n.nz = (c.seed ? c.seed : 1u) * 747796405u | 1u;
-    // the finger's scrape: louder on the wound strings (the steel's, the basses'), an electric's pickup hears less of it
-    n.scr = 0; n.scrMul = 0; n.sS1 = n.sS2 = 0;
-    n.scrG = float(amp * 0.05 * (model == 0 ? 1.0 : model == 2 ? 0.6 : model == 5 ? 0.7 : 1.5));
-    setScrape(n, 2500);
+    // the finger's noise, measured against the note as it is heard. (It was measured against the pluck's force, before the
+    // body: where a body answers a dozen dB under that, a dobro's or a guqin's, a slide's rub came out louder than its tone)
+    const Rub rub = rubOf(model);
+    n.rubs = rub.loud; n.drags = rub.takes; n.len0 = float(L); n.to = 1; n.rub = n.rubTo = 0;
+    n.rubK = float(1 - s88m::exp(-1 / (.012 * c.sr)));
+    n.scr = 0; n.scrMul = 0; n.sS1 = n.sS2 = n.sLp = 0;
+    n.scrG = 3 * n.heard0;
+    n.sLpK = float(1 - s88m::exp(-2 * PI * 2500 / c.sr));
+    setScrape(n, 1800);
     if (c.previous>=0 && c.connection>0 && pl.fret>0) {
         const auto prev=placeOf(P,c.previous,neck);
         const int span=std::abs(prev.fret-pl.fret);
         if (prev.fret>0 && span>=2) {
             const bool wound=std::min(pl.string,prev.string)<3;
             setScrape(n,(wound?1150.:1900.)+80*std::min(7,span));
-            scrape(n,c.connection*(c.handling/c.player)*(wound?.38f:.13f),10+3*std::min(8,span));
+            scrape(n,c.connection*(c.handling/c.player)*(wound?.040f:.015f),10+3*std::min(8,span));
         }
     }
     n.at = n.nOut = 0;
@@ -746,10 +781,13 @@ void render(Note& n, strings::Modal* port) {
             n.env1 *= n.mul1; n.env2 *= n.mul2;
             if (n.env1 < n.envEnd) n.burst = false;
         }
-        if (n.scr > 1e-5f) {
+        if (n.scr > 1e-5f || n.rub > 1e-6f || n.rubTo > 0) {
             const float w = dice(n) * 1.7320508f, o = n.sB0 * w + n.sS1;
             n.sS1 = n.sA1 * o + n.sS2; n.sS2 = -n.sB0 * w + n.sA2 * o;
-            y += n.scrG * n.scr * o * 6; n.scr *= n.scrMul;
+            n.sLp += n.sLpK * (o - n.sLp);
+            n.rub += n.rubK * (n.rubTo - n.rub);
+            y += n.scrG * (n.scr + n.rub) * n.sLp;
+            n.scr *= n.scrMul;
         }
         if (n.box)
             for (int m = 0; m < NBOX; ++m) { // (second-order all-pass, transposed direct form II)
@@ -848,8 +886,8 @@ void block(kind::Mem m, const kind::Ctl& c) {
     Note& n = noteOf(m);
     if (m.st) kind::state<strings::Modal>(m).prepare(c);
     if (n.held && !c.held && c.player>0 && n.fretted && n.fret>0) {
-        setScrape(n,1750);
-        scrape(n,.11f*c.handling,7);
+        setScrape(n,1400);
+        scrape(n,.012f*c.handling,7);
     }
     n.held = c.held;
     // a slur (Engine.cpp noteOn: a hammer-on, a pull-off or a slide on the string sounding): the key moves under the
@@ -857,38 +895,51 @@ void block(kind::Mem m, const kind::Ctl& c) {
     // as it leaves (none lost). The string's modes are retuned below as a bend is
     if (c.note != n.key) {
         settle(n);
-        // What the string held does not carry over cleanly: the new length takes each partial by its own share (the
-        // highs least: the finger is soft), and at its own phase. A hammer's finger lands on the fret: a tap, the
-        // string and the box kicked. A pull-off's plucks the string sideways as it leaves: a small pluck, and its noise
         const bool up = c.note > n.key;
-        for (int j = 0; j < n.nStr; ++j) {
-            const double fj = s88m::atan2(double(n.pi[j]), double(n.pr[j])) * n.sr / (2 * PI);
-            const float g = (up ? 0.84f : 0.95f) * (0.75f + 0.25f * std::fabs(dice(n))) / float(std::sqrt(std::sqrt(1 + (fj / 3000) * (fj / 3000))));
-            const float ph = 0.6f * dice(n), cs = float(s88m::cos(ph)), sn = float(s88m::sin(ph)), zr = n.zr[j], zi = n.zi[j];
-            n.zr[j] = g * (zr * cs - zi * sn); n.zi[j] = g * (zr * sn + zi * cs);
-        }
         const double semis0 = 12 * s88m::log2(std::max(c.hz / n.hz0, 1e-6));
         const bool slides = std::fabs(semis0 - (c.note - n.key0)) > 0.5; // (the pitch is on its way: a slide. There already: a hammer or a pull)
         if (!slides) {
-            setScrape(n, up ? 1800 : 3200);
-            if (up) { kick(n, 0.10f, 0.30f); scrape(n, 0.9f, 6); }
-            else { kick(n, 0.22f, 0.10f); scrape(n, 0.6f, 10); }
+            // What the string held does not carry over cleanly: the new length takes each partial by its own share (the
+            // highs least: the finger is soft), and at its own phase. A hammer's finger lands on the fret: a tap, the
+            // string and the box kicked. A pull-off's plucks the string sideways as it leaves: a small pluck, and its noise.
+            // (A slide is the same string all the way: nothing of it jumps)
+            for (int j = 0; j < n.nStr; ++j) {
+                const double fj = s88m::atan2(double(n.pi[j]), double(n.pr[j])) * n.sr / (2 * PI);
+                const float g = (up ? 0.84f : 0.95f) * (0.75f + 0.25f * std::fabs(dice(n))) / float(std::sqrt(std::sqrt(1 + (fj / 3000) * (fj / 3000))));
+                const float ph = 0.6f * dice(n), cs = float(s88m::cos(ph)), sn = float(s88m::sin(ph)), zr = n.zr[j], zi = n.zi[j];
+                n.zr[j] = g * (zr * cs - zi * sn); n.zi[j] = g * (zr * sn + zi * cs);
+            }
+            setScrape(n, up ? 1500 : 2200);
+            if (up) { kick(n, 0.10f, 0.30f); scrape(n, 0.08f, 6); }
+            else { kick(n, 0.22f, 0.10f); scrape(n, 0.06f, 8); }
         }
         n.fret += c.note - n.key; // (the hand's place: Engine.cpp finds the string's next slur by it)
         n.key = c.note;
+        if (!n.sliding) n.to = n.bend;
         n.sliding = true;
     }
     double r = c.hz / n.hz0;
     // a slide on a fretted string sounds each fret it passes: the pitch in semitone steps toward the key (the steps
-    // aligned on it, so the song's tuning and a bend are kept) until it arrives; on the upright, smooth
+    // aligned on it, so the song's tuning and a bend are kept) until it arrives; under a bar or on bare wood, smooth, and the
+    // hand has a weight: it gathers speed and comes to rest (25 ms behind the glide)
+    n.rubTo = 0;
     if (n.sliding) {
-        const double semis = 12 * s88m::log2(std::max(r, 1e-6)), want = n.key - n.key0;
-        if (std::fabs(semis - want) < 0.03) n.sliding = false;
+        const double lag = 1 - s88m::exp(-std::max(c.n, 1) / (.025 * n.sr)), was = n.to;
+        n.to = n.fretted ? r : n.to + (r - n.to) * lag;
+        const double semis = 12 * s88m::log2(std::max(n.to, 1e-6)), want = n.key - n.key0;
+        // (it is there when the glide is and the hand has caught up with it; a vibrato on top of the glide does not keep it going)
+        if (std::fabs(12 * s88m::log2(std::max(r, 1e-6)) - want) < (n.fretted ? 0.03 : 0.5) && std::fabs(12 * s88m::log2(std::max(r / n.to, 1e-6))) < 0.03) n.sliding = false;
         else {
-            if (n.fretted) r = s88m::pow(2.0, (want + std::round(semis - want)) / 12);
-            // the finger rubs along the string as it goes: a scrape, its band wandering with the hand
-            if (n.scr < 0.5f) setScrape(n, 2500 * (1 + 0.3 * dice(n)));
-            scrape(n, 0.5f + 0.2f * std::fabs(dice(n)), 45);
+            r = n.fretted ? s88m::pow(2.0, (want + std::round(semis - want)) / 12) : n.to;
+            // the finger rubs along the string as it goes, as loud and as bright as it is fast (m/s), and takes some of the ring
+            const double dt = std::max(c.n, 1) / n.sr, speed = std::min(std::fabs(n.to - was) / (n.to * n.to) * n.len0 / dt, 4.0);
+            const float left = std::sqrt(std::min(swingOf(n) / n.swing0, 1.f));
+            if (n.scr < .005f) setScrape(n, 700 + 500 * std::min(speed, 2.0));
+            n.rubTo = n.rubs * float(std::min(speed, 1.5)) * left;
+            if (speed > .02) for (int j = 0; j < n.nStr; ++j) {
+                const float g = float(1 - std::min(.1, dt * n.drags * std::sqrt(n.turn[j] * n.sr / (2 * PI) / 1000)));
+                n.zr[j] *= g; n.zi[j] *= g;
+            }
         }
     }
     r = std::clamp(r, 0.25, 4.0);

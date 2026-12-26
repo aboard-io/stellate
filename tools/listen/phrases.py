@@ -22,7 +22,8 @@ def notes(text):
         length = float(rest[0]) if rest and rest[0] else 2.
         vel = int(rest[1]) if len(rest) > 1 else 96
         hold = float(rest[2]) if len(rest) > 2 else length      # (a fourth: how long it is held, past its own step)
-        if n != '_': out += [dict(s=round(at, 3), n=number(k), l=hold, v=vel) for k in n.split('+')]
+        step = int(at + .5)     # (a song's step is whole, and what is left is an offset in hundredths: a fraction in it is dropped,
+        if n != '_': out += [dict(s=step, o=round((at - step) * 100, 1), n=number(k), l=hold, v=vel) for k in n.split('+')] # and quick notes came out in pairs)
         at += length
     return out, at
 
