@@ -69,7 +69,7 @@ struct Unit::State {
     float level = 1, wood = 0.5f, sum = 0;
     int idle = 0;
     Unit::Hit hit[Unit::HITS];           // this block's, for a rack's cords
-    int hits = 0, on = -1;               // on: the sample that act() is at, or -1, where it goes over what has been
+    int hits = 0, acts = -1;             // acts: the sample that act() is at, or -1, where it goes over what has been
 
     // ---- its settings
     void rate(double to) {
@@ -214,13 +214,13 @@ struct Unit::State {
         if (drumAt != NEVER) skin.skip(-drumAt);
         next = 0;
         while (next < piece[now].events && piece[now].event[next].at < p) ++next;
-        this->on = 0;
+        acts = 0;
         for (int k = 0; k < hairs; ++k) act(hair[k]);
-        this->on = -1;
+        acts = -1;
     }
     static bool before(const Event& v) { return v.meant < -1e-6; } // (the song had not begun)
     void act(const Event& v) {
-        if (on >= 0 && hits < Unit::HITS && (v.kind == PLUCK || v.kind == STRIKE)) hit[hits++] = { on, v.lane, v.how };
+        if (acts >= 0 && hits < Unit::HITS && (v.kind == PLUCK || v.kind == STRIKE)) hit[hits++] = { acts, v.lane, v.how };
         if (v.kind == STRIKE || v.kind == RATTLE) {
             skin.strike(v.how, uint32_t(int64_t(std::floor(v.meant * 977)) + v.pin));
             return;
@@ -336,9 +336,9 @@ struct Unit::State {
                 for (; next < p.events; ++next) {
                     const int at = when(p.event[next].at);
                     if (at > i) { to = std::min(to, at); break; }
-                    this->on = i;
+                    acts = i;
                     if (gate && !before(p.event[next])) act(p.event[next]);
-                    this->on = -1;
+                    acts = -1;
                 }
                 const int end = when(double(p.number + 1) * PIECE);
                 if (end > i) to = std::min(to, end);
