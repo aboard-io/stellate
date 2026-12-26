@@ -41,6 +41,13 @@ body.pl { background: var(--pl-ground) }
 
 /* sections of one name in a row are one chip, a line between its parts; the name may run along it, and no further */
 .pl .sec.run { border-radius: 7px 0 0 7px; padding-inline-end: 0; overflow: visible; z-index: 1; box-shadow: 0 1px 1px rgba(24,30,34,.2) } .pl .sec.again { background: #fbfbfa; border-radius: 0 7px 7px 0; box-shadow: 0 1px 1px rgba(24,30,34,.2) } .pl .sec.again.run { border-radius: 0; z-index: 0 }
+.secheld {
+  position: sticky; z-index: 3; float: left; margin-top: 6px; height: 26px; padding: 0 6px; border-radius: 0 7px 7px 0;
+  background: #fbfbfa; color: var(--pl-ink); font-size: 13px; font-weight: 600; line-height: 25px; white-space: nowrap; pointer-events: none;
+}
+.secheld[hidden] { display: none }
+.secheld.tight { padding-inline: 5px 0; font-size: 12px }
+.secheld.on { background: var(--pl-ink); color: #fff }
 .sec.again::before { content: ""; position: absolute; left: 0; bottom: 0; width: 1px; height: 6px; background: #a3abac }
 .pl .sec.tight { padding-inline-start: 5px; font-size: 12px } .pl .sec.tight:not(.run) { padding-inline-end: 0; text-overflow: clip } .pl .sec.tiny { font-size: 11px; padding-inline-start: 3px }
 .pl .sec[aria-pressed=true].run { z-index: 2; min-width: max-content; padding-inline-end: 6px } .pl .sec[aria-pressed=true] { background: var(--pl-ink) }

@@ -118,8 +118,9 @@ function song(region) {
     g.U.from = Math.min(g.U.from, bars.last(box));
     box.replaceChildren(...g.arrange(box));
     surface().scrollLeft = g.U.from * g.barWide(box);
+    g.holdName(surface());
   };
-  const mine = { box, draw, view: () => box.querySelector('.arr') }, stop = bars.show(mine);
+  const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
   box.addEventListener('scroll', e => {
     if (e.target !== surface()) return;
     // (what the browser rounds is not a move)
@@ -168,7 +169,7 @@ function lines(box, thing) {
       if (p >= 0) g.drawNotes(c, tr, tr.patterns[p], x, long, y + 8, height - 16, g.secBars(q) * g.perBar(tr), '#fff');
     });
   }
-  const mine = { box, draw, view: () => box.querySelector('.mv') }, stop = bars.show(mine);
+  const mine = { box, draw, view: () => box.querySelector('.mv'), down: grown.scroll }, stop = bars.show(mine);
   /** another bar is the first in view, here and in the song */
   const move = bar => { g.U.from = Math.max(0, Math.min(bars.last(box), bar)); bars.moved(null, g.U.from); };
   const wheel = e => {

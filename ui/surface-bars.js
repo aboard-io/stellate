@@ -22,16 +22,28 @@ function make(g) {
     U.from = clamp(bar - by / g.barWide(q.box), 0, last(q.box));
     draw();
   }
-  /** what a hand does over Q: { box, view, draw } */
+  /** the bars moved so many px, by a hand on Q */
+  function pan(q, x) {
+    U.from = clamp(U.from + x / g.barWide(q.box), 0, last(q.box));
+    draw();
+  }
+  /** what a hand does over Q: { box, view, draw, down }. down: moved up and down by so many px */
   function show(q) {
     shown.add(q);
-    const stop = root.S88Zoom.bind(q.box, {
-      view: () => q.box, box: q.view, busy: () => true, min: 0, max: MOST,
-      scale: () => U.zoom, about: (k, x) => about(q, k, x),
-      pan: x => { U.from = clamp(U.from + x / g.barWide(q.box), 0, last(q.box)); draw(); },
-      step: way => root.S88C.exec('song.zoom', { by: STEP ** way }), all: () => root.S88C.exec('song.zoom', { by: 0 }),
-    }).stop;
-    return () => { stop(); shown.delete(q); };
+    const { S88C: C, S88Pinch: Pinch } = root;
+    const stops = [
+      Pinch.on(q.box, {
+        // (no further than all of the song: then the same gesture leaves for the map)
+        can: times => !!q.view() && (times > 1 ? U.zoom < MOST : U.zoom > 1),
+        by: (times, x) => about(q, times > 1 ? U.zoom * times : Math.max(1, U.zoom * times), x),
+        pan(dx, dy) { if (dx) pan(q, -dx); if (dy) q.down?.(-dy); },
+      }),
+      Pinch.keys(q.box, {
+        step: way => C.exec('song.zoom', { by: STEP ** way }),
+        all: () => C.exec('song.zoom', { by: 0 }),
+      }),
+    ];
+    return () => { for (const stop of stops) stop(); shown.delete(q); };
   }
   return {
     show, last,

@@ -190,6 +190,25 @@ function fitted(name, px) {
   for (let n = Math.min(3, l.length); n > 1; --n) if (fits(l.slice(0, n).join('').trim() + number)) return l.slice(0, n).join('').trim() + number;
   return fits(l[0] + number) ? l[0] + number : l[0] || number;
 }
+/** the name of the part at the left of what is seen, where its own has gone by: it stays while any of the part is seen */
+function holdName(view) {
+  const s = S(), ruler = view?.querySelector('.ruler'), held = ruler?.querySelector('.secheld');
+  if (!held) return;
+  const from = view.scrollLeft, end = k => (secStart(k) + secBars(s.sections[k])) * ppb;
+  const at = s.sections.findIndex((_, k) => end(k) > from + 1);
+  let a = Math.max(0, at), b = a;
+  // (parts in a row with one name are one, but the chosen one has its own)
+  const same = (j, k) => s.sections[j] && s.sections[k] && secName(j) === secName(k) && j !== U.k && k !== U.k;
+  while (same(a - 1, a)) --a;
+  while (same(b, b + 1)) ++b;
+  held.hidden = at < 0 || secStart(a) * ppb >= from;
+  if (held.hidden) return;
+  const long = end(b) - secStart(a) * ppb;
+  held.textContent = fitted(secName(a), long);
+  held.classList.toggle('on', a === U.k);
+  held.classList.toggle('tight', long < 62);
+  held.style.transform = `translateX(${Math.min(0, end(b) - 2 - from - held.offsetWidth)}px)`;
+}
 /** the song in BOX, which it goes by: its sounds down, its parts across */
 function arrange(box) {
   const s = S(), n = s.tracks.length, phone = box.clientWidth < 640, W = Math.round(laneLeast(box) * U.zoom); ppb = W / bars();
@@ -208,6 +227,7 @@ function arrange(box) {
   const ruler = h('div', { class: 'ruler' }, s.sections.map((x, k) => { const again = k && secName(k) === secName(k - 1), end = (secStart(k) + secBars(x)) * ppb; return [h('button', { type: 'button', class: 'sec' + (again ? ' again' : '') + (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? ' run' : '') + (secBars(x) * ppb < 62 ? ' tight' : '') + (secBars(x) * ppb < 40 ? ' tiny' : ''), 'aria-label': msg('surface-part-said', { name: secName(k), index: k + 1, bar: secStart(k) + 1, count: secBars(x) }), 'data-k': 'sec' + k, title: msg('daw-bars', { part: secName(k), value: secBars(x) }), 'aria-pressed': String(U.k === k), style: { left: secStart(k) * ppb + 1 + 'px', width: secBars(x) * ppb - (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? 0 : 2) + 'px' }, onclick: e => { if (U.k === k) secMenu(e.currentTarget, k); else { U.k = k; goBar(secStart(k)); paint(); } }, oncontextmenu: e => { e.preventDefault(); secMenu(e.currentTarget, k); } }, again && U.k !== k ? '' : h('span', null, U.k === k && secRun(k) > 1 ? secName(k) : fitted(secName(k), wideOf(k)))),
     h('i', { class: 'grip', 'data-k': 'grip' + k, title: msg('daw-drag-to-make-longer-or-shorter', { part: secName(k) }), style: { left: end - 7 + 'px' }, onpointerdown: ev => X.stretch(ev, x.bars, ppb * (x.repeat || 1), b => act('section.bars', { k, bars: b })) })]; }),
     h('button', { type: 'button', class: 'pl-b pl-q addsec', 'aria-label': msg('districts-add-part'), title: msg('districts-add-part'), style: { left: W + 6 + 'px' }, onclick: () => { const k = s.sections.length - 1; if (act('section.copy', { k })) { U.k = k + 1; paint(); } } }, icon('plus', 16)));
+  ruler.append(h('span', { class: 'secheld', 'aria-hidden': 'true', hidden: true, style: { left: headWide(box) + 'px' } }));
   LENT.marks.ruler(ruler, ppb);
   right.append(ruler); top.forEach(put);
   s.tracks.forEach((tr, t) => {
@@ -218,7 +238,7 @@ function arrange(box) {
   });
   left.append(h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add', disabled: n >= A.maxTracks(), onclick: e => menu(e.currentTarget, TRACK_KINDS.map(([name, mode]) => ({ label: msg(name), go: () => addTrack(mode) })), { label: msg('districts-add-sound') }) }, icon('plus', 16), msg('districts-add-sound'))));
   right.append(h('div', { class: 'rowend' }), h('div', { class: 'head2' }));
-  return [phone && h('div', { class: 'songtop' }, tools), h('div', { class: 'surface', 'data-bars': '' }, h('div', { class: 'arr' + (phone ? ' small' : ''), style: { '--rh': rh + 'px' } }, left, right))].filter(Boolean);
+  return [phone && h('div', { class: 'songtop' }, tools), h('div', { class: 'surface', 'data-bars': '', onscroll: e => holdName(e.currentTarget) }, h('div', { class: 'arr' + (phone ? ' small' : ''), style: { '--rh': rh + 'px' } }, left, right))].filter(Boolean);
 }
 /** the recordings on a track, each from a bar to a bar */
 const clipSpans = t => { const K = window.S88Clips, T = window.S88Takes, s = S(), clock = K.clock(s, M.tempoMap(s)), of = id => (T && T.info(id)) || {}, take = { rate: id => of(id).rate || 48000, len: id => of(id).frames || 0 }; return (s.tracks[t].clips || []).map(c => ({ c, name: c.name || msg('daw-recording'), from: c.at / 16, to: (of(c.media).frames ? K.geo(c, take, clock).end : c.at + 32) / 16 })); };
@@ -545,7 +565,7 @@ async function openPage() {
   LENT = helpers(); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ zoomFor, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange, work, headEl, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, sharedKnobs, padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ zoomFor, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange, work, headEl, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, sharedKnobs, padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();
