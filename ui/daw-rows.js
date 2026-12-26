@@ -138,8 +138,8 @@ function nameAt(words, block, before) {
 function transRow(W, ppb) {
   const high = pressHigh();
   const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: high + 'px' } });
-  s.sections.forEach((x, k) => { const tr = x.transition, end = (secStart(k) + secBars(x)) * ppb, full = secBars(x) * ppb, w = tr && tr.mode ? clamp(lenBars(tr) * ppb, 26, full) : Math.min(30, full), nm = tr && tr.mode ? nice(tr.mode === 'SPL' ? tr.title || msg('rows-script') : tr.mode) : '';
-    row.append(h('button', { type: 'button', class: 'trn' + (nm ? '' : ' none1'), 'data-k': 'tn' + k, title: nm || msg('rows-add-a-transition'), 'aria-label': nm ? msg('rows-out-of', { name: nm, part: secName(k) }) : msg('rows-add-a-transition-at-the-end', { part: secName(k) }), style: { left: end - w + 1 + 'px', width: w - 2 + 'px' }, onclick: e => transMenu(e.currentTarget, k) }, nm ? h('span', { class: nameAt(nm, w, full - w) }, nm) : '+')); });
+  s.sections.forEach((x, k) => { const tr = x.transition, end = (secStart(k) + secBars(x)) * ppb, full = secBars(x) * ppb, w = tr && tr.mode ? clamp(lenBars(tr) * ppb, 26, full) : Math.min(30, full), more = Math.max(0, Math.min(high, full) - w + 2), nm = tr && tr.mode ? nice(tr.mode === 'SPL' ? tr.title || msg('rows-script') : tr.mode) : '';
+    row.append(h('button', { type: 'button', class: 'trn' + (nm ? '' : ' none1'), 'data-k': 'tn' + k, title: nm || msg('rows-add-a-transition'), 'aria-label': nm ? msg('rows-out-of', { name: nm, part: secName(k) }) : msg('rows-add-a-transition-at-the-end', { part: secName(k) }), style: { left: end - w + 1 + 'px', width: w - 2 + 'px', '--more': more + 'px' }, onclick: e => transMenu(e.currentTarget, k) }, nm ? h('span', { class: nameAt(nm, w, full - w) }, nm) : '+')); });
   return { id: 'trans', h: high, head: name(msg('rows-transitions')), row };
 }
 function transMenu(el, k) {

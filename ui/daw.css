@@ -75,6 +75,8 @@ body.pl { background: var(--pl-ground) }
 .pl .trn { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; background: linear-gradient(90deg, #aab1b2, var(--pl-ink)); color: #fff; font-size: 12.5px; font-weight: 600; padding: 0 6px; text-align: end; white-space: nowrap; display: flex; justify-content: flex-end; align-items: center } .trn span { overflow: visible; } .pl .trn .out { position: absolute; right: calc(100% + 5px); color: var(--pl-ink) } .trn .out.two { white-space: normal; overflow-wrap: normal; word-break: normal; width: min-content; font-size: 11px; line-height: 1 }
 .pl .chd.many { background: #f7f8f8; border-inline-start: 0; color: var(--pl-soft); text-align: start; padding: 0 8px; white-space: pre } .pl .chd.many:hover { background: #fff; color: var(--pl-ink) }
 
+/* (what can be pressed is as wide and as high as a finger, whatever is drawn: further back into its own part) */
+.trn::after { content: ""; position: absolute; inset: -3px 0 -3px calc(-1 * var(--more, 0px)) }
 .pl .trn.none1 { background: none; color: #6d7378; opacity: .5; justify-content: flex-end; padding-inline-end: 4px } .xrow:hover .trn.none1 { opacity: 1 } @media (hover: none) { .pl .trn.none1 { opacity: 1 } }
 .pl .trn.none1:hover, .pl .trn.none1:focus-visible { background: rgba(28,30,33,.12); color: var(--pl-ink) }
 .grip { position: absolute; z-index: 4; top: 40px; width: 14px; height: 26px; cursor: ew-resize; touch-action: none } .grip::after { content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: #9aa1a3; opacity: 0 } .grip:hover::after, .grip.hot::after, .ruler:hover .grip::after, .vid:hover .grip::after { opacity: 1 } .grip.hot::after { top: -4px; bottom: -4px; background: var(--pl-hot) }
