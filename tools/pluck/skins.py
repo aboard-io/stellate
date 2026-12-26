@@ -48,10 +48,7 @@ SKIN = dict(
     agogo=dict(low=300, leastslow=2, at=27, glide=0, key=77, strokes=[(V + 'agogo-bells/Legacy/agogoBell3_*.wav', r'_(ff|f)_')], modes=40),
     taiko=dict(at=28, key=36, strokes=[('', None)] * 3),  # (worked out: taiko.py)
     tom=dict(at=29, key=45, strokes=[(V + 'tom-1/Stick/TomH_HitS_*.wav', r'_v(\d)_')], secs=2),
-    # Hands, sticks and shaken things (HandKind.cpp; docs/HANDS.md). The tabla's other strokes, a stick
-    # on a gourd, sleigh bells struck once, bossed gongs
-    tablaopen=dict(hum=1, at=30, key=61, strokes=[('tabla-zenodo/Tu_Test*.wav', None), ('tabla-zenodo/N_Test*.wav', None)], secs=.9),
-    tablashut=dict(hum=1, at=31, key=61, strokes=[('tabla-zenodo/Ti_Test*.wav', None), ('tabla-zenodo/Ta_Test*.wav', None), ('tabla-zenodo/T_Test*.wav', None)], secs=.5, glide=0),
+    # Hands, sticks and shaken things (HandKind.cpp; docs/HANDS.md). A stick on a gourd, sleigh bells struck once, bossed gongs
     guiro=dict(at=33, glide=0, low=250, key=60, strokes=[(V + 'guiro/Guiro_Hit_*.wav|' + V + 'guiro/Legacy/guiro_short*.wav', None)], secs=.5, modes=24, quiet=.2),
     sleighbell=dict(at=34, glide=0, low=600, leastslow=2, key=60, strokes=[(V + 'sleigh-bells/sleighbell2_hit_*.wav|' + V + 'sleigh-bells/Sleighbells_Hit_*.wav', None)], secs=2, modes=60),
     kettle=dict(at=35, glide=0, low=100, leastslow=.4, key=60, strokes=[('gongs-iowa/thaigong.C4.*.aif', r'\.(pp|mf|ff)\.')], secs=2.6, modes=48),
@@ -69,5 +66,6 @@ SKIN = dict(
     washboard=dict(at=49, key=60, strokes=[('', None)] * 1),
     saron=dict(at=50, key=60, strokes=[('', None)] * 1),
     gong=dict(at=51, key=43, strokes=[('', None)] * 2),
-    tabla_tap=dict(at=52, key=61, strokes=[('', None)] * 3),
+    # the tabla, a skin to a stroke, each from fifty recordings of it: tabla.py
+    **{'tabla_' + n: dict(at=i, key=61, strokes=[('', None)] * 3) for n, i in dict(tun=30, te=31, re=52, na=53, tin=54, ta=55, ge=56, ke=57).items()},
 )

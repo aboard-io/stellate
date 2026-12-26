@@ -46,10 +46,14 @@ try {
     }
     assert.equal(await notes(), was, why + 'and writes nothing');
 
-    // two go along too, change no size and write nothing; what the first of them began is taken back
-    await move([[x - 50, y], [x + 50, y]], [[x - 90, y - 60], [x + 60, y - 60]]);
-    await move([[x - 70, y], [x + 70, y]], [[x - 50, y], [x + 50, y]]);
-    assert.deepEqual((await see()).size, a.size, why + 'two fingers change no size');
+    // two together go along too, and change no size. Apart, they bring the notes nearer. Neither writes anything
+    await move([[x - 50, y], [x + 50, y]], [[x - 80, y - 60], [x + 24, y - 60]]);
+    assert.deepEqual((await see()).size, a.size, why + 'two fingers that move together change no size');
+    await move([[x - 40, y], [x + 40, y]], [[x - 80, y], [x + 80, y]]);
+    assert((await see()).size[0] > a.size[0] * 1.3, why + 'two fingers apart bring them nearer');
+    assert.equal(await notes(), was, why + 'and write nothing');
+    await p.evaluate(() => window.S88C.exec('roll.zoom', { axis: 'both', to: 0 }));
+    await p.waitForTimeout(300);
     await touch('touchStart', [[x, y]]);
     await p.waitForTimeout(320);
     await touch('touchStart', [[x, y], [x + 60, y]]);

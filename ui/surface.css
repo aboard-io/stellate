@@ -213,7 +213,7 @@ body { background: #f4f3ee }
 .s88-start .start-head b { font:900 19px/1 system-ui; letter-spacing:-.8px; white-space:nowrap }
 .s88-start .start-head em { background:#ff7447; padding:1px 5px; border-radius:5px; font-style:normal }
 .s88-start .start-head div { display:flex; align-items:center; justify-content:flex-end; gap:16px; min-width:0 }
-.s88-start .start-head button:last-child { color:white; background:#202120; border-radius:24px; padding:10px 20px; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.s88-start .start-head div > button:last-of-type { color:white; background:#202120; border-radius:24px; padding:10px 20px; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .s88-start main { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4% }
 .s88-start h2 { margin:22px 0 16px; font:750 clamp(36px,4vw,56px)/1 system-ui; letter-spacing:-.055em }
 .s88-start section header button { margin-top:14px }
@@ -245,8 +245,8 @@ body { background: #f4f3ee }
   .s88-start .start-head div {gap:12px}
   .start-switch button small {display:block;font-size:12px;font-weight:550}
   .start-switch button {line-height:1.1}
-  .s88-start .start-head button {font-size:13px}
-  .s88-start .start-head button:last-child {max-width:125px;padding:8px 12px}
+  .s88-start .start-head div > button {font-size:13px}
+  .s88-start .start-head div > button:last-of-type {max-width:125px;padding:8px 12px}
   .start-switch { display:flex; margin-top:16px; background:#dfdfd9; padding:4px; border-radius:12px }
   .start-switch button { flex:1; border-radius:9px; min-height:44px; font-size:17px; font-weight:700 }
   .start-switch [aria-pressed=true] { background:#fff; box-shadow:var(--pl-lift) }
@@ -259,8 +259,9 @@ body { background: #f4f3ee }
 @media(max-width:530px) {
   .s88-start .start-head {display:grid; grid-template-columns:1fr auto; gap:0; padding-bottom:6px}
   .s88-start .start-head div {display:contents}
-  .s88-start .start-head button:last-child {grid-column:2;grid-row:1;max-width:42vw}
-  .s88-start .start-head button:first-child {grid-column:1/-1;justify-self:start;padding:0;text-align:start}
+  .s88-start .start-head div > button:last-of-type {grid-column:2;grid-row:2;max-width:42vw}
+  .s88-start .start-head .fb {grid-column:2;grid-row:1;justify-self:end}
+  .s88-start .start-head div > button:first-of-type {grid-column:1;grid-row:2;justify-self:start;padding:0;text-align:start}
   .start-switch {margin-top:10px}
 }
 

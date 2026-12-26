@@ -2,8 +2,8 @@
 // StruckTables.h). A blow: { skin, place 0 the rim .. 1 the middle, dB, ms after the first, damping -.5 .. .5 more, semitones }
 // A stroke: { its name, its blows, how far the hand then bends the skin (semitones) and how fast (ms) }
 
-enum Skins { DAYAN_ = 2, BAYAN_ = 3, COWBELL_ = 25, TABLA_OPEN = 30, TABLA_SHUT, GUIRO_ = 33, SLEIGH_, KETTLE_, SURDO_ = 39,
-    TIMBALE_, DAGGA_, TILLI_, PAKHAWAJ_R, PAKHAWAJ_L, MRIDANGAM_R, MRIDANGAM_L, KENDANG_BIG, KENDANG_SMALL, WASHBOARD_, SARON_, GONG_, TABLA_TAP };
+enum Skins { DAYAN_ = 2, BAYAN_ = 3, COWBELL_ = 25, TABLA_TUN = 30, TABLA_TE, GUIRO_ = 33, SLEIGH_, KETTLE_, SURDO_ = 39,
+    TIMBALE_, DAGGA_, TILLI_, PAKHAWAJ_R, PAKHAWAJ_L, MRIDANGAM_R, MRIDANGAM_L, KENDANG_BIG, KENDANG_SMALL, WASHBOARD_, SARON_, GONG_, TABLA_RE, TABLA_NA, TABLA_TIN, TABLA_TA, TABLA_GE, TABLA_KE };
 
 // (a scrape's place is its way: 0 away from the player, 1 back; its ms are how long the stick is on the ridges, 0: while held)
 const Stroke GUIRO_STROKES[] = {
@@ -51,18 +51,18 @@ const Stroke DHOL_STROKES[] = {
     { "tilli, twice", { { TILLI_, .5f, -6 }, { TILLI_, .4f, 0, 62 } } },
 };
 const Stroke TABLA_STROKES[] = {
-    { "ge", { { BAYAN_, 1 } } },
-    { "ke", { { BAYAN_, 0 } } },
-    { "na", { { DAYAN_, 0 } } },
-    { "te", { { TABLA_TAP, .5f }, { TABLA_SHUT, 0, -9 } } },
-    { "tin", { { TABLA_OPEN, 1, -2 } } },
-    { "tun", { { TABLA_OPEN, 0 } } },
-    { "re", { { TABLA_TAP, 1, -2, 0, 0, 1 }, { TABLA_SHUT, 1, -11, 0, 0, 1 } } },
-    { "dha", { { BAYAN_, 1 }, { DAYAN_, 0, 0, 1 } } },
-    { "tirakita", { { TABLA_TAP, .5f, -2 }, { TABLA_TAP, 1, -4, 68, 0, 1 }, { BAYAN_, 0, -9, 136 }, { TABLA_TAP, 0, 0, 204 } } },
-    { "dhin", { { BAYAN_, 1 }, { TABLA_OPEN, 1, -2, 1 } } },
-    { "ghe, sliding up", { { BAYAN_, 1, 0, 0, -.1f, -1 } }, 6, 150 },
-    { "kra", { { BAYAN_, 0, -3 }, { DAYAN_, 0, 0, 38 } } },
+    { "ge", { { TABLA_GE, .5f } } },
+    { "ke", { { TABLA_KE, .5f } } },
+    { "na", { { TABLA_NA, .5f } } },
+    { "te", { { TABLA_TE, .5f } } },
+    { "tin", { { TABLA_TIN, .5f } } },
+    { "tun", { { TABLA_TUN, .5f } } },
+    { "re", { { TABLA_RE, .5f } } },
+    { "dha", { { TABLA_GE, .5f }, { TABLA_NA, .5f, 0, 1 } } },
+    { "tirakita", { { TABLA_TE, .5f, -2 }, { TABLA_RE, .5f, -3, 68 }, { TABLA_KE, .5f, -3, 136 }, { TABLA_TA, .5f, 0, 204 } } },
+    { "dhin", { { TABLA_GE, .5f }, { TABLA_TIN, .5f, 0, 1 } } },
+    { "ghe, sliding up", { { TABLA_GE, .5f, 0, 0, -.1f, -1 } }, 6, 150 },
+    { "kra", { { TABLA_KE, .5f, -3 }, { TABLA_NA, .5f, 0, 38 } } },
 };
 const Stroke PAKHAWAJ_STROKES[] = {
     { "ga", { { PAKHAWAJ_L, 1 } } },
