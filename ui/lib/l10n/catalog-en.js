@@ -4259,6 +4259,7 @@ daw-each-sound-on-its-own = Each sound on its own
 daw-edge = Edge
 daw-effect-switch = { $effect } on
 daw-effect-switch-on-track = { $effect } on { $track }
+daw-effect-added = Added { $name }
 daw-every-console = Every console
 daw-everything = Everything
 daw-export = Export
@@ -5397,7 +5398,23 @@ notes-fill-window = Fill the window with the notes
 notes-fit = Fit
 notes-glue = Glue
 notes-glue-help = Press a note to join it to the next one
-notes-grid-help = { $grid }. Number keys choose a tool. Arrows move what is selected, Delete removes it.
+notes-grid-help = { $grid }. The arrows move from place to place. Enter writes a note, or takes hold of the one there; then the arrows move it. Delete removes it, and Escape lets go. Square brackets make it shorter or longer. Number keys choose a tool.
+notes-place = { $name }, bar { $bar }, beat { $beat }{ $step ->
+        [1] {""}
+       *[other] , step { $step }
+    }. { $what ->
+        [written] Written
+        [gone] Removed
+        [chosen] Chosen, { $steps ->
+            [one] one step long
+           *[other] { $steps } steps long
+        }
+        [note] { $steps ->
+            [one] A note, one step long
+           *[other] A note, { $steps } steps long
+        }
+       *[empty] Empty
+    }
 notes-half-beat = Half beat
 notes-hear-it-and-choose-its-row = Hear it, and choose its row
 notes-how-loud-each-one-is = How loud each one is
@@ -9382,6 +9399,7 @@ track-pan = Pan
 track-pan-of = Pan of { $name }
 track-played-drums = Show only the drums that play
 track-press-to-go-there = Press or drag to go to a bar
+track-where-it-plays = Where the song is
 track-return = Return
 track-silent = Silent
 track-volume = Volume

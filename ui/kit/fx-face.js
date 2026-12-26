@@ -639,8 +639,8 @@ function open(host, o = {}) {
 }
 /** byHand: the person put it away, so the strip is what they want next time */
 function close(byHand) {
-  if (!now) return; const { el, back } = now; now = null; if (byHand) keep('strip'); el.end(); el.remove();
-  if (byHand && back) doc.querySelector(`[data-k="${CSS.escape(back)}"]`)?.focus({ preventScroll: true });
+  if (!now) return; const { el, back } = now, held = byHand || el.contains(doc.activeElement); now = null; if (byHand) keep('strip'); el.end(); el.remove();
+  if (held && back) doc.querySelector(`[data-k="${CSS.escape(back)}"]`)?.focus({ preventScroll: true });
 }
 /** the song has changed: the open face follows it, and goes if its effect has gone */
 function follow() { if (!now) return; const x = now.host.get(); if (!x || x.type + '.' + (x.prog ?? '') !== now.kind) { close(); return; } now.el.show(); }

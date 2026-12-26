@@ -243,14 +243,29 @@ function menu(at, items, o = {}) {
   box.style.left = clamp(r.left, 8, innerWidth - b.width - 8) + 'px';
   box.style.top = (r.bottom + b.height + 8 < innerHeight || r.top < b.height ? clamp(r.bottom + 5, 8, Math.max(8, innerHeight - b.height - 8)) : r.top - b.height - 5) + 'px';
   const away = ev => { if (!box.contains(ev.target) && !ev.target.closest?.('.fb, .fb-layer')) { dismissed.add(ev); closeMenu(); } }; // (a comment can be about what is in the menu: ui/feedback.js)
+  // (what it was asked from may have been drawn again meanwhile)
+  const back = () => (at.isConnected === false ? at.dataset?.k && document.querySelector(`[data-k="${CSS.escape(at.dataset.k)}"]`) : at)?.focus?.({ preventScroll: true });
   const key = ev => {
-    if (ev.key === 'Escape') { ev.stopPropagation(); closeMenu(); /* (what it was asked from may have been drawn again meanwhile) */ (at.isConnected ? at : at.dataset?.k && document.querySelector(`[data-k="${at.dataset.k}"]`))?.focus?.(); return; }
-    const all = [...box.querySelectorAll('button')], d = { ArrowDown: 1, ArrowUp: -1 }[ev.key];
-    if (d) { ev.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); }
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeMenu(); return; }
+    const on = document.activeElement, items = [...box.querySelectorAll('button:not(:disabled)')], step = { ArrowDown: 1, ArrowUp: -1 }[ev.key], go = e => { ev.preventDefault(); ev.stopPropagation(); e?.focus(); };
+    if (ev.key === 'Tab') { // (round and round: the page behind is not where it leads)
+      const all = [...box.querySelectorAll('button, input, select, a[href], [tabindex="0"]')].filter(e => !e.disabled && e.tabIndex >= 0 && e.getClientRects().length);
+      return go(all[(all.indexOf(on) + (ev.shiftKey ? -1 : 1) + all.length) % all.length]);
+    }
+    if (on.matches('select') || !items.length) return;
+    if (step) return go(items[items.includes(on) ? (items.indexOf(on) + step + items.length) % items.length : step > 0 ? 0 : items.length - 1]);
+    if (!items.includes(on)) return;
+    if (ev.key === 'Home' || ev.key === 'End') return go(items.at(ev.key === 'Home' ? 0 : -1));
+    // (a letter goes to the next one that begins with it)
+    if (/^[\p{L}\p{N}]$/u.test(ev.key) && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      const i = items.indexOf(on), begins = e => e.textContent.trim().toLowerCase().startsWith(ev.key.toLowerCase());
+      go([...items.slice(i + 1), ...items.slice(0, i + 1)].find(begins));
+    }
   };
   // (closed again before this runs, it must not listen: it would shut every menu after it)
   setTimeout(() => { if (box.isConnected) document.addEventListener('pointerdown', away, true); }); box.addEventListener('keydown', key);
-  shut = () => { shut = null; document.removeEventListener('pointerdown', away, true); box.remove(); };
+  // (the keyboard was in it: it goes back to what the menu is of, before what was chosen is done)
+  shut = () => { const held = box.contains(document.activeElement); shut = null; document.removeEventListener('pointerdown', away, true); box.remove(); if (held) back(); };
   const first = box.querySelector('input, [aria-checked=true], button'); if (first) first.focus({ preventScroll: false });
   return box;
 }

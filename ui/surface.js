@@ -80,6 +80,15 @@ function atSong(at) {
   to.focus({ preventScroll: true });
 }
 
+/** something is done elsewhere on the page, and the keyboard stays where it is: at the same control, though it may have been made again */
+function keyboardStays(f) {
+  const on = document.activeElement, k = on?.dataset?.k, part = partOf(on);
+  f();
+  if (!on || on === document.body || on === document.activeElement) return;
+  const same = on.isConnected && on.getClientRects().length ? on : k && [...document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`)].find(e => partOf(e) === part && e.getClientRects().length);
+  if (same) same.focus({ preventScroll: true });
+}
+
 /** where the last press was, which says where in a lane it was */ let pressed = null;
 for (const e of ['pointerdown', 'pointerup']) addEventListener(e, v => { pointed = v.clientX; pressed = { x: v.clientX, when: performance.now() }; }, true);
 /** where the hand points across the window, by a press, the wheel or the middle of two fingers */ let pointed = null;
@@ -110,7 +119,21 @@ function handAt(e) {
   return gone ? mapped() ? 'map' : 'song' : hand;
 }
 // (a press or a key of a person's. The page moves the keyboard about by itself too)
-for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu') hand = at; }, true);
+let byKey = false; // (the last thing a person did was a key, and not a press)
+for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { byKey = kind === 'keydown'; const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu') hand = at; }, true);
+// A part that opens takes the keyboard itself, before anything in it is chosen. Tab goes on from there to the first thing in it, and
+// back from there to what is before it: the plane would begin again at the top of the page
+const STOPS = 'a[href], button, input, select, textarea, summary, iframe, [tabindex]';
+const firstIn = el => [...el.querySelectorAll(STOPS)].find(q => q.tabIndex >= 0 && !q.disabled && q.getClientRects().length && !q.closest('[inert], [aria-hidden=true]') && getComputedStyle(q).visibility !== 'hidden');
+addEventListener('keydown', e => {
+  if (e.key !== 'Tab' || e.altKey || e.metaKey || e.ctrlKey || !e.isTrusted || !e.target.matches?.('.za-in, .nroom, .ff') || e.target.tabIndex >= 0) return;
+  const to = /** @type {HTMLElement | undefined} */ (firstIn(e.target));
+  if (!to) return;
+  e.preventDefault();
+  e.stopPropagation();
+  to.focus();
+  if (e.shiftKey) to.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+}, true);
 let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
 const covered = () => opened().find(id => !Places.meaning(id) && id !== 'library' && id !== 'song');
@@ -126,11 +149,22 @@ function follow() {
   busy = true;
   const before = Places.meaning(at)?.tab;
   if (ABOVE.includes(U.tab) && !U.shut && !ABOVE.includes(before)) under = { tab: before || 'sound', shut: !before };
-  if (want) open(want, at); else close(at);
+  // (the same editor, for another track: whoever goes along the tracks with the keyboard stays among them)
+  if (!want) close(at); else if (at && before === U.tab) keyboardStays(() => open(want, at)); else open(want, at);
   // (an editor that is opened, and not only shown for another track, is what one works in next)
   if (want && before !== U.tab && !mapped()) hand = ABOVE.includes(U.tab) ? 'window' : 'dock';
   told = editing();
   busy = false;
+  if (want && U.tab === 'notes' && byKey) toNotes();
+}
+/** notes opened from the keyboard are written at once: it goes to their grid, and not to the top of the editor, a hundred stops before */
+function toNotes(tries = 20) {
+  const at = document.activeElement;
+  if (at?.matches('.za-in:focus-visible') && partOf(at) === 'dock') {
+    const grid = /** @type {HTMLElement | null} */ (at.querySelector('[data-k="roll"]'));
+    if (grid) return grid.focus({ preventScroll: true });
+  }
+  if (tries) requestAnimationFrame(() => toNotes(tries - 1));
 }
 /** whether an editor is the one that is asked for, or the part of it that belongs to one channel */
 function shows(id) {
@@ -890,7 +924,7 @@ A.nav = {
   library(shelf) { finder.open(shelf, ''); },
   view: on => shell(on ? 'map' : 'classic'),
   shell,
-  side: on => sideTurn(on ?? !sideOpen()),
+  side: on => keyboardStays(() => sideTurn(on ?? !sideOpen())),
   open: id => visit(id),
   close: () => { const at = app.state.front || opened().at(-1); return !!at && close(at); },
   back,

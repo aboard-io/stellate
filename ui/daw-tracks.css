@@ -91,7 +91,7 @@
 .surface { height: 100%; box-sizing: border-box; overflow: auto; overscroll-behavior: contain; background: var(--ground); touch-action: pan-x pan-y }
 .arr { position: relative; display: grid; grid-template-columns: var(--heads) 1fr; min-width: min-content }
 .arr .left { position: sticky; left: 0; z-index: 4; display: flex; flex-direction: column; background: var(--ground); border-inline-end: 1px solid var(--line) }
-.arr .rowtop { flex: none; box-sizing: border-box; display: flex; align-items: flex-end; gap: 2px; padding: 0 6px 6px; position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--line) }
+.arr .rowtop { flex: none; box-sizing: border-box; display: flex; align-items: flex-end; gap: 0; padding: 0 6px 6px; position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--line) }
 .arr .sp { flex: 1 }
 .pl .rowtop .pl-b { width: 30px; min-width: 30px; min-height: 30px; padding: 0 !important; font-size: 14px }
 .pl .rowtop .drop, .pl .rowtop .fit { display: flex; align-items: center; gap: 3px; width: auto; padding: 0 6px !important }

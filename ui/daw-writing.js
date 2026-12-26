@@ -355,7 +355,8 @@ function panel(x, first) { if (!shown(x)) return null; const own = first(), scor
 const low = x => !shown(x) ? null : W.tab === 'transforms' && BR ? (x.drum && axis(W.op).pitch && (W.op = 'stacc'), shapeLane(x)) : W.tab === 'plays' && x.pat().lanes[W.lane] ? stepLane(x) : null;
 /** drawn on the grid before the notes, and after them */
 const under = (x, c) => { if (!shown(x) || W.tab !== 'transforms') return; const st = live.get(key(x)) || on(x.pat()); if (!st) return; c.strokeStyle = '#7d8485'; c.lineWidth = 1; for (let s0 = 0; s0 < x.grid; s0 += Math.max(1, st.len)) for (const n of st.notes) { const r = x.rowOf(n.n); if (r >= 0 && s0 + n.s < x.grid) c.strokeRect(x.x(s0 + n.s) + 1.5, r * x.RH() + 2.5, Math.max(4, x.x(x.drum ? 1 : n.l) - 3), x.RH() - 5); } };
-const over = (x, c) => { if (SUBS(x).length) drawSubs(x, c); if (W.ghost && shown(x)) { const b = boxOf(x, W.ghost); if (b) { c.strokeStyle = INK; c.lineWidth = 2; c.setLineDash([4, 3]); c.strokeRect(...b); c.setLineDash([]); } }
+const place = window.S88DawNotePlace?.(g, n => pitches(n)); // (where the keyboard is among the notes: ui/daw-note-place.js)
+const over = (x, c) => { place?.draw(x, c); if (SUBS(x).length) drawSubs(x, c); if (W.ghost && shown(x)) { const b = boxOf(x, W.ghost); if (b) { c.strokeStyle = INK; c.lineWidth = 2; c.setLineDash([4, 3]); c.strokeRect(...b); c.setLineDash([]); } }
   if (shown(x) && W.tab === 'plays' && x.pat().mangles.some(m => m.on)) { const l = plays(x); if (l) { c.strokeStyle = INK; c.lineWidth = 1.5; c.fillStyle = 'rgba(28,30,33,.16)'; for (const n of l) { const r = x.rowOf(n.n); if (r < 0 || n.s >= x.grid) continue; c.beginPath(); c.roundRect(x.x(n.s + (n.o || 0) / 100) + 2, r * x.RH() + 2.5, Math.max(4, x.x(x.drum ? 1 : n.l) - 4), x.RH() - 5, 3); c.fill(); c.stroke(); } } } };
 /** true while the notes you wrote are only a guide: what plays is drawn over them */
 const faint = x => shown(x) && W.tab === 'plays' && x.pat().mangles.some(m => m.on);
