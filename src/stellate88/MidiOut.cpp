@@ -13,6 +13,8 @@ namespace {
 // reverb) CC 91, SEND B CC 93 (the chorus's), SEND A (the echo) CC 94 (the "effects 4" depth)
 constexpr int numLaneCc = 8;
 constexpr int LANE_CC[numLaneCc][2] = { { LD_LEVEL, 7 }, { LD_PAN, 10 }, { LD_CUTOFF, 74 }, { LD_RES, 71 }, { LD_DECAY, 75 }, { LD_SENDC, 91 }, { LD_SENDB, 93 }, { LD_SENDA, 94 } };
+// a hand's place among those on a key: its channel's, or (struck directly) the last
+constexpr uint32_t handBit(uint32_t own) { return 1u << (own == Engine::HAND ? 31 : Engine::channelOf(own)); }
 constexpr int CC_MOD = numLaneCc, CC_BEND = numLaneCc + 1, CC_PRESS = numLaneCc + 2;
 } // namespace
 
@@ -36,23 +38,54 @@ bool Engine::outNoteOn(int t, int note, int vel) {
     outEmit(port, blockPos, uint8_t(0x90 | ch), uint8_t(key), uint8_t(std::clamp(vel, 1, 127)), 3);
     outHeld[t][key] = uint8_t(port);
     outHeldCh[t][key] = uint8_t(ch);
+    if (byHand(striking.own)) { outHand[t][key] |= handBit(striking.own); return tr.midiLocal; }
+    const int by = trk[size_t(t)].nextBy >= 0 ? trk[size_t(t)].nextBy : t;
+    OutStroke* o = outStroke[t][key];
+    uint8_t& held = outStrokes[t][key];
+    // (a track's written stroke lets go its earlier ones on that key, as Engine::retire has it for the voices)
+    if (striking.written) for (int i = held; i-- > 0;) if (o[i].from >= 0 && o[i].by == by && o[i].from < striking.from - 1e-6) outForget(t, key, o + i);
+    if (held == maxOutStrokes) outForget(t, key, o);
+    o[held++] = { striking.own, int8_t(by), striking.written ? std::max(0.0, striking.from) : -1 };
     return tr.midiLocal;
 }
 
-void Engine::outNoteOff(int t, int note, int rvel) {
+void Engine::outNoteOff(int t, int note, int rvel, uint32_t own) {
     const Track& tr = cur->song.tracks[size_t(t)];
     const int key = tr.mode == MODE_DRUMS ? 36 + tr.padOf(note) : std::clamp(note, 0, 127);
     if (!outHeld[t][key]) return;
+    if (own == ANYONE) { outHand[t][key] = 0; outStrokes[t][key] = 0; }
+    else if (byHand(own)) outHand[t][key] &= ~handBit(own);
+    else {
+        OutStroke* o = outFind(t, key, own);
+        if (o == nullptr) return; // (it had been let go already)
+        outForget(t, key, o);
+    }
+    if (outHand[t][key] || outStrokes[t][key] != 0) return; // (the other still has it down)
     outEmit(outHeld[t][key], blockPos, uint8_t(0x80 | outHeldCh[t][key]), uint8_t(key), uint8_t(std::clamp(rvel, 0, 127)), 3);
     outHeld[t][key] = 0;
+}
+
+Engine::OutStroke* Engine::outFind(int t, int key, uint32_t own) {
+    for (int i = 0; i < outStrokes[t][key]; ++i) if (outStroke[t][key][i].own == own) return &outStroke[t][key][i];
+    return nullptr;
+}
+
+void Engine::outForget(int t, int key, OutStroke* s) {
+    std::copy(s + 1, outStroke[t][key] + outStrokes[t][key], s);
+    --outStrokes[t][key];
+}
+
+void Engine::outLetGo(int t) {
+    for (int k = 0; k < 128; ++k) {
+        if (outHeld[t][k]) outEmit(outHeld[t][k], blockPos, uint8_t(0x80 | outHeldCh[t][k]), uint8_t(k), 64, 3);
+        outHeld[t][k] = 0; outHand[t][k] = 0; outStrokes[t][k] = 0;
+    }
 }
 
 void Engine::outNotesOff() {
     for (auto& src : thruKeys) // (the zones' THRU keys too)
         for (ThruKey& tk : src) { for (int i = 0; i < tk.n; ++i) outEmit(tk.port[i], blockPos, uint8_t(0x80 | tk.ch[i]), tk.note[i], 64, 3); tk.n = 0; }
-    for (int t = 0; t < numTracks; ++t)
-        for (int k = 0; k < 128; ++k)
-            if (outHeld[t][k]) { outEmit(outHeld[t][k], blockPos, uint8_t(0x80 | outHeldCh[t][k]), uint8_t(k), 64, 3); outHeld[t][k] = 0; }
+    for (int t = 0; t < numTracks; ++t) outLetGo(t);
 }
 
 void Engine::outControls(int t) {

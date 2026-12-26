@@ -2,7 +2,7 @@
 // All lengths are in the print's units. Ida's heels are at zero.
 (function (root) {
 'use strict';
-const { C, INK, PAPER, pen, hash, blend } = root.S88GoodnightInk;
+const { C, INK, PAPER, pen, hash, blend } = root.S88PrintInk;
 const navy = '#23425a', boot = '#df4225', yolk = '#ffbc35', sea = '#7eb6b2';
 
 function band(g, half, y, end, colour) {

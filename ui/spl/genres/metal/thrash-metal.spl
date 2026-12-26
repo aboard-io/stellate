@@ -8,7 +8,7 @@ let genre = {
     bridge: [4, 2, 1, 7],
   },
   form: {
-    sections: [{role: "intro", name: "Riff", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Slow part", bars: 8, tempo: [62, 66]}, {role: "solo", name: "Solo", bars: 16, tempo: [104, 108]}, {role: "verse", name: "Verse", bars: 8, tempo: 104}, {role: "chorus", name: "Chorus", bars: 8, tempo: 104}],
+    into: "steps", sections: [{role: "intro", name: "Riff", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Slow part", bars: 8, tempo: [62, 66]}, {role: "solo", name: "Solo", bars: 16, tempo: [104, 108]}, {role: "verse", name: "Verse", bars: 8, tempo: 104}, {role: "chorus", name: "Chorus", bars: 8, tempo: 104}],
   },
   dials: {
     runs: none, thirds: none, stops: 20, chugs: 35, gallop: 40, fills: none, half_time: 10,

@@ -310,10 +310,44 @@ void testLufsTruePeakCorrelation() {
                 i20, s20, m20, st.truePeak);
 }
 
+// two notes of one key that overlap, over a key held by hand: each ends by itself
+void testWhoseNote() {
+    const std::string tone = R"({"name":"T","algo":11,"filter":0,"ops":[{"type":"OSC","wave":0,"level":100,"env":{"a":1,"d":100,"s":100,"r":20}}]})";
+    for (const bool alone : { false, true }) {
+        bool ok = false;
+        const Json doc = Json::parse(R"({"v":4,"bpm":120,"tracks":[{"name":"F","mode":0,"free":1,"freeKind":"MIDI","timeBase":"SECONDS","level":80,"follow":"OFF","patch":)" + tone +
+            R"(,"patterns":[{"name":"A","len":16,"notes":[]}],"freeClips":[{"id":"c","name":"C","start":0,"dur":4,"rate":1,"notes":[{"t":0.2,"dur":1.0,"pitch":60,"vel":100},{"t":0.4,"dur":0.4,"pitch":60,"vel":100}]}]}],
+            "scenes":[{"id":"s1","name":"A","pats":[0]}],"sections":[{"scene":"s1","bars":4}]})", &ok);
+        expect(ok, "parse two notes of one key");
+        auto snap = std::make_unique<Snapshot>();
+        snap->song = songFromJson(doc);
+        auto e = std::make_unique<Engine>();
+        e->prepare(48000, 256);
+        e->setMode(1);
+        e->setSnapshot(std::move(snap));
+        e->command({ Command::Play });
+        std::vector<float> L(256), R(256);
+        double at = 0;
+        const auto to = [&](double s) { for (; at < s; at += 256 / 48000.0) e->process(L.data(), R.data(), nullptr, 256); };
+        const auto held = [&] { int n = 0; const Status st = e->status(); for (int i = 0; i < numVoices; ++i) n += st.heldNotes[0][i] == 61; return n; };
+        to(0.1);
+        if (!alone) e->liveNoteOn(0, 60, 100);
+        const int hand = alone ? 0 : 1;
+        to(0.3); expect(held() == 1 + hand, "a clip's note, beside the hand's");
+        to(0.6); expect(held() == 2 + hand, "and a second over it");
+        to(1.0); expect(held() == 1 + hand, "the shorter ends: the longer holds, and the hand's");
+        to(1.4); expect(held() == hand, "the longer ends: the hand's holds");
+        if (!alone) e->liveNoteOff(0, 60, 64);
+        to(1.5); expect(held() == 0, "and is let go by hand");
+    }
+    std::printf("  whose note it is: ok\n");
+}
+
 } // namespace
 
 int main() {
     std::printf("s88freeform:\n");
+    testWhoseNote();
     testHelpersAndCeilings();
     testSimultaneousPlaybackAndVca();
     testLufsTruePeakCorrelation();

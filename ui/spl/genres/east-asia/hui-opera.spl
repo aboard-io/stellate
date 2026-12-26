@@ -12,7 +12,7 @@ let genre = {
       {role: "chorus", name: "Erhuang", bars: 32, with: ["drums", "chords", "lead", "texture"], tempo: [104, 112]},
       {role: "bridge", name: "Reed pipe", bars: 8, with: ["drums", "voice", "percussion", "texture"], tempo: 126},
       {role: "verse", name: "Everyone", bars: 24, with: ["drums", "voice", "counter", "lead", "texture"], tempo: [128, 138]},
-      {role: "tag", name: "Close", bars: 4, with: ["chords", "lead", "percussion"], tempo: [90, 70]},
+      {role: "tag", name: "Close", into: "leads in", bars: 4, with: ["chords", "lead", "percussion"], tempo: [90, 70]},
     ],
   },
   dials: {

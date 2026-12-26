@@ -39,7 +39,7 @@ Json noteExprJson(const std::vector<std::pair<float, float>>* dims);
 // what a voice's note is doing: from a member channel (LIVE), or from its curves (CURVE)
 struct VoiceExpr {
     enum Mode : uint8_t { NONE, LIVE, CURVE };
-    uint8_t mode = NONE;
+    uint8_t mode = NONE, src = 0; // (LIVE: the channel it follows)
     bool fresh = false;
     float t = 0;               // CURVE: steps since the note started
     int seg[XD_COUNT] = {};
