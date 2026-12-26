@@ -50,7 +50,7 @@ template <class F> Sample made(double secs, int root, F f) {
     s.root = root;
     auto d = std::make_shared<std::vector<float>>(size_t(secs * SR));
     for (size_t i = 0; i < d->size(); ++i) (*d)[i] = float(f(double(i) / SR));
-    s.data = d;
+    s.data = std::make_shared<Frames>(std::move(*d));
     return s;
 }
 double saw(double hz, double t) { double x = 0; for (int h = 1; h * hz < 16000 && h <= 60; ++h) x += std::sin(2 * M_PI * hz * h * t) / h; return 0.4 * x; }
@@ -311,7 +311,7 @@ int main(int argc, char** argv) {
         const Out o = play(CROSS, &vowel, 57, fed, 7, [](double t) { return saw(300, t); });
         check(between(o.l, 850, 1150, 0.3, 1.3) > 4 * between(o.l, 250, 550, 0.3, 1.3) && std::fabs(cents(peakHz(o.l, 900, 0.3, 1.3), 900)) < 5, "  fed another operator, that is the tone (its third partial, 900 Hz, the loudest)");
         Knobs loud = k, soft = k; loud.dens = 100; soft.dens = 0;
-        const double a = rms(play(CROSS, &vowel, 57, loud).l, 0.5, 1.4), b = rms(play(CROSS, &vowel, 57, soft).l, 0.5, 1.4), v = rms(*vowel.data, 0.5, 1.4);
+        const double a = rms(play(CROSS, &vowel, 57, loud).l, 0.5, 1.4), b = rms(play(CROSS, &vowel, 57, soft).l, 0.5, 1.4), v = rms(vowel.data->floats(), 0.5, 1.4);
         check(a / v > 0.7 && a / v < 4 && b / v > 0.7 && b / v < 4, "  about as loud as the sample, at either end of DETAIL (" + num(a / v) + ", " + num(b / v) + ")");
     }
     for (const int model : { HOLD, CROSS }) {

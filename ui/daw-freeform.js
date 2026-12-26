@@ -178,7 +178,7 @@ if (window.S88Daw && window.S88Daw.plug) {
                 h('select', { class: 'pl-pick', 'aria-label': msg('freeform-track-vca-group'), onchange: e => g.act('track.vca', { t: g.U.t, value: +e.target.value }) },
                   [h('option', { value: '0', selected: !(tr.vca | 0) }, msg('freeform-none')), ...gs.map((grp, k) => h('option', { value: String(k + 1), selected: (tr.vca | 0) === k + 1 }, grp.name || msg('mixing-group', { index: k + 1 })))])),
               h('span', { class: 'ff-businfo' }, msg('freeform-buses', { fxCount, maxFx })),
-              fxCount < maxFx && h('button', { type: 'button', class: 'pl-b', onclick: () => g.act('fx.add', {}) }, icon('plus', 14), msg('freeform-add-send-bus'))),
+              fxCount < maxFx && h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => g.sharedMenu(e.currentTarget) }, icon('plus', 14), msg('freeform-add-send-bus'))),
             tr && fxCount > 0 && h('div', { class: 'ff-prewrap' }, Array.from({ length: fxCount }, (_, i) => h('button', {
               type: 'button',
               class: 'lamp',

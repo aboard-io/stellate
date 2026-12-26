@@ -53,12 +53,17 @@ const padOf = (kit, sl) => {
   return pad;
 };
 /** the break, played back from its sounds, as peaks to draw (a hit's sound runs until the next slice cuts it) */
-const breakPeaks = () => {
+const breakPeaks = async () => {
+  const heard = new Map();
+  for (const x of slices()) for (const [name] of x.sounds) {
+    const smp = (M.samples || []).find((/** @type {any} */ q) => q && (q.group === name || q.name === name));
+    if (smp && !heard.has(name)) heard.set(name, { rate: smp.rate, data: await M.sampleData(smp) });
+  }
   const sl = slices(), bpm = M.song.bpm || 172, stepSecs = 15 / bpm, rate = 32000, n = Math.round(16 * stepSecs * rate), mix = new Float32Array(n);
   sl.forEach((x, k) => {
     const t0 = Math.round(x.at * stepSecs * rate), next = sl[k + 1] ? Math.round(sl[k + 1].at * stepSecs * rate) : n;
     for (const [name, level] of x.sounds) {
-      const smp = (M.samples || []).find((/** @type {any} */ q) => q && (q.group === name || q.name === name)); if (!smp || !smp.data) continue;
+      const smp = heard.get(name); if (!smp || !smp.data) continue;
       const g = level / 100, step1 = (smp.rate || rate) / rate;
       for (let i = t0, j = 0; i < next && i < n; ++i, j += step1) { const v = smp.data[Math.floor(j)]; if (v === undefined) break; mix[i] += v * g; }
     }
@@ -71,7 +76,7 @@ const breakPeaks = () => {
 
 /** the peaks, made again while they are silent: the library streams in behind, and may not be there as the room opens */
 const peaks = () => {
-  if (!D.peaks.some(v => v > 0) && Date.now() - D.tried > 1000) { D.tried = Date.now(); try { D.peaks = breakPeaks(); } catch (e) { /* not yet */ } }
+  if (!D.peaks.some(v => v > 0) && Date.now() - D.tried > 1000) { D.tried = Date.now(); breakPeaks().then(p => { D.peaks = p; }, () => { /* not yet */ }); }
   return D.peaks;
 };
 

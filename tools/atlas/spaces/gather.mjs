@@ -12,13 +12,16 @@ import { fileURLToPath } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import os from 'node:os';
 import { clockIn, dateIn } from './dates.mjs';
+import { chronological, history } from './history.mjs';
 import { all, decode, noise, parse, text, titleOf } from './html.mjs';
 import { openZim, sentTo } from './zim.mjs';
 
 /** @typedef {{ title: string, path: string, words: number, lead: string, links: string[], box:
  * Array<[string, string]> }} Article */
-/** kind: born, died, happened, made, founded or earth. text: in the words of the article it is from
- * @typedef {{ from: number, to: number, kind: string, text: string, path: string }} Event */
+/** kind: born, died, happened, made, founded or earth. text: in the words of the article it is from. links:
+ * the articles that the words of a line of a list or a table lead to.
+ * listed: it is such a line, on a page that tells by the date
+ * @typedef {{ from: number, to: number, kind: string, text: string, path: string, links?: string[], listed?: boolean }} Event */
 
 const LEAD = 700, LINKS = 60, MOST_TOLD = 16, LONGEST = 220;
 /** the rows of an article's box that are a date, and what kind of thing happened then @type {Array<[RegExp,
@@ -58,21 +61,24 @@ export function take(a) {
   return { article, events: dated(a, box, lead, plain) };
 }
 
-/** @param {{ title: string, path: string }} a @param {Array<[string, string]>} box @param {string} lead
+/** @param {{ title: string, path: string, html: string }} a @param {Array<[string, string]>} box @param {string} lead
  * @param {string} html @returns {Event[]} */
 function dated(a, box, lead, html) {
   const name = a.title.replace(/ \([^)]*\)$/, '');
   /** @type {Event[]} */ const out = [];
   /** @type {Set<string>} */ const had = new Set();
   const add = (/** @type {{ from: number, to: number } | null} */ d, /** @type {string} */ kind,
-    /** @type {string} */ said, /** @type {string} */ words) => {
-    if (!d || d.from > 2027 || d.to - d.from > 1001 && d.from > -1e5) return;
+    /** @type {string} */ said, /** @type {string} */ words, /** @type {string[]} */ links = [],
+    listed = false) => {
+    // (the farther back, the less closely anything is known)
+    if (!d || d.from > 2027 || d.to - d.from > Math.max(1001, -d.from / 4) && d.from > -1e5) return;
     const min = d.to - d.from < 1.5 / 365 ? clockIn(words) : null, at = min == null ? d
       : { from: d.from + min / 527040, to: d.from + (min + 1) / 527040 };
     const key = kind + at.from.toFixed(5) + said.slice(0, 40);
     if (had.has(key)) return;
     had.add(key);
-    out.push({ from: at.from, to: at.to, kind, text: said, path: a.path });
+    out.push({ from: at.from, to: at.to, kind, text: said, path: a.path, ...links.length && { links },
+      ...listed && { listed } });
   };
   for (const [k, v] of box) {
     const row = ROWS.find(([rx]) => rx.test(k));
@@ -90,13 +96,17 @@ function dated(a, box, lead, html) {
       add(dateIn(two[2]), 'died', name + ' dies', '');
     } else if (p && life && /\bborn\b/.test(p[1])) add(dateIn(p[1]), 'born', name + ' is born', '');
   }
-  const range = /\b(?:lived|existed|began|started|lasted|extinct|dating|formed|appeared|originated|diverged|ranges?)\b[^.]{0,90}?(\d[\d.,]*(?:\s*[\u2013\u2014-]\s*[\d.]+)?\s*(?:million|billion)\s+years\s+ago)/i.exec(lead);
-  if (range) add(dateIn(range[1]), 'earth', name, '');
+  const range = /\b(?:lived|existed|began|started|lasted|extinct|dating|formed|appeared|originated|diverged|ranges?)\b[^.]{0,90}?((?:between\s+)?\d[\d.,]*(?:\s*(?:[\u2013\u2014-]|to|and)\s*[\d.,]+)?\s*(?:(?:million|billion|thousand)\s+)?years\s+ago)/i.exec(lead),
+    since = range && dateIn(range[1]);
+  if (since) add(since, since.from < -1e5 ? 'earth' : 'happened', name, '');
+  // a page that tells by the date: every line of its lists and tables (history.mjs), and then its sentences
+  const listed = chronological(a.title);
+  if (listed) for (const l of history(a.title, a.html)) add(l, l.from < -1e5 ? 'earth' : 'happened', l.text, l.date, l.links, l.listed);
   // what the article tells with its day: a sentence that begins with one, or a line of a list that does
   let told = 0;
   for (const m of html.matchAll(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
     if (told >= MOST_TOLD) break;
-    if (!/\d{3}/.test(m[2])) continue;
+    if (!/\d{3}/.test(m[2]) || listed && m[1] === 'li') continue;
     const s = decode(m[2].replace(/<[^>]+>/g, '')).replace(/\[[^\]]{1,20}\]/g, '').replace(/\s+/g, ' ')
       .trim();
     if (m[1] === 'li') {
@@ -109,7 +119,7 @@ function dated(a, box, lead, html) {
       continue;
     }
     for (const q of s.matchAll(
-      /(?:^|[.!?]["\u201d]?\s)(?:At (?:about |approximately |around )?(\d{1,2}:\d{2}[^,]{0,12}?),? )?(?:[Oo]n|[Ii]n|About|Around|Some|By) ((?:the |early |late |mid-)*[^,.]{3,24}(?:\.\d+[^,.]{0,20})?(?:,\s*\d{3,4})?),?\s([^.]{24,}?(?:\.(?!\s[A-Z])[^.]*?)*\.)(?=\s|$)/g)) {
+      /(?:^|[.!?]["\u201d]?\s)(?:At (?:about |approximately |around )?(\d{1,2}:\d{2}[^,]{0,12}?),? )?(?:[Oo]n|[Ii]n|About|Around|Some|By) ((?:the |early |late |mid-)*(?:(?:about |around |approximately )?\d{1,3},(?=\d{3} ))?[^,.]{3,24}(?:\.\d+[^,.]{0,20})?(?:,\s*\d{3,4})?),?\s([^.]{24,}?(?:\.(?!\s[A-Z])[^.]*?)*\.)(?=\s|$)/g)) {
       const d = dateIn(q[2]);
       // (of our own time only days and months: of older times, what is known)
       const vague = d && d.to - d.from > 0.09;
@@ -173,6 +183,7 @@ export async function gather(file, out) {
     .map(a => ({ ...a, links: [...new Set(a.links.map(leads).filter(p => p && p !== a.path))] }))
     .sort((a, b) => a.path < b.path ? -1 : 1);
   const events = got.flatMap(g => g.events)
+    .map(e => e.links ? { ...e, links: [...new Set(e.links.map(leads).filter(Boolean))] } : e)
     .sort((a, b) => a.from - b.from || b.to - a.to || (a.path < b.path ? -1 : 1));
   const about = { name: zim.about('Name'), title: zim.about('Title'), date: zim.about('Date'),
     flavour: zim.about('Flavour'), source: zim.about('Source'), articles: articles.length };

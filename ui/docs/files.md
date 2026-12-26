@@ -73,7 +73,8 @@ The next **Save** replaces what you saved before. If you rename the song, its sa
 To keep a version and go on with another:
 
 1. Choose **Save as…** in the menu of the song, or press Shift-Command-S.
-2. Write a name, then click **Save**.
+2. Write a name.
+3. Click **Save**.
    The open song has the new name, and **Save** goes there from now on.
 
 To open a saved song:

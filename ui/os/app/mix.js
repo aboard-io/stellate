@@ -452,9 +452,11 @@ C.defs('mix', [
   { id: 'fx.feed', args: { k: 'int' }, label: 'FEED', short: 'FEED', noIcon: 'a slider', when: (c, a) => M.fxNext(c.s, a.k) >= 0,
     tip: (c, a) => { const n = M.fxNext(c.s, a.k); return 'How much of effect ' + 'ABCDEFGH'[a.k] + ' goes on into ' + (n >= 0 ? 'effect ' + 'ABCDEFGH'[n] + ' (' + FX(c.s)[n].type + '), the next in the chain' : 'the next effect in the chain'); },
     value: { path: (c, a) => ['fx', a.k, 'feed'], fmt: C.fmt.pct, def: 0 }, gen: (c, r) => { const ks = [0, 1, 2].filter(k => M.fxNext(c.s, k) >= 0); return ks.length ? { k: ks[rnd(r, ks.length)], value: rnd(r, 101) } : null; } },
-  { id: 'fx.add', args: {}, writes: ['fx', 'fxOrder', 'tracks.*.sends', 'groups.*.sends'], label: 'ADD A SHARED EFFECT', icon: 'plus', when: c => FX(c.s).length < M.MAX_FX, whyNot: () => 'A song has ' + M.MAX_FX + ' shared effects at most', tip: 'One more place for an effect that every track can send to', gen: () => ({}),
-    run: c => { const s = /** @type {any} */ (c.s), n = FX(s).length, more = (/** @type {any[]} */ l, /** @type {string} */ k) => (l || []).flatMap((x, i) => (x.sends || []).length <= n ? [O.set([k, i, 'sends'], Array.from({ length: n + 1 }, (_, j) => (x.sends || [])[j] || 0))] : []);
-      return [O.set(['fx'], FX(s).concat([/** @type {any} */ (Object.assign(A.INIT.fx(), { div: 0, feed: 0 }))])), O.set(['fxOrder'], M.fxOrderOf(s).concat([n])), ...more(s.tracks, 'tracks'), ...more(s.groups, 'groups')]; } },
+  { id: 'fx.add', args: { value: 'int|str?' }, writes: ['fx', 'fxOrder', 'tracks.*.sends', 'groups.*.sends'], label: 'ADD A SHARED EFFECT', icon: 'plus', when: (c, a) => FX(c.s).length < M.MAX_FX && (a?.value == null || D.FX_TYPES.includes(fxName(a.value))), whyNot: (c, a) => a?.value != null && !D.FX_TYPES.includes(fxName(a.value)) ? 'No effect called ' + a.value : 'A song has ' + M.MAX_FX + ' shared effects at most', tip: 'One more place for an effect that every track can send to', gen: () => ({}),
+    run: (c, a) => { const s = /** @type {any} */ (c.s), n = FX(s).length, off = Object.assign(A.INIT.fx(), { div: 0, feed: 0 });
+      // (which effect: with that effect's own usual settings. None: an empty place)
+      const fresh = a.value == null ? off : fxAs(/** @type {any} */ ({ fx: [off] }), 0, fxName(a.value)), more = (/** @type {any[]} */ l, /** @type {string} */ k) => (l || []).flatMap((x, i) => (x.sends || []).length <= n ? [O.set([k, i, 'sends'], Array.from({ length: n + 1 }, (_, j) => (x.sends || [])[j] || 0))] : []);
+      return [O.set(['fx'], FX(s).concat([/** @type {any} */ (fresh)])), O.set(['fxOrder'], M.fxOrderOf(s).concat([n])), ...more(s.tracks, 'tracks'), ...more(s.groups, 'groups')]; } },
   { id: 'fx.order', args: { from: 'int', to: 'int' }, label: 'MOVE THE EFFECT', icon: 'hand', when: (c, a) => a.from >= 0 && a.to >= 0 && Math.max(a.from, a.to) < M.fxOrderOf(c.s).length && a.from !== a.to,
     tip: (c, a) => {
       const slot=M.fxOrderOf(c.s)[a.from];

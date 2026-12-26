@@ -1056,12 +1056,11 @@ let lastSampleCount = 0;
 // a card's sample from the bytes the browser fetched (mu-law, a byte a frame: tools/make_gm_card.py): the k-th of the
 // card's samples in the engine's list is the k-th of its file's (Bank::loadCard keeps their order); else null
 const MULAW = Float32Array.from({ length: 256 }, (_, c) => { const u = ~c & 255, e = (u >> 4) & 7, v = ((((u & 15) << 3) + 0x84) << e) - 0x84; return (u & 128 ? -v : v) / 32768; });
-/** @param {string} card @param {number} k @param {number} len @returns {Float32Array | null} */
+/** @param {string} card @param {number} k @param {number} len @returns {(() => Promise<Float32Array>) | null} what reads it */
 const cardSample = (card, k, len) => {
   const c = M.cardBytes[card], z = c && c.samples[k];
-  if (!z || z.len !== len || z.offset + len > c.bytes.length) return null;
-  const d = new Float32Array(len); for (let i = 0; i < len; ++i) d[i] = MULAW[c.bytes[z.offset + i]];
-  return d;
+  if (!z || z.len !== len || z.offset + len > c.blob.size) return null;
+  return async () => Float32Array.from(new Uint8Array(await c.blob.slice(z.offset, z.offset + len).arrayBuffer()), x => MULAW[x]);
 };
 async function refreshSamples() { // the library comes from samples.json/wav; samples made on the machine from getSample
   const list = await call('getSamples');
@@ -1069,11 +1068,11 @@ async function refreshSamples() { // the library comes from samples.json/wav; sa
   const nth = {}; // (each card's samples counted as they come)
   for (const m of list) {
     const have = M.samples[m.index], k = m.card ? (nth[m.card] = (nth[m.card] == null ? -1 : nth[m.card]) + 1) : -1;
-    if (!have || ((m.card || have.cardIn) && (have.name !== m.name || have.cardIn !== m.card)) || (m.user && (!have.user || have.data.length !== m.len))) {
-      const cd = m.card ? cardSample(m.card, k, m.len) : null; // (a card's, from the bytes the screen has: no copy through the engine)
-      if (cd) { M.samples[m.index] = { name: m.name, group: m.group, vel: m.vel, rr: m.rr, cat: m.cat, data: cd, rate: m.rate, root: m.root, loop: m.loop, slices: m.slices, user: false, lo: m.lo, hi: m.hi, tune: m.tune, loopEnd: m.loopEnd, card: m.card, cardIn: m.card }; continue; }
+    if (!have || ((m.card || have.cardIn) && (have.name !== m.name || have.cardIn !== m.card)) || (m.user && (!have.user || have.data?.length !== m.len))) {
+      const cd = m.card ? cardSample(m.card, k, m.len) : null; // (a card's, from the file the page has: no copy through the engine)
+      if (cd) { M.samples[m.index] = M.recording({ len: m.len, name: m.name, group: m.group, vel: m.vel, rr: m.rr, cat: m.cat, rate: m.rate, root: m.root, loop: m.loop, slices: m.slices, user: false, lo: m.lo, hi: m.hi, tune: m.tune, loopEnd: m.loopEnd, card: m.card, cardIn: m.card }, cd); continue; }
       const s = await M.getSample(m.index);
-      M.samples[m.index] = { name: s.name, group: s.group, vel: s.vel, rr: s.rr, cat: s.cat, data: s.data, rate: s.rate, root: s.root, loop: s.loop, slices: s.slices, user: s.user,
+      M.samples[m.index] = { name: s.name, group: s.group, vel: s.vel, rr: s.rr, cat: s.cat, len: s.data.length, data: s.data, rate: s.rate, root: s.root, loop: s.loop, slices: s.slices, user: s.user,
         lo: s.lo, hi: s.hi, tune: s.tune, loopEnd: s.loopEnd, card: s.card, cardIn: s.card };
     } else have.slices = m.slices;
   }
@@ -1538,7 +1537,9 @@ M.ready = (async () => {
   // (the native machine's audio output is its own line, the Snd88's: src/machine/Stellate88.cpp)
   if (juce || native) B.begin('engine', 'ENGINE');
   if (juce) B.begin('audio', 'AUDIO OUT');
-  const studio = typeof document!=='undefined' && document.body?.dataset?.studio;
+  // A silent script borrows sample metadata only when the script asks.
+  const data = typeof document !== 'undefined' && document.body?.dataset;
+  const studio = data && (data.studio || data.script);
   // In a browser the library (the screen's copy of the ROMs) streams in behind: the machine starts without it
   const lazy = !!(web && !web.native && web.banks), lib = studio ? null : M.loadLibrary();
   const [settings] = await Promise.all([call('settings'), lazy ? null : lib]);

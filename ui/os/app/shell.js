@@ -52,6 +52,13 @@ const padGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => {
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
 const padNeeds = c => { const ds = drumTracks(c.s); return !ds.length ? ['track.add', { mode: 3 }] : !c.drum ? ['track.select', { t: ds[0] }] : null; };
 const padFlip = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a, /** @type {'padMute' | 'padSolo'} */ key) => [O.set(['tracks', a.t, key], (((c.s.tracks[a.t][key] || 0) | 0) ^ (1 << a.pad)) & 0xFFFF)];
+/** One drum alone is alone in the song: its kit goes on solo with it, and off again with its last one. (The kit's own S, turned
+ *  off meanwhile, lets everything else in beside the drum.) */
+const padAlone = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+  const ops = padFlip(c, a, 'padSolo'), was = c.s.tracks[a.t].padSolo || 0, now = was ^ (1 << a.pad), kit = !!c.s.tracks[a.t].solo;
+  if (now & ~was ? !kit : !now && kit) ops.push(O.set(['tracks', a.t, 'solo'], kit ? 0 : 1));
+  return ops;
+};
 // follow.adopt: the engine's adoptFollow writes a track's notes against the scene's home chord so that, following
 // (DEGREE), it plays what it played before, and the chords then move it. Its answer, as ops: follow and the notes moved.
 /** @param {Song} s @param {AdoptedSong | null | undefined} out @param {number | null | undefined} only @returns {Op[]} */
@@ -138,10 +145,13 @@ C.defs('global', [
       const tr=c.s.tracks[a.t] || c.tr, state=A.trackListen(c.s,tr);
       return (tr.solo?'Stop soloing ':'Solo ')+tr.name+(state.reason?' · '+state.reason:'');
     }, requires: ['track.at'], gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'solo'], c.s.tracks[a.t].solo ? 0 : 1)] },
+  // a view, no change to the song: the page that shows the tracks opens the kit there and in its mixer (A.kitsSeen, ui/daw-tracks.js)
+  { id: 'track.drums', args: { t: 'int', on: 'bool?' }, label: 'EACH DRUM', icon: 'padmute', on: (c, a) => !!A.kitsSeen?.open(a.t), when: (c, a) => (c.s.tracks[a.t] || {}).mode === 3, whyNot: 'Only a drum track has drums to show',
+    tip: 'Show or hide each drum of the kit, under its track and in the mixer', gen: (c, r) => { const x = padGen(c, r); return x ? { t: x.t } : null; }, run: (c, a) => { A.kitsSeen?.set(a.t, a.on ?? !A.kitsSeen.open(a.t)); } },
   { id: 'pad.mute', args: { pad: 'int', t: 'int' }, label: 'MUTE A PAD', icon: 'padmute', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padMute', a.pad), requires: ['pad'], writes: ['tracks.*.padMute'], needs: padNeeds, gen: padGen, run: (c, a) => padFlip(c, a, 'padMute'),
     tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padMute', a.pad) ? 'Unmute ' : 'Mute ') + A.padName(c.s.tracks[a.t], a.pad) + ' of ' + (c.s.tracks[a.t] || c.tr).name + ' in every section' },
-  { id: 'pad.solo', args: { pad: 'int', t: 'int' }, label: 'SOLO A PAD', icon: 'solo', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padSolo', a.pad), requires: ['pad'], writes: ['tracks.*.padSolo'], needs: padNeeds, gen: padGen, run: (c, a) => padFlip(c, a, 'padSolo'),
-    tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padSolo', a.pad) ? 'Stop soloing ' : 'Solo ') + A.padName(c.s.tracks[a.t], a.pad) + ' in every section' },
+  { id: 'pad.solo', args: { pad: 'int', t: 'int' }, label: 'SOLO A PAD', icon: 'solo', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padSolo', a.pad), requires: ['pad'], writes: ['tracks.*.padSolo', 'tracks.*.solo'], needs: padNeeds, gen: padGen, run: padAlone,
+    tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padSolo', a.pad) ? 'Stop soloing ' : 'Solo ') + A.padName(c.s.tracks[a.t], a.pad) + ': nothing else in the song is heard' },
   // (a drum track follows nothing: OFF is all it takes, so a script can set every track's FOLLOW the same way)
   { id: 'track.follow', args: { t: 'int', value: 'int' }, label: 'FOLLOW THE CHORDS', icon: 'follow', when: (c, a) => !!c.s.tracks[a.t] && a.value >= 0 && a.value < 4 && (c.s.tracks[a.t].mode !== 3 || a.value === 0),
     whyNot: (c, a) => c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 ? 'A drum track follows nothing: its FOLLOW is OFF' : '', on: (c, a) => !!c.s.tracks[a.t] && (c.s.tracks[a.t].follow || 'DEGREE') !== 'OFF',

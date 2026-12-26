@@ -1,61 +1,56 @@
 {
   "midi-zones": {
-    "address": "#t1.sound",
+    "address": "#t2.sound",
+    "size": [
+      1340,
+      900
+    ],
     "do": [
       "wait:700",
-      "eval:document.querySelector('[data-in=work] [role=group][aria-label^=\"Which keys play it\"]').scrollIntoView({inline:'center'})",
-      "click:css=[data-in=work] [role=group][aria-label^=\"Which keys play it\"] button#2",
+      "click:All settings",
       "wait:700",
-      "go:#t2.sound",
-      "wait:700",
-      "eval:document.querySelector('[data-in=work] [role=group][aria-label^=\"Which keys play it\"]').scrollIntoView({inline:'center'})",
+      "eval:document.querySelector('[data-card=\"zones\"]').scrollIntoView({inline:'start'})",
       "wait:300",
-      "click:css=[data-in=work] [role=group][aria-label^=\"Which keys play it\"] button#2",
-      "wait:700",
-      "click:css=[data-in=work] [role=group][aria-label^=\"Which keys play it\"] button#1",
-      "wait:600",
-      "eval:document.querySelector('[data-in=work] [role=group][aria-label^=\"Which keys play it\"]').scrollIntoView({inline:'center'})",
-      "wait:500"
+      "click:css=[data-k=zoneadd]",
+      "wait:300",
+      "click:More of Which keys play it",
+      "wait:700"
     ],
     "part": "css=[data-in=work]",
     "pad": 0,
     "marks": [
       [
-        803,
-        558
+        724,
+        576
       ],
       [
-        550,
-        724
+        768,
+        756
       ],
       [
-        333,
-        798
+        32,
+        796
       ],
       [
-        891,
-        610
+        808,
+        614
       ],
       [
-        1080,
-        604
+        808,
+        656
       ],
       [
-        1168,
-        604
+        808,
+        698
       ],
       [
-        980,
-        704
+        1060,
+        614
       ],
       [
-        924,
-        808
+        1100,
+        698
       ]
-    ],
-    "size": [
-      1740,
-      900
     ]
   }
 }

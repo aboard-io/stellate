@@ -666,7 +666,7 @@ tree-audition-end = Audition end
 # Choice for progs.#.chords.#.q
 tree-aug = Aug
 
-# Arrange > Automation
+# Choice for tracks.#.patch.ops.#.morph.mode
 tree-auto = Auto
 
 # Program > Kit > Builder
@@ -2105,6 +2105,9 @@ tree-dz = Dz
 
 # Choice for Resonator Note
 tree-e = E
+
+# Track
+tree-each-drum = Each drum
 
 # Studios > Room
 tree-ear = Ear
@@ -5297,6 +5300,9 @@ tree-mix-in = Mix in
 
 # Track
 tree-mix-was = Mix was
+
+# Track > Sound > Layer > Singers
+tree-mixed = Mixed
 
 # Choice for Song > Scale
 tree-mixolydian = Mixolydian

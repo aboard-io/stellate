@@ -7,6 +7,10 @@
     "writes": 1,
     "why": "M.queuePattern is the engine call pattern.launch makes. Stopped, the pattern it names is the one the track is on"
   },
+  "ui/kernel.js": {
+    "writes": 1,
+    "why": "The page of rooms and lessons starts with an empty song, before its document and its commands are there"
+  },
   "ui/tape-table.js": {
     "writes": 3,
     "why": "The tape pages are the Tape Table session's work. Used only on a page with no commands loaded"

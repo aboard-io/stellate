@@ -10,9 +10,9 @@ This chapter covers the choice of a kit, the sound and the mix of one pad, and p
 
 ## The tab Sound of a drum track
 
-![The tab Sound of a drum track: 1 the eight pads, 2 opens the list of kits, 3 opens the chosen drum in NEURON, 4 the settings of the chosen drum, 5 its other settings, 6 the settings of the whole kit, 7 the shape of the drum](img/drum-kits-row.png)
+![The tab Devices of a drum track: 1 the eight pads, 2 opens the list of kits, 3 the menu of the kit, 4 the settings of the chosen drum, 5 its other settings, 6 an effect of the whole kit](img/drum-kits-row.png)
 
-A click on a pad plays the drum and chooses it. The box with the name of the drum then belongs to that drum, and the box **Whole kit** to all of them.
+A click on a pad plays the drum and chooses it. The box with the name of the drum then belongs to that drum alone. The effects, the equaliser and the channel after it work on the whole kit.
 
 Table: The settings of a drum
 
@@ -47,12 +47,12 @@ Table: The pads
 To give a drum track another kit:
 
 1. Open the tab **Devices** of the drum track.
-2. Press **Change the kit**.
-   The kits appear, in groups.
-3. Click a group, for example **Electronic kit**.
-4. Click a name, for example Electro kit.
+2. Press **Replace**.
+   The Library opens at the kits. The kind of each kit stands beside its name.
+3. Click a kit, for example **Electro kit**.
+   It plays.
+4. Click **Use on**, which has the name of the track after it.
    The pads get the names of the new drums. The pattern stays as it was.
-5. Press **Done**.
 
 The next cells play one bar on the kit that you choose. Click a square of the grid to add or remove a hit.
 
@@ -82,11 +82,11 @@ To change the sound of one pad:
 
 1. Click the pad on the tab **Devices**.
    The drum plays, and its settings appear beside the pads.
-2. Turn **Tune** to the pitch that you want.
-3. Turn **Length** down for a shorter sound.
+2. Drag **Tune** to the pitch that you want.
+3. Drag **Length** to the left for a shorter sound.
 4. Click the pad to hear it again.
 
-A drum is a whole sound, so you can also build it from nothing. **Shape this drum** opens it in [the NEURON room](models.md#neuron), with its voices and what moves them. To put a recording on a pad, see [Samples](samples.md).
+A drum is a whole sound, so you can also build it from nothing. **Shape this drum**, in the menu under the three dots of the kit, opens it in [the NEURON room](models.md#neuron), with its voices and what moves them. To put a recording on a pad, see [Samples](samples.md).
 
 ## The sound of one pad in a script
 
@@ -117,7 +117,7 @@ Listen to the click at the start with **Snap**, and to the length of the low not
 
 ## Mixing the pads
 
-Each pad has a level, a place from left to right, sends to the shared effects of the song and an effect of its own. **Level** and the effect of the chosen drum are on the tab **Devices**, and scripts set the others. The knobs in the box **Whole kit** and the tab **Devices** work on all the pads together.
+Each pad has a level, a place from left to right, sends to the shared effects of the song and an effect of its own. **Level** and the effect of the chosen drum are on the tab **Devices**, and scripts set the others. The effects after the kit, the box **EQ** and the box **Channel** work on all the pads together.
 
 The next cells mix a kit. They work on the kit of the last cell. The snare goes to the hall and through a gated room, and the hats move to one side.
 

@@ -6,6 +6,7 @@
 #include "Audio.h"
 #include "SungTake.h"
 #include "Json.h"
+#include "Pieces.h"
 #include <array>
 #include <functional>
 #include <map>
@@ -177,7 +178,35 @@ public:
 
     void publish(bool atBar = false);
 
+    // the big files a piece at a time (Pieces.h, StudioPieces.cpp)
+    bool netAgain(const std::string& card);       // a net that could not come can now: false, no net's name
+    std::string need();                           // what is lacked and was not asked for yet, as JSON; or nothing
+    uint8_t* pieceRoom(int id, size_t bytes);     // where a piece goes
+    bool piecesDone();                            // those put in are taken up
+    bool lacked = false;                          // the command just given wants a sample that is on its way: it is to be given again
+    bool waiting() const { return !pieces.out.empty(); } // (some are on their way)
+
+    int takeAway(int id, const Json& meta);       // a long take that stays with the page (StudioStreams.cpp)
+    bool away(int id) const { return streams.count(id) > 0; }
+
 private:
+    Pieces pieces;
+    // the long takes whose parts come and go: when each was last wanted, and which could not come
+    struct Stream { std::shared_ptr<Take> take; std::vector<int> seen, lost; bool whole = false; int until = 0; };
+    std::map<int, Stream> streams;
+    ClipPlan plan;
+    std::vector<TakeSpan> heads;                         // where the song's clips of them begin
+    int ticks = 1, goingTo = -1, goingAt = -1;           // idle's; and the bar that it was sent to last, and when
+    void streamsOf(const Song& s);
+    void stream();
+    bool haveTake(int id);
+    bool partRoom(Piece& p);
+    bool partCame(Piece& p, bool lost);
+    void lookUp(Snapshot& s);
+    void letGo();
+    uint32_t lastTurn = 0;                               // the last song made ready
+    std::vector<std::weak_ptr<const uint32_t>> songs;    // and those made ready that are still held
+    bool have(int sample);
     Json sampleMeta(int i) const;
     void applyRecord(const RecordEvent& e);
     void writeNote(const RecordEvent& e, Json& pattern);

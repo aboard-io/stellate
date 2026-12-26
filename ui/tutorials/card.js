@@ -106,8 +106,12 @@ const PLACES = {
 const place = f => { const m = /^([^:]+)(?::(.*))?$/.exec(f); return m && PLACES[m[1]] ? [PLACES[m[1]], /^\d+$/.test(m[2]) ? +m[2] : m[2]] : null; };
 /** the part of a thing that is on the screen: what its scrolling boxes leave of it */
 function shown(el) { if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); let l = Math.max(0, r.left), t = Math.max(0, r.top), R = Math.min(root.innerWidth, r.right), B = Math.min(root.innerHeight, r.bottom); for (let e = el.parentElement; e && e !== doc.body; e = e.parentElement) if (getComputedStyle(e).overflow !== 'visible') { const q = e.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return R - l > 4 && B - t > 4 ? { left: l, top: t, right: R, bottom: B } : null; }
-/** on the screen, and nothing lies over it but this card */
-function there(el) { const r = shown(el); if (!r) return false; const top = doc.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!top && (el === top || el.contains(top) || top.contains(el) || !!top.closest('.tcard')); }
+/** on the screen, and nothing lies over it but this card, or a button of its own: a part's menu (sec1.menu) covers most of the part on a phone */
+function there(el) {
+  const r = shown(el); if (!r) return false;
+  const top = doc.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2), k = el.dataset.k;
+  return !!top && (el === top || el.contains(top) || top.contains(el) || !!top.closest('.tcard') || !!k && !!top.closest('[data-k^="' + root.CSS.escape(k) + '."]'));
+}
 /** into view, moving only what is meant to scroll: the page itself stays where it is. On a phone the card is over the foot of the page, so what is brought comes to rest above it */
 function bring(el) {
   const card = C && C.el.getBoundingClientRect(), over = q => !!card && card.left <= q.left + 20 && card.right >= q.right - 20 && card.top > q.top + 80 ? Math.min(q.bottom, card.top) : q.bottom;

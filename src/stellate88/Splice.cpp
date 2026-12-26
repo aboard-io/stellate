@@ -54,7 +54,7 @@ float tick(Mem m, float pm) {
     float att = 0;
     const float fade = a.age < a.join ? 1.f : 1 - (a.age - a.join) / (a.join * 0.5f + 64);
     if (a.smp != nullptr && fade > 0 && a.sp < double(a.smp->length() - 1)) {
-        const float* d = a.smp->data->data();
+        const FrameRef d = a.smp->data->data();
         const size_t i = size_t(a.sp);
         const float f = float(a.sp - double(i));
         att = (d[i] + (d[i + 1] - d[i]) * f) * fade * a.mix;

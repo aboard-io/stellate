@@ -11,6 +11,8 @@ const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** a fader goes finely near the top and quickly at the bottom, as one of a desk does. up: 0 to 100, level: as the song keeps it */
 const LAW = 2.2;
 const toLevel = up => Math.round(100 * (up / 100) ** LAW * 100) / 100, toUp = level => 100 * (clamp(level, 0, 100) / 100) ** (1 / LAW);
+/** is it a loudness, whose fader goes by toUp? A drum's in its kit is one too */
+const isLevel = at => /^((tracks|groups)\.\d+(\.kit\.\d+\.strip)?\.level|master)$/.test(at);
 const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { places: 1 }).replace('-', '−') : msg('track-silent');
 /** what a meter shows of a peak, 0 to 1 */
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
@@ -68,31 +70,147 @@ function place(id, name, path, value) {
   return e;
 }
 const volume = (id, name, path, value, c, def = 80) => slider({ id, song: path.join('.'), label: msg('track-volume-of', { name }), max: 100, def: toUp(def), value: toUp(value ?? def), color: c, about: msg('track-volume'),
-  format: up => dbText(toLevel(up)), set: (up, drag) => g.set(path, 'VOLUME')(toLevel(up), drag), done: paint });
+  step: 0.1, format: up => dbText(toLevel(up)), set: (up, drag) => g.set(path, 'VOLUME')(toLevel(up), drag), done: paint });
 const meter = at => h('i', { class: 'lvl', 'data-m': at, 'aria-hidden': 'true' });
 /** every head is made here, with the same things in the same places */
-function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small }) {
+function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small, kit, moved }) {
   const own = e => !e.target.closest('.hb, .rg');
   const el = h('div', { ...at, class: 'head' + cls + (on ? ' on' : '') + (off ? ' off' : ''), style: { '--c': c, '--tint': tint(c) },
     onclick: e => { if (own(e)) choose(); }, ondblclick: e => { if (own(e)) open(); },
   },
   h('span', { class: 'tile', title }, icon(sign, 18)),
-  h('button', { type: 'button', class: 'name', 'data-k': id, 'aria-label': said || name, 'aria-pressed': String(!!on) }, number && h('small', null, number), h('span', null, name), badge),
-  !small && h('span', { class: 'tools' }, moves,
+  h('button', { type: 'button', class: 'name', 'data-k': id, 'aria-label': said || name, 'aria-pressed': String(!!on) }, number && h('small', null, number), h('span', { class: moved ? 'moved' : null }, name), badge),
+  !small && h('span', { class: 'tools' }, kit, moves,
     more && key('more', id + '.menu', icon('more', 16), msg('daw-menu-for', { name }), null, e => more(e.currentTarget), { 'aria-haspopup': 'menu' })),
-  h('span', { class: 'keys' }, keys), !small && vol, !small && pan, meter(id === 'hdmaster' ? 'master' : at['data-t'] ?? at['data-bus']));
+  h('span', { class: 'keys' + (small && kit ? ' three' : '') }, keys, small && kit), !small && vol, !small && pan, meter(id === 'hdmaster' ? 'master' : at['data-t'] ?? at['data-bus']));
   if (more) W.S88Hold.rests(el, () => more(el.querySelector('.name')));
   return el;
 }
-/** the tracks whose automation is shown under them. One that has none is asked what is to move */
+/** the tracks whose automation is shown under them, and the drums of a kit (X.laneKey). One that has none is asked what is to move */
 const shown = U.lanes ||= new Set();
+/** the kits that are open: a row for each of their drums under them here, and a strip for each beside theirs in the mixer */
+const kits = U.kits ||= new Set(), everyDrum = U.everyDrum ||= new Set();
+const isKit = t => S().tracks[t]?.mode === 3;
+/** the drums of a kit that the song plays, or that were mixed or are moved by a line, and with every, all that it has */
+function drumsOf(t, every = everyDrum.has(t)) {
+  const tr = S().tracks[t], n = tr.kit.length, played = new Set(tr.patterns.flatMap(p => p.notes.map(q => ((q.n % n) + n) % n)));
+  const all = tr.kit.map((_, k) => k), used = all.filter(k => played.has(k) || g.X.own(t, k).length || !M.padStripPass(tr.kit[k].strip) || A.padBit(tr, 'padMute', k) || A.padBit(tr, 'padSolo', k));
+  return every || !used.length ? all : used;
+}
+const openKit = t => C.exec('track.drums', { t });
+/** the kits that are open here and in the mixer, for the command that opens one (ui/os/app/shell.js) */
+A.kitsSeen = {
+  open: t => kits.has(t),
+  set(t, on) { if (on) kits.add(t); else kits.delete(t); paint(); },
+};
+const kitKey = (t, name, sign = kits.has(t) ? 'down' : 'fwd', at = 'tr' + t) => key('kit', at + '.kit', icon(sign, 16), msg('track-each-drum', { name }), null, () => openKit(t), { 'aria-expanded': String(kits.has(t)) });
+/** every track and drum that something moves */
+function movedOnes() {
+  return S().tracks.flatMap((_, t) => [...(g.X.under(t, 100).length ? [t] : []), ...(isKit(t) ? S().tracks[t].kit.map((_, k) => k).filter(k => g.X.own(t, k).length).map(k => g.X.laneKey(t, k)) : [])]);
+}
+/** is there a line that moves the whole song? */
+const songLanes = () => (S().automation || []).some(l => l?.target?.module === 'master');
+/** all the automation at once: put away, or shown wherever there is some */
+A.lanesSeen = {
+  any: () => [...shown].some(k => typeof k !== 'string' || kits.has(parseInt(k, 10))) || !U.songLanesOff && songLanes(),
+  all(on) {
+    shown.clear();
+    U.songLanesOff = !on;
+    if (on) for (const k of movedOnes()) { shown.add(k); if (typeof k === 'string') kits.add(parseInt(k, 10)); }
+    paint();
+  },
+};
 /** what moves in a track, by its lines and its waves: its head says so while they are folded away */
 const moving = t => g.moves.lanes(t).map(q => q.name).join(', ');
-function lanesOf(el, t) {
-  const has = g.X.under(t, 100).length > 0;
-  if (shown.has(t)) shown.delete(t); else shown.add(t);
+function lanesOf(el, t, pad = -1) {
+  const has = g.X.under(t, 100, pad).length > 0, id = g.X.laneKey(t, pad);
+  // (all that moves is in the drums of a kit that is closed: it opens there)
+  const inDrums = pad < 0 && !has && isKit(t) ? S().tracks[t].kit.map((_, k) => k).filter(k => g.X.own(t, k).length) : [];
+  if (inDrums.length && !shown.has(id)) {
+    kits.add(t);
+    for (const k of inDrums) shown.add(g.X.laneKey(t, k));
+    return paint();
+  }
+  if (shown.has(id)) shown.delete(id); else shown.add(id);
   paint();
-  if (!has && shown.has(t)) setTimeout(() => g.X.laneMenu(document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || el, t), 60);
+  if (!has && shown.has(id)) setTimeout(() => g.X.laneMenu(document.querySelector(`.surface [data-k="tr${id}.lanes"], .surface [data-k="tr${id}.addlane"]`) || el, t, pad), 60);
+}
+/** under the lanes of a track or of one of its drums: another, or away with them */
+function lanesFoot(t, small, pad = -1) {
+  const id = g.X.laneKey(t, pad), high = small ? 48 : 36, name = pad >= 0 ? g.padsOf(S().tracks[t])[pad] : nice(S().tracks[t].name);
+  // (the row goes away with what has the keyboard in it: that goes to the row it was under)
+  const away = () => { shown.delete(id); paint(); setTimeout(() => (document.querySelector(`.surface [data-k="tr${id}.lanes"]`) || document.querySelector(`.surface [data-k="tr${id}.hear"]`))?.focus(), 60); };
+  return { h: high, row: h('div', { class: 'xrow', style: { height: high + 'px' } }), head: h('div', { class: 'rh sub lanesfoot' + (pad >= 0 ? ' deep' : '') },
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `tr${id}.addlane`, 'aria-label': msg('track-add-automation') + ', ' + name, 'aria-haspopup': 'menu', onclick: e => g.X.laneMenu(e.currentTarget, t, pad) }, icon('plus', 14), h('span', null, small ? msg('app-add') : msg('track-add-automation'))),
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `tr${id}.hide`, 'aria-label': msg('track-hide-automation') + ', ' + name, title: msg('track-hide-automation'), onclick: away }, icon('up', 14))) };
+}
+
+// ======================================================================= the drums of a kit
+const DRUM = { big: 42, small: 48 };
+const padKey = (t, pad, cmd, cls, words, said, on) => key(cls, `tr${t}.${pad}.${cmd}`, words, said, on, () => act('pad.' + cmd, { t, pad }));
+const padMute = (t, pad, name) => padKey(t, pad, 'mute', 'm', msg('daw-mute-short'), msg('daw-mute-button', { name }), A.padBit(S().tracks[t], 'padMute', pad));
+const padSolo = (t, pad, name) => padKey(t, pad, 'solo', 's', msg('daw-solo-short'), msg('daw-solo-button', { name }), A.padBit(S().tracks[t], 'padSolo', pad));
+const chooseDrum = (t, pad) => { U.pad = pad; g.heard(t, pad, 110); choose(t); };
+/** the place in the song where a drum's level is, and what puts it there: the drum gets its strip with its first change */
+const padLevel = (t, pad) => ({ path: ['tracks', t, 'kit', pad, 'strip', 'level'], value: A.padStrip(S().tracks[t], pad).level, def: 100,
+  put: (up, drag) => act('pad.level', { t, pad, value: toLevel(up) }, drag) });
+/** all that can be done with one drum: how loud it is and where, then mute, solo, its lines and its sound */
+function drumMenu(el, t, pad) {
+  const tr = S().tracks[t], name = g.padsOf(tr)[pad], v = padLevel(t, pad), c = color(t), id = g.X.laneKey(t, pad);
+  const level = W.S88Plain.range({ id: 'mlv' + id, song: v.path.join('.'), label: msg('daw-level'), about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: 100, value: toUp(v.value), color: c, format: up => dbText(toLevel(up)), set: v.put, done: paint });
+  const place = W.S88Plain.range({ id: 'mpan' + id, song: ['tracks', t, 'kit', pad, 'strip', 'pan'].join('.'), label: msg('track-pan'), about: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, mid: true, value: A.padStrip(tr, pad).pan || 0, color: INK, format: g.panText, set: (value, drag) => act('pad.pan', { t, pad, value: Math.round(value) }, drag), done: paint });
+  menu(el, [{ head: name }, h('div', { class: 'drumset' }, level, place),
+    { label: msg('daw-mute'), on: A.padBit(tr, 'padMute', pad), go: () => act('pad.mute', { t, pad }) }, { label: msg('tree-solo'), on: A.padBit(tr, 'padSolo', pad), go: () => act('pad.solo', { t, pad }) }, '-',
+    { label: shown.has(id) ? msg('track-hide-automation') : msg('track-automation-of', { name }), sign: 'curve', go: () => lanesOf(el, t, pad) },
+    { label: msg('dev-edit-sound'), go: () => { U.pad = pad; openAt('sound', t); } }], { label: name });
+}
+/** a drum's row: its sign, its level with its name in it, mute, solo, and what moves it */
+function drumHead(t, pad, small) {
+  const tr = S().tracks[t], name = g.padsOf(tr)[pad], sign = W.S88DrumIcons.of(tr.kit[pad]), id = g.X.laneKey(t, pad), c = color(t), v = padLevel(t, pad);
+  const has = g.X.own(t, pad), said = has.map(l => g.X.sayLane(l, true)).join(', '), quiet = A.padBit(tr, 'padMute', pad) || A.padOff(tr, pad);
+  const hear = h('button', { type: 'button', class: 'sign', 'data-k': `tr${id}.hear`, title: msg('track-hear-drum', { name }), 'aria-label': msg('track-hear-drum', { name }), 'aria-pressed': String(U.t === t && U.pad === pad), 'aria-haspopup': small ? 'menu' : null,
+    onclick: e => { const at = e.currentTarget; chooseDrum(t, pad); if (small) drumMenu(document.querySelector(`.surface [data-k="tr${id}.hear"]`) || at, t, pad); } },
+    icon(sign, 18), small && h('span', { class: has.length ? 'moved' : null, title: has.length ? msg('track-automation-moving', { name, what: said }) : null }, name));
+  const bar = !small && W.S88Plain.range({ id: 'lv' + id, song: v.path.join('.'), label: name, about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: 100, value: toUp(v.value), color: c, format: up => dbText(toLevel(up)), set: v.put, done: paint });
+  if (bar) bar.setAttribute('aria-label', msg('track-volume-of', { name }));
+  return h('div', { class: 'drumhead' + (U.t === t && U.pad === pad ? ' on' : '') + (quiet ? ' off' : ''), 'data-pad': pad, style: { '--c': c, '--tint': tint(c) },
+    oncontextmenu: e => { if (e.defaultPrevented || e.target.closest('.rg')) return; e.preventDefault(); drumMenu(e.currentTarget.querySelector('.sign'), t, pad); } }, hear, bar,
+    // (a phone has room for one of the two: the one that is on)
+    (!small || !A.padBit(tr, 'padSolo', pad)) && padMute(t, pad, name), (!small || A.padBit(tr, 'padSolo', pad)) && padSolo(t, pad, name),
+    !small && key('lanes' + (has.length ? ' has' : ''), `tr${id}.lanes`, icon('curve', 16), has.length ? msg('track-automation-moving', { name, what: said }) : msg('track-automation-of', { name }), shown.has(id), e => lanesOf(e.currentTarget, t, pad)));
+}
+/** where a drum is hit along the song, as high as it is loud */
+function drumHits(cv, t, pad, from, long, ppb, high) {
+  const s = S(), tr = s.tracks[t], c = paper(cv, from, long, ppb, high), n = tr.kit.length, px = ppb / g.perBar(tr), end = from + long;
+  c.fillStyle = color(t);
+  const quiet = tr.mute || A.padBit(tr, 'padMute', pad) || A.padOff(tr, pad), wide = clamp(px * 0.7, 1, 6);
+  for (const q of K.clips(s, t)) for (const d of q.list) {
+    if ((E.scenePads(E.sceneOf(s, d.k), t) >> pad) & 1) continue;
+    const mine = d.pat.notes.filter(x => ((x.n % n) + n) % n === pad && x.s < d.pat.len);
+    if (mine.length) for (let r = d.from - d.phase; r < d.to; r += d.pat.len) for (const x of mine) {
+      const at = r + x.s, left = at * px;
+      if (at < d.from || at >= d.to || left > end || left + wide < from) continue;
+      const tall = (high - 12) * (0.3 + 0.7 * x.v / 127);
+      c.globalAlpha = quiet ? 0.3 : 0.9;
+      c.fillRect(left, high - 6 - tall, wide, tall);
+    }
+  }
+}
+/** the rows of a kit that is open */
+function drumRows(t, wide, ppb, small, put, papers) {
+  const high = small ? DRUM.small : DRUM.big, some = drumsOf(t), more = S().tracks[t].kit.length - drumsOf(t, false).length;
+  for (const pad of some) {
+    const cv = h('canvas', { 'aria-hidden': 'true' }), at = e => { const r = e.currentTarget.getBoundingClientRect(); return (e.clientX - r.left) / (r.width / wide) / ppb; };
+    papers.push((from, long) => drumHits(cv, t, pad, from, long, ppb, high));
+    const open = e => { const bar = at(e), k = S().sections.findIndex((q, i) => bar >= g.secStart(i) && bar < g.secStart(i) + g.secBars(q)); U.pad = pad; if (k >= 0) openCell(k, t); };
+    put({ h: high, head: drumHead(t, pad, small), row: h('div', { class: 'xrow drumrow', 'data-pad': pad, title: msg('track-open-drum', { name: g.padsOf(S().tracks[t])[pad] }), style: { height: high + 'px' }, onclick: open }, cv) });
+    if (!shown.has(g.X.laneKey(t, pad))) continue;
+    for (const x of g.X.under(t, wide, pad)) { x.head.classList.add('deep'); put(x); }
+    put(lanesFoot(t, small, pad));
+  }
+  if (more > 0) put({ h: small ? 48 : 36, row: h('div', { class: 'xrow', style: { height: (small ? 48 : 36) + 'px' } }), head: h('div', { class: 'rh sub' },
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `tr${t}.moredrums`, 'aria-expanded': String(everyDrum.has(t)), onclick: () => { if (!everyDrum.delete(t)) everyDrum.add(t); paint(); } },
+      icon(everyDrum.has(t) ? 'up' : 'down', 14), everyDrum.has(t) ? msg('track-played-drums') : msg('track-more-drums', { count: more }))) });
 }
 /** what can be recorded on: the notes that are played, or a microphone */
 const records = tr => !tr.free && !tr.freeze;
@@ -128,9 +246,10 @@ const armed = (t, name, tr) => records(tr) ? key('r', `tr${t}.arm`, h('u'), msg(
 function head(t, small) {
   const tr = S().tracks[t], name = nice(tr.name), T = ['tracks', t], sound = SI.of(tr);
   const badge = tr.freeze ? h('em', { class: 'ff-badge' }, W.S88Performance.frozen(tr)) : tr.free && W.S88DawFreeForm ? h('em', { class: 'ff-badge' }, W.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
-  return headOf({ at: { 'data-t': t }, id: 'tr' + t, c: color(t), sign: sound.id, title: sound.name, number: t + 1, name, badge, small,
+  return headOf({ at: { 'data-t': t }, id: 'tr' + t, c: color(t), sign: sound.id, title: sound.name, number: t + 1, name, badge, small, moved: small && !!moving(t),
     said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => choose(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
     moves: key('lanes' + (moving(t) ? ' has' : ''), `tr${t}.lanes`, icon('curve', 16), moving(t) ? msg('track-automation-moving', { name, what: moving(t) }) : msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
+    kit: isKit(t) && kitKey(t, name),
     keys: [mute(t, name, tr), solo(t, name, tr), !small && armed(t, name, tr)],
     vol: volume('lv' + t, name, [...T, 'level'], tr.level, color(t)), pan: place('pn' + t, name, [...T, 'pan'], tr.pan) });
 }
@@ -391,7 +510,8 @@ function arrange(box) {
     small && h('button', { type: 'button', class: 'song', 'data-k': 'song-name', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) }, h('span', null, nice(s.name)), icon('down', 13)),
     small ? quick('rows', msg('track-lanes-over'), 'rows', e => g.X.menu(e.currentTarget, ['-', { head: msg('notes-snap') }, ...hand.snaps()]), null, { 'aria-haspopup': 'menu' }) : [
       drop('grid:snap', msg('snap-of', { to: hand.snapName() }), [h('small', null, msg('notes-snap')), hand.snapName()], e => menu(e.currentTarget, hand.snaps(), { label: msg('notes-snap') })),
-      drop('rows', msg('track-lanes-over'), msg('track-lanes'), e => g.X.menu(e.currentTarget))],
+      drop('rows', msg('track-lanes-over'), msg('track-lanes'), e => g.X.menu(e.currentTarget)),
+      quick('autos', msg('track-all-automation'), 'curve', () => C.exec('auto.show'), null, { 'aria-pressed': String(shown.size > 0) })],
     h('span', { class: 'sp' }),
     quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12),
     !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit'))));
@@ -406,11 +526,12 @@ function arrange(box) {
   };
   g.X.top(wide, ppb).forEach(put);
   // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
-  const pictures = [], papers = [], seen = { from: 0, to: 0 }, room = box.clientWidth;
+  const pictures = [], papers = [], rows = [], seen = { from: 0, to: 0 }, room = box.clientWidth;
   const show = at => {
     Object.assign(seen, wide <= room + 2 * BESIDE ? { from: 0, to: wide } : { from: Math.round(clamp(at - BESIDE, 0, wide - room)), to: Math.round(Math.min(wide, at + room + BESIDE)) });
     pictures.forEach((cv, t) => draw(cv, t, seen.from, seen.to - seen.from, ppb, rh));
     papers.forEach(cv => paper(cv, seen.from, seen.to - seen.from, ppb, rh));
+    rows.forEach(draw => draw(seen.from, seen.to - seen.from));
   };
   const scrolled = e => {
     const el = e.currentTarget, at = el.scrollLeft;
@@ -424,10 +545,10 @@ function arrange(box) {
     left.append(head(t, small));
     right.append(row);
     pictures.push(cv);
+    if (isKit(t) && kits.has(t)) drumRows(t, wide, ppb, small, put, rows);
     if (!shown.has(t)) return;
     g.X.under(t, wide).forEach(put);
-    put({ h: 36, row: h('div', { class: 'xrow', style: { height: '36px' } }), head: h('div', { class: 'rh sub' },
-      h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `tr${t}.addlane`, onclick: e => g.X.laneMenu(e.currentTarget, t) }, icon('plus', 14), msg('track-add-automation'))) });
+    put(lanesFoot(t, small));
   });
   put({ h: 54, row: h('div', { class: 'xrow', style: { height: '54px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
     'aria-haspopup': 'menu', disabled: s.tracks.length >= A.maxTracks(), onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
@@ -447,6 +568,7 @@ let ran = false;
 function peak(at) {
   if (at === 'master') return M.masterMeter || 0;
   if (at === 'left' || at === 'right') return M.masterLR?.[at === 'left' ? 0 : 1] || 0;
+  if (at.startsWith('pad')) { const [t, pad] = at.slice(3).split('.'); return M.status?.pads?.[t]?.[pad] || 0; }
   return (at.startsWith('group') ? M.status?.groups?.[at.slice(5)]?.peak : M.meters[at]) || 0;
 }
 function frame() {
@@ -471,13 +593,13 @@ function follow() {
   for (const [at, value] of g.X.played()) for (const e of document.querySelectorAll(`[data-k="${at}"], [data-song="${at}"]`)) {
     if (!e.sees || gone.get(e) === value) continue;
     gone.set(e, value);
-    e.sees(/^(tracks|groups)\.\d+\.level$|^master$/.test(at) ? toUp(value) : value);
+    e.sees(isLevel(at) ? toUp(value) : value);
   }
 }
 Object.assign(g, { record, recording });
 /** a line of movement under the chosen track, or away again */
 const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
-return { hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
+return { kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
 };
-Object.assign(W.S88DawTracks, { toLevel, toUp, dbText, meterOf, headWide, INK });
+Object.assign(W.S88DawTracks, { isLevel, toLevel, toUp, dbText, meterOf, headWide, INK });
 })();

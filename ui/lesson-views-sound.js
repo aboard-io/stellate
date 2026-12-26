@@ -125,7 +125,7 @@ root.S88LessonRoom.views.sound = (/** @type {any} */ c) => {
     const T = fin ? 0 : Room.every(); hide(pads, !T);
     live(pads, [U.room.step, !!T, busy].join(), () => { if (!T) return pads.replaceChildren(); const b = /** @type {any} */ (h('button.ry-pad', { type: 'button', disabled: busy }, h('span', null, msg('lesson-sound-tap')), h('small', { 'aria-hidden': 'true' }, msg('lesson-beat-key', { key: 'F' })))); b.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => { if (e.button) return; tap(); b._p = Date.now(); }); b.addEventListener('click', () => { if (Date.now() - (b._p || 0) > 700 || !b._p) tap(); b._p = 0; }); pads.replaceChildren(b); });
     if (pads.firstChild) { const on = Date.now() - n.flash < 110; if (pads.firstChild.classList.contains('is-down') !== on) pads.firstChild.classList.toggle('is-down', on); }
-    const give = fin || !!st.keep; hide(keep, !give); live(keep, String(give) + n.kept, () => { const b = c.kit.button(msg('lesson-beat-add'), () => { root.S88C.exec('hear.add', { made: Room.made() }); ex('hear.keep'); }, { main: true, icon: 'plus' }); keep.replaceChildren(b, h('span.lv-note', { role: 'status' }, n.kept ? msg('lesson-beat-added') : '')); });
+    const give = fin || !!st.keep; hide(keep, !give); live(keep, String(give) + n.kept, () => { const b = c.kit.button(msg('lesson-beat-add'), () => { root.parent.S88C.exec('hear.add', { made: Room.made() }); ex('hear.keep'); }, { main: true, icon: 'plus' }); keep.replaceChildren(b, h('span.lv-note', { role: 'status' }, n.kept ? msg('lesson-beat-added') : '')); });
   } };
 };
 })(window);

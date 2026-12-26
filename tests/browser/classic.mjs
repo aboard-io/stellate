@@ -572,7 +572,7 @@ try {
   await q.evaluate(() => S88Surface.visit('mix'));
   await tabIs(q, 'mixer');
   await k(q, 'mx.menu').click();
-  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Console', 'Balance levels', 'Add group']);
+  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Console', 'Balance levels', 'Add group', 'Add a shared effect']);
   await q.keyboard.press('Escape');
   await q.locator('.mxst [data-k="tr2.mute"]').click();
   await until(() => [...document.querySelectorAll('[data-k="tr2.mute"]')].length === 2 && [...document.querySelectorAll('[data-k="tr2.mute"]')].every(e => e.getAttribute('aria-pressed') === 'true'));
@@ -770,7 +770,7 @@ try {
     await k(f, 'stt0').tap();
     await f.locator('.mxone').waitFor();
     assert.deepEqual(await crosses('.mxone .mxst', all), []);
-    const left = await f.locator('.mxone :is(.mxr.out em, .mxs > span)').evaluateAll(l => [...new Set(l.filter(e => e.offsetWidth).map(e => Math.round(e.getBoundingClientRect().left)))]);
+    const left = await f.locator('.mxone :is(.mxr.out em, .mxs .rg > b, .panr .rg > b)').evaluateAll(l => [...new Set(l.filter(e => e.offsetWidth).map(e => Math.round(e.getBoundingClientRect().left)))]);
     assert.equal(left.length, 1, 'names that begin at ' + left);
     await f.locator('.mxwrap button').first().tap();
     await k(f, 'mx.console').tap();

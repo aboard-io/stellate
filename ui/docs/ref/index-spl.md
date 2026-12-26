@@ -3167,6 +3167,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.clock](cmd-track.md#track-clock), Track, group and zone commands
 - [track.dac](cmd-track.md#track-dac), Track, group and zone commands
 - [track.div](cmd-track.md#track-div), Track, group and zone commands
+- [track.drums](cmd-track.md#track-drums), Track, group and zone commands
 - [track.dup](cmd-track.md#track-dup), Track, group and zone commands
 - [track.dynamics](cmd-track.md#track-dynamics), Track, group and zone commands
 - [track.eq](cmd-track.md#track-eq), Track, group and zone commands

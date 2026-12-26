@@ -58,7 +58,7 @@ The spectrum error rises because the modes stand in chance places, not where one
 | Sound between the partials, 0.3 to 1 kHz, dB | -32 | -24 | -24 |
 
 - **Vibrato.** It is there early, grows for most of a second, differs from note to note, and carries on through a slur. At TinySOL's own width the violin lost every hearing in a tune, so it is wider than the recordings.
-- **Slurs.** A finger takes 18 to 50 ms to land, longer the farther it goes. It took 4.
+- **Slurs.** See "Fingers, not a portamento".
 - **The start of a stroke.** In a score the top of the tone comes with its body, not before it.
 - **Not taken.** A brighter top and less bow noise from F4 up measured nearer the recordings and lost both hearings of a solo line ("a hard, nearly constant reed-like buzz").
 
@@ -94,6 +94,48 @@ Each preset was levelled on one note. The violin's, G4, is 6 dB louder than its 
 | Spread (standard deviation) | 3.4 | 3.9 to 2.5 | 3.3 | 4.1 to 2.8 |
 
 The violin above C#6 is still about 5 dB under its median. It has not been compared with the recordings.
+
+## Fingers, not a portamento
+
+Up high, a line played under one bow sounded like a synthesiser's portamento. Every change slid on the same smooth curve in 18 to 50 ms, at a level that did not move.
+
+`python3 -I tools/listen/spread.py slurs` reads the legato phrases of a real violin, viola and cello:
+
+| Under one bow | How long a step takes, ms (quarters) | Leaps of 3 to 10 semitones over in 16 ms | The tone falls at a step, dB |
+| --- | --- | --- | --- |
+| Violin | 7, 16, 21 | 10 of 10 | 5.3 |
+| Viola | 8, 26, 32 | 42 of 44 | 4.7 |
+| Cello | 14, 22, 40 | 20 of 21 | 4.6 |
+
+So the left hand now stands somewhere on the string and reaches a fourth or so from there. A step is a finger that falls, sooner or later, never twice alike. A leap is over in a few milliseconds. Now and then, and more often after a long note than in a run, the hand is heard to go there: most of the way quickly, the rest slower. The tone gives way by 3 dB as a finger lands.
+
+Two ways were tried and lost:
+
+- **The dip taken from the wave on the string.** The bow lost its hold and caught again with a scrape at every change. It lost 18 hearings of 20. The dip is now in what leaves the string.
+- **A leap cut to its new length in one sample.** It sounded like a new key. It lost 16 of 20.
+
+**The violin's steady noise.** A violin alone had a low noise behind it. Between the partials of a tune it lay 7 dB over recorded legato at 200 Hz and 5 dB over at 400, and matched it from 1 kHz up. The slow part of the hairs' noise is gone there. The viola and the cello were level with their recordings and keep theirs. On all four what is left comes and goes, and where a note goes on from the last the hairs catch by a third less. A first stroke keeps all of its bite.
+
+## One violin, not two
+
+A line on the violin sounded like two instruments: some notes thin and scratched, the next a round hoot. A listener marked every key three times, and marked the same keys the same way each time. Bb4 was the worst hoot, and G3 to A3 and D6 the worst scrapes.
+
+The mark follows two numbers: how much of a note is its first partial, and how much of it lies over 2 kHz. Two things moved those from key to key.
+
+- **The balance.** The violin's fixed bands had 7 to 9 dB too little from 2 to 3 kHz against two sets of recordings, and too much from 800 to 1000 Hz. A note low in partials had nothing there to hold it together. The bands were fitted again.
+- **The wood.** Its modes stand at chance places. One took 12 dB from the first partial of A4 and gave 2 dB to that of Bb4, the next key. `wood.py keys` moves the modes' heights by the least that brings every key's mark to a smooth line, and holds the third octaves of a long line where they were. The table in use was made this way from notes a player bowed, so a new run comes near it and not to it.
+- **The hand.** `bow::even` was measured again on the new wood and has half as much to do.
+
+It was not the bow's noise. With that taken out the violin was preferred less.
+
+| Violin | Before | Now |
+| --- | --- | --- |
+| Loudness from one key to the next, to the ear, dB | 3.0 | 1.4 |
+| The same with a score's even hand, dB | 1.5 | 0.3 |
+| Heard blind, in both orders: 16 solo passages | 3 of 32 | 29 of 32 |
+| The violin section, 8 passages | 2 of 16 | 14 of 16 |
+
+What it costs: a note played hard is more nasal than it was, and soft answers stand out less. The slow strings, the ensemble and the quartet are about 1.5 dB softer as presets, the solo violin 1.8 dB louder.
 
 ## The open strings let go
 

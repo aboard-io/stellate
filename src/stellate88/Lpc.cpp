@@ -58,7 +58,7 @@ void vowelFrame(Lp& l, const Ctl& c) {
 }
 void sampleFrame(Lp& l, const Ctl& c, double at) {
     const Sample& sm = *c.smp;
-    const float* d = sm.data->data();
+    const FrameRef d = sm.data->data();
     const double len = double(sm.length()), step = double(sm.rate) / c.sr;
     float x[WIN];
     for (int i = 0; i < WIN; ++i) { // the sample at the engine's rate, under a Hamming window

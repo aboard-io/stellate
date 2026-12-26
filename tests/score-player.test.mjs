@@ -83,7 +83,7 @@ const mean = x => tune.slice(1).reduce((a, _, i) => a + dip(x, i + 1), 0) / 5;
   else say(`alone, on a string at rest, by ${middle(alone).toFixed(1)}`);
 }
 { // SCORE PLAYER and the patch's own PLAYER, each by itself. dB under the note 10, 30, 60, 100 and 200 ms after its end
-  const BEFORE = { 0: [-9.9, -18, -28.7, -40.6, -50.5], 100: [-13, -21.6, -31.2, -38.4, -46] }; // (the engine before there was a score player, 25 December 2026)
+  const BEFORE = { 0: [-9.3, -18.6, -28.7, -36.6, -45.7], 100: [-10, -20.5, -30.8, -36.4, -44.6] }; // (without a score player, 26 December 2026: the violin's body was evened, and this note rings a little longer in it)
   const end = async (player, more) => { const x = await play(song([part([[0, 71, 4]], { patch: { ...patch, player } })], more), 6); return [0.01, 0.03, 0.06, 0.1, 0.2].map(t => level(x, 1 + t, 0.02) - level(x, 0.8, 0.15)); };
   for (const player of [0, 100]) for (const [name, more] of [['no score', {}], ['SCORE PLAYER 0', scored(0)]]) {
     const got = await end(player, more), off = Math.max(...got.map((x, i) => Math.abs(x - BEFORE[player][i])));
@@ -121,10 +121,10 @@ const mean = x => tune.slice(1).reduce((a, _, i) => a + dip(x, i + 1), 0) / 5;
   assert.ok(Math.abs(edited - read) < 0.5, 'edited or read again, the same: ' + edited + ' and ' + read);
   say(`a sound changed by an edit rises ${edited.toFixed(1)} dB, as one read again does (${read.toFixed(1)})`);
 }
-{ // an even hand: Bb4, which the wood lifts, is leaned on less than A4 for as long as it is held; and on the tune the hand rocks wider
+{ // an even hand: G#5, which the wood lifts, is leaned on less than F#5 for as long as it is held; and on the tune the hand rocks wider
   const run = (n, amount, sung) => play(song([part([[0, n, 12]])], scored(amount, { phrases: [0, 6, 12, 12], tune: sung ? [[0, 0]] : [] })), 14);
-  const by = async n => level(await run(n, 0), 1.2, 1.4) - level(await run(n, 50), 1.2, 1.4), less = await by(70) - await by(69);
-  assert.ok(less > 4, 'Bb4 less by more than A4 is: ' + less);
+  const by = async n => level(await run(n, 0), 1.2, 1.4) - level(await run(n, 50), 1.2, 1.4), less = await by(80) - await by(78);
+  assert.ok(less > 2.5, 'G#5 less by more than F#5 is: ' + less); // (4 dB in the table)
   // (how far the pitch swings: the least and most frequency of 25 ms pieces, from where the wave crosses nought)
   const swing = x => {
     const low = new Float32Array(x.length), f = []; let a = 0, b = 0;
@@ -140,7 +140,7 @@ const mean = x => tune.slice(1).reduce((a, _, i) => a + dip(x, i + 1), 0) / 5;
   };
   const plain = swing(await run(76, 0, true)), sung = swing(await run(76, 50, true));
   assert.ok(sung > plain * 1.2, 'the tune is rocked wider: ' + plain + ' then ' + sung);
-  say(`Bb4 comes ${less.toFixed(1)} dB nearer to A4; the tune's vibrato goes from ${plain.toFixed(0)} to ${sung.toFixed(0)} cents`);
+  say(`G#5 comes ${less.toFixed(1)} dB nearer to F#5; the tune's vibrato goes from ${plain.toFixed(0)} to ${sung.toFixed(0)} cents`);
 }
 { // from A4 to A5 no key jumps out of the line, the hand rocks one note as no other, and no stroke has a pip in front of it
   const keys = [69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81], got = [];

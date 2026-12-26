@@ -4,7 +4,8 @@
  "address": "#t8.sound",
  "in": "[data-in=work] .body",
  "shares": [
-  "limits"
+  "limits",
+  "effects-tab"
  ],
  "skip": [
   "/^(More of Limits|The sound of )/"

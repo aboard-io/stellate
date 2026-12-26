@@ -17,11 +17,11 @@ const EQ_MIN = -26, EQ_MAX = 6;
 
 /** @typedef {{ state: string, name: string, genre: string, bpm: number, secs: number, progress: number, playing: boolean,
  *   pos0: number, t0: number, pitch: number, push: number, cue: number, eq: { hi: number, mid: number, low: number }, vol: number,
- *   buf: AudioBuffer | null, data: Float32Array[] | null, peaks: Float32Array, fine: Float32Array, src: AudioBufferSourceNode | null,
+ *   buf: AudioBuffer | null, peaks: Float32Array, fine: Float32Array, src: AudioBufferSourceNode | null,
  *   nodes: { low: BiquadFilterNode, mid: BiquadFilterNode, hi: BiquadFilterNode, vol: GainNode, xf: GainNode } | null, job: number }} Deck */
 /** @returns {Deck} */
 const fresh = () => ({ state: 'EMPTY', name: '', genre: '', bpm: 120, secs: 0, progress: 0, playing: false, pos0: 0, t0: 0, pitch: 0, push: 0, cue: 0,
-  eq: { hi: 0, mid: 0, low: 0 }, vol: 80, buf: null, data: null, peaks: new Float32Array(0), fine: new Float32Array(0), src: null, nodes: null, job: 0 });
+  eq: { hi: 0, mid: 0, low: 0 }, vol: 80, buf: null, peaks: new Float32Array(0), fine: new Float32Array(0), src: null, nodes: null, job: 0 });
 const D = { decks: [fresh(), fresh()], xf: 0, xfFrom: -1, xfBeats: 0, clock: /** @type {(() => number) | null} */ (null) };
 
 // ---- time: the audio's clock where there is one, else the page's (a test's own)
@@ -95,19 +95,24 @@ const setXf = x => {
 A.keptSong = async name => { const L = /** @type {any} */ (window).S88L, b = await L.api('loadSong', name), s = b && await L.songFromPNG(Uint8Array.from(atob(b), ch => ch.charCodeAt(0))); if (!s) throw new Error(name + ' has no song in it'); return typeof s === 'string' ? JSON.parse(s) : s; };
 const songFor = async (genre, seed, file) => { if (file.startsWith('kept:')) return window.S88Schema.migrate(await A.keptSong(file.slice(5))); if (genre) return A.bandMake(genre, seed); if (!file) return JSON.parse(JSON.stringify(window.S88Doc.own()));
   const s = await window.S88L.fetchJSON('songs/' + file); if (!s) throw Error('no song ' + file); return window.S88Schema.migrate(JSON.parse(JSON.stringify(s))); };
+// Keep the selections, not 64 bars of stereo, between visits.
+const records = new Map();
 /** @param {number} k @param {string} genre @param {number} [seed] @param {string} [file] @param {string} [name] the file's song, before it is here */
 const load = async (k, genre, seed = 1, file = '', name = '') => {
   stop(k); const d = D.decks[k], job = ++d.job;
-  Object.assign(d, { state: 'LOADING', progress: 0, name: genre || name || (file ? file.replace(/\.json$/, '').replace(/-/g, ' ').toUpperCase() : String(M.song.name || 'THIS SONG')), genre, pitch: 0, push: 0, pos0: 0, cue: 0, buf: null, data: null });
+  records.set(k, { genre, seed, file, name });
+  let eng;
+  Object.assign(d, { state: 'LOADING', progress: 0, name: genre || name || (file ? file.replace(/\.json$/, '').replace(/-/g, ' ').toUpperCase() : String(M.song.name || 'THIS SONG')), genre, pitch: 0, push: 0, pos0: 0, cue: 0, buf: null });
   try {
     const song = await songFor(genre, seed, file); if (d.job !== job) return;
     const bars = Math.max(1, Math.min(MAX_BARS, E.songBars(song) || 16)), bpm = +song.bpm || 120, secs = bars * 240 / bpm, n = Math.round(secs * RATE);
     Object.assign(d, { bpm, secs });
     const off = M.offline || (window.S88Web && window.S88Web.offline);
-    const eng = off ? await Promise.resolve(off(RATE)).catch(() => null) : null;
+    eng = off ? await Promise.resolve(off(RATE)).catch(() => null) : null;
+    if (d.job !== job) return;
     if (!eng) { Object.assign(d, { state: 'READY', progress: 1, peaks: new Float32Array(PEAKS), fine: new Float32Array(Math.ceil(secs * bpm / 60 * FINE)) }); return; } // (silent, in time)
     let theSong = song;
-    if (!genre) { const sm = await window.S88L.songWithMedia(file ? M.songForEngine(song) : M.songForEngine()); theSong = sm.song; for (const m of sm.media) for (const [meta, pcm] of M.mediaPuts(m)) eng.call('audioPut', m.id, meta, pcm); }
+    if (!genre) { const sm = await window.S88L.songWithMedia(file ? M.songForEngine(song) : M.songForEngine()); if (d.job !== job) return; theSong = sm.song; for (const m of sm.media) for (const [meta, pcm] of M.mediaPuts(m)) eng.call('audioPut', m.id, meta, pcm); }
     theSong = Object.assign({}, theSong, { tempo: [], swell: 0 }); // (a deck's beats are even: its pitch and the beat match count on one tempo)
     if (eng.call('setSong', JSON.stringify(theSong)) !== true) throw Error('the engine would not take the song');
     for (let i = 0; i * 128 < RATE; ++i) eng.process(128); // (a second to settle on its tempo, thrown away)
@@ -119,12 +124,13 @@ const load = async (k, genre, seed = 1, file = '', name = '') => {
       d.progress = done / n;
       await new Promise(res => setTimeout(res, 0)); if (d.job !== job) return;
     }
-    eng.call('stop'); if (eng.free) eng.free();
-    d.data = [L, R];
+    eng.call('stop');
+    // Once copied to the AudioBuffer the channels are only needed for peaks.
     if (typeof AudioBuffer !== 'undefined') { const b = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: RATE }); b.copyToChannel(L, 0); b.copyToChannel(R, 1); d.buf = b; }
     d.peaks = peaksOf(L, R, PEAKS); d.fine = peaksOf(L, R, Math.ceil(secs * bpm / 60 * FINE));
     d.state = 'READY';
   } catch (e) { if (d.job === job) { d.state = 'EMPTY'; Host.say('THE DECK COULD NOT LOAD: ' + String(/** @type {Error} */ (e).message || e).toUpperCase()); } }
+  finally { eng?.free?.(); }
 };
 /** @param {Float32Array} L @param {Float32Array} R @param {number} n */
 const peaksOf = (L, R, n) => {
@@ -179,6 +185,25 @@ A.dj = {
     levels(k);
   },
   setXf: (/** @type {number} */ x) => setXf(x),
+  release() {
+    BL.walk = null;
+    D.decks.forEach((d, k) => {
+      stop(k);
+      if (d.nodes) for (const n of Object.values(d.nodes)) n.disconnect();
+      // The render checks its ticket after every yield.
+      Object.assign(d, { job: d.job + 1, state: 'EMPTY', progress: 0, nodes: null,
+        buf: null, peaks: new Float32Array(), fine: new Float32Array() });
+    });
+  },
+  reopen() {
+    for (const [k, r] of records) {
+      const d = D.decks[k];
+      if (d.state !== 'EMPTY') continue;
+      const { pos0, pitch, cue } = d;
+      void load(k, r.genre, r.seed, r.file, r.name);
+      Object.assign(d, { pos0, pitch, cue });
+    }
+  },
   load, stopAll: () => { stop(0); stop(1); },
   ready: () => D.decks.every(d => d.state === 'READY'),
   /** a clock of the test's own (null: the audio's) @param {(() => number) | null} f */
@@ -347,7 +372,7 @@ A.roomKinds.dj = {
     };
   },
   stop() { stop(0); stop(1); },
-  close() { stop(0); stop(1); },
+  close() { A.dj.release(); },
   loop() { /* (the decks are the music here, and your hands start them) */ },
   met(c) { return c.dj ? A.dj.ready() && !T.pending && /** @type {any[][]} */ (c.dj).every(cond) : undefined; },
   score(c) { const l = /** @type {any[][]} */ (c.dj || []); return !c.dj ? undefined : l.length > 1 && A.dj.ready() ? A.roomCount(l.filter(cond).length, l.length, 'DONE') : null; }, // (one thing to do: the line under the beats says it)

@@ -228,3 +228,28 @@
 .ruler .accent.khali { background: #fff; border: 1.5px solid #4d5358; box-sizing: border-box }
 .ruler .metre { display: none }
 .pl .rmk { position: absolute; bottom: 29px; height: 18px; padding: 0 6px; border-radius: 3px; background: #1c1e21; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap }
+
+/* ---- a kit that is open: a row for each of its drums, set in under the kit's own */
+.drumhead { position: relative; box-sizing: border-box; flex: none; display: grid; grid-template-columns: 30px minmax(0, 1fr) 24px 24px 24px; align-items: center; gap: 3px; height: 100%; padding-inline: 30px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line) }
+.drumhead::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; background: var(--c) }
+.drumhead::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 18px; width: 1px; background: var(--line) }
+.drumhead.on { background: var(--tint) }
+.pl .drumhead .sign { display: flex; align-items: center; gap: 6px; min-width: 0; height: 30px; padding: 0 6px; border-radius: 6px; color: var(--c); font-size: 14px; font-weight: 600; text-align: start }
+.pl .drumhead .sign:hover { background: rgba(28,30,33,.09) } .drumhead .sign svg { flex: none }
+.drumhead .sign span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pl-ink) }
+.pl .drumhead .rg { height: 30px; min-height: 30px; font-size: 14px }
+.drumhead.off .sign { opacity: .5 }
+.lane .drumrow { position: relative; cursor: pointer } .drumrow:hover { background: rgba(28,30,33,.04) }
+.drumrow canvas { position: absolute; inset-block: 0 }
+.rh.deep, .rh.sub.deep { padding-inline-start: 48px }
+.arr.small .drumhead { grid-template-columns: minmax(0, 1fr) var(--tap); padding-inline: 12px 3px } .arr.small .drumhead::after { display: none }
+.pl .arr.small .drumhead .sign { height: var(--tap); padding: 0 }
+.arr.small .rh.deep, .arr.small .rh.sub.deep { padding-inline-start: 18px }
+.pl .hb.kit { background: none } .pl .hb.kit:hover { background: rgba(28,30,33,.12) }
+.pl .arr.small .keys.three .hb { width: 36px } .arr.small .keys.three .hb::after { inset-inline: 1px }
+.pl .arr.small .hb.kit[aria-expanded=true]::after { background: var(--tint) }
+/* (something moves it by itself: on a phone its button is not there to say so) */
+.arr.small span.moved { text-decoration: underline 2px var(--c); text-underline-offset: 2px }
+.pl .arr.small .rh.sub.lanesfoot .pl-b { min-width: var(--tap); min-height: var(--tap); justify-content: center }
+.drumset { display: grid; gap: 6px; padding: 3px 12px 6px; min-width: 228px }
+.arr.small .rh.sub { padding-inline-end: 0 } .pl .arr.small .rh.sub .pl-b { padding: 0 3px !important; min-width: 24px; justify-content: flex-start; gap: 3px } .arr.small .rh.sub .pl-b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .arr.small .rh.sub .pl-b:first-child { min-width: 0; flex: 1 }

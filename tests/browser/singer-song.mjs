@@ -9,7 +9,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
   page.on('pageerror', e => errors.push(String(e.stack)));
   await page.goto(home());
-  await page.waitForFunction(() => window.S88Surface?.whole && S88.herCard?.state === 'in', null, { timeout: 90000 });
+  await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 90000 });
   const before = await page.evaluate(() => S88.song.name + S88.song.tracks.length);
 
   await page.evaluate(() => S88Surface.visit('room:compose?genre=COUNTRY/in', 0));
@@ -29,6 +29,8 @@ try {
   assert.ok(hers.words > 10, hers.words + ' words');
   assert.deepEqual([hers.engine, hers.phrasing, hers.as], [6, 80, 1], 'hers, phrased as folk is');
   await page.waitForFunction(async t => (await S88.call('singer')).tracks.includes(t), hers.t, { timeout: 20000 }); // (the engine has the song a moment later)
+
+  await page.waitForFunction(() => (S88.herCard || S88.hisCard)?.state === 'in', null, { timeout: 30000 }); // (the card comes with the song)
 
   // that it is she who sings: PHRASING moves nobody else
   const [sung, plain, quiet] = await page.evaluate(async ({ t }) => {

@@ -152,6 +152,8 @@ The editor writes a new take part by part. A paste between takes of different ra
 
 The browser keeps takes in IndexedDB (`ui/takes.js`), and a saved song file carries them, up to 300 MB.
 
+In the browser, a take longer than 5.5 seconds stays in that storage, and the engine has a few seconds of it at a time ([Long recordings](../ARCHITECTURE.md#long-recordings)).
+
 Tests: `tests/s88clips.cpp`, `tests/s88audio.cpp`, `tests/clips.test.mjs`, `tests/browser/clip-cards.mjs`.
 
 ## 60. MIDI out and the clock

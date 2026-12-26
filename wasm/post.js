@@ -1,2 +1,73 @@
 // An AudioWorklet loads every file as a module: the factory has to be put on the global object to be seen by worklet.js
 globalThis.S88Engine = S88Engine;
+// The big files a piece at a time (src/stellate88/Pieces.h), the same for a page's worklet, a worker and node. An engine is given
+// the lists of the sample library, the wavetables and a card of samples, and then what its song reads of them.
+//   list(kind, json, bytes, name?)   'library', 'tables' or 'card': the list, and how many bytes of data the file has
+//   need()                           [[id, file, at, bytes], ...]: wanted, and not said before
+//   put(id, bytes)                   a piece that has come (null: it cannot); done(): those are in the song
+//   lacked()                         the command just given wants pieces first: put them in and give it again
+//   feed(read)                       where a file can be read at once: read(file, at, bytes) -> Uint8Array or null
+//   run(read, give)                  a command given, what it wants put in, and given again if it lacked that
+//   open({ lib, tables, cards })     an engine given all a page has, where files can be read at once (a worker, node, the bytes in
+//                                    hand): its read. Each file: { json, buf or blob, at?, bytes? }, a card's name too
+S88Engine.pieces = m => {
+  const NETS = /^(singer|singer-man|vox-ml)$/;
+  const source = (r, wav) => {
+    const all = r.buf && new Uint8Array(r.buf), size = all ? all.length : r.blob.size;
+    const bytes = (at, n) => all ? all.subarray(at, at + n) : new Uint8Array(new FileReaderSync().readAsArrayBuffer(r.blob.slice(at, at + n)));
+    const d = r.at != null ? r : wav ? S88Engine.wavData(bytes(0, 4096)) || { at: size, bytes: 0 } : { at: 0, bytes: size };
+    return { bytes: Math.min(d.bytes, size - d.at), read: (at, n) => bytes(d.at + at, n) };
+  };
+  // (a net that the page had no use for yet: a worker may wait for a file)
+  const fetched = file => {
+    if (typeof XMLHttpRequest === 'undefined' || typeof document !== 'undefined' || !file.startsWith('cards/')) return null;
+    try { const x = new XMLHttpRequest(); x.open('GET', file, false); x.responseType = 'arraybuffer'; x.send(); return x.status === 200 ? source({ buf: x.response }) : null; } catch (e) { return null; }
+  };
+  const text = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+  const P = {
+    list(kind, json, bytes, name) {
+      const j = text(json), n = kind === 'card' ? text(name) : 0;
+      const ok = n ? m._s88_load_card(n, j, 0, bytes) : (kind === 'library' ? m._s88_load_library : m._s88_load_tables)(j, 0, bytes);
+      m._free(j); if (n) m._free(n);
+      return !!ok;
+    },
+    need() { const s = m.UTF8ToString(m._s88_need()); return s ? JSON.parse(s) : []; },
+    put(id, bytes) { const p = m._s88_piece(id, bytes ? bytes.length : 0); if (p) m.HEAPU8.set(bytes, p); return !!p; },
+    done: () => !!m._s88_pieces_done(),
+    lacked: () => !!m._s88_lacked(),
+    feed(read) {
+      for (let k = 0; k < 4; ++k) { // (a song's are all said at once: again is only for what they lead to)
+        const list = P.need(); if (!list.length) return;
+        for (const [id, file, at, bytes] of list) P.put(id, read(file, at, bytes));
+        P.done();
+      }
+    },
+    run(read, give) { const r = give(), again = P.lacked(); P.feed(read); return again ? give() : r; },
+    open({ lib, tables, cards = [] }) {
+      const files = {}, listed = !!(lib || tables);
+      if (lib) { files.samples = source(lib, true); P.list('library', lib.json, files.samples.bytes); }
+      if (tables) { files.tables = source(tables, true); P.list('tables', tables.json, files.tables.bytes); }
+      for (const c of cards) {
+        const f = source(c, false);
+        if (listed && NETS.test(c.name)) files['cards/' + c.name + '.bin'] = f; // (megabytes, and most songs have no use for them)
+        else if (listed && c.json && c.json !== '{}') { files[c.name] = f; P.list('card', c.json, f.bytes, c.name); }
+        else { // (a small one, whole)
+          const b = f.read(0, f.bytes), n = text(c.name), j = text(c.json || '{}'), p = m._malloc(b.length);
+          if (!p) throw new Error('no memory for ' + c.name);
+          m.HEAPU8.set(b, p); m._s88_load_card(n, j, p, b.length); m._free(n); m._free(j); m._free(p);
+        }
+      }
+      return (file, at, n) => {
+        if (!(file in files)) files[file] = fetched(file);
+        return files[file] && files[file].read(at, n || files[file].bytes);
+      };
+    },
+  };
+  return P;
+};
+// where the data of a WAV is, from its first bytes: { at, bytes }
+S88Engine.wavData = head => {
+  const b = head instanceof Uint8Array ? head : new Uint8Array(head), v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  for (let o = 12; o + 8 <= b.length;) { const n = v.getUint32(o + 4, true); if (v.getUint32(o) === 0x64617461) return { at: o + 8, bytes: n }; o += 8 + n + (n & 1); }
+  return null;
+};

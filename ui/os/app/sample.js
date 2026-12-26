@@ -25,16 +25,27 @@ const zoneFor = (/** @type {SampleGroup} */ g, /** @type {number} */ note) => { 
 // the preview: the zone, as it is, from the library's own bytes (no track's sound changes); a new one stops the last
 /** @type {AudioBufferSourceNode | null} */
 let voice = null;
+let tried = 0;
 L.preview = (i, note) => {
   L.logCall(['preview', i, note]);
+  const mine = ++tried, s = M.samples[i];
+  if (s && !s.data && M.sampleData) { // (its frames are read from the file first; another tried meanwhile is the one that sounds)
+    M.sampleData(s).then(d => { if (d && mine === tried) sound(s, d, note); }, () => {});
+    try { if (voice) voice.stop(); } catch (e) { /* over */ } voice = null;
+    return true;
+  }
+  return !!s && !!s.data && sound(s, s.data, note);
+};
+/** @param {Sample} s @param {Float32Array} data @param {number} note */
+const sound = (s, data, note) => {
   try { if (voice) { voice.stop(); voice = null; } } catch (e) { voice = null; }
-  const s = M.samples[i]; if (!s || !s.data || typeof AudioContext === 'undefined' && typeof webkitAudioContext === 'undefined') return false;
+  if (typeof AudioContext === 'undefined' && typeof webkitAudioContext === 'undefined') return false;
   try {
     // (the native machine's context has no buffers: it throws below, and nothing plays)
     const ctx = /** @type {AudioContext} */ ((window.S88Web && window.S88Web.context && window.S88Web.context()) || L.previewCtx || (L.previewCtx = new (window.AudioContext || window.webkitAudioContext)()));
     if (ctx.state !== 'running' && ctx.resume) ctx.resume();
-    const n = Math.min(s.data.length, (s.rate || 32000) * 4), buf = ctx.createBuffer(1, n, s.rate || 32000);
-    buf.getChannelData(0).set(s.data.subarray(0, n));
+    const n = Math.min(data.length, (s.rate || 32000) * 4), buf = ctx.createBuffer(1, n, s.rate || 32000);
+    buf.getChannelData(0).set(data.subarray(0, n));
     const src = ctx.createBufferSource(), amp = ctx.createGain(); src.buffer = buf; src.playbackRate.value = Math.pow(2, (note - (s.root || 60)) / 12) || 1;
     amp.gain.value = 0.8; src.connect(amp); amp.connect(ctx.destination); src.start(); voice = src; return true;
   } catch (e) { return false; }
@@ -223,10 +234,10 @@ C.defs('sample', [
     tip: (c, a) => { const v = a.value != null ? clamp(a.value | 0, 0, ERAS.length) : clamp((M.song.importEra || 0) | 0, 0, ERAS.length); return v ? 'Imports go on as ' + ERAS[v - 1].id : 'Imports go on as they are'; },
     opts: () => [{ label: 'NONE', tip: 'Imports go on as they are' }].concat(ERAS.map(x => ({ label: x.id, tip: 'Imports go on as ' + x.id }))),
     gen: (c, r) => ({ value: rnd(r, ERAS.length + 1) }), run: (c, a) => { const v = clamp(a.value | 0, 0, ERAS.length); Host.say(v ? 'Imports: ' + ERAS[v - 1].id : 'Imports: as they are'); return [O.set(['importEra'], v)]; } },
-  { id: 'sample.loopFind', args: {}, label: 'FIND LOOP', short: 'FIND LOOP', icon: 'loop', when: () => { const s = M.samples[shownZone()]; return !!(s && s.data && s.data.length >= 256); },
+  { id: 'sample.loopFind', args: {}, label: 'FIND LOOP', short: 'FIND LOOP', icon: 'loop', when: () => { const s = M.samples[shownZone()]; return !!s && (s.len ?? s.data?.length ?? 0) >= 256; },
     whyNot: () => 'A sample on the waveform', tip: 'Loop points at zero crossings where the wave matches', gen: () => ({}),
-    run: () => { const si = shownZone(), s = M.samples[si]; if (!s || !s.data) return null;
-      const lp = A.sampleLoopOf(s); U.sample.loops = A.loopFind(s.data, lp.loop >= 0 ? lp.loop : undefined, lp.loopEnd > 0 ? lp.loopEnd : undefined); U.sample.loopsOf = si;
+    run: async () => { const si = shownZone(), s = M.samples[si], data = s && (s.data || await M.sampleData(s)); if (!data) return null;
+      const lp = A.sampleLoopOf(s); U.sample.loops = A.loopFind(data, lp.loop >= 0 ? lp.loop : undefined, lp.loopEnd > 0 ? lp.loopEnd : undefined); U.sample.loopsOf = si;
       if (!U.sample.loops.length) { Host.say('No loop points found here'); return null; }
       return loopTo(0); } },
   { id: 'sample.loopNext', args: {}, label: 'NEXT LOOP', short: 'NEXT', icon: 'right', when: () => (U.sample.loops || []).length > 1 && U.sample.loopsOf === shownZone(), needs: () => ['sample.loopFind', {}],

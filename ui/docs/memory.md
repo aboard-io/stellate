@@ -33,15 +33,15 @@ The size of a recording is its length multiplied by its rate, and twice that for
 
 ## Setting limits on a song
 
-A new song has no limits of its own. The box **Limits on the song** holds the song to what a smaller machine can do, and the engine then plays it that way.
+A new song has no limits of its own. The box **Limits on the song** holds the song to what a smaller machine can do, and the engine then plays it that way. It is among **All settings** in the tab **Devices**.
 
 ![The limits on a song: 1 a whole set of limits, 2 one limit for each thing, 3 the sound of the converter](img/memory-limits.png)
 
 To give a song a set of limits:
 
 1. Click the name of a track.
-2. Click the tab **Devices**.
-3. Move to the right end of the tab, to the box **Limits on the song**.
+2. Click the tab **Devices**, and press **All settings**.
+3. Move to the right, to the box **Limits on the song**.
 4. Choose a machine in the list, for example **32 operators**.
    The song now plays inside its limits.
 5. Click **More** in the box to see each limit and to change one alone.
