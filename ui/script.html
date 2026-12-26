@@ -2,7 +2,7 @@
 <!-- The song's commands with no screen: a hidden page of the Studio's that runs scripts (ui/song-runner.js). It loads the
      packages of ui/os/packages.json, in their order, and says window.S88App.ready() when a command can run. -->
 <html lang="en" data-build="dev">
-<head><meta charset="utf-8"><title>Song scripts</title></head>
+<head><meta charset="utf-8"><title>Song scripts</title><script src="faults.js"></script></head>
 <body data-script="1">
 <script>
 (async () => {
@@ -16,7 +16,7 @@
   await Promise.all(['export-core.js','song-automation.js','export-page.js'].map(load));
   await window.S88App.ready();
   window.S88ScriptReady = true;
-})().catch(e => { window.S88ScriptError = String(e && e.message || e); console.error(e); });
+})().catch(e => { window.S88ScriptError = String(e && e.message || e); window.S88Faults.error('the hidden page for scripts did not start', e); });
 </script>
 </body>
 </html>

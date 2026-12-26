@@ -99,7 +99,7 @@ function create(canvas, o = {}) {
       canvas.addEventListener('webglcontextrestored', back);
     } catch (e) {
       // (a graphics processor that says it can, and cannot)
-      console.warn(e);
+      (globalThis.S88Faults || console).warn('', e);
       standIn();
     }
   }

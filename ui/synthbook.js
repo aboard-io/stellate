@@ -162,11 +162,11 @@ function tick(ts) {
   if (!runtime.box || !currentPage()) return;
   const page = currentPage();
   if (!page || page.customMount) return;
+  runtime.raf = root.requestAnimationFrame(tick); // (first: a fault in one frame does not stop the rest)
   const dt = runtime.lastTs ? Math.min(0.08, (ts - runtime.lastTs) / 1000) : 0.016;
   runtime.lastTs = ts;
   runtime.stepIdx = commanded() && Player().step >= 0 ? Player().step % 16 : -1; // (the lab's player goes round by itself)
   const secs = runtime.pace.due(ts); if (secs) { listen(secs); updateLiveVisuals(); }
-  runtime.raf = root.requestAnimationFrame(tick);
 }
 
 // ---- the two views
@@ -308,7 +308,7 @@ function mount(container, host) {
   root.S88Rooms?.stand({
     view: () => runtime.pageId === 'book' ? Desk().record?.id || '' : runtime.pageId === 'toc' ? 'toc' : 'page.' + runtime.pageId,
     go(v) {
-      if (v === 'toc') goTo('toc'); else if (v.startsWith('page.')) goTo(v.slice(5)); else Desk().open(v).then(() => { if (runtime.pageId !== 'book') book(); }, console.warn);
+      if (v === 'toc') goTo('toc'); else if (v.startsWith('page.')) goTo(v.slice(5)); else Desk().open(v).then(() => { if (runtime.pageId !== 'book') book(); }, e => root.S88Faults.warn('that page did not open', e));
     },
   });
 }

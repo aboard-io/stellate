@@ -72,7 +72,7 @@ class S88Processor extends AudioWorkletProcessor {
     this.tapTransfer = [];
     this.port.onmessage = e => {
       if(e.data.type==='dispose'){this.disposed=true;this.waiting=this.held=this.again=[];this.m=this.pieces=null;this.port.close();return;}
-      if(this.m)this.take(e.data);
+      if(this.m)try{this.take(e.data);}catch(x){/** @type {any} */ (globalThis).S88Faults?.post(this.port,x,'the engine\'s '+(e.data.cmd||e.data.type));throw x;}
       else this.waiting.push(e.data);
     };
     globalThis.S88Engine({ wasmBinary: options.processorOptions.wasm, print() {}, printErr() {} }).then(m => {
@@ -83,7 +83,7 @@ class S88Processor extends AudioWorkletProcessor {
       this.port.postMessage({ type: 'ready', sampleRate });
       for (const d of this.waiting) this.take(d);
       this.waiting = [];
-    }, err => this.port.postMessage({ type: 'error', message: String(err) }));
+    }, err => { /** @type {any} */ (globalThis).S88Faults?.post(this.port, err, 'the engine did not start'); this.port.postMessage({ type: 'error', message: String(err) }); });
   }
 
   /** a string in the engine's memory (the caller frees it) @param {string} s */
@@ -148,7 +148,7 @@ class S88Processor extends AudioWorkletProcessor {
       let json;
       const a = this.str(d.cmd), b = this.str(JSON.stringify(d.args || []));
       const c0 = globalThis.__s88now();
-      try { json = m.UTF8ToString(m._s88_call(a, b)); } catch (e) { json = JSON.stringify({ error: d.cmd + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
+      try { json = m.UTF8ToString(m._s88_call(a, b)); } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s ' + d.cmd); json = JSON.stringify({ told: true, error: d.cmd + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       m._free(a); m._free(b);
       if (this.pieces && this.pieces.lacked() && (d.tries = (d.tries || 0) + 1) < 3) { // (it reads a sound that is not here: given again when that is)
         this.want();
@@ -174,7 +174,7 @@ class S88Processor extends AudioWorkletProcessor {
           m._free(j); m._free(p);
           json = ok ? 'true' : 'false';
         }
-      } catch (e) { json = JSON.stringify({ error: d.type + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
+      } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s ' + d.type); json = JSON.stringify({ told: true, error: d.type + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       this.port.postMessage({ type: 'result', id: d.id, json });
     } else if (d.type === 'card') { // (answers the card's own line of the cards' list, as the engine's `card` call does)
       let json;
@@ -188,7 +188,7 @@ class S88Processor extends AudioWorkletProcessor {
         const a = this.str('cards'), b = this.str('[]'), all = JSON.parse(m.UTF8ToString(m._s88_call(a, b)));
         m._free(a); m._free(b);
         json = JSON.stringify(all[d.name] || { in: !!took });
-      } catch (e) { json = JSON.stringify({ error: 'card: ' + String(e && /** @type {any} */ (e).message || e) }); }
+      } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s card of samples'); json = JSON.stringify({ told: true, error: 'card: ' + String(e && /** @type {any} */ (e).message || e) }); }
       this.port.postMessage({ type: 'result', id: d.id, json });
     } else if (d.type === 'settled') {
       this.port.postMessage({ type: 'result', id: d.id, json: 'true' });

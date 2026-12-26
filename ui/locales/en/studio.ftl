@@ -875,6 +875,14 @@ export-written-as = Written as
 ## Comments that the user writes about the page itself, and the answers to them. A thing is a part of the page: a button, a knob, a drawing.
 
 # The icon on every screen, and the name of all of this.
+# A command of the program broke, by the program's own mistake. name is the command, such as Quantise.
+fault-command = A fault stopped { $name }. Your song is unchanged.
+fault-command-half = A fault stopped { $name }. Your song may have changed. Use Undo to restore it.
+fault-copied = { $count ->
+    [one] One fault copied.
+   *[other] { $count } faults copied.
+    }
+fault-none = No faults recorded.
 feedback = Feedback
 # A musical note in the note editor. name is its pitch, such as C4, or a drum.
 feedback-a-note = Note { $name }
@@ -892,6 +900,11 @@ feedback-deleted = Deleted
 # Comments that were typed but not sent.
 feedback-drafts = Not sent yet
 feedback-edit = Edit
+# Above the Send button. A fault is a mistake of the program's own, which it keeps a note of.
+feedback-faults = { $count ->
+    [one] Your comment will include the last fault.
+   *[other] Your comment will include the last { $count } faults.
+    }
 # The first page a new user sees.
 feedback-front = Front page
 feedback-here = On this screen

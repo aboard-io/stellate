@@ -110,7 +110,7 @@ M.previewPattern = song => {
   if (!preview || song !== M.song) return song;
   if (current(preview) && !recording() && !globalThis.document?.hidden) {
     try { return preview.play(song); }
-    catch (error) { console.error(error); }
+    catch (error) { (window.S88Faults || console).error('a preview', error); }
   }
   M.stopPreview();
   return song;

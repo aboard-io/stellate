@@ -6,7 +6,7 @@
 'use strict';
 const doc = root.document;
 /** @type {Map<string, { mount: Function, update?: Function, drop?: Function }>} */ const kinds = new Map();
-let run = act => { console.warn('no host for', act); };
+let run = act => { root.S88Faults.warn('nothing here can do ' + (act?.do || act)); };
 const api = { act: (act, ev, el) => run(act, ev || null, el || null), h, reduced };
 
 /** make an element: h('button.k-btn', {onclick, 'aria-label'}, child, 'text') */
@@ -34,7 +34,7 @@ function mount(el, spec) {
   const kind = kinds.get(spec.name);
   if (!kind) return; // (its script has not come yet: define mounts it)
   el._kit = kind;
-  try { kind.mount(el, spec, api); } catch (e) { console.error('kit ' + spec.name, e); }
+  try { kind.mount(el, spec, api); } catch (e) { root.S88Faults.error('the control ' + spec.name, e); }
 }
 function update(el, spec) {
   const was = el._kitSpec;
@@ -43,7 +43,7 @@ function update(el, spec) {
   el._kitSpec = spec;
   if (!el._kit.update) return;
   const says = JSON.stringify(spec), same = says === el._kitWas; el._kitWas = says; // (as text: the lists in a spec may be the same ones, changed in place)
-  if (!same) try { el._kit.update(el, spec, api); } catch (e) { console.error('kit ' + spec.name, e); }
+  if (!same) try { el._kit.update(el, spec, api); } catch (e) { root.S88Faults.error('the control ' + spec.name, e); }
 }
 
 // ---- one Tab stop a group, the arrows inside it (role radiogroup, tablist, toolbar, listbox: WAI-ARIA's patterns)

@@ -61,7 +61,7 @@ function patchPicture(id, big) {
 async function next() {
   if (running) return; running = true;
   while (waiting.length) { const id = waiting.pop(); // (the last asked for is the one looked at)
-    try { drawn.set(id, await RS().pictureOf(id, casePicture)); } catch (e) { console.error('rack picture', id, e); drawn.set(id, ['', '']); }
+    try { drawn.set(id, await RS().pictureOf(id, casePicture)); } catch (e) { root.S88Faults.error('the picture of ' + id, e); drawn.set(id, ['', '']); }
     for (const el of doc.querySelectorAll('[data-rkk="' + CSS.escape(id) + '"]')) el.outerHTML = drawn.get(id)[el.dataset.big ? 1 : 0];
     await new Promise(r => root.setTimeout(r, 0));
   }

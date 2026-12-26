@@ -883,10 +883,10 @@ function scheduleSequence(key, events, opts = {}) {
 
   const tick = () => {
     if (playState.activeKey !== key) return;
+    playState.raf = requestAnimationFrame(tick);
     const elapsed = performance.now() - playState.startMs;
     const step = elapsed / playState.stepMs;
     if (playState.onTick) playState.onTick(Math.min(playState.totalSteps, step));
-    playState.raf = requestAnimationFrame(tick);
   };
   playState.raf = requestAnimationFrame(tick);
 }

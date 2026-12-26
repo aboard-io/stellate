@@ -242,7 +242,7 @@ function mount(el, host) {
   }
   const changed = () => { if (!page) return; const l = level(); if (goal && !l) goal = false; if (!l && M.song.tracks[t]?.mode !== 3) t = drums()[0] ?? -1; still = false; refresh(); };
   const visible = () => { if (document.hidden) { St.listen(false); M.flush(); } else { seen = ''; refresh(); } };
-  function fail(e) { console.warn(e); broken = String(e?.message || e); wait.hidden = false; put(wait, msg('stoats-no-picture')); if (!plain) flip(true); }
+  function fail(e) { root.S88Faults.error('the hillside is not drawn, so the plain table is shown', e); broken = String(e?.message || e); wait.hidden = false; put(wait, msg('stoats-no-picture')); if (!plain) flip(true); }
   const watch = new ResizeObserver(([e]) => { const r = e.contentRect; if (Math.abs(r.width - size.w) + Math.abs(r.height - size.h) < 1) return; size = { w: r.width, h: r.height }; if (!field.hidden) lay(); }), still2 = () => { still = false; };
   page = { box, frame: 0, at: null, struck: [], get stage() { return stage; }, get broken() { return broken; }, dispose() { watch.disconnect(); Doc.listeners.splice(Doc.listeners.indexOf(changed) >>> 0, Doc.listeners.includes(changed) ? 1 : 0); document.removeEventListener('visibilitychange', visible); calm.removeEventListener('change', still2); stage?.stop(); stage = null; } };
   const me = page; watch.observe(field); Doc.listeners.push(changed); document.addEventListener('visibilitychange', visible); calm.addEventListener('change', still2);

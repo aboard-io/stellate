@@ -4989,6 +4989,13 @@ export-what = What
 export-which-bars = Which bars
 export-whole-song = The whole song
 export-written-as = Written as
+fault-command = A fault stopped { $name }. Your song is unchanged.
+fault-command-half = A fault stopped { $name }. Your song may have changed. Use Undo to restore it.
+fault-copied = { $count ->
+    [one] One fault copied.
+   *[other] { $count } faults copied.
+    }
+fault-none = No faults recorded.
 feedback = Feedback
 feedback-a-note = Note { $name }
 feedback-about = Comment on { $name }
@@ -5003,6 +5010,10 @@ feedback-delete = Delete
 feedback-deleted = Deleted
 feedback-drafts = Not sent yet
 feedback-edit = Edit
+feedback-faults = { $count ->
+    [one] Your comment will include the last fault.
+   *[other] Your comment will include the last { $count } faults.
+    }
 feedback-front = Front page
 feedback-here = On this screen
 feedback-in-browser = These comments are kept in this browser.

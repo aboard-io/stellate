@@ -43,8 +43,8 @@ function hire() {
   if (worker || lost) return worker;
   if (typeof Worker === 'undefined' || root.__JUCE__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)
   try { worker = new Worker(HERE + 'fx-measure.js'); } catch (e) { lost = true; return null; }
-  worker.onmessage = ev => { const d = ev.data, b = busy; busy = null; if (b && d.id === b.id) { if (d.error) console.warn('picture ' + b.u.type, d.error); keep(b.key, d.error ? { kind: 'none' } : d.data); } next(); };
-  worker.onerror = e => { console.warn('pictures', e.message); worker = null; lost = true; if (busy) want.set(busy.key, busy.u); busy = null; next(); };
+  worker.onmessage = ev => { const d = ev.data, b = busy; busy = null; if (b && d.id === b.id) { if (d.error) root.S88Faults.warn('the picture of ' + b.u.type, d.error); keep(b.key, d.error ? { kind: 'none' } : d.data); } next(); };
+  worker.onerror = e => { worker = null; lost = true; if (busy) want.set(busy.key, busy.u); busy = null; next(); };
   return worker;
 }
 function keep(key, data) { kept.delete(key); kept.set(key, data); if (kept.size > 300) kept.delete(kept.keys().next().value); for (const v of views) if (v.key === key) v.show(true); else v.passed?.(key, data); }

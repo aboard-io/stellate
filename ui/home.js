@@ -12,7 +12,7 @@ const does = {
   add_auto_lane: a => { const p = a.host; if (p && C.exec('auto.add', { track: a.track, param: p.id, label: p.label, lo: p.lo, hi: p.hi, name: g().nice(window.S88.song.tracks[a.track].name) + ' ' + p.label })) { g().U.t = a.track; g().U.tab = 'moves'; g().paint(); g().say(msg('app-has-a-line-in-movement', { name: p.label })); } },
 };
 window.S88SplHome = {
-  act: a => (does[a.do] ? does[a.do](a) : console.warn('The page has no', a.do)),
+  act: a => (does[a.do] ? does[a.do](a) : window.S88Faults.warn('the page has no ' + a.do)),
   command: (id, args, how) => C.exec(id, args, how), toast: t => g().say(t), render: () => g().paint(),
   get barNow() { return g().playing() ? g().barNow() : 0; },
   ui: { get ready() { return window.S88Surface.whole; }, get active_track() { return g().U.t; }, get loop() { const u = g().U; if (!u.loop) return null; let at = 0; for (const [k, x] of window.S88.song.sections.entries()) { const n = (x.bars || 4) * (x.repeat || 1); if (k === u.k) return { start_bar: at, end_bar: at + n }; at += n; } return null; }, get vid_sel_scene() { return g().U.scene || 0; } },
@@ -50,7 +50,7 @@ async function offline() {
     workers.addEventListener('message', e => { if (e.source !== workers.controller || !e.data || e.data.type !== 'stellate.build' || e.data.version === build) return; document.title = msg('app-title-update-ready'); g().say(msg('app-a-newer-one-is-ready')); });
     const ask = () => workers.controller && workers.controller.postMessage('stellate.build'); workers.addEventListener('controllerchange', ask); ask();
   }
-  try { await window.S88.ready; if (window.S88Web && window.S88Web.banks) await window.S88Web.banks(); await workers.register('sw.js?editor=1', { updateViaCache: 'none' }); } catch (e) { console.info('No offline copy here (' + (e && e.message || e) + ')'); }
+  try { await window.S88.ready; if (window.S88Web && window.S88Web.banks) await window.S88Web.banks(); await workers.register('sw.js?editor=1', { updateViaCache: 'none' }); } catch { /* no offline copy here, as in a private window: nothing else is lost by it */ }
 }
 window.S88Offline = offline;
 })();

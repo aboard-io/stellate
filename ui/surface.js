@@ -60,7 +60,7 @@ const editing = () => opened().findLast(id => Places.meaning(id)) || null;
 function open(id, instead) {
   if (instead === id) instead = null;
   const r = app.run('place.open', instead ? { id, instead } : { id });
-  if (!r.ok) console.warn(id + ': ' + r.why);
+  if (!r.ok) W.S88Faults.warn(id + ': ' + r.why);
   return r.ok;
 }
 function close(id) {
@@ -392,7 +392,7 @@ function roomBody(box, thing) {
   box.append(mine.box);
   document.body.classList.add('roomed');
   if (own) fill(mine, el, e).catch(x => {
-    console.error(x);
+    W.S88Faults.error('a room did not open', x);
     el.replaceChildren(h('p', { class: 'rnone' }, msg('surface-this-did-not-open', { error: String(x?.message || x) })));
   });
   else mine.on = {};
@@ -407,7 +407,7 @@ function roomBody(box, thing) {
       // (notes just played into a rack that is only looked at keep it, and may be on their way still)
       // (however often it takes its look again until then, it is this room that is closed)
       const looked = Doc.room();
-      if (M.unheard() && Doc.looked()) M.recorded().catch(console.error).then(() => unlook(looked));
+      if (M.unheard() && Doc.looked()) M.recorded().catch(e => W.S88Faults.error('', e)).then(() => unlook(looked));
       else unlook(looked);
       // (it may be closed before it is all there, and its track is taken already)
       if (!mine.on && mine.before != null) mine.took = { was: mine.before, now: g.U.t };
@@ -1095,7 +1095,7 @@ function chapterAt(name, at) {
 const json = f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
 let reading = null;
 // Titles and headings are in the index. Only an open article owns its prose.
-const book = () => reading ||= readBook().catch(e => console.error(e));
+const book = () => reading ||= readBook().catch(e => W.S88Faults.error('the manual\'s contents did not load', e));
 async function readBook() {
   const index = await g.indexReady;
   g.readChapter = c => {
@@ -1367,7 +1367,6 @@ function make() {
   });
   for (const e of ['place', 'open', 'close']) app.on(e, soon);
   app.on('shell', () => { narrowed(); top.again(); requestAnimationFrame(bar); });
-  app.on('fault', f => console.error('atlas', f));
 }
 /** what the library says of itself, in the language of the page */
 const words = () => ({

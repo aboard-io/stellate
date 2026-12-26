@@ -37,4 +37,26 @@ C.defs('ui', [
     return { n: items.length, items };
   }),
 ]);
+
+// ---- what went wrong (ui/faults.js), as text for a person to send. Nothing of the song is in it
+const Faults = () => window.S88Faults, L = /** @type {any} */ (window).S88L10n;
+const t = (/** @type {string} */ id, /** @type {any} */ a = {}) => L ? L.t(id, a) : id;
+/** @type {(id: string, label: string, tip: string, run: any) => any} */
+const fault = (id, label, tip, run) => one(id, label, tip, run, {}, { when: () => !!Faults(), icon: 'chat' });
+C.defs('ui', [
+  fault('faults.list', 'SHOW FAULTS', 'Show recent faults in the Script console', async () => {
+    await Faults().ready();
+    const items = Faults().list;
+    Host.say(items.length ? items.at(-1) : t('fault-none'));
+    return { n: items.length, items };
+  }),
+  fault('faults.copy', 'COPY FAULTS', 'Copy recent faults to the clipboard as text', async () => {
+    await Faults().ready();
+    const n = Faults().list.length;
+    if (!n) { Host.say(t('fault-none')); return { n, text: '' }; }
+    const text = Faults().text();
+    try { await navigator.clipboard.writeText(text); Host.say(t('fault-copied', { count: n })); } catch { Host.say(text); }
+    return { n, text };
+  }),
+]);
 })();

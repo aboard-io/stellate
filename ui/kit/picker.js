@@ -165,7 +165,7 @@ function art(s, it, big) {
   try {
     if (big && s.src.big) return s.src.big(it);
     if (s.src.picture) return s.src.picture(it);
-  } catch (e) { console.error('picker picture', it.id, e); }
+  } catch (e) { root.S88Faults.error('the picture of ' + it.id, e); }
   const I = root.S88Icons;
   return it.art && I ? I.svg(it.art, big ? 48 : 24) : '';
 }

@@ -91,7 +91,7 @@
       "ui/daw.*", "ui/controls-*", "tests/browser/controls.mjs", "ui/midi-knobs.js", "ui/right-click.js",
       "ui/track-studio.js", "tests/browser/midi-studios.mjs", "ui/daw-*", "ui/surface.*",
       "ui/surface-*", "docs/SURFACE.md", "docs/MOVE.md", "ui/browse.js",
-      "ui/home.js", "ui/kept-song.js", "tools/serve.mjs", "ui/feedback*", "tools/feedback/**", "tests/feedback*", "ui/note-files.*",
+      "ui/home.js", "ui/kept-song.js", "tools/serve.mjs", "ui/feedback*", "tools/feedback/**", "tests/feedback*", "ui/faults.*", "docs/FAULTS.md", "tests/faults.test.mjs", "tests/browser/faults.mjs", "ui/note-files.*",
       "ui/chapter.js", "ui/finder.js", "ui/audition.js", "ui/room.html",
       "ui/theory-*", "tests/reference.test.mjs", "tests/browser/reference.mjs", "ui/alike-page.js",
       "ui/room-*.js", "ui/reference-*.js", "ui/room-*.css", "ui/rooms.*", "tests/browser/room-*.mjs",

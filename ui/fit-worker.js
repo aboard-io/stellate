@@ -77,6 +77,7 @@ function answers(fit) {
 }
 if (typeof module !== 'undefined') { require('./fit-notes.js'); require('./fit-guess-net.js'); require('./fit-guess.js'); module.exports = answers; return; }
 const w = /** @type {any} */ (self);
+try { w.importScripts('faults.js'); } catch { /* it works without it */ }
 w.importScripts('s88fit.js?3', 'fit-notes.js?3', 'fit-guess-net.js?1', 'fit-guess.js?1');
 let ready = null;
 const init = () => (ready ||= w.S88Fit({ locateFile: () => 's88fit.wasm?4' }).then(answers));
@@ -88,6 +89,6 @@ w.onmessage = async ({ data: { id, ask, ...rest } }) => {
     if (value?.parts) xfer.push(value.parts.buffer);
     if (!xfer.length && value?.buffer) xfer.push(value.buffer);
     w.postMessage({ id, value }, xfer);
-  } catch (e) { w.postMessage({ id, error: String(e?.message || e) }); }
+  } catch (e) { w.S88Faults?.error('', e); w.postMessage({ id, error: String(e?.message || e) }); }
 };
 })();
