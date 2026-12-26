@@ -35,7 +35,7 @@ let genre = {
   voice: {
     sound: "String quartet, model", plays: "skeleton", player: "RIPIENO TOP", level: 0,
   },
-  played: {dynamics: {all: "gentle", lead: "wide"}},
+  played: {repeats: "exact", dynamics: {all: "level", lead: "gentle"}, strums: "block", room: "none"},
   style: {glue: 3},
 }
 

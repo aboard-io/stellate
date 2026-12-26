@@ -193,6 +193,7 @@ One place decides which parts are kept: `kept` in `ui/generators/played.js`. It 
 | A `line` with no style to make one, `as written`, `loop`, refrains | The genre wrote them out |
 | A strummer with choked and brushed strokes: samba, choro, funk, disco | The strokes are told apart already. A second change on top would blur them |
 | Hip-hop and trap drums and bass | The loop is the instrument |
+| CONCERTO, all but a little of the tune's loudness | A blind listener followed its inner part better as it was written |
 | The low strings of PIPA | A pulse under a battle: a ghost stroke or a held note in it is heard as a stumble |
 
 A written pattern for a hand drum keeps every stroke, and may gain light ones between. A strumming hand keeps going: a stroke may be lighter, never missing. What it strikes together is on strings of its own, and each string stops when it is struck again. With `block` the chord strikes all at once, and the playback does not spread it either. A section of players (strings, brass, reeds) reads its part, so it adds nothing but another inversion or a longer chord.
