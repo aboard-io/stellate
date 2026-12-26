@@ -546,7 +546,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "cards") return cardsJson();
     if (cmd == "singer") { // (THE SINGER) {card: is hers in, tracks: the ones she sings, or would with her card}
         Json r = Json::object(), on = Json::array();
-        for (int t = 0; t < last->nTracks; ++t) {
+        for (int t = 0; last != nullptr && t < last->nTracks; ++t) { // (asked before there is a song)
             const Track& tr = last->tracks[size_t(t)];
             bool sings = singerOf(tr.patch) != nullptr;
             for (const auto& sound : tr.sounds) sings = sings || singerOf(sound.patch) != nullptr;

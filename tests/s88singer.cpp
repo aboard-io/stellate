@@ -1,5 +1,6 @@
 // THE SINGER (docs/SINGER.md, "In the engine") against tools/sing, her other half in Python.
 //   s88singer plan     its plans of the phrases are the ones in tools/sing/phrases
+//   s88singer phrase   phrased, they are what tools/sing/phrasing makes of them (tests/fixtures/singer/phrased.json)
 //   s88singer frames   its net and its voicing give Python's frames (tests/fixtures/singer, by tools/sing/engine/card.py)
 //   s88singer sound    its harmonics are Python's, sample by sample, and its noise is as loud, at other rates too
 //   s88singer line     a line sung as in a song is the same in blocks of any size, and by hand it is never late
@@ -129,6 +130,81 @@ void plans() {
         std::printf("%-9s %3d sounds, at most %.6f s and %.4f Hz from the plan\n", name, p.size(), worst, pitch);
         check(worst < 5.1e-6, std::string(name) + ": the same times, to its five places");
         check(pitch < 5.1e-4, std::string(name) + ": the same pitch, to its three places");
+    }
+}
+
+// ---- phrased as Python phrases it. The walks of tools/sing/plan/life.py are left out of both
+void phrased() {
+    Habits h;
+    habitsFrom("tools/sing/plan/lengths.json", h);
+    const Json keep = read("tests/fixtures/singer/phrased.json");
+    const int every = keep["every"].integer();
+    check(every > 0 && keep["cases"].size() > 6, "there are phrases to compare with");
+    for (const Json& want : keep["cases"].items()) {
+        const std::string path = want["phrase"].str();
+        const Json j = read(path);
+        const double beat = 60 / j["tempo"].num();
+        std::vector<SungIn> texts;
+        std::vector<Heard> notes;
+        double at = 0;
+        for (const Json& n : j["notes"].items()) {
+            const double lasts = n[1].num();
+            if (n[0].str() != "r") {
+                Heard x;
+                x.start = at * beat; x.end = (at + lasts) * beat; x.midi = midiOf(n[0].str());
+                notes.push_back(x); texts.push_back({ n[2].str(), "" });
+            }
+            at += lasts;
+        }
+        const std::vector<SungOut> sung = singLine(texts, LANG_EN);
+        std::vector<Syllable> line(notes.size());
+        for (size_t i = 0; i < notes.size(); ++i) {
+            syllableOf(sung[i].ev, line[i]);
+            notes[i].carries = sung[i].kind == 1; notes[i].word = sung[i].word; notes[i].said = &line[i];
+        }
+        const std::vector<Reading> read = readSong(notes, h, 1, want["style"].integer(), want["strength"].num(), uint32_t(want["chance"].num()), true);
+        Planner p;
+        p.reset();
+        p.set(&h, 1, Vibrato());
+        const double moved = want["starts"].num() - notes[0].start;
+        for (size_t i = 0; i < notes.size(); ++i) {
+            Syllable& s = line[i];
+            s.read = read[i]; s.late = read[i].late; s.midi = float(notes[i].midi); s.note = int(i);
+            s.start = notes[i].start + moved + s.late; s.end = notes[i].end + moved;
+            if (notes[i].carries && p.singing()) p.carry(s.start, s.end, s.midi, &s); else p.push(s);
+        }
+        p.finish();
+        const std::string name = path.substr(path.rfind('/') + 1) + " as " + std::to_string(want["style"].integer());
+        const Json& ends = want["ends"];
+        std::string sounds;
+        for (int i = 0; i < p.size(); ++i) sounds += (i ? " " : "") + std::string(nameOf(p.phone(i).sound));
+        check(sounds == want["sounds"].str(), name + ": the same sounds");
+        double time = 0, tune = 0, loud = 0, airy = 0, breath = 0;
+        for (int i = 0; i < std::min(p.size(), int(ends.size())); ++i) {
+            const double far = std::fabs(p.phone(i).t1 - ends[i].num());
+            if (far > 2e-5 && time <= 2e-5) std::printf("  sound %d, %s: %.5f, not %.5f\n", i, nameOf(p.phone(i).sound), p.phone(i).t1, ends[i].num());
+            time = std::max(time, far);
+        }
+        const auto apart = [&](const char* what, double& most, double got, double is, double least, double t) {
+            if (std::fabs(got - is) > least && most <= least) std::printf("  %s at %.3f s: %.3f, not %.3f\n", what, t, got, is);
+            most = std::max(most, std::fabs(got - is));
+        };
+        for (int i = 0; i * every < want["count"].integer(); ++i) {
+            const double t = i * every * HOP;
+            apart("tune", tune, p.pitchAt(t), want["tune"][i].num() / 1000, 0.002, t);
+            apart("level", loud, p.loudAt(t), want["loud"][i].num() / 100, 0.02, t);
+            apart("breath", airy, p.airyAt(t), want["airy"][i].num() / 100, 0.02, t);
+        }
+        for (const Json& b : want["breaths"].items()) {
+            const Planner::Intake* x = p.intakeAt((b[0].num() + b[1].num()) / 2);
+            check(x != nullptr, name + ": the same breaths");
+            if (x) breath = std::max({ breath, std::fabs(x->start - b[0].num()), std::fabs(x->end - b[1].num()), std::fabs(x->loud - b[2].num()) / 10 });
+        }
+        std::printf("%-24s %3d sounds, at most %.6f s, %.4f semitones, %.3f dB, %.3f dB of breath; breaths %.4f\n", name.c_str(), p.size(), time, tune, loud, airy, breath);
+        check(time < 2e-5, name + ": the same times");
+        check(tune < 0.002, name + ": the same tune");
+        check(loud < 0.02 && airy < 0.02, name + ": the same level and breath");
+        check(breath < 0.0051, name + ": breaths as long and as loud");
     }
 }
 
@@ -375,7 +451,8 @@ void cost() {
 int main(int argc, char** argv) {
     const std::string what = argc > 1 ? argv[1] : "";
     if (what.empty() || what == "plan") plans();
-    if (what != "plan" && openCard()) {
+    if (what.empty() || what == "phrase") phrased();
+    if (what != "plan" && what != "phrase" && openCard()) {
         if (what.empty() || what == "frames") frames();
         if (what.empty() || what == "sound") sounds();
         if (what.empty() || what == "line") lines();

@@ -565,7 +565,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         }
         if (singing && lay < 0 && rank == 0) { // (THE SINGER hears of it now: SingerTrack.cpp)
             const std::vector<Word>& words = S.tracks[size_t(ut)].words;
-            singerSong(playsOn[t], t, snd, at, step, std::max(0.05, double(x.len) * D), x.n, vel, x.lead, u >= 0 && u < int(words.size()) ? &words[size_t(u)] : nullptr);
+            singerSong(playsOn[t], t, snd, at, step, std::max(0.05, double(x.len) * D), D, x.n, vel, x.lead, u >= 0 && u < int(words.size()) ? &words[size_t(u)] : nullptr);
         }
         int fl = x.flags & (MNote::G | MNote::A);
         if (singing) { // (a note after a rest is a phrase's first: BREATH SYNC breathes in before it, the note started that much early)

@@ -9,6 +9,7 @@ constexpr double SMALL = 0.15;              // s: a gap between two notes this s
 constexpr double NEEDS = 1.1;               // s: how far ahead of what sounds the plan must reach
 constexpr double WARMS = 0.30;              // s: she starts to work so long before a line's first frame
 constexpr double BREATHES = 0.55;           // s: the silence before a line that is not her first, for a breath
+constexpr double RESTS = 0.6;               // s: phrased, how a note ends hangs on a next one as near as this
 constexpr double SLIPS = 0.003;             // s: a clock that is off by less has not changed
 constexpr int GOAL = 64;                    // frames worked out ahead of the one that sounds
 constexpr int WINDOW = 40;                  // frames at each end of a rest where the voice may still be on
@@ -20,6 +21,14 @@ Syllable ah() {
     s.core[0] = { AA, 1, NUCLEUS };
     s.nCore = 1;
     return s;
+}
+bool sameSounds(const Syllable& a, const Syllable& b) {
+    const auto same = [](const auto& x, int n, const auto& y, int m) {
+        if (n != m) return false;
+        for (int i = 0; i < n; ++i) if (x[size_t(i)].sound != y[size_t(i)].sound) return false;
+        return true;
+    };
+    return same(a.onset, a.nOnset, b.onset, b.nOnset) && same(a.core, a.nCore, b.core, b.nCore) && same(a.coda, a.nCoda, b.coda, b.nCoda);
 }
 int frameFrom(double t) { return int(std::ceil(t / HOP - 0.5 - 1e-9)); } // the first frame that is past t
 // what her recordings do not have: their last level and band, and how those over them follow from it
@@ -259,7 +268,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* out, int
 
 void Line::tick(const Card& c, const Studio& s, const Manners& m) {
     const double now = frame * HOP;
-    if (nDone > 0 || loose) byHand(now);
+    if (nDone > 0 || loose) byHand(now, m);
     take(now, c);
     if (score.plan.changed < NEVER) {
         // (what is about to sound stays as it was, while the rest is worked out again)
@@ -284,17 +293,19 @@ void Line::tick(const Card& c, const Studio& s, const Manners& m) {
 void Line::give(Score& to, const Kept& k) const {
     const Note& n = k.note;
     if (n.kind == BREATH || mute(k)) return;                // (a breath is a rest)
-    const double start = when(k), end = std::max(seconds(k.end), start + (k.soonest > NOT_YET ? 0.1 : 0.05));
+    // (`beat` is where the note is written, `start` where she takes it: phrased, the plan is made from both)
+    const bool late = when(k) > seconds(k.start) + k.off, phrased = n.s.read.on() && !late;
+    const double start = when(k), beat = phrased ? seconds(k.start) : start, end = std::max(seconds(k.end), beat + (k.soonest > NOT_YET ? 0.1 : 0.05));
     Planner& plan = to.plan;
     if (plan.singing()) {
         const Syllable& l = plan.current();
-        if (start < l.start + 0.02) return;                 // (a chord: she sings its first note, the highest)
+        if (beat < l.beat() + 0.02) return;                 // (a chord: she sings its first note, the highest)
         // a small gap, or two notes over each other: she sings the first until the second
-        if (start - l.end < SMALL) plan.carryTo(start);
+        if (beat - l.end < SMALL) plan.carryTo(beat);
     }
-    if (n.kind == CARRY && plan.singing() && start - plan.current().end <= GAP) { plan.carry(start, end, n.midi, &n.s); return; }
+    if (n.kind == CARRY && plan.singing() && beat - plan.current().end <= GAP) { plan.carry(start, end, n.midi, &n.s); return; }
     Syllable x = n.kind == WORD ? n.s : to.haveVowel ? to.vowel : ah();
-    x.start = start; x.end = end; x.midi = n.midi; x.level = n.level; x.note = n.s.note;
+    x.start = start; x.late = start - beat; x.read = n.s.read; x.end = end; x.midi = n.midi; x.level = n.level; x.note = n.s.note;
     to.vowel = ah();
     to.vowel.core[0] = x.core[size_t(x.nCore - 1)];
     to.haveVowel = true;
@@ -316,6 +327,7 @@ void Line::take(double now, const Card& card) {
         // no room for more sounds until some have been sung
         full = plan.size() - std::max(near, plan.first()) + 4 * Syllable::MOST > Planner::KEPT;
         if (full) break;
+        if (!k.heard && k.note.s.read.on()) { k.off = k.note.s.read.late; k.heard = true; from = start; ++notes; }
         if (!k.heard && k.note.kind != BREATH && !mute(k)) { // a little off the beat, but for a line's first note
             const double least = std::min(notes > 0 ? start - from : end - start, end - start);
             const double most = std::min(double(card.life.furthest), double(card.life.pace) * least * 2);
@@ -327,7 +339,7 @@ void Line::take(double now, const Card& card) {
         if (when(k) < now + WAITS) k.soonest = now + WAITS;
         give(score, k);
     }
-    if (plan.singing() && !full && now + AHEAD > plan.current().end + SMALL + 0.01) plan.rest();
+    if (plan.singing() && !full && now + AHEAD > plan.current().end + (plan.current().read.on() ? RESTS : SMALL) + 0.01) plan.rest();
     plan.provide(now + NEEDS);
     int k = 0;
     for (; k < nGiven && when(kept[size_t(k)]) <= now; ++k) {
@@ -358,7 +370,7 @@ void Line::again() {
     score.plan.changed = std::min(was.plan.changed, parts - 0.1);
 }
 
-void Line::byHand(double now) {
+void Line::byHand(double now, const Manners& m) {
     bool acted = false;
     for (int i = 0; i < nDone; ++i) {
         const Done& d = done[size_t(i)];
@@ -387,6 +399,15 @@ void Line::byHand(double now) {
         if (d.kind == CARRY && score.plan.singing() && score.plan.current().end >= NEVER) { score.plan.moved(d.midi, now + HOP); continue; }
         Syllable x = d.kind == WORD ? d.s : score.haveVowel ? score.vowel : ah();
         x.midi = d.midi; x.level = d.level;
+        if (m.phrasing > 0) {
+            repeats = struck > 0 && d.kind == WORD && sameSounds(x, lastSaid) ? repeats + 1 : 0;
+            if (struck++ == 0) tune = d.midi;
+            bool stress = false;
+            for (int k = 0; k < x.nCore; ++k) stress = stress || x.core[size_t(k)].stress > 0;
+            x.read = atOnce(m.style, double(m.phrasing), chance, struck, double(d.midi - tune), stress, repeats);
+            tune += (d.midi - tune) * 0.15f;
+            lastSaid = x;
+        }
         score.vowel = ah();
         score.vowel.core[0] = x.core[size_t(x.nCore - 1)];
         score.haveVowel = true;

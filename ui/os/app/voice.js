@@ -40,9 +40,11 @@ const SHOWS = ['THE VOWEL SQUARE', 'THE THROAT', 'THE CUBE'], SHOW_SHORT = ['SQU
 const ENGINES = ['RESON', 'TUBE', 'FOF', 'CUBE', 'VOX-ML', 'SUNG', 'SINGER'], CHOIR_ENGINES = ENGINES.slice(0, 6), GLOTTIS = ['PULSE', 'WAVE'];
 // STYLE (docs/VOICE-POP.md): how the singer sings. Speech.cpp's STYLES, in its order
 const STYLES = ['CLASSICAL', 'POP', 'INTIMATE', 'BELT', 'SOUL', 'ROCK', 'TUNED', 'COUNTRY', 'FLAT', 'SPOKEN'];
+// as whom she phrases: the way of the genre the song was written in, or as folk singers do
+const herStyle = (/** @type {CommandCtx} */ c) => { const B = /** @type {any} */ (M.band), cast = /** @type {any} */ ((c.s && c.s.band) || {}).cast; return B && B.phrasingOf ? B.phrasingOf(cast && cast.voice) : 1; };
 // SINGER is one woman: chosen, she starts as she was recorded, whatever the singer before her was set to
 /** @param {CommandCtx} c @param {CommandArgs} a @returns {Op[]} */
-const asSinger = (c, a) => Object.entries(M.SINGER_DEFAULTS).filter(([k]) => k !== 'engine').map(([k, x]) => O.set(opPath(c, a).concat(k), x)).concat([O.set(PP(c).concat('speech', 'vib'), 0)]);
+const asSinger = (c, a) => [O.set(opPath(c, a).concat('phraseAs'), herStyle(c))].concat(Object.entries(M.SINGER_DEFAULTS).filter(([k]) => k !== 'engine').map(([k, x]) => O.set(opPath(c, a).concat(k), x)), [O.set(PP(c).concat('speech', 'vib'), 0)]);
 const typeLen = (/** @type {Partial<Operator> | null | undefined} */ o) => M.VOICE_LEN[o && o.voiceType != null ? o.voiceType : 1];
 const cm = (/** @type {number} */ v) => (+v).toFixed(1), hz = (/** @type {number} */ v) => (+v).toFixed(1) + 'Hz', dec2 = (/** @type {number} */ v) => (+v).toFixed(2);
 // the singer's and the choir's numbers: id, key, label, short, tip, fmt, step
@@ -75,6 +77,7 @@ const NUMS = [
   ['voice.spread', 'spread', 'SPREAD', 'SPREAD', 'How far off each singer starts before finding the note'],
   ['voice.blend', 'blend', 'BLEND', 'BLEND', 'How alike the singers sound. At 100 they are one voice'],
   ['voice.stage', 'stage', 'STAGE', 'STAGE', 'How wide the singers stand, left to right'],
+  ['voice.phrasing', 'phrasing', 'PHRASING', 'PHRASING', 'How much SINGER phrases as a person does: early and late, sliding, swelling, breathing. The genre says in which way'],
   ['voice.inhale', 'inhale', 'BREATH SYNC', 'BREATHE', 'The singers breathe in together before each phrase'],
   ['voice.wavePos', 'posZ', 'WAVE POS', 'POS', 'Where in the wavetable the glottis reads'],
 ];

@@ -24,6 +24,8 @@ struct Manners {                            // what can be asked of her
     double lead = 1;                        // how long her consonants are: 0 the least they can be, 1 as she speaks
     float bend = 0;                         // semitones
     Vibrato vibrato;
+    float phrasing = 0;                     // 0..1: how much of a singer's own phrasing (SingerPhrase.h), and whose
+    int style = 0;
 };
 // The net's frame, with the pitch's say (f.hz) and what is asked of her
 void prepareLine();                         // what is worked out once, before any sound
@@ -109,7 +111,7 @@ private:
     void again();
     void drop(int from, int to);
     bool mute(const Kept& k) const { return (muted >> (k.note.track & 31)) & 1; }
-    void byHand(double now);
+    void byHand(double now, const Manners& m);
     void work(const Card& c, int most);
     Frame frameAt(const Card& c, const Manners& m, int j);
     double seconds(double sample) const { return (sample - origin) / rate; }
@@ -132,6 +134,9 @@ private:
     Ear ear;
     std::array<Key, KEYS> keys;
     int nKeys = 0;
+    float tune = 0;                         // about where the keys have been, for how loud a high one is
+    int struck = 0, repeats = 0;             // keys so far; how many times running she has sung the last one's syllable
+    Syllable lastSaid;
     std::bitset<128> down;                  // the keys as they are now, whatever she has yet heard of
     bool loose = false;                     // some came up that nothing in `done` says
     // what the hands did since the last frame

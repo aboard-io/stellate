@@ -10,6 +10,7 @@ constexpr double KEEPS[] = { 0.12, 1.0, 0.4, 0.35, 0.35 }; // s: how long each i
 constexpr double FLICKERS = 0.008;              // s: and a harmonic's own level
 constexpr double PHRASE = 0.15;                 // s: a rest as long as this ends a phrase
 constexpr double ENDS = 1.3;                    // s: how far from a phrase's end she may begin to tire
+constexpr float INTAKE = 34;                     // dB: the card's breath is so far under her voice
 constexpr float SETTLES = 0.2f;                 // of a change, each frame: an end that is only now known is no step
 // where each level is, in octaves, and the edges of what is looked at
 struct Ruler {
@@ -38,6 +39,8 @@ void Life::next(const Card& c, int frame, const Vibrato& v) {
     }
     vibrato.turns += HOP * double(v.rate) * (1 + double(walk[3] * c.life.rate));
     vibrato.turns -= std::floor(vibrato.turns);
+    vibrato.strays += HOP * double(walk[3] * c.life.rate);
+    vibrato.wider = double(walk[4] * c.life.depth);
     vibrato.depth = double(v.depth) * std::max(0.0, 1 + double(walk[4] * c.life.depth));
     vibrato.grows = double(c.life.grows);
     vibrato.grown = double(c.life.grown);
@@ -96,7 +99,18 @@ void Life::breathe(const Card& c, const Planner& plan, int near, int frame, bool
     const Phone& here = plan.phone(near);
     const auto rests = [](const Phone& p) { return p.sound == PAU && p.t1 - p.t0 >= PHRASE; };
     float down = 0, breath = 0;
-    if (rests(here)) {
+    const bool phrased = plan.phrased(t); // (the phrasing has all of this, and says how loud each breath is)
+    if (phrased) {
+        down = float(plan.loudAt(t, &vibrato));
+        breath = float(plan.airyAt(t));
+        if (rests(here)) begins = here.t1;
+        if (const Planner::Intake* in = plan.intakeAt(t)) {
+            const double s = s88m::sin(PI * s88m::pow((t - in->start) / (in->end - in->start), 1.5));
+            const float swell = float(10 * s88m::log10(s * s + 1e-6) + in->loud) + INTAKE;
+            for (int i = 0; i < BANDS; ++i) f.noise[i] = std::max(f.noise[i], l.intake[i] + swell);
+        }
+        level = down; airy = breath;
+    } else if (rests(here)) {
         begins = here.t1;
         // a breath, on the way to the next phrase
         const double lasts = std::min(here.t1 - here.t0 - 0.02, double(l.inhale)), at = (t - (here.t1 - lasts)) / lasts;
@@ -119,7 +133,7 @@ void Life::breathe(const Card& c, const Planner& plan, int near, int frame, bool
     }
     level += (down - level) * SETTLES;
     airy += (breath - airy) * SETTLES;
-    const float now = level + walk[2] * l.sway;
+    const float now = level + (phrased ? 0 : walk[2] * l.sway);
     const float keep = float(s88m::exp(-HOP / FLICKERS)), fresh = std::sqrt(1 - keep * keep);
     // softer is duller too: the top changes about twice as much as the bottom
     for (int i = 0; i < BINS; ++i) {

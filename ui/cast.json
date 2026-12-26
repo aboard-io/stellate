@@ -8,6 +8,7 @@
   "crash": "the style tags whose kit's clap pad becomes a crash (and its sample per kit), struck on each section's downbeat",
   "delivery": "(in a voice) RAP: the line spoken on the rhythm, a chord tone near a reciting note, the long notes cut into syllables",
   "voices": "a vocal style each: about; range (the lead's MIDI notes, the line folded into them); op (the VOICE operator's controls today: voiceType 0 BASS 1 TENOR 2 ALTO 3 SOPRANO 4 ROBOT 5 WHISPER, breath, cons, vowel, detune); solo (op values for a solo singer: choir, harmony); backing (op values and a range for a choir that sings with or as the lead); legacy (op values only where the singing voice's new controls are absent: the old engine's stand-ins, as an octave-down second singer for a growl); speech (patch.speech: vib, rate, glide, size); patch (patch values: drive); sing (named targets for the singing voice of section 21: len cm, rd, effort, ring, growl, fry, open, tongue, nasal, vibRate, vibDelay, vibReg, scoop, overshoot, diction, legato, just, scatter, spread, blend, stage, inhale; applied when the engine has those controls, kept in song.band.cast either way)",
+  "phrasing": "how THE SINGER phrases a vocal style (docs/SINGER.md, How singers phrase): SONG, FOLK, PATTER or POPULAR",
   "singerStyles": "style tag: vocal style, where no singer pattern matched the genre's name"
 },
 "voices": {
@@ -237,6 +238,20 @@
   "CROONER": "CROONER", "RAGTIME": "CROONER", "SHOW TUNE": "BELT", "CHANSON": "FADO", "SCHLAGER": "CROONER", "POLKA": "FOLK",
   "WALTZ": "CROONER", "MARCH": "FOLK", "KLEZMER": "FOLK", "EXOTICA": "CROONER", "SCORE": "OPERA SOPRANO", "SYNTH": "DEADPAN",
   "CHIP": "ROBOT", "POP": "POP", "CITY POP": "POP", "DOO-WOP": "BARBERSHOP", "BARBERSHOP": "BARBERSHOP"
+},
+"phrasing": {
+  "LEAD": "POPULAR", "FALSETTO": "POPULAR", "GROWL": "POPULAR", "RASP": "POPULAR", "SCREAM": "POPULAR",
+  "THRASH": "POPULAR", "METAL TENOR": "POPULAR", "DOOM": "POPULAR", "GOTH": "POPULAR", "PUNK": "POPULAR",
+  "ROCK": "POPULAR", "GRUNGE": "POPULAR", "ARENA": "POPULAR", "SOFT ROCK": "POPULAR", "OPERA SOPRANO": "SONG",
+  "OPERA TENOR": "SONG", "ART SONG": "SONG", "CHORAL": "SONG", "SACRED HARP": "FOLK", "BARBERSHOP": "POPULAR",
+  "BASS LEAD": "POPULAR", "GOSPEL": "POPULAR", "SOUL": "POPULAR", "SMOOTH": "POPULAR", "DIVA": "POPULAR",
+  "POP": "POPULAR", "IDOL": "POPULAR", "TUNED": "POPULAR", "DEADPAN": "POPULAR", "ROBOT": "POPULAR",
+  "AIRY": "POPULAR", "SMOKY": "POPULAR", "CROONER": "POPULAR", "BELT": "POPULAR", "JAZZ": "POPULAR",
+  "BLUES": "POPULAR", "FOLK": "FOLK", "SHANTY": "FOLK", "COUNTRY": "FOLK", "OUTLAW": "FOLK",
+  "FADO": "FOLK", "CANTE": "FOLK", "MAQAM": "FOLK", "RAGA": "FOLK", "DHRUPAD": "FOLK",
+  "QAWWALI": "FOLK", "THROAT": "FOLK", "ENKA": "FOLK", "LATIN": "POPULAR", "AFRO": "FOLK",
+  "REGGAE": "POPULAR", "RAP": "PATTER", "SCREWED": "PATTER", "WHISPERED": "POPULAR", "CHILD": "FOLK",
+  "ANCIENT": "SONG", "CHANT": "SONG"
 },
 "crash": { "about": "a rock kit's clap pad is a crash cymbal, struck on each section's downbeat (the genre's own clap lane must be empty)",
   "styles": ["METAL", "PUNK", "GRUNGE", "ROCK", "PROG ROCK", "PSYCH ROCK", "POST-ROCK", "INDIE ROCK", "SOFT ROCK", "ROCKABILLY", "KRAUTROCK", "GOTH"],

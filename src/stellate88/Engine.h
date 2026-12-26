@@ -892,7 +892,7 @@ private:
     double singerAhead(int t, double tempo) const;
     float singerPitch(int t, int note, const Op& o) const;
     double clockOf(double pos) const;       // the sample a place in the song is at, near enough to now
-    void singerSong(int t, int from, int snd, double at, double step, double len, int note, int vel, int lead, const Word* w);
+    void singerSong(int t, int from, int snd, double at, double step, double len, double D, int note, int vel, int lead, const Word* w);
     int singerPress(int t, int note, int vel);
     void singerLift(int t, int note);
     void singerRelease(int t, bool now);

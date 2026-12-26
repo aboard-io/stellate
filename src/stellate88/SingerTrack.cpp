@@ -60,6 +60,60 @@ int octaves(const Track& t) {
     }
     return best;
 }
+// How she phrases a track's patterns, each a song of its own: HER_TAKES readings of it, so that a pattern that comes
+// round is not sung the same. All of it is worked out here, off the audio thread
+constexpr int HER_TAKES = 4;
+constexpr double QUICK = 0.22;              // s: words that go by as fast as this are patter, in any style
+constexpr double PATTER_LESS = 0.5;         // and patter wants half as much
+void readTrack(const Song& s, Track& t, const Op& o) {
+    t.her.clear();
+    if (o.phrasing <= 0 || t.words.empty()) return;
+    t.her.resize(t.words.size() * size_t(HER_TAKES));
+    const double step = DIV_STEPS[t.div] * 15 / std::max(20.0, double(s.bpm));
+    for (const Pattern& p : t.patterns) {
+        std::vector<singer::Heard> notes;
+        std::vector<singer::Syllable> said(p.sung.size());
+        std::vector<std::pair<int, int>> whose;     // its word, and the step it stands at
+        for (const int16_t u : p.sung) {
+            const NoteEv* top = nullptr;
+            for (const NoteEv& n : p.notes) if (n.u == u && (top == nullptr || n.n > top->n)) top = &n;
+            const Word& w = t.words[size_t(u)];
+            if (top == nullptr || w.kind == 2) continue;
+            singer::Heard h;
+            singer::Syllable& x = said[whose.size()];
+            h.start = (top->s + double(top->o) / 100) * step;
+            h.end = h.start + std::max(0.05, double(top->l) * step);
+            h.midi = top->n;
+            h.carries = !singer::syllableOf(w.ev, x) || w.kind == 1;
+            h.word = w.whole.empty() ? w.word : w.whole;
+            h.said = &x;
+            if (!notes.empty() && h.start < notes.back().start + 0.02) continue;
+            if (!notes.empty() && h.start - notes.back().end < 0.15) notes.back().end = h.start; // (Line::give)
+            notes.push_back(h);
+            whose.push_back({ u, top->s });
+        }
+        if (notes.empty()) continue;
+        std::vector<double> long_;
+        for (size_t i = 0; i < notes.size(); ++i) if (!notes[i].carries) long_.push_back(notes[i].end - notes[i].start);
+        std::nth_element(long_.begin(), long_.begin() + long(long_.size() / 2), long_.end());
+        const bool quick = !long_.empty() && long_[long_.size() / 2] < QUICK;
+        const int style = quick ? singer::PATTER : o.phraseAs;
+        const double strength = double(o.phrasing) / 100 * (style == singer::PATTER ? PATTER_LESS : 1);
+        const bool over = p.len * step - notes.back().end + notes[0].start > 0.3; // (else it runs on into the next)
+        singer::Chance words(2166136261u);
+        for (const singer::Heard& h : notes) words.words(h.word + " " + std::to_string(int(h.midi)) + " ");
+        for (int take = 0; take < HER_TAKES; ++take) {
+            singer::Chance chance = words;
+            chance.words("take " + std::to_string(take) + " ");
+            const auto read = singer::readSong(notes, singer::card()->habits, double(o.cons) / 50, style, strength, chance.s, over);
+            for (size_t i = 0; i < read.size(); ++i) {
+                singer::Reading& r = t.her[size_t(take) * t.words.size() + size_t(whose[i].first)];
+                r = read[i];
+                r.step = whose[i].second; r.round = p.len;
+            }
+        }
+    }
+}
 float loudness(int vel, const Op& o) { return s88m::pow(float(std::max(1, vel)) / 100, o.vel / 100); }
 singer::Line::Kind kindOf(const Word* w) {
     return w == nullptr || w->kind == 1 ? singer::Line::CARRY : w->kind == 2 ? singer::Line::BREATH : singer::Line::WORD;
@@ -76,12 +130,14 @@ void Engine::prepareSingers() {
 void Engine::provisionSingers(Song& s) {
     for (int t = 0; t < std::min(numTracks, s.nTracks); ++t) {
         Track& tr = s.tracks[size_t(t)];
-        bool wanted = singerOf(tr.patch) != nullptr;
-        for (const auto& sound : tr.sounds) wanted = wanted || singerOf(sound.patch) != nullptr;
-        if (!wanted) continue;
+        const Op* wanted = singerOf(tr.patch);
+        for (const auto& sound : tr.sounds) if (wanted == nullptr) wanted = singerOf(sound.patch);
+        if (wanted == nullptr) continue;
         tr.herOctaves = octaves(tr);
         if (singers->studio.load(std::memory_order_acquire) == nullptr) prepareSingers();
-        if (singers->studio.load(std::memory_order_acquire) == nullptr || singers->own[size_t(t)]) continue;
+        if (singers->studio.load(std::memory_order_acquire) == nullptr) continue;
+        readTrack(s, tr, *wanted);
+        if (singers->own[size_t(t)]) continue;
         singers->own[size_t(t)] = std::make_unique<singer::Line>();
         singers->line[size_t(t)].store(singers->own[size_t(t)].get(), std::memory_order_release);
     }
@@ -148,7 +204,7 @@ void Engine::singersHeed() {
 }
 
 // ---- a song's note, as it is scheduled: track `from`'s, for `snd` of the track t it plays on
-void Engine::singerSong(int t, int from, int snd, double at, double step, double len, int note, int vel, int lead, const Word* w) {
+void Engine::singerSong(int t, int from, int snd, double at, double step, double len, double D, int note, int vel, int lead, const Word* w) {
     singer::Line* line = lineOf(t);
     const Track& tr = cur->song.tracks[size_t(t)];
     if (line == nullptr || (tr.midiPort >= 1 && !tr.midiLocal)) return; // (LOCAL OFF: other gear sings it)
@@ -161,6 +217,12 @@ void Engine::singerSong(int t, int from, int snd, double at, double step, double
     n.level = loudness(vel, *o);
     n.kind = kindOf(w);
     if (w != nullptr && !singer::syllableOf(w->ev, n.s) && n.kind == singer::Line::WORD) n.kind = singer::Line::CARRY;
+    if (const Track& own = cur->song.tracks[size_t(from)]; w != nullptr && &own == &tr && !tr.her.empty() && w >= tr.words.data() && w < tr.words.data() + tr.words.size()) {
+        const size_t u = size_t(w - tr.words.data());
+        const singer::Reading& first = tr.her[u];
+        const long round = first.round > 0 ? long(std::floor((step / D - first.step) / first.round + 1e-6)) : 0;
+        n.s.read = tr.her[size_t(((round % HER_TAKES) + HER_TAKES) % HER_TAKES) * tr.words.size() + u];
+    }
     n.s.note = g;
     if (lead >= 0) n.s.lead = lead / 1000.0;
     line->sung(n, SongClock(*this));
@@ -239,6 +301,8 @@ bool Engine::renderSinger(int t, int i0, int i1) {
     m.lead = double(o->cons) / 50;
     m.bend = float(rt.bend) + o->singCoarse + o->singFine / 100;
     m.vibrato = { o->vibRate, P.speech.vib / 2, o->vibDelay / 1000 }; // (100: half a semitone either way)
+    m.style = o->phraseAs;
+    m.phrasing = o->phrasing / 100 * (m.style == singer::PATTER ? float(PATTER_LESS) : 1.f);
     float left = 1 - clampf(o->pan / 64, -1, 1), right = 2 - left;
     const float gain = s88m::pow(10.f, card->gain / 20) * LEVEL * o->level / 100 * P.level / 100;
     left = std::min(left, 1.f) * gain; right = std::min(right, 1.f) * gain;

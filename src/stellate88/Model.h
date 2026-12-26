@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "SingerPhrase.h"
 #include "BowedModels.h"
 #include "Tracks.h"
 #include "SongLimits.h"
@@ -334,6 +335,9 @@ struct Op {
     // "singCoarse", "singFine"), not SAMPLE's coarse and the oscillators' fine: an operator made a VOICE keeps those, and an
     // older song's singer must sing where it did
     float singCoarse = 0, singFine = 0;
+    // THE SINGER's phrasing (SingerPhrase.h): how much, 0..100, and as whom: 0 SONG, 1 FOLK, 2 PATTER, 3 POPULAR
+    float phrasing = 80;
+    int phraseAs = 1;
     // STYLE (JSON "style", Speech.h SingStyle): how the singer sings, CLASSICAL, POP or one of POP's sub-styles
     // (docs/VOICE-POP.md); missing, an older song's singer sings CLASSICAL, as the first fits had it
     int vstyle = 0;
@@ -797,6 +801,7 @@ struct Track {
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own
     int into = -1;            // PLAYS INTO: the track whose instrument its notes play (songFromJson checks it); -1: its own
+    std::vector<singer::Reading> her; // THE SINGER: how she phrases each of `words`, HER_TAKES times over
     int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY

@@ -576,6 +576,8 @@ Op opFrom(const Json& j) {
     o.vstyle = std::clamp(inum(j, "style", o.vstyle), 0, 9);
     o.singCoarse = std::round(clampf(num(j, "singCoarse", 0), -48, 48));
     o.singFine = clampf(num(j, "singFine", 0), -50, 50);
+    o.phrasing = clampf(num(j, "phrasing", 80), 0, 100);
+    o.phraseAs = std::clamp(inum(j, "phraseAs", 1), 0, 3);
     o.sync = std::clamp(inum(j, "sync", 0), 0, numOps);
     o.ring = std::clamp(inum(j, "ring", 0), 0, numOps);
     o.sub = clampf(num(j, "sub", 0), 0, 100);

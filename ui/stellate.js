@@ -546,6 +546,7 @@ function castVoice(P, v, m, snd) {
     if (!lead) delete op.voiceType; // (a choir behind the singer keeps its own voices unless the style says)
     Object.assign(o, op, lead && !choir ? v.solo || {} : v.backing ? (({ range, ...b }) => b)(v.backing) : {});
     if (!keys.length && lead && !choir && v.legacy) Object.assign(o, v.legacy);
+    if (o.engine === 6 && 'style' in v) o.phraseAs = B.phrasingOf(/** @type {string} */ (v.style));
     if (keys.length && v.sing) for (const k of Object.keys(v.sing)) if (keys.includes(k)) o[k] = v.sing[k];
   });
   if (v.speech) P.speech = Object.assign({ rate: 100, size: 100, vib: 30, glide: 35 }, P.speech || {}, lead ? v.speech : { vib: v.speech.vib == null ? (P.speech || {}).vib : v.speech.vib });
@@ -553,6 +554,9 @@ function castVoice(P, v, m, snd) {
   return true;
 }
 B.castVoice = castVoice;
+// THE SINGER's phrasing (docs/SINGER.md, How singers phrase): a vocal style's, as its place in PHRASINGS (the engine's order)
+B.PHRASINGS = ['SONG', 'FOLK', 'PATTER', 'POPULAR'];
+B.phrasingOf = voice => { const at = B.PHRASINGS.indexOf((CAST && CAST.phrasing && CAST.phrasing[voice || '']) || ''); return at < 0 ? 1 : at; };
 // the member's cast on its track (after the producer: the style's vibrato and breath are the singer's own)
 /** @param {BandSong} song @param {number} t @param {number} m @param {BandGenre} g @param {BandGx} gx */
 function castTrack(song, t, m, g, gx) {

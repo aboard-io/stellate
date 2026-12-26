@@ -40,6 +40,23 @@ EARLY = (0.0, 0.005, 0.03, 0.06, 0.08)       # s: how long before its vowel a ne
 SOFTEST, LOUDEST = -16.0, 9.0                # dB
 
 
+class Dice:
+    """Chances that belong to a note: the same note throws the same, whatever is thrown for the others. So the engine,
+    which hears of a note at a time, throws what is thrown here (src/stellate88/SingerPhrase.cpp)."""
+    KINDS = ('onset', 'coda', 'way', 'scoop', 'moves', 'pull', 'shake', 'end', 'shape')
+
+    def __init__(self, words):
+        self.s = Chance(words).s
+
+    def at(self, kind, note):
+        h = (self.s ^ (self.KINDS.index(kind) + 1) * 0x9E3779B1 ^ note * 0x85EBCA77) & 0xffffffff
+        for by, times in ((15, 0x2C1B3C6D), (12, 0x297A2D39)):
+            h = (h ^ h >> by) * times & 0xffffffff
+        out = Chance('')
+        out.s = h ^ h >> 15
+        return out
+
+
 def draw(chance, at, low=0.0, high=1.0):
     """One of the sizes singers used: `at` holds their tenth, quarter, middle, three quarters and nine tenths."""
     u = low + (high - low) * chance.even()
@@ -151,10 +168,52 @@ def times(syl, h, words, style, chance, strength):
     return np.clip(late, -0.12, 0.14)
 
 
-def lengths(syl, words, style, chance, strength):
+def reads(syl, plan, h, chance, strength):
+    """What else is known only from the whole song: how long each note is held, about (its consonants take a little of
+    it); which long ones shake early; the shape of each one's level; and how much breath each phrase needs."""
+    early, had = chance.even() < 0.5, {}
+    for i, s in enumerate(syl):
+        last = bool(s['rest'] or s.get('breath')) or i == len(syl) - 1
+        starts = [plan['beats'][n] for n in s['notes']]
+        s['holds'] = [b - a for a, b in zip(starts, [*starts[1:], s['at'] + s['long']])]
+        s['holds'][-1] = max(0.55 * s['holds'][-1], s['holds'][-1] - 0.12) - s.get('breath', 0.0)
+        s['holds'] = [round(x, 3) for x in s['holds']]       # a note of just a second is one, however it was added up
+        s['held'] = sum(s['holds'])
+        s['early'] = []
+        for x in s['holds']:
+            s['early'].append(early)
+            early ^= x >= 1.0
+        name = 'last' if last and s['held'] >= 0.6 else \
+            'short' if s['held'] < 0.6 else 'middle' if s['held'] < 1.2 else 'long'
+        shape = h['shape'].get(name) or h['shape']['short']
+        u, kind = chance.even(), 0
+        while kind < len(shape['kinds']) - 1 and u > shape['kinds'][kind]['share']:
+            u -= shape['kinds'][kind]['share']
+            kind += 1
+        if name != 'short' and had.get(name) == kind:        # no two long notes running of one shape
+            kind = (kind + 1) % len(shape['kinds'])
+        had[name] = kind
+        s['shape'] = shape['kinds'][kind]['at']
+    for i, (s, after) in enumerate(zip(syl, syl[1:])):
+        if not (s['rest'] or s.get('breath')):
+            continue
+        ahead = 0.0
+        for q in syl[i + 1:]:
+            ahead += q['long']
+            if q['rest'] or q.get('breath'):
+                break
+        after['inhale'] = (
+            draw(chance, h['breaths']['long'], 0.2, 0.9) * (1 + 0.25 * min(1, ahead / 6)),
+            draw(chance, h['breaths']['before_the_note'], 0.1, 0.5),
+            # 5 dB under what was measured: in the voice as it is, a breath as loud as a singer's stands out
+            draw(chance, h['breaths']['loud'], 0.1, 0.8) + 2 * min(1, ahead / 5) - 5 - 6 * (1 - strength))
+
+
+def lengths(syl, words, style, dice, strength):
     """Each consonant's length: towards what singers gave it, differing from one to the next, longer in a word that is
     leant on."""
     for i, s in enumerate(syl):
+        lots = {'onset': dice.at('onset', s['k']), 'coda': dice.at('coda', s['k'])}
         for p in (*s['onset'], *s['coda']):
             long = p['t1'] - p['t0']
             if p['ph'] == 'PAU':
@@ -170,7 +229,7 @@ def lengths(syl, words, style, chance, strength):
             k = 1 + strength * (k - 1)
             if s['stress'] and not s['little'] and p['part'] == 'onset':
                 k *= 1 + 0.15 * strength
-            p['want'] = long * k * math.exp(0.18 * strength * chance.normal())
+            p['want'] = long * k * math.exp(0.18 * strength * lots[p['part']].normal())
 
 
 def rebuild(plan, syl, late):
@@ -259,7 +318,7 @@ def way_takes(h, size, chance, strength):
     return plain + min(1.0, 1.2 * strength) * (max(sung, plain) - plain)
 
 
-def bend(plan, phones, syl, at, h, chance, strength, count):
+def bend(plan, phones, syl, at, h, dice, strength, count):
     """The pitch of the song, in semitones at each frame."""
     t = np.arange(count) * HOP
     notes = plan['notes']
@@ -267,7 +326,7 @@ def bend(plan, phones, syl, at, h, chance, strength, count):
     now, free = notes[syl[0]['k']], 0.0
     for i, s in enumerate(syl):
         for n in s['notes']:
-            to = notes[n]
+            to, chance = notes[n], dice.at('way', n)
             if n == s['k']:
                 if i == 0:
                     continue
@@ -299,12 +358,13 @@ def bend(plan, phones, syl, at, h, chance, strength, count):
     return pitch
 
 
-def begins(pitch, syl, at, h, chance, strength):
+def begins(pitch, syl, at, h, dice, strength):
     """A note that starts a phrase, if it is leant on, is sometimes reached from under."""
     for i, s in enumerate(syl):
         first = i == 0 or syl[i - 1]['rest'] or syl[i - 1].get('breath')
         if not first or not s['stress'] or s['long'] < 0.3 or not h['scoops']['under']:
             continue
+        chance = dice.at('scoop', s['k'])
         if chance.even() < h['scoops']['share'] * strength:
             under = draw(chance, h['scoops']['under'], 0.1, 0.6) * (0.4 + 0.5 * strength)
             long = draw(chance, h['scoops']['long'], 0.4, 0.9)
@@ -314,12 +374,13 @@ def begins(pitch, syl, at, h, chance, strength):
             pitch[a:b] -= under * (1 - smooth(w))
 
 
-def moves(pitch, syl, at, h, chance, strength):
+def moves(pitch, syl, at, h, dice, strength):
     """No note a singer sings stands still: it begins a little off its middle and leans up or down inside."""
     points, sizes = [0.0], [0.0]
     for i, s in enumerate(syl):
         long = s['core_ends'] - at[i]
-        less = strength * (1.0 if long < 0.5 else 0.6 if long < 1 else 0.35)
+        less = strength * (1.0 if s['held'] < 0.5 else 0.6 if s['held'] < 1 else 0.35)
+        chance = dice.at('moves', s['k'])
         under, rises = (draw(chance, h['moves'][k], 0.12, 0.88) * less for k in ('under', 'rises'))
         settled = min(0.4 * long, 0.18)
         points += [at[i], at[i] + settled, s['core_ends'] - 0.2 * min(long, 0.5), s['core_ends']]
@@ -330,10 +391,10 @@ def moves(pitch, syl, at, h, chance, strength):
     pitch += np.convolve(np.pad(out, 4, mode='edge'), k / k.sum(), 'valid')
 
 
-def pulls(pitch, phones, words, chance, strength):
+def pulls(pitch, phones, words, dice, strength):
     """A consonant with voice in it pulls the pitch down for a moment."""
     t = np.arange(len(pitch)) * HOP
-    usual = {'L': -0.13, 'R': -0.11}
+    usual, lots = {'L': -0.13, 'R': -0.11}, {}
     for p in phones:
         if p['part'] not in ('onset', 'coda'):
             continue
@@ -341,60 +402,61 @@ def pulls(pitch, phones, words, chance, strength):
         deep = got['at'][2] if got else usual.get(p['ph'], -0.35 if p['ph'] in VOICED else 0)
         if not deep:
             continue
-        deep *= strength * max(0.3, 1 + 0.5 * chance.normal())
+        mine = 2 * p['note'] + (p['part'] == 'coda')
+        deep *= strength * max(0.3, 1 + 0.5 * lots.setdefault(mine, dice.at('pull', mine)).normal())
         middle, wide = (p['t0'] + p['t1']) / 2, (p['t1'] - p['t0']) / 2 + 0.015
         pitch += deep * smooth(1 - np.abs(t - middle) / wide)
 
 
-def shake(pitch, plan, syl, at, h, chance, strength):
+def shake(pitch, plan, syl, at, h, dice, wanders, strength):
     """Vibrato: on some notes and not on others, later on a longer note, growing, quicker at the end, and gone a
     moment before the note is."""
     v = h['vibrato']
-    turn = 2 * np.pi * chance.even()
     ripple = np.zeros(len(pitch))
-    early = chance.even() < 0.5
     for i, s in enumerate(syl):
         starts = [at[i], *(plan['beats'][n] + at[i] - s['at'] for n in s['notes'][1:])]
         for j, (a, b) in enumerate(zip(starts, [*starts[1:], s['core_ends']])):
-            long = b - a
-            k = max(0, sum(long >= x for x in LONG) - 1)
-            share = next(q for q in v['share'][k::-1] if q is not None) if long >= LONG[0] else 0
+            long, held, early = b - a, s['holds'][j], s['early'][j]
+            k = max(0, sum(held >= x for x in LONG) - 1)
+            share = next(q for q in v['share'][k::-1] if q is not None) if held >= LONG[0] else 0
+            chance = dice.at('shake', s['notes'][j])
             u = chance.even()
             depth = draw(chance, v['depth'], 0.15, 0.85)
             rate = draw(chance, v['rate'], 0.3, 0.7)
             # of two long notes one after the other, one shakes early and one late
-            delay = draw(chance, v['begins'] if long >= 1.0 else v['begins_short'],
+            delay = draw(chance, v['begins'] if held >= 1.0 else v['begins_short'],
                          *((0.2, 0.5) if early else (0.6, 0.95)))
-            early ^= long >= 1.0
-            last = b == s['core_ends'] and (s['rest'] or s.get('breath') or i == len(syl) - 1)
+            last = j == len(starts) - 1 and (s['rest'] or s.get('breath') or i == len(syl) - 1)
             stops = draw(chance, v['stops'], *((0.5, 0.95) if last else (0.2, 0.7)))
             if u > share * min(1.0, 0.35 + 0.9 * strength):
                 continue
             f = np.arange(round(a / HOP), min(round(b / HOP), len(pitch)))
             t = f * HOP - a
-            delay = min(delay, 0.45 * long)
-            dies = 0.25 if last and long > 1 else 0.08
+            delay = min(delay, 0.45 * held)
+            dies = 0.25 if last and held > 1 else 0.08
             swell = np.clip((t - delay) / 0.2, 0, 1) * np.clip((long - 0.6 * stops - t) / dies, 0, 1)
             along = np.clip(t / long, 0, 1)
-            quick = 1 + 0.08 * np.clip((along - 0.7) / 0.3, 0, 1) * (long > 0.8)
-            wide = np.interp(along, (0.05, 0.25, 0.6, 0.85, 1), (0.55, 0.75, 1.0, 1.1, 1.0)) if long > 0.8 else GROWS[0]
+            quicker = 0.08 * np.clip((along - 0.7) / 0.3, 0, 1) * (held > 0.8)
+            wide = np.interp(along, (0.05, 0.25, 0.6, 0.85, 1), (0.55, 0.75, 1.0, 1.1, 1.0)) if held > 0.8 else GROWS[0]
             count = len(f)
-            speed = rate * quick * (1 + np.array(chance.wander(count, HOP, 1.2 * RATE, SLOWLY)))
+            strays = (1 + quicker) * np.array(wanders.wander(count, HOP, 1.2 * RATE, SLOWLY))
             size = depth * (0.25 + 0.75 * strength) * wide
-            size = size * (1 + np.array(chance.wander(count, HOP, 1.3 * DEPTH, SLOWLY)))
-            turns = turn + 2 * np.pi * np.cumsum(np.where(t > delay - 0.05, speed, 0)) * HOP
+            size = size * (1 + np.array(wanders.wander(count, HOP, 1.3 * DEPTH, SLOWLY)))
+            # turns made since the note began: the time, and what it gains as it quickens
+            made = t + 0.15 * long * quicker * np.clip((along - 0.7) / 0.3, 0, 1)
+            turns = 2 * np.pi * (chance.even() + rate * (made + np.cumsum(strays) * HOP))
             pitch[f] += swell * size * np.sin(turns)
             # the loudness goes with it, not always in step
             much = draw(chance, v['ripple'] or HABITS['song']['vibrato']['ripple']) * min(1, depth / 0.4)
             ripple[f] += swell * much * strength * np.sin(turns + np.pi * (chance.even() - 0.5))
-            turn = turns[-1] if count else turn
     return ripple
 
 
-def lets_go(pitch, syl, h, chance, strength):
+def lets_go(pitch, syl, h, dice, strength):
     """How the pitch leaves a phrase: patter drops off its last note as speech does, song does not."""
     for i, s in enumerate(syl):
         if s['rest'] or s.get('breath') or i == len(syl) - 1:
+            chance = dice.at('end', s['k'])
             if h['ends']['drops'] and chance.even() < h['ends']['drops'] * strength:
                 fall = -min(-1.0, h['ends']['pitch']['at'][1]) * (0.5 + 0.5 * chance.even())
                 b = round(s['stops'] / HOP)
@@ -444,26 +506,17 @@ def effort(syl, h, words, style, chance, strength):
     return np.clip(out - np.median(out), -12, 6) * strength
 
 
-def swell(syl, phones, at, each, h, style, chance, strength, count):
+def swell(syl, phones, at, each, h, style, dice, strength, count):
     """The level at each frame: every note has a shape of its own, and the notes run into one another."""
     t = np.arange(count) * HOP
     points, sizes = [0.0], [each[0]]
     along = np.linspace(0.05, 0.95, 10)
-    had = {}
     for i, (s, lv) in enumerate(zip(syl, each)):
         long = s['core_ends'] - at[i]
         last = s['rest'] or s.get('breath') or i == len(syl) - 1
-        name = 'last' if last and long >= 0.6 else 'short' if long < 0.6 else 'middle' if long < 1.2 else 'long'
-        shape = h['shape'].get(name) or h['shape']['short']
-        u, kind = chance.even(), 0
-        while kind < len(shape['kinds']) - 1 and u > shape['kinds'][kind]['share']:
-            u -= shape['kinds'][kind]['share']
-            kind += 1
-        if name != 'short' and had.get(name) == kind:        # no two long notes running of one shape
-            kind = (kind + 1) % len(shape['kinds'])
-        had[name] = kind
+        chance = dice.at('shape', s['k'])
         # the ends of the measured shapes are its consonants, which the voice has already
-        inside = np.clip(np.array(shape['kinds'][kind]['at']), -10, 5)
+        inside = np.clip(np.array(s['shape']), -10, 5)
         inside[0], inside[-1] = inside[1], min(inside[-2], 0)
         lean = 1 + 0.25 * chance.normal()
         for a, v in zip(along, inside):
@@ -486,39 +539,31 @@ def swell(syl, phones, at, each, h, style, chance, strength, count):
     return out
 
 
-def air(syl, at, loud, chance, strength, count):
+def air(syl, at, loud, strength, count):
     """More breath in the voice as it lets go, in a soft note, and as a note begins."""
     t = np.arange(count) * HOP
     out = strength * 0.35 * np.clip(-loud, 0, 10)
     begin = at[0]
     for i, s in enumerate(syl):
         if s['rest'] or s.get('breath') or i == len(syl) - 1:
-            here = (t >= begin) & (t <= s['stops'] + 0.02)
+            here = (t >= begin) & (t <= s['stops'] + 0.021)
             sung = s['stops'] - begin
             out[here] += strength * (2 + 3 * min(1, sung / 6)) * np.exp(-(s['stops'] - t[here]) / 0.3)
             begin = at[i + 1] if i + 1 < len(syl) else begin
     return np.convolve(np.pad(out, 6, mode='edge'), np.hanning(13) / np.hanning(13).sum(), 'valid')
 
 
-def intake(gaps, syl, h, chance, strength):
+def intake(gaps, syl):
     """The breaths: [start, end], and how loud each is. One before a long phrase is longer and louder."""
     out, loud = [], []
     for i, a, b in gaps:
         if b - a < 0.16:
             continue
-        ahead = 0.0
-        for s in syl[i + 1:]:
-            ahead += s['long']
-            if s['rest'] or s.get('breath'):
-                break
-        long = draw(chance, h['breaths']['long'], 0.2, 0.9) * (1 + 0.25 * min(1, ahead / 6))
-        wait = draw(chance, h['breaths']['before_the_note'], 0.1, 0.5)
+        long, wait, level = syl[i + 1]['inhale']
         room = b - a - 0.05
         long = min(long, 0.9 * room)
         wait = min(wait, room - long)
         out.append([round(float(b - wait - long), 5), round(float(b - wait), 5)])
-        # 5 dB under what was measured: in the voice as it is, a breath as loud as a singer's stands out
-        level = draw(chance, h['breaths']['loud'], 0.1, 0.8) + 2 * min(1, ahead / 5) - 5 - 6 * (1 - strength)
         loud.append(round(level, 1))
     return out, loud
 
@@ -538,32 +583,33 @@ def phrase(plan, strength=0.8, style='folk', seed=0):
                 'phrased': asked}
     h, words = HABITS[style], HABITS['words']
     syl = syllables(plan)
-    # a chance for each kind of thing, so that one more slide does not change every breath after it
+    # a chance for each kind of thing, so that one more breath does not change every level after it
     name = ' '.join(f"{s['word']} {s['midi']}" for s in syl) + f' {style} {seed} '
-    lot = {k: Chance(name + k) for k in ('breath', 'time', 'consonant', 'way', 'scoop', 'moves', 'pull', 'shake', 'end',
-                                         'level', 'shape', 'air', 'wander')}
+    lot = {k: Chance(name + k) for k in ('breath', 'time', 'level', 'reads', 'wander')}
+    dice = Dice(name)
     breathe(syl, plan, h, lot['breath'], strength)
     late = times(syl, h, words, style, lot['time'], strength)
-    lengths(syl, words, style, lot['consonant'], strength)
+    reads(syl, plan, h, lot['reads'], strength)
+    lengths(syl, words, style, dice, strength)
     phones, at, gaps, shift, end = rebuild(plan, syl, late)
     for s in syl:
         mine = [p for p in phones if p['note'] == s['k']]
         s['first'] = mine[0]['t0']
         s['core_ends'] = [p for p in mine if p['part'] == 'nucleus'][-1]['t1']
     count = int(round(end / HOP)) + 1
-    pitch = bend(plan, phones, syl, at, h, lot['way'], strength, count)
-    begins(pitch, syl, at, h, lot['scoop'], strength)
-    moves(pitch, syl, at, h, lot['moves'], strength)
-    pulls(pitch, phones, words, lot['pull'], strength)
-    ripple = shake(pitch, plan, syl, at, h, lot['shake'], strength)
-    lets_go(pitch, syl, h, lot['end'], strength)
+    pitch = bend(plan, phones, syl, at, h, dice, strength, count)
+    begins(pitch, syl, at, h, dice, strength)
+    moves(pitch, syl, at, h, dice, strength)
+    pulls(pitch, phones, words, dice, strength)
+    ripple = shake(pitch, plan, syl, at, h, dice, lot['wander'], strength)
+    lets_go(pitch, syl, h, dice, strength)
     for cents, forgets in WANDER:
         pitch += np.array(lot['wander'].wander(count, HOP, cents, forgets)) / 100
     each = effort(syl, h, words, style, lot['level'], strength)
-    loud = np.clip(swell(syl, phones, at, each, h, style, lot['shape'], strength, count) + ripple, SOFTEST, LOUDEST)
-    breaths, intakes = intake(gaps, syl, h, lot['breath'], strength)
+    loud = np.clip(swell(syl, phones, at, each, h, style, dice, strength, count) + ripple, SOFTEST, LOUDEST)
+    breaths, intakes = intake(gaps, syl)
     return {**plan, 'phones': phones, 'f0': [round(float(f), 3) for f in hertz(pitch)],
             'beats': [round(b + shift, 5) for b in plan['beats']], 'breaths': breaths,
             'loud': [round(float(v), 2) for v in loud],
-            'airy': [round(float(v), 2) for v in air(syl, at, loud, lot['air'], strength, count)],
+            'airy': [round(float(v), 2) for v in air(syl, at, loud, strength, count)],
             'intakes': intakes, 'phrased': asked}

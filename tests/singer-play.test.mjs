@@ -202,9 +202,32 @@ const tests = {
     assert.ok(wide > 0.3 && wide < 0.65, `${(wide * 100).toFixed(0)} cents either way`);
   },
   async 'a note says how long before its beat its consonants begin'() {
-    const from = async cl => { const e = await open(song([track([note(16, 64, 8, 'so', { cl })])])); e.call('play'); const x = e.sec(3); for (let i = 0; i < x.length; i += 48) if (db(x, i / RATE, i / RATE + 0.005) > -55) return i / RATE - 2; };
+    const from = async cl => { const e = await open(song([track([note(16, 64, 8, 'so', { cl })], { patch: patchOf({ phrasing: 0 }) })])); e.call('play'); const x = e.sec(3); for (let i = 0; i < x.length; i += 48) if (db(x, i / RATE, i / RATE + 0.005) > -55) return i / RATE - 2; };
     const none = await from(0), long = await from(300);
     near(none, -0.04, 'as short as they can be', 0.04); near(long, -0.3, '300 ms before', 0.05);
+  },
+  async 'PHRASING: at 0 she keeps to the notes, at 80 she sings them, and a loop is not the same twice'() {
+    const words = ['row', 'row', 'row', 'your', 'boat'], at = [0, 6, 12, 17, 18], long = [6, 6, 5, 1, 8];
+    const line = phrasing => song([track(words.map((w, i) => note(at[i], 62 + [0, 0, 0, 2, 4][i], long[i], w)), { patch: patchOf({ phrasing }) })].map(t => ({ ...t, patterns: [{ ...t.patterns[0], len: 32 }] })));
+    const sing = async p => { const e = await open(line(p)); e.call('play'); return e.sec(8.2); };
+    const plain = await sing(0), sung = await sing(80), half = Math.round(4 * RATE);
+    const level = (x, i) => db(x, at[i] / 8 + 0.15, (at[i] + 5) / 8);
+    assert.ok(apart(plain, sung) > 0.05, 'the two are the same');
+    assert.ok(level(sung, 0) - level(sung, 2) > level(plain, 0) - level(plain, 2) + 0.5, 'the same word again is softer');
+    assert.ok(apart(sung.slice(0, half), sung.slice(half, 2 * half)) > apart(plain.slice(0, half), plain.slice(half, 2 * half)), 'the second time is another');
+  },
+  async 'PHRASING by hand: she slides and swells, and lets go when the key does'() {
+    const by = async phrasing => { const e = await open(song([track([], { lyric: 'la', patch: patchOf({ phrasing }), midiCh: 1 })])); e.midi(0x90, 64, 100); const x = e.sec(2); e.midi(0x80, 64, 0); return [x, e.sec(1.2)]; };
+    const [plain] = await by(0), [held, after] = await by(100);
+    heard(held, 0.4, 1.9, 'the key held');
+    assert.ok(apart(plain, held) > 0.02, 'nothing of hers in it');
+    assert.ok(db(after, 0.8, 1.2) < -60, 'the end');
+  },
+  async 'PHRASING turned while she sings is heard in the notes to come'() {
+    const s = p => song([track(Array.from({ length: 8 }, (_, i) => note(i * 8, 62 + i % 3, 7, 'la')), { patch: patchOf({ phrasing: p }) })]);
+    const run = async p => { const e = await open(s(80)); e.call('play'); e.sec(1); if (p !== 80) assert.equal(e.call('setValues', [[['tracks', 0, 'patch', 'ops', 0, 'phrasing'], p]]), true); return e.sec(6); };
+    const kept = await run(80), turned = await run(0);
+    assert.ok(apart(kept.slice(3 * RATE), turned.slice(3 * RATE)) > 0.02);
   },
   async 'SAY IT is heard'() {
     const e = await open(song([track([note(0, 60, 4, 'hello')])]), { cards: ['singer', 'vox-ml'] });
