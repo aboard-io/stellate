@@ -14289,7 +14289,7 @@
   "group": "Commands",
   "number": "7.109",
   "path": "ref/cmd-design",
-  "cells": 50,
+  "cells": 51,
   "heads": [
    {
     "id": "design-add",

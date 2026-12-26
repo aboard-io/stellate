@@ -1573,6 +1573,19 @@ Table: Arguments of design.whole
 
 Needs: an open sound design with those parts.
 
+```spl alone
+design.open tool=5 value=0
+design.whole id="k5"
+```
+
+```result
+song.micro[0].graph.nodes length: was 3, now 7
+song.micro[0].graph.wires length: was 2, now 1
+song.micro[0].graph.juice: added 0
+song.micro[0].cost: was 18, now 8
+and 4 more changes
+```
+
 See also: [`design.use`](cmd-design.md#design-use), [`design.edit`](cmd-design.md#design-edit).
 
 ## design.wire
