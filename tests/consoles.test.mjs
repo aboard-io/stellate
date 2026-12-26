@@ -14,6 +14,7 @@ assert(P.wrong({ name: 'x', parts: [{ for: ['LEAD'], wet: { barn: -9 } }] }).len
   const G = read('genres.json').genres, named = Ks.flatMap(k => k.genres || []), fams = Ks.flatMap(k => k.families || []); for (const g of G) assert(P.forGenre(Ks, g), g.name + ' has no console');
   for (const g of G.filter(g => g.console)) assert(Ks.some(k => k.name === g.console), g.name + ' names ' + g.console); assert.equal(new Set(named).size, named.length); assert.equal(new Set(fams).size, fams.length);
   for (const n of named) assert(G.some(g => g.name === n), n); for (const f of fams) assert(G.some(g => g.family === f), f);
+  for (const f of Ks.flatMap(k => k.folders || [])) assert(G.some(g => g.folder === f), f); assert.equal(P.forGenre(Ks, G.find(g => g.name === 'FUGUE')).name, 'Chamber');
   for (const K of Ks) { assert(['reported', 'partly', 'guess'].includes(K.basis), K.name); for (const p of K.parts) if (p.mic) assert(mics.some(m => m.name === p.mic[0]), p.mic[0]); if (K.hall && K.hall.heard) assert(mics.some(m => m.name === K.hall.heard)); } }
 { // a microphone's extra bass when close: published figures for the two patterns, and none for one that hears all round
   for (const [lean, m, db] of [[1, .05, 20.8], [1, .3, 6.3], [.5, .15, 6.3], [.5, .3, 2.6], [0, .05, 0]]) assert(Math.abs(P.near(lean, m) - db) < .15, lean + ' at ' + m); }

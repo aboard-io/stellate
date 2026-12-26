@@ -674,7 +674,8 @@
     "method": "three microphones above the conductor",
     "basis": "partly",
     "about": "An orchestra in a good hall, heard from three microphones above the conductor. Who is loud comes from where they sit and how they play.",
-    "families": ["CLASSICAL", "SCORE", "OPERA", "WALTZ", "MARCH", "POLKA"],
+    "families": ["CLASSICAL", "SCORE", "WALTZ", "MARCH", "POLKA"],
+    "folders": ["opera"],
     "genres": ["SYMPH POEM", "ORCHPSYCH", "PEKING OPERA"],
     "parts": [
       {"for": ["cello"], "is": "cellos", "level": 0, "seat": [3.75, 4.5], "why": "On the right, near the front"},
@@ -705,7 +706,7 @@
     "basis": "guess",
     "about": "Singers in a tall stone church, heard from the nave. The building is nearly as loud as they are.",
     "families": ["CHANT", "CHORAL", "EARLY MUSIC", "ANCIENT"],
-    "genres": ["SACRED CONC", "SPIRITUALS", "GEORGIAN", "BULGARIAN"],
+    "genres": ["SACRED CONC", "CHORALE", "SPIRITUALS", "GEORGIAN", "BULGARIAN"],
     "parts": [
       {"for": ["soprano", "treble"], "is": "high voices", "level": 0, "seat": [-2.5, 6], "why": "On the left"},
       {"for": ["alto", "scooped alto"], "is": "middle voices", "level": 0, "seat": [-0.8, 6.5], "why": "Left of the middle"},
@@ -728,7 +729,8 @@
     "method": "two microphones, a few metres away",
     "basis": "guess",
     "about": "A few players in a wooden room, heard from a good seat. Close enough to hear the wood, far enough to hear the room.",
-    "families": ["BAROQUE", "INDIAN", "ARABIC", "EAST ASIAN", "GAMELAN"],
+    "families": ["INDIAN", "ARABIC", "EAST ASIAN", "GAMELAN"],
+    "folders": ["baroque"],
     "genres": ["STRING QT", "PIANO SONATA", "LIED", "PARLOUR", "NOCTURNE", "ETUDE", "CHARACTER", "VARIATIONS", "SERIAL", "IMPRESSIONIS", "CLASSICAL", "COUNTERPOINT", "CONTRADANZA", "HABANERA", "DANZON", "MODINHA", "LUNDU", "MAXIXE", "CHORO", "DASTGAH", "JIG", "SCOTSFIDDLE", "SEANNOS", "PIZZICA", "BALLAD"],
     "parts": [
       {"for": ["cello"], "is": "cello", "level": 0, "seat": [1.6, 2.8], "why": "On the right"},

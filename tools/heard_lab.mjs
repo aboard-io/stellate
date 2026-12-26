@@ -2,7 +2,8 @@
 // engine and metered part by part, held against SMART MIX's rule. What is left over is laid to each part's role, its
 // sound, its effects and a level that moves; what the whole comes to is laid to the limiter and the console. The answer is
 // ui/presets/heard.json, and ui/consoles.js puts a new song at its loudness by it, with nothing played.
-//   node tools/heard_lab.mjs hear FILE.jsonl [--genres A,B] [--every 1] [--from 0] [--seed 88] [--jobs 8]
+//   node tools/heard_lab.mjs hear FILE.jsonl [--genres A,B] [--every 1] [--from 0] [--seed 88] [--jobs 8] [--sung]
+//        (--sung: only those that a new singer sings, and she sings them all)
 //   node tools/heard_lab.mjs fit FILE.jsonl... [--write]     what it comes to, tried on songs it has not met
 //   node tools/heard_lab.mjs aim FILE.jsonl...               how far each song came out from the loudness it was made for
 // ENGINE=folder uses a test build of the engine in place of ui/.
@@ -36,16 +37,19 @@ async function hear() {
     if (i % jobs !== +part || had.has(genre + seed)) continue;
     try {
       if (n++ % 6 === 5) e = await start({ cards }); // (the engine keeps what every song brought)
-      w.S88.SUNG = i % 3 ? 6 : 5; // (whoever sings, their loudness is their own)
+      w.S88.SUNG = args.includes('--sung') || (i + seed) % 3 ? 6 : 5; // (whoever sings, their loudness is their own)
       await w.S88C.exec('song.init', {}, { confirmed: true });
       const made = await w.S88Spl.run(`band.seed value=${seed}\nband.newSong genre="${genre}"\n`, w.S88App.splHost);
       if (!made.ok) throw new Error(made.error);
       w.S88.stop(); H.frames(1);
+      if (args.includes('--sung') && w.S88App.leadVoice(w.S88.song) < 0) continue;
       const s = JSON.parse(JSON.stringify(w.S88.song)), song = JSON.stringify(s), P = w.S88Consoles;
       const rule = e.call('smartMix', { song, eq: 0, inserts: 0 }).report.tracks, heard = e.call('smartMixHeard', { song, set: 0, most: 40, enough: 12 }).report.heard;
       const parts = s.tracks.map((t, k) => ({ name: t.name, sound: P.keyOf(t), role: rule[k].role, rule: rule[k].loudness, heard: heard.tracks[k], plays: rule[k].activity, level: t.level,
         moves: +P.moves(t), strips: t.mode === 3 && t.kit ? r1(P.strips(t, p => p?.strip?.level ?? 100)) : 0, inserts: (t.inserts || []).filter(q => q && q.type !== 'OFF' && q.on).map(q => [q.type, q.mix]) }));
-      appendFileSync(files[0], JSON.stringify({ genre, seed, sung: w.S88.SUNG, console: s.console?.name || '', aim: w.S88App.loudnessAim(s), gain: s.mix.gain, out: heard.master, parts }) + '\n');
+      // (and how far over the band her words are followed: SMART MIX's ears again, as they hear the song behind the music)
+      const at = await w.S88App.consoleAim(s), words = parts.some(p => p.sound.endsWith(', singer')) ? e.call('smartMixHeard', { song, ...at, first: 12, most: 40, enough: 12 }).report.words : null;
+      appendFileSync(files[0], JSON.stringify({ genre, seed, sung: w.S88.SUNG, console: s.console?.name || '', aim: at?.target, gain: s.mix.gain, out: heard.master, ...(words ? { over: P.OVER + words.up } : {}), parts }) + '\n');
     } catch (x) { console.error(genre + ': ' + String(x.message || x).slice(0, 160)); e = await start({ cards }); }
   }
   process.exit(0);
@@ -91,6 +95,21 @@ function wholeOf(m, songs) {
   }
   return { o, add };
 }
+/** what is still left over in each genre, over its songs: its parts', the whole's, and where her words were followed
+ * @param {number} hold how many songs' worth it is held to nothing by */
+function genresOf(m, w, songs, hold = 0.3) {
+  const by = new Map(), mean = l => l.reduce((a, b) => a + b, 0) / (l.length + hold);
+  for (const s of songs) by.set(s.genre, [...(by.get(s.genre) || []), s]);
+  return Object.fromEntries([...by].map(([genre, l]) => {
+    const parts = {}, lists = l.map(own);
+    for (const [i, s] of l.entries()) s.parts.forEach((p, k) => { if (sounds(p)) { const [n, at] = lists[i][k]; ((parts[n] ??= [])[at] ??= []).push(p.heard - told(m, p)); } });
+    const whole = mean(l.map(s => s.out - outOf(w.o, db(s.parts.filter(sounds).reduce((a, p) => a + p.plays * 10 ** (p.heard / 10), 0)) + s.gain + (w.add[s.console] || 0))));
+    const mine = l.filter(s => s.over != null), hers = mine.filter(s => s.sung === 6), over = (hers.length ? hers : mine).map(s => s.over);   // (the old voice is followed at another loudness)
+    return [genre, { whole: r1(whole), ...(over.length ? { over: r1(over.reduce((a, b) => a + b, 0) / over.length) } : {}), parts: Object.fromEntries(Object.entries(parts).map(([n, a]) => [n, Array.from(a, q => q ? r1(mean(q)) : 0)])) }];
+  }));
+}
+/** each part's place in its genre's book: its sound (whichever voice sings), and which of the tracks with that sound */
+const own = s => { const met = new Map(); return s.parts.map(p => { const n = p.sound.replace(/, singer$/, ''), at = met.get(n) || 0; met.set(n, at + 1); return [n, at]; }); };
 const say = (name, l) => { const a = l.map(Math.abs).sort((p, q) => p - q), at = q => a[Math.min(a.length - 1, Math.floor(q * a.length))].toFixed(1); console.log(name.padEnd(28) + a.length + ': half within ' + at(0.5) + ' dB, nine in ten ' + at(0.9) + ', the worst ' + at(1) + '; within 2 dB ' + Math.round(100 * a.filter(x => x <= 2).length / a.length) + '%'); };
 function fit() {
   const songs = files.flatMap(rows), kinds = [...new Set(songs.map(s => s.genre))], parts = [], whole = [];
@@ -100,11 +119,25 @@ function fit() {
   }
   say('parts, by the notes alone', songs.flatMap(s => s.parts.filter(sounds).map(p => p.heard - p.rule)));
   say('parts it has not met', parts); say('songs it has not met', whole);
+  const m = partsOf(songs), w = wholeOf(m, songs), G = genresOf(m, w, songs);
+  { // (a genre's other songs, by what is known of it: every seed in turn left out)
+    const parts = [], whole = [], over = [];
+    for (const seed of new Set(songs.map(s => s.seed))) {
+      const g = genresOf(m, w, songs.filter(s => s.seed !== seed));
+      for (const s of songs) if (s.seed === seed && g[s.genre]) {
+        const k = g[s.genre], at = own(s), knows = p => { const [n, i] = at[s.parts.indexOf(p)]; return told(m, p) + ((k.parts[n] || [])[i] || 0); };
+        parts.push(...s.parts.filter(sounds).map(p => p.heard - knows(p)));
+        whole.push(s.out - k.whole - outOf(w.o, db(s.parts.filter(sounds).reduce((a, p) => a + p.plays * 10 ** (knows(p) / 10), 0)) + s.gain + (w.add[s.console] || 0)));
+        if (s.over != null && s.sung === 6 && k.over != null) over.push(s.over - k.over);
+      }
+    }
+    if (parts.length) { say('parts, its genre met', parts); say('songs, its genre met', whole); say('the singer over the band', over); }
+  }
   if (!args.includes('--write')) return;
-  const m = partsOf(songs), w = wholeOf(m, songs), of = k => Object.fromEntries([...m.dB].filter(([n]) => n.startsWith(k + ' ')).map(([n, v]) => [n.slice(k.length + 1), r1(v)]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+  const of = k => Object.fromEntries([...m.dB].filter(([n]) => n.startsWith(k + ' ')).map(([n, v]) => [n.slice(k.length + 1), r1(v)]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
   const tidy = q => Object.fromEntries(Object.entries(q).map(([k, v]) => [k, r1(v)]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
   writeFileSync(BOOK, JSON.stringify({ about: 'dB each part is heard above what SMART MIX works out from its notes, and what the master makes of them all: node tools/heard_lab.mjs, from ' + songs.length + ' songs',
-    all: r1(m.all), roles: of('role'), inserts: of('insert'), lanes: r1(m.dB.get('moves') || 0), out: tidy(w.o), consoles: tidy(w.add), sounds: of('sound') }, null, 1) + '\n');
+    all: r1(m.all), roles: of('role'), inserts: of('insert'), lanes: r1(m.dB.get('moves') || 0), out: tidy(w.o), consoles: tidy(w.add), sounds: of('sound'), genres: 0 }, null, 1).replace('"genres": 0', '"genres": {\n' + Object.keys(G).sort().map(g => '  ' + JSON.stringify(g) + ': ' + JSON.stringify(G[g])).join(',\n') + '\n }') + '\n');
 }
 function aim() {
   const songs = files.flatMap(rows).filter(s => s.aim != null), off = songs.map(s => ({ n: s.genre, by: s.out - s.aim })).sort((a, b) => Math.abs(b.by) - Math.abs(a.by));
