@@ -11,6 +11,7 @@
 //   parts     [{name, from, sound, level, pan, role}]: `from` lists the source's parts ("0", "1" ... in a MIDI file;
 //             "P1:2" is part 1, staff 2 in MusicXML), "0<60" and "0>=60" split one at a pitch. `shift` moves a part
 //             by semitones (guitar music written an octave up), `pitch` puts a drum's notes on one key
+//             `line` is "top" or "under": one of two lines on a staff, where each is sung by people of its own
 //             `playsInto` names the part whose instrument this one plays, and then it has no sound, level or pan of
 //             its own: a piano's or a harpsichord's second staff plays into the first, on one set of strings
 //   bpm       quarter notes a minute at the start; the source's own tempo changes are kept in proportion
@@ -199,7 +200,7 @@ export const patchOf = (patches, p) => {
   }
   const rec = named(patches, p.sound); if (!rec) throw new Error('no sound ' + p.sound);
   const patch = JSON.parse(JSON.stringify(rec.patch)); if (p.trim) patch.gain = Math.max(-24, Math.min(24, Math.round(((patch.gain || 0) + p.trim) * 100) / 100));
-  if (p.singers) { patch.speech.vib = 30; for (const o of patch.ops) if (o.type === 'VOICE') { o.choir = p.singers; o.harmony = 0; } } return patch; };
+  if (p.singers) { for (const o of patch.ops) if (o.type === 'VOICE') { o.choir = p.singers; o.harmony = 0; } } return patch; };
 /** what a part's track is besides its notes: a sound and a strip, or the part whose instrument it plays */
 const trackOf = (patches, p) => { if (p.playsInto) return { playsInto: p.playsInto }; const d = SOUNDS[p.sound] || { level: 70, send: 28 };
   return { level: p.level ?? d.level, pan: p.pan ?? 0, sends: [0, 0, p.send ?? d.send], patch: patchOf(patches, p) }; };
@@ -207,6 +208,12 @@ const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const keyOf = s => { const m = /^([A-G])( flat| sharp)? (major|minor|dorian|phrygian|lydian|mixolydian|aeolian)$/i.exec(s || ''); if (!m) throw new Error('key: ' + s);
   return { key: (KEYS.indexOf(m[1].toUpperCase()) + (/flat/i.test(m[2] || '') ? 11 : /sharp/i.test(m[2] || '') ? 1 : 0)) % 12, scale: m[3].toUpperCase() }; };
 const r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000;
+
+/** one of the two lines that are written on one staff, each for singers of its own: where only one note sounds, both sing it */
+const lineOf = (notes, line) => notes.filter(x => {
+  const beside = notes.filter(y => y !== x && Math.min(x.t + x.d, y.t + y.d) - Math.max(x.t, y.t) > 0.1);
+  return !beside.length || (line === 'top') === beside.every(y => y.n < x.n);
+});
 
 /** the entry's tracks: which source notes each plays. A note doubled in one track (two voices on one key) is one note */
 function trackNotes(sc, e) {
@@ -217,7 +224,7 @@ function trackNotes(sc, e) {
       used.add(m[1]); return m[2] ? src.notes.filter(x => m[2] === '<' ? x.n < +m[3] : x.n >= +m[3]) : src.notes;
     }).map(x => ({ ...x, n: p.pitch ?? x.n + (p.shift || 0) })).sort((a, b) => a.t - b.t || a.n - b.n || b.d - a.d);
     const out = [], last = new Map();
-    for (const x of notes) {
+    for (const x of p.line ? lineOf(notes, p.line) : notes) {
       const h = last.get(x.n);
       if (h && Math.abs(h.t - x.t) < 0.004) { h.d = Math.max(h.d, x.d); h.v = Math.max(h.v, x.v); ++doubled; continue; }
       if (h && h.t + h.d > x.t) h.d = x.t - h.t; // struck again while it sounds: the first one ends there

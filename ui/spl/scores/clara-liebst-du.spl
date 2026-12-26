@@ -355,22 +355,22 @@ piano_left_hand.patterns = [
 # ---- the sounds
 # VOICE
 voice.patch = {
-  name: "Soprano, sung", cut: 84, width: 70, gain: 2.99, speech: {vib: 85},
+  name: "Soprano, sung", "filter": 0, cut: 127, width: 70, gain: -4.5, speech: {vib: 0},
   ops: [
     {
-      "type": "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 40, d: 800, s: 90, r: 500}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0, voiceType: 3, vibDelay: 100,
+      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
+      damp: 50, snap: 0, voiceType: 3, singRing: 100, vibDelay: 500,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "SPEECH VIB", amt: 50}],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # PIANO RIGHT HAND
 piano_right_hand.patch = {
   name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 17.31, slop: 0,
-  sympathy: 30,
+  player: 50, handling: 20, sympathy: 30,
   ops: [
     {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
