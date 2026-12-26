@@ -68,11 +68,11 @@ module.exports = (H, assert) => {
   });
   T['band ears: SMART MIX by hand aims where the new song\'s own mix did'] = () => composed(async ({ asked, heard }) => {
     M.stop(); await heard([]);
-    const before = levels(), { target, places, eq, inserts } = asked[0].opts;
+    const before = levels(), { target, places, near, eq, inserts } = asked[0].opts;
     assert.strictEqual(places.length, M.song.tracks.length);
     await C.exec('mix.smart');
     const sent = H.calls.findLast(([cmd, o]) => cmd === 'smartMix' && o.listen)[1];
-    assert.deepStrictEqual([sent.target, sent.places, sent.eq, sent.inserts], [target, places, eq, inserts]);
+    assert.deepStrictEqual([sent.target, sent.places, sent.near, sent.eq, sent.inserts], [target, places, near, eq, inserts]);
     assert.deepStrictEqual(levels(), before, 'nothing could listen, and it was as its console has it');
   });
   T['band ears: another song, and what was heard of the first is dropped'] = () => composed(async ({ asked, heard }) => {
