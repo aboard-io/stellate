@@ -258,7 +258,7 @@ A.transitionChoices=k=>{
 const sungIn = (s, k) => {
   const pats = (E.sceneOf(s, k) || { pats: [] }).pats;
   return s.tracks.flatMap((tr, t) => {
-    const pat = tr.patterns[pats[t] ?? -1], voice = (tr.patch?.ops || []).some(o => o && o.type === 'VOICE' && o.level !== 0);
+    const pat = tr.patterns[pats[t] ?? -1], voice = (tr.patch?.ops || []).some((/** @type {any} */ o) => o && o.type === 'VOICE' && o.level !== 0);
     if (!pat || !voice || tr.mute || tr.mode === 3 || tr.mode === 4 || !(tr.lyric || pat.notes.some(n => n.w))) return [];
     return [{ notes: pat.notes.filter(n => n.s < pat.len), len: Math.max(1, pat.len) }];
   });

@@ -172,7 +172,7 @@ C.defs('sound', [
   { id: 'voice.sung', args: { t: 'int', as: 'str?', most: 'int?' }, writes: ['tracks.*.patch', 'tracks.*.patterns'], label: 'SUNG', noIcon: 'for scripts', when: (c, a) => !!c.s.tracks[a.t]?.patch?.ops?.some((/** @type {any} */ o) => o && o.type === 'VOICE'), tip: 'A track sung by whoever SUNG is now: THE SINGER, once she has the old voice\'s place, or the man for a low part. Notes over MOST are an octave lower',
     run: (c, a) => {
       if (!M.sungIsHer()) return [];
-      const track = c.s.tracks[a.t], as = M.band.PHRASINGS.indexOf(String(a.as || '').toUpperCase()), most = /** @type {number} */ (a.most);
+      const track = c.s.tracks[a.t], as = /** @type {any} */ (M.band).PHRASINGS.indexOf(String(a.as || '').toUpperCase()), most = /** @type {number} */ (a.most);
       const pats = O.clone(track.patterns), patch = O.clone(track.patch), type = patch.ops.find((/** @type {any} */ o) => o && o.type === 'VOICE').voiceType;
       if (most > 0) for (const p of pats) for (const n of p.notes) if (n.n > most) n.n -= 12;
       const his = M.isHis(type, pats.flatMap((/** @type {any} */ p) => p.notes.map((/** @type {any} */ n) => n.n)));

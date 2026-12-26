@@ -489,7 +489,7 @@ B.cast = () => CAST;
 // the genre's vocal style: { style, about, range, op, solo, backing, legacy, speech, patch, sing } (null: no overlay)
 // Which of THE SINGERs a genre's lead is, by its voice and its range (docs/SINGER.md, "The switch"): 'woman', 'man', or ''
 // for speech, a robot, and a voice that growls or creaks, which neither has learned
-/** @param {BandGenreRef} g @param {any} v */
+/** @param {BandGenreRef} g @param {any} v @returns {'' | 'man' | 'woman'} */
 function singerFor(g, v) {
   const type = v.op?.voiceType ?? 1, M = (typeof window !== 'undefined' && window.S88) || S88, [low, high] = v.range || [48, 69];
   if (v.keep || type > 3 || v.delivery || (v.sing?.growl || 0) > 25 || (v.sing?.fry || 0) > 40 || !M?.isHis) return '';
