@@ -189,7 +189,7 @@ struct State {
     int nu = 1; // the copies sounding (57.2): one in st, or two to eight in the operator's memory, a state each
     // the player's mouth or arm on the tone (Touch.h): what is over about the third partial, more or less of it. Not there at PLAYER 0
     bool open = false;
-    float low = 0, more = 0, moreTo = 0, split = 0, near_ = 0, loud = 1, loudTo = 1;
+    float low = 0, more = 0, moreTo = 0, split = 0, near_ = 0, loud = 1, loudTo = 1, splitAt = 0; // (splitAt: hertz)
     // begins: the note does, so it starts as it will go on. Under a note that sounds already it comes in from nothing, and out to it
     void shelf(const Ctl& c, bool begins = false) {
         loudTo = c.touch > 0 ? c.loud : 1;
@@ -199,8 +199,11 @@ struct State {
             return;
         }
         moreTo = float(s88m::exp(.1151293 * std::clamp(double(c.tilt), -9., 7.))) - 1;
-        split = 1 - float(s88m::exp(-6.2831853 * std::min(2.6 * c.hz, .3 * c.sr) / c.sr));
-        near_ = 1 - float(s88m::exp(-1 / (.006 * c.sr)));
+        if (!open || std::fabs(float(c.hz) - splitAt) > .01f * splitAt) { // (not for a vibrato's cents)
+            splitAt = float(c.hz);
+            split = 1 - float(s88m::exp(-6.2831853 * std::min(2.6 * c.hz, .3 * c.sr) / c.sr));
+            near_ = 1 - float(s88m::exp(-1 / (.006 * c.sr)));
+        }
         if (!open) { open = true; low = 0; more = begins ? moreTo : 0; loud = begins ? loudTo : 1; }
     }
     float opened(float x) { low += split * (x - low); more += near_ * (moreTo - more); loud += near_ * (loudTo - loud); return loud * (x + more * (x - low)); }
