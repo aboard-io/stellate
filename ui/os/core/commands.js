@@ -101,6 +101,17 @@ A.selectTrack = t => {
   U.roll.sel=[];
   if (M.select) M.select(U.track);
 };
+// What is chosen, for a room that takes a track of its own and gives it back (ui/os/doc/store.js). The engine follows
+Doc.here = () => {
+  const { track, pad } = U, { sel, editCell } = U.roll;
+  return () => {
+    A.selectTrack(track);
+    if (U.track !== track) return;
+    U.pad = pad;
+    U.roll.sel = sel;
+    if (editCell) U.roll.editCell = editCell;
+  };
+};
 /** a track's inserts (an older song's one insert read as a list) */
 A.inserts = (/** @type {any} */ tr) => Array.isArray(tr.inserts) ? tr.inserts : tr.insert && tr.insert.type !== 'OFF' ? [Object.assign({ on: 1 }, tr.insert)] : [];
 A.padName = (/** @type {any} */ tr, /** @type {number} */ k) => ((tr && tr.kit) || [])[k] && tr.kit[k].name ? tr.kit[k].name : 'PAD ' + (k + 1);

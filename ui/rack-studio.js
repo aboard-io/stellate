@@ -759,7 +759,7 @@ async function mountRack(id, { track = null, fresh = false } = {}) {
     if (!b.ok) throw new Error(it.title + ', line ' + b.line + ': ' + b.error);
     // (opened, it is only looked at: ui/os/doc/store.js. Chosen in the page, it is a change like any other)
     if (fresh || track != null) mounted(b.built, it, { track, fresh });
-    else Doc().look(it.title.toUpperCase(), () => mounted(b.built, it, {}));
+    else Doc().look(it.title.toUpperCase(), () => mounted(b.built, it, {}), () => !!R().rackAt(song(), state.track));
     return true;
   } catch (e) { state.status = String(e && e.message || e); state.bad = true; return false; }
   finally { state.busy = false; draw(); if (state.host && state.host.changed) state.host.changed(state.track); }
