@@ -25,7 +25,8 @@ const roleOf = tr => { const s = (tr.name + ' ' + (tr.patch && tr.patch.name)).t
 const deep = (o, path) => path.reduce((x, k) => x == null ? x : x[k], o);
 let sayTimer = 0;
 /** a message, for as long as it takes to read. It is on the display in the bar, which has nothing under it that is wanted
- * at that moment: anywhere else it would lie over the controls of some room. A press puts it away */
+ * at that moment: anywhere else it would lie over the controls of some room. A press puts it away, and is a press on what was
+ * under it there: the key that has just been chosen is pressed again to choose another */
 /** what the program says stands on the display. That of a phone has room for the bar and no more, so there it has all that is to the
     right of it: play and record are left */
 const place = () => {
@@ -39,7 +40,11 @@ const plainly = s => String(s).replace(/\b[A-Z][A-Z0-9'&+-]*(?: [A-Z0-9][A-Z0-9'
 const say = said => {
   const s = plainly(said);
   $('.say')?.remove();
-  const e = h('div', { class: 'say', role: 'status', onclick: () => e.remove() }, h('span', null, s)), at = place();
+  const away = ({ clientX, clientY }) => {
+    e.remove();
+    document.elementFromPoint(clientX, clientY)?.closest('.lcd button')?.click();
+  };
+  const e = h('div', { class: 'say', role: 'status', onclick: away }, h('span', null, s)), at = place();
   const base = 15 * Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
   if (at) Object.assign(e.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px', height: at.height + 'px' });
   else e.classList.add('alone');
