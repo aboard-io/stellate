@@ -475,6 +475,15 @@ float Engine::laneOut(int t, int dst) const {
     return t >= 0 && t < numTracks && dst > LD_NONE && dst < LD_COUNT ? trk[size_t(t)].lane[dst] : -1.f;
 }
 
+double Engine::pitchNow(int t, int note) const {
+    const Voice* best = nullptr;
+    for (int i = 0; i < numVoices; ++i) {
+        const Voice& v = voices[size_t(t * numVoices + i)];
+        if (v.on && v.fadeStep <= 0 && v.note == note && (best == nullptr || v.age > best->age)) best = &v;
+    }
+    return best != nullptr ? best->pitch : -1;
+}
+
 void Engine::setLane(int t, int dst, float v) {
     if (t >= 0 && t < numTracks && dst > LD_NONE && dst < LD_COUNT) trk[size_t(t)].lane[dst] = v;
 }
@@ -617,12 +626,14 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
             const int k = keyOf(v, P);
             if (P.priority == KP_LOW ? note > k : note < k) { if (v.nstack < 16) v.stack[v.nstack++] = note; return solo; }
         }
-        const bool strike = !legato || (P.again && !(slide && P.glideMode == GM_SLIDE));
+        // (the same key again, on an instrument that is tongued, is another note: slurred to itself it was one long one)
+        const bool again = overlap && note == v.note && breathGoesOn(v, P, 0);
+        const bool strike = !legato || again || (P.again && !(slide && P.glideMode == GM_SLIDE));
         if (!strike && v.snd == pg) {
             retarget(v, note, vel, P, flags, glide);
             return solo;
         }
-        if (keeps(v, P, pg)) { strikeAgain(v, note, vel, P, flags, glide); return solo; }
+        if (keeps(v, P, pg, flags)) { strikeAgain(v, note, vel, P, flags, glide); return solo; }
         makeRoom(t, P.cost, t * numVoices + solo);
         steal(v);
         v.pad = -1;
@@ -730,7 +741,14 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
             if (s < best) { best = s; vi = i; }
         }
     }
-    if (tr.mode == MODE_POLY && !paraOn(tr) && keeps(vs[vi], P, pg)) { vs[vi].nstack = 0; strikeAgain(vs[vi], note, vel, P, flags, P.glide > 0); return vi; }
+    if (tr.mode == MODE_POLY && !paraOn(tr) && keeps(vs[vi], P, pg, flags)) { vs[vi].nstack = 0; strikeAgain(vs[vi], note, vel, P, flags, P.glide > 0); return vi; }
+    // (where the line has got to: its last key; or, if that note was still on its way there, no further than it had come)
+    double reached = -1;
+    if (const TrackRt& r = trk[size_t(t)]; r.lastPitch >= 0) {
+        reached = keyPitch(t, r.lastPitch);
+        const Voice* w = r.lastVoice >= 0 ? &vs[r.lastVoice] : nullptr;
+        if (w != nullptr && w->on && w->fadeStep <= 0 && w->pad < 0 && w->note == int(r.lastPitch) && std::fabs(w->pitch - reached) > .5) reached = w->pitch;
+    }
     makeRoom(t, P.cost, t * numVoices + vi);
     steal(vs[vi]);
     vs[vi].pad = -1;
@@ -749,7 +767,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     const bool lineHeld = lv != nullptr && lv->on && lv->held && lv->note == int(rt.lastPitch) && othersHeld == 0; // one line, played legato
     const bool glides = P.glide > 0 || P.drv.porta > 0; // (a driver's portamento glides as a glide time does)
     const bool glide = rt.lastPitch >= 0 && apart && (P.glideMode == GM_ALWAYS ? glides : P.glideMode == GM_SLIDE ? slide : lineHeld && glides);
-    start(t, vi, note, vel, P, false, false, flags, glide ? keyPitch(t, rt.lastPitch) : -1, neck); // (the last key, at its tuned pitch)
+    start(t, vi, note, vel, P, false, false, flags, glide ? reached : -1, neck);
     // a string plucked while it sounds: the pluck laid on what it, the other strings and the box were doing
     if (carryFrom >= 0 && carryOp >= 0)
         guitar::inherit(vs[vi].ops[carryOp].pl.buf, guitarWas, carryFrom != vi ? vs[carryFrom].ops[carryOp].pl.buf : nullptr);
@@ -877,9 +895,10 @@ void Engine::lift(int t, int note, int rvel, bool posted) {
                 if (note == v.note) {
                     v.note = keyOf(v, patchOf(v));
                     if (v.gesture.slot>=0)
-                        v.gesture=trk[size_t(t)].performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,i,v.note,v.vel,true,v.gesture.hand>=0);
+                        v.gesture=trk[size_t(t)].performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,i,v.note,v.vel,true,v.gesture.hand>=0,throwFor(t));
                     v.pitchTarget = keyPitch(v.t, v.note);
-                    if (patchOf(v).glideMode == GM_SLIDE) v.pitch = v.pitchTarget;
+                    if (patchOf(v).glideMode == GM_SLIDE || (v.move.on && v.glideMs <= 0)) v.pitch = v.pitchTarget;
+                    if (v.layer < 0) moveHand(v, patchOf(v), v.pitch, false);
                 }
                 continue;
             }

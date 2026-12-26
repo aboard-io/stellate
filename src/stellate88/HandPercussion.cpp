@@ -12,6 +12,7 @@ constexpr int FIRST = 16, LATER = 25, KIT = 20, LAST = 27; // (the skins 0 to 7 
 int skinFor(int wave) { return wave < LATER ? wave - FIRST : wave < PHYS_AGOGO ? KIT + wave - LATER : LAST + wave - PHYS_AGOGO; }
 struck::Play play(const Ctl& c, const struck::Skin& s) {
     struck::Play p;
+    p.loose = c.loose; p.hit = c.dice;
     p.sr = c.sr; p.vel = c.vel; p.hard = c.pos; p.place = c.posY; p.press = c.posZ;
     p.damp = std::max(0.f, c.damping);
     p.roll = c.motion >= 0 ? c.motion : c.op->snap / 100;

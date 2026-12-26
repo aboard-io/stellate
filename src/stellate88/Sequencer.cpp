@@ -228,22 +228,33 @@ void Engine::launchScene(int i, const int8_t* pats, int setMask, int mutesBefore
     sceneAt = at;
 }
 
-void Engine::play() {
-    if (playing || cur == nullptr) return;
-    playing = true;
-    if (warpTail) { warpTail = false; bpm = bpmGoal = bpmBase = cur->song.bpm; bpmRate = 0; }
+// a performance begins, by PLAY or by a host's: the dice, the clocks and what the players remember are as they are at every start
+void Engine::freshTake() {
     seedStreams(cur->song.seed); // a song replays the same each time
     cardOrigin = sampleClock;
     for (auto& f : fx) f.restart(); // (the send effects' oscillators too)
     for (bool& h : insHush) h = false; // (the designs heard again)
     groupHush = false;
     for (auto& v : voices) if (!v.on) v.age = 0; // (and its notes find the voices in the same order as the first time)
+    // (the notes numbered from one again, if none is still sounding: a held note's small drift is drawn off its number)
+    if (std::none_of(voices.begin(), voices.end(), [](const Voice& v) { return v.on; })) {
+        ageCount = 0;
+        for (auto& rt : trk) { rt.newestAge = 0; rt.performer = {}; for (auto& h : rt.bowHand) h = {}; }
+    }
     for (auto& rt : trk) { // the performance's memory across notes, fresh: no glide from the last take's last note
         rt.lastPitch = -1; rt.lastStartAt = 0; rt.lastVoice = -1; rt.accRun = 0; rt.lastAccentAge = 0;
+        rt.moves = 0; rt.movedAt = 0; rt.starts = 0; rt.performer = {};
         rt.haveVowel = false; rt.nSung = 0; rt.word = 0; rt.songWord = -1;
         for (double& f : rt.lastFollow) f = -1;
         for (auto& r : rt.rr) for (int& x : r) x = 0;
     }
+}
+
+void Engine::play() {
+    if (playing || cur == nullptr) return;
+    playing = true;
+    if (warpTail) { warpTail = false; bpm = bpmGoal = bpmBase = cur->song.bpm; bpmRate = 0; }
+    freshTake();
     if (mode == 1) enterLocatedBar();
     else queuedPreview = {};
     pos16 = mode == 1 ? double(startBar) * 16 : 0;
@@ -309,6 +320,7 @@ void Engine::relocate(double pos) {
         rt.pass = mode == 1 ? 0 : int(rt.k / len);
         if (rt.queued >= 0) rt.queuedAt = nextBar;
         if (rt.muteHold >= 0) schedule(nextBar, ev::MUTE, t, 0, 0); // a scene still waiting: at the new bar
+        rt.performer = {}; // (a jump: another breath, and no hand on the strings that still ring from there)
         rt.barK0 = -1;
         rt.carry.clear(); for (auto& R : rt.lay) { R.carry.clear(); R.barK0 = -1; }
         if (mode == 1 && !tr.sounds.empty()) { // (the sound the section there plays: live notes play it too)
@@ -576,7 +588,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         }
         const int before = numPending;
         schedule(at - early, ev::ON, t, x.n, vel, fl); // (a render shows the note on its step)
-        if (numPending > before) { Pending& e = pend[numPending - 1]; e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = singing ? float(double(x.len) * D) : 0.f; }
+        if (numPending > before) { Pending& e = pend[numPending - 1]; e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = float(double(x.len) * D) * (singing ? 1.f : -1.f); }
         if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
         if (!drum && x.len > 0) { const int b2 = numPending; schedule(at + x.len * D - (warpOn ? 0 : 2 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) pend[numPending - 1].layer = int8_t(lay); }
     }

@@ -11,6 +11,7 @@
 #include "Maths.h"
 #include "Model.h"
 #include "Radiation.h"
+#include "Touch.h"
 
 namespace s88 {
 namespace kind {
@@ -67,6 +68,7 @@ struct Bowed {
     float cents[PLAYERS], late[PLAYERS], stop[PLAYERS], rise[PLAYERS], wobble[PLAYERS], vib[PLAYERS], ratio[PLAYERS];
     float stroke[PLAYERS], beat[PLAYERS], hold[PLAYERS]; // TREMOLO: how far through a stroke, how long it is, how strong
     float way[PLAYERS], last[PLAYERS];
+    float waits[PLAYERS], rocks[PLAYERS]; // THE TOUCH: when this player's vibrato comes, and how wide
     Rng rng;
     int n, section, turn;
     float age, off, gain, hiss, grit, open, bite, pole, lock, m1, m2, s1, s2, share;
@@ -110,6 +112,18 @@ void bowSet(Mem m, const Ctl& c) {
             speed = s.hold[i] * (s.way[i] > 0 ? 1.08f : .92f) * std::min(1.f, .35f + 3.2f * x) * (1 - .45f * x * x);
             scratch = 2.6f + 3.4f * std::max(0.f, 1 - 5 * x); // (the hairs drag as they turn)
         }
+        // A held note is longer than a bow: each desk turns when its own bow is out, and swells in its own time (Touch.h).
+        const bool turns = c.loose > 0 && tremolo <= 0 && on;
+        bool turned = false;
+        if (turns) {
+            s.stroke[i] += dt / s.beat[i];
+            if (s.stroke[i] >= 1) { s.stroke[i] -= 1; s.way[i] = -s.way[i]; s.beat[i] = 1.5f + 1.1f * s.rng.uni(); turned = true; }
+            const float edge = std::min(t > s.beat[i] * s.stroke[i] + .01f ? s.stroke[i] : 1.f, 1 - s.stroke[i]) * s.beat[i];
+            const float dip = clip(1 - edge / .07f, 0, 1);
+            speed = float(s88m::exp(.115 * double(c.loose) * 1.9 * double(bow::restless(c.dice + uint32_t(i) * 7919u, .9 * s.age + i)))) * c.air * (1 - .75f * dip * dip);
+            scratch *= 1 + .8f * dip;
+        }
+        if (turned && s.rng.uni() < s.lock) s.ph[i] += s.ph[i] < .5f ? .5f : -.5f;
         // As the bow turns the string rings on, and mostly the new stroke falls in with it: the wave turned over and moved half
         // a period on, which leaves the note itself unbroken. Without this a tremolo's fundamental splits in two,
         // as it does in recordings of a double bass below its middle: long heavy strings fall in less often.
@@ -117,11 +131,11 @@ void bowSet(Mem m, const Ctl& c) {
         s.last[i] = s.bow[i];
         s.to[i] = on ? s.way[i] * speed : 0.f;
         s.press[i] = on ? scratch : 0.f;
-        s.rate[i] = float(dt > 0 ? 1 / (std::max(.0025f, on ? (tremolo > 0 ? std::min(.012f, s.rise[i]) : s.rise[i]) : .035f) * c.sr) : 0);
+        s.rate[i] = float(dt > 0 ? 1 / (std::max(.0025f, on ? (tremolo > 0 || (turns && t > .15f) ? std::min(.012f, s.rise[i]) : s.rise[i]) : .035f) * c.sr) : 0);
         // The hands, two players a block: a slow drift, a trembling, and the finger's rocking once the note is settled.
         if (c.n == 0 || ((i ^ s.turn) & 3) == 0) {
             const float settle = 1 + 1.2f * float(s88m::exp(-std::max(0.f, t) / .1f));
-            const float rock = shake * clip((t - .16f) * 3, 0, 1);
+            const float rock = shake * (c.loose > 0 ? clip((t - s.waits[i]) * 2.2f, 0, 1) * s.rocks[i] : clip((t - .16f) * 3, 0, 1));
             const float at = t * s.vib[i] + s.wobble[i];
             const float drift = 2.5f * bow::restless(c.seed + uint32_t(i) * 7919u, 1.1 * s.age + i) + 1.2f * s.rng.bi();
             const float cents = apart * (s.cents[i] * settle + drift) + rock * float(s88m::sin(TAU * at));
@@ -166,6 +180,19 @@ void bowStart(Mem m, const Ctl& c) {
         s.a1[i] = float(1 / (1 + g * (g + k))); s.a2[i] = float(g * s.a1[i]); s.a3[i] = float(g * s.a2[i]);
         s.colour[i] = float(k * (trait(s.section, i, 6) > 0 ? .9 : -.55));
         s.ratio[i] = 1;
+    }
+    if (c.loose > 0) { // the desks: each its own moment, its own weight on the string, its own hand (Touch.h)
+        touch::Dice d(c.dice);
+        const float k = std::min(1.5f, c.loose);
+        for (int i = 0; i < s.n; ++i) {
+            s.late[i] = i == first ? 0.f : apart * .030f * d.uni() * quick;
+            s.rise[i] *= float(s88m::exp2(double(k) * (.5 * d.throw_() - .5 * double(c.vel))));
+            s.stop[i] = apart * (.045f + .045f * k) * d.uni();
+            s.waits[i] = .16f + k * .45f * d.uni(); s.rocks[i] = 1 + k * .45f * d.bi(); s.vib[i] *= 1 + .07f * k * d.bi();
+            s.beat[i] = 1.5f + 1.1f * d.uni(); s.stroke[i] = .5f * d.uni();
+            s.way[i] = (d.uni() < .85f ? 1.f : -1.f) * (c.wet > 0 ? -1.f : 1.f);
+        }
+        s.bite *= (c.wet > 0 ? 1.f : 1.7f) * float(s88m::exp2(double(k) * .5 * d.throw_()));
     }
     centre(s.cents, s.n);
     // Players a few cents apart drift slowly against each other. Left to chance, some notes would be 12 dB softer than others:

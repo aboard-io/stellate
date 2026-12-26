@@ -93,7 +93,7 @@ bool rolling(const Hands& h, int i) { return !h.one[i].off && h.one[i].play.held
 
 void setOne(Hands& h, int i, const Ctl& c) {
     auto& o = h.one[i]; const Kit& k = kitOf(h.wave);
-    o.play.sr = c.sr; o.play.vel = c.vel; o.play.held = c.held;
+    o.play.sr = c.sr; o.play.vel = c.vel; o.play.held = c.held; o.play.loose = c.loose; o.play.hit = c.dice + uint32_t(i) * 7919u;
     o.play.noise = h.wave == HAND_GUIRO ? .4f : h.wave == HAND_WASHBOARD ? .2f : h.wave == HAND_SLEIGH ? .3f : .5f; // (ridge on ridge and bell on bell, a blow's hiss heaps up: they ring instead)
     o.bare = tuneOf(o, k, c); o.play.tune = o.bare * (o.bend != 0 ? s88m::pow(2., o.bend * h.bent / 12) : 1.);
     const Touch t = touchOf(h, o, k, c, blowOf(h, i));
@@ -125,7 +125,9 @@ void startScrape(Hands& h, const Ctl& c, const Stroke& s) {
 }
 void begin(Mem m, const Ctl& c) {
     Hands& h = state<Hands>(m); h = {};
-    h.wave = std::clamp(c.wave, 0, int(HAND_GONG)); h.sr = c.sr; h.dice = c.seed * 2654435761u | 1u; h.held = c.held;
+    h.wave = std::clamp(c.wave, 0, int(HAND_GONG)); h.sr = c.sr; h.held = c.held;
+    // (the bells are the player's shake, thrown alike whatever block size the host asks for)
+    h.dice = (h.wave == HAND_SLEIGH ? c.gesture() : c.seed) * 2654435761u | 1u;
     for (int i = 0; i < 3; ++i) (void)roll(h.dice);
     const Kit& k = kitOf(h.wave);
     h.stroke = strokeOf(k, c);
@@ -192,7 +194,7 @@ void jingle(Hands& h, Mem m) {             // the strap turns at each end of its
     const float rate = 2.4f + 9 * h.speed, turn = h.gone * rate * 2, near = turn - float(int(turn));
     const bool shaken = h.place > .5f;
     if (!h.held && shaken) { h.next = 1e9f; return; } // (put down: what rings, rings out)
-    const float thick = shaken ? 26 + 260 * s88m::exp(-near * 5.5f) : 210 * s88m::exp(-h.gone * 26); // bells a second
+    const float thick = shaken ? 36 + 260 * s88m::exp(-near * 5.5f) : 210 * s88m::exp(-h.gone * 26); // bells a second
     if (!shaken && h.gone > .25f) { h.next = 1e9f; return; }
     h.next = 1 / std::max(thick, 1.f) * (.4f + 1.2f * std::fabs(roll(h.dice)));
     const int groups = std::max(1, o.skin->nMode / 5), from = int(std::fabs(roll(h.dice)) * .999f * float(groups)) * 5;

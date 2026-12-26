@@ -1,0 +1,176 @@
+"""How much real players differ from stroke to stroke, and how a held note moves: the spreads Touch.h uses (docs/PLAYER.md).
+  python3 -I tools/listen/spread.py strokes          one note struck again and again, by family, from the recordings (~/dev/stellate-ref)
+  python3 -I tools/listen/spread.py phrases          the notes of played phrases, each against the line through its neighbours (Philharmonia)
+  python3 -I tools/listen/spread.py held             long notes: how level, colour and pitch go, slowly and quickly
+  python3 -I tools/listen/spread.py file KEY WAV...  the same for our own sound: a WAV with one note played again and again
+Needs numpy and ffmpeg. The recordings are read where they lie and nothing of them is kept."""
+import glob, io, os, re, subprocess, sys, tempfile, zipfile
+from collections import defaultdict
+import numpy as np
+SR = 44100
+REF = os.path.expanduser('~/dev/stellate-ref')
+PHIL = os.path.expanduser('~/Library/Caches/Stellate/Philharmonia')
+THIRD = 50 * 2 ** (np.arange(26) / 3)
+NAMES = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+
+def load(path):
+    return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, '<f4').astype(float)
+
+
+def thirds(x, n=8192):
+    X = np.abs(np.fft.rfft(x * 1.0, max(n, len(x)))) ** 2; f = np.fft.rfftfreq(max(n, len(x)), 1 / SR)
+    return np.array([X[(f >= c / 2 ** (1 / 6)) & (f < c * 2 ** (1 / 6))].sum() for c in THIRD]) + 1e-12
+
+
+def onset(x):
+    e = np.convolve(np.abs(x), np.ones(64) / 64, 'same'); return max(0, int(np.argmax(e > .1 * e.max())) - 32)
+
+
+def stroke(x):
+    """level, brightness (octaves), thirds of the first 40 ms and of 40 to 300 ms, the fall over the next half second"""
+    a = onset(x); y = np.pad(x[a:a + SR], (0, max(0, SR - len(x) + a))); ms = lambda p, q: y[int(p * SR / 1000):int(q * SR / 1000)]
+    front, body = thirds(ms(0, 40)), thirds(ms(40, 300)); all_ = front + body
+    r = lambda p, q: 10 * np.log10((ms(p, q) ** 2).mean() + 1e-12)
+    return dict(level=10 * np.log10(all_.sum()), bright=float((np.log2(THIRD) * all_).sum() / all_.sum()), front=10 * np.log10(front), body=10 * np.log10(body), fall=r(40, 120) - r(400, 600))
+
+
+def apart(a, b):
+    """dB between two spectra, their levels made one, over the bands within 40 dB of the loudest"""
+    use = np.maximum(a, b) > max(a.max(), b.max()) - 40; d = (a - b)[use]; return float(np.sqrt(((d - d.mean()) ** 2).mean()))
+
+
+def spread(groups):
+    """groups: lists of strokes that were meant alike"""
+    out = defaultdict(list)
+    for g in groups:
+        if len(g) < 2: continue
+        for i in range(len(g)):
+            for j in range(i):
+                p, q = g[i], g[j]
+                out['level'].append(abs(p['level'] - q['level'])); out['bright'].append(abs(p['bright'] - q['bright'])); out['front'].append(apart(p['front'], q['front']))
+                out['body'].append(apart(p['body'], q['body'])); out['fall'].append(abs(p['fall'] - q['fall']))
+    return {k: (np.median(v), np.percentile(v, 85)) for k, v in out.items()}, len(out['level'])
+
+
+def row(name, groups):
+    s, n = spread(groups)
+    if n: print('%-30s %5d  ' % (name[:30], n) + '  '.join('%s %4.2f/%4.2f' % (k, *s[k]) for k in ('level', 'bright', 'front', 'body', 'fall')), flush=True)
+
+
+SETS = { # name: (files, what the takes of one note have in common)
+    'upright piano': ('keys/upright-vsco2-nr1/*_RR?.wav', r'_RR\d'), 'electric guitar': ('guitars/electric-karoryfer-emily/notes/*.wav', r'_rr\d+'),
+    'archtop': ('guitars/archtop-karoryfer-shiny/Samples/acoustic/*_vl*_rr*.wav', r'_rr\d+'), 'plucked bass': ('guitars/upright-dsmolken/pizz/pizz_*.wav', r'(?<=_[mfp])[a-h]\.'),
+    'harp': ('guitars/harp-vcsl-folk/*.wav', r'_RR\d'), 'steel pan': ('drums/steelpan-jlearman/flac/*.flac', r'(-\d)?\.flac'),
+    'kalimba': ('drums/vcsl/kalimba-tanzania/*.wav', r'_rr\d'), 'timpani': ('drums/vcsl/timpani-2/**/*.wav', r'_rr\d'), 'conga': ('drums/vcsl/conga/**/*.wav', r'_rr\d'),
+    'cowbell': ('drums/vcsl/cowbells/**/*.wav', r'_rr\d'), 'triangle': ('drums/vcsl/triangles/**/*.wav', r'_rr\d'), 'frame drum': ('drums/vcsl/frame-drum/**/*.wav', r'_rr\d'),
+    'tubular bells': ('mallets/tubular-bells-1-vcsl/*.wav', r'_rr\d'), 'vibraphone': ('mallets/vibraphone-vcsl/*Mallets/*.wav', r'_rr\d'), 'agogo': ('drums/vcsl/agogo-bells/**/*.wav', r'_rr\d'),
+    'woodblock': ('drums/vcsl/woodblock/**/*.wav', r'_rr\d'), 'pizzicato basses': ('strings/doublebass-vsco2/Pizz/*.wav', r'_rr\d'), 'spiccato basses': ('strings/doublebass-vsco2/Spic/*.wav', r'_rr\d'),
+    'bowed basses': ('strings/doublebass-vsco2/SusNV/*.wav', r'_rr\d'), 'snare': ('drums/vcsl/snare-drum-modern-1/**/*.wav', r'_rr\d'), 'tenor sax, short': ('flutes-reeds/tenorsax-vcsl/Staccato/*.wav', r'_rr\d') }
+
+
+def strokes():
+    print('two strokes meant alike: the median difference / that of the worst seventh. level dB, bright octaves, front and body dB of spectrum, fall dB')
+    for name, (files, same) in SETS.items():
+        g = defaultdict(list)
+        for f in sorted(glob.glob(os.path.join(REF, files), recursive=True)): g[re.sub(same, '', f, flags=re.I)].append(f)
+        row(name, [[stroke(load(f)) for f in v[:6]] for v in list(g.values())[:60] if len(v) > 1])
+
+
+def key_of(n):
+    m = re.fullmatch(r'([A-G])(s?)(\d)', n); return NAMES[m[1]] + (1 if m[2] else 0) + 12 * (int(m[3]) + 1)
+
+
+def phil(z, want):
+    with zipfile.ZipFile(os.path.join(PHIL, z + '.zip')) as a:
+        for n in sorted(a.namelist()):
+            if n.endswith('.mp3') and re.search(want, n) and '__MACOSX' not in n:
+                with tempfile.NamedTemporaryFile(suffix='.mp3') as t: t.write(a.read(n)); t.flush(); yield os.path.basename(n), load(t.name)
+
+
+def cut(x, least=.07):
+    """the notes of a phrase of parted notes, by their dips: (start, end) samples"""
+    h = 441; e = 10 * np.log10(np.convolve(x ** 2, np.ones(2 * h) / (2 * h), 'same')[::h // 2] + 1e-10); dt = h / 2 / SR; top = np.percentile(e, 95); out = []; on = None; peak = -99
+    for i, v in enumerate(e):
+        if on is None:
+            if v > top - 18 and (i == 0 or v > e[max(0, i - 6)] + 3): on = i; peak = v
+        else:
+            peak = max(peak, v)
+            if v < peak - 7: out.append((on, i)) if (i - on) * dt > least else 0; on = None
+    return [(int(a * h / 2), int(b * h / 2)) for a, b in out]
+
+
+def against(v):
+    """each value against the line through its two neighbours on each side; and how much one follows the last"""
+    v = np.array(v); r = [v[i] - np.polyval(np.polyfit([-2, -1, 1, 2], v[[i - 2, i - 1, i + 1, i + 2]], 1), 0) for i in range(2, len(v) - 2)]
+    return np.array(r) * .894 # (that line's own scatter taken off, if each is as free as the rest)
+
+
+def phrases():
+    print('notes of a phrase against their neighbours: standard deviation (robust)   n, level dB, colour dB (over 2 kHz against under), swell ms to the loudest')
+    for z, want in (('violin', 'phrase.*(detache|staccato|spiccato|martele)'), ('cello', 'phrase.*(detache|staccato|spiccato)'), ('viola', 'phrase.*(detache|staccato|spiccato)'), ('trumpet', 'phrase.*(tonguing|staccato|nonlegato|tenuto)'), ('french horn', 'phrase.*(nonlegato|staccato|tonguing)'),
+                    ('flute', 'phrase.*(tonguing|staccat|nonlegato|tenuto)'), ('oboe', 'phrase.*(staccat|nonlegato|tenuto)'), ('saxophone', 'phrase.*(staccat|nonlegato|tenuto)'), ('trombone', 'phrase.*(staccat|nonlegato|tenuto|tonguing)'), ('guitar', 'phrase'), ('banjo', 'phrase'), ('mandolin', 'phrase')):
+        L, C, T, n = [], [], [], 0
+        if not os.path.exists(os.path.join(PHIL, z + '.zip')): continue
+        for name, x in phil(z, want):
+            N = cut(x)
+            if len(N) < 6: continue
+            lev, col, tim = [], [], []
+            for a, b in N:
+                y = x[a:b]; t = thirds(y); lev.append(10 * np.log10((y ** 2).mean() + 1e-12)); col.append(10 * np.log10(t[THIRD > 2000].sum() / t[THIRD <= 2000].sum()))
+                e = np.convolve(y ** 2, np.ones(441) / 441, 'same'); tim.append(1000 * np.argmax(e > .7 * e.max()) / SR)
+            L += list(against(lev)); C += list(against(col)); T += list(against(tim)); n += len(N)
+        if len(L) > 8: print('%-14s %4d  ' % (z, n) + '  '.join('%5.2f' % (1.4826 * np.median(np.abs(np.array(v)))) for v in (L, C, T)), flush=True)
+
+
+def held_one(x, f):
+    """level (dB), colour (dB), pitch (cents) every 20 ms over the note, its ends off"""
+    hop, N = int(.02 * SR), int(max(.04, 5 / f) * SR); w = np.hanning(N); t = np.arange(N) / SR; k = np.arange(1, min(16, int(SR * .45 / f)) + 1)
+    E = np.exp(-2j * np.pi * f * np.outer(k, t)) * w; H = np.stack([E @ x[i:i + N] for i in range(0, len(x) - N, hop)], 1)
+    lev = 10 * np.log10((np.abs(H) ** 2).sum(0) + 1e-12); keep = lev > lev.max() - 25; a, b = np.argmax(keep), len(keep) - np.argmax(keep[::-1])
+    low, high = (np.abs(H[:3]) ** 2).sum(0), (np.abs(H[3:]) ** 2).sum(0); ph = np.unwrap(np.angle(H[0]))
+    return lev[a:b], (10 * np.log10(high / low))[a:b], np.append(np.diff(ph), 0)[a:b] / (2 * np.pi * .02) / f * 1731
+
+
+def moves(lev, col, cents):
+    n = len(lev); m = slice(int(.12 * n) + 8, int(.86 * n)); t = np.arange(n)[m]; T = t - t.mean(); r = {}
+    smooth = lambda v, k: np.convolve(np.pad(v, k, 'edge'), np.ones(2 * k + 1) / (2 * k + 1), 'valid')
+    for name, v in (('level', lev), ('colour', col), ('cents', np.clip(cents - np.median(cents[m]), -120, 120))):
+        s = smooth(v, 12); r[name + ' slow'] = float(np.ptp(s[m])); r[name + ' quick'] = float((v - s)[m].std())
+    a, b = smooth(lev, 5)[m], smooth(col, 5)[m]; r['together'] = float(np.corrcoef(a, b)[0, 1]); r['lean'] = float(np.polyfit(a - a.mean(), b, 1)[0]); r['peak at'] = float(np.argmax(smooth(lev, 12)) / n)
+    return r
+
+
+def table(name, rows):
+    if rows: print('%-26s %3d ' % (name[:26], len(rows)) + ' '.join('%6.2f' % np.median([r[k] for r in rows]) for k in rows[0]), flush=True)
+
+
+def held():
+    print('%-30s' % 'held notes: median of' + ' '.join(k for k in ('level slow/quick', 'colour slow/quick', 'cents slow/quick', 'level with colour', 'colour dB a level dB', 'loudest at')))
+    for z, want in (('trumpet', 'long_.*_normal'), ('trombone', 'long_.*_normal'), ('french horn', 'long_.*_normal'), ('tuba', 'long_.*_normal'), ('flute', 'long_.*_normal'), ('oboe', 'long_.*_normal'), ('clarinet', 'long_.*_normal'), ('saxophone', 'long_.*_normal'), ('bassoon', 'long_.*_normal'),
+                    ('violin', 'long_.*_arco-normal'), ('cello', 'long_.*_arco-normal'), ('double bass', 'long_.*_arco-normal')):
+        rows = []
+        for name, x in phil(z, want):
+            if 'cresc' in name: continue
+            m = re.search(r'_([A-G]s?\d)_', name)
+            if not m or len(rows) > 30: continue
+            v = held_one(x, 440 * 2 ** ((key_of(m[1]) - 69) / 12))
+            if len(v[0]) > 55: rows.append(moves(*v))
+        table(z, rows)
+    rows = []
+    for f in glob.glob(REF + '/organs/accordion-tinysol/Keyboards/Accordion/**/*.wav', recursive=True)[::6]:
+        m = re.search(r'-([A-G])(#?)(\d)-', f); v = held_one(load(f), 440 * 2 ** ((NAMES[m[1]] + len(m[2]) + 12 * (int(m[3]) + 1) - 69) / 12))
+        if len(v[0]) > 55: rows.append(moves(*v))
+    table('accordion', rows)
+
+
+if __name__ == '__main__':
+    what = sys.argv[1] if len(sys.argv) > 1 else ''
+    if what == 'file':
+        f = 440 * 2 ** ((float(sys.argv[2]) - 69) / 12)
+        for w in sys.argv[3:]:
+            x = load(w); N = cut(x); row(os.path.basename(w), [[stroke(np.append(np.zeros(200), x[a:b])) for a, b in N[1:]]])
+            v = held_one(x[N[0][0]:N[0][1]], f) if len(N) == 1 else None
+            if v and len(v[0]) > 55: table('  held', [moves(*v)])
+    elif what in ('strokes', 'phrases', 'held'): globals()[what]()
+    else: print(__doc__); sys.exit(1)

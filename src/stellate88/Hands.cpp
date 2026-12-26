@@ -97,7 +97,7 @@ int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u,
         const TrackRt& me = trk[size_t(s)];
         // (the sound the instrument's track is on here, though it may be resting)
         snd = playing ? soundAt(t, long(std::floor((pos16 - rt.origin) / DIV_STEPS[tr.div] + 1e-6))) : -1;
-        rt.nextX = me.nextX; rt.nextLen = me.nextLen;
+        rt.nextX = me.nextX; rt.nextLen = me.nextLen; rt.nextPos = me.nextPos;
         rt.kx[key] = me.kx[key];
         if (u >= 0 && ut < 0) ut = s;
     }
@@ -109,7 +109,7 @@ int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u,
         const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
         if ((held & ~mine) != 0 && sharesKeys(t, lay)) {
             if (now - at > uint64_t(0.03 * sr)) { if (lay < 0) lift(t, note, 64); else liftLayer(t, lay, note, 64); }
-            else if (vel <= int(hard)) { held |= mine; if (s != t) { rt.nextX = -1; rt.nextLen = 0; } return -1; }
+            else if (vel <= int(hard)) { held |= mine; if (s != t) { rt.nextX = -1; rt.nextLen = 0; rt.nextPos = -1; } return -1; }
             else { // the two at once, this one harder: it is the note, and the other never sounded
                 if (lay < 0) outNoteOff(t, note, 64);
                 for (int i = 0; i < numVoices; ++i) { Voice& v = voiceAt(t, lay < 0 ? i : numVoices + i); if (v.on && v.held && v.note == note && v.layer == lay) release(v, true); }
@@ -120,7 +120,7 @@ int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u,
     rt.nextBy = s;
     const int vi = lay < 0 ? press(t, note, vel, flags, snd, u, ut, lead) : pressLayer(t, lay, note, vel, flags, snd, u, ut, lead);
     rt.nextBy = -1;
-    if (s != t) { rt.nextX = -1; rt.nextLen = 0; }
+    if (s != t) { rt.nextX = -1; rt.nextLen = 0; rt.nextPos = -1; }
     return vi;
 }
 

@@ -899,6 +899,11 @@ inline bool soloBlown(const Patch& P) {
     for (const auto& o : P.ops) { if (o.type == OP_OFF) continue; ++on; if (o.type == OP_WIND || o.type == OP_BRASS) ++blown; }
     return on == 1 && blown == 1;
 }
+// that instrument's operator, or null
+inline const Op* blownOf(const Patch& P) {
+    if (soloBlown(P)) for (const auto& o : P.ops) if (o.type != OP_OFF) return &o;
+    return nullptr;
+}
 // A patch that is one guitar (one operator sounding, a GUITAR): its operator's index, else -1. A guitar's strings are
 // each one voice: a note on a string still sounding stops it, or (held, near) slurs on it (Engine.cpp noteOn)
 inline int soloPlucked(const Patch& P) {
