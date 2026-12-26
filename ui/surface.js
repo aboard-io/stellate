@@ -665,12 +665,15 @@ async function shell(name) {
   bar();
   return r.ok;
 }
+/** what has these words among the places of the song and the program. The library finds its own things: shelves and racks */
+const NOT_FOUND = ['track', 'work', 'band', 'library', 'shelf', 'first'];
 const places = q => {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), out = [];
   (function look(n, of) {
     for (const c of n.children || []) {
       const at = [c.name, of].join(' ').toLowerCase();
-      if (c.kind !== 'track' && c.kind !== 'work' && words.every(w => at.includes(w))) out.push({ id: c.id, name: c.name, of });
+      if (c.id === 'rooms.racks') continue;
+      if (!NOT_FOUND.includes(c.kind) && words.every(w => at.includes(w))) out.push({ id: c.id, name: c.name, of });
       look(c, c.name);
     }
   })(JSON.parse(shape), '');
