@@ -255,6 +255,11 @@ function mount(el, host) {
     const t = performance.now(), twice = t - tapped < 330; tapped = twice ? 0 : t; if (twice) { if (g.pick && g.pick[0] !== 's') goTo(g.pick); else whole(); return; }
     choose(g.pick || '');
   };
+  // (what a comment is about: ui/feedback-names.js)
+  canvas.feedbackAt = (x, y) => {
+    const got = room && table() && room.pick(x, y, 10);
+    return got ? called(/^[th]/.test(got.id) ? 'g' + taped().slot : got.id) : '';
+  };
   canvas.addEventListener('pointerdown', begin); canvas.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, end);
   canvas.addEventListener('webglcontextrestored', () => { last = ''; });
   canvas.addEventListener('pointerleave', () => room && room.hover('')); canvas.addEventListener('contextmenu', ev => ev.preventDefault());
