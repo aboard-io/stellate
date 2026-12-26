@@ -47,9 +47,24 @@ Table: What a line can move
 | The shared effects | How much of the track goes to each |
 | **Low**, **Middle**, **High** | The equaliser of the track |
 
-> **Note:** A line sets the control itself. When the song stops, the control stays at the last value that the line gave it.
+> **Note:** A line moves the control itself while the song plays. When the song stops, the control goes back to where you set it.
 
 A line can also move the level of the whole song: choose **The whole song’s level** in the menu **Lanes**, at the top left of the song. The commands `auto.add track=-1 param="master"` and its like move the effects of the whole song. The [Script room](#room:script/in) runs them on the open song.
+
+### Moving one drum of a kit
+
+A line can move one drum and leave the others alone. To make the snare louder into a chorus:
+
+1. Click the arrow in the head of the drum track.
+   Each drum that the song plays gets a row under the track, with its level, **M**, **S** and its own curve.
+2. Click the curve in the row of the snare. On a phone, press the name of the drum, then **Automation of Snare**.
+3. Choose **Level**, and draw the line.
+
+A drum has lines for **Level**, **Pan**, its sends, **Tune**, **Bright**, **Length**, **Drive** and **Grit**. The lines of the track itself still move the whole kit.
+
+### Hiding the lines
+
+The arrow beside **Add automation** hides the lines of that track or drum. The curve at the top left of the song hides every line, and shows them again. On a phone, this is **All automation** in the menu of lanes. A hidden line still plays, and its curve keeps the colour of the track.
 
 ## Adding a wave
 

@@ -579,6 +579,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Hearing a rhythm or a scale](../theory.md#hearing-a-rhythm-or-a-scale), Music of the world
 - [Hearing a song before you open it](../library.md#hearing-a-song-before-you-open-it), The Library
 - [Hearing two notes beat](../tunings.md#hearing-two-notes-beat), Tunings and scales
+- [Hiding the lines](../automation.md#hiding-the-lines), Automation
 - [Hold the guitar back](../play-rock.md#hold-the-guitar-back), Follow along: Rock
 - [Holding a part](../live.md#holding-a-part), Playing live
 - [Holding a pin](../synth-book.md#holding-a-pin), Synth Book
@@ -601,6 +602,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [If](../spl-statements.md#if), Statements
 - [IF WITHOUT END](../spl-errors.md#if-without-end), Error messages
 - [In a script](../synth-book.md#in-a-script), Synth Book
+- [In another music program](../files.md#in-another-music-program), Songs and files
 - [In time](../pump.md#in-time), Pump
 - [Insert](../song-format.md#insert), The song format
 - [Insert commands](cmd-insert.md)
@@ -796,6 +798,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Moving about with a finger](../phone.md#moving-about-with-a-finger), STELLATE on a phone
 - [Moving and repeating](../timeline.md#moving-and-repeating), Arranging a song
 - [Moving notes](../sung-notes.md#moving-notes), Putting a voice in tune
+- [Moving one drum of a kit](../automation.md#moving-one-drum-of-a-kit), Automation
 - [Moving one voice of a chord](../chords.md#moving-one-voice-of-a-chord), Chords and voices
 - [Moving the cutoff with an envelope](../filters.md#moving-the-cutoff-with-an-envelope), Filters
 - [Moving through the places](../access.md#moving-through-the-places), Using STELLATE by keyboard

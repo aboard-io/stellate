@@ -600,6 +600,10 @@ interface NotesParts {
 }
 
 interface S88AppApi {
+  /** the page's automation, all of it at once: is any of it shown, and show it or put it away (ui/daw-tracks.js) */
+  lanesSeen?: { any(): boolean; all(on: boolean): void };
+  /** the kits that are open on the page, by track (ui/daw-tracks.js) */
+  kitsSeen?: { open(t: number): boolean; set(t: number, on: boolean): void };
   /** the clip that was copied (S88Cells.kept) */
   clipKept?: any;
   /** what a room tries on a pattern before it is kept, and the notes by departure (os/app/audition.js) */

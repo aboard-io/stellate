@@ -28,6 +28,8 @@ The mixer follows that path from left to right: the tracks, the groups, the shar
 
 To open the mixer, click **Mixer** under the tracks, or press X. On a phone, press **Mixer** at the top. Each track has a strip with its output, its effects, its place, **M** and **S**, and its level. **Sends** at the top adds how much goes to each shared effect. The groups, the shared effects and the master stand at the right. A double-click on the name of a strip opens its **Devices**. Shift-X, or the button **Fill the window**, gives the strips the whole height.
 
+The strip of a drum track has an arrow, which opens the kit. Each drum then has a strip of its own beside it, with its output into the kit, one effect, its sends, its place, **M** and **S**, and its level. The strip of the track is still the whole kit. On a phone, press **Each drum** under the kit.
+
 For the desk, the groups and the last stage, click the three dots at the right of the mixer's head and choose **Console**. On a phone, **Console** is under the last strip.
 
 ![The mixer: 1 where a track goes, 2 its effects, 3 its place, 4 mute and solo, 5 its level, 6 a group, 7 a shared effect, 8 the master, 9 the menu with the console](img/mixing-final.png)

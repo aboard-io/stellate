@@ -1468,6 +1468,16 @@
     "text": "Lines along the song"
    },
    {
+    "id": "moving-one-drum-of-a-kit",
+    "text": "Moving one drum of a kit",
+    "sub": 1
+   },
+   {
+    "id": "hiding-the-lines",
+    "text": "Hiding the lines",
+    "sub": 1
+   },
+   {
     "id": "adding-a-wave",
     "text": "Adding a wave"
    },
@@ -19949,6 +19959,10 @@
     "text": "track.div"
    },
    {
+    "id": "track-drums",
+    "text": "track.drums"
+   },
+   {
     "id": "track-dup",
     "text": "track.dup"
    },
@@ -22765,6 +22779,11 @@
    {
     "id": "where-the-song-is-kept",
     "text": "Where the song is kept"
+   },
+   {
+    "id": "in-another-music-program",
+    "text": "In another music program",
+    "sub": 1
    },
    {
     "id": "the-menu-of-the-song",

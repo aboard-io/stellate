@@ -86,3 +86,12 @@
 .dvgrip { cursor: grab; touch-action: pan-x pan-y }
 .dv > .up { z-index: 3; position: relative; box-shadow: 0 10px 26px rgba(24,30,34,.3) }
 .dv > .gives { opacity: .55 }
+/* ---- the drums of a kit, after its own strip: narrower, and joined to it */
+.mxst.ofkit { flex: 1 0 84px; max-width: 96px; width: 84px; background: #eef1f1; border-radius: 0 }
+.mxst.ofkit.on { background: var(--tint) }
+.mxst.ofkit .marks { display: none }
+.mxst.ofkit .foot { background: var(--tint); color: var(--pl-ink); box-shadow: 0 3px 0 var(--c) inset } .mxst.ofkit .foot svg { color: var(--c) }
+.small .mxst.ofkit { flex: 1; width: auto; max-width: none }
+.mxln.ofkit { padding-inline-start: 30px } .mxln.ofkit .tile { background: var(--tint); color: var(--c) }
+.pl .lines > .pl-b.eachdrum { position: relative; min-height: 42px; justify-content: flex-start; padding: 0 24px !important; font-size: 14px; background: var(--pl-face) }
+.eachdrum::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; background: var(--c) }

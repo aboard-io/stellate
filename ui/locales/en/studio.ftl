@@ -1310,6 +1310,9 @@ mixer-drag-it-earlier-or-later-or = Drag it earlier or later, or use the arrows
 mixer-drag-it-to-where-it-should = Drag it to where it should go
 mixer-drag-sounds-here-to-turn-them = Drag sounds here to turn them up and down together
 mixer-effect = Effect
+mixer-each-drum = Each drum
+# What a drum's strip in the mixer is called. kit: the name of its track
+mixer-drum-of = { $name } of { $kit }
 mixer-effect-switch-on-track = { $effect } on { $track }
 mixer-effects = Effects
 mixer-empty-drag-sounds-onto-it-in = Empty. Drag sounds onto it in Where it goes.
@@ -2009,6 +2012,7 @@ rows-after-bar = After bar { $value }
 rows-amount = Amount
 rows-as-written = As written
 rows-automation = Automation
+rows-all-automation = All automation
 rows-automation-hint = { $scope ->
         [song] Drag the line to change the song’s level as the song plays
        *[other] Drag the line to change { $name }’s { $setting } as the song plays
@@ -2062,6 +2066,7 @@ rows-rows = Rows
 rows-scene-length = Scene length
 rows-script = Script
 # How much of a track goes to a shared effect, such as an echo.
+rows-one-drum = One drum
 rows-send-to = To { $effect }
 rows-shape-them-all = Shape them all
 rows-show = Show { $name }
@@ -6082,22 +6087,34 @@ dev-save-preset = Save preset
 dev-send = To { $to }
 track-add = Add track
 track-add-automation = Add automation
+track-all-automation = Show or hide all automation
 track-arm = Record on { $name }
 track-automation-of = Automation of { $name }
 # what: the settings that move, such as Pan, Bright.
 track-automation-moving = Automation of { $name }: { $what }
+# A button of a drum track: its drums get a row each, under it
+track-each-drum = Each drum of { $name }
 track-cannot-record = { $name } can't be recorded on
 track-clip = Clip
 track-clips-of = Clips of { $name }
+track-hear-drum = Hear { $name }
+track-hide-automation = Hide this automation
 track-lanes = Lanes
 track-lanes-over = Lanes over the tracks
 track-loop-about = Press to turn the loop on or off. Drag it, or its ends, to other bars
 track-loop-clip = Loop it
 track-loop-said = Loop, bars { $from } to { $to }
+# The drums of the kit that the song does not play
+track-more-drums = { $count ->
+        [one] Show { $count } more drum
+       *[other] Show { $count } more drums
+    }
 track-new-clip = New clip
 track-open-clip = Open
+track-open-drum = { $name }: open its notes
 track-pan = Pan
 track-pan-of = Pan of { $name }
+track-played-drums = Show only the drums that play
 track-press-to-go-there = Press or drag to go to a bar
 track-return = Return
 track-silent = Silent

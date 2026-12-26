@@ -275,14 +275,16 @@ AA.auto = {
 };
 
 C.defs('arrange', [
-  { id: 'auto.show', args: { on: 'int?' }, label: 'AUTO', icon: 'pMod',
-    on: () => !!state.showArrange,
-    tip: 'Show or hide arrangement-spanning automation lanes beneath the timeline',
+  { id: 'auto.show', args: { on: 'int?' }, label: 'AUTOMATION', icon: 'pMod',
+    on: () => A.lanesSeen ? A.lanesSeen.any() : !!state.showArrange,
+    tip: 'Show or hide every automation lane under its track',
     gen: () => ({}),
     run: (c, a) => {
-      state.showArrange = a.on != null ? !!a.on : !state.showArrange;
+      const now = A.lanesSeen ? A.lanesSeen.any() : state.showArrange;
+      state.showArrange = a.on != null ? !!a.on : !now;
+      A.lanesSeen?.all(state.showArrange); // (the page that shows them: ui/daw-tracks.js)
     } },
-  { id: 'auto.add', args: { track: 'int?', param: 'str?', module: 'str?', label: 'str?', lo: 'num?', hi: 'num?', name: 'str?', points: 'list?' }, label: '+ AUTO LANE', icon: 'plus',
+  { id: 'auto.add', args: { track: 'int?', pad: 'int?', param: 'str?', module: 'str?', label: 'str?', lo: 'num?', hi: 'num?', name: 'str?', points: 'list?' }, label: '+ AUTO LANE', icon: 'plus',
     tip: 'Add a new arrangement-spanning automation lane',
     when: () => lanes().length < LANES_MAX, whyNot: () => 'A song holds ' + LANES_MAX + ' automation lanes at most',
     gen: () => ({ track: U.track | 0, param: 'cutoff' }),
@@ -290,6 +292,8 @@ C.defs('arrange', [
       const t = a.track != null ? clamp(a.track | 0, 0, Math.max(0, M.song.tracks.length - 1)) : (U.track | 0);
       const target = binding({ track: t, param: String(a.param || 'cutoff'),
         label: a.label ? String(a.label) : '' });
+      // (one drum of the kit, by its pad)
+      if (a.pad >= 0 && M.song.tracks[t].mode === 3) target.pad = a.pad | 0;
       if (a.module) target.module = a.module; // (master, bus or send: the song's own, not the track's)
       if (a.lo != null) target.lo = a.lo; if (a.hi != null) target.hi = a.hi;
       const hit = findLane(target); // (one lane a target: two would fight over it)
