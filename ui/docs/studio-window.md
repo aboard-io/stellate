@@ -53,7 +53,8 @@ Table: What a hand does in the song
 | Click the head of a track | Chooses the track. |
 | Double-click the head of a track | Opens its instrument and effects in **Devices**. |
 | Drag along the strip over the bar numbers | Marks the bars that **Loop** repeats. |
-| The right button on a clip, a part or a head | Opens its menu. |
+| The right button, or a finger held, on a clip, a part, a head or a control | Opens its menu. |
+| The right button on the comment icon | Opens the menu of your browser. This is the only place where it opens. |
 
 [Arranging a song](timeline.md) describes the parts and the rows. [Tracks](tracks.md) describes the heads.
 

@@ -42,7 +42,7 @@ Table: What works on every control
 | Drag along its whole length | Goes through the whole range. |
 | Shift and drag | Moves at a fifth of the speed. |
 | Double-click | Puts back the usual value. |
-| Click with the right button | Opens a menu: **Type a value**, **Put it back** and **Follow a controller**. |
+| Click with the right button, or hold a finger on it | Opens a menu: **Type a value**, **Put it back**, what it is **Moved by** (an LFO, an envelope, how hard you play, a line drawn over the song), and **Follow a controller**. |
 | Arrow keys | Move by one step. |
 | Page Up, Page Down | Move by ten steps. |
 | Home, End | Go to the lowest and the highest value. |
