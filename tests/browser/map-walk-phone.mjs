@@ -158,12 +158,12 @@ async function walk(way, viewport) {
   const turned = [], sliders = p.locator('[role=slider]:visible');
   for (let page = 0; page < 8 && await sound() === was; ++page) {
     // (further down there are more)
-    if (page) { await (W > H ? drag([W * .8, H - 8], [W * .4, H - 8]) : drag([W * .985, H * .85], [W * .985, H * .4])); await p.waitForTimeout(400); }
+    if (page) { await drag([W * .985, H * .85], [W * .985, H * .4]); await p.waitForTimeout(400); }
     for (const e of await sliders.all()) {
       const q = await e.boundingBox();
       if (!q || q.y < 150 || q.y + q.height > H - 20 || q.x < 0 || q.x + q.width > W) continue;
-      // (across the way in which the page scrolls: that is down on a phone that stands, and along on one that lies)
-      const x = q.x + q.width / 2, y = q.y + q.height / 2, tall = W > H || q.height > q.width * 1.5;
+      // (across, as the page goes down)
+      const x = q.x + q.width / 2, y = q.y + q.height / 2, tall = q.height > q.width * 1.5;
       await drag([x, y], tall ? [x, y - 40] : [x + (x > W / 2 ? -40 : 40), y]);
       turned.push(await e.getAttribute('aria-label'));
       if (await sound() !== was) break;
