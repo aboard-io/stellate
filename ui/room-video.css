@@ -4,22 +4,18 @@
 .r-video .v-top { flex-wrap: wrap; gap: 8px }
 .r-video .v-clock { min-width: 74px; font-weight: 650; font-variant-numeric: tabular-nums }
 .r-video .v-snap { display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap }
-.r-video .v-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; min-height: 96px; padding: 6px 14px; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(24, 30, 34, .16) }
-.r-video .v-what { flex: none; max-width: 150px; font-size: 1rem; overflow-wrap: anywhere }
-.r-video .v-row { flex: 1 1 36rem; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 2px 0 }
-.r-video .v-row > * { flex: none; max-width: 100% }
+.r-video .v-tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--mod) * 2); min-height: 96px; box-sizing: border-box; padding: calc(var(--mod) * 2); background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(24, 30, 34, .16) }
+.r-video .v-what { flex: none; max-width: 320px; font-size: 1rem; overflow-wrap: anywhere }
+.r-video .v-row { flex: 0 0 auto }
 /* earlier and later stand as they do on the bars below, in any language */
-.r-video .v-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; direction: ltr }
+.r-video .v-keys { display: grid; grid-template-columns: var(--unit) minmax(0, 1fr) var(--unit); gap: var(--mod); margin-bottom: var(--mod); direction: ltr }
+.pl .r-video .v-keys .pl-b { height: var(--unit); min-width: 0; min-height: 0; padding: 0 !important; font-size: var(--said) }
+.r-video .v-slots { column-span: all; margin-bottom: var(--mod) }
 .r-video .v-tools .pl-seg { flex-wrap: wrap; max-width: 100% }
-.r-video .v-row .v-none { flex: 1 1 16rem }
-.r-video .v-tools .pl-b, .r-video .v-tools .pl-seg button { white-space: normal; overflow-wrap: anywhere }
+.r-video .v-row .v-none { padding-bottom: var(--mod) }
+.r-video .v-tools .pl-seg button { white-space: normal; overflow-wrap: anywhere }
 .r-video .pl-pick, .r-video .pl-in { min-width: 0; max-width: 100%; height: auto; min-height: max(36px, 1.8em) }
-.r-video .v-pick, .r-video .v-snap { min-width: 0; max-width: 100% }
-.r-video .pl-knob.look b { font-size: .8125rem; overflow-wrap: anywhere; max-width: 100% }
-/* (a long name in another language makes its dial's place wider before it breaks in two) */
-.r-video .pl-knob.look { width: max-content !important; min-width: min(4.75rem, 100%); max-width: min(8rem, 100%) }
-.r-video .v-pick { display: flex; flex-direction: column; gap: 4px; font-size: .8125rem }
-.r-video .v-pick b { font-weight: 600; color: var(--pl-soft) }
+.r-video .v-snap { min-width: 0; max-width: 100% }
 .r-video .v-none { margin: 0; color: var(--pl-soft); font-size: .875rem }
 .r-video .v-middle { flex: 1 1 0; min-height: 220px; display: grid; grid-template-columns: minmax(230px, 30%) minmax(0, 1fr); gap: 10px }
 .r-video .v-bin { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 10px }
@@ -87,9 +83,7 @@
   .r-video .v-what { max-width: none }
   .r-video .v-tabs { min-height: 44px }
   .r-video .v-tools > .v-row, .r-video .v-tools > .v-none { grid-column: 1 / 3 }
-  .r-video .v-row { gap: 8px }
-  .r-video .v-tools .pl-pick, .r-video .v-tools .pl-in,
-  .r-video .v-tools .lamp, .r-video .v-tools .pl-b,
+  .r-video .v-tabs,
   .r-video .v-binhead > * { min-height: max(44px, 1.8em); min-width: 44px }
   .r-video .v-middle { min-height: 148px; grid-template-columns: minmax(0, 1fr) }
   .r-video.adding .v-middle { min-height: 280px }

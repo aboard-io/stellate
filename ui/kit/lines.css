@@ -18,6 +18,8 @@
 .pl .rg-lines > .pl-b { display: flex; min-width: 0; padding: 0 calc(var(--mod) * 2) !important; gap: var(--mod); overflow: hidden; line-height: calc(var(--mod) * 3); background: #fff; box-shadow: inset 0 0 0 1px #d8dddd }
 .pl .rg-lines > .pl-b:hover { background: #f4f6f6 } .pl .rg-lines > .pl-b:is(:active, [aria-pressed=true]) { background: var(--pl-ink); color: #fff; box-shadow: none } .rg-lines > .pl-b > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .rg-lines > .pl-b[aria-haspopup] { justify-content: flex-start; gap: 0; padding-inline-start: 0 !important; font-weight: 500 !important } .rg-lines > .pl-b[aria-haspopup] > span:has(> svg) { order: -1; flex: none; display: grid; place-items: center; width: var(--cell) }
+/* (ui/daw.css moves the thumb of an ordinary switch along with a margin. This one is drawn) */
+.pl :is(.rg-pile, .rg-lines) > .fld > .sw i { margin: 0 }
 /* a part of the list, and what unfolds it on a phone */
 .rg-lines > .rg-lines { display: contents } .pl .rg-lines > .pl-b[data-k=more]:has(~ .rg-more) { display: none }
 /* two beside each other on a phone: too narrow for the first cell (as .rg-pile.slim in plain.css) */
@@ -26,7 +28,7 @@
   .rg-lines:not(.one) > .rg:not(:has(.rg-pic)) > b { padding-inline-start: calc(var(--mod) * 2) } .rg-lines:not(.one) .rg-name { min-width: 0 }
   .rg-lines:not(.one) > :is(.fld, label) { padding-inline-start: calc(var(--mod) * 2) } .rg-lines:not(.one) > .fld:has(> .sw) { padding-inline-start: var(--cell) }
   .rg-lines:not(.one) > :is(.fld, label):has(> .pl-pick) { padding-inline-start: calc(var(--mod) * 4) } .pl .rg-lines:not(.one) > :is(.fld, label) > .pl-pick { background-position-x: calc(var(--mod) * 1.5) }
-  .rg-lines:not(.one) > :is(.fld, label):has(> .pl-pick) > b { flex: 0 1 auto; max-width: 54%; white-space: normal; line-height: 1.15; overflow: visible }
+  .rg-lines:not(.one) > :is(.fld, label):has(> .pl-pick) > b { flex: 0 1 auto; max-width: 43%; white-space: normal; line-height: 1.15; overflow: visible }
   .rg-lines:not(.one) > .pl-b[aria-haspopup] > span:has(> svg) { width: calc(var(--mod) * 4) }
   .pl .rg-lines > .pl-b[data-k=more]:has(~ .rg-more) { display: flex }
   .pl .rg-lines > :has(+ .rg-more:not(.open):last-child) { margin-bottom: 0 }
