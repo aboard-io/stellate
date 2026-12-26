@@ -11,16 +11,20 @@ const PER_FRAME = 4, FIRST = 10, SLOW = 8, TIMES = 3, KEPT = 900;
 
 /** @param {any} app @param {() => void} wake asks for another frame */
 function createFaces(app, wake) {
-  /** @type {Map<string, { d: any, level: string, thing: any, look: any, how: any, measure: any, on: string, stale?: boolean }>} */ const kept = new Map();
+  /** @type {Map<string, { d: any, level: string, thing: any, look: any, how: any, measure: any, on: string, asked: string, stale?: boolean }>} */ const kept = new Map();
   /** what went wrong, by kind. After three times a kind draws nothing more @type {Map<string, number>} */ const bad = new Map();
   /** @type {Set<string>} */ const told = new Set();
+  /** how many of a kind were slow, one after another @type {Map<string, number>} */ const lag = new Map();
   let spent = 0, frame = -1;
 
   /** @param {string} kind @param {any} thing @param {string} what @param {unknown} e */
   function fault(kind, thing, what, e) {
-    // (a slow one is told of, and goes on: a machine may be slow for a moment)
-    if (what !== 'slow') bad.set(kind, (bad.get(kind) || 0) + 1);
-    if (!told.has(kind + what)) { told.add(kind + what); app.blame('kind.draw', `${app.kindAs(thing).owner} kinds.${kind}.draw`, e, thing.id); }
+    const at = `${app.kindAs(thing).owner} kinds.${kind}.draw`, first = !told.has(kind + what);
+    told.add(kind + what);
+    // (a slow one is no fault: it is told of in the console, and goes on)
+    if (what === 'slow') { if (first) console.warn(at + ': ' + /** @type {Error} */ (e).message); return; }
+    bad.set(kind, (bad.get(kind) || 0) + 1);
+    if (first) app.blame('kind.draw', at, e, thing.id);
   }
   /** the picture for so much room, or null when the kind has none
    * @param {any} t @param {number} w @param {number} h px at type 1 @param {any} measure
@@ -41,7 +45,13 @@ function createFaces(app, wake) {
     const loose = k.bare ? 8 : 16;
     // (what is all picture fills its place, so it is made again as soon as its sides are to each other as they were not)
     const same = !k.bare || near && Math.abs(was.d.h * w / was.d.w - h) < 1.5;
-    if (near && same && Math.abs(was.d.w - w) <= was.d.w / loose && Math.abs(was.d.h - h) <= was.d.h / loose) return was.d;
+    // (one that is all picture is made for its own size once it stands still, so that those of one kind show the same)
+    const off = k.bare && was && Math.max(Math.abs(was.d.w - w), Math.abs(was.d.h - h)) > .5, still = was?.asked === w + '|' + h;
+    if (was) was.asked = w + '|' + h;
+    if (near && same && Math.abs(was.d.w - w) <= was.d.w / loose && Math.abs(was.d.h - h) <= was.d.h / loose && !(off && still)) {
+      if (off) wake();
+      return was.d;
+    }
     const now = Math.floor(performance.now() / 12);
     if (now !== frame) { frame = now; spent = 0; }
     // (what shows nothing yet goes before what only has to be better)
@@ -56,13 +66,17 @@ function createFaces(app, wake) {
         sign: name => app.signOf(name, owner), paint: (name, word) =>
           look.paintOn(look.names[owner + ':' + name] ? owner + ':' + name : named(look, name), on, color, !!word) });
       kept.delete(t.id);
-      kept.set(t.id, { d, level, thing: t, look, how, measure, on });
+      kept.set(t.id, { d, level, thing: t, look, how, measure, on, asked: w + '|' + h });
       if (kept.size > KEPT) kept.delete(/** @type {string} */ (kept.keys().next().value));
       if (d.over) fault(kind, t, 'over', Error(`${level} draws more than ${k.bare ? BUDGET.page : BUDGET[level]} letters and shapes`));
       if (d.faults.length) fault(kind, t, d.faults[0], Error(d.faults[0]));
       const ms = performance.now() - before;
       spent += ms;
-      if (ms > SLOW) fault(kind, t, 'slow', Error(`${level} took ${Math.round(ms)} ms`));
+      // (the first of a kind is slow while the browser reads its code, and any one may be while the machine does something
+      // else: it is the picture's own fault when it is so each time)
+      const late = ms > SLOW ? (lag.get(kind) || 0) + 1 : 0;
+      lag.set(kind, late);
+      if (late >= TIMES) fault(kind, t, 'slow', Error(`${level} took ${Math.round(ms)} ms, and so did the ones before it`));
       return d;
     } catch (e) {
       fault(kind, t, 'throws', e);

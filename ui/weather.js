@@ -334,7 +334,7 @@ function mount(el, host) {
     t = k;
     box.dataset.track = t;
     // (it is on the track to be seen, and stays there once something in it is changed, or Use is pressed)
-    if (index() < 0) root.S88Doc.look(msg('weather-use'), () => run('weather.use'));
+    root.S88Doc.look(msg('weather-use'), () => run('weather.use'), () => index() >= 0);
   }
   el.replaceChildren(box);
 

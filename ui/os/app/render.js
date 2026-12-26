@@ -60,7 +60,7 @@ const refuse = (/** @type {string} */ why) => { R.job = null; R.last = 'NOT REND
 // failed: said, and kept in R.last).
 R.start = async () => {
   if (R.job) return null;
-  const s = M.song, bars = E.songBars(s);
+  const open = M.song, s = window.S88Doc.own(), bars = E.songBars(s);
   if (!vid.step || !vid.restart) return refuse('the VSE-88 is not on this screen');
   if (!bars) return refuse('the song has no sections to play. Lay it out on ARRANGE');
   const plan = R.plan({ bpm: s.bpm, bars, fps: vid.of(s).fps, map: M.tempoMap(s) }), size = R.size(s);
@@ -76,9 +76,9 @@ R.start = async () => {
     if (vid.playing()) A.transport('STOP');
     // This engine has its own media store. Keep the song's IDs, including
     // shared first/latest passes, and install the bytes before loading loops.
-    const {song,media} = await window.S88L.songWithMedia(M.songForEngine());
+    const {song,media} = await window.S88L.songWithMedia(M.songForEngine(s));
     if (job.stop) return refuse('stopped');
-    if (s !== M.song) return refuse('the song changed while loading the audio');
+    if (open !== M.song) return refuse('the song changed while loading the audio');
     if (media.length !== window.S88L.mediaOf(song).length) return refuse('missing audio for the film');
     for (const m of media) for (const [meta,pcm] of M.mediaPuts(m)) {
       if (eng.call('audioPut',m.id,meta,pcm)!==m.id) return refuse('could not load '+m.name);

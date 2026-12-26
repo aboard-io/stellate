@@ -213,8 +213,10 @@ const fill = o => ({ ...DEFAULTS, ...o, mix: o.mix == null ? !o.stems && !o.midi
 const projects = o => [o.als && exportAls, o.dawproject && exportDawProject, o.abl && exportMove].filter(Boolean), sounds = x => !!(x.mix || x.stems || x.midi || x.musicxml);
 /** all that was asked for: the sound and the notes, then the projects. The last file made is given back, and all of them in `made` */
 async function make(o, how) { const made = []; if (sounds(o)) { const r = await run(o, how); if (!r) return null; made.push(r); } for (const f of projects(o)) made.push(await f(o, how)); return { ...made[made.length - 1], made }; }
+/** what is exported: the song without a room that is only looked at (ui/os/doc/store.js) */
+const songOut = () => root.S88Doc.own();
 /** why it could not be made, before any work */
-const check = o => { const x = fill(o), r = rangeOf(M.song, x); return r.error ? r : !sounds(x) && !projects(x).length ? { error: NONE } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : (x.midi && !WAYS.includes(x.midi)) || (x.musicxml && !WAYS.includes(x.musicxml)) ? { error: 'The notes are played or written.' } : {}; };
+const check = o => { const x = fill(o), r = rangeOf(songOut(), x); return r.error ? r : !sounds(x) && !projects(x).length ? { error: NONE } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : (x.midi && !WAYS.includes(x.midi)) || (x.musicxml && !WAYS.includes(x.musicxml)) ? { error: 'The notes are played or written.' } : {}; };
 let io = {};
 /** the command song.export, with what the page wants told as it goes: { line, name?, error? } @param {any} o @param {any} [how] { progress } */
 const ask = async (o, how) => { const no = busy ? 'An export is already running.' : check(o).error; if (no) return { error: no, line: 'Not exported. ' + no }; io = how || {}; try { return await root.S88C.exec('song.export', o); } finally { io = {}; } };
@@ -224,7 +226,7 @@ const stop = () => { if (busy) busy.stop(); };
  * @param {any} o @param {{progress?:(p:number)=>void, keep?:boolean}} [io] keep: the file is returned, not saved */
 async function run(o, io = {}) {
   if (busy) throw new Error('An export is already running.');
-  const job = plan(M.song, o);
+  const job = plan(songOut(), o);
   if (job.error) throw new Error(job.error);
   const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
   if (sound && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
@@ -285,7 +287,7 @@ const isOpen = () => !!dlg;
 function close() { if (dlg) { const d = dlg; dlg = null; stop(); d.close(); d.remove(); if (root.S88SplHome) root.S88SplHome.render(); } }
 function open() {
   if (dlg) return;
-  const s = M.song, all = songBars(s), l = loopNow(), web = !!(root.S88Web && root.S88Web.exportRoms);
+  const s = songOut(), all = songBars(s), l = loopNow(), web = !!(root.S88Web && root.S88Web.exportRoms);
   let was = {}; try { was = JSON.parse(localStorage.getItem(KEEP) || '{}') || {}; } catch (e) { /* none kept */ }
   const o = Object.assign({}, DEFAULTS, was, { range: 'song', from: 1, to: all });
   if (!web) Object.assign(o, { mix: false, stems: false, midi: 'written' });
@@ -342,11 +344,11 @@ async function loadExportFiles(...files) {
   if (root.S88Rooms && typeof root.S88Rooms.need === 'function') return root.S88Rooms.need(...files);
   for (const f of files) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.async = false; s.onload = ok; s.onerror = () => no(new Error(f + ' did not load')); document.head.append(s); });
 }
-const rangeBars = o => { const r = rangeOf(M.song, Object.assign({}, DEFAULTS, o || {})); if (r.error) throw new Error(r.error); return { from: r.from, to: r.to }; };
+const rangeBars = o => { const r = rangeOf(songOut(), Object.assign({}, DEFAULTS, o || {})); if (r.error) throw new Error(r.error); return { from: r.from, to: r.to }; };
 async function exportAls(o = {}, io = {}) {
   const rb = rangeBars(o);
   await loadExportFiles('os/export/donor.js', 'os/export/drumrack.js', 'os/export/fxrack.js', 'os/export/fxrack2.js', 'os/export/masterrack.js', 'os/export/live-devices.js', 'os/export/ring.js', 'os/export/als.js', 'os/export/s88-to-als.js');
-  const res = await root.S88ToAls.exportAls(M.song, { from: rb.from, to: rb.to, all: true });
+  const res = await root.S88ToAls.exportAls(songOut(), { from: rb.from, to: rb.to, all: true });
   const blob = new Blob([res.bytes], { type: 'application/octet-stream' });
   if (!io.keep) save(blob, res.name);
   return { name: res.name, blob, left: res.left || [], tracks: res.tracks, clips: res.clips, sound: res.sound };
@@ -354,16 +356,16 @@ async function exportAls(o = {}, io = {}) {
 async function exportDawProject(o = {}, io = {}) {
   const rb = rangeBars(o);
   await loadExportFiles('os/export/zip.js', 'os/export/ring.js', 'os/export/dawproject.js');
-  const res = await root.S88DawProject.exportProject(M.song, { from: rb.from, to: rb.to });
+  const res = await root.S88DawProject.exportProject(songOut(), { from: rb.from, to: rb.to });
   const blob = new Blob([res.bytes], { type: 'application/vnd.bitwig.dawproject' });
   if (!io.keep) save(blob, res.name);
-  const left = (M.song.tracks || []).filter(t => t.mode === 4).map(t => (t.name || 'Audio') + ' audio track metadata exported');
+  const left = (songOut().tracks || []).filter(t => t.mode === 4).map(t => (t.name || 'Audio') + ' audio track metadata exported');
   return { name: res.name, blob, left, entries: res.entries };
 }
 async function exportMove(o = {}, io = {}) {
   const rb = rangeBars(o);
   await loadExportFiles('os/export/move-donor.js', 'os/export/move.js');
-  const res = await root.S88Move.exportAbl(M.song, { from: rb.from, to: rb.to });
+  const res = await root.S88Move.exportAbl(songOut(), { from: rb.from, to: rb.to });
   const name = res.name + '.abl';
   const blob = new Blob([res.bytes], { type: 'application/json' });
   if (!io.keep) save(blob, name);
