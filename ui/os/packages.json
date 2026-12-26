@@ -9,6 +9,8 @@
     "S88",
     "S88Boot",
     "S88SoundBuffer",
+    "S88SoundCarry",
+    "S88Rehearsal",
     "S88MidiIO",
     "S88Web"
    ],
@@ -17,6 +19,8 @@
     "model.js",
     "midi-io.js",
     "sound-buffer.js",
+    "sound-carry.js",
+    "rehearsal.js",
     "web-backend.js",
     "bridge.js"
    ],

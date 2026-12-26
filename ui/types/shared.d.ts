@@ -156,7 +156,7 @@ interface VseModule {
 /** a word over the notes (W.labels): i the note it sits on, e the note it edits, its text, the top of its onset */
 interface WordLabel { i: number; e: number; txt: string; top: boolean; g: number[] }
 /** the page's buffer (ui/sound-buffer.js) */
-interface SoundBuffer { readonly hint: AudioContextLatencyCategory | number; readonly choice: string; readonly told: { gaps: number; lost: number; choice: string; size: number }; choose(choice: string, playing?: boolean): void; look(q: { wall: number; sound: number; runs: boolean; playing: boolean }): void }
+interface SoundBuffer { readonly hint: AudioContextLatencyCategory | number; readonly choice: string; readonly told: { gaps: number; lost: number; choice: string; size: number }; choose(choice: string, playing?: boolean): void; look(q: { wall: number; behind: number; heard: boolean; rest: boolean }): void }
 interface S88WebApi {
   compare?(reset: () => void): {
     mine: GainNode; reference: GainNode; output: GainNode; release(): void
