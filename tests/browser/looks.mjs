@@ -127,7 +127,8 @@ try {
     await tank.locator('.pl-pop').getByText(name, { exact: true }).first().click();
   }
   assert.deepEqual(await glass(), has, 'only the track it is on has one');
-  assert.equal(await p.locator('[data-k=uselook]').count(), 0, 'and there is nothing to keep');
+  // (there is nothing to keep, once the page is drawn again)
+  await p.locator('[data-k=uselook]').waitFor({ state: 'detached', timeout: 3000 });
   await close(p);
   assert.deepEqual(await glass(), has);
   await p.evaluate(() => { S88C.exec('edit.undo'); S88C.exec('edit.undo'); });
@@ -162,6 +163,79 @@ try {
   assert(taken.notes > 0, 'the notes and their rack are in the song: ' + JSON.stringify(taken));
   await p.evaluate(() => { if (S88.transport.rec) S88C.exec('transport.rec'); while (S88Doc.canUndo()) S88C.exec('edit.undo'); });
   assert.equal(await p.evaluate(() => S88.song.tracks.length), JSON.parse(was.song).tracks.length);
+
+  // ---- recorded with nothing played: what the engine is not told of (a learned control) is no change
+  await p.evaluate(() => { S88C.exec('midi.learn', { at: 'tracks.1.level', cc: 21 }); });
+  const learned = await seen(p);
+  assert(/midiKnobs/.test(learned.song), 'a control is learned');
+  await p.evaluate(() => { location.hash = '#rack:cabinet-15/in'; });
+  await inside(p, 'rack:cabinet-15');
+  assert(await p.evaluate(async () => {
+    const wait = ms => new Promise(done => setTimeout(done, ms));
+    S88C.exec('transport.loop'); S88C.exec('transport.rec'); await wait(1500);
+    const rec = S88.transport.rec;
+    S88Surface.app.run('place.close', { id: 'rack:cabinet-15' }); await wait(800);
+    S88C.exec('transport.rec'); S88C.exec('transport.stop'); await wait(300);
+    return rec;
+  }), 'it records');
+  const same2 = await seen(p);
+  assert.deepEqual([await names(p), same2.undo], [JSON.parse(learned.song).tracks.map(t => t.name), learned.undo], 'the rack is gone, with no step');
+  assert.deepEqual(await p.evaluate(() => S88.song.tracks[1].midiKnobs), JSON.parse(learned.song).tracks[1].midiKnobs, 'and the control is still learned');
+  await p.evaluate(() => S88C.exec('edit.undo'));
+
+  // ---- a stage of the Hundred held in: it is heard, and it is in nothing that is saved, undone or done again
+  await p.evaluate(() => { S88C.exec('track.level', { t: 1, value: 0.31 }); S88C.exec('edit.undo'); });
+  const quiet = await seen(p);
+  await p.evaluate(() => { location.hash = '#rack:hundred/in'; });
+  const hundred = await inside(p, 'rack:hundred');
+  const stage = hundred.locator('[data-rk-stage]').nth(2);
+  await stage.scrollIntoViewIfNeeded();
+  const spot = await stage.boundingBox();
+  await p.mouse.move(spot.x + spot.width / 2, spot.y + spot.height / 2);
+  await p.mouse.down();
+  await p.waitForTimeout(200);
+  const held = () => p.evaluate(() => ({ own: JSON.stringify(S88Doc.own()), looked: S88Doc.looked() }));
+  assert(await stage.evaluate(e => e.classList.contains('is-in')), 'the stage is in');
+  const one = await held();
+  assert(one.own === quiet.song && one.looked, 'the song to save is without the rack while a stage is held');
+  assert.equal(await p.evaluate(() => { S88C.exec('edit.redo'); return S88.song.tracks[1].level; }), 0.31, 'done again under it');
+  await p.waitForTimeout(300);
+  assert((await held()).looked, 'and the rack is still only looked at');
+  await p.mouse.up();
+  await p.waitForTimeout(200);
+  await p.evaluate(() => S88C.exec('edit.undo'));
+  await close(p);
+  same(quiet, await seen(p), 'a stage held in');
+  await p.evaluate(() => { S88C.exec('edit.redo'); S88C.exec('edit.undo'); S88Doc.clearHistory(); });
+  was.undo = 0;
+
+  // ---- a module moved while a stage is held in: only the move is in the song
+  await p.evaluate(() => { location.hash = '#rack:hundred/in'; });
+  const again = await inside(p, 'rack:hundred');
+  // (looked at, it is on the last track)
+  const design = () => p.evaluate(() => { const d = S88Doc.own().micro.at(-1); return JSON.stringify([d.graph, d.wave]); });
+  const shift = () => p.evaluate(() => {
+    const t = S88.song.tracks.length - 1, { mod } = S88.song.micro.at(-1).graph.nodes.find(n => n.mod);
+    return S88C.exec('rack.move', { name: mod, row: 2 }, { at: { track: t } });
+  });
+  assert.notEqual(await shift(), false, 'it moves');
+  const plain = await design();
+  await p.evaluate(() => S88C.exec('edit.undo'));
+  const plunger = again.locator('[data-rk-stage]').nth(2);
+  await plunger.scrollIntoViewIfNeeded();
+  const at = await plunger.boundingBox();
+  await p.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await p.mouse.down();
+  await p.waitForTimeout(200);
+  const heard = () => p.evaluate(() => JSON.stringify(S88.song.micro.at(-1).graph));
+  await shift();
+  assert.equal(await design(), plain, 'moved with a stage held in, the design is as if none were');
+  assert.notEqual(await heard(), JSON.stringify(JSON.parse(plain)[0]), 'and the stage is still held');
+  await p.mouse.up();
+  await p.waitForTimeout(200);
+  assert.equal(await heard(), JSON.stringify(JSON.parse(plain)[0]), 'let go, only the move is there');
+  await close(p);
+  await p.evaluate(() => { S88C.exec('edit.undo'); S88Doc.clearHistory(); });
 
   // ---- and Use, beside the name of the room
   await p.evaluate(id => { location.hash = `#${id}/in`; }, id);

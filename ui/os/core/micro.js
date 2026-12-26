@@ -780,7 +780,7 @@
    * @param {MicroGraph} graph @returns {MicroGraph}
    */
   function summed(graph) {
-    if (!graph || !Array.isArray(graph.nodes) || !graph.nodes.some(n => n && n.mod)) return graph;
+    if (!graph || !Array.isArray(graph.nodes) || !graph.nodes.some(n => n && (n.mod || n.type === 'RECEIVE'))) return graph;
     const by = new Map(graph.nodes.filter(Boolean).map(n => [n.id, n])), into = /** @type {Map<string, MicroWire[]>} */ (new Map()), rest = /** @type {MicroWire[]} */ ([]);
     const at = (/** @type {MicroWire} */ w) => { const T = NODES[(by.get(w.to) || { type: '' }).type]; return T ? typeof w.in === 'number' ? w.in : T.ins.findIndex((/** @type {any} */ q) => q[0] === w.in) : -1; };
     for (const w of graph.wires || []) { const i = at(w), t = by.get(w.to), kind = i >= 0 && t && NODES[t.type].ins[i] && NODES[t.type].ins[i][1]; if (kind !== 'a' && kind !== 'c') { rest.push(w); continue; } const k = w.to + ':' + i; into.set(k, (into.get(k) || []).concat(w)); }

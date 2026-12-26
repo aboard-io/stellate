@@ -2714,6 +2714,11 @@
     "text": "Whole instruments"
    },
    {
+    "id": "drum-machines",
+    "text": "Drum machines",
+    "sub": 1
+   },
+   {
     "id": "taking-an-instrument-apart",
     "text": "Taking an instrument apart",
     "sub": 1

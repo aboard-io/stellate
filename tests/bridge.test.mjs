@@ -75,19 +75,48 @@ await M.stutter(true);
 pump(100);
 check(M.stutterOn, 'M.stutter');
 await M.stutter(false);
-// The engine's song was asked for, and it comes late. (Which document it was asked for is S88Doc.standing's to say)
+// Notes are recorded in the engine, and fetched from it. What it did to the song it was sent is done to the song there is now
 {
+  vm.runInContext(readFileSync(ui('os/doc/ops.js'), 'utf8'), ctx, { filename: 'ops.js' });
+  const O = window.S88Ops; M.follow = O.follow;
+  const soon = ms => new Promise(r => setTimeout(r, ms));
   let at = { song: 1, look: 1 }, came = 0;
+  const write = song => { M.song = song; M.commit(); }, set = (...path) => write(O.applyAll(M.song, [O.set(path.slice(0, -1), path.at(-1))]));
   M.standing = () => ({ ...at });
-  M.onEngineSong = () => { ++came; };
+  M.onEngineSong = song => { if (O.equal(song, M.song)) return; ++came; write(song); };
+  // (what the engine is never sent)
+  set('midiKnobs', { 7: 'tracks.2.level' });
+  set('tracks', 2, 'midiKnobs', { 8: 'level' });
+  await soon(120); pump(4);
+  const before = JSON.stringify(M.song);
   await M.recorded();
-  check(came === 1, 'what was recorded comes into the song');
-  let late = M.recorded(); at.song = 2; await late;
-  check(came === 1, 'unless another document has come since');
-  let asked = 0;
-  M.standing = () => { ++asked; return { ...at }; };
-  late = M.recorded(); at.look = 2; await late;
-  check(asked === 4 && came === 2, 'and if only a look has gone, it is asked for again');
+  check(!came && JSON.stringify(M.song) === before, 'with nothing recorded, nothing in the song changes');
+  M.transport.rec = true; M.transport.quant = 0;
+  M.play(); pump(200);
+  const t = 2, notes = () => M.song.tracks[t].patterns.reduce((n, p) => n + p.notes.length, 0);
+  const inEngine = () => JSON.parse(engineCall('getSong', [])).tracks[t].patterns.reduce((n, p) => n + p.notes.length, 0);
+  const strike = n => { engineCall('liveNoteOn', [t, n, 100]); m._s88_process(128); engineCall('liveNoteOff', [t, n]); m._s88_process(128); m._s88_process(128); m._s88_status(1); };
+  let had = notes();
+  strike(3); await M.recorded();
+  check(M.unheard() && came === 1 && notes() === had + 1, 'a note that is recorded comes into the song');
+  check(M.song.midiKnobs?.[7] && M.song.tracks[2].midiKnobs?.[8], 'and takes nothing away');
+  // (a pattern is written in just after a note is played, and before it is fetched)
+  had = notes();
+  strike(4);
+  const p = M.song.tracks[t].patterns.findIndex(q => q.notes.length);
+  set('tracks', t, 'patterns', p, 'notes', M.song.tracks[t].patterns[p].notes.concat({ s: 1, n: 5, l: 1, v: 90, p: 100, c: 0, r: 1, o: 0 }));
+  await soon(150);
+  check(notes() === had + 2 && inEngine() === notes(), 'what is written then and what was played are both there, here and in the engine');
+  // (a track comes, or one goes, while a note is on its way)
+  had = notes();
+  strike(6); const late = M.recorded();
+  write({ ...M.song, tracks: M.song.tracks.concat({ ...O.clone(M.song.tracks[1]), name: 'NEW' }), scenes: M.song.scenes.map(q => ({ ...q, pats: q.pats.concat(0) })) });
+  await late; await soon(150);
+  check(M.song.tracks.at(-1).name === 'NEW' && notes() === had + 1 && inEngine() === notes(), 'nor does it take a new track away');
+  had = notes();
+  strike(7); const other = M.recorded(); at = { song: 2, look: 1 }; await other;
+  check(notes() === had, 'for another document it is nothing');
+  M.stop(); M.transport.rec = false;
   M.standing = M.onEngineSong = undefined;
 }
 const files = Object.keys(M.files);

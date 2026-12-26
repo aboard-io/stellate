@@ -21,7 +21,7 @@ function build(M) {
   const str = (max, def = '') => ({ t: 'str', max, def });
   /** @type {(list: any[], def?: any) => EnumNode} */
   const oneOf = (list, def) => ({ t: 'enum', list, def: def === undefined ? list[0] : def });
-  /** @type {(fields: Record<string, SchemaNode>, o?: { req?: string[]; open?: boolean }) => ObjNode} */
+  /** @type {(fields: Record<string, SchemaNode>, o?: { req?: string[]; open?: boolean; each?: SchemaNode }) => ObjNode} */
   const obj = (fields, o = {}) => Object.assign({ t: /** @type {const} */ ('obj'), fields }, o);
   /** @type {(item: SchemaNode, min: number, max: number, o?: Record<string, any>) => ArrNode} */
   const arr = (item, min, max, o = {}) => Object.assign({ t: /** @type {const} */ ('arr'), item, min, max }, o);
@@ -213,6 +213,7 @@ function build(M) {
     subs: arr(S.sub, 0, 8), padSteps: arr(int(0, 256, 0), 0, 16), hand: arr(obj({ at: far, notes: arr({ ...S.note, req: ['n'] }, 0, 4096), lanes: obj({}, { open: true }) }, { req: ['at'] }), 0, 65536) }, { req: ['len', 'notes'] });
   // made: a clip that came from another track put it here (cells.js)
   S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256), made: bit(0), id: int(1, 1e9, 1), spare: bit(0), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js)
+  { const f = S.pattern.fields, own = /** @type {Record<string, SchemaNode>} */ ({}); for (const k of ['notes', 'mangles', 'lanes', 'subs', 'padSteps', 'spans', 'srcs']) own[k] = f[k]; f.units = obj({}, { open: true, each: obj(own) }); } // (the beats of the machines in the track's rack, by id: os/core/rack-tracks.js)
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
   // (lyric: a chant's, a word a note across the whole form, runs to 430 characters (ORGANUM, seed 8735); at 400 the
@@ -247,6 +248,7 @@ function build(M) {
     vecOn: bit(0), vecX: num(0, 100, 50), vecY: num(0, 100, 50), vecOrbit: int(0, 3, 0),
     // a studio as this track's instrument (docs/STUDIO-INSTRUMENTS.md): which, its version, its name, what plays it, all it is
     host: nul(obj({ id: str(16, ''), v: int(1, 999, 1), name: str(24, ''), notes: oneOf(['KEYS', 'OWN'], 'KEYS') }, { open: true })),
+    units: obj({}, { open: true, each: obj({}) }), // the machines in its rack that have a beat of their own (os/core/rack-tracks.js); so has each pattern
     mic: nul(obj({ name: str(40, ''), near: num(0, 30, 0) })), // the microphone chosen for it (ui/presets/mics.json): its console's when there is none
     mixWas: nul(obj({}, { open: true })), // what the song's console set here and what was there before it (ui/consoles.js). The engine is not sent it
     kindWas: nul(obj({}, { open: true })), // the sound it last had of each kind it is not on now, by kind (ui/sound-kinds.js). The engine is not sent it
@@ -276,6 +278,7 @@ function build(M) {
       state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
     }, { open: true }), 0, 4),
   }, { req: ['name', 'mode', 'patterns'] });
+  { const f = S.track.fields, u = /** @type {any} */ (f.units).each.fields; for (const k of ['mode', 'patch', 'kit', 'sounds', 'shuffle', 'groove', 'human', 'dynamics', 'padMute', 'padSolo', 'div', 'lyric']) u[k] = f[k]; }
   // ---- the MXA-88 desk (section 35): a GROUP bus, a strip of its own: inserts, EQ, level, pan, sends, mute, solo
   S.group = obj({ name: str(16, 'GROUP'), level: num(0, 100, 80), vca: num(0, 200, 100), pan: num(-100, 100, 0), out: int(0, M.MAX_GROUPS || 4, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 3, maxFx), sendPre: arr(bit(0), 3, maxFx),
     mute: bit(0), solo: bit(0), inserts: arr(insert, 0, 3), eq: eqS }, { req: ['name'] });
@@ -487,7 +490,7 @@ function build(M) {
     for (const k of path) {
       if (!n) return null;
       if (n.t === 'or') n = n.alts.find(a => a.t === 'obj' || a.t === 'arr') || n.alts[0];
-      if (n.t === 'obj') n = n.fields[k] || any(); // (a field the schema does not name: anything)
+      if (n.t === 'obj') n = n.fields[k] || n.each || any(); // (a field the schema does not name: what each is, or anything)
       else if (n.t === 'arr') n = n.item;
       else if (n.t === 'any') return any();
       else return null;
@@ -523,6 +526,7 @@ function build(M) {
       if (typeof v !== 'object' || Array.isArray(v)) { errs.push(path.join('.') + ': not an object'); return errs; }
       for (const k of n.req || []) if (v[k] === undefined) errs.push(path.concat(k).join('.') + ': missing');
       for (const [k, f] of Object.entries(n.fields)) S.check(f, v[k], path.concat(k), errs);
+      if (n.each) for (const k in v) if (!n.fields[k]) S.check(n.each, v[k], path.concat(k), errs);
       return errs;
     }
     if (n.t === 'arr') {

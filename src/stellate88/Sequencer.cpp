@@ -170,6 +170,7 @@ void Engine::loopScene(bool on) {
 void Engine::queuePattern(int t, int p) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
     const Song& S = cur->song;
+    if (anyLent) for (int u = 0; u < S.nTracks; ++u) if (S.tracks[size_t(u)].joins == t) queuePattern(u, p); // (what stands in its rack goes with it)
     TrackRt& rt = trk[size_t(t)];
     p = std::clamp(p, 0, int(S.tracks[size_t(t)].patterns.size()) - 1);
     if (!playing) { rt.cur = p; rt.silent = false; rt.queued = -1; rt.barDirty = true; return; }

@@ -5,7 +5,7 @@
 //
 //   C.define(unit, spec)    a panel. {w, h, body(kit): what the case is, controls: [...], line or drums: its steps, print(kit)}
 //     a control is {k: the unit's input, x, y its middle, as: 'knob' (or 'paddle', 'press', 'lamp', 'switch', 'slider', 'fader', 'across'), r, model, cap, label, nums, w, h}
-//   C.html(face, o), C.bind(el, faces, track)   FACE is {spec, unit, name, module}; which a rack has is ui/rack-whole.js's to say
+//   C.html(face, o), C.bind(el, faces, track)   FACE is {spec, unit, name, module, place: a drum machine's, ui/kit/classic-drums.js}; which a rack has is ui/rack-whole.js's to say
 (function (root) {
 'use strict';
 const PT = () => root.S88Parts, HW = () => root.S88HwControls, LN = () => root.S88ClassicLine, T = () => root.S88Type, defs = {};
@@ -72,7 +72,7 @@ const held = new Set(); // (the wheels under a finger)
 function wheels(box, track) {
   const H = () => root.S88Hosts, put = (el, v, done) => {
     const lo = +el.dataset.min, hi = +el.dataset.max; v = Math.max(lo, Math.min(hi, v)); turnWheel(el, v);
-    root.S88C.exec('track.knob', { t: track, key: el.dataset.clWheel, value: v }, { label: el.getAttribute('aria-label'), merge: 'wheel ' + track + ' ' + el.dataset.clWheel, ...(el.dataset.back ? { history: false } : {}) }); void done; };
+    root.S88C.exec('track.knob', { t: track, key: el.dataset.clWheel, value: v }, { label: el.getAttribute('aria-label'), merge: 'wheel ' + track + ' ' + el.dataset.clWheel, ...(el.dataset.back ? { history: false, trial: true } : {}) }); void done; };
   box.querySelectorAll('[data-cl-wheel]').forEach(el => {
     const mid = () => (+el.dataset.min + +el.dataset.max) / 2, now = () => +el.getAttribute('aria-valuenow'), span = +el.dataset.max - +el.dataset.min;
     root.S88Hold.over(el, ev => {
@@ -121,16 +121,16 @@ function transport(box) {
 const html = (face, o) => root.S88Type.use(face.spec.face, () => drawn(face, o));
 function drawn(face, o) {
   const read = (el, v) => { const k = face.module.knobs.find(x => x.node === el.dataset.rkNode && x.param === el.dataset.rkParam); return k ? o.reading(v, o.dial(k)) : null; }; reads.set(face.name, read);
-  const s = face.spec, lane = s.drums ? root.S88ClassicDrums.lane({ ...s.drums, track: o.track, machine: o.machine }) : s.line ? LN().lane({ ...s.line, track: o.track }) : '', print = (s.print ? s.print(kit, face) : '') + (s.run || []).map(q => kit.word(q.label, q.x + 29, q.y + 50)).join('') + (s.controls || []).filter(c => UNDER[c.as] && c.label && !c.leaf).map(c => { const t = kit.word(c.label, c.x, c.y + UNDER[c.as], c.as === 'lamp' ? { size: 4.6 } : {}), b = bandOf(s, c); return b ? `<g style="--pt-ink:${b[4]}">${t}</g>` : t; }).join('');
+  const s = face.spec, lane = s.drums ? root.S88ClassicDrums.lane({ ...s.drums, ...o.place }) : s.line ? LN().lane({ ...s.line, track: o.track }) : '', print = (s.print ? s.print(kit, face) : '') + (s.run || []).map(q => kit.word(q.label, q.x + 29, q.y + 50)).join('') + (s.controls || []).filter(c => UNDER[c.as] && c.label && !c.leaf).map(c => { const t = kit.word(c.label, c.x, c.y + UNDER[c.as], c.as === 'lamp' ? { size: 4.6 } : {}), b = bandOf(s, c); return b ? `<g style="--pt-ink:${b[4]}">${t}</g>` : t; }).join('');
   return `<section class="cl-face cl-${face.unit}" data-cl-now="${esc(o.rack || '')}" data-rk-module="${esc(face.name)}" aria-label="${esc(face.name)}" data-face="${s.face || 'guide'}" style="width:${s.w}px;height:${s.h}px;--pt-pen:${s.pen || root.S88Type.pen(s.face)}px;${s.ink ? `--pt-ink:${s.ink};` : ''}${s.laneInk ? `--lane-ink:${s.laneInk};` : ''}">${s.body(kit, face)}${kit.ink(print)}${s.controls.map(c => (c.leaf ? `<div class="cl-leaf" data-cl-leaf="${c.leaf}" hidden>${control(face, c, o)}${c.word || UNDER[c.as] && c.label ? kit.ink(kit.word(c.word || c.label, c.x, c.y + (UNDER[c.as] || (c.h || 92) / 2 + 9), {}), (bandOf(s, c) || [])[4]) : ''}</div>` : control(face, c, o))).join('')}${(s.voices || []).map(voice).join('')}${s.jacks ? jacks(face, o) : ''}${s.led ? led(s.led) : ''}${s.programs ? programs(s.programs, o) : ''}${(s.run || []).map(run).join('')}${(s.wheels || []).map(w => wheel(face, w, o)).join('')}${s.over ? s.over(kit, face, o) : ''}${s.keys ? keyboard(s.keys) : ''}${lane}</section>`;
 }
 /** the knobs a lane, a controller or an undo has moved, brought to where they are */
-function followed(box, track) {
-  const S = root.S88, drums = S.song.tracks[track].mode === 3, of = tr => tr && (drums ? tr.kit : tr.patch.rack), rack = () => { const at = root.S88Hosts.at && root.S88Hosts.at(S.song, track); return at && S.song.micro && S.song.micro[at.design]; }, more = tr => (drums ? [tr.shuffle, S.song.bpm, tr.patterns[tr.cur || 0]] : [rack()]); let seen = of(S.song.tracks[track]), also = more(S.song.tracks[track]);
+function followed(box, track, place) {
+  const S = root.S88, DR = root.S88ClassicDrums, drums = !!place, mine = () => (place ? DR.trackOf(place) : S.song.tracks[track]), of = tr => tr && (drums ? tr.kit : tr.patch.rack), rack = () => { const at = root.S88Hosts.at && root.S88Hosts.at(S.song, track); return at && S.song.micro && S.song.micro[at.design]; }, more = tr => (drums ? [tr.shuffle, S.song.bpm, tr.patterns[tr.cur || 0]] : [rack()]); let seen = of(mine()), also = more(mine());
   const at = new Map([...box.querySelectorAll('[data-rk-node][data-rk-param]')].map(el => [el.dataset.rkNode + '|' + el.dataset.rkParam, el]));
   return () => {
-    const tr = S.song.tracks[track], now = of(tr); if (!now) return; const rest = more(tr); if (now === seen && rest.every((x, i) => x === also[i])) return; seen = now; also = rest;
-    for (const p of root.S88Hosts.params(S.song, track)) { const w = box.querySelector(`[data-cl-wheel="${p.key}"]`); if (w) { if (!w.classList.contains('is-dragging')) turnWheel(w, p.value); continue; } if (box.querySelector(`[data-cl-pick="${p.key}"]`)) { showPicked(box, p.key, p.value); continue; } const el = at.get((drums ? p.module : p.node) + '|' + (drums ? p.label : p.param)); if (el && !drums && +el.getAttribute('aria-valuenow') === p.value) continue; if (el && el.dataset.hwMin != null && !el.classList.contains('is-dragging')) HW().updateKnobElement(el, p.value, read(el, p.value)); }
+    const tr = mine(), now = of(tr); if (!now) return; const rest = more(tr); if (now === seen && rest.every((x, i) => x === also[i])) return; seen = now; also = rest;
+    for (const p of drums ? DR.params(place) : root.S88Hosts.params(S.song, track)) { const w = box.querySelector(`[data-cl-wheel="${p.key}"]`); if (w) { if (!w.classList.contains('is-dragging')) turnWheel(w, p.value); continue; } if (box.querySelector(`[data-cl-pick="${p.key}"]`)) { showPicked(box, p.key, p.value); continue; } const el = at.get((drums ? p.module : p.node) + '|' + (drums ? p.label : p.param)); if (el && !drums && +el.getAttribute('aria-valuenow') === p.value) continue; if (el && el.dataset.hwMin != null && !el.classList.contains('is-dragging')) HW().updateKnobElement(el, p.value, read(el, p.value)); }
   };
 }
 let on = [], frame = 0; const reads = new Map(), read = (el, v) => { const box = el.closest('.cl-face'), one = box && reads.get(box.dataset.rkModule); return one ? one(el, v) : null; };
@@ -139,9 +139,9 @@ root.document?.addEventListener('visibilitychange', () => {
   if (root.document.hidden) pause();
 });
 /** the panels in EL, all of them: FACES, on TRACK */
-function bind(el, faces, track, machine) {
+function bind(el, faces, track) {
   pause(); root.cancelAnimationFrame(frame);
-  on = [].concat(faces).flatMap(face => { const box = el.querySelector(`.cl-face[data-rk-module="${root.CSS.escape(face.name)}"]`); return box ? [one(box, face, track, machine)] : []; });
+  on = [].concat(faces).flatMap(face => { const box = el.querySelector(`.cl-face[data-rk-module="${root.CSS.escape(face.name)}"]`); return box ? [one(box, face, track)] : []; });
   if (!on.length) return;
   const run = () => {
     on = on.filter(q => { if (!q.box.isConnected && q.pause) q.pause(); return q.box.isConnected; }); if (!on.length) return;
@@ -150,15 +150,14 @@ function bind(el, faces, track, machine) {
   };
   run();
 }
-function one(box, face, track, machine) {
+function one(box, face, track) {
   let live = null, pause = null;
-  const knobs = followed(box, track); live = knobs;
+  const knobs = followed(box, track, face.place); live = knobs;
   if (face.spec.line) { const o = { ...face.spec.line, track }; LN().bind(box, o); live = () => { knobs(); LN().tick(box, o); }; }
   wheels(box, track); if (face.spec.programs) programmer(box, face.name, box.dataset.clNow, face.spec.programs);
   if (face.spec.tick) { const before = live, see = face.spec.tick(box, track, face); pause = see.pause; live = () => { before(); see(); }; }
   if (face.spec.drums) {
-    const D = root.S88ClassicDrums, o = { ...face.spec.drums, track, machine }, H = root.S88Hosts; D.bind(box, o); D.voices(box); const go = transport(box); live = () => { knobs(); D.tick(box, o); go(); };
-    HW().bindControls(box, (k, v) => { const key = k.dataset.rkNode + '.' + k.dataset.rkParam; root.S88C.exec('track.knob', { t: track, key, value: v }, { label: key.replace('.', ' '), merge: 'drums ' + track + ' ' + key }); return read(k, v); });
+    const D = root.S88ClassicDrums, o = { ...face.spec.drums, ...face.place }; D.bind(box, o); D.voices(box, o); const go = transport(box); live = () => { knobs(); D.tick(box, o); go(); };
     box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-voice]'); if (b) o.pick(+b.dataset.clVoice); });
   }
   PT().show(box);
