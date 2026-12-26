@@ -3,8 +3,10 @@
 // pattern, in the piano roll a moment later, and the other way round.
 //
 //   R.read(pattern, voices)            for each voice, its steps: null, or {a: accent, r: how often it is struck, was: the note}
-//   R.lane(o), R.bind(el, o), R.tick   drawn, and their hands
-//   R.mount(el, track, o)              the whole machine, for the instrument window
+//   R.lane(o), R.bind(el, o), R.tick   drawn, and their hands. O says which machine: { track, unit, name, machine }. UNIT is its id
+//                                      in the rack on that track (ui/os/core/rack-tracks.js), so two of a kind in one rack
+//                                      are two: each has its beat, its kit, and its voice, page and accents in hand
+//   R.run(o, id, args), R.face(o)      a command done to that one, and what CL.html is given of it
 (function (root) {
 'use strict';
 const PT = () => root.S88Parts, HW = () => root.S88HwControls, M = () => root.S88, H = () => root.S88Hosts, DM = () => root.S88DrumMachines, CL = () => root.S88Classics;
@@ -18,15 +20,20 @@ function read(pat, voices) {
 }
 const accented = (pat, s) => { const here = pat.notes.filter(q => q.s === s); return here.length > 0 && here.every(q => q.a); };
 // ======================================================================= the steps, drawn
-/** what is set on a panel and is no part of the song: the voice in hand, the page, accents on steps with nothing on them yet */
-const state = { voice: 0, page: 0, wait: new Set(), seen: null, drawn: '' };
-const pattern = t => { const tr = M().song.tracks[t], p = clamp(tr.cur || 0, 0, tr.patterns.length - 1); return { tr, p, pat: tr.patterns[p] }; };
-/** a command on the pattern shown here */
-const exec = (t, id, args, how) => root.S88C.exec(id, args, { ...how, at: { track: t, pattern: pattern(t).p } });
+/** what is set on a panel and is no part of the song: the voice in hand, the page, accents on steps with nothing on them yet. Each machine's own */
+const states = new Map(), stateOf = o => { const k = o.track + '|' + (o.unit || ''); let q = states.get(k); if (!q) states.set(k, q = { voice: 0, page: 0, wait: new Set(), seen: null, drawn: '' }); return q; };
+const RT = () => root.S88RackTracks, inner = o => !!o.unit && !o.tr && o.unit !== RT().front(M().song, o.track);
+/** the machine's own track, as it is anywhere */
+const trackOf = o => o.tr || (o.unit ? RT().seen(M().song, o.track, o.unit) : M().song).tracks[o.track];
+const pattern = o => { const tr = trackOf(o), p = clamp(tr.cur || 0, 0, tr.patterns.length - 1); return { tr, p, pat: tr.patterns[p] }; };
+/** the same beat, whatever else of the track has changed */
+const still = (a, b) => a === b || !!a && !!b && a.notes === b.notes && a.len === b.len && a.name === b.name;
+/** a command on the machine, and on the pattern shown here. Which pattern plays, and how long it is, is everybody's in the rack */
+const run = (o, id, args, how) => { const at = { at: { track: o.track, pattern: pattern(o).p } }; return inner(o) && !/^pattern\./.test(id) ? root.S88C.exec('rack.inside', { name: o.name, run: id, args }, { ...how, ...at }) : root.S88C.exec(id, args, { ...how, ...at }); };
 const word = (t, x, y, o = {}) => root.S88ClassicLine.word(t, x, y, o), button = o => root.S88ClassicLine.button(o);
 /** o: {track, machine, order (the voices as the panel has them), x, y, left, col, row, colours: [four], ink: {on, accent, off, beat}, caps: {on, off}, shape} */
 function lane(o) {
-  const { tr, p, pat } = pattern(o.track), V = o.machine.voices, n = M().padsOf(tr), all = read(pat, n), pages = Math.ceil(pat.len / PER), ink = [], out = [], over = [], glass = []; state.page = clamp(state.page, 0, pages - 1); if (state.voice >= V.length) state.voice = 0;
+  const state = stateOf(o), { tr, p, pat } = pattern(o), V = o.machine.voices, n = M().padsOf(tr), all = read(pat, n), pages = Math.ceil(pat.len / PER), ink = [], out = [], over = [], glass = []; state.page = clamp(state.page, 0, pages - 1); if (state.voice >= V.length) state.voice = 0;
   const from = state.page * PER, col = o.col, L = o.left, row = o.row, order = o.order, wT = 14, wH = order.length * row + 6, yL = wT + wH + 12, yS = yL + 16;
   // the window: every voice of these sixteen steps
   let marks = '';
@@ -61,45 +68,45 @@ function lane(o) {
   return `<div class="cl-lane cl-drums" style="left:${o.x}px;top:${o.y}px;width:${L + PER * col + 10}px;height:${yS + 62}px;${lit}" role="group" aria-label="The pattern's steps">${out.join('')}<svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg><svg class="pt-ink cl-glass" aria-hidden="true">${glass.join('')}</svg>${over.length ? `<svg class="pt-ink cl-over" aria-hidden="true">${over.join('')}</svg>` : ''}</div>`;
 }
 const playing = () => !!(M().status && M().status.transport && M().status.transport.playing);
-const strike = (t, k, vel = 100) => { if (M().start) M().start(); const n = KEY + k; M().noteOn(t, n, vel); setTimeout(() => M().noteOff(t, n), 60); };
+const strike = (o, k, vel = 100) => { if (M().start) M().start(); const n = KEY + k, t = o.track, own = f => (inner(o) ? RT().aim(t, o.unit, f) : f()); own(() => M().noteOn(t, n, vel)); setTimeout(() => own(() => M().noteOff(t, n)), 60); };
 
 function bind(el, o) {
-  const box = el.querySelector('.cl-lane'); if (!box) return; const t = o.track, map = box.querySelector('[data-cl-map]');
-  const redraw = () => root.S88Type.at(box, again), again = () => { const a = document.activeElement, keep = a && box.contains(a) ? [...a.attributes].find(x => /^data-cl-/.test(x.name)) : null, n = document.createElement('div'); state.seen = pattern(t).pat; n.innerHTML = lane(o); el.querySelector('.cl-lane').replaceWith(n.firstChild); bind(el, o); voices(el);
+  const box = el.querySelector('.cl-lane'); if (!box) return; const state = stateOf(o), map = box.querySelector('[data-cl-map]');
+  const redraw = () => root.S88Type.at(box, again), again = () => { const a = document.activeElement, keep = a && box.contains(a) ? [...a.attributes].find(x => /^data-cl-/.test(x.name)) : null, n = document.createElement('div'); state.seen = pattern(o).pat; n.innerHTML = lane(o); el.querySelector('.cl-lane').replaceWith(n.firstChild); bind(el, o); voices(el, o);
     if (keep) { const b = el.querySelector(`.cl-lane [${keep.name}="${CSS.escape(keep.value)}"]`); if (b) b.focus({ preventScroll: true }); } };
-  o.redraw = redraw; state.seen = pattern(t).pat;
+  o.redraw = redraw; state.seen = pattern(o).pat;
   const set = (k, s, on, merge) => {
-    const { tr, pat } = pattern(t);
-    if (k === ACCENT) { if (on) state.wait.add(s); else state.wait.delete(s); if (pat.notes.some(q => q.s === s)) { state.wait.delete(s); exec(t, 'drum.accentStep', { s, on }, { label: 'ACCENT', merge }); } return; }
-    const more = state.wait.has(s) ? { a: 1 } : {}; if (on) state.wait.delete(s); if (state.flam && on) more.f = DM().flamOf(tr); if (on && !more.a && accented(pat, s)) more.a = 1; exec(t, 'drum.hit', { pad: k, s, on, ...more }, { label: o.machine.voices[k][0], merge }); if (on && !playing()) strike(t, k, more.a ? 120 : 96);
+    const { tr, pat } = pattern(o);
+    if (k === ACCENT) { if (on) state.wait.add(s); else state.wait.delete(s); if (pat.notes.some(q => q.s === s)) { state.wait.delete(s); run(o, 'drum.accentStep', { s, on }, { label: 'ACCENT', merge }); } return; }
+    const more = state.wait.has(s) ? { a: 1 } : {}; if (on) state.wait.delete(s); if (state.flam && on) more.f = DM().flamOf(tr); if (on && !more.a && accented(pat, s)) more.a = 1; run(o, 'drum.hit', { pad: k, s, on, ...more }, { label: o.machine.voices[k][0], merge }); if (on && !playing()) strike(o, k, more.a ? 120 : 96);
   };
-  const isOn = (k, s) => { const { tr, pat } = pattern(t); return k === ACCENT ? accented(pat, s) || state.wait.has(s) : (x => !!x && (!state.flam || !!x.was.f))(read(pat, M().padsOf(tr))[k][s]); }; // (with FLAM in hand a step is on when it is a flam)
+  const isOn = (k, s) => { const { tr, pat } = pattern(o); return k === ACCENT ? accented(pat, s) || state.wait.has(s) : (x => !!x && (!state.flam || !!x.was.f))(read(pat, M().padsOf(tr))[k][s]); }; // (with FLAM in hand a step is on when it is a flam)
   // a press turns a step; drawn across, the others are made as the first was. All one step back
-  let drag = null; const paint = (k, s) => { if (!drag || drag.done.has(k + ':' + s) || s >= pattern(t).pat.len) return; drag.done.add(k + ':' + s); if (isOn(k, s) !== drag.on) set(k, s, drag.on, drag.merge); };
+  let drag = null; const paint = (k, s) => { if (!drag || drag.done.has(k + ':' + s) || s >= pattern(o).pat.len) return; drag.done.add(k + ':' + s); if (isOn(k, s) !== drag.on) set(k, s, drag.on, drag.merge); };
   const cell = ev => { const r = map.getBoundingClientRect(), k = r.width / parseFloat(map.style.width), x = (ev.clientX - r.left) / k - o.left, y = (ev.clientY - r.top) / k - 17, c = Math.floor(x / o.col), v = Math.floor(y / o.row); return v < 0 || v >= o.order.length ? null : { k: o.order[v], s: c >= 0 && c < PER ? state.page * PER + c : -1 }; };
   const begin = (ev, k, s, where) => {
-    if (ev.button) return; ev.preventDefault(); drag = { on: !isOn(k, s), done: new Set(), merge: 'drums ' + t + ' ' + Date.now() }; paint(k, s);
+    if (ev.button) return; ev.preventDefault(); drag = { on: !isOn(k, s), done: new Set(), merge: 'drums ' + o.track + ' ' + (o.unit || '') + ' ' + Date.now() }; paint(k, s);
     const move = e => { const at = where(e); if (at) paint(at.k, at.s); }, up = () => { for (const [n, f] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) document.removeEventListener(n, f); drag = null; redraw(); };
     document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
   };
   box.addEventListener('pointerdown', ev => {
     const b = ev.target.closest('[data-cl-step]');
     if (b && !b.disabled) { b.focus({ preventScroll: true }); if (ev.altKey) { ev.preventDefault(); one(+b.dataset.clStep); return; } begin(ev, state.voice, +b.dataset.clStep, e => { const q = document.elementFromPoint(e.clientX, e.clientY), d = q && q.closest('[data-cl-step]'); return d && { k: state.voice, s: +d.dataset.clStep }; }); return; }
-    if (map.contains(ev.target)) { const at = cell(ev); if (!at) return; if (at.s < 0 || at.s >= pattern(t).pat.len) { pick(at.k); return; } state.voice = at.k; begin(ev, at.k, at.s, e => { const q = cell(e); return q && q.s >= 0 ? q : null; }); }
+    if (map.contains(ev.target)) { const at = cell(ev); if (!at) return; if (at.s < 0 || at.s >= pattern(o).pat.len) { pick(at.k); return; } state.voice = at.k; begin(ev, at.k, at.s, e => { const q = cell(e); return q && q.s >= 0 ? q : null; }); }
   });
   /** one voice's step accented by itself */
-  const one = s => { const { tr, pat } = pattern(t), k = state.voice, now = k !== ACCENT && read(pat, M().padsOf(tr))[k][s]; if (!now) return; exec(t, 'drum.accent', { pad: k, s }, { label: 'ACCENT' }); redraw(); };
-  const pick = o.pick = k => { state.voice = k; if (k !== ACCENT && !playing()) strike(t, k); redraw(); };
+  const one = s => { const { tr, pat } = pattern(o), k = state.voice, now = k !== ACCENT && read(pat, M().padsOf(tr))[k][s]; if (!now) return; run(o, 'drum.accent', { pad: k, s }, { label: 'ACCENT' }); redraw(); };
+  const pick = o.pick = k => { state.voice = k; if (k !== ACCENT && !playing()) strike(o, k); redraw(); };
   box.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.clStep != null) { if (ev.detail === 0) { const s = +d.clStep; set(state.voice, s, !isOn(state.voice, s)); redraw(); } return; }
-    const { tr, p, pat } = pattern(t), go = i => { exec(t, 'pattern.launch', { i }); state.page = 0; };
+    const { tr, p, pat } = pattern(o), go = i => { run(o, 'pattern.launch', { i }); state.page = 0; };
     switch (d.clDo) {
       case 'pat-': go(p - 1); break; case 'pat+': go(p + 1); break;
-      case 'new': { const n = tr.patterns.length; if (exec(t, 'pattern.new', {}) !== false) go(n); break; }
-      case 'len': exec(t, 'pattern.len', { value: LENGTHS.find(n => n > pat.len) || LENGTHS[0] }); break;
+      case 'new': { const n = tr.patterns.length; if (run(o, 'pattern.new', {}) !== false) go(n); break; }
+      case 'len': run(o, 'pattern.len', { value: LENGTHS.find(n => n > pat.len) || LENGTHS[0] }); break;
       case 'page': state.page = (state.page + 1) % Math.ceil(pat.len / PER); break;
       case 'flam': state.flam = !state.flam; break;
-      case 'clear': { state.wait.clear(); const k = state.voice; if (k !== ACCENT) exec(t, 'drum.clear', { pad: k }, { label: 'CLEAR' }); else if (pat.notes.length) exec(t, 'notes.set', { to: pat.notes.map((_, i) => [i, { a: 0 }]) }, { label: 'CLEAR' }); break; }
+      case 'clear': { state.wait.clear(); const k = state.voice; if (k !== ACCENT) run(o, 'drum.clear', { pad: k }, { label: 'CLEAR' }); else if (pat.notes.length) run(o, 'notes.set', { to: pat.notes.map((_, i) => [i, { a: 0 }]) }, { label: 'CLEAR' }); break; }
       default: return;
     }
     redraw();
@@ -112,31 +119,22 @@ function bind(el, o) {
   }, true);
 }
 /** which voice is in hand, on its button */
-const voices = el => el.querySelectorAll('[data-cl-voice]').forEach(b => { const on = +b.dataset.clVoice === state.voice; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+const voices = (el, o) => el.querySelectorAll('[data-cl-voice]').forEach(b => { const on = +b.dataset.clVoice === stateOf(o).voice; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
 function tick(el, o) {
-  const t = o.track, tr = M().song.tracks[t], m = tr && DM().of(tr); if (!m || m.id !== o.machine.id) return; /* (another machine's kit is on the track, and its face is on its way) */ const { pat } = pattern(t), at = playing() && M().playSteps ? Math.floor(M().playSteps[t]) : -1, step = at >= 0 ? at % pat.len : -1;
-  if (pat !== state.seen && !document.querySelector('.cl-drums:active')) { state.seen = pat; o.redraw(); }
+  const state = stateOf(o), { tr, pat } = pattern(o), m = DM().of(tr); if (!m || m.id !== o.machine.id) return; /* (another machine's kit is on the track, and its face is on its way) */
+  const own = inner(o) ? RT().where(o.track, o.unit) : -1, lane = own >= 0 ? own : o.track, at = playing() && M().playSteps ? /* (one with no cord out goes round with its rack, unheard) */ Math.floor(M().playSteps[lane]) : -1, step = at >= 0 ? at % pat.len : -1;
+  if (!still(pat, state.seen) && !el.querySelector('.cl-drums:active')) { state.seen = pat; o.redraw(); }
   if (step >= 0 && Math.floor(step / PER) !== state.page && !el.querySelector('.cl-lane').contains(document.activeElement) && !el.querySelector('.cl-drums:active')) { state.page = Math.floor(step / PER); o.redraw(); }
   const box = el.querySelector('.cl-lane'); if (o.lit === step && o.box === box) return; o.lit = step; o.box = box; const head = box.querySelector('[data-cl-head]'), c = step - state.page * PER;
   head.setAttribute('visibility', step >= 0 && c >= 0 && c < PER ? 'visible' : 'hidden'); head.setAttribute('x', o.left + c * o.col);
   box.querySelectorAll('[data-cl-lamp]').forEach(l => { const on = (l.dataset.on === '1') !== (Number(l.dataset.clLamp) === step); l.classList.toggle('is-lit', on); l.style.setProperty('--v', on ? 0.8 : 0); }); // (the step that plays turns its lamp over)
 }
 
-// ======================================================================= the machine, in the instrument window
-let page = null; const SAYS = { 'TIME.SHUFFLE': v => Math.round(50 + v * 2.5) + '%', 'TIME.FLAM': v => Math.round(10 + v * 2.8) + ' ms' };
-/** what is given back lets go of all that is heard outside of EL: for when EL is thrown away */
-function mount(el, track) {
-  const m = DM().of(M().song.tracks[track]); if (!m) return () => {}; const W = { el, track, id: m.id, k: 1, fit: true }; page = W; if (!state.at || state.at !== track) { state.at = track; state.voice = 0; state.page = 0; } state.wait.clear();
-  el.innerHTML = '<div class="rk-page"><div class="rk-view"><div class="rk-size"><div class="rk-case is-classic"></div></div></div></div>';
-  const view = el.querySelector('.rk-view'), size = el.querySelector('.rk-size'), box = el.querySelector('.rk-case'), face = { spec: CL().defs[m.id], unit: m.id, name: m.name, module: { knobs: H().params(M().song, track).map(p => ({ name: p.module + ' ' + p.label, node: p.module, param: p.label, value: p.value, p })) } };
-  box.innerHTML = CL().html(face, { dial: k => ({ min: k.p.min, max: k.p.max, scale: 1, step: 0.1, unit: '', key: k.p.key }), reading: (v, q) => (SAYS[q.key] ? SAYS[q.key](v) : (Math.round(v * 10) / 10).toFixed(1)), track, machine: m }); CL().bind(box, face, track, m);
-  const scale = k => { W.k = k; box.style.transform = `scale(${k})`; PT().near(box, k * root.devicePixelRatio > PT().LO); size.style.width = box.offsetWidth * k + 'px'; size.style.height = box.offsetHeight * k + 'px'; };
-  const fit = () => { W.fit = true; const w = box.offsetWidth, h = box.offsetHeight; scale(view.clientWidth < 600 ? clamp((view.clientHeight - 16) / h, 0.6, 1.2) : clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), 0.6, 1.8)); };
-  const zoom = root.S88Zoom?.bind(el, { view: () => view, box: () => box, scale: () => W.k, size: k => { W.fit = false; scale(clamp(k, 0.3, 4)); }, step: way => { W.fit = false; scale(clamp(W.k * (way > 0 ? 1.2 : 1 / 1.2), 0.3, 4)); }, all: fit, busy: () => false, min: 0.3, max: 4 });
-  const sees = new ResizeObserver(() => { if (W.fit && box.isConnected) fit(); });
-  sees.observe(view);
-  fit();
-  return () => { zoom?.stop(); sees.disconnect(); };
-}
-root.S88ClassicDrums = { read, accented, lane, bind, tick, voices, mount, state, ACCENT };
+// ======================================================================= what CL.html is given of a machine: its knobs, and what they say
+const SAYS = { 'TIME.SHUFFLE': v => Math.round(50 + v * 2.5) + '%', 'TIME.FLAM': v => Math.round(10 + v * 2.8) + ' ms' };
+const params = o => DM().params(trackOf(o)), knobs = o => params(o).map(p => ({ name: p.module + ' ' + p.label, node: p.module, param: p.label, value: p.value, p }));
+const shown = { dial: k => ({ min: k.p.min, max: k.p.max, scale: 1, step: 0.1, unit: '', key: k.p.key }), reading: (v, q) => (SAYS[q.key] ? SAYS[q.key](v) : (Math.round(v * 10) / 10).toFixed(1)) };
+/** a knob of it turned: O the machine's place */
+const turn = (o, key, value) => run(o, 'track.knob', { t: o.track, key, value }, { label: key.replace('.', ' '), merge: 'drums ' + o.track + ' ' + (o.unit || '') + ' ' + key });
+root.S88ClassicDrums = { read, accented, lane, bind, tick, voices, stateOf, trackOf, params, knobs, shown, turn, run, ACCENT };
 })(typeof window !== 'undefined' ? window : globalThis);

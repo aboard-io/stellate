@@ -15,7 +15,7 @@ const clone = x => JSON.parse(JSON.stringify(x));
 const song = () => M() && M().song;
 const NEW_TRACK = '+';
 /** the rack file a module of SYS stands for, or '' */
-const rackOfRoom = (id, path) => (/^spl\/racks\/(.+)\.spl$/.exec(path) || [])[1] || '';
+const rackOfRoom = (id, path) => (/^(?:spl\/racks\/(.+)\.spl|rack:(.+))$/.exec(path) || []).slice(1).find(Boolean) || '';
 
 const state = {
   data: null,      // racks.json
@@ -368,11 +368,23 @@ function unitMenu(x) {
   const items = WH().menu(x).map(q => (q.choices
     ? `<label class="rkb-lbl"><span class="rkb-word">${esc(msg(q.say))}</span><select class="pl-pick" data-rk-unit="${esc(q.key)}" aria-label="${esc(x.name + ' ' + msg(q.say))}">${q.choices.map(([v, name]) => opt(v, nice(name), v === q.value)).join('')}</select></label>`
     : `<button type="button" class="pl-b" data-rk-unit="${esc(q.key)}" ${q.run ? `data-rk-run="${esc(q.run)}"` : `value="${esc(q.set)}"`}>${esc(msg(q.say))}</button>`));
+  if (x.whole.machine) items.push(...machineMenu(x));
   return items.join('') + (x.node.inner ? `<button type="button" class="pl-b" data-rk-act="apart" title="${esc(msg('rack-whole-apart-tip'))}">${esc(msg('rack-whole-apart'))}</button>` : '');
 }
+/** a drum machine's: its kits, and who the keys play (ui/os/core/rack-tracks.js) */
+function machineMenu(x) {
+  const q = state.wholes.find(w => w.name === x.name), DM = root.S88DrumMachines; if (!q) return [];
+  const mine = root.S88ClassicDrums.trackOf(q.place).kit, kits = kitsOf().filter(k => (DM.of({ mode: 3, kit: k.kit }) || {}).id === x.whole.machine), now = kits.find(k => root.S88Ops.equal(k.kit, mine)), C = root.S88C, g = rackNow().whole, has = root.S88RackTracks.front(song(), state.track) === q.place.unit;
+  const others = g.nodes.some(n => n.mod && n.mod !== x.name), can = has ? C.when('rack.keys', {}) : C.when('rack.keys', { name: x.name });
+  return [`<label class="rkb-lbl"><span class="rkb-word">${esc(msg('rack-tracks-kit'))}</span><select class="pl-pick" data-rk-unit="kit" aria-label="${esc(x.name + ' ' + msg('rack-tracks-kit'))}">${now ? '' : opt('', msg('rack-tracks-own-kit'), true)}${kits.map(k => opt(k.name, k.name, k === now)).join('')}</select></label>`,
+    others && can ? `<button type="button" class="pl-b" data-rk-unit="keys" value="${has ? '' : esc(x.name)}" title="${esc(msg('rack-tracks-keys-tip'))}">${esc(msg(has ? 'rack-tracks-give-rack' : 'rack-tracks-give-this'))}</button>` : ''];
+}
+const kitsOf = () => (root.S88L && root.S88L.presets.kits) || [];
 /** one thing of that menu done */
 function unitDo(b) {
   const name = state.sel || (state.classic || {}).name, words = b.getAttribute('aria-label') || b.textContent; if (!name) return; finishTurn();
+  if (b.dataset.rkUnit === 'keys') { edit(words, 'rack.keys', b.value ? { name: b.value } : {}, words); draw(); return; }
+  if (b.dataset.rkUnit === 'kit') { const q = state.wholes.find(w => w.name === name), k = kitsOf().find(z => z.name === b.value); if (q && k) root.S88ClassicDrums.run(q.place, 'sound.put', { sound: { kit: root.structuredClone(k.kit) } }, { label: k.name }); draw(); return; }
   if (b.dataset.rkRun ? run(b.dataset.rkRun, { name }, { label: words }) === false : !edit(words, 'rack.face', { name, set: { [b.dataset.rkUnit]: b.value } }, '')) draw(); else if (b.dataset.rkRun) say(msg('rack-whole-tune-in', { name }));
 }
 
@@ -386,7 +398,7 @@ function barHtml(rack) {
   const about = info.about || '';
   const nice = name => (root.S88MusicLabels ? root.S88MusicLabels.sentence(name) : name);
   const tracks = s.tracks
-    .map((t, i) => (t.mode === 3 || t.mode === 4 ? '' : opt(i, (i + 1) + ' ' + nice(t.name), i === state.track)))
+    .map((t, i) => ((t.mode === 3 || t.mode === 4) && !root.S88RackTracks.rackOf(s, i) ? '' : opt(i, (i + 1) + ' ' + nice(t.name), i === state.track)))
     .join('') + (s.tracks.length < (window.S88.MAX_TRACKS || 8) ? opt(NEW_TRACK, msg('rack-studio-new-track'), false) : '');
   const e = state.seen, nowRack = rackNow(), g = nowRack.graph;
   const cased = !!g.case, matrix = !!g.matrix;
@@ -394,12 +406,12 @@ function barHtml(rack) {
   const all = (g.looks || []).filter(l => l.metal);
   const looks = all.filter(l => l.style === all[0].style);
   const worn = R().lookOf(g, looks[0] && looks[0].style).name;
-  const hasJuice = nowRack.whole.nodes.some(n => n.mod);
+  const hasJuice = nowRack.whole.nodes.some(n => n.mod && !state.wholes.some(q => q.place && q.name === n.mod));
 
   const patchBtn = `<button type="button" class="pl-b rkb-patch" data-rk-sel="patch" value="${esc(state.rack)}" aria-haspopup="dialog" aria-label="${esc(msg('rack-studio-patch') + (now ? ': ' + now.title : ''))}"><span>${esc(now ? now.title : msg('rack-studio-patch'))}</span><i aria-hidden="true">▾</i></button>`;
   const trackPick = `<label class="rkb-lbl rkb-track"><span class="rkb-word">${esc(msg('rack-studio-track'))}</span><select class="pl-pick" data-rk-sel="track" aria-label="${esc(msg('rack-studio-track'))}" title="${esc(msg('rack-studio-track'))}">${tracks}</select></label>`;
   const addBtn = CP().buttons(['modules']);
-  const makeBtn = `<button type="button" class="pl-b" data-rk-act="instrument">${esc(msg('rack-make'))}</button>`;
+  const makeBtn = !nowRack.at ? '' : `<button type="button" class="pl-b" data-rk-act="instrument">${esc(msg('rack-make'))}</button>`;
   const againBtn = `<button type="button" class="pl-b" data-rk-act="again" title="${esc(msg('rack-studio-start-again-tip'))}">${esc(msg('rack-studio-start-again'))}</button>`;
   const cablesBtn = state.classic ? '' : `<button type="button" class="pl-b" data-rk-act="cables" aria-pressed="${state.cables}">${esc(msg('rack-studio-cables'))}</button>`;
   const juiceCtl = !hasJuice ? '' : `<label class="rkb-row rkb-juice" title="${esc(msg('rack-studio-juice-tip'))}"><span>${esc(msg('rack-studio-juice'))}</span><input type="range" min="0" max="100" step="1" value="${e && e.juice || 0}" data-rk-juice aria-label="${esc(msg('rack-studio-juice'))}"><output>${e && e.juice || 0}</output></label>`;
@@ -484,8 +496,8 @@ function keysHtml() {
 }
 
 function rackNow() {
-  const s = song(), at = R() && s ? R().rackAt(s, state.track) : null, e = at ? s.micro[at.design] : null;
-  return e ? { at, entry: e, whole: e.graph, graph: CU().seen(e.graph) } : null; // (graph: a cube's corner; whole: all of it)
+  const s = song(), h = R() && s ? root.S88RackTracks.rackOf(s, state.track) : null, e = h && h.e;
+  return e ? { at: h.at, entry: e, whole: e.graph, graph: CU().seen(e.graph) } : null; // (graph: a cube's corner; whole: all of it)
 }
 /** what tells a control of the page from the others, so that it keeps the keyboard when the page is drawn again */
 const HOLDS = ['data-rk-juice', 'data-cu-side', 'data-cu-act', 'data-cu-corner', 'data-cu-axis', 'data-cu-level', 'data-cu-into', 'data-cu-amt', 'data-cu-mode', 'data-cu-kind', 'data-cu-track', 'data-cu-path', 'data-cu-step', 'data-rc-act', 'data-rc-group', 'data-rc-kind', 'data-rc-case', 'data-rc-size', 'data-rc-q', 'data-rk-title', 'data-rk-act', 'data-rk-tab', 'data-rk-sel', 'data-rk-jack', 'data-rk-key', 'data-mx-key', 'data-mx', 'data-mx-link', 'data-mx-num'];
@@ -508,7 +520,7 @@ function redraw(el) {
   const now = rackNow();
   if (state.data && state.tab === 'eurorack' && !state.only && !(now && now.graph.case)) { state.seen = now && now.entry; const c = cabinetsOf().find(x => x.id === 'eurorack'); el.innerHTML = `<div class="rk-page">${tabsHtml()}${state.status ? `<div class="rk-note" role="status"><span class="${state.bad ? 'is-bad' : ''}">${esc(state.status)}</span></div>` : ''}${CP().start(c ? c.patches : [])}</div>`; bindPage(el); tall(); return; } // (nothing is put in the song until one is chosen)
   if (!now || !state.data) { el.innerHTML = `<div class="rk-page">${tabsHtml()}<div class="rk-empty">${esc(state.status || 'Loading')}</div></div>`; bindPage(el); tall(); return; }
-  if (making && (making.track !== state.track || making.design !== now.at.design)) {
+  if (making && (making.track !== state.track || making.design !== now.at?.design)) {
     making = null;
   }
   if (making) making.scroll = el.querySelector('.rk-make')?.scrollTop || 0;
@@ -521,7 +533,7 @@ function redraw(el) {
   for (const m of g.case ? [] : held.list) { if (!m.jacks.length && !m.knobs.length || now.graph.matrix && !m.face && (m.name === 'OUT' || m.name === 'KEYS')) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
   if (!g.case) for (const m of rack.modules) if (!m.face) m.like = (first || {}).face || ''; // (the key and the output are of the rack's own metal)
   const metal = g.matrix && R().lookOf(g, 'east'), look = m => R().lookOf(now.graph, F().styleOf(m)), box = g.matrix ? null : g.case ? D().box('euro', R().lookOf(g, 'east')) : D().box(familyOf(rack), look(first || {}), rack.modules.some(m => /^208 /.test(m.name)));
-  state.wholes = WF() ? WF().of(g, rack) : []; const classic = WF() ? WF().alone(g, rack) : null; // (a whole instrument by itself: its own panel, and nothing round it. In a case ui/rack-case.js draws it)
+  state.wholes = WF() ? WF().of(g, rack, state.track) : []; const classic = WF() ? WF().alone(g, rack, state.track) : null; // (a whole instrument by itself: its own panel, and nothing round it. In a case ui/rack-case.js draws it)
   state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = classic ? [] : LP().list(rack.modules, g);
   const mods = g.matrix ? rows.map((list, r) => (list || []).map((m, i) => matrixHtml(m, metal, now.graph, r * 7 + i))) : [], sides = g.matrix ? rows.map((_, r) => MX().ends(now.graph, r, r < rows.length - 1, metal.plate)) : [];
   if (g.matrix && !making && !el.querySelector('.rk-make') &&
@@ -541,7 +553,7 @@ function redraw(el) {
     <div class="rk-view"><div class="rk-size">
     <div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}${
       narrow ? ' is-narrow' : ''}${frame}"${finish}>${
-    classic ? WF().own(classic, faceOf(classic)) : g.case ? CP().rails(g, rack) : !g.matrix ? railsHtml(rows, look) : rows.map((list, r) => `<div class="rk-rail has-matrix pt-plate" data-rk-row="${r}" style="${PT().plate(metal.plate, 50 + r)}">${sides[r] + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' + mods[r].join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : CP().drawer(g)}</div>${classic && classic.keys || held.list.some(m => m.jacks.some(j => j.name === 'PRESSURE') && HP() && HP().has(m)) ? '' : keysHtml()}</div>`;
+    classic ? WF().own(classic, faceOf(classic)) : g.case ? CP().rails(g, rack) : !g.matrix ? railsHtml(rows, look) : rows.map((list, r) => `<div class="rk-rail has-matrix pt-plate" data-rk-row="${r}" style="${PT().plate(metal.plate, 50 + r)}">${sides[r] + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' + mods[r].join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : CP().drawer(g)}</div>${classic && (classic.keys || classic.place) || held.list.some(m => m.jacks.some(j => j.name === 'PRESSURE') && HP() && HP().has(m)) ? '' : keysHtml()}</div>`;
   if (g.matrix) { bindMatrix(el); keepMatrix(el, rows, mods, sides, metal); }
   if (WF()) WF().bind(el.querySelector('.rk-case'), classic ? [classic] : g.case ? state.wholes : [], { track: state.track, turn: turnFace, done: finishTurn, note: press, off: () => letGo(), say });
   if (making) paintMaking();
@@ -681,6 +693,7 @@ function moved(el, value) {
 /** a knob turned: heard as it moves (the held voice takes the new number), written once when it comes to rest */
 function turn(el, value, done) {
   const box = el.closest('.cl-face'), panel = box && state.wholes.find(q => q.name === box.dataset.rkModule)?.spec;
+  const own = box && state.wholes.find(q => q.name === box.dataset.rkModule)?.place; if (own) { root.S88ClassicDrums.turn(own, el.dataset.rkNode + '.' + el.dataset.rkParam, value); return; } // (a drum machine's is its kit's, and no part of the rack)
   if (panel?.turn) {
     if (done) return;
     const key = el.dataset.rkNode + '.' + el.dataset.rkParam;
@@ -726,6 +739,9 @@ const ready = () => loading = loading || (async () => {
   if (!state.data) state.data = await (await fetch('spl/racks.json')).json();
   if (!root.S88Micro) await script('os/core/micro.js');
   if (!root.S88Racks) await script('os/core/racks.js');
+  if (root.S88L) await root.S88L.presetsReady('kits');
+  // (the drum machines have no script: each is its kit, on a track of its own)
+  if (WH() && !state.data.racks.some(r => r.kit)) state.data.racks.push(...WH().ALL.filter(w => w.machine).map(w => ({ id: w.id, title: w.title[0] + w.title.slice(1).toLowerCase(), design: root.S88DrumMachines.defs[w.machine].name, about: msg('rack-tracks-about-' + w.id), cabinet: '', kit: w.kit })));
   // (a rack only looked at that leaves the song: its page is being closed)
   Doc().listeners.push((why, _, __, more) => { if (!more?.look) Promise.resolve().then(() => refresh(why)); });
 })().catch(e => { loading = null; throw e; });
@@ -758,6 +774,13 @@ function mounted(built, it, { track = null, fresh = false }) {
     state.status = `It plays track ${over.join(' and ')}, with the notes that were there. ${back} back the old sound.`;
   }
 }
+/** a drum machine put on a track: TRACK, the one in hand when it is FRESH, or a new one */
+function machined(it, { track = null, fresh = false }) {
+  Doc().sync(); const C = root.S88C, from = Doc().history.length, at = track ?? (fresh && state.track >= 0 ? state.track : song().tracks.length), more = at === song().tracks.length, kit = kitsOf().find(k => k.name === it.kit);
+  if (more && C.exec('track.add', { mode: 3 }) === false || more && at === song().tracks.length) throw new Error(C.whyNot('track.add', { mode: 3 }) || 'No track');
+  for (const sound of [...(more ? [] : [{ patch: root.S88D.initPatch() }]), { kit: clone(kit.kit) }]) if (C.exec('sound.put', { sound, ...(more ? { name: it.title } : {}) }, { at: { track: at }, label: it.design }) === false) throw new Error(C.whyNot('sound.put', { sound }));
+  state.track = at; Doc().collapse(from, it.design);
+}
 /** rack file ID built from its script and put on track T (its own choice when none); FRESH: even if a track has it already */
 async function mountRack(id, { track = null, fresh = false } = {}) {
   if (state.busy) return false; state.busy = true;
@@ -768,6 +791,10 @@ async function mountRack(id, { track = null, fresh = false } = {}) {
     state.tab = it.cabinet || 'small'; state.rack = id; state.sel = ''; state.more = false; state.pick = null; state.status = ''; state.bad = false;
     const s = song(), have = s.tracks.findIndex((_, i) => { const at = R().rackAt(s, i); return at && s.micro[at.design].name === it.design; });
     if (!fresh && track == null && have >= 0) { state.track = have; return true; }
+    if (it.kit) { // (one that stands by itself already, or another)
+      const on = s.tracks.findIndex((_, i) => (root.S88RackTracks.alone(s, i) || {}).id === id); if (!fresh && track == null && on >= 0) { state.track = on; return true; }
+      if (fresh || track != null) machined(it, { track, fresh }); else Doc().look(it.design, () => machined(it, {})); return true;
+    }
     const b = await R().run(await fetchText('spl/racks/' + id + '.spl'), { lib });
     if (!b.ok) throw new Error(it.title + ', line ' + b.line + ': ' + b.error);
     // (opened, it is only looked at: ui/os/doc/store.js. Chosen in the page, it is a change like any other)
@@ -945,7 +972,7 @@ function choose(what) {
 }
 /** a rack's script run, its first voice drawn small and large: [small, large] */
 async function pictureOf(id, paint) {
-  await ready();
+  await ready(); if ((state.data.racks.find(r => r.id === id) || {}).kit) { const img = size => `<img src="kit/shelf/rack-${id}.webp" alt="" style="object-fit:contain;${size}">`; return [img('width:104px;height:44px'), img('width:100%;max-height:230px')]; }
   const b = await R().run(await fetchText('spl/racks/' + id + '.spl'), { lib }), g = b.ok && b.built.length ? b.built[0].graph : null;
   if (!g) return ['', ''];
   const types = new Map(g.nodes.map(n => [n.id, n.type]));

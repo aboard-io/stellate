@@ -147,6 +147,7 @@ C.defs('modular', [
       const now = M.song.tracks[t] && WT().rackOf(M.song, t); if (!now || (h.at ? now.e !== h.e : now.at || WT().front(M.song, t) !== WT().front(c.s, t))) return refuse('The rack has changed. Try it again');
       if (whole && !r.graph.case) WH().cased(r.graph);
       beside(here, r.graph);
+      if (whole && r.graph.case) r.graph.case = { ...r.graph.case, hp: Math.max(r.graph.case.hp, WH().size(whole).hp) }; // (a case never cuts an instrument off)
       if (r.graph.case) { const c0 = r.graph.case, last = () => Math.max(...KS().places(r.graph).list.map((/** @type {any} */ q) => q.row + (q.rows || 1))); if (c0.grow || whole) while (last() > r.graph.case.rows && r.graph.case.rows < 6) r.graph.case = { ...r.graph.case, rows: r.graph.case.rows + 1 };
         const m = (!a.spot || KS().move(r.graph, r.name, a.spot.row, a.spot.x)) && KS().places(r.graph).list.find((/** @type {any} */ q) => q.name === r.name); if (!m || m.row + (m.rows || 1) > r.graph.case.rows) return refuse('No room for ' + r.name + ' there. Take a module out, or choose a larger case.'); KS().fix(r.graph); }
       else if (a.row != null) RK().moveModule(r.graph, r.name, a.row, a.before);
