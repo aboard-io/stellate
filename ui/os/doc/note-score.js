@@ -188,7 +188,7 @@ X.toSong = (score, o) => {
   if (into) { let c = 0; into.sections.forEach((/** @type {any} */ sec, /** @type {number} */ k) => { for (let r = 0; r < (sec.repeat || 1); ++r) { const long = (sec.bars || 4) * 16; for (let q = 0; q < long; q += most) win.push({ a: c + q, b: c + Math.min(long, q + most), name: '', k, part: q || r ? 1 : 0 }); c += long; } }); if (total > c) { const more = cuts(new Set([...lines].map(q => q - c)), new Set([...marks.keys()].map(q => q - c)), total - c, barSteps, most); for (let i = 0; i + 1 < more.length; ++i) win.push({ a: c + more[i], b: c + more[i + 1], name: '', k: -1, part: 0 }); } }
   else { const at = cuts(lines, new Set(marks.keys()), total, barSteps, most); if (at.length > 65) { left.push('A song has 64 scenes of 16 bars at most: ' + many(Math.round((whole - at[64]) / 16), 'bar') + ' at the end left out'); at.length = 65; total = at[64]; } for (let i = 0; i + 1 < at.length; ++i) win.push({ a: at[i], b: at[i + 1], name: '', k: -1, part: 0 }); }
   const label = (/** @type {number} */ a, /** @type {number} */ b) => { const on = bars.map((/** @type {any} */ x, /** @type {number} */ i) => ({ i, a: x.t * 4 + pad, b: (x.t + x.len) * 4 + pad })).filter((/** @type {any} */ x) => x.b > a + 0.01 && x.a < b - 0.01), n0 = pad ? 0 : 1; return on.length ? 'BARS ' + (on[0].i + n0) + (on.length > 1 ? '-' + (on[on.length - 1].i + n0) : '') : 'END'; };
-  for (const w of win) w.name = String(marks.get(w.a) || label(w.a, w.b)).slice(0, 16);
+  for (const w of win) w.name = String(marks.get(w.a) || label(w.a, w.b)).slice(0, 24);
   const stray = [...marks.keys()].filter(q => q < total && !win.some(w => w.a === q)).length; if (stray && !into) left.push(many(stray, 'mark') + ' inside a section left out: a section starts on a line of four beats');
 
   // ---- the notes, in patterns; a pattern said once is used wherever it comes back
@@ -245,7 +245,7 @@ X.toSong = (score, o) => {
   const chord = { deg: X.minorish(own.scale) ? 'i' : 'I', q: X.minorish(own.scale) ? 'MIN' : 'MAJ', inv: 0, beats: 16 };
   if (!into) {
     const scenes = /** @type {any[]} */ ([]), sections = /** @type {any[]} */ ([]), at = new Map();
-    win.forEach((w, k) => { const id = grid[k].join() + (marks.has(w.a) ? '/' + w.name : ''); if (!at.has(id)) { at.set(id, 's' + (scenes.length + 1)); scenes.push({ id: at.get(id), name: w.name, color: COLORS[scenes.length % 8], pats: grid[k], prog: 'p1' }); } sections.push({ scene: at.get(id), bars: (w.b - w.a) / 16 }); });
+    win.forEach((w, k) => { const id = grid[k].join() + (marks.has(w.a) ? '/' + marks.get(w.a) : ''); if (!at.has(id)) { at.set(id, 's' + (scenes.length + 1)); scenes.push({ id: at.get(id), name: w.name, color: COLORS[scenes.length % 8], pats: grid[k], prog: 'p1' }); } sections.push({ scene: at.get(id), bars: (w.b - w.a) / 16 }); });
     const play = Marks && score.printed ? playOf() : null;
     const song = root.S88SongSpl.build({ name: String(score.name || 'Imported').slice(0, 24), bpm, key: own.key, scale: own.scale, meter: { num: clamp(main.num, 1, 32), den: [1, 2, 4, 8, 16].includes(main.den) ? main.den : 4 }, ...(tempo.length > 1 ? { tempo } : {}), ...(play ? { play } : {}), swing: 50,
       fx: [{ type: 'PING-PONG', p: [50, 45, 50, 70], ret: 50, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0 }, { type: 'HALL', p: [45, 12, 50, 75], ret: 65, sync: 0 }], progs: [{ id: 'p1', name: 'HOME', chords: [chord], home: chord }], tracks, scenes, sections });

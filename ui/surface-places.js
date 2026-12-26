@@ -31,6 +31,12 @@ const OF_SONG = {
   moves: { name: () => msg('tabs-perform'), color: '#f8d3cf', sign: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z' },
   video: { name: () => msg('tabs-video'), color: '#d5e6e8', sign: 'M4 6h16v12H4zM10 9l5 3-5 3z' },
 };
+/** the lanes over the tracks that are edited in the song itself, where they are rows: they have no editor of their own */
+const ROWS = {
+  trans: { name: () => msg('rows-transitions'), color: '#f4f3ee', sign: 'M4 17h6l4-10h6' },
+  feel: { name: () => msg('rows-feel'), color: '#f4f3ee', sign: 'M4 14c4-8 6-8 8 0s4 8 8 0' },
+  tempo: { name: () => msg('rows-tempo'), color: '#f4f3ee', sign: 'M4 17h5v-6h6V6h5' },
+};
 /** the id of the editor that a tab is: of track T, or of the song */
 const editor = (tab, t) => OF_TRACK[tab] ? `t${t}.${tab}` : tab;
 /** the tab an id is of, and its track. null: it is no editor */
@@ -58,7 +64,8 @@ function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }
     ...s.fx.flatMap((f, i) => f.type === 'OFF' ? [] : [leaf('bus' + i, OF_MIX.bus, 'bus', g.nice(f.type))]),
     ...(s.groups || []).map((q, i) => leaf('group' + i, OF_MIX.group, 'group', g.groupName(i))),
   ];
-  const over = ['chords', 'moves', 'video', 'mix'].map(tab => leaf(tab, OF_SONG[tab], tab));
+  const over = [leaf('chords', OF_SONG.chords, 'chords'), ...Object.entries(ROWS).map(([id, q]) => ({ ...leaf(id, q, id), data: { door: true } })),
+    ...['video', 'mix'].map(tab => leaf(tab, OF_SONG[tab], tab))];
   const folder = (id, name, children, kind = 'work', more) => ({ id, name, kind, children, ...more });
   /** studios of a kind, racks or lessons. first: those whose pictures stand for it. families: there are so many that they stand in these */
   const roomsOf = ({ id, name, items, first = items.slice(0, 40), families }) => folder('rooms.' + id, name,
@@ -69,7 +76,7 @@ function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }
       ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first', data: { door: true } })) : []), ...shared,
       leaf('master', OF_MIX.master, 'master'),
     ] },
-    folder('rooms', msg('shelves-studios'), [folder('rooms.own', msg('studio-rooms'), rooms.map(r => ({ ...r, kind: 'room' })), 'studios', { data: { first: rooms.map(r => r.id) } }),
+    folder('rooms', msg('shelves-studios'), [folder('rooms.own', msg('studio-rooms'), [leaf('moves', OF_SONG.moves, 'moves'), ...rooms.map(r => ({ ...r, kind: 'room' }))], 'studios', { data: { first: rooms.map(r => r.id) } }),
       ...groups.map(roomsOf)], 'band'),
     folder('library', msg('app-library'), shelves.map(q => ({ id: 'world.' + q.id, name: q.name, kind: 'shelf' })), 'library'),
     folder('manual', msg('app-manual'), [...lessons ? [roomsOf(lessons)] : [], ...book.map(p => folder('manual:' + p.id, p.title, p.chapters.map(c => ({ ...c, kind: 'chapter' }))))], 'band'),
@@ -83,6 +90,7 @@ function address(id) {
   const own = meaning(id);
   if (own && !own.card) return own;
   if (id === 'song') return { song: true, alone: true };
+  if (ROWS[id]) return { song: true, alone: true, row: id };
   if (!id || id === 'whole' || /^over\b/.test(id)) return { song: true };
   let m = /^part(\d+)$/.exec(id);
   if (m) return { song: true, k: Number(m[1]) - 1 };
@@ -169,5 +177,5 @@ function shells({ turned = false, type = 1, grown = 1 } = {}) {
     rows: s.rows.map(q => q === '*' ? q : Math.round(q * grown / type)) }]));
 }
 
-root.S88SurfacePlaces = { FIRST, OF_TRACK, OF_SONG, OF_MIX, mixPart, editor, meaning, tree, address, shells };
+root.S88SurfacePlaces = { FIRST, OF_TRACK, OF_SONG, ROWS, OF_MIX, mixPart, editor, meaning, tree, address, shells };
 })(window);

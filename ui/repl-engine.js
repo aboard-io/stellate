@@ -1498,14 +1498,14 @@ function create(host) {
     if (verb === 'add') {
       const kind = (args[0] || '').toLowerCase(), mode = { poly: 0, mono: 1, drums: 3, drum: 3 }[kind];
       if (mode == null) { push('err', 'Usage: track add <poly|mono|drums> [name]'); return; }
-      const name = (args.slice(1).join(' ') || kind + ' ' + (s.tracks.length + 1)).toUpperCase().slice(0, 10), D = root.S88D;
+      const name = (args.slice(1).join(' ') || kind + ' ' + (s.tracks.length + 1)).toUpperCase().slice(0, 24), D = root.S88D;
       const o = { name, mode };
       if (mode !== 3 && D && D.initPatch) o.patch = D.initPatch();
       if (!put(E.addTrack(s, o), 'REPL ADD TRACK', push, 'The song has all its tracks. Remove one first.')) return;
       selectTrack(song().tracks.length - 1);
       push('out', 'Added track ' + trackLabel(trackIdx()) + '. Next: preset <name>');
     } else if (verb === 'rename') {
-      const name = args.join(' ').toUpperCase().slice(0, 10);
+      const name = args.join(' ').toUpperCase().slice(0, 24);
       if (!name) { push('err', 'Usage: track rename <name> (10 letters at most)'); return; }
       if (put([O().set(['tracks', ti, 'name'], name)], 'REPL RENAME TRACK', push, '')) push('out', 'Track ' + trackLabel(ti) + '.');
     } else {

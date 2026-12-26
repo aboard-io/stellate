@@ -399,7 +399,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
   const markersNode = rootLanes ? child(rootLanes, 'Markers') : null;
   const markers = kids(markersNode, 'Marker').map(m => ({
     time: attrNum(m, 'time', 0),
-    name: String(m.attrs.name || 'Section').slice(0, 16),
+    name: String(m.attrs.name || 'Section').slice(0, 24),
   })).sort((a, b) => a.time - b.time);
 
   // Structure: map channel IDs & track IDs
@@ -472,7 +472,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
       }
     }
     notes.sort((a, b) => a.t - b.t || a.n - b.n);
-    const tName = String(track.attrs.name || ('Track ' + (i + 1))).slice(0, 21);
+    const tName = String(track.attrs.name || ('Track ' + (i + 1))).slice(0, 24);
     const isDrums = /drum|kit|perc/i.test(tName) || (notes.length > 0 && notes.every(x => x.n >= 35 && x.n <= 52) && /bd|sd|kick|snare|hat|drum|perc/i.test(tName));
     return {
       name: tName,
@@ -506,7 +506,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
     let idx = 0;
     while (a < end) {
       const b = Math.min(end, a + 16);
-      win.push({ a, b, name: mk ? (idx ? mk.name.slice(0, 12) + ' ' + (idx + 1) : mk.name) : ('Bars ' + (a + 1) + '-' + b) });
+      win.push({ a, b, name: mk ? (idx ? mk.name.slice(0, 21) + ' ' + (idx + 1) : mk.name) : ('Bars ' + (a + 1) + '-' + b) });
       a = b; idx++;
     }
   }
@@ -528,7 +528,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
         });
       if (!pNotes.length) { grid.push(-1); continue; }
       const idx = pats.length;
-      if (idx < 64) { pats.push({ name: w.name.slice(0, 12), len, notes: pNotes }); grid.push(idx); }
+      if (idx < 64) { pats.push({ name: w.name.slice(0, 24), len, notes: pNotes }); grid.push(idx); }
       else grid.push(-1);
     }
     return {
@@ -551,7 +551,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
 
   const scenes = win.map((w, k) => ({
     id: 's' + (k + 1),
-    name: w.name.slice(0, 16),
+    name: w.name.slice(0, 24),
     color: COLORS[k % 8],
     pats: tracksOut.map(t => t._grid[k] == null ? -1 : t._grid[k]),
   }));
