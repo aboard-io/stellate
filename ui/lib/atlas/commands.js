@@ -33,6 +33,16 @@ function zoomAbout(m, z, x, y) {
   });
 }
 const step = (/** @type {number} */ dx, /** @type {number} */ dy) => (/** @type {any} */ m) => { const s = chosen(m), all = m.scene.shown.filter((/** @type {any} */ q) => q.depth === (s ? s.depth : 1) && A.inSight(q, m.size)); if (!s) return all[0] ? pick(m, all[0]) : 'Nothing is in sight'; const i = A.nextTo(s, all, dx, dy); return i >= 0 ? pick(m, all[i]) : 'Nothing more that way'; };
+/** the name of a column makes it fill the window beside the names of the rows, and the next press shows all again
+ * @param {any} m @param {{ x: number, y: number, w: number, left: number }} c @param {number} y where it was pressed */
+function fill(m, c, y) {
+  const v = m.view, z = v.z * (m.size.w - c.left) / c.w * .98;
+  if (Math.abs(z / v.z - 1) < .05 && Math.abs(c.x - c.left) < m.size.w * .1) { m.fly(m.home()); return 'All of it'; }
+  // (from its own top where that is seen, and otherwise about the place one is at)
+  const seen = c.y > m.top - 1, at = seen ? v.y + (c.y - m.top) / v.z - m.top / z : v.y + y / v.z - y / z;
+  m.fly({ z, x: v.x + c.x / v.z - c.left / z, y: at });
+  return undefined;
+}
 /** a thing worked by hand opens; anything else is walked up to, a step at a time */
 function enter(/** @type {any} */ m, /** @type {any} */ s, press = false) { if (s.kind === 'bundle') { if (A.cover(s, m.size) > 0.6) m.go(s.holds[0]); else { m.choose(s.holds[0]); m.fly(m.frameOf(m.worldOf(s))); } return s.name; } m.choose(s.id); if (m.traits(s)) { m.stop(); m.send(press ? { type: 'press', id: s.id } : { type: 'key', key: 'Enter', id: s.id }); return; } const kid = m.scene.shown.find((/** @type {any} */ q) => q.up === s.id), big = A.cover(s, m.size) * 15 * m.unit / Math.max(1e-6, Math.min(s.head, A.head(s))); if (!s.near && s.more & 1 && big > 0.86) { m.fly(m.frameOf(m.worldOf(s), Math.min(8, big))); return about(s); } // (large type: it is gone up to until its heading can be read, and so opens)
   if (s.depth === 0 || A.cover(s, m.size) > 0.82) { if (kid && !press) return pick(m, kid); return up(m); } m.fly(m.frameOf(m.worldOf(s))); return about(s); }
@@ -67,7 +77,7 @@ function along(/** @type {any} */ m, /** @type {number} */ way) { const l = m.be
   { id: 'choose.in', touch: 'tap', keys: ']', doc: 'Chooses the first thing in it', when: here, does(m) { const s = chosen(m); if (s && s.kind === 'bundle') return enter(m, s); const k = m.scene.shown.find((/** @type {any} */ q) => s ? q.up === s.id : q.depth === 1); if (k) return pick(m, k); if (s && s.more & 1) { m.fly(m.frameOf(m.worldOf(s), 0.98)); return; } return 'Nothing is in it'; } },
   { id: 'choose.out', touch: 'bar', keys: '[', doc: 'Goes out to what holds it', when: here, does: up },
   { id: 'choose.file', touch: 'bar', keys: 'F', doc: 'Shows a file, or a part of one, as the text that it is', input: obj({ id: str() }), when: m => { const h = here(m); return h !== true ? h : !!textOf(m, null) || 'this is not a file'; }, does(m, a) { const s = textOf(m, a) || textOf(m, null); m.choose(s.id); m.asText(s.id); return s.name + ' as text'; } },
-  { id: 'choose.at', touch: 'tap', doc: 'Presses the thing at a point of the window', input: obj({ x: num(), y: num() }, ['x', 'y']), when: here, does(m, a) { const b = m.scene.bar(a.x, a.y); /* (a heading held at the top is the way back out to what it names) */ if (b && b.depth > 0) { m.choose(b.id); m.fly(m.frameOf(m.worldOf(b))); return about(b); } const s = m.scene.at(a.x, a.y); return s ? enter(m, s, true) : undefined; } },
+  { id: 'choose.at', touch: 'tap', doc: 'Presses the thing at a point of the window', input: obj({ x: num(), y: num() }, ['x', 'y']), when: here, does(m, a) { const b = m.scene.bar(a.x, a.y), on = m.scene.barAt(a.x, a.y); if (on?.column) return fill(m, on.column, a.y); if (b && on?.opens) return enter(m, b, true); /* (a heading held at the top is the way back out to what it names) */ if (b && b.depth > 0) { m.choose(b.id); m.fly(m.frameOf(m.worldOf(b))); return about(b); } const s = m.scene.at(a.x, a.y); return s ? enter(m, s, true) : undefined; } },
   { id: 'choose.it', touch: 'gesture', doc: 'Chooses a thing that is in sight, and moves nothing', input: obj({ id: str({ minLength: 1 }) }, ['id']), when: here, does(m, a) { const s = m.scene.of(a.id); if (!s) return 'That is not in sight'; m.choose(s.id); return about(s); } },
   { id: 'choose.none', touch: 'tap', doc: 'Lets go of what is chosen', when: here, does(m) { m.choose(null); } },
   // ---- the lock

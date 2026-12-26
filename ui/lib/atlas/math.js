@@ -71,7 +71,7 @@ function reach(h, i) {
  * @param {NodeRef} owner @param {Tree} h @param {number} i */
 function single(owner, h, i) {
   const c = owner.h.c, j = owner.i;
-  return h.kids[i].length === 1 && !(c.more[j] & 14) && !c.notes[j]
+  return h.kids[i].length === 1 && !(c.more[j] & 30) && !c.notes[j]
     && !(h.c.more[h.kids[i][0]] & 4);
 }
 
@@ -93,7 +93,7 @@ function inner(h, i, s, depth, unit, owner) {
   const height = share > 0 && share < 1 ? (s.h - band) / (1 - share) : s.h;
   const [left, right, foot] = reach(h, i);
   // (half the widest gap round the frame, and as much again as will do for its line and the focus)
-  const least = depth > 0 && !join && h.kids[i].length ? Math.min(9 * unit, 0.05 * Math.min(s.w, s.h)) : 0;
+  const least = depth > 0 && !join && h.kids[i].length && !(i === 0 && /** @type {any} */ (h.c).keeps) ? Math.min(9 * unit, 0.05 * Math.min(s.w, s.h)) : 0;
   const x1 = s.x + Math.max(left * s.w, least), x2 = s.x + s.w - Math.max((1 - right) * s.w, least);
   // (a gutter at the foot is as wide as those at the sides. More than one is room that was left empty on purpose)
   const under = (1 - foot) * s.h, beside = Math.max(left, 1 - right) * s.w;

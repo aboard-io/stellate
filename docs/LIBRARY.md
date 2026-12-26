@@ -507,6 +507,16 @@ Built-in shell and command names are short. Layouts use full names, including
 `zoom-atlas/layouts:rows`, `:columns`, `:plan`, `:time` and `:treemap`.
 The last layout that fits wins. Treemap remains the fallback even with no defaults.
 
+Set `small: 'keep'` on a layout whose places mean something, such as a table,
+a plan or a scale of time. Its boxes stay exactly where `place` puts them and are
+never gathered, and a long low row opens too. Use `heads` for the names of its
+rows and columns, which stay at the edge of the window. Name the layout in a rule
+(`{ kind: 'row', set: { layout: 'acme/table:row' } }`) so that the map knows it
+before it is opened. What is at the very top has no kind, so its layout says that it `fits`. Several rows of the same shape with the same shares have a common scale.
+Set `bare` on a kind whose picture is all of it, such as the notes on that scale.
+Use `joins` of an overlay for what feeds what, and `live` for what moves,
+such as a line at the time that is being played.
+
 Only install trusted plug-ins and source implementations. Treat data as JSON.
 Validate external data, image URLs and CSS inputs before use. Keep command
 checks and changes pure. Run asynchronous work in effects. Use `say` in an
@@ -598,19 +608,43 @@ interface Kind {
   read?(content: Content | null, thing: Thing): Sheet | null;
   /** or marks of your own. A level that is missing uses the one before */
   draw?: { glance?: Draw; face?: Draw; page?: Draw };
+  /** its picture is all there is of it: from edge to edge and at any size, with no name written on it. The name is still said */
+  bare?: boolean;
   open?: Open;
 }
 type Quad = readonly [x: number, y: number, w: number, h: number];
 ```
 
 ```ts
-// types/plugin.d.ts: Layout, Lens, Overlay, Mark, View
+// types/plugin.d.ts: Layout, Head, Lens, Overlay, Mark, Join, LiveAt, View
 /** Numbers in, numbers out, and the same answer each time */
 interface Layout {
   name: string;
   fits(things: readonly Thing[]): boolean;
   /** never more than 200 things. Each gets a box, in the same order */
   place(things: readonly Thing[], box: Size): readonly Quad[];
+  /** 'keep': where a box is means something, as in a table or on a scale. Each stays where it was put, to the last px, and is never
+   * gathered with others however small it is. The layout has the whole box, and leaves the room for names itself (`heads`) */
+  small?: 'gather' | 'keep';
+  /** the names of rows and columns, for a layout that keeps. They stay in sight at the edge of the window while what they
+   * are of is in sight. `of` is the thing they are in */
+  heads?(things: readonly Thing[], box: Size, of: Thing | null): readonly Head[];
+}
+interface Head {
+  name: string;
+  at: Quad;
+  /** the edge that it is held at */
+  side: 'top' | 'left';
+  /** where in its box the name is: at its start, unless this says its end */
+  align?: 'start' | 'end';
+  /** the thing that a press goes to. Without it, the one that the layout is of */
+  id?: string;
+  /** a press opens that thing, and does not only go to it */
+  opens?: boolean;
+  /** a press makes this much of the box fill the width of the window, from x and so wide, and the next press shows all again */
+  fills?: readonly [x: number, w: number];
+  /** a color beside the name, such as that of its row */
+  color?: string;
 }
 /** Colors things by a number. It is asked once a thing, never once a frame */
 interface Lens {
@@ -626,6 +660,11 @@ interface Overlay<S = any> {
   marks(ctx: Context<S>): readonly Mark[];
   /** what a closed thing says of the marks in it */
   roll?(count: number): string;
+  /** what feeds what: lines from the right side of one thing to the left side of another. They are asked for again when the
+   * things or the state change, and `level` at each frame that is drawn */
+  joins?(ctx: Context<S>): readonly Join[];
+  /** drawn over the map at each frame, in px of the window at type 1. `true` asks for the next frame too. Keep it small */
+  live?(pen: Pen, at: LiveAt): boolean | void;
 }
 interface Mark {
   /** the id of a thing */
@@ -634,6 +673,25 @@ interface Mark {
   text?: string;
   sign?: string;
   ink?: Paint;
+}
+interface Join {
+  from: string;
+  to: string;
+  color: string;
+  /** how much goes that way, 0 to 1: how thick the line is */
+  much?: number;
+  /** it is there, and steps back behind the others */
+  faint?: boolean;
+  /** along the gap beside what it comes from, under whatever stands between, and in at the foot of where it goes */
+  under?: boolean;
+  /** what goes through it now, 0 to 1 */
+  level?(): number;
+}
+interface LiveAt {
+  /** where a thing is now, or null when it is not seen */
+  of(id: string): { x: number; y: number; w: number; h: number } | null;
+  w: number;
+  h: number;
 }
 /** Another way to look at the same things, for a region of a shell */
 interface View<S = any> {

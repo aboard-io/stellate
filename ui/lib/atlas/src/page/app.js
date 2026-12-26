@@ -264,9 +264,11 @@ function createApp(at, o, more = {}) {
     const said = use().flatMap(p => Object.entries(p.overlays || {}).map(([n, q]) => {
       /** @type {readonly any[]} */ let marks = [];
       try { marks = q.marks(engine.context(p.name)); } catch (e) { blame('overlay.throws', `${p.name} overlays.${n}`, e); }
+      /** @type {readonly any[]} */ let joins = [];
+      try { joins = q.joins?.(engine.context(p.name)) || []; } catch (e) { blame('overlay.throws', `${p.name} overlays.${n}`, e); }
       const bad = marks.find(m => !m.on || !m.say);
       if (bad) engine.blame(faultOf('overlay.say', `${p.name} overlays.${n}`, bad.on ? 'a mark that says nothing' : 'a mark on nothing', 'on and say', `{ on: thing.id, say: 'waits for Ada' }`));
-      return { whose: p.name, marks: marks.filter(m => m.on && m.say), roll: q.roll };
+      return { whose: p.name, marks: marks.filter(m => m.on && m.say), roll: q.roll, joins, live: q.live };
     }));
     marked = { of, said };
     return said;

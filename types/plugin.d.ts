@@ -4,7 +4,7 @@ import type { Open } from './body.js';
 import type { Command, Context, Effect } from './command.js';
 import type { Content, Size, Stop, Thing } from './data.js';
 import type { Fault } from './fault.js';
-import type { Draw } from './pen.js';
+import type { Draw, Pen } from './pen.js';
 import type { Place, Shell } from './shell.js';
 import type { Sheet } from './sheet.js';
 import type { OwnColor, Paint, Rule } from './theme.js';
@@ -79,6 +79,8 @@ export interface Kind {
   read?(content: Content | null, thing: Thing): Sheet | null;
   /** or marks of your own. A level that is missing uses the one before */
   draw?: { glance?: Draw; face?: Draw; page?: Draw };
+  /** its picture is all there is of it: from edge to edge and at any size, with no name written on it. The name is still said */
+  bare?: boolean;
   open?: Open;
 }
 
@@ -89,6 +91,28 @@ export interface Layout {
   fits(things: readonly Thing[]): boolean;
   /** never more than 200 things. Each gets a box, in the same order */
   place(things: readonly Thing[], box: Size): readonly Quad[];
+  /** 'keep': where a box is means something, as in a table or on a scale. Each stays where it was put, to the last px, and is never
+   * gathered with others however small it is. The layout has the whole box, and leaves the room for names itself (`heads`) */
+  small?: 'gather' | 'keep';
+  /** the names of rows and columns, for a layout that keeps. They stay in sight at the edge of the window while what they
+   * are of is in sight. `of` is the thing they are in */
+  heads?(things: readonly Thing[], box: Size, of: Thing | null): readonly Head[];
+}
+export interface Head {
+  name: string;
+  at: Quad;
+  /** the edge that it is held at */
+  side: 'top' | 'left';
+  /** where in its box the name is: at its start, unless this says its end */
+  align?: 'start' | 'end';
+  /** the thing that a press goes to. Without it, the one that the layout is of */
+  id?: string;
+  /** a press opens that thing, and does not only go to it */
+  opens?: boolean;
+  /** a press makes this much of the box fill the width of the window, from x and so wide, and the next press shows all again */
+  fills?: readonly [x: number, w: number];
+  /** a color beside the name, such as that of its row */
+  color?: string;
 }
 /** Colors things by a number. It is asked once a thing, never once a frame */
 export interface Lens {
@@ -104,6 +128,30 @@ export interface Overlay<S = any> {
   marks(ctx: Context<S>): readonly Mark[];
   /** what a closed thing says of the marks in it */
   roll?(count: number): string;
+  /** what feeds what: lines from the right side of one thing to the left side of another. They are asked for again when the
+   * things or the state change, and `level` at each frame that is drawn */
+  joins?(ctx: Context<S>): readonly Join[];
+  /** drawn over the map at each frame, in px of the window at type 1. `true` asks for the next frame too. Keep it small */
+  live?(pen: Pen, at: LiveAt): boolean | void;
+}
+export interface Join {
+  from: string;
+  to: string;
+  color: string;
+  /** how much goes that way, 0 to 1: how thick the line is */
+  much?: number;
+  /** it is there, and steps back behind the others */
+  faint?: boolean;
+  /** along the gap beside what it comes from, under whatever stands between, and in at the foot of where it goes */
+  under?: boolean;
+  /** what goes through it now, 0 to 1 */
+  level?(): number;
+}
+export interface LiveAt {
+  /** where a thing is now, or null when it is not seen */
+  of(id: string): { x: number; y: number; w: number; h: number } | null;
+  w: number;
+  h: number;
 }
 export interface Mark {
   /** the id of a thing */

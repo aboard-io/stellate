@@ -2,7 +2,9 @@
 // THE MAP AS A VIEW. It is the map of ui/lib/atlas over the same things and the same state. What is opened on it is a place of
 // the shell, on the stage, and not in the map: the map goes there, and comes back when the place is closed. MIT
 import * as Atlas from '../../atlas.js';
+import { joined } from '../core/joins.js';
 import { overlaid } from '../core/overlay.js';
+import { drawing, placed } from '../draw/pen.js';
 import { h } from './dom.js';
 import { createFaces } from './faces.js';
 
@@ -47,10 +49,40 @@ function mountMap(box, app) {
     return [];
   }
   const over = (/** @type {any[]} */ shown, /** @type {any} */ win, /** @type {any} */ api) => {
-    const now = app.overlays();
-    return now.length ? overlaid(now, { shown, win, unit: api.model.unit * app.look.scale, look: app.look, way,
-      measure: api.draw.measure, sign: app.signOf }) : [];
+    const now = app.overlays(), joins = now.flatMap((/** @type {any} */ q) =>
+      (q.joins || []).map((/** @type {any} */ j) => ({ ...j, color: app.look.names[q.whose + ':' + j.color] || app.look.names[j.color] || j.color }))), unit = api.model.unit * app.look.scale;
+    /** @type {any[]} */ const out = [];
+    let more = false;
+    if (joins.length) {
+      const q = joined(joins, { shown, win, unit, way, colorOf: c => c });
+      out.push(...q.ops);
+      more = q.live;
+    }
+    for (const q of now) if (q.live) more = lively(q, shown, win, unit, api.draw.measure, out) || more;
+    if (more) requestAnimationFrame(() => map.wake());
+    return now.length ? out.concat(overlaid(now, { shown, win, unit: api.model.unit * app.look.scale, look: app.look, way,
+      measure: api.draw.measure, sign: app.signOf })) : [];
   };
+
+  /** what a plug-in draws over the map at each frame. After a fault it draws no more
+   * @param {any} q @param {any[]} shown @param {any} win @param {number} unit @param {any} measure @param {any[]} out */
+  function lively(q, shown, win, unit, measure, out) {
+    const by = new Map(shown.map(s => [s.id, s])), w = win.w / unit, h = win.h / unit;
+    let more = false;
+    try {
+      const of = (/** @type {string} */ id) => {
+        const s = by.get(id);
+        return s ? { x: s.x / unit, y: s.y / unit, w: s.w / unit, h: s.h / unit } : null;
+      };
+      const d = drawing(pen => { more = !!q.live(pen, { of, w, h }); }, null, w, h, { measure, look: app.look, budget: 2000,
+        paint: name => app.look.names[q.whose + ':' + name] || app.look.names[name] || name });
+      if (d.marks.length) out.push(placed(d, { x: 0, y: 0, unit, id: q.whose + ' live' }));
+    } catch (e) {
+      q.live = null;
+      app.blame('overlay.throws', q.whose + ' live', e, '');
+    }
+    return more;
+  }
 
   // (the things are the page's, and stay when the map goes)
   const source = { ...app.source, chunk, content, thing: app.thing, face: faces.face, close() {} };

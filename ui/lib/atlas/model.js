@@ -3,6 +3,7 @@
 // given to it, so a test runs an hour of use in a second, and a terminal, a plug-in or a page all have the same map. What can be done to it is commands.js, and nothing
 // else changes it; a host calls run(), tick() and, for what is locked, answers the hooks. MIT
 import * as A from './math.js';
+import { heldWide, namesEnd } from './src/core/heads.js';
 import * as Lock from './lock.js';
 import * as Space from './space.js';
 import * as Scene from './scene.js';
@@ -72,13 +73,14 @@ function create(o) {
     steps.reverse();
     const at = (/** @type {number} */ z) => {
       let s = { x: 0, y: 0, w: 1, h: 1 / root.c.aspect };
-      let depth = 0, owner = { h: root, i: 0 };
+      let depth = 0, owner = { h: root, i: 0 }, edge = -Infinity;
       for (const { h, i, k } of steps) {
         const f = A.inner(h, i, s, depth, unit() / z, owner);
         if (!f.join) { s = A.child(f, h, k); ++depth; }
+        edge = Math.max(edge, namesEnd(h.c.heads, f));
         owner = { h, i: k };
       }
-      return s;
+      return { ...s, beside: s.x >= edge - 1e-9 && edge > 0 };
     };
     return { ...at(v.z), at };
   }
@@ -117,13 +119,15 @@ function create(o) {
   /** @param {Target} w */
   function frameOf(w, share = FILL, lock = false) {
     const height = Math.max(1, size.h - top);
+    // (the names of the rows are held at the left of it)
+    const names = !lock && /** @type {any} */ (w).beside ? heldWide(size.w, unit()) : 0, wide = size.w - names;
     const maxAspect = lock ? Math.max(1, size.w / 200) : Infinity;
     const fit = (/** @type {number} */ z) => {
       const r = atScale(w, z);
       const most = lock ? r.w * Math.max(1, size.h / 200) : Infinity;
-      return Math.max(Math.min(r.w, r.h * maxAspect) / size.w, Math.min(r.h, most) / height) * z;
+      return Math.max(Math.min(r.w, r.h * maxAspect) / wide, Math.min(r.h, most) / height) * z;
     };
-    let lo = 0, hi = Math.min(1e13, share * size.w / w.w);
+    let lo = 0, hi = Math.min(1e13, share * wide / w.w);
     while (hi < 1e13 && fit(hi) < share - 1e-12) hi = Math.min(1e13, hi * 2);
     // The common width-limited case already fits.
     if (Math.abs(fit(hi) - share) < 1e-12) lo = hi;
@@ -132,8 +136,11 @@ function create(o) {
       if (fit(z) < share) lo = z;
       else hi = z;
     }
-    const z = Math.max(floor, hi), r = atScale(w, z);
-    return { z, x: r.x + (r.w - size.w / z) / 2, y: r.y + (r.h - (size.h + top) / z) / 2 };
+    // (on a map of fixed places a thing as wide as all of it is gone to and not away from: no farther off than the whole)
+    const kept = !lock && /** @type {any} */ (space.peek(rootId()))?.c.keeps;
+    const z = Math.max(floor, hi, kept ? home().z : 0), r = atScale(w, z);
+    const to = { z, x: r.x + (r.w - (size.w + names) / z) / 2, y: r.y + (r.h - (size.h + top) / z) / 2 };
+    return kept ? within(to) : to;
   }
   const isLocked = () => lock.state === 'locked' || lock.state === 'pulling', going = () => !!(L && L.going);
   const stop = () => { way = null; slide = null; goal = null; after = null; };

@@ -5,7 +5,7 @@ import { BUDGET, drawing, placed } from '../draw/pen.js';
 
 /** the least room under a name, in px at type 1 */
 const LEVELS = /** @type {const} */ ([['page', 360, 240], ['face', 150, 90], ['glance', 56, 20]]);
-const PER_FRAME = 4, SLOW = 8, TIMES = 3, KEPT = 600;
+const PER_FRAME = 4, SLOW = 8, TIMES = 3, KEPT = 900;
 
 /** @param {any} app @param {() => void} wake asks for another frame */
 function createFaces(app, wake) {
@@ -16,7 +16,8 @@ function createFaces(app, wake) {
 
   /** @param {string} kind @param {any} thing @param {string} what @param {unknown} e */
   function fault(kind, thing, what, e) {
-    bad.set(kind, (bad.get(kind) || 0) + 1);
+    // (a slow one is told of, and goes on: a machine may be slow for a moment)
+    if (what !== 'slow') bad.set(kind, (bad.get(kind) || 0) + 1);
     if (!told.has(kind + what)) { told.add(kind + what); app.blame('kind.draw', `${app.kindAs(thing).owner} kinds.${kind}.draw`, e, thing.id); }
   }
   /** the picture for so much room, or null when the kind has none
@@ -24,17 +25,24 @@ function createFaces(app, wake) {
    * @param {string} on the color of the thing */
   function made(t, w, h, measure, on) {
     const { id: kind, kind: k, owner } = app.kindAs(t), look = app.look;
-    const at = LEVELS.findIndex(([n, a, b]) => k.draw?.[n] && w >= a && h >= b);
+    let at = LEVELS.findIndex(([n, a, b]) => k.draw?.[n] && w >= a && h >= b);
+    // (one that is all picture has it at any size)
+    if (k.bare && at < 0 && w >= 6 && h >= 3) at = LEVELS.findLastIndex(([n]) => k.draw?.[n]);
     if (at < 0 || (bad.get(kind) || 0) >= TIMES) return null;
     const [level] = LEVELS[at], how = k.draw[level], was = kept.get(t.id);
     const near = was && was.thing === t && was.look === look && was.how === how && was.measure === measure && was.on === on;
-    if (near && Math.abs(was.d.w - w) <= was.d.w / 16 && Math.abs(was.d.h - h) <= was.d.h / 16) return was.d;
+    const loose = k.bare ? 8 : 16;
+    if (near && Math.abs(was.d.w - w) <= was.d.w / loose && Math.abs(was.d.h - h) <= was.d.h / loose) return was.d;
     const now = Math.floor(performance.now() / 12);
     if (now !== frame) { frame = now; spent = 0; }
-    if (spent > PER_FRAME) { wake(); return near ? was.d : null; }
+    if (spent > PER_FRAME) {
+      // (the one there is does for a moment, a little larger or smaller, so that nothing goes out while the map moves)
+      wake();
+      return was && was.thing === t && was.look === look ? was.d : null;
+    }
     const before = performance.now(), color = look.colorOf(kind, k.color);
     try {
-      const d = drawing(how, t, w, h, { measure, look, budget: BUDGET[level], base: app.baseOf(t, level),
+      const d = drawing(how, t, w, h, { measure, look, budget: k.bare ? BUDGET.page : BUDGET[level], base: app.baseOf(t, level),
         sign: name => app.signOf(name, owner), paint: (name, word) =>
           look.paintOn(look.names[owner + ':' + name] ? owner + ':' + name : named(look, name), on, color, !!word) });
       kept.delete(t.id);
@@ -64,10 +72,12 @@ function createFaces(app, wake) {
       const draw = (/** @type {any} */ { x, y, w, h, unit, a, measure, on }) => {
         const d = w > 0 && h > 0 ? made(t, w / unit, h / unit, measure, on) : null;
         if (!d) kept.delete(id);
-        return d ? [placed(d, { x, y, unit, a, id: id + ' drawing' })] : [];
+        const scale = d ? Math.min(w / unit / d.w, h / unit / d.h) : 1;
+        return d ? [placed(d, { x: x + (w - d.w * unit * scale) / 2, y, unit: unit * scale, a, id: id + ' drawing' })] : [];
       };
       // (with things in it, it is only drawn as long as it is closed)
       draw.closed = !!t.count;
+      draw.bare = !!app.kindAs(t).kind.bare;
       return draw;
     },
     level: (/** @type {string} */ id) => kept.get(id)?.level,
