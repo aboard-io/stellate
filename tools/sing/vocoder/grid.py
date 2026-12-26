@@ -29,7 +29,7 @@ CENTRES = hertz(np.linspace(ERB_LOW, ERB_HIGH, 2 * BANDS + 1)[1::2])
 
 # How far the breath swells and falls once a period: its power is 1 + PULSE cos(phase - LAG), where phase 0 is the
 # voice's pulse. Eight singers' breath moves by 0.2 to 0.5 over 2 kHz and hardly at all under 1 kHz, and is
-# strongest about a sixth of a period late. They differ, so this is a middle.
+# strongest about a sixth of a period late. They differ, so this is a middle, for frames that do not say (`pulse`).
 PULSE = np.clip((CENTRES - 1000) / 2000, 0, 1) * 0.4
 LAG = 1.0
 

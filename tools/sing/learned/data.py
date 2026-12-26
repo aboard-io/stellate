@@ -46,9 +46,17 @@ def load(refused=False):
             continue
         with np.load(where.MADE / 'frames' / f'{name}.npz') as f:
             one = {k: f[k] for k in KEPT}
-        one.update(phones=labels[name]['phones'], held=name in held, name=name)
+            pulse = f['pulse'] if 'pulse' in f.files else None
+        one.update(pulse=pulse, phones=labels[name]['phones'], held=name in held, name=name)
         out[name] = one
     return out
+
+
+def her_pulse(sheets):
+    """How her breath swells in each period: (2, bands), the middle of all her sentences. One alone is uneven."""
+    all_of = np.stack([s['pulse'] for s in sheets.values() if s['pulse'] is not None and not s['held']])
+    turn = np.mean(all_of[:, 0] * np.exp(1j * all_of[:, 1]), 0)
+    return np.stack([np.median(all_of[:, 0], 0), np.angle(turn)]).astype('f4')
 
 
 def steady(one, p):

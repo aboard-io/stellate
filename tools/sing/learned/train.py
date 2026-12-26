@@ -213,6 +213,7 @@ def second(net, sheets, movement, steps, save):
     torch.manual_seed(2)
     learn = {k: s for k, s in sheets.items() if not s['held']}
     sound = recordings(learn)
+    pulse = data.her_pulse(sheets)
     critics = torch.nn.ModuleList([Critic(HEARD + 1), Critic(BANDS)]).to(DEVICE)
     best = torch.optim.AdamW(net.parameters(), 5e-4, betas=(0.8, 0.99), weight_decay=0.01)
     judge = torch.optim.AdamW(critics.parameters(), 4e-4, betas=(0.8, 0.99), weight_decay=0.01)
@@ -239,17 +240,19 @@ def second(net, sheets, movement, steps, save):
         cut = slice(cut.start, cut.start + 160)
         heard = 0.0
         if real and i % 2 == 0:
-            y = render_torch(env[real][:, cut], noise[real][:, cut], said[real][:, cut], b['f0'][real][:, cut], start=start)
+            y = render_torch(env[real][:, cut], noise[real][:, cut], said[real][:, cut], b['f0'][real][:, cut], start=start,
+                             pulse=pulse)
             x = np.stack([sound[b['rows'][r]['name']][240 * (b['rows'][r]['start'] + cut.start):][:160 * 240]
                           for r in real])
             heard = sound_loss(y, to(x), 7400)
         elif i % 2:
             some = slice(BATCH // 4, BATCH // 4 + 4)
             f0 = b['f0'][some][:, cut] * 2 ** (torch.rand(4, 1, device=DEVICE) * 1.9 - 0.7)
-            y = render_torch(env[some][:, cut], noise[some][:, cut], said[some][:, cut], f0, start=start)
+            y = render_torch(env[some][:, cut], noise[some][:, cut], said[some][:, cut], f0, start=start,
+                             pulse=pulse)
             with torch.no_grad():
                 x = render_torch(b['env'][some][:, cut], b['noise'][some][:, cut], b['voiced'][some][:, cut], f0,
-                                 start=start + 7 * 4800)
+                                 start=start + 7 * 4800, pulse=pulse)
             heard = sound_loss(y, x, 7400)
         loss = loss + 0.5 * heard
         judged = 0.0
@@ -319,7 +322,7 @@ def main():
         net.load_state_dict(torch.load(where.MADE / 'first.pt'))
         movement, manner = ways(net, sheets)
         times = bursts(sheets)
-        np.savez(where.MADE / 'ways.npz', ways=movement.ways, manner=manner, bursts=json.dumps(times), slow_ways=movement.slow_ways,
+        np.savez(where.MADE / 'ways.npz', ways=movement.ways, manner=manner, pulse=data.her_pulse(sheets), bursts=json.dumps(times), slow_ways=movement.slow_ways,
                  targets=np.stack(list(movement.targets.values())), target_names=list(movement.targets),
                  **{f'moves {k}': s['moves'] for k, s in sheets.items() if s['held']},
                  **{f'manner {k}': s['manner'] for k, s in sheets.items() if s['held']})

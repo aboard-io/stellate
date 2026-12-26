@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+import life
 import where
 from data import Movement, wander
 from net import Net
@@ -21,6 +22,7 @@ from vocoder.analyse import widen
 from vocoder.grid import EDGES, FLOOR, GRID
 
 SHUT = 0.025                 # s: the shortest closure that is heard as one
+INTAKE = -10.0               # dB: a breath taken, against an H
 LOUD = -16.0                 # dB rms of a phrase's loud half
 
 
@@ -59,10 +61,11 @@ def decide(score, phones):
 
 
 class Singer:
-    def __init__(self, weights='second.pt', much=0.7, slow=0.2):
+    def __init__(self, weights='second.pt', much=0.9, slow=0.2):
         with np.load(where.MADE / 'ways.npz') as f:
             self.movement = Movement(f['ways'])
             self.manner = f['manner']
+            self.pulse = f['pulse'] if 'pulse' in f.files else None
             self.bursts = json.loads(str(f['bursts']))
         self.much, self.slow = much, slow
         self.net = Net()
@@ -102,12 +105,34 @@ class Singer:
         env, noise, voice = self.net(t(names, torch.long), t(numbers), t(moves), t(manner), t(f0))
         voiced = decide(voice[0].numpy(), phones)
         noise = noise[0].numpy().clip(-120, None)
-        return narrow({'env': env[0].numpy(), 'noise': noise, 'voiced': voiced, 'hop': HOP})
+        out = {'env': env[0].numpy(), 'noise': noise, 'voiced': voiced, 'hop': HOP}
+        if self.pulse is not None:
+            out['pulse'] = self.pulse
+        return narrow(out)
 
-    def sing(self, plan, seed=1):
+    def breath(self):
+        """The noise of her own H, before the plainest vowel: what a breath taken is made of."""
+        rest = dict(stress=0, part='none')
+        phones = [dict(rest, ph='PAU', t0=0, t1=0.2), dict(ph='HH', stress=1, part='onset', t0=0.2, t1=0.3),
+                  dict(ph='AH', stress=1, part='nucleus', t0=0.3, t1=0.6)]
+        still = np.zeros((120, len(self.movement.ways)), 'f4')
+        return self.frames(phones, np.full(120, 200, 'f4'), moves=still)['noise'][46:56].mean(0)
+
+    def sing(self, plan, seed=1, alive=True):
+        """(frames, f0). Alive: with the small things of life.py. Otherwise the plan's pitch as it stands."""
         count = min(len(plan['f0']), round(plan['phones'][-1]['t1'] / HOP))
-        f0 = np.asarray(plan['f0'][:count], 'f4')
-        return self.frames(self.timed(plan['phones']), f0, seed=seed), f0
+        f0, phones = np.asarray(plan['f0'][:count], 'f4'), self.timed(plan['phones'])
+        if not alive:
+            return self.frames(phones, f0, seed=seed), f0
+        rng = np.random.default_rng(seed + 2000)
+        f0 = life.pitch(f0, rng).astype('f4')
+        frames = self.frames(phones, f0, seed=seed)
+        level, airy = life.effort(phones, count, rng)
+        frames['env'] = frames['env'] + life.lean(level, frames['env'].shape[1])
+        sung = level + airy * frames['voiced']
+        intake = life.taken(phones, count, self.breath() + INTAKE)
+        frames['noise'] = np.maximum(np.maximum(frames['noise'] + sung[:, None], intake), FLOOR)
+        return frames, f0
 
 
 def even_loudness(x, target=LOUD):
@@ -150,7 +175,7 @@ def main():
         took = time.time() - since
         name = path.name.replace('.plan.json', '').replace('.json', '')
         for end, some in (('', frames), ('-wide', widen(frames, SLT))):
-            save(out / f'{name}{end}.npz', some)
+            save(out / f'{name}{end}.npz', dict(some, f0=f0))
             write_wav(out / f'{name}{end}.wav', even_loudness(render(some, f0)))
         print(f'{name}: {len(f0) * HOP:.1f} s, the net took {took:.2f} s on one core')
 

@@ -131,6 +131,18 @@ class Edges(unittest.TestCase):
         self.assertTrue(np.all(np.diff(wide['env'][50, GRID > 7300]) < 0))
 
 
+class Breath(unittest.TestCase):
+    def test_a_breath_in_pulses_is_heard_as_one(self):
+        found = []
+        for pulse in (0.0, 0.9):
+            x, _, _ = singer(130, seconds=2, vibrato=30, breath=-40, pulse=pulse)
+            depth, _ = analyse(x, RATE)[0]['pulse']
+            found.append(np.mean(depth[10:18]))
+        print(f'a steady breath reads {found[0]:.2f}, one 0.9 deep {found[1]:.2f}')
+        self.assertLess(found[0], 0.3)
+        self.assertGreater(found[1], 0.6)
+
+
 class Bursts(unittest.TestCase):
     def test_a_burst_stays_sharp(self):
         for late in (0, 1, 2, 3, 4):
@@ -196,7 +208,7 @@ class Rendering(unittest.TestCase):
         for kind, least in ((torch.float32, 60), (torch.float64, 100)):
             given = [torch.tensor(np.asarray(v)[None], dtype=kind, requires_grad=True)
                      for v in (frames['env'], frames['noise'], frames['voiced'], f0)]
-            got = render_torch(*given)
+            got = render_torch(*given, pulse=frames['pulse'])
             gap = got.detach().numpy()[0] - want
             under = 10 * np.log10(np.mean(want ** 2) / np.mean(gap ** 2))
             print(f'torch {kind}: the difference is {under:.0f} dB under the sound')
