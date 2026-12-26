@@ -29,18 +29,13 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
   assert.deepEqual(labs.filter(id => !there.includes(id)), [], of + ': all studios are in the one list');
   if (phone) await page.locator('[data-k="dock.tracks"]').click();
   const before = await song(page);
-  // (a rack, and a studio that is one, is put in the song when it is there: on a track of its own, which is then the chosen one, and
-  // the next rack takes its place. Undone, the song is as it was)
-  const count = () => page.evaluate(() => window.S88.song.tracks.length), many = await count(), steps = await page.evaluate(() => window.S88Doc.history.length);
+  // (a rack, and a studio that is one, is on a track of its own while it is looked at. Closed as it was opened, the song, what can be
+  // undone and the chosen track are as they were)
+  const kept = () => page.evaluate(() => JSON.stringify([window.S88.song, window.S88Doc.history.length])), was = await kept(), many = await page.evaluate(() => window.S88.song.tracks.length);
   const back = async id => {
-    if (await count() > many) {
-      assert.equal((await song(page)).t, many, `${of}: the track that ${id} is on is chosen`);
-      assert.equal(await count(), many + 1, `${of}: ${id} took one track`);
-      await page.evaluate(n => { while (window.S88Doc.history.length > n) window.S88Doc.undo(); window.S88Surface.page.g.TR.choose(2); }, steps);
-      assert.equal(await count(), many, `${of}: undo takes ${id} out of the song`);
-    }
     for (let i = 0; i < 20 && JSON.stringify(await song(page)) !== JSON.stringify(before); ++i) await page.waitForTimeout(50);
     assert.deepEqual(await song(page), before, `${of}: back from ${id}, the song is where it was`);
+    assert(await kept() === was, `${of}: ${id}, opened and closed, has changed nothing in the song`);
   };
   // (on a phone the rooms and the best of the studios: the list is the same one)
   for (const id of phone ? [...ROOMS, ...FAVOURITES] : [...ROOMS, ...labs]) {
@@ -71,7 +66,7 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
     await list.locator(`[data-id="${id}"]`).click();
     await page.waitForFunction(i => window.S88Surface.app.state.front === i, id, { timeout: 30000 }).catch(() => { throw new Error(`${of}: a press on ${id} does not open it`); });
     await page.waitForFunction(i => document.querySelector(`.za-f[data-place="${i}"]`)?.getAnimations().every(a => a.playState !== 'running'), id);
-    if (id.startsWith('rack:')) await page.waitForFunction(n => window.S88.song.tracks.length > n, many, { timeout: 30000 }).catch(() => { throw new Error(`${of}: ${id} is not in the song`); });
+    if (id.startsWith('rack:')) await page.waitForFunction(n => window.S88.song.tracks.length === n + 1 && window.S88Doc.looked(), many, { timeout: 30000 }).catch(() => { throw new Error(`${of}: ${id} is not to be heard while it is looked at`); });
     await page.locator(`.za-f[data-place="${id}"] .za-h button[data-key=close]`).click();
     await page.waitForFunction(i => !window.S88Surface.app.state.open.some(o => o.id === i), id);
     if (phone) await page.locator('[data-k="dock.tracks"]').click();
