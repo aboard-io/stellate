@@ -174,6 +174,19 @@ int main() {
             check(c < r.most, (std::string("a tongued ") + r.name + " does not tick: the steepest a band falls in 4 ms, dB").c_str(), c);
         }
     }
+    { // and a note that ends on the breath does not knock: the tone thins before it goes. (It stood at full until the reed stopped
+      // beating, then went all at once.) The most that goes in 20 ms while the note is within 10 dB of full: 4 to 10 dB on the cornett,
+      // trumpet, ney and whistles, and 12 to 36 on the reeds before their lips closed with the breath
+        const Player winds[] = { { "WIND", 8 }, { "WIND", 1 }, { "WIND", 4 }, { "WIND", 6 }, { "WIND", 2 }, { "WIND", 5 }, { "WIND", 9 }, { "BRASS", 5 }, { "BRASS", 0 }, { "WIND", 21 } };
+        const char* names[] = { "clarinet", "alto sax", "oboe", "bassoon", "tenor sax", "English horn", "bass clarinet", "cornett", "trumpet", "ney" };
+        const int notes[] = { 67, 63, 72, 55, 53, 67, 48, 67, 65, 67 };
+        for (size_t k = 0; k < 10; ++k) {
+            Rig a(winds[k]); const int n = notes[k]; a.on(n + 2, 80); a.run(.5); a.on(n, 80); a.off(n + 2); a.run(.5); a.off(n); a.run(.5);
+            const double full = loud(a.out, .85, .1); double most = 0;
+            for (double t = .99; t < 1.35; t += .001) if (loud(a.out, t, .01) > full - 10) most = std::max(most, loud(a.out, t, .01) - loud(a.out, t + .02, .01));
+            check(most < 9, (std::string("the end of a note on the ") + names[k] + " does not knock: dB gone in 20 ms").c_str(), most);
+        }
+    }
     const Player reeds[] = { { "BRASS", 5 }, { "BRASS", 0 }, { "WIND", 8 }, { "WIND", 10 }, { "WIND", 12 } };
     for (const Player& p : reeds) { // 3. let go and played again on one sample, or played again under a finger that is still down
         Rig a(p); a.on(69); a.run(.4); a.off(69); a.on(69); a.run(.3);

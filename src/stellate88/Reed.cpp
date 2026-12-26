@@ -119,7 +119,7 @@ struct Sax {
     // what leaves: the transmitted wave's last sample, a DC blocker, the bell's high-pass
     float cap0 = 0.35f;
     float hiRef = 0.35f, radLp = 0, radK = 0, outLp = 0, outLpK = 1;
-    float tx1 = 0, dcX = 0, dcY = 0, bellLp = 0, bellK = 0, bellW = 0, gain = 1, gainT = 1, velT = 1, push = 0;
+    float tx1 = 0, dcX = 0, dcY = 0, bellLp = 0, bellK = 0, bellW = 0, gain = 1, gainT = 1, velT = 1, push = 0, lips = 1;
     int quiet = 0;
     float sr = 48000, nzK = 1, fx = 0; // (nzK: the air's fitted scale; fx: the note's place in its size's range, 0..1)
     // the per-sample rates of the controls' glides, set from their times so they are the same at any sample rate:
@@ -186,7 +186,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.eA = float(o.env.a < 1 ? 1 : o.env.a) / 1000;
     S.eD = float(o.env.d < 1 ? 1 : o.env.d) / 1000;
     S.eS = clip(o.env.s / 100, 0, 1);
-    S.eR = float(o.env.r < 5 ? 5 : o.env.r) / 1000;
+    S.eR = 3 * float(o.env.r < 5 ? 5 : o.env.r) / 1000; // (longer than written: the lips do most of the closing, below, and the reed beats on under them)
     const bool wasHeld = S.held;
     S.held = c.held;
     const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
@@ -657,7 +657,11 @@ float core(Sax& S, float* b, float pm) {
     const float dc = out - S.dcX + S.dcR * S.dcY;
     S.dcX = out;
     S.dcY = snap0(dc);
-    float o = dc * S.gain * S.dyn * (1 - S.swell);
+    // (a breath let go: the lips close on it as it falls, so the tone fades from the first, and is
+    // small by the time the reed stops beating. Without, it stood at full for 60 ms and lost 20 dB in the next 20: a knock at the
+    // end of every note not stopped by the tongue. docs/WIND.md 20)
+    S.lips += ((S.held ? 1 : S.env * S.env) - S.lips) * S.kCtl;
+    float o = dc * S.gain * S.dyn * (1 - S.swell) * S.lips;
     S.swell = snap0(S.swell * S.swellK);
     if (S.paired) {
         S.outLp = snap0(S.outLp + (o - S.outLp) * S.outLpK);
