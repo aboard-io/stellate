@@ -61,7 +61,7 @@ async function printed(B, j) {
 
 /** one of `these`: its song, and how many seconds of it */
 async function asked(B, j) {
-  let song = j.score ? await printed(B, j) : B.build(null, { genre: j.genre, seed: j.seed ?? seed, ...(j.dials ? { dials: j.dials } : {}) });
+  let song = j.score ? await printed(B, j) : B.build(null, { genre: j.genre, seed: j.seed ?? seed, ...(j.dials ? { dials: j.dials } : {}), ...(j.returns ? { returns: j.returns } : {}) });
   if (j.shorter) song = require('./spoil.js').shorter(song);
   if (j.bars) song = require('./spoil.js').layOut(B, song, { ...j, seed: 1 }).song; else if (!j.whole && j.at) song = from(song, j.at);
   const all = length(song), want = j.whole || j.bars ? all + 2.5 : Math.min(j.secs || secs, all + 2.5);

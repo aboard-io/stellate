@@ -255,6 +255,15 @@ for (const [k, words, about] of [['repeats', Played.REPEATS, 'What changes when 
   ['strums', Played.STRUMS, 'How the notes of a chord are struck. Left out, the instrument says'], ['room', Played.ROOM, 'What an accompaniment does for the tune']])
   F('played.' + k, byPlayer(words), r => r.played?.[k], (r, v) => { (r.played ||= {})[k] = typeof v === 'string' ? v.toLowerCase() : Object.fromEntries(Object.entries(v).map(([who, w]) => [who, w.toLowerCase()])); }, about, words);
 
+// what a part does when it comes back (generators/returns.js): one word for the first time, the next for the second
+const Returns = root.S88Returns || require('./generators/returns.js'), AS_WAS = 'plain';
+const comeBack = words => v => { const l = [].concat(v); return l.length < 1 || l.length > 4 ? 'needs 1 to 4 words, one for each time' : l.map(w => w === AS_WAS ? '' : word(words)(w)).find(Boolean) || ''; };
+const returning = (who, words, about) => F('returns.' + who, comeBack(words), r => r.returns?.[who]?.map(w => w || AS_WAS), (r, v) => { (r.returns ||= {})[who] = [].concat(v).map(w => (w === AS_WAS ? '' : w.toLowerCase())); }, about, { ...words, [AS_WAS]: 'As it was' });
+for (const who of ['lead', 'bass', 'chords', 'drums']) returning(who, Returns.WAYS[who], 'What it does when it comes back: a word for the first time, another for the second');
+returning('harmony', Returns.WAYS.harmony, 'Other chords where the same ones come back. Not over a drone');
+F('returns.turn', flag, r => r.returns?.turn, (r, v) => { if (v) (r.returns ||= {}).turn = true; }, 'The bar before a part comes back leads there, by the chord a fifth above');
+for (const [who, role] of Object.entries(EXTRAS)) if (role !== 'DRUMS') returning(who, Company.WAYS[role], 'How it joins in when what it played comes back');
+
 // the drummer's bar, and what always and never happens in it
 for (const [name, k] of Object.entries(LANES)) F('drums.' + name, steps, r => { const t = r.drums[k]; if (!t) return []; const p = r.chance?.[k] || {}; return [...t].flatMap((c, i) => c === '.' ? [] : [c === 'X' || p[i] ? Object.assign({ at: i }, c === 'X' ? { hard: true } : {}, p[i] ? { chance: p[i] } : {}) : i]); },
   (r, v, c) => { if (!v.length) return; const a = Array(c.steps).fill('.'); for (const h of v) { const at = isMap(h) ? h.at : h; a[at] = h.hard ? 'X' : 'x'; if (h.chance && h.chance < 100) ((r.chance ||= {})[k] ||= {})[at] = h.chance; } r.drums[k] = a.join(''); }, 'The steps it plays on, from 0');
