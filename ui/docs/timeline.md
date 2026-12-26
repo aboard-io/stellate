@@ -22,7 +22,7 @@ A song has up to 512 sections and 64 scenes. A section lasts from 1 to 64 bars.
 
 ## The rows
 
-![The song: 1 the menu Rows, 2 the parts, 3 the chords, 4 the transitions, 5 the feel, 6 the tempo, 7 the video, 8 the head of a track, 9 the notes of a track](img/timeline-rows.png)
+![The song: 1 the menu Lanes, 2 the parts, 3 the chords, 4 the transitions, 5 the feel, 6 the tempo, 7 the video, 8 the head of a track, 9 the notes of a track](img/timeline-rows.png)
 
 Table: The rows of the song, from top to bottom
 
@@ -36,25 +36,27 @@ Table: The rows of the song, from top to bottom
 | **Video** | Holds [the scenes of the video](video.md). |
 | Tracks | Holds one row for each track, with its notes or its recordings. |
 
-At first only the parts, the chords, the transitions and the tracks are shown.
+A row is shown when the song has something in it: its chords, its transitions, its changes of tempo, the feel that you drew, or a video. The other rows are in the menu **Lanes**.
 
 To show or hide a row:
 
-1. Click **Rows** at the left of the parts.
+1. Click **Lanes** at the left of the parts. On a phone it is the button with three lines, under the name of the song.
    A menu opens. A tick stands beside each row that is shown.
-2. Choose **Chords**, **Transitions**, **Feel**, **Tempo**, **Video** or **Waves, under each sound**.
+2. Choose **Chords**, **Transitions**, **Feel**, **Tempo** or **Video**.
 
-The same menu can draw [a line of changes](automation.md) for the chosen track or for the level of the whole song.
+A row that you show stays shown. A row that you hide, and that the song has something in, comes back with another song or the next time that you open the page.
+
+The same menu can draw [a line of changes](automation.md) for the level of the whole song. For one track, click the curve in its head, or press A.
 
 ## Wider and narrower bars
 
-A song fits the width of the window. To see the notes better, make the bars wider with the button **+** beside **Rows**, and narrower with **−**. The names of the tracks stay in view.
+A song fits the width of the window. To see the notes better, make the bars wider with the button **+** beside **Lanes**, and narrower with **−**. The names of the tracks stay in view.
 
 Table: Ways to make the bars wider or narrower
 
 | With | Do this |
 | --- | --- |
-| The buttons | Click **+** or **−** beside **Rows**. |
+| The buttons | Click **+** or **−** beside **Lanes**. |
 | A wheel | Hold Ctrl, or Command on a Mac, and turn the wheel over the song. |
 | A trackpad, or a finger on glass | Move two fingers apart, or together. |
 | The keyboard | Choose something in the song, and press + or −. Press 0 to see the whole song. |
@@ -143,7 +145,7 @@ A transition changes the sound of the whole mix during the last bars of a part. 
 
 To add a transition:
 
-1. Find the end of the part in the row **Transitions**.
+1. Find the end of the part in the row **Transitions**. If the song has no transition yet, choose **Transitions** in the menu **Lanes** first.
 2. Click the plus there.
    A menu opens, with the transitions in groups such as **Rises** and **Falls away**.
 3. Choose one, for example **Filter drop**.

@@ -33,7 +33,11 @@ const place = () => {
   if (!r || !bar?.width) return null;
   return r.width > 160 ? r : document.dir === 'rtl' ? { left: bar.left + 4, top: r.top, width: r.right - bar.left - 4, height: r.height } : { left: r.left, top: r.top, width: bar.right - r.left - 4, height: r.height };
 };
-const say = s => {
+/** a message with the names in it as the page writes them: Added Poly 30, and not POLY 30. Signs (MIDI, SPL) stay */
+const SIGNS = /^(MIDI|SPL|WAV|CPU|VST|PNG|BPM|USB|URL|MPE|LUFS|API)$/;
+const plainly = s => String(s).replace(/\b[A-Z][A-Z0-9'&+-]*(?: [A-Z0-9][A-Z0-9'&+-]*)*\b/g, w => /[A-Z].*[A-Z].*[A-Z]/.test(w) && !w.split(' ').some(q => SIGNS.test(q)) ? nice(w) : w);
+const say = said => {
+  const s = plainly(said);
   $('.say')?.remove();
   const e = h('div', { class: 'say', role: 'status', onclick: () => e.remove() }, h('span', null, s)), at = place();
   const base = 15 * Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);

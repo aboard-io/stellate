@@ -560,6 +560,7 @@ try {
   // thirty tracks: every address of the dock comes back, no name is cut, and it plays on while the hand goes about
   await q.evaluate(() => { for (let i = 0; S88.song.tracks.length < 30 && i < 40; ++i) S88C.exec('track.add', { mode: 0 }); });
   await until(() => document.querySelectorAll('.head[data-t]').length === S88.song.tracks.length);
+  assert.match(await q.evaluate(() => document.querySelector('.say').textContent), /^Added Poly 30$/, 'a name is said as it is written');
   const many = await song(q, 's.tracks.length');
   assert.ok(many >= 16, 'many tracks: ' + many);
   await q.locator('.head[data-t="0"] .name').click();
