@@ -579,7 +579,7 @@ const heldPlace = () => { try { return decodeURIComponent(Where.split(location.h
 const ofLibrary = (way, id) => 'map/' + way + '/' + encodeURIComponent(id);
 /** the address of what is in front. A room is a step of the browser's history, so Back leaves it */
 function address() {
-  if (still || waiting || sought || !ready) return;
+  if (still || waiting || sought || arriving || !ready) return;
   const inside = covered(), now = here(), { place } = now, hash = '#' + Where.join(now);
   // (where one is in it is written when that has come to rest)
   if (heldPlace() === decodeURIComponent(place)) { if (inside) pushed ||= !!history.state?.room; return; }
@@ -639,7 +639,7 @@ const cardAt = () => !finder.shut && finder.chosen?.id || '';
 let arriving = 0;
 addEventListener('popstate', () => {
   clearTimeout(arriving);
-  arriving = setTimeout(() => { arriving = 0; }, 1000);
+  arriving = setTimeout(() => { arriving = 0; address(); }, 1000);
 });
 addEventListener('hashchange', () => {
   clearTimeout(arriving);
