@@ -60,7 +60,7 @@ const Kin KIN[4] = {
 // square of the breath: as much at a note's start as in its middle, and little of it heard as a player's.) By the recorded
 // flute's measure, docs/WIND.md 20; the names are Kin's
 struct Blown { double gust; fitted::Line rise, air, bore, hush; };
-constexpr Blown FLUTE_BREATH { 6, { 1.7f, .9f }, { .0012f, .004f }, { .04f, .08f }, { .4f, .4f } };
+constexpr Blown FLUTE_BREATH { 6, { 1.5f, .4f }, { .0012f, .004f }, { .04f, .08f }, { .4f, .4f } };
 constexpr radiation::Table KIN_RAD[4] = {
     { 4, 2.2f, { { 1, 420.f, .3f, .7f }, { 2, 5500.f, -1.8f, .7f }, { 0, 677.f, 7.8f, .9f }, { 0, 1623.f, 1.f, 1.1f } } },
     { 4, 3.7f, { { 1, 420.f, -4.2f, .7f }, { 2, 5500.f, -.5f, .7f }, { 0, 1077.f, 2.3f, .9f }, { 0, 2129.f, -.1f, 1.1f } } },
