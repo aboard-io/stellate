@@ -95,7 +95,7 @@ try {
   await pressed(p, 'c1.1');
   await k(p, 'c1.1').dblclick();
   await tabIs(p, 'clip');
-  assert.match(await p.locator('.dkof').innerText(), /Bass/);
+  assert.match(await p.locator('.dkof').innerText(), /^Bass · \S/, 'one name: whose, and which');
 
   // ---- the hand moves it along the bars, copies it with Alt, makes it shorter by its end, and puts it on another track
   await k(p, 'dock.shut').click();
@@ -254,6 +254,14 @@ try {
     const at = await f.evaluate(() => { const r = document.querySelector('[data-in=main] .mp-grab .mp-ring').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }), was = await whole();
     await finger(at, [at[0] + 50, at[1]]);
     assert.notEqual(await whole(), was, 'a finger that goes across moves what is played, in the picture of the instrument'); }
+  // ---- on a phone the clip and the devices say whose they are, and Fit has the clip in the window from end to end
+  await f.evaluate(() => { S88Surface.visit('t1.notes'); });
+  await f.waitForTimeout(500);
+  assert.match(await f.locator('.dkline').innerText(), /^Bass · \S/);
+  await k(f, 'zoomfit').click();
+  await f.waitForTimeout(200);
+  assert.ok(await f.evaluate(() => { const r = document.querySelector('.roll'); return r.scrollWidth <= r.clientWidth + 1; }), 'the whole clip is in sight');
+  assert.equal(await k(f, 'zoomfit').getAttribute('aria-disabled'), 'true');
   await f.context().close();
 
   assert.deepEqual(errors, [], 'no errors in the page');

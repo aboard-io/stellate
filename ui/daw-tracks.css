@@ -66,7 +66,9 @@
 .dkof { display: flex; align-items: center; gap: 8px; min-width: 0; margin-inline-start: 14px; overflow: hidden; white-space: nowrap }
 .dkof > i { flex: none; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: var(--c); color: #fff }
 .dkof b { font-weight: 700; overflow: hidden; text-overflow: ellipsis }
-.dkof small { font-size: 13px; color: var(--pl-soft); overflow: hidden; text-overflow: ellipsis }
+.over-draw { position: absolute; z-index: 1; inset-inline: 0; top: 0; font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
+.dkline { height: 32px; margin: 0; padding: 0 12px; background: var(--pl-page, #fff) } .dkline > i { width: 20px; height: 20px; border-radius: 5px }
+#daw .named > .pane.draw { top: 32px; height: calc(100% - 32px) }
 .dockhead .sp { flex: 1 }
 .dktools { display: flex; align-items: center; gap: 4px; margin-inline-end: 8px }
 .pl .dockhead .dktools .mxsw { width: auto; min-height: 28px; padding: 0 10px !important; font-size: 13px; color: var(--pl-soft) }

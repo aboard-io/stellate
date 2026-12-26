@@ -217,10 +217,15 @@ const edgeOf = box => way => way !== 'zoom' ? 'both' : g.U.zoom > bars.whole(box
 function work(region, thing) {
   const { tab, card } = Places.meaning(thing.id);
   if (tab === 'lines') return lines(region, thing);
-  const box = pane(region, 'draw'), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
+  const box = pane(region, 'draw'), over = h('div', { class: 'over-draw' }), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
+  region.append(over);
   return body(box, () => {
     // (while it closes, or another takes its place, it is not the one that is chosen)
     if (!shows(thing.id)) return;
+    // (on a phone, whose they are is over them. At a desk the head of the dock says it)
+    const said = !mapped() && dock?.said();
+    over.replaceChildren(...(said ? [said] : []));
+    region.classList.toggle('named', !!said);
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
     if (mapped() || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
