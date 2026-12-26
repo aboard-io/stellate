@@ -3,7 +3,7 @@
 let genre = {
   name: "BLUE-EYED", from: "SOUL", year: 1976, place: "Philadelphia", dated: "stellate",
   tempo: [96, 112],
-  feel: {swing: 54},
+  feel: {swing: 52},
   key: ["C", "E", "F"],
   harmony: {
     verse: [[1, 6, 2, 5], [{chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, {chord: 1, as: "maj7"}]],

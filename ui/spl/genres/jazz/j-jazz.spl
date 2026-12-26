@@ -10,7 +10,7 @@ let genre = {
     bridge: [{chord: 4, as: "m7"}, {chord: 7, as: "7"}, {chord: 3, as: "maj7"}, {chord: 6, as: "maj7"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}],
   },
   form: {
-    sections: [{role: "intro", name: "Piano alone", bars: 8, with: ["chords"], tempo: 80}, {role: "head", name: "Tune", bars: 8}, {role: "head", name: "Tune", bars: 8}, {role: "bridge", name: "Bridge", bars: 8}, {role: "head", name: "Tune", bars: 8}, {role: "verse", name: "Bass", bars: 8, with: ["drums", "bass"]}, {role: "chorus", name: "Piano", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Piano", bars: 16}, {role: "head", name: "Tune", bars: 8}, {role: "tag", name: "Slowing", bars: 4, tempo: 70}],
+    sections: [{role: "intro", name: "Piano alone", bars: 8, with: ["chords"], tempo: 80}, {role: "head", name: "Tune", into: "steps", bars: 8}, {role: "head", name: "Tune", into: "steps", bars: 8}, {role: "bridge", name: "Bridge", bars: 8}, {role: "head", name: "Tune", into: "steps", bars: 8}, {role: "verse", name: "Bass", bars: 8, with: ["drums", "bass"]}, {role: "chorus", name: "Piano", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Piano", bars: 16}, {role: "head", name: "Tune", into: "steps", bars: 8}, {role: "tag", name: "Slowing", bars: 4, tempo: 70}],
   },
   dials: {
     graces: 12, runs: 15, varies: none, room: none, hands: 20, walking: 55, rich: 45, slows: 25,

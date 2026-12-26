@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Alap", bars: 8, with: ["bass", "chords", "lead"], tempo: [48, 56]}, {role: "verse", name: "Sthayi", bars: 16, tempo: 90}, {role: "bridge", name: "Antara", bars: 8, tempo: 92}, {role: "verse", name: "Sthayi", bars: 8, tempo: [94, 100]}, {role: "chorus", name: "Tans", bars: 16, tempo: [102, 116]}, {role: "verse", name: "Sthayi", bars: 8, tempo: [118, 124]}],
+    sections: [{role: "verse", name: "Alap", bars: 8, with: ["bass", "chords", "lead"], tempo: [48, 56]}, {role: "verse", name: "Sthayi", into: "steps", bars: 16, tempo: 90}, {role: "bridge", name: "Antara", bars: 8, tempo: 92}, {role: "verse", name: "Sthayi", into: "steps", bars: 8, tempo: [94, 100]}, {role: "chorus", name: "Tans", bars: 16, tempo: [102, 116]}, {role: "verse", name: "Sthayi", into: "steps", bars: 8, tempo: [118, 124]}],
     key_change: -1,
   },
   practice: "heterophony",
@@ -34,7 +34,7 @@ let genre = {
     reverb: 38,
   },
   bassline: {
-    style: "drone and pulse", notes: [4, 4], rhythms: [[0, 4, 8, 12]], change: 0,
+    style: "drone and pulse", notes: [4, 4], rhythms: [[0, 4, 8, 12]], change: 1,
     chorus: "same",
   },
   comping: {style: "heterophony"},

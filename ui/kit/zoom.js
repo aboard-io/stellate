@@ -4,6 +4,9 @@
 (function (root) {
 'use strict';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/** a gesture outward that begins where all of the thing is seen, or goes further by this in one go, wants to leave the place:
+ * nothing is done with it here, and what is around hears it (the map, ui/kit/pinch.js) */
+const BIG = 0.3, REST = 250;
 /** what a press on is the thing's own, and not the ground */
 const OWN = 'button, input, select, textarea, a, label, canvas, .hw-ctl, .mx-slot, [role=slider], [data-rk-jack], [data-cl-map], [data-sb-knob], [data-sb-slider], [data-sb-xy], [data-sb-pin], [data-sb-bar], [data-sb-step], [data-sb-ribbon], [data-sb-midi], [data-sb-rocker]';
 
@@ -27,12 +30,28 @@ function bind(host, o) {
   });
   const pan = o.pan || ((x, y) => { const view = o.view(); if (view) { view.scrollLeft += x; view.scrollTop += y; } });
   host.addEventListener('scroll', () => { if (held && Date.now() - held.at > 100) held = null; }, { capture: true, signal });
+  /** all of it is in view, or it is as small as it goes */
+  const least = () => {
+    const view = o.view();
+    return o.scale() <= o.min + 1e-4 || !!view && view.scrollWidth <= view.clientWidth + 1 && view.scrollHeight <= view.clientHeight + 1;
+  };
+  /** this run: how far it has gone, and whether the rest is for what is around */
+  let run = { gone: 1, out: false }, rest = 0;
+  const leaves = (/** @type {number} */ times) => {
+    run.gone *= times;
+    run.out = times < 1 ? run.out || least() || run.gone < BIG : times === 1 && run.out;
+    return run.out;
+  };
   const inside = t => { const view = o.view(); return !!(view && t && t.nodeType && view.contains(t)); };
 
   host.addEventListener('wheel', ev => { // (a trackpad's pinch is a wheel with Ctrl)
-    if (!(ev.ctrlKey || ev.metaKey) || !inside(ev.target)) return; ev.preventDefault(); ev.stopPropagation();
+    if (!(ev.ctrlKey || ev.metaKey) || !inside(ev.target) || !ev.deltaY) return;
     const d = ev.deltaY * (ev.deltaMode ? 33 : 1), far = Math.abs(d); // (a pinch goes with the fingers; a wheel's notch, 100 or so, is a quarter)
-    about(o.scale() * Math.exp(-Math.sign(d) * Math.min(far, Math.max(25, far / 4)) * 0.01), ev.clientX, ev.clientY);
+    const times = Math.exp(-Math.sign(d) * Math.min(far, Math.max(25, far / 4)) * 0.01);
+    clearTimeout(rest); rest = root.setTimeout(() => { run = { gone: 1, out: false }; }, REST);
+    if (leaves(times)) return;
+    ev.preventDefault(); ev.stopPropagation();
+    about(o.scale() * times, ev.clientX, ev.clientY);
   }, { passive: false, capture: true, signal });
 
   // two fingers: where each began stays under it
@@ -47,11 +66,13 @@ function bind(host, o) {
   for (const k of ['pointerup', 'pointercancel']) root.document.addEventListener(k, ev => down.delete(ev.pointerId), { capture: true, signal });
   const end2 = () => { two = null; }, FINGERS = /** @type {Record<string, (ev: any) => void>} */ ({ touchstart: ev => {
     if (ev.touches.length !== 2 || !held2(ev.touches[0].target) || !held2(ev.touches[1].target)) { two = null; return; }
-    two = { ...mid(ev.touches), k: o.scale() }; ev.preventDefault();
+    two = { ...mid(ev.touches), k: o.scale() }; two.last = two.far; run = { gone: 1, out: false }; ev.preventDefault();
     for (const [id, t] of [...down]) (t.isConnected ? t : host).dispatchEvent(new root.PointerEvent('pointercancel', { pointerId: id, pointerType: 'touch', bubbles: true })); // (what one of them had begun to turn or carry is let go)
     down.clear();
   }, touchmove: ev => {
-    if (!two || ev.touches.length !== 2) return; ev.preventDefault(); const m = mid(ev.touches);
+    if (!two || ev.touches.length !== 2) return; ev.preventDefault(); const m = mid(ev.touches), times = m.far / two.last; two.last = m.far;
+    if (leaves(times)) return;
+    ev.stopPropagation();
     pan(two.x - m.x, two.y - m.y); about(two.k * m.far / two.far, m.x, m.y); two.x = m.x; two.y = m.y;
   }, touchend: end2, touchcancel: end2 });
   for (const k in FINGERS) host.addEventListener(k, FINGERS[k], { passive: false, capture: true, signal });

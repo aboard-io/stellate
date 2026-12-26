@@ -7,14 +7,14 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, E = window.S88Edits, AU = window.S88Automation, P = window.S88Plain;
-const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_rows', VKEY = 's88_daw_video', GREY = '#4d5358';
+const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_lanes', VKEY = 's88_daw_video', GREY = '#4d5358';
 
 window.S88DawRows = g => {
-const { U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card } = g;
-let on = { chords: true, trans: true, feel: false, tempo: false, video: false, waves: false }; try { on = { ...on, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { /* (none kept) */ }
+const { U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, wideOf } = g;
+let on = { chords: true, trans: false, feel: false, tempo: false, video: false }; try { on = { ...on, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { /* (none kept) */ }
 let mv = null; const moves = () => mv || (mv = window.S88DawMoves({ ...g, X: api }));
 const show = (id, v = !on[id]) => { on[id] = v; try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) { /* (not kept) */ } paint(); };
-const ROWS = [['chords', () => msg('rows-chords')], ['trans', () => msg('rows-transitions')], ['feel', () => msg('rows-feel')], ['tempo', () => msg('rows-tempo')], ['video', () => msg('rows-video')], ['waves', () => msg('rows-waves-under-each-sound')]];
+const ROWS = [['chords', () => msg('rows-chords')], ['trans', () => msg('rows-transitions')], ['feel', () => msg('rows-feel')], ['tempo', () => msg('rows-tempo')], ['video', () => msg('rows-video')]];
 const name = (words, ...kids) => h('div', { class: 'rh' }, words && h('b', null, words), kids);
 
 // ======================================================================= a line with points, along the bars
@@ -26,7 +26,15 @@ function curve(o) {
     if (o.at && pts.length) { const m = Math.min(400, Math.ceil(o.w / 4)); d = 'M' + Array.from({ length: m + 1 }, (_, i) => `${(i / m * o.w).toFixed(1)} ${Y(o.at(pts, i / m * n)).toFixed(1)}`).join('L'); }
     pic.innerHTML = `<svg width="${o.w}" height="${o.h}" aria-hidden="true"><path d="${d}L${o.w} ${o.h}L0 ${o.h}Z" fill="${o.color}" opacity=".16"></path><path d="${d}" fill="none" stroke="${o.color}" stroke-width="2.500" stroke-linejoin="round" ${pts.length ? '' : 'stroke-dasharray="4 5" opacity=".6"'}></path></svg>`; };
   const where = i => { const p = pts[i], e = dots[i]; e.style.left = X(p.bar) + 'px'; e.style.top = Y(p.val) + 'px'; e.setAttribute('aria-label', msg('rows-bar', { label: o.label, bar: +(p.bar + 1).toFixed(2), value: o.text(p.val) })); };
-  const put = (i, b, v, id) => { const p = pts[i], lo = i ? pts[i - 1].bar + step : 0, hi = i < pts.length - 1 ? pts[i + 1].bar - step : n; p.bar = clamp(Math.round(b / step) * step, Math.min(lo, hi), Math.max(lo, hi)); p.val = clamp(v, 0, 1); where(i); line(); o.set(pts.map(q => ({ ...q })), id); };
+  // two points at one bar are a step in the line (where o.steps): each goes up and down alone, and along with the other
+  const pair = i => o.steps ? [i - 1, i + 1].find(q => pts[q]?.bar === pts[i].bar) ?? i : i;
+  const put = (i, b, v, id) => {
+    const p = pts[i], j = pair(i), from = pts[Math.min(i, j) - 1], to = pts[Math.max(i, j) + 1];
+    // (no nearer to a neighbour than a step, but where it is nearer already it may stay)
+    const lo = from ? Math.min(p.bar, from.bar + step) : 0, hi = to ? Math.max(p.bar, to.bar - step) : n;
+    if (Math.abs(b - p.bar) >= step / 2) pts[j].bar = p.bar = clamp(Math.round(b / step) * step, lo, hi);
+    p.val = clamp(v, 0, 1); where(i); if (j !== i) where(j); line(); o.set(pts.map(q => ({ ...q })), id);
+  };
   const drop = i => { if (pts.length <= (o.min || 0)) return; pts.splice(i, 1); o.set(pts.map(q => ({ ...q })), 'drop' + performance.now()); o.done(); };
   const hold = (ev, i) => {
     ev.preventDefault();
@@ -56,17 +64,35 @@ function curve(o) {
 
 // ======================================================================= the chords and the transitions
 const HUES = ['#3566bf', '#27855a', '#b8740a', '#7350bd', '#cf5522', '#1b7d90', '#b83e80'], DEG = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+/** every chord along the song: { k: its part, c, at, long } in bars */
+function chordsAlong() {
+  const s = S(), out = [];
+  s.sections.forEach((q, k) => {
+    const id = (sceneAt(k) || {}).prog, list = (s.progs.find(p => p.id === id) || s.progs[0])?.chords || [], len = secBars(q) * 4;
+    if (!list.some(c => c.beats > 0)) return;
+    for (let b = 0, i = 0; b < len; ++i) {
+      const c = list[i % list.length], long = Math.min(c.beats || 4, len - b);
+      out.push({ k, c, at: secStart(k) + b / 4, long: long / 4 });
+      b += long;
+    }
+  });
+  return out;
+}
+const hueOf = c => HUES[Math.max(0, DEG.indexOf(String(c.deg || 'I').replace(/^[b#]+/, '').toUpperCase()))];
 function chordRow(W, ppb) {
   const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: '28px' } });
   // (too narrow for a chord at a time: a block for each run of parts on the same chords, naming as many as fit)
   const beats = s.progs.flatMap(p => p.chords.map(c => c.beats || 4)), one = Math.min(...beats, 4) / 4 * ppb;
   if (one < 26) { const go = k => { U.k = k; U.tab = 'chords'; U.shut = false; paint(); }; for (let k = 0; k < s.sections.length;) { const id = (sceneAt(k) || {}).prog, k0 = k; let b = 0; while (k < s.sections.length && (sceneAt(k) || {}).prog === id) b += secBars(s.sections[k++]);
-    const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName); let words = ''; for (const n of names) { if ((words + n).length * 7.4 + 14 > w) { words += words ? '\u2026' : ''; break; } words += (words ? '   ' : '') + n; }
+    const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName), words = window.S88MusicLabels.wholeIn(names, x => wideOf(x, 13) + 14 <= w);
     row.append(h('button', { type: 'button', class: 'chd many', 'data-k': 'ch' + k0, 'aria-label': msg('rows-chords-list', { chords: names.join(', ') }), title: names.join('  '), style: { left: secStart(k0) * ppb + 1 + 'px', width: w + 'px' }, onclick: () => go(k0) }, words)); }
     return { id: 'chords', h: 28, head: name(msg('rows-chords')), row }; }
-  s.sections.forEach((x, k) => { const pr = s.progs.find(p => p.id === (sceneAt(k) || {}).prog) || s.progs[0], list = pr ? pr.chords : [], len = secBars(x) * 4; if (!list.length || !list.some(c => c.beats > 0)) return;
-    for (let b = 0, i = 0; b < len; ++i) { const c = list[i % list.length], n = Math.min(c.beats || 4, len - b), w = n / 4 * ppb, nm = chordName(c), hue = HUES[Math.max(0, DEG.indexOf(String(c.deg || 'I').replace(/^[b#]+/, '').toUpperCase()))];
-      row.append(h('button', { type: 'button', class: 'chd', 'aria-label': msg('rows-in', { name: nm, part: secName(k) }), title: nm, tabindex: b ? -1 : 0, style: { left: secStart(k) * ppb + b / 4 * ppb + 1 + 'px', width: Math.max(3, w - 2) + 'px', '--c': hue }, onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, w >= nm.length * 7 + 4 ? nm : '')); b += n; } });
+  for (const { k, c, at, long } of chordsAlong()) {
+    const w = long * ppb, nm = chordName(c), first = at === secStart(k);
+    row.append(h('button', { type: 'button', class: 'chd', 'aria-label': msg('rows-in', { name: nm, part: secName(k) }), title: nm,
+      tabindex: first ? 0 : -1, style: { left: at * ppb + 1 + 'px', width: Math.max(3, w - 2) + 'px', '--c': hueOf(c) },
+      onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, wideOf(nm, 13) + 8 <= w ? nm : ''));
+  }
   return { id: 'chords', h: 28, head: name(msg('rows-chords')), row };
 }
 const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u00bc', '\u00bd', '1', '2', '4'], TR = window.S88L10n.table(() => ([
@@ -110,11 +136,11 @@ const TEMPO_TO = window.S88L10n.table(() => ({
   LATE: msg('rows-tempo_to-moves-late'),
   EARLY: msg('rows-tempo_to-moves-early')
 }));
-function tempoMenu(el) { const t = S().tempo || [], sw = S().swell || 0; menu(el, [...t.slice(0, -1).flatMap((p, index) => [{ head: msg('rows-after-bar', { value: ((p.bar || 0) + 1) }) }, ...Object.keys(TEMPO_TO).map(to => ({ label: TEMPO_TO[to], on: (p.to || 'LINE') === to, go: () => act('tempo.shape', { index, to }) }))]),
+function tempoMenu(el) { const t = S().tempo || [], sw = S().swell || 0; menu(el, [...t.slice(0, -1).flatMap((p, index) => t[index + 1].bar === p.bar ? [] : [{ head: msg('rows-after-bar', { value: ((p.bar || 0) + 1) }) }, ...Object.keys(TEMPO_TO).map(to => ({ label: TEMPO_TO[to], on: (p.to || 'LINE') === to, go: () => act('tempo.shape', { index, to }) }))]),
   { head: msg('rows-each-bar') }, ...[[0, msg('rows-steady')], [6, msg('rows-starts-faster')], [-6, msg('rows-starts-slower')]].map(([value, label]) => ({ label, on: Math.sign(sw) === Math.sign(value), go: () => act('song.swell', { value }) }))], { label: msg('rows-tempo') }); }
 function tempoRow(W) {
-  const s = S(), t = s.tempo || [], all = t.map(p => p.bpm).concat(s.bpm), lo = Math.max(30, Math.min(...all) - 20), hi = Math.min(290, Math.max(...all) + 20);
-  return { id: 'tempo', h: 46, head: h('div', { class: 'rh sub' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, label: msg('rows-tempo'), points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Units.bpm(lo + v * (hi - lo)), set: (p, id) => act('tempo.points', { points: p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })) }, id), done: paint }) };
+  const s = S(), t = s.tempo || [], all = t.map(p => p.bpm).concat(s.bpm), lo = Math.max(20, Math.min(...all) - 20), hi = Math.min(300, Math.max(...all) + 20);
+  return { id: 'tempo', h: 46, head: h('div', { class: 'rh sub' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, steps: true, label: msg('rows-tempo'), points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Units.bpm(lo + v * (hi - lo)), set: (p, id) => act('tempo.points', { points: p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })) }, id), done: paint }) };
 }
 
 // ======================================================================= a sound's own changes over the song
@@ -165,7 +191,6 @@ function laneMenu(el, t) {
   }).map(id => ({ label: sayWhat(id, t), go: () => addLane(t, id) }));
   if (S().tracks[t].mode < 3) rows.push('-', {
     label: msg('rows-a-wave-that-keeps-it-moving'), go: () => {
-      if (!U.host && !on.waves) show('waves', true);
       moves().addWave(document.querySelector('[data-k=rows]') || el, t);
     }
   });
@@ -290,13 +315,13 @@ function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video
   VE().renderFrame(p, { secs: x => m ? m.at(x * 16) : x * 240 / (S().bpm || 120), selScene: i, selObjId: '', scrubFrac: clamp((V.vid_beat || 0) / beats, 0, 0.9999), syncPlayhead: true, playing: run1, songBar: b, previewTrans: rt.previewTrans && rt.previewTrans.active && performance.now() - rt.previewTrans.startMs < rt.previewTrans.durMs ? Object.assign(rt.previewTrans, { progress: (performance.now() - rt.previewTrans.startMs) / rt.previewTrans.durMs }) : null, lyrics: window.S88Video.lyrics(S(), b), audio: { cv: window.S88NewSchool.clock(S(), b), level: clamp(M.masterMeter || 0, 0, 1), scope: null, bins: null, bpm: S().bpm } }, c, null); }
 
 // ======================================================================= what the page asks for
-const api = { transMenu, curve, stretch, laneRow, sayWhat,
+const api = { chordsAlong, scenes: () => vid === 2 ? project().scenes.map(q => ({ name: nice(q.name), bars: vBars(q) })) : [], hueOf, transMenu, curve, stretch, laneRow, sayWhat,
   own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t),
   run, rest, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn: id => !!on[id],
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || on.chords) && S().progs.length && chordRow(W, ppb), (all || on.trans) && transRow(W, ppb), (all || on.feel || null) && feelRow(W), (all || on.tempo || (S().tempo || []).length > 0) && tempoRow(W), (all || on.video) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
-  under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(on.waves ? moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)) : []); },
-  menu: el => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: on[id] ? '\u2713' : '', on: on[id], go: () => show(id) })), '-', { head: msg('rows-change-over-the-song-2') }, { label: nice(S().tracks[U.t].name) + '\u2026', go: () => laneMenu(el, U.t) }, { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') }], { label: msg('rows-rows') }) };
+  under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W))); },
+  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: on[id] ? '\u2713' : '', on: on[id], go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') }, ...more], { label: msg('rows-rows') }) };
 return api;
 };
 })();

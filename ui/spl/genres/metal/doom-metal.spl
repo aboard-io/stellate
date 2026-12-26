@@ -7,7 +7,7 @@ let genre = {
     chorus: [[1, 7, 6, 5], [1, 7, 2, 1]], bridge: [4, 6, 7, 1],
   },
   form: {
-    sections: [{role: "intro", name: "Riff", bars: 4, with: ["chords", "bass"]}, {role: "verse", name: "Verse", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Slower", bars: 4, with: ["drums", "bass", "chords"], tempo: 86}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords"], tempo: 92}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Riff", bars: 4, with: ["chords", "bass"], tempo: [90, 74]}],
+    into: none, sections: [{role: "intro", name: "Riff", bars: 4, with: ["chords", "bass"]}, {role: "verse", name: "Verse", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Slower", bars: 4, with: ["drums", "bass", "chords"], tempo: 86}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords"], tempo: 92}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Riff", bars: 4, with: ["chords", "bass"], tempo: [90, 74]}],
   },
   dials: {
     trills: none, bends: none, room: 15, drone: 20, stops: none, chugs: none, gallop: none,

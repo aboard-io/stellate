@@ -3,7 +3,7 @@
 let genre = {
   name: "GOSPEL", from: "JUBILEE QT", group: "GOSPEL", year: 1932, place: "Chicago",
   tempo: [72, 88],
-  feel: {swing: 64, on: 16, loose: true},
+  feel: {swing: 66, on: 8, loose: true},
   key: ["F", "G#", "C"], tune_scale: "major",
   harmony: {
     voicing: "dominant",
@@ -14,7 +14,7 @@ let genre = {
   },
   form: {
     even: false,
-    sections: [{role: "verse", name: "Organ", bars: 2, with: ["chords", "rhythm", "bass"]}, {role: "verse", name: "Verse", bars: 16, with: ["chords", "rhythm", "bass", "lead", "drums"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Testimony", bars: 8, with: ["chords", "lead", "rhythm", "voice"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "drop", name: "Shout", bars: 8, tempo: 106}, {role: "drop", name: "Shout", bars: 8, tempo: 110}, {role: "tag", name: "Amen", bars: 4, tempo: 70}],
+    sections: [{role: "verse", name: "Organ", bars: 2, with: ["chords", "rhythm", "bass"]}, {role: "verse", name: "Verse", bars: 16, with: ["chords", "rhythm", "bass", "lead", "drums"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Testimony", bars: 8, with: ["chords", "lead", "rhythm", "voice"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "drop", name: "Shout", bars: 8, tempo: 106}, {role: "drop", name: "Shout", bars: 8, tempo: 110}, {role: "tag", name: "Amen", into: "steps", bars: 4, tempo: 70}],
   },
   dials: {
     melisma: 18, slides: none, bends: 15, varies: none, answers: none, stops: none, pushes: 12,

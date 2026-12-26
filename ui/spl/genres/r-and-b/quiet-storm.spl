@@ -2,7 +2,7 @@
 # that is in no hurry at all.
 let genre = {
   name: "QUIET STORM", from: "PHILLYSOUL", group: "R&B", year: 1975, place: "Los Angeles",
-  tempo: [62, 76], key: ["D#", "F", "G#"],
+  tempo: [62, 76], feel: {swing: 56}, key: ["D#", "F", "G#"],
   harmony: {
     verse: [[1, 6, 4, 5, 1, 6, 2, 5], [{chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m9"}, {chord: 1, as: "maj7"}, {chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m9"}, {chord: 5, as: "13"}]],
     chorus: [[1, 6, 4, 5, 1, 6, 2, 5], [{chord: 2, as: "m9"}, {chord: 5, as: "13"}, {chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 2, as: "m9"}, {chord: 5, as: "13"}, {chord: 3, as: "m7"}, {chord: 6, as: "7"}]],

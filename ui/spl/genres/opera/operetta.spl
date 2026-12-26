@@ -10,7 +10,7 @@ let genre = {
     bridge: [6, {chord: 3, as: "major"}, 6, 2, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}],
   },
   form: {
-    sections: [{role: "intro", name: "Entrance", bars: 4, with: ["bass", "chords", "rhythm", "percussion"]}, {role: "verse", name: "First verse", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Everybody", bars: 8}, {role: "verse", name: "Second verse", bars: 8, with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Everybody", bars: 8}, {role: "bridge", name: "An aside", bars: 8, tempo: 72, with: ["bass", "chords", "lead", "voice"]}, {role: "verse", name: "Faster still", bars: 8, tempo: [108, 116], with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Everybody", bars: 8, tempo: [116, 122]}],
+    into: none, sections: [{role: "intro", name: "Entrance", bars: 4, with: ["bass", "chords", "rhythm", "percussion"]}, {role: "verse", name: "First verse", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Everybody", bars: 8}, {role: "verse", name: "Second verse", bars: 8, with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Everybody", bars: 8}, {role: "bridge", name: "An aside", bars: 8, tempo: 72, with: ["bass", "chords", "lead", "voice"]}, {role: "verse", name: "Faster still", bars: 8, tempo: [108, 116], with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Everybody", bars: 8, tempo: [116, 122]}],
   },
   dials: {
     trills: none, graces: 6, tremolo: none, rubato: none, pauses: 12, slows: 5, swells: none,

@@ -1,42 +1,30 @@
-// The song bar and the top of a track's menu.
+// Keeping what was just played, the tempo tapped, and a track made into a recording: rows of the bar's and a track's menus.
 (function () {
 'use strict';
 const A = window.S88App, C = window.S88C, M = window.S88;
-const { h, icon, menu } = window.S88Plain, msg = window.S88L10n.t;
-function controls(g) {
-  const keep = el => {
-    const t = A.capture.latest(), bar = g.secStart(g.U.k);
-    if (t < 0) return g.say(msg('keep-empty'));
-    const result = C.exec('track.capture',{ t,bar });
-    if (!result) return g.say(msg('keep-room'));
-    if (!result.bpm) return g.paint();
-    const choose = (label,tempo,rate) => ({
-      label, note:msg('app-bpm',{ n:Math.min(300,Math.max(20,result.bpm*rate)) }),
-      go:() => {
-        if (!C.exec('track.capture',{ t,bar,tempo })) g.say(msg('keep-room'));
-        g.paint();
-      }
-    });
-    menu(el,[
-      { head:M.song.tracks[t].name },
-      { head:result.first ? msg('keep-pickup',{ ms:result.first }) : msg('keep-first') },
-      choose(msg('keep-guess'),'use',1), choose(msg('keep-half'),'half',.5),
-      choose(msg('keep-double'),'double',2),
-      choose(msg('keep-tempo'),'keep',M.song.bpm/result.bpm),
-      { label:msg('app-cancel'), go:() => {} }
-    ],{ label:msg('keep-playing') });
-  };
-  return [
-    h('button',{ type:'button', 'data-k':'tap-tempo', title:msg('tap-beats'),
-      onclick:() => { C.exec('song.tapTempo'); g.paint(); }
-    },msg('app-bpm',{ n:Math.round(M.song.bpm) })),
-    h('button',{ type:'button', 'data-k':'tempo-menu', 'aria-label':msg('app-tempo'),
-      title:msg('app-tempo'), onclick:e => g.tempoMenu(e.currentTarget)
-    },icon('down',15)),
-    A.capture.fresh() && h('button',{ type:'button', 'data-k':'capture', 'aria-label':msg('keep-playing'),
-      title:msg('keep-playing'), onclick:e => keep(e.currentTarget)
-    },msg('keep-short'))
-  ];
+const { h, menu } = window.S88Plain, msg = window.S88L10n.t;
+/** the last notes that were played, made a clip of the song: in its tempo, or the song in theirs */
+function keep(g, el) {
+  const t = A.capture.latest(), bar = g.secStart(g.U.k);
+  if (t < 0) return g.say(msg('keep-empty'));
+  const result = C.exec('track.capture',{ t,bar });
+  if (!result) return g.say(msg('keep-room'));
+  if (!result.bpm) return g.paint();
+  const choose = (label,tempo,rate) => ({
+    label, note:msg('app-bpm',{ n:Math.min(300,Math.max(20,result.bpm*rate)) }),
+    go:() => {
+      if (!C.exec('track.capture',{ t,bar,tempo })) g.say(msg('keep-room'));
+      g.paint();
+    }
+  });
+  menu(el,[
+    { head:M.song.tracks[t].name },
+    { head:result.first ? msg('keep-pickup',{ ms:result.first }) : msg('keep-first') },
+    choose(msg('keep-guess'),'use',1), choose(msg('keep-half'),'half',.5),
+    choose(msg('keep-double'),'double',2),
+    choose(msg('keep-tempo'),'keep',M.song.bpm/result.bpm),
+    { label:msg('app-cancel'), go:() => {} }
+  ],{ label:msg('keep-playing') });
 }
 function tempoItems() {
   return [{
@@ -74,6 +62,6 @@ function trackItems(g,t) {
       go:() => run('track.bounceInPlace',{ from,to:from + g.secBars(sec) - 1 }) }, '-'
   ];
 }
-window.S88Performance = { controls, tempoItems, trackItems, frozen,
+window.S88Performance = { keep, tempoItems, trackItems, frozen,
   bounce: (g,t) => printTrack(g,t,'track.bounceInPlace') };
 })();

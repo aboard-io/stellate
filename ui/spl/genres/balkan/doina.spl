@@ -7,7 +7,7 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   form: {
-    even: true,
+    wait: 2, even: true,
     sections: [{role: "verse", name: "Flute", bars: 8, with: ["counter"]}, {role: "verse", name: "Voice", bars: 16, with: ["lead"]}, {role: "bridge", name: "Flute", bars: 4, with: ["counter"]}, {role: "verse", name: "Voice", bars: 8, with: ["lead"], tempo: [100, 80]}],
     key_change: -1,
   },

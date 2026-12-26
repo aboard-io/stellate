@@ -10,7 +10,7 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   form: {
-    energy: "arc", even: true,
+    wait: 2, energy: "arc", even: true,
     sections: [{role: "verse", name: "Tar alone", bars: 6, with: ["chords", "bass"]}, {role: "verse", name: "Daramad", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "verse", name: "Daramad, again", bars: 6}, {role: "bridge", name: "Shahnaz", bars: 8, tempo: 106}, {role: "chorus", name: "Owj", bars: 8, tempo: 112}, {role: "solo", name: "Kamancheh, tar", bars: 4}, {role: "verse", name: "Forud", bars: 8, tempo: [96, 72]}],
   },
   practice: "flexible",

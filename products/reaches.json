@@ -20,7 +20,6 @@
  "ui/os/app/modular.js -> rack S88Hosts",
  "ui/os/app/sound.js -> rack S88Hosts",
  "ui/os/app/synth-book.js -> studio S88Surface",
- "ui/os/app/tape-sections.js -> play S88TapeGround",
  "ui/os/app/tape-sections.js -> play S88TapeTime",
  "ui/os/core/commands.js -> commands S88App",
  "ui/os/core/commands.js -> commands S88Host",

@@ -2,7 +2,7 @@
 # a chorus of women takes the refrain from the singer.
 let genre = {
   name: "SAMBA", from: "MAXIXE", year: 1939, tempo: [92, 106],
-  feel: {swing: 54, loose: true},
+  feel: {swing: 52, loose: true},
   key: ["C", "D", "G"],
   harmony: {
     voicing: "sevenths",

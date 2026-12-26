@@ -10,7 +10,7 @@ let genre = {
     bridge: [2, 2, 7, {chord: 1, as: "5"}], held: true,
   },
   form: {
-    even: true,
+    wait: 2, even: true,
     sections: [{role: "verse", name: "First soloist", bars: 4, with: ["lead"]}, {role: "verse", name: "Over the drone", bars: 16, with: ["lead", "voice", "bass"]}, {role: "bridge", name: "Full table", bars: 8}, {role: "verse", name: "Two soloists", bars: 16, with: ["lead", "voice", "bass"]}, {role: "chorus", name: "Full table", bars: 8, tempo: [100, 82]}],
     key_change: -1,
   },

@@ -368,7 +368,7 @@ Rub rubOf(int model) {
 // thinnest nearly plain. (How many turns a metre is a guess, .7 to 1.2 mm a turn; and so is how loud: no guqin's slide was to be had)
 constexpr int GUQIN = 22;
 constexpr float WOUND[6] = { 1, 1, .85f, .7f, .45f, .35f }; // the thickest string first
-constexpr float RUB_LOUD = .030f, TURNS_LOUD = .028f;
+constexpr float RUB_LOUD = .021f, TURNS_LOUD = .0195f;
 float windingsOf(int model, int string) {
     constexpr float TURNS[] = { 850, 900, 1000, 1100, 1250, 1400 };
     static_assert(3.f * TURNS[5] * 1.22f < 8000, "at 16 kHz the quickest thumb over the finest winding folds back"); // (a sine and no more: its octave did)
