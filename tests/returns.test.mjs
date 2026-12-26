@@ -34,7 +34,7 @@ const h = H(), was = H(); R.harmonised(h, secs, { harmony: ['relative'], turn: t
 for (const way of Object.keys(R.WAYS.harmony)) { const x = R.harmonised(H(), secs, { harmony: [way] }); assert.notDeepEqual(x.slice(8, 16), was.slice(8, 16), way); assert.deepEqual(x.slice(24), was.slice(24), way); }
 ok('the second time has other chords, the first and the ending have their own');
 
-const song = (genre, returns) => JSON.stringify(B.build(null, { genre, seed: 7, returns })), all = { lead: ['swaps'], bass: ['walks'], chords: ['higher'] };
+const song = (genre, returns) => JSON.stringify(B.build(null, { genre, seed: 7, returns })), all = { lead: ['divisions'], bass: ['walks'], chords: ['higher'] };
 const moves = { harmony: ['relative', 'descends'], turn: true };
 for (const genre of ['RAGA', 'DHRUPAD']) assert.equal(song(genre, moves), song(genre), genre + ' keeps its one chord');
 assert.notEqual(song('MINUET', moves), song('MINUET')); assert.notEqual(song('MINUET', all), song('MINUET'));

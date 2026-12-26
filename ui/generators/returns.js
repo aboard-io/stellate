@@ -19,7 +19,6 @@ const WAYS = {
   lead: {
     divisions: 'Its long steps filled with the notes between, in the second half of each phrase',
     runs: 'Broken into quick even notes from first to last',
-    swaps: 'Off the beat, another note that does the same: the neighbour from the other side, a step in place of a leap',
     octaves: 'The notes on the beat with the octave under them',
     higher: 'An octave up',
     lower: 'An octave down',
@@ -37,7 +36,6 @@ const WAYS = {
     higher: 'The same strokes, each chord turned over: its lowest note on top',
     counter: 'A slow line of its own against the tune, after the first beat',
     replies: 'It says the end of the tune again where the tune breathes',
-    swaps: 'Where it has the tune: as the lead would',
     divisions: 'Where it has the tune: as the lead would',
     runs: 'Where it has the tune: as the lead would',
   },
@@ -134,19 +132,6 @@ const DO = {
   lead: {
     divisions(c, bars, s) { broken(c, 3, bars[3], inside(s), Math.max(quick(c, 110), c.BT % 3 ? c.BT >> 1 || 1 : c.BT / 3), b => (b - s.from) % 4 > 1); },
     runs(c, bars, s) { broken(c, 3, bars[3], inside(s), quick(c, 95), () => true); },
-    swaps(c, bars, s) {
-      const H = hand(c, 3);
-      for (const b of inside(s)) {
-        const l = line(bars[3][b]); if ((b - s.from) % 4 === 0) continue;
-        const was = l.map(x => x.n);
-        l.forEach((x, i) => {
-          if (!i || i + 1 >= l.length || x.s % c.BT === 0 || c.starts.includes(x.s)) return;
-          const from = was[i - 1], to = was[i + 1], near = Math.abs(H.steps(from, x.n)) < 2, up = Math.sign(x.n - from), on = Math.sign(to - from);
-          const n = !up ? H.step(from, on || 1) : !on ? H.step(from, near ? -up : up) : near && up === on ? H.step(from, -up) : near ? x.n : H.step(from, on);
-          if (H.fits(n)) x.n = n;
-        });
-      }
-    },
     octaves(c, bars, s) {
       const [lo, hi] = c.range(3);
       for (const b of inside(s)) for (const x of line(bars[3][b])) {
@@ -207,7 +192,7 @@ const DO = {
       }
     },
     replies(c, bars, s) { reply(c, bars, s, 2); },
-    swaps: asTune('swaps'), divisions: asTune('divisions'), runs: asTune('runs'),
+    divisions: asTune('divisions'), runs: asTune('runs'),
   },
   drums: {
     lifts(c, bars, s) {
@@ -338,7 +323,7 @@ function harmonised(H, secs, returns) {
 }
 
 /** the ways of a tune that any player who has one can take */
-const TUNE = { swaps: WAYS.lead.swaps, divisions: WAYS.lead.divisions, runs: WAYS.lead.runs };
+const TUNE = { divisions: WAYS.lead.divisions, runs: WAYS.lead.runs };
 
 const Returns = { WAYS, TUNE, again, play, beside, harmonised, wordFor };
 root.S88Returns = Returns;
