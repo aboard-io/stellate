@@ -239,16 +239,12 @@ function mark(x, color, send) {
 }
 /** its picture is drawn from this width on */
 const READS = 38;
-/** How names of one kind are written: whole where that goes in, or two letters and the number (Ch 1), or one (C1). l: [name, the room
- * it has]. Gives what writes one so. Where one of them has no room even for the shortest, none is written, and it gives null: one
- * here and none there says that something is missing */
-function shorter(name) {
-  const [, words, number] = /^(.*?)\s*(\d*)$/.exec(name), letters = [...words];
-  return [name, letters.slice(0, 2).join('') + (number && ' ' + number), (letters[0] || '') + number];
-}
+/** How names of one kind are written: by the rule of the Song view, whole or shorter (Ch 1, C1). l: [name, the room it has]. Gives what
+ * writes one so. Where one of them has no room even for the shortest, none is written, and it gives null: one here and none there
+ * says that something is missing */
 function written(pen, look, l) {
-  const way = (name, room) => shorter(name).find(q => pen.measure(q, look) <= room);
-  return l.every(([name, room]) => !name || way(name, room)) ? (name, room) => way(name, room) || '' : null;
+  const way = (name, room) => W.S88MusicLabels.nameIn(name, q => pen.measure(q, look) <= room);
+  return l.every(([name, room]) => !name || way(name, room)) ? way : null;
 }
 /** the rows of one kind have one size, though each is drawn to whole px: so all of them go by the first */
 const evened = new Map();
@@ -278,14 +274,21 @@ function card(pen, x, color, box, { send = false, plate = true, named = false } 
 }
 
 const clipName = (k, t) => { const p = S().tracks[t].patterns[g.patAt(k, t)]; return p ? g.nice(p.name) : ''; };
-/** the clips of all of the tracks have their names in one way */
+/** The clips of all of the tracks have their names in one way. It is found once for a width, for each row asks for it */
+let clipsNamed = { at: '', of: null, say: null };
 function clipNames(pen, look) {
-  const { sections, tracks } = S(), l = [];
+  const { sections, tracks } = S(), at = pen.w + '|' + g.tick;
+  if (clipsNamed.of === S() && clipsNamed.at === at) return clipsNamed.say;
+  const least = new Map();
   sections.forEach((q, k) => {
     const room = g.secBars(q) / g.bars() * pen.w - 8;
-    tracks.forEach((tr, t) => { if (tr.mode !== 4) l.push([clipName(k, t), room]); });
+    tracks.forEach((tr, t) => {
+      const name = tr.mode === 4 ? '' : clipName(k, t);
+      if (name) least.set(name, Math.min(room, least.get(name) ?? Infinity));
+    });
   });
-  return written(pen, look, l);
+  clipsNamed = { at, of: S(), say: written(pen, look, [...least]) };
+  return clipsNamed.say;
 }
 const pictured = {
   /** the ruler: the parts, with the names that go in whole, and the numbers of their bars where there is room */

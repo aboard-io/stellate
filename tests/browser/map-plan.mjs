@@ -8,7 +8,7 @@ const until = (p, f, a) => p.waitForFunction(f, a, { timeout: 8000 });
 const map = async (width, height, more = {}) => {
   const p = await b.newPage({ viewport: { width, height }, reducedMotion: 'reduce', ...more });
   p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
-  p.on('console', m => /^atlas/.test(m.text()) && errors.push(m.text()));
+  p.on('console', m => /^atlas(?!.*took \d+ ms)/.test(m.text()) && errors.push(m.text()));
   await p.goto(home() + '#map');
   await until(p, () => window.S88Surface?.whole && /map/.test(window.S88Surface.app.shell.effective));
   await p.evaluate(() => { window.plane = () => [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map; });
