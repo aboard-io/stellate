@@ -42,13 +42,12 @@ function instrument(t) {
     const first = { ...all[0], ...own, title: null };
     return wide ? [first, ...all.slice(1)] : [first, ...sings, ...drum ? [all.find(q => q.id === 'pad' + t), lfos, g.padEffect(t, U.pad)] : [lfos]];
   }
-  // (a singer's picture is the words that are sung)
-  const words = !model && !cube && !wide && sings[0], sung = () => h('div', { class: 'dvsung' }, h('h4', null, words.name), words.sections[0].body());
-  const face = model ? model.sections[0].body : cube ? cube.sections[0].body : words ? sung : () => h('div', { class: 'dvface', style: { '--c': color(t) } }, icon(sound.id, 44), h('span', null, sound.name));
-  const card = { ...own, id: 'device' + t, most: 9, cls: 'inst', sections: [{ body: face, fits: !model && !cube, w: model ? [3, 4, 6] : cube || words ? [3, 3, 4] : [1, 1, 1], list: wide ? [] : main(all) }] };
+  const face = model ? model.sections[0].body : cube ? cube.sections[0].body : () => h('div', { class: 'dvface', style: { '--c': color(t) } }, icon(sound.id, 44), h('span', null, sound.name));
+  const card = { ...own, id: 'device' + t, most: 9, cls: 'inst', sections: [{ body: face, fits: !model && !cube, w: model ? [3, 4, 6] : cube ? [3, 3, 4] : [1, 1, 1], list: wide ? [] : main(all) }] };
   // (its microphones are part of it: while they are up, they stand next to it)
   const mics = all.filter(q => q.id === 'mics');
-  return [card, ...mics, ...(wide ? [] : [lfos]), ...(wide ? all.filter(q => q !== cube && q.id !== 'instrument' && q.id !== 'mics') : sings.filter(q => q !== words))];
+  // (the words come first: they are what is sung, and all the rest is how)
+  return [...sings, card, ...mics, ...(wide ? all.filter(q => q !== cube && !sings.includes(q) && q.id !== 'instrument' && q.id !== 'mics') : [lfos])];
 }
 
 // ======================================================================= the effects

@@ -2264,6 +2264,9 @@
  "words.set": {
   "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nwords.set idxs=[1, 0] syl=[{w: \"lu-\"}, {w: \"ly\"}, {w: \"-\"}, {w: \"_\"}, {w: \"oh\"}]"
  },
+ "words.voices": {
+  "src": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 8, n: 64, l: 4, v: 90}]\nwords.voices how=\"ECHO\" beats=2"
+ },
  "words.unpron": {
   "src": "words.pron word=\"read\" value=\"R IY1 D\"\nwords.unpron word=\"read\""
  },

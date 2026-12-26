@@ -64,6 +64,7 @@ let live = null; const seen = {};
 const leaving = new Set();
 /** how each pattern was first seen, before a hand moved it */ const homes = {};
 /** the view of the notes in front, and what an address asks of the next one to be made */ let front1 = null, wish = null;
+let under = null; const wordsUnder = () => under || (window.S88DawWords && (under = window.S88DawWords(g)));
 let voice = null; const sungs = () => voice || (window.S88DawSung && (voice = window.S88DawSung(g))); // (ui/daw-sung.js: the notes of a track of recordings)
 /** the commands work on the pattern in front: this says which that is */
 const aim = () => { const p = patAt(U.k, U.t), at = A.U; at.track = U.t; at.page = 'notes'; if (p >= 0 && !(R().editCell && R().editCell.k === U.k && R().editCell.t === U.t && R().editCell.p === p)) R().editCell = { k: U.k, t: U.t, p, existing: true }; return p; };
@@ -108,9 +109,12 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const inScale = n => { if (!sc) return null; const q = window.S88World.say(sc, n - (S().key || 0)); if (!q.in) return null; return { name: q.name, way: q.up && !q.down ? '\u2191' : q.down && !q.up ? '\u2193' : '', rest: q.rest || q.king, off: q.off }; };
   // what More has to know of the editor, and the lane it puts under the notes
   const w88 = sung ? null : writing(), ctx = { k, t, pi, pat, drum, spb, grid, names, col, tr, rows, sel, run, can, front, hear: n => hear(n), x: s => x(s), sw: () => sw(), RH: () => RH, rowOf, where: e => where(e), drag: (...a) => drag(...a), redraw: () => draw() }, low = w88 && w88.low(ctx), LOUD = sung ? 0 : low ? low.H : 58, KW = drum ? namesWide(names) : hasMicro || sc ? 88 : low ? 76 : 54;
+  // the words that are sung stand under the notes, on a line of their own (ui/daw-words.js)
+  const sings = drum || sung ? null : wordsUnder()?.({ t, pi, tr, pat, col, sel, run, KW, x: s => x(s), sw: () => sw(), redraw: () => draw(), get roll() { return roll; },
+    row: n => { const y = rows.indexOf(n) * RH, room = roll.clientHeight - TOP - FOOT; if (y >= 0 && (y < roll.scrollTop || y + RH > roll.scrollTop + room)) roll.scrollTop = y + RH / 2 - room / 2; } }), FOOT = LOUD + (sings ? sings.H : 0);
   // (each is as large as its notes, with a canvas in it no larger than what is seen of it, so any zoom costs the same)
   const pane = at => h('div', at, h('canvas')), cv = pane({ class: 'neg', tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': sung ? msg('sung-grid-help', { name: sung.name }) : msg('notes-grid-help', { grid: (drum ? msg('notes-drum-grid') : msg('notes-notes')) }) }), ruler = pane({ class: 'ner' }), loud = pane({ class: 'nel', 'data-k': 'loud', 'aria-label': low ? msg('notes-a-value-for-each-cell-drag', { name: low.name }) : msg('notes-how-loud-each-one-is') }), heads = h('div', { class: 'neh' });
-  const roll = h('div', { class: 'roll ne' + (sung ? ' sung' : ''), 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px' } }, h('div', { class: 'nei' }, h('span', { class: 'nec' }), ruler, heads, cv, h('span', { class: 'nec nelh' + (low ? ' low' : '') }, h('b', null, low ? low.name : drum ? msg('notes-loudness') : msg('notes-loud')), (low ? low.note : drum) && h('small', null, low ? low.note : names[U.pad])), loud, h('i', { class: 'nep' })));
+  const roll = h('div', { class: 'roll ne' + (sung ? ' sung' : ''), 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px', '--low': LOUD + 'px' } }, h('div', { class: 'nei' }, h('span', { class: 'nec' }), ruler, heads, cv, sings && [sings.head, sings.el], h('span', { class: 'nec nelh' + (low ? ' low' : '') }, h('b', null, low ? low.name : drum ? msg('notes-loudness') : msg('notes-loud')), (low ? low.note : drum) && h('small', null, low ? low.note : names[U.pad])), loud, h('i', { class: 'nep' })));
   const from0 = sung ? sung.s0 / spb : 0; // (a recording's bars are the song's)
   const at = n => n.s + (n.o || 0) / 100, x = s => s * W / grid, sw = () => W / grid, wide = n => drum ? 1 : n.l, y = n => rowOf(n) * RH;
 
@@ -156,7 +160,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
     if (sung) sung.draw(c, view, seenNow(HT)); else q.notes.forEach((n, i) => { const r = rowOf(n.n); if (r < 0) return; const X = x(at(n)) + 1.5, w = Math.max(5, wide(n) * sw() - 3), Y = r * RH + (drum ? 2 : 1.5), H = RH - (drum ? 4 : 3), f = n.v / 127, k = Math.min(5, w / 3);
       c.save(); c.beginPath(); c.roundRect(X, Y, w, H, k); c.fillStyle = drum ? `color-mix(in srgb, ${col} 34%, #fff)` : `color-mix(in srgb, ${col} ${Math.round(45 + f * 55)}%, #fff)`; c.fill();
       if (drum) { c.clip(); c.fillStyle = col; c.fillRect(X, Y + H * (1 - f), w, H * f); } c.restore();
-      if (n.r > 1) { c.fillStyle = '#fff'; for (let j = 1; j < n.r; ++j) c.fillRect(X + w * j / n.r - 0.5, Y, 1, H); } if (n.p < 100) { c.fillStyle = '#fff'; c.beginPath(); c.arc(X + 6, Y + H / 2, 2, 0, 7); c.fill(); }
+      if (n.p === 0) { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(X + 1.5, Y + 1.5, w - 3, H - 3, Math.max(0, k - 1.5)); c.fill(); } // (it is never heard: a note under the top one, where only that is sung)
+      if (n.r > 1) { c.fillStyle = '#fff'; for (let j = 1; j < n.r; ++j) c.fillRect(X + w * j / n.r - 0.5, Y, 1, H); } if (n.p < 100 && n.p) { c.fillStyle = '#fff'; c.beginPath(); c.arc(X + 6, Y + H / 2, 2, 0, 7); c.fill(); }
       if (on.has(i)) { c.strokeStyle = '#1c1e21'; c.lineWidth = 2.5; c.beginPath(); c.roundRect(X, Y, w, H, k); c.stroke(); } });
     c.globalAlpha = 1; if (w88) w88.over(ctx, c);
     if (box) { const [a, b, d, e] = box; c.fillStyle = 'rgba(28,30,33,.10)'; c.strokeStyle = '#1c1e21'; c.lineWidth = 1; c.fillRect(a, b, d - a, e - b); c.strokeRect(a + 0.5, b + 0.5, d - a, e - b); }
@@ -178,6 +183,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
       }
     }
     if (sung) return;
+    if (sings) sings.draw(on2(sings.el, sings.H), W);
     const v = on2(loud, LOUD); v.fillStyle = '#f7f8f8'; v.fillRect(0, 0, W, LOUD); v.fillStyle = '#d0d5d5'; v.fillRect(0, 0, W, 1); if (low) return low.draw(v, W, LOUD); for (let i = 0; i <= grid; i += beat) { v.fillStyle = i % spb ? '#e6eaea' : '#cdd3d3'; v.fillRect(x(i), 0, 1, LOUD); }
     q.notes.forEach((n, i) => { if (rowOf(n.n) < 0 && !drum) return; const mine = on.size ? on.has(i) : !drum || n.n === U.pad, H = n.v / 127 * (LOUD - 8), w = clamp(sw() - 5, 4, 14); v.globalAlpha = mine ? 1 : 0.18; v.fillStyle = col; v.beginPath(); v.roundRect(x(at(n)) + 2, LOUD - H, w, H, [3, 3, 0, 0]); v.fill(); v.globalAlpha = 1; });
   };
@@ -185,14 +191,14 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** the grid, and what stands beside it: a chosen note's settings, or More. They cut the grid short, and never change its
    * scale, so that no note moves under the pointer */
   const field = h('div', { class: 'nemid' }, roll);
-  const measure = (px, py) => { const room = roll.clientHeight - TOP - LOUD, wide0 = roll.clientWidth + field.clientWidth - roll.offsetWidth - KW, touch = matchMedia('(pointer: coarse)').matches;
+  const measure = (px, py) => { const room = roll.clientHeight - TOP - FOOT, wide0 = roll.clientWidth + field.clientWidth - roll.offsetWidth - KW, touch = matchMedia('(pointer: coarse)').matches;
     // (a finger wants wide steps, but a whole bar is seen at first: its beats are what one reads it by)
     const step = Math.min((drum ? 22 : 14) * (touch ? 1.8 : 1), wide0 / spb), fitX = Math.max(wide0 / grid, step), fitY = sung ? sung.rowH(room, rows) : drum ? clamp(Math.floor(room / rows.length), touch ? 38 : 28, touch ? 46 : 40) : touch ? 26 : 15; // (a finger needs more room than a pointer)
     A.rollFit = { x: fitX, y: fitY, least: wide0 / grid };
-    W = Math.max(wide0, grid * (px || fitX)); RH = py || fitY; roll.style.setProperty('--rh', RH + 'px'); roll.classList.toggle('big', RH >= 19); roll.classList.toggle('two', RH >= 34); cv.style.width = ruler.style.width = loud.style.width = W + 'px'; cv.style.height = rows.length * RH + 'px'; };
+    W = Math.max(wide0, grid * (px || fitX)); RH = py || fitY; roll.style.setProperty('--rh', RH + 'px'); roll.classList.toggle('big', RH >= 19); roll.classList.toggle('two', RH >= 34); cv.style.width = ruler.style.width = loud.style.width = W + 'px'; if (sings) sings.el.style.width = W + 'px'; cv.style.height = rows.length * RH + 'px'; };
   const zoomed = () => { const z = R().zoom[sung ? 'sung' : drum ? 'drum' : 'notes'] || {}; return [z.x, z.y]; }, keyNow = sung ? sung.key : [k, t, pi].join('.');
   // (what is in the middle stays there, at another size or in another place)
-  const half = () => [(roll.clientWidth - KW) / 2, (roll.clientHeight - TOP - LOUD) / 2], note = () => { const [a, b] = half(); seen[keyNow] = { row: (roll.scrollTop + b) / RH, step: (roll.scrollLeft + a) / sw(), hi, fold, xs: Math.round(roll.scrollLeft / sw()), top: roll.scrollTop, left: roll.scrollLeft, y: roll.offsetTop, rh: RH, sw: sw(), ht: roll.clientHeight }; if (U.k === k && U.t === t) R().xs = seen[keyNow].xs; };
+  const half = () => [(roll.clientWidth - KW) / 2, (roll.clientHeight - TOP - FOOT) / 2], note = () => { const [a, b] = half(); seen[keyNow] = { row: (roll.scrollTop + b) / RH, step: (roll.scrollLeft + a) / sw(), hi, fold, xs: Math.round(roll.scrollLeft / sw()), top: roll.scrollTop, left: roll.scrollLeft, y: roll.offsetTop, rh: RH, sw: sw(), ht: roll.clientHeight }; if (U.k === k && U.t === t) R().xs = seen[keyNow].xs; };
   leaving.add(function leave() {
     if (laid && !roll.isConnected) return leaving.delete(leave);
     const was = seen[keyNow];
@@ -200,7 +206,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   });
   const fit = () => {
     if (!roll.isConnected) return; const mine = U.k === k && U.t === t, xs = R().xs; measure(...zoomed()); const was = seen[keyNow], [a0, b0] = half();
-    if (was && was.fold === fold) { roll.scrollTop = (was.row + (drum || fold ? 0 : hi - was.hi)) * RH - b0; if (was.rh === RH && (!sung || was.ht === roll.clientHeight)) roll.scrollTop = was.top + (drum || fold ? 0 : hi - was.hi) * RH + roll.offsetTop - was.y; /* (what comes over the grid on a phone moves no note either) */ roll.scrollLeft = mine && was.xs !== xs ? xs * sw() : was.sw === sw() ? was.left : was.step * sw() - a0; } else if (!drum) { const m = used.size ? (Math.min(...used) + Math.max(...used)) / 2 : homeNote(tr); let r = rows.findIndex(n => n <= m); if (r < 0) r = rows.length / 2; roll.scrollTop = r * RH - (roll.clientHeight - TOP - LOUD) / 2; }
+    if (was && was.fold === fold) { roll.scrollTop = (was.row + (drum || fold ? 0 : hi - was.hi)) * RH - b0; if (was.rh === RH && (!sung || was.ht === roll.clientHeight)) roll.scrollTop = was.top + (drum || fold ? 0 : hi - was.hi) * RH + roll.offsetTop - was.y; /* (what comes over the grid on a phone moves no note either) */ roll.scrollLeft = mine && was.xs !== xs ? xs * sw() : was.sw === sw() ? was.left : was.step * sw() - a0; } else if (!drum) { const heard = pat().notes.filter(q => q.p !== 0).map(q => q.n), ns = heard.length ? heard : [...used], m = ns.length ? (Math.min(...ns) + Math.max(...ns)) / 2 : homeNote(tr); let r = rows.findIndex(n => n <= m); if (r < 0) r = rows.length / 2; roll.scrollTop = r * RH - (roll.clientHeight - TOP - FOOT) / 2; }
     body.querySelector('[data-k=zoomfit]')?.setAttribute('aria-disabled', String(isWhole()));
     if (sung) sung.reveal(roll, view, KW, TOP); if (!was) homes[keyNow] = stood(); laid = true; if (wish) grant(); draw(); note(); roll.onscroll = () => { if (!roll.isConnected) return; note(); /* (a page made again just after a scroll: this one is gone, and its place is no place) */ const [a, b, u, v] = seenNow(rows.length * RH); if (!drawn || a < drawn[0] || b > drawn[1] || u < drawn[2] || v > drawn[3]) draw(); };
   };
@@ -217,7 +223,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     const now = stood(), home = homes[keyNow], moved = !home || now.some((v, i) => Math.abs(v - home[i]) > (i < 2 ? 3 : 0.05));
     if (!laid || !moved && !k) return '';
     const from = now[0] / sw() / spb, to = Math.min(grid, (now[0] + roll.clientWidth - KW) / sw()) / spb, out = [Where().range(base + from, base + to)];
-    const first = clamp(Math.round(now[1] / RH), 0, rows.length - 1), last = clamp(Math.round((now[1] + roll.clientHeight - TOP - LOUD) / RH) - 1, first, rows.length - 1);
+    const first = clamp(Math.round(now[1] / RH), 0, rows.length - 1), last = clamp(Math.round((now[1] + roll.clientHeight - TOP - FOOT) / RH) - 1, first, rows.length - 1);
     if (moved && !drum) out.push(Where().pitch(rows[last]) + '-' + Where().pitch(rows[first])); else if (moved && first) out.push('r' + (first + 1));
     // (a pattern can be longer than its part: then the bar does not say which part it is)
     if (!sung && partAt(base + from) !== k) out.push('p' + (k + 1));
@@ -227,7 +233,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     const parts = wish.split(','), r = Where().ranged(parts[0]), q = parts.map(Where().pitches).find(Boolean), row = parts.map(x => /^r(\d+)$/.exec(x)).find(Boolean); wish = null; if (!r) return;
     const from = Math.max(0, r.from - base) * spb, steps = Math.max(1, Math.min(grid, (r.to - base) * spb) - from), at = n => { const i = rows.findIndex(x => x <= n); return i < 0 ? rows.length - 1 : i; };
     run('roll.zoom', { axis: 'x', to: (roll.clientWidth - KW) / steps });
-    if (q && !drum) run('roll.zoom', { axis: 'y', to: (roll.clientHeight - TOP - LOUD) / (at(q.low) - at(q.high) + 1) });
+    if (q && !drum) run('roll.zoom', { axis: 'y', to: (roll.clientHeight - TOP - FOOT) / (at(q.low) - at(q.high) + 1) });
     measure(...zoomed()); roll.scrollLeft = from * sw(); if (q && !drum) roll.scrollTop = at(q.high) * RH; else if (row) roll.scrollTop = (row[1] - 1) * RH;
   }
   front1 = { read, go(text) { wish = text; if (laid && roll.isConnected) { grant(); draw(); note(); } } };
@@ -301,7 +307,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   cv.addEventListener('pointerdown', onNotes);
   cv.addEventListener('dblclick', ev => { const w = where(ev), i = hit(w), z = tool(); if (sung) { if (i >= 0 && z === 1) { sung.nearest(i); paint(); } return; } if (z === 1 && i < 0) { const j = put(w.s, w.n, U.len || 2); if (j >= 0) { run('sel.set', { idxs: [j] }); hear(w.n); } } else if (i >= 0 && (z === 1 || (z === 0 && !drum)) && performance.now() - born > 700) run('notes.erase', { idxs: [i] }); });
   cv.addEventListener('contextmenu', ev => { ev.preventDefault(); const w = where(ev), i = hit(w); if (sung) { sung.rightClick(view, ev, i); return draw(); } if (i >= 0 && !sel().includes(i)) run('sel.set', { idxs: [i] }); draw(); const it = (label, id, note, bad) => ({ label, note, bad, off: !can(id), go: () => { run(id); paint(); } });
-    menu({ getBoundingClientRect: () => ({ left: ev.clientX, right: ev.clientX, top: ev.clientY, bottom: ev.clientY }), focus: () => cv.focus() }, [it(msg('notes-cut'), 'sel.cut', '\u2318X'), it(msg('notes-copy'), 'sel.copy', '\u2318C'), it(msg('notes-paste'), 'sel.paste', '\u2318V'), it(msg('notes-duplicate'), 'sel.dup', '\u2318D'), '-', it(msg('notes-select-all'), 'sel.all', '\u2318A'), it(msg('notes-quantise'), 'sel.quantize'), it(msg('notes-reverse'), 'sel.reverse'), !drum && it(msg('notes-split-in-two'), 'sel.split'), !drum && it(msg('notes-join'), 'sel.join'), '-', it(msg('notes-delete'), 'sel.delete', '\u232b', true)], { label: msg('notes-notes') }); });
+    menu({ getBoundingClientRect: () => ({ left: ev.clientX, right: ev.clientX, top: ev.clientY, bottom: ev.clientY }), focus: () => cv.focus() }, [it(msg('notes-cut'), 'sel.cut', '\u2318X'), it(msg('notes-copy'), 'sel.copy', '\u2318C'), it(msg('notes-paste'), 'sel.paste', '\u2318V'), it(msg('notes-duplicate'), 'sel.dup', '\u2318D'), '-', it(msg('notes-select-all'), 'sel.all', '\u2318A'), it(msg('notes-quantise'), 'sel.quantize'), it(msg('notes-reverse'), 'sel.reverse'), !drum && it(msg('notes-split-in-two'), 'sel.split'), !drum && it(msg('notes-join'), 'sel.join'), '-', it(msg('notes-delete'), 'sel.delete', '\u232b', true), ...(sings && i >= 0 ? ['-', { label: msg('voice-type-word'), go: () => run('words.edit', { i }) }] : [])], { label: msg('notes-notes') }); });
   if (host) cv.addEventListener('keydown', ev => { front(); if (keys(ev)) { ev.preventDefault(); ev.stopPropagation(); } });
   if (sung) { sung.lent({ snap });
     cv.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch' && !off && sung.move(view, where(ev), cv)) draw(); }); cv.addEventListener('pointerleave', () => { if (!off && sung.leave()) draw(); }); }
@@ -358,7 +364,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     const px = v => (v - r.left) * z - KW, py = v => (v - r.top) * z - TOP;
     const s = (roll.scrollLeft + px(x0)) / sw(), w = (roll.scrollTop + py(y0)) / RH;
     if (f !== 1) {
-      const tall = f > 1 || rows.length * RH > roll.clientHeight - TOP - LOUD;
+      const tall = f > 1 || rows.length * RH > roll.clientHeight - TOP - FOOT;
       run('roll.zoom', { axis: 'x', to: Math.max(A.rollFit.least, sw() * f) });
       if (tall) run('roll.zoom', { axis: 'y', to: RH * f });
       measure(...zoomed());
@@ -368,7 +374,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     draw();
     note();
   };
-  window.S88Pinch.on(roll, { by: nearer, can: f => !off && (f > 1 || sw() > A.rollFit.least * 1.01 || RH > 7.1 && rows.length * RH > roll.clientHeight - TOP - LOUD + 1) });
+  window.S88Pinch.on(roll, { by: nearer, can: f => !off && (f > 1 || sw() > A.rollFit.least * 1.01 || RH > 7.1 && rows.length * RH > roll.clientHeight - TOP - FOOT + 1) });
   // (what is dragged by a finger does not scroll as well)
   roll.addEventListener('touchmove', ev => { if (ev.cancelable && off) ev.preventDefault(); }, { passive: false });
 

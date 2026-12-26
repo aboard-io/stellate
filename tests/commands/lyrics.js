@@ -102,6 +102,11 @@ module.exports = (H, assert) => {
     assert.strictEqual(M.song.tracks[0].manyVoices, undefined);
     how('HUM'); window.S88Doc.dispatch(E.removeTrack(M.song, 0)); assert(!(M.song.tracks[0].voiceOf >= 0), 'alone it is a track like any other');
   };
+  T['lyrics: a note keeps its word when the splitter gives its sounds too, and sounds typed in slashes stay sounds'] = () => {
+    sing([0], [four]);
+    run('words.section', { k: 0, text: 'river', syl: [{ w: 'ri-', ph: 'R IH1', src: 'D' }, { w: 'ver', ph: 'V ER0', src: 'D' }, { w: '/HH AY1/', ph: 'HH AY1' }, { ph: 'OW1' }] });
+    eq(M.song.tracks[0].patterns[0].notes.map(n => [n.w, n.ph]), [['ri-', undefined], ['ver', undefined], [undefined, 'HH AY1'], [undefined, 'OW1']]);
+  };
   T['voices: other words at once are a second track'] = () => {
     sing([0], [four]); put(0, 'a b c d'); run('words.track');
     eq(M.song.tracks.map(x => x.name), ['SINGER', 'SINGER 2']); eq(M.song.tracks[1].patterns.map(p => [p.len, p.notes.length]), [[16, 0]]); assert.strictEqual(op(1).type, 'VOICE');

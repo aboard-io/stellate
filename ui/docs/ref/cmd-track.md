@@ -71,7 +71,7 @@ Table: Commands on this page
 | [`track.knobs`](#track-knobs) | Sets several knobs of the instrument of a track in one step, when the instrument is a studio or a rack. |
 | [`track.lang`](#track-lang) | Sets the language of the words that the selected track sings. |
 | [`track.level`](#track-level) | Sets the fader of a track. |
-| [`track.lyric`](#track-lyric) | Sets the words that a singing track takes, one for each note, where its notes have none of their own. |
+| [`track.lyric`](#track-lyric) | Sets the words that a singing track takes when it is played by hand, one for each note. |
 | [`track.mic`](#track-mic) | Chooses the microphone that a track is heard through. |
 | [`track.midiCh`](#track-midich) | Sets the MIDI channel that plays a track. |
 | [`track.midiLocal`](#track-midilocal) | Chooses whether STELLATE plays a track itself while the track sends its notes to other equipment. |
@@ -1621,7 +1621,7 @@ See also: [`track.pan`](cmd-track.md#track-pan), [`track.mute`](cmd-track.md#tra
 track.lyric value=NUMBER
 ```
 
-Sets the words that a singing track takes, one for each note, where its notes have none of their own.
+Sets the words that a singing track takes when it is played by hand, one for each note. The words of a song are on its notes: see `words.section`.
 
 Table: Arguments of track.lyric
 

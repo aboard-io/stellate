@@ -46,7 +46,7 @@ Table: The voice models
 
 ## Adding a voice and its words
 
-The words of a track are given with a command, on the line of the Script room. The program divides long words into syllables, and each note takes one.
+The words of a track are on its notes, one syllable to a note. You type them in the box **Lyrics**, or under the notes. Both show the same words.
 
 To make a track that sings:
 
@@ -58,16 +58,49 @@ To make a track that sings:
 5. Click **Done**.
 6. Draw the notes of the melody in [the tab Clip](notes.md).
 
-To give the track its words:
+To give a section its words:
 
-1. Open the [Script room](#room:script/in).
-2. Click the line at its foot.
-3. Type `track.select t=6`, with the number of the track counted from 0, and press Return.
-4. Type `track.lyric value="carry me home"`, with your own words, and press Return.
+1. Click the tab **Devices** of the track. The box **Lyrics** lists every section of the song, in order.
+2. Click a section.
+3. Type the words. They go on the notes as you type, from the first note of that section.
+4. Press Return to go to the next section that has notes.
 5. Click **Play** in the bar.
-   Each note takes one syllable. When the words run out, they start again.
 
-You can also divide a word yourself: end a syllable with a hyphen, and the word goes on in the next note, as in `mor- ning`. Words that a note has of its own come before the words of the track.
+The program divides long words into syllables. To divide a word yourself, type a hyphen in it, as in `mor-ning`.
+
+When there are fewer syllables than notes, the box says how many notes are over. **Hold** goes on with the last vowel, and **Silent** leaves those notes out. When there are more, the words with no note are kept and shown as **Left over**. Add notes, and click **Put them on the new notes**.
+
+Two sections that play the same notes sing the same words, and the box says so. **Words of its own** makes a copy of the notes for one section, so that its words can differ.
+
+To put in a whole lyric at once, click **Whole lyric…**. Leave an empty line between verses. Each verse goes to the next section with notes of its own.
+
+### Typing under the notes
+
+The tab **Clip** of a track that sings has a line **Words** under the notes.
+
+1. Click the line under a note.
+2. Type a syllable. A space goes on to the next note, and a hyphen goes on with the same word.
+3. Press Return to finish.
+
+The arrow keys and Tab also go from note to note. A word stays with its note: when you move, add or delete a note, the other words stay where they are.
+
+## More than one note at a time
+
+The box **More than one note at a time** chooses what a voice does with a chord, or adds a second voice.
+
+Table: More than one note at a time
+
+| Choice | Function |
+| --- | --- |
+| **Together** | Every note of a chord sings the same syllable, with a singer for each. |
+| **Double** | Two singers sing the line, on the same note or an octave apart, a little apart in time. |
+| **Echo** | A second track sings the same words some beats later. Choose how many. |
+| **Top note only** | The highest note is sung. The notes under it stay, and are silent. |
+| **Hum** | The highest note has the words. The notes under it hum on a second track, on ooh or ah. |
+
+The second track of an echo or a hum follows the first: change the notes or the words there, and it changes too.
+
+For different words at the same time, use two tracks. **Make a second track** adds one with the same singer and no notes.
 
 ## Changing the singer
 

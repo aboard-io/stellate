@@ -8,18 +8,6 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const musicLabels = window.S88MusicLabels;
-const singing = {
-  EN: () => msg('voice-lang-en'),
-  LA: () => msg('voice-lang-la'),
-  JA: () => msg('voice-lang-ja'),
-  ES: () => msg('voice-lang-es'),
-  KO: () => msg('voice-lang-ko'),
-  FR: () => msg('voice-lang-fr'),
-  DE: () => msg('voice-lang-de'),
-  IT: () => msg('voice-lang-it'),
-  PT: () => msg('voice-lang-pt'),
-  IPA: () => msg('voice-lang-ipa'),
-};
 const M = window.S88, A = window.S88App, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
 const noteText = n => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
 const fld = (b, label) => h('div', { class: 'fld' }, b, label && h('b', null, label));
@@ -59,48 +47,6 @@ window.S88Daw.plug('sound', g => {
     const list = h('div', { class: 'g-list v-whole' }, rooms, tune);
     return { id: 'whole' + t, first: 1, name: msg('voice-whole-sound'), sections: [{ w: [2, 2, 2], fits: true, body: list }] }; };
 
-  // ======================================================================= lyrics & singing language (restored Lyric field, docs/MOVE.md)
-  const lyrics = () => {
-    const W = A.W, langs = (W && W.LANGS) || ['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'], curLang = (W && W.lang(tr)) || tr.lang || 'EN';
-    const initial = tr.lyric || (W && W.summary ? W.summary(tr) : '');
-    const apply = async text => {
-      const clean = String(text || '').trim().slice(0, 2000);
-      const syl = clean ? (W && W.splitNow ? await W.splitNow(clean, curLang) : (window.S88PhonemesI18n ? window.S88PhonemesI18n.splitLyric(clean, curLang) : [])) : [];
-      act('words.flow', { text: clean, syl });
-      if (g.paint) g.paint();
-    };
-    const isSinger = !!(W && W.sings && W.sings(tr));
-    // THE SINGER is one woman or one man, each with a card, a file: when somebody else sings their notes, say so
-    const her = ((tr.patch && tr.patch.ops) || []).find(o => o && o.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine);
-    const who = her && M.singsLow(her) ? 'man' : 'woman', card = who === 'man' ? M.hisCard : M.herCard;
-    const herState = her && card ? card.state : '', load = window.S88Web?.loadSinger;
-    const herWords = !her ? '' : (her.choir | 0) > 1 ? msg('voice-singer-choir')
-      : herState === 'loading' ? msg('voice-singer-loading') : herState === 'missing' ? msg('voice-singer-missing') : '';
-    const herLine = herWords && h('p', { class: 'v-her', role: 'status', 'data-k': 'vocal.her' }, herWords,
-      herState === 'missing' && load && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'vocal.load', onclick: () => load(who) }, msg('voice-singer-load')));
-    return {
-      id: 'lyrics' + t,
-      first: isSinger ? 1 : 0,
-      name: msg('voice-lyrics'),
-      sections: [{
-        w: [3, 3, 4],
-        body: () => {
-          const area = h('textarea', { class: 'pl-in words', rows: 3, 'data-k': 'vocal.lyric', 'aria-label': msg('voice-lyrics'), placeholder: msg('voice-lyric-placeholder'), maxlength: 2000 });
-          area.value = initial;
-          const langSel = h('select', { class: 'pl-pick', 'data-k': 'vocal.lang', 'aria-label': msg('voice-singing-lang'), style: { flex: '1', 'min-width': '0' }, onchange: e => { act('track.lang', { value: langs[e.target.selectedIndex] || 'EN' }); } },
-            langs.map(code => h('option', { value: code, selected: code === curLang }, singing[code]?.() || code)));
-          return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '7px', height: '100%' } },
-            herLine,
-            h('label', { style: { display: 'flex', 'align-items': 'center', gap: '6px', 'font-size': '12.5px', 'font-weight': '600' } }, msg('voice-singing-lang'), langSel),
-            area,
-            h('div', { style: { display: 'flex', gap: '6px', 'justify-content': 'flex-end' } },
-              h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'vocal.clear', onclick: () => { area.value = ''; apply(''); } }, msg('voice-clear-lyrics')),
-              h('button', { type: 'button', class: 'pl-b', 'data-k': 'vocal.apply', onclick: () => apply(area.value) }, msg('voice-apply-lyrics'))));
-        },
-      }],
-    };
-  };
-
   // ======================================================================= the keys
   const LO = 12, HI = 119, KB = window.S88Keybed, laid = KB.lay(LO, HI).keys, whites = laid.filter(k => !k.black).map(k => k.n);
   /** where key N begins, 0 to 1 along the keyboard */
@@ -132,6 +78,6 @@ window.S88Daw.plug('sound', g => {
     return { id: 'limits', name: msg('voice-limits'), sections: [{ fits: true, w: [3, 3, 4], body: () => { const l = L.PRESETS.map(called).concat(i < 0 ? [msg('voice-my-own')] : []), at = i < 0 ? L.PRESETS.length : i; return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '10px', 'font-size': '14px', overflow: 'auto' } }, h('select', { class: 'pl-pick', 'aria-label': msg('voice-held-to'), 'data-k': 'heldto', style: { flex: 'none', width: '100%' }, onchange: e => { const p = L.PRESETS[e.target.selectedIndex]; if (p) act('limits.preset', { name: p.name }); } }, l.map((n, j) => h('option', { selected: j === at }, n === 'Nothing' ? msg('app-no-limit') : n))), h('div', { style: { 'line-height': '1.6', color: says.length ? 'var(--pl-ink)' : 'var(--pl-soft)' } }, says.length ? says.map(x => h('div', null, x)) : msg('voice-hold-the-song-to-what-a'))); } }],
       more: () => [{ name: msg('voice-each-one'), list: L.FIELDS.map(f => { const l = [0, ...new Set(CHOICES[f.key].concat(now[f.key] || []))].filter(v => !v || v <= f.hi).sort((a, b) => a - b), e = g.G.pick(g.nice(f.name), l.map(v => v ? reads(f, v) : msg('voice-free')), l.indexOf(now[f.key] || 0), v => act('limits.set', { key: f.key, value: l[v] })); e.title = f.tip; return e; }).concat(g.G.pick(msg('voice-converter'), L.CONVERTERS.map(c => g.nice(c)), Math.max(0, L.CONVERTERS.indexOf(now.converter)), v => act('limits.converter', { value: L.CONVERTERS[v] }))) }] };
   }
-  return [tr.mode !== 4 && whole(), tr.mode < 3 && lyrics(), tr.mode !== 4 && zones(), limits()].filter(Boolean);
+  return [tr.mode !== 4 && whole(), ...(tr.mode < 3 ? window.S88DawLyrics(g, t, act) : []), tr.mode !== 4 && zones(), limits()].filter(Boolean);
 });
 })();

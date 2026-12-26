@@ -107,9 +107,13 @@ W.lineText = (pat, groups) => {
   while (toks.length && toks[toks.length - 1] === '-') toks.pop();
   return W.join(toks);
 };
-// a syllable as note fields (empty ones go)
+// a syllable as note fields (empty ones go). The engine's splitter gives the sounds of each word beside it: the note keeps the word,
+// and its sounds only where they are all there is, or were typed in /slashes/
 /** @type {(y: Partial<WordSyl> | null | undefined) => Partial<Note>} */
-const fields = y => { const w = y && y.w ? String(y.w).slice(0, 24) : undefined, ph = y && y.ph ? String(y.ph).slice(0, 64) : undefined; return { w: ph ? undefined : w, ph }; };
+const fields = y => {
+  const w = String(y?.w || ''), ph = y?.ph && (!w || w[0] === '/') ? String(y.ph).slice(0, 64) : undefined;
+  return { w: ph || !w ? undefined : w.slice(0, 24), ph };
+};
 // a track singing another's words: those words copied onto its own notes first (it then sings its own)
 /** @type {(c: CommandCtx, groups: number[][]) => Op[]} */
 const ownWords = (c, groups) => {
