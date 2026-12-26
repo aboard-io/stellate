@@ -38,7 +38,7 @@ const WORDS = {
 const Scales = root.S88Scales || require('./generators/scales.js');
 for (const name of Object.keys(Scales.NAMED)) WORDS.scale[name] ??= Scales.idOf(name);
 // the theory shelf (ui/spl/theory, as generators/shelf.js has it): a genre's rhythm, scale and tuning by their ids there
-const Shelf = root.S88Shelf || require('./generators/shelf.js'), World = root.S88World || require('./os/music/world.js');
+const Shelf = root.S88TheoryShelf || require('./generators/shelf.js'), World = root.S88World || require('./os/music/world.js');
 const shelfOf = kind => Object.fromEntries(Shelf.list.filter(x => World.sort(x) === kind).map(x => [x.id, 1]));
 const onShelf = kind => v => { const x = Shelf.get(v); return x && World.sort(x) === kind ? '' : 'has no ' + kind + ' called ' + v + '. It takes an id of the theory shelf such as ' + Object.keys(shelfOf(kind))[0]; };
 /** the word a genre has for a scale of the shelf: a plain mode's own, where it is one, or its id */

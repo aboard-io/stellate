@@ -52,7 +52,7 @@ const SCALE_NAME = { ION: 'MAJOR', DOR: 'DORIAN', PHR: 'PHRYGIAN', LYD: 'LYDIAN'
   HIJAZ: 'HIJAZ', SHUR: 'SHUR', HOMAYUN: 'HOMAYUN', CHAHARGAH: 'CHAHARGAH', PELOG: 'PELOG' };
 // the scales with names of their own, and those a genre writes out (generators/scales.js): learnt as the genres come in
 const scales88 = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return W.S88Scales || require('./generators/scales.js'); };
-const shelf88 = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return W.S88Shelf || require('./generators/shelf.js'); };
+const shelf88 = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return W.S88TheoryShelf || require('./generators/shelf.js'); };
 const world88 = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return /** @type {S88WorldApi} */ (W.S88World || require('./os/music/world.js')); };
 /** @type {Record<string, string>} */
 const STAND = {};
