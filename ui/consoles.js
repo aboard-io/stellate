@@ -235,7 +235,10 @@ function plan(now, song, K, amount, rep, heard, more) {
     // the loudness: what the parts come to together where they stand now, and what has to go into the master for the song to come out right
     if (mx.loudness != null && rep && rep.master && live.length) {
       const sum = 10 * Math.log10(live.reduce((a, x) => a + (x.rep.activity || 0.01) * Math.pow(10, (x.heard + x.up + A) / 10), 0));
-      m.gain = r1(clamp(m0.gain + (into(book, mx.loudness, K.name) - own.whole - sum - m0.gain) * t, -24, 24));
+      // (heard.json was learned with all of the hall on her: what was taken away is made up)
+      const withHall = less => live.reduce((n, x) => n + (x.rep.activity || 0.01) * Math.pow(10, (x.heard + x.up + A) / 10) * (1 + (x.sit ? Math.pow(10, (back(x) + (less || !worded(x.tr) ? 0 : WORDS_DRY)) / 10) : 0)), 0);
+      const lost = 10 * Math.log10(withHall(false) / withHall(true));
+      m.gain = r1(clamp(m0.gain + (into(book, mx.loudness, K.name) - own.whole - sum + lost - m0.gain) * t, -24, 24));
     }
     top0.mix = m;
   }
