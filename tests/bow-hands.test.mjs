@@ -104,6 +104,13 @@ for (const [sound, n] of /** @type {[string, number][]} */ ([['Violin, model', 5
   assert.ok(Math.abs(level(x, 0, 0.5) - level(y, 0, 0.5)) < 1, 'as one read again');
   say('an edit plucks a note, and changes what is plucked');
 }
+{ // only a score's pizz. rings past its written end: a plucked sound of one's own is stopped as the key is let go, however long its RELEASE
+  const own = r => { const p = JSON.parse(JSON.stringify(named('Pizzicato strings, model'))); for (const o of p.ops) if (o.env) o.env.r = r; return p; };
+  const ends = async r => { const s = song([[[0, 55, 1]]]); s.tracks[0].patch = own(r); const x = await play(s, 2); return level(x, 0.05, 0.1) - level(x, 0.7, 0.1); };
+  const short = await ends(260), long = await ends(1500);
+  assert.ok(short > 40 && long > 40, `stopped with the key, ${short} and ${long} dB down`);
+  say(`a long RELEASE is not a pizz.: ${short.toFixed(0)} and ${long.toFixed(0)} dB down`);
+}
 { // the first pizz. in a song, by the page's own small edit: it sends the pattern whole, and never the song (ui/bridge.js)
   const { M } = await import('./hosts-kit.mjs');
   const s = song([[[0, 45, 7], [8, 45, 7]]]), made = JSON.parse(JSON.stringify(s)); made.tracks[0].patterns[0].notes[0].j = PLUCKED;
