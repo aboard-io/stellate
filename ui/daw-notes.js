@@ -104,6 +104,11 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // the rows, top to bottom: every one, the key's, or those with notes
   let rows = Array.from({ length: hi - lo + 1 }, (_, i) => drum ? i : hi - i); if (fold === 3) { const r = rows.filter(n => used.has(n) || (drum && n === U.pad)); if (used.size) rows = r; } else if (fold === 1 && !drum) rows = rows.filter(n => inKey(n) || used.has(n));
   const rowOf = n => rows.indexOf(n), len = n => drum ? E.padLength(pat(), n) : pat().len, grid = E.gridLength(p, drum), snap = () => +R().snap || 0, TOP = 20;
+  // the lock (ui/os/doc/lock.js): what a key is drawn to at a step, and the rows that are its lines, for as long as they are
+  const L = window.S88Lock, lockOf = L.of(tr), of16 = q => secStart(k) * 16 + q * 16 / perBar(tr), lockAt = (q, n) => A.lock.put(S(), t, of16(q), n);
+  const spansOf = () => drum || sung || ['free', 'semi', 'key'].includes(lockOf.to) ? [] : L.spans(S(), tr, lockOf, of16(0), of16(grid)).map(q => { const to16 = v => (v - of16(0)) * perBar(tr) / 16;
+    return { from: to16(q.from), to: to16(q.to), on: new Set(q.lines.flatMap(z => { const w = L.write(S(), tr, q.from, z.c); return w && Math.abs(w.off) < 51 ? [w.n] : []; })) }; });
+  const lines = spansOf(); if (fold === 2 && lines.length) rows = rows.filter(n => used.has(n) || lines.some(q => q.on.has(n)));
   let RH = drum ? 30 : 15, W = 600;
   // cyclic meter & microtonal tuning metadata for this track
   const mi = musicLabels && musicLabels.meterInfo ? musicLabels.meterInfo(cyc ? { ...S().meter, signs: window.S88World.marks(world.rhythm).map(m => m.sign), ends: world.rhythm.ends } : S().meter, spb) : { unmetered: false, groups: [], accents: [], label: '' };
@@ -149,7 +154,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const draw = () => {
     const q = pat(); if (!q || !cv.isConnected) return; const mine = hands?.now(), on = mine ? mine.on : new Set(sel()), put = mine ? mine.notes : q.notes, HT = rows.length * RH, c = on2(cv, HT), beat = cyc ? cyc.beat : beatSteps;
     rows.forEach((n, r) => {
-      if (!drum) { c.fillStyle = inKey(n) ? '#fff' : '#edf0f0'; c.fillRect(0, r * RH, W, RH); if (n % 12 === (S().key || 0)) { c.fillStyle = `color-mix(in srgb, ${col} 9%, #fff)`; c.fillRect(0, r * RH, W, RH); } return; }
+      if (!drum) { c.fillStyle = inKey(n) ? '#fff' : '#edf0f0'; c.fillRect(0, r * RH, W, RH); for (const q of lines) { c.fillStyle = q.on.has(n) ? `color-mix(in srgb, ${col} 15%, #fff)` : '#edf0f0'; c.fillRect(x(q.from), r * RH, x(q.to) - x(q.from), RH); } if (!lines.length && n % 12 === (S().key || 0)) { c.fillStyle = `color-mix(in srgb, ${col} 9%, #fff)`; c.fillRect(0, r * RH, W, RH); } return; }
       c.fillStyle = n === U.pad ? `color-mix(in srgb, ${col} 12%, #fff)` : '#fff'; c.fillRect(0, r * RH, W, RH);
       for (let s = 0; s < len(n); ++s) { c.fillStyle = (cyc ? cyc.parts.findLastIndex(a => a <= s % spb) + (cyc.parts.length % 2 ? Math.floor(s / spb) : 0) : Math.floor(s / beat)) % 2 ? '#eff2f2' : '#e2e7e7'; c.beginPath(); c.roundRect(x(s) + 1.5, r * RH + 2, sw() - 3, RH - 4, Math.min(5, sw() / 4)); c.fill();
         if (guide && guide.at.has(s % guide.len)) { c.fillStyle = 'rgba(53, 102, 191, .22)'; c.fill(); c.fillStyle = '#3566bf'; c.beginPath(); c.arc(x(s) + sw() / 2, r * RH + RH / 2, Math.min(3, sw() / 5), 0, Math.PI * 2); c.fill(); } }
@@ -316,7 +321,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const lasso = (ev, was = ev.shiftKey ? sel().slice() : [], still) => { const w = where(ev); drag(ev, e => { const z = where(e); if (box || Math.hypot(z.X - w.X, z.Y - w.Y) > 3) box = [Math.min(w.X, z.X), Math.min(w.Y, z.Y), Math.max(w.X, z.X), Math.max(w.Y, z.Y)]; }, () => { const b = box; box = null; if (!b && still?.()) return; pick([...new Set(was.concat(b ? pat().notes.map((n, i) => { const r = rowOf(n.n); return r >= 0 && x(at(n) + wide(n)) > b[0] && x(at(n)) < b[2] && (r + 1) * RH > b[1] && r * RH < b[3] ? i : -1; }).filter(i => i >= 0) : []))]); }); };
   /** the notes at a point, however many lie there */
   const underAt = (X, Y) => pat().notes.flatMap((n, i) => { const r = rowOf(n.n), a = x(at(n)); return r >= 0 && Y >= r * RH && Y < (r + 1) * RH && X >= a && X < a + Math.max(6, wide(n) * sw()) ? [i] : []; });
-  const hands = sung ? null : handsOf({ cv, drum, tr, pat, sel, grid, rows, rowOf, x, sw: () => sw(), len, snap, tool, run, hear: (n, v) => hear(n, v), where: e => where(e), hit: w => hit(w), under: underAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
+  const hands = sung ? null : handsOf({ cv, drum, tr, pat, sel, grid, rows, rowOf, x, sw: () => sw(), len, snap, tool, run, hear: (n, v) => hear(n, v), where: e => where(e), hit: w => hit(w), under: underAt, lock: lockAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
   const onNotes = ev => { if (ev.button || ev.ctrlKey && MAC) return; // (that is the right button)
     ev.preventDefault(); pressed(ev, stroke); };
   const stroke = ev => {
@@ -423,7 +428,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // ---- the toolbar, and what is chosen
   const T = TOOLS.map((x, i) => [...x, i + 1]).filter(x => sung ? SUNG[x[0]] : x[drum ? 4 : 3]), now = T.find(x => x[2] === tool()) || T[sung ? 0 : 1], help = x => sung ? SUNG[x[0]]() : x[drum ? 4 : 3](), grids = sung ? [[spb, msg('notes-bar')], [beatSteps, msg('notes-beat')], [beatSteps / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0, msg('notes-off')]] : [[spb, msg('notes-bar')], [cyc ? cyc.one : beatSteps, msg('notes-beat')], [(cyc ? cyc.one : beatSteps) / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0.5, msg('notes-half-step')], [beatSteps / 3, msg('notes-triplets')], [0, msg('notes-off')]].filter(([v], i, l) => (v >= 0.5 || !v) && l.findIndex(z => z[0] === v) === i);
   const uses = sung ? 0 : S().sections.filter((_, q) => patAt(q, t) === pi).length;
-  const folds = [[0, msg('notes-all')], !drum && [1, msg('notes-in-key')], [3, msg('notes-in-use')]].filter(Boolean);
+  const folds = [[0, msg('notes-all')], !drum && [1, msg('notes-in-key')], lines.length && [2, msg('notes-on-lines')], [3, msg('notes-in-use')]].filter(Boolean);
   const lengths = [1, 2, 4].filter(n => n * spb <= 256)
     .map(n => [n, cyc ? msg('notes-pattern-rounds', { count: n }) : msg('notes-pattern-bars', { count: n })]);
   /** these notes are in more than one place, and here they can become others */

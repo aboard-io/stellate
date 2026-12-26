@@ -1861,6 +1861,7 @@ notes-half-beat = Half beat
 notes-hear-it-and-choose-its-row = Hear it, and choose its row
 notes-how-loud-each-one-is = How loud each one is
 notes-how-often-it-plays = How often it plays
+notes-on-lines = On the lock’s lines
 notes-in-key = In the key
 notes-in-use = In use
 notes-join = Join
@@ -5284,6 +5285,7 @@ sheet-remove = Rub out
 sheet-pad = Drum { $n }
 sheet-from-bar = The song plays from bar { $bar }.
 sheet-ends = The song ends here. Add bars to it in Song.
+sheet-open-drawing = Open the drawing
 sheet-left = Drawn, but not saved to the grid, so the song plays without it: { $tracks }
 lock-snap = Snap
 

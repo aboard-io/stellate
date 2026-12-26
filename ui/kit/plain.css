@@ -139,3 +139,7 @@
 .g-cells > :is(.rg-pile, .rg-ups, .rg-strip) { align-self: stretch; justify-self: stretch; width: 100%; box-sizing: border-box } .g-cells > .rg-strip { height: 100% }
 .pc-mod .kn:has(> .rg:not(.up)) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--mod) * 31)), 1fr)); gap: var(--mod) } .pc-mod .kn > .rg.up { flex: none }
 [dir="rtl"] :is(.rg-way, .rg-shape) { direction: ltr }
+/* the lock that a pitch is drawn to (ui/lock-pick.js) */
+.lock-row { display: flex; gap: 6px; flex: 1 1 auto; align-items: center; min-width: 0 }
+.lock-b { min-width: 0; flex: 0 1 auto } .lock-b small { color: var(--pl-soft); font-size: 14px; font-weight: 500 } .lock-b > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis }
+.pl .pl-pop > button.lock-own { flex-wrap: wrap; row-gap: 0 } .pl-pop > button.lock-own em { flex: 1 0 100%; font-style: normal; font-weight: 500; font-size: 14px; color: var(--pl-soft); white-space: normal }

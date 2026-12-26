@@ -299,6 +299,8 @@ function write(s, t) {
   const at = [...now];
   return { ops, bars: at.length ? [Math.min(...at), Math.max(...at) + 1] : null };
 }
+/** does a clip of a track (its first sixteenth, its end) have notes that were drawn, and is the drawing still there? */
+const inked = (s, t, from, to) => { const spb = Cells().steps(s.tracks[t]) / 16; return !!of(s.tracks[t]).strokes.length && Cells().clips(s, t).some(c => c.from < to * spb && c.to > from * spb && Cells().notes(s, t, c).some(h => h.note.ink)); };
 /** the song as it would be with every drawing in the grid: what the engine plays while the sheet is open */
 const played = s => drawn(s).reduce((w, t) => { if (saved(w, t)) return w; const r = write(w, t); return 'why' in r ? w : O.applyAll(w, r.ops); }, s);
 
@@ -342,6 +344,6 @@ function wrong(l) {
   return l.length > MOST || l.reduce((n, q) => n + q.m.length / 3, 0) > POINTS ? 'full' : '';
 }
 
-root.S88Chalk = { FINE, KINDS, MOST, POINTS, of, drawn, points, stroke, turns, paper, read, all, notes, kept, saved, write, played, box, change, rub, wrong };
+root.S88Chalk = { FINE, KINDS, MOST, POINTS, of, drawn, points, stroke, turns, paper, read, all, notes, kept, saved, inked, write, played, box, change, rub, wrong };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Chalk;
 })(typeof window !== 'undefined' ? window : globalThis);

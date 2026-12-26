@@ -23,6 +23,8 @@ const noteFields = (/** @type {Partial<Note>} */ n) => {
   if (typeof n.w === 'string' && n.w) o.w = n.w.slice(0, 24);
   if (typeof n.ph === 'string' && n.ph) o.ph = n.ph.slice(0, 64);
   if (typeof n.cl === 'number' && isFinite(n.cl)) o.cl = Math.max(-1, Math.min(400, Math.round(n.cl)));
+  // (and its curves, each a list of times and values: a key that a lock drew between two keys is bent to its place)
+  const curves = Object.entries(n.x || {}).filter(([k, l]) => 'bpy'.includes(k) && Array.isArray(l) && l.length % 2 === 0 && l.every(Number.isFinite)); if (curves.length) o.x = Object.fromEntries(curves);
   // (and what a SUB knows it by: its id, the lines that end on it, its group and its place there)
   for (const [k, hi] of /** @type {[string, number][]} */ ([['id', 1024], ['group', 8], ['place', 255]])) { const x = /** @type {any} */ (n)[k]; if (Number.isInteger(x) && x > 0 && x <= hi) o[k] = x; }
   if (Array.isArray(n.lines)) o.lines = n.lines.filter(x => x && x.from > 0 && oneOf(x.when, 'PLAYS,RESTS') && oneOf(x.then, 'PLAY,STOP')).slice(0, 48).map(x => ({ from: x.from, when: x.when || 'PLAYS', then: x.then || 'PLAY' }));
@@ -109,7 +111,7 @@ const movedNote = (c, n, a) => {
 const noteAt = (/** @type {Note} */ n) => n.s + (n.o || 0) / 100;
 /** a note's fields as given, each in its range: what notes.set may write @param {CommandCtx} c @param {any} x */
 const fieldsGiven = (c, x) => { const all = /** @type {any} */ (noteFields(x)), f = /** @type {Record<string, number>} */ ({}); for (const k of Object.keys(NOTE_RANGE)) if (all[k] != null) f[k] = all[k];
-  if (Number.isFinite(x.n)) f.n = clamp(Math.round(x.n), 0, hiNote(c)); if (Number.isFinite(x.s)) f.s = clamp(Math.round(x.s), 0, E.gridLength(c.pat, c.drum) - 1); return f; };
+  if ('x' in x) /** @type {any} */ (f).x = all.x || {};  if (Number.isFinite(x.n)) f.n = clamp(Math.round(x.n), 0, hiNote(c)); if (Number.isFinite(x.s)) f.s = clamp(Math.round(x.s), 0, E.gridLength(c.pat, c.drum) - 1); return f; };
 /** a drum row's hits, in place of those it had @param {CommandCtx} c @param {number} pad @param {Note[]} hits */
 const rowWrite = (c, pad, hits) => { const ops = E.removeNotes(c.s, c.t, c.p, c.pat.notes.map((n, i) => n.n === pad ? i : -1).filter(i => i >= 0)); return A.selectAfterEdit(c, ops.concat(E.addNotes(ops.length ? O.applyAll(c.s, ops) : c.s, c.t, c.p, hits)), []); };
 // the step the playhead is on (the playhead itself moves smoothly between steps; a note starts on a whole step)

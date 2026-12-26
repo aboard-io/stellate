@@ -21,6 +21,8 @@ function menu(at, o, open) {
   }
   const [own, ...rest] = groups, box = P.menu(at, [...own.list.map(item), '-', ...rest.map(g => ({ label: g.name, note: (g.id === has ? k.name + ' ' : '') + '›', go: () => menu(at, o, g.id) }))], { label: msg('lock-title') });
   [...box.querySelectorAll('[role=menuitemradio]')].forEach((b, i) => { b.title = own.list[i].about || ''; b.classList.add('lock-own'); b.append(h('em', null, own.list[i].about || '')); });
+  // (the scales and tunings of the world come after the page: the list has them as soon as they do)
+  if (!root.S88World.all('scale').length) A.worldReady().then(() => { if (box.isConnected && root.S88World.all('scale').length) menu(at, o); });
   return box;
 }
 function button(o) {
@@ -42,5 +44,7 @@ function row(o) {
   };
   return { el, show };
 }
+/** for the note editor's bar (ui/daw-notes.js): the track's lock. Drums have none */
+root.S88NoteLock = ctx => ctx.drum ? null : button({ song: () => root.S88.song, track: () => ctx.t, set: a => { ctx.run('track.lock', { ...a, t: ctx.t }); ctx.redraw(); } });
 root.S88LockPick = { menu, button, row };
 })(window);

@@ -148,6 +148,9 @@ body.pl { background: var(--pl-ground) }
   .nebar label:has(> .nesay) { position: relative }
   .nebar .nesay { position: absolute; z-index: 1; top: 5px; inset-inline-start: 12px; font-size: 12px; line-height: 15px; font-weight: 600; color: var(--pl-soft); pointer-events: none }
   .pl .nebar label:has(> .nesay) > .pl-pick { padding-top: 15px; line-height: 21px }
+  /* (the lock too, with the name of its lines under the word; they stand beside Record, so nothing here has an arrow) */
+  .pl .nebar .negrid { min-width: 0 } .nebar .negrid > label { flex: 0 1 70px; min-width: 0 } .pl .nebar .negrid .pl-pick { width: 100%; padding-inline: 10px 2px !important; background: #fff; text-overflow: ellipsis } .nebar .negrid .nesay { inset-inline-start: 10px } .nebar .negrid .chev { display: none } .pl .nebar .negrid [data-k=length] { padding: 0 8px !important }
+  .nebar .nelock { flex: 1 1 60px; min-width: 0; max-width: 130px } .pl .nebar .nelock > .lock-b { display: grid !important; justify-items: start; align-content: center; gap: 0; width: 100%; padding: 0 10px !important; min-width: 0 } .pl .nebar .nelock > .lock-b > :nth-child(3) { display: none !important } .nelock .lock-b > small { font-size: 12px; line-height: 15px; font-weight: 600 } .nelock .lock-b > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 21px }
   .nebar .sp { display: block; flex: 1 0 100% }
   .nebar > :first-child { flex: 1 0 100% }
   /* (its buttons have their sign over their name, so that a row holds them all) */

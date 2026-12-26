@@ -176,6 +176,23 @@ module.exports = (H, assert) => {
       const q = Cells.clips(K.played(M.song), t).flatMap(c => Cells.notes(K.played(M.song), t, c)).find(h => h.note.ink);
       assert.equal(L.follow(M.song, M.song.tracks[t], 20, q.note.n), 67);
     },
+    async 'lock: a key that is written in the note editor is drawn to the lines, and a line between two keys is a key and a bend'() {
+      const t = await sheet('chords', { to: 'chord' });
+      assert.equal(A.lock.put(M.song, t, 0, 69).n, 67, 'over C'); assert.equal(A.lock.put(M.song, t, 16, 69).n, 69, 'over F');
+      C.exec('track.lock', { t, to: 'tuning/everywhere/harmonics' });
+      const q = A.lock.put(M.song, t, 0, 66); assert.equal(q.n, 66); near(q.x.b[1], -.49, .03, 'the eleventh harmonic');
+      C.exec('track.lock', { t, pull: 0 }); assert.deepEqual(A.lock.put(M.song, t, 0, 66), { n: 66 }, 'at no strength the key is the key');
+      // (what the editor writes keeps the bend, and a note that is moved gives it up)
+      const p = t2 => { C.exec('track.select', { t: t2 }); C.exec('note.add', { notes: [{ s: 0, n: 66, l: 4, x: q.x }] }); return C.ctx().pat.notes; };
+      assert.deepEqual(p(M.song.tracks.findIndex(x => x.mode === 0)).at(-1).x, q.x);
+      const i = C.ctx().pat.notes.length - 1; C.exec('notes.set', { to: [[i, { n: 65, x: null }]] });
+      assert.deepEqual(C.ctx().pat.notes.find(n => n.s === 0 && n.n === 65).x, {});
+    },
+    async 'chalk: a clip knows that it was drawn, for as long as the drawing is there'() {
+      const t = await sheet('melody'); draw(t, slope(18, 6000, 26, 6700)); assert(!K.inked(M.song, t, 0, 64));
+      C.exec('chalk.save', { t }); assert(K.inked(M.song, t, 16, 32)); assert(!K.inked(M.song, t, 32, 64));
+      C.exec('chalk.remove', { t }); assert(!K.inked(M.song, t, 0, 64));
+    },
     async 'chalk: what is wrong is refused with a reason'() {
       const t = await sheet('melody');
       for (const strokes of [[], [{ k: 9, m: [0, 0, 1] }], [{ k: 0, m: [0, 0] }], [{ k: 0, m: [0, 0, 0] }], [{ k: 0, m: [.5, 0, 9] }]]) { assert(!C.can('chalk.draw', { t, strokes })); assert(C.whyNot('chalk.draw', { t, strokes }).length > 8); }

@@ -156,10 +156,7 @@
 .hs-stub { width: 24px; height: 9px; border-radius: 3px 2px 2px 3px; flex: none; background: linear-gradient(rgba(255,255,255,.5), transparent 45%, rgba(0,0,0,.25)), var(--c); box-shadow: 0 1px 2px rgba(0,0,0,.5) }
 .hs-chalks [data-k=more-chalks] { min-height: var(--tap); padding: 0 9px !important; background: none; box-shadow: none; color: #fbf0dd }
 .hs-chalks [data-k=more-chalks]:hover { background: rgba(255,255,255,.12) }
-.lock-row { display: flex; gap: 6px; flex: 1 1 auto; align-items: center; min-width: 0 }
-.lock-b { min-width: 0; flex: 0 1 auto } .lock-b small { color: var(--pl-soft); font-size: 14px; font-weight: 500 } .lock-b > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis }
 .hs .lock-row > .rg { flex: 0 1 180px; width: auto; min-width: 0 } .hs .lock-row > .pl-pick { width: 84px; flex: none }
-.pl .pl-pop > button.lock-own { flex-wrap: wrap; row-gap: 0 } .pl-pop > button.lock-own em { flex: 1 0 100%; font-style: normal; font-weight: 500; font-size: 14px; color: var(--pl-soft); white-space: normal }
 .hs-sheet { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; color: #f1eee2 }
 .hs[data-paper="1"] .hs-sheet { color: #3a3a40 }
 .hs[data-tool=select] .hs-sheet { cursor: default } .hs[data-tool=rubber] .hs-sheet { cursor: none }

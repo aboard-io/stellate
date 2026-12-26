@@ -56,6 +56,16 @@ try {
       const [x, y] = await at(4, 64); await drag([x - 3, y], [(await at(7, 64))[0], y]); assert.deepEqual(await has(), [[2, 64, 5]], w + 'a drag on its end makes it longer'); assert.equal(await steps(), was + 1);
       await twice(await at(4, 64)); assert.deepEqual(await has(), [], w + 'a double press takes it out');
     }
+    // the track's lock: a note written off its lines, or moved off them, goes to the nearest, and the rows show which they are
+    const lines = to => e.p.evaluate(to => { window.S88C.exec('track.lock', { t: window.S88Surface.page.g.U.t, to }); window.S88Surface.page.g.paint(); }, to);
+    const onChord = await e.p.evaluate(() => [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71].map(n => window.S88App.lock.put({ ...window.S88.song, tracks: window.S88.song.tracks.map(tr => ({ ...tr, lock: { to: 'chord', pull: 100, grid: 1, time: 0 } })) }, window.S88Surface.page.g.U.t, window.S88Surface.page.g.secStart(window.S88Surface.page.g.U.k) * 16, n).n));
+    const off = onChord.findIndex((n, i) => n !== 60 + i);
+    await put([], 'roll.draw'); await lines('chord'); await rest(500);
+    await press(await at(0, 60 + off)); assert.deepEqual((await has()).map(q => q[1]), [onChord[off]], why + 'a new note is drawn to the chord');
+    await put([], 'roll.draw'); await lines('semi'); await rest(500);
+    await press(await at(0, 60 + off)); assert.deepEqual((await has()).map(q => q[1]), [60 + off], why + 'and with every key it stays where it was put');
+    await e.tap('lock'); await e.p.waitForTimeout(1200); assert(await e.p.locator('.pl-pop button', { hasText: 'Pure ratios' }).count(), why + 'the lock offers ratios'); await e.p.keyboard.press('Escape'); await rest();
+    await lines('key');
     // a note that is moved over another cuts it, and one it only passes over is left alone
     await put(N([0, 64, 2], [4, 64, 2], [8, 64, 6]), 'roll.select'); await press(await at(1, 64));
     await drag(...await two([1, 64], [11, 64])); assert.deepEqual(await has(), [[4, 64, 2], [8, 64, 2], [10, 64, 2]], why + 'the one it passed is whole, and the one it lies on is cut');

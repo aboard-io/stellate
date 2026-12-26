@@ -44,9 +44,13 @@ return x => {
     shown = { notes: left, on: idx, out: new Set() };
   };
   const fresh = (s, n, l, like = {}) => ({ v: 100, p: 100, r: 1, c: 0, g: 0, a: 0, ...like, ...place(s), n, l });
+  /** the keys a hand asks for at a step, drawn to the track's lock (ui/os/app/lock.js): [{ n, x }], each once. With the grid let go (own) the lock is too */
+  const locked = (s, ns, free) => (free ? ns.map(n => ({ n })) : ns.map(n => x.lock(s, n)).filter((q, i, l) => l.findIndex(z => z.n === q.n) === i));
+  /** a note that is there, at another key: the few cents that a lock gave it are the old key's */
+  const rekeyed = (f, q) => { const { b, ...rest } = f.x || {}, held = b && b.length > 2 ? { b } : q.x || {}, all = { ...rest, ...held }; return { n: q.n, ...(f.x || q.x ? { x: all } : {}) }; };
   /** the last so many notes are chosen: those just written */
   const chooseLast = k => { const all = notes().length; x.run('sel.set', { idxs: Array.from({ length: k }, (_, i) => all - k + i) }); };
-  const add = (list, label) => x.run('note.add', { notes: list.map(({ s, o, n, l, v, p, c, r, g: slide, a, rv, f, j, w, ph, cl }) => ({ s, o, n, l, v, p, c, r, g: slide, a, rv, f, j, w, ph, cl })) }, null, label);
+  const add = (list, label) => x.run('note.add', { notes: list.map(({ s, o, n, l, v, p, c, r, g: slide, a, rv, f, j, w, ph, cl, x: curves }) => ({ s, o, n, l, v, p, c, r, g: slide, a, rv, f, j, w, ph, cl, ...(curves ? { x: curves } : {}) })) }, null, label);
   /** is this the second press of two, in the same place? */
   const twice = (kind, s, n) => {
     const now = performance.now(), is = !!tap && tap.kind === kind && now - tap.when < TWICE && tap.key === x.key && Math.abs(tap.s - s) < 0.01 && tap.n === n;
@@ -85,14 +89,14 @@ return x => {
       straight = e.shiftKey ? straight || (Math.abs(dx) >= Math.abs(dy) ? 'along' : 'up') : '';
       const raw = straight === 'up' ? 0 : p.s - w.s, ds = clamp(k ? Math.round(raw / k) * k : round2(raw), -early, Math.max(0, late));
       const r1 = straight === 'along' ? r0 : clamp(r0 + x.rowOf(p.n) - x.rowOf(w.n), r0 - up, x.rows.length - 1 - (low - r0)), by = x.rows[r1] - x.rows[r0];
-      const to = n => drum ? x.rows[x.rowOf(n) + r1 - r0] : tr.snap && by ? M.snapToScale(n + by, M.song) : n + by;
-      const moved = first.map(f => ({ ...f, ...(Number.isInteger(ds) ? { s: f.s + ds } : place(at(f) + ds)), n: to(f.n) }));
-      if (to(n0.n) !== last) { last = to(n0.n); x.hear(last, n0.v); if (drum) U.pad = x.rows[r1]; }
+      const to = (n, s) => drum ? { n: x.rows[x.rowOf(n) + r1 - r0] } : by && !own(e) ? x.lock(s, n + by) : { n: n + by }, now0 = to(n0.n, at(n0) + ds).n;
+      const moved = first.map(f => ({ ...f, ...(Number.isInteger(ds) ? { s: f.s + ds } : place(at(f) + ds)), ...(by ? rekeyed(f, to(f.n, at(f) + ds)) : {}) }));
+      if (now0 !== last) { last = now0; x.hear(last, n0.v); if (drum) U.pad = x.rows[r1]; }
       if (e.altKey) {
         done = () => { add(moved, 'COPY NOTES'); chooseLast(moved.length); };
         return seen(base.concat(moved), moved.map((_, j) => base.length + j));
       }
-      done = ds || by ? () => x.run('notes.set', { to: group.map((q, j) => [q, { s: moved[j].s, o: moved[j].o || 0, n: moved[j].n }]) }, null, 'MOVE NOTES') : null;
+      done = ds || by ? () => x.run('notes.set', { to: group.map((q, j) => [q, { s: moved[j].s, o: moved[j].o || 0, n: moved[j].n, ...('x' in moved[j] ? { x: moved[j].x } : {}) }]) }, null, 'MOVE NOTES') : null;
       const now = new Map(group.map((q, j) => [q, moved[j]]));
       seen(base.map((n, q) => now.get(q) || n), group);
     }, () => {
@@ -115,17 +119,17 @@ return x => {
   const usual = () => drum ? 1 : Math.max(U.len || Math.max(2, x.snap()), 0.1);
   function write(s, n, ns = [n]) {
     if (s >= x.len(n)) return;
-    const l = round2(Math.min(usual(), x.len(n) - s)), list = ns.map(q => fresh(s, q, l));
+    const l = round2(Math.min(usual(), x.len(n) - s)), list = locked(s, ns).map(q => fresh(s, q.n, l, q.x && { x: q.x }));
     if (add(list) === false) return;
-    chooseLast(list.length); ns.forEach(q => x.hear(q));
+    chooseLast(list.length); list.forEach(q => x.hear(q.n));
   }
   function pencil(ev, w) {
     const s = cell(w.s), { n } = w; if (s >= x.len(n)) return;
-    const base = notes(), ns = drum || mono ? [n] : x.pitches(n), room = x.len(n) - s;
+    const base = notes(), ns = drum || mono ? [n] : x.pitches(n), keys = drum ? [{ n }] : locked(s, ns), room = x.len(n) - s;
     let l = round2(Math.min(usual(), room)), drawn = false;
-    const make = () => { const list = ns.map(q => fresh(s, q, l)); seen(base.concat(list), list.map((_, j) => base.length + j)); return list; };
+    const make = () => { const list = keys.map(q => fresh(s, q.n, l, q.x && { x: q.x })); seen(base.concat(list), list.map((_, j) => base.length + j)); return list; };
     let list = make(); if (drum) U.pad = n;
-    ns.forEach(q => x.hear(q));
+    keys.forEach(q => x.hear(q.n));
     x.drag(ev, e => {
       if (drum) return;
       const p = x.where(e), k = own(e) ? 0 : x.snap() || 0.25;
@@ -139,7 +143,7 @@ return x => {
     const base = notes(), k = x.snap() || 1, laid = new Map(), free = (s, n) => s < x.len(n) && !base.some(q => q.n === n && (drum ? Math.abs(at(q) - s) < 0.13 : s >= at(q) - 0.005 && s < at(q) + q.l - 0.005));
     let last = { s: cell(w.s), n: w.n };
     const row = w.n; if (drum) U.pad = row;
-    const dab = (s, n) => { const key = s + ':' + n; if (laid.has(key) || !free(s, n) || !drum && [...laid.values()].some(q => q.n === n && Math.abs(at(q) - s) < k - 0.01)) return; laid.set(key, fresh(s, n, drum ? 1 : round2(Math.min(k, x.len(n) - s)))); };
+    const dab = (s, n0) => { const [{ n, x: cents }] = drum ? [{ n: n0 }] : locked(s, [n0]), key = s + ':' + n; if (laid.has(key) || !free(s, n) || !drum && [...laid.values()].some(q => q.n === n && Math.abs(at(q) - s) < k - 0.01)) return; laid.set(key, fresh(s, n, drum ? 1 : round2(Math.min(k, x.len(n) - s)), cents && { x: cents })); };
     const make = () => { const list = [...laid.values()]; seen(base.concat(list), []); };
     dab(last.s, row); x.hear(row); make();
     x.drag(ev, e => {
@@ -186,7 +190,7 @@ return x => {
     ghost = null;
     if (empty && !own(ev) && (z === TOOL.PENCIL || z === TOOL.BRUSH)) {
       const s = cell(w.s), l = z === TOOL.BRUSH ? drum ? 1 : x.snap() || 1 : usual();
-      if (s < x.len(w.n)) ghost = { notes: (z === TOOL.PENCIL && !drum && !mono ? x.pitches(w.n, true) : [w.n]).map(n => ({ s, n, l: Math.min(l, x.len(n) - s) })), run: z === TOOL.BRUSH };
+      if (s < x.len(w.n)) ghost = { notes: (z === TOOL.PENCIL && !drum && !mono ? x.pitches(w.n, true) : [w.n]).map(n => (drum ? n : locked(s, [n])[0].n)).map(n => ({ s, n, l: Math.min(l, x.len(n) - s) })), run: z === TOOL.BRUSH };
     } else if (z === TOOL.SCISSORS && i >= 0 && !drum) { const q = notes()[i], c = cutAt(w); if (c > at(q) && c < at(q) + q.l) ghost = { cut: c, n: q.n }; }
     else if (z === TOOL.ERASER && i >= 0) ghost = { out: i };
     return JSON.stringify(ghost) !== was;

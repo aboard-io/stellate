@@ -767,6 +767,7 @@ function mount(el, host, seg) {
       view.px = (width - LEFT()) / (16 * Math.min(bars(), width < 700 ? 2 : 8));
       view.py = clamp(paperHigh() / (width < 700 ? 2600 : 3200), .05, 1.2);
       look();
+      if (A.chalk.go) { view.x = A.chalk.go.bar * 16; keepIn(); delete A.chalk.go; }
     }
     layChalks();
     draw();
@@ -781,7 +782,7 @@ function mount(el, host, seg) {
     changed();
   }
   function start() {
-    const l = drawn().filter(t => K.of(M.song.tracks[t]).strokes.length), at = host?.selectedTrack?.() ?? C.ctx().t;
+    const l = drawn().filter(t => K.of(M.song.tracks[t]).strokes.length), go = A.chalk.go, at = go?.t ?? host?.selectedTrack?.() ?? C.ctx().t;
     hand = l.length ? { t: l.includes(at) ? at : l[0] } : C.can('chalk.new', { kind: 'melody' }) ? { fresh: 'melody' } : { t: playable(at) ? at : Math.max(0, M.song.tracks.findIndex((_, t) => playable(t))) };
     recent = l;
   }
