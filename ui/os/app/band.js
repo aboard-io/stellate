@@ -108,17 +108,18 @@ async function smartMixBuilt(song, genre, wants = () => true) {
     if (room.length) song = window.S88Ops.applyAll(song, room);
     // the genre's console: the song through it, still one step (docs/CONSOLES.md)
     if (A.consoleFor) { await L.presetsReady('consoles'); const desk = A.consoleFor(genre); if (desk) song = await A.throughConsole(song, desk.name); }
-    if (ears() && newSinger(song) >= 0) {
+    const aim = ears() && await A.consoleAim?.(song);
+    if (ears() && (aim || newSinger(song) >= 0)) {
       // (its loudness and its balance are its console's: the ears only see that it gets them)
-      unheard.set(mark(song), Object.assign({}, opts, await A.consoleAim?.(song)));
+      unheard.set(mark(song), Object.assign({}, opts, aim));
       if (unheard.size > 8) unheard.delete(unheard.keys().next().value || ''); // (made, and never opened)
     }
   } catch (e) { /* the song as the band made it */ }
   return song;
 }
-// ======================================================================= THE SINGERS' level, by ear
-// Their words have to be followed, and the notes cannot say whether they are: SMART MIX plays the song to itself, and sets
-// the faders by what it hears (SmartListen.h). That takes ten seconds or more, so the song opens and plays at once, and
+// ======================================================================= a new song's levels, by ear
+// A singer's words have to be followed, and the notes cannot say whether they are, nor quite how loud any part will be: SMART MIX
+// plays the song to itself, and sets the faders by what it hears (SmartListen.h). That takes ten seconds or more, so the song opens and plays at once, and
 // the listening goes on behind it, in a worker. What it finds is put in between two phrases, no louder than the song was, and
 // what it should be louder (a decibel or two: ui/consoles.js puts it near its loudness) comes up after, half a decibel a second.
 const ears = () => /** @type {any} */ (M).smartListen;

@@ -39,8 +39,8 @@ It does not play the whole song. It plays two bars at a time, out of scenes it h
 heard for 24 seconds of its own playing. Each scene counts for as many bars as the song gives it.
 
 It listens in an engine of its own, off the page, with the song's own recordings and cards. A song takes 9 to 18 seconds
-in the browser, and the music and the screen go on. If it cannot listen it goes by the notes, as before, and so does BUILD, which
-makes a new song at once.
+in the browser, and the music and the screen go on. If it cannot listen it goes by the notes. BUILD goes by the
+notes too, so that a new song plays at once, and listens behind the music: the levels settle after ten seconds or so.
 
 Code: `src/stellate88/SmartListen.cpp` (the ear), `SmartMix.cpp` (the places and the faders), `SmartClear.cpp` (what is lost), `ui/export-page.js` `listen`.
 

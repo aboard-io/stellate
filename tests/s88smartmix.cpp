@@ -186,6 +186,12 @@ int main() {
         bool alone = ops.size() > 0;
         for (const Json& op : ops.items()) alone = alone && (op["path"][size_t(0)].str("") == "mix" || op["path"][size_t(1)].integer(-1) == 2);
         check(alone, "one part 6 dB over moves, and the others stay");
+        const Json low = told(-6);
+        std::vector<double> by(nt, 0);
+        for (const Json& op : low.items()) if (op["path"].size() == 3 && op["path"][size_t(2)].str("") == "level") { const size_t t = size_t(op["path"][size_t(1)].integer(0)); by[t] = 20 * std::log10(op["value"].num(1) / doc["tracks"][t]["level"].num(1)); }
+        bool even = by[0] < -0.5; // (they do go down)
+        for (size_t t = 0; t < nt; ++t) if (t != 2) even = even && std::fabs(by[t] - by[t ? 0 : 1]) < 0.2;
+        check(even, "one that has no room to come up: the others go down together");
     }
 
     // ---- 9. by ear (SmartListen.h), judged by another meter over the whole song: each part at the place it was given,
