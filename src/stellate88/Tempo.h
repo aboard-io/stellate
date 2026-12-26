@@ -8,6 +8,9 @@ namespace s88 {
 
 enum TempoTo { TEMPO_STEP = -1, TEMPO_HOLD, TEMPO_LINE, TEMPO_LATE, TEMPO_EARLY, TEMPO_TO_COUNT }; // STEP: an older map's point
 extern const char* const TEMPO_TO_NAMES[TEMPO_TO_COUNT]; // "HOLD" .. "EARLY"
+// players wait together at a phrase's end (ScorePlayer.h): up to this place the time goes slower, until all are so many
+// sixteenths late there, and after it a little faster, until they are not
+struct Breath { double at = 0, late = 0; };
 struct TempoPoint { int at = 0; double bpm = 120; int to = TEMPO_STEP; }; // at: sixteenths from the song's first bar
 
 class TempoMap {
@@ -18,6 +21,10 @@ public:
     void make(double bpm, const std::vector<TempoPoint>& points, double swell, int cells);
     // the swell alone: a bar of it at 1 BPM, over and over (the caller divides the time by the tempo, which may move)
     void makeSwell(double swell);
+    // no points: the song at 1 BPM with its swell, for songs that breathe
+    void makeSteady(double swell, int cells);
+    // the breaths of the song made above, in order. Breaths closer than half a bar are smaller, so time never turns back
+    void breathe(const std::vector<Breath>& breaths);
     bool on() const { return !cum.empty(); }
     bool perBpm() const { return unit; }
     double period() const { return double(cells); }
@@ -28,11 +35,17 @@ public:
 
 private:
     struct Seg { double at, end, b0, b1; int to; };
+    static constexpr double BEFORE = 6, AFTER = 10, APART = 8; // sixteenths: slowing, catching up, and what is close
+    double late(double p, double* slope = nullptr) const; // how late the breaths make a place of the song, in sixteenths
+    double plain(double p) const;        // the time and the place as they are without breaths, past the end as well
+    double unplain(double t) const;
     double lengthIn(int cell, double f) const;
     double within(int cell, double f) const; // the time from a cell's start to f of it
     std::vector<Seg> segs;
     std::vector<int> segOf;  // each cell's
     std::vector<double> cum; // the time at each cell's start, and at the end
+    std::vector<Breath> breaths;
+    double first = 0, whole = 0; // how late the song begins, and how long a pass is
     double swell = 0;
     int cells = 0;
     bool unit = false;

@@ -34,12 +34,18 @@ A song's `play` holds `amount`, `phrases`, `tune` and `loud`. The place in every
 
 - **The tune.** The part that has it comes forward and the others go under. It changes hands over a beat.
 - **Phrases.** Each rises to its highest place and falls. The answer is a little louder than the question.
-- **Time.** All the players wait together at a phrase's end, a third to a half of a sixteenth, and longer at the last one.
+- **Time.** All the players wait together at a phrase's end, a third to a half of a sixteenth, and longer at the last one. Phrases less than half a bar apart wait less.
 - **Long notes.** They follow the phrase while they are held. On the tune the hand rocks wider and sooner, and the bow is nearer the bridge.
 - **An even hand.** The violin's wood makes some notes jump out by up to 11 dB. The player leans less on those.
 - **Printed hairpins** on a held note are in `loud`. They are the print's, so they sound at any amount.
 
-SCORE PLAYER (`song.player`) turns it from 0 to 100. It stands at 50. At 0 the notes are played exactly as written.
+- **The end of a note.** The bow is lifted while it moves, so the string rings on and dies away.
+
+SCORE PLAYER (`song.player`) turns it from 0 to 100. It stands at 50. At 0 the notes are played exactly as written, and a bow ends its notes as it does in a song that is no score.
+
+The wait is part of the song's tempo map (`TempoMap::breathe` in `src/stellate88/Tempo.h`, `M.tempoMap` in `ui/model.js`). So the drums, the recordings, the MIDI clock, the video and an export all keep the same time as the players. Under a host's clock, or a MIDI clock from outside, nobody waits.
+
+Every pass of a song that goes round is played alike.
 
 The amounts are in steps of velocity, and a bowed string gives a sixth of a decibel for each. Other instruments give more, so they are asked for half as many steps.
 
@@ -51,5 +57,4 @@ The lines go with the music. Move, copy, cut or resize a section and its phrases
 
 `node tools/test.mjs "/^form:/"` moves sections and tracks of a score.
 
-
-`node tests/score-player.test.mjs` plays short lines on the violin. `node tests/score-read.test.mjs` and `node tests/note-files.test.mjs` read small files. `node tests/scores.test.mjs` runs every score.
+`node tests/score-player.test.mjs` plays short lines on the violin. `tests/s88tempo.cpp` has the waits, to the sample, and `tests/export.test.mjs` a score cut in two. `node tests/score-read.test.mjs` and `node tests/note-files.test.mjs` read small files. `node tests/scores.test.mjs` runs every score.

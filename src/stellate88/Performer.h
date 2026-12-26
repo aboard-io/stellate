@@ -51,8 +51,9 @@ struct Grip {
 struct Gesture {
     float length=0, lean=0;     // (as it was thrown)
     uint8_t join=0;
+    float scored=0;             // how much of the score player there was, 0..1
     // how quickly the arm must be moving, 0 a long note .. 1 a short one: only where the score marks the strokes
-    float brisk() const {return join<2 || length<=0 ? 0.f : std::clamp((.7f-length)*2.5f,join==JOIN_STROKE ? .45f : 0.f,1.f);} // (a line played with separate bows still sings)
+    float brisk() const {return join<2 || length<=0 ? 0.f : scored*std::clamp((.7f-length)*2.5f,join==JOIN_STROKE ? .45f : 0.f,1.f);} // (a line played with separate bows still sings)
     touch::Stroke hit; // (what this stroke is like: Touch.h)
     int hand=-1, finger=-1;
     float phrase=0, reach=0;
@@ -68,9 +69,9 @@ struct Gesture {
 };
 // what a note brings the player: the dice of the track's hands, how many seconds it is written to last (0: not known),
 // sixteenths a second, and its place in the song in sixteenths, unrounded (-1: a live note)
-// lean: what the score asked of a held note there, dB (ScorePlayer.h)
+// lean: what the score asked of a held note there, dB; scored: how much of the score player there is, 0..1 (ScorePlayer.h)
 struct Chest : touch::Bellows {};
-struct Throw { uint32_t hands = 0; float length = 0, rate = 8; double at = -1; float lean = 0; uint8_t join = 0; };
+struct Throw { uint32_t hands = 0; float length = 0, rate = 8; double at = -1; float lean = 0; uint8_t join = 0; float scored = 0; };
 struct Performer {
     touch::Arm arm;
     // One bellows for the instrument, by the place in the song (Engine::windOf), so it is the same wherever playing began and no key
@@ -141,6 +142,7 @@ struct Performer {
         hand.last=key;hand.when=now;
     }
     int sound = -1, last = -1;
+    bool slurred = false; float tied = 0; // (the stroke under way: it goes on from the last, and how closely)
     uint64_t changed = 0, attack = 0;
     unsigned held = 0, count = 0;
     float spent = 0, drop = 0, effort = 0, stroke = 1, travel = 0;
@@ -177,24 +179,29 @@ struct Performer {
         const float gap=held ? 0.f : seconds(now,sr);
         advance(now,sr);
         const bool fresh=last<0 || gap>.55f;
-        const bool chord=!fresh && !slur && (dice.hands ? arm.with(dice.at,now,sr) : double(now-attack)<.03*sr);
+        const bool with=!fresh && (dice.hands ? arm.with(dice.at,now,sr) : double(now-attack)<.03*sr);
+        // (what is written at one place is one stroke, decided by its first note: a chord under a slur is one step of it)
+        const bool chord=with && (!slur || dice.join==JOIN_SLUR);
+        if (!chord) slurred=slur;
         if (fresh) { stroke=1; travel=0; count=0; }
         else if (!chord && !slur) {
             if (int(travel)%2==0) stroke=-stroke;
             travel=0;
         }
         Gesture g;
-        g.length=dice.length; g.lean=dice.lean; g.join=dice.join;
+        g.length=dice.length; g.lean=dice.lean; g.join=dice.join; g.scored=dice.scored;
         g.start=now; g.slot=slot; g.stroke=stroke; g.travel=travel;
         if (!fresh && !chord) {
             g.previous=last;
-            g.connection=std::max(0.f,1-gap/.36f);
+            g.connection=tied=std::max(0.f,1-gap/.36f);
         }
+        if (chord && slurred) { g.previous=key; g.connection=tied; }
         // A small, repeatable change of touch. No jitter in MIDI or event times.
         if (dice.hands) {
             // (by when the strokes begin alone: when a key was let go is known only to the block)
             g.hit=arm.stroke(dice.hands,dice.at,key,now,sr,chord,dice.length,dice.rate);
-            if (slur) { g.hit.weak=false; g.hit.carry=arm.sounding.on && now>arm.since ? touch::pushAt(arm.sounding,float(double(now-arm.since)/sr)) : 0.f; }
+            if (chord && slurred) { g.hit.weak=false; g.hit.carry=arm.sounding.carry; }
+            else if (slur) { g.hit.weak=false; g.hit.carry=arm.sounding.on && now>arm.since ? touch::pushAt(arm.sounding,float(double(now-arm.since)/sr)) : 0.f; }
             arm.sounding=g.hit; arm.since=now;
         }
         if (!chord) ++count;

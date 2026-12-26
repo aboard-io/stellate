@@ -596,11 +596,9 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         const double start = at;
         int vel = x.v;
         humanizeNote(S, t, k0, lay < 0 ? i : i + 4096 * (lay + 1), D, tr.human, at, vel); // (a layer's own dice)
-        // the score player (ScorePlayer.h): everyone waits together at a phrase's end, and each plays as loud as its part asks
-        const bool scored = S.play.on && mode == 1 && !drum;
-        const double late = scored ? S.play.late(at) : 0;
         double end = at + lasts;
-        if (scored) { vel = std::clamp(int(std::lround(float(vel) + S.play.lean(t, at))), 1, 127); end += S.play.late(end); at += late; }
+        // the score player (ScorePlayer.h): each plays as loud as its part asks. (Their time together is the song's: Tempo.h)
+        if (S.play.on && mode == 1 && !drum) vel = std::clamp(int(std::lround(float(vel) + S.play.lean(t, scorePlace(at, true)))), 1, 127);
         // a chord's fingers do not land as one (Touch.h). The lowest leads, and each note lasts as long as it was written to
         if (lay < 0 && !drum && !singing && ins.mode == MODE_POLY && !(x.flags & MNote::G) && !sp.drv.on && sp.player > 0) {
             const double fingers = double(std::min(1.5f, .02f * sp.player) * fingersOf(sp)) * bpmNear(at) / 15;

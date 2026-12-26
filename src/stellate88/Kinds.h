@@ -108,6 +108,7 @@ struct Ctl {
     float loose = 0, pairs = 0, wet = 0; uint32_t dice = 1;
     float brisk = 0;                   // how short a marked stroke is, 0..1 (Performer.h)
     float lean = 0;                    // dB the score asks of the held note, since it began (ScorePlayer.h)
+    float lifts = 0;                   // how much of a player's way of leaving the string the bow has, 0 it stops there, 1 all
     float scored = 0;                  // how much a player shapes the score, 0 none, 1 natural (ScorePlayer.h)
     float loud = 1;                    // what the arm adds or takes beyond what the bow's own speed does, a gain (KindVoice.cpp)
     float sings = 0;                   // how much the score has this part sing here, 0 to 1 (ScorePlayer.h)

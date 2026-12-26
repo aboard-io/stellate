@@ -2,9 +2,11 @@
 // tune comes out and the rest go under; a phrase rises to its highest place and falls; its end is given a little time, and all
 // give it together. The importer works out where the phrases begin and who has the tune; how much of it is played is AMOUNT.
 //
-// Everything here is a function of the place in the song, in sixteenths, so a song is played alike in any block and from any bar.
+// Everything here is a function of the place in the song, in sixteenths from its first bar on every pass of it, so a song is played
+// alike in any block, from any bar and the second time round.
 // At AMOUNT 0 nothing is moved. A printed hairpin over a held note is the print's, not the player's, and is always played.
 #pragma once
+#include "Tempo.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -30,7 +32,6 @@ struct ScorePlay {
     std::vector<float> reach; // of each track, how much of what is asked: its instrument's
 
     static constexpr float DB = .17f;     // decibels a step of velocity
-    static constexpr float BEFORE = 6, AFTER = 10; // sixteenths the pace takes to slacken, and to come back
 
     static float ease(float x) { x = std::clamp(x, 0.f, 1.f); return x * x * (3 - 2 * x); }
     // the last of a list that begins at or before x; -1 none does
@@ -51,7 +52,7 @@ struct ScorePlay {
         const int k = last(phrases, x);
         if (k < 0 || k + 1 >= int(phrases.size())) return out * much;
         const Phrase& p = phrases[size_t(k)];
-        const float end = phrases[size_t(k + 1)].at, high = std::clamp(p.peak, p.at + 1, end - 1);
+        const float end = phrases[size_t(k + 1)].at, edge = std::min(1.f, (end - p.at) / 4), high = std::clamp(p.peak, p.at + edge, end - edge);
         const float arch = x < high ? ease((x - p.at) / (high - p.at)) : 1 - ease((x - high) / (end - high));
         out += 21 * arch - 10; // (a bowed string gives a sixth of a decibel a step, so three and a half in all)
         out += 2.5f * float(k & 1) - 1.2f; // (the answer a little more than the question)
@@ -72,18 +73,19 @@ struct ScorePlay {
     }
     // decibels a held note leans on or gives way by as it goes
     float push(int t, double pos) const { return on ? DB * (lean(t, pos) + printed(t, pos)) : 0.f; }
-    // how late the players are, in sixteenths. It never gains on the clock by more than a sixth, so no two notes change places
-    double late(double pos) const {
-        if (!on || amount <= 0) return 0;
-        const float x = float(pos);
-        double out = 0;
-        const int k = last(phrases, x);
-        for (int i = std::max(1, k - 1); i <= k + 2 && i < int(phrases.size()); ++i) {
-            const float d = x - phrases[size_t(i)].at, most = i + 1 == int(phrases.size()) ? 1.5f : i % 4 == 0 ? .55f : .34f;
-            const float u = d <= 0 ? std::max(0.f, 1 + d / BEFORE) : std::max(0.f, 1 - d / AFTER);
-            out += double(amount * most * u * u);
-        }
+    // the breaths the players take together at the phrases' ends, for the song's tempo map (Tempo.h): every part, the drums,
+    // the recordings, the clock and the picture keep one time. The last is long, and every fourth longer than the rest
+    std::vector<Breath> breaths() const {
+        std::vector<Breath> out;
+        if (on && amount > 0)
+            for (size_t i = 1; i < phrases.size(); ++i)
+                out.push_back({ double(phrases[i].at), double(amount * (i + 1 == phrases.size() ? 1.5f : i % 4 == 0 ? .55f : .34f)) });
         return out;
+    }
+    // the phrases as they can be played: in order, none beginning where another does
+    void settle() {
+        std::stable_sort(phrases.begin(), phrases.end(), [](const Phrase& a, const Phrase& b) { return a.at < b.at; });
+        phrases.erase(std::unique(phrases.begin(), phrases.end(), [](const Phrase& a, const Phrase& b) { return b.at - a.at < .02f; }), phrases.end());
     }
 };
 }

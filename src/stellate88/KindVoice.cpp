@@ -43,7 +43,7 @@ Throw Engine::throwFor(int t, int flags) const {
     const TrackRt& rt = trk[size_t(t)];
     const float rate = float(std::max(1.0, rt.nextPos >= 0 && playing ? bpmNear(rt.nextPos) : double(bpm)) / 15);
     return { hash32(cur->song.seed, uint32_t(t), 0, 0x70C4u) | 1u, std::fabs(rt.nextLen) / rate, rate, rt.nextPos >= 0 ? rt.nextPos + wentBack : -1,
-        rt.nextPos >= 0 ? leaning(t, rt.nextPos) : 0.f, uint8_t(flags >> NOTE_JOIN & 3) };
+        rt.nextPos >= 0 ? leaning(t, scorePlace(rt.nextPos, true)) : 0.f, uint8_t(flags >> NOTE_JOIN & 3), std::min(1.f, scoring()) };
 }
 // By the place the song has come to; with the song stopped, by the clock. No key has a say in it
 const Chest& Engine::windOf(int t, uint64_t now) {
@@ -54,6 +54,11 @@ const Chest& Engine::windOf(int t, uint64_t now) {
 }
 // what the score asks of a held note at a place in the song, in decibels (ScorePlayer.h)
 float Engine::leaning(int t, double pos) const { return cur->song.play.on && playing && mode == 1 ? cur->song.play.push(t, pos) : 0.f; }
+float Engine::scoring() const { return cur->song.play.on && playing && mode == 1 ? cur->song.play.amount : 0.f; }
+double Engine::scorePlace(double pos, bool starts) const {
+    const double L = double(cur->song.loop[1] - cur->song.loop[0]) * 16;
+    return std::max(0.0, pos - std::floor((pos + (starts ? .5 : 1e-9)) / L) * L);
+}
 
 // Transfer differences from the unedited A profile, preserving its tuning,
 // player and native defaults. Per-note gestures are applied afterwards.
@@ -233,6 +238,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
     c.handling=amount*patch.handling*.02f;
     const float time=c.now>g.start ? float((double(c.now-g.start))/c.sr) : 0;
     c.player=amount;
+    c.lifts=kind::clip(2*amount,0,1)*g.scored;
     c.previous=g.previous;
     c.brisk=g.brisk();
     c.connection=amount*g.connection;
@@ -457,8 +463,8 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
-        if (!v.over && v.gesture.slot>=0 && !c.drum && playing && mode==1 && cur->song.play.on) {
-            c.sings=cur->song.play.sings(v.t,4*c.beat); c.scored=cur->song.play.amount;
+        if (!v.over && v.gesture.slot>=0 && !c.drum && scoring()>0) {
+            c.sings=cur->song.play.sings(v.t,scorePlace(4*c.beat)); c.scored=scoring();
         }
         perform(c,o,rt.performer,hasBellows(o)&&patchOf(v).player>0&&v.gesture.slot>=0?windOf(v.t,now):Chest{},v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
@@ -508,10 +514,10 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
-        if (!v.over && v.gesture.slot>=0 && !c.drum && playing && mode==1 && cur->song.play.on) {
-            c.sings=cur->song.play.sings(v.t,4*c.beat); c.scored=cur->song.play.amount;
+        if (!v.over && v.gesture.slot>=0 && !c.drum && scoring()>0) {
+            c.sings=cur->song.play.sings(v.t,scorePlace(4*c.beat)); c.scored=scoring();
         }
-        if (!v.over && v.gesture.slot>=0 && c.held && !c.drum) c.lean=std::clamp(leaning(v.t,4*c.beat)-v.gesture.lean,-9.f,9.f);
+        if (!v.over && v.gesture.slot>=0 && c.held && !c.drum) c.lean=std::clamp(leaning(v.t,scorePlace(4*c.beat))-v.gesture.lean,-9.f,9.f);
         perform(c,o,v.over ? rt.before : rt.performer,hasBellows(o)&&patchOf(v).player>0&&v.gesture.slot>=0?windOf(v.t,now):Chest{},v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
     }

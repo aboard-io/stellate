@@ -702,9 +702,11 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     TrackRt& rt = trk[size_t(v.t)];
     const uint64_t at = sampleClock + uint64_t(std::max(0, blockPos));
     const bool stroke = !v.held && bowedOnly(P); // (a bow back on a string that rings)
-    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, note, uint8_t(flags >> NOTE_JOIN & 3));
+    const uint8_t join = uint8_t(flags >> NOTE_JOIN & 3);
+    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, note, join);
+    const bool turns = v.held && join >= JOIN_STROKE && bowedOnly(P); // (marked a stroke of its own: the bow turns on the string)
     if (v.gesture.slot>=0)
-        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held || flows,v.gesture.hand>=0,throwFor(v.t,flags));
+        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,(v.held && !turns) || flows,v.gesture.hand>=0,throwFor(v.t,flags));
     v.note = note;
     v.posted = false;
     owned(v, striking);
@@ -802,7 +804,7 @@ void Engine::release(Voice& v, bool fast) {
         // (a bow leaves the string ringing: BowPlayer.h)
         const Patch& P = patchOf(v);
         const Op& o = P.ops[size_t(i)];
-        s.ring = o.type == OP_PHYS && kind::bowedOf(o.wave) >= 0 ? bow::RING * std::min(1.f, P.player / 100) : 0.f;
+        s.ring = o.type == OP_PHYS && kind::bowedOf(o.wave) >= 0 ? bow::RING * std::min(1.f, P.player / 100) * v.gesture.scored : 0.f;
         if (s.live != nullptr) s.live->setNote(0, v.vel); // (THE RACKS: the key let go, the design's GATE falls)
     }
     v.mst = 3;

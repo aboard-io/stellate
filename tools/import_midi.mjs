@@ -256,7 +256,8 @@ export function heard(song) {
   return song.tracks.map((t, i) => at.flatMap(([from, sc, long]) => { const p = t.patterns[sc.pats[i]]; if (!p || sc.pats[i] < 0) return []; if (p.len !== long) throw new Error(t.name + ' ' + p.name + ': ' + p.len + ' steps in a section of ' + long);
     return p.notes.map(x => [Math.round((from + x.s) * 100 + (x.o || 0)), x.n, Math.round(x.l * 100)]); }).sort((a, b) => a[0] - b[0] || a[1] - b[1]));
 }
-export function secondsOf(M, song) { const map = M.tempoMap(song), steps = song.sections.reduce((a, s) => a + s.bars * (s.repeat || 1), 0) * 16; return map ? map.secs : steps * 15 / song.bpm; }
+// how long a score is as it is printed (its players' own breaths come on top: M.breathsOf)
+export function secondsOf(M, song) { const map = M.tempoMap({ ...song, play: undefined }), steps = song.sections.reduce((a, s) => a + s.bars * (s.repeat || 1), 0) * 16; return map ? map.secs : steps * 15 / song.bpm; }
 
 /** an entry and its score as the data song.put takes, with what the round trip compares */
 export function toSong(e, source, patches) {

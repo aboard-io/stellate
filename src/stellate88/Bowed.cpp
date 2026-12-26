@@ -247,8 +247,8 @@ void set(Mem m, const Ctl& c) {
     s.envT = c.held ? 1.f : 0.f;
     // A player lifts the bow while it is still moving, so the string goes on as loud as it was and dies away by itself. A bow that
     // stops first brakes it: 15 dB gone in 20 ms, a note cut off with scissors.
-    // (PLAYER is how much of this there is, all of it from 50, a natural player)
-    const float lift = clip(2 * c.player, 0, 1), rid = lift < 1 ? 1 - (1 - bow::FREE) * lift : bow::FREE;
+    // (only where the score player plays, SCORE PLAYER and PLAYER both: KindVoice.cpp. Else the bow stops, as it always has)
+    const float lift = c.lifts, rid = lift < 1 ? 1 - (1 - bow::FREE) * lift : bow::FREE;
     s.lifts = lift > 0;
     s.stays = lift < 1 ? 1 - lift : 0.f;
     // (the loss that was fitted is a string's under a bow, which takes some of its motion; without one it rings longer)
@@ -257,7 +257,7 @@ void set(Mem m, const Ctl& c) {
     s.gain = 1 - (free ? rid : 1.f) * lost;
     s.pole = !free ? s.dull : lift < 1 ? s.dull * (1 - lift * (1 - s.dull)) : s.dull * s.dull;
     s.leaves = lift < 1 ? s.smoothing + lift * (float(1 / (bow::LEAVES * c.sr)) - s.smoothing) : float(1 / (bow::LEAVES * c.sr));
-    s.turn = .09f + .36f * clip(c.player, 0, 1) * c.brisk;
+    s.turn = .09f + .36f * clip(c.player, 0, 1) * c.brisk; // (brisk: of the score player's strokes)
     // Once lifted, the bow is where it was: the string rings on at its own pitch. (A voice let go under another patch begins
     // here with the key up: it needs a place too, or the note that takes it up finds the bow on the bridge itself, and roars.)
     if (c.held || s.target <= 0) {

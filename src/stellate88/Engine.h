@@ -730,7 +730,11 @@ private:
     };
     void voiceFlush(Voice& v);
     ExprValues expression(const Voice& v) const; // (Expr.h)
-    float leaning(int track, double pos) const; // (ScorePlayer.h)
+    float leaning(int track, double pos) const; // (ScorePlayer.h: pos, a place in the song)
+    // where in the song the transport's sixteenth is, on any pass of it. starts: a note's beginning, which a hand may bring a
+    // little before the pass it belongs to
+    double scorePlace(double pos16, bool starts = false) const;
+    float scoring() const; // how much of the score player there is now: 0 none, 1 natural
     struct Throw throwFor(int track, int flags = 0) const; // (Touch.h)
     const struct Chest& windOf(int track, uint64_t now); // (the one bellows of a track's free reeds)
     static float fingersOf(const Patch& P); // seconds over which a chord's fingers land, at PLAYER 50; 0 none

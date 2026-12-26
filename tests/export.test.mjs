@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInThisContext } from 'node:vm';
 const ui = f => new URL('../ui/' + f, import.meta.url), read = f => readFileSync(ui(f)), require = createRequire(import.meta.url);
-for (const f of ['os/doc/gm-table.js', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(read(f).toString());
+for (const f of ['os/doc/gm-table.js', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/score-marks.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(read(f).toString());
 const X = globalThis.S88Export, factory = require('../ui/s88engine.js');
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
@@ -142,6 +142,12 @@ for (const wait of [401, 1024]) {
   const curve = { ...song, tempo: [{ bar: 0, bpm: 90, to: 'LINE' }, { bar: 4, bpm: 150 }] }, map = ctxM().tempoMap(curve), times = Float64Array.from({ length: 65 }, (_, i) => map.at(i)), c = await run({ song: curve, times, midi: 'played', format: '16' }), m = midi(c.midi);
   const off = Math.max(...m.tracks[1].notes.map((x, i) => Math.abs(x[0] - (Math.floor(i / 3) * 16 + [0, 4, 10][i % 3]) * 240)));
   check(m.tracks[0].tempo.length > 50 && off <= 2 && Math.abs(c.seconds - map.secs) < 1e-4, 'a tempo that climbs from 90 to 150: ' + m.tracks[0].tempo.length + ' tempos in the file, the notes within ' + off + ' ticks of the grid'); }
+// a score whose players wait at the end of bar 2: bars 1 and 2 are longer by that wait, all of their notes are in the file, whole, and none of bar 3's
+{ const score = { ...song, play: { amount: 100, phrases: [0, 20, 32, 40, 64, 64], tune: [[0, 0]] } }, map = ctxM().tempoMap(score), times = Float64Array.from({ length: 65 }, (_, i) => i === 64 ? map.secs : map.at(i));
+  const c = await run({ song: score, times, to: 32, midi: 'played', format: '16' }), notes = midi(c.midi).tracks[1].notes, plain = midi(r.midi).tracks[1].notes.filter(x => x[0] < 32 * 240);
+  const off = Math.max(...notes.map((x, i) => Math.max(Math.abs(x[0] - plain[i][0]), Math.abs(x[1] - plain[i][1]))));
+  check(Math.abs(c.seconds - times[32]) < 1e-4 && c.seconds > 5.05 && notes.length === plain.length && off <= 4, `two bars of a score that waits at their end: ${c.seconds.toFixed(3)} s, ${notes.length} notes, within ${off} ticks`);
+  const whole = await run({ song: score, times, midi: 'played', format: '16' }), last = midi(whole.midi).tracks[1].notes; check(Math.abs(whole.seconds - times[64]) < 1e-4 && last.length === 12, 'and the whole of it ends with its players: ' + whole.seconds.toFixed(3) + ' s'); }
 
 // the Studio's automation, which its page applies as the song plays: a master that rises
 { const w = { S88: ctxM(), S88Export: X, S88L10n: require('../ui/lib/l10n/index.js') }; new Function('window', read('export-page.js').toString())(w);

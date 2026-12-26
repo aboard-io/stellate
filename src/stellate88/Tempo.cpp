@@ -15,7 +15,7 @@ constexpr double GX[5] = { 0.046910077030668, 0.23076534494715845, 0.5, 0.769234
 constexpr double GW[5] = { 0.11846344252809454, 0.23931433524968324, 0.28444444444444444, 0.23931433524968324, 0.11846344252809454 };
 } // namespace
 
-void TempoMap::clear() { segs.clear(); segOf.clear(); cum.clear(); swell = 0; cells = 0; unit = false; }
+void TempoMap::clear() { segs.clear(); segOf.clear(); cum.clear(); breaths.clear(); first = whole = 0; swell = 0; cells = 0; unit = false; }
 
 double TempoMap::lengthIn(int cell, double f) const {
     double b = 1;
@@ -40,12 +40,64 @@ double TempoMap::within(int cell, double f) const {
 
 void TempoMap::makeSwell(double sw) {
     clear();
-    if (sw == 0) return;
+    if (sw != 0) makeSteady(sw, 16);
+}
+
+void TempoMap::makeSteady(double sw, int n) {
+    clear();
+    if (n <= 0 || n > maxCells) return;
     swell = std::clamp(sw, -50.0, 50.0) / 100;
     unit = true;
-    cells = 16;
-    cum.assign(17, 0.0);
-    for (int c = 0; c < 16; ++c) cum[size_t(c) + 1] = cum[size_t(c)] + within(c, 1);
+    cells = n;
+    cum.assign(size_t(n) + 1, 0.0);
+    for (int c = 0; c < n; ++c) cum[size_t(c) + 1] = cum[size_t(c)] + within(c, 1);
+    whole = cum.back();
+}
+
+void TempoMap::breathe(const std::vector<Breath>& list) {
+    if (!on()) return;
+    breaths.clear();
+    for (const Breath& b : list)
+        if (b.late > 0 && b.at > 0 && b.at <= double(cells) && (breaths.empty() || b.at > breaths.back().at)) breaths.push_back(b);
+    const std::vector<Breath> asked = breaths;
+    for (size_t i = 0; i < asked.size(); ++i) {
+        double near = APART;
+        if (i > 0) near = std::min(near, asked[i].at - asked[i - 1].at);
+        if (i + 1 < asked.size()) near = std::min(near, asked[i + 1].at - asked[i].at);
+        breaths[i].late *= near / APART;
+    }
+    first = late(0);
+    whole = plain(double(cells) + late(double(cells)) - first);
+}
+
+double TempoMap::late(double p, double* slope) const {
+    double out = 0, turn = 0;
+    for (auto b = std::upper_bound(breaths.begin(), breaths.end(), p - AFTER, [](double x, const Breath& y) { return x < y.at; }); b != breaths.end() && b->at < p + BEFORE; ++b) {
+        const double d = p - b->at, over = d <= 0 ? BEFORE : AFTER, u = 1 - std::fabs(d) / over;
+        out += b->late * u * u;
+        turn += b->late * 2 * u / (d <= 0 ? over : -over);
+    }
+    if (slope != nullptr) *slope = turn;
+    return out;
+}
+
+double TempoMap::plain(double p) const {
+    const int c = std::clamp(int(p), 0, cells - 1);
+    const double f = p - double(c);
+    return cum[size_t(c)] + (f > 1 ? within(c, 1) + (f - 1) * lengthIn(c, 1) : f > 0 ? within(c, f) : 0);
+}
+
+double TempoMap::unplain(double t) const {
+    if (t > cum.back()) return double(cells) + (t - cum.back()) / lengthIn(cells - 1, 1);
+    const int c = std::clamp(int(std::upper_bound(cum.begin(), cum.end(), t) - cum.begin()) - 1, 0, cells - 1);
+    const double want = t - cum[size_t(c)];
+    double f = std::clamp(want / (cum[size_t(c) + 1] - cum[size_t(c)]), 0.0, 1.0);
+    for (int i = 0; i < 12; ++i) { // (Newton: the slope is the length itself, so two or three reach a double's end)
+        const double d = (within(c, f) - want) / lengthIn(c, f);
+        f = std::clamp(f - d, 0.0, 1.0);
+        if (std::fabs(d) < 1e-13) break;
+    }
+    return double(c) + f;
 }
 
 void TempoMap::make(double bpm, const std::vector<TempoPoint>& points, double sw, int n) {
@@ -69,38 +121,41 @@ void TempoMap::make(double bpm, const std::vector<TempoPoint>& points, double sw
         segOf[size_t(c)] = s;
         cum[size_t(c) + 1] = cum[size_t(c)] + within(c, 1);
     }
+    whole = cum.back();
 }
 
 double TempoMap::at(double p) const {
-    const double L = double(cells), pass = std::floor(p / L);
-    const double q = std::clamp(p - pass * L, 0.0, L);
-    const int c = std::min(int(q), cells - 1);
-    const double f = q - double(c);
-    return pass * cum.back() + cum[size_t(c)] + (f > 0 ? within(c, f) : 0);
+    const double L = double(cells), pass = std::floor(p / L), q = std::clamp(p - pass * L, 0.0, L);
+    return pass * whole + plain(breaths.empty() ? q : q + late(q) - first);
 }
 
 double TempoMap::place(double t) const {
-    const double T = cum.back(), pass = std::floor(t / T);
-    const double r = std::clamp(t - pass * T, 0.0, T);
-    const int c = std::clamp(int(std::upper_bound(cum.begin(), cum.end(), r) - cum.begin()) - 1, 0, cells - 1);
-    const double want = r - cum[size_t(c)];
-    double f = std::clamp(want / (cum[size_t(c) + 1] - cum[size_t(c)]), 0.0, 1.0);
-    for (int i = 0; i < 12; ++i) { // (Newton: the slope is the length itself, so two or three reach a double's end)
-        const double d = (within(c, f) - want) / lengthIn(c, f);
-        f = std::clamp(f - d, 0.0, 1.0);
-        if (std::fabs(d) < 1e-13) break;
+    const double L = double(cells), pass = std::floor(t / whole);
+    const double want = unplain(std::clamp(t - pass * whole, 0.0, whole));
+    if (breaths.empty()) return pass * L + want;
+    // (the place whose lateness brings it there: Newton between two sides, for the slope has corners)
+    double lo = 0, hi = L, q = std::min(want, L);
+    for (int i = 0; i < 60; ++i) {
+        double slope = 0;
+        const double off = q + late(q, &slope) - first - want;
+        (off > 0 ? hi : lo) = q;
+        if (std::fabs(off) < 1e-11) break;
+        q -= off / (1 + slope);
+        if (q < lo || q > hi) q = (lo + hi) / 2;
     }
-    return pass * double(cells) + double(c) + f;
+    return pass * L + q;
 }
 
 double TempoMap::length(double p) const {
-    const double L = double(cells), q = std::clamp(p - std::floor(p / L) * L, 0.0, L);
+    const double L = double(cells);
+    double q = std::clamp(p - std::floor(p / L) * L, 0.0, L), slope = 0;
+    if (!breaths.empty()) q += late(q, &slope) - first;
     const int c = std::min(int(q), cells - 1);
-    return lengthIn(c, q - double(c));
+    return lengthIn(c, std::min(1.0, q - double(c))) * (1 + slope);
 }
 
 double TempoMap::steady(double a, double b) const {
-    if (swell != 0 || unit || segs.empty()) return 0;
+    if (swell != 0 || unit || !breaths.empty() || segs.empty()) return 0;
     double one = 0;
     for (const Seg& s : segs) {
         if (s.end <= a + 1e-9 || s.at >= b - 1e-9) continue;

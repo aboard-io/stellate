@@ -1783,6 +1783,13 @@ void linkTracks(Song& s) {
     for (int t = 0; t < s.nTracks; ++t) if (const int to = s.tracks[size_t(t)].into; to >= 0) noInstrument(s.tracks[size_t(t)], s.tracks[size_t(to)].pads());
 }
 
+// how much of what the score player asks each track gives (ScorePlayer.h): it is asked in a bow's steps of velocity, a sixth of
+// a decibel each, and of others for half as many. By the track's sound, so again whenever that changes
+static void reaches(Song& s) {
+    s.play.reach.clear();
+    if (s.play.on) for (int t = 0; t < s.nTracks; ++t) s.play.reach.push_back(bowedOnly(s.tracks[size_t(t)].patch) ? 1.f : .5f);
+}
+
 bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
     if (doc["v"].integer(0) < 4) return false; // (an older song is migrated whole)
     for (int t : tracks) {
@@ -1796,6 +1803,7 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
         resolveDests(tr);
     }
     for (int t = 0; t < s.nTracks; ++t) if (const int to = s.tracks[size_t(t)].into; to >= 0) noInstrument(s.tracks[size_t(t)], s.tracks[size_t(to)].pads()); // (after them all: a kit may have grown)
+    reaches(s);
     return true;
 }
 
@@ -2065,6 +2073,7 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         else if (songOn) { tr.tune = songTune; tr.retuned = true; }
     }
     if (!tracks.empty()) sectionPlays(s);
+    reaches(s);
     return true;
 }
 
@@ -2312,23 +2321,6 @@ Song songFromJson(const Json& j0) {
     for (const auto& tm : j["tempo"].items())
         if (tm.isObject()) s.tempo.emplace_back(std::max(0, tm["bar"].integer(0)), std::clamp(tm["bpm"].num(s.bpm), 20.0, 300.0));
     std::stable_sort(s.tempo.begin(), s.tempo.end(), [](const auto& a, const auto& b) { return a.first < b.first; }); // (two at one bar are a step, in their order)
-    {
-        const double swell = std::clamp(j["swell"].num(0), -50.0, 50.0);
-        std::vector<TempoPoint> pts;
-        bool shaped = swell != 0;
-        for (const auto& tm : j["tempo"].items()) {
-            if (!tm.isObject()) continue;
-            TempoPoint p;
-            p.at = int(std::lround(std::clamp(tm["bar"].num(0), 0.0, 9999.0) * 16));
-            p.bpm = std::clamp(tm["bpm"].num(s.bpm), 20.0, 300.0);
-            const std::string to = tm["to"].str("");
-            for (int k = 0; k < TEMPO_TO_COUNT; ++k) if (to == TEMPO_TO_NAMES[k]) { p.to = k; shaped = true; }
-            pts.push_back(p);
-        }
-        std::stable_sort(pts.begin(), pts.end(), [](const TempoPoint& a, const TempoPoint& b) { return a.at < b.at; });
-        if (shaped) s.curve.make(s.bpm, pts, swell, (s.loop[1] - s.loop[0]) * 16);
-        s.lilt.makeSwell(swell);
-    }
     if (const Json& p = j["play"]; p.isObject()) {
         s.play.on = true;
         s.play.amount = std::clamp(float(p["amount"].num(50)), 0.f, 100.f) / 50;
@@ -2341,11 +2333,32 @@ Song songFromJson(const Json& j0) {
             for (size_t i = 0; i + 1 < x.size(); i += 2) s.play.loud.back().push_back({ float(x[i].num(0)), float(x[i + 1].num(0)) });
         }
         const auto first = [](const auto& a, const auto& b) { return a.at < b.at; };
-        // (what is asked is in a bow's steps of velocity, a sixth of a decibel each: of others half as many)
-        for (int t = 0; t < s.nTracks; ++t) s.play.reach.push_back(bowedOnly(s.tracks[size_t(t)].patch) ? 1.f : .5f);
-        std::stable_sort(s.play.phrases.begin(), s.play.phrases.end(), first);
+        s.play.settle();
         std::stable_sort(s.play.tunes.begin(), s.play.tunes.end(), first);
         for (auto& l : s.play.loud) std::stable_sort(l.begin(), l.end(), first);
+        reaches(s);
+    }
+    {
+        const double swell = std::clamp(j["swell"].num(0), -50.0, 50.0);
+        std::vector<TempoPoint> pts;
+        const std::vector<Breath> breaths = s.play.breaths();
+        bool shaped = swell != 0 || !breaths.empty();
+        for (const auto& tm : j["tempo"].items()) {
+            if (!tm.isObject()) continue;
+            TempoPoint p;
+            p.at = int(std::lround(std::clamp(tm["bar"].num(0), 0.0, 9999.0) * 16));
+            p.bpm = std::clamp(tm["bpm"].num(s.bpm), 20.0, 300.0);
+            const std::string to = tm["to"].str("");
+            shaped = shaped || p.at % 16 != 0; // (inside a bar: only the curve can be there)
+            for (int k = 0; k < TEMPO_TO_COUNT; ++k) if (to == TEMPO_TO_NAMES[k]) { p.to = k; shaped = true; }
+            pts.push_back(p);
+        }
+        std::stable_sort(pts.begin(), pts.end(), [](const TempoPoint& a, const TempoPoint& b) { return a.at < b.at; });
+        const int cells = (s.loop[1] - s.loop[0]) * 16;
+        if (shaped) s.curve.make(s.bpm, pts, swell, cells);
+        if (!breaths.empty() && pts.empty()) s.curve.makeSteady(swell, cells);
+        s.curve.breathe(breaths);
+        s.lilt.makeSwell(swell);
     }
     for (const auto& t : j["tables"].items()) {
         WaveSet w = waveSetFromJson(t);
