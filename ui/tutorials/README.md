@@ -18,8 +18,8 @@ let tutorial = {
   steps: [
     {
       goal: "Draw the tune",
-      ask: "Open Notes for Keys. Write three notes, on three different rows.",
-      at: "notes 1 3", focus: ["tab:notes", "notes"],
+      ask: "Press Show me to open the clip of Keys. Write three notes, on three different rows.",
+      at: "notes 1 3", focus: ["tab:clip", "notes"],
       check: {track: 3, notes: 3, pitches: 3},
       recap: "Three pitches are enough for people to remember.",
     },
@@ -89,7 +89,17 @@ These read the video scenes added since the tutorial began: `scenes: 1` (how man
 
 ## Places
 
-`play`, `start`, `tempo`, `key`, `library`, `part:N`, `tab:sound` (or `notes`, `effects`, `chords`, `mix`, `moves`, `tape`, `video`), `sound`, `kind:NAME` and `pick:NAME` (in the list of sounds), `cut`, `notes`, `drum:ROW`, `only`, `more`, `less`, `transforms`, `lane:glide`, `under`, `balance`, `new scene`, `copy scene`, `scene:N`, `shapes`, `circle`, `thing`, `place`, `change`, `bars:N`. They are in `PLACES` in [card.js](card.js), with the control each one stands for.
+| Where | Places |
+| --- | --- |
+| The bar at the top | `play`, `start`, `tempo`, `key`, `metre`, `library`. On a phone the last ones are in the menu of the song, and the ring goes round that |
+| The strip of parts | `part:N`, `end:N` (its right end, which is dragged), `add part`, `transition:N` |
+| The tabs below | `tab:clip`, `tab:devices`, `tab:mixer` |
+| A sound | `sound` (Replace), `pick:NAME` (in the list, and then the button that uses it), `cut` (the Bright knob) |
+| The notes | `notes`, `drum:ROW`, `fill:ROW` (the menu beside its name), `under` (the loudness strip), `only` (Make this one different), `double`, `more`, `less`, `transforms`, `lane:glide` (its button, and then the lane) |
+| The mixer | `console`, `balance` |
+| The video | `new scene`, `copy scene`, `scene:N`, `shapes`, `circle`, `thing`, `place`, `change`, `bars:N` |
+
+They are in `PLACES` in [card.js](card.js), with the control each one stands for.
 
 ## Add one
 
@@ -99,6 +109,7 @@ Save it here as `NAME.spl` in lowercase and run
 npm run spl:index
 npm run spl:check
 node tests/browser/run.mjs room-learn
+node tests/browser/run.mjs lessons-walk
 ```
 
-Commit the lists the first one writes.
+Commit the lists the first one writes. [lessons-walk.mjs](../../tests/browser/lessons-walk.mjs) does every step of the shipped lessons with the mouse: give a new one its steps there.
