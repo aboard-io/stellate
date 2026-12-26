@@ -1899,7 +1899,7 @@ function writeMember(song, K, form, t, bars, which, namePre, opt = {}) {
     if (opt.sub && !whole && per > 1 && round === 1) { const q = subOf(chunk, BN, !!opt.drum); if (q) { sub = q.sub; per = 1; } }
     const len = per * BN, notes = /** @type {BandPatternNote[]} */ ([]);
     for (let k = 0; k < per; ++k) chunk[k].forEach(x => {
-      const n = /** @type {BandPatternNote} */ ({ s: k * BN + x.s, n: x.n, l: opt.rings ? x.l : Math.max(1, Math.min(x.l, len - k * BN - x.s)), v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 });
+      const n = /** @type {BandPatternNote} */ ({ s: k * BN + x.s, n: x.n, l: opt.rings || x.l < 1 ? x.l : Math.max(1, Math.min(x.l, len - k * BN - x.s)), v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 });
       if (x.g) n.g = 1; if (x.a) n.a = 1;
       notes.push(n);
     });
@@ -3704,6 +3704,8 @@ const beatOf = K => K.meter === '128' ? 3 : 4;
 const rings = sound => /guitar|bass|banjo|mandolin|oud|lute|sitar|koto|harp|pluck|twelve|dulcimer|kalimba|shamisen|ukulele|steel|pizzicato|clav/i.test(sound) && !/bowed|bassoon|bass (section|clarinet)/i.test(sound);
 /** what is fingerpicked on open wood and rings; an electric guitar's length is the writer's, a drone's and a melody's too */
 const PICKED = /\b(nylon|steel) guitar, model|twelve-string|\b(lute|harp|theorbo|sitar|ukulele|charango|cavaquinho|bouzouki|dulcimer|koto|guzheng|qanun)\b|ringing nylon/i, FREE = /\b(harp|dulcimer|koto|guzheng|qanun)\b/i;
+/** what a hand strums and can stop on the neck, and a style that has it do so: samba, funk, disco, a skank */
+const NECK = /guitar|banjo|mandolin|ukulele|cavaquinho|charango|cuatro|jarana/i, chops = (/** @type {string} */ sound, /** @type {any} */ comping, /** @type {number} */ N) => !!comping && NECK.test(sound) && !/bass|steel guitar/i.test(sound) && generators().comping.params(comping, N).held <= 50;
 /** a broken or strummed chord on such an instrument, left to ring as its strings do. Where the bass is the same instrument it is
  * the player's thumb, on the same strings. A style that holds its notes for less of their time is a hand that stops them, and
  * is left alone. Says whether there is a thumb, and
@@ -3831,6 +3833,7 @@ B.build = (song, o) => {
   if (!ch) for (const m of [1, 2, 3]) if (g.mutes?.[m]) damped(res.bars[m], m, B.soundFor(g, m));
   if (!ch) castPlaying(res.bars, form, H, K);
   const chordAt = (/** @type {number} */ b, /** @type {number} */ s) => { const h = H[b], pc = !h ? [] : h.split && s >= K.BN / 2 && h.pc2 ? h.pc2 : h.pc; return pc.map(n => mod(n + K.key + (lift && b >= lift.bar ? lift.by : 0) + (E.secAt(form.secs, b).own?.key || 0), 12)).sort((x, y) => x - y); };   // (as it sounds: in the section's own key)
+  if (!ch && !g.mutes?.[2] && res.bars[2] && chops(B.soundFor(g, 2), g.comping, K.BN)) E.choked(res.bars[2], K.BN);
   const ringing = ch ? null : letRing(g, [res.bars[1], res.bars[2]], K.BN, chordAt);
   const out = B.initSong(0);
   out.tables = [];
@@ -3906,6 +3909,7 @@ B.build = (song, o) => {
     // whatever the chords' player does)
     const breaks = listens ? (way === 'arpeggio' ? { style: 'arpeggio' } : undefined) : pg.comping;
     const held = m !== 2 || player.mute ? null : letRing({ ...pg, comping: breaks || undefined, bassline: undefined, mutes: undefined }, [[], music.bars[2]], K.BN, chordAt);
+    if (m === 2 && !player.mute && chops(player.sound || B.soundFor(g, 2), breaks, K.BN)) E.choked(music.bars[2], K.BN);
     const cued = units.secs.some(s => s.parts?.[player.name] != null);
     const t = newTrack(out, { name: player.name }), tr = out.tracks[t];
     tr.patterns = []; tr.div = g.meter === '128' ? 3 : 1;

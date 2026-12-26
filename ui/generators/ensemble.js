@@ -222,7 +222,19 @@ function handed(tune, secs, name, range) {
   return out;
 }
 
-const API = { COURSES, secAt, looped, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, calling, pace, leadsIn, ringing, stopped, strung };
+/** chords chopped on a guitar's neck, a stroke a step for a while: a strong one rings into the next, and the hand stops the soft
+ * ones between half way, the last of them too, so that the rest after it is a rest. bars: notes by bar, N steps each; changed as
+ * they are. Strong: near the loudest of its own bar and the bars beside it */
+function choked(bars, N) {
+  const loudest = bars.map(l => (l || []).reduce((m, x) => Math.max(m, x.v), 0));
+  const at = (b, s) => (bars[b + Math.floor(s / N)] || []).filter(x => x.s === (s + N) % N);
+  bars.forEach((bar, b) => { for (const x of bar || []) {
+    const strong = 0.8 * Math.max(loudest[b - 1] || 0, loudest[b], loudest[b + 1] || 0);
+    if (x.l > 1 || x.v >= strong || at(b, x.s).length < 2) continue;
+    if ([-1, 1].some(d => at(b, x.s + d).some(y => y.n === x.n))) x.l = 0.5;
+  } });
+}
+const API = { COURSES, secAt, looped, choked, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, calling, pace, leadsIn, ringing, stopped, strung };
 root.S88Ensemble = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -8,7 +8,7 @@ let genre = {
   key: ["C", "A#", "B"], scale: "bhairav", tune_scale: "bhairav",
   form: {
     energy: "rise",
-    sections: [{role: "verse", name: "Alap", bars: 6, with: ["bass", "lead"], tempo: [78, 104]}, {role: "bridge", name: "Jor", bars: 4, with: ["bass", "lead"], tempo: [104, 126]}, {role: "chorus", name: "Jhala, nomtom", bars: 4, with: ["bass", "lead"], tempo: [126, 138]}, {role: "verse", name: "Sthayi", bars: 4, with: ["bass", "lead", "drums"], tempo: [110, 112], into: "steps"}, {role: "bridge", name: "Antara", bars: 4, with: ["bass", "lead", "drums"], tempo: [112, 114]}, {role: "verse", name: "Sthayi", bars: 4, with: ["bass", "lead", "drums"], tempo: [114, 118]}, {role: "chorus", name: "Layakari", bars: 4, with: ["bass", "lead", "drums"], tempo: [118, 130]}, {role: "verse", name: "Sthayi", bars: 4, with: ["bass", "lead", "drums"], tempo: [130, 96]}],
+    sections: [{role: "verse", name: "Alap", bars: 6, with: ["bass", "lead"], tempo: [78, 104]}, {role: "bridge", name: "Jor", bars: 4, with: ["bass", "lead"], tempo: [104, 118]}, {role: "chorus", name: "Jhala, nomtom", bars: 4, with: ["bass", "lead"], tempo: [118, 126]}, {role: "verse", name: "Sthayi", bars: 4, with: ["bass", "lead", "drums"], tempo: [110, 112], into: "steps"}, {role: "bridge", name: "Antara", bars: 4, with: ["bass", "lead", "drums"], tempo: [112, 114]}, {role: "verse", name: "Sthayi", bars: 4, with: ["bass", "lead", "drums"], tempo: [114, 118]}, {role: "chorus", name: "Layakari", bars: 4, with: ["bass", "lead", "drums"], tempo: [118, 130]}, {role: "verse", name: "Sthayi", bars: 4, with: ["bass", "lead", "drums"], tempo: [130, 96]}],
   },
   dials: {
     graces: none, runs: none, slides: 50, tremolo: none, varies: 15, room: 20, pauses: none,
