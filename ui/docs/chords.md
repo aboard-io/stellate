@@ -103,7 +103,7 @@ To turn a chord:
 
 The chord then says what it is, and what the bass does: "1st inversion, bass steps up to F".
 
-**Lowest note** has all the inversions of the chord, from the lowest up. One has the words **leads best**. Its lowest note goes most easily from the chord before to the chord after. The text under the buttons says why, and says it of the one you chose too.
+**Lowest note** has all the inversions of the chord, from the lowest up. One has the words **leads best**. Its lowest note makes the smoothest way from the chord before to the chord after. The text under the buttons says why, and says it of the one you chose too.
 
 **Hear them round** plays the lowest note. Most tracks of a song follow the chord and not its lowest note, so an inversion does not change what they play.
 

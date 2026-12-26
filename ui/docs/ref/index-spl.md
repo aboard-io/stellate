@@ -383,6 +383,7 @@ This index lists every function, library function, command and block word of SPL
 - [chord.dup](cmd-chord.md#chord-dup), Chord and progression commands
 - [chord.fifth](cmd-chord.md#chord-fifth), Chord and progression commands
 - [chord.inv](cmd-chord.md#chord-inv), Chord and progression commands
+- [chord.invert](cmd-chord.md#chord-invert), Chord and progression commands
 - [chord.move](cmd-chord.md#chord-move), Chord and progression commands
 - [chord.pedal](cmd-chord.md#chord-pedal), Chord and progression commands
 - [chord.q](cmd-chord.md#chord-q), Chord and progression commands
@@ -2339,6 +2340,7 @@ This index lists every function, library function, command and block word of SPL
 - [prog.set.keep](cmd-chord.md#prog-set-keep), Chord and progression commands
 - [prog.set.remove](cmd-chord.md#prog-set-remove), Chord and progression commands
 - [prog.set.rename](cmd-chord.md#prog-set-rename), Chord and progression commands
+- [prog.smooth](cmd-chord.md#prog-smooth), Chord and progression commands
 - [prog.time](cmd-chord.md#prog-time), Chord and progression commands
 - [prog.toArrange](cmd-chord.md#prog-toarrange), Chord and progression commands
 - [prog.transpose](cmd-chord.md#prog-transpose), Chord and progression commands
@@ -3506,6 +3508,7 @@ This index lists every function, library function, command and block word of SPL
 - [voice.leg](cmd-voice.md#voice-leg), Voice commands
 - [voice.legato](cmd-voice.md#voice-legato), Voice commands
 - [voice.len](cmd-voice.md#voice-len), Voice commands
+- [voice.mixed](cmd-voice.md#voice-mixed), Voice commands
 - [voice.nasal](cmd-voice.md#voice-nasal), Voice commands
 - [voice.open](cmd-voice.md#voice-open), Voice commands
 - [voice.overshoot](cmd-voice.md#voice-overshoot), Voice commands
