@@ -10,7 +10,7 @@
 (function (root) {
 'use strict';
 const X = /** @type {any} */ ({}), clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), MOST = 1 << 26;
-const LOUD = /** @type {Record<string, number>} */ ({ pppp: 28, ppp: 34, pp: 42, p: 54, mp: 66, mf: 78, f: 92, ff: 104, fff: 114, ffff: 120, fp: 60, sf: 98, sfz: 98 });
+const LOUD = /** @type {Record<string, number>} */ ({ pppp: 28, ppp: 34, pp: 42, p: 54, mp: 66, mf: 78, f: 92, ff: 104, fff: 114, ffff: 120 }); // (for writing; reading has score-marks.js)
 
 // ======================================================================= the file
 /** one file out of a zip @param {Uint8Array} b @returns {Promise<Uint8Array>} the score of a compressed .mxl */
@@ -68,86 +68,227 @@ const STEP = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G:
 /** a drum by the line it is written on, where the file does not say which @type {Record<string, number>} */
 const ON_LINE = { F4: 36, E4: 35, C5: 38, G5: 42, 'G5x': 42, A5: 49, F5: 51, E5: 48, D5: 47, A4: 43, D4: 44, B4: 45, G4: 41, B5: 57 };
 
-/** @param {string} src @param {string} [file] @returns {any} a score */
-X.read = (src, file = '') => {
-  const S = root.S88Score, top = parse(src); let score = kid(top, 'score-partwise'); const wise = kid(top, 'score-timewise');
+// ---- a part's bars, read as they stand
+const SIGNS = /** @type {Record<string, string>} */ ({ 'trill-mark': 'trill', turn: 'turn', 'delayed-turn': 'turn', 'inverted-turn': 'back turn', 'delayed-inverted-turn': 'back turn', mordent: 'mordent', 'inverted-mordent': 'prall', shake: 'trill' });
+const one = (/** @type {any} */ y) => ({ staccato: 'dot', staccatissimo: 'wedge', 'detached-legato': 'dot', tenuto: 'ten', accent: 'accent', 'strong-accent': 'accent' }[/** @type {string} */ (y.tag)] || '');
+/** what hangs on a note: its slurs, dots and accents, its ornament, a fermata @param {any} x */
+function signs(x) {
+  const got = /** @type {any} */ ({ begin: [], end: [], tremolo: 0 });
+  for (const list of kids(x, 'notations')) for (const y of list.kids) {
+    const no = y.at.number || '1';
+    if (y.tag === 'slur') { if (y.at.type === 'start') got.begin.push(no); else if (y.at.type === 'stop') got.end.push(no); }
+    else if (y.tag === 'articulations') for (const z of y.kids) { if (one(z)) got[one(z)] = true; if (z.tag === 'detached-legato') got.ten = true; }
+    else if (y.tag === 'ornaments') for (const z of y.kids) { if (SIGNS[z.tag]) got.orn = SIGNS[z.tag]; if (z.tag === 'tremolo' && (z.at.type || 'single') === 'single') got.tremolo = +z.text || 0; else if (z.tag === 'tremolo') got.rock = { [z.at.type]: true, marks: +z.text || 3 }; }
+    else if (y.tag === 'fermata') got.wait = true;
+    else if (y.tag === 'arpeggiate') got.rolled = y.at.direction === 'down' ? -1 : 1;
+    else if (y.tag === 'glissando' || y.tag === 'slide') got.plain = true;
+  }
+  return got;
+}
+/** grace notes take their time before the beat, or on it where there is none before it @param {any[]} graces @param {any} note */
+function placeGraces(graces, note) {
+  const steps = /** @type {any[][]} */ ([]);
+  for (const g of graces) if (g.chord && steps.length) steps[steps.length - 1].push(g); else steps.push([g]);
+  const unit = Math.min(0.125, 0.4 / steps.length), room = unit * steps.length, on = note.at - room < 0;
+  steps.forEach((list, k) => { for (const g of list) { g.at = on ? note.at + k * unit : note.at - (steps.length - k) * unit; g.d = unit; g.soft = true; } });
+  if (on && note.d > room * 2) { note.shift = room; note.at += room; note.d -= room; }
+}
+/** a hidden note is there to hang a sign on, half way through the note that sounds: the sign is that note's @param {any[]} notes */
+function unhide(notes) {
+  for (const x of notes) {
+    if (!x.hidden) continue;
+    const under = notes.find(q => !q.hidden && q.m === x.m && q.at <= x.at + 1e-6 && q.at + q.d > x.at + 1e-6);
+    if (under) { x.drop = true; if (x.orn) { under.orn = x.orn; under.turnAt = x.at; } }
+  }
+  return notes.filter(x => !x.drop);
+}
+/** a tremolo between two notes or chords: the hand goes from one to the other, by the time its strokes say @param {any[]} notes */
+function rock(notes) {
+  const out = notes.filter(x => !x.rock), pairs = notes.filter(x => x.rock);
+  while (pairs.length) {
+    const a = pairs[0], same = pairs.filter(x => x.m === a.m && x.voice === a.voice), one = same.filter(x => Math.abs(x.at - a.at) < 1e-6), next = same.find(x => x.rock.stop && x.at > a.at + 1e-6);
+    const two = next && a.rock.start ? same.filter(x => Math.abs(x.at - next.at) < 1e-6) : [];
+    for (const x of one.concat(two)) pairs.splice(pairs.indexOf(x), 1);
+    if (!two.length) { out.push(...one); continue; }
+    const long = two[0].at + two[0].d - a.at, n = Math.max(2, 2 * Math.round(long * 2 ** a.rock.marks / 2));
+    for (let i = 0; i < n; ++i) for (const x of i % 2 ? two : one) out.push({ ...x, at: a.at + i * long / n, d: long / n, start: false, stop: false, under: i ? true : x.under });
+  }
+  return out.sort((a, b) => a.m - b.m || a.at - b.at || a.i - b.i);
+}
+/** the ornaments, rolled chords and tremolos of a staff written out, and each note's length and how it is begun
+ *  @param {any[]} notes @param {{quarter: number, above: boolean, fifths: (m: number) => number}} o */
+function perform(notes, o) {
+  const Signs = root.S88ScoreMarks, out = /** @type {any[]} */ ([]), chords = new Map();
+  for (const x of notes) if (x.rolled) { const k = x.m + ':' + x.at; chords.set(k, [...(chords.get(k) || []), x]); }
+  for (const list of chords.values()) {
+    list.sort((/** @type {any} */ a, /** @type {any} */ b) => (a.n - b.n) * a.rolled); const each = Math.min(0.045 / o.quarter, list[0].d / 3 / list.length);
+    list.forEach((/** @type {any} */ x, /** @type {number} */ i) => { x.at += i * each; x.d -= i * each; });
+  }
+  for (const x of notes) {
+    const own = x.orn ? Signs.ornament(x, { ...o, fifths: o.fifths(x.m) }) : [x], beats = x.tremolo ? 0.5 / 2 ** (x.tremolo - 1) : 0;
+    for (const y of own) {
+      const times = beats ? Math.max(1, Math.round(y.d / beats)) : 1;
+      for (let i = 0; i < times; ++i) {
+        const z = times > 1 ? { ...y, at: y.at + i * y.d / times, d: y.d / times, under: i ? false : y.under, start: y.start && i === times - 1, stop: y.stop && !i } : y;
+        z.j = Signs.join(z); z.short = Signs.length(z); out.push(z);
+      }
+    }
+  }
+  return out;
+}
+
+/** @param {string} src @param {string} [file]
+ *  @param {{movement?: number, norepeat?: boolean, printed?: boolean, quarter?: number, above?: boolean}} [opt] one movement of a file that has
+ *  several (from 1); the repeats left out; the marks' own loudness and not the file's numbers for them; how many seconds a quarter
+ *  note takes; trills begin on the note above @returns {any} a score */
+X.read = (src, file = '', opt = {}) => {
+  const S = root.S88Score, Signs = root.S88ScoreMarks, top = parse(src); let score = kid(top, 'score-partwise'); const wise = kid(top, 'score-timewise');
   if (wise) { const by = new Map(); for (const m of kids(wise, 'measure')) for (const p of kids(m, 'part')) { if (!by.has(p.at.id)) by.set(p.at.id, { tag: 'part', at: p.at, kids: [], text: '' }); by.get(p.at.id).kids.push({ ...m, kids: p.kids }); } score = { ...wise, kids: wise.kids.filter((/** @type {any} */ k) => k.tag !== 'measure').concat([...by.values()]) }; }
   if (!score) throw new Error('That is not a MusicXML score');
   const about = new Map(), left = /** @type {string[]} */ ([]), seen = { chords: 0, orn: 0, cue: 0, micro: 0 };
   for (const p of kids(kid(score, 'part-list'), 'score-part')) { const drums = new Map(); let program = -1, level = null, pan = null, ch = 0; for (const m of kids(p, 'midi-instrument')) { if (words(m, 'midi-program') && program < 0) program = clamp(+words(m, 'midi-program') - 1, 0, 127); if (words(m, 'midi-unpitched')) drums.set(m.at.id, clamp(+words(m, 'midi-unpitched') - 1, 0, 127)); if (words(m, 'volume')) level = clamp(Math.round(+words(m, 'volume') * 1.27), 0, 127); if (words(m, 'pan')) pan = clamp(Math.round(64 + +words(m, 'pan') / 90 * 63), 0, 127); ch = +words(m, 'midi-channel') || ch; }
     const names = kids(p, 'score-instrument').map((/** @type {any} */ q) => ({ id: q.at.id, name: words(q, 'instrument-name'), sound: words(q, 'instrument-sound') })); for (const q of names) if (!drums.has(q.id) && (ch === 10 || /^(drum|metal|wood|rattle|effect)\./.test(q.sound))) { const k = S ? S.drumKeys({ kit: [{ name: q.name }] })[0] : 38; drums.set(q.id, k); }
     about.set(p.at.id, { name: words(p, 'part-name').replace(/^MusicXML Part$/i, '') || (names[0] || {}).name || '', program: ch === 10 ? 0 : program >= 0 ? program : S ? names.concat([{ id: '', name: words(p, 'part-name'), sound: '' }]).map((/** @type {any} */ q) => { const g = S.guess(q.name); return g >= 0 ? g : S.guess(q.sound.replace(/[.-]/g, ' ')); }).find((/** @type {number} */ g) => g >= 0) ?? -1 : -1, drums, level, pan }); }
-  const all = kids(score, 'part'), lists = all.map((/** @type {any} */ p) => kids(p, 'measure')), count = Math.max(0, ...lists.map((/** @type {any[]} */ l) => l.length)); if (!count) throw new Error('That score has no bars in it');
-  const bars = Array.from({ length: count }, () => /** @type {any} */ ({})), len = Array(count).fill(0), meters = /** @type {any[]} */ ([]), keys = /** @type {any[]} */ ([]), tempo = Array.from({ length: count }, () => /** @type {any[]} */ ([])), named = Array(count).fill(''), parts = /** @type {any[]} */ ([]);
+  const all = kids(score, 'part'), lists = all.map((/** @type {any} */ p) => kids(p, 'measure')), total = Math.max(0, ...lists.map((/** @type {any[]} */ l) => l.length)); if (!total) throw new Error('That score has no bars in it');
+  // movements of one file: the bar numbers start again (an upbeat's number, 0 or X1, may come first)
+  const begins = [0]; let high = 0;
+  lists[0].forEach((/** @type {any} */ m, /** @type {number} */ i) => { const n = /^\d+$/.test(m.at.number) ? +m.at.number : NaN; if (i && n <= 1 && high > 1) { if (begins[begins.length - 1] !== i - 1 || i === 1) begins.push(i); high = n; } else if (n > high) high = n; });
+  const from = opt.movement ? begins[opt.movement - 1] : 0, to = opt.movement && begins[opt.movement] || total; if (from === undefined) throw new Error('There are ' + begins.length + ' movements in that file');
+  const bars = Array.from({ length: total }, () => /** @type {any} */ ({})), len = Array(total).fill(0), meters = /** @type {any[]} */ ([]), keys = /** @type {any[]} */ ([]), named = Array(total).fill('');
+  const tempo = /** @type {{m: number, at: number, bpm: number}[]} */ ([]), said = /** @type {{m: number, at: number, text: string, part: number}[]} */ ([]), waits = /** @type {{m: number, at: number, d: number}[]} */ ([]), staff = /** @type {any[]} */ ([]);
   all.forEach((/** @type {any} */ part, /** @type {number} */ pi) => {
-    const who = about.get(part.at.id) || { name: '', program: -1, drums: new Map(), level: null, pan: null }, staves = new Map(), loud = /** @type {any[]} */ ([]), wedges = /** @type {any[]} */ ([]); let div = 1, move = /** @type {Record<string, number>} */ ({}), open = /** @type {number[] | null} */ (null), wedge = /** @type {any} */ (null), number = 0;
+    const who = about.get(part.at.id) || { name: '', program: -1, drums: new Map(), level: null, pan: null }, staves = new Map(), marks = /** @type {any[]} */ ([]), slurs = Signs.slurs();
+    let div = 1, move = /** @type {Record<string, number>} */ ({}), ending = /** @type {number[] | null} */ (null), number = 0;
     lists[pi].forEach((/** @type {any} */ m, /** @type {number} */ i) => {
-      let pos = 0, last = 0, top1 = 0; const graces = /** @type {any[]} */ ([]); if (open) bars[i].ending = open; if (m.at.implicit === 'yes') bars[i].implicit = true;
+      let pos = 0, last = 0, far = 0, lead = /** @type {any} */ (null); const graces = /** @type {any[]} */ ([]);
+      if (ending) bars[i].ending = ending; if (m.at.implicit === 'yes') bars[i].implicit = true; bars[i].label = m.at.number;
+      if (i === from) slurs.shut();
       for (const x of m.kids) {
         if (x.tag === 'attributes') {
           if (kid(x, 'divisions')) div = +words(x, 'divisions') || 1;
           for (const tr of kids(x, 'transpose')) move[tr.at.number || ''] = (+words(tr, 'chromatic') || 0) + 12 * (+words(tr, 'octave-change') || 0);
-          const time = kid(x, 'time'), bt = kids(time, 'beat-type'); if (bt.length && !meters.some(q => q.m === i)) { const den = Math.max(...bt.map((/** @type {any} */ q) => +q.text)), num = kids(time, 'beats').reduce((/** @type {number} */ a, /** @type {any} */ q, /** @type {number} */ k) => a + q.text.split('+').reduce((/** @type {number} */ c, /** @type {string} */ d) => c + +d, 0) * den / +(bt[k] || bt[0]).text, 0); if (num > 0 && den > 0) meters.push({ m: i, num, den }); }
-          const key = kid(x, 'key'); if (key && words(key, 'fifths') !== '' && !who.drums.size && !keys.some(q => q.m === i)) { const mv = move[key.at.number || ''] ?? move[''] ?? 0; let f = +words(key, 'fifths') + (((mv * 7) % 12) + 12) % 12; f = ((f % 12) + 12) % 12; if (!mv) f = +words(key, 'fifths'); else if (f > 6) f -= 12; const mode = words(key, 'mode').toLowerCase(); keys.push({ m: i, fifths: f, minor: /^(minor|dorian|phrygian|aeolian)$/.test(mode), ...(mode && mode !== 'none' ? { mode } : {}) }); }
-        } else if (x.tag === 'backup') pos = Math.max(0, pos - +words(x, 'duration') / div); else if (x.tag === 'forward') { pos += +words(x, 'duration') / div; top1 = Math.max(top1, pos); } else if (x.tag === 'harmony') ++seen.chords;
+          const time = kid(x, 'time'), metre = time && metreOf(time); if (metre && !meters.some(q => q.m === i)) meters.push({ m: i, ...metre });
+          const key = kid(x, 'key'); if (key && words(key, 'fifths') !== '' && !who.drums.size && !keys.some(q => q.m === i)) keys.push({ m: i, ...keyAt(key, move[key.at.number || ''] ?? move[''] ?? 0) });
+        } else if (x.tag === 'backup') pos = Math.max(0, pos - +words(x, 'duration') / div);
+        else if (x.tag === 'forward') { pos += +words(x, 'duration') / div; far = Math.max(far, pos); }
+        else if (x.tag === 'harmony') ++seen.chords;
         else if (x.tag === 'direction' || x.tag === 'sound') {
-          const s = x.tag === 'sound' ? x : kid(x, 'sound'), off = kid(x, 'offset'), at = Math.max(0, pos + (off ? +off.text / div : 0)); let beat = 0;
-          if (s) { if (+s.at.tempo > 0) { beat = 1; tempo[i].push({ at, bpm: +s.at.tempo }); } if (+s.at.dynamics > 0) loud.push({ m: i, at, v: +s.at.dynamics * 0.9 }); for (const k of ['dacapo', 'dalsegno', 'fine', 'tocoda', 'coda', 'segno']) if (s.at[k]) bars[i][k] = true; }
-          for (const d of kids(x, 'direction-type')) {
-            if (!(s && +s.at.dynamics > 0)) for (const y of (kid(d, 'dynamics') || { kids: [] }).kids) if (LOUD[y.tag]) loud.push({ m: i, at, v: LOUD[y.tag] });
-            const w = kid(d, 'wedge'); if (w) { if (w.at.type === 'stop') { if (wedge) { wedges.push({ ...wedge, m2: i, at2: at }); wedge = null; } } else if (w.at.type !== 'continue') wedge = { m: i, at, up: w.at.type === 'crescendo' }; }
-            const r = kid(d, 'rehearsal'); if (r && r.text.trim() && !named[i]) named[i] = r.text.trim();
-            const mt = kid(d, 'metronome'); if (mt && !beat && +words(mt, 'per-minute') > 0) { const u = /** @type {Record<string, number>} */ ({ whole: 4, half: 2, quarter: 1, eighth: 0.5, '16th': 0.25 })[words(mt, 'beat-unit')] || 1; tempo[i].push({ at, bpm: +words(mt, 'per-minute') * u * (kid(mt, 'beat-unit-dot') ? 1.5 : 1) }); }
-          }
+          const s = x.tag === 'sound' ? x : kid(x, 'sound'), off = kid(x, 'offset'), at = Math.max(0, pos + (off ? +off.text / div : 0));
+          if (s) { if (+s.at.tempo > 0) tempo.push({ m: i, at, bpm: +s.at.tempo }); for (const k of ['dacapo', 'dalsegno', 'fine', 'tocoda', 'coda', 'segno']) if (s.at[k]) bars[i][k] = true; }
+          direct(x, s, i, at, marks, pi);
         } else if (x.tag === 'barline') {
           const r = kid(x, 'repeat'), e = kid(x, 'ending'); if (r) { if (r.at.direction === 'forward') bars[i].forward = true; else bars[i].backward = +r.at.times || 2; }
-          if (e) { if (e.at.type === 'start') { open = (e.at.number || '1').split(/[ ,]+/).map(Number).filter(Boolean); if (!open.length) open = [1]; bars[i].ending = open; } else open = null; }
+          if (/light-light|light-heavy/.test(words(x, 'bar-style')) && x.at.location !== 'left') bars[i].double = true;
+          if (e) { if (e.at.type === 'start') { ending = (e.at.number || '1').split(/[ ,]+/).map(Number).filter(Boolean); if (!ending.length) ending = [1]; bars[i].ending = ending; } else ending = null; }
         } else if (x.tag === 'note') {
-          const chord = kid(x, 'chord'), grace = kid(x, 'grace'), d = grace ? 0 : (+words(x, 'duration') || 0) / div, at = chord ? last : pos; if (!chord) { last = pos; pos += d; } top1 = Math.max(top1, pos);
-          if (kid(x, 'rest')) continue; if (kid(x, 'cue')) { ++seen.cue; continue; }
-          const p = kid(x, 'pitch'), u = kid(x, 'unpitched'), sn = words(x, 'staff') || '1', inst = kid(x, 'instrument'); if (!p && !u) continue; let n = 0, drum = !!u;
-          if (p) { const al = +words(p, 'alter') || 0; if (al % 1) ++seen.micro; n = STEP[words(p, 'step')] + 12 * (+words(p, 'octave') + 1) + Math.round(al) + (move[sn] ?? move[''] ?? 0); if (inst && who.drums.has(inst.at.id)) { n = who.drums.get(inst.at.id); drum = true; } }
-          else n = inst && who.drums.has(inst.at.id) ? who.drums.get(inst.at.id) : who.drums.size === 1 ? [...who.drums.values()][0] : ON_LINE[words(u, 'display-step') + words(u, 'display-octave')] || 38;
-          if (!(n >= 0 && n <= 127)) continue;
-          const ties = kids(x, 'tie').map((/** @type {any} */ t) => t.at.type), notations = kids(x, 'notations'), art = notations.flatMap((/** @type {any} */ k) => kids(k, 'articulations')).flatMap((/** @type {any} */ k) => k.kids.map((/** @type {any} */ y) => y.tag)); if (notations.some((/** @type {any} */ k) => kid(k, 'ornaments') || kid(k, 'arpeggiate') || kid(k, 'glissando') || kid(k, 'slide'))) ++seen.orn;
-          const verses = kids(x, 'lyric').map((/** @type {any} */ l) => { const t = kids(l, 'text').map((/** @type {any} */ q) => q.text.trim()).join(''), sy = kids(l, 'syllabic').pop(); return { n: l.at.number || '1', w: t && t.slice(0, 23) + (sy && /begin|middle/.test(sy.text) ? '-' : '') }; }).filter((/** @type {any} */ l) => l.w);
-          const note = /** @type {any} */ ({ i: number++, m: i, at, d, n, start: ties.includes('start'), stop: ties.includes('stop'), short: art.includes('staccatissimo') ? 0.35 : art.includes('staccato') ? 0.55 : 1, accent: art.includes('accent') || art.includes('strong-accent'), v: +x.at.dynamics > 0 ? +x.at.dynamics * 0.9 : 0, verses });
-          const id = part.at.id + ':' + (drum ? 'drums' : sn); if (!staves.has(id)) staves.set(id, { id, drum, notes: [] }); const mine = staves.get(id).notes;
-          if (grace) { graces.push(Object.assign(note, { id, chord: !!chord })); continue; }
-          // grace notes: just before the beat, and on it at the start of a bar with nothing to take the time from
-          const g0 = graces.filter(g => g.id === id);
-          if (g0.length && !chord) { const steps = /** @type {any[][]} */ ([]); for (const g of g0) if (g.chord && steps.length) steps[steps.length - 1].push(g); else steps.push([g]); const unit = Math.min(0.125, 0.4 / steps.length), on = at - unit * steps.length < 0; steps.forEach((l, k) => { for (const g of l) { g.at = on ? at + k * unit : at - (steps.length - k) * unit; g.d = unit; g.soft = true; mine.push(g); } }); if (on && d > unit * steps.length * 2) { note.shift = unit * steps.length; note.at += note.shift; note.d -= note.shift; } for (const g of g0) graces.splice(graces.indexOf(g), 1); }
-          else if (chord) { const lead = mine[mine.length - 1]; if (lead && lead.shift && lead.m === i) { note.shift = lead.shift; note.at += lead.shift; note.d -= lead.shift; } }
+          const chord = !!kid(x, 'chord'), grace = !!kid(x, 'grace'), d = grace ? 0 : (+words(x, 'duration') || 0) / div, at = chord ? last : pos; if (!chord) { last = pos; pos += d; } far = Math.max(far, pos);
+          const hangs = signs(x); if (hangs.wait && !chord && !grace) waits.push({ m: i, at, d });
+          if (kid(x, 'rest')) { slurs.note({ voice: '', start: [], stop: hangs.end }); continue; } if (kid(x, 'cue')) { ++seen.cue; continue; }
+          const n = keyOfNote(x, who, move); if (n < 0 || n > 127) continue;
+          const voice = (words(x, 'voice') || '1') + '/' + (words(x, 'staff') || '1'), under = slurs.note({ voice, start: hangs.begin, stop: hangs.end }), drum = !!kid(x, 'unpitched') || !!n.drum, ties = kids(x, 'tie').map((/** @type {any} */ t) => t.at.type);
+          const note = { ...hangs, voice, i: number++, m: i, at, d, n: +n, start: ties.includes('start'), stop: ties.includes('stop'), hidden: x.at['print-object'] === 'no', chord, own: +x.at.dynamics > 0 ? +x.at.dynamics * 0.9 : 0, verses: versesOf(x),
+            under: chord && lead ? lead.under : under, slurs: under || hangs.begin.length > 0 };
+          if (chord && lead) { for (const k of ['dot', 'wedge', 'ten', 'accent']) note[k] = note[k] || lead[k]; note.slurs = lead.slurs; } else lead = note;
+          if (hangs.plain) ++seen.orn;
+          const sn = words(x, 'staff') || '1', id = part.at.id + ':' + (drum ? 'drums' : sn); if (!staves.has(id)) staves.set(id, { id, drum, notes: [] }); const mine = staves.get(id).notes;
+          if (grace) { graces.push(Object.assign(note, { id })); continue; }
+          const before = graces.filter(g => g.id === id);
+          if (before.length && !chord) { placeGraces(before, note); mine.push(...before); for (const g of before) graces.splice(graces.indexOf(g), 1); }
+          else if (chord && lead.shift) { note.shift = lead.shift; note.at += lead.shift; note.d -= lead.shift; }
           mine.push(note);
         }
       }
-      len[i] = Math.max(len[i], top1);
+      len[i] = Math.max(len[i], far);
     });
-    // how loud: the last mark, a hairpin on its way to the next, an accent; or what the note itself says
-    const key = (/** @type {any} */ x) => x.m * 1000 + x.at, put = [...staves.values()].filter(s => s.notes.length); loud.sort((a, b) => key(a) - key(b));
-    const level = (/** @type {any} */ x) => { const k = key(x); let v = 74; for (const l of loud) if (key(l) <= k + 1e-6) v = l.v; else break; const w = wedges.find(q => key(q) <= k && k < q.m2 * 1000 + q.at2); if (!w) return v; const next = loud.find(l => key(l) >= w.m2 * 1000 + w.at2 - 1.01 && key(l) > key(w)), aim = next && (next.v > v) === w.up && next.m <= w.m2 + 1 ? next.v : v + (w.up ? 14 : -14), spot = (/** @type {any} */ q) => len.slice(w.m, q.m).reduce((a, b) => a + b, 0) + q.at, a = spot(w), b = spot({ m: w.m2, at: w.at2 }); return b > a ? v + (aim - v) * (spot(x) - a) / (b - a) : v; };
-    put.forEach((s, k) => { for (const x of s.notes) x.v = clamp(Math.round(x.v || level(x) + (x.accent ? 12 : 0) - (x.soft ? 8 : 0)), 1, 127); const more = put.filter(q => !q.drum).indexOf(s) > 0; parts.push({ id: s.id, name: who.name + (more ? ' ' + (k + 1) : '') || (s.drum ? 'Drums' : ''), program: s.drum ? 0 : who.program, drums: s.drum, level: who.level, pan: who.pan, notes: s.notes, ...(more ? { into: (put.find(q => !q.drum) || s).id } : {}) }); });
+    for (const s of staves.values()) if (s.notes.length) staff.push({ ...s, who, part: pi, marks, first: s === [...staves.values()].find((/** @type {any} */ q) => q.notes.length) });
+  });
+  /** a direction's marks, words, tempo and heading @param {any} x @param {any} s @param {number} i @param {number} at @param {any[]} marks @param {number} pi */
+  function direct(x, s, i, at, marks, pi) {
+    for (const d of kids(x, 'direction-type')) {
+      for (const y of (kid(d, 'dynamics') || { kids: [] }).kids) {
+        const text = y.tag === 'other-dynamics' ? y.text.trim() : ''; if (text && !/^[a-z]{2,4}$/.test(text)) said.push({ m: i, at, text, part: pi });
+        marks.push({ m: i, at, x: text || y.tag, ...(!opt.printed && s && +s.at.dynamics > 0 ? { v: +s.at.dynamics * 0.9 } : {}) });
+      }
+      const w = kid(d, 'wedge'); if (w && w.at.type !== 'continue') marks.push({ m: i, at, x: w.at.type === 'stop' ? '!' : w.at.type === 'crescendo' ? '<' : '>' });
+      for (const y of kids(d, 'words')) { const text = y.text.replace(/\s+/g, ' ').trim(), swell = Signs.swellWord(text); if (!text) continue; said.push({ m: i, at, text, part: pi }); if (swell) marks.push({ m: i, at, x: swell }); }
+      const r = kid(d, 'rehearsal'); if (r && r.text.trim() && !named[i]) named[i] = r.text.trim();
+      const mt = kid(d, 'metronome'); if (mt && !(s && +s.at.tempo > 0) && +words(mt, 'per-minute') > 0) tempo.push({ m: i, at, bpm: +words(mt, 'per-minute') * (UNIT[words(mt, 'beat-unit')] || 1) * (kid(mt, 'beat-unit-dot') ? 1.5 : 1) });
+    }
+  }
+  meters.sort((a, b) => a.m - b.m); keys.sort((a, b) => a.m - b.m);
+  const metre = (/** @type {number} */ i) => meters.filter(q => q.m <= i).pop() || { num: 4, den: 4 }, full = (/** @type {number} */ i) => { const m = metre(i); return m.num * 4 / m.den; };
+  for (let i = 0; i < total; ++i) { const b = bars[i], broken = b.implicit || b.forward || b.backward || b.ending || i === 0 || i === total - 1 || (bars[i + 1] && bars[i + 1].implicit && Math.abs(len[i] + len[i + 1] - full(i)) < 1e-6) || bars[i - 1].backward || (bars[i + 1] && bars[i + 1].forward); if (len[i] < 1e-6 || (len[i] < full(i) && !broken)) len[i] = full(i); } // (a bar whose rests were left out)
+  // ---- the page as one line of time, and what its signs come to
+  const line = [0]; for (let i = 0; i < total; ++i) line.push(line[i] + len[i]);
+  const spot = (/** @type {{m: number, at: number}} */ x) => line[x.m] + x.at, page = line[to], inside = (/** @type {{m: number}} */ x) => x.m >= from && x.m < to;
+  const base = tempo.filter(x => x.m < to).map(x => ({ t: Math.min(spot(x), line[x.m + 1]), bpm: x.bpm })).sort((a, b) => a.t - b.t), quarter = opt.quarter || 60 / (base.length ? base[0].bpm : 120);
+  const heard = said.filter(inside).map(x => ({ t: spot(x), text: x.text })).filter((x, i, l) => l.findIndex(q => q.text === x.text && Math.abs(q.t - x.t) < 1.01) === i);
+  const holds = waits.filter(inside).map(x => ({ t: spot(x), d: x.d })).sort((a, b) => a.t - b.t || b.d - a.d).filter((x, i, l) => !i || !l.slice(0, i).some(q => q.t <= x.t + 1e-6 && q.t + q.d > x.t + 1e-6));
+  const pace = Signs.tempoWords(heard, holds, base.map(x => x.t), page), fifths = (/** @type {number} */ i) => (keys.filter(q => q.m <= i).pop() || { fifths: 0 }).fifths;
+  const parts = staff.map(s => {
+    const marks = s.marks.filter(inside).map((/** @type {any} */ x) => ({ t: spot(x), x: x.x, v: x.v })), loud = Signs.loudness(marks), notes = perform(rock(unhide(s.notes.filter(inside))), { quarter, above: !!opt.above, fifths });
+    for (const x of notes) x.v = clamp(Math.round(x.own || loud.at(spot(x) + 1e-4) + loud.hit(spot(x)) + (x.accent ? 12 : 0) - (x.soft ? 8 : 0)), 1, 127);
+    const more = !s.drum && !s.first, solo = said.filter(x => inside(x) && x.part === s.part && Signs.solo(x.text)).map(spot);
+    return { id: s.id, name: s.who.name + (more ? ' ' + (staff.filter(q => q.part === s.part).indexOf(s) + 1) : '') || (s.drum ? 'Drums' : ''), program: s.drum ? 0 : s.who.program, drums: s.drum, level: s.who.level, pan: s.who.pan, notes, loud, solo, marks: marks.length, ...(more ? { into: (staff.find(q => q.part === s.part && !q.drum) || s).id } : {}) };
   });
   // ---- the bars as they are played
-  meters.sort((a, b) => a.m - b.m); keys.sort((a, b) => a.m - b.m); const metre = (/** @type {number} */ i) => meters.filter(q => q.m <= i).pop() || { num: 4, den: 4 }, full = (/** @type {number} */ i) => { const m = metre(i); return m.num * 4 / m.den; };
-  for (let i = 0; i < count; ++i) { const b = bars[i], broken = b.implicit || b.forward || b.backward || b.ending || i === 0 || i === count - 1 || (bars[i - 1].backward) || (bars[i + 1] && bars[i + 1].forward); if (len[i] < 1e-6 || (len[i] < full(i) && !broken)) len[i] = full(i); } // (a bar whose rests were left out)
-  const order = playOrder(bars), out = /** @type {any[]} */ ([]), at0 = (/** @type {any[]} */ l, /** @type {number} */ i) => l.filter(q => q.m <= i).pop(); let t = 0; for (const i of order) { out.push({ t, len: len[i], full: full(i), i }); t += len[i]; }
-  const tempos = /** @type {any[]} */ ([]), mo = /** @type {any[]} */ ([]), ko = /** @type {any[]} */ ([]), marks = /** @type {any[]} */ ([]); let past = -1;
+  const order = (opt.norepeat ? bars.slice(from, to).map((_, i) => i) : playOrder(bars.slice(from, to))).map(i => i + from), out = /** @type {any[]} */ ([]), here = (/** @type {any[]} */ l, /** @type {number} */ i) => l.filter(q => q.m <= i).pop(); let t = 0;
+  for (const i of order) { out.push({ t, len: len[i], full: full(i), i, label: bars[i].label }); t += len[i]; }
+  const tempos = /** @type {any[]} */ ([]), mo = /** @type {any[]} */ ([]), ko = /** @type {any[]} */ ([]), marks = /** @type {any[]} */ ([]), doubles = /** @type {number[]} */ ([]); let past = from - 1;
+  const speed = (/** @type {number} */ q) => { const b = base.filter(x => x.t <= q + 1e-6).pop() || base[0], by = pace.filter((/** @type {any} */ x) => x.t <= q + 1e-6).pop(); return (b ? b.bpm : 120) * (by ? by.by : 1); };
+  const turns = [...new Set([...base.map(x => x.t), ...pace.map((/** @type {any} */ x) => x.t)])].sort((a, b) => a - b);
   for (const b of out) {
-    if (b.i !== past + 1) { let q = 0; for (let k = 0; k < b.i; ++k) for (const x of tempo[k]) q = x.bpm; if (q) tempos.push({ t: b.t, bpm: q }); } past = b.i; for (const x of tempo[b.i]) tempos.push({ t: b.t + Math.min(x.at, b.len), bpm: x.bpm });
-    const m = metre(b.i), l = mo[mo.length - 1]; if (!l || l.num !== m.num || l.den !== m.den) mo.push({ t: b.t, num: m.num, den: m.den }); const k = at0(keys, b.i), z = ko[ko.length - 1]; if (k && (!z || z.fifths !== k.fifths || z.mode !== k.mode)) ko.push({ t: b.t, fifths: k.fifths, minor: k.minor, mode: k.mode }); if (named[b.i]) marks.push({ t: b.t, text: named[b.i] });
+    const a = line[b.i], jump = b.i !== past + 1; if (jump || b === out[0]) tempos.push({ t: b.t, bpm: speed(a) });
+    for (const q of turns) if (q >= a - 1e-6 && q < line[b.i + 1] - 1e-6 && !(q < a + 1e-6 && (jump || b === out[0]))) tempos.push({ t: b.t + Math.max(0, q - a), bpm: speed(q) });
+    if (jump || bars[b.i].forward || (b.i && (bars[b.i - 1].backward || bars[b.i - 1].double))) doubles.push(b.t); past = b.i;
+    const m = metre(b.i), l = mo[mo.length - 1]; if (!l || l.num !== m.num || l.den !== m.den) mo.push({ t: b.t, num: m.num, den: m.den });
+    const k = here(keys, b.i), z = ko[ko.length - 1]; if (k && (!z || z.fifths !== k.fifths || z.mode !== k.mode)) ko.push({ t: b.t, fifths: k.fifths, minor: k.minor, mode: k.mode }); if (named[b.i]) marks.push({ t: b.t, text: named[b.i] });
   }
-  tempos.sort((a, b) => a.t - b.t); if (!tempos.length || tempos[0].t > 0) { if (tempos.length && tempos[0].t <= out[0].len) tempos[0].t = 0; else tempos.unshift({ t: 0, bpm: 120 }); }
-  for (const p of parts) {
-    const by = new Map(), now = /** @type {any[]} */ ([]), held = new Map(), pass = new Map(); for (const x of p.notes) { if (!by.has(x.m)) by.set(x.m, []); by.get(x.m).push(x); }
-    for (const b of out) { const turn = (pass.get(b.i) || 0) + 1; pass.set(b.i, turn); for (const x of (by.get(b.i) || []).slice().sort((/** @type {any} */ a, /** @type {any} */ c) => a.at - c.at || a.i - c.i)) {
-      const at = Math.max(0, b.t + x.at), h = held.get(x.n); if (x.stop && h && Math.abs(h.t + h.d - at) < 0.02) { h.d = at + x.d - h.t; if (!x.start) { h.d -= x.d * (1 - x.short); held.delete(x.n); } continue; }
-      const w = (x.verses.find((/** @type {any} */ q) => q.n === String(turn)) || x.verses[0] || {}).w, y = { t: at, d: Math.max(0.01, x.start ? x.d : x.d * x.short), n: x.n, v: x.v, ...(w ? { w } : {}) }; now.push(y); if (x.start) held.set(x.n, y); } }
-    p.notes = now;
-  }
+  for (const p of parts) Object.assign(p, unfold(p, out, line, spot));
   const say = (/** @type {number} */ n, /** @type {string} */ one, /** @type {string} */ more) => { if (n) left.push(n + ' ' + (n === 1 ? one : more)); }; say(seen.chords, 'chord name left out', 'chord names left out'); say(seen.orn, 'ornament is played plain', 'ornaments are played plain'); say(seen.cue, 'cue note left out', 'cue notes left out'); say(seen.micro, 'note between the keys is on the nearest', 'notes between the keys are on the nearest');
-  return { name: words(kid(score, 'work'), 'work-title') || words(score, 'movement-title') || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''), tempos, meters: mo, keys: ko, marks, bars: out.map(({ t, len, full }) => ({ t, len, full })), parts: parts.filter(p => p.notes.length), end: t, left };
+  return { name: words(kid(score, 'work'), 'work-title') || words(score, 'movement-title') || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''), tempos, meters: mo, keys: ko, marks, doubles, movements: begins.length, bars: out.map(({ t, len, full, label }) => ({ t, len, full, label })), parts: parts.filter(p => p.notes.length), end: t, left };
+
+  /** a note's key, or a drum's; -1 for none (and .drum if it is one) @param {any} x @param {any} who @param {Record<string, number>} move @returns {any} */
+  function keyOfNote(x, who, move) {
+    const p = kid(x, 'pitch'), u = kid(x, 'unpitched'), sn = words(x, 'staff') || '1', inst = kid(x, 'instrument'); if (!p && !u) return -1;
+    if (p) { const al = +words(p, 'alter') || 0; if (al % 1) ++seen.micro; if (inst && who.drums.has(inst.at.id)) return Object.assign(Object(who.drums.get(inst.at.id)), { drum: true }); return STEP[words(p, 'step')] + 12 * (+words(p, 'octave') + 1) + Math.round(al) + (move[sn] ?? move[''] ?? 0); }
+    return inst && who.drums.has(inst.at.id) ? who.drums.get(inst.at.id) : who.drums.size === 1 ? [...who.drums.values()][0] : ON_LINE[words(u, 'display-step') + words(u, 'display-octave')] || 38;
+  }
 };
+const UNIT = /** @type {Record<string, number>} */ ({ whole: 4, half: 2, quarter: 1, eighth: 0.5, '16th': 0.25 });
+/** @param {any} time */
+function metreOf(time) {
+  const bt = kids(time, 'beat-type'); if (!bt.length) return null;
+  const den = Math.max(...bt.map((/** @type {any} */ q) => +q.text)), num = kids(time, 'beats').reduce((/** @type {number} */ a, /** @type {any} */ q, /** @type {number} */ k) => a + q.text.split('+').reduce((/** @type {number} */ c, /** @type {string} */ d) => c + +d, 0) * den / +(bt[k] || bt[0]).text, 0);
+  return num > 0 && den > 0 ? { num, den } : null;
+}
+/** a key signature at sounding pitch @param {any} key @param {number} mv the part's transposition */
+function keyAt(key, mv) {
+  let f = +words(key, 'fifths') + (((mv * 7) % 12) + 12) % 12; f = ((f % 12) + 12) % 12; if (!mv) f = +words(key, 'fifths'); else if (f > 6) f -= 12;
+  const mode = words(key, 'mode').toLowerCase(); return { fifths: f, minor: /^(minor|dorian|phrygian|aeolian)$/.test(mode), ...(mode && mode !== 'none' ? { mode } : {}) };
+}
+/** @param {any} x a note's syllables, by verse */
+function versesOf(x) {
+  return kids(x, 'lyric').map((/** @type {any} */ l) => { const t = kids(l, 'text').map((/** @type {any} */ q) => q.text.trim()).join(''), sy = kids(l, 'syllabic').pop(); return { n: l.at.number || '1', w: t && t.slice(0, 23) + (sy && /begin|middle/.test(sy.text) ? '-' : '') }; }).filter((/** @type {any} */ l) => l.w);
+}
+/** A part's notes over the bars as they are played: tied notes are one, a verse a time through, and nothing is slurred over a jump.
+ *  With them the loudness line under held notes: [[t, v], ...]
+ *  @param {any} p @param {any[]} out @param {number[]} line @param {(x: any) => number} spot */
+function unfold(p, out, line, spot) {
+  const by = new Map(), now = /** @type {any[]} */ ([]), held = new Map(), pass = new Map(), swell = /** @type {number[][]} */ ([]); let past = -2;
+  for (const x of p.notes) { if (!by.has(x.m)) by.set(x.m, []); by.get(x.m).push(x); }
+  for (const b of out) {
+    const turn = (pass.get(b.i) || 0) + 1, jump = past >= 0 && b.i !== past + 1; pass.set(b.i, turn); past = b.i; let first = jump;
+    for (const [q, v] of p.loud.curve) if (q >= line[b.i] - 1e-6 && q <= line[b.i + 1] + 1e-6) swell.push([b.t + q - line[b.i], v]);
+    for (const x of (by.get(b.i) || []).slice().sort((/** @type {any} */ a, /** @type {any} */ c) => a.at - c.at || a.i - c.i)) {
+      const at = Math.max(0, b.t + x.at), h = held.get(x.n);
+      if (x.stop && h && Math.abs(h.t + h.d - at) < 0.02) { h.d = at + x.d - h.t; if (!x.start) { h.d -= x.d * (1 - x.short); held.delete(x.n); } first = false; continue; }
+      const w = (x.verses.find((/** @type {any} */ q) => q.n === String(turn)) || x.verses[0] || {}).w;
+      const y = { t: at, d: Math.max(0.01, x.start ? x.d : x.d * x.short), n: x.n, v: x.v, j: first && x.j === 1 ? 2 : x.j, ...(w ? { w } : {}) }; now.push(y); if (x.at > 1e-6) first = false; if (x.start) held.set(x.n, y);
+    }
+  }
+  return { notes: now, swell: swell.length > 1 ? swell : [], loud: undefined };
+}
 
 // ======================================================================= writing
 const DIV = 24, esc = (/** @type {any} */ s) => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
