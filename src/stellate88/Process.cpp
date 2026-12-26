@@ -1783,6 +1783,19 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     prof.acc.master += profNowMs() - tp;
 }
 
+// What falls at one moment on an instrument that has a player (both hands of a piano): the keys let go, then the chord from the bottom up. As taken, the order
+// hangs on the size of the blocks before, and a hand would find its fingers otherwise in each.
+void Engine::inOrder(Due* d, int n) const {
+    const auto ours = [&](const Due& e) { return e.layer < 0 && ((e.type & 7) == ev::ON || (e.type & 7) == ev::OFF) && cur->song.tracks[size_t(playsOn[e.t])].patch.player > 0; };
+    const auto rank = [](const Due& e) { return ((e.type & 7) == ev::ON ? 1 << 14 : 0) + (e.note << 7) + e.t; };
+    for (int i = 1; i < n; ++i) {
+        if (d[i - 1].pos != d[i].pos || !ours(d[i])) continue;
+        int at = i;
+        for (int j = i - 1; j >= 0 && d[j].pos == d[at].pos; --j)
+            if (playsOn[d[j].t] == playsOn[d[at].t] && ours(d[j]) && rank(d[j]) > rank(d[at])) { std::swap(d[j], d[at]); std::swap(d[j].off, d[at].off); at = j; }
+    }
+}
+
 void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n, const MidiEvent* midi, int numMidi) {
     const isd::FlushDenormals ftz; // denormals are zero on the audio thread, whatever the host set
     // MIDI out (section 60): the whole block's events, collected through its pieces, each at its frame in the whole
@@ -1906,7 +1919,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (bends == nullptr || !bends->perBpm()) bpmBase = bpm;
     if (follow_) {
         queuedPreview = arrivingPreview = {};
-        if (!playing) { playing = true; pos16 = host.pos16; relocate(pos16); }
+        if (!playing) { playing = true; freshTake(); pos16 = host.pos16; relocate(pos16); }
         else if (!hostWasPlaying || std::fabs(host.pos16 - expectedPos) > 0.05) { pos16 = host.pos16; relocate(pos16); } // a loop or a jump
         else pos16 = host.pos16;
     } else if (hostWasPlaying && sync) stop(); // the host stopped
@@ -1993,6 +2006,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         // standard library sorts them alike (std::sort leaves ties where it likes: libc++ and libstdc++ parted above 16 events)
         if (warpOn) std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.off != b.off ? a.off < b.off : a.pos != b.pos ? a.pos < b.pos : a.seq < b.seq; });
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
+        inOrder(due, nd);
     }
 
     int pos = 0, di = 0, mj = 0, fi = 0;
@@ -2047,7 +2061,11 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         case ev::ON:
             rt.nextX = e.x;
             if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
-            else { trk[size_t(e.t)].nextLen = e.len; noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead); trk[size_t(e.t)].nextLen = 0; }
+            else {
+                rt.nextLen = e.len; rt.nextPos = e.pos;
+                noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
+                rt.nextLen = 0; rt.nextPos = -1;
+            }
             rt.nextX = -1;
             break;
         case ev::OFF: if (e.layer >= 0) noteOffLayer(e.t, e.layer, e.note, e.vel); else noteOff(e.t, e.note, e.vel); break; // (vel: its release velocity)

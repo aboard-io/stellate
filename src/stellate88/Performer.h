@@ -61,21 +61,19 @@ struct Gesture {
     int slot = -1, previous = -1;
     float connection = 0, stroke = 1, travel = 0, touch = 0, neck = -1, speed = 0;
 };
-// the dice of the track's hands and of its bellows, and how long the note is written to last in seconds (0: not known)
-struct Throw { uint32_t hands = 0, track = 1; float length = 0; };
+// what a note brings the player: the dice of the track's hands and of its bellows, how many seconds it is written to last (0: not
+// known), sixteenths a second, and its place in the song in sixteenths (-1: a live note)
+struct Throw { uint32_t hands = 0, track = 1; float length = 0, rate = 8; double at = -1; };
 struct Performer {
     touch::Arm arm;
     uint32_t bellowsSeed = 1;
-    static constexpr float BELLOWS = .38f; // lengths a second: a turn about every two and a half seconds
+    float rate = 8;             // sixteenths a second
+    double place = 0;           // where in the song the last note began (a live one: by the clock)
+    uint64_t placed = 0;
+    // by the place in the song, so it is the same bellows wherever playing began: a turn every one, two or four bars, near two and a half seconds
     touch::Bellows bellows(uint64_t now, double sr) const {
-        return touch::bellows(bellowsSeed, arm.bellows + (held ? seconds(now, sr) * BELLOWS : 0), 1 / BELLOWS);
-    }
-    // a player turns the bellows where nobody hears it, between two notes, if they are well on their way
-    void turnBetween() {
-        const float x = arm.bellows + 1; long k = long(x);
-        while (touch::turning(k, bellowsSeed) <= x) ++k;
-        const float next = touch::turning(k, bellowsSeed) - 1;
-        if (next - arm.bellows < .45f) arm.bellows = next + .05f;
+        const float bars = rate > 9.f ? 32.f : rate > 4.5f ? 16.f : 8.f;
+        return touch::bellows(bellowsSeed, (place + double(now - placed) / sr * double(rate)) / double(bars), bars / rate);
     }
     struct Hand {
         uint64_t when=0;
@@ -157,7 +155,7 @@ struct Performer {
     void advance(uint64_t now,double sr) {
         const float dt=seconds(now,sr);
         spent=air(dt); drop=chest(dt);
-        if (held) { travel+=dt*speed(); arm.bellows+=dt*BELLOWS; }
+        if (held) travel+=dt*speed();
         changed=now;
     }
     Gesture press(uint64_t now,double sr,int pg,int slot,int key,float vel,bool slur,bool piano=false,const Throw& dice={}) {
@@ -179,24 +177,23 @@ struct Performer {
         }
         // A small, repeatable change of touch. No jitter in MIDI or event times.
         if (dice.hands) {
-            bellowsSeed=dice.track|1u;
-            if (!held && !chord) turnBetween();
+            bellowsSeed=dice.track|1u; rate=dice.rate; placed=now;
+            place=dice.at>=0 ? dice.at : double(now)/sr*double(rate);
             // (by when the strokes begin alone: when a key was let go is known only to the block)
-            const float since=last<0 ? 9.f : float(double(now-attack)/sr);
-            g.hit=arm.stroke(dice.hands,key,now,sr,since,since>1.1f,chord,dice.length);
-            if (slur) { g.hit.late=0; g.hit.carry=arm.sounding.on ? touch::pushAt(arm.sounding,float(double(now-arm.since)/sr)) : 0.f; }
+            g.hit=arm.stroke(dice.hands,dice.at,key,now,sr,last<0 ? 9.f : float(double(now-attack)/sr),chord,dice.length,dice.rate);
+            if (slur) { g.hit.late=0; g.hit.weak=false; g.hit.carry=arm.sounding.on ? touch::pushAt(arm.sounding,float(double(now-arm.since)/sr)) : 0.f; }
             arm.sounding=g.hit; arm.since=now;
         }
         if (!chord) ++count;
         const uint32_t h=(count*2654435761u+unsigned(key)*2246822519u);
-        g.touch=float(h>>24)/127.5f-1;
+        g.touch=g.hit.on ? touch::Dice(g.hit.dice^0x7F4Au).bi() : float(h>>24)/127.5f-1;
         if (!chord) {
             if(fresh){intensity=vel;pace=0;}
-            const float rate=std::max(0.f,1-float((double(now-attack))/sr)/.5f);
+            const float quick=std::max(0.f,1-float((double(now-attack))/sr)/.5f);
             // Follow accents and changes in pace without changing event times.
-            accent=fresh?0.f:std::clamp(1.6f*(vel-intensity)+.35f*(rate-pace),-1.f,1.f);
+            accent=fresh?0.f:std::clamp(1.6f*(vel-intensity)+.35f*(quick-pace),-1.f,1.f);
             intensity+=.26f*(vel-intensity);
-            pace+=.3f*(rate-pace);
+            pace+=.3f*(quick-pace);
             attack=now; effort=vel;
         }
         g.phrase=accent;

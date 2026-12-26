@@ -20,6 +20,7 @@
 #include "PianoField.h"
 #include "Path.h"
 #include "Kinds.h"
+#include "OneBreath.h"
 #include "Mseg.h"
 #include <cmath>
 #include <cstring>
@@ -175,6 +176,7 @@ struct Engine::Voice {
     float glideMs = 0;
     hand::Move move; // (its hand on the way there, for an instrument whose player slides: SlideHand.h)
     bool held = false, fresh = false;
+    uint64_t liftedAt = 0; // (the sample its key came up on)
     // Live slots bypass Machine::retune. Start at the patch and glide subsequent edits.
     float rackNow[12] = {}, rackGoal[12] = {};
     int rackLeft[12] = {};
@@ -273,6 +275,8 @@ struct Engine::TrackRt : LiveRt {
     uint32_t moves = 0, moveSeed = 1;
     uint32_t starts = 0; // (and the notes it has started since PLAY: Kinds.h gesture)
     uint64_t movedAt = 0;
+    float moveSince = 0;     // (and the seconds between it and the one before: a chord's strings all go by it)
+    double nextPos = -1;     // the place in the song of the note starting now, sixteenths (-1 a live note): its gestures' dice go by it
     std::vector<wood::State> wood;  // a body for each bowed operator (Wood.h), made with the engine
     float woodPan = 0;
     bow::BowHand bowHand[numOps];   // the bow between notes (BowPlayer.h)

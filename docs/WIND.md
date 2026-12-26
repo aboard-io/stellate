@@ -1332,6 +1332,31 @@ one held is still a slur, and the note under it comes back when it ends (`Engine
   much air. A whistler's mouth is one too, the lips the hole and the tongue the size (Wilson et al. 1971): almost a sine,
   its second harmonic about 45 dB down.
 
+## 19. Notes tongued on one breath (`OneBreath.h`)
+
+A run of separate notes used to be a run of whole starts: the level fell 30 to 54 dB before each and the breath began again from nothing, ten times a second, all alike. A player blows through such a run and only touches the air with the tongue.
+
+**Whether the player goes on with a breath** is one decision for every instrument (`Synth.cpp`, `breathGoesOn`). The last note was let go no more than 70 ms ago, a twentieth of its breath is left by its own release, and the new note is not an accent or a phrase's first. A key struck again while it is held is a new note too. After a rest the start is a full one.
+
+**How much tongue** is in a table: how far it shuts the way, how long, how fast it comes away, and how much lighter the notes between the beats are. TONGUE scales it. A recorder and a clarinet tongue cleanly, a flute and a sax lightly. The shakuhachi, the ney, the kaval and the quena start softly, and say a repeated note again with a finger. These last three go on with a breath only when notes come within a quarter of a second of each other.
+
+**How it answers** is each model's own. A reed keeps its lip and its opening and finds its register again; down over the break it gets half the tongue, as more choked it. A flute gets a small chiff. Brass lips stop, and most of the last note is taken out of the horn.
+
+Measured in a run of about eleven notes a second (dips in dB on the beat, half way, between):
+
+| Instrument | Was | Now |
+| --- | --- | --- |
+| Trumpet, flugelhorn | 43, 48 | 14, 12, 10; 15, 11, 9 |
+| Clarinet, bass clarinet | 47, 40 | 9, 12, 6; 13, 9, 8 |
+| Oboe, bassoon | 45, 47 | 14, 9, 8; 11, 10, 9 |
+| Alto, tenor sax | 47, 49 | 9, 7, 7; 9, 4, 6 |
+| Flute, recorder, tin whistle | 49, 44, 31 | 11, 8, 7; 13, 10, 8; 15, 12, 10 |
+| Shakuhachi, ney, kaval, quena | 54, 36, 36, 39 | 12, 9, 7; 3, 5, 5; 9, 6, 6; 10, 9, 7 |
+
+**The trombone, the horn and the tuba still start each note afresh.** On so long a horn the last note goes round for another twentieth of a second, and lips that are only touched burble between it and the new one. Lighter and shorter tongues were tried and measured no better than a fresh start.
+
+All of it is a guess at how players do it: there was no recording of a fast tongued run to compare with.
+
 ## Sources
 
 - Adachi, S. and Sato, M. (1996). Trumpet sound simulation using a two-dimensional lip vibration model. JASA 99(2),

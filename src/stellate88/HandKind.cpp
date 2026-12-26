@@ -96,7 +96,9 @@ void startScrape(Hands& h, const Ctl& c, const Stroke& s) {
 }
 void begin(Mem m, const Ctl& c) {
     Hands& h = state<Hands>(m); h = {};
-    h.wave = std::clamp(c.wave, 0, int(HAND_GONG)); h.sr = c.sr; h.dice = c.seed * 2654435761u | 1u; h.held = c.held;
+    h.wave = std::clamp(c.wave, 0, int(HAND_GONG)); h.sr = c.sr; h.held = c.held;
+    // (the bells are the player's shake, thrown alike whatever block size the host asks for)
+    h.dice = (h.wave == HAND_SLEIGH ? c.gesture() : c.seed) * 2654435761u | 1u;
     for (int i = 0; i < 3; ++i) (void)roll(h.dice);
     const Kit& k = kitOf(h.wave);
     h.stroke = strokeOf(k, c);

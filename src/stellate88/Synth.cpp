@@ -623,9 +623,22 @@ int Engine::keyOf(const Voice& v, const Patch& P) {
     if (P.priority != KP_LAST) for (int j = 0; j < v.nstack; ++j) k = P.priority == KP_LOW ? std::min(k, v.stack[j]) : std::max(k, v.stack[j]);
     return k;
 }
-bool Engine::keeps(const Voice& v, const Patch& P, int snd) const {
-    // (a cornett's breath goes on under light tonguing: the next note is taken on the air still moving, Brass.cpp inRun)
-    if (!(P.keep || oneBreath(P)) || !v.on || v.fadeStep > 0 || v.snd != snd || v.pad >= 0 || v.layer >= 0) return false;
+// Whether a blown instrument's player goes on with the breath of the last note: it was let go only just now, there is air left in
+// it, and the new note asks for no start of its own, by an accent or as a phrase's first. A key struck again while it is held is
+// the same breath with the tongue put to it. How that sounds is each instrument's own (OneBreath.h)
+bool Engine::breathGoesOn(const Voice& v, const Patch& P, int flags) const {
+    const Op* o = blownOf(P);
+    const wind::Tonguing* how = o == nullptr ? nullptr : wind::tonguingOf(o->type == OP_BRASS, o->wave);
+    if (how == nullptr || !v.on || (flags & (NOTE_ACCENT | NOTE_PHRASE))) return false;
+    const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
+    const auto since = [&](uint64_t then) { return now > then ? double(now - then) / sr : 0.; };
+    if (how->soon > 0 && since(trk[size_t(v.t)].lastStartAt) > double(how->soon)) return false;
+    if (v.held) return true;
+    const double gap = since(v.liftedAt);
+    return gap <= wind::GAP && s88m::exp(-4.6 * gap * 1000 / std::max(5.f, o->env.r)) >= wind::LEFT;
+}
+bool Engine::keeps(const Voice& v, const Patch& P, int snd, int flags) const {
+    if (!(P.keep || breathGoesOn(v, P, flags)) || !v.on || v.fadeStep > 0 || v.snd != snd || v.pad >= 0 || v.layer >= 0) return false;
     for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) return true;
     return false;
 }
@@ -639,6 +652,14 @@ void Engine::strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags,
     rt.lastVoice = int(&v - &voices[0]) - v.t * numVoices; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
 }
 
+// The dice for a gesture. A written note's are its place in the song, so a bar is played the same whether the song was started
+// from the top, from that bar or by a host, and differently each time round; a live note's are how many there have been since PLAY.
+// (A ninety-sixth of a step apart is another note: finer than that is the arithmetic of finding the place)
+uint32_t Engine::diceAt(int t, uint32_t count, uint32_t salt) const {
+    const double at = trk[size_t(t)].nextPos;
+    return at >= 0 ? hash32(cur->song.seed, uint32_t(t), uint32_t(std::llround(at * 96)), salt) : hash32(cur->song.seed ^ 0x11FEu, uint32_t(t), count, salt);
+}
+
 void Engine::moveHand(Voice& v, const Patch& P, double from, bool plucked) {
     v.move = {};
     bool open = false;
@@ -648,11 +669,14 @@ void Engine::moveHand(Voice& v, const Patch& P, double from, bool plucked) {
     const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
     // two strings that move together are one hand's doing, or one foot's: the same dice
     const bool together = rt.moves > 0 && now >= rt.movedAt && double(now - rt.movedAt) <= .03 * sr;
-    const float since = rt.moves > 0 && !together && now > rt.movedAt ? float(double(now - rt.movedAt) / sr) : 0.f;
-    if (!together) { rt.moveSeed = hash32(cur->song.seed, uint32_t(v.t), ++rt.moves, 0x51DEu); rt.movedAt = now; }
+    if (!together) {
+        rt.moveSince = rt.moves > 0 && now > rt.movedAt ? float(double(now - rt.movedAt) / sr) : 0.f;
+        rt.moveSeed = diceAt(v.t, ++rt.moves, 0x51DEu); rt.movedAt = now;
+    }
+    if (v.glideMs <= 0) from = v.pitchTarget;                        // (GLIDE at nothing: the hand is simply there)
     int others = 0;
     for (int i = 0; i < numVoices; ++i) { const Voice& w = voices[size_t(v.t * numVoices + i)]; others += &w != &v && w.on && w.held && w.pad < 0; }
-    const hand::Asked a { float(from), float(v.pitchTarget), v.glideMs / 1000, float(std::fabs(rt.nextLen) * 15 / bpm), since, plucked, others > 0 };
+    const hand::Asked a { float(from), float(v.pitchTarget), v.glideMs / 1000, float(std::fabs(rt.nextLen) * 15 / bpm), rt.moveSince, plucked, others > 0 };
     const bool slides = std::fabs(from - v.pitchTarget) > .01;
     if (!slides && plucked && open) return;                          // (an open string: no hand on it)
     v.move = slides ? hand::slide(*m, a, rt.moveSeed) : plucked ? hand::land(*m, a, rt.moveSeed) : hand::Move {};
@@ -750,6 +774,7 @@ void Engine::release(Voice& v, bool fast) {
     v.pedalWaiting = v.laneCaught = false;
     v.graceAt = 0;
     if (v.chip.on) chipRelease(v.chip, patchOf(v).chip); // (section 63: the macros go past their release points)
+    if (v.held) v.liftedAt = sampleClock + uint64_t(std::max(0, blockPos));
     v.held = false;
     v.released = true;
     for (auto& c : v.choirs) if (c) c->release();
@@ -973,7 +998,9 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         } else v.pitch = v.pitchTarget;
     }
     if (v.move.on) {
+        // (a note let go half way: the hand goes on to where it was going, under the finger that stops the string)
         const double t = (double(sampleClock + uint64_t(i + n)) - double(v.move.t0)) / sr;
+        v.move.pace(t, v.glideMs / 1000);
         v.pitch = v.move.at(t, v.pitchTarget);
         if (v.move.over(t)) { v.move.on = false; v.pitch = v.pitchTarget; }
     }

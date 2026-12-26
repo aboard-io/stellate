@@ -162,6 +162,8 @@ struct Brass {
     // a run (the cornett): its notes share a breath. run 1 in the quickest passage, 0 for a note by itself; flow the breath
     // the phrase is blown with, which a single note hardly moves; late the samples the fingers are behind; off the pitch the
     // new note begins at (a share) and how that goes; notes so far, and the dice
+    uint32_t played = 0;   // (the engine's count of the notes this breath has had: Kinds.h)
+    float tauOff = 0; double bloomAt = 0;
     float run = 0, flow = 0, nudge = 1, settle = 0, settleK = 0;
     int late = 0;
     uint32_t notes = 0, seed = 1;
@@ -274,22 +276,15 @@ inline float rate(double secs, double fs) { return float(1 - s88m::exp(-1 / (sec
 // bloom, twelve times a second. A player blows through them. The quicker they come the less each is started, and they are
 // uneven the way a hand and a beat are: leant on where the beat falls, a little more going up than coming down, the fingers a
 // few thousandths of a second behind. How uneven is a guess, kept small.
-void inRun(Brass& S, const Ctl& c, int was) {
-    const auto dice = [&](uint32_t k) { // -1..1, off the note's seed and its place in the breath, so the same each time
-        uint32_t h = S.seed ^ (S.notes * 2654435761u + k * 2246822519u + uint32_t(c.note) * 3266489917u);
-        h ^= h >> 15; h *= 0x85EBCA77u; h ^= h >> 13; h *= 0xC2B2AE3Du; h ^= h >> 16;
-        return float(h >> 8) / float(1 << 23) - 1;
-    };
+void inRun(Brass& S, const Ctl& c, int was, const wind::Touch& u) {
     ++S.notes;
-    S.run = clip(float((.36 - S.tn) / .2), 0, 1);
-    const double in = c.beat - double(long(c.beat));     // (how far into the beat)
-    const auto by = [&](double at) { const double d = std::fabs(in - at); return d < .06 || d > .94; };
-    const float lean = !c.running ? 0.f : by(0) ? 1.f : by(.5) ? .3f : -.45f;
+    S.run = u.run;
+    const float lean = !c.running ? 0.f : u.weight > .9f ? 1.f : u.weight > .7f ? .3f : -.45f;
     const float up = c.note > was ? 1.f : c.note < was ? -1.f : 0.f;
-    S.nudge = 1 + S.run * (.035f * lean + .018f * up + .03f * dice(1));
-    S.late = int(S.fs * S.run * .0045 * double(1 + .9f * dice(2) - .7f * lean));
+    S.nudge = 1 + S.run * (.035f * lean + .018f * up + .03f * u.toss(1));
+    S.late = int(S.fs * S.run * .0045 * double(1 + .9f * u.toss(2) - .7f * lean));
     if (S.late < 0) S.late = 0;
-    S.settle = S.run * (.0016f * -up + .0022f * dice(3)); // (up to 6 cents, gone in a tenth of a second)
+    S.settle = S.run * (.0016f * -up + .0022f * u.toss(3)); // (up to 6 cents, gone in a tenth of a second)
     S.settleK = float(s88m::exp(-1 / (.03 * S.fs)));
 }
 
@@ -350,7 +345,11 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
     tongueGesture(S, c.tongue, first, fsR);
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; }
-    const bool light = !wasHeld && S.held && !first && model == CORNETT; // (tongued again on the same breath)
+    // (tongued again on the same breath. By the engine's count, not by the key having been seen to come up: a note's end and
+    // the next one's start can fall on one sample, and then the two were one long note)
+    const wind::Tonguing* how = wind::tonguingOf(true, model);
+    const bool light = !first && c.struck && c.played != S.played && how != nullptr;
+    S.played = c.played;
     // (a tongued player, TONGUE 50 and over (Bore.h STOP_TG), stops the note with the tongue: it closes the lips' opening over its travel, 25 ms, not at
     // once, so the flow falls and the bore rings down; shut in 4 ms, as it was, the flow's step clicked: docs/WIND.md 10.0)
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (STOP_S * fsR)); }
@@ -373,11 +372,14 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.note = c.note;
     }
     if (first) { S.seed = c.gesture(); S.flow = clip(c.vel, 0, 1); S.nudge = 1; }
-    else if (model == CORNETT && (slur || light)) {
-        inRun(S, c, was);
-        // (a crescendo takes the breath with it, over several notes: not each note its own brightness)
-        S.flow += (1 - .75f * S.run) * (clip(c.vel, 0, 1) - S.flow);
-    }
+    wind::Touch touch;
+    if (light || (slur && model == CORNETT)) {
+        touch = wind::touchOf(c, *how, S.tn, S.seed, S.notes + 1);
+        inRun(S, c, was, touch);
+        // (a crescendo takes the breath with it, over several notes: not each note its own brightness. As far as there is any of
+        // the breath left: after a gap it is the new note's)
+        S.flow += (1 - .75f * S.run * (light ? clip(2 * S.env, 0, 1) : 1.f)) * (clip(c.vel, 0, 1) - S.flow);
+    } else if (slur) S.nudge = 1;
     // ---- the bell, the walls and the mouthpiece (set a block; their response is the tuning's)
     const double fp = fOpen;
     S.bellLp.lowpass(H.fBell, 0.7, fs);
@@ -538,18 +540,19 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.fl = S.flT;
         S.tn = 0;
     } else if (light) {
-        // the tip of the tongue: it shuts the lips for a moment on air that is still moving. Out of a run, or once the breath
-        // has gone, it is nearer a start of its own
-        const float gone = 1 - S.env, own = std::max(gone, 1 - S.run);
-        S.tn = 0; S.earErr = 0; S.stage = 0; S.tongue = TG;
-        S.tau = .3f + .5f * own; S.tauT = 0; S.tauK = rate(.003 + .003 * double(1 - own), fsR);
+        // the tip of the tongue, on air that is still moving. Out of a run, or once the breath has begun to go, it is nearer a
+        // start of its own, and the note blooms as a new one does
+        const float own = std::max(1 - S.env, 1 - S.run);
+        S.tn = 0; S.earErr = 0; S.tongue = TG;
+        touch.shut += (.97f - touch.shut) * .5f * own; touch.off *= 1 + own;
+        touchBreath(S, touch, fsR);
+        S.bloomAt = S.t - .15 * double(1 - own);
         S.lead = std::max(S.lead, (.8f + .2f * own) * clip(1.5f - 3 * std::abs(sOff), 0, 1)); S.leadW = float(target / size / fsR);
         S.leadK = float(s88m::exp(-1 / ((.05 + .06 * double(own)) * fsR)));
-        // (and the fingers have moved under it, as in a slur)
-        if (slur) {
-            S.lose = .52f; S.loseK = rate(2.4 / H.fOpen, fsR); S.lostK = rate(.003, fsR);
-            S.kick = c.note > was ? .08f : -.08f; S.kickK = rate(.02, fsR);
-        }
+        // The last note is still going round in the horn, under the new one: the lips caught between the two burble at half the
+        // note. So the tongue stops most of it too
+        S.lose = .88f; S.loseK = rate(2.4 / H.fOpen, fsR); S.lostK = rate(.003, fsR);
+        if (slur) { S.kick = c.note > was ? .08f : -.08f; S.kickK = rate(.02, fsR); } // (and the fingers have moved under it)
     } else if (slur) {
         S.tn = 0;
         S.earErr = 0;
@@ -670,8 +673,8 @@ void slow(Brass& S) {
         const float bloom = 1.f - (0.14f + 0.8f * breathed) * float(s88m::exp(-t / (0.036 + 0.03 * breathed)));
         return bloom * (1 + S.accent * float(s88m::exp(-t / 0.05)));
     };
-    if (S.slowN == 1) { S.life = life; S.swell = swellAt(S.t); }
-    S.lifeD = (life - S.life) / 16; S.swellD = (swellAt(S.t + double(d16)) - S.swell) / 16;
+    if (S.slowN == 1) { S.life = life; S.swell = swellAt(S.t - S.bloomAt); }
+    S.lifeD = (life - S.life) / 16; S.swellD = (swellAt(S.t - S.bloomAt + double(d16)) - S.swell) / 16;
 }
 
 // one sample at the model's rate
@@ -693,7 +696,7 @@ float core(Brass& S, float* b, float pmod) {
     if (wait) --S.late;
     else S.lipHz += (S.lipHzT - S.lipHz) * S.kLip;
     // ---- the tongue: behind the lips at a struck note, away once the breath is built
-    if (!S.stopped && S.t > S.tHold) S.tauT = 0;
+    tongueAway(S);
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
     // ---- the lips' constants (their resonance moves under a slur + subtle organic human embouchure life)
     if (!wait) S.kick -= S.kick * S.kickK;

@@ -153,7 +153,10 @@ struct Note {
     // the string's place there. The modes across the top come first (nFast), those along it cannot touch
     contact::OneSided hit[NHIT];
     float shape[NHIT][MAXN], took[NHIT];
-    float* rings() { return nHit == 0 && !hadHit ? shape[0] : nullptr; } // (with nothing to touch, that room holds how long each mode rings: retune)
+    // (with nothing to touch, that room holds what each mode loses a sample: block, retuning. Its rows are MAXN long, a string's
+    // modes up to two of them)
+    bool roomForRings() const { return nHit == 0 && !hadHit; }
+    float& ringOf(int j) { return shape[j / MAXN][j % MAXN]; }
     bool ringsKept, hadHit;
     int nHit, nFast;
     float feedK, swing0;        // how much of the way it goes in one look (0: no such bridge), and the swing at the pluck
@@ -186,10 +189,13 @@ struct Note {
     // a wound string under a thumb: each turn of the winding is a small catch, so the scrape has a pitch, the windings passed in a
     // second. wind is the windings a metre (0 a plain string); windF turns a sample now, windG how loud, as rub is; windA this one's size
     float wind, windF, windTo, windG, windGTo, windPh, windA, windStep;
+    uint32_t catches;           // (the dice for that: the player's, so the same catches come at any block size)
     // a volume pedal: the gain now, where the foot is taking it, how fast, and how it goes on down as the string fades
     float ped, pedTo, pedK, pedUp, pedMost;
     uint32_t foot;              // (its own dice: the string's are thrown for every sample a hand rubs, and how many depends on the host)
+    double restAt;              // (where a guqin's thumb has been, lately: how far it is from there is how long a way it is on)
     double windWas;             // (the pitch a block ago)
+    double asked;               // (and what the hand asked for then: the same again, it has stopped)
     double to;                  // where a slide has got to, as a share of the pluck's pitch
     float hold, holdMul;        // the string's pull on the bridge while the finger held it: the sound is the change from it
     float dcX, dcY, dcA;        // a 10 Hz DC block (the radiation passes no DC; the first samples' sum may hold some)
@@ -346,7 +352,6 @@ bool smooth(int model) {
 // What stops the string, sliding: how loud it rubs (a share of the pluck's loudness, at a metre a second) and what it takes
 // of the ring. Guesses, held to what is known: a polished bar on a string kept still behind it is all but silent, a thumb on
 // silk or a flat-wound string whispers, a finger on round-wound steel is heard. No recording of a long slide was to be had.
-constexpr float WIND_LOUD = .060f;    // (the scrape of a wound string at a metre a second, against the pluck: a guess, kept well under the tone)
 struct Rub { float loud, takes; };
 Rub rubOf(int model) {
     enum { ELECTRIC = 2, BASS = 3, PICKED = 4, GUQIN = 22, DOBRO = 32, PEDAL_STEEL = 33 };
@@ -358,13 +363,17 @@ Rub rubOf(int model) {
     return { .0120f, 3.f };
 }
 
-// The windings a metre of a guqin's string: a silk or steel core wound with flat silk or nylon, coarser on the thicker strings,
-// and the two thinnest nearly plain. (A guess at how many: .7 to 1.2 mm a turn.)
+// A thumb on a guqin's string, going up or down the bare lacquer: a soft, dark rub, not a scratch. It comes in gently, it is heard on
+// a long way over the thick wound strings and hardly at all on an ornament or a rocking, and it is far under the note. In it, very
+// faint, the turns of the winding go by: silk or steel wound with flat silk or nylon, coarser on the thicker strings, the two
+// thinnest nearly plain. (How many turns a metre is a guess, .7 to 1.2 mm a turn; and so is how loud: no guqin's slide was to be had)
+constexpr int GUQIN = 22;
+constexpr float WOUND[6] = { 1, 1, .85f, .7f, .45f, .35f }; // the thickest string first
+constexpr float RUB_LOUD = .030f, TURNS_LOUD = .028f;
 float windingsOf(int model, int string) {
-    constexpr int GUQIN = 22;
-    if (model != GUQIN) return 0;
     constexpr float TURNS[] = { 850, 900, 1000, 1100, 1250, 1400 };
-    return TURNS[std::clamp(string, 0, 5)];
+    static_assert(3.f * TURNS[5] * 1.22f < 8000, "at 16 kHz the quickest thumb over the finest winding folds back"); // (a sine and no more: its octave did)
+    return model == GUQIN ? TURNS[std::clamp(string, 0, 5)] : 0;
 }
 
 // A pedal steel is played with a foot on a volume pedal: the pick is half hidden, the note swells in, and the foot goes on down
@@ -380,7 +389,7 @@ void footDown(Note& n, uint32_t seed) {
     n.pedUp = float(s88m::exp(.33 / n.sr));             // (3 dB a second)
 }
 void footMoves(Note& n) {                               // (slid to another note, the foot eases on or back a little)
-    n.pedTo *= s88m::pow(10.f, 2.5f * footDice(n) / 20);
+    n.pedTo = std::min(n.pedTo * s88m::pow(10.f, 2.5f * footDice(n) / 20), n.pedMost);
     n.pedK = float(1 - s88m::exp(-1 / ((.07 + .06 * footDice(n)) * n.sr)));
 }
 
@@ -711,7 +720,12 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     n.scrG = 3 * n.heard0;
     n.sLpK = float(1 - s88m::exp(-2 * PI * 2500 / c.sr));
     setScrape(n, 1800);
-    n.wind = windingsOf(model, pl.string); n.windWas = 1; n.windA = .7f; n.windStep = 1;
+    n.wind = windingsOf(model, pl.string); n.windWas = n.restAt = 1; n.windA = .7f; n.windStep = 1;
+    n.catches = c.gesture() * 2246822519u | 1u;
+    if (n.wind > 0) { // (a flat pad of skin, not a fingertip's edge)
+        n.rubK = float(1 - s88m::exp(-1 / (.055 * c.sr))); n.sLpK = float(1 - s88m::exp(-2 * PI * 900 / c.sr));
+        setScrape(n, 420);
+    }
     constexpr int PEDAL_STEEL = 33;
     if (model == PEDAL_STEEL) footDown(n, c.gesture());
     if (c.previous>=0 && c.connection>0 && pl.fret>0) {
@@ -835,9 +849,11 @@ void render(Note& n, strings::Modal* port) {
         if (n.windGTo > 0 || n.windG > 1e-6f) {
             n.windG += n.rubK * (n.windGTo - n.windG); n.windF += n.rubK * (n.windTo - n.windF);
             n.windPh += n.windF * n.windStep;
-            if (n.windPh >= 1) { n.windPh -= 1; n.windA = .35f + .65f * std::fabs(dice(n)); n.windStep = 1 + .22f * dice(n); } // (no two turns lie alike)
-            const float turn = 6.2831853f * n.windPh;
-            y += n.scrG * n.windG * n.windA * (s88m::sin(turn) + .35f * s88m::sin(2 * turn));
+            if (n.windPh >= 1) { // (no two turns lie alike)
+                const auto toss = [&n] { n.catches ^= n.catches << 13; n.catches ^= n.catches >> 17; n.catches ^= n.catches << 5; return float(int32_t(n.catches)) * (1.f / 2147483648.f); };
+                n.windPh -= 1; n.windA = .35f + .65f * std::fabs(toss()); n.windStep = 1 + .22f * toss();
+            }
+            y += n.scrG * n.windG * n.windA * s88m::sin(6.2831853f * n.windPh);
         }
         if (n.box)
             for (int m = 0; m < NBOX; ++m) { // (second-order all-pass, transposed direct form II)
@@ -846,7 +862,7 @@ void render(Note& n, strings::Modal* port) {
             }
         if (n.pickup) { const float p = n.pickB0 * y + n.pickA1 * n.pickY1 + n.pickA2 * n.pickY2; n.pickY2 = n.pickY1; n.pickY1 = kind::snap0(p); y = p; }
         if (n.pedK > 0) {
-            if (n.pedTo < n.pedMost) n.pedTo *= n.pedUp;
+            if (n.pedTo < n.pedMost) n.pedTo = std::min(n.pedTo * n.pedUp, n.pedMost);
             n.ped += n.pedK * (n.pedTo - n.ped); y *= n.ped;
         }
         const float hp = y - n.dcX + n.dcA * n.dcY; n.dcX = y; n.dcY = kind::snap0(hp);
@@ -884,7 +900,7 @@ void render(Note& n, strings::Modal* port) {
             if (n.nAns > 0 && k != j) moved(j, k);
             if (j < n.nStr) ++stringsLeft;
             n.zr[k] = n.zr[j]; n.zi[k] = n.zi[j]; n.pr[k] = n.pr[j]; n.pi[k] = n.pi[j]; n.dmp[k] = n.dmp[j]; n.turn[k] = n.turn[j]; n.fed[k] = n.fed[j]; n.top[k] = n.top[j]; n.part[k] = n.part[j];
-            if (n.ringsKept && j < NHIT * MAXN) n.shape[0][k] = n.shape[0][j];
+            if (n.ringsKept && j < NHIT * MAXN) n.ringOf(k) = n.ringOf(j);
             ++k;
         }
         if (n.nHit > 0) {
@@ -982,15 +998,18 @@ void block(kind::Mem m, const kind::Ctl& c) {
     if (n.sliding) {
         const double lag = 1 - s88m::exp(-std::max(c.n, 1) / (.004 * n.sr)), was = n.to;
         n.to = n.fretted ? r : n.to + (r - n.to) * lag;
-        const double semis = 12 * s88m::log2(std::max(n.to, 1e-6)), want = n.key - n.key0;
+        // (what a wheel or a finger bends is on top of the frets: it is the hand's own way that goes in steps. Counted together, a
+        // quarter tone held through a slide was rounded off to a fret, and the slide never came to its end)
+        const double semis = c.way < kind::Ctl::NOT_TOLD ? c.way : 12 * s88m::log2(std::max(n.to, 1e-6)) - (n.key - n.key0);
+        const double left_ = n.fretted ? semis : 12 * s88m::log2(std::max(r, 1e-6)) - (n.key - n.key0);
         // (it is there when the glide is and the hand has caught up with it; a vibrato on top of the glide does not keep it going)
-        if (std::fabs(12 * s88m::log2(std::max(r, 1e-6)) - want) < (n.fretted ? 0.03 : 0.5) && std::fabs(12 * s88m::log2(std::max(r / n.to, 1e-6))) < 0.03) n.sliding = false;
+        if (std::fabs(left_) < (n.fretted ? 0.03 : 0.5) && std::fabs(12 * s88m::log2(std::max(r / n.to, 1e-6))) < 0.03) n.sliding = false;
         else {
-            r = n.fretted ? s88m::pow(2.0, (want + std::round(semis - want)) / 12) : n.to;
+            r = n.fretted ? r * s88m::pow(2.0, (std::round(semis) - semis) / 12) : n.to;
             // the finger rubs along the string as it goes, as loud and as bright as it is fast (m/s), and takes some of the ring
             const double dt = std::max(c.n, 1) / n.sr, speed = std::min(std::fabs(n.to - was) / (n.to * n.to) * n.len0 / dt, 4.0);
             const float left = std::sqrt(std::min(swingOf(n) / n.swing0, 1.f));
-            if (n.scr < .005f) setScrape(n, 700 + 500 * std::min(speed, 2.0));
+            if (n.scr < .005f && !(n.wind > 0)) setScrape(n, 700 + 500 * std::min(speed, 2.0));
             n.rubTo = n.rubs * float(std::min(speed, 1.5)) * left;
             if (speed > .02) for (int j = 0; j < n.nStr; ++j) {
                 const float g = float(1 - std::min(.1, dt * n.drags * std::sqrt(n.turn[j] * n.sr / (2 * PI) / 1000)));
@@ -999,16 +1018,21 @@ void block(kind::Mem m, const kind::Ctl& c) {
         }
     }
     r = std::clamp(r, 0.25, 4.0);
-    if (n.wind > 0 && n.fretted == false) { // the thumb over the windings: as fast as it goes, and silent when it stops
-        const double speed = std::min(std::fabs(r - n.windWas) / (r * r) * n.len0 * n.sr / std::max(c.n, 1), 3.0);
+    if (n.wind > 0) { // the thumb over the windings, silent when it stops
+        const double dt = std::max(c.n, 1) / n.sr, speed = std::min(std::fabs(r - n.windWas) / (r * r) * n.len0 / dt, 3.0);
         n.windWas = r;
-        if (speed > .02) {
-            const float left = std::min(swingOf(n) / n.swing0, 1.f), quick = float(std::min(speed, 1.5));
-            n.windTo = float(speed * n.wind / n.sr); n.windGTo = WIND_LOUD * quick * s88m::pow(quick, .2f) * s88m::pow(left, .6f);
-        }
+        n.restAt += (r - n.restAt) * (1 - s88m::exp(-dt / .25));
+        const float x = std::clamp((float(12 * std::fabs(s88m::log2(r / n.restAt))) - .45f) / 1.1f, 0.f, 1.f), long_ = x * x * (3 - 2 * x);
+        const float on = WOUND[std::clamp(n.string, 0, 5)] * long_ * std::sqrt(float(std::min(speed, 1.2))) * std::sqrt(std::min(swingOf(n) / n.swing0, 1.f));
+        n.rubTo = RUB_LOUD * on;
+        if (on > 0 && n.scr < .005f) setScrape(n, 420);
+        n.windTo = float(speed * n.wind / n.sr);
+        n.windGTo = TURNS_LOUD * on / float(1 + s88m::pow(speed * n.wind / 1100, 2.)); // (a quick thumb blurs them)
     }
-    // (under four tenths of a cent it can wait for the next: a hand that rocks moves the string a hundredth of a semitone a block)
-    if (!(std::fabs(r - n.bend) > (n.fretted ? 1e-7 : 2.3e-4) * r)) return;
+    // (under four tenths of a cent it can wait for the next: a hand that rocks moves the string a hundredth of a semitone a block.
+    // Once the hand is still there is no next, and the string is put where the hand is)
+    const bool still = r == n.asked; n.asked = r;
+    if (!(std::fabs(r - n.bend) > (n.fretted || still ? 1e-7 : 2.3e-4) * r)) return;
     // a fret passed in a slide: the string lands on it (a little lost, a little kicked: each fret is heard)
     if (n.sliding && n.fretted && std::fabs(r / n.bend - 1) > 0.02) {
         for (int j = 0; j < n.nStr; ++j) { const float g = 0.96f - 0.05f * std::fabs(dice(n)); n.zr[j] *= g; n.zi[j] *= g; }
@@ -1018,9 +1042,12 @@ void block(kind::Mem m, const kind::Ctl& c) {
     const double step = r / n.bend - 1;
     // Each turn is rounded, and a slide is hundreds of them: how long a mode rings drifted, 5 dB in a second at 96 kHz. So what
     // each loses a sample is put by before the first turn, and every turn is brought back to it
-    float* rings = n.nStr <= NHIT * MAXN ? n.rings() : nullptr;
+    // (the string's own loss is what is kept. A finger that has landed since takes its share on top: left out, a string let go
+    // half way through a slide was given its ring back and sang on through the rest)
+    const bool rings = n.nStr <= NHIT * MAXN && n.roomForRings();
+    const double landed = double(n.landDone) * n.landDone;
     if (rings && !n.ringsKept) {
-        for (int j = 0; j < n.nStr; ++j) rings[j] = float(1 - std::sqrt(double(n.pr[j]) * n.pr[j] + double(n.pi[j]) * n.pi[j]));
+        for (int j = 0; j < n.nStr; ++j) n.ringOf(j) = float(1 - std::sqrt(double(n.pr[j]) * n.pr[j] + double(n.pi[j]) * n.pi[j]) * s88m::exp(n.dmp[j] * landed));
         n.ringsKept = true;
     }
     for (int j = 0; j < n.nStr; ++j) {
@@ -1034,7 +1061,10 @@ void block(kind::Mem m, const kind::Ctl& c) {
             const double a = s88m::atan2(pi, pr) * (1 + step), size = std::sqrt(pr * pr + pi * pi);
             x = size * s88m::cos(a); y = size * s88m::sin(a);
         }
-        if (rings) { const double is = x * x + y * y, be = (1 - double(rings[j])) * (1 - double(rings[j])), g = is > 0 ? 1 + .5 * (be / is - 1) : 1; x *= g; y *= g; }
+        if (rings) {
+            const double size = (1 - double(n.ringOf(j))) * (landed > 0 ? s88m::exp(-double(n.dmp[j]) * landed) : 1.), is = x * x + y * y;
+            const double g = is > 0 ? 1 + .5 * (size * size / is - 1) : 1; x *= g; y *= g;
+        }
         n.pr[j] = float(x); n.pi[j] = float(y);
         n.turn[j] *= float(1 + step);
     }
@@ -1114,6 +1144,7 @@ void inherit(float* mem, float* was, float* live) {
 }
 
 // (for the tests and the fit: where the last note was played)
+float footAsked(const float* mem) { const Note& n = *reinterpret_cast<const Note*>(mem); return n.pedMost > 0 ? n.pedTo / n.pedMost : 0; }
 void lastPlace(const float* mem, int& string, int& fret) { const Note& n = *reinterpret_cast<const Note*>(mem); string = n.string; fret = n.fret; }
 
 } // namespace guitar

@@ -6,8 +6,8 @@
 //             because all that moves is the pressure.
 //   a BELLOWS goes out and in, one for the whole instrument, and turns where it can.
 //
-// Everything is a function of the song's seed, the track, the note's place since PLAY and the seconds since something began. So a
-// song is played the same each time, and an export is the performance that was heard. PLAYER is how much of it there is; at 0 none
+// Everything is a function of the song's seed, the track, the note's place in the song and the seconds since it began. So a song is
+// played the same each time and from any bar, and an export is the performance that was heard. PLAYER is how much of it there is; at 0 none
 // of this is reached. The spreads (Ways) were read off recordings with tools/listen/spread.py.
 #pragma once
 #include "BowPlayer.h"
@@ -42,36 +42,40 @@ struct Stroke {
 struct Stroke;
 inline float pushAt(const Stroke& s, float t);
 
-// The arm, kept by the track from stroke to stroke.
+// The arm. How it drifts and what each stroke is are read off the note's place in the song, so nothing here is counted: playing
+// from bar nine, or round a loop, gives the strokes that playing from the top does. It keeps only what a hand feels: the last
+// stroke, and which strings still move. A new take, or a jump, starts it afresh.
 struct Arm {
-    float lean[3] = {};         // where it has drifted to
-    Stroke last;
-    uint32_t strokes = 0;       // so far. A chord is one, in whatever order its notes come
-    Stroke sounding;            // the note a slur would leave
-    uint64_t since = 0;
-    float bellows = 0;          // how far the bellows have travelled, in their own lengths
+    Stroke last, sounding;      // the stroke under way, and the note a slur would leave
+    uint64_t since = 0;         // when that one began
+    uint32_t live = 0;          // (notes with no place in a song, played by hand: how many)
     uint64_t struck[128] = {};  // when each key was last struck (sample + 1)
 
     static constexpr float QUICK = .34f; // strokes nearer than this are one going and coming
-    // gap: seconds since the last stroke began; chord: another note of the same stroke
-    Stroke stroke(uint32_t seed, int key, uint64_t now, double sr, float gap, bool fresh, bool chord, float length) {
-        if (!chord) ++strokes;
-        Dice arm(seed ^ strokes * 0x9E3779B9u), d(seed ^ strokes * 0x9E3779B9u ^ (uint32_t(key) + 1) * 0x85EBCA6Bu);
-        Stroke s;
+    // gap: seconds since the last stroke began; chord: another note of the same stroke; rate: sixteenths a second
+    Stroke stroke(uint32_t seed, double at, int key, uint64_t now, double sr, float gap, bool chord, float length, float rate) {
+        using bow::restless;
+        const bool written = at >= 0;
+        if (!chord) ++live;
+        const double x = written ? at : double(live);
+        const uint32_t here = seed ^ (uint32_t(std::llround(x * 96)) + (written ? 1u : 0x40000001u)) * 0x9E3779B9u;
+        Dice d(here ^ (uint32_t(key) + 1) * 0x85EBCA6Bu);
         if (!chord) {
-            for (float& x : lean) { if (fresh) x *= .4f; x += -.25f * x + .45f * arm.throw_(); }
-            const float a = arm.throw_(), b = arm.throw_(), c = arm.throw_();
-            last.force = lean[0] + .6f * a;
-            last.hard = .45f * last.force + .9f * (lean[1] + .6f * b);
-            last.place = lean[2] + .6f * c;
-            last.weak = !fresh && gap < QUICK && !last.weak;
+            Dice all(here);
+            const float a = all.throw_(), b = all.throw_(), c = all.throw_();
+            last.force = .9f * restless(seed ^ 0x11u, .17 * x) + .6f * a;
+            last.hard = .45f * last.force + .9f * (.9f * restless(seed ^ 0x22u, .13 * x) + .6f * b);
+            last.place = .9f * restless(seed ^ 0x33u, .11 * x) + .6f * c;
+            // going on the beat, coming back off it, whatever the pace of the run
+            const float step = gap * rate, pace = step < .8f ? .5f : step < 1.6f ? 1.f : step < 2.6f ? 2.f : 3.f;
+            last.weak = gap < QUICK && (written ? (std::llround(std::fmod(x, 48.) / double(pace)) & 1) != 0 : !last.weak);
         }
-        s = last; // (each finger is a little its own)
+        Stroke s = last; // (each finger is a little its own)
         s.force += .45f * d.throw_(); s.hard += .4f * d.throw_(); s.place += .4f * d.throw_();
         s.late = chord ? .15f + .85f * d.uni() : 0.f;
-        s.on = true; s.dice = d.s; s.length = length; s.wet = 0;
+        s.on = true; s.dice = d.s; s.length = length; s.wet = 0; s.carry = 0;
         uint64_t& was = struck[size_t(key & 127)];
-        if (was && now + 1 > was) { const float since = float(double(now + 1 - was) / sr); s.wet = 1 / (1 + 9 * since * since); }
+        if (was && now + 1 > was) { const float ago = float(double(now + 1 - was) / sr); s.wet = 1 / (1 + 9 * ago * ago); }
         was = now + 1;
         return s;
     }
@@ -122,16 +126,17 @@ inline float shake(const Stroke& s, float t, float cents, float rate) {
 // The bellows: pressure in dB, `at` bellows-lengths along. They turn about once a length, not to the clock, and as they turn the
 // air is gone for a moment.
 struct Bellows { float push = 0; bool in = false; };
-inline float turning(long k, uint32_t seed) { return float(k) + .32f * bow::restless(seed, double(k)); }
-inline Bellows bellows(uint32_t seed, float at, float length) {
-    const float x = at + 1;
-    long k = long(x) - 1;
+inline double turning(long k, uint32_t seed) { return double(k) + .11 * bow::restless(seed, double(k)); }
+inline Bellows bellows(uint32_t seed, double at, float length) {
+    const double x = std::max(0., at) + 1;
+    long k = std::max(1l, long(x) - 1); // (it stands ready at the song's start: the first way goes on from there)
     while (turning(k + 1, seed) <= x) ++k;
-    const float a = turning(k, seed), b = turning(k + 1, seed), u = (x - a) / (b - a);
-    const float edge = std::min(k <= 1 ? 9.f : x - a, b - x) * length; // seconds to the nearest turn (none before the first)
+    const double a = k == 1 ? .9 : turning(k, seed), b = turning(k + 1, seed);
+    const float u = float((x - a) / (b - a));
+    const float edge = float(std::min(k <= 1 ? 9. : x - a, b - x)) * length; // seconds to the nearest turn (none before the first)
     Bellows h;
     h.in = k & 1;
-    h.push = 1.7f * (1 - 2.2f * (u - .4f) * (u - .4f)) - .9f + .8f * bow::restless(seed ^ 0x77u, 2.3 * double(x)) + (h.in ? -.35f : .35f);
+    h.push = 1.7f * (1 - 2.2f * (u - .4f) * (u - .4f)) - .9f + .8f * bow::restless(seed ^ 0x77u, 2.3 * x) + (h.in ? -.35f : .35f);
     const float dip = std::clamp(1 - edge / .07f, 0.f, 1.f);
     h.push -= 9.f * dip * dip * (3 - 2 * dip);
     return h;
