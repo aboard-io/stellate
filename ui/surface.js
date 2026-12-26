@@ -201,6 +201,7 @@ function song(region) {
     box.replaceChildren(...g.arrange(box));
     surface().scrollLeft = g.U.from * g.barWide(box);
     g.holdName(surface());
+    wholeRows(surface());
   };
   const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
   box.addEventListener('scroll', e => {
@@ -510,8 +511,20 @@ function besides() {
 /** the sizes that a hand gave the browser and the dock, as their grips have them */
 for (const e of ['pointerup', 'keyup']) addEventListener(e, v => {
   const grip = v.target.closest?.('.za-grip');
-  if (grip) setTimeout(() => { if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); }, 80);
+  if (grip) setTimeout(() => { if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); if (grip.grip.region === 'work') wholeRows($('#daw [data-in=main] .surface')); }, 80);
 }, true);
+/** the dock begins where a row of the song ends, so that its edge cuts no track in two: the end that is nearest to where a hand put it */
+function wholeRows(surface) {
+  const grip = /** @type {any} */ ($('.za-grip.tall'))?.grip, bar = $('#daw [data-in=bar]'), head = $('#daw [data-in=dock]');
+  if (!app || !surface || app.shell.effective !== 'stellate/studio:classic' || g.U.shut || !bar || !head || $('.za-grip.tall:active')) return;
+  const type = grip?.type || 1, all = innerHeight - bar.offsetHeight - head.offsetHeight, asked = (keptView.sizes?.work ?? 372) * type, room = all - asked;
+  const top = surface.getBoundingClientRect().top, ends = [...surface.querySelectorAll('.arr .head')].map(e => e.getBoundingClientRect().bottom - top + surface.scrollTop), may = ends.filter(e => all - e <= innerHeight * 0.48);
+  // (a song that ends above it has nothing to cut, and the shells give a part 48 of the window's 100 at most)
+  if (!may.length || ends.at(-1) <= room) return;
+  const end = may.reduce((a, b) => Math.abs(b - room) < Math.abs(a - room) ? b : a), px = Math.round((all - end) / type);
+  if (px < 160 || Math.abs(px - (grip?.px ?? asked / type)) < 1) return;
+  requestAnimationFrame(() => { if (app.shell.effective === 'stellate/studio:classic') app.run('shell.size', { shell: 'stellate/studio:classic', region: 'work', px }); });
+}
 function putSizes() {
   for (const name of ['classic', 'tall']) for (const [region, px] of Object.entries(keptView.sizes || {})) {
     if (region === 'side' || name === 'classic') app.run('shell.size', { shell: 'stellate/studio:' + name, region, px });
