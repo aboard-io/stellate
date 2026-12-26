@@ -2079,7 +2079,7 @@ Song songFromJson(const Json& j0) {
     s.name = j["name"].str("SONG");
     if (j["micro"].isArray()) for (const Json& m : j["micro"].items()) { if (s.micro.size() < 256) { s.micro.emplace_back(); s.notes.emplace_back(); s.waves.emplace_back(); s.waveSet.emplace_back(); s.waveGain.emplace_back(); s.waveJuice.emplace_back(); readDesign(s, s.micro.size() - 1, m); } }
     s.bpm = std::clamp(j["bpm"].num(120), 20.0, 300.0);
-    s.swing = std::clamp(j["swing"].num(50), 0.0, 100.0);
+    s.swing = std::clamp(j["swing"].num(50), 50.0, 75.0);
     s.swingDiv = j["swingDiv"].integer(16) == 8 ? 8 : 16;
     s.key = ((j["key"].integer(0) % 12) + 12) % 12;
     s.scale = j["scale"].str("MAJOR");

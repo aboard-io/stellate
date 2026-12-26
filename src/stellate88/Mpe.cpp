@@ -399,7 +399,7 @@ void Engine::keyExpr(int t, int note, int dim, float v) {
 void Engine::recordExpr(int t, int note, int dim, float v, bool first) {
     TrackRt& rt = trk[size_t(t)];
     if (!rt.recHeld[note] || cur == nullptr) return;
-    const double at = first ? 0 : (pos16 - rt.origin) / DIV_STEPS[cur->song.tracks[size_t(t)].div] - rt.recAt[note];
+    const double at = first ? 0 : (pos16 - rt.recHeard[note]) / DIV_STEPS[cur->song.tracks[size_t(t)].div]; // (a curve runs by the clock from the note's start, exprStep, whatever the swing)
     float& last = rt.recX[note][dim];
     if (at < 0 || at > double(NoteExpr::maxT) || (!first && std::fabs(v - last) < (dim == XD_BEND ? 0.01f : 1.f))) return;
     if (records.room() < 1024) return; // (a gesture never takes the place of a note-off)

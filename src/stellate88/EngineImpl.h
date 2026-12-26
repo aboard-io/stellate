@@ -341,7 +341,7 @@ struct Engine::TrackRt : LiveRt {
     int rr[maxPads][numOps] = {};
     // notes being recorded
     bool recHeld[128] = {};
-    double recAt[128] = {};
+    double recAt[128] = {}, recHeard[128] = {}; // (where it was written, in steps; where it was played, in sixteenths)
     int recS[128] = {}, recPat[128] = {}, recN[128] = {};
     // the voices' memory across notes: the last pitch (poly glide) and accents in a row (the acid line's sweep)
     double lastPitch = -1;

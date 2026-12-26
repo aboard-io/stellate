@@ -849,6 +849,18 @@ void Engine::makeRoom(int t, int need, int keep) {
 
 void Engine::owned(Voice& v, const Stroke& s) { v.own = s.own; v.from = s.from; v.upVel = s.upVel; v.written = s.written; v.left = false; }
 
+bool Engine::struckOver(const Due& e) const {
+    if (e.own == HAND || shared(e.t) || e.t < 0) return false; // (two tracks on one instrument: Hands.cpp keeps the count)
+    if (outStroke[e.t][e.note] == e.own) return false; // (MIDI out's key; only drums have another, and no ends)
+    for (int i = 0; i < numVoices; ++i) {
+        const Voice& v = voices[size_t((e.layer < 0 ? 0 : numTracks * numVoices) + e.t * numVoices + i)];
+        if (!v.on || !v.held) continue;
+        if (v.own == e.own || std::find(v.stackOwn, v.stackOwn + v.nstack, e.own) != v.stackOwn + v.nstack) return false;
+        if (v.drv.nchord > 1 && std::find(v.drv.chordOwn, v.drv.chordOwn + v.drv.nchord, e.own) != v.drv.chordOwn + v.drv.nchord) return false;
+    }
+    return true;
+}
+
 // A player's looseness (or a consonant sung early) can bring a stroke in before the end of the one before it on that key. One
 // key is one string, so that one is let go now, and its own end, when it comes, finds nothing. Only the same track's written
 // notes, and only one written earlier: two written at one place are one stroke of two, and each ends when it is told

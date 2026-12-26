@@ -49,7 +49,7 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
     case MIX_DITHER: S.mix.dither = x != 0.f ? 1 : 0; break;
     case MIX_MASTER: S.master = clampf(x, 0.f, 127.f); break;
     case MIX_BPM: S.bpm = clampf(x, 20.f, 300.f); break;
-    case MIX_SWING: S.swing = clampf(x, 0.f, 100.f); break;
+    case MIX_SWING: S.swing = clampf(x, 50.f, 75.f); break;
     case MIX_TRK_LEVEL:
         if (b >= 0 && b < numTracks) { S.tracks[size_t(b)].level = clampf(x, 0.f, 200.f); S.tracks[size_t(b)].baseLevel = S.tracks[size_t(b)].level; }
         break;
@@ -1980,7 +1980,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             bool now = pend[i].pos < p1;
             if (warpOn) {
                 now = pend[i].pos < p1 + 0.05;
-                if (now) { off = warpFrame(pend[i].pos) - ((pend[i].type & 7) == ev::OFF ? 2 : 0); now = off < n; }
+                if (now) { off = warpFrame(pend[i].pos); if ((pend[i].type & 7) == ev::OFF) off = std::max(off - 2, warpFrame(pend[i].from) + 1); now = off < n; }
             } else off = int(std::floor((pend[i].pos - p0) * sps));
             if (now) {
                 const Pending& e = pend[i];
@@ -1999,6 +1999,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;
     for (;;) {
+        while (di < nd && (due[di].type & 7) == ev::OFF && struckOver(due[di])) ++di; // (nothing happens there: the span is not cut for it)
         const int nextDue = di < nd ? due[di].off : n;
         const int nextMidi = mj < numMidi ? std::clamp(midi[mj].offset - outBase0, 0, n - 1) : n;
         const int nextFf = fi < nFf ? std::clamp(ffMidiBuf[size_t(fi)].offset, 0, n - 1) : n;

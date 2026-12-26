@@ -118,6 +118,101 @@ int main() {
         check(on.size() > k && std::fabs(double(on[k].at - on[0].at) - x[3] * 0.125 * SR) <= 1, "swing " + say(x[0]) + " on " + say(x[1]) + ": the second of a pair is " + say(x[3] / (2 * x[2]) * 100) + "% through it");
         check(on.size() > 4 && std::fabs(double(on[4].at - on[0].at) - 0.5 * SR) <= 1, "and the next beat is where it was");
     }
+    // one track's notes, as they leave on MIDI: when each key goes down and comes up, in sixteenths
+    const auto n4 = [](double s, int n, double l, int o = 0) { return "{\"s\":" + say(s) + ",\"n\":" + std::to_string(n) + ",\"l\":" + say(l) + ",\"o\":" + std::to_string(o) + ",\"v\":100,\"p\":100}"; };
+    const auto lone = [&](const std::string& notes, const std::string& more, double swing, int swingDiv, int len, double bpm = 120, const std::string& tempo = "") {
+        return "{\"v\":4,\"name\":\"C\",\"bpm\":" + say(bpm) + ",\"swing\":" + say(swing) + ",\"swingDiv\":" + std::to_string(swingDiv) + ",\"key\":0,\"scale\":\"MINOR\",\"master\":80," + tempo + "\"tracks\":["
+               "{\"name\":\"LEAD\",\"level\":100,\"pan\":0,\"follow\":\"OFF\",\"midiPort\":1,\"midiOutCh\":1," + more + "\"patch\":" + tone + ",\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(len) + ",\"notes\":[" + notes + "]}]}],"
+               "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],"
+               "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0,\"dither\":0}}";
+    };
+    struct Heard { int key; double on, off; };
+    const auto heard = [](const std::string& text, double beats, const std::vector<int>& sizes, double bpm = 120) {
+        Rig r(text);
+        r.play();
+        r.run(long(beats * 60 / bpm * SR), sizes);
+        std::vector<Heard> out;
+        const double sixteenth = 15 / bpm * SR;
+        for (const Ev& x : r.got) {
+            const int what = x.b0 & 0xF0;
+            if (what == 0x90) out.push_back({ x.b1, double(x.at) / sixteenth, -1 });
+            else if (what == 0x80) for (size_t i = out.size(); i-- > 0;) if (out[i].key == x.b1 && out[i].off < 0) { out[i].off = double(x.at) / sixteenth; break; }
+        }
+        return out;
+    };
+    const auto near = [](double a, double b) { return std::fabs(a - b) < 0.002; };
+    // ---------------------------------------------------------------- one rule for a note's start, its end and the lanes
+    {
+        // (thirty-seconds over swung eighths: 4 is the late eighth, 5 half way from it to the beat)
+        const auto h = heard(lone(n4(4, 60, 1) + "," + n4(5, 62, 1) + "," + n4(6, 64, 1), "\"div\":2,", 66, 8, 32), 1, { 128 });
+        check(h.size() == 3 && h[0].key == 60 && near(h[0].on, 2.64) && near(h[1].on, 2.98) && near(h[2].on, 3.32), "swing keeps thirty-seconds in their order");
+        check(h.size() == 3 && near(h[0].off, h[1].on) && near(h[1].off, h[2].on), "each lasts until the next");
+        std::string triplets;
+        for (int s = 0; s < 12; ++s) triplets += (s ? "," : "") + n4(s, 48 + s, 1);
+        bool straight = true;
+        const auto t = heard(lone(triplets, "\"div\":3,", 66, 8, 12), 3.9, { 128 });
+        for (size_t i = 0; i + 1 < t.size(); ++i) straight = straight && near(t[i].on, double(i) * 4 / 3) && near(t[i].off, double(i + 1) * 4 / 3);
+        check(t.size() == 12 && straight, "triplets start and end where they are written");
+        const auto s = heard(lone(n4(0, 60, 1) + "," + n4(1, 62, 1) + "," + n4(2, 64, 1), "\"shuffle\":60,", 50, 16, 16), 1, { 128 });
+        check(s.size() == 3 && near(s[1].on, 1.3) && near(s[0].off, 1.3) && near(s[1].off, 2), "a track's shuffle moves an end as it moves a start");
+        // the lanes take their steps in order, however far the swing
+        Rig r(lone(n4(0, 60, 1), "\"div\":2,", 75, 8, 32));
+        r.play();
+        int last = -1; bool order = true;
+        for (int b = 0; b < 700; ++b) { r.run(128, { 128 }); const int now = r.e().status().playStep[0]; if (now != last) { order = order && now == (last + 1) % 32; last = now; } }
+        check(order && last > 0, "and so do the steps themselves");
+    }
+    // ---------------------------------------------------------------- however far the swing, no note ends before it starts
+    {
+        bool ends = true, any = true;
+        for (const double swing : { 0.0, 50.0, 60.0, 75.0, 100.0 }) for (const int div : { 8, 16 }) for (const std::string& curve : { std::string(), RIT }) for (const double len : { 1.0, 0.01 }) {
+            std::string all;
+            for (int s = 0; s < 16; ++s) all += (s ? "," : "") + n4(s, 48 + s, len);
+            const auto h = heard(lone(all, "", swing, div, 16, 120, curve), 14, { 64, 1000 });
+            any = any && h.size() > 40;
+            for (const Heard& x : h) if (x.on < 50) ends = ends && x.off > x.on;
+        }
+        check(any && ends, "at every swing, on a curve or off it");
+    }
+    // ---------------------------------------------------------------- strokes of one key, a start and an end in one block
+    for (const char* mode : { "\"mode\":0,", "\"mode\":1," }) {
+        std::string strokes;
+        for (int s = 0; s < 32; s += 2) strokes += (s ? "," : "") + n4(s, 60, 1.1) + "," + n4(s + 1, 60, s == 30 ? 0.5 : 1.1);
+        Rig r(lone(strokes, std::string("\"div\":2,") + mode, 50, 16, 32));
+        r.play();
+        r.run(long(3.99 * 0.5 * SR), { 1024 });
+        bool turns = true; // (down, up, down, up: and up only as it goes down again, but for the last)
+        size_t k = 0; long up = -1;
+        for (const Ev& x : r.got) if ((x.b0 & 0xE0) == 0x80) { const bool down = (x.b0 & 0xF0) == 0x90; turns = turns && down == (k % 2 == 0) && (!down || k == 0 || x.at == up); if (!down) up = x.at; ++k; }
+        check(k == 64 && turns, std::string("a key struck over leaves on MIDI as one stroke after another, ") + (mode[7] == '0' ? "POLY" : "MONO") + " (" + std::to_string(k) + ")");
+    }
+    // ---------------------------------------------------------------- a note played with the swing is written on the step it plays
+    {
+        const auto taken = [&](double swing, int div, const std::string& more, double at, double off, int quant) {
+            Rig r(lone("", more, swing, div, 16));
+            r.st.setTransport(0, 1, 0, quant);
+            r.st.command({ Command::Play });
+            MidiEvent down, up;
+            down.status = 0x90; down.d1 = 60; down.d2 = 100; up.status = 0x80; up.d1 = 60; up.d2 = 64;
+            const long a = long(at * 0.125 * SR), b = long(off * 0.125 * SR);
+            for (long f = 0; f < b + 512; f += 256) {
+                std::vector<MidiEvent> m;
+                if (a >= f && a < f + 256) { down.offset = int(a - f); m.push_back(down); }
+                if (b >= f && b < f + 256) { up.offset = int(b - f); m.push_back(up); }
+                r.e().process(r.L.data(), r.R.data(), nullptr, 256, m.data(), int(m.size()));
+            }
+            RecordEvent e, on, end;
+            while (r.e().popRecord(e)) if (e.dim < 0 && e.prog < 0) (e.on ? on : end) = e;
+            return std::array<int, 3> { on.s, on.o, end.l };
+        };
+        const auto is = [&](std::array<int, 3> got, std::array<int, 3> want, const std::string& what) { check(got == want, what + " (step " + std::to_string(got[0]) + ", off by " + std::to_string(got[1]) + ", " + std::to_string(got[2]) + " long)"); };
+        is(taken(66, 8, "", 2.64, 4, 100), { 2, 0, 2 }, "on the late eighth: step 2, and it lasts to the beat");
+        is(taken(66, 8, "", 2.64, 4, 0), { 2, 0, 2 }, "so it is with nothing pulled to the grid");
+        is(taken(75, 16, "", 5.5, 6, 100), { 5, 0, 1 }, "on the late sixteenth");
+        is(taken(50, 16, "\"shuffle\":60,", 3.3, 4, 0), { 3, 0, 1 }, "with a track's shuffle");
+        is(taken(50, 16, "\"groove\":40,", 4.2, 6.2, 0), { 4, 0, 2 }, "and on a track that plays late");
+        is(taken(50, 16, "", 4.25, 6.25, 0), { 4, 25, 2 }, "with no swing, as it was played");
+    }
     // ---------------------------------------------------------------- two points at one bar are a step, in their order
     {
         bool ok = true;
@@ -132,6 +227,8 @@ int main() {
         check(soloPlucked(p) == 0, "two courses of one guitar are its strings");
         p.ops[1].wave = p.ops[0].wave + 1;
         check(soloPlucked(p) == -1, "two different guitars are not");
+        for (auto& o : p.ops) { o.type = OP_GUITAR; o.wave = p.ops[0].wave; }
+        check(soloPlucked(p) == -1, "nor a stack of guitars");
     }
     // ---------------------------------------------------------------- the notes: on the integral, whatever the blocks
     const long pass = std::lround(secondsTo(64) * SR);

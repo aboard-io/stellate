@@ -533,8 +533,10 @@ private:
     void ownPedals(int t);
     void sharePedals(int t);
     int press(int t, int note, int vel, int flags, int snd, int u, int ut, int lead);
+    struct Due;
     // (own: only that stroke's voice, or any on the key; left: and those whose own key is up already; posted: only a key pressed by post)
     void lift(int t, int note, int rvel, uint32_t own = ANYONE, bool left = false, bool posted = false);
+    bool struckOver(const Due& off) const; // an end whose stroke is over already
     void retire(int t, int lay, int note); // a key struck again by the sequence: the stroke before it is let go
     void postOn(int t, int note, int vel);   // a key pressed by another track's POST OFFICE (PostOffice.h), and let go
     void postOff(int t, int note);
@@ -724,9 +726,12 @@ private:
     void relocate(double pos16);
     double stepPos(int t, long k) const;
     double swung(double at) const; // a place in sixteenths, with the song's swing
+    bool even(const Track& tr) const; // nothing sways it
+    double swayed(const Track& tr, double at) const;
+    double place(const Track& tr, double at) const;
+    double writtenAt(int t, double pos) const;
     bool patternFor(int t, long k, int& pat, int& local) const;
     void schedule(double pos, uint8_t type, int t, int note, int vel, int flags = 0);
-    struct Due;
     void renderSpan(int i0, int i1);
     // ---- Free-Form linear tracks (Audio & MIDI) running simultaneously alongside session tracks
     FreeFormEngine freeForm;
@@ -836,7 +841,7 @@ private:
     // pat: a STEP's pattern; an ON's sound + 1 (0: the track's). u, ut, lead: a sung note's syllable, the track whose
     // words it is in, its consonants' lead (NoteEv). chord: a STEP's (root | tones << 4)
     // layer: an ON or OFF for a MANGLE operator's layer (-1 the track's own)
-    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; int32_t before = 0; double from = 0; uint32_t own = 0; uint8_t upVel = 64; }; // (len: a STEP's length, in sixteenths; own, from, upVel: an ON's or an OFF's Stroke)
+    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; int32_t before = 0; double from = 0; uint32_t own = 0; uint8_t upVel = 64; }; // (len: a STEP's length, in sixteenths; own, from, upVel: an ON's Stroke; an OFF's own, and where its ON is)
     static constexpr int maxPending = 4096;
     Pending pend[maxPending];
     int numPending = 0;

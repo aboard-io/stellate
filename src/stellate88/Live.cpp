@@ -249,7 +249,7 @@ int Engine::liveNoteOn(int t, int n, int vel) {
     TrackRt& rt = trk[size_t(t)];
     const Track& tr = cur->song.tracks[size_t(t)];
     const Pattern& p = tr.patterns[size_t(std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1))];
-    const double raw = (pos16 - rt.origin) / DIV_STEPS[tr.div], q = quant / 100.0;
+    const double raw = writtenAt(t, pos16) / DIV_STEPS[tr.div], q = quant / 100.0; // (as it would be written, to be heard here)
     const double near = std::round(raw), at = raw + (near - raw) * q;
     const int s = rtmod(long(std::round(at)), p.loopSteps(tr.padOf(n)));
     const int off = int(std::lround((at - std::round(at)) * 100));
@@ -259,6 +259,7 @@ int Engine::liveNoteOn(int t, int n, int vel) {
     records.push(e);
     rt.recHeld[n] = true;
     rt.recAt[n] = raw;
+    rt.recHeard[n] = pos16;
     rt.recS[n] = s;
     rt.recPat[n] = rt.cur;
     rt.recN[n] = nn;
@@ -277,7 +278,7 @@ void Engine::recordOff(int t, int n, int rvel) {
     rt.recHeld[n] = false;
     const Track& tr = cur->song.tracks[size_t(t)];
     const int pat = std::clamp(rt.recPat[n], 0, int(tr.patterns.size()) - 1);
-    const double now = (pos16 - rt.origin) / DIV_STEPS[tr.div];
+    const double now = writtenAt(t, pos16) / DIV_STEPS[tr.div];
     RecordEvent e;
     e.on = false; e.t = t; e.pat = pat; e.s = rt.recS[n]; e.n = rt.recN[n];
     e.l = std::clamp(int(std::lround(now - rt.recAt[n])), 1, tr.patterns[size_t(pat)].len);
