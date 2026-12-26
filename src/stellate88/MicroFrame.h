@@ -84,7 +84,9 @@ inline const std::vector<int>& convolverSizes() { static const std::vector<int> 
 inline const std::vector<int>& convolverUntil() { static const std::vector<int> u { 1024, 8192, 1 << 30 }; return u; }
 // what the insert's takes, for an impulse of so many samples (Reckon.h); piece: the largest of it
 size_t insertConvolverBytes(long samples, int irChannels, int channels, size_t& piece);
-class Convolver {
+// Store: what it keeps the impulse's spectra and the sound's in. A program's CONV keeps doubles, as the core (micro-frame.js) does;
+// the CONVOLVER insert keeps floats, half the memory, and is 140 dB or more under that (tests/s88micro.cpp). The sums are doubles in both
+template <class Store> class ConvolverOf {
 public:
     // sizes: the partitions (each a power of two, at least 64; the first covers from 64), up to where the next begins
     void build(const std::vector<std::vector<float>>& ir, int channels, const std::vector<int>& sizes, const std::vector<int>& until);
@@ -99,9 +101,9 @@ private:
     struct Level {
         int P = 0, O = 0, K = 0; // the partition, where it starts in the impulse, how many
         Fft fft;
-        std::vector<double> H;   // [ir channel][k][bin][2]
-        std::vector<double> X;   // [channel][k][bin][2]: the input's spectra, newest at slot `at`
-        std::vector<double> in;  // [channel][2P]: the last two blocks
+        std::vector<Store> H;   // [ir channel][k][bin][2]
+        std::vector<Store> X;   // [channel][k][bin][2]: the input's spectra, newest at slot `at`
+        std::vector<Store> in;  // [channel][2P]: the last two blocks
         std::vector<double> wr, wi, ar, ai, br, bi; // scratch
         std::vector<double> gain; // [k]
         int at = 0, fill = 0;
@@ -109,10 +111,14 @@ private:
     std::vector<Level> lv;
     std::vector<double> head;    // [ir channel][CONV_HEAD]
     std::vector<double> hist;    // [channel][2 x CONV_HEAD]: the input, written twice (a window without wrapping)
-    std::vector<double> ring;    // [channel][R]: what the partitions add, read as time reaches it
+    std::vector<Store> ring;    // [channel][R]: what the partitions add, read as time reaches it
     int ch = 2, irCh = 1, R = 0, hp = 0, len = 0;
     long t = 0;
 };
+using Convolver = ConvolverOf<double>;
+using InsertConvolver = ConvolverOf<float>;
+extern template class ConvolverOf<double>;
+extern template class ConvolverOf<float>;
 
 } // namespace mc
 } // namespace s88

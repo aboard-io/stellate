@@ -197,6 +197,23 @@ void frameTests() {
         for (size_t i = 0; i < x.size(); ++i) { err = std::max(err, std::fabs(y[i] - ref[i])); peak = std::max(peak, std::fabs(ref[i])); }
         check(h.size() == size_t(2 * SR) && dbOf(err / peak) < -80, "the CONVOLVER's partitions over SHEET's 2 s: direct form's to " + std::to_string(dbOf(err / peak)) + " dB, no latency");
     }
+    // the CONVOLVER keeps its spectra in floats, half the memory: how far that is from the doubles a program's CONV keeps
+    for (int k = 0; k < mc::NIMPULSE; ++k) {
+        const std::vector<std::vector<float>> h = { mc::factoryImpulse(k, 0, SR, 2.4), mc::factoryImpulse(k, 1, SR, 2.4) };
+        mc::Convolver a;
+        mc::InsertConvolver b;
+        a.build(h, 2, { 64, 512, 4096 }, { 1024, 8192, 1 << 30 });
+        b.build(h, 2, { 64, 512, 4096 }, { 1024, 8192, 1 << 30 });
+        const std::vector<float> l = noise(size_t(4 * SR), 8u, 0.5), r = noise(size_t(4 * SR), 9u, 0.5);
+        double diff = 0, all = 0, most = 0, peak = 0;
+        for (size_t i = 0; i < l.size(); ++i) {
+            const double x[2] = { l[i], r[i] };
+            double ya[2], yb[2];
+            a.tick(x, ya); b.tick(x, yb);
+            for (int c = 0; c < 2; ++c) { const double d = std::fabs(ya[c] - yb[c]); diff += d * d; all += ya[c] * ya[c]; most = std::max(most, d); peak = std::max(peak, std::fabs(ya[c])); }
+        }
+        check(dbOf(most / peak) < -110, std::string("the CONVOLVER in floats, ") + mc::IMPULSE_NAMES[k] + ": " + std::to_string(10 * std::log10(diff / all)) + " dB from doubles, " + std::to_string(dbOf(most / peak)) + " at the most");
+    }
     // the factory's impulses: made, finite, each its length, the right channel apart from the left
     for (int k = 0; k < mc::NIMPULSE; ++k) {
         const std::vector<float> l = mc::factoryImpulse(k, 0, SR, 8), r = mc::factoryImpulse(k, 1, SR, 8);

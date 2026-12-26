@@ -220,7 +220,7 @@ private:
     bool mmFresh = true;
     // CONVOLVER (49.6): P1 PRE-DELAY, P2 DECAY, P3 LOW CUT, P4 HIGH CUT; the wet through its impulse, its MIX the slot's
     void convolver(const InsertSlot& s, float* L, float* R, int n, float target, float wk);
-    struct ConvSet { mc::Convolver cv; std::vector<float> pre; int pw = 0; Biquad lo, hi; float loHz = -1, hiHz = -1; double decay = -1; };
+    struct ConvSet { mc::InsertConvolver cv; std::vector<float> pre; int pw = 0; Biquad lo, hi; float loHz = -1, hiHz = -1; double decay = -1; };
     std::unique_ptr<ConvSet> cvs;
     std::atomic<ConvSet*> cvNew { nullptr }, cvOld { nullptr };
     uint64_t cvKey = 0;
