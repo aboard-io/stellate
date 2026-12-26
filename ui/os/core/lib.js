@@ -195,11 +195,38 @@ L.saveSongCopy = async () => {
     if (M.song !== song) throw new Error('Song changed');
     const png = await L.songPNG(name);
     if (await L.api('createSong', name, P.toB64(png)) !== true) throw new Error('Save not confirmed');
+    // (a new entry is nobody else's, whatever had that name before it)
+    setJ(ENTRIES, entries().filter(([, e]) => e.name !== name));
     window.S88App.filesDirty = true;
     return name;
   }
   throw new Error('Choose another song name');
 };
+// A SONG AND ITS FILE under Songs, Yours. Each song that is open knows the entry it was opened from, or was last saved in, by its
+// id: { name, of } with of the song's own name then. A song that is opened gets an id of its own (ui/daw.js open), so that two
+// songs never write in one entry.
+/** @typedef {{ name: string, of: string }} SongEntry */
+const ENTRIES = 's88.song.entries', entries = () => getJ(ENTRIES, /** @type {[string, SongEntry][]} */ ([]));
+L.entryOf = id => entries().find(([of]) => of === id)?.[1] || null;
+L.setEntry = (id, name, of) => { if (id) setJ(ENTRIES, /** @type {[string, SongEntry][]} */ ([[id, { name, of }]]).concat(entries().filter(([q]) => q !== id)).slice(0, 200)); };
+// Saved in its own entry, in place of what was there. The first time it gets one, and so it does after its entry was thrown away.
+// A song that has been renamed takes its entry along. as: in a new entry, which is the song's from now on.
+const saveNow = async (/** @type {boolean} */ as) => {
+  const song = M.song, id = String(song.id || ''), own = as ? null : L.entryOf(id), there = !!own && await L.api('loadSong', own.name) !== null;
+  if (there && own.of === song.name) {
+    const png = await L.songPNG(own.name);
+    if (await L.api('saveSong', own.name, P.toB64(png)) !== true) throw new Error('Save not confirmed');
+    window.S88App.filesDirty = true;
+    return own.name;
+  }
+  const name = await L.saveSongCopy();
+  L.setEntry(id, name, String(song.name));
+  // (only once the new one is safe)
+  if (there) await L.api('deleteSong', own.name);
+  return name;
+};
+let saving = /** @type {Promise<unknown>} */ (Promise.resolve());
+L.saveSong = ({ as = false } = {}) => { const now = saving.then(() => saveNow(as)); saving = now.catch(() => {}); return now; };
 // A disk and a film both need the takes belonging to the same completed
 // loop generations. Work on a detached song so neither changes the timeline.
 L.songWithMedia = async json => {

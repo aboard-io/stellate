@@ -212,6 +212,11 @@ interface S88LibApi {
   /** the user's own samples, with their indexes */
   userSamples(): [Sample, number][];
   saveSongCopy(): Promise<string>;
+  /** the entry under Songs, Yours that the song with this id is saved in */
+  entryOf(id: string): { name: string; of: string } | null;
+  setEntry(id: string, name: string, of: string): void;
+  /** the song saved in its own entry, or with `as` in a new one; the entry's name */
+  saveSong(o?: { as?: boolean }): Promise<string>;
   songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
   songPNG(name?: string): Promise<Uint8Array>;
   /** a song with its own films put in, and with them taken out (ui/os/video/footage.js) */

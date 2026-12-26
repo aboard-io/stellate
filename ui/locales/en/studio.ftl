@@ -734,10 +734,9 @@ files-dropped-on-pads = { $count ->
    *[other] { $files } are on { $pads }
     }
 files-dropped-on-sound = { $name } plays { $files }
-files-is-kept-under-songs-yours = { $name } is kept, under Songs, Yours
+files-is-saved-under-songs-yours = Saved { $name }, under Songs, Yours
 files-is-on = { $name } is on { $track }
 files-is-open-undo-brings-the-last = { $name } is open. Undo brings the last one back
-files-it-couldn-t-be-kept = It couldn’t be kept: { $error }
 files-it-couldn-t-be-saved = It couldn’t be saved: { $error }
 files-link-copied = { $audio ->
         [yes] The link is copied. It contains the song without its recordings.
@@ -2203,8 +2202,9 @@ song-menu-earlier-none = No earlier copies yet
 song-menu-earlier-note = kept as you work
 song-menu-export = Export…
 song-menu-export-note = sound, notes, video
-song-menu-keep-copy = Keep a copy
-song-menu-keep-copy-note = in this browser
+song-menu-save = Save
+song-menu-save-note = in this browser
+song-menu-save-as = Save as…
 song-menu-keymap-classic = Classic
 song-menu-keymap-pencil = Pencil
 song-menu-keymap-stellate = { -short-brand }

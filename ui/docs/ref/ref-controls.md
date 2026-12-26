@@ -45,7 +45,8 @@ Table: The song menu
 | **Open…** | Button | Opens the Library at Songs, with yours first. |
 | **Open a file…** | Button | Opens a file from your computer. [Files](../files.md) lists the kinds. |
 | **Open a default song** | Button | Opens River, the song that comes with STELLATE. |
-| **Keep a copy** | Button | Keeps the song in this browser, under its name. |
+| **Save** | Button | Saves the song in this browser, under Songs, Yours, in place of what was saved before. |
+| **Save as…** | Button | Saves the song under another name. What was saved before stays as it was. |
 | **Earlier copies…** | Button | Lists the copies that STELLATE kept as you worked. Choose one to go back to it. |
 | **Rename…** | Button | Changes the name of the song. |
 | **Export…** | Button | Opens the Export room, for sound, notes and video. |

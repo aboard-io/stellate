@@ -620,7 +620,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## K
 
 - [Keep it](../model-recording.md#keep-it), Model a recording
-- [Keeping a copy](../files.md#keeping-a-copy), Songs and files
 - [Keeping what you made](../studios.md#keeping-what-you-made), Studios and rooms
 - [Keeping what you played](../midi.md#keeping-what-you-played), MIDI
 - [Key zone](../song-format.md#key-zone), The song format
@@ -1063,6 +1062,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sampled](ref-wavetables.md#sampled), Wave sets
 - [Samples](../samples.md)
 - [Samples that do not load](../troubleshooting.md#samples-that-do-not-load), Troubleshooting
+- [Saving](../files.md#saving), Songs and files
 - [Saving a disk and opening it](../files.md#saving-a-disk-and-opening-it), Songs and files
 - [Saving a score](../score.md#saving-a-score), The score
 - [Saving the notes as a MIDI file](../midi.md#saving-the-notes-as-a-midi-file), MIDI

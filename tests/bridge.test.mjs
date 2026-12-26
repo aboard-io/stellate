@@ -38,6 +38,18 @@ for (const f of ['model.js', 'bridge.js']) vm.runInContext(readFileSync(ui(f), '
 const M = window.S88;
 await M.ready;
 check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v >= 2 && M.song.tracks.length === 9 && M.samples.length > 1, 'bridge on the web backend: ready with the song and the samples');
+// the song's commands (M.standing among them) can load while the engine's first song is on its way: it is not dropped for that
+{
+  const late = { S88Web: { ...window.S88Web, call: async (cmd, ...args) => {
+    const got = await window.S88Web.call(cmd, ...args);
+    if (cmd === 'getSong') late.S88.standing = () => ({ song: 0, look: 0 });
+    return got;
+  }, addEventListener() {} } };
+  const box = vm.createContext({ ...ctx, window: late });
+  for (const f of ['model.js', 'bridge.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), box, { filename: f });
+  await late.S88.ready;
+  check(late.S88.song?.name === 'RIVER' && late.S88.song.tracks.length === 9, 'the first song is kept when the commands load while it is on its way');
+}
 M.play();
 pump(400);
 console.log('     ', M.transport.playing, M.meters[M.MAX_TRACKS], M.masterMeter, JSON.stringify(M.status.meters));

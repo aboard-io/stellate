@@ -53,7 +53,7 @@ async function mine(add) {
     });
   }
   if (root.S88Rooms) try { await root.S88Rooms.need('room-script.js'); for (const n of root.S88Scripts.all()) add('scripts', 'Yours', { id: 'spl:mine/' + n, open: true, name: n, says: msg('browse-script'), icon: 'studyCode', del: () => root.S88Scripts.drop(n) }); } catch { /* (none are listed) */ }
-  for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { song: () => A.keptSong(x.name) } });
+  for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { entry: x.name, song: () => A.keptSong(x.name) } });
 }
 /** a thing of yours thrown away */
 async function remove(e) { if (!e.del) return false; stop(); await e.del(); await again(); return true; }
@@ -215,7 +215,7 @@ async function use(e, t, at = {}) {
   if (at.clip != null || at.pad != null || e.hit) { stop(); return usePart(e, t, at).catch(x => { g.say(String(x.message || x)); return false; }); }
   stop(); const tr = M.song.tracks[t], i = itemOf(e);
   try {
-    if (e.shelf === 'songs' || e.shelf === 'genres') { g.say(e.shelf === 'genres' ? msg('browse-writing-a-song') : msg('browse-opening', { name: e.name })); const s = e.shelf === 'genres' ? await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) : await songOf(e); if (!g.openSong(s, e.shelf === 'genres' ? g.nice(e.src.raw.name).slice(0, 24) : s.name)) return false; g.say(e.shelf === 'genres' ? msg('browse-new-song-is-open', { name: e.name }) : msg('files-is-open-undo-brings-the-last', { name: e.name })); return true; }
+    if (e.shelf === 'songs' || e.shelf === 'genres') { g.say(e.shelf === 'genres' ? msg('browse-writing-a-song') : msg('browse-opening', { name: e.name })); const s = e.shelf === 'genres' ? await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) : await songOf(e); if (!g.openSong(s, e.shelf === 'genres' ? g.nice(e.src.raw.name).slice(0, 24) : s.name, e.kept?.entry)) return false; g.say(e.shelf === 'genres' ? msg('browse-new-song-is-open', { name: e.name }) : msg('files-is-open-undo-brings-the-last', { name: e.name })); return true; }
     if (e.shelf === 'commands') { if (!C.can(e.src.id, {})) { g.say(C.whyNot(e.src.id, {}) || msg('browse-not-here')); return false; } C.exec(e.src.id, {}); return true; }
     // (a studio, with what is in it now when it is open; and one of your own instruments. It is opened there, on the track)
     if (e.host) { const was = g.nice(tr.name); if (C.exec('track.studio', { t, id: e.host.id, name: e.host.title, ...(e.now ? { state: e.now() } : {}) }) === false) return false; g.U.t = t; g.enter('room:face'); g.say(msg('browse-is-now', { track: was, name: e.name })); return true; }
@@ -260,7 +260,7 @@ function search(q, shelf) {
   return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
 // (a sound or a song kept anywhere in the page is in the library at once)
-for (const k of ['saveUser', 'saveSongCopy']) { const was = L[k]; L[k] = async (...a) => { const r = await was(...a); if (coming) await again(); return r; }; }
+for (const k of ['saveUser', 'saveSong', 'saveSongCopy']) { const was = L[k]; L[k] = async (...a) => { const r = await was(...a); if (coming) await again(); return r; }; }
 root.S88Browse.recipeOp = recipeOp; // (NEURON's room cooks them the same way)
 // (the page asks by the commands too, so what is done here is done by name: ui/os/app/shelves.js. A thing the lists do not have as it is, a studio
 // with what is in it now, is used as it stands)
