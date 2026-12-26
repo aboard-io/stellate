@@ -1411,6 +1411,8 @@ moves-starts-at = Starts at
 moves-the-wave-on = The wave on { $name }
 moves-two-waves = Two waves
 moves-up-and-back = Up and back
+# A wave of a sound can also move a layer of the video. setting: such as zoom.
+moves-video = Video { $index }, { $setting }
 moves-wave = Wave
 moves-which-cube = Cube
 moves-with-each-note = New with each note
@@ -6070,6 +6072,8 @@ track-add = Add track
 track-add-automation = Add automation
 track-arm = Record on { $name }
 track-automation-of = Automation of { $name }
+# what: the settings that move, such as Pan, Bright.
+track-automation-moving = Automation of { $name }: { $what }
 track-cannot-record = { $name } can't be recorded on
 track-clip = Clip
 track-clips-of = Clips of { $name }

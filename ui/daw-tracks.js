@@ -86,6 +86,8 @@ function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, o
 }
 /** the tracks whose automation is shown under them. One that has none is asked what is to move */
 const shown = U.lanes ||= new Set();
+/** what moves in a track, by its lines and its waves: its head says so while they are folded away */
+const moving = t => g.moves.lanes(t).map(q => q.name).join(', ');
 function lanesOf(el, t) {
   const has = g.X.under(t, 100).length > 0;
   if (shown.has(t)) shown.delete(t); else shown.add(t);
@@ -128,7 +130,7 @@ function head(t, small) {
   const badge = tr.freeze ? h('em', { class: 'ff-badge' }, W.S88Performance.frozen(tr)) : tr.free && W.S88DawFreeForm ? h('em', { class: 'ff-badge' }, W.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
   return headOf({ at: { 'data-t': t }, id: 'tr' + t, c: color(t), sign: sound.id, title: sound.name, number: t + 1, name, badge, small,
     said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => choose(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
-    moves: key('lanes', `tr${t}.lanes`, icon('curve', 16), msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
+    moves: key('lanes' + (moving(t) ? ' has' : ''), `tr${t}.lanes`, icon('curve', 16), moving(t) ? msg('track-automation-moving', { name, what: moving(t) }) : msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
     keys: [mute(t, name, tr), solo(t, name, tr), !small && armed(t, name, tr)],
     vol: volume('lv' + t, name, [...T, 'level'], tr.level, color(t)), pan: place('pn' + t, name, [...T, 'pan'], tr.pan) });
 }

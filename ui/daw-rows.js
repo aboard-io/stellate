@@ -202,6 +202,8 @@ const sayWhat = (id, t) => {
   return WHAT[id]?.[0] || nice(AU.params.find(p => p.id === id)?.label || id);
 };
 const lanes = () => S().automation || [], own = l => l && l.target && !l.target.module, whole = l => l && l.target && l.target.module === 'master' && l.target.param === 'master';
+/** what has just been added under a track is seen, from wherever it was added */
+function opened(t) { (U.lanes ||= new Set()).add(t); paint(); }
 function addLane(t, param) {
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
   const s = S(), n = bars(), title = msg('rows-song-level');
@@ -212,6 +214,7 @@ function addLane(t, param) {
     label: t < 0 ? title : host ? '' : sayWhat(param, t).slice(0, 24),
     name: ((t < 0 ? 'SONG' : s.tracks[t].name) + ' ' + param).toUpperCase(),
     lo: w[1], hi: w[2], points: [{ bar: 0, val: v }, { bar: n, val: v }] })) {
+    if (t >= 0) opened(t);
     say(msg('rows-automation-hint', { scope: t < 0 ? 'song' : 'track',
       name: t < 0 ? '' : nice(s.tracks[t].name), setting: t < 0 ? '' : sayWhat(param, t).toLowerCase() }));
   }
@@ -225,7 +228,7 @@ function laneMenu(el, t) {
   }).map(id => ({ label: sayWhat(id, t), go: () => addLane(t, id) }));
   if (S().tracks[t].mode < 3) rows.push('-', {
     label: msg('rows-a-wave-that-keeps-it-moving'), go: () => {
-      moves().addWave(document.querySelector('[data-k=rows]') || el, t);
+      moves().addWave(el.isConnected ? el : document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector('[data-k=rows]'), t);
     }
   });
   return menu(el, [{ head: msg('rows-change-over-the-song', { name: nice(S().tracks[t].name) }) },
@@ -356,7 +359,7 @@ function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video
 // ======================================================================= what the page asks for
 const api = { chordsAlong, scenes: () => vid === 2 ? project().scenes.map(q => ({ name: nice(q.name), bars: vBars(q) })) : [], hueOf, transMenu, curve, stretch, laneRow, sayWhat,
   own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t),
-  run, rest, played, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn,
+  run, rest, played, plain, videoMods, videoReady, drawFrame, film, laneMenu, opened, show, isOn,
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
   under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W))); },

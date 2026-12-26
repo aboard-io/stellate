@@ -65,6 +65,15 @@ try {
     await load('quarterly-results'); await settle(); await settle(); assert.equal(await seen('Transitions'), 1, 'and back');
     await p.locator('.trn:not(.none1)').nth(1).click(); await p.locator('.pl-pop [aria-label="Transition length"]').waitFor(); await p.keyboard.press('Escape');
   }
+  // a line and a wave are seen under their track from wherever they are added, the head says that something moves, and Undo takes them away
+  await p.setViewportSize({ width: 1440, height: 900 }); await load('quarterly-results'); await settle(); await settle();
+  // (a melodic track in which nothing moves yet)
+  const T = await ev(() => window.S88.song.tracks.findIndex((q, i) => q.mode < 3 && !document.querySelector(`[data-k="tr${i}.lanes"]`).matches('.has')));
+  assert.ok(T >= 0); const under = () => p.locator('.rh.sub b').allTextContents(), had = await under(), curve = () => k(`tr${T}.lanes`).getAttribute('aria-label'), plain = await curve();
+  await k(`tr${T}.menu`).click(); await item('Change over the song…'); await item('Drive'); await settle(); assert.deepEqual(await under(), [...had, 'Drive']);
+  await k(`tr${T}.addlane`).click(); await item('A wave that keeps it moving…'); await item('Pitch'); await settle(); assert.deepEqual(await under(), [...had, 'Drive', 'Pitch']);
+  assert.equal(await curve(), plain + ': Drive, Pitch');
+  await p.keyboard.press('ControlOrMeta+z'); await settle(); await p.keyboard.press('ControlOrMeta+z'); await settle(); assert.deepEqual(await under(), had); assert.equal(await curve(), plain);
   await p.setViewportSize({ width: 390, height: 844 }); await settle(); assert.equal(await ev(() => document.documentElement.scrollWidth), 390);
   assert.deepEqual(errors, []); console.log('the rows of the DAW: ok');
 } catch (e) { console.error(errors.join('\n')); throw e; } finally { await b.close(); }

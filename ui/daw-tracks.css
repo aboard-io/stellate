@@ -153,6 +153,8 @@
 .pl .hb:hover { background: rgba(28,30,33,.18) }
 .pl .hb.gap { visibility: hidden }
 .pl .hb.lanes, .pl .hb.more { background: none } .pl .hb.lanes:hover, .pl .hb.more:hover { background: rgba(28,30,33,.12) }
+/* (something moves in this track, by a line or a wave: seen also while they are folded away) */
+.pl .hb.lanes.has:not([aria-pressed=true]) { color: var(--c); background: var(--tint) }
 .pl .hb.m[aria-pressed=true] { background: #e8573f; color: #fff }
 .pl .hb.s[aria-pressed=true] { background: #f2c21f }
 /* (not ready to record: a grey ring; ready: red) */
