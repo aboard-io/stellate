@@ -13,7 +13,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Buka", bars: 4, with: ["chords"], tempo: [84, 92]}, {role: "verse", name: "Lancaran", bars: 16, tempo: 100}, {role: "bridge", name: "Tanggung", bars: 16, tempo: [70, 66]}, {role: "verse", name: "Lancaran", bars: 12, tempo: [96, 112]}, {role: "verse", name: "Suwuk", bars: 4, tempo: [100, 52]}],
+    sections: [{role: "verse", name: "Buka", bars: 4, with: ["chords"], tempo: [84, 100]}, {role: "verse", name: "Lancaran", bars: 16, tempo: [100, 70]}, {role: "bridge", name: "Tanggung", bars: 16, tempo: [70, 96]}, {role: "verse", name: "Lancaran", bars: 12, tempo: [96, 100]}, {role: "verse", name: "Suwuk", bars: 4, tempo: [100, 52]}],
     key_change: -1,
   },
   practice: "heterophony",

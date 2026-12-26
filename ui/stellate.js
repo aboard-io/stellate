@@ -3690,6 +3690,21 @@ const SEATED4 = ['drums', 'bass', 'chords', 'lead'];
 const beatOf = K => K.meter === '128' ? 3 : 4;
 /** whether a sound is struck or plucked and rings on: the hand can stop it @param {string} sound */
 const rings = sound => /guitar|bass|banjo|mandolin|oud|lute|sitar|koto|harp|pluck|twelve|dulcimer|kalimba|shamisen|ukulele|steel|pizzicato|clav/i.test(sound) && !/bowed|bassoon|bass (section|clarinet)/i.test(sound);
+/** what is fingerpicked on open wood and rings; an electric guitar's length is the writer's, a drone's and a melody's too */
+const PICKED = /\b(nylon|steel) guitar, model|twelve-string|\b(lute|harp|theorbo|sitar|ukulele|charango|cavaquinho|bouzouki|dulcimer|koto|guzheng|qanun)\b|ringing nylon/i, FREE = /\b(harp|dulcimer|koto|guzheng|qanun)\b/i;
+/** a broken or strummed chord on such an instrument, left to ring as its strings do. Where the bass is the same instrument it is
+ * the player's thumb, on the same strings. A style that holds its notes for less of their time is a hand that stops them, and
+ * is left alone. Says whether there is a thumb, and
+ * the fret the hand sits at (null: nothing rings) @param {BandGenre} g @param {BandNote[][][]} hands bass, chords @param {number} N @param {(b: number, s: number) => number[]} chord */
+function letRing(g, hands, N, chord) {
+  const G = generators(), bass = B.soundFor(g, 1).replace('PATCH:', ''), sound = B.soundFor(g, 2).replace('PATCH:', ''); if (!g.comping || !PICKED.test(sound) || g.mutes?.[2]) return null;
+  const how = G.comping.params(g.comping, N), ways = typeof how.by === 'string' ? [how.by] : Object.keys(how.by);
+  if (!ways.every(w => w === 'broken' || w === 'strokes') || how.held < (FREE.test(sound) ? 60 : 80)) return null;
+  const thumb = !!g.bassline && bass === sound && !g.mutes?.[1] && G.bassline.params(g.bassline, N).held >= 60;
+  return { thumb, hand: G.ensemble.ringing({ hands: thumb ? hands : [hands[1]], sound, N, chord }) };
+}
+/** a guitar's hand at a fret of its neck @param {Patch | null | undefined} patch @param {number} fret */
+function handAt(patch, fret) { for (const o of /** @type {any[]} */ (patch?.ops || [])) if (o.type === 'GUITAR' && fret) o.posZ = Math.round(127 * fret / 20); }
 /** a mute on a sound: in the bell of a horn it is the muted trumpet's (ui/presets), on anything else a darker tone @param {Patch} patch */
 function muffle(patch) {
   const horn = (patch.ops || []).filter(o => /** @type {any} */ (o).type === 'BRASS');
@@ -3802,6 +3817,8 @@ B.build = (song, o) => {
   const damped = (bars, m, sound) => { if (rings(sound)) for (const x of bars.flat()) x.l = Math.min(x.l, Math.max(1, K.BT >> 1)); };
   if (!ch) for (const m of [1, 2, 3]) if (g.mutes?.[m]) damped(res.bars[m], m, B.soundFor(g, m));
   if (!ch) castPlaying(res.bars, form, H, K);
+  const chordAt = (/** @type {number} */ b, /** @type {number} */ s) => { const h = H[b], pc = !h ? [] : h.split && s >= K.BN / 2 && h.pc2 ? h.pc2 : h.pc; return pc.map(n => mod(n + K.key, 12)).sort((x, y) => x - y); };
+  const ringing = ch ? null : letRing(g, [res.bars[1], res.bars[2]], K.BN, chordAt);
   const out = B.initSong(0);
   out.tables = [];
   const T = g.theory, onTuning = T?.tuning && shelf88().get(T.tuning), tuned = g.tuning || (onTuning ? world88().tuning(onTuning) : null) || scales88().tuning(g.subj) || scales88().tuning(g.mode);   // (a scale with steps between the keys brings its own)
@@ -3828,7 +3845,7 @@ B.build = (song, o) => {
     tr.follow = written ? /** @type {string} */ (how) : 'OFF';   // (written: a how)
     perTrack.set(t, writeMember(out, K, units, t, written || res.bars[m], null, null, { sub: !ch && m < 3, whole: opening(SEATED4[m], g.opens?.[m]) ? all : lanesAt, drum: m === 0, part, cycle: m || g.cycle?.by ? undefined : g.cycle }));
     if (!tr.patterns.length) { out.tracks.pop(); perTrack.delete(t); members[m] = -1; continue; }
-    dress(out, t, m, g, gx, o);
+    dress(out, t, m, g, gx, o); if (m === 1 && ringing?.thumb) tr.mode = 0; if (m === 2 && ringing) handAt(tr.patch, ringing.hand);   // (a string under the thumb rings over the next one)
     if (ch) tr.lyric = ch.lyrics[m];
     tr.cur = Math.max(0, /** @type {number[]} */ (perTrack.get(t)).find(p => p >= 0) || 0);
   }
@@ -3863,6 +3880,7 @@ B.build = (song, o) => {
       playing(K, only, cut(H), before.map(cut), own, cut(soloing)).forEach((/** @type {BandNote[]} */ l, /** @type {number} */ k) => { music.bars[m][s.start + k] = l; });
     }
     if (m === 2) music.bars[2] = oneAtATime(music.bars[2], player.sound || '', player.who || player.name);
+    const held = m !== 2 || player.mute ? null : letRing({ ...pg, bassline: null, mutes: undefined }, [[], music.bars[2]], K.BN, chordAt);
     if (keeps && !m && listens) music.bars[0] = cycled(music.bars[0], keeps, form.secs, K.BN);
     music.bars[m] = generators().ensemble.seated(music.bars[m], form.secs, player.name.toLowerCase());
     if (!listens) turning.play(dialled([0, 1, 2, 3].map(i => i === m ? music.bars[m] : []), reach(pg)), dials, ['TIME', 'LOUDNESS']);
@@ -3880,7 +3898,7 @@ B.build = (song, o) => {
     if (t >= MAX_TRACKS) throw Error('Sixteen tracks is the most');
     perTrack.set(t, line);
     const mix = { 4: player.echo, 5: player.reverb, 9: player.pan }, mutes = { [m]: player.mute || 0 };
-    dress(out, t, m, { ...g, mutes, trim: g.trim.map((x, i) => i === m ? player.trim ?? x : x), colour: g.colour.map((c, i) => i === m ? /** @type {any} */ (c.map((x, k) => /** @type {Record<number, any>} */ (mix)[k] ?? x)) : c) }, own, o, player.sound);
+    dress(out, t, m, { ...g, mutes, trim: g.trim.map((x, i) => i === m ? player.trim ?? x : x), colour: g.colour.map((c, i) => i === m ? /** @type {any} */ (c.map((x, k) => /** @type {Record<number, any>} */ (mix)[k] ?? x)) : c) }, own, o, player.sound); if (held) handAt(tr.patch, held.hand);
     if (player.reverb != null) tr.sends[0] = Math.round(player.reverb * 0.8); if (player.echo != null) tr.sends[1] = Math.round(player.echo * 0.8);   // (asked of this player alone: no ceiling but the slider's)
     tracks.set(player.name.toLowerCase(), [t, player.opens]);
     tr.name = keeps && keeps.name || player.who || player.name; tr.follow = written ? 'DEGREE' : 'OFF'; if (way === 'fifths') tr.mode = 0; if (seat && !tr.pan && player.pan == null) tr.pan = seat.pan;

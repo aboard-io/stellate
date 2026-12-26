@@ -34,7 +34,7 @@ let genre = {
     reverb: 38,
   },
   bassline: {
-    style: "drone and pulse", notes: [4, 4], rhythms: [[0, 4, 8, 12]], change: 0,
+    style: "drone and pulse", notes: [4, 4], rhythms: [[0, 4, 8, 12]], change: 1,
     chorus: "same",
   },
   comping: {style: "heterophony"},

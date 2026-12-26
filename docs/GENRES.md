@@ -76,7 +76,7 @@ let genre = {
 | `with` | Who plays: `["drums", "bass", "lead"]` |
 | `lead` | Who has the tune: one player, or a list who take it in turn |
 | `line` | A tune for this section alone, played as it is written |
-| `tempo` | Hundredths of the song's. `[100, 72]` slows down on the way |
+| `tempo` | Hundredths of the song's, kept to the end of the section: the next sets off at its own. `[100, 72]` slows down on the way |
 | `meter` | Another metre: a trio in three, a verse in seven |
 | `key` `scale` `chords` | Where it goes: `key: "fourth up"`, `scale: "dorian"`, and its own chords, a bar each |
 | `comping` `bassline` `melody` `groove` | Another way of playing for this section: `bassline: "walking"` |
@@ -136,7 +136,7 @@ A dial does one thing and leaves the rest of the song as it was. More is what th
 | The low part | `walking` `octaves` `acid` |
 | The chords | `broken` `strum` `skank` `comping` `chugs` `gallop` `rich` `clusters` `pushes` |
 | The drums | `busy` `ghosts` `fills` `hat_rolls` `claps` `cross` `stomp` `kicks` `half_time` `double_time` `chops` |
-| Time | `lilt` `pocket` `rubato` `pauses` `hurries` `slows` |
+| Time | `lilt` `pocket` `floats` `rubato` `pauses` `hurries` `slows` |
 | Loudness | `swells` `accents` `echoes` `contrast` `touch` |
 | Sound | `space` `echo` `dirt` `wear` `bright` |
 

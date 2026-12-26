@@ -6,6 +6,7 @@
 //   turns      a leader's bars and the group's, in turn (call and response); refrain is what the group sings
 //   seated     who is in a section, where it names its players
 //   pace       a section's own speed, as points of the song's tempo
+//   ringing    plucked strings left to sound until something stops them
 //   looped     a part that goes round in a length of its own, whatever the bar has
 //   chopped    a held syllable cut and said over
 //   rebarred   music written in one bar, set in the bars of another
@@ -91,8 +92,51 @@ function called(c) {
 }
 /** a player's bars with those of the sections it is not in left empty. name: drums, bass, chords, lead or a seat */
 const seated = (bars, secs, name) => secs.some(s => s.with) ? bars.map((b, i) => { const s = secAt(secs, i); return s.with && !s.with.includes(name) ? [] : b; }) : bars;
-/** the sections' own speeds as [bar, factor] points, straight from one to the next, or null */
-const pace = secs => !secs.some(s => s.tempo) ? null : secs.flatMap(s => { const [a, z] = [].concat(s.tempo || 100).map(x => x / 100); return [[s.start, a], [s.start + s.bars - 0.01, z ?? a]]; });
+/** the sections' own speeds as [bar, factor] points, or null. One speed is kept to the section's end, two are a straight way
+ * from the first to the second, and the next section sets off at its own: two points at one bar */
+const pace = secs => !secs.some(s => s.tempo) ? null : secs.flatMap(s => { const [a, z] = [].concat(s.tempo || 100).map(x => x / 100); return [[s.start, a], [s.start + s.bars, z ?? a]]; });
+
+/** the strings of what is fingerpicked, low to high as its player holds it, by the name of its sound: as the engine has them
+ * (GuitarTables.h). A guitar's, where it is not here. None: a string to a key, as a harp has */
+const COURSES = { banjo: [40, 45, 50, 55, 59, 64], ukulele: [67, 60, 64, 69], mandolin: [55, 62, 69, 76], oud: [36, 41, 45, 50, 55, 60], sitar: [36, 43, 48, 55, 60],
+  bouzouki: [48, 53, 57, 62], tres: [55, 60, 64], cavaquinho: [62, 67, 71, 74], charango: [67, 72, 76, 69, 76], saz: [57, 50, 55], pipa: [45, 50, 52, 57], dobro: [43, 47, 50, 55, 59, 62] };
+const GUITAR = [40, 45, 50, 55, 59, 64], EVERY = /\b(harp|koto|guzheng|qanun|dulcimer|theorbo)\b/i;
+const strung = sound => EVERY.test(sound) ? null : COURSES[Object.keys(COURSES).find(k => String(sound).toLowerCase().includes(k))] || GUITAR;
+/** the string a key is played on and how far up it, by the fret the hand is at: the engine's own choice (Guitar.cpp placeOf) */
+function stopped(strings, n, hand = 0) {
+  if (!strings) return { string: n, fret: 0 };
+  const far = i => Math.abs(n - strings[i] - hand);
+  let best = -1; strings.forEach((o, i) => { if (n >= o && (best < 0 || far(i) <= far(best))) best = i; });
+  return best < 0 ? { string: 0, fret: n - strings[0] } : { string: best, fret: n - strings[best] };
+}
+/** notes held for as long as the string would sound: until it is played again, or the fingers leave it for another chord. An
+ * open string has no finger on it, and rings on into a chord that has its note. No note is made shorter.
+ * c: {hands: the bars of each hand on the one instrument, sound, N, chord(bar, step): the notes of the chord there, 0..11}
+ * The last hand is the fingers'. It sits at the fret, up to the seventh, where the fewest of its notes in a row share a string
+ * (a chord played high and all on the top string cannot ring), and that fret is the answer; a thumb stays at the nut */
+function ringing(c) {
+  const strings = strung(c.sound), fingers = c.hands[c.hands.length - 1], hand = strings ? seat(strings, fingers) : 0, total = Math.max(...c.hands.map(h => h.length)), all = [], on = new Map();
+  for (const bars of c.hands) bars.forEach((l, b) => (l || []).forEach(x => { const at = stopped(strings, x.n, bars === fingers ? hand : 0), e = { x, t: b * c.N + x.s, ...at }; all.push(e); if (!on.has(at.string)) on.set(at.string, []); on.get(at.string).push(e.t); }));
+  const plays = Array.from({ length: total }, (_, b) => c.hands.some(h => h[b]?.length)), half = c.N / 2;
+  for (const { x, t, string, fret } of all) {
+    let end = Math.min(total * c.N, t + 2 * c.N);                       // (by two bars there is little left of it)
+    for (const u of on.get(string)) if (u > t && u < end) end = u;
+    const here = c.chord(Math.floor(t / c.N), t % c.N), same = here.join();
+    for (let u = (Math.floor(t / half) + 1) * half; u < end; u += half) {
+      const b = Math.floor(u / c.N), next = c.chord(b, u % c.N);
+      if (!plays[b] || (next.join() !== same && (fret || !next.includes(mod(x.n, 12))))) end = u;   // (a bar's rest is a hand laid on the strings)
+    }
+    x.l = Math.max(x.l, end - t);
+  }
+  return hand;
+}
+/** the fret a hand is best at: where notes that follow one another in a bar are least often on one string */
+function seat(strings, bars) {
+  const kinds = [...new Map(bars.filter(l => l?.length).map(l => [l.map(x => x.s + '.' + x.n).join(), l])).values()];
+  const clash = at => kinds.reduce((sum, l) => { const seen = new Map(); for (const x of l) { const { string } = stopped(strings, x.n, at); if (seen.has(string) && seen.get(string) !== x.n) ++sum; seen.set(string, x.n); } return sum; }, 0);
+  let best = 0, least = clash(0); for (let at = 1; at <= 7; ++at) { const k = clash(at); if (k < least) { least = k; best = at; } }
+  return best;
+}
 
 /** the first steps of a part in each section, round and round to its end. A section that begins with a rest longer than
  * the loop keeps what it has */
@@ -146,7 +190,7 @@ function handed(tune, secs, name, range) {
   return out;
 }
 
-const API = { looped, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, pace };
+const API = { looped, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, pace, ringing, stopped, strung };
 root.S88Ensemble = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

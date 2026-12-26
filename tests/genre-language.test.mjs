@@ -88,3 +88,11 @@ const bad = async (src, re) => { const r = await run(src); assert.match(r.errors
 { // ---- chant, by its script
   const a = await make('tempo: 80, chant: {kind: "ison", plan: "verses", words: ["Agios o Theos", "eleison imas"]}, lead: {sound: "Cantor, sung"}'); assert(!a.song.tracks.some(t => t.mode === 3)); assert(B.chantKind('TRY') === 'ison');
   await bad('chant: {kind: "loud"}', /needs/); ok('a chant is one because its script says so'); }
+
+{ // a plucked string rings until it is played again or the fingers leave it, and an open one into a chord that has its note
+  const E = require('../ui/generators/ensemble.js'), n = (s, n) => ({ s, n, l: 2 }), A = [1, 4, 9], D = [2, 6, 9], bars = [[n(0, 57), n(2, 64), n(4, 61), n(8, 57)], [n(0, 62)]];
+  E.ringing({ hands: [[[n(0, 45)], [n(8, 45)]], bars], sound: 'Steel guitar, model', N: 16, chord: b => b ? D : A });
+  assert.deepEqual(bars[0].map(x => x.l), [8, 14, 12, 8]); assert.equal(E.stopped(E.strung('Harp, model'), 60).string, 60);
+  const thumb = [[n(0, 45)], [n(8, 45)]]; E.ringing({ hands: [thumb, bars], sound: 'Steel guitar, model', N: 16, chord: b => b ? D : A }); assert.equal(thumb[0][0].l, 24);
+  ok('a string rings until something stops it');
+}

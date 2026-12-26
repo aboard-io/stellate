@@ -10,7 +10,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "First hane", bars: 8}, {role: "chorus", name: "Teslim", bars: 8}, {role: "bridge", name: "Second hane", bars: 8, with: ["drums", "bass", "chords", "lead", "drone", "texture"]}, {role: "chorus", name: "Teslim", bars: 8}, {role: "verse", name: "Third hane", bars: 8, with: ["drums", "bass", "chords", "drone", "texture", "counter"], tempo: 102}, {role: "chorus", name: "Teslim", bars: 8, tempo: 102}, {role: "bridge", name: "Fourth hane", bars: 20, tempo: [118, 124], meter: "6/8", groove: {kick: [{at: 0, hard: true}, 6], snare: [2, 4, 10]}}, {role: "chorus", name: "Teslim", bars: 8, tempo: [100, 82]}],
+    sections: [{role: "verse", name: "First hane", bars: 8}, {role: "chorus", name: "Teslim", bars: 8}, {role: "bridge", name: "Second hane", bars: 8, with: ["drums", "bass", "chords", "lead", "drone", "texture"]}, {role: "chorus", name: "Teslim", bars: 8, tempo: [100, 102]}, {role: "verse", name: "Third hane", bars: 8, with: ["drums", "bass", "chords", "drone", "texture", "counter"], tempo: 102}, {role: "chorus", name: "Teslim", bars: 8, tempo: [102, 118]}, {role: "bridge", name: "Fourth hane", bars: 20, meter: "6/8", groove: {kick: [{at: 0, hard: true}, 6], snare: [2, 4, 10]}, tempo: [118, 100]}, {role: "chorus", name: "Teslim", bars: 8, tempo: [100, 82]}],
   },
   practice: "heterophony",
   dials: {trills: 12, graces: 18, slides: 10, varies: 35, swells: 15, touch: 64},
