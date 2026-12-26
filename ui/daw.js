@@ -60,7 +60,8 @@ const secStart = k => E.sectionStart(S(), k), sceneAt = k => E.sceneOf(S(), k), 
 const secBars = x => x.bars * (x.repeat || 1);
 const patAt = (k, t) => { const sc = sceneAt(k), p = sc ? sc.pats[t] ?? -1 : -1; return p >= 0 && S().tracks[t].patterns[p] ? p : -1; };
 const perBar = tr => 16 / (M._internal.DIV_STEPS[tr.div] || 1);
-const secName = k => nice(((sceneAt(k) || {}).name || msg('daw-unnamed-part')).replace(/ [A-D\d]$|\/\d+$| \*$/, ''));
+// (a composer's cuts of one part, VERSE/1 and VERSE/2, or VERSE and VERSE B, are one to the eye. A number is a part of its own: Verse 2)
+const secName = k => nice(((sceneAt(k) || {}).name || msg('daw-unnamed-part')).replace(/ [A-D]$|\/\d+$| \*$/, ''));
 const cur = () => S().tracks[U.t], curPat = () => patAt(U.k, U.t);
 const padsOf = tr => (tr.kit || []).map((p, i) => nice(p && p.name && p.name !== 'INIT' ? p.name : msg('daw-pad-number', { index: i + 1 })));
 /** every colour and state is worked out from the song, so a choice that no longer exists moves to one that does */

@@ -642,7 +642,7 @@ tree-as-the-dictionary-has-it = As the dictionary has it
 # The effect Diode clip
 tree-asym = Asym
 
-# Track > Clip
+# Track > Pattern > Span
 tree-at = At
 
 # Track > Sound > Layer > Morph
@@ -1827,6 +1827,9 @@ tree-dice-game = Dice game
 # Track > Sound > Layer > Words
 tree-diction = Diction
 
+# Track > Pattern > Span
+tree-die = Die
+
 # Choice for video.channels.#.blend
 tree-difference = Difference
 
@@ -2611,7 +2614,7 @@ tree-follow-a-controller = Follow a controller
 tree-follow-keys = Follow keys
 
 # Picture > Film
-tree-follow-music-scenes = Follow music scenes
+tree-follow-the-parts = Follow the parts
 
 # Track > Timing
 tree-follows-chords = Follows chords
@@ -2982,6 +2985,9 @@ tree-growing-drum = Growing drum
 # Track > Sound > Layer > Throat
 tree-growl = Growl
 
+# Arrange > Section
+tree-grown = Grown
+
 # Song > Theory > Sound colour
 tree-guess = Guess
 
@@ -3042,7 +3048,7 @@ tree-hammer = Hammer
 # Choice for Built model
 tree-hammer-vox = Hammer vox
 
-# Band
+# Track > Pattern > From
 tree-hand = Hand
 
 # Song > Theory > Sound colour
@@ -3261,7 +3267,7 @@ tree-hz = Hz
 # Choice for Wild model
 tree-ice = Ice
 
-# Track > Pattern > Note
+# Track > Pattern
 tree-id = Id
 
 # Picture > Clip
@@ -4335,6 +4341,9 @@ tree-its-shape = Its shape
 # Track > Sound > Second filter
 tree-its-sweep = Its sweep
 
+# Track > Pattern > Note
+tree-j = J
+
 # Choice for tracks.#.lang
 tree-ja = Ja
 
@@ -4571,6 +4580,9 @@ tree-lane-moves = Lane moves
 
 # Track > Pattern > Lane
 tree-lane-steps = Lane steps
+
+# Track > Pattern > From > Hand
+tree-lanes = Lanes
 
 # Track
 tree-lang = Lang
@@ -5034,6 +5046,9 @@ tree-machine = Machine
 # Track > Sound > Chip
 tree-macro-mode = Macro mode
 
+# Track > Pattern
+tree-made = Made
+
 # Tape > Table
 tree-made-of = Made of
 
@@ -5075,6 +5090,9 @@ tree-make-independent = Make independent
 
 # Track > Effect
 tree-make-room-for-a-sound = Make room for a sound
+
+# Mix
+tree-make-room-for-the-voice = Make room for the voice
 
 # Picture > Paint
 tree-make-safe = Make safe
@@ -5319,6 +5337,9 @@ tree-monk = Monk
 # Mix
 tree-mono = Mono
 
+# Track > Pattern > Span
+tree-more = More
+
 # Tape > Table
 tree-more-tape = More tape
 
@@ -5541,6 +5562,9 @@ tree-name-a-block = Name a block
 # Track > Sound > Layer > Voice
 tree-nasal = Nasal
 
+# Track > Pattern > Span
+tree-nat = Nat
+
 # Track > Mic
 tree-near = Near
 
@@ -5744,6 +5768,9 @@ tree-octave-up = Octave up
 
 # Choice for layer Harmony
 tree-octaves = Octaves
+
+# Track > Pattern > Span
+tree-of = Of
 
 # Tape > Table > Thing
 tree-off = Off
@@ -7039,6 +7066,9 @@ tree-photos = Photos
 tree-phrase = Phrase
 
 # Track > Sound > Layer
+tree-phrase-as = Phrase as
+
+# Track > Sound > Layer
 tree-phrasing = Phrasing
 
 # Choice for Song > Scale
@@ -7266,7 +7296,7 @@ tree-player-energy = Player energy
 # A layer of the kind Phys
 tree-players = Players
 
-# Choice for tracks.#.patterns.#.notes.#.lines.#.when
+# Track > Pattern > Span
 tree-plays = Plays
 
 # Track > MIDI
@@ -7851,7 +7881,7 @@ tree-resonance = Resonance
 # Choice for Filter
 tree-resonator = Resonator
 
-# Choice for sections.#.transition.steps.#.op
+# Track > Pattern > Span
 tree-rest = Rest
 
 # Loss
@@ -8639,6 +8669,9 @@ tree-space = Space
 
 # Track > Pattern
 tree-span = Span
+
+# Track > Pattern
+tree-spare = Spare
 
 # Tape > Table > Air
 tree-speaker = Speaker

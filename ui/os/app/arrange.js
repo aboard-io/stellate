@@ -380,8 +380,9 @@ C.defs('arrange', [
       }
       U.arrange.at = a.k + 1;
       // A toast would cover the new Copy Notes button on the small display.
-      Host.say('Scene copied. Both scenes still use the same patterns.');
-      return E.copySection(c.s, a.k);
+      const copy = E.copySection(c.s, a.k);
+      if (copy.length) Host.say(window.S88L10n.t('part-copied', { part: window.S88Settings.nice(copy[0].items[0].name) }));
+      return copy;
     } },
   { id: 'section.ghost', args: { k: 'int' }, whyNot: 'The song holds 512 sections at most', label: 'REPEAT', short: 'REPEAT', icon: 'scoreRepeat', when: (c, a) => hasSec(c, a) && c.s.sections.length < 512, tip: 'Play this scene again. Both sections follow the same pattern choices', gen: secArgs, run: (c, a) => { U.arrange.at = a.k + 1; return E.ghostSection(c.s, a.k); } },
   { id: 'section.unlink', args: { k: 'int' }, label: 'UNLINK', short: 'UNLINK', icon: 'scoreUnlink',

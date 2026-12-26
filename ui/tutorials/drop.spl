@@ -30,7 +30,7 @@ let tutorial = {
       goal: "Make room for the break",
       ask: "Stop playback. Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars. The buttons over the notes change only the pattern.",
       at: "part 1", focus: ["part:1", "end:1"], check: {part: 1, bars: 2},
-      recap: "Short sections let you try the change without waiting.",
+      recap: "Short parts let you try the change without waiting.",
     },
     {
       goal: "Make three parts",

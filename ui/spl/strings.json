@@ -4221,13 +4221,6 @@
    ]
   },
   {
-   "id": "1075bbd9c5",
-   "text": "The third section is the first one again, but now it is a return, because you missed it.",
-   "at": [
-    "tutorials/return:49 map:recap"
-   ]
-  },
-  {
    "id": "108713261f",
    "text": "Pass pitches around a circle. Leave the rhythm where it is.",
    "at": [
@@ -6385,13 +6378,6 @@
    ]
   },
   {
-   "id": "19ca2bc4fb",
-   "text": "The piano pattern repeats while the section plays. The same notes can appear in more than one section.",
-   "at": [
-    "tutorials/return:14 map:recap"
-   ]
-  },
-  {
    "id": "19ce587e29",
    "text": "Teetotal",
    "at": [
@@ -6580,13 +6566,6 @@
    "text": "Operators in a chain, swelling over two seconds.",
    "at": [
     "presets/texture:39 map:about"
-   ]
-  },
-  {
-   "id": "1a770ead55",
-   "text": "Short sections let you try the change without waiting.",
-   "at": [
-    "tutorials/drop:33 map:recap"
    ]
   },
   {
@@ -11263,6 +11242,13 @@
    "text": "A volume-swelled guitar, doubled, a tape echo into a long hall.",
    "at": [
     "presets/chains:23 map:about"
+   ]
+  },
+  {
+   "id": "2bfecc069c",
+   "text": "The third part is the first one again, but now it is a return, because you missed it.",
+   "at": [
+    "tutorials/return:49 map:recap"
    ]
   },
   {
@@ -21156,6 +21142,13 @@
    ]
   },
   {
+   "id": "516923c0c4",
+   "text": "Three parts, still only two notes. A change to a pattern they share is heard in all three.",
+   "at": [
+    "tutorials/return:35 map:recap"
+   ]
+  },
+  {
    "id": "517e260195",
    "text": "A ride cymbal.",
    "at": [
@@ -28410,13 +28403,6 @@
    "max": 180
   },
   {
-   "id": "6c1b1f40aa",
-   "text": "Make three sections from two notes. One part falls silent in the middle, then comes back with a different ending.",
-   "at": [
-    "tutorials/return:6 map:about"
-   ]
-  },
-  {
    "id": "6c22880f12",
    "text": "Low, high, low, rest. As the high note climbs, one line becomes two.",
    "at": [
@@ -34263,6 +34249,13 @@
    ]
   },
   {
+   "id": "8249f3dcf0",
+   "text": "The piano pattern repeats while the part plays. The same notes can appear in more than one part.",
+   "at": [
+    "tutorials/return:14 map:recap"
+   ]
+  },
+  {
    "id": "824f78e45e",
    "text": "Soft felt to hard wood",
    "at": [
@@ -35895,14 +35888,6 @@
     "libraries/studios:166 map:hint"
    ],
    "max": 160
-  },
-  {
-   "id": "88d8984a18",
-   "text": "Three sections from two notes: one part falls silent, then comes back",
-   "at": [
-    "tutorials/return:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "88daa925b5",
@@ -37765,6 +37750,13 @@
     "racks/quintet-octaves:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8f4b37631f",
+   "text": "Short parts let you try the change without waiting.",
+   "at": [
+    "tutorials/drop:33 map:recap"
+   ]
   },
   {
    "id": "8f4ccd7710",
@@ -47922,6 +47914,13 @@
    ]
   },
   {
+   "id": "b551613c40",
+   "text": "Make three parts from two notes. One voice falls silent in the middle, then comes back with a different ending.",
+   "at": [
+    "tutorials/return:6 map:about"
+   ]
+  },
+  {
    "id": "b551b2a7c7",
    "text": "Talking Acid",
    "at": [
@@ -53299,6 +53298,14 @@
    "at": [
     "studios/drum-and-bass:160 step(ask)"
    ]
+  },
+  {
+   "id": "c96ecede41",
+   "text": "Three parts from two notes: one voice falls silent, then comes back",
+   "at": [
+    "tutorials/return:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c9759571e2",
@@ -62537,13 +62544,6 @@
    "text": "The strokes that lead a gamelan, and its great gong.",
    "at": [
     "presets/percussion:157 hands(about)"
-   ]
-  },
-  {
-   "id": "eb2f32f47c",
-   "text": "Three sections, still only two notes. A change to a pattern they share is heard in all three.",
-   "at": [
-    "tutorials/return:35 map:recap"
    ]
   },
   {
