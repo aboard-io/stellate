@@ -70,7 +70,7 @@
 [dir="rtl"] :is(.pl-knob > span, .pl-sl, .pc-sl .way, .pc-fd .way, .pc-pad .way, .pc-bar .way, .pc-cube) { direction: ltr; unicode-bidi: isolate }
 [dir="rtl"] :is(.pl, .pl-pop) output { unicode-bidi: plaintext }
 [dir="rtl"] .pl-pick { background-position: left 10px center, 0 0 }
-/* THE GRID (docs/CONTROLS.md). The outer one is square: a unit and the gap after it, --cell. The inner one is a tenth of it, --mod: a unit is
+/* THE GRID (docs/GRID.md). The outer one is square: a unit and the gap after it, --cell. The inner one is a tenth of it, --mod: a unit is
    9 and a gap 1. A line is one unit high and six cells wide, a standing one the same on its side, and anything bigger is whole cells with the
    gaps between them, so every edge meets its neighbour's. In a line the first cell has what it is (its picture, a switch, an arrow), and its
    name starts on the second. Under a finger the module grows and nothing changes in proportion */

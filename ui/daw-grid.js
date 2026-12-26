@@ -1,5 +1,5 @@
 // THE EDITOR'S GRID (docs/DAW.md, "The editor's grid"): the one way anything is laid out under the song. A tab says which modules it
-// has; this says where they go. Everything stands on one square grid (docs/CONTROLS.md): a line is one cell high and six wide, and
+// has; this says where they go. Everything stands on one square grid (docs/GRID.md): a line is one cell high and six wide, and
 // a module is as wide as the lines it holds. A module shows three columns of controls at most, and with More every setting it has, beside them. Room
 // that is left goes to what is drawn: a curve, an instrument, the pads. On a phone modules take the width and go down the page.
 // Defines window.S88DawGrid: a function of the page's helpers (g).
@@ -18,7 +18,7 @@ function place(list, n, R, deep) {
     if (!got) return null; for (let x = 0; x < w; ++x) for (let y = 0; y < d; ++y) full.add(key(got[0] + x, got[1] + y)); out.push([...got, w, d]); rows = Math.max(rows, got[1] + d); }
   return Object.assign(out, { rows });
 }
-/** EVERYTHING IS A LINE (docs/CONTROLS.md): a number, a switch, a choice, a word to type and a button are one height, and pile up in columns
+/** EVERYTHING IS A LINE (docs/GRID.md): a number, a switch, a choice, a word to type and a button are one height, and pile up in columns
  *  two cells wide, down and then across, in the order they came. What stands: three to six of one kind, to be compared side by side; a
  *  pair, or a crowd on a phone, lies down with the rest. tall: how many lines a column holds. first: what stands goes before the lines */
 const isLine = e => e.matches('.rg, .rg-strip, .fld, label, .pl-b') && !e.querySelector('.pc-cube');

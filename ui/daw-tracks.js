@@ -61,7 +61,7 @@ const key = (cls, k, inside, label, on, go, more) => h('button', { type: 'button
 /** left, right or the middle. It goes out from its middle, so it is not taken for the volume */
 const short = v => { const n = Math.round(v); return !n ? msg('mixer-centre') : msg(n < 0 ? 'mixer-left' : 'mixer-right', { value: Math.abs(n) }); };
 function place(id, name, path, value) {
-  const e = slider({ id, song: path.join('.'), label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, value: value || 0, color: INK, about: msg('track-pan'),
+  const e = slider({ id, song: path.join('.'), label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, mid: true, value: value || 0, color: INK, about: msg('track-pan'),
     format: g.panText, short, set: g.set(path, 'PAN'), done: paint });
   e.classList.add('pan');
   e.title = msg('track-pan');
