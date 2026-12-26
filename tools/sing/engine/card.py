@@ -1,6 +1,6 @@
 """The singer's card, ui/cards/singer.bin: everything the engine needs of what was learned.
 
-    python -I tools/sing/engine/card.py [WEIGHTS.pt] [--made FOLDER]
+    python -I tools/sing/engine/card.py [WEIGHTS.pt] [--made FOLDER] [--height 0..1]
 
 One command, run after each training (docs/SINGER.md, "A new voice"). It writes the card in 8 bits, says what the 8
 bits lose, and writes what tests/s88singer.cpp compares the engine with: a few frames of the net's own answers, and
@@ -23,7 +23,9 @@ import where  # noqa: E402
 from net import BANDS, BINS, CURVES, HIGHEST, LOWEST, MANNERS, MOST, MOVES, REACH, WIDTH  # noqa: E402
 from phones import ALL, BURSTING  # noqa: E402
 from sheet import HOP, NUMBERS  # noqa: E402
-from sing import INTAKE, Singer  # noqa: E402
+from height import ALIKE, FROM, KEYS, LIKE, STEPS  # noqa: E402
+from phones import VOWELS  # noqa: E402
+from sing import SLT, Singer  # noqa: E402
 from plan import life as astray, plan as plan_of  # noqa: E402
 from plan.__main__ import notes_of, write as write_plan  # noqa: E402
 from plan.plan import BREATH, INHALE  # noqa: E402
@@ -32,7 +34,7 @@ from vocoder.grid import GRID, LAG, PULSE  # noqa: E402
 
 CARD = ROOT / 'ui/cards/singer.bin'
 FIXTURES = ROOT / 'tests/fixtures/singer'
-PHRASES = 'row scale leaps slow fast clusters clementine'.split()
+PHRASES = 'row scale leaps slow fast clusters clementine moon'.split()
 KINDS = 'vowel rest near shut other'.split()
 KERNEL, HIDDEN = 5, 16
 EVERY = 48           # the fixture keeps one frame in so many
@@ -99,13 +101,18 @@ def exact(name):
     return plan_of(notes_of(phrase), phrase.get('vibrato'), life=False)
 
 
-def wall(singer, name):
-    """A phrase with her movements and her manner standing still, so that two answers can be compared."""
+def wall(singer, name, high=True):
+    """A phrase with her movements and her manner standing still, so that two answers can be compared. `high`: with
+    what she does to a vowel as she climbs."""
     plan = exact(name)
     count = min(len(plan['f0']), round(plan['phones'][-1]['t1'] / HOP))
     f0 = np.asarray(plan['f0'][:count], 'f4')
     still = np.zeros((count, MOVES), 'f4'), np.tile(singer.manner, (count, 1)).astype('f4')
-    return singer.frames(singer.timed(plan['phones']), f0, *still), f0, plan
+    phones = singer.timed(plan['phones'])
+    frames = singer.frames(phones, f0, *still)
+    if high:
+        frames['env'] = frames['env'] + singer.much_high * (singer.height(frames['env'], f0, phones) - frames['env'])
+    return frames, f0, plan
 
 
 def force(singer):
@@ -113,9 +120,9 @@ def force(singer):
     twice the size and the other way about: her voice from soft to strong. Applied to the frames, it is there at
     once, where the net would need half a second's notice."""
     before = singer.manner.copy()
-    frames, _, _ = wall(singer, 'row')
+    frames, _, _ = wall(singer, 'row', high=False)
     singer.manner = before + np.array([STEP] + [0] * (MANNERS - 1), 'f4')
-    pushed, _, _ = wall(singer, 'row')
+    pushed, _, _ = wall(singer, 'row', high=False)
     singer.manner = before
     on = frames['voiced'] > 0.5
     far = [(pushed[k] - frames[k])[on].mean(0) for k in ('env', 'noise')]
@@ -123,20 +130,23 @@ def force(singer):
 
 
 def living(singer):
-    """What is not the net's: her breath's pulse, her climb, and the numbers of life.py."""
+    """What is not the net's: her breath's pulse, the numbers of life.py, her breaths, and height.py's table."""
     pulse = np.stack([PULSE, np.full(BANDS, LAG)]) if singer.pulse is None else singer.pulse
     few = [astray.WANDER[0][0], astray.WANDER[1][0], life.SWAY, life.SPENT, life.AIRY, DIP, BREATH, INHALE,
-           astray.RATE, astray.DEPTH, *astray.GROWS, astray.BEAT, astray.FURTHEST, astray.PACE, astray.CONSONANT]
+           astray.RATE, astray.DEPTH, *astray.GROWS, astray.BEAT, astray.FURTHEST, astray.PACE, astray.CONSONANT, life.INTAKE]
     flicker = np.interp(GRID, *life.FLICKER)
-    return (floats(pulse) + floats(singer.net.climb.numpy()) + floats(few) + floats(flicker)
-            + floats(singer.breath() + INTAKE))
+    breaths = np.stack([singer.breath(v) + life.VOICE for v in VOWELS])
+    shapes = np.zeros((len(LIKE), BINS))
+    shapes[:, (GRID > 200) & (GRID < 5000)] = singer.height.hers
+    return (floats(pulse) + floats(few) + floats(flicker) + floats(breaths)
+            + floats([FROM, ALIKE, singer.much_high]) + floats(shapes) + floats(singer.height.table))
 
 
 def write(singer, gain):
     net = singer.net
     curve = force(singer)
-    out = b'S88SING1' + struct.pack('<16H', 3, len(ALL), NUMBERS, MOVES, MANNERS, WIDTH, len(REACH), KERNEL,
-                                    BINS, BANDS, CURVES, HIDDEN, len(KINDS), 0, 0, 0)
+    out = b'S88SING1' + struct.pack('<16H', 4, len(ALL), NUMBERS, MOVES, MANNERS, WIDTH, len(REACH), KERNEL,
+                                    BINS, BANDS, CURVES, HIDDEN, len(KINDS), len(LIKE), len(KEYS), STEPS)
     out += struct.pack(f'<{len(REACH)}H', *REACH)
     out += struct.pack('<8f', singer.much, singer.slow, gain, LOWEST, HIGHEST, MOST, 0, 0)
     for table in (net.sound, net.stress, net.part):
@@ -175,10 +185,15 @@ def main():
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ask.add_argument('weights', nargs='?', default='second.pt')
     ask.add_argument('--made', type=Path, default=where.MADE, help='the folder with the weights and ways.npz')
+    ask.add_argument('--height', type=float, default=1.0,
+                     help='how far she does as nine women do on a high note: 0 not at all, 1 as they do')
     given = ask.parse_args()
     torch.set_num_threads(2)
     where.MADE = given.made
     singer = Singer(given.weights)
+    singer.much_high = given.height
+    # over 7.5 kHz she has nothing, and what the engine makes up there (Air) does not climb
+    singer.height.table[..., GRID > 0.47 * SLT] = 0
     whole = {name: wall(singer, name)[0] for name in PHRASES}
     card = write(singer, loudness(singer))                  # (and from here on the singer has the card's weights)
     CARD.write_bytes(card)

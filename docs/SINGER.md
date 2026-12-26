@@ -326,10 +326,11 @@ Six hearings each, of one song. `node tools/listen/ears.mjs words` counts them.
 
 **What was measured** (25 December 2026, an M-series Mac with much else running):
 
-- The plan is the same as Python's in seven phrases, without its chance: to 0.00001 s and 0.001 Hz.
+- The plan is the same as Python's in eight phrases, without its chance: to 0.00001 s and 0.001 Hz.
 - What strays (beats, consonants, vibrato, level) has Python's sizes but its own chance.
 - 8 bits, a scale for each row: levels are 0.06 to 0.10 dB from the full weights. (6 bits: 0.3 dB. 4 bits: 1.3.)
-- The engine's frames are 0.03 dB from Python's with the same 8 bits, and its voicing differs in 1 frame of 18 734.
+- The engine's frames are 0.03 dB from Python's with the same 8 bits, high notes too, and its voicing differs in 1 frame
+  of 20 665.
 - The harmonics' sound is 29 dB or more over its difference from Python's. The noise is another noise of the same size,
   within 0.3 dB (0.6 at 44.1 and 96 kHz).
 - A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.85 MB; all of them share 4.4 MB.
@@ -345,9 +346,14 @@ After training, one command:
 
     python -I tools/sing/engine/card.py
 
-It writes `ui/cards/singer.bin` (weights, pitch, lengths, bursts, breath, and the numbers of `life.py`), says what the 8
+It writes `ui/cards/singer.bin` (weights, pitch, lengths, bursts, her breath before each vowel, what she does as she climbs
+(`height.py`), and the numbers of `life.py`), says what the 8
 bits lose, and writes again what the test compares with. Nothing in C++ changes unless the net's shape does. Then run
 `s88singer` and `singer.test.mjs`.
+
+- `--made FOLDER` takes the voice from another folder: one with `second.pt` and `ways.npz`.
+- `--height 0.5` does half of what `height.py` does to a vowel as she climbs, and 0 none of it. It is 1 at rest, and one number
+  in the card, so that the old high notes and the new can be compared.
 
 ## Retiring SUNG
 

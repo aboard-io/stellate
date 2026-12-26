@@ -87,7 +87,7 @@ bool Card::load(const uint8_t* data, size_t size) {
     Reader r { data + 8, data + size };
     uint16_t shape[16] = {};
     r.take(shape, sizeof shape);
-    const uint16_t want[] = { 3, SOUNDS, NUMBERS, MOVES, MANNERS, WIDTH, BLOCKS, KERNEL, BINS, BANDS, CURVES, HIDDEN, Habits::PLACES };
+    const uint16_t want[] = { 4, SOUNDS, NUMBERS, MOVES, MANNERS, WIDTH, BLOCKS, KERNEL, BINS, BANDS, CURVES, HIDDEN, Habits::PLACES, SHAPES, KEYS, STEPS };
     if (!std::equal(std::begin(want), std::end(want), shape)) return false;
     uint16_t far[BLOCKS] = {};
     r.take(far, sizeof far);
@@ -123,9 +123,13 @@ bool Card::load(const uint8_t* data, size_t size) {
         swell[0][i] = pulse[0][i] * float(s88m::cos(double(pulse[1][i])));
         swell[1][i] = pulse[0][i] * float(s88m::sin(double(pulse[1][i])));
     }
-    r.floats(climb, BINS);
-    static_assert(sizeof(Life) == sizeof(float) * (16 + BINS + BANDS), "all floats, on the card too");
+    static_assert(sizeof(Life) == sizeof(float) * (17 + BINS), "all floats, on the card too");
     r.take(&life, sizeof life);
+    r.floats(intake, (UW - AA + 1) * BANDS);
+    float few2[3] = {};
+    r.take(few2, sizeof few2);
+    high.from = few2[0]; high.alike = few2[1]; high.much = few2[2];
+    r.floats(high.shapes, SHAPES * BINS); r.floats(high.table, KEYS * STEPS * BINS);
     habits.differs = life.consonant;
     return r.ok && r.p == r.end && sane();
 }
@@ -143,7 +147,8 @@ bool Card::sane() const {
     for (int b = 0; b < BLOCKS; ++b) ok = ok && layer(hear[b], hearB[b]) && layer(say[b], sayB[b]);
     ok = ok && each(envMean, 300) && each(envSpread, 300) && each(noiseMean, 300) && each(noiseSpread, 300);
     ok = ok && each(pitchA, 1e3f) && each(pitchAB, 1e3f) && each(pitchB, 1e3f) && each(pitchBB, 1e3f);
-    ok = ok && all(manner, MANNERS, -100, 100) && each(force, 60) && all(swell[0], BANDS, -1, 1) && all(swell[1], BANDS, -1, 1) && each(climb, 60);
+    ok = ok && all(manner, MANNERS, -100, 100) && each(force, 60) && all(swell[0], BANDS, -1, 1) && all(swell[1], BANDS, -1, 1);
+    ok = ok && one(high.from, 100, 1000) && one(high.alike, 0.1f, 60) && one(high.much, 0, 1) && each(high.shapes, 120) && each(high.table, 60);
     for (int s = PAU + 1; s < SOUNDS; ++s) for (const auto& l : habits.length[s]) ok = ok && l.least >= (isVowel(s) ? 0 : 0.001) && l.full >= l.least && l.full < 2;
     const auto burst = [&](const Habits::Burst& b) { return one(b.late, 0, 2) && one(b.often, -1, 1); };
     for (const auto& a : habits.burst) for (const auto& b : a) for (const auto& c : b) for (const auto& d : c) for (const auto& e : d) ok = ok && burst(e);
@@ -153,7 +158,7 @@ bool Card::sane() const {
     ok = ok && one(l.quick, 0, 100) && one(l.slow, 0, 100) && one(l.sway, 0, 12) && one(l.spent, 0, 24) && one(l.airy, 0, 24) && one(l.dip, 0, 24);
     ok = ok && one(l.rest, 0.05f, 60) && one(l.inhale, 0.05f, 5) && one(l.rate, 0, 1) && one(l.depth, 0, 1) && one(l.grows, 0, 1) && one(l.grown, 0.01f, 20);
     ok = ok && one(l.beat, 0, 0.1f) && one(l.furthest, 0, 0.1f) && one(l.pace, 0, 1) && one(l.consonant, 0, 0.5f);
-    return ok && all(l.flicker, BINS, 0, 24) && all(l.intake, BANDS, -300, 60);
+    return ok && one(l.taken, -90, 20) && all(l.flicker, BINS, 0, 24) && all(intake.data(), intake.size(), -300, 60);
 }
 
 void prepareNet() { waves(); smooth(); }
@@ -199,10 +204,12 @@ void told(const Planner& plan, const Card& card, int frame, int& near, float* x)
     *x++ = float(std::min(after.t1 - after.t0, LONG) / LONG * will);
     // a frame hears of the burst of its own sound, or of the one just gone
     const double burst = here.burst >= 0 ? here.burst : before.burst;
+    // (counted in whole frames: a burst stands on one)
+    const double from = (frame - std::nearbyint(burst / HOP)) * HOP;
     for (double f : BURSTS) {
-        const float e = burst < 0 ? 0.f : float(s88m::exp(-std::fabs(t - burst) / f));
-        *x++ = t >= burst ? e : 0.f;
-        *x++ = t >= burst ? 0.f : e;
+        const float e = burst < 0 ? 0.f : float(s88m::exp(-std::fabs(from) / f));
+        *x++ = from >= 0 ? e : 0.f;
+        *x++ = from >= 0 ? 0.f : e;
     }
     *x++ = isBursting(here.sound) && here.burst < 0 ? 1.f : 0.f;
     *x++ = float(was);
@@ -297,8 +304,8 @@ bool Net::step(const Card& c, Told& t, int goal) {
     return true;
 }
 
-// More pulses a second make each harmonic stronger, 6 dB an octave, past the pitches she speaks at. Inside them the
-// net bends the spectrum by a few dB, in a few broad curves
+// Inside the pitches she speaks at the net bends the spectrum by a few dB, in a few broad curves. Over them it holds still,
+// and Life::climbs has the rest
 void pitched(const Card& c, float f0, float* env, float* noise) {
     const auto& WAVES = waves();
     const float at = s88m::log2(f0), high = std::max(c.lowest, std::min(c.highest, at));
@@ -310,9 +317,8 @@ void pitched(const Card& c, float f0, float* env, float* noise) {
         for (int i = 0; i < HIDDEN; ++i) y += c.pitchB[size_t(k * HIDDEN + i)] * h[i];
         bend[k] = c.most * s88m::tanh(y);
     }
-    const float past = at - high;           // (octaves)
     for (int i = 0; i < BINS; ++i) {
-        env[i] = past * c.climb[size_t(i)];
+        env[i] = 0;
         for (int k = 0; k < CURVES; ++k) env[i] += bend[k] * WAVES[size_t(k * BINS + i)];
     }
     for (int i = 0; i < BANDS; ++i) {

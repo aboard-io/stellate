@@ -20,19 +20,18 @@ const pitch = (x, a, b) => {
   return RATE / (48 + all.findIndex((v, i) => v > most * 0.97 && v >= (all[i + 1] ?? 0)));
 };
 const key = (x, a, b) => 69 + 12 * Math.log2(pitch(x, a, b) / 440);
-// how open the mouth is, dB: AH is loud from 800 to 1300 Hz, where EE and OO are not
+// how open the mouth is, dB: AH has its second resonance from 900 to 1500 Hz, and EE from 2100 to 3300
 const openness = (x, a, b) => {
   const n = Math.round(0.05 * RATE);
-  let high = 0, all = 0;
-  for (let from = Math.round(a * RATE); from + n <= b * RATE; from += n) for (let hz = 200; hz < 1300; hz += 20) {
+  let low = 0, high = 0;
+  for (let from = Math.round(a * RATE); from + n <= b * RATE; from += n) for (let hz = 900; hz < 3300; hz += hz === 1480 ? 640 : 20) {
     let c = 0, s = 0;
     for (let i = 0; i < n; ++i) { const w = (1 - Math.cos(2 * Math.PI * i / n)) * x[from + i], p = 2 * Math.PI * hz * i / RATE; c += w * Math.cos(p); s += w * Math.sin(p); }
-    all += c * c + s * s;
-    if (hz >= 800) high += c * c + s * s;
+    if (hz < 1500) low += c * c + s * s; else high += c * c + s * s;
   }
-  return 10 * Math.log10(high / all + 1e-20);
+  return 10 * Math.log10(low / (high + 1e-20) + 1e-20);
 };
-const says = (x, a, b, vowel, what) => { const o = openness(x, a, b); assert.ok(vowel === 'AH' ? o > -16 : o < -17, `${what}: ${vowel} by ${o.toFixed(1)} dB`); };
+const says = (x, a, b, vowel, what) => { const o = openness(x, a, b); assert.ok(vowel === 'AH' ? o > 0 : o < 0, `${what}: ${vowel} by ${o.toFixed(1)} dB`); };
 const apart = (a, b) => { let m = 0; for (let i = 0; i < Math.min(a.length, b.length); ++i) m = Math.max(m, Math.abs(a[i] - b[i])); return m; };
 const near = (got, want, what, by = 0.6) => assert.ok(Math.abs(got - want) < by, `${what}: ${got.toFixed(2)}, not ${want}`);
 const heard = (x, a, b, what) => assert.ok(db(x, a, b) > -40, `${what}: ${db(x, a, b).toFixed(0)} dB, she should sing`);
@@ -174,10 +173,15 @@ const tests = {
     assert.ok(early > late + 5, `AH first and EE later: ${early.toFixed(1)} and ${late.toFixed(1)} dB`);
   },
   async 'a very long word keeps its last vowel, and the note after goes on with it'() {
-    const e = await open(song([track([note(4, 64, 16, '[' + 'B AA1 '.repeat(14) + 'B IY1]'), note(20, 64, 12, '-')])], { bpm: 60 }));
+    const e = await open(song([track([note(4, 64, 16, '[' + 'B AA1 '.repeat(14) + 'B IY1]'), note(20, 64, 12, '-')], { patch: patchOf({ phrasing: 0 }) })], { bpm: 60 }));
     e.call('play');
     const x = e.sec(7.8);
     says(x, 1, 1.3, 'AH', 'its first'); says(x, 5.5, 7.5, 'EE', 'the last');
+  },
+  async 'a "-" after a long note is the note going on'() { // (it comes when the vowel has long begun)
+    const sing = async notes => { const e = await open(song([track(notes, { patch: patchOf({ phrasing: 0 }) })], { bpm: 60 })); e.call('play'); return e.sec(7.5); };
+    const two = await sing([note(4, 64, 16, 'la'), note(20, 64, 12, '-')]), one = await sing([note(4, 64, 28, 'la')]);
+    for (let t = 1.5; t < 7.4; t += 0.2) near(db(two, t, t + 0.2), db(one, t, t + 0.2), `the level at ${t.toFixed(1)}`, 1.5);
   },
   async 'a chord by hand takes one word'() {
     const e = await open(byHand('la lee la'));
@@ -265,8 +269,8 @@ const tests = {
     const bad = (at, x) => { const b = Uint8Array.from(good), d = new DataView(b.buffer); d.setFloat32(at, x, true); return b; };
     const floats = 8 + 32 + 14, end = good.length;                       // (the marks, the shape, the blocks' reaches)
     assert.equal(v.getUint16(8 + 10 + 2, true), 7);
-    const life = end - 4 * (16 + 64 + 20);
-    for (const [at, x, what] of [[life, NaN, 'a pitch that strays by no number'], [floats + 16, v.getFloat32(floats + 12, true), 'no range of pitch'], [floats + 8, 400, 'a gain of 400 dB'], [floats + 32, Infinity, 'a weight without end'], [life - 4 * (64 + 40), 7, 'a breath seven times itself']])
+    const high = end - 4 * (3 + 12 * 64 + 15 * 9 * 64), life = high - 4 * (17 + 64 + 15 * 20); // (what she does as she climbs; the numbers of life.py)
+    for (const [at, x, what] of [[high + 8, 1.5, 'more than all of what she does as she climbs'], [end - 4, 104, 'a level 104 dB up on a high note'], [life, NaN, 'a pitch that strays by no number'], [floats + 16, v.getFloat32(floats + 12, true), 'no range of pitch'], [floats + 8, 400, 'a gain of 400 dB'], [floats + 32, Infinity, 'a weight without end'], [life - 4 * (64 + 40), 7, 'a breath seven times itself']])
       assert.equal(load(e, bad(at, x)), 0, what);
     assert.equal(load(e, good), 1, 'and the card itself is taken');
     assert.equal(load(e, good), 1, 'twice');

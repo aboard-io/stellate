@@ -22,7 +22,7 @@ using namespace s88::singer;
 namespace {
 int bad = 0;
 void check(bool ok, const std::string& what) { if (!ok) { ++bad; std::printf("FAILED: %s\n", what.c_str()); } }
-const char* const PHRASES[] = { "row", "scale", "leaps", "slow", "fast", "clusters", "clementine" };
+const char* const PHRASES[] = { "row", "scale", "leaps", "slow", "fast", "clusters", "clementine", "moon" };
 
 Json read(const std::string& path) {
     std::ifstream f(path);
@@ -248,6 +248,17 @@ std::vector<Frame> sing(const std::string& name, const Card& c, int count) {
         for (int j = from; j < to; ++j) out[size_t(j)].voiced = turn.at(j - from) ? 1.f : 0.f;
         from = to;
     }
+    // what she does with a vowel as she climbs hears a frame a little early
+    Life life;
+    life.reset(1);
+    std::vector<Frame> plain = out;
+    near = 0;
+    for (int j = -Life::SOON; j < count; ++j) {
+        const int soon = std::min(j + Life::SOON, count - 1);
+        near = p.placeOf((soon + 0.5) * HOP, near);
+        Frame none;
+        life.climbs(c, plain[size_t(soon)].env, p.phone(near).sound, j < 0 ? none : out[size_t(j)]);
+    }
     return out;
 }
 bool openCard() {
@@ -278,7 +289,8 @@ void frames() {
         for (int j = 0; j < count; ++j) wrong += (f[size_t(j)].voiced > 0.5f) != (voiced[size_t(j)] == '1');
         double env = 0, most = 0, noise = 0;
         long n = 0, m = 0;
-        for (int i = 0, j = 3; j < count; j += every, ++i) {
+        // (Python's net has nothing after its last frame, where here the silence goes on: the frames that hear it are left out)
+        for (int i = 0, j = 3; j < count - REACH; j += every, ++i) {
             for (int b = 0; b < BANDS; ++b) if (edgeHz(b + 1) < 8000) { noise += std::fabs(k["noise"][i][b].num() / 100 - double(f[size_t(j)].noise[b])); ++m; }
             if (voiced[size_t(j)] != '1') continue;
             for (int b = 0; b < BINS; ++b) if (levelHz(b) < 7500) {

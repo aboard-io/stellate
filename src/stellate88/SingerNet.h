@@ -14,6 +14,7 @@ namespace singer {
 
 constexpr int BINS = 64, BANDS = 20, WIDTH = 160, BLOCKS = 7, KERNEL = 5, CURVES = 5, HIDDEN = 16;
 constexpr int MOVES = 6, MANNERS = 3, WAYS = MOVES + MANNERS;
+constexpr int SHAPES = 12, KEYS = SHAPES + 3, STEPS = 9;
 constexpr int NUMBERS = 21, AROUND = 5, NAMED = 32;
 constexpr int INPUTS = AROUND * NAMED + NUMBERS + WAYS;
 constexpr int REACH = 30;                   // frames either side of one that it hears
@@ -34,7 +35,14 @@ struct Card {
     Habits habits;
     // how her breath swells with each pulse of the voice, in each band: cos and sin of how late, times how deep
     float swell[2][BANDS] = {};
-    std::vector<float> climb;               // dB an octave: what each level does past her own pitches
+    // what she does with a vowel as she climbs (tools/sing/learned/height.py): dB for each of KEYS sounds, twelve vowels and
+    // the nasals, at STEPS pitches a tone apart, and the shape of each vowel, by which a frame is known. `much`: how far she
+    // goes that way, 0 to 1
+    struct High {
+        float from = 262, alike = 3.5f, much = 1; // Hz; dB
+        std::vector<float> shapes, table;   // SHAPES * BINS, KEYS * STEPS * BINS
+    } high;
+    std::vector<float> intake;              // dB: a breath before each vowel, in each band
     // what a living singer adds (SingerLife.h): cents, dB and seconds, and the shape of a breath she takes
     struct Life {
         float quick = 0, slow = 0;          // the pitch: a stray soon forgotten, and one that lasts
@@ -42,7 +50,8 @@ struct Card {
         float rest = 1, inhale = 0;         // a rest this long has a breath in it, no longer than that
         float rate = 0, depth = 0, grows = 1, grown = 1; // a vibrato's cycles, as shares; what it begins at, and until when
         float beat = 0, furthest = 0, pace = 0, consonant = 0; // how far off the beat; how much a consonant's length differs
-        float flicker[BINS] = {}, intake[BANDS] = {};
+        float taken = 0;                    // dB: how loud a breath is when the plan does not say
+        float flicker[BINS] = {};
     } life;
     bool load(const uint8_t* data, size_t size);
     bool sane() const;                      // every number is one, and one that can be

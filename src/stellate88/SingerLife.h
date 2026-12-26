@@ -21,13 +21,14 @@ public:
     const Swing& swing() const { return vibrato; }
     // the frame as she sings it then. `near` is the plan's sound at the frame; `rested`: there is time to take a breath
     void breathe(const Card& c, const Planner& plan, int near, int frame, bool rested, Frame& f);
-    // On a note higher than her vowel's first resonance she opens her mouth, and takes the resonance up to the note.
-    // `env` is the envelope SOON frames on, before life; it changes f, the frame that is sung now
+    // What women do with a vowel as they climb: the card's table, on the frame that is sung now (f). An open sound is
+    // whatever vowels of hers it is like, not what it is called. `env` is the envelope SOON frames on, before life
     static constexpr int SOON = 8;
-    void opens(const float* env, int sound, Frame& f);
+    void climbs(const Card& c, const float* env, int sound, Frame& f);
 private:
+    void inhales(const Card& c, const Planner& plan, int near, double t, double start, double end, double loud, Frame& f) const;
     static constexpr int WIDE = 2 * SOON + 1;
-    std::array<float, WIDE> firsts {}, open {}, hums {}; // the resonance; does the sound ring; is it an M, N or NG
+    std::array<std::array<float, KEYS>, WIDE> shares {}; // how much of each sound a frame is, SOON either side of now
     bool opened = false;
     static constexpr int STRAYS = 5;
     std::array<float, STRAYS> walk {};
