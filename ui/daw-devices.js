@@ -79,7 +79,7 @@ function effects(at, inserts) {
 // ======================================================================= the channel
 /** how loud, where between left and right, how much goes to each shared effect, and where all of it goes */
 function channel(id, name, path, q, c, out) {
-  const level = K(msg('track-volume'), [...path, 'level'], { value: toUp(q.level ?? 80), def: toUp(80), color: c, format: up => dbText(toLevel(up)), set: (up, drag) => g.set([...path, 'level'], 'VOLUME')(toLevel(up), drag) });
+  const level = K(msg('track-volume'), [...path, 'level'], { step: 0.1, value: toUp(q.level ?? 80), def: toUp(80), color: c, format: up => dbText(toLevel(up)), set: (up, drag) => g.set([...path, 'level'], 'VOLUME')(toLevel(up), drag) });
   return { id: 'channel' + id, name: msg('surface-channel'), actsW: 90, most: 4, acts: [button('out', out.says, e => out.go(e.currentTarget), { 'aria-haspopup': 'menu', 'aria-label': msg('mixer-out-of', { name, to: out.says }), title: msg('mixer-goes-to-short', { to: out.says }) })],
     sections: [{ list: [level, K(msg('track-pan'), [...path, 'pan'], { min: -100, max: 100, def: 0, mid: true, shape: 'dial', color: c, format: g.panText }),
       ...(S().fx || []).map((f, i) => busy(f) && K(msg('dev-send', { to: nice(f.type) }), [...path, 'sends', i], { def: 0, shape: 'cap', color: c }))].filter(Boolean) }] };

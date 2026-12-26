@@ -1,6 +1,7 @@
 // THE SINGER (docs/SINGER.md, "In the engine") against tools/sing, her other half in Python.
 //   s88singer plan     its plans of the phrases are the ones in tools/sing/phrases
 //   s88singer phrase   phrased, they are what tools/sing/phrasing makes of them (tests/fixtures/singer/phrased.json)
+//   s88singer quick    a voice that steps quickly from note to note does, and does not scoop
 //   s88singer frames   its net and its voicing give Python's frames (tests/fixtures/singer, by tools/sing/engine/card.py)
 //   s88singer sound    its harmonics are Python's, sample by sample, and its noise is as loud, at other rates too
 //   s88singer line     a line sung as in a song is the same in blocks of any size, and by hand it is never late
@@ -167,33 +168,40 @@ void phrased() {
         p.reset();
         p.set(&h, 1, Vibrato());
         const double moved = want["starts"].num() - notes[0].start;
+        const std::string name = path.substr(path.rfind('/') + 1) + " as " + std::to_string(want["style"].integer());
+        const auto apart = [&](const char* what, double& most, double got, double is, double least, double t) {
+            if (std::fabs(got - is) > least && most <= least) std::printf("  %s at %.3f s: %.3f, not %.3f\n", what, t, got, is);
+            most = std::max(most, std::fabs(got - is));
+        };
+        // what she does at each moment, read while the notes come in as in a song: a plan does not keep what is long over
+        double tune = 0, loud = 0, airy = 0;
+        int seen = 0;
+        const auto hear = [&](double until) {
+            for (; seen * every < want["count"].integer() && seen * every * HOP < until; ++seen) {
+                const double t = seen * every * HOP;
+                apart("tune", tune, p.pitchAt(t), want["tune"][seen].num() / 1000, 0.002, t);
+                apart("level", loud, p.loudAt(t), want["loud"][seen].num() / 100, 0.02, t);
+                apart("breath", airy, p.airyAt(t), want["airy"][seen].num() / 100, 0.02, t);
+            }
+        };
         for (size_t i = 0; i < notes.size(); ++i) {
             Syllable& s = line[i];
             s.read = read[i]; s.late = read[i].late; s.midi = float(notes[i].midi); s.note = int(i);
             s.start = notes[i].start + moved + s.late; s.end = notes[i].end + moved;
             if (notes[i].carries && p.singing()) p.carry(s.start, s.end, s.midi, &s); else p.push(s);
+            if (p.size() > 64) hear(line[i - 8].start);
         }
         p.finish();
-        const std::string name = path.substr(path.rfind('/') + 1) + " as " + std::to_string(want["style"].integer());
+        hear(NEVER);
         const Json& ends = want["ends"];
         std::string sounds;
         for (int i = 0; i < p.size(); ++i) sounds += (i ? " " : "") + std::string(nameOf(p.phone(i).sound));
         check(sounds == want["sounds"].str(), name + ": the same sounds");
-        double time = 0, tune = 0, loud = 0, airy = 0, breath = 0;
+        double time = 0, breath = 0;
         for (int i = 0; i < std::min(p.size(), int(ends.size())); ++i) {
             const double far = std::fabs(p.phone(i).t1 - ends[i].num());
             if (far > 2e-5 && time <= 2e-5) std::printf("  sound %d, %s: %.5f, not %.5f\n", i, nameOf(p.phone(i).sound), p.phone(i).t1, ends[i].num());
             time = std::max(time, far);
-        }
-        const auto apart = [&](const char* what, double& most, double got, double is, double least, double t) {
-            if (std::fabs(got - is) > least && most <= least) std::printf("  %s at %.3f s: %.3f, not %.3f\n", what, t, got, is);
-            most = std::max(most, std::fabs(got - is));
-        };
-        for (int i = 0; i * every < want["count"].integer(); ++i) {
-            const double t = i * every * HOP;
-            apart("tune", tune, p.pitchAt(t), want["tune"][i].num() / 1000, 0.002, t);
-            apart("level", loud, p.loudAt(t), want["loud"][i].num() / 100, 0.02, t);
-            apart("breath", airy, p.airyAt(t), want["airy"][i].num() / 100, 0.02, t);
         }
         for (const Json& b : want["breaths"].items()) {
             const Planner::Intake* x = p.intakeAt((b[0].num() + b[1].num()) / 2);
@@ -238,7 +246,7 @@ std::vector<Frame> sing(const std::string& name, const Card& c, int count) {
         f.hz = float(std::round(440000 * s88m::exp2((p.pitchAt(j * HOP) - 69) / 12)) / 1000); // (the plan keeps three places)
         if (c.who == MAN) f.hz /= 2;
         dress(c, net.frame(j), Manners(), f);
-        voice[size_t(j)] = net.frame(j)[BINS + BANDS];
+        voice[size_t(j)] = net.sure(j);
     }
     int near = 0;
     for (int from = 0; from < count;) {
@@ -261,6 +269,67 @@ std::vector<Frame> sing(const std::string& name, const Card& c, int count) {
         life.climbs(c, plain[size_t(soon)].env, p.phone(near).sound, j < 0 ? none : out[size_t(j)]);
     }
     return out;
+}
+// the table for how a vowel changes with pitch reaches the notes under its first row as well
+void under() {
+    static Card c = *card(MAN);
+    c.high.much = 1;
+    std::fill(c.high.table.begin(), c.high.table.end(), 0.f);
+    for (int s = 0; s < KEYS; ++s) std::fill_n(c.high.table.begin() + s * c.high.steps * BINS, int(BINS), 3.f);
+    Life life;
+    life.reset(1);
+    const std::vector<float> env(size_t(BINS), -30.f);
+    Frame f;
+    for (int j = 0; j < 40; ++j) {
+        f = Frame();
+        std::copy(env.begin(), env.end(), f.env);
+        f.hz = c.high.from / 2;
+        life.climbs(c, env.data(), AH, f);
+    }
+    check(std::fabs(f.env[BINS / 2] - env[0] - 3) < 0.01, "a note under the table is changed as its lowest one is");
+}
+// forty short tunes: how long they are on their way from note to note, s, and how far under its first note any begins
+struct Moves { double between = 0, under = 0; };
+Moves movesOf(float steps) {
+    static const double TUNE[] = { 50, 57, 53, 60, 55, 50 };
+    Habits h;
+    habitsFrom("tools/sing/plan/lengths.json", h);
+    h.steps = steps;
+    const std::vector<SungOut> sung = singLine(std::vector<SungIn>(std::size(TUNE), { "come", "" }), LANG_EN);
+    Moves out;
+    for (uint32_t song = 1; song <= 40; ++song) {
+        std::vector<Heard> notes(std::size(TUNE));
+        std::vector<Syllable> line(notes.size());
+        for (size_t i = 0; i < notes.size(); ++i) {
+            syllableOf(sung[i].ev, line[i]);
+            notes[i].start = 1 + 0.4 * double(i); notes[i].end = notes[i].start + 0.4; notes[i].midi = TUNE[i];
+            notes[i].word = sung[i].word; notes[i].said = &line[i];
+        }
+        const std::vector<Reading> read = readSong(notes, h, 1, 1, 1, song, true);
+        Planner p;
+        p.reset();
+        p.set(&h, 1, Vibrato());
+        for (size_t i = 0; i < notes.size(); ++i) {
+            Syllable& s = line[i];
+            s.read = read[i]; s.late = read[i].late; s.midi = float(notes[i].midi); s.note = int(i);
+            s.start = notes[i].start + s.late; s.end = notes[i].end;
+            p.push(s);
+        }
+        p.finish();
+        for (double t = 1.06; t < 1.2; t += HOP) out.under = std::max(out.under, TUNE[0] - p.pitchAt(t));
+        for (double t = 1.2; t < 3.4; t += HOP) {
+            double near = 100;
+            for (double n : TUNE) near = std::min(near, std::fabs(p.pitchAt(t) - n));
+            out.between += near > 0.5 ? HOP : 0;
+        }
+    }
+    return out;
+}
+void quick() {
+    const Moves slow = movesOf(0), fast = movesOf(1);
+    std::printf("from note to note: %.2f s of 40 tunes, quick %.2f s; a first note from %.2f under, quick %.2f\n", slow.between, fast.between, slow.under, fast.under);
+    check(fast.between < 0.7 * slow.between, "a voice with quick steps is less long between its notes");
+    check(slow.under > 0.5 && fast.under < 0.3, "and begins no phrase from under its note");
 }
 bool openCard(Who who) {
     const std::string name = who == MAN ? "ui/cards/singer-man.bin" : "ui/cards/singer.bin";
@@ -370,25 +439,27 @@ struct Seconds : Clock {
     explicit Seconds(double r) : rate(r) {}
     double at(double place) const override { return std::floor(place * rate + 0.5); }
 };
-std::vector<float> asInASong(const std::string& name, double rate, int block, double before = 1, Manners m = Manners()) {
+std::vector<float> asInASong(const std::string& name, double rate, int block, double before = 1, Manners m = Manners(), std::vector<float>* right = nullptr, const Under& chord = {}) {
     static Line line;
     line.reset();
     const Studio s(rate);
     const Notes n = notesOf(name);
-    std::vector<float> out(size_t((n.end.back() + before + 1) * rate));
+    std::vector<float> out(size_t((n.end.back() + before + 1) * rate)), other(out.size());
     size_t given = 0;
     for (size_t at = 0; at < out.size(); at += size_t(block)) {
         while (given < n.start.size() && (n.start[given] + before) * rate < double(at + size_t(block)) + 1.7 * rate) {
             Line::Note note;
             note.place = note.step = n.start[given] + before; note.length = n.end[given] - n.start[given];
             note.midi = n.said[given].midi; note.kind = n.kind[given]; note.s = n.said[given];
+            note.s.under = chord;
             line.sung(note, Seconds(rate));
             ++given;
         }
-        line.add(*card(WOMAN), s, m, &out[at], int(std::min(size_t(block), out.size() - at)), at);
+        line.add(*card(WOMAN), s, m, &out[at], &other[at], int(std::min(size_t(block), out.size() - at)), at);
     }
     check(line.late() == 0, name + ": no frame was late");
     check(!line.busy(), name + ": she stops when it is over");
+    if (right) *right = other; else check(out == other, name + ": one singer is the same on both sides");
     return out;
 }
 void lines() {
@@ -412,7 +483,7 @@ void lines() {
     static Line line;
     line.reset();
     const Notes n = notesOf("clementine");
-    std::vector<float> out(48000 * 20);
+    std::vector<float> out(48000 * 20), other(out.size());
     double loudest = 0;
     for (size_t at = 0, i = 0; at < out.size(); at += 128) {
         const double t = double(at) / 48000, step = 0.21 + 0.13 * double(i % 5);
@@ -429,7 +500,7 @@ void lines() {
             off = i % 3 == 0 ? t + step * 0.6 : t + step + 0.02;
             ++i;
         }
-        line.add(*card(WOMAN), s, Manners(), &out[at], 128, at);
+        line.add(*card(WOMAN), s, Manners(), &out[at], &other[at], 128, at);
     }
     for (float x : out) loudest = std::max(loudest, double(std::fabs(x)));
     std::printf("by hand   %d frames late, %.3f rms, peak %.2f\n", line.late(), std::sqrt(power(out)), loudest);
@@ -451,17 +522,36 @@ void glides() {
     Line::Note note;
     note.place = note.step = 1; note.length = 8; note.midi = 64; note.s = notesOf("clementine").said[0];
     line.sung(note, clock);
-    float out[128];
+    float out[128], other[128];
     int least = 1000;
     for (size_t at = 0; at < 48000 * 6; at += 128) {
-        std::fill_n(out, 128, 0.f);
+        std::fill_n(out, 128, 0.f); std::fill_n(other, 128, 0.f);
         if (at > 48000 * 2 && at < 48000 * 4) clock.beat -= 3; // (a glide of two seconds, 5 % faster)
         line.heed(clock, double(at), 0);
-        line.add(*card(WOMAN), s, Manners(), out, 128, at);
+        line.add(*card(WOMAN), s, Manners(), out, other, 128, at);
         if (at > 48000 * 2) least = std::min(least, line.ready());
     }
     std::printf("a long note in a tempo that glides: at least %d frames ready\n", least);
     check(least > 40, "a glide throws nothing away that it does not change");
+}
+// A group: the same in blocks of any size, no copies of the first singer, and about as loud as one
+void groups() {
+    Manners m;
+    m.singers = 6; m.scatter = 0.4f; m.detune = 12; m.wide = 0.6f;
+    const float chord[] = { 64, 60, 57 };
+    const Under under = shared(chord, 3, 6);
+    check(under[0] == 0 && under[1] == 0 && under[2] == -4 && under[3] == -4 && under[4] == -7 && under[5] == -7, "six share three notes, two to each");
+    check(shared(chord, 3, 2)[1] == -4, "two take the top two");
+    std::vector<float> right, again;
+    const std::vector<float> one = asInASong("clementine", 48000, 128), all = asInASong("clementine", 48000, 128, 1, m, &right), odd = asInASong("clementine", 48000, 441, 1, m, &again);
+    check(all == odd && right == again, "a group: the same in blocks of any size");
+    double both = 0;
+    for (size_t i = 0; i < all.size(); ++i) both += double(all[i]) * double(one[i]);
+    const double alike = both / std::sqrt(power(all) * power(one)) / double(all.size());
+    std::printf("a group of six: %+.1f dB beside one, alike by %.2f\n", 10 * std::log10(power(all) / power(one)), alike);
+    check(std::fabs(10 * std::log10(power(all) / power(one))) < 2.5, "a group is about as loud as one");
+    check(alike < 0.75, "and the others are not copies of the first");
+    asInASong("fast", 48000, 128, 1, m, &right, under);
 }
 void wav(const std::string& path, const std::string& name, int rate) {
     // (from where the phrase's plan begins, so that tools/sing/tests can measure the one by the other)
@@ -495,12 +585,14 @@ int main(int argc, char** argv) {
     const std::string what = argc > 1 ? argv[1] : "";
     if (what.empty() || what == "plan") plans();
     if (what.empty() || what == "phrase") phrased();
-    if (what != "plan" && what != "phrase" && openCard(WOMAN) && openCard(MAN)) {
+    if (what.empty() || what == "quick") quick();
+    if (what != "plan" && what != "phrase" && what != "quick" && openCard(WOMAN) && openCard(MAN)) {
         for (Who who : { WOMAN, MAN }) {
             if (what.empty() || what == "frames") frames(who);
             if (what.empty() || what == "sound") sounds(who);
         }
-        if (what.empty() || what == "line") lines(); glides();
+        if (what.empty() || what == "frames") under();
+        if (what.empty() || what == "line") { lines(); glides(); groups(); }
         if (what == "cost") cost();
         if (what == "wav" && argc > 3) wav(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 48000);
     }

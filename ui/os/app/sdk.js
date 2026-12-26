@@ -141,7 +141,7 @@ function targetKey(target) {
   if (AA.sheets?.knob(target)) return 'sheet:' + target.module + ':' + target.param;
   const p = String(target.param || 'cutoff').toLowerCase();
   if (p === 'bpm' || p === 'swing' || p === 'master' || p.startsWith('vid.')) return 'song:' + p;
-  return 'track:' + (target.track | 0) + ':' + p + ':' + (target.k | 0);
+  return 'track:' + (target.track | 0) + (target.pad >= 0 ? '.' + target.pad : '') + ':' + p + ':' + (target.k | 0);
 }
 
 /** Resolve live song, audio telemetry, and studio state tokens inside SDK text strings @param {unknown} raw */

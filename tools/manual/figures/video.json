@@ -6,86 +6,89 @@
       900
     ],
     "do": [
-      "wait:900",
-      "click:editor=Add something",
+      "wait:700",
+      "click:Add something",
       "wait:300",
       "click:Shapes",
       "wait:300",
       "click:Star",
-      "wait:1500"
+      "wait:1500",
+      "wait:700"
+    ],
+    "part": [
+      0,
+      108,
+      3300,
+      790
     ],
     "pad": 0,
-    "part": [
-      300,
-      496,
-      1500,
-      404
-    ],
     "marks": [
       [
-        321,
-        548
+        30,
+        124
       ],
       [
-        876,
-        548
+        941,
+        126
       ],
       [
-        975,
-        680
+        941,
+        418
       ],
       [
-        1249,
-        548
+        1626,
+        126
       ],
       [
-        1526,
-        548
+        2057,
+        126
+      ],
+      [
+        2747,
+        126
       ]
     ]
   },
   "video-place": {
     "address": "#video",
     "size": [
-      3700,
-      900
+      3300,
+      1300
     ],
     "do": [
-      "wait:900",
-      "click:editor=Add something",
+      "wait:700",
+      "click:Add something",
       "wait:300",
       "click:Shapes",
       "wait:300",
       "click:Star",
-      "wait:1500"
+      "wait:1500",
+      "eval:document.querySelector('[data-card=\"vid.pics\"]').scrollIntoView({block:'end'})",
+      "wait:700"
+    ],
+    "part": [
+      0,
+      935,
+      3300,
+      350
     ],
     "pad": 0,
-    "part": [
-      1880,
-      496,
-      1800,
-      404
-    ],
     "marks": [
       [
-        1896,
-        548
+        104,
+        996
       ],
       [
-        2324,
-        548
+        992,
+        957
       ],
       [
-        2668,
-        558
+        1210,
+        996
       ],
       [
-        2872,
-        548
-      ],
-      [
-        3238,
-        548
+        1882,
+        1052
       ]
     ]
   }

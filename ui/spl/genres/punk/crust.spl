@@ -31,7 +31,7 @@ let genre = {
     reverb: 10,
   },
   lead: {
-    sound: "Lead singer, sung", player: "BARK", phrases: "hold", sings: "RASP", level: 0,
+    sound: "Driven guitar, sampled", player: "LEAD GUITAR", level: -4,
     pan: 4, reverb: 14,
   },
   bassline: {style: "rock eighths"},
@@ -42,10 +42,7 @@ let genre = {
     reverb: 40,
   },
   counter: {
-    sound: "Fuzz guitar, sampled", plays: "own", player: "LEAD GUITAR", level: -4, reverb: 30,
-  },
-  voice: {
-    sound: "Tenor duet, sung", plays: "unison", player: "EVERYBODY", octave: -1, level: -4,
+    sound: "Fuzz guitar, sampled", plays: "own", player: "HIGH GUITAR", level: -4, reverb: 30,
   },
   style: {sound: "extreme-metal", mix: "PUNK", glue: 5},
 }
@@ -62,7 +59,7 @@ let reading = {
   scale: ["minor"],
   steps: {snare: [4, 12]},
   chords: "many",
-  has: ["kick", "snare", "picked bass", "driven guitar", "singer"],
+  has: ["kick", "snare", "picked bass", "driven guitar"],
   lacks: ["keyboard", "piano", "brass"],
   rhythm: "The D-beat: a kick, the snare, two kicks round the middle, the snare. The slow parts march on the toms.",
   melody: "The voice barks on a few notes. Later bands give a guitar a sad, singable line above.",
@@ -83,5 +80,5 @@ let reading = {
   articles: ["Crust punk", "D-beat"],
   sure: "fairly",
   own: ["The guitar tune over the riff, from the later bands", "Bristol for Amebix"],
-  cannot: ["A guitar that feeds back into the slow parts", "Two barking voices that trade words"],
+  cannot: ["Barking voices: a lead guitar has their part", "A guitar that feeds back into the slow parts", "Two barking voices that trade words"],
 }

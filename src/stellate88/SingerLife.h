@@ -15,6 +15,8 @@ void prepareLife();                         // what is worked out once, before a
 class Life {
 public:
     void reset(uint32_t seed);
+    // One of a group: a vibrato that goes round at another time than the first's (in turns), and is that much smaller (0..1)
+    void apart(double turns, double less) { vibrato.turns = vibrato.strays = turns; calmer = less; }
     // Time goes on by a frame. Frames are asked for in order
     void next(const Card& c, int frame, const Vibrato& v);
     float stray(const Card& c) const { return walk[0] * c.life.quick + walk[1] * c.life.slow; } // cents
@@ -35,6 +37,7 @@ private:
     std::array<float, BINS> flick {};
     float level = 0, airy = 0;
     Swing vibrato;
+    double calmer = 0;
     uint32_t seed = 1;
     double begins = 0;                      // where this phrase began
 };

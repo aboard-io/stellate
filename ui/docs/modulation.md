@@ -42,7 +42,7 @@ To make a filter open and close once in each bar:
    A wave appears under the track.
 5. Click the three dots of the wave, and choose 1 bar under **In time**.
    The wave now takes one bar.
-6. Turn **Amount** to set the size of the wave.
+6. Drag **Amount** to set the size of the wave.
 7. Press the play button.
    The filter opens and closes with the wave.
 
@@ -60,17 +60,17 @@ The box **What moves what**, on the tab **Devices**, lists every route of a soun
 
 To make loud notes brighter:
 
-1. Open the tab **Devices** of the track.
+1. Open the tab **Devices** of the track, and press **All settings**.
 2. Move along the editor to the box **What moves what**.
 3. Press **Add**.
    A menu shows the parts of the sound.
 4. Choose **Cutoff** under **Filter**.
-   A route appears, with a wave as its source.
+   A route appears, with **Wave 1** as its source.
 5. Choose **How hard** in the first menu of the route.
-6. Drag the slider of the route to 60.
+6. Drag the control at the end of the route to 60.
    Loud notes now open the filter further than soft ones.
 
-A slider to the left of the middle turns the movement upside down. **More** has **Only as much as** for each route. It names a second source, which sets how much of the first one passes.
+To the left of its middle, the control turns the movement upside down. **More** has **Only as much as** for each route. It names a second source, which sets how much of the first one passes.
 
 ## Shaping each note with an envelope
 
@@ -78,12 +78,14 @@ An envelope is a shape that runs once for each note. Every voice of a sound has 
 
 To make a plucked sound:
 
-1. Open the tab **Devices** of the track.
-2. Drag **Attack** down in the box **Shape**.
+1. Open the tab **Devices** of the track, and press **All settings**.
+2. Press the name **Envelope** in the box **Shape**.
+   Its settings appear under the drawing.
+3. Drag **Attack** to the left.
    The note starts at once.
-3. Drag **Hold** down to 0.
+4. Drag **Hold** down to 0.
    The note fades even while the key is held.
-4. Turn **Sweep** up in the box **Filter**.
+5. Drag **Sweep** to the right in the box **Filter**.
    The filter opens at the start of each note and closes again.
 
 The box **Envelope** draws the same shapes, one for each voice. Drag a point of the drawing. Under **More** it has ready shapes, such as **Pluck** and **Swell**, and **Draw it in points**, which makes a line with up to 16 points.
@@ -275,7 +277,7 @@ Table: Commands for modulation
 
 ## Notes
 
-- The knob keeps its own value while a route moves the sound.
+- A setting keeps its own value while a route moves the sound. A blue line on its top edge shows how far the route takes it.
 - On a drum track, each pad has waves and routes of its own.
 - In SPL the waves are `LFO 1` to `LFO 4`, **How hard** is `VELOCITY`, and **Chance** is `RANDOM`.
 

@@ -8,6 +8,13 @@
  ],
  "controls": [
   {
+   "part": "The shapes",
+   "name": "A shape",
+   "range": "Points",
+   "about": "The Envelope and the Filter are drawings. Drag their points, or press the name: that lays out the settings under it.",
+   "on": "/^(Envelope|Filter)$/"
+  },
+  {
    "name": "The sound",
    "range": "One for each pad, or none",
    "about": "Chooses the drum that you shape. A sound with no pads does not have it.",
@@ -204,7 +211,7 @@
    "part": "What moves what",
    "name": "Add",
    "range": "Button",
-   "about": "Adds a link from a thing that moves to a knob."
+   "about": "Adds a link from a thing that moves to a setting."
   },
   {
    "part": "What moves what",
@@ -228,5 +235,9 @@
    "about": "Chooses the drum, on a drum track.",
    "sometimes": true
   }
+ ],
+ "do": [
+  "eval:(async()=>{for(let i=0,b;i<9&&(b=[...document.querySelectorAll('.nroom button[aria-expanded=false]')].find(b=>/^(Envelope|Filter)$/.test(b.textContent.trim())));i++){b.click();await new Promise(r=>setTimeout(r,120))}})()",
+  "wait:700"
  ]
 }

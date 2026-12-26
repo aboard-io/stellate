@@ -60,7 +60,11 @@
 (async () => {
   const id = decodeURIComponent(location.hash.slice(1)), up = window.parent !== window && window.parent;
   if (!up || !up.S88Surface) { location.replace('./#' + encodeURIComponent(id) + '/in'); return; }
+  // Do not subscribe to the parent if Back beat the first download.
+  let gone = false;
+  addEventListener('pagehide', () => { gone = true; }, { once: true });
   await up.S88Surface.page.g.X.videoReady(); // (the song's video is the page's too, and it is there before what the page has is taken over)
+  if (gone) return;
   // (what the page has already: the song, its commands, the engine, the lists. A room's own drawing is loaded here)
   const setLanguage = () => {
     document.documentElement.lang = up.S88L10n.lang();
@@ -91,7 +95,7 @@
     'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/patch.js', 'kit/net.js', 'kit/genre-picks.js',
     'kit/sdk-panels.js', 'kit/sdk-canvas.js', 'kit/window.js', 'kit/cube.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'kit/life.js',
     'studio-components.js', 'studio-control.js', 'drag-lock.js', 'model-tuning.js', 'model-kit.js', 'spl-next.js', 'repl-engine.js',
-    'learn-engine.js', 'studio-runner.js', 'kit/labs.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'fourth-hand-art.js', 'fourth-hand.js', 'drone-lab.js', 'kit/keybed.js', 'kit/plain.js', 'kit/hold.js',
+    'learn-engine.js', 'studio-runner.js', 'kit/labs.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'fourth-hand-art.js', 'fourth-hand.js', 'drone-lab.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/hold.js',
     'kit/controls.js', 'videotape.js', 'tape-studio.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'tape-table.js',
     'life-lab.js', 'stellate-85.js', 'west-distributor.js', 'model-d-dsp.js', 'model-d.js', 'synthbook.js',
     'workshop.js', 'optical-labs.js', 'sound-workshops.js', 'buchla-100.js', 'studio-labs.js', 'lesson-room.js', 'lesson-views.js',
@@ -167,6 +171,7 @@
     DRAWN.push('controls-screen.js', 'controls-panel.js');
   }
   await Promise.all(DRAWN.concat('room-host.js').map(load));
+  if (gone) return;
   await window.S88RoomHost.open(id, document.getElementById('room'), up);
 })().catch(e => { console.error(e); document.getElementById('room').textContent = window.S88L10n?.t('room-open-error', { error: String(e) }) || String(e); });
 </script>

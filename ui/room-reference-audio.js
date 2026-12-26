@@ -3,7 +3,7 @@
 'use strict';
 const { S88: M, S88Web: web, S88App: A, S88Takes: takes } = window;
 const math = A.referenceMath;
-let record = null, match = true, storageIssue = '';
+let match = true, storageIssue = '';
 
 // A separate store, never enumerated by takes, song save, sync or export.
 // Keep the original file when possible, a snapshot for a take that may go away.
@@ -68,6 +68,8 @@ async function analyze(buffer, from, to, valid) {
 window.S88Rooms.referenceAudio = (g, picker, changed) => {
   if (M.plugin || web?.native || !web?.compare || !web.context()?.createBuffer) return null;
   const ac = web.context(), state = A.reference;
+  // Only this visit needs decoded audio. The private store has the original.
+  let record = null;
   let bus, src, generation = 0, loading = false, issue = '', pending;
   let offsets = [0, 0], on = false, alive = true, releasing = 0;
   const catalog = new Map();
@@ -248,6 +250,7 @@ window.S88Rooms.referenceAudio = (g, picker, changed) => {
       alive = false;
       ++generation;
       disconnect();
+      record = null;
     }
   };
 };

@@ -17,7 +17,7 @@ Table: Use by keyboard and by screen reader
 | Part | By keyboard | For a screen reader |
 | --- | --- | --- |
 | Buttons of the bar and of the heads of tracks | Tab, then Return | Each has a name. |
-| Knobs and sliders | Tab, then the arrow keys | Each says its name and value. |
+| Settings | Tab, then the arrow keys, or a number and Return | Each says its name and value. |
 | Menus | Return opens a menu, the arrow keys move in it, and Return chooses | The items have names. |
 | List of places | The arrow keys, then Return | A tree of names, with the place that is open. |
 | The song | Tab goes to the parts, the heads and the blocks | Each block says its track, its part and its pattern. |
@@ -41,9 +41,9 @@ Table: Keys that work everywhere
 | Tab, Shift-Tab | Go to the next or the previous control. |
 | Return | Presses the button. |
 | Space | Starts and stops the song. |
-| Arrow keys | Move a knob by one step. |
-| Page Up, Page Down | Move a knob by ten steps. |
-| Home, End | Move a knob to its lowest or highest value. |
+| Arrow keys | Move a setting by one step. |
+| Page Up, Page Down | Move a setting by ten steps. |
+| Home, End | Move a setting to its lowest or highest value. |
 | / | Opens the Library. |
 | Escape | Closes what is on top: a menu, the Library or a room. With none of them open, it closes the editor under the song. |
 | Command-Z, Command-Shift-Z | Take back a change, and make it again. |

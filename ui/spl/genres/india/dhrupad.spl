@@ -9,7 +9,8 @@ let genre = {
   played: {repeats: "exact", dynamics: "level", strums: "block", room: "none"},
   form: {
     energy: "rise",
-    sections: [{role: "verse", name: "Alap", bars: 4, with: ["bass", "lead"], tempo: [82, 107]}, {role: "bridge", name: "Jor, jhala", bars: 4, with: ["bass", "lead"], tempo: [108, 110]}, {role: "verse", name: "Sthayi", bars: 4, tempo: 110, with: ["bass", "lead", "drums"]}, {role: "bridge", name: "Antara", bars: 4, tempo: 112, with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: 114, with: ["bass", "lead", "drums"]}, {role: "chorus", name: "Layakari", bars: 4, tempo: [118, 132], with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: [130, 96], with: ["bass", "lead", "drums"]}],
+    sections: [{role: "verse", name: "Alap", bars: 4, with: ["bass", "lead"], tempo: [82, 107], words: "aa na-ri, re na-na, te-re nom, ri-re na-na, aa nom"},
+      {role: "bridge", name: "Jor, jhala", bars: 4, with: ["bass", "lead"], tempo: [108, 110], melody: {by: {recite: 3, riff: 1}, notes: [8, 14], rests: 8, range: [-5, 5], leaps: 0, held: 0, offbeat: 0}, words: "ri-re re-na na-na, te-re na-na ri-re nom, re-na na-na te-re na, nom ta-na nom ta-na nom"}, {role: "verse", name: "Sthayi", bars: 4, tempo: 110, with: ["bass", "lead", "drums"]}, {role: "bridge", name: "Antara", bars: 4, tempo: 112, with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: 114, with: ["bass", "lead", "drums"]}, {role: "chorus", name: "Layakari", bars: 4, tempo: [118, 132], with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: [130, 96], with: ["bass", "lead", "drums"]}],
   },
   dials: {
     graces: none, runs: none, slides: 50, tremolo: none, varies: 15, room: 20, pauses: none,

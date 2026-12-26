@@ -16,18 +16,21 @@ Table: The bar
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Places** | ON, OFF | Shows the list of places at the left of the song, or folds it away. On the map there is no list, and no button. |
+| **The browser** | ON, OFF | Shows the Library at the left of the song, or folds it away. The key is B. |
 | **The song's name** | Menu | Opens the menu of the song: a new one, open, export and the rest. |
 | **Back to the start** | Button | Moves the play line to the first bar. |
+| **Stop** | Button | Stops the song. |
 | **Play** | ON, OFF | Plays the song, and stops it. The key is Space. |
-| **Repeat this part** | ON, OFF | Plays the chosen part again and again. |
-| **The tempo** | Button | Shows the tempo. Click it on each beat to set the tempo by hand. The key is F8. |
-| **Tempo** | Menu | The arrow beside the tempo. Opens the tempo, the swing and the time signature. |
+| **Record** | ON, OFF | Records on the tracks that are ready to record. |
+| **Loop** | ON, OFF | Plays the bars of the loop again and again. |
+| **Metronome** | ON, OFF | Plays a click on every beat. |
+| **The tempo** | Menu | Shows the tempo, and opens its menu: the tempo and the swing. |
+| **Time signature & cycle** | Menu | Sets how many beats a bar has, and the length of a longer cycle. |
 | **Key and scale** | Menu | Opens the key and the scale of the song. The button shows them now. |
 | **Undo** | Button | Takes back the last change. |
 | **Redo** | Button | Makes the change again that you took back. |
-| **Library** | ON, OFF | Opens the Library, which holds every sound, song, studio, lesson and page. The key is `/`. |
 | **View** | Song, Map | Changes between the song, with its editor under it, and the map of the studio. |
+| **Feedback** | ON, OFF | Lets you point at a part of the page and [write what you think of it](../feedback.md). |
 
 ## The song menu
 
@@ -44,7 +47,6 @@ Table: The song menu
 | **Write a new song…** | Button | Opens the Compose room, where you start from a genre or from an idea of your own. |
 | **Open…** | Button | Opens the Library at Songs, with yours first. |
 | **Open a file…** | Button | Opens a file from your computer. [Files](../files.md) lists the kinds. |
-| **Open a default song** | Button | Opens River, the song that comes with STELLATE. |
 | **Save** | Button | Saves the song in this browser, under Songs, Yours, in place of what was saved before. |
 | **Save as…** | Button | Saves the song under another name. What was saved before stays as it was. |
 | **Earlier copies…** | Button | Lists the copies that STELLATE kept as you worked. Choose one to go back to it. |
@@ -52,13 +54,14 @@ Table: The song menu
 | **Export…** | Button | Opens the Export room, for sound, notes and video. |
 | **Save as a disk** | Button | Saves a picture of a disk with the whole song inside it. |
 | **Copy a link** | Button | Copies a link that holds the whole song. |
-| **Language…** | Button | Chooses the language of the screen. |
-| **Note names…** | Button | Chooses how notes are named, such as C or do. |
-| **Shortcuts…** | Button | Chooses a set of keyboard shortcuts, and changes single ones. |
+| **Chords** | Button | Opens the chords of the song in the editor. |
+| **Perform** | Button | Opens the pads and the scenes for playing the song live. |
+| **Video** | Button | Opens the video of the song in the editor. |
+| **Settings** | Menu | Holds **Language**, **Note names** and **Shortcuts**: the words on the screen, how notes are named, and the keys. |
 
 ## The tempo menu
 
-Press the arrow beside the tempo in the bar to open this menu. The change goes to the whole song.
+Press the tempo in the bar to open this menu. The change goes to the whole song.
 
 Open it at `#song`.
 
@@ -70,7 +73,6 @@ Table: The tempo menu
 | **Swing** | 50 to 75 percent | Moves every second sixteenth later. At 50 the notes are straight. |
 | **Type a tempo** | Button | Opens a field for the tempo. |
 | **Choose a MIDI pad for tempo** | Button | Lets a pad of a controller set the tempo when you strike it on the beat. |
-| **Time signature & cycle…** | Button | Sets how many beats a bar has, and the length of a longer cycle. |
 
 ## The key and scale menu
 
@@ -88,7 +90,7 @@ Table: The key and scale menu
 
 ## The part menu
 
-Press the name of a part over the tracks to choose the part, and press it again to open this menu.
+Click the name of a part over the tracks, and then the three dots at its end, to open this menu. The right button of the mouse opens it too.
 
 Open it at `#song`.
 
@@ -120,7 +122,10 @@ Table: The head of a track
 | **Solo** | ON, OFF | Plays this track and no other. The button is there on the chosen track, and under the pointer. |
 | **Mute** | ON, OFF | Silences the track. |
 | **Menu** | Menu | Opens the menu of the track. |
-| **Level** | 0 to 100 | Sets how loud the track is in the mix. |
+| **Volume** | Silent to the loudest, in dB | Sets how loud the track is in the mix. |
+| **Pan** | 100 left to 100 right | Puts the track to the left or to the right. |
+| **Record** | ON, OFF | Makes the track ready to record. |
+| **Automation** | ON, OFF | Shows the lanes of what moves on this track over the song. |
 
 ## The track menu
 
@@ -132,10 +137,11 @@ Table: The track menu
 
 | Control | Range | Function |
 | --- | --- | --- |
+| **Edit sound…** | Button | Opens the layers of the sound in the NEURON room. |
 | **Freeze track** | Button | Plays a recording of the track in place of its instrument and effects. |
 | **Bounce in place** | Button | Makes a track of audio from this one, and silences this one. |
 | **Bounce this part in place** | Button | Does the same for the chosen part alone. |
-| **Change the sound…** | Button | Opens the Library at Sounds, to put another sound on the track. |
+| **Replace instrument…** | Button | Opens the Library at the left, to put another sound on the track. |
 | **Sounds like this** | Button | Lists the sounds of the Library that are nearest to this one. |
 | **Rename…** | Button | Changes the name of the track. |
 | **Change over the song…** | Button | Chooses a control that moves over the song, and draws its line in a lane. |
@@ -147,7 +153,7 @@ Table: The track menu
 
 ## The editor
 
-The editor stands under the song. It shows one thing at a time, of the chosen track or of the whole song. On a phone it fills the screen, and on the map it opens from its place.
+The editor stands under the song, and its tabs choose what of the track it shows. On a phone it fills the screen, and on the map it opens from its place.
 
 Open it at [`#t1.sound`](#t1.sound).
 
@@ -155,25 +161,31 @@ Table: The editor
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Parts** | Notes, Sound, Effects, Movement | Chooses what of the track the editor shows. |
+| **Tabs** | Clip, Devices, Mixer | **Clip** shows the notes, **Devices** the instrument and its effects, and **Mixer** the strips of all tracks. |
+| **Fill the window** | ON, OFF | Gives the editor the whole height of the window. |
 | **Parts of the whole song** | Chords, Mix, Perform, Video | Chooses what of the whole song the editor shows, when it shows the song. |
 | **Close** | Button | Closes the editor. The song then has the whole height of the window. |
 
 ## Sound
 
-This tab shapes the sound of the chosen track. Each box holds the few controls that matter most, and More opens the rest beside them.
+The tab **Devices** holds the instrument of the chosen track, its effects and its channel. These are the boxes of the instrument, with **All settings** on. Each box holds the few controls that matter most, and More opens the rest under them.
 
 Open it at [`#t1.sound`](#t1.sound).
 
-Table: Sound. The whole sound
+Table: Sound. The instrument
 
 | Control | Range | Function |
 | --- | --- | --- |
+| **Replace** | Button | Opens the Library at the left, where you choose another sound. |
+| **All settings** | ON, OFF | Shows every box of the sound. It stays on for the other tracks until you press it again. |
+| **Its menu** | Menu | The three dots hold **Replace instrument**, **Edit sound**, **Save preset** and **Tuning**. |
 | **The instrument's name** | Button | Opens the face of the instrument. |
-| **Shape it** | Button | Opens the NEURON room with this sound, where you see its voices and what moves them. |
-| **Keep it** | Button | Keeps the sound in the library as your own. |
-| **Tuning** | 15 choices | Sets the tuning of this track. [Tuning tables](ref-tunings.md) lists the choices. |
-| **All tunings** | Button | Opens the Tuning room. |
+
+Table: Sound. The shapes
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A shape** | Points | The Envelope and the Filter are drawings. Drag their points, or press the name: that lays out the settings under it. |
 
 Table: Sound. A voice
 
@@ -190,10 +202,10 @@ Table: Sound. A voice, More: its layer
 | Control | Range | Function |
 | --- | --- | --- |
 | **Kind** | 27 choices | Changes what makes the sound: a recording, a set of waves, FM, a string, a singer and the rest. [Operators](ref-operators.md) lists them. |
-| **Place** | -100 to 100 | Puts this voice to the left or to the right. |
+| **Pan** | -100 to 100 | Puts this voice to the left or to the right. |
 | **Pitch ratio** | 20 choices | Multiplies the pitch of the voice, from a quarter to 16 times. |
 | **One pitch** | ON, OFF | Plays at one pitch, whatever the key. |
-| **Pitch in Hz** | 0 to 30000 Hz | Sets that pitch. The knob is there with One pitch on. |
+| **Pitch in Hz** | 0 to 30000 Hz | Sets that pitch. It is there with One pitch on. |
 | **Follow keys** | 0 to 100 | Sets how much the pitch of a recording follows the key. |
 | **Bend** | -100 to 100 | Bends the shape of the wave. |
 | **Pitch bends** | 0 to 200 percent | Sets how far the vibrato and the other movements of the pitch move this voice. |
@@ -300,19 +312,6 @@ Table: Sound. Colour
 | **Crush** | 0 to 100 | Lowers the sample rate further. |
 | **Drift** | 0 to 100 | Lets the voices drift apart in pitch. |
 
-Table: Sound. Level
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Level** | 0 to 100 | Sets how loud the track is in the mix. It is the same slider as on the head of the track. |
-| **Echo** | 0 to 100 | Sends some of the track to the first shared effect. |
-| **Ensemble** | 0 to 100 | Sends some of the track to the second shared effect. |
-| **Hall** | 0 to 100 | Sends some of the track to the third shared effect. |
-| **Place** | 100 left to 100 right | Puts the track to the left or to the right. |
-| **Width** | 0 to 200 percent | Makes the track narrow or wide. At 100 it is as it was made. |
-| **Spread** | Centre, Alternate, Random, By key | Chooses where each note stands. |
-| **Trim** | -24 to 24 dB | Levels the sound with others, before its effects. |
-
 Table: Sound. Envelope
 
 | Control | Range | Function |
@@ -327,12 +326,12 @@ Table: Sound. What moves what
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Add** | Button | Lets one thing move another: a wave, an envelope or the touch of a key can move most knobs. |
+| **Add** | Button | Lets one thing move another: a wave, an envelope or the touch of a key can move most settings. |
 | **What moves it** | 29 choices | Chooses what makes the movement. |
-| **How far** | -100 to 100 | Sets how far it moves the knob. |
+| **How far** | -100 to 100 | Sets how far it moves the setting. |
 | **Only as much as** | 30 choices | Lets a second thing turn that movement up and down. |
 | **Remove** | Button | Takes the link out. |
-| **The knob that moves** | Button | Goes to that knob. |
+| **The setting that moves** | Button | Goes to that setting. |
 | **Tick by tick** | Button | Puts in a table that changes the sound many times a second: a chord, a pulse, a falling drum. |
 
 Table: Sound. Which keys play it
@@ -378,7 +377,7 @@ Table: Limits on the song. Each one
 
 ## Sound, for drums
 
-A drum track has a pad for each drum. The tab shapes the pad that you choose, and the rest of its controls are those of Sound.
+A drum track has a pad for each drum. The boxes shape the pad that you choose, and the rest of its controls are those of Sound.
 
 Open it at [`#t0.sound`](#t0.sound).
 
@@ -387,13 +386,6 @@ Table: Sound, for drums. Pads
 | Control | Range | Function |
 | --- | --- | --- |
 | **A pad** | ON, OFF | Plays the drum, and chooses it. |
-| **Change the kit** | Button | Opens the finder at the kits. |
-
-Table: Sound, for drums. The whole sound
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Shape this drum** | Button | Opens the NEURON room with this drum. |
 
 Table: Sound, for drums. The drum
 
@@ -409,7 +401,7 @@ Table: Sound, for drums. The drum, More: the pad
 | Control | Range | Function |
 | --- | --- | --- |
 | **Name** | Text | Names the pad. |
-| **Rack cube** | ON, OFF | Lets the place in the waves move two knobs of a rack. |
+| **Rack cube** | ON, OFF | Lets the place in the waves move two settings of a rack. |
 | **Follow keys** | 0 to 100 | Opens the filter more for high notes. |
 | **Microphones** | 0 or 1 | Uses a pair of microphones in place of one. |
 | **Height** | 0 to 100 | Sets how high the microphones stand. |
@@ -439,7 +431,8 @@ Table: Sound, for drums. The pad
 | Control | Range | Function |
 | --- | --- | --- |
 | **Sounds like this** | Button | Lists the drums of the Library that are nearest to this one. |
-| **An effect on the drum** | Menu | Puts an effect on this drum alone. |
+| **Trim** | -24 to 24 dB | Sets how loud this drum is before the effects of the track. |
+| **Spread** | Centre, Alternate, Random, By key | Chooses how the hits are placed from left to right. |
 
 Table: Sound, for drums. Second filter
 
@@ -451,6 +444,12 @@ Table: Sound, for drums. Second filter
 | **Its sweep** | -127 to 127 | Sets how far the envelope moves the cutoff. |
 | **Its shape** | 0 to 127 | Sets the part of the second filter that differs from type to type. |
 | **Push** | -24 to 24 | Sets the level that goes into the second filter. |
+
+Table: Sound, for drums. A layer
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Place** | 100 left to 100 right | Puts one layer of the drum to the left or to the right. |
 
 ## Sound, for a singer
 
@@ -760,16 +759,20 @@ Table: Notes: Subs. Each time round
 
 ## Effects
 
-This tab holds the equalizer and the effects of the chosen track, in the order that the sound goes through them.
+After the instrument, the tab **Devices** holds the effects of the chosen track, in the order that the sound goes through them, then the equalizer and the channel.
 
 Open it at [`#t1.effects`](#t1.effects).
+
+Table: Effects. The compressor, opened
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Ducked by** | 17 choices | Lets another track turn this effect up, as a kick does with a bass. |
 
 Table: Effects. The order
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **An effect** | Button | Shows one effect in the chain. Drag it, or use the arrows, to change the order. |
-| **Ducked by** | 17 choices | Lets another track turn this effect up, as a kick does with a bass. |
 | **Add effect** | Menu | Puts an effect at the end of the chain. [Effects](ref-effects.md) lists them. |
 | **Make room for…** | Menu | Makes this track dip when another track hits. |
 
@@ -778,13 +781,15 @@ Table: Effects. EQ
 | Control | Range | Function |
 | --- | --- | --- |
 | **EQ** | ON, OFF | Turns the equalizer on and off. |
+| **Curve** | Points | The drawing of the equalizer, with a point for each band. A press on the name lays out the settings of the bands. |
+| **More** | Button | Opens the cuts and the second middle band, and Less closes them. It is there while the settings of the curve are. |
 | **Low** | -15 to 15 dB | Turns the bottom of the sound up or down. |
-| **Low at** | 20 to 500 Hz | Sets where the bottom ends. |
+| **Low freq** | 20 to 500 Hz | Sets where the bottom ends. |
 | **Middle** | -15 to 15 dB | Turns the middle up or down. |
-| **Middle at** | 200 Hz to 8 kHz | Sets where the middle is. |
-| **Its focus** | 0.3 to 6 | Makes the middle band narrow. |
+| **Mid freq** | 200 Hz to 8 kHz | Sets where the middle is. |
+| **Q** | 0.3 to 6 | Makes the middle band narrow. |
 | **High** | -15 to 15 dB | Turns the top up or down. |
-| **High at** | 1.5 to 16 kHz | Sets where the top starts. |
+| **High freq** | 1.5 to 16 kHz | Sets where the top starts. |
 | **Low cut** | Off to 500 Hz | Takes away everything under it. |
 | **Upper** | -15 to 15 dB | Turns a second middle band up or down. |
 | **Upper at** | 200 Hz to 8 kHz | Sets where the second band is. |
@@ -794,12 +799,20 @@ Table: Effects. Each effect
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Open** | Button | Opens the face of the effect, with all of its controls, in the place of the editor. |
-| **More** | Button | Opens the rest of the controls of the effect, and Less closes them. |
+| **Open** | Button | The name of the effect. It opens the face of the effect, with all of its settings, in the place of the editor. |
 | **On** | ON, OFF | Turns the effect on and off. |
-| **Remove** | Button | Takes the effect out of the chain. |
-| **Its own knobs** | 0 to 100 | Shape the effect. Each type has its own, and [Effects](ref-effects.md) lists them. |
+| **Its menu** | Menu | The three dots hold what you can do with the effect, such as moving it and removing it. |
+| **Its own settings** | 0 to 100 | Shape the effect. Each type has its own, and [Effects](ref-effects.md) lists them. |
 | **Amount** | 0 to 100 | Sets how much of the effect you hear. |
+
+Table: Effects. Channel
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **The output** | Menu | Sends the track to Master or to a group. |
+| **Volume** | Silent to the loudest, in dB | Sets how loud the track is. It is the same setting as on the head of the track. |
+| **Pan** | 100 left to 100 right | Puts the track to the left or to the right. |
+| **A send** | 0 to 100 | Sends some of the track to a shared effect, which has its name here. |
 
 ## Chords
 
@@ -836,48 +849,61 @@ Table: Chords. Rooms
 | **Tuning** | Button | Opens the Tuning room. |
 | **Music of the world** | Button | Opens the room of scales, rhythms and chords from many places. |
 
-## Mix
+## Mixer
 
-This tab holds a strip for each track, then the groups, the shared effects and the whole song.
+The tab **Mixer** has a strip for each track, then the groups, the shared effects and the master. **Effects** and **Sends** at the top show more of each strip.
 
 Open it at `#mix`.
 
-Table: Mix. Console
+Table: Mixer. The mixer
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Effects** | ON, OFF | Shows the effects of every track in its strip. |
+| **Sends** | ON, OFF | Shows how much of every track goes to each shared effect. |
+| **Its menu** | Menu | Opens the console, balances the levels, or adds a group. |
+
+Table: Mixer. A strip
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **The output** | Menu | Sends the track to Master or to a group. |
+| **A send** | Silent to the loudest, in dB | Sends some of the track to a shared effect. |
+| **Pan** | 100 left to 100 right | Puts the track to the left or to the right. |
+| **Mute** | ON, OFF | Silences the track. |
+| **Solo** | ON, OFF | Plays this track and no other. |
+| **Record** | ON, OFF | Makes the track ready to record. |
+| **Volume** | Silent to the loudest, in dB | Sets how loud the track is. Drag it up and down. |
+| **The name** | ON, OFF | Chooses the track. A double-click opens its devices. |
+
+## Console
+
+**Console**, in the menu of the mixer, opens the desk, the last stage of the song, and the ways between the tracks, the groups and the shared effects.
+
+Open it at `#mix`.
+
+Table: Console. Console
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **Console** | Menu | Chooses the sound of a mixing desk for every channel. |
 
-Table: Mix. Each track
+Table: Console. Where it goes
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The track's name** | Button | Opens its effects. |
-| **Level** | 0 to 100 | Sets how loud the track is. |
-| **Place** | 100 left to 100 right | Puts the track to the left or to the right. |
-| **EQ** | ON, OFF | Turns the equalizer of the track on and off. |
-| **Noise gate** | ON, OFF | Silences the track when it is quiet. |
-| **Compressor** | ON, OFF | Turns the compressor of the track on and off. |
-| **Mute** | ON, OFF | Silences the track. |
-| **Solo** | ON, OFF | Plays this track and no other. |
-
-Table: Mix. Where it goes
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Goes to** | Menu | Sends the track to the whole song or to a group. You can drag it there too. |
+| **Goes to** | Menu | Sends the track to the master or to a group. You can drag it there too. |
+| **A group** | Menu | Renames the group, or takes it away. |
 | **New group** | Button | Makes a group. Drag tracks to it to turn them up and down together. |
 
-Table: Mix. Shared effects
+Table: Console. Shared effects
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **Order** | Drag | Changes the order of the shared effects. |
 | **Into the next** | 0 to 100 | Sets how much of one shared effect goes on into the next. |
-| **Change** | Button | Puts another effect in this place. |
-| **Its own knobs** | 0 to 100 | Shape the effect. [Effects](ref-effects.md) lists them for each type. |
 
-Table: Mix. Whole song
+Table: Console. Master
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -889,7 +915,7 @@ Table: Mix. Whole song
 | **Listen on** | Menu | Lets you hear the song as other speakers play it. The song is not changed. |
 | **Finish the mix** | Button | Opens the room that brings the song to the level of a record. |
 
-Table: Mix. Whole song, More
+Table: Console. Master, More
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -902,21 +928,12 @@ Table: Mix. Whole song, More
 | **Glue** | 0 to 100 | Presses the whole song together by 4 dB at most. |
 | **Desk drive** | 0 to 100 | Pushes every channel into the desk. |
 | **Tape** | 0 to 100 | Puts the whole song onto tape. |
+| **Curve** | Points | The equalizer of the whole song. Drag its points, or press the name for its settings. |
+| **Amount** | 0 to 100 | Sets how much of the compressor you hear. |
+| **Desk on** | ON, OFF | Turns the sound of the desk on and off. |
+| **Even level** | ON, OFF | Keeps the level the same when you push the desk. |
 
-Table: Mix. A track
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **The picture of a compressor** | Two values | Sets the threshold from left to right, and the ratio from bottom to top. |
-
-Table: Mix. A shared effect
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **The picture of the effect** | Two values | Sets two controls at once: one from left to right, one from bottom to top. |
-| **In time** | 10 choices | Sets the time of the effect in the time of the song. |
-
-Table: Mix. Whole song: Out
+Table: Console. Master: Out
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -927,14 +944,16 @@ Table: Mix. Whole song: Out
 | **Ceiling** | -12 to 0 dB | Sets the level that no peak goes over. |
 | **Bits** | 4 to 16 | Sets how fine the steps of the sound are. 16 is the finest. |
 | **Dither** | ON, OFF | Hides the steps under a very soft noise. |
+| **Width** | 0 to 200 percent | Makes the song narrower or wider. At 0 all of it is in the middle. |
 
-Table: Mix. Groups and buses
+Table: Console. Groups and buses
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **The group that this track’s level follows** | None, or a group | Puts the chosen track in a group whose one level moves all of them. |
 | **Add send bus** | Button | Adds a shared effect that tracks can send to. |
 | **Before the level** | ON, OFF | Sends the track to this bus before its level, so the send stays when the level goes down. |
+| **The level of a group** | 0 to 200 percent | Turns every track of the group up or down together. |
 
 ## Perform
 
@@ -1181,6 +1200,12 @@ Builds a sound from up to four voices, blends them, and lets one thing move anot
 
 Open it at [`#room:neuron/in`](#room:neuron/in).
 
+Table: The NEURON room. The shapes
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A shape** | Points | The Envelope and the Filter are drawings. Drag their points, or press the name: that lays out the settings under it. |
+
 Table: The NEURON room
 
 | Control | Range | Function |
@@ -1247,7 +1272,7 @@ Table: The NEURON room. What moves what
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Add** | Button | Adds a link from a thing that moves to a knob. |
+| **Add** | Button | Adds a link from a thing that moves to a setting. |
 | **A link** | -100 to 100 | Sets how far the first thing moves the second. |
 | **Take it away** | Button | Takes the link out. |
 

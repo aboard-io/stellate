@@ -18,6 +18,14 @@ constexpr int SHAPES = 12, KEYS = SHAPES + 3;
 constexpr int NUMBERS = 21, AROUND = 5, NAMED = 32;
 constexpr int INPUTS = AROUND * NAMED + NUMBERS + WAYS;
 constexpr int REACH = 30;                   // frames either side of one that it hears
+constexpr int APART[BLOCKS] = { 1, 2, 4, 1, 2, 4, 1 }; // the blocks' dilations
+constexpr int GOAL = 48;                    // frames worked out ahead of the one that sounds
+// How far layer k must be ahead of the end for the layers after it: begin, the blocks, the end
+constexpr int aheadOf(int k) {
+    int far = 0;
+    for (int b = BLOCKS - 1; b >= std::max(0, k); --b) far += KERNEL / 2 * APART[b];
+    return far;
+}
 
 // There are two singers, each with a card: ui/cards/singer.bin is hers, ui/cards/singer-man.bin his
 enum Who { WOMAN, MAN, SINGERS };
@@ -31,7 +39,6 @@ struct Card {
     std::vector<float> sound, stress, part; // the names' places: 24, 4 and 4 numbers each
     pnet::RowMat begin, hear[BLOCKS], say[BLOCKS], turn, out;
     std::vector<float> beginB, hearB[BLOCKS], sayB[BLOCKS], turnB, outB;
-    int apart[BLOCKS] = {};                 // the blocks' dilations
     std::vector<float> envMean, envSpread, noiseMean, noiseSpread;
     std::vector<float> pitchA, pitchAB, pitchB, pitchBB;
     float manner[MANNERS] = {};
@@ -76,16 +83,24 @@ public:
     void reset(uint32_t seed);
     void at(int frame, const Card& c, float* moves, float* manner);
 private:
-    static constexpr int KEPT = 512, SOFT = 6;
+    static constexpr int KEPT = GOAL + 2 * (REACH + 6) + 8, SOFT = 6;
     void grow(int to);
     std::array<std::array<float, WAYS>, KEPT> raw;
     uint32_t seed = 1;
     int made = 0;
 };
 
+// Where each layer keeps its frames: those that may be asked for again after a change, and no more
+struct Rooms {
+    int ahead[BLOCKS + 2] = {}, keeps[BLOCKS + 1] = {}, at[BLOCKS + 2] = {};
+    constexpr Rooms() {
+        for (int k = 0; k <= BLOCKS; ++k) { ahead[k] = aheadOf(k); keeps[k] = GOAL + 2 * ahead[k] + 2; at[k + 1] = at[k] + keeps[k]; }
+    }
+};
+constexpr Rooms ROOMS {};
+
 class Net {
 public:
-    static constexpr int KEPT = 256;        // frames, a power of two
     struct Told { virtual ~Told() = default; virtual void input(int frame, float* x) = 0; };
     void reset();
     int done() const { return next[BLOCKS + 1]; }     // frames that are ready, from the start
@@ -94,14 +109,17 @@ public:
     bool step(const Card& c, Told& t, int goal);
     // what is told of `frame` and after it has changed; frames before `keep` are not wanted again
     void again(int frame, int keep);
-    const float* frame(int j) const { return &made[size_t(j & (KEPT - 1)) * SIZE]; }
-    static constexpr int SIZE = BINS + BANDS + 1;     // env, noise (both in the net's own units), voice
+    // A frame that is ready: env and noise, both in the net's own units. They are kept for as long as one of a group may
+    // be behind, and how sure the net is that the voice is on for longer
+    const float* frame(int j) const { return &made[size_t(j % FRAMES) * SHOWN]; }
+    float sure(int j) const { return voice[size_t(j % SURE)]; }
+    static constexpr int SHOWN = BINS + BANDS, SIZE = SHOWN + 1, SURE = GOAL + 112, FRAMES = GOAL + 24;
 private:
-    int16_t* layer(int k, int j) { return &x[k][size_t(j & (KEPT - 1)) * WIDTH]; }
+    int16_t* layer(int k, int j) { return &x[size_t(ROOMS.at[k] + j % ROOMS.keeps[k]) * WIDTH]; }
     int next[BLOCKS + 2] = {};              // each layer's next frame: begin, the blocks, the end
-    int ahead[BLOCKS + 2] = {};             // how far each must be ahead of the end
-    std::array<int16_t, size_t(KEPT) * WIDTH> x[BLOCKS + 1];
-    std::array<float, size_t(KEPT) * SIZE> made;
+    std::array<int16_t, size_t(ROOMS.at[BLOCKS + 1]) * WIDTH> x;
+    std::array<float, size_t(FRAMES) * SHOWN> made;
+    std::array<float, SURE> voice;
 };
 
 // The pitch's own say: dB to add to each level and band

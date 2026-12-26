@@ -29,7 +29,7 @@ let genre = {
     effect: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sings: "RASP", level: -4, pan: -2, echo: 15, reverb: 37,
+    sings: "ROCK", level: -4, pan: -2, echo: 15, reverb: 37,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "rock eighths"},

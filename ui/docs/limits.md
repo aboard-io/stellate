@@ -23,7 +23,7 @@ Table: The limits of a song
 | `memory` | 64 to 1,048,576 KB | A sample, table, take or cube that does not fit is refused. |
 | `converter` | CLEAN, LADDER, 8-BIT | Every track uses it, unless the track has its own. |
 
-A `rate` above the rate of the computer's sound has no effect. The box **Limits on the song**, at the end of the tab **Devices**, sets most of them. A script or the command line sets all of them, with [`limits.set`](ref/cmd-song.md#limits-set) and [`limits.converter`](ref/cmd-song.md#limits-converter) :
+A `rate` above the rate of the computer's sound has no effect. The box **Limits on the song**, among **All settings** in the tab **Devices**, sets most of them. A script or the command line sets all of them, with [`limits.set`](ref/cmd-song.md#limits-set) and [`limits.converter`](ref/cmd-song.md#limits-converter) :
 
 ```spl
 song.init

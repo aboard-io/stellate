@@ -101,12 +101,34 @@ try {
       '66 million years ago', '66 million years ago', 'AD 79', 'May 1977'], 'dates');
   eq(['$13 billion in 2 parts', '2,500 men', 'on 21 July 20', '1850 km'].map(d), [null, null, null, null],
     'what is no date');
+  eq(['12,000 years ago', 'around 45,000\u201343,000 years ago', '40 ka', '300 thousand years ago', 'between 45,000 and 43,000 years ago',
+    '9500 BP', 'between 1914 and 1918', 'late 18th century', 'mid-to-late 18th century', 'late 17th or early 18th century',
+    'the late 1800s', 'early 1960s', '1939\u20131945'].map(d),
+    ['10,500 to 9,500 BC', '43,500 to 42,500 BC', '38,500 to 37,500 BC', '0.3 million years ago', '43,500 to 40,500 BC', '7,551 to 7,452 BC',
+      '1914 to 1918', '1750 to 1799', '1725 to 1799', '1650 to 1749', '1850 to 1899', '1960 to 1964', '1939'],
+    'thousands of years ago, what is between two, and parts of a century. What went on has the date it began');
+  eq(['12,000 men', '500 years ago', '40 kg', '1,200 BP shares'.slice(0, 5)].map(d), [null, null, null, null], 'and what is none of those');
   eq([clockIn('13:32 UTC'), clockIn('at 8:17 p.m.'), clockIn('25:00')], [812, 1217, null], 'clocks');
   for (const u of W.UNITS) for (const t of [-4.1e9, -65e6, -9999, -43, 1, 5, 1789.5, 1999.999, 2026.98]) {
     const a = W.floor(t, u), b = W.next(a, u);
     if (a > t + 1e-9 * Math.max(1, Math.abs(t)) || b <= t - 1e-9 * Math.max(1, Math.abs(t)) ||
       !(b > a)) assert.fail(`${t} is not in its step of ${u.id}: ${a} to ${b}`);
   }
+
+  for (const u of W.UNEVEN) for (let i = 0; i + 1 < u.edges.length; ++i) {
+    const a = u.edges[i], b = u.edges[i + 1];
+    if (!(b > a) || W.floor(a, u) !== a || W.floor((a + b) / 2, u) !== a || W.next(a, u) !== b) assert.fail(`the steps of ${u.id} at ${a}`);
+  }
+
+  // ---- the scale: one place for a moment, from the first of them to a minute of now
+  const S = T.scaleOf(2026.98), moments1 = [-14.8e9, -4.6e9, -66e6, -3e5, -9999, 0, 1, 1500, 1969.5, 2026, 2026.99, 2027, 2027.5, 2300];
+  for (const a of moments1) for (const b of moments1) {
+    ok(near(S.away(a, S.apart(a, b)), b, 1e-9 * Math.max(1, Math.abs(a), Math.abs(b))), `there and back, ${a} to ${b}`);
+    for (const c of moments1) ok(near(S.apart(a, b) + S.apart(b, c), S.apart(a, c), 1e-12), 'and by way of a third');
+  }
+  ok(near(S.apart(1969, 1969 + 1e-7) / S.apart(1969, 1969 + 2e-7), 0.5, 1e-6), 'some seconds are told apart');
+  ok(near(S.apart(-1e9, -1e8) / S.apart(-1e8, -1e7), 1, 1e-4), 'a power of ten has as much room as the next');
+  ok(S.apart(2017, 2018) / S.apart(2026, 2027) > 0.95, 'and a decade is as good as even');
 
   // ---- time: what is gathered, and what is said of it
   const day = 1 / 365,
@@ -129,6 +151,12 @@ try {
     'a gathering says how many and when');
   eq(sum(ask.steps({ unit: 'm', from: 1789, to: 1790 })),
     sum(ask.steps({ unit: '1', from: 1789, to: 1790 })) - 1, 'what is known to its year is in no month');
+  {
+    // (every moment is in one step of those by how long ago, or is known less closely than the step is long)
+    const deep = moments([-13.8e9, -4.6e9, -5.2e8, -66e6, -2.1e6, -3e5, -4e4, -1e4, -9999, -3000, 0, 1, 1499, 1500, 1899.5, 2026]
+      .map((t, i) => ({ from: t, to: t + Math.max(0.01, Math.abs(t) / 1000), kind: 'happened', text: `Something with the number ${i} took place`, path: 'A' + i })), pages);
+    for (const u of W.UNEVEN) eq(sum(stepsOf(deep).steps({ unit: u.id, from: u.edges[0], to: u.edges.at(-1) })), deep.length, 'none is lost by ' + u.id);
+  }
   eq(ask.loose({ at: 1789.5, unit: 'm' })?.map(g => [g.from, g.to, g.n]), [[1789, 1790, 1]],
     'and is told beside them');
   eq(ask.steps({ unit: 'nonsense', from: 0, to: 1 }), null, 'an unknown unit');
@@ -220,11 +248,12 @@ try {
   // moving is never touched
   m.set({ from: 1900, to: 1910 });
   m.pan(4000);
-  ok(near(m.view.from, 1950, 1e-9), 'and up and down one can go where there is nothing');
+  const at27 = T.scaleOf(2027);
+  ok(near(at27.apart(1900, m.view.from), 5 * at27.apart(1900, 1910), 1e-9), 'and up and down one can go where there is nothing');
   m.zoom(1e-9, 200);
-  ok(m.view.from >= -14.2e9 && m.view.to <= 2027 + 61, 'there is an end to time both ways');
+  ok(m.view.from >= -14.8e9 && m.view.to <= 2027 + 250, 'there is an end to time both ways');
   m.zoom(1e30, 200);
-  ok(m.view.to - m.view.from > 25 / 525600, 'and to how close it is seen');
+  ok(near((m.view.to - m.view.from) * 525600, 2, 0.01), 'and to how close it is seen: two minutes, of a time that is known so well');
   await m.back();
   assert.throws(() => m.run('time.show', { from: 'x', to: 2 }), /does not take/);
   assert.throws(() => m.run('time.age', {}), /needs age/);
@@ -234,6 +263,61 @@ try {
     'a step that has only begun is told with the one before');
   const lone = T.short([{ from: 1, to: 1e6, n: 3, counts: [3], mid: 1900, some: [], rest: 3 }], 2026, 9e5)[0];
   eq([lone.from, T.heading(lone)], [2026 - 9e5, '3 events, AD 1 to 2025'], 'or has the room it needs, when nothing is before it');
+
+  // ---- all of time, and any way through it
+  {
+    const long = moments(Array.from({ length: 900 }, (_, i) => { const t = 2026 - 10 ** (10.13 * ((i * 0.618034) % 1));
+      return { from: t, to: t + Math.max(day, (2026 - t) / 400), kind: 'happened', text: `The thing with the number ${i} took place in some town by the sea`, path: 'A' + (i % 50) }; }), pages);
+    const has = stepsOf(long), NOW = 2026.98, words = ['', 'arts', 'states'];
+    for (const [w, h] of [[1330, 760], [1000, 600], [390, 680]]) {
+      let clock = 0, r = 7 + w;
+      const rnd = () => (r = r * 48271 % 2147483647) / 2147483647;
+      const v = T.create({ ask: async (/** @type {string} */ what, /** @type {any} */ q) => what === 'steps' ? has.steps(q)
+        : what === 'event' ? long[+q.id] || null : what === 'near' ? has.near({ ...q, back: !!q.back }) || null : null,
+      now: NOW, width: w, height: h, subjects: SUBJECTS.map(q => ({ ...q, n: 1 })), clock: () => clock });
+      /** what is seen has to be whole, in order, and in its place */
+      const holds = async (/** @type {string} */ why) => {
+        await v.ready();
+        const q = v.picture(100), z = v.view, bad = (/** @type {string} */ s) => assert.fail(`${why}, ${w} by ${h}, ${z.from} to ${z.to}: ${s}`);
+        ++n;
+        if (!(z.to > z.from) || z.from < -14.8e9 || z.to > 2300) bad('the view');
+        if (Math.abs(v.yOf(z.to) - h) > 1e-3) bad('the window is not full');
+        q.boxes.forEach((/** @type {any} */ b, /** @type {number} */ i) => {
+          if (!(b.h > 0) || !Number.isFinite(b.y)) bad('a box of no height');
+          if (i && b.y < q.boxes[i - 1].y + q.boxes[i - 1].h - 0.5) bad('a box over another');
+          if (b.y >= 0 && b.h > 60 && !b.rows.length && !b.mores.length && !b.head) bad('a box that says nothing');
+          if (b.step.some.length + b.step.rest !== b.step.n || b.step.counts.reduce((/** @type {number} */ x, /** @type {number} */ y) => x + y, 0) !== b.step.n) bad('events are lost');
+          for (const e of b.rows) if (e.m.from < b.step.from - 1e-6 * Math.abs(e.m.from) || e.m.from >= b.step.to) bad('an event in the wrong box');
+        });
+        q.ticks.forEach((/** @type {any} */ t, /** @type {number} */ i) => { if (!t.text || i && t.y - q.ticks[i - 1].y < 19) bad(`the labels ${q.ticks[i - 1]?.text} and ${t.text}`); });
+        return q;
+      };
+      v.run('time.home');
+      clock += 1000;
+      v.tick();
+      const all1 = await holds('all of time');
+      ok(all1.boxes.length >= (w < 500 ? 3 : 4) && all1.boxes.every((/** @type {any} */ b) => b.h >= 80), 'all of time is in some boxes, each with room: ' + all1.boxes.map((/** @type {any} */ b) => Math.round(b.h)));
+      eq(all1.boxes.reduce((/** @type {number} */ a, /** @type {any} */ b) => a + b.step.n, 0), long.length, 'and has all there is');
+      ok(all1.boxes.filter((/** @type {any} */ b) => b.rows.length).length >= all1.boxes.length - 1, 'and names some of each');
+      v.zoom(1.6, h / 2);
+      const heads = new Map((await holds('nearer')).boxes.map((/** @type {any} */ b) => [b.key, Math.round(b.h)]));
+      v.pan(37);
+      for (const b of (await holds('and lower')).boxes) ok(!heads.has(b.key) || heads.get(b.key) === Math.round(b.h), 'moving joins no other steps');
+      for (let i = 0; i < 260; ++i) {
+        const c = v.commands[Math.floor(rnd() * v.commands.length)], a = /** @type {any} */ ({});
+        for (const [k, s] of Object.entries(c.input.properties)) if (c.input.required.includes(k) || rnd() < 0.6) a[k] = s.enum ? s.enum[Math.floor(rnd() * s.enum.length)]
+          : s.type === 'string' ? k === 'like' ? words[Math.floor(rnd() * 3)] : String(Math.floor(rnd() * 900))
+            : s.minimum != null ? s.minimum + rnd() * Math.min(6, s.maximum - s.minimum) : k === 'at' ? rnd() * h : k === 'by' ? rnd() * 4 - 2 : 2026 - 10 ** (rnd() * 10);
+        if (c.id === 'time.show' && a.from > a.to) [a.from, a.to] = [a.to, a.from];
+        v.run(c.id, a);
+        for (let k = 0; k < 3; ++k) await null;
+        // (in the middle of a way as well as at its end)
+        clock += rnd() < 0.5 ? 90 : 900;
+        v.tick();
+        await holds(`${i}, ${c.id} ${JSON.stringify(a)}`);
+      }
+    }
+  }
 
   // ---- an offline wiki, from the file to the map
   const zim = path.join(dir, 'made.zim'), out = path.join(dir, 'gathered');

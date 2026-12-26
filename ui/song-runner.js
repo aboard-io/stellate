@@ -26,13 +26,37 @@ const original = async (/** @type {string} */ id) => {
 /** a song's script: the one edited here, or as it came; the open song's is written from it */
 const source = async (/** @type {string} */ id) => idOf(id) === HERE ? root.S88SongSpl.write(root.S88.song) : edited(id) ? drafts()[idOf(id)] : original(id);
 
-/** the page that runs them (ui/kernel.js), opened when one is first run @type {Promise<any> | null} */
-let machine = null;
-const ready = () => machine || (machine = root.S88Kernel.open().ready.catch((/** @type {Error} */ e) => { machine = null; throw e; }));
-
+// A cell can run several scripts in succession. Release the frame once
+// the queue drains on departure, or after a short pause between previews.
+/** @type {any} */ let machine = null;
+let idle = 0, busy = 0, leaving = false;
+function release() {
+  leaving = true;
+  if (busy) return;
+  clearTimeout(idle);
+  machine?.close();
+  machine = drawing = null;
+}
+function rest() {
+  if (busy) return;
+  if (leaving) release();
+  else idle = window.setTimeout(release, 30000);
+}
+const ready = () => {
+  if (!machine) {
+    machine = root.S88Kernel.open();
+    machine.ready.catch(release);
+  }
+  return machine.ready;
+};
 /** @type {Promise<any>} */ let last = Promise.resolve();
 /** one at a time: the machine has one song @param {() => Promise<any>} job */
-const queue = job => { const next = last.then(job, job); last = next.catch(() => {}); return next; };
+const queue = job => {
+  clearTimeout(idle); leaving = false; ++busy;
+  const next = last.then(job, job);
+  last = next.then(() => {}, () => {}).finally(() => { --busy; rest(); });
+  return next;
+};
 /** run a script from an empty song: { ok, song, out } or { ok: false, error, line } (one at a time) @param {string} src */
 const run = src => queue(() => play(String(src || '')));
 async function play(/** @type {string} */ src) {
@@ -103,5 +127,5 @@ const test = src => queue(async () => {
   return w.S88App.splTestLines(src);
 });
 
-root.S88Songs = { cell, test, picture, machine: ready, HERE, places, idOf, pathOf, edited, keep, original, source, run };
+root.S88Songs = { cell, test, picture, release, machine: () => queue(ready), HERE, places, idOf, pathOf, edited, keep, original, source, run };
 })(window);

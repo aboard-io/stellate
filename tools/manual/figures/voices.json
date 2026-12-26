@@ -2,58 +2,34 @@
   "voices-box": {
     "address": "#t6.sound",
     "size": [
-      3400,
+      3000,
       900
     ],
     "do": [
-      "wait:900",
-      "eval:document.querySelector('[aria-label=\"More of Voice\"]').click()",
-      "wait:900"
+      "wait:700",
+      "click:All settings",
+      "wait:700",
+      "click:More of Voice",
+      "eval:(()=>{const e=document.querySelector('[data-k=\"tracks.6.patch.ops.0.vowel\"]');e.scrollIntoView({inline:\"start\"})})()",
+      "wait:700"
     ],
     "part": [
-      770,
-      496,
-      2630,
-      404
+      552,
+      556,
+      2440,
+      344
     ],
     "pad": 0,
     "marks": [
-      [
-        1819,
-        566
-      ],
-      [
-        2004,
-        566
-      ],
-      [
-        2301,
-        596
-      ],
-      [
-        2296,
-        711
-      ],
-      [
-        2559,
-        566
-      ],
-      [
-        2738,
-        566
-      ],
-      [
-        2922,
-        566
-      ],
-      [
-        3031,
-        604
-      ],
-      [
-        3210,
-        566
-      ]
+      "css=[data-in=work] [data-k=\"tracks.6.patch.ops.0.vowel\"]",
+      "css=[data-in=work] [data-k=\"tracks.6.patch.ops.0.diction\"]",
+      "css=[data-in=work] [data-k=\"tracks.6.patch.ops.0.choir\"]",
+      "css=[data-in=work] [data-k=\"tracks.6.patch.ops.0.voiceType\"]",
+      "css=[data-in=work] [data-k=\"tracks.6.patch.ops.0.engine\"]",
+      "css=[data-in=work] [data-k=\"tracks.6.patch.ops.0.rd\"]",
+      "css=[data-in=work] [data-k=\"tracks.6.patch.ops.0.vibRate\"]",
+      "css=[data-in=work] [data-k=\"tracks.6.patch.ops.0.style\"]",
+      "css=[data-in=work] [data-k=\"tracks.6.patch.ops.0.blend\"]"
     ]
   }
 }

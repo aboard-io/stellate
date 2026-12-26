@@ -150,7 +150,7 @@ def write(singer, gain):
     out = b'S88SING1' + struct.pack('<16H', 4, len(ALL), NUMBERS, MOVES, MANNERS, WIDTH, len(REACH), KERNEL,
                                     BINS, BANDS, CURVES, HIDDEN, len(KINDS), len(LIKE), len(KEYS), STEPS)
     out += struct.pack(f'<{len(REACH)}H', *REACH)
-    out += struct.pack('<8f', singer.much, singer.slow, gain, LOWEST, HIGHEST, MOST, MAN, 0)
+    out += struct.pack('<8f', singer.much, singer.slow, gain, LOWEST, HIGHEST, MOST, MAN, where.ME['quick'])
     for table in (net.sound, net.stress, net.part):
         out += floats(table.weight.detach().numpy())
     out += layer(net.begin)

@@ -1,6 +1,6 @@
 // The loop studios: Acid, Pulse and Loss, made for a phone in one hand and as good on a desk. Acid and Pulse are read from
 // their SPL (ui/spl/studios/acid.spl, pulse.spl: the parts, the pads, the sliders, the first notes); Loss records them into
-// four loops and copies each copy. The song is a hidden kernel's own (ui/kernel.js), so nothing here touches the open song
+// four loops and copies each copy. The song is the room's own (ui/kernel.js), so nothing here touches the open song
 // until Keep as my song. The work is kept on this device: a draft for each studio, and Loss's recordings beside it.
 //   S88LoopStudio.mount(element, { id: 'acid', title, source? }, { keep(song, name), quiet() })     .close()
 // host { draft: false } is for a song kept somewhere else, as on a track (ui/track-studio.js): no draft is read or written, it
@@ -733,7 +733,7 @@ async function buildLoss(n, what, host, w) {
   const back = k.button(msg('loop-studio-back-to', { name: cap(what.from || 'acid') }), async () => { await keepNow(); visit(what.from); }, { icon: 'left' });
   const keep = host.keep ? k.button(msg('loop-studio-keep-as-my-song'), async () => {
     if (recording()) return say(msg('loop-studio-wait-for-the-recording-to-finish'));
-    try { say(msg('loop-studio-bringing-the-recordings-over')); const { song, media } = await L.songWithMedia(JSON.stringify(M.song)), map = await root.S88.audioIn(media); L.remapMedia(song, map); host.keep(song, 'Loss'); } catch (e) { say(msg('loop-studio-the-recordings-could-not-be-brought')); }
+    try { say(msg('loop-studio-bringing-the-recordings-over')); const { song, media } = await L.songWithMedia(JSON.stringify(M.song)), map = await root.parent.S88.audioIn(media); L.remapMedia(song, map); host.keep(song, 'Loss'); } catch (e) { say(msg('loop-studio-the-recordings-could-not-be-brought')); }
   }, { icon: 'save', title: msg('loop-studio-replace-the-open-song-with-this-2') }) : null;
   n.el.replaceChildren(bar.el, deckRow, h('div.lp-cols', null, h('div.lp-stack', null, loopCard, feedCard), h('div.lp-stack', null, machineCard, insMore, motion)), srcMore, h('div.lp-row.lp-song', null, keep, what.from ? back : null), n.say);
   Doc.listeners.push((/** @type {string} */ why) => { if (why === 'engine' || busy) return; d.rev++; soon(); });

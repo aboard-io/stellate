@@ -728,7 +728,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `morph` | object, or `null` | none | Moves the operator through its wave set: see [Morph](#morph) |
 | `damp` | number, 0 to 100 | 40 | How fast a string or a body dies away |
 | `snap` | number, 0 to 100 | 50 | The attack of a drum |
-| `choir` | whole number, 1 to 4 | 1 | The number of singers |
+| `choir` | whole number, 1 to 8 | 1 | The number of singers |
 | `harmony` | whole number, 0 to 4 | 0 | What the singers sing: 0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD |
 | `voiceType` | whole number, 0 to 38: see [Voices](ref/ref-voices.md) | 1 | The type of voice |
 | `posY` | number, 0 to 127 | 0 | The second main control, or the second axis of a wave set |

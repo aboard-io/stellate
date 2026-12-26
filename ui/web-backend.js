@@ -111,6 +111,7 @@ const ask = (owner, msg, transfer) => new Promise(done => {
 });
 /** the engine that is heard asked @param {Record<string, unknown>} msg @param {Transferable[]} [transfer] @returns {Promise<any>} */
 function post(msg, transfer) {
+  if (node === bare && msg.cmd === 'getSong') return Promise.resolve(null); // (a restart that failed may not take the page's song from it)
   const owner = /** @type {AudioWorkletNode} */ (node), result = ask(owner, msg, transfer);
   const cmd = String(msg.cmd), args = /** @type {any[]} */ (msg.args || []);
   if (/^(setSong|replaceSong)$/.test(cmd)) void rehearsal?.want(String(args[0]));
@@ -230,8 +231,9 @@ async function boot() {
   let store = null; try { store = window.localStorage; } catch (e) { /* not allowed here */ }
   buffer = window.S88SoundBuffer && !document.body?.dataset?.script ? window.S88SoundBuffer.create({ store, reopen: reopenSound, changed: () => { const M = /** @type {any} */ (window).S88; if (M && M.onSoundBuffer) M.onSoundBuffer(); } }) : null;
   const ac = ctx = openSound(); // (ac: the same, while it starts)
-  if (window.S88Rehearsal && typeof OfflineAudioContext !== 'undefined' && !document.body?.dataset?.script)
-    rehearsal = window.S88Rehearsal.create({ stage, small: phone, may: () => !!wasmBytes && !(phone && playing()), told: (/** @type {any} */ x) => { /** @type {any} */ (M).rehearsed = x; } });
+  // (not on a phone: it is a second engine, 270 MB in Safari, and a page past what a phone allows is closed. docs/SOUND-BUFFER.md)
+  if (window.S88Rehearsal && typeof OfflineAudioContext !== 'undefined' && !phone && !document.body?.dataset?.script)
+    rehearsal = window.S88Rehearsal.create({ stage, small: phone, may: () => !!wasmBytes, told: (/** @type {any} */ x) => { /** @type {any} */ (M).rehearsed = x; } });
   // iPhone and iPad (Safari 17+): play through the ring/silent switch, as a music app does (the default 'auto' is
   // muted by it, as a web page's beeps are)
   try { const nav = /** @type {Navigator & { audioSession?: { type: string } }} */ (navigator); if (nav.audioSession) nav.audioSession.type = 'playback'; } catch (e) { /* older Safari */ }
@@ -263,7 +265,7 @@ async function boot() {
   });
   window.addEventListener('focus', back);
   B.begin('engine', 'ENGINE');
-  const studio=!!document.body?.dataset?.script; // (the page that runs song scripts: silent unless it is a lesson's, script.html?sound)
+  const studio=!!document.body?.dataset?.script; // (the page that runs song scripts)
   if (!studio) M.bank('tables').catch(() => {}); // (on its way early)
   const [wasm] = await Promise.all([fetch('s88engine.wasm?v=108', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
     ctx.audioWorklet.addModule('s88engine.js?v=108')]);
@@ -426,15 +428,21 @@ function plug(ac) {
   const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { wasm: wasmBytes } }); // (the input: the microphone, section 44)
   n.connect(ac === ctx ? speakers(ac) : ac.destination);
   let fail = (/** @type {Error} */ _) => {}; const failed = /** @type {Promise<never>} */ (new Promise((_, no) => { fail = no; })); failed.catch(() => {});
-  n.onprocessorerror = () => { fail(new Error('The engine stopped')); if (n === node) revive(); };
-  const ready = /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
+  let started = false;
+  const stopped = (/** @type {Error} */ error) => {
+    fail(error);
+    if (started && n === node) void revive();
+  };
+  n.onprocessorerror = () => stopped(new Error('The engine stopped'));
+  const ready = /** @type {Promise<void>} */ (new Promise(resolve => {
     n.port.onmessage = e => {
       const d = e.data;
       if (d.type === 'result') { const p = pending.get(d.id); if (p) { pending.delete(d.id); p.done(d.data || JSON.parse(d.json)); } return; }
-      if (d.type === 'ready') return resolve();
-      if (d.type === 'error') return reject(new Error(d.message));
+      if (d.type === 'ready') { started = true; return resolve(); }
+      if (d.type === 'error') return stopped(new Error(d.message));
       if (d.type === 'need') return void give(n.port, d.list);
       if (n !== node) { if (d.type === 'tap') n.port.postMessage({ ...d, type: 'tapReturn' }, [d.buf]); return; } // (one not yet heard, or no more)
+      if (n === bare) return;
       if (d.type === 'status') {
         statusAt = performance.now();
         for (const fn of listeners.s88status) fn(d.json);
@@ -461,24 +469,33 @@ function plug(ac) {
 // same engine: the ROMs and cards put back in, the song sent again whole (the bridge's M.resendSong), and what was said to it since
 // it started; M.onRevive says so on the screen. Its recordings went with it: ui/takes.js has those it kept.
 let reviving = false;
+/** an engine that has not been given the page's song yet: nothing it says about a song is so @type {AudioWorkletNode | null} */
+let bare = null;
 async function revive() {
   if (reviving || !ctx || !wasmBytes) return;
   reviving = true;
   M.stopPreview?.();
   const st = M.status, was = playing(), again = journal.again(st); // (playing: it plays on)
   try {
-    const dead = /** @type {AudioWorkletNode} */ (node), next = plug(ctx); node = next.node;
+    const dead = /** @type {AudioWorkletNode} */ (node), next = plug(ctx); node = bare = next.node;
     drop(dead); renewed();
-    await next.ready;
-    const to = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) => Promise.race([ask(next.node, m, t), next.failed]);
+    await within(30000, next.ready);
+    const to = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) =>
+      within(30000, Promise.race([ask(next.node, m, t), next.failed]));
     await Carry.fill(to, { roms, cards: ownCards() });
     if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); }
+    bare = null;
     for (const m of again) await to(m);
     if (was && st?.transport.mode === 'SONG') await to({ type: 'call', cmd: 'locate', args: [{ bar: st.transport.bar }] });
     if (was) await to({ type: 'call', cmd: 'play', args: [] });
     M.revived = (M.revived || 0) + 1;
     if (typeof M.onRevive === 'function') M.onRevive();
-  } catch (e) { console.error('STELLATE 88: the engine could not be restarted', e); }
+  } catch (e) {
+    console.error('STELLATE 88: the engine could not be restarted', e);
+    window.dispatchEvent(new CustomEvent('s88soundfailed', {
+      detail: () => { start(); void revive(); }
+    }));
+  }
   finally { reviving = false; }
 }
 
@@ -654,6 +671,25 @@ let compute = null;
 let computeId = 1;
 /** @type {Map<number, (v: any) => void>} */
 const computePending = new Map(); // (each answer the engine's JSON)
+// It is an engine of its own, as large as the one that is heard, so it goes when it has had nothing to do for a while.
+const COMPUTE_RESTS = 6000;
+let computeUsers = 0, computeRest = 0;
+function computeLeave() {
+  clearTimeout(computeRest);
+  if (computeUsers || computePending.size || !compute) return;
+  computeRest = window.setTimeout(async () => {
+    const was = compute, w = await was;
+    if (computeUsers || computePending.size || compute !== was || !w) return;
+    compute = null;
+    w.terminate();
+  }, COMPUTE_RESTS);
+}
+/** some work with it: it stays until WORK is done @template T @param {(w: Worker | null) => Promise<T>} work */
+async function withCompute(work) {
+  ++computeUsers;
+  clearTimeout(computeRest);
+  try { return await work(await computeEngine()); } finally { --computeUsers; computeLeave(); }
+}
 const computeEngine = () => compute || (compute = new Promise((resolve, reject) => {
   if (typeof Worker === 'undefined') return reject(new Error('no Worker'));
   const w = new Worker('compute.js');
@@ -679,8 +715,7 @@ const computeEngine = () => compute || (compute = new Promise((resolve, reject) 
 // there is never a second copy of a long take on the page's heap.
 let sungQueue = Promise.resolve();
 function sungWork(/** @type {any} */ job, /** @type {AudioWorkletNode | null} */ owner) {
-  const work = sungQueue.then(async () => {
-    const w = await computeEngine();
+  const work = sungQueue.then(() => withCompute(async w => {
     if (!w || node !== owner) throw new Error('Pitch worker unavailable');
     const ask = (/** @type {string} */ cmd, /** @type {any[]} */ args, /** @type {Float32Array} */ data = new Float32Array()) =>
       new Promise((/** @type {(v: any) => void} */ resolve) => {
@@ -712,7 +747,7 @@ function sungWork(/** @type {any} */ job, /** @type {AudioWorkletNode | null} */
     } finally {
       if (compute && await compute === w) await ask('sungFree', []);
     }
-  });
+  }));
   sungQueue = work.then(() => {}, () => {});
   return work.catch(e => {
     if (job.ticket && node === owner) void post({ type: 'call', cmd: 'sungCancel', args: [job.ticket] });
@@ -745,11 +780,12 @@ async function call(cmd, ...args) {
     catch (e) { console.warn('SMART MIX could not listen, so it goes by the notes:', /** @type {any} */ (e)?.message || e); args = [opts, ...args.slice(1)]; }
   }
   if (offThread(cmd, args)) {
-    const w = await computeEngine();
-    if (w) {
-      const r = await new Promise((/** @type {(v: any) => void} */ resolve) => { const id = computeId++; computePending.set(id, resolve); w.postMessage({ type: 'call', id, cmd, args }); });
-      if (!(r && r.error)) return r;
-    }
+    const r = await withCompute(async w => w && new Promise((/** @type {(v: any) => void} */ resolve) => {
+      const id = computeId++;
+      computePending.set(id, resolve);
+      w.postMessage({ type: 'call', id, cmd, args });
+    }));
+    if (r && !r.error) return r;
   }
   if (cmd === 'play' || cmd === 'stop') { // (a Play waits a moment for sounds not made before to be struck: a hand's notes never do)
     const mine = ++plays;
@@ -833,6 +869,8 @@ function initScopeTap() {
   return scope;
 }
 window.S88Web = {
+  // Count borrowers without handing a test a reference to their nodes.
+  get guestCount() { return guests.size; },
   // a take by its frames (section 44.12): part k of it (65536 frames at most, interleaved) or null; a piece put in
   takePart: async (/** @type {number} */ take, /** @type {number} */ k) => { await (booted || (booted = boot())); return takePart(take, k); },
   takePut: async (/** @type {number} */ take, /** @type {any} */ meta, /** @type {Float32Array} */ x) => { await (booted || (booted = boot())); const data = x.slice(); return post({ type: 'takePut', take, meta, data }, [data.buffer]); },
@@ -871,9 +909,10 @@ window.S88Web = {
   // where the caller connects it. status: about 30 a second; failed: once, and the engine is gone.
   // samples(): the sample ROM and the neural cards too, once they are in.
   // card(name): a card of samples (M.CARD_BITS) put in
-  /** @param {{ status?: (s: any) => void, failed?: (why: string) => void }} [o] */
+  /** @param {{ signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }} [o] */
   async engine(o = {}) { // (while there is one, the page's audio is not opened again under it)
     await window.S88Web?.ready();
+    o.signal?.throwIfAborted();
     const ac = /** @type {AudioContext} */ (ctx);
     start();
     const waves = await M.bank('tables');
@@ -881,7 +920,21 @@ window.S88Web = {
     let id = 0, gone = false;
     /** @type {Map<number, (x: any) => void>} */ const waiting = new Map();
     guests.add(n);
-    const dispose = () => { if (gone) return; gone = true; guests.delete(n); n.onprocessorerror = n.port.onmessage = null; n.port.postMessage({ type: 'dispose' }); n.disconnect(); n.port.close(); for (const f of waiting.values()) f(null); waiting.clear(); };
+    // A removed room cannot run another timer to return its guest.
+    const dispose = () => {
+      if (gone) return;
+      gone = true;
+      o.signal?.removeEventListener('abort', dispose);
+      guests.delete(n);
+      n.onprocessorerror = n.port.onmessage = null;
+      n.port.postMessage({ type: 'dispose' });
+      n.disconnect();
+      n.port.close();
+      for (const f of waiting.values()) f(null);
+      waiting.clear();
+    };
+    o.signal?.addEventListener('abort', dispose, { once: true });
+    if (o.signal?.aborted) { dispose(); o.signal.throwIfAborted(); }
     const fail = (/** @type {string} */ why) => { if (gone) return; dispose(); if (o.failed) o.failed(why); };
     const ask = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) => new Promise(done => { if (gone) return done(null); m.id = ++id; waiting.set(m.id, done); n.port.postMessage(m, t); });
     n.onprocessorerror = () => fail('The engine stopped');
@@ -904,7 +957,9 @@ window.S88Web = {
       cardFiles.set(name, c.blob);
       await ask({ type: 'card', name, json: c.json, bytes: c.blob.size });
     };
-    return { samples, card, node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
+    // (his net is asked for by the song that has him, like any piece: here it is fetched before that song plays)
+    const singerMan = async () => { await net('cards/singer-man.bin').catch(() => null); };
+    return { samples, card, singerMan, node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
   },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
@@ -992,8 +1047,10 @@ window.S88Web = {
   },
 };
 if (!document.body?.dataset?.script) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
-booted = boot();
+// A missing worklet reply must not leave the page loading forever.
+booted = within(30000, boot());
 booted.catch(e => {
+  window.dispatchEvent(new Event('s88soundfailed'));
   console.error('STELLATE 88: the engine could not start:', e);
   const busy = (/** @type {string} */ k) => { const l = B.line(k); return !!l && l.state === 'busy'; };
   const why = String(e && e.message || e), id = busy('engine') ? 'engine' : busy('audio') ? 'audio' : busy('tables') ? 'tables' : busy('samples') ? 'samples' : 'engine';

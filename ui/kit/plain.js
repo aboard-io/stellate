@@ -116,8 +116,8 @@ function range(o) {
   e.turn = (f, id) => e.put(value(clamp(f, 0, 1)), id, true); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
   e.typed = first => {
     if (o.disabled || e.querySelector('input')) return;
-    const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }); let over = false;
-    const end = keep => { if (over) return; over = true; const n = keep ? (o.parse || number)(box.value) : NaN; root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags)); o.done && o.done(); } };
+    const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }), was = first == null ? box.value : null; let over = false;
+    const end = keep => { if (over) return; over = true; const n = !keep || box.value === was ? NaN : o.parse ? o.parse(box.value) : root.S88Typed.read(o, box.value, e.dataset.now || ''); root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags)); o.done && o.done(); } };
     for (const k of ['pointerdown', 'dblclick']) box.addEventListener(k, ev => ev.stopPropagation());
     box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { end(ev.key === 'Enter'); e.focus({ preventScroll: true }); } });
     box.addEventListener('blur', () => end(true)); e.append(box); root.S88Plain.typing = box; box.focus(); if (first == null) box.select(); else box.setSelectionRange(first.length, first.length);
@@ -181,8 +181,6 @@ function strip(o) {
   e.redraw = draw; e.rise = n => { e.style.setProperty('--rise', n); e.classList.toggle('tall', n > 2); return e; };
   draw(); return e;
 }
-/** a number as a person writes it: 1,5 or 8k or -3 dB or 25 left */
-const number = text => { const m = /([-\u2212+]?)\s*(\d*[.,]?\d+)\s*(k?)/i.exec(String(text)); if (!m) return NaN; const v = parseFloat(m[2].replace(',', '.')) * (m[3] ? 1000 : 1); return /[-\u2212]/.test(m[1]) || /\bleft\b|\dL$/i.test(text) ? -v : v; };
 /** as it was asked for before there was one: a slider is a low bar whose words are beside it, a fader stands with its meter */
 const knob = o => range(o), slider = o => range({ thin: true, bare: true, ...o }), fader = o => range({ up: true, bare: true, meter: true, ...o });
 

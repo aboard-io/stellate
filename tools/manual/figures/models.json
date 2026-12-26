@@ -2,106 +2,104 @@
   "models-instrument": {
     "address": "#t2.sound",
     "size": [
-      1700,
+      1490,
       900
     ],
     "do": [
       "wait:700",
-      "click:400,850",
-      "wait:800",
-      "type:nylon",
-      "wait:900",
-      "click:Nylon guitar, model",
-      "wait:900",
-      "click:Use on Keys",
-      "wait:1500",
-      "wait:4500",
+      "eval:(()=>{const g=S88Surface.page.g,e=g.browse.shelves.flatMap(s=>s.families).flatMap(f=>f.items).find(x=>/^nylon guitar, model/i.test(x.name));return g.browse.use(e,2)})()",
+      "wait:5000",
+      "click:css=[data-k=\"instrument.menu\"]",
       "click:Put up two microphones",
-      "wait:5500"
+      "wait:5000",
+      "click:All settings",
+      "wait:900"
     ],
     "part": "css=[data-in=work]",
     "pad": 0,
     "marks": [
       [
-        847,
-        742
+        212,
+        660
       ],
       [
-        847,
-        702
+        210,
+        710
       ],
       [
-        983,
-        594
+        368,
+        616
       ],
       [
-        1360,
-        558
+        907,
+        578
       ],
       [
-        1154,
-        594
+        566,
+        616
       ],
       [
-        1154,
-        676
+        566,
+        700
       ],
       [
-        1416,
-        549
+        974,
+        616
       ]
     ]
   },
   "models-neuron": {
     "address": "#t4.sound",
-    "do": [
-      "wait:700",
-      "click:editor=Shape it",
-      "wait:1500"
-    ],
-    "marks": [
-      [
-        482,
-        124
-      ],
-      [
-        333,
-        218
-      ],
-      [
-        535,
-        368
-      ],
-      [
-        792,
-        174
-      ],
-      [
-        1336,
-        182
-      ],
-      [
-        1448,
-        174
-      ],
-      [
-        322,
-        574
-      ],
-      [
-        978,
-        574
-      ],
-      [
-        1354,
-        574
-      ]
-    ],
     "size": [
       1740,
       942
     ],
+    "do": [
+      "wait:700",
+      "click:css=[data-k=\"instrument.menu\"]",
+      "click:Edit sound…",
+      "wait:1500",
+      "wait:700"
+    ],
     "part": "css=[data-in=room]",
-    "pad": 0
+    "pad": 0,
+    "marks": [
+      [
+        182,
+        124
+      ],
+      [
+        32,
+        228
+      ],
+      [
+        370,
+        388
+      ],
+      [
+        744,
+        228
+      ],
+      [
+        1334,
+        186
+      ],
+      [
+        1462,
+        228
+      ],
+      [
+        32,
+        630
+      ],
+      [
+        873,
+        630
+      ],
+      [
+        1155,
+        592
+      ]
+    ]
   }
 }

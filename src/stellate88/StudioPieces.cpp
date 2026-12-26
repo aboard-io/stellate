@@ -49,7 +49,7 @@ void Studio::lookUp(Snapshot& s) {
         if (pieces.on && !n.refused && (k < 2 ? singer::card(singer::Who(k)) == nullptr : !pnet::registry().vox4.loaded)) pieces.want(n.file, 0, 0);
     };
     eachPatch(s.song, [&](const Patch& p) {
-        if (const Op* o = singerOf(p)) net(singsLow(*o) ? 1 : 0);
+        if (const Op* o = singerOf(p)) { net(o->mixed || !singsLow(*o) ? 0 : 1); if (o->mixed) net(1); } // (men and women together: both)
         for (const Op& o : p.ops) {
             if (o.type == OP_SAMPLE || o.type == OP_ADD || o.type == OP_SPECTRA || o.type == OP_SPLICE || o.type == OP_FORMANT) use(o.sample);
             if ((o.type == OP_VOICE && (o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0)) || o.builtVoxMask != 0) net(2);

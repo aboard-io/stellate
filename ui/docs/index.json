@@ -503,7 +503,7 @@
  {
   "name": "making-changes",
   "title": "Making changes",
-  "about": "A change is anything that alters the open song: a knob that you turn, a note that you draw, a command that you type. This chapter describes the controls that all the screens share, and how to choose, copy and undo.",
+  "about": "A change is anything that alters the open song: a setting that you drag, a note that you draw, a command that you type. This chapter describes the controls that all the screens share, and how to choose, copy and undo.",
   "part": "studio",
   "group": "The Window",
   "number": "2.2",
@@ -512,6 +512,10 @@
    {
     "id": "knobs-and-sliders",
     "text": "Knobs and sliders"
+   },
+   {
+    "id": "envelopes-filters-and-equalisers",
+    "text": "Envelopes, filters and equalisers"
    },
    {
     "id": "more-and-less",
@@ -708,7 +712,7 @@
  {
   "name": "feedback",
   "title": "Commenting on the page",
-  "about": "A comment is a note to the makers of STELLATE about something on the page. Every screen has a Feedback button at the top right, and a comment knows which knob, button or picture it is about.",
+  "about": "A comment is a note to the makers of STELLATE about something on the page. Every screen has a Feedback button at the top right, and a comment knows which setting, button or picture it is about.",
   "part": "studio",
   "group": "The Window",
   "number": "2.5",
@@ -1464,6 +1468,16 @@
     "text": "Lines along the song"
    },
    {
+    "id": "moving-one-drum-of-a-kit",
+    "text": "Moving one drum of a kit",
+    "sub": 1
+   },
+   {
+    "id": "hiding-the-lines",
+    "text": "Hiding the lines",
+    "sub": 1
+   },
+   {
     "id": "adding-a-wave",
     "text": "Adding a wave"
    },
@@ -1488,7 +1502,7 @@
  {
   "name": "mixing",
   "title": "Mixing",
-  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mixer has a strip for each channel, and the Console in its menu holds the whole mix, from left to right in the order of the sound.",
+  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mixer has a strip for each channel, and the Console in its menu holds the desk, the groups and the last stage of the song.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.18",
@@ -1980,7 +1994,7 @@
  {
   "name": "reference",
   "title": "Finish the mix",
-  "about": "Choose Mix, then Finish in Whole song. The page measures the sound after the master. Its address is #room:reference/in.",
+  "about": "Open the Console of the mixer, and choose Finish in the box Master. The page measures the sound after the master. Its address is #room:reference/in.",
   "part": "studio",
   "group": "Finishing",
   "number": "2.26",
@@ -19945,6 +19959,10 @@
     "text": "track.div"
    },
    {
+    "id": "track-drums",
+    "text": "track.drums"
+   },
+   {
     "id": "track-dup",
     "text": "track.dup"
    },
@@ -22763,6 +22781,11 @@
     "text": "Where the song is kept"
    },
    {
+    "id": "in-another-music-program",
+    "text": "In another music program",
+    "sub": 1
+   },
+   {
     "id": "the-menu-of-the-song",
     "text": "The menu of the song"
    },
@@ -23233,8 +23256,12 @@
     "text": "Chords"
    },
    {
-    "id": "mix",
-    "text": "Mix"
+    "id": "mixer",
+    "text": "Mixer"
+   },
+   {
+    "id": "console",
+    "text": "Console"
    },
    {
     "id": "perform",
@@ -23885,8 +23912,8 @@
     "text": "The Library"
    },
    {
-    "id": "a-knob-or-a-slider",
-    "text": "A knob or a slider"
+    "id": "a-setting-or-a-knob",
+    "text": "A setting or a knob"
    },
    {
     "id": "notes",

@@ -1537,7 +1537,9 @@ M.ready = (async () => {
   // (the native machine's audio output is its own line, the Snd88's: src/machine/Stellate88.cpp)
   if (juce || native) B.begin('engine', 'ENGINE');
   if (juce) B.begin('audio', 'AUDIO OUT');
-  const studio = typeof document!=='undefined' && document.body?.dataset?.studio;
+  // A silent script borrows sample metadata only when the script asks.
+  const data = typeof document !== 'undefined' && document.body?.dataset;
+  const studio = data && (data.studio || data.script);
   // In a browser the library (the screen's copy of the ROMs) streams in behind: the machine starts without it
   const lazy = !!(web && !web.native && web.banks), lib = studio ? null : M.loadLibrary();
   const [settings] = await Promise.all([call('settings'), lazy ? null : lib]);

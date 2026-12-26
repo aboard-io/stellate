@@ -1,5 +1,16 @@
 # FUNK: everything answers the one. One ninth chord for the verse, up a fourth for the bridge, ghost notes round
 # the backbeat, holes in the bass, and a guitar that never strums a whole chord.
+# He calls in one bar and leaves the next to the band, who answer from the back.
+let calls = [
+  [2, 5, 1], [4, 4, 1], [6, 3, 2],
+  [34, 5, 1], [36, 5, 1], [38, 4, 3], [50, 1, 1],
+  [66, 5, 1], [68, 4, 1], [70, 3, 2],
+  [98, 5, 1], [99, 5, 1], [100, 4, 1], [102, 3, 3],
+]
+let called = "stay on it, work it now, uh, move on it, hold it right there"
+let hook = [[0, 5, 1], [2, 5, 1], [4, 4, 1], [6, 3, 1], [8, 1, 3], [28, 5, 2], [32, 5, 1], [34, 5, 1], [36, 4, 1], [38, 3, 1], [40, 1, 3], [56, 4, 1], [58, 5, 1], [60, 7, 3]]
+let hooked = "bring it on back now, hey, bring it on back now, one more time"
+
 let genre = {
   name: "FUNK", from: "SOUL", group: "FUNK", year: 1967, place: "Cincinnati", dated: "stellate",
   tempo: [96, 114],
@@ -11,7 +22,17 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "COUNT AND HIT", bars: 4, with: ["drums", "bass"]}, {role: "verse", name: "STAY ON IT", bars: 16, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "chorus", name: "HORNS SAY SO", bars: 8}, {role: "verse", name: "STAY ON IT", bars: 16, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "bridge", name: "TAKE IT UP", bars: 8}, {role: "break", name: "GIVE THE DRUMMER", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "verse", name: "BACK DOWN", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "chorus", name: "HORNS SAY SO", bars: 8, times: 2}, {role: "outro", name: "ONE MORE TIME", bars: 4}],
+    sections: [
+      {role: "intro", name: "COUNT AND HIT", bars: 4, with: ["drums", "bass"]},
+      {role: "verse", name: "STAY ON IT", bars: 16, with: ["drums", "bass", "chords", "lead", "counter", "voice"], line: calls, words: called},
+      {role: "chorus", name: "HORNS SAY SO", bars: 8, line: hook, words: hooked},
+      {role: "verse", name: "STAY ON IT", bars: 16, with: ["drums", "bass", "chords", "lead", "counter", "voice"], line: calls, words: called},
+      {role: "bridge", name: "TAKE IT UP", bars: 8, line: hook, words: "take it on up now, hey, take it on up now, one more time"},
+      {role: "break", name: "GIVE THE DRUMMER", bars: 8, with: ["drums", "percussion", "bass"]},
+      {role: "verse", name: "BACK DOWN", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"], line: calls, words: called},
+      {role: "chorus", name: "HORNS SAY SO", bars: 8, times: 2, line: hook, words: hooked},
+      {role: "outro", name: "ONE MORE TIME", bars: 4},
+    ],
   },
   dials: {
     melisma: none, bends: 10, answers: none, locked: 25, stops: 12, pushes: 20, ghosts: 50,
@@ -41,7 +62,8 @@ let genre = {
   },
   bassline: {style: "funk"},
   comping: {style: "funk"},
-  melody: {by: {riff: 3, answer: 2}, held: 40, rests: 44, repeats: 50},
+  # he shouts more than he sings: two to five notes, and out of the way
+  melody: {by: {riff: 3, answer: 2}, notes: [2, 5], held: 15, rests: 62, repeats: 60},
   percussion: {
     sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -7,
   },
@@ -56,9 +78,9 @@ let genre = {
     player: "TENOR GUITAR", level: -10,
   },
   voice: {
-    sound: "Held yell",
-    line: [[0, 1, 2], [62, 5, 2]],
-    player: "YELL", level: -8,
+    sound: "Chorus of men, sung", words: "stay on it, hey hey", plays: "as written",
+    line: [[24, 5, 1], [26, 4, 1], [28, 3, 3], [56, 1, 2], [60, 1, 2]],
+    player: "THE BAND", level: 5,
   },
   style: {sound: "funk", mix: "FUNK"},
 }
@@ -77,7 +99,7 @@ let reading = {
   scale: ["dorian", "mixolydian", "blues"],
   steps: {kick: [0], snare: [4, 12]},
   chords: "few",
-  has: ["kick", "bass", "guitar", "conga", "brass", "singer", "yell"],
+  has: ["kick", "bass", "guitar", "conga", "brass", "singer", "chorus"],
   lacks: ["synth", "string", "boom kick"],
   rhythm: "Sixteenths, a little swung. A pattern in two halves: on the beat, then off it. Rests matter as much as notes and fills are few.",
   melody: "Little: calls of two to five notes, repeated, and horn figures between them.",

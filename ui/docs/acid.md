@@ -96,7 +96,7 @@ patch.value key="fenv" value=bite.value
 patch.value key="drive" value=dirt.value
 ```
 
-Drag across the pad from left to right while the line plays. The sound gets brighter. Drag up, and a whistle appears at the cutoff. Turn **Envelope** up to make each note open the filter further.
+Drag across the pad from left to right while the line plays. The sound gets brighter. Drag up, and a whistle appears at the cutoff. Raise **Envelope** to make each note open the filter further.
 
 ## Write the filter as a lane
 

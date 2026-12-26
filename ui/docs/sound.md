@@ -12,29 +12,31 @@ To pick a finished sound, see [Choosing a sound](tracks.md#choosing-a-sound). Th
 
 ## The tab Sound
 
-To see the sound of a track, click the name of the track, and then the tab **Devices**. It opens under the song, with the instrument, the effects and the channel from left to right. **All settings** on the instrument shows every box of the sound, in the order in which the sound goes through them.
+To see the sound of a track, click the name of the track, and then the tab **Devices**. It opens under the song, with the instrument, the effects, the equaliser and the channel from left to right, in the order in which the sound goes through them.
 
-![The first boxes of the tab Sound: 1 the sound and its kind, 2 opens its voices, 3 keeps it as yours, 4 the place in a wave cube, 5 a layer, 6 the rest of its controls, 7 how it plays, 8 the filter](img/sound-tab.png)
+The instrument shows its picture and a few settings: **Envelope**, the level, pitch and touch of its first layer, **Filter** and **Sweep**. They are the ones that change a sound the most. **All settings** shows the rest, a box for each part of the sound. It stays on when you go to another track, until you press it again.
+
+![The first boxes of the tab Devices, with All settings on: 1 chooses another sound, 2 All settings, 3 the menu of the sound, 4 the place in a wave cube, 5 a layer, 6 the rest of its settings](img/sound-tab.png)
 
 Table: The boxes of the tab Sound
 
 | Box | Function |
 | --- | --- |
-| The coloured card | Shows the wave of the sound and its name. A click opens the [other sounds](models.md#choosing-a-model-as-a-preset). |
-| **The whole sound** | Opens the voices in [NEURON](models.md#neuron), keeps the sound as your own, and sets its [tuning](tunings.md). |
-| **Place in the waves** | Moves the point in a [cube](cubes.md). A modelled instrument has [its picture](models.md#seeing-the-instrument-and-placing-the-microphones) here instead. |
+| The instrument, with the name of the sound | Shows the place in a [cube](cubes.md), or [the picture of a modelled instrument](models.md#seeing-the-instrument-and-placing-the-microphones). **Replace** opens the [other sounds](models.md#choosing-a-model-as-a-preset). |
 | One box for each layer | Sets its level, pitch, place and copies. **More** has the kind of layer and the controls of its own. |
 | **Playing** | Sets glide, length and accent. **More** says how the layers are joined. |
 | **Filter** | Sets how bright the sound is. See [Filters](filters.md). |
 | **Shape** | Sets how a note starts and ends. |
 | **Colour** | Adds drive, grit, age and width. |
-| **Level** | Sets the level, and how much goes to the shared effects. |
-| **Envelope** | Draws the shape of a note as a line. |
+| **Envelope** | Draws the shape of a note as a line, for any layer. |
 | **What moves what** | Lists [the movements](modulation.md) of the sound. |
 | **Which keys play it** | Keeps the sound to [a part of the keyboard](tracks.md#splitting-the-keyboard-with-zones). |
 | **Limits on the song** | Holds the whole song to the memory and the speed that you choose. |
+| **EQ** and **Channel** | Set the tone, the level and the place of the track in [the mix](mixing.md). |
 
-Drag a knob up or down to turn it, or click it and type a number. Hold Shift for small steps, and double-click to go back to its first value. [Controls](ref/ref-controls.md) lists every control with its range.
+The three dots of the instrument open its menu. **Edit sound…** opens its layers in [NEURON](models.md#neuron), **Save preset** keeps it as your own, and **Tuning** sets its [tuning](tunings.md).
+
+Drag a control to the right for more and to the left for less. Hold Shift for small steps, and double-click to go back to the usual value. [Making changes](making-changes.md#knobs-and-sliders) describes the controls, and [Controls](ref/ref-controls.md) lists every one with its range.
 
 ## The operators and the algorithms
 
@@ -77,14 +79,16 @@ An envelope has four stages. The attack is the rise to full level, the decay is 
 To shape the envelope of the first layer:
 
 1. Click the name of the track.
-2. Click the tab **Devices**.
-3. Drag **Attack** up in the box **Shape** for a slower start.
-   The time stands over the slider.
-4. Drag **Decay** and **Hold** to set the fall and the level after it.
-5. Drag **Release** to set how long the sound lasts after the key goes up.
-6. Click **Shape it**.
-   The sound opens in NEURON.
-7. Click **Hear it** to hear one note.
+2. Click the tab **Devices**, and press **All settings**.
+3. Press the name **Envelope** in the box **Shape**.
+   The settings of the envelope appear under the drawing.
+4. Drag **Attack** to the right for a slower start.
+5. Drag **Decay** and **Hold** to set the fall and the level after it.
+6. Drag **Release** to set how long the sound lasts after the key goes up.
+7. Play a note.
+   You hear the new shape.
+
+You can also drag the points of the drawing: the first is the attack, the next the decay and **Hold**, and the last the release. The instrument has the same drawing without **All settings**, with the attack and the release only.
 
 The box **Shape** is the envelope of the first layer. In an algorithm where this layer is a modulator, it changes the tone and not the level. The box **Envelope** has the envelopes of the other layers: choose one beside **Which envelope**.
 
@@ -92,13 +96,14 @@ An envelope can also be a line of 2 to 16 points.
 
 To draw an envelope of points:
 
-1. Click **More** in the box **Envelope**.
-2. Click **Draw it in points**.
+1. Press **All settings** on the instrument.
+2. Click **More** in the box **Envelope**.
+3. Click **Draw it in points**.
    The points appear on the line, and their controls stand beside it.
-3. Drag a point up or down to change its level.
-4. Hold Shift and drag a point to the side to change its time.
-5. Click **Add one after** to add a point after the chosen one.
-6. Click **Remove** to take the chosen point out.
+4. Drag a point up or down to change its level.
+5. Hold Shift and drag a point to the side to change its time.
+6. Click **Add one after** to add a point after the chosen one.
+7. Click **Remove** to take the chosen point out.
 
 **Pluck**, **Swell**, **Pulse** and the other shapes in **More** set the whole line at once. **Hold here** makes the line wait at a point while the key is down.
 
@@ -152,7 +157,7 @@ The algorithm is the menu **Joined as**, and the kind of an operator is the menu
 
 To build a sound from operators:
 
-1. Click the tab **Devices** of the track.
+1. Click the tab **Devices** of the track, and press **All settings**.
 2. Click **More** in the box **Playing**.
 3. Choose **Two pairs** beside **Joined as**.
 4. Click **More** in the box of the first layer.

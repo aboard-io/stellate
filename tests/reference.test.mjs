@@ -174,10 +174,10 @@ test('local decode, gain ramps, loop start and monitor reset without a browser',
   near(offset, 0.4);
   near(source.loopEnd, 0.9);
   monitor.close();
+  assert.equal(monitor.record, null, 'closing drops the decoded buffer');
   near(bus.mine.gain.value, 1);
   near(bus.reference.gain.value, 0);
   assert.equal(store.size, 1);
-  boot();
   const reopened = win.S88Rooms.referenceAudio({ playing: () => true }, null, () => {});
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(reopened.record.name, 'private');

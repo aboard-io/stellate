@@ -31,7 +31,13 @@ There are three levels, told apart by height.
 | Video | The video's scenes, each with a length. Press one to change it under the song. |
 
 The curve in a track's head, or the key A, shows its automation under it: lines and waves, with **Add automation** for more. The
-curve has the track's colour when something moves. The whole song's level is in Lanes. Press a line to add a point, drag the point, press it twice to remove it.
+curve has the track's colour when something moves. The whole song's level is in Lanes. The curve
+at the top left hides every line, and shows them again.
+
+The arrow in a drum track's head opens the kit: a row for each drum that plays, with its level, M, S and its own automation; the mixer
+shows a strip for each beside the kit's own. The kit's head and strip stay the whole kit's.
+
+Press a line to add a point, drag the point, press it twice to remove it.
 The lines play in Arrange and in export. Remix leaves them out, because a part there can start at any time.
 
 ## How it opens up

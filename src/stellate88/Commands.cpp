@@ -565,7 +565,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             for (const auto& sound : tr.sounds) if (o == nullptr) o = singerOf(sound.patch);
             if (o == nullptr || tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) continue;
             on.push(t);
-            if (singsLow(*o)) men.push(t);
+            if (o->mixed || singsLow(*o)) men.push(t);
         }
         r.set("card", singer::card(singer::WOMAN) != nullptr); r.set("man", singer::card(singer::MAN) != nullptr);
         r.set("tracks", std::move(on)); r.set("men", std::move(men)); r.set("read", eng->singerReadings());

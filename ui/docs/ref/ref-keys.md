@@ -88,11 +88,11 @@ Table: The Library
 | / | Goes to the field. |
 | Escape | Clears the words, then goes back a step at a time, then closes the Library. |
 
-## A knob or a slider
+## A setting or a knob
 
-Press the Tab key until the knob has the ring, or press the knob once.
+Press the Tab key until the setting has the ring, or press it once.
 
-Table: A knob or a slider
+Table: A setting or a knob
 
 | Key | What it does |
 | --- | --- |

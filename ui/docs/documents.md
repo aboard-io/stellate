@@ -63,7 +63,7 @@ Table: What a cell makes, and what you see
 | --- | --- |
 | A song | Its notes in time, with a line that moves along them while it plays. |
 | Notes | A staff, or steps for drums when the keys are below 8. |
-| An effect | Its parts and connections, and its knobs. |
+| An effect | Its parts and connections, and its settings. |
 | A picture | The picture. |
 | A control | The control, under the text. |
 | A list of true and false, or of 0 and 1 | A row of steps. |
@@ -122,9 +122,9 @@ Table: Moving the controls of a page
 
 | Control | By hand | By keyboard |
 | --- | --- | --- |
-| Slider | Drag, or click a place on it. | Arrows move by 1, and Shift with an arrow by 10. |
-| Knob | Drag up or to the right. | Arrows move by 1, and Shift with an arrow by 10. |
-| Slider or knob, to its default | Double-click. | None |
+| `slider` | Drag to the right or to the left. | Arrows move by 1, and Page Up and Page Down by 10. |
+| `knob` | Drag along it. One that stands goes up and down. | Arrows move by 1, and Page Up and Page Down by 10. |
+| Either of them, to its default | Double-click. | None |
 | Pad | Drag the point. | Arrows move by 2, and Shift with an arrow by 10. |
 | Steps and grid | Click a step, or drag over several. | Tab to a step, then press Return. |
 | Wave cube | Drag the point. | Arrows move the point, and Shift with an arrow moves it in depth. |
