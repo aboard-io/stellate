@@ -238,7 +238,7 @@ graph::Context told(const St& S, const Ctl& c, const graph::Use& u) {
     k.track = c.n > 0 ? c.side : nullptr;
     return k;
 }
-unit::NoteOn noteOf(const Ctl& c, bool slur) { unit::NoteOn n; n.hz = c.hz; n.key = c.note; n.vel = clip(c.vel, 0, 1); n.seed = c.seed; n.slur = slur; n.accent = c.accent; n.slide = c.slid; n.voice = c.voice; return n; }
+unit::NoteOn noteOf(const Ctl& c, bool slur) { unit::NoteOn n; n.hz = c.hz; n.key = c.note; n.vel = clip(c.vel, 0, 1); n.seed = c.seed; n.slur = slur; n.accent = c.accent; n.slide = c.slid; n.voice = c.voice; n.circuit = c.circuit; return n; }
 bool claim(St& S, const graph::Use& u, const Ctl& c, const void* owner) {
     graph::Pool* p = u.pool.get(); graph::Voice* v = p->claim(owner, c.now); if (v == nullptr) return false;
     S.pool = p; S.v = v; S.gen = v->gen; S.next = nullptr; S.seat = u.seat;

@@ -1,0 +1,25 @@
+/* A whole instrument in a rack (ui/rack-whole.js): its own panel at the height of its rows, and the plate with its jacks */
+.rk-case .rc-rail:has(> .is-whole) { z-index: 2; }
+.rc-at.is-whole { z-index: 2; }
+.wh-unit { position: relative; display: flex; overflow: hidden; background: #0c0c0d; }
+.wh-unit.is-sel { outline: 3px solid #5b86ff; outline-offset: -3px; }
+.wh-unit.is-sel::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px #5b86ff; pointer-events: none; z-index: 6; }
+.wh-face { position: relative; flex: none; height: 100%; overflow: hidden; }
+.wh-scale { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.wh-plate { position: relative; flex: none; height: 100%; box-sizing: border-box; color: var(--ink); }
+.wh-plate > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wh-jack { position: absolute; left: 0; right: 0; height: 30px; }
+.wh-jack .rk-jack { position: absolute; inset: 0; width: 100%; }
+.wh-jack .rk-jack i { top: 4.5px; }
+.wh-jack .rk-jack span { display: none; }
+.wh-lamp { position: absolute; right: 5px; }
+/* (a drawing fills its panel to the edge) */
+.sb-sheet.wh-sheet { max-width: none; margin: 0; border-radius: 0; box-shadow: none; }
+.wh-sheet .sb-svg { height: 100%; }
+.wh-sheet .wd-sheet { max-width: none; height: 100%; border-radius: 0; }
+/* too small for a finger: a touch comes nearer, and a drag looks along the case */
+.is-far .wh-unit { cursor: zoom-in; }
+.is-far .wh-unit * { pointer-events: none; }
+/* the case's own numbers, all together at its foot */
+.rc-feet { margin-top: 9px; }
+.wh-face:has([data-wh-west]) { background: #cdc6b7; }

@@ -56,8 +56,8 @@ set("crescendo.r", "v", 700)
 patch(jack(out, 0), vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
+design.whole id="solina" fx=["ENSEMBLE"]
 play(r, 5000)
-insert.add t=1 type="ENSEMBLE"
 patch.value key="gain" value=-1.00
 pattern.len value=32
 note.add notes=[{s: 0, n: 57, l: 14, v: 100}, {s: 0, n: 60, l: 14, v: 100}, {s: 0, n: 64, l: 14, v: 100}, {s: 16, n: 53, l: 14, v: 100}, {s: 16, n: 57, l: 14, v: 100}, {s: 16, n: 60, l: 14, v: 100}]

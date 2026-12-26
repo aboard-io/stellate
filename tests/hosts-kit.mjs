@@ -19,8 +19,8 @@ export const engine = async song => {
   const str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
   { const j = str(tj), p = m._malloc(tw.length); m.HEAPU8.set(tw, p); m._s88_load_tables(j, p, tw.length); m._free(j); m._free(p); }
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); try { return JSON.parse(r); } catch { return r; } };
-  const stereo = secs => { const n = Math.round(secs * SR / 128), l = new Float32Array(n * 128), r = new Float32Array(n * 128);
-    for (let b = 0; b < n; ++b) { m._s88_process(128); const p = m._s88_out_left() >> 2, q = m._s88_out_right() >> 2; l.set(m.HEAPF32.subarray(p, p + 128), b * 128); r.set(m.HEAPF32.subarray(q, q + 128), b * 128); } return { l, r }; };
+  const stereo = (secs, size = 128) => { const n = Math.round(secs * SR / 128) * 128 / size, l = new Float32Array(n * size), r = new Float32Array(n * size);
+    for (let b = 0; b < n; ++b) { m._s88_process(size); const p = m._s88_out_left() >> 2, q = m._s88_out_right() >> 2; l.set(m.HEAPF32.subarray(p, p + size), b * size); r.set(m.HEAPF32.subarray(q, q + size), b * size); } return { l, r }; };
   const play = secs => stereo(secs).l, status = () => JSON.parse(m.UTF8ToString(m._s88_status(0)));
   if (call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine refused the song'); play(0.02);
   return { call, play, stereo, status, midi: (a, b, c) => m._s88_midi(0, a, b, c) };

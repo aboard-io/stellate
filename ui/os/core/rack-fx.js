@@ -171,7 +171,8 @@ const isHeavy = (/** @type {Any} */ g, /** @type {Any} */ n) => {
   const d = ofNode(n); return !!d && slotsOf(d.cost(modeOf(n), topOf(g, n, d))) >= HEAVY;
 };
 /** how many heavy effects graph G has @param {Any} g */
-const heavy = g => g.nodes.filter((/** @type {Any} */ n) => n.type === 'MODEL' && isHeavy(g, n)).length;
+const heavy = g => g.nodes.filter((/** @type {Any} */ n) => n.type === 'MODEL' && isHeavy(g, n)).length +
+  g.nodes.flatMap((/** @type {Any} */ n) => n.fx || []).filter((/** @type {Any} */ x) => of(x.type) && slotsOf(of(x.type).cost(x.mode || 0, x.p)) >= HEAVY).length;
 /** the designs track T of SONG plays or has hung on it as effects, each as often as it is there @param {Any} song @param {number} t */
 const onTrack = (song, t) => {
   const tr = song.tracks[t] || {}, at = /** @type {number[]} */ ([]);

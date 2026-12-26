@@ -84,6 +84,7 @@ patch(vca.out, r.out)
 for p in ["r1c1", "r2c1", "r6c8"]
   set("matrix." + p, "b", 0.6)
 end
+design.whole id="vcs3"
 play(r, 2000)
 patch.value key="gain" value=0.00
 pattern.len value=16

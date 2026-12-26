@@ -8,7 +8,7 @@ import {chromium} from './site.mjs';
 import {room} from './room.mjs';
 
 const some=process.env.RACKS&&process.env.RACKS.split(',');
-const racks=some||['eurorack-canon','eurorack-acid','cabinet-55','matrix-cabinet','hundred','west-200','west-suitcase','sb-juno60'];
+const racks=some||['eurorack-canon','eurorack-acid','cabinet-55','matrix-cabinet','hundred','west-200','west-suitcase'];
 /** what is wrong with the lamps as they stand: [module, lamp, what it is over] */
 const misplaced=()=>{
   const bad=[], half=6, k=S88RackStudio.state.scale||1;

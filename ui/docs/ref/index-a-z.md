@@ -1211,6 +1211,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Tags](../libraries.md#tags), Writing a library
 - [Taking a lesson of another kind](../theory.md#taking-a-lesson-of-another-kind), Music of the world
 - [Taking a rhythm lesson](../theory.md#taking-a-rhythm-lesson), Music of the world
+- [Taking an instrument apart](../racks.md#taking-an-instrument-apart), Modular racks
 - [Taking scores apart](../scores.md)
 - [TANK](ref-inserts.md#tank), Insert effects
 - [Tape](../aging.md#tape), Ageing and loss
@@ -1613,6 +1614,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Where the song is kept](../files.md#where-the-song-is-kept), Songs and files
 - [Which reader takes which form](../spl-notation.md#which-reader-takes-which-form), Notation in strings
 - [While](../spl-statements.md#while), Statements
+- [Whole instruments](../racks.md#whole-instruments), Modular racks
 - [WIDER](ref-inserts.md#wider), Insert effects
 - [Wider and narrower bars](../timeline.md#wider-and-narrower-bars), Arranging a song
 - [WILD](ref-operators.md#wild), Operators

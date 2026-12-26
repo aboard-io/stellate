@@ -2710,6 +2710,15 @@
     "text": "Adding and removing modules"
    },
    {
+    "id": "whole-instruments",
+    "text": "Whole instruments"
+   },
+   {
+    "id": "taking-an-instrument-apart",
+    "text": "Taking an instrument apart",
+    "sub": 1
+   },
+   {
     "id": "sending-parts-of-a-rack-to-the-mixer",
     "text": "Sending parts of a rack to the mixer"
    },
@@ -14280,7 +14289,7 @@
   "group": "Commands",
   "number": "7.109",
   "path": "ref/cmd-design",
-  "cells": 50,
+  "cells": 51,
   "heads": [
    {
     "id": "design-add",
@@ -14489,6 +14498,10 @@
    {
     "id": "design-use",
     "text": "design.use"
+   },
+   {
+    "id": "design-whole",
+    "text": "design.whole"
    },
    {
     "id": "design-wire",
