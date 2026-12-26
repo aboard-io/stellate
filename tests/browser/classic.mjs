@@ -475,7 +475,7 @@ try {
   await tabIs(q, 'devices');
   await q.locator('.dv [data-card]').first().waitFor();
   const cards = await q.evaluate(() => [...document.querySelectorAll('.dv [data-card]')].map(e => e.dataset.card.replace(/\d.*$/, '')));
-  assert.equal(cards[0], 'device', cards.join()); assert.equal(cards.at(-1), 'channelt', cards.join());
+  assert.equal(cards.filter(x => !x.startsWith('lyrics'))[0], 'device', cards.join()); assert.ok(cards[0].startsWith('lyrics'), 'the words first: ' + cards.join()); assert.equal(cards.at(-1), 'channelt', cards.join());
   const effects = t => song(q, `s.tracks[${t}].inserts.filter(x => x?.type && x.type !== 'OFF').map(x => x.type + (x.on === false || x.on === 0 || x.bypass ? ' off' : '')).join()`);
   await k(q, 'tr1').dblclick();
   await until(() => S88Surface.page.g.U.t === 1 && document.querySelector('[data-card^=device1]'));
