@@ -73,8 +73,8 @@ pattern.len value=64
 note.add notes=[{s: 0, n: 57, l: 64, v: 90}]
 
 # ---- the choir: ooh, ah, a note a bar
-setup(5, 0, "CHOIR", 100, [20, 20, 60])
-preset.load for="patch" name="Wide choir, sung" t=5
+setup(5, 0, "CHOIR", 47, [20, 20, 60])
+preset.load for="patch" name="Chorus of women, sung" t=5
 pattern.name value="AAH"
 pattern.len value=64
 note.add notes=[{s: 0, n: 81, l: 15, v: 80}, {s: 16, n: 84, l: 15, v: 80}, {s: 32, n: 76, l: 15, v: 80}, {s: 48, n: 81, l: 15, v: 80}]

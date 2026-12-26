@@ -2155,7 +2155,7 @@ counter.patch = {
 
 # VOICE
 voice.patch = {
-  name: "Alto trio, sung", filter: 0, cut: 127, width: 70, speech: {vib: 0, glide: 0},
+  name: "Alto trio, sung", filter: 0, cut: 127, width: 70, gain: -6, speech: {vib: 0, glide: 0},
   ops: [
     {
       type: "VOICE", engine: 6, phrasing: 80, phraseAs: 1, singRing: 100, voiceType: 2, choir: 3, harmony: 3,

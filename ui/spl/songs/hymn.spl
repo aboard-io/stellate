@@ -1,6 +1,6 @@
 # HYMN: 72 BPM, F MAJOR, 5 tracks, 24 bars
-# Words on the notes: one tune, three verses (a SUB of three variants on the soprano), the alto, tenor and bass
-# singing the soprano's words, the organ in from the second verse.
+# Words on the notes: one tune, three verses (a SUB of three variants on the soprano), the alto
+# singing the soprano's words, a viola and a cello under them, the organ in from the second verse.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
@@ -149,7 +149,6 @@ alto.patterns = [
 # ---- 3 TENOR
 let tenor = {
   name: "TENOR", mode: "MONO", color: "SKY", level: 60.1, pan: 10, sends: [0, 15, 55], div: 0, follow: "OFF",
-  wordsFrom: 0,
 }
 tenor.patterns = [
   {name: "HYMN", len: 64, notes: [
@@ -163,7 +162,6 @@ tenor.patterns = [
 # ---- 4 BASS
 let bass = {
   name: "BASS", mode: "MONO", color: "TEAL", level: 87.5, pan: 30, sends: [0, 15, 55], div: 0, follow: "OFF",
-  wordsFrom: 0,
 }
 bass.patterns = [
   {name: "HYMN", len: 64, notes: [
@@ -247,26 +245,28 @@ alto.patch = {
 
 # TENOR
 tenor.patch = {
-  name: "Cantor, sung", filter: 0, cut: 127, width: 70, speech: {vib: 0, glide: 0},
+  name: "Viola, model", "filter": 0, gain: 5.51, slop: 0, player: 58,
   ops: [
     {
-      type: "VOICE", engine: 6, phrasing: 80, phraseAs: 0, singRing: 0, voiceType: 1,
-      cons: 50, breath: 50, vibDelay: 500, env: {a: 1, d: 0, s: 100, r: 50},
+      "type": "PHYS", wave: 10, pos: 98, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 105, morph: {stages: []}, damp: 18, snap: 0,
     },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # BASS
 bass.patch = {
-  name: "Bass choir, sung", filter: 0, cut: 127, width: 70, speech: {vib: 0, glide: 0},
+  name: "Cello, model", "filter": 0, gain: 5.76, slop: 0, player: 58,
   ops: [
     {
-      type: "VOICE", engine: 6, phrasing: 80, phraseAs: 0, singRing: 0, voiceType: 0,
-      cons: 50, breath: 50, vibDelay: 500, env: {a: 1, d: 0, s: 100, r: 50},
+      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # ORGAN

@@ -282,7 +282,8 @@ held note.
 syllable, as outlaw country and qawwali are. In every other genre that would cast him, `withoutHim` (`ui/stellate.js`) gives his part to an
 instrument as the genres are read: `genres` by the genre's name, or else `instead` by its vocal style. In the genres of `hers`, and in
 the chants, women have his part. No group of men sings but qawwali's party (`groups`). A genre of one's own is cast as it was written, and a song may ask
-for "Man, sung" anywhere. To give him a genre back, put its name in `leads`.
+for "Man, sung" anywhere. To give him a genre back, put its name in `leads`. The songs, the scores and the theory examples we ship keep to this too: a viola and a
+cello (or two bass viols, in the old music) have the tenor and the bass, and she has the leads.
 
 **One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. The
 patch's filter and envelope do not reach her. From a chord she takes the highest note. A mangle's layer, SAY IT, a

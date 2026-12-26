@@ -202,30 +202,28 @@ alto.patch = {
 
 # TENOR
 tenor.patch = {
-  name: "Cantor, sung", "filter": 0, cut: 127, width: 70, gain: -4.79, speech: {vib: 0},
+  name: "Viola, model", "filter": 0, gain: -6.49, slop: 0, player: 58,
   ops: [
     {
-      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
-      damp: 50, snap: 0, choir: 3, singRing: 0, vibDelay: 500,
+      "type": "PHYS", wave: 10, pos: 98, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 105, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # BASS
 bass.patch = {
-  name: "Bass choir, sung", "filter": 0, cut: 127, width: 70, gain: -3.66, speech: {vib: 0},
+  name: "Cello, model", "filter": 0, gain: -2.24, slop: 0, player: 58,
   ops: [
     {
-      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
-      damp: 50, snap: 0, choir: 3, voiceType: 0, singRing: 0, vibDelay: 500,
+      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 data.tracks = [soprano, alto, tenor, bass]

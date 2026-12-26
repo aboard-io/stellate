@@ -831,7 +831,7 @@ lead.patch = {
 
 # SINGER
 singer.patch = {
-  name: "Alto, sung", filter: 0, cut: 127, width: 70, speech: {vib: 0, glide: 0},
+  name: "Alto, sung", filter: 0, cut: 127, width: 70, gain: -1.5, speech: {vib: 0, glide: 0},
   ops: [
     {
       type: "VOICE", engine: 6, phrasing: 80, phraseAs: 3, singRing: 100, voiceType: 2,
@@ -870,7 +870,7 @@ singer.sounds = [
 
 # CHOIR
 choir.patch = {
-  name: "Soprano quartet, sung", filter: 0, cut: 127, width: 70, speech: {vib: 0, glide: 0},
+  name: "Soprano quartet, sung", filter: 0, cut: 127, width: 70, gain: -4, speech: {vib: 0, glide: 0},
   ops: [
     {
       type: "VOICE", engine: 6, phrasing: 80, phraseAs: 3, singRing: 100, voiceType: 3, choir: 4, harmony: 3,

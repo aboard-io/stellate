@@ -11,7 +11,7 @@ let example = {
   who: "Writers of ghazals",
   bpm: 116,
   parts: [
-    {name: "RECITER", sound: "Cantor, sung", text: "d4@2 e4@4 f4@4 g4@4 | f4@2 g4@4 f4@4 e4@4 | d4@2 e4@4 f4@4 g4@4 | f4@2 e4@4 e4@4 d4@4 -@8", words: "ma- 'fā- 'ʿī- 'lon ma- 'fā- 'ʿī- 'lon ma- 'fā- 'ʿī- 'lon ma- 'fā- 'ʿī- 'lon", weights: "1 2 2 2 1 2 2 2 1 2 2 2 1 2 2 2", say: {ma: "M AE", "fā": "F AA1", "ʿī": "IY1", lon: "L OW1 N"}, rows: ["c4", "d4", "e4", "f4", "g4"], lang: "IPA"},
+    {name: "RECITER", sound: "Alto, sung", text: "d4@2 e4@4 f4@4 g4@4 | f4@2 g4@4 f4@4 e4@4 | d4@2 e4@4 f4@4 g4@4 | f4@2 e4@4 e4@4 d4@4 -@8", words: "ma- 'fā- 'ʿī- 'lon ma- 'fā- 'ʿī- 'lon ma- 'fā- 'ʿī- 'lon ma- 'fā- 'ʿī- 'lon", weights: "1 2 2 2 1 2 2 2 1 2 2 2 1 2 2 2", say: {ma: "M AE", "fā": "F AA1", "ʿī": "IY1", lon: "L OW1 N"}, rows: ["c4", "d4", "e4", "f4", "g4"], lang: "IPA"},
   ],
   marks: [{at: 0, len: 14, says: "One foot"}, {at: 14, len: 14, says: "The same again"}, {at: 28, len: 14, says: "And again"}, {at: 42, len: 14, says: "And a fourth time"}],
   use: "These are not words of a poem. They are the made-up word that names the foot: say it four times and you have said the metre.",

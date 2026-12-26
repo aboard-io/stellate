@@ -188,7 +188,7 @@ const COLOR = ['ORANGE', 'SKY', 'YELLOW', 'GREEN', 'PINK', 'TEAL', 'PURPLE', 'RE
 // Every part plays a modelled instrument: none of them plays back a recording. A part's
 // `trim` (dB, on its patch's gain) was measured, so that the piece keeps the balance it had. `singers` makes a voice several people on one line; without it, it is one person.
 const SOUNDS = { 'Pipe organ, model': { level: 66, send: 45 }, 'Upright piano, model': { level: 74, send: 14 }, 'Grand piano, model': { level: 74, send: 24 }, 'Harpsichord, model': { level: 70, send: 24 },
-  'Violin, model': { level: 70, send: 34 }, 'Viola, model': { level: 70, send: 34 }, 'Cello, model': { level: 72, send: 34 }, 'Recorder, model': { level: 68, send: 30 }, 'Soprano, sung': { level: 70, send: 38 }, 'Alto, sung': { level: 70, send: 38 }, 'Cantor, sung': { level: 70, send: 38 }, 'Bass choir, sung': { level: 70, send: 38 } };
+  'Violin, model': { level: 70, send: 34 }, 'Viola, model': { level: 70, send: 34 }, 'Cello, model': { level: 72, send: 34 }, 'Bass viol, model': { level: 70, send: 34 }, 'Recorder, model': { level: 68, send: 30 }, 'Soprano, sung': { level: 70, send: 38 }, 'Alto, sung': { level: 70, send: 38 }, 'Cantor, sung': { level: 70, send: 38 }, 'Bass choir, sung': { level: 70, send: 38 } };
 // (transcribed by hand, so not in the list of sources: what their one track plays)
 const EDITIONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/repertoire-editions.json'), 'utf8'));
 /** the patch a part plays */
