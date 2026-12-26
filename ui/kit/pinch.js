@@ -77,9 +77,15 @@ function on(el, o) {
     let times = far / was.far;
     if (was.live && times < 1) {
       was.gone *= times;
-      if (!o.can(times) || was.gone < BIG * 1.5) { was.live = false; over = true; }
+      if (!o.can(times) || was.gone < BIG * 2) { was.live = false; over = true; }
     }
-    if (over) return;
+    if (over) {
+      // (what the fingers came down on was drawn again, so the page no longer hears them: it is told, and the way out is as long)
+      if (!el.contains(/** @type {Node} */ (e.target)) && times !== 1) el.dispatchEvent(new WheelEvent('wheel',
+        { deltaY: -Math.log(times) * 156, ctrlKey: true, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+      was.far = far;
+      return;
+    }
     if (!was.live && (Math.abs(times - 1) < STEADY || !o.can(times))) times = 1;
     else { was.live = true; was.far = far; }
     add(times, x, y, was.x, was.y);

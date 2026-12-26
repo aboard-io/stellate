@@ -29,7 +29,10 @@ W.S88SurfaceFeedback = g => {
     const map = el.closest('.za-map'), whole = map?.closest('.za');
     if (!whole) return '';
     const a = whole.getBoundingClientRect(), b = el.getBoundingClientRect(), px = x + b.left - a.left, py = y + b.top - a.top;
-    return surface().app.shown().filter(s => px >= s.x && px <= s.x + s.w && py >= s.y && py <= s.y + s.h).at(-1)?.thing.name || '';
+    const thing = surface().app.shown().filter(s => px >= s.x && px <= s.x + s.w && py >= s.y && py <= s.y + s.h).at(-1)?.thing;
+    // (what is in a track has the name of it before its own)
+    const track = W.S88.song.tracks[/^t(\d+)\./.exec(thing?.id)?.[1]];
+    return [track && g.nice(track.name), thing?.name].filter(Boolean).join(', ');
   }
   function song() {
     const now = W.S88.song;

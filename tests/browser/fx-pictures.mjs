@@ -52,12 +52,11 @@ try {
   await ev(t => window.S88Surface.visit('t' + t + '.pad0', 0), drums); await p.waitForTimeout(1200); assert.equal(await p.locator('[data-k$="strip.insert.steps"]').count(), 0, 'its settings are there once'); await drawn(P, 'a drum\'s, on the map');
   // in the Library: the effect is tried on a song of its own, and yours is as it was
   const yours = await state('tracks');
-  await ev(() => window.S88Surface.arrive('map/at/lib')); await p.waitForFunction(() => window.S88Surface.atlas?.ready, null, { timeout: 30000 });
+  await run('go.shell', { name: 'map' }); await settle();
   const { items } = await ev(() => window.S88C.exec('go.places', { text: 'tremolo' })), found = items.find(x => x.id.startsWith('lib/effects/inserts:'));
-  assert(found, 'the Library has a tremolo'); await ev(address => window.S88C.exec('go.to', { address }), found.address);
-  await p.waitForFunction(id => { const m = window.S88Surface.atlas; return m?.ready && !m.moving && m.chosen === id; }, found.id, { timeout: 30000 });
-  await p.getByRole('button', { name: 'Columns' }).click();
-  const lib = p.locator('.browser-preview [data-k^="pic.preview."]').first(); await lib.waitFor({ timeout: 20000 });
+  assert(found, 'the Library has a tremolo'); await ev(address => window.S88C.exec('go.to', { address }), found.address.replace('/at/', '/in/'));
+  await p.waitForFunction(id => window.S88Surface.app.state.front === id, found.id, { timeout: 30000 });
+  const lib = p.locator('.za-f [data-k^="pic.preview."]').first(); await lib.waitFor({ timeout: 20000 });
   const at = () => lib.getAttribute('aria-valuetext'), a0 = await at(), [lx, ly] = await middle(lib);
   await p.mouse.move(lx, ly); await p.mouse.down(); await p.mouse.move(lx - 30, ly + 20, { steps: 5 }); await p.mouse.move(lx + 30, ly - 20, { steps: 5 }); await settle(); await p.mouse.up(); await settle(); assert.notEqual(await at(), a0, 'in the Library'); assert.equal(await state('tracks'), yours); await p.close();
 

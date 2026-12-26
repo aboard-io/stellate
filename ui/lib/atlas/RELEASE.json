@@ -1,6 +1,6 @@
 {
  "version": "1.0.0-rc.1",
- "commit": "075ca10ffb4e6ef765a43ce41edd8a59ef31e602",
+ "commit": "8052689f458be99e3b99b32e7860615574ca97de",
  "files": {
   "docs/LIBRARY.md": "f215718cb57c6477",
   "docs/ZUI-DESIGN.md": "10b1fcf102dfe615",
@@ -322,7 +322,7 @@
   "ui/lib/atlas/src/page/look.js": "035dffb2ab05be03",
   "ui/lib/atlas/src/page/map.js": "9074762a8a977ee7",
   "ui/lib/atlas/src/page/menu.js": "c7866931ae7eb7d4",
-  "ui/lib/atlas/src/page/pinch.js": "e2843e4907d750e1",
+  "ui/lib/atlas/src/page/pinch.js": "07c53e43ef7e73c0",
   "ui/lib/atlas/src/page/print.js": "bc401e546beda44a",
   "ui/lib/atlas/src/page/stage.js": "c573dff87e74f4c3",
   "ui/lib/atlas/src/page/style.js": "e8750ad6d9ab9aea",

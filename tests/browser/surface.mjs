@@ -110,11 +110,11 @@ try {
   assert((await state(p)).open.includes('t2.notes'));
   await p.keyboard.press('Escape');
   await until(p, () => !window.S88Surface.app.state.open.some(o => o.id === 'library'));
-  // the map of the library, and out of it
+  // the library on the map, and out of it
   await p.evaluate(() => { location.hash = '#map/at/lib'; });
-  await until(p, () => window.S88Surface.mapped && window.S88Surface.atlas?.ready !== false);
+  await until(p, () => /:map$/.test(window.S88Surface.app.shell.effective) && window.S88Surface.app.state.chosen === 'library');
   await command(p, 'go.song');
-  await until(p, () => !window.S88Surface.mapped);
+  await until(p, () => window.S88Surface.app.state.chosen !== 'library');
   await p.close();
 
   // ---- the map: a track is walked into, and what is opened has the page

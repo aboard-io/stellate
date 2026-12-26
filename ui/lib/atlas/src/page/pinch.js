@@ -4,7 +4,7 @@
 // has a scale of its own is that body's, until its scale is all the way out. MIT
 import { h } from './dom.js';
 const OUT = 0.6, OWN = 0.45, GIVES = 0.12, REST = 180;
-/** By a wheel it takes more: four notches one after another. One or two are often only too many of those that were meant for
+/** By the notches of a wheel it takes more: four one after another. One or two are often only too many of those that were meant for
  * what is in the place */ const WHEEL = 0.4;
 
 /** @param {HTMLElement} root @param {{ frame: (e: EventTarget | null) => any, zooms: (f: any) => boolean, close: (id: string) => void,
@@ -67,8 +67,9 @@ function createPinch(root, o) {
   const pass = (/** @type {TouchEvent} */ e) => { if (e.touches.length === 2) ++went; };
   const move = (/** @type {TouchEvent} */ e) => {
     if (!now || e.touches.length !== 2) return;
-    // (what the body took for itself until now is not part of the way out: that begins here, and the body is asked again)
-    if (went > came + 1) begin(now.f, apart(e.touches));
+    // (what the body took for itself until now is not part of the way out: that begins here, and the body is asked again.
+    // It has been a long way by then, so what is left is as short as out of a place with no scale of its own)
+    if (went > came + 1) { begin(now.f, apart(e.touches)); now.line = OUT; }
     came = went;
     if (now.free && e.cancelable) e.preventDefault();
     pull(apart(e.touches) / now.from);
@@ -84,10 +85,11 @@ function createPinch(root, o) {
     const f = now ? now.f : o.frame(e.target);
     if (!f) return;
     e.preventDefault();
-    if (!now) begin(f, 1);
+    // (one that its body kept until now is asked again)
+    if (!now?.free) begin(f, 1);
     const turn = Math.abs(e.deltaY) * (e.deltaMode ? 33 : 1);
     if (now?.free) {
-      now.line = WHEEL;
+      if (turn >= 50) now.line = WHEEL;
       pull(now.k * Math.exp(-Math.sign(e.deltaY) * Math.min(30, turn < 100 ? turn : turn / 4) * 0.01));
     }
     clearTimeout(rest);

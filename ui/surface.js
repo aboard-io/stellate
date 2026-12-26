@@ -62,7 +62,10 @@ function open(id, instead) {
 const close = id => opened().includes(id) && app.run('place.close', { id }).ok;
 
 /** where the last press was, which says where in a lane it was */ let pressed = null;
-for (const e of ['pointerdown', 'pointerup']) addEventListener(e, v => { pressed = { x: v.clientX, when: performance.now() }; }, true);
+for (const e of ['pointerdown', 'pointerup']) addEventListener(e, v => { pointed = v.clientX; pressed = { x: v.clientX, when: performance.now() }; }, true);
+/** where the hand points across the window, by a press, the wheel or the middle of two fingers */ let pointed = null;
+addEventListener('wheel', e => { pointed = e.clientX; }, { capture: true, passive: true });
+addEventListener('touchmove', e => { if (e.touches.length === 2) pointed = (e.touches[0].clientX + e.touches[1].clientX) / 2; }, { capture: true, passive: true });
 
 let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
@@ -93,7 +96,7 @@ function heed() {
       if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
       U.tab = q.tab;
       if (q.card) U.open.add(q.card);
-      if (q.tab === 'notes' && pressed && mapped()) U.k = drawn.partAt(at, pressed.x) ?? U.k;
+      if (q.tab === 'notes' && pointed != null && mapped()) U.k = drawn.partAt(at, pointed) ?? U.k;
     }
     U.shut = !q;
     g.paint();
@@ -364,7 +367,8 @@ const entryBody = (box, thing) => W.S88LibraryMap.body(box, thing, {
 /** to a place of the library's own, by its address */
 function toWorld(hash) {
   const [, way, id] = /^#map\/(?:(at|in)\/)?(.*)$/.exec(hash), q = Where.split(id), at = decodeURIComponent(q.at);
-  const to = W.S88LibraryMap.place(decodeURIComponent(q.place));
+  // (a chapter named alone is one to read)
+  const place = decodeURIComponent(q.place), to = !way && /^manual\./.test(place) ? { chapter: place.slice(7), at } : W.S88LibraryMap.place(place);
   if (to.chapter) { if (!chapters.has(to.chapter)) return false; chapterAt(to.chapter, to.at); return true; }
   if (!has(to.id) && !W.S88LibraryMap.inside(to.id) && !B.get(to.id)) return false; // (the library is still being read)
   if (!finder.shut) finder.close();
@@ -709,7 +713,7 @@ A.nav = {
   places: q => mapped() && q.trim() ? data.find(q).then(l => [...places(q), ...l]) : places(q),
   where() {
     const id = room?.id || app.state.front || editing() || app.chosen || 'song';
-    return { view: app.shell.effective.replace(/^.*:/, ''), at: id, name: app.thing(id)?.name || '', open: !!room, zoom: 1 };
+    return { view: app.shell.effective.replace(/^.*:/, ''), at: id, name: app.thing(id)?.name || '', open: !!room || mapped() && !!app.state.front, zoom: 1 };
   },
 };
 
