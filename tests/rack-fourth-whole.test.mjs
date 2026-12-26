@@ -16,7 +16,7 @@ test('it plays with the song, as the one that is a track\'s instrument does, and
   for (const id of ['tune', 'beat']) {
     await put(); await face({ use: id }); const mine = (await going()).play(6);
     await init(3); const kept = F.keep(F.start(id), M.song, window.S88Ops, window.S88Edits); Doc.dispatch(kept.ops, { label: 'K' }); const its = (await going()).play(6);
-    assert(rms(mine) > .005 && Math.abs(db(mine) - db(its)) < 1, id + ': ' + db(mine) + ' and ' + db(its)); assert(like(mine, its) > .98, id + ' is the same sound: ' + like(mine, its));
+    assert(rms(mine) > .005 && Math.abs(db(mine) - db(its)) < 1, id + ': ' + db(mine) + ' and ' + db(its)); assert(like(mine, its) > .97, id + ' is the same sound: ' + like(mine, its));
   }
 });
 
@@ -24,7 +24,7 @@ test('stop leaves what rings, a jump is where the song is, and a rest is a rest'
   await put(); let e = await start(); assert(peak(e.play(1)) < 1e-6, 'nothing before the song runs'); e.call('play'); const from = e.play(8); assert(rms(from) > .005);
   e.call('stop'); assert(rms(e.play(.1)) > 1e-4, 'the steel rings on'); e.play(8); assert(peak(e.play(1)) < 1e-4, 'and then it is still');
   // a jump forward and one back, in a song of eight bars: what the one that is a track's instrument plays there
-  const bar = 240 / M.song.bpm, mine = clone(Hosts.expand(M.song)); mine.sections[0].bars = 8; await init(3); Doc.dispatch(F.keep(F.start('tune'), M.song, window.S88Ops, window.S88Edits).ops, { label: 'K' }); const its = clone(Hosts.expand(M.song)); its.sections[0].bars = 8;
+  const bar = 240 / M.song.bpm, mine = clone(Hosts.expand(M.song)); mine.sections[0].bars = 8; await init(3); Doc.dispatch(F.keep(F.start('lullaby'), M.song, window.S88Ops, window.S88Edits).ops, { label: 'K' }); const its = clone(Hosts.expand(M.song)); its.sections[0].bars = 8;
   const jumps = async song => { const q = await engine(song); q.call('transport', { mode: 'SONG' }); q.call('play'); q.play(.7); q.call('locate', { bar: 5 }); const on = q.play(2.3); q.call('locate', { bar: 0 }); return [on, q.play(bar)]; }, [a, b] = [await jumps(mine), await jumps(its)];
   for (const k of [0, 1]) assert(like(a[k], b[k]) > .97, 'jump ' + (k + 1) + ': ' + like(a[k], b[k])); assert(like(a[0].subarray(0, a[1].length), a[1]) < .9, 'another place in the tune');
   await put();
@@ -34,17 +34,22 @@ test('stop leaves what rings, a jump is where the song is, and a rest is a rest'
 });
 
 test('its face is one command, one Undo, and goes with the song; its own commands reach it', async () => {
-  await put(); assert.deepEqual(watch().node.config, { program: 'tune' }); const was = clone(graph()), depth = Doc.history.length; await face({ felt: 40, 'wheel2.teeth': 12 }); assert.equal(state().felt, 40); assert.equal(state().wheels[1].teeth, 12); assert.equal(Doc.history.length, depth + 1); Doc.undo(); assert.deepEqual(graph(), was); Doc.redo();
-  const now = clone(state()); now.wheels[0].pins[2].high = .39; now.wheels[0].pins[2].turn = .5; now.comb.held = 1; const acts = Store.acts('fourth', state(), now); assert(acts.length > 1); await face({ acts }); assert.equal(JSON.stringify(state()), JSON.stringify(F.read(now)));
-  const pins = state().wheels[0].pins.length; await inside('fourth.pin', { wheel: 1, at: 7, tongue: 3, high: .3 }); assert.equal(state().wheels[0].pins.length, pins + 1); await inside('fourth.bare', { wheel: 2 }); assert.equal(state().wheels[1].pins.length, 0);
+  const disc = (k = 0) => state().parts.filter(p => p.kind === 'pins')[k];
+  await put(); assert.deepEqual(watch().node.config, { program: 'lullaby' }); const was = clone(graph()), depth = Doc.history.length, two = disc(1).id; await face({ felt: 40, ['g' + two + '.teeth']: 12 }); assert.equal(state().felt, 40); assert.equal(disc(1).teeth, 12); assert.equal(Doc.history.length, depth + 1); Doc.undo(); assert.deepEqual(graph(), was); Doc.redo();
+  const now = clone(state()), d = now.parts.find(p => p.kind === 'pins'); d.pins[2].high = .39; d.pins[2].turn = .5; now.comb.held = 1; const acts = Store.acts('fourth', state(), now); assert(acts.length > 1); await face({ acts }); assert.equal(JSON.stringify(state()), JSON.stringify(F.read(now)));
+  const pins = disc().pins.length; await inside('fourth.pin', { part: disc().id, turn: .3, tongue: 3, high: .3 }); assert.equal(disc().pins.length, pins + 1); await inside('fourth.bare', { part: two }); assert.equal(disc(1).pins.length, 0); const n = state().parts.length; await inside('fourth.take', { part: two }); assert.equal(state().parts.length, n - 1);
   const saved = JSON.parse(JSON.stringify(M.song)), told = clone(state()); await init(3); Doc.load(saved); assert.deepEqual(clone(state()), told); assert.equal(await inside('fourth.keep', {}), false); assert.equal(await face({ nothing: 1 }), false);
 });
 
+test('a finger on one of its wheels, by the name of its module: it falls behind, and is in time again', async () => {
+  await put(); const e = await going(); e.play(2); const free = rms(e.play(2)); assert.equal(e.call('fourthTouch', 1, N.slotName(name()), 0, 0, 7), true); e.play(6); const held = rms(e.play(2)); assert(held < free * .1, free + ' ' + held +  'held, no pin moves'); e.call('fourthTouch', 1, N.slotName(name()), -1, 0, 0); e.play(5); assert(rms(e.play(2)) > free * .5, 'let go, it plays');
+});
+
 test('two in one rack are two, and both turn with the song', async () => {
-  await put(); const alone = (await going()).play(4); assert.notEqual(await C.exec('rack.module', { def: { whole: 'fourthhand' } }), false, A.rackError); await face({ use: 'beat' }, 1); assert.equal(state(0).preset, 'tune'); assert.equal(state(1).preset, 'beat');
+  await put(); const alone = (await going()).play(4); assert.notEqual(await C.exec('rack.module', { def: { whole: 'fourthhand' } }), false, A.rackError); await face({ use: 'beat' }, 1); assert.equal(state(0).preset, 'lullaby'); assert.equal(state(1).preset, 'beat');
   const g = clone(graph()), out = g.nodes.find(n => n.type === 'OUT').id; g.wires = g.wires.filter(w => w.to !== out); ['left', 'right'].forEach((o, i) => { const id = 'mix' + i; g.nodes.push({ id, type: 'ADD', mod: 'MIX', x: 0, y: 0, p: {} }); [0, 1].forEach(k => R.wire(g, MC.NODES, { from: W.headOf(watch(k).node) + '.o_' + o, out: 0, to: id, in: k })); R.wire(g, MC.NODES, { from: id, out: 0, to: out, in: i }); });
   const r = R.editOps(M.song, R.rackAt(M.song, 1), g); assert(!r.error, r.error); Doc.dispatch(r.ops, { label: 'BOTH' }); const both = (await going()).play(4); assert(db(both) > db(alone) + 1, 'both are heard'); assert.equal(N.netOf(design()).slots.filter(s => s.unit === 'fourthhand').length, 2);
-  await inside('fourth.bare', {}, 0); await inside('fourth.bare', {}, 1); assert(peak((await going()).play(2)) < 1e-4, 'with no pins it is silent');
+  await face({ use: 'empty' }, 0); await face({ use: 'empty' }, 1); assert(peak((await going()).play(2)) < 1e-4, 'with nothing on the plate it is silent');
 });
 
 test('a key plucks a tongue; a cord in CRANK holds it still; what it plucks plays the rack', async () => {

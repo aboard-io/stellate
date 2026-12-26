@@ -24,6 +24,8 @@ function mount(el, host = {}) {
 
   // ---------------------------------------------------------------- doing things
   const say = text => { line.textContent = text; clearTimeout(said); said = setTimeout(() => { said = 0; tally(); }, 5000); };
+  /** on a phone what has been opened is under the plate: it is brought up */
+  const bring = () => { if (!rack && innerWidth < 760 && !deck.hidden) deck.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); };
   const does = (id, a = {}) => {
     if (rack) { const ok = rack.run(id, a); state = hold.now(); fresh(); if (!ok) say(root.S88App.rackError || ''); return ok; }
     const v = args(a); if (!K.when('fourth.' + id, v)) { say(K.whyNot('fourth.' + id, v) || ''); return false; }
@@ -51,7 +53,7 @@ function mount(el, host = {}) {
   const scales = () => h('select', { class: 'pl-pick', 'data-k': 'scale', 'aria-label': msg('fourth-scale'), title: msg('fourth-scale-about'), onchange: ev => { ev.stopPropagation(); put('scale', ev.target.value); } }, F.scales().map(q => h('option', { value: q, selected: state.scale === q }, q)));
   function paintBar() {
     const going = !!(Player.run && !Player.run.still || Player.busy), was = document.activeElement?.dataset?.k;
-    if (rack) { const has = F.START.some(q => q.id === state.preset); bar.replaceChildren(h('select', { class: 'pl-pick', 'data-k': 'use', 'aria-label': msg('fourth-do-use'), title: msg('fourth-do-use'), onchange: ev => { ev.stopPropagation(); if (ev.target.value) { choose(null); rack.set({ use: ev.target.value }, msg('fourth-do-use')); } } }, !has && h('option', { value: '', selected: true }, ''), F.START.map(q => h('option', { value: q.id, selected: state.preset === q.id }, q.name))), scales()); }
+    if (rack) { const has = F.START.some(q => q.id === state.preset); bar.replaceChildren(h('select', { class: 'pl-pick', 'data-k': 'use', 'aria-label': msg('fourth-do-use'), title: msg('fourth-do-use'), onchange: ev => { ev.stopPropagation(); if (ev.target.value) { choose(null); rack.set({ use: ev.target.value }, msg('fourth-do-use')); } } }, !has && h('option', { value: '', selected: true }, ''), F.START.map(q => h('option', { value: q.id, selected: state.preset === q.id }, q.name))), scales(), btn(msg('fourth-held'), null, () => { put('comb.held', state.comb.held ? 0 : 1); rack.done(); }, { on: state.comb.held, tip: msg('fourth-held-about'), k: 'held' })); }
     else bar.replaceChildren(...[
       !hosted && btn(msg(going ? 'fourth-do-stop' : 'fourth-do-play'), null, () => does(going ? 'stop' : 'play'), { cls: 'fh-go', on: going, k: 'play' }),
       btn((F.START.find(p => p.id === state.preset) || F.START[0]).name, 'down', at => P.menu(at, F.START.map(p => ({ label: p.name, on: state.preset === p.id, go: () => { chosen = pin = null; does('use', { value: p.id }); paintHand(); } })), { label: msg('fourth-do-use') }), { menu: true, k: 'use', tip: msg('fourth-do-use-tip') }),
@@ -76,7 +78,7 @@ function mount(el, host = {}) {
       p.kind === 'cam' && P.choice(msg('fourth-do-sound'), F.SOUNDS.map(k => [k, msg('fourth-sound-' + k)]), p.what, v => { does('sound', { part: p.id, value: v }); paintHand(); }),
       rows(own)].filter(Boolean));
     const open = many || p.kind !== 'gear' && p.kind !== 'cross' && p.kind !== 'adder'; deck.hidden = !open;
-    if (open) deck.replaceChildren(h('div', { class: 'fh-head' }, h('span', null, msg('fourth-strip-' + p.kind)), btn(msg('fourth-put-in'), 'plus', putIn, { k: 'pin' }), btn(msg('fourth-do-unpin'), 'minus', pullOut, { k: 'unpin', off: p.kind === 'snail' ? many < 3 : !inPart() })), strip, tall);
+    if (open) deck.replaceChildren(h('div', { class: 'fh-head' }, h('span', null, msg('fourth-strip-' + p.kind)), btn(msg('fourth-put-in'), 'plus', putIn, { k: 'pin' }), btn(msg('fourth-pull-out'), 'minus', pullOut, { k: 'unpin', off: p.kind === 'snail' ? many < 3 : !inPart() })), strip, tall);
     if (inside && was) box.querySelector(`[data-k="${CSS.escape(was)}"]`)?.focus({ preventScroll: true });
   }
   function takeOut() { const p = part(); if (!p) return; chosen = pin = null; does('take', { part: p.id }); paintHand(); top.focus({ preventScroll: true }); say(msg('fourth-taken')); }
@@ -162,11 +164,11 @@ function mount(el, host = {}) {
     dragging = { part: p.id, ghost: null, next: null, fit: null }; const gone = () => ({ ...state, parts: state.parts.filter(q => q.id !== p.id) });
     let want = null, busy = 0; const look = () => { busy = 0; if (!dragging || !want) return; const [x, y] = want, out = x < -4 || y < -4 || x > SIZE + 4 || y > SIZE + 4;
       const f = out ? null : Pl.fit(isNew ? { ...state, parts: state.parts.concat(p) } : state, p, x, y); dragging.fit = f; const q = f && f.part; dragging.next = q ? { ...state, parts: isNew ? state.parts.concat(q) : state.parts.map(z => (z.id === p.id ? q : z)) } : isNew ? state : gone(); const V = q && F.plate(dragging.next), v = V && V.parts.get(p.id), l = V && V.links.find(z => z.part === p.id && z.kind === 'teeth');
-      dragging.ghost = v ? { ok: true, shapes: [{ x, y, r: p.teeth / 2, what: 'gear' }], meet: l ? [l.x, l.y] : null } : { ok: false, shapes: out ? [] : [{ x, y, r: p.teeth / 2, what: 'gear' }] }; tellAt(v ? (l || p.on != null || q.on != null ? comes(q, V) : msg('fourth-free')) : msg(out ? 'fourth-let-go' : 'fourth-why-room')); again(); };
+      dragging.ghost = v ? { ok: true, shapes: [{ x, y, r: p.teeth / 2, what: 'gear' }], meet: l ? [l.x, l.y] : null, by: l ? V.parts.get(q.by).rim : null } : { ok: false, shapes: out ? [] : [{ x, y, r: p.teeth / 2, what: 'gear' }] }; tellAt(v ? (l || p.on != null || q.on != null ? msg('fourth-teeth-n', { n: q.teeth, comes: comes(q, V) }) : msg('fourth-free')) : msg(out ? 'fourth-let-go' : 'fourth-why-room')); again(); };
     let hereX = 0, hereY = 0; const tellAt = text => tell(text, hereX, hereY);
     gesture(c, ev, m => { const [x, y] = mm(m); want = [x + off[0], y + off[1]]; hereX = m.clientX; hereY = m.clientY; if (!busy) busy = requestAnimationFrame(look); }, (moved, m, cancelled) => {
       cancelAnimationFrame(busy); if (moved && !cancelled) { const [x, y] = mm(m); want = [x + off[0], y + off[1]]; look(); } const f = dragging && dragging.fit; dragging = null; value.hidden = true;
-      if (!moved) { if (isNew) dropIn(p.kind); else choose(p.id); } else if (cancelled) fresh();
+      if (!moved) { if (isNew) dropIn(p.kind); else { choose(p.id); bring(); } } else if (cancelled) fresh();
       else if (f) { if (isNew) { const id = state.next; if (does('add', { kind: p.kind, teeth: p.teeth, ...where(f.part) }) !== false && find(id)) choose(id); } else { does('place', { part: p.id, ...where(f.part) }); choose(p.id); } }
       else if (!isNew && want && (want[0] < -4 || want[1] < -4 || want[0] > SIZE + 4 || want[1] > SIZE + 4)) { chosen = p.id; takeOut(); } else say(msg('fourth-why-room'));
       if (rack) rack.done(); fresh();
@@ -182,7 +184,7 @@ function mount(el, host = {}) {
   }
   function paintTray() { tray.replaceChildren(...F.KINDS.map(kind => { const c = h('canvas', { 'aria-hidden': 'true' }), b = h('button', { type: 'button', class: 'fh-bit', 'data-k': 'tray-' + kind, title: msg('fourth-kind-' + kind + '-about') }, c, h('span', null, msg('fourth-kind-' + kind))); Art.part(c, kind, 60, dpr()); b.addEventListener('pointerdown', ev => { if (ev.button) return; carry(b, ev, F.part(kind, state.next), true); }); b.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); dropIn(kind); } }); return b; })); }
   /** a finger on a wheel: the engine has it, and says what it does. RADIANS from where it was taken, the way the arbor goes */
-  const touch = (arbor, turn, far) => (hosted ? hosted.touch && hosted.touch(arbor, turn, far) : rack ? null : Player.touch(arbor, turn, far));
+  const touch = (arbor, turn, far) => (hosted ? hosted.touch && hosted.touch(arbor, turn, far) : rack ? rack.hand && rack.hand('fourthTouch', arbor, turn, far) : Player.touch(arbor, turn, far));
   const start = ev => {
     if (ev.button || !view) return; const xy = mm(ev), q = hit(xy, reach(ev)); top.focus({ preventScroll: true }); if (!q) { choose(null); return; }
     const freeze = () => new Map(names(P_()).map((k, i) => [k, now_ ? now_.at[i] : 0]));
@@ -198,7 +200,7 @@ function mount(el, host = {}) {
     }
     if (q.what === 'wheel') {
       const V = P_(), dir = V.arbors[q.arbor].dir, a0 = Math.atan2(xy[1] - q.y, xy[0] - q.x), far = Math.hypot(xy[0] - q.x, xy[1] - q.y); let was = a0, sum = 0; dragging = { finger: xy }; touch(q.arbor, 0, far); again();
-      gesture(top, ev, m => { const [x, y] = mm(m), a = Math.atan2(y - q.y, x - q.x), d = a - was; was = a; sum += Math.atan2(Math.sin(d), Math.cos(d)); dragging.finger = [x, y]; touch(q.arbor, sum * dir, far); }, moved => { touch(-1, 0, 0); if (!moved && q.id !== 1) choose(q.id); letGo(); }); return;
+      gesture(top, ev, m => { const [x, y] = mm(m), a = Math.atan2(y - q.y, x - q.x), d = a - was; was = a; sum += Math.atan2(Math.sin(d), Math.cos(d)); dragging.finger = [x, y]; touch(q.arbor, sum * dir, far); }, moved => { touch(-1, 0, 0); if (!moved && q.id !== 1) { choose(q.id); bring(); } letGo(); }); return;
     }
     const k = { weight: ['drive.weight', Art.weightFrom], fly: ['drive.fly', Art.flyFrom], error: ['drive.error', Art.studFrom] }[q.what], c = { weight: Art.weightAt, fly: Art.flyAt, error: Art.studAt }[q.what](state), o = [c.x - xy[0], c.y - xy[1]]; dragging = {}; tell(shown(k[0]), ev.clientX, ev.clientY);
     gesture(top, ev, m => { const [x, y] = mm(m); put(k[0], q.what === 'weight' ? k[1](y + o[1]) : k[1](x + o[0], y + o[1])); tell(shown(k[0]), m.clientX, m.clientY); }, letGo);
@@ -276,7 +278,7 @@ function mount(el, host = {}) {
         p.kind === 'snail' && h('div', { class: 'fh-pins' }, field(msg('fourth-do-stairs'), h('input', { class: 'pl-in', 'data-k': 'stairs' + p.id, value: p.stairs.join(' '), onchange: ev => { const x = ev.target.value; ev.target.blur(); does('stairs', { part: p.id, value: x }); drawn = ''; fresh(); } }))),
         l && h('ul', { class: 'fh-pins' }, l.slice().sort((a, c) => Pl.mod(a.turn - p.start, 1) - Pl.mod(c.turn - p.start, 1)).map(q => { const k = p.id + '.' + q.id, pins = p.kind === 'pins', a = { part: p.id, [pins ? 'pin' : 'step']: q.id }, move = more => does(pins ? 'move' : 'restep', { ...a, ...more }), miss = (how.get(key(p.id, q.id)) || [])[0] === 3, keys = pins ? F.notes(state, p) : [];
           return h('li', null, field(msg('fourth-at'), num('at' + k, +(Pl.mod(q.turn - p.start, 1) * b + 1).toFixed(2), 1, +(b + 0.99).toFixed(2), 0.01, x => move({ turn: (x - 1) / b }))), pins && field(msg('fourth-lifts'), h('select', { class: 'pl-pick', 'data-k': 'lane' + k, onchange: ev => move({ tongue: +ev.target.value }) }, Array.from({ length: F.TONGUES }, (_, i) => h('option', { value: i, selected: q.tongue === i }, F.noteName(keys[i]))))),
-            field(msg('fourth-high-mm'), num('high' + k, q.high, ...F.HIGH, 0.01, x => move({ high: x }))), btn(msg('fourth-do-unpin'), 'bin', () => { does(pins ? 'unpin' : 'unstep', a); drawn = ''; paintPlain(); all.querySelector(`[data-k="add${p.id}"]`)?.focus(); }, { k: 'out' + k }), miss && h('p', { class: 'miss' }, msg('fourth-this-misses'))); })),
+            field(msg('fourth-high-mm'), num('high' + k, q.high, ...F.HIGH, 0.01, x => move({ high: x }))), btn(msg('fourth-pull-out'), 'bin', () => { does(pins ? 'unpin' : 'unstep', a); drawn = ''; paintPlain(); all.querySelector(`[data-k="add${p.id}"]`)?.focus(); }, { k: 'out' + k }), miss && h('p', { class: 'miss' }, msg('fourth-this-misses'))); })),
         l && btn(msg('fourth-put-in'), 'plus', () => does(p.kind === 'pins' ? 'pin' : 'step', { part: p.id, turn: 0, high: 0.24, ...(p.kind === 'pins' ? { tongue: 12 } : {}) }), { k: 'add' + p.id })); }),
       h('section', { class: 'fh-card' }, h('h3', null, msg('fourth-tray')), h('div', { class: 'rg-lines fill' }, F.KINDS.map(k => btn(msg('fourth-kind-' + k), 'plus', () => dropIn(k), { k: 'new-' + k })))));
     if (was) all.querySelector(`[data-k="${CSS.escape(was)}"]`)?.focus({ preventScroll: true });
@@ -286,7 +288,7 @@ function mount(el, host = {}) {
   let seenBar = '', seenHand = '', seenSets = '';
   /** something changed: draw it again */
   function fresh() {
-    if (chosen && !find(chosen)) { chosen = pin = null; if (rack && !plain) { choose(null); return; } paintHand(); } if (pin != null && part() && part().kind !== 'snail' && !inPart()) pin = null; const b = JSON.stringify([state.preset, state.scale, plain, !!Player.run, !!(Player.run && Player.run.still), !!Player.busy]); if (b !== seenBar) { seenBar = b; paintBar(); }
+    if (chosen && !find(chosen)) { chosen = pin = null; if (rack && !plain) { choose(null); return; } paintHand(); } if (pin != null && part() && part().kind !== 'snail' && !inPart()) pin = null; const b = JSON.stringify([state.preset, state.scale, state.comb.held, plain, !!Player.run, !!(Player.run && Player.run.still), !!Player.busy]); if (b !== seenBar) { seenBar = b; paintBar(); }
     both.hidden = plain; all.hidden = !plain; bar.hidden = !!host.plain; const busy = P.dragging || (dragging && dragging.live);
     // (a control that is being turned is left as it is; one that something else moved shows it)
     for (const e of box.querySelectorAll('.fh-side .rg')) { const k = e.dataset.k, x = k && F.setting(state, k); if (x && !x.names && e.sees && e !== document.activeElement?.closest?.('.rg.turning')) e.sees(get(k)); }

@@ -427,8 +427,11 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         return out;
     }
     if (cmd == "fourthTouch") { // (track, slot, arbor or -1, how far it has been drawn, radians forward; how far out, mm): a finger on a wheel of the Fourth Hand
-        const int track = I(0, -1), slot = I(1, -1);
-        if (track < 0 || track >= numTracks || slot < 0 || slot >= maxInserts) return false;
+        // (slot: the insert it is, or the name of its module in the track's rack)
+        const bool rack = a[1].isString();
+        const int track = I(0, -1), slot = rack ? -1 : I(1, -1);
+        if (track < 0 || track >= numTracks || (!rack && (slot < 0 || slot >= maxInserts))) return false;
+        if (rack) { Command k { C::FourthTouch, track, -1, I(2, -1), int(std::clamp(D(4, 8), 0., 100.) * 100), 0, float(D(3, 0)) }; k.u = RackLook::tagOf(a[1].str().c_str()) & 0xffffff; command(k); return true; }
         command({ C::FourthTouch, track, slot, I(2, -1), int(std::clamp(D(4, 8), 0., 100.) * 100), 0, float(D(3, 0)) });
         return true;
     }

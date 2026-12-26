@@ -59,7 +59,7 @@ module.exports = (H, assert) => {
       assert.deepEqual(Schema.validate(M.song), []); doc.undo(); assert.equal(M.song.tracks.length, n, 'one step');
     },
     async 'fourth: a script builds it'() {
-      const r = await window.S88Spl.run('fourth.use value="empty"\nfourth.add kind="gear" teeth=24 by=1 at=42\nfourth.add kind="pins" teeth=15 by=2 at=80\nfourth.pin part=3 turn=0.2 tongue=7 high=0.3\nfourth.set control="g3.low" value=48', A.splHost); assert(r.ok, r.error && r.error.message);
+      const r = await window.S88Spl.run('fourth.use value="empty"\nfourth.add kind="gear" teeth=24 by=1 at=42\nfourth.add kind="pins" teeth=15 by=2 at=80\nfourth.bare part=3\nfourth.pin part=3 turn=0.2 tongue=7 high=0.3\nfourth.set control="g3.low" value=48', A.splHost); assert(r.ok, r.error && r.error.message);
       assert.equal(of('pins').teeth, 15); assert.equal(of('pins').pins[0].tongue, 7); assert.equal(of('pins').low, 48); assert.equal(rate(3), '1/15');
     },
   };

@@ -157,6 +157,7 @@ function draw(g, s, P, d) {
 /** what is in the hand: where it will go, where it is */
 function ghost(/** @type {G} */ g, /** @type {any} */ q, /** @type {any} */ d) {
   g.save(); g.setLineDash([1.4, 1]); g.lineWidth = 0.5; g.strokeStyle = q.ok ? '#fff' : C.hot; for (const o of q.shapes) { dot(g, o.x, o.y, o.r + (o.what === 'gear' ? 1 : 0)); g.stroke(); } g.setLineDash([]);
+  if (q.by) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 0.7; dot(g, q.by.x, q.by.y, q.by.r + 1.6); g.stroke(); }
   if (q.meet) { g.strokeStyle = '#fff'; g.lineWidth = 0.7; dot(g, q.meet[0], q.meet[1], 1.6 + 0.5 * Math.sin((d.time || 0) / 120)); g.stroke(); } g.restore();
 }
 /** the weight on its chain, off the first wheel's drum */
@@ -182,6 +183,9 @@ function escapement(/** @type {G} */ g, /** @type {any} */ s, /** @type {any} */
   g.save(); g.translate(30.8, 16.4); g.rotate(-0.29 + side * 0.09); g.fillStyle = 'rgba(3,5,8,.4)'; g.fillRect(-1.5, 0.3, 11, 0.9); g.fillStyle = rgb(tone('steel', 0.72)); g.beginPath(); g.roundRect(-1, -0.5, 10.4, 1, 0.4); g.fill(); g.lineWidth = 0.9; g.strokeStyle = rgb(tone('steel', 0.66)); g.beginPath(); g.moveTo(-6.4, 5.2); g.quadraticCurveTo(-1.6, 2.6, -0.4, 0); g.quadraticCurveTo(-1.8, -3.4, -6.8, -3.4); g.stroke(); g.fillStyle = '#d0163f'; g.fillRect(-7.5, 4.6, 1.7, 1); g.fillRect(-8, -3.9, 1.7, 1); g.restore(); jewel(g, 30.8, 16.4, 0.8);
   shade(g, bx, by, 8.4, 1, 0.45); g.save(); g.translate(bx, by); g.rotate(swing * 2.4); g.strokeStyle = brushed(g, 'brass', swing * 2.4, 0.1); g.lineWidth = 1.3; dot(g, 0, 0, 7.8); g.stroke(); g.lineWidth = 0.9; line(g, [-7.4, 0], [7.4, 0]); for (let i = 0; i < 8; ++i) { const u = (i + 0.5) / 8 * TAU; g.fillStyle = rgb(tone('steel', 0.8)); dot(g, Math.cos(u) * 7.8, Math.sin(u) * 7.8, 0.42); g.fill(); } g.restore();
   g.save(); g.translate(bx, by); g.strokeStyle = 'rgba(214,226,238,.8)'; g.lineWidth = 0.18; g.beginPath(); for (let i = 0; i <= 140; ++i) { const u = i / 140, r = 1.3 + 4 * u, q = u * TAU * 5 + swing * 2.2 * (1 - u) + late * 0.6 * u; g.lineTo(Math.cos(q) * r, Math.sin(q) * r); } g.stroke(); g.restore();
+  // (the way that each stud goes, and how far)
+  const way = (/** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ r, /** @type {number} */ a, /** @type {number} */ b) => { for (const [w, c] of /** @type {[number, string][]} */ ([[1.1, 'rgba(3,5,8,.45)'], [0.42, 'rgba(255,255,255,.62)']])) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.arc(cx, cy, r, a, b); g.stroke(); g.lineCap = 'butt'; } for (const e of [a, b]) { g.fillStyle = 'rgba(255,255,255,.8)'; dot(g, cx + Math.cos(e) * r, cy + Math.sin(e) * r, 0.5); g.fill(); } };
+  way(f.x, f.y, 11.2, Math.PI * 0.32, Math.PI * 0.82); way(47, 11.5, 9.6, -Math.PI * 0.15, Math.PI * 0.27);
   const u = flyAt(s), t = studAt(s); cap(g, u.x, u.y, 1.3, d.over === 'fly'); cap(g, t.x, t.y, 1.3, d.over === 'error');
 }
 /** the disc of pins: glass, so that the wheel under it is seen */

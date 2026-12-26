@@ -2,9 +2,9 @@
 # Run from an empty machine: node tools/spl.js ui/spl/racks/fourth-hand.spl
 # @icon T_OSC
 # @title Fourth Hand
-# @about A going watch that plays: two pin wheels, a steel comb that gives, and a hammer over a drum.
+# @about A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell.
 use "classics"
 
 track.select t=1
-fourth_hand(rack("FOURTH HAND"), "tune", {})
+fourth_hand(rack("FOURTH HAND"), "lullaby", {})
 pattern.len value=32

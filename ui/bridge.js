@@ -159,7 +159,7 @@
 // The Table and the racks
 //   tabletopHits(table, slot, from, to, bpm, note or -1) -> [at, note, how hard, ...]   what a thing on the Table will strike
 //   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do
-//   fourthTouch(t, slot, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels
+//   fourthTouch(t, slot or module, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels
 //   mothLamp(t, slot, hz) -> bool   The Moth's lamp, 63 to 16000 Hz, 0 for off     tapGlass(t, slot) -> bool   a tap on its glass
 //   insertListen(owner, slot, place, on) -> bool   hear what one insert does (place 0: a track's, 1: a group's, 2: a pad's)
 //   rackLook(serial, t, op, size, asks) -> true   asks what a rack's lamps read: it comes with the status, as `rack` (RackLook.h)

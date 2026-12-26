@@ -35,7 +35,7 @@ const START = [
     parts: [
       gear(2, 24, by(1, 63)), gear(3, 40, by(2, 0)),
       disc(4, 32, by(3, 318), 48, [[0, 7, .34], [6, 11, .2], [8, 9, .26], [12, 11, .16], [16, 7, .32], [20, 12, .2], [22, 11, .16], [24, 9, .24], [28, 8, .15]]),
-      disc(5, 24, by(2, 75), 60, [[0, 7, .2], [2, 9, .11], [4, 11, .16], [6, 14, .13], [8, 11, .1], [10, 9, .12], [12, 16, .2], [14, 14, .11], [16, 11, .13], [18, 9, .1], [20, 14, .15], [22, 11, .1]]),
+      disc(5, 24, by(2, 75), 60, [[0, 7, .16], [2, 9, .11], [4, 11, .14], [6, 14, .12], [8, 11, .11], [10, 9, .12], [12, 16, .15], [14, 14, .11], [16, 11, .13], [18, 9, .11], [20, 14, .13], [22, 11, .11]]),
       { id: 6, kind: 'cross', teeth: 16, slots: 4, out: 16, when: .9375, to: 105, ...by(3, 81) }, { id: 7, kind: 'snail', teeth: 8, stairs: [0, -2, -4, -3], ...on(6) },
       { id: 8, kind: 'cam', teeth: 32, what: 'bell', hz: 784, pad: 30, to: 60, falls: falls(32, [[4, .1], [26, .16]]), ...by(3, 33) }],
     scale: 'MAJOR', comb: { stiff: 4 }, drive: { fly: 55 }, felt: 6, level: 62 }) },
@@ -62,25 +62,23 @@ const START = [
       disc(5, 16, by(4, 321), 48, [[0, 0, .36], [0, 12, .13], [3, 3, .2], [6, 0, .24], [7, 10, .13], [10, 7, .28], [11, 12, .13], [13, 3, .2], [14, 5, .24]]),
       disc(6, 16, by(4, 63), 48, [[2, 24, .26], [6, 24, .34], [10, 24, .26], [14, 24, .36]])],
     drive: { fly: 20, error: 90 }, felt: 52, level: 90 }) },
-  // one figure on two discs: one comes round in 16, the other in half the sum of 1/16 and 1/15, so it draws ahead a hair each time
-  { id: 'apart', get name() { return msg('fourth-start-apart'); }, make: () => {
-    const figure = [[0, 5, .26], [2, 7, .14], [4, 10, .2], [5, 12, .13], [8, 7, .22], [10, 5, .13], [12, 14, .2], [14, 10, .14]];
-    return {
-      parts: [
-        gear(2, 24, by(1, 42)), disc(3, 16, by(2, 87), 57, figure), gear(4, 20, by(2, 15)),
-        { id: 5, kind: 'adder', teeth: 16, teeth2: 16, out: 16, chain: 6, ...by(4, 6) }, gear(6, 15, by(4, 297)), disc(7, 16, by(5, 321), 57, figure),
-        { id: 8, kind: 'cam', teeth: 32, what: 'block', hz: 520, pad: 30, to: 15, falls: falls(32, [[0, .16], [20, .1]]), ...by(4, 78) }],
-      scale: 'PENTA MINOR', comb: { stiff: 6 }, drive: { fly: 55 }, felt: 14, level: 66 }; } },
+  // a figure and its answer: one comes round in 16, the other in half the sum of 1/16 and 1/15, so the answer comes a hair sooner each time
+  { id: 'apart', get name() { return msg('fourth-start-apart'); }, make: () => ({
+    parts: [
+      gear(2, 24, by(1, 42)), disc(3, 16, by(2, 87), 45, [[0, 0, .26], [4, 5, .19], [8, 3, .23], [12, 7, .17], [14, 8, .13]]), gear(4, 20, by(2, 15)),
+      { id: 5, kind: 'adder', teeth: 16, teeth2: 16, out: 16, chain: 6, ...by(4, 6) }, gear(6, 15, by(4, 297)), disc(7, 16, by(5, 321), 57, [[2, 5, .15], [6, 8, .12], [10, 7, .14], [13, 10, .12]]),
+      { id: 8, kind: 'cam', teeth: 32, what: 'drum', hz: 73, pad: 35, to: 15, falls: falls(32, [[0, .17], [20, .1]]), ...by(4, 78) }],
+    scale: 'PENTA MINOR', comb: { stiff: 6 }, drive: { fly: 60 }, felt: 4, level: 62 }) },
   { id: 'five', get name() { return msg('fourth-start-five'); }, make: () => ({
     parts: [
       gear(2, 20, by(1, 42)),
-      disc(3, 10, by(2, 84), 60, [[0, 8, .2], [2, 11, .13], [4, 9, .16], [6, 13, .13], [8, 11, .12]]),
+      disc(3, 10, by(2, 84), 60, [[0, 7, .16], [2, 9, .12], [4, 8, .14], [6, 11, .13], [8, 9, .12]]),
       gear(4, 28, by(2, 21)),
-      disc(5, 16, by(4, 318), 43, [[0, 0, .34], [6, 4, .2], [8, 7, .26], [14, 5, .16]]),
-      { id: 6, kind: 'cam', teeth: 16, what: 'drum', hz: 60, pad: 30, to: 30, falls: falls(16, [[0, .3], [6, .16], [10, .22]]), ...by(4, 42) },
-      { id: 7, kind: 'cam', teeth: 40, what: 'bell', hz: 1175, pad: 45, to: 45, falls: falls(40, [[4, .12], [20, .08], [30, .12]]), ...by(4, 108) }],
-    scale: 'DORIAN', comb: { stiff: 4 }, drive: { fly: 40, error: 30 }, felt: 22, level: 70 }) },
-  { id: 'empty', get name() { return msg('fourth-start-empty'); }, make: () => ({ parts: [], comb: { stiff: 4 }, level: 66 }) },
+      disc(5, 16, by(4, 318), 48, [[0, 0, .24], [6, 4, .17], [8, 7, .2], [14, 9, .15]]),
+      { id: 6, kind: 'cam', teeth: 16, what: 'drum', hz: 60, pad: 30, to: 30, falls: falls(16, [[0, .19], [10, .13]]), ...by(4, 42) },
+      { id: 7, kind: 'cam', teeth: 40, what: 'bell', hz: 880, pad: 50, to: 45, falls: falls(40, [[4, .1], [20, .08], [30, .1]]), ...by(4, 108) }],
+    scale: 'DORIAN', comb: { stiff: 5 }, drive: { fly: 60, error: 20 }, felt: 7, level: 72 }) },
+  { id: 'empty', get name() { return msg('fourth-start-empty'); }, make: () => ({ parts: [], scale: 'MAJOR', comb: { stiff: 4 }, felt: 8, level: 66 }) },
 ];
 
 // ---------------------------------------------------------------- the state
@@ -170,6 +168,8 @@ const speaks = (w, p) => turned(p.turn - w.start);
 const odd = (/** @type {any} */ a) => [a.turn, a.tongue, a.high, a.at, a.x, a.y].some(v => v != null && !Number.isFinite(v));
 const pin = (/** @type {any} */ w, /** @type {any} */ p, /** @type {any} */ a) => { if (a.turn != null) p.turn = round(turned(a.turn + w.start)); if (a.high != null) p.high = high(a.high); if (a.tongue != null) p.tongue = Math.round(clamp(a.tongue, 0, TONGUES - 1, 0)); };
 const where = (/** @type {any} */ a) => (a.on != null ? { on: a.on } : a.by != null ? { by: a.by, at: a.at || 0 } : { x: a.x ?? Plate.SIZE / 2, y: a.y ?? Plate.SIZE / 2 });
+/** the four pins that a new disc has: the chord on its lowest tongue, whatever the scale */
+const CHORD = [[0, .3], [7, .18], [12, .24], [16, .17]], chord = (/** @type {any} */ s, /** @type {number} */ low) => { const l = notes(s, { low }); return CHORD.map(([n, high], i) => ({ id: i + 1, turn: i / 4, high, tongue: l.reduce((b, k, j) => (Math.abs(k - low - n) < Math.abs(l[b] - low - n) ? j : b), 0) })); };
 /** a new part of a KIND, as it comes off the tray */
 const fresh = (/** @type {string} */ kind, /** @type {number} */ id, /** @type {any} */ more = {}) => part({ kind, teeth: kind === 'gear' ? 24 : 16, ...(kind === 'cam' ? { falls: [{ id: 1, turn: 0, high: 0.3 }] } : {}), ...(kind === 'adder' ? { chain: 1 } : {}), ...more }, id);
 /** @type {Record<string, (s: any, a: any, env?: any, l?: any) => any>} */
@@ -179,7 +179,7 @@ const acts = {
     if (!KINDS.includes(a.kind)) return msg('fourth-why-kind'); if (odd(a)) return msg('fourth-why-number'); if (s.parts.length >= Plate.LIMIT.parts) return msg('fourth-why-parts', { most: Plate.LIMIT.parts });
     const most = Plate.LIMIT[a.kind]; if (most && s.parts.filter((/** @type {any} */ p) => p.kind === a.kind).length >= most) return msg('fourth-why-most', { most });
     if (a.by != null && a.by !== 1 && !find(s, a.by) || a.on != null && !find(s, a.on)) return msg('fourth-why-no-part');
-    s.parts.push(fresh(a.kind, s.next, { teeth: a.teeth, to: a.to, ...where(a) })); const no = inWay(s, s.next++); if (no) return no;
+    s.parts.push(fresh(a.kind, s.next, { ...(a.kind === 'pins' ? { pins: chord(s, 60) } : {}), teeth: a.teeth, to: a.to, ...where(a) })); const no = inWay(s, s.next++); if (no) return no;
   },
   place: (s, a) => {
     const p = find(s, a.part); if (!p) return msg('fourth-why-no-part'); if (odd(a)) return msg('fourth-why-number'); const up = a.on ?? a.by; if (up != null && (up !== 1 && !find(s, up) || a.on === 1)) return msg('fourth-why-no-part'); if (up != null && Plate.under(s, p.id).includes(up)) return msg('fourth-why-round');

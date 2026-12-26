@@ -142,6 +142,8 @@ struct Unit {
     // and then, thirty times a second, all of it as numbers, at most so many. Returns how many it is
     virtual void watched(bool) {}
     virtual int says(float* out, int most) { (void)out; (void)most; return 0; }
+    // a hand on its face: N numbers, which mean what the unit and its page agree on. The audio thread's
+    virtual void hear(const float* in, int n) { (void)in; (void)n; }
     bool books = false;
     uint64_t plugged[maxIn / 64] = {}, heard = 0; // the inputs a cord is in and the outputs one is taken from, a bit each (set by the graph): what a jack normally gets, it gets until then
     bool plug(int i) const { return plugged[i >> 6] >> (i & 63) & 1; }

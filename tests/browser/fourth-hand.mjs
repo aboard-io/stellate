@@ -32,6 +32,7 @@ try {
     await drag(await middle('tray-gear'), await on(33, 38)); s = await state(); assert.equal(s.parts.length, 1); assert.equal(s.parts[0].by, 1, 'it is set against the first wheel'); const g = await cap(2); assert(Math.abs(Math.hypot(g[0] - 17, g[1] - 25) - 20) < 1e-6, 'as far off as the teeth say');
     await drag(await middle('tray-pins'), await on(g[0] + 10, g[1] + 16)); s = await state(); assert.equal(s.parts[1].kind, 'pins'); assert.equal(s.parts[1].by, 2); await undo(); assert.equal((await state()).parts.length, 1, 'one step'); await p.evaluate(() => S88Doc.redo()); await rest(150);
     await part('tray-cam').scrollIntoViewIfNeeded(); await (phone ? part('tray-cam').tap() : part('tray-cam').click()); await rest(); s = await state(); assert.equal(s.parts[2].kind, 'cam', 'a tap finds it a place'); assert(s.parts[2].by || s.parts[2].on, 'where it is driven');
+    assert.equal(s.parts[1].pins.length, 4, 'a new disc has a chord on it'); await p.evaluate(() => S88C.exec('fourth.bare')); await rest();
     // ---- pins put in by a tap on the strip, moved, taken out
     let c = await cap(3), a = await on(...c); await mouse.click(...a); await rest(); assert.equal(await p.evaluate(() => S88FourthHand.page.look().chosen), 3, 'a tap on its cap opens it');
     a = await strip('(S, w) => [S.x(4 / 16), S.y({ tongue: 7 })]'); await mouse.click(...a); await rest(); s = await state(); assert.equal(s.parts[1].pins.length, 1); assert(Math.abs(s.parts[1].pins[0].turn - 0.25) < 1e-6); assert.equal(s.parts[1].pins[0].tongue, 7);

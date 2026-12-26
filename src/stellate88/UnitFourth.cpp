@@ -80,6 +80,9 @@ struct FourthHand final : Unit {
     }
     bool done() const override { return !cranked && !held && body.asleep() && gate.on <= 0 && drum.on <= 0; }
 
+    /** a finger on a wheel: the arbor or -1, how far it has been drawn, how far out */
+    void hear(const float* in, int n) override { if (n > 2) body.touch(in[0] >= 0, int(in[0]), in[1], in[2]); }
+
     // what its face draws (ui/os/core/rack-lab.js reads it in this order). Places are told from the first frame's, which is a whole
     // number of them: a float has not the room for the song's
     int says(float* o, int most) override {

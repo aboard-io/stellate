@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9199,
+ "count": 9197,
  "strings": [
   {
    "id": "001698d357",
@@ -1189,7 +1189,7 @@
    "id": "04f63580c5",
    "text": "O clemens o pia o dulcis Virgo Maria",
    "at": [
-    "songs/chant-beat:486 map:text"
+    "songs/chant-beat:476 map:text"
    ]
   },
   {
@@ -2997,7 +2997,7 @@
    "id": "0c2c668ec1",
    "text": "TRIP HOP",
    "at": [
-    "songs/chant-beat:501 map:added"
+    "songs/chant-beat:491 map:added"
    ]
   },
   {
@@ -4930,7 +4930,7 @@
    "id": "1323c16f90",
    "text": "Reads the words on one flat note.",
    "at": [
-    "presets/voice:517 map:about"
+    "presets/voice:495 map:about"
    ]
   },
   {
@@ -13979,7 +13979,7 @@
    "id": "3571c16c08",
    "text": "Ad te clamamus exsules filii Hevae | ad te suspiramus gementes et flentes",
    "at": [
-    "songs/chant-beat:489 map:text"
+    "songs/chant-beat:479 map:text"
    ]
   },
   {
@@ -15166,7 +15166,7 @@
    "id": "39997a6af4",
    "text": "vita dulcedo et spes nostra salve",
    "at": [
-    "songs/chant-beat:485 map:text"
+    "songs/chant-beat:475 map:text"
    ]
   },
   {
@@ -18048,7 +18048,7 @@
    "id": "44e64c406c",
    "text": "A voice squeezed through a speech coder, buzzing.",
    "at": [
-    "presets/voice:483 map:about"
+    "presets/voice:472 map:about"
    ]
   },
   {
@@ -23306,7 +23306,7 @@
    "id": "5944ae2541",
    "text": "keys",
    "at": [
-    "songs/band-afrobeat:2294 map:added"
+    "songs/band-afrobeat:2291 map:added"
    ]
   },
   {
@@ -25200,7 +25200,7 @@
    "id": "6052f29cfd",
    "text": "Gloria Patri et Filio | et Spiritui Sancto",
    "at": [
-    "songs/chant-beat:491 map:text"
+    "songs/chant-beat:481 map:text"
    ]
   },
   {
@@ -25929,7 +25929,7 @@
    "id": "62abc4b478",
    "text": "bass",
    "at": [
-    "songs/chant-beat:501 map:added"
+    "songs/chant-beat:491 map:added"
    ]
   },
   {
@@ -26789,6 +26789,14 @@
    "max": 10
   },
   {
+   "id": "65c0a60d9a",
+   "text": "A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell.",
+   "at": [
+    "racks/fourth-hand:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "65c11d9be1",
    "text": ": its time is a number of ms from the start",
    "at": [
@@ -27369,10 +27377,10 @@
    "id": "6819b362cf",
    "text": "AFROBEAT",
    "at": [
-    "songs/band-afrobeat:2293 map:added",
-    "songs/band-afrobeat:2294 map:added",
-    "songs/band-afrobeat:2295 map:added",
-    "songs/band-afrobeat:2296 map:added"
+    "songs/band-afrobeat:2290 map:added",
+    "songs/band-afrobeat:2291 map:added",
+    "songs/band-afrobeat:2292 map:added",
+    "songs/band-afrobeat:2293 map:added"
    ]
   },
   {
@@ -27608,7 +27616,7 @@
    "id": "69000342ac",
    "text": "Eia ergo advocata nostra | illos tuos misericordes oculos ad nos converte",
    "at": [
-    "songs/chant-beat:490 map:text"
+    "songs/chant-beat:480 map:text"
    ]
   },
   {
@@ -36489,9 +36497,9 @@
    "id": "8aaee0548e",
    "text": "drums",
    "at": [
-    "songs/band-afrobeat:2293 map:added",
+    "songs/band-afrobeat:2290 map:added",
     "songs/band-bossa:1938 map:added",
-    "songs/chant-beat:501 map:added"
+    "songs/chant-beat:491 map:added"
    ]
   },
   {
@@ -37167,8 +37175,8 @@
    "id": "8cb33b2754",
    "text": "lead",
    "at": [
-    "songs/band-afrobeat:2295 map:added",
-    "songs/band-afrobeat:2296 map:added",
+    "songs/band-afrobeat:2292 map:added",
+    "songs/band-afrobeat:2293 map:added",
     "songs/band-bossa:1939 map:added",
     "songs/band-jazz:2122 map:added"
    ]
@@ -39359,7 +39367,7 @@
     "scores/bach-invention-8:19 map:text",
     "scores/bach-kommst-du:23 map:text",
     "scores/bach-menuet-g:19 map:text",
-    "scores/bach-o-haupt:19 map:text",
+    "scores/bach-o-haupt:22 map:text",
     "scores/bach-prelude-c:19 map:text",
     "scores/bach-prelude-lute:19 map:text",
     "scores/bach-sarabande-english-suite-no-2:17 map:text",
@@ -39422,7 +39430,7 @@
     "scores/mozart-horn-duet:20 map:text",
     "scores/mozart-k421-minuet:18 map:text",
     "scores/mozart-nachtmusik:19 map:text",
-    "scores/new-britain:20 map:text",
+    "scores/new-britain:24 map:text",
     "scores/old-hundredth:20 map:text",
     "scores/praetorius-es-ist-ein-ros:20 map:text",
     "scores/rameau-sauvages:19 map:text",
@@ -39449,7 +39457,7 @@
     "scores/scriabin-etude:19 map:text",
     "scores/sor-etude-14:19 map:text",
     "scores/sousa-stars-and-stripes:18 map:text",
-    "scores/stille-nacht:20 map:text",
+    "scores/stille-nacht:21 map:text",
     "scores/tallis-if-ye-love-me:19 map:text",
     "scores/tarrega-lagrima:20 map:text",
     "scores/tchaikovsky-andante-cantabile:18 map:text",
@@ -42328,14 +42336,6 @@
    ]
   },
   {
-   "id": "9fc01df500",
-   "text": "A going watch that plays: two pin wheels, a steel comb that gives, and a hammer over a drum.",
-   "at": [
-    "racks/fourth-hand:5 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "9fc0cf2925",
    "text": "Choose a programmable effect.",
    "at": [
@@ -42628,7 +42628,7 @@
    "id": "a0c3914ac4",
    "text": "Reads the words in a thin, synthetic voice.",
    "at": [
-    "presets/voice:506 map:about"
+    "presets/voice:484 map:about"
    ]
   },
   {
@@ -49602,13 +49602,6 @@
    ]
   },
   {
-   "id": "bafdd692a6",
-   "text": "Words on breath alone, with no pitch.",
-   "at": [
-    "presets/voice:457 map:about"
-   ]
-  },
-  {
    "id": "bb0fed6832",
    "text": "A fixed tone multiplied in: clangs like metal.",
    "at": [
@@ -55707,13 +55700,6 @@
    "text": " ms; ten minutes at most",
    "at": [
     "libraries/cube-paths:140 fail"
-   ]
-  },
-  {
-   "id": "d1e6349dc6",
-   "text": "Reads the typed words in a deep plain voice.",
-   "at": [
-    "presets/voice:495 map:about"
    ]
   },
   {
@@ -62443,7 +62429,7 @@
    "id": "ea4a371e85",
    "text": "DUB",
    "at": [
-    "songs/chant-beat:501 map:added",
+    "songs/chant-beat:491 map:added",
     "studios/perform-desk:25 pad_rect(label)"
    ]
   },
@@ -63072,7 +63058,7 @@
    "id": "ec78a59b92",
    "text": "Salve Regina mater misericordiae",
    "at": [
-    "songs/chant-beat:485 map:text"
+    "songs/chant-beat:475 map:text"
    ]
   },
   {
@@ -65920,7 +65906,7 @@
    "id": "f81d0eef99",
    "text": "Words carried by a saw instead of a throat.",
    "at": [
-    "presets/voice:468 map:about"
+    "presets/voice:457 map:about"
    ]
   },
   {
