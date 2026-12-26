@@ -58,7 +58,7 @@ const CLIPS = [
     can: (s, a) => K.fits(s, a.t, a.at), make: (s, a) => { const c = K.at(s, a.t, a.at); return K.move(s, a.t, a.at, c.to / K.steps(s.tracks[a.t]), a.t, true); }, ask: () => ({}) },
   { id: 'cell.trim', args: { from: 'num?', to: 'num?' }, label: 'TRIM CLIP', icon: 'right', tip: 'Where a clip starts and where it ends, in bars. Longer than its notes, it goes round again',
     can: (s, a) => K.reaches(s, a.t, a.at, a.from ?? null, a.to ?? null).why || '', make: (s, a) => K.trim(s, a.t, a.at, a.from ?? null, a.to ?? null), ask: (r, from, to) => (r() < 0.5 ? { from: from + (to - from) / 2 } : { to: from + (to - from) / 2 }) },
-  { id: 'cell.split', args: {}, label: 'SPLIT CLIP', icon: 'cut', tip: 'Cut a clip in two at a bar or a beat of it',
+  { id: 'cell.split', args: {}, label: 'SPLIT CLIP', icon: 'noteCut', tip: 'Cut a clip in two at a bar or a beat of it',
     can: (s, a) => K.cuts(s, a.t, a.at), make: (s, a) => K.split(s, a.t, a.at), ask: (r, from, to) => ({ at: (from + to) / 2 }) },
   { id: 'cell.clear', args: {}, label: 'REMOVE CLIP', icon: 'trash', tip: 'Take a clip off the song. The track rests there, and its notes are kept',
     can: (s, a) => K.fits(s, a.t, a.at), make: (s, a) => K.clear(s, a.t, a.at), ask: () => ({}) },

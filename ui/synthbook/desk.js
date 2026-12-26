@@ -93,7 +93,7 @@ const bring = () => (busy = busy || (async () => {
   }
 })());
 function silent(e) {
-  if (root.console && e) root.console.warn('Synth Book:', e.message || e);
+  if (e) root.S88Faults.warn('', e);
   D.on = false;
   D.say = msg('synthbook-silent');
   if (player) player.stop();

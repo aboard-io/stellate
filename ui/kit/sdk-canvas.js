@@ -57,6 +57,7 @@ function start(el, shapes, o) {
     if (s.shape === 'poly') beat(s); else { if (s.shape === 'bounce') { const p = S[b.dataset.cv]; if (p) { p.vx *= -1; p.vy *= -1; } } o.act(s.on_hit); } flash(b);
   });
   const tick = now => {
+    frame = requestAnimationFrame(tick); // (first: a fault in one frame does not stop the rest)
     const on = playing(), dt = clamp((now - last) / 1000, 0, .05), w = box.clientWidth, h = box.clientHeight, b = on ? steps() / 4 : now / 1000 * (((M.song || {}).bpm || 120) / 60); last = now;
     shapes.forEach((s, i) => {
       if (!s) return;
@@ -78,7 +79,6 @@ function start(el, shapes, o) {
         const W = c.clientWidth, H = c.clientHeight; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const x = c.getContext('2d'); x.clearRect(0, 0, W, H); x.fillStyle = hue(s.color); h1.forEach((v, k) => { const y = Math.max(1, v * H * .9); x.fillRect(k / 120 * W, (H - y) / 2, Math.max(1, W / 160), y); });
       }
     });
-    frame = requestAnimationFrame(tick);
   };
   frame = requestAnimationFrame(tick); return () => cancelAnimationFrame(frame);
 }

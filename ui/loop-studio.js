@@ -777,7 +777,7 @@ function mount(stage, what, host = {}) {
     if (/^Getting/.test(say.textContent)) say.textContent = '';
     const frame = () => { if (now !== n) return; n.raf = requestAnimationFrame(frame); if (!n.el.isConnected) return close(); w.S88Host.nextFrame(); w.S88App.beat(w.S88Host.now()); n.paint(); };
     frame();
-  }).catch((/** @type {Error} */ e) => { if (now === n) { say.textContent = msg('loop-studio-did-not-open', { error: String(e && e.message || e) }); say.classList.add('is-bad'); console.error(e); } });
+  }).catch((/** @type {Error} */ e) => { if (now === n) { say.textContent = msg('loop-studio-did-not-open', { error: String(e && e.message || e) }); say.classList.add('is-bad'); root.S88Faults.error('', e); } });
   return n.opened;
 }
 

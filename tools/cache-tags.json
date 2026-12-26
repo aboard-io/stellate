@@ -25,11 +25,11 @@
   },
   "fit-search.js": {
     "tag": "4",
-    "hash": "b289d93df49a977a"
+    "hash": "88a6cf94f6c0430d"
   },
   "fit-worker.js": {
-    "tag": "3",
-    "hash": "f18ce2288af0a047"
+    "tag": "4",
+    "hash": "623b378b85a61984"
   },
   "s88fit.js": {
     "tag": "3",
@@ -40,7 +40,7 @@
     "hash": "fad3c65895d8bbc5"
   },
   "worklet.js": {
-    "tag": "17",
-    "hash": "fc79f3dae1b9dc31"
+    "tag": "18",
+    "hash": "9a184d00bb731253"
   }
 }

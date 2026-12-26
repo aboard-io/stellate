@@ -495,7 +495,7 @@ function chords(box) {
   desks.set(box, mine);
   box.replaceChildren(el);
   window.S88Rooms.mount('room:harmony', el, LENT).then(view => { mine.view = view; view.paint?.(); }, error => {
-    console.error(error);
+    window.S88Faults.error('the chords did not open', error);
     el.replaceChildren(h('p', { class: 'rnone' }, String(error.message || error)));
   });
 }
@@ -647,7 +647,7 @@ function seen(on = playing(), b = on ? barNow() : at) {
 }
 function frame() {
   requestAnimationFrame(frame); const on = playing(), b = on ? barNow() : at; if (on) at = b;
-  if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); X.drawFrame(on ? b : 0); window.S88Controls.follow(); window.S88ModelPictures.tick(); N.tick();
+  if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); const { run } = window.S88Faults; run(X.drawFrame, on ? b : 0); run(window.S88Controls.follow); run(window.S88ModelPictures.tick); run(N.tick); // (a fault in one is told, and the others and the clocks go on)
   if (on !== wasOn) { wasOn = on; if (!on) X.rest(); if (!P.dragging) paint(); }
   const secs = seen(on, b);
   if (on && !P.dragging && U.view === 'arrange' && line && b - lastBar > 0.5 | b < lastBar) { lastBar = b; const v = line.closest('.surface'), hd = v.querySelector('.left').offsetWidth, x = secs * U.ppb; if (v.scrollWidth > v.clientWidth + 4 && performance.now() - moved > 3000 && (x < v.scrollLeft || x > v.scrollLeft + v.clientWidth - hd - 20)) v.scrollLeft = Math.max(0, x - 30); }
@@ -685,7 +685,7 @@ async function openPage() {
   // (in the plug-in the song is the host's, and it is there already. What another session kept here is not put over it)
   const { get, bring } = window.S88KeptSong, hosted = !!window.__JUCE__, kept = hosted ? null : await get(), old = hosted ? null : await bring(), put = song => C.exec('song.load', { song, fresh: true });
   // (the last song of the page this one replaced: opened if nothing was made here yet, else kept under Songs, Yours)
-  if (old) { try { if (put(old.song) !== false) { if (kept) await L.saveSongCopy(); else if (old.video) localStorage.setItem('s88_daw_video', JSON.stringify({ key: String(old.song.id || '') + '|' + old.song.name, proj: old.video })); old.done(); } } catch (e) { console.warn('The last song of the old page was not kept: ' + (e && e.message || e)); } }
+  if (old) { try { if (put(old.song) !== false) { if (kept) await L.saveSongCopy(); else if (old.video) localStorage.setItem('s88_daw_video', JSON.stringify({ key: String(old.song.id || '') + '|' + old.song.name, proj: old.video })); old.done(); } } catch (e) { window.S88Faults.warn('the last song of the old page was not kept', e); } }
   window.S88Daw.hasDraft = !!(kept || old);
   if (kept) put(kept);
   else if (!old && !hosted && new URLSearchParams(location.search).get('demo') !== 'river') put(blank());

@@ -21277,6 +21277,14 @@
   "cells": 10,
   "heads": [
    {
+    "id": "faults-copy",
+    "text": "faults.copy"
+   },
+   {
+    "id": "faults-list",
+    "text": "faults.list"
+   },
+   {
     "id": "feedback-add",
     "text": "feedback.add"
    },
@@ -24893,6 +24901,10 @@
    {
     "id": "a-control-that-does-nothing",
     "text": "A control that does nothing"
+   },
+   {
+    "id": "sending-a-fault",
+    "text": "Sending a fault"
    },
    {
     "id": "related-topics",

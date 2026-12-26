@@ -31,6 +31,11 @@ function layout(width, height, rows, per, touch, starts = Array.from({ length: M
 /** @param {HTMLElement} host @param {{ tap?: (at: any) => void, struck?: (hit: any) => void }} on */
 async function create(host, on) {
   const ex = await engineOf(), el = document.createElement('canvas'); el.setAttribute('aria-hidden', 'true'); host.prepend(el);
+  // (its warnings are said as ours are: it prints an empty line first. That a frame must be in focus to hear the keys is no matter here:
+  // the game takes no keys from it)
+  const said = ex.Logger.getInstance();
+  said.clearAppenders();
+  said.addAppender({ log(level, args) { const text = args.map(a => a?.message ?? String(a)).join(' '); if (level >= ex.LogLevel.Warn && !/might be in a iframe/.test(text)) root.S88Faults[level > ex.LogLevel.Warn ? 'error' : 'warn']('the picture', args.find(a => a instanceof Error) || text); } });
   const game = new ex.Engine({ canvasElement: el, resolution: { width: 200, height: 200 }, viewport: { width: 400, height: 400 }, displayMode: ex.DisplayMode.Fixed, pixelArt: true, antialiasing: false, snapToPixel: true,
     suppressHiDPIScaling: true, suppressPlayButton: true, suppressConsoleBootMessage: true, grabWindowFocus: false, pointerScope: ex.PointerScope.Canvas, scrollPreventionMode: ex.ScrollPreventionMode.None, physics: false,
     backgroundColor: ex.Color.fromHex('#241a2a'), configurePerformanceCanvas2DFallback: { allow: false } });

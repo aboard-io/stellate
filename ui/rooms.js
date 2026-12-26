@@ -55,7 +55,7 @@ for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.ente
 //   go(view)  goes there. It is called at once if the address had a view, and again if another address of the room is followed
 //   shows()   the id of what it shows, where it can move on to a thing that has an address of its own (rack:eurorack-acid)
 let standing = null, wanted = '';
-const quiet = f => { try { return f() || ''; } catch (e) { console.warn(e); return ''; } };
+const quiet = f => { try { return f() || ''; } catch (e) { window.S88Faults.warn('', e); return ''; } };
 const at = {
   stand(q) { standing = q; const to = wanted; wanted = ''; if (to) at.go(to); },
   /** a room is opened, with this view asked for; or it has gone */

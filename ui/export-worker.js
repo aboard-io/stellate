@@ -3,6 +3,7 @@
 // SMART MIX listens here too: {roms, smart: {song, media, samples, opts}} -> {done: {ops, report}}
 //                     worker -> page: {progress}   {done: {name, blob, files, ...}}   {stopped: true}   {error}
 'use strict';
+try { importScripts('faults.js'); } catch { /* it works without it */ }
 importScripts('s88engine.js?v=108', 'os/doc/gm-table.js', 'os/doc/note-score.js', 'os/doc/midi-file.js',
   'os/doc/score-marks.js', 'os/doc/musicxml.js', 'export-core.js');
 let stop = false;
@@ -46,5 +47,5 @@ self.onmessage = async e => {
       return;
     }
     self.postMessage(r ? { done: X.packed(r, d.job) } : { stopped: true });
-  } catch (err) { self.postMessage({ error: String(err && /** @type {any} */ (err).message || err) }); }
+  } catch (err) { self.S88Faults?.error('', err); self.postMessage({ error: String(err && /** @type {any} */ (err).message || err) }); }
 };

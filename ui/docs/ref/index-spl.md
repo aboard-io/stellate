@@ -936,6 +936,8 @@ This index lists every function, library function, command and block word of SPL
 - [fader](lib-room.md#fader), The room library
 - [fallen](lib-euro.md#fallen), The euro library
 - [faster](lib-room.md#faster), The room library
+- [faults.copy](cmd-view.md#faults-copy), View and page commands
+- [faults.list](cmd-view.md#faults-list), View and page commands
 - [featured_section_index](lib-step-compose.md#featured-section-index), The step-compose library
 - [FEEDBACK](words-dsp.md#feedback), Sound program nodes
 - [feedback.add](cmd-view.md#feedback-add), View and page commands

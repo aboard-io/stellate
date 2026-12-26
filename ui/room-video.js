@@ -1202,7 +1202,7 @@
       try {
         await VE.exactFrame(project(), look(), stage);
       } catch (e) {
-        console.warn(e);
+        window.S88Faults.warn('', e);
       }
       settling = false;
     };

@@ -109,7 +109,7 @@ async function load() {
 let finest = null;
 function finer() { return finest = finest || (async () => { css.append(rule(HI, [`--pt-cut:${9 * HI}`])); await make(HI); })(); }
 let soon = 0;
-const more = () => { if (state.on && !soon) soon = setTimeout(() => { soon = 0; make(LO).catch(e => console.warn('the rendered parts', e)); if (finest) finest.then(() => make(HI)); }, 0); };
+const more = () => { if (state.on && !soon) soon = setTimeout(() => { soon = 0; make(LO).catch(e => root.S88Faults.warn('the drawn knobs and keys', e)); if (finest) finest.then(() => make(HI)); }, 0); };
 /** another file's part, dyed as these are: its picture NAME has the black over the white (docs/CLASSICS.md); PER, its pixels a unit when they are not twelve */
 const add = (kind, name, per) => { FILE[kind] = name; if (per) WIDE[name] = per; DYES[kind] = (c, per) => dye(...rows(name, per), c, per); };
 /** pictures that are used as they are */
@@ -119,7 +119,7 @@ function ink(kind, colour) {
   const k = kind + '-' + colour.slice(1); if (!asked.has(k)) { asked.set(k, [kind, colour]); more(); }
   return `var(--pt-${k})`;
 }
-const fetchAll = () => { coming = coming || load().catch(e => { state.failed = true; console.warn('the rendered parts', e); }); return coming; };
+const fetchAll = () => { coming = coming || load().catch(e => { state.failed = true; root.S88Faults.warn('the drawn knobs and keys', e); }); return coming; };
 const eye = doc && root.IntersectionObserver ? new root.IntersectionObserver(list => { if (list.some(e => e.isIntersecting)) { eye.disconnect(); fetchAll(); } }) : null;
 function show(el) { if (coming || !el || !doc) return; if (eye) eye.observe(el); else fetchAll(); }
 function near(el, on) { el.classList.toggle('is-near', on); if (on && !state.near) { state.near = true; if (state.on) finer(); } }

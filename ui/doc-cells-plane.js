@@ -37,7 +37,7 @@ async function run(B, c, g, hear) {
   try { await ready(B); if (current !== B) return null; r = await B.book.made(i); } catch (e) { r = { ok: false, error: String(e && e.message || e), line: 0 }; }
   if (current !== B) return null;
   c.busy = false; if (!r.ok) { c.bad = { line: r.line, text: String(r.error).replace(/^LINE \d+: /i, '') }; c.song = c.hear = null; c.parts = []; c.draw(); return null; }
-  const last = B.plan[i].facts.last, v = last && r.vars && r.vars.get(last); c.song = B.plan[i].changes && root.S88DocRun.written(r.song) ? r.song : null; try { c.hear = c.song ? root.S88DocRun.played(c.song) : root.S88DocRun.heard(r, (await B.book.empty()).song, v); } catch (e) { console.error(e); c.hear = null; } c.ran = true; c.media = r.media; c.out = [...(r.log || []).filter(x => x[0] !== 'in').map(x => x[1]), ...(r.out || [])].join('\n').slice(0, 900) || (v != null && !c.song && typeof v !== 'function' && !(v && v.kind) ? say(v) : c.hear ? '' : 'Done.');
+  const last = B.plan[i].facts.last, v = last && r.vars && r.vars.get(last); c.song = B.plan[i].changes && root.S88DocRun.written(r.song) ? r.song : null; try { c.hear = c.song ? root.S88DocRun.played(c.song) : root.S88DocRun.heard(r, (await B.book.empty()).song, v); } catch (e) { root.S88Faults.error('a cell of the manual', e); c.hear = null; } c.ran = true; c.media = r.media; c.out = [...(r.log || []).filter(x => x[0] !== 'in').map(x => x[1]), ...(r.out || [])].join('\n').slice(0, 900) || (v != null && !c.song && typeof v !== 'function' && !(v && v.kind) ? say(v) : c.hear ? '' : 'Done.');
   if (current !== B) return null;
   const found = r.vars ? [...new Map([...[...B.plan[i].facts.makes].filter(n => r.vars.has(n)).map(n => r.vars.get(n)), r.vars.get('it_')].flatMap(root.S88DocCells.controls).map(x => [x.key, x])).values()] : []; c.knobs = found; c.first = c.first || {}; for (const x of found) if (!(x.key in c.values)) c.first[x.key] = x;
   c.parts = shown(B, c, r, v); if ((c.knobs.length || c.parts.length) && c.out === 'Done.') c.out = '';
@@ -109,7 +109,7 @@ function dress(el, chapter, g) {
       pres[k].replaceWith(cellEl(B, c, g));
       c.draw();
     }
-  }).catch(e => console.error(e));
+  }).catch(e => root.S88Faults.error('a cell of the manual', e));
   return () => {
     closed = true;
     current = null; on = ''; clearInterval(watch);

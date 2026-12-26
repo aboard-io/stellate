@@ -59,7 +59,7 @@ async function open(id, el, up) {
     if (gone) return;
     gone = true;
     for (const q of [root.S88StudioLabs, root.S88RackStudio]) {
-      try { q?.stopAll(); } catch (e) { console.error(e); }
+      try { q?.stopAll(); } catch (e) { root.S88Faults.error('', e); }
     }
   };
   root.addEventListener('pagehide', leaving, true);

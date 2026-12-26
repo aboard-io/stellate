@@ -238,7 +238,7 @@ function beginner() {
       }, '[data-k=more]'],
       ['Accent another', async () => { await press('Accent', k('lane:accent')); await upUnder(1); }, '[data-k="lane:accent"]'],
       ['Sweep the filter', async () => {
-        const knob = page.locator('.draw .rg-strip i[data-song="tracks.1.patch.cut"]'); assert.match(await knob.getAttribute('aria-label'), /Bright/);
+        const knob = page.locator('.draw .rg-strip i[data-song="tracks.1.patch.cut"]'); assert.match(await knob.getAttribute('aria-label'), /Cutoff/);
         await go(k('play')); await rest(600); await spot(knob, 'Cutoff'); // (the devices are drawn again as the song starts)
         const b = await knob.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
         assert.match(says, /which is Cutoff/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);

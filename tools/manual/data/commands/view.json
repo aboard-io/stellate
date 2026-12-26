@@ -253,6 +253,23 @@
     "library.use"
    ]
   },
+  "faults.copy": {
+   "about": "Copies up to ten recent faults of the program as text, so that you can send them. It gives the number and the text.",
+   "needs": "the page, open",
+   "see": [
+    "faults.list",
+    "feedback.add"
+   ],
+   "why": "It needs the page, which keeps the faults."
+  },
+  "faults.list": {
+   "about": "Gives up to ten recent faults of the program, each as text.",
+   "needs": "the page, open",
+   "see": [
+    "faults.copy"
+   ],
+   "why": "It needs the page, which keeps the faults."
+  },
   "feedback.choose": {
    "about": "Lets you choose a thing on the page to write a comment about, as **Feedback** in the bar does. No control works until you have chosen.",
    "needs": "the page, open",

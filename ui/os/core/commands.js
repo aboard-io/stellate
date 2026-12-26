@@ -274,7 +274,7 @@ const checkWrites = (c, ops) => {
   const w = c.writes; if (!w || !Array.isArray(ops)) return;
   for (const op of ops) if (op && Array.isArray(op.path) && !w.some(x => covers(x, op.path))) {
     const e = c.id + ': changes ' + op.path.join('.') + ', not in its writes (' + (w.join(', ') || 'none') + ')';
-    if (!C.writeErrors.includes(e)) { C.writeErrors.push(e); if (typeof console !== 'undefined') console.error('command effects: ' + e); }
+    if (!C.writeErrors.includes(e)) { C.writeErrors.push(e); if (typeof console !== 'undefined') (window.S88Faults || console).error('command effects: ' + e); }
   }
 };
 // a place a command says it writes is a place the song's schema has
@@ -320,10 +320,27 @@ C.checkArgs = (id, args) => {
   return out;
 };
 C.argErrors = []; // (what C.checkArgs found, for the tests)
-C.exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? Doc.beneath(() => C.exec(id, args, o)) : withFront(o.at, () => {
+/** what a command let go of: it has the command's name from here on, and a slip of the program is told, on the console and in a line
+ *  @param {any} e @param {string} id @param {CommandArgs} args @param {any} was the song before it @returns {never} */
+const fell = (e, id, args, was) => {
+  const L = /** @type {any} */ (window).S88L10n;
+  if (window.S88Faults?.command(e, id, args) && L) {
+    let name = id; try { name = C.info(id, args).label || id; } catch { /* its id, then */ }
+    Host.say(L.t(M.song === was ? 'fault-command' : 'fault-command-half', { name }));
+  }
+  throw e;
+};
+C.exec = (id, args = {}, o = {}) => {
+  const was = M.song;
+  /** @type {any} */ let r;
+  try { r = exec(id, args, o); } catch (e) { fell(e, id, args, was); }
+  return r instanceof Promise ? r.catch(e => fell(e, id, args, was)) : r;
+};
+/** @type {S88CApi['exec']} */
+const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? Doc.beneath(() => C.exec(id, args, o)) : withFront(o.at, () => {
   if (!o.played && A.roomRefuses?.(id)) return false;
   const c = reg.get(id); if (!c) throw new Error('no command ' + id);
-  { const bad = C.checkArgs(id, args); if (bad.length) { C.argErrors.push(...bad); if (typeof console !== 'undefined') console.error('command arguments: ' + bad.join('; ')); } }
+  { const bad = C.checkArgs(id, args); if (bad.length) { C.argErrors.push(...bad); if (typeof console !== 'undefined') (window.S88Faults || console).error('command arguments: ' + bad.join('; ')); } }
   const ctx = C.ctx();
   if (c.when && !c.when(ctx, args)) { const w = c.whyNot ? call(c.whyNot, ctx, args, '') : ''; if (w) Host.say(w); return false; } // (whyNot: in plain words, why it cannot run now)
   if (c.confirm && !o.confirmed) {
@@ -336,6 +353,7 @@ C.exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? Doc.
   }
   const told = () => {
     if (o.played) return; // (the song playing itself, not something done)
+    window.S88Faults?.did(id);
     C.reached.set(id, (C.reached.get(id) || 0) + 1);
     C.ran.push(Object.assign({ id, args: Object.assign({}, args, { open: undefined }) }, o.at ? { at: o.at } : {})); if (C.ran.length > 400) C.ran.shift();
     for (const f of C.watchers) f(id, args, o);

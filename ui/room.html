@@ -53,7 +53,7 @@
 <link rel="stylesheet" href="kit/lesson-words.css">
 <link rel="stylesheet" href="kit/lesson-writing.css">
 <style>html, body { height: 100%; margin: 0 } body { overflow: hidden auto } /* (a room longer than its window is scrolled; room.css holds the page still) */ .wait { padding: 40px; font: 600 16px "Avenir Next", system-ui, sans-serif } #room { min-height: 100%; } #room .tt { min-height: 100vh; box-sizing: border-box }</style>
-<script src="kit/sizes.js"></script>
+<script src="faults.js"></script><script src="kit/sizes.js"></script>
 </head>
 <body>
 <div id="room"><p class="wait" role="status"></p></div>
@@ -174,7 +174,7 @@
   await Promise.all(DRAWN.concat('room-host.js').map(load));
   if (gone) return;
   await window.S88RoomHost.open(id, document.getElementById('room'), up);
-})().catch(e => { console.error(e); document.getElementById('room').textContent = window.S88L10n?.t('room-open-error', { error: String(e) }) || String(e); });
+})().catch(e => { window.S88Faults.error('the room did not open', e); document.getElementById('room').textContent = window.S88L10n?.t('room-open-error', { error: String(e) }) || String(e); });
 </script>
 </body>
 </html>
