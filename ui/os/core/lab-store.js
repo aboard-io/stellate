@@ -4,6 +4,7 @@
 //   keys(s) its settings by name, setting(s, key) one of them: { path in the state, name, lo, hi, step, int?, def, show(v), read(text)?,
 //     also(s, v)? the [path, value]s that go with it }, or with names: [...] for a choice (what is kept: the name, or values[i])
 //   acts { name: (s, args, env) => nothing, or why not in plain words }: everything else, done to a copy of the state
+//   no(s, { control, value })? why a value in its range cannot be set as things stand, or ''
 //   follow(was, is)? ops on the rest of the song that go with a change of it
 //   rest(was, is)? the [act, args]s that make what its settings do not cover: things added, joined, taken away
 // Every lab has the acts set, choose, put too. ui/os/app/labs.js makes the commands of these. A page changes its copy and hands it

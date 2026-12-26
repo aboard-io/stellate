@@ -75,6 +75,7 @@ struct TrackNets {
     // what those that say something of themselves say (Taps.h, TAP_UNITS), and whether they are to measure it; the audio thread's
     void watched(const List& l, int t, bool on);
     int says(const List& l, int t, float* out, int room) const;
+    void hear(const List& l, int t, uint32_t mark, const float* in, int n);
     Shared* sounding(const List& l, int t, int seat) const;
     bool looked = false;
 };

@@ -27347,6 +27347,14 @@
    "max": 10
   },
   {
+   "id": "65c0a60d9a",
+   "text": "A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell.",
+   "at": [
+    "racks/fourth-hand:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "65c11d9be1",
    "text": ": its time is a number of ms from the start",
    "at": [
@@ -43125,14 +43133,6 @@
    "at": [
     "studios/chords-sliding:12 sliding(recap)"
    ]
-  },
-  {
-   "id": "9fc01df500",
-   "text": "A going watch that plays: two pin wheels, a steel comb that gives, and a hammer over a drum.",
-   "at": [
-    "racks/fourth-hand:5 @about"
-   ],
-   "max": 180
   },
   {
    "id": "9fc0cf2925",

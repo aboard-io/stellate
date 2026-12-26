@@ -120,6 +120,7 @@ public:
     // a rack's lamps (RackLook.h): each control block, this voice's or null
     void setLook(RackLook* l);
     void watched(bool on); int says(float* out, int most) const; // (Unit::says, each after its mark and its length)
+    void hear(uint32_t mark, const float* in, int n); // (Unit::hear, for the one with that mark)
     void keepBooks(bool on) { for (auto& s : st) if (s.u) s.u->books = on; }
     Unit* unitAt(int slot) { return st[size_t(slot)].u.get(); }
     unit::Joints& jointsOf() { return joints; }

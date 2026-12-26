@@ -4484,7 +4484,7 @@ window.S88App.splMetadata = {
   "racks/fourth-hand": {
     "icon": "T_OSC",
     "title": "Fourth Hand",
-    "about": "A going watch that plays: two pin wheels, a steel comb that gives, and a hammer over a drum."
+    "about": "A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell."
   },
   "racks/hundred-beacon": {
     "icon": "studioWest",
