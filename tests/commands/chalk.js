@@ -190,6 +190,7 @@ module.exports = (H, assert) => {
     },
     async 'chalk: a clip knows that it was drawn, for as long as the drawing is there'() {
       const t = await sheet('melody'); draw(t, slope(18, 6000, 26, 6700)); assert(!K.inked(M.song, t, 0, 64));
+      assert.equal(Cells.clips(M.song, t).length, 0, 'no empty clips in the song');
       C.exec('chalk.save', { t }); assert(K.inked(M.song, t, 16, 32)); assert(!K.inked(M.song, t, 32, 64));
       C.exec('chalk.remove', { t }); assert(!K.inked(M.song, t, 0, 64));
     },

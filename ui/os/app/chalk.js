@@ -61,7 +61,8 @@ C.defs('chalk', [
       let as = a.name || name(a.kind); for (let n = 2; names.has(as); ++n) as = (a.name || name(a.kind)) + ' ' + n;
       const sound = q.kit ? { kit: rec.kit.map((x, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(x)))) } : { patch: L.patchFrom(rec) };
       const to = q.to && (a.lock ? A.lock.made(c.s, a.lock) : { to: q.to });
-      return E.addTrack(c.s, { name: as.slice(0, 24), mode: q.mode, follow: 'OFF', ...sound, chalk: { how: q.how, hide: 0, strokes: [], put: [], sum: 0 }, lock: { to: 'semi', ...to, pull: q.pull ?? 100, grid: 1, time: q.mode === 3 ? 60 : 30 } });
+      return E.addTrack(c.s, { name: as.slice(0, 24), mode: q.mode, follow: 'OFF', ...sound, chalk: { how: q.how, hide: 0, strokes: [], put: [], sum: 0 }, lock: { to: 'semi', ...to, pull: q.pull ?? 100, grid: 1, time: q.mode === 3 ? 60 : 30 } })
+        .map(x => (x.op === 'set' && x.path[2] === 'pats' ? O.set(x.path, x.value.slice(0, -1).concat(-1)) : x)); // (it plays nowhere until it is saved to the grid)
     } },
   { id: 'chalk.draw', args: { strokes: 'list', t: 'int?' }, writes: ['tracks.*.chalk'], icon,
     label: () => msg('chalk-draw'), tip: () => msg('chalk-draw-tip'), when: (c, a) => !drawError(c, a), whyNot: drawError,
