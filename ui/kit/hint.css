@@ -8,8 +8,8 @@
 .hint.light { background: var(--pl-face); color: var(--pl-ink); border-color: rgba(24,30,34,.24) }
 .hint-top { display: flex; align-items: center; gap: 12px }
 .hint :is(b, span, p) { min-width: 0; overflow-wrap: anywhere; white-space: pre-line }
-.hint b { font-weight: 600 }
-.hint p { margin: 0; color: #e6eaea }
+.hint b { font-weight: 700 }
+.hint p { margin: 0; font-weight: 400; color: #e6eaea }
 .hint.light p { color: var(--pl-ink) }
 .hint b ~ :is(output, kbd) { margin-inline-start: auto }
 .hint output { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
