@@ -11,7 +11,7 @@ from phones import BURSTING, INDEX, PARTS
 HOP = 0.005
 AROUND = (-2, -1, 0, 1, 2)
 NEAR = 0.125                             # s: further from an edge than this is "the middle"
-FADES = (0.010, 0.025, 0.060)            # s: how the edges fade
+FADES = (0.004, 0.010, 0.025, 0.060)           # s: how the edges fade
 BURST_FADES = (0.005, 0.015, 0.040)
 BESIDE = 0.050                           # s: how the sounds on either side fade
 NUMBERS = 2 * len(FADES) + 2 + 2 + 2 * len(BURST_FADES) + 1 + 2

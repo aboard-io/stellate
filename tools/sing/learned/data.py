@@ -74,7 +74,7 @@ def target_name(p):
 
 
 def targets(sheets, slow_ways):
-    """For each sound that can be held, one real moment of hers: the most usual of her longest and clearest.
+    """For each sound that can be held, one real moment of hers: the most usual of her longest and least breathy.
 
     It is a single moment and not a mean, for a mean of many mouths is nobody's mouth. The slow manner of that
     moment is taken off, and a sentence puts its own back on."""
@@ -92,7 +92,10 @@ def targets(sheets, slow_ways):
     out = {}
     for name, rows in found.items():
         rows.sort(key=lambda r: -r[0])
-        x = np.stack([r[1] for r in rows[:max(12, len(rows) // 4)]])
+        x = np.stack([r[1] for r in rows[:max(16, len(rows) // 4)]])
+        # the half with the least breath: one breathy moment would make every such note breathy
+        power = lambda y: np.log10(np.sum(10 ** (y / 10), 1))
+        x = x[np.argsort(power(x[:, 64:80]) - power(x[:, :50]))[:(len(x) + 1) // 2]]
         e = x[:, :50]
         far = np.abs(e[:, None] - e).mean(2)
         out[name] = x[np.median(far, 1).argmin()].astype('f4')

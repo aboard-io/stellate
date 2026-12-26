@@ -53,11 +53,16 @@ class Net(nn.Module):
             self.register_buffer(f'{name}_spread', torch.ones(n))
 
     def pitch(self, f0):
-        """What the pitch does, in dB: (env, noise)."""
-        high = torch.log2(f0).clamp(LOWEST, HIGHEST)
+        """What the pitch does, in dB: (env, noise).
+
+        Past her own pitches one plain rule goes on: more pulses a second make each harmonic stronger, 6 dB an
+        octave. Without it a voice fades as it climbs."""
+        true = torch.log2(f0)
+        high = true.clamp(LOWEST, HIGHEST)
+        pulses = 6.02 * (true - high)[..., None]
         x = (high - (LOWEST + HIGHEST) / 2) / (HIGHEST - LOWEST) * 2
         bend = MOST * torch.tanh(self.pitched(x[..., None]))
-        return bend[..., :CURVES] @ self.env_curves, bend[..., CURVES:] @ self.noise_curves
+        return bend[..., :CURVES] @ self.env_curves + pulses, bend[..., CURVES:] @ self.noise_curves
 
     def forward(self, names, numbers, moves, manner, f0):
         """All (batch, frames, ...). Gives env and noise in dB, and the voice as a logit."""
