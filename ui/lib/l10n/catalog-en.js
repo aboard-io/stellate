@@ -2198,6 +2198,13 @@ rack-whole-size = { $hp } HP · { $rows ->
 }
 rack-whole-instruments = Whole instruments
 rack-whole-apart = Take it apart
+rack-whole-patch = Patch
+rack-whole-scale = Scale
+rack-whole-leads = Reset leads
+rack-whole-as-drawn = Controls as drawn
+rack-whole-riff = Its tune in a pattern
+rack-whole-steps = Its steps in a pattern
+rack-whole-tune-in = The tune of { $name } is a new pattern
 rack-whole-apart-tip = Put the modules this instrument is built of in its place
 rack-whole-taken-apart = { $name } is modules now
 rack-case-saved = { $name } saved

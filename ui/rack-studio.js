@@ -362,6 +362,20 @@ function bindMaking(el) {
   });
 }
 
+/** an instrument's own menu: what its page has beside the drawing (S88Wholes.menu), and Take it apart */
+function unitMenu(x) {
+  const nice = name => (root.S88MusicLabels ? root.S88MusicLabels.sentence(name) : name);
+  const items = WH().menu(x).map(q => (q.choices
+    ? `<label class="rkb-lbl"><span class="rkb-word">${esc(msg(q.say))}</span><select class="pl-pick" data-rk-unit="${esc(q.key)}" aria-label="${esc(x.name + ' ' + msg(q.say))}">${q.choices.map(([v, name]) => opt(v, nice(name), v === q.value)).join('')}</select></label>`
+    : `<button type="button" class="pl-b" data-rk-unit="${esc(q.key)}" ${q.run ? `data-rk-run="${esc(q.run)}"` : `value="${esc(q.set)}"`}>${esc(msg(q.say))}</button>`));
+  return items.join('') + (x.node.inner ? `<button type="button" class="pl-b" data-rk-act="apart" title="${esc(msg('rack-whole-apart-tip'))}">${esc(msg('rack-whole-apart'))}</button>` : '');
+}
+/** one thing of that menu done */
+function unitDo(b) {
+  const name = state.sel || (state.classic || {}).name, words = b.getAttribute('aria-label') || b.textContent; if (!name) return; finishTurn();
+  if (b.dataset.rkRun ? run(b.dataset.rkRun, { name }, { label: words }) === false : !edit(words, 'rack.face', { name, set: { [b.dataset.rkUnit]: b.value } }, '')) draw(); else if (b.dataset.rkRun) say(msg('rack-whole-tune-in', { name }));
+}
+
 function barHtml(rack) {
   const s = song();
   const mode = state.mode = barMode(state.el);
@@ -394,8 +408,7 @@ function barHtml(rack) {
   const zoomCtl = `<div class="pl-seg rkb-zoom-seg" role="group" aria-label="${esc(msg('rack-studio-zoom'))}"><button type="button" data-rk-act="out" title="${esc(msg('rack-studio-zoom-out'))} (−)" aria-label="${esc(msg('rack-studio-zoom-out'))}">−</button><button type="button" class="rkb-zoom" data-rk-act="full" title="${esc(msg('rack-studio-full-tip'))}" aria-label="${esc(zoomLabel)}">${pct()}</button><button type="button" data-rk-act="in" title="${esc(msg('rack-studio-zoom-in'))} (+)" aria-label="${esc(msg('rack-studio-zoom-in'))}">+</button><button type="button" data-rk-act="fit" title="${esc(msg('rack-studio-fit-tip'))}" aria-pressed="${state.fit === 'all'}">${esc(msg('rack-studio-fit'))}</button></div>`;
   const moreBtn = `<button type="button" class="pl-b rkb-more" data-rk-act="more" aria-expanded="${state.more}" aria-controls="rk-more-pop">${esc(msg('rack-studio-more'))}<i aria-hidden="true">▾</i></button>`;
   const way = (act, sign, label) => `<button type="button" data-rk-act="${act}" title="${esc(label)}" aria-label="${esc(label)}">${sign}</button>`;
-  const apart = sel && WH() && WH().at(nowRack.whole, sel), apartBtn = apart && apart.node.inner ? `<button type="button" class="pl-b" data-rk-act="apart" title="${esc(msg('rack-whole-apart-tip'))}">${esc(msg('rack-whole-apart'))}</button>` : '';
-  const alone = state.classic && state.classic.node.inner ? `<button type="button" class="pl-b" data-rk-act="apart" title="${esc(msg('rack-whole-apart-tip'))}">${esc(msg('rack-whole-apart'))}</button>` : '';
+  const here = sel ? WH() && WH().at(nowRack.whole, sel) : state.classic && WH().at(nowRack.whole, state.classic.name), unit = here ? unitMenu(here) : '', apartBtn = sel ? unit : '', alone = sel ? '' : unit;
   const selBar = sel ? `<div class="rkb-sel" role="group" aria-label="${esc(sel)}"><b class="rkb-sel-name">${esc(sel)}</b><div class="pl-seg">${way('left', '◀', msg('rack-studio-move-left'))}${way('right', '▶', msg('rack-studio-move-right'))}${way('up', '▲', msg('rack-studio-move-up'))}${way('down', '▼', msg('rack-studio-move-down'))}</div>${apartBtn}<button type="button" class="pl-b rkb-bad" data-rk-act="remove">${esc(msg('rack-studio-take-out'))}</button><button type="button" class="pl-b pl-q" data-rk-act="done">${esc(msg('rack-studio-done'))}</button></div>` : '';
 
   const linkCount = matrix
@@ -1021,12 +1034,14 @@ function bindPage(el, only) {
     if (ev.target.closest('.rk-note') && !state.pick && state.status) { say(''); return; }
     const tab = ev.target.closest('[data-rk-tab]'), act = ev.target.closest('[data-rk-act]'), sw = ev.target.closest('.rk-sw, .pt-sw');
     if (tab) { const id = tab.dataset.rkTab; if (id === 'eurorack') { finishTurn(); letGo(); state.tab = id; state.status = ''; state.sel = ''; const t = casedTrack(); if (t >= 0) state.track = t; draw(); } else { const c = cabinetsOf().find(x => x.id === id), mine = c.patches.find(p => p.id === state.rack) || c.patches[0]; mountRack(mine.id); } }
+    else if (ev.target.closest('button[data-rk-unit]')) unitDo(ev.target.closest('button[data-rk-unit]'));
     else if (act) ACTS[act.dataset.rkAct]();
     else if (sw) { const on = sw.getAttribute('aria-pressed') !== 'true', from = Doc().history.length, t = state.track, mono = sw.dataset.clMono, name = sw.getAttribute('aria-label'); edit(sw.getAttribute('aria-label'), 'rack.param', { node: sw.dataset.rkNode, name: sw.dataset.rkParam, value: on ? 1 : 0 }, name + (on ? ' on' : ' off')); if (mono) { root.S88C.exec('track.mode', { v: on ? 1 : 0 }, { at: { track: t }, label: name }); Doc().collapse(from, name); } } // (UNISON: every voice on one key, so the track is MONO)
   });
   const juice = done => ev => { const q = ev.target.closest && ev.target.closest('[data-rk-juice]'); if (!q) return; const v = Number(q.value); q.nextElementSibling.textContent = String(v); turn({ dataset: { rkNode: '', rkParam: '@juice' }, getAttribute: () => 'JUICE' }, v, done); };
   el.addEventListener('input', juice(false)); el.addEventListener('change', juice(true));
   el.addEventListener('change', ev => {
+    const own = ev.target.closest('select[data-rk-unit]'); if (own) { unitDo(own); return; }
     const q = ev.target.closest('[data-rk-sel]'); if (!q) return;
     if (/^aux\d$/.test(q.dataset.rkSel)) { const k = q.dataset.rkSel.slice(3) - 1; run('rack.aux', { k, to: Number(q.value) }); draw(); return; }
     if (q.dataset.rkSel === 'colour') { const name = q.value; edit('COLOUR ' + name, 'rack.look', { name }, name.toLowerCase()); return; }

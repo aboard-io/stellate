@@ -106,6 +106,25 @@ test('the West Distributor: its face is what it sounds like, its leads are its o
   await put('west'); edit(g => number(g, .5, jackOf(x(), 'LEVEL').node)); const half = await heard(); assert(Math.abs(rms(half.l) / rms(a.l) - .5) < .03, 'LEVEL ' + rms(half.l) / rms(a.l));
 });
 
+test('what a page has beside its drawing is in the instrument\'s menu, and every control of its lab is turned in a rack', async () => {
+  const run = (name, set) => C.exec('rack.face', { name, set }), cur = () => M.song.tracks[1].patterns[M.song.tracks[1].cur];
+  for (const w of W.ALL.filter(q => q.page)) {
+    await put(w.id); await C.exec('rack.module', { def: LFO }); const x = () => W.list(graph())[0], L = W.lab(w), menu = W.menu(x()), base = clone(graph()), first = L.faceOf(x()), n = M.song.tracks[1].patterns.length;
+    if (w.lab) { // the West Distributor: its patches, its scales, its leads
+      assert.deepEqual(menu.map(q => q.key), ['patch', 'scale', 'leads']); const a = await heard();
+      for (const q of menu.slice(0, 2)) { assert(q.choices.length > 2 && q.choices.some(([v]) => v === q.value), q.key); const other = q.choices.find(([v]) => v !== q.value)[0]; assert.notEqual(run(x().name, { [q.key]: other }), false, A.rackError); assert.equal(W.menu(x()).find(m => m.key === q.key).value, other); assert(!same(a, await heard()), q.key + ' is heard'); await C.exec('edit.undo', {}); assert.deepEqual(clone(graph()), base); }
+      run(x().name, { 'lead2.c': 'mix4.1' }); assert.notEqual(run(x().name, { leads: 'own' }), false, A.rackError); assert.deepEqual(L.faceOf(x()).leads.map(l => [L.fromName(l), L.toName(l)]).sort(), first.leads.map(l => [L.fromName(l), L.toName(l)]).sort()); assert.equal(run(x().name, { patch: 'none' }), false);
+      const S = window.S88LabStore.get('west'); for (const k of S.keys()) { const c = S.setting(first, k); assert.notEqual(run(x().name, { [k]: c.names ? c.names[1] : c.hi }), false, k + ': ' + A.rackError); } continue;
+    }
+    assert.equal(menu[0].key, 'as'); const all = [...L.controls(w.page).keys()]; assert.notEqual(run(x().name, Object.fromEntries(all.map(k => [k, .3]))), false, w.id + ': ' + A.rackError);
+    for (const q of L.wiresOf(L.pageOf(w.page))) { const i = q.place.lastIndexOf('/'), m = x().node.inner.nodes.find(z => z.id === q.place.slice(0, i)), T = m && MC.NODES[m.type].params.find(z => z[0] === q.place.slice(i + 1)); if (T) assert(Math.max(q.lo, q.hi) > T[2] * 1.5, w.id + ' ' + q.control + ' has its way in the part it turns'); }
+    assert.notEqual(run(x().name, { as: 'drawn' }), false, w.id + ': ' + A.rackError); assert.deepEqual(L.faceOf(x()), clone(L.sheetOf(L.pageOf(w.page))), w.id + ' as drawn');
+    const p = L.pageOf(w.page), tune = menu.find(q => q.run); assert.equal(!!tune, !!(p.notes || (p.riff || []).length), w.id); if (!tune) continue;
+    assert.notEqual(C.exec(tune.run, { name: x().name }), false, w.id); assert.equal(M.song.tracks[1].patterns.length, n + 1); assert.deepEqual(cur().notes.map(q => [q.s, q.n]), L.tuneAt(x()).notes.map(q => [q.s, q.n]));
+    if (p.notes) { const was = JSON.stringify(cur().notes), k = all.find(q => { const s = { ...first, [q]: first[q] > .5 ? 0 : 1 }; return JSON.stringify(p.notes(s)) !== JSON.stringify(p.notes(first)); }); assert(k, w.id); run(x().name, { [k]: first[k] > .5 ? 0 : 1 }); assert.notEqual(JSON.stringify(cur().notes), was, w.id + ': a step moves its pattern'); }
+  }
+});
+
 test('another program of an instrument in a case: what stands beside it and what is patched stay', async () => {
   await put('orrery'); await C.exec('rack.module', { def: LFO }); const x = W.list(graph())[0], lfo = R.rackOf(graph()).modules.find(m => /LFO/.test(m.name)).jacks.find(j => j.dir === 'out'); C.exec('rack.wire', { from: lfo.node, out: lfo.port, to: jackOf(x, 'CUTOFF').node, in: 0 });
   const other = JSON.parse((await import('node:fs')).readFileSync(new URL('../ui/spl/racks.json', import.meta.url), 'utf8')).racks.find(r => /^orrery-/.test(r.id)), a = await heard(), was = clone(graph()); assert(other, 'it has programs');

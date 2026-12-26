@@ -48,6 +48,9 @@ const ALL = [
 ];
 /** what knows the face of W: the controls it has (faceOf) and what they turn (turned) @param {Whole} w */
 const lab = w => (w.lab === 'west' ? root.S88WestLab : root.S88SynthbookLab);
+/** what X ({ whole, node }) can do that is not on its face: [{ key, say: its words, value and choices, or set: the one thing it does, or run: a command }].
+ * KEY is a control for rack.face @param {any} x @returns {any[]} */
+const menu = x => (x && x.whole.page && lab(x.whole) ? lab(x.whole).menu(x) : []);
 const get = (/** @type {unknown} */ id) => ALL.find(w => w.id === id) || null;
 /** the whole instrument a MODEL node is, or null: a patch's own word first, else its unit's @param {any} n */
 const kind = n => (n && n.type === 'MODEL' ? n.whole ? get(n.whole) : ALL.find(w => w.unit === n.unit) || null : null);
@@ -227,5 +230,5 @@ const adopt = g => {
   }
   return g;
 };
-root.S88Wholes = { ALL, SEP, adopt, lab, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, wrap, join, apart, program, size, cased };
+root.S88Wholes = { ALL, SEP, adopt, lab, menu, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, wrap, join, apart, program, size, cased };
 })();

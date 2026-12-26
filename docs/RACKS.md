@@ -99,7 +99,8 @@ height of its rows, with one plate of jacks at its right (Field Case has only it
 | --- | --- |
 | `rack.module {def: {whole: 'dx7'}}` | puts an instrument in the rack |
 | `design.whole id="dx7"` | in a rack file: what the script has built is that instrument, one module (`ui/spl/racks/sb-dx7.spl`). `fx=["BBD"]`: the effects that are its own |
-| `rack.face {name, set}` | turns the controls of a drawn page |
+| `rack.face {name, set}` | turns the controls of a drawn page. Its menu is this too: `as: 'drawn'` puts them as the drawing has them, and for the West Distributor `patch`, `scale` and `leads: 'own'` |
+| `rack.tune {name}` | the tune of its page, or its steps, as a new pattern of the track |
 | `rack.program {name, id}` | another program of the instrument. What stands beside it stays |
 | `rack.apart {name}` | a patch opened to its modules. Cords in its jacks come out |
 
