@@ -2,45 +2,19 @@
   "studio-window-parts": {
     "address": "#t1.sound",
     "do": [
+      "click:css=[data-k=side]",
       "wait:900"
     ],
     "marks": [
-      [
-        72,
-        14
-      ],
-      [
-        12,
-        64
-      ],
-      [
-        519,
-        66
-      ],
-      [
-        519,
-        102
-      ],
-      [
-        309,
-        157
-      ],
-      [
-        590,
-        202
-      ],
-      [
-        312,
-        504
-      ],
-      [
-        372,
-        504
-      ],
-      [
-        1404,
-        500
-      ]
+      "css=header.bar .song",
+      "css=.finder",
+      "css=.sec[data-k=sec0]",
+      "css=.chd",
+      "css=.head[data-t=\"0\"]",
+      "css=.cell.full",
+      "css=[data-card=device1]",
+      "css=[data-k=\"dock.clip\"]",
+      "css=[data-k=\"dock.shut\"]"
     ]
   },
   "studio-window-overview": {

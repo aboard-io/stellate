@@ -74,6 +74,12 @@ function lay(body, mods, { wraps = false } = {}) {
         h('div', { class: 'g-in' + (wide ? ' down' : '') }, s.b[0] > 0 && h('div', { class: 'g-body', style: phone ? { height: s.s.fits ? 'auto' : '234px', flex: '1 1 0' } : { flex: `0 0 ${bodyW.toFixed(1)}px` } }, draw(s.s.body, bodyW, phone ? 234 : room)), s.l.length > 0 && cells(s.l, phone ? (bw && !wide ? s.cols : n) : cols, phone || tall))); });
     put.push([h('div', Object.assign({ class: 'card g-mod' + (a.is ? ' open' : '') + (tall ? ' deep' : '') + (m.off ? ' off' : '') + (m.cls ? ' ' + m.cls : ''), role: 'group', 'aria-label': m.name, 'data-card': m.id }, m.attrs || {}), secs), n]); }
   if (phone) { let at = 0, row = []; const end = () => { if (row.length && at < 4) row[row.length - 1][1] += 4 - at; at = 0; row = []; }; for (const q of put) { if (at + q[1] > 4) end(); row.push(q); at += q[1]; } end(); }
+  // (the right button on a card's head opens the menu of its three dots; a finger that rests there takes the card with it)
+  for (const [e] of put) e.querySelector('header, .fst-top')?.addEventListener('contextmenu', ev => {
+    const dots = e.querySelector('header [data-k$=".menu"], .fst-top [data-k$=".menu"]');
+    if (!dots || ev.defaultPrevented || ev.pointerType === 'touch') return;
+    ev.preventDefault(); dots.click();
+  });
   const line = a => 1 + lines.findIndex(l => l.includes(a));
   body.append(...put.map(([e, n], i) => { e.style.gridColumn = 'span ' + n; if (rows) e.style.gridRow = String(line(all[i])); return e; })); put.forEach(([e]) => { if (e.tagName === 'CANVAS') e.style.width = '100%'; });
   // (on a phone a body has its usual height, or what is in it needs)

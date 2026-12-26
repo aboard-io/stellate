@@ -545,8 +545,8 @@ daw-your-remix-is-the-arrangement-now = Your remix is the arrangement now. Undo 
 
 ## Districts
 
-districts-add-effect = Add an effect
-districts-add-part = Add a part
+districts-add-effect = Add effect
+districts-add-part = Add part
 districts-add-sound = Add track
 districts-movement = Automation
 
@@ -1418,6 +1418,8 @@ moves-starts-at = Starts at
 moves-the-wave-on = The wave on { $name }
 moves-two-waves = Two waves
 moves-up-and-back = Up and back
+# A wave of a sound can also move a layer of the video. setting: such as zoom.
+moves-video = Video { $index }, { $setting }
 moves-wave = Wave
 moves-which-cube = Cube
 moves-with-each-note = New with each note
@@ -1965,7 +1967,7 @@ room-opening = Opening…
 ## Rooms
 
 rooms-all-chords = All the chords
-rooms-closer = Closer
+rooms-closer = Rooms
 rooms-compose = Compose
 rooms-decks = Decks
 rooms-export = Export
@@ -2705,7 +2707,7 @@ video-film-drop-again = Drop the file in again
 video-room-across = Across
 # Opens the shelf of footage on a phone.
 video-room-add = Add
-video-room-add-an-effect = Add an effect
+video-room-add-an-effect = Add effect
 video-room-add-footage = Add footage
 video-room-add-footage-help = Bring in a film from this device
 # Puts a picture or film of the shelf on the time line.
@@ -6026,12 +6028,12 @@ dock-tracks = Tracks
 # Whose clip it is, and what it is called: Singer · Verse 1
 dock-two = { $of } · { $name }
 dock-whole = Fill the window
-mixer-add-group = Add a group
+mixer-add-group = Add group
 mixer-all-channels = All channels
 mixer-more = More for the mixer
 mixer-output = Output
 mixer-open-channel = { $name }, open its channel
-mixer-add-effect-to = Add an effect to { $name }
+mixer-add-effect-to = Add effect to { $name }
 # A clip of the song, taken along by the mouse or a finger: the bar it comes to, and its beat (5.3)
 hands-bar = Bar { $at }
 keys-mute-on = { $name } is muted
@@ -6077,6 +6079,8 @@ track-add = Add track
 track-add-automation = Add automation
 track-arm = Record on { $name }
 track-automation-of = Automation of { $name }
+# what: the settings that move, such as Pan, Bright.
+track-automation-moving = Automation of { $name }: { $what }
 track-cannot-record = { $name } can't be recorded on
 track-clip = Clip
 track-clips-of = Clips of { $name }

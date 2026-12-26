@@ -51,19 +51,19 @@
    "sometimes": true
   },
   {
-   "part": "Closer",
+   "part": "Rooms",
    "name": "All the chords",
    "range": "Button",
    "about": "Opens the Chords room with this part."
   },
   {
-   "part": "Closer",
+   "part": "Rooms",
    "name": "Tuning",
    "range": "Button",
    "about": "Opens the Tuning room."
   },
   {
-   "part": "Closer",
+   "part": "Rooms",
    "name": "Music of the world",
    "range": "Button",
    "about": "Opens the room of scales, rhythms and chords from many places."

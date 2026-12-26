@@ -1,76 +1,52 @@
 {
   "modulation-lfo": {
-    "address": "#t1.lines",
+    "address": "#song",
     "do": [
-      "wait:700",
-      "click:editor=Wave",
-      "click:Place",
-      "wait:900",
-      "eval:(()=>{const s=document.querySelector('[data-in=work] select[aria-label=\"In time\"]');s.selectedIndex=[...s.options].findIndex(o=>/^1 bar$/i.test(o.text));s.dispatchEvent(new Event('change',{bubbles:true}))})()",
-      "wait:1500"
+      "wait:600",
+      "click:css=[data-k=\"tr1.lanes\"]",
+      "click:A wave that keeps it moving…",
+      "click:Bright",
+      "wait:600",
+      "click:css=.rh.sub button",
+      "wait:500"
     ],
-    "part": "css=[data-in=work]",
+    "part": [
+      0,
+      56,
+      1200,
+      560
+    ],
     "pad": 0,
     "marks": [
-      "editor=Wave",
-      [
-        312,
-        636
-      ],
-      [
-        312,
-        676
-      ],
-      [
-        424,
-        676
-      ],
-      [
-        318,
-        735
-      ],
-      [
-        550,
-        640
-      ]
+      "css=[data-k=\"tr1.lanes\"]",
+      "css=.rh.sub b",
+      "css=.xrow.wv",
+      "css=.pl-pop"
     ]
   },
   "modulation-routes": {
     "address": "#t1.sound",
     "do": [
       "wait:700",
-      "eval:document.querySelector('[data-in=work] [role=group][aria-label^=\"What moves what\"]').scrollIntoView({inline:'center'})",
+      "click:All settings",
+      "wait:700",
+      "eval:document.querySelector('.dv [role=group][aria-label^=\"What moves what\"]').scrollIntoView({inline:'center'})",
       "wait:400",
-      "click:css=[data-in=work] [role=group][aria-label^=\"What moves what\"] button#2",
+      "click:css=.dv [role=group][aria-label^=\"What moves what\"] button#2",
       "wait:400",
       "click:Filter",
       "wait:400",
       "click:Cutoff",
       "wait:900"
     ],
-    "part": "css=[data-in=work]",
-    "pad": 0,
+    "part": "css=.dv [role=group][aria-label^=\"What moves what\"]",
+    "pad": 8,
     "marks": [
-      [
-        1066,
-        556
-      ],
-      [
-        691,
-        592
-      ],
-      [
-        843,
-        592
-      ],
-      [
-        967,
-        592
-      ],
-      [
-        1106,
-        592
-      ]
+      "css=.dv [role=group][aria-label^=\"What moves what\"] [data-k=addroute]",
+      "css=.dv [role=group][aria-label^=\"What moves what\"] .g-in select",
+      "css=.dv [role=group][aria-label^=\"What moves what\"] .g-in button#1",
+      "css=.dv [role=group][aria-label^=\"What moves what\"] .g-in [role=slider]",
+      "css=.dv [role=group][aria-label^=\"What moves what\"] .g-in button#2"
     ]
   }
 }

@@ -16,7 +16,7 @@ The Library has pictures that are ready to use: patterns, loops, titles, wipes a
 
 To put a picture of the Library in the video:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Pictures**.
 3. Click a group, such as **Patterns**.
 4. Click a picture in the list.
@@ -207,11 +207,11 @@ Drag the point in the pad. The rings follow it. [Picture programs](spl-pictures.
 
 When a cell makes an effect, a picture of the effect stands under the cell. Each box is a part of the program, such as a delay line or a knob, and each line is a signal that goes from one part to the next. The knobs and their values are under it.
 
-In the tab **Effects**, an effect is a box with its controls and a picture of what it does to a test sound. [The effects rack](effects-rack.md#reading-the-picture) explains the pictures.
+In the tab **Devices**, an effect is a box with its controls and a picture of what it does to a test sound. [The effects rack](effects-rack.md#reading-the-picture) explains the pictures.
 
 ### Giving an effect a picture
 
-An effect written in SPL can also say how it should be drawn, with a `picture` line and one to three `handle` lines. The song keeps these lines with the effect. The picture stands beside the knobs of the effect in the tab **Effects**, with a handle that turns two of them. The lines change nothing in the sound.
+An effect written in SPL can also say how it should be drawn, with a `picture` line and one to three `handle` lines. The song keeps these lines with the effect. The picture stands beside the knobs of the effect in the tab **Devices**, with a handle that turns two of them. The lines change nothing in the sound.
 
 The knob of a handle needs a `control` line and cannot be a switch. Each handle has a role of its own.
 

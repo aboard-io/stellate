@@ -86,6 +86,8 @@ function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, o
 }
 /** the tracks whose automation is shown under them. One that has none is asked what is to move */
 const shown = U.lanes ||= new Set();
+/** what moves in a track, by its lines and its waves: its head says so while they are folded away */
+const moving = t => g.moves.lanes(t).map(q => q.name).join(', ');
 function lanesOf(el, t) {
   const has = g.X.under(t, 100).length > 0;
   if (shown.has(t)) shown.delete(t); else shown.add(t);
@@ -128,7 +130,7 @@ function head(t, small) {
   const badge = tr.freeze ? h('em', { class: 'ff-badge' }, W.S88Performance.frozen(tr)) : tr.free && W.S88DawFreeForm ? h('em', { class: 'ff-badge' }, W.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
   return headOf({ at: { 'data-t': t }, id: 'tr' + t, c: color(t), sign: sound.id, title: sound.name, number: t + 1, name, badge, small,
     said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => choose(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
-    moves: key('lanes', `tr${t}.lanes`, icon('curve', 16), msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
+    moves: key('lanes' + (moving(t) ? ' has' : ''), `tr${t}.lanes`, icon('curve', 16), moving(t) ? msg('track-automation-moving', { name, what: moving(t) }) : msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
     keys: [mute(t, name, tr), solo(t, name, tr), !small && armed(t, name, tr)],
     vol: volume('lv' + t, name, [...T, 'level'], tr.level, color(t)), pan: place('pn' + t, name, [...T, 'pan'], tr.pan) });
 }
@@ -303,8 +305,9 @@ function parts(ppb, began, small) {
 // ======================================================================= the clips
 /** one track's clips along the song: each with its name and its notes, and a faint line where its pattern begins again */
 /** from, long: what of the song is in the picture, in px */
-function draw(cv, t, from, long, ppb, rh) {
-  const s = S(), tr = s.tracks[t], c = g.sized(cv, long, rh), end = from + long, col = color(t), spb = g.perBar(tr);
+/** the bars behind a row, the same behind tracks, returns and the master. It gives the picture to draw on */
+function paper(cv, from, long, ppb, rh) {
+  const c = g.sized(cv, long, rh), end = from + long;
   cv.style.left = from + 'px';
   c.translate(-from, 0);
   c.fillStyle = '#e9e7e0';
@@ -317,6 +320,10 @@ function draw(cv, t, from, long, ppb, rh) {
     c.fillStyle = `rgba(28,30,33,${i % (4 * by) === 0 ? .22 : i % by === 0 ? .12 : i % (by / 4) === 0 ? .07 : .04})`;
     c.fillRect(Math.round(i / by * ppb), 0, 1, rh - 1);
   }
+  return c;
+}
+function draw(cv, t, from, long, ppb, rh) {
+  const s = S(), tr = s.tracks[t], c = paper(cv, from, long, ppb, rh), end = from + long, col = color(t), spb = g.perBar(tr);
   if (g.marks.has(t)) return; // (each recording draws itself: ui/daw-marks.js)
   const names = [], alpha = tr.mute ? 0.35 : 1, all = K.clips(s, t), px = ppb / spb;
   all.forEach((q, n) => {
@@ -387,13 +394,21 @@ function arrange(box) {
     quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12),
     !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit'))));
   const right = h('div', { class: 'lane', style: { width: wide + AFTER + 'px' } }, ruler(wide, ppb, began, box));
-  const put = x => { x.head.style.height = x.h + 'px'; left.append(x.head); right.append(x.row); };
+  const put = x => {
+    x.head.style.height = x.h + 'px';
+    left.append(x.head);
+    right.append(x.row);
+    // (the right button on a lane's name opens what its three dots open, or else the list of the lanes)
+    const own = x.head.querySelector('.pl-b:last-child');
+    if (x.head.matches('.rh')) W.S88Hold.rests(x.head, () => (own ? own.click() : g.X.menu(x.head)));
+  };
   g.X.top(wide, ppb).forEach(put);
   // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
-  const pictures = [], seen = { from: 0, to: 0 }, room = box.clientWidth;
+  const pictures = [], papers = [], seen = { from: 0, to: 0 }, room = box.clientWidth;
   const show = at => {
     Object.assign(seen, wide <= room + 2 * BESIDE ? { from: 0, to: wide } : { from: Math.round(clamp(at - BESIDE, 0, wide - room)), to: Math.round(Math.min(wide, at + room + BESIDE)) });
     pictures.forEach((cv, t) => draw(cv, t, seen.from, seen.to - seen.from, ppb, rh));
+    papers.forEach(cv => paper(cv, seen.from, seen.to - seen.from, ppb, rh));
   };
   const scrolled = e => {
     const el = e.currentTarget, at = el.scrollLeft;
@@ -414,7 +429,7 @@ function arrange(box) {
   });
   put({ h: 52, row: h('div', { class: 'xrow', style: { height: '52px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
     'aria-haspopup': 'menu', disabled: s.tracks.length >= A.maxTracks(), onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
-  for (const q of buses(small)) { left.append(q); right.append(h('div', { class: 'track bus', 'data-row': q.dataset.bus })); }
+  for (const q of buses(small)) { const cv = h('canvas', { 'aria-hidden': 'true' }); papers.push(cv); left.append(q); right.append(h('div', { class: 'track bus', 'data-row': q.dataset.bus }, cv)); }
   right.append(h('div', { class: 'head2' }));
   show(U.from * ppb);
   return [h('div', { class: 'surface', 'data-bars': '', onscroll: scrolled },

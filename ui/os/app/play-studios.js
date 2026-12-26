@@ -758,7 +758,7 @@ C.defs('studios', [
       const scenes = O.clone(c.s.scenes || []);
       const sections = O.clone(c.s.sections || []);
       for (let k = 0; k < 4; ++k) {
-        const name = PS.story.cards[k].title.slice(0, 10);
+        const name = PS.story.cards[k].title.slice(0, 24);
         if (scenes[k]) scenes[k].name = name;
         else if (scenes[0]) scenes.push(Object.assign(O.clone(scenes[0]), { id: 's' + (scenes.length + 1), name }));
         const sc = scenes[Math.min(k, Math.max(0, scenes.length - 1))];

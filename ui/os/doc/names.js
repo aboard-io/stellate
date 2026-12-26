@@ -105,9 +105,11 @@ N.generic = name => /^(SCENE \d+|PART [A-Z]|[A-Z])$/.test(String(name || '').tri
 // and the mark of one with pads of its own (VERSE *) are not in the copy's name
 N.copyName = (song, name) => {
   const used = new Set((song.scenes || []).map(sc => sc.name)), own = String(name || 'SCENE').replace(/(\/\d+| \*)+$/, ''), at = +(/ (\d+)$/.exec(own) || [0, 1])[1];
-  const base = own.replace(/ \d+$/, '').slice(0, 13).trim() || 'SCENE';
-  let i = at + 1; while (used.has(base + ' ' + i)) ++i;
-  return (base + ' ' + i).slice(0, 16);
+  const base = own.replace(/ \d+$/, '').trim() || 'SCENE';
+  // (24 letters is the most a name may have: the words give way, never the number)
+  const numbered = (/** @type {number} */ i) => { const end = ' ' + i; return base.slice(0, 24 - end.length).trimEnd() + end; };
+  let i = at + 1; while (used.has(numbered(i))) ++i;
+  return numbered(i);
 };
 
 root.S88Names = N;

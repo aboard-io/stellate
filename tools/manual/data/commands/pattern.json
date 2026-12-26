@@ -178,7 +178,6 @@
    },
    "needs": "clips that `cell.copyAll` kept",
    "changes": "the patterns of the tracks, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own",
-   "example": "cell.pasteAll t=5 at=4",
    "see": [
     "cell.copyAll",
     "cell.paste"

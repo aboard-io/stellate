@@ -25,7 +25,8 @@ function main(cards) {
 }
 function instrument(t) {
   const tr = S().tracks[t], sound = SI.of(tr), all = g.soundCards().filter(q => q.id && !ELSEWHERE.test(q.id));
-  if (tr.mode === 4) return g.soundCards();
+  // (a recording first, and the way to a room after it)
+  if (tr.mode === 4) return g.soundCards().sort((a, b) => (a.id === 'doors') - (b.id === 'doors'));
   const title = tr.mode === 3 ? nice(tr.name) : tr.patch.name === 'INIT' ? msg('daw-plain-sound') : nice(W.S88Hosts?.at(S(), t)?.name || tr.patch.name || tr.name), wide = !!U.wide;
   const small = innerWidth <= 820, acts = [!small && button('sound', msg('dev-replace'), () => U.toSounds(), { title: msg('dev-replace-instrument') }),
     button('all', msg('dev-all'), () => { U.wide = !wide; paint(); }, { 'aria-expanded': String(wide), 'aria-label': msg('dev-all-of', { name: title }) }),

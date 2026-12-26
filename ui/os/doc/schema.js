@@ -212,7 +212,7 @@ function build(M) {
   S.source = obj({ len: int(1, 1e6, 16), notes: arr(long(S.note, { s: int(0, 1e6, 0) }), 0, 65536), mangles: arr(S.mangle, 0, 16), lanes: arr(long(S.lane, { vals: arr(int(-1, 127, -1), 0, 1e6) }), 0, 32),
     subs: arr(S.sub, 0, 8), padSteps: arr(int(0, 256, 0), 0, 16), hand: arr(obj({ at: far, notes: arr({ ...S.note, req: ['n'] }, 0, 4096), lanes: obj({}, { open: true }) }, { req: ['at'] }), 0, 65536) }, { req: ['len', 'notes'] });
   // made: a clip that came from another track put it here (cells.js)
-  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256), made: bit(0), id: int(1, 1e9, 1), spare: bit(0), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js)
+  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(24, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256), made: bit(0), id: int(1, 1e9, 1), spare: bit(0), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js)
   { const f = S.pattern.fields, own = /** @type {Record<string, SchemaNode>} */ ({}); for (const k of ['notes', 'mangles', 'lanes', 'subs', 'padSteps', 'spans', 'srcs']) own[k] = f[k]; f.units = obj({}, { open: true, each: obj(own) }); } // (the beats of the machines in the track's rack, by id: os/core/rack-tracks.js)
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
@@ -294,7 +294,7 @@ function build(M) {
     voicing: arr(int(-48, 48, 0), 0, 8), addBass: bit(0), pedal: nul(obj({ note: str(3, 'C'), span: int(1, 512, 1) }, { req: ['note', 'span'] })) }, { req: ['q', 'beats'] });
   // home: the chord its scenes' patterns are written against (kept when the chords are edited; none: the first chord)
   S.prog = obj({ id: str(16, 'p1'), name: str(24, 'CHORDS'), chords: arr(S.chord, 0, 512), home: nul(S.chord) }, { req: ['id', 'chords'] });
-  S.scene = obj({ picture: nul(any(null)), id: str(16, 's1'), name: str(16, 'SCENE'), pats: arr(int(-1, 63, 0), 0, maxT), padMute: arr(int(0, 0xFFFF, 0), 0, maxT), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, ''),
+  S.scene = obj({ picture: nul(any(null)), id: str(16, 's1'), name: str(24, 'SCENE'), pats: arr(int(-1, 63, 0), 0, maxT), padMute: arr(int(0, 0xFFFF, 0), 0, maxT), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, ''),
     made: str(16, '') }, { req: ['id', 'pats'] }); // (made: a copy that a clip put in one part made, of this scene; 'rest': of a part put after the end. cells.js)
   // pc: a sound change per track at the section's start (-1 none; 0 the track's own sound; k its sound k)
   // a section's TRANSITION (the transition track): the DSP-88 TRANSITION run over its last bars into the next
@@ -765,7 +765,7 @@ function build(M) {
         const p = jint(pj, -1);
         return off ? -1 : p < 0 || p >= nPats(t) ? 0 : p;
       });
-      const x = /** @type {Record<string, any>} */ ({ id: 's' + (scenes.length + 1), name: jstr(sc.name, '').slice(0, 16), color: jstr(sc.color, 't' + (scenes.length % 8)), pats });
+      const x = /** @type {Record<string, any>} */ ({ id: 's' + (scenes.length + 1), name: jstr(sc.name, '').slice(0, 24), color: jstr(sc.color, 't' + (scenes.length % 8)), pats });
       const pid = progFor(0); if (pid) x.prog = pid;
       scenes.push(x); scenePats.push(pats); sceneProg.push(pid);
     }

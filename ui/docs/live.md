@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The editor **Perform** holds the tools for it. To open it, click **Perform** under **Whole song** in the list of places.
+Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The editor **Perform** holds the tools for it. To open it, click the name of the song in the bar, and choose **Perform**.
 
 ## Purpose
 
@@ -37,7 +37,7 @@ The first box of **Perform** has twelve moves. A move works while you hold it, a
 
 To play a move:
 
-1. Click **Perform** under **Whole song** in the list of places.
+1. Click the name of the song in the bar, and choose **Perform**.
 2. Choose **Everything** or one track beside **What they move**.
 3. Press the play button in the bar.
 4. Hold **Filter drop**.
@@ -57,7 +57,7 @@ A loop is one round button. It always does the next thing: it records, plays or 
 
 To record a loop with two layers:
 
-1. Click **Perform** under **Whole song** in the list of places.
+1. Click the name of the song in the bar, and choose **Perform**.
 2. Choose the track, or **Microphone**, in the menu **Record** of the box **Loops**.
 3. Choose **2 bars** in the menu **For**.
 4. Press the play button in the bar.

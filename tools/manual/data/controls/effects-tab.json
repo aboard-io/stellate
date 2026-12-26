@@ -23,7 +23,7 @@
   },
   {
    "part": "The order",
-   "name": "Add an effect",
+   "name": "Add effect",
    "range": "Menu",
    "about": "Puts an effect at the end of the chain. [Effects](ref/ref-effects.md) lists them."
   },

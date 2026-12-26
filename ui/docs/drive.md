@@ -14,8 +14,8 @@ Drive also evens out the loudness, because it holds back the loudest parts. To t
 
 To warm a sound with Drive:
 
-1. Click the name of the track, and open the tab **Effects**.
-2. Click **Add an effect**, and choose **Drive**.
+1. Click the name of the track, and open the tab **Devices**.
+2. Click **Add effect**, and choose **Drive**.
 3. Click the picture on the small box of Drive to open it.
 4. Click **Preset**, and choose the nearest job, such as **Warm a voice**.
 5. Drag the round handle in the middle of the curve to the left for more, or to the right for less.

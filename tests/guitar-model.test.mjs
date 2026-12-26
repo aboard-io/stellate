@@ -237,7 +237,9 @@ for (const preset of ['Nylon guitar, model', 'Steel guitar, model', 'Electric gu
 
 // 8. The cost of a voice, against the piano's (the wasm, this machine; reported: a busy machine reads high)
 {
-  const cost = async (preset, key) => {
+  // (the least of three: what else the machine does only ever adds)
+  const cost = async (preset, key) => Math.min(await once(preset, key), await once(preset, key), await once(preset, key));
+  const once = async (preset, key) => {
     const t0 = process.hrtime.bigint();
     await play({ preset, notes: [{ t: 0, key, vel: 80, off: 9.5 }], secs: 10 });
     const t1 = process.hrtime.bigint();

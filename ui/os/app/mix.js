@@ -538,16 +538,25 @@ const goodOps = (s, ops) => {
   }
   return out;
 };
+const askEngine = async (/** @type {any} */ opts) => { const r = M.smartMix ? await M.smartMix(opts) : null; return typeof r === 'string' ? JSON.parse(r) : r; };
+const askEq = () => askEngine({ profile: A.smartOpts(M.song).profile, levels: 0, inserts: 0, eq: 1 });
+// (a song with a console is brought to its console's loudness and places, as it was when it was new. Its tone and its tools
+// are the console's, which goes on what has come since; and with nothing to listen with, the console's own levels are the best there are)
+const askMix = async (/** @type {boolean} */ inserts) => {
+  const lean = A.smartOpts(M.song), aim = await A.consoleAim();
+  if (!aim) return askEngine({ ...lean, listen: 1, ...(inserts ? {} : { inserts: 0 }) });
+  const first = M.song.tracks.some((/** @type {any} */ t) => !t.mixWas && !t.mute) ? await A.consoleAgain() : [], song = O.applyAll(JSON.parse(JSON.stringify(M.song)), first);
+  const r = await askEngine({ ...lean, ...aim, ...(A.reference?.target == null ? {} : { target: A.reference.target }), song: JSON.stringify(song), listen: 1 });
+  return r && Array.isArray(r.ops) ? { ...r, ops: first.concat(r.report?.heard ? r.ops : []) } : r;
+};
 const trackNames = (/** @type {Song} */ s) => s.tracks.map(t => t.name).join('\n');
 C.defs('mix', [
   // (eq: the EQ alone, from the notes, without listening. inserts false: no effect is put on a track)
   { id: 'mix.smart', args: { eq: 'bool?', inserts: 'bool?' }, whyNot: 'SMART MIX is working', label: (c, a) => a.eq ? 'EQ EVERY TRACK' : 'SMART MIX', short: 'SMART MIX', icon: 'smartmix', when: () => !U.mix.busy, tip: (c, a) => a.eq ? 'Set each track\'s EQ from what it plays' : 'Listen to the song, then set each track\'s level, EQ and dynamics', gen: () => ({}),
     run: (c, a) => { U.mix.busy = 1; if (!a.eq) Host.say('Listening…');
-      const lean = A.smartOpts(M.song), was = trackNames(M.song), opts = a.eq ? { profile: lean.profile, levels: 0, inserts: 0, eq: 1 } : Object.assign({}, lean, { listen: 1 }, a.inserts === false ? { inserts: 0 } : {});
-      const ask = M.smartMix ? Promise.resolve(M.smartMix(opts)).catch(() => null) : Promise.resolve(null);
-      return ask.then(r => {
+      const was = trackNames(M.song), ask = a.eq ? askEq() : askMix(a.inserts !== false);
+      return ask.catch(() => null).then(r => {
         U.mix.busy = 0;
-        if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { r = null; } }
         // (the song may have been worked on while it listened: what it says goes on the song as it is now)
         if (trackNames(M.song) !== was) { U.mix.smart = null; Host.say('The tracks changed while it listened. Do it again'); return null; }
         const res = r && Array.isArray(r.ops) ? r : a.eq ? { ops: [], report: null } : A.smartMixStub(M.song), ops = goodOps(M.song, res.ops);
