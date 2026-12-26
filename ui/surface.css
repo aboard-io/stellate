@@ -101,6 +101,8 @@ body { background: #f4f3ee }
 .finder .way i { color: var(--pl-soft); font-style: normal }
 .finder .way b { padding: 0 6px; overflow-wrap: anywhere }
 .finder .space { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) }
+.finder .swap { flex: none; margin: 0; padding: 0 12px 6px; font-size: .875rem; line-height: 1.35 } .finder .row.rested { background: var(--pl-ink); color: #fff }
+.finder .row { -webkit-touch-callout: none; user-select: none }
 .finder .said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%) }
 /* (what a search finds lies where the columns are) */
 .finder .atlas-browser { grid-area: 1 / 1 }

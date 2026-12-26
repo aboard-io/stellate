@@ -50,8 +50,7 @@ To give a drum track another kit:
 2. Press **Replace**.
    The Library opens at the kits. The kind of each kit stands beside its name.
 3. Click a kit, for example **Electro kit**.
-   It plays.
-4. Click **Use on**, which has the name of the track after it.
+   To hear a kit first, hold the button of the mouse, or your finger, on its name.
    The pads get the names of the new drums. The pattern stays as it was.
 
 The next cells play one bar on the kit that you choose. Click a square of the grid to add or remove a hit.

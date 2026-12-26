@@ -97,10 +97,9 @@ To choose another sound for the bass:
    The Library opens at the left, at the sounds.
 3. Click the field **Search sounds, effects, songs**, and type `fat saw`.
 4. Click **Fat saw bass**.
-   The sound plays, and what you can do with it appears under the list.
-5. Click **Use on**, which has the name of the track after it.
    The track takes the sound and its name.
-6. Press B to hide the browser, when you want more room for the song.
+   To hear a sound before you use it, hold the button of the mouse, or your finger, on its name.
+5. Press B to hide the browser, when you want more room for the song.
 
 ## Writing chords
 

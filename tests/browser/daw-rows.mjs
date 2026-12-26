@@ -71,7 +71,7 @@ try {
   const T = await ev(() => window.S88.song.tracks.findIndex((q, i) => q.mode < 3 && !document.querySelector(`[data-k="tr${i}.lanes"]`).matches('.has')));
   assert.ok(T >= 0); const under = () => p.locator('.rh.sub b').allTextContents(), had = await under(), curve = () => k(`tr${T}.lanes`).getAttribute('aria-label'), plain = await curve();
   await k(`tr${T}.menu`).click(); await item('Change over the song…'); await item('Drive'); await settle(); assert.deepEqual(await under(), [...had, 'Drive']);
-  await k(`tr${T}.addlane`).click(); await item('A wave that keeps it moving…'); await item('Pitch'); await settle(); assert.deepEqual(await under(), [...had, 'Drive', 'Pitch']);
+  await k(`tr${T}.addlane`).click(); await item('Add an LFO…'); await item('Pitch'); await settle(); assert.deepEqual(await under(), [...had, 'Drive', 'Pitch']);
   assert.equal(await curve(), plain + ': Drive, Pitch');
   await p.keyboard.press('ControlOrMeta+z'); await settle(); await p.keyboard.press('ControlOrMeta+z'); await settle(); assert.deepEqual(await under(), had); assert.equal(await curve(), plain);
   await p.setViewportSize({ width: 390, height: 844 }); await settle(); assert.equal(await ev(() => document.documentElement.scrollWidth), 390);

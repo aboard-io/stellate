@@ -15,7 +15,7 @@ let tutorial = {
     },
     {
       goal: "Choose the drums",
-      ask: "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Room kit, model. Choose it and press Use on Drums.",
+      ask: "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Room kit, model. Press it to put it on Drums.",
       at: "sound 1", focus: ["tab:devices", "sound", "pick:Room kit, model"],
       check: {track: 1, sound: "Room kit, model"},
       recap: "Each row models a different drum or cymbal. The kick carries the low pulse.",
@@ -50,7 +50,7 @@ let tutorial = {
     },
     {
       goal: "Choose the guitar",
-      ask: "Press Show me to open the devices of Keys. Press Replace and search for Electric guitar, model. Choose it and press Use on Keys.",
+      ask: "Press Show me to open the devices of Keys. Press Replace and search for Electric guitar, model. Press it to put it on Keys.",
       at: "sound 3", focus: ["tab:devices", "sound", "pick:Electric guitar, model"],
       check: {track: 3, sound: "Electric guitar, model"},
       recap: "Listen to the attack of the pick. Short strums leave space for the snare.",
@@ -64,7 +64,7 @@ let tutorial = {
     },
     {
       goal: "Choose the bass",
-      ask: "Press Show me to open the devices of Bass. Press Replace and search for Picked bass, model. Choose it and press Use on Bass.",
+      ask: "Press Show me to open the devices of Bass. Press Replace and search for Picked bass, model. Press it to put it on Bass.",
       at: "sound 2", focus: ["tab:devices", "sound", "pick:Picked bass, model"],
       check: {track: 2, sound: "Picked bass, model"},
       recap: "The bass joins the kick below and the guitar above.",

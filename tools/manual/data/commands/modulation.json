@@ -30,7 +30,7 @@
     "lfo.sync",
     "lfo.rate",
     "lfo.step",
-    "modulation#a-wave-that-repeats"
+    "modulation#an-lfo-in-a-script"
    ]
   },
   "lfo.table": {

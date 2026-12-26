@@ -35,10 +35,12 @@ function instrument(t) {
     dots('instrument.menu', title, el => menu(el, W.S88DawVoice.items(g, t, el), { label: title }))];
   const own = { acts, actsW: small ? 130 : 190, icon: sound.id, name: title };
   const drum = tr.mode === 3, rack = all[0]?.most === 8, model = !drum && Z.instrument(t)[0], cube = all.find(q => q.id === 'cube'), sings = all.filter(q => /^lyrics/.test(q.id) && q.first);
+  // (the LFOs are always beside the sound that they move)
+  const lfos = all.find(q => q.id === 'lfos' + t);
   // (a kit's first card is its pads, and a rack's its own controls)
   if (drum || rack) {
     const first = { ...all[0], ...own, title: null };
-    return wide ? [first, ...all.slice(1)] : [first, ...sings, ...drum ? [all.find(q => q.id === 'pad' + t), g.padEffect(t, U.pad)] : []];
+    return wide ? [first, ...all.slice(1)] : [first, ...sings, ...drum ? [all.find(q => q.id === 'pad' + t), lfos, g.padEffect(t, U.pad)] : [lfos]];
   }
   // (a singer's picture is the words that are sung)
   const words = !model && !cube && !wide && sings[0], sung = () => h('div', { class: 'dvsung' }, h('h4', null, words.name), words.sections[0].body());
@@ -46,7 +48,7 @@ function instrument(t) {
   const card = { ...own, id: 'device' + t, most: 9, cls: 'inst', sections: [{ body: face, fits: !model && !cube, w: model ? [3, 4, 6] : cube || words ? [3, 3, 4] : [1, 1, 1], list: wide ? [] : main(all) }] };
   // (its microphones are part of it: while they are up, they stand next to it)
   const mics = all.filter(q => q.id === 'mics');
-  return [card, ...mics, ...(wide ? all.filter(q => q !== cube && q.id !== 'instrument' && q.id !== 'mics') : sings.filter(q => q !== words))];
+  return [card, ...mics, ...(wide ? [] : [lfos]), ...(wide ? all.filter(q => q !== cube && q.id !== 'instrument' && q.id !== 'mics') : sings.filter(q => q !== words))];
 }
 
 // ======================================================================= the effects
@@ -60,17 +62,10 @@ function plus(at, slot, full) {
       paint();
     }) }, icon('plus', 18))) };
 }
-/** what an effect's … has */
-function effectMenu(el, at, list, i) {
-  const { x, slot } = list[i], on = x.on !== 0, move = d => act('insert.move', { ...at, slot, to: list[i + d].slot });
-  menu(el, [{ label: on ? msg('mixer-turn-off') : msg('mixer-turn-on'), go: () => act('insert.bypass', { ...at, slot }) },
-    { label: msg('dev-earlier'), off: !i, go: () => move(-1) }, { label: msg('dev-later'), off: i === list.length - 1, go: () => move(1) },
-    '-', { label: msg('app-remove'), bad: true, go: () => act('insert.remove', { ...at, slot }) }].filter(Boolean), { label: g.fxName(x) });
-}
 function effects(at, inserts) {
   const list = (inserts || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x)), full = list.length >= M.MAX_INSERTS;
   return list.flatMap((q, i) => {
-    const card = g.fxCard({ ...at, slot: q.slot }, q.x, el => effectMenu(el, at, list, i));
+    const card = g.fxCard({ ...at, slot: q.slot }, q.x, { first: !i, last: i === list.length - 1, by: d => act('insert.move', { ...at, slot: q.slot, to: list[i + d].slot }) });
     card.moves = { list, i };
     return [plus(at, q.slot, full), card];
   }).concat(plus(at, null, full));

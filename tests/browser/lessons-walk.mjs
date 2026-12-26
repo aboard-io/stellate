@@ -138,9 +138,8 @@ function beginner() {
     await page.keyboard.type(find);
     await rest(700); // (the list is drawn again as it finds)
     const it = page.locator('.finder .row:visible').filter({ has: page.getByText(name, { exact: true }) }).first();
-    await open(name, it);
-    await ringed('.finder [data-k=use]');
-    await press('Use on ' + on, k('use'));
+    assert.ok(says.includes('put it on ' + on), says);
+    await open(name, it); // (one press puts it there)
   };
   const shorter = async () => {
     assert.match(says, /right end to the left until it says 2 bars/);

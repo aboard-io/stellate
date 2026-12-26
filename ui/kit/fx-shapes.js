@@ -437,6 +437,30 @@ function gridHz(box, X, small) {
   }
   return out;
 }
+/** WHAT IS HEARD, AS AN EYE CAN FOLLOW IT: short notes would make a spectrum jump up and vanish many times a second. It rises over a few
+ *  frames and sinks slowly, and when nothing comes any more it goes on sinking until it is gone. low: where there is nothing */
+const RISE = 70, FALL = 420;
+function followed(low = -96) {
+  let to = null, now = null, at = 0, came = -1e9;
+  return {
+    hear(list) { to = Array.from(list); came = performance.now(); if (now?.length !== to.length) now = to.map(() => low); },
+    /** where it stands at this moment, or null when there is nothing to see */
+    see() {
+      if (!now) return null;
+      const time = performance.now(), dt = Math.min(100, Math.max(0, time - at)), ended = time - came > 200; at = time;
+      const up = 1 - Math.exp(-dt / RISE), down = 1 - Math.exp(-dt / FALL);
+      let seen = false;
+      now = now.map((v, i) => {
+        const goal = ended ? low : Math.max(low, to[i]), next = v + (goal - v) * (goal > v ? up : down);
+        if (next > low + 3) seen = true;
+        return next;
+      });
+      if (ended && !seen) now = to = null;
+      return now;
+    },
+    end() { now = to = null; }
+  };
+}
 /** a spectrum from the engine (96 bands from 20 Hz to 20 kHz) as points */
 const bands = (list, X, Y) => Array.from(list, (v, i) => [X(LOWHZ * Math.pow(1000, (i + 0.5) / list.length)), Y(v)]);
 const under = (pts, y) => (pts.length ? line(pts) + `L${f1(pts[pts.length - 1][0])} ${f1(y)}L${f1(pts[0][0])} ${f1(y)}Z` : 'M0 0');
@@ -507,15 +531,15 @@ function curvePart(face, lay) {
 // ---- what it adds over one low note, or over the sound as it plays
 function harmonicsPart(face, lay) {
   const handles = partHandles(lay), LOW = -72;
-  let X = x => x, came = null, gave = null, wide = 1;
+  let X = x => x, wide = 1;
+  const cameNow = followed(), gaveNow = followed();
   for (const n of handles) n.drag = (dx, dy, v) => { const q = face.sheet.params[n.k]; return knobAt(q, clamp(real(q, v) * Math.pow(1000, dx / wide), q.low, q.high)); };
   function hear(kind, got) {
     if (kind !== 'spectrum') return;
-    const ease = (was, now) => (was ? was.map((v, i) => (now[i] > v ? now[i] : v + (now[i] - v) * 0.25)) : Array.from(now));
-    came = ease(came, got.in); gave = ease(gave, got.out);
+    cameNow.hear(got.in); gaveNow.hear(got.out);
   }
   function look(box, word, track) {
-    const out = [], spots = {}, live = (word === 'live' || word === 'test') && gave && gave.some(v => v > -66), small = face.small;
+    const came = cameNow.see(), gave = gaveNow.see(), out = [], spots = {}, live = (word === 'live' || word === 'test') && gave && gave.some(v => v > -66), small = face.small;
     X = alongHz(box); wide = box.w; const Y = v => box.y + clamp(v / LOW, 0, 1) * box.h, foot = box.y + box.h;
     const d = live ? null : face.probe('harmonics', face.p()) || track.see(face.unit({ view: 'harmonics' }));
     out.push(...gridHz(box, X, small), draw('path', { class: 'fs-floor', d: `M${box.x} ${f1(foot)}H${f1(box.x + box.w)}` }));
@@ -556,20 +580,21 @@ function filterPart(face, lay) {
   const handles = partHandles(lay), by = byId(face), C = by('CUTOFF'), E = by('EMPHASIS'), O = by('CONTOUR'), TOP = 24, LOW = -48;
   const val = (q, more) => (q ? real(q, more?.[q.k] ?? face.p()[q.k] ?? q.def) : 0);
   const make = more => { const cut = val(C, more), open = Math.min(32000, cut * Math.pow(2, val(O, more))); return { cut, open, loop: ladderLoop(val(E, more)) }; };
-  let X = x => x, Y = y => y, heard = null;
+  let X = x => x, Y = y => y;
+  const coming = followed();
   const peak = more => { const d = make(more); return ladder(d.cut, d.cut, d.loop); }; // (right at the cutoff, on the curve)
   for (const n of handles) n.drag = (dx, dy, v) => (n.k === C.k ? chase(q => X(make({ [n.k]: q }).cut), v, dx)
     : n.k === O?.k ? chase(q => X(make({ [n.k]: q }).open), v, dx) : chase(q => Y(peak({ [n.k]: q })), v, dy));
-  function hear(kind, got) { if (kind === 'spectrum') heard = heard ? heard.map((v, i) => (got.in[i] > v ? got.in[i] : v + (got.in[i] - v) * 0.25)) : Array.from(got.in); }
+  function hear(kind, got) { if (kind === 'spectrum') coming.hear(got.in); }
   function look(box, word) {
-    const out = [], spots = {}, small = face.small, d = make(), foot = box.y + box.h, N = 160;
+    const heard = coming.see(), out = [], spots = {}, small = face.small, d = make(), foot = box.y + box.h, N = 160;
     X = alongHz(box); Y = v => box.y + clamp((TOP - v) / (TOP - LOW), 0, 1) * box.h;
     out.push(...gridHz(box, X, small));
     if (!small) for (const v of [12, 0, -12, -24, -36]) out.push(draw('path', { class: 'fs-grid', d: `M${box.x} ${f1(Y(v))}H${f1(box.x + box.w)}` }), words(box.x - 7, Y(v) + 4, v > 0 ? '+' + v : v ? '−' + -v : '0 dB', 'text-anchor="end"'));
     out.push(draw('path', { class: 'fs-floor', d: `M${box.x} ${f1(foot)}H${f1(box.x + box.w)}` }));
     const hz = Array.from({ length: N }, (_, i) => LOWHZ * Math.pow(1000, i / (N - 1))).concat(d.cut * 0.97, d.open * 0.97).filter(f => f <= HIGHHZ).sort((a, b) => a - b);
     const shape = (cut, loop) => hz.map(f => [X(f), Y(ladder(f, cut, loop))]);
-    if (word && heard) out.push(draw('path', { class: 'fs-came', d: under(bands(heard, X, v => box.y + clamp(v / -84, 0, 1) * box.h), foot) }));
+    if (heard) out.push(draw('path', { class: 'fs-came', d: under(bands(heard, X, v => box.y + clamp(v / -84, 0, 1) * box.h), foot) }));
     const shut = shape(d.cut, d.loop);
     if (d.open > d.cut * 1.02) { const wide = shape(d.open, d.loop); out.push(draw('path', { class: 'fs-does', d: line(shut) + line(wide.slice().reverse()).replace('M', 'L') + 'Z' }), draw('path', { class: 'fs-rule', d: line(wide) })); }
     if (!small) for (const n of handles) {
@@ -935,12 +960,14 @@ function surgicalShape(face) {
   let spectrum, other, release, source = -1, drag, last, held;
   let lastRow, rowTime;
   let frozen, peaks, cleared, newFrame = false;
+  const cameNow = followed(), gaveNow = followed(), otherNow = followed();
   // Tap buffers are reused. A frozen frame and a peak trace must own their samples.
   function hear(kind, data) {
     if (kind !== 'spectrum') return;
     spectrum = data;
     newFrame = true;
-    if (!frozen) specDirty = true;
+    cameNow.hear(data.in);
+    gaveNow.hear(data.out);
   }
   let fresh = -Infinity, retry = 0, specDirty = true, specKey = '', specHtml = '';
   const grips = [], { h } = root.S88Plain;
@@ -953,6 +980,7 @@ function surgicalShape(face) {
     release?.();
     source = -1;
     release = spectrum = other = frozen = peaks = null;
+    for (const q of [cameNow, gaveNow, otherNow]) q.end();
     newFrame = false;
     specDirty = true;
     stop();
@@ -964,6 +992,7 @@ function surgicalShape(face) {
     retry = performance.now() + 1000;
     source = t;
     release = other = null;
+    otherNow.end();
     specDirty = true;
     if (t < 0) return;
     try {
@@ -971,7 +1000,7 @@ function surgicalShape(face) {
         if (source !== t) return;
         other = d.live && d.out?.length ? d.out : null;
         fresh = performance.now();
-        specDirty = true;
+        if (other) otherNow.hear(other);
       }, { hz: 30 });
     } catch { other = null; }
   };
@@ -1088,7 +1117,9 @@ function surgicalShape(face) {
     const dynamic = !small && range && p[80 + selected] < 50;
     if (!small) {
       overlay(word ? face.other() : -1);
-      if (other && performance.now() - fresh >= 200) { other = null; specDirty = true; }
+      if (other && performance.now() - fresh >= 200) other = null;
+      const sinks = { in: cameNow.see(), out: gaveNow.see() }, beside = otherNow.see();
+      if (!frozen && (sinks.in || beside)) specDirty = true;
       const freeze = p[89] >= 50, hold = p[90] >= 50;
       const clear = face.cleared?.();
       if (!hold || cleared !== clear) {
@@ -1104,13 +1135,13 @@ function surgicalShape(face) {
           else for (let i = 0; i < bins.length; ++i) peaks[i] = Math.max(peaks[i], bins[i]);
         }
         if (freeze) {
-          frozen = { in: spectrum.in.slice(), out: spectrum.out.slice(), other: other?.slice(), source };
+          frozen = { in: sinks.in?.slice() || spectrum.in.slice(), out: sinks.out?.slice() || spectrum.out.slice(), other: beside?.slice(), source };
           specDirty = true;
         }
       }
       newFrame = false;
-      const frame = frozen || (word && spectrum);
-      const overlap = frozen ? (source === frozen.source && frozen.other) : other;
+      const frame = frozen || (sinks.in && sinks.out && sinks);
+      const overlap = frozen ? (source === frozen.source && frozen.other) : beside;
       const sk = `${w}|${ht}|${!!frame}|${!!overlap}|${!!peaks}|${!!dynamic}`;
       if (specDirty || sk !== specKey) {
         specDirty = false;

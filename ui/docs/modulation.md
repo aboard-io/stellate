@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Modulation makes one part of a sound move another: a slow wave that opens a filter, or a hard key press that makes a note brighter. A route joins a source to a destination, with an amount from −100 to 100%.
+Modulation makes one part of a sound move another: an LFO that opens a filter, or a hard key press that makes a note brighter. A route joins a source to a destination, with an amount from −100 to 100%.
 
 ## Purpose
 
@@ -16,7 +16,7 @@ Table: The kinds of source
 
 | Source | Movement |
 | --- | --- |
-| **Wave 1** to **Wave 4** | Repeats a slow wave. A wave is also called a low-frequency oscillator, or LFO. |
+| **LFO 1** to **LFO 4** | Repeats a slow wave. LFO stands for low-frequency oscillator. |
 | Envelope | Runs once for each note. |
 | **How hard**, **Which key**, **Pressure**, **Finger slide**, **Pitch bend**, **Mod wheel** | Follows how a note is played. |
 | **Chance** | Gives a new value to each note. |
@@ -26,29 +26,43 @@ A destination is a control of the sound or the mix. A sound has up to 32 routes,
 
 [The sources](ref/ref-sources.md) and [the destinations](ref/ref-destinations.md) have a page each.
 
-## The waves of a track
+## The LFOs of a sound
 
-The curve in the head of a track shows its waves. They stand under the track on the bars of the song, and the three dots of each open its controls.
+Every sound has four LFOs. They stand beside it in the tab **Devices**, in the box **LFOs**. Each line shows the shape of one LFO and what it moves. On a drum track, each pad has four of its own.
 
-![A wave on the brightness of a sound: 1 shows what moves the track, 2 what the wave moves, 3 the wave on the bars, 4 its shape, its length in time with the song and its amount](img/modulation-lfo.png)
+To make an LFO move a control:
+
+1. Click the name of the track, and then the tab **Devices**.
+2. Click an LFO in the box **LFOs**.
+3. Choose its shape, and its length under **In time**. **Free** gives it a speed of its own.
+4. Click **LFO 1 moves…**, which has the number of the LFO, and choose a control.
+   The control appears under the LFO, with how far it moves. The cross beside it lets it go.
+
+You can also start at the control. Click it with the right button of the mouse, or hold your finger on it, and choose an LFO under **Moved by**.
+
+## LFOs along the song
+
+The curve in the head of a track shows its LFOs. They stand under the track on the bars of the song, and the three dots of each open its controls.
+
+![An LFO on the brightness of a sound: 1 shows what moves the track, 2 what the LFO moves, 3 its wave on the bars, 4 its shape, its length in time with the song and its amount](img/modulation-lfo.png)
 
 To make a filter open and close once in each bar:
 
 1. Click the name of the track.
 2. Click the curve in the head of the track, or press A.
-3. Choose **A wave that keeps it moving…**.
-   When the track has a line or a wave already, this is in the menu of **Add automation** under it.
+3. Choose **Add an LFO…**.
+   When the track has a line or an LFO already, this is in the menu of **Add automation** under it.
 4. Choose **Bright**.
-   A wave appears under the track.
-5. Click the three dots of the wave, and choose 1 bar under **In time**.
-   The wave now takes one bar.
-6. Drag **Amount** to set the size of the wave.
+   The LFO appears under the track.
+5. Click the three dots of the LFO, and choose 1 bar under **In time**.
+   The LFO now takes one bar.
+6. Drag **Amount** to set how far it moves the filter.
 7. Press the play button.
-   The filter opens and closes with the wave.
+   The filter opens and closes with the LFO.
 
-The three dots of the wave open its other controls. They set where in the wave a note starts, a delay before it comes in, and what else moves it. **Remove** is there too.
+The three dots of the LFO open its other controls. They set where in its wave a note starts, a delay before it comes in, and what else moves it. **Remove** is there too.
 
-> **Tip:** For vibrato, put a wave on **Pitch**, leave **In time** at **Free**, and keep the amount small.
+> **Tip:** For vibrato, put an LFO on **Pitch**, leave **In time** at **Free**, and keep the amount small.
 
 [The shapes and rates](ref/ref-lfo.md) lists every shape and every length.
 
@@ -65,7 +79,7 @@ To make loud notes brighter:
 3. Press **Add**.
    A menu shows the parts of the sound.
 4. Choose **Cutoff** under **Filter**.
-   A route appears, with **Wave 1** as its source.
+   A route appears, with **LFO 1** as its source.
 5. Choose **How hard** in the first menu of the route.
 6. Drag the control at the end of the route to 60.
    Loud notes now open the filter further than soft ones.
@@ -111,7 +125,7 @@ patch.value key="res" value=35
 phrase.put t=2 bar=1 bars=2 text="[c3,g3,eb4]@16 | [ab2,eb3,c4]@16"
 ```
 
-### A wave that repeats
+### An LFO in a script
 
 [`mod.wire`](ref/cmd-modulation.md#mod-wire) makes a route. Choose a shape, a length and an amount, and listen to the filter. SAMPLE & HOLD jumps to a new value at each cycle, and SMOOTH RANDOM moves between values.
 
@@ -278,8 +292,8 @@ Table: Commands for modulation
 ## Notes
 
 - A setting keeps its own value while a route moves the sound. A blue line on its top edge shows how far the route takes it.
-- On a drum track, each pad has waves and routes of its own.
-- In SPL the waves are `LFO 1` to `LFO 4`, **How hard** is `VELOCITY`, and **Chance** is `RANDOM`.
+- On a drum track, each pad has LFOs and routes of its own.
+- In SPL, **How hard** is `VELOCITY`, and **Chance** is `RANDOM`.
 
 ## Related topics
 
