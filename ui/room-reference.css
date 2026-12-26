@@ -33,7 +33,7 @@
 .r-reference .ref-page p { margin: 0; overflow-wrap: anywhere }
 .r-reference .ref-page p:empty, .r-reference .ref-page [hidden] { display: none }
 .r-reference .ref-actions .pl-seg { flex: 1 0 230px; max-width: min(100%, 310px); margin-inline-start: auto }
-.r-reference .ref-actions .pl-seg button { flex: 1; font-size: 18px }
+.r-reference .ref-actions .pl-seg button { flex: 1; font-size: var(--said) }
 .r-reference .ref-actions .pl-seg button[aria-pressed=true] {
   background: var(--pl-ink);
   color: var(--pl-up);

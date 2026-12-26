@@ -4,7 +4,7 @@
 .r-neuron .rbar h2 { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 /* the blend: a voice at each corner of the square between them */
 .nv-blend { display: grid; grid-template: var(--tap) minmax(0, 1fr) var(--tap) / minmax(0, 1fr) minmax(0, 1fr); gap: 6px }
-.pl .nv-v { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 6px; border-radius: 12px; text-align: start; background: color-mix(in srgb, var(--c) 13%, #fff); box-shadow: 0 1px 2px rgba(24, 30, 34, .22); position: relative; overflow: hidden }
+.pl .nv-v { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 6px; border-radius: 6px; text-align: start; background: color-mix(in srgb, var(--c) 13%, #fff); box-shadow: 0 1px 2px rgba(24, 30, 34, .22); position: relative; overflow: hidden }
 .nv-v i { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--n, 0) * 100%); background: var(--c) }
 .pl .nv-v[aria-pressed=true] { background: var(--c); color: #fff } .nv-v[aria-pressed=true] i { background: rgba(255, 255, 255, .75) }
 .nv-v b { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-size: 14px } .nv-v[aria-pressed=true] b { background: #fff; color: var(--c) }
@@ -16,8 +16,8 @@
 .nv-pad.idle u { opacity: .45 } .nv-pad p { position: absolute; left: 10px; right: 10px; bottom: 8px; margin: 0; text-align: center; font-size: 14px; font-weight: 600; color: var(--pl-soft); pointer-events: none }
 /* movement: its lanes on one line of time */
 .nv-time { display: flex; flex-direction: column; min-height: 0 } .nv-lanes { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 6px }
-.nv-lane { flex: 1 0 48px; min-height: 48px; max-height: 260px; display: grid; grid-template-columns: 128px minmax(0, 1fr); border-radius: 12px; background: #f2f4f4; overflow: hidden } .nv-lane.on { flex-grow: 2.4; flex-basis: 96px; background: color-mix(in srgb, var(--c) 9%, #fff); box-shadow: 0 0 0 2px var(--c) inset }
-.pl .nv-lane > button { text-align: start; padding: 3px 12px; min-width: 0; display: flex; flex-direction: column; justify-content: center; border-radius: 12px 0 0 12px } .nv-lane > button b, .nv-lane > button small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px } .nv-lane > button small { font-size: 12px; color: var(--pl-soft) }
+.nv-lane { flex: 1 0 48px; min-height: 48px; max-height: 260px; display: grid; grid-template-columns: 128px minmax(0, 1fr); border-radius: 6px; background: #f2f4f4; overflow: hidden } .nv-lane.on { flex-grow: 2.4; flex-basis: 96px; background: color-mix(in srgb, var(--c) 9%, #fff); box-shadow: 0 0 0 2px var(--c) inset }
+.pl .nv-lane > button { text-align: start; padding: 3px 12px; min-width: 0; display: flex; flex-direction: column; justify-content: center; border-radius: 6px 0 0 6px } .nv-lane > button b, .nv-lane > button small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px } .nv-lane > button small { font-size: 12px; color: var(--pl-soft) }
 .nv-lane > button:focus-visible { outline-offset: -4px } .nv-lane > div { position: relative; min-height: 0; min-width: 0 } .nv-lane canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block } .nv-lane.on canvas { cursor: grab; touch-action: none }
 .nv-rule { flex: none; height: 18px; margin-inline-start: 128px; display: flex; justify-content: space-between; font-size: 12px; color: var(--pl-soft); font-variant-numeric: tabular-nums; padding: 3px 3px 0 }
 /* what moves what */

@@ -7,7 +7,7 @@
 .fc-panel { flex: 1 1 0; min-height: 0; border-radius: 12px; overflow: hidden; position: relative; box-shadow: 0 1px 3px rgba(24, 30, 34, .3); background: #24262b }
 .fc-panel > .fc-in { position: absolute; inset: 0; overflow: auto }
 .fc-panel { --bg: #f6f7f7; --surf: #f6f7f7; --ink: var(--pl-ink); --b1: 0; --sans: "Avenir Next", system-ui, sans-serif; --mono: var(--sans); --amber: #ffd023; --green: #7fd18f; --screen-bg: #fff; --inv-bg: #1c1e21; --inv-ink: #fff }
-.pl .fc-panel :is(.p-btn, .k-seg-btn, .p-field) { min-height: 36px; padding: 3px 12px; border: 0; border-radius: 12px; background: linear-gradient(#fff, #eef0f0); color: var(--pl-ink); box-shadow: 0 1px 2px rgba(24, 30, 34, .28); font: 600 14px var(--sans); cursor: pointer; letter-spacing: 0 }
+.pl .fc-panel :is(.p-btn, .k-seg-btn, .p-field) { min-height: 36px; padding: 3px 12px; border: 0; border-radius: 6px; background: linear-gradient(#fff, #eef0f0); color: var(--pl-ink); box-shadow: 0 1px 2px rgba(24, 30, 34, .28); font: 600 14px var(--sans); cursor: pointer; letter-spacing: 0 }
 .fc-panel :is(.p-btn, .k-seg-btn):not(.rkb-zoom) { text-transform: lowercase } .fc-panel :is(.p-btn, .k-seg-btn)::first-letter { text-transform: uppercase } .pl .fc-panel :is(.p-btn, .k-seg-btn) { display: inline-block }
 .pl .fc-panel :is(.p-btn, .k-seg-btn):is(.is-on, .active, [aria-pressed=true]) { background: #ffd023 } .pl .fc-panel .p-btn:disabled { opacity: .4 } .fc-panel .k-seg { display: inline-flex; gap: 6px } .fc-panel .rkb-lbl { font-size: 14px; text-transform: none }
 .pl .fc-panel :is(.rk-title, .rk-jack span, .rkf-col u) { color: transparent } .pl .fc-panel .rk-kbd button { border-radius: 0 0 6px 6px } .pl .fc-panel .rk-keys > button { min-width: 40px; border-radius: 6px }

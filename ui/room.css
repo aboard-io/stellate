@@ -96,4 +96,4 @@ input::file-selector-button { min-height: 30px; margin-right: 6px; padding: 0 12
   .sr-wrap, .paper, #room > .lab { padding: 12px 12px 18px; }
   .sr-sdk-split { flex-direction: column; }
 }
-@media (pointer: coarse) { :root { --btn-h: var(--tap); } .p-btn, .k-more-sum { min-width: var(--tap); min-height: var(--tap); } .p-field { min-width: 64px; min-height: var(--tap); font-size: 18px; } }
+@media (pointer: coarse) { :root { --btn-h: var(--tap); } .p-btn, .k-more-sum { min-width: var(--tap); min-height: var(--tap); } .p-field { min-width: 64px; min-height: var(--tap); font-size: var(--said); } }
