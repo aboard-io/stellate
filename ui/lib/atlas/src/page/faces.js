@@ -6,6 +6,8 @@ import { BUDGET, drawing, placed } from '../draw/pen.js';
 /** the least room under a name, in px at type 1 */
 const LEVELS = /** @type {const} */ ([['page', 360, 240], ['face', 150, 90], ['glance', 56, 20]]);
 const PER_FRAME = 4, FIRST = 10, SLOW = 8, TIMES = 3, KEPT = 900;
+/** What is all picture is made at sizes a step apart, and shown a little larger or smaller between them. So things that are as wide
+ * as each other are made for one size at one time, and what one of them has room for, all have: the names in the rows of a table */ const STEP = 1.125;
 
 /** @param {any} app @param {() => void} wake asks for another frame */
 function createFaces(app, wake) {
@@ -25,6 +27,11 @@ function createFaces(app, wake) {
    * @param {string} on the color of the thing */
   function made(t, w, h, measure, on) {
     const { id: kind, kind: k, owner } = app.kindAs(t), look = app.look;
+    if (k.bare && w >= 6) {
+      const to = STEP ** Math.round(Math.log(w) / Math.log(STEP));
+      h *= to / w;
+      w = to;
+    }
     let at = LEVELS.findIndex(([n, a, b]) => k.draw?.[n] && w >= a && h >= b);
     // (one that is all picture has it at any size)
     if (k.bare && at < 0 && w >= 6 && h >= 3) at = LEVELS.findLastIndex(([n]) => k.draw?.[n]);
