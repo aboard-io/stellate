@@ -51,7 +51,7 @@ Table: The menu of a track
 | **Unfreeze track** | Brings back the original track. |
 | **Bounce in place** | Makes an audio track and mutes the original. |
 | **Bounce this part in place** | Makes a copy of the chosen part as audio. |
-| **Change the sound…** | Opens the Library at the sounds. |
+| **Replace instrument…** | Opens the Library at the sounds. |
 | **Sounds like this** | Finds the sounds in the Library that are most like this one. |
 | **Rename…** | Changes the name. |
 | **Change over the song…** | Draws [a line](automation.md) that moves a control during the song. |
@@ -188,7 +188,7 @@ note.add notes=[{s: 0, n: 48, l: 5, v: 100}, {s: 4, n: 55, l: 3, v: 100}, {s: 8,
 To give a track another sound:
 
 1. Click the name of the track.
-2. Click the three dots on its head, and choose **Change the sound…**.
+2. Click the three dots on its head, and choose **Replace instrument…**.
    The Library opens at the sounds, in groups such as **Analogue** and **Voices**.
 3. Type a word, or click a group.
 4. Click a sound.

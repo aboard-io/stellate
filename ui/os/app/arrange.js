@@ -407,7 +407,7 @@ C.defs('arrange', [
       Host.go('arrange');
     } },
   { id: 'section.add', args: { at: 'int?', bars: 'int?', blank: 'bool?', name: 'str?' }, label: 'ADD PART', short: 'ADD PART', icon: 'plus', tip: (c, a) => a.blank ? 'A new scene here where every track rests, on its neighbour\'s chords' : 'Capture the current patterns for four bars after this section. Muted tracks rest', when: c => E.sceneRoom(c.s) && c.s.sections.length < 512, whyNot: c => E.sceneRoom(c.s) ? '' : E.SCENES_FULL, gen: (c, r) => r() < 0.5 ? {} : { at: rnd(r, c.s.sections.length + 1), bars: 1 + rnd(r, 8), blank: r() < 0.5 },
-    run: (c, a) => { const S = c.s, at = clamp(a.at ?? (U.arrange.at | 0) + 1, 0, S.sections.length), bars = clamp(Math.round(a.bars || 4), 1, 256), color = 't' + (S.scenes.length % 8), name = String(a.name || '').trim().slice(0, 16);
+    run: (c, a) => { const S = c.s, at = clamp(a.at ?? (U.arrange.at | 0) + 1, 0, S.sections.length), bars = clamp(Math.round(a.bars || 4), 1, 256), color = 't' + (S.scenes.length % 8), name = String(a.name || '').trim().slice(0, 24);
       U.arrange.at = at;
       if (a.blank) { const used = new Set(S.scenes.map(x => String(x.name || '').toUpperCase())), by = E.sceneOf(S, Math.max(0, at - 1)); let n = S.scenes.length + 1; while (used.has('SCENE ' + n)) n++;
         const sc = { id: E.newSceneId(S), name: name || 'SCENE ' + n, color, pats: S.tracks.map(() => -1), prog: (by && by.prog) || S.progs?.[0]?.id || '' };
@@ -449,7 +449,7 @@ C.defs('arrange', [
     when: (c, a) => hasSec(c, a) && E.sceneRoom(c.s) && c.s.sections.length < 512 && ownTracks(c, a).every((/** @type {number} */ t) => !!c.s.tracks[t] && c.s.tracks[t].patterns.length < E.PATTERNS_MAX),
     whyNot: (c, a) => !hasSec(c, a) ? 'Choose a section' : !E.sceneRoom(c.s) ? E.SCENES_FULL : c.s.sections.length >= 512 ? 'The song holds 512 parts at most' : 'A track holds 64 patterns at most',
     tip: 'A section after this one (here: this one itself) whose patterns are its own on the tracks given, so that a change stays in it: copies of this section\'s, or the patterns given, one for each track',
-    run: (c, a) => { const s = c.s, sc = O.clone(/** @type {Scene} */ (E.sceneOf(s, a.k))), at = a.here ? a.k : a.k + 1; sc.id = E.newSceneId(s); sc.name = String(a.name || window.S88Names.copyName(s, sc.name)).slice(0, 16);
+    run: (c, a) => { const s = c.s, sc = O.clone(/** @type {Scene} */ (E.sceneOf(s, a.k))), at = a.here ? a.k : a.k + 1; sc.id = E.newSceneId(s); sc.name = String(a.name || window.S88Names.copyName(s, sc.name)).slice(0, 24);
       /** @type {Op[]} */ const ops = []; ownTracks(c, a).forEach((/** @type {number} */ t, /** @type {number} */ i) => { const l = s.tracks[t].patterns, p = a.patterns ? O.clone(a.patterns[i]) : E.ownPattern(O.applyAll(s, ops), O.clone(l[sc.pats[t]])); p.name = sc.name; ops.push(O.insert(['tracks', t, 'patterns'], l.length, p)); sc.pats[t] = l.length; });
       ops.push(O.insert(['scenes'], s.scenes.length, sc)); U.arrange.at = at;
       return ops.concat(a.here ? [O.set(['sections', a.k, 'scene'], sc.id)] : E.addSection(s, at, sc.id, clamp(Math.round(a.bars || s.sections[a.k].bars), 1, 256))); } },
@@ -533,7 +533,7 @@ C.defs('arrange', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t], sec = c.s.sections[a.k], sc = E.sceneOf(c.s, a.k), names = new Set(tr.patterns.map(p => p.name));
       // its name: the scene's (a CHORUS gets a CHORUS) if free, else the next letter
-      let name = String((sc && sc.name) || '').replace(/[^A-Z0-9 ]/gi, '').trim().toUpperCase().slice(0, 12);
+      let name = String((sc && sc.name) || '').replace(/[^A-Z0-9 ]/gi, '').trim().toUpperCase().slice(0, 24);
       if (!name || names.has(name) || window.S88Names.generic(name)) name=E.nextPatternName(tr);
       const spb = stepsPerBar(tr.div), len = a.len ? clamp(a.len, 1, 256) : Math.max(1, Math.min(64, sec.bars * spb)), pi = tr.patterns.length;
       const ops = [O.insert(['tracks', a.t, 'patterns'], pi, M.newPattern(name, len))].concat(E.setCell(c.s, a.k, a.t, pi, !!a.alone), [O.set(['tracks', a.t, 'cur'], pi)]);

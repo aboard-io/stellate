@@ -108,7 +108,7 @@ To add a part at the end:
 
 1. Go to the end of the row of parts, at the right.
 2. Click the plus after the last part.
-   Its tip says **Add a part**.
+   Its tip says **Add part**.
    A copy of the last part appears after it.
 
 To repeat a part with other notes:

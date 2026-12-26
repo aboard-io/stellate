@@ -1061,7 +1061,7 @@ Table: Arguments of track.addPreset
 | --- | --- | --- | --- | --- | --- |
 | `kind` | string | Yes | kit, patch |  | `"kit"` for a drum kit, or `"patch"` for a sound. |
 | `name` | string | Yes |  |  | The name of the preset, in capitals as the library shows it. |
-| `as` | string | No |  |  | The name of the track, up to 10 letters. Without it, the name of the preset. |
+| `as` | string | No |  |  | The name of the track, up to 24 letters. Without it, the name of the preset. |
 
 Needs: fewer than 32 tracks in the song.
 
@@ -2035,7 +2035,7 @@ Table: Arguments of track.rename
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | Yes |  |  | The track, counted from 0. |
-| `value` | string | Yes |  |  | The new name. Only the first 10 characters are kept. |
+| `value` | string | Yes |  |  | The new name. Only the first 24 characters are kept. |
 
 ```spl alone
 track.rename t=2 value="EPIANO"

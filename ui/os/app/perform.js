@@ -103,8 +103,8 @@ C.defs('arrange', [
   { id: 'scene.launch', args: { i: 'int', light: 'bool?' }, label: 'LAUNCH A SCENE', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], tip: (c, a) => { const sc = c.s.scenes[a.i]; return sc ? 'Launch scene ' + sc.name : ''; },
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null, run: (c, a) => { if (a.light) return round(a.i); A.transport({ type: 'LAUNCH_SCENE', i: a.i }); Host.say('Scene ' + c.s.scenes[a.i].name); } },
   { id: 'scene.now', args: { i: 'int' }, label: 'A SCENE IN HAND', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], whyNot: 'No such scene', tip: 'Put the patterns of a scene on the tracks without playing it', gen: (c, r) => ({ i: rnd(r, c.s.scenes.length) }), run: (c, a) => E.sceneNow(c.s, a.i) },
-  { id: 'scene.rename', place: 'scenes.$i.name', args: { i: 'int' }, label: 'RENAME A SCENE', icon: 'rename', when: (c, a) => !!c.s.scenes[a.i], tip: 'Rename this scene', prompt: { title: 'RENAME SCENE', text: "The scene's name:", value: (c, a) => /** @type {string} */ (c.s.scenes[a.i].name), max: 10 },
-    gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length), value: 'S' + rnd(r, 99) } : null, run: (c, a) => [O.set(['scenes', a.i, 'name'], String(a.value).slice(0, 10))] },
+  { id: 'scene.rename', place: 'scenes.$i.name', args: { i: 'int' }, label: 'RENAME A SCENE', icon: 'rename', when: (c, a) => !!c.s.scenes[a.i], tip: 'Rename this scene', prompt: { title: 'RENAME SCENE', text: "The scene's name:", value: (c, a) => /** @type {string} */ (c.s.scenes[a.i].name), max: 24 },
+    gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length), value: 'S' + rnd(r, 99) } : null, run: (c, a) => [O.set(['scenes', a.i, 'name'], String(a.value).trim().slice(0, 24))] },
   { id: 'scene.delete', args: { i: 'int' }, whyNot: 'A song keeps at least one scene', label: 'DELETE A SCENE', icon: 'trash', when: (c, a) => !!c.s.scenes[a.i] && c.s.scenes.length > 1, tip: 'Delete this scene', gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null, run: (c, a) => E.deleteScene(c.s, a.i) },
 ]);
 })();

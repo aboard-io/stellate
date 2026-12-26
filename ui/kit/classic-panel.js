@@ -72,7 +72,7 @@ const held = new Set(); // (the wheels under a finger)
 function wheels(box, track) {
   const H = () => root.S88Hosts, put = (el, v, done) => {
     const lo = +el.dataset.min, hi = +el.dataset.max; v = Math.max(lo, Math.min(hi, v)); turnWheel(el, v);
-    root.S88C.exec('track.knob', { t: track, key: el.dataset.clWheel, value: v }, { label: el.getAttribute('aria-label'), merge: 'wheel ' + track + ' ' + el.dataset.clWheel, ...(el.dataset.back ? { history: false } : {}) }); void done; };
+    root.S88C.exec('track.knob', { t: track, key: el.dataset.clWheel, value: v }, { label: el.getAttribute('aria-label'), merge: 'wheel ' + track + ' ' + el.dataset.clWheel, ...(el.dataset.back ? { history: false, trial: true } : {}) }); void done; };
   box.querySelectorAll('[data-cl-wheel]').forEach(el => {
     const mid = () => (+el.dataset.min + +el.dataset.max) / 2, now = () => +el.getAttribute('aria-valuenow'), span = +el.dataset.max - +el.dataset.min;
     root.S88Hold.over(el, ev => {
