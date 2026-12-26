@@ -7,11 +7,13 @@ from scipy.signal import lfilter
 
 from data import wander
 from sheet import HOP
-from vocoder.grid import GRID
+from vocoder.grid import BANDS, GRID
 
 SWAY = 0.7                # dB
 SPENT = 2.5               # dB: how much softer a breath's end is than its middle
 AIRY = 3.0                # dB: how much breathier
+INTAKE = -27.0            # dB: a breath, against the voice
+VOICE = -24.0             # dB: a little under a sung vowel of hers (-16.5), where a listener put it
 REST = 0.35               # s: a rest as long as this has a breath taken in it
 
 
@@ -29,7 +31,8 @@ def phrases(phones, least=0.15):
 
 
 def effort(phones, count, rng):
-    """(level, breathiness), dB at each frame."""
+    """(level, breathiness), dB at each frame, for a plan that does not say (tools/sing/phrasing gives `loud` and
+    `airy`, and then nothing here is added to them)."""
     level = wander(count, 1, rng, 0.4)[:, 0] * SWAY
     airy = np.zeros(count)
     for a, b in phrases(phones):
@@ -62,18 +65,25 @@ def lean(level, bins):
 
 
 def breaths(plan):
-    """[(start, end)] in seconds: where the plan says a breath is taken, or in each long rest if it does not say."""
+    """[(start, end, dB)]: where the plan says a breath is taken, or in each long rest if it does not say. The dB are
+    against the voice's ordinary loudness (`intakes`)."""
     if 'breaths' in plan:
-        return plan['breaths']
+        return [(*b, g) for b, g in zip(plan['breaths'], plan.get('intakes') or [INTAKE] * len(plan['breaths']))]
     rests = [p for p in plan['phones'][1:-1] if p['ph'] == 'PAU' and p['t1'] - p['t0'] >= REST]
-    return [(p['t1'] - 0.05 - min(0.4, p['t1'] - p['t0'] - 0.1), p['t1'] - 0.05) for p in rests]
+    return [(p['t1'] - 0.05 - min(0.4, p['t1'] - p['t0'] - 0.1), p['t1'] - 0.05, INTAKE) for p in rests]
 
 
-def taken(plan, count, shape):
-    """The breaths as noise in dB (count, bands), from the shape of her own H."""
-    out = np.full((count, len(shape)), -120.0)
-    for start, end in breaths(plan):
+def taken(plan, count, shape_before, rng):
+    """The breaths as noise in dB (count, bands). The mouth is already set for what comes next, so each breath has the
+    colour of her own H before that vowel (`shape_before`: vowel to bands, their whole at 0 dB). A quick one is
+    snatched, and loudest at its end; a long one fills slowly and eases off."""
+    out = np.full((count, BANDS), -120.0)
+    for start, end, level in breaths(plan):
         a, b = round(start / HOP), min(round(end / HOP), count)
-        swell = np.sin(np.pi * np.linspace(0, 1, b - a) ** 1.5) ** 2
-        out[a:b] = shape + 10 * np.log10(swell + 1e-6)[:, None]
+        if b - a < 4:
+            continue
+        vowel = next((p['ph'] for p in plan['phones'] if p['t0'] >= end - 0.03 and p['part'] == 'nucleus'), 'AH')
+        late = np.clip(1.9 - 1.6 * (end - start) + 0.25 * rng.standard_normal(), 0.8, 2.2)
+        swell = np.sin(np.pi * np.linspace(0, 1, b - a) ** late) ** rng.uniform(1.2, 2.2)
+        out[a:b] = shape_before(vowel) + VOICE + level + 10 * np.log10(swell + 1e-6)[:, None]
     return out
