@@ -212,7 +212,7 @@ function build(M) {
   S.source = obj({ len: int(1, 1e6, 16), notes: arr(long(S.note, { s: int(0, 1e6, 0) }), 0, 65536), mangles: arr(S.mangle, 0, 16), lanes: arr(long(S.lane, { vals: arr(int(-1, 127, -1), 0, 1e6) }), 0, 32),
     subs: arr(S.sub, 0, 8), padSteps: arr(int(0, 256, 0), 0, 16), hand: arr(obj({ at: far, notes: arr({ ...S.note, req: ['n'] }, 0, 4096), lanes: obj({}, { open: true }) }, { req: ['at'] }), 0, 65536) }, { req: ['len', 'notes'] });
   // made: a clip that came from another track put it here (cells.js)
-  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(24, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256), made: bit(0), id: int(1, 1e9, 1), spare: bit(0), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js)
+  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(24, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256), made: bit(0), id: int(1, 1e9, 1), spare: bit(0), wordsLeft: str(2000, ''), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js; wordsLeft: words with no note to sing them, os/app/words.js)
   { const f = S.pattern.fields, own = /** @type {Record<string, SchemaNode>} */ ({}); for (const k of ['notes', 'mangles', 'lanes', 'subs', 'padSteps', 'spans', 'srcs']) own[k] = f[k]; f.units = obj({}, { open: true, each: obj(own) }); } // (the beats of the machines in the track's rack, by id: os/core/rack-tracks.js)
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
@@ -233,6 +233,10 @@ function build(M) {
     // sounds (section 22): other sounds the track switches to at a section's sound change (sound 0 is its own)
     sounds: arr(obj({ name: str(24, 'SOUND'), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)) }, { req: ['name'] }), 0, M.MAX_SOUNDS || 15),
     lang: oneOf(['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'], 'EN'), wordsFrom: int(-1, maxT - 1, -1), // the words' language; a track whose words it sings, by time (-1: its own)
+    // more than one note at a time on a track that sings (os/app/singers.js); the track whose echo or hum this one is (-1: nobody's)
+    manyVoices: nul(obj({ how: oneOf(['TOGETHER', 'DOUBLE', 'ECHO', 'TOP', 'HUM'], 'TOGETHER'), beats: num(0.25, 32, 2), apart: oneOf(['SAME', 'OCTAVE'], 'SAME'), hum: oneOf(['OO', 'AH'], 'OO'),
+      was: nul(obj({ choir: int(1, 8, 1), harmony: int(0, 4, 0), mixed: bit(0) })) }, { req: ['how'] })),
+    voiceOf: int(-1, maxT - 1, -1),
     playsInto: int(-1, maxT - 1, -1), // the track whose instrument its notes play (-1: its own; src/stellate88/Hands.cpp)
     eq: eqS, // the strip EQ (14.1; missing: flat)
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n GROUP n), the sends taken before the fader,

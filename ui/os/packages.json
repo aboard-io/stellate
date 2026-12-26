@@ -410,6 +410,7 @@
     "note-files.js",
     "band.js",
     "words.js",
+    "singers.js",
     "spl-catalog.js",
     "video.js",
     "karaoke.js",

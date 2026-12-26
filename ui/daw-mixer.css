@@ -82,7 +82,32 @@
 .dvface { height: 100%; box-sizing: border-box; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 6px; background: var(--tint, #eef1f1); color: var(--c); font-size: 14px; font-weight: 600; text-align: center }
 .phone .dvface { min-height: 96px }
 .dv .fst { box-shadow: none; padding-inline-start: 12px }
-.dvsung { display: flex; flex-direction: column; gap: 6px; height: 100% } .dvsung h4 { margin: 0; font-size: 14px; font-weight: 700 } .dvsung > div { flex: 1; min-height: 0 }
+/* the lyrics editor (ui/daw-lyrics.js): a section is a line, its name, its words and what is wrong with them. The open one is a box */
+.lyr .g-in, .lyr .g-body { min-height: 0 }
+.ly { display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 0 }
+.ly p { margin: 0 } .ly-say { color: var(--pl-soft); font-size: 14px; line-height: 1.35 } .ly-say.left, .ly-tag.left { color: #a3330c }
+.lyr .g-acts > :is(.pl-pick, .pl-b) { height: 36px; min-height: 36px } .ly-list { position: relative; list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: 6px; box-shadow: inset 0 0 0 1px #d8dddd }
+.ly-list > li { border-bottom: 1px solid #e6eaea } .ly-list > li:last-child { border-bottom: 0 } .ly-list > li.on { background: color-mix(in srgb, var(--c) 8%, #fff) }
+.pl .ly-row, .ly-rest { box-sizing: border-box; width: 100%; min-height: 36px; padding: 6px 12px; display: grid; grid-template-columns: 12px minmax(108px, 168px) minmax(0, 1fr) auto; gap: 0 12px; align-items: center; text-align: start }
+.pl .ly-row:hover { background: rgba(28,30,33,.05) } .pl .ly-row:focus-visible { outline-offset: -3px }
+.ly-rest { padding-block: 0 } .ly-rest .ly-name { grid-column: 2 }
+.ly-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px } .ly-name b { font-weight: 700 } .ly-name small, .ly-tag { color: var(--pl-soft); font-size: 12px } .ly-tag { font-weight: 600 }
+.ly-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ly-words.bare { color: var(--pl-soft) }
+.ly-open { padding: 0 12px 12px 36px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
+.pl textarea.words { display: block; box-sizing: border-box; width: 100%; height: auto; padding: 6px 12px; resize: vertical; font: inherit; line-height: 1.45; background: #fff; box-shadow: var(--pl-sunk), 0 0 0 1px #d8dddd }
+.ly-state { display: flex; flex-direction: column; gap: 6px; align-items: flex-start } .ly-over, .ly-same { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px }
+.ly-whole { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1 } .ly-whole textarea { flex: 1; min-height: 72px } .ly-do { display: flex; justify-content: flex-end; gap: 6px }
+/* more than one note at a time: the choice, and beside it what it does */
+.ly-many { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 12px; height: 100% } .ly-hows { display: flex; flex-direction: column; gap: 6px }
+.pl .ly-hows .pl-b { justify-content: flex-start; background: #fff; box-shadow: inset 0 0 0 1px #d8dddd } .pl .ly-hows .pl-b[aria-checked=true] { background: var(--c); color: #fff; box-shadow: none }
+.ly-about { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0 } .ly-about p { margin: 0 } .ly-about label { display: flex; align-items: center; gap: 6px; font-weight: 600 }
+.ly-two { margin-top: auto; padding-top: 12px; border-top: 1px solid #e6eaea; align-self: stretch; display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
+.phone .ly-list { overflow: visible } .phone .lyr header { flex-wrap: wrap }
+@media (pointer: coarse) { .pl .ly-row, .ly-rest { min-height: var(--tap) } .pl .lyr .g-acts > :is(.pl-pick, .pl-b) { height: var(--tap); min-height: var(--tap) } }
+@container (max-width: 640px) {
+  .pl .ly-row { grid-template-columns: 12px minmax(0, 1fr) auto } .ly-row .ly-words { grid-column: 2 / -1; grid-row: 2 }
+  .ly-rest { grid-template-columns: 12px minmax(0, 1fr) auto auto } .ly-open { padding-inline-start: 12px }
+}
 .dvgrip { cursor: grab; touch-action: pan-x pan-y }
 .dv > .up { z-index: 3; position: relative; box-shadow: 0 10px 26px rgba(24,30,34,.3) }
 .dv > .gives { opacity: .55 }

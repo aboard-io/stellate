@@ -14329,10 +14329,8 @@ tree-zoom = Zoom
 `,
 `voice-all-tunings = All tunings
 voice-any-channel = Any
-voice-apply-lyrics = Apply
 voice-as-large-as-the-page = As large as the page
 voice-as-my-own = As my own
-voice-clear-lyrics = Clear
 voice-converter = Converter
 voice-converter-named = Converter { $name }
 voice-drag-it = Drag it
@@ -14365,8 +14363,6 @@ voice-lang-la = Church Latin
 voice-lang-pt = Portuguese
 voice-limit = { $name } { $value }
 voice-limits = Limits on the song
-voice-lyric-placeholder = Type lyrics, spaces or hyphens…
-voice-lyrics = Lyrics
 voice-midi-channel = MIDI channel
 voice-my-own = My own
 voice-nothing = Nothing
@@ -14383,7 +14379,6 @@ voice-play-this-sound-from-every-key = Play this sound from every key, then drag
 voice-plays = Plays
 voice-shape-drum = Shape this drum
 voice-shape-it = Edit sound
-voice-singer-choir = The Singer sings alone. With more than one, an older voice sings.
 voice-singer-load = Try again
 voice-singer-loading = The Singer is loading. Until then an older voice sings.
 voice-singer-missing = The Singer did not load, so an older voice sings.
@@ -14395,6 +14390,100 @@ voice-tuning = Tuning
 voice-up-or-down = Up or down
 voice-which-keys-play-what = Which keys play what
 voice-whole-sound = Instrument
+voice-lyrics = Lyrics
+voice-section-at = { $name }, bar { $bar }
+voice-bar = Bar { $bar }
+voice-no-words = No words yet
+voice-bars = Bars { $bars }
+voice-no-notes-here = No notes here
+voice-add-notes = Add notes
+voice-same-as = Same as { $name }
+voice-words-left = { $count ->
+    [one] { $count } syllable left over
+   *[other] { $count } syllables left over
+}
+voice-notes-hold = { $count ->
+    [one] { $count } note holds
+   *[other] { $count } notes hold
+}
+voice-notes-silent = { $count ->
+    [one] { $count } note silent
+   *[other] { $count } notes silent
+}
+voice-words-of = The words of { $name }
+voice-type-words = Type the words. A hyphen divides one: ri-ver
+voice-notes-wait = { $count ->
+    [one] There is { $count } note to sing.
+   *[other] There are { $count } notes to sing.
+}
+voice-notes-have-words = { $count ->
+    [one] { $words } of { $count } note has a syllable.
+   *[other] { $words } of { $count } notes have a syllable.
+}
+voice-the-rest = { $count ->
+    [one] The last note
+   *[other] The last { $count } notes
+}
+voice-hold = Hold
+voice-silent = Silent
+voice-left-over = No note for:
+voice-put-on-notes = Put them on the new notes
+voice-same-notes = Also sung in { $names }. What you type changes there too.
+voice-own-words = Give it words of its own
+voice-own-words-about = Makes a copy of the notes for this section, so that its words can differ
+voice-own-words-now = { $name } has notes and words of its own now.
+voice-show-notes = Show the notes
+voice-whole-lyric = Whole lyric
+voice-whole-lyric-about = A verse for each section that has notes, with an empty line between. A section that repeats sings the same words, so write it once.
+voice-whole-lyric-example = First verse goes here
+    
+    Then the chorus
+voice-cancel = Cancel
+voice-put-in = Apply
+voice-verses-put = { $count ->
+    [one] { $count } verse is in its section.
+   *[other] { $count } verses are in their sections.
+}
+voice-follows = This track follows { $name }. Edit the notes and words there, and it changes too.
+voice-go-to = Go to { $name }
+voice-more-than-one = More than one voice
+voice-how-together = Together
+voice-how-double = Double
+voice-how-echo = Echo
+voice-how-top = Top note only
+voice-how-hum = Hum
+voice-together-about = Every note of a chord sings the same syllable, a singer for each.
+voice-top-about = The highest note is sung. The notes under it stay, and are silent.
+voice-double-about = Two singers on the same line, never quite together.
+voice-second-singer = The second singer
+voice-same-note = Same note
+voice-an-octave = An octave apart
+voice-echo-about = The same words again, later, on the track { $name }.
+voice-later-by = Later by
+voice-beats = { $count ->
+    [one] { $count } beat
+   *[other] { $count } beats
+}
+voice-echo-loses = { $count ->
+    [one] { $count } note near the end of a section is not repeated.
+   *[other] { $count } notes near the end of a section are not repeated.
+}
+voice-hum-about = The highest note has the words. The notes under it hum on the track { $name }.
+voice-hum-on = What they hum
+voice-hum-oo = Ooh
+voice-hum-ah = Ah
+voice-two-tracks = Different words at the same time need two tracks.
+voice-make-second = Make a second track
+voice-words = Words
+voice-words-under = The words under the notes
+voice-press-for-words = Press here to type the words
+voice-word-here = The word on this note
+voice-word-tip = A space or a hyphen goes on to the next note
+voice-type-word = Type its word
+voice-no-more-notes = There are no more notes to sing
+voice-draw-first = Draw some notes first, then type their words
+voice-note-hums = hums
+voice-note-silent = silent
 `
 ];
 if (typeof module !== 'undefined' && module.exports) module.exports = files;
