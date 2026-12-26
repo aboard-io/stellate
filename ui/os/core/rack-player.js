@@ -39,7 +39,7 @@ const make = (/** @type {any} */ o) => {
       run.text = song; run.was = JSON.parse(song); run.len = o.round().len;
       if ((await engine.call('setSong', song)) !== true) throw new Error('song'); if (job !== mine) { engine.dispose(); return; }
       engine.call('transport', { mode: 'PATTERN' }); engine.call('play'); P.run = run; push();
-    } catch (e) { if (engine) engine.dispose(); if (job === mine) { P.on = false; P.say = 'The sound did not start. Press POWER to try again.'; } if (root.console) root.console.error(e); }
+    } catch (e) { if (engine) engine.dispose(); if (job === mine) { P.on = false; P.say = 'The sound did not start. Press POWER to try again.'; } (root.S88Faults || console).error('the sound did not start', e); }
     if (job === mine) job = null; head();
   };
   const quit = () => { job = null; const r = P.run; P.run = null; if (!r) return; clearTimeout(r.pending); const ac = r.engine.context; r.gain.gain.setTargetAtTime(0, ac.currentTime, 0.03); setTimeout(() => { r.engine.dispose(); r.gain.disconnect(); }, 250); };

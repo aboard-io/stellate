@@ -45,7 +45,7 @@ A.knobAt = at => {
   const parent = O.get(s, path.slice(0, -1)); if (!parent || typeof parent !== 'object' || (Array.isArray(parent) && !(+k in parent))) return null;
   const d = T.how(n, k, { owner: parent }), v = O.get(s, path) ?? n.def ?? n.min, step = d.step || (n.t === 'int' ? 1 : (n.max - n.min) / 1000);
   return { name: T.word(k), value: clamp(d.curve ? T.placeAt(d, v) : (v - n.min) / ((n.max - n.min) || 1)),
-    ops: (/** @type {number} */ u) => { const to = d.curve ? T.valueAt(d, clamp(u)) : +Math.max(n.min, Math.min(n.max, Math.round((n.min + clamp(u) * (n.max - n.min)) / step) * step)).toFixed(4); return to === v ? [] : [O.set(path, to)]; } };
+    ops: (/** @type {number} */ u) => { const to = d.curve ? T.valueAt(d, clamp(u)) : +Math.max(n.min, Math.min(n.max, Math.round((n.min + clamp(u) * (n.max - n.min)) / step) * step)).toFixed(4); return to === v ? [] : A.lfoMoved([O.set(path, to)]); } };
 };
 const listOf = (/** @type {Any} */ o, /** @type {string} */ pre) => Object.entries(o || {}).map(([cc, at]) => ({ cc: +cc, at: pre + at }));
 A.knobsLearned = () => { const s = S(); return [...listOf(s.midiKnobs, ''), ...s.tracks.flatMap((/** @type {Any} */ tr, /** @type {number} */ t) => [...listOf(tr.midiKnobs, 'tracks.' + t + '.'), ...listOf(tr.host && tr.host.cc, 'tracks.' + t + '.host:')])]; };

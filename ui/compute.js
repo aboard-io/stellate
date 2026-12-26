@@ -5,6 +5,7 @@
 //   main -> worker: {type: 'init', rate}  {type: 'call', id, cmd, args}
 //   worker -> main: {type: 'ready'}  {type: 'error', message}  {type: 'result', id, json}
 'use strict';
+try { importScripts('faults.js'); } catch { /* it works without it */ }
 importScripts('s88engine.js?v=108');
 /** @type {S88EngineModule} */
 let m; // (set by init; a call waits on ready first)
@@ -80,7 +81,7 @@ self.onmessage = async e => {
       const a = str(d.cmd), b = str(JSON.stringify(d.args || []));
       json = pieces.run(read, () => m.UTF8ToString(m._s88_call(a, b)));
       m._free(a); m._free(b);
-    } catch (err) { json = JSON.stringify({ error: d.cmd + ': ' + String(err && /** @type {Error} */ (err).message || err) }); }
+    } catch (err) { self.S88Faults?.error('the engine\'s ' + d.cmd, err); json = JSON.stringify({ error: d.cmd + ': ' + String(err && /** @type {Error} */ (err).message || err) }); }
     if (d.cmd === 'sungFind') {
       delete /** @type {any} */ (self).s88SungProgress;
       self.postMessage({ type: 'result', id: d.id, data: JSON.parse(json) });

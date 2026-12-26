@@ -324,6 +324,9 @@ void Engine::runCommand(const Command& c) {
             if (sl.on && sl.type == INS_AQUARIUM && inserts[c.a][c.b]) inserts[c.a][c.b]->tapGlass();
         }
         break;
+    case Command::FourthTouch:
+        if (c.b < 0) { if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) { const float in[3] = { float(c.c), float(c.x), float(c.d) / 100 }; trk[size_t(c.a)].nets.hear(cur->song.tracks[size_t(c.a)].nets, c.a, c.u, in, 3); } break; }
+        if (c.a >= 0 && c.a < numTracks && c.b >= 0 && c.b < maxInserts) if (fourth::Unit* f = inserts[c.a][c.b] ? inserts[c.a][c.b]->fourthHand() : nullptr) f->touch(c.c >= 0, c.c, c.x, float(c.d) / 100); break;
     case Command::Post: if (c.a >= 0 && c.a < numTracks && c.b >= 0 && c.b < maxInserts && inserts[c.a][c.b]) inserts[c.a][c.b]->postAct(c.c, c.d, int(c.x)); break;
     case Command::Table: table.act(c.a, c.reel, c.x); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)

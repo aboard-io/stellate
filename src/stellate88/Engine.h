@@ -125,6 +125,7 @@ struct Command {
         Mpe,          // a, b: the lower and upper zones' member channels; c, d: their bend range and the masters', semitones (Mpe.h)
         SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
         TapGlass,     // track and insert slot
+        FourthTouch,  // a finger on the Fourth Hand of a track's slot: c the arbor or -1, d hundredths of a mm out, x radians
         InsertListen, // a: track or group, b: slot or pad, c: place, d: on
         MothLamp,     // track, slot, Hz (zero releases)
     } type = Play;

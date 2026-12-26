@@ -1,6 +1,6 @@
 // The Fourth Hand's sound on an engine of its own (S88Web.engine), so the song can be left as it is. It plays the lab's
 // state in the song (lab-store.js) and follows every change to it, a script's too. It needs a browser.
-// Defines window.S88FourthPlayer { run, busy, say, able(), start(), stop(), pluck(note, velocity), now(), changed }.
+// Defines window.S88FourthPlayer { run, busy, say, able(), start(), stop(), pluck(note, velocity), touch(arbor, radians, mm), now(), changed }.
 (function (/** @type {any} */ root) {
 'use strict';
 const F = root.S88Fourth, Store = root.S88LabStore; if (!F) return;
@@ -27,7 +27,7 @@ P.start = async () => {
   } catch (e) {
     if (engine) engine.dispose();
     if (P.busy === job) { P.busy = null; P.say = root.S88L10n.t('fourth-sound-failed'); }
-    if (root.console) root.console.error(e);
+    (root.S88Faults || console).error('the sound did not start', e);
   }
   tell(); return !!P.run;
 };
@@ -38,6 +38,8 @@ P.stop = () => {
 };
 /** a tongue plucked by hand */
 P.pluck = (/** @type {number} */ note, v = 90) => { const r = P.run; if (!r) return; r.engine.call('noteOn', 0, note, v); setTimeout(() => { if (P.run === r) r.engine.call('noteOff', 0, note, 64); }, 60); };
+/** a finger on arbor I of it, drawn RADIANS on the way it goes, FAR mm out; with I below 0 it has let go */
+P.touch = (/** @type {number} */ i, /** @type {number} */ radians, /** @type {number} */ far) => { const r = P.run; if (r) r.engine.call('fourthTouch', 0, 0, i, radians, far); };
 // the state moved: the engine told, about 30 times a second at most
 const push = () => { const r = P.run; if (r && !r.pending) r.pending = setTimeout(send, 30); };
 function send() { const r = P.run; if (!r) return; r.pending = 0; /** @type {any[]} */ const v = F.told(state()); if (r.bpm !== bpm()) v.push([['bpm'], r.bpm = bpm()]); r.engine.call('setValues', v); }

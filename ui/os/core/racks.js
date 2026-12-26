@@ -387,6 +387,7 @@ const follow = (patch, op, was, g) => {
   for (const r of b.routes) if (!connected.has(r.src)) {
     mod.push(M().route({ src: src(r), dst: dst(r), amt: 100 }));
   }
+  while (mod.length < 6) mod.push(M().route({})); // (six at least, as every sound has)
   patch.mod = mod;
   if (b.routes.length) { const rack = Array.from({ length: 12 }, (_, i) => (patch.rack || [])[i] ?? 50); for (const r of b.routes) rack[r.slot] = 0; patch.rack = rack; }
   return true;

@@ -1101,6 +1101,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Selection commands](cmd-select.md)
 - [Send effect](../song-format.md#send-effect), The song format
 - [Send effects](ref-effects.md)
+- [Sending a fault](../troubleshooting.md#sending-a-fault), Troubleshooting
 - [Sending a song as a link](../files.md#sending-a-song-as-a-link), Songs and files
 - [Sending parts of a rack to the mixer](../racks.md#sending-parts-of-a-rack-to-the-mixer), Modular racks
 - [Sending someone to a page](../about-manual.md#sending-someone-to-a-page), About this manual

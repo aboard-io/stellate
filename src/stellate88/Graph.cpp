@@ -704,6 +704,7 @@ int Runtime::says(float* out, int most) const {
     }
     return n;
 }
+void Runtime::hear(uint32_t mark, const float* in, int n) { for (size_t s = 0; s < st.size(); ++s) if (st[s].mine && st[s].u && (RackLook::tagOf(P->slots[s].name.c_str()) & 0xffffff) == mark) st[s].u->hear(in, n); }
 void Runtime::lookNow() {
     RackLook& l = *look;
     const RackLook::List& q = l.list();

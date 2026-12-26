@@ -34,7 +34,16 @@ A.roomMixControl = () => {
   return { t, what, get, set, min: what === 'pan' ? -100 : 0, max: 100, levels: [0, 1, 2, 3].map(lv), pans: [0, 1, 2, 3].map(pan), names: [0, 1, 2, 3].map(i => String(A.band.ROLES[i])) }; // (by role: the lesson says drums, bass, keys, lead)
 };
 A.roomKinds.mix = {
-  async open(room) { A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'HOUSE'), 1)), null, { label: 'THE MIX' }); U.room.track = 0; },
+  // The band's own balance is moved off its faders into each part's trim, so that it stands where the lesson's faders do
+  // (balance): "as loud as the drums" is then so to the ear as well as to the eye. The parts the lesson has no fader for are silent.
+  async open(room) {
+    const song = JSON.parse(JSON.stringify(await A.bandMake(String(room.sound || 'HOUSE'), 1))), at = /** @type {number[]} */ (room.balance || []);
+    song.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
+      if (i > 3) t.level = 0;
+      else if (at[i] && t.level > 0 && t.patch) t.patch.gain = Math.max(-24, Math.min(24, (t.patch.gain || 0) + 20 * Math.log10(t.level / at[i])));
+    });
+    A.setSong(JSON.stringify(song), null, { label: 'THE MIX' }); U.room.track = 0;
+  },
   met(c) {
     if (c.level) { const [t, lo, hi] = c.level; return lv(t) >= lo && lv(t) <= hi; }
     if (c.under) { const [t, ref, lo, hi] = c.under, d = lv(ref) - lv(t); return lv(t) > 0 && d >= lo && d <= hi; }

@@ -1373,7 +1373,7 @@ async function readRom(base,file) {
         view.setUint16(i,view.getUint16(i,true)+view.getUint16(i-2,true),true);
       if (view.getUint32(0)!==0x52494646 || view.getUint32(4,true)+8!==buf.byteLength) throw Error('Bad bank header');
       return new Blob([buf]);
-    } catch (e) { console.warn('Loading the original '+file,e); }
+    } catch (e) { (window.S88Faults || console).warn('loading the original '+file,e); }
   }
   return (await get(file)).blob();
 }

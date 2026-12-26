@@ -14,6 +14,7 @@
 .lr-count { font: 600 12px var(--sans); color: var(--mut); }
 .lr-goal { margin: 0; font: 600 24px/30px var(--sans); text-wrap: balance; }
 .lr-ask { margin: 0; font-size: 18px; line-height: 24px; }
+.lr-why { margin: 0; max-width: 68ch; color: var(--mut); font-size: 14px; line-height: 20px; }
 .lr-learned { margin: 0; color: #17633f; font-weight: 600; font-size: 14px; line-height: 18px; }
 .lr-learned { min-height: 1.4em; } .lr-learned.is-empty { visibility: hidden; }
 .lr-far { display: flex; align-items: center; gap: 12px; min-height: 18px; }

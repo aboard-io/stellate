@@ -313,6 +313,7 @@ if (typeof module !== 'undefined') module.exports = root.S88FxMeasure;
 
 // ---- as a Worker: {id, job} in, {id, data, ms} out
 if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope) {
+  try { root.importScripts('../faults.js'); } catch { /* it works without it */ }
   let engine = null;
   const start = async () => {
     root.importScripts('../s88engine.js');
@@ -326,7 +327,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScop
   root.onmessage = async ev => {
     const { id, job } = ev.data;
     try { const e = await (engine = engine || start()), t = performance.now(), data = measure(e, job); root.postMessage({ id, data, ms: performance.now() - t }); }
-    catch (err) { root.postMessage({ id, error: String((err && err.message) || err) }); }
+    catch (err) { root.S88Faults?.error('', err); root.postMessage({ id, error: String((err && err.message) || err) }); }
   };
 }
 })(typeof window !== 'undefined' ? window : globalThis);

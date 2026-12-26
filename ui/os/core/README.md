@@ -34,7 +34,8 @@ headless (`tests/core.test.mjs`).
   settings by name (`setting`, `keys`) and its acts; `change` and `ops` do one, `acts` finds what a hand did as commands, and
   `page` is how a lab's page runs them. Each lab is a file, `lab-*.js`; its commands are in `ui/os/app/lab-*.js`.
 - **`S88DronePlayer`**: the drone's sound while no track plays it (`start`, `stop`): an engine of its own that follows the song's drone.
-- **`S88Fourth`**: the Fourth Hand (docs/FOURTH-HAND.md): its state, its three starts, and what the engine is given (`spec`, `track`, `keep`).
+- **`S88Fourth`**: the Fourth Hand (docs/FOURTH-HAND.md): what stands on its plate, the machines that stand ready, and what the engine is given (`spec`, `track`, `keep`).
+- **`S88FourthPlate`**: that plate as shapes: what turns what and how fast (`plate`), where a part fits (`fit`), what is in its way (`room`). No movement.
 - **`S88Lab85`** (`lab-s85.js`): the STELLATE 85 as a lab, which is how it stands in a rack: its state (what the keys play,
   whether its piece or a pattern of it goes with the song, the piece), its acts, and `tracks(state)`, its four parts as
   tracks for the engine.

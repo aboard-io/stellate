@@ -159,6 +159,7 @@
 // The Table and the racks
 //   tabletopHits(table, slot, from, to, bpm, note or -1) -> [at, note, how hard, ...]   what a thing on the Table will strike
 //   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do
+//   fourthTouch(t, slot or module, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels
 //   mothLamp(t, slot, hz) -> bool   The Moth's lamp, 63 to 16000 Hz, 0 for off     tapGlass(t, slot) -> bool   a tap on its glass
 //   insertListen(owner, slot, place, on) -> bool   hear what one insert does (place 0: a track's, 1: a group's, 2: a pad's)
 //   rackLook(serial, t, op, size, asks) -> true   asks what a rack's lamps read: it comes with the status, as `rack` (RackLook.h)
@@ -287,7 +288,7 @@ const juce = window.__JUCE__ && window.__JUCE__.backend;
 const web = !juce && window.S88Web;
 if (!juce && !web) return;
 /** @type {S88Model} */
-const M = window.S88;
+const M = window.S88, log = window.S88Faults || console;
 M.plugin = !!juce;
 M.backend = juce ? 'juce' : 'web';
 
@@ -547,7 +548,7 @@ function tellOwn(source) {
   ownOf = song;
   if (text === ownText) return;
   ownText = text;
-  call('ownSong', text).then(ok => { if (ok === false && ownText === text) { ownText = null; console.error('The song to save was refused'); } });
+  call('ownSong', text).then(ok => { if (ok === false && ownText === text) { ownText = null; log.error('the song to save was refused'); } });
 }
 /** all that is heard is the song's own, and the engine has it */
 function ownAgain() {
@@ -582,7 +583,7 @@ async function pagesOwn(got) {
   const text = juce && await invoke('getPageSong');
   if (!text || text === 'null') return null;
   let kept = null;
-  try { kept = JSON.parse(text); } catch (e) { console.error('The page\'s own song could not be read', e); }
+  try { kept = JSON.parse(text); } catch (e) { log.error('the page\'s own song could not be read', e); }
   const { song, sent: then } = kept || {}, H = /** @type {any} */ (M).hosts;
   if (!song?.tracks) return null;
   let own = song;
@@ -665,7 +666,7 @@ async function notesFirst() {
   if (commitTimer) clearTimeout(commitTimer);
   // (what changes meanwhile goes with this: M.commit waits)
   commitTimer = setTimeout(() => {}, 0);
-  try { await fetchSong('RECORDED'); } catch (e) { console.error(e); }
+  try { await fetchSong('RECORDED'); } catch (e) { log.error('what was recorded did not come from the engine', e); }
   finally { fetchingNotes = false; sendSong(true); }
 }
 // the next song sent goes in at the next bar while playing (replaceSong), not at once (setSong)
@@ -1412,7 +1413,7 @@ M.io = {
       }
       if (kind === 3 || w.intervalMs <= 1000 / 30 || now - w.lastEmit >= w.intervalMs - 1) {
         w.lastEmit = now;
-        try { w.fn(pay); } catch (e) { console.error('STELLATE 88 tap watcher:', e); }
+        try { w.fn(pay); } catch (e) { log.error('who listens to the engine', e); }
       }
     }
   };
@@ -1431,7 +1432,7 @@ M.io = {
         else if (w.kind === 3) pay.hits.length = 0;
         else if (w.kind === 4) { pay.heard = w.state.heardViews[0]; pay.given = w.state.givenViews[0]; }
         else if (w.kind >= 5) w.state.buf.fill(w.kind === 6 ? -1 : 0);
-        try { w.fn(pay); } catch (e) { console.error('STELLATE 88 tap watcher:', e); }
+        try { w.fn(pay); } catch (e) { log.error('who listens to the engine', e); }
       }
   };
 
@@ -1469,7 +1470,7 @@ M.io = {
     if (!all) {
       /** @type {Set<{ fn: any }>} */
       const fns = new Set();
-      const tell = (/** @type {any} */ d) => fns.forEach(q => { try { q.fn(d); } catch (e) { console.error('STELLATE 88 tap watcher:', e); } });
+      const tell = (/** @type {any} */ d) => fns.forEach(q => { try { q.fn(d); } catch (e) { log.error('who listens to the engine', e); } });
       all = { fns, stop: watchOne(at, kd, tell, hz) };
       shared.set(key, all);
     }
@@ -1518,10 +1519,10 @@ M.io = {
     };
     const visibility = () => {
       if (hidden()) pause();
-      else if (w.engineId < 0) start().catch(console.error);
+      else if (w.engineId < 0) start().catch(e => log.error('listening to the engine', e));
     };
     // (another engine is heard, a larger buffer's or one made again after a failure: it is asked in turn)
-    const again = () => { ++generation; watchersByEngine.delete(w.engineId); w.engineId = -1; start().catch(console.error); };
+    const again = () => { ++generation; watchersByEngine.delete(w.engineId); w.engineId = -1; start().catch(e => log.error('listening to the engine', e)); };
     if (web) web.addEventListener('s88renewed', again);
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', visibility);
     visibility();
@@ -1572,7 +1573,7 @@ M.ready = (async () => {
   await fetchSong();
   if (lazy && lib) {
     M.libraryLoaded = false;
-    Promise.all([lib, web.banks ? web.banks() : Promise.resolve()]).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); }, e => console.error('STELLATE 88: the library', e));
+    Promise.all([lib, web.banks ? web.banks() : Promise.resolve()]).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); }, e => log.error('the samples and wave tables', e));
     return M;
   }
   await refreshSamples();

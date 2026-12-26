@@ -218,7 +218,7 @@ A.presetOps = (cx, rec) => {
   const want = cx.for || (tr.mode === 3 ? (cx.pad != null ? 'pad' : 'kit') : 'patch');
   if (want === 'kit') {
     const kit = rec.kit ? rec.kit.map((p, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(p)))) : A.INIT.kit();
-    while (kit.length < M.MIN_PADS) kit.push(Object.assign(D.initPatch(), { name: 'PAD ' + (kit.length + 1), note: 36 + kit.length }));
+    while (kit.length < M.MIN_PADS) kit.push(Object.assign(A.INIT.patch(), { name: 'PAD ' + (kit.length + 1), note: 36 + kit.length }));
     if (tr.mode !== 3) ops.push(O.set(P.concat('mode'), 3));
     ops.push(O.set(P.concat('kit'), kit.slice(0, M.MAX_PADS)));
   } else if (want === 'pad') { // (a kit's pad keeps its own note, the pitch it plays at, as a whole kit loaded does: its sound as made)

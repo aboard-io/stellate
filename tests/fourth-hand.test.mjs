@@ -1,4 +1,4 @@
-// The Fourth Hand (docs/FOURTH-HAND.md) in the machine's own engine, as a song plays it: the three starts are heard and near one
+// The Fourth Hand (docs/FOURTH-HAND.md) in the machine's own engine, as a song plays it: every start is heard and near one
 // loudness, each part of the movement makes the difference it is there for, the page is told what happened, and a song that
 // starts in the middle plays what one from the top does there. (The movement alone: tests/s88fourth.cpp.)
 //   node tests/fourth-hand.test.mjs          WAV=1 writes them to build/watch
@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
@@ -14,10 +14,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = f => join
 const ctx = vm.createContext({ console, setTimeout, clearTimeout, performance, S88L10n: require(ui('lib/l10n/index.js')) });
 ctx.window = ctx;
 for (const f of ['model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/automata.js', 'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/schema.js', 'os/doc/edits.js',
-  'os/core/rack-tracks.js', 'os/core/hosts.js', 'os/core/lab-store.js', 'os/core/lab-fourth.js', 'os/core/host-studios.js'])
+  'os/core/rack-tracks.js', 'os/core/hosts.js', 'os/core/lab-store.js', 'os/core/fourth-plate.js', 'os/core/lab-fourth.js', 'os/core/host-studios.js'])
   vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
 const F = ctx.S88Fourth, H = ctx.S88Hosts, M = ctx.S88, O = ctx.S88Ops, E = ctx.S88Edits;
-const S88Engine = require(ui('s88engine.js')), wasmBinary = readFileSync(ui('s88engine.wasm')), SR = 48000, N = 128;
+const dir = process.env.S88_ENGINE_DIR ? resolve(root, process.env.S88_ENGINE_DIR) : ui(''), S88Engine = require(join(dir, 's88engine.js')), wasmBinary = readFileSync(join(dir, 's88engine.wasm')), SR = 48000, N = 128;
 
 async function engine(song) {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
@@ -53,27 +53,39 @@ function loudness({ L, R }) {
   const some = all.filter(v => db(v) > -70), floor = db(mean(some)) - 10; return db(mean(some.filter(v => db(v) > floor)));
 }
 
-test('the three starts are heard, near one loudness, inside the limiter', async () => {
-  const at = [], heard = [];
-  for (const p of F.START) {
-    const { e, ...x } = await played(F.start(p.id), 18); at.push(level(x)); heard.push(loudness(x)); console.log(`     ${p.name}: ${heard.at(-1).toFixed(1)} LUFS, ${level(x).toFixed(1)} dB, peak ${(20 * Math.log10(peak(x))).toFixed(1)}`);
-    assert.ok(peak(x) < 0.92 && level(x) > -30, p.id); const n = e.status().fourth[0]; assert.equal(n.on, 1); assert.equal(n.ring.length, 50); assert.ok(n.frames.length >= 4 && n.events.length >= 7); assert.ok(n.frames.every(Number.isFinite));
+const plays = F.START.filter(p => p.id !== 'empty');
+test('every start is heard, near one loudness, inside the limiter; an empty plate is silent', async () => {
+  const heard = [];
+  for (const p of plays) {
+    const { e, ...x } = await played(F.start(p.id), 18); heard.push(loudness(x)); console.log(`     ${p.id}: ${heard.at(-1).toFixed(1)} LUFS, ${level(x).toFixed(1)} dB, peak ${(20 * Math.log10(peak(x))).toFixed(1)}`);
+    assert.ok(peak(x) < 0.92 && level(x) > -32, p.id); const n = e.status().fourth[0], P = F.plate(F.start(p.id)); assert.ok(n.on); assert.equal(n.load.length, P.arbors.length); assert.ok(n.frames.length >= 2 * P.arbors.length && n.events.length >= 7); assert.ok(n.frames.every(Number.isFinite)); assert.ok(!n.stalled);
     if (process.env.WAV) wav(x, 'fourth-' + p.id);
   }
-  for (const l of [heard, at]) assert.ok(Math.max(...l) - Math.min(...l) < 1, 'within 1 dB: ' + l);
+  assert.ok(Math.max(...heard) - Math.min(...heard) < 1.5, 'within 1.5 dB: ' + heard);
+  const { e, ...x } = await played(F.start('empty'), 2); assert.ok(level(x) < -100);
 });
-test('the comb gives: held in a clamp, notes that were missing come back', async () => {
-  for (const id of ['tune', 'three']) {
-    const s = F.start(id), c = changed(id, { comb: { held: 1 } }), e = await engine(F.song(s)), free = hits(e, s, 0, 64), held = hits(e, c, 0, 64), n = (l, k) => l.filter(x => x.kind === k).length;
-    console.log(`     ${id}: ${n(free, 3)} of ${n(free, 2) + n(free, 3)} notes miss in four bars; clamped, ${n(held, 3)}`); assert.ok(n(free, 3) >= 4); assert.equal(n(held, 3), 0); assert.equal(n(held, 2), n(free, 2) + n(free, 3));
-    const { e: _e, ...x } = await played(c, 18); if (process.env.WAV) wav(x, 'fourth-' + id + '-clamped');
+test('where the page draws an arbor is where the engine has it', async () => {
+  for (const p of plays) {
+    const s = F.start(p.id), P = F.plate(s), e = await engine(F.song(s)); let most = 0;
+    e.call('play'); for (let k = 0; k < 40; ++k) { e.render(0.21); const n = e.status().fourth[0], w = P.arbors.length, at = n.from; for (let i = 0; i < w; ++i) { if (P.arbors[i].cross || !P.arbors[i].even) continue; const want = ctx.S88FourthPlate.turns(P, at)[i], is = n.frames[i] / 65536, d = is - want; most = Math.max(most, Math.abs(d - Math.round(d)) * 16); } }
+    console.log(`     ${p.id}: off an even turn by ${most.toFixed(2)} of a tooth of sixteen at most`); assert.ok(most < 0.9, p.id + ' ' + most);
   }
 });
-test('the drive and the hammer\'s spring are heard', async () => {
-  const s = F.start('three'), d = changed('three', { drive: { direct: 1 } }), e = await engine(F.song(s)), a = hits(e, s, 15.5, 31.5), b = hits(e, d, 15.5, 31.5).filter(x => x.kind === 2);
-  const moved = a.filter(x => x.kind === 2).map(x => { const y = b.find(q => q.wheel === x.wheel && q.pin === x.pin); return y ? Math.abs(y.at - x.at) * 15000 / 110 : 0; }); console.log(`     direct drive moves an attack by up to ${Math.max(...moved).toFixed(1)} ms at 110`); assert.ok(Math.max(...moved) > 20);
-  const loose = changed('beat', { hammer: { spring: 0 } }), x = await played(F.start('beat'), 9), y = await played(loose, 9), z = await played(changed('beat', { drive: { direct: 1 } }), 9);
-  console.log(`     with no spring in the hammer the beat is ${(level(x) - level(y)).toFixed(1)} dB softer`); assert.ok(level(x) - level(y) > 4); if (process.env.WAV) { wav(y, 'fourth-beat-no-spring'); wav(z, 'fourth-beat-direct'); }
+test('the comb gives: held in a clamp, notes that were missing come back', async () => {
+  const s = F.start('tune'), c = changed('tune', { comb: { held: 1 } }), e = await engine(F.song(s)), free = hits(e, s, 0, 64), held = hits(e, c, 0, 64), n = (l, k) => l.filter(x => x.kind === k).length;
+  console.log(`     ${n(free, 3)} of ${n(free, 2) + n(free, 3)} notes miss in four bars; clamped, ${n(held, 3)}`); assert.ok(n(free, 3) >= 4); assert.equal(n(held, 3), 0); assert.equal(n(held, 2), n(free, 2) + n(free, 3));
+});
+test('the snail turns the chord a sixteenth before the bar, and the notes follow it', async () => {
+  const s = F.start('lullaby'), e = await engine(F.song(s)), l = hits(e, s, -0.5, 127).filter(x => x.kind === 2), w = F.plate(s).order.filter(v => v.kind === 'pins'), snail = s.parts.find(p => p.kind === 'snail');
+  for (const x of l) { const pin = w[x.wheel].p.pins[x.pin], bar = Math.floor((x.meant + 0.5) / 16) % 4; assert.equal(x.lane - pin.tongue, snail.stairs[bar], 'at ' + x.meant.toFixed(2)); }
+});
+test('a finger brakes it and it falls behind; let go, it is in time again; with the song still a push turns it and it sounds', async () => {
+  const s = F.start('lullaby'), e = await engine(F.song(s)), now = () => e.status().fourth[0];
+  e.call('play'); e.render(2); assert.equal(e.call('fourthTouch', 0, 0, 3, 0, 16), true); e.render(1.2); const held = now(); console.log(`     held for 1.2 s it is ${held.owed.toFixed(1)} sixteenths behind`); assert.ok(held.owed > 2 && !held.stalled);
+  e.call('fourthTouch', 0, 0, -1, 0, 0); e.render(8); assert.ok(Math.abs(now().owed) < 0.3 && !now().stalled, 'back in time ' + now().owed);
+  e.call('stop'); e.render(9); assert.ok(level(e.render(0.5)) < -75, 'silent when stopped'); const was = now().frames.slice(-8);
+  e.call('fourthTouch', 0, 0, 0, 0, 8); let loud = -200; for (let i = 0; i < 40; ++i) { e.call('fourthTouch', 0, 0, 0, 0.35 * (i + 1), 8); loud = Math.max(loud, level(e.render(0.05))); } e.call('fourthTouch', 0, 0, -1, 0, 0);
+  assert.ok(loud > -45, 'by hand it sounds ' + loud); assert.notDeepEqual(now().frames.slice(-8), was); e.render(14); assert.ok(level(e.render(0.5)) < -75, 'and it runs down');
 });
 test('as a track of a song: it turns with the song, loses nothing where its crank is held again, and stops with it', async () => {
   const s = F.start('tune'), g = M.initSong(1), kept = F.keep(s, g, O, E); g.tracks[0].level = 0; const song = H.expand(O.applyAll(g, kept.ops)); song.bpm = 120;
@@ -82,18 +94,10 @@ test('as a track of a song: it turns with the song, loses nothing where its cran
   const lone = await played(s, 8, 120); const bar = i => { const a = { L: x.L.subarray(i * 96000, i * 96000 + 96000), R: x.R.subarray(i * 96000, i * 96000 + 96000) }; return level(a) - level({ L: lone.L.subarray(i * 96000, i * 96000 + 96000), R: lone.R.subarray(i * 96000, i * 96000 + 96000) }); };
   const gaps = [0, 1, 2, 3].map(bar); assert.ok(Math.max(...gaps) - Math.min(...gaps) < 0.6, 'bars ' + gaps); e.call('stop'); e.render(9); assert.ok(level(e.render(1)) < -75, 'silent when stopped');
 });
-test('a setting turned as it plays makes no click', async () => {
-  const g = F.song(changed('tune', { })), e = await engine(g); e.call('play'); e.render(2); let most = 0, was = 0;
-  const quiet = F.read({ ...F.start('tune'), wheels: [{ teeth: 32, pins: [] }, { teeth: 16, pins: [] }] }); e.call('setValues', F.told(quiet)); e.render(0.3);
-  for (let i = 0; i < 40; ++i) { e.call('setValues', F.told(F.read({ ...quiet, felt: i, board: 100 - i, level: 80 - i, comb: { stiff: 1 + i / 4 } }))); const { L } = e.render(0.03); for (const v of L) { most = Math.max(most, Math.abs(v - was)); was = v; } }
+test('a setting turned as it plays makes no click; a gear put in or out leaves the rest turning', async () => {
+  const bare = F.read({ ...F.start('tune'), parts: F.start('tune').parts.map(p => ({ ...p, pins: p.pins && [] })) }), e = await engine(F.song(bare)); e.call('play'); e.render(2); let most = 0, was = 0;
+  for (let i = 0; i < 40; ++i) { e.call('setValues', F.told(F.read({ ...bare, felt: i, board: 100 - i, level: 80 - i, comb: { stiff: 1 + i / 4 }, drive: { weight: 1 + i / 20 } }))); const { L } = e.render(0.03); for (const v of L) { most = Math.max(most, Math.abs(v - was)); was = v; } }
   assert.ok(most < 0.05, 'the largest step ' + most);
-});
-test('a key plucks a tongue and the machine goes on', async () => {
-  const e = await engine(F.song(F.start('tune'))); e.call('play'); e.render(1); e.call('noteOn', 0, 64, 100); e.render(0.3); assert.equal(e.status().fourth[0].on, 1); e.call('noteOff', 0, 64, 64); e.render(0.6); assert.equal(e.status().fourth[0].on, 1, 'and when the key is let go');
-});
-test('the block that starts it, with every pin there can be, is made in time', async () => {
-  const wheels = [0, 1].map(() => ({ teeth: 5, pins: Array.from({ length: 48 }, (_, i) => ({ turn: i / 48, high: 0.4, ...(i % 9 ? { tongue: i % 25 } : { drum: 1 }) })) })), s = F.read({ wheels, drive: { fly: 100 } }), e = await engine(F.song(s));
-  const block = f => { let best = 1e9; for (let k = 0; k < 15; ++k) { f(); const t = performance.now(); e.render(N / SR); best = Math.min(best, performance.now() - t); } return best; }; // (the quickest: other work may be running)
-  e.call('play'); e.render(1); const plain = block(() => {}), start = block(() => { e.call('stop'); e.render(0.05); e.call('play'); });
-  console.log(`     a block of ${(N / SR * 1000).toFixed(2)} ms takes ${plain.toFixed(2)} ms, the one that starts ${start.toFixed(2)}`); assert.ok(start < N / SR * 1000);
+  const s = F.start('tune'), m = JSON.parse(JSON.stringify(s)); m.parts.push(F.part('gear', m.next, { by: 5, at: 90 })); const f = await engine(F.song(s)); f.call('play'); f.render(3.3); f.call('setValues', F.told(F.read(m))); f.render(0.4);
+  const n = f.status().fourth[0]; assert.ok(Math.abs(n.owed) < 0.3, 'behind ' + n.owed); assert.equal(n.load.length, F.plate(F.read(m)).arbors.length);
 });

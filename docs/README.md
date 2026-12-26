@@ -40,6 +40,7 @@ These are not part of the manual. They say how the program is built, and why.
 | [The song's commands](../ui/os/README.md) | `ui/os`: its packages, and the rules between them |
 | [Use the engine from another program](STUDIO_HOSTS.md) | From Node, a page or C++ |
 | [The icons](icons/METAPHORS.md) | What each one is a picture of |
+| [Faults](FAULTS.md) | What the console says when something breaks, and how the code says it |
 | [Comments on the page](FEEDBACK.md) | The Feedback icon: gather what was said, answer it, and where it is kept |
 | [Access](ACCESSIBLE.md) | What works by keyboard and with a screen reader, and the plan |
 | [Send in a script](../ui/spl/CONTRIBUTING.md) | Where files go, and what to run |

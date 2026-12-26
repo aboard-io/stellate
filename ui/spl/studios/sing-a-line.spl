@@ -1,38 +1,45 @@
 # @title Sing a Line
 # @icon oVOICE
-# @about Sculpt vocal formants, throat timbre, expressive glide and harmonic choir shimmer
+# @about Make a wave sing: open the mouth, stay in tune, shape each word and join the notes
 use "room"
 
 let room = {
   title: "SING A LINE",
   surface: "rack",
   setup: "racks/west-coast",
-  track: 1,
+  track: 2,
   tempo: 92,
-  start: [uncable("COMPLEX OSC TIMBRE"), turn("COMPLEX OSC", "TIMBRE", 0.4), turn("COMPLEX OSC", "INDEX", 0.3)],
-  knobs: [knobrange("COMPLEX OSC", "TIMBRE", "Vowel", 0, 4), knobrange("COMPLEX OSC", "INDEX", "Throat", 0, 4),
-          knobrange("COMPLEX OSC", "MOD RATIO", "Formant", 0.5, 8), knobrange("STRIKE", "FALL", "Breath", 0, 2000),
-          knobrange("GATE", "LAG", "Warmth", 0.5, 50), knobrange("BLOOM", "FALL", "Phrase", 0, 3000)],
+  # A tune for a voice: steps and small leaps in C, one highest note (G) two thirds in, and down again.
+  start: [uncable("COMPLEX OSC TIMBRE"), uncable("COMPLEX OSC INDEX"), turn("COMPLEX OSC", "TIMBRE", 0.4), turn("COMPLEX OSC", "INDEX", 0.6),
+          turn("COMPLEX OSC", "MOD RATIO", 1.4), turn("BLOOM", "RISE", 80), turn("BLOOM", "FALL", 500),
+          line([[0, 60, 4, 0], [4, 62, 2, 0], [6, 64, 4, 0], [10, 67, 2, 0], [12, 64, 2, 0], [14, 62, 2, 0]])],
+  knobs: [knobrange("COMPLEX OSC", "TIMBRE", "Mouth", 0, 4), knobrange("COMPLEX OSC", "MOD RATIO", "Ratio", 0.5, 4),
+          knobrange("STRIKE", "FALL", "Breath", 0, 2000), knobrange("COMPLEX OSC", "INDEX", "Throat", 0, 4),
+          knobrange("GATE", "LAG", "Softness", 0.5, 50), knobrange("BLOOM", "FALL", "Word", 0, 3000)],
   lesson: [
-    step("Open the vowel",
-      [turn("COMPLEX OSC", "TIMBRE", 2.4), listen(2500)],
-      "Turn VOWEL up past the middle to open the vocal fold harmonics.",
-      turned("COMPLEX OSC", "TIMBRE", "above", 1.6),
-      "Raising harmonic energy mimics opening the mouth from a soft OO toward a bright AH."),
-    step("Shift the formant ratio",
-      [turn("COMPLEX OSC", "MOD RATIO", 3.0), listen(2500)],
-      "Sweep FORMANT up to shift the resonant vocal cluster higher.",
-      turned("COMPLEX OSC", "MOD RATIO", "above", 2.2),
-      "Formants are fixed frequency peaks shaped by tongue and lips; moving them transforms bass into soprano."),
-    step("Let the vowel bloom on every note",
-      [cable("BLOOM OUT", "COMPLEX OSC TIMBRE"), listen(2500)],
-      "Patch BLOOM OUT into COMPLEX OSC TIMBRE so each note sings open like a diphthong.",
-      patched("BLOOM OUT", "COMPLEX OSC TIMBRE"),
-      "Real singing voices never hold one static spectrum — vowels glide across every syllable."),
-    step("Lengthen the breath",
-      [turn("STRIKE", "FALL", 1100), listen(2500)],
-      "Turn BREATH decay up so every sung phrase carries smoothly forward.",
-      turned("STRIKE", "FALL", "above", 700),
-      "Longer breath envelopes turn percussive vocal syllables into lyrical legato lines.")
+    because("Sing OO, then AH, on one note. The pitch stays and the sound opens: AH has far more of the high harmonics in it.",
+      step("Open the mouth",
+      [turn("COMPLEX OSC", "TIMBRE", 2.2), listen(2500)],
+      "Turn MOUTH up past the middle. The hum opens towards an AH.",
+      turned("COMPLEX OSC", "TIMBRE", "above", 1.9),
+      "This is not a real vowel, for that needs the shape of a mouth. But open and shut is the part we hear first.")),
+    because("A voice is a string of harmonics that fit one note. Here a second wave is adding some that do not fit, and it sounds like a bell with a sore throat.",
+      step("Bring it into tune",
+      [turn("COMPLEX OSC", "MOD RATIO", 2), listen(2500)],
+      "Turn RATIO slowly up to about two fifths, until the roughness clears.",
+      both(turned("COMPLEX OSC", "MOD RATIO", "above", 1.9), turned("COMPLEX OSC", "MOD RATIO", "below", 2.1)),
+      "At two to one every new partial is a harmonic of the note. A whole number sings, and the places between clang.")),
+    because("Nobody holds one vowel dead still. The mouth opens as a word begins and closes as it ends. WOW is a whole tune on one note.",
+      step("Shape each word",
+      [cable("BLOOM OUT", "COMPLEX OSC TIMBRE"), turn("COMPLEX OSC", "TIMBRE", 0.8), listen(2500)],
+      "Patch BLOOM OUT into COMPLEX OSC TIMBRE. Then turn MOUTH down under a quarter, so there is room to open.",
+      both(patched("BLOOM OUT", "COMPLEX OSC TIMBRE"), turned("COMPLEX OSC", "TIMBRE", "below", 1.1)),
+      "BLOOM rises, then falls, once for every note. The tone has a shape in time, as a word does.")),
+    because("These notes are plucked: each one dies before the next begins. A singer carries the breath across, so that you hear a line and not six notes.",
+      step("Join the notes",
+      [turn("STRIKE", "FALL", 1300), listen(2500)],
+      "Turn BREATH up past the middle, until each note reaches the next.",
+      turned("STRIKE", "FALL", "above", 1000),
+      "A line that moves by step and is joined up is one a voice can sing. Sing it yourself: that is the test."))
   ]
 }

@@ -249,7 +249,7 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
       const rows = all.flatMap((q, i) => {
         if (q.cable) return [h('span.lrk-want' + (on[i] ? '.is-done' : ''), null, to(q.cable[0], () => jackEl(jack(q.cable[0], 'out'))), h('span', null, on[i] ? msg('lesson-rack-is-patched-to') : msg('lesson-rack-to')), to(q.cable[1], () => jackEl(jack(q.cable[1], 'in'))))];
         if (q.free) return [h('span.lrk-want' + (on[i] ? '.is-done' : ''), null, h('span', null, on[i] ? msg('lesson-rack-free') : msg('lesson-rack-take-out')), to(q.free, () => jackEl(jack(q.free, 'in'))))];
-        if (!q.knob) return []; const big = bigOf(q.knob);
+        if (!q.knob || all.findIndex((/** @type {any} */ x) => x.knob && x.knob.join() === q.knob.join()) < i) return []; const big = bigOf(q.knob);
         return [h('span.lrk-want' + (big ? '.is-big' : ''), null, to(big ? big.b.label : q.knob.join(' '), () => (big ? big.el : knobEl(knob(q.knob[0], q.knob[1])))))];
       });
       find.replaceChildren(...(rows.length ? [h('span.lrk-find-lbl', null, msg('lesson-rack-find')), ...rows] : [])); find.hidden = !rows.length;

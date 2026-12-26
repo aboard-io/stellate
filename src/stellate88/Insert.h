@@ -176,6 +176,7 @@ public:
     bool resting() const { return uRested.load(std::memory_order_relaxed) > 0; } // (USER: its program asleep, 49.13)
     const drone::Unit* droneUnit() const { return droneU.load(std::memory_order_acquire); }
     const tabletop::Unit* tabletopUnit() const { return tabletopU.load(std::memory_order_acquire); }
+    fourth::Unit* fourthHand() { return fourthU.load(std::memory_order_acquire); }
     const fourth::Unit* fourthUnit() const { return fourthU.load(std::memory_order_acquire); }
     bool hosting() const { return hosted.load(std::memory_order_acquire); }
     // (the pack's programs, for the tests: an insert prepared without lazyPack always has them)

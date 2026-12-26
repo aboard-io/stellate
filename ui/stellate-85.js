@@ -65,7 +65,7 @@ async function script(name) {
 }
 async function demo(name) {
   try { const p = await script(name); S.pat = p.chain[0]; S.place = 0; S.page = 0; S.view = 'song'; S.picked.clear(); if (!change('DEMO', n => { Object.assign(n, p); }, { quiet: true })) push(); look(); draw(); say(msg('stellate-85-loaded', { name: p.name })); }
-  catch (e) { console.error(e); say(msg('stellate-85-that-demo-did-not-open')); }
+  catch (e) { root.S88Faults.error('', e); say(msg('stellate-85-that-demo-did-not-open')); }
 }
 
 // ============================================================================ the sound
@@ -86,7 +86,7 @@ async function engine() {
       if ((await e.call('setSong', JSON.stringify(built()))) !== true) throw new Error('The engine refused the piece');
       e.call('transport', { mode: 'SONG' }); if (S.box !== box) { e.dispose(); return null; }
       return S.run = run;
-    } catch (x) { console.error(x); if (e) e.dispose(); say(msg('stellate-85-the-sound-did-not-start')); return null; } finally { S.busy = null; }
+    } catch (x) { root.S88Faults.error('', x); if (e) e.dispose(); say(msg('stellate-85-the-sound-did-not-start')); return null; } finally { S.busy = null; }
   })();
 }
 /** the piece as it is now, to the engine */
@@ -154,7 +154,7 @@ function advance(by) { S.cur.s = (S.cur.s + by * S.len + pattern().len * 4) % pa
 async function words(text) {
   const n = D.onsets(notes()).length; if (!n && text.trim()) return say(msg('stellate-85-put-in-some-notes-first-each'));
   let syl = D.tokens(text);
-  if (!/\S-|-\s|[_/]/.test(text) && text.trim()) { try { const got = await root.S88.call('lyricSplit', text, 'EN'); if (Array.isArray(got) && got.length) syl = got.map(x => x.w); } catch (e) { console.error(e); } } // (cut by the dictionary unless the writer has cut it)
+  if (!/\S-|-\s|[_/]/.test(text) && text.trim()) { try { const got = await root.S88.call('lyricSplit', text, 'EN'); if (Array.isArray(got) && got.length) syl = got.map(x => x.w); } catch (e) { root.S88Faults.error('the words', e); } } // (cut by the dictionary unless the writer has cut it)
   if (S.t !== 2) return; setNotes('WORDS', D.setWords(notes(), syl));
   say(!syl.length ? msg('stellate-85-no-words-the-voice-sings-ah') : syl.length > n ? msg('stellate-85-words-too-long', { syllables: syl.length, notes: n, more: syl.length - n }) : '');
 }
@@ -205,8 +205,9 @@ function lights() { // the meters, the scope, where the chain is
   else if (r && r.scope) { r.scope.getFloatTimeDomainData(r.wave); for (let i = 0; i < 64; ++i) x.fillRect(i, 8 - Math.round(clamp(r.wave[i * 12] * 2, -1, 1) * 8), 1, 1); } else x.fillRect(0, 8, 64, 1);
 }
 function frame() {
-  S.raf = 0; if (!S.box || S.rack) return; if (!S.box.isConnected) { if (++S.gone > 30) return unmount(); } else { S.gone = 0; const w = S.box.clientWidth; if (w !== S.width) { S.width = w; draw(); } if (S.dirty || (S.run && S.run.playing) || performance.now() < S.ring + 100) { S.dirty = false; paint(); lights(); } }
+  S.raf = 0; if (!S.box || S.rack) return; if (!S.box.isConnected) { if (++S.gone > 30) return unmount(); } else S.gone = 0;
   S.raf = root.requestAnimationFrame(frame);
+  if (S.box.isConnected) { const w = S.box.clientWidth; if (w !== S.width) { S.width = w; draw(); } if (S.dirty || (S.run && S.run.playing) || performance.now() < S.ring + 100) { S.dirty = false; paint(); lights(); } }
 }
 /** the rows that show the most of the track's notes */
 function look() {
@@ -421,7 +422,7 @@ async function mount(container, host) {
   S.box = container; S.host = host || null; S.gone = 0; S.width = container.clientWidth; S.say = ''; S.seen = '';
   if (!S.p) S.p = D.blank(); if (!S.listening && doc()) { doc().listeners.push(heard); S.listening = true; }
   listen(true);
-  if (!read()) { if (!S.first) { try { S.first = await script('launch-window'); } catch (e) { console.error(e); S.first = D.blank(); } } if (S.box !== container) return; if (!read()) { S.p = copy(S.first); S.pat = S.p.chain[1] || 0; settle(); } }
+  if (!read()) { if (!S.first) { try { S.first = await script('launch-window'); } catch (e) { root.S88Faults.error('', e); S.first = D.blank(); } } if (S.box !== container) return; if (!read()) { S.p = copy(S.first); S.pat = S.p.chain[1] || 0; settle(); } }
   look(); draw(); if (root.document.fonts) root.document.fonts.load("12px 'S85 Pixel'").then(() => { S.dirty = true; }, () => {});
   if (!S.raf) S.raf = root.requestAnimationFrame(frame);
 }

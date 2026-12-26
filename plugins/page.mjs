@@ -54,7 +54,7 @@ function wants(js) {
 let short = 0;
 for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const p = PAGES[e.kind](e), dir = path.join(out, e.id, 'page'), about = fs.readFileSync(path.join(out, e.id, 'plugin.json'), 'utf8');
-  const css = [...p.css, ...PLAIN.css], js = ['kit/sizes.js', '@moves.js', ...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', '').replaceAll('/', '__');
+  const css = [...p.css, ...PLAIN.css], js = ['faults.js', 'kit/sizes.js', '@moves.js', ...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', '').replaceAll('/', '__');
   const later = js.indexOf('os/app/modular.js'); if (later >= 0) { js.splice(later, 1); js.splice(js.indexOf('@song.js') + 1, 0, 'os/app/modular.js'); }
   // (a script with a sheet of its own name is drawn by it)
   const sheets = js.map(f => f.replace(/\.js$/, '.css')).filter(f => !css.includes(f) && f !== 'kit/picker.css' /* (nothing is picked in a plug-in's window) */ && fs.existsSync(f.startsWith('@') ? path.join(HERE, 'ui', f.slice(1)) : path.join(UI, f))).map(f => `${f} is not among its sheets`);

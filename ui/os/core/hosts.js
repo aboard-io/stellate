@@ -58,8 +58,8 @@ const soundOps = (song, t, w) => {
   if (w.brought) set('inserts', w.brought.concat(was.filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !brought(q))).slice(0, 3));
   if (w.clips) { set('mode', 4); set('clips', w.clips); if (w.comps && w.comps.length) set('comps', w.comps); return ops; }
   if ((tr.clips || []).length) set('clips', []); if ((tr.comps || []).length) set('comps', []);
-  if (w.kit) { set('mode', 3); set('kit', w.kit); if (tr.host) set('host', null); return ops; }
-  let patch = w.patch;
+  if (w.kit) { set('mode', 3); set('kit', w.kit.map((/** @type {any} */ p) => M().patch(clone(p)))); if (tr.host) set('host', null); return ops; }
+  let patch = w.patch && M().patch(clone(w.patch)); // (whole, as a song read from a file has it)
   if (w.rack && patch) {
     const { op, ...design } = w.rack, set1 = (song.tables || []).find((/** @type {any} */ x) => x.name === patch.ops[op].table), e = set1 && set1.design >= 0 && (song.micro || [])[set1.design];
     if (!e || !same(e.graph, w.rack.graph)) { // (its design has gone from the song: built again, under the name it is given now)

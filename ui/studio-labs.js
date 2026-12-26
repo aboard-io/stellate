@@ -156,10 +156,10 @@ function run(app, cvs, on, step, paint) {
   let was = 0, size = '';
   const tick = t => {
     if (!cvs.isConnected || runtime.activeApp !== app) return;
+    runtime.raf = requestAnimationFrame(tick);
     const dt = Math.min(0.05, (t - (was || t)) / 1000), now = cvs.clientWidth + 'x' + cvs.clientHeight, go = on(); was = t;
     if (go) step(dt);
     if (go || cvs.dirty || now !== size) { cvs.dirty = false; size = now; paint(t / 1000); }
-    runtime.raf = requestAnimationFrame(tick);
   };
   clearRafAndTimers(); runtime.raf = requestAnimationFrame(tick);
 }
@@ -294,7 +294,7 @@ function stopLabs(keep = '') {
     try {
       if (id === 'room') lab.stopAll();
       else lab.stop();
-    } catch (e) { console.error(e); }
+    } catch (e) { root.S88Faults.error('', e); }
   }
   runtime.solar.playing = false;
   runtime.gravity.playing = runtime.garden.playing = false;

@@ -1,94 +1,207 @@
 {
- "about": "The Fourth Hand is a watch that plays. Pins on two wheels lift steel tongues on one comb, and the comb gives. These commands build it and run it.",
- "intro": "[The Fourth Hand](#lab:fourth-hand) is in the song, or it is a track's instrument.\n\nIts tongues share one mounting on springs. A loud pin lifts the whole comb. A quiet pin at the same moment then bends its tongue less, or misses it. `fourth.set control=\"comb.held\" value=1` clamps the comb, and the lost notes come back.",
+ "about": "The Fourth Hand is a clockwork that plays. A weight turns gears, and what the gears carry plucks steel combs and throws hammers. These commands build it and run it.",
+ "intro": "[The Fourth Hand](#lab:fourth-hand) is in the song, or it is a track's instrument.\n\nOne tooth goes by in each sixteenth at the first wheel, which is part 1 and has 16 teeth. So a part with 12 teeth turns once in 12 sixteenths, whatever stands between. Each new part has the next number, and keeps it.\n\nA comb gives when a pin lifts it. A quiet pin at the same moment then bends its tine less, or misses it. `fourth.set control=\"comb.held\" value=1` clamps the combs, and the lost notes come back.",
  "args": {
   "t": "The track that has it as its instrument, counted from 0. Leave it out for the song's own."
  },
  "commands": {
   "fourth.use": {
-   "about": "Puts in one of the three starts, with its pins and settings. If you had turned the volume down, the new one is down as far.",
+   "about": "Puts in one of the seven programs, with its parts and settings. If you had turned the volume down, the new one is down as far.",
    "args": {
-    "value": "`tune`, `beat` or `three`."
+    "value": "`lullaby`, `tune`, `beat`, `three`, `apart`, `five` or `empty`."
    },
    "example": "fourth.use value=\"beat\"",
    "see": [
     "fourth.play",
-    "fourth.bare"
+    "fourth.add"
+   ]
+  },
+  "fourth.add": {
+   "about": "Puts a new part on the plate, against a wheel, on its shaft, or free. If other teeth are in its way it goes round the wheel to the nearest place that is clear. Without a place it takes the first that is.",
+   "args": {
+    "kind": "`gear`, `pins` for a disc, `cam` for a hammer, `cross` for a step wheel, `snail` for a chord cam, or `adder`.",
+    "teeth": "How many teeth it has, 8 to 64.",
+    "by": "The part that is to turn it. Their rims meet.",
+    "at": "The direction it lies in from there, in degrees: 0 is right, 90 is down.",
+    "on": "The part whose shaft it is to share, in place of `by`.",
+    "x": "Millimetres from the left of the plate, to lay it down with nothing to turn it.",
+    "y": "Millimetres from the top.",
+    "to": "For a hammer, the direction its drum or bell lies in, in degrees."
+   },
+   "example": "fourth.use value=\"empty\"\nfourth.add kind=\"gear\" teeth=24 by=1 at=41\nfourth.add kind=\"pins\" teeth=12 by=2 at=84",
+   "see": [
+    "fourth.place",
+    "fourth.take"
+   ],
+   "notes": "A plate holds 16 parts. Of these, 4 can be discs, 4 hammers, 2 step wheels, 2 adders and 1 a chord cam."
+  },
+  "fourth.place": {
+   "about": "Moves a part to another wheel, another shaft or another side of the same wheel. The parts it turns go with it.",
+   "args": {
+    "part": "The part, by its number.",
+    "by": "The part that is to turn it. Their rims meet.",
+    "at": "The direction it lies in from there, in degrees: 0 is right, 90 is down.",
+    "on": "The part whose shaft it is to share, in place of `by`.",
+    "x": "Millimetres from the left of the plate, to lay it down with nothing to turn it.",
+    "y": "Millimetres from the top.",
+    "to": "For a hammer, the direction its drum or bell lies in, in degrees."
+   },
+   "example": "fourth.use value=\"empty\"\nfourth.add kind=\"gear\" teeth=24 by=1 at=41\nfourth.place part=2 by=1 at=70",
+   "see": [
+    "fourth.add"
+   ]
+  },
+  "fourth.take": {
+   "about": "Takes a part off the plate. The parts it turned stay where they are, and stop.",
+   "args": {
+    "part": "The part, by its number."
+   },
+   "example": "fourth.use value=\"lullaby\"\nfourth.take part=2",
+   "see": [
+    "fourth.add"
+   ]
+  },
+  "fourth.chain": {
+   "about": "Leads a chain from a part to an adder's second input. The adder turns by half of each of its two inputs, so two nearly equal speeds drift slowly.",
+   "args": {
+    "part": "The adder, by its number.",
+    "from": "The part the chain comes from. Leave it out to take the chain off."
+   },
+   "example": "fourth.use value=\"apart\"\nfourth.chain part=5",
+   "see": [
+    "fourth.add"
+   ]
+  },
+  "fourth.sound": {
+   "about": "Chooses what a hammer strikes.",
+   "args": {
+    "part": "The hammer, by its number.",
+    "value": "`drum`, `bell` or `block`."
+   },
+   "example": "fourth.use value=\"empty\"\nfourth.add kind=\"cam\" teeth=16 by=1 at=60\nfourth.sound part=2 value=\"bell\"",
+   "see": [
+    "fourth.step"
+   ]
+  },
+  "fourth.stairs": {
+   "about": "Sets the stairs of a chord cam. Every comb leans on them, so each stair moves all the pins to other notes of the scale.",
+   "args": {
+    "part": "The chord cam, by its number.",
+    "value": "2 to 8 numbers from -12 to 12, each a move in steps of the scale."
+   },
+   "example": "fourth.use value=\"empty\"\nfourth.add kind=\"snail\" teeth=32\nfourth.stairs part=2 value=\"0 -2 -4 -3\"",
+   "see": [
+    "fourth.add"
    ]
   },
   "fourth.pin": {
-   "about": "Puts a pin in a wheel. The wheel goes one tooth a sixteenth, so the pin speaks once in each turn. A wheel holds 48.",
+   "about": "Puts a pin in a disc. It plays once in each turn. A disc holds 48.",
    "args": {
-    "wheel": "The wheel: 1 on the left, 2 on the right.",
-    "at": "Where it speaks, in sixteenths from the wheel's start. It may fall between two.",
-    "tongue": "The lowest tongue is 0 and the highest 24, a semitone apart.",
-    "drum": "`true` for a pin that lifts the hammer, not a tongue.",
-    "high": "How high it stands, 0.04 to 0.4 mm. A higher pin bends its tongue further, and lifts the comb more."
+    "part": "The disc, by its number.",
+    "turn": "Where on the turn, from 0 to 1.",
+    "tongue": "The tine. The lowest is 0 and the highest 24, a step of the scale apart.",
+    "high": "How high it stands, 0.04 to 0.4 mm. A higher pin plays louder, and lifts the comb more."
    },
-   "example": "fourth.pin wheel=1 at=4 tongue=7 high=0.25",
+   "example": "fourth.use value=\"empty\"\nfourth.add kind=\"pins\" teeth=16\nfourth.pin part=2 turn=0.625 tongue=7 high=0.25",
    "see": [
     "fourth.move",
     "fourth.unpin"
    ]
   },
   "fourth.move": {
-   "about": "Moves a pin round its wheel, along it to another tongue, or makes it higher or lower. What is left out stays as it is.",
+   "about": "Moves a pin round its disc, across it to another tine, or makes it higher or lower. What is left out stays as it is.",
    "args": {
-    "wheel": "The wheel: 1 on the left, 2 on the right.",
-    "pin": "The pin, by its number, which it keeps while it is in the wheel.",
-    "at": "Where it speaks, in sixteenths from the wheel's start. It may fall between two.",
-    "tongue": "The lowest tongue is 0 and the highest 24, a semitone apart.",
-    "drum": "`true` for a pin that lifts the hammer, not a tongue.",
-    "high": "How high it stands, 0.04 to 0.4 mm. A higher pin bends its tongue further, and lifts the comb more."
+    "part": "The disc, by its number.",
+    "pin": "The pin, by its number, which it keeps while it is in the disc.",
+    "turn": "Where on the turn, from 0 to 1.",
+    "tongue": "The tine. The lowest is 0 and the highest 24, a step of the scale apart.",
+    "high": "How high it stands, 0.04 to 0.4 mm. A higher pin plays louder, and lifts the comb more."
    },
-   "example": "fourth.use value=\"tune\"\nfourth.move wheel=1 pin=1 at=2 high=0.3",
+   "example": "fourth.use value=\"empty\"\nfourth.add kind=\"pins\" teeth=16\nfourth.move part=2 pin=1 tongue=9 high=0.3",
    "see": [
     "fourth.pin"
    ]
   },
   "fourth.unpin": {
-   "about": "Takes one pin out of its wheel.",
+   "about": "Takes one pin out of its disc.",
    "args": {
-    "wheel": "The wheel: 1 on the left, 2 on the right.",
-    "pin": "The pin, by its number, which it keeps while it is in the wheel."
+    "part": "The disc, by its number.",
+    "pin": "The pin, by its number, which it keeps while it is in the disc."
    },
-   "example": "fourth.use value=\"tune\"\nfourth.unpin wheel=1 pin=1",
+   "example": "fourth.use value=\"empty\"\nfourth.add kind=\"pins\" teeth=16\nfourth.unpin part=2 pin=1",
    "see": [
     "fourth.pin",
     "fourth.bare"
    ]
   },
   "fourth.bare": {
-   "about": "Takes every pin out of one wheel, or of both.",
+   "about": "Takes every pin out of one disc, or of all of them.",
    "args": {
-    "wheel": "The wheel, 1 or 2. Leave it out for both."
+    "part": "The disc, by its number. Leave it out for all."
    },
-   "example": "fourth.use value=\"tune\"\nfourth.bare wheel=2",
+   "example": "fourth.use value=\"lullaby\"\nfourth.bare",
    "see": [
     "fourth.pin"
    ]
   },
-  "fourth.set": {
-   "about": "Sets one part of the machine by name: `comb.held` for the clamp, `comb.gap`, `comb.stiff`, `drive.fly`, `drive.error`, `drive.direct`, `hammer.spring`, `hammer.skin`, `hammer.pad`, `wheel1.teeth`, `wheel1.start`, the same for `wheel2`, and `low`, `felt`, `board` and `level`.",
+  "fourth.step": {
+   "about": "Cuts a step in a hammer's cam. The cam lifts the hammer, and it falls at the step. A cam holds 8.",
    "args": {
-    "control": "The part, by its name.",
-    "value": "A number in that part's own unit. 1 is on and 0 is off."
+    "part": "The hammer, by its number.",
+    "turn": "Where on the turn, from 0 to 1.",
+    "high": "How far the hammer falls, 0.04 to 0.4 mm. A longer fall hits harder and is heavier to lift."
    },
-   "example": "fourth.set control=\"comb.held\" value=1",
+   "example": "fourth.use value=\"empty\"\nfourth.add kind=\"cam\" teeth=16 by=1 at=60\nfourth.step part=2 turn=0.5 high=0.2",
+   "see": [
+    "fourth.restep",
+    "fourth.unstep"
+   ]
+  },
+  "fourth.restep": {
+   "about": "Moves a step of a cam, or makes it deeper or shallower. What is left out stays as it is.",
+   "args": {
+    "part": "The hammer, by its number.",
+    "step": "The step, by its number, which it keeps while it is in the cam.",
+    "turn": "Where on the turn, from 0 to 1.",
+    "high": "How far the hammer falls, 0.04 to 0.4 mm. A longer fall hits harder and is heavier to lift."
+   },
+   "example": "fourth.use value=\"empty\"\nfourth.add kind=\"cam\" teeth=16 by=1 at=60\nfourth.restep part=2 step=1 turn=0.25",
+   "see": [
+    "fourth.step"
+   ]
+  },
+  "fourth.unstep": {
+   "about": "Takes a step out of a cam, so the hammer no longer falls there.",
+   "args": {
+    "part": "The hammer, by its number.",
+    "step": "The step, by its number, which it keeps while it is in the cam."
+   },
+   "example": "fourth.use value=\"empty\"\nfourth.add kind=\"cam\" teeth=16 by=1 at=60\nfourth.unstep part=2 step=1",
+   "see": [
+    "fourth.step"
+   ]
+  },
+  "fourth.set": {
+   "about": "Sets one control of the machine by name: `drive.weight`, `drive.fly`, `drive.error` for the swing, `comb.held` for the clamp, `comb.gap`, `comb.stiff`, `felt`, `board`, and `level`. A part's own are `g` and its number, as in `g2.teeth` and `g3.low`.",
+   "args": {
+    "control": "The control, by its name.",
+    "value": "A number in that control's own unit. 1 is on and 0 is off."
+   },
+   "example": "fourth.use value=\"lullaby\"\nfourth.set control=\"comb.held\" value=1",
    "see": [
     "fourth.use"
    ]
   },
   "fourth.put": {
-   "about": "Sets everything about the machine at once, pins too. Anything left out is as it comes.",
+   "about": "Sets everything about the machine at once, its parts too. Anything left out is as it comes.",
    "args": {
     "value": "The whole state, as `song.labs.fourth` holds it."
    },
+   "example": "fourth.put value={ scale: \"MINOR\", parts: [{ id: 2, kind: \"pins\", teeth: 15, by: 1, at: 45, low: 48, pins: [{ id: 1, turn: 0, tongue: 7, high: 0.3 }] }] }",
    "see": [
     "fourth.use",
     "fourth.set"
-   ],
-   "example": "fourth.put value={ low: 48, wheels: [{ teeth: 15, pins: [{ turn: 0, tongue: 7, high: 0.3 }] }] }"
+   ]
   },
   "fourth.clear": {
    "about": "Takes the machine out of the song. It starts afresh the next time it is opened. A track that has it as its instrument keeps it.",
@@ -125,12 +238,23 @@
    "changes": "the tracks and scenes of the song"
   },
   "fourth.print": {
-   "about": "Writes what the machine plays as notes on new tracks: the tongues on one, the hammer on another. Each is as late and as loud as the machine plays it, and a pin that misses writes nothing. It writes until both wheels are back where they began, 16 bars at most.",
+   "about": "Writes what the machine plays as notes on new tracks: the combs on one, the hammers on another. Each is as late and as loud as the machine plays it, and a pin that misses writes nothing. It writes until every wheel is back where it began, 16 bars at most.",
    "see": [
     "fourth.keep"
    ],
    "needs": "a pin that is heard, and room for two tracks",
    "why": "It asks the sound engine for its result, and the machine that makes this page has none."
+  },
+  "fourth.choose": {
+   "about": "Sets the scale of the combs. Every pin keeps its tine, and the tine takes the note of the new scale.",
+   "args": {
+    "control": "`scale`.",
+    "value": "A scale's name, such as `MINOR`."
+   },
+   "example": "fourth.use value=\"lullaby\"\nfourth.choose control=\"scale\" value=\"MINOR\"",
+   "see": [
+    "fourth.set"
+   ]
   }
  }
 }

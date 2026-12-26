@@ -46,7 +46,7 @@ builders['buchla-100'] = (el, host) => {
   el.className = 'b1'; // (the workshop's own buttons and paper stay out of the rack)
   const says = h('output', { 'aria-live': 'polite' }), name = h('input', { class: 'p-field', 'aria-label': msg('hundred-loop-name'), placeholder: msg('hundred-loop-name'), maxLength: 36 }), view = Object.assign(document.createElement('canvas'), { width: 320, height: 60 }), rack = h('div', { class: 'b1-rack' });
   let busy = false;
-  const job = (label, work) => { const b = button(label, async () => { const p = patch(); if (busy || !p) return; busy = b.disabled = true; try { await work(p); } catch (e) { says.textContent = msg('hundred-could-not-make',{reason:e && e.message || String(e)}); console.error(e); } finally { busy = b.disabled = false; } }, 'p-btn'); return b; };
+  const job = (label, work) => { const b = button(label, async () => { const p = patch(); if (busy || !p) return; busy = b.disabled = true; try { await work(p); } catch (e) { says.textContent = msg('hundred-could-not-make',{reason:e && e.message || String(e)}); root.S88Faults.error('', e); } finally { busy = b.disabled = false; } }, 'p-btn'); return b; };
   view.setAttribute('role', 'img'); view.setAttribute('aria-label', msg('hundred-scope'));
   el.append(h('div', { class: 'b1-bar' }, view,
     job('Print WAV', async p => { wav(p.title, await render(p, 1, 2)); says.textContent = msg('hundred-printed',{count:p.stages}); }),

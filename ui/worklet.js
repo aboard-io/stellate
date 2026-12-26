@@ -59,6 +59,7 @@ class S88Processor extends AudioWorkletProcessor {
     this.dust = /** @type {Uint8Array | null} */ (null);
     /** shared with the page: [the page is going, the engine is let go] */
     this.over = options.processorOptions.over ? new Int32Array(options.processorOptions.over) : null;
+    this.awaitEnd();
     /** @type {(Rehearsal & { from: number, done: number, heard: Set<number> }) | null} */
     this.rehearsal = options.processorOptions.rehearsal ? { ...options.processorOptions.rehearsal, from: 0, done: 0, heard: new Set() } : null;
     /** @type {WorkletTiming} */
@@ -83,9 +84,9 @@ class S88Processor extends AudioWorkletProcessor {
     /** @type {ArrayBuffer[]} */
     this.tapTransfer = [];
     this.port.onmessage = e => {
-      if(e.data.type==='dispose'){this.letGo();if(e.data.sweep)this.sweep(8*SWEEPS);this.port.close();return;}
+      if(e.data.type==='dispose'){this.letGo();if(this.over)Atomics.notify(this.over,0);this.port.close();return;}
       if(e.data.type==='turn'){this.owed=false;if(this.m)this.tidy();return;}
-      if(this.m)this.take(e.data);
+      if(this.m)try{this.take(e.data);}catch(x){/** @type {any} */ (globalThis).S88Faults?.post(this.port,x,'the engine\'s '+(e.data.cmd||e.data.type));throw x;}
       else this.waiting.push(e.data);
     };
     globalThis.S88Engine({ wasmBinary: options.processorOptions.wasm, print() {}, printErr() {} }).then(m => {
@@ -97,7 +98,7 @@ class S88Processor extends AudioWorkletProcessor {
       this.port.postMessage({ type: 'ready', sampleRate });
       for (const d of this.waiting) this.take(d);
       this.waiting = [];
-    }, err => this.port.postMessage({ type: 'error', message: String(err) }));
+    }, err => { /** @type {any} */ (globalThis).S88Faults?.post(this.port, err, 'the engine did not start'); this.port.postMessage({ type: 'error', message: String(err) }); });
   }
 
   /** the engine and all its memory let go. Safari keeps the worklet of a page that is gone, with whatever it still holds */
@@ -112,6 +113,28 @@ class S88Processor extends AudioWorkletProcessor {
   sweep(n) {
     for (let i = 0; i < n; ++i) this.dust = new Uint8Array(4 << 20);
     this.dust = null;
+  }
+
+  /** One step of the end, when the page has said that it is going: the engine is let go, and the last step answers the page
+   *  (ui/web-backend.js, farewell) @returns {boolean} whether there are more */
+  part() {
+    const over = /** @type {Int32Array} */ (this.over);
+    if (this.sweeps >= SWEEPS) return false;
+    if (!this.sweeps) this.letGo();
+    this.sweep(8);
+    if (++this.sweeps < SWEEPS) return true;
+    Atomics.store(over, 1, 1);
+    return false;
+  }
+
+  /** With the sound asleep, as it is before the first press, no block comes to see the page's flag. The flag can wake this thread
+   *  itself, where the browser has waitAsync; and a wait that runs out is the pause between two steps */
+  async awaitEnd() {
+    const over = this.over, wait = /** @type {any} */ (Atomics).waitAsync;
+    if (!over || !wait) return;
+    await wait(over, 0, 0).value;
+    if (!Atomics.load(over, 0)) return; // (woken because this engine is done with, and its page stays)
+    while (this.part()) await wait(over, 1, 0, 2).value;
   }
 
   /** a string in the engine's memory (the caller frees it) @param {string} s */
@@ -177,7 +200,7 @@ class S88Processor extends AudioWorkletProcessor {
       // (a call that throws still answers, so the screen's promise for it never hangs: COMPOSE waits on SMART MIX's)
       let json, a = 0, b = 0;
       const c0 = globalThis.__s88now();
-      try { a = this.str(d.cmd); b = this.str(JSON.stringify(d.args || [])); json = m.UTF8ToString(m._s88_call(a, b)); } catch (e) { json = JSON.stringify({ error: d.cmd + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
+      try { a = this.str(d.cmd); b = this.str(JSON.stringify(d.args || [])); json = m.UTF8ToString(m._s88_call(a, b)); } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s ' + d.cmd); json = JSON.stringify({ told: true, error: d.cmd + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       m._free(a); m._free(b);
       if (this.pieces && this.pieces.lacked() && (d.tries = (d.tries || 0) + 1) < 3) { // (it reads a sound that is not here: given again when that is)
         this.want();
@@ -203,7 +226,7 @@ class S88Processor extends AudioWorkletProcessor {
           m._free(j); m._free(p);
           json = ok ? 'true' : 'false';
         }
-      } catch (e) { json = JSON.stringify({ error: d.type + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
+      } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s ' + d.type); json = JSON.stringify({ told: true, error: d.type + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       this.port.postMessage({ type: 'result', id: d.id, json });
     } else if (d.type === 'card') { // (answers the card's own line of the cards' list, as the engine's `card` call does)
       let json;
@@ -217,7 +240,7 @@ class S88Processor extends AudioWorkletProcessor {
         const a = this.str('cards'), b = this.str('[]'), all = JSON.parse(m.UTF8ToString(m._s88_call(a, b)));
         m._free(a); m._free(b);
         json = JSON.stringify(all[d.name] || { in: !!took });
-      } catch (e) { json = JSON.stringify({ error: 'card: ' + String(e && /** @type {any} */ (e).message || e) }); }
+      } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s card of samples'); json = JSON.stringify({ told: true, error: 'card: ' + String(e && /** @type {any} */ (e).message || e) }); }
       this.port.postMessage({ type: 'result', id: d.id, json });
     } else if (d.type === 'settled') {
       this.port.postMessage({ type: 'result', id: d.id, json: 'true' });
@@ -294,11 +317,7 @@ class S88Processor extends AudioWorkletProcessor {
   process(inputs, outputs) {
     if (this.disposed && !(this.over && this.sweeps < SWEEPS && Atomics.load(this.over, 0))) return false;
     if (this.over && Atomics.load(this.over, 0)) { // (the page is going: ui/web-backend.js waits for this answer)
-      if (!this.sweeps) this.letGo();
-      this.sweep(8);
-      if (++this.sweeps < SWEEPS) return true;
-      this.disposed = true; Atomics.store(this.over, 1, 1);
-      return false;
+      return this.part();
     }
     const m = this.m, out = outputs[0];
     if (!m || !out || !out[0]) return true;

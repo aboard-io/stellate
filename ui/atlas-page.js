@@ -105,7 +105,7 @@ function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box,
       if (gone) return;
       now = how === 'page' ? page(lines) : show(rowsOf(lines.join('\n'), endOf(of)));
       return;
-    } catch (e) { if (gone) return; console.warn('shown as text:', e); inner.replaceChildren(); }
+    } catch (e) { if (gone) return; W.S88Faults.warn('shown as text', e); inner.replaceChildren(); }
     now = lines(n, inner, map, !preview);
   };
   /** every line of a text */
@@ -174,7 +174,7 @@ let reads = /** @type {any} */ (null), keyNow = '';
 const map = W.map = W.S88Atlas.create($('#map'), { source, icon, address: true, over: (/** @type {any[]} */ shown, /** @type {any} */ win, /** @type {any} */ map, /** @type {any[]} */ list) => connections(shown, win, map).concat(people ? people.over(shown, win, list) : []), only: W.S88AtlasScope && W.S88AtlasScope.only, ground: '#f4f3ee', words: { map: 'Map of the system. Arrows move, Enter opens, Escape goes out' },
   /* (what has parts is gone into. It is text when that is asked for: docs/ZUI.md, 16) */ traits: (/** @type {any} */ n, /** @type {boolean} */ text) => n.more & 2 && (text || !n.parts) ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null, mount: viewer, commands: [{ id: 'view.source', touch: 'bar', keys: 'V', doc: 'Shows an open document as the text it is written in, or as a page or table again', when: (/** @type {any} */ m) => m.lock.state === 'locked' && !!madeFor(m.L.id) || 'nothing with two views is open', does() { plain = !plain; if (again) again(); paintBar(); return plain ? 'As it is written' : 'Laid out to be read'; } }], moved: () => { paintBar(); paintKey(); }, told: (/** @type {string} */ t) => reads && reads.announce({ message: t }) });
 /** who is here, what is said of a thing, and what is being done (docs/ZUI.md, 9) @type {any} */ let people = null;
-try { people = W.S88AtlasPeople.mount(map, source, () => whereNow()?.id); } catch (e) { console.warn('no people:', e); }
+try { people = W.S88AtlasPeople.mount(map, source, () => whereNow()?.id); } catch (e) { W.S88Faults.warn('nobody else is shown', e); }
 map.el.addEventListener('atlas-ready', () => { const w = () => { paintBar(); if (map.moving) requestAnimationFrame(w); }; requestAnimationFrame(w); });
 reads = W.S88AtlasAccess.mount(map.el, map, {
   running: (/** @type {any[]} */ rows) => people?.runningText(rows),

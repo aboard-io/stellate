@@ -133,7 +133,7 @@ const wanted = key => [...doc.querySelectorAll('img[data-vt="' + key + '"]')];
 function make1(spec, key) {
   const r = resolve(spec); if (!r) return null;
   big = big || canvas(VE().W, VE().H); small = small || canvas(W, H);
-  let ok = false; try { ok = r.draw(big); } catch (e) { console.error('video picture', key, e); return null; }
+  let ok = false; try { ok = r.draw(big); } catch (e) { root.S88Faults.error('the picture of ' + key, e); return null; }
   if (!ok) return null;
   const g = small.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(big, 0, 0, W, H);
   const url = small.toDataURL('image/webp', .82);

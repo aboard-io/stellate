@@ -341,11 +341,11 @@ function mount(el, host) {
   }
   const changed = () => { if (!page) return; const l = level(); if (!l && M.song.tracks[t]?.mode !== 3) t = drums()[0] ?? -1; still = false; refresh(); buttons(); if (!mineNow && l) judged(null); };
   const visible = () => { if (document.hidden) { St.listen(false); M.flush(); } else { seen = ''; refresh(); } };
-  function fail(e) { console.warn(e); broken = String(e?.message || e); wait.hidden = false; put(wait, msg('stoats-no-picture')); if (!plain) flip(true); }
+  function fail(e) { root.S88Faults.error('the hillside is not drawn, so the plain table is shown', e); broken = String(e?.message || e); wait.hidden = false; put(wait, msg('stoats-no-picture')); if (!plain) flip(true); }
   /** the patterns, once. Then the room begins: where one was, or with the book open */
   async function fetchBook() {
     try { const got = await Book.load(); if (page !== me) return; St.learn(got.text); book = got.book; pair = null; shelf.set(book); refresh(); buttons(); if (level()) { St.listen(true, false); advise(); } else { welcome(); if (!St.state().level) shelf.open(); } }
-    catch (e) { console.warn(e); if (page === me) { shelf.lost(); welcome(); } }
+    catch (e) { root.S88Faults.error('the book of patterns did not come', e); if (page === me) { shelf.lost(); welcome(); } }
   }
   const watch = new ResizeObserver(([e]) => { const r = e.contentRect; if (Math.abs(r.width - size.w) + Math.abs(r.height - size.h) < 1) return; size = { w: r.width, h: r.height }; if (!field.hidden) lay(); }), still2 = () => { still = false; };
   page = { box, frame: 0, at: null, struck: [], playing: false, get stage() { return stage; }, get broken() { return broken; }, get book() { return book; }, dispose() { watch.disconnect(); Doc.listeners.splice(Doc.listeners.indexOf(changed) >>> 0, Doc.listeners.includes(changed) ? 1 : 0); document.removeEventListener('visibilitychange', visible); calm.removeEventListener('change', still2); stage?.stop(); stage = null; } };
