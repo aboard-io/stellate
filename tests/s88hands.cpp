@@ -128,6 +128,16 @@ int main() {
         check(h5 == 1 && m.held(0) == 1, "a MONO instrument goes to the new key and back to the one held");
         m.run(6);
         check(m.held(0) == 0, "and stops with it");
+        // the left hand is muted while both hold one key of it: its own finger comes off, and not the other's
+        const auto mono = [](const std::string& more) { return song(track("R", TONE, note(0, 60, 6), "", "", 1) + "," + track("L", TONE, note(2, 60, 20), INTO + more)); };
+        Rig q(mono(""));
+        q.play(4);
+        check(q.held(1) == 1, "the left hand is on it too");
+        q.studio.setSong(mono(",\"mute\":1"));
+        q.run(1);
+        check(q.held(0) == 1, "MUTE on one hand of a MONO instrument leaves the other's key down");
+        q.run(3);
+        check(q.held(0) == 0, "and when that comes up nothing is left of the muted one's");
     }
     { // a key struck again just as it ends, by a player who is loose with the time: every stroke is heard for as long as it was written
         const std::string LOOSE = ",\"human\":60";
@@ -158,13 +168,16 @@ int main() {
         // under the pedal the strings of the stroke before ring on, and the new one is heard
         Rig wet(song(track("R", piano(0), strokes, LOOSE, PEDAL) + "," + idle));
         wet.play(32);
-        double least = 1e9, most = 0;
-        for (int k = 4; k < 32; k += 4) { const double e = energy(wet.mix, k + 1, k + 3); least = std::min(least, e); most = std::max(most, e); }
-        check(least > most * 0.2, "with the pedal down every stroke sounds");
+        double least = 1e9;
+        for (int k = 4; k < 32; k += 4) least = std::min(least, energy(wet.mix, k + 0.2, k + 1.2) / energy(wet.mix, k - 1.2, k - 0.2));
+        std::printf("     a stroke beside the ringing before it: %.3g at least\n", least);
+        check(least > 1.1, "with the pedal down every stroke sounds");
         // a key held on the keyboard over the pattern's strokes of it: let go, nothing hangs
         Rig live(song(track("R", TONE, strokes, LOOSE) + "," + idle));
         live.play(1); live.run(9, { midi(0x90, 60, 100) }); live.run(1, { midi(0x80, 60, 64) });
-        live.run(23); live.studio.command({ Command::Stop }); live.run(1);
+        live.run(18.5); // (a stroke lasts to the next: 28 to 32 are down, and then the pattern begins again)
+        check(live.held(0) == 1, "a live key over the pattern's own leaves only the pattern's");
+        live.run(4.5); live.studio.command({ Command::Stop }); live.run(1);
         check(live.held(0) == 0, "a live key over the pattern's own does not hang");
     }
     { // whose key it is: an end lets go its own stroke and no other

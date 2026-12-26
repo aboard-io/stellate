@@ -2,7 +2,9 @@
 
 <!-- tutorial -->
 
-A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. There are six courses, a page that trains the ear and a page on the circle of fifths. This page shows how to work through them, and gives a recording to hear beside each subject.
+A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. There are six courses, a page that trains the ear and a page on the circle of fifths.
+
+To write a first piece with help at every step, begin with [Write my first song](first-song.md). This page shows how to work through them, and gives a recording to hear beside each subject.
 
 ## What you make
 
@@ -10,7 +12,7 @@ You make a short piece in each lesson: a line, a row of chords, a beat or the pl
 
 ## Before you start
 
-- Open a song with a melodic track and a drum track. A lesson plays its notes with the sounds of the open song.
+- Open a song with a melodic track and a drum track. A lesson can play its notes with a sound of the open song.
 - Know that a lesson does not change the song until you choose **Put it in the song**.
 
 Table: The courses
@@ -28,16 +30,16 @@ Table: The courses
 
 ## Open a course
 
-To open a course from the finder:
+To open a course from the Library:
 
 1. Click **Library** in the bar.
 2. Click the shelf **Learn**.
 3. Click **Lessons**.
-   The eight subjects stand in a list.
+   The subjects stand in a list, with pieces for the piano before them.
 4. Click a subject.
 5. Click **Start**.
-   The course fills the window, at the lesson where you left it.
-6. Press **Close** when you want to go back to the song.
+   The course opens over the song, at the lesson where you left it.
+6. Click the cross at the top right when you want to go back to the song.
 
 ## Work through a lesson
 
@@ -64,7 +66,7 @@ Table: The controls of a course
 | Control | Function |
 | --- | --- |
 | The numbers | Open a lesson. You can take them in any order. |
-| **Played by** | Chooses the track whose sound plays the notes. Drum grooves and Song form do not have it. |
+| **Sound** | Chooses what plays the notes: modelled instruments, or a track of the song. Drum grooves and Song form do not have it. |
 | **Hear the example** | Plays an example of the subject. |
 | **Hear mine** | Plays what you wrote. |
 | **Take back** | Takes back your last change. |

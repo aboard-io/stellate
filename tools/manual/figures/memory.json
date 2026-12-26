@@ -1,34 +1,28 @@
 {
- "memory-limits": {
-  "address": "#song",
-  "do": [
-   "track:2",
-   "click:Sound",
-   "eval:(()=>{const e=[...document.querySelectorAll('.dock *')].filter(x=>/^Limits on the song$/.test(x.innerText)).pop();e.scrollIntoView();return 1})()",
-   "wait:300",
-   "click:css=.dock [aria-label^=\"More of Limits\"]",
-   "wait:600"
-  ],
-  "part": [
-   600,
-   540,
-   840,
-   360
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    655,
-    625
-   ],
-   [
-    860,
-    640
-   ],
-   [
-    1335,
-    860
-   ]
-  ]
- }
+  "memory-limits": {
+    "address": "#t1.sound",
+    "do": [
+      "wait:700",
+      "eval:document.querySelector('[aria-label^=\"More of Limits\"]').click()",
+      "wait:500",
+      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=99999;return e&&e.className})()",
+      "wait:500"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        611,
+        594
+      ],
+      [
+        898,
+        610
+      ],
+      [
+        1240,
+        796
+      ]
+    ]
+  }
 }

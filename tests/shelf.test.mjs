@@ -44,3 +44,14 @@ test('the old mountain address opens A very long goodnight in Tape and grain', (
   assert.equal(entry.at.node, 'studios.tape');
   assert.equal(S.icon(entry), 'fx:TAPE ECHO');
 });
+
+// Two files that set one name on the page: the later one wins, and what read the first breaks. (The shelf of the
+// genres' rhythms and the Library's shelf once shared a name, and Compose could not write house.)
+test('no two files of the page set the same name', () => {
+  const sets = new Map(), skip = /^(lib|docs|spl|assets)\//;
+  for (const f of readdirSync(UI, { recursive: true }).map(String).filter(f => f.endsWith('.js') && !skip.test(f))) {
+    for (const [, name] of read(f).matchAll(/^\s*root\.(S88\w+) = (?!root\.)/gm)) sets.set(name, new Set(sets.get(name)).add(f));
+  }
+  assert.ok(sets.get('S88Shelf')?.has(join('kit', 'shelf.js')) && sets.has('S88TheoryShelf'));
+  assert.deepEqual([...sets].filter(([, files]) => files.size > 1).map(([name, files]) => name + ': ' + [...files].join(', ')), []);
+});

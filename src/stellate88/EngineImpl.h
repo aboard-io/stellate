@@ -15,10 +15,12 @@
 #include "Speech.h"
 #include "VoiceCard.h"
 #include "Performer.h"
+#include "SlideHand.h"
 #include "Soundboard.h"
 #include "PianoField.h"
 #include "Path.h"
 #include "Kinds.h"
+#include "OneBreath.h"
 #include "Mseg.h"
 #include <cmath>
 #include <cstring>
@@ -159,6 +161,8 @@ struct Engine::Voice {
     int t = 0, pad = -1;
     int by = 0;  // the track whose note it plays: t, or one that plays into t (Hands.cpp)
     int snd = 0; // the track's sound the note started on (section 22)
+    int slot = 0;       // its place among its track's voices, the layers' after them; a ghost has that of the voice it was
+    bool ghost = false; // (a copy, fading out: Engine::steal)
     int layer = -1; // a MANGLE operator's layer it plays (Track::layersOf(snd)[layer].patch); -1 the track's own sound
     float menv = 0;
     int mst = 0;
@@ -173,7 +177,13 @@ struct Engine::Voice {
     float rnd = 0, panOff = 0;
     double pitch = 60, pitchTarget = 60; // in semitones (MIDI note numbers); glides in pitch, acid style
     float glideMs = 0;
+    hand::Move move; // (its hand on the way there, for an instrument whose player slides: SlideHand.h)
     bool held = false, fresh = false;
+    uint64_t liftedAt = 0; // (the sample its key came up on)
+    bool over = false;     // the transport let it go: it rings out, and no note that begins takes it up (Engine::endTake)
+    uint32_t ownDice = 1;  // (what it throws from then on)
+    uint64_t number = 0;   // which note of the take it is, in the order they sound: its own small drift is drawn off it. (Not `own`, which says who may
+                           // let it go: a key struck again under the pedal is the same finger's, and another note)
     // Live slots bypass Machine::retune. Start at the patch and glide subsequent edits.
     float rackNow[12] = {}, rackGoal[12] = {};
     int rackLeft[12] = {};
@@ -212,7 +222,8 @@ struct Engine::Voice {
     Choir* choir() { return choirs[choirOp < 0 ? 0 : choirOp]; }
     double res[24] = {};
     int stack[16] = {};
-    uint32_t stackOwn[16] = {}; // (each key's stroke)
+    uint32_t stackOwn[16] = {}; // (each key's stroke, and the track that struck it)
+    int8_t stackBy[16] = {};
     int nstack = 0;
     // (Filter.h, Antialias.h, VoiceCard.h): the ZDF filter, the drive's ADAA shaper per channel, the crush's
     // anti-alias filter, this slot's tolerances, and the fade of a voice that was stolen (Engine::steal)
@@ -240,18 +251,19 @@ struct Engine::Voice {
 
 // notes played live through a chain of mangles (Live.cpp): the track's own (its TrackRt) and each MANGLE operator's layer
 struct LiveRt {
-    struct Out { int16_t n = 0; uint64_t on = 0; };
+    struct Out { int16_t n = 0; uint64_t on = 0; uint32_t own = 0; }; // (own: the key that made it)
     Out outs[128][12];
     uint8_t nouts[128] = {};
     int arpStage = -1;            // the mangle index of the ARP that collects live notes
     int arpN[128][8] = {};        // the notes each key put into the ARP
     uint8_t arpNn[128] = {};
+    uint32_t arpBy[128] = {};     // (the channels that have the key down)
     int held[32] = {}, heldV[32] = {}, nheld = 0;
     bool latched = false;
     int keysDown = 0;
     void clear() {
         nheld = 0; latched = false; keysDown = 0; arpStage = -1;
-        for (int n = 0; n < 128; ++n) { nouts[n] = 0; arpNn[n] = 0; }
+        for (int n = 0; n < 128; ++n) { nouts[n] = 0; arpNn[n] = 0; arpBy[n] = 0; }
     }
 };
 
@@ -275,10 +287,18 @@ struct Engine::TrackRt : LiveRt {
     bool quiet = false;             // its notes were muted at the last block
     int nextBy = -1;                // the track whose note is starting
     StruckNotes struck;             // (for a POST OFFICE: this block's notes at their samples)
-    Performer performer;
+    Performer performer, before; // (before: as the last take left it, for the notes of that take still ringing out)
+    // the hand that slides (SlideHand.h): its moves since PLAY, the sample the last began on, and that one's dice
+    uint32_t moves = 0, moveSeed = 1;
+    uint32_t starts = 0; // (and the notes it has started since PLAY: Kinds.h gesture)
+    uint64_t movedAt = 0;
+    bool moved = false;      // (it has moved, in this take)
+    float moveSince = 0;     // (and the seconds between it and the one before: a chord's strings all go by it)
+    double nextPos = -1;     // the place in the song of the note starting now, sixteenths (-1 a live note): its gestures' dice go by it
     std::vector<wood::State> wood;  // a body for each bowed operator (Wood.h), made with the engine
     float woodPan = 0;
     bow::BowHand bowHand[numOps];   // the bow between notes (BowPlayer.h)
+    kind::Laid laid[8];             // the pairs of drums in use (HandKind.cpp; Engine::drumsOf)
     Soundboard board;
     strings::Body stringBody;
     PianoField piano; // (a PIANO patch's other strings, its pedal's sound and its near field: docs/PIANO.md 9.9)
@@ -286,6 +306,10 @@ struct Engine::TrackRt : LiveRt {
     int snd = 0;     // the sound a note without one plays (live, MIDI): the last a scheduled note or a scene set
     uint32_t stolen = 0; // notes taken from this track by the budget (section 22): the screen flashes the track
     double queuedAt = 0, origin = 0;
+    // after a jump: the steps before lookTo are only looked at for what still has to sound, at lookFrom or after it
+    long lookTo = 0;
+    double lookFrom = 0;
+    bool looking = false;
     long k = 0;
     int pass = 0;
     int playStep = -1, playPass = 0, playBefore = 0; // (playPass: the pass the step is on, for a SUB's variant)
@@ -311,7 +335,7 @@ struct Engine::TrackRt : LiveRt {
     float decayApplied = -1;      // the DECAY a lane last put into the envelopes (-1: the song's own)
     int word = 0, songWord = -1;  // a live note sings the pattern's syllables in turn: where it is
     int16_t nextU = -2, nextLead = -1; int8_t nextUt = -1; // the syllable the note starting now sings (noteOn)
-    float nextLen = 0; // (a sung note's written length, sixteenths, for its singer's vibrato and gestures; 0 a live note)
+    float nextLen = 0; // (the note's written length, sixteenths, for its player's gestures; under 0 where nothing is sung; 0 a live note)
     struct SungAt { double pos = 0, end = 0; int16_t u = -1; int8_t rank = 0; }; // (rank: its place in its chord, from the top)
     SungAt sungAt[64];            // its last sung notes, as scheduled (a choir part singing these words takes them by time)
     int nSung = 0;
@@ -322,9 +346,8 @@ struct Engine::TrackRt : LiveRt {
     float pressure = 0;            // the channel's pressure (MIDI's aftertouch), 0..1 (section 57.3)
     float polyPressure[128] = {};  // each key's own
     float slide = 0;               // the channel's CC 74, -1..1 about its rest
-    KeyExpr kx[128];               // the MPE notes' own, by the note they play (a DRUMS track: the pad)
+    KeyExpr kx[17][128];           // the MPE notes' own, by their channel and the note they play (a DRUMS track: the pad)
     int16_t nextX = -1;            // the curves of the note starting now (Track::exprs)
-    float recX[128][XD_COUNT] = {}; // what the recording last wrote of each
     uint8_t keyRel[128] = {};      // a key let go under the pedal: its release velocity, for when the pedal lets it go
     bool sustain = false;
     float pedal = 0;               // the sustain pedal's value, 0..1 (a PIANO patch's dampers follow it part way: PianoField.h)
@@ -336,13 +359,14 @@ struct Engine::TrackRt : LiveRt {
     bool sostenuto = false;
     bool sostCaught[128] = {};
     kind::Lfo fmLfo[numOps];       // (70.1) FM6 and FM4's one LFO for the instrument, a place's: its voices read it
-    bool sustained[128] = {};
+    uint32_t sustained[128] = {}; // (a bit for each keyboard whose key is up and waits)
     float altPan = 1;
     int rr[maxPads][numOps] = {};
     // notes being recorded
-    bool recHeld[128] = {};
-    double recAt[128] = {}, recHeard[128] = {}; // (where it was written, in steps; where it was played, in sixteenths)
-    int recS[128] = {}, recPat[128] = {}, recN[128] = {};
+    // (own: whose, 0 none; at: where it was written, in steps; heard: where it was played, in sixteenths; x: its expression as last written)
+    struct Rec { uint32_t own = 0; double at = 0, heard = 0; int s = 0, pat = 0, n = 0; float x[XD_COUNT] = {}; };
+    Rec rec[32];
+    Rec* recOf(uint32_t own) { for (Rec& r : rec) if (r.own == own) return &r; return nullptr; }
     // the voices' memory across notes: the last pitch (poly glide) and accents in a row (the acid line's sweep)
     double lastPitch = -1;
     uint64_t lastStartAt = 0; // the sample the last note started on (poly glide: a chord's notes don't slide into each other)

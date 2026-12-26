@@ -116,6 +116,14 @@ for (const file of songs) {
   assert.deepEqual(clips, [[0, 25], [36, 48]], 'joined where it rings, drawn out before a rest, cut at the end of the song');
   assert.deepEqual([...arrangement.matchAll(/<MidiNoteEvent Time="([^"]*)" Duration="([^"]*)"/g)].map(m => [m[1], m[2]].map(x => Math.round(x * 1e3) / 1e3)), [[11, 2], [23, 2], [0, 1], [12, 1], [11, 1], [0, 1]]);
   console.log('ok   three-four keeps one clock, and a string rings over a section\'s end');
+  // a silent section ends the song: the string rings into it. And an early first note sounds before its section, swung ones late
+  const arranged = async song => { const { xml } = await S88ToAls.exportAls(song, { donors }), a = [...xml.matchAll(/<ArrangerAutomation>\s*<Events>([\s\S]*?)<\/Events>/g)].map(m => m[1]).find(x => x.includes('<MidiClip ')), round = x => Math.round(x * 1e3) / 1e3;
+    return { clips: [...a.matchAll(/<CurrentStart Value="([^"]*)" \/>\s*<CurrentEnd Value="([^"]*)"/g)].map(m => [+m[1], +m[2]]), notes: [...a.matchAll(/<MidiNoteEvent Time="([^"]*)" Duration="([^"]*)"/g)].map(m => [m[1], m[2]].map(round)) }; };
+  const short = { ...waltz, meter: { num: 4, den: 4 }, tempo: [], tracks: [{ ...waltz.tracks[0], patterns: [{ name: 'A', len: 16, notes: [{ s: 15, n: 52, l: 4, v: 90 }] }, { name: 'B', len: 16, notes: [{ s: 0, n: 40, l: 2, v: 90, o: -20 }, { s: 2, n: 45, l: 2, v: 90 }] }] }], scenes: [...waltz.scenes, { id: 's3', name: 'TWO', pats: [1] }] };
+  assert.deepEqual(await arranged({ ...short, sections: [{ scene: 's1', bars: 1 }, { scene: 's2', bars: 1 }] }), { clips: [[0, 5]], notes: [[3.75, 1]] });
+  const swung = await arranged({ ...short, swing: 66, swingDiv: 8, sections: [{ scene: 's1', bars: 1 }, { scene: 's3', bars: 1 }] });
+  assert.deepEqual(swung.notes.sort((a, b) => a[0] - b[0]).map(x => x[0]), [3.83, 3.966, 4.66], 'as the engine plays them: ' + JSON.stringify(swung));
+  console.log('ok   a string rings into a silent end, an early note is kept, and swing is heard');
 }
 
 // Ableton Move (.abl) smoke test + invariant checks

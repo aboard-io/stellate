@@ -24,7 +24,7 @@ Table: Ways to add wear
 
 To put a track on tape:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Open the tab **Effects**.
 3. Click **Add an effect**.
 4. Choose **Tape** in the list, under **Colour**.
@@ -35,10 +35,10 @@ To put a track on tape:
 
 To add three tape copies in one effect:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Open the studio [Generation Loss](#studio:tool-generation-loss/in).
-3. Click **ADD TO TRACK**.
-4. Press **Close**.
+3. Click **Add to the track**.
+4. Click the cross at the top right.
 5. Open the tab **Effects**.
    The effect has a box with four knobs, in the order of the studio: the level, the slow change of pitch, the hiss and the high notes.
 
@@ -205,9 +205,9 @@ To record the loop and hear it wear out:
 
 1. Press **Use as the song** under the cell.
    The song of the cell becomes your song. One **Undo** brings the other one back.
-2. Press **Close**.
-3. Click the head of the track **Keys**.
-4. Open the tab **Perform**.
+2. Click the cross at the top right.
+3. Click the name of the track **Keys**.
+4. Click **Perform** under **Whole song** in the list of places.
 5. Press Space to play the song.
 6. Click **Loop 1** in the box **Loops**.
    After one bar the loop plays, and each turn loses more high notes.

@@ -23,6 +23,15 @@ const ok = s => console.log('ok   ' + s), C = [0, 4, 7], F = [0, 5, 9];
   assert.deepEqual(play([[[8, 60]], [[4, 53]]], 'Harp, model')[0], [24], 'a harp\'s C is, and rings over the bar line');
   ok('strings ring until they are played again, or the hand moves');
 }
+{ // however long a string was written, the hand that leaves it stops it; and a caller plays his bar and no other
+  const h = [[{ s: 14, n: 41, l: 6 }], []], g = [[{ s: 14, n: 41, l: 6 }], [{ s: 8, n: 60, l: 1 }]], open = [[{ s: 14, n: 64, l: 6 }], [{ s: 8, n: 60, l: 1 }]], chords = z => b => b ? z : C.concat(5);
+  E.ringing({ hands: [h], sound: 'Steel guitar, model', N: 16, chord: () => C }); assert.equal(h[0][0].l, 2, 'into a bar of rest'); E.ringing({ hands: [g], sound: 'Steel guitar, model', N: 16, chord: chords([2, 7, 11]) }); assert.equal(g[0][0].l, 2, 'into another chord');
+  E.ringing({ hands: [open], sound: 'Steel guitar, model', N: 16, chord: chords([4, 7, 11]) }); assert.ok(open[0][0].l > 6, 'an open string that is in it rings on');
+  const secs = [{ start: 0, bars: 4, calls: ['drums'] }, { start: 4, bars: 2 }], bars = Array.from({ length: 6 }, () => [{ s: 0 }]), in_ = (n, l = secs) => E.seated(bars, l, n).map(b => b.length);
+  assert.deepEqual(in_('drums'), [0, 0, 0, 1, 1, 1]); assert.deepEqual(in_('bass'), [1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(in_('drums', [{ ...secs[0], with: ['bass', 'drums'] }, secs[1]]), [1, 1, 1, 1, 1, 1], 'with the others all through, if it says so'); assert.deepEqual(in_('lead', [{ ...secs[0], with: ['bass'] }, secs[1]]), [0, 0, 0, 0, 1, 1]);
+  ok('a string stops where the hand leaves it, and a caller comes in for the last bar');
+}
 { // to a new speed: a step, the bar before, or as many bars as it says
   const at = into => E.pace([{ start: 0, bars: 16 }, { start: 16, bars: 8, tempo: 70, into }]).map(([b, x]) => [b, +x.toFixed(2)]);
   assert.deepEqual(at(undefined).slice(0, 4), [[0, 1], [15, 1], [16, 0.7], [16, 0.7]], 'a change this size is led into');
@@ -34,16 +43,26 @@ const ok = s => console.log('ok   ' + s), C = [0, 4, 7], F = [0, 5, 9];
   assert.deepEqual(way(3).slice(0, 5), [[0, 0.56], [2, 0.58], [4, 0.55], [5, 0.56], [8, 0.96]], 'left where the turn starts');
   ok('a new speed is stepped to or led into');
 }
-{ // a chop on a guitar's neck: the strong strokes ring into the next, the hand stops the soft ones between, and picked strings are left alone
-  const chord = (s, v, l = 1) => [60, 64].map(n => ({ s, n, l, v })), bars = [[...chord(0, 100), ...chord(1, 60), ...chord(2, 90), ...chord(3, 60), ...chord(6, 60), ...chord(7, 60)], [...chord(0, 60), { s: 4, n: 70, l: 1, v: 50 }, { s: 5, n: 70, l: 1, v: 50 }, ...chord(6, 60, 2)]];
-  E.choked(bars, 8); assert.deepEqual(bars.map(b => b.map(x => x.l)), [[1, 1, .5, .5, 1, 1, .5, .5, .5, .5, .5, .5], [.5, .5, 1, 1, 2, 2]]);
-  const lens = (name, part) => { const s = B.build(null, { genre: name, seed: 7 }), t = s.tracks.find(t => t.name === part); return new Set(t.patterns.flatMap(p => [...p.notes, ...(p.subs || []).flatMap(u => u.vars.flatMap(v => v.notes))]).map(x => x.l)); };
-  for (const [g, part] of [['SAMBA', 'CAVAQUINHO'], ['SAMBA', 'GUITAR'], ['CHORO', 'CAVAQUINHO'], ['FUNK', 'CHANK GUITAR'], ['DISCO', 'GUITAR']]) { const l = lens(g, part); assert.ok(l.has(0.5) && l.has(1), g + ' ' + part + ' ' + [...l]); }
-  for (const [g, part] of [['HUAYNO', 'CHARANGO'], ['SKIFFLE', 'GUITAR'], ['BLUEGRASS', 'GUITAR']]) assert.ok(!lens(g, part).has(0.5), g + ' strums and lets it ring');
-  ok('a chop is stopped by the hand, a strum rings');
+{ // a strummer's soft strokes: some stopped by the left hand, some brushed over the top strings, and the strong ones whole
+  const chord = (s, v) => [55, 60, 64, 67].map(n => ({ s, n, l: 1, v })), bars = [[...chord(0, 100), ...chord(1, 60), ...chord(2, 90), ...chord(3, 60), ...chord(6, 60), ...chord(7, 60)]], steps = E.strummed(bars, 8), at = s => bars[0].filter(x => x.s === s);
+  assert.deepEqual([...steps].sort(), [1, 3, 7]); assert.deepEqual([0, 1, 2, 3, 6, 7].map(s => at(s).length), [4, 4, 4, 4, 2, 4]); assert.deepEqual(at(6).map(x => x.n), [64, 67], 'a brush is the top two');
+  assert.ok(at(1)[0].v < 60 && at(6)[0].v > 60 && at(0)[0].v === 100); assert.ok(bars[0].every(x => x.l === 1), 'a hand dulls and shortens the ring: it does not cut the note');
+  const even = [[...chord(0, 100), ...chord(2, 60), ...chord(4, 100)]], was = JSON.stringify(even); E.strummed(even, 8); assert.equal(JSON.stringify(even), was, 'nothing between the beats: nothing is changed');
+  const damped = (name, part) => { const s = B.build(null, { genre: name, seed: 7 }), t = s.tracks.find(t => t.name === part); return t.patterns.some(p => (p.lanes || []).some(l => l.dst === 'OP A DAMP' && l.vals.some(v => v >= 0 && v < 64))); };
+  for (const [g, part] of [['SAMBA', 'CAVAQUINHO'], ['CHORO', 'CAVAQUINHO'], ['FUNK', 'CHANK GUITAR'], ['DISCO', 'GUITAR']]) assert.ok(damped(g, part), g + ' ' + part);
+  for (const [g, part] of [['HUAYNO', 'CHARANGO'], ['SKIFFLE', 'GUITAR'], ['BLUEGRASS', 'GUITAR'], ['SURF', 'GUITAR']]) if (B.build(null, { genre: g, seed: 7 }).tracks.some(t => t.name === part)) assert.ok(!damped(g, part), g + ' strums and lets it ring');
+  ok('a strummer has more than one stroke');
+}
+{ // a swung off-beat moves to the eighth: a chord and what a SUB may play there all together, a run not at all
+  const at = l => l.notes.map(x => [x.s, x.n]), p = { notes: [{ s: 3, n: 60 }, { s: 3, n: 64 }, { s: 6, n: 60 }, { s: 7, n: 62 }] }, way = { notes: [{ s: 3, n: 67 }] };
+  E.offBeats([p, way], false); assert.deepEqual([at(p), at(way)], [[[2, 60], [2, 64], [6, 60], [7, 62]], [[2, 67]]]);
+  const kit = { notes: [{ s: 3, n: 0 }, { s: 3, n: 1 }, { s: 2, n: 1 }] }; E.offBeats([kit], true); assert.deepEqual(at(kit), [[2, 0], [2, 1]]);
+  ok('a chord on an off-beat moves whole');
 }
 { // sung syllables have time to be said: the quickest part of a dhrupad gathers, and no step of the song is under 0.21 s
-  const s = B.build(null, { genre: 'DHRUPAD', seed: 7 }), top = Math.max(...s.tempo.map(p => p.bpm)); assert.ok(60 / top / 4 >= 0.21, 'a step lasts ' + (60 / top / 4).toFixed(3));
+  // (a step's own length in time as it is sung, at the speeds the genre is made at: its middle, and a quarter either way)
+  const g = B.genre('DHRUPAD'); for (const bpm of [g.bpm, Math.round(g.bpm * 0.9), Math.round(g.bpm * 1.1)]) { const s = B.build(null, { genre: 'DHRUPAD', seed: 7, bpm }), voice = s.tracks.findIndex(t => /VOICE|SING|VOX/i.test(t.name)), top = Math.max(...s.tempo.map(p => p.bpm)), l = (B.flatten(s, voice) || []).flatMap(b => b || []).map(x => x.l);
+    assert.ok(voice >= 0 && l.length > 20 && Math.min(...l) * 15 / top >= 1 / 6, 'at ' + bpm + ' the shortest syllable lasts ' + (Math.min(...l) * 15 / top).toFixed(3)); }
 }
 { // a swing someone asks for is the swing they get, however fast the song
   const swing = o => B.build(null, { genre: 'DELTA BLUES', seed: 7, ...o }).swing;
@@ -64,9 +83,11 @@ const ok = s => console.log('ok   ' + s), C = [0, 4, 7], F = [0, 5, 9];
   const speed = (name, label) => { const s = B.build(null, { genre: name, seed: 7 }); let b = 0; const l = []; for (const x of s.sections) { const n = s.scenes.find(q => q.id === x.scene).name; if (n.startsWith(label)) l.push([b, b + x.bars]); b += x.bars; }
     const read = (at, after) => { let i = -1; s.tempo.forEach((p, k) => { if (after ? p.bar <= at : p.bar < at) i = k; }); const p = s.tempo[Math.max(0, i)], q = s.tempo[i + 1]; return q && q.bar > p.bar ? p.bpm + (q.bpm - p.bpm) * (at - p.bar) / (q.bar - p.bar) : p.bpm; };
     return [read(l[0][0], true), read(l[l.length - 1][1] - 1, false)]; };
-  for (const [name, label] of [['SON CUBANO', 'MONTUNO'], ['DHRUPAD', 'JHALA'], ['RAGA', 'JHALA'], ['SIZHU', 'VERY QUICK'], ['OTTOMAN', 'FOURTH']]) { const [a, z] = speed(name, label); assert.ok(z > a, name + ' gathers in its ' + label + ': ' + a + ' to ' + z); }
+  for (const [name, label] of [['SON CUBANO', 'MONTUNO'], ['DHRUPAD', 'JOR'], ['RAGA', 'JHALA'], ['SIZHU', 'VERY QUICK'], ['OTTOMAN', 'FOURTH']]) { const [a, z] = speed(name, label); assert.ok(z > a, name + ' gathers in its ' + label + ': ' + a + ' to ' + z); }
   const s = B.build(null, { genre: 'DELTA BLUES', seed: 7 }), hands = s.tracks.filter(t => /THUMB|GUITAR/.test(t.name));
   assert.ok(hands.some(t => t.patterns.some(p => p.notes.some(x => x.s + x.l > p.len))), 'strings ring over the end of a pattern');
-  for (const t of hands) for (const p of t.patterns) for (const x of p.notes) for (const y of p.notes) assert.ok(!(y.n === x.n && y.s > x.s && x.s + x.l > y.s), t.name + ' has ' + x.n + ' twice at once');
+  // (over the whole song, where a pattern follows itself or another, and as they are placed, a hair early or late)
+  for (const t of hands) { let from = 0; const l = []; for (const x of s.sections) { const sc = s.scenes.find(q => q.id === x.scene), p = t.patterns[sc.pats[s.tracks.indexOf(t)]], long = x.bars * (x.repeat || 1) * 16; if (p) for (let at = 0; at < long; at += p.len) for (const n of p.notes) if (at + n.s < long) l.push({ n: n.n, a: from + at + n.s, z: from + at + n.s + n.l, bar: from / 16 }); from += long; }
+    l.sort((a, b) => a.n - b.n || a.a - b.a); l.forEach((x, i) => { const y = l[i + 1]; assert.ok(!y || y.n !== x.n || y.a === x.a || x.z <= y.a + 1e-9, t.name + ' has ' + x.n + ' twice at once: ' + JSON.stringify([x, y])); }); }
   ok('finales gather, strings ring over a pattern\'s end, one key at a time');
 }

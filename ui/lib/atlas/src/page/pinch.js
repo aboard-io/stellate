@@ -67,9 +67,9 @@ function createPinch(root, o) {
   };
   const up = (/** @type {TouchEvent} */ e) => { if (now && !rest && e.touches.length < 2) end(); };
   const lost = () => { if (!rest) end(true); };
-  // (a wheel with Ctrl is a pinch on a trackpad. It has ended when it rests)
+  // (a wheel with Ctrl is a pinch on a trackpad, and Cmd with the wheel is the same by hand. It has ended when it rests)
   const wheel = (/** @type {WheelEvent} */ e) => {
-    if (!e.ctrlKey) return;
+    if (e.defaultPrevented || !e.ctrlKey && !e.metaKey) return;
     const f = now ? now.f : o.frame(e.target);
     if (!f) return;
     e.preventDefault();

@@ -99,7 +99,7 @@ module.exports = (H,assert) => {
     },
     async 'basics: freeze, changes to the mix, side chain, thaw and bounce a range'() {
       fresh();
-      D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'COMPRESSOR',key:0 }])]);
+      D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'COMPRESSOR',key:0 }]),O.set(['tracks',t,'shuffle'],60),O.set(['tracks',t,'groove'],20)]);
       const original = track(), old = A.printTake;
       A.printTake = async (song,i,from,to) => {
         assert.equal(i,t); assert.equal(song.tracks[i].level,100);
@@ -108,7 +108,9 @@ module.exports = (H,assert) => {
       };
       try {
         assert(await C.exec('track.freeze',{ t }));
-        assert.equal(JSON.parse(M.songForEngine()).tracks[t].clips[0].media,101);
+        const frozen = JSON.parse(M.songForEngine()).tracks[t];
+        assert.equal(frozen.clips[0].media,101);
+        assert.deepEqual([frozen.shuffle,frozen.groove],[60,20]); // its mixer lanes keep the track's time
         assert(H.L.mediaOf(M.song).includes(101));
         C.exec('track.pan',{ t,value:25 });
         assert(track().freeze && !track().freeze.stale);

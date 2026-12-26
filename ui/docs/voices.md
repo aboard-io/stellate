@@ -14,7 +14,7 @@ Use a voice for a lead line with words, for a choir that holds vowels, or for sp
 
 The tab **Sound** of a track that sings has a box **Voice**. It shows the level and the tuning, and **More** opens the mouth, the breath and the singers.
 
-![The box of a voice with More open: 1 the mouth, 2 how clear the words are, 3 the number of singers, 4 the singer, 5 the model of the voice, 6 the throat, 7 the vibrato, 8 singing or speech, 9 how close the singers are](img/voices-box.png)
+![The box of a voice with More open: 1 the mouth, 2 how clear the words are, 3 the number of singers, 4 the singer, 5 the model of the voice, 6 the throat, 7 the vibrato, 8 the style of singing, 9 how close the singers are](img/voices-box.png)
 
 Table: The groups of a voice
 

@@ -1,58 +1,57 @@
 {
- "score-window": {
-  "address": "#room:score/in",
-  "do": [
-   "wait:800",
-   "click:Drums",
-   "click:Bass",
-   "click:Text",
-   "eval:(()=>{const s=[...document.querySelectorAll('select')].find(s=>[...s.options].some(o=>/3 Verse/.test(o.text)));s.selectedIndex=2;s.dispatchEvent(new Event('change',{bubbles:true}));return 1})()",
-   "wait:500"
-  ],
-  "part": [
-   0,
-   66,
-   1440,
-   834
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    620,
-    84
-   ],
-   [
-    966,
-    84
-   ],
-   [
-    1096,
-    84
-   ],
-   [
-    1280,
-    84
-   ],
-   [
-    1342,
-    84
-   ],
-   [
-    1406,
-    84
-   ],
-   [
-    1030,
-    170
-   ],
-   [
-    1392,
-    210
-   ],
-   [
-    1180,
-    834
-   ]
-  ]
- }
+  "score-window": {
+    "address": "#room:score/in",
+    "do": [
+      "wait:800",
+      "click:Drums",
+      "click:Bass",
+      "click:Text",
+      "eval:(()=>{const s=[...document.querySelectorAll('select')].find(s=>[...s.options].some(o=>/3 Verse/.test(o.text)));s.selectedIndex=2;s.dispatchEvent(new Event('change',{bubbles:true}));return 1})()",
+      "wait:500"
+    ],
+    "part": "css=[data-in=room]",
+    "pad": 0,
+    "marks": [
+      [
+        396,
+        126
+      ],
+      [
+        1058,
+        124
+      ],
+      [
+        1280,
+        126
+      ],
+      [
+        1460,
+        126
+      ],
+      [
+        1597,
+        126
+      ],
+      [
+        1660,
+        126
+      ],
+      [
+        346,
+        220
+      ],
+      [
+        1394,
+        270
+      ],
+      [
+        1394,
+        872
+      ]
+    ],
+    "size": [
+      1740,
+      942
+    ]
+  }
 }

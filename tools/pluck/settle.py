@@ -3,10 +3,10 @@ microphone gain): the strokes brought within 3 dB of each other, the dynamics to
 elsewhere in the machine (14 dB under mf to 6 over), and the level at a velocity of .8 set to the voice it replaces."""
 import os, copy, numpy as np, lab, drumfit as d
 AT = dict(jazzkick=-11.1, roomkick=-10.3, jazzsnare=-13.5, roomsnare=-11.9, jazztom=-8.1, floortom=-8., sidestick=-14.8, closedhat=-26., openhat=-14.3, ride=-19.2, crash=-17.8,
-          conga=-17., bongo=-18., dayan=-17., bayan=-15., djembe=-16., frame=-16., shaker=-26., tambourine=-22., timpani=-14., darbuka=-16., cajon=-15., claves=-21., woodblock=-19., cowbell=-18., triangle=-21., agogo=-19., taiko=-5., tom=-12.,
-          tablaopen=-17., tablashut=-19., guiro=-29., sleighbell=-17., kettle=-16.,
-          surdo=-9., timbale=-15., dagga=-11., tilli=-16., pakhawaj_r=-15., pakhawaj_l=-12., mridangam_r=-15., mridangam_l=-12.,
-          kendang_big=-12., kendang_small=-15., washboard=-31., saron=-16., gong=-13.)
+          conga=-17., bongo=-18., dayan=-18.3, bayan=-17.4, djembe=-16., frame=-16., shaker=-26., tambourine=-22., timpani=-14., darbuka=-16., cajon=-15., claves=-21., woodblock=-19., cowbell=-18., triangle=-21., agogo=-19., taiko=-5., tom=-12.,
+          guiro=-29., sleighbell=-17., kettle=-16.,
+          surdo=-9., timbale=-15., dagga=-11., tilli=-16., pakhawaj_r=-16.5, pakhawaj_l=-15.3, mridangam_r=-19.8, mridangam_l=-16.8,
+          kendang_big=-20.2, kendang_small=-23., washboard=-31., saron=-16., gong=-13., tabla_na=-17.4, tabla_tin=-21., tabla_tun=-18.5, tabla_te=-18.6, tabla_re=-21.8, tabla_ta=-19.5, tabla_ge=-17.3, tabla_ke=-18.)
 MF = [0, .5, 1]
 
 
@@ -14,7 +14,7 @@ def settle(name, prof):
     P = copy.deepcopy(prof); S = d.SKIN[name]; n = int(P['nStroke'][0]); f = os.path.join(lab.LAB, 'skin_settle_%s.txt' % name)
     where = [[1], [0, 1], [0, .5, 1]][n - 1]
     def hear(vels, places):
-        d.text(P, f); return lab.render([dict(type='STRUCK', model=S['at'], key=S['key'], vel=v, posY=127 * p, damp=50, secs=.5, seed=3) for v in vels for p in places], probe='probe_d', args=['--skin', str(S['at']), f])
+        d.text(dict(P, **{k: [0] for k in ('wander', 'vary', 'varyLoss', 'varyCents') if k in P}), f); return lab.render([dict(type='STRUCK', model=S['at'], key=S['key'], vel=v, posY=127 * p, damp=50, secs=.5, seed=3) for v in vels for p in places], probe='probe_d', args=['--skin', str(S['at']), f])
     # (a drum worked out has shut strokes beside its open ones, over in 20 ms: those are weighed blow and all)
     a = 0 if S['strokes'][0][0] == '' and name != 'taiko' else 480
     rms = lambda y: 10 * np.log10((y[a:5280] ** 2).mean() + 1e-12)

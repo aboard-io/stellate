@@ -10,9 +10,17 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`feedback.add`](#feedback-add) | Keeps a comment about the screen in front, or about one thing on it. |
+| [`feedback.choose`](#feedback-choose) | Lets you choose a thing on the page to write a comment about, as **Feedback** in the bar does. |
+| [`feedback.close`](#feedback-close) | Closes a comment that is done with. |
+| [`feedback.delete`](#feedback-delete) | Takes a comment out of the list. |
+| [`feedback.edit`](#feedback-edit) | Changes the words of a comment. |
+| [`feedback.list`](#feedback-list) | Opens the list of comments, with their answers. |
+| [`feedback.notes`](#feedback-notes) | Gives every comment that is not deleted: its id, its words, the thing it is about, its state and its answers. |
+| [`feedback.reopen`](#feedback-reopen) | Opens a closed or a deleted comment again. |
 | [`go.all`](#go-all) | Goes out until all of it is in the window. |
 | [`go.back`](#go-back) | Closes the notes, the room or the studio that is open. |
-| [`go.map`](#go-map) | Shows the map: everything there is, on one plane to zoom. |
+| [`go.map`](#go-map) | Shows the map: everything there is, as boxes on one surface. |
 | [`go.places`](#go-places) | Finds places of the song by the words in their names: the parts of each track, its effects, the mix. |
 | [`go.song`](#go-song) | Shows the song's own page, with its editor. |
 | [`go.to`](#go-to) | Goes to a place by its address. |
@@ -31,6 +39,150 @@ Table: Commands on this page
 | [`machine.led`](#machine-led) | Turns a filter on the output on or off. |
 | [`patch.set`](#patch-set) | Sets several places of the sound of the track in one step. |
 | [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
+
+## feedback.add
+
+```text
+feedback.add text=TEXT [on=TEXT]
+```
+
+Keeps a comment about the screen in front, or about one thing on it. It gives the id of the comment.
+
+Table: Arguments of feedback.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `text` | string | Yes |  |  | What you want to say. |
+| `on` | string | No |  |  | The name of the thing, as a screen reader says it. Without it, the comment is about the whole screen. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which has the comments.
+
+See also: [`feedback.choose`](cmd-view.md#feedback-choose), [`feedback.edit`](cmd-view.md#feedback-edit).
+
+## feedback.choose
+
+```text
+feedback.choose
+```
+
+Lets you choose a thing on the page to write a comment about, as **Feedback** in the bar does. No control works until you have chosen.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which has the comments.
+
+See also: [`feedback.add`](cmd-view.md#feedback-add), [`feedback.list`](cmd-view.md#feedback-list).
+
+## feedback.close
+
+```text
+feedback.close id=TEXT
+```
+
+Closes a comment that is done with. It stays in the list, under **Closed**.
+
+Table: Arguments of feedback.close
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | Its id, as `feedback.notes` gives it. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which has the comments.
+
+See also: [`feedback.reopen`](cmd-view.md#feedback-reopen).
+
+## feedback.delete
+
+```text
+feedback.delete id=TEXT
+```
+
+Takes a comment out of the list.
+
+Table: Arguments of feedback.delete
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | Its id, as `feedback.notes` gives it. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which has the comments.
+
+See also: [`feedback.reopen`](cmd-view.md#feedback-reopen).
+
+## feedback.edit
+
+```text
+feedback.edit id=TEXT text=TEXT
+```
+
+Changes the words of a comment. An answered or a closed comment is open again.
+
+Table: Arguments of feedback.edit
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | Its id, as `feedback.notes` gives it. |
+| `text` | string | Yes |  |  | The new words. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which has the comments.
+
+See also: [`feedback.notes`](cmd-view.md#feedback-notes).
+
+## feedback.list
+
+```text
+feedback.list
+```
+
+Opens the list of comments, with their answers.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which has the comments.
+
+See also: [`feedback.notes`](cmd-view.md#feedback-notes).
+
+## feedback.notes
+
+```text
+feedback.notes
+```
+
+Gives every comment that is not deleted: its id, its words, the thing it is about, its state and its answers.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which has the comments.
+
+See also: [`feedback.list`](cmd-view.md#feedback-list).
+
+## feedback.reopen
+
+```text
+feedback.reopen id=TEXT
+```
+
+Opens a closed or a deleted comment again.
+
+Table: Arguments of feedback.reopen
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | Its id, as `feedback.notes` gives it. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which has the comments.
+
+See also: [`feedback.close`](cmd-view.md#feedback-close), [`feedback.delete`](cmd-view.md#feedback-delete).
 
 ## go.all
 
@@ -66,7 +218,7 @@ See also: [`go.to`](cmd-view.md#go-to), [`go.all`](cmd-view.md#go-all).
 go.map
 ```
 
-Shows the map: everything there is, on one plane to zoom.
+Shows the map: everything there is, as boxes on one surface.
 
 Needs: the page, open.
 

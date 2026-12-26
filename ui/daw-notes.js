@@ -222,6 +222,10 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // ---- pressing
   const where = ev => { const r = cv.getBoundingClientRect(), z = cv.offsetWidth / r.width || 1, X = (ev.clientX - r.left) * z, Y = (ev.clientY - r.top) * z; return { // (a page may show it larger or smaller)
       X, Y, s: clamp(X / sw(), 0, grid - 0.001), n: rows[clamp(Math.floor(Y / RH), 0, rows.length - 1)] }; };
+  cv.feedbackAt = (px, py) => { // (what a comment is about: ui/feedback-names.js)
+    const r = cv.getBoundingClientRect(), w = where({ clientX: r.left + px, clientY: r.top + py }), name = drum ? names[w.n] : noteTxt(w.n);
+    return hit(w) >= 0 ? msg('feedback-a-note', { name }) : name;
+  };
   const hit = w => { if (sung) return sung.hit(view, w); const q = pat().notes; for (let i = q.length; i--;) { const n = q[i]; if (n.n === w.n && w.s >= at(n) && w.s < at(n) + Math.max(wide(n), 6 / sw())) return i; } return -1; };
   const start = s => { const k = snap(); return k ? Math.floor(s / k) * k : Math.floor(s); }, taken = (s, n) => pat().notes.some(q => q.n === n && (drum ? q.s === s : s >= q.s && s < q.s + q.l));
   /** a note put at a place, if it is free */
@@ -288,11 +292,22 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const lifted = ev => { if (!fingers.delete(ev.pointerId)) return; if (pair && !fingers.size) { pair = P.dragging = false; paint(); } if (!held) return; if (ev.type === 'pointerup') press(); else letBe(); };
   roll.addEventListener('pointerup', lifted, true); roll.addEventListener('pointercancel', lifted, true);
   const mid = ev => [(ev.touches[0].clientX + ev.touches[1].clientX) / 2, (ev.touches[0].clientY + ev.touches[1].clientY) / 2];
-  const apart = ev => Math.hypot(ev.touches[0].clientX - ev.touches[1].clientX, ev.touches[0].clientY - ev.touches[1].clientY); let gap = 0, size0 = null;
-  roll.addEventListener('touchstart', ev => { two = ev.touches.length === 2 ? mid(ev) : null; if (two) { gap = apart(ev); size0 = [sw(), RH]; } }, { passive: true });
-  /** two fingers apart or together, on the notes of a recording: they are larger or smaller, what is between the fingers staying there */
-  const pinch = (f, m) => { const r = roll.getBoundingClientRect(), a = m[0] - r.left - KW, b = m[1] - r.top - TOP, s = (roll.scrollLeft + a) / sw(), w = (roll.scrollTop + b) / RH; run('roll.zoom', { axis: 'x', to: size0[0] * f }); run('roll.zoom', { axis: 'y', to: size0[1] * f }); measure(...zoomed()); roll.scrollLeft = s * sw() - a; roll.scrollTop = w * RH - b; draw(); note(); };
-  roll.addEventListener('touchmove', ev => { if (!ev.cancelable) return; if (off) return ev.preventDefault(); if (!two || ev.touches.length !== 2) return; ev.preventDefault(); const m = mid(ev); roll.scrollLeft -= m[0] - two[0]; roll.scrollTop -= m[1] - two[1]; two = m; const f = apart(ev) / (gap || 1); if (sung && Math.abs(f - 1) > 0.06) pinch(f, m); }, { passive: false });
+  roll.addEventListener('touchstart', ev => { two = ev.touches.length === 2 ? mid(ev) : null; }, { passive: true });
+  /** nearer or further by hand: what is under the hand stays there. Further ends where all of it is seen */
+  const nearer = (f, x, y) => {
+    const r = roll.getBoundingClientRect(), a = x - r.left - KW, b = y - r.top - TOP;
+    const s = (roll.scrollLeft + a) / sw(), w = (roll.scrollTop + b) / RH;
+    const tall = f > 1 || rows.length * RH > roll.clientHeight - TOP - LOUD;
+    run('roll.zoom', { axis: 'x', to: Math.max(A.rollFit.least, sw() * f) });
+    if (tall) run('roll.zoom', { axis: 'y', to: RH * f });
+    measure(...zoomed());
+    roll.scrollLeft = s * sw() - a;
+    roll.scrollTop = w * RH - b;
+    draw();
+    note();
+  };
+  window.S88Pinch.on(roll, { by: nearer, can: f => !off && (f > 1 || sw() > A.rollFit.least * 1.01 || rows.length * RH > roll.clientHeight - TOP - LOUD + 1) });
+  roll.addEventListener('touchmove', ev => { if (!ev.cancelable) return; if (off) return ev.preventDefault(); if (!two || ev.touches.length !== 2) return; ev.preventDefault(); const m = mid(ev); roll.scrollLeft -= m[0] - two[0]; roll.scrollTop -= m[1] - two[1]; two = m; }, { passive: false });
 
   // ---- the toolbar, and what is chosen
   const T = TOOLS.map((x, i) => [...x, i + 1]).filter(x => sung ? SUNG[x[0]] : x[drum ? 4 : 3]), now = T.find(x => x[2] === tool()) || T[sung ? 0 : 1], help = x => sung ? SUNG[x[0]]() : x[drum ? 4 : 3](), grids = [[spb, msg('notes-bar')], [cyc ? cyc.one : beatSteps, msg('notes-beat')], [(cyc ? cyc.one : beatSteps) / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0, msg('notes-off')]].filter(([v], i, l) => (v >= 1 || !v) && l.findIndex(z => z[0] === v) === i);

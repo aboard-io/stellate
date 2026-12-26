@@ -7,9 +7,9 @@
 
 namespace s88 {
 
-void Engine::pushLive(uint64_t at, uint8_t type, int t, int note, int vel, int flags, int lay, uint32_t own) {
+void Engine::pushLive(uint64_t at, uint8_t type, int t, int note, int vel, int flags, int lay, uint32_t own, int src) {
     if (numLive >= maxLive) return;
-    liveQ[numLive++] = { at, type, int8_t(t), uint8_t(std::clamp(note, 0, 127)), uint8_t(std::clamp(vel, 0, 127)), uint8_t(flags), int8_t(lay), own };
+    liveQ[numLive++] = { at, type, int8_t(t), uint8_t(std::clamp(note, 0, 127)), uint8_t(std::clamp(vel, 0, 127)), uint8_t(flags), int8_t(lay), own, uint8_t(src) };
 }
 
 void Engine::testFill(int spare) { while (numLive < maxLive - spare) pushLive(sampleClock + uint64_t(3600 * sr), ev::OFF, 0, 0, 0, 0); }
@@ -72,7 +72,8 @@ void Engine::liveCtx(int t, MangleCtx& c) const {
     c.live = true;
 }
 
-void Engine::emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at, int key) {
+// key: the key that holds what has no length of its own (-1: none does), src: the keyboard it is on
+void Engine::emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at, int key, int src) {
     const Track& tr = cur->song.tracks[size_t(t)];
     LiveRt& L = liveRt(t, lay);
     MangleCtx c;
@@ -86,21 +87,30 @@ void Engine::emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at
     for (int i = 0; i < list.n; ++i) {
         const MNote& x = list.e[i];
         const uint64_t on = at + uint64_t(std::max(0.0, double(x.t) * stepSamples));
-        if (key >= 0 && !drum && x.n != key && x.n >= 0 && x.n < 128) trk[size_t(t)].kx[x.n] = trk[size_t(t)].kx[key]; // (the key's expression, on every note made of it)
+        if (key >= 0 && !drum && x.n != key && x.n >= 0 && x.n < 128) trk[size_t(t)].kx[src][x.n] = trk[size_t(t)].kx[src][key]; // (the key's expression, on every note made of it)
         const int fl = x.flags & (MNote::G | MNote::A);
-        const uint32_t own = x.len >= 0 ? nextStroke() : HAND; // (one with an end of its own, or one the key holds)
-        if (on <= now) { striking.own = own; if (lay < 0) noteOn(t, x.n, x.v, fl); else noteOnLayer(t, lay, x.n, x.v, fl); striking = {}; }
-        else pushLive(on, ev::ON, t, x.n, x.v, fl, lay, own);
+        // a key down has room for its key up, or it is not struck: when that comes there may be none
+        const bool ends = x.len >= 0, later = on > now;
+        if (numLive + (later ? 1 : 0) + (ends && !drum ? 1 : 0) > maxLive) continue;
+        LiveRt::Out* out = nullptr;
+        if (!drum && !ends && key >= 0) {
+            for (int q = 0; q < L.nouts[key]; ++q) if (L.outs[key][q].n == x.n && L.outs[key][q].own == keyStroke(src, key)) out = &L.outs[key][q];
+            if (out == nullptr && L.nouts[key] < 12) out = &L.outs[key][L.nouts[key]++];
+            if (out == nullptr) continue;
+        }
+        const uint32_t own = ends ? nextStroke() : key >= 0 ? keyStroke(src, key) : HAND; // (one with an end of its own, or one the key holds)
+        if (!later) { striking = { .own = own, .src = uint8_t(src) }; if (lay < 0) noteOn(t, x.n, x.v, fl); else noteOnLayer(t, lay, x.n, x.v, fl); striking = {}; }
+        else pushLive(on, ev::ON, t, x.n, x.v, fl, lay, own, src);
         if (drum) continue;
-        if (x.len >= 0) pushLive(on + uint64_t(std::max(1.0, double(x.len) * stepSamples - 2)), ev::OFF, t, x.n, 0, 0, lay, own);
-        else if (key >= 0 && L.nouts[key] < 12) L.outs[key][L.nouts[key]++] = { x.n, on };
+        if (ends) pushLive(on + uint64_t(std::max(1.0, double(x.len) * stepSamples - 2)), ev::OFF, t, x.n, 0, 0, lay, own);
+        else if (out != nullptr) *out = { x.n, on, own };
     }
 }
 
-void Engine::liveIn(int t, int note, int vel, uint64_t at) {
+void Engine::liveIn(int t, int note, int vel, uint64_t at, int src) {
     if (cur == nullptr || t < 0 || t >= cur->song.nTracks) return;
-    liveInTo(t, -1, note, vel, at);
-    for (int j = 0; j < maxLayers; ++j) if (liveLayer(t, j) != nullptr) liveInTo(t, j, note, vel, at);
+    liveInTo(t, -1, note, vel, at, src);
+    for (int j = 0; j < maxLayers; ++j) if (liveLayer(t, j) != nullptr) liveInTo(t, j, note, vel, at, src);
 }
 
 int Engine::handFlags(int t, int vel) const {
@@ -108,15 +118,21 @@ int Engine::handFlags(int t, int vel) const {
     return hard > 0 && vel >= hard && cur->song.tracks[size_t(t)].mode == MODE_DRUMS ? NOTE_ACCENT : 0;
 }
 
-void Engine::liveInTo(int t, int lay, int note, int vel, uint64_t at) {
+void Engine::liveInTo(int t, int lay, int note, int vel, uint64_t at, int src) {
     TrackRt& rt = trk[size_t(t)];
     LiveRt& L = liveRt(t, lay);
     note &= 127;
     const int n = liveCount(t, lay);
     if (n == 0) {
         const int fl = handFlags(t, vel);
+        const uint32_t own = keyStroke(src, note);
+        int q = 0;
+        while (q < L.nouts[note] && L.outs[note][q].own != own) ++q;
+        if (q == 12) return; // (no place to keep it by)
+        L.outs[note][q] = { int16_t(note), at, own }; L.nouts[note] = uint8_t(std::max(int(L.nouts[note]), q + 1));
+        striking = { .own = own, .src = uint8_t(src) };
         if (lay < 0) noteOn(t, note, vel, fl); else noteOnLayer(t, lay, note, vel, fl);
-        L.outs[note][0] = { int16_t(note), at }; L.nouts[note] = 1;
+        striking = {};
         return;
     }
     MangleCtx c;
@@ -136,6 +152,7 @@ void Engine::liveInTo(int t, int lay, int note, int vel, uint64_t at) {
         const bool start = L.nheld == 0;
         L.arpStage = i;
         L.arpNn[note] = 0;
+        L.arpBy[note] |= 1u << src;
         rt.barDirty = true; // playing: the bar's ARP takes them in with the pattern's notes, from the next step
         for (int q = 0; q < list.n; ++q) {
             const int nn = list.e[q].n;
@@ -152,26 +169,27 @@ void Engine::liveInTo(int t, int lay, int note, int vel, uint64_t at) {
             NoteList& l2 = *scratch;
             l2.clear();
             for (int q = 0; q < no; ++q) { MNote y; y.t = 0; y.len = float(rate16 / c.D * m.p[3] / 100); y.n = int16_t(out[q]); y.v = uint8_t(ov[q]); l2.add(y); }
-            emitLive(t, lay, l2, i + 1, at, -1);
+            emitLive(t, lay, l2, i + 1, at, -1, 0);
         }
         return;
     }
-    emitLive(t, lay, list, n, at, note);
+    emitLive(t, lay, list, n, at, note, src);
 }
 
-void Engine::liveUp(int t, int note, uint64_t at, int rvel) {
+void Engine::liveUp(int t, int note, uint64_t at, int rvel, int src) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
-    liveUpTo(t, -1, note, at, rvel);
-    for (int j = 0; j < maxLayers; ++j) liveUpTo(t, j, note, at, rvel); // (every layer: a key down before a sound change comes up after it)
+    liveUpTo(t, -1, note, at, rvel, src);
+    for (int j = 0; j < maxLayers; ++j) liveUpTo(t, j, note, at, rvel, src); // (every layer: a key down before a sound change comes up after it)
 }
 
-void Engine::liveUpTo(int t, int lay, int note, uint64_t at, int rvel) {
+void Engine::liveUpTo(int t, int lay, int note, uint64_t at, int rvel, int src) {
     TrackRt& rt = trk[size_t(t)];
     LiveRt& L = liveRt(t, lay);
     note &= 127;
     if (lay >= 0 && L.keysDown == 0 && L.nouts[note] == 0 && L.arpNn[note] == 0) return; // (a layer that took no keys)
     L.keysDown = std::max(0, L.keysDown - 1);
-    if (L.arpNn[note] > 0) {
+    L.arpBy[note] &= ~(1u << src);
+    if (L.arpNn[note] > 0 && L.arpBy[note] == 0) { // (the last finger off it)
         MangleCtx c;
         const MangleDef* m = L.arpStage >= 0 && L.arpStage < liveCount(t, lay) ? &liveStage(t, lay, L.arpStage, c) : nullptr;
         const bool latch = m != nullptr && m->p[4] >= 0.5f;
@@ -186,13 +204,18 @@ void Engine::liveUpTo(int t, int lay, int note, uint64_t at, int rvel) {
             }
         L.arpNn[note] = 0;
     }
+    const uint32_t own = keyStroke(src, note);
+    int kept = 0;
     for (int q = 0; q < L.nouts[note]; ++q) {
-        const auto& o = L.outs[note][q];
-        if (o.on > at) pushLive(o.on + 1, ev::OFF, t, o.n, rvel, 0, lay);
-        else if (lay < 0) noteOff(t, o.n, rvel);
-        else noteOffLayer(t, lay, o.n, rvel);
+        const LiveRt::Out o = L.outs[note][q];
+        if (o.own != own) { L.outs[note][kept++] = o; continue; } // (another keyboard's finger on the same key)
+        if (o.on > at) {
+            if (numLive < maxLive) { pushLive(o.on + 1, ev::OFF, t, o.n, rvel, 0, lay, own); continue; }
+            for (int i = 0; i < numLive; ++i) if (liveQ[i].own == own && liveQ[i].type == ev::ON && liveQ[i].t == t && liveQ[i].layer == lay && liveQ[i].note == o.n) { liveQ[i] = liveQ[--numLive]; break; } // (no room for its end: it does not start)
+        } else if (lay < 0) noteOff(t, o.n, rvel, own);
+        else noteOffLayer(t, lay, o.n, rvel, own);
     }
-    L.nouts[note] = 0;
+    L.nouts[note] = uint8_t(kept);
 }
 
 void Engine::arpTicks(int n) {
@@ -225,7 +248,7 @@ void Engine::arpTicksOf(int t, int lay, double c0, double c1) {
         NoteList& l = *liveList;
         l.clear();
         for (int q = 0; q < no; ++q) { MNote y; y.t = 0; y.len = float(rate16 / D * m.p[3] / 100); y.n = int16_t(out[q]); y.v = uint8_t(ov[q]); l.add(y); }
-        emitLive(t, lay, l, L.arpStage + 1, at, -1);
+        emitLive(t, lay, l, L.arpStage + 1, at, -1, 0);
     }
 }
 
@@ -242,9 +265,9 @@ void Engine::clearLive() {
 }
 
 // ---------------------------------------------------------------------- the screen's keys and MIDI
-int Engine::liveNoteOn(int t, int n, int vel) {
+int Engine::liveNoteOn(int t, int n, int vel, int src) {
     if (cur == nullptr || t < 0 || t >= numTracks) return -1;
-    liveIn(t, n, vel, sampleClock + uint64_t(blockPos));
+    liveIn(t, n, vel, sampleClock + uint64_t(blockPos), src);
     if (!playing || !rec || mode != 0 || n < 0 || n > 127) return 0;
     TrackRt& rt = trk[size_t(t)];
     const Track& tr = cur->song.tracks[size_t(t)];
@@ -252,36 +275,37 @@ int Engine::liveNoteOn(int t, int n, int vel) {
     const double raw = writtenAt(t, pos16) / DIV_STEPS[tr.div], q = quant / 100.0; // (as it would be written, to be heard here)
     const double near = std::round(raw), at = raw + (near - raw) * q;
     const int s = rtmod(long(std::round(at)), p.loopSteps(tr.padOf(n)));
-    const int off = int(std::lround((at - std::round(at)) * 100));
+    int off = int(std::lround((at - std::round(at)) * 100));
+    // (just on a third it would be read as a triplet's, and played where it is written: a hundredth of a step beside it is not)
+    if (!even(tr) && onThird((std::round(at) + off / 100.0) * DIV_STEPS[tr.div])) off += (at - std::round(at)) * 100 > off ? 1 : -1;
     const int nn = tr.mode == MODE_DRUMS ? tr.padOf(n) : n;
     RecordEvent e;
     e.on = true; e.t = t; e.pat = rt.cur; e.s = s; e.n = nn; e.v = vel; e.o = std::clamp(off, -50, 50); e.l = 1;
+    TrackRt::Rec* r = rt.recOf(keyStroke(src, n));
+    if (r == nullptr) r = rt.recOf(0);
+    if (r == nullptr) return 0; // (more keys down than hands have)
     records.push(e);
-    rt.recHeld[n] = true;
-    rt.recAt[n] = raw;
-    rt.recHeard[n] = pos16;
-    rt.recS[n] = s;
-    rt.recPat[n] = rt.cur;
-    rt.recN[n] = nn;
+    r->own = keyStroke(src, n); r->at = raw; r->heard = pos16; r->s = s; r->pat = rt.cur; r->n = nn;
     return 0;
 }
 
-void Engine::liveNoteOff(int t, int n, int rvel) {
-    liveUp(t, n, sampleClock + uint64_t(blockPos), rvel);
-    recordOff(t, n, rvel);
+void Engine::liveNoteOff(int t, int n, int rvel, int src) {
+    liveUp(t, n, sampleClock + uint64_t(blockPos), rvel, src);
+    recordOff(t, n, rvel, src);
 }
 
-void Engine::recordOff(int t, int n, int rvel) {
+void Engine::recordOff(int t, int n, int rvel, int src) {
     if (t < 0 || t >= numTracks || n < 0 || n > 127 || cur == nullptr) return;
     TrackRt& rt = trk[size_t(t)];
-    if (!rt.recHeld[n]) return;
-    rt.recHeld[n] = false;
+    TrackRt::Rec* r = rt.recOf(keyStroke(src, n));
+    if (r == nullptr) return;
+    r->own = 0;
     const Track& tr = cur->song.tracks[size_t(t)];
-    const int pat = std::clamp(rt.recPat[n], 0, int(tr.patterns.size()) - 1);
+    const int pat = std::clamp(r->pat, 0, int(tr.patterns.size()) - 1);
     const double now = writtenAt(t, pos16) / DIV_STEPS[tr.div];
     RecordEvent e;
-    e.on = false; e.t = t; e.pat = pat; e.s = rt.recS[n]; e.n = rt.recN[n];
-    e.l = std::clamp(int(std::lround(now - rt.recAt[n])), 1, tr.patterns[size_t(pat)].len);
+    e.on = false; e.t = t; e.pat = pat; e.s = r->s; e.n = r->n;
+    e.l = std::clamp(int(std::lround(now - r->at)), 1, tr.patterns[size_t(pat)].len);
     e.rv = std::clamp(rvel, 0, 127); // (how the key came up: the note's rv, section 57.7)
     records.push(e);
 }
@@ -333,18 +357,18 @@ void Engine::keyDown(int src, int key, int vel, int fallback) {
     for (int k = 0; k < was.n; ++k) { // struck again before it came up, the zones changed between: what it no longer plays comes up
         bool kept = false;
         for (int q = 0; q < r.n; ++q) kept = kept || (r.t[q] == was.t[k] && r.note[q] == was.note[k]);
-        if (!kept) liveNoteOff(was.t[k], was.note[k], 64);
+        if (!kept) liveNoteOff(was.t[k], was.note[k], 64, src);
     }
     was = r;
     thruDown(src, key, vel); // (60.5: the zones' THRU, the key as played)
     for (int i = 0; i < r.n; ++i) {
         TrackRt& rt = trk[size_t(r.t[i])];
         const int n = r.note[i];
-        rt.sustained[n] = false;
-        rt.kx[n].on = rs_ != src;
-        std::copy(mpe.ch[src], mpe.ch[src] + XD_COUNT, rt.kx[n].v); // (what its channel said before it: the note starts there)
-        liveNoteOn(r.t[i], n, vel); // (recording: into each track it plays, section 59)
-        if (rs_ != src) for (int d = 0; d < XD_COUNT; ++d) recordExpr(r.t[i], n, d, rt.kx[n].v[d], true);
+        rt.sustained[n] &= ~(1u << src);
+        rt.kx[src][n].on = rs_ != src;
+        std::copy(mpe.ch[src], mpe.ch[src] + XD_COUNT, rt.kx[src][n].v); // (what its channel said before it: the note starts there)
+        liveNoteOn(r.t[i], n, vel, src); // (recording: into each track it plays, section 59)
+        if (rs_ != src) for (int d = 0; d < XD_COUNT; ++d) recordExpr(src, r.t[i], n, d, rt.kx[src][n].v[d], true);
     }
 }
 
@@ -360,10 +384,10 @@ void Engine::keyUp(int src, int key, int rvel, int fallback) {
         TrackRt& in = trk[size_t(playsOn[t])]; // (the pedals are the instrument's: PLAYS INTO)
         rt.polyPressure[note] = in.polyPressure[note] = 0;
         if (src > 0 && (in.sustain || in.sostCaught[note])) { // the key is up: its length is recorded now, the sound waits for the pedal (THE PEDALS: or the sostenuto)
-            rt.sustained[note] = true;
+            rt.sustained[note] |= 1u << src;
             rt.keyRel[note] = uint8_t(rvel & 127);
-            recordOff(t, note, rvel);
-        } else liveNoteOff(t, note, rvel);
+            recordOff(t, note, rvel, src);
+        } else liveNoteOff(t, note, rvel, src);
     }
 }
 
@@ -417,13 +441,16 @@ void Engine::handleMidi(const MidiEvent& e) {
         const int t = targets[i];
         TrackRt& rt = trk[size_t(t)];
         // the keys let go and waiting for this pedal, on every track that plays the instrument
-        auto waiting_ = [&](int n) { bool any = false; for (int h = 0; h < numTracks; ++h) any = any || (playsOn[h] == t && trk[size_t(h)].sustained[n]); return any; };
+        auto waiting_ = [&](int n) { bool any = false; for (int h = 0; h < numTracks; ++h) any = any || (playsOn[h] == t && trk[size_t(h)].sustained[n] != 0); return any; };
         auto comeUp = [&](int n) {
             for (int h = 0; h < numTracks; ++h) {
                 TrackRt& hr = trk[size_t(h)];
-                if (playsOn[h] != t || !hr.sustained[n]) continue;
-                hr.sustained[n] = false;
-                liveUp(h, n, sampleClock + uint64_t(blockPos), hr.keyRel[n]);
+                if (playsOn[h] != t) continue;
+                for (int src = 0; hr.sustained[n] != 0; ++src) {
+                    if (!((hr.sustained[n] >> src) & 1)) continue;
+                    hr.sustained[n] &= ~(1u << src);
+                    liveUp(h, n, sampleClock + uint64_t(blockPos), hr.keyRel[n], src);
+                }
             }
         };
         Track& tr = S.tracks[size_t(t)];
@@ -475,9 +502,9 @@ void Engine::handleMidi(const MidiEvent& e) {
             case 120: case 123: { // all sound off (now), all notes off (released)
                 if (shared(t) && (playsOn[t] != t || e.d1 == 123)) letGo(t); // (its own keys: another track may hold others on the same instrument)
                 else { releaseTrack(t, e.d1 == 120); std::memset(rt.keys, 0, sizeof rt.keys); }
-                for (auto& s : rt.sustained) s = false;
+                for (auto& s : rt.sustained) s = 0;
                 for (bool& c : rt.sostCaught) c = false; // (THE PEDALS)
-                for (int n = 0; n < 128; ++n) { rt.nouts[n] = 0; rt.arpNn[n] = 0; }
+                for (int n = 0; n < 128; ++n) { rt.nouts[n] = 0; rt.arpNn[n] = 0; rt.arpBy[n] = 0; }
                 rt.nheld = 0; rt.latched = false; rt.keysDown = 0; rt.barDirty = true;
                 clearLayersLive(t);
                 int w = 0;

@@ -31,6 +31,13 @@ for (const name of ['MINUET', 'NOCTURNE', 'TANGO']) { const { song } = hear(name
   assert.ok(l.length > 200 && l.length <= 256, l.length + ' points'); assert.equal(l[0].bar, 0); assert.equal(l.at(-1).bar, 240); assert.ok(l.every((p, i) => !i || p.bar >= l[i - 1].bar));
   assert.ok(at > 0 && l[at + 1].bar === 180 && l[at].bpm < 40 && l[at + 1].bpm > 60 && l[at + 1].bpm < 80, 'the pause at 180 and the speed after it are both kept: ' + JSON.stringify(l.slice(at - 1, at + 3)));
 }
+{ // ninety-six pauses are more than a song keeps: those that stay are whole, short, and all through it
+  const secs = Array.from({ length: 8 }, (_, i) => ({ role: 'VERSE', nth: i, start: 48 * i, bars: 48, ...(i % 2 ? { tempo: 90 } : {}) })), l = D.time({ seed: 7, secs, total: 384, BN: 16, BT: 4 }, { pauses: 100 }, 100, 16), backs = [];
+  l.forEach((p, i) => { const q = l[i + 1]; if (q && q.bar === p.bar && q.bpm > p.bpm * 1.5) backs.push(i); });
+  assert.ok(l.length <= 256 && backs.length >= 40, backs.length + ' pauses, ' + l.length + ' points');
+  for (const i of backs) { let k = i; while (k && l[k].bpm < l[i + 1].bpm * 0.97) --k; assert.ok(l[i].bar - l[k].bar <= 1, 'the pause at ' + l[i].bar + ' starts at ' + l[k].bar); }
+  assert.ok(l[backs[0]].bar < 20 && l[backs.at(-1)].bar > 370); for (let b = 48; b < 384; b += 48) assert.ok(l.filter(p => p.bar === b).length === 2, 'the step at ' + b);
+}
 { // nobody lurches: a pause is a beat drawn out and then the old speed, a section keeps the speed it says to its end
   const secs = [{ role: 'VERSE', nth: 0, start: 0, bars: 8 }, { role: 'VERSE', nth: 1, start: 8, bars: 8, tempo: 50 }], c = o => ({ seed: 1, secs, total: 16, BN: 16, BT: 4, ...o });
   assert.deepEqual(D.time(c(), {}, 100, 16).map(p => [p.bar, p.bpm]), [[0, 100], [8, 100], [8, 50], [16, 50]]);

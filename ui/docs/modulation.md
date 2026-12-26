@@ -26,25 +26,26 @@ A destination is a control of the sound or the mix. A sound has up to 32 routes,
 
 [The sources](ref/ref-sources.md) and [the destinations](ref/ref-destinations.md) have a page each.
 
-## The oscillator window
+## The waves of a track
 
-The waves of a track are drawn in the strip under its notes. Double-click the strip to go near it: the waves then stand on the bars of the song, with their controls beside them.
+The tab **Movement** of a track shows its waves. They stand on the bars of the song, with their controls at the left.
 
 ![A wave on the place of a sound: 1 adds a wave, 2 what the wave moves, 3 its shape, 4 its length in time with the song, 5 its amount, 6 the wave on the bars](img/modulation-lfo.png)
 
 To make a filter open and close once in each bar:
 
-1. Double-click the strip under the notes of the track.
-2. Press **Wave**.
-3. Choose **Bright**.
-   A wave appears in the strip.
-4. Choose 1 bar in the menu **In time**.
+1. Click the name of the track.
+2. Click the tab **Movement**.
+3. Click **Wave**.
+4. Choose **Bright**.
+   A wave appears under the notes of the track.
+5. Choose 1 bar in the menu **In time**.
    The wave now takes one bar.
-5. Turn **Amount** to set the size of the wave.
-6. Press the play button.
+6. Turn **Amount** to set the size of the wave.
+7. Press the play button.
    The filter opens and closes with the wave.
 
-The other controls of the wave are further down: where in the wave a note starts, a delay before it comes in, and a drawing in steps. The menu of the wave, the button with three dots, removes it.
+The three dots of the wave open its other controls. They set where in the wave a note starts, a delay before it comes in, and what else moves it. **Remove** is there too.
 
 > **Tip:** For vibrato, put a wave on **Pitch**, leave **In time** at **Free**, and keep the amount small.
 
@@ -59,7 +60,7 @@ The box **What moves what**, on the tab **Sound**, lists every route of a sound:
 To make loud notes brighter:
 
 1. Open the tab **Sound** of the track.
-2. Move along the drawer to the box **What moves what**.
+2. Move along the editor to the box **What moves what**.
 3. Press **Add**.
    A menu shows the parts of the sound.
 4. Choose **Cutoff** under **Filter**.

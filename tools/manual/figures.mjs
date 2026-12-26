@@ -17,6 +17,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.json') && (!want.lengt
     for (const m of x.marks || []) at.push(await box(m)); const p = x.part ? await box(x.part) : null;
     await d.page.evaluate(l => l.forEach((b, i) => { const e = document.createElement('div'); e.textContent = i + 1; e.style.cssText = 'position:fixed;z-index:2147483647;width:22px;height:22px;border-radius:50%;background:#c8102e;color:#fff;border:2px solid #fff;box-shadow:0 0 0 1px #000;font:700 13px/22px system-ui;text-align:center;box-sizing:content-box;left:' + Math.max(2, Math.min(innerWidth - 30, b.x - 11)) + 'px;top:' + Math.max(2, b.y - 11) + 'px'; (document.querySelector('dialog[open]') || document.body).append(e); }), at);
     const g = x.pad ?? 8, v = d.page.viewportSize(), clip = p && { x: Math.max(0, p.x - g), y: Math.max(0, p.y - g), width: Math.min(v.width - Math.max(0, p.x - g), p.width + 2 * g), height: Math.min(v.height - Math.max(0, p.y - g), p.height + 2 * g) };
+    await d.page.addStyleTag({ content: '#daw .za-tabs button:focus-visible { outline: 0 !important }' }); // (the keyboard's ring says nothing here)
     await d.page.screenshot({ path: out + name + '.png', ...(clip ? { clip } : {}) }); console.log('took ' + name + '.png');
   } catch (e) { ++bad; console.log('FAIL ' + name + ': ' + String(e.message).split('\n')[0]); }
   await d.browser.close();

@@ -92,7 +92,7 @@ function called(c) {
 }
 /** a player's bars with those of the sections it is not in left empty, but for the last bar of one it calls the end of (calls).
  * name: drums, bass, chords, lead or a seat */
-const seated = (bars, secs, name) => secs.some(s => s.with) ? bars.map((b, i) => { const s = secAt(secs, i); return !s.with || s.with.includes(name) || (i === s.start + s.bars - 1 && s.calls?.includes(name)) ? b : []; }) : bars;
+const seated = (bars, secs, name) => secs.some(s => s.with || s.calls) ? bars.map((b, i) => { const s = secAt(secs, i), calls = s.calls?.includes(name); return (s.with ? s.with.includes(name) : !calls) || (calls && i === s.start + s.bars - 1) ? b : []; }) : bars;
 /** a player who comes in to call the end of a section grows to the loudness of his next bar, where everyone follows him */
 function calling(bars, secs, name) {
   const mean = l => (l || []).reduce((sum, x) => sum + x.v, 0) / ((l || []).length || 1), size = l => Math.max(0, ...l.map(x => x.s)) || 1;
@@ -140,7 +140,7 @@ function stopped(neck, n, hand = 0) {
 /** notes held for as long as the string would sound: until it is played again, or the fingers leave it for another chord. An
  * open string has no finger on it, and rings on into a chord that has its note. The same key again is let go as it is struck. For
  * another key the finger lands on the string a sixteenth before: two notes that met exactly would cross as soon as a player is a
- * hair late, and the second be a slur and not a pluck. No note is made shorter but for that.
+ * hair late, and the second be a slur and not a pluck. No note is made shorter but for that, and where the hand leaves it.
  * c: {hands: the bars of each hand on the one instrument, sound, N, chord(bar, step): the notes of the chord there, 0..11}
  * The last hand is the fingers'. It sits at the fret, up to the seventh, where the fewest of its notes in a row share a string
  * (a chord played high and all on the top string cannot ring), and that fret is the answer; a thumb stays at the nut */
@@ -154,11 +154,12 @@ function ringing(c) {
     const off = next ? Math.max(t + 1, next.t - (next.x.n === x.n ? 0 : 1)) : Infinity;
     if (off <= end) end = off;
     const here = c.chord(Math.floor(t / c.N), t % c.N), same = here.join();
-    for (let u = (Math.floor(t / half) + 1) * half; u < end; u += half) {
+    let stop = Infinity;                                                // (and here it is damped, however long it was written)
+    for (let u = (Math.floor(t / half) + 1) * half; u < Math.min(stop, total * c.N, Math.max(end, t + x.l)); u += half) {
       const b = Math.floor(u / c.N), next = c.chord(b, u % c.N);
-      if (!plays[b] || (next.join() !== same && (fret || !next.includes(mod(x.n, 12))))) end = u;   // (a bar's rest is a hand laid on the strings)
+      if (!plays[b] || (next.join() !== same && (fret || !next.includes(mod(x.n, 12))))) stop = u;   // (a bar's rest is a hand laid on the strings)
     }
-    x.l = Math.min(Math.max(x.l, end - t), off - t);
+    x.l = Math.min(Math.max(x.l, end - t), off - t, stop - t);
   }
   return hand;
 }
@@ -222,19 +223,42 @@ function handed(tune, secs, name, range) {
   return out;
 }
 
-/** chords chopped on a guitar's neck, a stroke a step for a while: a strong one rings into the next, and the hand stops the soft
- * ones between half way, the last of them too, so that the rest after it is a rest. bars: notes by bar, N steps each; changed as
- * they are. Strong: near the loudest of its own bar and the bars beside it */
-function choked(bars, N) {
-  const loudest = bars.map(l => (l || []).reduce((m, x) => Math.max(m, x.v), 0));
+/** a hand that strums a stroke a step on a guitar's neck has more than one stroke: the strong ones are the whole chord, left to
+ * ring; of the soft ones between, the left hand chokes those on the way up, a little lighter, and those on the way down brush the
+ * top two strings. A strum with nothing to choke is another style, and is left as it is. bars: notes by bar, N steps each, changed
+ * as they are. Strong: near the loudest of its own bar and the bars beside it, or the loudest its bar has. Gives the steps of a bar
+ * where the hand chokes: never one that has a strong stroke */
+function strummed(bars, N) {
+  const loudest = bars.map(l => (l || []).reduce((m, x) => Math.max(m, x.v), 0)), open = new Set(), soft = [];
   const at = (b, s) => (bars[b + Math.floor(s / N)] || []).filter(x => x.s === (s + N) % N);
-  bars.forEach((bar, b) => { for (const x of bar || []) {
-    const strong = 0.8 * Math.max(loudest[b - 1] || 0, loudest[b], loudest[b + 1] || 0);
-    if (x.l > 1 || x.v >= strong || at(b, x.s).length < 2) continue;
-    if ([-1, 1].some(d => at(b, x.s + d).some(y => y.n === x.n))) x.l = 0.5;
+  bars.forEach((bar, b) => { for (const s of new Set((bar || []).map(x => x.s))) {
+    const chord = at(b, s), v = Math.max(...chord.map(x => x.v));
+    if (v >= 0.8 * Math.max(loudest[b - 1] || 0, loudest[b], loudest[b + 1] || 0) || v === loudest[b]) { open.add(s); continue; }
+    if (chord.length < 2 || chord.some(x => x.l > 1) || ![-1, 1].some(d => at(b, s + d).some(y => chord.some(x => x.n === y.n)))) continue;
+    soft.push({ s, chord });
   } });
+  const choke = new Set(soft.map(x => x.s).filter(s => s % 2 && !open.has(s))), drop = new Set();
+  if (!choke.size) return choke;
+  for (const { s, chord } of soft) {
+    if (choke.has(s)) chord.forEach(x => { x.v = Math.round(x.v * 0.85); });
+    else if (s % 2 === 0) chord.sort((x, y) => y.n - x.n).forEach((x, i) => { if (i > 1) drop.add(x); else x.v = Math.min(127, Math.round(x.v * 1.1)); });   // (two strings have to be heard beside four)
+  }
+  bars.forEach((bar, b) => { if (bar) bars[b] = bar.filter(x => !drop.has(x)); });
+  return choke;
 }
-const API = { COURSES, secAt, looped, choked, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, calling, pace, leadsIn, ringing, stopped, strung };
+/** a swung off-beat written as its beat's last sixteenth moves to the eighth, where the song's swing takes it. lists: a pattern
+ * and the ways its SUBs may go, {notes}, which go by what is written in any of them: a chord moves whole, or stays */
+function offBeats(lists, kit) {
+  const on = x => (kit ? x.n : 0) + ':', has = new Set(lists.flatMap(l => (l.notes || []).map(x => on(x) + x.s)));
+  for (const l of lists) if (l.notes) l.notes = l.notes.filter(x => {
+    if (!Number.isInteger(x.s) || x.s % 4 !== 3 || Math.abs(x.o || 0) > 20) return true;   // (further off than a player's touch, it is a third of a beat, or a grace)
+    if (has.has(on(x) + (x.s - 1))) return !kit;                                           // (the off-beat is taken: the kit's double goes, a line's run stays)
+    x.s -= 1; if (!kit) x.l = (x.l || 1) + 1;
+    return true;
+  });
+}
+
+const API = { COURSES, offBeats, secAt, looped, strummed, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, calling, pace, leadsIn, ringing, stopped, strung };
 root.S88Ensemble = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -162,6 +162,31 @@ int main() {
         for (int b = 0; b < 700; ++b) { r.run(128, { 128 }); const int now = r.e().status().playStep[0]; if (now != last) { order = order && now == (last + 1) % 32; last = now; } }
         check(order && last > 0, "and so do the steps themselves");
     }
+    const auto roll = [&](double s, int n, double l) { std::string x = n4(s, n, l); x.insert(x.size() - 1, ",\"r\":3"); return x; };
+    // ---------------------------------------------------------------- a roll
+    {
+        const auto shorter = heard(lone(roll(2, 60, 0.5), "", 50, 16, 16), 3.9, { 128 });
+        bool ends = shorter.size() == 3;
+        for (const Heard& x : shorter) ends = ends && x.off > x.on && x.off < 3.1;
+        check(ends, "a note shorter than its roll: every stroke of it ends");
+        const auto late = heard(lone(roll(2, 60, 1) + "," + n4(3, 62, 1), "", 75, 8, 16), 3.9, { 128 });
+        bool order = late.size() == 4;
+        for (size_t i = 0; order && i < 3; ++i) order = late[i + 1].on > late[i].on + 0.1 && late[i].key == 60;
+        check(order && near(late[0].on, 3) && near(late[3].on, 3.5), "a roll on a swung step keeps its order, before the next");
+    }
+    // ---------------------------------------------------------------- full swing and full shuffle together
+    {
+        const auto h = heard(lone(n4(2, 60, 1) + "," + n4(3, 62, 1) + "," + n4(4, 64, 1), "\"div\":2,\"shuffle\":100,", 75, 16, 32), 1, { 128 });
+        check(h.size() == 3 && h[1].on > h[0].on + 0.05 && h[2].on > h[1].on + 0.05 && near(h[2].on, 2) && h[0].off > h[0].on, "every place keeps a place of its own");
+    }
+    // ---------------------------------------------------------------- the host starts between where a note is written and where it sounds
+    for (const double from : { 2.25, 2.75 }) {
+        Rig r(lone(n4(0, 48, 1) + "," + n4(2, 60, 1), "", 66, 8, 16));
+        for (int k = 0; k < 60; ++k) { r.e().setHostClock(true, 120, from + double(k) * 256 / (0.125 * SR)); r.run(256, { 256 }); }
+        const auto on = r.only(0x90);
+        if (from < 2.5) check(on.size() == 1 && on[0].b1 == 60 && std::fabs(double(on[0].at) - 0.39 * 0.125 * SR) < 300, "a late eighth still to come is heard, once");
+        else check(on.empty(), "one that has gone by is not");
+    }
     // ---------------------------------------------------------------- however far the swing, no note ends before it starts
     {
         bool ends = true, any = true;
@@ -170,6 +195,7 @@ int main() {
             for (int s = 0; s < 16; ++s) all += (s ? "," : "") + n4(s, 48 + s, len);
             const auto h = heard(lone(all, "", swing, div, 16, 120, curve), 14, { 64, 1000 });
             any = any && h.size() > 40;
+            for (size_t i = 0; i < h.size(); ++i) any = any && h[i].key == 48 + int(i % 16); // (not one is left out)
             for (const Heard& x : h) if (x.on < 50) ends = ends && x.off > x.on;
         }
         check(any && ends, "at every swing, on a curve or off it");
@@ -212,6 +238,10 @@ int main() {
         is(taken(50, 16, "\"shuffle\":60,", 3.3, 4, 0), { 3, 0, 1 }, "with a track's shuffle");
         is(taken(50, 16, "\"groove\":40,", 4.2, 6.2, 0), { 4, 0, 2 }, "and on a track that plays late");
         is(taken(50, 16, "", 4.25, 6.25, 0), { 4, 25, 2 }, "with no swing, as it was played");
+        // (step 1 and a third: written so it would be a triplet's, which is played straight)
+        const auto third = taken(66, 8, "", 1.33 * 1.32, 4, 0);
+        const auto again = heard(lone(n4(third[0], 60, 1, third[1]), "", 66, 8, 16), 3, { 128 });
+        check(again.size() == 1 && std::fabs(again[0].on - 1.33 * 1.32) < 0.02, "one that falls on a third is played back where it was played (" + (again.empty() ? "?" : say(again[0].on)) + ")");
     }
     // ---------------------------------------------------------------- two points at one bar are a step, in their order
     {

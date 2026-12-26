@@ -69,6 +69,23 @@ struct Lfo {
 };
 
 // what a model is told: at the note's start (n 0) and once a control block (n its samples)
+// the strokes laid on a pair of drums (HandKind.cpp's tabla), each at its own sample: written down as its note starts, before anything
+// of that moment is rendered, so that what rings on the skin gives way at the same sample whatever the size of the block and
+// whichever voice is rendered first. loss: 1/s that the stroke's fingers take from every mode that rang before it
+template <int N> struct Strokes {
+    struct One { uint64_t at = 0; uint32_t who = 0; float loss = 0; int drum = -1; } of[N]; // (a ring: the oldest gives way)
+    uint64_t last = 0;            // the latest of them
+    uint32_t next = 0, notes = 0; // the next place; how many notes have asked for a number (who)
+    int key = -1;                 // whose drums: a sound's, and the instrument in it (Engine::drumsOf)
+    uint64_t used = 0;
+    void lay(uint64_t at, uint32_t who, int drum, float loss) { of[next++ % uint32_t(N)] = { at, who, loss, drum }; if (at > last) last = at; }
+    void takeBack(uint32_t who, uint64_t from) { for (One& o : of) if (o.who == who && o.at >= from) o.drum = -1; } // (a voice taken away: what it had not struck yet)
+    double between(uint64_t after, uint64_t to, int drum) const { // laid later than after, up to and with to
+        double x = 0; if (last > after) for (const One& o : of) if (o.drum == drum && o.at > after && o.at <= to) x += double(o.loss);
+        return x;
+    }
+};
+struct Laid : Strokes<64> { void clear(); }; // (clear: nobody's, and nothing on it)
 struct Ctl {
     const material::Settings* material = nullptr;
     const float* lanes = nullptr;
@@ -81,6 +98,9 @@ struct Ctl {
     int root = 0;                // the song's key, 0 C .. 11 B (a bagpipe's drones stand on it)
     double key = 440;            // the note's own pitch, bend and glide in it, whatever RATIO, FINE or FIXED make of hz
     bool fed = false;            // the algorithm feeds the operator another that sounds (SPECTRA's CROSS takes it as its tone)
+    // semitones the glide has still to go to its key, bend and tuning left out (0 there; NOT_TOLD by who knows of no glide)
+    static constexpr double NOT_TOLD = 1e6;
+    double way = NOT_TOLD;
     int n = 0, note = 60, wave = 0;
     float pos = 0, posY = 0, posZ = 0; // the operator's X, Y and Z with what moves them, 0..1
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
@@ -96,6 +116,10 @@ struct Ctl {
     int track = -1;                    // the track it plays on
     float soft = 0;                    // the track's soft pedal (CC67), 0..1: a kind with an action reads it (PIANO)
     uint32_t seed = 1;
+    // the player's own dice as a note starts: the song's seed, the track and the note's place since PLAY. seed is thrown for every
+    // control block an LFO runs, so it is another number at another block size: well enough for a pluck's grain, not for a gesture
+    uint32_t who = 0;
+    uint32_t gesture() const { return who ? who : seed; }
     // the note as a machine of its own hears it (Unit.h's NoteOn): the voice's place on its track; whether it is accented;
     // whether it slid here; and a count that goes up with each note a kept voice plays, STRUCK if that one starts afresh
     int voice = 0; bool accent = false, slid = false, struck = true; uint32_t played = 0;
@@ -113,6 +137,8 @@ struct Ctl {
     const float* side = nullptr;
     RackLook* look = nullptr;          // what a rack's lamps ask of this voice (RackLook.h), or null
     uint64_t now = 0;
+    double clock = 0;                  // seconds since PLAY: what the hands' and the breath's unsteadiness runs on, so a song is played alike
+    Laid* laid = nullptr;              // as the note starts, the pair of drums it is played on; null: a stroke heard alone
     bow::BowHand* hand = nullptr;      // the track's bow (BowPlayer.h), for the bowed strings; null: a string played alone
 };
 using Start = void (*)(Mem, const Ctl&);

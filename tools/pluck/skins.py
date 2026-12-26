@@ -1,13 +1,26 @@
 """PLUCK LAB, the struck instruments: where each is in StruckTables.h, the recordings it is fitted to, stroke by stroke from
 the rim (PLACE 0) to the middle (1), and what is known of it. A stroke: (pattern under ~/dev/stellate-ref/drums, regex
-whose group 1 is the layer). loud: the level a mf stroke is set to (rms of its first 100 ms, dB)."""
+whose group 1 is the layer). loud: the level a mf stroke is set to (rms of its first 100 ms, dB).
+contact: ms the hand is on the skin (Struck.h). rumble: for each stroke, Hz under which its recordings hold the table and not the drum."""
+import math
 V, K, W, I = 'vcsl/', 'kit-virtuosity/Samples/', 'worldpercussion-freepats/*/samples/', 'handpercussion-iowa/'
 C = 'cymbals-iowa/'
+
+
+def short(sr=48000, bands=16):
+    """dB each noise band (125 Hz up by half octaves) used to fall short of its number at 48 kHz, when Struck.cpp reckoned its
+    filter's width roughly. The bands of what was worked out by ear and eye then are written less this, and sound as they did"""
+    out = []
+    for b in range(bands):
+        f = 125 * 2 ** (b / 2); al = math.sin(2 * math.pi * min(f, .42 * sr) / sr) / (2 * 2.87)
+        out.append(20 * math.log10(1 / math.sqrt(math.pi * (f / 2.87) / (sr / 2)) / math.sqrt((1 + al) / (2 * al))) if f < .46 * sr else 0.)
+    return out
+
 SKIN = dict(
     conga=dict(at=0, key=53, strokes=[(V + 'conga/Conga_HitFM_*.wav', r'_v(\d)_'), (V + 'conga/Conga_HitN_*.wav', r'_v(\d)_')]),
     bongo=dict(at=1, key=68, strokes=[(V + 'bongos/BongoH_HitMuted1_*.wav', r'_v(\d)_'), (V + 'bongos/BongoH_Hit1_*.wav', r'_v(\d)_')]),
-    dayan=dict(hum=1, at=2, key=61, strokes=[('tabla-zenodo/Na_Test*.wav', None), ('tabla-zenodo/Tin_Test*.wav', None), ('tabla-zenodo/Te_Test*.wav|tabla-zenodo/Ti_Test*.wav', None)], secs=.9),
-    bayan=dict(hum=1, at=3, key=40, strokes=[('tabla-zenodo/Ka_Test*.wav', None), ('tabla-zenodo/Ge_Test*.wav', None)], secs=.9),
+    dayan=dict(hum=1, contact=.4, at=2, key=61, strokes=[('tabla-zenodo/Na_Test*.wav', None), ('tabla-zenodo/Tin_Test*.wav', None), ('tabla-zenodo/Te_Test*.wav|tabla-zenodo/Ti_Test*.wav', None)], secs=.9),
+    bayan=dict(hum=1, contact=.4, rumble=[70, 0], at=3, key=40, strokes=[('tabla-zenodo/Ka_Test*.wav', None), ('tabla-zenodo/Ge_Test*.wav', None)], secs=.9),
     djembe=dict(at=4, key=60, strokes=[(V + 'darbuka/Darbuka_3_*.wav', r'_vl(\d)_'), (V + 'darbuka/Darbuka_2_*.wav', r'_vl(\d)_'), (V + 'darbuka/Darbuka_1_*.wav', r'_vl(\d)_')], scale=.62),
     frame=dict(at=5, key=50, strokes=[(V + 'frame-drum/HDrumL_HitMuted_*.wav', r'_v(\d)_'), (V + 'frame-drum/HDrumL_Hit_*.wav', r'_v(\d)_')]),
     shaker=dict(low=500, leastslow=16, at=6, glide=0, key=60, strokes=[(V + 'shaker-small/Mid_ShakerHighFaster_*.wav', None)], modes=0, quiet=.25),
@@ -35,10 +48,7 @@ SKIN = dict(
     agogo=dict(low=300, leastslow=2, at=27, glide=0, key=77, strokes=[(V + 'agogo-bells/Legacy/agogoBell3_*.wav', r'_(ff|f)_')], modes=40),
     taiko=dict(at=28, key=36, strokes=[('', None)] * 3),  # (worked out: taiko.py)
     tom=dict(at=29, key=45, strokes=[(V + 'tom-1/Stick/TomH_HitS_*.wav', r'_v(\d)_')], secs=2),
-    # Hands, sticks and shaken things (HandKind.cpp; docs/HANDS.md). The tabla's other strokes, a stick
-    # on a gourd, sleigh bells struck once, bossed gongs
-    tablaopen=dict(hum=1, at=30, key=61, strokes=[('tabla-zenodo/Tu_Test*.wav', None), ('tabla-zenodo/N_Test*.wav', None)], secs=.9),
-    tablashut=dict(hum=1, at=31, key=61, strokes=[('tabla-zenodo/Ti_Test*.wav', None), ('tabla-zenodo/Ta_Test*.wav', None), ('tabla-zenodo/T_Test*.wav', None)], secs=.5, glide=0),
+    # Hands, sticks and shaken things (HandKind.cpp; docs/HANDS.md). A stick on a gourd, sleigh bells struck once, bossed gongs
     guiro=dict(at=33, glide=0, low=250, key=60, strokes=[(V + 'guiro/Guiro_Hit_*.wav|' + V + 'guiro/Legacy/guiro_short*.wav', None)], secs=.5, modes=24, quiet=.2),
     sleighbell=dict(at=34, glide=0, low=600, leastslow=2, key=60, strokes=[(V + 'sleigh-bells/sleighbell2_hit_*.wav|' + V + 'sleigh-bells/Sleighbells_Hit_*.wav', None)], secs=2, modes=60),
     kettle=dict(at=35, glide=0, low=100, leastslow=.4, key=60, strokes=[('gongs-iowa/thaigong.C4.*.aif', r'\.(pp|mf|ff)\.')], secs=2.6, modes=48),
@@ -56,4 +66,6 @@ SKIN = dict(
     washboard=dict(at=49, key=60, strokes=[('', None)] * 1),
     saron=dict(at=50, key=60, strokes=[('', None)] * 1),
     gong=dict(at=51, key=43, strokes=[('', None)] * 2),
+    # the tabla, a skin to a stroke, each from fifty recordings of it: tabla.py
+    **{'tabla_' + n: dict(at=i, key=61, strokes=[('', None)] * 3) for n, i in dict(tun=30, te=31, re=52, na=53, tin=54, ta=55, ge=56, ke=57).items()},
 )

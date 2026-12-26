@@ -155,7 +155,7 @@ Eight lessons change the sound and leave the notes alone. You choose who plays, 
 
 ### Words and singing
 
-A tune has to carry its words. These lessons show how stress, length and tone shape a line, from English and Persian verse to Yoruba and Cantonese, and what a voice can do beyond words, in yodelling, overtone singing and rap. You move the syllables yourself and hear the line sung again. Begin with [Words on the beat](#studio:words-stress/in).
+A tune has to carry its words. These lessons show how stress, length and tone shape a line, from English and Persian verse to Yoruba and Cantonese. They also show what a voice can do beyond words: yodelling, overtone singing and rap. You move the syllables yourself and hear the line sung again. Begin with [Words on the beat](#studio:words-stress/in).
 
 ### Writing music down
 

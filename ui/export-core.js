@@ -118,9 +118,12 @@ function stepAt(times, t) {
  * a word goes to the note that sings it. evs: { t, frame, b } @param {any} sc the song as written, its parts by track @param {{t:number, frame:number, b:number[]}[]} evs @param {number} rate @param {ArrayLike<number>} times @param {number} from */
 function played(sc, evs, rate, times, from) {
   const by = new Map(); for (const e of evs) { if (!by.has(e.t)) by.set(e.t, []); by.get(e.t).push(e); }
+  /** a stroke is a tick long at least, and the next of its key starts no sooner than it ends: in one tick a file has every end before every start */
+  const apart = (/** @type {{at:number, o:number, b:number[]}[]} */ l) => { const last = new Map(); for (const x of l) if (x.o === 1 || x.o === 2) { const was = last.get(x.b[1]); x.at = Math.max(Math.round(x.at), was ? was.at + (was.o === 2 ? 1 : 0) : 0); last.set(x.b[1], x); } return l; };
   return need('S88MidiFile').heads(sc).map((/** @type {any} */ h) => {
     const ons = /** @type {number[]} */ ([]), ev = h.events.slice();
-    for (const e of by.get(h.t) || []) { const hi = e.b[0] & 0xF0, on = hi === 0x90 && e.b[2] > 0, at = Math.max(0, (stepAt(times, times[from] + e.frame / rate) - from) * STEP), b = [hi | h.ch, ...e.b.slice(1)]; if (h.keys && hi >= 0x80 && hi <= 0xA0) b[1] = h.keys[b[1] - 36] ?? b[1]; if (on) ons.push(at); ev.push({ at, o: hi === 0x80 || (hi === 0x90 && !e.b[2]) ? 1 : on ? 2 : 0, b }); }
+    const got = /** @type {any[]} */ ([]); for (const e of by.get(h.t) || []) { const hi = e.b[0] & 0xF0, on = hi === 0x90 && e.b[2] > 0, at = Math.max(0, (stepAt(times, times[from] + e.frame / rate) - from) * STEP), b = [hi | h.ch, ...e.b.slice(1)]; if (h.keys && hi >= 0x80 && hi <= 0xA0) b[1] = h.keys[b[1] - 36] ?? b[1]; got.push({ at, o: hi === 0x80 || (hi === 0x90 && !e.b[2]) ? 1 : on ? 2 : 0, b }); }
+    for (const x of apart(got)) { if (x.o === 2) ons.push(x.at); ev.push(x); }
     for (const n of h.p.notes) if (n.w && n.w !== '-' && n.w !== '_' && ons.length) { const at = n.t * PPQ, to = ons.reduce((a, x) => Math.abs(x - at) < Math.abs(a - at) ? x : a), w = text(n.w); if (Math.abs(to - at) < STEP) ev.push({ at: to, o: 1.8, b: [0xFF, 5, w.length, ...w] }); }
     return { name: h.name, events: ev };
   });
@@ -281,7 +284,7 @@ async function render(eng, job, io = {}) {
         stemN += m; a += m; if (stemN === SIZE) flushStems();
       }
     }
-    if (job.midi === 'played' || job.musicxml === 'played') for (const e of eng.midi()) if (e.b[0] < 0xF0) evs.push({ t: (e.port - 1) * 16 + (e.b[0] & 15), frame: done + e.frame, b: e.b });
+    if (job.midi === 'played' || job.musicxml === 'played') for (const e of eng.midi()) if (e.b[0] < 0xF0) evs.push({ t: (e.port - 1) * 16 + (e.b[0] & 15), frame: Math.max(0, done + e.frame - pdc), b: e.b }); // (as late as the stems were: they lose the same)
     return pk;
   };
   // setText: values changed inside a text of the song that is JSON itself (the Drone Lab's state), [[path in it, value]]

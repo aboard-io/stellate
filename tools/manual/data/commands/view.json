@@ -155,7 +155,7 @@
    "why": "It needs a thing of your own that you kept."
   },
   "go.map": {
-   "about": "Shows the map: everything there is, on one plane to zoom.",
+   "about": "Shows the map: everything there is, as boxes on one surface.",
    "needs": "the page, open",
    "see": [
     "go.song",
@@ -252,6 +252,90 @@
     "library.find",
     "library.use"
    ]
+  },
+  "feedback.choose": {
+   "about": "Lets you choose a thing on the page to write a comment about, as **Feedback** in the bar does. No control works until you have chosen.",
+   "needs": "the page, open",
+   "see": [
+    "feedback.add",
+    "feedback.list"
+   ],
+   "why": "It needs the page, which has the comments."
+  },
+  "feedback.list": {
+   "about": "Opens the list of comments, with their answers.",
+   "needs": "the page, open",
+   "see": [
+    "feedback.notes"
+   ],
+   "why": "It needs the page, which has the comments."
+  },
+  "feedback.add": {
+   "about": "Keeps a comment about the screen in front, or about one thing on it. It gives the id of the comment.",
+   "args": {
+    "text": "What you want to say.",
+    "on": "The name of the thing, as a screen reader says it. Without it, the comment is about the whole screen."
+   },
+   "needs": "the page, open",
+   "see": [
+    "feedback.choose",
+    "feedback.edit"
+   ],
+   "why": "It needs the page, which has the comments."
+  },
+  "feedback.edit": {
+   "about": "Changes the words of a comment. An answered or a closed comment is open again.",
+   "args": {
+    "id": "Its id, as `feedback.notes` gives it.",
+    "text": "The new words."
+   },
+   "needs": "the page, open",
+   "see": [
+    "feedback.notes"
+   ],
+   "why": "It needs the page, which has the comments."
+  },
+  "feedback.close": {
+   "about": "Closes a comment that is done with. It stays in the list, under **Closed**.",
+   "args": {
+    "id": "Its id, as `feedback.notes` gives it."
+   },
+   "needs": "the page, open",
+   "see": [
+    "feedback.reopen"
+   ],
+   "why": "It needs the page, which has the comments."
+  },
+  "feedback.reopen": {
+   "about": "Opens a closed or a deleted comment again.",
+   "args": {
+    "id": "Its id, as `feedback.notes` gives it."
+   },
+   "needs": "the page, open",
+   "see": [
+    "feedback.close",
+    "feedback.delete"
+   ],
+   "why": "It needs the page, which has the comments."
+  },
+  "feedback.delete": {
+   "about": "Takes a comment out of the list.",
+   "args": {
+    "id": "Its id, as `feedback.notes` gives it."
+   },
+   "needs": "the page, open",
+   "see": [
+    "feedback.reopen"
+   ],
+   "why": "It needs the page, which has the comments."
+  },
+  "feedback.notes": {
+   "about": "Gives every comment that is not deleted: its id, its words, the thing it is about, its state and its answers.",
+   "needs": "the page, open",
+   "see": [
+    "feedback.list"
+   ],
+   "why": "It needs the page, which has the comments."
   }
  }
 }
