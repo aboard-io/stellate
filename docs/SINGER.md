@@ -366,8 +366,9 @@ the music, in a worker: 8 to 16 s of a desktop's time, longer on a busy one. The
 loudness still wanted comes up by half a decibel a second. One undo takes back the song and its levels. A song from a script has
 its levels in the script.
 
-Both mixes aim at one loudness and one balance, the genre's console's ([CONSOLES.md](CONSOLES.md)), and the first starts her 5 dB
-over all that is played under her. That is the middle of what the second finds.
+Both mixes aim at one loudness and one balance, the genre's console's ([CONSOLES.md](CONSOLES.md)). The first starts her where
+the second has found her in other songs of the genre (`heard.json`, `genres`): from 2 dB over the band to 9. **SMART MIX** pressed by
+hand aims at the same, so on a new song it finds little to do.
 
 **What was measured** (25 December 2026, an M-series Mac with much else running):
 

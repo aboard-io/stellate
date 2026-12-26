@@ -170,6 +170,24 @@ int main() {
         check(d > 1.5 && d < 4.5, "a profile's drums +3: the drums up against the others (" + std::to_string(d) + " dB)");
     }
 
+    // ---- 8b. heard near enough: what is within `near` dB of right stays, and one that is not is brought to it alone
+    {
+        const Json doc = load("band-jazz.json");
+        const size_t nt = doc["tracks"].size();
+        auto told = [&](double off) {
+            Json l = Json::array(), places = Json::array(), h = Json::object(), o = Json::object();
+            for (size_t t = 0; t < nt; ++t) { l.push(-30 + (t % 2 ? 0.8 : -0.8) + (t == 2 ? off : 0)); places.push(-30); }
+            h.set("tracks", l); h.set("master", -17.4); h.set("slope", 1);
+            o.set("heard", h); o.set("places", places); o.set("target", -17); o.set("near", 2); o.set("eq", 0); o.set("inserts", 0);
+            return mix(doc, o)["ops"];
+        };
+        check(told(0).size() == 0, "a mix that is right already is left as it is");
+        const Json ops = told(6);
+        bool alone = ops.size() > 0;
+        for (const Json& op : ops.items()) alone = alone && (op["path"][size_t(0)].str("") == "mix" || op["path"][size_t(1)].integer(-1) == 2);
+        check(alone, "one part 6 dB over moves, and the others stay");
+    }
+
     // ---- 9. by ear (SmartListen.h), judged by another meter over the whole song: each part at the place it was given,
     // and the same balance back after every fader is thrown. (The whole judge, over many songs: tools/smart_lab.cpp)
     {

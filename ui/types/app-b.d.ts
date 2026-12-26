@@ -405,10 +405,10 @@ interface S88AppApi {
   consoles(): any[];
   consoleNamed(name: string): any;
   consoleNow(s?: any): any;
-  /** the loudness a song is made for, in LUFS */
-  loudnessAim(s?: any): number | undefined;
-  /** where its console puts each part, in dB against each other */
-  placesOf(s?: any): Promise<number[] | undefined>;
+  /** what SMART MIX's ears aim a song with a console at: its loudness, and each part's place */
+  consoleAim(s?: any): Promise<{ target?: number; places: number[]; near: number; eq: 0; inserts: 0 } | null>;
+  /** the song's console, put on what has come since */
+  consoleAgain(): Promise<Op[]>;
   consoleAt(amount: number): Op[];
   consoleReady(): Promise<void>;
   consoleSays(): any;

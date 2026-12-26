@@ -30,6 +30,9 @@ The notes say what a part is for. The ear says how loud it is.
 5. **Listen again**, up to 72 seconds, with everything in, and put right what the EQ and compressors moved. The master's
    trim comes from the same listen.
 
+A song with a console ([CONSOLES.md](CONSOLES.md)) is brought to the console's loudness and places, and keeps its EQ and its tools. There,
+a part within 2 dB of its place stays, and so does the whole within 1 dB (`near`): a mix that is right is left as it is.
+
 Then it stops. Two listens, never more: there is nothing in it to fit and no loop to be stuck in.
 
 It does not play the whole song. It plays two bars at a time, out of scenes it has not heard, until each part has been

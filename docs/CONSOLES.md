@@ -169,10 +169,14 @@ the next song: 2.2 dB a part with nothing learnt, 1.1 after three songs, 0.9 aft
 1. SMART MIX reads the notes and says each part's role and loudness. Nothing is rendered.
 2. `ui/presets/heard.json` corrects that. It holds how much louder a part is than its notes suggest: for its role, its
    sound, its effects and a level that moves. It also holds how far the limiter gives way as the parts come up, and what
-   each console adds. `tools/heard_lab.mjs` measures all of it from the band's own songs.
+   each console adds. Then, for each genre, it holds what is still left over in the genre's own songs: in each part, in the
+   whole, and how far a singer is over the band when her words can be followed. `tools/heard_lab.mjs` measures all of it
+   from the band's own songs.
 3. The console finds a part for each track, by a word in the sound's name, then by role, then `ANY`.
 4. `ui/consoles.js` turns decibels, hertz, milliseconds and seconds into this mixer's settings.
 5. Each track keeps what it had in `mixWas`, so the console can be turned, changed or taken off.
+6. **SMART MIX** on a song with a console listens, and brings it to the console's loudness and places (`consoleAim` in
+   `ui/os/app/consoles.js`). What is within 2 dB of right stays. A track added since gets the console first.
 
 A console with a hall uses [Barron's model](https://www.akutek.info/Papers/MB_ConcertHall_SoundLevels.pdf): from the
 seat, the room's size and its decay, it works out how loud the player is and how much of the room is heard. The room is
