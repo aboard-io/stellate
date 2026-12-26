@@ -18,8 +18,8 @@ try {
   const wires=async()=>JSON.parse(await entry()).wires.length;
   /** the loudest the page gets with a key held for up to three seconds */
   const heard=key=>p.evaluate(async n=>{
-    const b=document.querySelector(`[data-rk-key="${n}"]`)||document.querySelector('[data-rk-key]'), /* (a rack with a keyboard of its own begins where it likes) */ peak=()=>{ const w=S88Web.masterScope(); let m=0; for (const v of w||[]) m=Math.max(m,Math.abs(v)); return m; };
-    b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); let top=0; const end=performance.now()+3000;
+    const b=document.querySelector(`[data-rk-key="${n}"]`)||document.querySelector('[data-rk-key], [data-sb-midi]'), /* (a rack with a keyboard of its own begins where it likes) */ peak=()=>{ const w=S88Web.masterScope(); let m=0; for (const v of w||[]) m=Math.max(m,Math.abs(v)); return m; };
+    b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,isPrimary:true})); let top=0; const end=performance.now()+3000;
     while (performance.now()<end&&(top<0.02||performance.now()<end-2400)) { await new Promise(r=>setTimeout(r,40)); top=Math.max(top,peak()); }
     document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})); return top;
   },key);

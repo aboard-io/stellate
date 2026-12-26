@@ -766,6 +766,17 @@
     "design.link",
     "matrix:matrixrack"
    ]
+  },
+  "design.whole": {
+   "about": "Makes the open sound design one [whole instrument](../racks.md#whole-instruments): one module with its own face and a few jacks, whose parts are inside it. The rack files of the Synth Book's instruments end with it.",
+   "args": {
+    "id": "The instrument that the design is, such as `\"dx7\"` or `\"juno60\"`. The design has the parts that the face of that instrument turns."
+   },
+   "needs": "an open sound design with those parts.",
+   "see": [
+    "design.use",
+    "design.edit"
+   ]
   }
  },
  "about": "The `design` commands make instruments, sound effects, pictures, wipes and pattern changes from small parts joined by cables. A finished design belongs to the song.",

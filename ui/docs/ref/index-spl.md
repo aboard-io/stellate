@@ -725,6 +725,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.tool](cmd-design.md#design-tool), Design commands
 - [design.unwire](cmd-design.md#design-unwire), Design commands
 - [design.use](cmd-design.md#design-use), Design commands
+- [design.whole](cmd-design.md#design-whole), Design commands
 - [design.wire](cmd-design.md#design-wire), Design commands
 - [detector](lib-west200-generators.md#detector), The west200-generators library
 - [detector208](lib-west200-generators.md#detector208), The west200-generators library

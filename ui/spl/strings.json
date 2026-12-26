@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9177,
+ "count": 9178,
  "strings": [
   {
    "id": "001698d357",
@@ -2482,7 +2482,7 @@
    "id": "0a668f1d2f",
    "text": "the model shapes its own decay: long steel strings on a hollow board",
    "at": [
-    "presets/guitar:605 plucked(about)"
+    "presets/guitar:615 plucked(about)"
    ]
   },
   {
@@ -3716,7 +3716,7 @@
    "id": "0eca212f26",
    "text": "the model shapes its own decay: the skin takes the string's energy quickly",
    "at": [
-    "presets/guitar:477 plucked(about)"
+    "presets/guitar:487 plucked(about)"
    ]
   },
   {
@@ -5385,7 +5385,7 @@
    "id": "1523ead8f8",
    "text": "the model shapes its own decay: long strings on a hollow board",
    "at": [
-    "presets/guitar:600 plucked(about)"
+    "presets/guitar:610 plucked(about)"
    ]
   },
   {
@@ -5565,7 +5565,7 @@
    "id": "15e9ddd409",
    "text": "Gut-like strings on a deep bowl with no frets.",
    "at": [
-    "presets/guitar:481 map:about"
+    "presets/guitar:491 map:about"
    ]
   },
   {
@@ -7576,7 +7576,7 @@
    "id": "1e3b4f1c0a",
    "text": "Three courses of thin steel on a long neck, brushed with a flake of cherry bark.",
    "at": [
-    "presets/guitar:516 map:about"
+    "presets/guitar:526 map:about"
    ]
   },
   {
@@ -8601,7 +8601,7 @@
    "id": "220722676c",
    "text": "A string that buzzes on a curved bridge over ringing strings.",
    "at": [
-    "presets/guitar:466 map:about"
+    "presets/guitar:476 map:about"
    ]
   },
   {
@@ -9971,7 +9971,7 @@
    "id": "2703cd6b95",
    "text": "A recorded hammered dulcimer that rings into the next note.",
    "at": [
-    "presets/guitar:574 map:about"
+    "presets/guitar:584 map:about"
    ]
   },
   {
@@ -10767,7 +10767,7 @@
    "id": "2a308d0306",
    "text": "the model shapes its own decay: thin steel at a low pull rings long",
    "at": [
-    "presets/guitar:517 plucked(about)"
+    "presets/guitar:527 plucked(about)"
    ]
   },
   {
@@ -10875,7 +10875,7 @@
    "id": "2a89cfed90",
    "text": "the model shapes its own decay: a short ring from a small box",
    "at": [
-    "presets/guitar:457 plucked(about)"
+    "presets/guitar:467 plucked(about)"
    ]
   },
   {
@@ -11606,7 +11606,7 @@
    "id": "2d846cc882",
    "text": "A concert harp; every string rings until the key lets go.",
    "at": [
-    "presets/guitar:584 map:about"
+    "presets/guitar:594 map:about"
    ]
   },
   {
@@ -11959,7 +11959,7 @@
    "id": "2eb108eb0a",
    "text": "Slack silk struck by a broad wooden plectrum, buzzing on frets as wide as a finger.",
    "at": [
-    "presets/guitar:491 map:about"
+    "presets/guitar:501 map:about"
    ]
   },
   {
@@ -12454,7 +12454,7 @@
    "id": "30113b3dc6",
    "text": "the model shapes its own decay: the skin takes the wire's energy quickly",
    "at": [
-    "presets/guitar:527 plucked(about)"
+    "presets/guitar:537 plucked(about)"
    ]
   },
   {
@@ -15929,7 +15929,7 @@
    "id": "3c91806874",
    "text": "Light hammers on courses of steel strings that nothing damps.",
    "at": [
-    "presets/guitar:594 map:about"
+    "presets/guitar:604 map:about"
    ]
   },
   {
@@ -16125,7 +16125,7 @@
    "id": "3d3a01beec",
    "text": "One thin wire over goatskin on a gourd, flicked by a fingernail.",
    "at": [
-    "presets/guitar:526 map:about"
+    "presets/guitar:536 map:about"
    ]
   },
   {
@@ -17098,7 +17098,7 @@
    "id": "419d1dab11",
    "text": "Twenty-one steel strings under nylon on moving bridges: bright, long and flowing.",
    "at": [
-    "presets/guitar:604 map:about"
+    "presets/guitar:614 map:about"
    ]
   },
   {
@@ -20140,7 +20140,7 @@
    "id": "4e4930693f",
    "text": "the model shapes its own decay: the bar lets each string ring and slide",
    "at": [
-    "presets/guitar:534 plucked(about)"
+    "presets/guitar:544 plucked(about)"
    ]
   },
   {
@@ -22370,7 +22370,7 @@
    "id": "55ffb44e1e",
    "text": "the model shapes its own decay: the string buzzes on the fret while its swing lasts",
    "at": [
-    "presets/guitar:492 plucked(about)"
+    "presets/guitar:502 plucked(about)"
    ]
   },
   {
@@ -26811,7 +26811,7 @@
    "id": "665ee9d393",
    "text": "the model shapes its own decay: three strings a key, undamped",
    "at": [
-    "presets/guitar:595 plucked(about)"
+    "presets/guitar:605 plucked(about)"
    ]
   },
   {
@@ -27854,7 +27854,7 @@
    "id": "6a5da80b76",
    "text": "the model shapes its own decay: flesh on an ebony board stops the string",
    "at": [
-    "presets/guitar:617 plucked(about)"
+    "presets/guitar:627 plucked(about)"
    ]
   },
   {
@@ -29001,7 +29001,7 @@
    "id": "6ea4d7174a",
    "text": "A recorded harp with a synthesised string to ring on.",
    "at": [
-    "presets/guitar:545 map:about"
+    "presets/guitar:555 map:about"
    ]
   },
   {
@@ -30259,7 +30259,7 @@
    "id": "72ea3a32e2",
    "text": "Pairs of short steel strings under a pick.",
    "at": [
-    "presets/guitar:471 map:about"
+    "presets/guitar:481 map:about"
    ]
   },
   {
@@ -30423,7 +30423,7 @@
    "id": "738d631f44",
    "text": "A recorded koto with a long release.",
    "at": [
-    "presets/guitar:558 map:about"
+    "presets/guitar:568 map:about"
    ]
   },
   {
@@ -33012,7 +33012,7 @@
    "id": "7da96f5cbb",
    "text": "the model shapes its own decay: a pickup and no body to take the string's energy",
    "at": [
-    "presets/guitar:539 plucked(about)"
+    "presets/guitar:549 plucked(about)"
    ]
   },
   {
@@ -35000,7 +35000,7 @@
    "id": "857442ded7",
    "text": "Four short nylon strings on a small box.",
    "at": [
-    "presets/guitar:456 map:about"
+    "presets/guitar:466 map:about"
    ]
   },
   {
@@ -35341,7 +35341,7 @@
    "id": "86b628b064",
    "text": "the model shapes its own decay: a short ring from a very small box",
    "at": [
-    "presets/guitar:507 plucked(about)"
+    "presets/guitar:517 plucked(about)"
    ]
   },
   {
@@ -36225,6 +36225,13 @@
    "text": "VCA",
    "at": [
     "libraries/east:166 @module"
+   ]
+  },
+  {
+   "id": "8a26a10261",
+   "text": "Gut strings on a broad bridge that buzzes. Each is gone before the pattern comes round to it.",
+   "at": [
+    "presets/guitar:456 map:about"
    ]
   },
   {
@@ -37876,7 +37883,7 @@
    "id": "8fa381c94a",
    "text": "A long-necked bass lute in gut: six strings to stop, and eight long ones that ring on below.",
    "at": [
-    "presets/guitar:521 map:about"
+    "presets/guitar:531 map:about"
    ]
   },
   {
@@ -38369,7 +38376,7 @@
    "id": "918bcb267b",
    "text": "Four pairs of steel on a long neck, the two low pairs in octaves.",
    "at": [
-    "presets/guitar:496 map:about"
+    "presets/guitar:506 map:about"
    ]
   },
   {
@@ -40481,7 +40488,7 @@
    "id": "98b8f477c5",
    "text": "A bar, a pickup and no body: long notes that glide and never land on a fret.",
    "at": [
-    "presets/guitar:538 map:about"
+    "presets/guitar:548 map:about"
    ]
   },
   {
@@ -40495,7 +40502,7 @@
    "id": "98bf2aca93",
    "text": "Three silk strings and a skin, struck by one broad plectrum.",
    "at": [
-    "presets/guitar:476 map:about"
+    "presets/guitar:486 map:about"
    ]
   },
   {
@@ -41888,7 +41895,7 @@
    "id": "9e864cef87",
    "text": "the model shapes its own decay: gut strings, the longest ringing the longest",
    "at": [
-    "presets/guitar:522 plucked(about)"
+    "presets/guitar:532 plucked(about)"
    ]
   },
   {
@@ -42392,7 +42399,7 @@
    "id": "a0633597fd",
    "text": "A cello played with the flesh of a finger: round, woody and soon gone, as in keroncong.",
    "at": [
-    "presets/guitar:616 map:about"
+    "presets/guitar:626 map:about"
    ]
   },
   {
@@ -43202,7 +43209,7 @@
    "id": "a3961518bb",
    "text": "the model shapes its own decay: pairs beating as they fall, the low ones with an octave",
    "at": [
-    "presets/guitar:497 plucked(about)"
+    "presets/guitar:507 plucked(about)"
    ]
   },
   {
@@ -44521,7 +44528,7 @@
    "id": "a87219176c",
    "text": "the model shapes its own decay: pairs of strings beating as they fall",
    "at": [
-    "presets/guitar:472 plucked(about)"
+    "presets/guitar:482 plucked(about)"
    ]
   },
   {
@@ -46630,7 +46637,7 @@
    "id": "b07dfb0b2d",
    "text": "the model shapes its own decay: the skin under the bridge takes the strings' energy quickly",
    "at": [
-    "presets/guitar:610 plucked(about)"
+    "presets/guitar:620 plucked(about)"
    ]
   },
   {
@@ -49180,7 +49187,7 @@
    "id": "ba1a83584e",
    "text": "The Cuban guitar of three pairs, two of them in octaves: loud, sweet and in front.",
    "at": [
-    "presets/guitar:501 map:about"
+    "presets/guitar:511 map:about"
    ]
   },
   {
@@ -49911,7 +49918,7 @@
    "id": "bc7f8883a5",
    "text": "Ten nylon strings in five pairs on a tiny round-backed box, for strumming at full speed.",
    "at": [
-    "presets/guitar:511 map:about"
+    "presets/guitar:521 map:about"
    ]
   },
   {
@@ -49982,7 +49989,7 @@
    "id": "bcb0093fb7",
    "text": "the model shapes its own decay: the head takes the string's energy quickly",
    "at": [
-    "presets/guitar:462 plucked(about)"
+    "presets/guitar:472 plucked(about)"
    ]
   },
   {
@@ -55194,7 +55201,7 @@
    "id": "d09c9a57fc",
    "text": "Steel strings over a tight skin: loud and soon gone.",
    "at": [
-    "presets/guitar:461 map:about"
+    "presets/guitar:471 map:about"
    ]
   },
   {
@@ -55244,7 +55251,7 @@
    "id": "d0bfcebad0",
    "text": "Seven strings on a long lacquered board: quiet, low, and slid from note to note by the thumb.",
    "at": [
-    "presets/guitar:599 map:about"
+    "presets/guitar:609 map:about"
    ]
   },
   {
@@ -55696,7 +55703,7 @@
    "id": "d280ebd814",
    "text": "the model shapes its own decay: three pairs, two of them in octaves",
    "at": [
-    "presets/guitar:502 plucked(about)"
+    "presets/guitar:512 plucked(about)"
    ]
   },
   {
@@ -56625,7 +56632,7 @@
    "id": "d5a790a947",
    "text": "the model shapes its own decay: pairs of short nylon strings, soon gone",
    "at": [
-    "presets/guitar:512 plucked(about)"
+    "presets/guitar:522 plucked(about)"
    ]
   },
   {
@@ -57771,7 +57778,7 @@
    "id": "d9f8b8f8df",
    "text": "Three nylon strings to a note, a bridge on fish skin and two quick picks.",
    "at": [
-    "presets/guitar:609 map:about"
+    "presets/guitar:619 map:about"
    ]
   },
   {
@@ -58678,7 +58685,7 @@
    "id": "dd16a94c59",
    "text": "the model shapes its own decay: pairs of strings stopped by the finger alone",
    "at": [
-    "presets/guitar:482 plucked(about)"
+    "presets/guitar:492 plucked(about)"
    ]
   },
   {
@@ -59915,7 +59922,7 @@
    "id": "e1b4a74465",
    "text": "Long silk-like strings on a hollow board; notes ring on.",
    "at": [
-    "presets/guitar:589 map:about"
+    "presets/guitar:599 map:about"
    ]
   },
   {
@@ -61836,7 +61843,7 @@
    "id": "e926c8ca86",
    "text": "Four short steel strings on a very small box: the bright chop of samba and choro.",
    "at": [
-    "presets/guitar:506 map:about"
+    "presets/guitar:516 map:about"
    ]
   },
   {
@@ -62250,7 +62257,7 @@
    "id": "ea4d1973f7",
    "text": "the model shapes its own decay: the flat bridge keeps the high partials alive",
    "at": [
-    "presets/guitar:467 plucked(about)"
+    "presets/guitar:477 plucked(about)"
    ]
   },
   {
@@ -63570,8 +63577,8 @@
    "id": "ef2818c656",
    "text": "the model shapes its own decay: each partial dies at its own rate, the highs first",
    "at": [
-    "presets/guitar:585 plucked(about)",
-    "presets/guitar:590 plucked(about)"
+    "presets/guitar:595 plucked(about)",
+    "presets/guitar:600 plucked(about)"
    ]
   },
   {
@@ -65630,7 +65637,7 @@
    "id": "f78fb2cbe8",
    "text": "the model shapes its own decay: each string's own fall over a small solid body",
    "at": [
-    "presets/guitar:487 plucked(about)"
+    "presets/guitar:497 plucked(about)"
    ]
   },
   {
@@ -66879,7 +66886,7 @@
    "id": "fc40375886",
    "text": "A steel bar on six strings over an aluminium cone; notes slide into one another.",
    "at": [
-    "presets/guitar:533 map:about"
+    "presets/guitar:543 map:about"
    ]
   },
   {
@@ -67256,7 +67263,7 @@
    "id": "fd9550cf6c",
    "text": "Four steel strings under false nails: hard, bright and quick, with a dry wooden body.",
    "at": [
-    "presets/guitar:486 map:about"
+    "presets/guitar:496 map:about"
    ]
   },
   {

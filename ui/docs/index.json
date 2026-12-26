@@ -2710,6 +2710,15 @@
     "text": "Adding and removing modules"
    },
    {
+    "id": "whole-instruments",
+    "text": "Whole instruments"
+   },
+   {
+    "id": "taking-an-instrument-apart",
+    "text": "Taking an instrument apart",
+    "sub": 1
+   },
+   {
     "id": "sending-parts-of-a-rack-to-the-mixer",
     "text": "Sending parts of a rack to the mixer"
    },
@@ -14489,6 +14498,10 @@
    {
     "id": "design-use",
     "text": "design.use"
+   },
+   {
+    "id": "design-whole",
+    "text": "design.whole"
    },
    {
     "id": "design-wire",

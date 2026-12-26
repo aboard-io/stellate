@@ -62,6 +62,7 @@ Table: Commands on this page
 | [`design.tool`](#design-tool) | Chooses the design tool, and so the kind of design that `design.new` makes. |
 | [`design.unwire`](#design-unwire) | Pulls the cable out of an input. |
 | [`design.use`](#design-use) | Puts the open design to work in the song. |
+| [`design.whole`](#design-whole) | Makes the open sound design one [whole instrument](../racks.md#whole-instruments): one module with its own face and a few jacks, whose parts are inside it. |
 | [`design.wire`](#design-wire) | Joins an output of one node to an input of another with a cable. |
 
 ## design.add
@@ -1555,6 +1556,24 @@ song.tracks[1].inserts length: was 0, now 1
 ```
 
 See also: [`design.open`](cmd-design.md#design-open), [`design.edit`](cmd-design.md#design-edit), [`vid.prog`](cmd-video.md#vid-prog).
+
+## design.whole
+
+```text
+design.whole id=TEXT
+```
+
+Makes the open sound design one [whole instrument](../racks.md#whole-instruments): one module with its own face and a few jacks, whose parts are inside it. The rack files of the Synth Book's instruments end with it.
+
+Table: Arguments of design.whole
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The instrument that the design is, such as `"dx7"` or `"juno60"`. The design has the parts that the face of that instrument turns. |
+
+Needs: an open sound design with those parts.
+
+See also: [`design.use`](cmd-design.md#design-use), [`design.edit`](cmd-design.md#design-edit).
 
 ## design.wire
 

@@ -4296,6 +4296,10 @@
     "design.use": [
       "value"
     ],
+    "design.whole": [
+      "id",
+      "value"
+    ],
     "design.wire": [
       "from",
       "out",
@@ -7321,6 +7325,10 @@
       "seed",
       "value"
     ],
+    "rack.apart": [
+      "name",
+      "value"
+    ],
     "rack.aux": [
       "k",
       "to",
@@ -7340,6 +7348,12 @@
     ],
     "rack.effect": [
       "t",
+      "value"
+    ],
+    "rack.face": [
+      "name",
+      "set",
+      "quick",
       "value"
     ],
     "rack.flat": [],
@@ -7390,6 +7404,11 @@
     ],
     "rack.patch": [
       "entry",
+      "value"
+    ],
+    "rack.program": [
+      "name",
+      "id",
       "value"
     ],
     "rack.remove": [

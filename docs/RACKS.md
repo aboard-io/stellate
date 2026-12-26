@@ -32,6 +32,62 @@ one undo step.
   the sound glides there over 50 ms (`Machine::retune`). Switches and counts change at once. A rack keeps its loudness while a
   knob turns, so a level knob is heard as one.
 
+## Whole instruments
+
+An instrument with a face of its own is one module (`ui/os/core/rack-whole.js`, `S88Wholes`). Its sound runs in an engine slot
+of its own, so it takes none of the rack's instructions, and a module put beside it changes nothing of it, to the sample
+(`tests/rack-whole.test.mjs`). There are two kinds, and one way to use them:
+
+- a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`);
+- a **patch**: a MODEL with `unit: 'rack'`, `whole: 'dx7'` and the patch in `inner`. A knob inside is named by its path,
+  `dx7>op2.ph`. The drawn page's settings are in `sheet`.
+
+`S88Wholes.ALL` is the list: id, title, rack file, rows, width, jacks. To add one, add a line there, and its rack file.
+
+| Instrument | Jacks in, after PITCH and GATE | Out |
+| --- | --- | --- |
+| Field Case | the patch points of its own panel | its own |
+| Walnut (Model D) | CUTOFF, EMPHASIS, LEVEL, EXT IN | OUT, OSC 3 |
+| Quintet | CUTOFF, RESO, WHEEL, LEVEL | OUT L, OUT R, OSC B |
+| Orrery | CUTOFF, RESO, FM, WHEEL, LEVEL | OUT L, OUT R |
+| Silverfish | CUTOFF, RESO, ACCENT, LEVEL | OUT |
+| DX7 | BRIGHT, FEEDBACK, LEVEL | OUT |
+| CZ-101 | BRIGHT, RING, LEVEL | OUT |
+| PPG Wave | WAVE, CUTOFF, RESO, LEVEL | OUT |
+| Prophet VS | CUTOFF, RESO, LEVEL | OUT |
+| K5, String Ensemble | LEVEL | OUT |
+| Juno-60 | PWM, CUTOFF, RESO, LEVEL | OUT |
+| System 55 | CUTOFF, REGEN, LEVEL | OUT |
+| VCS3 | CUTOFF, RESO, ACROSS, UP, LEVEL | OUT |
+| Tonewheel Organ | CLICK, LEVEL | OUT |
+| Mellotron | TONE, LEVEL | OUT |
+| Radiophonic Bench | RING, SHIFT, LEVEL | OUT |
+| Ondes Martenot | TOUCH, CUTOFF, LEVEL | OUT |
+| Theremin | VIBRATO, TONE, LEVEL | OUT |
+| Light-Pen Sampler | CLOCK, CUTOFF, LEVEL | OUT |
+
+A stereo patch gets OUT L and OUT R. The fifteen drawn ones are mono today.
+
+PITCH is in octaves, on top of the note. GATE plays the instrument in place of the key while a cable is in it. The engine has both
+for any unit in a slot: `SLOT.pitch` and `SLOT.gate` (`src/stellate88/Graph.cpp`). A jack inside a patch is spliced in only while
+it has a cable, so an empty one costs nothing.
+
+The first module beside an instrument puts both in a case: 104 HP, or 126 for a wide one, in as many rows as the instrument is
+tall. The case, the module and the place are one undo step. `ui/rack-whole.js` draws the instrument's own face at the
+height of its rows, with one plate of jacks at its right (Field Case has only its name there).
+
+| Command | Does |
+| --- | --- |
+| `rack.module {def: {whole: 'dx7'}}` | puts an instrument in the rack |
+| `design.whole id="dx7"` | in a rack file: what the script has built is that instrument, one module (`ui/spl/racks/sb-dx7.spl`) |
+| `rack.face {name, set}` | turns the controls of a drawn page |
+| `rack.program {name, id}` | another program of the instrument. What stands beside it stays |
+| `rack.apart {name}` | a patch opened to its modules. Cords in its jacks come out |
+
+The modular cabinets (Hundred, Matrix Cabinet, the big cabinets, west and east) are racks of modules already, and take a module
+as the real ones do. Drum tracks and the instruments that are studios (The Fourth Hand, STELLATE 85, the drone room, the
+cubes) do not stand in a rack yet: they are not voices of the engine's graph.
+
 ## Make this an instrument
 
 Choose **Make this an instrument** at the top of the rack. Give it a name and choose a
@@ -370,6 +426,8 @@ instructions and about 820 cycles a sample. A module without cables costs nothin
 | `ui/rack-studio.js`, `ui/rack-studio.css` | the page |
 | `ui/os/core/racks.js` | a rack's patch and edits, and running a rack file; the machine's DESIGN uses it too |
 | `ui/spl/racks/`, `ui/spl/libraries/modular/` | the patches and the modules |
+| `ui/os/core/rack-whole.js`, `ui/rack-whole.js` | the whole instruments: their list and jacks, and their faces |
+| `tests/rack-whole.test.mjs`, `tests/browser/rack-whole.mjs` | each beside another module, the same to the sample; its face |
 | `tests/rack-files.test.mjs` | every rack file built, mounted, heard and undone |
 | `ui/os/core/rack-fx.js`, `src/stellate88/UnitFx.cpp` | every effect as a module |
 | `tests/rack-fx.test.mjs`, `tests/browser/rack-fx.mjs` | each effect placed, heard and ended, and the limit |
