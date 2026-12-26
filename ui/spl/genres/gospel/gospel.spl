@@ -43,7 +43,7 @@ let genre = {
   comping: {style: "pads"},
   melody: {style: "gospel", rests: 38},
   percussion: {
-    sound: "Clap and tap kit, model", steps: {clap: [4, 12]}, bars: 1, player: "HANDS", level: -2,
+    sound: "Clap and tap kit, model", steps: {clap: [4, 12]}, bars: 1, player: "HANDS", level: 3,
   },
   rhythm: {
     sound: "Upright piano, model", plays: "gospel", player: "PIANO", level: -6,

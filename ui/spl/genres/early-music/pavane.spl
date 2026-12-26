@@ -21,9 +21,9 @@ let genre = {
     kick: [{at: 0, hard: true}, 8, 12],
     cycle: true, kit: "World kit, model", level: 2, reverb: 24,
   },
-  bass: {sound: "Bass viol, model", player: "BASS VIOL", level: -5, pan: 12, reverb: 26},
+  bass: {sound: "Bass viol, model", player: "BASS VIOL", level: -1, pan: 12, reverb: 26},
   chords: {
-    sound: "Bass viol, model", player: "TENOR VIOL", level: -7, plays: "line", pan: 8, reverb: 26,
+    sound: "Bass viol, model", player: "TENOR VIOL", level: 4, plays: "line", pan: 8, reverb: 26,
   },
   lead: {
     sound: "Recorder, model", player: "RECORDER", phrases: "pairs", level: 2, pan: -10,

@@ -20,7 +20,7 @@ let genre = {
   },
   drums: {plays: false, cycle: true},
   bass: {
-    sound: "Bass viol, model", player: "BASS VIOL", level: -3,
+    sound: "Bass viol, model", player: "BASS VIOL", level: 3,
     line: [[[0, 1, 14], [16, 1, 16]], [[0, 1, 16], [16, 1, 12], [28, 2, 4]]],
     pan: 8, reverb: 30,
   },

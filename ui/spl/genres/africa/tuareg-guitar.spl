@@ -49,7 +49,7 @@ let genre = {
   percussion: {
     sound: "Clap and tap kit, model",
     steps: {clap: [{at: 4, hard: true}, 7, {at: 12, hard: true}, 15]}, bars: 1, player: "HANDS",
-    level: 15, pan: 16,
+    level: 27, pan: 16,
   },
   drone: {
     sound: "Steel guitar, model", plays: "pulse", player: "LOW STRING", octave: -1, level: 0,
