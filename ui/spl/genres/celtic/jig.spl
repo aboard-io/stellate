@@ -15,7 +15,6 @@ let genre = {
     key_change: -1,
   },
   dials: {graces: 22, rolls: 20, varies: 15, hurries: 6, touch: 56},
-  returns: {bass: "leads", counter: "thirds"},
   drums: {
     kick: [{at: 0, hard: true}, 3, {at: 6, hard: true}, 9],
     tom: [{at: 11, chance: 40}],

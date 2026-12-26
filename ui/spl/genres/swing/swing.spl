@@ -16,7 +16,6 @@ let genre = {
   dials: {
     bends: none, answers: 35, fours: 10, walking: 55, swells: 25, accents: 25,
   },
-  returns: {lead: "divisions", bass: "leads"},
   drums: {
     kick: [{at: 0, chance: 70}, {at: 4, chance: 70}, {at: 8, chance: 70}, {at: 12, chance: 70}],
     snare: [{at: 4, chance: 40}, {at: 12, chance: 40}],
