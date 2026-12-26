@@ -163,14 +163,27 @@ int main() {
     { // a tongued reed does not tick: the tip lands over some milliseconds and the fingers move under it. (It slammed the reed shut in
       // one and a half with the fingers already moving: a splash of the bore between two lengths, cut off, the same on every note)
         // (each limit lies between what the instrument did then, in brackets, and what it does now)
-        struct { const char* name; int wave, low; double most; } reeds[] = { { "clarinet", 8, 67, 10.9 /* 11.6 */ }, { "oboe", 4, 72, 12 /* 18.6 */ },
-            { "alto sax", 1, 62, 8.3 /* 9.2 */ }, { "tenor sax", 2, 55, 9.5 /* 12.2 */ }, { "English horn", 5, 65, 12 /* 17.3 */ }, { "shehnai", 17, 69, 14 /* 20.7 */ }, { "bassoon", 6, 48, 5.4 /* 6.1 */ } };
+        struct { const char* name; int wave, low; double most, single; } reeds[] = { { "clarinet", 8, 67, 10.9 /* 11.6 */, 20 /* 21.1 */ }, { "oboe", 4, 72, 12 /* 18.6 */, 21.5 /* 24.6 */ },
+            { "alto sax", 1, 62, 8.3 /* 9.2 */, 19 /* 19.5 */ }, { "tenor sax", 2, 55, 9.5 /* 12.2 */, 19.5 /* 22.2 */ }, { "English horn", 5, 65, 12 /* 17.3 */, 21 /* 25.2 */ }, { "shehnai", 17, 69, 14 /* 20.7 */, 25 /* 28.8 */ }, { "bassoon", 6, 48, 5.4 /* 6.1 */, 18 /* 16.3: one join of its does not tell */ } };
         for (const auto& r : reeds) {
             const int step[] = { 0, 2, 3, 5, 7, 8, 7, 5, 3, 2 };
             Rig a({ "WIND", r.wave }); std::vector<double> at;
             for (int i = 0; i < 20; ++i) { const int n = r.low + step[i % 10]; if (i) at.push_back(double(a.out.size()) / SR); a.on(n, i % 2 ? 80 : 96); a.run(.085); a.off(n); a.run(.009); }
             a.run(.2);
             const double c = cut(joins(a.out, at, String::hz(r.low + 4)));
+            // (each join by itself, for the average hides one bad one; and each note heard at its own pitch, for silence does not tick)
+            double one = 0, faint = 99, off = 0;
+            for (size_t i = 0; i < at.size(); ++i) {
+                one = std::max(one, cut(joins(a.out, { at[i] }, String::hz(r.low + 4))));
+                const int n = r.low + step[(i + 1) % 10]; double best, size, phase; tone(a.out, at[i] + .02, .06, String::hz(n), best, phase);
+                for (int o : { -12, -2, 2 }) { tone(a.out, at[i] + .02, .06, String::hz(n + o), size, phase); off = std::max(off, size / best); }
+                faint = std::min(faint, loud(a.out, at[i] + .02, .05));
+            }
+            a.run(.6); const double dead = loud(a.out, double(a.out.size()) / SR - .05, .05);
+            const std::string who = std::string("a tongued ") + r.name;
+            check(one < r.single, (who + ": and no one note does, dB").c_str(), one);
+            check(faint > -45 && off < .7, (who + ": every note is there, at its own pitch, the faintest, dB").c_str(), faint);
+            check(dead < -90 && a.e().status().voices == 0, (who + ": and then silence, the voice given back, dB").c_str(), dead);
             check(c < r.most, (std::string("a tongued ") + r.name + " does not tick: the steepest a band falls in 4 ms, dB").c_str(), c);
         }
     }
@@ -184,6 +197,7 @@ int main() {
             Rig a(winds[k]); const int n = notes[k]; a.on(n + 2, 80); a.run(.5); a.on(n, 80); a.off(n + 2); a.run(.5); a.off(n); a.run(.5);
             const double full = loud(a.out, .85, .1); double most = 0;
             for (double t = .99; t < 1.35; t += .001) if (loud(a.out, t, .01) > full - 10) most = std::max(most, loud(a.out, t, .01) - loud(a.out, t + .02, .01));
+            check(full > -45 && loud(a.out, 1.45, .05) < full - 40, (std::string("a note on the ") + names[k] + " sounds, and ends, dB").c_str(), full);
             check(most < 9, (std::string("the end of a note on the ") + names[k] + " does not knock: dB gone in 20 ms").c_str(), most);
         }
     }
