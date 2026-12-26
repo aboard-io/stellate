@@ -1,11 +1,8 @@
 {
  "title": "Chords",
  "about": "This tab holds the chords of the chosen part. The notes of the song follow them.",
- "address": "#song",
- "do": [
-  "click:Chords"
- ],
- "in": ".dock .body",
+ "address": "#chords",
+ "in": "[data-in=work] .body",
  "skip": [
   "/^\\d+ beats?$/"
  ],
@@ -64,6 +61,12 @@
    "name": "Tuning",
    "range": "Button",
    "about": "Opens the Tuning room."
+  },
+  {
+   "part": "Closer",
+   "name": "Music of the world",
+   "range": "Button",
+   "about": "Opens the room of scales, rhythms and chords from many places."
   }
  ]
 }

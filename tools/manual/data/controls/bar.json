@@ -1,31 +1,19 @@
 {
  "title": "The bar",
- "about": "The bar stays at the top of the window at every zoom, and in every room.",
+ "about": "The bar stays at the top of the window, in the song, on the map and in every room.",
  "address": "#song",
  "in": ".bar",
  "controls": [
+  {
+   "name": "Places",
+   "range": "ON, OFF",
+   "about": "Shows the list of places at the left of the song, or folds it away. On the map there is no list, and no button."
+  },
   {
    "name": "The song's name",
    "range": "Menu",
    "about": "Opens the menu of the song: a new one, open, export and the rest.",
    "on": "/^(River|Untitled.*)$/"
-  },
-  {
-   "name": "Everything",
-   "range": "Button",
-   "about": "Shows all of the song, or all of the map."
-  },
-  {
-   "name": "The names after it",
-   "range": "Button",
-   "about": "Name the places that you are inside. Each one goes there.",
-   "on": "Song"
-  },
-  {
-   "name": "Close",
-   "range": "Button",
-   "about": "Leaves the room that fills the window.",
-   "sometimes": true
   },
   {
    "name": "Back to the start",
@@ -43,10 +31,15 @@
    "about": "Plays the chosen part again and again."
   },
   {
+   "name": "The tempo",
+   "range": "Button",
+   "about": "Shows the tempo. Click it on each beat to set the tempo by hand. The key is F8.",
+   "on": "/ bpm$/"
+  },
+  {
    "name": "Tempo",
    "range": "Menu",
-   "about": "Opens the tempo and the swing of the song. The button shows the tempo now.",
-   "on": "/ bpm$/"
+   "about": "The arrow beside the tempo. Opens the tempo, the swing and the time signature."
   },
   {
    "name": "Key and scale",
@@ -67,12 +60,12 @@
   {
    "name": "Library",
    "range": "ON, OFF",
-   "about": "Opens the finder, which holds every sound, song, studio, lesson and page. The key is `/`."
+   "about": "Opens the Library, which holds every sound, song, studio, lesson and page. The key is `/`."
   },
   {
    "name": "View",
    "range": "Song, Map",
-   "about": "Changes between the page of the song and the map."
+   "about": "Changes between the song, with its editor under it, and the map of the studio."
   }
  ]
 }

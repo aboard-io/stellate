@@ -1,11 +1,8 @@
 {
  "title": "Perform",
  "about": "This tab plays the song live: moves that you hold, an instrument to play, a recorder for what you play, and loops.",
- "address": "#song",
- "do": [
-  "click:Perform"
- ],
- "in": ".dock .body",
+ "address": "#moves",
+ "in": "[data-in=work] .body",
  "skip": [
   "/^(kick|snare|hat|open hat|conga|bongo|shaker|gong)$/"
  ],
