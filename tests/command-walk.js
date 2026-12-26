@@ -173,7 +173,7 @@ module.exports = H => {
     if (same(before, M.song)) { if (can && got !== false && Host.said.length === said && o.silent) o.silent(step); return can; }
     check(id, l0, before, args);
     // there and back
-    const after = M.song, n = Doc.history.length - n0;
+    const after = M.song, n = Doc.history.length - 1 - Doc.history.lastIndexOf(top); // (counted from the step before: a full history lets its first go)
     if (n > 0) {
       for (let k = 0; k < n; ++k) Doc.undo();
       if (!same(M.song, before)) throw new Fault(id + ' is not undone', where(before, M.song));
