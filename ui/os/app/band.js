@@ -110,7 +110,7 @@ async function smartMixBuilt(song, genre, wants = () => true) {
     if (A.consoleFor) { await L.presetsReady('consoles'); const desk = A.consoleFor(genre); if (desk) song = await A.throughConsole(song, desk.name); }
     if (ears() && newSinger(song) >= 0) {
       // (its loudness and its balance are its console's: the ears only see that it gets them)
-      unheard.set(mark(song), Object.assign({}, opts, { target: A.loudnessAim?.(song) ?? opts.target, places: await A.placesOf?.(song) }));
+      unheard.set(mark(song), Object.assign({}, opts, { target: A.loudnessAim?.(song) ?? /** @type {any} */ (opts).target, places: await A.placesOf?.(song) }));
       if (unheard.size > 8) unheard.delete(unheard.keys().next().value || ''); // (made, and never opened)
     }
   } catch (e) { /* the song as the band made it */ }
