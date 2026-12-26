@@ -821,7 +821,7 @@ alike-no-track = There is no such track
 alike-no-recording = { $name } has no recording to compare
 browse-not-in-a-clip = { $name } is not a recording. Only a recording can take the place of a clip
 # Over the list of sounds, while one is chosen for a track. $name is the track.
-finder-replace = Press a sound to put it on { $name }. Hold it to see and hear it first.
+finder-replace = Press a sound to put it on { $name }. Hold it or press Shift + Enter to see and hear it first.
 finder-is-gone = { $value } is gone
 finder-search =
     .aria-label = Find

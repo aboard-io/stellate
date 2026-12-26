@@ -135,11 +135,17 @@ async function itemOps(t, i) {
 }
 let turn = 0;
 /** one job at a time: a later press wins, and one whose track has gone does nothing */
-async function run(t, label, get) {
+async function run(t, label, get, current = () => true) {
   const my = ++turn, s0 = song().id;
-  try { const put = await get(); if (my !== turn || song().id !== s0 || !song().tracks[t]) return false;
+  try {
+    const put = await get();
+    // Building a rack can outlast the library that asked for it.
+    if (!current() || my !== turn || song().id !== s0 || !song().tracks[t]) return false;
     if (!root.S88C.exec('sound.put', put(song()), { at: { track: t }, label })) throw new Error('That could not be put on this track'); if (root.S88Takes) root.S88Takes.sync(); studio.changed(t); return true;
-  } catch (e) { studio.say(String(e && e.message || e)); return false; }
+  } catch (e) {
+    if (current() && my === turn) studio.say(String(e && e.message || e));
+    return false;
+  }
 }
 /** the kinds track T can be: a drum track's notes are pads, which a kit or clips can follow */
 const can = (tr, kind) => !isDrums(tr) || !!get(kind).drums;
@@ -156,9 +162,12 @@ async function pick(t, kind) {
 }
 // (a track is named in capitals, as the composer names them: the mix reads BASS, PAD, KEYS in it)
 const titled = i => i.name.toUpperCase().slice(0, 24);
-async function load(t, i) {
+async function load(t, i, current) {
   if (i.kind === 'recipes') { studio.part(t, i); return true; } // (a part goes into the voice in hand)
-  const ok = await run(t, 'LOAD ' + i.name.toUpperCase(), async () => { const put = await itemPut(t, i); return s => ({ ...put(s), ...(kindOfItem(i, look) === 'AUDIO' ? {} : { name: titled(i) }) }); });
+  const ok = await run(t, 'LOAD ' + i.name.toUpperCase(), async () => {
+    const put = await itemPut(t, i);
+    return s => ({ ...put(s), ...(kindOfItem(i, look) === 'AUDIO' ? {} : { name: titled(i) }) });
+  }, current);
   if (ok) studio.hear(t); return ok;
 }
 /** the name on the menu: the sound T plays */
