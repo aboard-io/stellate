@@ -84,6 +84,7 @@ markers = The markers on the song, each with a name and a time
 io = The inputs, outputs, headphone mixes and MIDI ports of the song, and its low latency mode
 tempo = The points of the tempo curve: see [Tempo point](#tempo-point)
 swell = Leans the time inside every bar, in percent. The bar keeps its length
+play = How players bring a printed score to life: `amount` in percent, where the `phrases` end, which track has the `tune` from where on, and the swells written on held notes, in `loud`. Places are in sixteenths from the start
 labs = What the labs of the Studio are set to, by the name of the lab: see [Lab commands](ref/cmd-labs.md). The engine does not read it
 scenes = The scenes: see [Scene](#scene)
 sections = The arrangement, in order: see [Section](#section)

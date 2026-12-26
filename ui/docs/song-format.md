@@ -81,6 +81,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `tracks` | list, 1 to 32 objects | required | The tracks: see [Track](#track) |
 | `tempo` | list, 0 to 256 objects | empty | The points of the tempo curve: see [Tempo point](#tempo-point) |
 | `swell` | number, -50 to 50 | 0 | Leans the time inside every bar, in percent. The bar keeps its length |
+| `play` | object, or `null` | none | How players bring a printed score to life: `amount` in percent, where the `phrases` end, which track has the `tune` from where on, and the swells written on held notes, in `loud`. Places are in sixteenths from the start |
 | `scenes` | list, 1 to 64 objects | 1 | The scenes: see [Scene](#scene) |
 | `sections` | list, 0 to 512 objects | empty | The arrangement, in order: see [Section](#section) |
 | `markers` | list, 0 to 512 objects | empty | The markers on the song, each with a name and a time |

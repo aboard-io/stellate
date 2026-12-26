@@ -2757,6 +2757,7 @@ This index lists every function, library function, command and block word of SPL
 - [song.mode](cmd-song.md#song-mode), Song and file commands
 - [song.modulate](cmd-song.md#song-modulate), Song and file commands
 - [song.name](cmd-song.md#song-name), Song and file commands
+- [song.player](cmd-song.md#song-player), Song and file commands
 - [song.put](cmd-song.md#song-put), Song and file commands
 - [song.scale](cmd-song.md#song-scale), Song and file commands
 - [song.swell](cmd-song.md#song-swell), Song and file commands
