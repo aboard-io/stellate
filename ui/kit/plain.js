@@ -141,7 +141,12 @@ function strip(o) {
   const shares = () => Object.fromEntries(Object.entries(o.parts).map(([k, p]) => [k, p.share]));
   const dots = o.handles.map(q => {
     const mine = [q.x && o.parts[q.x[0]], q.y && o.parts[q.y]].filter(Boolean), d = h('i', { role: 'slider', tabindex: 0, 'aria-label': q.label, title: q.label }); d.dataset.song = mine[0].dataset.song || mine[0].dataset.k || '';
-    const tell = () => { say.textContent = mine.map(p => p.says()).join(', '); d.setAttribute('aria-valuetext', say.textContent); };
+    // (its number is that of the first setting it moves, and its words are those of both)
+    d.told = () => {
+      for (const a of ['aria-valuemin', 'aria-valuemax', 'aria-valuenow']) d.setAttribute(a, mine[0].getAttribute(a));
+      const words = mine.map(p => p.says()).join(', '); d.setAttribute('aria-valuetext', words); return words;
+    };
+    const tell = () => { say.textContent = d.told(); };
     const begin = ev => {
       if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); d.focus({ preventScroll: true });
       const id = 'shape' + (++drags), w = Math.max(40, way.getBoundingClientRect().width), f0 = shares(), at = { x: ev.clientX, y: ev.clientY };
@@ -167,7 +172,7 @@ function strip(o) {
   function draw() {
     const f = shares(), p = o.path(f), t = p.map(([x, y], i) => (i ? 'L' : 'M') + n(x * 100) + ' ' + n(100 - y * 100)).join(''), foot = n(100 - (o.fill || 0) * 100);
     line.setAttribute('d', t); area.setAttribute('d', t + 'L' + n(p.at(-1)[0] * 100) + ' ' + foot + 'L' + n(p[0][0] * 100) + ' ' + foot + 'Z');
-    for (const [d, q] of dots) { const [x, y] = q.at(f); d.style.left = n(x * 100) + '%'; d.style.bottom = n(y * 100) + '%'; }
+    for (const [d, q] of dots) { const [x, y] = q.at(f); d.style.left = n(x * 100) + '%'; d.style.bottom = n(y * 100) + '%'; d.told(); }
   }
   // (what a song line, a controller or another page sets is seen here too)
   let due = 0; for (const p of kids) p.shown = live => { if (!live && !due) due = requestAnimationFrame(() => { due = 0; draw(); }); };
