@@ -10,12 +10,12 @@ constexpr float STEP = 1.f / 1024;          // a state's grain; it is held withi
 constexpr float FINE = 1.f / 8192;          // and that of a number within 1
 constexpr double PI = 3.14159265358979323846;
 const char MAGIC[8] = { 'S', '8', '8', 'S', 'I', 'N', 'G', '1' };
-std::atomic<const Card*> loaded { nullptr };
+std::atomic<const Card*> loaded[SINGERS] {};
 // Cards are taken one at a time, whoever brings them: several plug-ins may open together, each with the same card
 struct Shelf {
     std::mutex one;
     std::vector<std::unique_ptr<const Card>> kept; // (a card replaced is kept: a block may still be reading it)
-    uint64_t mark = 0;                             // of the bytes of the last
+    uint64_t mark[SINGERS] = {};                   // of the bytes of the last of each
 };
 Shelf& shelf() { static Shelf s; return s; }
 uint64_t markOf(const uint8_t* p, size_t n) {
@@ -87,8 +87,10 @@ bool Card::load(const uint8_t* data, size_t size) {
     Reader r { data + 8, data + size };
     uint16_t shape[16] = {};
     r.take(shape, sizeof shape);
-    const uint16_t want[] = { 4, SOUNDS, NUMBERS, MOVES, MANNERS, WIDTH, BLOCKS, KERNEL, BINS, BANDS, CURVES, HIDDEN, Habits::PLACES, SHAPES, KEYS, STEPS };
+    const uint16_t want[] = { 4, SOUNDS, NUMBERS, MOVES, MANNERS, WIDTH, BLOCKS, KERNEL, BINS, BANDS, CURVES, HIDDEN, Habits::PLACES, SHAPES, KEYS };
     if (!std::equal(std::begin(want), std::end(want), shape)) return false;
+    high.steps = shape[15];
+    if (high.steps < 2 || high.steps > 24) return false;
     uint16_t far[BLOCKS] = {};
     r.take(far, sizeof far);
     int reach = 0;
@@ -97,6 +99,7 @@ bool Card::load(const uint8_t* data, size_t size) {
     float few[8] = {};
     r.take(few, sizeof few);
     much = few[0]; slow = few[1]; gain = few[2]; lowest = few[3]; highest = few[4]; most = few[5];
+    who = few[6] > 0 ? MAN : WOMAN;
     r.floats(sound, SOUNDS * 24); r.floats(stress, 2 * 4); r.floats(part, 4 * 4);
     r.matrix(begin, beginB, WIDTH, INPUTS);
     for (int b = 0; b < BLOCKS; ++b) {
@@ -129,7 +132,7 @@ bool Card::load(const uint8_t* data, size_t size) {
     float few2[3] = {};
     r.take(few2, sizeof few2);
     high.from = few2[0]; high.alike = few2[1]; high.much = few2[2];
-    r.floats(high.shapes, SHAPES * BINS); r.floats(high.table, KEYS * STEPS * BINS);
+    r.floats(high.shapes, SHAPES * BINS); r.floats(high.table, KEYS * high.steps * BINS);
     habits.differs = life.consonant;
     return r.ok && r.p == r.end && sane();
 }
@@ -163,19 +166,20 @@ bool Card::sane() const {
 
 void prepareNet() { waves(); smooth(); }
 
-const Card* card() { return loaded.load(std::memory_order_acquire); }
+const Card* card(Who who) { return loaded[who].load(std::memory_order_acquire); }
 bool loadCard(const uint8_t* data, size_t size) {
     if (!Card::is(data, size)) return false;
     Shelf& s = shelf();
     const std::lock_guard<std::mutex> lock(s.one);
     const uint64_t mark = markOf(data, size);
-    if (!s.kept.empty() && mark == s.mark) return true; // (the one that is in)
+    for (const uint64_t m : s.mark) if (m == mark) return true; // (one that is in)
     auto c = std::make_unique<Card>();
     if (!c->load(data, size)) return false;
     prepareNet();
+    const Who who = c->who;
     s.kept.push_back(std::move(c));
-    s.mark = mark;
-    loaded.store(s.kept.back().get(), std::memory_order_release);
+    s.mark[who] = mark;
+    loaded[who].store(s.kept.back().get(), std::memory_order_release);
     return true;
 }
 

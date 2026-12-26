@@ -16,8 +16,8 @@ const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { 
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
 
 /** how wide the heads are, how high the ruler is, and the room after the last bar */
-const SMALL = 640, HEAD = { big: 296, small: 133 }, RULER = 66, AFTER = 52;
-const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big;
+const MORE = 22, SMALL = 640, HEAD = { big: 304, small: 133 }, RULER = { big: 66, small: 87 }, AFTER = 52;
+const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big, rulerHigh = box => box.clientWidth < SMALL ? RULER.small : RULER.big;
 /** a shared effect, a group and the master have no colour of their own */
 const INK = '#555a60';
 
@@ -59,10 +59,12 @@ function toggleLoop() { if (loop.on) C.exec('transport.loopOff'); else C.exec('t
 const key = (cls, k, inside, label, on, go, more) => h('button', { type: 'button', class: 'hb ' + cls, 'data-k': k, 'aria-label': label, title: label,
   'aria-pressed': on == null ? null : String(!!on), onclick: go, ...more }, inside);
 /** left, right or the middle. It goes out from its middle, so it is not taken for the volume */
+const short = v => { const n = Math.round(v); return !n ? msg('mixer-centre') : msg(n < 0 ? 'mixer-left' : 'mixer-right', { value: Math.abs(n) }); };
 function place(id, name, path, value) {
   const e = slider({ id, label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, value: value || 0, color: INK, about: msg('track-pan'),
-    format: g.panText, set: g.set(path, 'PAN'), done: paint });
+    format: g.panText, short, set: g.set(path, 'PAN'), done: paint });
   e.classList.add('pan');
+  e.title = msg('track-pan');
   return e;
 }
 const volume = (id, name, path, value, c, def = 80) => slider({ id, label: msg('track-volume-of', { name }), max: 100, def: toUp(def), value: toUp(value ?? def), color: c, about: msg('track-volume'),
@@ -71,14 +73,16 @@ const meter = at => h('i', { class: 'lvl', 'data-m': at, 'aria-hidden': 'true' }
 /** every head is made here, with the same things in the same places */
 function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small }) {
   const own = e => !e.target.closest('.hb, .pl-sl');
-  return h('div', { ...at, class: 'head' + cls + (on ? ' on' : '') + (off ? ' off' : ''), style: { '--c': c, '--tint': tint(c) },
+  const el = h('div', { ...at, class: 'head' + cls + (on ? ' on' : '') + (off ? ' off' : ''), style: { '--c': c, '--tint': tint(c) },
     onclick: e => { if (own(e)) choose(); }, ondblclick: e => { if (own(e)) open(); },
-    oncontextmenu: e => { if (!more) return; e.preventDefault(); const el = e.currentTarget; more(el.querySelector('.name')); } },
+  },
   h('span', { class: 'tile', title }, icon(sign, 18)),
   h('button', { type: 'button', class: 'name', 'data-k': id, 'aria-label': said || name, 'aria-pressed': String(!!on) }, number && h('small', null, number), h('span', null, name), badge),
   !small && h('span', { class: 'tools' }, moves,
     more && key('more', id + '.menu', icon('more', 16), msg('daw-menu-for', { name }), null, e => more(e.currentTarget), { 'aria-haspopup': 'menu' })),
   h('span', { class: 'keys' }, keys), !small && vol, !small && pan, meter(id === 'hdmaster' ? 'master' : at['data-t'] ?? at['data-bus']));
+  if (more) W.S88Hold.rests(el, () => more(el.querySelector('.name')));
+  return el;
 }
 /** the tracks whose automation is shown under them. One that has none is asked what is to move */
 const shown = U.lanes ||= new Set();
@@ -223,7 +227,7 @@ function ruler(wide, ppb, began, box) {
   const numbers = h('div', { class: 'nums', 'data-k': 'bars', title: msg('track-press-to-go-there'), onpointerdown: scrub,
     style: { width: wide + 'px', 'background-image': lines('#8d9596', ppb * step) + ',' + lines('#b9bfbf', fine) } });
   for (let b = 0; b < bars; b += step) numbers.append(h('span', { style: { left: b * ppb + 5 + 'px' } }, String(b + 1)));
-  const el = h('div', { class: 'ruler', style: { height: RULER + 'px' } }, loopBar(wide, ppb), numbers, parts(ppb, began),
+  const el = h('div', { class: 'ruler', style: { height: rulerHigh(box) + 'px' } }, loopBar(wide, ppb), numbers, parts(ppb, began, box.clientWidth < SMALL),
     h('span', { class: 'secheld', 'aria-hidden': 'true', hidden: true, style: { left: headWide(box) + 'px' } }),
     h('button', { type: 'button', class: 'pl-b pl-q addsec', 'data-k': 'addsec', 'aria-label': msg('districts-add-part'), title: msg('districts-add-part'), style: { left: wide + 6 + 'px' },
       onclick: () => { const k = s.sections.length - 1; if (act('section.copy', { k })) { U.k = k + 1; paint(); } } }, icon('plus', 16)));
@@ -274,17 +278,23 @@ function loopBar(wide, ppb) {
   } }, bar);
   return strip;
 }
-/** the parts as flags along the bars. Those of one name in a row have it once. Pressed twice, a part is the loop */
-function parts(ppb, began) {
+/** the parts as flags along the bars. Those of one name in a row have it once. Pressed twice, a part is the loop. The chosen one has
+ * its menu at its end; with a finger, or at the keyboard, pressing what is chosen opens it, as it does a clip */
+function parts(ppb, began, small) {
   const s = S(), n = s.sections.length, name = k => g.secName(k), end = k => began[k] + g.secBars(s.sections[k]);
   return h('div', { class: 'parts', style: { width: g.bars() * ppb + 'px' } }, s.sections.map((x, k) => {
     const more = k > 0 && name(k) === name(k - 1), from = began[k], long = g.secBars(x);
     let last = k;
     while (last + 1 < n && name(last + 1) === name(k)) ++last;
-    return [h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (last > k ? ' run' : ''), 'data-k': 'sec' + k, 'aria-pressed': String(U.k === k), title: msg('daw-bars', { part: name(k), value: long }),
-      'aria-label': msg('surface-part-said', { name: name(k), index: k + 1, bar: from + 1, count: long }), style: { left: from * ppb + 'px', width: long * ppb - (last > k ? 0 : 1) + 'px' },
-      onclick: () => { U.k = k; U.mark = null; if (!g.playing()) g.goBar(from); paint(); }, ondblclick: () => C.exec('transport.loopBars', { from, to: from + long }),
-      oncontextmenu: e => { e.preventDefault(); U.k = k; g.secMenu(e.currentTarget, k); } }, more ? '' : h('span', null, g.fitted(name(k), (end(last) - from) * ppb))),
+    const wide = long * ppb - (last > k ? 0 : 1), on = U.k === k, menuOf = () => { if (U.k !== k) { U.k = k; paint(); } const el = document.querySelector(`.parts [data-k="sec${k}.menu"]`) || document.querySelector(`.parts [data-k="sec${k}"]`); if (el) { el.focus({ preventScroll: true }); g.secMenu(el, k); } };
+    // (on a phone it is under the name, and else beside it: then the name may have to be shorter)
+    const whole = (end(last) - from) * ppb, beside = on && !small && g.fitted(name(k), wide - MORE), more1 = on && (small ? wide >= 24 : more ? wide >= MORE : !!beside);
+    const flag = h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (last > k ? ' run' : ''), 'data-k': 'sec' + k, 'aria-pressed': String(U.k === k), title: msg('daw-bars', { part: name(k), value: long }), 'aria-haspopup': on ? 'menu' : null,
+      'aria-label': msg('surface-part-said', { name: name(k), index: k + 1, bar: from + 1, count: long }), style: { left: from * ppb + 'px', width: wide + 'px' },
+      onclick: e => { if (U.k === k && (!e.detail || touch())) return menuOf(); U.k = k; U.mark = null; if (!g.playing()) g.goBar(from); paint(); }, ondblclick: () => { if (!touch()) C.exec('transport.loopBars', { from, to: from + long }); } }, more ? '' : h('span', null, more1 && !small ? beside : g.fitted(name(k), whole)));
+    W.S88Hold.rests(flag, menuOf);
+    return [flag, more1 && h('button', { type: 'button', class: 'hb secmore', 'data-k': 'sec' + k + '.menu', 'aria-haspopup': 'menu', 'aria-label': msg('daw-menu-for', { name: name(k) }), title: msg('daw-menu-for', { name: name(k) }),
+      style: small ? { left: end(k) * ppb - Math.min(wide, wide < 88 ? 88 : 44) + 'px', width: Math.min(wide, wide < 88 ? 88 : 44) + 'px' } : { left: from * ppb + wide - MORE + 'px', width: MORE + 'px' }, onclick: menuOf }, icon('more', 16)),
     h('i', { class: 'grip', 'data-k': 'grip' + k, title: msg('daw-drag-to-make-longer-or-shorter', { part: name(k) }), style: { left: end(k) * ppb - 7 + 'px' },
       onpointerdown: ev => g.X.stretch(ev, x.bars, ppb * (x.repeat || 1), b => act('section.bars', { k, bars: b })) })];
   }));
@@ -343,7 +353,7 @@ function cells(t, ppb, began) {
   const own = list.map(c => {
     const i = seen.get(c.k) || 0, on = !!held && held.at >= c.from - 1e-6 && held.at < c.to - 1e-6;
     seen.set(c.k, i + 1);
-    return h('button', { type: 'button', class: 'cell full', 'data-k': `c${c.k}.${t}` + (i ? '.' + i : ''), 'aria-pressed': String(on),
+    return h('button', { type: 'button', class: 'cell full', 'data-k': `c${c.k}.${t}` + (i ? '.' + i : ''), 'aria-pressed': String(on || hand.among(c)), 'data-main': on ? '' : null,
       'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(c.k), state: 'full', pattern: c.name }),
       style: { left: c.from * ppb + 'px', width: Math.max(4, (c.to - c.from) * ppb - 1) + 'px' }, ...hand.hears(c, () => openClip(c), on) });
   });
@@ -368,7 +378,7 @@ function arrange(box) {
   const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6;
   const quick = (k, label, sign, go, off, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-disabled': off == null ? null : String(!!off), onclick: go, ...more }, icon(sign, 18));
   const drop = (k, label, words, go) => h('button', { type: 'button', class: 'pl-b pl-q drop', 'data-k': k, 'aria-label': label, title: label, 'aria-haspopup': 'menu', onclick: go }, words, icon('down', 13));
-  const left = h('div', { class: 'left' }, h('div', { class: 'rowtop', style: { height: RULER + 'px' } },
+  const left = h('div', { class: 'left' }, h('div', { class: 'rowtop', style: { height: rulerHigh(box) + 'px' } },
     small && h('button', { type: 'button', class: 'song', 'data-k': 'song-name', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) }, h('span', null, nice(s.name)), icon('down', 13)),
     small ? quick('rows', msg('track-lanes-over'), 'rows', e => g.X.menu(e.currentTarget, ['-', { head: msg('notes-snap') }, ...hand.snaps()]), null, { 'aria-haspopup': 'menu' }) : [
       drop('grid:snap', msg('snap-of', { to: hand.snapName() }), [h('small', null, msg('notes-snap')), hand.snapName()], e => menu(e.currentTarget, hand.snaps(), { label: msg('notes-snap') })),

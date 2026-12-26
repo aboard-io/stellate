@@ -95,7 +95,7 @@ To choose another sound for the bass:
 1. Click the three dots on the head of the track Bass.
 2. Choose **Change the sound…**.
    The Library opens at the left, at the sounds.
-3. Click the field **Find anything**, and type `fat saw`.
+3. Click the field **Search sounds, effects, songs**, and type `fat saw`.
 4. Click **Fat saw bass**.
    The sound plays, and what you can do with it appears under the list.
 5. Click **Use on**, which has the name of the track after it.
@@ -124,8 +124,8 @@ So far one part repeats. A second part lets the song change. In the finished son
 
 To add a part, and to take the bass out of the first:
 
-1. Click the name Verse over the tracks. If no menu opens, click it once more.
-   The first click chooses a part, and the next opens its menu.
+1. Click the name Verse over the tracks. That chooses the part.
+   Then click the ⋯ after its name. That is its menu.
 2. Choose **Copy to vary**.
    A second Verse appears after the first.
 3. Click the first block of the track Bass with the right button.

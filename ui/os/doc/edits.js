@@ -18,7 +18,7 @@ E.newSceneId = newId;
 // a song holds at most 64 scenes (schema.js): a command that makes one is not offered when it is full
 E.MAX_SCENES = 64;
 E.sceneRoom = s => s.scenes.length < E.MAX_SCENES;
-E.SCENES_FULL = 'The song has 64 scenes, the most it holds. Delete one first';
+E.SCENES_FULL = 'The song has 64 different parts, the most it holds. Remove one first';
 
 // ======================================================================= tracks (the scenes follow their tracks)
 /** @param {Song} s @param {(t: number) => number} map @param {number} [fill] */

@@ -263,7 +263,8 @@ function mount(el, host) {
     lastReport = lastTrack = lastSlot = null;
     redraw = true;
     released = false;
-    if (index() < 0) run('moth.use');
+    // (it is on the track to be seen, and stays there once something in it is changed, or Use is pressed)
+    if (index() < 0) root.S88Doc.look(msg('moth-use'), () => run('moth.use'));
   }
 
   function tick(ms) {

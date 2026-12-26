@@ -211,7 +211,8 @@ function mount(el, host) {
     lastTrack = '';
     stamp = lastTap = -Infinity;
     redraw = true;
-    if (index() < 0) run('aquarium.use');
+    // (it is on the track to be seen, and stays there once something in it is changed, or Use is pressed)
+    if (index() < 0) root.S88Doc.look(msg('aquarium-use'), () => run('aquarium.use'));
   }
 
   function tick(ms) {

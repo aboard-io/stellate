@@ -23,9 +23,9 @@ function whose(tab) {
   if (!tr || !tab) return null;
   const sound = { sign: SI.of(tr).id, c: g.color(t) }, name = g.nice(tr.name);
   if (tab !== 'clip') return U.bus ? { sign: 'mixer', c: '#555a60', name: g.busName(U.bus) } : { ...sound, name };
-  if (U.tab === 'chords') return { sign: 'keys', c: '#555a60', name: msg('tabs-chords'), of: g.secName(U.k) };
+  if (U.tab === 'chords') return { sign: 'keys', c: '#555a60', name: msg('dock-two', { of: msg('tabs-chords'), name: g.secName(U.k) }) };
   const p = tr.patterns?.[g.patAt(U.k, t)];
-  return { ...sound, name: tr.mode === 4 || !p ? name : g.nice(p.name), of: tr.mode === 4 || !p ? '' : name + ', ' + g.secName(U.k) };
+  return { ...sound, name: tr.mode === 4 || !p ? name : msg('dock-two', { of: name, name: g.nice(p.name) }) };
 }
 function go(tab) {
   if (tab === 'tracks') return page.song();
@@ -47,7 +47,7 @@ function draw(el) {
   } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, onclick: () => go(id) }, name)));
   const tool = (k, label, sign, go, on) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-pressed': on == null ? null : String(on), onclick: go }, icon(sign, 18));
   el.replaceChildren(tabs, ...(phone ? [] : [
-    it ? h('span', { class: 'dkof', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 16)), h('b', null, it.name), it.of && h('small', null, it.of)) : '',
+    it ? h('span', { class: 'dkof', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 16)), h('b', null, it.name)) : '',
     h('span', { class: 'sp' }),
     tab === 'mixer' && g.MX ? h('span', { class: 'dktools' }, g.MX.tools()) : '',
     tab ? tool('dock.whole', whole ? msg('dock-smaller') : msg('dock-whole'), 'whole', page.whole, whole) : '',
@@ -55,8 +55,13 @@ function draw(el) {
   ]));
   if (had) el.querySelector(`[data-k="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
 }
+/** on a phone, whose they are is a line over the clip and over the devices */
+function said() {
+  const tab = now(), it = page.isPhone() && (tab === 'clip' || tab === 'devices') && whose(tab);
+  return it ? h('div', { class: 'dkof dkline', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 14)), h('b', null, it.name)) : null;
+}
 return {
-  now, OF,
+  now, OF, said,
   view(box) {
     const el = h('div', { class: 'dockhead' });
     box.append(el);

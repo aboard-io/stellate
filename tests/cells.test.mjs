@@ -132,6 +132,30 @@ test('the commands: moved, trimmed, split, doubled and taken away, each one step
   assert.deepEqual(heard(M.song, 0), first);
 });
 
+test('several clips: moved, copied, put down and taken away together, each one step of undo; or none of them', () => {
+  const s = song(), n = O.clone(s.tracks[0]); n.name = 'TWO';
+  w.S88Doc.dispatch([O.set(['tracks'], [s.tracks[0], n, ...s.tracks.slice(1)]), O.set(['scenes'], s.scenes.map(x => ({ ...x, pats: [x.pats[0], x.pats[0], ...x.pats.slice(1)] }))), O.set(['sections'], s.sections)], { label: 'A SONG' });
+  const first = O.clone(M.song), at0 = where(M.song, 0), steps = w.S88Doc.history.length;
+  assert.deepEqual(at0.slice(0, 2), [[0, 4], [4, 8]]);
+  C.exec('cell.moveAll', { list: [[0, 0], [0, 4], [1, 4]], by: 4 });
+  assert.equal(w.S88Doc.history.length, steps + 1);
+  assert.ok(where(M.song, 0).some(c => c[0] === 4) && where(M.song, 0).some(c => c[0] === 8) && !where(M.song, 0).some(c => c[0] === 0), 'the one behind does not lie down on the one before it');
+  assert.ok(!where(M.song, 1).some(c => c[0] === 4));
+  C.exec('edit.undo');
+  assert.deepEqual(O.clone(M.song), first);
+  assert.ok(C.whyNot('cell.moveAll', { list: [[0, 0], [1, 4]], by: -2 }), 'not before the first bar');
+  assert.equal(C.when('cell.moveAll', { list: [[0, 0]], by: 0, down: 99 }), false);
+  assert.equal(C.when('cell.moveAll', { list: [] , by: 1 }), false);
+  C.exec('cell.copyAll', { list: [[0, 4], [1, 0]] });
+  C.exec('cell.pasteAll', { t: 0, at: 12 });
+  assert.ok(where(M.song, 0).some(c => c[0] === 16) && where(M.song, 1).some(c => c[0] === 12), 'as they stood: ' + JSON.stringify([where(M.song, 0), where(M.song, 1)]));
+  C.exec('edit.undo');
+  C.exec('cell.clearAll', { list: at0.map(c => [0, c[0]]) });
+  assert.deepEqual(where(M.song, 0), []);
+  C.exec('edit.undo');
+  assert.deepEqual(O.clone(M.song), first);
+});
+
 // ---- what a review found, each as it was seen
 /** the same song, its undo aside */
 const same = (a, b, words) => assert.deepEqual(O.clone(a), O.clone(b), words);

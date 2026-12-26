@@ -39,7 +39,7 @@ To put a model on a track:
 2. Click the tab **Sound**.
 3. Click **Change the sound** on the coloured card.
    The Library opens at the sounds, in groups named after the way they are made.
-4. Click **Modelled instruments**, or type a word in **Find anything**.
+4. Click **Modelled instruments**, or type a word in **Search sounds, effects, songs**.
 5. Click a sound, for example **Nylon guitar, model**.
    It plays.
 6. Click **Use on**, which has the name of the track after it.

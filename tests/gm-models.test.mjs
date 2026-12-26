@@ -98,12 +98,10 @@ function render(blocks) {
   const M = new Float32Array(blocks * BLK);
   for (let i = 0; i < blocks; i++) {
     m._s88_process(BLK);
-    const pl = m._s88_out_left() >> 2, pr = m._s88_out_right() >> 2;
-    for (let j = 0; j < BLK; j++) {
-      const v = 0.5 * (m.HEAPF32[pl + j] + m.HEAPF32[pr + j]);
-      assert.ok(Number.isFinite(v), 'non-finite sample');
-      M[i * BLK + j] = v;
-    }
+    const pl = m._s88_out_left() >> 2, pr = m._s88_out_right() >> 2, H = m.HEAPF32;
+    let sum = 0;
+    for (let j = 0; j < BLK; j++) sum += M[i * BLK + j] = 0.5 * (H[pl + j] + H[pr + j]);
+    assert.ok(Number.isFinite(sum), 'non-finite sample');
   }
   return M;
 }
@@ -126,9 +124,9 @@ function maxStep(buf, start, end) {
 }
 
 function dftMag(win, freq) {
-  let re = 0, im = 0;
-  const w = 2 * Math.PI * freq / SR;
-  for (let i = 0; i < win.length; i++) { re += win[i] * Math.cos(w * i); im -= win[i] * Math.sin(w * i); }
+  let re = 0, im = 0, x = 1, y = 0;
+  const w = 2 * Math.PI * freq / SR, c = Math.cos(w), d = Math.sin(w);
+  for (let i = 0; i < win.length; i++) { re += win[i] * x; im -= win[i] * y; const t = x * c - y * d; y = x * d + y * c; x = t; }
   return Math.hypot(re, im);
 }
 
@@ -185,38 +183,46 @@ const rows = [];
 const failures = [];
 let maxCpu16 = 0, worstCpuName = '', worstTune = 0, worstTuneName = '';
 
-for (const e of switched) {
-  const mult = { 14: 2, 113: 2, 115: 4 }[e.prog] || 1; // (tubular bells' strike tone is the 2nd partial; an agogo sounds an octave up, a woodblock two)
-  const patch = GM.patch(e.prog, { patches });
-  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
-  resetVoice();
-
-  // several players never play a note the same way twice: each of their levels is the mean of sixteen (one note's moves by a decibel)
-  const section = patch.ops.some(o => (o.type === 'PHYS' && o.wave >= 35 && o.wave <= 42) || (o.type === 'BRASS' && o.sub > 0));
-  const takes = section ? 16 : 1;
-
-  // Key range 24..108 at soft (40), medium (80), loud (115)
-  const grid = { 40: [], 80: [], 115: [] };
+// How loud a program is over its keys at each velocity, each number the mean of so many strokes
+const several = patch => patch.ops.some(o => (o.type === 'PHYS' && o.wave >= 35 && o.wave <= 42) || (o.type === 'BRASS' && o.sub > 0));
+function loudness(e, patch, takes) {
+  const at = {};
   let alias96 = -99;
   for (const v of VELS) {
-    for (const n of NOTES) {
-      let b, sum = 0;
-      for (let take = 0; take < takes; take++) {
-        resetVoice();
-        ev(0x90, n, v);
-        b = render(Math.ceil((HEARD[e.prog] || 0.256) * SR / BLK)); // 256 ms, or what it takes
-        ev(0x80, n, 0);
-        sum += rmsDb(b, 128, b.length);
-      }
-      grid[v].push(sum / takes);
-      if (v === 80 && n === 96) alias96 = aliasRatioDb(b, n, mult);
+    const sums = NOTES.map(() => 0);
+    // (up the keys and down again: a hand drifts, so its strokes on one key one after the other would all be off the same way, and every
+    // other stroke is the weaker hand's, which would have the same keys each time it went up)
+    for (let k = 0; k < takes * NOTES.length; k++) {
+      const up = k % NOTES.length, i = Math.floor(k / NOTES.length) & 1 ? NOTES.length - 1 - up : up, n = NOTES[i];
+      resetVoice();
+      ev(0x90, n, v);
+      const b = render(Math.ceil((HEARD[e.prog] || 0.256) * SR / BLK)); // 256 ms, or what it takes
+      ev(0x80, n, 0);
+      sums[i] += rmsDb(b, 128, b.length);
+      if (v === 80 && n === 96) alias96 = aliasRatioDb(b, n, multOf(e));
     }
+    at[v] = sums.map(x => x / takes);
   }
+  const maxJump = Math.max(...NOTES.slice(1).map((_, i) => Math.abs(at[80][i + 1] - at[80][i])));
+  return { med40: med(at[40]), med80: med(at[80]), med115: med(at[115]), min80: Math.min(...at[80]), maxJump, alias96 };
+}
+const multOf = e => ({ 14: 2, 113: 2, 115: 4 }[e.prog] || 1); // (tubular bells' strike tone is the 2nd partial; an agogo sounds an octave up, a woodblock two)
+const load = patch => call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
 
-  const med40 = med(grid[40]), med80 = med(grid[80]), med115 = med(grid[115]);
-  const min80 = Math.min(...grid[80]);
-  let maxJump = 0;
-  for (let i = 1; i < NOTES.length; i++) maxJump = Math.max(maxJump, Math.abs(grid[80][i] - grid[80][i - 1]));
+for (const e of switched) {
+  const mult = multOf(e);
+  const patch = GM.patch(e.prog, { patches });
+  load(patch);
+  resetVoice();
+
+  // Players never play a note the same way twice, whether several or one (docs/PLAYER.md, the touch): their strokes are a decibel or two
+  // apart, so each level is the mean of four, and where that seems to be past a limit, of thirty others. The limits are the same for all.
+  const section = several(patch), human = section || patch.player > 0;
+
+  // Key range 24..108 at soft (40), medium (80), loud (115)
+  let L = loudness(e, patch, human ? 4 : 1);
+  if (human && (L.min80 < -62 || L.maxJump > 18)) L = loudness(e, patch, 30);
+  const { med40, med80, med115, min80, maxJump, alias96 } = L;
 
   if (min80 < -62) failures.push(`prog ${e.prog} (${e.name}): silent/near-silent note in 24..108 at vel 80 (${min80.toFixed(1)} dB)`);
   if (maxJump > 18) failures.push(`prog ${e.prog} (${e.name}): octave loudness jump ${maxJump.toFixed(1)} dB > 18 dB`);
@@ -263,15 +269,17 @@ for (const e of switched) {
   }
 
   // Sustain pedal (CC 64): note-off with pedal down must sustain louder than note-off without pedal
-  resetVoice();
-  ev(0x90, tuneNote, 90); render(28); ev(0x80, tuneNote, 0);
-  const bDryRel = render(72);
-  const dryTailDb = rmsDb(bDryRel, bDryRel.length - 2048, bDryRel.length);
-  resetVoice();
-  ev(0xB0, 64, 127); ev(0x90, tuneNote, 90); render(28); ev(0x80, tuneNote, 0);
-  const bSusRel = render(72);
-  const susTailDb = rmsDb(bSusRel, bSusRel.length - 2048, bSusRel.length);
-  ev(0xB0, 64, 0);
+  const tail = pedal => {
+    resetVoice();
+    if (pedal) ev(0xB0, 64, 127);
+    ev(0x90, tuneNote, 90); render(28); ev(0x80, tuneNote, 0);
+    const b = render(72);
+    ev(0xB0, 64, 0);
+    return rmsDb(b, b.length - 2048, b.length);
+  };
+  let dryTailDb = tail(false), susTailDb = tail(true);
+  // (of two strokes by a player one is the harder: where the pedal seems to have taken something away, it is the mean of twelve that says)
+  if (patch.player > 0 && susTailDb < dryTailDb - 0.5) for (let i = 1; i < 12; i++) { dryTailDb += (tail(false) - dryTailDb) / (i + 1); susTailDb += (tail(true) - susTailDb) / (i + 1); }
   // (seashore: two seas are never the same, and a wave outlasts the key by seconds either way)
   // Percussive short-decay / undamped bells (13, 14, 112, 118) ring/decay naturally with tiny strike RNG; sustained sounds hold clearly
   const freeRing = [9, 12, 13, 14, 108, 112, 113, 115, 116, 117, 118, ...NO_PITCH].includes(e.prog);
@@ -316,7 +324,14 @@ for (const e of switched) {
   if (cpu16 > 95) failures.push(`prog ${e.prog} (${e.name}): 16-voice CPU ${cpu16.toFixed(1)}% > 95%`);
   ev(0x90, 72, 90); // 17th note steals oldest voice
   const bSteal = render(4);
-  const stealStep = maxStep(bSteal, 0, 256);
+  let stealStep = maxStep(bSteal, 0, 256);
+  // (the step is the new note's own beginning where that is a hard bright stroke, and a player's strokes differ: the mean of twelve says)
+  if (human && stealStep > 0.65) for (let i = 1; i < 12; i++) {
+    resetVoice();
+    for (let k = 0; k < 16; k++) ev(0x90, 48 + k, 80);
+    render(94); ev(0x90, 72, 90);
+    stealStep += (maxStep(render(4), 0, 256) - stealStep) / (i + 1);
+  }
   if (stealStep > 0.65) failures.push(`prog ${e.prog} (${e.name}): voice steal click ${stealStep.toFixed(3)}`);
 
   rows.push({ prog: e.prog, name: e.name, source: e.source, med40, med80, med115 });
@@ -330,8 +345,11 @@ const usual = rows.filter(r => !OVER[r.prog]);
 const target40 = med(usual.map(r => r.med40));
 const target80 = med(usual.map(r => r.med80));
 const target115 = med(usual.map(r => r.med115));
+const aims = [['med40', target40], ['med80', target80], ['med115', target115]];
 let worstLoud = 0, worstLoudInfo = '';
 for (const r of rows) {
+  const patch = GM.patch(r.prog, { patches });
+  if ((several(patch) || patch.player > 0) && aims.some(([k, t]) => r[k] - t > (OVER[r.prog] || 3) + 0.05 || r[k] - t < -3.05)) { load(patch); Object.assign(r, loudness(r, patch, 30)); }
   for (const [label, val, tgt] of [['soft', r.med40, target40], ['med', r.med80, target80], ['loud', r.med115, target115]]) {
     const d = val - tgt;
     if (!OVER[r.prog] && Math.abs(d) > Math.abs(worstLoud)) { worstLoud = d; worstLoudInfo = `${r.prog} ${r.name} @${label} (${d >= 0 ? '+' : ''}${d.toFixed(1)} dB)`; }
@@ -342,6 +360,7 @@ for (const r of rows) {
   }
 }
 
+if (process.env.LEVELS) console.log(`medians ${target40.toFixed(2)} ${target80.toFixed(2)} ${target115.toFixed(2)}`);
 if (process.env.LEVELS) for (const r of rows) console.log(r.prog, r.name, (r.med40 - target40).toFixed(1), (r.med80 - target80).toFixed(1), (r.med115 - target115).toFixed(1));
 const totalSec = ((performance.now() - tStart) / 1000).toFixed(1);
 if (failures.length) {

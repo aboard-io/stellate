@@ -69,6 +69,8 @@
 .sb-chassis-dark { fill: rgba(34, 29, 22, 0.16); stroke: none; }
 .sb-chassis { fill: none; stroke: #1a1611; stroke-width: 2.0; stroke-linejoin: round; stroke-linecap: round; opacity: 0.94; }
 .sb-chassis-ghost { fill: none; stroke: #2f281f; stroke-width: 0.95; stroke-linejoin: round; stroke-linecap: round; opacity: 0.44; }
+/* (a case is drawn over what is in it: the hand goes through to the keys) */
+.sb-chassis, .sb-chassis-ghost, .sb-chassis-fill, .sb-chassis-dark { pointer-events: none; }
 .sb-divider { fill: none; stroke: #221d16; stroke-width: 1.45; stroke-linecap: round; opacity: 0.86; }
 .sb-thin { fill: none; stroke: #332c22; stroke-width: 1.05; stroke-linecap: round; opacity: 0.78; }
 
@@ -194,5 +196,7 @@
   color: #2b241c;
 }
 .sb-bar, .sb-knob, .sb-slider { touch-action:pinch-zoom; }
+.sb-svg [tabindex] { outline: none; }
+.sb-svg [tabindex]:focus-visible { outline: 2.5px solid var(--grip, #1d6bff); outline-offset: 2px; }
 .sb-plot { pointer-events:none; }
 .sb-svg .hw-dot { stroke:#fff9e8; }

@@ -11,12 +11,15 @@ Nobody has listened to these patches or modules yet. The tests measure them: hea
 ## The case
 
 A case has rows, a width in HP, a depth in mm and a supply for each row in mA at +12 V, −12 V and +5 V. There are six to begin
-from, 1 × 84 HP to 4 × 126 HP, and every number can be typed. Under each row is what it holds: HP, depth and current. A meter
+from, 1 × 84 HP to 4 × 126 HP, and every number can be typed. At the foot is what each row holds: HP, depth and current. A meter
 goes red when a module is too deep or the row draws too much. The rack still plays. A module with no room is refused; when a
 case is made smaller, what no longer fits stays below it, marked, until it is moved or taken out.
 
 The panels are to scale. An HP is 5.08 mm, 14.55 px where a row is 368 px. A module's width follows from its panel, and its
 panel from its declaration, so no width is typed by hand. Depth and current are made up, in the range real modules have.
+
+A whole instrument stands in a case as one module, two rows tall or one, with its own face:
+[Whole instruments](RACKS.md#whole-instruments). The numbers of every row are together at the foot of the case.
 
 ## The modules
 

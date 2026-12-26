@@ -72,10 +72,10 @@ try {
   await face(3); const h0 = (await patch(3)).micHeight ?? 32; await drag(grip(far, 'far'), 40, 0); assert((await patch(3)).micHeight > h0, 'further off');
   const eight = {name: 'Figure 8'}, room3 = p.locator('.r-face'); await room3.getByRole('radio', eight).or(room3.getByRole('button', eight)).first().click(); assert.equal((await patch(3)).micPattern, 2);
 
-  // on a phone what stays lets the page scroll, and a grip does not
+  // on a phone the page scrolls under all of it: a grip has the finger once it rests or goes across (ui/kit/hold.js; classic.mjs does it)
   await p.setViewportSize({width: 390, height: 844}); await face(0);
   const touch = q => p.locator(q).first().evaluate(e => getComputedStyle(e).touchAction);
-  assert.equal(await touch(near(0)), 'auto'); assert.equal(await touch(L), 'none');
+  assert.equal(await touch(near(0)), 'auto'); assert.equal(await touch(L), 'pan-x pan-y');
   const ring = await p.locator(L + ' .mp-ring').boundingBox(); assert(ring.width >= 44 && ring.height >= 44, 'large enough for a finger');
   assert.deepEqual(errors, []); console.log('modelled instruments and their microphones: OK');
 } finally { await browser.close(); }

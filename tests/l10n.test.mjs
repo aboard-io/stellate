@@ -76,7 +76,7 @@ assert.equal(button.textContent, 'Fit');
 assert.equal(button['aria-label'], 'Fit view');
 assert.match(button.title, /song/);
 const input = api.el(element(), 'finder-search');
-assert.equal(input.placeholder, 'Find anything');
+assert.equal(input.placeholder, 'Search sounds, effects, songs');
 assert.equal(input.textContent, 'icon');
 const table = api.table(() => [api.t('app-play')]);
 const changes = [];

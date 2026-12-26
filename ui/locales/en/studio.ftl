@@ -763,6 +763,7 @@ files-this-song-won-t-go-in = This song won’t go in a link: { $error }
 ## Finder
 
 alike-find = Find sounds like…
+alike-find-like = Find sounds like { $name }
 alike-sounds-like-this = Sounds like this
 alike-kits-like-this = Kits like this
 alike-sounds-like = Sounds like { $name }
@@ -814,7 +815,7 @@ browse-not-in-a-clip = { $name } is not a recording. Only a recording can take t
 finder-is-gone = { $value } is gone
 finder-search =
     .aria-label = Find
-    .placeholder = Find anything
+    .placeholder = Search sounds, effects, songs
 finder-throw-away = Throw { $name } away
 finder-throw-away-for-good = Throw { $name } away for good?
 finder-show-on-map = Show it on the map
@@ -906,7 +907,7 @@ folder-neural-cubes = Neural cubes
 folder-neural-parts = Neural parts
 # Commands that write notes.
 folder-notes = Notes
-folder-old-machines = Old machines
+folder-whole-instruments = Whole instruments
 # Single layers of a sound.
 folder-operators = Operators
 folder-optical-toys = Optical toys
@@ -1559,7 +1560,7 @@ notes-copy = Copy
 notes-cut = Cut
 notes-delete = Delete
 notes-doesn-t-play-in = { $name } doesn’t play in { $part }.
-notes-double = Double
+notes-double = Double length
 notes-drum-grid = Drum grid
 notes-duplicate = Duplicate
 notes-eraser = Eraser
@@ -1585,8 +1586,9 @@ notes-how-often-it-plays = How often it plays
 notes-in-key = In the key
 notes-in-use = In use
 notes-join = Join
-notes-loud = Loud
-notes-loudness = Loudness
+notes-loud = Velocity
+notes-loudness = Velocity
+notes-length = Length
 notes-loudness-drums = Drag a hit up or down
 notes-loudness-help = Drag a note up or down
 notes-make-different = Make this one different
@@ -1594,6 +1596,8 @@ notes-make-different = Make this one different
 notes-notes = Notes
 notes-off = Off
 notes-only-changes-now = Only { $part } changes now
+# A part of the song was copied. $part is the copy's name, Verse 2.
+part-copied = { $part } plays the same notes until you change it
 notes-paste = Paste
 notes-pattern-bars = { $count ->
         [one] One bar
@@ -1622,7 +1626,7 @@ notes-shift-a-step-later = Shift a step later
 notes-snap = Snap
 notes-split-in-two = Split in two
 notes-step = Step
-notes-the-size-it-was-at-first = The size it was at first
+notes-fit-all = All of it, from end to end
 notes-these-notes-play-in-places-a = These notes play in { $count } places. A change here changes them
     all.
 notes-tool-tip = { $tool } ({ $key }). { $tip }
@@ -1709,7 +1713,7 @@ parts-takes-away-everything-over-it = Takes away everything over it
 parts-takes-away-everything-under-it = Takes away everything under it
 # The sound of recording tape.
 parts-tape = Tape
-parts-the-whole-song = The whole song
+parts-the-whole-song = Master
 parts-the-whole-song-onto-tape = The whole song onto tape
 parts-this-channel-has-all-the-effects = This channel has all the effects it can hold
 parts-this-one-is-heard-through-a = This one is heard through a speaker. They stand in front of that.
@@ -2012,7 +2016,7 @@ rows-draw-it-as = Draw it as
 rows-each-bar = Each bar
 rows-effect-number = effect { $index }
 rows-feel = Feel
-rows-follow-music-scenes = Follow music scenes
+rows-follow-music-scenes = Follow the song’s parts
 rows-hear-it = Hear it
 rows-how-it-comes-in = How it comes in
 rows-in = { $name } in { $part }
@@ -2038,7 +2042,7 @@ rows-press-twice-for-the-full-screen = Press twice for the full screen
 rows-react-fade = Fade
 rows-react-size = Size
 rows-remove = Remove { $name }
-rows-repeat-section = Repeat section
+rows-repeat-section = Repeat part
 rows-rows = Rows
 rows-scene-length = Scene length
 rows-script = Script
@@ -2272,7 +2276,7 @@ start-open-a-song = Open a song
 start-open-the-editor = Open editor →
 start-open-the-example = Open a default song
 start-return = Shape a song
-start-return-about = Turn two notes into three sections.
+start-return-about = Turn two notes into three parts.
 start-sight = Piano sight-reading
 start-sight-about = Play a moving score on your MIDI keyboard, one hand at a time or together.
 start-tape-table = Play with tape loops
@@ -2285,6 +2289,7 @@ start-theory-about = Start with two notes. Try thirds, triads, inversions and se
 surface-chapter = Chapter
 surface-in-this-chapter = In this chapter
 surface-it-becomes-the-instrument-of-this = It becomes the instrument of this sound, with what you have
+surface-it-stays-in-the-song = It stays in the song when this is closed
     made in it
 surface-map-bass = Bass
 surface-map-effect = Effect
@@ -5062,7 +5067,7 @@ tap-forget = Stop tapping with the MIDI pad
 keep-short = Keep take
 keep-playing = Keep what I just played
 keep-empty = Play some notes first. Then keep them here.
-keep-room = Make room for another pattern and scene.
+keep-room = Make room for another pattern and part.
 keep-pickup = First beat about { $ms } ms into the phrase
 keep-first = First beat on the first note
 keep-guess = Use this tempo
@@ -6011,6 +6016,8 @@ dock-name = Clip, Devices and Mixer
 dock-open = Open
 dock-smaller = Under the song
 dock-tracks = Tracks
+# Whose clip it is, and what it is called: Singer · Verse 1
+dock-two = { $of } · { $name }
 dock-whole = Fill the window
 mixer-add-group = Add a group
 mixer-all-channels = All channels
@@ -6020,6 +6027,10 @@ mixer-open-channel = { $name }, open its channel
 mixer-add-effect-to = Add an effect to { $name }
 # A clip of the song, taken along by the mouse or a finger: the bar it comes to, and its beat (5.3)
 hands-bar = Bar { $at }
+hands-clips = { $count ->
+    [one] { $count } clip
+   *[other] { $count } clips
+}
 hands-copy = Copy
 hands-cut = Cut
 hands-double = Duplicate

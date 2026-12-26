@@ -8,15 +8,15 @@ from pathlib import Path
 import numpy as np
 
 import where
-from vocoder import analyse, read_wav
+from vocoder import analyse
 from vocoder.analyse import widen
 
 OUT = where.MADE / 'frames'
 
 
 def one(name):
-    x, rate = read_wav(where.CORPUS / 'wav' / f'{name}.wav')
-    frames, f0 = analyse(x, rate, low=90, high=400)
+    x, rate = where.recording(name)
+    frames, f0 = analyse(x, rate, *where.ME['voice'])
     frames = widen(frames, rate)
     np.savez(OUT / f'{name}.npz', f0=f0.astype('f4'),
              **{k: np.asarray(v, 'f4') for k, v in frames.items()})
@@ -26,7 +26,8 @@ def one(name):
 def stamp():
     """A name for the code the frames come from."""
     code = [where.HERE.parent / 'vocoder' / f for f in ('analyse.py', 'grid.py', 'pitch.py', 'render.py')]
-    return hashlib.sha256(b''.join(p.read_bytes() for p in [*code, Path(__file__)])).hexdigest()
+    who = repr((where.ME['voice'], where.ME['gain'])).encode()
+    return hashlib.sha256(b''.join(p.read_bytes() for p in [*code, Path(__file__)]) + who).hexdigest()
 
 
 if __name__ == '__main__':

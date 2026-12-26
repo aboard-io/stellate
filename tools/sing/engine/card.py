@@ -1,10 +1,11 @@
-"""The singer's card, ui/cards/singer.bin: everything the engine needs of what was learned.
+"""A singer's card, ui/cards/singer.bin: everything the engine needs of what was learned.
 
     python -I tools/sing/engine/card.py [WEIGHTS.pt] [--made FOLDER] [--height 0..1]
+    SINGER=rms python -I tools/sing/engine/card.py ...          the man's: ui/cards/singer-man.bin
 
 One command, run after each training (docs/SINGER.md, "A new voice"). It writes the card in 8 bits, says what the 8
 bits lose, and writes what tests/s88singer.cpp compares the engine with: a few frames of the net's own answers, and
-short pieces of sound, in tests/fixtures/singer. src/stellate88/SingerNet.cpp reads the card.
+short pieces of sound, in tests/fixtures/singer (his in man/). src/stellate88/SingerNet.cpp reads the card.
 """
 import argparse
 import json
@@ -25,16 +26,17 @@ from phones import ALL, BURSTING  # noqa: E402
 from sheet import HOP, NUMBERS  # noqa: E402
 from height import ALIKE, FROM, KEYS, LIKE, STEPS  # noqa: E402
 from phones import VOWELS  # noqa: E402
-from sing import SLT, Singer  # noqa: E402
+from sing import SLT, Singer, lower  # noqa: E402
 from plan import life as astray, plan as plan_of  # noqa: E402
 from plan.__main__ import notes_of, write as write_plan  # noqa: E402
 from plan.plan import BREATH, INHALE  # noqa: E402
 from vocoder import render  # noqa: E402
 from vocoder.grid import GRID, LAG, PULSE  # noqa: E402
 
-CARD = ROOT / 'ui/cards/singer.bin'
-FIXTURES = ROOT / 'tests/fixtures/singer'
-PHRASES = 'row scale leaps slow fast clusters clementine moon'.split()
+MAN = where.ME['kind'] == 'men'
+CARD = ROOT / 'ui/cards' / ('singer-man.bin' if MAN else 'singer.bin')
+FIXTURES = ROOT / 'tests/fixtures/singer' / ('man' if MAN else '')
+PHRASES = 'leaps clusters'.split() if MAN else 'row scale leaps slow fast clusters clementine moon'.split()
 KINDS = 'vowel rest near shut other'.split()
 KERNEL, HIDDEN = 5, 16
 EVERY = 48           # the fixture keeps one frame in so many
@@ -98,7 +100,7 @@ def lengths():
 def exact(name):
     """A phrase's plan with no chance in it."""
     phrase = json.loads((HERE.parent / f'phrases/{name}.json').read_text())
-    return plan_of(notes_of(phrase), phrase.get('vibrato'), life=False)
+    return lower(plan_of(notes_of(phrase), phrase.get('vibrato'), life=False), where.ME['down'])
 
 
 def wall(singer, name, high=True):
@@ -148,7 +150,7 @@ def write(singer, gain):
     out = b'S88SING1' + struct.pack('<16H', 4, len(ALL), NUMBERS, MOVES, MANNERS, WIDTH, len(REACH), KERNEL,
                                     BINS, BANDS, CURVES, HIDDEN, len(KINDS), len(LIKE), len(KEYS), STEPS)
     out += struct.pack(f'<{len(REACH)}H', *REACH)
-    out += struct.pack('<8f', singer.much, singer.slow, gain, LOWEST, HIGHEST, MOST, 0, 0)
+    out += struct.pack('<8f', singer.much, singer.slow, gain, LOWEST, HIGHEST, MOST, MAN, 0)
     for table in (net.sound, net.stress, net.part):
         out += floats(table.weight.detach().numpy())
     out += layer(net.begin)
@@ -206,7 +208,8 @@ def main():
         env, noise = apart(whole[name], eighth)
         print(f'  {name:9s} the 8 bits: harmonics {env:.2f} dB, noise {noise:.2f} dB, '
               f'voicing {np.mean(whole[name]["voiced"] != eighth["voiced"]):.2%}')
-        write_plan(plan, FIXTURES / f'{name}.plan.json')
+        if not MAN:                                         # (his are hers, an octave down)
+            write_plan(plan, FIXTURES / f'{name}.plan.json')
         at = np.arange(3, len(f0), EVERY)
         voiced = ''.join('1' if v else '0' for v in eighth['voiced'])
         tone, _ = render(eighth, f0, parts=True)
@@ -220,7 +223,7 @@ def main():
     text = json.dumps(keep, separators=(',', ':')).replace('],[', '],\n[').replace('},"', '},\n"')
     (FIXTURES / 'frames.json').write_text(text + '\n')
     (FIXTURES / 'tone.bin').write_bytes(sound)
-    size = sum(f.stat().st_size for f in FIXTURES.iterdir())
+    size = sum(f.stat().st_size for f in FIXTURES.iterdir() if f.is_file())
     print(f'{FIXTURES.relative_to(ROOT)}: {size / 1e3:.0f} kB')
 
 

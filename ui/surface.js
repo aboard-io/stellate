@@ -201,6 +201,7 @@ function song(region) {
     box.replaceChildren(...g.arrange(box));
     surface().scrollLeft = g.U.from * g.barWide(box);
     g.holdName(surface());
+    wholeRows(surface());
   };
   const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
   box.addEventListener('scroll', e => {
@@ -217,10 +218,15 @@ const edgeOf = box => way => way !== 'zoom' ? 'both' : g.U.zoom > bars.whole(box
 function work(region, thing) {
   const { tab, card } = Places.meaning(thing.id);
   if (tab === 'lines') return lines(region, thing);
-  const box = pane(region, 'draw'), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
+  const box = pane(region, 'draw'), over = h('div', { class: 'over-draw' }), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
+  region.append(over);
   return body(box, () => {
     // (while it closes, or another takes its place, it is not the one that is chosen)
     if (!shows(thing.id)) return;
+    // (on a phone, whose they are is over them. At a desk the head of the dock says it)
+    const said = !mapped() && dock?.said();
+    over.replaceChildren(...(said ? [said] : []));
+    region.classList.toggle('named', !!said);
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
     if (mapped() || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
@@ -298,7 +304,7 @@ function first(box, thing) {
 
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
-  const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null,
+  const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null, from: g.U.t,
     // (what is done with all of the room is beside its name)
     tools: h('span', { class: 'rtools' }) };
   asked = null;
@@ -326,6 +332,13 @@ function roomBody(box, thing) {
     close() {
       mine.gone = true;
       mine.on?.close?.();
+      if (!own) el.contentWindow?.S88RoomHost?.leave();
+      // (a rack that was only looked at goes from the song again, with its track)
+      if (Doc.lookDone()) {
+        A.U.track = g.U.t = Math.min(mine.from, S().tracks.length - 1);
+        // (nothing of it rings on, for the next thing in its place to show)
+        if (!g.playing()) M.allOff();
+      }
       // (it may be closed before it is all there, and its track is taken already)
       if (!mine.on && mine.before != null) mine.took = { was: mine.before, now: g.U.t };
       giveBack(mine);
@@ -486,9 +499,15 @@ function bar() {
   dock.paint();
   $('h1.where').textContent = g.nice(S().name);
   document.title = msg('surface-page-title', { song: g.nice(S().name) });
-  const host = hostNow(), track = S().tracks[g.U.t], now = host && track ? [host.id, g.U.t, track.name, W.S88L10n.lang()].join('|') : '';
+  const host = hostNow(), track = S().tracks[g.U.t], looked = !!room && Doc.looked();
+  const now = looked ? 'look|' + W.S88L10n.lang() : host && track ? [host.id, g.U.t, track.name, W.S88L10n.lang()].join('|') : '';
   if (!room?.tools || room.tools.dataset.is === now) return;
   room.tools.dataset.is = now;
+  // (a rack is in the song only while it is open, until something in it is changed, or it is used)
+  if (looked) {
+    return void room.tools.replaceChildren(h('button', { type: 'button', class: 'pl-b', 'data-k': 'uselook',
+      title: msg('surface-it-stays-in-the-song'), onclick: () => Doc.keep() }, msg('browse-use')));
+  }
   room.tools.replaceChildren(...(now ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'putstudio',
     title: msg('surface-it-becomes-the-instrument-of-this'), onclick: useRoom }, msg('app-use-on', { name: g.nice(track.name) }))] : []));
 }
@@ -520,8 +539,20 @@ function besides() {
 /** the sizes that a hand gave the browser and the dock, as their grips have them */
 for (const e of ['pointerup', 'keyup']) addEventListener(e, v => {
   const grip = v.target.closest?.('.za-grip');
-  if (grip) setTimeout(() => { if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); }, 80);
+  if (grip) setTimeout(() => { if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); if (grip.grip.region === 'work') wholeRows($('#daw [data-in=main] .surface')); }, 80);
 }, true);
+/** the dock begins where a row of the song ends, so that its edge cuts no track in two: the end that is nearest to where a hand put it */
+function wholeRows(surface) {
+  const grip = /** @type {any} */ ($('.za-grip.tall'))?.grip, bar = $('#daw [data-in=bar]'), head = $('#daw [data-in=dock]');
+  if (!app || !surface || app.shell.effective !== 'stellate/studio:classic' || g.U.shut || !bar || !head || $('.za-grip.tall:active')) return;
+  const type = grip?.type || 1, all = innerHeight - bar.offsetHeight - head.offsetHeight, asked = (keptView.sizes?.work ?? 372) * type, room = all - asked;
+  const top = surface.getBoundingClientRect().top, ends = [...surface.querySelectorAll('.arr .head')].map(e => e.getBoundingClientRect().bottom - top + surface.scrollTop), may = ends.filter(e => all - e <= innerHeight * 0.48);
+  // (a song that ends above it has nothing to cut, and the shells give a part 48 of the window's 100 at most)
+  if (!may.length || ends.at(-1) <= room) return;
+  const end = may.reduce((a, b) => Math.abs(b - room) < Math.abs(a - room) ? b : a), px = Math.round((all - end) / type);
+  if (px < 160 || Math.abs(px - (grip?.px ?? asked / type)) < 1) return;
+  requestAnimationFrame(() => { if (app.shell.effective === 'stellate/studio:classic') app.run('shell.size', { shell: 'stellate/studio:classic', region: 'work', px }); });
+}
 function putSizes() {
   for (const name of ['classic', 'tall']) for (const [region, px] of Object.entries(keptView.sizes || {})) {
     if (region === 'side' || name === 'classic') app.run('shell.size', { shell: 'stellate/studio:' + name, region, px });
@@ -579,7 +610,7 @@ const heldPlace = () => { try { return decodeURIComponent(Where.split(location.h
 const ofLibrary = (way, id) => 'map/' + way + '/' + encodeURIComponent(id);
 /** the address of what is in front. A room is a step of the browser's history, so Back leaves it */
 function address() {
-  if (still || waiting || sought || !ready) return;
+  if (still || waiting || sought || arriving || !ready) return;
   const inside = covered(), now = here(), { place } = now, hash = '#' + Where.join(now);
   // (where one is in it is written when that has come to rest)
   if (heldPlace() === decodeURIComponent(place)) { if (inside) pushed ||= !!history.state?.room; return; }
@@ -639,7 +670,7 @@ const cardAt = () => !finder.shut && finder.chosen?.id || '';
 let arriving = 0;
 addEventListener('popstate', () => {
   clearTimeout(arriving);
-  arriving = setTimeout(() => { arriving = 0; }, 1000);
+  arriving = setTimeout(() => { arriving = 0; address(); }, 1000);
 });
 addEventListener('hashchange', () => {
   clearTimeout(arriving);
@@ -902,11 +933,11 @@ function chaptersOf(q) {
     }).catch(() => {});
   }
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), has = t => words.every(x => t.toLowerCase().includes(x));
-  const one = c => ({ id: 'manual.' + c.name, name: c.title, says: msg('surface-chapter'), icon: 'studyCode', go: () => chapterAt(c.name) });
+  const one = c => ({ id: 'manual.' + c.name, name: c.title, says: msg('surface-chapter'), icon: 'newdoc', go: () => chapterAt(c.name) });
   const all = [...chapters.values()].filter(c => c.md);
   if (!manualFor.list) return all.filter(c => has([c.title, c.about || '', ...c.heads.map(y => y.text)].join(' '))).map(one);
   const heads = manualFor.list.filter(x => x.head && x.head !== x.title).map(x => ({
-    id: 'manual.' + x.name + '#' + x.at, name: x.head, says: x.title, icon: 'studyCode', go: () => chapterAt(x.name, x.at),
+    id: 'manual.' + x.name + '#' + x.at, name: x.head, says: x.title, icon: 'newdoc', go: () => chapterAt(x.name, x.at),
   }));
   return [...all.filter(c => has(c.title)).map(one), ...heads];
 }
@@ -1044,7 +1075,8 @@ function newPlugin() {
 /** the library beside the song, or over it */
 const finderPage = () => ({
   pictures, chapters: chaptersOf, enter,
-  own: q => places(q).map(p => ({ ...p, says: p.of, icon: '', go: () => visit(p.id) })),
+  // (what is of the library or the manual is found on its own shelf)
+  own: q => places(q).filter(p => !B.get(p.id) && !/^manual\b/.test(p.id)).map(p => ({ ...p, says: p.of, icon: '', go: () => visit(p.id) })),
   dirty() { bar(); address(); },
   /** the rooms that the song has, as the list of studios shows them */
   rooms() {

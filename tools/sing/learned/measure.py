@@ -13,11 +13,12 @@ import data
 import where
 from phones import VOWELS
 from sheet import HOP
-from sing import Singer
+from sing import Singer, lower
 from vocoder import render
 from vocoder.measure import distance
 
 HEARD = 53                             # envelope levels that slt's recordings have
+TONE = where.ME['tone']               # Hz
 SHOWN = 'low', 'middle', 'high'
 
 
@@ -64,6 +65,7 @@ def kept_back(singer, sheets, sounds=None):
     move = {(who, gap): [] for who in ('hers', 'net') for gap in (1, 5, 20)}
     hills, steps, bands, turns = {'hers': [], 'net': []}, [], [], []
     for i, one in enumerate(sheets):
+        one = {k: v for k, v in one.items() if v is not None}        # some sentences do not tell the breath's pulse
         count = len(one['env'])
         # her labels already say when each stop burst
         moves = singer.movement.draw(count, np.random.default_rng(i), singer.much)
@@ -138,11 +140,11 @@ def one_person(singer, sheets):
     for v in VOWELS:
         for c in BESIDE:
             phones = singer.timed(syllable(*[c.split()[0], v, c.split()[1]]))
-            frames = singer.frames(phones, np.full(272, 220, 'f4'), moves=np.zeros((272, 6), 'f4'))
+            frames = singer.frames(phones, np.full(272, TONE, 'f4'), moves=np.zeros((272, 6), 'f4'))
             held[v, c] = frames['env'][90:170].mean(0)
     same = [gap(held[v, a], held[v, b]) for v in VOWELS for i, a in enumerate(BESIDE) for b in BESIDE[:i]]
     other = [gap(held[v, c], held[w, c]) for c in BESIDE for i, v in enumerate(VOWELS) for w in VOWELS[:i]]
-    print('one person, on held notes at 220 Hz')
+    print('one person, on held notes at %d Hz' % TONE)
     print('  the same vowel beside other consonants: %.2f dB apart, worst %.2f' % (np.mean(same), np.max(same)))
     print('  two different vowels: %.2f dB apart, nearest %.2f' % (np.mean(other), np.min(other)))
     print('  hills and valleys in held vowels: %.2f dB' % np.mean([relief(e[None]) for e in held.values()]))
@@ -157,11 +159,12 @@ def one_person(singer, sheets):
           (np.mean(speech), np.quantile(speech, .95)))
     phones = singer.timed(syllable('M', 'AA', 'N'))
     tones = {}
-    for hz in (130.8, 165, 196, 220, 261.6, 330, 392, 440, 523.3):
+    for hz in np.array((130.8, 165, 196, 220, 261.6, 330, 392, 440, 523.3)) * TONE / 220:
         tones[hz] = singer.frames(phones, np.full(272, hz, 'f4'), moves=np.zeros((272, 6), 'f4'))['env'][90:170].mean(0)
-    print('  AA over two octaves, against 220 Hz, dB:', {k: round(gap(t, tones[220]), 2) for k, t in tones.items()})
+    print('  AA over two octaves, against that, dB:',
+          {round(float(k)): round(gap(t, tones[TONE]), 2) for k, t in tones.items()})
     long = singer.timed(syllable('M', 'AA', 'N', 3.0))
-    f = singer.frames(long, np.full(712, 220, 'f4'), moves=np.zeros((712, 6), 'f4'))['env'][160:540]
+    f = singer.frames(long, np.full(712, TONE, 'f4'), moves=np.zeros((712, 6), 'f4'))['env'][160:540]
     print('  drift over a 3 s note with the movements off: %.3f dB' % np.abs(f - f[0]).max())
 
 
@@ -173,7 +176,7 @@ SINGERS = {1: 0.37, 5: 0.76, 20: 1.45, 60: 1.86}
 def held_notes(singer):
     out = {g: [] for g in SINGERS}
     for v in VOWELS:
-        plan = dict(phones=syllable('M', v, 'N', 4.0), f0=np.full(912, 260.0))
+        plan = dict(phones=syllable('M', v, 'N', 4.0), f0=np.full(912, 260.0 * TONE / 220))
         env = singer.sing(plan)[0]['env'][100:800, :HEARD]
         for g in SINGERS:
             out[g].append(np.abs(env[g:] - env[:-g]).mean())
@@ -206,7 +209,7 @@ def joins(singer):
     show = lambda x: np.quantile(x, (.5, .98, .998)).round(2)
     print('   her speech ', show(speech))
     for path in sorted((where.HERE.parent / 'phrases').glob('*.plan.json')):
-        frames, _ = singer.sing(json.loads(path.read_text()))
+        frames, _ = singer.sing(lower(json.loads(path.read_text()), where.ME['down']))
         print(f"   {path.name.split('.')[0]:10} ", show(moving(frames['env'], frames['voiced'], 5)))
 
 

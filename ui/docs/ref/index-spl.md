@@ -277,13 +277,17 @@ This index lists every function, library function, command and block word of SPL
 - [carrying](lib-signs.md#carrying), The signs library
 - [ceil](functions.md#ceil), Built-in functions
 - [cell.clear](cmd-pattern.md#cell-clear), Pattern and note commands
+- [cell.clearAll](cmd-pattern.md#cell-clearall), Pattern and note commands
 - [cell.copy](cmd-pattern.md#cell-copy), Pattern and note commands
+- [cell.copyAll](cmd-pattern.md#cell-copyall), Pattern and note commands
 - [cell.copyNotes](cmd-pattern.md#cell-copynotes), Pattern and note commands
 - [cell.editNotes](cmd-pattern.md#cell-editnotes), Pattern and note commands
 - [cell.move](cmd-pattern.md#cell-move), Pattern and note commands
+- [cell.moveAll](cmd-pattern.md#cell-moveall), Pattern and note commands
 - [cell.newNotes](cmd-pattern.md#cell-newnotes), Pattern and note commands
 - [cell.pad](cmd-pattern.md#cell-pad), Pattern and note commands
 - [cell.paste](cmd-pattern.md#cell-paste), Pattern and note commands
+- [cell.pasteAll](cmd-pattern.md#cell-pasteall), Pattern and note commands
 - [cell.repeat](cmd-pattern.md#cell-repeat), Pattern and note commands
 - [cell.set](cmd-pattern.md#cell-set), Pattern and note commands
 - [cell.split](cmd-pattern.md#cell-split), Pattern and note commands
@@ -732,6 +736,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.tool](cmd-design.md#design-tool), Design commands
 - [design.unwire](cmd-design.md#design-unwire), Design commands
 - [design.use](cmd-design.md#design-use), Design commands
+- [design.whole](cmd-design.md#design-whole), Design commands
 - [design.wire](cmd-design.md#design-wire), Design commands
 - [detector](lib-west200-generators.md#detector), The west200-generators library
 - [detector208](lib-west200-generators.md#detector208), The west200-generators library

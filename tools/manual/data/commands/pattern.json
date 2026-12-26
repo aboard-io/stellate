@@ -34,6 +34,18 @@
     "cell.set"
    ]
   },
+  "cell.clearAll": {
+   "about": "Takes several clips off the song together. Their tracks rest there, and the notes are kept.",
+   "args": {
+    "list": "The clips, each as its track, from 0, and a bar that it plays in, from 0: `[[0,4],[1,8]]`."
+   },
+   "changes": "the patterns of the tracks, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own",
+   "example": "cell.clearAll list=[[5,0]]",
+   "see": [
+    "cell.clear",
+    "cell.moveAll"
+   ]
+  },
   "cell.copy": {
    "about": "Keeps a clip, so that `cell.paste` can put it somewhere else.",
    "args": {
@@ -43,6 +55,18 @@
    "example": "cell.copy t=5 at=0",
    "see": [
     "cell.paste"
+   ]
+  },
+  "cell.copyAll": {
+   "about": "Keeps several clips, so that `cell.pasteAll` can put them down together. The first of them is the one whose track `cell.pasteAll` names.",
+   "args": {
+    "list": "The clips, each as its track, from 0, and a bar that it plays in, from 0: `[[0,4],[1,8]]`."
+   },
+   "changes": "nothing in the song",
+   "example": "cell.copyAll list=[[5,0]]",
+   "see": [
+    "cell.pasteAll",
+    "cell.copy"
    ]
   },
   "cell.copyNotes": {
@@ -89,6 +113,21 @@
     "cell.set"
    ]
   },
+  "cell.moveAll": {
+   "about": "Moves several clips together. If one of them cannot go there, none of them moves.",
+   "args": {
+    "list": "The clips, each as its track, from 0, and a bar that it plays in, from 0: `[[0,4],[1,8]]`.",
+    "by": "How many bars later. A negative number is earlier, and a part of a bar is allowed.",
+    "down": "How many tracks down. A negative number is up. Without it, each clip stays on its track.",
+    "copy": "`true` leaves the first clips where they are."
+   },
+   "changes": "the patterns of the tracks, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own",
+   "example": "cell.moveAll list=[[5,0]] by=1",
+   "see": [
+    "cell.move",
+    "cell.clearAll"
+   ]
+  },
   "cell.newNotes": {
    "about": "Adds an empty pattern to a track, puts it in a section and opens it in the note editor. The pattern is as long as the section, up to 64 steps, and repeats if the section is longer.",
    "args": {
@@ -129,6 +168,20 @@
    "see": [
     "cell.copy",
     "cell.move"
+   ]
+  },
+  "cell.pasteAll": {
+   "about": "Puts down the clips that `cell.copyAll` kept, as they stood.",
+   "args": {
+    "t": "The track that the first of them goes on, from 0.",
+    "at": "The bar where the earliest of them starts, from 0."
+   },
+   "needs": "clips that `cell.copyAll` kept",
+   "changes": "the patterns of the tracks, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own",
+   "example": "cell.pasteAll t=5 at=4",
+   "see": [
+    "cell.copyAll",
+    "cell.paste"
    ]
   },
   "cell.repeat": {

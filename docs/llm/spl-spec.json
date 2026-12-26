@@ -2919,9 +2919,17 @@
     "cell.clear": [
       "value"
     ],
+    "cell.clearAll": [
+      "list",
+      "value"
+    ],
     "cell.copy": [
       "t",
       "at",
+      "value"
+    ],
+    "cell.copyAll": [
+      "list",
       "value"
     ],
     "cell.copyNotes": [
@@ -2943,6 +2951,13 @@
       "copy",
       "value"
     ],
+    "cell.moveAll": [
+      "list",
+      "by",
+      "down",
+      "copy",
+      "value"
+    ],
     "cell.newNotes": [
       "alone",
       "k",
@@ -2959,6 +2974,11 @@
       "value"
     ],
     "cell.paste": [
+      "value"
+    ],
+    "cell.pasteAll": [
+      "t",
+      "at",
       "value"
     ],
     "cell.repeat": [
@@ -4324,6 +4344,11 @@
     "design.use": [
       "value"
     ],
+    "design.whole": [
+      "id",
+      "fx",
+      "value"
+    ],
     "design.wire": [
       "from",
       "out",
@@ -4331,6 +4356,7 @@
       "in",
       "add",
       "cord",
+      "normal",
       "value"
     ],
     "disk.delete": [
@@ -7332,6 +7358,10 @@
       "seed",
       "value"
     ],
+    "rack.apart": [
+      "name",
+      "value"
+    ],
     "rack.aux": [
       "k",
       "to",
@@ -7351,6 +7381,12 @@
     ],
     "rack.effect": [
       "t",
+      "value"
+    ],
+    "rack.face": [
+      "name",
+      "set",
+      "quick",
       "value"
     ],
     "rack.flat": [],
@@ -7401,6 +7437,11 @@
     ],
     "rack.patch": [
       "entry",
+      "value"
+    ],
+    "rack.program": [
+      "name",
+      "id",
       "value"
     ],
     "rack.remove": [
@@ -8651,12 +8692,27 @@
     "table.use": [
       "value"
     ],
+    "tabletop.learn": [
+      "track",
+      "bar",
+      "t",
+      "value"
+    ],
     "tabletop.off": [
+      "t",
+      "value"
+    ],
+    "tabletop.pattern": [
+      "name",
       "t",
       "value"
     ],
     "tabletop.print": [
       "slot",
+      "t",
+      "value"
+    ],
+    "tabletop.printAll": [
       "t",
       "value"
     ],

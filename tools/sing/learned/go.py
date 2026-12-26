@@ -1,8 +1,9 @@
 """The learned voice from the recordings to the songs, in one command:
 
     ~/dev/stellate-voxml/build/vox-venv/bin/python -I tools/sing/learned/go.py
+    ... go.py bdl                                     another speaker (where.PEOPLE): bdl and rms are men
 
-About 70 minutes on this Mac's GPU. Or name the steps to take, in order: go.py sing measure tests
+About 70 minutes on this Mac's GPU. Or name the steps to take, in order: go.py [bdl] sing measure tests
 
     prepare   recordings to frames (needed again when vocoder/analyse.py changes)
     labels    where each sound is
@@ -12,7 +13,7 @@ About 70 minutes on this Mac's GPU. Or name the steps to take, in order: go.py s
     measure   against the kept-back sentences, and whether it is one person
     tests     tools/sing/tests on each phrase
 
-The recordings are CMU Arctic's slt, free for any use with its notice (the corpus's COPYING), which must go
+The recordings are CMU Arctic's slt, bdl and rms, free for any use with its notice (the corpus's COPYING), which must go
 wherever the weights go.
 """
 import json
@@ -22,6 +23,11 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+if len(sys.argv) > 1 and sys.argv[1] in ('slt', 'bdl', 'rms'):
+    os.environ['SINGER'] = sys.argv.pop(1)
+sys.path.insert(0, str(HERE))
+import where  # noqa: E402
+
 STEPS = {'prepare': ['prepare'], 'labels': ['labels'], 'first': ['train', 'first'], 'second': ['train', 'second'],
          'sing': ['sing'], 'measure': ['measure']}
 # -I keeps Python from looking beside the script it runs, so tell it where
@@ -41,7 +47,7 @@ def by_note(plan):
 
 
 def tests():
-    sung, failed = HERE.parents[2] / 'build' / 'sing' / 'learned' / 'sung', []
+    sung, failed = where.MADE / 'sung', []
     for plan in sorted(sung.glob('*.plan.json')):               # as it was sung, phrased
         name = plan.name.replace('.plan.json', '')
         notes = sung / f'{name}.notes.json'

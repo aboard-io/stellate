@@ -203,7 +203,7 @@ A.maxTracks = () => M.MAX_TRACKS || 16;
 A.addTrack = (o, how) => {
   const s = M.song; if (s.tracks.length >= A.maxTracks()) return Host.say(A.maxTracks() + ' tracks is the most');
   const ops = E.addTrack(s, o).map(x => (how?.apart && x.op === 'set' && x.path[2] === 'pats' ? O.set(x.path, x.value.slice(0, -1).concat(-1)) : x));
-  if (Doc.dispatch(ops, { label: how?.label || 'ADD TRACK' })) { A.selectTrack(M.song.tracks.length - 1); Host.say('Added ' + A.tr().name); }
+  if (Doc.dispatch(ops, { label: how?.label || 'ADD TRACK' })) { A.selectTrack(M.song.tracks.length - 1); if (!Doc.looked()) Host.say('Added ' + A.tr().name); }
 };
 A.dupTrack = i => { if (Doc.dispatch(E.duplicateTrack(M.song, i), { label: 'DUPLICATE TRACK' })) { A.selectTrack(i + 1); Host.say('Duplicated ' + M.song.tracks[i].name); } else Host.say(A.maxTracks() + ' tracks is the most'); };
 A.removeTrack = i => { const name = M.song.tracks[i] && M.song.tracks[i].name; if (Doc.dispatch(E.removeTrack(M.song, i), { label: 'REMOVE TRACK' })) { A.selectTrack(Math.min(i, M.song.tracks.length - 1)); Host.say('Removed ' + name); } else Host.say('A song keeps at least one track'); };

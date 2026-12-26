@@ -200,6 +200,7 @@ struct Engine::Voice {
     bool pedalWaiting = false, laneCaught = false;
     uint64_t graceAt = 0; // a sung MONO note let go: released at this sample unless a next note joins it legato
     bool accent = false, slid = false, struck = true; // (slid, struck, played: Kinds.h, Ctl)
+    uint32_t circuit = 0; // (Kinds.h, Ctl)
     bool muted = false; // written con sord. (Engine::NOTE_MUTED)
     uint32_t played = 0;
     float accAmt = 0;  // the accent's sweep, built up by accents in a row

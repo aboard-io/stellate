@@ -5,8 +5,10 @@
 .tcard .tfar { display: flex; align-items: center; gap: 10px; min-height: 20px; color: #555a60; font-size: 13px } .tcard .tfar div { flex: 1; height: 6px; border-radius: 3px; background: #dfe4e4; overflow: hidden } .tcard .tfar i { display: block; height: 100%; background: #2c8a57; transition: width .15s }
 .tcard footer { display: flex; gap: 8px; padding: 0 16px 14px } .tcard footer .sp { flex: 1 } .pl.tcard .go { background: #1c1e21; color: #fff; box-shadow: none } .tcard.shut .tbody, .tcard.shut footer { display: none } .tcard.shut header { border: 0 }
 .tring { position: fixed; z-index: 39; pointer-events: none; border: 3px solid #e2401b; border-radius: 12px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), inset 0 0 0 2px rgba(255, 255, 255, .7) } .tring[hidden] { display: none }
-@media (prefers-reduced-motion: no-preference) { .tring { animation: tring 1.4s ease-in-out infinite alternate } @keyframes tring { to { opacity: .45 } } }
+@media (prefers-reduced-motion: no-preference) { .tcard.goes { transition: left .2s, top .2s } .tring { animation: tring 1.4s ease-in-out infinite alternate } @keyframes tring { to { opacity: .45 } } }
 @media (max-width: 699px) { .tcard { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px } .tcard .tbody { max-height: 26vh; padding: 10px 14px } .tcard footer { padding: 0 14px 10px } }
+/* the card lies over the foot of a phone's page: what is last there can be scrolled up over it, and the browser ends above it */
+@media (max-width: 699px) { body:has(.tcard:not(.shut)) :is(.grid-lay.phone, .body.stack, .mxall.lines) { padding-bottom: calc(26vh + 142px) } body:has(.tcard:not(.shut)) .za-in > .finder { bottom: calc(26vh + 124px) } }
 .tcard.tour-offer footer { flex-direction: column; gap: 4px }
 .tcard.tour-offer .tbody .pl-b { width: 100% }
 .tcard.tour-offer [data-k=tdismiss] { font-size: 13px; box-shadow: none; color: #49535a; background: transparent; white-space: normal }

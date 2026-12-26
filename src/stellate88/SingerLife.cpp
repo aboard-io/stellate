@@ -74,16 +74,17 @@ void Life::climbs(const Card& c, const float* env, int sound, Frame& f) {
     if (!opened) { shares.fill(now); opened = true; }
     std::copy(shares.begin() + 1, shares.end(), shares.begin());
     shares.back() = now;
-    const double up = std::max(0.0, std::min(STEPS - 1.0, 6 * s88m::log2(double(f.hz / c.high.from))));
+    const int steps = c.high.steps;
+    const double up = std::max(0.0, std::min(steps - 1.0, 6 * s88m::log2(double(f.hz / c.high.from))));
     if (up <= 0 || c.high.much <= 0) return;
-    const int k = std::min(int(up), STEPS - 2);
+    const int k = std::min(int(up), steps - 2);
     const float w = float(up - k);
     for (int s = 0; s < KEYS; ++s) {
         float share = 0;
         for (int i = 0; i < WIDE; ++i) share += ruler().blur[size_t(i)] * shares[size_t(i)][size_t(s)];
         if (share < 1e-5f) continue;
         share *= c.high.much;
-        const float* low = &c.high.table[size_t((s * STEPS + k) * BINS)];
+        const float* low = &c.high.table[size_t((s * steps + k) * BINS)];
         for (int i = 0; i < BINS; ++i) f.env[i] += share * (low[i] + w * (low[BINS + i] - low[i]));
     }
 }

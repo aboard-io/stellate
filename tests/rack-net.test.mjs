@@ -21,8 +21,9 @@ test('every model makes a module whose knobs start where the unit does', async (
   const x = await make('let o = oscillator(r, "OSCILLATOR", 1)\ncords([[o.saw, v.in1]])');
   for (const u of Units.all()) { if (u.name === 'rack' || u.name.startsWith('fx:')) continue; // (effects: rack-fx.test.mjs)
     const g = clone(x.graph); assert.equal(Net.add(g, { unit: u.name, mod: 'M', id: 'm', x: 0, y: 0 }), '', u.name);
-    const e = R.entry(g, 'T'); assert(!e.error, u.name + ' ' + e.error); const n = Net.netOf(e); assert(n, u.name); assert.equal(n.slots.length, 2);
-    for (const i of u.in) assert.equal(n.slots[1].set[i.name], +i.def.toPrecision(7), u.name + ' ' + i.name); }
+    const e0 = R.entry(clone(g), 'T'); assert.equal(Net.netOf(e0).slots.length, 1, 'not patched, it is no part of the sound'); const out = g.nodes.find(q => q.mod === 'M' && q.type === 'MODEL OUT'), into = g.wires.find(w => w.from.startsWith('oscillator.') && w.to.startsWith('vca.')); if (!out) continue; into.from = out.id; into.out = 'out';
+    const e = R.entry(g, 'T'); assert(!e.error, u.name + ' ' + e.error); const n = Net.netOf(e); assert(n, u.name); assert.equal(n.slots.length, 2); const m = n.slots.find(q => q.unit === u.name);
+    for (const i of u.in) assert.equal(m.set[i.name], +i.def.toPrecision(7), u.name + ' ' + i.name); }
 });
 const model = (g, unit, mod, id = mod.toLowerCase().replace(/\W/g, '')) => { assert.equal(Net.add(g, { unit, mod, id, x: 0, y: 0 }), ''); return id; };
 const cord = (g, from, to) => R.wire(g, MC.NODES, { from, out: 0, to, in: 0 });
@@ -50,7 +51,7 @@ test('the song keeps its rack: the engine is given the patch, and what comes bac
 });
 test('corners of a rack with models: a knob and a joint are each corner\'s own', async () => {
   const x = await make('let o = oscillator(r, "OSCILLATOR", 1)\ncords([[o.saw, v.in1]])'), g = clone(x.graph), C8 = window.S88RackCube, h = model(g, 'hammer', 'HAMMER'), s = model(g, 'string', 'STRING'), into = g.wires.find(w => w.from.startsWith('oscillator.') && w.to.startsWith('vca.')); into.from = s + '.o_bridge'; into.out = 'out';
-  cord(g, h + '.k_head', s + '.j_contact'); C8.start(g); const c = C8.view(g, 1); R.param(c, MC.NODES, { id: s + '.i_tune', name: 'v', value: 12 }); const { net } = compiled(C8.put(g, c, 1)); assert.equal(net.cube.length, 8); assert.equal(net.cube[1].slots[2].set.tune, 12); assert.equal(net.cube[0].slots[2].set.tune, 0);
+  cord(g, h + '.k_head', s + '.j_contact'); C8.start(g); const c = C8.view(g, 1); R.param(c, MC.NODES, { id: s + '.i_tune', name: 'v', value: 12 }); const { net } = compiled(C8.put(g, c, 1)); assert.equal(net.cube.length, 8); assert.equal(net.cube[1].slots.find(q => q.unit === 'string').set.tune, 12); assert.equal(net.cube[0].slots.find(q => q.unit === 'string').set.tune, 0);
   await mount(x); const e = await engine(M.song), ok = e.call('net.check', JSON.stringify(net)); assert.equal(ok.ok, true, ok.why);
   const e2 = R.editOps(M.song, R.rackAt(M.song, 1), C8.put(g, c, 1)); assert.equal(e2.error, ''); Doc.dispatch(e2.ops, { label: 'E' }); const q = clone(M.song); q.tracks[1].patch.ops[0].pos = 0; const a = pitchOf((await heard(q)).subarray(4800)); q.tracks[1].patch.ops[0].pos = 127; const b = pitchOf((await heard(q)).subarray(4800)); assert(Math.abs(a.hz - 220) < 6 && Math.abs(b.hz - 440) < 12, a.hz + ' ' + b.hz);
 });

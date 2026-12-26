@@ -137,6 +137,7 @@ struct Ctl {
     // the note as a machine of its own hears it (Unit.h's NoteOn): the voice's place on its track; whether it is accented;
     // whether it slid here; and a count that goes up with each note a kept voice plays, STRUCK if that one starts afresh
     int voice = 0; bool accent = false, slid = false, struck = true; uint32_t played = 0;
+    uint32_t circuit = 0; // how a rack's parts are off true in this note: the same number whether an operator plays it or a patch (UnitRack.cpp)
     // its unison (57.2): the copies of the model wanted (a model that takes none plays one) and each one's pitch over hz;
     // phase, where a copy's cycle starts at the note (0 the first's; a model with a phase starts there)
     int nu = 1;

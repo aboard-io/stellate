@@ -2710,6 +2710,15 @@
     "text": "Adding and removing modules"
    },
    {
+    "id": "whole-instruments",
+    "text": "Whole instruments"
+   },
+   {
+    "id": "taking-an-instrument-apart",
+    "text": "Taking an instrument apart",
+    "sub": 1
+   },
+   {
     "id": "sending-parts-of-a-rack-to-the-mixer",
     "text": "Sending parts of a rack to the mixer"
    },
@@ -14280,7 +14289,7 @@
   "group": "Commands",
   "number": "7.109",
   "path": "ref/cmd-design",
-  "cells": 50,
+  "cells": 51,
   "heads": [
    {
     "id": "design-add",
@@ -14489,6 +14498,10 @@
    {
     "id": "design-use",
     "text": "design.use"
+   },
+   {
+    "id": "design-whole",
+    "text": "design.whole"
    },
    {
     "id": "design-wire",
@@ -18216,15 +18229,23 @@
   "group": "Commands",
   "number": "7.127",
   "path": "ref/cmd-pattern",
-  "cells": 60,
+  "cells": 64,
   "heads": [
    {
     "id": "cell-clear",
     "text": "cell.clear"
    },
    {
+    "id": "cell-clearall",
+    "text": "cell.clearAll"
+   },
+   {
     "id": "cell-copy",
     "text": "cell.copy"
+   },
+   {
+    "id": "cell-copyall",
+    "text": "cell.copyAll"
    },
    {
     "id": "cell-copynotes",
@@ -18239,6 +18260,10 @@
     "text": "cell.move"
    },
    {
+    "id": "cell-moveall",
+    "text": "cell.moveAll"
+   },
+   {
     "id": "cell-newnotes",
     "text": "cell.newNotes"
    },
@@ -18249,6 +18274,10 @@
    {
     "id": "cell-paste",
     "text": "cell.paste"
+   },
+   {
+    "id": "cell-pasteall",
+    "text": "cell.pasteAll"
    },
    {
     "id": "cell-repeat",
