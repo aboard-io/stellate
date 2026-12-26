@@ -23,6 +23,15 @@ function child(f, h, i) {
 }
 
 const roofs = new WeakMap();
+/** How high a heading's band is, from the room that the layout left for it. As soon as a thing can be opened (at 11 of room)
+ * its heading has 18, or what is in it would lie over its name; on the way there it grows evenly
+ * @param {number} room @param {number} high how high the thing is @param {number} unit */
+function bandOf(room, high, unit) {
+  const [from, opens, least] = [8 * unit, 11 * unit, 18 * unit];
+  if (room <= from || room >= least) return room;
+  const grown = from + (room - from) * (least - from) / (opens - from);
+  return Math.max(room, Math.min(grown, least, 0.4 * high));
+}
 /** @param {Tree} h @param {number} i */
 function roof(h, i) {
   let cache = roofs.get(h);
@@ -80,7 +89,7 @@ function inner(h, i, s, depth, unit, owner) {
   const share = join ? 0 : roof(h, i);
   // One line at 1.5 times the largest heading for this level.
   const cap = [0, 21, 17, 14, 12][Math.min(4, depth)] * 1.5 * unit;
-  const band = Math.min(share * s.h, cap);
+  const band = Math.min(bandOf(share * s.h, s.h, unit), cap);
   const height = share > 0 && share < 1 ? (s.h - band) / (1 - share) : s.h;
   const [left, right, foot] = reach(h, i);
   // (half the widest gap round the frame, and as much again as will do for its line and the focus)

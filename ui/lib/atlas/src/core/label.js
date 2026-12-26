@@ -73,8 +73,7 @@ function suffix(type, text, size, room, weight, last) {
   return lo < letters.length ? tail : '';
 }
 
-/** Lines of a name. Prefer word breaks. Split a long word only if it cannot fit on its own line. Only the final line may
- * need an ellipsis. @param {Type} type @param {string} name @param {number} size @param {number} room
+/** Lines of a name, broken between its words and at its other joints. Only the final line may need an ellipsis. @param {Type} type @param {string} name @param {number} size @param {number} room
  * @param {number} rows @param {number} weight @returns {string[]} */
 function wrap(type, name, size, room, rows, weight) {
   const over = (/** @type {string} */ t) => type.wide(t, weight) * size > room;
@@ -90,19 +89,13 @@ function wrap(type, name, size, room, rows, weight) {
     }
     let { end, joint } = breakAt(rest, over);
     if (!end) return [];
-    // A word is never broken without a hyphen, nor into scraps. Where words have no space between them there is none to break.
-    const word = !joint && Words.plain(rest.slice(0, end + 1)) && /^\p{L}+(?=\s|$)/u.exec(rest)?.[0];
+    // A word is never broken: it is cut, and who asked may try a smaller size. Where words have no space between them there
+    // is none to break.
+    const word = !joint && Words.plain(rest.slice(0, end + 1)) && /^[\p{L}\p{M}'’]+[,;:.!?)]*(?=\s|$)/u.exec(rest)?.[0];
     if (word && word.length > end) {
-      let at = Math.min(end, word.length - 3);
-      while (at > 3 && over(word.slice(0, at) + '-')) at--;
-      if (at < 4) {
-        const last = cut(type, rest, size, room, weight);
-        if (last) lines.push(last);
-        break;
-      }
-      lines.push(word.slice(0, at) + '-');
-      rest = rest.slice(at);
-      continue;
+      const last = cut(type, rest, size, room, weight);
+      if (last) lines.push(last);
+      break;
     }
     // Avoid leaving the last letter of a single word on a line alone.
     if (!joint && end > 2 && rest.length === end + 1) {

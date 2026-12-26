@@ -4,7 +4,7 @@
 // any of them is a rectangle, and there is never a hole. It is reckoned from sizes alone, not from what is in the window,
 // so a pan changes nothing. No page in it. MIT
 import * as A from '../../math.js';
-import { STEPS, cut, label, moreText, padOf, sizeTo, stepUnder } from './label.js';
+import { STEPS, cut, label, moreText, padOf, sizeTo, stepBelow, stepUnder } from './label.js';
 
 /** @typedef {import('./label.js').Type} Type */
 /** @typedef {import('./label.js').Sized} Sized */
@@ -104,16 +104,21 @@ function middle(box, sum) {
   }
   return mid;
 }
+/** nothing of it was cut @param {string[] | null} lines */
+const isWhole = lines => !!lines && !lines[lines.length - 1].endsWith('…');
 /** The name of one thing in its box. null: it has no room for one
  * @param {Type} type @param {Sized} sized @param {{ name: string, holds: boolean, mark: boolean, sign: string }} n
  * @param {{ w: number, h: number }} box @returns {Label | null} */
 function nameIn(type, sized, n, box) {
   const U = type.unit, { w, h } = box, weight = n.holds ? 600 : 500, rows = n.holds ? 2 : 3;
   let sign = n.sign, beside = sign ? 1.5 * sized.step * U : 0, step = sized.step;
-  let lines = label(type, n.name, step, { w: w - beside, h }, rows, weight);
-  if (!lines && step > 11) {
-    step = 11;
-    lines = label(type, n.name, step, { w: w - beside, h }, rows, weight);
+  const at = (/** @type {number} */ q) => label(type, n.name, q, { w: w - beside, h }, rows, weight);
+  let lines = at(step);
+  // (smaller before a word of it is cut)
+  for (let q = step; q > 11 && !isWhole(lines);) {
+    q = stepBelow(q);
+    const less = at(q);
+    if (isWhole(less) || q === 11 && !lines) { step = q; lines = less; }
   }
   if (sign && (!lines || lines[0] !== n.name)) {
     const plain = label(type, n.name, step, box, 2, weight);

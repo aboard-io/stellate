@@ -15,7 +15,7 @@ function headOf(s, n, U) {
   const bar = n.has ? Math.min(31.5 * U, roof - n.gap / 2 + inGap / 2)
     : Math.min(31.5 * U, Math.max(roof, Math.min(26 * U, 0.12 * s.h)));
   const step = Math.min(stepUnder(n.has ? roof / 1.5 : bar * 0.8, U), 21);
-  return { roof, bar, step, tiny: n.depth > 0 && roof < 11 * U };
+  return { roof, bar, step, tiny: n.depth > 0 && roof < (n.has && n.band ? 17.9 : 11) * U };
 }
 
 /** Where a heading stands. y, h: its row. x, end: where its words may be. size: of its words. stuck: it is held at the edge.

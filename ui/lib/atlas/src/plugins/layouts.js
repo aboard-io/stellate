@@ -29,14 +29,18 @@ function strips(weights, box) {
   const order = g.map((_, i) => i).sort((a, b) => classOf(g[b]) - classOf(g[a]) || a - b), w = order.map(i => g[i]);
   /** @type {Rect[]} */ const out = new Array(n);
   let done = 0, left = { x: box.x, y: box.y, w: box.w, h: box.h }, rest = w.reduce((a, b) => a + b, 0);
-  // (a strip is laid along the shorter side of the ground that is left, as many things in it as keep them squarest)
+  // (a strip is laid along the shorter side of the ground that is left, as many things in it as keep them squarest.
+  // A tall box is as bad as one that is wider by a fifth: names run across, and in a tall one a word has no room)
   while (done < n) {
     const down = left.w >= left.h, len = down ? left.h : left.w, k = left.w * left.h / rest;
     const bad = (/** @type {number} */ j) => {
       let a = 0, s = 0;
       for (let q = done; q < j; ++q) a += w[q] * k;
       const t = a / len;
-      for (let q = done; q < j; ++q) { const l = w[q] * k / t; s += Math.max(l / t, t / l); }
+      for (let q = done; q < j; ++q) {
+        const l = w[q] * k / t, high = down ? l / t : t / l;
+        s += high > 1 ? 1.2 * high : 1 / high;
+      }
       return s / (j - done);
     };
     let j = done + 1, was = bad(j);
