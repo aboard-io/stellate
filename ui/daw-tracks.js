@@ -269,8 +269,9 @@ function loopBar(wide, ppb) {
       const x = clamp(barAt(e, strip), 0, bars), least = Math.floor(Math.min(x0, x));
       if (!moved && Math.abs(x - x0) * ppb < 4) return;
       moved = true;
-      if (end === 'from') now = { from: Math.min(Math.round(x), r0.to - 1), to: r0.to };
-      else if (end === 'to') now = { from: r0.from, to: Math.max(Math.round(x), r0.from + 1) };
+      // (an end goes as far as the hand does, wherever on it the hand is)
+      if (end === 'from') now = { from: clamp(Math.round(r0.from + x - x0), 0, r0.to - 1), to: r0.to };
+      else if (end === 'to') now = { from: r0.from, to: clamp(Math.round(r0.to + x - x0), r0.from + 1, bars) };
       else if (mine) { const from = clamp(Math.round(r0.from + x - x0), 0, bars - long); now = { from, to: from + long }; }
       else now = { from: least, to: Math.max(least + 1, Math.ceil(Math.max(x0, x) - 0.1)) };
       bar.classList.add('on');
