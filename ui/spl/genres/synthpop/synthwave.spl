@@ -16,6 +16,7 @@ let genre = {
     rolls: 10, slides: 30, room: 10, layers: 25, stops: none, octaves: 10, claps: none,
     touch: none, echo: 25, wear: 20,
   },
+  returns: {lead: "divisions", bass: "climbs", chords: "higher", counter: "thirds", harmony: ["relative", "descends"], turn: true},
   drums: {
     kick: [0, 8],
     clap: [],

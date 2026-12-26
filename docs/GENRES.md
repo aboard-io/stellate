@@ -221,7 +221,7 @@ The first word is for the first time a part comes back, the second for the next 
 
 A part has come back when most of its notes, or of its rhythm, are those of an earlier stretch of eight bars, whatever the section is called. A section of sixteen bars is two stretches, so a loop changes after eight. An introduction, a break, a solo and an ending are left alone.
 
-Nothing here is thrown by dice. Each word is a rule (`ui/generators/returns.js`), and the same song comes out the same. The notes stay in the key and inside the instrument. `harmony` and `turn` do nothing in a genre on one chord. Leave `returns` out where the music repeats on purpose: a gong cycle, a bell pattern, a drone.
+Nothing here is thrown by dice. Each word is a rule (`ui/generators/returns.js`), and the same song comes out the same. The notes stay in the key and inside the instrument. `harmony` and `turn` do nothing in a genre on one chord. Leave `returns` out where the music repeats on purpose: a gong cycle, a bell pattern, a drone. A genre made `from` another does not take its `returns`: they have not been heard there.
 
 ### Inside the instrument
 

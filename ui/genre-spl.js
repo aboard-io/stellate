@@ -258,7 +258,7 @@ for (const [k, words, about] of [['repeats', Played.REPEATS, 'What changes when 
 // what a part does when it comes back (generators/returns.js): one word for the first time, the next for the second
 const Returns = root.S88Returns || require('./generators/returns.js'), AS_WAS = 'plain';
 const comeBack = words => v => { const l = [].concat(v); return l.length < 1 || l.length > 4 ? 'needs 1 to 4 words, one for each time' : l.map(w => w === AS_WAS ? '' : word(words)(w)).find(Boolean) || ''; };
-const returning = (who, words, about) => F('returns.' + who, comeBack(words), r => r.returns?.[who]?.map(w => w || AS_WAS), (r, v) => { (r.returns ||= {})[who] = [].concat(v).map(w => (w === AS_WAS ? '' : w.toLowerCase())); }, about, { ...words, [AS_WAS]: 'As it was' });
+const returning = (who, words, about) => F('returns.' + who, comeBack(words), r => { const l = r.returns?.[who]?.map(w => w || AS_WAS); return l?.length === 1 ? l[0] : l; }, (r, v) => { (r.returns ||= {})[who] = [].concat(v).map(w => (w === AS_WAS ? '' : w.toLowerCase())); }, about, { ...words, [AS_WAS]: 'As it was' });
 for (const who of ['lead', 'bass', 'chords', 'drums']) returning(who, Returns.WAYS[who], 'What it does when it comes back: a word for the first time, another for the second');
 returning('harmony', Returns.WAYS.harmony, 'Other chords where the same ones come back. Not over a drone');
 F('returns.turn', flag, r => r.returns?.turn, (r, v) => { if (v) (r.returns ||= {}).turn = true; }, 'The bar before a part comes back leads there, by the chord a fifth above');
@@ -390,7 +390,7 @@ const shelved = (o, b) => { const id = b.theory?.scale; if (id) for (const k of 
 /** what b says that a does not: over(a, differ(a, b)) is b */
 const differ = (a, b) => { const o = {}; a = copy(a); b = copy(b); for (const g in MAKERS) { const w = WRITTEN[g]; if (!same(a[g]?.style, b[g]?.style)) delete a[g]; if (w && b[g]) { if (a[w]) delete a[w].line; if (b[w]) delete b[w].line; } else if (w && b[w]?.line) delete a[g]; } for (const f of FIELDS) { const x = get(a, f.path), y = get(b, f.path); if (!same(x, y)) set(o, f.path, y === undefined ? null : copy(y)); } for (const g in MAKERS) if (b[g] && o[g] && Object.values(o[g]).includes(null)) o[g] = copy(b[g]);
   const id = o.theory?.scale; if (id) for (const k of ['scale', 'tune_scale']) if (b[k] === scaleNamed(id, k)) delete o[k]; else o[k] = copy(b[k]); return o; };
-const OWN = ['name', 'from', 'blend', 'about', 'tags', 'score', 'console', 'theory', ...Object.keys(EXTRAS)];   // (a child does not take these from its parent: who else is in the room, and which cycle of the theory shelf it keeps, is its own business)
+const OWN = ['name', 'from', 'blend', 'about', 'tags', 'score', 'console', 'theory', 'returns', ...Object.keys(EXTRAS)];   // (a child does not take these from its parent: who else is in the room, what they do the second time, and which cycle of the theory shelf it keeps, is its own business)
 /** a map with everything its parent and its blends give it. of(name) is another genre's whole map */
 function resolve(m, of) {
   const from = typeof m.from === 'string' && m.from ? m.from.toUpperCase() : '', P = from && from !== String(m.name || '').toUpperCase() ? of(from) : null;
