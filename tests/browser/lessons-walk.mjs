@@ -131,7 +131,7 @@ function beginner() {
   };
 
   // ---- what several lessons ask for
-  const tempo = n => async () => { await bar('tempo-menu', 'Tempo…'); await choose('Type a tempo'); assert.ok(says.includes(String(n))); await page.keyboard.type(String(n)); await press('Save', page.locator('.pl-pop').getByRole('button', { name: 'Save' })); };
+  const tempo = n => async () => { await bar('tempo-menu', 'Tempo…'); await go(page.locator('.tempos .rg output').first()); assert.ok(says.includes(String(n))); await page.keyboard.type(String(n)); await page.keyboard.press('Enter'); await page.keyboard.press('Escape'); };
   const sound = (name, on, find = name) => async () => {
     if (PHONE) { await go(k('instrument.menu')); assert.match(says, /Replace/); await go(page.locator('.pl-pop').getByText('Replace instrument…', { exact: true })); await go(page.locator('.finder input:visible').first()); }
     else await press('Replace', page.locator('.draw [data-k=sound]'));
