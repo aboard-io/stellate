@@ -50,6 +50,7 @@ struct Syllable {
     float midi = 60, level = 1;
     Under under {};                         // a group's other notes
     int note = 0;                           // whose it is: the sound of the track that sings it
+    bool slides = false;                    // the song has it slid into (only a plain singer listens to this)
     double lead = -1;                       // s: how long its first consonants take. Under 0: as long as they do
     Reading read;                           // how she phrases it
     double late = 0;                        // s: so much of `start` is the phrasing's. `end` has none of it
@@ -81,8 +82,9 @@ struct Habits {
     Burst burst[8][2][PLACES][3][2];
     Burst place[8][PLACES], any[8];
     float differs = 0;                      // how much a consonant's length differs from one time to the next, as a share
-    // 0: from note to note as slowly as singers were measured to go; 1: as quickly as a voice can. Over 0 the singing is
-    // plain too: no note is reached from under, leant into or let fall, and each step inside a vowel has a dip of its own
+    // Over 0 the singing is plain. She goes from note to note as slowly as singers were measured to go; he goes in one short
+    // move, and then holds. He shakes only if a vibrato is asked for. No note is reached from under, leant into or let
+    // fall, no consonant pulls at the tune, and each step inside a vowel has a dip of its own
     float steps = 0;
 };
 
@@ -198,6 +200,8 @@ private:
     void putRun(const Run& r, const double* longs, int from, int to, double scale, const Syllable& s, bool first);
     void enter(Syllable& s, const Run& r, const double* longs, int from, int to, double scale, bool joined);
     void bend(const Syllable& s, bool joined, double first);
+    void straight(double start, double hidden, float midi, bool slides);
+    bool plain() const { return habits->steps > 0; }
     void reach(const Syllable& s, double first);
     double swings(const Wave& w, double t, const Swing* alive, double& size, double& wide) const;
     int near(double t) const;

@@ -37,6 +37,7 @@ void Life::reset(uint32_t s) {
     opened = false;
     for (int w = 0; w < STRAYS; ++w) walk[size_t(w)] = chanceOf(seed, uint32_t(w), 6);
     flick.fill(0);
+    pushed.fill(0); turned.fill(0);
 }
 
 void Life::next(const Card& c, int frame, const Vibrato& v) {
@@ -124,6 +125,47 @@ void Life::inhales(const Card& c, const Planner& plan, int near, double t, doubl
     for (int i = 0; i < BANDS; ++i) f.noise[i] = std::max(f.noise[i], c.intake[size_t((vowel - AA) * BANDS + i)] + loudness);
 }
 
+// How a held note changes colour, in dB at so many Hz: men's straight notes, less what the rest of this gives already.
+// Each harmonic goes its own way, much as its neighbours do, and the top as a whole besides. It is a twentieth of a second
+// before a level is another: without this a note's strongest harmonics stood still, and a held vowel hummed
+struct Colours {
+    static constexpr int NEAR = 3;
+    std::array<float, BINS> size {}, top {};
+    std::array<float, 2 * NEAR + 1> like {};
+    float keep = 0, push = 0, turn = 0;
+    Colours() {
+        static const double HZ[] = { 100, 200, 300, 440, 620, 850, 1130, 1500, 1950, 2500, 3250, 4200, 5300, 7000 };
+        static const double DB[] = { 0.9, 1.0, 0.9, 1.3, 1.5, 2.3, 1.9, 1.6, 2.4, 3.0, 3.4, 3.2, 1.5, 0.5 };
+        for (int i = 0; i < BINS; ++i) {
+            const double hz = levelHz(i);
+            int k = 1;
+            while (k < 13 && HZ[k] < hz) ++k;
+            const double all = DB[k - 1] + (DB[k] - DB[k - 1]) * std::min(1.0, std::max(0.0, (hz - HZ[k - 1]) / (HZ[k] - HZ[k - 1])));
+            const double share = 0.6 * std::min(1.0, std::max(0.0, (hz - 1000) / 1000));
+            top[size_t(i)] = float(all * share); size[size_t(i)] = float(all * std::sqrt(1 - share * share));
+        }
+        double sum = 0;
+        for (int i = -NEAR; i <= NEAR; ++i) like[size_t(i + NEAR)] = float(s88m::exp(-i * i / 4.0));
+        for (float x : like) sum += double(x * x);
+        for (float& x : like) x /= float(std::sqrt(sum));
+        const double k = s88m::exp(-HOP / 0.025);
+        keep = float(k); push = float(std::sqrt(1 - k * k)); turn = float((1 - k * k) / std::sqrt(1 + k * k));
+    }
+};
+const Colours& colouring() { static const Colours c; return c; }
+void Life::colours(int frame, Frame& f) {
+    const Colours& c = colouring();
+    for (size_t i = 0; i < pushed.size(); ++i) {
+        pushed[i] = c.keep * pushed[i] + c.push * chanceOf(seed, uint32_t(200 + i), uint32_t(frame + 7));
+        turned[i] = c.keep * turned[i] + c.turn * pushed[i];
+    }
+    for (int i = 0; i < BINS; ++i) {
+        float own = 0;
+        for (int k = -Colours::NEAR; k <= Colours::NEAR; ++k) own += c.like[size_t(k + Colours::NEAR)] * turned[size_t(std::clamp(i + k, 0, BINS - 1))];
+        f.env[i] += c.size[size_t(i)] * own + c.top[size_t(i)] * turned[BINS];
+    }
+}
+
 void Life::breathe(const Card& c, const Planner& plan, int near, int frame, bool rested, Frame& f) {
     const Card::Life& l = c.life;
     const double t = frame * HOP;
@@ -164,6 +206,7 @@ void Life::breathe(const Card& c, const Planner& plan, int near, int frame, bool
         flick[size_t(i)] = keep * flick[size_t(i)] + fresh * chanceOf(seed, uint32_t(STRAYS + i), uint32_t(frame + 7));
         f.env[i] += now * (0.7f + 0.7f * float(i) / (BINS - 1)) + flick[size_t(i)] * l.flicker[i];
     }
+    if (c.habits.steps > 0) colours(frame, f);
     if (!rests(here)) for (int i = 0; i < BANDS; ++i) f.noise[i] += now + airy * f.voiced;
 }
 

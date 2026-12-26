@@ -385,7 +385,7 @@ void Engine::singersHeed() {
 }
 
 // ---- a song's note, as it is scheduled: track `from`'s, for `snd` of the track t it plays on
-void Engine::singerSong(int t, int from, int snd, double at, double step, double len, double D, const int* chord, int notes, int vel, int lead, const Word* w) {
+void Engine::singerSong(int t, int from, int snd, double at, double step, double len, double D, const int* chord, int notes, int vel, int lead, const Word* w, bool slides) {
     singer::Line* line = lineOf(t);
     const Track& tr = cur->song.tracks[size_t(t)];
     if (line == nullptr || (tr.midiPort >= 1 && !tr.midiLocal)) return; // (LOCAL OFF: other gear sings it)
@@ -409,6 +409,7 @@ void Engine::singerSong(int t, int from, int snd, double at, double step, double
         if (std::fabs(other - 1) > 0.01) { n.s.read.holds *= other; n.s.read.held *= other; n.s.read.lasts *= other; }
     }
     n.s.note = g;
+    n.s.slides = slides;
     if (lead >= 0) n.s.lead = lead / 1000.0;
     if (o->choir < 2) {
         n.midi = singerPitch(t, chord[0], *o);
@@ -574,6 +575,7 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     m.clean = his || group;                 // (she is as she was, alone)
     m.opens = group ? 0.5f : his ? 0.4f : 0.f;
     m.one = his ? 0.7f : 0.f;
+    m.spread = his ? 0.4f : 0.f;
     m.phrasing = o->phrasing / 100 * (m.style == singer::PATTER ? float(PATTER_LESS) : 1.f);
     if (o->choir > 1) {
         const bool beside = tr.mixed && menBeside(t) != nullptr;
