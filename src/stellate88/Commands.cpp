@@ -116,7 +116,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "net.library") { Json r = Json::array(); for (int i = 0; i < graph::libraryCount(); ++i) { bool g = false; r.push(Json::parse(graph::libraryText(i), &g)); } return r; }
     if (cmd == "status") return statusJson(true);
-    if (cmd == "play") { command({ C::Play }); return true; }
+    if (cmd == "play") { command({ C::Play, I(0) }); return true; } // (a render says how many sixteenths it is: nothing written after them is played, however early)
     if (cmd == "stop") { command({ C::Stop }); return true; }
     if (cmd == "allOff") { command({ C::AllOff }); return true; }
     if (cmd == "allOffSoft") { command({ C::AllOffSoft }); return true; }

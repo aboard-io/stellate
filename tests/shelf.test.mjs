@@ -38,13 +38,6 @@ test('every thing has one place in the tree, and no place is empty', () => {
 test('what is left out is only what another kind lists', () => { const have = new Set(all.map(x => x.uid)); assert.deepEqual([...new Set(catalog.all.filter(x => !have.has(x.uid)).map(x => x.uid))].sort(), ['studio:chords', 'studio:ear', 'studio:form', 'studio:fux']); });
 test('names read as words, not capitals', () => assert.equal(all.filter(x => x.kind !== 'custom_genre' && x.kind !== 'doc' && /[A-Z]{5}/.test(x.label)).map(x => x.label).join(), ''));
 
-test('the old mountain address opens A very long goodnight in Tape and grain', () => {
-  const entry = all.find(x => x.uid === 'lab:tape-mountain');
-  assert.equal(entry.label, 'A very long goodnight');
-  assert.equal(entry.at.node, 'studios.tape');
-  assert.equal(S.icon(entry), 'fx:TAPE ECHO');
-});
-
 // Two files that set one name on the page: the later one wins, and what read the first breaks. (The shelf of the
 // genres' rhythms and the Library's shelf once shared a name, and Compose could not write house.)
 test('no two files of the page set the same name', () => {

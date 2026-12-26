@@ -139,14 +139,31 @@ int main() {
         play(two, {}); play(two, { on(2, 60) }); play(two, { on(3, 60) }); play(2 * two, { off(2, 60) }); play(2, { off(3, 60) });
         check(ends.size() == 2 && ends[0] == std::pair<int, int>(2, 4) && ends[1] == std::pair<int, int>(4, 6), "and they are recorded as two notes" + [&] { std::string l; for (const auto& x : ends) l += " " + std::to_string(x.first) + "+" + std::to_string(x.second); return l; }());
     }
+    { // the same key by two fingers on one step: two notes in the song, each with its own length and its own bend
+        Rig r(song(sine));
+        r.zone(1, 15);
+        r.st.setTransport(0, 1, 0, 100);
+        r.st.command({ Command::Play });
+        const int two = 12000 / BL;
+        r.run(two);
+        r.send({ on(2, 60, 90), on(3, 60, 110) }); r.run(two / 2);
+        r.send({ bend(2, 5) }); r.run(two / 2);
+        r.send({ off(2, 60) }); r.run(two);
+        r.send({ off(3, 60) }); r.run(4);
+        const Json notes = Json::parse(r.st.songJson(false))["tracks"][0]["patterns"][0]["notes"];
+        std::string got;
+        for (const Json& n : notes.items()) got += " " + std::to_string(n["s"].integer(-1)) + ":" + std::to_string(n["n"].integer(-1)) + " v" + std::to_string(n["v"].integer(-1)) + " l" + std::to_string(n["l"].integer(-1)) + (n["x"].isObject() && n["x"].dump().find("5") != std::string::npos ? " bent" : "");
+        check(got == " 2:60 v90 l2 bent 2:60 v110 l4", "one key, one step, two fingers: two notes are written," + got);
+    }
     { // the pedal under both: each finger's note is let go once
         Rig r(song(sine));
         r.zone(1, 15);
         r.send({ cc(1, 64, 127), on(2, 60), on(3, 60) }); r.run(4);
         r.send({ off(2, 60), off(3, 60) }); r.run(4);
-        check(r.st.engine().status().heldNotes[0][0] == 61, "the pedal holds the key");
+        const auto down = [&] { int n = 0; const Status s = r.st.engine().status(); for (int i = 0; i < numVoices; ++i) n += s.heldNotes[0][i] != 0; return n; };
+        check(down() == 2, "the pedal holds both (" + std::to_string(down()) + ")");
         r.send({ cc(1, 64, 0) }); r.run(4);
-        check(r.st.engine().status().heldNotes[0][0] == 0, "and lets go of both");
+        check(down() == 0, "and lets go of both (" + std::to_string(down()) + ")");
     }
     {
         Rig r(song(sine));

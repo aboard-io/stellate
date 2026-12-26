@@ -38,9 +38,24 @@ try {
     await choose([]);
     await p.locator('.nemid .side').waitFor({ state: 'detached' });
     near(await now(), was, 'and it is as it was');
+    // (looked at in every frame: once the notes were gone for one each time the page was made again)
+    await p.evaluate(() => {
+      window.gone = [];
+      const first = document.querySelector('.neg').getBoundingClientRect(), look = () => {
+        const r = document.querySelector('.neg')?.getBoundingClientRect();
+        if (!r || Math.abs(r.top - first.top) > 2 || Math.abs(r.width - first.width) > 2) window.gone.push(r ? [r.top, r.width] : null);
+        window.looking = requestAnimationFrame(look);
+      };
+      look();
+    });
+    await choose([0]);
+    await p.locator('.nemid .side').waitFor();
+    await choose([]);
+    await p.locator('.nemid .side').waitFor({ state: 'detached' });
     await p.locator('[data-k=more]').click();
     await p.locator('.nemore').waitFor();
     near(await now(), was, 'nor when More is opened');
+    assert.deepEqual(await p.evaluate(() => { cancelAnimationFrame(window.looking); return window.gone; }), [], 'nor for a single frame');
     for (const k of ['fold', 'double']) assert.equal(await p.locator(`[data-k=${k}]`).count(), 1, k);
 
     // what moves the choir besides a wave: over the lanes, with its settings in its menu

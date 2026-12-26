@@ -211,11 +211,12 @@ void bowStart(Mem m, const Ctl& c) {
         const float k = std::min(1.5f, c.loose);
         for (int i = 0; i < s.n; ++i) {
             s.late[i] = i == first ? 0.f : apart * .024f * d.uni() * quick;
-            s.rise[i] *= float(s88m::exp2(double(k) * (.3 * d.throw_() - .8 * double(c.vel))));
-            s.stop[i] = apart * .04f * d.uni(); // (they come off together, or a run of quick notes smears)
+            s.rise[i] *= float(s88m::exp2(double(k) * (.3 * d.throw_() - .4 * double(c.vel))));
+            s.stop[i] = apart * .045f * d.uni();
             s.way[i] = (d.uni() < .85f ? 1.f : -1.f) * (c.wet > 0 ? -1.f : 1.f);
         }
-        s.bite *= (c.wet > 0 ? 1.5f : 2.f) * float(s88m::exp2(double(k) * .3 * d.throw_()));
+        s.bite *= (c.wet > 0 ? 1.f : s.section < 2 ? 1.2f : 1.7f) * // (low strings are dug into)
+            float(s88m::exp2(double(k) * .3 * d.throw_()));
     }
     centre(s.cents, s.n);
     // Players a few cents apart drift slowly against each other. Left to chance, some notes would be 12 dB softer than others:

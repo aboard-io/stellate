@@ -127,6 +127,30 @@ int main() {
             check(off.size() == 3 && off[2].b[1] == on[2].b[1] && std::labs(off[2].at - 9 * STEP) < 300, "and every pad's when its note ends");
         }
     }
+    // ---- a key's strokes one over another: it comes up on the gear when the last of them has ended, whatever our own voices do
+    {
+        const auto keys = [](const Rig& r) { std::string s; for (const auto& x : r.got) if ((x.b[0] & 0xE0) == 0x80 && x.b[1] == 60) s += ((x.b[0] & 0xF0) == 0x90 ? " down" : " up") + std::to_string(std::lround(double(x.at) / STEP)); return s; };
+        const auto one = [&](const std::string& more, const std::string& patch, const std::string& pattern) {
+            return "{\"v\":4,\"bpm\":120,\"swing\":50,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"follow\":\"OFF\",\"midiPort\":1,\"midiOutCh\":1," + more + "\"patch\":" + patch + ",\"patterns\":[{\"name\":\"A\",\"len\":32," + pattern + "}]}],"
+                   "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":2}],\"fx\":[{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
+        };
+        const auto played = [&](const std::string& text, double steps) { Rig r; check(r.studio.setSong(text), "the song"); r.studio.idle(); r.studio.command({ Command::Play }); r.run(int(steps * STEP / BLOCK)); return keys(r); };
+        // a piano under the pedal: the first C's string still rings when the second is let go
+        std::string pedal;
+        for (int k = 0; k < 32; ++k) pedal += (k ? "," : "") + std::string(k < 10 ? "127" : "0");
+        const std::string PIANO = "{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[{\"type\":\"PIANO\",\"wave\":0,\"level\":100,\"env\":{\"a\":0,\"d\":3000,\"s\":100,\"r\":60}}]}";
+        const std::string wet = played(one("", PIANO, "\"notes\":[{\"s\":0,\"n\":60,\"l\":2,\"v\":100},{\"s\":4,\"n\":60,\"l\":2,\"v\":100}],\"lanes\":[{\"dst\":\"SUSTAIN PEDAL\",\"vals\":[" + pedal + "]}]"), 14);
+        check(wet == " down0 up2 down4 up6", "under the pedal a key struck twice comes up twice:" + wet);
+        // two free notes of one key, the second inside the first: our voices, or none (LOCAL OFF)
+        const std::string FREE = "\"free\":1,\"freeKind\":\"MIDI\",\"timeBase\":\"SECONDS\",\"freeClips\":[{\"id\":\"f\",\"name\":\"F\",\"start\":0,\"dur\":3,\"rate\":1,\"notes\":[{\"t\":0.25,\"dur\":1,\"pitch\":60,\"vel\":100},{\"t\":0.5,\"dur\":0.25,\"pitch\":60,\"vel\":100}]}],";
+        for (const std::string& local : { std::string(), std::string("\"midiLocal\":0,") }) {
+            const std::string nest = played(one(FREE + local, tone, "\"notes\":[]"), 14);
+            check(nest == " down2 up4 down4 up10", "a free note inside another of its key leaves it down" + std::string(local.empty() ? ":" : ", LOCAL OFF:") + nest);
+            // and a written one inside another is the end of it, here and there alike
+            const std::string cut = played(one(local, tone, "\"notes\":[{\"s\":0,\"n\":60,\"l\":8,\"v\":100},{\"s\":2,\"n\":60,\"l\":2,\"v\":100}]"), 14);
+            check(cut == " down0 up2 down2 up4", "a written stroke ends the one before it" + std::string(local.empty() ? ":" : ", LOCAL OFF:") + cut);
+        }
+    }
     // ---- more notes at once than there is room for: some are not played, and none is left down
     for (int pads = 0; pads < 3; ++pads) { // (so that the last place of the queue falls on each part of a note)
         std::string notes;

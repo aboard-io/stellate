@@ -605,8 +605,8 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         if (f != nullptr && f->on && f->held && f->drv.on && now - rt0.lastStartAt <= uint64_t(0.03 * sr) && f->drv.nchord < 8) {
             DrvState& d = f->drv;
             int at = d.nchord;
-            while (at > 0 && d.chord[at - 1] > note) { d.chord[at] = d.chord[at - 1]; d.chordOwn[at] = d.chordOwn[at - 1]; --at; }
-            d.chord[at] = note; d.chordOwn[at] = striking.own;
+            while (at > 0 && d.chord[at - 1] > note) { d.chord[at] = d.chord[at - 1]; d.chordOwn[at] = d.chordOwn[at - 1]; d.chordBy[at] = d.chordBy[at - 1]; --at; }
+            d.chord[at] = note; d.chordOwn[at] = striking.own; d.chordBy[at] = int8_t(rtp.nextBy >= 0 ? rtp.nextBy : t);
             ++d.nchord;
             return rt0.lastVoice;
         }
@@ -903,11 +903,11 @@ void Engine::makeRoom(int t, int need, int keep) {
     }
 }
 
-void Engine::owned(Voice& v, const Stroke& s) { v.own = s.own; v.from = s.from; v.upVel = s.upVel; v.written = s.written; v.left = false; }
+void Engine::owned(Voice& v, const Stroke& s) { v.own = s.own; v.from = s.from; v.upVel = s.upVel; v.written = s.written; v.left = v.pedalWaiting = v.laneCaught = false; }
 
-bool Engine::struckOver(const Due& e) const {
+bool Engine::struckOver(const Due& e) {
     if (e.own == HAND || shared(e.t) || e.t < 0) return false; // (two tracks on one instrument: Hands.cpp keeps the count)
-    if (cur->song.tracks[size_t(e.t)].mode == MODE_DRUMS || outStroke[e.t][e.note] == e.own) return false; // (MIDI out's key)
+    if (cur->song.tracks[size_t(e.t)].mode == MODE_DRUMS || outFind(e.t, e.note, e.own) != nullptr) return false; // (MIDI out's key)
     for (int i = 0; i < numVoices; ++i) {
         const Voice& v = voices[size_t((e.layer < 0 ? 0 : numTracks * numVoices) + e.t * numVoices + i)];
         if (!v.on || !v.held) continue;
@@ -964,12 +964,13 @@ void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool poste
         }
         if (v.drv.nchord > 1) { // a folded chord's tones: out of the cycle one by one, and the voice ends with the last (section 24)
             int w = 0;
-            for (int j = 0; j < v.drv.nchord; ++j) if (v.drv.chord[j] != note || !its(v.drv.chordOwn[j], v.by)) { v.drv.chordOwn[w] = v.drv.chordOwn[j]; v.drv.chord[w++] = v.drv.chord[j]; }
+            for (int j = 0; j < v.drv.nchord; ++j) if (v.drv.chord[j] != note || !its(v.drv.chordOwn[j], v.drv.chordBy[j])) { v.drv.chordOwn[w] = v.drv.chordOwn[j]; v.drv.chordBy[w] = v.drv.chordBy[j]; v.drv.chord[w++] = v.drv.chord[j]; }
             if (w > 0) {
                 v.drv.nchord = w;
                 if (v.note == note && its(v.own, v.by)) { // the one that started it: the voice is the lowest's that is left, at the pitch it is playing
-                    v.own = v.drv.chordOwn[0]; follows(v);
+                    v.own = v.drv.chordOwn[0]; v.by = v.drv.chordBy[0]; follows(v);
                     v.note = v.drv.chord[0];
+                    if (v.nstack == 1) { v.stack[0] = v.note; v.stackOwn[0] = v.own; v.stackBy[0] = int8_t(v.by); } // (it is the key that is down now: the one let go is nothing to come back to)
                     const double to = keyPitch(v.t, v.note);
                     v.pitch += to - v.pitchTarget; v.pitchTarget = to;
                     if (!v.drv.arpAbs) v.drv.arp += float(note - v.note);

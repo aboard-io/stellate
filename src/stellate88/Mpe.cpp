@@ -409,7 +409,7 @@ void Engine::recordExpr(int src, int t, int note, int dim, float v, bool first) 
     last = v;
     RecordEvent e;
     e.t = t; e.pat = r->pat; e.s = r->s; e.n = r->n;
-    e.dim = dim; e.x = v; e.at = float(at);
+    e.dim = dim; e.x = v; e.at = float(at); e.src = src;
     records.push(e);
 }
 

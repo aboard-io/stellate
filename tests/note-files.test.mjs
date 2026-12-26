@@ -104,5 +104,20 @@ await C.exec('edit.undo'); assert.equal(JSON.stringify(M.song.tracks), JSON.stri
   const fake = { ...still, process: n => { fake.from = at; at += n; return still.process(n); }, midi: () => [[6000, true], [12000, false]].filter(([f]) => f + LATE >= fake.from && f + LATE < at).map(([f, on]) => ({ port: 1, frame: f + LATE - fake.from, b: ev(0, on).b })) };
   const r = await X.render(fake, job); assert.deepEqual(MF.read(r.notes.find(f => f.name.endsWith('.mid')).bytes).parts[0].notes.map(n => [+n.t.toFixed(3), +n.d.toFixed(3)]), [[0.25, 0.25]], 'on its step, as the stems are');
   ok('played: every stroke has a length, and none is late by the plug-ins\' delay');
+  // and through the engine: the stroke in the sound and the one in the file are at one moment, with a plug-in's delay to take back
+  const wasm = readFileSync(new URL('ui/s88engine.wasm', root)), open = async () => X.openEngine((await import('node:module')).createRequire(import.meta.url)('../ui/s88engine.js'), { wasm: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) }, 48000);
+  const click = { ops: [{ type: 'OSC', wave: 0, level: 100, env: { a: 0, d: 40, s: 0, r: 5 } }], filter: 0, level: 90 }, heard = { ...one, v: 4, swing: 66, swingDiv: 8, mix: { monoBass: 0, limiter: 0 }, tracks: [{ ...one.tracks[0], level: 100, follow: 'OFF', patch: click, inserts: [{ type: 'LIMITER', on: 1, mix: 100, p: [50, 50, 50, 50] }], patterns: [{ len: 16, notes: [{ s: 0, n: 72, l: 1, v: 100, o: -20 }, { s: 6, n: 72, l: 1, v: 100 }, { s: 11, n: 72, l: 1, v: 100, o: 30 }] }] }], fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] };
+  const both = await X.render(await open(), { ...job, song: heard, mix: true, format: '32f' }), wavOf = new Uint8Array(await new Blob(both.files[0].parts).arrayBuffer()), x = new Float32Array(wavOf.buffer.slice(wavOf.length - 8 * both.files[0].frames));
+  const loud = Array.from({ length: x.length >> 1 }, (_, i) => Math.abs(x[2 * i])), strokes = []; let quiet = 1e9; for (let i = 0; i < loud.length; ++i) { if (loud[i] > 0.01) { if (quiet > 2000) strokes.push(i); quiet = 0; } else ++quiet; }
+  const said = MF.read(both.notes.find(f => f.name.endsWith('.mid')).bytes).parts.flatMap(p => p.notes).map(n => Math.round(n.t * 24000)).sort((a, b) => a - b);
+  assert.ok(strokes.length === 3 && said.length === 3 && strokes.every((at, i) => Math.abs(at - said[i]) < 150), 'three strokes, heard at ' + strokes + ' and written at ' + said);
+  ok('played: the notes in the file are where the sound has them, and the next pass\'s early one is in neither');
+}
+{ // what a section's edge cuts off a note, at its start as at its end
+  const cut = notes => S.fromSong({ name: 'E', bpm: 120, tracks: [{ name: 'A', mode: 0, patterns: [{ len: 16, notes }] }], scenes: [{ id: 's', pats: [0] }], sections: [{ scene: 's', bars: 1 }] }).parts[0].notes.map(n => [n.t * 4, n.d * 4].map(v => +v.toFixed(3)));
+  assert.deepEqual(cut([{ s: 0, n: 60, l: 1, o: -20 }]), [[0, 0.8]]); assert.deepEqual(cut([{ s: 14, n: 60, l: 4 }]), [[14, 2]]);
+  const free = clock => S.fromSong({ name: 'F', bpm: 120, tracks: [{ name: 'A', mode: 0, clock, patterns: [{ len: 12, notes: [{ s: 0, n: 60, l: 1 }] }] }], scenes: [{ id: 's', pats: [0] }], sections: [{ scene: 's', bars: 1 }, { scene: 's', bars: 1 }] }).parts[0].notes.map(n => n.t * 4);
+  assert.deepEqual([free('RESET'), free('FREE')], [[0, 12, 16, 28], [0, 12, 24]]);
+  ok('an early note lasts as long as is left of it, and a track with its own clock keeps it');
 }
 rmSync(dir, { recursive: true }); console.log('all passed'); process.exit(0);

@@ -132,7 +132,7 @@
    "about": "Says which instrument is playing. A right answer goes on to another sound, picked by chance. After a wrong one, the same sound is asked again.",
    "needs": "a lesson in form or sound colour, open",
    "changes": "the lesson, not the song",
-   "example": "room.open name=\"colour-voice\"\nroom.step k=3\ncolour.guess name=\"Oboe, model\"\nsay song.tracks[1].name",
+   "example": "room.open name=\"colour-voice\"\nroom.step k=3\nlet heard = song.tracks[1].patch.name\ncolour.guess name=heard\nsay song.tracks[1].patch.name != heard",
    "see": [
     "colour.sound",
     "room.step"
