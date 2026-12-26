@@ -100,9 +100,9 @@ static const touch::Ways* waysOf(const Op& o) {
     static constexpr Ways MALLETS { .044f, .080f, .16f, 2.1f, -.045f, -.07f, .12f, .010f, .22f, -.07f };
     static constexpr Ways PANS { .012f, .055f, .10f, 2.1f, -.035f, -.06f, .10f, .010f, .14f };
     static constexpr Ways THUMBS { .055f, .10f, .08f, 1.8f, -.05f, .05f, .05f, .010f, .08f };
-    static constexpr Ways PICKS { .042f, .08f, .050f, 1.2f, -.060f, .10f, .03f, 0, 0 };
+    static constexpr Ways PICKS { .042f, .08f, .050f, 1.2f, -.060f, .10f, .03f, 0, 0, .05f };
     static constexpr Ways SKINS { .060f, .10f, .055f, 1.6f, -.070f, -.08f, .05f, 0, 0 };
-    static constexpr Ways STEEP { .034f, .10f, .055f, 1.6f, -.040f, -.08f, .05f, 0, 0, .12f };    // (a block, an agogo and a surdo climb nearly twice as fast with a blow: the same arm, in dB)
+    static constexpr Ways STEEP { .034f, .10f, .055f, 1.6f, -.040f, -.08f, .05f, 0, 0, .23f };    // (a block, an agogo and a surdo climb nearly twice as fast with a blow: the same arm, in dB)
     if (o.type == OP_PIANO) return &PIANO_;
     if (o.type == OP_GUITAR) return o.wave == 22 ? nullptr : &PICKS;                          // (the guqin has a player of its own)
     if (o.type == OP_STRUCK) return o.wave == 4 ? &QUILLS : o.wave == 13 ? &WORKS : o.wave == 14 ? &THUMBS : o.wave == 15 ? &PANS : o.wave == 10 ? &BELLS : o.wave >= 6 && o.wave <= 12 ? &MALLETS : &KEYS;
@@ -123,6 +123,8 @@ float Engine::fingersOf(const Patch& P) {
 static bool bagged(const Op& o) { return o.type == OP_WIND && (o.wave == 16 || o.wave == 18 || o.wave == 25); }             // (a bag has no breath of its own)
 static bool piped(const Op& o) { return o.type == OP_WIND && (o.wave >= 10 && o.wave <= 24 && o.wave != 17); } // (flutes: a thin breath whispers instead of singing softly, so they lean the other way)
 static float surely(const Op& o, float vel) { return std::clamp((vel - (piped(o) ? .42f : .2f)) * 2.5f, 0.f, 1.f); }        // (near its softest a pipe stops speaking: the breath only leans up)
+// (so it leans up by less there too, or all its soft notes would be louder; brass sounds at any breath)
+static float leaning(const Op& o, float vel) { return o.type == OP_BRASS ? 1.f : .4f + .6f * surely(o, vel); }
 static bool onBow(const Op& o) { return o.type == OP_PHYS && (kind::bowedOf(o.wave) >= 0 || kind::sectionOf(o.wave)); }
 // How much harder than written a stroke is, in velocity, for a natural player.
 static float harder(const Op& o, const touch::Stroke& s, float vel) {
@@ -131,7 +133,7 @@ static float harder(const Op& o, const touch::Stroke& s, float vel) {
     if (o.type == OP_WIND || o.type == OP_BRASS) {
         if (bagged(o)) return 0;
         const float d = (.12f + 1.05f * vel) * ((piped(o) ? .040f : .055f) * s.force - .025f * off);
-        return d < 0 ? d * surely(o, vel) : d;
+        return d * (d < 0 ? surely(o, vel) : leaning(o, vel));
     }
     // (a reed blown so softly that it hardly speaks is blown with care: a little under and it is not there)
     if (o.type == OP_PHYS && kind::freeReed(o.wave)) return (.4f + .7f * vel) * (.075f * s.force - .03f * off) * (.35f + .65f * surely(o, vel));
@@ -177,7 +179,7 @@ static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     if (bagged(o)) return;
     float push = h.push + between(c) + c.lean;
     const float sure = surely(o, c.vel);
-    if (push < 0) push *= sure;
+    push *= push < 0 ? sure : leaning(o, c.vel);
     c.vel = strike(o, s, c.vel, k);
     // (a trombone and a horn are held steadier than a trumpet and a tuba, as measured)
     c.air *= dB(k * push * (!brass ? .85f : o.wave == 2 ? .55f : o.wave == 3 ? .45f : o.wave == 4 ? .9f : .75f));
@@ -229,7 +231,7 @@ static void bowedBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     c.tilt += 2.5f * c.sings; // (the tune is played nearer the bridge)
     const int which = kind::bowedOf(o.wave);
     // (what a bow that turns, and a hand that rocks, take from each or give it, dB: with it a hundred strokes are as loud as the bare string's)
-    static constexpr float GIVES[4] = { 0, .65f, -.55f, .95f };
+    static constexpr float GIVES[4] = { .12f, .65f, -.55f, .95f };
     const bool one = which >= 0 && which < 4;
     c.air = dB(k * .6f * h.push);
     c.loud = dB((one ? k * GIVES[which] : 0.f) + (c.scored > 0 ? .5f * c.lean + c.scored * (one ? bow::even(which, c.note) : 0.f) : 0.f));

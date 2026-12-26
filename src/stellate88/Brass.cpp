@@ -155,7 +155,7 @@ struct Brass {
     int note0 = 60, note = -1, slot = 2, vSemis = 0;
     double size = 1; // (the horn against its family's: Family.h)
     double hz0 = 440, keyHz = 440, tunedHz = 0, fOpen = 116.54, fsV = 48000;
-    double steady = 0; // (the cents its loudness moves it, taken as the note starts)
+    double steady = 0, set = 0, began = 0; // (the cents its loudness moves it, taken as the note starts; what it was last set for, and at the start)
     double refHz = 0, refTau = 0; // (the last full search of the bore: where, and the delay its filters add)
     int refSlot = 0;
     float side = 0; // (the horn's B-flat side: 1)
@@ -409,10 +409,14 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const double dKey = 12 * s88m::log2(S.keyHz / (440 * s88m::pow(2.0, (H.lo - 69) / 12.0)));
     // (and the cents THE FIT measured each key off after it moved the model: FitTables.h BRASS_TUNE, docs/FIT.md)
     double tCents = tabAt(TUNE, like(S.model), dKey) + (S.model == CORNETT ? fitted::keyAt(CORNETT_TUNE, 0, dKey) : FITP("tune", fitted::keyAt(fitted::BRASS_TUNE, S.model, dKey)));
-    if (first || slur) {
+    bool lipped = false;
+    const bool lips = c.touch > 0 && S.model != CORNETT; // (a player's lips go with his breath through the note, not only as it starts, or every swell is sharp)
+    if (first || slur || lips) {
         const auto& t = STEADY[S.model]; const double x = clip(float(fx), 0, 1) * 2, e = effort / (0.478 * s88m::pow(1.053, fPmV));
         const int j = x < 1 ? 0 : 1; const auto at = [&](const float (&l)[3]) { return l[j] + (l[j + 1] - l[j]) * (x - j); };
-        S.steady = FITP("steady", 1) * (at(t[0]) + at(t[1]) * e);
+        const double now = FITP("steady", 1) * (at(t[0]) + at(t[1]) * e);
+        if (first || slur) S.steady = S.set = S.began = now;
+        else if (std::fabs(now - S.set) > .7) { S.set = now; lipped = true; S.steady = S.began + std::min(1.f, c.touch) * (1.1 + .8 * clip(float(fx * 5 - 4), 0, 1)) * (now - S.began); } // (the table is of whole notes; the top gives way sooner)
     }
     tCents += S.steady;
 #ifdef BRASS_FIT
@@ -420,7 +424,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
 #endif
     const double boreHz = target * s88m::pow(2.0, -tCents / 1200);
     // ---- tune the bore when the pitch it is to sound has moved (more than a cent)
-    if (first || std::fabs(1200 * s88m::log2(target / (S.tunedHz > 0 ? S.tunedHz : 1))) > 1 || slur) {
+    if (first || std::fabs(1200 * s88m::log2(target / (S.tunedHz > 0 ? S.tunedHz : 1))) > 1 || slur || lipped) {
         // (a small move of the slide, its vibrato: the loop's whole delay at the resonance scaled with the period, what
         // the filters add held; within 60 cents of the last full search this is within a cent of it, at a fortieth of
         // the cost)
