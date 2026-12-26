@@ -61,7 +61,7 @@ def decide(score, phones):
 
 
 class Singer:
-    def __init__(self, weights='second.pt', much=0.9, slow=0.2):
+    def __init__(self, weights='second.pt', much=0.5, slow=0.2):
         with np.load(where.MADE / 'ways.npz') as f:
             self.movement = Movement(f['ways'])
             self.manner = f['manner']
@@ -125,12 +125,11 @@ class Singer:
         if not alive:
             return self.frames(phones, f0, seed=seed), f0
         rng = np.random.default_rng(seed + 2000)
-        f0 = life.pitch(f0, rng).astype('f4')
         frames = self.frames(phones, f0, seed=seed)
         level, airy = life.effort(phones, count, rng)
-        frames['env'] = frames['env'] + life.lean(level, frames['env'].shape[1])
+        frames['env'] = frames['env'] + life.lean(level, frames['env'].shape[1]) + life.flicker(count, rng)
         sung = level + airy * frames['voiced']
-        intake = life.taken(phones, count, self.breath() + INTAKE)
+        intake = life.taken(plan, count, self.breath() + INTAKE)
         frames['noise'] = np.maximum(np.maximum(frames['noise'] + sung[:, None], intake), FLOOR)
         return frames, f0
 
