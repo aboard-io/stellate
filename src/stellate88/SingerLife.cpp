@@ -53,6 +53,24 @@ void Life::next(const Card& c, int frame, const Vibrato& v) {
     vibrato.grown = double(c.life.grown);
 }
 
+// The vowels of the card's shapes, in their order (height.py, LIKE)
+static int shapeOf(int sound) {
+    static constexpr int ORDER[SHAPES] = { IY, IH, EY, EH, AE, AA, AH, AO, OW, UH, UW, ER };
+    for (int i = 0; i < SHAPES; ++i) if (ORDER[i] == sound) return i;
+    return -1;
+}
+void Life::home(const Card& c, int sound, float opens, float much, Frame& f) {
+    const int v = shapeOf(sound);
+    if (v < 0 || much <= 0) return;
+    const Ruler& r = ruler();
+    const float* own = &c.high.shapes[size_t(v * BINS)];
+    const float* wide = &c.high.shapes[size_t(v * BINS)];
+    if (const int o = shapeOf(singer::opened(sound)); o >= 0) wide = &c.high.shapes[size_t(o * BINS)];
+    float mean = 0;
+    for (int i = r.from; i < r.to; ++i) mean += f.env[i] / float(r.to - r.from);
+    for (int i = r.from; i < r.to; ++i) f.env[i] += much * (own[i] + opens * (wide[i] - own[i]) + mean - f.env[i]);
+}
+
 // Height.__call__ of tools/sing/learned/height.py
 void Life::climbs(const Card& c, const float* env, int sound, Frame& f) {
     std::array<float, KEYS> now {};
@@ -139,7 +157,7 @@ void Life::breathe(const Card& c, const Planner& plan, int near, int frame, bool
     }
     level += (down - level) * SETTLES;
     airy += (breath - airy) * SETTLES;
-    const float now = level + (phrased ? 0 : walk[2] * l.sway);
+    const float now = level + (!phrased ? walk[2] * l.sway : c.habits.steps > 0 ? 2 * walk[2] * l.sway : 0);
     const float keep = float(s88m::exp(-HOP / FLICKERS)), fresh = std::sqrt(1 - keep * keep);
     // softer is duller too: the top changes about twice as much as the bottom
     for (int i = 0; i < BINS; ++i) {

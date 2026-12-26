@@ -19,7 +19,8 @@ its replacement, built from nothing. Three designs were made apart and agreed on
 1. One singer is one person, from end to end. No averaging of people, no second synthesiser for any sound.
 2. A vowel begins on the beat. Consonants come before it, taking time from the note before.
 3. The pitch is the written pitch by the time the vowel begins. A change under a vowel takes 25 to 55 ms.
-4. No gesture happens by itself. Vibrato, slides and scoops are asked for.
+4. No gesture happens by itself. Vibrato, slides and scoops are asked for. (He keeps this rule. Her phrasing, which the
+   owner likes as it is, has a few small ones of its own.)
 5. The ear decides. A test counts only once the old singer fails it and real singers pass.
 6. A song's phrases are sung ahead, in a worker, and kept. Live playing uses the same voice with no look ahead.
 
@@ -250,14 +251,32 @@ hers. A track has one singer; the first of its sounds that asks says who.
 band moves one for its singer (`toHim` in `ui/stellate.js`). The whole tune comes down until its middle is a little under
 C3, and of the five nearest places the one that moves the key least is taken. The bass and the chords stay in their own
 ranges. If the key was asked for it stays, and the tune comes down by octaves. A key change near the end, a section in
-another key or a second voice could still take him out of his range, so every man's part is settled last of all between D2 and A#3
-(`openForHim`): all of it an octave down if that serves it best, or else a section, a phrase or a note. The owner heard three keys in three songs and chose the lowest, against the blind listener, who
+another key or a second voice could still take him out of his range, so every man's part is settled last of all between D2 and G3
+(`openForHim`): all of it an octave down if that serves it best, or else a section, a phrase or a note, and a leap wider than a
+fifth is folded where an octave mends it. The owner heard three keys in three songs and chose the lowest, against the blind listener, who
 liked the first.
 
 What a finger puts into a step (`FINGERS` in `ui/genre-dials.js`: trills, graces, turns, rolls, slides, bends, tremolo) is not
-written into his tunes, unless a script turns that dial: he slides and leans by himself, and with both he was on no pitch at all. For the same reason
-his card says that he steps quickly from note to note inside a word (`quick`), and does not begin a phrase from under its
-first note. Hers says neither.
+written into his tunes, unless a script turns that dial.
+
+**He sings plainly.** The owner heard gloopy slides, and a man who was another man on each note. His card has a number that hers
+has not (`steps`, by the card's `quick`), and with it the plan keeps rule 4:
+
+- A new note is on its pitch within 25 to 55 ms, inside the consonant if there is one. Nothing is reached from under, leant into, or
+  let fall at the end.
+- A step inside a vowel has a dip of 6 dB, a tenth of a second long, so that it is a new note and not a curve.
+- Only a note of 0.9 s or more shakes, after it has been straight for 40% of its length, and by 0.6 of what singers do. Vibrato was most
+  of what sounded like sliding: it took the pitch in his held vowels over half a semitone in 40 ms for 5 to 8% of the time, and now 0.4 to 1.7%.
+- A long note has a shape: begun at once, let settle, pressed on through its middle, let go. His effort goes with his level.
+
+A held vowel is brought 0.7 of the way to the card's own shape of it (`Life::home`). The net gave the same vowel another colour on each
+note: 3.7 to 4.6 dB apart over a song, by its neighbours, its stress and the slow walk of his manner, and hardly by pitch.
+Now 2.7 to 3.0 dB, and most of what is left is what trained men do as they climb.
+
+His words are laid plainly too (`plainly` in `ui/stellate.js`): one note to a syllable, the longest of those it had, and a small word
+("of", "the") short, just before the word it leads to. A blind listener chose outlaw country's new tune twice in two, for "sing" held and
+"of" passed over, and was undecided on soul and folk rock. What it still hears in all of them is a buzzing reed that hardly changes along a
+held note.
 
 **One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. The
 patch's filter and envelope do not reach her. From a chord she takes the highest note. A mangle's layer, SAY IT, a

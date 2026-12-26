@@ -13,6 +13,7 @@ constexpr double SHARE = 0.45;      // a vowel keeps this much of its note while
 constexpr double VOWEL = 0.045;     // s: and never less than this
 constexpr double STOP = 0.040;      // s: the silence between two of the same vowel
 constexpr double FADED = 0.35;      // s: an edge further off than this is not heard of (tools/sing/learned/sheet.py)
+constexpr double DIPS = 6, DIPPED = 0.055; // dB, and s either side: how a plain singer marks a step inside a vowel
 constexpr double PI = 3.14159265358979323846;
 
 const char* const NAMES[SOUNDS] = {
@@ -74,7 +75,7 @@ void Planner::reset() {
     count = 0; active = started = false; begun = 0; now = 0; nMoves = nWaves = 0; free = 0; changed = NEVER; lineNo = 0;
     resting = calm = ending = false;
     over = coreEnds = stops = slip = phraseFrom = 0; phrasedFrom = NEVER;
-    sung = nScoops = nDrops = nEndings = nIntakes = 0;
+    sung = nScoops = nDrops = nDips = nEndings = nIntakes = 0;
     lean.clear(); loud.clear();
 }
 
@@ -317,6 +318,7 @@ void Planner::carry(double start, double end, float midi, const Syllable* more) 
             Chance c = chanceFor(r.song, K_WAY, r.note);
             const double lasts = quicker(wayTakes(styleOf(r.style), midi - latest, c, r.strength), latest, midi, habits->steps);
             go(start - lasts / 2, start + lasts / 2, midi);
+            if (habits->steps > 0) dips[size_t(nDips++ % FEW)] = { start, DIPS };
         }
         line.read.goesOn = r.goesOn;
         shake(start, NEVER, r);
@@ -542,8 +544,10 @@ void Planner::shake(double start, double end, const Reading& r) {
     // (of two long notes one after the other, one shakes early and one late)
     w.delay = std::min(draw(c, r.holds >= 1 ? h.begins : h.beginsShort, r.early ? 0.2 : 0.6, r.early ? 0.5 : 0.95), 0.45 * r.holds);
     w.stops = 0.3 * draw(c, h.stops, 0.2, 0.7);
-    if (u > share * std::min(1.0, 0.35 + 0.9 * strength)) return;
-    w.depth = depth * (0.25 + 0.75 * strength);
+    const bool plain = habits->steps > 0;
+    if (u > share * std::min(1.0, 0.35 + 0.9 * strength) || (plain && r.holds < 0.9)) return;
+    w.depth = depth * (0.25 + 0.75 * strength) * (plain ? 0.6 : 1);
+    if (plain) w.delay = std::max(w.delay, 0.4 * r.holds); // (a long note is straight first, and only then shakes a little)
     w.turn = c.even();
     w.much = draw(c, h.ripple) * std::min(1.0, depth / 0.4) * strength;
     w.skew = c.even() - 0.5;
@@ -556,7 +560,8 @@ void Planner::shape(double coreEnd, double stop, bool settled, int closing) {
     if (nWaves > 0) waves[size_t(nWaves - 1)].end = coreEnd;
     lean.again(); loud.again();
     Chance c = chanceFor(q.song, K_MOVES, q.note);
-    const double less = strength * (q.held < 0.5 ? 1.0 : q.held < 1 ? 0.6 : 0.35);
+    const bool plain = habits->steps > 0;
+    const double less = plain ? 0 : strength * (q.held < 0.5 ? 1.0 : q.held < 1 ? 0.6 : 0.35);
     const double under = draw(c, h.under, 0.12, 0.88) * less, rises = draw(c, h.rises, 0.12, 0.88) * less;
     lean.put(from, -under - 0.4 * rises);
     lean.put(from + std::min(0.4 * lasts, 0.18), -0.3 * rises);
@@ -566,10 +571,14 @@ void Planner::shape(double coreEnd, double stop, bool settled, int closing) {
     c = chanceFor(q.song, K_SHAPE, q.note);
     const double much = strength * (1 + 0.25 * c.normal());
     double level = q.loud;
+    // a plain singer's long note: begun, let settle, pressed on through its middle, and let go
+    static const double HELD[] = { 1, 0, -1, -1, 0, 1.2, 2, 1.5, -1, -4 };
+    const double pressed = plain ? strength * clip((lasts - 0.4) / 0.6) * (1 + 0.3 * c.normal()) : 0;
     for (int i = 0; i < 10; ++i) { // (the ends of the measured shapes are its consonants, which the voice has already)
         const int k = i == 0 ? 1 : i == 9 ? 8 : i;
-        const double v = std::max(-10.0, std::min(5.0, q.shape[k]));
-        level = q.loud + much * (i == 9 ? std::min(v, 0.0) : v);
+        double v = std::max(-10.0, std::min(5.0, q.shape[k]));
+        if (plain && q.leans && i < 4) v = std::max(v, i < 2 ? 0.5 : -1.0); // (a word that matters is begun, and does not creep in)
+        level = q.loud + much * (i == 9 ? std::min(v, 0.0) : v) + pressed * HELD[i];
         loud.put(from + (0.05 + 0.1 * i) * lasts, level);
     }
     if (!q.ends || q.goesOn) return;
@@ -580,7 +589,7 @@ void Planner::shape(double coreEnd, double stop, bool settled, int closing) {
     if (!settled) return;
     ending = false;
     c = chanceFor(q.song, K_END, q.note);
-    if (h.drops > 0 && c.even() < h.drops * strength) drops[size_t(nDrops++ % FEW)] = { std::max(nearest(coreEnd) - 22, 0.0), nearest(stop), h.dropPitch * (0.5 + 0.5 * c.even()) };
+    if (!plain && h.drops > 0 && c.even() < h.drops * strength) drops[size_t(nDrops++ % FEW)] = { std::max(nearest(coreEnd) - 22, 0.0), nearest(stop), h.dropPitch * (0.5 + 0.5 * c.even()) };
 }
 
 double Planner::leanAt(double t) const {
@@ -618,6 +627,10 @@ double Planner::swings(const Wave& w, double t, const Swing* alive, double& size
 // The level before it is smoothed
 double Planner::levelAt(double t) const {
     double y = loud.at(t);
+    for (int i = 0; i < std::min(nDips, FEW); ++i) {
+        const Dip& d = dips[size_t(i)];
+        y -= d.by * smooth(1 - std::fabs(t - d.at) / DIPPED);
+    }
     for (int i = near(t) - 2, end = i + 5; i < end; ++i) {
         if (i < first() || i >= count) continue;
         const Phone& p = phone(i);

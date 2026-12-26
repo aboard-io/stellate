@@ -194,7 +194,7 @@ void dropCard(Who who) {
 
 // ====================================================================== what it is told
 // The vowel that a close one opens toward when it is held, or -1
-static int opened(int sound) {
+int opened(int sound) {
     switch (sound) {
         case IY: return IH;
         case IH: case EY: return EH;

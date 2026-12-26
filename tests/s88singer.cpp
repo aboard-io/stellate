@@ -325,11 +325,36 @@ Moves movesOf(float steps) {
     }
     return out;
 }
+// two notes on one vowel, half a second each: how much softer it is at the step than on either side, dB
+double dipOf(float steps) {
+    Habits h;
+    habitsFrom("tools/sing/plan/lengths.json", h);
+    h.steps = steps;
+    Syllable s;
+    syllableOf(singLine(std::vector<SungIn>(1, { "come", "" }), LANG_EN)[0].ev, s);
+    std::vector<Heard> notes(2);
+    for (size_t i = 0; i < 2; ++i) { notes[i].start = 1 + 0.5 * double(i); notes[i].end = notes[i].start + 0.5; notes[i].midi = i ? 52 : 50; }
+    notes[0].word = "come"; notes[0].said = &s; notes[1].carries = true;
+    const std::vector<Reading> read = readSong(notes, h, 1, 1, 1, 1, true);
+    Planner p;
+    p.reset();
+    p.set(&h, 1, Vibrato());
+    s.read = read[0]; s.midi = 50; s.note = 0; s.start = 1; s.end = 1.5;
+    p.push(s);
+    Syllable more;
+    more.read = read[1];
+    p.carry(1.5, 2, 52, &more);
+    p.finish();
+    return (p.loudAt(1.42) + p.loudAt(1.58)) / 2 - p.loudAt(1.5);
+}
 void quick() {
     const Moves slow = movesOf(0), fast = movesOf(1);
     std::printf("from note to note: %.2f s of 40 tunes, quick %.2f s; a first note from %.2f under, quick %.2f\n", slow.between, fast.between, slow.under, fast.under);
     check(fast.between < 0.7 * slow.between, "a voice with quick steps is less long between its notes");
-    check(slow.under > 0.5 && fast.under < 0.3, "and begins no phrase from under its note");
+    check(slow.under > 0.5 && fast.under < 0.05, "and begins no phrase from under its note");
+    const double run = dipOf(0), step = dipOf(1);
+    std::printf("a step inside a vowel: %.1f dB softer, quick %.1f\n", run, step);
+    check(run < 1 && step > 3, "and lets go for a moment at each step inside a vowel");
 }
 bool openCard(Who who) {
     const std::string name = who == MAN ? "ui/cards/singer-man.bin" : "ui/cards/singer.bin";

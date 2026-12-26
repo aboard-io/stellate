@@ -81,8 +81,8 @@ struct Habits {
     Burst burst[8][2][PLACES][3][2];
     Burst place[8][PLACES], any[8];
     float differs = 0;                      // how much a consonant's length differs from one time to the next, as a share
-    // 0: from note to note as slowly as singers were measured to go; 1: as quickly as a voice can. Over 0 no phrase is
-    // begun from under its note either
+    // 0: from note to note as slowly as singers were measured to go; 1: as quickly as a voice can. Over 0 the singing is
+    // plain too: no note is reached from under, leant into or let fall, and each step inside a vowel has a dip of its own
     float steps = 0;
 };
 
@@ -178,6 +178,7 @@ private:
     };
     struct Scoop { double from, at, takes, under; };                // a note reached from under
     struct Drop { double from, to, by; };                           // a phrase's end that falls away
+    struct Dip { double at, by; };                                  // dB: a step made inside a vowel, and heard as one
     struct Ending { double begin, stops; float strength; };         // a phrase, for the breath at its end
     struct Run { Said said[2 * Syllable::MOST]; double full[2 * Syllable::MOST], least[2 * Syllable::MOST]; int n = 0; };
 
@@ -238,9 +239,10 @@ private:
     static constexpr int FEW = 16;
     std::array<Scoop, FEW> scoops;
     std::array<Drop, FEW> drops;
+    std::array<Dip, FEW> dips;
     std::array<Ending, FEW> endings;
     std::array<Intake, FEW> intakes;
-    int nScoops = 0, nDrops = 0, nEndings = 0, nIntakes = 0; // (counted on: the last FEW are kept)
+    int nScoops = 0, nDrops = 0, nDips = 0, nEndings = 0, nIntakes = 0; // (counted on: the last FEW are kept)
     bool ending = false;                    // the last of `endings` is this phrase's, and not settled
 
     static constexpr int MOVES = 64, WAVES = 64;

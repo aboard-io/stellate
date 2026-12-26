@@ -14,6 +14,7 @@ namespace singer {
 
 constexpr int BINS = 64, BANDS = 20, WIDTH = 160, BLOCKS = 7, KERNEL = 5, CURVES = 5, HIDDEN = 16;
 constexpr int MOVES = 6, MANNERS = 3, WAYS = MOVES + MANNERS;
+int opened(int sound);                      // the more open vowel that a close one goes to when it is held, or -1
 constexpr int SHAPES = 12, KEYS = SHAPES + 3;
 constexpr int NUMBERS = 21, AROUND = 5, NAMED = 32;
 constexpr int INPUTS = AROUND * NAMED + NUMBERS + WAYS;

@@ -518,11 +518,11 @@ const castable = snd => CAST_SOLO.test(snd || '') || CAST_CHOIR.test(snd || '');
 B.castRange = (g, m) => { if (g.extra) return extraRange(g, m); const o = 12 * (g.octaves?.[m] || 0), r = registerOf(g, m); return o ? r.map(n => clamp(n + o, 0, 127)) : r; };   // (an octave up or down, where the genre says so)
 /** Do men sing it, one or several? @param {BandGenre} g @param {string} snd */
 const menSing = (g, snd) => /^(Tenor duet|Bass choir|Fifths choir|Low chant|Schola|Organum pair|Cantor|Man|Chorus of men), sung$/.test(snd) || (CAST_SOLO.test(snd) && B.vocalStyleFor(g, snd)?.by === 'man');
-/** A man's part kept where his voice is open, D2 to A#3, when a key change or a section in another key has carried it out:
- * all of it an octave down (or up) if that serves it best, or else a section, or a phrase, or a note.
+/** A man's part kept where his voice is open, D2 to G3, when a key change or a section in another key has carried it out:
+ * all of it an octave down (or up) if that serves it best, or else a section, or a phrase, or a note. No wide leaps either.
  * @param {BandNote[][]} bars @param {BandSection[]} secs @param {number} N a bar's steps @returns {void} */
 function openForHim(bars, secs, N) {
-  const LOW = 38, HIGH = 58, all = bars.flatMap((l, b) => (l || []).map(x => ({ x, at: b * N + x.s }))).sort((p, q) => p.at - q.at);
+  const LOW = 38, HIGH = 55, all = bars.flatMap((l, b) => (l || []).map(x => ({ x, at: b * N + x.s }))).sort((p, q) => p.at - q.at);
   const out = (/** @type {number} */ n) => Math.max(0, n - HIGH) + Math.max(0, LOW - n);
   const settle = (/** @type {typeof all} */ part) => {
     const cost = (/** @type {number} */ by) => part.reduce((sum, { x }) => sum + out(x.n + by) * x.l, 0), was = cost(0);
@@ -536,6 +536,11 @@ function openForHim(bars, secs, N) {
   for (const p of all) { if (p.at - end >= 2) { settle(phrase); phrase = []; } phrase.push(p); end = Math.max(end, p.at + p.x.l); }
   settle(phrase);
   for (const p of all) settle([p]);
+  // (no step wider than a fifth, where an octave mends it)
+  all.forEach((p, i) => {
+    const far = i && p.at - all[i - 1].at <= all[i - 1].x.l + 2 ? p.x.n - all[i - 1].x.n : 0, other = p.x.n - 12 * Math.sign(far);
+    if (Math.abs(far) > 7 && Math.abs(far) !== 12 && other >= LOW && other <= HIGH) p.x.n = other;
+  });
 }
 // instruments with one note at a time
 const ONE_NOTE = /^(?:.*trumpet|Cornett?|Flugelhorn|French horn|Trombone|Tuba|.*sax|.*clarinet|Oboe|.*[Bb]assoon|Flute|Piccolo|Recorder|Tin whistle|Quena|Ney|Kaval|Shakuhachi|Tumbi|Erhu)\b/i;
@@ -5160,6 +5165,30 @@ function layWith(notes, lead, q, step) {
   for (const n of out) if (!n.w) delete n.w;
   return out.sort((a, b) => a.s - b.s || a.n - b.n);
 }
+// THE MAN SINGS A NOTE A SYLLABLE (docs/SINGER.md, "The man"): several notes on one vowel are where he slides about. A word
+// keeps the note of its own that lasts longest, for as long as they all did, and a small word is short, just before the word
+// that it leads to
+const SMALL = new Set("a an the and or but nor so if as at by for from in into of off on onto over to up with than that this these those i you he she it we they me him her us them my your his its our their is are was were be been am do does did has have had will would can could shall should may might must not no there what who when".split(' '));
+const SMALL_LASTS = 0.3;   // s
+/** @param {BandPatternNote[]} notes one pass, with its words @param {number} step seconds @returns {BandPatternNote[]} */
+function plainly(notes, step) {
+  const out = /** @type {BandPatternNote[]} */ ([]), end = (/** @type {BandPatternNote} */ n) => n.s + n.l;
+  let longest = 0;
+  for (const n of notes) {
+    const last = out.at(-1);
+    if (n.w || !last) { if (last) last.l = Math.min(last.l, Math.max(1, n.s - last.s)); out.push({ ...n }); longest = n.l; continue; }
+    if (n.s - end(last) > 1) continue;
+    if (n.l > longest) { last.n = n.n; longest = n.l; }
+    last.l = Math.max(last.l, end(n) - last.s);
+  }
+  out.forEach((n, i) => {
+    const before = out[i - 1], after = out[i + 1], least = Math.max(1, Math.round(SMALL_LASTS / step)), over = n.l - least;
+    if (!SMALL.has(n.w || '') || over <= 0 || !after || after.s - end(n) > 1) return;
+    if (before && n.s - end(before) <= 1 && !SMALL.has(before.w || '')) before.l += n.s + over - end(before);
+    n.s += over; n.l = least;
+  });
+  return out;
+}
 // the words onto the singer's notes (a track that sings): each section its text (the verses in turn, the chorus the same
 // each time, the bridge), a pattern its own where two sections sing it differently, its loops a SUB of the lines after.
 // chop, rap: a word a note, whatever the phrases. laid: what each section's passes became; after: the lead's, for one who
@@ -5169,6 +5198,7 @@ function layWith(notes, lead, q, step) {
 function singWords(out, t, units, bank, custom, chop = false, rap = false, laid = [], after = null) {
   const tr = out.tracks[t]; if (!tr) return 0;
   const txt = bank.text, sungBy = /** @type {Map<number, string>} */ (new Map()), plain = /** @type {Map<number, { notes: BandPatternNote[], subs: any }>} */ (new Map()), step = 15 / (out.bpm || 120);
+  const heSings = (tr.patch?.ops || []).some(o => o?.type === 'VOICE' && o.engine === 6 && (o.voiceType || 0) < 2);
   let verses = 0, notesSung = 0, lastSi = -1, q = { lines: [['ah']], i: 0, at: 0 };   // (a section's first unit sets it)
   /** @param {string} role */
   const kindOf = role => ['CHORUS', 'DROP', 'HEAD', 'TAG', 'OUTRO'].includes(role) ? 'chorus' : role === 'BRIDGE' ? 'bridge' : 'verse';
@@ -5188,6 +5218,7 @@ function singWords(out, t, units, bank, custom, chop = false, rap = false, laid 
     const loops = Math.max(1, Math.round(u.bars * /** @type {number} */ (units.BN) / pat.len)), was = plain.get(p) || { notes: clone(pat.notes), subs: clone(pat.subs || []) };
     if (!was.notes.length) return;
     const passes = /** @type {BandPatternNote[][]} */ ([]); for (let k = 0; k < Math.min(16, loops); ++k) { const lead = after?.[i]?.[k]; passes.push(lead ? layWith(was.notes, lead, q, step) : (chop || rap) && !after ? each(was.notes) : layLines(was.notes, q, step)); }
+    if (heSings && !chop && !rap) passes.forEach((p, k) => { passes[k] = plainly(p, step); });
     laid[i] = passes;
     const sig = JSON.stringify(passes);
     if (sungBy.has(p) && sungBy.get(p) !== sig) { const own = ownPattern(out, i, t); if (!own) return; pat = own; }

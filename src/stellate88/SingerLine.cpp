@@ -607,6 +607,7 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
     f.hz = 440 * s88m::exp2(float((score.plan.pitchAt(j * HOP, &life.swing(), who, leans) + double(m.bend + (life.stray(c) + one.off) / 100) - 69) / 12));
     Manners own = m;
     if (who > 0) own.effort += self.effort * m.unlike;
+    if (m.one > 0) own.effort += life.leans(c); // (he presses more, and less, along a held note: it is not one tone)
     dress(c, net.frame(j), own, f);
     if (isVowel(p.sound) || isNasal(p.sound)) f.voiced = 1;
     else {
@@ -632,6 +633,10 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
     Frame later;
     later.hz = 440 * s88m::exp2(float((score.plan.pitchAt(soon * HOP, nullptr, who) + double(m.bend) - 69) / 12));
     dress(c, net.frame(soon), Manners(), later);
+    if (m.one > 0 && isVowel(p.sound)) {
+        const double edge = std::min(j - begins, to - j) * HOP;
+        Life::home(c, p.sound, m.opens, m.one * float(std::min(1.0, std::max(0.0, edge / 0.06))), f);
+    }
     life.climbs(c, later.env, then.sound, f);
     if (who > 0) {
         float as[BINS];

@@ -548,6 +548,7 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     const bool his = card->who == singer::MAN, group = o->choir > 1;
     m.clean = his || group;                 // (she is as she was, alone)
     m.opens = group ? 0.5f : his ? 0.4f : 0.f;
+    m.one = his ? 0.7f : 0.f;
     m.phrasing = o->phrasing / 100 * (m.style == singer::PATTER ? float(PATTER_LESS) : 1.f);
     if (o->choir > 1) {
         const bool beside = tr.mixed && menBeside(t) != nullptr;
