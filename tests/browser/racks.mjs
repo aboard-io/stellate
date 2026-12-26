@@ -28,8 +28,8 @@ try {
   for (const r of racks) {
     await p.enter('rack:'+r.id);
     await p.waitForFunction(()=>document.querySelector('[data-rk-module]')&&!S88RackStudio.state.busy).catch(()=>assert.fail(r.id+' did not open'));
-    const got=await p.evaluate(()=>({design:S88.song.micro[S88Racks.rackAt(S88.song,S88RackStudio.state.track).design].name, mods:document.querySelectorAll('[data-rk-module]').length, cables:document.querySelectorAll('.rk-cable').length, whole:!!document.querySelector('.cl-face'), want:S88RackStudio.state.rack3.cables.length, bad:S88RackStudio.state.bad, patch:document.querySelector('[data-rk-sel="patch"]').value}));
-    assert.equal(got.design,r.design,r.id); assert.equal(got.patch,r.id); assert(!got.bad,r.id); if (!got.whole) { assert(got.mods>=4,r.id+' panels '+got.mods); assert.equal(got.cables,got.want,r.id+' cables drawn'); } // (a classic is one panel: classics.mjs)
+    const got=await p.evaluate(()=>({design:S88.song.micro[S88Racks.rackAt(S88.song,S88RackStudio.state.track).design].name, mods:document.querySelectorAll('[data-rk-module]').length, cables:document.querySelectorAll('.rk-cable').length, whole:!!document.querySelector('.cl-face, .wh-sheet'), want:S88RackStudio.state.rack3.cables.length, bad:S88RackStudio.state.bad, patch:document.querySelector('[data-rk-sel="patch"]').value}));
+    assert.equal(got.design,r.design,r.id); assert.equal(got.patch,r.id); assert(!got.bad,r.id); if (!got.whole) { assert(got.mods>=4,r.id+' panels '+got.mods); assert.equal(got.cables,got.want,r.id+' cables drawn'); } // (a whole instrument is one panel: rack-whole.mjs)
     if (r.id==='eurorack-sympathy') continue; // (an effect: silent until it hangs on a track, tests/rack-files.test.mjs)
     const level=await heard(48); assert(level>0.01&&level<=1,`${r.id} is heard: ${level}`);
   }

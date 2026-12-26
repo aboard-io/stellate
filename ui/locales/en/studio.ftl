@@ -903,7 +903,7 @@ folder-neural-cubes = Neural cubes
 folder-neural-parts = Neural parts
 # Commands that write notes.
 folder-notes = Notes
-folder-old-machines = Old machines
+folder-whole-instruments = Whole instruments
 # Single layers of a sound.
 folder-operators = Operators
 folder-optical-toys = Optical toys

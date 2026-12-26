@@ -79,7 +79,7 @@ test('the controls of a drawn face turn what they turn, once, and one Undo puts 
 test('another program of an instrument in a case: what stands beside it and what is patched stay', async () => {
   await put('orrery'); await C.exec('rack.module', { def: LFO }); const x = W.list(graph())[0], lfo = R.rackOf(graph()).modules.find(m => /LFO/.test(m.name)).jacks.find(j => j.dir === 'out'); C.exec('rack.wire', { from: lfo.node, out: lfo.port, to: jackOf(x, 'CUTOFF').node, in: 0 });
   const other = JSON.parse((await import('node:fs')).readFileSync(new URL('../ui/spl/racks.json', import.meta.url), 'utf8')).racks.find(r => /^orrery-/.test(r.id)), a = await heard(), was = clone(graph()); assert(other, 'it has programs');
-  assert.notEqual(await C.exec('rack.program', { name: x.name, id: other.id }), false, A.rackError); assert(!same(a, await heard())); assert.equal(graph().wires.length, was.wires.length); assert.deepEqual(graph().case, was.case); assert.equal(R.rackOf(graph()).modules.length, R.rackOf(was).modules.length);
+  assert.notEqual(await C.exec('rack.program', { name: x.name, id: other.id }), false, A.rackError); assert.equal(window.S88Wholes.at(graph(), x.name).node.program, other.id, 'its lit key'); assert(!same(a, await heard())); assert.equal(graph().wires.length, was.wires.length); assert.deepEqual(graph().case, was.case); assert.equal(R.rackOf(graph()).modules.length, R.rackOf(was).modules.length);
   await C.exec('edit.undo', {}); assert.deepEqual(clone(graph()), was); assert(same(a, await heard()));
 });
 
