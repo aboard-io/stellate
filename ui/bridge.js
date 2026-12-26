@@ -560,10 +560,9 @@ let pageSince = 0;
 function tellPage() {
   if (pageTimer) clearTimeout(pageTimer);
   pageTimer = null;
-  const Doc = window.S88Doc;
-  if (!juce || !Doc || !M.onHostSong) return;
+  if (!juce || !M.ownSong || !M.onHostSong) return;
   if (commitTimer || unheard()) { pageSoon(); return; } // (the engine's song and this are to be the same one)
-  const text = JSON.stringify(Doc.own());
+  const text = JSON.stringify(M.ownSong());
   if (text === pageText) return;
   pageText = text;
   void call('pageSong', text, songVersion).then(ok => { if (ok === false && pageText === text) { pageText = null; pageSoon(); } });

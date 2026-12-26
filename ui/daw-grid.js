@@ -18,11 +18,12 @@ function place(list, n, R, deep) {
     if (!got) return null; for (let x = 0; x < w; ++x) for (let y = 0; y < d; ++y) full.add(key(got[0] + x, got[1] + y)); out.push([...got, w, d]); rows = Math.max(rows, got[1] + d); }
   return Object.assign(out, { rows });
 }
-/** on a phone two lines stand side by side, a shape has a row to itself, and so has a line that is left over before one. How many rows */
+/** on a phone two lines stand side by side, a shape has a row to itself, and so have a line
+ *  that is left over before one and a name and number too long for half of it. How many rows */
 const across = lines => {
   let rows = 0, left = null;
   for (const q of lines) {
-    const whole = !!q.rise;
+    const whole = !!q.rise || (q.matches('.rg') && q.says().length > 16);
     if (whole && left) left.classList.add('whole');
     q.classList.toggle('whole', whole);
     if (whole || !left) rows++;
