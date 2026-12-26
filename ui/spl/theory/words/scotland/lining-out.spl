@@ -9,7 +9,7 @@ let example = {
   who: "A congregation with few books, led by one voice",
   bpm: 76,
   parts: [
-    {name: "LEADER", sound: "Cantor, sung", text: "d4@2 g4@2 g4@2 a4@2 -@24 | b4@2 d5@2 b4@2 a4@2 -@24", words: "The 'boats are 'in the 'day is 'done"},
+    {name: "LEADER", sound: "Alto, sung", text: "d4@2 g4@2 g4@2 a4@2 -@24 | b4@2 d5@2 b4@2 a4@2 -@24", words: "The 'boats are 'in the 'day is 'done"},
     {name: "THE REST", sound: "Alto, sung", text: "-@8 d4@4 g4@8 g4@4 a4@8 | -@8 b4@4 d5@8 b4@4 a4@8", words: "The 'boats are 'in the 'day is 'done"},
   ],
   marks: [{at: 0, len: 8, says: "The leader, quickly"}, {at: 8, len: 24, says: "The rest, slowly"}, {at: 32, len: 8, says: "The next line"}],

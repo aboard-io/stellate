@@ -2,6 +2,7 @@
 // may not touch; and where a script says them. tools/genre_dials.mjs turns every dial of every genre.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { read } from '../tools/genre_songs.mjs';
 import { apart, hear, turn } from '../tools/genre_dials.mjs';
 
@@ -31,17 +32,32 @@ for (const name of ['MINUET', 'NOCTURNE', 'TANGO']) { const { song } = hear(name
   for (const name of ['QAWWALI', 'OUTLAW CTRY']) assert.ok(lead(name, both).flat().length < 0.9 * lead(name, old).flat().length, name + ': fewer notes, none of them a slide');
   same(lead('FADO', both), lead('FADO', old));
   ok('no slides are written for the man who sings them himself');
-  // and the song is in his key: his tune lies low, nothing is over A#3, and the band stays where it was. A key asked for stays
+  // and the song is in his key: his tune lies low, nothing is over G3, and the band stays where it was. A key asked for stays
   M.SUNG = both;
   try {
-    for (const name of ['QAWWALI', 'SOUL', 'FOLK ROCK', 'OUTLAW CTRY', 'POWER BALLAD', 'SAMBA']) {
+    for (const name of ['QAWWALI', 'OUTLAW CTRY', 'HONKY-TONK', 'SOFT FOLK', 'NASHVILLE']) {
       const { bars } = hear(name, 88), n = m => bars[m].flat().map(x => x.n).sort((a, b) => a - b), his = n(3), g = B.genre(name);
-      assert.ok(his[his.length >> 1] >= 40 && his[his.length >> 1] <= 55 && his.at(-1) <= 58, name + ' ' + his[his.length >> 1] + ' ' + his.at(-1));
+      assert.ok(his[his.length >> 1] >= 40 && his[his.length >> 1] <= 55 && his.at(-1) <= 55, name + ' ' + his[his.length >> 1] + ' ' + his.at(-1));
       for (const m of [1, 2]) { const [lo, hi] = B.castRange(g, m); assert.ok(n(m).every(x => x >= lo && x <= hi), name + ' ' + m); }
     }
-    assert.equal(B.build(null, { genre: 'SOUL', seed: 88, key: 5 }).key, 5);
+    assert.equal(B.build(null, { genre: 'HONKY-TONK', seed: 88, key: 5 }).key, 5);
   } finally { M.SUNG = was; }
   ok('a man\'s song is written in his key');
+}
+{ // the man leads where cast.json says that he is good, and nowhere else; no group of men sings outside `groups`
+  const { him } = JSON.parse(readFileSync(new URL('../ui/cast.json', import.meta.url), 'utf8')), M = globalThis.window.S88, wrong = [], led = [];
+  for (const { name } of B.genres()) {
+    const song = B.build(null, { genre: name, seed: 88 });
+    song.tracks.forEach((t, i) => {
+      const o = t.patch?.ops?.find(o => o?.type === 'VOICE' && o.engine === 6);
+      if (!o || !(o.mixed || o.voiceType < 2)) return;
+      if (i === song.band.members[3] && him.leads.includes(name) && !(o.choir > 1)) led.push(name);
+      else if (!him.groups.includes(name)) wrong.push(name + ': ' + t.name + ', ' + t.sound);
+    });
+  }
+  assert.deepEqual(wrong, []);
+  assert.deepEqual(led.sort(), him.leads.slice().sort());
+  ok('the man leads in the genres listed for him, and in no other');
 }
 { // a long song that breathes at every phrase: no more points than a song keeps, and the last section still has its own speed
   const secs = [0, 1, 2, 3].map(i => ({ role: 'VERSE', nth: i, start: 60 * i, bars: 60, ...(i === 3 ? { tempo: 70, wait: 1 } : { wait: 1 }) })), c = { seed: 7, secs, total: 240, BN: 16, BT: 4 };

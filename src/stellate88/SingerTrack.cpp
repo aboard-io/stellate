@@ -20,8 +20,16 @@
 namespace s88 {
 
 struct Engine::Singers {
-    std::array<std::unique_ptr<singer::Line>, 2 * numTracks> own;   // each track's, and then the men's beside the women of each
-    std::array<std::atomic<singer::Line*>, 2 * numTracks> line {};  // set once made, and kept
+    // A line for each track, and then the men's beside the women of each. The song that needs one keeps it as well
+    // (Track::line, Track::men), so it is there for as long as any song that the audio thread may still read
+    std::array<std::shared_ptr<singer::Line>, 2 * numTracks> own;
+    // The audio thread's: the line it has in hand. It keeps one that its song no longer needs until that is silent. `held`
+    // tells the others so
+    std::array<singer::Line*, 2 * numTracks> line {};
+    std::array<std::atomic<bool>, 2 * numTracks> held {};
+    static singer::Line* needed(const Song& s, size_t k) { const Track& t = s.tracks[k % numTracks]; return (k < numTracks ? t.line : t.men).get(); }
+    // the line of place k now: the song's, or the one that is still to fall silent
+    singer::Line* at(const Song& s, size_t k) const { singer::Line* l = needed(s, k); return l != nullptr ? l : line[k]; }
     std::atomic<const singer::Studio*> studio { nullptr };
     const Op plain;                                             // what she sings by when her patch has gone
     struct Read { uint64_t key = 0; double bpm = 120; std::shared_ptr<const std::vector<singer::Reading>> her; };
@@ -237,13 +245,20 @@ void Engine::prepareSingers() {
 }
 // (a new rate: what was under way was at the old one)
 void Engine::singersReset() {
-    for (auto& l : singers->line) if (singer::Line* line = l.load(std::memory_order_acquire)) line->reset();
+    for (auto& line : singers->own) if (line) line->reset();
 }
+// (the message thread) No song here or on its way needs it, and the audio thread is done with it: it goes, all 0.4 MB
+void Engine::singersLetGo() {
+    for (size_t k = 0; k < singers->own.size(); ++k)
+        if (singers->own[k] && singers->own[k].use_count() == 1 && !singers->held[k].load(std::memory_order_acquire)) singers->own[k].reset();
+}
+int Engine::singersKept() const { return int(std::count_if(singers->own.begin(), singers->own.end(), [](const auto& l) { return l != nullptr; })); }
 int Engine::singerReadings() const { return singers->readings.load(std::memory_order_relaxed); }
 void Engine::provisionSingers(Song& s) {
     s.singers = 0;
     for (int t = 0; t < std::min(numTracks, s.nTracks); ++t) {
         Track& tr = s.tracks[size_t(t)];
+        tr.line = tr.men = nullptr;
         const Op* wanted = singerOf(tr.patch);
         for (const auto& sound : tr.sounds) if (wanted == nullptr) wanted = singerOf(sound.patch);
         if (wanted == nullptr) continue;
@@ -265,10 +280,11 @@ void Engine::provisionSingers(Song& s) {
         bool group = wanted->choir > 1;
         for (const auto& sound : tr.sounds) if (const Op* o = singerOf(sound.patch)) group = group || o->choir > 1;
         for (const size_t k : { size_t(t), size_t(numTracks + t) }) {
-            if (group && singers->own[k]) singers->own[k]->company();
-            if (singers->own[k] || (k >= numTracks && !tr.mixed)) continue;
-            singers->own[k] = std::make_unique<singer::Line>(sr, group ? singer::CHORUS : 1);
-            singers->line[k].store(singers->own[k].get(), std::memory_order_release);
+            if (k >= numTracks && !tr.mixed) continue;
+            auto& own = singers->own[k];
+            if (!own) own = std::make_shared<singer::Line>(sr, group ? singer::CHORUS : 1);
+            else if (group) own->company();
+            (k < numTracks ? tr.line : tr.men) = own;
         }
     }
     for (int t = 0; t < std::min(numTracks, s.nTracks); ++t) { // (any track she may hear of: hers, her words', one that plays into hers)
@@ -289,12 +305,12 @@ singer::Line* Engine::lineOf(int t) const {
     if (cur == nullptr || t < 0 || t >= numTracks || singers->studio.load(std::memory_order_acquire) == nullptr) return nullptr;
     const Track& tr = cur->song.tracks[size_t(t)];
     if (cardFor(tr) == nullptr) return nullptr;
-    return tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO ? nullptr : singers->line[size_t(t)].load(std::memory_order_acquire);
+    return tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO ? nullptr : singers->at(cur->song, size_t(t));
 }
 // The men's line beside the women's, in a group of both
 singer::Line* Engine::menBeside(int t) const {
     if (lineOf(t) == nullptr || !cur->song.tracks[size_t(t)].mixed || singer::card(singer::MAN) == nullptr) return nullptr;
-    return singers->line[size_t(numTracks + t)].load(std::memory_order_acquire);
+    return singers->at(cur->song, size_t(numTracks + t));
 }
 // The line that sings what is played on track t now
 singer::Line* Engine::singerOn(int t) const {
@@ -355,8 +371,15 @@ void Engine::singersHeed() {
     uint32_t muted = 0;
     for (int t = 0; t < cur->song.nTracks; ++t) if (shared(t) && handMuted(t)) muted |= 1u << t;
     const SongClock clock(*this);
-    for (auto& l : singers->line) {
-        singer::Line* line = l.load(std::memory_order_acquire);
+    for (size_t k = 0; k < singers->line.size(); ++k) {
+        singer::Line*& line = singers->line[k];
+        if (singer::Line* needed = Singers::needed(cur->song, k)) line = needed;
+        else if (line != nullptr) { // (this song has nothing for her: she goes once she is silent, or if her track is no more)
+            const int t = int(k % numTracks);
+            const bool heard = t < cur->song.nTracks && (k < numTracks ? lineOf(t) : menBeside(t)) != nullptr;
+            if (!heard || !line->busy()) line = nullptr;
+        }
+        singers->held[k].store(line != nullptr, std::memory_order_release);
         if (line != nullptr && playing) line->heed(clock, double(sampleClock), muted); // (idle too: she may wake in this block)
     }
 }
@@ -440,18 +463,20 @@ int Engine::singerPress(int t, int note, int vel) {
     return u;
 }
 void Engine::singerLift(int t, int note) {
-    for (const int k : { t, numTracks + t }) if (singer::Line* line = singers->line[size_t(k)].load(std::memory_order_acquire)) line->lift(note);
+    for (const int k : { t, numTracks + t }) if (singer::Line* line = singers->at(cur->song, size_t(k))) line->lift(note);
 }
 // Every key of a track comes up (now: all sound off, and she is silent at once)
 void Engine::singerRelease(int t, bool now) {
+    if (cur == nullptr) return;
     for (const int k : { t, numTracks + t }) {
-        singer::Line* line = singers->line[size_t(k)].load(std::memory_order_acquire);
+        singer::Line* line = singers->at(cur->song, size_t(k));
         if (line == nullptr) continue;
         if (now) line->hush(); else line->letGo();
     }
 }
 void Engine::singersStop() {
-    for (auto& l : singers->line) if (singer::Line* line = l.load(std::memory_order_acquire)) line->stop();
+    if (cur == nullptr) return;
+    for (size_t k = 0; k < singers->line.size(); ++k) if (singer::Line* line = singers->at(cur->song, k)) line->stop();
 }
 // What a track (-1: all) had scheduled from `step` on is not to be played after all: another pattern or song starts there.
 // (A note that is down already, by its consonants or a loose hand, keeps its end)
@@ -469,7 +494,7 @@ void Engine::unschedule(int t, double step) {
         else ++i;
     }
     for (int u = 0; u < 2 * numTracks; ++u)
-        if (singer::Line* line = singers->line[size_t(u)].load(std::memory_order_acquire); line != nullptr && (t < 0 || playsOn[t] == u % numTracks)) line->forget(step, t);
+        if (singer::Line* line = singers->at(cur->song, size_t(u)); line != nullptr && (t < 0 || playsOn[t] == u % numTracks)) line->forget(step, t);
 }
 
 // What track t had given her from a place on is given again: the notes, the words or the swing have changed, and the band
@@ -545,6 +570,10 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     m.bend = float(rt.bend) + o->singCoarse + o->singFine / 100;
     m.vibrato = { o->vibRate, P.speech.vib / 2, o->vibDelay / 1000 }; // (100: half a semitone either way)
     m.style = o->phraseAs;
+    const bool his = card->who == singer::MAN, group = o->choir > 1;
+    m.clean = his || group;                 // (she is as she was, alone)
+    m.opens = group ? 0.5f : his ? 0.4f : 0.f;
+    m.one = his ? 0.7f : 0.f;
     m.phrasing = o->phrasing / 100 * (m.style == singer::PATTER ? float(PATTER_LESS) : 1.f);
     if (o->choir > 1) {
         const bool beside = tr.mixed && menBeside(t) != nullptr;

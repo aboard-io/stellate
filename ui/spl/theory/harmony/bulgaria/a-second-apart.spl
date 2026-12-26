@@ -10,7 +10,7 @@ let example = {
   who: "Groups of women: one or two lead, and the rest hold the low note",
   bpm: 84,
   parts: [
-    {name: "LEAD", sound: "Lead singer, sung", text: "a4@8 b4@8 | a4@4 b4@4 c5@8 | b4@8 a4@4 b4@4 | a4@16 | c5@8 b4@8 | a4@4 g4@4 a4@8 | b4@16 | a4@16"},
+    {name: "LEAD", sound: "Alto, sung", text: "a4@8 b4@8 | a4@4 b4@4 c5@8 | b4@8 a4@4 b4@4 | a4@16 | c5@8 b4@8 | a4@4 g4@4 a4@8 | b4@16 | a4@16"},
     {name: "DRONE", sound: "Aah soprano, synth", text: "a4@16 | a4@16 | a4@16 | a4@16 | a4@16 | g4@8 a4@8 | a4@16 | a4@16"},
   ],
   marks: [{at: 8, len: 8, says: "A second"}, {at: 96, len: 16, says: "The second, held"}, {at: 112, len: 16, says: "One note"}],

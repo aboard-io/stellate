@@ -206,21 +206,21 @@ piano_left_hand.patterns = [
 # ---- the sounds
 # VOICE
 voice.patch = {
-  name: "Soprano, sung", cut: 84, width: 70, gain: -1.01, speech: {vib: 85},
+  name: "Soprano, sung", "filter": 0, cut: 127, width: 70, gain: -10.5, speech: {vib: 0},
   ops: [
     {
-      "type": "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 40, d: 800, s: 90, r: 500}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0, voiceType: 3, vibDelay: 100,
+      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
+      damp: 50, snap: 0, voiceType: 3, singRing: 100, vibDelay: 500,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "SPEECH VIB", amt: 50}],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # PIANO RIGHT HAND
 piano_right_hand.patch = {
-  name: "Upright piano, model", "filter": 0, gain: 1.23, slop: 0,
+  name: "Upright piano, model", "filter": 0, gain: 1.23, slop: 0, player: 50, handling: 20,
   ops: [
     {
       "type": "STRUCK", wave: 16, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},

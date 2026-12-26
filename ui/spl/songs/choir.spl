@@ -1,5 +1,5 @@
 # CHOIR: 72 BPM, F MAJOR, 5 tracks, 24 bars
-# A hymn for four singers: soprano, alto, tenor and bass.
+# A hymn in four parts: a soprano and an alto sing, a viola and a cello have the tenor and the bass.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
@@ -137,16 +137,16 @@ let tenor = {
 }
 tenor.patterns = [
   {name: "VERSE 1", len: 64, notes: [
-    [0, "C4", 7, 88, {w: "glory"}], [8, "D4", 3, 88, {w: "be"}], [12, "A3", 3, 88, {w: "to"}],
-    [16, "C4", 7, 88, {w: "the"}], [24, "E4", 7, 88, {w: "light"}],
-    [32, "C4", 7, 88, {w: "and"}], [40, "C4", 3, 88, {w: "the"}], [44, "A3", 3, 88, {w: "river"}],
-    [48, "C4", 15, 88, {w: "of"}],
+    [0, "C4", 7, 88], [8, "D4", 3, 88], [12, "A3", 3, 88],
+    [16, "C4", 7, 88], [24, "E4", 7, 88],
+    [32, "C4", 7, 88], [40, "C4", 3, 88], [44, "A3", 3, 88],
+    [48, "C4", 15, 88],
   ]},
   {name: "VERSE 2", len: 64, notes: [
-    [0, "F4", 7, 92, {w: "night"}], [8, "F4", 3, 92, {w: "we"}], [12, "E4", 3, 92, {w: "sing"}],
-    [16, "D4", 7, 92, {w: "and"}], [24, "C4", 7, 92, {w: "the"}],
-    [32, "A#3", 7, 92, {w: "morning"}], [40, "C4", 3, 92, {w: "comes"}], [44, "A#3", 3, 92, {w: "home"}],
-    [48, "A3", 15, 92, {w: "glory"}],
+    [0, "F4", 7, 92], [8, "F4", 3, 92], [12, "E4", 3, 92],
+    [16, "D4", 7, 92], [24, "C4", 7, 92],
+    [32, "A#3", 7, 92], [40, "C4", 3, 92], [44, "A#3", 3, 92],
+    [48, "A3", 15, 92],
   ]},
 ]
 
@@ -154,16 +154,16 @@ tenor.patterns = [
 let bass = {name: "BASS", mode: "MONO", color: "TEAL", level: 87.5, pan: 30, sends: [0, 15, 55], follow: "OFF"}
 bass.patterns = [
   {name: "VERSE 1", len: 64, notes: [
-    [0, "F3", 7, 88, {w: "glory"}], [8, "D3", 3, 88, {w: "be"}], [12, "F3", 3, 88, {w: "to"}],
-    [16, "C3", 7, 88, {w: "the"}], [24, "C3", 7, 88, {w: "light"}],
-    [32, "F3", 7, 88, {w: "and"}], [40, "E3", 3, 88, {w: "the"}], [44, "D3", 3, 88, {w: "river"}],
-    [48, "C3", 15, 88, {w: "of"}],
+    [0, "F3", 7, 88], [8, "D3", 3, 88], [12, "F3", 3, 88],
+    [16, "C3", 7, 88], [24, "C3", 7, 88],
+    [32, "F3", 7, 88], [40, "E3", 3, 88], [44, "D3", 3, 88],
+    [48, "C3", 15, 88],
   ]},
   {name: "VERSE 2", len: 64, notes: [
-    [0, "F3", 7, 92, {w: "night"}], [8, "A#2", 3, 92, {w: "we"}], [12, "C3", 3, 92, {w: "sing"}],
-    [16, "G2", 7, 92, {w: "and"}], [24, "A2", 7, 92, {w: "the"}],
-    [32, "A#2", 7, 92, {w: "morning"}], [40, "C3", 3, 92, {w: "comes"}], [44, "C3", 3, 92, {w: "home"}],
-    [48, "F2", 15, 92, {w: "glory"}],
+    [0, "F3", 7, 92], [8, "A#2", 3, 92], [12, "C3", 3, 92],
+    [16, "G2", 7, 92], [24, "A2", 7, 92],
+    [32, "A#2", 7, 92], [40, "C3", 3, 92], [44, "C3", 3, 92],
+    [48, "F2", 15, 92],
   ]},
 ]
 
@@ -221,30 +221,28 @@ alto.patch = {
 
 # TENOR
 tenor.patch = {
-  name: "Cantor, sung", cut: 88, width: 70, gain: -5.75, speech: {rate: 85, vib: 20, glide: 50},
+  name: "Viola, model", "filter": 0, gain: 6.51, slop: 0, player: 58,
   ops: [
     {
-      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "PHYS", wave: 10, pos: 98, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 105, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 26}, {src: 7, dst: "SPEECH VIB", amt: 40}],
 }
 
 # BASS
 bass.patch = {
-  name: "Bass choir, sung", cut: 90, width: 70, gain: -4.75,
+  name: "Cello, model", "filter": 0, gain: 6.26, slop: 0, player: 58,
   ops: [
     {
-      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0, voiceType: 0,
+      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 24}, {src: 7, dst: "SPEECH VIB", amt: 40}],
 }
 
 # ORGAN
