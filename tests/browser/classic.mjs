@@ -482,21 +482,18 @@ try {
   assert.match(put, /PHASER$/i);
   const phaser = name => q.evaluate(name => { const all = [...document.querySelectorAll('.dv [data-card^=fx1]')], e = all.find(e => /phaser/i.test(e.textContent)); if (name) e.querySelector(name).click(); return [all.indexOf(e), all.length]; }, name);
   await until(() => [...document.querySelectorAll('.dv [data-card^=fx1]')].some(e => /phaser/i.test(e.textContent)));
-  await phaser('.lamp');
+  await phaser('.power');
   assert.notEqual(await effects(1), put, 'turned off');
-  await phaser('.lamp');
+  await phaser('.power');
   assert.equal(await effects(1), put, 'and on');
   if (n) {
-    await phaser('[data-k$=".menu"]');
-    await q.locator('.pl-pop').getByRole('menuitem', { name: 'Move earlier' }).click();
+    await phaser('[data-k$=".earlier"]');
     assert.doesNotMatch(await effects(1), /PHASER$/i, 'one earlier');
     await q.keyboard.press('ControlOrMeta+z');
     assert.equal(await effects(1), put);
   }
-  await until(() => [...document.querySelectorAll('.dv [data-card^=fx1]')].some(e => /phaser/i.test(e.textContent)));
-  // (this time by the right button on its head: the menu is the same one)
-  await q.locator('.dv [data-card^=fx1]').filter({ hasText: /phaser/i }).locator('header, .fst-top').first().locator('b, span').first().click({ button: 'right' });
-  await q.locator('.pl-pop').getByRole('menuitem', { name: 'Remove' }).click();
+  await until(() => /phaser/i.test([...document.querySelectorAll('.dv [data-card^=fx1]')].at(-1)?.textContent));
+  await phaser('[data-k$=".remove"]');
   assert.equal(await effects(1), had);
 
   // The right button on a lane's name: the same menu as its three dots, and the list of lanes where it has none

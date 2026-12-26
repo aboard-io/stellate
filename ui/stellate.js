@@ -523,10 +523,10 @@ const menSing = (g, snd) => /^(Tenor duet|Bass choir|Fifths choir|Low chant|Scho
  * part, or a woman, and no group of men sings. @param {BandGenre | undefined} g @returns {BandGenre | undefined} */
 function withoutHim(g) {
   const him = CAST?.him;
-  if (!him || !g?.sounds || !B.isFactoryGenre(g.name)) return g;   // (a genre of one's own is cast as it was written)
-  const style = CAST.voices[g.voice || ''] ? /** @type {string} */ (g.voice) : (CAST.singerStyles || {})[B.tagOf(g)] || 'LEAD', named = him.genres[g.name], usual = him.instead[style];
+  if (!CAST || !him || !g?.sounds || !B.isFactoryGenre(g.name)) return g;   // (a genre of one's own is cast as it was written)
+  const voices = CAST.voices || {}, style = voices[g.voice || ''] ? /** @type {string} */ (g.voice) : (CAST.singerStyles || {})[B.tagOf(g)] || 'LEAD', named = him.genres[g.name], usual = him.instead[style];
   const [lead, player, own] = named || usual || him.instead.LEAD, seat = own || usual?.[2] || him.seat, leads = him.leads.includes(g.name), hers = g.chant || him.hers.includes(g.name);
-  const isHe = (/** @type {string} */ snd) => /^(Lead singer|Cantor), sung$/.test(snd) && (snd.startsWith('Cantor') || singerFor(g, CAST.voices[style] || CAST.voices.LEAD, snd) === 'man');
+  const isHe = (/** @type {string} */ snd) => /^(Lead singer|Cantor), sung$/.test(snd) && (snd.startsWith('Cantor') || singerFor(g, voices[style] || voices.LEAD, snd) === 'man');
   /** what a seat has instead of men @param {string} snd @param {boolean} first the one who leads */
   const instead = (snd, first) => {
     if (him.groups.includes(g.name)) return snd;

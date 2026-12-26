@@ -27,7 +27,7 @@ To put a track on tape:
 1. Click the name of the track.
 2. Open the tab **Devices**.
 3. Click **Add effect**.
-4. Choose **Tape** in the list, under **Colour**.
+4. Choose **Tape** in the list, under **Wear**.
    A box with **Drive**, **Wow**, **Hiss**, **Amount** and **Stop** appears.
 5. Raise **Wow** while the track plays.
    The pitch moves slowly up and down.

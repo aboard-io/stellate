@@ -70,19 +70,20 @@ for (const phone of [false, true]) {
   await p.locator('.finder [data-k=use]').first().waitFor();
   assert.equal(await name(), first, 'held: the track keeps its sound');
   // The track selected while listening is not the one being replaced.
-  const other = await p.evaluate(t => {
+  const other = await p.evaluate(([t, small]) => {
     const { page, finder } = window.S88Surface;
     const tracks = window.S88.song.tracks;
     const audio = tracks.findIndex(tr => tr.mode === 4);
     const i = audio >= 0 ? audio : tracks.findIndex((tr, i) => i !== t && tr.mode !== 3);
-    page.g.U.t = i;
+    // (at the desk another track can be chosen beside the library; a phone's screen is all library)
+    if (!small) page.g.U.t = i;
     finder.refresh();
     return [i, tracks[i].name];
-  }, T);
+  }, [T, phone]);
   await press(row());
   await p.waitForFunction(([t, n]) => window.S88.song.tracks[t].patch.name !== n, [T, first]);
   assert.match(await name(), /marimba/i);
-  await hint.waitFor({ state: 'hidden' });
+  await hint.waitFor(); // (it goes on: the next press replaces too)
   assert.equal(await p.evaluate(i => window.S88.song.tracks[i].name, other[0]), other[1]);
 
   if (!phone) {
@@ -97,12 +98,6 @@ for (const phone of [false, true]) {
     const poly = p.locator('.finder .found [data-item="patches:poly-synth"]');
     const before = await name();
     await field.fill('poly synth');
-    await poly.click();
-    await p.waitForFunction(() => window.S88Surface.finder.chosen?.id === 'patches:poly-synth');
-    assert.equal(await name(), before, 'a second press after success only previews');
-
-    await start();
-    await field.fill('poly synth');
     await poly.waitFor();
     assert.match(await hint.textContent(), /Shift \+ Enter/);
     await field.press('Enter', { delay: 550 });
@@ -111,8 +106,13 @@ for (const phone of [false, true]) {
     await poly.press('Shift+Enter');
     assert.equal(await name(), before, 'the key in the hint previews');
     await field.press('Enter');
-    await hint.waitFor({ state: 'hidden' });
-    assert.match(await name(), /poly synth/i);
+    const named = re => p.waitForFunction(([t, s]) => new RegExp(s, 'i').test(window.S88.song.tracks[t].patch.name), [T, re.source]);
+    await named(/poly synth/);
+    // The library goes on replacing: another sound is tried with one press.
+    await field.fill('marimba');
+    await p.locator('.finder .found [data-item^="patches:marimba"]').first().click();
+    await named(/marimba/);
+    assert(await hint.isVisible());
 
     // Hold just the first request at the real preset boundary. Release it
     // after the next choice or after closing, then wait for its result.
@@ -148,7 +148,7 @@ for (const phone of [false, true]) {
     const later = await slowChoice();
     const wanted = await later.locator('b').textContent();
     await later.evaluate(e => e.click()); // activation without a pointer
-    await hint.waitFor({ state: 'hidden' });
+    await named(new RegExp('^' + wanted.replace(/[^\w ]/g, '.') + '$'));
     assert.equal(await finish(), false);
     assert.equal((await name()).toLowerCase(), wanted.toLowerCase());
     await slowChoice();

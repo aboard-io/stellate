@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:SURGICAL EQ</title>
+  <path d="M2.500 14h2c3.500 0 3.500-7.500 6-7.500s3 11 6 11 2-3.500 5-3.500"/>
+  <circle cx="10.5" cy="6.500" r="2.500" style="fill:var(--accent,#2cc)"/>
+  <circle cx="16.5" cy="17.500" r="2.500" style="fill:var(--accent,#2cc)"/>
+</svg>

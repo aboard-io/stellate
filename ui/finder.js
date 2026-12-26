@@ -250,7 +250,8 @@ function sayHint() {
   if (!tr || tr.mode === 4) return endReplace();
   hint.hidden = false;
   field.setAttribute('aria-describedby', hint.id);
-  const words = msg('finder-replace', { name: g.nice(tr.name) });
+  const words = msg(matchMedia('(pointer: coarse)').matches ? 'finder-replace-touch' : 'finder-replace',
+    { n: String(swapTrack + 1), name: g.nice(tr.name) });
   if (hint.textContent !== words) hint.textContent = words;
 }
 function swapped(target) {
@@ -261,10 +262,8 @@ function swapped(target) {
 async function applySound(e) {
   previews?.current()?.stop();
   auto = '';
-  if (await B.use(e, swapTrack)) {
-    endReplace();
-    page.done(false);
-  }
+  // The library goes on replacing: sounds are tried one after another, until it is closed or something else is looked at.
+  if (await B.use(e, swapTrack)) page.done(false);
 }
 function letGo() {
   if (!holding) return;
@@ -282,7 +281,8 @@ function hold(it, ev) {
   it.row.dataset.held = '';
   if (mine.touch) it.row.draggable = false;
   mine.timer = setTimeout(() => {
-    if (!mine.row.isConnected) return letGo();
+    // (what was typed may have drawn the row again under a held Return)
+    if (!mine.key && !mine.row.isConnected) return letGo();
     mine.shown = true;
     mine.row.classList.add('rested');
     // A rack's ordinary click opens its studio. Preview it here instead.
@@ -363,7 +363,7 @@ async function load() {
     like: entry => like({ id: entry.id }),
     target: entry => isSound(entry) ? swapTrack : null,
     done({ whole, track }) {
-      endReplace();
+      if (whole) endReplace();
       if (track != null && track >= 0) g.U.t = track;
       if (whole) { close(); put(null); }
       page.done(whole);

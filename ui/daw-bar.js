@@ -8,9 +8,26 @@ const PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
 const STOP = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5h14v14H5z"></path></svg>';
 const button = (k, label, onclick, inside, o = {}) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, onclick, ...o }, inside);
 
+// ======================================================================= what the hover adds to the name of a thing (ui/kit/hint.js)
+/** the command of a sign, for its key. A key does the same as the sign now, also where a hand has chosen its own keys */
+const KEYS = { play: 'transport.toggle', start: 'transport.rewind', record: 'transport.record', loop: 'transport.loop', undo: 'edit.undo', redo: 'edit.redo',
+  side: 'view.browser', 'dock.mixer': 'view.mixer' };
+const LINES = { loop: 'bar-loop-about', metro: 'bar-metronome-about', record: 'bar-record-about', autos: 'bar-automation-about' };
+/** a head's M and S have a key where the track is the chosen one; and what a hand turns has a menu under the right button */
+function hinted(g, el) {
+  const k = el.dataset?.k || '', chosen = !g.U.bus && { [`tr${g.U.t}.mute`]: 'track.mute', [`tr${g.U.t}.solo`]: 'track.solo', [`tr${g.U.t}.lanes`]: 'track.lanes' }[k];
+  const id = chosen || KEYS[k], KM = W.S88Keymaps;
+  return {
+    key: id && KM.formatCombo(KM.comboOf(id) || C.get(id)?.keys?.[0]),
+    line: LINES[k] && msg(LINES[k]),
+    menu: el.matches('[role=slider]') && !!A.knobAt(el.dataset.song || k),
+  };
+}
+
 /** page: { side: { on(), turn() }, view(), go(name), more: elements of the moment } */
 W.S88DawBar = (g, page) => {
 let el = null, drawn = '';
+W.S88Hint.more(e => hinted(g, e));
 const tracked = () => { const s = M.song; return [s.name, s.bpm, s.key, s.scale, JSON.stringify(s.meter || null)]; };
 /** what was played just now, and not recorded, can still be kept */
 const keep = e => W.S88Performance.keep(g, e.currentTarget);

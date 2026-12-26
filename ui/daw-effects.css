@@ -1,0 +1,37 @@
+/* The menu of effects (ui/daw-effects.js), on the grid of docs/GRID.md. A kind has the colour of its cards, --f (kit/fx-face.css) */
+.pl-pop:has(> .fxm) { max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); padding: 0; overflow: hidden }
+.fxm { --high: 36px; display: flex; flex-direction: column; width: max-content; max-width: 100%; max-height: calc(100vh - 16px); color: var(--pl-ink); -webkit-tap-highlight-color: transparent }
+.fxm > header { flex: none; display: flex; align-items: center; gap: 6px; padding: 12px 12px 6px }
+.fxm > header .pl-in { flex: 1; min-width: 0; height: 36px }
+.pl .fxm > header .pl-in:focus-visible { outline-width: 2px; outline-offset: 0 }
+.fxm-list { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 12px 6px }
+.fxm-list > p { margin: 12px; color: var(--pl-soft) }
+.fxm:not(.found) .fxm-cols, .fxm-late > div, .found .fxm-g > div { display: grid; grid-template-columns: repeat(var(--cols), minmax(176px, 1fr)); gap: 0 12px; align-items: start }
+.fxm-late { padding-bottom: 6px; border-bottom: 1px solid var(--pl-line) }
+.fxm h4 { display: flex; align-items: center; height: 36px; margin: 0; padding: 6px 6px 0; box-sizing: border-box; font-size: 14px; font-weight: 700; color: var(--f, var(--pl-soft)) }
+.fxm-r { display: flex; border-radius: 6px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+.pl .fxm-r > button { display: flex; align-items: center; min-height: var(--high); border-radius: 6px; background: none }
+.pl .fxm-r > button:first-child { flex: 1; min-width: 0; gap: 12px; padding: 0 6px; text-align: start; font-size: 14px; white-space: nowrap }
+.fxm-r i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: var(--pl-ink) }
+.pl .fxm-r > .fxm-ear { flex: none; justify-content: center; width: 30px; padding: 0; color: var(--pl-soft); opacity: 0 }
+.fxm-r:is(:hover, :focus-within, .playing, .best) > .fxm-ear { opacity: 1 }
+.fxm-r:is(:hover, .best), .fxm-r:focus-within { background: #eceeee }
+.pl .fxm-r > button:focus-visible { outline: none }
+.fxm-r:has(> :focus-visible) { outline: 2px solid var(--pl-ink); outline-offset: -2px }
+.fxm-r:active { background: #e2e6e6 }
+.pl .fxm-r > .fxm-ear:hover { background: rgba(28,30,33,.1); color: var(--pl-ink) }
+.fxm-r.playing { background: color-mix(in srgb, var(--f, #59626a) 16%, #fff) }
+.pl .fxm-r.playing > .fxm-ear { color: var(--f, var(--pl-ink)) }
+.pl .fxm-r > button[aria-checked=true] { font-weight: 700; box-shadow: inset 0 0 0 2px var(--f, var(--pl-ink)) }
+.fxm > footer { flex: none; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 9px 12px; border-top: 1px solid var(--pl-line); box-sizing: border-box }
+.fxm-about { flex: 1 1 0; contain: inline-size; min-width: 0; margin: 0; font-size: 14px; line-height: 18px; color: var(--pl-soft); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.fxm > footer > button { flex: none }
+@media (pointer: coarse) { .fxm { --high: 45px } }
+/* on a phone: a sheet from the foot of the window */
+.pl-pop:has(> .fxm.sheet) { display: flex; inset: auto 0 var(--foot, 0) 0 !important; width: 100%; max-width: none; max-height: calc(var(--seen, 100dvh) * .88); border-radius: 12px 12px 0 0 }
+.fxm.sheet { --high: 45px; width: 100%; max-height: inherit; padding-bottom: env(safe-area-inset-bottom) }
+.fxm.sheet > header { flex-wrap: wrap }
+.fxm.sheet .fxm-about { -webkit-line-clamp: 3 }
+.fxm.sheet > header > b { flex: 1; font-size: 18px; padding-inline-start: 6px }
+.fxm.sheet > header > .pl-in { flex: 1 0 100%; height: 45px; font-size: 16px }
+.fxm.sheet:not(.found) .fxm-cols, .fxm.sheet .fxm-late > div, .fxm.sheet.found .fxm-g > div { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) }
