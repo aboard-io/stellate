@@ -13,8 +13,11 @@ try {
       ...M.song.scenes.map((s, i) => O.set(['scenes', i, 'pats'], s.pats.map((x, t) => t === ti ? 0 : x)))], { label: 'A KIT' }); g.U.t = ti; g.U.k = 0; g.U.tab = 'notes'; g.U.shut = false; g.paint(); }, { ti, n }); await p.waitForTimeout(500); };
   const names = () => p.locator('.nerow [data-k^=row]:not([data-k^=rowmenu]):visible').allTextContents(), notes = async () => (await p.evaluate(ti => window.S88.song.tracks[ti].patterns[0].notes.map(n => [n.s, n.n]), ti)).sort((a, b) => a[0] - b[0]);
   await open(16); const rows = await names(); assert.equal(rows.length, 16, 'a row a pad'); assert.match(rows[15], /VOICE 16/i);
+  // a page that is drawn again in the very frame of a scroll keeps the scroll: the next press is on the row one sees
+  const kept = await p.evaluate(async () => { const roll = () => document.querySelector('.roll'); roll().scrollTop = 150; window.S88Surface.page.g.paint(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); return roll().scrollTop; });
+  assert.equal(kept, 150, 'where the notes are scrolled to is kept');
   // a place: the middle of a step, level with its pad's name
-  const at = async (pad, step) => { const name = k('row' + pad); await name.evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(150); const r = await name.boundingBox(), g = await k('roll').boundingBox(); return [g.x + (step + 0.5) * g.width / 16, r.y + r.height / 2]; };
+  const at = async (pad, step) => { const name = k('row' + pad); await p.evaluate(q => { /* (found and scrolled to in one go: the page may be drawn again between two) */ document.querySelector(q).scrollIntoView({ block: 'center' }); }, `.roll [data-k=row${pad}]`); await p.waitForTimeout(150); const r = await name.boundingBox(), g = await k('roll').boundingBox(); return [g.x + (step + 0.5) * g.width / 16, r.y + r.height / 2]; };
   await k('tool:Pencil').click();
   for (const [pad, step] of [[15, 4], [8, 2]]) { await p.mouse.click(...await at(pad, step)); await p.waitForTimeout(250); }
   assert.deepEqual(await notes(), [[2, 8], [4, 15]], 'a hit on pad 9 and one on pad 16');

@@ -140,6 +140,9 @@ await p.waitForTimeout(400);
     const q = route.request(), r = await fetch(site + 'feedback', { method: q.method(), headers: { 'Content-Type': 'application/json', Origin: site.slice(0, -1) }, body: q.postData() || undefined });
     await route.fulfill({ status: r.status, contentType: r.headers.get('content-type'), body: await r.text() });
   });
+  // (a server with a keeper says so with the page)
+  await p.context().route(u => u.pathname === '/', async route => route.request().method() === 'HEAD'
+    ? route.fulfill({ status: 200, headers: { 'x-stellate-feedback': 'kept' }, body: '' }) : route.fallback());
   await p.evaluate(() => window.S88Feedback.load());
   assert.equal(kept.notes().filter(n => n.text === 'only here' && n.song.file).length, 1);
   assert.equal(await p.evaluate(() => localStorage.getItem('s88.feedback.waiting')), '[]');

@@ -263,10 +263,17 @@ void applyOps(Json& doc, const Json& ops) {
 }
 
 Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
-    // First, briefly and with the tracks' COMPRESSORs off: what each compressor will hear, and the balance to within a
-    // decibel or two. (With them on, a second run would hear the first's compressing and set them again)
+    if (opts["set"].num(1) == 0) { // (hear it only, and change nothing)
+        const Heard h = listen(st, doc, opts["most"].num(72), opts["enough"].num(24));
+        Json res = Json::object(), rep = Json::object();
+        rep.set("heard", h.json()); res.set("ops", Json::array()); res.set("report", rep);
+        return res;
+    }
+    // First, briefly and with the tracks' COMPRESSORs off if they are to be set: what each compressor will hear, and the
+    // balance to within a decibel or two. (With them on, a second run would hear the first's compressing and set them again)
     Json song = doc, bare = doc;
-    if (Json* ts = bare.find("tracks")) for (size_t t = 0; t < ts->size(); ++t)
+    const bool sets = !(opts["inserts"].isNumber() && opts["inserts"].num() == 0);
+    if (Json* ts = sets ? bare.find("tracks") : nullptr) for (size_t t = 0; t < ts->size(); ++t)
         if (Json* in = ts->at(t).find("inserts")) for (size_t q = 0; q < in->size(); ++q) if (in->at(q)["type"].str("") == "COMPRESSOR") in->at(q).set("on", 0);
     const bool clear = !(opts["clear"].isNumber() && opts["clear"].num() == 0) && !(opts["eq"].isNumber() && opts["eq"].num() == 0);
     Sight sight;
@@ -364,6 +371,8 @@ Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
     }
     Json h = Json::object();
     h.set("seconds", first.seconds + second.seconds);
+    // (LUFS at the output, of the song as it came: without its compressors, if they were to be set)
+    h.set("before", std::round(first.master * 10) / 10);
     rep.set("heard", h);
     Json res = Json::object();
     res.set("ops", ops); res.set("report", rep);

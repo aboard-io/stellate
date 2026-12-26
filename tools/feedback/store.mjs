@@ -98,7 +98,7 @@ export function keeper({ root = '', dir } = {}) {
   const store = open(dir);
   return async function feedback(q, r) {
     const url = new URL(q.url, 'http://x');
-    if (url.pathname !== '/feedback') return false;
+    if (url.pathname !== '/feedback') { r.setHeader('X-Stellate-Feedback', 'kept'); return false; } // (so the page knows whom to ask: ui/feedback-keep.js)
     const say = (code, value) => {
       const text = typeof value === 'string' ? value : JSON.stringify(value);
       r.writeHead(code, { ...HEAD, 'Content-Type': (typeof value === 'string' ? 'text/plain' : 'application/json') + '; charset=utf-8' });

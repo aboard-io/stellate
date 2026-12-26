@@ -370,7 +370,9 @@ function tint(parent, id, v) {
   x.style.background = `linear-gradient(90deg, ${TINTS.map((q, i) => q + ' ' + i * 25 + '%').join(', ')})`; x.tabIndex = 0; x.setAttribute('role', 'slider'); x.setAttribute('aria-label', c.name); x.setAttribute('aria-valuemin', 0); x.setAttribute('aria-valuemax', 4); x.dataset.key = id;
   const show = () => { say.textContent = c.show(v.color); mark.style.left = v.color * 25 + '%'; x.setAttribute('aria-valuenow', v.color); x.setAttribute('aria-valuetext', c.show(v.color)); }, put = q => { q = clamp(q, 0, 4); if (Math.abs(q - Math.round(q)) < 0.12) q = Math.round(q); c.set(+q.toFixed(2)); show(); push(); }; show();
   const at = e => { const r = x.getBoundingClientRect(); put((e.clientX - r.left) / r.width * 4); };
-  pressed(x, e => { if (e.button) return; e.preventDefault(); x.focus({ preventScroll: true }); x.setPointerCapture(e.pointerId); at(e); }, at); x.onpointermove = e => { if (x.hasPointerCapture(e.pointerId)) at(e); };
+  pressed(x, e => { if (e.button) return; e.preventDefault(); x.focus({ preventScroll: true }); x.setPointerCapture(e.pointerId); held = true; at(e); }, at);
+  // (a finger is lent to what it came down on before it has it, so that says nothing: `held` does)
+  let held = false; x.onpointermove = e => { if (held) at(e); }; x.onpointerup = x.onpointercancel = () => { held = false; };
   x.onkeydown = e => { const by = { ArrowRight: 0.25, ArrowUp: 0.25, ArrowLeft: -0.25, ArrowDown: -0.25 }[e.key]; if (by) { e.preventDefault(); e.stopPropagation(); put(v.color + by); } };
 }
 function voiceCard(parent, k) {

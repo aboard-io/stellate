@@ -58,7 +58,7 @@ let tutorial = {
     },
     {
       goal: "One long note",
-      ask: "Press the button below. Drag from the first square to the last square on the same row.",
+      ask: "Press the button below. Hold down the first square of a row, then drag to the last square.",
       at: "notes 1 4", focus: ["tab:clip", "notes"],
       check: {track: 4, len: 12, long: 10},
       do: {say: "Make them 3 beats long", run: "pattern.len", args: {value: 12}},
@@ -73,7 +73,7 @@ let tutorial = {
     },
     {
       goal: "The bass walks",
-      ask: "Press the button below. Drag across four squares for each note. Start on steps 1, 5 and 9, just like the harpsichord.",
+      ask: "Press the button below. For each note, hold down a square and drag across four. Start on steps 1, 5 and 9, just like the harpsichord.",
       at: "notes 1 2", focus: ["tab:clip", "notes"],
       check: {track: 2, len: 12, on: [1, 5, 9]},
       do: {say: "Make them 3 beats long", run: "pattern.len", args: {value: 12}},
@@ -89,21 +89,21 @@ let tutorial = {
     },
     {
       goal: "A second part",
-      ask: "Press + at the end of the strip above Chords. It adds a copy of Verse.",
+      ask: "Press + at the end of the strip above Chords. It adds Verse 2, a copy of Verse.",
       at: "part 1", focus: ["add part"],
       check: {parts: 2},
       recap: "The parts still share their notes. Give the second part its own tune.",
     },
     {
       goal: "Answer the first tune",
-      ask: "Press Show me, then Make this one different. Drag two harpsichord notes up or down to new light rows. Keep their timing. Try ending on G.",
+      ask: "Press Show me, then Make this one different. Hold two of the harpsichord's notes, one after the other, and drag them up or down to new light rows. Keep their timing. Try ending on G.",
       at: "notes 2 3", focus: ["tab:clip", "notes", "only"],
       check: {part: 2, track: 3, changed: 2, on: [1, 5, 9], in_key: true, own: true},
       recap: "The answer changes the melody while keeping the dance pulse.",
     },
     {
       goal: "Give the answer an ending",
-      ask: "Press Show me. Press Double twice to fill four bars. In the last bar, add a shorter note between two beats. Listen for how it leads into the ending.",
+      ask: "Press Show me. Press ⋯ over the notes, then Double twice, to fill four bars. In the last bar, add a shorter note between two beats. Listen for how it leads into the ending.",
       at: "notes 2 3", focus: ["tab:clip", "notes", "double"],
       check: {part: 2, track: 3, len: 48, from: 37, to: 48, notes: 4},
       recap: "The last bar now differs from the first three.",

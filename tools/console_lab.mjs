@@ -19,8 +19,8 @@ const report = song => { const r = call('smartMix', [{ song: JSON.stringify(song
 const put = (song, ops) => { const s = structuredClone(song); for (const o of ops) { let x = s; for (const k of o.path.slice(0, -1)) x = x[k]; const k = o.path.at(-1); if (o.value === undefined) delete x[k]; else x[k] = structuredClone(o.value); } return s; };
 const PLAIN = { name: 'plain', parts: [{ for: ['ANY'], level: 0 }], pads: Object.fromEntries(['kick', 'snare', 'hat', 'cymbal', 'tom', 'other'].map(k => [k, {}])), master: { loudness: -16 } };
 
-// how much louder each sound is than the rule says (ui/presets/heard.json); --learn FILE writes it, from what these songs measure
-const learn = opt('--learn'), book = path.join(ui, 'presets/heard.json'), heard = learn || args.includes('--unheard') || !fs.existsSync(book) ? null : read(book), told = {};
+// how much louder each part is than the rule says (tools/heard_lab.mjs measures it); --unheard: without it
+const heard = args.includes('--unheard') ? null : read(path.join(ui, 'presets/heard.json')), told = {};
 
 // the songs, as the band makes them, and each through each console
 execFileSync('node', [path.join(here, 'genre_eval_corpus.js'), dir, '--genres', opt('--genres', 'COASTROCK,TECHNO,SYMPHONY'), '--seeds', opt('--seeds', '7')], { stdio: 'inherit' });
@@ -51,16 +51,10 @@ if (args.includes('--parts')) for (const r of lines) {
   console.log(r.file.replace('.json', '').padEnd(40) + rows.map(x => x.n + ' ' + (x.got - x.want - off).toFixed(1)).join('  '));
 }
 console.log(missed ? missed + ' outside' : 'All inside.');
-// THE LOUDNESS OF EACH SOUND, learnt: heard at the strip against the rule, on the same song. The middle of what each sound
-// measures, and of each role for a sound not met; from the plain mixes alone, which have nothing on them but a fader
-const gaps = []; for (const r of lines.filter(l => l.file.includes('--plain.'))) { const { song } = told[r.file], rep = report(song); r.tracks.forEach((t, i) => { const q = rep.tracks.find(x => x.t === i); if (q && q.loudness != null && t.lufs > -50) gaps.push({ file: r.file, key: C.keyOf(song.tracks[i]), role: q.role, by: t.lufs - q.loudness }); }); }
+const gaps = []; for (const r of lines.filter(l => l.file.includes('--plain.'))) { const { song } = told[r.file], rep = report(song); r.tracks.forEach((t, i) => { const q = rep.tracks.find(x => x.t === i); if (q && q.loudness != null && t.lufs > -50) gaps.push({ file: r.file, by: t.lufs - q.loudness, told: heard ? C.louder(heard, song.tracks[i], q.role) : 0 }); }); }
 const mid = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
-if (learn) {
-  const by = k => Object.fromEntries([...new Set(gaps.map(g => g[k]))].sort().map(v => [v, Math.round(mid(gaps.filter(g => g[k] === v).map(g => g.by)) * 10) / 10]));
-  fs.writeFileSync(learn, JSON.stringify({ about: 'dB each sound is heard above what SMART MIX works out from its notes: node tools/console_lab.mjs DIR --learn FILE', roles: by('role'), sounds: by('key') }, null, 1) + '\n');
-}
 { // the balance: how far apart the parts of a song come to stand from where the rule puts them, with and without the book
-  const h = learn ? read(learn) : read(book), left = g => g.by - C.louder(h, g.key, g.role), spread = f => { const v = [...new Set(gaps.map(g => g.file))].map(s => gaps.filter(g => g.file === s)).filter(a => a.length > 2).flatMap(a => { const m = mid(a.map(f)); return a.map(x => f(x) - m); }); return { rms: Math.sqrt(v.reduce((a, x) => a + x * x, 0) / v.length), over: v.filter(x => Math.abs(x) > 4).length / v.length }; };
+  const left = g => g.by - g.told, spread = f => { const v = [...new Set(gaps.map(g => g.file))].map(s => gaps.filter(g => g.file === s)).filter(a => a.length > 2).flatMap(a => { const m = mid(a.map(f)); return a.map(x => f(x) - m); }); return { rms: Math.sqrt(v.reduce((a, x) => a + x * x, 0) / v.length), over: v.filter(x => Math.abs(x) > 4).length / v.length }; };
   const a = spread(g => g.by), b = spread(left); console.log(gaps.length + ' parts: against the rule ' + a.rms.toFixed(1) + ' dB rms, ' + Math.round(a.over * 100) + '% over 4 dB; with the sounds measured ' + b.rms.toFixed(1) + ' dB, ' + Math.round(b.over * 100) + '%');
 }
 // one loudness for every clip of a song: the quietest's, so nothing is turned up into its ceiling

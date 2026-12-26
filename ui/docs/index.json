@@ -18229,15 +18229,23 @@
   "group": "Commands",
   "number": "7.127",
   "path": "ref/cmd-pattern",
-  "cells": 60,
+  "cells": 64,
   "heads": [
    {
     "id": "cell-clear",
     "text": "cell.clear"
    },
    {
+    "id": "cell-clearall",
+    "text": "cell.clearAll"
+   },
+   {
     "id": "cell-copy",
     "text": "cell.copy"
+   },
+   {
+    "id": "cell-copyall",
+    "text": "cell.copyAll"
    },
    {
     "id": "cell-copynotes",
@@ -18252,6 +18260,10 @@
     "text": "cell.move"
    },
    {
+    "id": "cell-moveall",
+    "text": "cell.moveAll"
+   },
+   {
     "id": "cell-newnotes",
     "text": "cell.newNotes"
    },
@@ -18262,6 +18274,10 @@
    {
     "id": "cell-paste",
     "text": "cell.paste"
+   },
+   {
+    "id": "cell-pasteall",
+    "text": "cell.pasteAll"
    },
    {
     "id": "cell-repeat",

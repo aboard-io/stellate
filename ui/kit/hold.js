@@ -106,7 +106,8 @@ function over(el, begin, tap) {
     if (e.button || !e.isPrimary || last === e) return;
     last = e;
     const ways = scrolls(el), { clientX, clientY } = e;
-    asks = { e, ways, timer: W.setTimeout(() => take(clientX, clientY), RESTS) };
+    // (a page that was busy hears late of a finger that has long gone on: what waits is heard first)
+    asks = { e, ways, timer: W.setTimeout(() => W.requestAnimationFrame(() => { if (asks?.e === e) asks.timer = W.setTimeout(() => take(clientX, clientY), 0); }), RESTS) };
     if (!ways.x && !ways.y) take(clientX, clientY);
   });
   el.addEventListener('touchmove', e => {
@@ -120,12 +121,45 @@ function over(el, begin, tap) {
     // (from where it came down: what it holds stays under it)
     take(asks.e.clientX, asks.e.clientY);
   }, { passive: false });
+  // (a finger that is going the way the page scrolls is not resting, even before the page goes)
+  el.addEventListener('pointermove', e => {
+    if (!asks || e.pointerId !== asks.e.pointerId) return;
+    const x = Math.abs(e.clientX - asks.e.clientX), y = Math.abs(e.clientY - asks.e.clientY);
+    if (Math.max(x, y) >= SURE && asks.ways[x > y ? 'x' : 'y']) forget();
+  });
   el.addEventListener('pointerup', e => { if (asks) { forget(); tap?.(e); } has = false; });
   el.addEventListener('pointercancel', () => { forget(); has = false; });
 }
 
+const LONG = 500; // ms: a finger that rests so long asks for the menu, as the right button does
+/**
+ * a finger that rests on EL calls GO, and so does the right button. Some browsers send a contextmenu for both, others only for the
+ * button, so it is heard once whoever says it first. What the finger would have pressed as it goes up is not pressed.
+ * @param {HTMLElement} el @param {() => void} go
+ */
+function rests(el, go) {
+  let timer = 0, x = 0, y = 0, last = -1e9;
+  const forget = () => { W.clearTimeout(timer); timer = 0; }, ask = () => { forget(); if (performance.now() - last < 700) return; last = performance.now(); if (now) cancel(); go(); };
+  el.addEventListener('contextmenu', e => { if (e.defaultPrevented) return; e.preventDefault(); ask(); });
+  el.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || !e.isPrimary) return;
+    [x, y] = [e.clientX, e.clientY];
+    forget();
+    timer = W.setTimeout(() => {
+      if (several || down.size > 1 || !el.isConnected) return;
+      const eat = (/** @type {Event} */ ev) => { ev.preventDefault(); ev.stopPropagation(); };
+      W.addEventListener('click', eat, ON);
+      const off = () => { free.delete(off); W.setTimeout(() => W.removeEventListener('click', eat, ON), 60); };
+      free.add(off);
+      ask();
+    }, LONG);
+  });
+  el.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - x, e.clientY - y) > SURE) forget(); });
+  for (const kind of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(kind, forget);
+}
+
 W.S88Hold = {
-  over,
+  over, rests,
   start, finish, cancel,
   /** more fingers than one are down, or were until just now */
   get several() { return several || down.size > 1; },

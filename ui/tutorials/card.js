@@ -198,7 +198,7 @@ function look() {
 function build() {
   const head = H('header', { title: msg('card-drag-to-move-it') }), body = H('div', { class: 'tbody', 'aria-live': 'polite' }), foot = H('footer'), el = H('section', { class: 'pl tcard', role: 'region', 'aria-label': msg('card-tutorial') }, head, body, foot), ring = H('div', { class: 'tring', 'aria-hidden': 'true', hidden: true }); doc.body.append(ring, el); C = { el, head, body, foot, ring };
   for (const k of ['keydown', 'wheel', 'pointerdown']) el.addEventListener(k, e => { if (k !== 'keydown' || e.target.closest('button') && [' ', 'Enter'].includes(e.key)) e.stopPropagation(); });
-  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; head.setPointerCapture(e.pointerId); const move = q => Object.assign(el.style, { left: Math.max(4, Math.min(root.innerWidth - r.width - 4, q.clientX - x)) + 'px', top: Math.max(4, Math.min(root.innerHeight - 50, q.clientY - y)) + 'px', right: 'auto', bottom: 'auto', width: r.width + 'px' }); head.addEventListener('pointermove', move); const off = () => head.removeEventListener('pointermove', move); head.addEventListener('pointerup', off, { once: true }); head.addEventListener('pointercancel', off, { once: true }); });
+  head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; head.setPointerCapture(e.pointerId); const move = q => { C.placed = true; el.classList.remove('goes'); Object.assign(el.style, { left: Math.max(4, Math.min(root.innerWidth - r.width - 4, q.clientX - x)) + 'px', top: Math.max(4, Math.min(root.innerHeight - 50, q.clientY - y)) + 'px', right: 'auto', bottom: 'auto', width: r.width + 'px' }); }; head.addEventListener('pointermove', move); const off = () => head.removeEventListener('pointermove', move); head.addEventListener('pointerup', off, { once: true }); head.addEventListener('pointercancel', off, { once: true }); });
 }
 const button = (label, k, go, o = {}) => H('button', { type: 'button', class: 'pl-b' + (o.go ? ' go' : ''), 'data-k': k, disabled: o.off || null, onclick: go }, label);
 const meter = () => { const p = T.p, sc = T.score || { have: 0, need: 1, say: '' }, box = C.body.querySelector('.tfar'), done = p.done[p.at]; if (!box) return; box.replaceChildren(H('div', { role: 'progressbar', 'aria-label': msg('card-this-step'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(sc.have / sc.need * 100) }, H('i', { style: { width: sc.have / sc.need * 100 + '%' } })), H('span', null, done ? 'Done' : sc.say)); const n = C.foot.querySelector('[data-k=tnext]'); if (n) { n.textContent = done ? msg('card-next') : msg('card-skip'); n.classList.toggle('go', !!done); } };
@@ -234,7 +234,7 @@ function basics() {
   C.body.scrollTop = 0;
   if (T.phase === 'offer') {
     C.body.replaceChildren(H('h3', null, 'New to Stellate?'),
-      H('p', null, 'Try a quick tour of tracks, bars, patterns and sections before this tutorial. Your song stays as it is.'),
+      H('p', null, 'Try a quick tour of tracks, bars, patterns and parts before this tutorial. Your song stays as it is.'),
       button(msg('card-take-the-tour'), 'ttour', () => basicsPage(0), { go: true }));
     C.foot.replaceChildren(button(msg('card-skip-for-now'), 'tskip', startLesson), button(msg('card-dismiss-and-don-t-show-again'), 'tdismiss', dismissBasics));
     return;
@@ -244,14 +244,14 @@ function basics() {
     ['Tracks play together', 'Stellate is a music studio. Read a song from left to right. Each row is a track for one sound. Here, drums and bass play together.', 'Hide the bass', 'Only the drums are left. You can change one track without changing the others.'],
     ['Bars count time', 'A beat is the pulse you tap along to. A bar is a group of beats. Count four beats in each bar of this example.', 'Count in three', 'In 3/4, count 1, 2, 3 and start again. There are still two bars here.'],
     ['Patterns repeat', 'A pattern is a short set of notes or drum hits on one track. Here the same one-bar drum pattern, A, repeats in bar 2.', 'Change pattern A', 'Both bars changed because they share a pattern. In Notes, choose Make this one different to edit just one.'],
-    ['Sections shape the song', 'A section is a stretch of the song that includes all tracks. Here the verse lasts two bars. Add a chorus after it.', 'Add a chorus', 'The chorus uses the same drum pattern and brings in bass. Read across for what changes, down for what plays together.']
+    ['Parts shape the song', 'A part is a stretch of the song that includes all tracks. Here the verse lasts two bars. Add a chorus after it.', 'Add a chorus', 'The chorus uses the same drum pattern and brings in bass. Read across for what changes, down for what plays together.']
   ][i];
   const row = (name, cells, kind) => H('div', { class: 'tour-row ' + kind }, H('b', null, name), cells.map(x => H('span', x === '–' ? { class: 'silent', 'aria-label': msg('card-silent') } : null, x)));
   const chart = H('div', { class: 'tour-chart' });
   if (i === 1) {
     chart.append(row('Bar', ['1', '2'], 'labels'), row('Beat', Array(2).fill(tried ? '1  2  3' : '1  2  3  4'), 'drums'));
   } else if (i === 3) {
-    chart.append(row('Section', tried ? ['Verse', 'Chorus'] : ['Verse'], 'labels'),
+    chart.append(row('Part', tried ? ['Verse', 'Chorus'] : ['Verse'], 'labels'),
       row('Bar', tried ? [1, 2, 3, 4] : [1, 2], 'labels'),
       row('Drums', tried ? ['A', 'A', 'A', 'A'] : ['A', 'A'], 'drums'),
       row('Bass', tried ? ['–', '–', 'B', 'B'] : ['–', '–'], 'bass'));
@@ -304,8 +304,37 @@ function draw() {
   }
   if (focused) { const e = C.el.querySelector(key(focused)); if (e) e.focus({ preventScroll: true }); } mark();
 }
+/** the card stands clear of what the step talks about, and of the panel that is in, unless a hand has put it where it is. On a phone it is at the foot */
+function aside(el, thing) {
+  const { style, classList } = C.el;
+  if (root.innerWidth < 700) { if (!C.placed) for (const k of ['left', 'top', 'right']) style[k] = ''; return; }
+  if (C.placed || root.S88Plain.dragging) return;
+  const W = root.innerWidth, Y = root.innerHeight, c = C.el.getBoundingClientRect();
+  let panel = thing;
+  for (let e = el.parentElement; e && e !== doc.body; e = e.parentElement) {
+    const q = shown(e);
+    if (!q) continue;
+    if ((q.right - q.left) * (q.bottom - q.top) > W * Y * .3) break;
+    panel = q;
+  }
+  const over = (q, x, y) => Math.max(0, Math.min(q.right, x + c.width) - Math.max(q.left, x)) * Math.max(0, Math.min(q.bottom, y + c.height) - Math.max(q.top, y));
+  /** what a place costs: the thing itself covered most of all, then its panel. A short way is better than a long one */
+  const cost = (x, y) => over(thing, x, y) * 20 + over(panel, x, y) + Math.hypot(x - c.left, y - c.top) * 5;
+  const now = cost(c.left, c.top);
+  if (now < 200) return;
+  let best = now * .6, to = null;
+  for (let i = 0; i <= 8; ++i) for (let j = 0; j <= 6; ++j) {
+    const x = 14 + (W - c.width - 28) * i / 8, y = 64 + Math.max(0, Y - c.height - 78) * j / 6, q = cost(x, y);
+    if (q < best) { best = q; to = [x, y]; }
+  }
+  if (!to) return;
+  Object.assign(style, { left: c.left + 'px', top: c.top + 'px', right: 'auto' });
+  C.el.getBoundingClientRect(); // (it goes from where it is)
+  classList.add('goes');
+  Object.assign(style, { left: Math.round(to[0]) + 'px', top: Math.round(to[1]) + 'px' });
+}
 /** the ring round the thing the step talks about */
-function mark() { if (!C || !T) return; const el = T.phase === 'step' && !C.el.classList.contains('shut') && !T.p.done[T.p.at] && !doc.querySelector('.pl-pop') ? target(step()) : null; C.ring.hidden = !el; if (!el) return; const r = shown(el), x = Math.max(2, r.left - 5), y = Math.max(2, r.top - 5); Object.assign(C.ring.style, { left: x + 'px', top: y + 'px', width: Math.min(root.innerWidth - 2, r.right + 5) - x - 6 + 'px', height: Math.min(root.innerHeight - 2, r.bottom + 5) - y - 6 + 'px' }); }
+function mark() { if (!C || !T) return; const el = T.phase === 'step' && !C.el.classList.contains('shut') && !T.p.done[T.p.at] && !doc.querySelector('.pl-pop') ? target(step()) : null; C.ring.hidden = !el; if (!el) return; const r = shown(el), x = Math.max(2, r.left - 5), y = Math.max(2, r.top - 5); Object.assign(C.ring.style, { left: x + 'px', top: y + 'px', width: Math.min(root.innerWidth - 2, r.right + 5) - x - 6 + 'px', height: Math.min(root.innerHeight - 2, r.bottom + 5) - y - 6 + 'px' }); aside(el, r); }
 function close() { keep(); clearInterval(timer); timer = 0; T = null; if (C) { C.el.remove(); C.ring.remove(); C = null; } }
 /** put a tutorial's card up: where it was left, or at the start. `source`: a script of the person's own */
 async function open(id, page, source) {

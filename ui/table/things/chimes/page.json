@@ -1,0 +1,97 @@
+{
+  "id": "table/chimes",
+  "sentence": "An instrument that the weather plays, with six notes that go together in any order.",
+  "chain": {
+    "makes": "Brass tubes, each struck by a swinging piece of wood",
+    "shapes": "Where the tube is struck, which is another place on each of them",
+    "stands": "On a wooden stand, near a fan or a window"
+  },
+  "play": {
+    "how": "Drag up to open the window. Drag sideways to draw the sail aside, and drag it back. Keys strike the tube that is nearest.",
+    "range": [
+      60,
+      81
+    ],
+    "riff": [
+      [
+        0,
+        64,
+        2
+      ],
+      [
+        2,
+        69,
+        2
+      ],
+      [
+        4,
+        60,
+        4
+      ]
+    ]
+  },
+  "question": "Which tubes does the clapper strike one after the other, and which never?",
+  "defines": [
+    {
+      "what": "They ring on",
+      "listen": "A tube still sounds when the next one is struck.",
+      "remove": {
+        "set": "RING",
+        "to": 0
+      },
+      "then": "Each stroke is a short knock with a note in it.",
+      "measure": {
+        "of": "how long the sound goes on",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "The wind",
+      "listen": "The strokes come in bunches, with rests between them.",
+      "remove": {
+        "set": "BREEZE",
+        "to": 0
+      },
+      "then": "With no wind they hang still.",
+      "measure": {
+        "of": "how many strokes there are in a minute",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Leather on the wood",
+      "listen": "Even a hard stroke begins softly.",
+      "remove": {
+        "set": "HARD",
+        "to": 100
+      },
+      "then": "Bare wood on brass, and much brighter.",
+      "measure": {
+        "of": "brightness of the first tenth of a second",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Before a storm",
+      "why": "The clapper is thrown about, and hits two tubes almost at once."
+    },
+    {
+      "name": "Large ones",
+      "why": "An octave lower, and slow enough to hear each tube beat with itself."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/fan",
+      "why": "What to stand beside it."
+    },
+    {
+      "id": "table/tongues",
+      "why": "Struck metal as well, but one body and not six."
+    }
+  ],
+  "history": "Bells that the wind rings hung from temple roofs in Asia long before there were tubes.",
+  "care": "Take the clapper down in a gale, or the neighbours will."
+}

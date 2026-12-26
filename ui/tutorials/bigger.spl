@@ -15,7 +15,7 @@ let tutorial = {
     },
     {
       goal: "Hold back the opening",
-      ask: "Stop. Press Show me. Tap the kick name on the left. In the Loudness strip below the grid, drag across all eight kicks at about half height. Leave the master volume alone.",
+      ask: "Stop. Press Show me. Tap the kick name on the left. Velocity, below the grid, is how hard each note is struck. Drag across all eight kicks there, at about half height. Leave the master volume alone.",
       at: "notes 1 1", focus: ["drum:1", "under"],
       check: {part: 1, track: 1, drum: 1, soft: 78},
       recap: "A quieter opening leaves room for the full kick to surprise you.",

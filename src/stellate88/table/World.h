@@ -118,6 +118,14 @@ public:
         const int up = d >= 0 ? d / many : -((many - 1 - d) / many);
         return float(12 * (octave + 1 + up) + key + list[d - up * many]);
     }
+    // the k-th of a set of notes that a maker tuned: 0 the whole scale, 1 five notes of it, 2 a chord. From this degree (1 the key)
+    float tuned(int k, int how, int from, int octave) const {
+        static constexpr int FIVE[] = { 0, 1, 2, 4, 5 }, CHORD[] = { 0, 2, 4 };
+        int many = 0;
+        for (int i = 0; i < 12; ++i) many += scale >> i & 1;
+        const int d = many < 7 || how == 0 ? k : how == 1 ? FIVE[k % 5] + many * (k / 5) : CHORD[k % 3] + many * (k / 3);
+        return degree(from - 1 + d, octave);
+    }
     static double hertz(float note) { return 440 * std::pow(2.0, (double(note) - 69) / 12); }
 
     // the same number for the same place in the same song, whoever asks and whenever. 0..1

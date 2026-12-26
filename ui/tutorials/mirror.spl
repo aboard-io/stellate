@@ -44,7 +44,7 @@ let tutorial = {
     },
     {
       goal: "Change how one becomes the other",
-      ask: "Still in the second scene, press the menu beside Comes in by and choose something else.",
+      ask: "Still in the copy, press the menu beside Comes in by and choose something else.",
       at: "video", focus: ["change"],
       check: {change: true},
       recap: "A cut surprises, a fade joins, and a wipe pushes one picture out with the next.",
