@@ -1223,7 +1223,9 @@ interface Pen {
   wrap(words: string, x: number, y: number, w: number, rows: number, o?: TextLook): number;
   /** a sign that a kind or the library has */
   sign(name: string, x: number, y: number, size: number, ink?: Paint): void;
-  image(src: string, x: number, y: number, w: number, h: number, say: string): void;
+  /** a picture by its address, whole, in the middle of the box. until: one that is shown there while this one is still loading, such
+   * as the same picture smaller */
+  image(src: string, x: number, y: number, w: number, h: number, say: string, until?: string): void;
   sheet(sheet: Sheet, x: number, y: number, w: number, h: number): void;
   /** how wide words are */
   measure(words: string, o?: TextLook): number;
