@@ -17,7 +17,7 @@ To hear it, choose Nylon Guitar and play two notes near each other, first with a
 
 ## Rules in the engine
 
-The score decides when, which and how hard. The player only decides how that is played. It adds no notes and moves none.
+The score decides when, which and how hard. The player only decides how that is played. It adds no notes and moves none, but for the few thousandths of a second a chord's fingers take to land.
 
 - Each track has one `Performer` ([Performer.h](../src/stellate88/Performer.h)) for its sound. A new sound starts a new one.
 - Notes within 30 ms are one stroke, unless they are joined. So a very quick ornament can be taken for a chord.
@@ -28,6 +28,46 @@ The score decides when, which and how hard. The player only decides how that is 
 - With Player at 0 it still keeps track, so you can turn it up while a key is down.
 
 On the piano each hand reaches an octave with up to five fingers. On the guitar it looks for free strings, reach and four fingers, or a finger laid across. If no hand could play it, it still plays the notes you wrote.
+
+## The touch
+
+A listener that heard every model alone in a song said much the same of nearly all: every stroke is alike, and held notes stand still. It was right. The same grand piano key struck ten times gave ten copies of one sound, to the last sample. Three things were wrong: 105 of the 165 model sounds had Player at 0; what the player did to a stroke came to under half a dB; and struck things and reeds had no player at all.
+
+So there is one touch for all of them ([Touch.h](../src/stellate88/Touch.h)). It is worked out from the song's seed, the track and the note's place since PLAY. A song plays the same every time, and an export is what you heard.
+
+**A stroke** is one throw of an arm that drifts and puts itself right.
+
+- How hard, with what and where. The three move together a little: a harder stroke is a brighter one.
+- Quick strokes go down and up, thumb and finger, right hand and left. The second is weaker and lands in another place. After a third of a second the hand is ready again and gives the strong one.
+- Each partial is a little its own at every stroke, more so if the string or bar still moved from the last.
+- In a chord the arm is shared and each finger is a little its own, in weight and in time: up to 10 to 16 ms on keys, 28 on an accordion.
+
+**A held note** is one breath or one bow. The pressure comes on, leans, tires and tapers over the written length, and level, tone and a few cents follow it. Most notes swell and settle. Some are leaned on at once, some grow all the way. A note too short for that has none of it. A slur carries the pressure over from the note it leaves. While the pitch is between two notes the pressure eases and the tone darkens. Vibrato waits for the note to settle, and no two waits are alike.
+
+**A bellows** is one for the whole instrument. It goes out and in, turns between notes where it can, and dips as it turns.
+
+**A bar or a pan** rings in pairs a hair apart, so it beats as metal does.
+
+**A section** is people: each desk has its own moment, weight, vibrato, swell and turn of the bow.
+
+Player is the depth. At 50 (100 for bowed strings) it is a natural player, at 100 a loose one, at 0 none of it is there and the sound is the old one to the last bit. The tabla, the guqin and the singer have players of their own and take none of this.
+
+How far it goes was read off recordings with `tools/listen/spread.py`. Median difference between two strokes meant alike, in dB: loudness, the first 40 ms, the next 260.
+
+| | Real | Before | Now |
+| --- | --- | --- | --- |
+| Upright piano | .5, 2.9, 3.1 | .2, 1.2, 1.8 | .9, 2.2, 3.1 |
+| Grand piano | the upright's | 0, 0, 0 | .9, 2.3, 2.3 |
+| Electric guitar | .7, 2.0, 2.4 | .2, .8, 1.2 | @EG |
+| Finger bass | .9, 2.7, 2.5 | .3, .7, 1.0 | @FB |
+| Steel pan | .8, 3.2, 3.3 | .1, .6, .3 | @SP |
+| Hand drums | 1.4, 3.5, 3.0 | .1, .4, .3 | 1.4, 2.7, 2.3 |
+
+And how far a held note of three seconds moves, slowly, from its softest to its loudest, in dB:
+
+| | Real | Before | Now |
+| --- | --- | --- | --- |
+@HELD
 
 ## The measurements
 
