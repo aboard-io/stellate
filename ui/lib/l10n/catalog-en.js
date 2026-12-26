@@ -4261,6 +4261,7 @@ daw-each-sound-on-its-own = Each sound on its own
 daw-edge = Edge
 daw-effect-switch = { $effect } on
 daw-effect-switch-on-track = { $effect } on { $track }
+daw-effect-added = Added { $name }
 daw-effects = Effects
 daw-effects-colour = Colour
 daw-effects-echo = Echo

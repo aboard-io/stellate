@@ -322,6 +322,7 @@ daw-edge = Edge
 # Said by a screen reader for the switch of an effect.
 daw-effect-switch = { $effect } on
 daw-effect-switch-on-track = { $effect } on { $track }
+daw-effect-added = Added { $name }
 daw-effects = Effects
 daw-effects-colour = Colour
 daw-effects-echo = Echo

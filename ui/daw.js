@@ -369,7 +369,9 @@ const addEffect = (at, name, group, m = 'fx+' + performance.now()) => {
   if (typeof at === 'number') at = { t: at };
   if (written(name)) return putEffect(at, name, m);
   const x = newEffect(name, group), n = window.S88App.insertFree((at.t != null ? S().tracks[at.t] : S().groups[at.g]).inserts);
-  return act('insert.add', { ...at, type: name }, m) && (!x.mode || act('insert.mode', { ...at, slot: n, value: x.mode }, m));
+  const done = act('insert.add', { ...at, type: name }, m) && (!x.mode || act('insert.mode', { ...at, slot: n, value: x.mode }, m));
+  if (done) KM()?.announce(msg('daw-effect-added', { name: nice(name) }));
+  return done;
 };
 const listed = (sel, min) => { sel.sees = v => { sel.selectedIndex = Math.round(v) - min; }; return sel; }; // (a list a picture's handle turns)
 const paramKnob = (path, q, o) => window.S88Controls.tag(paramKnob1(path, q, o), '', nice(q.label)), paramKnob1 = (path, q, o = {}) => q.list ? h('label', { style: { display: 'flex', 'flex-direction': 'column', 'align-items': 'center', gap: '7px', width: '100px', 'font-size': '13px', 'font-weight': 600 } }, listed(h('select', { class: 'pl-pick', 'data-k': path.join('.'), 'aria-label': nice(q.label), style: { width: '100px' }, onchange: e => { const v = q.min + e.target.selectedIndex; if (o.set) o.set(v); else edit([O.set(path, v)], q.label); } }, q.list.map((x, i) => h('option', { selected: Math.round(deep(S(), path) ?? q.def) === q.min + i }, nice(x)))), q.min), nice(q.label)) : K(nice(q.label), path, Object.assign({ min: q.min, max: q.max, def: q.def, mid: q.min < 0 }, o));
@@ -551,14 +553,29 @@ function keep(f) {
   // (the drawer lies under an open room, and can hold a thing of the same name: each is found again where it was)
   const place = e => (e.closest('.room') ? 'room ' : ''), name = e => place(e) + (e.dataset.scroll || 'work' + U.view), all = () => [...document.querySelectorAll('.surface, [data-scroll]')], on = document.activeElement;
   const mine = !!on?.matches?.('.cell.full, .clip4') && on.getAttribute('aria-pressed') === 'true';
-  const k = on && on.dataset ? on.dataset.k : null, where = k && place(on), sc = all().map(e => [name(e), e.scrollLeft, e.scrollTop]);
+  const k = on && on.dataset ? on.dataset.k : null, where = k && place(on), sc = all().map(e => [name(e), e.scrollLeft, e.scrollTop]), was = k && on.matches(':focus-visible') && on.getBoundingClientRect();
   N.going();
   f();
   for (const e of all()) { const w = sc.find(x => x[0] === name(e)); if (w) { if (e.dataset.bars == null) e.scrollLeft = w[1]; e.scrollTop = w[2]; } }
   // (a clip that a key moved has another place, and so another name: the one that is chosen keeps the keyboard)
   const clip = '.cell.full[data-main], .clip4[data-main]', now = mine && document.activeElement !== on && document.querySelector(clip);
   if (now) return now.focus({ preventScroll: true });
-  if (k && document.activeElement !== on) { const e = [...document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`)].find(q => place(q) === where); if (e) e.focus({ preventScroll: true }); }
+  if (k && document.activeElement !== on) { const e = [...document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`)].find(q => place(q) === where); if (e) { e.focus({ preventScroll: true }); if (was) inSight(e, was); } }
+}
+/** what the keyboard is on is seen, also where the page put something before it: only the box it is in goes along */
+function inSight(e, was, more = 3) {
+  const box = e.closest('[data-scroll], .surface'), r = e.getBoundingClientRect(), b = box?.getBoundingClientRect();
+  if (!b || Math.abs(r.left - was.left) + Math.abs(r.top - was.top) < 2) return;
+  const out = (a, z, from, to) => z - a >= to - from ? 0 : a < from ? a - from - 12 : z > to ? z - to + 12 : 0;
+  const by = out(r.left, r.right, b.left, b.right);
+  // (a row of cards rests at the start of one: at that of the card before it, where both have room)
+  if (by && getComputedStyle(box).scrollSnapType !== 'none') {
+    const own = [...box.querySelectorAll('.g-el')].findLast(q => q.contains(e)), before = own?.previousElementSibling, a = before?.getBoundingClientRect().left;
+    box.scrollLeft += (a != null && r.right - a < b.width ? a : r.left) - b.left - 18;
+  } else box.scrollLeft += by;
+  box.scrollTop += out(r.top, r.bottom, b.top, b.bottom);
+  // (the cards take their widths after they are there)
+  if (more) requestAnimationFrame(() => { if (document.activeElement === e) inSight(e, was, more - 1); });
 }
 /** The song moves its own settings while it plays, many times a second. Only the controls that show those are told, and an open
  * effect: nothing is made again, and there is nothing new to save */
