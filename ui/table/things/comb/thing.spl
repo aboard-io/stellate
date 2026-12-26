@@ -1,0 +1,74 @@
+# A disc of pins that pluck a steel comb: a melody, one note to a step (src/stellate88/table/Comb.h).
+# @title Music box
+# @about Pins on a disc pluck the teeth of a steel comb. The nearer a pin is to the middle, the higher its note.
+thing comb v1
+  knob COUNT = 20
+  knob GEAR = 71.4
+  knob DEGREE = 0
+  knob OCTAVE = 50
+  knob TEETH = 60
+  knob RING = 55
+  knob HARD = 45
+  knob BOX = 60
+  knob WORN = 10
+  knob LEVEL = 76
+  knob HAMMER = 100
+  native comb
+  stands 36 18 15
+  weighs 2100
+  gear COUNT 3.6 15 reach 6.8
+  pins 0:15 2:45 4:62 6:45 8:85 10:62 12:32 14:45
+  solid box 4.8 0 0 8.6 17 8.6 rim
+  solid box 1.6 0 7 5.4 13 6.5 rim
+  price 0.7
+  control COUNT "Steps round" choice 12 32 "" "How many steps the disc has."
+  control GEAR "Turns" choice 0 7 "" "A gear inside turns the disc slower or faster than the teeth."
+  mark GEAR 0 "¼"
+  mark GEAR 14.3 "⅓"
+  mark GEAR 28.6 "½"
+  mark GEAR 42.9 "⅔"
+  mark GEAR 57.1 "¾"
+  mark GEAR 71.4 "1"
+  mark GEAR 85.7 "1½"
+  mark GEAR 100 "2"
+  control DEGREE "Lowest note" choice 1 7 "" "The note of the song's scale that the longest tooth has. Move it for another chord."
+  mark DEGREE 0 "1"
+  mark DEGREE 16.7 "2"
+  mark DEGREE 33.3 "3"
+  mark DEGREE 50 "4"
+  mark DEGREE 66.7 "5"
+  mark DEGREE 83.3 "6"
+  mark DEGREE 100 "7"
+  control OCTAVE "Octave" choice 2 6 "" "How high the comb is."
+  mark OCTAVE 0 "2"
+  mark OCTAVE 25 "3"
+  mark OCTAVE 50 "4"
+  mark OCTAVE 75 "5"
+  mark OCTAVE 100 "6"
+  control TEETH "Teeth" choice 5 15 "" "How many notes the comb has, up the song's scale from the lowest."
+  control RING "Rings" linear 0 100 "%" "How long a tooth rings before it has died away."
+  control HARD "Pins" linear 0 100 "%" "Round pins or sharp ones."
+  control BOX "Box" linear 0 100 "%" "How much of it is heard through the wood it stands on."
+  control WORN "Worn" linear 0 100 "%" "Each pin is late by its own small amount, and always the same one."
+  control LEVEL "Loud" linear 0 100 "%" "How loud it is on the table."
+  switch HAMMER "Comb down" "Lift the comb off and the disc turns without a sound."
+  main LEVEL
+  group "Disc" COUNT GEAR WORN
+  group "Comb" DEGREE OCTAVE TEETH RING HARD
+  group "Sound" BOX LEVEL HAMMER
+  out "The comb"
+  prints
+  belt 0 0 13 1.6
+  handle LEVEL up
+  handle RING across
+  preset "Music box" OCTAVE 75 RING 55 HARD 45 BOX 60
+  preset "Low tongues" OCTAVE 25 RING 70 HARD 20 BOX 80
+  preset "Glassy" OCTAVE 100 RING 85 HARD 80 BOX 30
+  preset "Damped" OCTAVE 50 RING 12 HARD 55 BOX 90
+  preset "Bass comb" OCTAVE 0 RING 50 HARD 35 BOX 100
+  preset "Old and worn" OCTAVE 75 RING 45 HARD 70 BOX 70 WORN 75
+  when knocked "All of its teeth shiver."
+  when blown "Nothing."
+  when wet "The teeth ring shorter until they are dry."
+  when tied "A belt between two wheels makes them turn as often as each other, whatever their counts."
+  when alone "It stands still until something turns it."

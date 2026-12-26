@@ -29,7 +29,9 @@ constexpr int slotIn = unit::maxIn + 2;   // a slot's inputs, then its level and
 constexpr int lag = 16, ring = 64;        // samples to a shared unit and back; what remembers them
 
 // ---- the patch as written (JSON "v": 2)
-struct Slot { std::string name, unit; Json config; Life life = Life::Note; bool lifeSet = false; std::vector<std::pair<std::string, float>> set; float level = 1, pan = 0; };
+// OWN, one whose life is Instrument: it is not what the voices share but a voice of the patch's own, that no key begins or ends. It
+// always runs, at the pitch and as hard as the last key (middle C before there is one), and cords in its PITCH and GATE play it
+struct Slot { std::string name, unit; Json config; Life life = Life::Note; bool lifeSet = false, own = false; std::vector<std::pair<std::string, float>> set; float level = 1, pan = 0; };
 struct Cable { std::string from, to; float amount = 1; };
 struct Bond { std::string a, b; unit::JointKind kind = unit::JointKind::Hold; unit::JointSetting s; };
 struct Patch {
@@ -58,13 +60,16 @@ extern const char* const sourceNames[S_COUNT]; // "note.vel" ... "in.audio", "in
 
 // ---- what is built
 struct Program {
-    struct S { const Decl* d = nullptr; Json config; std::string name, key; Life life = Life::Note; bool shared = false; int num = 0; };
+    struct S { const Decl* d = nullptr; Json config; std::string name, key; Life life = Life::Note; bool shared = false, own = false; int num = 0; };
     struct C { int from = -1, out = 0, to = 0, in = 0; bool audio = false; int num = 0; }; // from -1: a Source
     struct J { int a = 0, ap = 0, b = 0, bp = 0; unit::JointKind kind = unit::JointKind::Hold; int num = 0; };
-    std::vector<S> slots; std::vector<C> cables; std::vector<J> joints;
+    // a cable that plays a slot, in the place of the note: "x.pitch", octaves over the key (1 is an octave), and "x.gate", over a
+    // half it is held. Any unit of a voice's, or of the patch's own voice, has the two, whatever inputs it has of its own
+    struct K { int from = -1, out = 0, to = 0; bool gate = false; int num = 0; };
+    std::vector<S> slots; std::vector<C> cables; std::vector<J> joints; std::vector<K> plays;
     std::vector<int> order;    // the slots, each after what feeds it wherever that can be
     int nums = 0, cost = 0;    // cost: slots of the pool a voice takes
-    bool anyShared = false;
+    bool anyShared = false, anyOwn = false;
     int heavy = 0;             // how many heavy effects it has (UnitFx.h)
     std::string key;           // two patches with one key have one Program
     unit::In input(int slot, int in) const;
@@ -132,11 +137,17 @@ private:
         bool mine = false, awake = false, dead = false, ported = false, after = false, snap = false; // after: fed by a unit with ports
         std::vector<int> audio;                    // the inputs to work out each sample
         std::vector<int> cables;                   // the cables that end here
+        // (Program::K) what plays it besides the note: a cord in its PITCH, a cord in its GATE, and what they are at. It is begun and
+        // told of the note by ready(), once what plays it has run. TOLD: this block's word, not yet given it (DUE)
+        std::vector<int> played;
+        bool tuned = false, gated = false, high = false, down = false, begun = false, due = false, pending = false; float oct = 0;
+        unit::Block told; unit::NoteOn on;
     };
     void rows(const Context&, bool now);
     void inputs(const Context&, bool now);
     void gather(int s);
     void run(int s);
+    void ready(int s);            // the PITCH and GATE jacks, at a sample, before the unit runs
     const Program* P = nullptr;
     double sr = 48000;
     bool side = false; // the instrument's half
@@ -161,6 +172,7 @@ private:
     bool leaving = false; std::vector<uint8_t> mask; int fade = 0; int fresh = 1;
     int faults = 0;
     float peak = 0, tail = 1;
+    int gone = 0; // samples since the last control block
 };
 
 // the instrument's half of a program, once a track: its units, and the lines' far ends
@@ -168,7 +180,7 @@ struct Shared {
     Runtime run;
     struct Bus { float sum[ring] = {}, back[ring] = {}; uint8_t n[ring] = {}; }; // a port's waves in from every voice, and the port's own flow back
     std::vector<Bus> bus;                       // one a (slot, port) that a joint from the voices' side reaches
-    std::vector<std::array<float, ring>> feed;  // one a cable from the voices' side
+    std::vector<std::array<float, ring>> feed;  // one a cable from the voices' side, then one a Program::K
     std::vector<int> busOf;                     // slot * maxPort + port: its bus, or -1
     const Program* P = nullptr;
     uint64_t clock = 0; int quiet = 0;
@@ -183,7 +195,7 @@ struct Shared {
     void render(const Context&, float* L, float* R, int n);
     // another program's instrument under sounding voices (its run.ready()): the units both have, and what is on the lines
     void take(Shared& was, const Context&);
-    bool sounding() const { return quiet < 48000 || rings; }
+    bool sounding() const { return quiet < 48000 || rings || P->anyOwn; }
 };
 
 } // namespace graph

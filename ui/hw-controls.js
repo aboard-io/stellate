@@ -276,7 +276,8 @@ function bindControl(el, onChange, read) {
       at();
     };
     const onUp = up => {
-      if (up.pointerId !== ev.pointerId) return;
+      // (a finger was lent to the part of the picture it came down on, and what that part loses is not lost to the control)
+      if (up.pointerId !== ev.pointerId || up.type === 'lostpointercapture' && up.target !== el) return;
       el.classList.remove('is-dragging');
       if (typeof lock === 'function') lock();
       for (const [type, fn] of ends) el.removeEventListener(type, fn);

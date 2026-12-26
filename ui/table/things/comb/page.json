@@ -1,0 +1,36 @@
+{
+  "id": "table/comb",
+  "sentence": "A turning disc of pins under a steel comb, which plays one tune for as long as it is turned.",
+  "chain": {
+    "makes": "A pin that bends a steel tooth up and lets it go",
+    "shapes": "Fifteen teeth at most, cut from one piece of steel, and tuned to the song's scale",
+    "stands": "On a thin box of spruce, which is most of what one hears"
+  },
+  "play": {
+    "how": "Stand it in the teeth of a wheel that turns. Tap a hole to put a pin in. Drag a pin towards the middle for a higher note, and round the disc for another time.",
+    "range": [48, 96],
+    "riff": [[0, 60, 2], [2, 67, 2], [4, 72, 2], [6, 67, 2]]
+  },
+  "question": "Do you hear the pin touch the tooth before it plucks it?",
+  "defines": [
+    { "what": "A comb of steel", "listen": "Each note goes on ringing under the next ones.",
+      "remove": { "set": "RING", "to": 0 }, "then": "Each note is gone before the next one comes.",
+      "measure": { "of": "how long a note takes to die away", "goes": "down" } },
+    { "what": "The box it stands on", "listen": "It is warm, and sounds as large as the box.",
+      "remove": { "set": "BOX", "to": 0 }, "then": "It is thin, and small enough for a pocket.",
+      "measure": { "of": "loudness under five hundred hertz", "goes": "down" } },
+    { "what": "Sharp pins", "listen": "There is a bright edge at the start of a note.",
+      "remove": { "set": "HARD", "to": 0 }, "then": "The notes begin round and soft.",
+      "measure": { "of": "brightness of the first tenth of a second", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Bass comb", "why": "Teeth as long as a hand, on a box that is heard more than they are." },
+    { "name": "Old and worn", "why": "Every pin has its own opinion of when." }
+  ],
+  "relatives": [
+    { "id": "table/pegwheel", "why": "The same pegs, and a hammer instead of a comb." },
+    { "id": "table/stepgears", "why": "Two combs at two speeds make a round." }
+  ],
+  "history": "Watchmakers in Geneva put pinned combs in watches around 1796. Discs that could be changed came ninety years later.",
+  "care": "Never lift the comb while the disc is turning. Here you may."
+}

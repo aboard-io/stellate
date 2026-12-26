@@ -45,7 +45,7 @@ function name() {
     [el, msg('app-library')], [back, msg('library-back')],
     [way, msg('app-shelf')], [list, msg('app-library')]
   ]) e.setAttribute('aria-label', words);
-  likes.replaceChildren(sign('alike', 18), msg('alike-find'));
+  delete likes.dataset.name;
 }
 
 // ---- the size of the reader's type, against 16 px
@@ -87,12 +87,17 @@ function option(x, pick, says) {
 }
 function shelves() {
   const all = B.shelves.map(s => ({ id: s.id, icon: s.icon, ...families.shelf(s.id),
-    // (the songs on disks, the films and the photos are not counted yet)
-    says: ['songs', 'pictures'].includes(s.id) ? '' : s.n }));
-  if (all.length) all.push({ id: 'manual', icon: 'studyCode', ...families.shelf('manual'),
+    // (the songs on disks, the films and the photos are counted once their lists are read)
+    says: source?.total(ROOT + '/' + s.id) || (['songs', 'pictures'].includes(s.id) ? '' : s.n) }));
+  if (all.length) all.push({ id: 'manual', icon: 'newdoc', ...families.shelf('manual'),
     says: page.chapters('').length || '' });
-  return all.map(s => option(s, () => open(s.id)));
+  // (what one makes music with, then what one learns from. What few come for is under More, and in sight)
+  const at = s => ORDER.indexOf(s.id) + 1 || ORDER.length + 1, row = s => option({ ...s, id: ROOT + '/' + s.id }, ev => { open(s.id); byKeys = !ev.detail; });
+  all.sort((a, b) => at(a) - at(b));
+  const first = all.filter(s => at(s) <= ORDER.length), rest = all.filter(s => at(s) > ORDER.length);
+  return [...first.map(row), ...(rest.length ? [h('div', { role: 'group', 'aria-labelledby': 'shelves-more' }, h('h3', { id: 'shelves-more' }, msg('app-more')), rest.map(row))] : [])];
 }
+const ORDER = ['sounds', 'effects', 'parts', 'songs', 'genres', 'racks', 'studios', 'learn', 'manual'];
 function groups(hits) {
   const title = id => families.shelf(id).name;
   const of = id => hits.filter(e => e.shelf === id);
@@ -121,16 +126,20 @@ function found() {
       h('h3', { id: head }, name, h('small', {}, items.length)), rows);
   });
 }
-// The studios are one list, with the rooms of the song first: a press goes into one, so each is two presses from the song
-const HALLS = ROOT + '/studios', LONG = 24; // (LONG: a group with more than that shows its first few, and All)
-const halls = () => !words && !chosen && node === HALLS;
+// The studios are one list, with the rooms of the song first, and so are the racks: a press goes into one, so each is two
+// presses from the song
+const HALLS = ROOT + '/studios', CASES = ROOT + '/racks', LONG = 24; // (LONG: a group with more than that shows its first few, and All)
+const halls = () => !words && !chosen && (node === HALLS || node === CASES);
+/** the first list and those two are drawn here, and the rest in the columns */
+const ours = () => halls() || !words && !chosen && node === ROOT;
 function hallList() {
-  const kinds = B.shelves.find(s => s.id === 'studios')?.families || [];
-  const all = [{ name: msg('studio-rooms'), items: page.rooms() }, ...kinds.map(f => ({ name: families.title(f.name), items: f.items }))];
+  const cases = node === CASES;
+  const kinds = B.shelves.find(s => s.id === (cases ? 'racks' : 'studios'))?.families || [];
+  const all = [{ name: msg('studio-rooms'), items: cases ? [] : page.rooms() }, ...kinds.map(f => ({ name: families.title(f.name), items: f.items }))];
   // (the many lessons come after what one goes to play with)
-  all.sort((a, b) => (a.items.length > LONG) - (b.items.length > LONG));
+  if (!cases) all.sort((a, b) => (a.items.length > LONG) - (b.items.length > LONG));
   return all.filter(x => x.items.length).map(({ name, items }, k) => {
-    const some = items.length > LONG && more !== name ? items.slice(0, FEW) : items;
+    const some = !cases && items.length > LONG && more !== name ? items.slice(0, FEW) : items;
     const rows = some.map(x => option({ ...x, says: '' }, () => x.go ? x.go() : page.open(null, x)));
     if (some !== items) rows.push(restOf(name, items.length));
     return h('div', { role: 'group', 'aria-labelledby': 'hall-' + k }, h('h3', { id: 'hall-' + k }, name, h('small', {}, items.length)), rows);
@@ -142,6 +151,8 @@ function restOf(name, n) {
   rest.onclick = () => { more = name; draw(); options()[0]?.focus({ preventScroll: true }); };
   return rest;
 }
+/** the keyboard goes to the rows that are seen: those of this file, or of the columns */
+const toRows = () => list.hidden ? view?.focus() : (options().find(r => !r.tabIndex) || field).focus();
 const isChosen = x => chosen ? chosen.id === x.id : /^manual\./.test(x.id) && node === 'lib/manual/' + x.id.slice(7);
 const options = () => [...list.querySelectorAll('[role=option]')];
 
@@ -176,14 +187,14 @@ for (const kind of ['pointercancel', 'dragend']) addEventListener(kind, lifted, 
 function draw(first) {
   if (shut) return;
   if (held(redraw)) return;
-  const on = !!words || !view || halls();
+  const on = !!words || !view || ours();
   const had = list.contains(document.activeElement) && document.activeElement.dataset.id;
   const at = first ? 0 : list.scrollTop;
   if (!words) { g.found = null; status.textContent = ''; }
   list.hidden = !on;
   list.setAttribute('aria-busy', String(!view && node !== ROOT));
   list.replaceChildren(...(words ? found() : halls() ? hallList() : on && node === ROOT ? shelves() : []));
-  el.classList.toggle('searching', !!words || halls());
+  el.classList.toggle('searching', !!words || ours());
   const rows = options(), here = rows.find(r => r.getAttribute('aria-selected') === 'true') || rows[0];
   if (here) here.tabIndex = 0;
   list.scrollTop = at;
@@ -195,6 +206,7 @@ const redraw = () => draw();
 
 /** the way back and the path of folders (a thing has its name on its preview). The first list has neither */
 function heading() {
+  likeness();
   if (el.classList.contains('liking')) {
     top.hidden = false;
     return way.replaceChildren(h('b', { 'aria-current': 'true' }, near?.name ? msg('alike-sounds-like', { name: near.name }) : msg('alike-find')));
@@ -202,7 +214,7 @@ function heading() {
   const path = (view?.path || []).filter(n => !(n.more & 2));
   top.hidden = !!words || node === ROOT || path.length < 2;
   const steps = path.slice(0, -1).map(n => h('button', { type: 'button', class: 'pl-b pl-q',
-    onclick: () => { stay(); view.go(n.id, true); moveTo(n.id); view.focus(); } }, n.name));
+    onclick: () => { stay(); view.go(n.id, true); moveTo(n.id); toRows(); } }, n.name));
   way.replaceChildren(...steps.flatMap(b => [b, h('i', { 'aria-hidden': 'true' }, '›')]),
     h('b', { 'aria-current': 'true' }, path.at(-1)?.name || ''));
 }
@@ -247,7 +259,7 @@ async function load() {
   view.update(ROOT);
   if (shut) return;
   draw();
-  if (had && !words) view.focus();
+  if (had && !words) toRows();
 }
 async function released() {
   while (pressing) await new Promise(r => setTimeout(r, 30));
@@ -297,7 +309,7 @@ const columns = () => ({
     auto = '';
     return current;
   },
-  moved() { if (halls() === list.hidden) draw(); heading(); mark(); }
+  moved() { if (ours() === list.hidden) draw(); heading(); mark(); }
 });
 
 // A thing far down is reached by the chunks on the way to it, one after another.
@@ -312,6 +324,7 @@ async function fetchChunk(id) {
   }
 }
 /** the columns at a place, by the id of the library or of the space. into: a folder is gone into */
+let byKeys = false;
 async function reach(id, into) {
   const mine = ++reaching;
   await ready();
@@ -323,6 +336,9 @@ async function reach(id, into) {
   node = at;
   view.go(at, into && !!source.total(at));
   draw();
+  // (by the keys into a shelf: they are in what it has)
+  if (byKeys && document.activeElement === field) toRows();
+  byKeys = false;
   page.dirty();
 }
 const stay = () => { reaching++; twice = ''; };
@@ -372,7 +388,14 @@ function leaveNear(go = true) {
   const away = before;
   before = null;
   if (go && away) return away();
-  if (go) (list.hidden ? view?.focus() : (options().find(r => !r.tabIndex) || field).focus());
+  if (go) toRows();
+}
+/** the way to the sounds that are like one, where one is among the sounds: it is called by the sound it would start from */
+function likeness() {
+  const here = chosen ? canLike(chosen) : !words && node.startsWith(ROOT + '/sounds'), tr = g.track();
+  likes.hidden = !here;
+  const name = chosen && here ? chosen.name : tr ? g.nice(tr.name) : '';
+  if (here && likes.dataset.name !== name) { likes.dataset.name = name; likes.replaceChildren(sign('alike', 18), h('span', {}, msg('alike-find-like', { name }))); }
 }
 /** the sound that is chosen here, or else the one that the chosen track plays */
 const likeThis = () => like(chosen && canLike(chosen) ? { id: chosen.id } : trackLike());
@@ -425,6 +448,8 @@ function choose(id, byHand) {
 function moveTo(id) {
   node = id;
   chosen = id.startsWith('lib/') && source.entry(id) || null;
+  // (into the list of studios, or out of it to the columns)
+  if (view && (ours() === list.hidden || ours())) draw(true); else heading();
   page.dirty();
 }
 /** pressed in what was found */
@@ -468,7 +493,7 @@ function corner(n, entry) {
     h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'show',
       title: msg('finder-show-on-map'), onclick: () => page.show(n.id) }, msg('app-map')),
     entry?.del && quiet('del', msg('finder-throw-away', { name: entry.name }), 'bin', away),
-    quiet('away', msg('app-put-away'), 'close', () => { put(null); view.focus(); })
+    quiet('away', msg('app-put-away'), 'close', () => { put(null); toRows(); })
   ];
 }
 
@@ -487,6 +512,23 @@ function put(x) {
 }
 
 // ---- opening and closing
+/** Where the library is not on the page yet, the keyboard is held for its search by a field nobody sees, in the same press (a phone
+ *  opens its keyboard for nothing else), and is handed over with what was typed as soon as the search is there. */
+function holdKeys() {
+  const input = h('input', { type: 'search', style: { position: 'fixed', top: '0', left: '0', width: '1px', height: '1px', padding: '0', border: '0', opacity: '0', 'font-size': '16px' }, 'aria-label': field.getAttribute('aria-label') || field.placeholder });
+  document.body.append(input);
+  input.focus({ preventScroll: true });
+  const until = performance.now() + 2000;
+  const over = () => {
+    if (!field.checkVisibility() && !shut && performance.now() < until) return requestAnimationFrame(over);
+    const mine = document.activeElement === input, text = input.value;
+    input.remove();
+    if (!mine || shut) return;
+    field.focus({ preventScroll: true });
+    if (text) { field.value = text; field.dispatchEvent(new Event('input', { bubbles: true })); }
+  };
+  requestAnimationFrame(over);
+}
 function open(id, q) {
   leaveNear(false);
   const was = shut;
@@ -506,6 +548,7 @@ function open(id, q) {
   field.select();
   page.dirty();
   if (was) page.room();
+  if ((id != null || q != null) && document.activeElement !== field) holdKeys();
   // The list is seen first. What it is made of next is loaded after that.
   if (view) {
     if (id == null) view.update(node);
@@ -547,7 +590,7 @@ function up() {
   if (!view) { node = ROOT; chosen = null; return draw(true); }
   view.back();
   if (node !== view.at) moveTo(view.at);
-  if (view.at === ROOT || !view.lists.contains(document.activeElement)) view.focus();
+  if (ours() || !view.lists.contains(document.activeElement)) toRows();
 }
 
 // ---- the search
@@ -593,6 +636,9 @@ el.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && words && view?.preview.contains(here)) options().find(r => !r.tabIndex)?.focus();
   else if (ev.key === 'Escape') up();
   else if (ev.key === 'ArrowDown' && here === field && list.hidden) view.focus();
+  else if (list.contains(here) && ev.key === '/') field.focus();
+  else if (list.contains(here) && !words && ev.key === 'ArrowRight') here.click();
+  else if (list.contains(here) && !words && ev.key === 'ArrowLeft' && node !== ROOT) up();
   else if (mine && ev.key === 'ArrowDown') step(1);
   else if (list.contains(here) && ev.key === 'ArrowUp') step(-1);
   else if (ev.key === 'Enter' && here === field && !list.hidden) { options()[0]?.focus(); options()[0]?.click(); }

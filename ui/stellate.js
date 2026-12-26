@@ -489,7 +489,7 @@ B.cast = () => CAST;
 // the genre's vocal style: { style, about, range, op, solo, backing, legacy, speech, patch, sing } (null: no overlay)
 // Which of THE SINGERs a genre's lead is, by its voice and its range (docs/SINGER.md, "The switch"): 'woman', 'man', or ''
 // for speech, a robot, and a voice that growls or creaks, which neither has learned
-/** @param {BandGenreRef} g @param {any} v */
+/** @param {BandGenreRef} g @param {any} v @returns {'' | 'man' | 'woman'} */
 function singerFor(g, v) {
   const type = v.op?.voiceType ?? 1, M = (typeof window !== 'undefined' && window.S88) || S88, [low, high] = v.range || [48, 69];
   if (v.keep || type > 3 || v.delivery || (v.sing?.growl || 0) > 25 || (v.sing?.fry || 0) > 40 || !M?.isHis) return '';
@@ -3932,6 +3932,13 @@ B.build = (song, o) => {
   }
   const added = /** @type {NonNullable<BandRecord['added']>} */ ([]), tracks = new Map(members.map((t, m) => [SEATED4[m], [t, g.opens?.[m]]]));   // (each player's track, and the bars its filter takes to open)
   const extras = ch ? [] : (g.extras || []).map((x, i) => ({ ...B.players([x], K.BN)[0], who: x.who, octave: x.octave, pan: x.pan, echo: x.echo, reverb: x.reverb, mute: x.mute, loop: x.loop, opens: x.opens, written: x.written, pattern: x.lanes ? { lanes: x.lanes, bars: x.round } : null, trim: x.trim ?? (x.theme ? 0 : generators().company.SEATS[x.name.toLowerCase()]?.level ?? 0), plays: x.plays || '' }));   // (a texture, another voice)
+  // (whoever a script adds plays where the leader of the family plays, unless a section names them itself)
+  for (const guest of gx.rules?.players || []) {
+    const name = guest.name.toLowerCase(), leader = SEATED4[PART_NAMES.indexOf(guest.role.toUpperCase())];
+    if (form.secs.some(s => s.with?.includes(name))) continue;
+    const led = form.secs.some(s => s.with?.includes(leader));
+    for (const s of form.secs) if (s.with && (!led || s.with.includes(leader))) s.with = [...s.with, name];
+  }
   for (const player of [...extras, .../** @type {(BandPlayer & { trim?: number, plays?: string, who?: string, octave?: number, pan?: number, echo?: number, reverb?: number, mute?: number, loop?: number, opens?: number, written?: any, pattern?: any })[]} */ (gx.rules?.players || [])]) {
     const m = PART_NAMES.indexOf(player.role.toUpperCase());
     if (!want.includes(m)) continue;

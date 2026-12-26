@@ -15,13 +15,17 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`cell.clear`](#cell-clear) | Takes a clip off the song. |
+| [`cell.clearAll`](#cell-clearall) | Takes several clips off the song together. |
 | [`cell.copy`](#cell-copy) | Keeps a clip, so that `cell.paste` can put it somewhere else. |
+| [`cell.copyAll`](#cell-copyall) | Keeps several clips, so that `cell.pasteAll` can put them down together. |
 | [`cell.copyNotes`](#cell-copynotes) | Copies the pattern that a track plays in a section, and opens the copy in the note editor. |
 | [`cell.editNotes`](#cell-editnotes) | Opens the pattern that a track plays in a section in the note editor, and selects the track. |
 | [`cell.move`](#cell-move) | Puts a clip at another bar, on the same track or on another. |
+| [`cell.moveAll`](#cell-moveall) | Moves several clips together. |
 | [`cell.newNotes`](#cell-newnotes) | Adds an empty pattern to a track, puts it in a section and opens it in the note editor. |
 | [`cell.pad`](#cell-pad) | Silences one pad of a drum track in a section, or plays it again if it was silent. |
 | [`cell.paste`](#cell-paste) | Puts down the clip that `cell.copy` kept. |
+| [`cell.pasteAll`](#cell-pasteall) | Puts down the clips that `cell.copyAll` kept, as they stood. |
 | [`cell.repeat`](#cell-repeat) | Puts the same clip again, right after itself. |
 | [`cell.set`](#cell-set) | Chooses the pattern that a track plays in a section, or makes the track rest there. |
 | [`cell.split`](#cell-split) | Cuts a clip in two. |
@@ -102,6 +106,32 @@ song.scenes[0].pats[5]: was 0, now -1
 
 See also: [`cell.copy`](cmd-pattern.md#cell-copy), [`cell.set`](cmd-pattern.md#cell-set).
 
+## cell.clearAll
+
+```text
+cell.clearAll list=LIST
+```
+
+Takes several clips off the song together. Their tracks rest there, and the notes are kept.
+
+Table: Arguments of cell.clearAll
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `list` | list | Yes |  |  | The clips, each as its track, from 0, and a bar that it plays in, from 0: `[[0,4],[1,8]]`. |
+
+Changes: the patterns of the tracks, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own.
+
+```spl alone
+cell.clearAll list=[[5,0]]
+```
+
+```result
+song.scenes[0].pats[5]: was 0, now -1
+```
+
+See also: [`cell.clear`](cmd-pattern.md#cell-clear), [`cell.moveAll`](cmd-pattern.md#cell-moveall).
+
 ## cell.copy
 
 ```text
@@ -126,6 +156,30 @@ cell.copy t=5 at=0
 The song does not change.
 
 See also: [`cell.paste`](cmd-pattern.md#cell-paste).
+
+## cell.copyAll
+
+```text
+cell.copyAll list=LIST
+```
+
+Keeps several clips, so that `cell.pasteAll` can put them down together. The first of them is the one whose track `cell.pasteAll` names.
+
+Table: Arguments of cell.copyAll
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `list` | list | Yes |  |  | The clips, each as its track, from 0, and a bar that it plays in, from 0: `[[0,4],[1,8]]`. |
+
+Changes: nothing in the song.
+
+```spl alone
+cell.copyAll list=[[5,0]]
+```
+
+The song does not change.
+
+See also: [`cell.pasteAll`](cmd-pattern.md#cell-pasteall), [`cell.copy`](cmd-pattern.md#cell-copy).
 
 ## cell.copyNotes
 
@@ -218,6 +272,37 @@ song.scenes length: was 1, now 2
 
 See also: [`cell.trim`](cmd-pattern.md#cell-trim), [`cell.repeat`](cmd-pattern.md#cell-repeat), [`cell.set`](cmd-pattern.md#cell-set).
 
+## cell.moveAll
+
+```text
+cell.moveAll list=LIST by=NUMBER [down=WHOLE] [copy=TRUE]
+```
+
+Moves several clips together. If one of them cannot go there, none of them moves.
+
+Table: Arguments of cell.moveAll
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `list` | list | Yes |  |  | The clips, each as its track, from 0, and a bar that it plays in, from 0: `[[0,4],[1,8]]`. |
+| `by` | number | Yes |  |  | How many bars later. A negative number is earlier, and a part of a bar is allowed. |
+| `down` | whole number | No |  |  | How many tracks down. A negative number is up. Without it, each clip stays on its track. |
+| `copy` | true or false | No |  |  | `true` leaves the first clips where they are. |
+
+Changes: the patterns of the tracks, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own.
+
+```spl alone
+cell.moveAll list=[[5,0]] by=1
+```
+
+```result
+song.sections length: was 1, now 2
+song.tracks[5].patterns length: was 1, now 3
+song.scenes length: was 1, now 2
+```
+
+See also: [`cell.move`](cmd-pattern.md#cell-move), [`cell.clearAll`](cmd-pattern.md#cell-clearall).
+
 ## cell.newNotes
 
 ```text
@@ -308,6 +393,35 @@ song.scenes length: was 1, now 2
 ```
 
 See also: [`cell.copy`](cmd-pattern.md#cell-copy), [`cell.move`](cmd-pattern.md#cell-move).
+
+## cell.pasteAll
+
+```text
+cell.pasteAll t=WHOLE at=NUMBER
+```
+
+Puts down the clips that `cell.copyAll` kept, as they stood.
+
+Table: Arguments of cell.pasteAll
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track that the first of them goes on, from 0. |
+| `at` | number | Yes |  |  | The bar where the earliest of them starts, from 0. |
+
+Needs: clips that `cell.copyAll` kept. Changes: the patterns of the tracks, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own.
+
+```spl alone
+cell.pasteAll t=5 at=4
+```
+
+```result
+song.sections length: was 1, now 2
+song.tracks[5].patterns length: was 1, now 3
+song.scenes length: was 1, now 2
+```
+
+See also: [`cell.copyAll`](cmd-pattern.md#cell-copyall), [`cell.paste`](cmd-pattern.md#cell-paste).
 
 ## cell.repeat
 

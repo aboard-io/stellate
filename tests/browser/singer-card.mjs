@@ -64,5 +64,5 @@ try {
   assert.equal(his, 1, 'fetched once');
   assert.deepEqual(errors, []);
   console.log('Her card: missed, fetched again, and in every engine; his when he sings');
-  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS });
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/singer-card.png` });
 } finally { await browser.close(); }

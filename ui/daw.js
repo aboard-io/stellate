@@ -60,7 +60,8 @@ const secStart = k => E.sectionStart(S(), k), sceneAt = k => E.sceneOf(S(), k), 
 const secBars = x => x.bars * (x.repeat || 1);
 const patAt = (k, t) => { const sc = sceneAt(k), p = sc ? sc.pats[t] ?? -1 : -1; return p >= 0 && S().tracks[t].patterns[p] ? p : -1; };
 const perBar = tr => 16 / (M._internal.DIV_STEPS[tr.div] || 1);
-const secName = k => nice(((sceneAt(k) || {}).name || msg('daw-unnamed-part')).replace(/ [A-D\d]$|\/\d+$| \*$/, ''));
+// (a composer's cuts of one part, VERSE/1 and VERSE/2, or VERSE and VERSE B, are one to the eye. A number is a part of its own: Verse 2)
+const secName = k => nice(((sceneAt(k) || {}).name || msg('daw-unnamed-part')).replace(/ [A-D]$|\/\d+$| \*$/, ''));
 const cur = () => S().tracks[U.t], curPat = () => patAt(U.k, U.t);
 const padsOf = tr => (tr.kit || []).map((p, i) => nice(p && p.name && p.name !== 'INIT' ? p.name : msg('daw-pad-number', { index: i + 1 })));
 /** every colour and state is worked out from the song, so a choice that no longer exists moves to one that does */
@@ -383,7 +384,7 @@ function effectMenu(el, at, add = (name, group) => { if (addEffect(at, name, gro
 /** one effect of a track, a drum or a group as a card. more: its menu, in place of a button that takes it out */
 function fxCard(at, x, more) {
   const path = fxAt(at), c = at.t != null ? color(at.t) : '#555a60', id = 'fx' + (at.t ?? 'g' + at.g) + '.' + at.slot, name = fxName(x);
-  if (onFace(x)) return { id, w: [3, 3, 5], el: Face.strip(fxHost(at, c)) };
+  if (onFace(x)) return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(at, c), more }) };
   const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0, mode = modeOf(path, x), side = more && at.t != null ? window.S88DawMixing(LENT).listens(at, x) : [];
   return { id, name, off: !on, actsW: 78 + (mode ? 142 : 0), last: 1,
     sections: [{ w: [3, 3, 6], body: () => fxPic(at, c), list: [...T.params.map((q, j) => M.insertUses(x, q.id) && paramKnob(path.concat('p', j), q)), ...side, K(msg('daw-amount'), path.concat('mix'), { def: T.mix ?? 100, color: c, about: msg('daw-how-much-of-it-you-hear') })] }],
@@ -501,10 +502,11 @@ function keep(f) {
   const place = e => (e.closest('.room') ? 'room ' : ''), name = e => place(e) + (e.dataset.scroll || 'work' + U.view), all = () => [...document.querySelectorAll('.surface, [data-scroll]')], on = document.activeElement;
   const mine = !!on?.matches?.('.cell.full, .clip4') && on.getAttribute('aria-pressed') === 'true';
   const k = on && on.dataset ? on.dataset.k : null, where = k && place(on), sc = all().map(e => [name(e), e.scrollLeft, e.scrollTop]);
+  N.going();
   f();
   for (const e of all()) { const w = sc.find(x => x[0] === name(e)); if (w) { if (e.dataset.bars == null) e.scrollLeft = w[1]; e.scrollTop = w[2]; } }
   // (a clip that a key moved has another place, and so another name: the one that is chosen keeps the keyboard)
-  const clip = '.cell.full[aria-pressed=true], .clip4[aria-pressed=true]', now = mine && document.activeElement !== on && document.querySelector(clip);
+  const clip = '.cell.full[data-main], .clip4[data-main]', now = mine && document.activeElement !== on && document.querySelector(clip);
   if (now) return now.focus({ preventScroll: true });
   if (k && document.activeElement !== on) { const e = [...document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`)].find(q => place(q) === where); if (e) e.focus({ preventScroll: true }); }
 }
@@ -583,7 +585,7 @@ async function openPage() {
   Z = window.S88DawParts({ U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon });
   N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });
   X = window.S88DawRows({ U, wideOf, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, K });
-  document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded, more) => { if (more?.played) return heardMove(ops); if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); Face.follow(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
+  document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded, more) => { if (more?.played) return heardMove(ops); if (more?.look) { paint(); return Face.follow(); } if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); Face.follow(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
   if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(() => X.plain(), 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
   // (a singer's card may come after the page, or not at all)
   M.onSingerCard = state => { if (state !== 'loading') paint(); };

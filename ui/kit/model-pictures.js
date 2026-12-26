@@ -286,6 +286,7 @@ function paint(svg, t) {
   const had = svg.contains(doc.activeElement) && doc.activeElement.getAttribute('data-g'), more = { key: keyOf(t), held, offs };
   svg.innerHTML = side ? beside(op, p, w, h, more) : draw(op, p, w, h, more);
   svg.classList.toggle('mp-moving', !!held);
+  if (root.S88Hold?.over) { svg.classList.add('mp-over'); for (const e of svg.querySelectorAll(OWN)) fingers(e); }
   if (!side && !held) stood.set(svg, offs);
   const z = scene(op, p, w, h, more);
   if (z) { const q = words(z, p); svg.setAttribute('aria-label', side ? msg('model-picture-side', { microphones: q.mics }) : z.s.name + '. ' + q.how + '. ' + q.mics); }
@@ -298,11 +299,19 @@ function tick(at) {
   looked = when;
   for (const svg of doc.querySelectorAll('svg[data-mp]')) paint(svg, Number(svg.getAttribute('data-mp')) || 0);
 }
+/** what is taken hold of. For a finger it is so once it rests there or goes across (ui/kit/hold.js), since on a phone it may
+ * only be passing over on its way down the page */
+const OWN = '.mp-grab, [data-of], .mp-has-lid .mp-lid, .mp-has-pickup .mp-pickup';
+let begin = (/** @type {any} */ _) => {}, touched = (/** @type {any} */ _) => {};
+const fingers = e => {
+  const mine = f => ev => { if (ev.pointerType === 'touch' && ev.target.closest(OWN) === e) f(ev); };
+  root.S88Hold.over(e, mine(ev => begin(ev)), mine(ev => touched(ev)));
+};
 /** The picture an event is in, and what in it can be moved, if it is on that: by its grip, its rail, or the part as drawn */
 function under(ev) {
   const e = ev.target, svg = e && e.closest && e.closest('svg[data-mp]');
   if (!svg) return null;
-  const own = e.closest('.mp-grab, [data-of], .mp-has-lid .mp-lid, .mp-has-pickup .mp-pickup');
+  const own = e.closest(OWN);
   const id = !own ? '' : own.getAttribute('data-g') || own.getAttribute('data-of') || (own.matches('.mp-lid') ? 'lid' : 'pickup');
   return { svg, id, t: Number(svg.getAttribute('data-mp')) || 0 };
 }
@@ -336,9 +345,9 @@ function nudge(q, d, by) {
 function bind() {
   const go = ev => { const g = drag.gear; to(drag.svg, drag.t, drag.id, drag.from[0] + (ev.clientX - drag.x) * g, drag.from[1] + (ev.clientY - drag.y) * g); };
   const slack = ev => (ev.pointerType === 'touch' ? 8 : 2); // (a finger that taps is never quite still)
-  doc.addEventListener('pointerdown', ev => {
+  const down = (ev, sure) => {
     const q = under(ev);
-    if (!q || ev.button || drag) return;
+    if (!q || ev.button || drag || !sure && q.id && ev.pointerType === 'touch' && root.S88Hold?.over) return;
     const at = q.id && hold(q.svg, q.t, q.id), one = { ...q, pid: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false };
     // (what stays takes nothing from the page: a finger on it scrolls, and only a tap is answered)
     if (!at) { pressed = one; return; }
@@ -346,7 +355,10 @@ function bind() {
     gripOf(q.svg, q.id)?.focus({ preventScroll: true });
     drag = { ...one, ...at, offs: stood.get(q.svg) || {} };
     turn++;
-  }, true);
+  };
+  begin = ev => down(ev, true);
+  touched = ev => { const q = under(ev); if (q) { gripOf(q.svg, q.id)?.focus({ preventScroll: true }); tap(q, ev); } };
+  doc.addEventListener('pointerdown', ev => down(ev, false), true);
   root.addEventListener('pointermove', ev => {
     if (!drag || ev.pointerId !== drag.pid) return;
     if (!drag.moved && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > slack(ev)) {

@@ -34,7 +34,7 @@ W.S88DawMarks = g => {
       const on = tr.free ? U.t === t && !U.shut && U.tab === 'sound' && (audio?.clip || 0) === q.i : !U.bus && U.mark?.t === t && U.mark.i === q.i;
       const from = Math.floor(q.from) + 1;
       row.append(h('button', { type: 'button', class: 'clip4' + (tr.mute ? ' off' : ''), 'data-k': `cl${t}.${q.i}`,
-        'aria-pressed': String(on), 'aria-label': msg('daw-clip-said', { name: q.name, track: g.nice(tr.name), bar: from }), title: q.name,
+        'aria-pressed': String(on || !tr.free && !!g.TR?.hand.among({ t, i: q.i })), 'data-main': on ? '' : null, 'aria-label': msg('daw-clip-said', { name: q.name, track: g.nice(tr.name), bar: from }), title: q.name,
         style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, ...hears(t, q) }, c));
       c.width = Math.min(2048, Math.ceil(w * 2));
       c.height = Math.ceil((high - 10) * 2);

@@ -54,7 +54,7 @@ module.exports = (H, assert) => {
     assert(!C.can('drone.set', { control: 'drive', value: 1, t: 0 })); assert.deepStrictEqual(W.S88Schema.validate(M.song), []);
   };
   T['labs: the West Distributor is patched by commands, and its rack on a track turns with its knobs, one step of undo for both'] = async () => {
-    const st = () => S.state('west'), L = W.S88WestLab, param = (id, name) => { const at = W.S88Racks.rackAt(M.song, L.track()); return M.song.micro[at.design].graph.nodes.find(n => n.id === id).p[name]; };
+    const st = () => S.state('west'), L = W.S88WestLab, param = (id, name) => { const at = W.S88Racks.rackAt(M.song, L.track()); const g = M.song.micro[at.design].graph; return W.S88Wholes.nodeOf(g, W.S88Wholes.find(g, id)).p[name]; };
     for (const p of Object.keys(W.S88WestDistributorDsp.PRESETS)) { await run('west.use', { value: p }); assert.strictEqual(st().preset, p); }
     await run('west.lead', { from: '2c', to: 'mix4.1' }); assert.strictEqual(L.toName(st().leads.find(l => L.fromName(l) === '2c')), 'mix4.1'); assert.strictEqual(C.exec('west.lead', { from: '5a', to: '1a' }), false); await run('west.resetLeads'); assert(st().leads.every(l => L.toName(l) === L.fromName(l)));
     await run('west.pin', { to: '1b' }); assert.strictEqual(C.getValue('west.set', { control: 'pin1.b' }), st().matrixBias[0][1]); assert(!('power' in st()));

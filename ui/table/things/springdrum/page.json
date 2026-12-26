@@ -1,0 +1,92 @@
+{
+  "id": "table/springdrum",
+  "sentence": "A spring that remembers what was done to it for some seconds.",
+  "chain": {
+    "makes": "A shake that runs along a wire, high notes slower than low ones",
+    "shapes": "A skin that the spring pulls at its middle",
+    "stands": "On the table, whose every knock it feels"
+  },
+  "play": {
+    "how": "Drag across it to pull the spring, and let it go. Lead something into it with a string. Stand a wheel that strikes the table beside it.",
+    "range": [
+      41,
+      65
+    ],
+    "riff": [
+      [
+        0,
+        48,
+        4
+      ],
+      [
+        4,
+        53,
+        4
+      ]
+    ]
+  },
+  "question": "How often does one shake come back?",
+  "defines": [
+    {
+      "what": "The wire is long",
+      "listen": "A shake goes along it and comes back, many times over.",
+      "remove": {
+        "set": "GRIP",
+        "to": 100
+      },
+      "then": "A hand closes on it and there is one dull thump.",
+      "measure": {
+        "of": "how long the rumble lasts",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "It chirps",
+      "listen": "Each time it comes back it is drawn out a little more, falling in pitch.",
+      "remove": {
+        "set": "LENGTH",
+        "to": 0
+      },
+      "then": "The wire is short, and it is more a note than a storm.",
+      "measure": {
+        "of": "milliseconds between one return and the next",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "It feels the table",
+      "listen": "Whatever else is struck, it rumbles after it.",
+      "remove": {
+        "set": "FEELS",
+        "to": 0
+      },
+      "then": "It only answers a hand, a belt or a string.",
+      "measure": {
+        "of": "loudness after a knock on the table",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Far thunder",
+      "why": "A long wire and a slack skin. It is over the hills."
+    },
+    {
+      "name": "Held",
+      "why": "A hand half closed. It says one word."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/pegwheel",
+      "why": "Its hammer on the table is heard here."
+    },
+    {
+      "id": "table/rubdrum",
+      "why": "Another skin with something tied to its middle."
+    }
+  ],
+  "history": "Every spring reverb is this without the drum. The first were made to put an echo on telephone lines.",
+  "care": "Do not let the spring go near your face."
+}

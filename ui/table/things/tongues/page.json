@@ -1,0 +1,97 @@
+{
+  "id": "table/tongues",
+  "sentence": "A bell that was cut so that it can be played with one thumb.",
+  "chain": {
+    "makes": "Steel tongues that bend and spring back",
+    "shapes": "A shell that carries a little of each one to all the others",
+    "stands": "On rubber feet, under a finger, a falling marble or an arm on a belt"
+  },
+  "play": {
+    "how": "Drag across it to draw the mallet over the tongues. Or play keys: each goes to the tongue that is nearest. Or stand it below a marble run without a cup.",
+    "range": [
+      48,
+      76
+    ],
+    "riff": [
+      [
+        0,
+        57,
+        2
+      ],
+      [
+        2,
+        60,
+        2
+      ],
+      [
+        4,
+        64,
+        4
+      ]
+    ]
+  },
+  "question": "Which tongues answer when you strike the lowest?",
+  "defines": [
+    {
+      "what": "They ring into each other",
+      "listen": "A stroke leaves the other tongues humming.",
+      "remove": {
+        "set": "RING",
+        "to": 0
+      },
+      "then": "Each note stops where it began.",
+      "measure": {
+        "of": "how long the sound goes on",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A shell of air",
+      "listen": "There is a round low sound under each stroke.",
+      "remove": {
+        "set": "SHELL",
+        "to": 0
+      },
+      "then": "The notes are thin and only steel.",
+      "measure": {
+        "of": "loudness under three hundred hertz",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A soft fingertip",
+      "listen": "The strokes begin without an edge.",
+      "remove": {
+        "set": "HARD",
+        "to": 100
+      },
+      "then": "It is struck with a nail, and rings like glass.",
+      "measure": {
+        "of": "brightness of the first tenth of a second",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "A hand on it",
+      "why": "All eight stopped at once. A wooden drum with a memory of notes."
+    },
+    {
+      "name": "Three fingers round",
+      "why": "The arm has three fingers, and they are not evenly set."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/comb",
+      "why": "Steel tongues as well, and one pin for each stroke."
+    },
+    {
+      "id": "table/marbles",
+      "why": "What falls on it best."
+    }
+  ],
+  "history": "The first of these were cut from empty gas bottles, about twenty years ago.",
+  "care": "Pour a little water in, and pour it out again before it rusts."
+}

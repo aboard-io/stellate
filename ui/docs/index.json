@@ -2710,6 +2710,15 @@
     "text": "Adding and removing modules"
    },
    {
+    "id": "whole-instruments",
+    "text": "Whole instruments"
+   },
+   {
+    "id": "taking-an-instrument-apart",
+    "text": "Taking an instrument apart",
+    "sub": 1
+   },
+   {
     "id": "sending-parts-of-a-rack-to-the-mixer",
     "text": "Sending parts of a rack to the mixer"
    },
@@ -14280,7 +14289,7 @@
   "group": "Commands",
   "number": "7.109",
   "path": "ref/cmd-design",
-  "cells": 50,
+  "cells": 51,
   "heads": [
    {
     "id": "design-add",
@@ -14489,6 +14498,10 @@
    {
     "id": "design-use",
     "text": "design.use"
+   },
+   {
+    "id": "design-whole",
+    "text": "design.whole"
    },
    {
     "id": "design-wire",
@@ -18216,15 +18229,23 @@
   "group": "Commands",
   "number": "7.127",
   "path": "ref/cmd-pattern",
-  "cells": 60,
+  "cells": 64,
   "heads": [
    {
     "id": "cell-clear",
     "text": "cell.clear"
    },
    {
+    "id": "cell-clearall",
+    "text": "cell.clearAll"
+   },
+   {
     "id": "cell-copy",
     "text": "cell.copy"
+   },
+   {
+    "id": "cell-copyall",
+    "text": "cell.copyAll"
    },
    {
     "id": "cell-copynotes",
@@ -18239,6 +18260,10 @@
     "text": "cell.move"
    },
    {
+    "id": "cell-moveall",
+    "text": "cell.moveAll"
+   },
+   {
     "id": "cell-newnotes",
     "text": "cell.newNotes"
    },
@@ -18249,6 +18274,10 @@
    {
     "id": "cell-paste",
     "text": "cell.paste"
+   },
+   {
+    "id": "cell-pasteall",
+    "text": "cell.pasteAll"
    },
    {
     "id": "cell-repeat",
@@ -19520,7 +19549,7 @@
   "group": "Commands",
   "number": "7.135",
   "path": "ref/cmd-tabletop",
-  "cells": 23,
+  "cells": 33,
   "heads": [
    {
     "id": "tabletop-add",
@@ -19529,6 +19558,10 @@
    {
     "id": "tabletop-bars",
     "text": "tabletop.bars"
+   },
+   {
+    "id": "tabletop-bring",
+    "text": "tabletop.bring"
    },
    {
     "id": "tabletop-choose",
@@ -19551,6 +19584,10 @@
     "text": "tabletop.gesture"
    },
    {
+    "id": "tabletop-learn",
+    "text": "tabletop.learn"
+   },
+   {
     "id": "tabletop-level",
     "text": "tabletop.level"
    },
@@ -19571,6 +19608,22 @@
     "text": "tabletop.off"
    },
    {
+    "id": "tabletop-pattern",
+    "text": "tabletop.pattern"
+   },
+   {
+    "id": "tabletop-pegs",
+    "text": "tabletop.pegs"
+   },
+   {
+    "id": "tabletop-pin",
+    "text": "tabletop.pin"
+   },
+   {
+    "id": "tabletop-pins",
+    "text": "tabletop.pins"
+   },
+   {
     "id": "tabletop-place",
     "text": "tabletop.place"
    },
@@ -19587,8 +19640,20 @@
     "text": "tabletop.print"
    },
    {
+    "id": "tabletop-printall",
+    "text": "tabletop.printAll"
+   },
+   {
     "id": "tabletop-set",
     "text": "tabletop.set"
+   },
+   {
+    "id": "tabletop-shift",
+    "text": "tabletop.shift"
+   },
+   {
+    "id": "tabletop-slide",
+    "text": "tabletop.slide"
    },
    {
     "id": "tabletop-string",
@@ -19605,6 +19670,10 @@
    {
     "id": "tabletop-turn",
     "text": "tabletop.turn"
+   },
+   {
+    "id": "tabletop-unpin",
+    "text": "tabletop.unpin"
    },
    {
     "id": "tabletop-untie",
@@ -22383,7 +22452,7 @@
   "part": "play",
   "group": "Play",
   "number": "8.1",
-  "cells": 4,
+  "cells": 5,
   "heads": [
    {
     "id": "purpose",
@@ -22484,6 +22553,30 @@
    {
     "id": "long-loops",
     "text": "Long loops",
+    "sub": 1
+   },
+   {
+    "id": "the-table",
+    "text": "The Table"
+   },
+   {
+    "id": "the-clockwork-drum-machine",
+    "text": "The clockwork drum machine",
+    "sub": 1
+   },
+   {
+    "id": "wheels-and-their-time",
+    "text": "Wheels and their time",
+    "sub": 1
+   },
+   {
+    "id": "the-drone-clock",
+    "text": "The drone clock",
+    "sub": 1
+   },
+   {
+    "id": "build-a-machine",
+    "text": "Build a machine",
     "sub": 1
    },
    {

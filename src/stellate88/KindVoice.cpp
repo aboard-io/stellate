@@ -92,19 +92,21 @@ using bow::restless;
 // pianos, the pans and the drums; the rest are the nearest of those.
 static const touch::Ways* waysOf(const Op& o) {
     using touch::Ways;
-    static constexpr Ways PIANO_ { .050f, .10f, .055f, 1.5f, -.035f, -.05f, .02f, .016f, 0 };
-    static constexpr Ways KEYS { .050f, .075f, .06f, 1.6f, -.035f, -.03f, 0, .014f, 0 };
+    static constexpr Ways PIANO_ { .050f, .10f, .055f, 1.5f, -.035f, -.05f, .02f, .016f, 0, -.09f };
+    static constexpr Ways KEYS { .050f, .075f, .06f, 1.6f, -.035f, -.03f, 0, .014f, 0, -.13f };
     static constexpr Ways BELLS { .024f, .050f, .04f, 1.8f, -.035f, -.03f, 0, .014f, .13f };       // (a celesta: a keyboard on bars)
     static constexpr Ways QUILLS { .020f, .06f, .02f, 1.3f, 0, 0, 0, .014f, 0 };            // (a jack plucks as it plucks)
     static constexpr Ways WORKS { .012f, .02f, .01f, .7f, 0, 0, 0, 0, .10f };               // (a music box: a pin has no arm)
-    static constexpr Ways MALLETS { .044f, .080f, .16f, 2.1f, -.045f, -.07f, .12f, .010f, .22f };
+    static constexpr Ways MALLETS { .044f, .080f, .16f, 2.1f, -.045f, -.07f, .12f, .010f, .22f, -.07f };
     static constexpr Ways PANS { .012f, .055f, .10f, 2.1f, -.035f, -.06f, .10f, .010f, .14f };
     static constexpr Ways THUMBS { .055f, .10f, .08f, 1.8f, -.05f, .05f, .05f, .010f, .08f };
     static constexpr Ways PICKS { .042f, .08f, .050f, 1.2f, -.060f, .10f, .03f, 0, 0 };
     static constexpr Ways SKINS { .060f, .10f, .055f, 1.6f, -.070f, -.08f, .05f, 0, 0 };
+    static constexpr Ways STEEP { .034f, .10f, .055f, 1.6f, -.040f, -.08f, .05f, 0, 0, .12f };    // (a block, an agogo and a surdo climb nearly twice as fast with a blow: the same arm, in dB)
     if (o.type == OP_PIANO) return &PIANO_;
     if (o.type == OP_GUITAR) return o.wave == 22 ? nullptr : &PICKS;                          // (the guqin has a player of its own)
     if (o.type == OP_STRUCK) return o.wave == 4 ? &QUILLS : o.wave == 13 ? &WORKS : o.wave == 14 ? &THUMBS : o.wave == 15 ? &PANS : o.wave == 10 ? &BELLS : o.wave >= 6 && o.wave <= 12 ? &MALLETS : &KEYS;
+    if ((o.type == OP_PHYS && (o.wave == 29 || o.wave == kind::PHYS_AGOGO)) || (o.type == OP_HAND && o.wave == kind::HAND_SURDO)) return &STEEP;
     if (o.type == OP_PHYS && ((o.wave >= 16 && o.wave <= 31 && o.wave != 18 && o.wave != 19 && o.wave != material::ModelIndex) || (o.wave >= kind::PHYS_AGOGO && o.wave < kind::PHYS_FIDDLES))) return &SKINS;
     if (o.type == OP_HAND) return o.wave == kind::HAND_SARON || o.wave == kind::HAND_KENONG ? &PANS : o.wave >= kind::HAND_SURDO && o.wave <= kind::HAND_KENDANG && o.wave != kind::HAND_TABLA ? &SKINS : nullptr;
     return nullptr;
@@ -123,16 +125,16 @@ static bool piped(const Op& o) { return o.type == OP_WIND && (o.wave >= 10 && o.
 static float surely(const Op& o, float vel) { return std::clamp((vel - (piped(o) ? .42f : .2f)) * 2.5f, 0.f, 1.f); }        // (near its softest a pipe stops speaking: the breath only leans up)
 static bool onBow(const Op& o) { return o.type == OP_PHYS && (kind::bowedOf(o.wave) >= 0 || kind::sectionOf(o.wave)); }
 // How much harder than written a stroke is, in velocity, for a natural player.
-// (half of what the weak hand lacks the strong one has over, so the part is as loud as it was)
 static float harder(const Op& o, const touch::Stroke& s, float vel) {
-    const float off = (s.weak ? 1.f : 0.f) - .35f;
-    if (const touch::Ways* w = waysOf(o)) return (.45f + .7f * vel) * (w->force * s.force + w->weakForce * off);
+    const float off = s.turn;
+    if (const touch::Ways* w = waysOf(o)) return (.45f + .7f * vel) * (w->force * (s.force - w->under) + w->weakForce * off);
     if (o.type == OP_WIND || o.type == OP_BRASS) {
         if (bagged(o)) return 0;
         const float d = (.12f + 1.05f * vel) * ((piped(o) ? .040f : .055f) * s.force - .025f * off);
         return d < 0 ? d * surely(o, vel) : d;
     }
-    if (o.type == OP_PHYS && kind::freeReed(o.wave)) return (.4f + .7f * vel) * (.075f * s.force - .03f * off);
+    // (a reed blown so softly that it hardly speaks is blown with care: a little under and it is not there)
+    if (o.type == OP_PHYS && kind::freeReed(o.wave)) return (.4f + .7f * vel) * (.075f * s.force - .03f * off) * (.35f + .65f * surely(o, vel));
     // (many bows are steadier than one, and what stands out in a section is the accent that is written)
     return onBow(o) ? (.4f + .7f * vel) * (.05f * s.force - .025f * off) * (kind::sectionOf(o.wave) ? .5f : 1.f) : 0.f;
 }
@@ -150,7 +152,7 @@ int Engine::struckAs(int t, int note, int vel, const Patch& P, int pg, int flags
 static void struckBy(kind::Ctl& c, const Op& o, const touch::Stroke& s) {
     const touch::Ways* w = waysOf(o);
     if (!w) return;
-    const float k = c.touch, weak = s.weak ? 1.f : 0.f;
+    const float k = c.touch, weak = s.turn;
     c.vel = strike(o, s, c.vel, k);
     c.pos = kind::clip(c.pos + k * (w->hard * s.hard + w->weakHard * weak), 0, 1);
     c.posY = kind::clip(c.posY + k * (w->place * s.place + w->weakPlace * weak), 0, 1);
@@ -169,7 +171,7 @@ static float between(const kind::Ctl& c) {
 }
 // winds and brass: the tongue, stroke by stroke, and the breath
 static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float time) {
-    const float k = c.touch, weak = s.weak ? 1.f : 0.f;
+    const float k = c.touch, weak = s.turn;
     const touch::Held h = touch::held(s, time);
     const bool brass = o.type == OP_BRASS, pipe = piped(o);
     if (bagged(o)) return;
@@ -184,7 +186,7 @@ static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     // (measured: .5 to 1 dB over the third partial for each dB; a flute and a clarinet move it freely), and each tonguing sets it anew.
     static constexpr float OPEN[10] = { 1.f, 1.f, 1.f, 1.f, .6f, .6f, .6f, .6f, 1.3f, 1.3f };
     const float in = std::clamp((time - .06f) * 5, 0.f, 1.f), much = brass ? 1.7f : pipe ? .9f : OPEN[std::min(o.wave, 9)];
-    c.tilt = k * (much * push + 1.6f * s.hard * sure - (s.weak ? .4f * sure : 0.f)
+    c.tilt = k * (much * push + 1.6f * s.hard * sure - .4f * weak * sure
         + in * (1.4f * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)) + .5f * bow::restless(s.dice ^ 0x6c1u, 4.6 * double(time))));
     if (brass ? o.wave != 3 && o.wave != 4 : o.wave < 4) { // (a saxophone's jaw, a trumpeter's hand, once the note is settled; the trumpets' own LFO has the pitch)
         const float shake = k * touch::shake(s, time, 14, brass ? 5.4f : 5.1f);
@@ -223,11 +225,14 @@ static void bowedBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     if (!kind::sectionOf(o.wave)) c.bowMotion *= dB(k * .35f * h.push);
     c.pos = kind::clip(c.pos * dB(k * .5f * h.push), 0, 1);
     c.loose = k; c.wet = s.weak ? 1.f : 0.f;
-    c.tilt = k * (.6f * h.push + 1.3f * s.hard - (s.weak ? .4f : 0.f) + 1.1f * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)));
+    c.tilt = k * (.6f * h.push + 1.3f * s.hard - .4f * s.turn + 1.1f * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)));
     c.tilt += 2.5f * c.sings; // (the tune is played nearer the bridge)
     const int which = kind::bowedOf(o.wave);
+    // (what a bow that turns, and a hand that rocks, take from each or give it, dB: with it a hundred strokes are as loud as the bare string's)
+    static constexpr float GIVES[4] = { 0, .65f, -.55f, .95f };
+    const bool one = which >= 0 && which < 4;
     c.air = dB(k * .6f * h.push);
-    if (c.scored > 0) c.loud = dB(.5f * c.lean + c.scored * (which >= 0 && which < 4 ? bow::even(which, c.note) : 0.f));
+    c.loud = dB((one ? k * GIVES[which] : 0.f) + (c.scored > 0 ? .5f * c.lean + c.scored * (one ? bow::even(which, c.note) : 0.f) : 0.f));
 }
 static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& wind,const Gesture& g,
                     const Patch& patch,const float* lanes) {
@@ -411,7 +416,7 @@ RackLook* Engine::looksAt(const Voice& v, int op) const {
 
 void Engine::hears(kind::Ctl& c, const Voice& v) const {
     c.voice = v.pad >= 0 ? v.pad : v.layer >= 0 ? 0 : v.slot;
-    c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played; c.muted = v.muted; c.stays = v.snd >= Track::PLUCKED;
+    c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played; c.circuit = v.circuit; c.muted = v.muted; c.stays = v.snd >= Track::PLUCKED;
 }
 
 // One player has one pair of drums: an operator of one sound (every pad of a kit that has its tabla there), or of one MANGLE

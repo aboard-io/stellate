@@ -66,7 +66,7 @@ function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }
   return { id: 'all', name: msg('app-everything'), kind: 'work', children: [
     { id: 'whole', name: g.nice(s.name), kind: 'whole', children: [
       { id: 'song', name: msg('app-song'), kind: 'arrangement' }, ...over, ...tracks,
-      ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first' })) : []), ...shared,
+      ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first', data: { door: true } })) : []), ...shared,
       leaf('master', OF_MIX.master, 'master'),
     ] },
     folder('rooms', msg('shelves-studios'), [folder('rooms.own', msg('studio-rooms'), rooms.map(r => ({ ...r, kind: 'room' })), 'studios', { data: { first: rooms.map(r => r.id) } }),
@@ -125,7 +125,7 @@ const TO_SIDE = { kind: 'library', to: 'side' }, TO_SONG = { id: 'song', to: 'ma
 const classic = {
   name: 'classic',
   about: 'The browser at the left, the song as tracks, and under it the dock: a clip, the devices of a track, or the mixer.',
-  area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [264, '*'], rows: [HIGH, '*', TABS, 372],
+  area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [248, '*'], rows: [HIGH, '*', TABS, 372],
   regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, dock: DOCK, work: { opened: true, drag: true, head: false } },
   layers: { room: { over: ['main', 'dock', 'work'], size: 'all' } },
   routes: [TO_SIDE, ...WINDOWS, TO_SONG, { to: 'work' }],

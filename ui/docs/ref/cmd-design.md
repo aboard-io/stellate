@@ -62,6 +62,7 @@ Table: Commands on this page
 | [`design.tool`](#design-tool) | Chooses the design tool, and so the kind of design that `design.new` makes. |
 | [`design.unwire`](#design-unwire) | Pulls the cable out of an input. |
 | [`design.use`](#design-use) | Puts the open design to work in the song. |
+| [`design.whole`](#design-whole) | Makes the open sound design one [whole instrument](../racks.md#whole-instruments): one module with its own face and a few jacks, whose parts are inside it. |
 | [`design.wire`](#design-wire) | Joins an output of one node to an input of another with a cable. |
 
 ## design.add
@@ -1556,10 +1557,42 @@ song.tracks[1].inserts length: was 0, now 1
 
 See also: [`design.open`](cmd-design.md#design-open), [`design.edit`](cmd-design.md#design-edit), [`vid.prog`](cmd-video.md#vid-prog).
 
+## design.whole
+
+```text
+design.whole id=TEXT [fx=LIST]
+```
+
+Makes the open sound design one [whole instrument](../racks.md#whole-instruments): one module with its own face and a few jacks, whose parts are inside it. The rack files of the Synth Book's instruments end with it.
+
+Table: Arguments of design.whole
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The instrument that the design is, such as `"dx7"` or `"juno60"`. The design has the parts that the face of that instrument turns. |
+| `fx` | list | No |  |  | The effects that are its own, a list such as `["BBD", "SPRING"]`. They are on its way out, on nothing else, and go with it. |
+
+Needs: an open sound design with those parts.
+
+```spl alone
+design.open tool=5 value=0
+design.whole id="k5"
+```
+
+```result
+song.micro[0].graph.nodes length: was 3, now 7
+song.micro[0].graph.wires length: was 2, now 1
+song.micro[0].graph.juice: added 0
+song.micro[0].cost: was 18, now 8
+and 4 more changes
+```
+
+See also: [`design.use`](cmd-design.md#design-use), [`design.edit`](cmd-design.md#design-edit).
+
 ## design.wire
 
 ```text
-design.wire from=TEXT out=WHOLE to=TEXT in=WHOLE [add=WHOLE] [cord=WHOLE]
+design.wire from=TEXT out=WHOLE to=TEXT in=WHOLE [add=WHOLE] [cord=WHOLE] [normal=WHOLE]
 ```
 
 Joins an output of one node to an input of another with a cable.
@@ -1574,6 +1607,7 @@ Table: Arguments of design.wire
 | `in` | whole number | Yes |  |  | The input, counted from 0. |
 | `add` | whole number | No |  |  | 1 leaves the cable that is in the input there, and the two are added. |
 | `cord` | whole number | No |  |  | 1 allows a cable from a module to itself. |
+| `normal` | whole number | No |  |  | 1 marks the cable of an instrument's own output. It is heard until that output is patched somewhere else. |
 
 Errors: Refused when a node has no such output or input, or when both ends are the same node.
 

@@ -66,7 +66,9 @@
 .dkof { display: flex; align-items: center; gap: 8px; min-width: 0; margin-inline-start: 14px; overflow: hidden; white-space: nowrap }
 .dkof > i { flex: none; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: var(--c); color: #fff }
 .dkof b { font-weight: 700; overflow: hidden; text-overflow: ellipsis }
-.dkof small { font-size: 13px; color: var(--pl-soft); overflow: hidden; text-overflow: ellipsis }
+.over-draw { position: absolute; z-index: 1; inset-inline: 0; top: 0; font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
+.dkline { height: 32px; margin: 0; padding: 0 12px; background: var(--pl-page, #fff) } .dkline > i { width: 20px; height: 20px; border-radius: 5px }
+#daw .named > .pane.draw { top: 32px; height: calc(100% - 32px) }
 .dockhead .sp { flex: 1 }
 .dktools { display: flex; align-items: center; gap: 4px; margin-inline-end: 8px }
 .pl .dockhead .dktools .mxsw { width: auto; min-height: 28px; padding: 0 10px !important; font-size: 13px; color: var(--pl-soft) }
@@ -118,7 +120,7 @@
 .head2::before { content: ""; position: absolute; left: -5px; top: 0; border: 6px solid transparent; border-top: 8px solid var(--pl-hot); border-bottom: 0 }
 
 /* ---- a head: the track's sign and name, its keys, how loud it is and where */
-.arr .head { position: relative; box-sizing: border-box; flex: none; height: var(--rh); display: grid; grid-template: 24px 22px / 32px auto minmax(0, 1fr) 60px 6px; align-content: center; align-items: center; gap: 2px 8px;
+.arr .head { position: relative; box-sizing: border-box; flex: none; height: var(--rh); display: grid; grid-template: 24px 22px / 32px auto minmax(0, 1fr) 44px 6px; align-content: center; align-items: center; gap: 2px 7px;
   padding-block: 0; padding-inline: 12px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line); cursor: pointer }
 .arr .head::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; background: var(--c) }
 .arr .head.on { background: var(--tint) }
@@ -133,6 +135,15 @@
 .arr .bus .keys { min-width: 78px }
 .arr .head > .pl-sl { grid-area: 2 / 3 / 3 / 4 }
 .arr .head > .pl-sl.pan { grid-area: 2 / 4 / 3 / 5 }
+/* (how loud is said over the end of its fader, while the hand or the keyboard is there; where, always, over its line) */
+.arr .head > .pl-sl:not(.pan)::after { content: attr(aria-valuetext); position: absolute; z-index: 1; inset-inline-end: 0; bottom: calc(100% + 3px); padding: 0 5px; border-radius: 5px; background: var(--pl-ink); color: #fff;
+  font: 600 11px/18px "Avenir Next", system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; pointer-events: none }
+.arr .head > .pl-sl:not(.pan):is(:hover, :focus-visible, :active, .turning)::after { opacity: 1 }
+.pl .arr .head > .pl-sl.pan { min-width: 0; width: 44px }
+.arr .head > .pl-sl.pan::before { content: attr(data-short); position: absolute; inset-inline: 0; top: -1px; text-align: center; font: 600 11px/13px "Avenir Next", system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--pl-soft); white-space: nowrap }
+.arr .head > .pl-sl.pan i { top: 17px; height: 3px }
+.arr .head > .pl-sl.pan i::after { top: -2px; height: 7px }
+.arr .head > .pl-sl.pan u { top: 13px; width: 4px; height: 11px; margin-inline-start: -2px; border-radius: 2px; background: var(--pl-ink); box-shadow: none }
 .arr .head > .lvl { grid-area: 1 / 5 / 3 / 6; align-self: stretch }
 .head.off .tile { filter: grayscale(1); opacity: .55 } .head.off .name { color: #6c7277 }
 /* the small keys of a head and of a strip in the mixer: M, S and the dot */
@@ -160,7 +171,7 @@
 .pl .arr.small .hb[aria-pressed=true]::after { background: #e8573f } .pl .arr.small .hb.s[aria-pressed=true]::after { background: #f2c21f }
 .pl .arr.small .rowtop { padding: 0; flex-wrap: wrap; align-content: space-between; gap: 0 }
 .pl .arr.small .rowtop .pl-b { width: 44px; min-width: 44px; min-height: 44px }
-.pl .rowtop .song { display: flex; align-items: center; gap: 4px; width: 100%; height: 22px; padding: 0 4px 0 9px; font-size: 13px; font-weight: 700; text-align: start }
+.pl .rowtop .song { display: flex; align-items: center; gap: 4px; width: 100%; height: 42px; padding: 0 4px 0 9px; font-size: 13px; font-weight: 700; text-align: start }
 .rowtop .song span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .arr.small .rowend .pl-b { min-height: 44px }
 
@@ -176,6 +187,8 @@
 .nums { position: absolute; top: 17px; height: 21px; background-repeat: no-repeat; background-position: 0 0, 0 14px; cursor: pointer; touch-action: none; font: 600 11px/20px "Avenir Next", system-ui, sans-serif; color: var(--pl-soft); font-variant-numeric: tabular-nums }
 .nums span { position: absolute; top: 0; pointer-events: none }
 .parts { position: absolute; top: 38px; left: 0; height: 27px }
+/* the end of a part is on the part, not on the chords under it */
+.parts .grip { top: 0 }
 .pl .sec { position: absolute; top: 2px; height: 23px; padding: 0 0 0 7px; border-radius: 4px; background: #fbfbfa; box-shadow: 0 0 0 1px var(--line) inset; font-size: 12.5px; font-weight: 600; text-align: start; white-space: nowrap }
 /* (parts in a row with one name are one plate, with a short tick between them) */
 .pl .sec.run { border-radius: 4px 0 0 4px; box-shadow: 1px 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset }
@@ -185,6 +198,12 @@
 .sec span { position: relative; pointer-events: none }
 .sec.run { z-index: 1 } .sec.again { z-index: 0 }
 .pl .sec:hover { background: #fff }
+/* (the menu of the chosen part: beside its name, or on a phone under it, where a part is as high as a finger) */
+.pl .parts .secmore { position: absolute; z-index: 2; top: 2px; height: 20px; min-width: 0; min-height: 0; padding: 0; border-radius: 4px; display: grid; place-items: center }
+.arr.small .parts { height: 48px } .pl .arr.small .sec { height: 44px; display: flex; align-items: flex-start; padding-top: 5px }
+.pl .arr.small .parts .secmore { height: 44px; place-items: end; padding: 0 5px 5px; background: none }
+/* (a head's key has a plate of its own) */ .arr.small .parts .secmore::after { display: none }
+.arr.small .secheld { height: 44px; line-height: 26px } .pl .arr.small .addsec { min-height: 48px; width: 44px } .arr.small .accent { bottom: 50px }
 /* (the part that is chosen: a line under it, over whatever name its plate has) */
 .pl .sec[aria-pressed=true] { background-color: #dde6e8 }
 .sec[aria-pressed=true]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pl-ink) }
