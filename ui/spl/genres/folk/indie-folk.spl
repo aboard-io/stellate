@@ -42,7 +42,7 @@ let genre = {
   percussion: {
     sound: "Samba kit, model",
     steps: {rim: [2, 6, 10, 14], clap: [{at: 4, hard: true}, {at: 12, hard: true}]},
-    player: "CLAPS, TAMB.", level: 37,
+    player: "CLAPS, TAMB.", level: 44,
   },
   rhythm: {
     sound: "Steel guitar, model", plays: "strum", player: "GUITAR", level: 4,

@@ -46,7 +46,7 @@ let genre = {
     sound: "Nylon guitar, model", plays: "arpeggio", player: "GUITAR", level: -3,
   },
   counter: {
-    sound: "Brass section, model", plays: "stabs", player: "BRASS", level: 7,
+    sound: "Brass section, model", plays: "stabs", player: "BRASS", level: 9,
   },
   voice: {sound: "Harmonica, model", plays: "own", player: "HARMONICA", level: -2},
   style: {air: true, glue: 3},

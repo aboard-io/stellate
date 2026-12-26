@@ -90,6 +90,30 @@
    "name": "Export",
    "range": "Button",
    "about": "Makes the file and saves it."
+  },
+  {
+   "part": "What",
+   "name": "Ableton Live",
+   "range": "ON, OFF",
+   "about": "Makes a Live set with the tracks, the notes and the sound."
+  },
+  {
+   "part": "What",
+   "name": "DAWproject",
+   "range": "ON, OFF",
+   "about": "Makes a project file that several other studios open."
+  },
+  {
+   "part": "What",
+   "name": "Ableton Move",
+   "range": "ON, OFF",
+   "about": "Makes a set for the Move."
+  },
+  {
+   "part": "Sound",
+   "name": "WAV tags",
+   "range": "Standard, BWF",
+   "about": "Chooses what a WAV file says about itself. BWF adds the time and the maker."
   }
  ]
 }

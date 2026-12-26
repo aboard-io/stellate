@@ -42,12 +42,9 @@ let genre = {
     repeats: 30,
   },
   percussion: {
-    sound: "Samba kit, model",
-    steps: {
-      clap: [{at: 0, hard: true}, {at: 4, hard: true}, {at: 8, hard: true}, {at: 12, hard: true}],
-      rim: [0, 8],
-    },
-    player: "CLAPS", level: 31,
+    sound: "Clap and tap kit, model",
+    steps: {clap: [{at: 0, hard: true}, {at: 4, hard: true}, {at: 8, hard: true}, {at: 12, hard: true}]},
+    player: "CLAPS", level: 27,
   },
   drone: {sound: "Tanpura, synth", plays: "drone", player: "DRONE", level: -9},
   counter: {sound: "Tenor duet, sung", plays: "varied", player: "SECOND VOICE"},

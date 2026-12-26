@@ -1,6 +1,6 @@
 {
  "title": "The track menu",
- "about": "Press the button with three dots in the drawer, or press the head of a track with the right button of the mouse.",
+ "about": "Press the button with three dots on the head of the track, or press the head with the right button of the mouse.",
  "address": "#song",
  "do": [
   "track:2",
@@ -9,9 +9,29 @@
  "in": ".pl-pop",
  "controls": [
   {
+   "name": "Freeze track",
+   "range": "Button",
+   "about": "Plays a recording of the track in place of its instrument and effects."
+  },
+  {
+   "name": "Bounce in place",
+   "range": "Button",
+   "about": "Makes a track of audio from this one, and silences this one."
+  },
+  {
+   "name": "Bounce this part in place",
+   "range": "Button",
+   "about": "Does the same for the chosen part alone."
+  },
+  {
    "name": "Change the sound…",
    "range": "Button",
-   "about": "Opens the finder at Sounds, to put another sound on the track."
+   "about": "Opens the Library at Sounds, to put another sound on the track."
+  },
+  {
+   "name": "Sounds like this",
+   "range": "Button",
+   "about": "Lists the sounds of the Library that are nearest to this one."
   },
   {
    "name": "Rename…",

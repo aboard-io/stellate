@@ -32,7 +32,7 @@ let genre = {
     chorus: {simpler: 2, higher: 3},
   },
   percussion: {
-    sound: "Clap and tap kit, model", plays: "claps", player: "CLAPS", level: 12,
+    sound: "Clap and tap kit, model", plays: "claps", player: "CLAPS", level: 14,
   },
   voice: {
     sound: "Tenor duet, sung", plays: "thirds", player: "THE BAND", level: -6,

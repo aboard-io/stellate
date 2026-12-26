@@ -17,7 +17,7 @@ let genre = {
     trills: 14, graces: none, melisma: 14, imitation: 30, strum: none, rubato: 10, pauses: none,
     slows: 20, echoes: 25,
   },
-  bass: {level: 2, pan: 6, reverb: 36},
+  bass: {level: 7, pan: 6, reverb: 36},
   chords: {
     sound: "Pipe organ, model", player: "SMALL ORGAN", octave: 0, level: -8, pan: 0, reverb: 38,
   },

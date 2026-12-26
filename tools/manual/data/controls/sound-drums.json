@@ -1,13 +1,11 @@
 {
  "title": "Sound, for drums",
  "about": "A drum track has a pad for each drum. The tab shapes the pad that you choose, and the rest of its controls are those of Sound.",
- "address": "#song",
+ "address": "#t0.sound",
  "do": [
-  "track:1",
-  "click:Sound",
-  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
+  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "shares": [
   "limits",
   "sound-tab"
@@ -175,6 +173,55 @@
    "name": "Loop blend",
    "range": "0 to 1000 ms",
    "about": "Fades the end of a loop into its start."
+  },
+  {
+   "part": "The pad",
+   "name": "Sounds like this",
+   "range": "Button",
+   "about": "Lists the drums of the Library that are nearest to this one."
+  },
+  {
+   "part": "The pad",
+   "name": "An effect on the drum",
+   "range": "Menu",
+   "about": "Puts an effect on this drum alone.",
+   "on": "/^An effect on /"
+  },
+  {
+   "part": "Second filter",
+   "name": "Second filter",
+   "range": "41 choices",
+   "about": "Adds a second filter to the drum."
+  },
+  {
+   "part": "Second filter",
+   "name": "Its bright",
+   "range": "0 to 127",
+   "about": "Sets the cutoff of the second filter."
+  },
+  {
+   "part": "Second filter",
+   "name": "Its edge",
+   "range": "0 to 127",
+   "about": "Raises the sound at that cutoff."
+  },
+  {
+   "part": "Second filter",
+   "name": "Its sweep",
+   "range": "-127 to 127",
+   "about": "Sets how far the envelope moves the cutoff."
+  },
+  {
+   "part": "Second filter",
+   "name": "Its shape",
+   "range": "0 to 127",
+   "about": "Sets the part of the second filter that differs from type to type."
+  },
+  {
+   "part": "Second filter",
+   "name": "Push",
+   "range": "-24 to 24",
+   "about": "Sets the level that goes into the second filter."
   }
  ]
 }

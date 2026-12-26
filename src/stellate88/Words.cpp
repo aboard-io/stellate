@@ -1096,6 +1096,24 @@ std::vector<std::string> splitUtf8Syllables(const std::string& w, int k) {
 } // namespace
 
 // ====================================================================== a word's pronunciation
+namespace {
+// Sounds that make the ending S rather than Z, and those that need a vowel before it.
+bool hushed(int p) { return p == PH_P || p == PH_T || p == PH_K || p == PH_F || p == PH_TH; }
+bool hissing(int p) { return p == PH_S || p == PH_Z || p == PH_SH || p == PH_ZH || p == PH_CH || p == PH_JH; }
+
+// "fog's" from "fog": the ending its last sound asks for. (The dictionary has only the common ones.)
+void addPossessive(std::vector<Ph>& ph) {
+    if (ph.empty()) return;
+    const int last = ph.back().ph;
+    if (hissing(last)) ph.push_back(P(PH_AX));
+    ph.push_back(P(hushed(last) ? PH_S : PH_Z));
+}
+bool endsWith(const std::string& w, const char* end) {
+    const size_t n = std::strlen(end);
+    return w.size() > n && w.compare(w.size() - n, n, end) == 0;
+}
+} // namespace
+
 static Pron pronounceEn(const std::string& w);
 Pron pronounce(const std::string& word, int lang, const Exceptions* ex) {
     Pron p;
@@ -1105,6 +1123,10 @@ Pron pronounce(const std::string& word, int lang, const Exceptions* ex) {
         auto it = ex->find(w);
         bool ok = false;
         if (it != ex->end()) { p.ph = parseArpabet(it->second, &ok); if (ok) { p.src = 'S'; return p; } }
+        if (lang == LANG_EN && endsWith(w, "'s")) { // (a name the song spells out, and what is its)
+            it = ex->find(w.substr(0, w.size() - 2));
+            if (it != ex->end()) { p.ph = parseArpabet(it->second, &ok); if (ok) { addPossessive(p.ph); p.src = 'S'; return p; } }
+        }
     }
     if (lang == LANG_JA) {
         for (const Mora& m : moras(toRomaji(w))) for (const Ph& x : m.ph) p.ph.push_back(x);
@@ -1198,7 +1220,7 @@ namespace {
 const std::unordered_map<std::string, std::string>& inSongs() {
     static const std::unordered_map<std::string, std::string> m = {
         { "wind", "W IH1 N D" },       { "live", "L IH1 V" },          { "lead", "L IY1 D" },
-        { "tear", "T IH1 R" },         { "tears", "T IH1 R Z" },       { "wound", "W UW1 N D" },
+        { "tears", "T IH1 R Z" },       { "wound", "W UW1 N D" },
         { "sow", "S OW1" },            { "bow", "B OW1" },             { "use", "Y UW1 Z" },
         { "record", "R EH1 K ER0 D" }, { "content", "K AH0 N T EH1 N T" },
         { "perfect", "P ER1 F IH0 K T" },
@@ -1209,21 +1231,6 @@ const std::unordered_map<std::string, std::string>& inSongs() {
     return m;
 }
 
-// Sounds that make the ending S rather than Z, and those that need a vowel before it.
-bool hushed(int p) { return p == PH_P || p == PH_T || p == PH_K || p == PH_F || p == PH_TH; }
-bool hissing(int p) { return p == PH_S || p == PH_Z || p == PH_SH || p == PH_ZH || p == PH_CH || p == PH_JH; }
-
-// "fog's": the word, and the ending its last sound asks for. (The dictionary has only the common ones.)
-std::vector<Ph> possessive(const std::string& w) {
-    if (w.size() < 3 || w.compare(w.size() - 2, 2, "'s") != 0) return {};
-    std::vector<Ph> ph = pronounceEn(w.substr(0, w.size() - 2)).ph;
-    if (ph.empty()) return {};
-    const int last = ph.back().ph;
-    if (hissing(last)) ph.push_back(P(PH_AX));
-    ph.push_back(P(hushed(last) ? PH_S : PH_Z));
-    return ph;
-}
-
 // "lovin'": the word with its g, said without it.
 std::vector<Ph> droppedG(const std::string& w) {
     const auto d = cmuLookup(w + "g");
@@ -1232,28 +1239,25 @@ std::vector<Ph> droppedG(const std::string& w) {
     for (size_t i = 0; i + 1 < d[0].size(); ++i) s += d[0][i] + ' ';
     return parseArpabet(s + "N");
 }
-bool dropsG(const std::string& w) { // those the dictionary has as surnames, or not as sung
-    static const std::set<std::string> v = { "lovin", "nothin", "somethin", "comin", "goin", "livin", "givin", "leavin",
-                                             "doin", "talkin", "walkin", "rockin", "rollin", "cryin", "tryin", "feelin" };
-    return v.count(w) != 0;
-}
+// Surnames, or missing, in the dictionary, which has the others with their apostrophe (comin', makin').
+bool dropsG(const std::string& w) { return w == "lovin" || w == "leavin" || w == "cryin"; }
 } // namespace
 
 // a cleaned English word: as songs mean it, from the dictionary, optional native eSpeak NG, or else the rules
-static Pron pronounceEn(const std::string& w) {
+static Pron plainEn(const std::string& w) {
     Pron p;
     p.src = 'D';
     if (const auto it = inSongs().find(w); it != inSongs().end()) { p.ph = parseArpabet(it->second); return p; }
     if (dropsG(w)) { p.ph = droppedG(w); if (!p.ph.empty()) return p; }
-    const auto d = cmuLookup(w);
+    auto d = endsWith(w, "in") ? cmuLookup(w + '\'') : std::vector<std::vector<std::string>>{};
+    if (d.empty()) d = cmuLookup(w);
     if (!d.empty()) {
         std::string s;
         for (const auto& x : d[0]) { s += x; s += ' '; }
         p.ph = parseArpabet(s);
         return p;
     }
-    if (p.ph = possessive(w); !p.ph.empty()) return p;
-    if (w.size() > 4 && w.compare(w.size() - 2, 2, "in") == 0) { p.ph = droppedG(w); if (!p.ph.empty()) return p; }
+    if (w.size() > 4 && endsWith(w, "in")) { p.ph = droppedG(w); if (!p.ph.empty()) return p; }
 #if defined(S88_HAS_ESPEAK_NG) && !defined(__EMSCRIPTEN__)
     if (auto es = espeakFallback(w); !es.empty()) {
         p.ph = std::move(es);
@@ -1263,6 +1267,15 @@ static Pron pronounceEn(const std::string& w) {
 #endif
     p.ph = nrlRules(w);
     p.src = 'R';
+    return p;
+}
+
+// The same, and "fog's" from "fog" where the dictionary has no such word. Once only: what is left of "fog's's" is
+// read by the rules.
+static Pron pronounceEn(const std::string& w) {
+    if (!endsWith(w, "'s") || !cmuLookup(w).empty()) return plainEn(w);
+    Pron p = plainEn(w.substr(0, w.size() - 2));
+    addPossessive(p.ph);
     return p;
 }
 

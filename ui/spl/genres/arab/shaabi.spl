@@ -43,7 +43,7 @@ let genre = {
   },
   percussion: {
     sound: "Clap and tap kit, model",
-    steps: {clap: [{at: 6, chance: 60}, {at: 12, hard: true}]}, player: "CLAPS", level: 14,
+    steps: {clap: [{at: 6, chance: 60}, {at: 12, hard: true}]}, player: "CLAPS", level: 25,
   },
   counter: {sound: "Oboe, model", plays: "answers", player: "MIZMAR", level: -9},
   voice: {

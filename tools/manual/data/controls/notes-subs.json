@@ -1,15 +1,13 @@
 {
  "title": "Notes: Subs",
  "about": "A sub is a box round some of the notes. It plays inside the pattern, and it can play in another way each time round.",
- "address": "#song",
+ "address": "#t1.notes",
  "do": [
-  "track:2",
   "click:Verse, part 3",
-  "click:Notes",
   "click:More",
   "click:Subs"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "shares": [
   "notes"
  ],

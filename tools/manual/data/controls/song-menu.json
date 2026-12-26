@@ -8,6 +8,12 @@
  "in": ".pl-pop",
  "controls": [
   {
+   "name": "Mode",
+   "range": "Learn, Compose",
+   "about": "Chooses between learning step by step and making a song of your own.",
+   "on": "/^Learn/"
+  },
+  {
    "name": "New song",
    "range": "Button",
    "about": "Opens an empty song in place of this one."
@@ -20,7 +26,7 @@
   {
    "name": "Open…",
    "range": "Button",
-   "about": "Opens the finder at Songs, with yours first."
+   "about": "Opens the Library at Songs, with yours first."
   },
   {
    "name": "Open a file…",
@@ -28,9 +34,19 @@
    "about": "Opens a file from your computer. [Files](files.md) lists the kinds."
   },
   {
+   "name": "Open a default song",
+   "range": "Button",
+   "about": "Opens River, the song that comes with STELLATE."
+  },
+  {
    "name": "Keep a copy",
    "range": "Button",
    "about": "Keeps the song in this browser, under its name."
+  },
+  {
+   "name": "Earlier copies…",
+   "range": "Button",
+   "about": "Lists the copies that STELLATE kept as you worked. Choose one to go back to it."
   },
   {
    "name": "Rename…",
@@ -51,6 +67,21 @@
    "name": "Copy a link",
    "range": "Button",
    "about": "Copies a link that holds the whole song."
+  },
+  {
+   "name": "Language…",
+   "range": "Button",
+   "about": "Chooses the language of the screen."
+  },
+  {
+   "name": "Note names…",
+   "range": "Button",
+   "about": "Chooses how notes are named, such as C or do."
+  },
+  {
+   "name": "Shortcuts…",
+   "range": "Button",
+   "about": "Chooses a set of keyboard shortcuts, and changes single ones."
   }
  ]
 }

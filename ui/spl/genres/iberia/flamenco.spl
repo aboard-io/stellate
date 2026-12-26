@@ -18,11 +18,11 @@ let genre = {
     turns: 14, melisma: 18, slides: 12, bends: 8, pauses: 15, hurries: 10, accents: 30,
   },
   drums: {
-    kick: [{at: 0, hard: true}],
+    kick: [0],
     clap: [{at: 8, hard: true}],
     snare: [0, 4],
     then: [{kick: [], clap: [{at: 8, hard: true}], snare: [0, 4]}, {kick: [0], clap: [{at: 4, hard: true}], snare: [0, 8]}, {kick: [], clap: [{at: 0, hard: true}, {at: 8, hard: true}], snare: [4]}],
-    cycle: true, kit: "Clap and tap kit, model", level: 18, reverb: 14,
+    cycle: true, kit: "Clap and tap kit, model", level: 19, reverb: 14,
   },
   bass: {
     sound: "Nylon guitar, model", player: "THUMB",
@@ -47,7 +47,7 @@ let genre = {
   percussion: {
     sound: "Clap and tap kit, model",
     steps: {snare: [2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46]}, bars: 4, player: "PALMAS",
-    level: 9,
+    level: 30,
   },
   voice: {sound: "Nylon guitar, model", plays: "own", player: "FALSETA", level: 4},
   style: {sound: "folk", mix: "FLAMENCO", glue: 2},

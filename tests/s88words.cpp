@@ -149,6 +149,14 @@ int main() {
     expect(phones("frimblish's"), phones("frimblish") + " AX Z", "a vowel first after SH");
     expect(phones("lovin'"), "L AH1 V IH0 N", "lovin' is loving, not the surname");
     expect(phones("runnin'"), "R AH1 N IH0 N", "a dropped g");
+    expect(phones("makin'"), "M EY1 K IH0 N", "makin', not the surname");
+    {
+        const Exceptions ex { { "lovin", "L OW1 V IH0 N" } };
+        expect(phones("Lovin's", LANG_EN, &ex), "L OW1 V IH0 N Z", "a name's own, as the song says the name");
+        std::string many = "fog";
+        for (int i = 0; i < 100000; ++i) many += "'s";
+        check(!pronounce(many, LANG_EN).ph.empty(), "a hundred thousand endings are read, not followed");
+    }
     expect(phones("cabin"), "K AE1 B AH0 N", "a word that only ends so");
     expect(phones("Zygote!"), "Z AY1 G OW0 T", "a word with capitals and punctuation");
     check(pronounce("hello", LANG_EN).src == 'D', "a word it knows comes from the dictionary");

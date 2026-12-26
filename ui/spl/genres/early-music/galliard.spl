@@ -28,7 +28,7 @@ let genre = {
   },
   beat: {style: "cycle"},
   bass: {
-    sound: "Bass viol, model", player: "BASS VIOL", level: -1, pan: 12, reverb: 20,
+    sound: "Bass viol, model", player: "BASS VIOL", level: 5, pan: 12, reverb: 20,
   },
   chords: {
     sound: "Twelve-string, model", player: "CITTERN", plays: "chords", level: 1, pan: -20,
