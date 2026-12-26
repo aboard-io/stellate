@@ -121,6 +121,7 @@ const folderName = {
   'Chords': () => msg('folder-chords'),
   'Chips': () => msg('folder-chips'),
   'Files': () => msg('folder-files'),
+  'Rooms': () => msg('folder-rooms'),
   Sounds: () => msg('shelves-sounds'),
   Effects: () => msg('shelves-effects'),
   Parts: () => msg('shelves-parts'),
