@@ -30,7 +30,7 @@ function everything() {
     // (the first of each family has its picture for all of them)
     const first = shelf(id).map(f => f.items[0]).filter(Boolean);
     if (id === 'racks') g.photographed = new Set(first.map(e => e.id));
-    return items.length ? [{ id, name, items, ...(id === 'racks' ? { first } : {}) }] : [];
+    return items.length ? [{ id, name, items, ...(id === 'racks' ? { first, families: shelf(id) } : {}) }] : [];
   };
   const groups = [...shelf('studios').map(f => ({ id: f.id.split('.')[1], name: f.name, items: f.items })), ...all('racks', msg('shelves-racks'))];
   const [lessons] = all('learn', msg('learn-lessons'));
