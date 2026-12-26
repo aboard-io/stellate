@@ -1397,7 +1397,7 @@ Four reeds clicked by ear (clarinet, alto sax, oboe, bassoon) where the cornett,
 | Horn | +16, +6, +7 | -18 | +5 |
 | Tuba | -7, -3, -6 | -33 | -6 |
 
-**The start.** Short tongued notes in one recorded phrase differ in how soon they come by half an octave (trombone, 16 notes) and by 1.4 octaves (horn, 154), and in how bright their first 50 ms are by 2.5 and 6 dB. Ours were within a quarter of an octave and 1.4 dB. Each note's breath now comes a little sooner or later (`OWN_START`): .6 octaves apart for the trombone, .9 for the horn, .8 for the tuba, their first moment 2 to 3 dB. There is no recorded tuba phrase to hold the last one to.
+**The start.** Short tongued notes in one recorded phrase differ in how soon they come by half an octave (trombone, 16 notes) and by 1.4 octaves (horn, 154), and in how bright their first 50 ms are by 2.5 and 6 dB. Ours were within a quarter of an octave and 1.4 dB. Each note's breath now comes a little sooner or later (`OWN_START`): .9 octaves apart for the horn, .8 for the tuba, their first moment 2 to 3 dB. The trombone's had .6, and lost: heard blind it was turned down 2 to 0, and again 3 to 1 once its held notes moved, with 8 the same. Its notes still differ in colour, pitch and weight. There is no recorded tuba phrase to hold the last one to.
 
 **Sooner, not later.** At first the starts were spread evenly both ways, and a listener who did not know which was which turned the tuba down five times and never chose it. A short low note that comes four times as slowly is over before it has a pitch, and what is heard is its air. Recorded single notes of a horn and a tuba come in 20 to 55 ms, and ours took 45 to 105. So theirs now go mostly to the quick side, and a tuba's is never slower than it is set to.
 

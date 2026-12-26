@@ -102,11 +102,11 @@ inline Cx bqResp(const Biquad& q, Cx z1, Cx z2) {
 // No two notes start alike. In played phrases the time a note takes to come varies by half an octave on a trombone and more than one
 // on a horn, and its first 50 ms are 2 to 6 dB brighter or duller; ours were within a quarter of an octave and 1.4 dB. The breath comes
 // sooner or later, and with it goes how surely the player has the note in the mouth before it sounds. By horn (the trumpets' and the
-// cornett's were heard and approved as they are): how far notes differ, how much later than it is set to one comes on the whole, and the
+// cornett's were heard and approved as they are, and the trombone's lost, heard blind): how far notes differ, how much later than it is set to one comes on the whole, and the
 // latest, in octaves. A horn's and a tuba's come in half the time ours took, so theirs go to the quick side; a short low note that came
 // late was over before it had a pitch, and only its air was heard
 struct Own { float apart, later, latest; };
-constexpr Own OWN_START[5] = { {}, {}, { 1.2f, 0, .8f }, { 1.2f, -.6f, .5f }, { .8f, -.8f, 0 } };
+constexpr Own OWN_START[5] = { {}, {}, {}, { 1.2f, -.6f, .5f }, { .8f, -.8f, 0 } };
 // A note ends where it was played. As the breath left them the lips let every note fall 15 to 35 cents, the same rubbery bend on each;
 // a recorded trombone ends 5 cents up, a tuba 4 down, a horn 10 up. How much shorter the bore is by the time the note is let go
 constexpr float ENDS[5] = { 0, 0, .012f, .016f, .019f };

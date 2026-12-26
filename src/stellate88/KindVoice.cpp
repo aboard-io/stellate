@@ -204,7 +204,7 @@ static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
         c.loud = dB(-k * (GIVEN[horn] * (colour + much * push) + (horn < 2 ? .5f : 0.f)));
     }
     c.tilt = k * (much * push + 1.6f * s.hard * sure - .4f * weak * sure + colour);
-    if (brass && o.wave >= 2 && o.wave <= 4 && time < .1f) c.tilt += 2 * k * (1 - time / .1f) * touch::Dice(s.dice ^ 0x1f7u).throw_();
+    if (brass && (o.wave == 3 || o.wave == 4) && time < .1f) c.tilt += 2 * k * (1 - time / .1f) * touch::Dice(s.dice ^ 0x1f7u).throw_();
     if (brass ? o.wave != 3 && o.wave != 4 : o.wave < 4) { // (a saxophone's jaw, a trumpeter's hand, once the note is settled; the trumpets' own LFO has the pitch)
         const float shake = k * touch::shake(s, time, 14, brass ? 5.4f : 5.1f);
         if (!brass || o.wave == 2) c.hz *= s88m::exp2(shake * (brass ? .25f : 1.f) / 1200);
