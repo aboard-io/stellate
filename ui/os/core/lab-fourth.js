@@ -36,7 +36,7 @@ const START = [
       gear(2, 24, by(1, 63)), gear(3, 40, by(2, 0)),
       disc(4, 32, by(3, 318), 48, [[0, 7, .34], [6, 11, .2], [8, 9, .26], [12, 11, .16], [16, 7, .32], [20, 12, .2], [22, 11, .16], [24, 9, .24], [28, 8, .15]]),
       disc(5, 24, by(2, 75), 60, [[0, 7, .2], [2, 9, .11], [4, 11, .16], [6, 14, .13], [8, 11, .1], [10, 9, .12], [12, 16, .2], [14, 14, .11], [16, 11, .13], [18, 9, .1], [20, 14, .15], [22, 11, .1]]),
-      { id: 6, kind: 'cross', teeth: 16, slots: 4, out: 16, when: .9375, to: 105, ...by(3, 81) }, { id: 7, kind: 'snail', teeth: 24, stairs: [0, -2, -4, -3], ...on(6) },
+      { id: 6, kind: 'cross', teeth: 16, slots: 4, out: 16, when: .9375, to: 105, ...by(3, 81) }, { id: 7, kind: 'snail', teeth: 8, stairs: [0, -2, -4, -3], ...on(6) },
       { id: 8, kind: 'cam', teeth: 32, what: 'bell', hz: 784, pad: 30, to: 60, falls: falls(32, [[4, .1], [26, .16]]), ...by(3, 33) }],
     scale: 'MAJOR', comb: { stiff: 4 }, drive: { fly: 55 }, felt: 6, level: 62 }) },
   { id: 'tune', get name() { return msg('fourth-start-tune'); }, make: () => ({
@@ -171,7 +171,7 @@ const odd = (/** @type {any} */ a) => [a.turn, a.tongue, a.high, a.at, a.x, a.y]
 const pin = (/** @type {any} */ w, /** @type {any} */ p, /** @type {any} */ a) => { if (a.turn != null) p.turn = round(turned(a.turn + w.start)); if (a.high != null) p.high = high(a.high); if (a.tongue != null) p.tongue = Math.round(clamp(a.tongue, 0, TONGUES - 1, 0)); };
 const where = (/** @type {any} */ a) => (a.on != null ? { on: a.on } : a.by != null ? { by: a.by, at: a.at || 0 } : { x: a.x ?? Plate.SIZE / 2, y: a.y ?? Plate.SIZE / 2 });
 /** a new part of a KIND, as it comes off the tray */
-const fresh = (/** @type {string} */ kind, /** @type {number} */ id, /** @type {any} */ more = {}) => part({ kind, teeth: kind === 'pins' ? 16 : 16, ...(kind === 'cam' ? { falls: [{ id: 1, turn: 0, high: 0.3 }] } : {}), ...(kind === 'adder' ? { chain: 1 } : {}), ...more }, id);
+const fresh = (/** @type {string} */ kind, /** @type {number} */ id, /** @type {any} */ more = {}) => part({ kind, teeth: kind === 'gear' ? 24 : 16, ...(kind === 'cam' ? { falls: [{ id: 1, turn: 0, high: 0.3 }] } : {}), ...(kind === 'adder' ? { chain: 1 } : {}), ...more }, id);
 /** @type {Record<string, (s: any, a: any, env?: any, l?: any) => any>} */
 const acts = {
   use: (s, a) => { const p = START.find(x => x.id === a.value); if (!p) return msg('fourth-why-no-start', { name: String(a.value) }); const to = start(p.id), was = start(s.preset).level; Object.assign(s, to, { level: Math.round(clamp(to.level * s.level / was, 0, 100, to.level)) }); } /* (turned down by half, the next is down by half) */,
@@ -212,7 +212,7 @@ const rest = (was, is) => {
   }
   return out;
 };
-Store.define({ id: ID, get title() { return msg('fourth-title'); }, fresh: () => start('lullaby'), read, keys: settings, setting, acts, rest });
+Store.define({ id: ID, get title() { return msg('fourth-title'); }, fresh: () => start('lullaby'), read, keys: settings, setting, acts, rest, no: (/** @type {any} */ s, /** @type {any} */ a) => (/^g\d+\.(teeth2?|out|slots)$/.test(a.control) ? Store.change(ID, s, 'set', a).no : '') });
 
 // ---------------------------------------------------------------- the engine's side, and the song that plays it
 /** the machine as the engine reads it @param {any} s */

@@ -1,20 +1,22 @@
-// THE FOURTH HAND's panel (ui/kit/classic-panel.js): the section and the strip of its own page (ui/fourth-hand.js), whole, under a strip
-// with its name, where it started from, the clamp and the drive. Each in a rack is a watch of its own.
+// THE FOURTH HAND's panel (ui/kit/classic-panel.js): the plate of its own page (ui/fourth-hand.js), whole, with the tray and the part in
+// hand beside it and one turn of that part under it, and over it its name, where it started from and its scale. Each in a rack is a machine of its own.
 (function (root) {
 'use strict';
 const W = 760, H = 897, TOP = 48, INK = '#1c1e21', ID = 'fourth';
 const L = () => root.S88RackLabs, A = () => root.S88FourthArt, LF = () => root.S88RackLabFace;
 /** the parts of it that a phone brings near: x, y, w, h */
-const NEAR = [[0, 0, 440, 522], [320, TOP, 440, 474], [0, 522, 440, 375], [320, 522, 440, 375]];
+const NEAR = [[0, TOP, 440, 440], [320, TOP, 440, 440], [0, 588, 440, 309], [320, 588, 440, 309]], PLATE = 540;
 
 /** how it looks at rest, for the module list and the library */
 const drawn = new Map();
 function still(face) {
   const F = root.S88Fourth; if (!A() || !L() || !root.document) return ''; const s = L().fourth.state(face), key = JSON.stringify(s); let url = drawn.get(key);
   if (!url) {
-    const c = root.document.createElement('canvas'), g = c.getContext('2d'), sec = A().section(W), strip = A().strip(W, 280); if (!g) return ''; c.width = W; c.height = H - TOP; g.fillStyle = A().C.paper; g.fillRect(0, 0, W, H);
-    A().drawSection(g, sec, s, { here: [0, 0], pos: 0, comb: 0, hammer: 0, wheel: 0, shaft: 0, ring: [], drum: 0, going: 0, time: 0, hand: 0, pin: null, lit: () => 0 }); g.translate(0, sec.H + 62);
-    A().drawStrip(g, strip, s.wheels[0], { here: null, how: () => null, lit: () => 0, pin: null, name: i => F.noteName(s.low + i) });
+    const c = root.document.createElement('canvas'), g = c.getContext('2d'); if (!g) return ''; c.width = W; c.height = H - TOP; g.fillStyle = A().C.paper; g.fillRect(0, 0, W, H);
+    const P = F.plate(s), px = PLATE / A().SIZE, turned = root.S88FourthPlate.turns(P, 0), p = s.parts.find(q => q.kind === 'pins'), strip = p && A().strip(W - 12, 219, p), keys = p ? F.notes(s, p) : [];
+    g.drawImage(A().ground(P, s, px), 0, 0); g.save(); g.scale(px, px); A().draw(g, s, P, { px, at: turned, pos: 0, comb: 0, shaft: 0, slid: 0, hammer: [], ring: [], struck: [], lit: () => 0, sound: () => 0, time: 0, going: 0 }); g.restore();
+    g.fillStyle = '#2b2f34'; g.fillRect(PLATE, 0, W - PLATE, PLATE); F.KINDS.forEach((kind, k) => { const b = root.document.createElement('canvas'); A().part(b, kind, 84, 1); g.drawImage(b, PLATE + 14 + (k % 2) * 107, 8 + Math.floor(k / 2) * 90); });
+    if (p) { g.translate(6, PLATE + 78); A().drawStrip(g, strip, p, { here: null, beats: root.S88FourthPlate.round(P, P.parts.get(p.id)) || 16, how: () => false, lit: () => 0, pin: null, name: i => F.noteName(keys[i]) }); }
     url = c.toDataURL('image/webp', .92); if (drawn.size > 11) drawn.delete(drawn.keys().next().value); drawn.set(key, url);
   }
   return `<img class="fh-still" alt="" src="${url}">`;

@@ -1,6 +1,6 @@
 // THE FOURTH HAND, drawn (docs/FOURTH-HAND.md): the plate from above, lit from the upper left, and the strip, the rim of what is
 // in hand opened out flat. Every wheel is put where the engine has it (or, at rest, where the teeth say), and its teeth are the
-// ones it is reckoned with (ui/os/core/fourth-teeth.js), so what is seen to touch is what touches.
+// ones it is reckoned with (ui/fourth-hand-teeth.js), so what is seen to touch is what touches.
 // What stands still is drawn once (ground). The light does not turn with the wheels: brass brushed in circles keeps its two
 // bright cones, and each flank of a tooth shines as it comes round to the light.
 // Blue is what can be moved, and nothing else is. Lengths are mm on the plate; the page gives the scale.
@@ -115,7 +115,7 @@ function ground(P, s, px) {
   const c = root.document.createElement('canvas'), g = /** @type {G} */ (c.getContext('2d')); c.width = c.height = Math.round(SIZE * px); g.scale(px, px);
   const base = g.createLinearGradient(8, 0, SIZE, SIZE); base.addColorStop(0, '#5d646d'); base.addColorStop(0.35, '#3b4048'); base.addColorStop(1, '#16181c'); g.fillStyle = base; g.fillRect(0, 0, SIZE, SIZE);
   // (perlage: small overlapping rounds, each brushed)
-  const ring = root.document.createElement('canvas'), q = /** @type {G} */ (ring.getContext('2d')), R = 2.6; ring.width = ring.height = Math.ceil(R * 2 * px); q.scale(px, px); q.translate(R, R); const pc = q.createConicGradient(LIGHT, 0, 0); for (const [at, v] of [[0, 0.17], [0.12, 0.03], [0.3, 0], [0.5, 0.1], [0.7, 0], [0.88, 0.03], [1, 0.17]]) pc.addColorStop(at, `rgba(235,242,250,${v})`); q.fillStyle = pc; dot(q, 0, 0, R - 0.1); q.fill(); q.strokeStyle = 'rgba(0,0,0,.2)'; q.lineWidth = 0.18; q.stroke();
+  const ring = root.document.createElement('canvas'), q = /** @type {G} */ (ring.getContext('2d')), R = 2.6; ring.width = ring.height = Math.ceil(R * 2 * px); q.scale(px, px); q.translate(R, R); const pc = q.createConicGradient(LIGHT, 0, 0); for (const [at, v] of [[0, 0.11], [0.12, 0.02], [0.3, 0], [0.5, 0.065], [0.7, 0], [0.88, 0.02], [1, 0.11]]) pc.addColorStop(at, `rgba(235,242,250,${v})`); q.fillStyle = pc; dot(q, 0, 0, R - 0.1); q.fill(); q.strokeStyle = 'rgba(0,0,0,.11)'; q.lineWidth = 0.18; q.stroke();
   for (let y = 0; y < SIZE + 3; y += 3.1) for (let x = (Math.round(y / 3.1) % 2) * 1.8; x < SIZE + 3; x += 3.6) g.drawImage(ring, x - R, y - R, R * 2, R * 2);
   const lamp = g.createRadialGradient(18, 8, 4, 30, 24, 120); lamp.addColorStop(0, 'rgba(255,246,226,.26)'); lamp.addColorStop(0.4, 'rgba(255,246,226,.05)'); lamp.addColorStop(1, 'rgba(0,0,0,.42)'); g.fillStyle = lamp; g.fillRect(0, 0, SIZE, SIZE);
   // (each wheel turns in a recess cut for it)
