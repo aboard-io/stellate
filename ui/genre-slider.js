@@ -515,7 +515,7 @@ function applyFeel(out, target, v, tune) {
   const f = v / 100;
   const parts = [];
   const oldBpm = out.bpm || 120;
-  const newBpm = clamp(Math.round(Math.exp(lerp(Math.log(oldBpm), Math.log(target.bpm), f))), 20, 300);
+  const newBpm = root.S88.bpmIn(Math.round(Math.exp(lerp(Math.log(oldBpm), Math.log(target.bpm), f))));
   if (newBpm !== oldBpm) {
     out.bpm = newBpm;
     parts.push(`tempo ${oldBpm} → ${newBpm} BPM`);
@@ -1327,10 +1327,10 @@ function applyOrnament(out, target, v, tune, M, band, seed) {
     const stepBars = Math.max(2, Math.min(4, Math.floor(totalBars / 2) || 2));
     for (let b = 0; b < totalBars && pts.length < 240; b += stepBars) {
       const span = Math.min(stepBars, totalBars - b);
-      pts.push({ bar: b, bpm: clamp(Math.round(baseBpm * (1 - 0.04 * rubatoAmt) * 10) / 10, 20, 300), to: 'LINE' });
+      pts.push({ bar: b, bpm: clamp(Math.round(baseBpm * (1 - 0.04 * rubatoAmt) * 10) / 10, M.BPM_MIN, M.BPM_MAX), to: 'LINE' });
       if (span >= 2) {
-        pts.push({ bar: b + span * 0.5, bpm: clamp(Math.round(baseBpm * (1 + 0.06 * rubatoAmt) * 10) / 10, 20, 300), to: 'LINE' });
-        pts.push({ bar: b + span - 0.25, bpm: clamp(Math.round(baseBpm * (1 - 0.12 * rubatoAmt) * 10) / 10, 20, 300), to: 'LINE' });
+        pts.push({ bar: b + span * 0.5, bpm: clamp(Math.round(baseBpm * (1 + 0.06 * rubatoAmt) * 10) / 10, M.BPM_MIN, M.BPM_MAX), to: 'LINE' });
+        pts.push({ bar: b + span - 0.25, bpm: clamp(Math.round(baseBpm * (1 - 0.12 * rubatoAmt) * 10) / 10, M.BPM_MIN, M.BPM_MAX), to: 'LINE' });
       }
     }
     if (pts.length) {

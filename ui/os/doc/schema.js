@@ -261,7 +261,7 @@ function build(M) {
     vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),
-      fadeIn: int(0, 0x7FFFFFFF, 0), fadeOut: int(0, 0x7FFFFFFF, 0), gain: num(-60, 24, 0), lock: bit(1), bpm: num(20, 300, 120),
+      fadeIn: int(0, 0x7FFFFFFF, 0), fadeOut: int(0, 0x7FFFFFFF, 0), gain: num(-60, 24, 0), lock: bit(1), bpm: num(M.BPM_MIN, M.BPM_MAX, 120),
       // (44.9: turned, transposed, warped; only what a clip has is written. comp: the comp that made it, 44.11; passes: a recording round a loop, where each later pass begins)
       mute: bit(0), rev: bit(0), pitch: num(-48, 48, 0), curve: int(0, 2, 0), mode: oneOf(['BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'], 'FULL'), grain: num(10, 500, 100), flux: num(0, 100, 25),
       marks: arr(arr(num(-1e6, 1e9, 0), 2, 2), 0, 4096), hits: arr(num(0, 1e9, 0), 0, 20000), passes: arr(num(0, 1e9, 0), 0, 256), name: str(40, ''), col: int(0, 7, 0), comp: str(16, ''),
@@ -269,7 +269,7 @@ function build(M) {
       sung: obj({ v: int(1, 1, 1), notes: arr(obj({ a: int(0, 0x7FFFFFFF, 0), b: int(1, 0x7FFFFFFF, 1), was: num(0, 127, 60), to: num(0, 127, 60), drift: num(0, 100, 100), vib: num(0, 200, 100), bend: num(0, 100, 100),
         gain: num(-60, 24, 0), throat: num(-12, 12, 0), start: int(0, 0x7FFFFFFF, 0), end: int(1, 0x7FFFFFFF, 1) }, { req: ['a', 'b', 'was'] }), 0, 20000) }, { req: ['notes'] }) }, { req: ['media'] }), 0, 256),
     // comps (44.11): parts chosen from lanes, each lane a take from one of its frames; the clips it plays carry its id
-    comps: arr(obj({ id: str(16, 'comp'), name: str(24, 'Comp'), at: num(0, 1 << 20, 0), len: num(0.02, 1 << 20, 16), fade: num(0, 500, 10), lock: bit(1), bpm: num(20, 300, 120),
+    comps: arr(obj({ id: str(16, 'comp'), name: str(24, 'Comp'), at: num(0, 1 << 20, 0), len: num(0.02, 1 << 20, 16), fade: num(0, 500, 10), lock: bit(1), bpm: num(M.BPM_MIN, M.BPM_MAX, 120),
       lanes: arr(obj({ media: int(1, 0x7FFFFFFF, 1), from: int(0, 0x7FFFFFFF, 0), name: str(24, 'Take'), col: int(0, 7, 0) }, { req: ['media'] }), 1, 64),
       parts: arr(obj({ lane: int(0, 63, 0), q: num(0, 1 << 20, 0) }), 1, 1024) }, { req: ['id', 'lanes', 'parts'] }), 0, 64),
     // Multi-bus I/O & hosted external plugins (CLAP/AU/VST3 + Auto-Freeze stem fallback)
@@ -385,8 +385,8 @@ function build(M) {
     own: arr(obj({ id: str(80), name: str(256) }, { req: ['id', 'name'] }), 0, 5)
   }));
   S.song = obj({
-    v: int(1, 4, 4), name: str(24, 'UNTITLED'), id: str(64, ''), bpm: num(20, 300, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),
-    scale: oneOf(M.SCALE_NAMES, 'MINOR'), meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(20, 300, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
+    v: int(1, 4, 4), name: str(24, 'UNTITLED'), id: str(64, ''), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),
+    scale: oneOf(M.SCALE_NAMES, 'MINOR'), meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
     // the score player (docs/SCORE-PLAYER.md): how much, where the phrases begin, who has the tune from where, and a part's printed swells
     play: nul(obj({ amount: num(0, 100, 50), phrases: arr(num(0, 160000, 0), 0, 1024), tune: arr(arr(num(0, 160000, 0), 2, 2), 0, 1024), loud: arr(arr(num(0, 160000, 0), 0, 4096), 0, maxT) })),
     scenes: arr(S.scene, 1, 64), sections: arr(S.section, 0, 512), markers: arr(S.marker, 0, 512), curScene: int(0, 63, 0), fx: arr(fx, 3, maxFx),

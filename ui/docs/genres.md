@@ -234,7 +234,7 @@ Table: Fields for the whole genre
 | `from` | A genre | The genre that it starts from. |
 | `blend` | `{SAMBA: 30}` | Genres to mix in, 1 to 99% of each. |
 | `group`, `year`, `place`, `about`, `tags` | Text, and a year | Where the genre is listed, and the words by which it is found. |
-| `tempo` | 20 to 300, or `[slowest, fastest]` | The tempo. The seed chooses inside a range. |
+| `tempo` | 1 to 1000, or `[slowest, fastest]` | The tempo. The seed chooses inside a range. |
 | `meter` | `"4/4"`, `"3/4"`, `"12/8"`, `"2/4"`, `"6/8"`, `"5/4"`, `"5/8"`, `"7/8"`, `"9/8"`, `"3/8"`, or groups such as `"2+2+2+3/8"` | The meter. |
 | `feel` | `{swing: 58, on: 16, loose: true}` | The swing, what swings (8 or 16), and loose timing. |
 | `key` | `"A"`, or a list | The home note. |

@@ -141,14 +141,21 @@ const homeNote = tr => { const all = tr.patterns.flatMap(p => p.notes.map(n => n
 
 // ======================================================================= the menus of the bar
 const paintBar = () => U.host();
-const tempoMenu = el => { const box = h('div', { style: { padding: '8px 12px 10px', width: '250px' } }), v = h('b', null, msg('app-bpm', { n: Math.round(S().bpm) }));
-  box.append(v, slider({ id: 'bpm', label: msg('app-tempo'), min: 50, max: 200, value: S().bpm, format: x => msg('daw-tempo-value', { bpm: Math.round(x) }), set: (x, id) => { v.textContent = msg('app-bpm', { n: Math.round(x) }); set(['bpm'], 'TEMPO')(x, id); }, done: paint }),
-    h('b', { style: { display: 'block', 'margin-top': '8px' } }, msg('app-swing')), slider({ id: 'swing', label: msg('app-swing'), min: 50, max: 75, value: S().swing || 50, format: x => window.S88L10n.number(x / 100, { style: 'percent' }), set: set(['swing'], 'SWING') }));
-  menu(el, [box, { label:msg('tap-type'), go:() =>
-    ask(el,msg('app-tempo'),String(S().bpm),s => {
-      if (Number(s) >= 20 && Number(s) <= 300) act('song.bpm',{ value:Number(s) });
-      else say(msg('tap-range'));
-    }) }, ...window.S88Performance.tempoItems()], { label: msg('app-tempo') }); };
+/** where a tempo stands along its bar: most of the way is for the tempos that most songs have, and the ends of it for the rest */
+const TEMPOS = [[0, M.BPM_MIN], [0.2, 60], [0.8, 180], [1, M.BPM_MAX]], leg = k => { const i = Math.max(1, TEMPOS.findIndex(k)); return [TEMPOS[i - 1], TEMPOS[i], i === 2]; };
+const tempoWay = {
+  to: f => { const [a, b, even] = leg(p => p[0] >= f), x = (f - a[0]) / (b[0] - a[0]); return even ? a[1] + (b[1] - a[1]) * x : a[1] * (b[1] / a[1]) ** x; },
+  from: v => { const [a, b, even] = leg(p => p[1] >= v); return a[0] + (b[0] - a[0]) * (even ? (v - a[1]) / (b[1] - a[1]) : Math.log(v / a[1]) / Math.log(b[1] / a[1])); }
+};
+const tempoMenu = el => {
+  const line = window.S88Plain.range({ id: 'bpm', song: 'bpm', label: msg('app-tempo'), min: M.BPM_MIN, max: M.BPM_MAX, step: 1, arrow: 1, fine: 0.1, curve: tempoWay, value: S().bpm, format: Units.bpm,
+    parse: s => { const n = window.S88Typed.measure(s.replace(/(\d),(\d{3})(?!\d)/, '$1$2')).n; if (n == null || n < M.BPM_MIN || n > M.BPM_MAX) { say(msg('tap-range', { min: M.BPM_MIN, max: M.BPM_MAX })); return NaN; } return n; },
+    set: (x, id) => { set(['bpm'], 'TEMPO')(x, id); fits(); }, done: paint });
+  const by = (m, sign, label) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'tempo' + m, 'aria-label': label, title: label, onclick: () => { act('song.bpm', { value: S().bpm * m }); line.sees(S().bpm); fits(); } }, sign);
+  const half = by(0.5, '\u00f72', msg('tempo-half')), twice = by(2, '\u00d72', msg('tempo-twice')), fits = () => { half.disabled = S().bpm / 2 < M.BPM_MIN; twice.disabled = S().bpm * 2 > M.BPM_MAX; }; fits();
+  const swing = window.S88Plain.range({ id: 'swing', song: 'swing', label: msg('app-swing'), min: 50, max: 75, def: 50, value: S().swing || 50, format: x => Units.percent(x), set: set(['swing'], 'SWING'), done: paint });
+  menu(el, [h('div', { class: 'tempos' }, half, line, twice, swing), ...window.S88Performance.tempoItems()], { label: msg('app-tempo') });
+};
 /** the way to the shelf of rhythms, scales and tunings (ui/room-theory.js), at the end of a menu */
 const theoryDoor = (kind, label) => (LENT && LENT.enter ? ['-', { label, go: () => { window.S88Rooms.theoryAt = kind; LENT.enter('room:theory'); } }] : []);
 const keyMenu = el => menu(el, [{ head: msg('app-key') }, h('div', { style: { display: 'grid', 'grid-template-columns': 'repeat(6,1fr)', gap: '4px', padding: '4px 8px' } }, M.NOTE_NAMES.map((_, i) => h('button', { type: 'button', class: 'pl-b' + ((S().key || 0) === i ? '' : ' pl-q'), 'aria-pressed': String((S().key || 0) === i), onclick: () => { closeMenu(); C.exec('song.modulate', { key: i, scale: S().scale }); } }, pcName(i)))),
@@ -385,7 +392,7 @@ const addEffect = (at, name, group, m = 'fx+' + performance.now()) => {
   return done;
 };
 const listed = (sel, min) => { sel.sees = v => { sel.selectedIndex = Math.round(v) - min; }; return sel; }; // (a list a picture's handle turns)
-const paramKnob = (path, q, o) => window.S88Controls.tag(paramKnob1(path, q, o), '', nice(q.label)), paramKnob1 = (path, q, o = {}) => q.list ? h('label', { style: { display: 'flex', 'flex-direction': 'column', 'align-items': 'center', gap: '7px', width: '100px', 'font-size': '13px', 'font-weight': 600 } }, listed(h('select', { class: 'pl-pick', 'data-k': path.join('.'), 'aria-label': nice(q.label), style: { width: '100px' }, onchange: e => { const v = q.min + e.target.selectedIndex; if (o.set) o.set(v); else edit([O.set(path, v)], q.label); } }, q.list.map((x, i) => h('option', { selected: Math.round(deep(S(), path) ?? q.def) === q.min + i }, nice(x)))), q.min), nice(q.label)) : K(nice(q.label), path, Object.assign({ min: q.min, max: q.max, def: q.def, mid: q.min < 0 }, o));
+const paramKnob = (path, q, o) => window.S88Controls.tag(paramKnob1(path, q, o), '', nice(q.label)), paramKnob1 = (path, q, o = {}) => q.list ? h('label', { style: { display: 'flex', 'flex-direction': 'column', 'align-items': 'center', gap: '7px', width: '100px', 'font-size': '13px', 'font-weight': 600 } }, listed(h('select', { class: 'pl-pick', 'data-k': path.join('.'), 'aria-label': nice(q.label), style: { width: '100px' }, onchange: e => { const v = q.min + e.target.selectedIndex; if (o.set) o.set(v); else edit([O.set(path, v)], q.label); } }, q.list.map((x, i) => h('option', { selected: Math.round(deep(S(), path) ?? q.def) === q.min + i }, Face.lengthOf(deep(S(), path.slice(0, -2)), x, nice, S())))), q.min), nice(q.label)) : K(nice(q.label), path, Object.assign({ min: q.min, max: q.max, def: q.def, mid: q.min < 0 }, o));
 /** what an effect does, drawn, with a handle on two of its settings (ui/kit/fx-pictures.js). at: {t, slot}, {t, pad}, {g, slot}, or {fx} for a shared one */
 const fxAt = at => at.fx != null ? ['fx', at.fx] : at.g != null ? ['groups', at.g, 'inserts', at.slot] : at.pad != null ? ['tracks', at.t, 'kit', at.pad, 'strip', 'insert'] : ['tracks', at.t, 'inserts', at.slot];
 const fxPic = (at, c) => { const path = fxAt(at), send = at.fx != null; return window.S88FxPictures.view({ id: path.join('.'), song: S, get: () => deep(S(), path), send, color: c, nice, knob: k => path.concat(k === 'div' ? k : ['p', k]).join('.'), done: paint,
@@ -409,7 +416,7 @@ const roomFor = (t, el) => { const s = S(), all = s.tracks.map((x, i) => [x, i])
   }) : [h('p', { class: 'ff-tip' }, msg('fxface-make-room-none'))], { label: msg('fxface-make-room') }); };
 /** a shared effect's own settings. One that can keep the song's time says how: free, by its first knob, or a length of the song */
 const sharedKnobs = (i, o) => { const f = S().fx[i], d = M.FX_PARAM_DEFS[f.type], kind = M.FX_SYNC[f.type], F = ['fx', i], divs = kind === 'ECHO' ? M.ECHO_SYNC : M.RATE_SYNC, first = (M.FX_PARAMS[f.type] || [])[0];
-  const time = kind && window.S88Controls.tag(h('label', { class: 'fld' }, listed(h('select', { class: 'pl-pick', 'data-k': 'fx.' + i + '.div', 'aria-label': msg('daw-in-time', { name: nice(f.type) }), onchange: e => { const v = e.target.selectedIndex - 1; if (v < 0) act('fx.sync', { k: i }); else act('fx.div', { k: i, value: v }); } }, [msg('daw-not-in-time'), ...divs.map(nice)].map((x, j) => h('option', { selected: f.sync ? (f.div ?? 3) === j - 1 : !j }, x))), -1), h('b', null, msg('daw-in-time-hint'))), 'div', msg('daw-in-time-hint'));
+  const time = kind && window.S88Controls.tag(h('label', { class: 'fld' }, listed(h('select', { class: 'pl-pick', 'data-k': 'fx.' + i + '.div', 'aria-label': msg('daw-in-time', { name: nice(f.type) }), onchange: e => { const v = e.target.selectedIndex - 1; if (v < 0) act('fx.sync', { k: i }); else act('fx.div', { k: i, value: v }); } }, [msg('daw-not-in-time'), ...divs.map(x => Face.lengthOf(f, x, nice, S()))].map((x, j) => h('option', { selected: f.sync ? (f.div ?? 3) === j - 1 : !j }, x))), -1), h('b', null, msg('daw-in-time-hint'))), 'div', msg('daw-in-time-hint'));
   return [time, ...(M.FX_PARAMS[f.type] || []).slice(0, 4).map((q, j) => q && !(j === 0 && first && kind && f.sync) && paramKnob(F.concat('p', j), (d && d[j]) || { label: q, min: 0, max: 100, def: 50 }, o))].filter(Boolean); };
 /** the effects for one drum: those that a pad can have */
 const padMenu = (el, at, name) => Fx.open(el, { g: LENT, label: msg('daw-an-effect-on', { name }), names: M.offeredInserts().map(y => y.name).filter(n => n !== 'CHOPPER'),
@@ -603,12 +610,14 @@ function heardMove(ops) {
 }
 let due = 0;
 function paint() { if (due) return; due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); U.host(); }); }
+/** a time on the display: 3:07.5, and with hours when it has them: 26:03:07.5 */
+const clockTime = secs => { const t = Math.floor(secs * 10 + 1e-6), m = Math.floor(t / 600), s = (t % 600 / 10).toFixed(1).padStart(4, '0'); return m < 60 ? m + ':' + s : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ':' + s; };
 /** the same for the music of a room */
 function clockOf({ steps, bpm, metre }) {
   const n = Math.max(0, Math.floor(steps() + 1e-4)), beat = 16 / metre.den, bar = beat * metre.num, secs = n * 15 / bpm;
   const say = [Math.floor(n / bar) + 1, Math.floor(n % bar / beat) + 1, n % beat + 1].join('.');
   lastPos = '';
-  for (const [at, text] of [['.pos', say], ['.clock', Math.floor(secs / 60) + ':' + (secs % 60).toFixed(1).padStart(4, '0')]]) {
+  for (const [at, text] of [['.pos', say], ['.clock', clockTime(secs)]]) {
     const e = $(at);
     if (e && e.textContent !== text) e.textContent = text;
   }
@@ -622,7 +631,7 @@ function clock(b) {
   if (text !== lastPos || e && !e.textContent) { lastPos = text; if (e) e.textContent = text; }
   if (!c) return;
   if (timed.song !== S()) timed = { song: S(), map: M.tempoMap(S()) };
-  const secs = Math.max(0, timed.map?.at ? timed.map.at(b * 16) : b * 240 / (S().bpm || 120)), now = Math.floor(secs / 60) + ':' + (secs % 60).toFixed(1).padStart(4, '0');
+  const secs = Math.max(0, timed.map?.at ? timed.map.at(b * 16) : b * 240 / (S().bpm || 120)), now = clockTime(secs);
   if (c.textContent !== now) c.textContent = now;
 }
 let lastBar = -1, moved = -9999; addEventListener('wheel', () => { moved = performance.now(); }, { passive: true }); addEventListener('touchmove', () => { moved = performance.now(); }, { passive: true });

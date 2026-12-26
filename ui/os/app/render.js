@@ -23,7 +23,7 @@ R.TAIL = 3;       // seconds after the last bar, for the echoes to end
 //   stepAt(k)              where the song is at frame k, in steps (a bar is 16)
 //   frameOfBar(b)          the first frame that begins in bar b or after
 R.plan = (/** @type {{ bpm: number, bars: number, fps: number, rate?: number, tail?: number, map?: TempoMap | null }} */ o) => {
-  const fps = o.fps === 25 ? 25 : 30, rate = o.rate || R.RATE, bpm = Math.max(20, Math.min(400, +o.bpm || 120)), bars = Math.max(0, Math.floor(+o.bars || 0));
+  const fps = o.fps === 25 ? 25 : 30, rate = o.rate || R.RATE, bpm = Math.max(1, Math.min(1000, +o.bpm || 120)), bars = Math.max(0, Math.floor(+o.bars || 0));
   const map = o.map || null, barSecs = 240 / bpm, secs = map ? map.secs : bars * barSecs, tail = o.tail == null ? R.TAIL : Math.max(0, o.tail);
   const at = (/** @type {number} */ k) => Math.floor(k * rate / fps);
   const songFrames = Math.ceil(secs * fps - 1e-9), frames = songFrames + Math.round(tail * fps);

@@ -167,7 +167,7 @@ const items = (g, el) => {
     { label: msg('app-undo'), off: !its.canUndo(), go: () => g.undo() },
     '-'] : small ? [
     ...A.capture.fresh() ? [{ label: msg('keep-playing') + '…', go: () => window.S88Performance.keep(g, el) }] : [],
-    { label: msg('app-tempo') + '…', note: msg('app-bpm', { n: Math.round(M.song.bpm) }), go: () => g.tempoMenu(el) },
+    { label: msg('app-tempo') + '…', note: window.S88Units.bpm(M.song.bpm), go: () => g.tempoMenu(el) },
     { label: msg('meter-title') + '…', note: (M.song.meter?.num || 4) + '/' + (M.song.meter?.den || 4), go: () => g.meterMenu(el) },
     { label: msg('app-key-and-scale') + '…', go: () => g.keyMenu(el) },
     { label: msg('bar-metronome'), on: metro, go: () => C.exec('transport.metro') },

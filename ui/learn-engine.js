@@ -855,7 +855,7 @@ function stopLearnPlayback() {
 function scheduleSequence(key, events, opts = {}) {
   stopLearnPlayback();
   if (!events || !events.length) return;
-  const bpm = Math.max(40, Math.min(240, opts.bpm || 80));
+  const bpm = root.S88.bpmIn(opts.bpm || 80);
   const stepMs = opts.stepMs || (60000 / bpm / 4);
   const totalSteps = opts.totalSteps || 64;
   const durMs = totalSteps * stepMs + 220;

@@ -2742,6 +2742,7 @@
     ],
     "auto.add": [
       "track",
+      "pad",
       "param",
       "module",
       "label",
@@ -3189,6 +3190,12 @@
       "value"
     ],
     "chord.inv": [
+      "i",
+      "p",
+      "value"
+    ],
+    "chord.invert": [
+      "d",
       "i",
       "p",
       "value"
@@ -4681,9 +4688,20 @@
       "k",
       "value"
     ],
+    "env.beats": [
+      "where",
+      "k",
+      "value"
+    ],
     "env.invert": [
       "where",
       "k",
+      "value"
+    ],
+    "env.kind": [
+      "where",
+      "k",
+      "kind",
       "value"
     ],
     "env.loop": [
@@ -4764,6 +4782,13 @@
       "places",
       "name",
       "value"
+    ],
+    "filter.type": [
+      "value",
+      "which",
+      "cut",
+      "res",
+      "shape"
     ],
     "filter.wander": [
       "seed",
@@ -7342,6 +7367,10 @@
       "set",
       "value"
     ],
+    "prog.smooth": [
+      "p",
+      "value"
+    ],
     "prog.time": [
       "how",
       "p",
@@ -9035,6 +9064,11 @@
     "track.div": [
       "value"
     ],
+    "track.drums": [
+      "t",
+      "on",
+      "value"
+    ],
     "track.dup": [
       "t",
       "value"
@@ -9733,6 +9767,9 @@
       "steps",
       "value"
     ],
+    "voice.mixed": [
+      "value"
+    ],
     "voice.own.": [
       "value"
     ],
@@ -9888,13 +9925,30 @@
       "word",
       "value"
     ],
+    "words.section": [
+      "k",
+      "silent",
+      "syl",
+      "text",
+      "value"
+    ],
     "words.set": [
       "idxs",
       "syl",
       "value"
     ],
+    "words.track": [
+      "value"
+    ],
     "words.unpron": [
       "word",
+      "value"
+    ],
+    "words.voices": [
+      "how",
+      "beats",
+      "apart",
+      "hum",
       "value"
     ],
     "zone.add": [
@@ -9949,7 +10003,7 @@
       "value"
     ]
   },
-  "iconsCount": 407,
+  "iconsCount": 413,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -9968,7 +10022,9 @@
     "studioWest200"
   ],
   "effectIcons": [
+    "fx:ADVANCE NOTICE",
     "fx:AMP",
+    "fx:AQUARIUM",
     "fx:AUTO-TALENT",
     "fx:AUTOPAN",
     "fx:BBD",
@@ -9999,6 +10055,7 @@
     "fx:LIMITER",
     "fx:LO-FI",
     "fx:MAIL ECHO",
+    "fx:MOTH",
     "fx:MULTIBAND",
     "fx:MULTIMODE",
     "fx:NOISE GATE",
@@ -10006,6 +10063,7 @@
     "fx:PHASER",
     "fx:PING-PONG",
     "fx:PING-PONG II",
+    "fx:PITCH FIX",
     "fx:PLATE",
     "fx:POST OFFICE",
     "fx:PUMP",
@@ -10019,6 +10077,7 @@
     "fx:SPACE",
     "fx:SPONSOR DUCK",
     "fx:SPRING",
+    "fx:SURGICAL EQ",
     "fx:TANK",
     "fx:TAPE",
     "fx:TAPE ECHO",
@@ -10030,6 +10089,7 @@
     "fx:VINYL",
     "fx:VOCODER",
     "fx:WAH",
+    "fx:WEATHER",
     "fx:WIDER",
     "fx:WIDTH"
   ]

@@ -188,7 +188,7 @@ function waysOf(u, defs) {
 }
 /** a setting's value as a person reads it: its list's word, its real unit (M.FX_CUBE's scales), else the number */
 function inUnits(u, def, v) {
-  if (def.list) return String(def.list[Math.round(v)] == null ? v : def.list[Math.round(v)]);
+  if (def.list) { const t = String(def.list[Math.round(v)] ?? v); return u.bpm ? M().heldTime(u.type, t, u.bpm, u.p) : t; }
   const q = scaleOf(u, def); if (!q) return String(Math.round(v));
   const r = q.at(v), t = Math.abs(r) >= 100 ? Math.round(r) : Math.round(r * 10) / 10; return q.unit === 'Hz' && r >= 1000 ? f1(r / 1000) + ' kHz' : t + (q.unit === ':1' ? ':1' : q.unit === 'x' ? '×' : ' ' + q.unit);
 }
@@ -266,7 +266,7 @@ function memory(id) {
 function view(o) {
   const { h } = root.S88Plain, nice = o.nice || (s => s), art = h('div', { class: 'fxp-art', 'aria-hidden': 'true' }), out = h('output'), dot = h('u', { role: 'slider', tabindex: 0, 'data-k': 'pic.' + o.id }), el = h('div', { class: 'fxp', style: { '--c': o.color || '#4d5358' } }, art, dot, out);
   let w = 0, ht = 0, g = null, drawn = null, t = null, text = '', nowAt = null, held = null;
-  const named = q => { const s = nice(q.name); return s + ' ' + (q.list ? nice(String(q.list[Math.round(q.v)] ?? '')) : inUnits(t.u, q.def, q.v)); };
+  const named = q => { const s = nice(q.name); return s + ' ' + (q.list ? nice(inUnits(t.u, q.def, q.v)) : inUnits(t.u, q.def, q.v)); };
   let visible = true; // (until it is told that it is not: a new picture is never blank for a moment)
   const io = root.IntersectionObserver && new root.IntersectionObserver(entries => {
     visible = entries[entries.length - 1].isIntersecting;

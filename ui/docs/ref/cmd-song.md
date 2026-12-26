@@ -675,7 +675,7 @@ Table: Arguments of song.bpm
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 20 to 300 | 120 | The tempo. The control on the screen stops at 40 and 240, and a script can go from 20 to 300. Parts of a beat work, such as 92.5. |
+| `value` | number | Yes | 1 to 1000 | 120 | The tempo, in beats a minute. Decimals work, such as 92.5. |
 
 ```spl alone
 song.bpm value=92
@@ -1263,7 +1263,7 @@ Table: Arguments of tempo.point
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `bar` | number | Yes |  |  | The bar, counted from 0. A point can go no further than the points on its two sides. |
-| `bpm` | number | Yes | 20 to 300 |  | The tempo at the bar, in beats per minute. |
+| `bpm` | number | Yes | 1 to 1000 |  | The tempo at the bar, in beats per minute. |
 | `index` | whole number | No |  |  | The point to move, counted from 0 along the bars. Without it, a point is added. |
 | `to` | string | No | HOLD, LINE, LATE, EARLY |  | How the tempo goes on to the next point: `"HOLD"`, `"LINE"`, `"LATE"` or `"EARLY"`. The default is `"LINE"`. |
 
@@ -1332,7 +1332,7 @@ Table: Arguments of tempo.points
 
 Changes: the field `tempo` of the song.
 
-Errors: `tempo.points REFUSED` when a point has a bar under 0, or a tempo out of 20 to 300, or a `to` that is not HOLD, LINE, LATE or EARLY.
+Errors: `tempo.points REFUSED` when a point has a bar under 0, or a tempo out of 1 to 1000, or a `to` that is not HOLD, LINE, LATE or EARLY.
 
 ```spl alone
 tempo.points points=[{bar: 0, bpm: 100}, {bar: 8, bpm: 140, to: "LATE"}]

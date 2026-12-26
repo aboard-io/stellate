@@ -38,6 +38,8 @@ function sheetOf(x, s) {
 const jobOf = q => ({ ms: 'time', s: 'time', dB: 'level', ':1': 'level', Hz: 'tone', kHz: 'tone', st: 'pitch', ct: 'pitch' })[q.unit] || (/^(LENGTH|HOLD|BEND|AHEAD)$/.test(q.id) ? 'time' : /^(DEPTH)$/.test(q.id) ? 'level' : undefined);
 /** a number with no unit that is only a place on its knob: how much bite, say, and not 0 to 10 as on a panel */
 const bare = q => !q.unit && q.scale !== 'exp' && !(q.low === 0 && q.high === 10);
+/** a length of the song that an effect takes, and what it comes out as where the tempo makes it longer than the effect can hold */
+const lengthOf = (x, name, nice, song) => { const heard = x && song ? M().heldTime(x.type, name, song.bpm, x.p) : name; return heard === name ? nice(name) : msg('fx-time-held', { time: nice(name), heard: nice(heard) }); };
 /** a setting's value in words */
 function valueOf(q, v, nice) {
   if (q.list) return nice(String(q.list[Math.round(v)] ?? ''));
@@ -89,6 +91,7 @@ function control(ctx, k, big) {
   else if (pick) { ctl = h('select', { class: 'pl-pick', 'data-k': id, 'aria-label': name, onchange: e => { ctx.put(k, pick[e.target.selectedIndex][0], once()); host.paint(); } }, pick.map(([, t]) => h('option', null, t))); sees = v => { ctl.selectedIndex = pick.indexOf(pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))); }; }
   else { ctl = K().control({ id, k: q.id, label: name, value: read(), min: q.min, max: q.max, def: q.def, mid: q.low < 0 && q.high > 0 && q.low === -q.high, hue: jobOf(q), icon: q.unit === ':1' ? 'squeeze' : undefined, up: false, parse: text => { const v = typed(q, text); if (v != null) { ctx.put(k, v, once()); host.paint(); } return NaN; }, /* (as it was written, between two steps too) */ format: v => valueOf(q, v, nice), set: (v, m) => ctx.put(k, v, m), done: host.paint }); sees = v => ctl.sees(v); ctl.removeAttribute('title');
   }
+  if (pick && q.list && k !== 'mix') { const plain = sees; sees = v => { [...(short ? ctl.children : ctl.options)].forEach((e, i) => { const t = lengthOf(ctx.x(), String(q.list[i]), nice, host.song?.()); if (e.textContent !== t) e.textContent = t; }); plain(v); }; }
   const label = h('button', { type: 'button', class: 'ff-name', 'data-k': id + '.menu', 'aria-haspopup': 'menu', 'aria-label': msg('fxface-about-setting', { name }), onclick: e => menu(e.currentTarget) }, h('span', null, name), icon('down', 11));
   const by = h('div', { class: 'ff-by' }), el = h('div', { class: 'ff-c' + (big === true ? ' big' : '') + (pick ? ' pick' : ' line'), oncontextmenu: e => { e.preventDefault(); menu(label); } }, h('div', { class: 'ff-hold' }, ctl), label, by);
   /** the number, typed */
@@ -676,5 +679,5 @@ function strip(host) {
 const small = host => picture(context(host), true);
 
 /** inside: what the page gives a face to fill, in place of a window over the page (ui/surface.js) */
-root.S88FxFace = { inside: null, monitor, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, typed, jobOf, face, strip, heading, open, close, follow, wants, get now() { return now; } };
+root.S88FxFace = { inside: null, monitor, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, lengthOf, typed, jobOf, face, strip, heading, open, close, follow, wants, get now() { return now; } };
 })(typeof window !== 'undefined' ? window : globalThis);
