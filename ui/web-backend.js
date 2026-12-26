@@ -819,7 +819,7 @@ async function offline(/** @type {number} */ rate) {
   const r = await exportRoms(), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
   const [lib, tables] = await Promise.all([r.lib || M.bank('samples'), r.tables || M.bank('tables')].map(async f => inHand(await f)));
   const m = await G.S88Engine({ wasmBinary: r.wasm.slice(0), print() {}, printErr() {} });
-  const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+  const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, 128);
   const P = G.S88Engine.pieces(m), read = P.open({ lib, tables, cards: await Promise.all(r.cards.map(inHand)) });
   return {

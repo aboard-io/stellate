@@ -23,7 +23,7 @@ S88Engine.pieces = m => {
     if (typeof XMLHttpRequest === 'undefined' || typeof document !== 'undefined' || !file.startsWith('cards/')) return null;
     try { const x = new XMLHttpRequest(); x.open('GET', file, false); x.responseType = 'arraybuffer'; x.send(); return x.status === 200 ? source({ buf: x.response }) : null; } catch (e) { return null; }
   };
-  const text = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+  const text = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
   const P = {
     list(kind, json, bytes, name) {
       const j = text(json), n = kind === 'card' ? text(name) : 0;

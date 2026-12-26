@@ -1,6 +1,7 @@
 // A take (docs/machine/recording.md 44.12): stereo, in floating point at its own rate, in parts of partFrames frames, so a long
 // one grows a part at a time and never moves. No allocation in at() or TakeSink::put (the audio thread).
 #pragma once
+#include "Heap.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -15,10 +16,10 @@ namespace s88 {
 struct Take {
     static constexpr int partBits = 16;
     static constexpr long partFrames = 1L << partBits;
-    using Part = std::shared_ptr<float>; // (interleaved: 2 * partFrames, silent; null: no memory for it. calloc, as the browser's build has no exceptions)
-    static Part part() { float* p = static_cast<float*>(std::calloc(size_t(partFrames) * 2, sizeof(float))); return p ? Part(p, std::free) : Part(); }
+    using Part = std::shared_ptr<float>; // (interleaved: 2 * partFrames, silent; null: no memory for it, Heap.h)
+    static Part part() { constexpr size_t n = size_t(partFrames) * 8; if (!heap::fits(n, n)) return Part(); float* p = static_cast<float*>(std::calloc(size_t(partFrames) * 2, sizeof(float))); return p ? Part(p, std::free) : Part(); }
     using Part16 = std::shared_ptr<int16_t>; // (a long loop of tape is kept in 16 bits, as it is on the tape: TapeTable.h shares these parts)
-    static Part16 part16() { int16_t* p = static_cast<int16_t*>(std::calloc(size_t(partFrames) * 2, sizeof(int16_t))); return p ? Part16(p, std::free) : Part16(); }
+    static Part16 part16() { constexpr size_t n = size_t(partFrames) * 4; if (!heap::fits(n, n)) return Part16(); int16_t* p = static_cast<int16_t*>(std::calloc(size_t(partFrames) * 2, sizeof(int16_t))); return p ? Part16(p, std::free) : Part16(); }
     static int16_t to16(float v) { return int16_t(std::lround(std::clamp(v * 32768.f, -32767.f, 32767.f))); }
     int rate = 48000;
     long n = 0;

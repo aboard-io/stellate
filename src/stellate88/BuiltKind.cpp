@@ -11,6 +11,7 @@
 #include "Instrument.h"
 #include "Kinds.h"
 #include "Model.h"
+#include "Reckon.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -324,14 +325,15 @@ void Registry::provision(Song& s, double sr) {
     auto each = [&](auto&& fn) {
         for (int t = 0; t < s.nTracks && t < numTracks; ++t) {
             Track& tr = s.tracks[size_t(t)];
-            auto patch = [&](Patch& p) { for (Op& o : p.ops) if (o.type == OP_BUILT) fn(o); };
+            auto patch = [&](Patch& p) { for (Op& o : p.ops) if (o.type == OP_BUILT) fn(o, t); };
             patch(tr.patch);
             for (Patch& p : tr.kit) patch(p);
             for (auto& sd : tr.sounds) { patch(sd.patch); for (Patch& p : sd.kit) patch(p); for (auto& l : sd.layers) patch(l.patch); }
             for (auto& l : tr.layers) patch(l.patch);
         }
     };
-    each([&](Op& o) {
+    silent.clear(); fewer = false;
+    each([&](Op& o, int t) {
         o.built.reset();
         o.builtVoxMask = 0;
         const std::string& key = descOf(o.inst, o.wave);
@@ -355,7 +357,11 @@ void Registry::provision(Song& s, double sr) {
         // grown to what the song asks (each voice made whole before the count says it is there)
         const int want = std::max(1, voicesWanted(s, key));
         for (int i = pool->n.load(std::memory_order_relaxed); i < want; ++i) {
+            // (the first tells what each of the others takes)
+            if (!Need(pool->each > 0 ? pool->each : size_t(700 * sr / 48000) * heap::KB, 200 * heap::KB).fits()) { if (i == 0) silent.push_back(t); else fewer = true; break; }
+            const size_t before = pool->each > 0 ? 0 : heap::used();
             pool->slot[i].v = new inst::Voice(*pool->inst, sr);
+            if (pool->each == 0) pool->each = heap::used() - before;
             pool->n.store(i + 1, std::memory_order_release);
         }
         o.built = pool;

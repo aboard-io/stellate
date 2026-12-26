@@ -38,6 +38,7 @@ std::vector<float> stems;      // (an export's: s88_stems)
 // Make the engine at the audio's rate, for blocks of up to block frames
 S88_API void s88_init(double sampleRate, int block) {
     maxBlock = block > 0 ? block : 128;
+    s88::heap::begin();
     if (!studio) studio = std::make_unique<s88::Studio>();
     studio->prepare(sampleRate, maxBlock);
     outL.assign(size_t(maxBlock), 0.f);
@@ -82,6 +83,13 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
 S88_API const char* s88_call(const char* cmd, const char* argsJson) {
     if (!studio) { result = "null"; return result.c_str(); }
     bool ok = false;
+    if (const size_t n = argsJson ? std::strlen(argsJson) : 0; n > 100000) { // (a song, or a sound in letters: read only if there is room for it)
+        if (!s88::heap::spare(2 * s88::songNeed(argsJson, n).doc, n)) {
+            const s88::LeftOut l { cmd && (!std::strcmp(cmd, "setSong") || !std::strcmp(cmd, "replaceSong")) ? "song" : "edit", "", "" };
+            result = "{\"error\":\"" + s88::say(l) + "\"}";
+            return result.c_str();
+        }
+    }
     s88::Json args = s88::Json::parse(argsJson != nullptr ? argsJson : "[]", &ok);
     if (!ok || !args.isArray()) args = s88::Json::array();
     // Only the main browser worklet delegates its fixed takes. Export,

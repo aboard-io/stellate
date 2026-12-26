@@ -2,8 +2,10 @@
 #include "Net.h"
 #include "Kinds.h"
 #include "Model.h"
+#include "Reckon.h"
 #include "UnitFx.h"
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <map>
 #include <mutex>
@@ -61,10 +63,22 @@ Checked check(const std::string& text) {
     else if (Cube::read(j, cube, &c.why) && compile(cube, *p, *n, &c.why)) {
         // (made once here, so that a slot whose settings are refused is refused in words and not in silence)
         // (and once for all its settings: a knob turned makes no room of an effect's again)
-        static std::map<std::string, bool> built; if (built.size() > 64) built.clear();
+        static std::map<std::string, std::array<size_t, 2>> built; if (built.size() > 64) built.clear(); // (and what it takes)
         Runtime r; Shared s;
-        if (built.count(p->key) != 0) { c.ok = true; c.prog = p; c.num = n; }
-        else if (r.build(*p, 48000, false, &c.why) && (!p->anyShared || s.build(*p, 48000, &c.why))) { c.ok = true; c.prog = p; c.num = n; built[p->key] = true; }
+        const auto known = built.find(p->key);
+        if (known != built.end()) { p->voiceBytes = known->second[0]; p->sharedBytes = known->second[1]; c.ok = true; c.prog = p; c.num = n; }
+        else if (!rackNeed(*p, 48000).fits()) { c.why = "There is no memory left for it."; return c; } // (there may be, another time)
+        else {
+            const size_t none = heap::used();
+            if (r.build(*p, 48000, false, &c.why)) {
+                const size_t voice = heap::used();
+                if (!p->anyShared || s.build(*p, 48000, &c.why)) {
+                    c.ok = true; c.prog = p; c.num = n;
+                    p->voiceBytes = voice - none; p->sharedBytes = heap::used() - voice;
+                    built[p->key] = { p->voiceBytes, p->sharedBytes };
+                }
+            }
+        }
         for (const Patch& q : cube.corner) if (!q.through.empty() && !c.cube) c.cube = std::make_shared<Cube>(cube);
     }
     seen.emplace(text, c);
@@ -119,7 +133,8 @@ Voice* Pool::claim(const void* owner, uint64_t now) {
 }
 
 void Registry::provision(Song& s, double sr) {
-    struct Want { int voices = 0; std::vector<bool> places; };
+    silent.clear(); fewer = false;
+    struct Want { int voices = 0, track = -1; std::vector<bool> places; };
     std::map<Pool*, Want> want;
     std::vector<std::shared_ptr<Use>> uses;
     for (int t = 0; t < s.nTracks && t < numTracks; ++t) {
@@ -145,7 +160,7 @@ void Registry::provision(Song& s, double sr) {
                 for (int i = 0; i < 12; ++i) u->knob[3 + i] = p.rack[i] / 100;
                 o.netUse = u; uses.push_back(u);
                 ++here[pool.get()];
-                Want& w = want[pool.get()]; w.places.resize(size_t(numTracks * Pool::seats));
+                Want& w = want[pool.get()]; if (w.track < 0) w.track = t; w.places.resize(size_t(numTracks * Pool::seats));
                 if (!pool->prog->anyShared) continue;
                 // an operator has a shared instrument of its own. The same one in another sound or layer, set the same, is
                 // that one; and so is any of the same program when the track has no seat left
@@ -172,11 +187,15 @@ void Registry::provision(Song& s, double sr) {
     for (size_t i = 0; i < pools.size();) {
         Pool& p = *pools[i]; const auto w = want.find(&p); const uint64_t u = p.used.load(std::memory_order_relaxed);
         if (w != want.end()) {
+            const Need each = rackNeed(*p.prog, sr);
             for (int k = p.n.load(std::memory_order_relaxed); k < std::min(maxVoicesNet, w->second.voices); ++k) {
+                if (!each.fits()) { if (k == 0) silent.push_back(w->second.track); else fewer = true; break; } // (those there are take the notes in turn)
                 p.voice[k].run = std::make_unique<Runtime>(); p.voice[k].run->build(*p.prog, sr, false, nullptr); p.voice[k].run->reset();
                 p.n.store(k + 1, std::memory_order_release);
             }
-            if (p.prog->anyShared) for (size_t j = 0; j < p.shared.size(); ++j) if (w->second.places[j] && !p.shared[j]) { p.shared[j] = std::make_unique<Shared>(); p.shared[j]->build(*p.prog, sr, nullptr); }
+            if (p.prog->anyShared) for (size_t j = 0; j < p.shared.size(); ++j) if (w->second.places[j] && !p.shared[j]) {
+                if (!Need(p.prog->sharedBytes, p.prog->sharedBytes / 4).fits()) { silent.push_back(int(j) / Pool::seats); continue; }
+                p.shared[j] = std::make_unique<Shared>(); p.shared[j]->build(*p.prog, sr, nullptr); }
         }
         if (w != want.end() || p.inSong || u != p.seenUsed) p.seenAt = now; // (in the song until now: a note may have begun on it just before)
         p.inSong = w != want.end(); p.seenUsed = u;

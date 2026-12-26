@@ -187,7 +187,7 @@ int Studio::tableAct(const std::string& act, double x) {
     // (its memory comes as it records; asked for once now, so a device that has not got it says so before the first note)
     const size_t all = size_t(n) * 4 + size_t(n / tapeCell) * sizeof(TapeCell) + (size_t(16) << 20);
     if (double(n) * 4 > double(takeRoom())) return -1;
-    { void* volatile p = std::malloc(all); if (!p) return -1; std::free(p); }
+    if (!heap::fits(all, size_t(1) << 18)) { lack("work", "a tape as long as that"); return -1; }
     std::unique_ptr<TapeReel> r(TapeReel::make(n, false));
     if (!r || !r->supply()) return -1;
     r->steps = r->wholeSteps = steps;

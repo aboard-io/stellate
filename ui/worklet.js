@@ -89,6 +89,7 @@ class S88Processor extends AudioWorkletProcessor {
   /** a string in the engine's memory (the caller frees it) @param {string} s */
   str(s) {
     const m = /** @type {S88EngineModule} */ (this.m), n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n);
+    if (!p) throw new Error('no memory'); // (the engine's is a given amount, and place 0 is not free)
     m.stringToUTF8(s, p, n);
     return p;
   }
@@ -145,10 +146,9 @@ class S88Processor extends AudioWorkletProcessor {
     const m = /** @type {S88EngineModule} */ (this.m);
     if (d.type === 'call') {
       // (a call that throws still answers, so the screen's promise for it never hangs: COMPOSE waits on SMART MIX's)
-      let json;
-      const a = this.str(d.cmd), b = this.str(JSON.stringify(d.args || []));
+      let json, a = 0, b = 0;
       const c0 = globalThis.__s88now();
-      try { json = m.UTF8ToString(m._s88_call(a, b)); } catch (e) { json = JSON.stringify({ error: d.cmd + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
+      try { a = this.str(d.cmd); b = this.str(JSON.stringify(d.args || [])); json = m.UTF8ToString(m._s88_call(a, b)); } catch (e) { json = JSON.stringify({ error: d.cmd + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       m._free(a); m._free(b);
       if (this.pieces && this.pieces.lacked() && (d.tries = (d.tries || 0) + 1) < 3) { // (it reads a sound that is not here: given again when that is)
         this.want();
@@ -196,8 +196,10 @@ class S88Processor extends AudioWorkletProcessor {
       const p = m._s88_take_part(d.take | 0, d.k | 0) >> 2, x = p ? m.HEAPF32.slice(p, p + m._s88_take_part_frames(d.take | 0, d.k | 0) * 2) : null;
       this.port.postMessage({ type: 'result', id: d.id, json: 'null', data: x }, x ? [x.buffer] : []);
     } else if (d.type === 'takePut') { // (and in: its id, or -1)
-      const x = d.data, p = m._malloc(Math.max(4, x.length * 4)), j = this.str(JSON.stringify(d.meta || {})); let id = -1;
-      if (p) { m.HEAPF32.set(x, p >> 2); id = m._s88_take_put(d.take | 0, j, p, x.length >> 1); m._free(p); }
+      const x = d.data, p = m._malloc(Math.max(4, x.length * 4)); let id = -1, j = 0;
+      try { j = this.str(JSON.stringify(d.meta || {})); } catch (e) { /* (-1) */ }
+      if (p && !j) m._free(p);
+      else if (p) { m.HEAPF32.set(x, p >> 2); id = m._s88_take_put(d.take | 0, j, p, x.length >> 1); m._free(p); }
       m._free(j);
       this.port.postMessage({ type: 'result', id: d.id, json: String(id) });
     } else if (d.type === 'midi') {

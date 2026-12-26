@@ -92,6 +92,41 @@ void Engine::needWaves(const Song& s) {
     }
 }
 
+Need Engine::roomNeed(const Room& r) const {
+    Need n = coming_;
+    const auto more = [&](int want, int made, size_t each) { if (want > made) n += Need(size_t(want - made) * (each + 32), each); };
+    more(r.voices, voices.made(), 4 * sizeof(Voice));
+    more(r.mems, lent->mems.made(), sizeof(OpMem));
+    more(r.mics, lent->mics.made(), sizeof(eng::Capture));
+    more(r.moveds, lent->moveds.made(), sizeof(Patch) + 2 * heap::KB);
+    more(r.curves, lent->curves.made(), sizeof(NoteExpr));
+    more(r.racks, lent->racks.made(), sizeof(mc::Machine) + 180 * heap::KB);
+    more(r.choirs, lent->choirs.made(), sizeof(Choir));
+    more(r.voxes, lent->voxes.made(), sizeof(Choir::Vox));
+    more(r.voxes > 0, lent->desks.made(), sizeof(Choir::Desk));
+    more(r.throats, lent->throats.made(), sizeof(Tube));
+    more(r.words, lent->words.made(), sizeof(Voice::Word));
+    more(r.lyrics, lent->lyrics.made(), sizeof(Voice::Lyric));
+    return n;
+}
+
+// With less than that, the notes share what there is (lendMem, seat): fewer sound at once
+bool Engine::fitRoom(Room& r) const {
+    bool cut = false;
+    while (!roomNeed(r).fits()) {
+        const Room was = r;
+        for (int Room::* k : { &Room::voices, &Room::mems, &Room::mics, &Room::racks, &Room::moveds, &Room::curves, &Room::choirs, &Room::words, &Room::voxes, &Room::throats })
+            r.*k = std::max(std::min(r.*k, 2), r.*k * 3 / 4);
+        cut = true;
+        if (roomNeed(r).bytes != roomNeed(was).bytes) continue;
+        r.voices = voices.made(); r.mems = lent->mems.made(); r.mics = lent->mics.made(); r.moveds = lent->moveds.made(); // (nothing more at all: those made already)
+        r.curves = lent->curves.made(); r.racks = lent->racks.made(); r.choirs = lent->choirs.made(); r.voxes = std::min(lent->voxes.made(), lent->desks.made() * 99);
+        r.throats = lent->throats.made(); r.words = lent->words.made(); r.lyrics = lent->lyrics.made();
+        break;
+    }
+    return cut;
+}
+
 void Engine::provide(const Room& r) {
     if (r.choirs > 0) sing::pulseTables(); // (a singer's glottal tables, made here and never on the audio thread)
     voices.room(r.voices);

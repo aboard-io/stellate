@@ -1,6 +1,7 @@
 #include "Insert.h"
 #include "Taps.h"
 #include "PostOffice.h"
+#include "Net.h"
 #include "NetInsert.h"
 #include "Drone.h"
 #include "Tabletop.h"
@@ -84,14 +85,38 @@ void InsertProc::provisionRing(int t) {
     delete ringStore.exchange(r, std::memory_order_acq_rel);
 }
 
+// the effects that run on the pack: past HARMONIZER, all but those that have a program of their own
+bool InsertProc::packed(int t) {
+    switch (t) {
+    case INS_USER: case INS_CONVOLVER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER: case INS_AQUARIUM: case INS_MOTH: case INS_PITCHFIX: case INS_SURGICAL:
+    case INS_MULTIMODE: case INS_TEST_DELAY: return false;
+    case INS_SHOEBOX: return true;
+    default: return t >= INS_HARMONIZER && !fxl::isLib(t) && insertSendFx(t) == FX_OFF;
+    }
+}
+
+// Is what the slot asks for made already? (Reckon.h: then it takes nothing more.) An effect's settings are not in it, only
+// what makes it another: a program, an impulse, a rack's cables, how early a shadow is
+bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
+    if (s.type == INS_CONVOLVER) return cvKey == convKey(s);
+    if (s.type == INS_NOTICE) return noticeMade != nullptr && noticeMade->madeFor() == notice::lead(s.p[notice::EARLY], song.bpm, sr);
+    if (s.type != INS_USER) return true;
+    if (s.drone) return droneU.load(std::memory_order_acquire) != nullptr;
+    if (s.tabletop) return tabletopU.load(std::memory_order_acquire) != nullptr;
+    if (s.fourth) return fourthU.load(std::memory_order_acquire) != nullptr;
+    if (s.net) { const NetInsert* k_ = net.load(std::memory_order_acquire); const graph::Checked c = graph::check(*s.net); return !c.ok || (k_ != nullptr && k_->madeFor() == c.prog->key); }
+    if (s.prog < 0 || s.prog >= int(song.micro.size())) return true;
+    const mc::Prog& p = song.micro[size_t(s.prog)];
+    return !p.ok || p.hash == mcHash;
+}
+
 // the pack's programs, for a lazy insert, the first time a song asks for one (or a doomed one, or AUTO-TALENT, or
 // SHOEBOX's swell): made, prepared and reset here, off the audio thread, and taken up by process()
 void InsertProc::provisionPack(int t) {
     if (t == INS_MOTH || t == INS_PITCHFIX || t == INS_SURGICAL) { provisionRing(t); return; } // pad strips too
-    if (t == INS_WEATHER || t == INS_AQUARIUM) return;
     if (t == INS_DOUBLER || t == INS_MULTIMODE) { provisionLines(t); return; }
     if (fxl::isLib(t)) { provisionLib(t); return; }
-    if (!packLazy || t < INS_HARMONIZER || (insertSendFx(t) != FX_OFF && t != INS_SHOEBOX)) return;
+    if (!packLazy || !packed(t)) return;
     if (packAsked.exchange(true, std::memory_order_acq_rel)) return;
     auto* q = new PackSet();
     q->prepare(sr, ring);
@@ -161,10 +186,13 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     delete mcNew.exchange(m, std::memory_order_acq_rel); // (one made before and not yet taken up: never seen, freed)
 }
 
+uint64_t InsertProc::convKey(const InsertSlot& s) const {
+    return (uint64_t(s.mode) + 1) * 1469598103934665603ull ^ (s.mode >= CONV_SAMPLE ? uint64_t(reinterpret_cast<uintptr_t>(s.irData.get())) + uint64_t(s.irRate) : 0) ^ uint64_t(sr);
+}
 void InsertProc::provisionConv(const InsertSlot& s) {
     if (s.type != INS_CONVOLVER) return;
     const bool own = s.mode >= CONV_SAMPLE;
-    const uint64_t key = (uint64_t(s.mode) + 1) * 1469598103934665603ull ^ (own ? uint64_t(reinterpret_cast<uintptr_t>(s.irData.get())) + uint64_t(s.irRate) : 0) ^ uint64_t(sr);
+    const uint64_t key = convKey(s);
     if (key == cvKey) return;
     cvKey = key;
     std::vector<std::vector<float>> ir;

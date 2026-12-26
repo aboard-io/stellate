@@ -196,13 +196,25 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     if (s) {
         s->serial = newest.load(std::memory_order_relaxed) + 1;
         newest.store(s->serial, std::memory_order_release); // (first: the audio thread takes up no part until this song is the one it plays)
-        makeParts(s->song, ONE_THREAD && !s->atBar && (cur == nullptr || !playing || cur->song.name != s->song.name || cur->song.seed != s->song.seed)); // (Parts.cpp)
+        dropParts(s->song, ONE_THREAD && !s->atBar && (cur == nullptr || !playing || cur->song.name != s->song.name || cur->song.seed != s->song.seed)); // (Parts.cpp)
+        left_.clear();
+        coming_ = s->coming.fits() ? s->coming : Need(); // (if not even they fit, the notes have what there is)
     }
     // ---- BUILT (Built.h): each modelled instrument the song plays, its pool of voices made here
     if (s) builtPools.provision(s->song, sr);
     if (s) netPools.provision(s->song, sr); // (Net.h)
     if (s) provisionSingers(s->song);       // (SingerTrack.cpp)
-    if (s) { roomNow = roomFor(s->song); provide(roomNow); needWaves(s->song); } // (what its voices will borrow: Room.cpp)
+    if (s) {
+        Song& S = s->song;
+        const auto named = [&](int t) { return t >= 0 && t < S.nTracks ? S.tracks[size_t(t)].name : std::string(); };
+        for (const auto* silent : { &builtPools.silent, &netPools.silent }) for (int t : *silent) leave({ "instrument", "", named(t) }, Need(heap::MB, heap::MB / 4));
+        roomNow = roomFor(S); // (what its voices will borrow: Room.cpp)
+        if (fitRoom(roomNow) || builtPools.fewer || netPools.fewer) leave({ "notes", "", "" }, Need(heap::MB, heap::MB / 4));
+        provide(roomNow);
+        needWaves(S);
+        leaveOut(S); // (the notes come first, and the effects have what is left)
+        makeParts(S);
+    }
     delete pending.exchange(s.release());
 }
 
@@ -214,7 +226,8 @@ void Engine::testLatency(int t, int k, int samples) {
     int& nIns = t >= 0 ? S.tracks[size_t(t)].nInserts : S.groups[size_t(-1 - t)].nInserts;
     s.type = INS_TEST_DELAY; s.on = 1; s.mix = 100; s.p[0] = float(samples);
     nIns = std::max(nIns, k + 1);
-    makeParts(S, false);
+    dropParts(S, false);
+    makeParts(S);
     partsDone = 0;
     takeParts();
 }

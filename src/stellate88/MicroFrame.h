@@ -82,6 +82,8 @@ const std::vector<float>* frameImpulse(const FrameMem& f, int k);
 // the CONVOLVER insert's partitions: 64 (from 64, after the direct part), 512 from 1024, 4096 from 8192
 inline const std::vector<int>& convolverSizes() { static const std::vector<int> s { 64, 512, 4096 }; return s; }
 inline const std::vector<int>& convolverUntil() { static const std::vector<int> u { 1024, 8192, 1 << 30 }; return u; }
+// what the insert's takes, for an impulse of so many samples (Reckon.h); piece: the largest of it
+size_t insertConvolverBytes(long samples, int irChannels, int channels, size_t& piece);
 class Convolver {
 public:
     // sizes: the partitions (each a power of two, at least 64; the first covers from 64), up to where the next begins

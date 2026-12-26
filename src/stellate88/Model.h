@@ -1179,6 +1179,7 @@ struct Song {
     // song's tempo (no points, or a scene looping). Neither: the steady clock, and an older stepped map's `tempo`
     TempoMap curve, lilt;
     int singers = 0;          // the tracks THE SINGER sings (SingerTrack.cpp)
+    bool noRing = false, noDelays = false; // (no memory for the transitions' ring, or the delays that line the tracks up: Parts.cpp)
     ScorePlay play;              // the score player (ScorePlayer.h)
     double bpmAt(int bar) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= bar) b = t.second; else break; } return b; }
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets

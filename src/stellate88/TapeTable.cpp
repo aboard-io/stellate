@@ -128,6 +128,7 @@ TapeReel::~TapeReel() { for (TapeCell* c : cell) std::free(c); }
 bool TapeReel::room(long frames) {
     const size_t parts = std::min(cell.size(), size_t(frames >> partBits) + 1);
     for (size_t k = 0; k < parts; ++k) if (!cell[k]) { // (all nought: of an epoch before the first, so made when come to)
+        if (!heap::fits(size_t(partCells) * sizeof(TapeCell))) return false;
         cell[k] = static_cast<TapeCell*>(std::calloc(size_t(partCells), sizeof(TapeCell)));
         if (!cell[k]) return false;
     }

@@ -234,6 +234,7 @@
 //   M.commit()             send the song      M.updateFx(k), M.applyLevels(): the same
 //   M.loadSong(json)       replace the song (migrated) and send it      M.newSong()  the demo song      M.songJSON()
 //   M.onSongChanged(song)  set by the screen: the engine changed the song (recorded notes, slicesToKit)
+//   M.onLeft(list)         set by the screen: what the engine has no memory for (Reckon.h: [{kind, what, where, say}]), and plays without
 //   M.onRecord()           set by the screen: notes were recorded       M.onStatus(st)  every status
 //   M.onSamplesChanged()   set by the screen: the sample list changed
 // Live state (updated from the status)
@@ -638,6 +639,9 @@ const sendPlayed = () => {
   }
   const text = M.songForEngine(source);
   const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text);
+  // (too large for the engine's memory: what is there is the song before, so the next change is not sent as a place in this one)
+  const refused = () => { sent = null; M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true); };
+  void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, refused);
   if (wasPreview && !sentPreview) void sentFull.then(() => { cleanSince = tapeClock(); });
   sent = song && (song.v || 0) >= 3 ? JSON.parse(JSON.stringify(song)) : null;
 };
@@ -929,6 +933,7 @@ function onStatus(raw) {
   if (samplesVersion >= 0 && st.samplesVersion !== samplesVersion) refreshSamples();
   syncCards();
   samplesVersion = st.samplesVersion;
+  if (st.left || M.left?.length) { M.left = st.left || []; M.onLeft?.(M.left); }
   M.onStatus && M.onStatus(st);
 }
 onEvent('s88status', onStatus);

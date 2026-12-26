@@ -6137,3 +6137,18 @@ snap-sixteenth = 1/16
 snap-off = Off
 snap-of = Snap: { $to }
 snap-fit-about = Show the whole song
+
+### What the engine has no memory for, and plays without
+left-effect = There is no memory left for { $what } on { $where }. The song plays without it.
+left-send = There is no memory left for { $what }. The song plays without it.
+left-instrument = There is no memory left for the instrument on { $where }. It is silent.
+left-notes = There is not enough memory for all of the notes at once. Fewer of them sound together.
+left-transitions = There is no memory left for the transitions. The song plays without them.
+left-delays = There is no memory left to line the tracks up behind a late effect. The song plays without that.
+left-sound = There is no memory left for the sound { $what }. It is silent.
+left-take = There is no memory left for the recording { $what }.
+left-loop = There is no memory left for another loop.
+left-work = There is not enough memory for that.
+left-song = This song is too large for the engine’s memory. The one before it plays on.
+left-more = And { $n } more.
+left-edit = There is no memory left for this change. The song plays on as it was.

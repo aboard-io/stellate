@@ -72,6 +72,7 @@ public:
     ~AdvanceNotice();
     // off the audio thread, when a song is set: transforms for its tempo and EARLY
     void provision(const InsertSlot&, double bpm);
+    int madeFor() const { return made; } // (the lead)
     void reset();
     // The sound LATE samples behind, and the shadow of what is still to come. late: what insertLatency told the mixer
     void process(const InsertSlot&, float* left, float* right, int n, int late);

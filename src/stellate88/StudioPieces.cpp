@@ -26,11 +26,28 @@ template <class F> void eachPatch(const Song& s, F&& fn) {
         }
     }
 }
+Need netRoom(size_t file) { return { file * 5 / 2, file }; } // (the file, and what is read from it)
 } // namespace
+
+// What a piece takes, once it is in: a set of waves is much more than its frames
+Need Studio::pieceNeed(const Piece& p) const {
+    if (p.file == "tables") for (const WaveSet& w : bnk.tables->sets) if (w.place == long(p.at) && w.storedBytes() == p.bytes) return { p.bytes + w.madeBytes(), w.madeBytes() };
+    return { p.bytes, p.bytes };
+}
+
+// No memory for it: said, and asked for again when there may be
+void Studio::refusePiece(const Piece& p, const Need& need) {
+    std::string name = p.file;
+    if (p.file == "tables") { for (const WaveSet& w : bnk.tables->sets) if (w.place == long(p.at)) { name = w.name; break; } }
+    else if (p.file.compare(0, 6, "cards/") == 0) name = p.file == pieces.nets[2].file ? "VOX ML" : "THE SINGER";
+    else for (const Sample& m : bnk.samples) if (m.at == long(p.at) && p.file == m.file()) { name = m.name; break; }
+    pieces.refused.push_back({ p.file, p.at, p.bytes, need.bytes, name, lastTurn });
+}
 
 // The names in a song looked up, for the engine: its tables, samples and impulses. Then what of them is not here
 void Studio::lookUp(Snapshot& s) {
     const uint32_t now = songTurn(true);
+    Need coming;
     resolveTables(s.song, s.bank.tables.get());
     applySampleLoops(s.song, s.bank);
     resolveSamples(s.song, s.bank); // (and marks the impulses' samples as used)
@@ -46,7 +63,7 @@ void Studio::lookUp(Snapshot& s) {
     const auto net = [&](int k) { // (0 THE SINGER's, 1 the man's, 2 VOX ML's)
         Pieces::Net& n = pieces.nets[k];
         n.used = now;
-        if (pieces.on && !n.refused && (k < 2 ? singer::card(singer::Who(k)) == nullptr : !pnet::registry().vox4.loaded)) pieces.want(n.file, 0, 0);
+        if (pieces.on && !n.refused && (k < 2 ? singer::card(singer::Who(k)) == nullptr : !pnet::registry().vox4.loaded)) pieces.want(n.file, 0, 0, now), coming += k == 2 ? netRoom(3600 * heap::KB) : netRoom(2100 * heap::KB);
     };
     eachPatch(s.song, [&](const Patch& p) {
         if (const Op* o = singerOf(p)) { net(o->mixed || !singsLow(*o) ? 0 : 1); if (o->mixed) net(1); } // (men and women together: both)
@@ -68,8 +85,11 @@ void Studio::lookUp(Snapshot& s) {
             }
         }
     });
-    for (const Sample& m : own) if (m.used >= now && m.lacks()) pieces.want(m.file(), size_t(m.at), m.storedBytes());
-    for (const WaveSet& w : bnk.tables->sets) if (w.used >= now && w.lacks()) pieces.want("tables", size_t(w.place), w.storedBytes());
+    for (const Sample& m : own) if (m.used >= now && m.lacks()) pieces.want(m.file(), size_t(m.at), m.storedBytes(), now);
+    for (const WaveSet& w : bnk.tables->sets) if (w.used >= now && w.lacks()) pieces.want("tables", size_t(w.place), w.storedBytes(), now);
+    pieces.refused.erase(std::remove_if(pieces.refused.begin(), pieces.refused.end(), [&](const auto& r) { return r.turn != now; }), pieces.refused.end()); // (the song reads it no more)
+    for (const Piece& p : pieces.out) if (!p.in) coming += pieceNeed(p); // (their room is kept for them, from the song's effects)
+    s.coming = coming;
     lastTurn = now;
     s.bank.turn = std::make_shared<const uint32_t>(now);
     songs.push_back(s.bank.turn);
@@ -79,8 +99,9 @@ void Studio::lookUp(Snapshot& s) {
     for (size_t i = 0; i < own.size() && i < s.bank.samples.size(); ++i) if (!own[i].data) s.bank.samples[i].data = nullptr;
 }
 
-// What no song uses any more, let go: all but the latest of it
+// What no song uses any more, let go: all but the latest of it (and that too, when little is left for the songs)
 void Studio::letGo() {
+    const size_t most = heap::fits(3 * Pieces::IDLE) ? Pieces::IDLE : 0;
     const uint32_t now = songTurn();
     // the oldest song that is still held (one may play on while the next waits for its bar)
     uint32_t oldest = now;
@@ -97,13 +118,13 @@ void Studio::letGo() {
     for (const Sample& m : bnk.samples) if (m.at >= 0 && m.data && m.used < lastTurn && held.insert(m.data.get()).second) idle.push_back(&m);
     std::sort(idle.begin(), idle.end(), [](const Sample* a, const Sample* b) { return a->used > b->used; });
     std::set<const void*> gone;
-    for (const Sample* m : idle) if ((sum += m->data->bytes()) > Pieces::IDLE) gone.insert(m->data.get());
+    for (const Sample* m : idle) if ((sum += m->data->bytes()) > most) gone.insert(m->data.get());
     if (!gone.empty()) for (Sample& m : bnk.samples) if (gone.count(m.data.get())) m.data = nullptr;
     // a set of waves is in one place for them all: when no song that is held has it
     std::vector<const WaveSet*> sets;
     for (const WaveSet& w : bnk.tables->sets) if (w.place >= 0 && w.used < oldest && !w.lacks()) sets.push_back(&w);
     std::sort(sets.begin(), sets.end(), [](const WaveSet* a, const WaveSet* b) { return a->used > b->used; });
-    for (const WaveSet* w : sets) if ((sum += (w->mips->size() + w->raw->size()) * sizeof(float)) > Pieces::IDLE) w->go();
+    for (const WaveSet* w : sets) if ((sum += (w->mips->size() + w->raw->size()) * sizeof(float)) > most) w->go();
     for (int k = 0; k < 3; ++k) {
         Pieces::Net& n = pieces.nets[k];
         if (!n.in || n.used >= oldest) continue;
@@ -153,6 +174,9 @@ uint8_t* Studio::pieceRoom(int id, size_t bytes) {
         if (take) { p.in = true; return p.room(); }
         eng->collectGarbage(); // (the song before, and what only it had)
         const bool card = p.file != "samples" && p.file != "tables";
+        Need need = net ? netRoom(bytes) : pieceNeed(p);
+        for (const Piece& q : pieces.out) if (q.in && q.file == "tables") need += { pieceNeed(q).bytes - q.bytes, pieceNeed(q).piece }; // (those that wait beside it are to be made yet)
+        if (!need.fits()) { refusePiece(p, need); pieces.out.erase(pieces.out.begin() + long(i)); return nullptr; }
         if (card) p.data.resize(bytes); else p.pcm.resize(bytes / 2);
         p.in = true;
         return p.room();
@@ -172,7 +196,11 @@ bool Studio::piecesDone() {
             if (k < 2) eng->prepareSingers();
         }
         if (p.file == "tables") {
-            for (const WaveSet& w : bnk.tables->sets) if (w.place == long(p.at) && w.storedBytes() == p.bytes) { w.come(std::move(p.pcm)); break; }
+            for (const WaveSet& w : bnk.tables->sets) if (w.place == long(p.at) && w.storedBytes() == p.bytes) {
+                w.come(std::move(p.pcm));
+                if (w.lacks()) refusePiece(p, { w.storedBytes() + w.madeBytes(), w.madeBytes() });
+                break;
+            }
             continue;
         }
         std::shared_ptr<const Frames> data; // (entries that share data share it here too)

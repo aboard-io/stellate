@@ -111,6 +111,8 @@ public:
     void prepare(double sr, bool withRing = true, bool lazyRing = false, bool lazyPack = false);
     void provisionRing(int insType);
     void provisionPack(int insType);
+    static bool packed(int insType);                             // it runs on the pack
+    bool madeFor(const InsertSlot& s, const Song& song) const;   // all that the slot asks for is made already
     // ctx: the song as it plays, for the effects pack (its key and chord, the track's note, the VOCODER's key), or nullptr.
     // key (section 35): the mono signal a COMPRESSOR or NOISE GATE listens to (another track, a pad, or the track's own
     // when the slot high-passes its key), or nullptr: the track itself as ever. The key's high-pass (s.keyHp) is run here.
@@ -222,6 +224,7 @@ private:
     std::unique_ptr<ConvSet> cvs;
     std::atomic<ConvSet*> cvNew { nullptr }, cvOld { nullptr };
     uint64_t cvKey = 0;
+    uint64_t convKey(const InsertSlot& s) const;
     std::unique_ptr<mc::Machine> mcm;
     std::atomic<NetInsert*> net { nullptr }; // (a rack or a patch as the effect: made the first time one is asked for, then kept)
     std::atomic<drone::Unit*> droneU { nullptr }; // (the Drone Lab: likewise)

@@ -8,7 +8,7 @@
 importScripts('s88engine.js?v=108');
 /** @type {S88EngineModule} */
 let m; // (set by init; a call waits on ready first)
-const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
 const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r; });
 /** a bank's list and its file, which stays the browser's: read a piece at a time @param {string} name */
 const bank = async name => {

@@ -28,7 +28,7 @@ set(S88_MICRO_SOURCES
 # The STELLATE 88 engine's sources (plain C++17: the plugin, the tests, WebAssembly and the fuzzers build them)
 set(S88_ENGINE_SOURCES
   src/stellate88/FreeForm.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
-  src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Parts.cpp src/stellate88/Studio.cpp
+  src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Parts.cpp src/stellate88/Heap.cpp src/stellate88/Reckon.cpp src/stellate88/Studio.cpp
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
@@ -311,6 +311,9 @@ add_test(NAME s88moth COMMAND s88moth WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88notice tests/s88notice.cpp)
 target_link_libraries(s88notice PRIVATE s88_engine)
 add_test(NAME s88notice COMMAND s88notice WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+add_executable(s88room tests/s88room.cpp)
+target_link_libraries(s88room PRIVATE s88_engine)
+add_test(NAME s88room COMMAND s88room WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (what a thing is reckoned to take, and what is refused)
 add_executable(s88aquarium tests/s88aquarium.cpp)
 target_link_libraries(s88aquarium PRIVATE s88_engine)
 add_test(NAME s88aquarium COMMAND s88aquarium WORKING_DIRECTORY ${CMAKE_BINARY_DIR})

@@ -94,9 +94,11 @@ OBJS="$OBJS $(ls $OBJ/musl/*.o | tr '\n' ' ') $OBJ/pocketfft.o $OBJ/yyjson.o"
 if [ -z "$STALE" ] && [ -f "${OUT_BASE}.wasm" ] && [ -z "$(find $OBJ/*.o wasm/post.js wasm/started.js wasm/build.sh -newer "${OUT_BASE}.wasm" 2>/dev/null)" ]; then
   echo "up to date"; ls -l "${OUT_BASE}.js" "${OUT_BASE}.wasm"; exit 0
 fi
-# S88_HEAP=64: a heap of that many MB that never grows (with a folder of its own, S88_ENGINE_DIR), to find what does not fit
-HEAP_FLAGS="-sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sMAXIMUM_MEMORY=2GB"
-[ -z "$S88_HEAP" ] || HEAP_FLAGS="-sALLOW_MEMORY_GROWTH=0 -sINITIAL_MEMORY=${S88_HEAP}MB"
+# The engine's memory: 64 MB, given once, and it never grows. What does not fit is refused, and the song plays on
+# (src/stellate88/Heap.h; malloc answers 0, and does not stop the engine). S88_HEAP=96: another amount. S88_HEAP=grow: as much as it
+# likes, to measure with, in a folder of its own (S88_ENGINE_DIR)
+HEAP_FLAGS="-sALLOW_MEMORY_GROWTH=0 -sINITIAL_MEMORY=${S88_HEAP:-64}MB -sABORTING_MALLOC=0"
+[ "$S88_HEAP" != grow ] || HEAP_FLAGS="-sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sMAXIMUM_MEMORY=2GB -sABORTING_MALLOC=0"
 $EMCC $CFLAGS -fexceptions -fwasm-exceptions $OBJS \
   --post-js wasm/started.js --extern-post-js wasm/post.js -o "${OUT_BASE}.js" \
   -sMODULARIZE=1 -sEXPORT_NAME=S88Engine -sENVIRONMENT=web,worker,node $THREAD_FLAGS \

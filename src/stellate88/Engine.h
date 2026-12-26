@@ -25,6 +25,7 @@
 #include "FourthHand.h"
 #include "PostOffice.h"
 #include "Part.h"
+#include "Reckon.h"
 #include "LossInserts.h"
 #include "Master.h"
 #include "Spatial.h"
@@ -60,6 +61,7 @@ struct Snapshot {
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over
     // at the next bar, the arrangement's place kept (docs/STELLATE88.md 34); stopped, at once
     bool atBar = false;
+    Need coming;         // the sounds that are on their way to it (Pieces.h): their room is left for them
     uint64_t serial = 0; // (the engine's: the parts made for it are taken up with it, Part.h)
 };
 
@@ -329,6 +331,8 @@ public:
     // message thread (or before audio starts)
     void prepare(double sampleRate, int maxBlock);
     void setSnapshot(std::unique_ptr<Snapshot> s);
+    bool leftFits() const { return !left_.empty() && leftNeed_.fits(); } // (some of it could be had now)
+    const std::vector<LeftOut>& leftOut() const { return left_; } // what that song asks for and has not got: no memory (Reckon.h)
     void singersReset();
     int singerReadings() const; // how many times a track's phrases have been worked out
     void prepareSingers();   // THE SINGER's card has come, or the rate changed (not on the audio thread while it plays)
@@ -861,6 +865,11 @@ private:
     Room roomFor(const Song& s) const;
     Room roomNow; // (the message thread's: what the song handed over last needs)
     void provide(const Room& r); // so many of each, at least
+    Need roomNeed(const Room& r) const; // what that takes, beside what is made
+    bool fitRoom(Room& r) const;        // cut down to what there is memory for (Heap.h). True: it was
+    std::vector<LeftOut> left_;
+    Need leftNeed_, coming_; // (the least that any of those takes; and the sounds that are on their way)
+    void leave(LeftOut what, const Need& n) { if (left_.empty() || n.bytes < leftNeed_.bytes) leftNeed_ = n; left_.push_back(std::move(what)); }
     static void needWaves(const Song& s);
     void reclaim(const Room& r); // and no more, but for those in use
     bool seat(int place);        // a voice at this place, made ready if there is none (false: there are no more)
@@ -1073,7 +1082,9 @@ private:
     int pdcMost(const Song& S) const;  // the latest any path of it can be
     // ---- the parts made for the song (Part.h, Engine.cpp): every slot's visited with what the song has there
     template <class F> void eachPart(Song& S, F f);
-    void makeParts(Song& S, bool atOnce);
+    void dropParts(Song& S, bool atOnce);
+    void leaveOut(Song& S);
+    void makeParts(Song& S);
     void lendLines();                  // (Parts.cpp)
     void takeParts();                  // (the audio thread) the newest song is the one playing: its parts in, the last one's out
     template <class T> bool take(Part<T>& p, bool hold = false);

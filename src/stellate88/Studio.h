@@ -94,6 +94,7 @@ public:
     // ---- the budget's memory (section 22), tallied in one place: ROM holds the library and the table sets; RAM the
     // samples made on the machine (2 bytes a frame), the song's drawn tables (256 bytes a frame) and its cubes
     MemoryTally memory() const;
+    std::vector<LeftOut> leftOut() const; // what there is no memory for (Reckon.h): the song plays without it
     size_t ramRoom() const { return size_t(memory().room(MEM_RAM) / 2); } // sample frames that still fit
     // the frames a new sample kept at this rate may take: what RAM has, at most ten minutes
     size_t sampleRoom(double rate = 32000) const;
@@ -204,6 +205,19 @@ private:
     bool partRoom(Piece& p);
     bool partCame(Piece& p, bool lost);
     void lookUp(Snapshot& s);
+    Need pieceNeed(const Piece& p) const;
+    void refusePiece(const Piece& p, const Need& need);
+    // ---- the memory there is (Heap.h)
+    std::vector<LeftOut> lacks;    // what was asked for and refused here (the engine has its own list)
+    bool lack(const char* kind, const std::string& what = "", const std::string& where = ""); // said once; false
+    void lacksNo(const char* kind) { lacks.erase(std::remove_if(lacks.begin(), lacks.end(), [&](const LeftOut& l) { return l.kind == kind; }), lacks.end()); }
+    size_t songBytes = 0;          // what one copy of the song takes: an edit makes two
+    bool editFits();
+    bool songFits(const SongNeed& n);
+    bool opened(const Json& song);
+    void handOver(std::unique_ptr<Snapshot> s); // to the engine; what it has no more use for, given back
+    int tries = 0;                 // how often what was left out is still asked for again (idle), since a person changed the song
+    void askAgain();
     void letGo();
     uint32_t lastTurn = 0;                               // the last song made ready
     std::vector<std::weak_ptr<const uint32_t>> songs;    // and those made ready that are still held

@@ -3,6 +3,7 @@
 // the song has there (0: nothing), and how it is made.
 #include "EngineImpl.h"
 #include <algorithm>
+#include <type_traits>
 
 namespace s88 {
 
@@ -78,7 +79,7 @@ template <class F> void Engine::eachPart(Song& S, F f) {
         for (const auto& t : S.tempo) slowest = std::min(slowest, t.second);
         if (!ONE_THREAD && syncToHost.load(std::memory_order_relaxed)) slowest = 20; // (a host's tempo is not the song's to say)
         const int least = int(Remix::frames(longest, slowest * 0.95, sr)), had = remixRing.kind();
-        f(remixRing, had >= least && had <= 2 * least ? had : least, [&] { return made<RemixRing>(size_t(least), Remix::echoFrames(slowest * 0.95, sr)); });
+        f(remixRing, S.noRing ? 0 : had >= least && had <= 2 * least ? had : least, [&] { return made<RemixRing>(size_t(least), Remix::echoFrames(slowest * 0.95, sr)); });
     }
 #ifndef S88_MOVE_SILVERFISH // (the fixed bank has no sends)
     for (int k = 0; k < numFx; ++k) {
@@ -87,7 +88,7 @@ template <class F> void Engine::eachPart(Song& S, F f) {
     }
 #endif
     // ---- PDC (section 69): only a song with latency has lines, and each as long as its latest path
-    const int most = pdcSong(S) ? pdcMost(S) : 0, room = most > 0 ? PdcLine::room(most) : 0;
+    const int most = pdcSong(S) && !S.noDelays ? pdcMost(S) : 0, room = most > 0 ? PdcLine::room(most) : 0;
     const auto line = [&](Part<PdcLine>& p, bool want, int channels) { f(p, want ? room : 0, [&] { return made<PdcLine>(channels, room); }); };
     for (int t = 0; t < numTracks; ++t) {
         const bool here = t < S.nTracks;
@@ -114,10 +115,78 @@ template <class F> void Engine::eachPart(Song& S, F f) {
 }
 
 // The message thread, before the song is handed over. What the song has no use for goes first, at once where nothing
-// plays meanwhile (Part.h), then what it needs is made: opening one song after another, only one's parts are held.
-void Engine::makeParts(Song& S, bool atOnce) {
+// plays meanwhile (Part.h), and only then is what it needs made: opening one song after another, only one's parts are held.
+void Engine::dropParts(Song& S, bool atOnce) {
     eachPart(S, [&](auto& p, int kind, auto&&) { if (p.kind() != 0 && p.kind() != kind) p.drop(atOnce); });
     if (atOnce) lendLines(); // (what was freed just now is let go of)
+}
+
+// What there is no memory for (Heap.h), taken out of the song that is handed over: its document keeps it, and it is asked
+// for again with the next change. First what every track needs, then the sends, then the tracks' effects in their order
+namespace {
+Need partNeed(const Part<PdcLine>&, int kind) { return { size_t(kind) * 2 * sizeof(float) + 256, size_t(kind) * sizeof(float) }; }
+Need partNeed(const Part<RemixRing>&, int kind) { return { size_t(kind) * 5 * sizeof(float) / 2, size_t(kind) * sizeof(float) }; } // (and its echo)
+Need partNeed(const Part<Layers>&, int kind) { return { size_t(kind) * 56 * heap::KB, size_t(kind) * 53 * heap::KB }; }
+template <class T> Need partNeed(const Part<T>&, int) { return { 104 * heap::KB, 90 * heap::KB }; } // (the largest of the others: a rack's outputs)
+template <class T> constexpr bool own = !std::is_same_v<T, Part<InsertProc>> && !std::is_same_v<T, Part<FxSlotProc>> && !std::is_same_v<T, Part<RemixRing>> && !std::is_same_v<T, Part<PdcLine>>;
+} // namespace
+
+void Engine::leaveOut(Song& S) {
+    Need all = coming_, lines, ring;
+    eachPart(S, [&](auto& p, int kind, auto&&) {
+        using P = std::decay_t<decltype(p)>;
+        if (kind == 0 || p.kind() == kind) return;
+        if constexpr (own<P>) all += partNeed(p, kind);
+        if constexpr (std::is_same_v<P, Part<PdcLine>>) lines += partNeed(p, kind);
+        if constexpr (std::is_same_v<P, Part<RemixRing>>) ring += partNeed(p, kind);
+    });
+    struct Ask { Need need; InsertSlot* slot; int send; LeftOut said; };
+    std::vector<Ask> asks;
+    if (ring.bytes > 0) asks.push_back({ ring, nullptr, -1, { "transitions", "", "" } });
+    if (lines.bytes > 0) asks.push_back({ lines, nullptr, -2, { "delays", "", "" } });
+#ifndef S88_MOVE_SILVERFISH
+    for (int k = 0; k < numFx; ++k)
+        if (const int type = S.fx[size_t(k)].type; type != FX_OFF && fx[k].kind() != type) asks.push_back({ sendNeed(type, sr), nullptr, k, { "send", FX_NAMES[type], "" } });
+#endif
+    const auto slot = [&](Part<InsertProc>& p, InsertSlot& s, int kind, bool pad, const std::string& where) {
+        if (s.type <= INS_OFF || s.type >= INS_COUNT) return;
+        const InsertProc* i = p.newest();
+        if (p.kind() == kind && i != nullptr && i->madeFor(s, S)) return;
+        asks.push_back({ insertNeed(s, S, sr, pad), &s, -1, { "effect", INSERT_NAMES[s.type], where } });
+    };
+    for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
+        Track& tr = S.tracks[size_t(t)];
+        for (int k = 0; k < std::min(maxInserts, tr.nInserts); ++k) slot(inserts[t][k], tr.inserts[size_t(k)], insertKind(tr.inserts[size_t(k)], S, sr), false, tr.name);
+        if (tr.mode != MODE_DRUMS) continue;
+        PadMore* more = padMore[t].newest();
+        eachKit(tr, [&](std::vector<Patch>& kit) {
+            for (int p = 0; p < std::min(maxPads, int(kit.size())); ++p) {
+                static Part<InsertProc> none; // (pads 9 to 16, whose strips are not made yet)
+                slot(p < minPads ? padIns[t][p] : more != nullptr ? more->at[p - minPads].ins : none, kit[size_t(p)].strip.insert, padKind(tr, p, S, sr), true, tr.name);
+            }
+        });
+    }
+    for (int g = 0; g < std::min(numGroups, S.nGroups); ++g)
+        for (int k = 0; k < std::min(maxInserts, S.groups[size_t(g)].nInserts); ++k) slot(groupIns[g][k], S.groups[size_t(g)].inserts[size_t(k)], insertKind(S.groups[size_t(g)].inserts[size_t(k)], S, sr), false, S.groups[size_t(g)].name);
+    for (int l = 0; l < numLoops; ++l)
+        for (int k = 0; k < std::min(maxInserts, S.loss[l].nInserts); ++k) slot(lossIns[l][k], S.loss[l].inserts[size_t(k)], insertKind(S.loss[l].inserts[size_t(k)], S, sr), false, "LOOP " + std::to_string(l + 1));
+    Need whole = all;
+    for (const Ask& a : asks) whole += a.need;
+    if (asks.empty() || whole.fits()) return;
+    for (const Ask& a : asks) {
+        Need with = all;
+        with += a.need;
+        if (with.fits()) { all = with; continue; }
+        if (a.slot != nullptr) { a.slot->type = INS_OFF; a.slot->net.reset(); a.slot->netLate = 0; }
+        else if (a.send >= 0) S.fx[size_t(a.send)].type = FX_OFF;
+        else (a.send == -2 ? S.noDelays : S.noRing) = true;
+        leave(a.said, a.need);
+    }
+    dropParts(S, false); // (one that stood where the song now has none)
+}
+
+// The message thread, before the song is handed over: what it needs is made
+void Engine::makeParts(Song& S) {
     eachPart(S, [&](auto& p, int kind, auto&& make) { if (p.kind() != kind) p.put(kind, make()); });
     // what each insert's effect runs on: made with it, or later in place when the slot asks for more (a program edited)
     const auto fill = [&](Part<InsertProc>& p, InsertSlot& s, bool pad) {
@@ -251,7 +320,7 @@ void Engine::readyParts() {
     for (auto& r : pdcKey) for (auto& p : r) clear(p);
     clear(pdcLoop);
     meterLag.each([](MeterLag<lagK>& m) { m.clear(); });
-    if (Snapshot* s = pending.load() ? pending.load() : waiting ? waiting : cur) { makeParts(s->song, false); partsDone = 0; } // (another rate: longer lines)
+    if (Snapshot* s = pending.load() ? pending.load() : waiting ? waiting : cur) { dropParts(s->song, false); makeParts(s->song); partsDone = 0; } // (another rate: longer lines)
 }
 
 // (a plug-in outside the engine runs in a slot that has no effect of the engine's own)

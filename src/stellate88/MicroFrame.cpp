@@ -265,6 +265,27 @@ void Convolver::build(const std::vector<std::vector<float>>& ir, int channels, c
     reset();
 }
 
+size_t insertConvolverBytes(long len, int irCh, int ch, size_t& piece) {
+    size_t all = 4096, ring = 64;
+    piece = 0;
+    const auto add = [&](size_t n) { all += n + 16; piece = std::max(piece, n); };
+    long start = CONV_HEAD;
+    const auto &sizes = convolverSizes(), &until = convolverUntil();
+    for (size_t i = 0; i < sizes.size() && start < len; ++i) {
+        const long P = sizes[i], end = i + 1 < sizes.size() ? std::min(long(until[i]), len) : len;
+        if (end <= start) continue;
+        const size_t K = size_t((end - start + P - 1) / P), bins = K * size_t(P + 1) * 2;
+        add(size_t(irCh) * bins * sizeof(double)); // (the impulse's spectra)
+        add(size_t(ch) * bins * sizeof(double));   // (and the sound's)
+        add(size_t(ch * 2 * P) * sizeof(double));
+        all += size_t(P) * (4 + 4 + 2) * sizeof(double) + size_t(2 * P) * sizeof(int) + 256;
+        ring = std::max(ring, size_t(start + 2 * P));
+        start = end;
+    }
+    add(size_t(ch) * size_t(pow2Above(int(ring))) * sizeof(double));
+    return all;
+}
+
 void Convolver::reset() {
     std::fill(hist.begin(), hist.end(), 0.0);
     std::fill(ring.begin(), ring.end(), 0.0);
