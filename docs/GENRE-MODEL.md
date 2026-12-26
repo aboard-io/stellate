@@ -2,7 +2,7 @@
 
 What a genre holds, how unlike the genres come out, what was changed in December 2026 and what is still weak. How to write one is in [GENRES.md](GENRES.md).
 
-Nobody has listened to any of this. Every figure below is counted from the notes, the tempo and the settings of songs the composer made. None of them says whether a song is good.
+Every figure below is counted from the notes, the tempo and the settings of songs the composer made. None of them says whether a song is good. What a listener made of 132 of them, and a first model of a good song, is in [GOOD-SONG.md](GOOD-SONG.md).
 
 ## What it was
 
@@ -141,7 +141,7 @@ The settings each genre comes with are my judgment, for the most part general kn
 - **Players.** Ten at most, one to a line. Aka polyphony, a gamelan or a choir in many parts is only suggested. The added players hear only the dials for time and loudness.
 - **Stand-ins.** Many folk and court instruments are played by a near relation.
 - **Forms.** 229 genres use the song plan and 121 the arc.
-- **Tunes.** They differ, stay in key and keep a shape. Whether they are good tunes is not known, because nobody has listened. The styles are general knowledge for the most part.
+- **Tunes.** They differ, stay in key and keep a shape. Whether they are good tunes is a question for [GOOD-SONG.md](GOOD-SONG.md). The styles are general knowledge for the most part.
 - **Levels** come from one song of each genre and one rule.
 - **The machine's own GENRE DESIGN page** does not show dials and does not see genres written in the Studio. A profile made on the ENERGY page still opens in the older window.
 - **Drum steps** come mostly from general knowledge. Scholars seldom print a grid.

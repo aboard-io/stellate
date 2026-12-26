@@ -48,6 +48,9 @@ function ringOut(song) {
   return song;
 }
 
+/** a band's song and how much of it to hear: a song shorter than the take rings out, and does not begin again */
+function ended(song) { const n = Math.min(secs, length(song) + 2.5); return [ringOut(song), n]; }
+
 /** a printed score, on a genre's instruments and in its room if one is named */
 async function printed(B, j) {
   const song = await require('./scores.js')(j.score); if (!j.players) return song;
@@ -135,7 +138,7 @@ async function work(jobs) {
     if (these) { const x = await play(...await asked(B, j)); j.file = path.join(out, j.id + '.wav'); Object.assign(j, wav(j.file, x), { secs: Math.round(x.length / OUT_RATE) }); process.send(j); continue; }
     const song = from(B.build(null, { genre: j.genre, seed }), j.at);
     if (j.kind === 'solo') song.tracks.forEach((t, i) => { t.mute = i === j.track ? 0 : 1; });
-    let x = await play(song, secs + (j.kind === 'solo' ? 12 : 0));
+    let x = j.kind === 'solo' ? await play(song, secs + 12) : await play(...ended(song)); // (a band's song may be shorter than the take)
     if (j.kind === 'solo') { const at = Math.max(0, x.findIndex(v => Math.abs(v) > 1e-3) - 2400); x = x.slice(at, at + secs * OUT_RATE); } // (from its first note on)
     j.file = path.join(out, j.id + '.wav'); Object.assign(j, wav(j.file, x));
     process.send(j);
