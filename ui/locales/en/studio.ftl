@@ -153,24 +153,26 @@ chord-help-blues-five = V, in a blues: the start of the last line. It often step
 chord-help-blues-four = IV, in a blues: where the second line begins. Its flat seventh is part of the sound.
 chord-help-blues-home = Home, in a blues. Its flat seventh is at rest here.
 chord-help-borrowed = Borrowed from the minor key of the same home. Rock and film music like its lift.
-chord-help-borrowed-four = IV with a low third, borrowed from the minor key. One voice falls by single keys to home.
+chord-help-borrowed-four = IV with a low third, borrowed from the minor key. When home comes, that third falls one key.
 chord-help-bright-four = IV with a high third, in minor: the bright sound of the dorian scale. Funk and folk both use it.
 chord-help-bright-two = II with a high third. Bossa nova lets one note of it fall, and it becomes ii.
 chord-help-five-of-three = The middle of a two, five, one. It leans on home, and jazz players colour it freely.
 chord-help-five-soft = V with a low third. In a minor key it is softer, and it hardly pulls.
 chord-help-flat-two = It stands in for V: the same restless pair of notes, and a bass that slides down one key to home.
-chord-help-for-five = It has the notes of V7 without its root, and it leans on home in the same way.
+chord-help-for-five = It has the restless notes of V7 without its root, and it leans on home in the same way.
 chord-help-four-minor = IV, in a minor key: away from home, and still dark.
-chord-help-home-major = Home. In a major key everything else is heard as near to it or far from it.
-chord-help-home-minor = Home, in a minor key.
+chord-help-home-major = The chord the others are heard from. The music can start here, rest here or end here.
+chord-help-home-minor = The minor chord the others are heard from. The music can start here, rest here or end here.
 chord-help-home-softly = Home, by way of IV: a soft landing, with no pull before it.
+chord-help-inside = All its notes are in the scale, so it sits easily beside its neighbours.
 chord-help-leading = V with a high third: that note lies one key under home, and pulls up to it.
 chord-help-leans = It leans on the chord a fifth below, as V leans on home.
 chord-help-not-home = V, with home expected next. It goes somewhere else, and that is the surprise.
-chord-help-outside = From outside the key. Listen for the note that does not belong, and where it wants to go.
+chord-help-outside = From outside the scale. Listen for the note that does not belong, and where it wants to go.
 chord-help-prepares = ii. In a major key it often gets V ready.
 chord-help-pulls = V. In a major key it leaves home open and pulls you back there.
-chord-help-relative = The major chord of the same notes: the sun comes out, and home has not moved.
+chord-help-relative = A major chord that shares two notes with home. The sun comes out, and home has not moved.
+chord-help-seven-below = A step below home, and in this scale it belongs. Folk and rock tunes rock between the two.
 chord-help-sidestep = vi in the place of home. It shares two notes with it, and the music goes on.
 chord-help-six = vi: the minor chord that shares two notes with home.
 chord-help-six-minor = A broad major chord in a minor key. It often climbs to home by way of the chord above it.
@@ -180,8 +182,175 @@ chord-help-stays = One chord all the way. The bass, the beat and the tune do the
 chord-help-three = iii: between home and V, with two notes of each. It often goes on to vi.
 chord-help-to-four = Home with a flat seventh. In jazz and gospel it leans on to IV.
 chord-help-two = The start of a two, five, one. In jazz it opens the way home.
+chord-help-two-above = One key above home, and in this scale it belongs. It presses down onto home.
+chord-help-two-bright = II with a high third: the raised fourth of the lydian scale, bright and floating.
 chord-help-two-minor = The start of a two, five, one in a minor key. Its low fifth makes it uneasy.
 chord-help-whole-step = A step below home, in minor. It comes home with no sharp pull, as in much folk and rock.
+
+## Why this chord
+
+# Why a chord follows another (os/music/chord-why.js): a headline of five words at most, then one sentence. $before, $after and $chord are chords; the rest are notes.
+chord-why-again = Let it last
+chord-why-again-says = The same notes again, so the tune has longer over them.
+chord-why-amen = Home by the gentle road
+chord-why-arrives = Come home
+chord-why-arrives-says = { $lead } rises one key to { $home }, and the music can rest.
+chord-why-away = Step away from home
+chord-why-back-door = Home by the back door
+chord-why-blues-five = Start the last line
+chord-why-blues-four = The blues opens out
+chord-why-blues-home = Home, with an edge
+chord-why-borrowed = Borrow from minor
+chord-why-borrowed-four = Borrow a darker colour
+chord-why-bright-four = Brighten the minor sound
+chord-why-bright-two = Brighten the second
+chord-why-brightens = Brighten one note
+chord-why-brightens-says = { $from } rises one key to { $to }, and the chord turns from minor to major.
+chord-why-colours = Add one note
+chord-why-colours-says = { $before } stays, and { $note } joins it as a colour.
+chord-why-darkens = Darken one note
+chord-why-darkens-says = { $from } falls one key to { $to }, and the chord turns from major to minor.
+chord-why-five-of-three = Lean towards home
+chord-why-five-soft = A softer way home
+chord-why-flat-two = Slide down to home
+chord-why-for-five = Lean towards home
+chord-why-four-minor = Step away, still dark
+chord-why-hangs = Hold back the answer
+chord-why-hangs-says = { $note } hangs where { $to } will be. In { $after } it moves there.
+chord-why-held = Hold the bass still
+chord-why-held-says = { $bass } goes on underneath while the chord over it changes.
+chord-why-home-major = Be at home
+chord-why-home-minor = Be at home
+chord-why-home-softly = A soft landing
+chord-why-inside = Stay in the scale
+chord-why-keeps-all = Keep the sound of { $before }
+chord-why-keeps-all-says = { $turns ->
+    [minor] All the notes of { $before } are still there. { $note } joins them, and they turn minor.
+    [major] All the notes of { $before } are still there. { $note } joins them, and they turn major.
+   *[other] All the notes of { $before } are still there, and { $note } joins them.
+}
+chord-why-leading = Sharpen the pull home
+chord-why-leans = Lean on the next chord
+chord-why-leans-on = Set it moving
+chord-why-leans-on-says = { $before } stays, and { $note } joins it. Now the chord leans on { $to }.
+chord-why-lets-go = Let one note go
+chord-why-lets-go-says = All its notes were in { $before }. { $note } leaves, and what is left sounds plainer.
+chord-why-new-note = Bring in a new colour
+chord-why-new-note-says = { $count ->
+    [one] { $notes } comes from outside the scale. Listen for where it wants to go.
+   *[other] { $notes } come from outside the scale. Listen for where they want to go.
+}
+chord-why-not-home = Promise home, go elsewhere
+chord-why-not-yet = A surprise instead of home
+chord-why-not-yet-says = { $lead } rises to { $home } as the ear expects, but { $chord } arrives under it.
+chord-why-one-moves = Change one note
+chord-why-one-moves-says = { $notes } are in both chords, so the change is a small one.
+chord-why-one-thread = Change the whole light
+chord-why-one-thread-says = Only { $note } is in both chords. Film music is fond of this jump.
+chord-why-open = Leave it open
+chord-why-open-says = { $note } stands in the place of the third, so the chord is neither major nor minor.
+chord-why-outside = Bring in a new colour
+chord-why-own-pull = Give { $after } a pull
+chord-why-own-pull-says = { $lead } lies one key under { $to }, the root of { $after }, and pulls up to it.
+chord-why-points = Point to { $target }
+chord-why-points-says = { $lead } lies one key under { $to }, so the ear expects { $target }. Go there, or surprise it.
+chord-why-prepares = Get ready to return
+chord-why-pulls = Ask for home
+chord-why-relative = Find some light
+chord-why-restless = Ask for home
+chord-why-restless-says = { $up } wants to rise to { $home }, and { $down } to fall. { $to } lets them both settle.
+chord-why-settles = The wait is over
+chord-why-settles-says = { $from } moves to { $to }, and the chord settles.
+chord-why-seven-below = A step below home
+chord-why-shimmers = Give it a shimmer
+chord-why-shimmers-says = { $before } stays, and { $note } joins it, one key under { $root }: a soft rub.
+chord-why-sidestep = A surprise instead of home
+chord-why-six = Turn towards minor
+chord-why-six-minor = Open out
+chord-why-slid = Slide the whole shape
+chord-why-slid-says = { $way ->
+    [up] Every note rises one key, and the shape stays the same.
+   *[down] Every note falls one key, and the shape stays the same.
+}
+chord-why-slides = Slide the whole shape
+chord-why-slides-hand = Slide the hand
+chord-why-slips = Slip between two chords
+chord-why-slips-says = The bass goes { $from }, { $bass }, { $to }, one key at a time, with an uneasy chord in the middle.
+chord-why-stays = Stay where you are
+chord-why-stretched = Stretch it upwards
+chord-why-stretched-says = Its top note, { $note }, is one key too high, and wants to go on up.
+chord-why-three = Between home and away
+chord-why-to-four = Home starts to move
+chord-why-two = Start the way home
+chord-why-two-above = Press down onto home
+chord-why-two-bright = Float above home
+chord-why-two-minor = Start a dark way home
+chord-why-under = Move only the bass
+chord-why-under-says = The notes of { $before } stay. Only the lowest one changes, from { $from } to { $to }.
+chord-why-waits = Make the answer wait
+chord-why-waits-says = { $note } is left hanging from { $before }. In { $after } it moves to { $to }.
+chord-why-whole-step = Come home from below
+chord-why-widens = Widen the chord
+chord-why-widens-says = { $before } stays, and { $note } joins it: fuller, and more relaxed.
+
+# Why this note of a chord is its lowest. The last of each three is said on the chord itself, after "1st inversion"
+chord-turn-climbs = The bass climbs
+chord-turn-climbs-brief = bass climbs to { $after }
+chord-turn-climbs-says = { $before }, { $bass }, { $after }: the bass goes up a step at a time.
+chord-turn-descends = The bass walks down
+chord-turn-descends-brief = bass walks down to { $after }
+chord-turn-descends-says = { $before }, { $bass }, { $after }: the bass goes down a step at a time.
+chord-turn-early = Get there early
+chord-turn-early-brief = bass stays for { $next }
+chord-turn-early-says = The bass comes to { $bass } now, and stays there for { $next }.
+chord-turn-fifth = Off balance
+chord-turn-fifth-brief = fifth below
+chord-turn-fifth-says = { $bass } is the fifth of { $chord }. It sounds unfinished, as if it were on its way.
+chord-turn-holds = The bass holds still
+chord-turn-holds-brief = bass stays on { $bass }
+chord-turn-holds-says = { $bass } stays underneath all three chords.
+chord-turn-other = Another note below
+chord-turn-other-brief = { $bass } below
+chord-turn-other-says = { $bass } is under { $chord }, and changes what it rests on.
+chord-turn-passes = Walk between the two
+chord-turn-passes-brief = bass walks { $before }, { $bass }, { $after }
+chord-turn-passes-says = The bass walks { $before }, { $bass }, { $after }, and this chord is the step in the middle.
+chord-turn-rocks = Rock over one bass note
+chord-turn-rocks-brief = bass stays on { $bass }
+chord-turn-rocks-says = { $bass } stays underneath while the notes over it step away and come back.
+chord-turn-root = Its own root below
+chord-turn-root-brief = root below
+chord-turn-root-says = { $bass } is the note the chord is built on: the plainest and the firmest.
+chord-turn-seventh = Restless at the bottom
+chord-turn-seventh-brief = seventh below
+chord-turn-seventh-says = { $bass } is the seventh of { $chord }. It usually wants to fall a step.
+chord-turn-seventh-falls = Let the seventh fall
+chord-turn-seventh-falls-brief = seventh falls to { $after }
+chord-turn-seventh-falls-says = { $bass } is the seventh of { $chord }. It falls a step to { $after }, where you can hear it.
+chord-turn-stays = The bass stays
+chord-turn-stays-brief = bass stays on { $bass }
+chord-turn-stays-says = { $bass } was there already. Only the notes over it change.
+chord-turn-steps-in = Come in by a step
+chord-turn-steps-in-brief = bass steps in from { $before }
+chord-turn-steps-in-says = { $in ->
+    [up] The bass steps up from { $before } to { $bass }.
+   *[down] The bass steps down from { $before } to { $bass }.
+}
+chord-turn-steps-on = A step to the next chord
+chord-turn-steps-on-brief = { $way ->
+    [up] bass steps up to { $after }
+   *[down] bass steps down to { $after }
+}
+chord-turn-steps-on-says = { $way ->
+    [up] The bass steps up from { $bass } to { $after }.
+   *[down] The bass steps down from { $bass } to { $after }.
+}
+chord-turn-third = Lighter on its feet
+chord-turn-third-brief = third below
+chord-turn-third-says = { $bass } is the third of { $chord }. Without its root below, the chord sounds less settled.
+chord-turn-waits = Hold back the ending
+chord-turn-waits-brief = bass waits on { $bass }
+chord-turn-waits-says = The bass is on { $bass } already, and two notes over it fall into { $next }.
 
 ## Clip
 

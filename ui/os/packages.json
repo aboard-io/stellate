@@ -62,6 +62,7 @@
     "S88Line",
     "S88Changes",
     "S88ChordHelp",
+    "S88ChordWhy",
     "S88Chance"
    ],
    "uses": [
@@ -81,6 +82,7 @@
     "line.js",
     "changes.js",
     "chord-help.js",
+    "chord-why.js",
     "chance.js"
    ]
   },

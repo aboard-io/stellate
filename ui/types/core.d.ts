@@ -555,6 +555,7 @@ interface S88ChordsApi {
   /** the notes of a chord (MIDI) near `near`, voice-led */
   spell(ch: ChordLike, s: KeyScale, near?: number): number[];
   voiceLead(chords: ChordLike[], s: KeyScale): number[][];
+  nextBass(ch: ChordLike, s: KeyScale, bass: number | null): number;
   /** where a voicing's 0 is: 60 + the chord's sounding root pitch class */
   VOICE_BASE: number;
   voicingRoot(ch: ChordLike, s: KeyScale): number;
@@ -746,10 +747,33 @@ interface S88ChangesApi {
 declare var S88Changes: S88ChangesApi;
 interface S88ChordHelpApi {
   /** what the chord in a bar does, what often comes next (as the song would hold it), and where the shelf lets you hear it */
-  say(song: any, where: number | { p: number; i: number }): { does: string; a: Record<string, any>; next: any[]; thing: string } | null;
+  say(song: any, where: number | { p: number; i: number; turns?: boolean }): { does: string; a: Record<string, any>; next: any[]; thing: string } | null;
   find(song: any, bar: number): { p: number; i: number } | null;
 }
 declare var S88ChordHelp: S88ChordHelpApi;
+
+// ======================================================================= chord-why.js: why a chord follows another, which to offer, and its inversions
+/** what the notes do from one chord to the next. `by` is in semitones; shared, added and left are names, whatever the octave */
+interface ChordFacts { stay: string[]; moves: { from: string; to: string; by: number }[]; come: string[]; gone: string[]; bass: { from: string; to: string; by: number }; shared: string[]; added: string[]; left: string[] }
+type ChordEffect = 'home' | 'away' | 'tension' | 'surprise' | 'colour';
+/** head and says are messages, a their words; next, a chord that often follows, as the song would hold it */
+interface ChordReason { id: string; kind: string; head: string; says: string; a: Record<string, any>; facts: ChordFacts | null; next: any }
+interface TurnReason { id: string; head: string; says: string; brief: string; a: Record<string, any>; /** what the bass travels into the chord and out of it */ u: number | null; v: number | null; low: number }
+interface ChordTurn { inv: number; on: boolean; turn: string; name: string; chord: any; why: TurnReason; low: number; cost: number; best: boolean }
+interface ChordOffer { chord: any; name: string; why: ChordReason; score: number; turn: ChordTurn | null }
+interface S88ChordWhyApi {
+  at(list: any[], key: any, i: number, o?: { turns?: boolean }): ChordReason | null;
+  offers(list: any[], key: any, i: number, o?: { turns?: boolean; set?: boolean; most?: number }): ChordOffer[];
+  inversions(list: any[], key: any, i: number, o?: { turns?: boolean }): ChordTurn[];
+  smooth(list: any[], key: any): any[];
+  under(list: any[], key: any, i: number): { how: string; note: string } | null;
+  name(ch: any, key: any): string;
+  members(ch: any, key: any): { pc: number; name: string; interval: number }[];
+  pairs(a: number[], b: number[]): { stay: number[]; moves: [number, number][]; gone: number[]; come: number[] };
+  facts(list: any[], key: any, a: number, b: number): ChordFacts;
+  KINDS: string[];
+}
+declare var S88ChordWhy: S88ChordWhyApi;
 
 // ======================================================================= world.js: window.S88World, the theory shelf
 /** a rhythm, a scale or a tuning of ui/spl/theory (docs/THEORY-PLAN.md has every field) */
