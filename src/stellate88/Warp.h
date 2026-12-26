@@ -52,5 +52,9 @@ double clipSteps(const Clip& c, double secPerStep); // the clip's length on the 
 // song's (null: a steady tempo, ds and secPerStep say it)
 void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, const TempoClock* bend = nullptr);
 bool warpNeedsPool(const Clip& c);
+// the frames of its take that it reads while the song goes from s0 to s1 (StudioStreams.cpp)
+struct TakeSpan { const Take* take; long a, b; };
+struct ClipPlan { std::vector<std::pair<int, Clip>> clips; int loop[2] = { 0, 0 }; }; // (a song's clips of the long takes, by track; the bars it goes round)
+void clipReach(const Clip& c, double s0, double s1, double secPerStep, std::vector<TakeSpan>& out);
 
 } // namespace s88

@@ -125,6 +125,7 @@ bool Studio::netAgain(const std::string& card) {
 }
 
 std::string Studio::need() {
+    if (!streams.empty()) stream();
     std::string s;
     for (Piece& p : pieces.out) {
         if (p.told) continue;
@@ -140,7 +141,10 @@ uint8_t* Studio::pieceRoom(int id, size_t bytes) {
         if (p.id != id) continue;
         const bool net = p.file.compare(0, 6, "cards/") == 0;
         if (bytes == 0 && net) for (auto& n : pieces.nets) if (p.file == n.file) n.refused = true; // (once is enough)
+        const bool take = p.file.compare(0, 5, "take/") == 0;
+        if (take && (bytes != p.bytes || !partRoom(p))) partCame(p, true), bytes = 0;
         if ((bytes != p.bytes && !net) || bytes == 0) { pieces.out.erase(pieces.out.begin() + long(i)); return nullptr; }
+        if (take) { p.in = true; return p.room(); }
         eng->collectGarbage(); // (the song before, and what only it had)
         const bool card = p.file != "samples" && p.file != "tables";
         if (card) p.data.resize(bytes); else p.pcm.resize(bytes / 2);
@@ -154,6 +158,7 @@ bool Studio::piecesDone() {
     bool any = false;
     for (Piece& p : pieces.out) {
         if (!p.in) continue;
+        if (p.part || p.part16) { any |= partCame(p, false); continue; } // (the song has the take already)
         any = true;
         for (int k = 0; k < 3; ++k) if (p.file == pieces.nets[k].file) {
             pieces.nets[k].in = k == 2 ? pnet::registry().loadCard(p.data.data(), p.data.size()) : singer::loadCard(p.data.data(), p.data.size());

@@ -390,8 +390,9 @@ C.defs('audio', [
     gen: (c, r) => { const gs = D.sampleGroups(); return gs.length ? { group: gs[rnd(r, gs.length)].group } : null; },
     run: async (c, a) => {
       const g = /** @type {SampleGroup} */ (sampleGroup(a.group)), s = M.samples[g.best] || M.samples[g.idx[0]];
-      if (!s || !s.data || !M.call) { Host.say('That recording is not here'); return []; }
-      const f = Float32Array.from(s.data), id = await M.call('audioImportPcm', P.toB64(new Uint8Array(f.buffer)), s.rate || 32000, 1, g.group.slice(0, 16));
+      const data = s && M.call ? s.data || await M.sampleData(s).catch(() => null) : null; // (read from the file when it is asked for)
+      if (!data) { Host.say('That recording is not here'); return []; }
+      const f = Float32Array.from(data), id = await M.call('audioImportPcm', P.toB64(new Uint8Array(f.buffer)), s.rate || 32000, 1, g.group.slice(0, 16));
       if (!(id > 0)) { Host.say('No room for it'); return []; }
       await M.refreshTakes();
       let e = 0; for (const q of clips(c)) e = Math.max(e, (q.at || 0) + A.clipSteps(q, c.s.bpm || 120));

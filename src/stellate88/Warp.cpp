@@ -23,7 +23,9 @@ struct Source {
     void frame(long f, float& l, float& r) const {
         if (f < 0 || f >= n) { l = r = 0; return; }
         if (!w->packed.empty()) { l = w->at(f, 0); r = w->at(f, 1); return; }
-        const float* p = w->parts[size_t(f >> Take::partBits)].get() + (f & (Take::partFrames - 1)) * 2;
+        const float* p = w->parts[size_t(f >> Take::partBits)].get();
+        if (p == nullptr) { l = r = 0; return; } // (not here yet)
+        p += (f & (Take::partFrames - 1)) * 2;
         l = p[0]; r = p[1];
     }
     void near(double v, float& l, float& r) const { frame(long(std::floor(base + dir * v + 0.5)), l, r); }
@@ -42,7 +44,9 @@ struct Source {
         float sl = 0, sr = 0;
         const long off = k0 & (Take::partFrames - 1);
         if (w->packed.empty() && k0 >= 0 && k0 + SincTab::taps <= n && off + SincTab::taps <= Take::partFrames) {
-            const float* q = w->parts[size_t(k0 >> Take::partBits)].get() + off * 2;
+            const float* q = w->parts[size_t(k0 >> Take::partBits)].get();
+            if (q == nullptr) { l = r = 0; return; }
+            q += off * 2;
             for (int k = 0; k < SincTab::taps; ++k) { const float c = a[k] + g * (b[k] - a[k]); sl += c * q[k * 2]; sr += c * q[k * 2 + 1]; }
         } else
             for (int k = 0; k < SincTab::taps; ++k) { const float c = a[k] + g * (b[k] - a[k]); float u, v2; frame(k0 + k, u, v2); sl += c * u; sr += c * v2; }

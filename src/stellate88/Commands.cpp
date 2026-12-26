@@ -269,6 +269,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "sungFind")
         return sungFind(sung.cache,med.find(a[0]["media"].integer(-1)),a[0]);
     if (cmd == "sungState") return sung.state();
+    if ((cmd == "audioPeaks" || cmd == "audioPcm" || cmd == "audioHash" || cmd == "audioEdit" || cmd == "audioCubeTake" || cmd == "tablePut") && !haveTake(I(0, -1))) return Json();
     if (cmd == "audioList") {
         Json out = Json::array();
         const std::set<int> off = unloaded(), used = mediaOfSong(doc);
@@ -276,7 +277,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             const Media& m = kv.second;
             Json o = Json::object();
             o.set("id", m.id); o.set("kind", m.kind == MEDIA_CUBE ? "CUBE" : "AUDIO"); o.set("name", m.name);
-            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes())); if (m.take) { o.set("rate", m.rate()); if (!m.take->packed.empty()) o.set("pack", 1); }
+            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes())); if (m.take) { o.set("rate", m.rate()); if (!m.take->packed.empty()) o.set("pack", 1); if (away(m.id)) o.set("away", 1); }
             if (m.bpm > 0) o.set("bpm", m.bpm);
             if (m.kind == MEDIA_CUBE) { o.set("pts", m.pts); Json d = Json::array(); for (int k = 0; k < 3; ++k) d.push(m.dims[k]); o.set("dims", d); }
             o.set("used", used.count(m.id) > 0);
@@ -601,6 +602,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             if (k >= 0 && k + 1 < int(s.sectionStart.size())) bar = s.sectionStart[size_t(k)];
         }
         if (bar < 0) return false;
+        goingTo = bar; goingAt = ticks;
         C request { C::Locate, bar };
         if (a[0].has("preview")) {
             request.preview = transitionFromJson(a[0]["preview"]);

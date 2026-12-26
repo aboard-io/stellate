@@ -50,6 +50,7 @@ void Studio::publish(bool atBar) {
     addCubes(s->song, out); // (14.9: the song's cubes, before the operators look their tables up)
     lookUp(*s);
     resolveAudio(s->song, med, &warpPools, &sung, takeRoom()); // (section 44)
+    streamsOf(s->song);
     noteCardsUsed(s->song);
     bringTheMan(s->song);
     eng->setSnapshot(std::move(s));
@@ -770,6 +771,7 @@ void Studio::writeNote(const RecordEvent& e, Json& pattern) {
 
 void Studio::idle() {
     eng->collectGarbage();
+    ++ticks;
     dropKept();
     if (songs.size() > 1) letGo(); // (a song that has gone since may have been the last with its waves)
     // perform ramps: their values into the song and back to the host's controls
@@ -1280,7 +1282,7 @@ void Studio::loopsFromSong(const Json& old) {
         if (load) {
             const Media* md = med.find(id);
             const double steps = e["steps"].num(0);
-            if (md == nullptr || !md->take || md->take->n < 2 || steps < 1) continue;
+            if (md == nullptr || !md->take || md->take->n < 2 || steps < 1 || !haveTake(id)) continue;
             const double sr = eng->sampleRate();
             // (the looper keeps its loops in 16 bits: these are its own frames back, bit for bit, at the rate they were made)
             auto frames16 = [&](const Media& m) {

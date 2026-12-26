@@ -3,7 +3,7 @@
 // and no bytes). Then the engine says what the song reads that is not here, and the page puts those pieces in:
 //
 //   need()             the pieces that it lacks and has not asked for before: [id, file, at, bytes] each, AT in the file's
-//                      data ("samples" and "tables": the WAV's data chunk; a card's name: its .bin). A voice's net is a whole
+//                      data ("samples" and "tables": the WAV's data chunk; a card's name: its .bin; "take/<id>": the number of its part). A voice's net is a whole
 //                      file, "cards/singer.bin" and the like, its bytes said as 0
 //   room(id, bytes)    where a piece's bytes go; null: it is not wanted (or 0 bytes: it cannot come; it is asked for again later)
 //   done()             what was put in is taken up, and the song is handed to the audio thread with it
@@ -14,6 +14,7 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -26,7 +27,9 @@ struct Piece {
     bool told = false, in = false;  // (asked for; and come)
     std::vector<int16_t> pcm;       // the library's and the wavetables': 16 bits a frame
     std::vector<uint8_t> data;      // a card's
-    uint8_t* room() { return pcm.empty() ? data.data() : reinterpret_cast<uint8_t*>(pcm.data()); }
+    std::shared_ptr<float> part;    // a long take's ("take/<id>": StudioStreams.cpp), or in 16 bits
+    std::shared_ptr<int16_t> part16;
+    uint8_t* room() { return part ? reinterpret_cast<uint8_t*>(part.get()) : part16 ? reinterpret_cast<uint8_t*>(part16.get()) : pcm.empty() ? data.data() : reinterpret_cast<uint8_t*>(pcm.data()); }
 };
 
 struct Pieces {
@@ -39,7 +42,7 @@ struct Pieces {
         { "cards/singer.bin", 0, false, false }, { "cards/singer-man.bin", 0, false, false }, { "cards/vox-ml.bin", 0, false, false } };
     void want(const std::string& file, size_t at, size_t bytes) {
         for (const Piece& p : out) if (p.at == at && p.bytes == bytes && p.file == file) return;
-        out.push_back({ ++ids, file, at, bytes });
+        out.emplace_back(); out.back().id = ++ids; out.back().file = file; out.back().at = at; out.back().bytes = bytes;
     }
 };
 

@@ -119,6 +119,8 @@ function post(msg, transfer) {
   if (msg.type === 'takePut' || /^(setSong|replaceSong|setValues|editSong|audioPut)$/.test(cmd)) sungJobs(owner);
   return result;
 }
+/** a take's part k from the engine, or from the page's storage if the engine does not have that part now @param {number} take @param {number} k */
+const takePart = async (take, k) => await post({ type: 'takePart', take, k }) || ((M.takes || []).some(t => t.id === take && /** @type {any} */ (t).away) ? /** @type {any} */ (window).S88Takes.localPart(take, k) : null);
 const sungJobs = (/** @type {AudioWorkletNode} */ owner) => ask(owner, { type: 'call', cmd: 'sungJobs', args: [] }).then(jobs => {
   for (const job of jobs || []) void sungWork(job, owner);
 });
@@ -356,19 +358,24 @@ async function loadSinger(who = 'woman') {
 const cardFiles = new Map();
 /** a piece of a file, as an engine asked for it @param {string} file @param {number} at @param {number} bytes */
 async function piece(file, at, bytes) {
+  if (file.startsWith('take/')) { // (a part of a long recording, as ui/takes.js keeps it: a part is 65536 frames)
+    const x = await /** @type {any} */ (window).S88Takes.stored(+file.slice(5), at);
+    return x.byteLength === x.buffer.byteLength ? x.buffer : x.slice().buffer;
+  }
   if (file.startsWith('cards/')) return (await net(file)).arrayBuffer();
   const card = cardFiles.get(file), f = card ? { at: 0, blob: card } : await M.bank(/** @type {'samples' | 'tables'} */ (file));
   return f.blob.slice(f.at + at, f.at + at + bytes).arrayBuffer();
 }
 /** what an engine lacks, sent to it (null: it cannot be had) @param {MessagePort} port @param {[number, string, number, number][]} list */
 async function give(port, list) {
-  // (the banks' at once, and a net when it has come over the network)
-  const nets = list.filter(x => x[1].startsWith('cards/')), rest = list.filter(x => !nets.includes(x));
-  await Promise.all([rest, ...nets.map(x => [x])].map(async l => {
+  // (the banks' at once; a net when it has come over the network, and a recording's part when it is read)
+  const alone = list.filter(x => /^(cards|take)\//.test(x[1])), rest = list.filter(x => !alone.includes(x));
+  await Promise.all([rest, ...alone.map(x => [x])].map(async l => {
     if (!l.length) return;
     const got = await Promise.all(l.map(([id, ...what]) => piece(...what).then(b => /** @type {const} */ ([id, b]), () => /** @type {const} */ ([id, null]))));
     port.postMessage({ type: 'pieces', list: got }, /** @type {ArrayBuffer[]} */ (got.map(x => x[1]).filter(Boolean)));
   }));
+  if (node && port === node.port && list.some(x => x[1].startsWith('take/')) && /"sung":/.test(JSON.stringify(M.song?.tracks.map((/** @type {any} */ t) => t.clips)))) void sungJobs(node); // (a sung clip waited for all of its take)
 }
 
 // LISTEN ON (docs/CONSOLES.md): a radio, a car, a club between the engine and the speakers, from ui/presets/speakers.json:
@@ -687,7 +694,7 @@ function sungWork(/** @type {any} */ job, /** @type {AudioWorkletNode | null} */
     if (!m) throw new Error('Missing recording');
     try {
       for (let k = 0; k * 65536 < m.frames; ++k) {
-        const x = await post({ type: 'takePart', take, k });
+        const x = await takePart(take, k);
         const meta = { rate: m.rate, more: +!!k, open: +((k + 1) * 65536 < m.frames) };
         if (!x || await ask('sungPart', [meta], x) !== 1) throw new Error('Could not read recording');
       }
@@ -827,7 +834,7 @@ function initScopeTap() {
 }
 window.S88Web = {
   // a take by its frames (section 44.12): part k of it (65536 frames at most, interleaved) or null; a piece put in
-  takePart: async (/** @type {number} */ take, /** @type {number} */ k) => { await (booted || (booted = boot())); return post({ type: 'takePart', take, k }); },
+  takePart: async (/** @type {number} */ take, /** @type {number} */ k) => { await (booted || (booted = boot())); return takePart(take, k); },
   takePut: async (/** @type {number} */ take, /** @type {any} */ meta, /** @type {Float32Array} */ x) => { await (booted || (booted = boot())); const data = x.slice(); return post({ type: 'takePut', take, meta, data }, [data.buffer]); },
   // Keep preview transport, patch state and automation out of the project.
   /** @param {string} json @param {(steps:number)=>void} position @param {()=>void} ended */

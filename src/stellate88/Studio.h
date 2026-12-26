@@ -186,8 +186,22 @@ public:
     bool lacked = false;                          // the command just given wants a sample that is on its way: it is to be given again
     bool waiting() const { return !pieces.out.empty(); } // (some are on their way)
 
+    int takeAway(int id, const Json& meta);       // a long take that stays with the page (StudioStreams.cpp)
+    bool away(int id) const { return streams.count(id) > 0; }
+
 private:
     Pieces pieces;
+    // the long takes whose parts come and go: when each was last wanted, and which could not come
+    struct Stream { std::shared_ptr<Take> take; std::vector<int> seen, lost; bool whole = false; int until = 0; };
+    std::map<int, Stream> streams;
+    ClipPlan plan;
+    std::vector<TakeSpan> heads;                         // where the song's clips of them begin
+    int ticks = 1, goingTo = -1, goingAt = -1;           // idle's; and the bar that it was sent to last, and when
+    void streamsOf(const Song& s);
+    void stream();
+    bool haveTake(int id);
+    bool partRoom(Piece& p);
+    bool partCame(Piece& p, bool lost);
     void lookUp(Snapshot& s);
     void letGo();
     uint32_t lastTurn = 0;                               // the last song made ready

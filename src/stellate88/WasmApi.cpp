@@ -197,6 +197,7 @@ S88_API const float* s88_take_part(int id, int k) {
     const s88::Media* m = studio ? studio->media().find(id) : nullptr;
     if (!m || !m->take || k < 0 || size_t(k) >= m->take->count()) return nullptr;
     if (m->take->packed.empty()) return m->take->parts[size_t(k)].get();
+    if (studio->away(id) && !m->take->has(size_t(k))) return nullptr; // (the page has it)
     static std::vector<float> out(size_t(s88::Take::partFrames) * 2);
     const int16_t* p = m->take->packed[size_t(k)].get();
     for (size_t i = 0; i < out.size(); ++i) out[i] = p ? float(p[i]) * (1.f / 32768) : 0.f;

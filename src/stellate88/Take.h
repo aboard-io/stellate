@@ -30,11 +30,15 @@ struct Take {
         const size_t k = size_t(f >> partBits), i = size_t((f & (partFrames - 1)) * 2 + ch);
         // Fixed loops can share the packed source and replace just
         // the edited parts with float samples.
-        if (packed.empty() || (!parts.empty() && parts[k])) return parts[k].get()[i];
+        if (packed.empty() || (!parts.empty() && parts[k])) return parts[k] ? parts[k].get()[i] : 0.f; // (null: with the page, StudioStreams.cpp)
         const int16_t* p = packed[k].get();
         return p ? float(p[i]) * (1.f / 32768) : 0.f;
     }
     long bytes() const { return n * (packed.empty() ? 8 : 4); }
+    // a part that is with the page (StudioStreams.cpp) is null, and silent
+    bool has(size_t k) const { return packed.empty() ? parts[k] != nullptr : packed[k] != nullptr; }
+    bool here() const { for (size_t k = 0; k < count(); ++k) if (!has(k)) return false; return true; }
+    void drop(size_t k) { if (packed.empty()) parts[k] = nullptr; else packed[k] = nullptr; }
     // frames [f, f + most) as far as they lie together; how many (0: past an end)
     long run(long f, long most, const float*& p) const {
         if (f < 0 || f >= n || most < 1) return 0;
@@ -47,6 +51,11 @@ struct Take {
             for (long i = 0; i < m; ++i) { buf[2 * i] = this->at(f + i, 0); buf[2 * i + 1] = this->at(f + i, 1); }
             p = buf;
             return m;
+        }
+        if (!parts[size_t(f >> partBits)]) {
+            static const float none[2048] = {};
+            p = none;
+            return std::min({ most, 1024L, partFrames - at, n - f });
         }
         p = parts[size_t(f >> partBits)].get() + at * 2;
         return std::min({ most, partFrames - at, n - f });
