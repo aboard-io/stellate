@@ -72,9 +72,10 @@ far from there it is, and the escapement always draws that to nothing. So there 
 
 ## Memory and time
 
-One store for each Fourth Hand that a song has, made off the audio thread, fixed in size: 33,568 bytes, and 5,392 for what the song
+One store for each Fourth Hand that a song has, made off the audio thread, fixed in size: 33,728 bytes, and 5,552 for what the song
 says of it. Nothing is made
-for a song without one. 400 steps a sixteenth and 20 meshes are 64,000 mesh steps a second at 120, 16 steps in a block of 5 ms.
+for a song without one. 400 steps a sixteenth and 20 meshes are 64,000 mesh steps a second at 120, 16 steps in a block of 5 ms. In the browser's
+engine what is on the plate takes 0.65 % of a core, and the block in which the song jumps 0.2 ms.
 
 ## What the page draws
 
@@ -84,3 +85,26 @@ where the wheels would be on an even turn, by the same teeth.
 
 Blue can be moved, and nothing else is that blue: the cap on each arbor, pins, the steps of a cam, the stairs of a snail, the weight, the
 flywheel, the balance's stud. Brass is touched to brake it or push it round, and the sound follows.
+
+In a rack it is the same page with the tray at the side: a finger goes to the engine by the module's name (`Unit::hear`).
+
+## The programs
+
+| Program | What it shows |
+|---|---|
+| `lullaby` | Opens first. Two discs over a chord cam that a cross steps once a bar, and a bell |
+| `tune`, `beat`, `three` | The three that the first Fourth Hand had, their pins and sound kept, now turned by gears |
+| `apart` | A figure and its answer, one on an adder: the answer comes sooner each time, and round again |
+| `five` | Discs of 10 and 16 teeth: five against eight |
+| `empty` | The movement alone |
+
+## Proofs
+
+| What | Where |
+|---|---|
+| Ratios and directions exact, no drift over minutes, stall and catching up, no energy from nothing, steep trains, any block size, two runs the same to the last bit | `tests/s88fourth.cpp` |
+| Teeth clear of each other at every angle, and where the plate sets them | `tests/fourth-teeth.test.mjs` |
+| Loudness, the page's angles against the engine's, the finger, a gear put in as it plays | `tests/fourth-hand.test.mjs` |
+| The same in a rack, two in one rack, the finger by name | `tests/rack-fourth-whole.test.mjs` |
+| Each command, one step back each | `tests/commands/fourth.js` |
+| The page and the rack at a desk and on a phone | `tests/browser/fourth-hand.mjs`, `tests/browser/rack-fourth-whole.mjs` |

@@ -74,10 +74,10 @@ const START = [
       gear(2, 20, by(1, 42)),
       disc(3, 10, by(2, 84), 60, [[0, 7, .16], [2, 9, .12], [4, 8, .14], [6, 11, .13], [8, 9, .12]]),
       gear(4, 28, by(2, 21)),
-      disc(5, 16, by(4, 318), 48, [[0, 0, .24], [6, 4, .17], [8, 7, .2], [14, 9, .15]]),
-      { id: 6, kind: 'cam', teeth: 16, what: 'drum', hz: 60, pad: 30, to: 30, falls: falls(16, [[0, .19], [10, .13]]), ...by(4, 42) },
+      disc(5, 16, by(4, 318), 48, [[0, 0, .17], [6, 4, .15], [8, 7, .18], [14, 9, .13]]),
+      { id: 6, kind: 'cam', teeth: 16, what: 'drum', hz: 60, pad: 30, to: 30, falls: falls(16, [[0, .13], [10, .1]]), ...by(4, 42) },
       { id: 7, kind: 'cam', teeth: 40, what: 'bell', hz: 880, pad: 50, to: 45, falls: falls(40, [[4, .1], [20, .08], [30, .1]]), ...by(4, 108) }],
-    scale: 'DORIAN', comb: { stiff: 5 }, drive: { fly: 60, error: 20 }, felt: 7, level: 72 }) },
+    scale: 'DORIAN', comb: { stiff: 5 }, drive: { fly: 60, error: 20 }, felt: 7, level: 79 }) },
   { id: 'empty', get name() { return msg('fourth-start-empty'); }, make: () => ({ parts: [], scale: 'MAJOR', comb: { stiff: 4 }, felt: 8, level: 66 }) },
 ];
 
