@@ -25,13 +25,14 @@ void check(bool ok, const char* what, double got) {
 }
 
 // ---- one track with one instrument, played by hand or from a pattern
-struct Player { const char* type; int wave; int glide = 0, r = 200, mode = 1, player = 0, again = 0; };
-std::string song(const Player& p, const std::string& notes = "", int bars = 1, const std::string& lanes = "") {
+struct Player { const char* type; int wave; int glide = 0, r = 200, mode = 1, player = 0, again = 0, voices = 0, glideMode = 1, into = -1; };
+std::string song(const Player& p, const std::string& notes = "", int bars = 1, const std::string& lanes = "", const char* name = "H") {
     const auto n = [](int v) { return std::to_string(v); };
-    return "{\"v\":4,\"name\":\"H\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"A\",\"mode\":" + n(p.mode) +
+    const std::string second = p.into < 0 ? "" : ",{\"name\":\"B\",\"mode\":0,\"playsInto\":" + n(p.into) + ",\"patterns\":[{\"name\":\"A\",\"len\":" + n(bars * 16) + ",\"notes\":[" + notes + "],\"lanes\":[]}]}";
+    return "{\"v\":4,\"name\":\"" + std::string(name) + "\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"A\",\"mode\":" + n(p.mode) +
         ",\"level\":80,\"pan\":0,\"follow\":\"OFF\",\"patch\":{\"name\":\"T\",\"algo\":11,\"filter\":0,\"level\":90,\"player\":" + n(p.player) + ",\"glide\":" + n(p.glide) +
-        ",\"glideMode\":1,\"again\":" + n(p.again) + ",\"ops\":[{\"type\":\"" + p.type + "\",\"wave\":" + n(p.wave) + ",\"pos\":80,\"posY\":64,\"level\":100,\"cons\":45,"
-        "\"env\":{\"a\":5,\"d\":400,\"s\":100,\"r\":" + n(p.r) + "}}]},\"patterns\":[{\"name\":\"A\",\"len\":" + n(bars * 16) + ",\"notes\":[" + notes + "],\"lanes\":[" + lanes + "]}]}],"
+        ",\"glideMode\":" + n(p.glideMode) + ",\"voices\":" + n(p.voices) + ",\"again\":" + n(p.again) + ",\"ops\":[{\"type\":\"" + p.type + "\",\"wave\":" + n(p.wave) + ",\"pos\":80,\"posY\":64,\"level\":100,\"cons\":45,"
+        "\"env\":{\"a\":5,\"d\":400,\"s\":100,\"r\":" + n(p.r) + "}}]},\"patterns\":[{\"name\":\"A\",\"len\":" + n(bars * 16) + ",\"notes\":[" + (p.into < 0 ? notes : "") + "],\"lanes\":[" + lanes + "]}]}" + second + "],"
         "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":" + n(bars) + "}],"
         "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
 }
@@ -45,6 +46,12 @@ struct Rig {
     Engine& e() { return st.engine(); }
     void on(int note, int vel = 90, bool slide = false) { (void)e().noteOn(0, note, vel, slide ? Engine::NOTE_SLIDE : 0); }
     void off(int note) { e().noteOff(0, note); }
+    void play() { (void)st.command({ Command::Play }); }
+    void stop() { (void)st.command({ Command::Stop }); }
+    // a host plays `secs` from `from`, sixteenths, and goes back to the top at `round`
+    void host(double secs, double from = 0, double round = 1e9) {
+        for (int i = 0; i < int(std::lround(secs * SR / 64)); ++i) { e().setHostClock(true, 120, std::fmod(from + i * 64 / SR * 8, round)); run(64 / SR); }
+    }
     void run(double secs) {
         float l[64], r[64];
         for (int i = 0; i < int(std::lround(secs * SR / 64)); ++i) { e().process(l, r, nullptr, 64); out.insert(out.end(), l, l + 64); }
@@ -105,7 +112,7 @@ double sharp(const Sound& x, double from, double note) {
     for (double d = -.9; d <= .9; d += .01) { double s, p; tone(x, from, .5, String::hz(note + d), s, p); if (s > best) { best = s; at = d; } }
     return at;
 }
-std::string note(int s, int n, double l) { char b[96]; std::snprintf(b, sizeof b, "{\"s\":%d,\"n\":%d,\"l\":%g,\"v\":90}", s, n, l); return b; }
+std::string note(int s, int n, double l, int v = 90) { char b[96]; std::snprintf(b, sizeof b, "{\"s\":%d,\"n\":%d,\"l\":%g,\"v\":%d}", s, n, l, v); return b; }
 } // namespace
 
 int main() {
@@ -139,9 +146,10 @@ int main() {
             worst = std::max({ worst, std::fabs(s.e().pitchNow(0, 73) - 73), std::fabs(s.e().pitchNow(0, 66) - 66) });
         }
         check(worst < .5, "a chord slid to in a hurry is all there 80 ms on, semitones off at most", worst);
-        hand::Move m[2]; const hand::Manner steel { 20, .22f, 18, 4.6f, .2f, 1, true };
-        for (int i = 0; i < 2; ++i) m[i] = hand::slide(steel, { 64.f + 7 * i, 66.f + 7 * i, .09f, .5f, .05f, false, true }, 7);
-        check(m[0].run == m[1].run, "and given one hurry they take one time, seconds apart", std::fabs(double(m[0].run - m[1].run)));
+        // (two strings struck together are one hurry: the second does not think the hand has only just moved)
+        Rig s({ "GUITAR", PEDAL_STEEL, 200, 200, 0 }); s.on(64); s.on(71); s.run(.6); s.on(66, 90, true); s.on(73, 90, true); double off = 0;
+        for (int i = 0; i < 40; ++i) { s.run(.005); off = std::max(off, std::fabs((s.e().pitchNow(0, 73) - 73) - (s.e().pitchNow(0, 66) - 66))); }
+        check(off < .02, "and the two strings of it are on their way side by side, semitones apart", off);
     }
     { // 6. a slide cut short by another string's: that one starts from where the hand had got to
         Rig s({ "GUITAR", DOBRO, 400, 200, 0 }); s.on(50); s.run(.3); s.on(62, 90, true); s.run(.06);
@@ -203,6 +211,8 @@ int main() {
         const int bar = int(2 * SR / 64);
         Rig a(p, notes, 3), h(p, notes, 3), l(p, notes, 3);
         (void)a.st.command({ Command::Play }); const auto top = way(a, 2 * bar, false, 0);
+        for (int k : { 50, 57 }) { h.on(k); h.run(.1); } // (somebody has played on it first: the host's start forgets that)
+        h.off(50); h.off(57); h.run(.5);
         const auto hosted = way(h, 2 * bar, true, 0);
         check(worst(top, 0, hosted) < .005, "a host's start plays it as PLAY does, semitones apart", worst(top, 0, hosted));
         // (from the second note of the bar: the first has nothing before it to slide from)
@@ -246,7 +256,105 @@ int main() {
         String s(PEDAL_STEEL, 64); Sound x; float most = 0;
         for (int i = 0; i < 60; ++i) { s.c.note = i % 2 ? 64 : 66; s.c.hz = String::hz(s.c.note); s.go(.08, x); most = std::max(most, guitar::footAsked(s.buf)); }
         check(most > .9f && most <= 1.0001f, "sixty slurs ask the pedal down to its stop and no further, of its way", double(most));
-    } // (14, a winding's overtone folding back at 16 kHz, is refused as Guitar.cpp is compiled)
+    } // (a winding's overtone folding back at 16 kHz, is refused as Guitar.cpp is compiled)
+    { // 14. a chord on a blown instrument is that many players: a new one takes nobody's breath away who is still blowing
+        Rig a({ "BRASS", 0, 80, 200, 0, 0, 0, 2, 2 }); a.on(60); a.on(64); a.run(.5); a.on(67); a.run(64 / SR);
+        check(std::fabs(a.e().pitchNow(0, 67) - 67) < .01, "a third player on two voices comes in on the note, semitones off", a.e().pitchNow(0, 67) - 67);
+        Rig b({ "BRASS", 0, 0, 200, 0, 0, 0, 4, 1, 0 }); b.on(60); b.on(64); b.run(.6);
+        (void)b.e().noteOn(1, 64, 90, 0); b.run(.2); b.e().noteOff(1, 64); b.run(.6); double was, is, p;
+        tone(b.out, .3, .25, String::hz(64), was, p); tone(b.out, 1.1, .25, String::hz(64), is, p);
+        check(20 * std::log10(is / was) > -6, "a key another track plays into it and lets go is still held by the first, dB", 20 * std::log10(is / was));
+        Rig c({ "BRASS", 0, 0, 250, 0 }); c.on(60); c.on(64); c.run(.3); c.off(60); c.off(64); c.run(.03); c.on(62); c.on(65); c.run(.3);
+        tone(c.out, .12, .16, String::hz(60), was, p); tone(c.out, .38, .16, String::hz(60), is, p);
+        check(20 * std::log10(is / was) < -35, "of two players who go on to the next chord neither is left behind, dB of the old note", 20 * std::log10(is / was));
+        tone(c.out, .38, .16, String::hz(65), is, p); check(20 * std::log10(is / was) > -20, "and the new one is there, dB", 20 * std::log10(is / was));
+    }
+    for (const Player& w : { Player { "BRASS", 0 }, Player { "WIND", 8 }, Player { "WIND", 21 } }) { // 15. a key struck again with an accent, or late, is still held when the first of the two comes up
+        Rig a(w); a.on(69); a.run(.1); (void)a.e().noteOn(0, 69, 110, Engine::NOTE_ACCENT); a.run(.02); a.off(69); a.run(.4);
+        check(loud(a.out, .3, .15) - loud(a.out, .05, .05) > -9, "an accent on a held key sounds until its own key is up, dB", loud(a.out, .3, .15) - loud(a.out, .05, .05));
+        a.off(69); a.run(.8); check(loud(a.out, 1.2, .1) < -70, "and no longer, dB", loud(a.out, 1.2, .1));
+    }
+    for (int w : { 21, 22, 23 }) { Rig b({ "WIND", w }); b.on(69); b.run(.4); b.on(69); b.run(.3); check(dip(b.out, .4) > 1, "a finger says a long held note again, dB dip", dip(b.out, .4)); }
+    { // 16. a take that is over is over: nothing that begins takes up what the transport let go, though it still rings
+        const Player corn { "BRASS", 5, 0, 200, 1, 60 };
+        const std::string two = note(0, 69, 4, 30) + "," + note(4, 72, 4, 120);
+        Rig a(corn, two); a.play(); a.run(.7); a.stop(); a.run(.02); const double at = double(a.out.size()) / SR; a.play(); a.run(.45);
+        double off = 0; for (int i = 1; i < 22; ++i) off = std::max(off, std::fabs(loud(a.out, i * .02, .02) - loud(a.out, at + i * .02, .02)));
+        check(off < .1, "stopped and played at once a quiet first note is as quiet, dB apart in any 20 ms", off);
+        const auto twice = [](const Player& p, const std::string& notes, double gap, double secs) { // the second take against the first, once the old ring is gone
+            Rig s(p, notes); s.play(); s.run(secs); const Sound one = s.out; s.stop(); s.run(gap); s.out.clear(); s.play(); s.run(secs); return apart(one, s.out, size_t(.05 * SR));
+        };
+        const double cu = twice({ "HAND", kind::HAND_CUICA, 0, 200, 1 }, note(0, 60, 3) + "," + note(4, 88, 11), .2, 1.2);
+        check(cu < -40, "a cuica's first call does not come from the last take's last, dB apart", cu);
+        const double gu = twice({ "GUITAR", DOBRO, 90, 200, 1, 60 }, note(0, 55, 4.4) + "," + note(4, 57, 4.4) + "," + note(8, 55, 6), .2, 1.2);
+        check(gu < -40, "a dobro stopped and played again before it has rung out plays the same, dB apart", gu);
+        const double br = twice({ "BRASS", 5, 0, 200, 1, 60 }, note(0, 69, 4) + "," + note(4, 72, 4) + "," + note(8, 71, 6), .1, 1.2);
+        check(br < -40, "and so does a cornett, dB apart", br);
+        // a host's loop, and a jump: the first note is not slid to, nor blown, out of what was playing
+        const std::string far_ = note(0, 60, 15.9, 30) + "," + note(16, 84, 16, 120);
+        for (int mode : { 0, 1 }) {
+            Rig d({ "GUITAR", DOBRO, 200, 200, mode, 0, 0, 0, 0 }, far_, 2); d.host(4, 0, 32); d.host(.01, 0, 32);
+            check(std::fabs(d.e().pitchNow(0, 60) - 60) < .5, "a host's loop goes round and the first note is there, semitones off", d.e().pitchNow(0, 60) - 60);
+        }
+        Rig e(corn, far_, 2); e.host(4, 0, 32); const double turn = double(e.out.size()) / SR; e.host(.5, 0, 32);
+        off = 0; for (int i = 1; i < 22; ++i) off = std::max(off, std::fabs(loud(e.out, i * .02, .02) - loud(e.out, turn + i * .02, .02)));
+        check(off < 1, "and is blown as it was the first time, dB apart in any 20 ms", off);
+        // another song put in while nothing plays: the hand is not where the last one left it. (The same song, edited: it is)
+        double from[2];
+        for (int i = 0; i < 2; ++i) {
+            const Player p { "GUITAR", DOBRO, 400, 2000, 1, 0, 0, 0, 0 }; Rig s(p); s.on(50); s.run(.3); s.off(50); s.run(.05);
+            (void)s.st.setSong(song(p, "", 1, "", i ? "K" : "H")); s.run(.05); s.on(62); s.run(64 / SR); from[i] = std::fabs(s.e().pitchNow(0, 62) - 62);
+        }
+        check(from[1] < .01, "a new song's first note is not slid to from the old one's last, semitones off", from[1]);
+        check(from[0] > 5, "but a song edited while it is played is the same hand's, semitones off", from[0]);
+        // (nor by a string let go by STOP, slid along by a live hand; nor by a bow)
+        for (const Player& p : { Player { "GUITAR", DOBRO, 400, 2000, 0 }, Player { "PHYS", 9, 400, 2000, 0, 60 } }) {
+            Rig g(p, note(0, 62, 8)); g.play(); g.run(.4); g.stop(); g.run(.05); g.on(64, 90, true); g.run(64 / SR);
+            check(std::fabs(g.e().pitchNow(0, 64) - 64) < .01, "nor is a string that STOP let go slid along by the next hand, semitones off", g.e().pitchNow(0, 64) - 64);
+        }
+        // what rings out does so as it was left: a player out of breath does not get it back in the middle of dying away
+        const Player tired { "BRASS", 5, 0, 600, 0, 100 };
+        Rig u(tired, note(0, 69, 60), 4), n(tired); u.play(); n.on(69); for (Rig* x : { &u, &n }) x->run(6.3);
+        u.stop(); n.off(69); u.run(.3); n.run(.3);
+        off = 0; for (int i = 0; i < 25; ++i) off = std::max(off, std::fabs(loud(u.out, 6.3 + i * .01, .01) - loud(n.out, 6.3 + i * .01, .01)));
+        check(off < 1, "a note let go by STOP dies away as one let go by hand, dB apart in any 10 ms", off);
+        // a key held down as PLAY is pressed is still held, by the same player
+        Rig k(tired, note(8, 40, 1)), j(tired, note(8, 40, 1)); for (Rig* x : { &k, &j }) { x->on(69); x->run(6.3); if (x == &k) x->play(); x->run(.4); }
+        check(std::fabs(loud(k.out, 6.4, .2) - loud(j.out, 6.4, .2)) < .5, "a key held as PLAY is pressed sounds on as it did, dB apart", loud(k.out, 6.4, .2) - loud(j.out, 6.4, .2));
+    }
+    for (int w : { int(kind::HAND_CLAPS), int(kind::HAND_SNAPS), int(kind::HAND_TAPS), int(kind::HAND_GUIRO), int(kind::HAND_WASHBOARD), int(kind::HAND_TABLA) }) { // 17. the same hands in a host's odd blocks and in ours
+        Sound t[2]; int k = 0;
+        for (int block : { 128, 441 }) {
+            Studio s; s.prepare(SR, block); (void)s.setSong(song({ "HAND", w }, note(0, 60, 5) + "," + note(8, 60, 6))); s.command({ Command::Play });
+            const size_t many = size_t(block); Sound a(many), b(many); while (t[k].size() < size_t(1.8 * SR)) { s.engine().process(a.data(), b.data(), nullptr, block); t[k].insert(t[k].end(), a.begin(), a.end()); }
+            ++k;
+        }
+        double most = 0; for (int i = 50; i < 70; ++i) if (loud(t[0], i * .02, .02) > -70) most = std::max(most, std::fabs(loud(t[0], i * .02, .02) - loud(t[1], i * .02, .02)));
+        check(loud(t[0], 1, .3) > -90 && most < (w == kind::HAND_TAPS ? .5 : .1), "hands are the same hands in any blocks, dB apart in any 20 ms", most);
+    }
+    { // (one note on two operators is two players: the same throw for both would be one of them twice as loud)
+        Sound t[2];
+        for (int i = 0; i < 2; ++i) {
+            std::string two = song({ "HAND", kind::HAND_GUIRO }, note(0, 60, 5)); const size_t at = two.find("{\"type\""), end = two.find("}}", at) + 2;
+            if (i) two.insert(end, "," + two.substr(at, end - at));
+            Studio s; s.prepare(SR, 64); (void)s.setSong(two); s.command({ Command::Play }); float l[64], r[64];
+            for (int b = 0; b < 400; ++b) { s.engine().process(l, r, nullptr, 64); t[i].insert(t[i].end(), l, l + 64); }
+        }
+        const double more = loud(t[1], .05, .4) - loud(t[0], .05, .4); Sound twice = t[0]; for (float& x : twice) x *= float(std::pow(10, more / 20));
+        check(more > 1 && apart(twice, t[1], size_t(.05 * SR)) > -20, "two operators under one key are two players, dB between one of them turned up and both", apart(twice, t[1], size_t(.05 * SR)));
+    }
+    { // 18. a finger lifted off a written note is the song's doing too: the way back is alike from wherever it is started
+        std::string notes; for (int i = 0; i < 4; ++i) notes += note(i * 4, i % 2 ? 57 : 55, 4.4) + ",";
+        notes += note(16, 55, 12) + "," + note(18, 58, 2);
+        for (int into : { -1, 0 }) {
+            Player p { "GUITAR", DOBRO, 90 }; p.into = into; // (played on its own track, and from another)
+            Rig a(p, notes, 2), b(p, notes, 2); std::vector<double> w[2];
+            a.host(2); for (int i = 0; i < 1000; ++i) { a.host(64 / SR, 16 + i * 64 / SR * 8); w[0].push_back(a.e().pitchNow(0, 55)); }
+            for (int i = 0; i < 1000; ++i) { b.host(64 / SR, 16 + i * 64 / SR * 8); w[1].push_back(b.e().pitchNow(0, 55)); }
+            double d = 0; for (size_t i = 400; i < 1000; ++i) d = std::max(d, std::fabs(w[0][i] - w[1][i]));
+            check(d < 1e-3, "a pull-off comes home alike wherever the song was started, semitones apart", d);
+        }
+    }
     std::printf(failures ? "%d failed\n" : "gestures: all passed\n", failures);
     return failures != 0;
 }
