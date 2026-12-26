@@ -103,7 +103,7 @@ let tutorial = {
     },
     {
       goal: "Give the answer an ending",
-      ask: "Press Show me. Press ⋯ over the notes, then Double twice, to fill four bars. In the last bar, add a shorter note between two beats. Listen for how it leads into the ending.",
+      ask: "Press Show me. Press 1 bar over the notes, which is their length, and choose Twice as long. Do it again to fill four bars. In the last bar, add a shorter note between two beats. Listen for how it leads into the ending.",
       at: "notes 2 3", focus: ["tab:clip", "notes", "double"],
       check: {part: 2, track: 3, len: 48, from: 37, to: 48, notes: 4},
       recap: "The last bar now differs from the first three.",

@@ -118,11 +118,11 @@ function beginner() {
   /** from one square to another, both in sight before the button goes down: a note held, or moved to a new row */
   const pull = async (a, b) => { await at(...b); const from = await at(...a), to = await square(...b); assert.match(says, /[Hh]old/); await drag(from, [to.x, to.y], 400); };
   const hold = (from, to, row) => pull([from, row], [to, row]);
-  /** a phone has less room over the notes: this is under its ⋯ */
+  /** a phone has less room over the notes: this is in the menu of the length */
   const different = async () => {
-    if (PHONE && !await k('different').isVisible()) await go(k('more'));
-    await press('Make this one different', k('different'));
-    if (PHONE) await go(k('more'));
+    if (await k('different').isVisible()) return press('Make this one different', k('different'));
+    await open('the length', k('length'));
+    await choose('Make this one different');
   };
   const row = async (name, item) => {
     const i = await page.evaluate(n => [...document.querySelectorAll('[data-k]')].filter(e => /^row\d+$/.test(e.dataset.k)).find(e => e.textContent.includes(n)).dataset.k.slice(3), name);
@@ -175,7 +175,7 @@ function beginner() {
 
   // ---- the lessons. Each step: its goal, what is pressed, and what the ring is round once Show me is pressed (hear looks for itself)
   const beats = [1, 5, 9, 13], eight = [...beats, 17, 21, 25, 29], notes = '[data-k=roll]';
-  const only = PHONE ? '[data-k=more]' : '[data-k=different]', bpm = PHONE ? '[data-k=song]' : '[data-k=tempo-menu]', replace = PHONE ? '.draw [data-k="instrument.menu"]' : '.draw [data-k=sound]', add = '[data-k=addsec]';
+  const only = PHONE ? '[data-k=length]' : '[data-k=different]', bpm = PHONE ? '[data-k=song]' : '[data-k=tempo-menu]', replace = PHONE ? '.draw [data-k="instrument.menu"]' : '.draw [data-k=sound]', add = '[data-k=addsec]';
   const drop = [
     ['Find the pulse', () => row('kick', 'Fill every beat'), '[data-k=rowmenu0]'],
     ['Give it a bass', () => hold(1, 4, low), notes],
@@ -233,9 +233,8 @@ function beginner() {
       ['Choose the bass', sound('Acid bass', 'Bass'), replace],
       ['Write a bass line', () => tap([1, 4, 7, 8, 11, 13], s => s === 8 ? low + 3 : low), notes],
       ['Slide one note', async () => {
-        await open('⋯ over the notes', k('more'));
-        await press('Transforms', k('More for these notes:transforms')); await press('Slide', k('lane:glide')); await upUnder(8);
-      }, '[data-k=more]'],
+        await press('Transforms', k('notes:transforms')); await press('Slide', k('lane:glide')); await upUnder(8);
+      }, '[data-k="notes:transforms"]'],
       ['Accent another', async () => { await press('Accent', k('lane:accent')); await upUnder(1); }, '[data-k="lane:accent"]'],
       ['Sweep the filter', async () => {
         const knob = page.locator('.draw .rg-strip i[data-song="tracks.1.patch.cut"]'); assert.match(await knob.getAttribute('aria-label'), /Bright/);
@@ -244,7 +243,7 @@ function beginner() {
         assert.match(says, /which is Bright/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);
       }, '.draw .rg-strip i[data-song="tracks.1.patch.cut"]'],
       ['A second part', parts(1), add],
-      ['Change the bass there', async () => { await different(); await tap([15], low + 3); }, '[data-k=different]'], // (More is still open)
+      ['Change the bass there', async () => { await different(); await tap([15], low + 3); }, '[data-k=different]'],
       ['Balance the mix', balance, PHONE ? '[data-k="mx.console"]' : '[data-k="mx.menu"]'],
       ['Listen across the change', hear(9)],
     ],
@@ -279,11 +278,10 @@ function beginner() {
       ['A second part', parts(1), add],
       ['Answer the first tune', async () => { await different(); await pull([1, 67], [1, 71]); await pull([5, 62], [5, 64]); }, only],
       ['Give the answer an ending', async () => {
-        await open('⋯ over the notes', k('more'));
-        for (let i = 0; i < 2; ++i) await press('Double', k('double'));
-        await go(k('more'));
+        await open('1 bar', k('length')); await choose('Twice as long');
+        await go(k('length')); await choose('Twice as long');
         await tap([43], 66);
-      }, '[data-k=more]'],
+      }, '[data-k=length]'],
       ['Listen in three', hear(4)],
     ],
     mirror: [

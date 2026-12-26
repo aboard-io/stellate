@@ -8,7 +8,7 @@ const open = async size => {
   const p = await b.newPage({viewport: size}); p.setDefaultTimeout(20000); p.on('pageerror', e => errors.push(e.message)); await p.goto(home()); await whole(p);
   await p.evaluate(() => { window.S88Surface.visit('song', 0); const g = window.S88Surface.page.g, s = S88.song, t = s.tracks.findIndex(x => x.mode === 0), i = s.sections.findIndex((_, q) => g.patAt(q, t) >= 0), at = ['tracks', t, 'patterns', g.patAt(i, t)]; window.where = at; window.part = i; g.U.t = t; g.U.k = i; g.U.tab = 'notes'; g.U.shut = false;
     S88Doc.dispatch([S88Ops.set([...at, 'notes'], []), S88Ops.set([...at, 'len'], 16), S88Ops.set([...at, 'subs'], [{s: 0, len: 16, lo: 40, hi: 55, sel: 0, vars: [{rep: 1, notes: []}]}])], {label: 'T'}); g.paint(); });
-  await p.waitForTimeout(500); const k = n => p.locator(`[data-k="${n}"]:visible`).first(); await k('more').click(); await k('More for these notes:subs').click(); await k('Its notes:LIFE').click(); await p.waitForTimeout(200); return {p, k};
+  await p.waitForTimeout(500); const k = n => p.locator(`[data-k="${n}"]:visible`).first(); await k('notes:subs').click(); await k('Its notes:LIFE').click(); await p.waitForTimeout(200); return {p, k};
 };
 const at = p => p.evaluate(() => { const q = window.where.reduce((o, k) => o[k], S88.song), u = (q.subs || [])[0]; return JSON.parse(JSON.stringify({u, notes: q.notes, ok: [...S88Schema.validate(S88.song)], life: u && u.type === 'LIFE' ? S88SubLife.of(u) : null})); });
 try {

@@ -164,7 +164,7 @@ try {
   await w.evaluate(() => { document.documentElement.style.fontSize = '32px'; dispatchEvent(new Event('resize')); });
   await w.waitForTimeout(900);
   const r = await roll();
-  await w.mouse.click(r.x + 300, r.y + 95);
+  await w.mouse.click(r.x + 300, r.y + 120); // (a row with nothing in it)
   await w.waitForTimeout(400);
   assert.equal(await count(), plain + 1, 'a note was written');
   assert.equal(await w.evaluate(() => document.documentElement.scrollWidth), 1280);

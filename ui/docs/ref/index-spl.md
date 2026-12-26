@@ -1853,6 +1853,7 @@ This index lists every function, library function, command and block word of SPL
 - [note_number](lib-theory.md#note-number), The theory library
 - [note_rows](lib-notes.md#note-rows), The notes library
 - [note.add](cmd-pattern.md#note-add), Pattern and note commands
+- [note.arp](cmd-pattern.md#note-arp), Pattern and note commands
 - [note.chord](cmd-pattern.md#note-chord), Pattern and note commands
 - [note.edit](cmd-pattern.md#note-edit), Pattern and note commands
 - [note.join](cmd-pattern.md#note-join), Pattern and note commands
@@ -2614,6 +2615,8 @@ This index lists every function, library function, command and block word of SPL
 - [SEED](words-pixel.md#seed), Picture program nodes
 - [seen](lib-signs.md#seen), The signs library
 - [sel.all](cmd-select.md#sel-all), Selection commands
+- [sel.arp](cmd-select.md#sel-arp), Selection commands
+- [sel.chord](cmd-select.md#sel-chord), Selection commands
 - [sel.copy](cmd-select.md#sel-copy), Selection commands
 - [sel.copyTo](cmd-select.md#sel-copyto), Selection commands
 - [sel.cut](cmd-select.md#sel-cut), Selection commands
@@ -2625,15 +2628,19 @@ This index lists every function, library function, command and block word of SPL
 - [sel.join](cmd-select.md#sel-join), Selection commands
 - [sel.legato](cmd-select.md#sel-legato), Selection commands
 - [sel.length](cmd-select.md#sel-length), Selection commands
+- [sel.louder](cmd-select.md#sel-louder), Selection commands
 - [sel.move](cmd-select.md#sel-move), Selection commands
 - [sel.none](cmd-select.md#sel-none), Selection commands
 - [sel.nudge](cmd-select.md#sel-nudge), Selection commands
 - [sel.paste](cmd-select.md#sel-paste), Selection commands
 - [sel.quantize](cmd-select.md#sel-quantize), Selection commands
+- [sel.repeat](cmd-select.md#sel-repeat), Selection commands
 - [sel.reverse](cmd-select.md#sel-reverse), Selection commands
 - [sel.set](cmd-select.md#sel-set), Selection commands
+- [sel.slide](cmd-select.md#sel-slide), Selection commands
 - [sel.split](cmd-select.md#sel-split), Selection commands
 - [sel.stretch](cmd-select.md#sel-stretch), Selection commands
+- [sel.strum](cmd-select.md#sel-strum), Selection commands
 - [sel.time](cmd-select.md#sel-time), Selection commands
 - [sel.toggle](cmd-select.md#sel-toggle), Selection commands
 - [sel.velocity](cmd-select.md#sel-velocity), Selection commands

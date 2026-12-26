@@ -95,9 +95,9 @@ const PLACES = {
   // (the point on the filter's curve; a bar where its settings are laid out)
   cut: () => '.draw :is(.rg-strip i[data-song$=".patch.cut"], .rg:not(.rg-in *)[data-k$=".patch.cut"])',
   notes: () => key('roll'), drum: n => key('row' + (n - 1)), fill: n => key('rowmenu' + (n - 1)), under: () => key('loud'),
-  // (a phone has these two in More)
-  double: () => key(doc.querySelector(key('double')) ? 'double' : 'more'), only: () => shared() && !doc.querySelector(key('different')) ? key('more') : key('different'),
-  more: () => key('more') + '[aria-expanded=false]', less: () => key('more') + '[aria-expanded=true]', transforms: () => key('More for these notes:transforms'),
+  // (a phone has the second in the menu of the first)
+  double: () => key('length'), only: () => shared() && !doc.querySelector(key('different')) ? key('length') : key('different'),
+  transforms: () => key('notes:transforms') + '[aria-pressed=false]',
   lane: k => doc.querySelector(key('lane:' + k) + '[aria-pressed=true]') ? key('loud') : key('lane:' + k), // (its button, then the lane it opens)
   console: () => key('mx.menu') + ', ' + key('mx.console'), balance: () => named('button', msg('daw-balance-it-for-me')),
   'new scene': () => named('button', 'Add'), 'copy scene': () => named('button', 'Copy').slice(0, 1), shapes: () => key('vid.shelf'), circle: () => '[data-k^="vid.picCIRCLE"]', place: () => key('vid.pad'), scene: n => key('vs' + mineAt(n)) + ', ' + key('vid.sc' + mineAt(n)), change: () => named('b, span', 'Comes in by').map(e => e.nextElementSibling).filter(Boolean).slice(0, 1), bars: n => (root.S88Video && root.S88Video.at()[1] - 1 === mineAt(1) ? key('Scene length:' + n) : []),

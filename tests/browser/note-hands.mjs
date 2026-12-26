@@ -128,9 +128,9 @@ try {
     await key('Backspace'); assert.deepEqual((await has()).at(-1), [3, base + 9, 1], 'back takes the tie'); await key('Backspace'); assert.equal((await has()).length, 3, 'and the note');
     await key('m'); await key('r'); await key('s'); assert.equal(await song(), quiet, 'm, r and s are only the keyboard’s'); assert.equal((await has()).length, 4);
     await key('ArrowLeft'); await key('ArrowLeft'); await key('x'); await key('a'); assert(await p.evaluate(n => window.S88C.ctx().pat.notes.some(q => q.s === 2 && q.n === n), base + 12), 'the arrows move the place and x the octave'); await key('z');
-    await tap('Length of a step:1/8'); await tap('Kind of step:TRIPLET'); await key('ArrowRight'); const s0 = (await has()).length; await key('a'); await key('a'); await key('a'); assert.equal((await has()).length, s0 + 3);
+    await tap('Step length:1/8'); await tap('Kind of step:TRIPLET'); await key('ArrowRight'); const s0 = (await has()).length; await key('a'); await key('a'); await key('a'); assert.equal((await has()).length, s0 + 3);
     // to the end, and past it when there may be more of it
-    await p.evaluate(() => { const C = window.S88C; C.exec('pattern.len', { value: 16 }); C.exec('notes.put', { notes: [] }); }); await rest(); await tap('Kind of step:'); await tap('Length of a step:1/4');
+    await p.evaluate(() => { const C = window.S88C; C.exec('pattern.len', { value: 16 }); C.exec('notes.put', { notes: [] }); }); await rest(); await tap('Kind of step:'); await tap('Step length:1/4');
     await p.locator('.draw .ner').click({ position: { x: 4, y: 8 } }); await rest(); for (let i = 0; i < 5; ++i) await key('a'); assert.deepEqual((await has()).map(n => n[0]), [0, 4, 8, 12], 'a full part takes no more'); assert(await p.locator('.nerec .full').isVisible());
     await tap('step:grow'); await key('a'); assert.deepEqual((await has()).map(n => n[0]), [0, 4, 8, 12, 16]); assert.equal(await p.evaluate(() => window.S88C.ctx().pat.len), 32);
     await key('Escape'); assert.equal(await k('ne:step').getAttribute('aria-pressed'), 'false'); assert.equal(await k('ne:keys').getAttribute('aria-pressed'), 'false', 'the letters go with it');

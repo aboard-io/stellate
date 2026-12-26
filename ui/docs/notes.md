@@ -12,9 +12,9 @@ To write a part by typing, use [the command line](repl.md). To change notes whil
 
 ## The note editor window
 
-![The note editor: 1 the tools, 2 the grid that notes move by, 3 the length of the pattern, 4 opens the changes for these notes, 5 the keys, 6 a note, 7 the velocity of each note, 8 the settings of the chosen note](img/notes-editor.png)
+![The note editor: 1 the tools, 2 the buttons that write what you play, 3 the grid that notes move by, 4 the length of the pattern, 5 the menus that change notes, 6 the keys, 7 a note, 8 the velocity of each note, 9 the settings of the chosen note](img/notes-editor.png)
 
-Time runs from left to right in steps. A step is a sixteenth note, so a bar of 4/4 has 16 steps. Pitch runs from low to high. The rows of the root of the key have a light colour.
+Time runs from left to right in steps. A step is a sixteenth note, so a bar of 4/4 has 16 steps. Pitch runs from low to high. The lighter rows have the root of the key.
 
 To open a pattern:
 
@@ -27,64 +27,159 @@ A click on a block of notes in the song does all three steps at once.
 
 On a drum track, each row is a pad of the kit, and a cell is lit where there is a hit. [Drawing a beat](rhythm.md#drawing-a-beat) has the steps.
 
-Table: The tools
+The buttons above the grid stand in groups. The first group has the tools, the second writes what you play, and the third sets the grid, the length and the size. The menus **Time**, **Pitch** and **Velocity** change notes that are there. **Transforms**, **Rules** and **SUB** change what plays each time round. [Controls](ref/ref-controls.md) lists every control of the tab, and [Keyboard shortcuts](ref/ref-keys.md) its keys.
+
+## The tools
+
+The tool decides what happens on the empty grid. On a note, **Select**, **Pencil** and **Brush** all do the same: you can choose it, move it, change its length and delete it.
+
+Table: On a note, with Select, Pencil or Brush
+
+| What you do | With a mouse | With a finger |
+| --- | --- | --- |
+| Choose it | Click it. | Tap it. |
+| Move it | Drag it. | Tap it, then drag it. Or hold it, then drag. |
+| Make it longer or shorter | Drag its right end. | Tap it, then drag its right end. |
+| Delete it | Double-click it, or choose it and press Delete. | Double-tap it, or tap it and press the bin beside it. |
+| Open its menu | Right-click it. | Hold it and let go, or press the dots beside the bin. |
+| Choose more than one | Click the others with Shift. | Drag a box with **Select**. |
+| Copy it | Drag it with Alt. | Choose **Copy** or **Duplicate** in its menu. |
+| Change only its time, or only its pitch | Drag it with Shift. | |
+| Move it off the grid | Drag it with Command, or with Control on a PC. | Set **Snap** to **Off**. |
+
+When several notes are chosen, all of them move or change length together.
+
+Table: On the empty grid
+
+| Tool | Key | A press | A drag |
+| --- | --- | --- | --- |
+| **Select** | 1 | Lets go of the chosen notes. A double press adds a note. | Chooses the notes inside the box you draw. |
+| **Pencil** | 2 | Adds one note. | Adds one note of the length you drag. |
+| **Brush** | 3 | Adds a note one step of the grid long. | Adds a note at each grid line, on the same row. Hold Shift to change pitch as you drag. |
+| **Eraser** | 4 | Nothing. | Removes every note it touches. |
+
+A press with the **Eraser** on a note removes it. The **Eraser** never moves a note. A drag on the empty grid with Command, or with Control on a PC, draws a box whichever tool you hold.
+
+Table: The other tools
 
 | Tool | Key | Function |
 | --- | --- | --- |
-| **Pointer** | 1 | Chooses the notes inside a box that you drag. Drags the chosen notes, and with Alt a copy of them. |
-| **Pencil** | 2 | Adds a note where you click. Drag for its length. |
-| **Brush** | 3 | Adds a note on each step that you drag over. |
-| **Eraser** | 4 | Removes the notes that you drag over. |
 | **Scissors** | 5 | Cuts a note in two where you click. |
 | **Glue** | 6 | Joins a note to the next one. |
-| **Loudness** | 7 | Changes the loudness of a note that you drag up or down. |
+| **Velocity** | 7 | Makes a note louder or softer as you drag up or down. |
 
-A drum track has no scissors and no glue. [Controls](ref/ref-controls.md) lists the other controls of the tab, and [Keyboard shortcuts](ref/ref-keys.md) its keys.
+Drums work the same way. A hit has no length, so a drum track has no **Scissors** and no **Glue**, and the **Pencil** writes one hit. A press on a hit chooses it, and a double press deletes it.
 
-## Drawing notes
+On a phone, one finger on the empty grid moves the page of notes. To drag out a long note or a box, hold your finger still for a moment first. The **Brush** and the **Eraser** start at once. Two fingers scroll and zoom, and never write.
 
-To draw a note:
+## One note at a time on each key
 
-1. Press 2 for the **Pencil**.
-2. Press an empty place in the grid, and drag to the right.
-   A note appears and grows as you drag.
+Notes on the same key never lie over each other. When you put a note on top of another, the earlier one stops where the new one starts. When both start together, the new one takes its place. This is so for notes that you draw, move, paste or play, and for notes that a command makes.
 
-To change a note:
+Two hits with different chances or groups may share a step, because only one of them may play. An older song can have such notes. They stay as they are until you change them.
 
-1. Drag the middle of the note to another step or another key.
-   The note moves by the grid that **Snap** shows.
-2. Drag the right end of the note to change its length.
-3. Press Delete to remove it.
-   **Undo** in the bar brings it back.
+## The menu of a note
+
+Right-click a note, or hold it with a finger. The menu works on every chosen note. Point at a choice to see its notes in the grid and to hear them. They are written only when you press.
+
+Table: What the menu makes
+
+| Choice | What it makes |
+| --- | --- |
+| **Repeat** | The same note again and again, as often as you choose, until the end of the note, the bar or the part. It can keep level, rise or fall. |
+| **Arpeggio** | The notes of a chord one after another. With one note chosen, it uses the chord that the song has there. |
+| **Chord** | A chord on the note, from the scale of the song. |
+| **Roll** | Several quick strikes inside the length of the note. |
+| **Strum** | The notes of a chord a little apart, as a hand plays strings. |
+| **Octave** | A second note above or below, or the same note moved. |
+| **Velocity** | Louder or softer notes. |
+| **Chance** | A note that plays only some of the time. |
+| **Split in two**, **Join** | Two notes from one, or one from several. |
+| **Slide to the next** | A pitch that glides into the next note. |
+| **Humanise** | Small differences in time and loudness. |
+
+The same menu on the empty grid pastes there, or writes a note, a chord or an arpeggio of the chord that the song has there.
+
+## Writing one step at a time
+
+With **Step** you enter notes from a keyboard at your own pace. It works with the song stopped, and while the part plays round and round.
+
+To write a line step by step:
+
+1. Press **Step** above the grid.
+   A red line shows where the next note goes. The keys appear, with the letters of the computer's keyboard on them.
+2. Choose the length of a step, from **1/4** to **1/32**.
+3. Play a note on a MIDI keyboard, on the letters, or on the screen.
+   The note is written, and the red line moves on when you let go.
+4. Hold several keys together to write a chord.
+5. Press **Step** again when you are done.
+
+Table: The keys in Step
+
+| Key | Button | Function |
+| --- | --- | --- |
+| Space | **Rest** | Leaves a step empty. |
+| Enter | **Tie** | Holds the last note through one more step. |
+| Backspace | **Back** | Takes back the last step. |
+| Left, Right | | Move the red line. A press on the ruler puts it anywhere. |
+| Escape | | Turns **Step** off. |
+
+At the end of the pattern, **Step** says that the part is full. Turn on **Extend** to add a bar and go on.
+
+On a drum track the letters are the drums, and each one writes in its own row.
+
+## Recording as you play
+
+To record from the computer's keyboard:
+
+1. Press **Record** above the grid.
+   The keys appear with their letters. A bar is counted, and then the part goes round.
+2. Play the letters. A is C, W is the black key beside it, and S is D.
+3. Press **Record** again to stop.
+
+A MIDI keyboard records in the same way. With a MIDI keyboard on, **Record** leaves the letters off. Press **Keys** to turn them on.
+
+Table: The settings beside the keys
+
+| Control | Key | Function |
+| --- | --- | --- |
+| The arrows beside **C4** | Z, X | Move the letters down or up by an octave. |
+| **Velocity** | C, V | Sets how loud the letters play. |
+| **Click** | | Plays the beat. |
+| **Quantise** | | Sets how far each note moves to the grid. At 0 the notes stay as you played them. |
+| **Count in** | | Counts one bar or two before it records. |
+
+While the letters are on, they only play notes and do not work as shortcuts. **Keys** is lit as long as they are on.
 
 ## Changing several notes at once
 
 To move part of a pattern up by an octave:
 
-1. Press 1 for the **Pointer**.
+1. Press 1 for **Select**.
 2. Drag a box around the notes.
    The chosen notes have a dark outline.
 3. Press Shift and the Up arrow.
    The notes move up by an octave and stay chosen.
 
-The other arrow keys move the notes by a semitone or by a step. A click with the right button of the mouse opens a menu that cuts, copies, pastes, splits and joins them.
+The other arrow keys move the notes by a semitone or by a step.
 
-**More** opens a panel with the larger changes. The tab **Change** makes notes straight, uneven, joined up or backwards, moves them in pitch, and shapes their loudness. It works on the chosen notes, or on all of them when none is chosen.
+The menus above the grid have the larger changes. They work on the chosen notes, or on all of them when none is chosen.
 
-Table: The panel under More
+Table: The menus and panels above the grid
 
-| Tab | What it does |
+| Button | What it does |
 | --- | --- |
-| **Change** | Changes the notes that you wrote. |
-| **Transforms** | Changes what plays, bar by bar, and leaves the notes as they are. See [Mangles](mangles.md#the-transform-lanes). |
-| **As it plays** | Adds [rules](mangles.md) that change the notes, and [lanes](automation.md#pattern-lanes) that move a setting. |
-| **Subs** | Makes a part of the pattern different each time round. |
-
-**Score** opens the pattern in [the Score room](#room:score/in).
+| **Time** | Quantises or humanises notes, joins them up, reverses them, or doubles or halves their speed. |
+| **Pitch** | Moves notes by a semitone or an octave, and turns them upside down. It also sets whether the **Pencil** writes one note or a chord. |
+| **Velocity** | Makes notes louder or softer, or shapes a swell or a fade. |
+| **Transforms** | Changes what plays, bar by bar. **Take off** brings back the notes that you wrote. See [Mangles](mangles.md#the-transform-lanes). |
+| **Rules** | Adds [rules](mangles.md) that change the notes as they play, and [lanes](automation.md#pattern-lanes) that move a setting. |
+| **SUB** | Makes a part of the pattern different each time round. |
+| **View** | Chooses which rows show. It also opens the pattern as sheet music, in [the Score room](#room:score/in). |
 
 ## Setting how a note is played
 
-The lane at the bottom shows the loudness of each note. Drag across it to draw the loudness of many notes.
+The lane at the bottom shows the velocity of each note. Drag across it to set the velocity of many notes.
 
 To make a note play about half of the time:
 
@@ -97,7 +192,7 @@ Table: The settings of a chosen note
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **Loudness** | 1 to 127 | 100 | Sets how hard the note is played. This is its velocity. |
+| **Velocity** | 1 to 127 | 100 | Sets how hard the note is played. |
 | **Chance** | 0 to 100% | 100% | Sets the chance that the note plays each time round. |
 | **Repeats** | 1 to 8 | 1 | Sets how many times the note is struck inside its length. |
 
@@ -107,7 +202,7 @@ With several notes chosen, the settings work on all of them.
 
 A pattern has between 1 and 256 steps. Patterns of different lengths can play together, and each one repeats at its own length.
 
-The buttons **1 bar**, **2 bars** and **4 bars** set the length. **Double** makes the pattern twice as long, with the notes again in the second half. The command [`pattern.len`](ref/cmd-pattern.md#pattern-len) sets any number of steps.
+The button beside **Snap** shows the length. Press it to choose **1 bar**, **2 bars** or **4 bars**. **Twice as long** in the same menu repeats the notes in the second half. The command [`pattern.len`](ref/cmd-pattern.md#pattern-len) sets any number of steps.
 
 ## One pattern in several parts
 
@@ -116,7 +211,7 @@ A pattern often plays in several parts of the song, and a change in one part cha
 To change one part alone:
 
 1. Click the name of the part.
-2. Press **Make this one different** on the tab **Clip**.
+2. Press **Make this one different** on the tab **Clip**. On a phone it is in the menu of the length.
    The part gets a copy of the pattern.
 3. Change the notes.
    The other parts stay as they were.
@@ -129,7 +224,7 @@ A SUB is a box around part of a pattern. It has versions, and they take turns, o
 
 To make a SUB:
 
-1. Open the tab **Subs** under **More**.
+1. Press **SUB** above the grid.
 2. Press **Draw a box**, and drag over the notes.
    A box appears around them, with a name at its corner.
 3. Press the plus sign beside **A**.
@@ -149,7 +244,7 @@ In a SUB, one note can decide whether another plays.
 To join two notes:
 
 1. Press **Linked** beside **Its notes**.
-2. Choose two notes in the box with the **Pointer**.
+2. Choose two notes in the box with **Select**.
 3. Choose what the first one must do, and what the second does then.
 4. Press **Join these two**.
    A line joins the notes.

@@ -15,6 +15,8 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`sel.all`](#sel-all) | Selects every note of the pattern. |
+| [`sel.arp`](#sel-arp) | Plays the selected notes one after another in place of together. |
+| [`sel.chord`](#sel-chord) | Makes a chord of each selected note, with the notes that the scale of the song has over it. |
 | [`sel.copy`](#sel-copy) | Copies the selected notes, so that `sel.paste` can add them in another place. |
 | [`sel.copyTo`](#sel-copyto) | Copies the selected notes to a place some steps and rows away, and selects the copies. |
 | [`sel.cut`](#sel-cut) | Copies the selected notes and removes them from the pattern. |
@@ -26,15 +28,19 @@ Table: Commands on this page
 | [`sel.join`](#sel-join) | Joins selected notes on the same key that touch or overlap into one long note, and clears the selection. |
 | [`sel.legato`](#sel-legato) | Holds each selected note until the next selected note starts. |
 | [`sel.length`](#sel-length) | Makes the selected notes longer or shorter, and leaves their starts where they are. |
+| [`sel.louder`](#sel-louder) | Makes every selected note louder or softer by the same amount. |
 | [`sel.move`](#sel-move) | Moves the selected notes in time, in pitch, or both. |
 | [`sel.none`](#sel-none) | Clears the selection. |
 | [`sel.nudge`](#sel-nudge) | Moves the selected notes as the arrow keys do. |
-| [`sel.paste`](#sel-paste) | Adds the copied notes after the selected ones, or at the playhead while the song plays, and selects them. |
+| [`sel.paste`](#sel-paste) | Adds the copied notes at the step `at` and selects them. |
 | [`sel.quantize`](#sel-quantize) | Puts each selected note exactly on its step, and makes its length a whole number of steps. |
+| [`sel.repeat`](#sel-repeat) | Plays each selected note again and again. |
 | [`sel.reverse`](#sel-reverse) | Reverses the order of the selected notes in time. |
 | [`sel.set`](#sel-set) | Selects notes by their place in the pattern's list, in place of the notes that were selected. |
+| [`sel.slide`](#sel-slide) | Holds each selected note until the next one starts, and glides into it. |
 | [`sel.split`](#sel-split) | Divides each selected note into two notes of half the length, and clears the selection. |
 | [`sel.stretch`](#sel-stretch) | Makes the selected notes longer or shorter by part of a step, off the grid. |
+| [`sel.strum`](#sel-strum) | Starts the notes of each selected chord a little after one another, as a hand plays strings. |
 | [`sel.time`](#sel-time) | Brings the selected notes closer together or further apart in time. |
 | [`sel.toggle`](#sel-toggle) | Adds one note to the selection, or takes it out if it was selected. |
 | [`sel.velocity`](#sel-velocity) | Sets the velocity of the selected notes: how hard they are played. |
@@ -80,6 +86,64 @@ song.tracks[2].patterns[0].notes[3].v: was 100, now 70
 ```
 
 See also: [`sel.none`](cmd-select.md#sel-none), [`sel.set`](cmd-select.md#sel-set), [`sel.toggle`](cmd-select.md#sel-toggle).
+
+## sel.arp
+
+```text
+sel.arp every=NUMBER [octaves=WHOLE] [seed=WHOLE] [to=TEXT] [way=TEXT]
+```
+
+Plays the selected notes one after another in place of together. One note alone takes the chord that the song has there.
+
+Table: Arguments of sel.arp
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `every` | number | Yes |  |  | How far apart the notes start, in steps: 1 is a sixteenth note, 2 an eighth, and 0.5 a thirty-second. |
+| `octaves` | whole number | No |  |  | How many octaves it goes through. |
+| `seed` | whole number | No |  |  | A whole number that decides a random order. The same number gives the same order. |
+| `to` | string | No |  |  | How far they go on: `NOTE`, the end of the chosen note, `BAR`, the end of its bar, or `PART`, the end of the pattern. |
+| `way` | string | No |  |  | The order: `UP`, `DOWN`, `UP DOWN`, `PLAYED` or `RANDOM`. |
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 8}, {s: 0, n: 64, l: 8}, {s: 0, n: 67, l: 8}]
+sel.all
+sel.arp every=1 way="UP DOWN"
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 3, now 8
+```
+
+See also: [`note.arp`](cmd-pattern.md#note-arp), [`sel.repeat`](cmd-select.md#sel-repeat), [Notes and the note editor](../notes.md#the-menu-of-a-note).
+
+## sel.chord
+
+```text
+sel.chord [shape=TEXT]
+```
+
+Makes a chord of each selected note, with the notes that the scale of the song has over it.
+
+Table: Arguments of sel.chord
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `shape` | string | No |  |  | The kind of chord, as in `roll.chord`. |
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 8}]
+sel.all
+sel.chord shape="TRIAD"
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 1, now 3
+```
+
+See also: [`note.chord`](cmd-pattern.md#note-chord), [`sel.strum`](cmd-select.md#sel-strum).
 
 ## sel.copy
 
@@ -368,6 +432,33 @@ song.tracks[2].patterns[0].notes[3].l: was 4, now 2
 
 See also: [`sel.join`](cmd-select.md#sel-join), [`sel.split`](cmd-select.md#sel-split), [`note.edit`](cmd-pattern.md#note-edit).
 
+## sel.louder
+
+```text
+sel.louder by=WHOLE
+```
+
+Makes every selected note louder or softer by the same amount.
+
+Table: Arguments of sel.louder
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | Yes |  |  | What is added to the velocity. A negative number makes the notes softer. |
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 8}]
+sel.all
+sel.louder by=-20
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].v: was 100, now 80
+```
+
+See also: [`sel.velocity`](cmd-select.md#sel-velocity).
+
 ## sel.move
 
 ```text
@@ -455,10 +546,16 @@ See also: [`sel.move`](cmd-select.md#sel-move), [`track.snap`](cmd-track.md#trac
 ## sel.paste
 
 ```text
-sel.paste
+sel.paste [at=NUMBER]
 ```
 
-Adds the copied notes after the selected ones, or at the playhead while the song plays, and selects them. With no selection and the song stopped, they start at step 0.
+Adds the copied notes at the step `at` and selects them. Without `at`, they go after the selected notes, or at the playhead while the song plays. With no selection and the song stopped, they start at step 0.
+
+Table: Arguments of sel.paste
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `at` | number | No |  |  | The step where the first copied note goes, counted from 0. |
 
 Errors: `COPY SOME NOTES FIRST` when nothing was copied. `NO ROOM AFTER THE SELECTION` when they do not fit: clear the selection with `sel.none`. Drum hits paste only into a drum track, and notes only into a melodic one.
 
@@ -502,6 +599,35 @@ song.tracks[2].patterns[0].notes[1].o: was -12, now 0
 ```
 
 See also: [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [`track.human`](cmd-track.md#track-human).
+
+## sel.repeat
+
+```text
+sel.repeat every=NUMBER [to=TEXT] [shape=TEXT]
+```
+
+Plays each selected note again and again.
+
+Table: Arguments of sel.repeat
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `every` | number | Yes |  |  | How far apart the notes start, in steps: 1 is a sixteenth note, 2 an eighth, and 0.5 a thirty-second. |
+| `to` | string | No |  |  | How far they go on: `NOTE`, the end of the chosen note, `BAR`, the end of its bar, or `PART`, the end of the pattern. |
+| `shape` | string | No |  |  | The velocity from the first to the last: `LEVEL`, `RISING` or `FALLING`. |
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 8}]
+sel.all
+sel.repeat every=2 to="NOTE" shape="RISING"
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 1, now 4
+```
+
+See also: [`sel.arp`](cmd-select.md#sel-arp), [`note.edit`](cmd-pattern.md#note-edit), [Notes and the note editor](../notes.md#the-menu-of-a-note).
 
 ## sel.reverse
 
@@ -555,6 +681,28 @@ song.tracks[2].patterns[0].notes[2].v: was 100, now 120
 ```
 
 See also: [`sel.all`](cmd-select.md#sel-all), [`sel.toggle`](cmd-select.md#sel-toggle), [`sel.none`](cmd-select.md#sel-none).
+
+## sel.slide
+
+```text
+sel.slide
+```
+
+Holds each selected note until the next one starts, and glides into it. Run it again to take the slide off.
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 67, l: 4}]
+sel.all
+sel.slide
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].l: was 2, now 4
+song.tracks[2].patterns[0].notes[1].g: was 0, now 1
+```
+
+See also: [`step.slide`](cmd-pattern.md#step-slide), [`sel.legato`](cmd-select.md#sel-legato).
 
 ## sel.split
 
@@ -610,6 +758,36 @@ say song.tracks[2].patterns[0].notes[0].l
 ```
 
 See also: [`sel.length`](cmd-select.md#sel-length), [`sel.legato`](cmd-select.md#sel-legato).
+
+## sel.strum
+
+```text
+sel.strum by=WHOLE
+```
+
+Starts the notes of each selected chord a little after one another, as a hand plays strings.
+
+Table: Arguments of sel.strum
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | Yes |  |  | The time between two notes, in hundredths of a step. Above 0 the lowest note is first, and below 0 the highest. |
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 8}, {s: 0, n: 64, l: 8}, {s: 0, n: 67, l: 8}]
+sel.all
+sel.strum by=15
+```
+
+```result
+song.tracks[2].patterns[0].notes[1].l: was 8, now 7.85
+song.tracks[2].patterns[0].notes[1].o: was 0, now 15
+song.tracks[2].patterns[0].notes[2].l: was 8, now 7.7
+song.tracks[2].patterns[0].notes[2].o: was 0, now 30
+```
+
+See also: [`sel.chord`](cmd-select.md#sel-chord), [`sel.nudge`](cmd-select.md#sel-nudge).
 
 ## sel.time
 

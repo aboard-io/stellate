@@ -365,7 +365,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Draw the window](../night-train.md#draw-the-window), Night train
 - [Drawing a beat](../rhythm.md#drawing-a-beat), Rhythm from numbers
 - [Drawing a change over the bars](../mangles.md#drawing-a-change-over-the-bars), Mangles and transform lanes
-- [Drawing notes](../notes.md#drawing-notes), Notes and the note editor
 - [Drawing shapes that move](../pictures.md#drawing-shapes-that-move), Pictures
 - [Drawing the dip](../pump.md#drawing-the-dip), Pump
 - [Drawing the notes of a song](../pictures.md#drawing-the-notes-of-a-song), Pictures
@@ -854,8 +853,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Notes and the note editor](../notes.md)
 - [Notes at exact steps](../spl-cookbook.md#notes-at-exact-steps), Recipes
 - [Notes, for drums](ref-controls.md#notes-for-drums), Controls
-- [Notes: As it plays](ref-controls.md#notes-as-it-plays), Controls
-- [Notes: Subs](ref-controls.md#notes-subs), Controls
+- [Notes: Rules](ref-controls.md#notes-rules), Controls
+- [Notes: SUB](ref-controls.md#notes-sub), Controls
 - [Notes: Transforms](ref-controls.md#notes-transforms), Controls
 - [NOTHING AT X](../spl-errors.md#nothing-at-x), Error messages
 - [Number literals](../spl-lexical.md#number-literals), Lexical structure
@@ -869,6 +868,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [OFF](ref-destinations.md#off), Modulation destinations
 - [One control for several settings](../panels.md#one-control-for-several-settings), Panels and controls
 - [One layer](../video.md#one-layer), Video
+- [One note at a time on each key](../notes.md#one-note-at-a-time-on-each-key), Notes and the note editor
 - [One note at a time, and glide](../tracks.md#one-note-at-a-time-and-glide), Tracks
 - [One pattern in several parts](../notes.md#one-pattern-in-several-parts), Notes and the note editor
 - [One tune in every scale](../tunings.md#one-tune-in-every-scale), Tunings and scales
@@ -1015,6 +1015,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Ready grooves](../drum-kits.md#ready-grooves), Drum kits
 - [Recipes](../spl-cookbook.md)
 - [Recorded cube](../song-format.md#recorded-cube), The song format
+- [Recording as you play](../notes.md#recording-as-you-play), Notes and the note editor
 - [Recording audio](../recording.md)
 - [Recording from the microphone](../recording.md#recording-from-the-microphone), Recording audio
 - [Recording notes from the keys](../midi.md#recording-notes-from-the-keys), MIDI
@@ -1192,6 +1193,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Stellate 85](../racks.md#stellate-85), Modular racks
 - [Stellate 85](../studios.md#stellate-85), Studios and rooms
 - [STELLATE on a phone](../phone.md)
+- [Step](ref-keys.md#step), Keyboard shortcuts
 - [Step N checks nothing](../spl-errors.md#step-n-checks-nothing), Error messages
 - [Step N needs a check](../spl-errors.md#step-n-needs-a-check), Error messages
 - [Step N needs its X](../spl-errors.md#step-n-needs-its-x), Error messages
@@ -1361,6 +1363,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The matrix-control library](lib-matrix-control.md)
 - [The matrix-sound library](lib-matrix-sound.md)
 - [The matrix-systems library](lib-matrix-systems.md)
+- [The menu of a note](../notes.md#the-menu-of-a-note), Notes and the note editor
 - [The menu of a part](../timeline.md#the-menu-of-a-part), Arranging a song
 - [The menu of a track](../tracks.md#the-menu-of-a-track), Tracks
 - [The menu of the song](../files.md#the-menu-of-the-song), Songs and files
@@ -1451,6 +1454,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The tempo menu](ref-controls.md#the-tempo-menu), Controls
 - [The theory library](lib-theory.md)
 - [The theory-tables library](lib-theory-tables.md)
+- [The tools](../notes.md#the-tools), Notes and the note editor
 - [The track menu](ref-controls.md#the-track-menu), Controls
 - [The transform lanes](../mangles.md#the-transform-lanes), Mangles and transform lanes
 - [The transform-lanes library](lib-transform-lanes.md)
@@ -1682,6 +1686,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Writing notes](../repl.md#writing-notes), The command line
 - [Writing notes as text](../notes.md#writing-notes-as-text), Notes and the note editor
 - [Writing one part again](../genres.md#writing-one-part-again), Genres and the composer
+- [Writing one step at a time](../notes.md#writing-one-step-at-a-time), Notes and the note editor
 - [Writing the bass](../first-song.md#writing-the-bass), A first song
 - [Writing the drums](../first-song.md#writing-the-drums), A first song
 

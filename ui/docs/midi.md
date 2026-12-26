@@ -64,6 +64,8 @@ To write what you play into a part:
 6. Press **Stop**.
    The notes are in the part, and you can [edit them](notes.md).
 
+You can also press **Record** in the note editor, where you see the notes arrive, and **Step** there writes [one step at a time](notes.md#writing-one-step-at-a-time).
+
 A part that had no notes on the track gets new ones. A part that has notes keeps them, and gets yours as well. **Click** plays the beat while you record. **Straighten**, under **More**, sets how far the notes move to the grid: 0 keeps them as you played them.
 
 ## Turning a knob from a controller
