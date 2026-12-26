@@ -323,7 +323,7 @@ void Planner::carry(double start, double end, float midi, const Syllable* more) 
 }
 
 void Planner::provide(double until) {
-    if (!active || begun > 0 || line.start > until) return;
+    if (!active || line.start > until) return;
     double end = NEVER;
     if (line.end < NEVER) {
         end = line.end;
@@ -331,6 +331,11 @@ void Planner::provide(double until) {
         between(line, nullptr, coda, none);
         for (int i = 0; i < coda.n; ++i) end -= coda.full[i];
         end = line.read.on() ? heldTo() : std::max(end, line.start + 0.5 * (line.end - line.start));
+    }
+    if (begun > 0) { // (a "-" came after the vowel had begun: it lasts longer than was thought)
+        Phone& p = at(count - 1);
+        if (end < NEVER && p.t1 < end - 1e-6) { changed = std::min(changed, p.t1 - FADED); p.t1 = now = end; }
+        return;
     }
     const int was = count;
     if (end < NEVER) vowels(line.start, end);
