@@ -8504,7 +8504,7 @@
  {
   "name": "lib-gm-table",
   "title": "The gm-table library",
-  "about": "The gm-table library exposes the single General MIDI table (generated from ui/os/doc/gm-table.js): for each of the 128 programs, whether it plays our physical model, an ordinary synth patch, or the Neural-DDSP network, together with its loudness trim and measured reason.",
+  "about": "The gm-table library holds the General MIDI table. For each of the 128 programs the table says what plays it: a physical model, an ordinary synth patch or the neural network. It also gives the change in level and the reason for the choice.",
   "part": "library",
   "group": "Libraries",
   "number": "7.43",
@@ -12272,7 +12272,7 @@
  {
   "name": "lib-universal-gm",
   "title": "The universal-gm library",
-  "about": "The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs. Its GM program list comes from the single GM table (gm-table), which routes switched programs to our own physical models and ordinary synth patches.",
+  "about": "The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs. The General MIDI table (gm-table) says which programs are physical models or ordinary synth patches.",
   "part": "library",
   "group": "Libraries",
   "number": "7.88",

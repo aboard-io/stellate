@@ -118,7 +118,7 @@ Table: The rooms
 | **Compose** | [A new song](genres.md) from a genre or an idea. | **Write a new song…** in the menu of the song |
 | **Music of the world** | Rhythms, scales and tunings from many places, with lessons. | **More scales…** in the menu of the key |
 | **Tuning** | [Scales and tunings](tunings.md). | **All tunings** in the **Sound** tab |
-| **I/O Patchbay** | [Inputs and outputs](recording.md) of the computer. | |
+| **Inputs and outputs** | [The connections](recording.md) of the computer. | |
 | **Script** | [A script](spl.md), and the command line. | A script in the Library |
 
 A lesson, a rack, a studio and a chapter of this manual open in the same way, from the Library.

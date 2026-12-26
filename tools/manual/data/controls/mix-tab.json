@@ -286,25 +286,25 @@
    "about": "Hides the steps under a very soft noise."
   },
   {
-   "part": "VCA & Buses",
-   "name": "Track VCA group",
+   "part": "Groups and buses",
+   "name": "The group that this track’s level follows",
    "range": "None, or a group",
    "about": "Puts the chosen track in a group whose one level moves all of them.",
    "sometimes": true
   },
   {
-   "part": "VCA & Buses",
+   "part": "Groups and buses",
    "name": "Add send bus",
    "range": "Button",
    "about": "Adds a shared effect that tracks can send to.",
    "sometimes": true
   },
   {
-   "part": "VCA & Buses",
-   "name": "Pre",
+   "part": "Groups and buses",
+   "name": "Before the level",
    "range": "ON, OFF",
    "about": "Sends the track to this bus before its level, so the send stays when the level goes down.",
-   "on": "/^Pre [A-Z]$/",
+   "on": "/^Bus [A-Z] before the level$/",
    "sometimes": true
   }
  ]
