@@ -297,6 +297,14 @@ This index lists every function, library function, command and block word of SPL
 - [chain](lib-presets.md#chain), The presets library
 - [chained](lib-cabinet-sequence.md#chained), The cabinet-sequence library
 - [chair3](lib-genres.md#chair3), The genres library
+- [chalk.change](cmd-labs.md#chalk-change), Lab commands
+- [chalk.draw](cmd-labs.md#chalk-draw), Lab commands
+- [chalk.new](cmd-labs.md#chalk-new), Lab commands
+- [chalk.remove](cmd-labs.md#chalk-remove), Lab commands
+- [chalk.rub](cmd-labs.md#chalk-rub), Lab commands
+- [chalk.save](cmd-labs.md#chalk-save), Lab commands
+- [chalk.set](cmd-labs.md#chalk-set), Lab commands
+- [chalk.straighten](cmd-labs.md#chalk-straighten), Lab commands
 - [chance](lib-west200-generators.md#chance), The west200-generators library
 - [chance.do](cmd-chance.md#chance-do), Commands for rules and chance
 - [chance.keep](cmd-chance.md#chance-keep), Commands for rules and chance
@@ -3188,6 +3196,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.knobs](cmd-track.md#track-knobs), Track, group and zone commands
 - [track.lang](cmd-track.md#track-lang), Track, group and zone commands
 - [track.level](cmd-track.md#track-level), Track, group and zone commands
+- [track.lock](cmd-track.md#track-lock), Track, group and zone commands
 - [track.lyric](cmd-track.md#track-lyric), Track, group and zone commands
 - [track.mic](cmd-track.md#track-mic), Track, group and zone commands
 - [track.midiCh](cmd-track.md#track-midich), Track, group and zone commands

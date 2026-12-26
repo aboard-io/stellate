@@ -296,7 +296,7 @@ function beside(s, t, from, to) {
 }
 /** the drawing of a track written in its clips: { ops, bars: [from, to] } or { why } */
 function write(s, t) {
-  const tr = s.tracks[t], ink = of(tr), list = notes(s, t), bars = new Set(), spb = Cells().steps(tr);
+  const tr = s.tracks[t], ink = of(tr), drawnAll = notes(s, t), list = drawnAll.filter(z => z.at < root.S88Edits.songBars(s) * 16 - 1e-6), bars = new Set(), spb = Cells().steps(tr);
   for (let i = 0; i < ink.put.length; i += 2) for (let b = 0; b < ink.put[i + 1]; ++b) bars.add(ink.put[i] + b);
   const now = new Set();
   const first = z => Math.floor(due(s, tr, z) / spb);
@@ -312,7 +312,7 @@ function write(s, t) {
     add(r.ops);
   }
   if (list.some(z => z.gain)) add(listens(w, t));
-  add([O.set(['tracks', t, 'chalk'], { ...ink, put: group(now).flat(), sum: sum(list) })]);
+  add([O.set(['tracks', t, 'chalk'], { ...ink, put: group(now).flat(), sum: sum(drawnAll) })]);
   const at = [...now];
   return { ops, bars: at.length ? [Math.min(...at), Math.max(...at) + 1] : null };
 }

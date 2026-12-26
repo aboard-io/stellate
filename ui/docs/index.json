@@ -15526,7 +15526,7 @@
   "group": "Commands",
   "number": "7.115",
   "path": "ref/cmd-labs",
-  "cells": 135,
+  "cells": 143,
   "heads": [
    {
     "id": "ants-keep",
@@ -15535,6 +15535,38 @@
    {
     "id": "ants-plan",
     "text": "ants.plan"
+   },
+   {
+    "id": "chalk-change",
+    "text": "chalk.change"
+   },
+   {
+    "id": "chalk-draw",
+    "text": "chalk.draw"
+   },
+   {
+    "id": "chalk-new",
+    "text": "chalk.new"
+   },
+   {
+    "id": "chalk-remove",
+    "text": "chalk.remove"
+   },
+   {
+    "id": "chalk-rub",
+    "text": "chalk.rub"
+   },
+   {
+    "id": "chalk-save",
+    "text": "chalk.save"
+   },
+   {
+    "id": "chalk-set",
+    "text": "chalk.set"
+   },
+   {
+    "id": "chalk-straighten",
+    "text": "chalk.straighten"
    },
    {
     "id": "chordharp-choose",
@@ -19882,7 +19914,7 @@
   "group": "Commands",
   "number": "7.137",
   "path": "ref/cmd-track",
-  "cells": 95,
+  "cells": 96,
   "heads": [
    {
     "id": "group-add",
@@ -20111,6 +20143,10 @@
    {
     "id": "track-level",
     "text": "track.level"
+   },
+   {
+    "id": "track-lock",
+    "text": "track.lock"
    },
    {
     "id": "track-lyric",
@@ -24658,6 +24694,16 @@
    {
     "id": "place",
     "text": "Place",
+    "sub": 1
+   },
+   {
+    "id": "lock",
+    "text": "Lock",
+    "sub": 1
+   },
+   {
+    "id": "chalk",
+    "text": "Chalk",
     "sub": 1
    },
    {

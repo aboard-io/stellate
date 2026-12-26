@@ -204,6 +204,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Calls](../spl-expressions.md#calls), Expressions
 - [CALLS 256 DEEP AT MOST](../spl-errors.md#calls-256-deep-at-most), Error messages
 - [Cells in this manual](../spl-tools.md#cells-in-this-manual), Tools
+- [Chalk](../song-format.md#chalk), The song format
 - [Chance](../spl-mangles.md#chance), The mangle block
 - [Chance](../spl.md#chance), SPL, a tour
 - [Chance and form](../spl-cookbook.md#chance-and-form), Recipes
@@ -696,6 +697,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lists of notes](../spl-style.md#lists-of-notes), Script style
 - [Lists that are drawn](../spl.md#lists-that-are-drawn), SPL, a tour
 - [LO-FI](ref-inserts.md#lo-fi), Insert effects
+- [Lock](../song-format.md#lock), The song format
 - [Logic](../spl-expressions.md#logic), Expressions
 - [Long loops](../studios.md#long-loops), Studios and rooms
 - [Looking ahead](../effects.md#looking-ahead), The effect block
