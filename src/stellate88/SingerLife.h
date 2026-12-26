@@ -19,7 +19,14 @@ public:
     const Swing& swing() const { return vibrato; }
     // the frame as she sings it then. `near` is the plan's sound at the frame; `rested`: there is time to take a breath
     void breathe(const Card& c, const Planner& plan, int near, int frame, bool rested, Frame& f);
+    // On a note higher than her vowel's first resonance she opens her mouth, and takes the resonance up to the note.
+    // `env` is the envelope SOON frames on, before life; it changes f, the frame that is sung now
+    static constexpr int SOON = 8;
+    void opens(const float* env, bool shut, Frame& f);
 private:
+    static constexpr int WIDE = 2 * SOON + 1;
+    std::array<float, WIDE> firsts {}, closed {}; // the resonance, and whether the mouth is shut
+    bool opened = false;
     static constexpr int STRAYS = 5;
     std::array<float, STRAYS> walk {};
     std::array<float, BINS> flick {};

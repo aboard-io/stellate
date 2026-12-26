@@ -31,6 +31,7 @@ double through(int band, double hz) {
 f4 all(float x) { f4 v; for (int i = 0; i < 4; ++i) v[i] = x; return v; }
 } // namespace
 
+double binOf(double hz) { return place(hz); }
 double levelHz(int bin) { return hertz(ERB_LOW + (ERB_HIGH - ERB_LOW) * bin / (BINS - 1)); }
 double edgeHz(int band) { return hertz(ERB_LOW + (ERB_HIGH - ERB_LOW) * band / BANDS); }
 

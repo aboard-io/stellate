@@ -42,8 +42,8 @@ double midiOf(const std::string& name) {
 void habitsFrom(const std::string& path, Habits& h) {
     const Json j = read(path);
     for (int s = 1; s < SOUNDS; ++s)
-        for (int part = 0; part < 2; ++part) {
-            const Json& l = j[nameOf(s)][part ? "coda" : "onset"];
+        for (int part = 0; part < 3; ++part) {
+            const Json& l = j[nameOf(s)][part == 0 ? "onset" : part == 1 ? "coda" : "last"];
             if (l.isObject()) h.length[s][part] = { l["full"].num(), l["least"].num() };
         }
 }

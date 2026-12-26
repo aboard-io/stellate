@@ -18,6 +18,7 @@ void Life::reset(uint32_t s) {
     level = airy = 0;
     begins = 0;
     vibrato = Swing();
+    opened = false;
     for (int w = 0; w < STRAYS; ++w) walk[size_t(w)] = chanceOf(seed, uint32_t(w), 6);
     flick.fill(0);
 }
@@ -32,6 +33,51 @@ void Life::next(const Card& c, int frame, const Vibrato& v) {
     vibrato.depth = double(v.depth) * std::max(0.0, 1 + double(walk[4] * c.life.depth));
     vibrato.grows = double(c.life.grows);
     vibrato.grown = double(c.life.grown);
+}
+
+// open_up of life.py: it smooths over 16 frames each way, and here it is 8
+void Life::opens(const float* env, bool shut, Frame& f) {
+    static const std::array<double, BINS> OCTAVE = [] { // where each level is
+        std::array<double, BINS> x {};
+        for (int i = 0; i < BINS; ++i) x[size_t(i)] = s88m::log2(levelHz(i));
+        return x;
+    }();
+    static const double LOW = s88m::log2(150.0), HIGH = s88m::log2(1000.0), REACH = s88m::log2(2.5);
+    float most = -1000;
+    int from = 0, to = 0;
+    for (int i = 0; i < BINS && OCTAVE[size_t(i)] < HIGH; ++i) if (OCTAVE[size_t(i)] > LOW) { if (to == 0) from = i; to = i + 1; most = std::max(most, env[i]); }
+    double sum = 0, all = 0;
+    for (int i = from; i < to; ++i) {
+        const double w = s88m::pow(10.0, double(env[i] - most) / 5);
+        sum += w * OCTAVE[size_t(i)];
+        all += w;
+    }
+    const float first = float(sum / all);
+    if (!opened) { firsts.fill(first); closed.fill(shut ? 1.f : 0.f); opened = true; }
+    std::copy(firsts.begin() + 1, firsts.end(), firsts.begin());
+    std::copy(closed.begin() + 1, closed.end(), closed.begin());
+    firsts.back() = first;
+    closed.back() = shut ? 1.f : 0.f;
+    const auto smooth = [](const std::array<float, WIDE>& x, double sigma) {
+        double y = 0, n = 0;
+        for (int i = 0; i < WIDE; ++i) { const double w = s88m::exp(-0.5 * (i - SOON) * (i - SOON) / (sigma * sigma)); y += w * double(x[size_t(i)]); n += w; }
+        return y / n;
+    };
+    const double pitch = s88m::log2(double(f.hz)), lift = std::max(0.0, std::min(1.2, pitch - smooth(firsts, 4)));
+    if (lift > 0) {
+        float was[BINS];
+        std::copy(std::begin(f.env), std::end(f.env), was);
+        for (int i = 0; i < BINS; ++i) {
+            const double far = (OCTAVE[size_t(i)] - pitch) / REACH, by = lift * std::max(0.0, std::min(1.0, 1 - far));
+            if (by <= 0) break;
+            const double at = std::max(0.0, std::min(BINS - 1.001, binOf(s88m::pow(2.0, OCTAVE[size_t(i)] - by))));
+            const int k = int(at);
+            f.env[i] = was[k] + float(at - k) * (was[k + 1] - was[k]);
+        }
+    }
+    // a closed mouth cannot open: a hum stays a little under the vowels as those grow
+    const float under = float(4 * smooth(closed, 3) * std::max(0.0, std::min(1.3, pitch - s88m::log2(260.0))));
+    for (int i = 0; i < BINS; ++i) f.env[i] -= under;
 }
 
 void Life::breathe(const Card& c, const Planner& plan, int near, int frame, bool rested, Frame& f) {

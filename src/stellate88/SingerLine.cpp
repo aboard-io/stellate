@@ -344,6 +344,13 @@ Frame Line::frameAt(const Card& c, const Manners& m, int j) {
             f.voiced = turn.at(j - a) ? 1.f : 0.f;
         }
     }
+    // the same, a little later: a mouth opens on its way to a note
+    const int soon = std::min(j + Life::SOON, net.done() - 1);
+    const Phone& then = score.plan.phone(score.plan.placeOf((soon + 0.5) * HOP, near));
+    Frame later;
+    later.hz = 440 * s88m::exp2(float((score.plan.pitchAt(soon * HOP) + double(m.bend) - 69) / 12));
+    dress(c, net.frame(soon), m, later);
+    life.opens(later.env, isNasal(then.sound), f);
     life.breathe(c, score.plan, near, j, nKeys == 0 && j > seam + 100 && (near > 0 || lines > 1), f);
     for (int i = 0; i < BANDS; ++i) f.noise[i] += m.breath * f.voiced;
     level += (p.level - level) * (level <= 0 ? 1.f : 0.3f);

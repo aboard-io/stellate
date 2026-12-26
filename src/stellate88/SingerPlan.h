@@ -58,7 +58,8 @@ struct Vibrato { float rate = 5.5f, depth = 0, delay = 0.3f; };  // Hz, cents ea
 // What the plan reads from the card: the consonants' lengths and the bursts' places
 struct Habits {
     struct Length { double full = 0.08, least = 0.04; };
-    Length length[SOUNDS][2];               // by Part: ONSET, CODA
+    static constexpr int LAST = 2;
+    Length length[SOUNDS][3];               // by Part: ONSET, CODA, and LAST: a coda's last before a rest, drawn out
     struct Burst { float late = 0, often = -1; };  // s before the stop's end; how often; under 0: not known
     // [stop][onset, coda][vowel, rest, near, shut, other][stress: 0, 1, either][after an S]
     static constexpr int PLACES = 5;

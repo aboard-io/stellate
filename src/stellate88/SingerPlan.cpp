@@ -95,7 +95,11 @@ void Planner::fit(const Run& r, double room, double* out) {
 void Planner::between(const Syllable& a, const Syllable* b, Run& coda, Run& onset) const {
     // one closing of the mouth serves both: "that time", "bus stop"
     const bool shared = b && a.nCoda && b->nOnset && a.coda[size_t(a.nCoda - 1)].sound == b->onset[0].sound;
-    for (int i = 0; i < a.nCoda - (shared ? 1 : 0); ++i) add(coda, a.coda[size_t(i)], CODA);
+    for (int i = 0; i < a.nCoda - (shared ? 1 : 0); ++i) {
+        const Habits::Length* l = habits->length[a.coda[size_t(i)].sound];
+        const bool ends = b == nullptr && i == a.nCoda - 1;
+        add(coda, a.coda[size_t(i)], CODA, ends ? std::max(1.0, double(l[Habits::LAST].full) / double(l[1].full)) : 1);
+    }
     if (b == nullptr) return;
     for (int i = 0; i < b->nOnset; ++i) add(onset, b->onset[size_t(i)], ONSET, shared && i == 0 ? 1.3 : 1);
     if (a.nCoda == 0 && b->nOnset == 0 && a.core[size_t(a.nCore - 1)].sound == b->core[0].sound) {

@@ -51,7 +51,7 @@ bool Card::load(const uint8_t* data, size_t size) {
     Reader r { data + 8, data + size };
     uint16_t shape[16] = {};
     r.take(shape, sizeof shape);
-    const uint16_t want[] = { 2, SOUNDS, NUMBERS, MOVES, MANNERS, WIDTH, BLOCKS, KERNEL, BINS, BANDS, CURVES, HIDDEN, Habits::PLACES };
+    const uint16_t want[] = { 3, SOUNDS, NUMBERS, MOVES, MANNERS, WIDTH, BLOCKS, KERNEL, BINS, BANDS, CURVES, HIDDEN, Habits::PLACES };
     if (!std::equal(std::begin(want), std::end(want), shape)) return false;
     uint16_t far[BLOCKS] = {};
     r.take(far, sizeof far);
@@ -73,9 +73,9 @@ bool Card::load(const uint8_t* data, size_t size) {
     r.floats(pitchA, HIDDEN); r.floats(pitchAB, HIDDEN); r.floats(pitchB, 2 * CURVES * HIDDEN); r.floats(pitchBB, 2 * CURVES);
     r.take(manner, sizeof manner);
     r.floats(force, BINS + BANDS);
-    uint16_t lengths[SOUNDS][2][2] = {};
+    uint16_t lengths[SOUNDS][3][2] = {};
     r.take(lengths, sizeof lengths);
-    for (int s = 0; s < SOUNDS; ++s) for (int k = 0; k < 2; ++k)
+    for (int s = 0; s < SOUNDS; ++s) for (int k = 0; k < 3; ++k)
         habits.length[s][k] = { lengths[s][k][0] / 10000.0, lengths[s][k][1] / 10000.0 };
     static_assert(sizeof(Habits::Burst) == 8, "a burst is two floats, on the card too");
     r.take(habits.burst, sizeof habits.burst);

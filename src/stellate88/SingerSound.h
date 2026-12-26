@@ -26,6 +26,7 @@ struct Studio {
     std::vector<int16_t> grain[BANDS];      // each band's noise, coming round again after its own time
     float loud[BANDS];                      // from a grain's whole numbers to a power of one
 };
+double binOf(double hz);                    // and the other way
 double levelHz(int bin);                    // the frequency of an envelope's level
 double edgeHz(int band);                    // and the lower edge of a band (band BANDS: the top one's upper edge)
 

@@ -85,9 +85,9 @@ def bursts(told):
 
 def lengths():
     known = json.loads((HERE.parent / 'plan/lengths.json').read_text())
-    out = np.zeros((len(ALL), 2, 2), '<u2')
+    out = np.zeros((len(ALL), 3, 2), '<u2')
     for i, ph in enumerate(ALL):
-        for j, part in enumerate(('onset', 'coda')):
+        for j, part in enumerate(('onset', 'coda', 'last')):
             if ph in known:
                 out[i, j] = [round(known[ph][part][k] * 10000) for k in ('full', 'least')]
     return out.tobytes()
@@ -135,7 +135,7 @@ def living(singer):
 def write(singer, gain):
     net = singer.net
     curve = force(singer)
-    out = b'S88SING1' + struct.pack('<16H', 2, len(ALL), NUMBERS, MOVES, MANNERS, WIDTH, len(REACH), KERNEL,
+    out = b'S88SING1' + struct.pack('<16H', 3, len(ALL), NUMBERS, MOVES, MANNERS, WIDTH, len(REACH), KERNEL,
                                     BINS, BANDS, CURVES, HIDDEN, len(KINDS), 0, 0, 0)
     out += struct.pack(f'<{len(REACH)}H', *REACH)
     out += struct.pack('<8f', singer.much, singer.slow, gain, LOWEST, HIGHEST, MOST, 0, 0)
