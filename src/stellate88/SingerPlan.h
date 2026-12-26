@@ -36,12 +36,17 @@ const char* nameOf(int sound);
 struct Said { uint8_t sound = PAU, stress = 0, part = NONE; bool slow = false; }; // slow: a doubled or a long sound
 
 // A syllable (or a whole word on one note): its sounds, and when it is sung. `end` may be NEVER.
+// The singers of a group. The first sings the tune; each of the others is so many semitones from it (0: the same note)
+constexpr int CHORUS = 8;
+using Under = std::array<float, CHORUS>;
+
 struct Syllable {
     static constexpr int MOST = 24;
     std::array<Said, MOST> onset, core, coda;
     int nOnset = 0, nCore = 0, nCoda = 0;
     double start = 0, end = 0;
     float midi = 60, level = 1;
+    Under under {};                         // a group's other notes
     int note = 0;                           // whose it is: the sound of the track that sings it
     double lead = -1;                       // s: how long its first consonants take. Under 0: as long as they do
     Reading read;                           // how she phrases it
@@ -135,7 +140,7 @@ public:
     // ---- by hand
     void cut(double t);                     // nothing planned after t is sung
     void pressed(Syllable s, double t);     // a key: the consonants from t on, then the vowel, open
-    void moved(float midi, double t);       // the vowel goes on at another pitch
+    void moved(float midi, double t, const Under& chord = {}); // the vowel goes on at another pitch
     void released(double t, bool closes);   // closes: with the word's last consonants
 
     bool singing() const { return active; } // a syllable whose end is not settled
@@ -149,9 +154,9 @@ public:
     const Phone& phone(int i) const { return phones[size_t(i & (KEPT - 1))]; }
     Phone around(int i) const;              // any place: before the start and past the end too
     int placeOf(double t, int from) const;  // the phone t is in, looking from phone `from` on
-    // `alive`: the vibrato as it is now, in place of a machine's
-    double pitchAt(double t, const Swing* alive = nullptr);
-    //             // (MIDI. t may not go back by more than the last few seconds)
+    // `alive`: the vibrato as it is now, in place of a machine's. who: which singer of a group, and `leans`, how much of the
+    // phrasing's own slides that one makes. (MIDI. t may not go back by more than the last few seconds)
+    double pitchAt(double t, const Swing* alive = nullptr, int who = 0, double leans = 1);
 
     // ---- what phrasing adds, at any moment. Nothing where nothing is phrased
     bool phrased(double t) const { return t >= phrasedFrom; }
@@ -163,7 +168,7 @@ public:
     double changed = NEVER;                 // what was planned is no longer so, from here on
 
 private:
-    struct Move { double start, end; float by; };
+    struct Move { double start, end; float by; Under under; };
     struct Wave {
         double start, end; Vibrato v; int line;
         bool hers = false, longOne = false;  // the phrasing's own, and what it is
@@ -202,6 +207,7 @@ private:
     void open(const Syllable& after);
     void mark(double when, float midi, char how);
     void go(double start, double end, float midi);
+    void arrived(const Move& m);
     void wave(double start, double end);
     void trimWaves(double end);
     void work(int i);                       // phone i's burst, once the one after it is known
@@ -240,6 +246,8 @@ private:
     std::array<Wave, WAVES> waves;
     int nMoves = 0, nWaves = 0;
     double base = 60, free = 0, latest = 60;
+    Under chord {}, baseUnder {}, sungUnder {}; // a group's: what the next note asks for, where they were, where they go
+    bool stays(float midi) const { return double(midi) == latest && chord == sungUnder; }
     bool started = false;
 };
 

@@ -33,6 +33,7 @@ void Life::reset(uint32_t s) {
     level = airy = 0;
     begins = 0;
     vibrato = Swing();
+    calmer = 0;
     opened = false;
     for (int w = 0; w < STRAYS; ++w) walk[size_t(w)] = chanceOf(seed, uint32_t(w), 6);
     flick.fill(0);
@@ -46,8 +47,8 @@ void Life::next(const Card& c, int frame, const Vibrato& v) {
     vibrato.turns += HOP * double(v.rate) * (1 + double(walk[3] * c.life.rate));
     vibrato.turns -= std::floor(vibrato.turns);
     vibrato.strays += HOP * double(walk[3] * c.life.rate);
-    vibrato.wider = double(walk[4] * c.life.depth);
-    vibrato.depth = double(v.depth) * std::max(0.0, 1 + double(walk[4] * c.life.depth));
+    vibrato.wider = double(walk[4] * c.life.depth) - calmer;
+    vibrato.depth = double(v.depth) * std::max(0.0, 1 + double(walk[4] * c.life.depth) - calmer);
     vibrato.grows = double(c.life.grows);
     vibrato.grown = double(c.life.grown);
 }

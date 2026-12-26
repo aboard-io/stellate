@@ -244,7 +244,7 @@ static bool functionWord(const std::string& w0) {
 }
 
 static void choirSetup(ChoirSetup& cs, const Op& o, const Patch& P, int note, const Song& song, float vel, bool phrase, float lenMs) {
-    cs.singers = o.choir;
+    cs.singers = std::min(o.choir, Choir::maxSingers);
     cs.harmony = o.harmony;
     cs.voiceType = o.voiceType;
     cs.voice = &voiceOf(o);
@@ -265,7 +265,7 @@ static void choirSetup(ChoirSetup& cs, const Op& o, const Patch& P, int note, co
     cs.phrase = phrase;
     cs.style = o.vstyle;
     cs.lenMs = lenMs;
-    for (int i = 0; i < 4; ++i) cs.engines[i] = std::min(int(SE_SUNG), o.seng[i] >= 0 ? o.seng[i] : o.engine); // (THE SINGER sings alone: a choir's voices are SUNG's)
+    for (int i = 0; i < 4; ++i) cs.engines[i] = std::min(int(SE_SUNG), o.seng[i] >= 0 ? o.seng[i] : o.engine); // (where THE SINGER cannot, SUNG does)
 }
 
 // The syllable a note sings (noteOn put it in the track's runtime): its own, or a choir part's from the track whose words

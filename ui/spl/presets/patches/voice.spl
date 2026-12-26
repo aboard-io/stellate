@@ -4,15 +4,32 @@
 use "presets"
 let presets = []
 
+# THE SINGERS (docs/SINGER.md): one man and one woman, each learned from a real voice, alone or as a group of up to eight. Every
+# one of a group is a little apart from the first in time, tune, breath and throat, and they share the notes of a chord.
+# HARMONY gives a single note a chord: 1 octaves, 2 fifths, 3 thirds, 4 open. The line is brought to them by octaves
+def singers(who, many, more)
+  let his = who == "man"
+  let op = {type: "VOICE", engine: 6, vel: 50, env: {a: 1, d: 0, s: 100, r: 50}, voiceType: 2, cons: 50, breath: 50, effort: 50,
+    singRing: 100, vibDelay: 500, choir: many}
+  if his
+    op.voiceType = 1
+    op.singRing = 0
+  end
+  if who == "both"
+    op.mixed = 1
+  end
+  return fill(op, more)
+end
+
 # ---- solo voice
 
 push(presets, patch({
-  name: "Lead singer, sung", cat: "Voice", group: "Solo voice", tags: ["lyrics", "legato"],
-  about: "One singer with strong vibrato; type the words.",
+  name: "Lead singer, sung", cat: "Voice", group: "Solo voice", home: 48, tags: ["lyrics", "legato"],
+  about: "One man, who sings the words you type; a genre whose singer is a woman gives the part to her.",
   patch: {
-    filter: 0, width: 70, speech: {vib: 80},
-    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 20, d: 600, s: 90, r: 250}, cons: 80, breath: 50, style: 1}], # (STYLE POP: the lead of a new song)
-    mod: [{src: 5, dst: "OP A BREATH", amt: -20}, {src: 7, dst: "SPEECH VIB", amt: 50}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("man", 1, {})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "listen to the river in the night",
 }))
@@ -20,11 +37,11 @@ push(presets, patch({
 # (THE SINGER, docs/SINGER.md: one man here, and one woman, who is the alto and the soprano below. The voice type says which, and
 # the line is brought to them by whole octaves: G2 to E4 for him, G3 to E5 for her)
 push(presets, patch({
-  name: "Man, sung", cat: "Voice", group: "Solo voice", home: 52, tags: ["lyrics", "legato"],
+  name: "Man, sung", cat: "Voice", group: "Solo voice", home: 48, tags: ["lyrics", "legato"],
   about: "One man, learned from a real voice; type the words.",
   patch: {
-    filter: 0, cut: 127, speech: {vib: 0},
-    ops: [{type: "VOICE", engine: 6, vel: 50, env: {a: 1, d: 0, s: 100, r: 50}, voiceType: 1, cons: 50, breath: 50, effort: 50, singRing: 0, vibDelay: 500}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("man", 1, {})],
     mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "listen to the river in the night",
@@ -34,8 +51,8 @@ push(presets, patch({
   name: "Alto, sung", cat: "Voice", group: "Solo voice", home: 60, tags: ["lyrics", "legato"],
   about: "A woman, learned from a real voice, in her low notes; type the words.",
   patch: {
-    filter: 0, cut: 127, speech: {vib: 0},
-    ops: [{type: "VOICE", engine: 6, vel: 50, env: {a: 1, d: 0, s: 100, r: 50}, voiceType: 2, cons: 50, breath: 50, effort: 50, singRing: 0, vibDelay: 500}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("woman", 1, {})],
     mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "listen to the river in the night",
@@ -45,8 +62,8 @@ push(presets, patch({
   name: "Soprano, sung", cat: "Voice", group: "Solo voice", home: 67, tags: ["lyrics", "legato"],
   about: "The same woman in her high notes; type the words.",
   patch: {
-    filter: 0, cut: 127, speech: {vib: 0},
-    ops: [{type: "VOICE", engine: 6, vel: 50, env: {a: 1, d: 0, s: 100, r: 50}, voiceType: 3, cons: 50, breath: 50, effort: 50, singRing: 0, vibDelay: 500}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("woman", 1, {voiceType: 3})],
     mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "ave maria",
@@ -191,61 +208,45 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Tenor duet, sung", cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
-  about: "Two tenors, the second in harmony; type the words.",
+  name: "Tenor duet, sung", cat: "Voice", group: "Choir", home: 48, tags: ["lyrics", "harmony"],
+  about: "Two men, the second in harmony; type the words.",
   patch: {
-    cut: 86, width: 70,
-    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 80, d: 800, s: 90, r: 600}, choir: 2, harmony: 1, cons: 80, breath: 50}],
-    mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("man", 2, {harmony: 3})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "ah ah ah ah",
 }))
 
 push(presets, patch({
-  name: "Alto trio, sung", cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
-  about: "Three altos in harmony; type the words.",
+  name: "Alto trio, sung", cat: "Voice", group: "Choir", home: 60, tags: ["lyrics", "harmony"],
+  about: "Three women in harmony; type the words.",
   patch: {
-    cut: 86, width: 70,
-    ops: [
-      {
-        type: "VOICE", engine: 5, vel: 40, env: {a: 100, d: 900, s: 90, r: 700}, choir: 3, harmony: 3, voiceType: 2, cons: 80,
-        breath: 50,
-      },
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("woman", 3, {harmony: 3})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "glory glory hallelujah",
 }))
 
 push(presets, patch({
-  name: "Soprano quartet, sung", cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
-  about: "Four sopranos in harmony over a recorded choir; type the words.",
+  name: "Soprano quartet, sung", cat: "Voice", group: "Choir", home: 64, tags: ["lyrics", "harmony"],
+  about: "Four women in harmony; type the words.",
   patch: {
-    cut: 86, width: 70,
-    ops: [
-      {
-        type: "VOICE", engine: 5, vel: 40, env: {a: 120, d: 1000, s: 90, r: 900}, choir: 4, harmony: 3, voiceType: 3, cons: 80,
-        breath: 50,
-      },
-      {type: "SAMPLE", level: 35, sample: "CHOIR AAH", vel: 40, env: {a: 300, d: 2000, s: 85, r: 900}},
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("woman", 4, {harmony: 3, voiceType: 3})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "ah men ah men",
 }))
 
 push(presets, patch({
-  name: "Fifths choir, sung", cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
-  about: "A choir that adds a fifth to every note; type the words.",
+  name: "Fifths choir, sung", cat: "Voice", group: "Choir", home: 48, tags: ["lyrics", "harmony"],
+  about: "Six men who add a fifth over every note and a fourth under it; type the words.",
   patch: {
-    cut: 86, width: 70,
-    ops: [
-      {
-        type: "VOICE", engine: 5, vel: 40, env: {a: 150, d: 1000, s: 90, r: 900}, choir: 4, harmony: 2, voiceType: 0, cons: 80,
-        breath: 50,
-      },
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("man", 6, {harmony: 2})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "kyrie eleison",
 }))
@@ -270,33 +271,56 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Wide choir, sung", cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
-  about: "A choir in open harmony, spread across the room.",
+  name: "Wide choir, sung", cat: "Voice", group: "Choir", home: 55, tags: ["lyrics", "harmony"],
+  about: "Eight men and women in open harmony, spread across the room.",
   patch: {
-    cut: 86, width: 100,
-    ops: [
-      {
-        type: "VOICE", engine: 5, vel: 40, env: {a: 200, d: 1000, s: 90, r: 1200}, choir: 4, harmony: 4, voiceType: 2, cons: 80,
-        breath: 50,
-      },
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
+    filter: 0, cut: 127, width: 100, speech: {vib: 0},
+    ops: [singers("both", 8, {harmony: 4, spread: 50})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "ooh ooh ooh ooh",
 }))
 
 push(presets, patch({
-  name: "Bass choir, sung", cat: "Voice", group: "Choir", tags: ["lyrics"],
-  about: "Three bass singers together; type the words.",
+  name: "Chorus of men, sung", cat: "Voice", group: "Choir", home: 48, tags: ["lyrics"],
+  about: "Six men on one tune, as a crew sings; from two notes on they share the chord.",
   patch: {
-    cut: 90, width: 70,
-    ops: [
-      {
-        type: "VOICE", engine: 5, vel: 40, env: {a: 40, d: 800, s: 90, r: 400}, choir: 3, harmony: 1, voiceType: 0, cons: 80,
-        breath: 50,
-      },
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 24}, {src: 7, dst: "SPEECH VIB", amt: 40}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("man", 6, {})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
+  },
+  lyric: "heave away haul away",
+}))
+
+push(presets, patch({
+  name: "Chorus of women, sung", cat: "Voice", group: "Choir", home: 62, tags: ["lyrics"],
+  about: "Six women on one tune; from two notes on they share the chord.",
+  patch: {
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("woman", 6, {})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
+  },
+  lyric: "la la la la",
+}))
+
+push(presets, patch({
+  name: "Chorus, sung", cat: "Voice", group: "Choir", home: 60, tags: ["lyrics"],
+  about: "Eight men and women on one tune, the men an octave under; from two notes on they share the chord.",
+  patch: {
+    filter: 0, cut: 127, width: 80, speech: {vib: 0},
+    ops: [singers("both", 8, {spread: 40})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
+  },
+  lyric: "hallelujah hallelujah",
+}))
+
+push(presets, patch({
+  name: "Bass choir, sung", cat: "Voice", group: "Choir", home: 43, tags: ["lyrics"],
+  about: "Four men, low and together; type the words.",
+  patch: {
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("man", 4, {voiceType: 0})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "dum dum dum doo",
 }))
@@ -357,19 +381,14 @@ push(presets, patch({
 # ---- chant
 
 push(presets, patch({
-  name: "Low chant, sung", cat: "Voice", group: "Chant", tags: ["lyrics", "drone"],
-  about: "Low men's voices, slow in and slow out, for one held line.",
+  name: "Low chant, sung", cat: "Voice", group: "Chant", home: 43, tags: ["lyrics", "drone"],
+  about: "Five men on one low held line.",
   patch: {
-    cut: 92, width: 70, speech: {rate: 80, size: 110, vib: 10, glide: 60},
-    ops: [
-      {
-        type: "VOICE", engine: 5, vel: 40, env: {a: 250, d: 2000, s: 90, r: 1500}, choir: 4, voiceType: 0, vowel: -20, cons: 80,
-        breath: 50,
-      },
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "SPEECH VIB", amt: 30}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("man", 5, {voiceType: 0, blend: 70})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
-  lyric: "ah men ah men", note: "the ison: low voices holding the final",
+  lyric: "ah men ah men",
 }))
 
 push(presets, patch({
@@ -378,10 +397,7 @@ push(presets, patch({
   patch: {
     cut: 92, width: 70,
     ops: [
-      {
-        type: "VOICE", engine: 5, vel: 40, env: {a: 400, d: 2000, s: 90, r: 2000}, choir: 4, harmony: 2, vowel: 30, cons: 80,
-        breath: 50,
-      },
+      singers("man", 4, {voiceType: 0, blend: 70}),
       {type: "SAMPLE", level: 30, sample: "CHURCH ORGAN", vel: 40, env: {a: 600, d: 2000, s: 85, r: 2000}},
     ],
     mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "SPEECH VIB", amt: 30}],
@@ -390,40 +406,34 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Schola, sung", cat: "Voice", group: "Chant", tags: ["lyrics"],
-  about: "Tenors and basses in unison, as in plainchant.",
+  name: "Schola, sung", cat: "Voice", group: "Chant", home: 48, tags: ["lyrics"],
+  about: "Six men in unison, as in plainchant.",
   patch: {
-    cut: 92, width: 80, speech: {rate: 85, size: 105, vib: 15, glide: 50},
-    ops: [
-      {type: "VOICE", engine: 5, vel: 40, env: {a: 70, d: 1000, s: 90, r: 600}, choir: 3, cons: 80, breath: 50},
-      {
-        type: "VOICE", engine: 5, level: 70, vel: 40, env: {a: 90, d: 1000, s: 90, r: 600}, choir: 2, voiceType: 0, cons: 80,
-        breath: 50,
-      },
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "SPEECH VIB", amt: 35}],
+    filter: 0, cut: 127, width: 80, speech: {vib: 0},
+    ops: [singers("man", 6, {blend: 70})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
-  lyric: "kyrie eleison", note: "the schola: tenors and basses in unison",
+  lyric: "kyrie eleison",
 }))
 
 push(presets, patch({
-  name: "Organum pair, sung", cat: "Voice", group: "Chant", tags: ["lyrics"],
-  about: "Two basses for the slow second line of organum.",
+  name: "Organum pair, sung", cat: "Voice", group: "Chant", home: 48, tags: ["lyrics"],
+  about: "Two men for the slow second line of organum.",
   patch: {
-    cut: 92, width: 70, speech: {rate: 85, size: 110, vib: 12, glide: 50},
-    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 70, d: 1000, s: 90, r: 600}, choir: 2, voiceType: 0, cons: 80, breath: 50}],
-    mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "SPEECH VIB", amt: 35}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("man", 2, {voiceType: 0, blend: 70})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
-  lyric: "kyrie eleison", note: "the vox organalis: the parallel voice below",
+  lyric: "kyrie eleison",
 }))
 
 push(presets, patch({
-  name: "Cantor, sung", cat: "Voice", group: "Chant", tags: ["lyrics", "legato"],
-  about: "One man's voice, free and close, before the others answer.",
+  name: "Cantor, sung", cat: "Voice", group: "Chant", home: 48, tags: ["lyrics", "legato"],
+  about: "One man, free and close, before the others answer.",
   patch: {
-    cut: 88, width: 70, speech: {rate: 85, vib: 20, glide: 50},
-    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 50, d: 1000, s: 90, r: 600}, cons: 80, breath: 50}],
-    mod: [{src: 5, dst: "CUTOFF", amt: 26}, {src: 7, dst: "SPEECH VIB", amt: 40}],
+    filter: 0, cut: 127, width: 70, speech: {vib: 0},
+    ops: [singers("man", 1, {})],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "kyrie eleison christe eleison kyrie eleison agnus dei",
 }))

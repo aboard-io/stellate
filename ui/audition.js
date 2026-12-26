@@ -39,7 +39,7 @@ function player() {
     wake(e.context);
     const go = p.on === id; if (!go) { fade(0); p.on = id; }
     if (!p.full && sampled(song)) { p.full = true; await e.samples(); if (mine !== p.turn) return false; }
-    if (!p.sent.has('singer-man') && song.tracks.some(t => root.S88.singerOn(t) === 'man')) { p.sent.add('singer-man'); await e.singerMan(); if (mine !== p.turn) return false; }
+    if (!p.sent.has('singer-man') && song.tracks.some(t => root.S88.hasMan(t))) { p.sent.add('singer-man'); await e.singerMan(); if (mine !== p.turn) return false; }
     for (const [name, bit] of Object.entries(root.S88.CARD_BITS)) if ((song.machine || {})[bit] && !p.sent.has(name)) { await e.card(name); p.sent.add(name); if (mine !== p.turn) return false; }
     if (!go) {
       await pause(60);

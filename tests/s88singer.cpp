@@ -432,25 +432,27 @@ struct Seconds : Clock {
     explicit Seconds(double r) : rate(r) {}
     double at(double place) const override { return std::floor(place * rate + 0.5); }
 };
-std::vector<float> asInASong(const std::string& name, double rate, int block, double before = 1, Manners m = Manners()) {
+std::vector<float> asInASong(const std::string& name, double rate, int block, double before = 1, Manners m = Manners(), std::vector<float>* right = nullptr, const Under& chord = {}) {
     static Line line;
     line.reset();
     const Studio s(rate);
     const Notes n = notesOf(name);
-    std::vector<float> out(size_t((n.end.back() + before + 1) * rate));
+    std::vector<float> out(size_t((n.end.back() + before + 1) * rate)), other(out.size());
     size_t given = 0;
     for (size_t at = 0; at < out.size(); at += size_t(block)) {
         while (given < n.start.size() && (n.start[given] + before) * rate < double(at + size_t(block)) + 1.7 * rate) {
             Line::Note note;
             note.place = note.step = n.start[given] + before; note.length = n.end[given] - n.start[given];
             note.midi = n.said[given].midi; note.kind = n.kind[given]; note.s = n.said[given];
+            note.s.under = chord;
             line.sung(note, Seconds(rate));
             ++given;
         }
-        line.add(*card(WOMAN), s, m, &out[at], int(std::min(size_t(block), out.size() - at)), at);
+        line.add(*card(WOMAN), s, m, &out[at], &other[at], int(std::min(size_t(block), out.size() - at)), at);
     }
     check(line.late() == 0, name + ": no frame was late");
     check(!line.busy(), name + ": she stops when it is over");
+    if (right) *right = other; else check(out == other, name + ": one singer is the same on both sides");
     return out;
 }
 void lines() {
@@ -474,7 +476,7 @@ void lines() {
     static Line line;
     line.reset();
     const Notes n = notesOf("clementine");
-    std::vector<float> out(48000 * 20);
+    std::vector<float> out(48000 * 20), other(out.size());
     double loudest = 0;
     for (size_t at = 0, i = 0; at < out.size(); at += 128) {
         const double t = double(at) / 48000, step = 0.21 + 0.13 * double(i % 5);
@@ -491,7 +493,7 @@ void lines() {
             off = i % 3 == 0 ? t + step * 0.6 : t + step + 0.02;
             ++i;
         }
-        line.add(*card(WOMAN), s, Manners(), &out[at], 128, at);
+        line.add(*card(WOMAN), s, Manners(), &out[at], &other[at], 128, at);
     }
     for (float x : out) loudest = std::max(loudest, double(std::fabs(x)));
     std::printf("by hand   %d frames late, %.3f rms, peak %.2f\n", line.late(), std::sqrt(power(out)), loudest);
@@ -513,17 +515,36 @@ void glides() {
     Line::Note note;
     note.place = note.step = 1; note.length = 8; note.midi = 64; note.s = notesOf("clementine").said[0];
     line.sung(note, clock);
-    float out[128];
+    float out[128], other[128];
     int least = 1000;
     for (size_t at = 0; at < 48000 * 6; at += 128) {
-        std::fill_n(out, 128, 0.f);
+        std::fill_n(out, 128, 0.f); std::fill_n(other, 128, 0.f);
         if (at > 48000 * 2 && at < 48000 * 4) clock.beat -= 3; // (a glide of two seconds, 5 % faster)
         line.heed(clock, double(at), 0);
-        line.add(*card(WOMAN), s, Manners(), out, 128, at);
+        line.add(*card(WOMAN), s, Manners(), out, other, 128, at);
         if (at > 48000 * 2) least = std::min(least, line.ready());
     }
     std::printf("a long note in a tempo that glides: at least %d frames ready\n", least);
     check(least > 40, "a glide throws nothing away that it does not change");
+}
+// A group: the same in blocks of any size, no copies of the first singer, and about as loud as one
+void groups() {
+    Manners m;
+    m.singers = 6; m.scatter = 0.4f; m.detune = 12; m.wide = 0.6f;
+    const float chord[] = { 64, 60, 57 };
+    const Under under = shared(chord, 3, 6);
+    check(under[0] == 0 && under[1] == 0 && under[2] == -4 && under[3] == -4 && under[4] == -7 && under[5] == -7, "six share three notes, two to each");
+    check(shared(chord, 3, 2)[1] == -4, "two take the top two");
+    std::vector<float> right, again;
+    const std::vector<float> one = asInASong("clementine", 48000, 128), all = asInASong("clementine", 48000, 128, 1, m, &right), odd = asInASong("clementine", 48000, 441, 1, m, &again);
+    check(all == odd && right == again, "a group: the same in blocks of any size");
+    double both = 0;
+    for (size_t i = 0; i < all.size(); ++i) both += double(all[i]) * double(one[i]);
+    const double alike = both / std::sqrt(power(all) * power(one)) / double(all.size());
+    std::printf("a group of six: %+.1f dB beside one, alike by %.2f\n", 10 * std::log10(power(all) / power(one)), alike);
+    check(std::fabs(10 * std::log10(power(all) / power(one))) < 2.5, "a group is about as loud as one");
+    check(alike < 0.75, "and the others are not copies of the first");
+    asInASong("fast", 48000, 128, 1, m, &right, under);
 }
 void wav(const std::string& path, const std::string& name, int rate) {
     // (from where the phrase's plan begins, so that tools/sing/tests can measure the one by the other)
@@ -564,7 +585,7 @@ int main(int argc, char** argv) {
             if (what.empty() || what == "sound") sounds(who);
         }
         if (what.empty() || what == "frames") under();
-        if (what.empty() || what == "line") lines(); glides();
+        if (what.empty() || what == "line") { lines(); glides(); groups(); }
         if (what == "cost") cost();
         if (what == "wav" && argc > 3) wav(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 48000);
     }

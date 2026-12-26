@@ -1236,8 +1236,10 @@ M.SINGER_DEFAULTS = { engine: 6, voiceType: 2, choir: 1, harmony: 0, breath: 50,
 M.singsLow = o => (M.VOICE_LEN[o.voiceType ?? 1] || 17.5) >= 16;
 /** a singer at rest: hers, or his, who has no RING @param {boolean} [his] @returns {Record<string, number>} */
 M.singerRest = his => ({ ...M.SINGER_DEFAULTS, ...(his ? { voiceType: 1, singRing: 0 } : {}) });
-/** the operator THE SINGER sings, of a patch's (Model.h, singerOf): not a choir's @returns {any} */
-M.singerOf = patch => (patch?.ops || []).find((/** @type {any} */ o) => o?.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine && (o.choir ?? 1) <= 1 && !((o.seng?.[0] ?? -1) >= 0));
+/** the operator THE SINGERs sing, of a patch's (Model.h, singerOf): one of them, or a group @returns {any} */
+M.singerOf = patch => (patch?.ops || []).find((/** @type {any} */ o) => o?.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine && !((o.seng?.[0] ?? -1) >= 0));
+/** is he in it, alone or in a group? (his card is brought when a song first has him) @returns {boolean} */
+M.hasMan = tr => [tr, ...(tr?.sounds || [])].some((/** @type {any} */ s) => { const o = M.singerOf(s?.patch); return !!o && (M.singsLow(o) || (!!o.mixed && o.choir > 1)); });
 /** who sings a track: 'woman', 'man' or '' */
 M.singerOn = tr => { const o = M.singerOf(tr?.patch) || (tr?.sounds || []).map((/** @type {any} */ s) => M.singerOf(s?.patch)).find(Boolean); return !o ? '' : M.singsLow(o) ? 'man' : 'woman'; };
 /** is a part his, by its voice type and its notes? A tenor's or a bass's is, unless most of it lies outside D2 to E4, where

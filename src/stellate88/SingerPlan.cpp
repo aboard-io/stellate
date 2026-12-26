@@ -202,6 +202,7 @@ void Planner::begin(const Syllable& s) {
 
 void Planner::push(const Syllable& given) {
     Syllable s = given;
+    chord = s.under;
     calm = s.read.on();
     if (count == 0 && !active) {
         Run onset;
@@ -306,12 +307,13 @@ void Planner::open(const Syllable& s) {
 
 void Planner::carry(double start, double end, float midi, const Syllable* more) {
     line.end = end;
+    if (more) chord = more->under;
     if (more) for (int i = 0; i < more->nCoda && line.nCoda < Syllable::MOST; ++i) line.coda[size_t(line.nCoda++)] = more->coda[size_t(i)];
     if (line.read.on()) {
         start += slip;
         const Reading r = more && more->read.on() ? more->read : line.read;
         if (nWaves > 0) waves[size_t(nWaves - 1)].end = start;
-        if (midi != latest) {
+        if (!stays(midi)) {
             Chance c = chanceFor(r.song, K_WAY, r.note);
             const double lasts = quicker(wayTakes(styleOf(r.style), midi - latest, c, r.strength), latest, midi, habits->steps);
             go(start - lasts / 2, start + lasts / 2, midi);
@@ -497,7 +499,7 @@ void Planner::enter(Syllable& s, const Run& r, const double* longs, int from, in
 }
 // The way to its note. Singers are on it before its vowel: the way is made in the consonants
 void Planner::bend(const Syllable& s, bool joined, double first) {
-    if (s.midi == latest) return;
+    if (stays(s.midi)) return;
     if (!joined) { go((stops + first) / 2, (stops + first) / 2, s.midi); return; }
     static const double EARLY[] = { 0.0, 0.005, 0.03, 0.06, 0.08 };
     const double strength = double(s.read.strength), hidden = s.start - coreEnds;
@@ -668,7 +670,11 @@ void Planner::cut(double t) {
     begun = 0;
     changed = std::min(changed, t - 0.02);
     // nor does the pitch go where it was going to
-    while (nMoves > 0 && moves[size_t(nMoves - 1)].start >= t) latest -= moves[size_t(--nMoves)].by;
+    while (nMoves > 0 && moves[size_t(nMoves - 1)].start >= t) {
+        const Move& m = moves[size_t(--nMoves)];
+        latest -= m.by;
+        for (size_t i = 0; i < CHORUS; ++i) sungUnder[i] -= m.under[i];
+    }
     free = nMoves > 0 ? moves[size_t(nMoves - 1)].end : 0;
     while (nWaves > 0 && waves[size_t(nWaves - 1)].start >= t) --nWaves;
     if (nWaves > 0) waves[size_t(nWaves - 1)].end = std::min(waves[size_t(nWaves - 1)].end, t + 0.11);
@@ -695,6 +701,7 @@ void Planner::released(double t, bool closes) {
 }
 void Planner::pressed(Syllable s, double t) {
     Run coda, onset;
+    chord = s.under;
     if (active && line.start > t) active = false;
     if (active) {
         provide(t);
@@ -718,8 +725,9 @@ void Planner::pressed(Syllable s, double t) {
     begin(s);
     provide(NEVER);
 }
-void Planner::moved(float midi, double t) {
+void Planner::moved(float midi, double t, const Under& under) {
     line.midi = midi;
+    chord = under;
     mark(t + takes(latest, midi) / 2, midi, 'm');
     trimWaves(t + 0.11);
     wave(t, NEVER);
@@ -728,17 +736,25 @@ void Planner::moved(float midi, double t) {
 // ====================================================================== the pitch
 // how: 'b' there by `when`, 'm' half way there at `when`, 'a' at once
 void Planner::mark(double when, float midi, char how) {
-    if (!started) { base = latest = midi; started = true; return; }
-    if (midi == latest) return;
+    if (!started) { base = latest = midi; baseUnder = sungUnder = chord; started = true; return; }
+    if (stays(midi)) return;
     const double lasts = how == 'a' ? 0 : takes(latest, midi), end = how == 'm' ? when + lasts / 2 : when;
     go(end - lasts, end, midi);
 }
 void Planner::go(double start, double end, float midi) {
     start = std::max(start, free);
-    if (nMoves == MOVES) { base += moves[0].by; std::copy(moves.begin() + 1, moves.end(), moves.begin()); --nMoves; }
-    moves[size_t(nMoves++)] = { start, end, float(midi - latest) };
+    if (nMoves == MOVES) { arrived(moves[0]); std::copy(moves.begin() + 1, moves.end(), moves.begin()); --nMoves; }
+    Move& m = moves[size_t(nMoves++)];
+    m = { start, end, float(midi - latest), {} };
+    for (size_t i = 0; i < CHORUS; ++i) m.under[i] = chord[i] - sungUnder[i];
     free = end;
     latest = midi;
+    sungUnder = chord;
+}
+// A move that is long over becomes the pitch it moved to
+void Planner::arrived(const Move& m) {
+    base += m.by;
+    for (size_t i = 0; i < CHORUS; ++i) baseUnder[i] += m.under[i];
 }
 void Planner::wave(double start, double end) {
     if (nWaves == WAVES) { std::copy(waves.begin() + 1, waves.end(), waves.begin()); --nWaves; }
@@ -747,18 +763,18 @@ void Planner::wave(double start, double end) {
 void Planner::trimWaves(double end) {
     for (int i = 0; i < nWaves; ++i) if (waves[size_t(i)].line == lineNo) waves[size_t(i)].end = std::min(waves[size_t(i)].end, end);
 }
-double Planner::pitchAt(double t, const Swing* alive) {
-    int done = 0; // (moves long over become the pitch they moved to)
-    while (done < nMoves && moves[size_t(done)].end < t - 4) base += moves[size_t(done++)].by;
+double Planner::pitchAt(double t, const Swing* alive, int who, double leans) {
+    int done = 0;
+    while (done < nMoves && moves[size_t(done)].end < t - 4) arrived(moves[size_t(done++)]);
     if (done) { std::copy(moves.begin() + done, moves.begin() + nMoves, moves.begin()); nMoves -= done; }
     done = 0;
     while (done < nWaves && waves[size_t(done)].end < t - 4) ++done;
     if (done) { std::copy(waves.begin() + done, waves.begin() + nWaves, waves.begin()); nWaves -= done; }
-    double pitch = base + leanAt(t);
+    double pitch = base + double(baseUnder[size_t(who)]) + leans * leanAt(t);
     for (int i = 0; i < nMoves; ++i) {
         const Move& m = moves[size_t(i)];
         const double w = t >= m.end - 1e-6 ? 1 : clip((t - m.start) / std::max(m.end - m.start, 1e-9));
-        pitch += m.by * (1 - s88m::cos(PI * w)) / 2;
+        pitch += (double(m.by) + double(m.under[size_t(who)])) * (1 - s88m::cos(PI * w)) / 2;
     }
     for (int i = 0; i < nWaves; ++i) {
         const Wave& w = waves[size_t(i)];

@@ -180,6 +180,7 @@ interface S88Model {
   singerOf(patch: any): any;
   /** who sings a track */
   singerOn(tr: any): '' | 'man' | 'woman';
+  hasMan(tr: any): boolean;
   /** is a part his, by its voice type and its notes? */
   isHis(voiceType: number | undefined, notes: number[]): boolean;
   clamp(v: number, a: number, b: number): number;
