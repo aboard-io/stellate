@@ -272,7 +272,7 @@ function createApp(at, o, more = {}) {
       try { joins = q.joins?.(engine.context(p.name)) || []; } catch (e) { blame('overlay.throws', `${p.name} overlays.${n}`, e); }
       const bad = marks.find(m => !m.on || !m.say);
       if (bad) engine.blame(faultOf('overlay.say', `${p.name} overlays.${n}`, bad.on ? 'a mark that says nothing' : 'a mark on nothing', 'on and say', `{ on: thing.id, say: 'waits for Ada' }`));
-      return { whose: p.name, marks: marks.filter(m => m.on && m.say), roll: q.roll, joins, live: q.live };
+      return { whose: p.name, marks: marks.filter(m => m.on && m.say), roll: q.roll, joins, live: q.live, ruler: q.ruler };
     }));
     marked = { of, said };
     return said;

@@ -545,7 +545,6 @@ districts-add-effect = Add an effect
 districts-add-part = Add a part
 districts-add-sound = Add track
 districts-movement = Automation
-districts-shared = Shared
 
 ## Export
 
@@ -2320,6 +2319,7 @@ studio-room = Room
 # The full-size pages for one task, such as the score or the recording.
 studio-rooms = Rooms
 surface-stage-clips = Clips
+surface-stage-returns = Returns
 surface-parts = Parts
 surface-channel = Channel
 surface-group = Group

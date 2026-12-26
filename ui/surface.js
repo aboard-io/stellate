@@ -113,7 +113,11 @@ function heed() {
       if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
       U.tab = q.tab;
       if (q.card) U.open.add(q.card);
-      if (q.tab === 'notes' && pointed != null && mapped()) U.k = drawn.partAt(at, pointed) ?? U.k;
+      if (q.tab === 'notes' && pointed != null && mapped()) {
+        U.k = drawn.partAt(at, pointed) ?? U.k;
+        // (it is the clip that is chosen in the Song view too)
+        U.mark = { t: U.t, at: g.secStart(U.k) };
+      }
     }
     U.shut = !q;
     g.paint();
@@ -858,7 +862,8 @@ async function readBook() {
 function repaint() {
   finder?.refresh();
   if (P.dragging || !app) return;
-  if (gliding) { late = true; return; }
+  // (what two fingers came down on stays there until they are up, or the page would no longer hear them)
+  if (gliding || W.S88Hold.several && touching) { late = true; return; }
   g.tick++;
   g.U.docked = !room;
   g.TR.mend();
@@ -1040,6 +1045,8 @@ async function start() {
   top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
   dock = W.S88DawDock(g, dockPage);
   g.onMap = mapped;
+  // (beside the song there is nothing to leave for by zooming out)
+  W.S88Pinch.leaves(mapped);
   const launch = W.S88Start.prepare(g);
   make();
   still = true;

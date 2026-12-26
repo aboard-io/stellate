@@ -58,7 +58,7 @@ function createFaces(app, wake) {
       kept.delete(t.id);
       kept.set(t.id, { d, level, thing: t, look, how, measure, on });
       if (kept.size > KEPT) kept.delete(/** @type {string} */ (kept.keys().next().value));
-      if (d.over) fault(kind, t, 'over', Error(`${level} draws more than ${BUDGET[level]} letters and shapes`));
+      if (d.over) fault(kind, t, 'over', Error(`${level} draws more than ${k.bare ? BUDGET.page : BUDGET[level]} letters and shapes`));
       if (d.faults.length) fault(kind, t, d.faults[0], Error(d.faults[0]));
       const ms = performance.now() - before;
       spent += ms;
