@@ -1,0 +1,23 @@
+# A plain gear (src/stellate88/table/Cog.h).
+# @title Plain gear
+# @about It hands the turning on from one wheel to the next. Two in a row turn the same way.
+thing cog v1
+  knob COUNT = 11.1
+  native cog
+  stands 9 9 14
+  weighs 260
+  gear COUNT 3.6 14
+  price 0.1
+  control COUNT "Steps round" choice 5 32 "" "How large it is. The wheels beyond it move out of its way."
+  main COUNT
+  group "Gear" COUNT
+  belt 0 0 11 1.6
+  handle COUNT up
+  preset "Small" COUNT 0
+  preset "Middling" COUNT 25.9
+  preset "Large" COUNT 70.4
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt between two wheels makes them turn as often as each other, whatever their counts."
+  when alone "It stands still until something turns it."

@@ -86,16 +86,18 @@ function join(what, x) {
 }
 const under = (what, x, y) => { const t = document.elementFromPoint(x, y), c = t && lab.box && lab.box.contains(t) ? t.closest(WHERE[what.kind]) : null; return c && takes(what, c) ? c : null; };
 const scroller = x => { for (let p = x.parentElement; p; p = p.parentElement) if (p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(root.getComputedStyle(p).overflowY)) return p; return document.scrollingElement; };
+/** what a press on x starts. A finger that goes up or down over it scrolls the page: it has x when it goes sideways or rests (ui/kit/hold.js). tap: a finger that only touched it */
+const pressed = (x, begin, tap) => { if (root.S88Hold && root.S88Hold.over) root.S88Hold.over(x, begin, tap); else x.addEventListener('pointerdown', begin); };
 /** x can be dragged to where it goes. o: tap(e), what a press without a move does; long(), a press that stays */
 function carry(x, what, o = {}) {
-  x.dataset.hand = what.kind + ':' + what.id; x.setAttribute('data-drag-lock', '');
-  x.addEventListener('pointerdown', e => {
+  x.dataset.hand = what.kind + ':' + what.id;
+  pressed(x, e => {
     if (e.button || (lab.held && !o.own)) return; e.stopPropagation(); if (e.target.closest('[data-hand]') !== x) return;
     const x0 = e.clientX, y0 = e.clientY; let line = null, over = null, timer = 0, held = false, px = x0, py = y0, roll = 0;
     const box = scroller(lab.box), from = x.getBoundingClientRect(), fx = from.left + from.width / 2, top0 = box.scrollTop;
     const aim = () => { const t = under(what, px, py); if (t !== over) { if (over) over.classList.remove('dl-over'); if ((over = t)) t.classList.add('dl-over'); } if (line) { const fy = from.top + from.height / 2 - (box.scrollTop - top0); line.setAttribute('d', `M${fx} ${fy} Q${(fx + px) / 2} ${Math.max(fy, py) + 30} ${px} ${py}`); } };
     const drift = () => { const r = box === document.scrollingElement ? { top: 0, bottom: root.innerHeight } : box.getBoundingClientRect(), up = py - r.top, down = r.bottom - py, by = up < 50 ? -(50 - up) / 4 : down < 50 ? (50 - down) / 4 : 0; if (by) { box.scrollTop += by; aim(); } roll = root.requestAnimationFrame(drift); };
-    if (o.long) timer = setTimeout(() => { held = true; end(); const mark = () => { lab.longed = performance.now(); }; mark(); root.addEventListener('pointerup', mark, { once: true }); o.long(); }, 430);
+    if (o.long) timer = setTimeout(() => { held = true; end(); const mark = () => { lab.longed = performance.now(); }; mark(); root.addEventListener('pointerup', mark, { once: true }); o.long(); }, e.pointerType === 'touch' ? 210 : 430); // (a finger has rested on it already)
     const move = ev => { if (ev.pointerId !== e.pointerId) return; px = ev.clientX; py = ev.clientY;
       if (!line) { if (Math.hypot(px - x0, py - y0) < 6) return; clearTimeout(timer); lab.dragging = true; hold(what); const s = lab.wire = svg('svg', { class: 'dl-ghost', 'aria-hidden': 'true' }, document.body); line = svg('path', { stroke: what.kind === 'lfo' ? '#FFB800' : colorOf(what.id) }, s); roll = root.requestAnimationFrame(drift); }
       ev.preventDefault(); aim(); };
@@ -139,13 +141,13 @@ function pop(anchor, name, cls, build) {
 /** an amount shown where a line or an LFO arrives. o: {name, short, color, lo, hi, get, set(v), away(), own}. Drag it up or down, or
  * the arrow keys; Delete takes it away; a tap opens it large */
 function amount(parent, o) {
-  const x = el(parent, 'button', 'dl-amt' + (o.own ? ' own' : '')); x.type = 'button'; x.style.setProperty('--c', o.color); x.setAttribute('role', 'slider'); x.setAttribute('aria-label', o.name); x.setAttribute('aria-valuemin', o.lo); x.setAttribute('aria-valuemax', o.hi); x.setAttribute('data-drag-lock', ''); x.dataset.key = 'amt ' + o.name;
+  const x = el(parent, 'button', 'dl-amt' + (o.own ? ' own' : '')); x.type = 'button'; x.style.setProperty('--c', o.color); x.setAttribute('role', 'slider'); x.setAttribute('aria-label', o.name); x.setAttribute('aria-valuemin', o.lo); x.setAttribute('aria-valuemax', o.hi); x.dataset.key = 'amt ' + o.name;
   x.title = msg('drone-lab-knob-tip', { name: o.name });
   el(x, 'b', '', o.short); const n = el(x, 'span'); let v = o.get();
   const show = () => { v = o.get(); n.textContent = (o.lo < 0 && v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)); x.setAttribute('aria-valuenow', Math.round(v)); x.style.setProperty('--u', String(Math.abs(v) / o.hi)); };
   const put = y => { o.set(clamp(y, o.lo, o.hi)); show(); push(); }; show();
   let drag = null;
-  x.onpointerdown = e => { if (e.button || lab.held) return; e.stopPropagation(); x.setPointerCapture(e.pointerId); drag = { y: e.clientY, x: e.clientX, v, far: false }; };
+  pressed(x, e => { if (e.button || lab.held) return; e.stopPropagation(); x.setPointerCapture(e.pointerId); drag = { y: e.clientY, x: e.clientX, v, far: false }; });
   x.onpointermove = e => { if (!drag) return; const by = drag.y - e.clientY + (e.clientX - drag.x) * 0.5; if (!drag.far && Math.abs(by) < 4) return; drag.far = true; put(Math.round(drag.v + by * (o.hi - o.lo) / (e.shiftKey ? 1200 : 240))); };
   x.onpointerup = x.onpointercancel = () => { x._far = drag && drag.far; drag = null; };
   x.onclick = () => { if (x._far) { x._far = false; return; } open(); };
@@ -193,7 +195,8 @@ function cube(parent, { label, color, get, set, live, pane, one }) {
   const move = e => { const r = cvs.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, v = get();
     if (drag.rail) v[2] = Q.railAt(r.height, py, END); else { drag.v = Q.move(Q.shape(r.width - RAIL, r.height, { padY: 18 }), drag.v || v, px, py, drag.y, O); drag.y = py; v.splice(0, 3, ...drag.v); }
     put(v); };
-  cvs.onpointerdown = e => { if (e.button) return; e.preventDefault(); cvs.focus({ preventScroll: true }); cvs.setPointerCapture(e.pointerId); drag = { rail: RAIL && e.clientX - cvs.getBoundingClientRect().left > cvs.clientWidth - RAIL - 4, v: null, y: null }; move(e); };
+  const down = e => { if (e.button) return; e.preventDefault(); cvs.focus({ preventScroll: true }); cvs.setPointerCapture(e.pointerId); drag = { rail: RAIL && e.clientX - cvs.getBoundingClientRect().left > cvs.clientWidth - RAIL - 4, v: null, y: null }; move(e); };
+  pressed(cvs, down, e => { down(e); drag = null; });
   cvs.onpointermove = e => { if (drag) move(e); }; cvs.onpointerup = cvs.onpointercancel = () => { drag = null; };
   cvs.ondblclick = () => put([0.5, 0.5, 0.5]);
   cvs.onkeydown = e => { const x = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft'), y = Number(e.key === 'ArrowUp') - Number(e.key === 'ArrowDown'); if (!x && !y) return;
@@ -364,10 +367,10 @@ const TINTS = ['#7A4A21', '#F08FB0', '#FFFFFF', '#3E7BFF', '#7B2CBF'];
 function tint(parent, id, v) {
   const c = D.control(st(), id); let mod = null, w = place(parent, id, c, 'dl-tint', (a, b, n) => { if (mod) { mod.style.left = a * 100 + '%'; mod.style.width = (b - a) * 100 + '%'; mark.style.left = n * 100 + '%'; } });
   const top = el(w.face, 'div', 'dl-tint-t'); el(top, 'span', '', msg('drone-lab-noise-colour')); const say = el(top, 'b'), x = el(w.face, 'div', 'dl-tint-x'); if (D.routes(st(), id).length) mod = el(x, 'i', 'dl-tint-mod'); const mark = el(x, 'i', 'dl-tint-m');
-  x.style.background = `linear-gradient(90deg, ${TINTS.map((q, i) => q + ' ' + i * 25 + '%').join(', ')})`; x.tabIndex = 0; x.setAttribute('role', 'slider'); x.setAttribute('aria-label', c.name); x.setAttribute('aria-valuemin', 0); x.setAttribute('aria-valuemax', 4); x.setAttribute('data-drag-lock', ''); x.dataset.key = id;
+  x.style.background = `linear-gradient(90deg, ${TINTS.map((q, i) => q + ' ' + i * 25 + '%').join(', ')})`; x.tabIndex = 0; x.setAttribute('role', 'slider'); x.setAttribute('aria-label', c.name); x.setAttribute('aria-valuemin', 0); x.setAttribute('aria-valuemax', 4); x.dataset.key = id;
   const show = () => { say.textContent = c.show(v.color); mark.style.left = v.color * 25 + '%'; x.setAttribute('aria-valuenow', v.color); x.setAttribute('aria-valuetext', c.show(v.color)); }, put = q => { q = clamp(q, 0, 4); if (Math.abs(q - Math.round(q)) < 0.12) q = Math.round(q); c.set(+q.toFixed(2)); show(); push(); }; show();
   const at = e => { const r = x.getBoundingClientRect(); put((e.clientX - r.left) / r.width * 4); };
-  x.onpointerdown = e => { if (e.button) return; e.preventDefault(); x.focus({ preventScroll: true }); x.setPointerCapture(e.pointerId); at(e); }; x.onpointermove = e => { if (x.hasPointerCapture(e.pointerId)) at(e); };
+  pressed(x, e => { if (e.button) return; e.preventDefault(); x.focus({ preventScroll: true }); x.setPointerCapture(e.pointerId); at(e); }, at); x.onpointermove = e => { if (x.hasPointerCapture(e.pointerId)) at(e); };
   x.onkeydown = e => { const by = { ArrowRight: 0.25, ArrowUp: 0.25, ArrowLeft: -0.25, ArrowDown: -0.25 }[e.key]; if (by) { e.preventDefault(); e.stopPropagation(); put(v.color + by); } };
 }
 function voiceCard(parent, k) {
@@ -392,7 +395,7 @@ function ruler(parent) {
     s.voices.forEach((v, k) => { const x = X(w, at[k] * Math.pow(2, v.fine / 1200)); if (live && Math.abs(Math.log2(live[k] / at[k])) > 0.01) { g.fillStyle = COLORS[k]; g.globalAlpha = 0.4; g.fillRect(X(w, clamp(live[k], 0.25, 8)) - 5, 22, 10, h - 38); g.globalAlpha = 1; } g.fillStyle = COLORS[k]; g.fillRect(x - 1, 10, 2, h - 26); g.fillRect(x - 8, 2 + (k % 2) * 3, 16, 15); g.fillStyle = ON[k]; g.font = '900 11px ' + FONT; g.fillText(String(k + 1), x, 13 + (k % 2) * 3); }); g.textAlign = 'left'; };
   lab.paint.push(paint); lab.ruler = () => { shown = ''; };
   const move = e => { const r = cvs.getBoundingClientRect(), v = s.voices[drag]; v.ratio = T.nearest(D.tuning(s), Math.pow(2, lo + (e.clientX - r.left) / r.width * (hi - lo))); push(); const k = lab.box.querySelector(`[data-ctl="v${drag + 1}.ratio"]`); if (k && k.sync) k.sync(); };
-  cvs.setAttribute('data-drag-lock', ''); cvs.onpointerdown = e => { if (e.button) return; const r = cvs.getBoundingClientRect(), px = e.clientX - r.left; let best = 26; drag = -1; s.voices.forEach((v, k) => { const d = Math.abs(X(r.width, D.ratio(s, v)[1]) - px); if (d <= best) { best = d; drag = k; } }); if (drag < 0) return; e.preventDefault(); cvs.setPointerCapture(e.pointerId); };
+  pressed(cvs, e => { if (e.button) return; const r = cvs.getBoundingClientRect(), px = e.clientX - r.left; let best = 26; drag = -1; s.voices.forEach((v, k) => { const d = Math.abs(X(r.width, D.ratio(s, v)[1]) - px); if (d <= best) { best = d; drag = k; } }); if (drag < 0) return; e.preventDefault(); cvs.setPointerCapture(e.pointerId); });
   cvs.onpointermove = e => { if (drag >= 0) move(e); }; cvs.onpointerup = cvs.onpointercancel = () => { drag = -1; };
 }
 const octave = tn => (g, w, h) => { const top = tn.pitches.filter(([, r]) => r >= 0.999 && r <= 2.001); midline(g, w, h * 2 - 2); g.fillStyle = '#111'; for (const [, r] of top) g.fillRect(3 + Math.log2(r) * (w - 7), 4, 1.2, h - 6); };
@@ -414,7 +417,7 @@ function orbits(parent) {
   const behind = [], all = [], knobs = k => right.querySelectorAll(`[data-ctl^="v${k + 1}."]`).forEach(w => w.sync && w.sync());
   for (const k of on) {
     const v = s.voices[k], ink = COLORS[k], id = 'v' + (k + 1), up = svg('path', { stroke: ink, class: 'dl-way-up' }, ways), down = svg('path', { stroke: ink, class: 'dl-way-up low' }, ways);
-    const grip = (cls, name, get, lo, hi, text) => { const h = svg('g', { class: 'dl-grip ' + cls, role: 'slider', tabindex: 0, 'aria-label': msg('drone-lab-voice-grip', { index: k + 1, name }), 'aria-valuemin': lo, 'aria-valuemax': hi, 'data-drag-lock': '', 'data-key': cls + k }, hands); svg('circle', { r: 17, class: 'dl-tie-hit' }, h); h.say = () => { h.setAttribute('aria-valuenow', Math.round(get())); h.setAttribute('aria-valuetext', text()); }; return h; };
+    const grip = (cls, name, get, lo, hi, text) => { const h = svg('g', { class: 'dl-grip ' + cls, role: 'slider', tabindex: 0, 'aria-label': msg('drone-lab-voice-grip', { index: k + 1, name }), 'aria-valuemin': lo, 'aria-valuemax': hi, 'data-key': cls + k }, hands); svg('circle', { r: 17, class: 'dl-tie-hit' }, h); h.say = () => { h.setAttribute('aria-valuenow', Math.round(get())); h.setAttribute('aria-valuetext', text()); }; return h; };
     const show = q => D.control(s, id + '.' + q).show(v[q]);
     const side = grip('side', 'how round', () => v.stretch, 0, 95, () => show('stretch')), end = grip('end', 'its far end', () => v.size, 0, 100, () => show('size') + ', ' + show('turn')), dot = grip('dot', 'where it starts', () => v.start, 0, 360, () => show('start'));
     for (const h of [side, end]) svg('rect', { x: -5, y: -5, width: 10, height: 10, fill: '#FFF', stroke: ink }, h); svg('circle', { r: 13, fill: ink, stroke: '#111' }, dot); const n = svg('text', { y: 4.5, fill: ON[k], class: 'dl-node-n' }, dot); n.textContent = k + 1;
@@ -427,7 +430,7 @@ function orbits(parent) {
       end: p => { const r = Math.hypot(p[0], p[1]), e = v.stretch / 100; v.size = Math.round(D.sizeOf(r / (1 + e)) * 2) / 2; v.turn = Math.round((Math.atan2(p[0], p[1]) * 180 / Math.PI + 360) % 360); },
       side: p => { const t = v.turn * Math.PI / 180, b = Math.abs(p[1] * Math.sin(t) - p[0] * Math.cos(t)) / Math.max(0.2, Math.cos(v.tilt * Math.PI / 180)), q = clamp(b / D.metres(v.size), 0.3, 1); v.stretch = clamp(Math.round(100 * Math.sqrt(1 - q * q)), 0, 95); } };
     const step = { dot: (x, y) => { v.start = (v.start + (x + y) * 5 + 360) % 360; }, end: (x, y) => { v.turn = (v.turn + x * 5 + 360) % 360; v.size = clamp(v.size + y * 2, 0, 100); }, side: (x, y) => { v.stretch = clamp(v.stretch - (x + y) * 3, 0, 95); } };
-    for (const [what, h] of Object.entries({ dot, end, side })) { let o = null; h.addEventListener('pointerdown', e => { if (e.button || lab.held) return; e.preventDefault(); e.stopPropagation(); h.focus({ preventScroll: true }); h.setPointerCapture(e.pointerId); o = { a: nearest(at(e)) }; }); h.addEventListener('pointermove', e => { if (o) { pull[what](at(e), o); done(); } });
+    for (const [what, h] of Object.entries({ dot, end, side })) { let o = null; pressed(h, e => { if (e.button || lab.held) return; e.preventDefault(); e.stopPropagation(); h.focus({ preventScroll: true }); h.setPointerCapture(e.pointerId); o = { a: nearest(at(e)) }; }); h.addEventListener('pointermove', e => { if (o) { pull[what](at(e), o); done(); } });
       const drop = () => { if (o) { o = null; fitAll(); } }; h.addEventListener('pointerup', drop); h.addEventListener('pointercancel', drop); h.addEventListener('keydown', e => { const x = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft'), y = Number(e.key === 'ArrowUp') - Number(e.key === 'ArrowDown'); if (!x && !y) return; e.preventDefault(); e.stopPropagation(); step[what](x, y); done(); fitAll(); }); }
     all.push(lay); behind.push([k, move]); lay(); move();
   }
@@ -459,11 +462,11 @@ function feedback(parent) {
   for (const t of s.ties) {
     const id = t.from + '>' + t.to, c = curve(t.from, t.to), ink = colorOf(t.from), on = lab.line === id, G = svg('g', { class: 'dl-tie' + (on ? ' on' : ''), 'data-ctl': id }, g);
     const hit = svg('path', { d: c.d, class: 'dl-tie-hit' }, G), p = svg('path', { d: c.d, stroke: ink, 'marker-end': `url(#dl-arrow-${t.from[0] === 'v' ? t.from : 'f'})` }, G), moved = D.routes(s, id).length;
-    const k = svg('g', { class: 'dl-tie-k', role: 'slider', tabindex: 0, 'aria-label': msg('drone-lab-from-to', { from: nameOf(t.from), to: nameOf(t.to) }), 'aria-valuemin': 0, 'aria-valuemax': 100, 'data-drag-lock': '', 'data-key': id, transform: `translate(${c.mid})` }, G); svg('circle', { r: 16, class: 'dl-tie-hit' }, k); svg('circle', { r: 10, fill: moved ? '#FFB800' : '#FFF', stroke: ink }, k); const n = svg('text', { y: 3.5 }, k);
+    const k = svg('g', { class: 'dl-tie-k', role: 'slider', tabindex: 0, 'aria-label': msg('drone-lab-from-to', { from: nameOf(t.from), to: nameOf(t.to) }), 'aria-valuemin': 0, 'aria-valuemax': 100, 'data-key': id, transform: `translate(${c.mid})` }, G); svg('circle', { r: 16, class: 'dl-tie-hit' }, k); svg('circle', { r: 10, fill: moved ? '#FFB800' : '#FFF', stroke: ink }, k); const n = svg('text', { y: 3.5 }, k);
     const show = () => { p.setAttribute('stroke-width', String(1 + t.amt / 100 * 5)); n.textContent = Math.round(t.amt); k.setAttribute('aria-valuenow', Math.round(t.amt)); if (lab.line === id && lab.lineK) lab.lineK.sync(); }, put = v => { t.amt = clamp(v, 0, 100); show(); push(); }; show(); lines.push([t, p]);
     const pick = () => { if (lab.line === id) return; lab.line = id; g.querySelectorAll('.dl-tie').forEach(x => x.classList.toggle('on', x === G)); detail(); }, away = () => { if (lab.line === id) lab.line = ''; run('untie', { from: t.from, to: t.to }); };
-    let drag = null; const down = e => { if (e.button || lab.held) return; e.preventDefault(); e.stopPropagation(); pick(); k.focus({ preventScroll: true }); (e.currentTarget).setPointerCapture(e.pointerId); drag = { y: e.clientY, x: e.clientX, v: t.amt }; }, move = e => { if (drag) { const by = drag.y - e.clientY + (e.clientX - drag.x) * 0.5; if (Math.abs(by) > 3 || drag.on) { drag.on = true; put(Math.round(drag.v + by * 0.6)); } } }, up = () => { drag = null; };
-    for (const x of [k, hit]) { x.addEventListener('pointerdown', down); x.addEventListener('pointermove', move); x.addEventListener('pointerup', up); x.addEventListener('pointercancel', up); x.addEventListener('dblclick', away); }
+    let drag = null; const down = x => e => { if (e.button || lab.held) return; e.preventDefault(); e.stopPropagation(); pick(); k.focus({ preventScroll: true }); x.setPointerCapture(e.pointerId); drag = { y: e.clientY, x: e.clientX, v: t.amt }; }, move = e => { if (drag) { const by = drag.y - e.clientY + (e.clientX - drag.x) * 0.5; if (Math.abs(by) > 3 || drag.on) { drag.on = true; put(Math.round(drag.v + by * 0.6)); } } }, up = () => { drag = null; };
+    for (const x of [k, hit]) { pressed(x, down(x), () => { pick(); k.focus({ preventScroll: true }); }); x.addEventListener('pointermove', move); x.addEventListener('pointerup', up); x.addEventListener('pointercancel', up); x.addEventListener('dblclick', away); }
     k.addEventListener('focus', pick); k.addEventListener('keydown', e => { const by = { ArrowUp: 2, ArrowRight: 2, ArrowDown: -2, ArrowLeft: -2, PageUp: 10, PageDown: -10 }[e.key]; if (by) { e.preventDefault(); e.stopPropagation(); put(t.amt + by); } else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); away(); } });
   }
   const glow = [];

@@ -17,10 +17,11 @@ export function drawn(kind, { set = {}, told = [], loud = 0 } = {}) {
   const at = id => set[id] ?? T.dial(k, id)?.rest ?? 0, move = (M, o) => { M = K.mul(M, K.at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = K.mul(M, K.turn(o.turn)); if (o.tip) M = K.mul(M, K.tip(o.tip)); return o.roll ? K.mul(M, K.roll(o.roll)) : M; };
   const P = { M: K.at(), light() {}, in(o, fn) { const was = P.M; P.M = move(was, o); fn(); P.M = was; },
     part(name, material, colour, o = {}) {
-      const m = made[name]; if (!m) return; let M = move(P.M, o); if (o.size != null) M = K.mul(M, Array.isArray(o.size) ? K.size(...o.size) : K.size(o.size));
+      const m = made[name] === undefined ? (made[name] = look.more ? look.more(K, name) : null) : made[name]; if (!m) return; let M = move(P.M, o); if (o.size != null) M = K.mul(M, Array.isArray(o.size) ? K.size(...o.size) : K.size(o.size));
       const points = []; for (let i = 0; i < m.v.length; i += 8) points.push([0, 1, 2].map(e => M[e] * m.v[i] + M[4 + e] * m.v[i + 1] + M[8 + e] * m.v[i + 2] + M[12 + e])); out.push({ name, material, points });
     } };
-  look.draw(P, { v: id => { const d = T.dial(k, id); return d ? T.meant(d, at(id)) : 0; }, at, loud, wind: [0, 0], told, eased: i => told[i] || 0, goes: i => told[i] || 0, secs: 1, still: false, chosen: false });
+  const own = { kind, set }, rim = k.gear ? { at: 3.3, sign: 1, jam: false, steps: T.steps(own), r: T.rim(own), arm: T.arm(own), teeth: 0, arbors: k.gear.arbors.map(q => ({ x: q[0], y: q[1], k: q[2], teeth: 0 })), pace: 6 } : null;
+  look.draw(P, { rim, pins: [[0, 90], [4, 40]], dice: () => 0.5, v: id => { const d = T.dial(k, id); return d ? T.meant(d, at(id)) : 0; }, at, loud, wind: [0, 0], told, eased: i => told[i] || 0, goes: i => told[i] || 0, secs: 1, still: false, chosen: false });
   return out;
 }
 /** how far a point is outside a solid, 0 inside */

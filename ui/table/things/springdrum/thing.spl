@@ -1,0 +1,45 @@
+# A drum with a long spring at the middle of its skin (src/stellate88/table/Springdrum.h).
+# @title Spring drum
+# @about A long spring pulls at the skin of a drum. Everything that shakes the table is thunder in it.
+thing springdrum v1
+  knob PULL = 30
+  knob GRIP = 8
+  knob LENGTH = 60.6
+  knob NOTE = 33.3
+  knob WIRE = 25
+  knob FEELS = 70
+  knob LEVEL = 76
+  native springdrum
+  stands 46 20 20
+  weighs 1700
+  solid box -11.9 0 0 12.6 18.6 19.6
+  solid box 5.6 0 7 23 5 6
+  solid box 20.5 0 0 7.6 8.4 14
+  solid cylinder 5 7.5 0 2.2 13
+  price 2
+  control PULL "The spring" linear 0 100 "%" "Pull it longer, and let it go. Pulled out it is tighter and higher."
+  control GRIP "A hand round it" linear 0 100 "%" "How tightly a hand is closed round the spring."
+  control LENGTH "Wire" exp 12 110 "ms" "How long a shake takes to go along the wire and back."
+  control NOTE "Skin" linear 45 69 "" "How high the skin is, as a note. 60 is middle C."
+  control WIRE "The wire itself" linear 0 100 "%" "How much is heard of the spring, without the drum."
+  control FEELS "Feels the table" linear 0 100 "%" "How much of each knock on the table gets into it."
+  control LEVEL "Loud" linear 0 100 "%" "How loud it is on the table."
+  main PULL
+  group "Hand" PULL GRIP
+  group "Made of" LENGTH NOTE WIRE
+  group "Sound" FEELS LEVEL
+  in "Into the spring"
+  out "The drum"
+  prints
+  belt 5 7.5 11.6 1.6
+  handle PULL across
+  handle GRIP up
+  preset "Thunder" PULL 30 GRIP 5 LENGTH 60.6 NOTE 33.3
+  preset "Far thunder" PULL 5 GRIP 25 LENGTH 90.9 NOTE 12.5 WIRE 5
+  preset "A small one" PULL 60 GRIP 10 LENGTH 27.4 NOTE 75 WIRE 40
+  preset "Held" PULL 40 GRIP 75 LENGTH 60.6 NOTE 41.7
+  when knocked "It thunders."
+  when blown "Nothing."
+  when wet "The skin goes slack and its note sinks."
+  when tied "A belt flicks the spring once in every turn."
+  when alone "It rumbles for some seconds, and stops."

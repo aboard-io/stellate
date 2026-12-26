@@ -8672,12 +8672,27 @@
     "table.use": [
       "value"
     ],
+    "tabletop.learn": [
+      "track",
+      "bar",
+      "t",
+      "value"
+    ],
     "tabletop.off": [
+      "t",
+      "value"
+    ],
+    "tabletop.pattern": [
+      "name",
       "t",
       "value"
     ],
     "tabletop.print": [
       "slot",
+      "t",
+      "value"
+    ],
+    "tabletop.printAll": [
       "t",
       "value"
     ],

@@ -1,0 +1,83 @@
+{
+  "id": "table/cog",
+  "sentence": "A wheel with teeth, which passes on what it is given.",
+  "chain": {
+    "makes": "Whatever turns the wheel beside it",
+    "shapes": "Its teeth, as far apart as every other wheel's",
+    "stands": "Between a wheel that turns and one that should"
+  },
+  "play": {
+    "how": "Stand it in the teeth of two wheels that are too far apart. Drag up on it to make it larger.",
+    "range": [
+      48,
+      72
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        4
+      ],
+      [
+        4,
+        67,
+        4
+      ]
+    ]
+  },
+  "question": "Which way does the last wheel turn if you take this one out?",
+  "defines": [
+    {
+      "what": "Teeth",
+      "listen": "Listen to the wheel beyond it: it keeps time with the wheel before it.",
+      "remove": {
+        "set": "COUNT",
+        "to": 0
+      },
+      "then": "It is smaller and turns more often, and the wheel beyond it goes as it did.",
+      "measure": {
+        "of": "steps that go by at its rim in a second",
+        "goes": "stays"
+      }
+    },
+    {
+      "what": "An odd one out",
+      "listen": "Two wheels in each other's teeth turn opposite ways.",
+      "remove": {
+        "set": "COUNT",
+        "to": 100
+      },
+      "then": "A large one between them changes nothing but the distance.",
+      "measure": {
+        "of": "which way the last wheel turns",
+        "goes": "stays"
+      }
+    },
+    {
+      "what": "A groove for a belt",
+      "listen": "A belt makes two wheels turn as often as each other.",
+      "remove": {
+        "set": "COUNT",
+        "to": 0
+      },
+      "then": "By a belt, a small wheel goes round as often as a large one.",
+      "measure": {
+        "of": "turns a second at the other end of a belt",
+        "goes": "stays"
+      }
+    }
+  ],
+  "strange": [],
+  "relatives": [
+    {
+      "id": "table/stepgears",
+      "why": "Six of them in one frame, at six speeds."
+    },
+    {
+      "id": "table/flywheel",
+      "why": "What it is good at passing on."
+    }
+  ],
+  "history": "Bronze gears with cut teeth were found in a wreck off Antikythera. They are two thousand years old.",
+  "care": "Three wheels that all touch one another cannot turn."
+}

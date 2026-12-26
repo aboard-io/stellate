@@ -1,0 +1,36 @@
+{
+  "id": "table/singwheel",
+  "sentence": "A turning wheel with leather on part of its rim, which makes two things sing as it goes by.",
+  "chain": {
+    "makes": "Leather that holds what it touches, lets it slip, and takes hold again",
+    "shapes": "Two glasses, bronze bars, strings on a box, or bowls, a little out of tune with each other",
+    "stands": "Lying flat, its teeth in the next wheel's"
+  },
+  "play": {
+    "how": "Stand it at one of the step gears. Then drag it to another, and it swells and dies more slowly. Pull it sideways to set how fast the two beat.",
+    "range": [36, 84],
+    "riff": [[0, 48, 16]]
+  },
+  "question": "Which of them is singing now, and which is only ringing?",
+  "defines": [
+    { "what": "The leather takes hold", "listen": "The sound grows out of nothing and stays as long as the leather goes by.",
+      "remove": { "set": "TOUCHES", "to": 0 }, "then": "The wheel turns and nothing sings.",
+      "measure": { "of": "loudness", "goes": "down" } },
+    { "what": "There are two of them", "listen": "They swell against each other, as often as APART says.",
+      "remove": { "set": "APART", "to": 0 }, "then": "The slow beating is gone.",
+      "measure": { "of": "how much the loudness goes up and down", "goes": "down" } },
+    { "what": "Part of the rim is bare", "listen": "Each turn it comes, and goes, and rings on.",
+      "remove": { "set": "LEATHER", "to": 100 }, "then": "It never stops.",
+      "measure": { "of": "the quietest moment of a turn", "goes": "up" } }
+  ],
+  "strange": [
+    { "name": "Never lets go", "why": "Two low strings, pressed hard, and leather all the way round." },
+    { "name": "One touch a turn", "why": "A bowl that is touched once and left to ring." }
+  ],
+  "relatives": [
+    { "id": "table/stepgears", "why": "They decide how slowly it turns." },
+    { "id": "table/harp", "why": "There a tape or the wind does what the leather does here." }
+  ],
+  "history": "A wheel rubs the strings of the hurdy-gurdy, which is a thousand years old. In 1761 Benjamin Franklin put glass bowls on a turning rod and touched them with wet fingers.",
+  "care": "Keep the leather clean. A drop of water helps."
+}
