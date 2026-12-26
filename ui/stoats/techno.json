@@ -14,7 +14,7 @@
       "adds": "a cymbal alone against the kick",
       "why": "Two sounds and nothing to hide behind. The ride rings from gap to gap and turns a hammer into a wheel.",
       "listen": "The cymbal never plays with the kick. Where is it, then?" },
-    { "id": "techno-hats", "name": "Sixteenth hats", "tempo": 130, "level": 2,
+    { "id": "techno-hats", "name": "Hats that lean", "tempo": 130, "level": 2,
       "from": ["techno-ride","house-sixteen"],
       "drums": {
         "kick": "X... X... X... X...",
