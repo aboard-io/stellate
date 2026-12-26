@@ -2,7 +2,8 @@
 // drums (HandPercussion.cpp) and the acoustic kit (BuiltKind.cpp, 31 to 42). Three parts:
 //  the MODES a stroke sets ringing: each a frequency, a loss and a size for each of up to three strokes (the middle, the
 //    open skin, the rim), fitted from a recording as a body's modes are. A harder stroke is a shorter blow: the pulse's
-//    corner goes up, so the highs grow faster than the lows;
+//    corner goes up, so the highs grow faster than the lows. A finger is soft: it pushes for some milliseconds (contact),
+//    and a mode quicker than that hardly hears it. The attack is then the skin starting to move, and not a tick before it;
 //  the TENSION: a skin pushed far is a tighter skin: sharp at the blow by its size squared, falling as it dies;
 //  the DENSE part, where the modes lie too close to be told apart (a cymbal's wash, a head's slap, snare wires, seeds,
 //    jingles): bands of noise, each with a rise and two falls. Wires rattle with the head: their noise follows its swing.
@@ -26,6 +27,7 @@ struct Skin {
     double wire = 0;                 // how far the dense part follows the head's swing, 0..1
     double grains = 0;               // loose things (seeds, jingles): how many meet a second at mf (0: one blow)
     double gain = 1;
+    double contact = 0;              // ms a hand or a padded beater is on the skin, at a middling HARD (0: gone at once, or already in the recording)
 };
 struct Play {
     double sr = 48000, tune = 1;     // (tune: the pitch over the recording's)

@@ -19,7 +19,7 @@ let genre = {
     then: [{hat: [0, 3], rim: [1], clap: [2], tom: [4], kick: [], open_hat: []}, {clap: [{at: 0, hard: true}], snare: [4, 8], kick: [8, 10], open_hat: []}, {hat: [0, 3], rim: [1], clap: [2], open_hat: [4], kick: [4], snare: [{at: 8, hard: true}]}],
     kit: "Tabla kit, model", level: 22, pan: 14, reverb: 16,
   },
-  bass: {level: 0},
+  bass: {level: 0, reverb: 34},
   chords: {
     sound: "Harmonium, model", player: "HARMONIUM", plays: "line", pan: -22, reverb: 24,
   },
