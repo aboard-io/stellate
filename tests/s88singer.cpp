@@ -190,6 +190,12 @@ void frames() {
     for (const char* name : PHRASES) {
         const Json& k = keep["phrases"][name];
         const int count = k["frames"].integer();
+        const size_t kept = size_t((count + every - 4) / every);
+        const bool whole = every > 0 && count > 700 && k["voiced"].str().size() == size_t(count)
+            && k["env"].size() == kept && k["noise"].size() == kept
+            && k["env"][0].size() == size_t(BINS) && k["noise"][0].size() == size_t(BANDS);
+        check(whole, std::string(name) + ": there is something to compare it with");
+        if (!whole) continue;
         const std::vector<Frame> f = sing(name, *card(), count);
         const std::string& voiced = k["voiced"].str();
         int wrong = 0;
