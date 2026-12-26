@@ -12,12 +12,12 @@ const ui = f => new URL('../ui/' + f, import.meta.url), read = f => readFileSync
 const loaded = [...read('export-worker.js').toString().match(/importScripts\(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]).filter(f => !f.startsWith('s88engine'));
 if (loaded.length < 4) throw new Error('no list of files found in export-worker.js');
 for (const f of loaded) runInThisContext(read(f).toString());
-const X = globalThis.S88Export, factory = require('../ui/s88engine.js');
+const X = globalThis.S88Export, built = process.env.ENGINE, factory = require(built ? join(built, 's88engine.js') : '../ui/s88engine.js'); // (ENGINE=folder: a test build)
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const buf = f => { const b = read(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const roms = { wasm: buf('s88engine.wasm'), lib: { json: read('samples.json').toString(), buf: buf('samples.wav') }, tables: { json: read('tables.json').toString(), buf: buf('tables.wav') },
-  cards: readdirSync(ui('cards')).filter(f => /^(vox-ml|player-|ddsp-).*\.bin$/.test(f)).map(f => ({ name: f.slice(0, -4), buf: buf('cards/' + f) })) };
+const roms = { wasm: built ? new Uint8Array(readFileSync(join(built, 's88engine.wasm'))).buffer : buf('s88engine.wasm'), lib: { json: read('samples.json').toString(), buf: buf('samples.wav') }, tables: { json: read('tables.json').toString(), buf: buf('tables.wav') },
+  cards: readdirSync(ui('cards')).filter(f => /^(vox-ml|singer|player-|ddsp-).*\.bin$/.test(f)).map(f => ({ name: f.slice(0, -4), buf: buf('cards/' + f) })) };
 const joined = async f => new Uint8Array(await new Blob(f.parts).arrayBuffer());
 const dB = x => 20 * Math.log10(Math.max(1e-12, x));
 
@@ -126,6 +126,28 @@ for (const wait of [401, 1024]) {
   check(w.tracks[3].notes.length === 8 && w.tracks[3].notes[0].join() === '480,480,72,100' && w.tracks[1].notes.length === 12, 'as written: the notes of the patterns and no more');
   const p = await run({ musicxml: 'played', midi: 'written', split: true }), n = p.notes.map(f => f.name), page = globalThis.S88MusicXml.read(new TextDecoder().decode(p.notes[p.notes.length - 1].bytes)); check(n.length === 5 && n[1] === 'MIDI/01 BASS.mid' && n[4] === 'Test song.musicxml' && page.parts[0].notes.length === 12 && page.parts[0].notes.every((x, i) => Math.abs(x.t * 4 - (Math.floor(i / 3) * 16 + [0, 4, 10][i % 3])) < 0.01) && page.parts[2].notes.length === lead.notes.length, 'as played on the page, each note on its step, and a MIDI file a track: ' + n.join(', ')); }
 
+// THE SINGER in a file: her stem is what the engine plays, it is not SUNG's, and without her card the file says so
+{ const read6 = await import('../tools/sing/engine/hear.mjs'), her = { v: 4, name: 'Her', bpm: 120, tracks: [
+    { name: 'HER', mode: 1, level: 80, sends: [0, 0, 0], patch: read6.patchOf(), patterns: [{ name: 'A', len: 32, notes: [{ s: 4, n: 64, l: 8, v: 100, w: 'hel' }, { s: 12, n: 67, l: 12, v: 100, w: 'lo' }] }] },
+    { name: 'BASS', mode: 1, level: 60, sends: [0, 0, 0], patch: patch(), patterns: [{ name: 'A', len: 32, notes: [{ s: 0, n: 36, l: 30, v: 80 }] }] }],
+    scenes: [{ id: 's1', name: 'A', pats: [0, 0] }], sections: [{ scene: 's1', bars: 2 }] };
+  const stemOf = async cards => {
+    const e = await X.openEngine(factory, { ...roms, cards }, 48000);
+    const q = await X.render(e, job({ song: her, times: table(120, 32), to: 32, stems: true }), {});
+    const f = q.stems.files.find(x => /HER/.test(x.name)); // (her track's own file)
+    return { left: q.left, x: wav(await joined(f)).x[0] };
+  };
+  const level = (x, a, b) => { let s = 0; for (let i = a; i < b; ++i) s += x[i] ** 2; return 10 * Math.log10(s / (b - a) + 1e-20); };
+  const apart = (a, b) => level(a.map((v, i) => v - (b[i] || 0)), 24000, 140000) - level(a, 24000, 140000);
+  const she = await stemOf(roms.cards), other = await stemOf(roms.cards.filter(c => c.name !== 'singer'));
+  const live = await X.openEngine(factory, roms, 48000);
+  live.call('setSong', JSON.stringify({ ...her, tracks: [her.tracks[0]], scenes: [{ id: 's1', name: 'A', pats: [0] }] }));
+  live.call('transport', { mode: 'SONG', rec: false, metro: false }); live.call('play');
+  const played = new Float32Array(4 * 48000); for (let i = 0; i + 128 <= played.length; i += 128) played.set(live.process(128)[0], i);
+  const at = x => x.findIndex(v => Math.abs(v) > 0.01);
+  check(level(she.x, 40000, 90000) > -45 && she.left.length === 0, 'the singer is in her stem: ' + level(she.x, 40000, 90000).toFixed(0) + ' dB');
+  check(Math.abs(at(she.x) - at(played)) < 480 && Math.abs(level(she.x, 60000, 90000) - level(played, 60000, 90000)) < 12, 'as she is heard when it plays: begun ' + Math.abs(at(she.x) - at(played)) + ' samples apart');
+  check(apart(she.x, other.x) > -10 && other.left.some(w => /Singer did not load.*HER/.test(w)), 'and without her card it is another voice, and the file says so: ' + other.left.join()); }
 // what a score has the hands do is on the page, though the notes come back by MIDI, which has no word for it
 { const n = (s, key, j, l = 3) => ({ s, n: key, l, v: 90, ...(j ? { j } : {}) }), notes = [n(0, 60, 0), n(4, 64, 4), n(8, 67, 12), n(12, 67, 8)];
   const s = { ...song, tracks: [{ ...song.tracks[1], out: 0, patterns: [{ name: 'A', len: 16, notes }] }], groups: [], scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 1 }] };

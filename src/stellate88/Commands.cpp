@@ -6,6 +6,7 @@
 #include "Kinds.h"
 #include "Built.h"
 #include "Studio.h"
+#include "SingerNet.h"
 #include <set>
 #include "Words.h"
 #include "Dests.h"
@@ -116,7 +117,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "net.library") { Json r = Json::array(); for (int i = 0; i < graph::libraryCount(); ++i) { bool g = false; r.push(Json::parse(graph::libraryText(i), &g)); } return r; }
     if (cmd == "status") return statusJson(true);
-    if (cmd == "play") { command({ C::Play, I(0) }); return true; } // (a render says how many sixteenths it is: nothing written after them is played, however early)
+    if (cmd == "play") { command({ C::Play, I(0), int(B(1)) }); return true; } // (a render says how many sixteenths it is: nothing written after them is played, however early; and true: for a file, Engine::sungIn)
     if (cmd == "stop") { command({ C::Stop }); return true; }
     if (cmd == "allOff") { command({ C::AllOff }); return true; }
     if (cmd == "allOffSoft") { command({ C::AllOffSoft }); return true; }
@@ -543,6 +544,17 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         Json r = Json::object(); r.set("in", false); return r;
     }
     if (cmd == "cards") return cardsJson();
+    if (cmd == "singer") { // (THE SINGER) {card: is hers in, tracks: the ones she sings, or would with her card, read: how often a track's phrases were worked out}
+        Json r = Json::object(), on = Json::array();
+        for (int t = 0; last != nullptr && t < last->nTracks; ++t) { // (asked before there is a song)
+            const Track& tr = last->tracks[size_t(t)];
+            bool sings = singerOf(tr.patch) != nullptr;
+            for (const auto& sound : tr.sounds) sings = sings || singerOf(sound.patch) != nullptr;
+            if (sings && tr.mode != MODE_DRUMS && tr.mode != MODE_AUDIO) on.push(t);
+        }
+        r.set("card", singer::card() != nullptr); r.set("tracks", std::move(on)); r.set("read", eng->singerReadings());
+        return r;
+    }
     if (cmd == "gmProgram") return gmProgram(I(0, -1), I(1, -1)); // (t, p 0..127, 128 the drum kit) -> bool: the song changed (fetch it)
     if (cmd == "getSamples") {
         Json out = Json::array();

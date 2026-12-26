@@ -157,6 +157,7 @@ interface BandCast {
   voices?: Record<string, BandVoice>;
   productionStyles?: string[]; productionStyle?: Record<string, string>;
   singerStyles?: Record<string, string>;
+  phrasing?: Record<string, string>;
   crash?: { about?: string; styles?: string[]; kits?: Record<string, string> };
 }
 /** a genre's vocal style (B.vocalStyleFor): the voice and its name */
@@ -525,6 +526,8 @@ interface BandApi {
   cast(): BandCast | null;
   vocalStyleFor(g: BandGenre | null | undefined): BandVocalStyle | null;
   castRange(g: BandGenre, m: number): number[];
+  PHRASINGS: string[];
+  phrasingOf(voice: string | null | undefined): number;
   castVoice(P: Patch | null | undefined, v: BandVocalStyle | null, m: number, snd: string | undefined): boolean;
   castAmp(g: BandGenre): string | null;
   crashOf(g: BandGenre): string | null;

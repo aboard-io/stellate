@@ -1227,6 +1227,21 @@ M.opTypeDefaults = type => JSON.parse(JSON.stringify(M.OP_TYPE_DEFAULTS[type] ||
 M.SING_BREATH = 50;
 M.SING_DEFAULTS = { engine: 5, glottis: 0, len: 0, rd: 0.8, effort: 50, singRing: 15, open: 0, tongue: 0, nasal: 0, growl: 0, fry: 0, vibRate: 5.5, vibDelay: 250,
   vibReg: 60, style: 0, scoop: 15, overshoot: 40, diction: 50, legato: 50, just: 0, scatter: 40, spread: 20, blend: 50, stage: 40, inhale: 0, whistle: 0, wharm: 8, shape: 50, vsq: 0 };
+// THE SINGER's (engine 6, docs/SINGER.md "In the engine") as she was recorded: what moves her is set from here. CONS is how
+// far her consonants lead the beat, RING the air over 7.5 kHz, which she has none of until it is asked for. PHRASING is how
+// much of a singer's own time, slides, vibrato and level she brings to the notes; whose (phraseAs) goes with the genre
+M.SINGER_DEFAULTS = { engine: 6, choir: 1, harmony: 0, breath: 50, effort: 50, singRing: 0, cons: 50, vel: 50, vibRate: 5.5, vibDelay: 500, phrasing: 80 };
+// WHO SUNG IS: 5 the old voice, 6 THE SINGER. This line is the switch (docs/SINGER.md, "The switch"): with 6 the genres a
+// woman sings, the songs whose scripts ask for `voice.sung`, and a new VOICE are hers. After it: node tools/make_songs.js
+M.SUNG = 5;
+M.sungIsHer = () => M.SUNG === M.SINGER_DEFAULTS.engine;
+/** a sound's VOICE operators sung by her, as she is at rest. as: whose way of phrasing (M.band.PHRASINGS) */
+M.giveHer = (patch, as = 1) => {
+  for (const o of patch.ops || []) if (o && o.type === 'VOICE') { Object.assign(o, M.SINGER_DEFAULTS, { phraseAs: as }); delete o.style; delete o.seng; }
+  patch.speech = Object.assign({}, patch.speech, { vib: 0, glide: 0 });
+  patch.filter = 0;
+  return patch;
+};
 // (the singers' COARSE and FINE, singCoarse and singFine, are not among them: missing is 0, and no song is written with them
 // until they move)
 M.op = o => Object.assign({ type: 'OFF', wave: 0, pos: 0, ratio: 3, fine: 0, fixed: 0, hz: 440, level: 100, fb: 0, unison: 1, detune: 12, pan: 0, pw: 50,

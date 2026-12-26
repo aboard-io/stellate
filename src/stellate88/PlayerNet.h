@@ -19,6 +19,9 @@
 //   Then Linear readout W_out [out x hid] (float32 scale + int8_t) + b_out [out] (float32)
 //   Then output affine range: float32 outMin[out], float32 outMax[out]
 #pragma once
+#ifdef __wasm_simd128__
+#include <wasm_simd128.h>
+#endif
 #include "Maths.h"
 #include "FmVoice.h"
 #include <algorithm>
@@ -361,12 +364,20 @@ struct RowMat {
     static void fix(const float* x, int n, int16_t* out) {
         for (int i = 0; i < n; ++i) out[i] = int16_t(std::max(-32767.f, std::min(32767.f, x[i] * 4096.f)));
     }
-    void add(const int16_t* x, float* y) const {
+    // y += the matrix times x, where x is in steps of `step` (THE SINGER's states pass the 8 that Q12 holds: SingerNet.h)
+    void add(const int16_t* x, float* y, float step = 1.f / 4096.f) const {
         const int8_t* p = q.data();
         for (int r = 0; r < rows; ++r, p += cols) {
             int32_t acc = 0;
-            for (int c = 0; c < cols; ++c) acc += int32_t(p[c]) * int32_t(x[c]);
-            y[r] += float(acc) * (scale[size_t(r)] * (1.f / 4096.f));
+            int c = 0;
+#ifdef __wasm_simd128__
+            // (the same sum: eight products and their four pairs in one instruction, which the compiler does not find)
+            v128_t sum = wasm_i32x4_const_splat(0);
+            for (; c + 8 <= cols; c += 8) sum = wasm_i32x4_add(sum, wasm_i32x4_dot_i16x8(wasm_i16x8_load8x8(p + c), wasm_v128_load(x + c)));
+            acc = wasm_i32x4_extract_lane(sum, 0) + wasm_i32x4_extract_lane(sum, 1) + wasm_i32x4_extract_lane(sum, 2) + wasm_i32x4_extract_lane(sum, 3);
+#endif
+            for (; c < cols; ++c) acc += int32_t(p[c]) * int32_t(x[c]);
+            y[r] += float(acc) * (scale[size_t(r)] * step);
         }
     }
 };

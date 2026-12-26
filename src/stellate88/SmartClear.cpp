@@ -183,5 +183,47 @@ Clear clearPlan(const ClearIn& in) {
     return out;
 }
 
+Words Words::of(const Song& s) {
+    Words w;
+    for (int t = 0; t < s.nTracks; ++t) {
+        const Track& tr = s.tracks[size_t(t)];
+        bool sings = false;
+        for (const Op& o : tr.patch.ops) sings = sings || isSingingOp(o);
+        w.under.push_back(tr.mode == MODE_DRUMS || !sings);
+        if (w.her < 0 && !tr.mute && !tr.words.empty() && tr.level > 0 && singerOf(tr.patch) != nullptr) w.her = t;
+    }
+    return w;
+}
+double Words::clear(const Sight& s, const std::vector<double>& moved, double more) const {
+    // the share of a word that each third of an octave tells, from 63 Hz up (ANSI S3.5, table 3)
+    static const double SAYS[NB] = { 0, 0, 0, 0, .0083, .0095, .015, .0289, .044, .0578, .0653, .0711,
+                                     .0818, .0844, .0882, .0898, .0868, .0844, .0771, .0527, .0364, .0185, 0, 0 };
+    constexpr int FROM = 7, TO = 19;        // where a voice has its strength, 300 Hz to 4 kHz: to tell when she sings
+    const auto gain = [&](int t) { return s88m::pow(10.0, ((t < int(moved.size()) ? moved[size_t(t)] : 0) + (t == her ? more : 0)) / 10); };
+    std::vector<double> loud(size_t(s.frames), 0), gains;
+    for (int t = 0; t < s.nt; ++t) gains.push_back(gain(t));
+    double most = 0;
+    for (int f = 0; f < s.frames; ++f) {
+        for (int c = 0; c < 2; ++c) for (int k = FROM; k < TO; ++k) loud[size_t(f)] += s.at(f, her, c)[k];
+        most = std::max(most, loud[size_t(f)]);
+    }
+    double told = 0, all = 0;
+    for (int f = 0; f < s.frames; ++f) {
+        if (most <= 0 || loud[size_t(f)] < most * 1e-3) continue; // (between her lines)
+        for (int k = 0; k < NB; ++k) {
+            double hers = 0, rest = 0;
+            for (int t = 0; t < s.nt; ++t) if (t == her || under[size_t(t)]) (t == her ? hers : rest) += gains[size_t(t)] * (double(s.at(f, t, 0)[k]) + s.at(f, t, 1)[k]);
+            told += SAYS[k] * std::clamp((10 * s88m::log10((hers + 1e-14) / (rest + 1e-14)) + 15) / 30, 0.0, 1.0);
+            all += SAYS[k];
+        }
+    }
+    return all > 0 ? told / all : 1;
+}
+double Words::move(const Sight& s, const std::vector<double>& moved) const {
+    double lo = -15, hi = 15;
+    for (int i = 0; i < 9; ++i) { const double mid = (lo + hi) / 2; (clear(s, moved, mid) < WORDS_CLEAR ? lo : hi) = mid; }
+    return (lo + hi) / 2;
+}
+
 } // namespace smart
 } // namespace s88

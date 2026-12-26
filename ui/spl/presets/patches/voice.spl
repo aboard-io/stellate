@@ -17,6 +17,18 @@ push(presets, patch({
   lyric: "listen to the river in the night",
 }))
 
+# (THE SINGER, docs/SINGER.md: one woman, as she was recorded. The line is brought to her by whole octaves)
+push(presets, patch({
+  name: "Woman, sung", cat: "Voice", group: "Solo voice", home: 64, tags: ["lyrics", "legato"],
+  about: "One woman, learned from a real voice; type the words.",
+  patch: {
+    filter: 0, cut: 127, speech: {vib: 0},
+    ops: [{type: "VOICE", engine: 6, vel: 50, env: {a: 1, d: 0, s: 100, r: 50}, voiceType: 3, cons: 50, breath: 50, effort: 50, singRing: 0, vibDelay: 500}],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
+  },
+  lyric: "listen to the river in the night",
+}))
+
 push(presets, patch({
   name: "Alto, sung", cat: "Voice", group: "Solo voice", tags: ["lyrics"],
   about: "One alto; type the words.",

@@ -1,0 +1,55 @@
+// THE SINGER's card on the page: when it does not come the page says that somebody else sings, and can fetch it again; and
+// the engines that render apart from the playing one (film, decks, an effect's picture) are given the same card.
+//   S88_ENGINE_DIR=build/wasm node tests/browser/run.mjs singer-card
+import assert from 'node:assert/strict';
+import { chromium, home } from './site.mjs';
+import { whole } from './room.mjs';
+
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } }), errors = [];
+  page.on('pageerror', e => errors.push(String(e.stack)));
+  let gone = true;
+  await page.route('**/cards/singer.bin', r => gone ? r.fulfill({ status: 404, body: '' }) : r.continue());
+  await page.goto(home());
+  await whole(page);
+  await page.waitForFunction(() => S88.herCard && S88.herCard.state !== 'loading', null, { timeout: 60000 });
+
+  // a track of hers, its sound open
+  await page.evaluate(async () => {
+    const notes = [{ s: 0, n: 64, l: 16, v: 100, w: 'la' }];
+    const op = S88.op({ type: 'VOICE', ...S88.SINGER_DEFAULTS });
+    const track = S88.newTrack(0, { name: 'HER', mode: 1, patch: S88.patch({ name: 'HER', ops: [op] }), patterns: [{ name: 'A', len: 16, notes }] });
+    const song = S88.initSong(1);
+    song.tracks = [track];
+    S88C.exec('song.load', { song, fresh: true });
+    S88App.U.track = 0;
+  });
+  await page.evaluate(() => { const g = S88Surface.page.g; g.U.t = 0; g.U.tab = 'sound'; g.U.shut = false; g.paint(); });
+  const line = page.locator('[data-k="vocal.her"]').first();
+  await line.waitFor({ timeout: 30000 });
+  assert.match(await line.innerText(), /did not load/);
+  assert.equal((await page.evaluate(() => S88.call('singer'))).card, false);
+
+  gone = false;
+  await page.locator('[data-k="vocal.load"]').first().click();
+  await page.waitForFunction(() => S88.herCard.state === 'in', null, { timeout: 30000 });
+  await line.waitFor({ state: 'detached', timeout: 10000 });
+  assert.deepEqual(await page.evaluate(async () => { const { card, tracks } = await S88.call('singer'); return { card, tracks }; }), { card: true, tracks: [0] });
+
+  const apart = await page.evaluate(async () => {
+    const e = await S88Web.offline(48000);
+    e.call('setSong', S88.songForEngine());
+    const { card, tracks } = e.call('singer');
+    return { card, tracks };
+  });
+  assert.deepEqual(apart, { card: true, tracks: [0] }, 'a film and a deck have her too');
+
+  // two of her are SUNG
+  await page.evaluate(() => S88C.exec('voice.singers', { value: 2 }));
+  await line.waitFor({ timeout: 10000 });
+  assert.match(await line.innerText(), /sings alone/);
+  assert.deepEqual(errors, []);
+  console.log('Her card: missed, fetched again, and in every engine');
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS });
+} finally { await browser.close(); }

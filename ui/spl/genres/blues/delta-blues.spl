@@ -28,7 +28,7 @@ let genre = {
     reverb: 14,
   },
   lead: {
-    phrases: "long", level: 3, reverb: 16, moves: {shape: "vibrato", depth: 2},
+    hers: true, phrases: "long", level: 3, reverb: 16, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "two beat", rhythms: [[0, 4, 8, 12]], change: 0, held: 100, chorus: "same"},
   comping: {style: "fingerpicked", figures: [[0, 4, 2, 7, 4, 2, 0, 4], [0, 7, 4, 2, 0, 4, 2, 7], [0, 4, 7, 2, 0, 4, 7, 4]]},
