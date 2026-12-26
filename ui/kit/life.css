@@ -18,7 +18,8 @@
 /* the strip */
 
 @media (max-width: 768px) {
-  .lf-tabs .k-seg-btn { padding: 0 6px; min-width: 0; }
+  .lf-tabs .k-seg { display: flex; }
+  .lf-tabs .k-seg-btn { flex: 1 1 auto; padding: 0 6px; min-width: 0; }
 }
 
 /* LifeLab */

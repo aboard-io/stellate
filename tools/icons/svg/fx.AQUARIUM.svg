@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:AQUARIUM</title>
+  <path d="M3 4v15a1.500 1.500 0 0 0 1.500 1.500h15a1.500 1.500 0 0 0 1.500-1.500V4"/>
+  <line x1="3" y1="8" x2="21" y2="8"/>
+  <path d="M9.500 14.500c2-3 5.500-3 7.500 0-2 3-5.500 3-7.500 0l-3-2v4z" style="fill:var(--accent,#f83)"/>
+</svg>

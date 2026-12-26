@@ -1,5 +1,5 @@
 // STELLATE 88 core: A KNOB THAT FOLLOWS A MIDI CONTROLLER. Any number of the song, by its place in it (tracks.2.patch.cut), or a knob
-// of an instrument on a track (tracks.2.host:level), taught to follow one controller. A sound's are kept with that sound, so they go
+// of an instrument on a track (tracks.2.host:level), or the shape of all its layers (tracks.2.env:a), taught to follow one controller. A sound's are kept with that sound, so they go
 // where it goes; the rest are the song's. A controller moves one thing, and a thing follows one controller. No drawing here.
 //   A.knobAt(at)          what stands there: { name, value 0..1, ops(0..1) }, or null
 //   A.knobsLearned()      all there are: [{ cc, at }]
@@ -12,9 +12,28 @@ const S = () => /** @type {Any} */ (M.song), clamp = (/** @type {number} */ v) =
 const parts = (/** @type {string} */ at) => String(at).split('.').map(k => /^\d+$/.test(k) ? +k : k);
 /** the track a place is on and the place on it; on none, the song's own */
 const split = (/** @type {string} */ at) => { const m = /^tracks\.(\d+)\.(.+)$/.exec(at); return m ? { t: +m[1], own: m[2] } : { t: -1, own: at }; };
+/** the most of each part of an envelope that one control of the page reaches: milliseconds, and for the hold how loud */
+const REACH = /** @type {Record<string, number>} */ ({ a: 5000, d: 8000, s: 100, r: 8000 });
+/** the envelopes of the layers of a sound that are heard, as one setting: attack, decay, hold or release. Each layer moves by as
+ *  much as the first does. value: 0..1. read(u): what a place on it is. ops(u): all of them put there */
+A.layersShape = (/** @type {number} */ t, /** @type {string} */ f) => {
+  const patch = S().tracks[t]?.patch, loud = f === 's', most = REACH[f];
+  const heard = (patch?.ops || []).flatMap((/** @type {Any} */ o, /** @type {number} */ k) => o.type !== 'OFF' && o.level > 0 ? [k] : []);
+  const was = (/** @type {number} */ k) => patch.ops[k].env[f], first = heard.length ? was(heard[0]) : 0;
+  const read = (/** @type {number} */ u) => Math.round((loud ? u : u ** 3) * most);
+  return { heard, value: loud ? first / most : Math.cbrt(first / most), read,
+    ops: (/** @type {number} */ u) => heard.map((/** @type {number} */ k) => {
+      const n = read(u), to = loud ? was(k) + n - first : first > 0 ? was(k) * n / first : n;
+      return O.set(['tracks', t, 'patch', 'ops', k, 'env', f], Math.max(0, Math.min(loud ? 100 : 10000, Math.round(to))));
+    }) };
+};
 /** @param {string} at @returns {Any} */
 A.knobAt = at => {
   const { t, own } = split(String(at)), s = S(); if (t >= 0 && !s.tracks[t]) return null;
+  if (own.startsWith('env:')) {
+    const f = own.slice(4), q = t >= 0 && REACH[f] && s.tracks[t].mode !== 3 && A.layersShape(t, f);
+    return q && q.heard.length ? { name: T.word(f), value: clamp(q.value), ops: (/** @type {number} */ u) => q.ops(clamp(u)) } : null;
+  }
   if (own.startsWith('host:')) {
     const p = t >= 0 && HS()?.knob(s, t, own.slice(5));
     if (!p || p.why) return null;

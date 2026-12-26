@@ -143,7 +143,8 @@ function choose(source) {
     },
     pointercancel() { from = null; },
     wheel(e) { e.preventDefault(); scroll(e.clientX, e.clientY, e.deltaX, e.deltaY); show(null); show(aimed(e.clientX, e.clientY)); },
-    contextmenu(e) { e.preventDefault(); },
+    // (over the icon the browser's own menu comes: ui/right-click.js)
+    contextmenu(e) { if (!button_(e.clientX, e.clientY)) e.preventDefault(); },
   };
   for (const [name, f] of Object.entries(hands)) view.addEventListener(name, e => { e.stopPropagation(); f(e); }, { passive: false });
   // ---- by the keys: what has the focus is the one, and the arrows go to what it is in and back

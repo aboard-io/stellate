@@ -45,19 +45,28 @@ const LISTS = 'ui/locales/en/(play|studio|tree)\\.ftl|ui/lib/l10n/catalog-en\\.j
 const ABOUT = [
   // The Synth Book is a book about these machines: each has a page, a rack and an example (ui/synthbook-pages.js).
   { names: ['Prophet(-5)?', 'Juno', 'TR-808', 'TB-303', 'DX7', 'PPG', 'CZ', 'Solina', 'Fairlight'],
-    files: 'ui/synthbook[^/]*\\.js|ui/os/core/lab-synthbook\\.js|ui/spl/racks/sb-|ui/spl/examples/tr-808\\.spl|tests/browser/(synthbook-real|labs)\\.mjs|tests/commands/labs\\.js|' + LISTS },
+    files: 'ui/synthbook[^/]*\\.js|ui/synthbook/index\\.json|ui/os/core/lab-synthbook\\.js|ui/spl/racks/sb-|ui/spl/examples/tr-808\\.spl|' +
+      'tests/browser/(synthbook-real|labs|classics-plots|rack-machines)\\.mjs|tests/commands/labs\\.js|' + LISTS },
+  // Its machines stand whole in a rack too, each by the name of its page (ui/os/core/rack-whole.js).
+  { names: ['Prophet(-5)?', 'Juno', 'DX7', 'PPG', 'CZ', 'Solina'],
+    files: 'ui/os/core/rack-whole\\.js|ui/kit/shelf\\.js|tests/rack-whole\\.test\\.mjs|tests/browser/rack-whole(-hands)?\\.mjs' },
+  // A record of the book tells who made a machine and when, and names its neighbours and the books it was read in.
+  { names: NAMES.concat(CASED), files: 'ui/synthbook/records/' },
+  // What a kind of music is: who played it, on what, the records to hear and the articles read (docs/GENRE-READING.md). Not
+  // what plays it here: a sound, a player or a kit with one of these names is a fault still.
+  { names: NAMES, files: 'ui/spl/(genres|theory)/', but: /\b(name|sound|kit|player|style):/ },
   // Two labs are drawings of one old instrument each, and say which.
-  { names: ['Moog', 'Buchla'], files: 'ui/(buchla-100|model-d|studio-labs|rack-studio|room)\\.|ui/kit/shelf\\.js|tests/browser/(buchla-100|workshop-movie)\\.mjs|tests/sketch-spl\\.test\\.mjs|' + LISTS },
+  { names: ['Moog', 'Buchla'], files: 'tools/grid-off\\.json|tests/browser/looks\\.mjs|ui/(buchla-100|model-d|studio-labs|rack-studio|room)\\.|ui/kit/shelf\\.js|tests/browser/(buchla-100|workshop-movie)\\.mjs|tests/sketch-spl\\.test\\.mjs|' + LISTS },
   // The engine's struck model has this name, and songs keep it. Taking it out takes a new name in the engine, and
   // S.RENAMED for the songs, in one change.
-  { names: ['Clavinet'], files: 'src/stellate88/(BuiltKind|Kinds|StruckKeys|SynthParts)\\.|ui/model\\.js|ui/kit/synth-icons\\.js|ui/os/core/net-units\\.js|tools/(fit|model_lab)/|' + LISTS },
+  { names: ['Clavinet'], files: 'src/stellate88/(BuiltKind|Kinds|StruckKeys|SynthParts)\\.|ui/model\\.js|ui/kit/synth-icons\\.js|ui/os/core/net-units\\.js|tools/(fit|model_lab)/|ui/genres\\.json|ui/spl/genres/|' + LISTS },
   // What people call their tracks, and what the export's own library calls its sounds: read, to choose a sound.
   { names: ['Rhodes', 'Leslie', 'Clavinet', 'Motown'], files: 'ui/os/export/|ui/os/doc/note-score\\.js|tools/ableton/donor/' },
   // The folders of the recordings that models are measured against, as whoever made them named them.
-  { names: ['Rhodes', 'Wurlitzer', 'Yamaha', 'Kawai'], files: 'tools/fit/' },
+  { names: ['Rhodes', 'Wurlitzer', 'Yamaha', 'Kawai', 'Steinway'], files: 'tools/fit/' },
   // Prophets, of religions.
   { names: ['Prophet'], files: 'tools/atlas/spaces/' },
-].map(q => ({ names: new RegExp('^(' + q.names.join('|') + ')$', 'i'), files: new RegExp('^(' + q.files + ')') }));
+].map(q => ({ names: new RegExp('^(' + q.names.join('|') + ')$', 'i'), files: new RegExp('^(' + q.files + ')'), but: q.but }));
 
 function scan() {
   const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...SCOPE], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(f => f && !SKIP.test(f) && fs.existsSync(path.join(ROOT, f)));
@@ -71,7 +80,7 @@ function scan() {
       if (/^ui\/(spl\/)?presets\//.test(f)) l = l.replace(/"?was"?: ?\[[^\]]*\]/g, ''); // (the names a preset had: kept so that old songs find it)
       l = l.replace(/Roland Goretzki/g, ''); // (a person: who encoded two of the scores)
       if (/real-names: off/.test(l)) off = true;
-      if (!off) { const m = [...l.matchAll(RE), ...l.matchAll(RE_CASED)].find(q => !here.some(x => x.names.test(q[1]))); if (m) bad.push(f + ':' + (i + 1) + ' "' + m[1] + '": ' + l.trim().slice(0, 100)); }
+      if (!off) { const m = [...l.matchAll(RE), ...l.matchAll(RE_CASED)].find(q => !here.some(x => x.names.test(q[1]) && !x.but?.test(l))); if (m) bad.push(f + ':' + (i + 1) + ' "' + m[1] + '": ' + l.trim().slice(0, 100)); }
       if (/real-names: on/.test(l)) off = false;
     });
   }

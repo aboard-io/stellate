@@ -30,7 +30,7 @@ function instrument(t) {
   // (a recording first, and the way to a room after it)
   if (tr.mode === 4) return g.soundCards().sort((a, b) => (a.id === 'doors') - (b.id === 'doors'));
   const title = tr.mode === 3 ? nice(tr.name) : tr.patch.name === 'INIT' ? msg('daw-plain-sound') : nice(W.S88Hosts?.at(S(), t)?.name || tr.patch.name || tr.name), wide = !!U.wide;
-  const small = innerWidth <= 820, acts = [!small && button('sound', msg('dev-replace'), () => U.toSounds(), { title: msg('dev-replace-instrument') }),
+  const small = innerWidth <= 820, acts = [!small && button('sound', msg('dev-replace'), () => U.toSounds(t), { title: msg('dev-replace-instrument') }),
     button('all', msg('dev-all'), () => { U.wide = !wide; paint(); }, { 'aria-expanded': String(wide), 'aria-label': msg('dev-all-of', { name: title }) }),
     dots('instrument.menu', title, el => menu(el, W.S88DawVoice.items(g, t, el), { label: title }))];
   const own = { acts, actsW: small ? 130 : 190, icon: sound.id, name: title };

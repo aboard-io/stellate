@@ -150,9 +150,9 @@ function view(face) {
   const art = h('div', { class: 'fs-art', 'aria-hidden': 'true' });
   const el = h('div', { class: 'fs fs-' + kind + ' fam-' + (face.sheet.family || 'none') + (face.small ? ' fs-small' : '') + (made.two ? ' fs-two' : '') }, art);
   let w = 0, ht = 0, was = '', tap = null, visible = !root.IntersectionObserver, ended = false, trigger = '';
-  let levels = null, frozen = '';
+  let levels = null, frozen = '', idle = '';
   const release = () => {
-    if (tap) { tap.stop(); made.reset?.(); }
+    if (tap) { tap.stop(); made.reset?.(); idle = ''; }
     tap = levels = null;
   };
   const visibility = () => {
@@ -194,6 +194,17 @@ function view(face) {
       });
     }
     const word = tap?.word() || '';
+    // The shared clock still polls stopped faces. Leave a settled picture
+    // alone until a reading, a setting or the state of the taps changes.
+    const alerts = tap?.alerts(word === 'test') || [];
+    if (made.kinds.includes('spectrum')) {
+      const moving = !face.small && made.moving(word);
+      const key = moving ? '' : JSON.stringify([w, ht, word, levels, alerts, face.p(),
+        face.mix(), face.bpm(), route, face.selected?.(), face.other?.(), face.cleared?.(),
+        !face.small && made.meterRow?.(word)]);
+      if (!force && key && key === idle) return;
+      idle = key;
+    }
     // (a small one is always the shape of the settings, still, with how loud it is before and after at its side)
     const side = face.small && w >= 120 ? METERS : 0, now = made.look(w - side, ht, face.small ? '' : word, track);
     if (face.small) now.word = !word ? 'settings' : word === 'live' && levels && Math.max(...levels) < -60 ? 'settings' : word;
@@ -206,7 +217,7 @@ function view(face) {
       const v = face.p()[g.k]; if (g.v !== v) { g.v = v; g.e.sees(v, P.dragging); }
     }
     el.dataset.word = now.word;
-    face.say?.(now.word, now.text, now.side, tap?.alerts(now.word === 'test') || []);
+    face.say?.(now.word, now.text, now.side, alerts);
   }
   made.mount?.(el);
   const ro = new ResizeObserver(() => { w = el.clientWidth; ht = el.clientHeight; was = ''; show(); });
@@ -438,27 +449,52 @@ function gridHz(box, X, small) {
   return out;
 }
 /** WHAT IS HEARD, AS AN EYE CAN FOLLOW IT: short notes would make a spectrum jump up and vanish many times a second. It rises over a few
- *  frames and sinks slowly, and when nothing comes any more it goes on sinking until it is gone. low: where there is nothing */
+ *  frames and sinks slowly until it is below the floor of this particular picture. */
 const RISE = 70, FALL = 420;
-function followed(low = -96) {
-  let to = null, now = null, at = 0, came = -1e9;
+function followed(floor = -90) {
+  const low = -96;
+  let to = null, now = null, at = 0, came = 0, moving = false;
   return {
-    hear(list) { to = Array.from(list); came = performance.now(); if (now?.length !== to.length) now = to.map(() => low); },
-    /** where it stands at this moment, or null when there is nothing to see */
-    see() {
+    hear(list) {
+      if (!list.some(v => v > floor)) {
+        if (to) { to = null; moving = true; }
+        return;
+      }
+      came = performance.now();
+      if (now?.length !== list.length) {
+        now = Array(list.length).fill(low);
+        at = came;
+      }
+      // Tap buffers are reused. Keep our own target, even between frames.
+      if (!to || to.length !== list.length) to = Array(list.length);
+      for (let i = 0; i < list.length; ++i) {
+        const v = Math.max(low, list[i]);
+        if (to[i] !== v) moving = true;
+        to[i] = v;
+      }
+    },
+    moving: () => moving || !!to && performance.now() - came > 200,
+    /** Freeze armed in silence waits for the first sound. */
+    see(freeze = false) {
       if (!now) return null;
-      const time = performance.now(), dt = Math.min(100, Math.max(0, time - at)), ended = time - came > 200; at = time;
+      const time = performance.now(), dt = clamp(time - at, 0, 100);
+      at = time;
+      if (time - came > 200) to = null;
+      if (freeze && to && !now.some(v => v > floor)) now = to.slice();
       const up = 1 - Math.exp(-dt / RISE), down = 1 - Math.exp(-dt / FALL);
-      let seen = false;
-      now = now.map((v, i) => {
-        const goal = ended ? low : Math.max(low, to[i]), next = v + (goal - v) * (goal > v ? up : down);
-        if (next > low + 3) seen = true;
-        return next;
-      });
-      if (ended && !seen) now = to = null;
+      moving = false;
+      for (let i = 0; i < now.length; ++i) {
+        const goal = to ? to[i] : low, diff = goal - now[i];
+        if (Math.abs(diff) < .01) now[i] = goal;
+        else {
+          moving = true;
+          now[i] += diff * (diff > 0 ? up : down);
+        }
+      }
+      if (!to && !now.some(v => v > floor)) { now = null; moving = false; }
       return now;
     },
-    end() { now = to = null; }
+    end() { now = to = null; moving = false; }
   };
 }
 /** a spectrum from the engine (96 bands from 20 Hz to 20 kHz) as points */
@@ -485,7 +521,8 @@ function shoulderOf(d) {
 }
 function curvePart(face, lay) {
   const handles = partHandles(lay);
-  let X = x => x, Y = y => y, loud = -120, fall = 0;
+  let X = x => x, Y = y => y, loud = -120, fall = 0, shown = -60;
+  const level = () => Math.max(-60, loud);
   const at = more => { const p = face.p().slice(); for (const [k, v] of Object.entries(more || {})) p[+k] = Math.round(v); return face.probe('transfer', p); };
   for (const n of handles) n.drag = (dx, dy, v) => (n.role === 'across' ? chase(q => X(shoulderOf(at({ [n.k]: q }))[0]), v, dx)
     : chase(q => { const d = at({ [n.k]: q }); return Y(d.y[d.y.length - 1]); }, v, dy));
@@ -496,6 +533,7 @@ function curvePart(face, lay) {
     loud = Math.max(top, loud - 24 * secs); // (the loudest of the last moment, falling as a meter does)
   }
   function look(box, word, track) {
+    shown = level();
     const out = [], spots = {}, small = face.small, d = at() || track.see(face.unit({ view: 'transfer' }));
     if (!d) return { html: out, at: spots, text: '', word: 'settings' };
     const tall = d.y.reduce((a, v) => Math.max(a, Math.abs(v)), 0), top = [1, 1.5, 2, 3].find(v => v >= tall) || 3;
@@ -525,27 +563,28 @@ function curvePart(face, lay) {
     const text = bend == null ? msg('fxface-curve-straight') : msg(odd ? 'fxface-curve-lopsided' : 'fxface-curve', { level: '−' + Math.round(-db(bend)) });
     return { html: out, at: spots, text, word: live ? word : d.sr ? 'test' : 'settings' };
   }
-  return { handles, hear, look, kinds: ['level'] };
+  return { handles, hear, look, kinds: ['level'],
+    moving: word => word && level() !== shown, reset() { loud = -120; } };
 }
 
 // ---- what it adds over one low note, or over the sound as it plays
 function harmonicsPart(face, lay) {
   const handles = partHandles(lay), LOW = -72;
   let X = x => x, wide = 1;
-  const cameNow = followed(), gaveNow = followed();
+  const cameNow = followed(LOW), gaveNow = followed(LOW);
   for (const n of handles) n.drag = (dx, dy, v) => { const q = face.sheet.params[n.k]; return knobAt(q, clamp(real(q, v) * Math.pow(1000, dx / wide), q.low, q.high)); };
   function hear(kind, got) {
     if (kind !== 'spectrum') return;
     cameNow.hear(got.in); gaveNow.hear(got.out);
   }
   function look(box, word, track) {
-    const came = cameNow.see(), gave = gaveNow.see(), out = [], spots = {}, live = (word === 'live' || word === 'test') && gave && gave.some(v => v > -66), small = face.small;
+    const came = cameNow.see(), gave = gaveNow.see(), out = [], spots = {}, live = gave?.some(v => v > LOW), small = face.small;
     X = alongHz(box); wide = box.w; const Y = v => box.y + clamp(v / LOW, 0, 1) * box.h, foot = box.y + box.h;
     const d = live ? null : face.probe('harmonics', face.p()) || track.see(face.unit({ view: 'harmonics' }));
     out.push(...gridHz(box, X, small), draw('path', { class: 'fs-floor', d: `M${box.x} ${f1(foot)}H${f1(box.x + box.w)}` }));
     if (!small) for (const v of [-24, -48]) out.push(draw('path', { class: 'fs-grid', d: `M${f1(box.x)} ${f1(Y(v))}H${f1(box.x + box.w)}` }), words(box.x - 5, Y(v) + 4, '−' + -v, 'text-anchor="end"'));
     if (live) {
-      const a = bands(came, X, Y), b = bands(gave, X, Y);
+      const a = bands(came || [], X, Y), b = bands(gave, X, Y);
       out.push(draw('path', { class: 'fs-does', d: under(b, foot) }), draw('path', { class: 'fs-came', d: under(a, foot) }), draw('path', { class: 'fs-out thin', d: line(b) }));
       out.push(words(box.x, box.y + 11, msg('fxface-what-it-adds')));
     } else if (d) {
@@ -558,9 +597,11 @@ function harmonicsPart(face, lay) {
       const q = face.sheet.params[n.k], x = X(real(q, face.p()[n.k] ?? q.def));
       out.push(draw('path', { class: 'fs-limit', d: `M${f1(x)} ${f1(box.y + 18)}V${f1(foot)}` })); spots[n.role + n.k] = [x, box.y + box.h * 0.3];
     }
-    return { html: out, at: spots, text: '', word: live ? word : d && !d.sr ? 'test' : 'settings' };
+    return { html: out, at: spots, text: '', word: live ? word || 'settings' : d && !d.sr ? 'test' : 'settings' };
   }
-  return { handles, hear, look, kinds: ['spectrum'] };
+  return { handles, hear, look, kinds: ['spectrum'],
+    moving: () => cameNow.moving() || gaveNow.moving(),
+    reset() { cameNow.end(); gaveNow.end(); } };
 }
 
 // ---- a filter of four stages that sings, and how far a note opens it
@@ -581,7 +622,7 @@ function filterPart(face, lay) {
   const val = (q, more) => (q ? real(q, more?.[q.k] ?? face.p()[q.k] ?? q.def) : 0);
   const make = more => { const cut = val(C, more), open = Math.min(32000, cut * Math.pow(2, val(O, more))); return { cut, open, loop: ladderLoop(val(E, more)) }; };
   let X = x => x, Y = y => y;
-  const coming = followed();
+  const coming = followed(-84);
   const peak = more => { const d = make(more); return ladder(d.cut, d.cut, d.loop); }; // (right at the cutoff, on the curve)
   for (const n of handles) n.drag = (dx, dy, v) => (n.k === C.k ? chase(q => X(make({ [n.k]: q }).cut), v, dx)
     : n.k === O?.k ? chase(q => X(make({ [n.k]: q }).open), v, dx) : chase(q => Y(peak({ [n.k]: q })), v, dy));
@@ -611,7 +652,8 @@ function filterPart(face, lay) {
     const sings = d.loop >= 4, text = sings ? msg('fxface-filter-sings', { hz: hzWord(d.cut) }) : O && d.open > d.cut * 1.02 ? msg('fxface-filter-opens', { hz: hzWord(d.cut), open: hzWord(Math.min(d.open, HIGHHZ)) }) : msg('fxface-filter', { hz: hzWord(d.cut) });
     return { html: out, at: spots, text, word: 'settings' };
   }
-  return { handles, hear, look, kinds: ['spectrum'] };
+  return { handles, hear, look, kinds: ['spectrum'],
+    moving: coming.moving, reset: coming.end };
 }
 
 // ---- what a note does over its own time: up, back to where it holds, and away once the key is let go
@@ -760,7 +802,8 @@ const parted = kind => face => {
     if (q) for (const [k, v] of Object.entries(q.at)) { const n = b.handles.find(z => z.role + z.k === k); at[n.role + '.side' + n.k] = v; }
     return { html: p.html.concat(q ? q.html : []).join(''), at, text: p.text, word: p.word, side: q?.word };
   }
-  return { two: !!b, reset() { a.reset?.(); b?.reset?.(); }, handles: a.handles.concat(sides), hear: (kind, d) => { a.hear(kind, d); b?.hear(kind, d); }, look, kinds: a.kinds.concat(b ? b.kinds : []) };
+  return { two: !!b, moving: word => a.moving?.(word) || b?.moving?.(word),
+    reset() { a.reset?.(); b?.reset?.(); }, handles: a.handles.concat(sides), hear: (kind, d) => { a.hear(kind, d); b?.hear(kind, d); }, look, kinds: a.kinds.concat(b ? b.kinds : []) };
 };
 const rootPair = (wr, d) => {
   const wc = Math.min(wr, Math.PI), dc = d + Math.max(0, wr - Math.PI) * .5;
@@ -957,17 +1000,17 @@ function surgicalMeter(x, y, right, level, threshold, range, band) {
 const gainScale = p => 3 * 2 ** Math.round((p[91] ?? 67) * .03);
 
 function surgicalShape(face) {
-  let spectrum, other, release, source = -1, drag, last, held;
+  let other, release, source = -1, drag, last, held;
   let lastRow, rowTime;
-  let frozen, peaks, cleared, newFrame = false;
+  let frozen, peaks, cleared, waitForPeak = false;
   const cameNow = followed(), gaveNow = followed(), otherNow = followed();
   // Tap buffers are reused. A frozen frame and a peak trace must own their samples.
   function hear(kind, data) {
     if (kind !== 'spectrum') return;
-    spectrum = data;
-    newFrame = true;
     cameNow.hear(data.in);
     gaveNow.hear(data.out);
+    if (waitForPeak) specDirty = true;
+    waitForPeak = false;
   }
   let fresh = -Infinity, retry = 0, specDirty = true, specKey = '', specHtml = '';
   const grips = [], { h } = root.S88Plain;
@@ -979,12 +1022,17 @@ function surgicalShape(face) {
   const reset = () => {
     release?.();
     source = -1;
-    release = spectrum = other = frozen = peaks = null;
+    release = other = frozen = peaks = null;
+    waitForPeak = false;
     for (const q of [cameNow, gaveNow, otherNow]) q.end();
-    newFrame = false;
     specDirty = true;
     stop();
   };
+  function moving() {
+    if (source >= 0 && (!release && performance.now() >= retry ||
+        other && performance.now() - fresh >= 200)) return true;
+    return !frozen && (specDirty || cameNow.moving() || gaveNow.moving() || otherNow.moving());
+  }
   const overlay = t => {
     if (source === t && (t < 0 || release || performance.now() < retry)) return;
     release?.();
@@ -1088,17 +1136,19 @@ function surgicalShape(face) {
     }
   }
   let signature = '', curve = '', positions, baseKey = '', baseFilters = null;
-  function look(w, ht, word) {
-    const small = face.small, selected = face.selected(), k = selected * 10;
-    let row = (word === 'live' || word === 'test') && face.place && root.S88.status?.mix?.insertNow?.find(
+  function meterRow(word) {
+    const row = word && face.place && root.S88.status?.mix?.insertNow?.find(
       r => r[0] === (face.place.t ?? -1 - face.place.group) &&
         r[1] === face.place.slot && r.length >= 3 + face.sheet.params.length + 16);
     if (row && row !== lastRow) {
       lastRow = row;
       rowTime = performance.now();
     }
-    if (row && performance.now() - rowTime >= 200) row = null;
-    const settings = face.p(), sr = RATE();
+    return row && performance.now() - rowTime < 200 ? row : null;
+  }
+  function look(w, ht, word) {
+    const small = face.small, selected = face.selected(), k = selected * 10;
+    const row = meterRow(word), settings = face.p(), sr = RATE();
     const mix = row && face.modulated?.('mix') ? row[2] : face.mix();
     // Only pull parameter values from the engine meter where a route or lane
     // is moving them, so live edits never snap back to a stale meter row.
@@ -1116,44 +1166,42 @@ function surgicalShape(face) {
     const range = (p[k + 6] - 50) * .36;
     const dynamic = !small && range && p[80 + selected] < 50;
     if (!small) {
-      overlay(word ? face.other() : -1);
+      // The level tap can lapse before either spectrum has sunk.
+      overlay(still.matches || face.measuring?.() === false ? -1 : face.other());
       if (other && performance.now() - fresh >= 200) other = null;
-      const sinks = { in: cameNow.see(), out: gaveNow.see() }, beside = otherNow.see();
-      if (!frozen && (sinks.in || beside)) specDirty = true;
       const freeze = p[89] >= 50, hold = p[90] >= 50;
+      if (moving()) specDirty = true;
       const clear = face.cleared?.();
       if (!hold || cleared !== clear) {
         if (peaks) specDirty = true;
+        waitForPeak = hold && cleared != null;
         peaks = null;
         cleared = clear;
       }
       if (!freeze && frozen) { frozen = null; specDirty = true; }
-      if (word && spectrum && !frozen) {
-        if (hold && newFrame) {
-          const bins = spectrum.out;
-          if (!peaks || peaks.length !== bins.length) peaks = bins.slice();
-          else for (let i = 0; i < bins.length; ++i) peaks[i] = Math.max(peaks[i], bins[i]);
+      let frame = frozen;
+      if (!frame) {
+        const input = cameNow.see(freeze), output = gaveNow.see(freeze);
+        const beside = otherNow.see(freeze);
+        // Hold the highest point actually drawn, even before the level tap starts.
+        if (hold && output && !waitForPeak) {
+          if (peaks?.length !== output.length) peaks = output.slice();
+          else for (let i = 0; i < output.length; ++i) peaks[i] = Math.max(peaks[i], output[i]);
         }
-        if (freeze) {
-          frozen = { in: sinks.in?.slice() || spectrum.in.slice(), out: sinks.out?.slice() || spectrum.out.slice(), other: beside?.slice(), source };
-          specDirty = true;
-        }
+        frame = { in: input, out: output, other: beside, source };
+        if (freeze && (input || output)) frozen = frame;
       }
-      newFrame = false;
-      const frame = frozen || (sinks.in && sinks.out && sinks);
-      const overlap = frozen ? (source === frozen.source && frozen.other) : beside;
-      const sk = `${w}|${ht}|${!!frame}|${!!overlap}|${!!peaks}|${!!dynamic}`;
+      const overlap = source === frame.source && frame.other;
+      const sk = `${w}|${ht}|${!!frame.in}|${!!frame.out}|${!!overlap}|${!!peaks}|${!!dynamic}`;
       if (specDirty || sk !== specKey) {
         specDirty = false;
         specKey = sk;
         const out = [];
-        if (frame) {
-          out.push(draw('path', { class: 'fs-came', d: under(spec(frame.in), bottom) }),
-            draw('path', { class: 'fs-does strong', d: under(spec(frame.out), bottom) }));
-          if (overlap) out.push(draw('path', { class: 'eq-overlap', d: under(spec(overlap), bottom) }));
-        }
+        if (frame.in) out.push(draw('path', { class: 'fs-came', d: under(spec(frame.in), bottom) }));
+        if (frame.out) out.push(draw('path', { class: 'fs-does strong', d: under(spec(frame.out), bottom) }));
+        if (overlap) out.push(draw('path', { class: 'eq-overlap', d: under(spec(overlap), bottom) }));
         if (peaks) out.push(draw('path', { class: 'eq-peak', d: line(spec(peaks)) }));
-        if (frame || peaks || dynamic) {
+        if (frame.in || frame.out || overlap || peaks || dynamic) {
           out.push(words(w - 1, 11, 'dBFS', 'text-anchor="end"'));
           for (const v of [0, -45, -90])
             out.push(words(right + 3, top + (bottom - top) * v / -90 + 4, v));
@@ -1251,7 +1299,7 @@ function surgicalShape(face) {
     return { html: specHtml + curve + meter, at: {}, word: measured && word || 'settings',
       text: [face.value(k + 4), info, peakLabel, amount, wait].filter(Boolean).join(' · ') };
   }
-  return { mount, reset, stop, handles: [], look, hear, kinds: ['spectrum'] };
+  return { mount, reset, stop, moving, meterRow, handles: [], look, hear, kinds: ['spectrum'] };
 }
 
 

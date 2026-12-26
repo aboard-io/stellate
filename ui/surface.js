@@ -596,16 +596,23 @@ for (const e of ['pointerup', 'keyup']) addEventListener(e, v => {
   const grip = v.target.closest?.('.za-grip');
   if (grip) setTimeout(() => { if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); if (grip.grip.region === 'work') wholeRows($('#daw [data-in=main] .surface')); }, 80);
 }, true);
-/** the dock begins where a row of the song ends, so that its edge cuts no track in two: the end that is nearest to where a hand put it */
+/** the dock begins where a row of the song ends, so that its edge cuts no track in two: the end that is nearest to where a hand put it.
+ *  It is worked out from the sizes the shell was asked for, not from those on the screen: in a low window the shell makes the bar and
+ *  the dock's head lower as the dock grows, and an answer that is made of its own result is never the same twice */
 function wholeRows(surface) {
-  const grip = /** @type {any} */ ($('.za-grip.tall'))?.grip, bar = $('#daw [data-in=bar]'), head = $('#daw [data-in=dock]');
-  if (!app || !surface || app.shell.effective !== 'stellate/studio:classic' || g.U.shut || !bar || !head || $('.za-grip.tall:active')) return;
-  const type = grip?.type || 1, all = innerHeight - bar.offsetHeight - head.offsetHeight, asked = (keptView.sizes?.work ?? 372) * type, room = all - asked;
-  const top = surface.getBoundingClientRect().top, ends = [...surface.querySelectorAll('.arr .head')].map(e => e.getBoundingClientRect().bottom - top + surface.scrollTop), may = ends.filter(e => all - e <= innerHeight * 0.48);
-  // (a song that ends above it has nothing to cut, and the shells give a part 48 of the window's 100 at most)
+  if (!app || !surface || app.shell.effective !== 'stellate/studio:classic' || g.U.shut || $('.za-grip.tall:active')) return;
+  const grip = /** @type {any} */ ($('.za-grip.tall'))?.grip, big = grip?.type || 1;
+  const [bar, , head, usual] = Places.shells({ type: big, grown: grown() }).classic.rows;
+  const fixed = (bar + head) * big, all = innerHeight - fixed;
+  // (the shells give the bar, the head and the dock three fifths of the window at most)
+  const most = innerHeight * 0.6 - fixed, room = all - (keptView.sizes?.work ?? usual) * big;
+  const top = surface.getBoundingClientRect().top - surface.scrollTop;
+  const ends = [...surface.querySelectorAll('.arr .head')].map(e => e.getBoundingClientRect().bottom - top);
+  const may = ends.filter(e => all - e <= most);
+  // (a song that ends above it has nothing to cut)
   if (!may.length || ends.at(-1) <= room) return;
-  const end = may.reduce((a, b) => Math.abs(b - room) < Math.abs(a - room) ? b : a), px = Math.round((all - end) / type);
-  if (px < 160 || Math.abs(px - (grip?.px ?? asked / type)) < 1) return;
+  const end = may.reduce((a, b) => Math.abs(b - room) < Math.abs(a - room) ? b : a), px = Math.round((all - end) / big);
+  if (px < 160 || Math.abs(px - (grip?.px ?? usual)) < 1) return;
   requestAnimationFrame(() => { if (app.shell.effective === 'stellate/studio:classic') app.run('shell.size', { shell: 'stellate/studio:classic', region: 'work', px }); });
 }
 /** the dock opens over the lower tracks, and the mixer can choose one that is out of sight: the track that is chosen comes into view */

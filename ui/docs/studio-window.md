@@ -27,7 +27,7 @@ Table: The bar, from left to right
 | **Undo**, **Redo** | Take back the last change, and make it again. |
 | **Song**, **Map** | Show the song as tracks, or the map. |
 
-Hold the pointer over a button that has only a picture to read its name.
+Rest the pointer on a button or a control to read what it is, the key that does the same, and its value. Along a row of buttons the next one speaks at once. It speaks for the keyboard too, as you press Tab.
 
 The dark display in the bar also has the messages of the program, such as **Nothing was recorded**. A message goes away by itself. A click puts it away sooner.
 
@@ -53,7 +53,8 @@ Table: What a hand does in the song
 | Click the head of a track | Chooses the track. |
 | Double-click the head of a track | Opens its instrument and effects in **Devices**. |
 | Drag along the strip over the bar numbers | Marks the bars that **Loop** repeats. |
-| The right button on a clip, a part or a head | Opens its menu. |
+| The right button, or a finger held, on a clip, a part, a head or a control | Opens its menu. |
+| The right button on the comment icon | Opens the menu of your browser. This is the only place where it opens. |
 
 [Arranging a song](timeline.md) describes the parts and the rows. [Tracks](tracks.md) describes the heads.
 

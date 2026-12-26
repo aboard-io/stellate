@@ -42,7 +42,7 @@ let genre = {
   comping: {style: "wash"},
   melody: {style: "dub", by: {recite: 2, song: 2}, notes: [3, 6], rests: 40},
   drone: {sound: "Slow FM drone", plays: "drone", player: "HUM", level: -4},
-  voice: {sound: "Whisper", plays: "own", player: "MURMUR", level: 1},
+  voice: {sound: "Bass clarinet, model", plays: "own", player: "MURMUR", octave: -1, level: -5},
 }
 
 let reading = {
@@ -60,7 +60,7 @@ let reading = {
   has: ["bass", "guitars", "singer", "murmur", "hum"],
   lacks: ["piano", "strings"],
   rhythm: "Slow and even, close to a march, without the lilt of the earlier records.",
-  melody: "Few notes, high and thin against the low bass, with a whisper under them.",
+  melody: "Few notes, high and thin against the low bass, with a low murmur under them.",
   harmony: "One minor chord and the flat second that leans on it.",
   instruments: "Electric bass, live and programmed drums, distorted guitars, keyboards that hum, two or three singers.",
   form: "One long rise: bass, beat, voice, and guitars that grow until nothing else is heard; then cut.",

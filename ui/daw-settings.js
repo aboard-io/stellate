@@ -10,6 +10,7 @@ const T = window.S88Settings, { word, LISTS, kindOf, EQSAY } = T;
 
 /** how the value of a turned setting reads on the page (d.text is how a command says it) */
 const reads = d => v => {
+  if (d.none && v < 0) return msg('settings-off');
   const how = { places: d.step >= 1 ? 0 : d.step >= 0.1 ? 1 : 2, sign: d.min < 0 && !!d.unit };
   const say = { Hz: d.curve ? Units.hz : null, ms: d.curve ? Units.ms : null, dB: Units.db, st: Units.semitones, m: d.min >= 0 ? Units.metres : null }[d.unit];
   if (say) return say(v, d.curve || say === Units.metres ? undefined : how);
@@ -30,7 +31,7 @@ function one1(path, s, c, o = {}) {
   if (d.control === 'chosen') return d.values && typeof d.values[0] !== 'string' ? null : pick(label, d.choices, d.values ? d.values.indexOf(at) : at, i => put(d.values ? d.values[i] : i), path.join('.'));
   if (d.control === 'switched' && s.bool) return h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'data-k': path.join('.'), 'aria-checked': String(!!at), 'aria-label': label, onclick: () => put(at ? 0 : 1) }, h('i')), h('b', null, label));
   if (d.curve) return knob({ id: path.join('.'), k, label, about: o.about, value: T.placeAt(d, at) * 100, color: c, format: v => reads(d)(T.valueAt(d, v / 100)), set: (v, id) => edit([O.set(path, T.valueAt(d, v / 100))], label.toUpperCase(), id), done: g.paint });
-  if (s.t === 'int' || s.t === 'num') return K(label, path, { min: s.min, max: s.max, def: s.def, mid: d.mid, color: c, about: o.about, step: d.step || 1, format: s.max - s.min <= 20 && s.t === 'num' ? reads(d) : null });
+  if (s.t === 'int' || s.t === 'num') return K(label, path, { min: s.min, max: s.max, def: s.def, mid: d.mid, color: c, about: o.about, step: d.step || 1, format: d.none || s.max - s.min <= 20 && s.t === 'num' ? reads(d) : null });
   if (d.control === 'typed') return h('label', { class: 'fld' }, h('input', { class: 'pl-in', 'aria-label': label, 'data-k': path.join('.'), value: now ?? '', maxlength: s.max, onchange: e => put(e.target.value) }), h('b', null, label));
   return null;
 }

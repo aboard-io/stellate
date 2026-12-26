@@ -135,7 +135,7 @@ pattern("GOOD NIGHT", 32, comp([G, D], [[0, 16, 74]], 0))
 
 # ---- the tenor: the tune, his words on his notes (the karaoke's lines are these). Pitch correction, set for once to
 # the song's key and not the station's
-singer(3, "POND TENOR", 19, 36, 0, [8, 0, 20])
+singer(3, "POND TENOR", 19, 38, 0, [8, 0, 20])
 preset.load for="insert" name="Hard pitch correction" t=3
 insert.param k=0 slot=0 t=3 value=2
 pattern.name value="VERSE 1"
@@ -163,7 +163,7 @@ pattern.len value=32
 sing(line([[0, 67, 12], [16, 66, 14]], 100), "good night")
 
 # ---- the diva: the thirds over the chorus, the tenor's words (she types none of her own)
-singer(4, "PRIMA SOW", 18, 38, 24, [0, 0, 26])
+singer(4, "PRIMA SOW", 18, 23.5, 24, [0, 0, 26])
 samewords(3)
 pattern("THIRDS", 64, line(third1, 92))
 pattern.new
@@ -172,7 +172,7 @@ pattern.new
 pattern("GOOD NIGHT", 32, line([[0, 71, 12], [16, 74, 14]], 92))
 
 # ---- the cook: the sixths under it, the same words
-singer(5, "LUTEFISK", 17, 46, -24, [0, 0, 20])
+singer(5, "LUTEFISK", 17, 52, -24, [0, 0, 20])
 samewords(3)
 let under1 = []
 for x in third1
@@ -189,7 +189,7 @@ pattern.new
 pattern("GOOD NIGHT", 32, line([[0, 62, 12], [16, 62, 14]], 92))
 
 # ---- the goblins: they laugh in the gaps of the chorus, and the break is theirs. The crowd laughs with them
-singer(6, "GOBLINS", 15, 48, 12, [18, 0, 14])
+singer(6, "GOBLINS", 15, 19, 12, [18, 0, 14])
 preset.load for="insert" name="Laugh on the drop" t=6
 insert.mix slot=0 t=6 value=40
 pattern.name value="HA HA"
@@ -208,7 +208,7 @@ pattern.len value=32
 sing(line([[26, 78, 1], [28, 81, 1], [30, 86, 2]], 100), "ha ha ha")
 
 # ---- the ghost choir: the chords held, in the short verse and the break, their echoes by second class mail
-singer(7, "GHOSTS", 13, 32, 0, [0, 0, 40])
+singer(7, "GHOSTS", 13, 20.5, 0, [0, 0, 40])
 preset.load for="insert" name="Slow shuffled echo" t=7
 pattern.name value="OOH"
 pattern.len value=64

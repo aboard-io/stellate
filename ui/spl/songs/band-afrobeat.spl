@@ -2155,17 +2155,14 @@ counter.patch = {
 
 # VOICE
 voice.patch = {
-  name: "Alto trio, sung", cut: 86, width: 70, gain: -3.94, speech: {vib: 20},
+  name: "Alto trio, sung", filter: 0, cut: 127, width: 70, gain: -6, speech: {vib: 0, glide: 0},
   ops: [
     {
-      "type": "VOICE", vel: 40, vowel: 15, cons: 85, breath: 12, env: {a: 100, d: 900, s: 90, r: 700},
-      table: "", morph: {stages: []}, damp: 50, snap: 0, choir: 3, harmony: 3, "len": 17, rd: 0.75, effort: 65,
-      singRing: 30, vibRate: 5.8, style: 1, scoop: 30, overshoot: 45, diction: 75,
+      type: "VOICE", engine: 6, phrasing: 80, phraseAs: 1, singRing: 100, voiceType: 2, choir: 3, harmony: 3,
+      cons: 50, breath: 50, vibDelay: 500, env: {a: 1, d: 0, s: 100, r: 50},
     },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # ---- what the band composer keeps, to write this song again or carry it on

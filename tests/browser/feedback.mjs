@@ -57,18 +57,19 @@ async function middle(p, selector) {
 const SCREENS = [
   { name: 'Front page', at: null, on: '.start-choice', is: /Write my first song/ },
   { name: 'Song', at: '#song', on: '.track [data-k^=cl]', is: /^Song, / },
-  { name: 'Bass, Sound', at: '#t1.sound', on: '[role=slider][data-k*=level]', is: /^Bass, .*Level knob$/ },
+  { name: 'Bass, Sound', at: '#t1.sound', on: '[role=slider][data-k*=level]', is: /^Bass, .*Level slider$/ },
   { name: 'Keys, Notes', at: '#t2.p3', on: '[data-k=roll]', is: /^Keys, (Note )?[A-G]/, drawn: true },
   { name: 'Mix', at: '#mix', on: '[data-card=t1] [aria-label*=Mute]', is: /Mute Bass/ },
   { name: 'Library', at: '#map/at/lib', on: '.za-map canvas', is: /^(Map|Library), \w+/, drawn: true },
-  { name: 'Orrery Kestrel', at: '#rack:orrery-kestrel/in', on: '[role=slider][aria-label*=CUTOFF]', is: /CUTOFF knob$/ },
+  { name: 'Orrery Kestrel', at: '#rack:orrery-kestrel/in', on: '[role=slider][aria-label*=CUTOFF]', is: /CUTOFF$/ },
   { name: 'A first song', at: '#manual.first-song/in', on: '.room h1', is: /A first song/ },
 ];
 try {
   for (const [size, how] of [['desk', DESK], ['phone', PHONE]]) for (const s of SCREENS) {
     const label = s.name + ', ' + size, p = await open(s.at === null ? site : site + '?demo=river' + s.at, how), said = `${label}: too bright`;
     const [x, y] = await middle(p, s.on), was = await settled(p), place = await where(p), b = await icon(p).boundingBox();
-    assert(b.width >= 44 && b.height >= 44 && b.y < 130 && b.x > how.viewport.width * 0.6, `${label}: the icon is at the top right, ${JSON.stringify(b)}`);
+    const least = size === 'phone' ? 44 : 42; // (docs/GRID.md: what is pressed is 42 px at a desk, more under a finger)
+    assert(b.width >= least && b.height >= least && b.y < 130 && b.x > how.viewport.width * 0.6, `${label}: the icon is at the top right, ${JSON.stringify(b)}`);
     await press(p, icon(p));
     if (how.hasTouch) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y);
     const sheet = p.locator('.fb-sheet');

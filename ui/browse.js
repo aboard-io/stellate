@@ -189,7 +189,7 @@ async function drumOf(e) {
   return p.patch;
 }
 /** a drum put on a pad, or by itself on a track; a recording in the place of a clip. One step of undo */
-async function usePart(e, t, { pad, clip }) {
+async function usePart(e, t, { pad, clip }, current) {
   const tr = M.song.tracks[t], name = e.name.toUpperCase().slice(0, 24);
   if (clip != null) {
     const was = (tr.clips || [])[clip], i = itemOf(e);
@@ -197,7 +197,7 @@ async function usePart(e, t, { pad, clip }) {
     await readyFor(i);
     const { media } = await SK.clip(i), { off, len, hits, ...kept } = was;
     void off; void len; void hits;
-    if (M.song.tracks[t]?.clips?.[clip] !== was) return false;
+    if (!current() || M.song.tracks[t]?.clips?.[clip] !== was) return false;
     if (!g.edit([O.set(['tracks', t, 'clips', clip], root.S88Clips.tidy({ ...kept, media, name: e.name.slice(0, 40) }))], 'USE ' + name)) return false;
     root.S88Takes.sync();
     g.say(msg('browse-is-now', { track: was.name || g.nice(tr.name), name: e.name }));
@@ -206,27 +206,101 @@ async function usePart(e, t, { pad, clip }) {
   if (tr.mode === 3 && pad == null) pad = g.U.pad || 0;
   if (tr.mode === 3 ? !tr.kit[pad] : tr.mode === 4) throw new Error(msg('browse-not-the-drums'));
   const patch = await drumOf(e), was = tr.mode === 3 ? g.padsOf(tr)[pad] : g.nice(tr.name);
+  if (!current()) return false;
   if (C.exec('sound.put', { sound: { patch }, name }, { at: { track: t, ...(tr.mode === 3 ? { pad } : {}) }, label: 'USE ' + name }) === false) return false;
   g.say(msg('browse-is-now', { track: was, name: e.name }));
   g.hearSoon(t, tr.mode === 3 ? pad : undefined);
   return true;
 }
+// Stopping an audition is independent of cancelling a choice still loading.
+let useTurn = 0;
+function cancelUse() { ++useTurn; }
 /** put on sound T, or opened as the song. One step of undo */
 async function use(e, t, at = {}) {
-  if (at.clip != null || at.pad != null || e.hit) { stop(); return usePart(e, t, at).catch(x => { g.say(String(x.message || x)); return false; }); }
-  stop(); const tr = M.song.tracks[t], i = itemOf(e);
+  const mine = ++useTurn, song = M.song.id;
+  const current = () => mine === useTurn && song === M.song.id;
+  stop();
+  const tr = M.song.tracks[t], i = itemOf(e);
   try {
-    if (e.shelf === 'songs' || e.shelf === 'genres') { g.say(e.shelf === 'genres' ? msg('browse-writing-a-song') : msg('browse-opening', { name: e.name })); const s = e.shelf === 'genres' ? await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) : await songOf(e); if (!g.openSong(s, e.shelf === 'genres' ? g.nice(e.src.raw.name).slice(0, 24) : s.name, e.kept?.entry)) return false; g.say(e.shelf === 'genres' ? msg('browse-new-song-is-open', { name: e.name }) : msg('files-is-open-undo-brings-the-last', { name: e.name })); return true; }
+    if (at.clip != null || at.pad != null || e.hit) return await usePart(e, t, at, current);
+    if (e.shelf === 'songs' || e.shelf === 'genres') {
+      const genre = e.shelf === 'genres';
+      g.say(genre ? msg('browse-writing-a-song') : msg('browse-opening', { name: e.name }));
+      const s = genre ? await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000))
+        : await songOf(e);
+      if (!current()) return false;
+      const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : s.name;
+      if (!g.openSong(s, name, e.kept?.entry)) return false;
+      g.say(msg(genre ? 'browse-new-song-is-open' : 'files-is-open-undo-brings-the-last',
+        { name: e.name }));
+      return true;
+    }
     if (e.shelf === 'commands') { if (!C.can(e.src.id, {})) { g.say(C.whyNot(e.src.id, {}) || msg('browse-not-here')); return false; } C.exec(e.src.id, {}); return true; }
     // (a studio, with what is in it now when it is open; and one of your own instruments. It is opened there, on the track)
     if (e.host) { const was = g.nice(tr.name); if (C.exec('track.studio', { t, id: e.host.id, name: e.host.title, ...(e.now ? { state: e.now() } : {}) }) === false) return false; g.U.t = t; g.enter('room:face'); g.say(msg('browse-is-now', { track: was, name: e.name })); return true; }
-    if (e.saved) { const d = await root.S88Hosts.read(e.saved.src); if (d.error) throw new Error(d.error); if (C.exec('instrument.put', { t, data: d.data }) === false) return false; g.say(msg('browse-is-now', { track: g.nice(tr.name), name: e.name })); g.hearSoon(t); return true; }
-    if (e.kept) { if (e.kept.kit !== (tr.mode === 3)) throw new Error(e.kept.kit ? msg('browse-a-kit-goes-on-the-drums') : msg('browse-not-the-drums')); g.edit(e.kept.ops(M.song, t), 'USE ' + e.name.toUpperCase()); g.say(msg('browse-is-now', { track: g.nice(tr.name), name: e.name })); g.hearSoon(t); return true; }
-    if (i && PARTS[i.kind]) { const p = i.kind === 'mangles' || i.kind === 'grooves' ? g.patAt(g.U.k, t) : 0; if (p < 0) throw new Error(msg('browse-rests-here', { track: g.nice(tr.name), part: g.secName(g.U.k) })); const f = await partOps(t, i, p); if (!g.edit(f(M.song), 'USE ' + e.name.toUpperCase())) return false; g.say(i.kind === 'mangles' || i.kind === 'grooves' ? msg('browse-is-on-in-part', { name: e.name, track: g.nice(tr.name), part: g.secName(g.U.k) }) : msg('browse-is-on', { name: e.name, track: g.nice(tr.name) })); if (!g.playing()) g.hearSoon(t); return true; }
-    if (SOUND.has(i.kind)) { await readyFor(i); if ((i.kind === 'kits') !== (tr.mode === 3)) throw new Error(i.kind === 'kits' ? msg('browse-a-kit-goes-on-the-drums') : msg('browse-not-the-drums')); const was = g.nice(tr.name); if (!await SK.load(t, i)) return false; g.say(msg('browse-is-now', { track: was, name: e.name })); return true; }
-    if (i.kind === 'inserts') { const q = await insertOf(i), at = (tr.inserts || []).filter(x => x && x.type !== 'OFF'); if (at.length >= M.MAX_INSERTS) throw new Error(tooMany()); g.edit([O.set(['tracks', t, 'inserts'], at.concat(M.insert(q)))], 'ADD ' + e.name.toUpperCase()); g.say(msg('browse-is-on', { name: e.name, track: g.nice(tr.name) })); return true; }
-    if (i.kind === 'fx') { const f = (Lib.named(await presets('fx'), i.name) || {}).fx, k = Math.max(0, M.song.fx.findIndex(x => x.type === 'OFF' || x.type === f.type)); g.edit([O.set(['fx', k], { ...M.song.fx[k], ...f, ret: f.ret || 60 }), ...((tr.sends || [])[k] ? [] : [O.set(['tracks', t, 'sends', k], 40)])], 'ADD ' + e.name.toUpperCase()); g.say(msg('browse-is-sent-to', { track: g.nice(tr.name), effect: e.name })); return true; }
-  } catch (x) { g.say(String(x.message || x)); return false; }
+    if (e.saved) {
+      const d = await root.S88Hosts.read(e.saved.src);
+      if (!current() || !M.song.tracks[t]) return false;
+      if (d.error) throw new Error(d.error);
+      if (C.exec('instrument.put', { t, data: d.data }) === false) return false;
+      g.say(msg('browse-is-now', { track: g.nice(tr.name), name: e.name }));
+      g.hearSoon(t);
+      return true;
+    }
+    if (e.kept) {
+      if (e.kept.kit !== (tr.mode === 3))
+        throw new Error(msg(e.kept.kit ? 'browse-a-kit-goes-on-the-drums' : 'browse-not-the-drums'));
+      if (!g.edit(e.kept.ops(M.song, t), 'USE ' + e.name.toUpperCase())) return false;
+      g.say(msg('browse-is-now', { track: g.nice(tr.name), name: e.name }));
+      g.hearSoon(t);
+      return true;
+    }
+    if (i && PARTS[i.kind]) {
+      const inPart = i.kind === 'mangles' || i.kind === 'grooves';
+      const p = inPart ? g.patAt(g.U.k, t) : 0;
+      if (p < 0) throw new Error(msg('browse-rests-here',
+        { track: g.nice(tr.name), part: g.secName(g.U.k) }));
+      const f = await partOps(t, i, p);
+      if (!current() || !g.edit(f(M.song), 'USE ' + e.name.toUpperCase())) return false;
+      const names = { name: e.name, track: g.nice(tr.name) };
+      g.say(inPart ? msg('browse-is-on-in-part', { ...names, part: g.secName(g.U.k) })
+        : msg('browse-is-on', names));
+      if (!g.playing()) g.hearSoon(t);
+      return true;
+    }
+    if (SOUND.has(i.kind)) {
+      await readyFor(i);
+      const track = M.song.tracks[t];
+      if (!current() || !track) return false;
+      const kit = i.kind === 'kits';
+      if (kit !== (track.mode === 3))
+        throw new Error(msg(kit ? 'browse-a-kit-goes-on-the-drums' : 'browse-not-the-drums'));
+      const was = g.nice(track.name);
+      if (!await SK.load(t, i, current) || !current()) return false;
+      g.say(msg('browse-is-now', { track: was, name: e.name }));
+      return true;
+    }
+    if (i.kind === 'inserts') {
+      const q = await insertOf(i);
+      if (!current()) return false;
+      const inserts = lively(M.song.tracks[t].inserts);
+      if (inserts.length >= M.MAX_INSERTS) throw new Error(tooMany());
+      g.edit([O.set(['tracks', t, 'inserts'], inserts.concat(M.insert(q)))],
+        'ADD ' + e.name.toUpperCase());
+      g.say(msg('browse-is-on', { name: e.name, track: g.nice(tr.name) }));
+      return true;
+    }
+    if (i.kind === 'fx') {
+      const f = (Lib.named(await presets('fx'), i.name) || {}).fx;
+      if (!current()) return false;
+      const k = Math.max(0, M.song.fx.findIndex(x => x.type === 'OFF' || x.type === f.type));
+      const ops = [O.set(['fx', k], { ...M.song.fx[k], ...f, ret: f.ret || 60 })];
+      if (!M.song.tracks[t].sends?.[k]) ops.push(O.set(['tracks', t, 'sends', k], 40));
+      g.edit(ops, 'ADD ' + e.name.toUpperCase());
+      g.say(msg('browse-is-sent-to', { track: g.nice(tr.name), effect: e.name }));
+      return true;
+    }
+  } catch (x) { if (current()) g.say(String(x.message || x)); return false; }
   return false;
 }
 
@@ -241,8 +315,11 @@ async function make() {
   const racks = new Map();
   // (an aging machine is on the shelf of effects, as aging:ID. The sounds' library has it again, by a name that is still answered to)
   const worn = [];
+  // (an instrument and the General MIDI program that plays it have one name: the program says its number, so that they can be told apart)
+  const plain = new Set(Lib.items().filter(i => ['models', 'patches'].includes(i.kind)).map(i => i.name));
+  const called = i => i.kind === 'gm' && plain.has(i.name) ? i.name + ', GM ' + i.ref : i.name;
   for (const i of Lib.items()) { if (i.kind === 'wear') { worn.push(i); continue; } if (i.kind === 'racks') { racks.set(i.ref, i); continue; } if (/:(off|init)$/.test(i.id)) continue; const fam = i.kind === 'kits' ? 'Drum kits' : i.family, sound = SOUND.has(i.kind), fx = i.kind === 'inserts' || i.kind === 'fx';
-    add(LIB[i.shelf] || 'parts', fam, { id: i.id, name: i.name, about: i.about, says: i.group === fam || i.group === 'Kit' ? '' : i.group, icon: drawn(i, fam), item: i, hear: sound || fx || !!PARTS[i.kind], use: sound || fx || !!PARTS[i.kind], verb: msg('browse-use') }); }
+    add(LIB[i.shelf] || 'parts', fam, { id: i.id, name: called(i), about: i.about, says: i.group === fam || i.group === 'Kit' ? '' : i.group, icon: drawn(i, fam), item: i, hear: sound || fx || !!PARTS[i.kind], use: sound || fx || !!PARTS[i.kind], verb: msg('browse-use') }); }
   const cat = root.S88SysModules.buildCatalog({ libIndex: idx, labApps: root.S88StudioLabs.APPS, customGenres: [], courses: (scripts.courses || []).map(c => ({ id: c.id, title: c.name })), tutorials: idx.tutorials, genresCatalog: genres.genres || genres });
   for (const it of cat.all) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
     const r = it.kind === 'rack' && (it.kit ? Lib.get('kits:' + it.kit) : racks.get(it.id)), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
@@ -274,7 +351,7 @@ const all = { ready: () => coming || (coming = make()), get: id => byId.get(id) 
 const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t, ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}) }) : use(e, t, { pad, clip })), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
 return {
   ready: all.ready, get shelves() { return shelves; }, get: all.get, search, ...byName,
-  sample: heardAs, audition: hear, watchHearing, stop, circuitOps, again, get on() { return on; },
+  sample: heardAs, audition: hear, watchHearing, stop, cancelUse, circuitOps, again, get on() { return on; },
   family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null
 };
 };

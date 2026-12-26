@@ -127,7 +127,7 @@ song.name value="THE FORECAST"
 song.bpm value=100
 track.select t=6
 track.rename t=6 value="ANNOUNCER"
-preset.load for="patch" name="Narrator, spoken" t=6
+preset.load for="patch" name="Speech synth, spoken" t=6
 pattern.len value=64
 let words = "good eve- ning this is the ma- chine it is clear and cold to- night"
 let at = [0, 2, 4, 8, 10, 12, 14, 16, 24, 26, 28, 32, 34, 38, 40]

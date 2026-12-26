@@ -473,7 +473,6 @@ daw-add = Add
 daw-age = Age
 daw-all-of-it = All of it
 daw-all-of-it-shorter-or-longer = All of it, shorter or longer than it was made
-daw-all-the-others = All the others…
 daw-amount = Amount
 daw-an-effect-on = An effect on { $name }
 daw-as-it-is = As it is
@@ -528,13 +527,7 @@ daw-edge = Edge
 # Said by a screen reader for the switch of an effect.
 daw-effect-switch = { $effect } on
 daw-effect-switch-on-track = { $effect } on { $track }
-daw-effects = Effects
-daw-effects-colour = Colour
-daw-effects-echo = Echo
-daw-effects-level = Level
-daw-effects-modulation = Modulation
 # Reverbs: they put a sound in a room.
-daw-effects-space = Space
 daw-every-console = Every console
 daw-everything = Everything
 daw-export = Export
@@ -759,6 +752,19 @@ export-32-bit = 32-bit
 export-44-1-khz = 44.1 { -khz }
 export-48-khz = 48 { -khz }
 export-96-khz = 96 { -khz }
+effects-hear = Hear { $name }
+effects-hold = Hold one to hear it.
+effects-keys = Return adds one. Space plays it first.
+effects-lately = Used lately
+effects-library = Open the library
+effects-search = Find an effect
+effects-words-drive = distortion overdrive saturation
+effects-words-dynamics = compression sidechain level loudness
+effects-words-echo = delay repeat
+effects-words-filter = EQ equaliser equalizer tone
+effects-words-modulation = chorus vibrato movement
+effects-words-pitch = tune tuning transpose
+effects-words-space = reverb
 export-as-it-is = As it is
 export-as-played = As they are played
 export-as-written = As they are written
@@ -1013,7 +1019,8 @@ alike-no-track = There is no such track
 alike-no-recording = { $name } has no recording to compare
 browse-not-in-a-clip = { $name } is not a recording. Only a recording can take the place of a clip
 # Over the list of sounds, while one is chosen for a track. $name is the track.
-finder-replace = Press a sound to put it on { $name }. Hold it to see and hear it first.
+finder-replace = Press a sound to put it on track { $n }, { $name }. Hold it or press Shift + Enter to see and hear it first.
+finder-replace-touch = Press a sound to put it on track { $n }, { $name }. Hold it to see and hear it first.
 finder-is-gone = { $value } is gone
 finder-search =
     .aria-label = Find
@@ -2280,11 +2287,10 @@ rows-lane-song-level = Song level
 rows-loading-the-video = Loading the video…
 rows-make-it-flat = Make it flat
 rows-moves-with-the-sound = Moves with the sound
-rows-new-school = New School
-# There are no musical notes here.
-rows-no-notes = No notes
-# The musical notes come from another part of the song.
-rows-notes-from = Notes from
+# In a list of the song's tracks: the picture follows the notes of none of them.
+rows-no-notes = No track
+# The name of a list of the song's tracks: the picture moves with the notes of the one that is chosen.
+rows-notes-from = Moves with the notes of
 rows-off = Off
 rows-on = On
 rows-one-peak = One peak
@@ -4526,6 +4532,8 @@ song-lane-width = Width
 control-cube-hint = Drag the point. Past the sheet’s edge, the sheet comes too
 # Read aloud for a list of choices that has no other name.
 control-menu = Menu
+# The hover says this of a knob or a fader the first few times: a press of the right mouse button opens its menu.
+hint-right-button = Right-click for more
 # One letter on a rail beside a cube: the third direction.
 control-z = Z
 # Read aloud for the field where the number of a knob is typed.
@@ -4697,8 +4705,9 @@ midi-knobs-follows-nothing = { $knob } follows nothing now
 # Opens the settings that a small drawing (an envelope, a filter) is made of
 midi-knobs-lay-out-its-settings = Lay out its settings
 midi-knobs-midi = MIDI
-# Over the four LFOs in the menu of a control: each is ticked where it moves the control.
+# Over the LFOs, envelopes and so on in the menu of a control: each is ticked where it moves the control.
 midi-knobs-moved-by = Moved by
+midi-knobs-its-line = A line drawn over the song
 midi-knobs-no-longer-teaching-knobs = No longer teaching knobs
 midi-knobs-put-it-back = Put it back
 # A controller is one knob of a keyboard, known by its number, $index.
@@ -6257,8 +6266,16 @@ bar-bpm = BPM
 bar-browser = Browser
 bar-hide-browser = Hide the browser
 bar-level = Level of the whole song
+# What the hover says of the button that shows every line of automation.
+bar-automation-about = Shows what moves by itself in every track
 bar-loop = Loop
+# What the hover says of the Loop button, under its name.
+bar-loop-about = Plays the part between the marks over and over
 bar-metronome = Metronome
+# What the hover says of the Metronome button, under its name.
+bar-metronome-about = Clicks on every beat
+# What the hover says of the Record button, under its name.
+bar-record-about = Records what you play or sing on the chosen track
 bar-playing = Playing and recording
 bar-show-browser = Show the browser
 bar-song-menu = { $name }, song menu
@@ -6369,3 +6386,12 @@ snap-sixteenth = 1/16
 snap-off = Off
 snap-of = Snap: { $to }
 snap-fit-about = Show the whole song
+
+# The menus of the right button (ui/right-click.js): in a field, on a link, and on the bare page.
+right-cut = Cut
+right-copy = Copy
+right-paste = Paste
+right-all = Select all
+right-open = Open in a new tab
+right-link = Copy the link
+right-comment = Comment on something here

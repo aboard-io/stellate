@@ -53,6 +53,7 @@ const fingers = new Set();
 /** a surface of keys: pressed, and slid along. Lower down a key is louder */
 function playable(box, t) {
   const at = e => { const q = document.elementFromPoint(e.clientX, e.clientY), k = q && q.closest('[data-pn]'); if (!k || !box.contains(k)) return null; const r = k.getBoundingClientRect(); return { n: +k.dataset.pn, v: 45 + 82 * clamp((e.clientY - r.top) / r.height, 0, 1) }; };
+  box.dataset.held = ''; // (a key that is held is played: no menu comes of it)
   box.addEventListener('pointerdown', e => { if (e.button) return; const q = at(e); if (!q) return; if (e.target.releasePointerCapture && e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId); fingers.add(e.pointerId); P.dragging = true; down('p' + e.pointerId, t, q.n, q.v); });
   box.addEventListener('pointermove', e => { if (!fingers.has(e.pointerId)) return; const q = at(e), was = held.get('p' + e.pointerId); if (!q) return up('p' + e.pointerId); if (!was || was.n !== q.n) down('p' + e.pointerId, t, q.n, q.v); });
   box.addEventListener('keydown', e => { const k = e.target.closest('[data-pn]'); if (!k || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) down('key' + e.code, t, +k.dataset.pn, K.touch); }); return box;
