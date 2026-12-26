@@ -71,8 +71,8 @@ To add an effect to a track:
 1. Click the name of the track.
 2. Open the tab **Devices**.
 3. Click **Add effect**, a **+** on the line between the boxes.
-   A menu shows the effects by kind.
-4. Choose **Drive**, under **Colour**.
+   A menu shows all the effects by kind. Those you used lately are at the top.
+4. Choose **Drive**, under **Drive**.
    A box with **Drive** in it appears.
 5. Drag **Drive** in the box while the track plays.
    The sound becomes rougher.
@@ -89,10 +89,18 @@ Table: The menu of effects
 | **Space** | Reverbs, such as **Hall 16**, **Plate** and **Spring**. |
 | **Echo** | Echoes and delays, such as **Echo**, **Ping-pong** and **BBD**. |
 | **Modulation** | Effects that change again and again, such as **Ensemble**, **Phaser**, **Tremolo** and **Rotary**. |
-| **Colour** | Distortions, a filter, and the sound of old equipment, such as **Amp**, **Tape** and **Vinyl**. |
-| **Level** | Effects that change the loudness, such as **Compressor** and **Noise gate**. |
+| **Rhythm** | Effects that cut a sound up in time, such as **Trance gate** and **Chopper**. |
+| **Filter** | EQs and filters, such as **Surgical EQ**, **Filter** and **Wah**. |
+| **Pitch** | Effects that move the pitch, such as **Pitch fix** and **Harmonizer**. |
+| **Drive** | Distortions, such as **Drive**, **Amp** and **Fuzz**. |
+| **Wear** | The sound of old equipment, such as **Tape**, **Crusher** and **Vinyl**. |
+| **Dynamics** | Effects that change the loudness, such as **Compressor** and **Noise gate**. |
 
-The last item of the menu opens a list of all the others. There is a **+** on each side of every effect, so you choose the place of a new one.
+To find an effect in the menu, type a part of its name, or what it does, such as `reverb`. The effect circuits of the Library are found in this way too. The arrow keys go from one effect to the next, and Return adds one.
+
+To hear an effect before you add it, press Space on it, or click the sign at the right of its name. On a touch screen, hold your finger on it. The track plays through the effect by itself, and the song stays as it was.
+
+The same menu opens for a group, for one drum, and for an effect that all the tracks share. There is a **+** on each side of every effect, so you choose the place of a new one.
 
 An effect can also come with its settings already made. The shelf **Effects** of the Library holds them by kind.
 

@@ -28,6 +28,9 @@
 .ff-head h2 { margin: 0 6px 0 3px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap }
 .ff-icon { color: var(--f); --accent: var(--f); flex: none }
 .ff-gap { flex: 1 }
+/* the head of a menu about one effect */
+.pl-pop > .ff-of { display: flex; align-items: center; gap: 12px; min-height: 36px; margin: 0; padding: 0 12px; font-weight: 700; color: var(--f, var(--pl-ink)) }
+.ff-of > .ff-icon { display: grid; color: var(--pl-ink) }
 .pl .ff-preset { font-weight: 500 !important; color: var(--pl-soft); min-width: 0; overflow: hidden }
 .ff-preset > span:first-child { overflow: hidden; text-overflow: ellipsis }
 .pl .ff-listen[aria-pressed=true] { background: var(--f); color: #fff }
