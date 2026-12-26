@@ -411,7 +411,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         const Kernel k = n9::program(o.type);
         for (int n = k == Kernel::Model || k == Kernel::Graph || o.type == OP_FM || ((o.type == OP_OSC || o.type == OP_TABLE || o.type == OP_PD) && o.unison == 1) ? 1 : 9; n > 0; --n) { dice ^= dice << 13; dice ^= dice >> 17; dice ^= dice << 5; }
     }
-    const uint32_t offTrue = hash32(dice, uint32_t(&v - voices.data()), 0xD71Fu); // (so a rack in a patch is off true just as it is by itself)
+    const uint32_t offTrue = hash32(dice, uint32_t(placeOf(v)), 0xD71Fu); // (so a rack in a patch is off true just as it is by itself)
     for (int i = 0; i < numOps; ++i) {
         const Op& o = P.ops[size_t(i)];
         OpState& s = v.ops[i];
@@ -530,15 +530,16 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         }
     }
     { // (52, LIVE) the first LIVE operator takes this voice's machine, its design bound afresh; the others play their print
-        const size_t vix = size_t(&v - voices.data());
+        const size_t vix = placeOf(v);
+        mc::Machine* mine = liveMachine(vix); // (made with the song, setSnapshot)
         bool taken = false;
         for (int i = 0; i < numOps; ++i) {
             OpState& s = v.ops[i];
             const Op& o = P.ops[size_t(i)];
             s.live = nullptr;
             if (RackOuts::Voice* a = auxVoice(v)) a->on = false; // (its AUX OUTs: from rest)
-            if (!taken && o.liveProg >= 0 && size_t(o.liveProg) < cur->song.waves.size() && vix < liveM.size() && liveM[vix]->bindLive(cur->song.waves[size_t(o.liveProg)])) {
-                s.live = liveM[vix].get();
+            if (!taken && o.liveProg >= 0 && size_t(o.liveProg) < cur->song.waves.size() && mine != nullptr && mine->bindLive(cur->song.waves[size_t(o.liveProg)])) {
+                s.live = mine;
                 // (DRIFT: each note its own wander, from the voice and the track's stream as it stands, read and not
                 // drawn from, so nothing else the note throws changes and a render repeats; QUANT: the song's scale)
                 s.live->setVoice(hash32(seeds[size_t(t)], uint32_t(vix), 0xD71Fu));
@@ -678,7 +679,7 @@ void Engine::strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags,
     for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) v.ops[i].st = 1;
     TrackRt& rt = trk[size_t(v.t)];
     struckNow(v);
-    rt.lastVoice = int(&v - &voices[0]) - v.t * numVoices; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
+    rt.lastVoice = int(placeOf(v)) - v.t * numVoices; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
 }
 
 // The dice for a gesture. A written note's are its place in the song, so a bar is played the same whether the song was started
@@ -733,7 +734,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     if (v.drv.nchord > 1) { v.drv.chord[0] = note; v.drv.chordOwn[0] = v.own; v.drv.chordBy[0] = int8_t(v.by); v.drv.nchord = 1; } // (gone on to another key: the chord it was cycling through is over)
     const double was = v.pitch;
     if (!glide || v.glideMs <= 0) v.pitch = v.pitchTarget;
-    else if (v.pitch != v.pitchTarget) { ++rt.glides; rt.slid = int(&v - &voices[0]) - v.t * numVoices; rt.slidAt = at; }
+    else if (v.pitch != v.pitchTarget) { ++rt.glides; rt.slid = int(placeOf(v)) - v.t * numVoices; rt.slidAt = at; }
     if (v.layer < 0) moveHand(v, P, v.pitch != v.pitchTarget ? was : v.pitchTarget, false);
     exprStart(v, true);
     v.vel = float(vel) / 127.f;

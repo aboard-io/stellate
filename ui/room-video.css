@@ -75,8 +75,10 @@
   .r-video .v-top .v-split { order: -3 }
   .r-video .v-top .v-out { order: -2 }
   .r-video .v-top .lamp { order: -1 }
-  .r-video .v-top .v-snap, .r-video .v-zoom { font-size: 0; gap: 6px }
-  .r-video .v-top .v-snap { flex: 1 1 7rem; max-width: 12rem }
+  .r-video .v-top .v-snap, .r-video .v-zoom { font-size: 0; gap: 0 } .r-video .v-zoom .pl-b + .pl-b { margin-inline-start: 6px }
+  /* (every row of the bar ends at the edge) */
+  .r-video .v-top > * { flex: 1 1 auto; justify-content: center; text-align: center }
+  .r-video .v-top .v-snap { flex: 1 1 7rem; max-width: 12rem } .r-video .v-zoom .pl-b { flex: 1 }
   .r-video .v-snap .pl-pick { width: 100% }
   .r-video .v-top .v-snap .pl-pick, .r-video .v-zoom .pl-b { font-size: .875rem }
   .r-video .v-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content); gap: 6px; padding: 6px 12px; min-height: 0 }

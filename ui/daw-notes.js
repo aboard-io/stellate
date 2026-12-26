@@ -185,7 +185,9 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** the grid, and what stands beside it: a chosen note's settings, or More. They cut the grid short, and never change its
    * scale, so that no note moves under the pointer */
   const field = h('div', { class: 'nemid' }, roll);
-  const measure = (px, py) => { const room = roll.clientHeight - TOP - LOUD, wide0 = roll.clientWidth + field.clientWidth - roll.offsetWidth - KW, touch = matchMedia('(pointer: coarse)').matches, fitX = Math.max(wide0 / grid, (drum ? 22 : 14) * (touch ? 1.8 : 1)), fitY = sung ? sung.rowH(room, rows) : drum ? clamp(Math.floor(room / rows.length), touch ? 38 : 28, touch ? 46 : 40) : touch ? 26 : 15; // (a finger needs more room than a pointer)
+  const measure = (px, py) => { const room = roll.clientHeight - TOP - LOUD, wide0 = roll.clientWidth + field.clientWidth - roll.offsetWidth - KW, touch = matchMedia('(pointer: coarse)').matches;
+    // (a finger wants wide steps, but a whole bar is seen at first: its beats are what one reads it by)
+    const step = Math.min((drum ? 22 : 14) * (touch ? 1.8 : 1), wide0 / spb), fitX = Math.max(wide0 / grid, step), fitY = sung ? sung.rowH(room, rows) : drum ? clamp(Math.floor(room / rows.length), touch ? 38 : 28, touch ? 46 : 40) : touch ? 26 : 15; // (a finger needs more room than a pointer)
     A.rollFit = { x: fitX, y: fitY, least: wide0 / grid };
     W = Math.max(wide0, grid * (px || fitX)); RH = py || fitY; roll.style.setProperty('--rh', RH + 'px'); roll.classList.toggle('big', RH >= 19); roll.classList.toggle('two', RH >= 34); cv.style.width = ruler.style.width = loud.style.width = W + 'px'; cv.style.height = rows.length * RH + 'px'; };
   const zoomed = () => { const z = R().zoom[sung ? 'sung' : drum ? 'drum' : 'notes'] || {}; return [z.x, z.y]; }, keyNow = sung ? sung.key : [k, t, pi].join('.');

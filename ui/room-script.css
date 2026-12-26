@@ -3,7 +3,7 @@
 .r-script .desk { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) 208px; gap: 12px }
 .r-script.quiet .desk { grid-template-columns: minmax(0, 1fr) } .r-script.quiet .beside { display: none }
 .r-script .con { grid-column: 1 / -1 }
-.r-script .on { display: flex; align-items: center; gap: 6px; color: var(--pl-soft) } .r-script .on select { max-width: 170px }
+.r-script .on { display: flex; align-items: center; gap: 6px; color: var(--pl-soft) } .r-script .on select { max-width: 170px } @media (max-width: 560px) { .r-script .on select { flex: 1; min-width: 0; max-width: none } }
 .r-script .go { font-weight: 700 }
 .r-script .sheet { padding: 0; display: flex; flex-direction: column; overflow: hidden }
 .r-script .ed { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; font: 14px/18px ui-monospace, Menlo, Consolas, monospace }

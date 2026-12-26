@@ -1,7 +1,8 @@
 // Each way out of a room, by ear: a room sounds only while it is seen. What stands beside it (the browser, Settings, a comment)
 // leaves it seen, sounding and in the address. What is opened in its place, Close, Escape, and the Song and Map buttons end it.
 import assert from 'node:assert/strict';
-import { chromium } from './site.mjs';
+import path from 'node:path';
+import { chromium, root } from './site.mjs';
 import { room as opened } from './room.mjs';
 
 const ROOM = 'studio:cubes', errors = [];
@@ -127,6 +128,25 @@ for (const [id, name] of [['manual.acid', 'a chapter'], ['song:acid-line', 'a so
   await page.locator('.finder').getByRole('button', { name: 'Open', exact: true }).click();
   await gone(p, name + ' is opened from the browser');
   if (await page.locator('.room').count()) await page.keyboard.press('Escape');
+}
+/** what the menu of the song has */
+const ofMenu = async name => {
+  await page.locator('#daw [data-in=bar] [data-k=song]').click();
+  await page.getByRole('menuitem', { name }).click();
+};
+const FILES = [path.join(root, 'ui/songs/river.json'), path.join(root, 'ui/notebook/midi/BWV-827.mid')];
+for (const file of ['', ...FILES]) {
+  await again(p);
+  const was = await page.evaluate(() => window.S88.song.id), what = file ? 'the file ' + path.basename(file) : 'a new song';
+  if (file) {
+    const chooser = page.waitForEvent('filechooser');
+    await ofMenu(/^Open a file/);
+    await (await chooser).setFiles(file);
+  } else await ofMenu(/^New song/);
+  await page.waitForFunction(id => window.S88.song.id !== id, was);
+  await gone(p, what + ' is opened');
+  assert(!(await state(page)).rooms && await page.locator('#daw [data-in=main] .arr').isVisible(), what + ' is seen');
+  if (/mid$/.test(file)) await page.locator('[data-k=nfok]').click();
 }
 assert(await page.locator('#daw [data-in=main] .arr').isVisible(), 'the song that was opened is seen');
 for (const other of ['manual.first-song', 'room:score']) {
