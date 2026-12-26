@@ -32,8 +32,7 @@ function draw() {
     !small && map && h('span', { class: 'noside' }),
     h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) },
       small ? icon('rows', 20) : [h('span', null, g.nice(s.name)), icon('down', 15)]),
-    !small && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }),
-    !small && mine);
+    !small && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }));
   const metre = its?.metre || s.meter || { num: 4, den: 4 };
   const lcd = h('div', { class: 'lcd' },
     h('span', { class: 'pos', title: msg('app-bar-and-beat'), 'aria-label': msg('app-bar-and-beat') }),
@@ -44,7 +43,9 @@ function draw() {
       h('b', null, String(Math.round(s.bpm * 10) / 10)), h('small', null, msg('bar-bpm'))),
     !small && !its && h('button', { type: 'button', 'data-k': 'metre-menu', 'aria-haspopup': 'menu', title: msg('meter-title'), 'aria-label': msg('meter-title'), onclick: e => g.meterMenu(e.currentTarget) }, (metre.num || 4) + '/' + (metre.den || 4)),
     wide > 1090 && !its && h('button', { type: 'button', 'data-k': 'key-menu', 'aria-haspopup': 'menu', title: msg('app-key-and-scale'), 'aria-label': msg('app-key-and-scale'), onclick: e => g.keyMenu(e.currentTarget) },
-      Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase()));
+      Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase()),
+    // (over what the display says of the song, which is not what is heard now: nothing else in the bar moves or gets narrower)
+    !small && mine);
   const middle = h('div', { role: 'group', 'aria-label': msg('bar-playing') },
     !small && button('start', msg('app-back-to-start'), () => g.goBar(0), icon('back'), idle),
     // (Stop has a place of its own, where it is before the song plays too. Pressed when it stands still, the song is back at its start)
@@ -53,7 +54,7 @@ function draw() {
     button('record', rec ? msg('bar-stop-recording') : msg('playing-record'), g.record, h('i', { class: 'dot' }), { 'aria-pressed': String(rec), ...idle }),
     button('loop', msg('bar-loop'), g.TR.toggleLoop, icon('loop'), { 'aria-pressed': String(looped), ...idle }),
     !small && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro), ...idle }),
-    // (on a phone it has the place of the bar and beat, and nothing else moves)
+    // (on a phone it has the place of the bar and beat)
     small && mine || lcd);
   const right = h('div', null,
     !small && [button('undo', msg('app-undo'), its ? () => g.undo() : step('edit.undo'), icon('undo'), { 'aria-disabled': String(its ? !its.canUndo() : !Doc.canUndo()) }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { 'aria-disabled': String(!!its || !Doc.canRedo()), ...idle }),

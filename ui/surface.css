@@ -254,9 +254,17 @@ body { background: #f4f3ee }
 @media (max-width: 345px) { #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
 
 /* Keep Stop available beside the one-press return to the song. */
-#daw .bar .hearing { flex: none; width: 72px; min-width: 0; height: 40px; min-height: 40px; padding: 0 !important; background: var(--pl-ink); color: var(--pl-up); font-size: 12px !important; font-weight: 600 !important; line-height: 1.2; letter-spacing: 0; white-space: normal; overflow-wrap: normal; text-align: center }
-#daw .bar.small .hearing { width: 60px; height: 44px; min-height: 44px; font-size: 11px !important }
-@media (max-width: 345px) { #daw .bar.small [data-k=loop]:has(~ .hearing) { display: none } #daw .bar.small .hearing { width: 52px; font-size: 10px !important } }
+#daw .bar .hearing { min-width: 0; min-height: 0; padding: 0 !important; color: var(--pl-up); font-weight: 600 !important; letter-spacing: 0; text-align: center }
+#daw .bar .lcd:has(.hearing) { position: relative }
+#daw .bar .lcd > :not(.hearing):has(~ .hearing) { visibility: hidden }
+#daw .bar .lcd .hearing { position: absolute; inset: 4px; border: 0 !important; border-radius: 7px; background: #3a3f45; box-shadow: none; font-size: 13px !important }
+#daw .bar .lcd .hearing:hover { background: #4b5158 }
+#daw .bar.small .hearing { flex: none; width: 60px; height: 44px; min-height: 44px; background: var(--pl-ink); font-size: 11px !important; line-height: 1.2; white-space: normal; overflow-wrap: normal }
+/* (the narrowest have no room for it beside Record and Loop, which have nothing to do meanwhile) */
+@media (max-width: 345px) {
+  #daw .bar.small :is([data-k=loop], [data-k=record][aria-pressed=false]):has(~ .hearing) { display: none }
+  #daw .bar.small .hearing { margin-inline-start: 6px }
+}
 /* what the library says of itself (the shell, the place in front) is on the pressed button and in the title already:
    it is for a screen reader. The program's own messages are g.say */
 #daw .za-status { width: 1px; height: 1px; inset: 0 auto auto 0; padding: 0; overflow: hidden; clip-path: inset(50%) }
