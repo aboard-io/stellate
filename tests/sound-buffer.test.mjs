@@ -45,4 +45,10 @@ const page = async (b, buffer = 0.02) => {
   b.choose('SONGS'); b.choose('LIVE'); assert.deepEqual(asked, [0.09]); done(); await tick(); p.run(0.1, true); done(); await tick(); assert.deepEqual(asked, [0.09, 'interactive']); assert.equal(b.told.size, 0); }
 { // a browser with no storage, and one whose kept words are broken
   assert.equal(B.create({ store: null, reopen: async () => true }).hint, 0.02); assert.equal(B.kept({ getItem: () => '{oops' }).choice, 'AUTO'); }
+{ // the engine's chores have a turn of their own between two blocks: process() asks for one, and for no more until it is done
+  const asked = [], port1 = { onmessage: null, close() {} }, engine = silence(); let within = false, done = 0;
+  engine._s88_status = () => { assert.ok(!within, 'no status inside process()'); ++done; return 0; };
+  const w = await worklet({ engine, channel: class { constructor() { this.port1 = port1; this.port2 = { postMessage: x => asked.push(x) }; } } }), turn = n => { within = true; w.turn(n, 5000); within = false; };
+  turn(200); assert.equal(asked.length, 1); assert.equal(done, 0); port1.onmessage(); assert.equal(done, 1); assert.equal(w.said.filter(d => d.type === 'status').length, 1);
+  turn(200); assert.equal(asked.length, 2); port1.onmessage(); assert.equal(done, 2); }
 console.log('ok   gaps are counted where the sound is made, and the buffer grows when it may');

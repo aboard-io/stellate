@@ -47,6 +47,13 @@ class S88Processor extends AudioWorkletProcessor {
     this.frames = 0;
     this.ticks = 0;
     this.behind = Infinity;
+    // The engine's chores (its status: a song that a recorded note changes is made again there) are done between two blocks, in a turn
+    // of their own, never in process(), which allocates nothing. A rehearsal is not played as it is made, and does them where it is
+    this.owed = false; // (asked for, and not done yet)
+    this.wall = 0;
+    /** @type {MessageChannel | null} */
+    this.chores = typeof MessageChannel === 'undefined' || options.processorOptions.rehearsal ? null : new MessageChannel();
+    if (this.chores) this.chores.port1.onmessage = () => { this.owed = false; if (this.m) this.tidy(); };
     /** @type {(Rehearsal & { from: number, done: number, heard: Set<number> }) | null} */
     this.rehearsal = options.processorOptions.rehearsal ? { ...options.processorOptions.rehearsal, from: 0, done: 0, heard: new Set() } : null;
     /** @type {WorkletTiming} */
@@ -71,7 +78,7 @@ class S88Processor extends AudioWorkletProcessor {
     /** @type {ArrayBuffer[]} */
     this.tapTransfer = [];
     this.port.onmessage = e => {
-      if(e.data.type==='dispose'){this.disposed=true;this.waiting=this.held=this.again=[];this.m=this.pieces=null;this.port.close();return;}
+      if(e.data.type==='dispose'){this.disposed=true;this.waiting=this.held=this.again=[];this.m=this.pieces=null;this.port.close();if(this.chores)this.chores.port1.close();return;}
       if(this.m)this.take(e.data);
       else this.waiting.push(e.data);
     };
@@ -245,6 +252,22 @@ class S88Processor extends AudioWorkletProcessor {
     }
   }
 
+  /** the engine's chores, and how it stands, to the page */
+  tidy() {
+    const m = /** @type {S88EngineModule} */ (this.m);
+    if (this.due.size && currentTime > this.until) this.goOn(); // (the page did not bring them)
+    const json = m.UTF8ToString(m._s88_status(++this.ticks % 8 === 0 ? 1 : 0)), R = this.rehearsal;
+    if (R) { // (nobody looks at it: only which tracks have sounded)
+      const before = R.heard.size; JSON.parse(json).meters.forEach((/** @type {number} */ x, /** @type {number} */ t) => { if (x > 0) R.heard.add(t); });
+      if (R.heard.size > before) this.port.postMessage({ type: 'heard', tracks: [...R.heard] });
+      return;
+    }
+    this.want(); // (a song that the engine makes itself, as the loops and the scenes do)
+    this.port.postMessage({ type: 'status', json, wall: this.wall, behind: this.behind });
+    this.behind = Infinity;
+    if (this.clockOn && this.clock) { const c = this.clock.state(currentFrame / sampleRate); this.port.postMessage({ type: 'clockin', lock: c.lock, bpm: c.bpm, playing: c.playing }); }
+  }
+
   /** @param {Float32Array[][]} inputs @param {Float32Array[][]} outputs */
   process(inputs, outputs) {
     if(this.disposed)return false;
@@ -311,17 +334,10 @@ class S88Processor extends AudioWorkletProcessor {
     this.frames += n;
     if (this.frames >= sampleRate / 30) { // the status, as the plugin's editor sends it; the tape's picture every so often
       this.frames = 0;
-      if (this.due.size && currentTime > this.until) this.goOn(); // (the page did not bring them)
-      const json = m.UTF8ToString(m._s88_status(++this.ticks % 8 === 0 ? 1 : 0)), R = this.rehearsal;
-      if (R) { // (nobody looks at it: only which tracks have sounded)
-        const before = R.heard.size; JSON.parse(json).meters.forEach((/** @type {number} */ x, /** @type {number} */ t) => { if (x > 0) R.heard.add(t); });
-        if (R.heard.size > before) this.port.postMessage({ type: 'heard', tracks: [...R.heard] });
-        return true;
-      }
-      this.want(); // (a song that the engine makes itself, as the loops and the scenes do)
-      this.port.postMessage({ type: 'status', json, wall: t0 / 1000, behind: this.behind });
-      this.behind = Infinity;
-      if (this.clockOn && this.clock) { const c = this.clock.state(currentFrame / sampleRate); this.port.postMessage({ type: 'clockin', lock: c.lock, bpm: c.bpm, playing: c.playing }); }
+      this.wall = t0 / 1000;
+      if (!this.chores) this.tidy();
+      else if (!this.owed) { this.owed = true; this.chores.port2.postMessage(0); }
+      if (this.rehearsal) return true;
     }
     const ms = globalThis.__s88now() - t0, J = this.js;
     J.ms += ms; J.blocks++; if (ms > J.peak) J.peak = ms; if (ms > n * 1000 / sampleRate + (realClock ? 0 : 1)) J.late++; // (a millisecond clock: late only by more than its grain)
