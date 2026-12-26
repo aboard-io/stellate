@@ -21,6 +21,21 @@ Anything bigger than a line is whole cells with the gaps between them, so its ed
 
 **On a phone** two lines share the width, so the picture is left out and the name moves to the edge.
 
+## The scales
+
+Everything else is measured in the same module. These are all the sizes there are. A style takes one of them, and `node tools/grid-check.mjs` counts the ones that do not.
+
+| What | Sizes on a desk | Ratio |
+| --- | --- | --- |
+| Space between things and inside them | 3, 6, 12, 18, 24, 36, 48 | halves, then whole modules |
+| Height of what is pressed | 24, 30, 36, 42 | 4 to 7 modules |
+| Height of a bar or a row | 42, 48, 60, 84 | 7, 8, 10 and 14 modules |
+| Type | 12, 14, 18, 24, 30 | each about 1.3 times the last but one |
+| Height of a line of type | 18, 24, 30, 36 | whole modules |
+| Corners | 3, 6, 12 | a half, one and two modules |
+
+Under a finger the module is 7.5 px, so a line is 45 px and type is 15 px. Hairlines of 1 and 2 px are lines, not sizes, and are left alone.
+
 ## The control: `range(o)`
 
 One bar is its own name, its value and the place to drag.
