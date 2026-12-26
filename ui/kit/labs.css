@@ -120,7 +120,8 @@
 .dl-prog canvas { flex: 0 0 112px; width: 112px; height: 100%; border-right: var(--b1); }
 .dl-prog-w { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; padding: 3px 12px; font: 400 12px/18px var(--sans); } .dl-prog-w b { font: 600 14px var(--sans); }
 .dl-prog:hover, .dl-try:hover, .dl-kind:hover, .dl-fx:hover { background: var(--rec); }
-.dl-ks > * { margin-bottom: var(--mod); } .dl-ks > :last-child { margin-bottom: 0; }
+/* (on a phone the lines keep their own distance: ui/kit/lines.css) */
+.dl-ks:not(.rg-lines) > * { margin-bottom: var(--mod); } @media (min-width: 821px) { .dl-ks > * { margin-bottom: var(--mod); } } .dl-ks > :last-child { margin-bottom: 0; }
 .dl-pics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .dl-pic { margin: 0; min-width: 0; border: var(--b1); border-radius: var(--r); background: var(--surf); }
 .dl-pic canvas { display: block; width: 100%; height: 84px; }

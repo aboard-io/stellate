@@ -69,5 +69,11 @@ const at = {
 let heading = '';
 const same = (/** @type {string} */ a, /** @type {string} */ b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const title = (/** @type {string} */ words) => same(words, heading) ? '' : root.S88Plain.h('h2', null, words);
-root.S88Rooms = { title, under: (/** @type {string} */ words) => { heading = words; }, LIST, made, of, need, mount, ...at };
+/** a bar whose tools stand two to a line on a phone (.rbar.pairs in ui/room.css): the one left over has the line */
+const pairs = (/** @type {HTMLElement} */ bar) => {
+  const all = [...bar.children].filter(e => !e.matches('.sp, [hidden], input[type=file]')), halves = all.filter(e => !e.matches('.whole:not(.odd), h2'));
+  for (const e of halves) e.classList.remove('whole', 'odd');
+  if (halves.length % 2) halves[halves.length - 1].classList.add('whole', 'odd');
+};
+root.S88Rooms = { title, pairs, under: (/** @type {string} */ words) => { heading = words; }, LIST, made, of, need, mount, ...at };
 })(window);
