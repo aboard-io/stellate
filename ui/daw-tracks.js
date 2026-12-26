@@ -1,0 +1,417 @@
+// THE SONG AS TRACKS: a head for each at the left, its clips along the bars, and over them the ruler: the loop, the bars and the parts
+// (docs/DAW.md). The shared effects and the master are rows of the same kind under the tracks. A head has the same controls, in the same
+// order, as its channel in the mixer (ui/daw-mixer.js). Defines window.S88DawTracks: a function of the page's helpers (g).
+(function () {
+'use strict';
+const W = window, msg = W.S88L10n.t, M = W.S88, K = W.S88Cells, A = W.S88App, O = W.S88Ops, E = W.S88Edits, C = W.S88C, P = W.S88Plain, Units = W.S88Units, SI = W.S88SynthIcons;
+const { h, icon, slider, menu } = P;
+const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// ======================================================================= how loud a fader is, and what it says
+/** a fader goes finely near the top and quickly at the bottom, as one of a desk does. up: 0 to 100, level: as the song keeps it */
+const LAW = 2.2;
+const toLevel = up => Math.round(100 * (up / 100) ** LAW * 100) / 100, toUp = level => 100 * (clamp(level, 0, 100) / 100) ** (1 / LAW);
+const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { places: 1 }) : msg('track-silent');
+/** what a meter shows of a peak, 0 to 1 */
+const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
+
+/** how wide the heads are, how high the ruler is, and the room after the last bar */
+const SMALL = 640, HEAD = { big: 296, small: 133 }, RULER = 66, AFTER = 52;
+const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big;
+/** a shared effect, a group and the master have no colour of their own */
+const INK = '#555a60';
+
+W.S88DawTracks = g => {
+const { U, nice, color, tint, act, edit, paint } = g, hand = W.S88DawHands(g);
+
+// ======================================================================= the loop
+/** some bars of the song that go round while it plays. They stay where they are while the loop is off */
+const loop = { from: 0, to: 0, on: false };
+let turned = false, was = -1;
+const partRange = () => { const s = S().sections[U.k]; return s ? { from: g.secStart(U.k), to: g.secStart(U.k) + g.secBars(s) } : { from: 0, to: 4 }; };
+function range() {
+  const bars = g.bars();
+  if (loop.to <= loop.from || loop.from >= bars) Object.assign(loop, partRange());
+  return { from: loop.from, to: Math.min(bars, loop.to) };
+}
+A.barLoop = {
+  on: () => loop.on, range,
+  set(r) {
+    if (r) Object.assign(loop, { from: Math.max(0, Math.floor(r.from)), to: Math.ceil(r.to), on: true }); else loop.on = false;
+    turned = false;
+    paint();
+  },
+};
+/** once its last bar plays, the engine is told where to go on at the end of it. It does so to the sample */
+function turn() {
+  const T = M.transport;
+  if (!loop.on || !T?.playing || T.mode !== 'SONG' || U.loop) { turned = false; was = -1; return; }
+  const r = range(), bar = (T.posSteps || 0) / 16;
+  if (bar < was - 0.25 || bar < r.to - 1 || bar >= r.to) turned = false;
+  if (!turned && bar >= r.to - 1 && bar < r.to - 0.02) { turned = true; M.locate({ bar: r.from }); }
+  was = bar;
+}
+setInterval(turn, 60); // (a page that is hidden draws nothing, and its song goes on)
+function toggleLoop() { if (loop.on) C.exec('transport.loopOff'); else C.exec('transport.loopBars', range()); }
+
+// ======================================================================= a head
+/** a small button of a head: M, S, a dot for recording, or a sign. on: whether it is lit, null when it does not light */
+const key = (cls, k, inside, label, on, go, more) => h('button', { type: 'button', class: 'hb ' + cls, 'data-k': k, 'aria-label': label, title: label,
+  'aria-pressed': on == null ? null : String(!!on), onclick: go, ...more }, inside);
+/** left, right or the middle. It goes out from its middle, so it is not taken for the volume */
+function place(id, name, path, value) {
+  const e = slider({ id, label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, value: value || 0, color: INK, about: msg('track-pan'),
+    format: g.panText, set: g.set(path, 'PAN'), done: paint });
+  e.classList.add('pan');
+  return e;
+}
+const volume = (id, name, path, value, c, def = 80) => slider({ id, label: msg('track-volume-of', { name }), max: 100, def: toUp(def), value: toUp(value ?? def), color: c, about: msg('track-volume'),
+  format: up => dbText(toLevel(up)), set: (up, drag) => g.set(path, 'VOLUME')(toLevel(up), drag), done: paint });
+const meter = at => h('i', { class: 'lvl', 'data-m': at, 'aria-hidden': 'true' });
+/** every head is made here, with the same things in the same places */
+function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small }) {
+  const own = e => !e.target.closest('.hb, .pl-sl');
+  return h('div', { ...at, class: 'head' + cls + (on ? ' on' : '') + (off ? ' off' : ''), style: { '--c': c, '--tint': tint(c) },
+    onclick: e => { if (own(e)) choose(); }, ondblclick: e => { if (own(e)) open(); },
+    oncontextmenu: e => { if (!more) return; e.preventDefault(); const el = e.currentTarget; more(el.querySelector('.name')); } },
+  h('span', { class: 'tile', title }, icon(sign, 18)),
+  h('button', { type: 'button', class: 'name', 'data-k': id, 'aria-label': said || name, 'aria-pressed': String(!!on) }, number && h('small', null, number), h('span', null, name), badge),
+  !small && h('span', { class: 'tools' }, moves,
+    more && key('more', id + '.menu', icon('more', 16), msg('daw-menu-for', { name }), null, e => more(e.currentTarget), { 'aria-haspopup': 'menu' })),
+  h('span', { class: 'keys' }, keys), !small && vol, !small && pan, meter(id === 'hdmaster' ? 'master' : at['data-t'] ?? at['data-bus']));
+}
+/** the tracks whose automation is shown under them. One that has none is asked what is to move */
+const shown = U.lanes ||= new Set();
+function lanesOf(el, t) {
+  const has = g.X.under(t, 100).length > 0;
+  if (shown.has(t)) shown.delete(t); else shown.add(t);
+  paint();
+  if (!has && shown.has(t)) setTimeout(() => g.X.laneMenu(document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || el, t), 60);
+}
+/** what can be recorded on: the notes that are played, or a microphone */
+const records = tr => !tr.free && !tr.freeze;
+/** one track is recorded on at a time */
+function arm(t) {
+  const on = !S().tracks[t].arm, one = { merge: 'arm+' + performance.now() };
+  S().tracks.forEach((tr, i) => { if (!!tr.arm !== (i === t && on)) C.exec('io.track.arm', { t: i, value: i === t && on }, one); });
+}
+/** whether what is played, or what a microphone hears, is written down now */
+const recording = () => !!M.transport?.rec || M.audioRec?.state > 0;
+/** Record, in the bar: on the track that is ready for it, or the chosen one. A sound's notes go into the part that goes round, a recording along the song */
+async function record() {
+  if (recording()) {
+    if (M.audioRec?.state > 0) { C.exec('audio.recStop'); if (g.playing()) C.exec('transport.stop'); } else await W.S88DawRecord.notes(g);
+    return paint();
+  }
+  const ready = S().tracks.findIndex(tr => tr.arm), t = ready >= 0 ? ready : U.t, tr = S().tracks[t];
+  if (!records(tr)) return g.say(msg('track-cannot-record', { name: nice(tr.name) }));
+  if (t !== U.t) choose(t);
+  if (tr.mode !== 4) return W.S88DawRecord.notes(g);
+  const from = Math.floor(g.where());
+  if (g.playing()) C.exec('transport.stop');
+  M.start();
+  if (!await M.audioInput(true)) return g.say(msg('recording-there-is-no-microphone-here-or'));
+  M.transport.mode = 'SONG';
+  if (!await C.exec('audio.record', { from, count: 1 }, { at: { track: t } })) return g.say(msg('recording-it-can-t-record-here'));
+  g.say(msg('recording-counting-in'));
+  paint();
+}
+const mute = (t, name, tr) => key('m', `tr${t}.mute`, msg('daw-mute-short'), msg('daw-mute-button', { name }), tr.mute, () => act('track.mute', { t }));
+const solo = (t, name, tr) => key('s', `tr${t}.solo`, msg('daw-solo-short'), msg('daw-solo-button', { name }), tr.solo, () => act('track.solo', { t }));
+const armed = (t, name, tr) => records(tr) ? key('r', `tr${t}.arm`, h('u'), msg('track-arm', { name }), tr.arm, () => arm(t)) : h('i', { class: 'hb gap' });
+function head(t, small) {
+  const tr = S().tracks[t], name = nice(tr.name), T = ['tracks', t], sound = SI.of(tr);
+  const badge = tr.freeze ? h('em', { class: 'ff-badge' }, W.S88Performance.frozen(tr)) : tr.free && W.S88DawFreeForm ? h('em', { class: 'ff-badge' }, W.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
+  return headOf({ at: { 'data-t': t }, id: 'tr' + t, c: color(t), sign: sound.id, title: sound.name, number: t + 1, name, badge, small,
+    said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => choose(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
+    moves: key('lanes', `tr${t}.lanes`, icon('curve', 16), msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
+    keys: [mute(t, name, tr), solo(t, name, tr), !small && armed(t, name, tr)],
+    vol: volume('lv' + t, name, [...T, 'level'], tr.level, color(t)), pan: place('pn' + t, name, [...T, 'pan'], tr.pan) });
+}
+/** the groups, the shared effects and the master: what the tracks go through */
+function buses(small) {
+  const s = S(), bus = (id, o) => headOf({ at: { 'data-bus': id }, id: 'hd' + id, cls: ' bus', c: INK, small, on: U.bus === id,
+    choose: () => { U.bus = id; paint(); }, open: () => openBus(id), ...o });
+  const groups = (s.groups || []).map((q, i) => {
+    const name = g.groupName(i), id = 'group' + i;
+    return bus(id, { sign: 'mixer', title: msg('surface-group'), name, off: q.mute,
+      keys: [key('m', `hd${id}.mute`, msg('daw-mute-short'), msg('daw-mute-button', { name }), q.mute, () => act('group.mute', { g: i })),
+        key('s', `hd${id}.solo`, msg('daw-solo-short'), msg('daw-solo-button', { name }), q.solo, () => act('group.solo', { g: i }))],
+      vol: volume('glv' + i, name, ['groups', i, 'level'], q.level, INK), pan: place('gpn' + i, name, ['groups', i, 'pan'], q.pan) });
+  });
+  const returns = (s.fx || []).flatMap((f, i) => f.type === 'OFF' ? [] : [bus('bus' + i, { sign: 'pad', title: msg('track-return'), name: nice(f.type),
+    keys: h('small', null, msg('track-return')), vol: volume('rlv' + i, nice(f.type), ['fx', i, 'ret'], f.ret, INK, 60) })]);
+  return [...groups, ...returns, bus('master', { sign: 'audio', title: msg('daw-master'), name: msg('daw-master'), keys: h('small', null, msg('track-whole-song')),
+    vol: volume('mlv', msg('daw-master'), ['master'], s.master, INK, 85) })];
+}
+
+// ======================================================================= what is chosen, and what opens
+/** a track chosen. What is open under the song follows it, and nothing opens by itself */
+function choose(t) {
+  U.bus = null;
+  if (U.t !== t) { U.t = t; U.pad = 0; U.sel = []; }
+  if (U.mark?.t !== t) U.mark = null;
+  A.U.track = t;
+  if (['chords', 'moves', 'video'].includes(U.tab)) U.tab = 'sound';
+  paint();
+}
+/** the part whose clip of this track is open under the song: the one there is, or else the one at the playhead, or the next */
+function partOf(t, k = U.k) {
+  const l = S().sections.map((_, j) => j).filter(j => g.patAt(j, t) >= 0);
+  if (!l.length || l.includes(k)) return k;
+  const now = E.sectionAt(S(), g.where())?.k ?? k;
+  return l.find(j => j >= now) ?? l.at(-1);
+}
+/** the clip that is open is one there is, and is the one that is marked */
+function mend() {
+  if (U.tab !== 'notes' || U.shut || U.bus || S().tracks[U.t].mode === 4) return;
+  const k = partOf(U.t);
+  if (k !== U.k) { U.k = k; U.sel = []; }
+  if (U.mark?.t === U.t && E.sectionAt(S(), Math.floor(U.mark.at + 1e-6))?.k === k) return;
+  const from = g.secStart(k), first = hand.clips(U.t).find(c => c.to > from && c.from < from + g.secBars(S().sections[k]));
+  U.mark = { t: U.t, at: Math.max(from, first?.from ?? from) };
+}
+function chooseCell(k, t) {
+  if (U.k !== k || U.t !== t) U.sel = [];
+  // (an empty place is chosen on the song. What is open under it stays with a clip)
+  Object.assign(U, { bus: null, t, mark: { t, at: g.secStart(k) } }, g.patAt(k, t) >= 0 || U.tab !== 'notes' ? { k } : {});
+  A.U.track = t;
+  if (!g.playing()) g.goBar(g.secStart(k));
+  paint();
+}
+/** the place under the song, at one of its tabs */
+function openAt(tab, t) {
+  U.bus = null;
+  if (t != null) { if (U.t !== t) U.sel = []; A.U.track = U.t = t; }
+  U.tab = tab;
+  U.shut = false;
+  paint();
+}
+/** the devices of a group, a shared effect or the master */
+function openBus(id) { Object.assign(U, { bus: id, tab: 'sound', shut: false }); paint(); }
+/** a clip opened: its notes, or its wave. An empty place gets a clip first */
+function openCell(k, t) {
+  if (S().tracks[t].mode === 4) return openAt('sound', t);
+  if (g.patAt(k, t) < 0 && !act('cell.newNotes', { k, t })) return;
+  chooseCell(k, t);
+  openAt('notes', t);
+}
+/** a clip opened, whichever it is */
+function openClip(c) {
+  hand.choose(c, c.i == null ? Math.max(c.from, U.mark?.at ?? c.from) : c.from);
+  openAt(c.i == null ? 'notes' : 'sound', c.t);
+}
+const again = k => S().sections.filter(y => y.scene === S().sections[k].scene).length > 1;
+/** the menu of an empty place on a track: a new clip, the one that is kept, or one of the track's own */
+function cellMenu(el, k, t) {
+  const tr = S().tracks[t], used = tr.patterns.map((q, i) => ({ q, i })).filter(x => x.q.notes.length);
+  menu(el, [
+    { label: msg('track-new-clip'), go: () => openCell(k, t) },
+    ...hand.kept ? [{ label: msg('hands-paste'), go: () => hand.paste(g.secStart(k), t) }] : [],
+    ...used.length ? [{ head: msg('track-clips-of', { name: nice(tr.name) }) }] : [],
+    ...used.map(x => ({ label: nice(x.q.name), note: msg('daw-pattern-notes', { count: x.q.notes.length }),
+      go: () => { if (act('cell.set', { k, t, p: x.i, alone: again(k) })) chooseCell(k, t); } })),
+  ], { label: msg('track-clip') });
+}
+
+// ======================================================================= the ruler
+const barAt = (e, el) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) / (r.width / el.offsetWidth || 1) / U.ppb; };
+/** the loop over the bars, the bars and their beats, and the parts of the song */
+function ruler(wide, ppb, began, box) {
+  const s = S(), bars = g.bars(), step = [1, 2, 4, 8, 16, 32, 64].find(n => n * ppb >= 38) || 128;
+  // (a line for each beat where there is room, or for each bar, or for each four of them)
+  const fine = ppb >= 36 ? ppb / 4 : ppb >= 9 ? ppb : ppb * 4, lines = (c, w) => `repeating-linear-gradient(90deg, ${c} 0 1px, transparent 1px ${w}px)`;
+  const numbers = h('div', { class: 'nums', 'data-k': 'bars', title: msg('track-press-to-go-there'), onpointerdown: scrub,
+    style: { width: wide + 'px', 'background-image': lines('#8d9596', ppb * step) + ',' + lines('#b9bfbf', fine) } });
+  for (let b = 0; b < bars; b += step) numbers.append(h('span', { style: { left: b * ppb + 5 + 'px' } }, String(b + 1)));
+  const el = h('div', { class: 'ruler', style: { height: RULER + 'px' } }, loopBar(wide, ppb), numbers, parts(ppb, began),
+    h('span', { class: 'secheld', 'aria-hidden': 'true', hidden: true, style: { left: headWide(box) + 'px' } }),
+    h('button', { type: 'button', class: 'pl-b pl-q addsec', 'data-k': 'addsec', 'aria-label': msg('districts-add-part'), title: msg('districts-add-part'), style: { left: wide + 6 + 'px' },
+      onclick: () => { const k = s.sections.length - 1; if (act('section.copy', { k })) { U.k = k + 1; paint(); } } }, icon('plus', 16)));
+  g.marks.ruler(el, ppb);
+  return el;
+}
+/** pressed or dragged along, the song is at that bar */
+function scrub(ev) {
+  if (ev.button) return;
+  const el = ev.currentTarget;
+  let last = -1;
+  // (while it plays it goes on from the start of a bar)
+  const to = e => { const u = g.playing() ? 1 : hand.unit(), b = clamp(Math.floor(barAt(e, el) / u + 0.02) * u, 0, g.bars() - u); if (b !== last) { last = b; g.goBar(b); } };
+  if (W.S88Hold.start(ev, { move: to, end: paint, cancel: paint })) to(ev);
+}
+/** the loop: drawn by dragging, moved by its middle, made longer or shorter at its ends, and pressed to turn it on or off */
+function loopBar(wide, ppb) {
+  const r = range(), bar = h('div', { class: 'lp' + (loop.on ? ' on' : ''), 'data-k': 'loop.bar', role: 'button', tabindex: 0, 'aria-pressed': String(loop.on),
+    'aria-label': msg('track-loop-said', { from: r.from + 1, to: r.to }), title: msg('track-loop-about') }, h('i', { 'data-end': 'from' }), h('i', { 'data-end': 'to' }));
+  const lay = q => { bar.style.left = q.from * ppb + 'px'; bar.style.width = Math.max(6, (q.to - q.from) * ppb) + 'px'; };
+  lay(r);
+  bar.onkeydown = e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], press = e.key === 'Enter' || e.key === ' ';
+    if (!d && !press) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (press) return toggleLoop();
+    const q = range(), long = q.to - q.from, from = clamp(q.from + d, 0, g.bars() - long);
+    Object.assign(loop, e.shiftKey ? { from: q.from, to: clamp(q.to + d, q.from + 1, g.bars()) } : { from, to: from + long });
+    paint();
+  };
+  const strip = h('div', { class: 'loops', 'data-k': 'loops', style: { width: wide + 'px' }, onpointerdown: ev => {
+    if (ev.button) return;
+    const { end } = ev.target.dataset, mine = ev.target === bar || !!end, x0 = barAt(ev, strip), r0 = range(), long = r0.to - r0.from, bars = g.bars();
+    let now = r0, moved = false;
+    const move = e => {
+      const x = clamp(barAt(e, strip), 0, bars), least = Math.floor(Math.min(x0, x));
+      if (!moved && Math.abs(x - x0) * ppb < 4) return;
+      moved = true;
+      if (end === 'from') now = { from: Math.min(Math.round(x), r0.to - 1), to: r0.to };
+      else if (end === 'to') now = { from: r0.from, to: Math.max(Math.round(x), r0.from + 1) };
+      else if (mine) { const from = clamp(Math.round(r0.from + x - x0), 0, bars - long); now = { from, to: from + long }; }
+      else now = { from: least, to: Math.max(least + 1, Math.ceil(Math.max(x0, x) - 0.1)) };
+      bar.classList.add('on');
+      lay(now);
+    };
+    W.S88Hold.start(ev, { move, cancel: paint, end() { if (moved) C.exec('transport.loopBars', now); else if (mine) toggleLoop(); } });
+  } }, bar);
+  return strip;
+}
+/** the parts as flags along the bars. Those of one name in a row have it once. Pressed twice, a part is the loop */
+function parts(ppb, began) {
+  const s = S(), n = s.sections.length, name = k => g.secName(k), end = k => began[k] + g.secBars(s.sections[k]);
+  return h('div', { class: 'parts', style: { width: g.bars() * ppb + 'px' } }, s.sections.map((x, k) => {
+    const more = k > 0 && name(k) === name(k - 1), from = began[k], long = g.secBars(x);
+    let last = k;
+    while (last + 1 < n && name(last + 1) === name(k)) ++last;
+    return [h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (last > k ? ' run' : ''), 'data-k': 'sec' + k, 'aria-pressed': String(U.k === k), title: msg('daw-bars', { part: name(k), value: long }),
+      'aria-label': msg('surface-part-said', { name: name(k), index: k + 1, bar: from + 1, count: long }), style: { left: from * ppb + 'px', width: long * ppb - (last > k ? 0 : 1) + 'px' },
+      onclick: () => { U.k = k; U.mark = null; if (!g.playing()) g.goBar(from); paint(); }, ondblclick: () => C.exec('transport.loopBars', { from, to: from + long }),
+      oncontextmenu: e => { e.preventDefault(); U.k = k; g.secMenu(e.currentTarget, k); } }, more ? '' : h('span', null, g.fitted(name(k), (end(last) - from) * ppb))),
+    h('i', { class: 'grip', 'data-k': 'grip' + k, title: msg('daw-drag-to-make-longer-or-shorter', { part: name(k) }), style: { left: end(k) * ppb - 7 + 'px' },
+      onpointerdown: ev => g.X.stretch(ev, x.bars, ppb * (x.repeat || 1), b => act('section.bars', { k, bars: b })) })];
+  }));
+}
+
+// ======================================================================= the clips
+/** one track's clips along the song: each with its name and its notes, and a faint line where its pattern begins again */
+function draw(cv, t, wide, ppb, rh, began) {
+  const s = S(), tr = s.tracks[t], c = g.sized(cv, wide, rh), col = color(t), spb = g.perBar(tr);
+  c.fillStyle = '#e9e7e0';
+  c.fillRect(0, 0, wide, rh - 1);
+  // (every other four bars are a little darker. A line for each four bars, for each bar, and for the beats once there is room)
+  c.fillStyle = 'rgba(28,30,33,.035)';
+  for (let x = 4 * ppb; x < wide; x += 8 * ppb) c.fillRect(Math.round(x), 0, Math.round(4 * ppb), rh - 1);
+  const by = ppb >= 176 ? 16 : ppb >= 48 ? 4 : ppb >= 8 ? 1 : 0.25;
+  for (let i = 0; i / by * ppb < wide; ++i) {
+    c.fillStyle = `rgba(28,30,33,${i % (4 * by) === 0 ? .22 : i % by === 0 ? .12 : i % (by / 4) === 0 ? .07 : .04})`;
+    c.fillRect(Math.round(i / by * ppb), 0, 1, rh - 1);
+  }
+  if (g.marks.has(t)) return; // (each recording draws itself: ui/daw-marks.js)
+  const names = [], alpha = tr.mute ? 0.35 : 1, all = K.clips(s, t), px = ppb / spb;
+  all.forEach((q, n) => {
+    // (one clip after itself is one shape, with its name once)
+    const plain = l => l && l.list.length === 1 && !l.list[0].phase, meets = (a, b) => plain(a) && plain(b) && a.to === b.from && a.list[0].p === b.list[0].p && a.list[0].k !== b.list[0].k;
+    const more = meets(all[n - 1], q), on = meets(q, all[n + 1]), x = q.from * px, w = (q.to - q.from) * px - (on ? 0 : 1), top = 2, high = rh - 5, bar = 16, name = nice(q.list[0].name);
+    c.save();
+    c.globalAlpha = alpha;
+    c.beginPath(); c.roundRect(x, top, w, high, [more ? 0 : 5, on ? 0 : 5, on ? 0 : 5, more ? 0 : 5]); c.clip();
+    c.fillStyle = col; c.fillRect(x, top, w, high);
+    c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(x, top, w, bar);
+    c.fillStyle = 'rgba(255,255,255,.5)';
+    if (more) c.fillRect(Math.round(x), top + bar, 1, high);
+    if (more && names.length) names.at(-1).long += w; else names.push({ name, x: x + 6, y: top + bar / 2 + 0.5, long: w });
+    for (const d of q.list) {
+      const at = d.from * px, wide1 = (d.to - d.from) * px, len = d.pat.len * px, plays = d.from * px - d.phase * px;
+      c.save();
+      c.beginPath(); c.rect(at, top, wide1, high); c.clip();
+      c.fillStyle = 'rgba(255,255,255,.25)';
+      if (len >= 6 && !d.pat.spans) for (let r = plays + len; r < at + wide1 - 2; r += len) if (r > at + 1) c.fillRect(Math.round(r), top + bar, 1, high);
+      g.drawNotes(c, tr, d.pat, plays + 1, wide1 + d.phase * px, top + bar + 3, high - bar - 6, d.to - d.from + d.phase, 'rgba(255,255,255,.95)');
+      c.restore();
+    }
+    c.restore();
+  });
+  Object.assign(c, { globalAlpha: alpha, fillStyle: '#fff', font: '600 11px "Avenir Next", Avenir, system-ui, sans-serif', textBaseline: 'middle' });
+  for (const n of names) c.fillText(g.fitted(n.name, n.long, 11), n.x, n.y);
+  c.globalAlpha = 1;
+}
+/** what is pressed on a track: its clips, and in a part where it has none, the place where one can be */
+function cells(t, ppb, began) {
+  const tr = S().tracks[t], held = U.mark?.t === t && !U.bus ? U.mark : null, seen = new Map(), list = hand.clips(t);
+  const own = list.map(c => {
+    const i = seen.get(c.k) || 0, on = !!held && held.at >= c.from - 1e-6 && held.at < c.to - 1e-6;
+    seen.set(c.k, i + 1);
+    return h('button', { type: 'button', class: 'cell full', 'data-k': `c${c.k}.${t}` + (i ? '.' + i : ''), 'aria-pressed': String(on),
+      'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(c.k), state: 'full', pattern: c.name }),
+      style: { left: c.from * ppb + 'px', width: Math.max(4, (c.to - c.from) * ppb - 1) + 'px' }, ...hand.hears(c, () => openClip(c), on) });
+  });
+  const none = S().sections.map((q, k) => k).filter(k => !list.some(c => c.to > began[k] + 1e-6 && c.from < began[k] + g.secBars(S().sections[k]) - 1e-6)).map(k => {
+    const on = !!held && held.at === began[k];
+    return h('button', { type: 'button', class: 'cell empty', 'data-k': `c${k}.${t}`, 'aria-pressed': String(on), 'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(k), state: 'empty', pattern: '' }),
+      style: { left: began[k] * ppb + 'px', width: g.secBars(S().sections[k]) * ppb - 1 + 'px' },
+      onclick: e => { if (on && (!e.detail || touch())) openCell(k, t); else chooseCell(k, t); },
+      ondblclick: () => openCell(k, t), oncontextmenu: e => { e.preventDefault(); cellMenu(e.currentTarget, k, t); } }, on ? '+' : '');
+  });
+  return [...own, ...none];
+}
+const touch = () => matchMedia('(pointer: coarse)').matches;
+
+// ======================================================================= all of it
+const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['daw-keys-strings-voices-synths', 0], ['folder-recordings', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
+/** the song in BOX, which it goes by. What it is made of, for the page to put in the box */
+function arrange(box) {
+  const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 62 : 58, began = g.starts();
+  const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6;
+  const quick = (k, label, sign, go, off, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-disabled': off == null ? null : String(!!off), onclick: go, ...more }, icon(sign, 18));
+  const drop = (k, label, words, go) => h('button', { type: 'button', class: 'pl-b pl-q drop', 'data-k': k, 'aria-label': label, title: label, 'aria-haspopup': 'menu', onclick: go }, words, icon('down', 13));
+  const left = h('div', { class: 'left' }, h('div', { class: 'rowtop', style: { height: RULER + 'px' } },
+    small && h('button', { type: 'button', class: 'song', 'data-k': 'song-name', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) }, h('span', null, nice(s.name)), icon('down', 13)),
+    small ? quick('rows', msg('track-lanes-over'), 'rows', e => g.X.menu(e.currentTarget, ['-', { head: msg('notes-snap') }, ...hand.snaps()]), null, { 'aria-haspopup': 'menu' }) : [
+      drop('snap', msg('snap-of', { to: hand.snapName() }), [h('small', null, msg('notes-snap')), hand.snapName()], e => menu(e.currentTarget, hand.snaps(), { label: msg('notes-snap') })),
+      drop('rows', msg('track-lanes-over'), msg('track-lanes'), e => g.X.menu(e.currentTarget))],
+    h('span', { class: 'sp' }),
+    quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12),
+    !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit'))));
+  const right = h('div', { class: 'lane', style: { width: wide + AFTER + 'px' } }, ruler(wide, ppb, began, box));
+  const put = x => { x.head.style.height = x.h + 'px'; left.append(x.head); right.append(x.row); };
+  g.X.top(wide, ppb).forEach(put);
+  s.tracks.forEach((_, t) => {
+    const row = h('div', { class: 'track', 'data-t': t }), cv = h('canvas');
+    row.append(cv);
+    if (g.marks.has(t)) g.marks.clips(row, t, ppb, rh); else row.append(...cells(t, ppb, began));
+    left.append(head(t, small));
+    right.append(row);
+    draw(cv, t, wide, ppb, rh, began);
+    if (!shown.has(t)) return;
+    g.X.under(t, wide).forEach(put);
+    put({ h: 36, row: h('div', { class: 'xrow', style: { height: '36px' } }), head: h('div', { class: 'rh sub' },
+      h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `tr${t}.addlane`, onclick: e => g.X.laneMenu(e.currentTarget, t) }, icon('plus', 14), msg('track-add-automation'))) });
+  });
+  put({ h: 52, row: h('div', { class: 'xrow', style: { height: '52px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
+    'aria-haspopup': 'menu', disabled: s.tracks.length >= A.maxTracks(), onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
+  for (const q of buses(small)) { left.append(q); right.append(h('div', { class: 'track bus' })); }
+  right.append(h('div', { class: 'head2' }));
+  return [h('div', { class: 'surface', 'data-bars': '', onscroll: e => g.holdName(e.currentTarget) },
+    h('div', { class: 'arr' + (small ? ' small' : ''), style: { '--rh': rh + 'px', '--heads': headWide(box) + 'px' } }, left, right))];
+}
+
+// ======================================================================= the meters, wherever one is on the page
+const heights = new WeakMap();
+function peak(at) {
+  if (at === 'master') return M.masterMeter || 0;
+  if (at === 'left' || at === 'right') return M.masterLR?.[at === 'left' ? 0 : 1] || 0;
+  return (at.startsWith('group') ? M.status?.groups?.[at.slice(5)]?.peak : M.meters[at]) || 0;
+}
+function frame() {
+  turn();
+  for (const e of document.querySelectorAll('.lvl')) {
+    const v = Math.round(meterOf(peak(e.dataset.m)) * 200) / 200;
+    if (heights.get(e) === v) continue;
+    heights.set(e, v);
+    e.style.setProperty('--m', v);
+  }
+}
+Object.assign(g, { record, recording });
+return { hand, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
+};
+Object.assign(W.S88DawTracks, { toLevel, toUp, dbText, meterOf, headWide, INK });
+})();

@@ -19,6 +19,8 @@ import { lookFrom } from './look.js';
 import { mountList, mountTiles, wait } from './list.js';
 import { createOver } from './menu.js';
 import { createPinch } from './pinch.js';
+import { measurer } from '../draw/measure.js';
+import { BUDGET, drawing } from '../draw/pen.js';
 import { svg } from '../draw/svg.js';
 import { letters, marksOf } from './print.js';
 import { dress as wear } from '../look/css.js';
@@ -218,7 +220,9 @@ function createApp(at, o, more = {}) {
 
   // ---- what the library's own views and bodies ask
   /** @type {any} */ let laid = {};
-  let immediate = '', quiet = 0;
+  /** @type {import('../draw/measure.js').Measurer | null} */ let type1 = null;
+  let drawn = 0;
+  let immediate = '', afar = '', quiet = 0;
   const say = (/** @type {string} */ t) => {
     if (!t || shut) return;
     live.textContent = '';
@@ -264,9 +268,11 @@ function createApp(at, o, more = {}) {
     const said = use().flatMap(p => Object.entries(p.overlays || {}).map(([n, q]) => {
       /** @type {readonly any[]} */ let marks = [];
       try { marks = q.marks(engine.context(p.name)); } catch (e) { blame('overlay.throws', `${p.name} overlays.${n}`, e); }
+      /** @type {readonly any[]} */ let joins = [];
+      try { joins = q.joins?.(engine.context(p.name)) || []; } catch (e) { blame('overlay.throws', `${p.name} overlays.${n}`, e); }
       const bad = marks.find(m => !m.on || !m.say);
       if (bad) engine.blame(faultOf('overlay.say', `${p.name} overlays.${n}`, bad.on ? 'a mark that says nothing' : 'a mark on nothing', 'on and say', `{ on: thing.id, say: 'waits for Ada' }`));
-      return { whose: p.name, marks: marks.filter(m => m.on && m.say), roll: q.roll };
+      return { whose: p.name, marks: marks.filter(m => m.on && m.say), roll: q.roll, joins, live: q.live };
     }));
     marked = { of, said };
     return said;
@@ -327,7 +333,9 @@ function createApp(at, o, more = {}) {
     state: own, laid: () => laid, run, can: (/** @type {string} */ c) => api.can(c),
     pressed: (/** @type {string} */ c) => engine.pressed(c), entry, nameOf,
     /** a map says where the eye is, once it rests @param {any} at */ eye: at => engine.inner('eye.at', at),
-    still: stillNow, say, immediate: (/** @type {string} */ id) => immediate === id,
+    still: stillNow, say, immediate: (/** @type {string} */ id) => immediate === id, 
+    /** a map is to show all of it with this in its frame. '': it does now */
+    afar: (/** @type {string} */ id) => id ? afar === id : (afar = ''),
     hasMap, list: showList,
     tipOf: (/** @type {any} */ e) => e.command.doc + (o.shortcuts !== false && e.keys[0] ? ` (${keyName(e.keys[0])})` : ''),
     bars: () => ours().filter(e => e.command.touch === 'bar'),
@@ -942,12 +950,25 @@ function createApp(at, o, more = {}) {
     toSVG: () => svg(marksOf(...seen()), el.clientWidth, el.clientHeight, {
       look: { paints: look.names, type: look.type }, say: wayTo(placeOf(own()).id || source.root).map((/** @type {any} */ t) => t.name).join(', '),
     }),
+    /** @param {string} id @param {number} w @param {number} h @returns {string} */
+    picture(id, w, h) {
+      const thing = all.thing(id);
+      if (!thing || !(w > 0 && h > 0)) return '';
+      const { id: name, kind, owner } = kinds.of(thing), draw = kind.draw || {}, how = draw.glance || draw.face || draw.page;
+      if (!how) return '';
+      type1 ||= measurer(look.type);
+      const paint = (/** @type {string} */ c, /** @type {any} */ word) =>
+        look.paintOn(look.names[owner + ':' + c] ? owner + ':' + c : c, look.colorOf(name, kind.color), look.colorOf(name, kind.color), !!word);
+      const d = drawing(how, thing, w, h, { measure: type1.measure, look, budget: BUDGET.page, sign: (/** @type {string} */ q) => signOf(q, owner), paint });
+      return svg(d.marks, w, h, { look: { paints: look.names, type: look.type }, say: thing.name, id: id + ++drawn });
+    },
     /** @param {number} cols @param {number} rows */ toText: (cols, rows) => letters(...seen(), Math.max(1, cols | 0), Math.max(1, rows | 0)),
-    /** @param {string} id @param {{ open?: boolean, now?: boolean }} [q] */
+    /** @param {string} id @param {{ open?: boolean, now?: boolean, afar?: boolean }} [q] */
     async go(id, q = {}) {
+      afar = q.afar ? id : '';
       if (shut || !await find(id) || shut) return false;
       const was = instant;
-      if (q.now) { instant = true; immediate = id; }
+      if (q.now || q.afar) { instant = true; immediate = id; }
       try { return run(q.open ? 'place.open' : 'choose', { id }).ok; }
       finally { instant = was; immediate = ''; }
     },

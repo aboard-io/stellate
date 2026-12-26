@@ -63,7 +63,7 @@ const song = (g, box, draw) => ({
 
 /** an editor of cards: the first that is in view, and a + when its More is open. An effect that is open is fx and its place */
 const cards = (g, box, paint) => {
-  const scroller = () => box.querySelector('.body') || box, Face = root.S88FxFace;
+  const scroller = () => box.querySelector('.body, .mxall') || box, Face = root.S88FxFace;
   const all = () => [...box.querySelectorAll('[data-card]')];
   return {
     read() {

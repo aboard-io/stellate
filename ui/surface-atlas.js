@@ -1,327 +1,120 @@
-// The song's Map. Atlas draws and navigates. Only the page knows the
-// selected track, how to keep a song, and how to open an editor.
+// THE LIBRARY ON THE MAP. The shelves are folders of the one map (docs/SHELLS.md, "The plan"): what is in them is read from
+// ui/library-source.js as somebody comes near, and one thing opens where it is, as the preview that it has beside the song too
+// (ui/library-view.js). A shelf's id on the map is world.sounds; what is in it has the ids of the library, lib/sounds/...
+// Defines window.S88LibraryMap: over(tree, g, pictures) and place(id).
 (function (W) {
 'use strict';
-const { h, choice } = W.S88Plain, msg = W.S88L10n.t;
-const exec = (id, args, how) => W.S88C.exec(id, args, how);
-const song = () => W.S88.song;
-const live = id => id === 'song' || id.startsWith('song/');
-const address = (id, open = false) =>
-  '#map/' + (open ? 'in/' : 'at/') + encodeURIComponent(id);
-const button = (name, onclick, label) =>
-  h('button', { type: 'button', onclick, 'aria-label': label }, name);
+const shelfOf = id => id.startsWith('world.') ? 'lib/' + id.slice(6) : id;
+const idOf = id => /^lib\/[^/]+$/.test(id) ? 'world.' + id.slice(4) : id;
+const inside = id => id.startsWith('lib/') || id.startsWith('world.');
+/** these have places of their own on the map, beside the library: the studios and the manual */
+const ELSEWHERE = { racks: 'rooms.racks', studios: 'rooms', learn: 'rooms.lessons', manual: 'manual' };
 
-async function load(g) {
-  const styles = ['look', 'atlas', 'access', 'columns-view'].map(f => 'lib/atlas/' + f + '.css');
-  await W.S88Rooms.need('library-view.js');
-  return W.S88LibraryView.load(g, styles.concat('surface-atlas.css'));
+/** Where an id of the library is on the map: { id }, or { chapter, at } for the manual. An old address may say any of them */
+function place(id) {
+  if (!id || id === 'lib') return { id: 'library' };
+  if (id === 'song' || id.startsWith('song/')) return { id: 'whole' };
+  const [, shelf, ...rest] = id.startsWith('lib/') ? id.split('/') : ['', '', id];
+  if (shelf === 'manual' && rest.length && !rest[0].startsWith('@')) {
+    const [chapter, at] = rest.join('/').split('#');
+    return { chapter, at };
+  }
+  // (a studio, a rack or a lesson is on the map by its own id, which is the end of the library's)
+  if (ELSEWHERE[shelf]) return { id: rest.length && !rest.at(-1).startsWith('@') ? rest.filter(q => !q.startsWith('@')).join('/') : ELSEWHERE[shelf] };
+  return { id: idOf(id) };
 }
 
-/** which chapter of the manual it is, and which heading of it: 'mixing#setting-levels' */
-const chapter = id => id.startsWith('lib/manual/') && !id.includes('/@') ? id.slice('lib/manual/'.length) : '';
-
-let preferences = { type: 1.2, ground: 'paper' };
-function mount(host, options, pictures) {
-  const { g } = options, source = W.S88LibraryView.catalog(options, pictures);
-  const el = h('div', { id: 'library-plane' });
-  // (what it is called, and the way out, are in the heading of the place that it is in)
-  const tools = h('div', { class: 'map-tools' });
-  const bar = h('header', { class: 'bar' }, tools);
-  const results = h('div', { class: 'map-results', hidden: true });
-  host.replaceChildren(bar, el, results);
-  let reads, restoring = true, closed = false, finding = false;
-  const map = W.S88Atlas.create(el, {
-    source, ground: '#f4f3ee', address: write,
-    commands: [
-      W.S88LibraryPreview.gesture(W.S88AtlasCommands, W.S88AtlasMath),
-      W.S88LibraryPreview.adjust(() => previews.current())
-    ],
-    words: { map: msg('library-map-help'), close: msg('app-close'), letGo: msg('app-let-go') },
-    traits: n => live(n.id) || n.more & 2
-      ? { width: 760, height: 680, scroll: 'y', zoom: 'none' } : null,
-    mount: (n, box) => preview(n, box, false),
-    told: message => reads?.announce({ message }),
-    moved: () => requestAnimationFrame(update)
-  });
-  el.feedbackAt = (x, y) => map.scene.at(x, y)?.name; // (a comment about what is on the map: ui/feedback-names.js)
-  const views = [
-    ['map', msg('app-map'), 'vidGlobe'],
-    ['tree', msg('library-outline'), 'noteRowsAll'],
-    ['browser', msg('library-columns'), 'pTable']
-  ];
-  function caption(name, icon) {
-    const mark = h('span');
-    if (icon === 'minus' || icon === 'plus') mark.append(W.S88Plain.icon(icon));
-    else W.S88Icons.draw(mark, icon, 18);
-    return [mark, h('span', { class: 'map-word' }, name)];
+/** A source of Zoom Atlas that is TREE, with what is in the shelves of the library read when it is asked for.
+ * set(tree): the tree is another. renew(): so are the lists of the library. at(): the library's own source, or null until it is read.
+ * picture(id), find(words): the picture of a thing, and the things with these words */
+function over(tree, g, pictures) {
+  const own = W.S88AtlasLibrary.fromTree(tree), watching = new Set();
+  let reading = null, library = null, rev = 1;
+  async function read() {
+    await W.S88Rooms.need('library-view.js');
+    const options = await W.S88LibraryView.load(g, []);
+    return library = W.S88LibraryView.catalog(options, pictures, { song: false });
   }
-  const view = choice(msg('app-view'), views.map(([key, name, icon]) =>
-    [key, caption(name, icon)]), 'map', key => {
-    if (map.model.L) map.out();
-    reads.show(key);
-  });
-  views.forEach(([, name], i) => {
-    const b = view.children[i];
-    b.setAttribute('aria-label', name);
-    b.title = name;
-  });
-  let little;
-  reads = W.S88AtlasAccess.mount(el, map, {
-    bar: true, count: source.count,
-    navigation(mode) {
-      views.forEach(([key], i) =>
-        view.children[i].setAttribute('aria-pressed', String(mode === key)));
-    },
-    words: {
-      fold: msg('library-fold'), unfold: msg('library-unfold'), open: msg('app-open'),
-      smaller: msg('library-smaller'), larger: msg('library-larger'),
-      paper: msg('library-paper'), white: msg('library-white'), black: msg('library-black'),
-      type: (name, value) => msg('library-type', { name, value })
-    },
-    preview: (n, box) => n.kind === 'folder' ? miniature(n, box) : preview(n, box, true)
-  });
-
-  // One read-only canvas shared by the folder previews. Columns owns input.
-  function miniature(n, box) {
-    if (!little) {
-      const el = h('div', { class: 'browser-map', inert: true, 'aria-hidden': 'true' });
-      little = W.S88Atlas.create(el, {
-        source, ground: '#f4f3ee', address: false, plain: true, traits: () => null
-      });
-    }
-    box.append(little.el);
-    little.run('type.size', { times: map.model.set.type });
-    little.run('type.ground', { name: map.model.set.ground });
-    little.go(n.id, { now: true, share: 1 });
-    return { close: () => little.el.remove() };
+  const ready = () => reading ||= read().catch(e => { reading = null; throw e; });
+  /** what is in a folder of the library, as things of the map @type {Map<string, Promise<any[]>>} */
+  let known = new Map();
+  function kids(id) {
+    if (!known.has(id)) known.set(id, make(id).catch(e => { known.delete(id); throw e; }));
+    return known.get(id);
   }
-  let started;
-  const ready = new Promise(resolve => { started = resolve; });
-  el.addEventListener('atlas-ready', started, { once: true });
-
-  function current() {
-    const root = map.scene.of('lib');
-    if (!map.ready) return root;
-    if (map.model.L) return map.model.L.n;
-    if (reads.path?.length) return reads.path.at(-1);
-    if (!map.model.spot()) return root;
-    return map.facing() || root;
-  }
-  function where() {
-    const n = current();
-    return { view: 'map', at: n?.id || 'lib', name: n?.name || msg('app-title'),
-      open: map.lock.state === 'locked', zoom: map.view.z };
-  }
-  function update() {
-    if (closed || !map.ready) return;
-    host.style.setProperty('--map-type', map.model.set.type);
-    host.dataset.ground = map.model.set.ground;
-    // (what is open has a heading with its name and its Close, and there is no other bar)
-    const open = map.lock.state === 'locked';
-    host.classList.toggle('opened', open);
-    bar.hidden = open || finding;
-  }
-  let returning = false, homeward = false;
-  function write(hash) {
-    update();
-    if (closed || restoring || finding || returning) return;
-    // A studio or the editor makes its own history step on entry.
-    if (map.model.L && map.lock.state === 'locked') {
-      const { id, kind } = map.model.L.n;
-      if (live(id) || chapter(id)) return;
-      if (map.lock.by === 'press' && kind !== 'picture') {
-        const entry = source.entry(id);
-        if (entry?.open || entry?.shelf === 'genres' || entry?.shelf === 'songs') return;
-      }
-    }
-    const next = '#map' + (hash ? '/' + hash.slice(1) : '');
-    if (next === location.hash) return;
-    const locked = hash.startsWith('#in/');
-    if (locked && !location.hash.startsWith('#map/in/')) {
-      history.pushState({ mapLock: true }, '', next);
-    } else if (!locked && history.state?.mapLock && !homeward) {
-      returning = true;
-      history.back();
-    } else history.replaceState(locked ? history.state : null, '', next);
-    homeward = false;
-  }
-  async function restore(hash) {
-    await ready;
-    if (closed) return;
-    map.run('type.size', { times: preferences.type });
-    map.run('type.ground', { name: preferences.ground });
-    const raw = hash.slice(5);
-    if (raw) {
-      const path = raw.replace(/^(at|in)\//, '').split(/[@&]/)[0];
-      if (/^(at|in)\//.test(raw) && (!path || /^(lib|song)(%2f|\/|$)/i.test(path))) {
-        map.restore('#' + raw);
-      } else {
-        const id = source.place(decodeURIComponent(raw.replace(/^(at|in)\//, '')));
-        if (id) await map.go(id, { now: true, lock: id.startsWith('lib/manual/') });
-      }
-    }
-    await map.settle();
-    if (closed) return;
-    restoring = false;
-    update();
-    if (!map.model.L && reads.mode === 'map') el.focus({ focusVisible: false });
-  }
-
-  function back() {
-    if (finding) return find(false);
-    if (map.model.L) return map.out();
-    if (reads.mode !== 'map') return reads.show('map');
-    map.out();
-  }
-  function all() {
-    if (finding) find(false);
-    reads.show('map');
-    homeward = !!map.model.L;
-    map.home();
-  }
-  function zoom(by) {
-    if (map.model.L) {
-      if (by < 1) back();
-      return;
-    }
-    if (reads.mode === 'tree') return reads.zoom(by);
-    if (reads.mode !== 'map') reads.show('map');
-    map.run('eye.zoom', { factor: by, x: map.size.w / 2, y: map.size.h / 2 });
-    requestAnimationFrame(() => {
-      if (!closed) map.run('lock.gesture', { factor: by, ended: true });
+  async function make(id) {
+    const from = await ready(), c = await from.chunk(shelfOf(id));
+    return c.ids.slice(1).map((q, i) => {
+      const is = c.kinds[c.kind[i + 1]], more = c.more[i + 1], holds = is === 'folder';
+      return { id: q, name: c.names[i + 1], kind: holds ? 'folder' : 'entry', note: c.notes[i + 1], data: { is, more },
+        ...(holds ? { children: true, count: from.inside(q)?.length || 1 } : {}) };
     });
   }
-  async function places(q) {
-    const list = q.trim() ? await source.search(q, 40) : [];
-    if (!q.trim()) {
-      const top = await source.chunk('lib');
-      top.ids.slice(1).forEach((id, i) => list.push({ id, name: top.names[i + 1], path: [] }));
-    }
-    return list.map(n => ({ id: n.id, name: n.name, of: n.path.join(' / '),
-      address: address(n.id) }));
+  const shelves = page => ({ ...page, items: page.items.map(q => q.kind === 'shelf' ? { ...q, children: true, count: library?.inside(shelfOf(q.id))?.length || 1 } : q) });
+  async function locate(id) {
+    const from = await ready(), at = from.place(id);
+    if (!at) return null;
+    const path = (await from.path(at)).slice(1).map(idOf);
+    return { path: ['all', 'library', ...path], at: (await kids(path.at(-1))).findIndex(q => q.id === at) };
   }
-
-  // go.to also serves the song's own Finder.
-  function route(key) {
-    if (key.endsWith('/in') && !key.startsWith('#map/')) {
-      g.enter(decodeURIComponent(key.slice(1, -3)));
-      return true;
-    }
-    return false;
+  const isEntry = id => id.startsWith('lib/');
+  /** the picture of a thing, as an address that can be drawn. '' when it has none */
+  async function picture(id) {
+    const from = await ready(), url = from.picture(id) || (await from.content(id))?.data?.url || '';
+    if (!url.startsWith('data:image/svg')) return url;
+    return URL.createObjectURL(new Blob([decodeURIComponent(url.slice(url.indexOf(',') + 1))], { type: 'image/svg+xml' }));
   }
-
-  const previews = W.S88LibraryView.previews({
-    g, source, pictures,
-    look: () => map.model.set,
-    keep: () => W.S88L.saveSongCopy(),
-    edit: ops => map.run('preview.edit', { ops }),
-    open: (n, entry) => exec('go.to', source.commands(n.id).press.args),
-    like: entry => exec('library.alike', { id: entry.id }),
-    draw: (n, box) => n.id === 'song' && reads.mode === 'browser' && miniature(n, box),
-    done({ track }) {
-      if (track != null) g.U.t = track;
-      exec('go.song');
-    }
-  });
-  // What is opened by a press does at once what it is for. In Columns, and by a pinch, it is only shown.
-  // A chapter is a place of its own, as a studio is, and Back is the map again.
-  function preview(n, box, columns) {
-    if (!columns && chapter(n.id)) queueMicrotask(() => options.chapter(chapter(n.id)));
-    const pressed = !columns && !restoring && (live(n.id) || map.lock.by === 'press');
-    return previews.mount(n, box, { auto: pressed ? 'press' : '', focus: !columns });
+  /** the things of the library with these words in them, with the address of each */
+  async function find(words) {
+    const l = await (await ready()).search(words, 40);
+    return l.map(n => ({ id: n.id, name: n.name, of: n.path.join(' / '), address: '#map/at/' + encodeURIComponent(n.id) }));
   }
-
-  let query = 0;
-  const input = h('input', { type: 'search', placeholder: msg('app-find'),
-    'aria-label': msg('app-find-on-map'), autocomplete: 'off' });
-  const search = h('div', { class: 'map-search', hidden: true },
-    button(msg('library-back'), () => find(false)), input);
-  function find(on) {
-    finding = on;
-    query++;
-    results.replaceChildren();
-    results.hidden = search.hidden = !on;
-    el.inert = on;
-    bar.hidden = on || map.lock.state === 'locked';
-    input.value = '';
-    if (on) input.focus();
-    else el.focus();
-  }
-  input.oninput = async () => {
-    const mine = ++query, q = input.value.trim();
-    const hits = q ? await places(q).catch(() => []) : [];
-    if (mine !== query) return;
-    results.replaceChildren(...hits.map(n => button([
-      n.name, h('small', {}, n.of)
-    ], () => {
-      find(false);
-      reads.show('map');
-      map.go(n.id);
-    })));
-    if (q && !hits.length) results.append(h('p', { role: 'status' }, msg('app-nothing-found')));
-  };
-  input.onkeydown = e => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      results.firstElementChild?.click();
-    }
-    if (e.key === 'ArrowDown') results.firstElementChild?.focus();
-  };
-  results.onkeydown = e => {
-    if (e.key === 'ArrowDown') e.target.nextElementSibling?.focus();
-    if (e.key === 'ArrowUp') (e.target.previousElementSibling || input).focus();
-  };
-  el.addEventListener('keydown', e => {
-    if (e.target !== el || e.ctrlKey || e.metaKey || map.model.L) return;
-    // An address with an exact eye restores a view without a selection.
-    if (e.key === 'Enter' && !map.chosen && (map.facing()?.more & 2)) {
-      e.preventDefault();
-      map.act({ type: 'press', id: map.facing().id });
-      return;
-    }
-    if (!['+', '=', '-'].includes(e.key)) return;
-    e.preventDefault();
-    exec('go.zoom', { by: e.key === '-' ? 1 / 1.6 : 1.6 });
-  }, true);
-  el.addEventListener('pointerdown', e => {
-    if (e.target.matches('.atlas-cv')) el.focus({ preventScroll: true });
-  });
-  host.onkeydown = e => {
-    // Unclaimed keys here must never edit notes behind the library.
-    e.stopPropagation();
-    if (e.defaultPrevented) return;
-    if (e.key === 'Escape') back();
-    else if (e.key === '/' && !finding && !map.model.L) find(true);
-    else return;
-    e.preventDefault();
-  };
-  function tool(name, icon, onclick) {
-    return h('button', { type: 'button', class: 'pl-b', title: name,
-      'aria-label': name, onclick }, caption(name, icon));
-  }
-  tools.append(tool(msg('app-find'), 'magnifier', () => find(true)));
-  bar.prepend(h('div', { class: 'map-switch' }, view,
-    tool(msg('app-everything'), 'full', () => exec('go.all')),
-    tool(msg('app-further'), 'minus', () => exec('go.zoom', { by: 1 / 1.6 })),
-    tool(msg('app-nearer'), 'plus', () => exec('go.zoom', { by: 1.6 }))));
-  host.prepend(search);
-  return { map, where, places, restore, route, all, zoom, back,
-    repaint() {
-      source.touch();
-      map.wake();
-      little?.wake();
+  return {
+    root: own.root, search: own.search,
+    async children(id, q) {
+      if (!inside(id)) return shelves(await own.children(id, q));
+      const all = await kids(id);
+      return { items: all.slice(q.from, q.from + q.limit), total: all.length, rev };
     },
-    close() {
-      closed = true;
-      started();
-      query++;
-      const { type, ground } = map.model.set;
-      preferences = { type, ground };
-      reads.close();
-      little?.close();
-      map.close();
-    } };
+    async get(ids, q) {
+      const mine = await own.get(ids.filter(id => !isEntry(id)), q), theirs = [];
+      for (const id of ids.filter(isEntry)) {
+        const at = await locate(id), one = at && (await kids(at.path.at(-1)))[at.at];
+        if (one) theirs.push(one);
+      }
+      return [...shelves({ items: mine }).items, ...theirs];
+    },
+    locate: (id, q) => isEntry(id) ? locate(id) : own.locate(id, q),
+    watch(tell) {
+      watching.add(tell);
+      const stop = own.watch(tell);
+      return () => { watching.delete(tell); stop(); };
+    },
+    set: next => own.set(next),
+    ready, picture, find, at: () => library,
+    renew() {
+      if (!library) return;
+      reading = library = null;
+      known = new Map();
+      rev++;
+      for (const f of watching) f({ type: 'reset' });
+    },
+  };
+}
+/** One thing of the library, opened: the preview that it has beside the song. page: what ui/surface.js does with it */
+function body(box, thing, { g, data, pictures, pressed, open, like, done, type }) {
+  let made = null, closed = false;
+  const { is, more } = thing.data, n = { id: thing.id, name: thing.name, note: thing.note, kind: is, more };
+  data.ready().then(source => {
+    if (closed) return;
+    const previews = W.S88LibraryView.previews({ g, source, pictures,
+      look: () => ({ type: type(), ground: 'paper' }), keep: () => W.S88L.saveSongCopy(),
+      edit: ops => previews.current()?.change(ops), open, like, done });
+    // (one that is pressed is heard at once; one that a hand has zoomed into is only shown)
+    made = previews.mount(n, box, { auto: pressed ? 'press' : '', focus: true });
+  });
+  return { close() { closed = true; made?.close(); } };
 }
 
-W.S88LibraryMap = { load, mount };
+W.S88LibraryMap = { over, place, body, inside };
 })(window);

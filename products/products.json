@@ -106,7 +106,7 @@
       "ui/spl/studios/**", "ui/spl/panels/**", "ui/spl/pictures/**", "ui/wipes/**",
       "ui/transitions/**", "ui/backdrops/**", "ui/photos/**", "src/vse88/**",
       "docs/STUDIO*", "docs/PICTURES.md", "tests/daw/**", "tests/browser/**",
-      "tests/studio*", "tests/sub-lines*", "tests/clip*", "tests/export*",
+      "tests/studio*", "tests/sub-lines*", "tests/clip*", "tests/cells*", "tests/export*",
       "ui/os/export/**", "ui/keymaps.js", "ui/locales/**", "tests/i18n*",
       "tests/freeform*", "tests/io-matrix*", "tools/ableton/**", "tests/ableton-export*",
       "tests/dawproject*", "tests/paint*", "tests/picture*", "tests/vse88*",

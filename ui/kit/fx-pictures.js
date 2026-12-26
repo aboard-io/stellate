@@ -6,7 +6,7 @@
 //     near: only the knobs of its own tile are its, knob(k) the data-k of the setting's own knob, put(k, value, merge, label) how a setting is changed (k: a number, or 'div'), done()}
 // The handle turns two settings, one across and one up. The knobs of the two turn with it, and it goes where a knob takes it. One drag
 // is one step of undo, by its merge word. A picture costs the page a message and a drawing. The measuring is the Worker's,
-// which starts at the first effect that is not as it came, and stops when it has had nothing to do for a minute.
+// which starts at the first effect that is not as it came, and stops when it has had nothing to do for some seconds, for its engine holds 700 MB.
 (function (root) {
 'use strict';
 const doc = root.document, X = root.S88FxMeasure;
@@ -52,7 +52,7 @@ function next() {
   clearTimeout(idle); if (busy) return;
   for (const key of want.keys()) if (![...views].some(v => v.key === key)) want.delete(key); // (a place a drag has gone past is not measured)
   const key = [...want.keys()].pop();
-  if (!key) { idle = setTimeout(() => { if (worker && !busy) { worker.terminate(); worker = null; } }, 60000); return; }
+  if (!key) { idle = setTimeout(() => { if (worker && !busy) { worker.terminate(); worker = null; } }, 8000); return; }
   const u = want.get(key), id = nextId++; want.delete(key); busy = { id, key, u };
   if (hire()) worker.postMessage({ id, job: u }); else fallback(u).then(d => { busy = null; keep(key, d); next(); });
 }
@@ -343,5 +343,19 @@ function track(o) {
   return { pause() { me.key = ''; }, see, close: () => me.end() };
 }
 
-root.S88FxPictures = { track, view, draw, ready, kindOf, snapped };
+/** the picture alone, in W by H px and without words, as SVG text for an image. o: as for view(), with song() and get(). '' for one that
+ *  has none, and while it is still measured. Then changed() is called when it is there */
+function image(o, w, h, changed) {
+  const r = read(o);
+  if (!r) return '';
+  const key = keyOf(r.u), d = kept.get(key) || known(r.u);
+  if (d) return d.kind === 'none' ? '' : draw(d, w, h, { bare: true }).html || '';
+  if ([...views].some(v => v.waits && v.key === key)) return '';
+  const me = { key, waits: true, el: { isConnected: true }, show() { views.delete(me); changed(); } };
+  views.add(me);
+  dataFor(r.u, key);
+  if (!start) ready().then(() => { if (views.has(me) && known(r.u)) me.show(); });
+  return '';
+}
+root.S88FxPictures = { image, track, view, draw, ready, kindOf, snapped };
 })(typeof window !== 'undefined' ? window : globalThis);
