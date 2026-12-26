@@ -483,9 +483,10 @@ function write(s, tracks, keep) {
       const { w } = g, began = E.sectionStart(w, k) * spb, long = bars(w.sections[k]) * spb, end = began + long, now = patOf(w, k, t), tr = w.tracks[t];
       const here = next.filter(c => c.from < end && c.to > began);
       if (!meets(began, end)) {
-        // (a LIFE SUB goes on from the times its pattern has played before, and those may be others now)
-        const c = here[0];
-        if (now < 0 || !lives(tr.patterns[now]) || spans(tr.patterns[now]) || !c || !('list' in c) || c.list.find(q => q.from === began)?.plays === before(w, t, now, k)) continue;
+        // (a LIFE SUB goes on from the times its pattern has played before. Those may be others now, or be again what they were)
+        const c = here[0], pat = tr.patterns[now];
+        if (!c || !('list' in c) || c.list.length > 1 || ![pat, ...pat.srcs || []].some(lives)) continue;
+        if (!spans(pat) && c.list[0].plays === before(w, t, now, k)) continue;
       }
       /** @type {Bit[]} */ const list = here.map(c => ({ from: Math.max(c.from, began), to: Math.min(c.to, end), clip: look(c) }));
       const one = list.length === 1 && list[0].from === began && list[0].to === end && list[0].clip.from === began && list[0].clip.to === end ? list[0].clip : null;

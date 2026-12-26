@@ -224,4 +224,14 @@ test('a recording moved past the end is in the song: it is made longer, and shor
   C.exec('edit.undo'); C.exec('edit.undo'); C.exec('edit.undo');
   same(M.song, was);
 });
+{ // the same by a script, which is one step of undo whatever it runs
+  assert.ok(w.S88Doc.load(song()));
+  const was = O.clone(M.song), r = await w.S88App.splRun('cell.trim t=0 at=4 to=5\ncell.move t=0 at=4 to=300\ncell.trim t=0 at=300 to=304');
+  assert.ok(r.ok, JSON.stringify(r).slice(0, 300));
+  assert.deepEqual([seen(M.song, 0), E.songBars(M.song)], [[[0, 4], [300, 304]], 304]);
+  assert.deepEqual(part(heard(M.song, 0), 4800, 4864), part(heard(was, 0), 64, 128));
+  C.exec('edit.undo');
+  same(M.song, was);
+  console.log('ok   a script trims a clip, puts it far past the end and pulls it out again: one undo takes all of it back');
+}
 process.exit(0);

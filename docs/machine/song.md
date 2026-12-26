@@ -523,7 +523,7 @@ A clip that is a section from end to end is the pattern itself. Any other is wri
 
 A clip or a recording put past the end makes the song longer: a section where all rests up to it, and one for it. They go when it does. A section longer than 256 steps of a track is cut in two or more where one of its clips is edited, at a bar where its chords start again. It is one section again when nothing needs the cut. If its chords do not start again within 256 steps the edit is refused, and says so. The patterns, scenes and sections an edit made are taken away by the edit that leaves them without use; `cell.clear` keeps the pattern.
 
-Three things cannot be kept where clips of different patterns share a section. It has one chain of mangles, the longest clip's. A lane at -1 holds the value of the clip before it. More than eight LINKS boxes keep only the notes that would play if all did.
+Three things cannot be kept where clips of different patterns share a section. It has one chain of mangles, the longest clip's. A lane at -1 holds the value of the clip before it. Past eight LINKS boxes in the section, the notes in the others no longer choose each other.
 
 `ui/os/doc/cells.js` writes them. `tests/cells-fuzz.test.mjs` edits clips at random and compares every note with a plain list of clips.
 
