@@ -46,7 +46,7 @@ Table: The pads
 
 To give a drum track another kit:
 
-1. Open the tab **Sound** of the drum track.
+1. Open the tab **Devices** of the drum track.
 2. Press **Change the kit**.
    The kits appear, in groups.
 3. Click a group, for example **Electronic kit**.
@@ -80,7 +80,7 @@ The list under the cell gives the names of the pads. Some kits are recordings, s
 
 To change the sound of one pad:
 
-1. Click the pad on the tab **Sound**.
+1. Click the pad on the tab **Devices**.
    The drum plays, and its settings appear beside the pads.
 2. Turn **Tune** to the pitch that you want.
 3. Turn **Length** down for a shorter sound.
@@ -117,7 +117,7 @@ Listen to the click at the start with **Snap**, and to the length of the low not
 
 ## Mixing the pads
 
-Each pad has a level, a place from left to right, sends to the shared effects of the song and an effect of its own. **Level** and the effect of the chosen drum are on the tab **Sound**, and scripts set the others. The knobs in the box **Whole kit** and the tab **Effects** work on all the pads together.
+Each pad has a level, a place from left to right, sends to the shared effects of the song and an effect of its own. **Level** and the effect of the chosen drum are on the tab **Devices**, and scripts set the others. The knobs in the box **Whole kit** and the tab **Devices** work on all the pads together.
 
 The next cells mix a kit. They work on the kit of the last cell. The snare goes to the hall and through a gated room, and the hats move to one side.
 

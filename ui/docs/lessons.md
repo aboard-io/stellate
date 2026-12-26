@@ -32,7 +32,7 @@ Table: The courses
 
 To open a course from the Library:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click the shelf **Learn**.
 3. Click **Lessons**.
    The subjects stand in a list, with pieces for the piano before them.

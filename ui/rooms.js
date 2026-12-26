@@ -48,7 +48,7 @@ const doors = {
   chords: [['harmony', () => msg('rooms-all-chords')], ['tuning', () => msg('rooms-tuning')], ['theory', () => msg('theory-title')]],
   ...(root.S88.hosting ? { mix: [['io', () => msg('rooms-io')]] } : {})
 };
-for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.enter ? [{ id: 'doors', name: msg('rooms-closer'), sections: [{ body: () => root.S88Plain.h('div', { class: 'doors' }, l.map(([key, words]) => root.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => g.enter('room:' + key) }, words()))) }] }] : []));
+for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.enter ? [{ id: 'doors', name: msg('rooms-closer'), sections: [{ fits: true, body: () => root.S88Plain.h('div', { class: 'doors' }, l.map(([key, words]) => root.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => g.enter('room:' + key) }, words()))) }] }] : []));
 // ---- where one is in a room, for its address. A room that has places of its own stands up and says so, once it is there. This
 // is the one way for all of them: those drawn in the page, and the studios, labs and racks, whose frame has this same object.
 //   S88Rooms.stand({ view(), go(view), shows() })

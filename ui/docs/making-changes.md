@@ -79,7 +79,7 @@ Table: What can be chosen
 | Notes | Drag a box round them with the pointer tool. | Move, copy and remove them. |
 | A thing in the Library | Click it. | Hear it or use it: its buttons are beside its name, under the list. |
 
-> **Note:** Delete and Backspace remove the selected notes in the **Notes** tab. They do not remove a part or a track.
+> **Note:** Delete and Backspace remove the selected notes in the **Clip** tab. They do not remove a part or a track.
 
 ## Dragging
 
@@ -112,7 +112,7 @@ Table: What Undo does not take back
 | Thing | Instead |
 | --- | --- |
 | Changes from before the page was loaded again | Open a copy that you kept. The list of changes starts anew with the page. |
-| The place where you are | Click **Song** in the list of places. |
+| The place where you are | Click **Song** in the bar, or the cross of what is open. |
 | The place of the play line | Click **Back to the start**. |
 
 ## Copying
@@ -121,13 +121,13 @@ Table: Ways to copy
 
 | To copy | Do this |
 | --- | --- |
-| Notes | Select them in the **Notes** tab, then press Command-C and Command-V. |
+| Notes | Select them in the **Clip** tab, then press Command-C and Command-V. |
 | A part that stays the same | Choose **Repeat it** in the menu of the part. |
 | A part that you want to change | Choose **Copy to vary** in the menu of the part. |
 | A track, with its sound and notes | Choose **Duplicate** in the menu of the track. |
 | A song | Choose **Keep a copy** in the menu of the song. |
 
-After **Copy to vary**, the two parts still share their notes until you change one. In the **Notes** tab, **Make this one different** gives the chosen part notes of its own.
+After **Copy to vary**, the two parts still share their notes until you change one. In the **Clip** tab, **Make this one different** gives the chosen part notes of its own.
 
 ## In SPL
 

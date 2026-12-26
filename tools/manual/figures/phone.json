@@ -9,38 +9,14 @@
       "wait:600"
     ],
     "marks": [
-      [
-        12,
-        12
-      ],
-      [
-        64,
-        14
-      ],
-      [
-        230,
-        12
-      ],
-      [
-        280,
-        12
-      ],
-      [
-        12,
-        60
-      ],
-      [
-        125,
-        160
-      ],
-      [
-        12,
-        250
-      ],
-      [
-        92,
-        268
-      ]
+      "css=header.bar button",
+      "css=[data-k=play]",
+      "css=header.bar .lcd",
+      "css=header.bar .pl-seg",
+      "css=[data-k=\"dock.tracks\"]",
+      "css=[data-k=rows]",
+      "css=.sec[data-k=sec0]",
+      "css=.head[data-t=\"0\"]"
     ]
   },
   "phone-editor": {
@@ -53,18 +29,9 @@
       "wait:900"
     ],
     "marks": [
-      [
-        20,
-        118
-      ],
-      [
-        62,
-        118
-      ],
-      [
-        114,
-        118
-      ]
+      "css=[data-k=\"dock.devices\"]",
+      "css=[data-card=device1] header",
+      "css=[data-k^=addfx]"
     ]
   }
 }

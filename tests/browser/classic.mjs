@@ -499,6 +499,57 @@ try {
   await q.locator('.pl-pop').getByRole('menuitem', { name: 'Remove' }).click();
   assert.equal(await effects(1), had);
 
+  // The right button on a lane's name: the same menu as its three dots, and the list of lanes where it has none
+  {
+    const words = () => q.locator('.pl-pop [role^=menuitem]').allTextContents(), lane = name => q.locator('.left .rh').filter({ hasText: name });
+    await k(q, 'tr1.lanes').click();
+    if (!await lane('Pan').count()) { if (await q.locator('.pl-pop').count() === 0) await k(q, 'tr1.addlane').click(); await q.locator('.pl-pop [role^=menuitem]').filter({ hasText: /^Pan$/ }).click(); }
+    await lane('Pan').getByRole('button').last().click();
+    const dots = await words();
+    await q.keyboard.press('Escape');
+    await lane('Pan').locator('b').click({ button: 'right' });
+    assert.deepEqual(await words(), dots);
+    assert.ok(dots.length > 5, dots.join());
+    await q.keyboard.press('Escape');
+    await lane('Chords').locator('b').click({ button: 'right' });
+    assert.ok((await words()).some(l => /^Tempo/.test(l)), (await words()).join());
+    await q.keyboard.press('Escape');
+    await k(q, 'undo').click();
+    await k(q, 'tr1.lanes').click();
+    await q.keyboard.press('Escape');
+  }
+
+  // F6 goes round the parts of the window, and out of the browser again; Shift goes the other way
+  {
+    const part = () => q.evaluate(() => { const e = document.activeElement; return e.closest('.finder') ? 'browser' : e.closest('.bar') ? 'bar' : e.closest('.za-f')?.dataset.in; });
+    await k(q, 'tr1').focus();
+    const round = [await part()];
+    do { await q.keyboard.press('F6'); round.push(await part()); } while (round.at(-1) !== round[0] && round.length < 9);
+    assert.equal(round.at(-1), round[0], round.join());
+    for (const name of ['bar', 'browser', 'dock']) assert.ok(round.includes(name), round.join());
+    assert.equal(new Set(round).size, round.length - 1, round.join());
+    await q.keyboard.press('Shift+F6');
+    assert.equal(await part(), round.at(-2));
+  }
+
+  // Song and Map are one song: the bar stands still between them, and what is chosen, the place and the loop go along
+  {
+    const bars = () => q.evaluate(() => Object.fromEntries([...document.querySelectorAll('header.bar [data-k]:not([data-k=side]), header.bar .lcd')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return [e.dataset.k || e.className, [r.x, r.y, r.width].map(Math.round).join()]; })));
+    const same = async () => [await loop(q), await q.evaluate(() => { const g = S88Surface.page.g; return [g.U.t, g.where(), document.querySelector('.song').textContent]; })];
+    await q.evaluate(() => { S88C.exec('transport.loopBars', { from: 4, to: 8 }); S88Surface.page.g.goBar(6); });
+    assert.equal((await loop(q)).on, true);
+    const song = await bars(), was = await same();
+    await q.locator('header.bar').getByText('Map', { exact: true }).click();
+    await until(() => /map/.test(S88Surface.app.shell.effective));
+    assert.deepEqual(await bars(), song);
+    assert.deepEqual(await same(), was);
+    await q.locator('header.bar').getByText('Song', { exact: true }).click();
+    await until(() => /classic/.test(S88Surface.app.shell.effective));
+    assert.deepEqual(await bars(), song);
+    assert.deepEqual(await same(), was);
+    await q.evaluate(() => S88C.exec('transport.loopOff'));
+  }
+
   // the strip and the head say the same, whichever of them is turned
   await q.evaluate(() => S88Surface.visit('mix'));
   await tabIs(q, 'mixer');
@@ -666,6 +717,14 @@ try {
     assert.equal(await pop.count(), 1, 'a finger that rested leaves the menu open as it goes');
     await f.keyboard.press('Escape');
   }
+  // a long name of a song is whole, and a chord is as high as a finger
+  const own = await f.evaluate(() => S88.song.name);
+  await f.evaluate(() => { S88C.exec('song.name', { value: 'QUARTERLY RESULTS' }); });
+  await f.waitForFunction(() => /Quarterly results/.test(document.querySelector('.rowtop .song')?.textContent));
+  assert.equal(await f.evaluate(() => { const e = document.querySelector('.rowtop .song span'); return e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1; }), false);
+  assert.ok((await f.evaluate(() => document.querySelector('.chd').closest('.xrow').offsetHeight)) >= 44);
+  await f.evaluate(() => S88C.exec('edit.undo'));
+  assert.equal(await f.evaluate(() => S88.song.name), own);
   // ---- Replace on a phone: what is typed is searched for at once, and plays nothing
   await f.evaluate(() => { S88Surface.visit('t1.sound'); });
   await k(f, 'instrument.menu').tap();
