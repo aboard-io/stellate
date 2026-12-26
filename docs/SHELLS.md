@@ -67,6 +67,8 @@ used for them. Whoever has learnt where Effects is finds it there in every song.
   has no room for its name has only its picture, and so have the others.
 - What can be turned where it is stands in `ui/surface-near.js`: a channel's mute, solo, volume, pan and sends, two settings of
   an effect, the master's fader. One finger on a control is the control's; with a second one it is a pinch.
+- The four parts of a track are tabs beside each other when one is open. A studio, a rack or a chapter has the window to itself, with
+  its name and its cross: what is beside it is on the map (`ALONE` in `ui/surface-places.js`).
 - A press opens a thing where it is. A pinch, the cross or Escape goes back out, to the same view.
 - On a phone the order is the same, across and down. The columns are narrower, and Studios, Library and Manual wrap.
 - While the song plays the map draws the line of time, the clips that sound and the levels, and makes nothing again. A map that is

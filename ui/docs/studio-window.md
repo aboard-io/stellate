@@ -128,7 +128,7 @@ The map shows the whole program on one surface. The song is at the top, from lef
 
 ![The map: 1 the clips on the bars of the song, 2 the sounds, 3 the effects, 4 the channels, 5 the shared effects, 6 the master, 7 the studios, 8 the Library, 9 the manual, 10 goes back to the song and its editors](img/studio-window-overview.png)
 
-As you come nearer, each thing shows more. A clip has its name and then its notes. An effect has its name and then two knobs. A channel has **M**, **S**, its volume, its pan and what it sends to the shared effects.
+As you come nearer, each thing shows more. A clip has its name and then its notes. An effect has its name and then two knobs, and **+** after the last one adds another. A channel has **M**, **S**, its volume, its pan and what it sends to the shared effects.
 
 To work on the map:
 
