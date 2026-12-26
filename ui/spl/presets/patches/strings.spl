@@ -39,7 +39,7 @@ push(presets, patch({
   name: "Viola, model", cat: "Strings", group: "Viola", tags: ["arco"],
   about: "A bowed viola: a fifth below the violin, and darker.",
   patch: {
-    filter: 0, slop: 0, player: 58,
+    filter: 0, slop: 0, player: 100, handling: 29,
     ops: [{type: "PHYS", wave: 10, vel: 85, pos: 98, posY: 54, posZ: 105, damp: 18, snap: 0, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as the bow draws the string"},

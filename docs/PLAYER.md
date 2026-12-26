@@ -142,7 +142,7 @@ The flute goes only a third of the way: a wider aim bends its pitch by more than
 | Viola | 4.3, 6.4, 9.6 | 2.1, 2.2, 2.4 | 2.7, 3.7, 5.6 |
 | Cello | 4.6, 5.3, 6.9 | 1.9, 2.7, 4.0 | 3.3, 4.2, 7.7 |
 
-The double bass was tried and left as it was: a listener who did not know which was which liked the old one better. The viol and the other fiddles were not measured and are as they were.
+The double bass was tried and left as it was: a listener who did not know which was which liked the old one better. The viola's preset now has Player at 100, as the violin's has (it stood at 58, and its held notes moved a third as far as real ones). Heard blind it won 5 to 1. The cello and the double bass stay at 58: at 100 they lost 5 to 1 and 6 to 0, for a high whistle that comes and goes over the note, and at 76 the cello was even, 3 to 3. The viol and the other fiddles were not measured and are as they were.
 
 ## The measurements
 
