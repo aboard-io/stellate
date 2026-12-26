@@ -5,38 +5,41 @@
 (function (root) {
 'use strict';
 
-/** what a sound goes through, in this order, from left to right */
-/** (the names are in ui/locales) */
+/** what a sound goes through, in this order, from left to right. Their names are in ui/locales */
 const STAGES = ['song', 'sound', 'effects', 'mix', 'shared', 'master'];
 /** the stages that each track has for itself. The others stand once, as high as all the tracks */
 const OWN = ['song', 'sound', 'effects', 'mix'];
 /** what the program is made of, from the top down */
 const BANDS = ['song', 'studios', 'library', 'manual'];
-/** a song with fewer tracks than this has rows as high as one with so many, so the first tracks move little as a song grows */
+/** The shares of the bands are those of a song with so many tracks. One with fewer has a lower band, and what is under it comes up */
 const LEAST_ROWS = 6;
 
 /** How wide each stage is on the map, as shares of it, and how high each band is. In a window that is higher than it is wide
- * the order is the same: the names and the bars take more, and a stage is as wide as its sign */
+ * the order is the same: the names and the bars take more, and a stage is as wide as its name. grid: how many things stand side by
+ * side in each band under the song, where that is not left to their shape */
 const MAP = {
   wide: { across: { names: 10, song: 46, sound: 10, effects: 14, mix: 7, shared: 7, master: 6 },
     down: { song: 68, studios: 13, library: 9.5, manual: 9.5 } },
-  tall: { across: { names: 17, song: 43, sound: 8, effects: 8, mix: 8, shared: 8, master: 8 },
-    down: { song: 56, studios: 17, library: 12.5, manual: 14.5 } },
+  tall: { across: { names: 16, song: 30, sound: 10.6, effects: 12, mix: 7, shared: 12, master: 12.4 },
+    down: { song: 56, studios: 16, library: 9, manual: 19 }, grid: { studios: 2, library: 3, manual: 2 } },
 };
 const shapeOf = box => box.w >= box.h ? MAP.wide : MAP.tall;
 /** the lanes over the tracks, on the same bars: the parts of the song, its chords, what is done to all of it, and its film */
 const LANES = ['song', 'chords', 'moves', 'video'];
 
-/** The things of a band in a grid, in their order, for N of them: each as near as may be to so many times as wide as it is high.
- * [x, y, w, h] */
-function grid(n, box, shape = 1.5) {
-  let best = null;
+/** The things of a band in a grid, in their order, for N of them: ACROSS side by side, or as many as make each about three wide
+ * for two high. [x, y, w, h] */
+function grid(n, box, across = 0) {
+  let best = across ? { across, w: box.w / across, h: box.h / Math.ceil(n / across) } : null;
+  if (best) return cells(n, box, best);
   for (let rows = 1; rows <= Math.min(n, 12); ++rows) {
-    const across = Math.ceil(n / rows), w = box.w / across, h = box.h / rows, off = Math.abs(Math.log(w / h / shape));
+    const across = Math.ceil(n / rows), w = box.w / across, h = box.h / rows, off = Math.abs(Math.log(w / h / 1.5));
     if (!best || off < best.off) best = { off, across, w, h };
   }
-  return Array.from({ length: n }, (_, i) => [box.x + i % best.across * best.w, box.y + Math.floor(i / best.across) * best.h, best.w, best.h]);
+  return cells(n, box, best);
 }
+const cells = (n, box, { across, w, h }) => Array.from({ length: n }, (_, i) =>
+  [box.x + i % across * w, box.y + Math.floor(i / across) * h, w, h]);
 /** one after another along a length, by their shares: { name: [from, long] } */
 function along(shares, long) {
   const all = Object.values(shares).reduce((a, b) => a + b, 0), out = {};
@@ -48,13 +51,16 @@ function along(shares, long) {
   return out;
 }
 
-/** where the bands are in BOX, from the top down */
-const bands = box => along(shapeOf(box).down, box.h);
+/** Where the bands are in BOX, from the top down, for a song with so many rows of tracks, and TOP rows over them */
+function bands(box, rows, top) {
+  const { down } = shapeOf(box), over = (top + 1) * .5;
+  return along({ ...down, song: down.song * Math.min(1, (rows + over) / (LEAST_ROWS + over)) }, box.h);
+}
 
 /** The song in its band. rows: how many tracks. top: how many rows stand over the tracks (sections, chords ...).
  * It gives the columns, the row over them with the names of the stages, the rows on the bars, and those of the tracks */
 function song(box, { rows, top = 1, shape = shapeOf(box) }) {
-  const across = along(shape.across, box.w), many = Math.max(LEAST_ROWS, rows);
+  const across = along(shape.across, box.w), many = Math.max(1, rows);
   // (a row over the tracks is half as high as a track's, and the names of the stages have one of their own)
   const each = box.h / (many + (top + 1) * .5), low = each * .5;
   return { across, stages: [0, low], each,

@@ -69,6 +69,23 @@ struct Lfo {
 };
 
 // what a model is told: at the note's start (n 0) and once a control block (n its samples)
+// the strokes laid on a pair of drums (HandKind.cpp's tabla), each at its own sample: written down as its note starts, before anything
+// of that moment is rendered, so that what rings on the skin gives way at the same sample whatever the size of the block and
+// whichever voice is rendered first. loss: 1/s that the stroke's fingers take from every mode that rang before it
+template <int N> struct Strokes {
+    struct One { uint64_t at = 0; uint32_t who = 0; float loss = 0; int drum = -1; } of[N]; // (a ring: the oldest gives way)
+    uint64_t last = 0;            // the latest of them
+    uint32_t next = 0, notes = 0; // the next place; how many notes have asked for a number (who)
+    int key = -1;                 // whose drums: a sound's, and the instrument in it (Engine::drumsOf)
+    uint64_t used = 0;
+    void lay(uint64_t at, uint32_t who, int drum, float loss) { of[next++ % uint32_t(N)] = { at, who, loss, drum }; if (at > last) last = at; }
+    void takeBack(uint32_t who, uint64_t from) { for (One& o : of) if (o.who == who && o.at >= from) o.drum = -1; } // (a voice taken away: what it had not struck yet)
+    double between(uint64_t after, uint64_t to, int drum) const { // laid later than after, up to and with to
+        double x = 0; if (last > after) for (const One& o : of) if (o.drum == drum && o.at > after && o.at <= to) x += double(o.loss);
+        return x;
+    }
+};
+struct Laid : Strokes<64> { void clear(); }; // (clear: nobody's, and nothing on it)
 struct Ctl {
     const material::Settings* material = nullptr;
     const float* lanes = nullptr;
@@ -113,6 +130,7 @@ struct Ctl {
     const float* side = nullptr;
     RackLook* look = nullptr;          // what a rack's lamps ask of this voice (RackLook.h), or null
     uint64_t now = 0;
+    Laid* laid = nullptr;              // as the note starts, the pair of drums it is played on; null: a stroke heard alone
     bow::BowHand* hand = nullptr;      // the track's bow (BowPlayer.h), for the bowed strings; null: a string played alone
 };
 using Start = void (*)(Mem, const Ctl&);

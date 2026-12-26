@@ -42,10 +42,13 @@ function meaning(id) {
   return OF_SONG[id] ? { tab: id, t: null } : null;
 }
 
+/** what one may do first in a song that nothing is written in: where each leads, by the addresses of the library */
+const FIRST = [['sounds', 'surface-first-sound'], ['genres', 'surface-first-genre'], ['learn.lessons', 'surface-first-lesson']];
+
 /** Everything there is, in the order of the plan (ui/surface-plan.js): the song as its sound flows, then the studios, the library and the
  * manual. rooms: [{ id, name }] a page of its own each. groups: { id, name, items } of studios, racks and lessons. book: the parts
  * of the manual, { id, title, chapters: [{ id, name }] }. shelves: those of the library */
-function tree(g, { rooms, groups = [], book = [], shelves = [] }) {
+function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }) {
   const s = song(), leaf = (id, q, kind, name = q.name()) => ({ id, name, kind });
   const tracks = s.tracks.map((tr, t) => ({
     id: 't' + t, name: g.nice(tr.name), kind: 'track', color: g.color(t),
@@ -57,18 +60,19 @@ function tree(g, { rooms, groups = [], book = [], shelves = [] }) {
   ];
   const over = ['chords', 'moves', 'video', 'mix'].map(tab => leaf(tab, OF_SONG[tab], tab));
   const folder = (id, name, children, kind = 'work', more) => ({ id, name, kind, children, ...more });
+  /** studios of a kind, racks or lessons. first: those whose pictures stand for it */
+  const roomsOf = ({ id, name, items, first = items.slice(0, 40) }) => folder('rooms.' + id, name,
+    items.map(e => ({ id: e.id, name: e.name, kind: 'studio' })), 'studios', { data: { first: first.map(e => e.id) } });
   return { id: 'all', name: msg('app-everything'), kind: 'work', children: [
     { id: 'whole', name: g.nice(s.name), kind: 'whole', children: [
-      { id: 'song', name: msg('app-song'), kind: 'arrangement' }, ...over, ...tracks, ...shared,
+      { id: 'song', name: msg('app-song'), kind: 'arrangement' }, ...over, ...tracks,
+      ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first' })) : []), ...shared,
       leaf('master', OF_MIX.master, 'master'),
     ] },
     folder('rooms', msg('shelves-studios'), [folder('rooms.own', msg('studio-rooms'), rooms.map(r => ({ ...r, kind: 'room' })), 'studios', { data: { first: rooms.map(r => r.id) } }),
-      ...groups.map(q => folder('rooms.' + q.id, q.name, q.items.map(e => ({ id: e.id, name: e.name, kind: 'studio' })), 'studios',
-        { data: { first: q.items.slice(0, 40).map(e => e.id) } }))], 'band'),
-    folder('lib', msg('app-library'), [{ id: 'library', name: msg('surface-search-library'), kind: 'library' },
-      { id: 'world', name: msg('app-map'), kind: 'world' },
-      ...shelves.map(q => ({ id: 'world.' + q.id, name: q.name, kind: 'shelf' }))], 'band'),
-    folder('manual', msg('app-manual'), book.map(p => folder('manual:' + p.id, p.title, p.chapters.map(c => ({ ...c, kind: 'chapter' })))), 'band'),
+      ...groups.map(roomsOf)], 'band'),
+    folder('library', msg('app-library'), shelves.map(q => ({ id: 'world.' + q.id, name: q.name, kind: 'shelf' })), 'library'),
+    folder('manual', msg('app-manual'), [...lessons ? [roomsOf(lessons)] : [], ...book.map(p => folder('manual:' + p.id, p.title, p.chapters.map(c => ({ ...c, kind: 'chapter' }))))], 'band'),
   ] };
 }
 
@@ -113,7 +117,7 @@ const BAR = { view: 'stellate/studio:bar', head: false };
 /** the bar has one row where it is as wide as this, and two under it */ const ONE_ROW = 640;
 const SIDE = { shows: 'all', view: 'list', folds: true, drag: true };
 /** what has a screen to itself, without the places beside it as tabs */
-const ALONE = ['room', 'world', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
+const ALONE = ['room', 'shelf', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
 const classic = {
   name: 'classic',
   about: 'The song, with the editor of what is chosen under it, and a list of all its places at the side.',
@@ -122,7 +126,7 @@ const classic = {
   layers: {
     room: { over: ['main', 'work'], size: 'all' },
   },
-  routes: [{ kind: 'library', to: 'side' }, ...['room', 'world'].map(kind => ({ kind, to: 'room' })), { id: 'song', to: 'main' }, { to: 'work' }],
+  routes: [{ kind: 'library', to: 'side' }, ...['room', 'shelf'].map(kind => ({ kind, to: 'room' })), { id: 'song', to: 'main' }, { to: 'work' }],
   narrow: [{ under: 1000, fold: ['side'] }, { under: PHONE, lower: LOW, shell: 'stellate/studio:phone' }],
 };
 const phone = {
@@ -156,5 +160,5 @@ function shells({ turned = false, type = 1, grown = 1 } = {}) {
     rows: s.rows.map(q => q === '*' ? q : Math.round(q * grown / type)) }]));
 }
 
-root.S88SurfacePlaces = { OF_TRACK, OF_SONG, OF_MIX, mixPart, editor, meaning, tree, address, shells, ONE_ROW };
+root.S88SurfacePlaces = { FIRST, OF_TRACK, OF_SONG, OF_MIX, mixPart, editor, meaning, tree, address, shells, ONE_ROW };
 })(window);

@@ -78,7 +78,8 @@ function box(n, o, list) {
   // (all but 1 of it lies on the box and not in it: there it would touch the heading)
   if (n.depth > 0 && look.lineWidth) list.push({ op: 'rect', x: d.x, y: d.y - (look.lineWidth - 1) * U,
     w: d.w, h: look.lineWidth * U, r: 0, color: look.line, a, id: id + ' line' });
-  if (n.chosen && !n.named && !(n.heads.length && open > 0) && !(n.row && open > 0)) list.push(chosen(d, id, look, o));
+  const frame = () => n.chosen && !n.named && !(n.heads.length && open > 0) && !(n.row && open > 0) && list.push(chosen(d, id, look, o));
+  if (!n.face?.bare) frame();
   if (label === false) return;
 
   // a media file shows what it is on its face, under its name, and that same picture grows with it as it opens
@@ -94,6 +95,8 @@ function box(n, o, list) {
   if (n.face?.bare) {
     const more = n.face.closed ? a * (1 - A.underOf(open)) : a;
     if (more > 0.01) list.push(...n.face({ ...d, unit: U, ink: color, measure: type.wide, a: more, on: look.fill }));
+    // (its picture comes to its edges, so its frame is over that)
+    frame();
   } else if (n.face && !(n.face.closed && open > 0.5)) {
     const p = padOf(d.w, U), roof = d.y + n.head.bar * A.smooth(open);
     const under = label ? firstLine(label, d, n.top, U) + (label.lines.length - .7) * label.size * 1.2 : d.y;

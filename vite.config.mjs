@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { keeper } from './tools/feedback/store.mjs';
 
 function stellateMockApi() {
   return {
@@ -23,9 +24,16 @@ function stellateMockApi() {
 /** the map of the system (atlas.html) asks here for its chunks */
 const systemMap = { name: 'stellate-atlas', async configureServer(server) { const { atlas } = await import('./tools/atlas/server.mjs'); server.middlewares.use((q, r, next) => /^\/atlas\//.test(q.url) ? atlas(q, r) : next()); } };
 
+/** comments on the page are kept in a folder of this machine (docs/FEEDBACK.md) */
+function keepComments(server) {
+  const feedback = keeper({ root: import.meta.dirname });
+  server.middlewares.use(async (q, r, next) => { if (!await feedback(q, r)) next(); });
+}
+const comments = { name: 'stellate-feedback', configureServer: keepComments, configurePreviewServer: keepComments };
+
 export default defineConfig({
   root: 'ui',
-  plugins: [stellateMockApi(), systemMap],
+  plugins: [stellateMockApi(), systemMap, comments],
   server: {
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin',

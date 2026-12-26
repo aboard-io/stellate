@@ -14,6 +14,9 @@ const list = await first.page.evaluate(() => { const B = window.S88Surface.page.
 // (the page's own rooms, which the map shows)
 list.push(...await first.page.evaluate(() => Object.entries(window.S88Rooms.LIST).filter(([, r]) => !r.lessons)
   .map(([key]) => ['room-' + key, 'room:' + key])));
+// (and the first rack of each family, which stands for it)
+list.push(...await first.page.evaluate(() => window.S88Surface.page.g.browse.shelves.find(s => s.id === 'racks').families
+  .map(f => f.items[0]).filter(Boolean).map(e => [window.S88Shelf.thumb(e.src), e.id])));
 const todo = list.filter(([n]) => want.test(n) && !(missing && existsSync(out + n + '.webp'))), n = todo.length; let bytes = 0;
 const one = async () => {
   let p = null; for (let x; (x = todo.shift());) try {

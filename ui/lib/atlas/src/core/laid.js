@@ -103,8 +103,8 @@ function laid(source, o = {}) {
     const layout = ranges ? all.rows || OWN.rows : choose(all, things, o.layout?.(data.thing(part.id)));
     // (where things keep their places, the layout has all of it)
     const keeps = layout.small === 'keep', box = keeps ? whole : within(whole);
-    const quads = things.length ? layout.place(things, { w: box.w, h: box.h }) : [];
-    const own = data.thing(part.id), name = rangeOf(id) ? named(part) : own?.name ?? id;
+    const own = data.thing(part.id), quads = things.length ? layout.place(things, { w: box.w, h: box.h }, own) : [];
+    const name = rangeOf(id) ? named(part) : own?.name ?? id;
     /** @type {string[]} */ const other = [];
     things.forEach((t, i) => {
       const shape = quads[i][2] / quads[i][3], was = shapes.get(t.id);

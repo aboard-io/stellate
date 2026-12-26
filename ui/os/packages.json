@@ -386,6 +386,7 @@
     "design.js",
     "files.js",
     "shelves.js",
+    "feedback.js",
     "note-files.js",
     "band.js",
     "words.js",

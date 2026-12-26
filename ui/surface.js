@@ -25,16 +25,21 @@ const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.less
 function everything() {
   const rooms = roomList(), shelf = id => B.shelves.find(s => s.id === id)?.families || [], all = (id, name) => {
     const items = shelf(id).flatMap(f => f.items);
-    return items.length ? [{ id, name, items }] : [];
+    // (the first of each family has its picture for all of them)
+    const first = shelf(id).map(f => f.items[0]).filter(Boolean);
+    if (id === 'racks') g.photographed = new Set(first.map(e => e.id));
+    return items.length ? [{ id, name, items, ...(id === 'racks' ? { first } : {}) }] : [];
   };
-  const groups = [...shelf('studios').map(f => ({ id: f.id.split('.')[1], name: f.name, items: f.items })),
-    ...all('racks', msg('shelves-racks')), ...all('learn', msg('learn-lessons'))];
+  const groups = [...shelf('studios').map(f => ({ id: f.id.split('.')[1], name: f.name, items: f.items })), ...all('racks', msg('shelves-racks'))];
+  const [lessons] = all('learn', msg('learn-lessons'));
   const book = !chapters.size ? [] : (g.book?.parts || []).map(p => ({ id: p.id, title: p.title,
     chapters: [...p.chapters || [], ...(p.groups || []).flatMap(q => q.chapters)].filter(n => chapters.has(n))
       .map(n => ({ id: 'manual.' + n, name: chapters.get(n).title })) }));
-  const known = id => groups.some(q => q.items.some(e => e.id === id)) || book.some(p => p.chapters.some(c => c.id === id));
+  const known = id => [...groups, ...lessons ? [lessons] : []].some(q => q.items.some(e => e.id === id)) || book.some(p => p.chapters.some(c => c.id === id));
   if (extra && !rooms.some(r => r.id === extra.id) && !known(extra.id)) rooms.push(extra);
-  return { rooms, groups, book, shelves: B.shelves.map(({ id, name }) => ({ id, name })) };
+  // (studios, racks and lessons have places of their own, so they are no shelves here)
+  const shelves = B.shelves.filter(s => !['studios', 'racks', 'learn'].includes(s.id)).map(({ id, name }) => ({ id, name }));
+  return { rooms, groups, lessons, book, shelves };
 }
 /** the tree again, when its places or their names are others */
 function plant() {
@@ -199,6 +204,12 @@ function library(box) {
   return { resize: () => finder.fit(), close: () => finder.el.remove() };
 }
 
+/** the first thing to do in an empty song is in the library, and that opens where it is */
+function first(box, thing) {
+  requestAnimationFrame(() => { close(thing.id); finder.open(Places.FIRST[Number(thing.id.slice(5))][0], ''); });
+  return { close() {} };
+}
+
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
   const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null,
@@ -351,7 +362,9 @@ function toWorld(hash) {
   if (location.hash !== hash) history.pushState(null, '', hash);
   // (a map that is on its way out is not the one to go on with)
   const was = world, stays = was && opened().includes(was.id);
-  if (!stays) open('world', room?.id);
+  // (it opens in the place of the shelf that the address is in)
+  const at = decodeURIComponent(hash.split('/').slice(2).join('/')), shelf = at.startsWith('lib/') ? at.split('/')[1].split('.')[0] : B.get(at)?.shelf;
+  if (!stays) open(app.thing('world.' + shelf) ? 'world.' + shelf : 'world.sounds', room?.id);
   if (was && world === was) world.again();
   return world?.opening || true;
 }
@@ -404,14 +417,15 @@ function bar() {
       h('button', { type: 'button', class: 'hide-s', title: msg('app-key-and-scale'), onclick: e => g.keyMenu(e.currentTarget) },
         Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase())),
     // the name of the song needs the first row to itself
-    rows && back);
+    rows && back, rows && W.S88Feedback.buttons());
   const right = h('div', null,
     !rows && back,
     button('redo', msg('app-redo'), undo('edit.redo'), icon('redo'), { class: 'pl-b pl-q hide-s', disabled: !Doc.canRedo() }),
     h('button', { type: 'button', class: 'pl-b', 'data-k': 'find', title: msg('app-library-tip'), 'aria-label': msg('app-library'),
       'aria-pressed': String(!finder.shut), onclick: () => (finder.shut ? finder.open() : finder.close()) },
       icon('search', 17), h('span', { class: 'hide-s' }, msg('app-library'))),
-    P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], onMap ? 'map' : 'classic', name => exec('go.shell', { name })));
+    P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], onMap ? 'map' : 'classic', name => exec('go.shell', { name })),
+    !rows && W.S88Feedback.buttons());
   barEl.classList.toggle('tight', wide < 1160);
   barEl.classList.toggle('small', small);
   barEl.classList.toggle('rows', rows);
@@ -464,7 +478,7 @@ function here() {
     const at = mine ? W.S88Rooms.view() || (rack && rack !== now ? rack.replace(/^\w+:/, '') : '') : '';
     return { place: now + '/in', at };
   }
-  const eye = camera(), place = cardAt() || editing() || 'song';
+  const eye = camera(), place = cardAt() || editing() || (mapped() && !opened().includes('song') && !eye ? 'map' : 'song');
   if (eye && place === 'song') return { place: eye.id, at: eye.at };
   const read = id => views.get(id)?.read() || '';
   return { place, at: place === cardAt() ? '' : read(place), song: place === 'song' ? '' : read('song') };
@@ -546,7 +560,8 @@ addEventListener('hashchange', () => {
 
 /** to a hash of the page, without its #. False when there is no such place */
 function arrive(hash) {
-  if (/^map(\/|$)/.test(hash)) return toWorld('#' + hash);
+  if (hash === 'map') return shell('map');
+  if (/^map\//.test(hash)) return toWorld('#' + hash);
   if (/^(at|in)\//.test(hash)) return toWorld('#map/' + hash);
   if (world) close(world.id);
   const to = decodeURIComponent(Where.split(hash).place).replace(/\/in$/, '');
@@ -890,10 +905,10 @@ function newPlugin() {
       studio: { ...kind(msg('studio-room'), '#e9e2cb', 'M5 20V5h14v15zM15 12v1', roomBody), is: 'editor', draw: { glance: drawn.studio } },
       chapter: { ...kind(msg('surface-chapter'), '#ece6d6', 'M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5', roomBody), is: 'editor' },
       band: { ...kind(msg('studio-places'), '#efede6', 'M4 6h16v13H4zM4 10h16'), is: 'list' },
+      first: { ...kind(msg('surface-first'), '#fbfbf9', 'M12 5v14M5 12h14', first), draw: { glance: drawn.pictures.first }, bare: true },
       studios: { ...kind(msg('shelves-studios'), '#e9e2cb', 'M5 20V5h14v15zM15 12v1'), is: 'list', draw: { glance: drawn.studios } },
       shelf: { ...kind(msg('app-library'), '#dbe6d3', 'M5 4v16M10 4v16M14 5l5 15', worldBody), draw: { glance: drawn.shelf } },
-      library: kind(msg('app-library'), '#dbe6d3', 'M5 4v16M10 4v16M14 5l5 15', library, { width: 420, least: [240, 120] }),
-      world: kind(msg('studio-library-map'), '#dbe6d3', 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14', worldBody),
+      library: { ...kind(msg('app-library'), '#efede6', 'M5 4v16M10 4v16M14 5l5 15', library, { width: 420, least: [240, 120] }), is: 'list' },
     },
     // (the song and its tracks are laid out by the plan, at every size)
     rules: [
@@ -901,8 +916,8 @@ function newPlugin() {
       { kind: 'track', set: { opensAt: 80, layout: 'stellate/studio:track', fill: 'ground', edgeWidth: 0, rule: 'none' } },
       // (each of these has a picture of its own)
       { kind: ['shelf', 'studios', 'studio', 'work', 'chapter'], set: { sign: null } },
-      { kind: 'band', set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
-      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'group', 'master', 'mix', 'arrangement', 'chords', 'moves', 'video'],
+      { kind: ['band', 'library'], set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
+      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'group', 'master', 'mix', 'arrangement', 'chords', 'moves', 'video', 'first'],
         set: { edgeWidth: 0, rule: 'none' } },
     ],
     views: { bar: { name: msg('studio-bar'), mount: barView } },
@@ -943,6 +958,8 @@ async function start() {
       const n = String(S().groups[i]?.name || '');
       return !n || /^(SUB|GROUP) \d$/.test(n) ? msg('mixing-group', { index: i + 1 }) : g.nice(n);
     },
+    /** nothing is written in the song yet, and nothing is recorded in it */
+    isEmpty: () => S().tracks.every(tr => !tr.clips?.length && tr.patterns.every(p => !p.notes.length)),
     paint: repaint, tick: 0, trackSaid, enter, leave,
     track: () => S().tracks[g.U.t] || S().tracks[0],
     find: id => finder.open(id, ''),
@@ -972,6 +989,7 @@ async function start() {
     if (world) close(world.id);
     return finder.like(what, from);
   };
+  W.S88SurfaceFeedback(g);
   const launch = W.S88Start.prepare(g);
   make();
   still = true;

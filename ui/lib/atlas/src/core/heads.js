@@ -18,12 +18,12 @@ function headsAt(heads, f, d, win, top, U) {
   for (const q of heads) {
     const r = { x: f.x + q.at[0] * f.w, y: f.y + q.at[1] * f.h, w: q.at[2] * f.w, h: q.at[3] * f.h };
     const left = q.side === 'left';
-    const c = q.fills && { x: f.x + q.fills[0] * f.w, w: q.fills[1] * f.w, y: r.y, left: Math.min(held, left0) };
+    const c = q.fills && { x: f.x + q.fills[0] * f.w, w: q.fills[1] * f.w, y: r.y, left: left0 ? held : 0 };
     let stuck = false;
-    if (left && r.x + r.w - held < 0) {
+    if (left && r.x < 0) {
       // (it is narrower here than where it stands, so that what it is of has the room)
       stuck = true;
-      r.w = Math.min(r.w, held, d.x + d.w);
+      r.w = Math.min(r.w, Math.max(held, r.x + r.w), d.x + d.w);
       r.x = 0;
     } else if (!left && r.y < top) {
       // (names that stand one over the other by turns, for want of room, are held side by side)

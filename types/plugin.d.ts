@@ -89,8 +89,8 @@ export type Quad = readonly [x: number, y: number, w: number, h: number];
 export interface Layout {
   name: string;
   fits(things: readonly Thing[]): boolean;
-  /** never more than 200 things. Each gets a box, in the same order */
-  place(things: readonly Thing[], box: Size): readonly Quad[];
+  /** never more than 200 things. Each gets a box, in the same order. `of` is the thing they are in */
+  place(things: readonly Thing[], box: Size, of: Thing | null): readonly Quad[];
   /** 'keep': where a box is means something, as in a table or on a scale. Each stays where it was put, to the last px, and is never
    * gathered with others however small it is. The layout has the whole box, and leaves the room for names itself (`heads`) */
   small?: 'gather' | 'keep';

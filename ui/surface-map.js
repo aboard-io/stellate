@@ -23,8 +23,8 @@ const layouts = {
   bands: {
     name: 'Bands', small: 'keep', fits: l => l.some(t => t.id === 'whole'),
     place(l, box) {
-      const at = Plan.bands(box), gap = Math.min(box.w, box.h) * .008;
-      const of = { whole: 'song', rooms: 'studios', lib: 'library', manual: 'manual' };
+      const at = Plan.bands(box, rowsNow(), Plan.LANES.length), gap = Math.min(box.w, box.h) * .008;
+      const of = { whole: 'song', rooms: 'studios', library: 'library', manual: 'manual' };
       return l.map(t => {
         const [y, h] = at[of[t.id]];
         return inset({ x: 0, y, w: box.w, h }, gap, gap / 2);
@@ -40,6 +40,13 @@ const layouts = {
       return l.map(t => {
         if (t.kind === 'track') return inset({ x: 0, y: at.rows[trackOf(t.id)][0], w: box.w, h: at.each }, 0, gap);
         if (Plan.LANES.includes(t.id)) return inset(lane(at.over[Plan.LANES.indexOf(t.id)]), 0, gap * .6);
+        // (what to do first in an empty song, under its tracks)
+        if (t.kind === 'first') {
+          const n = l.filter(q => q.kind === 'first').length, i = Number(t.id.slice(5));
+          // (in a narrow window they take the room of the stages too, which have nothing in this row)
+          const w = ((Plan.shapeOf(whole).grid ? across.shared[0] : across.sound[0]) - across.song[0]) / n;
+          return inset({ x: across.song[0] + w * i, y: at.rows.at(-1)[0], w, h: at.each }, gap);
+        }
         const col = across[t.id];
         // (all of the mixer is behind the name of its column)
         if (t.id === 'mix') return inset({ x: col[0], y: at.over.at(-1)[0], w: col[1], h: at.over.at(-1)[1] }, gap);
@@ -50,17 +57,12 @@ const layouts = {
       });
     },
     heads(l, box) {
-      const at = planned(box), { across } = at, [y, h] = at.over.at(-1), all = NAMES(), tall = box.w < box.h, names = across.names[1];
-      // (where the stages are narrow their names stand by turns one higher, and each has the room beside it too)
-      const where = q => !tall || q === 'mix' ? [across[q][0], y, across[q][1], h] : q === 'master'
-        ? [across.shared[0], y - h, across.shared[1] + across.master[1], h]
-        : [across[q][0], q === 'sound' ? y - h : y, across[q][1] * 2, h];
-      const turned = q => q === 'mix' ? [across.mix[0], y - h, across.mix[1], h] : where(q);
+      const at = planned(box), { across } = at, [y, h] = at.over.at(-1), all = NAMES(), names = across.names[1];
       return [
         { name: g.nice(S().name), at: [0, 0, names, at.stages[1]], side: 'top', id: 'whole' },
         { name: all.song, at: [across.song[0], 0, across.song[1], at.stages[1]], side: 'top', fills: across.song },
-        ...Plan.STAGES.slice(1).map(q => ({ name: all[q], at: tall ? turned(q) : where(q), side: 'top', fills: across[q],
-          ...(q === 'mix' || q === 'master' ? { id: q, opens: true, fills: undefined } : {}), align: tall && q === 'master' ? 'end' : 'start' })),
+        ...Plan.STAGES.slice(1).map(q => ({ name: all[q], at: [across[q][0], y, across[q][1], h], side: 'top', fills: across[q],
+          ...(q === 'mix' || q === 'master' ? { id: q, opens: true, fills: undefined } : {}) })),
         ...l.filter(t => Plan.LANES.includes(t.id)).map(t => ({ name: t.id === 'song' ? msg('surface-parts') : t.name, id: t.id, side: 'left',
           at: [0, at.over[Plan.LANES.indexOf(t.id)][0], names, h] })),
         ...l.filter(t => t.kind === 'track').map(t => ({ name: t.name, id: t.id, color: g.color(trackOf(t.id)), side: 'left',
@@ -71,9 +73,9 @@ const layouts = {
   /** the studios, the library and the manual: the name where the tracks have theirs, and what is in it in a grid beside that */
   band: {
     name: 'Band', small: 'keep', fits: () => false,
-    place(l, box) {
+    place(l, box, of) {
       const x = Plan.along(shape(), box.w).song[0], gap = Math.min(3, box.h * .02);
-      return Plan.grid(l.length, { x, y: 0, w: box.w - x, h: box.h }, whole.h > whole.w ? 3.8 : 1.5).map(([x, y, w, h]) => inset({ x, y, w, h }, box.w * .001, gap));
+      return Plan.grid(l.length, { x, y: 0, w: box.w - x, h: box.h }, Plan.shapeOf(whole).grid?.[{ rooms: 'studios' }[of?.id] || of?.id]).map(([x, y, w, h]) => inset({ x, y, w, h }, box.w * .001, gap));
     },
     heads: (l, box, of) => [{ name: of?.name || '', at: [0, 0, Plan.along(shape(), box.w).names[1], box.h], side: 'left' }],
   },
@@ -93,7 +95,9 @@ const layouts = {
 /** which of the two plans: by the box that the whole map has, for a row does not tell it. The map keeps the shape it starts with */
 let whole = null;
 const shape = () => Plan.shapeOf(whole || (whole = { w: innerWidth, h: innerHeight })).across;
-const planned = box => Plan.song(box, { rows: S().tracks.length, top: Plan.LANES.length, shape: { across: shape() } });
+/** a song that nobody has written anything in yet has a row more, for what to do first */
+const rowsNow = () => S().tracks.length + (g.isEmpty() ? 1 : 0);
+const planned = box => Plan.song(box, { rows: rowsNow(), top: Plan.LANES.length, shape: { across: shape() } });
 
 // ======================================================================= the pictures
 /** the notes of a track on the bars of the whole song: { k, from, to, notes: [at, long, pitch] in bars }, for each part it plays in */
@@ -268,8 +272,10 @@ const pictured = {
     const many = Math.max(tr.mode === 3 ? 6 : 10, high - low + 1), each = room / many, thick = Math.max(1, Math.min(6, each * .85));
     for (const c of l) {
       const x = X(c.from), w = Math.max(1, X(c.to) - x - 1);
-      pen.rect(x, 0, w, pen.h, { fill: ink(t), corner: Math.min(5, pen.h / 5, w / 3) });
-      const name = named && c.k >= 0 ? g.nice(tr.patterns[g.patAt(c.k, t)].name) : '', look = { size: 'note', weight: 'opens', ink: 'note' };
+      // (one that nothing is written in is pale)
+      const none = c.k >= 0 && !c.notes.length;
+      pen.rect(x, 0, w, pen.h, { fill: none ? 'tint' + t % COLORS : ink(t), corner: Math.min(5, pen.h / 5, w / 3) });
+      const name = named && c.k >= 0 ? g.nice(tr.patterns[g.patAt(c.k, t)].name) : '', look = { size: 'note', weight: 'opens', ink: none ? 'dark' : 'note' };
       if (name && pen.measure(name, look) < w - 10) pen.text(name, x + 5, 3, look);
       // (from far off a clip is a shape)
       if (pen.h < 10 || pen.w / bars < 3) continue;
@@ -296,7 +302,7 @@ const pictured = {
     const t = trackOf(thing.id), { src, name, wide } = soundPicture(t), look = { size: 'text', weight: 'opens', ink: 'dark' };
     pen.rect(0, 0, pen.w, pen.h, { fill: 'plate', corner: Math.min(6, pen.h / 6) });
     const under = pen.h >= 74 && pen.w < pen.h * 3, room = under ? pen.h - 22 : pen.h - 6;
-    const w = Math.min(pen.w - 8, room * wide, under ? pen.w : pen.w * .5), h = w / wide, fits = q => pen.measure(q, look) <= q0;
+    const w = Math.min(pen.w - 8, room * wide, under ? pen.w : pen.w * .4), h = w / wide, fits = q => pen.measure(q, look) <= q0;
     const q0 = under ? pen.w - 10 : pen.w - w - 14;
     // (a name that does not fit whole is left to a nearer look)
     const one = fits(name), two = !one && !under && pen.h >= 34 && name.includes(' ') && name.split(' ').every(fits);
@@ -359,12 +365,19 @@ const pictured = {
     pen.rect(x, top, w, long, { fill: 'part', corner: w / 2 });
     pen.rect(x, top + long * (1 - master / 100), w, long * master / 100, { fill: 'faint', corner: w / 2 });
   },
+  /** what to do first in an empty song: what it is, in the middle of its place */
+  first(pen, thing) {
+    const look = { size: 'text', weight: 'opens', ink: 'dark' };
+    pen.rect(0, 0, pen.w, pen.h, { fill: 'plate', corner: Math.min(8, pen.h / 5) });
+    const rows = pen.measure(thing.name, look) > pen.w - 16 ? 2 : 1;
+    pen.wrap(thing.name, 8, (pen.h - rows * 16) / 2, pen.w - 16, rows, look);
+  },
   /** (its name is that of the column, which is drawn over it) */
   mix() {},
 };
 /** a studio has the picture that it has in the library, or its icon there, and a folder of them those of its first ones */
 const thumbOf = id => id.startsWith('room:') ? 'kit/shelf/room-' + id.slice(5) + '.webp' : thumb(g.browse.get(id));
-const thumb = e => e?.src && W.S88Shelf.pictured(e.src) ? 'kit/shelf/' + W.S88Shelf.thumb(e.src) + '.webp' : '';
+const thumb = e => e?.src && (W.S88Shelf.pictured(e.src) || g.photographed?.has(e.id)) ? 'kit/shelf/' + W.S88Shelf.thumb(e.src) + '.webp' : '';
 function studio(pen, thing) {
   const e = g.browse.get(thing.id), src = thumbOf(thing.id), w = Math.min(pen.w, pen.h * 1.6), size = Math.min(48, pen.h, pen.w);
   if (src) pen.image(src, 0, 0, w, w / 1.6, thing.name);
@@ -435,7 +448,9 @@ const flow = {
 };
 /** What each lane of movement is, at the edge of the window, so it is there wherever in the song one looks */
 function names(pen, at) {
-  const look = { size: 'note', weight: 'opens', ink: 'dark' }, edge = Math.min(132, at.w * .3);
+  const look = { size: 'note', weight: 'opens', ink: 'dark' }, first = at.of('t0');
+  // (the names of the tracks are held over the lanes only once they have been left behind)
+  const edge = first && first.x >= -1 ? 0 : Math.min(132, at.w * .3);
   S().tracks.forEach((_, t) => {
     const q = at.of(`t${t}.lines`);
     if (!q || q.y > at.h || q.y + q.h < 0) return;
