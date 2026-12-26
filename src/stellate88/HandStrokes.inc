@@ -3,7 +3,7 @@
 // A stroke: { its name, its blows, how far the hand then bends the skin (semitones) and how fast (ms) }
 
 enum Skins { DAYAN_ = 2, BAYAN_ = 3, COWBELL_ = 25, TABLA_OPEN = 30, TABLA_SHUT, GUIRO_ = 33, SLEIGH_, KETTLE_, SURDO_ = 39,
-    TIMBALE_, DAGGA_, TILLI_, PAKHAWAJ_R, PAKHAWAJ_L, MRIDANGAM_R, MRIDANGAM_L, KENDANG_BIG, KENDANG_SMALL, WASHBOARD_, SARON_, GONG_ };
+    TIMBALE_, DAGGA_, TILLI_, PAKHAWAJ_R, PAKHAWAJ_L, MRIDANGAM_R, MRIDANGAM_L, KENDANG_BIG, KENDANG_SMALL, WASHBOARD_, SARON_, GONG_, TABLA_TAP };
 
 // (a scrape's place is its way: 0 away from the player, 1 back; its ms are how long the stick is on the ridges, 0: while held)
 const Stroke GUIRO_STROKES[] = {
@@ -26,7 +26,7 @@ const Stroke SLEIGH_STROKES[] = {
 };
 const Stroke SURDO_STROKES[] = {
     { "open", { { SURDO_, .5f } } },
-    { "muted", { { SURDO_, .5f, -3, 0, .34f } } },
+    { "muted", { { SURDO_, .5f, -3, 0, .22f } } },
     { "middle", { { SURDO_, 1 } } },
     { "hand", { { SURDO_, .8f, -13, 0, .28f, 1 } } },
     { "rim", { { SURDO_, 0 } } },
@@ -44,7 +44,7 @@ const Stroke TIMBALE_STROKES[] = {
 };
 const Stroke DHOL_STROKES[] = {
     { "dagga", { { DAGGA_, 1 } }, 1.1f, 60 },
-    { "dagga, pressed", { { DAGGA_, .6f, -4, 0, .3f, 1 } } },
+    { "dagga, pressed", { { DAGGA_, .6f, -4, 0, .18f, 1 } } },
     { "tilli", { { TILLI_, .5f } } },
     { "tilli, rim", { { TILLI_, 0 } } },
     { "both", { { DAGGA_, 1 }, { TILLI_, .5f, -1, 2 } }, 1.1f, 60 },
@@ -54,12 +54,12 @@ const Stroke TABLA_STROKES[] = {
     { "ge", { { BAYAN_, 1 } } },
     { "ke", { { BAYAN_, 0 } } },
     { "na", { { DAYAN_, 0 } } },
-    { "te", { { TABLA_SHUT, 0 } } },
+    { "te", { { TABLA_TAP, .5f }, { TABLA_SHUT, 0, -9 } } },
     { "tin", { { TABLA_OPEN, 1, -2 } } },
     { "tun", { { TABLA_OPEN, 0 } } },
-    { "re", { { TABLA_SHUT, 1, -2, 0, 0, 1 } } },
+    { "re", { { TABLA_TAP, 1, -2, 0, 0, 1 }, { TABLA_SHUT, 1, -11, 0, 0, 1 } } },
     { "dha", { { BAYAN_, 1 }, { DAYAN_, 0, 0, 1 } } },
-    { "tirakita", { { TABLA_SHUT, 0, -3 }, { TABLA_SHUT, .5f, -4, 68, 0, 1 }, { BAYAN_, 0, -3, 136 }, { TABLA_SHUT, 1, -2, 204 } } },
+    { "tirakita", { { TABLA_TAP, .5f, -2 }, { TABLA_TAP, 1, -4, 68, 0, 1 }, { BAYAN_, 0, -9, 136 }, { TABLA_TAP, 0, 0, 204 } } },
     { "dhin", { { BAYAN_, 1 }, { TABLA_OPEN, 1, -2, 1 } } },
     { "ghe, sliding up", { { BAYAN_, 1, 0, 0, -.1f, -1 } }, 6, 150 },
     { "kra", { { BAYAN_, 0, -3 }, { DAYAN_, 0, 0, 38 } } },
@@ -99,7 +99,7 @@ const Stroke KENDANG_STROKES[] = {
     { "tung", { { KENDANG_SMALL, .5f } } },
     { "dhung", { { KENDANG_BIG, .5f, 0, 0, -.05f, 3 } } },
     { "lung", { { KENDANG_SMALL, .7f, -3, 0, .05f, -5 } } },
-    { "tok", { { KENDANG_SMALL, .1f, -2, 0, .2f, 3 } } },
+    { "tok", { { KENDANG_SMALL, .1f, -2, 0, .08f, 3 } } },
     { "ndang", { { KENDANG_BIG, 1 }, { KENDANG_SMALL, 0, 0, 2 } } },
     { "dlang", { { KENDANG_BIG, .5f, -2, 0, 0, 3 }, { KENDANG_SMALL, 0, 0, 72 } } },
     { "dlong", { { KENDANG_BIG, 1, -2 }, { KENDANG_SMALL, .7f, 0, 78, 0, -5 } } },

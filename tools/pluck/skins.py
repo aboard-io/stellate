@@ -56,4 +56,5 @@ SKIN = dict(
     washboard=dict(at=49, key=60, strokes=[('', None)] * 1),
     saron=dict(at=50, key=60, strokes=[('', None)] * 1),
     gong=dict(at=51, key=43, strokes=[('', None)] * 2),
+    tabla_tap=dict(at=52, key=61, strokes=[('', None)] * 3),
 )

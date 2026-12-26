@@ -441,10 +441,10 @@ push(presets, patch({
   patch: {
     cut: 109, drive: 8, fenv: 10, menv: {a: 0, d: 3000, s: 40, r: 2000}, panMode: 1, width: 40,
     ops: [
-      {type: "PLUCK", wave: 1, pos: 70, vel: 35, env: {a: 0, d: 8000, s: 60, r: 2000}, damp: 96},
+      {type: "PLUCK", wave: 1, pos: 70, vel: 35, env: {a: 0, d: 8000, s: 60, r: 2000}, damp: 2},
       {
         type: "PLUCK", wave: 1, pos: 70, ratio: 5, fine: 3, level: 60, vel: 35, env: {a: 0, d: 8000, s: 60, r: 2000},
-        damp: 96,
+        damp: 2,
       },
     ],
     mod: [{src: 5, dst: "CUTOFF", amt: 10}, {src: 7, dst: "CUTOFF", amt: -20}],

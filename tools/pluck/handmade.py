@@ -7,13 +7,14 @@ HandStrokes.inc's order of PLACE. The numbers are from what has been measured an
   a dough-loaded one the same with a heavier middle: one low note, all else soon gone (the left heads of the south and north)
   a bossed gong     the boss holds the lowest shape apart; two near notes make its slow swell, the ombak
   bars of a saron   a thick bronze bar held at two nails: 1 : 2.76 : 5.4, over a trough
-  python handmade.py      writes fitted/NAME.json for each; then table.py"""
-import json, os
+  python handmade.py [NAME...]    writes fitted/NAME.json for each; then table.py NAME..."""
+import json, os, sys
 import numpy as np
 from scipy.special import jn_zeros, jv
 HERE = os.path.dirname(os.path.abspath(__file__))
 OCT = 125 * 2 ** (np.arange(16) / 2)
 Z01 = jn_zeros(0, 1)[0]
+ONLY = sys.argv[1:] if os.path.basename(sys.argv[0]) == 'handmade.py' else []
 
 
 def shape(m, z, x):                     # how far a blow at x of the radius moves this shape, for its size on the whole head
@@ -58,6 +59,7 @@ def noise(low, peak, wide=1.6, under=-60.):    # a slap's bands: a hill about `p
 
 
 def keep(name, at, key, rows, band, seed=1, fast=(300, .3), slow=(40, .4), slowDb=-22., **more):
+    if ONLY and name not in ONLY: return
     rng = np.random.default_rng(seed)
     big = np.abs(np.array(rows)[:, 2:]).max()
     rows = [r for r in rows if max(np.abs(r[2:])) > .002 * big]
@@ -78,36 +80,44 @@ def keep(name, at, key, rows, band, seed=1, fast=(300, .3), slow=(40, .4), slowD
 def make():
     R = lambda s: np.random.default_rng(s)
     # surdo: two heads on a deep metal shell, 50 to 60 cm, a soft beater: the hoop, the open note, the middle
-    keep('surdo', 39, 36, plain(65.4, (.93, .45, .06), .07, 3.4, 5.5, 700, 1.32, rng=R(39))
-         + shell([(486, .5), (742, .8), (1090, .9), (1530, .6), (2280, .4)], [1., .02, .01], 40, .03),
-         [noise(-14, 1500), noise(-31, 280, 1.4), noise(-27, 250, 1.4)], fast=(210, .4), slow=(26, .5), slowDb=-22., fc=[110., 210., 600.], lev=[-12., 0., 4.5], glide=26.)
+    keep('surdo', 39, 36, plain(65.4, (.93, .45, .06), .07, 3.4, 4.2, 700, 1.32, rng=R(39))
+         + shell([(212, .5), (330, .45), (486, .5), (742, .6), (1090, .5), (1530, .3)], [3.5, 3.2, 3.2], 20, .02),
+         [noise(-22, 900), noise(-38, 280, 1.4), noise(-36, 250, 1.4)], fast=(210, .4), slow=(26, .5), slowDb=-22., fc=[110., 210., 600.], lev=[-12., 0., 4.5], glide=26., contact=4.)
     # timbales: one thin head high on a shallow steel shell, a thin stick: the shell (cascara), the open head, the middle
-    steel = [(618, .5), (905, .8), (1340, 1.), (1785, .9), (2390, .8), (3120, .7), (4080, .5), (5400, .35)]
+    steel = [(618, .5), (905, .8), (1340, 1.), (1785, .9), (2390, .8), (3120, .6), (4080, .35), (5400, .2)]
     keep('timbale', 40, 57, plain(208, (.97, .42, .08), .10, 5.2, 4.2, 2600, None, .004, rng=R(40)) + shell(steel, [2.6, .16, .1], 22, .012),
-         [noise(-9, 4200, 1.5), noise(-13, 2600, 1.5), noise(-14, 2200, 1.5)], fast=(260, .3), slow=(30, .4), slowDb=-20., fc=[1500., 3200., 8000.], lev=[-13., 0., 4.5], glide=34.)
-    # dhol: the dagga, a thick goat skin with paste inside, beaten by a bent stick; the tilli, thin, beaten by a cane
-    keep('dagga', 41, 41, plain(88, (.94, .55, .12), .09, 6.5, 8., 620, 1.5, .008, rng=R(41)) + shell([(390, .5), (610, .6), (980, .5), (1450, .3)], [1., .12, .06], 60, .04),
-         [noise(-12, 1800), noise(-18, 700, 1.6), noise(-17, 600, 1.6)], fast=(240, .4), slow=(34, .5), slowDb=-20., fc=[320., 700., 1900.], lev=[-11., 0., 4.5], glide=48.)
-    keep('tilli', 42, 41, plain(268, (.95, .5, .1), .08, 14., 9., 3400, None, .006, rng=R(42)) + shell([(520, .4), (980, .6), (1620, .5), (2450, .4)], [1.4, .2, .15], 70, .03),
-         [noise(-6, 3600, 1.5), noise(-6, 3300, 1.6), noise(-8, 2600, 1.6)], fast=(330, .3), slow=(48, .4), slowDb=-18., fc=[1700., 3600., 9000.], lev=[-12., 0., 4.5], glide=22.)
-    # pakhawaj, right: ta (the rim, a finger resting: the first shape held), din (open), ti (shut). Left, wet dough: ka, ., ga
-    ring = [9., 4.6, 4.4, 6.5, 9., 16, 26, 38, 55]
-    keep('pakhawaj_r', 43, 50, loaded(146.8, [[.12, 1., .85, .5, .3, .14, .08, .05, .03], [1., .75, .3, .14, .07, .03, .02, .01, 0], [.5, .4, .3, .22, .18, .14, .1, .08, .06]], ring, R(43), sharp=.012),
-         [noise(-13, 2300, 1.5), noise(-20, 900, 1.6), noise(-7, 1000, 1.7)], fast=(280, .3), slow=(40, .5), slowDb=-22., dead=[1., 1., 13.], fc=[900., 2000., 5000.], glide=10.)
-    keep('pakhawaj_l', 44, 50, plain(66, (.7, .5, .3), .22, 4.6, 12., 420, None, .01, rng=R(44)),
-         [noise(-4, 700, 1.7), noise(-14, 500, 1.6), noise(-21, 300, 1.4)], fast=(230, .4), slow=(34, .5), slowDb=-22., dead=[9., 2., 1.], fc=[260., 520., 1300.], glide=38.)
+         [noise(-17, 3400, 1.5), noise(-21, 2000, 1.5), noise(-22, 1700, 1.5)], fast=(260, .3), slow=(30, .4), slowDb=-20., fc=[1500., 3200., 8000.], lev=[-13., 0., 4.5], glide=34., contact=.45)
+    # dhol: the dagga, a thick goat skin with paste inside, beaten by a bent stick; the tilli, thin, beaten by a cane; one mango log
+    log = [(196, .55), (287, .8), (412, .7), (605, .5), (930, .3)]
+    keep('dagga', 41, 41, plain(88, (.94, .55, .12), .09, 6.5, 5., 620, 1.5, .008, rng=R(41)) + shell(log, [2., 1.8, 1.7], 21, .025),
+         [noise(-22, 1100), noise(-30, 600, 1.6), noise(-30, 500, 1.6)], fast=(240, .4), slow=(34, .5), slowDb=-20., fc=[320., 700., 1900.], lev=[-11., 0., 4.5], glide=48., contact=2.4)
+    keep('tilli', 42, 41, plain(268, (.95, .5, .1), .08, 11., 7., 2600, None, .006, rng=R(42)) + shell(log, [1.2, .3, .3], 34, .03),
+         [noise(-15, 2600, 1.5), noise(-16, 2200, 1.6), noise(-18, 1800, 1.6)], fast=(330, .3), slow=(48, .4), slowDb=-18., fc=[1700., 3600., 9000.], lev=[-12., 0., 4.5], glide=22., contact=.9)
+    # pakhawaj, right: ta (the rim, a finger resting: the first shape held), din (open), ti (shut). Left, wet dough: ka, ., ga.
+    # One log of sheesham, 60 cm: its air and wood answer between 150 and 600 Hz, which is what is heard of the bass far off
+    ring = [9., 4.6, 4.4, 6.5, 9., 16, 26, 38, 55]; barrel = [(172, .6), (254, .85), (371, .7), (548, .45)]
+    keep('pakhawaj_r', 43, 50, loaded(146.8, [[.12, 1., .85, .5, .3, .14, .08, .05, .03], [1., .75, .3, .14, .07, .03, .02, .01, 0], [.55, .55, .5, .36, .26, .16, .1, .06, .04]], ring, R(43), sharp=.012)
+         + shell(barrel, [.05, .06, .28], 26, .02),
+         [noise(-17, 2000, 1.5), noise(-25, 1000, 1.6), noise(-16, 1000, 1.7)], fast=(280, .3), slow=(40, .5), slowDb=-22., dead=[1., 1., 4.], fc=[900., 2000., 5000.], glide=10., contact=1.1)
+    keep('pakhawaj_l', 44, 50, plain(66, (.7, .5, .3), .22, 4.6, 5., 640, None, .01, rng=R(44)) + shell(barrel, [2.4, 2.8, 2.8], 17, .02),
+         [noise(-15, 700, 1.7), noise(-21, 600, 1.6), noise(-24, 500, 1.6)], fast=(230, .4), slow=(34, .5), slowDb=-22., dead=[2.6, 1.6, 1.], fc=[260., 520., 1300.], glide=38., contact=2.8)
     # mridangam, right: nam, dhin, thi; left: tha, ., thom. Smaller, tighter, jackwood; a straw or two under the skin buzzes
-    south = [11., 5., 4.6, 6.4, 8.4, 14, 22, 34, 50]
-    keep('mridangam_r', 45, 52, loaded(164.8, [[.06, .9, 1., .62, .42, .2, .12, .07, .05], [1., .85, .28, .16, .08, .04, .02, .01, 0], [.45, .4, .34, .28, .24, .2, .16, .12, .1]], south, R(45), sharp=.01),
-         [noise(-10, 3200, 1.4), noise(-19, 1200, 1.6), noise(-5, 1300, 1.7)], fast=(300, .3), slow=(26, .4), slowDb=-17., dead=[1., 1., 14.], fc=[1100., 2400., 6000.], glide=8.)
-    keep('mridangam_l', 46, 52, plain(82, (.7, .5, .3), .22, 5.2, 13., 520, None, .01, rng=R(46)),
-         [noise(-4, 850, 1.7), noise(-14, 600, 1.6), noise(-20, 350, 1.4)], fast=(240, .4), slow=(36, .5), slowDb=-22., dead=[9., 2., 1.], fc=[280., 560., 1400.], glide=34.)
+    south = [11., 5., 4.6, 6.4, 8.4, 14, 22, 34, 50]; jack = [(204, .6), (298, .85), (440, .7), (655, .45)]
+    keep('mridangam_r', 45, 52, loaded(164.8, [[.06, .9, 1., .62, .42, .2, .12, .07, .05], [1., .85, .28, .16, .08, .04, .02, .01, 0], [.5, .55, .52, .42, .32, .22, .15, .1, .07]], south, R(45), sharp=.01)
+         + shell(jack, [.05, .06, .28], 28, .02),
+         [noise(-16, 2400, 1.4), noise(-24, 1200, 1.6), noise(-14, 1200, 1.7)], fast=(300, .3), slow=(26, .4), slowDb=-17., dead=[1., 1., 4.5], fc=[1100., 2400., 6000.], glide=8., contact=.9)
+    keep('mridangam_l', 46, 52, plain(82, (.7, .5, .3), .22, 5.2, 6., 760, None, .01, rng=R(46)) + shell(jack, [2.4, 2., 1.6], 19, .02),
+         [noise(-15, 800, 1.7), noise(-21, 700, 1.6), noise(-24, 550, 1.6)], fast=(240, .4), slow=(36, .5), slowDb=-22., dead=[2.8, 1.6, 1.], fc=[280., 560., 1400.], glide=34., contact=2.4)
     # kendang (ciblon and ageng in one player's hands): two plain skins laced on jackfruit wood, bare hands
-    wood = [(340, .4), (560, .6), (870, .6), (1290, .4)]
-    keep('kendang_big', 47, 50, plain(98, (.92, .55, .2), .09, 6., 9., 900, 1.45, .008, rng=R(47)) + shell(wood, [.6, .1, .05], 60, .05),
-         [noise(-5, 1300, 1.6), noise(-17, 700, 1.6), noise(-20, 450, 1.5)], fast=(250, .4), slow=(36, .5), slowDb=-22., dead=[6., 1.2, 1.], fc=[330., 700., 1800.], glide=40.)
-    keep('kendang_small', 48, 50, plain(247, (.93, .6, .25), .09, 9., 8., 2400, None, .007, rng=R(48)) + shell(wood, [.6, .1, .05], 60, .05),
-         [noise(-2, 2300, 1.5), noise(-14, 1300, 1.6), noise(-13, 900, 1.6)], fast=(300, .3), slow=(44, .4), slowDb=-20., dead=[4.5, 1., 1.4], fc=[800., 1800., 5000.], glide=24.)
+    wood = [(188, .6), (276, .8), (402, .7), (590, .5), (870, .3)]
+    keep('kendang_big', 47, 50, plain(98, (.92, .55, .2), .09, 6., 5., 900, 1.45, .008, rng=R(47)) + shell(wood, [1.8, 1.8, 1.8], 21, .025),
+         [noise(-15, 900, 1.6), noise(-21, 700, 1.6), noise(-23, 600, 1.6)], fast=(250, .4), slow=(36, .5), slowDb=-22., dead=[2., 1.2, 1.], fc=[330., 700., 1800.], glide=40., contact=2.4)
+    keep('kendang_small', 48, 50, plain(247, (.93, .6, .25), .09, 9., 6., 2000, None, .007, rng=R(48)) + shell(wood, [1., .16, .2], 30, .025),
+         [noise(-15, 1500, 1.5), noise(-22, 1100, 1.6), noise(-21, 900, 1.6)], fast=(300, .3), slow=(44, .4), slowDb=-20., dead=[1.2, 1., 1.3], fc=[800., 1800., 5000.], glide=24., contact=1.5)
+    # the tabla's shut strokes in a run, ti ra ki ta: fingertips on the paste, a hand left there. The paste keeps its whole
+    # numbers however short the note is, so it stays a drum of one pitch; the finger that taps is off again, the skin is not
+    keep('tabla_tap', 52, 61, loaded(277.2, [[1., .9, .5, .26, .14, .07, .04, .02, .01], [1., .7, .4, .2, .1, .05, .03, .01, 0], [1., .85, .6, .4, .2, .1, .05, .03, .02]], [30, 34, 40, 50, 62, 80, 100, 120, 140], R(52), spread=.002, sharp=.01),
+         [noise(-15, 1900, 1.6), noise(-18, 1500, 1.6), noise(-16, 2300, 1.6)], fast=(330, .3), slow=(60, .4), slowDb=-24., fc=[1100., 2400., 6000.], contact=1.)
     # a washboard: corrugated steel in a pine frame, thimbles
     tin = [(214, .3), (356, .5), (530, .5), (760, .6), (1080, .8), (1490, .8), (2010, .9), (2740, 1.), (3560, .9), (4470, .8), (5600, .6), (7100, .45), (9000, .3)]
     keep('washboard', 49, 60, shell(tin, [1.], 75, .03), [noise(-8, 4500, 1.6)], fast=(420, .2), slow=(80, .3), slowDb=-20., fc=[2500., 5000., 10000.], lev=[-12., 0., 4.])

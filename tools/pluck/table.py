@@ -1,6 +1,6 @@
 """PLUCK LAB: the fits into C++. Writes src/stellate88/GuitarTables.h from tools/pluck/fitted/NAME.json, or, for an instrument
 this lab has not bettered, from tools/guitar/fitted/NAME.json (tools/guitar_fit.mjs); and StruckTables.h from the skins'.
-  python tools/pluck/table.py [--guitars]"""
+  python tools/pluck/table.py [--guitars] [SKIN...]    (some skins: their rows alone are written again)"""
 import json, os, re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 GUITARS = ['nylon', 'steel', 'electric', 'bass', 'picked', 'upright', 'harp', 'ukulele', 'banjo', 'sitar', 'mandolin', 'oud', 'koto', 'dulcimer',
@@ -65,20 +65,25 @@ def guitars():
 
 
 SKLEN = dict(hz=64, loss=64, dead=3, rise=16, fast=16, slow=16, slowDb=16, fc=3, lev=3)
-SKORD = ['key', 'nMode', 'nStroke', 'hz', 'loss', 'g', 'dead', 'band', 'rise', 'fast', 'slow', 'slowDb', 'fc', 'lev', 'tilt', 'glide', 'wire', 'grains', 'gain']
+SKORD = ['key', 'nMode', 'nStroke', 'hz', 'loss', 'g', 'dead', 'band', 'rise', 'fast', 'slow', 'slowDb', 'fc', 'lev', 'tilt', 'glide', 'wire', 'grains', 'gain', 'contact']
 
 
-def skins():
+def skins(only=()):  # (only: these rows alone are written again)
     from skins import SKIN
     from settle import settle
-    n = max(s['at'] for s in SKIN.values()) + 1; rows = [None] * n
+    path = os.path.join(ROOT, 'src/stellate88/StruckTables.h'); was = open(path).read().split('\n')
+    n = max(s['at'] for s in SKIN.values()) + 1; at = [i for i, l in enumerate(was) if re.match(r'    (\{ "[^"]+",|\{\},) // \d+: ', l)] + [was.index('};')]
+    kept = lambda i: was[at[i]:at[i + 1]]
+    rows = [None] * n
     for name, s in SKIN.items():
         f = os.path.join(ROOT, 'tools/pluck/fitted', name + '.json')
         if os.path.exists(f): rows[s['at']] = (name, json.load(open(f)))
     out = ['// The struck instruments (Struck.h Skin), written by python tools/pluck/table.py from tools/pluck/fitted/*.json (each the', '// fit of tools/pluck/drumfit.py). Generated: never edit by hand. Included by Struck.cpp only, inside its namespace.', '// clang-format off', 'constexpr int NSKINS = %d;' % n, 'const Skin SKINS[NSKINS] = {']
     for i, r in enumerate(rows):
         if r is None: out.append('    {}, // %d: not fitted' % i); continue
-        name, j = r; p = settle(name, j['prof']); out.append('    { "%s", // %d: %s' % (name.upper(), i, j.get('note') or '%d strokes fitted, %d held out' % tuple(j['strokes']))); line = '     '
+        name, j = r
+        if only and name not in only: out += kept(i); continue
+        p = settle(name, j['prof']); p.setdefault('contact', [0]); out.append('    { "%s", // %d: %s' % (name.upper(), i, j.get('note') or '%d strokes fitted, %d held out' % tuple(j['strokes']))); line = '     '
         for k in SKORD:
             if k in ('g', 'band'):
                 w = len(p[k]) // 3; s = '{ ' + ', '.join(arr(p[k][a * w:a * w + w], w) for a in range(3)) + ' }'
@@ -87,10 +92,11 @@ def skins():
             line += ' ' + s + (',' if k != SKORD[-1] else ' },')
             if len(line) > 150: out.append(line); line = '     '
         out.append(line)
-    out.append('};'); open(os.path.join(ROOT, 'src/stellate88/StruckTables.h'), 'w').write('\n'.join(out) + '\n')
+    out.append('};'); open(path, 'w').write('\n'.join(out) + '\n')
 
 
 if __name__ == '__main__':
     import sys
-    guitars()
-    if '--guitars' not in sys.argv: skins()  # (these are weighed by rendering them: they want build/lab/probe_d)
+    only = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if not only: guitars()
+    if '--guitars' not in sys.argv: skins(only)  # (these are weighed by rendering them: they want build/lab/probe_d)
