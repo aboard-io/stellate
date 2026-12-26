@@ -77,6 +77,8 @@ const pcName = pc => musicLabels ? musicLabels.noteName(pc) : M.NOTE_NAMES[mod(p
     const read = text => { const v = readStep(text.trim()); if (Number.isFinite(v) && v > 0) return v; st.wrong = msg('tuning-help-type-cents-such-as-386-3-or-a-ratio-such-as-5-4'); setTimeout(() => g.paint()); return NaN; };
     const bar = P.range({ id: 'c' + i, label: words, about: msg('tuning-ratio', { last: last ? 'yes' : 'no', step }), value: c, min: i ? lo + 1 : 0, max: i ? (last ? Math.max(c, near) + 100 : sc[i] - 1) : 1, step: 1, def: near, mid: near, color: window.S88Controls.HUES.pitch, disabled: !i, format: cents, parse: read,
       set: (v, id) => own(t, i, v, 'step' + i + id), done: () => { st.step = i; hearStep(i); g.paint(); } });
+    // (a ratio is typed with letters' keys: a pad of numbers has no slash)
+    const typed = bar.typed; bar.typed = first => { typed(first); const box = bar.querySelector('input'); if (box) box.inputMode = 'text'; };
     return h('div', { class: 't-row' + (i === st.step ? ' on' : '') }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'h' + i, 'aria-label': msg('tuning-hear', { last: last ? 'yes' : 'no', step }), onclick: () => choose(i) }, icon('play', 12)), bar, h('span', { class: 't-ratio' }, ratio(c)));
   };
   const paint = () => { const t = now(), sc = steps(t), n = sc.length, at0 = A.tuningAt(t), top = el.scrollTop; st.from = clamp(st.from, 0, n - 1); st.step = clamp(st.step, 0, n);
