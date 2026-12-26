@@ -64,6 +64,12 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
   };
   T['walk: a song that names no scale has one'] = async () => { const s = W.SONGS.empty(); assert(M.SCALES[s.scale]); await go(s, ['note.chord', { s: 2, n: 60, shape: 'OPEN', l: 2 }]); };
   T['walk: which tape it is, is a whole number'] = async () => { await go(wired(), ['tapeTable.use', { value: 'BARK' }], ['tapeTable.seed', { value: 7.6 }]); assert.strictEqual(M.song.tapeTable.seed, 8); };
+  T['walk: a command that takes two steps of undo is undone when the history is full, and the history stays as long'] = async () => {
+    const Doc = G.S88Doc; W.start(W.SONGS['general-midi'] ? W.SONGS['general-midi']() : W.SONGS.empty());
+    for (let i = 0; Doc.history.length < 199 && i < 400; i++) G.S88C.exec('song.key', { value: (M.song.key + 1) % 12 });
+    assert.strictEqual(Doc.history.length, 199, 'all but full');
+    assert(await W.run({ id: 'table.shape', args: { name: 'SQUARE' } }), 'drawn'); assert.strictEqual(Doc.history.length, 200, 'no longer');
+  };
   // ------------------------------------------------------------------------------------------------ one step made of many
   T['walk: commands that join are one step, undone and done again as one, and the song is no larger for it'] = async () => {
     const song = W.SONGS.wired(); W.start(song); const was = M.song, Doc = G.S88Doc;
