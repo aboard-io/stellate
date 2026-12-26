@@ -30,6 +30,7 @@ public:
 
     // the song
     bool setSong(const std::string& json); // from the screen or a saved state
+    Json change(Json song); // (Studio.cpp)
     bool setSong(Json song);
     // the whole song replaced while it plays (COMPOSE's MIX IN, and its UNDO): the engine takes it at the next bar, the
     // arrangement's place kept (past the new song's end: its top); stopped, as setSong (docs/STELLATE88.md 34)

@@ -43,6 +43,7 @@ void Studio::publish(bool atBar) {
     if (!doc.isObject()) return;
     auto s = std::make_unique<Snapshot>();
     s->atBar = atBar;
+    last.reset();
     s->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(doc)))); // (a big thing for a small stack)
     last = std::make_unique<Song>(s->song);
     s->bank = bnk;
@@ -446,16 +447,24 @@ bool Studio::setSong(const std::string& json) {
     return setSong(std::move(j));
 }
 
+// The document is J from here; what is left of the one before is what the new one's loops and tape table are compared
+// with (the two whole, with the songs made of them, were the most memory that opening a song took)
+Json Studio::change(Json j) {
+    if (onParamFromSong)
+        for (int i = 0; i < numParams; ++i) {
+            const float v = paramFromJson(j, i);
+            if (!doc.isObject() || std::fabs(v - paramFromJson(doc, i)) > 1e-4f) onParamFromSong(i, v);
+        }
+    Json old = Json::object();
+    for (const char* k : { "loops", "tapeTable" }) if (Json* was = doc.find(k)) old.set(k, std::move(*was));
+    doc = std::move(j);
+    return old;
+}
+
 bool Studio::setSong(Json j) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
     // a version 1 song is read as one (songFromJson migrates it each time); the screen migrates its copy (M.loadSong)
-    const Json old = std::move(doc);
-    doc = std::move(j);
-    if (onParamFromSong)
-        for (int i = 0; i < numParams; ++i) {
-            const float v = paramFromJson(doc, i);
-            if (!old.isObject() || std::fabs(v - paramFromJson(old, i)) > 1e-4f) onParamFromSong(i, v);
-        }
+    const Json old = change(std::move(j));
     publish();
     if (sung.failed) return false;
     loopsFromSong(old);
@@ -465,13 +474,7 @@ bool Studio::setSong(Json j) {
 
 bool Studio::replaceSong(Json j) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
-    const Json old = std::move(doc);
-    doc = std::move(j);
-    if (onParamFromSong)
-        for (int i = 0; i < numParams; ++i) {
-            const float v = paramFromJson(doc, i);
-            if (!old.isObject() || std::fabs(v - paramFromJson(old, i)) > 1e-4f) onParamFromSong(i, v);
-        }
+    const Json old = change(std::move(j));
     publish(true);
     loopsFromSong(old);
     tableFromSong(old);

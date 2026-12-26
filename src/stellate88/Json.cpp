@@ -252,43 +252,75 @@ yyjson_mut_val* toYyjson(yyjson_mut_doc* doc, const Json& j, int depth) {
 }
 } // namespace
 
+Json::Json(std::string s) : type_(Type::String) { is.str = s.empty() ? nullptr : new std::string(std::move(s)); }
+Json::Json(const Json& o) : is(o.is) {
+    if (o.type_ == Type::String && is.str) is.str = new std::string(*is.str);
+    else if (o.type_ == Type::Array && is.arr) is.arr = new Array(*is.arr);
+    else if (o.type_ == Type::Object && is.obj) is.obj = new Object(*is.obj);
+    type_ = o.type_;
+}
+void Json::drop() {
+    if (type_ == Type::String) delete is.str;
+    else if (type_ == Type::Array) delete is.arr;
+    else delete is.obj;
+}
+
+namespace {
+// what a number is read or written as when it is taken for a list: empty, and forgotten
+template <class T> T& none() { static thread_local T t; t.clear(); return t; }
+}
+const std::string& Json::str() const { static const std::string empty; return isString() && is.str ? *is.str : empty; }
+const Json::Array& Json::items() const { static const Array empty; return isArray() && is.arr ? *is.arr : empty; }
+const Json::Object& Json::members() const { static const Object empty; return isObject() && is.obj ? *is.obj : empty; }
+Json::Array& Json::items() {
+    if (!isArray()) return none<Array>();
+    if (!is.arr) is.arr = new Array;
+    return *is.arr;
+}
+Json::Object& Json::members() {
+    if (!isObject()) return none<Object>();
+    if (!is.obj) is.obj = new Object;
+    return *is.obj;
+}
+
 int Json::integer(int fallback) const {
-    if (!isNumber() || !std::isfinite(num_)) return fallback;
+    if (!isNumber() || !std::isfinite(is.num)) return fallback;
+    const double num_ = is.num;
     if (num_ >= 2147483647.0) return 2147483647; // (lround of a huge number, then int: undefined)
     if (num_ <= -2147483648.0) return -2147483647 - 1;
     return int(std::lround(num_));
 }
 
-const Json& Json::operator[](size_t i) const { return isArray() && i < arr_.size() ? arr_[i] : nullJson; }
+const Json& Json::operator[](size_t i) const { return i < items().size() ? items()[i] : nullJson; }
 
 void Json::push(Json v) {
     if (type_ != Type::Array) { *this = array(); }
-    arr_.push_back(std::move(v));
+    items().push_back(std::move(v));
 }
 
 const Json& Json::operator[](const std::string& key) const {
     if (!isObject()) return nullJson;
-    for (const auto& kv : obj_) if (kv.first == key) return kv.second;
+    for (const auto& kv : members()) if (kv.first == key) return kv.second;
     return nullJson;
 }
 
 bool Json::has(const std::string& key) const {
     if (!isObject()) return false;
-    for (const auto& kv : obj_) if (kv.first == key) return true;
+    for (const auto& kv : members()) if (kv.first == key) return true;
     return false;
 }
 
 Json* Json::find(const std::string& key) {
     if (!isObject()) return nullptr;
-    for (auto& kv : obj_) if (kv.first == key) return &kv.second;
+    for (auto& kv : members()) if (kv.first == key) return &kv.second;
     return nullptr;
 }
 
 Json& Json::set(const std::string& key, Json v) {
     if (type_ != Type::Object) *this = object();
-    for (auto& kv : obj_) if (kv.first == key) { kv.second = std::move(v); return kv.second; }
-    obj_.emplace_back(key, std::move(v));
-    return obj_.back().second;
+    for (auto& kv : members()) if (kv.first == key) { kv.second = std::move(v); return kv.second; }
+    members().emplace_back(key, std::move(v));
+    return members().back().second;
 }
 
 Json Json::parse(const std::string& text, bool* ok) {
