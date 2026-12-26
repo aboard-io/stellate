@@ -1053,8 +1053,7 @@ let reading = null;
 /** every chapter, read once: when the song is there, or sooner if the map is asked for */
 const book = () => reading ||= readBook().catch(e => console.error(e));
 async function readBook() {
-  const index = await json('docs/index.json'), texts = new Map();
-  g.index = index;
+  const texts = new Map(), index = await g.indexReady;
   g.readChapter = c => {
     const path = c.path || (/^(lib|cmd|words|ref|index)-|^functions$/.test(c.name) ? 'ref/' : '') + c.name;
     if (!texts.has(path)) texts.set(path, fetch('docs/' + path + '.md').then(r => r.ok ? r.text() : '').catch(() => ''));
@@ -1252,6 +1251,7 @@ async function start() {
   });
   g.U.toSounds = g.toSounds;
   g.bookReady = json('docs/book.json');
+  g.indexReady = json('docs/index.json').then(l => g.index = l);
   W.S88MidiKnobs.dress(g);
   g.moves = W.S88DawMoves(g);
   g.marks = W.S88DawMarks(g);

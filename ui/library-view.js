@@ -26,7 +26,7 @@ async function load(g, files = []) {
   const json = f => fetch(f + '/index.json')
     .then(r => r.ok ? r.json() : []).catch(() => []);
   const [songs, films, photos, book] = await Promise.all([
-    json('songs'), json('clips'), json('photos'), g.bookReady, g.browse.ready(),
+    json('songs'), json('clips'), json('photos'), g.bookReady, g.browse.ready(), g.indexReady,
     W.S88L.presetsReady('patches'),
     need('atlas-parts.mjs', ...files, 'library-song.js', 'library-source.js',
       'library-preview.js', 'lib/atlas/look.css', 'library-view.css')
