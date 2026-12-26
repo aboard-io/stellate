@@ -112,7 +112,7 @@ function beginner() {
       const dx = q.x < q.left + q.clear ? q.x - q.left - 40 : q.x > q.right - 8 ? q.x - q.right + 40 : 0, dy = q.y < q.top + 4 ? q.y - q.top - 30 : q.y > q.bottom - 6 ? q.y - q.bottom + 30 : 0;
       if (!dx && !dy) return [q.x, q.y];
       // (sideways in the first row in sight: a finger on a note that is chosen would move the note)
-      if (PHONE && dx) await scroll((q.left + q.right) / 2, q.top + 10, dx, 0); else await scroll((q.left + q.right) / 2, (q.top + q.bottom) / 2, dx, dy, Math.min(180, q.bottom - q.top - 30));
+      if (PHONE && dx) await scroll((q.left + q.right) / 2, q.top + 10, dx, 0); else await scroll(PHONE ? q.right - 6 : (q.left + q.right) / 2, (q.top + q.bottom) / 2, dx, dy, Math.min(180, q.bottom - q.top - 30));
     }
     return assert.fail(`square ${step} of row ${row} cannot be reached`);
   }
@@ -233,7 +233,7 @@ function beginner() {
       ['A clap on two and four', () => tap([5, 13], 3), '[data-k=row2]'],
       ['Hats in between', () => tap([3, 7, 11, 15], 4), '[data-k=row3]'],
       ['Choose the bass', sound('Acid bass', 'Bass'), replace],
-      ['Write a bass line', () => tap([1, 3, 4, 7, 8, 11, 12, 14, 16], s => ({ 4: 45, 7: 36, 12: 45, 14: 43, 16: 31 }[s] || low)), notes],
+      ['Write a bass line', () => tap([1, 3, 8, 11, 16, 7, 4, 12, 14], s => ({ 4: 45, 7: 36, 12: 45, 14: 43, 16: 31 }[s] || low)), notes],
       ['Slide one note', async () => {
         await open('⋯ over the notes', k('more'));
         await press('Transforms', k('More for these notes:transforms')); await press('Slide', k('lane:glide')); await upUnder(12);

@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
-const doc = root.document, KEEP = 's88.tutorials', TICK = 150, STEADY = 450; // (ms: a slider on its way past the right number is not there yet)
+const doc = root.document, KEEP = 's88.tutorials', TICK = 150, STEADY = 450, WRITING = 1500; // (ms: a slider on its way past the right number is not there yet, and who has written enough notes may have more to write)
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SCALE = { MAJOR: [0, 2, 4, 5, 7, 9, 11], MINOR: [0, 2, 3, 5, 7, 8, 10] };
 /** @type {any} */ let T = null; // the tutorial that is open: {id, t, p (its progress), phase, learned, okAt, fresh, score, was}
 /** @type {any} */ let g = null; let C = null, timer = 0, H = null;
@@ -71,6 +71,7 @@ const SONG = {
   scene_bars: (c, s, seen) => { const a = mine(seen)[0]; return [a && a.bars === c.scene_bars ? 1 : 0, 1, a ? 'Now ' + bars(a.bars) : '']; },
 };
 const WITH = ['track', 'part', 'drum', 'from', 'to', 'below'], EVENTS = ['listen', 'sweep', 'mixed'], mixOf = s => JSON.stringify([s.tracks.map(t => [t.level, t.eq]), s.mix || null]); // (EVENTS: heard or done, not left in the song. Once is enough)
+const more = st => [].concat(st.check).some(c => c.notes || c.changed || c.pitches);
 const far = list => list.reduce((a, r) => a + Math.min(1, Number(r[0]) / Number(r[1])), 0), isEvent = check => [].concat(check).some(c => EVENTS.some(k => k in c));
 /** how far a step is: {ok, have, need, say} */
 function score(check, s, seen) { let have = 0, need = 0, say = ''; const add = r => { const n = Number(r[1]), got = Math.max(0, Math.min(n, Number(r[0]))); have += got; need += n; if (!say && got < n) say = r[2] || (n > 1 ? got + ' of ' + n : ''); };
@@ -247,7 +248,7 @@ function look() {
   if (before && !p.done[p.at] && !isEvent(before.check) && !score(before.check, s, p.seen).ok) { if (now - (T.lost = T.lost || now) < STEADY) return; const i = T.learned; p.done[i] = false; at(i); return; } // (Undo: the last one is to do again)
   T.lost = 0;
   if (p.done[p.at] && !sc.ok && !isEvent(st.check)) { p.done[p.at] = false; T.fresh = false; keep(); }
-  if (sc.ok && !p.done[p.at]) { T.okAt = T.okAt || now; if (T.fresh || now - T.okAt >= STEADY && !root.S88Plain.dragging) { p.done[p.at] = true; if (!T.fresh) { const i = p.at; if (i + 1 < T.t.steps.length) at(i + 1, i); else end(i); return; } keep(); } } else if (!sc.ok) T.okAt = 0; // (fresh: it was so already when the step came up, and is left for the person to go on)
+  if (sc.ok && !p.done[p.at]) { const edits = root.S88Doc.history.length; if (!T.okAt || edits !== T.edits) T.okAt = now; T.edits = edits; if (T.fresh || now - T.okAt >= (more(st) ? WRITING : STEADY) && !root.S88Plain.dragging) { p.done[p.at] = true; if (!T.fresh) { const i = p.at; if (i + 1 < T.t.steps.length) at(i + 1, i); else end(i); return; } keep(); } } else if (!sc.ok) T.okAt = 0; // (fresh: it was so already when the step came up, and is left for the person to go on)
   T.fresh = false; const said = JSON.stringify([sc, p.done[p.at]]); T.score = sc; if (said !== T.said) { T.said = said; meter(); }
 }
 
@@ -255,7 +256,7 @@ function look() {
 function build() {
   const head = H('header', { title: msg('card-drag-to-move-it') }), body = H('div', { class: 'tbody', 'aria-live': 'polite' }), foot = H('footer'), el = H('section', { class: 'pl tcard', role: 'region', 'aria-label': msg('card-tutorial') }, head, body, foot), ring = H('div', { class: 'tring', 'aria-hidden': 'true', hidden: true }); doc.body.append(ring, el); C = { el, head, body, foot, ring };
   // (on a phone a new step has the room to be read. A press on the page, or Show me, and the card is small again)
-  C.away = e => { if (!el.contains(e.target)) el.classList.remove('tells'); }; doc.addEventListener('pointerdown', C.away, true);
+  C.away = e => { if (el.contains(e.target)) return; el.classList.remove('tells'); if (T) T.okAt = 0; /* (a hand still at work is waited for) */ }; doc.addEventListener('pointerdown', C.away, true);
   for (const k of ['keydown', 'wheel', 'pointerdown']) el.addEventListener(k, e => { if (k !== 'keydown' || e.target.closest('button') && [' ', 'Enter'].includes(e.key)) e.stopPropagation(); });
   head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; head.setPointerCapture(e.pointerId); const move = q => { C.placed = true; el.classList.remove('goes'); Object.assign(el.style, { left: Math.max(4, Math.min(root.innerWidth - r.width - 4, q.clientX - x)) + 'px', top: Math.max(4, Math.min(root.innerHeight - 50, q.clientY - y)) + 'px', right: 'auto', bottom: 'auto', width: r.width + 'px' }); }; head.addEventListener('pointermove', move); const off = () => head.removeEventListener('pointermove', move); head.addEventListener('pointerup', off, { once: true }); head.addEventListener('pointercancel', off, { once: true }); });
 }
