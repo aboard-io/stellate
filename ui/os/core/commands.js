@@ -358,6 +358,7 @@ C.setValue = (c, ctx, args) => {
   if (typeof v === 'number' && r.min != null) v = Math.max(r.min, Math.min(r.max, v));
   if (O.equal(O.get(ctx.s, path), v)) return [];
   const extra = cv.also ? cv.also(ctx, args, v) : [], pre = cv.prep ? cv.prep(ctx, args) : [];
+  if (extra === false) return []; // (it cannot be that, and was said why)
   return (pre || []).concat([O.set(path, v)], extra || []);
 };
 // ======================================================================= the command that sets a place in the song

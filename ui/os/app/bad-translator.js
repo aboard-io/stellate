@@ -2,7 +2,7 @@
 // colleagues. One score for the picture, the room's audition and Keep.
 (function () {
 'use strict';
-const { S88: M, S88App: A, S88Ops: O, S88C: C } = window;
+const { S88: M, S88App: A, S88Ops: O, S88Edits: E, S88C: C } = window;
 const { nearest,scaleOf,gather,carry,grid,lanesOf,usable,target,tuning,hold } = A.audition;
 const msg = /** @type {any} */ (window).S88L10n.t;
 const cast = ['pell','moss','abbott','fitch','colin'];
@@ -303,7 +303,7 @@ function listen(t, p, pat, route, who) {
 
 // ------------------------------------------------------------- the commands
 const write = (t,p,pat,q) => {
-  const result = { ...pat,notes:q.notes,lanes:q.lanes };
+  const result = { ...E.anew(pat),notes:q.notes,lanes:q.lanes };
   delete result.shaped;
   return O.set(['tracks',t,'patterns',p],result);
 };

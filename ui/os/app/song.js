@@ -14,15 +14,15 @@ const wholeSong = (/** @type {HistoryEntry | undefined} */ e) => !!(e && e.ops &
 A.undo = () => {
   if (Doc.refuseEdit?.()) return null;
   if (wholeSong(Doc.history[Doc.history.length - 1]) && M.replaceSoon) M.replaceSoon();
-  const l = Doc.undo();
-  Host.say(l ? 'Undone: ' + l : 'Nothing to undo');
+  const any = Doc.canUndo(), l = Doc.undo();
+  if (l || !any) Host.say(l ? 'Undone: ' + l : 'Nothing to undo'); // (it says itself why one is not undone)
   return l;
 };
 A.redo = () => {
   if (Doc.refuseEdit?.()) return null;
   if (wholeSong(Doc.future[Doc.future.length - 1]) && M.replaceSoon) M.replaceSoon();
-  const l = Doc.redo();
-  Host.say(l ? 'Redone: ' + l : 'Nothing to redo');
+  const any = Doc.canRedo(), l = Doc.redo();
+  if (l || !any) Host.say(l ? 'Redone: ' + l : 'Nothing to redo');
   return l;
 };
 

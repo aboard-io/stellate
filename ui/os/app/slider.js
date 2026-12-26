@@ -11,6 +11,7 @@ const C = window.S88C;
 const Doc = window.S88Doc;
 const O = window.S88Ops;
 const S = window.S88Schema;
+const E = window.S88Edits;
 const A = window.S88App;
 const GS = () => window.S88GenreSlider;
 const clamp = Host.clamp;
@@ -124,8 +125,16 @@ function compute(pos, held) {
   const h = held || st.held || {};
   const seed = clamp(st.seed | 0 || 1, 1, 9999);
   const target = currentTarget();
-  return GS().slide(base, target, { position: p, held: h, seed,
+  const res = GS().slide(base, target, { position: p, held: h, seed,
     crossings: st.crossings, deps: { M, band, S } });
+  // a pattern written anew is no longer the music its clips were cut from (ui/os/doc/cells.js)
+  res.song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => tr.patterns.forEach((/** @type {any} */ q, /** @type {number} */ i) => {
+    const was = base.tracks[t]?.patterns[i];
+    if (!q.spans || !was || q.len === was.len && O.equal(q.notes, was.notes)) return;
+    tr.patterns[i] = E.anew(q);
+    if (q.len !== was.len) delete tr.patterns[i].spans;
+  }));
+  return res;
 }
 
 // Stage a command until dispatch succeeds. A settings-only change needs an undo marker

@@ -49,20 +49,21 @@ A.copyCellNotes=(c,k,t,edit)=>{
 /** @param {number} div */
 const K = window.S88Cells;
 /** what can be done to a clip where it is. make: its ops, or why not; ask: arguments for the fuzzer, from where the clip starts and ends
- * @type {{ id: string, args: Record<string, string>, label: string, icon: string, tip: string, make: (s: Song, a: CommandArgs) => { ops?: Op[], why?: string }, ask: (r: () => number, from: number, to: number) => CommandArgs }[]} */
+ * can: why not, before it is done ('' it can be): quick, for a drag asks it each time the pointer moves. What only the edit itself can tell, it says itself
+ * @type {{ id: string, args: Record<string, string>, label: string, icon: string, tip: string, can: (s: Song, a: CommandArgs) => string, make: (s: Song, a: CommandArgs) => { ops?: Op[], why?: string }, ask: (r: () => number, from: number, to: number) => CommandArgs }[]} */
 const CLIPS = [
   { id: 'cell.move', args: { to: 'num', toT: 'int?', copy: 'bool?' }, label: 'MOVE CLIP', icon: 'hand', tip: 'Put a clip at another bar, on this track or another one of its kind. With copy, the first one stays',
-    make: (s, a) => K.move(s, a.t, a.at, a.to, a.toT ?? a.t, !!a.copy), ask: (r, from) => ({ to: Math.max(0, from + rnd(r, 9) - 4), copy: r() < 0.3 }) },
+    can: (s, a) => K.fits(s, a.t, a.at, a.toT ?? a.t), make: (s, a) => K.move(s, a.t, a.at, a.to, a.toT ?? a.t, !!a.copy), ask: (r, from) => ({ to: Math.max(0, from + rnd(r, 9) - 4), copy: r() < 0.3 }) },
   { id: 'cell.repeat', args: {}, label: 'DUPLICATE CLIP', icon: 'dup', tip: 'The same clip again, right after itself',
-    make: (s, a) => { const c = K.at(s, a.t, a.at); return c ? K.move(s, a.t, a.at, c.to / K.steps(s.tracks[a.t]), a.t, true) : { why: 'Choose a clip first' }; }, ask: () => ({}) },
+    can: (s, a) => K.fits(s, a.t, a.at), make: (s, a) => { const c = K.at(s, a.t, a.at); return K.move(s, a.t, a.at, c.to / K.steps(s.tracks[a.t]), a.t, true); }, ask: () => ({}) },
   { id: 'cell.trim', args: { from: 'num?', to: 'num?' }, label: 'TRIM CLIP', icon: 'right', tip: 'Where a clip starts and where it ends, in bars. Longer than its notes, it goes round again',
-    make: (s, a) => K.trim(s, a.t, a.at, a.from ?? null, a.to ?? null), ask: (r, from, to) => (r() < 0.5 ? { from: from + (to - from) / 2 } : { to: from + (to - from) / 2 }) },
+    can: (s, a) => K.reaches(s, a.t, a.at, a.from ?? null, a.to ?? null).why || '', make: (s, a) => K.trim(s, a.t, a.at, a.from ?? null, a.to ?? null), ask: (r, from, to) => (r() < 0.5 ? { from: from + (to - from) / 2 } : { to: from + (to - from) / 2 }) },
   { id: 'cell.split', args: {}, label: 'SPLIT CLIP', icon: 'cut', tip: 'Cut a clip in two at a bar or a beat of it',
-    make: (s, a) => K.split(s, a.t, a.at), ask: (r, from, to) => ({ at: (from + to) / 2 }) },
+    can: (s, a) => K.cuts(s, a.t, a.at), make: (s, a) => K.split(s, a.t, a.at), ask: (r, from, to) => ({ at: (from + to) / 2 }) },
   { id: 'cell.clear', args: {}, label: 'REMOVE CLIP', icon: 'trash', tip: 'Take a clip off the song. The track rests there, and its notes are kept',
-    make: (s, a) => K.clear(s, a.t, a.at), ask: () => ({}) },
+    can: (s, a) => K.fits(s, a.t, a.at), make: (s, a) => K.clear(s, a.t, a.at), ask: () => ({}) },
   { id: 'cell.paste', args: {}, label: 'PASTE CLIP', icon: 'dup', tip: 'The clip that was copied, put down at a bar of a track',
-    make: (s, a) => A.clipKept?.clip ? { why: 'A recording was copied. Paste it on a track of recordings' } : K.paste(s, a.t, a.at, A.clipKept), ask: () => ({}) },
+    can: (s, a) => (A.clipKept?.clip ? 'A recording was copied. Paste it on a track of recordings' : K.takes(s, a.t, A.clipKept)), make: (s, a) => K.paste(s, a.t, a.at, A.clipKept, A.clipKept.song !== window.S88Doc.loads), ask: () => ({}) },
 ];
 const stepsPerBar = (div = 1) => 16 / (M._internal.DIV_STEPS[div] || 1);
 // Draw only the visible window. Hidden steps remain in the pattern for later resizing.
@@ -393,7 +394,7 @@ C.defs('arrange', [
     whyNot: (c, a) => !hasSec(c, a) ? 'Choose a section' : !E.sceneRoom(c.s) ? E.SCENES_FULL : c.s.sections.length >= 512 ? 'The song holds 512 sections at most' : 'A track holds 64 patterns at most',
     tip: 'A section after this one (here: this one itself) whose patterns are its own on the tracks given, so that a change stays in it: copies of this section\'s, or the patterns given, one for each track',
     run: (c, a) => { const s = c.s, sc = O.clone(/** @type {Scene} */ (E.sceneOf(s, a.k))), at = a.here ? a.k : a.k + 1; sc.id = E.newSceneId(s); sc.name = String(a.name || window.S88Names.copyName(s, sc.name)).slice(0, 16);
-      /** @type {Op[]} */ const ops = []; ownTracks(c, a).forEach((/** @type {number} */ t, /** @type {number} */ i) => { const l = s.tracks[t].patterns, p = O.clone(a.patterns ? a.patterns[i] : l[sc.pats[t]]); p.name = sc.name; ops.push(O.insert(['tracks', t, 'patterns'], l.length, p)); sc.pats[t] = l.length; });
+      /** @type {Op[]} */ const ops = []; ownTracks(c, a).forEach((/** @type {number} */ t, /** @type {number} */ i) => { const l = s.tracks[t].patterns, p = a.patterns ? O.clone(a.patterns[i]) : E.ownPattern(O.applyAll(s, ops), O.clone(l[sc.pats[t]])); p.name = sc.name; ops.push(O.insert(['tracks', t, 'patterns'], l.length, p)); sc.pats[t] = l.length; });
       ops.push(O.insert(['scenes'], s.scenes.length, sc)); U.arrange.at = at;
       return ops.concat(a.here ? [O.set(['sections', a.k, 'scene'], sc.id)] : E.addSection(s, at, sc.id, clamp(Math.round(a.bars || s.sections[a.k].bars), 1, 256))); } },
   { id: 'section.remove', args: { k: 'int', own: 'bool?' }, writes: ['sections', 'scenes', 'curScene', 'tracks.*.patterns', 'tracks.*.cur'], label: 'REMOVE THE SECTION', icon: 'trash', requires: ['arrange.section'], tip: (c, a) => a.own ? 'Remove the section, its scene and the patterns nothing else plays' : 'Remove the section from the song. Its scene stays', gen: secArgs,
@@ -411,12 +412,12 @@ C.defs('arrange', [
     gen: (c, r) => { const x = secArgs(c, r); if (!x) return null; const t = rnd(r, c.s.tracks.length); return Object.assign(x, { t, p: rnd(r, c.s.tracks[t].patterns.length + 1) - 1, alone: r() < 0.3 }); },
     run: (c, a) => E.setCell(c.s, a.k, a.t, a.p, !!a.alone) },
   // ---- the clips of a track wherever they are on the bars, in bars from 0 (ui/os/doc/cells.js): at is a bar the clip plays in
-  ...CLIPS.map(({ id, args, label, icon, tip, make, ask }) => ({ id, args: { t: 'int', at: 'num', ...args }, label, icon, tip, writes: ['tracks.*.patterns', 'scenes', 'sections'],
-    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && !make(c.s, a).why, whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (c.s.tracks[a.t] ? make(c.s, a).why : '') || 'Choose a clip first',
+  ...CLIPS.map(({ id, args, label, icon, tip, can, make, ask }) => ({ id, args: { t: 'int', at: 'num', ...args }, label, icon, tip, writes: ['tracks.*.patterns', 'scenes', 'sections'],
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (c.s.tracks[a.t] ? can(c.s, a) : '') || 'Choose a clip first',
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const t = rnd(r, c.s.tracks.length), l = K.of(c.s, t); if (!l.length) return null; const x = l[rnd(r, l.length)], spb = K.steps(c.s.tracks[t]); return { t, at: x.from / spb, ...ask(r, x.from / spb, x.to / spb) }; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
   { id: 'cell.copy', args: { t: 'int', at: 'num' }, label: 'COPY CLIP', icon: 'dup', tip: 'Keep this clip, to be pasted on any track of its kind', when: (c, a) => !!c.s.tracks[a.t] && !!K.at(c.s, a.t, a.at), whyNot: 'Choose a clip first',
-    gen: () => null, run: (c, a) => { A.clipKept = K.kept(c.s, a.t, a.at); } },
+    gen: () => null, run: (c, a) => { const q = K.kept(c.s, a.t, a.at); A.clipKept = q && { ...q, song: window.S88Doc.loads }; } },
   { id: 'section.append', args: { i: 'int' }, whyNot: 'The song holds 512 sections at most', label: 'ADD TO THE SONG', icon: 'plus', when: (c, a) => !!c.s.scenes[a.i] && c.s.sections.length < 512, tip: (c, a) => 'Scene ' + ((c.s.scenes[a.i] || {}).name || '') + ' at the end of the song, for four bars',
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null, run: (c, a) => { U.arrange.at = c.s.sections.length; return E.addSection(c.s, c.s.sections.length, c.s.scenes[a.i].id, 4); } },
   // the song played by hand, kept: what each track played, bar by bar (its pattern, -1 at rest), becomes the arrangement

@@ -113,8 +113,8 @@ function rename(el, c) {
   g.ask(el, msg('daw-name'), c.name, v => {
     const name = v.slice(0, 16), done = new Set(), ops = [], { patterns } = S().tracks[c.t];
     // (a clip that is a stretch of a part's notes has a name of its own there; its neighbours keep theirs)
-    for (const { p, i } of K.at(S(), c.t, c.from)?.list || []) {
-      const spans = K.spans(patterns[p]), at = ['tracks', c.t, 'patterns', p], n = spans && i % spans.length;
+    for (const { p, span: n } of K.at(S(), c.t, c.from)?.list || []) {
+      const spans = K.spans(patterns[p]), at = ['tracks', c.t, 'patterns', p];
       if (done.has(p + '.' + n)) continue;
       done.add(p + '.' + n);
       if (spans) ops.push(O.set([...at, 'spans', n, 'name'], name));
