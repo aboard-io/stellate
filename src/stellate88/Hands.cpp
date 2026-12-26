@@ -130,8 +130,11 @@ void Engine::handOff(int s, int lay, int note, int rvel) {
     const uint32_t mine = 1u << s;
     const bool had = (held & mine) != 0;
     held &= ~mine;
-    // another track holds the key: it stays down (a MONO instrument takes this one off its stack, if it was on it)
-    if (held != 0 && (!had || sharesKeys(t, lay))) return;
+    // another track holds the key: it stays down (a MONO instrument takes this one off its stack, if it was on it, unless what is
+    // there is the other's)
+    if (held != 0 && (!had || sharesKeys(t, lay) || timesDown(t, note) <= int(std::bitset<32>(held).count()))) return;
+    TrackRt& in = trk[size_t(t)];
+    if (s != t) in.nextPos = trk[size_t(s)].nextPos;
     if (lay < 0) lift(t, note, rvel); else liftLayer(t, lay, note, rvel);
 }
 
@@ -148,6 +151,7 @@ void Engine::quietHands() {
         TrackRt& rt = trk[size_t(t)];
         const bool q = handMuted(t);
         if (q == rt.quiet) continue;
+    if (s != t) in.nextPos = -1;
         rt.quiet = q;
         if (q) letGo(t);
         ownPedals(t);
