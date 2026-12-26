@@ -406,6 +406,7 @@
   /** the environment, the song you had set by first: env.end() brings it back */
   A.splTestEnv = () => {
     if (!kept) {
+      Doc.lookDone();
       Doc.sync();
       kept = {
         song: JSON.parse(JSON.stringify(M.song)),

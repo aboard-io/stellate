@@ -52,7 +52,7 @@ const edit = (ops, label, merge) => { const n = Doc.errors.length, ok = A.editBy
 /** a command, by its name. True when it changed the song */
 const act = (id, args, merge) => { const was = S(), n = Doc.errors.length; if (C.exec(id, args, merge ? { merge } : {}) === false) return false; if (Doc.errors.length > n) say(msg('daw-that-can-t-be-done-here')); return S() !== was || Doc.errors.length === n; };
 /** a step back or forward, by the graph's commands */
-const undo = (id = 'edit.undo') => { if (C.when(id)) C.exec(id); };
+const undo = (id = 'edit.undo') => { if (inHand) return void (id === 'edit.undo' && inHand.canUndo?.() && inHand.undo?.()); if (C.when(id)) C.exec(id); };
 const set = (path, label) => (v, id) => edit([O.set(path, v)], label, id + path.join('.'));
 
 // ======================================================================= the song's shape
@@ -72,8 +72,23 @@ const mend = () => { if (U.bus && !hasBus(U.bus)) U.bus = null; if (U.mark && !S
 // ======================================================================= playing
 const playing = () => !!A.playing();
 const barNow = () => (M.heardSteps ? M.heardSteps() : 0) / 16;
+/** A room that plays music of its own, a lesson's song say, has the bar over everything while it is open: Play, the tempo, the metre,
+ * the place and Undo are that music's, and the song behind it is left alone.
+ * @param {{ playing(): boolean, play(): void, steps(): number, bpm: number, metre: { num: number, den: number },
+ *   undo?(): void, canUndo?(): boolean }} what */
+let inHand = null;
+const lendBar = what => {
+  const state = () => [what.playing(), what.bpm, !!what.canUndo?.()].join();
+  let shown = state();
+  inHand = what;
+  paintBar();
+  // (painting the bar paints the room too, which says again that it changed: only what is new is painted)
+  const changed = () => { const now = state(); if (now !== shown) { shown = now; paintBar(); } };
+  return { changed, end() { if (inHand === what) { inHand = null; paintBar(); } } };
+};
 /** a part goes round only while it is recorded into (ui/daw-playing.js): U.loop. The loop on the ruler is TR's */
 const play = () => {
+  if (inHand && !playing()) return inHand.play();
   if (playing()) { stopTake(); U.live = null; U.loop = false; C.exec('transport.stop'); }
   else if (U.view === 'remix') launch(sceneList()[0]);
   else if (U.loop) loopHere();
@@ -523,9 +538,20 @@ function heardMove(ops) {
 }
 let due = 0;
 function paint() { if (due) return; due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); U.host(); }); }
+/** the same for the music of a room */
+function clockOf({ steps, bpm, metre }) {
+  const n = Math.max(0, Math.floor(steps() + 1e-4)), beat = 16 / metre.den, bar = beat * metre.num, secs = n * 15 / bpm;
+  const say = [Math.floor(n / bar) + 1, Math.floor(n % bar / beat) + 1, n % beat + 1].join('.');
+  lastPos = '';
+  for (const [at, text] of [['.pos', say], ['.clock', Math.floor(secs / 60) + ':' + (secs % 60).toFixed(1).padStart(4, '0')]]) {
+    const e = $(at);
+    if (e && e.textContent !== text) e.textContent = text;
+  }
+}
 /** where the song is, on the display: the bar and beat, and the time since its start */
 let timed = { song: null, map: null };
 function clock(b) {
+  if (inHand) return clockOf(inHand);
   // (a sixteenth is said as soon as it is there: what is added is less than a sound can tell)
   const n = Math.floor(b * 16 + 1e-4), text = [Math.floor(n / 16) + 1, Math.floor(n / 4) % 4 + 1, n % 4 + 1].join('.'), e = $('.pos'), c = $('.clock');
   if (text !== lastPos || e && !e.textContent) { lastPos = text; if (e) e.textContent = text; }
@@ -600,7 +626,7 @@ const meterMenu = el => {
   ...theoryDoor('rhythm', msg('theory-more-rhythms'))], { label: msg('meter-title') });
 };
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, barNow, where: () => playing() ? barNow() : at, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, effectMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : at, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, effectMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();

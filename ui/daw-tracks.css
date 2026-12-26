@@ -19,7 +19,8 @@
 .bar [data-k=record][aria-pressed=true] .dot { background: #fff }
 .lcd { display: flex; align-items: stretch; height: 40px; margin-inline-start: 8px; background: var(--pl-dark); color: #fff; border-radius: 10px; font-variant-numeric: tabular-nums; overflow: hidden }
 .lcd > * { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 12px !important; font-size: 14px; font-weight: 600; white-space: nowrap }
-.lcd > button { border-inline-start: 1px solid #3a3f45 !important }
+.lcd > :is(button, .its) { border-inline-start: 1px solid #3a3f45 !important }
+.bar button[disabled] { opacity: .35 }
 .lcd small { font-size: 11px; font-weight: 600; color: #b9bfc3 }
 .lcd .pos { font-size: 18px; min-width: 88px }
 .lcd .clock { min-width: 78px; color: #cfd4d6 }

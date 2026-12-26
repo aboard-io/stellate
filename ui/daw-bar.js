@@ -17,9 +17,11 @@ const keep = e => W.S88Performance.keep(g, e.currentTarget);
 
 function draw() {
   if (!el) return;
-  const s = M.song, on = g.playing(), rec = g.recording(), looped = A.barLoop.on(), metro = !!M.transport?.metro, view = page.view(), side = page.side.on();
+  // (a room with music of its own has the bar: what is only the song's stands still meanwhile)
+  const its = g.inHand?.(), idle = its ? { disabled: '' } : {};
+  const s = M.song, on = its ? its.playing() : g.playing(), rec = g.recording(), looped = A.barLoop.on(), metro = !!M.transport?.metro, view = page.view(), side = page.side.on();
   const hearing = !!A.reference?.monitor?.on, fresh = !!A.capture.fresh(), wide = el.clientWidth;
-  const now = [W.S88L10n.lang(), Labels.noteSystem(), ...tracked(), on, rec, looped, metro, view, side, hearing, fresh, Doc.canUndo(), Doc.canRedo(), wide].join('|');
+  const now = [W.S88L10n.lang(), Labels.noteSystem(), ...tracked(), on, rec, looped, metro, view, side, hearing, fresh, Doc.canUndo(), Doc.canRedo(), wide, its && [its.bpm, its.metre.num, its.metre.den, !!its.canUndo?.()]].join('|');
   if (now === drawn) return;
   drawn = now;
   const small = wide < 821, map = view === 'map', step = id => () => { if (C.when(id)) C.exec(id); };
@@ -27,28 +29,30 @@ function draw() {
     !small && !map && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
     h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) },
       small ? icon('rows', 20) : [h('span', null, g.nice(s.name)), icon('down', 15)]),
-    !small && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }),
+    !small && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }),
     hearing && button('hear-mine', msg('ref-return'), () => C.exec('reference.compare', { on: false }), msg('ref-hearing'), { class: 'pl-b hearing' }));
-  const metre = s.meter || { num: 4, den: 4 };
+  const metre = its?.metre || s.meter || { num: 4, den: 4 };
   const lcd = h('div', { class: 'lcd' },
     h('span', { class: 'pos', title: msg('app-bar-and-beat'), 'aria-label': msg('app-bar-and-beat') }),
     wide > 940 && h('span', { class: 'clock', title: msg('bar-time'), 'aria-label': msg('bar-time') }),
-    !small && h('button', { type: 'button', 'data-k': 'tempo-menu', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': msg('app-tempo') + ', ' + msg('app-bpm', { n: Math.round(s.bpm) }), onclick: e => g.tempoMenu(e.currentTarget) },
+    !small && its && [h('span', { class: 'its' }, h('b', null, String(its.bpm)), h('small', null, msg('bar-bpm'))),
+      h('span', { class: 'its' }, metre.num + '/' + metre.den)],
+    !small && !its && h('button', { type: 'button', 'data-k': 'tempo-menu', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': msg('app-tempo') + ', ' + msg('app-bpm', { n: Math.round(s.bpm) }), onclick: e => g.tempoMenu(e.currentTarget) },
       h('b', null, String(Math.round(s.bpm * 10) / 10)), h('small', null, msg('bar-bpm'))),
-    !small && h('button', { type: 'button', 'data-k': 'metre-menu', 'aria-haspopup': 'menu', title: msg('meter-title'), 'aria-label': msg('meter-title'), onclick: e => g.meterMenu(e.currentTarget) }, (metre.num || 4) + '/' + (metre.den || 4)),
-    wide > 1090 && h('button', { type: 'button', 'data-k': 'key-menu', 'aria-haspopup': 'menu', title: msg('app-key-and-scale'), 'aria-label': msg('app-key-and-scale'), onclick: e => g.keyMenu(e.currentTarget) },
+    !small && !its && h('button', { type: 'button', 'data-k': 'metre-menu', 'aria-haspopup': 'menu', title: msg('meter-title'), 'aria-label': msg('meter-title'), onclick: e => g.meterMenu(e.currentTarget) }, (metre.num || 4) + '/' + (metre.den || 4)),
+    wide > 1090 && !its && h('button', { type: 'button', 'data-k': 'key-menu', 'aria-haspopup': 'menu', title: msg('app-key-and-scale'), 'aria-label': msg('app-key-and-scale'), onclick: e => g.keyMenu(e.currentTarget) },
       Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase()));
   const middle = h('div', { role: 'group', 'aria-label': msg('bar-playing') },
-    !small && button('start', msg('app-back-to-start'), () => g.goBar(0), icon('back')),
+    !small && button('start', msg('app-back-to-start'), () => g.goBar(0), icon('back'), idle),
     // (Stop has a place of its own, where it is before the song plays too. Pressed when it stands still, the song is back at its start)
-    !small && button('stop', msg('app-stop'), () => on ? g.play() : g.goBar(0), null, { html: STOP }),
+    !small && button('stop', msg('app-stop'), () => on ? g.play() : its || g.goBar(0), null, { html: STOP }),
     button('play', small && on ? msg('app-stop') : msg('app-play'), g.play, null, { 'aria-pressed': String(on), html: small && on ? STOP : PLAY }),
-    button('record', rec ? msg('bar-stop-recording') : msg('playing-record'), g.record, h('i', { class: 'dot' }), { 'aria-pressed': String(rec) }),
-    button('loop', msg('bar-loop'), g.TR.toggleLoop, icon('loop'), { 'aria-pressed': String(looped) }),
-    !small && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro) }),
+    button('record', rec ? msg('bar-stop-recording') : msg('playing-record'), g.record, h('i', { class: 'dot' }), { 'aria-pressed': String(rec), ...idle }),
+    button('loop', msg('bar-loop'), g.TR.toggleLoop, icon('loop'), { 'aria-pressed': String(looped), ...idle }),
+    !small && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro), ...idle }),
     lcd);
   const right = h('div', null,
-    !small && [button('undo', msg('app-undo'), step('edit.undo'), icon('undo'), { 'aria-disabled': String(!Doc.canUndo()) }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { 'aria-disabled': String(!Doc.canRedo()) }),
+    !small && [button('undo', msg('app-undo'), its ? () => g.undo() : step('edit.undo'), icon('undo'), { 'aria-disabled': String(its ? !its.canUndo?.() : !Doc.canUndo()) }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { 'aria-disabled': String(!!its || !Doc.canRedo()), ...idle }),
       wide > 940 && h('span', { class: 'lr', title: msg('bar-level'), role: 'img', 'aria-label': msg('bar-level') }, ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m })))],
     P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], map ? 'map' : 'classic', page.go),
     W.S88Feedback.buttons());

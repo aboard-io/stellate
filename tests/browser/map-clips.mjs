@@ -16,7 +16,9 @@ for (const [way, args] of [['canvas', []], ['webgl', ['--use-angle=swiftshader',
       window.S88Doc.load(window.S88Schema.migrate(JSON.parse(j)));
       window.map = () => [...window.S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map;
     }, song);
-    await p.waitForTimeout(1500);
+    // (the map has arrived when the address says where it is, and each track of the song that was loaded is on it)
+    await p.waitForFunction(() => location.hash.startsWith('#map') && window.map().scene.shown.length
+      && window.S88.song.tracks.every((_, t) => window.map().scene.shown.some(q => q.id === `t${t}.notes`)), null, { timeout: 60000 });
     assert.equal(await p.evaluate(() => !!document.querySelector('.za-map canvas').getContext('2d')), way === 'canvas', way);
     let steps = 0;
     for (const notches of [0, 3, 2, 3, 'cut']) {
@@ -38,11 +40,18 @@ for (const [way, args] of [['canvas', []], ['webgl', ['--use-angle=swiftshader',
       await p.mouse.move(820, 330);
       if (notches !== 'cut') for (let i = 0; i < notches; ++i) { await p.mouse.wheel(0, -120); await p.waitForTimeout(40); }
       await p.waitForTimeout(1200);
-      // (at rest: a machine that draws without a graphics card takes its time)
-      for (let was = '', same = 0; same < 4;) {
-        const now = await p.evaluate(() => JSON.stringify(window.map().view));
-        same = now === was ? same + 1 : 0;
-        was = now;
+      // (at rest: the eye stands still, each lane in sight has its picture, and two pictures of the window one after another are
+      // the same. A machine that draws without a graphics card takes its time)
+      let shot = '';
+      for (let was = '', same = 0; same < 3;) {
+        const at = await p.evaluate(() => {
+          const { drawn, view, scene } = window.map();
+          const there = scene.shown.filter(q => /^t\d+\.notes$/.test(q.id)).every(q => drawn.some(o => o.id === q.id + ' drawing'));
+          return there ? JSON.stringify(view) : '';
+        });
+        shot = (await p.screenshot()).toString('base64');
+        same = at && at + shot === was ? same + 1 : 0;
+        was = at + shot;
         await p.waitForTimeout(150);
       }
       // (a point near the left foot and one near the right foot of each clip that is in the window)
@@ -67,7 +76,6 @@ for (const [way, args] of [['canvas', []], ['webgl', ['--use-angle=swiftshader',
         }
         return [out, hole];
       }, holes);
-      const shot = (await p.screenshot()).toString('base64');
       const pale = l => p.evaluate(async ([src, l]) => {
         const img = new Image();
         img.src = 'data:image/png;base64,' + src;

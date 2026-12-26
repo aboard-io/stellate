@@ -24,9 +24,9 @@ To open a rack and play it:
 6. Click a key of the keyboard under the rack.
    You hear the rack. **Hold** keeps a key down until you play another.
 
-To keep the rack in the song, click **Use** at the top right. A change to the rack keeps it too: a control turned, a cable moved, a module added. A key that you play does not.
+To keep the rack in the song, click **Use** at the top right. Any change to the song keeps it too: a control turned, a cable moved, a module added, notes recorded. A key that you only play does not.
 
-The cross at the top right goes back to the song. A rack that you kept has a track of its own there, with its notes in the tab **Notes**. **Undo** takes the track out, with all that you changed in the rack. A rack that you only looked at leaves the song as it was.
+The cross at the top right goes back to the song. A rack that you kept has a track of its own there, with its notes in the tab **Notes**. **Undo** takes back your changes one at a time, and the track goes with the first of them. A rack that you only looked at leaves the song as it was.
 
 ![A rack in its case: 1 the patch, 2 the track that it plays, 3 opens the modules, 4 sets the case, 5 the size of the picture, 6 an output, 7 an input, 8 the keyboard](img/racks-page.png)
 

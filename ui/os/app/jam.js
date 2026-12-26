@@ -117,8 +117,11 @@ function onMessage(msg) {
 }
 
 // Hook S88Doc once: broadcast every local song mutation as tiny JSON ops!
-Doc.listeners.push((why, ops) => {
-  if (!J.connected || applyingRemote || why === 'remote' || !ops || !ops.length) return;
+// What a room has only taken to open is nobody else's, until it is kept. Then all of it goes, once.
+Doc.listeners.push((why, applied, _, more) => {
+  if (!J.connected || applyingRemote || why === 'remote') return;
+  const ops = more?.others || applied || [];
+  if (!ops.length) return;
   J.seq++;
   J.opsSent += ops.length;
   sendRaw({ t: 'ops', seq: J.seq, ops });
@@ -217,7 +220,7 @@ function sendNote(track, n, v = 96, on = true) {
 /** Push full current song snapshot to all peers */
 function syncSong() {
   if (!J.connected) { Host.say('Join a Jam Room first'); return false; }
-  sendRaw({ t: 'snapshot', song: JSON.parse(JSON.stringify(M.song)) });
+  sendRaw({ t: 'snapshot', song: JSON.parse(JSON.stringify(Doc.own())) });
   pushLog('Sent song snapshot to ' + J.peers.size + ' peer(s)');
   Host.say('JAM: Sent full song to room ' + J.room);
   return true;

@@ -206,14 +206,14 @@ const routes = {harmony:'advanced-topics/voicings',drums:'make-beats/make-beats'
 async function course(el, g, id) {
   await need('learn-engine.js', 'kit/course.js'); const E = root.S88Course, c = E.COURSES[id]; if (!c) throw new Error(msg('learn-there-is-no-course-called', { id }));
   if (!['chords', 'form'].includes(id) && !L().state.courses[id]) { const r = await fetch('spl/courses/' + id + '.spl'); if (!r.ok) throw new Error(msg('learn-its-lessons-are-not-here')); L().state.courses[id] = L().parseCourseSpl(id, await r.text()); }
-  const n = c.phases().length, H = practice(g, id), past = new Map(), P = progress(); let lastMessage = '', helpKey = '', i = clamp(P.at[id] || 0, 0, n - 1), d = null, r = null, fresh = true, playing = '', board = null, score = false, gone = false; if (c.bar) c.bar = 0;
+  const n = c.phases().length, H = practice(g, id), past = new Map(), P = progress(); let lastMessage = '', helpKey = '', i = clamp(P.at[id] || 0, 0, n - 1), d = null, r = null, fresh = true, playing = '', board = null, score = false, gone = false, at = 0; if (c.bar) c.bar = 0;
   const bar = h('div', { class: 'rbar' }), ask = h('section', { class: 'rcard ask', 'data-scroll': 'ask' }), tools = h('div', { class: 'ltools' }), acts = h('div', { class: 'lacts' }), foot = h('div', { class: 'legend' }), sheet = h('div', { class: 'score' }), place = h('div', { class: 'board' }), said = h('p', { class: 'said', role: 'status' });
   el.append(bar, h('div', { class: 'fill lesson' }, ask, h('section', { class: 'rcard work', 'aria-label': msg('learn-your-work') }, acts, said, tools, place, foot, sheet)));
   const key = () => (c.key ? c.key(i) : id + ':' + i), stop = () => { L().stopLearnPlayback(); H.stop(); }, B = (label, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b' + (o.go ? ' go' : ''), 'data-k': k, disabled: o.off || null, 'aria-pressed': o.on == null ? null : String(o.on), onclick: go }, o.icon && sign(o.icon), label);
   const write = (x, revealed = false) => { const k = key(); if (revealed && P.shown[k]) return;
     if (revealed) P.beforeAnswer[k] = copy(d);
     if (!past.has(k)) past.set(k, []); past.get(k).push({ draft: copy(d), revealed: P.shown[k] }); P.shown[k] = revealed; if (past.get(k).length > 60) past.get(k).shift(); P.drafts[k] = x; keep(); if (playing) stop(); draw(); };
-  const play = which => { if (playing === which) return stop(); const s = c.sound(i, d, which); if (!s) return; if (g.playing()) g.play(); stop(); playing = which; L().scheduleSequence('lesson', s.play(H), { bpm: s.bpm, totalSteps: s.end, onTick: t => { if (!gone) board.tick(t >= s.end ? -1 : t); }, onStop: () => { playing = ''; if (!gone) { board.tick(-1); draw(); } } }); draw(); };
+  const play = which => { if (playing === which) return stop(); const s = c.sound(i, d, which); if (!s) return; if (g.playing()) g.play(); stop(); playing = which; L().scheduleSequence('lesson', s.play(H), { bpm: s.bpm, totalSteps: s.end, onTick: t => { at = t; if (!gone) board.tick(t >= s.end ? -1 : t); }, onStop: () => { playing = ''; at = 0; lent?.changed(); if (!gone) { board.tick(-1); draw(); } } }); draw(); };
   const hit = (s, p) => { const x = copy(d), t = c.tool, at = x.hits.findIndex(q => q.s === s && q.n === p), kind = q => (q.r >= 2 ? 'roll' : q.a ? 'accent' : q.v <= 50 ? 'ghost' : 'hit'), again = at >= 0 && kind(x.hits[at]) === t; if (at >= 0) x.hits.splice(at, 1); if (!again) { const q = { s, n: p, l: 1, v: t === 'accent' ? 120 : t === 'ghost' ? 36 : 96 }; if (t === 'accent') q.a = 1; if (t === 'roll') q.r = 3; x.hits.push(q); H.playDrum(p, q.v); } return x; };
   const press = (s, x) => { if (playing) { const was = playing; stop(); if (was === 'example') return; } write(id === 'drums' ? hit(s, x) : c.touch(i, copy(d), s, x, H)); };
   function make() { board = c.board === 'drums' ? drumBoard({ press, bar: () => c.bar, turn: b => { c.bar = b; draw(); }, hits: () => (playing === 'example' ? c.phases()[i].exHits : d.hits), mark: () => (!fresh && !playing && r.mark) || null })
@@ -254,9 +254,16 @@ async function course(el, g, id) {
       for (const [label, go, back] of (c.helps && !playing ? c.helps(i,d,r) : []))
         said.append(h('button', { type: 'button', class: 'pl-b', onclick: () => back ? write(back) : go(H) }, label === 'Hear a better note' && !issue ? msg('learn-hear-a-suggestion') : label));
     }
-    foot.replaceChildren(...(c.legend || []).map(([t, w]) => h('span', null, h('i', { class: 'k-' + t }), w.replace(/^Cantus$/, 'Given')))); board.draw(c.view ? c.view(i, d, playing === 'example') : null); sheet.hidden = !score || fresh; if (score && !fresh) L().renderAbcInto(sheet, c.score(i, d), sheet.clientWidth || 560); }
+    foot.replaceChildren(...(c.legend || []).map(([t, w]) => h('span', null, h('i', { class: 'k-' + t }), w.replace(/^Cantus$/, 'Given')))); board.draw(c.view ? c.view(i, d, playing === 'example') : null); sheet.hidden = !score || fresh; if (score && !fresh) L().renderAbcInto(sheet, c.score(i, d), sheet.clientWidth || 560); lent?.changed(); }
+  // (the bar over everything plays what this lesson is about: what was written, or the example until something is)
+  const own = () => c.sound(i, d, fresh ? 'example' : 'mine') || c.sound(i, d, 'example');
+  const lent = g.lendBar?.({
+    get bpm() { return Math.round(own()?.bpm || 100); }, metre: { num: 4, den: 4 },
+    playing: () => !!playing, play: () => play(playing || (fresh ? 'example' : 'mine')), steps: () => at,
+    canUndo: () => !!past.get(key())?.length, undo: () => acts.querySelector('[data-k=lundo]')?.click(),
+  });
   open(i); steppable(n, () => i, open); const ro = new ResizeObserver(() => { if (!gone && c.view) board.draw(c.view(i, d, playing === 'example')); }); ro.observe(place);
-  return { paint: () => { if (!root.S88Plain.dragging) draw(); }, close: () => { gone = true; ro.disconnect(); stop(); H.close(); } };
+  return { paint: () => { if (!root.S88Plain.dragging) draw(); }, close: () => { gone = true; lent?.end(); ro.disconnect(); stop(); H.close(); } };
 }
 
 /** a lesson with steps says which one is open, for its address (ui/rooms.js) @param {number} n @param {() => number} now @param {(k: number) => void} open */
