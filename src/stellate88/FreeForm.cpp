@@ -206,12 +206,12 @@ double FreeFormEngine::secondsToBeats(const Song& s, double sec, double outside)
         double rem = sec;
         double beats = 0.0;
         for (size_t i = 0; i < s.tempo.size(); ++i) {
-            const double curBpm = std::clamp(s.tempo[i].second, 20.0, 300.0);
+            const double curBpm = bpmIn(s.tempo[i].second);
             const double barStart = double(s.tempo[i].first) * 4.0;
             if (i == 0 && barStart > beats) {
                 const double leadBeats = barStart - beats;
-                const double leadSec = leadBeats * 60.0 / std::clamp(s.bpm, 20.0, 300.0);
-                if (rem <= leadSec) return beats + rem * std::clamp(s.bpm, 20.0, 300.0) / 60.0;
+                const double leadSec = leadBeats * 60.0 / bpmIn(s.bpm);
+                if (rem <= leadSec) return beats + rem * bpmIn(s.bpm) / 60.0;
                 rem -= leadSec;
                 beats = barStart;
             }
@@ -227,7 +227,7 @@ double FreeFormEngine::secondsToBeats(const Song& s, double sec, double outside)
             }
         }
     }
-    return sec * std::clamp(s.bpm, 20.0, 300.0) / 60.0;
+    return sec * bpmIn(s.bpm) / 60.0;
 }
 
 double FreeFormEngine::beatsToSeconds(const Song& s, double beats, double outside) {
@@ -241,11 +241,11 @@ double FreeFormEngine::beatsToSeconds(const Song& s, double beats, double outsid
         double curBeat = 0.0;
         double sec = 0.0;
         for (size_t i = 0; i < s.tempo.size(); ++i) {
-            const double curBpm = std::clamp(s.tempo[i].second, 20.0, 300.0);
+            const double curBpm = bpmIn(s.tempo[i].second);
             const double barStart = double(s.tempo[i].first) * 4.0;
             if (i == 0 && barStart > curBeat) {
                 const double step = std::min(rem, barStart - curBeat);
-                sec += step * 60.0 / std::clamp(s.bpm, 20.0, 300.0);
+                sec += step * 60.0 / bpmIn(s.bpm);
                 rem -= step;
                 curBeat += step;
                 if (rem <= 1e-12) return sec;
@@ -262,7 +262,7 @@ double FreeFormEngine::beatsToSeconds(const Song& s, double beats, double outsid
             }
         }
     }
-    return beats * 60.0 / std::clamp(s.bpm, 20.0, 300.0);
+    return beats * 60.0 / bpmIn(s.bpm);
 }
 
 std::string FreeFormEngine::formatSmpte(double sec, double fps) {
@@ -457,7 +457,7 @@ void FreeFormEngine::renderAudioTrack(const Song& s, const Track& tr, float* L, 
     if (span <= 0.0) return;
 
     const double dtPerSample = span / double(frames);
-    const double refSecPerBeat = 60.0 / std::clamp(s.bpm, 20.0, 300.0);
+    const double refSecPerBeat = 60.0 / bpmIn(s.bpm);
 
     for (const FreeClip& clip : tr.freeClips) {
         if (clip.mute || clip.dur <= 0.0 || !clip.take || clip.take->n <= 0) continue;

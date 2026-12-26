@@ -39,7 +39,7 @@ int notice::late(int lead, double sr) {
 int notice::lead(float early, double bpm, double sr) {
     double beats = std::clamp(double(early), 1.0, 64.0) / 16;
     for (;; beats /= 2) {
-        const int half = Tools::smooth(std::max(64, 4 * int(std::lround(beats * 60 / std::max(10.0, bpm) * sr / 4))));
+        const int half = Tools::smooth(std::max(64, 4 * int(std::lround(beats * 60 / std::max(BPM_MIN, bpm) * sr / 4))));
         if (late(half, sr) <= RING - 4096) return half;
     }
 }
