@@ -16,7 +16,7 @@ To move single notes with the mouse, use [the note editor](notes.md). To work on
 
 To read a song on staves:
 
-1. Open the [Score room](#room:score/in), or press **Score** in the tab **Notes** under **More**.
+1. Open the [Score room](#room:score/in), or press **Score** in the tab **Clip** under **More**.
    The room shows the chosen track on a staff.
 2. Click the names of other tracks at the top.
    Each one adds its staff, and a second click takes it away.
@@ -72,7 +72,7 @@ To write a part in ABC:
 
 **As it was** puts back the text of the notes that are there. **Undo** in the bar brings the old notes back. The pattern gets a length of whole bars.
 
-> **Warning:** The new notes replace the pattern in every part that uses it. To keep the pattern in the other parts, press **Make this one different** on the tab **Notes** first.
+> **Warning:** The new notes replace the pattern in every part that uses it. To keep the pattern in the other parts, press **Make this one different** on the tab **Clip** first.
 
 ## Saving a score
 

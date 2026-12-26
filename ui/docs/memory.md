@@ -40,7 +40,7 @@ A new song has no limits of its own. The box **Limits on the song** holds the so
 To give a song a set of limits:
 
 1. Click the name of a track.
-2. Click the tab **Sound**.
+2. Click the tab **Devices**.
 3. Move to the right end of the tab, to the box **Limits on the song**.
 4. Choose a machine in the list, for example **32 operators**.
    The song now plays inside its limits.
@@ -63,7 +63,7 @@ To make room, change one thing at a time in this order, and listen after each:
 
 A song without limits of its own has 256 places for notes. **Voices** in the box **Limits on the song** sets a smaller number, from 8 to 256.
 
-A single track can have a limit too. **Voices** under **More** in the box **Playing** of the tab **Sound** sets how many notes that track plays at once. At 0 the engine decides. At 1 the track plays one note at a time.
+A single track can have a limit too. **Voices** under **More** in the box **Playing** of the tab **Devices** sets how many notes that track plays at once. At 0 the engine decides. At 1 the track plays one note at a time.
 
 ## When the sound clicks
 

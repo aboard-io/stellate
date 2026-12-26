@@ -45,7 +45,7 @@ end
 design.use
 ```
 
-Listen for the second, fourth, sixth and eighth notes. In the tab **Notes** the eight notes stand where they were written.
+Listen for the second, fourth, sixth and eighth notes. In the tab **Clip** the eight notes stand where they were written.
 
 ## Knobs
 

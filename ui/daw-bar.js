@@ -27,6 +27,8 @@ function draw() {
   const small = wide < 821, map = view === 'map', step = id => () => { if (C.when(id)) C.exec(id); };
   const left = h('div', null,
     !small && !map && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
+    // (the Map has no browser: the song's name stands where it does in Song)
+    !small && map && h('span', { class: 'noside' }),
     h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) },
       small ? icon('rows', 20) : [h('span', null, g.nice(s.name)), icon('down', 15)]),
     !small && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }),

@@ -26,15 +26,16 @@ const MAP = {
  * parts of a hundred of the window, a row of tracks (each) is as high as a thumb however many there are, and the names of the
  * bands stand over what is in them (head), which has the whole width. Upright, the names and the bars take more of it, and a
  * stage is as wide as its name */
-MAP.tall = { across: { names: 16, song: 23, sound: 11, effects: 11.2, mix: 6.6, shared: 20, master: 12.2 },
+MAP.tall = { across: { names: 18.6, song: 21, sound: 11.2, effects: 11.2, mix: 6.6, shared: 20, master: 11.4 },
   down: { studios: 44, library: 27, manual: 32 }, grid: { studios: 4, library: 4, manual: 4 }, lane: 3.4, each: 6.6, head: 4 };
 /** on its side, the names of the bands are at their left as in a wide window */
 MAP.low = { across: MAP.wide.across, down: { studios: 66, library: 26, manual: 40 }, grid: { studios: 5, library: 8, manual: 6 },
-  lane: 7, each: 13 };
+  lane: 5.6, each: 13 };
 /** which plan a window has, by its size in px */
 const shapeOf = box => box.w < box.h ? MAP.tall : box.h < 480 ? MAP.low : MAP.wide;
-/** the lanes over the tracks, on the same bars: the parts of the song, its chords, what is done to all of it, and its film */
-const LANES = ['song', 'chords', 'moves', 'video'];
+/** the lanes over the tracks, on the same bars, in the order of the Song view (ui/daw-rows.js): the parts of the song, its chords, how
+ * each part goes over into the next, the feel, the tempo, and the film. All are always there, so that nothing under them moves */
+const LANES = ['song', 'chords', 'trans', 'feel', 'tempo', 'video'];
 
 /** The things of a band in a grid, in their order, for N of them: ACROSS side by side, or as many as make each about three wide
  * for two high. [x, y, w, h] */

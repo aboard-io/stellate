@@ -86,6 +86,8 @@ function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, o
 }
 /** the tracks whose automation is shown under them. One that has none is asked what is to move */
 const shown = U.lanes ||= new Set();
+/** what moves in a track, by its lines and its waves: its head says so while they are folded away */
+const moving = t => g.moves.lanes(t).map(q => q.name).join(', ');
 function lanesOf(el, t) {
   const has = g.X.under(t, 100).length > 0;
   if (shown.has(t)) shown.delete(t); else shown.add(t);
@@ -128,7 +130,7 @@ function head(t, small) {
   const badge = tr.freeze ? h('em', { class: 'ff-badge' }, W.S88Performance.frozen(tr)) : tr.free && W.S88DawFreeForm ? h('em', { class: 'ff-badge' }, W.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
   return headOf({ at: { 'data-t': t }, id: 'tr' + t, c: color(t), sign: sound.id, title: sound.name, number: t + 1, name, badge, small,
     said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => choose(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
-    moves: key('lanes', `tr${t}.lanes`, icon('curve', 16), msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
+    moves: key('lanes' + (moving(t) ? ' has' : ''), `tr${t}.lanes`, icon('curve', 16), moving(t) ? msg('track-automation-moving', { name, what: moving(t) }) : msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
     keys: [mute(t, name, tr), solo(t, name, tr), !small && armed(t, name, tr)],
     vol: volume('lv' + t, name, [...T, 'level'], tr.level, color(t)), pan: place('pn' + t, name, [...T, 'pan'], tr.pan) });
 }
@@ -392,7 +394,14 @@ function arrange(box) {
     quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12),
     !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit'))));
   const right = h('div', { class: 'lane', style: { width: wide + AFTER + 'px' } }, ruler(wide, ppb, began, box));
-  const put = x => { x.head.style.height = x.h + 'px'; left.append(x.head); right.append(x.row); };
+  const put = x => {
+    x.head.style.height = x.h + 'px';
+    left.append(x.head);
+    right.append(x.row);
+    // (the right button on a lane's name opens what its three dots open, or else the list of the lanes)
+    const own = x.head.querySelector('.pl-b:last-child');
+    if (x.head.matches('.rh')) W.S88Hold.rests(x.head, () => (own ? own.click() : g.X.menu(x.head)));
+  };
   g.X.top(wide, ppb).forEach(put);
   // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
   const pictures = [], papers = [], seen = { from: 0, to: 0 }, room = box.clientWidth;
