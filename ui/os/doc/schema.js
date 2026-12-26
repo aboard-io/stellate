@@ -183,7 +183,7 @@ function build(M) {
   S.SUB_WHEN = ['PLAYS', 'RESTS']; S.SUB_THEN = ['PLAY', 'STOP']; S.SUB_HOW = ['RANDOM', 'IN TURN', 'SHUFFLE'];
   S.subLine = obj({ from: int(1, 1024, 1), when: oneOf(S.SUB_WHEN, 'PLAYS'), then: oneOf(S.SUB_THEN, 'PLAY') }, { req: ['from'] });
   S.note = obj({ id: int(0, 1024, 0), lines: arr(S.subLine, 0, 48), group: int(0, 8, 0), place: int(0, 255, 0), s: int(0, 255, 0), n: int(0, 127, 60), l: num(0.01, 256, 1), v: int(1, 127, 100), p: int(0, 100, 100), c: int(0, 5, 0), r: int(1, 8, 1), o: num(-100, 100, 0), g: bit(0), a: bit(0),
-    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), f: num(0, 60, 0), j: int(0, 15, 0), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3; j: how a bow or a breath joins it, docs/SCORE-PLAYER.md)
+    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), f: num(0, 60, 0), j: int(0, 15, 0), ink: bit(0), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3; j: how a bow or a breath joins it, docs/SCORE-PLAYER.md; ink: it came from the track's sheet, chalk.js)
   // version 3 (section 11): a pattern carries its mangles and its lanes. A lane's dst names what it moves: a perform
   // parameter or a synth target by its name in LANE.DSTS ('CUTOFF', 'SEND A' ...), 'VELOCITY', or a mangle's parameter
   // as 'MANGLE <index in pattern.mangles> <parameter id>' ('MANGLE 0 hits').
@@ -221,7 +221,13 @@ function build(M) {
   // an alternate tuning (2b.4): a Scala scale laid on the keys (Model.h's tuningTable); null or missing: equal temperament
   S.tuning = obj({ name: str(24, 'EQUAL'), scale: arr(num(0, 100000, 1200), 0, 256), map: arr(int(-1, 255, -1), 0, 256), size: int(0, 256, 0), octave: int(0, 256, 0),
     first: int(0, 127, 0), last: int(0, 127, 127), root: int(0, 127, 60), keyed: bit(0), ref: int(-1, 127, -1), hz: num(0, 20000, 0) });
+  // the lock (lock.js) that a pitch is drawn to, on the sheet and in the note editor; and what is drawn on the track's own sheet
+  // (chalk.js). The engine is sent neither
+  S.lock = obj({ to: str(80, 'key'), pull: num(0, 100, 100), grid: num(0.25, 16, 1), time: num(0, 100, 0), name: str(60, ''), steps: arr(num(0, 12800, 0), 0, 128), period: num(1, 12800, 1200), names: arr(str(16, ''), 0, 128),
+    up: arr(int(-64, 128, 1), 0, 64), down: arr(int(-64, 128, 1), 0, 64) });
+  S.chalk = obj({ how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(obj({ k: int(0, 3, 0), m: arr(int(0, 1 << 20, 0), 3, 1200), q: num(0, 100, 0) }, { req: ['k', 'm'] }), 0, 1200), put: arr(int(0, 65536, 0), 0, 512), sum: int(0, 0x7FFFFFFF, 0) });
   S.track = obj({
+    lock: nul(S.lock), chalk: nul(S.chalk),
     freeze: obj({ media: int(1, 0x7FFFFFFF, 1), stale: bit(0) }, { req: ['media'] }),
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
     level: num(0, 100, 80), pan: num(-100, 100, 0), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 3, maxFx), mute: bit(0), solo: bit(0), padMute: int(0, 0xFFFF, 0), padSolo: int(0, 0xFFFF, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),

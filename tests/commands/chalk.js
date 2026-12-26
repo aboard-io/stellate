@@ -1,0 +1,185 @@
+'use strict';
+// The sheet of the Handwriting room: marks to notes, the locks they are drawn to, straightening, copies, and the grid.
+module.exports = (H, assert) => {
+  const { S88C: C, S88Doc: doc, S88App: A, S88: M, S88Chalk: K, S88Lock: L, S88Cells: Cells, S88Ops: O, S88Edits: E } = window;
+  const text = () => JSON.stringify(M.song), near = (a, b, by, why) => assert(Math.abs(a - b) <= by, (why || '') + ' ' + a + ' is not ' + b);
+  /** a song in C major with a C chord for a bar and an F chord for a bar, and a chalk on its last track */
+  async function sheet(kind = 'melody', set = {}) {
+    H.reset?.(); await A.chalk.ready(); await A.worldReady();
+    const s = M.song, prog = { ...s.progs[0], chords: [{ root: 'C', q: 'MAJ', beats: 4 }, { root: 'F', q: 'MAJ', beats: 4 }] }; delete prog.home;
+    doc.dispatch([O.set(['key'], 0), O.set(['scale'], 'MAJOR'), O.set(['bpm'], 120), O.set(['progs'], [prog]), O.set(['scenes'], s.scenes.map(x => ({ ...x, prog: prog.id })))], { label: 'A plain song' });
+    assert.notEqual(C.exec('chalk.new', { kind }), false);
+    const t = M.song.tracks.length - 1;
+    C.exec('track.lock', { t, to: 'key', pull: 100, time: 0, ...set });
+    return t;
+  }
+  const draw = (t, ...strokes) => assert.notEqual(C.exec('chalk.draw', { t, strokes }), false);
+  const heard = t => K.notes(M.song, t);
+  /** a straight line, as a hand draws it */
+  const slope = (x0, y0, x1, y1, p = 90, k = 0) => K.stroke(k, Array.from({ length: 40 }, (_, i) => [x0 + (x1 - x0) * i / 39, y0 + (y1 - y0) * i / 39, p]));
+  const written = t => Cells.clips(M.song, t).flatMap(c => Cells.notes(M.song, t, c)).map(h => ({ at: h.at + (h.note.o || 0) / 100, ...h.note }));
+
+  return {
+    async 'chalk: on a chalk that slides one line is one note, and on keys it is a note for each line'() {
+      const t = await sheet('melody');
+      draw(t, slope(0, 6000, 16, 7200));
+      let l = heard(t);
+      assert.equal(l.length, 1);
+      near(l[0].c, 6000, 1); near(l[0].bend.at(-1)[1], 7200, 30, 'the bend ends where the hand did');
+      assert(l[0].bend.every((q, i) => !i || q[1] >= l[0].bend[i - 1][1] - 5), 'a glide goes on up, however strong the lock');
+      C.exec('chalk.set', { t, how: 'keys' });
+      l = heard(t);
+      assert.deepEqual(l.map(z => z.c), [6000, 6200, 6400, 6500, 6700, 6900, 7100, 7200]);
+      l.slice(1).forEach((z, i) => near(l[i].at + l[i].len, z.at, .01, 'each lasts until the next'));
+    },
+    async 'chalk: a tremble on one line is vibrato on a violin, and no new note on keys'() {
+      const t = await sheet('melody'), wave = K.stroke(0, Array.from({ length: 200 }, (_, i) => [i * .08, 6420 + 35 * Math.sin(i * .5), 80]));
+      draw(t, wave);
+      const [z] = heard(t), late = z.bend.filter(q => q[0] > 2 && q[0] < 14).map(q => q[1]);
+      assert(Math.max(...late) - Math.min(...late) > 45, 'the tremble is left');
+      near(late.reduce((a, b) => a + b, 0) / late.length, 6400, 12, 'its middle is on the line');
+      C.exec('chalk.set', { t, how: 'keys' });
+      assert.equal(heard(t).length, 1);
+    },
+    async 'chalk: a dot, a dotted line, a shade and a scribble are different music'() {
+      const t = await sheet('melody', { to: 'chord' });
+      draw(t, K.stroke(0, [[4, 6440, 100]]));
+      assert.deepEqual(heard(t).map(z => [z.at, z.c, z.v]), [[4, 6400, 100]]);
+      draw(t, slope(32, 6400, 36, 6400, 80, 1));
+      assert.deepEqual(heard(t).slice(1).map(z => z.at), [32, 33, 34, 35, 36]);
+      C.exec('chalk.remove', { t });
+      draw(t, K.stroke(2, Array.from({ length: 30 }, (_, i) => [i * .5, 6400, 30 + 3 * i])));
+      const chord = heard(t);
+      assert.deepEqual(chord.map(z => z.c).sort(), [6000, 6400, 6700]);
+      assert(chord.every(z => z.gain && z.gain.at(-1)[1] > z.gain[0][1] * 2), 'it swells with the hand');
+      C.exec('chalk.remove', { t });
+      draw(t, K.stroke(3, Array.from({ length: 49 }, (_, i) => [i / 6, 6350 + 220 * Math.abs((i / 6) % 2 - 1) * 2, 90])));
+      const roll = heard(t);
+      assert.equal(roll.length, 9, 'a note at each turn of the hand');
+      assert.equal(new Set(roll.map(z => z.c)).size, 2);
+    },
+    async 'chalk: on drums a tick is a hit, a long line a row of them, a zigzag a roll on one pad'() {
+      const t = await sheet('drums', { to: 'semi', time: 100 });
+      draw(t, K.stroke(0, [[3.9, 130, 60], [4.1, 160, 60]]), K.stroke(0, [[8.1, 130, 120]]));
+      assert.deepEqual(heard(t).map(z => [z.at, z.pad, z.v]), [[4, 1, 60], [8, 1, 120]]);
+      draw(t, slope(16, 250, 20, 250));
+      assert.deepEqual(heard(t).slice(2).map(z => [z.at, z.pad]), [16, 17, 18, 19, 20].map(x => [x, 2]));
+      C.exec('chalk.remove', { t });
+      draw(t, K.stroke(0, Array.from({ length: 33 }, (_, i) => [24 + i / 8, 120 + 70 * (i % 4 < 2 ? i % 2 : 1 - i % 2) + (i % 2) * 10, 90])));
+      const roll = heard(t);
+      assert(roll.length > 6 && roll.every(z => z.pad === roll[0].pad), JSON.stringify(roll));
+      const gaps = roll.slice(1).map((z, i) => z.at - roll[i].at);
+      assert(Math.max(...gaps) - Math.min(...gaps) < .01, 'quantised, it is even');
+    },
+    async 'lock: one line held over a change of chord goes to the next chord’s nearest note'() {
+      const t = await sheet('melody', { to: 'chord' });
+      draw(t, slope(2, 6400, 30, 6400));
+      const [z] = heard(t), at = x => z.bend.findLast(q => q[0] <= x - z.at)[1];
+      near(at(12), 6400, 2, 'E over C'); near(at(28), 6500, 2, 'F over F');
+      C.exec('chalk.set', { t, how: 'keys' });
+      assert.deepEqual(heard(t).map(q => [Math.round(q.at), q.c]), [[2, 6400], [16, 6500]]);
+      C.exec('chalk.remove', { t }); draw(t, slope(2, 6000, 30, 6000));
+      assert.equal(heard(t).length, 1, 'C is in both, so it is held');
+    },
+    async 'lock: pure ratios and a pelog are at their own cents, in the ear and in the grid'() {
+      const t = await sheet('melody', { to: 'tuning/europe/just' });
+      draw(t, slope(0, 6410, 12, 6410), slope(16, 6690, 28, 6690));
+      assert.deepEqual(heard(t).map(z => Math.round(z.bend.at(-1)[1] * 10) / 10), [6386.3, 6702]);
+      C.exec('track.lock', { t, to: 'scale/java/pelog-nem' });
+      const seen = heard(t).map(z => Math.round(z.bend.at(-1)[1]));
+      assert(seen.every(c => [0, 120, 270, 670, 785, 1200].some(x => Math.abs(c - 6000 - x) < 2)), seen.join());
+      assert.notEqual(C.exec('chalk.save', { t }), false);
+      const l = written(t); assert.equal(l.length, 2);
+      l.forEach((q, i) => near(q.n * 100 + q.x.b.at(-1) * 100, seen[i], 2, 'the grid has the same pitch'));
+      const kept = M.song.tracks[t].lock; assert.equal(kept.steps.length, 5, 'the song needs no shelf');
+    },
+    async 'lock: half the pull is half the way, and free is where the hand was'() {
+      const t = await sheet('melody', { pull: 50 });
+      draw(t, slope(0, 6440, 12, 6440));
+      near(heard(t)[0].bend.at(-1)[1], 6420, 2);
+      C.exec('track.lock', { t, to: 'free' });
+      near(heard(t)[0].bend.at(-1)[1], 6440, 1);
+      assert.equal(M.song.tracks[t].snap, 0);
+    },
+    async 'lock: a scale that goes up one way and down another has the right lines each way'() {
+      const t = await sheet('keys', { to: 'scale/north-india/bhimpalasi' });
+      draw(t, slope(0, 6000, 16, 7200));
+      const up = heard(t).map(z => z.c); C.exec('chalk.remove', { t }); draw(t, slope(0, 7200, 16, 6000));
+      const down = heard(t).map(z => z.c);
+      assert(!up.includes(6200) && down.includes(6200), up + ' / ' + down);
+    },
+    async 'chalk: straighten eases to the lines and the grid, keeps loudness, and is one Undo'() {
+      const t = await sheet('melody', { pull: 0 });
+      draw(t, slope(.4, 6430, 11.7, 6430, 77));
+      const was = text(), [a] = heard(t);
+      near(a.at, .4, .05);
+      for (const value of [20, 60, 100]) C.exec('chalk.straighten', { t, value }, { merge: 'one drag' });
+      const [b] = heard(t);
+      assert.equal(b.at, 0); near(b.at + b.len, 12, .01); near(b.bend.at(-1)[1], 6400, 2); assert.equal(b.v, a.v);
+      doc.undo();
+      assert.equal(text(), was);
+      C.exec('chalk.straighten', { t, value: 100 }); C.exec('chalk.straighten', { t, value: 0 });
+      assert.deepEqual(heard(t), [a], 'the hand is kept, so it can go back');
+    },
+    async 'chalk: a copy lands on the lines of the place it comes to'() {
+      const t = await sheet('keys', { to: 'chord' });
+      draw(t, K.stroke(1, [[0, 6000, 90]]), K.stroke(1, [[4, 6400, 90]]), K.stroke(1, [[8, 6700, 90]]));
+      C.exec('chalk.change', { t, by: 16, copy: true });
+      assert.deepEqual(heard(t).map(z => z.c), [6000, 6400, 6700, 6000, 6500, 6500]);
+      C.exec('chalk.change', { t, list: [3, 4, 5], flip: true });
+      assert.deepEqual(heard(t).slice(3).map(z => z.c), [6500, 6500, 6000]);
+      C.exec('chalk.change', { t, list: [0, 1, 2], wide: 2 });
+      assert.deepEqual(heard(t).map(z => z.at).slice(0, 2), [0, 8]);
+    },
+    async 'chalk: the rubber takes out what is under it and leaves both ends'() {
+      const t = await sheet('melody');
+      draw(t, slope(0, 6400, 16, 6400));
+      C.exec('chalk.rub', { t, path: [[8, 6400]], wide: 1, high: 100 });
+      const l = heard(t);
+      assert.equal(l.length, 2);
+      near(l[0].at + l[0].len, 7, .3); near(l[1].at, 9, .3);
+      const was = text(); C.exec('chalk.rub', { t, path: [[8, 9000]], wide: 1, high: 100 }); assert.equal(text(), was);
+    },
+    async 'chalk: saved to the grid it is notes in clips, once, and the drawing stays'() {
+      const t = await sheet('melody', { to: 'chord' }), others = () => JSON.stringify(M.song.tracks.slice(0, t).map(tr => tr.patterns.map(p => p.notes)));
+      draw(t, slope(2, 6400, 30, 6400), K.stroke(0, [[40, 6000, 100]]));
+      const l = heard(t), rest = others(), bars = E.songBars(M.song), was = text();
+      assert(!K.saved(M.song, t));
+      assert.notEqual(C.exec('chalk.save', {}), false);
+      const w = written(t);
+      assert.equal(w.length, l.length);
+      w.forEach((q, i) => { near(q.at, l[i].at, .02); near(q.l, l[i].len, .02); near(q.n * 100, l[i].c, 60); assert.equal(q.ink, 1); });
+      assert(K.saved(M.song, t)); assert(!C.can('chalk.save', {})); assert.equal(others(), rest); assert.equal(E.songBars(M.song), bars);
+      assert.equal(K.of(M.song.tracks[t]).strokes.length, 2);
+      // a note a person adds in the grid is theirs, and is there after the drawing is changed and saved again
+      const [p, at] = [Cells.inPart(M.song, t, 0)[0].p, 6];
+      C.exec('song.edit', { ops: E.addNotes(M.song, t, p, [M.note({ s: at, n: 80 })]) });
+      C.exec('chalk.remove', { t, list: [1] }); C.exec('chalk.save', { t });
+      assert.deepEqual(written(t).map(q => q.n).sort(), [64, 80]);
+      while (text() !== was && doc.undo() !== false);
+      assert.equal(text(), was);
+    },
+    async 'chalk: what is played while the sheet is open is what would be saved, and it changes nothing'() {
+      const t = await sheet('chords');
+      draw(t, K.stroke(2, [[0, 6400, 40], [30, 6400, 110]]));
+      const was = text(), play = K.played(M.song);
+      assert.equal(text(), was);
+      C.exec('chalk.save', { t });
+      assert.deepEqual(play.tracks[t], M.song.tracks[t]);
+      assert(play.tracks[t].patch.mod.some(r => r.dst === 'VOICE VOLUME'), 'the sound hears the swell');
+      assert.equal(K.played(M.song), M.song, 'nothing more to do');
+    },
+    async 'chalk: a drawing beside notes that follow the chords sounds as it was drawn'() {
+      await sheet('melody'); const s = M.song, t = s.tracks.findIndex(tr => tr.mode === 0 && tr.follow === 'DEGREE');
+      C.exec('track.lock', { t, to: 'key', pull: 100, time: 0 }); C.exec('chalk.set', { t, how: 'keys' });
+      draw(t, K.stroke(0, [[20, 6700, 90]]));
+      const q = Cells.clips(K.played(M.song), t).flatMap(c => Cells.notes(K.played(M.song), t, c)).find(h => h.note.ink);
+      assert.equal(L.follow(M.song, M.song.tracks[t], 20, q.note.n), 67);
+    },
+    async 'chalk: what is wrong is refused with a reason'() {
+      const t = await sheet('melody');
+      for (const strokes of [[], [{ k: 9, m: [0, 0, 1] }], [{ k: 0, m: [0, 0] }], [{ k: 0, m: [0, 0, 0] }], [{ k: 0, m: [.5, 0, 9] }]]) { assert(!C.can('chalk.draw', { t, strokes })); assert(C.whyNot('chalk.draw', { t, strokes }).length > 8); }
+      assert(!C.can('chalk.new', { kind: 'trombones' })); assert(!C.can('track.lock', { t, to: 'nowhere' })); assert(!C.can('chalk.save', { t }));
+    },
+  };
+};

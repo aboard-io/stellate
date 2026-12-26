@@ -1,0 +1,147 @@
+// The lines a pitch is drawn to: none, every key, the song's scale, the chord of the moment, or any scale or tuning of the
+// theory shelf at its exact cents. One lock, a track's own, for the sheet of the Handwriting room and for the note editor.
+// Pitch is in cents here (6000 is C4) and time in sixteenths from the start of the song. Pure: no engine, no drawing.
+//   song.tracks[t].lock   { to, pull, grid, time, name, steps, period, names, up, down }
+//     to      'free' | 'semi' | 'key' | 'chord' | the id of a scale or tuning of the shelf, whose cents are kept with it (so
+//             a song needs no shelf to sound the same)
+//     pull    0..100: how strongly a pitch is drawn to the lines. grid, time: the same for when notes start
+// Defines window.S88Lock.
+(function (root) {
+'use strict';
+const Sung = root.S88Sung || require('./sung.js');
+const M = () => root.S88, mod = (x, n) => ((x % n) + n) % n, TOP = 12700;
+const GRIDS = [4, 2, 4 / 3, 1, 2 / 3, .5]; // sixteenths: 1/4, 1/8, 1/8 triplets, 1/16, 1/16 triplets, 1/32
+/** a track's lock, whole. A track from before there was one: the scale where SNAP TO SCALE is on */
+const of = tr => ({ to: tr?.snap === 0 ? 'free' : 'key', pull: 100, grid: 1, time: 0, ...tr?.lock });
+
+// ======================================================================= the chord of the moment
+/** the scale's own triad on the key, where a song has no chords */
+const tonic = s => { const l = M().SCALES[s.scale] || M().SCALES.MAJOR, at = i => l[i % l.length] + 12 * Math.floor(i / l.length); return { root: s.key || 0, bass: s.key || 0, tones: [0, at(2), at(4)], lift: 0 }; };
+const progOf = (s, sc) => (s.progs || []).find(p => p.id === sc?.prog) || (s.progs || [])[0];
+const seen = new WeakMap(); // (a list of parts never changes: another song has another)
+/** every stretch of the song with its chord: [{ from, to, chord, home }]. After the end the last part goes on */
+function chords(s) {
+  const key = [s.scenes, s.progs, s.key, s.scale], was = seen.get(s.sections);
+  if (was && was.key.every((x, i) => x === key[i])) return was.list;
+  const list = [], put = (from, to, chord, home, id) => { const q = list.at(-1); if (q && q.id === id && q.to === from) q.to = to; else if (to > from) list.push({ from, to, chord, home, id }); };
+  let start = 0;
+  const parts = s.sections.length ? s.sections : [{ scene: s.scenes[0]?.id, bars: 1 }];
+  parts.forEach((sec, k) => {
+    const last = k === parts.length - 1, long = sec.bars * (sec.repeat || 1) * 16, end = start + long + (last ? 4096 : 0);
+    const prog = progOf(s, s.scenes.find(x => x.id === sec.scene)), l = (prog?.chords || []).map(c => ({ c, beats: c.beats || 4, pcs: M().chordPcs(c, s.key || 0, s.scale) })).filter(q => q.pcs);
+    if (!l.length) { const q = tonic(s); put(start, end, q, q, JSON.stringify(q)); start += long; return; }
+    const home = prog.home && M().chordPcs(prog.home, s.key || 0, s.scale) || l[0].pcs;
+    for (let at = start, i = 0; at < end; i = (i + 1) % l.length) { const to = Math.min(end, at + l[i].beats * 4); put(at, to, l[i].pcs, home, JSON.stringify([l[i].pcs, home])); at = to; }
+    start += long;
+  });
+  seen.set(s.sections, { key, list });
+  return list;
+}
+const chordAt = (s, step) => { const l = chords(s); return l.find(q => step < q.to) || l.at(-1); };
+
+// ======================================================================= FOLLOW: what a written key sounds as (Mangles.cpp, followTrack)
+const near6 = x => { const v = mod(x, 12); return v > 5 ? v - 12 : v; };
+function shift(s, n, d) {
+  const l = M().SCALES[s.scale] || M().SCALES.MAJOR, rel = n - (s.key || 0), o = Math.floor(rel / 12), pc = rel - 12 * o, i = l.filter(x => x <= pc).length - 1;
+  const g = o * l.length + i + d, u = Math.floor(g / l.length);
+  return (s.key || 0) + 12 * u + l[g - u * l.length] + pc - l[i];
+}
+/** which step of the scale a chord stands on, -3 to 3; null: on none of them */
+function degree(s, ch) {
+  const l = M().SCALES[s.scale] || M().SCALES.MAJOR, i = l.indexOf(mod(ch.root - ch.lift - (s.key || 0), 12));
+  return i < 0 ? null : i > Math.floor(l.length / 2) ? i - l.length : i;
+}
+/** the key a note of a track sounds as at a step: a track that follows the chords moves with them */
+function follow(s, tr, step, n) {
+  const how = tr.mode === 3 ? 'OFF' : tr.follow || 'DEGREE';
+  if (how === 'OFF') return n;
+  const { chord: ch, home } = chordAt(s, step);
+  if (how === 'CHORD TONES') {
+    for (let d = 0; d < 7; ++d) for (const sign of [-1, 1]) if (ch.tones.some(x => mod(x, 12) === mod(n + sign * d - ch.root, 12))) return n + sign * d;
+    return n;
+  }
+  const lift = ch.lift - home.lift, a = degree(s, ch), b = degree(s, home);
+  if (how === 'DEGREE' && a != null && b != null) return shift(s, n, a - b) + lift;
+  return n + near6(ch.root - ch.lift - home.root + home.lift) + lift;
+}
+/** the pitch a key of a track has, in cents, in the song's tuning or its own; null: it plays nothing */
+const tuned = (s, tr, n) => { const p = Sung.keyPitch(tr?.tuning || s.tuning, s.key || 0, n); return p == null ? null : p * 100; };
+/** the key to write on a track for a pitch at a step, and how far the pitch is from it in cents: { n, off } */
+function write(s, tr, step, cents) {
+  const guess = Math.round(cents / 100), t = tr?.tuning || s.tuning;
+  let best = null;
+  const reach = t?.scale?.length ? 128 : 14;
+  for (let n = Math.max(0, guess - reach); n <= Math.min(127, guess + reach); ++n) {
+    const p = tuned(s, tr, follow(s, tr, step, n));
+    if (p == null) continue;
+    const off = cents - p, far = Math.abs(off) + Math.abs(n - guess) * .001;
+    if (!best || far < best.far) best = { n, off, far };
+  }
+  return best && { n: best.n, off: Math.round(best.off * 100) / 100 };
+}
+
+// ======================================================================= the lines
+const named = n => M().noteName(n);
+const kept = new Map(), keep = (id, make) => { let v = kept.get(id); if (!v) { if (kept.size > 80) kept.clear(); kept.set(id, v = make()); } return v; };
+/** the lines of the keys that KEEP lets through, as they are tuned */
+function ofKeys(s, tr, id, keepIt, main) {
+  const tune = tr?.tuning || s.tuning;
+  return keep(JSON.stringify([id, s.key, s.scale, tune || 0]), () => {
+    const l = [];
+    for (let n = 0; n < 128; ++n) if (keepIt(n)) { const c = tuned(s, tr, n); if (c != null && c >= 0 && c <= TOP) l.push({ c, name: named(n), main: main(n) }); }
+    return l.sort((a, b) => a.c - b.c);
+  });
+}
+/** the lines of a scale by its cents, from the song's key */
+function ofSteps(s, k) {
+  return keep(JSON.stringify([k.to, k.steps, k.period, s.key]), () => {
+    const l = [], period = k.period || 1200, start = 6000 + (s.key || 0) * 100, has = (way, d) => !way?.length || way.some(q => mod(q - 1, k.steps.length) === d);
+    for (let o = -Math.ceil(start / period) - 1; start + o * period <= TOP; ++o) k.steps.forEach((x, d) => {
+      const c = start + o * period + x;
+      if (c >= 0 && c <= TOP) l.push({ c, name: k.names?.[d] || String(d + 1), main: d === 0, ...!has(k.up, d) ? { up: false } : {}, ...!has(k.down, d) ? { down: false } : {} });
+    });
+    return l;
+  });
+}
+/** the lines a lock has, and where they change: [{ from, to, lines }] between two steps. Free has none */
+function spans(s, tr, k, from, to) {
+  const pc = n => mod(n - (s.key || 0), 12) === 0;
+  if (k.to === 'chord') return chords(s).filter(q => q.to > from && q.from < to).map(q => ({ from: Math.max(from, q.from), to: Math.min(to, q.to), id: q.id,
+    lines: ofKeys(s, tr, 'chord' + JSON.stringify(q.chord), n => q.chord.tones.some(x => mod(x + q.chord.root - n, 12) === 0) || mod(n - q.chord.bass, 12) === 0, n => mod(n - q.chord.root, 12) === 0) }));
+  const lines = k.to === 'free' ? [] : k.to === 'semi' ? ofKeys(s, tr, 'semi', () => true, pc) : k.steps?.length ? ofSteps(s, k) : ofKeys(s, tr, 'key', n => M().inScale(n, s), pc);
+  return [{ from, to, id: k.to, lines }];
+}
+const linesAt = (s, tr, k, step) => spans(s, tr, k, step, step + 1e-6)[0].lines;
+/** the last line at or below a pitch, -1 none */
+function below(lines, c) { let a = 0, b = lines.length; while (a < b) { const m = (a + b) >> 1; if (lines[m].c <= c) a = m + 1; else b = m; } return a - 1; }
+/** the nearest line to a pitch: its place in the list, -1 when there are none */
+function nearest(lines, c) { const i = below(lines, c); return i < 0 ? (lines.length ? 0 : -1) : i + 1 < lines.length && lines[i + 1].c - c < c - lines[i].c ? i + 1 : i; }
+const ways = new WeakMap();
+/** only the lines that a scale uses on the way up (dir 1), or down (-1) */
+function going(lines, dir) {
+  if (!dir || !lines.some(q => q.up === false || q.down === false)) return lines;
+  let w = ways.get(lines);
+  if (!w) ways.set(lines, w = { up: lines.filter(q => q.up !== false), down: lines.filter(q => q.down !== false) });
+  const l = dir > 0 ? w.up : w.down;
+  return l.length ? l : lines;
+}
+/** a pitch drawn to the lines by 0..100. It is a smooth staircase: between two lines it still goes from one to the other, only
+ * later and faster, so a glide stays one at any strength */
+function pull(lines, c, amount) {
+  const a = amount / 100;
+  if (!lines.length || a <= 0) return c;
+  const i = below(lines, c), lo = lines[i], hi = lines[i + 1];
+  if (!lo || !hi) return c + ((lo || hi).c - c) * a;
+  const gap = hi.c - lo.c, u = gap ? Math.max(0, Math.min(1, ((c - lo.c) / gap - .12) / .76)) : 0, x = u ** 9, y = (1 - u) ** 9;
+  return c + (lo.c + gap * x / (x + y) - c) * a;
+}
+/** a time drawn to the grid by 0..100 */
+const quantise = (at, grid, amount) => at + (Math.round(at / grid) * grid - at) * amount / 100;
+
+/** what a record of the shelf is, as a lock keeps it */
+const kept1 = x => ({ to: x.id, name: String(x.name).slice(0, 60), steps: x.steps.slice(0, 128), ...x.period && Math.abs(x.period - 1200) > .01 ? { period: x.period } : {},
+  ...(x.ratios || x.names)?.length ? { names: (x.id.startsWith('tuning/') && x.ratios || x.names || x.ratios).slice(0, 128).map(v => String(v).slice(0, 16)) } : {}, ...x.up ? { up: x.up } : {}, ...x.down ? { down: x.down } : {} });
+
+root.S88Lock = { GRIDS, of, chords, chordAt, follow, tuned, write, spans, linesAt, nearest, below, going, pull, quantise, keep: kept1 };
+if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Lock;
+})(typeof window !== 'undefined' ? window : globalThis);
