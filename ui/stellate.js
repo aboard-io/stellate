@@ -3831,13 +3831,14 @@ B.build = (song, o) => {
   const reach = g => m => { const [lo, hi] = B.castRange(g, m); return [lo, m === 3 && !B.HIGH.has(B.soundFor(g, m)) ? Math.min(hi, 84 - Math.max(0, lift?.by || 0)) : hi]; };
   turning.play(dialled(res.bars, reach(g)), dials);
   for (const m of want) E.calling(res.bars[m] || [], form.secs, SEATED4[m]);
-  // (which strokes are choked goes by the loudness as it is written, so before a hand shapes it)
+  // (which strokes are choked goes by the loudness as it is written, so before a hand shapes it; and a strummer whose strokes are
+  // told apart here has his variety: the hand adds none of its own)
   const chokes = !ch && !g.mutes?.[2] && res.bars[2] && chops(B.soundFor(g, 2), g.comping, K.BN) ? E.strummed(res.bars[2], K.BN) : null;
   // what each player's hand does with it, the tune first, so that the others hear it as it is played (generators/played.js)
   const Hands = generators().played, bpm = (o.bpm != null && Number.isFinite(Number(o.bpm))) ? clamp(Math.round(Number(o.bpm)), 48, 210) : B.bpmOf(g, seed), record = g.style || styleOfG(g), by = (/** @type {string} */ seat, /** @type {string} */ sound, /** @type {string} */ who = '') => Hands.hands(g.played, record, seat, sound, who, ['india', 'arab', 'persia', 'turkey', 'east-asia', 'southeast-asia', 'ancient'].includes(g.folder || ''));
   if (!ch) for (const m of [3, 2, 1, 0]) if (want.includes(m) && res.bars[m]) {
     const sound = B.soundFor(g, m).replace('PATCH:', ''), taken = (g.extras || []).some(x => ['answers', 'refrain'].includes(x.plays || '')) || !!g.turns || !!g.practice || (dials.answers || 0) > 20;
-    Hands.play(res.bars[m], handed88(g, K, form, H, { seat: SEATED4[m], m, sound, seed, bpm, range: reach(g)(m), tune: res.bars[3] || [], line: m === 3, poly: gx.flags.has('HARM'), fixed: keeps88(g, m), reply: m === 2 && !taken && !isPad(sound) && !DRIVEN(gx.amp) }), by(SEATED4[m], sound, g.who?.[m - 1]));
+    Hands.play(res.bars[m], handed88(g, K, form, H, { seat: SEATED4[m], m, sound, seed, bpm, range: reach(g)(m), tune: res.bars[3] || [], line: m === 3, poly: gx.flags.has('HARM'), fixed: keeps88(g, m) || (m === 2 && !!chokes?.size), reply: m === 2 && !taken && !isPad(sound) && !DRIVEN(gx.amp) }), by(SEATED4[m], sound, g.who?.[m - 1]));
   }
   if (ch) ch.lyrics = res.bars.map(rows => rows.flat().map(x => x.tok).filter(Boolean).join(' '));
   // (whose tune it is where the lead rests: the keys, in a solo of their own)
@@ -3945,7 +3946,7 @@ B.build = (song, o) => {
     const breaks = listens ? (way === 'arpeggio' ? { style: 'arpeggio' } : undefined) : pg.comping;
     const choked = m === 2 && !player.mute && chops(player.sound || B.soundFor(g, 2), breaks, K.BN) ? E.strummed(music.bars[2], K.BN) : null;
     if (m === 2 || m === 3 || (!m && (skin || !kept && !player.pattern)))
-      Hands.play(music.bars[m], handed88(g, K, form, H, { seat: seatName, m, sound: told, seed: sd, bpm, range: reach(pg)(m), tune: res.bars[3] || [], line: !!m && !chordal, fixed: kept && !skin || !!player.loop || way === 'stabs' && m === 3, reply: false, ...(skin ? { keep: true } : {}) }), manner);
+      Hands.play(music.bars[m], handed88(g, K, form, H, { seat: seatName, m, sound: told, seed: sd, bpm, range: reach(pg)(m), tune: res.bars[3] || [], line: !!m && !chordal, fixed: kept && !skin || !!player.loop || !!choked?.size || way === 'stabs' && m === 3, reply: false, ...(skin ? { keep: true } : {}) }), manner);
     if (player.loop) music.bars[m] = E.looped(music.bars[m], form.secs, Math.round(player.loop * beatOf(K)), K.BN);
     const tune = tunes && m ? E.handed(tunes, form.secs, player.name.toLowerCase(), B.castRange(pg, m)) : null; if (tune) tune.forEach((/** @type {BandNote[] | null} */ l, /** @type {number} */ b) => { if (l) music.bars[m][b] = l; });
     if (lift && m) applyLift(music.bars, lift, [m], () => B.castRange(pg, m));

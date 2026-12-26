@@ -184,6 +184,7 @@ A tune does it by the phrase. The second time, it ends on another note of the ch
 | Gagaku and yayue | The part is fixed, and handed down |
 | Chorales, fugues, motets, serial music, studies | Every note is the composer's. Only the loudness is the player's |
 | `written` lines, `loop`, refrains | The genre wrote them out |
+| A strummer with choked and brushed strokes: samba, choro, funk, disco | The strokes are told apart already. A second change on top would blur them |
 | Hip-hop and trap drums and bass | The loop is the instrument |
 
 A written pattern for a hand drum keeps every stroke, and may gain light ones between. A strumming hand keeps going: a stroke may be lighter, never missing. A section of players (strings, brass, reeds) reads its part, so it adds nothing but another inversion or a longer chord.
