@@ -2724,6 +2724,11 @@
     "sub": 1
    },
    {
+    "id": "fourth-hand",
+    "text": "Fourth Hand",
+    "sub": 1
+   },
+   {
     "id": "drum-machines",
     "text": "Drum machines",
     "sub": 1
@@ -6618,6 +6623,10 @@
    {
     "id": "drone-lab",
     "text": "drone_lab"
+   },
+   {
+    "id": "fourth-hand",
+    "text": "fourth_hand"
    },
    {
     "id": "related-topics",

@@ -1064,6 +1064,7 @@ This index lists every function, library function, command and block word of SPL
 - [four](lib-songs.md#four), The songs library
 - [fourfades](lib-euro-sound.md#fourfades), The euro-sound library
 - [fourpans](lib-matrix.md#fourpans), The matrix library
+- [fourth_hand](lib-classics.md#fourth-hand), The classics library
 - [fourth.bare](cmd-fourth.md#fourth-bare), Fourth Hand commands
 - [fourth.clear](cmd-fourth.md#fourth-clear), Fourth Hand commands
 - [fourth.keep](cmd-fourth.md#fourth-keep), Fourth Hand commands

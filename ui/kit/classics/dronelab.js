@@ -41,7 +41,31 @@ function live(box, track, face, hand) {
   };
   see.pause = () => rack.stop(); return see;
 }
-root.S88Classics.define('dronelab', { face: 'geo', w: W, h: H, ink: INK, controls: [], tick: live,
+/** what the machine has no place for, first: what the LFOs move, and what each feedback is and where it runs. And every other setting of the lab's */
+function more(el, track, face, hand) {
+  const range = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1)), end = t => (t[0] === 'v' ? msg('drone-lab-voice-number', { index: t.slice(1) }) : msg('rack-drone-feedback-n', { n: t.slice(1) })), NODES = D().NODES.map(t => [t, end(t)]);
+  /** the lab's settings in groups, by the start of their names */
+  const parts = s => { const keys = root.S88LabStore.get(NAME).keys(s), is = r => keys.filter(k => r.test(k)); return [
+    { id: 'note', title: msg('rack-drone-note'), keys: is(/^(root|oct|glide|weight|travel\.time|drive|space|level|feed|spread)$/) }, ...range(4, n => ({ id: 'v' + n, title: end('v' + n), keys: is(new RegExp('^v' + n + '\\.')) })),
+    { id: 'feed', title: msg('drone-lab-feedback-circle'), keys: is(/^f\d\./) }, ...range(12, n => ({ id: 'lfo' + n, title: msg('drone-lab-lfo-number', { index: n }), keys: is(new RegExp('^lfo' + n + '\\.')) })),
+    { id: 'delay', title: msg('rack-drone-delay'), keys: is(/^delay\./) }, { id: 'pulse', title: msg('rack-drone-pulse'), keys: is(/^pulse\./) }, { id: 'place', title: msg('rack-drone-place'), keys: is(/^(orbit|arrange)/) }, { id: 'bank', title: msg('rack-drone-bank'), keys: is(/^bank\./) },
+    ...s.inserts.map(x => ({ id: 'i' + x.id, title: nice(x.type), keys: is(new RegExp('^i' + x.id + '\\.')) })), { id: 'wires', title: msg('rack-drone-tubes'), keys: is(/:/) }].filter(g => g.keys.length); };
+  const nice = t => (root.S88MusicLabels ? root.S88MusicLabels.sentence(t) : t), name = (s, k) => { const c = D().control(s, k), t = c ? nice(c.name) : k; return /^bank/.test(k) ? msg('rack-drone-bank') + ' ' + t : t; }, goes = k => !/^weight$|\.holes$|^travel\./.test(k);
+  let lfo = '1', to = 'v1.x', from = 'v1', into = 'f1';
+  /** what an LFO can move, under the same names as the settings are */
+  const places = s => parts(s).map(g => ({ name: g.title, list: g.keys.filter(k => goes(k) && D().control(s, k)).map(k => [k, name(s, k)]) })).filter(g => g.list.length);
+  const line = (kit, o) => kit.h('li', null, o.dial, kit.btn(o.k, msg('rack-drone-take-away'), o.away, { icon: 'bin', say: msg('rack-drone-take-away') + ': ' + o.name }));
+  const routes = (s, kit) => kit.h('div', { class: 'rk-set-body' },
+    kit.h('div', { class: 'rk-set-new' }, kit.pick('r.lfo', msg('rack-drone-lfo'), lfo, range(12, n => [String(n), msg('drone-lab-lfo-number', { index: n })]), v => { lfo = v; }), kit.pick('r.to', msg('rack-drone-moves'), to, places(s), v => { to = v; }), kit.btn('r.add', msg('rack-drone-connect'), () => kit.rack.run('connect', { lfo: +lfo, to }, msg('rack-drone-connect')), { icon: 'plus' })),
+    kit.h('ul', { class: 'rk-set-lines' }, s.routes.map(r => { const label = msg('drone-lab-from-to', { from: msg('drone-lab-lfo-number', { index: r.lfo }), to: name(s, r.to) }); return line(kit, { name: label, k: 'r.' + r.lfo + r.to, away: () => kit.rack.run('disconnect', { lfo: r.lfo, to: r.to }, label), dial: amount(label, r.lfo + '>' + r.to, r.amt, -100, 30, v => { r.amt = v; kit.rack.push(s, !!root.S88Plain.dragging); }, kit.rack.done) }); })));
+  const amount = (label, k, value, min, def, set, done) => root.S88Controls.control({ k, id: k, label, value, min, max: 100, step: 1, def, mid: min < 0, size: 'M', shape: 'dial', format: v => Math.round(v) + '%', set, done });
+  const ties = (s, kit) => kit.h('div', { class: 'rk-set-body' },
+    kit.h('div', { class: 'rk-set-new' }, kit.pick('t.from', msg('rack-drone-from'), from, NODES, v => { from = v; }), kit.pick('t.to', msg('rack-drone-into'), into, NODES, v => { into = v; }), kit.btn('t.add', msg('rack-drone-connect'), () => kit.rack.run('tie', { from, to: into }, msg('rack-drone-connect')), { icon: 'plus' })),
+    kit.h('ul', { class: 'rk-set-lines' }, s.ties.map(t => { const label = msg('drone-lab-from-to', { from: end(t.from), to: end(t.to) }); return line(kit, { name: label, k: 't.' + t.from + t.to, away: () => kit.rack.run('untie', { from: t.from, to: t.to }, label), dial: kit.one(s, t.from + '>' + t.to, label) }); })));
+  return root.S88RackLabFace.list(el, track, face, hand, { id: NAME, groups: s => { const all = parts(s), i = all.findIndex(g => g.id === 'feed'), [feed] = all.splice(i, 1);
+    return [{ id: 'routes', title: msg('rack-drone-routes'), open: true, is: [s.routes, s.inserts.map(x => x.id)], body: routes }, { ...feed, open: true, is: s.ties, body: ties }, ...all]; } });
+}
+root.S88Classics.define('dronelab', { more, face: 'geo', w: W, h: H, ink: INK, controls: [], tick: live,
   body: (P, face) => P.plate(0, 0, W, H, '#ffffff', 'satin', 6, 'cl-body') + still(face) + `<div class="dm-top">${chooser(face)}</div>` + NEAR.map(([x, y, w, h]) => `<i class="dm-region" data-near aria-hidden="true" style="left:${x}px;top:${y + TOP}px;width:${w}px;height:${h}px"></i>`).join(''),
   print: P => P.word('DRONE LAB', 22, 30, { size: 10, track: 0.24, wide: 1.05, pen: 1.8, anchor: 'start' }) });
 })(typeof window !== 'undefined' ? window : globalThis);

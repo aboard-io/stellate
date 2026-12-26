@@ -205,6 +205,21 @@ rack-lab-program = Program
 rack-lab-tuning = Tuning
 # Button in an instrument's own menu: a list of its settings, with those that its drawing has no place for.
 rack-more = All settings
+# The Drone Lab's settings, in a list. Names of its groups and of what is in them. An LFO is a slow wave that moves a control.
+rack-drone-routes = What the LFOs move
+rack-drone-lfo = From
+rack-drone-moves = It moves
+rack-drone-connect = Connect
+rack-drone-take-away = Take away
+rack-drone-from = From
+rack-drone-into = Into
+rack-drone-feedback-n = Feedback { $n }
+rack-drone-note = Note and level
+rack-drone-delay = Delay
+rack-drone-pulse = Pulse
+rack-drone-place = Places in the room
+rack-drone-bank = Filter bank
+rack-drone-tubes = Tubes
 rack-drone-add-voice = An effect for voice { $n }
 rack-drone-add-all = An effect for all
 rack-whole-riff = Its tune in a pattern

@@ -180,6 +180,17 @@ To change a voice:
 
 To put an effect in, click the plus on a tube, and choose one from the list. The four upper tubes have one voice each. The tube at the bottom has all of them.
 
+Some settings have no place on the machine: what the LFOs move, and the kind of each feedback. To let an LFO move a control:
+
+1. Click **More**.
+2. Click **All settings**.
+3. Choose the LFO and the control it moves under **What the LFOs move**.
+4. Click **Connect**.
+   A dial appears for the new connection.
+5. Drag the dial to change how far the control moves.
+
+To change what a feedback does, choose another kind in the group **Feedback circle**.
+
 Table: The jacks of Drone Lab
 
 | Jack | Function |
@@ -200,10 +211,12 @@ To change what it plays:
 
 1. Open **Fourth Hand** from the group **Whole instruments** in the Library.
 2. Click **Play**.
+   The wheels turn, and a red line goes across the strip at the bottom.
 3. Drag a pin in the strip at the bottom. Up is a higher note, and right is later.
 4. Click an empty place in the strip to put a pin in.
-5. Click a pin, then click **Take out** to remove it.
-6. Click **Right wheel** to see the pins of the other wheel.
+5. Click **Right wheel** to see the pins of the other wheel.
+
+To remove a pin, click it, and click **Take out**.
 
 What is blue can be dragged. The comb gives a little each time it is lifted, so a low pin beside a high one can miss. Its dot in the strip is then an open ring. Click **Clamp the comb** to hold the comb still.
 

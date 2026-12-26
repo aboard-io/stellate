@@ -383,6 +383,8 @@ function machineMenu(x) {
     others && can ? `<button type="button" class="pl-b" data-rk-unit="keys" value="${has ? '' : esc(x.name)}" title="${esc(msg('rack-tracks-keys-tip'))}">${esc(msg(has ? 'rack-tracks-give-rack' : 'rack-tracks-give-this'))}</button>` : ''];
 }
 const kitsOf = () => (root.S88L && root.S88L.presets.kits) || [];
+/** a tap has done what it does: its click, which comes after the page is drawn again, is not a press on what the bar has put under the finger */
+function spent() { const stop = ev => { ev.preventDefault(); ev.stopPropagation(); }; root.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => root.removeEventListener('click', stop, true), 150); }
 const faceHand = () => ({ track: state.track, turn: turnFace, done: finishTurn, note: press, off: () => letGo(), say });
 /** one thing of that menu done */
 function unitDo(b) {
@@ -975,7 +977,7 @@ function dragModule(ev, b) {
     spot = { row: Number(rail.dataset.rkRow), before: next && next.dataset.rkModule !== 'OUT' ? next.dataset.rkModule : undefined }; (next || rail).classList.add(next ? 'is-before' : 'is-into');
   };
   const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); mark();
-    if (!moved) { state.sel = state.sel === name ? '' : name; draw(); } else if (!spot || !edit('MOVE ' + name, 'rack.move', { name, row: spot.row, ...(spot.before ? { before: spot.before } : {}) })) draw(); };
+    if (!moved) { state.sel = state.sel === name ? '' : name; draw(); spent(); } else if (!spot || !edit('MOVE ' + name, 'rack.move', { name, row: spot.row, ...(spot.before ? { before: spot.before } : {}) })) draw(); };
   document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
 }
 async function addModule(def, spot = null) {
@@ -1176,7 +1178,7 @@ const casedTrack = () => { const s = song(), has = i => { const at = R() && R().
 /** the rack file a track's rack came from, by its name */
 const found = () => { const now = rackNow(), it = now && state.data.racks.find(r => r.design === now.entry.name); state.rack = it ? it.id : ''; };
 /** what ui/rack-case.js uses of this page */
-const PAGE = { state, rackNow, edit, addModule, panelHtml, faceOf, fetchText, say, lib, draw, song, mountRack, backMore };
+const PAGE = { state, rackNow, edit, addModule, panelHtml, faceOf, fetchText, say, lib, draw, song, mountRack, backMore, spent };
 /** track T's rack in an instrument's window: its own page, without the other racks */
 function mountTrack(container, t, host) {
   if (state.el === container && state.only && state.track === t && container.querySelector('.rk-page')) { refresh(); return; }

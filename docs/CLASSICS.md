@@ -294,6 +294,14 @@ cords of a rack ([RACKS](RACKS.md), A lab is a unit with a state). Its waves are
 | CPU, one drone, any number of keys | 4.1% of a core, 6.0% in the browser's engine (as a track's instrument 3.1% and 4.4%) |
 | CPU, two drones in one rack | 6.5% of a core, 9.4% in the browser's engine |
 
+**FOURTH HAND.** Our own going watch as a unit (`src/stellate88/UnitFourth.cpp`): the instrument an insert plays, turned by the song's own place.
+
+| Measured (`tests/rack-fourth-whole.test.mjs`) | Here |
+| --- | --- |
+| Against the same watch as a track's instrument, over the start and two jumps | loudness within 1 dB, correlation over 0.97 |
+| CPU, one watch, the song running | 2.3% of a core, 3.6% in the browser's engine (as a track's instrument 1.9% and 2.9%) |
+| CPU, two in one rack | 3.2% of a core, 5.0% in the browser's engine. The slowest block of a hundred takes 0.25 ms of 2.7 |
+
 ## Panels
 
 One new file draws a whole instrument from a layout: `ui/kit/classic-panel.js`. It uses the rendered parts and their hands, keys and

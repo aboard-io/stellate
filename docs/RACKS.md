@@ -102,7 +102,8 @@ while it is over a half, in place of the track's part. A key plucks a tongue, at
 comes out: PLUCK is a gate of half a sixteenth, TONGUE the note in octaves, and BLOW is the hammer's gate. It counts as a heavy effect too.
 
 **What a face has no place for.** A panel with a `more` (`S88Classics.define`) has **All settings** in its menu, beside Take it apart:
-a sheet over the page, at the page's own size (`ui/kit/rack-lab-face.js`). The Fourth Hand's is the plain view of its page.
+a sheet over the page, at the page's own size (`ui/kit/rack-lab-face.js`). The Fourth Hand's is the plain view of its page. The Drone Lab's
+(`S88RackLabFace.list`) is made from the lab's own settings, all of them in groups, with what the LFOs move and the feedback circle first.
 `S88RackLabFace.hold` is what a lab's face needs of the rack: its state, what its unit says, one gesture as one step.
 
 ### A drum machine is a track

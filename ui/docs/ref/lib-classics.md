@@ -29,6 +29,7 @@ Table: Functions of classics
 | [`chords`](#chords) | Writes chords in a short form. |
 | [`acid`](#acid) | Writes a line of notes from a string, one word for each step. |
 | [`drone_lab`](#drone-lab) | The drone room, whole: PROGRAM is one of its own, cab55 to begin with. |
+| [`fourth_hand`](#fourth-hand) | The Fourth Hand, whole: START is one of its own, tune, beat or three. |
 
 ## classic
 
@@ -610,6 +611,22 @@ Table: Parameters of drone_lab
 | --- | --- | --- |
 | `r` | map | The rack that `rack` or `eurorack` returned. |
 | `program` |  |  |
+| `at` |  |  |
+
+## fourth_hand
+
+```text
+fourth_hand(r, start, at)
+```
+
+The Fourth Hand, whole: START is one of its own, tune, beat or three. It plays with the song, with no note held; a key plucks a tongue. AT: {crank, wood, level}, each from -1 to 1.
+
+Table: Parameters of fourth_hand
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `start` |  |  |
 | `at` |  |  |
 
 ## Related topics
