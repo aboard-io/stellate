@@ -104,6 +104,29 @@ O.diff = (a, b, path = [], out = []) => {
   if (!O.equal(a, b)) out.push({ op: 'set', path, value: clone(b) });
   return out;
 };
+/** what is done from WAS to ITS, done to NOW, which has gone its own way since: what the engine recorded into the song it was sent
+ * (bridge.js). THERE: where a place of WAS is in NOW, null when it is gone @type {S88OpsApi['follow']} */
+O.follow = (was, its, now, there = path => path) => {
+  /** @type {Map<string, Path>} */ const notes = new Map();
+  for (const op of O.diff(was, its)) {
+    const { path } = op;
+    if (path[0] === 'tracks' && path[2] === 'patterns' && path[4] === 'notes') { notes.set(path.slice(0, 5).join(), path.slice(0, 5)); continue; }
+    // (what the screen has written there itself since stays)
+    const to = there(path);
+    if (!to || !O.equal(O.get(was, path), O.get(now, to))) continue;
+    try { now = O.apply(now, { ...op, path: to }); } catch { /* its place is gone */ }
+  }
+  for (const path of notes.values()) {
+    const to = there(path), here = to && O.get(now, to), a = O.get(was, path) || [], b = O.get(its, path) || [];
+    if (!to || !Array.isArray(here)) continue;
+    // (note by note, where the pattern has been changed here too)
+    const text = (/** @type {any[]} */ l) => new Set(l.map(n => JSON.stringify(n))), old = text(a), young = text(b);
+    const next = O.equal(here, a) ? b : here.filter(n => !old.has(JSON.stringify(n)) || young.has(JSON.stringify(n)));
+    const have = text(next);
+    now = O.apply(now, O.set(to, next === b ? O.clone(b) : next.concat(b.filter((/** @type {any} */ n) => !old.has(JSON.stringify(n)) && !have.has(JSON.stringify(n))))));
+  }
+  return now;
+};
 // shorthand for the composed edits
 O.set = (path, value) => ({ op: 'set', path, value });
 O.splice = (path, at, n, items) => ({ op: 'splice', path, at, n, items: items || [] });
