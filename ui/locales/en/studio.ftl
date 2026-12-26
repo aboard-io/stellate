@@ -485,7 +485,7 @@ daw-bars = { $value ->
     }
 daw-bass = Bass
 daw-before-the-effects = Before the effects
-daw-bright = Bright
+daw-bright = Cutoff
 daw-can-be-changed-alone = can be changed alone
 daw-change = Change { $name }
 daw-change-over-the-song = Change over the song…
@@ -523,7 +523,7 @@ daw-drive = Drive
 daw-drums = Drums
 daw-duplicate = Duplicate
 daw-each-sound-on-its-own = Each sound on its own
-daw-edge = Edge
+daw-edge = Resonance
 # Said by a screen reader for the switch of an effect.
 daw-effect-switch = { $effect } on
 daw-effect-switch-on-track = { $effect } on { $track }
@@ -547,7 +547,7 @@ daw-grit = Grit
 daw-hear-this-alone = Hear this alone
 daw-here-is-a-song-it-s = Here is a { $name } song. It’s yours to change
 daw-high-notes-are-brighter = High notes are brighter
-daw-hold = Hold
+daw-hold = Sustain
 daw-hold-a-move-while-the-song = Hold a move while the song plays. Let go and the song carries on in time.
 daw-hold-it-while-the-song-plays = { $value }, { $about }. Hold it while the song plays
 daw-how-far-from-the-grid-it = How far from the grid it strays
@@ -897,7 +897,7 @@ feedback-front = Front page
 feedback-here = On this screen
 feedback-in-browser = These comments are kept in this browser.
 feedback-kept = Kept in this browser
-# name is the name of a control, such as Bright.
+# name is the name of a control, such as Cutoff.
 feedback-knob = { $name }
 feedback-list = Comments
 feedback-list-said = { $answered ->
@@ -1631,9 +1631,9 @@ moves-add-a-wave = Add an LFO
 moves-all-through-the-song = All through the song
 moves-amount = Amount
 moves-builds-then-drops = Builds, then drops
-moves-can-bright = Bright
+moves-can-bright = Cutoff
 moves-can-drive = Drive
-moves-can-edge = Edge
+moves-can-edge = Resonance
 moves-can-loudness = Loudness
 moves-can-pitch = Pitch
 moves-can-place = Pan
@@ -1675,24 +1675,16 @@ moves-with-each-note = New with each note
 ## Moving
 
 moving-add = Add
-moving-add-one-after = Add one after
 moving-all-of-it = All of it
 moving-begin-again-with = Begin again with
-moving-draw-it-in-points = Draw it in points
-moving-envelope = Envelope
-moving-envelope-left-and-right-choose-a = Envelope. Left and right choose a point; with Shift they
-    change its time, and up and down its level.
+moving-envelope = Envelopes
 moving-fewer = Fewer
-moving-free-envelope = Free envelope
-moving-from-here = From here
 moving-from-to = { $source } to { $target }
 moving-goes-back-to = Goes back to
 moving-goes-on-to-when-let-go = Goes on to, when let go
 moving-going-round = Going round
-moving-hold-here = Hold here
 moving-how-far = How far, { $what }
 moving-how-many-ticks = How many ticks
-moving-it-waits-here-while-the-key = It waits here while the key is down
 moving-kinds-envelopes = Envelopes
 moving-kinds-every-layer = Every layer
 moving-kinds-filter = Filter
@@ -1708,13 +1700,7 @@ moving-kinds-the-rack = The rack
 moving-kinds-the-singer = The singer
 moving-kinds-the-ticks = The ticks
 moving-kinds-the-waves = LFOs
-moving-layer = Layer
-moving-layer-named = { $name } { $index }
 moving-layer-number = Layer { $index }
-moving-loops-again-and-again = Again and again
-moving-loops-no = No
-moving-loops-stay-at-the-end = Stay at the end
-moving-loops-there-and-back = There and back
 moving-more = More…
 moving-more-to-move = More to move
 # Chosen when the list of ticks does not loop.
@@ -1729,23 +1715,8 @@ moving-nothing-moves-this-sound-by-itself = Nothing moves this sound by itself. 
     hand to move any setting.
 moving-only-as-much-as = Only as much as
 moving-only-as-much-as-for = Only as much as, for { $value }
-moving-point = Point { $index }
-# One point of the picture of how a note rises and dies. $level is a percentage.
-moving-point-at = Point { $index }, { $time }, { $level }
-moving-point-attack = Attack { $time }
-moving-point-decay = Decay { $time }, hold { $level }
-moving-point-release = Release { $time }
-moving-points = Points
 moving-press-to-begin = Press to begin
 moving-remove = Remove { $what }
-moving-shape = Shape
-moving-shapes-attack-decay-hold = Attack, decay, hold
-moving-shapes-bounce = Bounce
-moving-shapes-long-tail = Long tail
-moving-shapes-pluck = Pluck
-moving-shapes-pulse = Pulse
-moving-shapes-stairs = Stairs
-moving-shapes-swell = Swell
 moving-src-a-step-lane = A step lane
 moving-src-chance = Chance
 moving-src-finger-slide = Finger slide
@@ -1777,7 +1748,6 @@ moving-start-pluck = Pluck
 moving-start-pulse-sweep = Pulse sweep
 moving-start-wave-bass = Wave bass
 moving-take-the-ticks-off = Take the ticks off
-moving-the-free-envelope-moves-nothing-until = The free envelope moves nothing until a route uses it.
 moving-tick = Tick { $index }
 moving-tick-by-tick = Tick by tick
 moving-ticks-bend = Bend
@@ -1790,14 +1760,11 @@ moving-ticks-level = Level
 moving-ticks-notes = Notes
 moving-ticks-pulse-width = Pulse width
 moving-ticks-tone-or-noise = Tone or noise
-moving-to-here = To here
-moving-upside-down = Upside down
 # A slow wave that moves a setting.
 moving-wave = LFO { $index }
 moving-what-it-moves = What it moves
 moving-what-moves-it = What moves it
 moving-what-moves-what = What moves what
-moving-which-envelope = Which envelope
 moving-which-ticks = Which ticks
 
 ## Near
@@ -2366,9 +2333,9 @@ rows-video = Video
 rows-video-scene = Video scene { $index }, { $name }
 rows-waves = LFOs
 rows-waves-under-each-sound = LFOs, under each sound
-rows-what-bright = Bright
+rows-what-bright = Cutoff
 rows-what-drive = Drive
-rows-what-edge = Edge
+rows-what-edge = Resonance
 rows-what-high = High
 rows-what-length = Length
 rows-what-level = Level
@@ -6361,7 +6328,7 @@ track-add-automation = Add automation
 track-all-automation = Show or hide all automation
 track-arm = Record on { $name }
 track-automation-of = Automation of { $name }
-# what: the settings that move, such as Pan, Bright.
+# what: the settings that move, such as Pan, Cutoff.
 track-automation-moving = Automation of { $name }: { $what }
 # A button of a drum track: its drums get a row each, under it
 track-each-drum = Each drum of { $name }

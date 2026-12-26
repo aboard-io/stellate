@@ -121,12 +121,15 @@ const equal = (parts, o) => {
   return P.strip({ ...o, parts, fill: 0.5, lines: [[x(100), '100'], [x(1000), '1k'], [x(10000), '10k']], path: f => { const g = M.eqCurve(eq(f)); return Array.from({ length: 61 }, (_, i) => [i / 60, y(g(20 * 1000 ** (i / 60)))]); },
     handles: [['low', 'lowF', 'eqLowHz'], ['mid', 'midF', 'eqMidHz'], ['mid2', 'mid2F', 'eqMidHz'], ['high', 'highF', 'eqHighHz']].filter(q => parts['eq' + q[0]] && parts['eq' + q[1]]).map(([g, f, hz]) => ({ label: parts['eq' + g].getAttribute('aria-label'), at: at(g, f, hz), x: ['eq' + f, 1], y: 'eq' + g })) });
 };
-/** a filter's edge: how much of the top comes through, and the peak where it stops. kind(): its type and SHAPE, as the song has them now */
+/** what a filter lets through, low notes to the left, and the point where it stops. parts: its cutoff, and its edge where its type has one.
+ *  kind(): its type and SHAPE, as the song has them now */
 const FILTER = { cut: ['cut', 'res', 'fshape', 'filter'], cut2: ['cut2', 'res2', 'fshape2', 'filter2'] };
-const filtered = (parts, o, kind) => {
-  const [cut, res] = o.keys, curve = f => { const [type, shape] = kind(); return root.S88D.filterCurve(type, f[cut] * 127, f[res] * 127, shape); };
-  return P.strip({ ...o, parts, path: f => { const c = curve(f); return Array.from({ length: 61 }, (_, i) => [i / 60, c(i / 60)]); },
-    handles: [{ label: parts[cut].getAttribute('aria-label'), at: f => [f[cut], clamp(curve(f)(f[cut]), 0.04, 0.96)], x: [cut, 1], y: res }] });
+const HZ = [[100, '100'], [1000, '1k'], [10000, '10k']].map(([hz, name]) => [Math.log(hz / 20) / Math.log(1000), name]);
+const response = (parts, o, kind) => {
+  const [cut, res] = o.keys, M = root.S88, curve = f => { const [type, shape] = kind(); return root.S88D.filterCurve(type, (f[cut] ?? 0.5) * 127, (f[res] ?? 0) * 127, shape); };
+  const turns = parts[cut] && kind()[0] > 0 && M.filterUses(kind()[0], 'cutoff');
+  return P.strip({ ...o, parts, lines: o.lines ? HZ : null, path: f => { const c = curve(f); return Array.from({ length: 121 }, (_, i) => [i / 120, c(i / 120)]); },
+    handles: turns ? [{ label: parts[cut].getAttribute('aria-label'), at: f => [f[cut], clamp(curve(f)(f[cut]), 0.04, 0.96)], x: [cut, 1], y: parts[res] ? res : null }] : [] });
 };
 /** one turn of a wave that moves a setting. parts: rate (none when it keeps the song's time) and depth; art(place) from -1 to 1 */
 const waved = (parts, o, art) => P.strip({ ...o, parts, fill: 0.5, path: f => Array.from({ length: 81 }, (_, i) => [i / 80, 0.5 + clamp(art(i / 80 * 2 % 1), -1, 1) * 0.46 * f.depth]),
@@ -135,20 +138,25 @@ function gather(list, id, opened, flip) {
   const key = e => e.matches?.('.rg') && e.pcFor?.k || '', whose = e => String(e.dataset.k || '').replace(/\.?\w+$/, ''), out = [], used = new Set();
   for (const e of list) {
     if (used.has(e)) continue;
-    const k = key(e), set = FILTER[k], edge = set && list.find(q => !used.has(q) && key(q) === set[1] && whose(q) === whose(e));
-    if (edge) {
-      const parts = { [set[0]]: e, [set[1]]: edge }, at = 'shape:' + id + ':' + whose(e) + k, open = opened.has(at), from = whose(e).split('.');
-      const held = () => from.reduce((v, n) => v?.[n], root.S88.song) || {}, kind = () => { const h = held(), t = root.S88.FILTERS.indexOf(h[set[3]]); return [t >= 0 ? t : h[set[3]] | 0, h[set[2]] ?? 64]; };
-      used.add(edge); e.stand(false); edge.stand(false);
-      const shape = filtered(parts, { label: msg('control-filter'), color: HUES.tone, open, flip: () => flip(at), keys: set }, kind), bends = list.find(q => key(q) === set[2] && whose(q) === whose(e));
+    const k = key(e), set = FILTER[k], edge = set && list.find(q => !used.has(q) && key(q) === set[1] && whose(q) === whose(e)), Box = root.S88FilterBox;
+    const from = set && whose(e).split('.'), held = () => from.reduce((v, n) => v?.[n], root.S88.song) || {};
+    if (edge || set && Box?.ready && /\.patch$|\.kit\.\d+$/.test(whose(e))) {
+      const parts = { [set[0]]: e, ...(edge && { [set[1]]: edge }) }, at = 'shape:' + id + ':' + whose(e) + k, open = opened.has(at);
+      const kind = () => { const h = held(), t = root.S88.FILTERS.indexOf(h[set[3]]); return [t >= 0 ? t : h[set[3]] | 0, h[set[2]] ?? 64]; };
+      for (const q of Object.values(parts)) { used.add(q); q.stand(false); }
+      const shape = response(parts, { label: msg('control-filter'), color: HUES.tone, open, flip: () => flip(at), keys: set }, kind), bends = list.find(q => key(q) === set[2] && whose(q) === whose(e));
       if (bends) { const was = bends.shown; bends.shown = live => { was?.(live); if (!live) shape.redraw(); }; }
-      out.push(shape); if (open) out.push(e, edge); continue;
+      if (Box?.ready) root.S88ShapeBox.headed(shape, Box.kind(from.map(n => /^\d+$/.test(n) ? +n : n), set[3]));
+      out.push(shape); if (open) out.push(...Object.values(parts)); continue;
     }
     const env = /^[adsr]$/.test(k), eq = /^eq\w/.test(k); if (!env && !eq) { out.push(e); continue; }
     const mine = list.filter(q => !used.has(q) && whose(q) === whose(e) && (env ? /^[adsr]$/ : /^eq\w/).test(key(q))), parts = Object.fromEntries(mine.map(q => [key(q), q]));
+    const Env = root.S88EnvelopeBox, place = env && Env?.ready ? Env.at(whose(e)) : null;
+    // (one that is made of points: they are its settings)
+    if (place && Env.drawn(place)) { mine.forEach(q => used.add(q)); out.push(Env.strip(place)); continue; }
     if (env ? !(parts.a && parts.r) : !(parts.eqlow && parts.eqlowF)) { out.push(e); continue; }
     mine.forEach(q => { used.add(q); q.stand(false); }); const at = 'shape:' + id + ':' + whose(e), open = opened.has(at), o = { label: msg(env ? 'control-envelope' : 'control-eq-curve'), color: env ? HUES.time : HUES.tone, open, flip: () => flip(at) };
-    const shape = env ? envelope(parts, o) : equal(parts, o); shape.wide = !env; out.push(shape); if (open) out.push(...mine);
+    const shape = env ? envelope(parts, o) : equal(parts, o); shape.wide = !env; if (place) root.S88ShapeBox.headed(shape, Env.kind(place)); out.push(shape); if (open) out.push(...mine);
   }
   return out;
 }
@@ -179,5 +187,5 @@ function instrument(g, t) {
     done: g.paint
   }));
 }
-root.S88Controls = { instrument, modules, gather, waved, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
+root.S88Controls = { instrument, modules, gather, response, waved, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

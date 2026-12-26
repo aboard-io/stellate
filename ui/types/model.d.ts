@@ -8,7 +8,7 @@ type Init = Record<string, any> | null | undefined;
 
 /** an envelope: attack ms, decay ms, sustain %, release ms */
 /** an envelope: A D S R, or with pts an MSEG (section 64): [ms, level, curve] each, sus/ls/le point numbers, loop, inv */
-interface Env { a: number; d: number; s: number; r: number; pts?: number[][]; sus?: number; ls?: number; le?: number; loop?: string; inv?: number }
+interface Env { a: number; d: number; s: number; r: number; pts?: number[][]; sus?: number; ls?: number; le?: number; loop?: string; inv?: number; beats?: number }
 /** an operator (M.op); its type's fields as the engine reads them */
 /** a voice's values (the engine's VoiceTypeInfo; an operator's own "voice", or a factory voice of M.VOICES) */
 interface VoiceValues {

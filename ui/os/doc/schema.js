@@ -36,10 +36,11 @@ function build(M) {
 
   // ===================================================================== the song (docs/STELLATE88.md section 1)
   // an envelope's MSEG (section 64): with points (each [ms, level 0..100, curve -100..100]) they replace A D S R; sus, ls
-  // and le name points (-1 none), loop NONE, REPEAT, ALTERNATE or HOLD, inv turns it upside down
+  // and le name points (-1 none), loop NONE, REPEAT, ALTERNATE or HOLD, inv turns it upside down; beats: the points' times are
+  // thousandths of a beat, and not ms (sent to the engine as ms: S88D.envPlayed)
   const env = obj({ a: num(0, 60000, 2), d: num(0, 60000, 400), s: num(0, 100, 80), r: num(0, 60000, 300),
     pts: arr(arr(num(-100, 60000, 0), 3, 3), 0, M.MSEG_MAX || 16), sus: int(-1, 15, -1), ls: int(-1, 15, -1), le: int(-1, 15, -1),
-    loop: oneOf(['NONE', 'REPEAT', 'ALTERNATE', 'HOLD'], 'NONE'), inv: bit(0) });
+    loop: oneOf(['NONE', 'REPEAT', 'ALTERNATE', 'HOLD'], 'NONE'), inv: bit(0), beats: bit(0) });
   // a stage goes to a frame (to), or on a cube to a point (x, y, z 0..127, no `to`): the engine's Op::Stage
   const stage = obj({ to: int(0, 63, 2), x: num(0, 127, 0), y: num(0, 127, 0), z: num(0, 127, 0), time: num(0, 600000, 400), sync: int(0, 64, 0) });
   // morph.from: a frame, or a point on a cube ({x, y, z} 0..127)

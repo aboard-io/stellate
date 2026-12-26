@@ -32,6 +32,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A Euclidean rhythm](../spl-cookbook.md#a-euclidean-rhythm), Recipes
 - [A file that does not open](../troubleshooting.md#a-file-that-does-not-open), Troubleshooting
 - [A film of three shots](../video.md#a-film-of-three-shots), Video
+- [A filter on a whole track](../filters.md#a-filter-on-a-whole-track), Filters
 - [A first song](../first-song.md)
 - [A first song](../spl.md#a-first-song), SPL, a tour
 - [A formula for each pixel](../spl-pictures.md#a-formula-for-each-pixel), Picture programs
@@ -249,14 +250,15 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Choosing a console](../mixing.md#choosing-a-console), Mixing
 - [Choosing a cube and moving the point](../cubes.md#choosing-a-cube-and-moving-the-point), Cubes
 - [Choosing a genre in the Library](../genres.md#choosing-a-genre-in-the-library), Genres and the composer
+- [Choosing a kind](../envelopes.md#choosing-a-kind), Envelopes
 - [Choosing a kit](../drum-kits.md#choosing-a-kit), Drum kits
 - [Choosing a model as a preset](../models.md#choosing-a-model-as-a-preset), Models of instruments
 - [Choosing a sound](../tracks.md#choosing-a-sound), Tracks
 - [Choosing a tool](../spl-tools.md#choosing-a-tool), Tools
 - [Choosing a tuning](../tunings.md#choosing-a-tuning), Tunings and scales
+- [Choosing a type](../filters.md#choosing-a-type), Filters
 - [Choosing an algorithm and operators](../sound.md#choosing-an-algorithm-and-operators), The sound of a track
 - [Choosing an effect](../effects-rack.md#choosing-an-effect), The effects rack
-- [Choosing and setting a filter](../filters.md#choosing-and-setting-a-filter), Filters
 - [Choosing how many notes sound at once](../memory.md#choosing-how-many-notes-sound-at-once), Memory and the budget
 - [Choosing what to change](../making-changes.md#choosing-what-to-change), Making changes
 - [Choosing where a command works](../repl.md#choosing-where-a-command-works), The command line
@@ -366,6 +368,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Drawing a beat](../rhythm.md#drawing-a-beat), Rhythm from numbers
 - [Drawing a change over the bars](../mangles.md#drawing-a-change-over-the-bars), Mangles and transform lanes
 - [Drawing notes](../notes.md#drawing-notes), Notes and the note editor
+- [Drawing one](../envelopes.md#drawing-one), Envelopes
 - [Drawing shapes that move](../pictures.md#drawing-shapes-that-move), Pictures
 - [Drawing the dip](../pump.md#drawing-the-dip), Pump
 - [Drawing the notes of a song](../pictures.md#drawing-the-notes-of-a-song), Pictures
@@ -408,6 +411,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [ENSEMBLE](ref-inserts.md#ensemble), Insert effects
 - [Envelope](../song-format.md#envelope), The song format
 - [Envelope, LFO and modulation commands](cmd-modulation.md)
+- [Envelopes](../envelopes.md)
 - [ENVELOPES](ref-destinations.md#envelopes), Modulation destinations
 - [Envelopes, filters and equalisers](../making-changes.md#envelopes-filters-and-equalisers), Making changes
 - [Equality](../spl-types.md#equality), Types and values
@@ -672,6 +676,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [LifeLab](../generative.md#lifelab), Generative music
 - [LIMITER](ref-inserts.md#limiter), Insert effects
 - [Limits](../effects.md#limits), The effect block
+- [Limits](../envelopes.md#limits), Envelopes
 - [Limits](../limits.md)
 - [Limits](../panels.md#limits), Panels and controls
 - [Limits](../spl-evaluation.md#limits), How a script runs
@@ -1270,7 +1275,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The console session](../spl-evaluation.md#the-console-session), How a script runs
 - [The controls](../grand-tour.md#the-controls), The grand tour
 - [The controls library](lib-controls.md)
-- [The controls of the filter](../filters.md#the-controls-of-the-filter), Filters
 - [The counterpoint course](../counterpoint.md#the-counterpoint-course), Counterpoint
 - [The course library](lib-course.md)
 - [The cube library](lib-cube.md)
@@ -1293,6 +1297,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The effect block](../effects.md)
 - [The effects library](lib-effects.md)
 - [The effects rack](../effects-rack.md)
+- [The envelopes of a sound](../envelopes.md#the-envelopes-of-a-sound), Envelopes
 - [The euclid library](lib-euclid.md)
 - [The euro library](lib-euro.md)
 - [The euro-control library](lib-euro-control.md)
@@ -1310,6 +1315,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Export room](ref-controls.md#the-export-room), Controls
 - [The expression of one note](../midi.md#the-expression-of-one-note), MIDI
 - [The families of models](../models.md#the-families-of-models), Models of instruments
+- [The filter on its line](../filters.md#the-filter-on-its-line), Filters
 - [The five machines](../aging.md#the-five-machines), Ageing and loss
 - [The fm library](lib-fm.md)
 - [The form of a block](../spl-blocks.md#the-form-of-a-block), Blocks and other programs

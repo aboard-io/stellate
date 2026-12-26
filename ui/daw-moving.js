@@ -54,20 +54,6 @@ const KINDS = window.S88L10n.table(() => ({
   RACK: msg('moving-kinds-the-rack'),
   VIDEO: msg('moving-kinds-the-picture')
 })), RARE = ['DAC', 'SPEECH', 'SINGER', 'CHOIR', 'DRIVER', 'RACK', 'VIDEO'];
-const SHAPES = window.S88L10n.table(() => ([
-  [null, msg('moving-shapes-attack-decay-hold')],
-  ['pluck', msg('moving-shapes-pluck')],
-  ['swell', msg('moving-shapes-swell')],
-  ['tail30', msg('moving-shapes-long-tail')],
-  ['pulse', msg('moving-shapes-pulse')],
-  ['bounce', msg('moving-shapes-bounce')],
-  ['stair', msg('moving-shapes-stairs')]
-])), LOOPS = window.S88L10n.table(() => ({
-  NONE: msg('moving-loops-no'),
-  REPEAT: msg('moving-loops-again-and-again'),
-  ALTERNATE: msg('moving-loops-there-and-back'),
-  HOLD: msg('moving-loops-stay-at-the-end')
-}));
 const TICKS = window.S88L10n.table(() => ([
   ['arp', msg('moving-ticks-notes'), -24, 24],
   ['pitch', msg('moving-ticks-bend'), -100, 100],
@@ -78,8 +64,6 @@ const TICKS = window.S88L10n.table(() => ([
   ['cubeY', msg('moving-ticks-cube-y'), 0, 127],
   ['cubeZ', msg('moving-ticks-cube-z'), 0, 127]
 ]));
-/** a layer's name, with its number where there are several */
-const layerName = (name, index) => (index ? msg('moving-layer-named', { name, index }) : name);
 const STARTS = window.S88L10n.table(() => [
   ['MAJOR ARP', msg('moving-start-major-chord')], ['MINOR ARP', msg('moving-start-minor-chord')], ['DUTY SWEEP', msg('moving-start-pulse-sweep')],
   ['PLUCK FADE', msg('moving-start-pluck')], ['NOISE SNARE', msg('moving-start-noise-snare')], ['PITCH TOM', msg('moving-start-falling-tom')],
@@ -99,8 +83,6 @@ document.head.append(h('style', null, `
 
 const CUBE = window.S88L10n.table(() => ({ x: msg('moving-ticks-cube-x'), y: msg('moving-ticks-cube-y'), z: msg('moving-ticks-cube-z') }));
 const PICK = {}; let count = 0; const gesture = () => 'moving' + (++count) + performance.now();
-/** the curve between two points, as the engine bends it */
-const bend = (u, c) => { c /= 100; return Math.abs(c) < 0.001 ? u : (1 - Math.exp(-6 * c * u)) / (1 - Math.exp(-6 * c)); };
 /** a canvas drawn at its size: draw(c, w, h) */
 function canvas(label, w, H, draw, o = {}) { const cv = h('canvas', { class: 'mv-cv', tabindex: 0, role: 'application', 'aria-label': label, 'data-k': o.k }), r = Math.max(2, window.devicePixelRatio || 1); w = Math.max(40, Math.floor(w)); H = Math.max(40, Math.floor(H)); cv.width = w * r; cv.height = H * r; cv.style.height = H + 'px'; cv.style.flex = 'none';
   const c = cv.getContext('2d'); cv.redraw = () => { c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, H); c.font = FONT; c.textBaseline = 'middle'; draw(c, w, H); }; cv.redraw(); cv.at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * w / b.width, (e.clientY - b.top) * H / b.height]; };
@@ -112,35 +94,10 @@ window.S88Daw.plug('sound', g => {
   const hear = () => { if (!playing()) heard(t, drum ? U.pad : homeNote(S().tracks[t])); }, go = (id, args) => { run(id, args); paint(); }, btn = (label, fn, o = {}) => h('button', { type: 'button', class: 'pl-b' + (o.cls ? ' ' + o.cls : ''), 'data-k': o.k || 'mv:' + label, disabled: o.off, title: o.title, 'aria-label': o.say, 'aria-pressed': o.on == null ? null : String(!!o.on), onclick: fn }, label);
   const pick = (label, list, v, fn, o = {}) => h('select', { class: 'pl-pick mv-pick', 'aria-label': label, 'data-k': o.k || 'mv:' + label, disabled: o.off, onchange: e => fn(list[e.target.selectedIndex][0]) }, list.map(([x, w]) => h('option', { selected: x === v }, w)));
 
-  // ======================================================================= Envelope
-  const ops = (p.ops || []).map((o, k) => k).filter(k => p.ops[k].type !== 'OFF' && p.ops[k].level > 0 && p.ops[k].env), names = [...ops.map((k, j) => ['op' + k, layerName(SI.ofOp ? SI.ofOp(p.ops[k]).name : msg('moving-layer'), ops.length > 1 ? j + 1 : 0)]), ['menv0', msg('moving-free-envelope')]];
-  const id = t + (drum ? '.' + U.pad : ''), X = PICK[id] || (PICK[id] = { env: names[0][0], i: 0, tick: 0 }); if (!names.some(n => n[0] === X.env)) X.env = names[0][0]; const at = X.env === 'menv0' ? { where: 'menv', k: 0 } : { where: 'op', k: +X.env.slice(2) };
-  const env = () => { const q = now(); return (at.where === 'menv' ? q.menv : q.ops[at.k].env) || { a: 5, d: 300, s: 0, r: 300 }; }, e0 = env(), drawn = e0.pts && e0.pts.length > 0;
-  /** the stops of the picture, [ms from the one before, level, bend, name] and where the key is let go */
-  const stops = e => e.pts && e.pts.length ? e.pts.map(q => [q[0], q[1], q[2] || 0]) : [[e.a || 0, 100, 0], [e.d || 0, e.s ?? 80, 45]], wide = v => Math.cbrt(Math.max(0, v) / 1000);
-  const lay = (e, w, k0) => { const l = stops(e), r = wide(e.r || 0), hold = 0.35, sum = l.reduce((n, q) => n + wide(q[0]) + 0.12, 0) + hold + r + 0.12, k = k0 || (w - 24) / Math.max(sum * 1.12, 2.4); let x = 10; const xs = l.map(q => x += (wide(q[0]) + 0.12) * k); return { l, k, xs, off: x + hold * k, end: x + (hold + r + 0.12) * k }; };
-  let scale = 0; const ends = e => { const l = stops(e), s = e.pts && e.pts.length ? (e.sus >= 0 && e.sus != null ? l[e.sus] : l[l.length - 1]) : l[1]; return s[1]; };
-  function envelope(w, H) {
-    const y = (v, e) => 10 + (1 - (e.inv ? 100 - v : v) / 100) * (H - 34), lv = (q, e) => { const v = clamp((1 - (q - 10) / (H - 34)) * 100, 0, 100); return Math.round(e.inv ? 100 - v : v); };
-    const draw = c => { const e = env(), { l, xs, off, end } = lay(e, w, scale), last = ends(e); let px = 10, pv = 0; c.fillStyle = '#dfe4e4'; c.fillRect(0, H - 20, w, 1); if (e.pts && e.loop && e.loop !== 'NONE' && e.ls >= 0 && e.le >= 0) { c.fillStyle = 'rgba(28,30,33,.09)'; c.fillRect(xs[e.ls], 0, Math.max(3, xs[e.le] - xs[e.ls]), H - 20); }
-      c.beginPath(); c.moveTo(px, y(0, e)); l.forEach((q, i) => { for (let n = 1; n <= 24; ++n) c.lineTo(px + (xs[i] - px) * n / 24, y(pv + (q[1] - pv) * bend(n / 24, q[2]), e)); px = xs[i]; pv = q[1]; }); c.lineTo(off, y(pv, e)); for (let n = 1; n <= 24; ++n) c.lineTo(off + (end - off) * n / 24, y(last * (1 - bend(n / 24, 45)), e));
-      c.strokeStyle = col; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke(); c.lineTo(end, y(0, e)); c.lineTo(10, y(0, e)); c.closePath(); c.globalAlpha = 0.14; c.fillStyle = col; c.fill(); c.globalAlpha = 1; c.setLineDash([3, 4]); c.strokeStyle = '#8c9395'; c.lineWidth = 1.25; c.beginPath(); c.moveTo(off, 6); c.lineTo(off, H - 20); c.stroke(); c.setLineDash([]);
-      const dot = (x, v, i) => { c.beginPath(); c.arc(x, y(v, e), i === X.i ? 7 : 5.5, 0, 7); c.fillStyle = i === X.i ? col : '#fff'; c.fill(); c.strokeStyle = col; c.lineWidth = 2.5; c.stroke(); }; l.forEach((q, i) => dot(xs[i], q[1], i)); dot(end, 0, l.length); if (e.pts && e.sus >= 0 && xs[e.sus] != null) { c.fillStyle = INK; c.fillRect(xs[e.sus] - 1, y(l[e.sus][1], e) + 9, 2, H - 24 - y(l[e.sus][1], e)); }
-      const i = X.i, word = i >= l.length ? msg('moving-point-release', { time: ms(e.r || 0) }) : e.pts && e.pts.length ? msg('moving-point-at', { index: i + 1, time: ms(l[i][0]), level: Units.percent(l[i][1]) }) : i ? msg('moving-point-decay', { time: ms(e.d || 0), level: Units.percent(l[1][1]) }) : msg('moving-point-attack', { time: ms(e.a || 0) }); c.fillStyle = INK; c.fillText(word, 10, H - 9); };
-    X.i = clamp(X.i, 0, stops(e0).length); const cv = canvas(msg('moving-envelope-left-and-right-choose-a'), w, H, draw, { k: 'envelope' });
-    const set = (i, time, level, merge) => { const e = env(); time = Math.round(clamp(time, 0, 30000)); if (i >= stops(e).length) run('env.put', { ...at, env: { r: Math.min(time, 30000) } }, merge); else if (e.pts && e.pts.length) run('env.put', { ...at, env: { pts: e.pts.map((q, j) => j === i ? [time, level, q[2] || 0] : q) } }, merge); else run('env.put', { ...at, env: i ? { d: Math.min(time, 10000), s: level } : { a: Math.min(time, 10000) } }, merge); cv.redraw(); };
-    const near = ([x, Y]) => { const e = env(), q = lay(e, w), all = q.xs.map((a, i) => [a, y(q.l[i][1], e)]).concat([[q.end, y(0, e)]]); let best = -1, d = 22; all.forEach(([a, b], i) => { const z = Math.hypot(a - x, b - Y); if (z < d) { d = z; best = i; } }); return best; };
-    cv.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); cv.focus({ preventScroll: true }); const q = cv.at(ev), i = near(q), m = gesture(), e = env(), L = lay(e, w); scale = L.k;
-      if (i >= 0) { X.i = i; if (e.pts) run('env.pick', { ...at, i: Math.min(i, e.pts.length - 1) }); const from = i >= L.l.length ? L.off : i ? L.xs[i - 1] : 10; cv.redraw(); cv.drag(ev, z => { const [x, Y] = cv.at(z), u = Math.max(0, (x - from) / L.k - 0.12); set(i, u ** 3 * 1000, lv(Y, e), m); }, () => { scale = 0; hear(); paint(); }); return; }
-      const j = L.xs.findIndex(x => q[0] < x); if (j < 0 || !e.pts) { scale = 0; return; } const c0 = e.pts[j][2] || 0, up = (e.pts[j][1] >= (j ? e.pts[j - 1][1] : 0)) !== !!e.inv; X.i = j; cv.drag(ev, z => { const d = (q[1] - cv.at(z)[1]) * (up ? 1 : -1); run('env.put', { ...at, env: { pts: env().pts.map((r, n) => n === j ? [r[0], r[1], clamp(Math.round(c0 + d), -100, 100)] : r) } }, m); cv.redraw(); }, () => { scale = 0; hear(); paint(); }); });
-    cv.addEventListener('dblclick', ev => { const e = env(), q = cv.at(ev), i = near(q), L = lay(e, w); if (!e.pts || !e.pts.length) return; if (i >= 0 && i < e.pts.length) { run('env.pick', { ...at, i }); go('env.remove', at); return; } const j = L.xs.findIndex(x => q[0] < x); if (j < 0 || e.pts.length >= M.MSEG_MAX) return; const from = j ? L.xs[j - 1] : 10, a = Math.round(Math.max(0, (q[0] - from) / L.k - 0.12) ** 3 * 1000), sh = v => v != null && v >= j ? v + 1 : v, pts = e.pts.map(r => r.slice()); pts.splice(j, 1, [a, lv(q[1], e), 0], [Math.max(0, pts[j][0] - a), pts[j][1], pts[j][2]]); X.i = j; go('env.put', { ...at, env: { pts, sus: sh(e.sus ?? -1), ls: sh(e.ls ?? -1), le: sh(e.le ?? -1) } }); });
-    cv.addEventListener('keydown', ev => { const e = env(), l = stops(e), side = { ArrowLeft: -1, ArrowRight: 1 }[ev.key], up = { ArrowUp: 1, ArrowDown: -1 }[ev.key]; if (!side && !up) { if ((ev.key === 'Delete' || ev.key === 'Backspace') && e.pts && X.i < e.pts.length) { ev.preventDefault(); ev.stopPropagation(); run('env.pick', { ...at, i: X.i }); go('env.remove', at); } return; } ev.preventDefault(); ev.stopPropagation();
-      if (side && !ev.shiftKey) { X.i = clamp(X.i + side, 0, l.length); cv.redraw(); return; } const q = l[X.i] || [e.r || 0, 0], T = q[0]; set(X.i, side ? T + side * Math.max(1, T * 0.1) : T, clamp(Math.round(q[1] + (up || 0) * 4), 0, 100), 'mv.key'); });
-    return cv;
-  }
-  const shape = drawn ? '' : null, points = () => { const e = env(), i = Math.min(X.i, e.pts.length - 1), one = c => { run('env.pick', { ...at, i }); go(c, at); };
-    return h('div', { class: 'mv-pills' }, h('b', null, msg('moving-point', { index: (i + 1) })), btn(msg('moving-add-one-after'), () => { one('env.add'); X.i = i + 1; paint(); }, { off: e.pts.length >= M.MSEG_MAX }), btn(msg('app-remove'), () => one('env.remove'), { k: 'mv:rempoint', off: e.pts.length < 2, cls: 'bad' }), btn(msg('moving-hold-here'), () => one('env.sus'), { on: e.sus === i, title: msg('moving-it-waits-here-while-the-key') }), h('b', null, msg('moving-going-round')), pick(msg('moving-going-round'), Object.entries(LOOPS), e.loop || 'NONE', v => { const n = A.MSEG_LOOPS.indexOf(v), q = env(); run('env.put', { ...at, env: { loop: A.MSEG_LOOPS[n], ...(n && !(q.ls >= 0) ? { ls: 0 } : {}), ...(n && !(q.le >= 0) ? { le: q.pts.length - 1 } : {}) } }); hear(); paint(); }), btn(msg('moving-from-here'), () => one('env.ls'), { on: e.ls === i }), btn(msg('moving-to-here'), () => one('env.le'), { on: e.le === i }), btn(msg('moving-upside-down'), () => go('env.invert', at), { on: !!e.inv })); };
-  const envMod = { id: 'env' + t, name: msg('moving-envelope'), actsW: 160, acts: [pick(msg('moving-which-envelope'), names, X.env, v => { X.env = v; X.i = 0; paint(); }, { k: 'whichenv' })], sections: [{ w: [4, 4, 6], body: envelope }], more: () => [{ name: msg('moving-shape'), w: [3, 3, 4], body: () => h('div', { class: 'mv-pills' }, SHAPES.map(([q, w]) => btn(w, () => { X.i = 0; run('env.shape', { ...at, ...(q ? { shape: q } : {}) }); hear(); paint(); }, { k: 'shape:' + (q || 'plain'), on: q ? null : shape == null })), !drawn && btn(msg('moving-draw-it-in-points'), () => go('env.mseg', at), { k: 'shape:points' }), at.where === 'menv' && h('b', null, msg('moving-the-free-envelope-moves-nothing-until'))) }, drawn && { name: msg('moving-points'), w: [3, 3, 4], body: points }].filter(Boolean) };
+  // ======================================================================= Envelopes: one on a line, and its points in its window (ui/kit/envelope-box.js)
+  const ops = (p.ops || []).map((o, k) => k).filter(k => p.ops[k].type !== 'OFF' && p.ops[k].level > 0 && p.ops[k].env), Env = window.S88EnvelopeBox;
+  const id = t + (drum ? '.' + U.pad : ''), X = PICK[id] || (PICK[id] = { tick: 0 }), envs = Env.places(t, drum ? U.pad : null).filter(q => q.which !== 'layers');
+  const envMod = { id: 'env' + t, name: msg('moving-envelope'), sections: [{ list: envs.map(q => Env.strip({ t, pad: drum ? U.pad : null, which: q.which }, { label: q.name })) }] };
 
   // ======================================================================= What moves what
   const srcs = M.MOD_SRCS.map((s, i) => [i, source(s)]).slice(1), routes = () => (now().mod || []).map((r, k) => ({ r, k })).filter(q => q.r && q.r.src && M.destId(q.r.dst) !== 'OFF');

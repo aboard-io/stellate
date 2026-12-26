@@ -40,7 +40,7 @@ async function become(name) {
     const put = ops => window.S88App.editBy(ops, 'TEST');
     if (!name) return;
     if (name === 'mics') return put([O.set([...at, 'ops', 0, 'type'], 'PIANO'), O.set([...at, 'ops', 0, 'level'], 80), O.set([...at, 'micPair'], 1)]);
-    if (name === 'second filter') return put([O.set([...at, 'filter2'], 1)]);
+    if (name === 'second filter') return put([O.set([...at, 'filter'], 12), O.set([...at, 'filter2'], 12)]);   // (LADDER 24, which has a SHAPE)
     if (name === 'lfo') return put([O.set([...at, 'lfo', 0, 'shape'], 13)]);
     put([O.set([...at, 'ops', 0, 'type'], name), O.set([...at, 'ops', 0, 'level'], 80)]);
   }, name);
@@ -51,13 +51,24 @@ async function controls(id) {
   await p.evaluate(id => window.S88Surface.visit(id), id);
   return p.evaluate(async () => {
     const wait = ms => new Promise(ok => setTimeout(ok, ms)), box = () => document.querySelector('.draw') || document.querySelector('.mv') || document.body;
+    // (until the place stands still: a fixed wait is too short on a busy machine)
+    const still = async () => {
+      for (let same = 0, was = '', i = 0; same < 4 && i < 100; ++i) {
+        await wait(30);
+        const now = [...box().querySelectorAll('[data-k]')].map(e => e.dataset.k).join();
+        same = now === was && now ? same + 1 : 0;
+        was = now;
+      }
+    };
     await wait(120);
+    await still();
     for (let i = 0; i < 60; ++i) {
       const more = box().querySelector('.g-more[aria-expanded=false]');
       if (!more) break;
       more.click();
       await wait(10);
     }
+    await still();
     const found = [];
     for (const pad of [...box().querySelectorAll('.padb')].map(e => e.dataset.k)) {
       box().querySelector(`[data-k=${pad}]`).click();
@@ -84,9 +95,12 @@ async function controls(id) {
 }
 
 /** what does nothing in most sounds, and is shown where it does something: in which songs it is looked for */
-const ONLY = [[/\.patch\.mic/, ['mics']], [/\.lfo\.N\.(pos|table)/, ['lfo']]];
+const ONLY = [[/\.patch\.mic/, ['mics']], [/\.lfo\.N\.(pos|table)/, ['lfo']], [/\.patch\.fshape/, ['second filter']],
+  [/\.kit\.N\.fshape/, []]];   // (a drum's: tests/browser/filter-types.mjs)
 /** what is not in these places: the name is in the menu of the track, the words are over the notes that sing them */
 const ELSEWHERE = ['tracks.T.name', 'tracks.T.lyric'];
+/** what an envelope with points has, in its window: tests/browser/envelope-kinds.mjs */
+const POINTS = /\.m?env\.(sus|ls|le|loop|inv)$/;
 
 const missing = {};
 let looked = 0;
@@ -96,7 +110,7 @@ for (const name of songs) {
   const have = new Set();
   for (const id of places) for (const k of await controls(id)) have.add(plain(k)).add(k.replace(/^(t|fd|pan|mic)\d+/, '$1T'));
   for (const k of WANT[name]) {
-    if (ELSEWHERE.includes(k) || ONLY.some(([a, where]) => a.test(k) && !where.includes(name))) continue;
+    if (ELSEWHERE.includes(k) || POINTS.test(k) || ONLY.some(([a, where]) => a.test(k) && !where.includes(name))) continue;
     ++looked;
     const also = ALSO.filter(([a]) => a.test(k)).map(([a, to]) => k.replace(a, to));
     if (![k, ...also].some(x => have.has(x))) (missing[k] ||= []).push(name || 'River');
