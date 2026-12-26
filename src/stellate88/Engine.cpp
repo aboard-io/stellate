@@ -437,22 +437,13 @@ void Engine::rebaseAt(double edge, long bar) {
     warpSeat = true;
     const long len = std::max(1, S.loop[1] - S.loop[0]);
     if (bar < 0 || bar >= len) bar = 0;
-    int dropped[512][2], nd = 0;
     for (int i = 0; i < numPending;) {
         const Pending& e = pend[i];
         const int type = e.type & 7;
         if (e.pos >= edge - 1e-9 && (type == ev::ON || type == ev::STEP || type == ev::HR)) {
-            if (type == ev::ON && nd < 512) { dropped[nd][0] = e.t; dropped[nd][1] = e.note; ++nd; }
+            // (a dropped note's end may stay: it has that note's number, so it ends no other)
             pend[i] = pend[--numPending];
         } else ++i;
-    }
-    for (int k = 0; k < nd; ++k) { // each dropped note's end, the first of its pitch from the edge
-        int best = -1;
-        for (int i = 0; i < numPending; ++i) {
-            const Pending& e = pend[i];
-            if ((e.type & 7) == ev::OFF && e.t == dropped[k][0] && e.note == dropped[k][1] && e.pos >= edge - 1e-9 && (best < 0 || e.pos < pend[best].pos)) best = i;
-        }
-        if (best >= 0) pend[best] = pend[--numPending];
     }
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
@@ -576,6 +567,10 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     const bool slide = (flags & NOTE_SLIDE) != 0;
     // ---- the music driver (section 24): a note struck with the last (within 30 ms) folds into its voice, which cycles
     // through the chord a tone every `chord` ticks
+    // (first, a key struck again is let go. One blown instrument is its player's own affair, but a section of them stays one)
+    int section = 0;
+    if (tr.mode == MODE_POLY && soloBlown(P)) for (int i = 0; i < numVoices; ++i) section += vs[i].on && vs[i].held && vs[i].layer < 0;
+    if (tr.mode == MODE_POLY && (!soloBlown(P) || section > 1)) retire(t, -1, note);
     if (P.drv.on && P.drv.chord > 0) {
         const TrackRt& rt0 = trk[size_t(t)];
         const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
@@ -583,8 +578,8 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         if (f != nullptr && f->on && f->held && f->drv.on && now - rt0.lastStartAt <= uint64_t(0.03 * sr) && f->drv.nchord < 8) {
             DrvState& d = f->drv;
             int at = d.nchord;
-            while (at > 0 && d.chord[at - 1] > note) { d.chord[at] = d.chord[at - 1]; --at; }
-            d.chord[at] = note;
+            while (at > 0 && d.chord[at - 1] > note) { d.chord[at] = d.chord[at - 1]; d.chordOwn[at] = d.chordOwn[at - 1]; --at; }
+            d.chord[at] = note; d.chordOwn[at] = striking.own;
             ++d.nchord;
             return rt0.lastVoice;
         }
@@ -599,7 +594,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         int held = 0;
         for (int i = 0; i < numVoices; ++i) if (vs[i].on && vs[i].held && vs[i].pad < 0 && vs[i].layer < 0) { ++held; solo = i; }
         const bool together = held == 1 && vs[solo].note != note && now - rt0.lastStartAt <= uint64_t(0.03 * sr);
-        players = held > 1 || together;
+        players = held > 1 || section > 1 || together;
         if (held == 0 && rt0.lastVoice >= 0) solo = rt0.lastVoice; // (the next breath is the same player's)
     }
     if (tr.mode != MODE_POLY || (soloBlown(P) && !players)) {
@@ -616,7 +611,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         }
         if (overlap && v.snd == pg && P.priority != KP_LAST && v.nstack > 0) { // a key that is not the one waits under the one that is
             const int k = keyOf(v, P);
-            if (P.priority == KP_LOW ? note > k : note < k) { if (v.nstack < 16) v.stack[v.nstack++] = note; return solo; }
+            if (P.priority == KP_LOW ? note > k : note < k) { if (v.nstack < 16) { v.stackOwn[v.nstack] = striking.own; v.stack[v.nstack++] = note; } return solo; }
         }
         const bool strike = !legato || (P.again && !(slide && P.glideMode == GM_SLIDE));
         if (!strike && v.snd == pg) {
@@ -852,9 +847,27 @@ void Engine::makeRoom(int t, int need, int keep) {
     }
 }
 
-void Engine::lift(int t, int note, int rvel, bool posted) {
+void Engine::owned(Voice& v, const Stroke& s) { v.own = s.own; v.from = s.from; v.upVel = s.upVel; v.written = s.written; v.left = false; }
+
+// A player's looseness (or a consonant sung early) can bring a stroke in before the end of the one before it on that key. One
+// key is one string, so that one is let go now, and its own end, when it comes, finds nothing. Only the same track's written
+// notes, and only one written earlier: two written at one place are one stroke of two, and each ends when it is told
+void Engine::retire(int t, int lay, int note) {
+    if (!striking.written) return;
+    const int by = trk[size_t(t)].nextBy >= 0 ? trk[size_t(t)].nextBy : t;
+    for (int i = 0; i < numVoices; ++i) {
+        const Voice& v = voiceAt(t, lay < 0 ? i : numVoices + i);
+        if (!v.on || !v.held || v.note != note || v.layer != lay) continue;
+        // (left: another track's, held down until now by this one alone)
+        if (!v.left && (!v.written || v.by != by || v.from >= striking.from - 1e-6)) continue;
+        if (lay < 0) lift(t, note, v.upVel, v.own); else liftLayer(t, lay, note, v.upVel, v.own);
+    }
+}
+
+void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool posted) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
-    outNoteOff(t, note, rvel);
+    outNoteOff(t, note, rvel, own);
+    const auto its = [&](uint32_t o) { return own == ANYONE || o == own; };
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode == MODE_DRUMS) return;
     for (int i = 0; i < numVoices; ++i) {
@@ -863,11 +876,13 @@ void Engine::lift(int t, int note, int rvel, bool posted) {
         if ((tr.mode != MODE_POLY || soloBlown(patchOf(v))) && v.nstack > 1) { // back to the note still held, as a mono synth does
             int w = 0;
             bool gone = false; // one key at a time: the same note struck twice in a row is two entries
-            for (int j = 0; j < v.nstack; ++j) { if (!gone && v.stack[j] == note) { gone = true; continue; } v.stack[w++] = v.stack[j]; }
+            for (int j = 0; j < v.nstack; ++j) { if (!gone && v.stack[j] == note && its(v.stackOwn[j])) { gone = true; continue; } v.stackOwn[w] = v.stackOwn[j]; v.stack[w++] = v.stack[j]; }
             if (w > 0) {
                 v.nstack = w;
-                if (note == v.note) {
-                    v.note = keyOf(v, patchOf(v));
+                const int k = keyAt(v, patchOf(v));
+                if (gone && note == v.note) v.own = v.stackOwn[k];
+                if (gone && note == v.note && v.stack[k] != note) {
+                    v.note = v.stack[k];
                     if (v.gesture.slot>=0)
                         v.gesture=trk[size_t(t)].performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,i,v.note,v.vel,true,v.gesture.hand>=0);
                     v.pitchTarget = keyPitch(v.t, v.note);
@@ -877,14 +892,14 @@ void Engine::lift(int t, int note, int rvel, bool posted) {
             }
             v.nstack = 1;
         }
-        if (v.drv.nchord > 1 && v.note != note) { // a folded chord's other tones: out of the cycle (section 24)
+        if (v.drv.nchord > 1 && !(v.note == note && its(v.own))) { // a folded chord's other tones: out of the cycle (section 24)
             int w = 0;
-            for (int j = 0; j < v.drv.nchord; ++j) if (v.drv.chord[j] != note) v.drv.chord[w++] = v.drv.chord[j];
+            for (int j = 0; j < v.drv.nchord; ++j) if (v.drv.chord[j] != note || !its(v.drv.chordOwn[j])) { v.drv.chordOwn[w] = v.drv.chordOwn[j]; v.drv.chord[w++] = v.drv.chord[j]; }
             if (w > 0) v.drv.nchord = w;
             continue;
         }
         // engine.js releases a MONO voice on any note-off; that cuts a held note when an earlier one ends
-        if (v.note != note) continue;
+        if (v.note != note || !(its(v.own) || (left && v.left))) continue;
         v.relVel = float(std::clamp(rvel, 0, 127)) / 127.f; // (RELEASE VEL, section 57.3)
         if ((trk[size_t(t)].laneSustain || v.laneCaught) && tr.mode == MODE_POLY &&
             std::any_of(patchOf(v).ops.begin(), patchOf(v).ops.end(), [](const Op& o) { return o.type == OP_PIANO; })) {
@@ -921,6 +936,7 @@ int Engine::pressLayer(int t, int j, int note, int vel, int flags, int snd, int 
         for (int i = 0; i < numVoices; ++i) { Voice& v = voiceAt(t, numVoices + i); if (v.on && v.held && v.layer == j) release(v, false); }
         return -1;
     }
+    retire(t, j, note);
     int vi = 0;
     double best = 1e300;
     for (int i = 0; i < numVoices; ++i) {
@@ -939,11 +955,11 @@ int Engine::pressLayer(int t, int j, int note, int vel, int flags, int snd, int 
     return numVoices + vi;
 }
 
-void Engine::liftLayer(int t, int j, int note, int rvel) {
+void Engine::liftLayer(int t, int j, int note, int rvel, uint32_t own, bool left) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
     for (int i = 0; i < numVoices; ++i) {
         Voice& v = voiceAt(t, numVoices + i);
-        if (v.on && v.held && v.layer == j && v.note == note) { v.relVel = float(std::clamp(rvel, 0, 127)) / 127.f; release(v, false); }
+        if (v.on && v.held && v.layer == j && v.note == note && (own == ANYONE || v.own == own || (left && v.left))) { v.relVel = float(std::clamp(rvel, 0, 127)) / 127.f; release(v, false); }
     }
 }
 
@@ -1420,7 +1436,7 @@ void Engine::voiceStatus(int t, float decay) {
     st.pool[t] = used;
     if (playsOn[t] != t) { // (the keys it holds on another track's instrument)
         const TrackRt& in = trk[size_t(playsOn[t])];
-        for (int n = 0, k = 0; n < 128 && k < 2 * numVoices; ++n) if ((in.keys[0][n] >> t) & 1) st.heldNotes[t][k++] = uint8_t(n + 1);
+        for (int n = 0, k = 0; n < 128 && k < 2 * numVoices; ++n) if ((in.keys[0][n] >> t) & 0x100000001ull) st.heldNotes[t][k++] = uint8_t(n + 1);
     }
     // ---- the music driver (section 24): the rows its newest sounding voice plays (the screen's cursor), and its pad
     st.drvOn[t] = false;

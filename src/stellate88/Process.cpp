@@ -1984,7 +1984,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             } else off = int(std::floor((pend[i].pos - p0) * sps));
             if (now) {
                 const Pending& e = pend[i];
-                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd, e.x, e.before, e.from };
+                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd, e.x, e.before, e.from, e.own, e.upVel };
                 ++nd;
                 pend[i] = pend[--numPending];
             } else ++i;
@@ -2034,9 +2034,12 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             const LiveEv e = liveQ[li];
             liveQ[li] = liveQ[--numLive];
             if (e.flags & NOTE_POSTED) { if (e.type == ev::ON) postOn(e.t, e.note, e.vel); else postOff(e.t, e.note); }
-            else if (e.layer >= 0) { if (e.type == ev::ON) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags); else noteOffLayer(e.t, e.layer, e.note, e.vel); }
-            else if (e.type == ev::ON) noteOn(e.t, e.note, e.vel, e.flags);
-            else noteOff(e.t, e.note, e.vel);
+            else if (e.type == ev::ON) {
+                striking.own = e.own;
+                if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags); else noteOn(e.t, e.note, e.vel, e.flags);
+                striking = {};
+            } else if (e.layer >= 0) noteOffLayer(e.t, e.layer, e.note, e.vel, e.own);
+            else noteOff(e.t, e.note, e.vel, e.own);
             continue;
         }
         if (nextMidi <= nextDue) { handleMidi(midi[mj++]); continue; }
@@ -2045,13 +2048,14 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         TrackRt& rt = trk[size_t(std::clamp(int(e.t), 0, numTracks - 1))];
         switch (type) {
         case ev::ON:
-            endBefore(e, due + di, nd - di);
+            striking = { e.own, e.from, e.upVel, true };
             rt.nextX = e.x;
             if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
             else { trk[size_t(e.t)].nextLen = e.len; noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead); trk[size_t(e.t)].nextLen = 0; }
             rt.nextX = -1;
+            striking = {};
             break;
-        case ev::OFF: if (e.layer >= 0) noteOffLayer(e.t, e.layer, e.note, e.vel); else noteOff(e.t, e.note, e.vel); break; // (vel: its release velocity)
+        case ev::OFF: if (e.layer >= 0) noteOffLayer(e.t, e.layer, e.note, e.vel, e.own); else noteOff(e.t, e.note, e.vel, e.own); break; // (vel: its release velocity)
         case ev::HR: hardRestart(e.t, e.layer); break;
         case ev::STEP:
             rt.playStep = e.pat >= 0 ? e.local : -1;
