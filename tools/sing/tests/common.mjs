@@ -209,10 +209,13 @@ export function spread(arr) {
   };
 }
 
-/** Extract vowel nucleus entries from a plan.json (works with `part: "nucleus"` or vowel ARPAbet). */
+/**
+ * Extract vowel nucleus entries from a plan.json (works with `part: "nucleus"` or vowel ARPAbet).
+ * Their `note` is a MIDI pitch. In a plan with `notes` it is a number in that list (docs/SINGER.md).
+ */
 export function planVowels(plan) {
   if (!plan || !Array.isArray(plan.phones)) return [];
   return plan.phones
     .filter(p => p.part === 'nucleus' || (!p.part && isVowelPh(p.ph)))
-    .map(p => ({ ...p, basePh: stripStress(p.ph) }));
+    .map(p => ({ ...p, note: plan.notes ? plan.notes[p.note] : p.note, basePh: stripStress(p.ph) }));
 }

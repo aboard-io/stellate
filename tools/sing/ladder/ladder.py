@@ -39,6 +39,12 @@ def put(name, x, rate=48000):
     write_wav(OUT / f'{name}.wav', x, rate)
 
 
+def put_plan(name, phones, times):
+    """Where the phones of a sound are, for tools/sing/tests/stops.mjs."""
+    rows = [{**p, 't0': float(a), 't1': float(b)} for p, (a, b) in zip(phones, times)]
+    (OUT / f'{name}.plan.json').write_text(json.dumps({'phones': rows}, indent=1))
+
+
 def cents(sound, asked):
     return [round(c, 1) for c in tuning(sound, 48000, asked)]
 
@@ -61,11 +67,11 @@ def planned_pitch(sung, notes, count):
     return curve(count, marks)
 
 
-def planned(notes, key, pace, breaths=()):
+def planned(notes, key, pace, breaths=(), life=False):
     """The phrase in the singer's key and tempo; `breaths` [(note, seconds)] end a note early."""
     short = dict(breaths)
     return plan([{**n, 'start': n['start'] * pace, 'dur': n['dur'] * pace - short.get(i, 0),
-                  'midi': midi(n['midi']) + key} for i, n in enumerate(notes)])
+                  'midi': midi(n['midi']) + key} for i, n in enumerate(notes)], life=life)
 
 
 def place(frames, f0, notes, known):
@@ -87,7 +93,9 @@ def place(frames, f0, notes, known):
         made = planned(notes, key, pace, breaths_in(sung))
         ours = [p['t0'] for p in made['phones'] if p['part'] == 'nucleus']
         begin = float(np.median([v[1] - t for v, t in zip(vowels, ours)]))
-    return settle(align(frames, f0, made, known, begin), made), made, key, pace
+    sung = align(frames, f0, made, known, begin)
+    made = planned(notes, key, pace, breaths_in(sung), life=True)
+    return settle(sung, made), made, key, pace
 
 
 def breaths_in(sung):
@@ -111,6 +119,8 @@ def song(who, path, known):
     said = {'b': numbers(x, rate, copy, f0)}
     sung, made, key, pace = place(frames, f0, notes, known)
     print(who, ' '.join(f'{ph}@{a:.2f}' for ph, a, _ in sung))
+    put_plan(f'{who}-a-recording', made['phones'], [(a, b) for _, a, b in sung])
+    put_plan(f'{who}-d-our-pitch-and-time', made['phones'], [(p['t0'], p['t1']) for p in made['phones']])
     tune = [midi(n['midi']) + key for n in notes]
     ours = planned_pitch(sung, tune, len(f0))
     third = render(frames, ours)

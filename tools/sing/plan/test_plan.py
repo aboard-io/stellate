@@ -8,6 +8,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from plan import plan  # noqa: E402
+from plan.life import FURTHEST  # noqa: E402
 from plan.pitch import hertz  # noqa: E402
 from plan.plan import GLIDES, LENGTHS, LEAD, midi  # noqa: E402
 
@@ -15,7 +16,8 @@ PHRASES = Path(__file__).resolve().parents[1] / 'phrases'
 
 
 def line(*notes, each=0.5, **more):
-    """Notes of one length, end to end: (name, text)."""
+    """Notes of one length, end to end: (name, text). Exact, unless a singer's `life` is asked for."""
+    more = {'life': False, **more}
     return plan([{'midi': n, 'start': i * each, 'dur': each, 'text': t} for i, (n, t) in enumerate(notes)], **more)
 
 
@@ -43,7 +45,7 @@ class Timing(unittest.TestCase):
             if p['part'] == 'nucleus':
                 first.setdefault(p['note'], p['t0'])
         for note, start in first.items():
-            self.assertAlmostEqual(start, made['beats'][note], 4)
+            self.assertLess(abs(start - made['beats'][note]), FURTHEST + 1e-4)
 
     def test_every_phrase_keeps_the_rules(self):
         for path in sorted(PHRASES.glob('*.plan.json')):
@@ -118,6 +120,40 @@ class Pitch(unittest.TestCase):
         self.assertAlmostEqual(c.max(), 40, delta=1.5)
         self.assertEqual(np.abs(c[:int((LEAD + 0.3) / 0.005)]).max(), 0)
         self.assertEqual(abs(c[-1]), 0)
+
+
+
+class Life(unittest.TestCase):
+    MERRILY = [(n, t) for n in ('C5', 'G4', 'C5') for t in ('mer-', 'ri-', 'ly')]
+
+    def test_the_same_phrase_is_sung_the_same_and_the_same_word_is_not(self):
+        made = line(*self.MERRILY, each=0.2, life=True)
+        self.assertEqual(made, line(*self.MERRILY, each=0.2, life=True))
+        long = [p['t1'] - p['t0'] for p in made['phones'] if p['ph'] in ('M', 'R', 'L')]
+        self.assertTrue(all(abs(long[i] - long[i + 6]) > 1e-4 for i in range(3)))
+
+    def test_a_held_note_strays_a_little(self):
+        f0 = np.array(line(('A4', 'ah'), each=6, life=True)['f0'])
+        spread = np.std(1200 * np.log2(f0 / 440))
+        self.assertGreater(spread, 4)
+        self.assertLess(spread, 12)
+
+    def test_no_two_cycles_of_a_vibrato_are_alike(self):
+        ask = {'rate': 5.5, 'depth': 50, 'delay': 0.3}
+        for life, least, most in ((False, 0, 0.02), (True, 0.03, 0.12)):
+            f0 = np.array(line(('A4', 'ah'), each=6, vibrato=ask, life=life)['f0'])
+            c = 1200 * np.log2(f0 / 440)[200:1100]
+            c = c - np.convolve(np.pad(c, 20, 'edge'), np.ones(41) / 41, 'valid')
+            up = np.flatnonzero((c[:-1] < 0) & (c[1:] >= 0))
+            cycles = np.diff(up + c[up] / (c[up] - c[up + 1]))
+            self.assertTrue(least <= np.std(cycles) / np.mean(cycles) <= most, np.std(cycles) / np.mean(cycles))
+
+    def test_a_breath_is_marked_in_a_rest(self):
+        note = {'midi': 60, 'dur': 0.5, 'text': 'ah'}
+        made = plan([{**note, 'start': 0}, {**note, 'start': 1.5}])
+        (a, b), = made['breaths']
+        rest = [p for p in made['phones'] if p['ph'] == 'PAU'][1]
+        self.assertTrue(rest['t0'] < a < b <= rest['t1'] + 1e-6)
 
 
 if __name__ == '__main__':
