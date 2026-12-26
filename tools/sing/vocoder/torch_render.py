@@ -55,5 +55,8 @@ def render_torch(env, hiss, voiced, f0, seed=1, start=0):
     swell = torch.sqrt(1 + pulse[:, None] * beat[:, :, None, :])
     grain = torch.as_tensor(noise(frames * SPAN, seed, start), dtype=env.dtype, device=env.device)
     grain = grain.reshape(BANDS, frames, SPAN).transpose(0, 1)
-    breath = (10 ** (line(hiss.clamp(min=FLOOR)) / 20) * swell * grain).sum(2)
+    hiss = hiss.clamp(min=FLOOR)
+    rise = (held(hiss) - hiss)[..., None]
+    level = hiss[..., None] + rise * grid.climb(rise, t, torch.clamp)
+    breath = (10 ** (level / 20) * swell * grain).sum(2)
     return (tone + breath).reshape(batch, -1)

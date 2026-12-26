@@ -2,7 +2,7 @@
 import numpy as np
 
 from . import grid, pitch
-from .analyse import attacks
+from .analyse import attacks, over
 from .grid import HOP, erb
 from .pitch import windows
 
@@ -52,9 +52,10 @@ def tuning(sound, rate, asked):
     return float(np.median(off)), float(np.quantile(off, 0.9))
 
 
-def bursts(x, x_rate, y, y_rate, voiced):
-    """At each burst of the recording: how many dB the sound jumps there, in the recording and in the copy, and how
-    many ms apart the two jumps are. [(own, copy, apart)]"""
+def bursts(x, x_rate, y, y_rate):
+    """At each burst of the recording: how many dB the sound over 2 kHz jumps there, in the recording and in the
+    copy, and how many ms apart the two jumps are. [(own, copy, apart)]"""
+    x, y = over(x, x_rate), over(y, y_rate)
     def jumps(s, rate, at):
         t = at + np.arange(-6, 6.5, 0.5) / 1000
         power = np.concatenate([[0], np.cumsum(s * s)])
@@ -63,7 +64,7 @@ def bursts(x, x_rate, y, y_rate, voiced):
         rise = 10 * np.log10(mean(t, t + 0.003) / mean(t - 0.008, t - 0.0005))
         return rise.max(), t[rise.argmax()]
     out = []
-    for cut in attacks(x, x_rate, voiced):
+    for cut in attacks(x, x_rate):
         own, when = jumps(x, x_rate, cut / x_rate)
         copy, then = jumps(y, y_rate, cut / x_rate)
         out.append((float(own), float(copy), float(then - when) * 1000))

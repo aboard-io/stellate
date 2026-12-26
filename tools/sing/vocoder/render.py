@@ -1,14 +1,14 @@
 """Frames and f0 to sound. Every sound is made here: vowels, hisses, bursts. There is no second path.
 
 A frame stands at time j x HOP. Between frames f0 moves in a straight line, and so do a harmonic's size and
-phase; a noise band moves in a straight line in dB, so a burst that comes out of silence is up in about a
-millisecond, not in a whole frame. Nothing is drawn at random but the noise itself.
+phase; a noise band moves in a straight line in dB, but for a sudden rise, a burst, which waits and is up in a
+millisecond (grid.climb). Nothing is drawn at random but the noise itself.
 """
 from functools import lru_cache
 
 import numpy as np
 
-from .grid import (BANDS, FADE, FLOOR, HIGH, LAG, PULSE, RATE, SPAN, band_gains, phase_matrix, read)
+from .grid import (BANDS, FADE, FLOOR, HIGH, LAG, PULSE, RATE, SPAN, band_gains, climb, phase_matrix, read)
 
 LOOP = 1 << 20       # the noise comes round again after 21.8 s, with no seam
 
@@ -73,7 +73,8 @@ def render(frames, f0, seed=1, parts=False):
         p = phase[j, on, None] * (1 - t) + phase2[j, on, None] * t
         tone[j] = np.sum(a * np.cos(2 * np.pi * k[on, None] * (cycle[j] % 1) + p), 0)
     hiss = np.maximum(hiss, FLOOR)
-    level = hiss[:, :, None] * (1 - t) + held(hiss)[:, :, None] * t
+    rise = (held(hiss) - hiss)[:, :, None]
+    level = hiss[:, :, None] + rise * climb(rise, t, np.clip)
     v = voiced[:, None] * (1 - t) + held(voiced)[:, None] * t
     beat = np.cos(2 * np.pi * cycle - LAG)
     swell = np.sqrt(1 + PULSE[:, None] * (v * beat)[:, None, :])

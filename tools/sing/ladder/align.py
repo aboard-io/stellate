@@ -1,59 +1,96 @@
-"""Where each phone of a sung line is. A speech recogniser (pocketsphinx, in the venv) is told the words.
+"""Where each phone of a sung line is.
 
-It knows speech, not song, and mostly gives up on singing. So it is tried on the recording and on the same frames
-rendered at several speakers' pitches. A try counts only if each vowel is on the tune's own note, and one try may
-still put a sound a third of a second out, so each moment is the middle one of all the tries."""
-from collections import Counter
-
+What each phone sounds like is learned from the speaker's labelled sentences. The plan says which phones come, on
+what notes, and about how long each is. The best way through the recording is then the one where the sounds, the
+notes and the lengths agree together. A speech recogniser was tried first: it knows no tune and no beat, and put
+whole held vowels into the consonant after them."""
 import numpy as np
-from pocketsphinx import Decoder
 
-from vocoder import HOP, render
+from vocoder import HOP, analyse, read_wav
+from vocoder.edges import CORPUS, labels, sentences
+from vocoder.grid import CENTRES, GRID, WIDTHS
+from vocoder.grid import read as read_at
 
+BANDS = np.flatnonzero((CENTRES > 200) & (CENTRES < 6500))
+LONGEST = 420        # frames in one phone
 VOWELS = set('AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW'.split())
 
 
-def recognise(x, text):
-    """[(phone, start, end)] of 16 kHz sound, or None."""
-    x = x + np.random.default_rng(1).standard_normal(len(x)) * 1e-4
-    pcm = (x / np.abs(x).max() * 20000).astype('<i2').tobytes()
-    d = Decoder(lm=None, loglevel='FATAL', beam=1e-80, wbeam=1e-60, pbeam=1e-80)
-    try:
-        d.set_align_text(text)
-        for second in (False, True):
-            if second:
-                d.set_alignment()
-            d.start_utt()
-            d.process_raw(pcm, full_utt=True)
-            d.end_utt()
-        found = [(p.name, p.start / 100, (p.start + p.duration) / 100) for word in d.get_alignment() for p in word]
-    except RuntimeError:
-        return None
-    return [(ph if ph not in ('SIL', '+NSN+', '+SPN+') else 'PAU', a, b) for ph, a, b in found]
+def features(frames, f0):
+    """What a phone is known by: the shape of its spectrum, its loudness, and whether it is voiced."""
+    count = np.maximum(WIDTHS / f0[:, None], 0.5)
+    tone = 10 ** (read_at(frames['env'], np.tile(CENTRES, (len(f0), 1))) / 10) / 2 * count * frames['voiced'][:, None]
+    level = 10 * np.log10(tone + 10 ** (frames['noise'] / 10) + 1e-9)[:, BANDS]
+    loud = 10 * np.log10(np.sum(10 ** (level / 10), 1))
+    loud -= np.quantile(loud, 0.9)
+    speech = loud > -30
+    level = np.maximum(level - level.max(1, keepdims=True), -45)
+    level -= level[speech].mean(0)                          # what is this voice's and not the phone's
+    return np.column_stack([level, np.maximum(loud, -50), 25 * frames['voiced']])
 
 
-def align(x, rate, frames, f0, text, tune):
-    """(phones, key): key is what to add to the tune (MIDI) to be where the singer is. None if nothing fits."""
-    from scipy.signal import resample_poly
-    tune = np.array(tune, float)
-    tries = [resample_poly(x, 16000, rate)]
-    tries += [resample_poly(render(frames, f0 * hz / np.median(f0)), 1, 3) for hz in range(90, 211, 10)]
-    good = []
-    for sound in tries:
-        phones = [p for p in recognise(sound, text) or [] if p[0] != 'PAU']
-        vowels = [p for p in phones if p[0] in VOWELS]
-        if len(vowels) != len(tune):
-            continue
-        sung = np.array([np.median(f0[int(a / HOP):int(b / HOP) + 1]) for _, a, b in vowels])
-        off = 69 + 12 * np.log2(sung / 440) - tune
-        key = float(np.median(off))
-        if np.max(np.abs(off - key)) < 2:
-            good.append((tuple(p[0] for p in phones), key, [p[1:] for p in phones]))
-    if not good:
-        return None
-    names = Counter(g[0] for g in good).most_common(1)[0][0]
-    good = [g for g in good if g[0] == names]
-    times = np.median([g[2] for g in good], 0)
-    apart = float(np.quantile(np.ptp([g[2] for g in good], 0), 0.9)) * 1000
-    print(f'the words: {len(good)} tries agree; nine moments in ten are within {apart:.0f} ms')
-    return [(ph, float(a), float(b)) for ph, (a, b) in zip(names, times)], float(np.median([g[1] for g in good]))
+def learn(count=80):
+    """{phone: mean}, and one inverse spread for all."""
+    seen = {}
+    for path in sentences(count):
+        x, rate = read_wav(path)
+        frames, f0 = analyse(x, rate)
+        made = features(frames, f0)
+        for ph, a, b in labels(CORPUS / 'lab' / (path.stem + '.lab')):
+            ph = {'ax': 'AH'}.get(ph, ph.upper())
+            some = made[int(np.ceil(a / HOP)):int(b / HOP) + 1]
+            seen.setdefault(ph, []).append(some)
+    seen = {ph: np.concatenate(v) for ph, v in seen.items()}
+    means = {ph: v.mean(0) for ph, v in seen.items()}
+    spread = np.cov(np.concatenate([v - v.mean(0) for v in seen.values()]).T) + np.eye(len(means['AA']))
+    return means, np.linalg.inv(spread)
+
+
+def align(frames, f0, made, known):
+    """[(phone, start, end)] for the plan's phones, rests too; made's times say how long each should be.
+
+    made['notes'] must be the notes as this singer has them."""
+    means, inverse = known
+    x = features(frames, f0)
+    here = 69 + 12 * np.log2(f0 / 440)
+    voiced = frames['voiced'] > 0.5
+    phones = [p for p in made['phones'] if p['ph'] != 'PAU']
+    steps = [('PAU', None, 0)]
+    for i, p in enumerate(phones):
+        steps.append((p['ph'], p, p['t1'] - p['t0']))
+        if i + 1 == len(phones) or p['word'] != phones[i + 1]['word'] or p['note'] != phones[i + 1]['note']:
+            steps.append(('PAU', None, 0))
+    count = len(x)
+    best, came = np.full(count + 1, np.inf), []
+    best[0] = 0
+    longs = np.arange(1, LONGEST)
+    for ph, p, want in steps:
+        d = x - means[ph]
+        own = 0.25 * np.minimum(np.einsum('ij,jk,ik->i', d, inverse, d), 60)
+        if p and p['part'] == 'nucleus':
+            off = here - made['notes'][p['note']]
+            own = own + np.where(voiced, np.minimum(3 * off ** 2, 12), 4)
+        elif p:
+            own = own + 1                                   # or a consonant off the note would be the cheaper
+        total = np.concatenate([[0], np.cumsum(own)])
+        if p:
+            # as long as planned, give or take a half; a held vowel may be any part of its note
+            usual = (12 if p['part'] == 'nucleus' else 30) * np.log(longs * HOP / want) ** 2 + 400 * (longs < 5)
+        else:
+            usual = 6 + 0.02 * longs
+        new, back = best.copy() if not p else np.full(count + 1, np.inf), np.arange(count + 1)
+        for n, u in zip(longs, usual):
+            if n > count:
+                break
+            got = best[:-n] + total[n:] - total[:-n] + u
+            better = got < new[n:]
+            new[n:][better] = got[better]
+            back[n:][better] = np.flatnonzero(better)
+        best = new
+        came.append(back)
+    at, out = count, []
+    for (ph, _, _), back in zip(steps[::-1], came[::-1]):
+        if back[at] != at:
+            out.append((ph, back[at] * HOP, at * HOP))
+        at = back[at]
+    return out[::-1]

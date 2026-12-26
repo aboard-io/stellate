@@ -10,7 +10,7 @@ from functools import lru_cache
 import numpy as np
 
 from . import pitch
-from .grid import BANDS, BINS, EDGES, FLOOR, GRID, HIGH, HOP, RATE, WIDTHS, band_gains, place
+from .grid import BANDS, BINS, EDGES, FLOOR, GRID, HIGH, HOP, RATE, WIDTHS, band_gains, climb, place
 from .pitch import runs
 from .render import render
 
@@ -85,27 +85,49 @@ def voice_part(sizes, f0, cycles, rate):
     return out
 
 
-def attacks(x, rate, voiced):
-    """Where sound breaks out at once in an unvoiced stretch: the bursts. In samples."""
+def over(x, rate, hz=2000.0):
+    """x with its lows taken off: a burst is clearest where the voice is weakest."""
+    f = np.fft.rfftfreq(len(x), 1 / rate)
+    r = (f / hz) ** 3
+    return np.fft.irfft(np.fft.rfft(x) * r / np.sqrt(1 + r * r), len(x))
+
+
+def rises(x, rate, ago=20):
+    """(dB, one each half millisecond: the next 3 ms against the last `ago` half milliseconds; the powers)."""
     block = max(1, int(0.0005 * rate))
     e = np.add.reduceat(x * x, np.arange(0, len(x) - len(x) % block, block)) / block + 1e-12
     s = np.concatenate([[0], np.cumsum(e)])
-    i = np.arange(20, len(e) - 6)
-    if not len(i):
-        return []
-    after, before = (s[i + 6] - s[i]) / 6, (s[i - 1] - s[i - 20]) / 19
-    rise = 10 * np.log10(after / before)
-    loud = 10 * np.log10(after) > 10 * np.log10(np.convolve(e, np.ones(40) / 40, 'same').max()) - 50
-    frame = np.minimum(np.round((i * block) / rate / HOP).astype(int), len(voiced) - 1)
-    # a voice's own pulses are not bursts
-    rise[~loud | voiced[frame] | voiced[np.maximum(frame - 1, 0)]] = 0
+    i = np.arange(ago, len(e) - 6)
+    out = np.zeros(len(e))
+    if len(i):
+        after, before = (s[i + 6] - s[i]) / 6, (s[i - 1] - s[i - ago]) / (ago - 1)
+        loud = np.convolve(e, np.ones(40) / 40, 'same').max() * 1e-5
+        out[i] = np.where(after > loud, 10 * np.log10(after / before), 0)
+    return out, e
+
+
+def attacks(x, rate, voiced=None, rest=None):
+    """Where sound breaks out at once: the bursts. In samples.
+
+    Under a voice (a B or a D has one) a burst is looked for in what the harmonics leave, over 2 kHz, and against
+    20 ms, for the voice's own pulses are sudden too."""
+    rise, e = rises(x, rate)
+    # some are only heard high up, over a hum
+    high, e2 = rises(over(x, rate), rate)
+    rise, e = np.maximum(rise, high), np.where(high > rise, e2, e)
+    if voiced is not None:
+        frame = np.minimum(np.round(np.arange(len(rise)) * 0.0005 / HOP).astype(int), len(voiced) - 1)
+        under = voiced[frame] | voiced[np.maximum(frame - 1, 0)]
+        beneath, e2 = rises(over(rest, rate), rate, 40)
+        rise = np.where(under, beneath, rise)
+        e = np.where(under, e2, e)
+    block = max(1, int(0.0005 * rate))
     found = []
-    while rise.max() > 10:
+    while len(rise) and rise.max() > 10:
         at = int(rise.argmax())
         # the rise is widest a little before the burst: the burst is where the sound itself is first strong
-        near = e[i[at] - 2:i[at] + 8]
-        begin = i[at] - 2 + int(np.argmax(near > 0.1 * near.max()))
-        found.append(int(begin * block))
+        near = e[at - 2:at + 8]
+        found.append((at - 2 + int(np.argmax(near > 0.1 * near.max()))) * block)
         rise[max(0, at - 30):at + 30] = 0
     return sorted(found)
 
@@ -153,8 +175,10 @@ def noise_powers(rest, rate, f0, voiced, sudden):
 
 
 def ramp(p, q):
-    """The mean power of a frame that goes from p to q in a straight line in dB, as render does it."""
-    return (p - q) / np.where(np.abs(np.log(p / q)) < 1e-6, 1, np.log(p / q)) + (np.abs(np.log(p / q)) < 1e-6) * p
+    """The mean power of a frame that goes from p to q as render does it."""
+    t = (np.arange(48) + 0.5) / 48
+    rise = 10 * np.log10(q / p)[:, None]
+    return np.mean(p[:, None] * 10 ** (rise * climb(rise, t, np.clip) / 10), 1)
 
 
 def opening(energy, before, after):
@@ -239,12 +263,19 @@ def analyse(x, rate, low=65.0, high=1100.0):
     cycles = phase_at_samples(f0, len(x), rate)
     sizes, lets = harmonics(x, rate, f0, voiced, cycles)
     rest = x - voice_part(sizes, f0, cycles, rate)
-    powers = noise_powers(rest, rate, f0, voiced, attacks(x, rate, voiced))
+    sudden = attacks(x, rate, voiced, rest)
+    powers = noise_powers(rest, rate, f0, voiced, sudden)
     shares = np.interp(np.log(f0), *share_table())
+    bursting = np.zeros(len(f0), bool)
+    for cut in sudden:
+        first = int(round(cut / rate / HOP))
+        bursting[first:first + 3] = True
+    burst = powers.copy()
     powers = np.where(voiced[:, None] & (powers > 1e-12), powers / shares[:, None], powers)
     clean = without_noise(sizes, lets, f0, powers, rate)
     frames = {'env': envelope(clean, f0, voiced, rate), 'voiced': voiced.astype(float), 'hop': HOP}
     powers = without_movement(x, rate, frames, f0, powers)
+    powers[bursting] = burst[bursting]                      # a burst under a voice is no movement of the voice's
     frames['noise'] = np.maximum(10 * np.log10(powers), FLOOR)
     return frames, f0
 
