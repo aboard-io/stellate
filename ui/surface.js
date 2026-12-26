@@ -326,7 +326,10 @@ function roomBody(box, thing) {
     close() {
       mine.gone = true;
       mine.on?.close?.();
+      // (it may be closed before it is all there, and its track is taken already)
+      if (!mine.on && mine.before != null) mine.took = { was: mine.before, now: g.U.t };
       giveBack(mine);
+      mine.left = g.U.t;
       if (room === mine) { room = null; W.S88Rooms.opened(''); }
       if (extra?.id === id) extra = null;
       document.body.classList.toggle('roomed', !!room);
@@ -348,9 +351,9 @@ async function fill(mine, el, e) {
     el.replaceChildren();
     W.S88Rooms.under(app.thing(mine.id)?.name || '');
     // (a room for recordings, say, takes a track that has one. That is the room's choice, and not the hand's: see close)
-    const was = g.U.t;
+    const was = mine.before = g.U.t;
     on = await W.S88Rooms.mount(mine.id, el, g);
-    if (g.U.t !== was) mine.took = { was, now: g.U.t };
+    if (!mine.gone || g.U.t !== mine.left) mine.took = { was, now: g.U.t };
   }
   // (closed while it was being made)
   if (mine.gone) { on.close?.(); giveBack(mine); return g.paint(); }

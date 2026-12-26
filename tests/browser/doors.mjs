@@ -42,7 +42,8 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
     await page.locator(`.za-f[data-place="${id}"] .za-h button[data-key=close]`).click();
     await page.waitForFunction(i => !window.S88Surface.app.state.open.some(o => o.id === i), id);
     if (phone) await page.locator('[data-k="dock.tracks"]').click();
-    await page.waitForTimeout(60);
+    // (what is drawn closes a frame or two after the state says so, more on a busy machine)
+    for (let i = 0; i < 20 && JSON.stringify(await song(page)) !== JSON.stringify(before); ++i) await page.waitForTimeout(50);
     assert.deepEqual(await song(page), before, `${of}: back from ${id}, the song is where it was`);
   }
   // ---- Perform, from the menu of the song, and its three doors
