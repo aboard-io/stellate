@@ -227,7 +227,7 @@ try {
     await f.waitForTimeout(200);
   };
   const whole = () => song(f, 'JSON.stringify([s.tracks, s.groups, s.fx, s.master])');
-  for (const [place, what] of [['mix', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] [role=slider]']]) {
+  for (const [place, what] of [['mix', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] .mp-grab .mp-ring']]) {
     await f.evaluate(x => { S88Surface.visit(x); }, place);
     await f.waitForTimeout(700);
     const spots = await f.evaluate(q => [...document.querySelectorAll(q)].map(e => e.getBoundingClientRect()).filter(r => r.width && r.top > 200 && r.bottom < 780).slice(0, 4).map(r => [r.left + r.width / 2, r.top + r.height / 2]), what);
@@ -243,6 +243,10 @@ try {
   { const at = await f.evaluate(() => { const r = [...document.querySelectorAll('[data-in=main] :is(.pl-knob, .pc-fd, .pc-sl)')].map(e => e.getBoundingClientRect()).find(r => r.width && r.top > 200 && r.bottom < 780); return [r.left + r.width / 2, r.top + r.height / 2]; }), was = await whole();
     await finger(at, [at[0] + 6, at[1] + 60], 400);
     assert.notEqual(await whole(), was, 'after a rest on it the finger has the knob'); }
+  { await f.evaluate(() => { for (const e of document.querySelectorAll('[data-in=main] *')) if (e.scrollTop) e.scrollTop = 0; });
+    const at = await f.evaluate(() => { const r = document.querySelector('[data-in=main] .mp-grab .mp-ring').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }), was = await whole();
+    await finger(at, [at[0] + 50, at[1]]);
+    assert.notEqual(await whole(), was, 'a finger that goes across moves what is played, in the picture of the instrument'); }
   await f.context().close();
 
   assert.deepEqual(errors, [], 'no errors in the page');
