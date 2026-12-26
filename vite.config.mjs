@@ -25,15 +25,11 @@ function stellateMockApi() {
 const systemMap = { name: 'stellate-atlas', async configureServer(server) { const { atlas } = await import('./tools/atlas/server.mjs'); server.middlewares.use((q, r, next) => /^\/atlas\//.test(q.url) ? atlas(q, r) : next()); } };
 
 /** comments on the page are kept in a folder of this machine (docs/FEEDBACK.md) */
-const comments = {
-  name: 'stellate-feedback',
-  configureServer(server) { this.keep(server); },
-  configurePreviewServer(server) { this.keep(server); },
-  keep(server) {
-    const feedback = keeper({ root: import.meta.dirname });
-    server.middlewares.use(async (q, r, next) => { if (!await feedback(q, r)) next(); });
-  },
-};
+function keepComments(server) {
+  const feedback = keeper({ root: import.meta.dirname });
+  server.middlewares.use(async (q, r, next) => { if (!await feedback(q, r)) next(); });
+}
+const comments = { name: 'stellate-feedback', configureServer: keepComments, configurePreviewServer: keepComments };
 
 export default defineConfig({
   root: 'ui',

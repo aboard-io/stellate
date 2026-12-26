@@ -415,7 +415,9 @@ function overDialogs() {
   const at = top();
   for (const e of document.querySelectorAll('.fb-alone')) if (e.parentElement !== at) e.remove();
   if (!at.matches('dialog') || at.querySelector('.fb')) return;
-  over(h('div', { class: 'fb-layer fb-alone' }, buttons()));
+  const bar = [...document.querySelectorAll('.fb')].find(e => e.offsetWidth)?.getBoundingClientRect();
+  const el = over(h('div', { class: 'fb-layer fb-alone' }, buttons()));
+  if (bar) Object.assign(el.style, { left: bar.left + 'px', top: bar.top + 'px', right: 'auto' });
 }
 new MutationObserver(() => queueMicrotask(overDialogs)).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'], childList: false });
 
