@@ -24,6 +24,14 @@ console.log(`ok   joins: a slur dips ${mean(slur).toFixed(1)} dB, a new stroke $
   const solo = (track, amount) => { const s = song(held, at(amount, track), low); s.tracks[1].level = 0; return play(s, 44); }, mine = solo(0, 50), under = solo(1, 50);
   const by = level(mine, 0.5, 9) - level(under, 0.5, 9), flat = solo(0, 0), up = x => level(x, 4.4, 1.2) - level(x, 0.4, 1.2), rise = up(mine) - up(flat); assert.ok(by > 2, 'the tune is in front: ' + by); assert.ok(rise > 1, 'a phrase rises: ' + rise);
   console.log(`ok   the tune is ${by.toFixed(1)} dB in front, its phrase rises ${rise.toFixed(1)} dB; at 0 not a sample differs`); }
+{ // an even hand: A4, which the wood lifts, is leaned on less for as long as it is held; and on the tune the hand rocks wider
+  const run = (n, amount, tune) => play(song([[0, n, 12]], { play: { amount, phrases: [0, 6, 12, 12], tune: tune ? [[0, 0]] : [] } }), 14), by = n => level(run(n, 0), 1.2, 1.4) - level(run(n, 50), 1.2, 1.4), less = by(69) - by(74);
+  assert.ok(less > 2, 'A4 less by more than D5 is: ' + less);
+  // (how far the pitch swings: the least and most frequency of 25 ms pieces, from where the wave crosses nought)
+  const swing = x => { const f = []; for (let t = 1.2; t < 2.4; t += 0.0125) { const c = []; for (let i = Math.round(t * RATE); c.length < 12; ++i) if (low[i] < 0 && low[i + 1] >= 0) c.push(i - low[i] / (low[i + 1] - low[i])); f.push(11 * RATE / (c[11] - c[0])); } f.sort((a, b) => a - b); return 1200 * Math.log2(f[Math.floor(f.length * 0.95)] / f[Math.floor(f.length * 0.05)]); };
+  let low; const wide = x => { low = new Float32Array(x.length); let a = 0, b = 0; const k = 0.05; for (let i = 0; i < x.length; ++i) { a += k * (x[i] - a); b += k * (a - b); low[i] = b; } return swing(); };
+  const plain = wide(run(76, 0, true)), sung = wide(run(76, 50, true)); assert.ok(sung > plain * 1.2, 'the tune is rocked wider: ' + plain + ' then ' + sung);
+  console.log(`ok   A4 comes ${less.toFixed(1)} dB nearer its neighbours; the tune's vibrato goes from ${plain.toFixed(0)} to ${sung.toFixed(0)} cents`); }
 { // held over the join of two sections, where the part's next pattern begins with a rest: neither cut nor struck again
   const s = song([[8, 62, 16]]), t = s.tracks[0]; t.patterns[0].len = 16; t.patterns.push({ name: 'B', len: 16, notes: [{ s: 12, n: 64, l: 2, v: 70 }] });
   s.scenes.push({ id: 'b', name: 'B', pats: [1] }); s.sections = [{ scene: 's', bars: 1 }, { scene: 'b', bars: 1 }];

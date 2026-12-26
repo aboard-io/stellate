@@ -194,7 +194,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 pl.apX = lp;
                 pl.apY = ap;
                 float in = pm * 0.25f + n9Exc;
-                if (plBow[k] > 0 && s.st && s.st < 4) in += engine.srand(v.t) * plBow[k] * (0.4f + 0.6f * s.env);
+                if (plBow[k] > 0 && s.st && s.st < 4) in += (float(engine.throwOf(v) >> 8) / float(1 << 24) * 2 - 1) * plBow[k] * (0.4f + 0.6f * s.env);
                 const float y = ap * plG[k] + in;
                 pl.buf[pl.w & (pluckLen - 1)] = std::fabs(y) < 1e-20f ? 0.f : y; // no denormals in the string
                 pl.w = (pl.w + 1) & (pluckLen - 1);

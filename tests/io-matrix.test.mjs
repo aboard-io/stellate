@@ -41,6 +41,7 @@ const ctx = {
   DataView,
   TextEncoder,
   TextDecoder,
+  URLSearchParams,
   performance: { now: () => Date.now() },
 };
 ctx.window = ctx;
@@ -49,6 +50,8 @@ ctx.self = ctx;
 vm.createContext(ctx);
 
 const runFile = full => vm.runInContext(fs.readFileSync(full, 'utf8'), ctx, { filename: full });
+// the commands' own words come first, as in ui/script.html
+for (const f of ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js']) runFile(path.join(UI, 'lib/l10n', f));
 runFile(path.join(UI, 'model.js'));
 for (const p of pkg.packages) {
   if (p.bootstrap) continue;

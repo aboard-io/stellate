@@ -1688,7 +1688,7 @@ void trackBases(Track& tr) {
             Track::Base& b = tr.basesOf(g)[k];
             for (int o = 0; o < numOps; ++o) { b.d[o] = P.ops[size_t(o)].env.d; b.r[o] = P.ops[size_t(o)].env.r; }
             b.md = P.menv.d; b.mr = P.menv.r; b.drive = P.drive; b.fenv = P.fenv; b.cut = P.cut; b.res = P.res;
-            for (int o = 0; o < numOps; ++o) { b.s[o] = P.ops[size_t(o)].env.s; b.py[o] = P.ops[size_t(o)].posY; }
+            for (int o = 0; o < numOps; ++o) { b.s[o] = P.ops[size_t(o)].env.s; b.py[o] = P.ops[size_t(o)].posY; b.damp[o] = P.ops[size_t(o)].damp; }
         }
     applyDecay(tr);
     refreshLayers(tr);
@@ -2387,6 +2387,9 @@ void applyDecayValue(Track& t, float decay) {
             // FM6 and FM4 run their own envelopes: DECAY moves their TIME instead (a doubling about 20 of TIME, the
             // chip's rates a doubling about 6 apart: as the other operators' decay, twice as long every 25 of DECAY)
             if (op.type == OP_FM6 || op.type == OP_FM4) op.posY = clampf(b.py[o] - (clampf(decay, 0, 100) - 50) * 0.78f, 0, 127);
+            // a plucked string rings by its own losses, not by an envelope: DECAY moves its ring, from a palm on the
+            // strings to one that sings; at 50 it is as the sound was made
+            if (op.type == OP_GUITAR) op.damp = clampf(b.damp[o] + clampf(decay, 0, 100) - 50, 0, 100);
         }
         P.menv.d = b.md * mul;
         P.menv.r = b.mr * mul;

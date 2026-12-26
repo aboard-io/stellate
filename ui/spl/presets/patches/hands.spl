@@ -6,19 +6,25 @@
 use "presets"
 let presets = []
 
-def hand(name, cat, group, home, tags, about, model, knobs, release, mod)
+# (who: the player of what is struck with a hand or a stick, docs/PLAYER.md; claps, shakers and the tabla have hands of their own)
+let STRIKER = {player: 50, handling: 20}
+def hand(name, cat, group, home, tags, about, model, knobs, release, mod, who)
   return patch({name: name, cat: cat, group: group, home: home, phrase: "strike", tags: tags, about: about,
-    patch: {filter: 0, slop: 0, mod: mod,
+    patch: fill({filter: 0, slop: 0, mod: mod,
       ops: [fill({type: "HAND", wave: model, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, cons: 0, dens: 0, snap: 0, sub: 0,
-        env: {a: 0, d: 6000, s: 100, r: release}}, knobs), {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]},
+        env: {a: 0, d: 6000, s: 100, r: release}}, knobs), {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]}, who),
     flat: {env: "the model shapes its own decay: what is struck dies as it does", vel: "a harder stroke is brighter as well as louder"}})
 end
 let DAMPED = [{src: 7, dst: "OP A DAMP", amt: 45}]
 def drum(name, tags, about, model, knobs)
-  return hand(name, "Drums", "Tuned drum", 60, tags, about, model, knobs, 2500, [{src: 7, dst: "OP A DAMP", amt: 45}])
+  let who = {player: 50, handling: 20}
+  if name == "Tabla, model"
+    who = {}
+  end
+  return hand(name, "Drums", "Tuned drum", 60, tags, about, model, knobs, 2500, [{src: 7, dst: "OP A DAMP", amt: 45}], who)
 end
 def held(name, tags, about, model, knobs, release, mod)
-  return hand(name, "Drums", "Hand percussion", 60, tags, about, model, knobs, release, mod)
+  return hand(name, "Drums", "Hand percussion", 60, tags, about, model, knobs, release, mod, {})
 end
 
 # ---- hands and feet
@@ -60,17 +66,17 @@ push(presets, drum("Kendang, model", ["strike"],
   "The drum that leads a gamelan. C dah, C sharp ket, D tak, D sharp tung, E dhung, F lung, F sharp tok, G ndang.", 12, {}))
 push(presets, hand("Cuica, model", "Drums", "Tuned drum", 64, ["held", "slide"],
   "A drum rubbed from inside, which laughs and cries. The key is how hard the thumb presses. The mod wheel rubs to and fro.",
-  16, {pos: 72, posY: 50}, 160, [{src: 7, dst: "OP A SNAP", amt: 90}]))
+  16, {pos: 72, posY: 50}, 160, [{src: 7, dst: "OP A SNAP", amt: 90}], {}))
 
 # ---- bronze
 push(presets, hand("Saron, model", "Mallets", "Glass and metal", 72, ["strike"],
   "Thick bronze bars over a trough. Letting go of the key damps the bar, as the player's other hand does.",
-  13, {}, 1400, DAMPED))
+  13, {}, 1400, DAMPED, STRIKER))
 push(presets, hand("Kenong, model", "Mallets", "Glass and metal", 60, ["strike"],
-  "A row of bossed gongs resting on cords: bonang above, kenong in the middle.", 14, {}, 2500, DAMPED))
+  "A row of bossed gongs resting on cords: bonang above, kenong in the middle.", 14, {}, 2500, DAMPED, STRIKER))
 push(presets, hand("Gong ageng, model", "Mallets", "Glass and metal", 43, ["strike", "low", "slow"],
   "The hanging gongs of a gamelan, from the great one that swells and sinks to the kempul above it.",
-  15, {}, 6000, [{src: 7, dst: "OP A TABLE Y", amt: 80}]))
+  15, {}, 6000, [{src: 7, dst: "OP A TABLE Y", amt: 80}], {}))
 
 # ---- mouth
 push(presets, held("Jaw harp, model", ["held", "breath"],

@@ -327,7 +327,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,note,uint8_t(flags>>NOTE_JOIN&3)), // (a line on a bow: one stroke, whatever string)
             std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}),throwFor(t,flags));
     v.gesture.neck=neck;
-    v.age = ++ageCount;
+    v.age = ++ageCount; v.number = ++noteCount; v.over = false;
     rt.newestAge = v.age; ++rt.starts;
     exprStart(v, false);
     v.gen = tr.nGenV > 0; // (a general voice destination: its own copy of the patch, from its first control block)
@@ -421,8 +421,8 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         s.vary = 1;
         s.gain = 1;
         s.nlp = 0;
-        if (o.type == OP_TABLE && o.gen == GEN_NOISE) { oscStart(s, o, v.age * 4 + uint64_t(i)); } // (a meta cube's noise: seeded from the note)
-        if (o.type == OP_OSC) { if (o.wave >= W_LIB0) oscStart(s, o, v.age * 4 + uint64_t(i)); else for (uint8_t& f : s.sflip) f = 0; } // (section 31: seeded from the note, no dice; SUB from the note's start)
+        if (o.type == OP_TABLE && o.gen == GEN_NOISE) { oscStart(s, o, v.number * 4 + uint64_t(i)); } // (a meta cube's noise: seeded from the note)
+        if (o.type == OP_OSC) { if (o.wave >= W_LIB0) oscStart(s, o, v.number * 4 + uint64_t(i)); else for (uint8_t& f : s.sflip) f = 0; } // (section 31: seeded from the note, no dice; SUB from the note's start)
         switch (program) {
         case Kernel::PCM: {
             int& rr = rt.rr[std::max(0, v.pad) & (maxPads - 1)][i];
@@ -632,13 +632,13 @@ bool Engine::breathGoesOn(const Voice& v, const Patch& P, int flags) const {
     if (how == nullptr || !v.on || (flags & (NOTE_ACCENT | NOTE_PHRASE))) return false;
     const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
     const auto since = [&](uint64_t then) { return now > then ? double(now - then) / sr : 0.; };
-    if (how->soon > 0 && since(trk[size_t(v.t)].lastStartAt) > double(how->soon)) return false;
     if (v.held) return true;
+    if (how->soon > 0 && since(trk[size_t(v.t)].lastStartAt) > double(how->soon)) return false;
     const double gap = since(v.liftedAt);
     return gap <= wind::GAP && s88m::exp(-4.6 * gap * 1000 / std::max(5.f, o->env.r)) >= wind::LEFT;
 }
 bool Engine::keeps(const Voice& v, const Patch& P, int snd, int flags) const {
-    if (!(P.keep || breathGoesOn(v, P, flags)) || !v.on || v.fadeStep > 0 || v.snd != snd || v.pad >= 0 || v.layer >= 0) return false;
+    if (!(P.keep || breathGoesOn(v, P, flags)) || !v.on || v.over || v.fadeStep > 0 || v.snd != snd || v.pad >= 0 || v.layer >= 0) return false;
     for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) return true;
     return false;
 }
@@ -648,7 +648,7 @@ void Engine::strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags,
     v.struck = true; v.fresh = true; v.mst = 1;
     for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) v.ops[i].st = 1;
     TrackRt& rt = trk[size_t(v.t)];
-    v.age = ++ageCount; rt.newestAge = v.age;
+    v.age = ++ageCount; rt.newestAge = v.age; v.number = ++noteCount;
     rt.lastVoice = int(&v - &voices[0]) - v.t * numVoices; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
 }
 
@@ -668,10 +668,10 @@ void Engine::moveHand(Voice& v, const Patch& P, double from, bool plucked) {
     TrackRt& rt = trk[size_t(v.t)];
     const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
     // two strings that move together are one hand's doing, or one foot's: the same dice
-    const bool together = rt.moves > 0 && now >= rt.movedAt && double(now - rt.movedAt) <= .03 * sr;
+    const bool together = rt.moved && now >= rt.movedAt && double(now - rt.movedAt) <= .03 * sr;
     if (!together) {
-        rt.moveSince = rt.moves > 0 && now > rt.movedAt ? float(double(now - rt.movedAt) / sr) : 0.f;
-        rt.moveSeed = diceAt(v.t, ++rt.moves, 0x51DEu); rt.movedAt = now;
+        rt.moveSince = rt.moved && now > rt.movedAt ? float(double(now - rt.movedAt) / sr) : 0.f;
+        rt.moveSeed = diceAt(v.t, ++rt.moves, 0x51DEu); rt.movedAt = now; rt.moved = true;
     }
     if (v.glideMs <= 0) from = v.pitchTarget;                        // (GLIDE at nothing: the hand is simply there)
     int others = 0;
@@ -880,10 +880,10 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     ol[0] = ol[1] = ol[2] = ol[3] = 1;
     float amp = 0;
     for (int k = 0; k < 4; ++k) if (A.out[k]) amp = std::max(amp, v.ops[k].env);
-    float lv0 = lfoValue(P.lfo[0], v.lfoAdd[0], v.lfoPh, v.lfoHold, 0, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[0], v.lfoPosAdd[0]);
-    float lv1 = lfoValue(P.lfo[1], v.lfoAdd[1], v.lfoPh, v.lfoHold, 1, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[1], v.lfoPosAdd[1]);
-    float lv2 = P.lfoUsed[2] ? lfoValue(P.lfo[2], v.lfoAdd[2], v.lfoPh + 2, v.lfoHold + 4, 0, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[2], v.lfoPosAdd[2]) : 0.f;
-    float lv3 = P.lfoUsed[3] ? lfoValue(P.lfo[3], v.lfoAdd[3], v.lfoPh + 2, v.lfoHold + 4, 1, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[3], v.lfoPosAdd[3]) : 0.f;
+    float lv0 = lfoValue(P.lfo[0], v.lfoAdd[0], v.lfoPh, v.lfoHold, 0, v.lfoT, dt, bpm, throwOf(v), v.mLfo[0], v.lfoPosAdd[0]);
+    float lv1 = lfoValue(P.lfo[1], v.lfoAdd[1], v.lfoPh, v.lfoHold, 1, v.lfoT, dt, bpm, throwOf(v), v.mLfo[1], v.lfoPosAdd[1]);
+    float lv2 = P.lfoUsed[2] ? lfoValue(P.lfo[2], v.lfoAdd[2], v.lfoPh + 2, v.lfoHold + 4, 0, v.lfoT, dt, bpm, throwOf(v), v.mLfo[2], v.lfoPosAdd[2]) : 0.f;
+    float lv3 = P.lfoUsed[3] ? lfoValue(P.lfo[3], v.lfoAdd[3], v.lfoPh + 2, v.lfoHold + 4, 1, v.lfoT, dt, bpm, throwOf(v), v.mLfo[3], v.lfoPosAdd[3]) : 0.f;
     lv0 *= v.lfoAmt[0]; lv1 *= v.lfoAmt[1]; lv2 *= v.lfoAmt[2]; lv3 *= v.lfoAmt[3]; // (LFO n AMOUNT, from the last block; its depth, section 31)
     float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(v.note - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
                               lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel };

@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace s88;
@@ -87,6 +88,18 @@ int main() {
         }
         const char* const what[4] = { "blocks of 64 and 441", "from the second bar and from the top", "stopped and played again", "a host that jumps about" };
         for (int k = 0; k < 4; ++k) check(far_[1][k] < 1 + 1.5 * far_[0][k], who + what[k] + ", dB apart in any 25 ms at most; without a player " + std::to_string(far_[0][k]).substr(0, 4), far_[1][k]);
+    }
+    { // a hundredth of a player is all but none: nothing jumps as he comes in (a bar once gave twice as much under the mallet, and lost 10 dB)
+        std::string one; for (int i = 0; i < 6; ++i) one += (i ? "," : "") + note(i * 5, 57 + 4 * (i % 4), 4);
+        const std::pair<const char*, std::vector<int>> kinds[] = { { "PIANO", { 0, 1 } }, { "STRUCK", { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 } }, { "GUITAR", { 0, 1, 3, 9, 14 } },
+            { "PHYS", { 13, 15, 29, 43, 44, 45 } }, { "HAND", { kind::HAND_SURDO, kind::HAND_KENDANG, kind::HAND_SARON, kind::HAND_KENONG } }, { "BRASS", { 0, 2, 5 } }, { "WIND", { 0, 2, 8, 10 } } };
+        for (const auto& [type, waves] : kinds) for (int w : waves) {
+            const bool blown = std::string(type) == "BRASS" || std::string(type) == "WIND";
+            Rig none({ type, w, 0, blown }, one, 2), hint({ type, w, 1, blown }, one, 2); double most = 0;
+            for (Rig* r : { &none, &hint }) { r->play(); r->run(3.8); }
+            for (int i = 0; i < 6; ++i) most = std::max(most, std::fabs(loud(none.out, i * .625, .5) - loud(hint.out, i * .625, .5)));
+            check(most < 1, std::string(type) + " " + std::to_string(w) + ": a hundredth of a player is all but none, dB a note at most", most);
+        }
     }
     { // the touch itself, to the last bit: a chord's notes in either order, a later start, another take, whatever was played before
         const auto hits = [](int from, bool upside, bool before) {
