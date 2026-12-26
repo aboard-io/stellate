@@ -131,7 +131,7 @@ export function played(sc, marks) {
 /** a MusicXML score with its marks at their printed strength; trills of before 1800 begin on the note above */
 function readPrint(text, e) {
   const sc = MusicXml.read(text, e.id, { movement: e.movement, norepeat: e.norepeat, printed: true, quarter: e.bpm ? 60 / e.bpm : undefined, above: +e.year < 1800 });
-  return { ...sc, printed: true, expressive: sc.parts.some(p => p.marks > 1) };
+  return { ...sc, printed: true, expressive: sc.parts.some(p => p.marks) };
 }
 export function readScore(file, e = {}) {
   let buf = fs.readFileSync(file); if (buf[0] === 0x50 && buf[1] === 0x4B) buf = unzipFile(buf, e.member);
@@ -229,38 +229,27 @@ function trackNotes(sc, e) {
   return { list, doubled };
 }
 
-/** velocities as written: a file with none is at one level, and what players do with that is the score player's (docs/SCORE-PLAYER.md) */
+/** velocities as written: a file with none is at one level, and what players do with that is the score player's (docs/SCORE-PLAYER.md).
+ *  A page with no marks keeps what its signs ask for, an accent or a grace note, about the same level */
 function written(list, sc, e) {
-  const flat = isFlat(list.flat(), sc);
-  return list.map((notes, i) => { const low = (e.parts[i].role || '') === 'under' ? -9 : 0; return notes.map(x => Math.max(1, Math.min(127, Math.round(flat ? 78 + low : x.v + low / 2)))); });
+  const flat = isFlat(list.flat(), sc), own = x => sc.printed ? x.v + 78 - Marks.FIRST : 78;
+  return list.map((notes, i) => { const low = (e.parts[i].role || '') === 'under' ? -9 : 0; return notes.map(x => Math.max(1, Math.min(127, Math.round(flat ? own(x) + low : x.v + low / 2)))); });
 }
 const isFlat = (notes, sc) => !sc.expressive && new Set(notes.map(x => x.v)).size < 5;
-/** a slurred note needs saying only where the notes do not touch or are the same one: those that touch are one stroke already */
-const joinOf = (notes, k, part) => { if (!isBowed(part) || !notes[k].j) return 0; const x = notes[k], was = notes[k - 1]; return x.j !== 1 || (was && (was.n === x.n || was.t + was.d < x.t - 0.02)) ? x.j : 0; };
-const isBowed = p => /^(Violin|Viola|Cello|Viol|Double bass|Contrabass|Fiddle)\b/i.test(p.sound || '') || (p.gm >= 40 && p.gm <= 43);
-/** what the score player goes by, in steps: [a phrase's beginning, its highest place, ...] and where the music ends; [from, track] who has
- *  the tune; and each track's printed hairpins. None for a file that is a performance: its player has shaped it already */
+/** what the score player goes by. None for a file that is a performance: its player has shaped it already */
 function playOf(e, sc, list, pad) {
   if (!(sc.printed || sc.marked || isFlat(list.flat(), sc))) return null;
-  const end = Math.max(...list.flat().map(x => x.t + x.d)), at = t => r2(t * STEP + pad), parts = list.map((notes, i) => ({ notes, solo: [].concat(e.parts[i].from).flatMap(f => (sc.parts.find(p => p.id === /^[^<>=]+/.exec(f)[0]) || {}).solo || []) }));
-  const starts = Marks.phrases(parts, sc.bars, sc.doubles || []), who = Marks.tunes(parts, starts, end), tune = [], phrases = [];
-  starts.forEach((t, k) => {
-    const till = starts[k + 1] ?? end, inside = list[who[k]].filter(x => x.t > t + (till - t) * 0.2 && x.t < till - (till - t) * 0.2), top = inside.reduce((a, x) => !a || x.n + x.d > a.n + a.d ? x : a, null);
-    phrases.push(at(t), at(top ? top.t : t + (till - t) * 0.6)); if (!tune.length || tune[tune.length - 1][1] !== who[k]) tune.push([at(t), who[k]]);
-  });
-  phrases.push(at(end), at(end));
-  const loud = e.parts.map(p => { const from = sc.parts.find(q => q.id === /^[^<>=]+/.exec([].concat(p.from)[0])[0]), l = (from && from.swell) || []; return tidy(l.map(([t, v]) => [at(t), Math.round(v)])); });
-  return { amount: e.play ?? 50, phrases, tune: list.length > 1 ? tune : [], ...(loud.some(l => l.length) ? { loud } : {}) };
-}
-/** a line of [step, velocity] as one flat list, its places in order and what says nothing left out */
-function tidy(l) {
-  const out = []; for (const p of l) { const n = out.length; if (n && (p[0] < out[n - 1][0] || (p[0] === out[n - 1][0] && p[1] === out[n - 1][1]))) continue; if (n > 1 && out[n - 1][1] === p[1] && out[n - 2][1] === p[1]) out.pop(); out.push(p); }
-  return out.length > 1 && out.some(p => p[1] !== out[0][1]) ? out.flat() : [];
+  const from = p => [].concat(p.from).map(f => sc.parts.find(q => q.id === /^[^<>=]+/.exec(f)[0]) || {});
+  const parts = list.map((notes, i) => ({ notes, solo: from(e.parts[i]).flatMap(q => q.solo || []), swell: from(e.parts[i])[0].swell }));
+  return { ...Marks.play(parts, sc, t => r2(t * STEP + pad)), amount: e.play ?? 50 };
 }
 
 /** the source as one list, so that a built song can be compared with it, and a number for it that says any change */
 const eventsOf = list => list.map(notes => notes.map(x => [Math.round(r2(x.at) * 100), x.n, Math.round(r3(x.l) * 100)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]));
-export const hashOf = events => createHash('sha256').update(JSON.stringify(events.map(t => t.map(x => x.slice(0, 2))))).digest('hex').slice(0, 16);
+const digest = x => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
+export const hashOf = events => digest(events.map(t => t.map(x => x.slice(0, 2))));
+/** ... and one that says a change of a length, a loudness or a join */
+export const strokesOf = song => digest(song.tracks.map(t => t.patterns.map(p => p.notes.map(x => [Math.round(x.l * 100), x.v, x.j || 0]))));
 /** a song's notes as heard, track by track: [onset, pitch, length], the first and last in hundredths of a step */
 export function heard(song) {
   const at = []; let c = 0; for (const s of song.sections) for (let k = 0; k < (s.repeat || 1); ++k) { at.push([c, song.scenes.find(q => q.id === s.scene), s.bars * 16]); c += s.bars * 16; }
@@ -284,11 +273,13 @@ export function toSong(e, source, patches) {
   const tracks = e.parts.map((p, i) => {
     return { name: p.name.slice(0, 24), mode: 'POLY', color: COLOR[i % 8], follow: 'OFF', ...trackOf(patches, p), patterns: [] };
   });
+  const sounds = tracks.map(t => (t.playsInto ? tracks.find(q => q.name === t.playsInto) || {} : t).patch);
+  const joins = list.map((notes, i) => Marks.bowed(sounds[i]) ? Marks.joins(notes) : []);
   const scenes = [], sections = [], seen = new Map();
   for (let w = 0; w + 1 < at.length; ++w) {
     const a = at[w], b = at[w + 1], name = label(a, b);
     const pats = src.map((notes, i) => {
-      const mine = []; notes.forEach((x, k) => { const q = r2(x.at); if (q < a || q >= b) return; const s = Math.min(b - a - 1, Math.max(0, Math.ceil(q - a - 0.5))), o = r2((q - a - s) * 100), l = Math.max(0.01, r3(x.l)); mine.push({ s, n: x.n, l, v: vel[i][k], ...(o ? { o } : {}), ...(joinOf(list[i], k, e.parts[i]) ? { j: joinOf(list[i], k, e.parts[i]) } : {}) }); });
+      const mine = []; notes.forEach((x, k) => { const q = r2(x.at); if (q < a || q >= b) return; const s = Math.min(b - a - 1, Math.max(0, Math.ceil(q - a - 0.5))), o = r2((q - a - s) * 100), l = Math.max(0.01, r3(x.l)); mine.push({ s, n: x.n, l, v: vel[i][k], ...(o ? { o } : {}), ...(joins[i][k] ? { j: joins[i][k] } : {}) }); });
       if (!mine.length) return -1;
       const id = JSON.stringify([b - a, mine]), had = tracks[i].patterns.findIndex(p => p.id === id); if (had >= 0) return had;
       tracks[i].patterns.push({ id, name, len: b - a, notes: mine }); return tracks[i].patterns.length - 1;
@@ -297,7 +288,7 @@ export function toSong(e, source, patches) {
     sections.push({ scene: seen.get(k), bars: (b - a) / 16 });
   }
   for (const t of tracks) { if (t.patterns.length > 64) throw new Error(e.id + ': ' + t.patterns.length + ' patterns'); for (const p of t.patterns) delete p.id; }
-  const tempo = []; if (factor) for (const x of sc.tempos) { const p = { bar: r3((x.t * STEP + pad) / 16), bpm: r2(Math.max(20, Math.min(300, x.bpm * factor))) }; if (tempo.length && Math.abs(tempo[tempo.length - 1].bar - p.bar) < 0.01) tempo.pop(); if (!tempo.length || tempo[tempo.length - 1].bpm !== p.bpm) tempo.push(p); }
+  const tempo = []; if (factor) for (const x of sc.tempos) { const p = { bar: r3((x.t * STEP + pad) / 16), bpm: r2(Math.max(20, Math.min(300, x.bpm * factor))), to: 'HOLD' }; if (tempo.length && Math.abs(tempo[tempo.length - 1].bar - p.bar) < 0.01) tempo.pop(); if (!tempo.length || tempo[tempo.length - 1].bpm !== p.bpm) tempo.push(p); }
   const play = playOf(e, sc, list, pad);
   const data = { name: e.name, bpm: e.bpm, key, scale, id: 'score-' + e.id, meter: sc.meters.length ? { num: sc.meters[0].num, den: sc.meters[0].den } : undefined,
     ...(tempo.length > 1 ? { tempo } : {}), ...(play ? { play } : {}), fx: [{ type: 'OFF', p: [0, 0, 0, 0] }, { type: 'OFF', p: [0, 0, 0, 0] }, { type: 'HALL', p: e.room || [34, 8, 50, 75], ret: 62, sync: 0 }],
@@ -310,9 +301,14 @@ export function toSong(e, source, patches) {
 const extOf = e => /\.zip$/.test(e.file) ? '.zip' : /\.mxl$/.test(e.file) ? '.mxl' : /\.(musicxml|xml)$/.test(e.file) ? '.xml' : '.mid';
 const clock = s => Math.floor(Math.round(s) / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
 const eventsNow = (M, song, made) => ({ notes: made.events.reduce((a, t) => a + t.length, 0), doubled: made.doubled, bars: made.bars, steps: song.sections.reduce((a, s) => a + s.bars, 0) * 16,
-  seconds: Math.round(secondsOf(M, song) * 10) / 10, onsets: hashOf(made.events) });
+  seconds: Math.round(secondsOf(M, song) * 10) / 10, onsets: hashOf(made.events), strokes: strokesOf(song) });
 const spaced = v => Array.isArray(v) ? '[' + v.map(spaced).join(', ') + ']' : v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ': ' + spaced(x)).join(', ') + '}' : JSON.stringify(v);
 const writeList = all => fs.writeFileSync(LIST, '[\n' + all.map(e => '  ' + spaced(e)).join(',\n') + '\n]\n');
+/** the list a page reads. (Those transcribed by hand from a printed edition, not imported, keep their places at the end) */
+function writeIndex(all) {
+  const kept = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')).filter(e => e.edition);
+  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify([...all.filter(e => e.events).map(e => ({ id: e.id, title: e.title, composer: e.composer, year: e.year, family: e.family, key: e.key, meter: e.meter, bpm: e.bpm, bars: e.events.bars, tracks: e.parts.length, length: clock(e.events.seconds), about: e.about, licence: e.licence, source: e.source })), ...kept], null, 1) + '\n');
+}
 async function main() {
   const argv = process.argv.slice(2), ids = argv.filter(a => !a.startsWith('--'));
   if (argv.includes('--inspect')) {
@@ -367,7 +363,7 @@ async function main() {
       const v = made.tracks.flatMap(t => t.patterns.flatMap(p => p.notes.map(x => x.v))).sort((a, b) => a - b);
       const head = was.slice(0, at).split('\n').filter(l => !/^# (Dynamics|The edition prints)/.test(l)); if (MARKED[e.id]) head.splice(head.lastIndexOf('#'), 0, said(e.id));
       fs.writeFileSync(f, head.join('\n') + Spl.write(song, { about: e.about })); console.log(e.id.padEnd(30), 'velocities', v[0] + '-' + v[v.length - 1], 'middle', v[v.length >> 1], JSON.stringify(heard(song)) === notes ? '' : 'its notes changed'); } catch (x) { ++bad; console.log('FAIL', e.id, x.message); }
-    writeList(all);
+    writeList(all); writeIndex(all);
     process.exit(bad ? 1 : 0);
   }
   for (const e of todo) try {
@@ -381,10 +377,7 @@ async function main() {
     e.events = eventsNow(M, song, made);
     console.log(e.id.padEnd(30), String(e.events.notes).padStart(5), 'notes', String(made.bars).padStart(4), 'bars', String(song.sections.length).padStart(3), 'sections', String(song.scenes.length).padStart(3), 'scenes', clock(secs), Math.round(text.length / 1024) + ' KB', made.doubled ? made.doubled + ' doubled' : '');
   } catch (x) { ++bad; console.log('FAIL', e.id, x.message); }
-  writeList(all);
-  // (transcribed by hand from a printed edition, not imported: they keep their places at the end)
-  const kept = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')).filter(e => e.edition);
-  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify([...all.filter(e => e.events).map(e => ({ id: e.id, title: e.title, composer: e.composer, year: e.year, family: e.family, key: e.key, meter: e.meter, bpm: e.bpm, bars: e.events.bars, tracks: e.parts.length, length: clock(e.events.seconds), about: e.about, licence: e.licence, source: e.source })), ...kept], null, 1) + '\n');
+  writeList(all); writeIndex(all);
   process.exit(bad ? 1 : 0);
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

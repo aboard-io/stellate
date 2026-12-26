@@ -1,0 +1,144 @@
+// A MUSICXML FILE READ AS IT IS PLAYED (ui/os/doc/musicxml.js, score-marks.js, note-score.js): ties and slurs by voice, what a
+// repeat and its endings carry, grace notes, ornaments under ties, and that a song made from it in the page keeps all of it.
+// Small scores written here by hand, a quarter note 12 long.   node tests/score-read.test.mjs
+import assert from 'node:assert/strict';
+import { writeFileSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { C, M, root } from './hosts-kit.mjs';
+const { S88Score: S, S88MusicXml: MX, S88L: L, S88ScoreMarks: Marks, S88Schema: Schema } = window;
+await L.presetsReady('patches'); await L.presetsReady('kits');
+const lib = { patches: L.loadPresets('patches'), kits: L.loadPresets('kits') }, ok = t => console.log('ok   ' + t);
+
+// ---- a small score
+const tag = (name, inside) => inside ? `<${name}>${inside}</${name}>` : '';
+/** one note: 'C4' and its length; o: v voice, s staff, tie, slur and orn as signs, chord, grace, hide, dot, dyn */
+const nt = (key, d, o = {}) => {
+  const m = /^([A-G])(\d)$/.exec(key), ties = [].concat(o.tie || []), slurs = [].concat(o.slur || []);
+  const signs = slurs.map(x => `<slur type="${x.split(' ')[0]}" number="${x.split(' ')[1] || 1}"/>`).join('')
+    + tag('articulations', o.dot && '<staccato/>') + tag('ornaments', o.orn && `<${o.orn}/>`);
+  return `<note${o.hide ? ' print-object="no"' : ''}>${o.grace ? '<grace/>' : ''}${o.chord ? '<chord/>' : ''}`
+    + `<pitch><step>${m[1]}</step><octave>${m[2]}</octave></pitch>${o.grace ? '' : `<duration>${d}</duration>`}`
+    + ties.map(x => `<tie type="${x}"/>`).join('') + `<voice>${o.v || 1}</voice><staff>${o.s || 1}</staff>${tag('notations', signs)}</note>`;
+};
+const rest = (d, v = 1) => `<note><rest/><duration>${d}</duration><voice>${v}</voice></note>`;
+const back = d => `<backup><duration>${d}</duration></backup>`;
+const mark = (x, more = '') => `<direction><direction-type><dynamics><${x}/></dynamics></direction-type>${more}</direction>`;
+const say = (text, more = '') => `<direction><direction-type><words>${text}</words></direction-type>${more}</direction>`;
+const wedge = x => `<direction><direction-type><wedge type="${x}"/></direction-type></direction>`;
+const ending = (n, type, more = '') => `<barline><ending number="${n}" type="${type}"/>${more}</barline>`;
+const BACK = '<repeat direction="backward"/>', FORWARD = '<barline location="left"><repeat direction="forward"/></barline>';
+const attrs = (beats = 4) => `<attributes><divisions>12</divisions><time><beats>${beats}</beats><beat-type>4</beat-type></time></attributes>`;
+/** a score of parts, each a list of bars; a bar is its notes, or [its notes, what its tag says] */
+const score = (...parts) => '<score-partwise><part-list>' + parts.map((p, i) => `<score-part id="P${i}"><part-name>${p.name || 'Violin'}</part-name></score-part>`).join('')
+  + '</part-list>' + parts.map((p, i) => `<part id="P${i}">` + (p.bars || p).map((b, k) => {
+    const [body, at] = [].concat(b); return `<measure number="${k + 1}"${at || ''}>${body}</measure>`; }).join('') + '</part>').join('') + '</score-partwise>';
+const read = (bars, opt) => MX.read(score(bars), 'x.xml', opt);
+const line = p => p.notes.map(x => [x.t, x.n, x.d]);
+const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a}, not ${b}`);
+const tests = [];
+const test = (name, run) => tests.push([name, run]);
+
+// ---- ties and slurs
+test('two voices tie the same key, each to its own', () => {
+  const p = read([attrs() + nt('A4', 48, { tie: 'start' }) + back(24) + nt('A4', 24, { v: 2, tie: 'start' }),
+    nt('A4', 12, { tie: 'stop' }) + rest(36) + back(48) + nt('A4', 48, { v: 2, tie: 'stop' })]).parts[0];
+  assert.deepEqual(line(p), [[0, 69, 5], [2, 69, 6]]);
+});
+test('a tie goes on from one staff to the other', () => {
+  const parts = read([attrs() + nt('C4', 48, { tie: 'start' }), nt('C4', 48, { tie: 'stop', s: 2 })]).parts;
+  assert.deepEqual(parts.map(line), [[[0, 60, 8]]]);
+});
+test('a slur over two staves is one, and another voice with its number is not ended by it', () => {
+  const parts = read([attrs() + nt('C5', 12, { slur: 'start' }) + nt('B4', 12) + nt('A3', 12, { s: 2 }) + nt('G3', 12, { s: 2, slur: 'stop' })
+    + back(48) + nt('C4', 12, { v: 2, slur: 'start' }) + nt('D4', 12, { v: 2, slur: 'stop' }) + nt('E4', 24, { v: 2 })]).parts;
+  const j = n => parts.flatMap(p => p.notes).find(x => x.n === n).j;
+  assert.deepEqual([71, 57, 55].map(j), [1, 1, 1], 'the line that crosses'); assert.deepEqual([62, 64].map(j), [1, 2], 'the lower voice');
+  const two = read([attrs() + nt('C5', 12, { slur: 'start' }) + nt('B4', 12) + back(24) + nt('C4', 12, { v: 2, slur: 'start' }) + nt('D4', 12, { v: 2, slur: 'stop' })
+    + nt('E5', 12) + nt('F5', 12, { slur: 'stop' })]).parts[0].notes;
+  assert.deepEqual([76, 77].map(n => two.find(x => x.n === n).j), [1, 1], 'still under the first slur');
+});
+test('voices numbered afresh on each staff are not one voice', () => {
+  const parts = read([attrs() + nt('C5', 12, { slur: 'start' }) + nt('D5', 12) + nt('E5', 12) + nt('F5', 12, { slur: 'stop' })
+    + back(48) + nt('C3', 24, { s: 2 }) + nt('D3', 24, { s: 2 })]).parts;
+  assert.deepEqual(parts[1].notes.map(x => x.j), [2, 2]);
+});
+
+// ---- repeats and endings
+const twice = (one, two, more = '') => [attrs() + mark('p', '<sound tempo="60"/>') + nt('C4', 48), FORWARD + nt('D4', 48),
+  ending(1, 'start') + one + nt('E4', 48) + ending(1, 'stop', BACK), ending(2, 'start') + two + nt('F4', 48) + ending(2, 'stop'), more + nt('G4', 48)];
+test('what the first ending says is not carried into the second, nor back to the beginning of the repeat', () => {
+  const sc = read(twice(mark('ff', '<sound tempo="40"/>'), '')), v = sc.parts[0].notes.map(x => x.v);
+  assert.deepEqual(v, [54, 54, 104, 54, 54, 54]);
+  const at = t => sc.tempos.filter(x => x.t <= t + 1e-6).pop().bpm;
+  assert.deepEqual([0, 4, 8, 12, 16, 20].map(at), [60, 60, 40, 60, 60, 60]);
+  const swell = sc.parts[0].swell; assert.ok(!swell.some(([t, q]) => t > 12.01 && q !== 54), JSON.stringify(swell));
+});
+test('a rit. in the first ending is over where the music goes back', () => {
+  const sc = read(twice(say('rit.'), '')), at = t => sc.tempos.filter(x => x.t <= t + 1e-6).pop().bpm;
+  assert.ok(at(11.5) < 50); assert.equal(at(12), 60); assert.equal(at(16), 60);
+});
+test('only the first note after a jump has a new stroke', () => {
+  const sc = read([attrs() + FORWARD + nt('C4', 12, { slur: 'start' }) + nt('D4', 12) + nt('E4', 12) + nt('F4', 12),
+    ending(1, 'start') + nt('G4', 48, { slur: 'stop' }) + ending(1, 'stop', BACK),
+    ending(2, 'start') + nt('A4', 12, { slur: 'start 2' }) + nt('B4', 12) + nt('C5', 24, { slur: 'stop 2' }) + ending(2, 'stop')]);
+  assert.deepEqual(sc.parts[0].notes.slice(-3).map(x => x.j), [2, 1, 1]);
+});
+
+// ---- grace notes, hidden notes, ornaments
+test('a grace note belongs to its voice, waits over a bar line, and is not struck with its note', () => {
+  const p = read([attrs() + nt('C5', 48) + nt('D5', 0, { grace: true, v: 1 }) + back(48) + nt('C4', 48, { v: 2 }), nt('E5', 48) + back(48) + nt('G4', 48, { v: 2 })]).parts[0].notes;
+  const g = p.find(x => x.n === 74); assert.ok(g, 'it is played'); assert.ok(g.t < 4 && g.t > 3.7, 'before the bar: ' + g.t);
+  const q = read([attrs() + nt('D5', 0, { grace: true }) + nt('C5', 1) + nt('E5', 1, { chord: true }) + nt('F5', 47)]).parts[0].notes.slice(0, 3);
+  assert.deepEqual(q.map(x => x.n), [74, 72, 76]); assert.ok(q[1].t > q[0].t + 0.01, 'one after the other'); assert.equal(q[1].t, q[2].t);
+  assert.ok(Math.abs(q[1].t + q[1].d - 1 / 12) < 1e-6, 'and over in time');
+});
+test('a sign on a hidden note is for the note of its own key', () => {
+  const notes = read([attrs() + nt('C5', 48) + nt('E5', 48, { chord: true }) + back(24) + nt('E5', 24, { v: 2, hide: true, orn: 'turn' })]).parts[0].notes;
+  assert.equal(notes.filter(x => x.n === 72).length, 1, 'C is held'); assert.ok(notes.filter(x => x.n === 77).length === 1, 'the turn is on E: ' + notes.map(x => x.n));
+});
+test('a trill tied over the bar line goes on without another attack', () => {
+  const notes = read([attrs() + nt('C5', 48, { tie: 'start', orn: 'trill-mark' }), nt('C5', 48, { tie: 'stop' })]).parts[0].notes, last = notes[notes.length - 1];
+  assert.ok(last.t < 4 && Math.abs(last.t + last.d - 8) < 1e-6, 'the last note is held: ' + [last.t, last.d]);
+});
+
+// ---- marks and words
+test('a loudness said for playback alone is heard', () => {
+  assert.deepEqual(read([attrs() + '<sound dynamics="50"/>' + nt('C5', 24) + '<sound dynamics="100"/>' + nt('D5', 24)]).parts[0].notes.map(x => x.v), [45, 90]);
+});
+test('strings do not hurry, nor does ritmico slow', () => {
+  for (const word of ['strings', 'tutti strings', 'on the G string', 'ritmico', 'ritornello']) assert.equal(Marks.tempoWords([{ t: 4, text: word }], [], [0], 40).length, 0, word);
+  for (const word of ['string.', 'stringendo', 'poco string.', 'rit.', 'ritard.', 'accel.']) assert.ok(Marks.tempoWords([{ t: 4, text: word }], [], [0], 40).length, word);
+});
+test('a later movement that begins with an upbeat keeps it short', () => {
+  const bars = ['1', '2', '3', '1', '2'].map((n, i) => `<measure number="${n}">${i ? '' : attrs()}${nt('C5', i === 3 ? 12 : 48)}</measure>`).join('');
+  const file = `<score-partwise><part-list><score-part id="P"><part-name>Violin</part-name></score-part></part-list><part id="P">${bars}</part></score-partwise>`;
+  assert.deepEqual(MX.read(file, '', { movement: 2 }).bars.map(b => b.len), [1, 4]);
+});
+
+// ---- and the song made of it in the page
+const bowed = (name, bar) => ({ name, bars: Array.from({ length: 16 }, (_, k) => (k ? '' : attrs() + mark('p')) + bar(k)) });
+const under = name => bowed(name, () => nt('G3', 24) + nt('F3', 24, { dot: true }));
+const tune = k => (k === 6 ? wedge('crescendo') : k === 8 ? wedge('stop') + mark('f') : '') + nt('CEGE'[k % 4] + '5', 12, { slur: 'start' })
+  + nt('D5', 12) + nt('D5', 12, { slur: 'stop' }) + nt(k % 4 === 3 ? 'C5' : 'F5', 12);
+const quartet = () => score(bowed('Violin I', tune), under('Violin II'), under('Viola'), under('Violoncello'));
+test('a quartet opened in the page keeps its strokes, phrases, tune and swells, and through being saved', async () => {
+  await C.exec('song.init', {}, { confirmed: true }); await C.exec('song.import', { text: quartet(), name: 'q.musicxml' });
+  const s = Schema.migrate(JSON.parse(JSON.stringify(M.song))); assert.deepEqual(Schema.validate(s), []);
+  const all = s.tracks.map(t => t.patterns.flatMap(p => p.notes));
+  assert.ok(all[0].some(x => x.j === 1), 'slurred on one key'); assert.ok(all[0].some(x => x.j === 2), 'a stroke of its own'); assert.ok(all[1].some(x => x.j === 3), 'lifted');
+  assert.ok(s.play && s.play.amount === 50); const ph = s.play.phrases; assert.ok(ph.length >= 6, 'phrases: ' + ph); assert.equal(ph[ph.length - 1], 256);
+  assert.equal(s.play.tune[0][1], 0, 'the first violin'); assert.ok(s.play.loud[0].length, 'the crescendo'); assert.equal(s.play.loud[1].length, 0);
+});
+test('a file that is a performance is left as it was played', () => {
+  const dyn = [40, 55, 62, 71, 84, 97, 103, 60], text = score([attrs() + dyn.map((v, i) => nt(i % 2 ? 'C5' : 'D5', 6).replace('<note', `<note dynamics="${v}"`)).join('')]);
+  assert.equal(S.toSong(MX.read(text, 'x.xml'), lib).song.play, undefined);
+});
+test('a tempo inside a bar is at its place for the engine as for the page', () => {
+  const s = S.toSong(read([attrs() + '<sound tempo="60"/>' + nt('C5', 12) + '<sound tempo="90"/>' + nt('D5', 12) + '<sound tempo="50"/>' + nt('E5', 24), nt('C5', 48)]), lib).song;
+  assert.deepEqual(s.tempo.map(p => [p.bar, p.bpm, p.to]), [[0, 60, 'HOLD'], [0.25, 90, 'HOLD'], [0.5, 50, 'HOLD']]);
+});
+
+let bad = 0; const only = process.argv[2];
+for (const [name, run] of tests) if (!only || name.includes(only)) try { await run(); ok(name); } catch (e) { ++bad; console.log('FAIL ' + name + '\n     ' + String(e.message).split('\n').slice(0, 6).join('\n     ')); }
+console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);

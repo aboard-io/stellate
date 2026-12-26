@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { hashOf, heard, played, secondsOf } from '../tools/import_midi.mjs';
+import { hashOf, heard, played, secondsOf, strokesOf } from '../tools/import_midi.mjs';
 import { layOut, parse } from '../tools/lily_dynamics.mjs';
 
 const at = f => new URL('../' + f, import.meta.url), json = f => JSON.parse(fs.readFileSync(at(f), 'utf8'));
@@ -49,6 +49,7 @@ for (const e of list) {
     for (const p of t.patterns) { assert(p.len <= 256, e.id + ': a pattern of ' + p.len); for (const x of p.notes) assert(x.s >= 0 && x.s < p.len && x.l > 0 && x.n >= 0 && x.n < 128 && x.v > 0 && x.v < 128, e.id + ': a note ' + JSON.stringify(x)); } }
   assert.equal(got.reduce((a, t) => a + t.length, 0), e.events.notes, e.id + ': notes');
   assert.equal(hashOf(got), e.events.onsets, e.id + ': onsets and pitches');
+  assert.equal(strokesOf(song), e.events.strokes, e.id + ': lengths, loudness and how notes are joined');
   assert.equal(steps, e.events.steps, e.id + ': steps');
   assert(Math.abs(secondsOf(M, song) - e.events.seconds) < 0.1, e.id + ': seconds');
   // its loudness is the score's: the source's own, or the marks read from the engraving, or said to be ours

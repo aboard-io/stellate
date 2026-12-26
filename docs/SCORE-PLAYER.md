@@ -8,6 +8,13 @@ A printed score leaves much to its players: who comes forward, how a phrase rise
 
 `ui/os/doc/musicxml.js` is the only reader of MusicXML, for a file dropped on the page and for `tools/import_midi.mjs`. What the signs mean is in `ui/os/doc/score-marks.js`. It reads slurs, dots, tenuto, accents, `fz` and its relatives, dynamics, hairpins and their words, turns, trills, mordents, tremolos, rolled chords, grace notes, ties, `rit.` and fermatas, and repeats. A note printed hidden, there to hang a turn on, is not struck.
 
+- **Voices.** A tie or a slur belongs to its voice, and goes with it from one staff to the other. A chord is one stroke.
+- **Repeats.** Marks, hairpins and tempo words hold along the bars as they are played. What the first ending says does not reach the second, and a repeat starts as it did the first time.
+- **Grace notes** go before the beat. At the start of a bar they take at most half their note.
+- **A file with its own numbers** for how loud most notes are is a performance. It is left as it is.
+
+A song opened in the page and one of the library's scores are made by the same code, `X.joins` and `X.play` in `score-marks.js`.
+
 `pizz.` and `arco` are not read yet, nor `con sord.`
 
 ## How a note is joined to the last
@@ -38,4 +45,4 @@ The amounts are in steps of velocity, and a bowed string gives a sixth of a deci
 
 ## Checks
 
-`node tests/score-player.test.mjs` plays short lines on the violin. `node tests/note-files.test.mjs` reads small files. `node tests/scores.test.mjs` runs every score.
+`node tests/score-player.test.mjs` plays short lines on the violin. `node tests/score-read.test.mjs` and `node tests/note-files.test.mjs` read small files. `node tests/scores.test.mjs` runs every score.

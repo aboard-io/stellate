@@ -4,7 +4,10 @@
 //   { name, tempos: [{t, bpm}], meters: [{t, num, den}], keys: [{t, fifths, minor, mode?}], marks: [{t, text}], bars?: [{t, len, full}], end, left: [text],
 //     parts: [{ id, name, program (0..127, -1 not said), drums, into? (the id of the part whose instrument it plays),
 //       level?, pan?, sends?: [a, b, c] (each 0..127), moves?: {LEVEL: [[t, v 0..127]], PAN ...}, notes: [{t, d, n, v, w? (its syllable), b?, p? (bend in
-//       semitones and pressure, [t, v, t, v ...] from its start)}] }] }     (a drum part's n is a General MIDI drum key)
+//       semitones and pressure, [t, v, t, v ...] from its start), j? (how it is begun: score-marks.js)}],
+//       swell?: [[t, v]] the loudness printed under held notes, solo?: [t] where it is asked to come out }],
+//     printed? (a page for a player to shape, not a performance: the song gets a score player), doubles?: [t] its double bars }
+//     (a drum part's n is a General MIDI drum key)
 //   toSong(score, {patches, kits, into?})   { song, report }: a new song, or the song `into` with the parts added
 //   fromSong(song, {from, to, grown})       a score of it, from a sixteenth to a sixteenth, as the patterns are written
 //   soundOf(program), programOf(track), guess(name), drumKeys(track), keyOf(fifths, minor, mode), fifthsOf(key, scale)
@@ -156,6 +159,16 @@ X.toSong = (score, o) => {
   let parts = fit(list, room, told).map(p => ({ ...p, notes: tidy(p, told) }));
   if (told.joined.length) left.push('A song has room for 16 sounds: ' + told.joined.join('; ')); if (told.out.length) left.push('Left out, for want of room: ' + told.out.join(', '));
 
+  // ---- the sound of each, which says too whether a bow heeds how its notes are joined
+  const Lib = (/** @type {any[]} */ l, /** @type {string} */ n) => l.find(x => x.name.toLowerCase() === n.toLowerCase()), heavy = parts.length > 7, Marks = root.S88ScoreMarks;
+  for (const p of parts) {
+    const known = p.program >= 0 && p.program < 128 ? p.program : X.guess(p.name), prog = known >= 0 && known < 128 ? known : 0;
+    const mean = p.notes.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.n, 0) / p.notes.length, sung = !p.drums && p.notes.some((/** @type {any} */ x) => x.w) && [52, 53, 54, 85, 91].includes(prog);
+    const sound = sung ? mean > 68 ? 'Soprano, sung' : mean > 60 ? 'Alto, sung' : mean > 51 ? 'Cantor, sung' : 'Bass choir, sung' : X.soundOf(prog, heavy), rec = Lib(o.patches, sound) || o.patches.find(x => x.patch);
+    p.patch = p.drums ? null : sung || !GMTable ? clone(rec.patch) : GMTable.patch(prog, { patches: o.patches, light: heavy }); p.sound = p.patch && (sung ? rec.name : p.patch.name);
+    p.joins = Marks && Marks.bowed(p.patch) ? Marks.joins(p.notes) : [];
+  }
+
   // ---- the bars, and where the first falls: an upbeat starts part way into a bar, so the bar lines fall where the song's do
   const bars = barsOf(score), first = bars[0] || { len: 4, full: 4 }, up = bars.length > 1 && first.full > first.len + 1e-6 ? (first.full - first.len) * 4 : 0, pad = Math.abs(up - Math.round(up)) < 1e-6 ? Math.round(up) : 0;
   const ends = Math.max(...parts.flatMap(p => p.notes.map((/** @type {any} */ x) => x.t + x.d)), 0) * 4 + pad, lines = new Set(bars.map((/** @type {any} */ b) => Math.round((b.t * 4 + pad) * 100) / 100)), ms = score.meters.length ? score.meters : [{ t: 0, num: 4, den: 4 }];
@@ -185,7 +198,7 @@ X.toSong = (score, o) => {
       const len = Math.round((w.b - w.a) / D), mine = []; while (j < src.length && src[j].t * 4 + pad < w.a - 1e-4) ++j;
       for (; j < src.length && src[j].t * 4 + pad < w.b - 1e-4; ++j) { const x = src[j], q = Math.max(0, (x.t * 4 + pad - w.a) / D), s = Math.min(len - 1, Math.max(0, Math.round(q))), off = r2((q - s) * 100), l = r4(x.d * 4 / D); if (l > 256) ++cut; const n = sets ? sets.at.get(x.n) : clamp(Math.round(x.n), 0, 127);
         const line = (/** @type {number[]} */ b, /** @type {number} */ lo) => { const at = Math.max(1, Math.ceil(b.length / 256)) * 2, z = []; for (let m = 0; m < b.length; m += at) z.push(r4(clamp(b[m] * 4 / D, 0, 1023)), r2(clamp(b[m + 1], lo, 127))); return z.slice(0, 256); }, e = { ...(x.b && x.b.length ? { b: line(x.b, -96) } : {}), ...(x.p && x.p.length ? { p: line(x.p, 0) } : {}) };
-        mine.push({ s, n, l: clamp(l, 0.01, 256), v: clamp(Math.round(x.v), 1, 127), ...(off ? { o: off } : {}), ...(x.w ? { w: String(x.w).slice(0, 24) } : {}), ...(Object.keys(e).length ? { x: e } : {}) }); }
+        mine.push({ s, n, l: clamp(l, 0.01, 256), v: clamp(Math.round(x.v), 1, 127), ...(off ? { o: off } : {}), ...(p.joins[j] ? { j: p.joins[j] } : {}), ...(x.w ? { w: String(x.w).slice(0, 24) } : {}), ...(Object.keys(e).length ? { x: e } : {}) }); }
       if (mine.length > 4096) { lost += mine.length - 4096; mine.length = 4096; }
       if (sets) { const seen = new Set(); for (let m = mine.length - 1; m >= 0; --m) { const id = mine[m].s + '/' + mine[m].n + '/' + (mine[m].o || 0); if (seen.has(id)) mine.splice(m, 1); else seen.add(id); } }
       if (!mine.length) { grid[k][i] = -1; return; }
@@ -199,33 +212,39 @@ X.toSong = (score, o) => {
   if (cut) left.push(many(cut, 'note') + ' cut to 256 steps, the longest there is'); if (lost) left.push(many(lost, 'note') + ' left out: a sound has 64 patterns of 4096 notes at most');
 
   // ---- the tracks and their sounds
-  const Lib = (/** @type {any[]} */ l, /** @type {string} */ n) => l.find(x => x.name.toLowerCase() === n.toLowerCase()), heavy = parts.length > 7, quiet = parts.length > 5 ? 72 : 80, seen = new Map(), report = { name: score.name || '', bars: bars.length, sections: win.length, notes: 0, parts: /** @type {any[]} */ ([]), left };
+  const quiet = parts.length > 5 ? 72 : 80, seen = new Map(), report = { name: score.name || '', bars: bars.length, sections: win.length, notes: 0, parts: /** @type {any[]} */ ([]), left };
   const tracks = parts.map((p, i) => {
     let name = String(p.name || (p.drums ? 'Drums' : GM[Math.max(0, p.program)].name)).trim().slice(0, 21); const n = (seen.get(name.toLowerCase()) || 0) + 1; seen.set(name.toLowerCase(), n); if (n > 1) name += ' ' + n;
-    const known = p.program >= 0 && p.program < 128 ? p.program : X.guess(p.name), prog = known >= 0 && known < 128 ? known : 0, mean = p.notes.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.n, 0) / p.notes.length, words = p.notes.some((/** @type {any} */ x) => x.w);
-    const sung = words && [52, 53, 54, 85, 91].includes(prog), sound = sung ? mean > 68 ? 'Soprano, sung' : mean > 60 ? 'Alto, sung' : mean > 51 ? 'Cantor, sung' : 'Bass choir, sung' : X.soundOf(prog, heavy);
-    const rec = p.drums ? null : sung ? (Lib(o.patches, sound) || o.patches.find(x => x.patch)) : null;
-    const gmPatch = p.drums || sung ? null : (GMTable ? GMTable.patch(prog, { patches: o.patches, light: heavy }) : clone((Lib(o.patches, sound) || o.patches.find(x => x.patch)).patch));
     const level = p.level == null ? quiet : clamp(Math.round(p.level / 1.27), 0, 100);
-    report.notes += p.notes.length; report.parts.push({ name, sound: p.drums ? many(p.made.kit.length, 'pad') : (sung ? rec.name : gmPatch.name), notes: p.notes.length });
+    report.notes += p.notes.length; report.parts.push({ name, sound: p.drums ? many(p.made.kit.length, 'pad') : p.sound, notes: p.notes.length });
     const c = { name, color: COLORS[(i + (into ? into.tracks.length : 0)) % 8], follow: 'OFF', level, pan: p.pan == null ? 0 : clamp(Math.round((p.pan - 64) / 63 * 100), -100, 100), sends: [0, 1, 2].map(k => p.sends && p.sends[k] != null ? clamp(Math.round(p.sends[k] / 1.27), 0, 100) : k === 2 ? p.drums ? 8 : 20 : 0), div: divs[i], patterns: pats[i] };
-    return p.drums ? { ...c, mode: 'DRUMS', kit: p.made.kit } : { ...c, mode: 'POLY', patch: sung ? clone(rec.patch) : gmPatch };
+    return p.drums ? { ...c, mode: 'DRUMS', kit: p.made.kit } : { ...c, mode: 'POLY', patch: p.patch };
   });
   parts.forEach((p, i) => { const to = p.into ? parts.findIndex(q => q.id === p.into) : -1; if (to >= 0 && to !== i && !p.drums && !parts[to].into && !parts[to].drums) Object.assign(tracks[i], { playsInto: to, patch: clone(/** @type {any} */ (tracks[to]).patch) }); });
   if (told.doubled) report.left.push(many(told.doubled, 'doubled note') + ' played once');
 
   // ---- the tempo: on a sixteenth, 256 of them at most, the smallest changes dropped first
-  const tempo = /** @type {{bar:number, bpm:number}[]} */ ([]); let odd = 0; for (const x of score.tempos) { const bpm = r2(clamp(x.bpm, 20, 300)); if (Math.abs(bpm - x.bpm) > 0.01) ++odd; const p = { bar: x.t < 1e-6 ? 0 : Math.round(x.t * 4 + pad) / 16, bpm }; if (p.bar * 16 >= total) continue; const l = tempo[tempo.length - 1]; if (l && l.bar === p.bar) tempo.pop(); const m = tempo[tempo.length - 1]; if (!m || m.bpm !== p.bpm) tempo.push(p); }
+  const tempo = /** @type {{bar:number, bpm:number, to:string}[]} */ ([]); // (HOLD: the engine then has it to the sixteenth, and not to the bar)
+  let odd = 0; for (const x of score.tempos) { const bpm = r2(clamp(x.bpm, 20, 300)); if (Math.abs(bpm - x.bpm) > 0.01) ++odd; const p = { bar: x.t < 1e-6 ? 0 : Math.round(x.t * 4 + pad) / 16, bpm, to: 'HOLD' }; if (p.bar * 16 >= total) continue; const l = tempo[tempo.length - 1]; if (l && l.bar === p.bar) tempo.pop(); const m = tempo[tempo.length - 1]; if (!m || m.bpm !== p.bpm) tempo.push(p); }
   const had = tempo.length; while (tempo.length > 256) { let k = 1, d = Infinity; for (let i = 1; i < tempo.length; ++i) { const e = Math.abs(tempo[i].bpm / tempo[i - 1].bpm - 1) * ((tempo[i + 1] || { bar: total / 16 }).bar - tempo[i].bar); if (e < d) { d = e; k = i; } } tempo.splice(k, 1); }
   if (had > 256) left.push('The tempo changes ' + had + ' times. A song has room for 256: the smallest are left out'); if (odd) left.push(many(odd, 'tempo') + ' brought to between 20 and 300 BPM');
   const bpm = tempo.length && tempo[0].bar === 0 ? tempo[0].bpm : 120, k0 = score.keys[0], own = k0 ? X.keyOf(k0.fifths, k0.minor, k0.mode) : X.findKey(parts); if (!k0 && !into) left.push('The file names no key. ' + ['C', 'C sharp', 'D', 'E flat', 'E', 'F', 'F sharp', 'G', 'A flat', 'A', 'B flat', 'B'][own.key] + ' ' + own.scale.toLowerCase() + ' is a guess from its notes');
+
+  /** what the score player goes by, for a page and not a performance: up to where the song ends */
+  function playOf() {
+    const lines = parts.map(p => ({ notes: p.drums ? [] : p.notes, solo: p.solo, swell: p.swell })); if (!lines.some(p => p.notes.length)) return null;
+    const play = Marks.play(lines, { bars, doubles: score.doubles }, (/** @type {number} */ t) => r2(Math.min(total, t * 4 + pad))), ph = play.phrases;
+    while (ph.length > 4 && ph[ph.length - 4] >= total) ph.splice(ph.length - 4, 2);
+    return play;
+  }
 
   // ---- the scenes: a section heard before is the same scene
   const chord = { deg: X.minorish(own.scale) ? 'i' : 'I', q: X.minorish(own.scale) ? 'MIN' : 'MAJ', inv: 0, beats: 16 };
   if (!into) {
     const scenes = /** @type {any[]} */ ([]), sections = /** @type {any[]} */ ([]), at = new Map();
     win.forEach((w, k) => { const id = grid[k].join() + (marks.has(w.a) ? '/' + w.name : ''); if (!at.has(id)) { at.set(id, 's' + (scenes.length + 1)); scenes.push({ id: at.get(id), name: w.name, color: COLORS[scenes.length % 8], pats: grid[k], prog: 'p1' }); } sections.push({ scene: at.get(id), bars: (w.b - w.a) / 16 }); });
-    const song = root.S88SongSpl.build({ name: String(score.name || 'Imported').slice(0, 24), bpm, key: own.key, scale: own.scale, meter: { num: clamp(main.num, 1, 32), den: [1, 2, 4, 8, 16].includes(main.den) ? main.den : 4 }, ...(tempo.length > 1 ? { tempo } : {}), swing: 50,
+    const play = Marks && score.printed ? playOf() : null;
+    const song = root.S88SongSpl.build({ name: String(score.name || 'Imported').slice(0, 24), bpm, key: own.key, scale: own.scale, meter: { num: clamp(main.num, 1, 32), den: [1, 2, 4, 8, 16].includes(main.den) ? main.den : 4 }, ...(tempo.length > 1 ? { tempo } : {}), ...(play ? { play } : {}), swing: 50,
       fx: [{ type: 'PING-PONG', p: [50, 45, 50, 70], ret: 50, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0 }, { type: 'HALL', p: [45, 12, 50, 75], ret: 65, sync: 0 }], progs: [{ id: 'p1', name: 'HOME', chords: [chord], home: chord }], tracks, scenes, sections });
     return { song, report };
   }
