@@ -36,6 +36,8 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
     await row.click();
     await page.waitForFunction(i => { const s = window.S88Surface.app.state; return s.front === i && document.querySelector(`.za-f[data-place="${i}"] .za-h`)?.checkVisibility(); }, id, { timeout: 30000 })
       .catch(() => { throw new Error(`${of}: a press on ${id} does not open it`); });
+    // (it slides in from the side)
+    await page.waitForFunction(i => document.querySelector(`.za-f[data-place="${i}"]`).getAnimations().every(a => a.playState !== 'running'), id);
     const at = await front(page);
     assert.equal(at.id, id); assert.equal(at.name, name, `${of}: ${id} is called what it was called in the list`);
     assert(at.closes === 1 && at.under && at.bar && at.right <= width, `${of}, ${id}: ${JSON.stringify(at)}`);

@@ -145,6 +145,7 @@ public:
     // readAsset: the platform's reader of a file of ui/ by its path there (the plugin's resources, the native machine's
     // disk); the browser has none and hands the bytes to loadCard itself (ui/web-backend.js)
     std::function<bool(const std::string& path, std::vector<uint8_t>& out)> readAsset;
+    bool loadSinger(const uint8_t* data, size_t size); // THE SINGER's card (SingerNet.h)
     int loadCard(const std::string& name, const std::string& json, const uint8_t* data, size_t size); // samples added
     bool dropCard(const std::string& name);
     bool cardIn(const std::string& name) const { return bnk.hasCard(name); }

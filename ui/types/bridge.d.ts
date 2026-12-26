@@ -123,7 +123,9 @@ interface S88Model {
   // live state, from the status
   meters: Float32Array; masterMeter: number; masterLR: number[]; mts: string;
   activity: Float32Array[]; pool: Int32Array; playSteps: Int32Array; POOL: number;
-  speechNow: SpeechNow; singer: number; glfo: number;
+  speechNow: SpeechNow; singer: number;
+  /** THE SINGER's card (web-backend.js loadSinger): is she in, and why not */
+  herCard?: { state: 'loading' | 'in' | 'missing'; why: string }; onHerCard?: () => void; glfo: number;
   trackState: { k: number; pass: number; before: number; queued: number }[];
   voices: any[];
   rec: { armed: boolean; on: boolean } | null;

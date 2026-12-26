@@ -1679,6 +1679,7 @@ This index lists every function, library function, command and block word of SPL
 - [mix.summing](cmd-mix.md#mix-summing), Mixer commands
 - [mix.summingDrive](cmd-mix.md#mix-summingdrive), Mixer commands
 - [mix.tape](cmd-mix.md#mix-tape), Mixer commands
+- [mix.voiceRoom](cmd-mix.md#mix-voiceroom), Mixer commands
 - [mix.wander](cmd-mix.md#mix-wander), Mixer commands
 - [mix.width](cmd-mix.md#mix-width), Mixer commands
 - [mix3](lib-west.md#mix3), The west library
@@ -3522,6 +3523,7 @@ This index lists every function, library function, command and block word of SPL
 - [voice.pathClear](cmd-voice.md#voice-pathclear), Voice commands
 - [voice.pathLoop](cmd-voice.md#voice-pathloop), Voice commands
 - [voice.pathOn](cmd-voice.md#voice-pathon), Voice commands
+- [voice.phrasing](cmd-voice.md#voice-phrasing), Voice commands
 - [voice.pull](cmd-voice.md#voice-pull), Voice commands
 - [voice.rate](cmd-voice.md#voice-rate), Voice commands
 - [voice.rd](cmd-voice.md#voice-rd), Voice commands
@@ -3536,6 +3538,7 @@ This index lists every function, library function, command and block word of SPL
 - [voice.square](cmd-voice.md#voice-square), Voice commands
 - [voice.stage](cmd-voice.md#voice-stage), Voice commands
 - [voice.style](cmd-voice.md#voice-style), Voice commands
+- [voice.sung](cmd-voice.md#voice-sung), Voice commands
 - [voice.tongue](cmd-voice.md#voice-tongue), Voice commands
 - [voice.type](cmd-voice.md#voice-type), Voice commands
 - [voice.vib](cmd-voice.md#voice-vib), Voice commands

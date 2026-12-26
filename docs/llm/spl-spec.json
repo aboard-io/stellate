@@ -6066,6 +6066,9 @@
     "mix.summingDrive": [
       "value"
     ],
+    "mix.voiceRoom": [
+      "value"
+    ],
     "mix.wander": [
       "seed",
       "value"
@@ -9689,6 +9692,12 @@
     ],
     "voice.style": [
       "k",
+      "value"
+    ],
+    "voice.sung": [
+      "t",
+      "as",
+      "most",
       "value"
     ],
     "voice.type": [

@@ -41,7 +41,7 @@ const load = f => loaded.get(f) || (loaded.set(f, new Promise((ok, no) => { cons
 const need = (...files) => files.reduce((p, f) => p.then(() => load(f)), Promise.resolve());
 /** the room an address means, or null */
 const of = id => { const m = /^room:(\w+)/.exec(id || ''), key = m ? m[1] : Object.keys(LIST).find(k => (LIST[k].for || []).some(p => String(id).startsWith(p))); return key && LIST[key] ? { key, ...LIST[key] } : null; };
-async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!made[r.key]) throw new Error(msg('rooms-is-not-here-yet', { name: r.name })); return (await made[r.key](el, g, id)) || {}; }
+async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!el.isConnected) return {}; /* (closed while its files came: it is not made, and takes nothing) */ if (!made[r.key]) throw new Error(msg('rooms-is-not-here-yet', { name: r.name })); return (await made[r.key](el, g, id)) || {}; }
 // the ways in from the drawer: a button in the tab a room belongs to
 const doors = {
   sound: [['model', () => msg('mfr-title')]],

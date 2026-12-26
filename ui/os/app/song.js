@@ -50,8 +50,9 @@ A.fxSlotOps = (s, k, slot) => JSON.stringify(slot) !== JSON.stringify(/** @type 
 // ======================================================================= inserts: up to three a track (or the one)
 // track.inserts (0..3, in series, each {type, p, steps, mix, on}) when the engine has it; else track.insert alone.
 // the ops that make a track's inserts fn(list): written as inserts, and the first also as insert (the engine reads it)
-A.insertOps = (t, fn) => {
-  const tr = M.song.tracks[t], list = fn(A.inserts(tr).map(x => Object.assign({}, x))).slice(0, 3);
+// s: the song they are in (the one that is open, if none is given)
+A.insertOps = (t, fn, s = M.song) => {
+  const tr = s.tracks[t], list = fn(A.inserts(tr).map(x => Object.assign({}, x))).slice(0, 3);
   const first = list.find(x => x.on !== 0) || A.INIT.insert(), plain = Object.assign({}, first); delete plain.on;
   const ops = [O.set(['tracks', t, 'inserts'], list)];
   if ('insert' in tr && !O.equal(plain, tr.insert)) ops.push(O.set(['tracks', t, 'insert'], Object.assign({ mode: 0 }, plain)));

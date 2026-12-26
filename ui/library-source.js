@@ -160,6 +160,8 @@ function genres(f, title, msg) {
     const traditions = group(styles, e => e.src.raw.tradition);
     return Array.from(traditions, ([key, entries]) => {
       entries.sort((a, b) => a.src.raw.year - b.src.raw.year || byName(a, b));
+      // (one alone needs no folder around it)
+      if (entries.length === 1) return genre(entries[0], msg);
       return folder(id + '/' + key, key || title(f.name),
         () => entries.map(e => genre(e, msg)), entries.length, entries[0].icon);
     });
@@ -512,7 +514,9 @@ function create(options) {
     if (isSong(id) || id === 'lib') return id;
     if (id.startsWith('lib/')) {
       try { return find(id).id; } catch { /* It may have moved to another shelf. */ }
-      return placeOf(id.split('/').slice(2).join('/'));
+      const now = placeOf(id.split('/').slice(2).join('/')), up = id.slice(0, id.lastIndexOf('/'));
+      // (a folder that is no more: what it was in)
+      return now || (up.includes('/@') ? place(up) : now);
     }
     if (id.startsWith('manual.')) return 'lib/manual/' + id.slice(7);
     if (/^sounds\/[a-z]+$/.test(id)) return 'lib/sounds/@' + id.slice(7);
