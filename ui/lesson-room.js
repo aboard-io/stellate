@@ -88,9 +88,9 @@ function build(n, what, host, say) {
       if (!A.roomRefuses()) host.keep(JSON.parse(JSON.stringify(M.song)), sentence(spec.title));
     }, { title: msg('lesson-room-replace-the-open-song-with-the') })] : [])));
   // the step
-  const count = h('span.lr-count', null), goal = h('h3.lr-goal', null), ask = h('p.lr-ask', null), learned = h('p.lr-learned', null);
+  const count = h('span.lr-count', null), goal = h('h3.lr-goal', null), ask = h('p.lr-ask', null), why = h('p.lr-why', null), learned = h('p.lr-learned', null);
   const meter = h('div.lr-meter', { role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span.lr-span', null), h('span.lr-at', null)), score = h('p.lr-score', null);
-  const card = h('div.lr-card', { 'aria-live': 'polite' }, count, goal, ask, h('div.lr-far', null, meter, score), learned);
+  const card = h('div.lr-card', { 'aria-live': 'polite' }, count, goal, ask, why, h('div.lr-far', null, meter, score), learned);
   // the actions, over what they act on
   const play = k.button(msg('app-play'), () => (typeof view.play === 'function' ? view.play() : ex(view.play || 'room.play')), { icon: 'play' }), next = k.button(msg('lesson-room-skip'), () => ex(U.room.finished ? 'room.step' : 'room.next', U.room.finished ? { k: 0 } : {}), { main: true });
   const on = k.button('', () => { if (after && after.next && host.enter) host.enter(after.next.id); }, { main: true }), map = k.button(msg('lesson-room-all-lessons'), () => { if (after) after.open(); }); on.hidden = map.hidden = true;
@@ -111,6 +111,7 @@ function build(n, what, host, say) {
       card.hidden = !steps.length;
     });
     live(ask, [fin, watching, R.step, watching ? R.said : ''].join(':'), () => { ask.textContent = fin ? msg('lesson-room-keep-playing-or-start-again-from') : watching ? sentence(R.said) || msg('lesson-room-watch-and-listen') : s ? String(s.ask || '') : ''; card.classList.toggle('is-watching', watching); });
+    live(why, fin || watching || !s ? '' : String(s.why || ''), () => { why.textContent = fin || watching || !s ? '' : String(s.why || ''); why.hidden = !why.textContent; });
     live(learned, R.praise || '', () => { learned.textContent = R.praise || ''; learned.classList.toggle('is-empty', !R.praise); });
     live(meter, sc ? [Math.round(sc.at * 200), sc.lo, sc.hi, sc.ok, sc.text].join(':') : '', () => {
       meter.parentElement.hidden = !sc; if (!sc) return;

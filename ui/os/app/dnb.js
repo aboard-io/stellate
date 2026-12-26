@@ -182,7 +182,7 @@ A.dnb = {
   slices, sel: () => D.sel, view, gridPat, cell, kindOf, pitch, plan, snareCells, peaks,
   /** a roll's part: its track and the notes its rows play, low to high */
   roll: () => { const v = view(), t = VIEW_TRACK[v]; if (t == null) return null; const s = spec(); const tr = M.song.tracks[t];
-    return { t, rows: /** @type {number[]} */ ((t === 3 ? s.stabrows : s.bassrows) || []), name: tr ? tr.name : '', q: pat(tr ? tr.cur | 0 : 0, t) }; },
+    return { t, rows: /** @type {number[]} */ ((t === 3 ? s.stabrows : t === 2 && s.reeserows || s.bassrows) || []), name: tr ? tr.name : '', q: pat(tr ? tr.cur | 0 : 0, t) }; },
   /** a drag on a roll, drawn while it lasts */
   drag: () => D.drag,
   dragTo: (/** @type {{ s: number, n: number, to: number } | null} */ d) => { D.drag = d; },

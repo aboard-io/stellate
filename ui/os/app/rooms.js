@@ -720,16 +720,25 @@ async function act(x) {
     }
     return;
   }
+  if (x.do === 'voices') { A.roomDispatch([window.S88Ops.set(['tracks', U.room.track, 'mode'], 0)]); return; }
+  if (x.do === 'line') { // (a whole line put in, in the place of yours while it is shown)
+    const t = U.room.track, line = /** @type {number[][]} */ (/** @type {any} */ (x).notes || []);
+    if (U.track !== t) A.selectTrack(t);
+    if (U.room.phase === 'show') U.room.said = 'The room\'s own line. Listen.';
+    A.roomDispatch([window.S88Ops.set(['tracks', t, 'patterns', A.patternIndex(t), 'notes'],
+      line.map(([s, n, l, how]) => Object.assign({ s, n, l: l || 1, v: how & 2 ? 127 : 100 }, how & 1 ? { g: 1 } : {}, how & 2 ? { a: 1 } : {})))]);
+    return;
+  }
   if (x.do === 'step' || x.do === 'slide' || x.do === 'accent') {
     if (U.track !== U.room.track) A.selectTrack(U.room.track);
     const s = x.s | 0, p = A.roomPattern(), has = !!p && p.notes.some((/** @type {Note} */ q) => q.s === s);
     if (x.do === 'step') {
       if (x.n) A.roomExec('step.pitch', { s, n: x.n | 0 });
       else if (has) A.roomExec('step.gate', { s });
-    } else if (x.do === 'slide') {
-      A.roomExec('step.slide', { s });
+    } else if (x.do === 'slide') { // (one that is there already stays: showing never takes away)
+      if (!p?.notes.some((/** @type {Note} */ q) => q.s === s && q.g)) A.roomExec('step.slide', { s });
     } else {
-      A.roomExec('step.accent', { s });
+      if (!p?.notes.some((/** @type {Note} */ q) => q.s === s && q.a)) A.roomExec('step.accent', { s });
       const on = A.roomPattern().notes.find((/** @type {Note} */ q) => q.s === s);
       if (on) A.roomExec('step.velocity', { s, v: on.a ? 127 : 92 });
     }
@@ -737,6 +746,7 @@ async function act(x) {
   }
   if (x.do === 'hit') {
     if (U.track !== 0) A.selectTrack(0);
+    if (M.song.tracks[0].patterns[A.patternIndex(0)].notes.some((/** @type {Note} */ q) => q.n === (x.n | 0) && q.s === (x.s | 0))) return;
     A.roomExec('drum.hit', { pad: x.n | 0, s: x.s | 0 });
     return;
   }
@@ -900,7 +910,9 @@ function flowTick() {
   U.room.done[k] = true;
   U.room.praise = String(st.recap || '');
   Host.say('GOOD: ' + String(st.goal).toUpperCase());
-  if (spec.surface === 'counterpoint' || heardIt) { U.room.won = 1; if (!bandBack) save(); return; } // (to hear round and round, as long as you like: nothing moves until NEXT)
+  // (what you have already does what this step asks: it waits for NEXT, or nobody would have read what it was)
+  const already = !U.room.touches && !U.room.keys;
+  if (spec.surface === 'counterpoint' || heardIt || already) { U.room.won = 1; if (!bandBack) save(); return; } // (to hear round and round, as long as you like: nothing moves until NEXT)
   if (k >= spec.lesson.length - 1) { U.room.finished = 1; save(); return; }
   goStep(k + 1); // (not awaited: a rack room's step is set at once)
 }
@@ -947,7 +959,7 @@ function startLoop() {
   const s = A.roomStep(), f = s && s.section ? formOf(s.section) : null;
   if (f) { A.roomExec('section.launch', { k: Math.max(0, f.k) }); return; }
   if (U.track !== U.room.track && A.selectTrack) A.selectTrack(U.room.track);
-  if (spec && spec.surface === 'band' && !(A.roomGenre() || {}).study) return A.roomFull();
+  if (spec && (spec.surface === 'mix' || (spec.surface === 'band' && !(A.roomGenre() || {}).study))) return A.roomFull(); // (a fader is learned on parts that are playing: a song's first bars may have no drums)
   playPassage(U.room.lesson ? s?.show?.find(x => x.do === 'play') : undefined);
 }
 
