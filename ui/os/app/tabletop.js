@@ -58,7 +58,8 @@ const act = (name, args, gen, more = {}) => ({
   label: () => msg('tabletop-' + name), tip: () => msg('tabletop-' + name + '-tip'),
   when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (Object.keys(args).some(k => !String(args[k]).endsWith('?') && a[k] == null) || !doing(c, name, a).why),
   whyNot: (/** @type {any} */ c, /** @type {any} */ a) => doing(c, name, a).why || '',
-  gen, run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = doing(c, name, a); return d.next ? [...strung(c, d.next), O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; }, ...more });
+  gen: (/** @type {any} */ c, /** @type {any} */ r) => { const a = gen(c, r); return a && Object.keys(args).every(k => String(args[k]).endsWith('?') || a[k] != null) ? a : null; }, // (nothing there to do it to: nothing)
+  run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = doing(c, name, a); return d.next ? [...strung(c, d.next), O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; }, ...more });
 /** hits as the engine gives them, as notes @param {any} hits @param {number} len @param {(n: number) => number} as */
 const notesOf = (hits, len, as = n => n) => { // (a hit in the last half step is the next round's first)
   const list = []; for (let i = 0; i + 2 < (hits?.length || 0); i += 3) { const at = hits[i], q = Math.floor(at + 0.5); if (q < len) list.push(M.note({ s: q, o: Math.round((at - q) * 100), n: as(hits[i + 1]), l: 1, v: Math.round(20 + 107 * hits[i + 2]) })); } return list;

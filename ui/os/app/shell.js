@@ -373,12 +373,21 @@ const least = ops => {
   return out;
 };
 let together = 0;
+/** an LFO's point set by its place in the song: a shape that has its own place there gives way to CUBE, else it would hold the point
+ * where it was, and the song read again would have it back (lfo.pos does the same) @param {any[]} ops @returns {any[]} */
+A.lfoMoved = ops => ops.flatMap(op => {
+  const p = op.path || [], n = p.length, key = String(p[n - 1]); if (op.op !== 'set' || p[n - 3] !== 'lfo' || !['shape', 'table', 'pos', 'posY', 'posZ'].includes(key)) return [op];
+  const was = /** @type {any} */ (O.get(M.song, p.slice(0, -1))); if (!was || typeof was !== 'object' || ops.some(q => q !== op && O.equal(q.path.slice(0, -1), p.slice(0, -1)))) return [op]; // (several of its settings at once: whoever gives them knows)
+  const to = { ...was, [key]: op.value }; if (key !== 'shape' && M.lfoPlace(to.shape) >= 0 && !O.equal(M.lfo(to), to)) to.shape = 13;
+  const now = /** @type {any} */ (M.lfo(to));
+  return [op, ...['shape', 'table', 'pos', 'posY', 'posZ'].filter(k => k !== key && now[k] !== was[k]).map(k => O.set(p.slice(0, -1).concat(k), now[k]))];
+});
 /** changes to the song through its commands: those with a name that do just this (a few values put together are a few commands and
  * one undo step), else song.edit. False when nothing could be done
  * @param {any[]} ops @param {string} label @param {string | null} [merge] @param {{ history?: boolean, played?: boolean, at?: FrontPlace }} [more] */
 A.editBy = (ops, label, merge, more) => {
   if (!ops || !ops.length) return false;
-  let small = ops; try { small = least(ops); } catch (e) { /* (a change the song refuses: song.edit says so) */ }
+  ops = A.lfoMoved(ops); let small = ops; try { small = least(ops); } catch (e) { /* (a change the song refuses: song.edit says so) */ }
   if (!small.length) return true;
   const few = small.length > 1 && small.length <= 4 && small.every(o => o.op === 'set');
   /** @type {ExecOpts} */ const o = { label, merge: merge || (few ? 'together:' + ++together : null), ...(more || {}) };

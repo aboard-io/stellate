@@ -151,42 +151,74 @@ A.userInsert = (song, prog, d = song.micro?.[prog]?.defaults) => {
 const newInsert = (/** @type {Song} */ song, /** @type {string} */ type) =>
   type === 'USER' ? A.userInsert(song, firstEffect(song)) : M.insert({ type });
 
-// lanes and routes that address an insert by its place ('INSERT 2 P3'): when inserts move, they follow (a new
-// number), and those of an insert that leaves the track go: its routes with it to the other track, its lanes away
-const INS_RE = /^INSERT (\d) (P\d+|MIX)$/;
+// lanes, routes and controllers that address an insert by its place ('INSERT 2 P3', inserts.1.p.2): when inserts move, they
+// follow (a new number), and those of an insert that leaves the track go: with it to the other track, or away
+const INS_RE = /^INSERT (\d) (P\d+|MIX|KEY HP)$/;
 const MAX_INS = 3; // a track's insert slots: INSERT 1..3 are the destinations there are (Dests.cpp, M.DESTS)
+/** every sound of a track, by its place: its own, its other sounds and its rack's machines, a kit's drums each @param {any} tr @returns {Path[]} */
+const soundsOf = tr => {
+  const of = (/** @type {any} */ x, /** @type {Path} */ at) => (x?.kit || []).map((/** @type {any} */ _, /** @type {number} */ i) => at.concat('kit', i)).concat(x?.patch ? [at.concat('patch')] : []);
+  const all = (/** @type {any} */ x, /** @type {Path} */ at) => of(x, at).concat((x.sounds || []).flatMap((/** @type {any} */ y, /** @type {number} */ i) => of(y, at.concat('sounds', i))));
+  return all(tr, []).concat(Object.keys(tr.units || {}).flatMap(id => all(tr.units[id], ['units', id])));
+};
 /** @param {Song} s @param {number} t @param {(n: number) => number} map0 */
 function remapRefs(s, t, map0) {
   /** @type {Op[]} */
   const ops = [];
-  /** @type {{ lanes: number, routes: GoneRoute[] }} */
-  const gone = { lanes: 0, routes: [] };
-  const tr = s.tracks[t];
+  /** @type {InsertRefs} */
+  const gone = { lanes: [], routes: [], knobs: [] };
+  const tr = /** @type {any} */ (s.tracks[t]);
   // a reference renumbered past the last slot (a stale lane or route on a slot the track no longer fills, pushed along by
   // an insert put in before it) has no destination to address: it goes, as one on a removed insert does
   const map = (/** @type {number} */ n) => { const nn = map0(n); return nn > MAX_INS ? 0 : nn; };
-  tr.patterns.forEach((pat, pi) => E.musics(pat).forEach(({ at, q: p }) => { let ch = false;
+  tr.patterns.forEach((/** @type {any} */ pat, /** @type {number} */ pi) => [...E.musics(pat), ...Object.keys(pat.units || {}).map(id => ({ at: /** @type {Path} */ (['units', id]), q: pat.units[id] }))].forEach(({ at, q: p }) => { let ch = false;
     /** @type {Lane[]} */
     const l2 = [];
-    (p.lanes || []).forEach((/** @type {Lane} */ l) => { const m = INS_RE.exec(l.dst || ''); if (!m) { l2.push(l); return; } const nn = map(+m[1]); if (!nn) { ch = true; if (!at.length) gone.lanes++; return; } if (nn !== +m[1]) { ch = true; l2.push(Object.assign({}, l, { dst: 'INSERT ' + nn + ' ' + m[2] })); } else l2.push(l); });
+    (p.lanes || []).forEach((/** @type {Lane} */ l) => { const m = INS_RE.exec(l.dst || ''); if (!m) { l2.push(l); return; } const nn = map(+m[1]); if (!nn) { ch = true; if (!at.length) gone.lanes.push({ pattern: pi, part: m[2], lane: l }); return; } if (nn !== +m[1]) { ch = true; l2.push(Object.assign({}, l, { dst: 'INSERT ' + nn + ' ' + m[2] })); } else l2.push(l); });
     if (ch) ops.push(O.set(['tracks', t, 'patterns', pi, ...at, 'lanes'], l2)); }));
-  const pp = /** @type {Path[]} */ (tr.mode === 3 ? (tr.kit || []).map((k, i) => ['kit', i]) : [['patch']]);
-  for (const path of pp) { const P = O.get(tr, path); if (!P || !Array.isArray(P.mod)) continue; let ch = false;
-    const mod2 = P.mod.map((/** @type {Route} */ r) => { const m = INS_RE.exec(typeof r.dst === 'string' ? r.dst : ''); if (!m) return r; const nn = map(+m[1]); if (nn === +m[1]) return r; ch = true; if (!nn) { gone.routes.push(Object.assign({}, r, { part: m[2] })); return { src: 0, dst: 'OFF', amt: 0 }; } return Object.assign({}, r, { dst: 'INSERT ' + nn + ' ' + m[2] }); });
+  for (const path of soundsOf(tr)) { const P = O.get(tr, path); if (!P || !Array.isArray(P.mod)) continue; let ch = false;
+    // (the sound in front has its routes counted and carried; the same of a sound that is not are only taken out)
+    const front = path[0] === (tr.mode === 3 ? 'kit' : 'patch');
+    const mod2 = P.mod.map((/** @type {Route} */ r) => { const m = INS_RE.exec(typeof r?.dst === 'string' ? r.dst : ''); if (!m) return r; const nn = map(+m[1]); if (nn === +m[1]) return r; ch = true; if (!nn) { if (front) gone.routes.push(Object.assign({}, r, { part: m[2], pad: tr.mode === 3 ? +path[1] : -1 })); return { src: 0, dst: 'OFF', amt: 0, via: 0 }; } return Object.assign({}, r, { dst: 'INSERT ' + nn + ' ' + m[2] }); });
     if (ch) ops.push(O.set(['tracks', t].concat(path, 'mod'), mod2)); }
+  // (a controller's own list counts from 0; one on a slot that is gone goes as well)
+  for (const [cc, at] of Object.entries(tr.midiKnobs || {})) { const m = /^inserts\.(\d+)\.(.+)$/.exec(String(at)); if (m && !map(+m[1] + 1)) gone.knobs.push({ cc, part: m[2] }); }
+  ops.push(...E.followKnobs(['tracks', t, 'midiKnobs'], tr.midiKnobs, 'inserts', n => map(n + 1) - 1));
   return { ops, gone };
 }
-// routes that came with an insert, into the other track's sound (its free route slots), addressing it where it lands
-/** @param {Song} s @param {number} t @param {number} n @param {GoneRoute[]} routes */
-function carryRoutes(s, t, n, routes) {
-  if (!routes.length) return { ops: [], n: 0 };
-  const tr = s.tracks[t], path = /** @type {Path} */ (tr.mode === 3 ? ['kit', Math.min(U.pad, (tr.kit || []).length - 1)] : ['patch']), P = O.get(tr, path); if (!P) return { ops: [], n: 0 };
-  /** @type {(Route | null)[]} */
-  const mod = (P.mod || []).slice(); let moved = 0;
-  for (const r of routes) { let k = mod.findIndex(m => !m || ((m.dst === 'OFF' || /** @type {string | number} */ (m.dst) === 0 || !m.dst) && !m.src)); if (k < 0 && mod.length < (M.MAX_ROUTES || 32)) k = mod.length; if (k < 0) break; const x = Object.assign({}, r, { dst: 'INSERT ' + n + ' ' + r.part }); delete x.part; mod[k] = x; moved++; }
-  return { ops: moved ? [O.set(['tracks', t].concat(path, 'mod'), mod)] : [], n: moved };
+/** What came with an insert, on the other track, addressing it where it lands (slot N, from 1): its routes in free route slots, a drum's on
+ * the same drum; its lanes in the patterns that play where theirs did; its controllers. What has no room there is left out, and counted.
+ * @param {Song} s the song with the insert gone from the first track @param {number} from @param {number} t @param {number} n @param {InsertRefs} gone */
+function carryRefs(s, from, t, n, gone) {
+  const tr = /** @type {any} */ (s.tracks[t]), ops = /** @type {Op[]} */ ([]); let routes = 0, lanes = 0;
+  /** @type {Map<string, { path: Path, mod: (Route | null)[] }>} */
+  const mods = new Map();
+  for (const r of gone.routes) {
+    const path = /** @type {Path} */ (tr.mode === 3 ? ['kit', Math.min(/** @type {number} */ (r.pad) >= 0 ? /** @type {number} */ (r.pad) : U.pad, (tr.kit || []).length - 1)] : ['patch']), P = O.get(tr, path); if (!P) continue;
+    const key = path.join('.'), to = mods.get(key) || { path, mod: (P.mod || []).slice() }, mod = to.mod, x = Object.assign({}, r, { dst: 'INSERT ' + n + ' ' + r.part }); delete x.part; delete x.pad;
+    if (mod.some((/** @type {Route | null} */ m) => m && O.equal(m, x))) { routes++; continue; } // (drums that all had it, on one sound: once)
+    let k = mod.findIndex((/** @type {Route | null} */ m) => !m || ((m.dst === 'OFF' || /** @type {string | number} */ (m.dst) === 0 || !m.dst) && !m.src)); if (k < 0 && mod.length < (M.MAX_ROUTES || 32)) k = mod.length; if (k < 0) continue;
+    mod[k] = x; mods.set(key, to); routes++;
+  }
+  mods.forEach(({ path, mod }) => ops.push(O.set(['tracks', t].concat(path, 'mod'), mod)));
+  /** @type {Map<number, Lane[]>} */
+  const byPattern = new Map();
+  for (const { pattern, part, lane } of gone.lanes) {
+    const there = new Set(s.scenes.filter(sc => sc.pats[from] === pattern).map(sc => sc.pats[t]).filter(p => p >= 0 && tr.patterns[p])); let put = false;
+    if (!there.size && tr.patterns[pattern]) there.add(pattern); // (it plays nowhere yet: the pattern of the same place)
+    there.forEach(p => {
+      const list = byPattern.get(p) || (tr.patterns[p].lanes || []).slice(), dst = 'INSERT ' + n + ' ' + part;
+      if (list.length >= 32 || list.some((/** @type {Lane} */ l) => l.dst === dst)) return;
+      list.push(Object.assign({}, O.clone(lane), { dst })); byPattern.set(p, list); put = true;
+    });
+    if (put) lanes++;
+  }
+  byPattern.forEach((list, p) => ops.push(O.set(['tracks', t, 'patterns', p, 'lanes'], list)));
+  if (gone.knobs.length) ops.push(O.set(['tracks', t, 'midiKnobs'], Object.assign({}, tr.midiKnobs, Object.fromEntries(gone.knobs.map(({ cc, part }) => [cc, `inserts.${n - 1}.${part}`])))));
+  return { ops, routes, lanes };
 }
-const saidGone = (/** @type {{ lanes: number, routes: GoneRoute[] }} */ g, /** @type {string} */ where) => (g.lanes ? g.lanes + ' lane' + (g.lanes > 1 ? 's' : '') + ' removed' : '') + (g.lanes && g.routes.length ? ', ' : '') + (g.routes.length ? g.routes.length + ' route' + (g.routes.length > 1 ? 's' : '') + ' ' + where : '');
+const some = (/** @type {number} */ n, /** @type {string} */ what) => n + ' ' + what + (n > 1 ? 's' : '');
+const saidGone = (/** @type {InsertRefs} */ g) => [g.lanes.length && some(g.lanes.length, 'lane') + ' removed', g.routes.length && some(g.routes.length, 'route') + ' freed'].filter(Boolean).join(', ');
 const full = (/** @type {CommandCtx} */ c, /** @type {number} */ t) => A.inserts(c.s.tracks[t]).length >= MAX_INS;
 // A track's three places keep their numbers (INSERT 2 is a destination), so one before the last may be empty: an OFF.
 const isEmpty = (/** @type {Insert | null | undefined} */ x) => !x || !x.type || x.type === 'OFF';
@@ -283,21 +315,26 @@ const agingFit = (c, a) => { const x = agingOf(a), l = A.insList(c.s, { t: a.t }
 // an insert from one track (or slot) to another: moved (or copied); the references follow
 /** @param {CommandCtx} c @param {CommandArgs} a @param {boolean} copy */
 function moveInsert(c, a, copy) {
-  // (a group's have no lanes that would have to go with them)
-  if (a.g != null) { U.mix.slot = a.to; return A.insOps(c.s, a, l => { l.splice(a.to, 0, ...l.splice(a.slot, 1)); return l; }); }
+  // (a group's have no lanes that would have to go with them, but controllers may move them)
+  if (a.g != null) { U.mix.slot = a.to; const order = A.insList(c.s, a).map((_, i) => i); order.splice(a.to, 0, ...order.splice(a.slot, 1));
+    return A.insOps(c.s, a, l => order.map(i => l[i])).concat(E.followKnobs(['midiKnobs'], /** @type {any} */ (c.s).midiKnobs, `groups.${a.g}.inserts`, i => order.indexOf(i))); }
   const from = a.t, to = a.toT != null ? a.toT : a.t, src = A.inserts(c.s.tracks[from]), x = Object.assign({}, src[a.slot]);
   if (to === from && !copy) { // within the track: the order, and every reference renumbered
     const order = src.map((_, i) => i); const [mv] = order.splice(a.slot, 1); order.splice(a.to, 0, mv);
     U.mix.slot = a.to; return A.insertOps(from, l => order.map(i => l[i])).concat(remapRefs(c.s, from, n => order.indexOf(n - 1) + 1).ops);
   }
   const at = clamp(a.to != null ? a.to : A.inserts(c.s.tracks[to]).length, 0, A.inserts(c.s.tracks[to]).length);
+  // (first out of the one track, then a place made in the other, then what came with it put there: each on the song the last one left)
+  let s = c.s, msg = '';
   /** @type {Op[]} */
   let ops = [];
-  let msg = '';
-  if (!copy) { const r = remapRefs(c.s, from, n => n === a.slot + 1 ? 0 : n > a.slot + 1 ? n - 1 : n); ops = ops.concat(A.insertOps(from, l => l.filter((_, i) => i !== a.slot)), r.ops);
-    const cr = carryRoutes(c.s, to, at + 1, r.gone.routes); ops = ops.concat(cr.ops); msg = saidGone({ lanes: r.gone.lanes, routes: r.gone.routes }, cr.n === r.gone.routes.length ? 'moved' : 'freed, ' + cr.n + ' moved'); }
-  const rt = remapRefs(c.s, to, n => n > at ? n + 1 : n);
-  ops = ops.concat(A.insertOps(to, l => { l.splice(at, 0, x); return l; }), rt.ops);
+  const then = (/** @type {Op[]} */ more) => { ops = ops.concat(more); s = /** @type {Song} */ (O.applyAll(s, more)); };
+  const r = copy ? null : remapRefs(s, from, n => n === a.slot + 1 ? 0 : n > a.slot + 1 ? n - 1 : n);
+  if (r) then(A.insertOps(from, l => l.filter((_, i) => i !== a.slot)).concat(r.ops));
+  then(remapRefs(s, to, n => n > at ? n + 1 : n).ops); then(A.insertOps(to, l => { l.splice(at, 0, x); return l; }, s));
+  if (r) { const { gone } = r, on = carryRefs(s, from, to, at + 1, gone); then(on.ops);
+    const said = (/** @type {number} */ n, /** @type {number} */ all, /** @type {string} */ what) => all && some(all, what) + (n === all ? ' moved' : ', ' + n + ' moved');
+    msg = [said(on.lanes, gone.lanes.length, 'lane'), said(on.routes, gone.routes.length, 'route')].filter(Boolean).join('; '); }
   A.selectTrack(to); U.mix.slot = at;
   Host.say((copy ? 'Copied ' : 'Moved ') + x.type + ' to ' + c.s.tracks[to].name + ', slot ' + (at + 1) + (msg ? ': ' + msg : ''));
   return ops;
@@ -342,8 +379,8 @@ C.defs('mix', [
     run: (c, a) => a.t == null ? A.fxSlotOps(c.s, 0, fxAs(c.s, 0, a.id === 'room' ? 'ROOM' : 'TAPE ECHO', [42, 48, 56, 52]))
       : A.insOps(c.s, { t: a.t }, l => { for (const u of agingFit(c, a)) { const i = A.insertFree(l), x = M.insert(O.clone(u)); if (i < l.length) l[i] = x; else l.push(x); } return l; }) },
   { id: 'insert.remove', args: { slot: 'int?', t: 'int?', keep: 'bool?', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'REMOVE THE INSERT', icon: 'trash', keys: ['delete', 'backspace'], keyArgs: () => Object.assign({ slot: U.mix.slot }, A.deskSel()), when: (c, a) => !!ins(c, a), tip: 'Remove this insert and its lanes. Those after it move up, or with keep stay where they are', gen: withSlot,
-    run: (c, a) => { U.mix.slot = Math.max(0, a.slot - 1); if (!trackOnly(a)) return A.insOps(c.s, a, l => l.filter((_, i) => i !== a.slot));
-      const r = remapRefs(c.s, a.t, n => n === a.slot + 1 ? 0 : n > a.slot + 1 && !a.keep ? n - 1 : n); const msg = saidGone(r.gone, 'freed'); if (msg) Host.say('Removed ' + /** @type {Insert} */ (ins(c, a)).type + ' (' + msg + ')');
+    run: (c, a) => { U.mix.slot = Math.max(0, a.slot - 1); if (!trackOnly(a)) return A.insOps(c.s, a, l => l.filter((_, i) => i !== a.slot)).concat(a.g != null ? E.followKnobs(['midiKnobs'], /** @type {any} */ (c.s).midiKnobs, `groups.${a.g}.inserts`, i => (i === a.slot ? -1 : i > a.slot ? i - 1 : i)) : []);
+      const r = remapRefs(c.s, a.t, n => n === a.slot + 1 ? 0 : n > a.slot + 1 && !a.keep ? n - 1 : n); const msg = saidGone(r.gone); if (msg) Host.say('Removed ' + /** @type {Insert} */ (ins(c, a)).type + ' (' + msg + ')');
       return (a.keep ? putInsert(c, a, a.slot, M.insert({ type: 'OFF' })) : A.insertOps(a.t, l => l.filter((_, i) => i !== a.slot))).concat(r.ops); } },
   { id: 'insert.copy', args: { slot: 'int?', t: 'int?', to: 'int?', toT: 'int?', pad: 'int?', g: 'int?' }, label: 'COPY THE INSERT', icon: 'dup', when: (c, a) => trackOnly(a) && !!ins(c, a) && !!c.s.tracks[a.toT != null ? a.toT : a.t] && !full(c, a.toT != null ? a.toT : a.t) && !(a.to >= MAX_INS),
     tip: (c, a) => 'Copy this insert to ' + ((c.s.tracks[a.toT != null ? a.toT : a.t] || c.tr).name),
