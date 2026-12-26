@@ -2,6 +2,7 @@
 import json
 
 import numpy as np
+from scipy.ndimage import gaussian_filter1d
 from scipy.signal import lfilter
 
 import where
@@ -11,20 +12,28 @@ from sheet import HOP, told
 KEPT = ('env', 'noise', 'voiced', 'f0')
 
 
-class Movement:
-    """How she moves about a held sound: a few directions, and a filter of noise for each that moves as she does."""
+KEEPS = 0.12       # s: how long a movement remembers itself. Four women's held notes in VocalSet move so:
+                   # 0.37, 0.76, 1.45 and 1.86 dB in 5, 25, 100 and 300 ms (measure.py)
 
-    def __init__(self, ways, filters, sizes):
-        self.ways, self.filters, self.sizes = ways, filters, sizes     # (6, 84), (6, 4), (6,)
+
+class Movement:
+    """How she moves about a held sound: a few directions, and a slow unsteady walk along each.
+
+    The directions are hers. How fast she goes is a singer's: in speech no vowel is held for long enough to tell."""
+
+    def __init__(self, ways):
+        self.ways = ways                                   # (6, 84)
         self.targets, self.slow_ways = {}, None
 
     def draw(self, frames, rng, much=1.0):
-        warm = 200
-        out = []
-        for a, s in zip(self.filters, self.sizes):
-            x = lfilter([1], np.concatenate([[1], -a]), rng.standard_normal(frames + warm))[warm:]
-            out.append(x * s)
-        return (np.stack(out, 1) * much).astype('f4')
+        return wander(frames, len(self.ways), rng, KEEPS) * much
+
+
+def wander(frames, ways, rng, long):
+    """A walk about nothing, of size one, that forgets itself in so many seconds."""
+    a = np.exp(-HOP / long)
+    x = lfilter([np.sqrt(1 - a * a)], [1, -a], rng.standard_normal((frames + 400, ways)), axis=0)[400:]
+    return gaussian_filter1d(x, 1.5, axis=0).astype('f4')
 
 
 def load(refused=False):

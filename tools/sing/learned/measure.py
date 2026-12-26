@@ -50,12 +50,19 @@ def burst_step(noise, j):
     return after.max() - before.min(), after.max()
 
 
+def late(hers, net):
+    """For each start and stop of her voice, how many frames off the net's nearest is."""
+    ends = lambda v, up: np.flatnonzero(np.diff(v.astype(int)) == up) + 1
+    out = [np.abs(ends(hers, up)[:, None] - ends(net, up)).min(1) for up in (1, -1) if len(ends(net, up))]
+    return np.concatenate(out)
+
+
 def kept_back(singer, sheets, sounds=None):
     ways = np.load(where.MADE / 'ways.npz')
     rows = {k: [] for k in ('lsd', 'worst', 'level', 'voicing', 'flat', *SHOWN)}
     lean = {k: [] for k in SHOWN}
     move = {(who, gap): [] for who in ('hers', 'net') for gap in (1, 5, 20)}
-    hills, steps, bands = {'hers': [], 'net': []}, [], []
+    hills, steps, bands, turns = {'hers': [], 'net': []}, [], [], []
     for i, one in enumerate(sheets):
         count = len(one['env'])
         # her labels already say when each stop burst
@@ -82,6 +89,7 @@ def kept_back(singer, sheets, sounds=None):
                 j = round(p['burst'] / HOP)
                 if 3 < j < count - 3:
                     steps.append(burst_step(one['noise'], j) + burst_step(frames['noise'], j))
+        turns.append(late(one['voiced'] > 0.5, frames['voiced'] > 0.5))
         bands.append(np.mean(10 ** (frames['noise'] / 10), 0) / np.mean(10 ** (one['noise'] / 10), 0))
         if sounds is not None:
             sounds[one['name']] = {'hers': x, 'net': y, 'net, one manner': z}
@@ -91,6 +99,9 @@ def kept_back(singer, sheets, sounds=None):
     for k in SHOWN:
         print(f'    {k:7} {np.mean(rows[k]):.2f} apart, {np.mean(lean[k]):+.2f} leaning')
     print('  voicing wrong in %.1f %% of frames' % (100 * np.mean(rows['voicing'])))
+    t = np.concatenate(turns)
+    print(f'  the voice starts or stops ({len(t)}): on the very frame {np.mean(t == 0):.0%},'
+          f' within one {np.mean(t <= 1):.0%}, within three {np.mean(t <= 3):.0%}')
     for gap in (1, 5, 20):
         h, n = np.concatenate(move['hers', gap]), np.concatenate(move['net', gap])
         print(f'  envelope moves in {gap * 5} ms: hers {h.mean():.2f} dB, net {n.mean():.2f} ({n.mean() / h.mean():.0%});'

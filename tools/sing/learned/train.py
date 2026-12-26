@@ -183,21 +183,11 @@ def ways(net, sheets):
             a, b = round(p['t0'] / 0.005) + 6, round(p['t1'] / 0.005) - 6
             if p['part'] == 'nucleus' and b - a >= 12 and voiced[name][a:b].all():
                 held.append(one['moves'][a:b])
-    filters, sizes = [], []
-    for c in range(MOVES):
-        x = np.concatenate([np.stack([h[i:len(h) - 4 + i, c] for i in range(4)], 1) for h in held])[:, ::-1]
-        y = np.concatenate([h[4:, c] for h in held])
-        a = np.linalg.solve(x.T @ x + 0.02 * len(x) * np.eye(4) * x.var(), x.T @ y)
-        filters.append(a)
-        sizes.append((y - x @ a).std())
-    movement = data.Movement(says, np.array(filters), np.array(sizes))
+    movement = data.Movement(says)
     learned = {k: sheets[k] for k in learn}
     movement.slow_ways = slow_says.astype('f4')
     movement.targets = data.targets(learned, movement.slow_ways)
-    want = np.concatenate(held).std(0)
-    got = movement.draw(20000, np.random.default_rng(0)).std(0)
-    movement.sizes = movement.sizes * want / got
-    print('  movement in the middle of vowels', want.round(2), 'from', len(held), 'vowels')
+    print('  movement in the middle of vowels', np.concatenate(held).std(0).round(2), 'from', len(held), 'vowels')
     # the manner of a song: how she speaks a stressed vowel, not how she lets a sentence fall
     clear = np.concatenate([one['manner'][round(p['t0'] / 0.005):round(p['t1'] / 0.005)]
                             for one in sheets.values() if not one['held']
@@ -319,19 +309,18 @@ def main():
     sheets = data.load()
     print(len(sheets), 'sentences,', sum(s['held'] for s in sheets.values()), 'held back')
     if what in ('first', 'all'):
-        net = first(sheets, steps or 8000)
+        net = first(sheets, steps or 6000)
         torch.save(net.state_dict(), where.MADE / 'first.pt')
     if what in ('second', 'all'):
         net = Net().to(DEVICE)
         net.load_state_dict(torch.load(where.MADE / 'first.pt'))
         movement, manner = ways(net, sheets)
         times = bursts(sheets)
-        np.savez(where.MADE / 'ways.npz', ways=movement.ways, filters=movement.filters, sizes=movement.sizes,
-                 manner=manner, bursts=json.dumps(times), slow_ways=movement.slow_ways,
+        np.savez(where.MADE / 'ways.npz', ways=movement.ways, manner=manner, bursts=json.dumps(times), slow_ways=movement.slow_ways,
                  targets=np.stack(list(movement.targets.values())), target_names=list(movement.targets),
                  **{f'moves {k}': s['moves'] for k, s in sheets.items() if s['held']},
                  **{f'manner {k}': s['manner'] for k, s in sheets.items() if s['held']})
-        second(net, sheets, movement, steps or 20000, lambda w: torch.save(w, where.MADE / 'second.pt'))
+        second(net, sheets, movement, steps or 14000, lambda w: torch.save(w, where.MADE / 'second.pt'))
 
 
 if __name__ == '__main__':

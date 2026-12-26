@@ -10,14 +10,12 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from scipy.ndimage import gaussian_filter1d
-from scipy.signal import lfilter
 
 import where
-from data import Movement
+from data import Movement, wander
 from net import Net
-from phones import BURSTING
-from sheet import HOP, told
+from phones import BURSTING, NASALS, VOWELS
+from sheet import HOP, places, told
 from vocoder import render, save, write_wav
 from vocoder.analyse import widen
 from vocoder.grid import EDGES, FLOOR, GRID
@@ -36,17 +34,33 @@ def narrow(frames):
     return out
 
 
-def wander(frames, ways, rng, long=0.25):
-    """A slow walk about nothing, of size one, that forgets itself in so many seconds."""
-    a = np.exp(-HOP / long)
-    x = lfilter([np.sqrt(1 - a * a)], [1, -a], rng.standard_normal((frames + 400, ways)), axis=0)[400:]
-    return gaussian_filter1d(x, 6, axis=0).astype('f4')
+def decide(score, phones):
+    """The voice, on or off, from how sure the net is of each frame (above 0: on).
+
+    A vowel or a nasal is sung all through. Any other sound turns the voice on or off once at the most, at the one
+    moment that suits the net best: never a flicker, never a half."""
+    on = np.zeros(len(score), bool)
+    at = places(phones, len(score))
+    for i, p in enumerate(phones):
+        j = np.flatnonzero(at == i)
+        if not len(j):
+            continue
+        if p['ph'] in VOWELS or p['ph'] in NASALS:
+            on[j] = True
+            continue
+        so_far = np.concatenate([[0], np.cumsum(np.clip(score[j], -6, 6))])
+        # on for the first k, or on from k: with k at either end, all on or all off
+        first, then = so_far, so_far[-1] - so_far
+        k = int(max(first.max(), then.max()) == then.max())
+        cut = int((then if k else first).argmax())
+        on[j[cut:] if k else j[:cut]] = True
+    return on.astype('f4')
 
 
 class Singer:
-    def __init__(self, weights='second.pt', much=1.0, slow=0.15):
+    def __init__(self, weights='second.pt', much=0.7, slow=0.2):
         with np.load(where.MADE / 'ways.npz') as f:
-            self.movement = Movement(f['ways'], f['filters'], f['sizes'])
+            self.movement = Movement(f['ways'])
             self.manner = f['manner']
             self.bursts = json.loads(str(f['bursts']))
         self.much, self.slow = much, slow
@@ -78,11 +92,10 @@ class Singer:
         if moves is None:
             moves = self.movement.draw(count, np.random.default_rng(seed), self.much)
         if manner is None:
-            manner = self.manner + self.slow * wander(count, len(self.manner), np.random.default_rng(seed + 1000))
+            manner = self.manner + self.slow * wander(count, len(self.manner), np.random.default_rng(seed + 1000), 0.5)
         t = lambda x, kind=torch.float32: torch.as_tensor(np.asarray(x), dtype=kind)[None]
         env, noise, voice = self.net(t(names, torch.long), t(numbers), t(moves), t(manner), t(f0))
-        # her voice is on or off; between frames the vocoder draws a line
-        voiced = (voice[0] > 0).numpy().astype('f4')
+        voiced = decide(voice[0].numpy(), phones)
         noise = noise[0].numpy().clip(-120, None)
         return narrow({'env': env[0].numpy(), 'noise': noise, 'voiced': voiced, 'hop': HOP})
 
