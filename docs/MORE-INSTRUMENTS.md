@@ -20,11 +20,15 @@ Twenty-seven instruments that genres and lessons ask for by name, and that had o
 | SAZ | A D G, 80 cm | steel guitar | the first pair with an octave below it |
 | THEORBO | six stopped strings, eight that run on | nylon guitar | gut, and basses 140 to 165 cm long |
 | CELLO | C G D A | upright bass, smaller | flesh for a nut: the plucked cello of langgam and jazz |
-| DOBRO | G B D G B D | banjo's quick cone, steel strings | a bar for a fret, a metal cone |
+| DOBRO | G B D G B D | banjo's quick cone, steel strings | a bar for a fret, a metal cone of its own: 80 modes, the strong ones 118 Hz to 3 kHz |
 | PEDAL STEEL | six of the E9 strings | electric guitar | a bar, a pickup, almost no box |
 | TUMBI | one string | banjo | a goatskin the size of a hand |
 
 Three things are new in the engine: a course whose second string is an octave away, a fret that the string lies along and buzzes on, and a neck without frets. Slides are the patch's GLIDE.
+
+**The noise of the hand.** What rubs along a string is measured against the note as it is heard (`Guitar.cpp`, `rubOf`), follows how fast it moves, and ends when it stops. It was once measured against the pluck's force, before the body, and held for the whole slide: on a dobro, whose body answers far under that force, it came out 15 dB louder than the note. Now, in the worst 30 ms of a phrase, the slide's noise is about 45 dB under a guqin's note, 54 under a dobro's and 60 under a pedal steel's. How loud each rubs is a guess: no recording of a long slide was to be had. A slide under a bar or on bare wood also no longer starts with a jump. The pluck's own noise is held 20 dB under the note or more (22 for the biwa, 25 for the guqin): a Martin has 23, a dan tranh 18, a sitar 20 in the first 40 ms.
+
+The pedal steel's patch eases each note in as a foot on the volume pedal does, and shakes the bar slowly once the note is under way.
 
 Guessed: the slope of the box's voice above and below 1 kHz (`lean`, up to 3 dB an octave), the noise of the plectrum on the belly, and how much of a string's life the bridge takes.
 
@@ -42,6 +46,8 @@ The bow, the string and the finger are those of the fitted violin family (`Bowed
 | ERHU | a wooden tube and a python skin | its two |
 
 The places of the strong modes follow the size of the skin and the tube. How sharp they are, and the hundreds of small ones, are guesses.
+
+How a stroke begins is in `Bowed.cpp` (`manners`). The viol's bow is laid on with its weight from the first, further from the bridge and on duller strings than a cello's. It used to start light: the string slipped up to nineteen times a cycle in the first 40 ms, and two to four times for 200 ms, where it should slip once, which sounded like static. Its voice is now 11 dB down at 1 to 2 kHz and 15 at 2 to 4 (D3, loud), near a recorded cello's soft notes; that a viol is like that is a guess.
 
 ## Blown
 
