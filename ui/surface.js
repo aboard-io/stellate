@@ -114,9 +114,10 @@ function heed() {
       U.tab = q.tab;
       if (q.card) U.open.add(q.card);
       if (q.tab === 'notes' && pointed != null && mapped()) {
-        U.k = drawn.partAt(at, pointed) ?? U.k;
         // (it is the clip that is chosen in the Song view too)
-        U.mark = { t: U.t, at: g.secStart(U.k) };
+        const bar = drawn.barAt(at, pointed), clip = bar != null && g.TR.hand.clips(U.t).find(c => bar >= c.from && bar < c.to);
+        if (bar != null) U.k = S().sections.findLastIndex((_, k) => g.secStart(k) <= bar);
+        U.mark = { t: U.t, at: clip ? Math.max(clip.from, g.secStart(U.k)) : g.secStart(U.k) };
       }
     }
     U.shut = !q;
@@ -405,7 +406,9 @@ function toWorld(hash) {
   };
   if (has(to.id)) return go(to.id), true;
   // (an address may be older than the folder that the thing is in now)
-  return data.ready().then(from => { const id = from.place(to.id); if (id) go(id); return !!id; });
+  const mine = sought = data.ready().then(from => { const id = from.place(to.id); if (id && sought === mine) go(id); return !!id; })
+    .catch(() => false).finally(() => { if (sought === mine) { sought = null; address(); } });
+  return mine;
 }
 
 // ======================================================================= the bar
@@ -482,6 +485,7 @@ const dockPage = {
 // ======================================================================= the address
 let pushed = false, unwinding = false, still = false;
 let waiting = ''; // an address whose place is in what is still being read
+let sought = null; // one in the library, on the map, that is gone to as soon as the library is read
 /** the room that is open as it is now: a rack, say, has a menu to another rack. That is a place too, if the library has it */
 function shown() {
   const now = W.S88Rooms.shows();
@@ -513,7 +517,7 @@ const heldPlace = () => { try { return decodeURIComponent(Where.split(location.h
 const ofLibrary = (way, id) => 'map/' + way + '/' + encodeURIComponent(id);
 /** the address of what is in front. A room is a step of the browser's history, so Back leaves it */
 function address() {
-  if (still || waiting || !ready) return;
+  if (still || waiting || sought || !ready) return;
   const inside = covered(), now = here(), { place } = now, hash = '#' + Where.join(now);
   // (where one is in it is written when that has come to rest)
   if (heldPlace() === decodeURIComponent(place)) { if (inside) pushed ||= !!history.state?.room; return; }
@@ -530,7 +534,7 @@ let looked = '', landed = null, stirred = -999;
 for (const e of ['wheel', 'touchmove']) addEventListener(e, () => { stirred = performance.now(); }, { capture: true, passive: true });
 const goals = new Map(); // (the views that are still to be gone to, by the ids of their places)
 function settled() {
-  if (document.hidden || still || waiting || !ready || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
+  if (document.hidden || still || waiting || sought || !ready || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
   if (room) named();
   const now = '#' + Where.join(here());
   if (now !== looked) { looked = now; return; }
@@ -585,6 +589,7 @@ addEventListener('hashchange', () => {
 
 /** to a hash of the page, without its #. False when there is no such place */
 function arrive(hash) {
+  sought = null;
   if (hash === 'map') return shell('map');
   if (/^map\//.test(hash)) return toWorld('#' + hash);
   if (/^(at|in)\//.test(hash)) return toWorld('#map/' + hash);
@@ -667,6 +672,7 @@ function back() {
   if (at) close(at); else app.run('choose.out');
 }
 async function shell(name) {
+  sought = null;
   offMap();
   leave();
   // (the editors may still have to hear of another song)
@@ -725,7 +731,9 @@ A.nav = {
   /** (on the map the library is there too) */
   places: q => mapped() && q.trim() ? data.find(q).then(l => [...places(q), ...l]) : places(q),
   where() {
-    const id = room?.id || app.state.front || editing() || app.chosen || 'song';
+    // (the library beside the song is not where one is)
+    const beside = !mapped() && !small(), is = id => beside && id === 'library' ? null : id;
+    const id = room?.id || is(app.state.front) || editing() || is(app.chosen) || 'song';
     return { view: app.shell.effective.replace(/^.*:/, ''), at: id, name: app.thing(id)?.name || '', open: !!room || mapped() && !!app.state.front, zoom: 1 };
   },
 };
@@ -1051,6 +1059,8 @@ async function start() {
   const launch = W.S88Start.prepare(g);
   make();
   still = true;
+  // (the map was what one was on: what was open on it is opened there again)
+  if (launch.map) shell('map');
   if (!launch.address) follow();
   if (launch.address && !arrive(launch.address)) { waiting = launch.address; follow(); }
   await app.ready;
@@ -1149,6 +1159,6 @@ const S88Surface = W.S88Surface = {
   get finder() { return finder; },
   known: id => !!Places.address(id),
   /** for a room in it (ui/room-host.js) */
-  page: { get g() { return g; }, get touching() { return touching; }, enter, leave },
+  page: { get g() { return g; }, get drawn() { return drawn; }, get touching() { return touching; }, enter, leave },
 };
 })();
