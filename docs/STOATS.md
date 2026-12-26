@@ -150,5 +150,17 @@ them to hear: samba-reggae, songo, festejo, chacarera, maracatu, bomba, plena, m
 `ui/spl/games/stoats.spl` is the game and the older levels. `ui/os/core/spl-game.js` reads and runs any game.
 `ui/os/app/stoats.js` has the commands, turns notes to a level and back, and plays a pattern without writing it in the song.
 `ui/stoats-book.js` reads the book, finds, compares and keeps what is built. `ui/stoats-coach.js` judges and says what to
-say. `ui/stoats-shelf.js` is the book as one sees it. `ui/stoats.js` is the room, `ui/stoats-stage.js` draws, and
-`ui/stoats-art.js` has the pictures, all of them as pixels.
+say. `ui/stoats-shelf.js` is the book as one sees it. `ui/stoats.js` is the room and `ui/stoats-stage.js` says where everybody is.
+`ui/stoats-art.js` has the stoats, what they hit, the signs in the tray and the portraits; `ui/stoats-land.js` has the skies, the
+hills, the paths and the halls. All of it is drawn as pixels by the program, and `ui/stoats-easel.js` puts it on the screen.
+
+### The pictures
+
+- A picture dot is a whole number of the screen's dots wide, one CSS pixel or a little more, and never finer than the pictures are.
+- A stoat is put together from two arms, two legs and a body with its head and tail, so each moves by itself. A foot on the
+  ground keeps its place while the body goes over it. A blow stops whoever strikes it for about a twentieth of a second.
+- A picture is one byte a dot, in the graphics memory alone, with a table of 256 colours beside it. The table has a row for each
+  light: the day outside, and six distances from a lamp. A new light costs a row of the table and no new pictures.
+- Only what the pattern on the hill has is drawn: its stoats, its sky, its things. The poses of a blow are drawn a few at a time
+  before they are wanted. Another hill lets go of all of it, and so does leaving the room.
+- Without WebGL the same pictures are canvases, four bytes a dot, all in one light.

@@ -98,7 +98,7 @@ function mount(el, host) {
   }
 
   // ------------------------------------------------------------ the bar at the top
-  const pic = name => { const c = Art.canvas(name === 'burrow' ? Art.burrow() : Art.thing('tick', { loud: 'loud', soft: 'soft' }[name] || 'hit', { count: name === 'roll' ? 3 : 1, chance: name === 'maybe' ? 60 : 100 })); c.setAttribute('aria-hidden', 'true'); return c; };
+  const pic = name => { const c = Art.canvas(Art.sign(name)); c.setAttribute('aria-hidden', 'true'); return c; };
   const tools = h('div', { class: 'st-tools', role: 'radiogroup', 'aria-label': msg('stoats-hand') }, TOOLS.map((id, i) => h('button', { type: 'button', role: 'radio', class: 'st-tool', 'data-k': id, title: msg(HOLD_TIP[id]), 'aria-keyshortcuts': String(i + 1), onclick: () => take(id) }, pic(id), h('span', null, msg(HOLD[id])))));
   function take(id) { tool = id; for (const b of tools.children) { const on = b.dataset.k === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; } }
   tools.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const i = (TOOLS.indexOf(tool) + d + TOOLS.length) % TOOLS.length; take(TOOLS[i]); tools.children[i].focus(); });
@@ -179,7 +179,7 @@ function mount(el, host) {
   /** words, buttons under them, and the stoat who says them */
   function tell(text, more = [], from = '') {
     put(words, text); say(text); next.replaceChildren(...more.filter(Boolean)); const w = from || (level() ? order(level())[0] : 'maud');
-    if (who.dataset.who !== w) { who.dataset.who = w; who.replaceChildren(Art.canvas(Art.stoat(w, { head: 'face', arm: 'carry' }))); }
+    if (who.dataset.who !== w) { who.dataset.who = w; who.replaceChildren(Art.canvas(Art.portrait(w))); }
   }
   const steps = () => touch.matches ? msg('stoats-steps-touch') : msg('stoats-steps-mouse', { key: /Mac/.test(root.navigator.platform) ? 'Command' : 'Ctrl' });
   const button = (id, go, label, main) => h('button', { type: 'button', class: 'pl-b' + (main ? ' main' : ''), 'data-k': id, onclick: go }, label);
@@ -253,11 +253,11 @@ function mount(el, host) {
     const clear = q => { const d = good?.drums[DRUM[q.who]]; return !!(d && l.goal[q.who] && Coach.clean(d)); };
     const sign = JSON.stringify([world, rows.map(q => [clear(q), q.cells.map((_, s) => late(q)(s))]), p, !!peek]); if (sign === seen) { focusCell(); return; } seen = sign;
     // the names, and a place for the keys and the screen reader over every pace
-    const px = v => v * p.k + 'px', mine = grid.contains(document.activeElement); grid.style.height = px(p.h); grid.style.width = px(p.w); grid.setAttribute('aria-label', msg('stoats-grid-keys', { drums: rows.length })); grid.setAttribute('aria-readonly', String(!!peek));
+    const px = v => v * p.k + 'px', mine = grid.contains(document.activeElement); grid.style.height = px(p.h); grid.style.width = px(p.w); grid.style.marginLeft = p.side + 'px'; grid.setAttribute('aria-label', msg('stoats-grid-keys', { drums: rows.length })); grid.setAttribute('aria-readonly', String(!!peek));
     grid.classList.toggle('peek', !!peek);
-    grid.replaceChildren(...rows.map((q, row) => h('div', { role: 'row', 'aria-label': drum(q) }, p.lines.map((_, f) => h('div', { class: 'st-name' + (clear(q) ? ' done' : ''), role: f ? 'presentation' : 'rowheader', 'aria-hidden': f ? 'true' : null, 'aria-label': clear(q) ? msg('stoats-path-done', { drum: drum(q) }) : null, title: msg('stoats-row-name', { drum: drum(q), who: msg(WHO[q.who]) }), style: { left: px(p.left), top: `calc(${px(p.y(row, f) + 4)} + 2px)` } }, drum(q))),
-      Array.from({ length: n }, (_, i) => { const s = bar * n + i, f = p.line(i), c = i - p.lines[f].from; return h('div', { role: 'gridcell', class: 'st-cell' + (s >= q.len && !(s === q.len && q.cells[s]) ? ' past' : ''), id: `st-${row}-${s}`, 'data-row': row, 'data-step': s, tabindex: -1, 'aria-label': nameCell(q, s), style: { left: px(p.left + c * p.pace), top: px(p.y(row, f) - p.pitch + 6), width: px(p.pace), height: px(p.pitch) } }); }))));
-    for (const [i, num] of on) { const f = p.line(i); grid.append(h('i', { class: 'st-beat', 'aria-hidden': 'true', 'data-beat': i, style: { left: px(p.left + (i - p.lines[f].from) * p.pace), top: px(f * p.strip + 2), width: px(p.pace) } }, String(num))); }
+    grid.replaceChildren(...rows.map((q, row) => h('div', { role: 'row', 'aria-label': drum(q) }, p.lines.map((_, f) => h('div', { class: 'st-name' + (clear(q) ? ' done' : ''), role: f ? 'presentation' : 'rowheader', 'aria-hidden': f ? 'true' : null, 'aria-label': clear(q) ? msg('stoats-path-done', { drum: drum(q) }) : null, title: msg('stoats-row-name', { drum: drum(q), who: msg(WHO[q.who]) }), style: { left: px(p.left), top: `calc(${px(p.y(row, f) + 8)} + 2px)` } }, drum(q))),
+      Array.from({ length: n }, (_, i) => { const s = bar * n + i, f = p.line(i), c = i - p.lines[f].from; return h('div', { role: 'gridcell', class: 'st-cell' + (s >= q.len && !(s === q.len && q.cells[s]) ? ' past' : ''), id: `st-${row}-${s}`, 'data-row': row, 'data-step': s, tabindex: -1, 'aria-label': nameCell(q, s), style: { left: px(p.left + c * p.pace), top: px(p.y(row, f) - p.pitch + 12), width: px(p.pace), height: px(p.pitch) } }); }))));
+    for (const [i, num] of on) { const f = p.line(i); grid.append(h('i', { class: 'st-beat', 'aria-hidden': 'true', 'data-beat': i, style: { left: px(p.left + (i - p.lines[f].from) * p.pace), top: px(f * p.strip + 4), width: px(p.pace) } }, String(num))); }
     focusCell(mine); if (!stage) return; const me = ++wanted; stage.set(world, p).then(ok => { if (ok && me === wanted) { plan = p; wait.hidden = true; stage.tall(field.scrollHeight > field.clientHeight + 4); box.dataset.ready = String(+(box.dataset.ready || 0) + 1); still = false; draw(performance.now()); peek?.drawn(); } }, fail);
   }
   function drawTable() {
@@ -351,7 +351,7 @@ function mount(el, host) {
   page = { box, frame: 0, at: null, struck: [], playing: false, get stage() { return stage; }, get broken() { return broken; }, get book() { return book; }, dispose() { watch.disconnect(); Doc.listeners.splice(Doc.listeners.indexOf(changed) >>> 0, Doc.listeners.includes(changed) ? 1 : 0); document.removeEventListener('visibilitychange', visible); calm.removeEventListener('change', still2); stage?.stop(); stage = null; } };
   const me = page; watch.observe(field); Doc.listeners.push(changed); document.addEventListener('visibilitychange', visible); calm.addEventListener('change', still2);
   if (level()) St.listen(true, false); refresh(); buttons(); if (level()) welcome(); else tell(msg('stoats-book-wait')); page.frame = requestAnimationFrame(tick); fetchBook();
-  Stage.create(field, { tap: touchAt, struck: q => { me.struck.push(q); if (me.struck.length > 400) me.struck.splice(0, 200); } }).then(s => { if (page !== me) { s.stop(); return; } stage = s; seen = ''; lay(); }, fail);
+  Stage.create(field, { tap: touchAt, again: () => { seen = ''; lay(); }, struck: q => { me.struck.push(q); if (me.struck.length > 400) me.struck.splice(0, 200); } }).then(s => { if (page !== me) { s.stop(); return; } stage = s; seen = ''; lay(); }, fail);
 }
 root.S88Stoats = { mount, stop, change, ears, get page() { return page; } };
 })(window);

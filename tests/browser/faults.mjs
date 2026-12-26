@@ -74,7 +74,7 @@ async function run(kind, name, site, built) {
     const p = held(page, 'lab:stoats'); await p.enter('lab:stoats'); await p.waitForSelector('[data-ready]', { timeout: 30000 }); await wait(1500);
     assert.deepEqual(said, [], 'nor in the room');
     const at = line('stoats-stage.js', 'function draw(now) {');
-    await from('a room that draws', ['STELLATE  fault in Stoats (room lab:stoats)', reading, `at draw, ui/stoats-stage.js:${at}:`, 'from ', /ui\/stoats\.js:\d+/, '; playing    address #lab:stoats/in    '], async () => { await p.click('[data-k=level]'); await p.getByRole('menuitemradio', { name: /Four on the floor/ }).click(); await wait(500); await p.evaluate(() => { window.breaks = true; S88C.exec('transport.play', {}); }); });
+    await from('a room that draws', ['STELLATE  fault in Stoats (room lab:stoats)', reading, `at draw, ui/stoats-stage.js:${at}:`, 'from ', /ui\/stoats\.js:\d+/, '; playing    address #lab:stoats/in    '], async () => { await p.click('.st-mends [data-id="four"]'); await wait(900); await p.evaluate(() => { window.breaks = true; S88C.exec('transport.play', {}); }); });
     await wait(5500);
     const again = said.filter(s => /^STELLATE  again/.test(s));
     assert(again.length >= 1 && again.length <= 2, 'the flood is counted: ' + again); assert.match(again[0], new RegExp(`again, \\d\\d+ times: fault in Stoats \\(room lab:stoats\\)\\..*at draw, ui/stoats-stage\\.js:${at}:`));
