@@ -52,6 +52,19 @@ function run(c, { bpm, beats, t0, jit = 0, start = false, log = null, tempo = nu
   check(settle.every(x => Math.abs(x.bpm - 140) < 140 * 0.1), 'the tempo given settles near 140');
 }
 
+for (const [bpm, beats] of [[1000, 40], [300, 12], [20, 3], [4, 2], [1, 2]]) { // as slow and as fast as a song goes
+  const c = new ClockIn(), log = [];
+  run(c, { bpm, beats: 1, t0: 1 }); // (it ticks before it starts, as most do)
+  const t0 = 1 + 60 / bpm; run(c, { bpm, beats, t0, jit: 0.0005, start: true, log });
+  check(Math.abs(c.bpm / bpm - 1) < 0.02 && log.slice(-4).every(x => x.valid && x.playing) && Math.abs(log.at(-1).pos - (log.at(-1).now - t0) * bpm / 15) < 0.1, bpm + ' BPM is followed: ' + c.bpm.toFixed(2));
+}
+
+{ // started with its first tick, at 1 BPM: it is thought gone between the first two, and goes on when the third says that it was only slow
+  const c = new ClockIn(), log = [];
+  run(c, { bpm: 1, beats: 1, t0: 1, start: true, log });
+  check(log.at(-1).playing && Math.abs(log.at(-1).pos - 4) < 0.2, '1 BPM from its first tick: ' + log.at(-1).pos.toFixed(2) + ' of 4 sixteenths in');
+}
+
 { // wild ticks: no lock
   const c = new ClockIn();
   run(c, { bpm: 120, beats: 4, t0: 0, jit: 0.012, start: true });

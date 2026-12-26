@@ -195,10 +195,10 @@
   "song.bpm": {
    "about": "Sets the tempo in beats per minute.",
    "args": {
-    "value": "The tempo. The control on the screen stops at 40 and 240, and a script can go from 20 to 300. Parts of a beat work, such as 92.5."
+    "value": "The tempo, in beats a minute. Decimals work, such as 92.5."
    },
    "ranges": {
-    "value": "20 to 300"
+    "value": "1 to 1000"
    },
    "example": "song.bpm value=92",
    "see": [
@@ -463,7 +463,7 @@
     "to": "How the tempo goes on to the next point: `\"HOLD\"`, `\"LINE\"`, `\"LATE\"` or `\"EARLY\"`. The default is `\"LINE\"`."
    },
    "ranges": {
-    "bpm": "20 to 300",
+    "bpm": "1 to 1000",
     "to": "HOLD, LINE, LATE, EARLY"
    },
    "changes": "the field `tempo` of the song",
@@ -485,7 +485,7 @@
     "points": "0 to 256 points"
    },
    "changes": "the field `tempo` of the song",
-   "errors": "`tempo.points REFUSED` when a point has a bar under 0, or a tempo out of 20 to 300, or a `to` that is not HOLD, LINE, LATE or EARLY.",
+   "errors": "`tempo.points REFUSED` when a point has a bar under 0, or a tempo out of 1 to 1000, or a `to` that is not HOLD, LINE, LATE or EARLY.",
    "example": "tempo.points points=[{bar: 0, bpm: 100}, {bar: 8, bpm: 140, to: \"LATE\"}]\nsay song.tempo",
    "see": [
     "tempo.point",

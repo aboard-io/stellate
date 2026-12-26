@@ -103,7 +103,7 @@ const hash = (/** @type {string} */ s) => { let x = 5381; for (let i = 0; i < s.
 function topBar(d, o) {
   const k = K(), { M, Doc } = d;
   const play = k.button(msg('app-play'), o.play, { main: true, icon: 'play' });
-  const tempo = h('input.lp-tempo', { type: 'number', inputmode: 'numeric', min: 40, max: 240, 'aria-label': msg('loop-studio-tempo-beats-a-minute'), onchange: () => { const v = clamp(Math.round(+tempo.value) || M.song.bpm, 40, 240); d.ex('song.bpm', { value: v }); tempo.value = v; }, onfocus: () => tempo.select() });
+  const tempo = h('input.lp-tempo', { type: 'number', inputmode: 'decimal', min: M.BPM_MIN, max: M.BPM_MAX, step: 'any', 'aria-label': msg('loop-studio-tempo-beats-a-minute'), onchange: () => { const v = M.bpmIn(Math.round(+tempo.value * 100) / 100 || M.song.bpm); d.ex('song.bpm', { value: v }); tempo.value = v; }, onfocus: () => tempo.select() });
   tempo.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Enter') tempo.blur(); });
   const undo = k.button('', () => d.back(false), { icon: 'undo', name: 'Undo', title: msg('app-undo') }), redo = k.button('', () => d.back(true), { icon: 'redo', name: 'Redo', title: msg('app-redo') });
   const el = h('div.lp-bar', null, play, ...(o.more || []), h('label.lp-bpm', null, tempo, h('span', { 'aria-hidden': 'true' }, msg('loop-studio-bpm'))), h('span.lab-gap'), undo, redo);

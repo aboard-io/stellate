@@ -11,7 +11,8 @@
 (function (root) {
 'use strict';
 const WINDOW = 24;           // ticks in the tempo's fit: a beat
-const LOST = 0.5;            // s without a tick: the clock is gone (stopped, or the cable out)
+const LOST = 0.5;            // s without a tick: the clock is gone (stopped, or the cable out; two and a half ticks, of a clock under 12 BPM)
+const SLOWEST = 3;           // s: no tick is longer (2.5 at 1 BPM)
 const GLIDE = 0.25;          // s over which the place given closes on the place counted
 const PULL = 0.04;           // the most the tempo given leans to close it (4%)
 
@@ -24,6 +25,8 @@ class ClockIn {
     this.count = 0;    // ticks since it started
     this.lastT = -1;
     this.period = 0;   // s a tick, as fitted (0: none yet)
+    this.before = 0;   // s between the last two ticks
+    this.fell = -1;    // the ticks counted when the clock was thought gone (-1: it was not)
     this.jitter = 0;   // s, the ticks' spread about the fit (rms)
     this.lock = false;
     this.pos = 0;      // the place given the engine (sixteenths), at posT
@@ -31,6 +34,7 @@ class ClockIn {
     this.rate = 0;     // sixteenths a second given with it
   }
   reset() { Object.assign(this, new ClockIn()); }
+  get lost() { return Math.max(LOST, 2.5 * this.period); }
   get bpm() { return this.period > 0 ? 60 / (this.period * 24) : 0; }
   /** a message: its status and data bytes, at time t (s) @param {number} st @param {number} d1 @param {number} d2 @param {number} t */
   message(st, d1, d2, t) {
@@ -40,16 +44,23 @@ class ClockIn {
     else if (st === 0xFC) this.stop(t);
     else if (st === 0xF2) this.spp(((d2 & 127) << 7) | (d1 & 127));
   }
-  start() { this.base = 0; this.pending = 1; this.running = false; }
-  cont() { this.pending = 2; this.running = false; }
+  start() { this.fell = -1; this.base = 0; this.pending = 1; this.running = false; }
+  cont() { this.fell = -1; this.pending = 2; this.running = false; }
   /** @param {number} t */
-  stop(t) { if (this.running) this.pos = this.place(t); this.running = false; this.pending = 0; }
+  stop(t) { this.fell = -1; if (this.running) this.pos = this.place(t); this.running = false; this.pending = 0; }
   /** the song position: MIDI beats, a sixteenth each @param {number} beats */
   spp(beats) { this.base = beats; if (!this.running) this.pos = beats; else this.count = -1; }
   /** @param {number} t */
   tick(t) {
     const ts = this.ts;
-    if (this.lastT >= 0 && t - this.lastT > LOST) { ts.length = 0; this.lock = false; } // (a gap: the fit starts again)
+    const gap = this.lastT >= 0 ? t - this.lastT : 0;
+    if (gap > this.lost) { // (a gap: the fit starts again; a second as long as the first is no gap but a slow clock)
+      const slow = gap < SLOWEST && this.before > LOST && Math.abs(gap - this.before) < 0.3 * gap;
+      ts.length = 0; this.lock = false;
+      if (slow) ts.push(this.lastT - this.before, this.lastT);
+      if (slow && this.fell >= 0 && !this.pending) { this.count = this.fell + 1; this.running = true; this.fell = -1; } // (it was only slow: it goes on)
+    }
+    this.before = gap;
     ts.push(t);
     if (ts.length > WINDOW + 1) ts.shift();
     this.fit();
@@ -81,7 +92,7 @@ class ClockIn {
    *  place moves on from the last call at the tempo given then, so it is where the engine will be
    *  @param {number} t @returns {{ valid: boolean, playing: boolean, bpm: number, pos: number }} */
   advance(t) {
-    if (this.running && this.lastT >= 0 && t - this.lastT > LOST) { this.stop(this.lastT + this.period); this.lock = false; }
+    if (this.running && this.lastT >= 0 && t - this.lastT > this.lost) { const n = this.count; this.stop(this.lastT + this.period); this.fell = n; this.lock = false; }
     if (!this.running) { this.posT = t; return { valid: this.period > 0, playing: false, bpm: this.bpm || 120, pos: this.pos }; }
     if (this.posT >= 0 && t > this.posT) this.pos += (t - this.posT) * this.rate;
     this.posT = t;
@@ -91,7 +102,7 @@ class ClockIn {
     return { valid: true, playing: true, bpm: this.rate * 15, pos: this.pos };
   }
   /** for the screen @param {number} t */
-  state(t) { return { lock: this.lock && t - this.lastT < LOST, bpm: Math.round(this.bpm * 10) / 10, playing: this.running, pos: this.place(t) }; }
+  state(t) { return { lock: this.lock && t - this.lastT < this.lost, bpm: Math.round(this.bpm * 10) / 10, playing: this.running, pos: this.place(t) }; }
 }
 const api = { ClockIn, WINDOW, LOST };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -616,6 +616,8 @@ daw-no-sound-is-called-that = No sound is called that.
 daw-none = None
 # The effect does not follow the tempo.
 daw-not-in-time = Free
+# A length of the song that an effect cannot hold at this tempo, and what it plays: 1 Bar → 1/4
+fx-time-held = { $time } → { $heard }
 daw-nothing-was-recorded = Nothing was recorded
 daw-off = Off
 daw-on = On
@@ -706,7 +708,6 @@ daw-start-from-a-style = Start from a style…
 daw-stays-the-same-as-this = stays the same as this
 daw-stop-and-keep-it = Stop and keep it
 daw-sweep = Sweep
-daw-tempo-value = { $bpm } beats a minute
 daw-that-can-t-be-done-here = That can’t be done here
 daw-that-song-did-not-open = That song did not open
 daw-that-sound-isn-t-here = That sound isn’t here
@@ -846,6 +847,8 @@ export-summary = { $tail ->
         [stems] { " " }About { $size }, less where a sound is silent.
        *[other] { " " }About { $size }.
     }
+# The chosen bars last longer than a sound file can hold.
+export-too-long = These bars last { $duration }. A WAV file holds { $most } at this rate and depth. Choose fewer bars, or a faster tempo.
 export-the-end = The end
 export-the-export-stopped = The export stopped: { $error }
 export-the-export-was-stopped = The export was stopped
@@ -2027,7 +2030,6 @@ recording-1-bar = 1 bar
 recording-2-bars = 2 bars
 # A bar of music, a measure.
 recording-4-bars = 4 bars
-recording-a-tempo-is-20-to-300 = A tempo is 20 to 300
 recording-add-a-row-for-recordings = Add a row for recordings
 recording-add-file = Add a file
 recording-all = All
@@ -5311,8 +5313,9 @@ pitchfix-formant = FORMANT
 pitchfix-singing = SINGING NOW
 ## Tempo, recent playing and track takes
 tap-beats = Tap the beat or press F8
-tap-type = Type a tempo
-tap-range = Enter 20 to 300 beats a minute.
+tap-range = Enter { $min } to { $max } beats a minute.
+tempo-half = Half the tempo
+tempo-twice = Twice the tempo
 tap-learn = Choose a MIDI pad for tempo
 tap-next = Strike the pad once to choose it.
 tap-forget = Stop tapping with the MIDI pad

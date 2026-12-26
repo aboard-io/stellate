@@ -11,7 +11,7 @@ function keep(g, el) {
   if (!result) return g.say(msg('keep-room'));
   if (!result.bpm) return g.paint();
   const choose = (label,tempo,rate) => ({
-    label, note:msg('app-bpm',{ n:Math.min(300,Math.max(20,result.bpm*rate)) }),
+    label, note:window.S88Units.bpm(M.bpmIn(result.bpm*rate)),
     go:() => {
       if (!C.exec('track.capture',{ t,bar,tempo })) g.say(msg('keep-room'));
       g.paint();

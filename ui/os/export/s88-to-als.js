@@ -13,6 +13,7 @@
 'use strict';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const live = bpm => clamp(bpm, 20, 999); // (the tempos of a Live set)
 const r4 = x => Math.round(x * 1e4) / 1e4;
 const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3];
 
@@ -223,7 +224,7 @@ function toAlsScore(song, opts = {}) {
   const num = clamp(Math.round(meter.num) || 4, 1, 32);
   const den = [1, 2, 4, 8, 16].includes(Math.round(meter.den)) ? Math.round(meter.den) : 4;
   const meterAbc = num + '/' + den;
-  const baseBpm = clamp(+(song.bpm || 120), 20, 300);
+  const baseBpm = live(+(song.bpm || 120));
   const allSecs = song.sections || [];
   const totalArrBars = allSecs.reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0);
 
@@ -240,7 +241,8 @@ function toAlsScore(song, opts = {}) {
 
   const fromBar = opts.from != null ? Math.max(0, Math.floor(opts.from)) : 0;
   const toBar = opts.to != null ? Math.max(fromBar + 1, Math.floor(opts.to)) : Math.max(1, maxFreeEndBar);
-  const left = [];
+  const left = [], all = [song.bpm || 120, ...(song.tempo || []).map(p => p.bpm)];
+  if (Math.min(...all) < 20 || Math.max(...all) > 999) left.push('The tempo goes outside 20 to 999, which is as far as a Live set goes: there the set plays at 20 or at 999');
   const tracks = song.tracks || [];
   const tempoMap = M && typeof M.tempoMap === 'function' ? M.tempoMap(song) : null;
   const chips = chipsFromInsertsAndSends(song);
@@ -308,7 +310,7 @@ function toAlsScore(song, opts = {}) {
     if (tempoMap) {
       const midStep = Math.round((w.aBar + bars / 2) * 16);
       const dt = tempoMap.at(midStep + 1) - tempoMap.at(midStep);
-      if (dt > 1e-6) secBpm = clamp(15 / dt, 20, 300);
+      if (dt > 1e-6) secBpm = live(15 / dt);
     }
     const k = Math.abs(secBpm - baseBpm) > 0.05 ? (baseBpm / secBpm) : 1;
 
@@ -492,7 +494,7 @@ function toAlsScore(song, opts = {}) {
     for (let s = 0; s < totalSteps; ++s) {   // (each sixteenth: a pause is over in a beat)
       const absS = fromBar * 16 + s;
       const dt = tempoMap.at(absS + 1) - tempoMap.at(absS);
-      const bpm = dt > 1e-6 ? r4(clamp(15 / dt, 20, 999)) : baseBpm;   // (Live's own ends: a swell may go faster than a song's tempo can be said to)
+      const bpm = dt > 1e-6 ? r4(live(15 / dt)) : baseBpm;
       if (Math.abs(bpm - lastBpm) > 0.0005) {
         tempoSegs.push({ at: beatAt, bpm });
         lastBpm = bpm;

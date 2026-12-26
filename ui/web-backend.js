@@ -166,7 +166,7 @@ function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = bu
   return ac;
 }
 const programs = async (/** @type {BaseAudioContext} */ ac) => {
-  await ac.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
+  await ac.audioWorklet.addModule('clockin.js?2'); // (MIDI clock in, section 60: the worklet reads it)
   await ac.audioWorklet.addModule('worklet.js?17'); // (a changed file needs a new tag: tools/cache_tags.mjs)
 };
 // The sound opened again with another buffer. A new engine is made beside the one that is heard and given all it holds; only then,

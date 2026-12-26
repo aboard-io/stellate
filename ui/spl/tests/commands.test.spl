@@ -7,15 +7,15 @@ end
 
 test "a tempo out of reach goes to the nearest there is"
   song.bpm value=5000
-  expect song.bpm is 300
+  expect song.bpm is 1000
 end
 
 test "a command that cannot run says so"
   expect song.bpm valeu=90 fails "takes no valeu"
-  expect song.bpm value="fast" fails "not a number from 20 to 300"
+  expect song.bpm value="fast" fails "not a number from 1 to 1000"
 end
 
-test "any tempo from 20 to 300 is kept" for bpm in any_int(20, 300)
+test "any tempo from 1 to 1000 is kept" for bpm in any_int(1, 1000)
   song.bpm value=bpm
   expect song.bpm is bpm
 end

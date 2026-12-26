@@ -819,7 +819,7 @@ private:
     double spanP0 = 0, spanSps = 1; // (the block's first sixteenth and its samples per sixteenth: shaped lanes read the time)
     double s16() const { return sr * 60.0 / bpm / 4; }
     // the tempo of the clock that leads us, the host's or MIDI's; 0: the song's own
-    double outsideBpm() const { return host.valid && syncToHost.load(std::memory_order_relaxed) ? std::clamp(host.bpm, 20.0, 400.0) : 0; }
+    double outsideBpm() const { return host.valid && syncToHost.load(std::memory_order_relaxed) ? bpmIn(host.bpm) : 0; }
     // ---- the tempo curve (Tempo.h): this block's clock where the song bends its tempo. warpX: the sample of the song it
     // starts on (whole, but for a swell whose tempo is being changed). Everything timed in it reads the map, so nothing
     // depends on where the blocks fall; bpm is then the block's average, for what takes one number

@@ -38,7 +38,7 @@ const params = (/** @type {any} */ tr) => {
   const m = of(tr); if (!m) return []; const out = /** @type {any[]} */ (m.voices.flatMap(([name, , , list], k) => ['LEVEL', ...String(list).split(' ')].map(q => ({ key: name + '.' + q, name: name + ' ' + q, module: name, label: q, pad: k, dst: `PAD ${k + 1} ${KNOBS[q].dst}`, value: clamp(Math.round(KNOBS[q].get(tr.kit[k]) * 100) / 100, 0, 10) }))));
   // when it plays: the track's own shuffle, the flams' width in this pattern (10 to 38 ms, or what the next one will have), the song's tempo
   if (Array.isArray(tr.patterns)) { out.push({ key: 'TIME.SHUFFLE', name: 'SHUFFLE', module: 'TIME', label: 'SHUFFLE', pad: -1, dst: '', def: 0, value: (tr.shuffle || 0) / 10 });
-    out.push({ key: 'TIME.FLAM', name: 'FLAM', module: 'TIME', label: 'FLAM', pad: -1, dst: '', value: (flamOf(tr) - 10) / 2.8 }); if (root.S88 && root.S88.song) out.push({ key: 'TIME.TEMPO', name: 'TEMPO', module: 'TIME', label: 'TEMPO', pad: -1, dst: '', min: 40, max: 240, def: 120, value: root.S88.song.bpm }); }
+    out.push({ key: 'TIME.FLAM', name: 'FLAM', module: 'TIME', label: 'FLAM', pad: -1, dst: '', value: (flamOf(tr) - 10) / 2.8 }); if (root.S88 && root.S88.song) out.push({ key: 'TIME.TEMPO', name: 'TEMPO', module: 'TIME', label: 'TEMPO', pad: -1, dst: '', min: 1, max: 1000, def: 120, value: root.S88.song.bpm }); }
   out.push({ key: 'ACCENT.LEVEL', name: 'ACCENT LEVEL', module: 'ACCENT', label: 'LEVEL', pad: -1, dst: '', value: tr.kit[0].accent / 10 });
   return out.map(p => ({ unit: '', min: 0, max: 10, def: p.label === 'LEVEL' ? 7.87 : 5, rate: 'control', slot: -1, ...p }));
 };

@@ -303,7 +303,7 @@ function remembers(play) {
 }
 /** job: { type, p, mode, mix, send, sync, div, steps, fir, micro, picture, bpm, key, scale } -> { kind, ... } */
 function measure(e, job) {
-  const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 20, 300), key: job.key, scale: job.scale };
+  const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 1, 1000), key: job.key, scale: job.scale };
   const play = (name, f, secs, v, bpm, beat) => b.play(v || u, bpm || j.bpm, beat ? { ...j, beat } : j, name, f, secs);
   let kind = kindOf(u); if (kind === 'transfer' && u.type === 'USER' && remembers(play)) kind = 'level';
   return Object.assign({ kind }, MEASURE[kind](play, u, j, round(u), b.take));

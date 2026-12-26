@@ -1310,7 +1310,7 @@ Table: The Recording room. Tempo
 | --- | --- | --- |
 | **Speed** | Keeps to the song, Its own | Lets the clip follow the tempo of the song, or keep its own. |
 | **Find its tempo** | Button | Listens to the clip, and puts its first beat on a bar. |
-| **Its tempo** | 20 to 300 bpm | Sets the tempo that the clip was played at. |
+| **Its tempo** | 1 to 1000 bpm | Sets the tempo that the clip was played at. |
 
 Table: The Recording room. Tempo, What it is
 

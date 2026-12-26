@@ -622,7 +622,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (n == 0) return false;
         command({ C::MotionBegin, p, play, n });
         // a point is {t (steps), v}, or [ms, v] as the screen captures it (ms into steps at the song's tempo)
-        const double msPerStep = 60000.0 / std::clamp(doc["bpm"].num(120), 20.0, 300.0) / 4;
+        const double msPerStep = 60000.0 / bpmIn(doc["bpm"].num(120)) / 4;
         auto tOf = [&](const Json& pt) { return pt.isArray() ? pt[0].num(0) / msPerStep : pt["t"].num(0); };
         auto vOf = [&](const Json& pt) { return pt.isArray() ? pt[1].num(0) : pt["v"].num(0); };
         double t0 = tOf(a[1][0]), lastT = 0;

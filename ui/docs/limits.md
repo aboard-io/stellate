@@ -58,7 +58,7 @@ Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 c
 | What | Limit |
 | --- | --- |
 | Tracks | 1 to 16 |
-| Tempo | 20 to 300 beats per minute |
+| Tempo | 1 to 1000 beats per minute |
 | Swing | 50 to 75 percent |
 | Points in the tempo curve | 256 |
 | Meter | 1 to 32 beats, of a whole note to a sixteenth |

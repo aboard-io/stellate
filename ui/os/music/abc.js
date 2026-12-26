@@ -321,7 +321,7 @@ function abcToPattern(abcText, opts = {}) {
         if (m) { unitNum = parseInt(m[1], 10); unitDen = parseInt(m[2], 10); }
       } else if (tag === 'Q') {
         const m = val.match(/(\d+)\s*$/);
-        if (m) bpm = Math.max(30, Math.min(300, parseInt(m[1], 10)));
+        if (m) bpm = Math.max(1, Math.min(1000, parseInt(m[1], 10)));
       } else if (tag === 'K') {
         const cm = val.match(/\bclef=(\w+)/i);
         if (cm) clef = cm[1].toLowerCase();

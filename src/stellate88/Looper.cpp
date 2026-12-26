@@ -1,5 +1,6 @@
 // THE LOOPER (docs/STELLATE88.md section 61): see Looper.h.
 #include "Looper.h"
+#include "Tempo.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -107,7 +108,7 @@ void Looper::finishFree(Loop& l, double sr) {
     double steps = 16, bpm = 60.0 * (steps / 4) / secs;
     while (bpm < 80 && steps < 16 * 64) { steps *= 2; bpm *= 2; }
     while (bpm >= 160 && steps > 4) { steps /= 2; bpm /= 2; }
-    bpm = std::clamp(std::round(bpm * 100) / 100, 20.0, 300.0);
+    bpm = bpmIn(std::round(bpm * 100) / 100);
     l.steps = steps;
     l.state = LP_PLAY;
     resetUndo(l, true);
@@ -362,7 +363,10 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
                 if (l.len >= l.cap) { // (full: the bars it has, or a free one as it is)
                     if (l.free) { finishFree(l, c.sr); continue; }
                     const double bars = std::floor((c.p0 + double(i) / c.sps - l.recAt) / 16 + 1e-9);
+                    double part = 8; // (a bar longer than the loop's store: the half, the quarter, the eighth.. of it that fits)
+                    while (part * c.sps > double(l.len) && part > 1) part /= 2;
                     if (bars >= 1) endRec(l, std::lround(bars * 16 * c.sps), bars * 16, LP_PLAY);
+                    else if (part * c.sps <= double(l.len)) endRec(l, std::lround(part * c.sps), part, LP_PLAY);
                     else { l.state = LP_EMPTY; l.len = 0; l.pend = -1; }
                     continue;
                 }
