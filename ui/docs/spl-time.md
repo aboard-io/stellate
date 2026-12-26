@@ -56,7 +56,7 @@ bar 2, beat 2, step 3
 
 ## Tempo and seconds
 
-`song.bpm` is the tempo in beats per minute, from 20 to 300. A beat is 60 divided by the tempo, in seconds, and a step is a quarter of that.
+`song.bpm` is the tempo in beats per minute, from 1 to 1000. A beat is 60 divided by the tempo, in seconds, and a step is a quarter of that.
 
 ```spl alone
 def step_seconds()

@@ -455,7 +455,7 @@ function create(options) {
       const kind = c.kinds[c.kind[i]];
       if (kind === 'song') {
         c.names[i] = msg('library-this-song');
-        c.notes[i] = msg('app-bpm', { n: options.song().bpm || 120 });
+        c.notes[i] = root.S88Units.bpm(options.song().bpm || 120);
       } else if (kind === 'section') {
         // A short part is still a time span. Keep it addressable even
         // when it is too narrow to print its name.

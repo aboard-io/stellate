@@ -15,7 +15,7 @@ Drawn hardware is not part of this. A rack panel, a drawn synth and a thing on t
 
 Anything bigger than a line is whole cells with the gaps between them, so its edges meet its neighbours'. A curve seven lines high ends where the seventh line ends.
 
-**Inside a line** the first cell has what the thing is: a picture, a switch, or an arrow for what opens. The name starts on the second cell. The value ends two modules from the right. Text stands in the middle of the height. The rail along the bottom is half a module high.
+**Inside a line** the first cell has what the thing is: a picture, a switch, or an arrow for what opens. The name starts on the second cell. The value ends two modules from the right. Text stands in the middle of the height. The rail along the bottom is half a module high. An arrow key moves a value by a hundredth of its way, unless the line says how much (`arrow`); with `fine` it says how much Shift moves it, dragged or by an arrow. A press on the number types one, and so does a double click where there is no place to go back to.
 
 **Between things:** one module between lines and between columns of lines; two modules round a card and between cards, so the lines of two cards are one unit apart.
 

@@ -414,7 +414,7 @@ Table: Units
 | Velocity | | 1 to 127 |
 | Level, amount, chance | Percent | 0 to 100 |
 | Pan | From left to right | -100 to 100 |
-| Tempo | Beats per minute | 20 to 300 |
+| Tempo | Beats per minute | 1 to 1000 |
 | Key | Semitones above C | 0 to 11 |
 | Switch | 0 is off, 1 is on | |
 

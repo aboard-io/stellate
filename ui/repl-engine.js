@@ -55,7 +55,7 @@ const CMD_SPECS = [
   { cmd: 'chord', cat: 'COMPOSE', syntax: 'chord <sym1> <sym2> ...', get desc() { return msg('repl-cmd-chord'); }, example: 'chord C Am F G', takesArgs: true },
   { cmd: 'kind', cat: 'SOUND', syntax: 'kind [neuron|cube|sample|audio|studio|voice]', get desc() { return msg('repl-cmd-kind'); }, example: 'kind cube', takesArgs: true },
   { cmd: 'preset', cat: 'SOUND', syntax: 'preset <name>', get desc() { return msg('repl-cmd-preset'); }, example: 'preset SPEECH NARRATOR', takesArgs: true },
-  { cmd: 'bpm', cat: 'SESSION', syntax: 'bpm <20..300>', get desc() { return msg('repl-cmd-bpm'); }, example: 'bpm 122', takesArgs: true },
+  { cmd: 'bpm', cat: 'SESSION', syntax: 'bpm <1..1000>', get desc() { return msg('repl-cmd-bpm'); }, example: 'bpm 122', takesArgs: true },
   { cmd: 'tempo', cat: 'SESSION', syntax: 'tempo <bar> <bpm> [line|hold|late|early] | tempo swell <-50..50> | tempo off', get desc() { return msg('repl-cmd-tempo'); }, example: 'tempo 5 90', takesArgs: true },
   { cmd: 'swing', cat: 'SESSION', syntax: 'swing <50..75>', get desc() { return msg('repl-cmd-swing'); }, example: 'swing 58', takesArgs: true },
   { cmd: 'master', cat: 'MIX', syntax: 'master <0..100>', get desc() { return msg('repl-cmd-master'); }, example: 'master 85', takesArgs: true },
@@ -1725,7 +1725,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     else if (v === 'mode') { const m = to.toUpperCase(); if (!['BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'].includes(m)) throw new Error('The modes are beats, tones, texture, full and repitch.'); run('clip.set', { set: { mode: m } }); }
     else if (v === 'move') run('clip.move', { at: (need(1, 9999) - 1) * 16 }); else if (v === 'split') run('clip.split', { at: (need(1, 9999) - 1) * 16 });
     else if (v === 'tempo' && to === 'find') { const q = await heard(); if (!q.tempo) throw new Error('It has no steady tempo.'); run('clip.fit', { bpm: q.tempo.bpm, down: q.tempo.down, hits: q.hits }); return 'Clip ' + a + ': ' + q.tempo.bpm.toFixed(1) + ' BPM' + (q.tempo.sure < 0.4 ? ', not sure' : '') + '.'; }
-    else if (v === 'tempo') run('clip.fit', { bpm: need(20, 300) }); else if (v === 'straighten') run('clip.straighten', { hits: (await heard()).hits }); else throw new Error('Usage: ' + usage);
+    else if (v === 'tempo') run('clip.fit', { bpm: need(M().BPM_MIN, M().BPM_MAX) }); else if (v === 'straighten') run('clip.straighten', { hits: (await heard()).hits }); else throw new Error('Usage: ' + usage);
     return 'Clip ' + a + ': ' + v + (to ? ' ' + to : '') + '.';
   }
   async function runSingle(line, push, allAliases) {
@@ -1927,8 +1927,8 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         return { prefill: null, adjust: null };
       }
       if (cmd === 'bpm') {
-        const b = clamp(Math.round(Number(args[0])), 20, 300);
-        if (!Number.isFinite(b)) { push('err', 'Usage: bpm <20..300>'); return { prefill: null, adjust: { kind: 'tempo' } }; }
+        const b = M().bpmIn(Number(args[0]));
+        if (!Number.isFinite(b)) { push('err', 'Usage: bpm <1..1000>'); return { prefill: null, adjust: { kind: 'tempo' } }; }
         host.dispatch([O().set(['bpm'], b)], 'REPL BPM ' + b);
         push('out', 'Tempo set to ' + b + ' BPM.');
         return { prefill: null, adjust: { kind: 'tempo' } };
@@ -1941,7 +1941,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         else if (bar >= 0 && args[1] != null && Number.isFinite(v) && ['LINE', 'HOLD', 'LATE', 'EARLY'].includes(to)) {
           if (!pts.length && bar > 0) pts.push({ bar: 0, bpm: s.bpm, to: 'LINE' });
           const at = Math.round(bar * 16) / 16;
-          host.dispatch([O().set(['tempo'], pts.filter(p => p.bar !== at).concat([{ bar: at, bpm: clamp(v, 20, 300), to }]).sort((a, b) => a.bar - b.bar))], 'REPL TEMPO');
+          host.dispatch([O().set(['tempo'], pts.filter(p => p.bar !== at).concat([{ bar: at, bpm: M().bpmIn(v), to }]).sort((a, b) => a.bar - b.bar))], 'REPL TEMPO');
         } else if (args.length) { push('err', 'Usage: tempo <bar> <bpm> [line|hold|late|early] | tempo swell <-50..50> | tempo off'); return { prefill: null, adjust: { kind: 'tempo' } }; }
         const n = song();
         push('out', ((n.tempo || []).map(p => 'bar ' + (p.bar + 1) + ' ' + p.bpm + ' ' + (p.to || 'HOLD')).join(' · ') || 'One tempo, ' + n.bpm + ' BPM') + (n.swell ? ' · swell ' + n.swell : ''));

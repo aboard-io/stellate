@@ -209,7 +209,7 @@ double together(const Part& a, const Part& b) {
 
 Parts analyze(const Song& s, double maxSecs) {
     Parts out;
-    const double B = 60 / std::max(20.0, s.bpm); // a beat
+    const double B = 60 / std::max(BPM_MIN, s.bpm); // a beat
     // the song: its sections in order, repeats included, at most 512 bars
     struct Sec { int scene, bars; double at; };
     std::vector<Sec> secs;

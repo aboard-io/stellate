@@ -32,7 +32,9 @@ effect CHOPPER
   let lower = sampleHold(c, start)
   let earlier = sampleHold(d, start)
 
-  let size = min((beats * 4) / (bpm * (1 / sr) * (1 / 15)), 1.5 * sr)
+  # A slice too long for the store halves until it fits, and stays in step.
+  let whole = (beats * 4) / (bpm * (1 / sr) * (1 / 15))
+  let size = whole * exp2(0 - max(0, ceil(log2(whole / (1.5 * sr)) - 0.000001)))
   let offset = size
   if earlier > 0
     offset = size * 2

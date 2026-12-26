@@ -197,7 +197,7 @@ W.valid = x => {
   }
   const kind = W.sort(x);
   if (kind === 'example') {
-    if (!Number.isFinite(x.bpm) || x.bpm < 20 || x.bpm > 300 ||
+    if (!Number.isFinite(x.bpm) || x.bpm < root.S88.BPM_MIN || x.bpm > root.S88.BPM_MAX ||
         !Array.isArray(x.parts) || !integer(x.parts.length, 1, 8)) return false;
     for (const p of x.parts) {
       if (!dict(p) || !words([p.name, p.sound, p.text]) || !p.name || p.name.length > 16 || !p.sound ||

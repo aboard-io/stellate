@@ -69,7 +69,7 @@ export function build({ root: ROOT, out: OUT, target }) {
   // the pages' scripts, styles and first data in a few files (web-bundle.mjs)
   generated.set('script.html', Buffer.from(kernelPage));
   const read = (/** @type {string} */ rel) => generated.get(rel) ?? fs.readFileSync(from(rel));
-  for (const [name, data] of bundle({ files: [...files], read, core: ['model.js', 'midi-io.js', 'sound-buffer.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js', 'bridge.js', ...loadList] })) { generated.set(name, data); if (!files.includes(name)) files.push(name); }
+  for (const [name, data] of bundle({ files: [...files], read, core: ['model.js', 'midi-io.js', 'sound-buffer.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js', 'bridge.js', ...loadList], maps: !inApp })) { generated.set(name, data); if (!files.includes(name)) files.push(name); }
 
   const hash = crypto.createHash('sha256');
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -86,13 +86,18 @@ export function build({ root: ROOT, out: OUT, target }) {
   // Stamp the pages after hashing them. The running Studio can now compare its own build with the one that took
   // control in the background, and what a page loads is asked for by this build, past a copy the browser keeps.
   if (!studioPage.includes('data-build="dev"')) throw new Error('Missing build marker in index.html');
+  // (and which engine and which commit it is, for who reads of a fault: ui/faults.js)
+  const git = (/** @type {string[]} */ ...a) => { try { return execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+  const own = fs.existsSync(path.join(ROOT, '.git')), commit = process.env.S88_COMMIT || (own ? git('rev-parse', 'HEAD') : '');
+  const engine = /s88engine\.wasm\?v=(\w+)/.exec(read('web-backend.js').toString('utf8'))?.[1] || '';
+  const made = `${engine} ${(commit || version).slice(0, 9)}${own && !process.env.S88_COMMIT && git('status', '--porcelain', '--untracked-files=no') ? '+' : ''}`.trim();
   for (const rel of files.filter(f => f.endsWith('.html'))) {
-    const page = read(rel).toString('utf8'), stamped = page.replaceAll('@BUILD@', version).replace('data-build="dev"', 'data-build="' + version + '"');
+    const page = read(rel).toString('utf8'), stamped = page.replaceAll('@BUILD@', version).replace('data-build="dev"', 'data-build="' + version + '" data-made="' + made + '"');
     if (stamped !== page) fs.writeFileSync(path.join(OUT, rel), stamped);
   }
   if (inApp) { if (OVER) fs.rmSync(OVER, { recursive: true, force: true }); return { version }; }
   // The worker caches each chapter and the search index on first use.
-  const assets = ['./', ...files.filter(f => !/^docs\/.*\.md$|^docs\/search\.json$|^cards\/(gm|archive)\.|^lib\/rapier\//.test(f))]; // (the Table's physics is fetched when the Table is opened; the sample cards, 9 and 4 MB, are fetched when they are put in, then kept; the small ones, the voice's and the players' models, install with the rest)
+  const assets = ['./', ...files.filter(f => !/^docs\/.*\.md$|^docs\/search\.json$|^cards\/(gm|archive)\.|\.js\.map$|^lib\/rapier\//.test(f))]; // (the Table's physics is fetched when the Table is opened; the sample cards, 9 and 4 MB, are fetched when they are put in, then kept; the small ones, the voice's and the players' models, install with the rest)
   const packs = offline(OUT, assets.filter(f => f !== './' && !/^(samples|tables)\.wav(\.bin)?$/.test(f))); // (the two sound ROMs: the worker keeps the copy the engine has just fetched)
   const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
     .replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)

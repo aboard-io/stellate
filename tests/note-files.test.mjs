@@ -117,6 +117,15 @@ await C.exec('edit.undo'); assert.equal(JSON.stringify(M.song.tracks), JSON.stri
   assert.ok(strokes.length === 3 && said.length === 3 && strokes.every((at, i) => Math.abs(at - said[i]) < 150), 'three strokes, heard at ' + strokes + ' and written at ' + said);
   ok('played: the notes in the file are where the sound has them, and the next pass\'s early one is in neither');
 }
+{ // a tempo under 3.6 does not go into a MIDI file: a beat is so many quarters there, as long as it is in the song, and it reads back as it was
+  const score = tempos => ({ name: 'T', end: 16, meters: [{ t: 0, num: 3, den: 4 }], keys: [], marks: [], tempos, parts: [{ t: 0, name: 'P', program: 0, notes: [{ t: 1, d: 1, n: 60, v: 90 }, { t: 7.5, d: 0.25, n: 62, v: 90 }] }] });
+  for (const [bpm, wide] of [[1, 4], [3.5, 4], [3.6, 1], [1000, 1]]) {
+    const f = MF.write(score([{ t: 0, bpm }, { t: 4, bpm: 1000 }])), at = f.findIndex((x, i) => x === 0xFF && f[i + 1] === 0x51), us = f[at + 3] << 16 | f[at + 4] << 8 | f[at + 5], r = MF.read(f);
+    assert.ok(Math.abs(us * wide - 6e7 / bpm) < 4, bpm + ': ' + us); assert.ok(Math.abs(r.tempos[0].bpm / bpm - 1) < 1e-5 && Math.abs(r.tempos[1].bpm - 1000) < 0.1);
+    assert.deepEqual([r.end, r.meters[0].num, r.parts[0].notes.map(n => [n.t, n.d])], [16, 3, [[1, 1], [7.5, 0.25]]]);
+  }
+  ok('tempos from 1 to 1000 in a MIDI file, each as long as it is');
+}
 { // what a section's edge cuts off a note, at its start as at its end
   const cut = notes => S.fromSong({ name: 'E', bpm: 120, tracks: [{ name: 'A', mode: 0, patterns: [{ len: 16, notes }] }], scenes: [{ id: 's', pats: [0] }], sections: [{ scene: 's', bars: 1 }] }).parts[0].notes.map(n => [n.t * 4, n.d * 4].map(v => +v.toFixed(3)));
   assert.deepEqual(cut([{ s: 0, n: 60, l: 1, o: -20 }]), [[0, 0.8]]); assert.deepEqual(cut([{ s: 14, n: 60, l: 4 }]), [[14, 2]]);

@@ -169,7 +169,7 @@ function createApp(at, o, more = {}) {
     parts: [places({ shells: () => shells, settings: () => engine.registry.settings, lenses: lensesOf, up: id => all.up(id), shell: first, called: n => shellName(n), may: id => thingOf(id) === id && all.is(id) === 'asked' }), ...use()],
     thing: id => all.thing(id), data, keys: o.keys, history: o.history, place: placeOf,
     setting, refuse: refuseAsked, check: o.check, fault: f => {
-      console.error(`${f.at}: ${f.found}. Write: ${f.repair}`); tell('fault', f);
+      (globalThis.S88Faults || console).error(`${f.at}: ${f.found}. Write: ${f.repair}`, f.cause); tell('fault', f);
       if (f.code === 'effect.failed' || f.code === 'effect.answer') say(f.found);
     },
   });

@@ -577,16 +577,77 @@
     "env.shape"
    ]
   },
+  "env.beats": {
+   "about": "Puts the times of an envelope's points in the song's beats, or back in milliseconds. At the tempo of the song it sounds the same.",
+   "args": {
+    "where": "Whose envelope: `\"menv\"` is the mod envelope of the sound, `\"op\"` the envelope of an operator.",
+    "k": "The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `\"menv\"`."
+   },
+   "ranges": {
+    "where": "menv, op"
+   },
+   "needs": "an envelope with points",
+   "changes": "the envelope",
+   "errors": "`env.beats REFUSED` when the envelope has no points.",
+   "example": "track.select t=2\nenv.kind where=\"op\" k=0 kind=\"LOOP\"\nenv.beats where=\"op\" k=0",
+   "see": [
+    "env.kind"
+   ]
+  },
+  "env.kind": {
+   "about": "Changes an envelope into another kind, as near to its old shape as that kind can be.",
+   "args": {
+    "where": "Whose envelope: `\"menv\"` is the mod envelope of the sound, `\"op\"` the envelope of an operator, and `\"layers\"` the envelope of every operator that sounds.",
+    "k": "The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `\"menv\"`.",
+    "kind": "The kind: four stages, with a delay and a hold, a hit, bent, going round, or drawn."
+   },
+   "ranges": {
+    "where": "menv, op, layers",
+    "kind": "ADSR, DAHDSR, AD, CURVE, LOOP, DRAWN"
+   },
+   "needs": "a sound with that envelope",
+   "changes": "the envelope",
+   "errors": "`env.kind REFUSED` when the kind has no such name, or there is no such envelope.",
+   "example": "track.select t=2\nenv.kind where=\"op\" k=0 kind=\"LOOP\"",
+   "see": [
+    "env.put",
+    "env.shape"
+   ]
+  },
+  "filter.type": {
+   "about": "Chooses the type of a filter. The cutoff, the resonance and SHAPE go where that type is heard, when they are not there already.",
+   "args": {
+    "value": "The type, by its number in the list of filters. 0 is OFF.",
+    "which": "1 is the filter of the sound, and 2 its second filter. Without it, 1.",
+    "cut": "The cutoff to give it.",
+    "res": "The resonance to give it.",
+    "shape": "The SHAPE to give it."
+   },
+   "ranges": {
+    "value": "0 to 40",
+    "which": "1, 2",
+    "cut": "0 to 127",
+    "res": "0 to 127",
+    "shape": "0 to 127"
+   },
+   "needs": "a track that is not AUDIO",
+   "changes": "the filter of the sound",
+   "errors": "`filter.type REFUSED` when there is no such type.",
+   "example": "track.select t=2\nfilter.type value=3 cut=70 res=60",
+   "see": [
+    "env.kind"
+   ]
+  },
   "env.shape": {
    "about": "Draws an envelope as one of the ready shapes. Without a shape, it goes back to the times a, d, s and r.",
    "args": {
     "where": "Whose envelope: `\"menv\"` is the mod envelope of the sound, `\"op\"` the envelope of an operator, and `\"morph\"` the morph envelope of an operator.",
     "k": "The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `\"menv\"`.",
-    "shape": "A ready shape: `\"pluck\"`, `\"swell\"`, `\"tail30\"`, `\"pulse\"`, `\"bounce\"` or `\"stair\"`."
+    "shape": "A ready shape: `\"pluck\"`, `\"swell\"`, `\"tail30\"`, `\"pulse\"`, `\"bounce\"`, `\"clap\"`, `\"reverse\"`, `\"sway\"`, `\"duck\"` or `\"stair\"`."
    },
    "ranges": {
     "where": "menv, op, morph",
-    "shape": "pluck, swell, tail30, pulse, bounce, stair"
+    "shape": "pluck, swell, tail30, pulse, bounce, clap, reverse, sway, duck, stair"
    },
    "needs": "a sound with that envelope",
    "changes": "the envelope",

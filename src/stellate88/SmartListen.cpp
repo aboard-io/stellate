@@ -123,7 +123,7 @@ std::vector<Passage> passages(const Song& s, double most, double enough) {
             bar += bars;
         }
     }
-    const double beat = 60 / std::max(20.0, double(s.bpm));
+    const double beat = 60 / std::max(BPM_MIN, double(s.bpm));
     const Parts parts = analyze(s);
     std::vector<double> need(parts.tracks.size(), 0);
     auto plays = [&](size_t t, const Window& w) { // seconds of it in the window
@@ -231,7 +231,7 @@ Heard listen(Studio& st, const Json& doc, double most, double enough, Sight* sig
     for (const Passage& p : passages(s, most, enough)) {
         for (Ear& x : ears) x.fresh();
         out.fresh(); pre.fresh(); seen = 0;
-        const double secs = p.bars * 240 / std::max(20.0, double(s.bpm));
+        const double secs = std::min(std::max(most, 24.0), p.bars * 240 / std::max(BPM_MIN, double(s.bpm))); // (two bars at 1 BPM are eight minutes)
         Command c { Command::Locate };
         c.a = p.bar;
         st.command(c);

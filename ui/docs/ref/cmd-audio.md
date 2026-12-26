@@ -952,7 +952,7 @@ Table: Arguments of clip.fit
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
-| `bpm` | number | Yes | 20 to 300 |  | The tempo of the recording, in beats per minute. |
+| `bpm` | number | Yes | 1 to 1000 |  | The tempo of the recording, in beats per minute. |
 | `down` | number | No |  |  | The frame of its first downbeat. Without it, the clip is locked to the song at that tempo and has no markers. |
 | `hits` | list | No |  |  | The attacks of the recording, as frames. They are kept for `clip.straighten`. |
 
@@ -1179,7 +1179,7 @@ Table: Arguments of clip.set
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
-| `set` | map | Yes | gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 20 to 300, col 0 to 7 |  | The settings: `name`, `gain` in dB, `pitch` in semitones, `loops`, `fadeIn` and `fadeOut` in frames, `curve` of the fades, `mode` of the warp, `grain`, `flux`, `lock` and `bpm`, `mute`, `rev`, `col` for the colour, and `hits`. |
+| `set` | map | Yes | gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 1 to 1000, col 0 to 7 |  | The settings: `name`, `gain` in dB, `pitch` in semitones, `loops`, `fadeIn` and `fadeOut` in frames, `curve` of the fades, `mode` of the warp, `grain`, `flux`, `lock` and `bpm`, `mute`, `rev`, `col` for the colour, and `hits`. |
 
 Needs: a clip that is not a part of a comp. Changes: the clip.
 

@@ -18,6 +18,7 @@ Table: Problems, and where to read about them
 | A MIDI keyboard does nothing | [MIDI that is not seen](#midi-that-is-not-seen) |
 | Changes do not stay | [Storage that is full](#storage-that-is-full) |
 | The page does not open | [A page that does not start](#a-page-that-does-not-start) |
+| A message says that a fault stopped something | [Sending a fault](#sending-a-fault) |
 
 ## No sound
 
@@ -219,6 +220,22 @@ Table: Limits that stop a control
 | "Every insert is taken. Remove one first" | The track has no free place for an effect. | Remove an effect, or use [a group](mixing.md). |
 | A button is pale. | The thing cannot be done now. | Hold the pointer over it to read why. |
 | A key types a letter. | A field has the keyboard. | Click outside the field. |
+
+## Sending a fault
+
+A fault is a mistake of the program's own. The text of a fault says which part of the program broke, which commands you last used and which browser you use.
+
+To send it with a comment:
+
+1. Click **Feedback** and write what you did. The comment takes up to ten recent faults with it.
+
+To send it yourself:
+
+1. Open the [Script room](spl-tools.md#the-script-room).
+2. Type `faults.copy` in the line for commands and press Enter.
+3. Paste the text into a message.
+
+The text contains no part of your song, no names and no passwords. The browser's own console shows the same text, where each fault begins with the word STELLATE.
 
 ## Related topics
 

@@ -92,7 +92,7 @@ function called(why, ops) {
       if (patterns) whos[t] = { id: whos[t].id, patterns: next }; else whos = next;
     }
     s = now;
-  } } catch (e) { console.error(e); whos = []; }
+  } } catch (e) { (window.S88Faults || console).error('', e); whos = []; }
   const { tracks } = M.song;
   if (whos.length !== tracks.length || tracks.some((x, i) => x.patterns.length !== whos[i].patterns.length)) whos = tracks.map(newcomer);
 }
@@ -245,7 +245,7 @@ Doc.settle = (ops, step) => {
 function refuse(o, op, errs) {
   const msg = (o.label || 'EDIT') + ' refused: ' + O.describe(op) + ': ' + errs.slice(0, 3).join('; ');
   Doc.errors.push(msg);
-  if (typeof console !== 'undefined') console.error(msg);
+  if (typeof console !== 'undefined') (window.S88Faults || console).error(msg);
   return false;
 }
 // ======================================================================= what is only tried
@@ -385,7 +385,7 @@ function out() {
 /** the room that is still open takes its look again, if what it needs is not there. True if it did */
 function again() {
   if (!open || look || away || open.has()) return false;
-  try { take(); } catch (e) { console.error(e); }
+  try { take(); } catch (e) { (window.S88Faults || console).error('', e); }
   return !!look;
 }
 /** WORK, done to the song without what is only looked at @template T @param {() => T} work @returns {T} */

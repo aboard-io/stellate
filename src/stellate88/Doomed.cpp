@@ -1,6 +1,7 @@
 #include "Doomed.h"
 #include "Mangles.h"
 #include "Ring.h"
+#include "Tempo.h"
 #include <algorithm>
 #include <cmath>
 #include "Maths.h"
@@ -74,15 +75,15 @@ void Doomed::process(int type, const float* p, float* L, float* R, int n, const 
 // PING-PONG II: TIME a synced division; BOUNCE's repeats each 0.8 of the gap before (sixteen of them, the last a few ms
 // apart: the buzz roll), their gains DECAY^(k/2); CLICK's and TABLE TENNIS's in time, DECAY^k, twelve at most. MAIL
 // ECHO: six in time, the generation each comes back as (its gain FEEDBACK^g) shuffled. All within the ring (3 s): a
-// time too long for it is shortened.
+// time too long for it is halved until it fits.
 int Doomed::taps(int type, const float* p, double bpm, Tap* out) const {
     const double N = ring != nullptr && !ring[0].empty() ? double(ring[0].size()) : 3 * sr, room = N - 8;
     const int div = pick(p[type == INS_MAILECHO ? 0 : 1], numEchoSync);
-    double ts = ECHO_SYNC_BEATS[div] * 60 / std::max(20.0, bpm) * sr;
+    double ts = ECHO_SYNC_BEATS[div] * 60 / std::max(BPM_MIN, bpm) * sr;
     int k = 0;
     if (type == INS_MAILECHO) {
         const float fb = 0.3f + 0.6f * u01(p[1]);
-        ts = std::min(ts, room / MAIL_TAPS);
+        ts = beatFits(ts, room / MAIL_TAPS);
         for (; k < MAIL_TAPS; ++k) out[k] = { ts * (k + 1), s88m::pow(fb, float(perm[k] + 1)), 0 };
         return k;
     }
@@ -90,7 +91,7 @@ int Doomed::taps(int type, const float* p, double bpm, Tap* out) const {
     const float d = 0.55f + 0.4f * u01(p[2]);
     if (style == 0) { // BOUNCE
         const double sum = ts * (1 - s88m::pow(double(BOUNCE_R), TAPS)) / (1 - BOUNCE_R);
-        if (sum > room) ts *= room / sum;
+        if (sum > room) ts = beatFits(ts, ts * (room / sum));
         double at = 0, gap = ts;
         for (; k < TAPS; ++k) {
             at += gap;
@@ -99,6 +100,7 @@ int Doomed::taps(int type, const float* p, double bpm, Tap* out) const {
         }
         return k;
     }
+    ts = beatFits(ts, room);
     for (; k < 12 && ts * (k + 1) <= room; ++k) out[k] = { ts * (k + 1), s88m::pow(d, float(k + 1)), float(k % 2) };
     return k;
 }

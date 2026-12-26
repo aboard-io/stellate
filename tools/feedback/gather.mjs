@@ -72,6 +72,7 @@ function tell(n) {
     t.window && t.window.join(' x ') + (t.by ? ', ' + plain(t.by) : ''), n.served && n.served.commit + ' in ' + n.served.folder,
     n.song?.name && 'song ' + plain(n.song.name)].filter(Boolean);
   console.log('      (' + facts.join('; ') + ')');
+  for (const line of plain(n.faults).split('\n').filter(Boolean)) console.log('      | ' + line);
   for (const a of n.answers) console.log(`      > ${plain(a.text)}${a.commit ? ' [' + plain(a.commit) + ']' : ''}`);
 }
 const [act = 'list', ...rest] = words;

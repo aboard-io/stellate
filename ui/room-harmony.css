@@ -63,7 +63,8 @@ span.h-note::before { content: ""; position: absolute; inset: -3px 0 }
 .h-hand h3 { font-size: 24px; line-height: 30px; flex: 1; white-space: nowrap }
 .h-hand .h-top { flex-wrap: nowrap; align-items: flex-start }
 .h-hand h3 small { display: block; line-height: 18px; font-size: 14px; font-weight: 500; color: var(--pl-soft) }
-.r-harmony .h-say { color: var(--pl-soft); margin-top: 3px }
+.h-still { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px }
+.r-harmony .h-still p { color: var(--pl-soft) }
 .h-long { display: flex; align-items: center; gap: 6px; margin-top: 12px }
 .h-long .rg { flex: 1; min-width: 0 }
 .h-lows { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin-bottom: 6px }

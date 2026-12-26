@@ -164,7 +164,7 @@ index.forEach(e => { if (!songs.includes(e.file)) err('songs/index.json', 'no fi
 songs.forEach(f => {
   const s = J('songs/' + f), w = 'song ' + f;
   if (s.v !== 4) err(w, 'v is not 4'); // (the song's version, ui/os/doc/schema.js)
-  rng(w, 'bpm', s.bpm, 20, 300); rng(w, 'swing', s.swing, 50, 75); rng(w, 'key', s.key, 0, 11);
+  rng(w, 'bpm', s.bpm, 1, 1000); rng(w, 'swing', s.swing, 50, 75); rng(w, 'key', s.key, 0, 11);
   if (!SCALES.includes(s.scale)) err(w, 'scale ' + s.scale);
   if (!Array.isArray(s.tracks) || s.tracks.length < 1 || s.tracks.length > 8) err(w, 'tracks: 1..8 (docs/STELLATE88.md 22)');
   s.tracks.forEach((t, i) => {
@@ -207,7 +207,7 @@ songs.forEach(f => {
   (s.fx || []).forEach((x, i) => checkFx(w + ' fx ' + i, x));
   checkOrder(w, s.fxOrder);
   if (!Array.isArray(s.progs)) err(w, 'progs');
-  (s.tempo || []).forEach((x, i) => { rng(w, 'tempo bpm', x.bpm, 20, 300); if (!(x.bar >= 0) || (i && x.bar < s.tempo[i - 1].bar)) err(w, 'tempo map bars'); });
+  (s.tempo || []).forEach((x, i) => { rng(w, 'tempo bpm', x.bpm, 1, 1000); if (!(x.bar >= 0) || (i && x.bar < s.tempo[i - 1].bar)) err(w, 'tempo map bars'); });
 });
 console.log('patches', patches.length, ' kits', kits.length, ' songs', songs.length);
 console.log('op types used:', [...used.optypes].sort().join(' '), ' algorithms used:', [...used.algos].sort((a, b) => a - b).join(' '));

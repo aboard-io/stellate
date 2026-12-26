@@ -26,7 +26,7 @@ try {
     assert.ok(box.height >= 44 && box.width >= 40 && box.x + box.width <= 390, k + ' under a finger');
   }
   await menuOf(/^Tempo/);
-  await p.getByRole('menuitem',{ name:'Type a tempo' }).tap();
+  await p.locator('.tempos .rg output').first().tap();
   const field = p.locator('.pl-pop input');
   await field.fill('116');
   await field.press('Enter');

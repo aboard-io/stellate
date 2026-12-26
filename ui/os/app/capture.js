@@ -7,7 +7,7 @@ let memory = [];
 const held = new Set(), pedal = new Set(), expression = new Map();
 const limit = 300000;
 let taps = [], run = 0, pad = null;
-const tempo = ms => H.clamp(Math.round(60000 / ms), 20, 300);
+const tempo = ms => M.bpmIn(Math.round(60000 / ms));
 function tap() {
   const s = M.song;
   if (!s) return;
@@ -26,7 +26,7 @@ function tap() {
   if (bpm === s.bpm && (!points.length || Math.round(here) === bpm)) return;
   const ops = [O.set(['bpm'],bpm)];
   if (points.length) ops.push(O.set(['tempo'],points.map(p =>
-    ({ ...p, bpm:H.clamp(p.bpm * bpm / here,20,300) }))));
+    ({ ...p, bpm:M.bpmIn(p.bpm * bpm / here) }))));
   if (A.playing()) M.tappedBpm = bpm;
   D.dispatch(ops, { label:'Tap tempo', merge:'tap-' + run });
   M.flush();
@@ -329,7 +329,7 @@ function capture(c,a) {
   if (q.bpm && !a.tempo) return { bpm:q.bpm, first:q.first };
   const use = q.bpm && a.tempo !== 'keep';
   const scale = a.tempo === 'half' ? .5 : a.tempo === 'double' ? 2 : 1;
-  const bpm = use ? H.clamp(q.bpm * scale,20,300) : c.s.bpm;
+  const bpm = use ? M.bpmIn(q.bpm * scale) : c.s.bpm;
   const bar = a.bar ?? E.sectionStart(c.s,A.U.arrange.at || 0);
   const ops = insert(c.s,t,placed(q,bpm,bar,use ? q.first : 0));
   if (!ops) return false;

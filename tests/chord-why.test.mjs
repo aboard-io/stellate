@@ -24,10 +24,10 @@ const C_MAJ = { key: 0, scale: 'MAJOR' };
 // ---- the case it was made for: why go from C to Am7, and why with E below
 {
   const l = chords('I vi:M7:2 IV'), why = W.at(l, C_MAJ, 1), [head, says] = words(why);
-  check(why.id === 'keeps-all' && head === 'Keep the sound of C', 'C to Am7: ' + head + '. ' + says);
+  check(why.id === 'keeps-all' && head === 'Keep every note of C', 'C to Am7: ' + head + '. ' + says);
   check(why.facts.shared.join() === 'C,E,G' && why.facts.added.join() === 'A', 'C, E and G are in both, and A is new');
   const inv = W.inversions(l, C_MAJ, 1), e = inv.find(v => v.inv === 2);
-  check(e.on && e.name === 'Am7/E' && e.why.id === 'steps-on' && words(e.why)[1] === 'The bass steps up from E to F.', 'with E below: ' + words(e.why)[1]);
+  check(e.on && e.name === 'Am7/E' && e.why.id === 'steps-on' && words(e.why)[1] === 'E takes you up a step to F.', 'with E below: ' + words(e.why)[1]);
   check(inv.map(v => v.name).join(' ') === 'Am7/G Am7 Am7/C Am7/E', 'in the order of the lowest note: ' + inv.map(v => v.name).join(' '));
 }
 // ---- the reasons, each in a place that calls for it

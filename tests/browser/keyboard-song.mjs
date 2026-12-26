@@ -77,8 +77,9 @@ try {
   await until(() => document.activeElement.matches('.za-in'));
   await go(/^addfx\|/);
   await press('Enter');
-  await arrives(/\|Hall/);
-  await go(/\|Plate/, 'ArrowDown', 30);
+  await arrives(/\|Find an effect/);
+  await p.keyboard.type('plate');
+  await go(/Plate/, 'ArrowDown', 4);
   await press('Enter');
   const inserts = () => p.evaluate(() => JSON.stringify(window.S88.song.tracks.at(-1).inserts));
   await said('Added Plate');

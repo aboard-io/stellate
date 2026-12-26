@@ -1,6 +1,7 @@
 # Stoats
 
-A drum sequencer. Stoats walk through the bar, and what they meet is what you hear.
+A drum sequencer. Stoats walk through the bar, and what they meet is what you hear. It has a book of 268 drum patterns: the
+stoats listen to one, and you build it by ear.
 
 It opens at `#lab:stoats/in`. It is an experiment in the sense of [the standard](PLUGIN-STANDARD.md), section 6. Its rules are a
 `game` written in SPL ([the words](../ui/docs/spl-games.md)); [Excalibur](../ui/lib/excalibur/README.md) only draws them.
@@ -30,7 +31,7 @@ without its color or its name.
 | In the world | In the pattern |
 | --- | --- |
 | a thing on the path | a hit |
-| a large one, a small one | an accent, a ghost note |
+| a large one with a wedge over it, a small one in brackets | loud, soft. The signs are those of written music, so neither rests on size or colour alone |
 | two, three or four small ones in one pace | a roll of so many |
 | a thing half out of a mole's hole | a hit that comes by chance. The more of it shows, the likelier it is. The mole decides just before the stoat arrives, and decides the same every time the song is played |
 | the pebbles on the path, and the windsock | the shuffle. The off-beat pebbles are drawn where they are heard, so a shuffled path limps |
@@ -41,27 +42,100 @@ Everything else is scenery: the weather, the time of day, the hills. In winter t
 
 ## The hand
 
-Six things to hold: **Hit, Loud, Soft, Roll, Maybe, Burrow.** Tap a pace and the thing goes there. Tap it with the same
-thing and it is taken away; with another, it changes to that. Roll and Maybe go round their amounts. A drag along a path does
-the same to every pace it crosses, and is one Undo.
+Press a step and it goes round: **hit, loud, soft, nothing.** Command-click it (Ctrl elsewhere), or rest a finger on it, for a
+**roll**; again for a longer one.
 
-On a phone a pace is 44 px wide, so the bar is folded: beats 1 and 2 above, 3 and 4 below. The stoats walk off the right
+The six buttons work as they did: **Hit, Loud, Soft, Roll, Maybe, Burrow.** With another than Hit in the hand, a press puts
+that down, and the same again takes it away. Roll and Maybe go round their amounts. A drag along a path does the same to
+every step it crosses, and is one Undo.
+
+On a phone a pace is 44 px wide, so the bar is folded where a beat begins: beats 1 and 2 above, 3 and 4 below. The stoats walk off the right
 edge and on again lower down. On a wide screen it is one hill. Nothing is shrunk.
 
 **Plain** shows the same notes as a table of every drum in the kit. The arrow keys move over the world and the table alike,
-Space puts down what is in the hand, 1 to 6 choose it, Delete takes away.
+Space or Enter presses the step, R or Command-Enter gives a roll, 1 to 6 choose a button, Delete takes away. Every step says its
+drum, its bar, its beat and what stands there.
 
-## Learning
+## Learning a pattern
 
-**Your own beat** is the pattern of the drum track that is open, with the song round it. The levels are fifteen kinds of
-pattern, from four on the floor to polymeter. Each says what it is, where it comes from and what to listen for. Something in it
-is missing or wrong. **The pattern** plays it as it should be and **Yours** as it stands; the words beside them count
-what is right, what is missing and what is extra. There is no score and no clock, and no ending: a beat that is not the
-pattern is still a beat.
+1. **It is played, twice round.** The hill is bare. The stoats stop, put their ears up and turn their heads; one taps a foot, and
+   one is late. Then it is quiet.
+2. **You build all of it.** The pattern is not shown, on the hill or to a screen reader.
+3. **Listen**, **One drum** and **Slowly** are always there, and **Mine** plays what you have.
+4. **Show me** shows the pattern, or one drum of it, for about four seconds. Nothing can be written while it shows. A pattern
+   built with looks is built; the words at the end say "Try it by ear one day", and the mark on the shelf is a smaller one.
+5. **It is found** when every step is right: the drum, soft or not, the length of a roll. A loud step where the pattern has a
+   plain hit does not hold it up. If the pattern swings, the swing is the last thing to find. Then the coach says what was new
+   in it, and offers the next, one like it, and **Put it in the song**.
 
-A level is an ordinary pattern on an ordinary drum track called Stoats, which the first one adds. While the room is open it
-is heard alone, at its own tempo. Nothing else in the song is touched. **Keep** gives the beat a drum track of its own, named
-after the level, and plays it in the part of the song that is open.
+A pattern is an ordinary pattern on an ordinary drum track called Stoats, which the first one adds. While the room is open it
+is heard alone, at its own tempo. Nothing else in the song is touched. **Put it in the song** gives it a drum track of its own,
+named after the pattern, and plays it in the part of the song that is open. What has been built is kept in this browser.
+
+**Your own beat** is the pattern of the drum track that is open, with the song round it. Fifteen older levels, beats with something
+missing or wrong, are under **Beats to mend**.
+
+### The coach
+
+It has one thing to say at a time, in the order in which one learns to hear: the pulse, the snare, the kick between, the hats,
+the ghost notes, the swing. It begins with the drum just touched.
+
+- Asked once, it says how to listen. Asked again, whereabouts. Asked a third time, which step. The first two never name the step.
+- It answers each press: what is right, that a stroke is one step early or late, that it is another drum's place.
+- It praises what is right in music though not in this pattern: a backbeat, a kick on every beat, or a beat that is another
+  pattern of the book, by name.
+
+## The book
+
+Twenty-four families in seven groups. The number is how many patterns.
+
+| Group | Families |
+| --- | --- |
+| Start here | Building blocks 12, Fills 11 |
+| The backbeat and its parents | Backbeat and rock 17, Soul 10, Funk 11, Blues and shuffle 9, Jazz and swing 12 |
+| Loops and samplers | Hip hop 13, Trap and drill 10, Breakbeat and jungle 10 |
+| On the dance floor | House 14, Techno 9, Garage and dubstep 8, Disco 8 |
+| The Caribbean and Latin America | Reggae and dub 10, Cuban 11, Brazilian 11, Other Latin and Caribbean 16 |
+| Africa | Afrobeat and highlife 11, West African 9 |
+| Other ways to count | Middle Eastern 11, Indian 11, Marches and waltzes 12, Odd metres 12 |
+
+Inside a family each pattern adds one idea to those before it, and says which. **The path** is the whole book in one line, from the
+easiest, and no pattern comes before those that it comes from. It can be searched by name, family or idea, and sifted by
+tempo, metre and difficulty. **One like this** compares the strokes, the tempo and the metre.
+
+### Writing a pattern
+
+One file a family, in `ui/stoats/`, read when the room opens. `index.json` has the order of the families, their groups and the
+kits that are mixed from several. A pattern:
+
+```json
+{ "id": "odd-seven", "name": "Seven, short-short-long", "tempo": 132, "grid": "8", "metre": "7/8", "groups": [2,2,3], "level": 2,
+  "from": ["rock-first", "waltz-first"],
+  "drums": { "kick": "X. .. ...", "snare": ".. x. x..", "hat": "xx xx xxx" },
+  "adds": "one beat longer than the others", "why": "...", "listen": "..." }
+```
+
+- A row is one or two bars. `x` hit, `X` loud, `o` soft, `2` `3` `4` a roll, `.` nothing. Spaces are for the eye.
+- `grid` is what a step is: `16` (a sixteenth, when it is left out), `8`, or `8t` (three to a beat, and for 6/8, 9/8 and 12/8, where
+  `tempo` counts dotted quarters). `groups` are the steps of each beat. `swing` is 51 to 75; left out, it is straight.
+- `drums` are kick, snare, clap, hat, open, rim, bell and tom; `names` calls one by the instrument that it stands for.
+- `from` is what it comes from. What it leads to is worked out. `level` is 1 to 5: how hard it is to hear and to build.
+- Call it by its style and what it is. No names of companies, machines, songs, bands or people.
+
+`node tests/stoats-book.test.mjs` reads every pattern and says what is wrong with it.
+
+### What was read
+
+The rhythms were written here, from this program's own genres and rhythm theory (`ui/genres.json`, `ui/spl/genres`,
+`ui/spl/theory`), and checked against what these say in public. No file, text or arrangement of theirs is here.
+
+- Pattern collections on GitHub: hydrogen-music/Song-and-pattern-repository, lvm/tidal-drum-patterns, bbearblyth/drum-atlas,
+  canbmaj7/openstand, themccubbins/errorz-barz, bobbymeyer/gridi, JustinGOrefice/MusicTools, vsalesa/music-composition-skills
+- Latin American and Brazilian: rvillalba1983/metronomo-latino, Vipigal/gerador-backing-track-samba, JoaoHenriqueBarbosa/ijexa
+- Indian and Middle Eastern cycles: kennethreitz/pytheory, GeralPink123/rhythm-translator
+
+Many are reductions: an ensemble of six drummers on three to five paths. Those with the least behind them, for somebody who plays
+them to hear: samba-reggae, songo, festejo, chacarera, maracatu, bomba, plena, merengue, soukous, gqom.
 
 ## The rules and the notes
 
@@ -73,6 +147,8 @@ after the level, and plays it in the part of the song that is open.
 - Hidden, shut, or in the plain view, nothing is drawn. Stopped, or with less motion asked for, it draws once and
   waits, and the number of the beat alone says where the song is.
 
-`ui/spl/games/stoats.spl` is the game and its levels. `ui/os/core/spl-game.js` reads and runs any game.
-`ui/os/app/stoats.js` has the commands and turns notes to a level and back. `ui/stoats.js` is the room, `ui/stoats-stage.js`
-draws, and `ui/stoats-art.js` has the pictures, all of them as pixels.
+`ui/spl/games/stoats.spl` is the game and the older levels. `ui/os/core/spl-game.js` reads and runs any game.
+`ui/os/app/stoats.js` has the commands, turns notes to a level and back, and plays a pattern without writing it in the song.
+`ui/stoats-book.js` reads the book, finds, compares and keeps what is built. `ui/stoats-coach.js` judges and says what to
+say. `ui/stoats-shelf.js` is the book as one sees it. `ui/stoats.js` is the room, `ui/stoats-stage.js` draws, and
+`ui/stoats-art.js` has the pictures, all of them as pixels.

@@ -165,7 +165,7 @@ To slow down or speed up:
    The row appears over the tracks.
 2. Click the row at the bar where the tempo changes, higher for faster.
    A point appears, with its tempo.
-3. Drag the point up or down.
+3. Drag the point up or down. To go faster or slower than the row shows, drag on past its edge.
 4. Click it twice to remove it.
 
 The three dots at the head of the row choose how the tempo moves inside each bar: **Steady**, **Starts faster** or **Starts slower**.
@@ -180,7 +180,6 @@ To tap with a pad, open the arrow beside the number and choose **Choose a MIDI p
 Strike the pad once to choose it. From then on it sets the tempo instead of playing a note.
 Use the same menu to give the pad back.
 
-To enter a number, click the tempo and choose **Type a tempo**.
 To change the tempo by ear:
 
 1. Click the tempo in the bar, such as 104 bpm.
@@ -194,10 +193,22 @@ Table: The menu of the tempo
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **Tempo** | 50 to 200 beats per minute | 110 | Sets the speed of the song. |
+| **Tempo** | 1 to 1000 beats per minute | 110 | Sets the speed of the song. |
+| **÷2**, **×2** | | | Make the song half or twice as fast. |
 | **Swing** | 50 to 75 | 50 | Sets how late every other sixteenth note is. At 50, all are even. |
 
-[`song.bpm`](ref/cmd-song.md#song-bpm) sets a tempo from 20 to 300.
+To enter a number, double-click **Tempo** and type it. Decimals work, such as 92.5.
+The up and down arrows change the tempo by 1. Hold **Shift** as you press them, or as you drag, to change it by 0.1.
+
+Most of the bar covers 60 to 180. The slowest and the fastest tempos are near its ends.
+At 1 beat a minute, a bar of four beats lasts four minutes. At 1000 it lasts a quarter of a second.
+
+An echo in time with the song can last about three seconds at most.
+At a slow tempo a longer one is halved until it fits, so it stays on the beat.
+The effect shows both lengths: **1/4 → 1/8** means that 1/4 is chosen and 1/8 is heard.
+The chopper, the cloud and the other effects that store sound follow the same rule.
+
+[`song.bpm`](ref/cmd-song.md#song-bpm) sets the tempo from a script.
 
 ## Changing the feel along the song
 

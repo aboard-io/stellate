@@ -44,13 +44,13 @@ function borrow(el, host) {
     const O = root.S88Ops, t = song.tapeTable; if (t) t.always = first ? first.always : 0; const ops = [O.set(['tapeTable'], t)]; if (JSON.stringify(song.fx) !== JSON.stringify(root.S88.song.fx)) ops.push(O.set(['fx'], song.fx));
     root.S88Doc.dispatch(ops, { label: 'TAPE TABLE' }); if (host.changed) host.changed(-1); if (host.toast) host.toast(t ? msg('tape-table-the-tape-table-is-in-your') : msg('tape-table-the-tape-table-is-out-of'));
   };
-  const me = page = { el, box, off() { home().catch(e => { console.error(e); if (host.toast) host.toast(msg('tape-table-the-tape-could-not-be-brought')); }).then(() => kernel.close()); } };
+  const me = page = { el, box, off() { home().catch(e => { root.S88Faults.error('the tape was not brought back', e); if (host.toast) host.toast(msg('tape-table-the-tape-could-not-be-brought')); }).then(() => kernel.close()); } };
   me.opened = kernel.ready.then(async got => {
     if (page !== me) return; const { media, ...rest } = await (host.file ? host.file(root.S88.song) : root.S88.song), song = JSON.parse(JSON.stringify(rest)), map = await got.S88.audioIn(media || []); if (page !== me) return;
     got.S88L.remapMedia(song, map); first = song.tapeTable || null; if (first) first = { always: first.always }; if (song.tapeTable) song.tapeTable.always = 1;
     got.S88App.setSong(song, 'TAPE TABLE'); got.S88Doc.clearHistory(); had = bare(got.S88.song); w = got; M = w.S88; A = w.S88App; C = w.S88C;
     build(el, host, w); const inner = page, quit = inner.off; inner.off = () => { quit(); me.off(); };
-  }).catch(e => { console.error(e); line.textContent = msg('tape-table-did-not-open', { error: String(e && e.message || e) }); });
+  }).catch(e => { root.S88Faults.error('the table did not open', e); line.textContent = msg('tape-table-did-not-open', { error: String(e && e.message || e) }); });
 }
 
 function build(el, host, w) {

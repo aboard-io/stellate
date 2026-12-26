@@ -104,7 +104,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
     const inside = w - 24 - (coarse() ? on ? 66 : 18 : on ? 33 : 6), fits = (s, px) => g.wideOf(s, px) * 1.08 <= inside, [under, px] = (t ? [[t.brief, 14], [t.brief, 12], [t.short, 14]] : [[numeral(x), 14]]).find(([s, px]) => fits(s, px)) || [t && coarse() ? t.short : '', 14];
     const says = msg('harmony-beats', { chord: name(x), numeral: numeral(x), count: x.beats || 4 }) + (t ? '. ' + t.brief : '');
     const main = h('button', { type: 'button', class: 'h-ch', 'data-k': 'ch' + j, 'aria-pressed': String(on), 'aria-label': says, title: msg('harmony-chord-hands'), onclick: () => { if (!hold.far) F.pick(c.k, j); } },
-      h('span', null, h('b', null, name(x)), g.wideOf(name(x), 18) * 1.08 + 12 + g.wideOf(long, 12) <= inside && h('i', null, long)), under && h('small', { style: { fontSize: px + 'px' } }, under));
+      h('span', null, h('b', null, name(x)), g.wideOf(name(x), 18) * 1.08 + 12 + g.wideOf(long, 12) <= inside && h('i', null, long)), under && h('small', { style: { 'font-size': px + 'px' } }, under));
     // (the hand's own flag is read by the press that comes after it)
     W.S88Hold.over(main, ev => { hold.far = false; const was = F.body(ev, c.k, j, view); Object.defineProperty(hold, 'far', { configurable: true, get: () => was.far, set() {} }); });
     W.S88Hold.rests(main, () => F.actions(main, c.k, j));
@@ -156,15 +156,19 @@ W.S88Rooms.made.harmony = async (el, g) => {
   const factsOf = f => { if (!f) return null; const once = l => [...new Set(l)], stay = once(f.stay), moves = f.moves.filter((m, j, all) => all.findIndex(x => x.from === m.from && x.to === m.to) === j).slice(0, 3);
     return h('span', { class: 'h-facts' }, [stay.length && msg('harmony-stay', { count: stay.length, notes: listed(stay) }), ...moves.map(m => msg('harmony-moves', { from: m.from, to: m.to, way: m.by > 0 ? 'up' : 'down', far: farOf(m.by) })),
       f.come.length && !moves.length && msg('harmony-enters', { count: once(f.come).length, notes: listed(once(f.come)) }), msg('harmony-bass-goes', { from: f.bass.from, to: f.bass.to, way: f.bass.by > 0 ? 'up' : f.bass.by < 0 ? 'down' : 'stays', far: farOf(f.bass.by) })].filter(Boolean).map(t => h('span', null, t))); };
+  /** the sounds of this part that play as written whatever the chord. (A pattern that reads the chords by itself follows them) */
+  const still = () => { const q = S(), scene = q.scenes.find(x => x.id === q.sections[c.k]?.scene) || q.scenes[0];
+    return A.unfollowing(q).filter(t => { const p = q.tracks[t].patterns?.[scene?.pats[t]]; return p?.notes.length && !(p.mangles || []).some(m => m.on !== 0 && /^(FOLLOW|PROGRESSION|THEME)$/.test(m.type)); }); };
+  const follow = key => button(key, msg('harmony-make-every-sound-follow'), () => act('follow.adopt', {}));
   /** its inversions, from the lowest upwards, and what the chosen one does there */
   const lowest = ch => {
     const all = Why.inversions(c.list, S(), i, c), on = all.find(v => v.on), best = all.find(v => v.best), under = Why.under(c.list, S(), i), V = H.voiced(c.list, S())[i];
-    const heard = S().tracks.some(t => (t.patterns || []).some(p => (p.mangles || []).some(m => m.type === 'PROGRESSION' && m.on !== 0)));
     return [h('h4', null, msg('harmony-lowest-note')), h('div', { class: 'h-lows', role: 'group', 'aria-label': msg('harmony-inversion'), style: { '--n': all.length } }, all.map(v =>
       button('inv' + v.inv, [h('b', null, v.name), h('small', null, msg('harmony-turn-' + v.turn)), v.best && all.length > 1 && h('i', null, msg('harmony-leads-best'))], () => { act('prog.chords', { p: c.p, chords: c.list.map((x, j) => j === i ? v.chord : x) }); F.hear(F.of(), i); }, { 'aria-pressed': String(v.on), title: msg(v.why.head, v.why.a) + '. ' + msg(v.why.says, v.why.a) }))),
     under ? h('p', null, msg('harmony-held-under', { note: under.note, how: under.how })) : on ? h('p', null, h('b', null, msg('harmony-now-is', { chord: on.name })), ' ', msg(on.why.says, on.why.a)) : h('p', null, msg(ch.voicing ? 'harmony-own-notes' : 'harmony-own-bass', { note: Why.members(ch, S()).find(k => k.pc === V.tones[0] % 12)?.name ?? ch.bass ?? '' })),
     best && on && best !== on && !under && h('p', null, h('b', null, msg('harmony-best-is', { chord: best.name })), ' ', msg(best.why.says, best.why.a)),
-    !heard && h('p', { class: 'h-say' }, msg('harmony-turn-heard'))];
+    // (what follows plays the lowest note; what does not is named, only when there is such a note to play)
+    V.notes[0] % 12 !== M.chordPcs(ch, S().key || 0, S().scale || 'MAJOR')?.root && still().length > 0 && h('div', { class: 'h-still' }, h('p', null, msg('harmony-as-written', { count: still().length, names: listed(still().map(t => g.nice(S().tracks[t].name))) })), follow('still'))];
   };
   const hand = () => {
     const ch = now(); if (!ch) return null;
@@ -201,7 +205,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   const followers = () => { const q = S(), off = A.unfollowing(q);
     return h('section', { class: 'rcard h-who', 'aria-label': msg('harmony-how-each-sound-follows') }, h('h3', null, msg('harmony-how-each-sound-follows')), h('div', { class: 'h-sounds' }, q.tracks.map((t, j) => t.mode === 3 || t.mode === 4 ? null : h('label', { style: { '--c': g.color(j) } }, h('b', null, g.nice(t.name)),
       select(msg('harmony-how-follows-the-chords', { name: g.nice(t.name) }), 'fo' + j, FOLLOW.map((x, v) => [v, x]), Math.max(0, A.FOLLOWS.indexOf(t.follow || 'DEGREE')), v => { if (+v === 1 && t.follow === 'OFF') act('follow.adopt', { t: j }); else act('track.follow', { t: j, value: +v }); }))),
-    off.length > 0 && button('all', msg('harmony-make-every-sound-follow'), () => act('follow.adopt', {})))); };
+    off.length > 0 && follow('all'))); };
 
   // ================================================================= all of it
   const maps = W.S88HarmonyMaps({ g, name, numeral, take, now, list: () => c.list, i: () => i });

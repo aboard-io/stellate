@@ -303,7 +303,7 @@ function remembers(play) {
 }
 /** job: { type, p, mode, mix, send, sync, div, steps, fir, micro, picture, bpm, key, scale } -> { kind, ... } */
 function measure(e, job) {
-  const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 20, 300), key: job.key, scale: job.scale };
+  const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 1, 1000), key: job.key, scale: job.scale };
   const play = (name, f, secs, v, bpm, beat) => b.play(v || u, bpm || j.bpm, beat ? { ...j, beat } : j, name, f, secs);
   let kind = kindOf(u); if (kind === 'transfer' && u.type === 'USER' && remembers(play)) kind = 'level';
   return Object.assign({ kind }, MEASURE[kind](play, u, j, round(u), b.take));
@@ -313,6 +313,7 @@ if (typeof module !== 'undefined') module.exports = root.S88FxMeasure;
 
 // ---- as a Worker: {id, job} in, {id, data, ms} out
 if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope) {
+  try { root.importScripts('../faults.js'); } catch { /* it works without it */ }
   let engine = null;
   const start = async () => {
     root.importScripts('../s88engine.js');
@@ -326,7 +327,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScop
   root.onmessage = async ev => {
     const { id, job } = ev.data;
     try { const e = await (engine = engine || start()), t = performance.now(), data = measure(e, job); root.postMessage({ id, data, ms: performance.now() - t }); }
-    catch (err) { root.postMessage({ id, error: String((err && err.message) || err) }); }
+    catch (err) { root.S88Faults?.error('', err); root.postMessage({ id, error: String((err && err.message) || err) }); }
   };
 }
 })(typeof window !== 'undefined' ? window : globalThis);

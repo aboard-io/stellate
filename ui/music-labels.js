@@ -375,7 +375,7 @@ const units = {
   /** @param {number} n @param {How} [how] */
   seconds: (n, how = { places: 1 }) => msg('unit-seconds', { value: units.number(n, how) }),
   /** @param {number} n */
-  bpm: n => msg('unit-bpm', { value: units.number(n) }),
+  bpm: n => msg('unit-bpm', { value: units.number(n, { upTo: 2 }) }),
   /** @param {number} n Hundredths of a semitone. */
   cents: n => msg('unit-cents', { value: units.number(n, { sign: true }) }),
   /** @param {number} n @param {How} [how] */

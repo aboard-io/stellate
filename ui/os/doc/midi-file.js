@@ -60,14 +60,15 @@ function syllables(/** @type {{t:number, s:string}[]} */ list) {
 
 /** @param {Uint8Array} bytes @param {string} [file] its name @returns {any} a score */
 X.read = (bytes, file = '') => {
-  const { list, format, trk: count, film, whole } = events(bytes), left = /** @type {string[]} */ ([]), S = root.S88Score, info = Array.from({ length: count }, () => ({ name: '', inst: '', port: 0, lyrics: /** @type {any[]} */ ([]), texts: /** @type {any[]} */ ([]) }));
+  const { list, format, trk: count, film, whole } = events(bytes), wide = +(list.map((/** @type {any} */ e) => e.meta === 1 && /^A beat is (4|8|16|32) quarters$/.exec(words(e.d))).find(Boolean) || [])[1] || 1, left = /** @type {string[]} */ ([]), S = root.S88Score, info = Array.from({ length: count }, () => ({ name: '', inst: '', port: 0, lyrics: /** @type {any[]} */ ([]), texts: /** @type {any[]} */ ([]) }));
   const tempos = /** @type {any[]} */ ([]), meters = /** @type {any[]} */ ([]), keys = /** @type {any[]} */ ([]), marks = /** @type {any[]} */ ([]); let end = 0, title = '', mode = '';
   if (!whole) left.push('The file is damaged: what could be read is here'); if (film) { left.push('The file counts film frames, not beats: it is written at 120 BPM'); tempos.push({ t: 0, bpm: 120 }); } if (format === 2) left.push('The file holds separate pieces: they follow one another');
+  if (wide > 1) for (const e of list) e.t /= wide;
   for (const e of list) {
     end = Math.max(end, e.t); if (e.meta == null) continue; const d = e.d, q = info[e.trk];
     if (e.meta === 3 && !q.name) q.name = clean(words(d)); else if (e.meta === 4 && !q.inst) q.inst = clean(words(d));
-    else if (e.meta === 0x21 && d.length) q.port = d[0]; else if (e.meta === 0x51 && d.length >= 3) { const us = d[0] << 16 | d[1] << 8 | d[2]; if (us && !film) tempos.push({ t: e.t, bpm: 6e7 / us }); }
-    else if (e.meta === 0x58 && d.length >= 2 && d[0]) meters.push({ t: e.t, num: d[0], den: 1 << Math.min(6, d[1]) }); else if (e.meta === 0x59 && d.length >= 2) keys.push({ t: e.t, fifths: clamp(d[0] << 24 >> 24, -7, 7), minor: !!d[1] });
+    else if (e.meta === 0x21 && d.length) q.port = d[0]; else if (e.meta === 0x51 && d.length >= 3) { const us = d[0] << 16 | d[1] << 8 | d[2]; if (us && !film) tempos.push({ t: e.t, bpm: 6e7 / us / wide }); }
+    else if (e.meta === 0x58 && d.length >= 2 && d[0]) meters.push({ t: e.t, num: Math.max(1, Math.round(d[0] / wide)), den: 1 << Math.min(6, d[1]) }); else if (e.meta === 0x59 && d.length >= 2) keys.push({ t: e.t, fifths: clamp(d[0] << 24 >> 24, -7, 7), minor: !!d[1] });
     else if (e.meta === 5) q.lyrics.push({ t: e.t, s: words(d) }); else if (e.meta === 1) { const s = words(d), m = /^Key: \S+ (.+)$/.exec(s); if (m) mode = m[1].toLowerCase(); else q.texts.push({ t: e.t, s }); } else if (e.meta === 6 && clean(words(d))) marks.push({ t: e.t, text: clean(words(d)) });
   }
   if (mode && keys.length) keys[0].mode = mode;
@@ -119,11 +120,16 @@ X.read = (bytes, file = '') => {
 
 // ======================================================================= writing
 const vlq = (/** @type {number} */ n) => { const b = [n & 127]; while ((n = Math.floor(n / 128)) > 0) b.unshift(n & 127 | 128); return b; }, meta = (/** @type {number} */ type, /** @type {ArrayLike<number>} */ d) => [0xFF, type, ...vlq(d.length), ...Array.from(d)];
-/** @param {{name:string, events:{at:number, b:number[], o?:number}[]}[]} tracks @param {number} [end] the tick the song ends on */
+/** A MIDI file's quarter note is 16.8 seconds long at most, a tempo of 3.6. A slower song has its beats written as 4 quarters each, at a tempo so many
+ * times as fast, and says so in a line that read() knows: how many quarters a beat is @param {number[]} us each tempo, microseconds to a beat */
+X.wide = us => { let n = 1; const most = us.reduce((a, x) => Math.max(a, x), 0); while (most / n > 0xFFFFFF && n < 32) n *= n > 1 ? 2 : 4; return n; };
+/** @param {{name:string, events:{at:number, b:number[], o?:number, us?:number, num?:number}[]}[]} tracks @param {number} [end] the tick the song ends on */
 X.file = (tracks, end = 0) => {
   const u32 = (/** @type {number} */ n) => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], chunks = [Uint8Array.from([...utf('MThd'), ...u32(6), 0, 1, tracks.length >> 8, tracks.length & 255, PPQ >> 8, PPQ & 255])];
+  const wide = X.wide(tracks.flatMap(t => t.events.map(e => e.us || 0))); end *= wide;
   tracks.forEach((t, k) => {
-    const b = [0, ...meta(3, utf(t.name))]; let was = 0; const evs = t.events.map((e, i) => ({ ...e, at: Math.max(0, Math.round(e.at)), i })).sort((x, y) => x.at - y.at || (x.o || 0) - (y.o || 0) || x.i - y.i);
+    const b = [0, ...meta(3, utf(t.name))]; if (wide > 1 && !k) b.push(0, ...meta(1, utf('A beat is ' + wide + ' quarters')));
+    let was = 0; const evs = t.events.map((e, i) => ({ ...e, at: Math.max(0, Math.round(e.at * wide)), i, b: e.us ? [0xFF, 0x51, 3, ...u32(clamp(Math.round(e.us / wide), 1, 0xFFFFFF)).slice(1)] : e.num && wide > 1 ? [0xFF, 0x58, 4, clamp(e.num * wide, 1, 255), ...e.b.slice(4)] : e.b })).sort((x, y) => x.at - y.at || (x.o || 0) - (y.o || 0) || x.i - y.i);
     for (const e of evs) { for (const x of vlq(e.at - was)) b.push(x); for (const x of e.b) b.push(x); was = e.at; }
     b.push(...vlq(k ? 0 : Math.max(0, Math.round(end) - was)), 0xFF, 0x2F, 0); chunks.push(Uint8Array.from([...utf('MTrk'), ...u32(b.length)]), Uint8Array.from(b));
   });
@@ -132,9 +138,9 @@ X.file = (tracks, end = 0) => {
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 /** the key, the metre and the section names, and the tempos unless they are written elsewhere @param {any} sc @param {boolean} [tempo] */
 X.conductor = (sc, tempo = true) => [
-  ...sc.meters.map((/** @type {any} */ m) => ({ at: m.t * PPQ, o: -2, b: [0xFF, 0x58, 4, clamp(m.num | 0, 1, 255), Math.round(Math.log2(m.den || 4)), m.den === 8 && m.num % 3 === 0 ? 36 : 96 / (m.den || 4), 8] })),
+  ...sc.meters.map((/** @type {any} */ m) => ({ at: m.t * PPQ, o: -2, num: m.num | 0, b: [0xFF, 0x58, 4, clamp(m.num | 0, 1, 255), Math.round(Math.log2(m.den || 4)), m.den === 8 && m.num % 3 === 0 ? 36 : 96 / (m.den || 4), 8] })),
   ...sc.keys.flatMap((/** @type {any} */ k) => [{ at: k.t * PPQ, o: -2, b: [0xFF, 0x59, 2, k.fifths & 255, k.minor ? 1 : 0] }, ...(k.scale && !/^(MAJOR|MINOR)$/.test(k.scale) ? [{ at: k.t * PPQ, o: -2, b: meta(1, utf('Key: ' + NOTES[k.key] + ' ' + k.scale)) }] : [])]),
-  ...(tempo ? sc.tempos.map((/** @type {any} */ x) => { const us = clamp(Math.round(6e7 / x.bpm), 1, 0xFFFFFF); return { at: x.t * PPQ, o: -1, b: [0xFF, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255] }; }) : []),
+  ...(tempo ? sc.tempos.map((/** @type {any} */ x) => ({ at: x.t * PPQ, o: -1, us: 6e7 / x.bpm, b: [] })) : []),
   ...sc.marks.map((/** @type {any} */ m) => ({ at: m.t * PPQ, o: 0, b: meta(6, utf(m.text)) }))];
 /** each part's channel, and what it says before its first note. Drums are on channel 10. More parts than channels go on to a second port
  * @param {any} sc @returns {any[]} */

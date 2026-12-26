@@ -327,9 +327,35 @@ function openClip(c) {
   openAt(c.i == null ? 'notes' : 'sound', c.t);
 }
 const again = k => S().sections.filter(y => y.scene === S().sections[k].scene).length > 1;
+/** An empty place pressed: a new clip stands there at once, for that place alone. The list beside it has the track's other clips,
+ * and one of them comes in its stead: the new one was never made, so either way it is one step to undo */
+function fillCell(k, t) {
+  const made = { k, t, alone: again(k) }, old = usedOf(t);
+  if (!act('cell.newNotes', { ...made, open: false })) return chooseCell(k, t);
+  chooseCell(k, t);
+  if (!old.length && !hand.kept) return;
+  // (a second press opens its notes, and finds no list in its way)
+  const wait = setTimeout(() => { removeEventListener('pointerdown', no, true); others(made, old); }, 280), no = () => clearTimeout(wait);
+  addEventListener('pointerdown', no, { capture: true, once: true });
+}
+/** the list beside a clip that was just MADE */
+function others(made, old) {
+  const { k, t } = made, el = document.querySelector(`#daw [data-k="c${k}.${t}"]`); if (!el || g.patAt(k, t) < 0) return;
+  const instead = go => () => { C.exec('edit.undo'); go(); chooseCell(k, t); };
+  menu(el, [
+    { head: msg('track-new-clip-added') },
+    { label: msg('track-edit-its-notes'), go: () => openAt('notes', t) },
+    { label: msg('track-leave-it-empty'), go: instead(() => {}) },
+    ...hand.kept ? [{ label: msg('track-paste-instead'), go: instead(() => hand.paste(g.secStart(k), t)) }] : [],
+    ...old.length ? [{ head: msg('track-or-use-one') }] : [],
+    ...old.map(x => ({ label: nice(x.q.name), note: msg('daw-pattern-notes', { count: x.q.notes.length }), go: instead(() => { if (act('cell.set', { ...made, p: x.i })) g.say(msg('track-clip-put', { clip: nice(x.q.name), part: g.secName(k) })); }) })),
+  ], { label: msg('track-clip') });
+}
+/** the clips of a track that have notes */
+const usedOf = t => S().tracks[t].patterns.map((q, i) => ({ q, i })).filter(x => x.q.notes.length);
 /** the menu of an empty place on a track: a new clip, the one that is kept, or one of the track's own */
 function cellMenu(el, k, t) {
-  const tr = S().tracks[t], used = tr.patterns.map((q, i) => ({ q, i })).filter(x => x.q.notes.length);
+  const tr = S().tracks[t], used = usedOf(t);
   menu(el, [
     { label: msg('track-new-clip'), go: () => openCell(k, t) },
     ...hand.kept ? [{ label: msg('hands-paste'), go: () => hand.paste(g.secStart(k), t) }] : [],
@@ -502,7 +528,8 @@ function cells(t, ppb, began) {
     const on = !!held && held.at === began[k];
     return h('button', { type: 'button', class: 'cell empty', 'data-k': `c${k}.${t}`, 'aria-pressed': String(on), 'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(k), state: 'empty', pattern: '' }),
       style: { left: began[k] * ppb + 'px', width: g.secBars(S().sections[k]) * ppb - 1 + 'px' },
-      onclick: e => { if (on && (!e.detail || touch())) openCell(k, t); else chooseCell(k, t); },
+      // (with a key held the place is only chosen, for a paste. A track of recordings has no notes to begin)
+      onclick: e => { if (tr.mode === 4 || e.metaKey || e.ctrlKey || e.shiftKey) chooseCell(k, t); else if (g.patAt(k, t) < 0) fillCell(k, t); },
       ondblclick: () => openCell(k, t), oncontextmenu: e => { e.preventDefault(); cellMenu(e.currentTarget, k, t); } }, on ? '+' : '');
   });
   return [...own, ...none];

@@ -312,15 +312,12 @@ Table: Sound. Colour
 | **Crush** | 0 to 100 | Lowers the sample rate further. |
 | **Drift** | 0 to 100 | Lets the voices drift apart in pitch. |
 
-Table: Sound. Envelope
+Table: Sound. Envelopes
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Which envelope** | One for each voice | Chooses the envelope that you draw. |
-| **The drawing** | Points | Shows the envelope. Drag a point. The left and right arrows choose one, and with Shift they change its time. |
-| **Attack, decay, hold** | ON, OFF | Keeps the shape to four stages. |
-| **Pluck** | Button | Puts in a ready shape. Swell, Long tail, Pulse, Bounce and Stairs are others. |
-| **Draw it in points** | Button | Changes the four stages into points that you can add to. |
+| **The drawing** | Points | Shows one envelope on its line. Drag a point. |
+| **The kind, such as ADSR** | ADSR, DAHDSR, AD, Curved, Loop, MSEG | Opens the window of the envelope, to choose another kind or draw one. |
 
 Table: Sound. What moves what
 
@@ -1313,7 +1310,7 @@ Table: The Recording room. Tempo
 | --- | --- | --- |
 | **Speed** | Keeps to the song, Its own | Lets the clip follow the tempo of the song, or keep its own. |
 | **Find its tempo** | Button | Listens to the clip, and puts its first beat on a bar. |
-| **Its tempo** | 20 to 300 bpm | Sets the tempo that the clip was played at. |
+| **Its tempo** | 1 to 1000 bpm | Sets the tempo that the clip was played at. |
 
 Table: The Recording room. Tempo, What it is
 
@@ -1344,8 +1341,8 @@ Table: The chord editor
 | **Part** | Each part of the song | Chooses the part. |
 | **Key** | 12 choices | Sets the key of the song. |
 | **Scale** | 16 choices | Sets the scale of the song. |
-| **Hear them round** | ON, OFF | Plays the chords again and again. |
-| **Smooth voices** | Button | Turns the chords so that the bass moves as little as it can. |
+| **Loop chords** | ON, OFF | Plays the chords again and again. |
+| **Smooth bass** | Button | Chooses inversions that help the bass move in smaller steps. |
 | **Notes** | ON, OFF | Shows the notes of each chord, and where they go. |
 | **Known progressions** | Menu | Puts in a progression that many songs use. |
 | **More about chords** | Menu | Opens the tuning, and the music of the world. |
@@ -1357,8 +1354,8 @@ Table: The chord editor. Chords along the part
 | --- | --- | --- |
 | **A chord** | Drag | Chooses the chord. Drag it along to move it, and up or down to turn it. |
 | **Length** | 1 to 64 beats | Sets how long the chord lasts. |
-| **Turn it up** | Button | Goes to the next inversion up. |
-| **Turn it down** | Button | Goes to the next inversion down. |
+| **Invert up** | Button | Goes to the next inversion up. |
+| **Invert down** | Button | Goes to the next inversion down. |
 | **Add a chord** | Menu | Adds a chord after the last one. |
 
 Table: The chord editor. The notes of each chord

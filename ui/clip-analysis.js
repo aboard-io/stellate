@@ -98,5 +98,6 @@ function tempo(x, rate, hits, nov = novelty(x, rate)) {
 }
 const api = { onsets, hits, tempo, novelty, all: (x, rate) => { const nov = novelty(x, rate), hits = onsets(x, rate, nov); return { hits, tempo: tempo(x, rate, hits, nov) }; } };
 root.S88ClipAnalysis = api; if (typeof module !== 'undefined') module.exports = api;
-if (typeof window === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { try { root.postMessage(api.all(e.data.x, e.data.rate)); } catch (err) { root.postMessage({ error: String(err && err.message || err) }); } };
+if (typeof window === 'undefined' && typeof importScripts === 'function') try { importScripts('faults.js'); } catch { /* it works without it */ }
+if (typeof window === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { try { root.postMessage(api.all(e.data.x, e.data.rate)); } catch (err) { root.S88Faults?.error('', err); root.postMessage({ error: String(err && err.message || err) }); } };
 })(typeof self !== 'undefined' ? self : globalThis);

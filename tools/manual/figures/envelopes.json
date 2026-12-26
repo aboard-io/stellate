@@ -1,0 +1,29 @@
+{
+  "envelopes-window": {
+    "address": "#t3.sound",
+    "size": [
+      1390,
+      900
+    ],
+    "do": [
+      "wait:700",
+      "click:css=[data-k=\"envkind:3.layers\"]",
+      "wait:500",
+      "click:css=[data-k=\"envelopestart:sway\"]",
+      "wait:400",
+      "click:css=[data-k=\"env.stepafter\"]",
+      "wait:400"
+    ],
+    "part": "css=.sb",
+    "pad": 0,
+    "marks": [
+      "css=.en-places",
+      "css=.sb-big [data-point=\"1\"]",
+      "css=.sb-big [data-point=bend2]",
+      "css=.en-which",
+      "css=.en-acts",
+      "css=[data-k=\"envelopekind:ADSR\"]",
+      "css=[data-k=\"envelopestart:pluck\"]"
+    ]
+  }
+}

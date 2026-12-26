@@ -18,6 +18,8 @@ To write a comment:
 3. Write, or dictate.
 4. Click **Send**, or press Ctrl or Cmd and Enter.
 
+If something in STELLATE has broken, the sheet says that the comment will include the last faults. [Sending a fault](troubleshooting.md#sending-a-fault) says what is in them.
+
 If you close the sheet before you send, the words are kept under **Not sent yet** in the list.
 
 With the keyboard, press Tab to go from thing to thing and Enter to choose. Up Arrow goes to what the thing is in, Down Arrow goes back, and Escape stops.

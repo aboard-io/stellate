@@ -39,19 +39,19 @@ const icon = (name, size = 18, w = 2.2) => { const d = ICONS[name] || ICONS.keys
 
 /** what the arrows, Home, End and a double click do, for anything with a value */
 function valued(e, o, show) {
-  const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), snap = v => clamp(Math.round(v / step) * step, lo, hi);
+  const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), snap = (v, by = step) => clamp(+(Math.round(v / by) * by).toFixed(6), lo, hi);
   let v = clamp(o.value ?? lo, lo, hi);
   const text = () => o.format ? o.format(v) : root.S88L10n ? root.S88L10n.number(Math.round(v)) : String(Math.round(v));
   const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); if (o.short) e.dataset.short = o.short(v); show(o.place ? o.place(v) : (v - lo) / (hi - lo || 1), text(), live); };
   // (a value between two steps stays as it is until it is turned)
-  const put = (n, id, live) => { if (n !== v) n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
+  const put = (n, id, live, by) => { if (n !== v) n = snap(n, by); if (n !== v) { v = n; paint(live); o.set(v, id); } };
   e.put = put;
   e.sees = (n, live) => { v = clamp(n, lo, hi); paint(live); }; // (turned by something else: a picture's handle)
   e.setAttribute('role', 'slider'); e.setAttribute('aria-label', o.label); e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', hi);
   e.tabIndex = o.disabled ? -1 : 0; if (o.disabled) e.setAttribute('aria-disabled', 'true'); if (o.id) e.dataset.k = o.id; if (o.song) e.dataset.song = o.song; // (song: where its number is in the song, when its id is not that)
   e.addEventListener('keydown', ev => {
-    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key], big = Math.max(step, (hi - lo) / 100);
-    if (d && !o.disabled) { ev.preventDefault(); ev.stopPropagation(); put(v + d * big, 'key:' + o.id); }
+    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key], big = o.arrow || Math.max(step, (hi - lo) / 100);
+    if (d && !o.disabled) { ev.preventDefault(); ev.stopPropagation(); put(v + d * (o.fine && (ev.shiftKey || ev.altKey) ? o.fine : big), 'key:' + o.id, false, o.fine); }
     else if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); put(ev.key === 'Home' ? lo : hi, 'key:' + o.id); }
   });
   /** puts it back where it is made to stand; null when it has no such place */
@@ -62,7 +62,7 @@ function valued(e, o, show) {
     if (o.disabled || ev.button) return;
     ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); try { e.setPointerCapture(ev.pointerId); } catch { /* (it is up already) */ }
     const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, far = q => Math.hypot(q.clientX - from.x, q.clientY - from.y) > 4;
-    let moved = false; const move = q => { moved = moved || far(q); put(o.at(q, from, lo, hi), id, true); };
+    let moved = false; const move = q => { moved = moved || far(q); put(o.at(q, from, lo, hi), id, true, o.fine && q.shiftKey ? o.fine : step); };
     const up = () => { root.S88Plain.dragging = false; paint(false); if (moved || v !== from.v || !o.pressed?.(from)) o.done && o.done(); };
     // (a second finger takes it back: ui/kit/hold.js. A page with no song has nothing to take back)
     if (root.S88Hold && root.S88Doc?.provisional) { if (!root.S88Hold.start(ev, { move, end: up, cancel() { v = from.v; moved = true; up(); } })) return; }
@@ -86,24 +86,27 @@ function valued(e, o, show) {
  *    label, about        what it is called; a line on what it does
  *    value, def          where it stands, and where a double click puts it (a notch marks the place)
  *    min, max, step      how far it goes, and by how much
+ *    arrow, fine         how much an arrow moves it, when that is no hundredth of the way; and with Shift or Alt, which a drag with Shift
+ *                        goes by too, and a number typed to a tenth of
  *    curve               {to(share), from(value)}: where a value stands along the bar, when that is not even: hertz, seconds, decibels
  *    mid                 it fills from the middle, or from this value: pan, gain, tuning
  *    format, parse       the value in words, and words as a value (what is typed)
  *    marks               [value, ...] or [[value, name], ...]: places it catches on as it is dragged
- *    moves               [{by, name}]: what moves it, by how much of its length either way: drawn as a span along the edge
+ *    ofSong              its number as the song has it, as a value of this bar, where the two are not the same: a level, a time
  *    meter               it has a level to show behind it: set --m, 0 to 1
  *    up, thin, bare      standing; low, for a row in a list; with no words, where the page says them beside it
  *    icon, color         a small picture (an element), and the colour of its kind
  *    set(v, gesture), done()
  *  Drag it; hold Shift for a fifth of the speed; the arrows, Page Up and Down, Home and End; a number typed on it, or Enter, or a press
- *  on its number, to type one; a double click puts it back. e.sees(v) shows a value that something else has set; e.typed() asks for one */
+ *  on its number, to type one; a double click puts it back, or where it has no such
+ *  place asks for a number. e.sees(v) shows a value that something else has set; e.typed() asks for one */
 function range(o) {
   const lo = o.min ?? 0, hi = o.max ?? 100, C = o.curve, span = hi - lo || 1; let up = !!o.up;
   const place = C ? v => clamp(C.from(v), 0, 1) : v => clamp((v - lo) / span, 0, 1), value = C ? C.to : f => lo + f * span;
   const mid = o.mid === true ? 0.5 : typeof o.mid === 'number' ? place(o.mid) : 0, rest = o.def == null ? null : place(o.def);
   const marks = (o.marks || []).map(m => Array.isArray(m) ? m : [m, '']), at = (f, more) => ({ style: { '--r': f.toFixed(4) }, ...more });
   const e = h('div', { class: ['rg', o.thin && 'thin', o.bare && 'bare', o.disabled && 'off'].filter(Boolean).join(' '), title: o.about || o.label },
-    h('span', { class: 'rg-way' }, o.meter && h('em'), h('i'), (o.moves || []).map(m => h('s', { title: m.name, style: { '--by': Math.min(1, Math.abs(m.by)) } })),
+    h('span', { class: 'rg-way' }, o.meter && h('em'), h('i'),
       marks.map(m => h('q', at(place(m[0]), { title: m[1] || null }))), rest != null && rest > 0.01 && rest < 0.99 && h('q', at(rest, { class: 'def', title: root.S88L10n ? root.S88L10n.t('control-usual') : null })), h('u')),
     o.icon && h('span', { class: 'rg-pic' }, o.icon), h('b', null, o.label), h('output'));
   if (o.color) e.style.setProperty('--c', o.color);
@@ -116,16 +119,19 @@ function range(o) {
   // (a press on the number that turns nothing asks for one: a finger has no Enter to press)
   const pressed = ({ x, y }) => { const r = out.getBoundingClientRect(), room = 8; if (!r.width || x < r.left - room || x > r.right + room || y < r.top - room || y > r.bottom + room) return false; e.typed(); return true; };
   valued(e, { ...o, place, pressed, at: (ev, from) => { const f = along(ev, from); return f === place(from.v) ? from.v : caught(f, ev); } }, (f, text, live) => { e.share = f; e.classList.toggle('home', rest != null && Math.abs(f - rest) < 0.025); e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
+  /** where a number of the song stands along it (ui/mod-live.js) */
+  e.shareOf = v => place(clamp(o.ofSong ? o.ofSong(v) : v, lo, hi));
   /** a share of its length, as a hand on a picture of it gives it (strip, below) */
   e.turn = (f, id, live = true) => e.put(value(clamp(f, 0, 1)), id, live); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
   e.typed = first => {
     if (o.disabled || e.querySelector('input')) return;
     const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }), was = first == null ? box.value : null; let over = false;
-    const end = keep => { if (over) return; over = true; const n = !keep || box.value === was ? NaN : o.parse ? o.parse(box.value) : root.S88Typed.read(o, box.value, e.dataset.now || ''); root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags)); o.done && o.done(); } };
+    const end = keep => { if (over) return; over = true; const n = !keep || box.value === was ? NaN : o.parse ? o.parse(box.value) : root.S88Typed.read(o, box.value, e.dataset.now || ''); root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags), false, o.fine && o.fine / 10); o.done && o.done(); } };
     for (const k of ['pointerdown', 'dblclick']) box.addEventListener(k, ev => ev.stopPropagation());
     box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { end(ev.key === 'Enter'); e.focus({ preventScroll: true }); } });
     box.addEventListener('blur', () => end(true)); e.append(box); root.S88Plain.typing = box; box.focus(); if (first == null) box.select(); else box.setSelectionRange(first.length, first.length);
   };
+  if (!e.back && !o.disabled) e.addEventListener('dblclick', () => e.typed());
   e.addEventListener('keydown', ev => { if (ev.target !== e || ev.metaKey || ev.ctrlKey || ev.altKey) return; const digit = /^[0-9.,-]$/.test(ev.key); if (digit || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); e.typed(digit ? ev.key : null); } });
   return e;
 }
@@ -146,6 +152,8 @@ function strip(o) {
   const shares = () => Object.fromEntries(Object.entries(o.parts).map(([k, p]) => [k, p.share]));
   const dots = o.handles.map(q => {
     const mine = [q.x && o.parts[q.x[0]], q.y && o.parts[q.y]].filter(Boolean), d = h('i', { role: 'slider', tabindex: 0, 'aria-label': q.label, title: q.label }); d.dataset.song = mine[0].dataset.song || mine[0].dataset.k || '';
+    // (up and down it is another setting: what is dropped on it asks which)
+    if (q.x && mine[1]) d.dataset.songY = mine[1].dataset.song || mine[1].dataset.k || '';
     // Restore focus to the handle after a redraw, not to its first slider.
     if (d.dataset.song) d.dataset.k = 'shape.' + d.dataset.song;
     // (its number is that of the first setting it moves, and its words are those of both)
@@ -187,6 +195,24 @@ function strip(o) {
     if (!due && !e.classList.contains('turning'))
       due = requestAnimationFrame(() => { due = 0; draw(); });
   };
+  /** WHAT MOVES IT, SEEN (ui/mod-live.js). NOW: the shares as they are at this moment, drawn as a second line with a second dot for each
+   *  handle that is moved. FAR: {key: [low, high]}, how far each can be taken, drawn as a line through the handle. No NOW: none of it */
+  let ghost = null;
+  e.ghost = (now, far) => {
+    if (!now) { if (ghost) for (const q of [ghost.line, ghost.far, ...ghost.dots.map(z => z[0])]) q.remove(); ghost = null; return; }
+    if (!ghost) {
+      const own = dots.filter(([, q]) => far[q.x?.[0]] || far[q.y]).map(([, q]) => [h('u', { class: 'now' }), q]);
+      ghost = { line: document.createElementNS(NS, 'path'), far: document.createElementNS(NS, 'path'), dots: own };
+      ghost.line.setAttribute('class', 'now'); ghost.far.setAttribute('class', 'far'); svg.append(ghost.far, ghost.line);
+      way.append(...own.map(z => z[0]));
+    }
+    const f = shares(), all = { ...f, ...now }, at = ([x, y]) => n(x * 100) + ' ' + n(100 - y * 100);
+    ghost.line.setAttribute('d', o.path(all).map((q, i) => (i ? 'L' : 'M') + at(q)).join(''));
+    for (const [d, q] of ghost.dots) { const [x, y] = q.at(all); d.style.left = n(x * 100) + '%'; d.style.bottom = n(y * 100) + '%'; }
+    const ways = ghost.dots.flatMap(([, q]) => [q.x?.[0], q.y].filter(k => far[k]).map(k => far[k].map(v => at(q.at({ ...f, [k]: v })))));
+    ghost.far.setAttribute('d', ways.map(([a, b]) => 'M' + a + 'L' + b).join(''));
+  };
+  e.parts = o.parts;
   /** so many whole lines high */
   e.redraw = draw; e.rise = n => { e.style.setProperty('--rise', n); e.classList.toggle('tall', n > 2); return e; };
   draw(); return e;

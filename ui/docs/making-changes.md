@@ -61,11 +61,13 @@ Some settings make more sense together. An envelope, a filter and an equaliser a
 To change a shape:
 
 1. Drag a point to the side or up and down.
-   On **Filter**, to the side is **Bright** and up and down is **Edge**.
+   On **Filter**, to the side is **Cutoff** and up and down is **Resonance**.
 2. Double-click a point to put its settings back.
 3. Press the name of the shape, such as **Envelope**.
    Its settings appear as controls of their own, with their numbers.
 4. Press the name again to put them away.
+
+A filter and an envelope say their kind beside their name. Press it for the others: see [Filters](filters.md) and [Envelopes](envelopes.md).
 
 Use the points to find a sound by ear, and the settings when you want an exact number. With the arrow keys, Shift moves a point five times as far.
 

@@ -224,7 +224,7 @@ const slotAt = (chs, b) => { const T = seqBeats(chs); if (!T || !chs.length) ret
   for (let i = 0, at = 0; i < chs.length; i++) { const l = Math.max(0.25, +(chs[i].beats || 4)); if (x < l) return { i, end: lap + at + l }; x -= l; at += l; }
   return { i: chs.length - 1, end: lap + T }; };
 // the loop's clock: beats since it started at the song's tempo (a tempo change starts a new stretch at the beat reached)
-const loopBeats = () => { const bpm = Math.max(20, (M.song && M.song.bpm) || 120), t = nowMs();
+const loopBeats = () => { const bpm = (M.song && M.song.bpm) || 120, t = nowMs();
   if (bpm !== LOOP.bpm) { LOOP.b0 += (t - LOOP.t0) * LOOP.bpm / 60000; LOOP.t0 = t; LOOP.bpm = bpm; }
   return LOOP.b0 + (t - LOOP.t0) * bpm / 60000; };
 // the keys: three partials, a quick strike that settles and fades, a short release when the chord changes
@@ -236,7 +236,7 @@ const keysSound = (/** @type {number} */ id) => {
     if (id !== LOOP.gen || !LOOP.on) return null;
     const s = /** @type {Song} */ (M.song), pr = loopProg();
     if (!pr || !pr.chords.length) { A.chordLoop.stop(); return null; }
-    const chs = pr.chords, per = Math.max(20, s.bpm || 120) / 60 / LOOP_RATE, L2 = new Float32Array(size);
+    const chs = pr.chords, per = (s.bpm || 120) / 60 / LOOP_RATE, L2 = new Float32Array(size);
     for (let k = 0; k < size; k++, beat += per) {
       if (beat >= end) { // the next chord: what sounds now lets go, but a pedal held on
         const at = slotAt(chs, beat), v = H.voiced(chs, s)[at.i]; end = at.end;
@@ -261,7 +261,7 @@ const keysSound = (/** @type {number} */ id) => {
 A.chordLoop = {
   start(p) {
     if (!M.song || !PS(M.song)[p] || !PS(M.song)[p].chords.length) return false;
-    LOOP.gen++; Object.assign(LOOP, { on: true, p, id: PS(M.song)[p].id, t0: nowMs(), b0: 0, bpm: Math.max(20, M.song.bpm || 120) });
+    LOOP.gen++; Object.assign(LOOP, { on: true, p, id: PS(M.song)[p].id, t0: nowMs(), b0: 0, bpm: M.bpmIn(M.song.bpm) });
     LOOP.audio = !!(L.streamTest && L.streamTest(keysSound(LOOP.gen), LOOP_RATE));
     return true;
   },
@@ -384,7 +384,7 @@ C.defs('global', [
   { id: 'chord.inv', get: (c, a) => ((PS(c.s)[a.p].chords[a.i] || {}).inv || 0) | 0, opts: () => ['ROOT POS', '1ST INV', '2ND INV', '3RD INV'], args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'INVERSION', noIcon: 'a choice', requires: ['chords.chord'], tip: 'Which tone is lowest: root position, first, second, third inversion', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 4) }) : null; }, run: (c, a) => setChord(c, a, { inv: clamp(a.value | 0, 0, 3), voicing: '' }) }, // (notes dragged on VOICES would hide it)
   // one step through the inversions there are, in the order of the lowest note as it sounds here (S88ChordWhy), and no further
   // than the last. A slash bass and notes of its own give way: they would hide it
-  { id: 'chord.invert', args: { d: 'int', i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: (c, a) => a.d < 0 ? 'TURN IT DOWN' : 'TURN IT UP', icon: 'chord', requires: ['chords.chord'], when: (c, a) => okChord(c, a) && !!nextTurn(c.s, a),
+  { id: 'chord.invert', args: { d: 'int', i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: (c, a) => a.d < 0 ? 'INVERT DOWN' : 'INVERT UP', icon: 'chord', requires: ['chords.chord'], when: (c, a) => okChord(c, a) && !!nextTurn(c.s, a),
     whyNot: 'There is no inversion further that way', tip: (c, a) => { const v = okChord(c, a) ? nextTurn(c.s, a) : null; return v ? 'Turn it to ' + v.name : 'Turn the chord so that another of its notes is the lowest'; },
     gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { d: r() < 0.5 ? -1 : 1 }) : null; },
     run: (c, a) => { const v = nextTurn(c.s, a); return v ? setChord(c, a, { inv: v.inv, voicing: '', bass: '' }) : []; } },
@@ -414,7 +414,7 @@ C.defs('global', [
       if (was.pedal) ch.pedal = O.clone(was.pedal); if (was.addBass) ch.addBass = 1; return putChord(c, a, ch); } },
   // ---- the harmony cube (docs/CUBE.md part two, step 3): walk the lattice from a chord, a sequence from a path, the
   // song's frame moved (a key change). The sequences stay the truth: the cube is a way to see and edit them.
-  { id: 'prog.smooth', args: { p: 'int' }, writes: ['progs', 'prog'], label: 'SMOOTH VOICES', icon: 'chord', when: (c, a) => progHas(c, a), whyNot: progWhy, tip: 'Turn the chords so that the bass moves as little as it can', gen: progArgs,
+  { id: 'prog.smooth', args: { p: 'int' }, writes: ['progs', 'prog'], label: 'SMOOTH BASS', icon: 'chord', when: (c, a) => progHas(c, a), whyNot: progWhy, tip: 'Choose inversions that help the bass move in smaller steps', gen: progArgs,
     run: (c, a) => { const was = PS(c.s)[a.p].chords, now = window.S88ChordWhy.smooth(was, c.s); return now.some((x, i) => x !== was[i]) ? setProg(c, a.p, now) : []; } },
   { id: 'chord.walk', args: { i: 'int', move: 'str', p: 'int' }, label: (c, a) => WALKS[a.move] || 'WALK THE LATTICE', icon: 'chord', when: (c, a) => okChord(c, a) && H.MOVES.includes(a.move) && PS(c.s)[a.p].chords.length < 512,
     whyNot: (c, a) => okChord(c, a) && !H.MOVES.includes(a.move) ? 'A move is P, L, R, UP or DOWN' : '',
@@ -440,7 +440,7 @@ C.defs('global', [
     whyNot: (c, a) => PS(c.s)[a.p] ? 'Move the point first: the triads it passed are the chords' : 'No such sequence',
     tip: 'The triads the point passed, each held as long as the point stayed',
     gen: (c, r) => ({ p: rnd(r, PS(c.s).length), places: Array.from({ length: 2 + rnd(r, 5) }, (_, i) => ({ x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: i * 500 })) }),
-    run: (c, a) => { const beatMs = 60000 / Math.max(20, c.s.bpm || 120), pl = /** @type {{ x: number, y: number, z: number, t: number }[]} */ (a.places);
+    run: (c, a) => { const beatMs = 60000 / (c.s.bpm || 120), pl = /** @type {{ x: number, y: number, z: number, t: number }[]} */ (a.places);
       /** @type {{ at: number[], t: number }[]} */ const runs = [];
       for (const q of pl) { const at = H.pointPlace([+q.x || 0, +q.y || 0, +q.z || 0]), last = runs[runs.length - 1]; if (!last || last.at.join() !== at.join()) runs.push({ at, t: +q.t || 0 }); }
       /** @type {HarmonyPlace[]} */ const path = runs.slice(0, 64).map((e, i, l) => ({ at: e.at, beats: i < l.length - 1 ? clamp(Math.round((l[i + 1].t - e.t) / beatMs), 1, 16) : 4 }));
@@ -449,7 +449,7 @@ C.defs('global', [
     whyNot: (c, a) => !PS(c.s)[a.p] || !PS(c.s)[a.p].chords.length ? 'A sequence with chords' : 'The library holds ' + M.LIB_PATHS + ' paths',
     tip: 'The sequence as a path in the library, each chord a place, for any cube',
     gen: progArgs,
-    run: (c, a) => { const pr = PS(c.s)[a.p], all = c.s.paths || [], beatMs = 60000 / Math.max(20, c.s.bpm || 120), path = H.pathOf(pr.chords, c.s);
+    run: (c, a) => { const pr = PS(c.s)[a.p], all = c.s.paths || [], beatMs = 60000 / (c.s.bpm || 120), path = H.pathOf(pr.chords, c.s);
       const places = path.slice(0, M.PATH_MAX).map((e, i, l) => { const q = H.placePoint(e.at); return M.place({ x: Math.min(127, q[0]), y: q[1], z: q[2], time: Math.round((i ? l[i - 1].beats : l[l.length - 1].beats) * beatMs), smooth: 0 }); });
       let name = String(pr.name || 'CHORDS').toUpperCase().slice(0, 12), k = 1; while (all.some(q => q.name === name)) name = String(pr.name || 'CHORDS').toUpperCase().slice(0, 12) + ' ' + ++k;
       Host.say(name + ' is in the library: drag it onto a cube'); return [O.set(['paths'], all.concat([M.libPath({ name, col: all.length % 8, places, loop: 0 })]))]; } },
@@ -457,7 +457,7 @@ C.defs('global', [
     whyNot: (c, a) => PS(c.s)[a.p] ? 'No such path in the library' : 'No such sequence',
     tip: (c, a) => 'The chords from ' + (((c.s.paths || [])[a.i] || {}).name || 'a path') + ': each place the nearest triad, its time the beats',
     gen: (c, r) => (c.s.paths || []).length ? { p: rnd(r, PS(c.s).length), i: rnd(r, (c.s.paths || []).length) } : null,
-    run: (c, a) => { const pl = /** @type {LibPath} */ ((c.s.paths || [])[a.i]).places || [], beatMs = 60000 / Math.max(20, c.s.bpm || 120);
+    run: (c, a) => { const pl = /** @type {LibPath} */ ((c.s.paths || [])[a.i]).places || [], beatMs = 60000 / (c.s.bpm || 120);
       /** @type {HarmonyPlace[]} */ const path = [];
       pl.forEach((q, i) => { const at = H.pointPlace([q.x, q.y, q.z]), nx = pl[i + 1] || (pl.length > 1 ? pl[0] : null), beats = clamp(Math.round((nx ? +(nx.time || 0) : 4 * beatMs) / beatMs), 1, 16);
         const prev = path[path.length - 1]; if (prev && prev.at.join() === at.join()) prev.beats = Math.min(64, prev.beats + beats); else path.push({ at, beats }); });
