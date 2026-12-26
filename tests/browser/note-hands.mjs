@@ -76,7 +76,7 @@ try {
     if (phone) {
       // one finger along the empty grid goes along; the bin and the dots
       await put(N([2, 64, 2]), 'roll.draw'); await drag(...await two([9, 65], [4, 65])); assert.equal((await has()).length, 1, 'a finger that moves writes nothing');
-      assert(!await e.k('ne:bin').count()); await press(await at(3, 64)); await e.tap('ne:bin'); assert.deepEqual(await has(), [], 'the bin takes it out');
+      assert(!await e.k('ne:bin').count()); await press(await at(3, 64)); { const q = await e.k('ne:bin').boundingBox(), n = await at(3, 64); assert(Math.abs(q.y + q.height / 2 - n[1]) < 90, 'the bin is beside its note: ' + [q.y, n[1]]); } await e.tap('ne:bin'); assert.deepEqual(await has(), [], 'the bin takes it out');
       await put(N([2, 64, 4]), 'roll.draw'); await press(await at(3, 64)); await e.tap('ne:dots'); await e.tap('nm:repeat'); await e.tap('nm:every:1/16'); assert.deepEqual(await has(), [2, 3, 4, 5].map(s => [s, 64, 1]), 'and the dots have the menu');
       await put(N([2, 64, 4]), 'roll.draw'); const q = await at(3, 64); await e.touch('touchStart', [q]); await rest(700); await e.touch('touchEnd', []); await rest(); assert(await e.p.locator('.nempop').isVisible(), 'and so has a long press'); assert.deepEqual(await has(), [[2, 64, 4]]);
       const m = await e.p.locator('.nempop').boundingBox(); assert(m.x >= 0 && m.x + m.width <= 390 && m.y >= 0 && m.y + m.height <= 844, 'the menu is in the window: ' + JSON.stringify(m));

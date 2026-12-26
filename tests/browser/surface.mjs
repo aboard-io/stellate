@@ -160,6 +160,8 @@ try {
   const w = await page(1280, 800, '#t2.p3');
   const roll = () => w.locator('.draw .roll.ne').boundingBox(), count = () => w.evaluate(() =>
     window.S88.song.tracks[2].patterns.reduce((n, x) => n + x.notes.length, 0));
+  await w.locator('.draw .roll.ne').waitFor();
+  await w.waitForTimeout(800); // (the page is made again once as it opens)
   const plain = (await roll()).height > 0 && await count();
   await w.evaluate(() => { document.documentElement.style.fontSize = '32px'; dispatchEvent(new Event('resize')); });
   await w.waitForTimeout(900);

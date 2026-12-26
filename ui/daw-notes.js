@@ -295,7 +295,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     const l = sel().map(i => pat().notes[i]).filter(q => q && rowOf(q.n) >= 0);
     pin.hidden = !l.length || !!off || !!step?.on || !!hands?.busy;
     if (pin.hidden) return;
-    const wd = 96, ht = 48, room = roll.clientHeight - TOP - FOOT, a = Math.min(...l.map(q => x(at(q)))), b = Math.max(...l.map(q => x(at(q) + wide(q)))), t0 = Math.min(...l.map(y)), t1 = Math.max(...l.map(y)) + RH;
+    const wd = 96, ht = 48, room = roll.clientHeight - TOP - FOOT, a = Math.min(...l.map(q => x(at(q)))), b = Math.max(...l.map(q => x(at(q) + wide(q)))), rowsOf = l.map(q => y(q.n)), t0 = Math.min(...rowsOf), t1 = Math.max(...rowsOf) + RH;
     // (over it, or under it where there is no room; and always in what is seen)
     const up = t0 - ht - 9, top = up >= roll.scrollTop ? up : Math.min(t1 + 9, roll.scrollTop + room - ht - 3), left = clamp((a + b) / 2 - wd / 2, roll.scrollLeft + 3, roll.scrollLeft + roll.clientWidth - KW - wd - 3);
     pin.style.transform = `translate(${KW + Math.round(left)}px, ${TOP + Math.round(Math.max(roll.scrollTop, top))}px)`;
