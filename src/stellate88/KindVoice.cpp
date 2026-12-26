@@ -243,7 +243,7 @@ static void bowedBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     if (upper && time < .12f && fresh > 0) c.tilt += k * fresh * (1 - time / .12f) * (1 + 2 * touch::Dice(s.dice ^ 0x1f7u).throw_()); // (the bite: more or less of the top)
     c.tilt += 2.5f * c.sings; // (the tune is played nearer the bridge)
     // (what a bow that turns, and a hand that rocks, take from each or give it, dB: with it a hundred strokes are as loud as the bare string's)
-    static constexpr float GIVES[4] = { .12f, .65f, -.55f, .95f };
+    static constexpr float GIVES[4] = { -.08f, .65f, -.55f, .95f };
     c.air = dB(k * .6f * h.push);
     c.loud = dB((one ? k * GIVES[which] : 0.f) + (c.scored > 0 ? .5f * c.lean + c.scored * (one ? bow::even(which, c.note) : 0.f) : 0.f)
         + (upper ? k * fresh * (touch::comes(s, time, 9, c.brisk) + .6f * (c.vel - .6f)) : 0.f));

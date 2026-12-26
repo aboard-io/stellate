@@ -95,6 +95,27 @@ Each preset was levelled on one note. The violin's, G4, is 6 dB louder than its 
 
 The violin above C#6 is still about 5 dB under its median. It has not been compared with the recordings.
 
+## One violin, not two
+
+A line on the violin sounded like two instruments: some notes thin and scratched, the next a round hoot. A listener marked every key three times, and marked the same keys the same way each time. Bb4 was the worst hoot, and G3 to A3 and D6 the worst scrapes.
+
+The mark follows two numbers: how much of a note is its first partial, and how much of it lies over 2 kHz. Two things moved those from key to key.
+
+- **The balance.** The violin's fixed bands had 7 to 9 dB too little from 2 to 3 kHz against two sets of recordings, and too much from 800 to 1000 Hz. A note low in partials had nothing there to hold it together. The bands were fitted again.
+- **The wood.** Its modes stand at chance places. One took 12 dB from the first partial of A4 and gave 2 dB to that of Bb4, the next key. `wood.py keys` moves the modes' heights by the least that brings every key's mark to a smooth line, and holds the third octaves of a long line where they were. The table in use was made this way from notes a player bowed, so a new run comes near it and not to it.
+- **The hand.** `bow::even` was measured again on the new wood and has half as much to do.
+
+It was not the bow's noise. With that taken out the violin was preferred less.
+
+| Violin | Before | Now |
+| --- | --- | --- |
+| Loudness from one key to the next, to the ear, dB | 3.0 | 1.4 |
+| The same with a score's even hand, dB | 1.5 | 0.3 |
+| Heard blind, in both orders: 16 solo passages | 3 of 32 | 29 of 32 |
+| The violin section, 8 passages | 2 of 16 | 14 of 16 |
+
+What it costs: a note played hard is more nasal than it was, and soft answers stand out less. The slow strings, the ensemble and the quartet are about 1.5 dB softer as presets, the solo violin 1.8 dB louder.
+
 ## The open strings let go
 
 The owner heard a slight ringing, like feedback, in the clips of the evened strings. It was the open strings on the bridge. They rang for 5 to 7 seconds, a guess, and a note that lands on one filled it: after a G the violin's open G string went on 1 dB under the next note. The ring is now a fifth of that on the violin and viola and a quarter on the cello and double bass, and 6 dB lower (`wood.py opens`).

@@ -67,8 +67,8 @@ inline float restless(uint32_t seed, double at) {
 // four fifths of what each is over or under its neighbours to the ear (A-weighted, as a score is played), from each lowest string up.
 inline float even(int model, int note) {
     static constexpr float VIOLIN[] = {
-        -0.4f, 0, 1.2f, -1.9f, -1, -2.6f, -3.1f, 3, 0.1f, 0.6f, 0, -1.4f, -3.8f, -2.1f, 1, -4.9f, -4.4f, -4.2f, -3.3f, 1.7f,
-        0.5f, 1.9f, 0, 1.6f, -4.4f, -3.4f, 1.1f, -2.1f, -2.1f, -0.6f, -2.8f, 1.3f, 3.6f, 3.9f, 4.4f, 2.4f, -1.3f, 0.5f, 2 },
+        0.4f, 0, 0.6f, 0.6f, 0.1f, -0.2f, -0.2f, -0.1f, -0.2f, -0.4f, 1.6f, 0.9f, -0.2f, -1, 0.8f, -1, -1.5f, -0.4f, -0.6f, -0.3f,
+        0.1f, 0.7f, 0.3f, 1.9f, -0.5f, -2.1f, 0.3f, 0.7f, 0.4f, 0, -1.2f, -1.2f, -0.9f, 0.9f, -1.1f, 3.4f, 1.3f, -1.6f, 0.7f },
     VIOLA[] = {
         0, 0.6f, 1.6f, -0.3f, 1.4f, 1, -2.4f, -0.2f, -0.5f, -0.3f, 0.4f, 0.4f, -1.1f, 0.2f, 2.5f, -1, 0.7f, 0.4f, -2.6f,
         -0.6f, -0.4f, -1.5f, -0.3f, 1.7f, 0.9f, 1.9f, 2.7f, -3.1f, -0.8f, -1.6f, -1.4f, -2.4f, 2.4f, 1.3f, 0.5f, 1, 0.6f },
@@ -78,7 +78,7 @@ inline float even(int model, int note) {
         -0.1f, 0.9f, 0 };
     const auto at = [note](const float* t, int low, int n) { return note < low || note >= low + n ? 0.f : t[note - low]; };
     // (and those under the tune are heard: a violin was 8 to 12 dB over each of the others in a quartet)
-    return model == 0 ? at(VIOLIN, 55, 39) - 1 : model == 1 ? at(VIOLA, 48, 37) + 2.5f : model == 2 ? at(CELLO, 36, 41) + 2 : 0.f;
+    return model == 0 ? at(VIOLIN, 55, 39) - 3.5f : model == 1 ? at(VIOLA, 48, 37) + 2.5f : model == 2 ? at(CELLO, 36, 41) + 2 : 0.f;
 }
 
 // The finger rocks on a held note. Measured on 243 single notes of a violin, a viola and a cello (tools/model_lab/alive.py): it is there
