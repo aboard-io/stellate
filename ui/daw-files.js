@@ -12,8 +12,8 @@ const msg = window.S88L10n.t;
 const musicLabels = window.S88MusicLabels;
 const keymaps = {
   stellate: () => msg('song-menu-keymap-stellate'),
-  logic: () => msg('song-menu-keymap-logic'),
-  ableton: () => msg('song-menu-keymap-ableton'),
+  pencil: () => msg('song-menu-keymap-pencil'),
+  classic: () => msg('song-menu-keymap-classic'),
 };
 const language = window.S88L10n;
 const M = window.S88, L = window.S88L, O = window.S88Ops;
@@ -148,6 +148,7 @@ const items = (g, el) => {
   ], { label: msg('song-menu-settings') });
   // (what the bar of a phone has no room for)
   const playing = small ? [
+    ...A.capture.fresh() ? [{ label: msg('keep-playing') + '…', go: () => window.S88Performance.keep(g, el) }] : [],
     { label: msg('app-tempo') + '…', note: msg('app-bpm', { n: Math.round(M.song.bpm) }), go: () => g.tempoMenu(el) },
     { label: msg('meter-title') + '…', note: (M.song.meter?.num || 4) + '/' + (M.song.meter?.den || 4), go: () => g.meterMenu(el) },
     { label: msg('app-key-and-scale') + '…', go: () => g.keyMenu(el) },
@@ -172,7 +173,6 @@ const items = (g, el) => {
     '-',
     ...[['chords', msg('tabs-chords')], ['moves', msg('tabs-perform')], ['video', msg('tabs-video')]].map(([tab, label]) => ({ omitOnMap: true, label, go: () => { A.nav.open('song'); A.nav.open(tab); } })),
     '-',
-    { label: msg('song-menu-learn-compose'), go: () => window.S88Start.show() },
     { label: msg('song-menu-settings'), go: settings },
   ];
 };

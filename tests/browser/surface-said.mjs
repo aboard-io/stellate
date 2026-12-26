@@ -20,7 +20,7 @@ try {
     assert.match(await p.locator('h1').textContent(), /River/);
 
     // A track says where it plays, also on a phone.
-    const said = await p.locator('.surface .head .name').evaluateAll(l => l.map(e => e.getAttribute('aria-label')));
+    const said = await p.locator('.surface .head[data-t] .name').evaluateAll(l => l.map(e => e.getAttribute('aria-label')));
     const plays = await p.evaluate(() => window.S88.song.tracks.length);
     assert.equal(said.length, plays);
     for (const text of said) assert.match(text, /, track \d+\. Plays /);

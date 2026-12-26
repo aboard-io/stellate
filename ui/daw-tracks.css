@@ -34,7 +34,9 @@
 @media (max-width: 960px) { .bar:not(.small) .clock { display: none } }
 #daw .bar.small { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px; padding: 0 4px }
 .pl .bar.small .pl-q, .pl .bar.small .song { width: 44px; min-height: 44px; padding: 0 !important; justify-content: center }
-.pl .bar.small .pl-seg button { min-height: 38px; padding: 0 8px; font-size: 13px }
+.pl .bar.small .pl-q, .pl .bar.small .song { flex: none }
+.bar.small .pl-seg { flex: none; padding: 0 }
+.pl .bar.small .pl-seg button { min-height: 44px; min-width: 44px; padding: 0 6px; font-size: 13px }
 .bar.small > div { gap: 0 }
 .bar.small > div:nth-child(2) { justify-content: center }
 .bar.small .lcd { flex: 0 1 60px; min-width: 0; height: 44px; margin: 0 }
@@ -66,6 +68,7 @@
 }
 /* (the dock is made higher by the top of its head, which lies over what it makes higher) */
 #daw .za-grip.tall { height: 12px; margin-top: calc(-6px - 44px * var(--grown, 1)) }
+.dockhead .dktabs { zoom: var(--grown, 1) }
 #daw .za-grip.wide { width: 12px; margin-left: -6px }
 
 /* ---- the song: heads at the left, bars along the top */

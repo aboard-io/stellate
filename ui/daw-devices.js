@@ -128,15 +128,22 @@ function drag(box, at) {
 function draw(box) {
   const c = U.bus ? INK : color(U.t), body = h('div', { class: 'body dv', 'data-scroll': 'dev' + (U.bus || U.t), style: { '--c': c, '--tint': g.tint(c) } }), list = cards();
   box.replaceChildren(body);
+  // (a control that is asked for: its card has all of its controls out)
+  if (U.seek) for (const q of list.filter(Boolean)) if ((q.sections || []).some(s => (s.list || []).some(e => e?.dataset?.k === U.seek))) U.open.add(q.id);
   g.D.lay(body, list);
   // (which card is which effect, for the hand and for what goes to one)
   const at = U.bus ? { g: Number(U.bus.replace(/\D/g, '')) } : { t: U.t }, shown = list.filter(Boolean);
   shown.forEach((q, i) => { if (q.moves) body.children[i].dataset.slot = q.moves.list[q.moves.i].slot; if (q.id) body.children[i].dataset.card ||= q.id; });
   drag(body, at);
   if (!U.seek) return;
-  const e = body.querySelector(`[data-card="${CSS.escape(U.seek)}"]`);
+  const name = CSS.escape(U.seek), e = body.querySelector(`[data-card="${name}"]`) || body.querySelector(`[data-k="${name}"]`)?.closest('[data-card]');
   U.seek = '';
-  requestAnimationFrame(() => e?.isConnected && (body.scrollLeft = Math.max(0, e.offsetLeft - body.offsetLeft - 60)));
+  requestAnimationFrame(() => {
+    if (!e?.isConnected) return;
+    const r = e.getBoundingClientRect(), b = body.getBoundingClientRect();
+    if (r.right > b.right || r.left < b.left) body.scrollLeft += r.left - b.left - 60;
+    if (r.bottom > b.bottom || r.top < b.top) body.scrollTop += r.top - b.top - 12;
+  });
 }
 return { draw };
 };

@@ -237,8 +237,8 @@ body { background: #f4f3ee }
   .start-switch {margin-top:10px}
 }
 
-/* the narrowest phones: the song's bar keeps to its two rows */
-@media (max-width: 370px) { #daw .bar { padding-inline: 8px } #daw .bar > div { gap: 3px; flex-wrap: nowrap; min-width: 0 } #daw .bar .pl-seg button { padding: 0 6px } #daw .bar .pl-b { padding: 0 7px !important } #daw .bar [data-k=putstudio] { max-width: 100px; overflow: hidden; text-overflow: ellipsis } }
+/* the narrowest phones: the bar that plays is on the ruler */
+@media (max-width: 345px) { #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
 
 /* Keep Stop available beside the one-press return to the song. */
 #daw .bar .hearing { min-height: 44px; background: var(--pl-ink); color: var(--pl-up); font-weight: 800 !important }

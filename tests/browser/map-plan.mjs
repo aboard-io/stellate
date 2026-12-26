@@ -79,11 +79,11 @@ try {
 
   // ---- from a thing in Song to that thing on the Map
   await p.evaluate(() => { S88C.exec('go.shell', { name: 'classic' }); S88C.exec('go.place', { id: 't4.sound' }); });
-  await until(p, () => S88Surface.app.state.front === 't4.sound');
+  await until(p, () => S88Surface.app.state.open.some(q => q.id === 't4.sound'));
   await p.evaluate(() => { S88C.exec('go.shell', { name: 'map' }); });
   await until(p, () => /map/.test(S88Surface.app.shell.effective) && S88Surface.app.state.chosen === 't4.sound');
   await p.evaluate(() => { S88C.exec('go.shell', { name: 'classic' }); });
-  await until(p, () => S88Surface.page.g.U.tab === 'sound' && S88Surface.page.g.U.t === 4 && S88Surface.app.state.front === 't4.sound');
+  await until(p, () => S88Surface.page.g.U.tab === 'sound' && S88Surface.page.g.U.t === 4 && S88Surface.app.state.open.some(q => q.id === 't4.sound'));
 
   // ---- an empty song is short, says what to do first, and that is done in the library
   await p.evaluate(() => { const { g } = S88Surface.page; g.openSong(g.blankSong()); S88C.exec('go.shell', { name: 'map' }); });

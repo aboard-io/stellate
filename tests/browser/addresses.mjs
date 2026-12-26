@@ -119,13 +119,13 @@ await test('cards', async () => {
   const p = await open('mix');
   await still(p);
   assert.equal(await hash(p), '#mix');
-  await p.evaluate(() => { document.querySelector('.draw .body').scrollLeft = 1500; });
+  await p.evaluate(() => { document.querySelector('.draw .mxall').scrollLeft = 1500; });
   const said = await becomes(p, /^#mix@\w+$/, 'the card in view'), q = await open(said, 390, 844);
   await still(q);
-  const left = await q.evaluate(id => document.querySelector(`[data-card="${id}"]`).getBoundingClientRect().top - document.querySelector('.draw .body').getBoundingClientRect().top, said.split('@')[1]);
+  const left = await q.evaluate(id => document.querySelector(`[data-card="${id}"]`).getBoundingClientRect().top - document.querySelector('.draw .mxall').getBoundingClientRect().top, said.split('@')[1]);
   assert.ok(left > -60 && left < 300, 'the card is in view on a phone: ' + left);
-  await go(q, 'mix@song+');
-  await q.locator('[data-card=song] [data-k="mix.limiter"]').first().waitFor();
+  await go(q, 'master.limit');
+  await q.locator('[data-card] [data-k="mix.limiter"]').first().waitFor();
   await p.close();
   await q.close();
 });
@@ -218,8 +218,8 @@ await test('a link that is followed is never undone', async () => {
   await p.evaluate(() => addEventListener('popstate', () => window.often.forEach(f => f())));
   for (const to of ['t2.notes', 't3.notes', 't1.notes']) {
     // (a hand has gone somewhere, so the address is the page's to write)
-    await p.getByRole('tab', { name: 'Effects' }).click();
-    await p.waitForFunction(() => /effects/.test(location.hash));
+    await p.getByRole('tab', { name: 'Mixer' }).click();
+    await p.waitForFunction(() => /mix/.test(location.hash));
     await still(p);
     await p.evaluate(to => { location.hash = '#' + to; }, to);
     await p.waitForFunction(id => S88Surface.app.state.open.some(q => q.id === id), to, { timeout: 5000 })

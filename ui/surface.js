@@ -295,6 +295,7 @@ function roomBody(box, thing) {
       document.body.classList.toggle('roomed', !!room);
       bar();
       g.paint();
+      requestAnimationFrame(besides);
     },
   };
 }
@@ -625,7 +626,7 @@ function show(to) {
   const { U } = g;
   offMap();
   leave();
-  if (busOf(to.place)) return g.TR.openBus(to.place);
+  if (busOf(to.place)) { U.seek = to.control || ''; return g.TR.openBus(to.place); }
   U.bus = null;
   if (to.t != null) A.U.track = U.t = Math.min(to.t, S().tracks.length - 1);
   if (to.k != null) U.k = Math.max(0, Math.min(to.k, S().sections.length - 1));
@@ -1043,6 +1044,7 @@ async function start() {
   await app.ready;
   putSizes();
   besides();
+  narrow = /phone/.test(app.shell.effective);
   still = false;
   S88Surface.ready = ready = true;
   address();
@@ -1099,9 +1101,14 @@ addEventListener('resize', () => {
   sized();
   app.update({ use: [plugin(true)], type: type() });
 });
-let reshaping = 0;
+let reshaping = 0, narrow = null;
 /** the map is made for the shape of the window. (A keyboard that comes up on a phone is no other shape) */
 function reshape() {
+  // (the browser that stood beside the song does not lie over it when the window is made narrow, and comes back with the room for it)
+  const was = narrow;
+  narrow = /phone/.test(app.shell.effective);
+  if (narrow && was === false && !finder.shut) finder.close();
+  if (!narrow && was) besides();
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || !drawn.turned()) return;
   data = W.S88LibraryMap.over(JSON.parse(shape), g, pictures);
   app.update({ data });

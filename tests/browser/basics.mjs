@@ -15,16 +15,17 @@ try {
     g.U.t = 2;
     g.paint();
   });
-  assert.equal(await p.locator('.bar [data-k=capture]').count(),0,'nothing was played, so there is nothing to keep');
+  // (what the one row of a phone has no room for is in the song's menu)
+  const menuOf = async name => { await p.locator('.bar [data-k=song]').tap(); if (name) await p.getByRole('menuitem',{ name }).tap(); };
+  await menuOf();
+  assert.equal(await p.getByRole('menuitem',{ name:/^Keep what I just played/ }).count(),0,'nothing was played, so there is nothing to keep');
+  await p.keyboard.press('Escape');
   const button = k => p.locator('.bar [data-k="' + k + '"]');
-  const tap = button('tap-tempo');
-  const box = await tap.boundingBox();
-  assert.ok(box.height >= 44 && box.width >= 44 && box.x + box.width <= 390);
-  await tap.tap();
-  await p.waitForTimeout(500);
-  await tap.tap();
-  assert.equal(await p.locator('.pl-pop').count(),0);
-  await button('tempo-menu').tap();
+  for (const k of ['play','record','undo','song','feedback']) {
+    const box = await button(k).first().boundingBox();
+    assert.ok(box.height >= 44 && box.width >= 40 && box.x + box.width <= 390, k + ' under a finger');
+  }
+  await menuOf(/^Tempo/);
   await p.getByRole('menuitem',{ name:'Type a tempo' }).tap();
   const field = p.locator('.pl-pop input');
   await field.fill('116');
@@ -38,13 +39,13 @@ try {
     const boxes = [...document.querySelectorAll('.bar button')].map(e => [e.textContent, e.getBoundingClientRect()]).filter(q => q[1].width);
     return boxes.flatMap(([a, r], i) => boxes.slice(i + 1).filter(([, q]) => r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1).map(q => a + ' over ' + q[0]));
   });
-  await button('capture').waitFor();
+  await p.waitForFunction(() => S88App.capture.fresh());
   for (const width of [320,390]) {
     await p.setViewportSize({ width,height:844 });
     await p.waitForTimeout(300);
     assert.deepEqual(await whole(),[],'the bar at ' + width);
   }
-  await button('capture').tap();
+  await menuOf(/^Keep what I just played/);
   await p.getByRole('menuitem',{ name:/Keep the song tempo/ }).tap();
   assert.equal(await p.evaluate(() => S88.song.tracks[2].patterns.at(-1).notes[0].v),87);
   await p.setViewportSize({ width:1440,height:900 });

@@ -60,7 +60,7 @@ function level({ id, name, path, value, def, c, at }) {
 /** every strip is made here. o: what is in each of its places, or nothing where it has none */
 function strip(o, show) {
   const own = e => !e.target.closest('button, .pl-sl, .pl-fd'), blank = (n, cls = '') => h('div', { class: 'mxr ' + cls, style: { height: n + 'px' } });
-  return h('div', { class: 'mxst' + (o.on ? ' on' : '') + (o.off ? ' off' : ''), role: 'group', 'aria-label': o.name, 'data-strip': o.id, style: { '--c': o.c, '--tint': tint(o.c) },
+  return h('div', { class: 'mxst' + (o.on ? ' on' : '') + (o.off ? ' off' : ''), role: 'group', 'aria-label': o.name, 'data-strip': o.id, 'data-card': o.id, style: { '--c': o.c, '--tint': tint(o.c) },
     onclick: e => { if (own(e)) o.choose(); }, ondblclick: e => { if (own(e)) o.open(); }, oncontextmenu: e => { if (!o.more || e.defaultPrevented) return; e.preventDefault(); o.more(e.currentTarget.querySelector('.foot')); } },
   o.out || blank(row + 2, 'out'), show.ins && (o.ins || blank(places * row)), show.snd && (o.snd || blank(shared().length * row)),
   o.pan || blank(row + 2), h('div', { class: 'keys' }, o.keys || ''), ...level(o),

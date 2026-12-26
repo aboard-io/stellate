@@ -2181,8 +2181,8 @@ song-menu-export = Export…
 song-menu-export-note = sound, notes, video
 song-menu-keep-copy = Keep a copy
 song-menu-keep-copy-note = in this browser
-song-menu-keymap-ableton = Ableton
-song-menu-keymap-logic = Logic
+song-menu-keymap-classic = Classic
+song-menu-keymap-pencil = Pencil
 song-menu-keymap-stellate = { -short-brand }
 song-menu-language = Language…
 # The heading of the menu. song-menu-language, with three dots, opens it.

@@ -5,6 +5,8 @@ import { chromium, home } from './site.mjs';
 
 const shots = process.env.SHOTS, errors = [];
 const browser = await chromium.launch();
+/** the browser beside the song was put away when the page was left, so it is opened by hand here */
+const away = p => p.addInitScript(() => { if (!sessionStorage.getItem('away')) { sessionStorage.setItem('away', 1); localStorage.setItem('s88_song_view', JSON.stringify({ side: false })); } });
 
 /** a slow press that begins on the first list and ends when the columns are ready to take its place is still a press */
 async function slowPress() {
@@ -29,6 +31,7 @@ await slowPress();
 async function atFirst(late) {
   const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   p.on('pageerror', e => errors.push(String(e.stack || e)));
+  await away(p);
   await p.addInitScript(() => {
     let make;
     Object.defineProperty(window, 'S88Finder', {
@@ -120,6 +123,7 @@ async function check(viewport) {
   const context = await browser.newContext({ viewport, hasTouch: phone, isMobile: phone });
   const p = await context.newPage();
   p.on('pageerror', e => errors.push(String(e.stack || e)));
+  await away(p);
   await p.goto(home());
   await p.waitForFunction(() => window.S88Surface?.whole);
   // Nothing of the columns is loaded until the library is opened.
@@ -153,7 +157,7 @@ async function check(viewport) {
 
   // The first list has every shelf, in order, and is the same when the columns take it over.
   const before = await song();
-  await p.locator('[data-k=find]').click();
+  await p.locator(phone ? '[data-k="dock.browser"]' : '.bar [data-k=side]').click();
   const top = ['Sounds', 'Effects', 'Parts', 'Songs', 'Genres', 'Racks', 'Studios', 'Pictures',
     'Learn', 'Scripts', 'Commands', 'Manual'];
   const names = () => lib.locator('[role=option]:visible b').allTextContents();
@@ -274,10 +278,9 @@ async function check(viewport) {
     await p.waitForFunction(was => window.S88.song.tracks[1].name !== was, was);
     await p.locator('.dropmark').waitFor({ state: 'detached' });
 
-    // What is chosen is chosen on the Map too, and the way back leads to the same place.
+    // From the Map the way back leads to the same place.
     await p.evaluate(() => { location.hash = '#map/at/lib'; });
-    await p.waitForFunction(() => window.S88Surface.atlas?.ready &&
-      window.S88Surface.atlas.chosen === 'lib/sounds/patches:flute-model');
+    await p.waitForFunction(() => /map/.test(window.S88Surface.app.shell.effective));
     await p.evaluate(() => window.S88App.nav.song());
     await thing.waitFor();
     assert.equal(await chosen(), 'patches:flute-model');

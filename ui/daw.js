@@ -26,18 +26,24 @@ const deep = (o, path) => path.reduce((x, k) => x == null ? x : x[k], o);
 let sayTimer = 0;
 /** a message, for as long as it takes to read. It is on the display in the bar, which has nothing under it that is wanted
  * at that moment: anywhere else it would lie over the controls of some room. A press puts it away */
+/** what the program says stands on the display. That of a phone has room for the bar and no more, so there it has all that is to the
+    right of it: play and record are left */
+const place = () => {
+  const r = [...document.querySelectorAll('.lcd, .bar .hearing')].map(x => x.getBoundingClientRect()).find(q => q.width || q.height), bar = $('header.bar')?.getBoundingClientRect();
+  if (!r || !bar?.width) return null;
+  return r.width > 160 ? r : document.dir === 'rtl' ? { left: bar.left + 4, top: r.top, width: r.right - bar.left - 4, height: r.height } : { left: r.left, top: r.top, width: bar.right - r.left - 4, height: r.height };
+};
 const say = s => {
   $('.say')?.remove();
-  const e = h('div', { class: 'say', role: 'status', onclick: () => e.remove() }, h('span', null, s)), at = [...document.querySelectorAll('.lcd, .bar .hearing')].map(x => x.getBoundingClientRect()).find(r => r.width);
+  const e = h('div', { class: 'say', role: 'status', onclick: () => e.remove() }, h('span', null, s)), at = place();
   const base = 15 * Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
-  // (the display of a phone has room for the bar and no more)
-  if (at && at.width > 160) Object.assign(e.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px', height: at.height + 'px' });
+  if (at) Object.assign(e.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px', height: at.height + 'px' });
   else e.classList.add('alone');
   document.body.append(e);
   // (more words are smaller, as far as they can be read; then the display is taller)
   const over = () => e.scrollHeight > e.clientHeight + 1;
   for (let size = base; size >= base * 0.8; --size) { e.style.fontSize = size + 'px'; if (!over()) break; }
-  if (at?.width > 160 && over()) Object.assign(e.style, { height: 'auto', minHeight: at.height + 'px' });
+  if (at && over()) Object.assign(e.style, { height: 'auto', minHeight: at.height + 'px' });
   clearTimeout(sayTimer);
   sayTimer = setTimeout(() => e.remove(), Math.max(2600, String(s).length * 55));
 };
@@ -182,19 +188,20 @@ const zoomFor = (box, count) => {
   const room = laneRoom(box), least = laneLeast(box), seen = count < bars() ? room + 54 : room;
   return clamp(seen / count * bars() / least, Math.min(1, room / least), 12);
 };
-/** a name where there is room for it: whole, or its beginning and …, or its first letter and its number (V2), or nothing */
+/** a name where there is room for it: whole, or its first letter and its number (V2), or its beginning and …, or its first letter, or nothing */
 let pen = null;
 function fitted(name, px, font = 12.5) {
   pen ||= document.createElement('canvas').getContext('2d');
   pen.font = `600 ${font}px "Avenir Next", Avenir, system-ui, sans-serif`;
   const fits = text => pen.measureText(text).width <= px - 11;
   if (fits(name)) return name;
-  for (let n = name.length - 1; n > 3; --n) {
+  const [, words, number] = name.match(/^(.*?)\s*(\d*)$/), one = [...words][0] + number;
+  if (number && fits(one) && !fits(name.slice(0, 5) + '…')) return one;
+  for (let n = name.length - 1; n > 0; --n) {
     const short = name.slice(0, n).trim() + '…';
     if (fits(short)) return short;
   }
-  const [, words, number] = name.match(/^(.*?)\s*(\d*)$/), one = [...words][0] + number;
-  return number && fits(one) ? one : '';
+  return fits(one) ? one : '';
 }
 /** the bar each part begins at, all in one go: secStart(k) counts from the first each time */
 const starts = () => {
