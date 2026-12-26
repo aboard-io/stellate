@@ -211,9 +211,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 }
 
 /** the hands on one control. onChange(el, value, {done}) is called as it moves and once more, done, when the change is
- * over (let go, the key up, the wheel at rest): make that one the undo step. It may return the readout's text. It is one
- * step whatever was written on the way; a page whose own turns are one step already says so with info.one = true, and then
- * nothing that came from elsewhere meanwhile (notes recorded) is taken into it.
+ * over (let go, the key up, the wheel at rest): make that one the undo step. It may return the readout's text.
  * read(text, shown, el), when given: the value a typed text means, null for none (a readout that is not the value: 3/2, 90 s).
  * A control made with `fine` goes by that step under Shift: a pixel, a key or a click of the wheel each. */
 function bindControl(el, onChange, read) {
@@ -222,7 +220,7 @@ function bindControl(el, onChange, read) {
   if (el.classList.contains('pt-ctl')) PT().show(el);
   let changed = false, rest = 0, mark = null; // (mark: the song's last undo step before this change)
   const off = () => el.getAttribute('aria-disabled') === 'true';
-  const put = (v, done) => { const info = { done, one: false }; updateKnobElement(el, v, onChange ? onChange(el, v, info) : null); return info.one; };
+  const put = (v, done) => updateKnobElement(el, v, onChange ? onChange(el, v, { done }) : null);
   const move = (raw, step) => {
     const s = specOf(el), v = snap(raw, s.min, s.max, step || s.step);
     if (v === s.val) return;
@@ -230,7 +228,7 @@ function bindControl(el, onChange, read) {
     changed = true;
     put(v, false);
   };
-  const finish = () => { clearTimeout(rest); if (changed) { changed = false; if (!put(specOf(el).val, true)) root.S88Doc?.gather?.(mark); } };
+  const finish = () => { clearTimeout(rest); if (changed) { changed = false; put(specOf(el).val, true); root.S88Doc?.gather?.(mark); } };
   // a move by part of the travel, never less than a step
   const nudge = (dir, part, fine) => {
     const s = specOf(el), u = normFor(s.val, s.min, s.max, s.curve);

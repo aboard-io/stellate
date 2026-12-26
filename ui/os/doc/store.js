@@ -104,6 +104,8 @@ Doc.dispatch = (ops, o = {}) => {
   }
   /** @type {Set<string>} */ const before = new Set(S.invariants(M.song)), after = /** @type {string[]} */ (S.invariants(d)).filter(e => !before.has(e));
   if (after.length) return refuse(o, ops[0], after);
+  // (a turn that goes on after something was recorded is still one step: apart, below)
+  if (o.merge && o.history !== false && !look) { const on = last(false); if (on >= 0 && on < history.length - 1 && history[on].merge === o.merge) apart(on); }
   const inv = O.invertAll(M.song, ops), was = M.song;
   if (ops.some(whole)) ++songs;
   M.song = d; shadow = O.applyAll(/** @type {Song} */ (shadow), O.clone(ops));
@@ -115,8 +117,8 @@ Doc.dispatch = (ops, o = {}) => {
   else if (look && !recorded.length) others = hand || o.source === 'engine' || o.played || o.settles ? passing(ops, was) : [];
   if (recorded.length) {
     const top = history[history.length - 1];
-    if (o.merge && top && top.merge === o.merge) { top.ops = top.ops.concat(recorded); top.inv = O.clone(inv).concat(top.inv); }
-    else { others = record({ label: o.label || 'EDIT', ops: recorded, inv: O.clone(inv), merge: o.merge || null }, was); trim(); }
+    if (o.merge && top && !look && top.merge === o.merge) { top.ops = top.ops.concat(recorded); top.inv = O.clone(inv).concat(top.inv); }
+    else { others = record({ label: o.label || 'EDIT', ops: recorded, inv: O.clone(inv), merge: o.merge || null, heard: o.source === 'engine' }, was); trim(); }
     future.length = 0;
     if (o.source === 'engine') for (const l of played) l.push({ label: o.label || 'ENGINE', ops: recorded });
   }
@@ -306,9 +308,34 @@ Doc.end = same => { if (quiet === 1 && !same) Doc.sync(); if (quiet > 0) --quiet
 function trim() { if (!quiet && !held) while (history.length > LIMIT) history.shift(); }
 // the end of a gesture: the next dispatch with the same merge key starts a new undo step
 Doc.seal = () => { const top = history[history.length - 1]; if (top) top.merge = null; };
-// a gesture under one hand (a knob turned): MARK where it starts, GATHER when it is let go, and all between is one step
+// a gesture under one hand (a knob turned): MARK where it starts, GATHER when it is let go, and all the hand did between is one
+// step. What the engine recorded meanwhile (notes) is no part of it, and comes under it: undo takes the turn back, then the notes
 Doc.mark = () => { Doc.seal(); return history[history.length - 1] || null; };
-Doc.gather = mark => { const top = history[history.length - 1]; if (top && top !== mark) Doc.collapse(mark ? history.indexOf(mark) + 1 : 0, top.label); };
+Doc.gather = mark => {
+  const from = mark ? history.indexOf(mark) + 1 : 0;
+  // (the step it began after has been undone meanwhile: there is nothing to say which steps are the hand's)
+  if (mark && !from && history.length < LIMIT) return;
+  const own = apart(from);
+  if (own < history.length) Doc.collapse(own, history[history.length - 1].label);
+};
+/** where the last step is that the engine recorded, or that it did not @param {boolean} heard */
+function last(heard) { let i = history.length; while (--i >= 0 && !!history[i].heard !== heard); return i; }
+/** of the steps since FROM those that the engine recorded are put first: where the others begin. Steps that hang on one another
+ * keep their order, and the others are those after the last recorded one @param {number} from */
+function apart(from) {
+  const all = history.slice(from), heard = all.filter(e => e.heard), own = from + heard.length, order = heard.concat(all.filter(e => !e.heard));
+  if (order.every((e, i) => e === all[i])) return own;
+  try {
+    let song = O.applyAll(M.song, all.reverse().flatMap(e => O.clone(e.inv)));
+    const back = order.map(e => { const inv = O.invertAll(song, e.ops); song = O.applyAll(song, O.clone(e.ops)); return inv; });
+    if (O.equal(song, M.song)) {
+      order.forEach((e, i) => { e.inv = back[i]; });
+      history.splice(from, order.length, ...order);
+      return own;
+    }
+  } catch { /* its place is not there without the other */ }
+  return last(true) + 1;
+}
 
 // changes made in place since the last look, as one undo step
 Doc.sync = (label) => {

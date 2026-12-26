@@ -172,7 +172,7 @@ interface S88FoldApi { fold<T extends RawSong | null | undefined>(s: T, most?: n
 interface FoldReport { name: string; how: string; into: string; sound?: number }
 
 /** an undo step (store.js): the ops, and the ops that undo them */
-interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean }
+interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean; /** recorded by the engine */ heard?: boolean }
 /** how a dispatch is remembered (store.js) */
 interface DispatchOpts { label?: string; history?: boolean; played?: boolean; settles?: boolean; source?: 'user' | 'engine' | 'remote'; merge?: string | null }
 /** what a listener is told besides (store.js) */

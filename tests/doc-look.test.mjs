@@ -157,6 +157,41 @@ for (const [what, write] of [
   check(Doc.standing().song !== at, 'the engine can be told one document from another');
 }
 
+// ---- a turn while something is recorded (Doc.gather)
+const heard = (t, value) => Doc.dispatch([O.set(['tracks', t, 'pan'], value)], { label: 'RECORDED', source: 'engine' });
+{
+  const was = fresh(), mark = Doc.mark();
+  level(0, 0.5); heard(0, 5); level(0, 0.6); heard(0, 6); level(0, 0.7); Doc.gather(mark);
+  check(Doc.history.length === was.steps + 3, 'a turn is one step, and what was recorded under it keeps its own');
+  Doc.undo(); check(M.song.tracks[0].level === 0.4 && M.song.tracks[0].pan === 6, 'the turn goes back first');
+  Doc.undo(); Doc.undo(); check(seen() === was.song, 'and then what was recorded');
+  Doc.redo(); Doc.redo(); Doc.redo(); check(M.song.tracks[0].level === 0.7 && M.song.tracks[0].pan === 6, 'and all of it can be done again');
+}
+{
+  const was = fresh();
+  level(0, 0.5, { merge: 'turn' }); heard(0, 5); level(0, 0.6, { merge: 'turn' });
+  check(Doc.history.length === was.steps + 2, 'steps that are one by their merge word are one with something recorded between them');
+  Doc.undo(); check(M.song.tracks[0].level === 0.4 && M.song.tracks[0].pan === 5, 'and it is not taken with them');
+}
+{
+  const was = fresh(), mark = Doc.mark();
+  newTrack(); heard(was.n, 5); level(was.n, 0.7); const end = seen(); Doc.gather(mark);
+  check(seen() === end && Doc.history.length === was.steps + 3, 'what was recorded on what the hand made stays after it');
+  Doc.undo(); Doc.undo(); Doc.undo(); check(seen() === was.song, 'and all goes back in order');
+}
+{
+  const was = fresh();
+  look(); const mark = Doc.mark();
+  level(was.n, 0.6); heard(was.n, 5); level(was.n, 0.7); Doc.gather(mark);
+  check(!Doc.lookDone() && Doc.history.length === was.steps + 3, 'a turn and a recording in what is looked at keep it: what is recorded there cannot go before it');
+  Doc.undo(); Doc.undo(); Doc.undo(); check(seen() === was.song, 'and all goes back in order');
+}
+{
+  fresh(); level(0, 0.5); const mark = Doc.mark(), steps = Doc.history.length;
+  Doc.undo(); level(1, 0.5); Doc.gather(mark);
+  check(Doc.history.length === steps, 'a turn whose beginning was undone takes no older step into it');
+}
+
 // ---- a great many commands in no order. The model is a song without the look, and a stack of such songs on either side
 const random = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
 // (which pattern plays, and the tempo that only somebody else sets, are no steps: they are looked at by themselves)
@@ -192,19 +227,20 @@ function walk(seed, steps) {
   };
   // (a whole song that somebody else has changed since is not undone over what they did. The walk ends there: the steps
   // before it are of another song)
-  let others = false, over = false;
+  let others = false, over = false, hands = 0;
   const refused = did => (over = did === null && others);
   const track = () => n(M.song.tracks.length);
   const other = () => { const s = O.clone(Doc.own()); s.name = 'SONG ' + n(99); s.tracks[0].level = n(9) / 10; if (r() < 0.5 && s.tracks.length > 3) return O.applyAll(s, E.removeTrack(s, 1)); return s; };
   const rackAt = () => M.song.tracks.findIndex(isRack);
   const does = {
     level: () => { const t = track(), v = n(1000) / 1000; step(() => level(t, v)); },
-    drag: () => { const t = n(2), v = n(1000) / 1000; step(() => level(t, v, { merge: 'drag ' + t }), 'drag ' + t); },
+    // (one drag to a hand: what it does after a recording is told by the cases above)
+    drag: () => { const t = n(2), v = n(1000) / 1000, key = `drag ${t} ${hands}`; step(() => level(t, v, { merge: key }), key); },
     rack: () => { const t = rackAt(); if (t >= 0) step(() => level(t, n(1000) / 1000)); },
     add: () => { if (M.song.tracks.length < 9) step(newTrack); },
     remove: () => { if (M.song.tracks.length > 3) step(() => Doc.dispatch(E.removeTrack(M.song, track()), { label: 'REMOVE' })); },
     inPlace: () => step(() => { M.song.tracks[track()].level = n(1000) / 1000; return Doc.sync(); }),
-    recorded: () => step(() => { const s = O.clone(M.song); s.tracks[track()].pan = n(60); return Doc.engineSong(s, 'RECORDED'); }),
+    recorded: () => step(() => { ++hands; const s = O.clone(M.song); s.tracks[track()].pan = n(60); return Doc.engineSong(s, 'RECORDED'); }),
     tried: () => { const t = track(), v = M.song.tracks[t].level; level(t, 0.123, { history: false }); level(t, v, { history: false }); },
     plays: () => { const t = n(3); Doc.fromEngine([O.set(['tracks', t, 'cur'], n(M.song.tracks[t].patterns.length))]); touched(); },
     remote: () => { const bpm = 60 + n(100); Doc.dispatch([O.set(['bpm'], bpm)], { source: 'remote', history: false }); peer.bpm = bpm; others = true; touched(); if (Doc.own().bpm !== bpm) fail('what somebody else did is lost'); },
