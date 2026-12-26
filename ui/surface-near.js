@@ -1,5 +1,6 @@
 // WHAT CAN BE TURNED ON THE MAP ITSELF (docs/SHELLS.md, "The plan"): near enough for a finger, a channel has its mute, solo, volume,
-// pan and sends in it, an effect the two settings that one reaches for first, and the master its fader. Where the channel is out of
+// pan and sends in it, an effect the two settings that one reaches for first, a place without an effect a button that adds one, and
+// the master its fader. Where the channel is out of
 // sight, a track has its mute, solo and volume under its name. They are the controls of the rest of the page, and what they change
 // goes the same way. Nearer still, or by a press beside them, the thing itself opens. Defines window.S88SurfaceNear(g).
 (function (W) {
@@ -61,6 +62,13 @@ const head = t => {
 const master = () => [fader({ id: 'near.master', label: msg('daw-master'), value: toUp(S().master), def: toUp(80), max: 100, color: INK,
   format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'MASTER')(toLevel(up), drag), done: g.paint }), meter('master')];
 
+/** another effect, in the first place that is empty */
+const add = t => {
+  const label = msg('mixer-add-effect-to', { name: nameOf(t) });
+  return h('button', { type: 'button', class: 'near-add', 'data-k': 'near.add' + t, 'aria-haspopup': 'menu', 'aria-label': label, title: label,
+    onclick: e => g.effectMenu(e.currentTarget, { t }) }, P.icon('plus', 15));
+};
+
 /** the cards that are near enough now: [name, the box, what is in it, whether it stands with the names at the left] */
 function cards(at, edge) {
   const out = [], seen = q => q && q.x < at.w && q.y < at.h && q.x + q.w > edge && q.y + q.h > TOP;
@@ -76,7 +84,11 @@ function cards(at, edge) {
       { x: Math.max(0, lane.x) + 14, y: middle + 12, w: edge - 22, h: 2 * R }, () => head(t), true]);
     const chain = at.of(`t${t}.effects`);
     if (!seen(chain)) return;
-    const { w, gap } = W.S88SurfacePlan.slots(chain.w), foot = footOf(w, chain.h);
+    const { w, gap } = W.S88SurfacePlan.slots(chain.w), foot = footOf(w, chain.h), used = (tr.inserts || []).filter(busy).length;
+    if (used < M.MAX_INSERTS && w >= 60 && chain.h >= R) {
+      const q = { x: chain.x + used * (w + gap) + (w - R) / 2, y: chain.y + (chain.h - R) / 2, w: R, h: R };
+      if (seen(q)) out.push([`add${t}.${used}`, q, () => [add(t)]]);
+    }
     if (foot) (tr.inserts || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x)).slice(0, M.MAX_INSERTS).forEach(({ x, slot }, i) => {
       const q = { x: chain.x + i * (w + gap), y: chain.y + chain.h - foot, w, h: foot };
       if (seen(q)) out.push([`fx${t}.${slot}`, q, () => knobs({ t, slot }, x)]);

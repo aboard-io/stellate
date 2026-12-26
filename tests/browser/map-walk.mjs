@@ -75,15 +75,18 @@ try {
   await out(whole, 'the sound');
   const f = await song(() => S88.song.tracks.findIndex(tr => (tr.inserts || []).filter(x => x.type !== 'OFF').length < S88.MAX_INSERTS));
   const effects = () => p.evaluate(f => (S88.song.tracks[f].inserts || []).filter(x => x.type !== 'OFF').length, f), many = await effects();
-  await press(`t${f}.effects`);
+  const plus = p.locator(`[data-k="near.add${f}"]`);
+  for (let i = 0; i < 12 && !await plus.count(); ++i) await nearer(`t${f}.effects`, 3);
   await shot('effects');
-  await p.locator('[data-k=addfx]:visible').first().click();
+  await plus.click();
   await p.waitForTimeout(500);
   await shot('add');
   await p.locator('button:visible, [role=menuitem]:visible, [role=option]:visible', { hasText: /^Chorus|^Delay|^Echo|^Phaser/ }).first().click();
   await p.waitForTimeout(500);
   assert.equal(await effects(), many + 1, 'an effect is added');
-  await out(whole, 'the effects');
+  assert.equal(await front(), null, 'on the map itself');
+  await shot('added');
+  await all();
 
   // ---- a send, in the channel itself
   const send = p.locator(`[data-k^="near.send${t}."]`).first(), sends = () => p.evaluate(t => JSON.stringify(S88.song.tracks[t].sends), t), sent = await sends();
