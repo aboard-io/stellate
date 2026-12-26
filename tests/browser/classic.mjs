@@ -400,7 +400,7 @@ try {
   const again = async () => assert.equal(await q.evaluate(async () => { const was = document.querySelector('[data-k="tr2.mute"]'); S88Surface.page.g.paint(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); return was.isConnected; }), false);
   await q.keyboard.down('Space'); await again(); await q.keyboard.up('Space');
   assert.equal(!!await song(q, 's.tracks[2].mute'), true, 'Space, the page made again under it');
-  { const m = await k(q, 'tr2.mute').boundingBox(); await q.mouse.move(m.x + 5, m.y + 5); await q.mouse.down(); await again(); await q.mouse.up(); }
+  { const m = await q.evaluate(() => { const { x, y } = document.querySelector('[data-k="tr2.mute"]').getBoundingClientRect(); return { x, y }; }); await q.mouse.move(m.x + 5, m.y + 5); await q.mouse.down(); await again(); await q.mouse.up(); }
   assert.equal(!!await song(q, 's.tracks[2].mute'), false, 'the mouse, the page made again under it');
   assert.equal(await q.evaluate(() => S88Surface.page.g.playing()), false);
 
