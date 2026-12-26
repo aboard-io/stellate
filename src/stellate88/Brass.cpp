@@ -345,7 +345,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.areaP = float(FITP("areap", fit(fitted::BRASS_AREAP)));
     const double fClose = FITP("close", fit(fitted::BRASS_CLOSE)), fLeak = FITP("leak", fit(fitted::BRASS_LEAK));
     const double fLipHold = FITP("liphold", fit(fitted::BRASS_LIPHOLD)), fRadS = FITP("rads", fit(fitted::BRASS_RADS));
-    const double fPmV = FITP("pmv", fit(fitted::BRASS_PMV)), fLvlV = FITP("lvlv", fit(fitted::BRASS_LVLV));
+    const double fPmV = FITP("pmv", fit(fitted::BRASS_PMV)), fLvlV = FITP("lvlv", fit(fitted::BRASS_LVLV)), fEdge = FITP("edge", fit(fitted::BRASS_EDGE));
     S.airK = float(0.015 * fAir);
     // fs: the rate the horn is designed at (its filters, its bore); fsR the model's own (the player's times, the mute)
     const double fsR = S.fs, fs = fsR * size;
@@ -648,10 +648,16 @@ void control(Mem m, const Ctl& c, bool first, int model) {
       // power rises as ka (a piston's directivity, 20 log ka: Kinsler et al.; Fletcher and Rossing 8) above ka = 1, a the
       // bell's radius. Up to ka = 4 (12 dB, the cap set here); the horn's bell faces away (none), the tuba's up (6 dB).
       // A mute radiates through its own small openings, so a muted bell does not beam (the mute's filters, open bell's)
-      const double fa = C_AIR / (2 * PI * BELL_R[model]), G = fBeam < 1 ? 1 : fBeam;
+      double fa = C_AIR / (2 * PI * BELL_R[model]), G = fBeam < 1 ? 1 : fBeam;
+      // A tuba blown hard is 20 dB brighter over a kilohertz than one blown at ease (docs/WIND.md 21). These lips give a quarter of
+      // that, so the rest is given here: the shelf goes on up with the square of the blow, and little under mezzo forte
+      if (fEdge != 0) { const double blow = double(vel) / .63 * clip(c.pos, 0, 1) / .9; G = clip(float(fBeam * s88m::pow(10.0, fEdge / 20 * std::max(std::min(blow * blow, 2.4) - 1, -.3))), .1f, 64.f); }
       const double wa = 2 * fs * s88m::tan(PI * (fa < fs * 0.2 ? fa : fs * 0.2) / fs), K = 2 * fs;
       const double n0 = 1 + K / wa, n1 = 1 - K / wa, d0 = 1 + K / (G * wa), d1 = 1 - K / (G * wa);
-      S.dB0 = float(n0 / d0); S.dB1 = float(n1 / d0); S.dA1 = float(d1 / d0); }
+      S.dB0 = float(n0 / d0); S.dB1 = float(n1 / d0); S.dA1 = float(d1 / d0);
+      if (fEdge != 0) { // (and it tips, about the middle of the tone: no louder for being brighter)
+          const auto at = [&](double g) { const double x = 450 / fa, y = x / g; return (1 + x * x) / (1 + y * y); };
+          const float same = float(std::sqrt(at(1) / at(G))); S.dB0 *= same; S.dB1 *= same; } }
     S.airBp.bandpass(1800, 0.8, 1, fs);
     S.leakBp.bandpass(H.fBell, 0.5, 1, fs); S.leakLp.lowpass(3200, .7, fs); // (the leak's hiss: recorded, level from .5 to 2.5 kHz and gone by 8)
     // Per-horn acoustic bell-cavity resonance warmth (gives Trumpet/Flugel/Trombone/Horn/Tuba rich bronze body)
