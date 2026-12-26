@@ -17,6 +17,16 @@ assert.equal(H.bassNote(0, 'A', 0), 33); assert.equal(H.bassNote(7, 'A', 0), 45)
 for (const c of Object.keys(H.SECOND)) for (const deg of H.BASS_ROWS) assert.ok('ABCDEFG'.includes(H.letter(H.bassNote(deg, c, 0))), c + deg);
 assert.equal(H.letter(H.bassNote(4, 'F', 0)), 'C');
 
+// what a musician found wrong with the first version of this lesson, and may not come back
+const ids = (x, k) => H.listen({ ...H.blank(), kick: H.fill(H.BEATS), ...x }, k).map(r => r.id);
+assert.ok(!ids({ bass: { 2: 7, 6: 0 } }, 'bass').includes('bass-first'), 'a high A is home too');
+assert.ok(ids({ bass: { 0: 0, 8: 0 } }, 'time').includes('bass-kick'), 'a bass that is all on the kick is not in the gaps');
+assert.ok(!ids({ bass: { 2: 0 } }, 'time').includes('bass-off'), 'one note does not answer every kick');
+assert.ok(ids({ plan: { ...H.PLAN, kick: [1, 1, 1, 1, 1, 0] } }, 'plan').includes('plan-floor'), 'a kick that never returns is not a break');
+assert.ok(!ids({ colour: 'seventh', hook: { 0: 76, 2: 77, 3: 79 } }, 'hook').includes('hook-rub'), 'a passing note is spice');
+assert.ok(ids({ colour: 'seventh', hook: { 0: 76, 4: 77 } }, 'hook').includes('hook-rub'), 'a held one is not');
+for (const c of Object.keys(H.SECOND)) for (const deg of H.BASS_ROWS) assert.notEqual((H.bassNote(deg, c, 0) - H.bassNote(0, c, 0)) % 12, 6, 'a tritone over ' + c);
+
 // taking the advice at every step writes a whole track, and no remark is left that its own fix does not answer
 let d = H.blank();
 for (const k of ['kick', 'clap', 'hats', 'time', 'bass', 'chords', 'second', 'hook', 'plan'])

@@ -14,7 +14,7 @@ const IDEAS = {
   time: [{ bass: fill(H.OFF, 0) }, { bass: fill([2, 3, 6, 10, 11, 14], 0) }, { bass: fill([0, 3, 6, 10, 13], 0) }],
   bass: [{ bass: { 2: 0, 3: 7, 6: 0, 10: 0, 11: 7, 14: 0 } }, { bass: { 0: 0, 3: 0, 6: 7, 10: 6, 13: 4 } }, { bass: { 2: 0, 6: 0, 10: 0, 13: 2, 14: 3, 15: 4 } }],
   chords: [{ colour: 'seventh', stab: fill([2, 5, 10, 13]) }, { colour: 'ninth', stab: fill([3, 6, 11, 14]) }, { colour: 'triad', stab: fill(H.OFF) }],
-  hook: [{ hook: { 0: 76, 3: 79, 6: 81 }, answer: 'home' }, { hook: { 2: 81, 5: 79, 8: 76, 11: 79 }, answer: 'rest' }, { hook: { 0: 76, 3: 76, 6: 76, 10: 79 }, answer: 'same' }],
+  hook: [{ hook: { 0: 76, 3: 79, 6: 76 }, answer: 'home' }, { hook: { 2: 81, 5: 79, 8: 76, 11: 79 }, answer: 'rest' }, { hook: { 0: 76, 3: 76, 6: 76, 10: 79 }, answer: 'same' }],
 };
 const PLAY = 'M6 4l14 8-14 8z', STOP = 'M6 6h12v12H6z';
 const sign = d => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -87,7 +87,7 @@ root.S88HousePage = function (el, g, { draft, keep, leave }) {
   function draw() {
     if (closed) return;
     const id = step(), i = d.at, last = i === STEPS.length - 1, kept = page.contains(document.activeElement) ? document.activeElement.dataset.k : null, reach = whole() ? 6 : H.REACHED[i];
-    const says = (id === 'review' ? H.review(d) : H.listen(d, id).slice(0, 3)).map(r => h('li', { class: r.good ? 'good' : 'try' }, h('p', null, msg('house-' + r.id, r.v)), r.fix && B(msg('house-do'), 'fix-' + r.id, () => set(r.fix(d)))));
+    const says = (id === 'review' ? H.review(d) : H.listen(d, id).slice(0, 3)).map(r => h('li', { class: r.good ? 'good' : 'try' }, h('p', null, msg('house-' + r.id, r.v.step == null ? r.v : { ...r.v, when: when(r.v.step) })), r.fix && B(msg('house-do'), 'fix-' + r.id, () => set(r.fix(d)))));
     const top = h('div', { class: 'first-top' }, B(msg('first-styles'), 'styles', () => { close(); leave(); }), h('b', null, msg('first-style-line', { name: msg('first-house'), bpm: 124, beats: 4 })), h('span', null, msg('first-step-of', { index: i + 1, count: STEPS.length })));
     const bar = h('div', { class: 'hs-bar' }, B([sign(on ? STOP : PLAY), h('span', null, msg(on ? 'first-stop' : 'first-play'))], 'play', () => (on ? stop() : play()), { say: msg(on ? 'first-stop' : 'first-play'), cls: 'go' }),
       h('div', { class: 'hs-layers', role: 'group', 'aria-label': msg('house-heard') }, H.LAYERS.slice(0, reach).map(l => B(msg('house-layer-' + l), 'layer-' + l, () => { off[l] = !off[l]; draw(); refresh(); }, { on: !off[l] }))));

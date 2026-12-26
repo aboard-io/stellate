@@ -18,7 +18,7 @@ const fill = (at, v = 1) => Object.fromEntries(at.map(s => [s, v]));
 const SECOND = {
   A: { up: 0, low: 33, notes: null },
   F: { up: 5, low: 29, notes: [57, 60, 64, 67] },
-  G: { up: 6, low: 31, notes: [59, 62, 67, 69] },
+  G: { up: 6, low: 31, notes: [57, 59, 62, 67] },
   D: { up: 3, low: 38, notes: [57, 60, 62, 65] },
   E: { up: 4, low: 28, notes: [59, 62, 64, 67] },
 };
@@ -43,8 +43,9 @@ const PLAN = { kick: [1, 1, 1, 0, 1, 1], clap: [0, 1, 1, 0, 1, 1], hats: [1, 1, 
 
 /** a bass note is kept as degrees of the scale over the root, so that the same shape can stand on another chord */
 const bassNote = (degree, chord, up) => {
-  const c = SECOND[chord] || SECOND.A, top = c.up + degree;
-  return c.low + mod(SCALE[top % 7] - SCALE[c.up], 12) + (degree >= 7 ? 12 : 0) + 12 * up;
+  const c = SECOND[chord] || SECOND.A, step = mod(SCALE[(c.up + degree) % 7] - SCALE[c.up], 12);
+  // (the one place where the shape would make a tritone, B over F, takes the fifth instead)
+  return c.low + (step === 6 ? 7 : step) + (degree >= 7 ? 12 : 0) + 12 * up;
 };
 const BASS_ROWS = [7, 6, 4, 3, 2, 0], HOOK_ROWS = [81, 79, 77, 76, 74, 72, 71, 69];
 const homeChord = d => COLOUR[d.colour] || [], secondChord = d => d.second && d.second !== 'A' ? SECOND[d.second].notes : homeChord(d);
@@ -106,7 +107,7 @@ function song(d, make, { step, names = LAYERS, off = {}, scene = ['A', 'B'] } = 
     t.patterns = [{ ...copy(p), name: 'A', len: 32, notes }, { ...copy(p), name: 'B', len: 32, notes: [] }];
     return t;
   });
-  const q = { triad: 'MIN', seventh: 'M7', ninth: 'MIN9' }[d.colour] || 'MIN', two = { F: ['VI', 'MAJ7'], G: ['VII', '9'], D: ['iv', 'M7'], E: ['v', 'M7'] }[d.second];
+  const q = { triad: 'MIN', seventh: 'M7', ninth: 'MIN9' }[d.colour] || 'MIN', two = { F: ['VI', 'MAJ7'], G: ['VII', 'ADD9'], D: ['iv', 'M7'], E: ['v', 'M7'] }[d.second];
   const chords = [{ deg: 'i', q, inv: 0, beats: 4 }, two ? { deg: two[0], q: two[1], inv: 0, beats: 4 } : { deg: 'i', q, inv: 0, beats: 4 }];
   Object.assign(s.progs[0], { chords, home: { ...chords[0] } });
   const base = s.scenes[0], blocks = loop ? [null] : Array.from({ length: BLOCKS }, (_, b) => b);
@@ -149,9 +150,10 @@ const EAR = {
   time(d) {
     const at = steps(d.bass), hit = onKick(d), late = at.filter(s => s % 4);
     if (!at.length) return [say('bass-none', {}, put('bass', fill(OFF, 0)))];
-    if (hit.length >= 3) return [say('bass-kick', { count: hit.length }, x => ({ ...x, bass: Object.fromEntries(Object.entries(x.bass).map(([s, n]) => [has(x.kick, s) ? +s + 2 : s, n])) }))];
+    if (hit.length >= 3 || hit.length === at.length) return [say('bass-kick', { count: hit.length }, x => ({ ...x, bass: Object.fromEntries(Object.entries(x.bass).map(([s, n]) => [has(x.kick, s) ? +s + 2 : s, n])) }))];
     if (at.length > 9) return [say('bass-busy', { count: at.length })];
-    if (!late.some(s => s % 2)) return [praise('bass-off'), say('bass-sixteenth', {}, x => ({ ...x, bass: { ...x.bass, 7: x.bass[6] ?? 0 } }))];
+    const gaps = OFF.every(s => has(d.bass, s)) && !hit.length;
+    if (!late.some(s => s % 2)) return [...(gaps ? [praise('bass-off')] : []), say('bass-sixteenth', {}, x => ({ ...x, bass: { ...x.bass, 7: x.bass[6] ?? 0 } }))];
     return [praise('bass-pushed', { count: 16 - at.length })];
   },
   bass(d) {
@@ -159,8 +161,8 @@ const EAR = {
     if (!n.length) return EAR.time(d);
     if (d.bassUp < 0) out.push(say('bass-low', {}, put('bassUp', 0)));
     if (d.bassUp > 0) out.push(say('bass-high', {}, put('bassUp', 0)));
-    if (new Set(n).size === 1) out.push(say('bass-one', {}, x => ({ ...x, bass: Object.fromEntries(at.map((s, i) => [s, i % 2 ? 7 : x.bass[s]])) })));
-    if (d.bass[first] !== 0) out.push(say('bass-first', { note: LETTERS[d.bass[first] % 7] }, x => ({ ...x, bass: { ...x.bass, [first]: 0 } })));
+    if (new Set(n).size === 1) out.push(say('bass-one', {}, x => ({ ...x, bass: Object.fromEntries(at.map((s, i) => [s, i % 2 ? (n[0] === 7 ? 0 : 7) : x.bass[s]])) })));
+    if (d.bass[first] % 7) out.push(say('bass-first', { note: LETTERS[d.bass[first] % 7] }, x => ({ ...x, bass: { ...x.bass, [first]: 0 } })));
     if (n.includes(7) && n.includes(0)) out.push(praise('bass-octave'));
     if (n.includes(4)) out.push(praise('bass-fifth'));
     if (n.includes(6)) out.push(praise('bass-seventh'));
@@ -182,20 +184,22 @@ const EAR = {
     if (!d.second) return [say('second-none', {}, put('second', 'F'))];
     if (d.second === 'A') return [praise('second-stay')];
     const a = homeChord(d), b = secondChord(d), stay = a.filter(n => b.includes(n)), move = b.filter(n => !a.includes(n));
-    if (!move.length) return [praise('second-bass', { chord: d.second, was: letter(33), now: letter(SECOND[d.second].low) }), praise('second-' + d.second.toLowerCase())];
+    if (stay.length === a.length) return [move.length ? praise('second-joins', { was: stay.map(letter).join(', '), added: move.map(letter).join(', ') }) : praise('second-bass', { was: letter(33), now: letter(SECOND[d.second].low) }), praise('second-' + d.second.toLowerCase())];
     return [praise('second-moves', { chord: d.second, count: stay.length, stay: stay.map(letter).join(', '), move: move.map(letter).join(', ') }), praise('second-' + d.second.toLowerCase())];
   },
   hook(d) {
     const at = steps(d.hook), n = at.map(s => d.hook[s]), out = [], chord = homeChord(d).map(x => mod(x, 12)).concat(9);
-    if (n.length < 2) return [say('hook-none', {}, put('hook', { 0: 76, 3: 79, 6: 81 }))];
-    const rub = at.find(s => !chord.includes(mod(d.hook[s], 12)) && chord.includes(mod(d.hook[s] - 1, 12)));
-    if (rub != null) { const x = d.hook[rub]; out.push(say('hook-rub', { note: letter(x), under: letter(x - 1), step: rub + 1 }, y => ({ ...y, hook: { ...y.hook, [rub]: x - 1 } }))); }
+    if (n.length < 2) return [say('hook-none', {}, put('hook', { 0: 76, 3: 79, 6: 76 }))];
+    // (a passing note is spice: only one that sounds with the chord, or is held, is worth a word)
+    const long = s => (at[at.indexOf(s) + 1] ?? 16) - s > 2;
+    const rub = at.find(s => (has(d.stab, s) || long(s)) && !chord.includes(mod(d.hook[s], 12)) && chord.includes(mod(d.hook[s] - 1, 12)));
+    if (rub != null) { const x = d.hook[rub]; out.push(say('hook-rub', { note: letter(x), under: letter(x - 1), step: rub }, y => ({ ...y, hook: { ...y.hook, [rub]: x - 1 } }))); }
     if (n.length > 7) out.push(say('hook-busy', { count: n.length }));
     const leap = n.findIndex((x, i) => i && Math.abs(x - n[i - 1]) > 7);
     if (leap > 0) out.push(praise('hook-leap', { from: letter(n[leap - 1]), to: letter(n[leap]) }));
     if (new Set(n).size === 1) out.push(praise('hook-one'));
-    if (d.answer === 'same') out.push(say('hook-same', {}, put('answer', 'home')));
-    else out.push(praise(d.answer === 'home' ? 'hook-home' : 'hook-rest'));
+    const two = answer(d), same = at.every(s => two[s] === d.hook[s]);
+    out.push(praise(same ? 'hook-same' : d.answer === 'home' ? 'hook-home' : 'hook-rest'));
     if (d.hookUp < 0) out.push(say('hook-low', {}, put('hookUp', 0)));
     if (d.hookUp > 0) out.push(say('hook-high', {}, put('hookUp', 0)));
     return out;
@@ -205,7 +209,8 @@ const EAR = {
     const full = all.find(b => sum(b) === 6), still = all.find(b => b && col(b).join() === col(b - 1).join()), empty = all.find(b => !sum(b));
     if (empty != null) out.push(say('plan-empty', { block: empty + 1 }, x => ({ ...x, plan: { ...p, hats: p.hats.map((v, b) => (b === empty ? 1 : v)) } })));
     if (sum(0) > 3) out.push(say('plan-all', {}, put('plan', copy(PLAN))));
-    if (!all.slice(1).some(b => !p.kick[b])) out.push(say('plan-floor', {}, x => ({ ...x, plan: { ...p, kick: p.kick.map((v, b) => (b === 3 ? 0 : v)), bass: p.bass.map((v, b) => (b === 3 ? 0 : v)) } })));
+    const back = all.some(b => !p.kick[b] && all.some(c => c < b && p.kick[c]) && all.some(c => c > b && p.kick[c]));
+    if (!back) out.push(say('plan-floor', {}, x => ({ ...x, plan: { ...p, kick: p.kick.map((v, b) => (b === 3 ? 0 : b === 2 || b === 4 ? 1 : v)), bass: p.bass.map((v, b) => (b === 3 ? 0 : v)) } })));
     if (still != null) out.push(say('plan-still', { a: still, b: still + 1 }));
     if (full == null) out.push(say('plan-full', {}, x => ({ ...x, plan: Object.fromEntries(LAYERS.map(l => [l, p[l].map((v, b) => (b === 4 ? 1 : v))])) })));
     if (!out.length) out.push(praise('plan-good'));
