@@ -139,6 +139,25 @@ int main() {
     expect(phones("hello"), "HH AH0 L OW1", "hello, the dictionary's first");
     expect(phones("singing"), "S IH1 NG IH0 NG", "singing");
     expect(phones("don't"), "D OW1 N T", "don't (an apostrophe)");
+    expect(phones("don\xE2\x80\x99t"), phones("don't"), "don't, as a phone types it");
+    expect(phones("\xE2\x80\x9Cheaven\xE2\x80\xA6\xE2\x80\x9D"), phones("heaven"), "curly quotes and three dots are not letters");
+    expect(phones("wind"), "W IH1 N D", "the wind, not to wind");
+    expect(phones("live"), "L IH1 V", "to live");
+    expect(phones("tears"), "T IH1 R Z", "tears are cried");
+    expect(phones("fog's"), "F AA1 G Z", "a possessive the dictionary lacks: Z after G");
+    expect(phones("breath's"), "B R EH1 TH S", "S after TH, and the word as the dictionary has it");
+    expect(phones("frimblish's"), phones("frimblish") + " AX Z", "a vowel first after SH");
+    expect(phones("lovin'"), "L AH1 V IH0 N", "lovin' is loving, not the surname");
+    expect(phones("runnin'"), "R AH1 N IH0 N", "a dropped g");
+    expect(phones("makin'"), "M EY1 K IH0 N", "makin', not the surname");
+    {
+        const Exceptions ex { { "lovin", "L OW1 V IH0 N" } };
+        expect(phones("Lovin's", LANG_EN, &ex), "L OW1 V IH0 N Z", "a name's own, as the song says the name");
+        std::string many = "fog";
+        for (int i = 0; i < 100000; ++i) many += "'s";
+        check(!pronounce(many, LANG_EN).ph.empty(), "a hundred thousand endings are read, not followed");
+    }
+    expect(phones("cabin"), "K AE1 B AH0 N", "a word that only ends so");
     expect(phones("Zygote!"), "Z AY1 G OW0 T", "a word with capitals and punctuation");
     check(pronounce("hello", LANG_EN).src == 'D', "a word it knows comes from the dictionary");
     {

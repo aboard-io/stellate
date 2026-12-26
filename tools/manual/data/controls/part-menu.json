@@ -29,6 +29,11 @@
    "about": "Puts in a copy after this one that you can change alone."
   },
   {
+   "name": "Transition…",
+   "range": "Button",
+   "about": "Changes the sound at the end of the part, into the next one."
+  },
+  {
    "name": "Move earlier",
    "range": "Button",
    "about": "Moves the part one place towards the start."
@@ -41,7 +46,7 @@
   {
    "name": "Chords…",
    "range": "Button",
-   "about": "Opens the chords of the part in the drawer."
+   "about": "Opens the chords of the part in the editor."
   },
   {
    "name": "Remove",

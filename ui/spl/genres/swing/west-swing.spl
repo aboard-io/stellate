@@ -38,7 +38,7 @@ let genre = {
     sound: "Steel guitar, model", plays: "four to the bar", player: "GUITAR", level: -10,
   },
   texture: {
-    sound: "Pedal steel, model", plays: "running", player: "STEEL", level: 5,
+    sound: "Pedal steel, model", plays: "running", player: "STEEL", level: 9,
   },
   counter: {sound: "Violin, model", plays: "unison", player: "FIDDLE", level: 0},
   voice: {

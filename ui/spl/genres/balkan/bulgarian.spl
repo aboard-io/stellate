@@ -36,7 +36,7 @@ let genre = {
     repeats: 26, phrases: {aabb: 3, abab: 1},
   },
   texture: {sound: "Violin, model", plays: "unison", player: "GADULKA", level: -4},
-  counter: {sound: "Kaval, model", plays: "varied", player: "KAVAL", level: 21},
+  counter: {sound: "Kaval, model", plays: "varied", player: "KAVAL", level: 17},
   voice: {
     sound: "Alto trio, sung",
     line: [[0, 1, 28], [28, 1, 26]],

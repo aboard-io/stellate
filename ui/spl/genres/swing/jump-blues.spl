@@ -40,7 +40,7 @@ let genre = {
   comping: {style: "boogie"},
   melody: {style: "rock and roll", chromatic: 4},
   percussion: {
-    sound: "Clap and tap kit, model", steps: {clap: [4, 12]}, bars: 1, player: "HANDS", level: 12,
+    sound: "Clap and tap kit, model", steps: {clap: [4, 12]}, bars: 1, player: "HANDS", level: 28,
   },
   counter: {
     sound: "Growl tenor sax, model",

@@ -36,10 +36,10 @@ let genre = {
     style: "blues", by: {riff: 2, answer: 2}, held: 70, range: [-5, 6], repeats: 34,
   },
   percussion: {
-    sound: "Clap and tap kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: 20,
+    sound: "Clap and tap kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: 13,
   },
   counter: {
-    sound: "Dobro, model", plays: "answers", player: "SLIDE", level: 17,
+    sound: "Dobro, model", plays: "answers", player: "SLIDE", level: 11,
   },
   style: {glue: 3},
 }

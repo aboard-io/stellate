@@ -27,7 +27,7 @@ let genre = {
     cycle: true, kit: "World kit, model", level: 0, dark: 1, reverb: 16,
   },
   percussion: {
-    sound: "Clap and tap kit, model", steps: {clap: [2, 5]}, player: "HANDS", level: 14,
+    sound: "Clap and tap kit, model", steps: {clap: [2, 5]}, player: "HANDS", level: 30,
   },
   bass: {sound: "Nylon guitar, model", player: "THUMB", octave: 0, level: 6, reverb: 8},
   chords: {

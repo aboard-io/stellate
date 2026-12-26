@@ -1,6 +1,6 @@
 {
- "title": "The finder",
- "about": "The finder holds everything there is. Type to look for a thing, or choose a shelf. What you choose is shown under the list, with what you can do with it beside its name.",
+ "title": "The Library",
+ "about": "The Library holds everything there is. Type to look for a thing, or choose a shelf. What you choose is shown under the list, with what you can do with it beside its name.",
  "address": "#song",
  "do": [
   "key:/",
@@ -15,12 +15,13 @@
   {
    "name": "Find",
    "range": "Text",
-   "about": "Shows what has these words in its name, its kind or its description. On the plane, everything else fades."
+   "about": "Shows what has these words in its name, its kind or its description."
   },
   {
    "name": "Close the library",
    "range": "Button",
-   "about": "Puts the finder away. The key is Escape."
+   "about": "Puts the Library away. The key is Escape.",
+   "sometimes": true
   },
   {
    "name": "A shelf",
@@ -37,7 +38,8 @@
   {
    "name": "Width of the library",
    "range": "Width",
-   "about": "Drag it, or use the left and right arrows. A wide finder has two lists."
+   "about": "Drag it, or use the left and right arrows. A wide Library has two lists.",
+   "sometimes": true
   },
   {
    "name": "Height of the preview",
@@ -86,7 +88,7 @@
    "part": "The chosen thing",
    "name": "Show it on the map",
    "range": "Button",
-   "about": "Goes to the thing on the map.",
+   "about": "Goes to the thing on the map of the library.",
    "sometimes": true
   },
   {

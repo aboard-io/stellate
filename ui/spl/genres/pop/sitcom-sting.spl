@@ -43,7 +43,7 @@ let genre = {
   percussion: {
     sound: "Clap and tap kit, model",
     steps: {rim: [{at: 3, chance: 60}, {at: 11, chance: 60}], bell: [4, 12]}, player: "SNAPS",
-    level: 10,
+    level: 21,
   },
   rhythm: {sound: "Tine piano, model", plays: "stabs", player: "KEYS"},
   counter: {sound: "Marimba, model", plays: "own", player: "POPS", level: 4},

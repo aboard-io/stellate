@@ -1,14 +1,12 @@
 {
  "title": "Notes, for drums",
  "about": "A drum pattern has a row for each pad and a cell for each step. The other controls are those of Notes.",
- "address": "#song",
+ "address": "#t0.notes",
  "do": [
-  "track:1",
   "click:Verse, part 3",
-  "click:Notes",
   "click:More"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "shares": [
   "notes"
  ],
@@ -42,6 +40,12 @@
    "name": "Steps before it repeats",
    "range": "1 to 32",
    "about": "Sets the length that the hits are spread over."
+  },
+  {
+   "part": "More for these notes",
+   "name": "Guide",
+   "range": "16 choices",
+   "about": "Shows where a clave or a bell falls, to write against. It makes no sound."
   }
  ]
 }

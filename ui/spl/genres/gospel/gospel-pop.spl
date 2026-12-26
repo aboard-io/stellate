@@ -35,7 +35,7 @@ let genre = {
   melody: {style: "smooth soul", chorus: {higher: 4, busier: 1}},
   percussion: {
     sound: "Clap and tap kit, model", steps: {clap: [4, 12]}, bars: 1, player: "HANDS",
-    level: -2,
+    level: 9,
   },
   texture: {
     sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -14,

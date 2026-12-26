@@ -23,7 +23,7 @@ let genre = {
     kit: "Room kit, model", level: 2, reverb: 18,
   },
   percussion: {
-    sound: "Clap and tap kit, model", steps: {clap: [0, 8]}, player: "THE HALL", pan: 0, level: 21,
+    sound: "Clap and tap kit, model", steps: {clap: [0, 8]}, player: "THE HALL", pan: 0, level: 34,
     reverb: 40,
   },
   beat: {style: "dance"},

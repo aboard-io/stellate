@@ -41,7 +41,7 @@ let genre = {
     sound: "World kit, model", steps: {hat: [0, 4, 6, 8, 12, 14]}, player: "RIQ", level: 9,
   },
   texture: {sound: "Grand piano, model", plays: "arpeggio", player: "PIANO"},
-  counter: {sound: "Ney, model", plays: "answers", player: "NEY", level: 16},
+  counter: {sound: "Ney, model", plays: "answers", player: "NEY", level: 11},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "CHOIR", level: -1},
 }
 

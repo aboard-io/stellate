@@ -1,9 +1,9 @@
 {
  "title": "The tempo menu",
- "about": "Press the tempo in the bar to open this menu. The change goes to the whole song.",
+ "about": "Press the arrow beside the tempo in the bar to open this menu. The change goes to the whole song.",
  "address": "#song",
  "do": [
-  "click:css=.lcd button"
+  "click:Tempo"
  ],
  "in": ".pl-pop",
  "controls": [
@@ -16,6 +16,21 @@
    "name": "Swing",
    "range": "50 to 75 percent",
    "about": "Moves every second sixteenth later. At 50 the notes are straight."
+  },
+  {
+   "name": "Type a tempo",
+   "range": "Button",
+   "about": "Opens a field for the tempo."
+  },
+  {
+   "name": "Choose a MIDI pad for tempo",
+   "range": "Button",
+   "about": "Lets a pad of a controller set the tempo when you strike it on the beat."
+  },
+  {
+   "name": "Time signature & cycle…",
+   "range": "Button",
+   "about": "Sets how many beats a bar has, and the length of a longer cycle."
   }
  ]
 }

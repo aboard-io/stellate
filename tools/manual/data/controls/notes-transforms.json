@@ -1,15 +1,13 @@
 {
  "title": "Notes: Transforms",
  "about": "Transforms change what plays and leave the written notes alone. Each one is a lane under the notes, with a value for each cell.",
- "address": "#song",
+ "address": "#t1.notes",
  "do": [
-  "track:2",
   "click:Verse, part 3",
-  "click:Notes",
   "click:More",
   "click:Transforms"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "shares": [
   "notes"
  ],

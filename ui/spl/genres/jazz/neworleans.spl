@@ -33,7 +33,7 @@ let genre = {
     sound: "Trumpet, model", player: "TRUMPET", sings: "JAZZ", level: 0, pan: 17, grows: none,
   },
   rhythm: {
-    sound: "Plunger trumpet, model", plays: "stabs", player: "2ND CORNET", level: 8, pan: 34,
+    sound: "Plunger trumpet, model", plays: "stabs", player: "2ND CORNET", level: 10, pan: 34,
   },
   bassline: {style: "two beat"},
   comping: {style: "four to the bar"},

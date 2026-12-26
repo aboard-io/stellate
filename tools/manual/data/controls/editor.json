@@ -1,0 +1,26 @@
+{
+ "title": "The editor",
+ "about": "The editor stands under the song. It shows one thing at a time, of the chosen track or of the whole song. On a phone it fills the screen, and on the map it opens from its place.",
+ "address": "#t1.sound",
+ "in": "[data-in=work] .za-h",
+ "controls": [
+  {
+   "name": "Parts",
+   "range": "Notes, Sound, Effects, Movement",
+   "about": "Chooses what of the track the editor shows.",
+   "on": "/^(Notes|Sound|Effects|Movement)$/"
+  },
+  {
+   "name": "Parts of the whole song",
+   "range": "Chords, Mix, Perform, Video",
+   "about": "Chooses what of the whole song the editor shows, when it shows the song.",
+   "sometimes": true
+  },
+  {
+   "name": "Close",
+   "range": "Button",
+   "about": "Closes the editor. The song then has the whole height of the window.",
+   "on": "/^Close/"
+  }
+ ]
+}
