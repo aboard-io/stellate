@@ -5671,7 +5671,7 @@ stoats-by-after = somewhere after { $beat }
 
 ## Stoats: the coach. First how to listen, then whereabouts, then plainly
 
-stoats-coach-pulse = Tap your foot with it first: { $beats } beats in a bar. Then hear the { $drum } alone and find it under your foot.
+stoats-coach-pulse = Tap the { $beats } beats of the bar, then listen for where the { $drum } falls against them.
 stoats-coach-count = The { $drum } plays { $count ->
     [one] once
     [2] twice
@@ -5708,8 +5708,8 @@ stoats-coach-extra-near = One { $drum } too many: listen for a gap { $by }.
 stoats-coach-soft = Every { $drum } is in its place, but one of them is only a whisper. Which?
 stoats-coach-soft-near = A whisper of the { $drum } is { $by }.
 stoats-coach-soft-at = Make the { $drum } { $at } soft.
-stoats-coach-firm = One { $drum } is too shy.
-stoats-coach-firm-near = The shy { $drum } is { $by }.
+stoats-coach-firm = One { $drum } sounds softer than the one you heard.
+stoats-coach-firm-near = The softer { $drum } is { $by }.
 stoats-coach-firm-at = The { $drum } { $at } is not a soft one. Make it a hit.
 stoats-coach-roll = One stroke of the { $drum } is really several, very close together.
 stoats-coach-roll-near = The { $drum } stutters { $by }.
@@ -5721,9 +5721,9 @@ stoats-coach-chance-near = The { $drum } that cannot be relied on is { $by }.
 stoats-coach-chance-at = The { $drum } { $at } comes { $chance } % of the time. Maybe does that.
 stoats-coach-length = The { $drum } comes round sooner than the others do. Hear it alone and count until it repeats.
 stoats-coach-length-at = The path of the { $drum } is { $steps } steps long. Put a burrow after them.
-stoats-coach-swing = Every stroke is in its place, but the pattern limps and yours marches. Turn up Swing until they walk alike.
+stoats-coach-swing = Every stroke is in its place. Compare the spaces between the strokes, and turn up Swing until the long and short spaces match.
 stoats-coach-swing-more = Play Listen and then Mine. The strokes between the beats have to come later.
-stoats-coach-straight = Every stroke is in its place, but yours limps more than the pattern does. Turn Swing down.
+stoats-coach-straight = Every stroke is in its place. Your long and short spaces differ more than the pattern’s do, so turn Swing down.
 stoats-coach-swing-at = Set Swing to about { $value } %.
 stoats-coach-accent = That is the pattern. A few strokes lean harder than the rest, if you want to go further. Listen to the { $drum }.
 stoats-coach-accent-near = The { $drum } leans on a stroke { $by }.
@@ -5743,17 +5743,17 @@ stoats-coach-row-last = That is all of the { $drum }.
 stoats-coach-weight = There is a { $drum } { $at }, yes. Listen again to how it is struck: hard, softly, or more than once?
 stoats-coach-near-early = Nearly. Your { $drum } { $at } is a little early.
 stoats-coach-near-late = Nearly. Your { $drum } { $at } is a little late.
-stoats-coach-backbeat = A { $drum } { $at } is a good backbeat, and half the world’s songs have it. This rhythm puts it somewhere else.
+stoats-coach-backbeat = That { $drum } { $at } makes a familiar backbeat, but listen for where this pattern answers.
 stoats-coach-not-here = It could well go there, but this one has no { $drum } { $at }.
-stoats-coach-floor = Four on the floor: that is a good beat, and people would dance. This one leaves some of those kicks out.
-stoats-coach-known = That is a good beat, and it has a name: { $name }. The one you are after is a little different. Listen again.
-stoats-coach-known-one = That is a good beat, and it has a name: { $name }. The one you are after leaves the 1 empty.
+stoats-coach-floor = Four on the floor: that is a good beat. This one leaves some of those kicks out.
+stoats-coach-known = You’ve made the rhythm of { $name }. The one you are after is a little different. Listen again.
+stoats-coach-known-one = You’ve made the rhythm of { $name }. Listen again for what the kick does on one.
 
 ## Stoats: a pattern is built
 
 stoats-built-ear = You built it by ear.
 stoats-built-hints = You built it.
-stoats-built-look = You built it. Try it by ear one day.
+stoats-built-look = Well built: every stroke is in its place. Another day, see how much of it you can find by ear alone.
 stoats-learned = What is new in it: { $adds }.
 # The name of the pattern that comes next follows.
 stoats-next-is = Next: { $name }

@@ -6,7 +6,7 @@
   "sky": "noon",
   "about": "The weight is on three, and one is often left for you to feel.",
   "patterns": [
-    { "id": "reggae-one-drop", "name": "One drop", "tempo": 74, "swing": 56, "level": 2,
+    { "id": "reggae-one-drop", "name": "One drop", "tempo": 74, "level": 2,
       "from": ["one-and-three","rock-half"],
       "drums": {
         "kick": ".... .... X... ....",
@@ -20,11 +20,11 @@
       "drums": {
         "kick": "x... .... x... ....",
         "rim": ".... .... X... ....",
-        "hat": "x.x. x.x. x.x. x.x." },
+        "hat": "x.x. x.xo x.x. x.xo" },
       "adds": "the one put back",
       "why": "The kick returns on one, and the rim still waits for three. The song gains a little muscle.",
       "listen": "The rim is where it was. What has changed below it?" },
-    { "id": "reggae-steppers", "name": "Steppers", "tempo": 80, "level": 1,
+    { "id": "reggae-steppers", "name": "Steppers", "tempo": 80, "level": 2,
       "from": ["four-floor","reggae-one-drop"],
       "drums": {
         "kick": "x... x... x... x...",
@@ -47,20 +47,10 @@
       "drums": {
         "kick": ".... .... X... ....",
         "rim": ".... .... X... ....",
-        "hat": "o.x. o.X. o.x. o.X." },
+        "hat": "o.x. o.Xo o.x. o.Xo" },
       "adds": "ska slowed to a walk",
-      "why": "One hot summer the dancers wanted it slower. The hats still jump off the beat, now with a stress on every second jump.",
+      "why": "Ska at a slower pace. The hats still come off the beat, now with a stress on every second one and a soft, late stroke behind it.",
       "listen": "The hat's strokes are not all alike. Which two are the strongest?" },
-    { "id": "reggae-flyers", "name": "Flying cymbals", "tempo": 76, "level": 3,
-      "from": ["reggae-one-drop","disco-open"],
-      "drums": {
-        "kick": ".... .... X... ....",
-        "snare": ".... .... X... ....",
-        "hat": "x... x... x... x...",
-        "open": "..X. ..X. ..X. ..X." },
-      "adds": "a disco hat over a one drop",
-      "why": "Kingston borrowed the open hat of disco and laid it over a beat with no one. Heaven above, earth below.",
-      "listen": "The hats know nothing of the one drop. What lands on three?" },
     { "id": "reggae-heartbeat", "name": "Heartbeat drums", "tempo": 70, "kit": "hands", "names": {"kick":"Bass drum","tom":"Hand drum"}, "level": 2,
       "from": ["one-and-three"],
       "drums": {
@@ -69,6 +59,16 @@
       "adds": "two beats of a heart",
       "why": "In Rastafarian gatherings the middle drum beats like a heart, lub-dub, and rests. The big drum opens the bar and closes it softly.",
       "listen": "The hand drum speaks twice and rests twice as long." },
+    { "id": "reggae-flyers", "name": "Flying cymbals", "tempo": 76, "level": 3,
+      "from": ["reggae-one-drop","disco-open"],
+      "drums": {
+        "kick": ".... .... X... ....",
+        "snare": ".... .... X... ....",
+        "hat": "x... x... x... x...",
+        "open": "..X. ..X. ..X. ..X." },
+      "adds": "a disco hat over a one drop",
+      "why": "An open hat, as in disco, over a one drop. The cymbals ring between the beats and the drums still wait for three.",
+      "listen": "The hats know nothing of the one drop. What lands on three?" },
     { "id": "reggae-dub", "name": "Dub, mostly space", "tempo": 72, "level": 3,
       "from": ["reggae-rockers"],
       "drums": {
@@ -85,18 +85,18 @@
         "kick": "X..x .... X... ....",
         "snare": "...x ..x. .... x...",
         "hat": "x.x. x.x. x.x. x.x." },
-      "adds": "snares three, three and two apart",
+      "adds": "two snares off the beat and one on it",
       "why": "Jamaica in the eighties, with machines. The kick thins out, and the snare says two off-beat words before it lands on four.",
       "listen": "Two snares off the beat, then one on it." },
-    { "id": "reggae-mento", "name": "Mento", "tempo": 108, "kit": "hands", "names": {"kick":"Rumba box","snare":"Slap","tom":"Hand drum"}, "level": 3,
+    { "id": "reggae-mento", "name": "Mento", "tempo": 108, "kit": "hands", "names": {"kick":"Box bass","snare":"Slap","tom":"Hand drum","hat":"Shaker"}, "level": 3,
       "from": ["tresillo-plain"],
       "drums": {
         "kick": "x... .... x... ....",
         "snare": ".... .... .... x...",
         "tom": ".... ..xx .... ..x.",
         "hat": "x.xx x.xx x.xx x.xx" },
-      "adds": "the older island beat",
-      "why": "Country music from before ska: a thumb box for a bass, a banjo and hand drums. The stress near four still marks every Jamaican beat.",
+      "adds": "an older island beat",
+      "why": "Country music from before ska, with a box for a bass, a banjo and hand drums. A dry stroke marks the last beat of the bar.",
       "listen": "The hand drum speaks before three, and again before one. Which time is shorter?" }
   ]
 }

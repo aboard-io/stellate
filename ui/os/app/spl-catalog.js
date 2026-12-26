@@ -5495,7 +5495,7 @@ window.S88App.splMetadata = {
   "studios/acid-line": {
     "title": "Acid Line",
     "icon": "studioAcid",
-    "about": "Build the beat, write a bass line that squelches, then answer it"
+    "about": "Write two bass lines that take turns over a house beat"
   },
   "studios/acid": {
     "title": "Acid",
@@ -5510,17 +5510,17 @@ window.S88App.splMetadata = {
   "studios/breaks-resample": {
     "title": "Breaks & Resample",
     "icon": "studioDnb",
-    "about": "Fit a resonant bass line under a break, then let it answer the snare"
+    "about": "Fit a bass line around the snare hits in a drum break"
   },
   "studios/build-instrument": {
     "title": "Build Instrument",
     "icon": "studioWest200",
-    "about": "Build a hybrid instrument from a wavefolder, FM and a low-pass gate"
+    "about": "Shape a ringing synth sound with a wavefolder, frequency modulation and a low-pass gate"
   },
   "studios/cabinet": {
     "title": "Cabinet",
     "icon": "studioCabinet",
-    "about": "Patch the big cabinet from one oscillator to its sequencer and filter bank"
+    "about": "Connect the oscillators, filters and sequencer to build a repeating synth line"
   },
   "studios/chord-compass": {
     "title": "CHORD COMPASS",
@@ -5535,17 +5535,17 @@ window.S88App.splMetadata = {
   "studios/cubes": {
     "title": "Cubes",
     "icon": "cube16",
-    "about": "Move a point through a cube of waves, then of chords and of drums"
+    "about": "Explore how the cube changes a sound, a chord sequence and a drum pattern"
   },
   "studios/dj": {
     "title": "DJ",
     "icon": "clipSpin",
-    "about": "Two records and a mixer, to match the tempo, swap the bass and cross over"
+    "about": "Match two records by ear and mix from deck A to deck B"
   },
   "studios/drum-and-bass": {
     "title": "Drum and Bass",
     "icon": "studioDnb",
-    "about": "Chop a break and make it roll, put a reese under it, then switch to half-time"
+    "about": "Rearrange a drum break, add two bass parts and switch to half-time"
   },
   "studios/dub-cartridge": {
     "title": "DUB CARTRIDGE",
@@ -5560,7 +5560,7 @@ window.S88App.splMetadata = {
   "studios/east-coast": {
     "title": "East Coast",
     "icon": "studioEast",
-    "about": "Patch oscillators through a ladder filter and envelopes in a big black modular"
+    "about": "Shape the sound of two oscillators with a filter and add vibrato"
   },
   "studios/form": {
     "title": "Form",
@@ -5603,7 +5603,7 @@ window.S88App.splMetadata = {
   "studios/horns": {
     "title": "Horns & Breath",
     "icon": "studioCabinet",
-    "about": "Make a synth speak like brass: breath, a slow start, two players and vibrato"
+    "about": "Use a synth to try the attack, tuning and vibrato of a brass section"
   },
   "studios/life-sequencer": {
     "title": "LIFE SEQUENCER",
@@ -5613,12 +5613,12 @@ window.S88App.splMetadata = {
   "studios/melody": {
     "title": "Melody",
     "icon": "studioMelody",
-    "about": "Write a tune someone could sing back, over four chords going round"
+    "about": "Write an eight-bar tune over a repeating chord sequence"
   },
   "studios/mix": {
     "title": "Mix",
     "icon": "pMix",
-    "about": "Bring a band's song up from silence, one fader at a time"
+    "about": "Build a mix from silence and check each part against the drums"
   },
   "studios/oscillator-study": {
     "icon": "studioOsc",
@@ -5637,7 +5637,7 @@ window.S88App.splMetadata = {
   "studios/piano-pedals": {
     "title": "Piano & Pedals",
     "icon": "studioMelody",
-    "about": "What makes a struck string: a note that dies away, a soft hammer, twin strings and the pedal"
+    "about": "Use a synth to hear how piano notes fade, overlap and change with the pedal"
   },
   "studios/pocket-canvas": {
     "title": "POCKET CANVAS",
@@ -5652,7 +5652,7 @@ window.S88App.splMetadata = {
   "studios/sing-a-line": {
     "title": "Sing a Line",
     "icon": "oVOICE",
-    "about": "Make a wave sing: open the mouth, stay in tune, shape each word and join the notes"
+    "about": "Shape six synth notes into a phrase you can sing"
   },
   "studios/splice-study": {
     "icon": "T_SPLICE",
@@ -5670,7 +5670,7 @@ window.S88App.splMetadata = {
   "studios/tape": {
     "title": "Tape",
     "icon": "studioReel",
-    "about": "A phrase on tape: slow it, turn it round, cut, splice, loop, echo and wear it"
+    "about": "Edit a recorded phrase with tape speed, cuts, loops and echo"
   },
   "studios/chance-bells": {
     "title": "Ringing the changes",
@@ -6290,12 +6290,12 @@ window.S88App.splMetadata = {
   "studios/west-200": {
     "title": "West 200",
     "icon": "studioWest200",
-    "about": "Patch the cream cabinet from one complex oscillator to a patch that plays itself"
+    "about": "Build a five-step sequence with a separate bass part"
   },
   "studios/west-coast": {
     "title": "West Coast",
     "icon": "studioWest",
-    "about": "Bend sines into timbre and strike it through a low pass gate in a cream modular"
+    "about": "Turn a simple wave into a struck sound with a low-pass gate"
   },
   "transitions/auto": {
     "icon": "rx:AUTO REMIX",

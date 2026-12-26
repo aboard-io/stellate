@@ -4,7 +4,7 @@
   "group": "club",
   "kit": "Twelve-bit kit, sampled",
   "sky": "rain",
-  "about": "London took two kicks out of house and let the hats limp.",
+  "about": "London took two kicks out of house and let the hats swing.",
   "patterns": [
     { "id": "garage-four", "name": "Four-four garage", "tempo": 130, "swing": 62, "level": 2,
       "from": ["house-swung"],
@@ -20,10 +20,10 @@
       "drums": {
         "kick": "x... .... ..x. ....",
         "clap": ".... X... .... X...",
-        "hat": "..x. ..x. ..x. ..x." },
+        "hat": "..xx ..x. ..xx ..x." },
       "adds": "two kicks taken away",
       "why": "The second and fourth kicks are gone and the third is late. The body fills in what is missing, and that is the step.",
-      "listen": "Where house has four kicks, how many are left?" },
+      "listen": "Where house has four kicks, how many are left? Then hear which hat comes late." },
     { "id": "garage-funky", "name": "Funky house, London side", "tempo": 128, "level": 3,
       "from": ["garage-four","dembow-plain"],
       "drums": {
@@ -33,6 +33,24 @@
       "adds": "Caribbean snares on a house kick",
       "why": "The snare plays the first strokes of a soca pattern and then lands on four. Carnival, by way of the club.",
       "listen": "The snare begins off the beat. Where does it finish?" },
+    { "id": "garage-grime", "name": "Grime", "tempo": 140, "level": 3,
+      "from": ["garage-two-step","hh-electro"],
+      "drums": {
+        "kick": "X..x ..x. ..x. ....",
+        "clap": ".... X... .... X...",
+        "hat": "x.x. x..x x.x. x.x." },
+      "adds": "no swing at all",
+      "why": "The steps are even, the edges hard, and there are holes. An MC has something to push against.",
+      "listen": "In the first half the kick goes by threes. Where does it rest?" },
+    { "id": "garage-dub-half", "name": "Half-time wobble", "tempo": 140, "level": 3,
+      "from": ["rock-half","garage-two-step"],
+      "drums": {
+        "kick": "X..x .... ..x. ....",
+        "snare": ".... .... X... ....",
+        "hat": "x... x... x... x..." },
+      "adds": "one snare, and a great deal of floor",
+      "why": "The drums step back so that the bass can move. One snare on three is all the furniture in the room.",
+      "listen": "Tap with the hat. On which tap does the snare fall?" },
     { "id": "garage-skippy", "name": "Skipping hats", "tempo": 132, "swing": 64, "level": 4,
       "from": ["garage-two-step"],
       "drums": {
@@ -53,24 +71,6 @@
       "adds": "a hollow, softer backbeat",
       "why": "Two-step heard through a wall. The snare has become a dry click and everything round it is half asleep.",
       "listen": "Each beat has its own small hat figure. Beats one and three agree." },
-    { "id": "garage-grime", "name": "Grime", "tempo": 140, "level": 3,
-      "from": ["garage-two-step","hh-electro"],
-      "drums": {
-        "kick": "X..x ..x. ..x. ....",
-        "clap": ".... X... .... X...",
-        "hat": "x.x. x..x x.x. x.x." },
-      "adds": "a hard, square swing",
-      "why": "The swing is gone and the holes remain. MCs need a beat with edges to push against.",
-      "listen": "In the first half the kick goes by threes. Where does it rest?" },
-    { "id": "garage-dub-half", "name": "Half-time wobble", "tempo": 140, "level": 2,
-      "from": ["rock-half","garage-two-step"],
-      "drums": {
-        "kick": "X..x .... ..x. ....",
-        "snare": ".... .... X... ....",
-        "hat": "x... x... x... x..." },
-      "adds": "one snare, and a great deal of floor",
-      "why": "The drums step back so that the bass can move. One snare on three is all the furniture in the room.",
-      "listen": "Tap with the hat. On which tap does the snare fall?" },
     { "id": "garage-dub-early", "name": "Early dubstep", "tempo": 140, "swing": 60, "level": 4,
       "from": ["garage-dub-half","garage-skippy"],
       "drums": {
@@ -78,7 +78,7 @@
         "snare": ".... .... X... ....",
         "hat": "..x. .x.x ..x. .x..",
         "rim": ".... .x.. .... ..x." },
-      "adds": "garage's limp at half speed",
+      "adds": "garage's swing at half speed",
       "why": "The skipping hats of garage over one heavy snare. It is light on top and heavy below, with nothing between.",
       "listen": "The hat has a phrase of its own. Does it ever play on the beat?" }
   ]

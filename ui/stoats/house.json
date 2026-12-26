@@ -54,7 +54,7 @@
         "hat": ".x.x .x.x .x.x .x.x",
         "open": "..x. ..x. ..x. ..x." },
       "adds": "swing under a straight kick",
-      "why": "The kick is as square as a table and the hats limp across it. New Jersey's clubs knew that it takes both.",
+      "why": "The kick stays even and the closed hats come a little late. New Jersey's clubs were fond of the two together.",
       "listen": "Are the closed hats exactly halfway between their neighbours?" },
     { "id": "house-toms", "name": "Tribal toms", "tempo": 126, "level": 3,
       "from": ["house-plain"],
@@ -70,7 +70,7 @@
       "drums": {
         "kick": "x... x... x... x...",
         "clap": ".... X... .... X...",
-        "hat": "xxxx xxxx xxxx xxxx",
+        "hat": "xx.x xx.x xx.x xx.x",
         "open": "..x. ..x. ..x. ..x.",
         "snare": ".... .... .... ..xx" },
       "adds": "a snare that kicks the bar over",
@@ -102,10 +102,11 @@
         "snare": ".... X..x .x.. X..x",
         "hat": "x.x. x.x. x.x. x.x." },
       "adds": "a club kick under a chopped break",
-      "why": "A snare from a funk record, kicks from a house one. They were cut together in Baltimore, and neither gives way.",
-      "listen": "Hear the kick alone. Which of the four beats has moved?" },
+      "why": "A chopped snare over heavy club kicks: Baltimore's DJs put the two together. The kick keeps one, two and four, and steps round three.",
+      "listen": "Hear the kick alone. Which of the four beats does it leave out?" },
     { "id": "house-afro", "name": "Afro house", "tempo": 121, "swing": 54, "level": 4,
       "from": ["house-toms","five-spread"],
+      "sounds": { "bell": "Hand drum kit, sampled: AGOGO" },
       "drums": {
         "kick": "x... x... x... x...",
         "hat": "xoxo xoxo xoxo xoxo",
@@ -114,16 +115,6 @@
       "adds": "a bell that walks in threes",
       "why": "The bell takes strides of three across the kick and gathers itself at the end. You can dance to either one, and good dancers do both.",
       "listen": "Tap the kick, then sing the bell over it. They part company after the first stroke." },
-    { "id": "house-log-drum", "name": "Log-drum house", "tempo": 113, "swing": 54, "names": {"tom":"Log drum"}, "level": 4,
-      "from": ["house-deep","afro-kizomba"],
-      "drums": {
-        "kick": "x... x... x... x...",
-        "hat": "xoxo xoxo xoxo xoxo",
-        "rim": "...x ..x. ...x ..x.",
-        "tom": ".... ...X ..x. .X.x" },
-      "adds": "a bass that is a drum",
-      "why": "South African house at a walking pace. The log drum is both the bass and the lead, and it waits until you have stopped expecting it.",
-      "listen": "Nearly two whole beats belong to the others. Then the log drum speaks." },
     { "id": "house-gqom", "name": "Broken kick, dark room", "tempo": 126, "level": 4,
       "from": ["house-plain","tresillo-plain"],
       "drums": {
@@ -134,6 +125,17 @@
       "adds": "house without its floor",
       "why": "Durban took the even kicks away and left a few that stumble. The room fills the holes itself.",
       "listen": "Tap four with your foot. How often does the kick help you?" },
+    { "id": "house-log-drum", "name": "Log-drum house", "tempo": 113, "swing": 54, "names": {"tom":"Log drum"}, "level": 5,
+      "from": ["house-deep","afro-kizomba"],
+      "sounds": { "tom": "World kit, sampled: LOG DRUM" },
+      "drums": {
+        "kick": "x... x... x... x...",
+        "hat": "xoxo xoxo xoxo xoxo",
+        "rim": "...x ..x. ...x ..x.",
+        "tom": ".... ...X ..x. .X.x" },
+      "adds": "a bass that is a drum",
+      "why": "South African house at a walking pace. The log drum is both the bass and the lead, and it waits until you have stopped expecting it.",
+      "listen": "Nearly two whole beats belong to the others. Then the log drum speaks." },
     { "id": "house-footwork", "name": "Footwork", "tempo": 160, "level": 5,
       "from": ["house-gqom","trap-half"],
       "drums": {
@@ -141,8 +143,8 @@
         "clap": ".... .... .... X...",
         "hat": "..x. ..x. ..x. ..x.",
         "tom": ".... .x.. .... .xx." },
-      "adds": "two speeds for two feet",
-      "why": "The kicks run in tresillos at 160 and the clap comes once a bar, as if at 80. In Chicago the feet follow the fast one and the shoulders follow the slow one.",
+      "adds": "quick kicks over one clap",
+      "why": "The kicks go in threes at 160, and there is one clap in the bar. You can follow the quick strokes or the slow pulse underneath, and dancers in Chicago use both.",
       "listen": "Find the clap and count from it. Then let the kick fall into threes." }
   ]
 }

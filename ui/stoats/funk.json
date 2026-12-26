@@ -13,7 +13,7 @@
         "snare": ".... X... .... X...",
         "hat": "x.x. x.x. x.x. x.x." },
       "adds": "a heavy one, and then restraint",
-      "why": "The first beat is where everybody meets. The kick strikes it twice, then stays away until after three.",
+      "why": "The kick leans on the first beat and strikes once more, then stays away until after three. The hole it leaves is part of the beat.",
       "listen": "How long is the kick silent after its first two strokes?" },
     { "id": "funk-off-grid", "name": "Kick between the hats", "tempo": 100, "level": 2,
       "from": ["funk-the-one"],
@@ -22,7 +22,7 @@
         "snare": ".... X... .... X...",
         "hat": "x.x. x.x. x.x. x.x." },
       "adds": "a kick where no hat is",
-      "why": "The second kick falls in a crack that the hat leaves open. That one displaced step is the difference between rock and funk.",
+      "why": "The second kick falls in a crack that the hat leaves open. That one displaced step gives the beat its tug.",
       "listen": "Is the second kick together with a hat, or between two?" },
     { "id": "funk-two-bars", "name": "Question and answer", "tempo": 102, "level": 3,
       "from": ["funk-the-one"],
@@ -70,8 +70,9 @@
       "adds": "no two drums together",
       "why": "A melody shared by three drums. Since nothing sounds at once, every stroke can be heard, and the line snakes.",
       "listen": "Whenever the kick or the snare plays, what does the hat do?" },
-    { "id": "funk-go-go", "name": "Go-go swing", "tempo": 98, "swing": 62, "level": 4,
+    { "id": "funk-go-go", "name": "Go-go swing", "tempo": 98, "swing": 62, "names": {"tom":"Conga"}, "level": 4,
       "from": ["funk-off-grid"],
+      "sounds": { "tom": "Hand drum kit, sampled: CONGA" },
       "drums": {
         "kick": "X..x ..x. ..x. .x..",
         "snare": ".... X... .... X...",
@@ -79,7 +80,7 @@
         "tom": "...x x... ...x x.x." },
       "adds": "hand drums in a swung bar",
       "why": "In Washington the drums go on between songs so that nobody can sit down. The swing is in the sixteenths and the congas talk over it.",
-      "listen": "Put the congas aside first. Does the kick walk evenly or limp?" },
+      "listen": "Put the congas aside first. Are the spaces between the kicks equal?" },
     { "id": "funk-parade", "name": "Street parade", "tempo": 96, "swing": 58, "level": 4,
       "from": ["rock-hambone","funk-ghosts"],
       "drums": {
@@ -106,7 +107,7 @@
         "hat": "xxxx xxx. xxxx x.xx",
         "open": ".... ...x .... .x.." },
       "adds": "everything you know, all at once",
-      "why": "Sixteenth hats, two open ones, four ghosts and a kick that dodges them all. It has been looped more than any other kind of beat because it never sits still and never hurries.",
+      "why": "Sixteenth hats, two of them open, four ghosts, and a kick that touches the beat only once. Each part is small. Together they never sit still.",
       "listen": "Take one drum at a time, the kick first. Do not try to hear it all." }
   ]
 }

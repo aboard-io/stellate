@@ -36,6 +36,16 @@ test('no two are the same: not the name, not the strokes', () => {
   const names = new Map(), sign = new Map();
   for (const p of book.all) { assert(!names.has(p.name), p.name); names.set(p.name, p.id); const s = [p.whole, p.len, p.bar, JSON.stringify(p.drums), p.swing || 0].join(); assert(!sign.has(s), p.id + ' is ' + sign.get(s)); sign.set(s, p.id); }
 });
+const at = (p, k) => Array.from({ length: p.len }, (_, s) => s).filter(s => p.drums[k]?.[s % p.drums[k].length]);
+test('no two have the same drums at the same steps, whatever their weight or tempo', () => {
+  const seen = new Map(); for (const p of book.all) { const s = [p.whole, p.bar, ...Object.keys(p.drums).sort().map(k => k + at(p, k))].join('|'); assert(!seen.has(s), p.id + ' has the strokes of ' + seen.get(s)); seen.set(s, p.id); }
+});
+test('where there is swing, a stroke is moved by it', () => { for (const p of book.all) if (p.swing) assert(p.whole === 16 && Object.keys(p.drums).some(k => at(p, k).some(s => s % 2)), p.id + ' swings and nobody can hear it'); });
+test('the closed hat and the open one, which choke each other, are never struck together', () => { for (const p of book.all) if (!/tambourine|scrape|maracas/i.test(p.names?.hat || '')) { const open = new Set(at(p, 'open')); assert(!at(p, 'hat').some(s => open.has(s)), p.id); } });
+test('inside a family it goes from easy to hard, and nothing is before what it comes from', () => {
+  for (const f of book.families) { const ids = f.patterns.map(p => p.id); f.patterns.forEach((p, i) => { assert(!i || f.patterns[i - 1].level <= p.level, f.id + ': ' + p.id); for (const id of p.from) assert(ids.indexOf(id) < i, p.id + ' is before ' + id); }); }
+});
+test('three times the same and then home: a tihai ends on the first beat', () => { const p = book.get('india-tihai'), high = new Set(at(p, 'rim')); for (const from of [1, 7, 13]) for (const s of [0, 2, 3]) assert(high.has((from + s) % 16), from + '+' + s); for (const s of [4, 10, 0]) assert(p.drums.kick[s], 'no landing on ' + s); });
 test('every link leads somewhere, nothing comes from itself, and all but the first come from something', () => {
   let roots = 0; for (const p of book.all) { if (!p.from.length) ++roots; for (const id of p.from) { assert(book.get(id), p.id + ' comes from ' + id); assert.notEqual(id, p.id); assert(book.get(id).to.includes(p.id)); } }
   assert(roots <= 12, roots + ' come from nothing');

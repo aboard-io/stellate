@@ -11,6 +11,12 @@ module.exports = (H, assert) => {
   const learn = () => St.learn(JSON.stringify({ kits: index.kits, families }));
   const act = (id, a) => { const r = C.act(id, a); assert(r !== false && !r?.error, id + ' ' + JSON.stringify(a) + ' ' + C.whyNot?.(id, a)); };
   return {
+    'stoats: a row sounds as it is called, and every drum of the book is in the library'() {
+      learn(); const words = { kick: 'Kick', snare: 'Snare', clap: 'Clap', hat: 'Hat', open: 'Open hat', rim: 'Rim', bell: 'Bell', tom: 'Tom' }, order = ['kick', 'snare', 'clap', 'hat', 'open', 'tom', 'rim', 'bell'];
+      const kinds = [[/crash/i, /CRASH/], [/\bride\b/i, /RIDE/], [/tambourine/i, /TAMB/], [/\bclaps?\b/i, /CLAP|SNAP/], [/cowbell/i, /COWBELL|BELL$/], [/\bbell\b/i, /BELL|AGOGO/], [/maracas/i, /MARACAS/], [/shaker/i, /SHAKER/], [/scrape/i, /GUIRO/], [/conga|open tone/i, /CONGA|TUMBA|DJEMBE/], [/triangle/i, /TRIANGLE/], [/bongo/i, /BONGO|CONGA/], [/high bongo/i, /BONGO/], [/clave/i, /CLAVE/], [/woodblock/i, /WOODBLOCK/]];
+      for (const f of families) for (const p of f.patterns) { const kit = St.kitNamed(p.kit || f.kit, p.sounds); assert(kit, p.id + ' has no kit');
+        for (const k of Object.keys(p.drums)) { const name = p.names?.[k] || words[k], pad = kit[order.indexOf(k)].name; for (const [said, is] of kinds) if (said.test(name)) { assert(is.test(pad), p.id + ': ' + name + ' is a ' + pad); break; } } }
+    },
     'stoats: every level can be played, and starts unfinished'() {
       const g = St.game(null); assert(g.levels.length >= 12);
       for (const l of g.levels.filter(l => !l.book)) {

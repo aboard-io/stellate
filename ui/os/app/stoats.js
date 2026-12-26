@@ -30,7 +30,7 @@ function fromBook(p, family) {
   const bar = triple ? num : num * whole / den, beat = triple ? 3 : whole / 4, parts = p.groups || Array(Math.ceil(bar / beat)).fill(beat);
   return { id: p.id, name: p.id.replace(/-/g, ' ').toUpperCase(), title: p.name, book: true, family: family.id, goal, start: blank, names: Object.fromEntries(Object.entries(p.names || {}).map(([k, v]) => [DRUMS[k], v])),
     div, bar, len, groups: parts, metre: p.metre || '4/4', meter: triple ? { num: num / 3, den: 4 } : { num, den },
-    set: { tempo: p.tempo, shuffle: p.swing ? Math.round((p.swing - 50) * 4) : 0, found: 0, kit: p.kit || family.kit, sky: p.sky || family.sky } };
+    set: { tempo: p.tempo, shuffle: p.swing ? Math.round((p.swing - 50) * 4) : 0, found: 0, kit: p.kit || family.kit, ...(p.sounds ? { sounds: p.sounds } : {}), sky: p.sky || family.sky } };
 }
 /** take in the book: { kits, families }, as text, so that a room in a page of its own can hand it over */
 function learn(/** @type {string} */ src) {
@@ -218,13 +218,21 @@ const rowOk = (/** @type {any} */ c, /** @type {any} */ a) => {
   try { const r = G.row(game(c.s), a.row ?? ''); return r.length ? '' : msg('stoats-bad-row'); } catch (e) { return String(/** @type {any} */ (e).message); }
 };
 // (the first eight, the same trades in the same places in every kit: a level keeps its beat when another level changes the kit)
-const kitNamed = (/** @type {string} */ name) => { if (mixes[name]) return kitMixed(mixes[name]); const p = /** @type {any} */ (window).S88Library?.named(A.L?.presets?.kits || /** @type {any} */ (window).S88L?.presets?.kits || [], name); return p?.kit ? p.kit.slice(0, 8).map((/** @type {any} */ q, /** @type {number} */ k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) : null; };
-/** a kit of the book's own: a drum of the library in each place, as 'its kit: its name or number' */
-function kitMixed(/** @type {Record<string, string>} */ mix) {
-  const all = A.L?.presets?.kits || /** @type {any} */ (window).S88L?.presets?.kits || [], places = Object.fromEntries(Object.entries(DRUMS).map(([k, id]) => [game().actors.find((/** @type {any} */ a) => a.id === id).plays, mix[k]]));
-  const kit = STANDARD.map((n, k) => { const [from, name] = places[n].split(': '), p = /** @type {any} */ (window).S88Library?.named(all, from)?.kit, q = p && (p[Number(name)] || p.find((/** @type {any} */ x) => x.name === name)); return q && M.patch(Object.assign({ note: 36 + k }, A.clone(q))); });
+const kits = () => A.L?.presets?.kits || /** @type {any} */ (window).S88L?.presets?.kits || [];
+/** a drum of the library, as 'its kit: its name or number', and '@60' behind it for another pitch */
+function drumNamed(/** @type {string} */ words) {
+  const [from, rest] = words.split(': '), [name, note] = rest.split('@'), kit = /** @type {any} */ (window).S88Library?.named(kits(), from)?.kit, q = kit && (kit[Number(name)] || kit.find((/** @type {any} */ x) => x.name === name));
+  return q ? { ...A.clone(q), ...(note ? { note: Number(note) } : {}) } : null;
+}
+/** a kit of the library, or one of the book's own (a drum of the library in each place), with other sounds in some places */
+function kitNamed(/** @type {string} */ name, /** @type {Record<string, string>} */ sounds = {}) {
+  const mix = mixes[name], p = mix ? null : /** @type {any} */ (window).S88Library?.named(kits(), name)?.kit; if (!mix && !p) return null;
+  const place = Object.fromEntries(Object.entries(DRUMS).map(([k, id]) => [game().actors.find((/** @type {any} */ a) => a.id === id).plays, k]));
+  const kit = STANDARD.map((n, k) => { const own = sounds[place[n]] || mix?.[place[n]], q = own ? drumNamed(own) : p?.[k] && A.clone(p[k]); return q && M.patch(Object.assign({ note: 36 + k }, q)); });
   return kit.every(Boolean) ? kit : null;
 }
+/** whether two kits sound the same, as far as their names, pitches and makers tell */
+const kitSign = (/** @type {any[]} */ kit) => (kit || []).map(q => [q.name, q.note, q.ops?.[0]?.type, q.ops?.[0]?.wave].join()).join(';');
 const labs = (/** @type {any} */ s, /** @type {any} */ value) => O.get(s, ['labs']) ? O.set(['labs', 'stoats'], value) : O.set(['labs'], { stoats: value });
 const known = (/** @type {any} */ c, /** @type {any} */ a) => a.id === 'own' || levelOf(c.s, a.id) ? (a.id !== 'own' && !c.s.tracks.some((/** @type {any} */ x) => x.mode === 3 && x.name === TRACK) && c.s.tracks.length >= A.maxTracks() ? msg('stoats-no-room') : '')
   : msg('stoats-which-level', { levels: ['own', ...game(c.s).levels.filter((/** @type {any} */ l) => !l.book).map((/** @type {any} */ l) => l.id), ...(book.size ? [...book.keys()].slice(0, 3).concat('…') : [])].join(', ') });
@@ -257,7 +265,7 @@ C.defs('stoats', [
     run(/** @type {any} */ c, /** @type {any} */ a) {
       const s = c.s, was = state(s), at = place(s), kept = { ...was.shuffles, ...(at ? { [was.level]: s.tracks[at.t].shuffle || 0 } : {}) };
       if (a.id === 'own') return was.level ? [labs(s, { ...was, level: '', shuffles: kept })] : [];
-      const l = levelOf(s, a.id), t0 = s.tracks.findIndex((/** @type {any} */ x) => x.mode === 3 && x.name === TRACK), t = t0 < 0 ? s.tracks.length : t0, kit = kitNamed(l.set.kit), ops = /** @type {any[]} */ ([]);
+      const l = levelOf(s, a.id), t0 = s.tracks.findIndex((/** @type {any} */ x) => x.mode === 3 && x.name === TRACK), t = t0 < 0 ? s.tracks.length : t0, kit = kitNamed(l.set.kit, l.set.sounds), ops = /** @type {any[]} */ ([]);
       const div = l.div ?? 1, fresh16 = (/** @type {any} */ tr) => Object.assign(E.newPattern(name, 16), beat(tr, startOf(l)), l.len ? { len: l.len } : {});
       const name = l.name.slice(0, 16), found = l.set.found ?? l.set.shuffle ?? 0, fresh = a.again || kept[a.id] == null, shuffle = fresh ? found : kept[a.id];
       if (t0 < 0) { // (its own drum track, resting in every part of the song)
@@ -270,7 +278,7 @@ C.defs('stoats', [
         // (a pattern of the book that was opened and left bare gives up its place. With no place left, the oldest goes)
         const bare = l.book && k < 0 ? tr.patterns.findIndex((/** @type {any} */ q) => !q.notes.length) : -1, full = tr.patterns.length >= E.PATTERNS_MAX, to = k >= 0 ? k : bare >= 0 ? bare : full ? l.book ? 0 : -1 : tr.patterns.length;
         if (to < 0) return [];
-        if (kit && kit.map((/** @type {any} */ q) => q.name).join() !== (tr.kit || []).map((/** @type {any} */ q) => q.name).join()) ops.push(O.set(['tracks', t, 'kit'], kit));
+        if (kit && kitSign(kit) !== kitSign(tr.kit)) ops.push(O.set(['tracks', t, 'kit'], kit));
         if (to === tr.patterns.length) ops.push(O.insert(['tracks', t, 'patterns'], to, fresh16(base)));
         else if (k < 0 || a.again) ops.push(O.set(['tracks', t, 'patterns', to], fresh16(base)));
         if (tr.cur !== to) ops.push(O.set(['tracks', t, 'cur'], to));
@@ -311,5 +319,5 @@ function gameNo(/** @type {any} */ a) {
   return odd ? msg('stoats-make-odd', { name: odd.id || odd.name, actors: mine.actors.map((/** @type {any} */ x) => x.id).join(', ') }) : '';
 }
 
-A.stoats = { game, learn, DRUMS, view, text, put, beat, startOf, near, late, sounds, who, padOf, level, place, state, listen, sizeOf, TRACK, HEIGHT };
+A.stoats = { kitNamed, game, learn, DRUMS, view, text, put, beat, startOf, near, late, sounds, who, padOf, level, place, state, listen, sizeOf, TRACK, HEIGHT };
 })();
