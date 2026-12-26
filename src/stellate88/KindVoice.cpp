@@ -132,7 +132,8 @@ static float harder(const Op& o, const touch::Stroke& s, float vel) {
         return d < 0 ? d * surely(o, vel) : d;
     }
     if (o.type == OP_PHYS && kind::freeReed(o.wave)) return (.4f + .7f * vel) * (.075f * s.force - .03f * off);
-    return onBow(o) ? (.4f + .7f * vel) * (.05f * s.force - .025f * off) : 0.f;
+    // (many bows are steadier than one, and what stands out in a section is the accent that is written)
+    return onBow(o) ? (.4f + .7f * vel) * (.05f * s.force - .025f * off) * (kind::sectionOf(o.wave) ? .5f : 1.f) : 0.f;
 }
 static float strike(const Op& o, const touch::Stroke& s, float vel, float k) { return kind::clip(vel + k * harder(o, s, vel), .02f, 1); }
 // The same stroke for other gear. The player is asked on a copy of him: his own turn comes as the voice starts
@@ -162,7 +163,7 @@ static float dB(float x) { return s88m::exp(.1151293f * x); }
 // and the tone darkens by up to 2 dB, back as it arrives.
 static float between(const kind::Ctl& c) {
     if (c.hz <= 0) return 0;
-    const float off = std::fabs(float(12 * s88m::log(c.hz / 440.) / .693147) + 69 - float(c.note));
+    const float off = std::fabs(12 * s88m::log2(float(c.hz) / 440) + 69 - float(c.note));
     return off > 12 ? 0.f : -2.f * std::clamp((off - .35f) * .8f, 0.f, 1.f);
 }
 // winds and brass: the tongue, stroke by stroke, and the breath

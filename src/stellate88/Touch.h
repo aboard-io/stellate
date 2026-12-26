@@ -146,9 +146,9 @@ inline float pushAt(const Stroke& s, float t) { return held(s, t).push; }
 // Vibrato that is the player's: it waits for the note to settle, grows, and is never quite one speed. Cents.
 inline float shake(const Stroke& s, float t, float cents, float rate) {
     using bow::restless;
+    if ((s.length > 0 && s.length < .42f) || t < .22f) return 0;
     Dice d(s.dice ^ 0x51ED27u);
     const float waits = .22f + .38f * d.uni(), much = .45f + .75f * d.uni(), hz = rate * (1 + .09f * d.bi());
-    if (s.length > 0 && s.length < .42f) return 0;
     const float x = std::clamp((t - waits) / .4f, 0.f, 1.f), grown = x * x * (3 - 2 * x) * (1 + .35f * restless(s.dice ^ 0x1f3u, .8 * double(t)));
     return cents * much * grown * s88m::sin(6.2831853f * (hz * (t - waits) + .45f * restless(s.dice ^ 0x3c1u, .9 * double(t))));
 }

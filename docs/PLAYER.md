@@ -33,14 +33,14 @@ On the piano each hand reaches an octave with up to five fingers. On the guitar 
 
 A listener that heard every model alone in a song said much the same of nearly all: every stroke is alike, and held notes stand still. It was right. The same grand piano key struck ten times gave ten copies of one sound, to the last sample. Three things were wrong: 105 of the 165 model sounds had Player at 0; what the player did to a stroke came to under half a dB; and struck things and reeds had no player at all.
 
-So there is one touch for all of them ([Touch.h](../src/stellate88/Touch.h)). It is worked out from the song's seed, the track and the note's place in the song, never from a count of what was played before. So a song plays the same every time, at any block size, from any bar, after a stop or a jump, and an export is what you heard. Keys that fall at one moment are taken in one order: first those let go, then the chord from the bottom up.
+So there is one touch for all of them ([Touch.h](../src/stellate88/Touch.h)). It is worked out from the song's seed, the track and the note's place in the song, never from a count of what was played before. So a song plays the same every time, at any block size or sample rate, from any bar, after a stop or a jump, and an export is what you heard. Each time round a loop is a new passage of time with strokes of its own, and a host's loop is the same as ours. One thing still differs: a slide or a slur from the last note into the first is heard where our loop comes round and not where a host's does. Keys that fall at one moment are taken in one order: first those let go, then the chord from the bottom up.
 
 **A stroke** is one throw of an arm that drifts and puts itself right.
 
 - How hard, with what and where. The three move together a little: a harder stroke is a brighter one.
 - Quick strokes go down and up, thumb and finger, right hand and left. The second is weaker and lands in another place. After a third of a second the hand is ready again and gives the strong one.
 - Each partial is a little its own at every stroke, more so if the string or bar still moved from the last.
-- In a chord the arm is shared and each finger is a little its own, in weight and in time: up to 10 to 16 ms on keys, 28 on an accordion.
+- In a chord the arm is shared and each finger is a little its own, in weight and in time: up to 10 to 16 ms on keys, 28 on an accordion. The time is settled when the note is scheduled: it lasts as long as it was written to, and the MIDI output has the same spread. A chord you play yourself comes when you play it, and a clip's when it was recorded.
 
 **A held note** is one breath or one bow. The pressure comes on, leans, tires and tapers over the written length, and level, tone and a few cents follow it. Most notes swell and settle. Some are leaned on at once, some grow all the way. A note too short for that has none of it. A slur carries the pressure over from the note it leaves. While the pitch is between two notes the pressure eases and the tone darkens. Vibrato waits for the note to settle, and no two waits are alike.
 
@@ -48,7 +48,7 @@ So there is one touch for all of them ([Touch.h](../src/stellate88/Touch.h)). It
 
 **A bar or a pan** rings in pairs a hair apart, so it beats as metal does. The blow is shared between the two, so the bar gives under the mallet as it did.
 
-**A section** is people: each desk has its own moment, weight, vibrato, swell and turn of the bow.
+**A section** is people: each desk has its own moment, weight, vibrato, swell and turn of the bow. The turns are counted in time from the note's start. Many bows are steadier than one, so a section's strokes differ by half as much.
 
 Player is the depth. At 50 (100 for bowed strings) it is a natural player, at 100 a loose one, at 0 none of it is there and the sound is the old one to the last bit. The tabla, the guqin and the singer have players of their own and take none of this.
 
@@ -110,7 +110,8 @@ cmp /tmp/GestureFit.h src/stellate88/GestureFit.h
 ```sh
 node tests/performer.test.mjs
 node tests/string-contact.test.mjs
+cmake --build build/native --target s88touch && build/native/s88touch
 c++ -std=c++17 -O1 -Isrc -Isrc/stellate88 tests/performer-state.cpp -o build/performer-state && build/performer-state
 ```
 
-The first plays ten sounds and checks sharing, finger release and recovery after 36 keys at once. It takes about half a minute. The second checks strings, damping and pickups. The third checks strokes, breath and reset at three sample rates.
+The first plays ten sounds and checks sharing, finger release and recovery after 36 keys at once. It takes about half a minute. The second checks strings, damping and pickups. The third checks the touch: at four block sizes and rates, from a later bar, after a stop and round a loop. The fourth checks strokes, breath and reset at three sample rates.
