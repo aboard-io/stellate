@@ -70,6 +70,7 @@ Table: Commands on this page
 | [`voice.pathClear`](#voice-pathclear) | Removes every point of the path and turns it off. |
 | [`voice.pathLoop`](#voice-pathloop) | Sets what happens at the end of the path of the vowel. |
 | [`voice.pathOn`](#voice-pathon) | Turns the path of the vowel on or off. |
+| [`voice.phrasing`](#voice-phrasing) | Sets how much the engine SINGER phrases as a person does. |
 | [`voice.pull`](#voice-pull) | Sets how far every vowel moves toward the point in the vowel square. |
 | [`voice.rate`](#voice-rate) | Sets how fast the words go by. |
 | [`voice.rd`](#voice-rd) | Sets how the vocal folds close, from pressed to breathy. |
@@ -84,6 +85,7 @@ Table: Commands on this page
 | [`voice.square`](#voice-square) | Chooses a point in the vowel square. |
 | [`voice.stage`](#voice-stage) | Sets how wide the singers stand from left to right. |
 | [`voice.style`](#voice-style) | Chooses the way of singing, or speech. |
+| [`voice.sung`](#voice-sung) | Gives the words of a track to the singer that STELLATE uses for SUNG. |
 | [`voice.tongue`](#voice-tongue) | Moves the tongue on every vowel. |
 | [`voice.type`](#voice-type) | Chooses who sings. |
 | [`voice.vib`](#voice-vib) | Sets how wide the vibrato swings. |
@@ -330,7 +332,7 @@ Table: Arguments of voice.engine
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
-| `value` | number | Yes | 0 to 5 |  | 0 RESON, a chip of filters. 1 TUBE, a model of the throat. 2 FOF, small grains of sound. 3 CUBE, a cube of vowels. 4 VOX-ML, a neural voice. 5 SUNG, fitted to recorded singers. |
+| `value` | number | Yes | 0 to 6 |  | 0 RESON, a chip of filters. 1 TUBE, a model of the throat. 2 FOF, small grains of sound. 3 CUBE, a cube of vowels. 4 VOX-ML, a neural voice. 5 SUNG, fitted to recorded singers. 6 SINGER, one woman or one man, learned from recordings. The voice type says which. |
 
 Needs: a VOICE operator.
 
@@ -1662,6 +1664,35 @@ song.tracks[6].patch.ops[0].morph.on: was 1, now 0
 
 See also: [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.pathClear`](cmd-voice.md#voice-pathclear).
 
+## voice.phrasing
+
+```text
+voice.phrasing value=NUMBER
+```
+
+Sets how much the engine SINGER phrases as a person does. She comes early and late, slides, swells, and breathes. The genre of the song says in which way.
+
+Table: Arguments of voice.phrasing
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 % | 80 | The amount. At 0 she keeps to the notes. |
+
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.engine value=6
+voice.phrasing value=50
+```
+
+```result
+song.tracks[6].patch.ops[0].phrasing: was 80, now 50
+```
+
+See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.vib`](cmd-voice.md#voice-vib).
+
 ## voice.pull
 
 ```text
@@ -2058,6 +2089,34 @@ song.tracks[6].patch.ops[0].style: was 0, now 3
 ```
 
 See also: [`voice.type`](cmd-voice.md#voice-type), [`voice.effort`](cmd-voice.md#voice-effort), [Voices and lyrics](../voices.md#speech).
+
+## voice.sung
+
+```text
+voice.sung t=WHOLE [as=TEXT] [most=WHOLE]
+```
+
+Gives the words of a track to the singer that STELLATE uses for SUNG. If that singer is SUNG itself, the command changes nothing.
+
+Table: Arguments of voice.sung
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, from 0. |
+| `as` | string | No |  |  | The way she phrases: SONG, FOLK, PATTER or POPULAR. Without it, FOLK. |
+| `most` | whole number | No |  |  | The highest note that she sings. The notes over it go down an octave. Without it, every note stays. |
+
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.sung t=6 as="FOLK"
+```
+
+The song does not change.
+
+See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.phrasing`](cmd-voice.md#voice-phrasing).
 
 ## voice.tongue
 

@@ -9,7 +9,6 @@ W.S88SurfaceFeedback = g => {
   /** the editor that is in front, with its track; the room; the map; the song; or the page one starts at */
   function screen() {
     if (W.S88Start.open) return { id: 'start', name: msg('feedback-front') };
-    if (surface().mapped) return { id: 'lib', name: msg('studio-library-map') };
     const { at, name, view } = nav().where(), t = Places.meaning(at)?.t, track = t == null ? null : W.S88.song.tracks[t];
     if (at === 'all' || !at) return { id: 'all', name: /map/.test(view) ? msg('app-map') : msg('app-song') };
     return { id: at, name: track ? g.nice(track.name) + ', ' + name : name || msg('app-song') };
@@ -22,7 +21,8 @@ W.S88SurfaceFeedback = g => {
     if (!region) return '';
     const { in: place } = region.dataset;
     if (place === 'bar') return '';
-    if (place === 'side' || place === 'main') return region.getAttribute('aria-label') || '';
+    // (on a phone an editor has the whole page: it is said by its track, as everywhere)
+    if (place === 'side' || place === 'main' && !Places.meaning(nav().where().at)) return region.getAttribute('aria-label') || '';
     return screen().name.split(', ')[0];
   }
   /** the thing at a point of the Studio's own map, which the shell knows */
@@ -30,7 +30,10 @@ W.S88SurfaceFeedback = g => {
     const map = el.closest('.za-map'), whole = map?.closest('.za');
     if (!whole) return '';
     const a = whole.getBoundingClientRect(), b = el.getBoundingClientRect(), px = x + b.left - a.left, py = y + b.top - a.top;
-    return surface().app.shown().filter(s => px >= s.x && px <= s.x + s.w && py >= s.y && py <= s.y + s.h).at(-1)?.thing.name || '';
+    const thing = surface().app.shown().filter(s => px >= s.x && px <= s.x + s.w && py >= s.y && py <= s.y + s.h).at(-1)?.thing;
+    // (what is in a track has the name of it before its own)
+    const track = W.S88.song.tracks[/^t(\d+)\./.exec(thing?.id)?.[1]];
+    return [track && g.nice(track.name), thing?.name].filter(Boolean).join(', ');
   }
   function song() {
     const now = W.S88.song;

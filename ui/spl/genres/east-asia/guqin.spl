@@ -9,9 +9,10 @@ let genre = {
     follow: "stay", verse: [1, 1], chorus: [1, 1], bridge: [1, 1], settle: true,
   },
   form: {
-    even: true,
-    sections: [{role: "verse", name: "Free opening", bars: 4, with: ["bass", "lead"], tempo: [70, 90]}, {role: "verse", name: "Entering", bars: 8, with: ["bass", "lead"]}, {role: "chorus", name: "In harmonics", bars: 8, with: ["voice"]}, {role: "bridge", name: "Stopped notes", bars: 8, with: ["bass", "lead"], tempo: [108, 116]}, {role: "chorus", name: "In harmonics", bars: 8, with: ["voice", "bass"]}, {role: "verse", name: "Pressing on", bars: 8, with: ["bass", "lead"], tempo: [118, 130]}, {role: "chorus", name: "Last harmonics", bars: 4, with: ["voice"], tempo: [90, 66]}],
+    wait: 2, even: true,
+    sections: [{role: "verse", name: "Free opening", bars: 4, with: ["bass", "lead"], tempo: [70, 90]}, {role: "verse", name: "Entering", bars: 8, with: ["bass", "lead"]}, {role: "chorus", name: "In harmonics", bars: 8, with: ["voice"]}, {role: "bridge", name: "Stopped notes", bars: 8, with: ["bass", "lead"], tempo: [108, 116]}, {role: "chorus", name: "In harmonics", bars: 8, with: ["voice", "bass"]}, {role: "verse", name: "Pressing on", bars: 8, with: ["bass", "lead"], tempo: [118, 130]}, {role: "chorus", name: "Last harmonics", into: "leads in", bars: 4, with: ["voice"], tempo: [90, 66]}],
   },
+  played: {repeats: "free", dynamics: "wide", accents: "even", room: "none"},
   dials: {
     graces: 8, slides: 45, varies: 20, room: 15, rubato: 45, pauses: 25, contrast: 20,
     touch: 68,

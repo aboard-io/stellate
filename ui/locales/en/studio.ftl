@@ -223,6 +223,10 @@ count-beats = { $count ->
     [one] { $count } beat
    *[other] { $count } beats
     }
+count-sixteenths = { $count ->
+    [one] { $count } sixteenth
+   *[other] { $count } sixteenths
+    }
 # Hits of a drum.
 count-hits = { $count ->
     [one] { $count } hit
@@ -253,7 +257,7 @@ daw-amount = Amount
 daw-an-effect-on = An effect on { $name }
 daw-as-it-is = As it is
 daw-attack = Attack
-daw-balance-it-for-me = Balance it for me
+daw-balance-it-for-me = Balance levels
 daw-balanced-undo-brings-your-levels-back = Balanced. Undo brings your levels back
 daw-bars = { $value ->
         [one] { $part }, one bar
@@ -270,8 +274,8 @@ daw-can-be-changed-alone = can be changed alone
 daw-change = Change { $name }
 daw-change-over-the-song = Change over the song…
 daw-change-the-kit = Change the kit
-daw-change-the-sound = Change the sound
-daw-change-the-sound-item = Change the sound…
+daw-change-the-sound = Replace instrument
+daw-change-the-sound-item = Replace instrument…
 daw-chord = Chord
 daw-chord-major = Major
 daw-chord-minor = Minor
@@ -455,7 +459,7 @@ daw-perform-shuffle = Shuffle
 daw-perform-shuffle-about = mixes up the beats
 daw-perform-stutter = Stutter
 daw-perform-stutter-about = repeats a slice
-daw-place = Place
+daw-place = Pan
 daw-place-in = Place in { $name }
 daw-place-in-the-waves = Place in the waves
 daw-plain-sound = Plain
@@ -475,6 +479,7 @@ daw-remove = Remove { $name }
 daw-remove-chord = Remove { $chord }
 daw-rename = Rename…
 daw-repeat-it = Repeat it
+daw-parts = Parts
 daw-rows = Rows
 daw-saved = Saved { $name }
 daw-second-filter = Second filter
@@ -532,7 +537,7 @@ daw-what-they-move = What they move
 daw-where-they-play = Where they play
 daw-which-model = Which model
 daw-whole-kit = Whole kit
-daw-whole-song = Whole song
+daw-whole-song = Master
 daw-wider = Wider
 daw-width = Width
 daw-writing-a-song = Writing a { $name } song…
@@ -540,11 +545,10 @@ daw-your-remix-is-the-arrangement-now = Your remix is the arrangement now. Undo 
 
 ## Districts
 
-districts-add-effect = Add an effect
-districts-add-part = Add a part
-districts-add-sound = Add a sound
-districts-movement = Movement
-districts-shared = Shared
+districts-add-effect = Add effect
+districts-add-part = Add part
+districts-add-sound = Add track
+districts-movement = Automation
 
 ## Export
 
@@ -561,13 +565,13 @@ export-auto = Auto
 export-bars-to = { $part }, bars { $from } to { $to }
 export-before-master = Pre-master
 export-both = Both
-export-bwf-bext = BWF (bext)
+export-bwf-bext = Broadcast WAV
 export-clipping = { $count ->
         [one] It was too loud in one place and the peak was cut.
        *[other] It was too loud in { $count } places and those peaks were cut.
     } Turn the song’s level down, or choose 32-bit.
 export-cut = Cut
-export-daw = DAW & projects
+export-daw = Projects for other programs
 export-dawproject-about = Open format, both ways
 export-each-sound = Each sound
 export-each-sound-about = A file for every sound
@@ -759,6 +763,7 @@ files-this-song-won-t-go-in = This song won’t go in a link: { $error }
 ## Finder
 
 alike-find = Find sounds like…
+alike-find-like = Find sounds like { $name }
 alike-sounds-like-this = Sounds like this
 alike-kits-like-this = Kits like this
 alike-sounds-like = Sounds like { $name }
@@ -810,7 +815,7 @@ browse-not-in-a-clip = { $name } is not a recording. Only a recording can take t
 finder-is-gone = { $value } is gone
 finder-search =
     .aria-label = Find
-    .placeholder = Find anything
+    .placeholder = Search sounds, effects, songs
 finder-throw-away = Throw { $name } away
 finder-throw-away-for-good = Throw { $name } away for good?
 finder-show-on-map = Show it on the map
@@ -895,14 +900,14 @@ folder-experiments = Experiments
 folder-modelled-instruments = Modelled instruments
 folder-modulation = Modulation
 # Commands for settings that change over time.
-folder-movement = Movement
+folder-movement = Automation
 folder-music-theory-lessons = Music theory lessons
 folder-neural-cubes = Neural cubes
 # Pieces a neural sound is built from.
 folder-neural-parts = Neural parts
 # Commands that write notes.
 folder-notes = Notes
-folder-old-machines = Old machines
+folder-whole-instruments = Whole instruments
 # Single layers of a sound.
 folder-operators = Operators
 folder-optical-toys = Optical toys
@@ -951,7 +956,7 @@ folder-woodwind = Woodwind
 
 ## Freeform
 
-freeform-add-a-group-in-where-it = Add a group in Where it goes for VCA faders
+freeform-add-a-group-in-where-it = Make a group in Where it goes. The levels of tracks can then follow it.
 freeform-add-marker-at = Add marker at { $time }
 freeform-add-send-bus = Add send bus
 freeform-audio = Audio
@@ -979,7 +984,7 @@ freeform-free-form-clips-lane = Free-form clips lane
 freeform-free-form-midi-note-editor = Free-form MIDI note editor
 freeform-gain = Gain
 freeform-grid = Grid
-freeform-group-vca = { $name } VCA
+freeform-group-vca = { $name }, all levels
 # $base is the clock the clips keep: BEATS, SEC or SMPTE.
 freeform-heading = { $kind ->
     [audio] Free-Form Audio · { $base }
@@ -997,7 +1002,7 @@ freeform-notes-click-lane-to-add-double = { $count ->
     }
 freeform-offset = Offset { $value }
 freeform-pitch = Pitch
-freeform-pre = Pre { $value }
+freeform-pre = Bus { $value } before the level
 freeform-rate = Rate
 # How many times as fast the clip plays.
 freeform-rate-times = { $rate }x
@@ -1011,12 +1016,12 @@ freeform-start = Start { $time }
 freeform-timebase = Timebase
 freeform-timeline-markers = Timeline markers ({ $tb })
 freeform-timeline-ruler = Timeline ruler
-freeform-toggle-pre-post-fader-send-for = Toggle Pre/Post-fader send for Bus { $value }
+freeform-toggle-pre-post-fader-send-for = Send to bus { $value } before the track’s own level, or after it
 # A track of the song: one instrument and its notes.
-freeform-track-vca = Track VCA
-freeform-track-vca-group = Track VCA group
+freeform-track-vca = Level follows
+freeform-track-vca-group = The group that this track’s level follows
 freeform-trim-start-non-destructive-offset = Trim start (non-destructive offset)
-freeform-vca-buses = VCA & Buses
+freeform-vca-buses = Groups and buses
 freeform-warp-points = { $count ->
         [one] One warp point
        *[other] { $count } warp points
@@ -1152,17 +1157,17 @@ host-error-at-line = Line { $line }: { $error }
 
 io-active = Active
 io-add-bus = Add bus
-io-arm = Arm
-io-arm-2 = Arm
+io-arm = Record
+io-arm-2 = Record
 # Tracks that will be recorded.
-io-armed-tracks = Armed Tracks
-io-audio-input = Audio Input { $index }
+io-armed-tracks = Tracks to record
+io-audio-input = Audio input { $index }
 io-audio-interface = Audio interface
-io-audio-interface-2 = Audio Interface
-io-audio-output = Audio Output { $index }
+io-audio-interface-2 = Audio interface
+io-audio-output = Audio output { $index }
 io-audio-output-device = Audio output device
-io-browser-audio = Browser audio (output routing supported)
-io-browser-audio-backend = Browser audio backend
+io-browser-audio = Sound through the browser
+io-browser-audio-backend = Sound through the browser
 io-buffer = Buffer
 io-buffer-size = Buffer size
 # A bus routes one or more audio channels to a shared destination.
@@ -1175,10 +1180,10 @@ io-bus-width = Bus width
 io-channel = Ch { $channel }
 io-channels = Ch { $first }–{ $last }
 io-clock = Clock
-io-could-not-switch-browser-output-device = Could not switch browser output device
-io-cue = { $name } Cue { $letter }
-io-cue-a = Cue A
-io-cue-b = Cue B
+io-could-not-switch-browser-output-device = The browser did not change the output
+io-cue = { $name }, headphones { $letter }
+io-cue-a = Headphones A
+io-cue-b = Headphones B
 # A sample is one of the 48,000 numbers a second that sound is made of. Not a recording.
 io-delay = { $count ->
     [one] { $count } sample ({ $ms } { -ms })
@@ -1186,33 +1191,33 @@ io-delay = { $count ->
     }
 io-delay-measured = { $how ->
     [guessed] { io-delay }, estimated
-   *[measured] { io-delay }, calibrated
+   *[measured] { io-delay }, measured
     }
 io-e-g-outboard-7-8 = e.g. Outboard 7-8
 io-e-g-vocals-3-4 = e.g. Vocals 3-4
-io-external-hardware-insert-ping = External Hardware Insert & Ping
-io-full-pdc-65-536-spl-cap = Full PDC (65,536 spl cap)
-io-hardware-insert-ping = Hardware insert ping
-io-hardware-insert-return-bus = Hardware insert return bus
-io-hardware-insert-send-bus = Hardware insert send bus
+io-external-hardware-insert-ping = An effect outside the computer
+io-full-pdc-65-536-spl-cap = All delays lined up
+io-hardware-insert-ping = An effect outside the computer
+io-hardware-insert-return-bus = The bus that it comes back on
+io-hardware-insert-send-bus = The bus that it is sent on
 # Sends a click out and listens for it to come back. $result is the delay.
-io-hardware-ping = Hardware ping: { $result }
-io-i-o-patchbay = I/O Patchbay
+io-hardware-ping = Delay outside: { $result }
+io-i-o-patchbay = Inputs and outputs
 io-in = IN
 io-in-number = In { $index }
-io-input-bus = Input Bus
+io-input-bus = Input bus
 io-input-bus-2 = { $name } input bus
-io-input-buses-up-to-32-ch = Input Buses (up to 32 ch)
+io-input-buses-up-to-32-ch = Input buses
 io-khz = { $value } { -khz }
 io-limit = Limit
-io-loopback-unavailable = Loopback unavailable
-io-low-latency-mode-limit-in-milliseconds = Low Latency Mode limit in milliseconds
-io-low-latency-ms = Low Latency { $value } { -ms }
-io-low-latency-off = Low Latency: OFF
-io-low-latency-on = Low Latency: ON
+io-loopback-unavailable = Nothing came back
+io-low-latency-mode-limit-in-milliseconds = The longest delay while you play, in milliseconds
+io-low-latency-ms = Quick, { $value } { -ms }
+io-low-latency-off = Quick while you play: off
+io-low-latency-on = Quick while you play: on
 io-main = Main
 io-measuring = Measuring…
-io-midi-inputs-outputs-clock-mpe = MIDI Inputs, Outputs, Clock & MPE
+io-midi-inputs-outputs-clock-mpe = MIDI inputs and outputs
 io-midi-routing = MIDI routing
 io-monitor = Monitor
 io-monitor-mode = { $name } monitor mode
@@ -1220,42 +1225,42 @@ io-mono = Mono
 io-mpe = MPE
 io-ms = { $value } { -ms }
 io-name = { $title } { $index } name
-io-native-audio-backend = Native audio backend
+io-native-audio-backend = Sound straight to the interface
 io-no-devices = Default system audio (no devices can be listed here)
-io-no-external-midi-ports-detected-yet = No external MIDI ports detected yet. Connect a MIDI device and
-    click Scan Devices.
+io-no-external-midi-ports-detected-yet = No MIDI devices found yet. Connect a MIDI device, then
+    click Look for devices.
 io-none = None
-io-not-calibrated = Not calibrated
+io-not-calibrated = Not measured
 io-offset-ms = Offset { -ms }
 io-out = Out
 io-out-number = Out { $index }
 io-output = Output
-io-output-bus = Output Bus
+io-output-bus = Output bus
 io-output-bus-2 = { $name } output bus
-io-output-cue-buses-up-to-32 = Output & Cue Buses (up to 32 ch)
-io-output-device-updated = Output device updated
-io-pdc-active = PDC Active
-io-ping-hardware = Ping Hardware
+io-output-cue-buses-up-to-32 = Output and headphone buses
+io-output-device-updated = The output is changed
+io-pdc-active = Delays lined up
+io-ping-hardware = Measure the delay
 io-rate = Rate
 io-remove = Remove { $name }
-io-return-bus = Return Bus
-io-round-trip = Round-Trip
-io-routes-a-track-insert-through-an = Routes a track insert through an outboard send/return pair and
-    measures impulse round-trip latency for sample-accurate PDC alignment.
+io-return-bus = Back on
+io-round-trip = There and back
+io-routes-a-track-insert-through-an = A track goes out to a real effect and comes back. The click measures how
+    long that takes, so that the track stays in time.
 io-sample-rate = Sample rate
-io-scan-devices = Scan Devices
-io-send-bus = Send Bus
-io-spl = { $value } spl
+io-scan-devices = Look for devices
+io-send-bus = Out on
+io-spl = { $value } samples
 io-stereo = Stereo
 io-sync = Sync
 io-system-audio = Using default system audio
-io-system-default = System Default
+io-system-default = The computer’s own
 io-timing-offset-ms = { $name } timing offset { -ms }
 # A track of the song: one instrument and its notes.
 io-track = Track
-io-track-routing-arm-monitoring-headphone-cues = Track Routing, Arm, Monitoring & Headphone Cues
-io-track-routing-matrix = Track routing matrix
-io-up-to-32-physical-input-output = { $value }. Up to 32 physical input & output channels.
+io-track-routing-arm-monitoring-headphone-cues = Where each track goes
+io-track-routing-matrix = Where each track goes
+io-up-to-32-physical-input-output = { $value }. Up to 32 inputs and outputs.
 
 ## Land
 
@@ -1318,11 +1323,11 @@ mixer-off = Off
 mixer-on = On
 mixer-order = Order
 mixer-order-hint = { $count ->
-        [one] { $name }, { $index } of one
+        [one] { $name }, { $index } of { $count }
        *[other] { $name }, { $index } of { $count }. The left and right arrows move it
     }
 mixer-order-of-the-shared-effects = Order of the shared effects
-mixer-place = Place
+mixer-place = Pan
 mixer-rename = Rename…
 mixer-rename-or-remove-it = Rename or remove it
 mixer-s = S
@@ -1330,7 +1335,7 @@ mixer-s-instrument = { $name }’s instrument
 mixer-sent-to = Sent to
 # Solo means listen to this track alone. $name is the track name.
 mixer-solo-button = Solo { $name }
-mixer-the-whole-song = The whole song
+mixer-the-whole-song = Master
 # Ducking lowers the track when another source plays.
 mixer-track-routing = { $route ->
         [instrument] { $track } plays { $destination }’s instrument
@@ -1339,16 +1344,16 @@ mixer-track-routing = { $route ->
         [yes] , ducked by { $sources }
        *[other] { "" }
     }
-mixer-vca = VCA { $value }
+mixer-vca = All levels { $value }
 mixer-what-it-listens-for = What it listens for
 mixer-where-goes = Where { $name } goes
 mixer-where-it-goes = Where it goes
-mixer-whole-song = Whole song
+mixer-whole-song = Master
 
 ## Mixing
 
 # This effect goes down while another sound plays. What follows is a menu of sounds.
-mixing-ducked-by = Ducked by
+mixing-ducked-by = Sidechain
 mixing-group = Group { $index }
 mixing-high = High
 mixing-its-sounds-go-to-the-song = its sounds go to the song
@@ -1376,7 +1381,7 @@ moves-can-drive = Drive
 moves-can-edge = Edge
 moves-can-loudness = Loudness
 moves-can-pitch = Pitch
-moves-can-place = Place
+moves-can-place = Pan
 moves-can-pulse-width = Pulse width
 moves-can-through-the-cube-x = Through the cube, X
 moves-can-through-the-cube-y = Through the cube, Y
@@ -1406,6 +1411,8 @@ moves-starts-at = Starts at
 moves-the-wave-on = The wave on { $name }
 moves-two-waves = Two waves
 moves-up-and-back = Up and back
+# A wave of a sound can also move a layer of the video. setting: such as zoom.
+moves-video = Video { $index }, { $setting }
 moves-wave = Wave
 moves-which-cube = Cube
 moves-with-each-note = New with each note
@@ -1488,6 +1495,8 @@ moving-src-how-hard = How hard
 moving-src-how-it-is-let-go = How it is let go
 moving-src-loudness-envelope = Loudness envelope
 moving-src-mod-wheel = Mod wheel
+moving-src-nothing = Nothing
+moving-src-path = Path { $index } along { $axis }
 moving-src-pitch-bend = Pitch bend
 moving-src-pressure = Pressure
 moving-src-the-singer = The singer
@@ -1553,7 +1562,7 @@ notes-copy = Copy
 notes-cut = Cut
 notes-delete = Delete
 notes-doesn-t-play-in = { $name } doesn’t play in { $part }.
-notes-double = Double
+notes-double = Double length
 notes-drum-grid = Drum grid
 notes-duplicate = Duplicate
 notes-eraser = Eraser
@@ -1579,8 +1588,9 @@ notes-how-often-it-plays = How often it plays
 notes-in-key = In the key
 notes-in-use = In use
 notes-join = Join
-notes-loud = Loud
-notes-loudness = Loudness
+notes-loud = Velocity
+notes-loudness = Velocity
+notes-length = Length
 notes-loudness-drums = Drag a hit up or down
 notes-loudness-help = Drag a note up or down
 notes-make-different = Make this one different
@@ -1588,6 +1598,8 @@ notes-make-different = Make this one different
 notes-notes = Notes
 notes-off = Off
 notes-only-changes-now = Only { $part } changes now
+# A part of the song was copied. $part is the copy's name, Verse 2.
+part-copied = { $part } plays the same notes until you change it
 notes-paste = Paste
 notes-pattern-bars = { $count ->
         [one] One bar
@@ -1616,7 +1628,7 @@ notes-shift-a-step-later = Shift a step later
 notes-snap = Snap
 notes-split-in-two = Split in two
 notes-step = Step
-notes-the-size-it-was-at-first = The size it was at first
+notes-fit-all = All of it, from end to end
 notes-these-notes-play-in-places-a = These notes play in { $count } places. A change here changes them
     all.
 notes-tool-tip = { $tool } ({ $key }). { $tip }
@@ -1643,7 +1655,7 @@ parts-cardioid = Cardioid
 parts-ceiling = Ceiling
 parts-ceiling-about = No peak goes over this
 parts-compressor = Compressor
-parts-compressor-short = Comp
+parts-compressor-short = Compressor
 parts-compressor-the-whole-song = Compressor, the whole song
 parts-desk = Desk
 parts-desk-drive = Desk drive
@@ -1661,25 +1673,25 @@ parts-gate = Gate
 # A gentle press on the whole song, so its parts hold together.
 parts-glue = Glue
 parts-high = High
-parts-high-at = High at
+parts-high-at = High freq
 parts-high-cut = High cut
 parts-how-hard-it-presses = How hard it presses
 parts-how-narrow-the-middle-band-is = How narrow the middle band is
 parts-how-narrow-the-upper-band-is = How narrow the upper band is
 parts-it-takes-no-notice-of-what = It takes no notice of what is under this
 parts-its-effects = Its effects
-parts-its-focus = Its focus
+parts-its-focus = Q
 parts-level = { $value } level
 parts-level-added-after-it = Level added after it
 parts-limiter = Limiter
 parts-low = Low
-parts-low-at = Low at
+parts-low-at = Low freq
 parts-low-cut = Low cut
 parts-m = M
 parts-make-up = Make up
 parts-microphones = Microphones
 parts-middle = Middle
-parts-middle-at = Middle at
+parts-middle-at = Mid freq
 parts-middle-below = Mono below
 parts-middle-below-about = Everything under this is in the middle
 parts-mute-button = Mute { $value }
@@ -1689,7 +1701,7 @@ parts-on = On
 parts-out = Out
 parts-pickup = Pickup
 # Pan positions this sound between the left and right speakers.
-parts-place = Place
+parts-place = Pan
 parts-presses-the-whole-song-together-4 = Presses the whole song together, 4 { -db } at most
 parts-ratio = Ratio
 # How hard a compressor presses: 4 to 1.
@@ -1703,7 +1715,7 @@ parts-takes-away-everything-over-it = Takes away everything over it
 parts-takes-away-everything-under-it = Takes away everything under it
 # The sound of recording tape.
 parts-tape = Tape
-parts-the-whole-song = The whole song
+parts-the-whole-song = Master
 parts-the-whole-song-onto-tape = The whole song onto tape
 parts-this-channel-has-all-the-effects = This channel has all the effects it can hold
 parts-this-one-is-heard-through-a = This one is heard through a speaker. They stand in front of that.
@@ -1735,7 +1747,7 @@ plugins-frozen-stem-active-for-web-playback = Frozen stem active for Web playbac
 plugins-host-native-clap-au-or-vst3 = Host native CLAP, AU, or VST3 plugins in an isolated sandbox
     worker, or freeze them for Web.
 plugins-hosted-plugins = Hosted Plugins
-plugins-i-o-patchbay = I/O Patchbay
+plugins-i-o-patchbay = Inputs and outputs
 plugins-it-could-not-be-frozen = It could not be frozen
 plugins-m = M{ $index }
 # A macro is one knob that turns several settings of a plug-in.
@@ -1948,13 +1960,13 @@ room-opening = Opening…
 ## Rooms
 
 rooms-all-chords = All the chords
-rooms-closer = Closer
+rooms-closer = Rooms
 rooms-compose = Compose
 rooms-decks = Decks
 rooms-export = Export
 rooms-face = Instrument
 rooms-harmony = Chords
-rooms-io = I/O Patchbay
+rooms-io = Inputs and outputs
 rooms-is-not-here-yet = { $name } is not here yet
 rooms-learn = Learn
 rooms-neuron = Neuron
@@ -2006,7 +2018,7 @@ rows-draw-it-as = Draw it as
 rows-each-bar = Each bar
 rows-effect-number = effect { $index }
 rows-feel = Feel
-rows-follow-music-scenes = Follow music scenes
+rows-follow-music-scenes = Follow the song’s parts
 rows-hear-it = Hear it
 rows-how-it-comes-in = How it comes in
 rows-in = { $name } in { $part }
@@ -2032,7 +2044,7 @@ rows-press-twice-for-the-full-screen = Press twice for the full screen
 rows-react-fade = Fade
 rows-react-size = Size
 rows-remove = Remove { $name }
-rows-repeat-section = Repeat section
+rows-repeat-section = Repeat part
 rows-rows = Rows
 rows-scene-length = Scene length
 rows-script = Script
@@ -2084,7 +2096,7 @@ rows-what-length = Length
 rows-what-level = Level
 rows-what-low = Low
 rows-what-middle = Middle
-rows-what-place = Place
+rows-what-place = Pan
 rows-what-to-add = What to add
 rows-write-another-video = Write another video
 
@@ -2119,6 +2131,9 @@ score-score = Score
 score-score-press-a-note-to-choose = Score. Press a note to choose it. Up and down move it by a step of
     the key, with Shift by an octave, left and right in time. Tab goes to the next note.
 score-shows = Shows
+score-size = Size
+score-larger = Larger
+score-smaller = Smaller
 score-sounds = Sounds
 score-step = { $note }, step { $step }
 score-text = Text
@@ -2135,7 +2150,7 @@ score-write-it-in = Write it in
 
 settings-filter = Filter
 # Where the point stands between four sounds.
-settings-place = Place
+settings-place = Pan
 
 ## Shelves
 
@@ -2175,8 +2190,8 @@ song-menu-export = Export…
 song-menu-export-note = sound, notes, video
 song-menu-keep-copy = Keep a copy
 song-menu-keep-copy-note = in this browser
-song-menu-keymap-ableton = Ableton
-song-menu-keymap-logic = Logic
+song-menu-keymap-classic = Classic
+song-menu-keymap-pencil = Pencil
 song-menu-keymap-stellate = { -short-brand }
 song-menu-language = Language…
 # The heading of the menu. song-menu-language, with three dots, opens it.
@@ -2197,6 +2212,7 @@ song-menu-rename = Rename…
 song-menu-reset-shortcuts = Reset custom shortcuts
 song-menu-save-disk = Save as a disk
 song-menu-save-disk-note = a picture with the song in it
+song-menu-settings = Settings
 song-menu-shortcuts = Shortcuts…
 song-menu-shortcuts-title = Shortcuts
 song-menu-write-new-song = Write a new song…
@@ -2262,7 +2278,7 @@ start-open-a-song = Open a song
 start-open-the-editor = Open editor →
 start-open-the-example = Open a default song
 start-return = Shape a song
-start-return-about = Turn two notes into three sections.
+start-return-about = Turn two notes into three parts.
 start-sight = Piano sight-reading
 start-sight-about = Play a moving score on your MIDI keyboard, one hand at a time or together.
 start-tape-table = Play with tape loops
@@ -2275,6 +2291,7 @@ start-theory-about = Start with two notes. Try thirds, triads, inversions and se
 surface-chapter = Chapter
 surface-in-this-chapter = In this chapter
 surface-it-becomes-the-instrument-of-this = It becomes the instrument of this sound, with what you have
+surface-it-stays-in-the-song = It stays in the song when this is closed
     made in it
 surface-map-bass = Bass
 surface-map-effect = Effect
@@ -2307,12 +2324,20 @@ surface-page-title = { $song }, a song in { -brand }
 # The bar across the top of the page, as a name for people who cannot see it.
 studio-bar = Song and playing
 # The map of all the sounds, songs, studios and lessons there are.
-studio-library-map = Map of the library
 # The list, at the side of the page, of the song, its tracks and the rooms.
 studio-places = Places
 studio-room = Room
 # The full-size pages for one task, such as the score or the recording.
 studio-rooms = Rooms
+surface-stage-clips = Clips
+surface-stage-returns = Returns
+surface-parts = Parts
+surface-channel = Channel
+surface-group = Group
+surface-first = First step
+surface-first-sound = Add a sound
+surface-first-genre = Choose a genre
+surface-first-lesson = Open a lesson
 studio-track = Track
 surface-this-did-not-open = This did not open: { $error }
 
@@ -2675,7 +2700,7 @@ video-film-drop-again = Drop the file in again
 video-room-across = Across
 # Opens the shelf of footage on a phone.
 video-room-add = Add
-video-room-add-an-effect = Add an effect
+video-room-add-an-effect = Add effect
 video-room-add-footage = Add footage
 video-room-add-footage-help = Bring in a film from this device
 # Puts a picture or film of the shelf on the time line.
@@ -3447,7 +3472,6 @@ studio-labs-press-a-station-to-begin-a = Press a station to begin a route.
 studio-labs-pressed-level-as-from-across-a = Pressed level, as from across a room.
 studio-labs-puts-the-painting-on-the-video = Puts the painting on the video track
 studio-labs-puts-the-picture-as-it-is = Puts the picture as it is now on the video track
-studio-labs-knock-on-berts-door = Knock on Bert’s door. Nell plays it back over the hill. Move the rabbits to change the echo.
 studio-labs-racks = Racks
 studio-labs-radiophonic-workshop = Radiophonic workshop
 studio-labs-reading-the-list-of-pictures = Reading the list of pictures.
@@ -3481,7 +3505,6 @@ studio-labs-straighten = Straighten
 studio-labs-string = String { $note }
 studio-labs-synthbook = Synthbook
 studio-labs-tape = Tape
-studio-labs-a-very-long-goodnight = A very long goodnight
 studio-labs-tape-racks = Tape & racks
 studio-labs-tape-table = Tape Table
 studio-labs-tear-rows-freeze-blocks-and-smear = Tear rows, freeze blocks and smear a picture into the next scene.
@@ -3953,574 +3976,6 @@ post-office-no-room = Every track has three inserts. Remove one to open a post o
 post-office-no-engine =
     Closed for improvements. This copy
     of the engine has no post office yet.
-
-## A very long goodnight
-## A room where two rabbits, Nell and Bert, live on two sides of a hill and a loop of tape runs between their houses.
-
-# How long after the recording head a playing head hears the tape. $beats is as 1.5 beats. $seconds is $count as it is written.
-goodnight-after-record = { $beats } · { $count ->
-    [one] { $seconds } second
-   *[other] { $seconds } seconds
-    } after record
-# A slider and where it is, as Echo 50%.
-goodnight-amount = { $name } { $value }
-# The recording waits for the start of a lap.
-goodnight-armed = Armed
-# It is five in the morning.
-goodnight-asleep = It’s five. Nell sleeps. Bert turns the bell away.
-# $value is $count as it is written, which may be 1.25.
-goodnight-beats = { $count ->
-    [one] { $value } beat
-   *[other] { $value } beats
-    }
-# The bell of the loudspeaker’s horn, which turns.
-goodnight-bell = Aim the bell
-# Bert is a rabbit. A wheel the tape runs round.
-goodnight-bert = Bert’s wheel
-# Read aloud: who speaks, and what he says.
-goodnight-bert-says = Bert. { $line }
-goodnight-cancel = Cancel
-# A button: wipes the tape.
-goodnight-clear = Clear
-goodnight-clear-ask = Remove the recording?
-goodnight-clear-the-tape = Clear the tape
-goodnight-cleared = Tape cleared.
-goodnight-clock = Kitchen clock
-# A lap is once round the loop of tape.
-goodnight-clock-at = Kitchen clock · { $time } · Lap { $lap }
-# He puts on one thing more each time.
-goodnight-comes-out = { $garment ->
-    [gown] Bert comes out in his dressing gown.
-    [scarf] Bert comes out in his scarf.
-    [trousers] Bert comes out in his trousers.
-    [waistcoat] Bert comes out in his waistcoat.
-    [jacket] Bert comes out in his jacket.
-   *[hat] Bert comes out in his hat.
-    }
-goodnight-does-afteryou = Bert moves his peg one sixteenth later.
-goodnight-does-away = Nell turns the pram away.
-goodnight-does-basket = Bert listens to the wastebasket.
-goodnight-does-moth = Nell catches a tap between two fingers.
-goodnight-does-nearer = Bert brings the microphone closer.
-goodnight-does-polish = Bert polishes the head with his shirt.
-goodnight-does-steps = Bert steps sideways to tune the howl.
-goodnight-does-winding = Nell winds the tape round her elbow.
-goodnight-done = Done
-goodnight-door-opens = Bert opens his door.
-goodnight-door-shuts = Bert shuts his door.
-goodnight-echo = Echo
-goodnight-echo-help = How much the hill gives back
-goodnight-feedback = Feedback
-goodnight-feedback-help = How much playback goes back onto the tape
-goodnight-free = Both rabbits are free to move.
-goodnight-hat = Bert raises his hat.
-# A button: knock on Bert’s door.
-goodnight-knock = Knock
-goodnight-knock-help = Tap the brass knocker on Bert’s door
-goodnight-knocked = A knock on Bert’s door goes round on the tape.
-goodnight-knocker = Knock on Bert’s door
-# How long one lap of the tape is.
-goodnight-lap-of = { $count ->
-    [one] Lap { $count } bar
-   *[other] Lap { $count } bars
-    }
-goodnight-let-go = Pulled the tape { $distance } and let go.
-# Nell is a rabbit. A wheel the tape runs round.
-goodnight-nell = Nell’s wheel
-# Read aloud: who speaks, and what she says.
-goodnight-nell-says = Nell. { $line }
-goodnight-no-engine = This engine needs the night commands.
-# The rabbits do this trick only when asked.
-goodnight-off = Off
-# The rabbits do this trick on their own.
-goodnight-on = On
-# A switch: whether the rabbits do this trick without being asked. $name is the trick.
-goodnight-on-their-own = { $name } on their own
-# How long one lap of the tape is.
-goodnight-one-lap = One lap
-goodnight-opening = Nell waves. Bert’s door is shut.
-goodnight-overdub = Overdub
-goodnight-overdub-help = Record over the loop. Press again to stop.
-# A clothes peg on the tape, and what it does there. Loss spoils the sound a little.
-goodnight-peg = { $kind ->
-    [play] Peg { $index }, play
-    [record] Peg { $index }, record
-    [erase] Peg { $index }, erase
-    [loss] Peg { $index }, loss
-   *[off] Peg { $index }, off
-    }
-# The arrow keys, on a peg of the tape.
-goodnight-peg-help = Arrows move half a beat. Hold Shift for a sixteenth note.
-# It stands in a pram.
-goodnight-pram = Loudspeaker
-# The tape was pulled by hand.
-goodnight-pulled = Pulled { $distance }
-# A button: records the song on the tape.
-goodnight-record = Record
-# A lap is once round the loop of tape.
-goodnight-record-help = Record a lap of the song
-goodnight-recording = Recording
-goodnight-set-out = Set out the tape
-# Read aloud for the whole picture.
-goodnight-stage = Nell and Bert. Drag or use the arrows. Hold for a value.
-# A button that keeps both rabbits where they are.
-goodnight-stay = Stay
-goodnight-stay-help = Pause automatic tricks. You can still try one.
-goodnight-stay-put = Both rabbits stay put.
-# A microphone on a stick.
-goodnight-stick = Microphone
-goodnight-stone = Nell puts a stone in the path.
-# Pulling it with a finger.
-goodnight-tape = Pull the tape
-# The buttons and sliders over the picture.
-goodnight-tape-controls = Tape
-# $length is as 960 cm.
-goodnight-tape-length = { $count ->
-    [one] Tape · { $length } · { $count } bar
-   *[other] Tape · { $length } · { $count } bars
-    }
-# The name of the room.
-goodnight-title = A very long goodnight
-# The name of a trick the rabbits do.
-goodnight-trick-afteryou = After you
-# The name of a trick the rabbits do.
-goodnight-trick-away = Turn away
-# The name of a trick the rabbits do.
-goodnight-trick-basket = Listen for loss
-# The name of a trick the rabbits do.
-goodnight-trick-moth = Catch a moth
-# The name of a trick the rabbits do.
-goodnight-trick-nearer = Come closer
-# The name of a trick the rabbits do.
-goodnight-trick-polish = Polish the head
-# The name of a trick the rabbits do.
-goodnight-trick-steps = Step sideways
-# The name of a trick the rabbits do.
-goodnight-trick-winding = Wind the tape
-goodnight-tricks = Tricks
-goodnight-tricks-help = Try one now, or let the rabbits choose.
-# A button: the rabbits do this trick now.
-goodnight-try = Try
-goodnight-try-again = Try again.
-# $name is a trick.
-goodnight-try-named = Try { $name }
-# A thing in the picture and where it stands.
-goodnight-value-of = { $name } · { $value }
-
-## A very long goodnight, what the rabbits say
-## Two old neighbours, both rabbits, who cannot stop saying goodnight. Nell speaks and Bert answers.
-## The lines are drawn by hand in the sky, so each has at most 26 letters. They are dry and kind, with no exclamation marks.
-## The number in an id is the minute of the night from which the line may be said.
-
-# After a knock on the door.
-goodnight-knock-0-nell = Goodnight, Bert.
-# After a knock on the door. Bert’s answer.
-goodnight-knock-0-bert = I saw you, Nell.
-
-# After a knock on the door.
-goodnight-knock-1-nell = You needn't come out.
-# After a knock on the door. Bert’s answer.
-goodnight-knock-1-bert = I was at the door.
-
-# After a knock on the door.
-goodnight-knock-4-nell = That was the first knock.
-# After a knock on the door. Bert’s answer.
-goodnight-knock-4-bert = I owe it an answer.
-
-# After a knock on the door.
-goodnight-knock-15-nell = I only knocked once.
-# After a knock on the door. Bert’s answer.
-goodnight-knock-15-bert = So did you last time.
-
-# Bert brings the microphone closer.
-goodnight-nearer-0-nell = You're coming out again.
-# Bert brings the microphone closer. Bert’s answer.
-goodnight-nearer-0-bert = Only my arm.
-
-# Bert brings the microphone closer.
-goodnight-nearer-1-nell = I could hardly hear it.
-# Bert brings the microphone closer. Bert’s answer.
-goodnight-nearer-1-bert = I could. Thank you.
-
-# Bert brings the microphone closer.
-goodnight-nearer-4-nell = Keep one foot indoors.
-# Bert brings the microphone closer. Bert’s answer.
-goodnight-nearer-4-bert = I've left a slipper.
-
-# Bert brings the microphone closer.
-goodnight-nearer-8-nell = You'll catch cold.
-# Bert brings the microphone closer. Bert’s answer.
-goodnight-nearer-8-bert = I'll change hands.
-
-# Bert brings the microphone closer.
-goodnight-nearer-20-nell = It's getting faint.
-# Bert brings the microphone closer. Bert’s answer.
-goodnight-nearer-20-bert = I'll meet it halfway.
-
-# Nell turns the loudspeaker away.
-goodnight-away-0-nell = I've turned it away.
-# Nell turns the loudspeaker away. Bert’s answer.
-goodnight-away-0-bert = I'll wave to the back.
-
-# Nell turns the loudspeaker away.
-goodnight-away-2-nell = That's loud enough.
-# Nell turns the loudspeaker away. Bert’s answer.
-goodnight-away-2-bert = I heard the quiet one.
-
-# Nell turns the loudspeaker away.
-goodnight-away-5-nell = It's facing the cows.
-# Nell turns the loudspeaker away. Bert’s answer.
-goodnight-away-5-bert = Goodnight to them too.
-
-# Nell turns the loudspeaker away.
-goodnight-away-15-nell = It'll wake the farm.
-# Nell turns the loudspeaker away. Bert’s answer.
-goodnight-away-15-bert = I'll go across.
-
-# Nell turns the loudspeaker away.
-goodnight-away-40-nell = I've tried every way.
-# Nell turns the loudspeaker away. Bert’s answer.
-goodnight-away-40-bert = I felt quite included.
-
-# Bert steps sideways to tune the howl.
-goodnight-steps-0-nell = There it is again.
-# Bert steps sideways to tune the howl. Bert’s answer.
-goodnight-steps-0-bert = I'll try the next bit.
-
-# Bert steps sideways to tune the howl.
-goodnight-steps-1-nell = Mind the wet grass.
-# Bert steps sideways to tune the howl. Bert’s answer.
-goodnight-steps-1-bert = I'm on the same blade.
-
-# Bert steps sideways to tune the howl.
-goodnight-steps-4-nell = It was lower over here.
-# Bert steps sideways to tune the howl. Bert’s answer.
-goodnight-steps-4-bert = Excuse me a moment.
-
-# Bert steps sideways to tune the howl.
-goodnight-steps-8-nell = I can hear your feet.
-# Bert steps sideways to tune the howl. Bert’s answer.
-goodnight-steps-8-bert = I'll do one at a time.
-
-# Nell has put a stone in the path.
-goodnight-stone-0-nell = I've put a stone there.
-# Nell has put a stone in the path. Bert’s answer.
-goodnight-stone-0-bert = That was my spot.
-
-# Nell has put a stone in the path.
-goodnight-stone-20-nell = It still sings there.
-# Nell has put a stone in the path. Bert’s answer.
-goodnight-stone-20-bert = It's much drier.
-
-# Both sounds come at once, and one waits.
-goodnight-afteryou-0-nell = One of us ought to go.
-# Both sounds come at once, and one waits. Bert’s answer.
-goodnight-afteryou-0-bert = I did. That's me back.
-
-# Both sounds come at once, and one waits.
-goodnight-afteryou-1-nell = We've both gone first.
-# Both sounds come at once, and one waits. Bert’s answer.
-goodnight-afteryou-1-bert = I'll put mine back.
-
-# Both sounds come at once, and one waits.
-goodnight-afteryou-4-nell = I spoke over you.
-# Both sounds come at once, and one waits. Bert’s answer.
-goodnight-afteryou-4-bert = I left a little gap.
-
-# Both sounds come at once, and one waits.
-goodnight-afteryou-10-nell = You go on ahead.
-# Both sounds come at once, and one waits. Bert’s answer.
-goodnight-afteryou-10-bert = I'll wait till you do.
-
-# Both sounds come at once, and one waits.
-goodnight-afteryou-30-nell = There were two of you.
-# Both sounds come at once, and one waits. Bert’s answer.
-goodnight-afteryou-30-bert = I'll thank you twice.
-
-# Nell winds the tape round her elbow.
-goodnight-winding-0-nell = Let go on three.
-# Nell winds the tape round her elbow. Bert’s answer.
-goodnight-winding-0-bert = It keeps saying two.
-
-# Nell winds the tape round her elbow.
-goodnight-winding-1-nell = It's still going.
-# Nell winds the tape round her elbow. Bert’s answer.
-goodnight-winding-1-bert = Do rest your arm.
-
-# Nell winds the tape round her elbow.
-goodnight-winding-5-nell = It sounds urgent now.
-# Nell winds the tape round her elbow. Bert’s answer.
-goodnight-winding-5-bert = I didn't mean to rush you.
-
-# Nell winds the tape round her elbow.
-goodnight-winding-15-nell = I meant a short one.
-# Nell winds the tape round her elbow. Bert’s answer.
-goodnight-winding-15-bert = I liked the rest too.
-
-# Nell winds the tape round her elbow.
-goodnight-winding-40-nell = I can't let go yet.
-# Nell winds the tape round her elbow. Bert’s answer.
-goodnight-winding-40-bert = I'll come round.
-
-# Bert polishes the head with his shirt.
-goodnight-polish-0-nell = Use the cloth, Bert.
-# Bert polishes the head with his shirt. Bert’s answer.
-goodnight-polish-0-bert = I've started now.
-
-# Bert polishes the head with his shirt.
-goodnight-polish-2-nell = Your shirt, Bert.
-# Bert polishes the head with his shirt. Bert’s answer.
-goodnight-polish-2-bert = I'm round the back.
-
-# Bert polishes the head with his shirt.
-goodnight-polish-5-nell = That's clear enough.
-# Bert polishes the head with his shirt. Bert’s answer.
-goodnight-polish-5-bert = Just the little bit.
-
-# Bert polishes the head with his shirt.
-goodnight-polish-10-nell = I can hear you breathe.
-# Bert polishes the head with his shirt. Bert’s answer.
-goodnight-polish-10-bert = I'll do that indoors.
-
-# Bert polishes the head with his shirt.
-goodnight-polish-30-nell = You'll wear a hole.
-# Bert polishes the head with his shirt. Bert’s answer.
-goodnight-polish-30-bert = I've changed corners.
-
-# Nell catches a tap, which is a moth.
-goodnight-moth-0-nell = That same little tap.
-# Nell catches a tap, which is a moth. Bert’s answer.
-goodnight-moth-0-bert = I was expecting it.
-
-# Nell catches a tap, which is a moth.
-goodnight-moth-2-nell = I've got it.
-# Nell catches a tap, which is a moth. Bert’s answer.
-goodnight-moth-2-bert = Mind its wings.
-
-# Nell catches a tap, which is a moth.
-goodnight-moth-8-nell = I can still hear it.
-# Nell catches a tap, which is a moth. Bert’s answer.
-goodnight-moth-8-bert = You left a little.
-
-# Nell catches a tap, which is a moth.
-goodnight-moth-25-nell = There's a click now.
-# Nell catches a tap, which is a moth. Bert’s answer.
-goodnight-moth-25-bert = I know where we are.
-
-# Bert listens to the wastebasket for what was lost.
-goodnight-basket-0-nell = There's nothing left.
-# Bert listens to the wastebasket for what was lost. Bert’s answer.
-goodnight-basket-0-bert = There is down here.
-
-# Bert listens to the wastebasket for what was lost.
-goodnight-basket-3-nell = Don't tip it out.
-# Bert listens to the wastebasket for what was lost. Bert’s answer.
-goodnight-basket-3-bert = I'm listening.
-
-# Bert listens to the wastebasket for what was lost.
-goodnight-basket-8-nell = That's the bit we lost.
-# Bert listens to the wastebasket for what was lost. Bert’s answer.
-goodnight-basket-8-bert = It was quite distinct.
-
-# Bert listens to the wastebasket for what was lost.
-goodnight-basket-15-nell = It's mostly dust.
-# Bert listens to the wastebasket for what was lost. Bert’s answer.
-goodnight-basket-15-bert = I heard my name.
-
-# Bert listens to the wastebasket for what was lost.
-goodnight-basket-45-nell = I'll empty it tomorrow.
-# Bert listens to the wastebasket for what was lost. Bert’s answer.
-goodnight-basket-45-bert = After the last one.
-
-# Bert has put on one thing more, and comes to the door.
-goodnight-dress1-0-nell = Expecting company?
-# Bert has put on one thing more, and comes to the door. Bert’s answer.
-goodnight-dress1-0-bert = I heard several of you.
-
-# Bert has put on one thing more, and comes to the door.
-goodnight-dress2-0-nell = That scarf's still wet.
-# Bert has put on one thing more, and comes to the door. Bert’s answer.
-goodnight-dress2-0-bert = Only at your end.
-
-# Bert has put on one thing more, and comes to the door.
-goodnight-dress3-0-nell = Where are you going?
-# Bert has put on one thing more, and comes to the door. Bert’s answer.
-goodnight-dress3-0-bert = Back to bed. Properly.
-
-# Bert has put on one thing more, and comes to the door.
-goodnight-dress4-0-nell = That's your best one.
-# Bert has put on one thing more, and comes to the door. Bert’s answer.
-goodnight-dress4-0-bert = You came to the door.
-
-# Bert has put on one thing more, and comes to the door.
-goodnight-dress5-0-nell = It's only me, Bert.
-# Bert has put on one thing more, and comes to the door. Bert’s answer.
-goodnight-dress5-0-bert = Yes, but once an hour.
-
-# Bert has put on one thing more, and comes to the door.
-goodnight-dress6-480-nell = You won't need a hat.
-# Bert has put on one thing more, and comes to the door. Bert’s answer.
-goodnight-dress6-480-bert = I'd like to raise it.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-5-nell = That was goodnight.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-5-bert = Yes. Goodnight.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-30-nell = You have to be up at five.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-30-bert = Which five?
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-60-nell = You needn't wait for me.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-60-bert = I was waiting for the end.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-90-nell = That was the end.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-90-bert = There's another one.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-120-nell = That's my first goodnight.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-120-bert = You sounded wide awake.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-140-nell = That one's from eight.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-140-bert = I was going to bed then.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-160-nell = I was in bed for that one.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-160-bert = I waved at the window.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-180-nell = That's you saying Nell.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-180-bert = I wondered how he knew.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-200-nell = You've answered yourself.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-200-bert = I was the only one up.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-220-nell = Did you get an answer?
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-220-bert = I'm afraid I did.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-240-nell = That's yesterday's.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-240-bert = It came this morning.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-260-nell = Leave it till tomorrow.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-260-bert = I did.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-280-nell = He thinks it's bedtime.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-280-bert = Nobody's told him.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-300-nell = Let one go by.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-300-bert = Which one?
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-320-nell = Did you let that one go?
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-320-bert = I said sorry instead.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-340-nell = No more apologies.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-340-bert = Sorry.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-360-nell = Try a nod.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-360-bert = Did you get it?
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-380-nell = I heard you nod.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-380-bert = It was the collar.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-400-nell = Just blink, then.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-400-bert = Come a little nearer.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-420-nell = What did you say?
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-420-bert = Nothing. Very distinctly.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-440-nell = I heard you stop.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-440-bert = I did it very slowly.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-460-nell = Keep your hands still.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-460-bert = One of them's gone numb.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-480-nell = Your lunch is wrapped.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-480-bert = I'll take it in.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-505-nell = Shall I wake you at five?
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-505-bert = If you find me asleep.
-
-# The tape plays back what they said earlier in the night.
-goodnight-reply-525-nell = I won't say goodnight.
-# The tape plays back what they said earlier in the night. Bert’s answer.
-goodnight-reply-525-bert = I'll listen out for it.
-
-# The sound has died away.
-goodnight-quiet-120-nell = That was the last one.
-# The sound has died away. Bert’s answer.
-goodnight-quiet-120-bert = I'll give it a minute.
-
-# The sound has died away.
-goodnight-quiet-180-nell = How long is a minute?
-# The sound has died away. Bert’s answer.
-goodnight-quiet-180-bert = I keep starting again.
-
-# The sound has died away.
-goodnight-quiet-240-nell = Who are you waiting for?
-# The sound has died away. Bert’s answer.
-goodnight-quiet-240-bert = Me. I said I'd be back.
-
-# The sound has died away.
-goodnight-quiet-300-nell = What if nobody answers?
-# The sound has died away. Bert’s answer.
-goodnight-quiet-300-bert = Then it'll be my turn.
-
-# The sound has died away.
-goodnight-quiet-360-nell = You can stop listening.
-# The sound has died away. Bert’s answer.
-goodnight-quiet-360-bert = How will I know when?
-
-# The sound has died away.
-goodnight-quiet-420-nell = Did I wake you?
-# The sound has died away. Bert’s answer.
-goodnight-quiet-420-bert = I was lying down awake.
-
-# The sound has died away.
-goodnight-quiet-505-nell = Shall I set the alarm?
-# The sound has died away. Bert’s answer.
-goodnight-quiet-505-bert = It'll expect an answer.
 
 ## Drone lab
 
@@ -5614,7 +5069,7 @@ tap-forget = Stop tapping with the MIDI pad
 keep-short = Keep take
 keep-playing = Keep what I just played
 keep-empty = Play some notes first. Then keep them here.
-keep-room = Make room for another pattern and scene.
+keep-room = Make room for another pattern and part.
 keep-pickup = First beat about { $ms } ms into the phrase
 keep-first = First beat on the first note
 keep-guess = Use this tempo
@@ -6118,11 +5573,51 @@ tabletop-gesture-tip = Keep a dial’s moves with their places in the song, so t
 tabletop-forget = Forget the moves
 tabletop-forget-tip = Forget the moves that were kept, of one dial or of all.
 tabletop-print = Write its strokes as notes
-tabletop-print-tip = Write what it strikes in one round as notes, on a new track.
+tabletop-print-tip = Write what it strikes in one round as notes, on a new track. Of a long round, the first 16 bars.
 tabletop-printed = { $count ->
     [one] Wrote 1 note on a new track
    *[other] Wrote { $count } notes on a new track
 }
+tabletop-bring = Add a whole machine
+tabletop-bring-tip = Stand all the things of a starting table beside what is here.
+tabletop-shift = Move a train
+tabletop-shift-tip = Move a wheel and every wheel that turns with it.
+tabletop-pin = Put a peg in
+tabletop-pin-tip = Put a peg into a wheel at a step, or change how high one is. A higher peg strikes harder.
+tabletop-unpin = Take a peg out
+tabletop-unpin-tip = Take the peg out of a wheel at a step.
+tabletop-slide = Slide a peg
+tabletop-slide-tip = Slide a peg round its wheel, earlier or later, also between two steps.
+tabletop-pins = Set a wheel’s pegs
+tabletop-pins-tip = All of a wheel’s pegs at once, each a step and a height from 1 to 100.
+tabletop-pegs = Set all the pegs
+tabletop-pegs-tip = The pegs of several wheels at once, and how many steps each wheel has.
+tabletop-pattern = Peg a pattern
+tabletop-pattern-tip = Put the drum pattern of a kind of music on the peg wheels. Each wheel takes the part of what it strikes.
+tabletop-patterns = Patterns
+tabletop-learn = From a track
+tabletop-learn-tip = Peg the wheels with the first bar of a drum track.
+tabletop-print-all = To a drum track
+tabletop-print-all-tip = Write what every hammer strikes in one round as notes, on a new drum track. Of a long round, the first 16 bars.
+tabletop-drums-track = Clockwork drums
+tabletop-machines = Whole machines
+tabletop-pegs-title = Pegs
+tabletop-pegs-note = Tap to put a peg in or take it out. Drag one up or down to strike harder or softer.
+tabletop-peg = Step { $step }, a peg { $high } high
+tabletop-hole = Step { $step }, no peg
+tabletop-peg-at = Step { $step }
+tabletop-leans = Its rod moves “{ $dial }” on { $thing }.
+tabletop-leans-nothing = Nothing stands at the end of its rod.
+tabletop-strikes-with = Struck { $high }
+tabletop-clear = Take all out
+tabletop-other = Others
+tabletop-why-no-hole = The wheel has no such step
+tabletop-why-no-peg = There is no peg at that step
+tabletop-why-no-pegs = There is no peg wheel
+tabletop-why-peg-there = There is a peg there already
+tabletop-why-pegs-full = The wheel holds no more pegs
+tabletop-why-no-beat = There is no drum pattern of that name
+tabletop-why-no-drums = That track has no drum notes
 tabletop-why-no-hits = There are no strokes to write
 tabletop-why-no-engine = The engine has not started yet
 tabletop-why-tracks = The song has all its tracks. Remove one first.
@@ -6172,7 +5667,6 @@ tabletop-tape-record-tip = Records a new loop from the next bar, or now when not
 tabletop-tape-lay = Lay it out
 tabletop-tape-open = Heads and posts
 tabletop-tape-open-tip = Opens the Tape Table, where its heads, posts and logs are set
-tabletop-tape-hill = This loop runs over the mountain, so only its box stands here.
 tabletop-notes = Notes
 tabletop-where = Where it stands
 tabletop-across = Across
@@ -6504,3 +5998,110 @@ fourth-group-wheels = Wheels
 fourth-group-drive = Drive
 fourth-pins-left = Pins in the left wheel
 fourth-pins-right = Pins in the right wheel
+
+# The song as tracks: the bar, the dock and the heads (ui/daw-bar.js, ui/daw-dock.js, ui/daw-tracks.js)
+bar-bpm = BPM
+bar-browser = Browser
+bar-hide-browser = Hide the browser
+bar-level = Level of the whole song
+bar-loop = Loop
+bar-metronome = Metronome
+bar-playing = Playing and recording
+bar-show-browser = Show the browser
+bar-song-menu = { $name }, song menu
+bar-stop-recording = Stop recording
+bar-time = Time
+dock-close = Close
+dock-devices = Devices
+dock-mixer = Mixer
+dock-name = Clip, Devices and Mixer
+dock-open = Open
+dock-smaller = Under the song
+dock-tracks = Tracks
+# Whose clip it is, and what it is called: Singer · Verse 1
+dock-two = { $of } · { $name }
+dock-whole = Fill the window
+mixer-add-group = Add group
+mixer-all-channels = All channels
+mixer-more = More for the mixer
+mixer-output = Output
+mixer-open-channel = { $name }, open its channel
+mixer-add-effect-to = Add effect to { $name }
+# A clip of the song, taken along by the mouse or a finger: the bar it comes to, and its beat (5.3)
+hands-bar = Bar { $at }
+keys-mute-on = { $name } is muted
+keys-mute-off = { $name } is heard
+keys-solo-on = { $name } is heard alone
+keys-solo-off = { $name } is no longer alone
+hands-clips = { $count ->
+    [one] { $count } clip
+   *[other] { $count } clips
+}
+hands-copy = Copy
+hands-cut = Cut
+hands-double = Duplicate
+hands-other-kind = This clip goes on a track of its own kind
+hands-paste = Paste
+hands-playhead-inside = Put the playhead inside the clip first
+hands-recording-stays = A recording stays on its own track
+hands-split = Split at the playhead
+# Between left and right, in a narrow column of the mixer
+mixer-centre = C
+mixer-left = { $value }L
+mixer-right = { $value }R
+mixer-console-about = The console and its room, where each track goes, and the groups
+mixer-goes-to-short = Goes to { $to }
+mixer-low-cut-of-key = Sidechain low cut
+mixer-out-of = Output of { $name }: { $to }
+mixer-return-of = Return of { $name }
+mixer-send-of = Send of { $name } to { $to }
+mixer-show-effects = Show the effects of every strip
+mixer-show-sends = Show the sends of every strip
+mixer-turn-off = Turn off
+mixer-turn-on = Turn on
+dev-all = All settings
+dev-all-of = All the settings of { $name }
+dev-earlier = Move earlier
+dev-edit-sound = Edit sound…
+dev-later = Move later
+dev-replace = Replace
+dev-replace-instrument = Replace instrument
+dev-save-preset = Save preset
+dev-send = To { $to }
+track-add = Add track
+track-add-automation = Add automation
+track-arm = Record on { $name }
+track-automation-of = Automation of { $name }
+# what: the settings that move, such as Pan, Bright.
+track-automation-moving = Automation of { $name }: { $what }
+track-cannot-record = { $name } can't be recorded on
+track-clip = Clip
+track-clips-of = Clips of { $name }
+track-lanes = Lanes
+track-lanes-over = Lanes over the tracks
+track-loop-about = Press to turn the loop on or off. Drag it, or its ends, to other bars
+track-loop-clip = Loop it
+track-loop-said = Loop, bars { $from } to { $to }
+track-new-clip = New clip
+track-open-clip = Open
+track-pan = Pan
+track-pan-of = Pan of { $name }
+track-press-to-go-there = Press or drag to go to a bar
+track-return = Return
+track-silent = Silent
+track-volume = Volume
+track-volume-of = Volume of { $name }
+
+## Snap
+
+# What a clip falls on when it is moved, over the tracks: "Snap" stands before it
+snap-auto = Adaptive
+snap-auto-about = Goes by the zoom
+snap-bar = Bar
+snap-half = Half a bar
+snap-beat = Beat
+snap-eighth = 1/8
+snap-sixteenth = 1/16
+snap-off = Off
+snap-of = Snap: { $to }
+snap-fit-about = Show the whole song

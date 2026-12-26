@@ -18,6 +18,7 @@
 #include "StringContact.h"
 #include "Maths.h"
 #include "Model.h"
+#include "Touch.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -614,10 +615,12 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
         n.chi += ph * ph / (mass * wn * wn);
         n.rB += (i & 1 ? -k : k) * n.wB * n.wOut * ph / (mass * wn * wn);
     }
+    touch::Dice dice(c.dice);
     for (int i = 0; i < n.nP; ++i) {
         const double k = i + 1, wn = 2 * PI * k * n.f0 * std::sqrt(1 + d.B * k * k);
         const double sig = d.sigma + d.b3 * wn * wn + n.strikeN * d.eps * epsAt(d, wn);
         n.phi[i] = float(shape(k));
+        if (c.loose > 0) n.phi[i] *= float(touch::partial(double(c.loose) * (i ? 1 : .4), double(c.wet), dice)); // (the string still moved, the felt has turned a little: Touch.h)
         // exact steps of q'' + 2 sig q' + w^2 q = phi F / mass
         const double wd = std::sqrt(std::max(wn * wn - sig * sig, 1.0)), h = n.hstep;
         const double ex = s88m::exp(-sig * h), cs = s88m::cos(wd * h), sn = s88m::sin(wd * h);

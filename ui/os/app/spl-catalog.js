@@ -418,6 +418,7 @@ window.S88App.splFiles = {
     "drone-lab",
     "film-lab",
     "first",
+    "fourth",
     "fugue",
     "glitch-lab",
     "graphical",

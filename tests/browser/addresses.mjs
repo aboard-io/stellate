@@ -39,11 +39,12 @@ await test('song', async () => {
   await p.locator('[data-k=wide]').click();
   await p.locator('[data-k=wide]').click();
   await still(p);
-  await p.evaluate(() => { window.wrote.length = 0; });
-  // (a scroll that goes on for a second writes nothing until it rests)
+  await p.evaluate(() => { window.wrote.length = 0; window.went = []; addEventListener('wheel', () => window.went.push(performance.now()), true); });
+  // (a scroll writes nothing until it rests, however long that is on a busy machine)
   await p.locator('.surface').hover({ position: { x: 600, y: 120 } });
   for (let i = 0; i < 20; ++i) { await p.mouse.wheel(40, 6); await p.waitForTimeout(40); }
-  assert.ok((await p.evaluate(() => window.wrote.length)) <= 1, 'written while it goes');
+  const soon = await p.evaluate(() => window.wrote.map(([at]) => at - window.went.findLast(w => w <= at)).filter(ms => ms < 100));
+  assert.deepEqual(soon, [], 'written while it goes');
   const link = await becomes(p, /^#song@[\d.]+-[\d.]+/, 'the bars in view');
   await still(p);
   const said = await hash(p), seen = range(said);
@@ -107,10 +108,11 @@ await test('both', async () => {
 
 await test('part', async () => {
   const p = await open('');
-  await p.evaluate(() => { const g = S88Surface.page.g; g.U.k = 2; g.U.t = 2; g.U.tab = 'notes'; g.U.shut = false; g.paint(); });
+  // (a part this track plays in: the notes of one it is silent in are those of the next it plays in)
+  await p.evaluate(() => { const g = S88Surface.page.g; g.U.k = 3; g.U.t = 2; g.U.tab = 'notes'; g.U.shut = false; g.paint(); });
   const said = await becomes(p, /^#t2\.notes@/, 'the notes of another part say so'), q = await open(said);
   await still(q);
-  assert.equal(await q.evaluate(() => S88Surface.page.g.U.k), 2);
+  assert.equal(await q.evaluate(() => S88Surface.page.g.U.k), 3);
   await p.close();
   await q.close();
 });
@@ -119,13 +121,16 @@ await test('cards', async () => {
   const p = await open('mix');
   await still(p);
   assert.equal(await hash(p), '#mix');
-  await p.evaluate(() => { document.querySelector('.draw .body').scrollLeft = 1500; });
+  await p.evaluate(() => { document.querySelector('.draw .mxall').scrollLeft = 110; });
   const said = await becomes(p, /^#mix@\w+$/, 'the card in view'), q = await open(said, 390, 844);
   await still(q);
-  const left = await q.evaluate(id => document.querySelector(`[data-card="${id}"]`).getBoundingClientRect().top - document.querySelector('.draw .body').getBoundingClientRect().top, said.split('@')[1]);
-  assert.ok(left > -60 && left < 300, 'the card is in view on a phone: ' + left);
-  await go(q, 'mix@song+');
-  await q.locator('[data-card=song] [data-k="mix.limiter"]').first().waitFor();
+  const seen = await q.evaluate(id => {
+    const r = document.querySelector(`[data-card="${id}"]`).getBoundingClientRect(), box = document.querySelector('.draw .mxall').getBoundingClientRect();
+    return Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top);
+  }, said.split('@')[1]);
+  assert.ok(seen > 40, 'the card is in view on a phone: ' + seen);
+  await go(q, 'master.limit');
+  await q.locator('[data-card] [data-k="mix.limiter"]').first().waitFor();
   await p.close();
   await q.close();
 });
@@ -194,12 +199,38 @@ await test('there and back', async () => {
   const p = await open('');
   await p.evaluate(() => S88Surface.page.enter('rack:west-208'));
   await frame(p).locator('.rk-page').waitFor();
+  // (one rack is made at a time: while the first is, another is not begun)
+  await p.waitForFunction(() => { const R = document.querySelector('#daw iframe').contentWindow.S88RackStudio; return R?.state.rack === 'west-208' && !R.state.busy; });
   await ROOMS.rack.move(p);
   await becomes(p, ROOMS.rack.says, 'the case');
   await go(p, 'rack:west-208/in');
   await p.waitForFunction(() => document.querySelector('#daw iframe')?.contentWindow.S88RackStudio?.state.rack === 'west-208', null, { timeout: 15000 });
   await still(p);
   assert.equal(await hash(p), '#rack:west-208/in');
+  await p.close();
+});
+// #song is the Song view and #map the map, from wherever one comes: a page just opened, the other of the two, or a room over either
+await test('song and map', async () => {
+  const view = p => p.evaluate(() => [S88Surface.app.shell.effective.replace(/^.*:/, ''), !!S88Surface.room].join());
+  const p = await open('song'), song = await view(p);
+  await go(p, 'map');
+  await p.waitForFunction(() => S88Surface.app.shell.effective.endsWith('map'));
+  const map = await view(p);
+  assert.notEqual(song, map);
+  for (const [from, to] of [['map', 'song'], ['song', 'map'], ['map', 'map'], ['song', 'song']]) for (const room of ['', 'lab:drone', 'manual.acid']) {
+    await go(p, from);
+    await still(p);
+    if (room) {
+      await p.evaluate(id => S88Surface.page.enter(id), room);
+      await p.waitForFunction(() => S88Surface.app.state.open.length && !/^#(map|song)$/.test(location.hash), null, { timeout: 15000 })
+        .catch(async () => assert.fail(`${room} over #${from}: ${await hash(p)}`));
+    }
+    await go(p, to);
+    await still(p);
+    assert.equal(await view(p), to === 'map' ? map : song, `#${to} from ${room || 'nothing'} over #${from}`);
+    assert.equal(await hash(p), '#' + to);
+    assert.equal(await p.locator('#daw iframe').count(), 0, 'the room is closed');
+  }
   await p.close();
 });
 // The browser changes an address first and says so a moment later. Whatever the page does every moment is done just then
@@ -218,8 +249,8 @@ await test('a link that is followed is never undone', async () => {
   await p.evaluate(() => addEventListener('popstate', () => window.often.forEach(f => f())));
   for (const to of ['t2.notes', 't3.notes', 't1.notes']) {
     // (a hand has gone somewhere, so the address is the page's to write)
-    await p.getByRole('tab', { name: 'Effects' }).click();
-    await p.waitForFunction(() => /effects/.test(location.hash));
+    await p.getByRole('tab', { name: 'Mixer' }).click();
+    await p.waitForFunction(() => /mix/.test(location.hash));
     await still(p);
     await p.evaluate(to => { location.hash = '#' + to; }, to);
     await p.waitForFunction(id => S88Surface.app.state.open.some(q => q.id === id), to, { timeout: 5000 })

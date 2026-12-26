@@ -50,7 +50,7 @@ let genre = {
 | --- | --- |
 | `name` `from` `blend` | Its name, the genre it starts from, and how much of another to mix in |
 | `group` `year` `place` | Where it is listed, and where it goes on the map |
-| `tempo` `meter` `feel` | The time. `[112, 118]` lets the seed choose. `meter: "none"` is music with no beat: the players breathe together and nothing counts |
+| `tempo` `meter` `feel` | The time. `[112, 118]` lets the seed choose. `meter: "none"` is music with no beat: the players breathe together and nothing counts. `feel: {swing: 66, on: 8}` gives the first of each pair of eighths 66 parts of the beat in a hundred, a shuffle; `on: 16` swings the sixteenths. Eighths come nearer to even in a faster song |
 | `key` `scale` `tune_scale` `tuning` | The notes. A scale is a name, such as `"rast"`, `"pelog nem"` or `"bhairav"`, or a list of half steps: `[0, 1.5, 3, 5, 7, 8, 10]`. A quarter tone is .5, and the tuning follows |
 | `theory` | Its rhythm, scale and tuning from the theory shelf, by their ids: `{rhythm: "rhythm/arab/maqsum", scale: "scale/arab/rast"}`. [How](GENRE-READING.md#the-theory-shelf) |
 | `chant` | Voices with no band: `{kind: "plain", plan: "frame", words: [...]}` |
@@ -60,6 +60,7 @@ let genre = {
 | `turns` | Call and response: `[4, 2]` is four bars for the leader and two for the group, who are the voice that plays `"refrain"` |
 | `timeline` | The pattern a bell or claves keep to: `{steps: [0, 3, 6, 10, 12], follow: 60}`. `follow` is how far the others are drawn to it |
 | `dials` | [How it is played](#dials) |
+| `played` | What a hand does with what is written: `{repeats: {chords: "varied", bass: "exact"}, dynamics: "shaped"}`. [How](#how-a-hand-plays-it) |
 | `drums` | Each drum's steps, 0 to 15, with a chance where it is not every bar. `always` and `never` are rules. `then` gives up to three more bars, `steady` leaves out the small fill every fourth bar, and `cycle` plays it as it is written, with no fill or crash |
 | `bass` `chords` `lead` | Each player's sound, line, level and effects, and `octave`, up or down from where the sound lies |
 | `percussion` `drone` `rhythm` `texture` `counter` `voice` | Players beside the four. `plays` says how: `counter: {sound: "Cello, model", plays: "counter"}`. `player` is their name on the track. `percussion` may have `steps` of its own, over up to sixteen `bars`. Each has `level`, `pan`, `echo` and `reverb` |
@@ -74,9 +75,11 @@ let genre = {
 | --- | --- |
 | `name` `bars` `times` `chance` | What it is called, how long it is, and how often it comes |
 | `with` | Who plays: `["drums", "bass", "lead"]` |
+| `calls` | Who comes in for its last bar only, to lead the others into what follows: `["drums"]` |
 | `lead` | Who has the tune: one player, or a list who take it in turn |
 | `line` | A tune for this section alone, played as it is written |
-| `tempo` | Hundredths of the song's. `[100, 72]` slows down on the way |
+| `tempo` | Hundredths of the song's, kept to the end of the section: the next sets off at its own. `[100, 72]` slows down on the way, and `[56, 58, 55, 57, 55]` goes through each in turn, evenly spaced, as a slow piece breathes |
+| `into` | `"steps"` goes to its speed on the first beat, `"leads in"` over the bar before, and `4` over the last four. Left out, a change of 8 to 60 in a hundred is led into and the rest are steps. `form: {into: "steps"}` says it for every section |
 | `meter` | Another metre: a trio in three, a verse in seven |
 | `key` `scale` `chords` | Where it goes: `key: "fourth up"`, `scale: "dorian"`, and its own chords, a bar each |
 | `comping` `bassline` `melody` `groove` | Another way of playing for this section: `bassline: "walking"` |
@@ -136,9 +139,64 @@ A dial does one thing and leaves the rest of the song as it was. More is what th
 | The low part | `walking` `octaves` `acid` |
 | The chords | `broken` `strum` `skank` `comping` `chugs` `gallop` `rich` `clusters` `pushes` |
 | The drums | `busy` `ghosts` `fills` `hat_rolls` `claps` `cross` `stomp` `kicks` `half_time` `double_time` `chops` |
-| Time | `lilt` `pocket` `rubato` `pauses` `hurries` `slows` |
+| Time | `lilt` `pocket` `floats` `rubato` `pauses` `hurries` `slows` |
 | Loudness | `swells` `accents` `echoes` `contrast` `touch` |
 | Sound | `space` `echo` `dirt` `wear` `bright` |
+
+A pause adds a beat, or half of one where the drums play, or two in a chant. `form: {wait: [2, 0]}` says otherwise: two beats, and none where the drums play.
+
+### How a hand plays it
+
+The composer writes a figure of a few bars, and it comes round for as long as its section lasts. `played` says what a player does with it. Each field is a word for everybody, or a word by player, with `all` for the rest:
+
+```spl part
+played: {repeats: {all: "varied", drums: "exact"}, accents: "offbeat", room: "answers"}
+```
+
+| Field | Words |
+| --- | --- |
+| `repeats` | `exact` copies it note for note. `close` makes a small change at the end of a phrase. `varied` makes one every other bar and a larger one at the end of a phrase. `free` does more |
+| `dynamics` | `level`, `gentle`, `shaped`, `wide`: how far the loudness moves with the beat, the phrase and the line |
+| `accents` | `first`, `backbeat`, `offbeat`, `swing`, `even`: where it leans |
+| `strums` | `block`, `strummed`, `rolled`, `hands`, `section`: how the notes of a chord are struck. Left out, the instrument says |
+| `room` | `none`, `leaves`, `answers`: whether an accompaniment steps back while the tune moves, and replies where it rests |
+
+Left out, the genre's `style` says (`KINDS` in `ui/generators/played.js`). The first time a figure is heard it is as written. The change is one a player makes: a ghost note, a stroke only brushed, another inversion, a push, a step into the next chord. The same seed makes the same ones, and they are notes of the song like any other.
+
+A tune does it by the phrase. The second time, it ends on another note of the chord. The fourth, its last bar goes somewhere else. A chorus is a hook, so only its fourth time differs, and a sung line keeps a note for each syllable.
+
+What is written soft beside what is written loud stays beside it. `dynamics` moves a note a little from where the composer put it, and no further.
+
+`dynamics` does not reach a singer: his level hardly follows the velocity of a note, and his vowels do.
+
+One place decides which parts are kept: `kept` in `ui/generators/played.js`. It gives the reason, and every move asks it. A kept part has the notes, the lengths and the places it is written with. Only its loudness is the player's.
+
+**What stays exact, and why:**
+
+| What | Why |
+| --- | --- |
+| Techno, trance, house and break drums and bass; robot pop, the Berlin school, chip music | A sequencer plays them, and that is the sound |
+| The bass and the short strings of EPICHYBRID | An ostinato, and programmed |
+| Minimalism | The piece is the figure and how it slowly changes |
+| Gamelan, gong kebyar, mbira's rattle, Ewe bells, candombe's drums, and every genre that interlocks | A part fits into the gaps of another: move one note and both are lost |
+| The tune of a raga, a maqam, a dastgah or a court piece | Its phrases have rules of their own, and a changed ending may be a wrong one |
+| Anything that is sung, a tune, a choir's chords or a sung bass | A verse is the same tune with other words |
+| A player beside the four who follows another: `unison`, `thirds`, `skeleton`, `answers`, `counter` and their kin | He took his notes from the tune, and it has been varied already |
+| Any player named a sequencer or an arpeggio, and `arpeggiator` | A machine plays it |
+| A bar in which the `locked` dial has put the bass on the kick | They strike together |
+| A blues tune | It is a line, the same line again, and an answer: the second is the first |
+| A drone: a tanpura, sympathetic strings, any player in the `drone` seat | It is there to be the same |
+| GAMELAN, GONG KEBYAR, DHRUPAD, SIZHU, TARAB, OTTOMAN, SON CUBANO, SAMBA, whole | Marked good as they were, and a blind listener heard no gain in a change. Their `played` line says exact, level, block and none, which leaves every note alone |
+| Any bell, clave, gong, clap, shaker or `timeline` | The others find their place by it |
+| Gagaku and yayue | The part is fixed, and handed down |
+| Chorales, fugues, motets, serial music, studies | Every note is the composer's. Only the loudness is the player's |
+| A `line` with no style to make one, `as written`, `loop`, refrains | The genre wrote them out |
+| A strummer with choked and brushed strokes: samba, choro, funk, disco | The strokes are told apart already. A second change on top would blur them |
+| Hip-hop and trap drums and bass | The loop is the instrument |
+| CONCERTO, all but a little of the tune's loudness | A blind listener followed its inner part better as it was written |
+| The low strings of PIPA | A pulse under a battle: a ghost stroke or a held note in it is heard as a stumble |
+
+A written pattern for a hand drum keeps every stroke, and may gain light ones between. A strumming hand keeps going: a stroke may be lighter, never missing. What it strikes together is on strings of its own, and each string stops when it is struck again. With `block` the chord strikes all at once, and the playback does not spread it either. A section of players (strings, brass, reeds) reads its part, so it adds nothing but another inversion or a longer chord.
 
 ### Inside the instrument
 
@@ -166,6 +224,7 @@ node tests/genre-spl.test.mjs
 node tests/genre-dials.test.mjs
 node tests/genre-review.test.mjs
 node tests/genre-effects.test.mjs
+node tests/played.test.mjs
 ```
 
 These take a few seconds. They check that the data matches the scripts, that every genre makes a sound song, that meters fit, and that effects fit the chip. They cannot tell whether it is any good.

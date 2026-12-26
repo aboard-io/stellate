@@ -15,7 +15,7 @@ const BLACK = [1, 3, 6, 8, 10];
 const newNote = (/** @type {number} */ s, /** @type {number} */ n, /** @type {Partial<Note>} */ o = {}) => Object.assign({ s, n, l: 1, v: 100, p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 }, o);
 // (a drawn note's own fields, where a script or a paste gives them, kept to the schema's ranges: its length and level,
 // chance, condition, ratchet, offset, slide, accent, release and flam; the rest at newNote's)
-const NOTE_RANGE = /** @type {Record<string, [number, number, boolean]>} */ ({ l: [0.01, 256, false], v: [1, 127, true], p: [0, 100, true], c: [0, 5, true], r: [1, 8, true], o: [-100, 100, false], g: [0, 1, true], a: [0, 1, true], rv: [0, 127, true], f: [0, 60, true] });
+const NOTE_RANGE = /** @type {Record<string, [number, number, boolean]>} */ ({ l: [0.01, 256, false], v: [1, 127, true], p: [0, 100, true], c: [0, 5, true], r: [1, 8, true], o: [-100, 100, false], g: [0, 1, true], a: [0, 1, true], rv: [0, 127, true], f: [0, 60, true], j: [0, 15, true] });
 const noteFields = (/** @type {Partial<Note>} */ n) => {
   /** @type {Record<string, any>} */ const o = {}; for (const [k, [lo, hi, whole]] of Object.entries(NOTE_RANGE)) { const x = /** @type {any} */ (n)[k];
   if (typeof x === 'number' && isFinite(x)) o[k] = Math.max(lo, Math.min(hi, whole ? Math.round(x) : x)); }
@@ -200,6 +200,7 @@ const ZOOM = /** @type {{ x: [number, number], y: [number, number] }} */ ({ x: [
 const zoomKept = (/** @type {CommandCtx} */ c) => c.tr.mode === 4 ? U.roll.zoom.sung ||= { x: 0, y: 0 } : U.roll.zoom[c.drum ? 'drum' : 'notes'], zoomAxes = (/** @type {{ axis?: string }} */ a) => /** @type {('x' | 'y')[]} */ (a.axis === 'both' ? ['x', 'y'] : a.axis === 'x' || a.axis === 'y' ? [a.axis] : []);
 const zoomTo = (/** @type {CommandCtx} */ c, /** @type {{ to?: number, d?: number }} */ a, /** @type {'x' | 'y'} */ k) => { if (a.to != null) return a.to > 0 ? clamp(a.to, ...ZOOM[k]) : 0; const was = zoomKept(c)[k] || A.rollFit[k]; return clamp(was * Math.pow(1.3, a.d || 0), k === 'x' ? Math.max(ZOOM.x[0], Math.min(was, A.rollFit.least)) : ZOOM.y[0], ZOOM[k][1]); };
 const LP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'lanes']);
+window.S88Doc.rules.push(E.sameMangles);
 const MP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'mangles']);
 const S3 = window.S88Schema;
 // what a lane can move: the perform parameters and sound targets, and each mangle's parameters
@@ -383,7 +384,9 @@ C.defs('notes', [
   { id: 'pattern.name', args: {}, label: 'PATTERN NAME', noIcon: 'text', tip: 'Rename the pattern', value: { path: c => ['tracks', c.t, 'patterns', c.p, 'name'] }, gen: (c, r) => ({ value: 'P' + rnd(r, 99) }) },
   { id: 'pattern.len', args: {}, label: 'STEPS', short: 'STEPS', noIcon: 'a number', tip: 'Pattern length in steps', value: { path: c => ['tracks', c.t, 'patterns', c.p, 'len'], also: (c, a, v) => E.setPatternLength(c.s, c.t, c.p, v).slice(1) }, gen: (c, r) => ({ value: 1 + rnd(r, 64) }) },
   { id: 'pattern.double', args: {}, writes: ['tracks.*.patterns'], label: 'DOUBLE', short: 'DOUBLE', icon: 'noteRepeat', whyNot: 'A pattern holds 256 steps at most', when: c => c.pat.len <= 128, tip: 'Make the pattern twice as long, with its notes again in the second half', gen: () => ({}),
-    run: c => { const ops = E.setPatternLength(c.s, c.t, c.p, c.pat.len * 2), d = O.applyAll(c.s, ops); return ops.concat(E.addNotes(d, c.t, c.p, c.pat.notes.filter(n => n.s < c.pat.len).map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + c.pat.len, id: 0, lines: [] }))))); } },
+    run: c => { const ops = E.setPatternLength(c.s, c.t, c.p, c.pat.len * 2), d = O.applyAll(c.s, ops), l = /** @type {any} */ (c.pat).spans;
+      if (l) ops.push(O.set(['tracks', c.t, 'patterns', c.p, 'spans'], l.concat(l.map((/** @type {any} */ q) => ({ ...q, s: q.s + c.pat.len }))))); // (the clips in it, twice too)
+      return ops.concat(E.addNotes(d, c.t, c.p, c.pat.notes.filter(n => n.s < c.pat.len).map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + c.pat.len, id: 0, lines: [] }))))); } },
   // a track's feel (the engine's humanize and groove, Mangles.cpp humanizeNote): HUMAN drifts each note's time and
   // velocity a little, the same on every play; GROOVE plays the whole track late (+) or early (-), half a step at most
   { id: 'track.human', args: {}, label: 'HUMAN', short: 'HUMAN', noIcon: 'a number', tip: 'How loosely the track plays: each note a little off in time and level',
@@ -506,9 +509,9 @@ C.defs('notes', [
     run: c => { const at = sel(c).map(i => c.pat.notes[i].s); return setSelNotes(c, nt => ({ l: Math.max(1, Math.min(c.pat.len, ...at.filter(s => s > nt.s)) - nt.s) })); } },
   { id: 'sel.time', needs: selNeeds, args: { by: 'num', from: 'int?' }, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: (c, a) => a.by < 1 ? 'TWICE AS FAST' : 'TWICE AS SLOW', icon: (c, a) => a.by < 1 ? 'noteShorten' : 'noteLengthen', requires: ['notes.sel'], when: (c, a) => hasSel(c) && a.by > 0 && a.by <= 8, tip: 'Bring the selected notes closer together (by 0.5) or further apart (by 2), from the first of them or from a step', gen: (c, r) => ({ by: r() < 0.5 ? 0.5 : 2 }),
     run: (c, a) => { const from = a.from ?? Math.min(...sel(c).map(i => c.pat.notes[i].s)); return setSelNotes(c, nt => { const end = rowLength(c, nt.n), s = clamp(Math.round(from + (nt.s - from) * a.by), 0, end - 1); return c.drum ? { s } : { s, l: clamp(Math.round(NL(nt) * a.by), 1, Math.max(1, end - s)) }; }); } },
-  { id: 'sel.field', needs: selNeeds, args: { k: 'str', value: 'int' }, whyNot: 'Select some notes first', label: 'NOTE SETTING', noIcon: 'a field', when: (c, a) => hasSel(c) && ['v', 'p', 'c', 'r', 'g', 'a', 'rv', 'f'].includes(a.k), tip: (c, a) => /** @type {Record<string, string>} */ ({ v: 'Velocity', p: 'The chance it plays', c: 'When it plays: every pass, 1 in 2, or only in a fill', r: 'Repeat the note within its step', g: 'Glide into it from the note before', a: 'Accent it', rv: 'Release velocity: how fast the key comes up (RELEASE VEL)' })[a.k] || '',
-    gen: (c, r) => { const k = ['v', 'p', 'c', 'r', 'g', 'a', 'rv', 'f'][rnd(r, 8)]; return { k, value: { v: 1 + rnd(r, 127), p: rnd(r, 101), c: rnd(r, 6), r: 1 + rnd(r, 8), g: rnd(r, 2), a: rnd(r, 2), rv: rnd(r, 128), f: rnd(r, 61) }[k] }; },
-    run: (c, a) => setSelNotes(c, () => ({ [a.k]: a.k === 'rv' ? clamp(Math.round(a.value), 0, 127) : a.k === 'f' ? clamp(a.value, 0, 60) : a.value })) },
+  { id: 'sel.field', needs: selNeeds, args: { k: 'str', value: 'int' }, whyNot: 'Select some notes first', label: 'NOTE SETTING', noIcon: 'a field', when: (c, a) => hasSel(c) && ['v', 'p', 'c', 'r', 'g', 'a', 'rv', 'f', 'j'].includes(a.k), tip: (c, a) => /** @type {Record<string, string>} */ ({ v: 'Velocity', p: 'The chance it plays', c: 'When it plays: every pass, 1 in 2, or only in a fill', r: 'Repeat the note within its step', g: 'Glide into it from the note before', a: 'Accent it', rv: 'Release velocity: how fast the key comes up (RELEASE VEL)', j: 'How a bow or a breath joins it to the note before; 4 more plucks it, 8 more puts the mute on' })[a.k] || '',
+    gen: (c, r) => { const k = ['v', 'p', 'c', 'r', 'g', 'a', 'rv', 'f', 'j'][rnd(r, 9)]; return { k, value: { v: 1 + rnd(r, 127), p: rnd(r, 101), c: rnd(r, 6), r: 1 + rnd(r, 8), g: rnd(r, 2), a: rnd(r, 2), rv: rnd(r, 128), f: rnd(r, 61), j: rnd(r, 16) }[k] }; },
+    run: (c, a) => setSelNotes(c, () => ({ [a.k]: a.k === 'rv' ? clamp(Math.round(a.value), 0, 127) : a.k === 'f' ? clamp(a.value, 0, 60) : a.k === 'j' ? clamp(Math.round(a.value), 0, 15) : a.value })) },
   { id: 'rhythm.make', args: { a: 'str?', b: 'str?', n: 'int?', pad: 'int?', x: 'num', y: 'num?', z: 'num?' }, writes: ['tracks.*.patterns'], label: 'A BAR FROM THE RHYTHM CUBE', icon: 'steps',
     when: (c, a) => Number.isFinite(a.x) && !rhythmProblem(c, a), whyNot: rhythmProblem,
     tip: 'Write the row\'s hits from a place in the rhythm cube',

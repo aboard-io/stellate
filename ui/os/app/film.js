@@ -90,7 +90,7 @@ C.defs('vid', [
   // the film whole
   { id: 'film.load', args: { film: 'obj' }, writes: ['film'], label: 'PUT A FILM IN', short: 'FILM', icon: 'pVid', when: (c, a) => !!a.film && Array.isArray(a.film.scenes) && a.film.scenes.length > 0, whyNot: 'A film has a scene at least', tip: 'Put a whole film in the place of this one, with its own strip of scenes', gen: () => ({ film: { scenes: [plain(0), plain(1)] } }),
     run: (c, a) => [O.set(['film'], { ...copy(a.film), linked: false, scenes: named(a.film.scenes) })] },
-  { id: 'film.link', args: { film: 'obj?' }, writes: ['film', 'scenes', 'sections'], label: 'FOLLOW MUSIC SCENES', short: 'FOLLOW', icon: 'link', when: (c, a) => c.s.sections.length > 0 && (!linked(c.s) || !!a.film) && (!a.film || (a.film.scenes || []).length > 0), whyNot: c => c.s.sections.length ? 'The film follows the music already' : 'The song has no sections yet. Add a scene to it first', tip: 'Fit the film to the music: a scene of it for each section. Repeated sections share a picture',
+  { id: 'film.link', args: { film: 'obj?' }, writes: ['film', 'scenes', 'sections'], label: 'FOLLOW THE PARTS', short: 'FOLLOW', icon: 'link', when: (c, a) => c.s.sections.length > 0 && (!linked(c.s) || !!a.film) && (!a.film || (a.film.scenes || []).length > 0), whyNot: c => c.s.sections.length ? 'The film follows the music already' : 'The song has no sections yet. Add a scene to it first', tip: 'Fit the film to the music: a scene of it for each section. Repeated sections share a picture',
     gen: c => linked(c.s) ? null : {}, run: (c, a) => {
       const s = c.s, film = a.film || filmOf(s, a), list = named(film.scenes), seen = new Set(), ops = [O.set(['film'], { linked: true, master: copy(film.master || {}) })];
       s.sections.forEach((sec, i) => {
@@ -109,7 +109,7 @@ C.defs('vid', [
       const ops = E.copySection(c.s, a.i); return ops.length ? ops.concat(O.set(['scenes', c.s.scenes.length, 'picture'], n), O.set(['sections', a.i + 1, 'picture'], null)) : [];
     } },
   { ...base, id: 'film.dup', writes: ['film'], label: 'COPY SCENE', icon: 'dup', when: (c, a) => !linked(c.s) && has(c, a) && count(c.s, a) < MOST, whyNot: alone, tip: 'The same scene again, after this one',
-    run: (c, a) => { const l = copy(filmOf(c.s, a).scenes), x = l[a.i], n = named([...l, { ...copy(x), id: '', name: String(x.name || 'SCENE').slice(0, 22) + ' 2', objects: things(x).map((/** @type {any} */ o) => ({ ...o, id: '' })) }]).pop(); l.splice(a.i + 1, 0, n); return strip(c, a, l); } },
+    run: (c, a) => { const l = copy(filmOf(c.s, a).scenes), x = l[a.i], n = named([...l, { ...copy(x), id: '', name: window.S88Names.copyName({ scenes: l }, x.name), objects: things(x).map((/** @type {any} */ o) => ({ ...o, id: '' })) }]).pop(); l.splice(a.i + 1, 0, n); return strip(c, a, l); } },
   { ...base, id: 'film.remove', writes: ['film'], label: 'REMOVE SCENE', icon: 'trash', when: (c, a) => !linked(c.s) && has(c, a) && count(c.s, a) > 1, whyNot: (c, a) => !linked(c.s) && has(c, a) ? 'A film keeps one scene at least' : alone(c, a), needs: () => ['film.add', { i: 0 }], tip: 'Take a scene out of the film',
     run: (c, a) => strip(c, a, copy(filmOf(c.s, a).scenes).filter((/** @type {any} */ _, /** @type {number} */ i) => i !== a.i)) },
   { ...base, id: 'film.move', args: { ...base.args, to: 'int' }, writes: ['film'], label: 'MOVE SCENE', icon: 'hand', when: (c, a) => !linked(c.s) && has(c, a) && a.to >= 0 && a.to < count(c.s, a) && a.to !== a.i, whyNot: alone, needs: () => ['film.add', { i: 0 }], tip: 'Move a scene along the film', gen: () => ({ i: 0, to: 1 }),
@@ -131,7 +131,7 @@ C.defs('vid', [
       }
       if (name != null && !link) n.name = String(name).slice(0, 28);
       const ops = Object.keys(set).length || !link ? put(c, a, n) : [];
-      return name != null && link ? ops.concat(O.set(['scenes', E.sceneIndex(c.s, c.s.sections[a.i].scene), 'name'], String(name).slice(0, 16))) : ops;
+      return name != null && link ? ops.concat(O.set(['scenes', E.sceneIndex(c.s, c.s.sections[a.i].scene), 'name'], String(name).slice(0, 24))) : ops;
     } },
   { ...base, id: 'film.change', args: { ...base.args, set: 'obj' }, writes: ['film', 'sections.*.entrance'], label: 'HOW IT COMES IN', short: 'CHANGE', noIcon: 'its picture', when: (c, a) => has(c, a) && only(a.set, CHANGE) && wipeSet(a.set.set), whyNot: (c, a) => !has(c, a) ? WHY : only(a.set, CHANGE) ? 'A wipe\'s own settings (set) are numbers and words, by name' : 'A change has ' + CHANGE.join(', '), tip: 'The change a scene comes in with: its kind (mode), the beats it takes, its soft edge, its line (border, bcol), its angle, whether it goes backward (rev), and a glitch wipe\'s own settings (set)', gen: (c, r) => ({ i: 0, set: { mode: r() < 0.5 ? 'CROSSFADE' : 'CUT', beats: 1 + Math.floor(r() * 4) } }),
     run: (c, a) => { const x = shotAt(c.s, a), sec = linked(c.s) && c.s.sections[a.i], n = changed((sec && sec.entrance) || x.trans || plain(a.i).trans, a.set); return sec ? [O.set(['sections', a.i, 'entrance'], n)] : put(c, a, { ...copy(x), trans: n }); } },

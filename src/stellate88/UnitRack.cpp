@@ -4,7 +4,10 @@
 // it is patched to outside itself, a string's bow or a reed's breath, goes by its eight SENDs and comes back by its eight
 // RECVs (Micro: BSEND, BRECV), which are cables like any other.
 //
-// config: { prog: the program, gain, juice, set: [KNOB 2, 3, 4], cube: 1 when they are its point, scale: its pitches a bit each, key }
+// config: { prog: the program, gain, juice, set: [KNOB 2, 3, 4], cube: 1 when they are its point, scale: its pitches a bit each, key,
+//           hand: { a, d, s, r (ms, and % for s), vel }, twin: which of the rack's instruments it is, 0 the first }
+// HAND: an instrument of a rack that has others beside it (os/core/rack-whole.js) is held and struck as an operator holds and strikes
+// a rack that is a sound by itself, to the sample (Synth.cpp, envStep and opLv): its envelope over the rack's, and how far a soft key is quieter
 // A knob turned is the same program with other numbers in it: the slot is the same slot (Decl::shape), and each voice takes
 // them as it plays (Machine::retune).
 #include "Unit.h"
@@ -17,7 +20,7 @@ namespace s88 {
 namespace unit {
 namespace {
 
-struct Config { mc::Prog prog; float gain = 1, juice = 0, set[3] = { 50, 50, 50 }; bool cube = false; int scale = 0xFFF, key = 0; };
+struct Config { mc::Prog prog; float gain = 1, juice = 0, set[3] = { 50, 50, 50 }; bool cube = false; int scale = 0xFFF, key = 0; bool hand = false; uint32_t twin = 0; float a = 1, d = 400, s = 100, r = 300, vel = 50; };
 std::shared_ptr<const Config> readConfig(const Json& j) {
     auto c = std::make_shared<Config>();
     c->prog = mc::fromJson(j["prog"]);
@@ -25,6 +28,10 @@ std::shared_ptr<const Config> readConfig(const Json& j) {
     c->juice = std::min(100.f, std::max(0.f, float(j["juice"].num(0)))) / 100;
     for (size_t i = 0; i < 3; ++i) c->set[i] = float(j["set"][i].num(50));
     c->cube = j["cube"].integer(0) != 0;
+    if (const Json& h = j["hand"]; h.isObject()) {
+        const auto in = [&](const char* k, double def, double hi) { const double v = h[k].num(def); return float(std::isfinite(v) ? std::min(hi, std::max(0.0, v)) : def); };
+        c->hand = true; c->twin = uint32_t(std::max(0, j["twin"].integer(0))); c->a = in("a", 1, 60000); c->d = in("d", 400, 60000); c->s = in("s", 100, 100); c->r = in("r", 300, 60000); c->vel = in("vel", 50, 100);
+    }
     c->scale = j["scale"].integer(0xFFF); c->key = j["key"].integer(0);
     return c;
 }
@@ -34,13 +41,15 @@ struct Rack : Unit {
     mc::Machine m; Juice juice, juiceR; std::shared_ptr<const Config> made;
     NoteOn on; bool pending = false, bound = false, wide = false, apart = false; // (wide: its program has a right side; apart: it has differed from the left)
     double ph = 0, inc = 0; float gain = 1, loud = -1, shape = 0, set[3] = {}, x[2] = {}, y[2] = {}; int quiet = 0;
-    void reset() override { pending = false; bound = false; ph = 0; quiet = 0; x[0] = x[1] = y[0] = y[1] = 0; }
+    int stage = 0; float env = 0, lv = 1, lv0 = 1; bool hand = false; int at = 0, span = 16; // (hand: 1 it opens, 2 it settles, 4 it is let go, 0 it is over)
+    void reset() override { pending = false; bound = false; ph = 0; quiet = 0; x[0] = x[1] = y[0] = y[1] = 0; stage = 0; env = lv = lv0 = 0; hand = false; }
     void start(const NoteOn& n) override { on = n; pending = true; quiet = 0; }
     void control(const Block& b) override {
         const Config& c = b.data ? *static_cast<const Config*>(b.data) : *made;
         const bool fresh = !bound || (pending && !on.slur);
         wide = c.prog.wide;
-        if (fresh) { loud = -1; apart = false; bound = m.bindLive(c.prog); m.setVoice(on.seed); ph = 0; juice.reset(); } else if (b.data) m.retune(c.prog);
+        if (fresh) { loud = -1; apart = false; bound = m.bindLive(c.prog); m.setVoice(c.hand && on.circuit ? on.circuit ^ c.twin * 2654435761u : on.seed); ph = 0; juice.reset(); } else if (b.data) m.retune(c.prog);
+        if (pending) { if (fresh) { env = 0; lv = -1; } if (!on.slur || !stage || stage == 4) stage = 1; }
         pending = false; const float hit = Juice::touch(b.vel); juice.set(c.juice, float(sr), hit); if (apart) juiceR.set(c.juice, float(sr), hit); m.setJuice(juice.amount(), sr, hit);
         gain = c.gain; shape = b.in[X] * 100;
         for (int i = 0; i < 3; ++i) set[i] = c.set[i];
@@ -50,12 +59,20 @@ struct Rack : Unit {
         m.setRate(1 / inc);
         float k[12]; for (int i = 0; i < 12; ++i) k[i] = b.in[K1 + i] * 100;
         const float yz[2] = { b.in[Y], b.in[Z_] };
+        hand = c.hand; if (hand) hold(c, b);
         m.setLive(k, c.cube ? yz : nullptr, b.song.bpm, b.song.beat * 4, b.song.step * 4, b.song.running);
+    }
+    void hold(const Config& c, const Block& b) {
+        if (!b.held && stage && stage < 4) stage = 4;
+        if (stage == 1) { env += float(b.n / std::max(1.0, c.a * sr / 1000)); if (env >= 1) { env = 1; stage = 2; } }
+        else if (stage == 2) env += (c.s / 100 - env) * float(1 - s88m::exp(-4.6 * b.n / std::max(1.0, c.d * sr / 1000)));
+        else if (stage == 4) { env -= env * float(1 - s88m::exp(-4.6 * b.n / std::max(1.0, c.r * sr / 1000))); if (env < 2e-4f) { env = 0; stage = 0; } }
+        const float was = lv; lv = env * (1 - c.vel / 100 * (1 - b.vel)); lv0 = was < 0 ? lv : was; at = 0; span = std::max(1, b.n);
     }
     void end(const float* in, float* out) override {
         ph += inc; ph -= std::floor(ph);
-        double at = ph + double(in[InA]); at -= std::floor(at);
-        const float p[mc::NKNOB] = { shape, set[0], set[1], set[2], 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }, w = float(at);
+        double place = ph + double(in[InA]); place -= std::floor(place);
+        const float p[mc::NKNOB] = { shape, set[0], set[1], set[2], 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }, w = float(place);
         for (int i = 0; i < 8; ++i) m.auxIn[i] = in[A1 + i];
         float o[2] = {};
         m.liveSide(in + Key); // (a sample a call: always this one)
@@ -74,11 +91,12 @@ struct Rack : Unit {
             x[1] = ar; y[1] = std::fabs(hr) < 1e-20f ? 0.f : hr;
             out[1] = y[1];
         }
+        if (hand) { const float g = lv0 + (lv - lv0) * std::min(1.f, float(++at) / float(span)); out[0] *= g; out[1] *= g; }
         for (int i = 0; i < 8; ++i) out[2 + i] = std::isfinite(m.auxOut[i]) ? std::min(32.f, std::max(-32.f, m.auxOut[i])) : 0.f;
-        quiet = std::max(std::fabs(y[0]), std::fabs(out[1])) < 3e-5f ? quiet + 1 : 0;
+        quiet = (hand && !stage && lv <= 0) || std::max(std::fabs(y[0]), std::fabs(apart ? y[1] : y[0])) < 3e-5f ? quiet + 1 : 0;
     }
     void setLook(RackLook* l) override { m.setLook(l); }
-    bool done() const override { return !bound || quiet > int(.1 * sr); }
+    bool done() const override { return !bound || (hand && !stage && lv <= 0) || quiet > int(.1 * sr); }
 };
 
 std::unique_ptr<Unit> make(const Decl& d, const Json& config, double sr, std::string* why) {
@@ -103,6 +121,7 @@ Decl declare() {
     for (const char* s : S) d.out.push_back({ s, "What its SEND of that number says" });
     d.shape = [](const Json& c) { return std::to_string(mc::shapeOf(mc::fromJson(c["prog"]))); };
     d.read = [](const Json& c) -> std::shared_ptr<const void> { return readConfig(c); };
+    d.regates = true;
     return d;
 }
 

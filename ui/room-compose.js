@@ -27,7 +27,7 @@ function rewrite(song, made, { k = null, t = null }) {
   /** the genre's section most like this one: of the same kind, near the same place, where this member plays */
   const like = (i, f) => { const name = ROLE((out.scenes.find(q => q.id === out.sections[i].scene) || {}).name); let best = -1, score = 1e9; from.sections.forEach((q, j) => { const sc = fs[q.scene]; if (!sc || !(sc.pats[f] >= 0) || !from.tracks[f].patterns[sc.pats[f]].notes.length) return; const v = Math.abs(at1[j] - at0[i]) + (name && ROLE(sc.name) === name ? 0 : 1); if (v < score) { score = v; best = j; } }); return best; };
   const write = (tr, i, f, old) => { const j = like(i, f); if (j < 0) return null; const sc = fs[from.sections[j].scene], src = from.tracks[f], p = src.patterns[sc.pats[f]], r = perBar(tr) / perBar(src), sc2 = out.scenes.find(q => q.id === out.sections[i].scene), scale = M.SCALES[out.scale] || M.SCALES.MAJOR, d = tr.mode === 3 ? 0 : homeOf(out, sc2) - homeOf(from, sc);
-    return { ...(old || {}), name: old ? old.name : (sc2.name || 'PART').slice(0, 16), len: Math.max(1, Math.round(p.len * r)), mangles: old ? old.mangles || [] : [], lanes: old && old.len === Math.round(p.len * r) ? old.lanes || [] : [], subs: undefined, padSteps: undefined, notes: p.notes.map(n => M.note({ ...n, s: n.s * r, l: Math.max(1, n.l * r), n: d ? clamp(along(n.n, d, out.key || 0, scale), 0, 127) : n.n })) }; };
+    return { ...(old || {}), name: old ? old.name : (sc2.name || 'PART').slice(0, 16), len: Math.max(1, Math.round(p.len * r)), mangles: old ? old.mangles || [] : [], lanes: old && old.len === Math.round(p.len * r) ? old.lanes || [] : [], subs: undefined, padSteps: undefined, spans: undefined, srcs: undefined, made: undefined, notes: p.notes.map(n => M.note({ ...n, s: n.s * r, l: Math.max(1, n.l * r), n: d ? clamp(along(n.n, d, out.key || 0, scale), 0, 127) : n.n })) }; };
   const rows = out.tracks.map((tr, i) => { if ((t != null && i !== t) || tr.mode === 4 || mine[i] < 0) return -1; const same = theirs.map((m, f) => (m === mine[i] && (from.tracks[f].mode === 3) === (tr.mode === 3) ? f : -1)).filter(f => f >= 0); if (!same.length) return -1; const n = used.get(mine[i]) || 0; used.set(mine[i], n + 1); return t != null ? same[0] : n < same.length ? same[n] : -1; });
   const touch = new Set();
   if (k != null) { // the part gets a scene of its own where others play the same one
@@ -477,7 +477,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     const tabs = [['genre', msg('compose-from-a-genre')], ['slider', msg('compose-genre-slider')], ['idea', msg('compose-from-an-idea')]];
     el.replaceChildren(
       h('div', { class: 'rbar' },
-        h('h2', null, msg('compose-write-a-song')),
+        window.S88Rooms.title(msg('compose-write-a-song')),
         choice(msg('compose-begin-from'), tabs, st.tab, v => {
           hush();
           if (st.tab === 'slider') leaveSlider();

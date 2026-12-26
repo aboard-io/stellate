@@ -28,7 +28,7 @@ function playback(tr,t,s) {
   }
   const patterns = lanes(tr,true).map(p => ({ name:p.name, len:p.len, notes:[], lanes:p.lanes }));
   return M.newTrack(t, { patch:neutral(), ...mixOf(tr), name:tr.name, color:tr.color, mode:4, patterns,
-    div:tr.div, cur:tr.cur, midiCh:0, clips:[{ media:tr.freeze.media, at:0, lock:0 }] });
+    div:tr.div, clock:tr.clock, shuffle:tr.shuffle, groove:tr.groove, cur:tr.cur, midiCh:0, clips:[{ media:tr.freeze.media, at:0, lock:0 }] });
 }
 M.playFrozen = s => {
   if (!s?.tracks?.some(tr => tr.freeze)) return s;
@@ -172,5 +172,5 @@ C.defs('track', [
     args:{ t:'int?', from:'int?', to:'int?' },
     tip:'Render the track or a range of bars beside it and mute the original.',
     run:(c,a) => print(c,a,true) }
-]);
+].map((/** @type {any} */ c) => ({ ...c, gen: () => (c.id === 'track.unfreeze' ? {} : null) }))); // (the others render the song: no random walk)
 })();

@@ -21,7 +21,7 @@ function build(M) {
   const str = (max, def = '') => ({ t: 'str', max, def });
   /** @type {(list: any[], def?: any) => EnumNode} */
   const oneOf = (list, def) => ({ t: 'enum', list, def: def === undefined ? list[0] : def });
-  /** @type {(fields: Record<string, SchemaNode>, o?: { req?: string[]; open?: boolean }) => ObjNode} */
+  /** @type {(fields: Record<string, SchemaNode>, o?: { req?: string[]; open?: boolean; each?: SchemaNode }) => ObjNode} */
   const obj = (fields, o = {}) => Object.assign({ t: /** @type {const} */ ('obj'), fields }, o);
   /** @type {(item: SchemaNode, min: number, max: number, o?: Record<string, any>) => ArrNode} */
   const arr = (item, min, max, o = {}) => Object.assign({ t: /** @type {const} */ ('arr'), item, min, max }, o);
@@ -61,12 +61,13 @@ function build(M) {
       round: num(0, 1, 0), bounce: num(0, 12, 0), swoop: num(0, 12, 0), apart: num(0, 100, 0), cackle: num(0, 1, 0), speed: num(0.25, 4, 1), tail: num(0, 4000, 0),
       fewest: int(1, 4, 1), buzz: bit(0), unvoiced: bit(0),
       press: num(0, 1, 0), growl: num(0, 100, 0), whistle: num(0, 100, 0), flip: num(0, 7, 0), cubeReg: num(-24, 24, 0), snap: bit(0), scat: bit(0) })),
-    engine: int(0, 5, 3), seng: arr(int(-1, 5, -1), 0, 4), // (engine missing: CUBE, as a song saved before SUNG was the default sings)
+    engine: int(0, 6, 3), seng: arr(int(-1, 5, -1), 0, 4), // (engine missing: CUBE, as a song saved before SUNG was the default sings)
     glottis: int(0, 1, 0), len: num(0, 19, 0), rd: num(0.3, 2.7, 0.8), effort: num(0, 100, 50), singRing: num(0, 100, 15),
     open: num(-100, 100, 0), tongue: num(-100, 100, 0), nasal: num(0, 100, 0), growl: num(0, 100, 0), fry: num(0, 100, 0), vibRate: num(3, 9, 5.5), vibDelay: num(0, 2000, 250), style: num(0, 9, 0),
     vibReg: num(0, 100, 60), scoop: num(0, 100, 15), overshoot: num(0, 100, 40), diction: num(0, 100, 50), legato: num(0, 100, 50), just: num(0, 100, 0),
     scatter: num(0, 100, 40), spread: num(0, 100, 20), blend: num(0, 100, 50), stage: num(0, 100, 40), inhale: num(0, 100, 0), whistle: num(0, 100, 0),
     wharm: num(2, 16, 8), shape: num(0, 100, 50), vsq: num(0, 100, 0), singCoarse: int(-48, 48, 0), singFine: num(-50, 50, 0),
+    phrasing: num(0, 100, 80), phraseAs: int(0, 3, 1), // (THE SINGER's: how much, and as whom: SONG, FOLK, PATTER, POPULAR)
     mangles: arr(S.mangle, 0, 2), // (its MANGLE chain, section 30: with one, the operator plays the chain's notes as a layer)
     sync: int(0, 4, 0), ring: int(0, 4, 0), // the chip tricks (section 24): hard sync, STELLATE 84 ring from operator 1..4 (A..D), 0 none
     // section 31: SUB (an octave under), a noise's DENSITY, PITCH MOD (how far the voice's pitch routes move it), ADDITIVE's partials
@@ -182,7 +183,7 @@ function build(M) {
   S.SUB_WHEN = ['PLAYS', 'RESTS']; S.SUB_THEN = ['PLAY', 'STOP']; S.SUB_HOW = ['RANDOM', 'IN TURN', 'SHUFFLE'];
   S.subLine = obj({ from: int(1, 1024, 1), when: oneOf(S.SUB_WHEN, 'PLAYS'), then: oneOf(S.SUB_THEN, 'PLAY') }, { req: ['from'] });
   S.note = obj({ id: int(0, 1024, 0), lines: arr(S.subLine, 0, 48), group: int(0, 8, 0), place: int(0, 255, 0), s: int(0, 255, 0), n: int(0, 127, 60), l: num(0.01, 256, 1), v: int(1, 127, 100), p: int(0, 100, 100), c: int(0, 5, 0), r: int(1, 8, 1), o: num(-100, 100, 0), g: bit(0), a: bit(0),
-    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), f: num(0, 60, 0), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3)
+    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), f: num(0, 60, 0), j: int(0, 15, 0), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3; j: how a bow or a breath joins it, docs/SCORE-PLAYER.md)
   // version 3 (section 11): a pattern carries its mangles and its lanes. A lane's dst names what it moves: a perform
   // parameter or a synth target by its name in LANE.DSTS ('CUTOFF', 'SEND A' ...), 'VELOCITY', or a mangle's parameter
   // as 'MANGLE <index in pattern.mangles> <parameter id>' ('MANGLE 0 hits').
@@ -200,7 +201,19 @@ function build(M) {
   const subPanel = obj({ src: str(20000, ''), controls: arr(panelControl, 0, 16), input: arr(int(0, 167772159, 0), 0, 4096) }, { req: ['src', 'controls'] });
   // type: what makes its notes, and that type's own field (sub-types.js)
   S.sub = obj({ ...TYPES.fields({ obj, arr, int, num, bit, str, oneOf }), panel: subPanel, s: int(0, 255, 0), len: int(1, 256, 1), lo: int(0, 127, 0), hi: int(0, 127, 127), sel: int(0, 15, 0), vars: arr(S.subVar, 1, 16) }, { req: ['s', 'len', 'lo', 'hi', 'vars'] });
-  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js)
+  // spans: the clips in it, where it was written for a part with clips that start or stop inside the part (ui/os/doc/cells.js).
+  // Of a clip's music, that goes round for ever: loop, how long it is; at, the step of it the span starts on; src, its
+  // place in srcs, where the notes of the span are not all of it; plays, how often it had played before. on: the clip goes
+  // on from the part before; more: into the next. stop, nat and rest are its moved end (the Clip of cells.js)
+  const far = int(-1e9, 1e9, 0);
+  S.span = obj({ s: int(0, 255, 0), len: int(1, 256, 1), name: str(16, ''), on: bit(0), more: bit(0), at: far, loop: int(1, 1e6, 16), src: int(0, 255, 0), plays: int(0, 1e9, 0), stop: far, nat: far, rest: far, of: int(1, 1e9, 1), die: arr(far, 4, 4), mute: arr(far, 0, 512) }, { req: ['s', 'len'] });
+  // the music of a clip whole, as a pattern has it. (Where every time round was edited by hand it is as long as all of them)
+  const long = (/** @type {any} */ node, /** @type {any} */ more) => obj({ ...node.fields, ...more }, { req: node.req });
+  S.source = obj({ len: int(1, 1e6, 16), notes: arr(long(S.note, { s: int(0, 1e6, 0) }), 0, 65536), mangles: arr(S.mangle, 0, 16), lanes: arr(long(S.lane, { vals: arr(int(-1, 127, -1), 0, 1e6) }), 0, 32),
+    subs: arr(S.sub, 0, 8), padSteps: arr(int(0, 256, 0), 0, 16), hand: arr(obj({ at: far, notes: arr({ ...S.note, req: ['n'] }, 0, 4096), lanes: obj({}, { open: true }) }, { req: ['at'] }), 0, 65536) }, { req: ['len', 'notes'] });
+  // made: a clip that came from another track put it here (cells.js)
+  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(24, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256), made: bit(0), id: int(1, 1e9, 1), spare: bit(0), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js)
+  { const f = S.pattern.fields, own = /** @type {Record<string, SchemaNode>} */ ({}); for (const k of ['notes', 'mangles', 'lanes', 'subs', 'padSteps', 'spans', 'srcs']) own[k] = f[k]; f.units = obj({}, { open: true, each: obj(own) }); } // (the beats of the machines in the track's rack, by id: os/core/rack-tracks.js)
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
   // (lyric: a chant's, a word a note across the whole form, runs to 430 characters (ORGANUM, seed 8735); at 400 the
@@ -235,6 +248,7 @@ function build(M) {
     vecOn: bit(0), vecX: num(0, 100, 50), vecY: num(0, 100, 50), vecOrbit: int(0, 3, 0),
     // a studio as this track's instrument (docs/STUDIO-INSTRUMENTS.md): which, its version, its name, what plays it, all it is
     host: nul(obj({ id: str(16, ''), v: int(1, 999, 1), name: str(24, ''), notes: oneOf(['KEYS', 'OWN'], 'KEYS') }, { open: true })),
+    units: obj({}, { open: true, each: obj({}) }), // the machines in its rack that have a beat of their own (os/core/rack-tracks.js); so has each pattern
     mic: nul(obj({ name: str(40, ''), near: num(0, 30, 0) })), // the microphone chosen for it (ui/presets/mics.json): its console's when there is none
     mixWas: nul(obj({}, { open: true })), // what the song's console set here and what was there before it (ui/consoles.js). The engine is not sent it
     kindWas: nul(obj({}, { open: true })), // the sound it last had of each kind it is not on now, by kind (ui/sound-kinds.js). The engine is not sent it
@@ -264,6 +278,7 @@ function build(M) {
       state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
     }, { open: true }), 0, 4),
   }, { req: ['name', 'mode', 'patterns'] });
+  { const f = S.track.fields, u = /** @type {any} */ (f.units).each.fields; for (const k of ['mode', 'patch', 'kit', 'sounds', 'shuffle', 'groove', 'human', 'dynamics', 'padMute', 'padSolo', 'div', 'lyric']) u[k] = f[k]; }
   // ---- the MXA-88 desk (section 35): a GROUP bus, a strip of its own: inserts, EQ, level, pan, sends, mute, solo
   S.group = obj({ name: str(16, 'GROUP'), level: num(0, 100, 80), vca: num(0, 200, 100), pan: num(-100, 100, 0), out: int(0, M.MAX_GROUPS || 4, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 3, maxFx), sendPre: arr(bit(0), 3, maxFx),
     mute: bit(0), solo: bit(0), inserts: arr(insert, 0, 3), eq: eqS }, { req: ['name'] });
@@ -279,14 +294,16 @@ function build(M) {
     voicing: arr(int(-48, 48, 0), 0, 8), addBass: bit(0), pedal: nul(obj({ note: str(3, 'C'), span: int(1, 512, 1) }, { req: ['note', 'span'] })) }, { req: ['q', 'beats'] });
   // home: the chord its scenes' patterns are written against (kept when the chords are edited; none: the first chord)
   S.prog = obj({ id: str(16, 'p1'), name: str(24, 'CHORDS'), chords: arr(S.chord, 0, 512), home: nul(S.chord) }, { req: ['id', 'chords'] });
-  S.scene = obj({ picture: nul(any(null)), id: str(16, 's1'), name: str(16, 'SCENE'), pats: arr(int(-1, 63, 0), 0, maxT), padMute: arr(int(0, 0xFFFF, 0), 0, maxT), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, '') }, { req: ['id', 'pats'] });
+  S.scene = obj({ picture: nul(any(null)), id: str(16, 's1'), name: str(24, 'SCENE'), pats: arr(int(-1, 63, 0), 0, maxT), padMute: arr(int(0, 0xFFFF, 0), 0, maxT), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, ''),
+    made: str(16, '') }, { req: ['id', 'pats'] }); // (made: a copy that a clip put in one part made, of this scene; 'rest': of a part put after the end. cells.js)
   // pc: a sound change per track at the section's start (-1 none; 0 the track's own sound; k its sound k)
   // a section's TRANSITION (the transition track): the DSP-88 TRANSITION run over its last bars into the next
   S.transition = obj({ beat:int(0,65535,0), beats:int(1,65536,4), mode: oneOf(M.REMIX_MODES.concat('SPL'), 'STUTTER'),
     title: str(15, 'SPL'), source: str(20000, ''), steps: arr(obj({ op: oneOf(M.TX_OPS, 'DRY'), parts: int(1, 16, 1) }, { req: ['op','parts'] }), 1, 16),
     length: oneOf(M.REMIX_LENGTHS || ['1 BAR'], '1 BAR'), mix: num(0, 100, 100), seed: int(0, 0xFFFFFF, 1),
     slice: oneOf(M.REMIX_SLICES || ['SHRINK'], 'SHRINK'), edit: oneOf(M.REMIX_EDITS || ['RANDOM'], 'RANDOM'), amount: num(0, 100, 50) }, { req: ['mode'] });
-  S.section = obj({ picture: nul(any(null)), entrance: nul(any(null)), scene: str(16, 's1'), bars: int(1, 256, 4), repeat: int(1, 64, 1), pc: arr(int(-1, 15, -1), 0, maxT), transition: nul(S.transition) }, { req: ['scene', 'bars'] });
+  // on: it was cut from the section before it, that had so many bars; grown: it was put after the end, for a clip (cells.js)
+  S.section = obj({ on: int(1, 256, 1), grown: bit(0), picture: nul(any(null)), entrance: nul(any(null)), scene: str(16, 's1'), bars: int(1, 256, 4), repeat: int(1, 64, 1), pc: arr(int(-1, 15, -1), 0, maxT), transition: nul(S.transition) }, { req: ['scene', 'bars'] });
   const fx = obj({ type: oneOf(M.FX_TYPES, 'OFF'), p: arr(num(0, 100, 50), 4, 4), ret: num(0, 100, 70), sync: bit(0), div: int(0, 12, 0), feed: num(0, 100, 0), boost: num(0, 24, 0) }); // feed: into the next slot of the chain (3.1). boost: dB more on the return
   const table = obj({ name: str(24, 'USER 1'), frames: arr(str(400, ''), 1, 64), dims: arr(int(1, 4, 1), 3, 3),
     design: int(-1, 63, -1) }); // (section 49, VOICE DESIGN: the voice design it was printed from, song.micro's; -1 none, drawn)
@@ -365,6 +382,8 @@ function build(M) {
   S.song = obj({
     v: int(1, 4, 4), name: str(24, 'UNTITLED'), id: str(64, ''), bpm: num(20, 300, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),
     scale: oneOf(M.SCALE_NAMES, 'MINOR'), meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(20, 300, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
+    // the score player (docs/SCORE-PLAYER.md): how much, where the phrases begin, who has the tune from where, and a part's printed swells
+    play: nul(obj({ amount: num(0, 100, 50), phrases: arr(num(0, 160000, 0), 0, 1024), tune: arr(arr(num(0, 160000, 0), 2, 2), 0, 1024), loud: arr(arr(num(0, 160000, 0), 0, 4096), 0, maxT) })),
     scenes: arr(S.scene, 1, 64), sections: arr(S.section, 0, 512), markers: arr(S.marker, 0, 512), curScene: int(0, 63, 0), fx: arr(fx, 3, maxFx),
     fxOrder: arr(int(0, maxFx - 1, 0), 3, maxFx), fxPin: bit(0), // the DSP-88's chain (3.1): the slots in order (a permutation), set by hand
     prog: obj({ text: str(4000, ''), bars: int(1, 16, 2) }), progs: arr(S.prog, 1, 64), perform: obj({ smooth: oneOf(M.SMOOTH || ['JUMP', 'STEP', '1/4', '1 BAR', '2 BARS', '4 BARS'], 'STEP'), stutter: bit(0), stutterLen: int(0, 4, 2) }),
@@ -423,20 +442,11 @@ function build(M) {
       firstMedia:int(1,0x7FFFFFFF,1), latestMedia:int(1,0x7FFFFFFF,1), passCount:int(1,0x7FFFFFFF,1), passPhase:num(0,1,0) }, { req: ['k', 'media'] }), 0, 4),
     // THE TAPE TABLE (docs/TAPE-TABLE.md): a loop of tape, four heads on it (at: how far round), what stands on the table
     // (posts and logs by x, y in the room; their at is found from them), and the tape itself: the recording, and as worn
-    // hill: the mountain it goes over instead (ui/os/core/tape-ground.js). air: loudspeakers and microphones round it; z, over and
-    // faces are what the commands found out from where they stand. walk: rabbits, what they were told, and the walks that comes to
-    // (rows of seconds, x, y and the way they face: ui/os/core/tape-walk.js)
-    tapeTable: obj({ hill: obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, -6000), h: num(40, 25000, 3000), w: num(100, 80000, 5500), seed: int(0, 999, 1) }, { req: ['x', 'y', 'h', 'w'] }),
-      air: obj({ amp: num(0, 100, 0), hear: num(0, 100, 0), echo: num(0, 100, 50),
-        speakers: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), turn: num(0, 360, 0), level: num(0, 100, 50), over: arr(num(0, 100000, 0), 0, 2), cart: bit(0) }), 0, 4),
-        mics: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), turn: num(0, 360, 0), level: num(0, 100, 50), cart: bit(0) }), 0, 2),
-        faces: arr(obj({ x: num(-100000, 100000, 0), y: num(-100000, 100000, 0), z: num(-40000, 40000, 0), turn: num(0, 360, 0), size: num(0, 1, 0) }), 0, 6) }),
-      walk: obj({ rabbits: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), turn: num(0, 360, 90) }), 0, 8),
-        orders: arr(obj({ who: str(3, 'r0'), kind: oneOf(['GO', 'ROUND', 'WANDER'], 'GO'), at: num(-1, 159984, -1), beat: num(0.005, 2, 0.125), n: int(0, 0x7FFFFFFF, 0), by: str(3, ''), places: arr(num(-40000, 40000, 0), 0, 16),
-          legs: arr(obj({ who: str(3, 'r0'), lead: num(0, 1e6, 0), loop: num(0, 1e6, 0), rows: arr(num(-1e7, 1e7, 0), 4, 1200), heads: arr(num(-1, 1, 0), 0, 1200) }), 0, 2) }), 0, 64) }),
-      night: obj({ on: bit(1), stay: bit(0), seed: int(0, 65535, 7),
-        tricks: obj({ NEARER: bit(1), AWAY: bit(1), STEPS: bit(1), AFTERYOU: bit(1), WINDING: bit(1), POLISH: bit(1), MOTH: bit(1), BASKET: bit(1) }) }),
-       name: str(24, ''), on: bit(1), run: bit(1), always: bit(1), hold: bit(0), back: bit(0), lock: oneOf(['BARS', 'FREE'], 'BARS'), bars: num(0.25, 8192, 4), secs: num(0.1, 3600, 16), cm: num(1, 288000, 305), speed: num(2, 80, 19.05), cut: num(0.005, 2, 0.03),
+    // air: loudspeakers and microphones round it (ui/os/app/tape-air.js)
+    tapeTable: obj({ air: obj({ amp: num(0, 100, 0), hear: num(0, 100, 0),
+        speakers: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), turn: num(0, 360, 0), level: num(0, 100, 50) }), 0, 4),
+        mics: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), level: num(0, 100, 50) }), 0, 2) }),
+      name: str(24, ''), on: bit(1), run: bit(1), always: bit(1), hold: bit(0), back: bit(0), lock: oneOf(['BARS', 'FREE'], 'BARS'), bars: num(0.25, 8192, 4), secs: num(0.1, 3600, 16), cm: num(1, 288000, 305), speed: num(2, 80, 19.05), cut: num(0.005, 2, 0.03),
       level: num(0, 100, 85), keep: num(0, 100, 100), feed: num(0, 100, 0), hiss: num(0, 100, 20), from: int(-2, 15, -1), arm: int(-1, 9999, -1), seed: int(0, 65535, 88), sends: arr(num(0, 100, 0), 3, 3),
       // (after, gap: kept so many sixteenths of tape after a head, h0.., or a thing, t0..: ui/os/core/tape-time.js. grid: what lengths snap to)
       grid: num(0, 64, 4), heads: arr(obj({ kind: oneOf(['OFF', 'PLAY', 'RECORD', 'ERASE', 'LOSS'], 'OFF'), at: num(0, 1, 0), after: str(3, ''), gap: num(-131072, 131072, 0), level: num(0, 100, 80), pan: num(-100, 100, 0),
@@ -480,7 +490,7 @@ function build(M) {
     for (const k of path) {
       if (!n) return null;
       if (n.t === 'or') n = n.alts.find(a => a.t === 'obj' || a.t === 'arr') || n.alts[0];
-      if (n.t === 'obj') n = n.fields[k] || any(); // (a field the schema does not name: anything)
+      if (n.t === 'obj') n = n.fields[k] || n.each || any(); // (a field the schema does not name: what each is, or anything)
       else if (n.t === 'arr') n = n.item;
       else if (n.t === 'any') return any();
       else return null;
@@ -516,6 +526,7 @@ function build(M) {
       if (typeof v !== 'object' || Array.isArray(v)) { errs.push(path.join('.') + ': not an object'); return errs; }
       for (const k of n.req || []) if (v[k] === undefined) errs.push(path.concat(k).join('.') + ': missing');
       for (const [k, f] of Object.entries(n.fields)) S.check(f, v[k], path.concat(k), errs);
+      if (n.each) for (const k in v) if (!n.fields[k]) S.check(n.each, v[k], path.concat(k), errs);
       return errs;
     }
     if (n.t === 'arr') {
@@ -754,7 +765,7 @@ function build(M) {
         const p = jint(pj, -1);
         return off ? -1 : p < 0 || p >= nPats(t) ? 0 : p;
       });
-      const x = /** @type {Record<string, any>} */ ({ id: 's' + (scenes.length + 1), name: jstr(sc.name, '').slice(0, 16), color: jstr(sc.color, 't' + (scenes.length % 8)), pats });
+      const x = /** @type {Record<string, any>} */ ({ id: 's' + (scenes.length + 1), name: jstr(sc.name, '').slice(0, 24), color: jstr(sc.color, 't' + (scenes.length % 8)), pats });
       const pid = progFor(0); if (pid) x.prog = pid;
       scenes.push(x); scenePats.push(pats); sceneProg.push(pid);
     }

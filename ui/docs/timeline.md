@@ -8,7 +8,7 @@ The song is what you see when STELLATE opens. Time runs from left to right in ba
 
 Use this view to put the parts of a song in order, to set how long each one lasts, and to see which tracks play in it. The mix has [a chapter of its own](mixing.md).
 
-To write the notes of a track, use [the Notes tab](notes.md). To read the song on staves, use [the score](score.md). To write a whole song from a genre first and arrange it afterwards, see [Genres](genres.md).
+To write the notes of a track, use [the tab Clip](notes.md). To read the song on staves, use [the score](score.md). To write a whole song from a genre first and arrange it afterwards, see [Genres](genres.md).
 
 ## Patterns, scenes and sections
 
@@ -22,7 +22,7 @@ A song has up to 512 sections and 64 scenes. A section lasts from 1 to 64 bars.
 
 ## The rows
 
-![The song: 1 the menu Rows, 2 the parts, 3 the chords, 4 the transitions, 5 the feel, 6 the tempo, 7 the video, 8 the head of a track, 9 the notes of a track](img/timeline-rows.png)
+![The song: 1 the menu Lanes, 2 the parts, 3 the chords, 4 the transitions, 5 the feel, 6 the tempo, 7 the video, 8 the head of a track, 9 a clip](img/timeline-rows.png)
 
 Table: The rows of the song, from top to bottom
 
@@ -36,21 +36,34 @@ Table: The rows of the song, from top to bottom
 | **Video** | Holds [the scenes of the video](video.md). |
 | Tracks | Holds one row for each track, with its notes or its recordings. |
 
-At first only the parts, the chords, the transitions and the tracks are shown.
+A row is shown when the song has something in it: its chords, its transitions, its changes of tempo, the feel that you drew, or a video. The other rows are in the menu **Lanes**.
 
 To show or hide a row:
 
-1. Click **Rows** at the left of the parts.
+1. Click **Lanes** at the left of the parts. On a phone it is the button with three lines, under the name of the song.
    A menu opens. A tick stands beside each row that is shown.
-2. Choose **Chords**, **Transitions**, **Feel**, **Tempo**, **Video** or **Waves, under each sound**.
+2. Choose **Chords**, **Transitions**, **Feel**, **Tempo** or **Video**.
 
-The same menu can draw [a line of changes](automation.md) for the chosen track or for the level of the whole song.
+A row that you show stays shown. A row that you hide, and that the song has something in, comes back with another song or the next time that you open the page.
+
+The same menu can draw [a line of changes](automation.md) for the level of the whole song. For one track, click the curve in its head, or press A.
 
 ## Wider and narrower bars
 
-A song fits the width of the window. To see the notes better, make the bars wider with the button **+** beside **Rows**, and narrower with **−**. When the song is wider than the window, two fingers on a trackpad move it sideways. The names of the tracks stay in view.
+A song fits the width of the window. To see the notes better, make the bars wider with the button **+** beside **Lanes**, and narrower with **−**. The names of the tracks stay in view.
 
-A phone has no room for these two buttons. There a finger moves the song sideways.
+Table: Ways to make the bars wider or narrower
+
+| With | Do this |
+| --- | --- |
+| The buttons | Click **+** or **−** beside **Lanes**. |
+| A wheel | Hold Ctrl, or Command on a Mac, and turn the wheel over the song. |
+| A trackpad, or a finger on glass | Move two fingers apart, or together. |
+| The keyboard | Choose something in the song, and press + or −. Press 0 to see the whole song. |
+
+What is under the pointer, or between the fingers, stays where it is. When the song is wider than the window, two fingers on a trackpad move it sideways. On a phone, one finger does.
+
+The command is `song.zoom by=2`.
 
 ## Moving and repeating
 
@@ -95,7 +108,7 @@ To add a part at the end:
 
 1. Go to the end of the row of parts, at the right.
 2. Click the plus after the last part.
-   Its tip says **Add a part**.
+   Its tip says **Add part**.
    A copy of the last part appears after it.
 
 To repeat a part with other notes:
@@ -124,7 +137,7 @@ To bring it in again:
    A menu lists the patterns of the track, with the number of notes in each.
 2. Choose a pattern, or **New, empty** to write another one.
 
-On a touch screen, press and hold the block to open its menu. In the **Notes** tab, **Make this one different** and **Add notes here** do the same work.
+On a touch screen, press and hold the block to open its menu. In the **Clip** tab, **Make this one different** and **Add notes here** do the same work.
 
 ## Adding a transition
 
@@ -132,7 +145,7 @@ A transition changes the sound of the whole mix during the last bars of a part. 
 
 To add a transition:
 
-1. Find the end of the part in the row **Transitions**.
+1. Find the end of the part in the row **Transitions**. If the song has no transition yet, choose **Transitions** in the menu **Lanes** first.
 2. Click the plus there.
    A menu opens, with the transitions in groups such as **Rises** and **Falls away**.
 3. Choose one, for example **Filter drop**.
@@ -147,7 +160,7 @@ Click the block to open its menu again. **Hear it** plays it once more, and **Re
 
 To slow down or speed up:
 
-1. Click **Rows**, and choose **Tempo**.
+1. Click **Lanes**, and choose **Tempo**. A song that changes its tempo shows the row already.
    The row appears over the tracks.
 2. Click the row at the bar where the tempo changes, higher for faster.
    A point appears, with its tempo.
@@ -187,7 +200,7 @@ Table: The menu of the tempo
 
 ## Changing the feel along the song
 
-The row **Feel** draws one line over the song. To show it, choose **Feel** in the menu **Rows**. The name at its head, such as **Energy**, opens a menu that chooses the line.
+The row **Feel** draws one line over the song. To show it, choose **Feel** in the menu **Lanes**. The name at its head, such as **Energy**, opens a menu that chooses the line.
 
 Table: The lines of the feel
 

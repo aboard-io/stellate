@@ -20,7 +20,7 @@ Table: The kinds of studio
 | Desk | Panels, pads and pictures that play your open song. | Dub Cartridge |
 | Loop studio | A drum kit and up to two bass lines, sized for a phone. | Acid, Pulse |
 | Study | A script that makes a small piece with tape and grains. | Tape Study |
-| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [A very long goodnight](#a-very-long-goodnight), [The post office](#the-post-office), [Stellate 85](#stellate-85) |
+| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [The Table](#the-table), [The post office](#the-post-office), [Stellate 85](#stellate-85) |
 
 Table: The groups on the shelf Studios
 
@@ -38,7 +38,7 @@ Table: The groups on the shelf Studios
 
 To open a studio:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Studios**.
    The groups appear.
 3. Click a group, for example **Beats and lines**.
@@ -48,7 +48,7 @@ To open a studio:
 
 To leave, click the cross at the top right, or press Escape. Your own song has not changed.
 
-On [the map of the library](library.md#the-map-of-the-library), the studios stand in the box **Studios**.
+On [the map](library.md#the-library-on-the-map), the studios stand under the song, in the row **Studios**.
 
 ## Doing a lesson
 
@@ -415,29 +415,123 @@ Choose **Run on** to hear a later lap without the wait. The tape wears as it wou
 
 Choose **Hold** to keep the tape as it is now, and **Start again** to put back the recording unworn. The tape is saved with your song, as worn as it is when you save.
 
-## A very long goodnight
+## The Table
 
-[A very long goodnight](#lab:tape-mountain/in) is a tape loop over a hill. Nell has a loudspeaker. Bert has a microphone and has to be up at five.
+The Table is a floor with things on it that act on each other. A fan blows on a harp, a piano falls beside a drum, and a wheel turns whatever touches its teeth.
 
-To hear the hill answer:
+To begin, open The Table and choose what to start from. Choose **Start from** later to put something else there. It takes the place of what the track plays, or plays with it.
 
-1. Open **A very long goodnight** in **Tape and grain**.
-2. Tap the brass knocker on Bert’s door.
-   The knock comes back a little fainter each time.
-3. Drag the microphone towards the pram.
-   The echo grows louder. Close up, it can howl.
-4. Turn the bell away from Bert.
-   Now more of what you hear comes off the hill.
+Hold a thing low down to move it. Hold it higher up to play it: pull up and down for one setting, sideways for another. Press it to see all its settings under the picture. Draw a line from its round handle to another thing to lead its sound there.
 
-Drag a rabbit to move a wheel. Drag a peg to move a repeat by whole beats. Pull the brown tape either way to hear it change speed. Hold a part to read its value.
+### The clockwork drum machine
 
-Choose **Lap** to set the length in bars. **Record** takes a new lap of the song. It starts at the next bar if the song is playing, or at once if the song is stopped.
+Choose **Start from**, then **Clockwork drum machine**. To stand it beside what you have, choose **Add**, then find it under **Whole machines**.
 
-Choose **Stay** to keep both rabbits still while you move things. Under **Tricks**, turn off any of their eight habits. Choose **Try** beside one to hear it once.
+A spring drive stands in the middle. Its teeth turn six wheels, one step for each sixteenth of the song. A peg on a wheel lifts a hammer and lets it drop on a drum, a tin or a block of wood.
 
-Use **Tab** to find each part. Press **Enter** on the knocker. Use the arrow keys to move a part. Hold **Shift** for bigger steps.
+To change what it plays:
 
-The kitchen clock goes on a minute each lap. At five, Bert brings his lunch out.
+1. Play the song.
+2. Press a hole in a wheel, or a step in its row under the picture.
+   A peg goes in, and the hammer strikes when it comes round.
+3. Press the peg to take it out.
+
+Table: What you can do with a peg
+
+| Do this | And |
+| --- | --- |
+| Drag it up or down | The hammer falls farther and strikes harder, or softer. |
+| Drag it round the wheel | It strikes earlier or later, also between two steps. |
+| Hold **Shift** as you drag | It stops anywhere and is not drawn to a step. |
+| Press **Up** or **Down** in its row | It is raised or lowered. |
+| Press **Shift** and **Left** or **Right** in its row | It moves by a quarter of a step. |
+
+Choose **Patterns** to peg the drums of a kind of music, such as **House** or **Samba**. **From a track** takes the first bar of a drum track. **To a drum track** writes what the hammers strike as notes. It writes 16 bars at most.
+
+On a phone, choose a wheel before you drag its pegs in the row. With no wheel chosen, a finger that moves over the rows scrolls the page.
+
+### Wheels and their time
+
+Press a wheel to see its settings. Its name is what it strikes.
+
+Table: Settings of a wheel
+
+| Setting | What it does |
+| --- | --- |
+| **Steps round** | How many steps the wheel has. A wheel of five crosses one of sixteen, and they meet again after five bars. |
+| **Turns** | A gear inside. At **½** the pegs come round half as often. |
+| **Worn** | Each peg is late by its own small amount, always the same one. |
+| **Strikes** | What stands under the hammer. |
+| **Hammer down** | Lifts the hammer off, so the wheel turns without a sound. |
+
+Press the spring drive to set the time. **Out of beat** makes every second tick late, and everything it turns swings with it. **By itself** runs at a speed of its own. Under **By hand**, drag **Turn it** to run the train on or back.
+
+Drag the drive low down to move the whole machine. Drag one wheel away and it stops. Put it down near any other tooth and it turns again. Three wheels that all touch each other cannot turn, so they stand still.
+
+### The drone clock
+
+Choose **Start from**, then **Drone clock**. A spring drive turns a set of step gears, and each gear turns a wheel at its own speed. Leather on a wheel's rim rubs two glasses, bars, strings or bowls. They sing while the leather goes by, and ring on after it.
+
+Drag a singing wheel from one of the step gears to another, and it swells faster or more slowly. The number of holes in a gear's collar says how much slower it is: two for half, eight for an eighth.
+
+Table: Settings of a singing wheel
+
+| Setting | What it does |
+| --- | --- |
+| **Leather** | How much of the rim sings. At 100% it never stops. |
+| **Leans on it** | How hard the wheel presses. More is louder and rougher. |
+| **Sings** | Glasses, bars, strings or bowls. |
+| **Note** | Which note of the song's scale. Change the song's key, and all of them follow. |
+| **Apart** | How far the two are out of tune. They beat that often. |
+
+The needle plate draws a figure on smoked glass. The sound led through it goes where the needle goes: from side to side, and duller when the needle is far from you.
+
+### Build a machine
+
+The parts of these machines are things of their own. Choose **Add** and put one down. A wheel turns when its teeth touch a wheel that is turning.
+
+Table: Parts that turn or push
+
+| Part | What it is for |
+| --- | --- |
+| **Spring drive** | Turns what touches it, in time with the song. |
+| **Flywheel** | Drag its cord sideways and it runs, then slowly runs down. Turn **Falls in with the song** off and it keeps its own time. **Treadle** keeps it going. |
+| **Plain gear** | Hands the turning on to a wheel farther away. Drag it up to make it larger. |
+| **Step gears** | Turns what touches it at a half, a third, a quarter, a fifth or an eighth of the speed. |
+| **Cam and rod** | A wheel that is not round pushes a rod. The rod moves a setting of what stands at its end, such as the spring of a spring drum, the crank of a gong or the flames of the pipes. |
+
+To join two things that are not beside each other, draw a line from the round end of one belt wheel to the other. A belt makes both go round equally often.
+
+Table: Things to play or to turn
+
+| Thing | What to do with it |
+| --- | --- |
+| **Music box** | Pins on a disc pluck a steel comb. Press a hole to put a pin in. Nearer the middle is a higher note, and the row under the picture names it. |
+| **Marble run** | Each pin lets a glass marble go down a stair of tuned bars. A high pin starts it at the top. The fork sends marbles down one stair, the other, or both by turns. |
+| **Steel tongues** | Drag a finger over them, play the keys, or tie a belt to the arm. Marbles that fall on them make them ring too. |
+| **Spring drum** | Drag the spring out and let it go, and it thunders. Drag up to close a hand round the spring. Every knock on the table is thunder in it. |
+| **Pendulum** | Its bob strikes what stands on either side. Drag sideways for how wide it swings. Set two of them free on one table, and they come to swing together. |
+| **Wind chimes** | Drag up to open the window, and the wind plays them in gusts. Shut it and put a fan beside them instead. Drag sideways to draw the sail aside, then drag it back. |
+| **Singing pipes** | Each pipe sings while there is a flame under it, and stops a moment after. Drag up for higher flames. **Screen** puts a disc with windows over the flames, and a belt turns it, so that they sing by turns. With **Keys light them** on, a pipe burns while you hold its key. |
+| **Gong and water** | Play a key, then drag down: the gong goes into the water and its note goes down with it. Drag up and it comes back. Drag sideways to draw the beater back, then let it return to strike. A belt lifts the beater by itself. |
+| **Vibraphone** | Play the bars with keys. A shaft of vanes opens and shuts the tubes under them, so what rings swells and sinks. **Motor** turns the shaft, or a belt does, or the wind if there is neither. On a belt, **Mallets** plays the bars by itself. |
+| **Geneva wheel** | Tap a hole for a peg, as on a peg wheel. At each turn the cage goes on to the next of six bars, so the beat stays and the note changes. Set the note of each bar under **Bars**. |
+| **Tremolo wheel** | Drag down to let the wheel of quills into the strings, and up to lift it off. Drag sideways to slide it along the strings. With **Keys stop them** on, it plays what you hold. |
+
+Three machines to take apart:
+
+- **Clockwork** is the drum machine, three singing wheels, a music box, and steel tongues and a spring drum on belts.
+- **Marble works** has two marble runs, and a cam that draws out a spring for a whole bar and lets it go.
+- **Three music boxes** play discs of three sizes, so the tune comes round changed.
+
+In a script:
+
+```spl
+tabletop.use preset="drums"
+tabletop.pattern name="FUNK"
+tabletop.pin slot=1 step=10 high=60
+tabletop.add kind="tongues" x=50 y=20
+```
 
 ## The post office
 

@@ -32,6 +32,17 @@
     "mixing"
    ]
   },
+  "mix.voiceRoom": {
+   "about": "Makes room for a sung lead. While the voice sings, each part with chords or a tune goes down 4 dB at 2.5 kHz and 3 dB at 800 Hz. The voice itself comes up a little. When the voice rests, nothing changes.",
+   "notes": "A song that Compose writes with a sung lead has this already.",
+   "needs": "a track that sings words",
+   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 8}] words=\"stay\"\nop.kind k=0 type=\"VOICE\"\nmix.voiceRoom",
+   "see": [
+    "mix.smart",
+    "voice.phrasing",
+    "mixing"
+   ]
+  },
   "mix.smartUndo": {
    "about": "Puts back the mix from before `mix.smart`.",
    "needs": "the window that `mix.smart` opens",

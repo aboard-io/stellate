@@ -5,6 +5,8 @@ import { chromium, home } from './site.mjs';
 
 const shots = process.env.SHOTS, errors = [];
 const browser = await chromium.launch();
+/** the browser beside the song was put away when the page was left, so it is opened by hand here */
+const away = p => p.addInitScript(() => { if (!sessionStorage.getItem('away')) { sessionStorage.setItem('away', 1); localStorage.setItem('s88_song_view', JSON.stringify({ side: false })); } });
 
 /** a slow press that begins on the first list and ends when the columns are ready to take its place is still a press */
 async function slowPress() {
@@ -29,6 +31,7 @@ await slowPress();
 async function atFirst(late) {
   const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   p.on('pageerror', e => errors.push(String(e.stack || e)));
+  await away(p);
   await p.addInitScript(() => {
     let make;
     Object.defineProperty(window, 'S88Finder', {
@@ -71,10 +74,12 @@ for (const what of ['paint', 'renew', 'frame']) {
   await p.locator('.finder .found .row').first().waitFor({ state: 'detached' });
   await p.keyboard.press('Escape');
   await p.locator('.finder .found .row').first().waitFor({ timeout: 1000 });
-  await p.locator('.finder .browser-lists [role=option]').first().waitFor();
+  // (the first list is the same one once the columns are here)
+  await p.waitForFunction(() => document.querySelector('.finder .browser-lists [role=option]'));
+  await p.locator('.finder .found .row').first().waitFor();
   assert.equal(await p.evaluate(() => window.shelf.at), 'lib');
   // (and with the columns: into a shelf, back, and out)
-  await p.locator('.finder .browser-lists [role=option]').first().click();
+  await p.locator('.finder .found .row').first().click();
   await p.locator('.finder .where-in').waitFor();
   await p.keyboard.press('Escape');
   assert.deepEqual(await p.evaluate(() => [window.shelf.at, window.shelf.shut]), ['lib', false]);
@@ -92,6 +97,7 @@ for (const what of ['paint', 'renew', 'frame']) {
   await p.locator('.map-preview .go').waitFor();
   await field.fill('acid');
   await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(() => { const l = [...document.querySelectorAll('.finder .found [data-id]')].map(e => e.dataset.id); return l.filter((x, i) => l.indexOf(x) !== i); }), [], 'nothing is found twice');
   const name = await row('Acid').locator('b').textContent(), was = await p.evaluate(() => window.S88Surface.g?.U.t ?? 0);
   await row('Acid').dblclick();
   await p.waitForTimeout(2500);
@@ -120,6 +126,7 @@ async function check(viewport) {
   const context = await browser.newContext({ viewport, hasTouch: phone, isMobile: phone });
   const p = await context.newPage();
   p.on('pageerror', e => errors.push(String(e.stack || e)));
+  await away(p);
   await p.goto(home());
   await p.waitForFunction(() => window.S88Surface?.whole);
   // Nothing of the columns is loaded until the library is opened.
@@ -153,15 +160,15 @@ async function check(viewport) {
 
   // The first list has every shelf, in order, and is the same when the columns take it over.
   const before = await song();
-  await p.locator('[data-k=find]').click();
-  const top = ['Sounds', 'Effects', 'Parts', 'Songs', 'Genres', 'Racks', 'Studios', 'Pictures',
-    'Learn', 'Scripts', 'Commands', 'Manual'];
+  await p.locator(phone ? '[data-k="dock.browser"]' : '.bar [data-k=side]').click();
+  const top = ['Sounds', 'Effects', 'Parts', 'Songs', 'Genres', 'Racks', 'Studios', 'Learn', 'Manual',
+    'Pictures', 'Scripts', 'Commands'];
   const names = () => lib.locator('[role=option]:visible b').allTextContents();
   await p.waitForFunction(() => document.querySelector('.finder [role=option]'));
   assert.deepEqual((await names()).slice(0, top.length), top);
-  await lib.locator('.browser-lists [role=option]').first().waitFor();
-  const seen = await names();
-  assert.deepEqual(seen, top.slice(0, seen.length));
+  // (and once the columns are here it is still that list)
+  await p.waitForFunction(() => document.querySelector('.finder .browser-lists [role=option]'));
+  assert.deepEqual(await names(), top);
   assert(await lib.locator('.browser-preview').isHidden(), 'a folder has no preview');
   await shot('shelves');
 
@@ -267,18 +274,18 @@ async function check(viewport) {
     await p.mouse.down();
     await p.mouse.move(500, to.y, { steps: 4 });
     await p.mouse.move(to.x, to.y, { steps: 4 });
-    await p.mouse.move(to.x + 2, to.y); // (over the same thing twice, as a hand is)
+    // (over the same thing, never quite still, as a hand is)
+    for (let i = 0; i < 30 && !await p.locator('.dropmark').count(); ++i) { await p.mouse.move(to.x + i % 3, to.y); await p.waitForTimeout(100); }
     await p.locator('.dropmark').waitFor();
     await shot('drag');
     await p.mouse.up();
     await p.waitForFunction(was => window.S88.song.tracks[1].name !== was, was);
     await p.locator('.dropmark').waitFor({ state: 'detached' });
 
-    // What is chosen is chosen on the Map too, and the way back leads to the same place.
-    await p.evaluate(() => { location.hash = '#map'; });
-    await p.waitForFunction(() => window.S88Surface.atlas?.ready &&
-      window.S88Surface.atlas.chosen === 'lib/sounds/patches:flute-model');
-    await p.evaluate(() => window.S88App.nav.song());
+    // It has its place on the Map too, and beside the song it is still what is chosen.
+    await p.evaluate(() => { location.hash = '#map/at/lib/sounds/patches:flute-model'; });
+    await p.waitForFunction(() => window.S88Surface.app.state.chosen === 'lib/sounds/patches:flute-model');
+    await p.evaluate(() => { window.S88App.nav.shell('classic'); window.S88Surface.finder.open('patches:flute-model', ''); });
     await thing.waitFor();
     assert.equal(await chosen(), 'patches:flute-model');
 

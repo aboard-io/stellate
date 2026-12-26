@@ -1339,17 +1339,21 @@ void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& 
             if (!ruled && nt.p < 100 && hash01(hash32(c.song->seed, uint32_t(c.t) * 977u + uint32_t(pat), uint32_t(c.bar) * 64u + uint32_t(j), uint32_t(ni))) * 100 >= float(nt.p)) continue;
             if (!ruled && nt.c >= 1 && nt.c <= 3 && (length == P.len ? pass : tick / length) % (nt.c + 1) != 0) continue;
             const int reps = std::max(1, nt.r);
+            const bool rolls = reps > 1 && !onThird((double(j) + nt.o / 100.0) * c.D);
             for (int q = 0; q < reps; ++q) {
                 MNote x;
                 x.t = float(j) + nt.o / 100 + float(q) / float(reps);
-                x.len = reps > 1 && q + 1 < reps ? 0.9f / float(reps) : float(nt.l) - float(q) / float(reps);
+                x.len = reps > 1 && q + 1 < reps ? 0.9f / float(reps) : reps > 1 ? std::max(0.9f / float(reps), float(nt.l) - float(q) / float(reps)) : float(nt.l); // (a note may be shorter than its roll: the last is as short as the rest)
                 x.n = int16_t(nt.n);
                 x.u = q == 0 ? nt.u : int16_t(-1); x.lead = nt.lead; // (a ratchet's repeats carry the vowel on)
                 x.rv = uint8_t(nt.rv);
+                x.j = uint8_t(q == 0 ? nt.j : (nt.j & ~JOIN_HOW) | JOIN_STROKE);
                 x.x = nt.x; // (a ratchet's repeats each from the curves' start)
                 x.v = clampVel(float(laneVel > 0 ? laneVel : nt.v) * (1 - float(q) * 0.12f));
                 if (nt.g && q == 0) x.flags |= MNote::G;
                 if (nt.a) x.flags |= MNote::A;
+                if (rolls) x.flags |= MNote::SWAY;
+                if (q > 0) x.flags |= MNote::MORE;
                 if (nt.c == 4) x.flags |= MNote::FILL;
                 if (nt.c == 5) x.flags |= MNote::NOFILL;
                 if (q == 0 && nt.flam > 0 && c.bpm > 0) { // (the light stroke on the step, the note after it)

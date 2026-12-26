@@ -420,17 +420,14 @@ tree-add-microphone = Add microphone
 # Design
 tree-add-node = Add node
 
+# Arrange > Section
+tree-add-part = Add part
+
 # Track
 tree-add-preset = Add preset
 
-# Tape > Walk
-tree-add-rabbit = Add rabbit
-
 # Picture > Film
 tree-add-scene = Add scene
-
-# Arrange > Section
-tree-add-section = Add section
 
 # Studios > Rhythm lesson
 tree-add-to-my-song = Add to my song
@@ -473,9 +470,6 @@ tree-advance-notice = Advance notice
 
 # A layer of the kind Wild
 tree-after = After
-
-# Tape > Table > Night > Tricks
-tree-afteryou = Afteryou
 
 # A layer of the kind Wild
 tree-again = Again
@@ -648,7 +642,7 @@ tree-as-the-dictionary-has-it = As the dictionary has it
 # The effect Diode clip
 tree-asym = Asym
 
-# Track > Clip
+# Track > Pattern > Span
 tree-at = At
 
 # Track > Sound > Layer > Morph
@@ -717,9 +711,6 @@ tree-aux = Aux
 # Track
 tree-aux-out = Aux out
 
-# Tape > Table > Night > Tricks
-tree-away = Away
-
 # Loss
 tree-axis = Axis
 
@@ -779,9 +770,6 @@ tree-baritone = Baritone
 
 # Arrange > Section
 tree-bars = Bars
-
-# Tape > Table > Night > Tricks
-tree-basket = Basket
 
 # The effect Amp
 tree-bass = Bass
@@ -993,6 +981,9 @@ tree-bridge = Bridge
 # Track > Sound > Filter
 tree-bright = Bright
 
+# Labs > The Table
+tree-bring = Bring
+
 # Mix > Whole song
 tree-bring-to-target = Bring to target
 
@@ -1092,9 +1083,6 @@ tree-card = Card
 # The effect Freq shift
 tree-carrier = Carrier
 
-# Tape > Table > Air > Speaker
-tree-cart = Cart
-
 # Design
 tree-case = Case
 
@@ -1151,6 +1139,9 @@ tree-change = Change
 
 # Labs > New school
 tree-change-a-cable = Change a cable
+
+# Page > Feedback
+tree-change-a-comment = Change a comment
 
 # Song > Theory > Melody
 tree-change-a-note = Change a note
@@ -1353,6 +1344,9 @@ tree-clock-source = Clock source
 # Page > Go
 tree-close = Close
 
+# Page > Feedback
+tree-close-a-comment = Close a comment
+
 # Labs > The Table
 tree-cloth = Cloth
 
@@ -1391,6 +1385,18 @@ tree-come-in = Come in
 
 # Picture > Boxes
 tree-comes-in = Comes in
+
+# Page > Feedback
+tree-comment = Comment
+
+# Page > Feedback
+tree-comment-on-a-thing = Comment on a thing
+
+# Page > Feedback
+tree-comments = Comments
+
+# Page > Feedback
+tree-comments-as-data = Comments as data
 
 # Studios > Play
 tree-commit-route = Commit route
@@ -1475,6 +1481,9 @@ tree-copy-1-4-to-5-8 = Copy 1-4 to 5-8
 
 # Track > Pattern > Notes
 tree-copy-abc = Copy abc
+
+# Arrange > Cell
+tree-copy-clip = Copy clip
 
 # Track > Sound > Rack
 tree-copy-corner = Copy corner
@@ -1704,6 +1713,9 @@ tree-delay-compensation = Delay compensation
 # Design
 tree-delete = Delete
 
+# Page > Feedback
+tree-delete-a-comment = Delete a comment
+
 # Track > Sound > Presets
 tree-delete-a-preset = Delete a preset
 
@@ -1817,6 +1829,9 @@ tree-dice-game = Dice game
 
 # Track > Sound > Layer > Words
 tree-diction = Diction
+
+# Track > Pattern > Span
+tree-die = Die
 
 # Choice for video.channels.#.blend
 tree-difference = Difference
@@ -2310,7 +2325,7 @@ tree-eye = Eye
 # Track > Sound > Driver > Arp > Row
 tree-f = F
 
-# Tape > Table > Air
+# Picture > Paint > Text
 tree-face = Face
 
 # Picture
@@ -2361,7 +2376,7 @@ tree-feed-b = Feed b
 # Choice for tracks.#.patch.mod.#.dst
 tree-feed-c = Feed c
 
-# Track > Sound > Layer
+# Page
 tree-feedback = Feedback
 
 # Labs > Drones
@@ -2602,7 +2617,7 @@ tree-follow-a-controller = Follow a controller
 tree-follow-keys = Follow keys
 
 # Picture > Film
-tree-follow-music-scenes = Follow music scenes
+tree-follow-the-parts = Follow the parts
 
 # Track > Timing
 tree-follows-chords = Follows chords
@@ -2898,9 +2913,6 @@ tree-go = Go
 # Labs > Drones
 tree-go-back = Go back
 
-# Tape > Walk
-tree-go-there = Go there
-
 # Page > Go
 tree-go-to = Go to
 
@@ -2976,6 +2988,9 @@ tree-growing-drum = Growing drum
 # Track > Sound > Layer > Throat
 tree-growl = Growl
 
+# Arrange > Section
+tree-grown = Grown
+
 # Song > Theory > Sound colour
 tree-guess = Guess
 
@@ -3036,7 +3051,7 @@ tree-hammer = Hammer
 # Choice for Built model
 tree-hammer-vox = Hammer vox
 
-# Band
+# Track > Pattern > From
 tree-hand = Hand
 
 # Song > Theory > Sound colour
@@ -3159,9 +3174,6 @@ tree-highest-key = Highest key
 # Choice for Song > Scale
 tree-hijaz = Hijaz
 
-# Tape > Table
-tree-hill = Hill
-
 # Loss
 tree-hiss = Hiss
 
@@ -3258,7 +3270,7 @@ tree-hz = Hz
 # Choice for Wild model
 tree-ice = Ice
 
-# Track > Pattern > Note
+# Track > Pattern
 tree-id = Id
 
 # Picture > Clip
@@ -4332,6 +4344,9 @@ tree-its-shape = Its shape
 # Track > Sound > Second filter
 tree-its-sweep = Its sweep
 
+# Track > Pattern > Note
+tree-j = J
+
 # Choice for tracks.#.lang
 tree-ja = Ja
 
@@ -4530,9 +4545,6 @@ tree-knob-of-the-instrument = Knob of the instrument
 # Track
 tree-knobs-of-the-instrument = Knobs of the instrument
 
-# Tape > Night
-tree-knock-on-door = Knock on door
-
 # Choice for tracks.#.lang
 tree-ko = Ko
 
@@ -4571,6 +4583,9 @@ tree-lane-moves = Lane moves
 
 # Track > Pattern > Lane
 tree-lane-steps = Lane steps
+
+# Track > Pattern > From > Hand
+tree-lanes = Lanes
 
 # Track
 tree-lang = Lang
@@ -4647,7 +4662,7 @@ tree-layer-crossing = Layer crossing
 # Picture > Channel
 tree-layer-default = Layer default
 
-# Tape > Table > Walk > Order > Leg
+# Choice for tracks.#.role
 tree-lead = Lead
 
 # Tape > Table
@@ -4691,9 +4706,6 @@ tree-left-along = Left, along
 
 # Track > Sound > Where they stand
 tree-left-mic = Left mic
-
-# Tape > Table > Walk > Order
-tree-leg = Leg
 
 # Track > Sound > Layer > Phrasing
 tree-legato = Legato
@@ -5037,6 +5049,9 @@ tree-machine = Machine
 # Track > Sound > Chip
 tree-macro-mode = Macro mode
 
+# Track > Pattern
+tree-made = Made
+
 # Tape > Table
 tree-made-of = Made of
 
@@ -5078,6 +5093,9 @@ tree-make-independent = Make independent
 
 # Track > Effect
 tree-make-room-for-a-sound = Make room for a sound
+
+# Mix
+tree-make-room-for-the-voice = Make room for the voice
 
 # Picture > Paint
 tree-make-safe = Make safe
@@ -5322,6 +5340,9 @@ tree-monk = Monk
 # Mix
 tree-mono = Mono
 
+# Track > Pattern > Span
+tree-more = More
+
 # Tape > Table
 tree-more-tape = More tape
 
@@ -5354,9 +5375,6 @@ tree-motion = Motion
 
 # A layer of the kind Struck
 tree-motor = Motor
-
-# Tape > Hill
-tree-mountain = Mountain
 
 # Track > Sound > Layer
 tree-mouth = Mouth
@@ -5547,11 +5565,11 @@ tree-name-a-block = Name a block
 # Track > Sound > Layer > Voice
 tree-nasal = Nasal
 
+# Track > Pattern > Span
+tree-nat = Nat
+
 # Track > Mic
 tree-near = Near
-
-# Tape > Table > Night > Tricks
-tree-nearer = Nearer
 
 # A layer of the kind Guitar
 tree-neck = Neck
@@ -5655,9 +5673,6 @@ tree-next-loop = Next loop
 # Choice for Wind model
 tree-ney = Ney
 
-# Tape > Table
-tree-night = Night
-
 # Mix
 tree-no-console = No console
 
@@ -5757,6 +5772,9 @@ tree-octave-up = Octave up
 # Choice for layer Harmony
 tree-octaves = Octaves
 
+# Track > Pattern > Span
+tree-of = Of
+
 # Tape > Table > Thing
 tree-off = Off
 
@@ -5784,14 +5802,14 @@ tree-old-woman = Old woman
 # Mix
 tree-on = On
 
-# Tape > Walk
-tree-on-a-cart = On a cart
-
 # Arrange > Automation
 tree-on-off = On/off
 
 # Choice for tracks.#.patterns.#.lanes.#.play
 tree-once = Once
+
+# Design
+tree-one-instrument = One instrument
 
 # Track > Sound > Rack
 tree-one-patch = One patch
@@ -6225,6 +6243,9 @@ tree-op-d-vowel = Op d vowel
 # Page > Controls
 tree-open = Open
 
+# Page > Feedback
+tree-open-a-comment-again = Open a comment again
+
 # Song > File
 tree-open-a-disk = Open a disk
 
@@ -6239,9 +6260,6 @@ tree-open-a-record = Open a record
 
 # Labs > Drones
 tree-open-as-a-new-song = Open as a new song
-
-# Tape > Night
-tree-open-goodnight = Open Goodnight
 
 # Studios > Room
 tree-open-in-editor = Open in editor
@@ -6266,9 +6284,6 @@ tree-ops = Ops
 
 # Picture > Paint
 tree-opt = Opt
-
-# Tape > Table > Walk
-tree-order = Order
 
 # Choice for oscillator waveform
 tree-organ = Organ
@@ -6906,6 +6921,9 @@ tree-particles = Particles
 # Arrange > Section > Transition > Step
 tree-parts = Parts
 
+# Arrange > Cell
+tree-paste-clip = Paste clip
+
 # Play > Jam
 tree-paste-invite = Paste invite
 
@@ -7002,6 +7020,9 @@ tree-pedal-steel = Pedal steel
 # Labs > Drones
 tree-peg = Peg
 
+# Labs > The Table
+tree-pegs = Pegs
+
 # Choice for labs.mishear.line.#
 tree-pell = pell
 
@@ -7052,6 +7073,9 @@ tree-photos = Photos
 
 # A layer of the kind Wild
 tree-phrase = Phrase
+
+# Track > Sound > Layer
+tree-phrase-as = Phrase as
 
 # Track > Sound > Layer
 tree-phrasing = Phrasing
@@ -7110,7 +7134,7 @@ tree-picture-preset = Picture preset
 # Choice for video.motion.#.shapes.#.chart
 tree-pie = Pie
 
-# Labs > The Fourth Hand
+# Labs > The Table
 tree-pin = Pin
 
 # Choice for tapeTable.things.#.kind
@@ -7133,6 +7157,9 @@ tree-pingpong = Pingpong
 
 # Choice for oscillator waveform
 tree-pink-noise = Pink noise
+
+# Labs > The Table
+tree-pins = Pins
 
 # Choice for Guitar model
 tree-pipa = Pipa
@@ -7281,7 +7308,7 @@ tree-player-energy = Player energy
 # A layer of the kind Phys
 tree-players = Players
 
-# Choice for tracks.#.patterns.#.notes.#.lines.#.when
+# Track > Pattern > Span
 tree-plays = Plays
 
 # Track > MIDI
@@ -7322,9 +7349,6 @@ tree-point = Point
 
 # Choice for Filter
 tree-pole-mix = Pole mix
-
-# Tape > Table > Night > Tricks
-tree-polish = Polish
 
 # Choice for Track > Mode
 tree-poly = Poly
@@ -7397,6 +7421,9 @@ tree-prima-sow = Prima sow
 
 # Labs > The Table
 tree-print = Print
+
+# Labs > The Table
+tree-print-all = Print all
 
 # Labs > Film
 tree-print-movie = Print movie
@@ -7503,9 +7530,6 @@ tree-put-in-slot = Put in slot
 # Labs > West
 tree-put-on-a-track = Put on a track
 
-# Tape > Walk
-tree-put-rabbit = Put rabbit
-
 # Song
 tree-put-song = Put song
 
@@ -7535,9 +7559,6 @@ tree-quena = Quena
 
 # A layer of the kind Built
 tree-quill = Quill
-
-# Tape > Table > Walk
-tree-rabbit = Rabbit
 
 # Track > Sound
 tree-rack = Rack
@@ -7737,6 +7758,9 @@ tree-remove-and-close-up = Remove and close up
 # Song > Inputs and outputs > Bus
 tree-remove-bus = Remove bus
 
+# Arrange > Cell
+tree-remove-clip = Remove clip
+
 # Track > Free clip
 tree-remove-free-clip = Remove free clip
 
@@ -7791,6 +7815,9 @@ tree-remove-the-lane = Remove the lane
 # Track > Sound > Layer > Morph
 tree-remove-the-leg = Remove the leg
 
+# Arrange > Section
+tree-remove-the-part = Remove the part
+
 # Track > Sound > Path
 tree-remove-the-path = Remove the path
 
@@ -7799,9 +7826,6 @@ tree-remove-the-point = Remove the point
 
 # Track > Sound > Route
 tree-remove-the-route = Remove the route
-
-# Arrange > Section
-tree-remove-the-section = Remove the section
 
 # Picture > Motion
 tree-remove-the-shape = Remove the shape
@@ -7872,7 +7896,7 @@ tree-resonance = Resonance
 # Choice for Filter
 tree-resonator = Resonator
 
-# Choice for sections.#.transition.steps.#.op
+# Track > Pattern > Span
 tree-rest = Rest
 
 # Loss
@@ -8394,7 +8418,7 @@ tree-shehnai = Shehnai
 # Page > Go
 tree-shell = Shell
 
-# Song > Theory > Pitch
+# Labs > The Table
 tree-shift = Shift
 
 # Track > Pattern > Drums
@@ -8517,7 +8541,7 @@ tree-sleigh-bells = Sleigh bells
 # Track > Sound > Layer > Which recording
 tree-slice = Slice
 
-# Song > Theory > Words
+# Labs > The Table
 tree-slide = Slide
 
 # Song > Theory > Pitch
@@ -8658,8 +8682,11 @@ tree-source = Source
 # Choice for tracks.#.patch.strip.insert.type
 tree-space = Space
 
-# Chords > Chord > Pedal
+# Track > Pattern
 tree-span = Span
+
+# Track > Pattern
+tree-spare = Spare
 
 # Tape > Table > Air
 tree-speaker = Speaker
@@ -8816,9 +8843,6 @@ tree-starts-with-the-note = Starts with the note
 
 # Track > Ext plugin
 tree-state = State
-
-# Tape > Table > Night
-tree-stay = Stay
 
 # Labs > Drones
 tree-stay-here = Stay here
@@ -9192,6 +9216,9 @@ tree-take-cord-away = Take cord away
 # Labs > Drones
 tree-take-effect-out = Take effect out
 
+# Track > Sound > Rack
+tree-take-it-apart = Take it apart
+
 # Studios > Room > Chord
 tree-take-it-out = Take it out
 
@@ -9404,9 +9431,6 @@ tree-theorbo = Theorbo
 
 # Song
 tree-theory = Theory
-
-# Tape > Walk
-tree-there-and-back = There and back
 
 # Track > Sound > Layer > Singers
 tree-they-sing = They sing
@@ -9741,12 +9765,6 @@ tree-triandsaw = Tri&saw
 # Choice for Lfo.shape
 tree-triangle = Triangle
 
-# Tape > Night
-tree-trick = Trick
-
-# Tape > Table > Night
-tree-tricks = Tricks
-
 # Picture > Channel
 tree-trig = Trig
 
@@ -9909,7 +9927,7 @@ tree-unmark = Unmark
 # Song > Meter
 tree-unmetered = Unmetered
 
-# Labs > The Fourth Hand
+# Labs > The Table
 tree-unpin = Unpin
 
 # Design
@@ -10284,11 +10302,8 @@ tree-wait = Wait
 # Picture > Motion
 tree-wait-for-a-note = Wait for a note
 
-# Tape > Table
+# Chords > Chord
 tree-walk = Walk
-
-# Tape > Walk
-tree-walk-about = Walk about
 
 # A layer of the kind Built
 tree-walls = Walls
@@ -10458,6 +10473,9 @@ tree-wider = Wider
 # Track > Sound
 tree-width = Width
 
+# Song
+tree-width-of-the-bars = Width of the bars
+
 # Choice for tracks.#.patch.ops.#.type
 tree-wild = Wild
 
@@ -10466,9 +10484,6 @@ tree-wind = Wind
 
 # Choice for Built model
 tree-wind-harp = Wind harp
-
-# Tape > Table > Night > Tricks
-tree-winding = Winding
 
 # A layer of the kind Spectra
 tree-window = Window

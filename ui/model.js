@@ -1227,6 +1227,34 @@ M.opTypeDefaults = type => JSON.parse(JSON.stringify(M.OP_TYPE_DEFAULTS[type] ||
 M.SING_BREATH = 50;
 M.SING_DEFAULTS = { engine: 5, glottis: 0, len: 0, rd: 0.8, effort: 50, singRing: 15, open: 0, tongue: 0, nasal: 0, growl: 0, fry: 0, vibRate: 5.5, vibDelay: 250,
   vibReg: 60, style: 0, scoop: 15, overshoot: 40, diction: 50, legato: 50, just: 0, scatter: 40, spread: 20, blend: 50, stage: 40, inhale: 0, whistle: 0, wharm: 8, shape: 50, vsq: 0 };
+// THE SINGER's (engine 6, docs/SINGER.md "In the engine") as she was recorded: what moves her is set from here. CONS is how
+// far her consonants lead the beat, RING the air over 7.5 kHz, which she has none of until it is asked for. PHRASING is how
+// much of a singer's own time, slides, vibrato and level she brings to the notes; whose (phraseAs) goes with the genre
+M.SINGER_DEFAULTS = { engine: 6, voiceType: 2, choir: 1, harmony: 0, breath: 50, effort: 50, singRing: 0, cons: 50, vel: 50, vibRate: 5.5, vibDelay: 500, phrasing: 80 };
+// There are two of them, a woman and a man, each with a card (ui/cards). The voice type says who sings: a tenor's throat or a
+// longer one is his (singsLow in src/stellate88/Model.h is the same)
+M.singsLow = o => (M.VOICE_LEN[o.voiceType ?? 1] || 17.5) >= 16;
+/** the operator THE SINGER sings, of a patch's (Model.h, singerOf): not a choir's @returns {any} */
+M.singerOf = patch => (patch?.ops || []).find((/** @type {any} */ o) => o?.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine && (o.choir ?? 1) <= 1 && !((o.seng?.[0] ?? -1) >= 0));
+/** who sings a track: 'woman', 'man' or '' */
+M.singerOn = tr => { const o = M.singerOf(tr?.patch) || (tr?.sounds || []).map((/** @type {any} */ s) => M.singerOf(s?.patch)).find(Boolean); return !o ? '' : M.singsLow(o) ? 'man' : 'woman'; };
+/** is a part his, by its voice type and its notes? A tenor's or a bass's is, unless most of it lies outside G2 to E4, where
+ * his tunes lie: then it is hers @param {number | undefined} voiceType @param {number[]} notes */
+M.isHis = (voiceType, notes) => M.singsLow({ voiceType }) && notes.filter(n => n >= 43 && n <= 64).length * 2 >= notes.length;
+// WHO SUNG IS: 5 the old voice, 6 THE SINGER. This line is the switch (docs/SINGER.md, "The switch"): with 6 the genres that
+// one person sings, the songs whose scripts ask for `voice.sung`, and a new VOICE are hers and his. After it: node tools/make_songs.js
+M.SUNG = 5;
+M.sungIsHer = () => M.SUNG === M.SINGER_DEFAULTS.engine;
+/** a sound's VOICE operators sung by her, or by him, as they are at rest. as: whose way of phrasing (M.band.PHRASINGS) */
+M.giveHer = (patch, as = 1, his = false) => {
+  for (const o of patch.ops || []) if (o && o.type === 'VOICE') {
+    const voiceType = M.singsLow(o) === his ? o.voiceType ?? 1 : his ? 1 : 2;
+    Object.assign(o, M.SINGER_DEFAULTS, { phraseAs: as, voiceType }); delete o.style; delete o.seng;
+  }
+  patch.speech = Object.assign({}, patch.speech, { vib: 0, glide: 0 });
+  patch.filter = 0;
+  return patch;
+};
 // (the singers' COARSE and FINE, singCoarse and singFine, are not among them: missing is 0, and no song is written with them
 // until they move)
 M.op = o => Object.assign({ type: 'OFF', wave: 0, pos: 0, ratio: 3, fine: 0, fixed: 0, hz: 440, level: 100, fb: 0, unison: 1, detune: 12, pan: 0, pw: 50,
@@ -1827,12 +1855,24 @@ const vowelArc = x => { // -1 (IY) .. +1 (UW) along the vowel arc
   return [a.f1 + (b.f1 - a.f1) * f, a.f2 + (b.f2 - a.f2) * f, a.f3 + (b.f3 - a.f3) * f];
 };
 // a song's tempo curve as the engine has it (src/stellate88/Tempo.cpp; docs/STELLATE88.md, "The tempo curve"): null where
-// the tempo is one, else at(step) seconds from the song's start, step(seconds) back, bpm(step), and secs, the whole song
+// the tempo is one and nobody breathes, else at(step) seconds from the song's start, step(seconds) back, bpm(step), and secs, the whole song
 M.TEMPO_TO = ['HOLD', 'LINE', 'LATE', 'EARLY'];
+// the breaths a score's players take together at its phrases' ends (ScorePlay::breaths and TempoMap::breathe): [[step, how
+// many sixteenths late all are there]], in order. Closer than half a bar they are smaller, so time never turns back
+M.breathsOf = (song, cells) => {
+  const play = song.play, amount = play ? clamp(+(play.amount ?? 50), 0, 100) / 50 : 0, starts = /** @type {number[]} */ ([]);
+  if (!play || !amount) return [];
+  // (in the engine's single precision: two starts a hair apart are one there or two, and here the same)
+  const f = Math.fround;
+  (play.phrases || []).filter((_, i) => i % 2 === 0).map(x => f(+x || 0)).sort((a, b) => a - b).forEach(at => { if (!starts.length || at - starts[starts.length - 1] >= f(0.02)) starts.push(at); });
+  const all = starts.map((at, i) => [at, f(f(amount) * f(i + 1 === starts.length ? 1.5 : i % 4 === 0 ? 0.55 : 0.34))]).slice(1).filter(b => b[0] > 0 && b[0] <= cells);
+  return all.map(([at, late], i) => [at, late * Math.min(8, i ? at - all[i - 1][0] : 8, i + 1 < all.length ? all[i + 1][0] - at : 8) / 8]); // (Tempo.h, APART)
+};
 M.tempoMap = song => {
   const pts = (song.tempo || []).map(p => ({ at: Math.round(clamp(+(p.bar || 0), 0, 9999) * 16), bpm: clamp(+(p.bpm || 120), 20, 300), to: M.TEMPO_TO.indexOf(p.to || 'HOLD') })).sort((a, b) => a.at - b.at);
   const swell = clamp(+(song.swell || 0), -50, 50) / 100, cells = (song.sections || []).reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0) * 16;
-  if ((!pts.length && !swell) || !cells) return null;
+  const breaths = M.breathsOf(song, cells);
+  if ((!pts.length && !swell && !breaths.length) || !cells) return null;
   if (!pts.length || pts[0].at > 0) pts.unshift({ at: 0, bpm: clamp(+(song.bpm || 120), 20, 300), to: 0 });
   /** @type {(cell: number) => number} */
   const seg = cell => { let k = 0; while (k + 1 < pts.length && pts[k + 1].at <= cell) ++k; return k; };
@@ -1844,12 +1884,40 @@ M.tempoMap = song => {
   /** @type {(c: number, f: number) => number} */
   const within = (c, f) => { const k = seg(c); let t = 0; for (let i = 0; i < 5; ++i) t += GW[i] * len(k, c + GX[i] * f); return t * f; };
   const cum = [0]; for (let c = 0; c < cells; ++c) cum.push(cum[c] + within(c, 1));
+  // the time and the place as they are without the breaths, past the end as well
+  const ends = len(seg(cells - 1), cells - 1e-9);
   /** @type {(p: number) => number} */
-  const at = p => { const n = Math.floor(p / cells), q = p - n * cells, c = Math.min(cells - 1, Math.floor(q)); return n * cum[cells] + cum[c] + within(c, q - c); };
-  return { secs: cum[cells], at,
-    bpm: p => { const q = p - Math.floor(p / cells) * cells; return 15 / len(seg(Math.floor(q)), q); },
-    step: t => { const n = Math.floor(t / cum[cells]), r = t - n * cum[cells]; let lo = 0, hi = cells; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= r) lo = m; else hi = m; }
-      let f = (r - cum[lo]) / (cum[lo + 1] - cum[lo]); for (let i = 0; i < 4; ++i) f = clamp(f - (within(lo, f) - (r - cum[lo])) / len(seg(lo), lo + f), 0, 1); return n * cells + lo + f; } };
+  const plain = p => { const c = clamp(Math.floor(p), 0, cells - 1), f = p - c; return cum[c] + (f > 1 ? within(c, 1) + (f - 1) * ends : within(c, f)); };
+  /** @type {(t: number) => number} */
+  const unplain = t => {
+    if (t > cum[cells]) return cells + (t - cum[cells]) / ends;
+    let lo = 0, hi = cells; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= t) lo = m; else hi = m; }
+    let f = (t - cum[lo]) / (cum[lo + 1] - cum[lo]); for (let i = 0; i < 4; ++i) f = clamp(f - (within(lo, f) - (t - cum[lo])) / len(seg(lo), lo + f), 0, 1);
+    return lo + f;
+  };
+  /** how late a place is, and how fast that grows @type {(p: number) => number[]} */
+  const late = p => {
+    let out = 0, slope = 0, lo = 0, hi = breaths.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (breaths[m][0] <= p - 10) lo = m + 1; else hi = m; }
+    for (; lo < breaths.length && breaths[lo][0] < p + 6; ++lo) { const [b, much] = breaths[lo], d = p - b, over = d <= 0 ? 6 : 10, u = 1 - Math.abs(d) / over; out += much * u * u; slope += much * 2 * u / (d <= 0 ? over : -over); }
+    return [out, slope];
+  };
+  const first = late(0)[0], secs = plain(cells + late(cells)[0] - first);
+  /** @type {(p: number) => number} */
+  const at = p => { const n = Math.floor(p / cells), q = p - n * cells; return n * secs + plain(q + late(q)[0] - first); };
+  return { secs, at,
+    bpm: p => { const q = p - Math.floor(p / cells) * cells, [l, slope] = late(q), x = q + l - first; return 15 / (len(seg(Math.floor(x)), x) * (1 + slope)); },
+    step: t => {
+      const n = Math.floor(t / secs), want = unplain(clamp(t - n * secs, 0, secs));
+      let lo = 0, hi = cells, q = Math.min(want, cells);
+      for (let i = 0; i < 60 && breaths.length; ++i) {
+        const [l, slope] = late(q), off = q + l - first - want;
+        if (off > 0) hi = q; else lo = q;
+        if (Math.abs(off) < 1e-11) break;
+        q -= off / (1 + slope); if (q < lo || q > hi) q = (lo + hi) / 2;
+      }
+      return n * cells + q;
+    } };
 };
 // internals the sound engine shares
 M._internal = { W_NOISE, W_METAL, W_TABLE, SYNC_BEATS, LFO_DIV_BEATS, DIV_STEPS, ECHO_BEATS, PH, synthSample, lfoValue, vowelArc, lfo, route };

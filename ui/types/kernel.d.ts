@@ -14,8 +14,10 @@ type Op = SetOp | SpliceOp | MoveOp;
 interface Note {
   s: number; n: number; l?: number; v?: number; p?: number; c?: number; r?: number; o?: number; g?: number; a?: number;
   id?: number; lines?: SubLine[]; group?: number; place?: number;
-  w?: string; ph?: string; cl?: number; rv?: number; f?: number; x?: { b?: number[]; p?: number[]; y?: number[] };
+  w?: string; ph?: string; cl?: number; rv?: number; f?: number; j?: number; x?: { b?: number[]; p?: number[]; y?: number[] };
 }
+/** the score player (docs/SCORE-PLAYER.md), in steps from the song's start: phrases' beginnings, [step, track] who has the tune, and by track [step, velocity, ...] the printed swells */
+interface ScorePlay { amount?: number; phrases?: number[]; tune?: number[][]; loud?: number[][] }
 interface Mangle { type: string; on?: number; p?: Record<string, any>; prog?: number }
 interface Lane { handles?:number[]; steps?:number; tail?:number[]; dst: string; vals: number[]; play?: string; on?: number; shape?: string; intensity?: number }
 interface SubLine { from: number; when: 'PLAYS' | 'RESTS'; then: 'PLAY' | 'STOP' }
@@ -54,7 +56,11 @@ interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; 
 interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
-interface Pattern { padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[] }
+interface Pattern { /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
+/** the music of a clip, as a pattern keeps it beside its notes. hand: steps that were changed on one time round only (os/doc/cell-music.js) */
+interface ClipMusic extends Omit<Pattern, 'name' | 'spans' | 'srcs' | 'mangles' | 'lanes' | 'made' | 'id' | 'spare'> { mangles?: Mangle[]; lanes?: Lane[]; hand?: { at: number; notes?: Omit<Note, 's'>[]; lanes?: Record<string, number> }[] }
+/** a clip in a pattern that was written for one part, and where it is in its own music (os/doc/cells.js) */
+interface Span { s: number; len: number; name?: string; on?: number; more?: number; at?: number; loop?: number; src?: number; plays?: number; stop?: number; nat?: number; rest?: number; of?: number; die?: number[]; mute?: number[] }
 interface Sound { name: string; patch?: any; kit?: any[] | null }
 interface LossRoute {
   slit?:number; contrast?:number; filmRate?:number; weave?:number; grain?:number; dust?:number;
@@ -70,6 +76,8 @@ interface Track {
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
   lossSends?: number[];
   auxOut?: number[];
+  /** the machines in its rack that have a beat of their own, by id (os/core/rack-tracks.js) */
+  units?: Record<string, any>;
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
   /** the VECTOR: on, where its point is (0 to 100), and the path it goes round */
   vecOn?: number; vecX?: number; vecY?: number; vecOrbit?: number;
@@ -82,8 +90,8 @@ interface Track {
   /** the inputs and outputs, and the plug-ins the track keeps (os/app/host-io-commands.js) */
   arm?: number; monitor?: string; inputBus?: number; outputBus?: number; cueSend?: number[]; extPlugins?: any[];
 }
-interface Scene { id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string; /** its picture in the film (os/app/film.js) */ picture?: any }
-interface Section { transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[]; /** its own picture, and the change it comes in with (os/app/film.js) */ picture?: any; entrance?: any }
+interface Scene { /** the scene it is a copy of, made for a clip (os/doc/cells.js) */ made?: string; id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string; /** its picture in the film (os/app/film.js) */ picture?: any }
+interface Section { /** cut from the one before it, which had so many bars; put after the end, for a clip (os/doc/cells.js) */ on?: number; grown?: number; transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[]; /** its own picture, and the change it comes in with (os/app/film.js) */ picture?: any; entrance?: any }
 /** a chord of a sequence. As the composer voices it (each optional): voicing, the notes in semitones from the root
  * placed at C4 (H.voicingRoot: 60 + the root's pitch class), the whole chord as it sounds; addBass (1), the root
  * doubled an octave below; pedal, a bass note held under this chord and the span - 1 chords after it */
@@ -112,7 +120,7 @@ interface SongData {
   /** the film: its own strip of scenes, or following the music (os/app/film.js) */
   film?: any;
   v?: number; name?: string; id?: string; bpm?: number; swing?: number; swingDiv?: number; key?: number; scale?: string; tuning?: any;
-  master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number; to?: string }[]; swell?: number; meter?: { num: number; den: number; groups?: number[]; unmetered?: number; cycleName?: string; step?: number; turned?: number } | null;
+  master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number; to?: string }[]; swell?: number; play?: ScorePlay | null; meter?: { num: number; den: number; groups?: number[]; unmetered?: number; cycleName?: string; step?: number; turned?: number } | null;
   theory?: {
     rhythm: string; scale: string; tuning: string; guide?: string; example?: string; own?: WorldThing[];
   } | null;
@@ -132,6 +140,8 @@ interface S88OpsApi {
   get(doc: any, path: Path): any;
   apply<D>(doc: D, op: Op): D;
   invert(doc: any, op: Op): Op;
+  /** what was done from WAS to ITS, done to NOW */
+  follow(was: any, its: any, now: any, there?: (path: Path) => Path | null): any;
   applyAll<D>(doc: D, ops: Op[]): D;
   invertAll(doc: any, ops: Op[]): Op[];
   equal(a: any, b: any): boolean;
@@ -166,31 +176,57 @@ interface S88FoldApi { fold<T extends RawSong | null | undefined>(s: T, most?: n
 interface FoldReport { name: string; how: string; into: string; sound?: number }
 
 /** an undo step (store.js): the ops, and the ops that undo them */
-interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean }
+interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean; /** recorded by the engine */ heard?: boolean }
 /** how a dispatch is remembered (store.js) */
-interface DispatchOpts { label?: string; history?: boolean; source?: 'user' | 'engine'; merge?: string | null }
+/** where a gesture began (store.js) */
+interface Mark { songs: number; after: HistoryEntry | null }
+interface DispatchOpts { label?: string; history?: boolean; played?: boolean; settles?: boolean; trial?: boolean; again?: () => unknown; source?: 'user' | 'engine' | 'remote'; merge?: string | null }
+/** what a listener is told besides (store.js) */
+interface DocNews { played?: boolean; look?: boolean; others?: Op[] }
 /** ui/os/doc/store.js: window.S88Doc */
 interface S88DocApi {
   checkpoint(): () => void;
   refuseEdit?: () => boolean;
   /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
-  rules: ((was: Song | null, is: Song) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
+  rules: ((was: Song | null, is: Song, ops?: Op[]) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
-  listeners: ((why: string, applied: Op[], recorded: Op[]) => void)[];
+  listeners: ((why: string, applied: Op[], recorded: Op[], more?: DocNews) => void)[];
   rules: ((was: any, is: any) => any)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
-  load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean }): boolean;
+  load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean; source?: 'remote' }): boolean;
   ensure(): void;
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
   seal(): void;
   /** a gesture under one hand: the step it began after, and everything since made one step */
-  mark(): HistoryEntry | null; gather(mark: HistoryEntry | null): void;
+  settle(ops: Op[], step?: HistoryEntry): boolean;
+  mark(): Mark; gather(mark: Mark | null, label?: string): void;
+  /** what is only tried (trial) is taken off */
+  tried(): boolean; trying(): boolean; beneath<T>(work: () => T): T;
+  /** each track's number, and its patterns', which stay with them */
+  whos(): { id: number; patterns: number[] }[];
   /** a run of commands: the look for changes made in place once at its start and once at its end (same: nothing was, so it is left out) */
   begin(same?: boolean): void;
   end(same?: boolean): void;
   /** (SPL, 53) the undo steps since history had `from`, made one */
   collapse(from: number, label: string): void;
   cancelRun(from:number, redo:HistoryEntry[]):void;
+  /** what a hand does until it is let go: kept, or cancelled as if it had never been (ui/kit/hold.js) */
+  provisional(): { keep(): void; cancel(): void };
+  /** what a room takes only to open, unless it has it: in the song, but no step of undo until a command writes the song */
+  look<T>(label: string, work: () => T, has: () => boolean): T | undefined;
+  /** the room is closed; true when what it took has gone again, false when it is kept, or there was nothing */
+  /** (room: only if it is that one still, which room() told) */
+  lookDone(room?: unknown): boolean; room(): unknown;
+  /** is something only looked at? Kept with nothing changed, it is a step of undo */
+  looked(): boolean; keep(): boolean;
+  /** the song to save, send or export: without what is only looked at, and as it is when nothing plays */
+  own(): Song;
+  /** set by the page: what is chosen now, and the way to choose it again; a song without what plays has moved in it */
+  here: (() => () => void) | null; atRest: ((song: Song) => Song) | null;
+  /** which document this is, and which look at it */
+  standing(): { song: number; look: number };
+  /** how many songs have been loaded */
+  loads: number;
   sync(label?: string): boolean;
   undo(): string | null;
   redo(): string | null;
@@ -233,12 +269,16 @@ interface S88EditsApi {
   // patterns
   pattern3(q: any): Pattern;
   newPattern(name: string, len: number): Pattern;
+  freshId(s: Song): number; ownPattern(s: Song, q: any): any;
   PATTERNS_MAX: number;
   nextPatternName(tr:Track): string;
   addPattern(s: Song, t: number, name: string, len: number): Op[];
   duplicatePattern(s: Song, t: number, p: number): Op[];
   deletePattern(s: Song, t: number, p: number): Op[];
   setPatternLength(s: Song, t: number, p: number, len: number): Op[];
+  musics(pat: Pattern): { at: Path; q: any }[];
+  anew(pat: any): any;
+  sameMangles(was: Song | null, is: Song): Op[] | null;
   clearPattern(s: Song, t: number, p: number): Op[];
   replacePattern(s: Song, t: number, p: number, q: { notes: Note[]; len?: number; subs?: Sub[]; padSteps?: number[] }): Op[];
   // notes
@@ -322,7 +362,7 @@ interface SchemaBase { def?: any; nullable?: boolean; bool?: boolean }
 interface NumNode extends SchemaBase { t: 'int' | 'num'; min: number; max: number }
 interface StrNode extends SchemaBase { t: 'str'; max: number }
 interface EnumNode extends SchemaBase { t: 'enum'; list: any[] }
-interface ObjNode extends SchemaBase { t: 'obj'; fields: Record<string, SchemaNode>; req?: string[]; open?: boolean }
+interface ObjNode extends SchemaBase { t: 'obj'; fields: Record<string, SchemaNode>; req?: string[]; open?: boolean; /** what each entry of an open one is, whatever its name */ each?: SchemaNode }
 interface ArrNode extends SchemaBase { t: 'arr'; item: SchemaNode; min: number; max: number }
 interface AnyNode extends SchemaBase { t: 'any' }
 interface OrNode extends SchemaBase { t: 'or'; alts: SchemaNode[] }
@@ -351,6 +391,8 @@ declare var S88Limits: S88LimitsApi;
 declare var S88Names: S88NamesApi;
 declare var S88Schema: S88SchemaApi;
 declare var S88Edits: S88EditsApi;
+/** ui/os/doc/cells.js: the clips of a track where they are on the bars */
+declare var S88Cells: any;
 /** ui/os/doc/clips.js: the arithmetic of audio clips, from clips to clips */
 declare var S88Recordings: { list: any[], of(id: number): any, named(name: string): any };
 declare var S88Clips: Record<string, (...a: any[]) => any>;

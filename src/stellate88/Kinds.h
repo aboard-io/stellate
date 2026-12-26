@@ -103,10 +103,25 @@ struct Ctl {
     double way = NOT_TOLD;
     int n = 0, note = 60, wave = 0;
     float pos = 0, posY = 0, posZ = 0; // the operator's X, Y and Z with what moves them, 0..1
+    // the player's touch on this stroke (Touch.h), all of it nothing at PLAYER 0: dB by which each partial is its own; how much of
+    // it is a split twin; how much the thing struck was still moving; the dice it is thrown with
+    float loose = 0, pairs = 0, wet = 0; uint32_t dice = 1;
+    float brisk = 0;                   // how short a marked stroke is, 0..1 (Performer.h)
+    float lean = 0;                    // dB the score asks of the held note, since it began (ScorePlayer.h)
+    float lifts = 0;                   // how much of a player's way of leaving the string the bow has, 0 it stops there, 1 all
+    float scored = 0;                  // how much a player shapes the score, 0 none, 1 natural (ScorePlayer.h)
+    float loud = 1;                    // what the arm adds or takes beyond what the bow's own speed does, a gain (KindVoice.cpp)
+    float sings = 0;                   // how much the score has this part sing here, 0 to 1 (ScorePlayer.h)
+    float shakeWait = .25f, shakeRate = 1, shakeDeep = 1; // (a model's own vibrato: when, how fast, how deep)
+    float tilt = 0;                    // the tone opened (dB over the third partial or so) by the mouth or the arm
+    float touch = 0;                   // PLAYER as the touch reads it: 1 is a natural player, 0 none
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
     bool held = true;                  // the key is down
+    bool muted = false;                // a bowed string's: the mute is on its bridge (BridgeMute.h)
+    bool stays = false;                // a plucked one's: the finger stays on the string as the note ends (Section.cpp)
     bool drum = false;                 // one-shot drum pad voice (MODE_DRUMS): decays to 0 and frees slot when quiet
     float damping = 0, motion = -1;
+    float mouth = 1;                   // how far the tube under a struck bar is open, 0..1: the Table's vanes shut it (table/Vibraphone.h)
     float handling = 0;
     float attackTime=0, attackDepth=0;
     float player = 0, connection = 0, shift = 0, air = 1, supply = 1, bowMotion = 1;
@@ -123,6 +138,7 @@ struct Ctl {
     // the note as a machine of its own hears it (Unit.h's NoteOn): the voice's place on its track; whether it is accented;
     // whether it slid here; and a count that goes up with each note a kept voice plays, STRUCK if that one starts afresh
     int voice = 0; bool accent = false, slid = false, struck = true; uint32_t played = 0;
+    uint32_t circuit = 0; // how a rack's parts are off true in this note: the same number whether an operator plays it or a patch (UnitRack.cpp)
     // its unison (57.2): the copies of the model wanted (a model that takes none plays one) and each one's pitch over hz;
     // phase, where a copy's cycle starts at the note (0 the first's; a model with a phase starts there)
     int nu = 1;
@@ -156,6 +172,7 @@ constexpr int PHYS_MELODICA = 32, PHYS_TONEWHEEL = 33, PHYS_PIPES = 34;
 constexpr int PHYS_SECTIONS = 35, PHYS_PIZZ = 39, PHYS_SECTIONS_END = 43, PHYS_AGOGO = 43; // Section.cpp: four bowed, then the four plucked
 // the wooden body (Wood.h) a PHYS model plays into: as bowedOf numbers them, -1 none
 inline bool sectionOf(int wave) { return wave >= PHYS_SECTIONS && wave < PHYS_SECTIONS_END; }
+inline bool pluckedSection(int wave) { return wave >= PHYS_PIZZ && wave < PHYS_SECTIONS_END; }
 constexpr int PHYS_MOUTH_ORGANS = PHYS_FIDDLES + 4; // a sho, a khaen: free reeds, each in a pipe of its own (FreeReed.cpp)
 inline bool freeReed(int wave) { return (wave >= 13 && wave <= 15) || wave == PHYS_MELODICA || wave == PHYS_MOUTH_ORGANS || wave == PHYS_MOUTH_ORGANS + 1; }
 inline int woodOf(int wave) { return bowedOf(wave) >= 0 ? bowedOf(wave) : sectionOf(wave) ? (wave - PHYS_SECTIONS) & 3 : -1; }
@@ -176,6 +193,26 @@ struct State {
     int model = -1;
     Tick tick = nullptr;
     int nu = 1; // the copies sounding (57.2): one in st, or two to eight in the operator's memory, a state each
+    // the player's mouth or arm on the tone (Touch.h): what is over about the third partial, more or less of it. Not there at PLAYER 0
+    bool open = false;
+    float low = 0, more = 0, moreTo = 0, split = 0, near_ = 0, loud = 1, loudTo = 1, splitAt = 0; // (splitAt: hertz)
+    // begins: the note does, so it starts as it will go on. Under a note that sounds already it comes in from nothing, and out to it
+    void shelf(const Ctl& c, bool begins = false) {
+        loudTo = c.touch > 0 ? c.loud : 1;
+        if (c.touch <= 0 || c.tilt == 0) {
+            moreTo = 0;
+            if (open && std::fabs(more) < 1e-5f && std::fabs(loud - loudTo) < 1e-5f && loudTo == 1) open = false; // (the sound as it was, to the bit)
+            return;
+        }
+        moreTo = float(s88m::exp(.1151293 * std::clamp(double(c.tilt), -9., 7.))) - 1;
+        if (!open || std::fabs(float(c.hz) - splitAt) > .01f * splitAt) { // (not for a vibrato's cents)
+            splitAt = float(c.hz);
+            split = 1 - float(s88m::exp(-6.2831853 * std::min(2.6 * c.hz, .3 * c.sr) / c.sr));
+            near_ = 1 - float(s88m::exp(-1 / (.006 * c.sr)));
+        }
+        if (!open) { open = true; low = 0; more = begins ? moreTo : 0; loud = begins ? loudTo : 1; }
+    }
+    float opened(float x) { low += split * (x - low); more += near_ * (moreTo - more); loud += near_ * (loudTo - loud); return loud * (x + more * (x - low)); }
 };
 // a copy's memory: the operator's own (and st) for one; else its state at u's place in the memory, and no memory of its own
 // where copy u of a unison of n starts in its cycle, when it is not by the dice: places found so that the sum starts as

@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab **Effects**, in the editor under the song, holds the ones of the chosen track.
+An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab **Devices**, in the editor under the song, holds the ones of the chosen track.
 
 ## Purpose
 
@@ -16,7 +16,7 @@ This chapter explains the effects of a track, and then plays them by kind, so th
 
 The sound goes through the effects from left to right, and then through the equaliser, the level and the sends. A track has three places, a group three, and a drum pad one.
 
-The effects that are used most, such as **Drive** and **Compressor**, have a small box with their main setting. A click on the name opens such an effect over the whole tab, with a picture and all its settings. The other effects show everything in their box.
+The effects that are used most, such as **Drive** and **Compressor**, have a small box with their main setting. Its picture is the shape of the settings. The bars **In** and **Out** show how loud the sound is before the effect and after it. A click on the name opens such an effect over the whole tab, with a picture and all its settings. The other effects show everything in their box.
 
 ![Drive, opened: 1 goes back to all the effects, 2 settings for a job, 3 the picture, 4 a handle in the picture, 5 a knob, 6 plays only what the effect changes, 7 its switch](img/effects-rack-face.png)
 
@@ -32,7 +32,7 @@ Table: Controls of an insert
 | Knobs and menus | 0 to 100, or a list | From the effect | Set the effect. [The effect types](ref/ref-inserts.md) lists them. |
 | **Ducked by**, **Second input** | A track, or a drum | **Itself**, **Nothing** | Chooses the sound that the effect listens to. Only some effects have it. |
 
-An effect on one drum is on the tab **Sound**, beside the knobs of the drum that you chose.
+An effect on one drum is on the tab **Devices**, beside the knobs of the drum that you chose.
 
 ## Reading the picture
 
@@ -69,8 +69,8 @@ The settings and their values appear in the picture while you hold the handle. O
 To add an effect to a track:
 
 1. Click the name of the track.
-2. Open the tab **Effects**.
-3. Click **Add an effect**.
+2. Open the tab **Devices**.
+3. Click **Add effect**.
    A menu shows the effects by kind.
 4. Choose **Drive**, under **Colour**.
    A box with **Drive** in it appears.
@@ -99,7 +99,7 @@ An effect can also come with its knobs already set. The shelf **Effects** of the
 To use one of them:
 
 1. Click the name of the track.
-2. Click **Library** in the bar.
+2. Show the browser with the button at the left of the bar, or press B.
 3. Click the shelf **Effects**.
 4. Click a kind.
 5. Click an effect in the list.

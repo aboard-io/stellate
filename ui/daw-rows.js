@@ -7,14 +7,31 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, E = window.S88Edits, AU = window.S88Automation, P = window.S88Plain;
-const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_rows', VKEY = 's88_daw_video', GREY = '#4d5358';
+const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_lanes_asked', VKEY = 's88_daw_video', GREY = '#4d5358';
 
 window.S88DawRows = g => {
-const { U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card } = g;
-let on = { chords: true, trans: true, feel: false, tempo: false, video: false, waves: false }; try { on = { ...on, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { /* (none kept) */ }
+const { U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, wideOf } = g;
+// What the song has is seen: its chords, transitions, tempo changes, the feel that was drawn, its film. What it has not is in the menu
+// Lanes, and stays once it is asked for. One that is put away comes back with another song, or the next time the page is opened, so that
+// nothing of a song ever looks lost
+const HAS = {
+  chords: () => S().progs.length > 0,
+  trans: () => S().sections.some(q => q.transition?.mode),
+  feel: () => !!feel?.base && feel.made !== feel.was,
+  tempo: () => (S().tempo || []).length > 0 || !!S().swell,
+  video: () => !!S().film,
+};
+let asked = new Set(), away = { of: '', rows: new Set() };
+try { asked = new Set(JSON.parse(localStorage.getItem(KEY))); } catch { /* (none kept) */ }
+const put = () => { if (away.of !== songKey()) away = { of: songKey(), rows: new Set() }; return away.rows; };
+const isOn = id => !put().has(id) && (asked.has(id) || HAS[id]());
 let mv = null; const moves = () => mv || (mv = window.S88DawMoves({ ...g, X: api }));
-const show = (id, v = !on[id]) => { on[id] = v; try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) { /* (not kept) */ } paint(); };
-const ROWS = [['chords', () => msg('rows-chords')], ['trans', () => msg('rows-transitions')], ['feel', () => msg('rows-feel')], ['tempo', () => msg('rows-tempo')], ['video', () => msg('rows-video')], ['waves', () => msg('rows-waves-under-each-sound')]];
+function show(id, v = !isOn(id)) {
+  if (v) { put().delete(id); asked.add(id); } else { asked.delete(id); if (HAS[id]()) put().add(id); }
+  try { localStorage.setItem(KEY, JSON.stringify([...asked])); } catch { /* (not kept) */ }
+  paint();
+}
+const ROWS = [['chords', () => msg('rows-chords')], ['trans', () => msg('rows-transitions')], ['feel', () => msg('rows-feel')], ['tempo', () => msg('rows-tempo')], ['video', () => msg('rows-video')]];
 const name = (words, ...kids) => h('div', { class: 'rh' }, words && h('b', null, words), kids);
 
 // ======================================================================= a line with points, along the bars
@@ -26,11 +43,33 @@ function curve(o) {
     if (o.at && pts.length) { const m = Math.min(400, Math.ceil(o.w / 4)); d = 'M' + Array.from({ length: m + 1 }, (_, i) => `${(i / m * o.w).toFixed(1)} ${Y(o.at(pts, i / m * n)).toFixed(1)}`).join('L'); }
     pic.innerHTML = `<svg width="${o.w}" height="${o.h}" aria-hidden="true"><path d="${d}L${o.w} ${o.h}L0 ${o.h}Z" fill="${o.color}" opacity=".16"></path><path d="${d}" fill="none" stroke="${o.color}" stroke-width="2.500" stroke-linejoin="round" ${pts.length ? '' : 'stroke-dasharray="4 5" opacity=".6"'}></path></svg>`; };
   const where = i => { const p = pts[i], e = dots[i]; e.style.left = X(p.bar) + 'px'; e.style.top = Y(p.val) + 'px'; e.setAttribute('aria-label', msg('rows-bar', { label: o.label, bar: +(p.bar + 1).toFixed(2), value: o.text(p.val) })); };
-  const put = (i, b, v, id) => { const p = pts[i], lo = i ? pts[i - 1].bar + step : 0, hi = i < pts.length - 1 ? pts[i + 1].bar - step : n; p.bar = clamp(Math.round(b / step) * step, Math.min(lo, hi), Math.max(lo, hi)); p.val = clamp(v, 0, 1); where(i); line(); o.set(pts.map(q => ({ ...q })), id); };
+  // two points at one bar are a step in the line (where o.steps): each goes up and down alone, and along with the other
+  const pair = i => o.steps ? [i - 1, i + 1].find(q => pts[q]?.bar === pts[i].bar) ?? i : i;
+  const put = (i, b, v, id) => {
+    const p = pts[i], j = pair(i), from = pts[Math.min(i, j) - 1], to = pts[Math.max(i, j) + 1];
+    // (no nearer to a neighbour than a step, but where it is nearer already it may stay)
+    const lo = from ? Math.min(p.bar, from.bar + step) : 0, hi = to ? Math.max(p.bar, to.bar - step) : n;
+    if (Math.abs(b - p.bar) >= step / 2) pts[j].bar = p.bar = clamp(Math.round(b / step) * step, lo, hi);
+    p.val = clamp(v, 0, 1); where(i); if (j !== i) where(j); line(); o.set(pts.map(q => ({ ...q })), id);
+  };
   const drop = i => { if (pts.length <= (o.min || 0)) return; pts.splice(i, 1); o.set(pts.map(q => ({ ...q })), 'drop' + performance.now()); o.done(); };
-  const hold = (ev, i) => { ev.preventDefault(); ev.stopPropagation(); const id = 'pt' + performance.now(), e = dots[i], r = el.getBoundingClientRect(), tip = h('span', { class: 'tip' }); P.dragging = true; e.setPointerCapture(ev.pointerId); e.append(tip); tip.textContent = o.text(pts[i].val);
-    let moved = false; const x0 = ev.clientX, y0 = ev.clientY, move = q => { if (!moved && Math.hypot(q.clientX - x0, q.clientY - y0) < 3) return; moved = true; put(i, (q.clientX - r.left) / r.width * n, 1 - ((q.clientY - r.top) * o.h / r.height - 7) / (o.h - 14), id); tip.textContent = o.text(pts[i].val); }, up = () => { e.removeEventListener('pointermove', move); P.dragging = false; tip.remove(); o.done(); };
-    e.addEventListener('pointermove', move); e.addEventListener('pointerup', up, { once: true }); e.addEventListener('pointercancel', up, { once: true }); };
+  const hold = (ev, i) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const id = 'pt' + performance.now(), e = dots[i], r = el.getBoundingClientRect(), tip = h('span', { class: 'tip' });
+    const x0 = ev.clientX, y0 = ev.clientY;
+    let moved = false;
+    const move = q => {
+      if (!moved && Math.hypot(q.clientX - x0, q.clientY - y0) < 3) return;
+      moved = true;
+      put(i, (q.clientX - r.left) / r.width * n, 1 - ((q.clientY - r.top) * o.h / r.height - 7) / (o.h - 14), id);
+      tip.textContent = o.text(pts[i].val);
+    };
+    const end = () => { tip.remove(); o.done(); };
+    if (!window.S88Hold.start(ev, { move, end, cancel: end })) return;
+    e.append(tip);
+    tip.textContent = o.text(pts[i].val);
+  };
   const dot = i => { const e = h('button', { type: 'button', class: 'dotp', 'data-k': o.label + i, title: msg('rows-drag-to-move-press-twice-to', { value: o.text(pts[i].val) }), onpointerdown: ev => { if (!ev.button) hold(ev, dots.indexOf(e)); }, ondblclick: ev => { ev.stopPropagation(); drop(dots.indexOf(e)); },
     onkeydown: ev => { const k = dots.indexOf(e), d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, 0.02], ArrowDown: [0, -0.02] }[ev.key]; if (d) { ev.preventDefault(); P.dragging = true; put(k, pts[k].bar + d[0], pts[k].val + d[1], 'keys' + o.label + k); P.dragging = false; } else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); drop(k); } }, onblur: () => {} }); return e; };
   const all = () => { dots.forEach(e => e.remove()); dots = []; pts.forEach((_, i) => { const e = dot(i); dots.push(e); el.append(e); where(i); }); line(); };
@@ -42,18 +81,36 @@ function curve(o) {
 
 // ======================================================================= the chords and the transitions
 const HUES = ['#3566bf', '#27855a', '#b8740a', '#7350bd', '#cf5522', '#1b7d90', '#b83e80'], DEG = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+/** every chord along the song: { k: its part, c, at, long } in bars */
+function chordsAlong() {
+  const s = S(), out = [];
+  s.sections.forEach((q, k) => {
+    const id = (sceneAt(k) || {}).prog, list = (s.progs.find(p => p.id === id) || s.progs[0])?.chords || [], len = secBars(q) * 4;
+    if (!list.some(c => c.beats > 0)) return;
+    for (let b = 0, i = 0; b < len; ++i) {
+      const c = list[i % list.length], long = Math.min(c.beats || 4, len - b);
+      out.push({ k, c, at: secStart(k) + b / 4, long: long / 4 });
+      b += long;
+    }
+  });
+  return out;
+}
+const hueOf = c => HUES[Math.max(0, DEG.indexOf(String(c.deg || 'I').replace(/^[b#]+/, '').toUpperCase()))];
 function chordRow(W, ppb) {
-  const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: '28px' } });
+  const high = pressHigh(), s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: high + 'px' } });
   // (too narrow for a chord at a time: a block for each run of parts on the same chords, naming as many as fit)
   const beats = s.progs.flatMap(p => p.chords.map(c => c.beats || 4)), one = Math.min(...beats, 4) / 4 * ppb;
   if (one < 26) { const go = k => { U.k = k; U.tab = 'chords'; U.shut = false; paint(); }; for (let k = 0; k < s.sections.length;) { const id = (sceneAt(k) || {}).prog, k0 = k; let b = 0; while (k < s.sections.length && (sceneAt(k) || {}).prog === id) b += secBars(s.sections[k++]);
-    const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName); let words = ''; for (const n of names) { if ((words + n).length * 7.4 + 14 > w) { words += words ? '\u2026' : ''; break; } words += (words ? '   ' : '') + n; }
+    const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName), words = window.S88MusicLabels.wholeIn(names, x => wideOf(x, 13) + 14 <= w);
     row.append(h('button', { type: 'button', class: 'chd many', 'data-k': 'ch' + k0, 'aria-label': msg('rows-chords-list', { chords: names.join(', ') }), title: names.join('  '), style: { left: secStart(k0) * ppb + 1 + 'px', width: w + 'px' }, onclick: () => go(k0) }, words)); }
-    return { id: 'chords', h: 28, head: name(msg('rows-chords')), row }; }
-  s.sections.forEach((x, k) => { const pr = s.progs.find(p => p.id === (sceneAt(k) || {}).prog) || s.progs[0], list = pr ? pr.chords : [], len = secBars(x) * 4; if (!list.length || !list.some(c => c.beats > 0)) return;
-    for (let b = 0, i = 0; b < len; ++i) { const c = list[i % list.length], n = Math.min(c.beats || 4, len - b), w = n / 4 * ppb, nm = chordName(c), hue = HUES[Math.max(0, DEG.indexOf(String(c.deg || 'I').replace(/^[b#]+/, '').toUpperCase()))];
-      row.append(h('button', { type: 'button', class: 'chd', 'aria-label': msg('rows-in', { name: nm, part: secName(k) }), title: nm, tabindex: b ? -1 : 0, style: { left: secStart(k) * ppb + b / 4 * ppb + 1 + 'px', width: Math.max(3, w - 2) + 'px', '--c': hue }, onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, w >= nm.length * 7 + 4 ? nm : '')); b += n; } });
-  return { id: 'chords', h: 28, head: name(msg('rows-chords')), row };
+    return { id: 'chords', h: high, head: name(msg('rows-chords')), row }; }
+  for (const { k, c, at, long } of chordsAlong()) {
+    const w = long * ppb, nm = chordName(c), first = at === secStart(k);
+    row.append(h('button', { type: 'button', class: 'chd', 'aria-label': msg('rows-in', { name: nm, part: secName(k) }), title: nm,
+      tabindex: first ? 0 : -1, style: { left: at * ppb + 1 + 'px', width: Math.max(3, w - 2) + 'px', '--c': hueOf(c) },
+      onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, wideOf(nm, 13) + 8 <= w ? nm : ''));
+  }
+  return { id: 'chords', h: high, head: name(msg('rows-chords')), row };
 }
 const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u00bc', '\u00bd', '1', '2', '4'], TR = window.S88L10n.table(() => ([
   [msg('rows-tr-rises'), ['DROPIFY', 'BUILD', 'SPEED UP', 'TAKEOFF', 'RATCHET', 'PICKUP']],
@@ -62,11 +119,28 @@ const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u0
   [msg('rows-tr-turns'), ['REVERSE', 'BACKSPIN', 'SCRATCH', 'HALF TIME', 'DOUBLE TIME', 'BOUNCE']]
 ]));
 const lenBars = tr => tr.beat != null && tr.beats ? tr.beats / 4 : M.REMIX_BARS[Math.max(0, M.REMIX_LENGTHS.indexOf(tr.length || '1 BAR'))];
+/** a row of things to press: a finger wants more of it than a mouse */
+const pressHigh = () => matchMedia('(pointer: coarse)').matches ? 44 : 28;
+/** how wide words are, in a row's small type */
+let pen = null;
+const wordsWide = text => {
+  pen ||= document.createElement('canvas').getContext('2d');
+  pen.font = '600 12.5px ' + getComputedStyle(document.body).fontFamily;
+  return pen.measureText(text).width;
+};
+/** where a transition's name goes: in its block, before it, before it on two lines, or, with room for neither, only where it is asked for */
+function nameAt(words, block, before) {
+  const wide = wordsWide(words);
+  if (wide + 12 <= block) return '';
+  if (wide + 6 <= before) return 'out';
+  return Math.max(...words.split(' ').map(wordsWide)) * 0.88 + 6 <= before ? 'out two' : 'where';
+}
 function transRow(W, ppb) {
-  const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: '28px' } });
+  const high = pressHigh();
+  const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: high + 'px' } });
   s.sections.forEach((x, k) => { const tr = x.transition, end = (secStart(k) + secBars(x)) * ppb, full = secBars(x) * ppb, w = tr && tr.mode ? clamp(lenBars(tr) * ppb, 26, full) : Math.min(30, full), nm = tr && tr.mode ? nice(tr.mode === 'SPL' ? tr.title || msg('rows-script') : tr.mode) : '';
-    row.append(h('button', { type: 'button', class: 'trn' + (nm ? '' : ' none1'), 'data-k': 'tn' + k, title: nm || msg('rows-add-a-transition'), 'aria-label': nm ? msg('rows-out-of', { name: nm, part: secName(k) }) : msg('rows-add-a-transition-at-the-end', { part: secName(k) }), style: { left: end - w + 1 + 'px', width: w - 2 + 'px' }, onclick: e => transMenu(e.currentTarget, k) }, nm ? h('span', { class: w < nm.length * 7.6 + 12 ? 'out' : '' }, nm) : '+')); });
-  return { id: 'trans', h: 28, head: name(msg('rows-transitions')), row };
+    row.append(h('button', { type: 'button', class: 'trn' + (nm ? '' : ' none1'), 'data-k': 'tn' + k, title: nm || msg('rows-add-a-transition'), 'aria-label': nm ? msg('rows-out-of', { name: nm, part: secName(k) }) : msg('rows-add-a-transition-at-the-end', { part: secName(k) }), style: { left: end - w + 1 + 'px', width: w - 2 + 'px' }, onclick: e => transMenu(e.currentTarget, k) }, nm ? h('span', { class: nameAt(nm, w, full - w) }, nm) : '+')); });
+  return { id: 'trans', h: high, head: name(msg('rows-transitions')), row };
 }
 function transMenu(el, k) {
   const at = ['sections', k, 'transition'], now = () => (S().sections[k] || {}).transition, into = k + 1 < S().sections.length ? secName(k + 1) : '';
@@ -96,11 +170,11 @@ const TEMPO_TO = window.S88L10n.table(() => ({
   LATE: msg('rows-tempo_to-moves-late'),
   EARLY: msg('rows-tempo_to-moves-early')
 }));
-function tempoMenu(el) { const t = S().tempo || [], sw = S().swell || 0; menu(el, [...t.slice(0, -1).flatMap((p, index) => [{ head: msg('rows-after-bar', { value: ((p.bar || 0) + 1) }) }, ...Object.keys(TEMPO_TO).map(to => ({ label: TEMPO_TO[to], on: (p.to || 'LINE') === to, go: () => act('tempo.shape', { index, to }) }))]),
+function tempoMenu(el) { const t = S().tempo || [], sw = S().swell || 0; menu(el, [...t.slice(0, -1).flatMap((p, index) => t[index + 1].bar === p.bar ? [] : [{ head: msg('rows-after-bar', { value: ((p.bar || 0) + 1) }) }, ...Object.keys(TEMPO_TO).map(to => ({ label: TEMPO_TO[to], on: (p.to || 'LINE') === to, go: () => act('tempo.shape', { index, to }) }))]),
   { head: msg('rows-each-bar') }, ...[[0, msg('rows-steady')], [6, msg('rows-starts-faster')], [-6, msg('rows-starts-slower')]].map(([value, label]) => ({ label, on: Math.sign(sw) === Math.sign(value), go: () => act('song.swell', { value }) }))], { label: msg('rows-tempo') }); }
 function tempoRow(W) {
-  const s = S(), t = s.tempo || [], all = t.map(p => p.bpm).concat(s.bpm), lo = Math.max(30, Math.min(...all) - 20), hi = Math.min(290, Math.max(...all) + 20);
-  return { id: 'tempo', h: 46, head: h('div', { class: 'rh sub' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, label: msg('rows-tempo'), points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Units.bpm(lo + v * (hi - lo)), set: (p, id) => act('tempo.points', { points: p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })) }, id), done: paint }) };
+  const s = S(), t = s.tempo || [], all = t.map(p => p.bpm).concat(s.bpm), lo = Math.max(20, Math.min(...all) - 20), hi = Math.min(300, Math.max(...all) + 20);
+  return { id: 'tempo', h: 46, head: h('div', { class: 'rh' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, steps: true, label: msg('rows-tempo'), points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Units.bpm(lo + v * (hi - lo)), set: (p, id) => act('tempo.points', { points: p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })) }, id), done: paint }) };
 }
 
 // ======================================================================= a sound's own changes over the song
@@ -128,6 +202,8 @@ const sayWhat = (id, t) => {
   return WHAT[id]?.[0] || nice(AU.params.find(p => p.id === id)?.label || id);
 };
 const lanes = () => S().automation || [], own = l => l && l.target && !l.target.module, whole = l => l && l.target && l.target.module === 'master' && l.target.param === 'master';
+/** what has just been added under a track is seen, from wherever it was added */
+function opened(t) { (U.lanes ||= new Set()).add(t); paint(); }
 function addLane(t, param) {
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
   const s = S(), n = bars(), title = msg('rows-song-level');
@@ -138,6 +214,7 @@ function addLane(t, param) {
     label: t < 0 ? title : host ? '' : sayWhat(param, t).slice(0, 24),
     name: ((t < 0 ? 'SONG' : s.tracks[t].name) + ' ' + param).toUpperCase(),
     lo: w[1], hi: w[2], points: [{ bar: 0, val: v }, { bar: n, val: v }] })) {
+    if (t >= 0) opened(t);
     say(msg('rows-automation-hint', { scope: t < 0 ? 'song' : 'track',
       name: t < 0 ? '' : nice(s.tracks[t].name), setting: t < 0 ? '' : sayWhat(param, t).toLowerCase() }));
   }
@@ -151,8 +228,7 @@ function laneMenu(el, t) {
   }).map(id => ({ label: sayWhat(id, t), go: () => addLane(t, id) }));
   if (S().tracks[t].mode < 3) rows.push('-', {
     label: msg('rows-a-wave-that-keeps-it-moving'), go: () => {
-      if (!U.host && !on.waves) show('waves', true);
-      moves().addWave(document.querySelector('[data-k=rows]') || el, t);
+      moves().addWave(el.isConnected ? el : document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector('[data-k=rows]'), t);
     }
   });
   return menu(el, [{ head: msg('rows-change-over-the-song', { name: nice(S().tracks[t].name) }) },
@@ -177,7 +253,7 @@ function laneRow(l, W, tall = 48) {
     ...shapes.map(([kind, label]) => ({ label, go: () => act('auto.preset', { id: l.id, kind }) })),
     '-', { label: msg('app-remove'), bad: true, go: () => act('auto.remove', { id: l.id }) }
   ]);
-  const head = h('div', { class: 'rh sub' + (off ? ' off' : '') }, h('b', null, what),
+  const head = h('div', { class: 'rh' + (whole(l) ? '' : ' sub') + (off ? ' off' : '') }, h('b', null, what),
     h('button', { type: 'button', class: 'pl-b pl-q',
       'aria-label': msg('rows-options-for-this-lane'), onclick: options }, icon('more', 15)));
   const label = whole(l) ? msg('rows-lane-song-level') :
@@ -203,9 +279,11 @@ const turned = new Map(), HO = () => window.S88Hosts;
 function knobRun(l, v) { const t = l.target.track | 0, key = String(l.target.param).slice(5), now = performance.now(), was = turned.get(l.id) || {}, still = was.last === v; was.last = v; turned.set(l.id, was); if (!S().tracks[t] || v === was.at || now - (was.when || 0) < 50 || (was.at != null && !still && Math.abs(v - was.at) < HO().LANE_STEP)) return; was.at = v; was.when = now;
   const p = HO().params(S(), t).find(x => x.key === key); if (!p) return; const id = 'host.' + t + '.' + key; if (!hand.has(id)) hand.set(id, [null, p.value, t, key]); window.S88C.exec('track.knob', { t, key, value: HO().fromNorm(p, v) }, { played: true }); }
 function rest() { const all = [...hand.values()]; hand.clear(); sent.clear(); turned.clear(); const ops = all.filter(([p, v]) => p && O.get(S(), p.slice(0, -1)) != null && O.get(S(), p) !== v).map(([p, v]) => O.set(p, v)); if (ops.length) A.editBy(ops, 'LANES AT REST', null, { played: true }); for (const [p, v, t, key] of all) if (!p && S().tracks[t] && v != null) window.S88C.exec('track.knob', { t, key, value: v }, { played: true }); }
-/** a copy of the song as it is without what the lanes have moved, to keep */
-function plain() {
-  let s = O.clone(S());
+/** what the lanes have moved the song's own settings to, as they play: [place in the song, value] */
+const played = () => sent;
+/** a copy of SONG as it is without what the lanes have moved */
+function rested(song) {
+  let s = O.clone(song);
   for (const [path, value, t, key] of hand.values()) {
     if (value == null) continue;
     if (!path && s.tracks[t]) {
@@ -217,7 +295,10 @@ function plain() {
   }
   return s;
 }
-A.songAtRest = () => hand.size ? plain() : S();
+A.songAtRest = () => hand.size ? rested(S()) : S();
+window.S88Doc.atRest = song => hand.size ? rested(song) : song;
+/** the song to keep */
+const plain = () => O.clone(window.S88Doc.own());
 
 // ======================================================================= the video: its row, and its place in the drawer. Loaded when first shown
 let vid = 0, proj = null, vkey = ''; const V = { vid_sel_scene: 0, vid_sel_obj: '', vid_part: '', vid_dialog: '', zoom_row: 'video', vid_sync_playhead: true }, rt = {}, VE = () => window.S88VideoEngine, VP = () => window.S88VideoPictures, VA = o => window.S88Video.act(o);
@@ -228,7 +309,7 @@ const keepV = () => { try { localStorage.setItem(VKEY, JSON.stringify({ key: vke
 function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; (async () => { try { for (const f of ['kit/icons.js', 'kit/video-icons.js', 'kit/kit.js', 'video-gpu.js', 'video-fx.js', 'lib/glitch/jpeg.js', 'lib/glitch/motion.js', 'lib/glitch/effects.js', 'lib/glitch/wipes.js', 'video-glitch.js', 'os/app/solid-lib.js', 'kit/video-pictures.js', 'kit/video.js']) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.onload = ok; e.onerror = () => no(new Error(f)); document.body.append(e); });
   let started = false; const chip = () => { const X = window.S88Vse; if (!X || started) return; started = true; X.load().then(() => { if (X.ready()) X.start(30, true); }).catch(() => { started = false; }); }; window.ensureVseStarted = chip; chip();
   VE().plugIn();
-  window.S88Video.host({ ui: V, runtime: rt, project, save: keepV, render: paint, paint: () => {}, playing, song: S, Doc, O, load: chip }); vid = 2; paint(); } catch (e) { vid = 0; on.video = false; say(msg('rows-the-video-did-not-load')); paint(); } })(); } return false; }
+  window.S88Video.host({ ui: V, runtime: rt, project, save: keepV, render: paint, paint: () => {}, playing, song: S, Doc, O, load: chip }); vid = 2; paint(); } catch (e) { vid = 0; asked.delete('video'); put().add('video'); say(msg('rows-the-video-did-not-load')); paint(); } })(); } return false; }
 /** once the video is here: what a lab prints goes in it */
 const videoReady = async () => { for (let i = 0; i < 400 && !needVideo(); ++i) await new Promise(r => setTimeout(r, 50)); };
 const vBars = sc => Math.max(1, sc.bars || 4);
@@ -239,14 +320,29 @@ function videoRow(W, ppb) {
   return { id: 'video', h: 58, head, row };
 }
 /** an edge dragged along the bars: done(bars) when it is let go */
-function stretch(ev, n0, ppb, done, most = 64) { if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); const e = ev.currentTarget, x0 = ev.clientX, left = parseFloat(e.style.left); let n = n0; const tip = h('span', { class: 'tip' }); e.append(tip); P.dragging = true; e.setPointerCapture(ev.pointerId); e.classList.add('hot'); const words = () => { tip.textContent = msg('count-bars', { count: n }); }; words();
-  e.onpointermove = q => { n = clamp(n0 + Math.round((q.clientX - x0) / ppb), 1, most); e.style.left = left + (n - n0) * ppb + 'px'; words(); }; e.onpointerup = e.onpointercancel = () => { e.onpointermove = e.onpointerup = e.onpointercancel = null; P.dragging = false; if (n !== n0) done(n); paint(); }; }
+function stretch(ev, n0, ppb, done, most = 64) {
+  if (ev.button) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  const e = ev.currentTarget, x0 = ev.clientX, left = parseFloat(e.style.left), tip = h('span', { class: 'tip' });
+  let n = n0;
+  const words = () => { tip.textContent = msg('count-bars', { count: n }); };
+  const move = q => {
+    n = clamp(n0 + Math.round((q.clientX - x0) / ppb), 1, most);
+    e.style.left = left + (n - n0) * ppb + 'px';
+    words();
+  };
+  if (!window.S88Hold.start(ev, { move, end() { if (n !== n0) done(n); paint(); }, cancel: paint })) return;
+  e.append(tip);
+  e.classList.add('hot');
+  words();
+}
 function changeMenu(el, i) { const by = {}; for (const c of VP().changes()) (by[c.group] = by[c.group] || []).push(c); const now = (project().scenes[i].trans || {}).mode; menu(el, Object.entries(by).flatMap(([k, l]) => [{ head: k }, ...l.map(c => ({ label: c.label, on: c.id === now, go: () => { V.vid_sel_scene = i; VA({ do: 'video_change', mode: c.id }); } }))]), { label: msg('rows-how-it-comes-in') }); }
 async function thingMenu(el, act) { const list = await VP().things(), by = {}; for (const c of list) { const k = c.group.startsWith('Solids') ? msg('rows-solids') : c.group; (by[k] = by[k] || []).push(c); } menu(el, Object.entries(by).map(([k, l]) => ({ label: k, note: l.length, go: () => menu(el, [{ head: k }, ...l.map(c => ({ label: c.label, go: () => act(c.id) }))]) })), { label: msg('rows-what-to-add') }); }
 /** the video, its scene, what is in it, and the thing that is chosen, as modules */
 function videoMods() {
   if (!needVideo()) return [{ el: h('p', { class: 'none' }, msg('rows-loading-the-video')), w: [4, 6, 99] }]; const p = project(), i = clamp(V.vid_sel_scene, 0, p.scenes.length - 1), sc = p.scenes[i], o = sc.objects.find(x => x.id === V.vid_sel_obj), stage = h('canvas', { class: 'stage', width: 1280, height: 720, role: 'img', 'aria-label': msg('rows-the-video'), title: msg('rows-press-twice-for-the-full-screen'), ondblclick: e => e.currentTarget.requestFullscreen && e.currentTarget.requestFullscreen() });
-  const c1 = { id: 'vscene', name: nice(sc.name), sections: [{ w: [3, 3, 4], body: h('div', { class: 'vset' }, h('b', null, msg('rows-bars')), choice(msg('rows-scene-length'), [2, 4, 8, 16].map(n => [n, n]), vBars(sc), n => VA({ do: 'video_scene_bars', scene: i, bars: n })), h('b', null, msg('rows-comes-in-by')), h('button', { type: 'button', class: 'pl-b', onclick: e => changeMenu(e.currentTarget, i) }, VP().changeName((sc.trans || {}).mode || 'CUT'), icon('down', 13)), h('span', { class: 'vb' }, h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: 'video_scene_add' }) }, msg('rows-add')), h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: 'video_scene_copy', scene: i }) }, msg('rows-copy')), h('button', { type: 'button', class: 'pl-b', disabled: p.scenes.length < 2, onclick: () => VA({ do: 'video_scene_remove', scene: i }) }, msg('app-remove'))), h('button', { type: 'button', class: 'pl-b', style: { 'grid-column': '1 / 3' }, onclick: rewrite }, msg('rows-write-another-video')), h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: S().film?.linked ? 'video_repeat' : 'video_link' }) }, S().film?.linked ? msg('rows-repeat-section') : msg('rows-follow-music-scenes')), S().film?.linked && h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: 'video_private' }) }, S().sections[i]?.picture ? msg('rows-use-shared-picture') : msg('rows-this-time-only'))) }] };
+  const c1 = { id: 'vscene', name: nice(sc.name), sections: [{ w: [4, 4, 5], body: h('div', { class: 'vset' }, h('b', null, msg('rows-bars')), choice(msg('rows-scene-length'), [2, 4, 8, 16].map(n => [n, n]), vBars(sc), n => VA({ do: 'video_scene_bars', scene: i, bars: n })), h('b', null, msg('rows-comes-in-by')), h('button', { type: 'button', class: 'pl-b', onclick: e => changeMenu(e.currentTarget, i) }, VP().changeName((sc.trans || {}).mode || 'CUT'), icon('down', 13)), h('span', { class: 'vb' }, h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: 'video_scene_add' }) }, msg('rows-add')), h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: 'video_scene_copy', scene: i }) }, msg('rows-copy')), h('button', { type: 'button', class: 'pl-b', disabled: p.scenes.length < 2, onclick: () => VA({ do: 'video_scene_remove', scene: i }) }, msg('app-remove'))), h('span', { class: 'vb' }, h('button', { type: 'button', class: 'pl-b', onclick: rewrite }, msg('rows-write-another-video')), h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: S().film?.linked ? 'video_repeat' : 'video_link' }) }, S().film?.linked ? msg('rows-repeat-section') : msg('rows-follow-music-scenes')), S().film?.linked && h('button', { type: 'button', class: 'pl-b', onclick: () => VA({ do: 'video_private' }) }, S().sections[i]?.picture ? msg('rows-use-shared-picture') : msg('rows-this-time-only')))) }] };
   const c2 = { id: 'vthings', name: msg('rows-in-this-scene'), sections: [{ w: [3, 3, 99], body: h('div', { class: 'vside' }, h('div', { class: 'vthings' }, sc.objects.map(x => h('div', { class: 'vth' }, h('button', { type: 'button', class: 'vpick', 'data-k': 'vt' + x.id, 'aria-pressed': String(x === o), onclick: () => VA({ do: 'video_pick', scene: i, id: x.id }) }, VP().img({ k: 'thing', i, id: x.id }), h('span', null, nice(x.name))), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(x.visible !== false), 'aria-label': msg('rows-show', { name: nice(x.name) }), onclick: () => VA({ do: 'video_thing_show', id: x.id }) }, x.visible !== false ? msg('rows-on') : msg('rows-off')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-remove', { name: nice(x.name) }), onclick: () => VA({ do: 'video_thing_remove', id: x.id }) }, icon('close', 14))))), h('button', { type: 'button', class: 'pl-b', onclick: e => thingMenu(e.currentTarget, id => VA({ do: 'video_add', id })) }, icon('plus', 14), msg('rows-add-something'))) }] };
   const l = [{ el: stage, w: [5, 6, 7] }, c1, c2]; if (o) { const f = (label, field, max, min = 0) => { let v = Number(o[field]) || 0; const put = () => VA({ do: 'video_thing_set', id: o.id, field, value: v }); return knob({ id: 'v.' + field, label, value: v, min, max, color: GREY, set: (n, id) => { v = n; if (/^(key|def)/.test(id)) put(); }, done: () => { if (v !== o[field]) put(); } }); };
     l.push({ id: 'vthing', name: nice(o.name), sections: [{ w: [3, 3, 3], body: h('div', { class: 'vset' }, o.text != null && o.kind === 'TEXT' && h('input', { class: 'pl-in', style: { 'grid-column': '1 / 3' }, 'aria-label': msg('rows-the-words'), value: o.text, onchange: e => VA({ do: 'video_thing_set', id: o.id, field: 'text', value: e.target.value }) }), h('b', null, msg('rows-new-school')), h('select', { class: 'pl-pick', 'aria-label': msg('rows-notes-from'), onchange: e => VA({ do: 'video_thing_set', id: o.id, field: 'patch', value: e.target.value === '' ? [] : [{ track: +e.target.value, signal: 'FALL', port: 'SCALE', amount: 65 }, ...(o.patch || []).slice(1)] }) }, [h('option', { value: '' }, msg('rows-no-notes')), ...S().tracks.map((tr, ti) => h('option', { value: String(ti), selected: o.patch?.[0]?.track === ti }, tr.name))]), h('b', null, msg('rows-moves-with-the-sound')), h('select', { class: 'pl-pick', 'aria-label': msg('rows-moves-with-the-sound'), onchange: e => VA({ do: 'video_thing_set', id: o.id, field: 'react', value: e.target.value }) }, VE().REACT_MODES.map(m => h('option', { value: m, selected: o.react === m }, { SCALE: msg('rows-react-size'), OPAC: msg('rows-react-fade') }[m] || nice(m))))), list: [typeof o.speed === 'number' && f(msg('rows-speed'), 'speed', Math.max(200, o.speed)), typeof o.spin === 'number' && f(msg('rows-spin'), 'spin', Math.max(100, o.spin), -100)] }] }); }
@@ -261,13 +357,19 @@ function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video
   VE().renderFrame(p, { secs: x => m ? m.at(x * 16) : x * 240 / (S().bpm || 120), selScene: i, selObjId: '', scrubFrac: clamp((V.vid_beat || 0) / beats, 0, 0.9999), syncPlayhead: true, playing: run1, songBar: b, previewTrans: rt.previewTrans && rt.previewTrans.active && performance.now() - rt.previewTrans.startMs < rt.previewTrans.durMs ? Object.assign(rt.previewTrans, { progress: (performance.now() - rt.previewTrans.startMs) / rt.previewTrans.durMs }) : null, lyrics: window.S88Video.lyrics(S(), b), audio: { cv: window.S88NewSchool.clock(S(), b), level: clamp(M.masterMeter || 0, 0, 1), scope: null, bins: null, bpm: S().bpm } }, c, null); }
 
 // ======================================================================= what the page asks for
-const api = { transMenu, curve, stretch, laneRow, sayWhat,
+/** the feel that is drawn, if one is, and the tempo with its changes, as lines: [{ bar, val: 0 to 1, to }] */
+const feelLine = () => HAS.feel() ? { points: feel.curves[U.feel || 'energy'] || [] } : null;
+const tempoLine = () => {
+  const { tempo, bpm } = S(), t = tempo || [], all = t.map(p => p.bpm).concat(bpm), lo = Math.min(...all) - 20, hi = Math.max(...all) + 20;
+  return { name: Units.bpm(bpm), points: t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) };
+};
+const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? project().scenes.map(q => ({ name: nice(q.name), bars: vBars(q) })) : [], hueOf, transMenu, curve, stretch, laneRow, sayWhat,
   own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t),
-  run, rest, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn: id => !!on[id],
+  run, rest, played, plain, videoMods, videoReady, drawFrame, film, laneMenu, opened, show, isOn,
   /** the rows over the sounds, at this width */
-  top: (W, ppb, all) => [(all || on.chords) && S().progs.length && chordRow(W, ppb), (all || on.trans) && transRow(W, ppb), (all || on.feel || null) && feelRow(W), (all || on.tempo || (S().tempo || []).length > 0) && tempoRow(W), (all || on.video) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
-  under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(on.waves ? moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)) : []); },
-  menu: el => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: on[id] ? '\u2713' : '', on: on[id], go: () => show(id) })), '-', { head: msg('rows-change-over-the-song-2') }, { label: nice(S().tracks[U.t].name) + '\u2026', go: () => laneMenu(el, U.t) }, { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') }], { label: msg('rows-rows') }) };
+  top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
+  under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W))); },
+  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: isOn(id) ? '\u2713' : '', on: isOn(id), go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') }, ...more], { label: msg('rows-rows') }) };
 return api;
 };
 })();

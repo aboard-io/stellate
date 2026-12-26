@@ -938,7 +938,7 @@ declare var S88Racks: { [more: string]: any };
 interface S88RackPassesApi {
   SLOTS: number; SOURCES: string[];
   /** a knob put on the next of the twelve: '' or why not; and where the twelve stand for a rack's knobs */
-  ride(g: any, a: any): string; stand(g: any, rack?: number[]): number[];
+  ride(g: any, a: any): string; stand(g: any, rack?: number[], of?: (m: any) => boolean): number[];
   wants(g: MicroGraph | null | undefined): any;
   /** the graph the compiler gets, or, whole, before its models are taken out of it */
   prepare(g: MicroGraph, whole?: boolean): MicroGraph;
@@ -964,15 +964,19 @@ interface S88RackCubeApi {
 declare var S88RackCube: S88RackCubeApi;
 /** a rack among the engine's models (os/core/rack-net.js) */
 interface S88RackNetApi {
-  /** the most cables between a rack and its models */
-  CABLES: number;
+  /** the most cables between a rack and its models, and how loud a rack with models is */
+  CABLES: number; MODELS: number;
   has(g: MicroGraph | null | undefined): boolean;
   /** a model's module put on the rack; '' or why not */
   add(g: MicroGraph, a: CommandArgs): string;
   split(g: MicroGraph): { graph: MicroGraph; cables: any[]; error: string };
+  /** the two parts of a rack: a note's, and its own, which always runs */
+  parts(g: MicroGraph): { voice: any; own: any; error: string };
   /** a design as a NEURON patch, or a cube of eight; null where it cannot be one */
   netOf(e: any, o?: { scale?: any; key?: number; effect?: boolean }): any;
   config(e: any, o?: { scale?: any; key?: number; effect?: boolean }): any;
+  /** why the engine cannot hold what a design is played as, or '' */
+  over(e: any): string;
   filled(net: any, micro: MicroProg[], o?: any): any;
   norm(i: NetUnitInput, v: number): number;
   sides(u: NetUnit, p: NetUnit['port'][number]): string[];
@@ -981,6 +985,11 @@ interface S88RackNetApi {
   unitOf(n: any): any;
 }
 declare var S88RackNet: S88RackNetApi;
+/** a whole instrument as one module of a rack (os/core/rack-whole.js) */
+declare var S88Wholes: any;
+/** a whole track in a rack (os/core/rack-tracks.js) */
+declare var S88RackTracks: any;
+declare var S88SynthbookLab: any;
 /** an effect as a rack's module reads it (os/core/rack-fx.js): its settings, its modes, its own MIX (null: a setting of its own), its price */
 interface RackFx {
   name: string; unit: string; kind: string; about: string; modes: string[] | null; mix: number | null; key: boolean; program?: any;
@@ -1004,6 +1013,7 @@ declare var S88SongSpl: { write(song: any): string; build(data: any): any; alone
 declare var S88GmTable: any;
 declare var S88Score: any;
 declare var S88MidiFile: any;
+declare var S88ScoreFollow: any;
 declare var S88MusicXml: any;
 declare var S88NoteFiles: { is(file: File): boolean; open(g: any, file: File): Promise<void> };
 /** MANGLER DESIGN's note microcode in the core (ui/os/core/micro-note.js, docs 49) */

@@ -8,23 +8,25 @@ A modular rack is an instrument made of modules that cables join. Each module do
 
 Use a rack to build a sound whose parts and order you choose. A rack plays a track of the song. A rack can also be [written as a script](#in-spl).
 
-Some racks are cases in which you can move every module. Others are one machine with a fixed panel, such as Walnut, and you turn its knobs.
+Some racks are cases in which you can move every module. Others are one [whole instrument](#whole-instruments) with a panel of its own, such as Walnut, and you turn its knobs.
 
 ## Opening a rack
 
 To open a rack and play it:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Racks**.
-   The groups appear, such as **Eurorack** and **Walnut**.
+   The groups appear, such as **Eurorack** and **Whole instruments**.
 3. Click a group.
 4. Click a rack, for example **Acid case** in **Eurorack**.
 5. Click **Open**.
-   The rack opens on a new track of the song.
+   The rack opens on a new track, which is there only while you look.
 6. Click a key of the keyboard under the rack.
    You hear the rack. **Hold** keeps a key down until you play another.
 
-The cross at the top right goes back to the song, and the track stays there. Its notes are in the tab **Notes**, as for any other track. Undo takes the track out.
+To keep the rack in the song, click **Use** at the top right. Any change to the song keeps it too: a control turned, a cable moved, a module added, notes recorded. A key that you only play does not.
+
+The cross at the top right goes back to the song. A rack that you kept has a track of its own there, with its notes in the tab **Clip**. **Undo** takes back your changes one at a time, and the track goes with the first of them. A rack that you only looked at leaves the song as it was.
 
 ![A rack in its case: 1 the patch, 2 the track that it plays, 3 opens the modules, 4 sets the case, 5 the size of the picture, 6 an output, 7 an input, 8 the keyboard](img/racks-page.png)
 
@@ -34,7 +36,7 @@ Table: The bar of a rack
 | --- | --- |
 | The name of the patch | Shows the patches of this rack, to choose another. |
 | **Track** | Chooses the track that has the rack. |
-| **Modules** or **Add a module** | Shows the modules that you can add. |
+| **Modules** | Shows the modules that you can add. |
 | **Case** | Sets the size of the case and its power supply. |
 | **Save** | Keeps the rack under a name, and shows it as a script. |
 | **Cube** | Puts eight patches of the rack on the corners of a [cube](cubes.md). The rack then plays a mixture of them. |
@@ -47,9 +49,7 @@ Table: The bar of a rack
 | **Juice** | Adds what a real rack does to a sound: drive, a fuller bass and oscillators that drift. |
 | **Start again** | Puts the patch back as it came. |
 
-A rack in the style of the West Coast, such as West 208, opens its modules in a list with pictures. On a phone, everything after **Modules** is in **More**. While a module is chosen, the bar has the buttons that move it or take it out.
-
-A rack with one fixed panel has fewer of these buttons.
+A rack without a case, such as West 208, has no **Case** and no **Save**. Its list of modules opens at those of its own maker. On a phone, everything after **Modules** is in **More**. While a module is chosen, the bar has the buttons that move it or take it out.
 
 ## Turning a knob
 
@@ -59,7 +59,7 @@ A switch or a button of a sequencer changes with a click.
 
 ## Connecting modules with cables
 
-A jack is a hole for a cable. The name of an output stands on a small plate, and the name of an input does not. An output can have several cables. An input takes one.
+A jack is a hole for a cable. The name of an output stands on a small plate, and the name of an input does not. A jack can have several cables. What goes into one input is added together.
 
 To run a cable:
 
@@ -81,13 +81,14 @@ The colours of the cables say what they carry: red for sound, yellow for a contr
 
 ## Adding and removing modules
 
-To add a module to a case:
+To add a module to a rack:
 
 1. Click **Modules**.
    A list of modules opens at the right.
 2. Click a kind, such as **Filters**, or write a word in **Find a module**.
+   **Enter** then adds the first module in the list.
 3. Click a module.
-   It goes into the first free place in the case, with no cables.
+   In a case it goes into the first free place. In a rack without a case it goes after the chosen module, or at the end. It has no cables.
 4. Click **Modules** again to close the list.
 
 To move a module or to take it out:
@@ -98,7 +99,70 @@ To move a module or to take it out:
 
 **Undo** brings a module back with its cables.
 
-A module takes room, power and work. Under each row, **HP** is the width that is used, and the other numbers are the depth and the current. The bar **Voice** at the right shows how much of one voice the rack uses. A module that does not fit is not added, and the line over the rack says why.
+A module takes room, power and work. At the foot of the case, for each row, **HP** is the width that is used, and the other numbers are the depth and the current. The bar **Voice** at the right shows how much of one voice the rack uses. A module that does not fit is not added, and the line over the rack says why.
+
+## Whole instruments
+
+A whole instrument, such as Walnut, Field Case, Orrery or the DX7, is one module. In a rack it has the same panel, keys and lamps as it has alone, and it sounds the same.
+
+![Walnut in a case: 1 its own panel, 2 its jacks, 3 a module added beside it](img/racks-whole.png)
+
+To put a module beside an instrument:
+
+1. Open the instrument from the group **Whole instruments** in the Library.
+2. Click **Modules**.
+3. Click a module.
+   A case appears around the instrument, with the module at its right. The instrument plays as before until you join the two with a cable.
+
+**Undo** takes the module and the case away.
+
+To put an instrument in a case that you have, click **Modules**, then **Whole instruments**, and choose one. A tall instrument uses two rows.
+
+The jacks are on a narrow plate at the right of the instrument.
+
+Table: The jacks of an instrument
+
+| Jack | Function |
+| --- | --- |
+| **PITCH** | Moves the pitch, one octave for each volt, on top of the note that is played. |
+| **GATE** | A cable here takes the instrument over from the keys: each gate plays it, at the pitch of the last key. Pull the cable out and the keys play it again. |
+| **LEVEL** | Moves the loudness. |
+| **OUT**, or **OUT L** and **OUT R** | The sound, in mono or in stereo. |
+
+Each instrument also has jacks for the settings that matter most to it: **CUTOFF** and **EMPHASIS** on Walnut, **BRIGHT** and **FEEDBACK** on the DX7. Field Case has the patch points of its own panel, and they take cables to any other module.
+
+On a phone, an instrument fills the width. Tap it to bring it nearer, and then turn its knobs.
+
+### Drum machines
+
+Boom Machine and Club Machine are whole instruments too. In a rack each has its own kit and its own beat. Two of the same kind have two beats. They all follow the tempo of the song and start and stop with it.
+
+To put a second drum machine beside the first:
+
+1. Open **Boom Machine** from the group **Whole instruments** in the Library.
+2. Click **Modules**.
+3. Click **Whole instruments**.
+4. Click **Club Machine**.
+   It appears under the first one, and you hear both.
+5. Click steps in its row of drums to give it a beat.
+
+You need no cables for this. When you join **L** or **R** of a machine to another module, a filter for example, you hear the machine through that module only.
+
+Table: The jacks of a drum machine
+
+| Jack | Function |
+| --- | --- |
+| **STRIKE**, one for each drum | A gate here strikes the drum. |
+| **OUT**, one for each drum | The drum by itself. While a cable is here, the drum is not in **L** and **R**. |
+| **L** and **R** | All the other drums, in stereo. |
+
+The keys of the track play one part of the rack at a time. Click the name of a drum machine on its plate, then **Give it the keys**, and the keys and the tab **Notes** are for that machine. **Give the keys to the rack** gives them back to the other modules. The menu **Kit** in the same place changes the drums.
+
+A song can have eight drum machines in its racks.
+
+### Taking an instrument apart
+
+An instrument made of a patch, such as the DX7, can be opened into its modules. Click its name, then **Take it apart**. The case then has an oscillator, an envelope and an amplifier for each part of it, and the panel of the instrument is gone. Cables that were in its jacks come out. **Undo** puts it together again.
 
 ## Sending parts of a rack to the mixer
 
@@ -112,7 +176,7 @@ To give each drum of a rack its own group:
 3. Choose **New group** beside **Out 2**.
 4. Choose **New group** beside **Out 3**.
 5. Click the cross at the top right.
-6. Click **Mix** under **Whole song** in the list of places.
+6. Press X to open the mixer.
    There are three new strips, one for each drum.
 
 An output set to **Main** plays with the rest of the rack. All of them start there. The bar shows only the outputs with a cable.

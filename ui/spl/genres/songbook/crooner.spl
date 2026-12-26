@@ -2,7 +2,7 @@
 # behind a door, a celesta for the stars, and a voice that is always a little late.
 let genre = {
   name: "CROONER", from: "TIN PAN", year: 1931, place: "Los Angeles", tempo: [66, 86],
-  feel: {swing: 60},
+  feel: {swing: 66},
   key: ["C", "D#", "A#"],
   harmony: {
     voicing: "jazz",

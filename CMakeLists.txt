@@ -32,7 +32,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
-  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/TapeWalk.cpp src/stellate88/Weather.cpp src/stellate88/Aquarium.cpp src/stellate88/Moth.cpp src/stellate88/AdvanceNotice.cpp src/stellate88/Pitch.cpp src/stellate88/SurgicalEq.cpp src/stellate88/SungTake.cpp src/stellate88/TapeNight.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
+  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioTape.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/Weather.cpp src/stellate88/Aquarium.cpp src/stellate88/Moth.cpp src/stellate88/AdvanceNotice.cpp src/stellate88/Pitch.cpp src/stellate88/SurgicalEq.cpp src/stellate88/SungTake.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
   src/stellate88/Prof.cpp src/stellate88/Taps.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Remix.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartListen.cpp src/stellate88/SmartClear.cpp src/stellate88/SmartEq.cpp
   src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Section.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Choir.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Drones.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
@@ -52,6 +52,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck k
 list(APPEND S88_ENGINE_SOURCES src/stellate88/HandKind.cpp src/stellate88/HandBlows.cpp src/stellate88/Cuica.cpp src/stellate88/JawHarp.cpp) # HAND (docs/HANDS.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cpp src/stellate88/Machine.cpp src/stellate88/Strange.cpp
     src/stellate88/Outdoors.cpp src/stellate88/Indoors.cpp src/stellate88/Tutti.cpp) # WILD (docs/WILD.md; its units are found below)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/SingerPhrase.cpp src/stellate88/SingerPlan.cpp src/stellate88/SingerNet.cpp src/stellate88/SingerSound.cpp src/stellate88/SingerLife.cpp src/stellate88/SingerLine.cpp src/stellate88/SingerTrack.cpp) # THE SINGER (docs/SINGER.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/NetKind.cpp src/stellate88/NetInsert.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
 # its units: a new model is one file, Unit*.cpp, with S88_UNIT(name) in it. The list is read from the files as they are built
@@ -267,6 +268,9 @@ add_test(NAME s88hand COMMAND s88wild HAND fuzz 60) # (docs/HANDS.md)
 add_executable(s88tabla tests/s88tabla.cpp) # (a pair of drums: what one stroke takes from another)
 target_link_libraries(s88tabla PRIVATE s88_engine)
 add_test(NAME s88tabla COMMAND s88tabla)
+add_executable(s88beaten tests/s88beaten.cpp) # (a clockwork's hammers: what rings of the last blow goes on under the next)
+target_link_libraries(s88beaten PRIVATE s88_engine)
+add_test(NAME s88beaten COMMAND s88beaten)
 add_executable(s88skinread tests/s88skinread.cpp src/stellate88/Struck.cpp) # (the numbers of a drum, read from a file by the tools that fit it)
 target_compile_definitions(s88skinread PRIVATE GUITAR_FIT)
 target_link_libraries(s88skinread PRIVATE s88_engine)
@@ -291,9 +295,6 @@ target_link_libraries(classics PRIVATE s88_engine)
 add_test(NAME classics COMMAND classics)
 add_executable(s88tape tests/s88tape.cpp)
 target_link_libraries(s88tape PRIVATE s88_engine)
-add_executable(s88tapewalk tests/s88tapewalk.cpp)
-target_link_libraries(s88tapewalk PRIVATE s88_engine)
-add_test(NAME s88tapewalk COMMAND s88tapewalk WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (rabbits that walk, and push the loudspeakers on their carts)
 add_executable(s88tapeair tests/s88tapeair.cpp)
 target_link_libraries(s88tapeair PRIVATE s88_engine)
 add_test(NAME s88tapeair COMMAND s88tapeair WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (loudspeakers and microphones round a tape loop)
@@ -313,9 +314,6 @@ add_executable(s88aquarium tests/s88aquarium.cpp)
 target_link_libraries(s88aquarium PRIVATE s88_engine)
 add_test(NAME s88aquarium COMMAND s88aquarium WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
-add_executable(s88night tests/s88night.cpp)
-target_link_libraries(s88night PRIVATE s88_engine)
-add_test(NAME s88night COMMAND s88night WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (A very long goodnight: eight tricks, determinism, export, safety)
 add_executable(s88post tests/s88post.cpp)
 target_link_libraries(s88post PRIVATE s88_engine)
 add_test(NAME s88post COMMAND s88post WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (THE POST OFFICE: its rules, its six mistakes, any block size, the note next door)
@@ -463,7 +461,7 @@ target_compile_options(s88measure PRIVATE -O2)
 
 if(S88_PLUGINS)
 # The plugin: the engine, MIDI from the host, host sync, nine stereo outputs, and the
-# screen (everything in ui/, served from BinaryData to a WebBrowserComponent).
+# screen (the pages of ui/, a folder in each bundle, shown in a WebBrowserComponent).
 juce_add_plugin(STELLATE88
   COMPANY_NAME emuvst
   PLUGIN_MANUFACTURER_CODE Emuv
@@ -476,25 +474,9 @@ juce_add_plugin(STELLATE88
   MICROPHONE_PERMISSION_ENABLED TRUE # (the AUDIO track's recorder, section 44: the standalone app's input)
   MICROPHONE_PERMISSION_TEXT "STELLATE 88 records audio from the input onto its AUDIO tracks."
   PRODUCT_NAME "STELLATE 88")
-# ui/ goes into the binary, but for the big audio (samples.wav, tables.wav: the library can be tens of MB), which
-# is copied into each bundle's Resources folder instead, and the browser-only engine (WebAssembly, the worklet).
-file(GLOB_RECURSE STELLATE88_UI CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/ui/*)
-set(STELLATE88_BIG ${CMAKE_SOURCE_DIR}/ui/samples.wav ${CMAKE_SOURCE_DIR}/ui/tables.wav)
-set(STELLATE88_CARDS ${CMAKE_SOURCE_DIR}/ui/cards/gm.bin ${CMAKE_SOURCE_DIR}/ui/cards/archive.bin) # (THE GM CARD's data, section 58, and THE ARCHIVE CARD's, 76: into Resources/cards, read when put in)
-list(FILTER STELLATE88_UI EXCLUDE REGEX "/ui/(samples|tables)\\.wav$|/ui/cards/[^/]*\\.bin$|/ui/s88engine(-mt)?\\.(js|wasm|worker\\.js)$|/ui/(worklet|web-backend)\\.js$|/\\.[^/]*$")
-# BinaryData keeps only file names: each file goes in under its path with the folders as "__" (os/hires/pages/a.js is
-# os__views__a.js), so the page's folders survive (Plugin.cpp's resource provider turns them back)
-set(STELLATE88_FLAT)
-foreach(f ${STELLATE88_UI})
-  file(RELATIVE_PATH rel ${CMAKE_SOURCE_DIR}/ui ${f})
-  string(REPLACE "/" "__" flat ${rel})
-  configure_file(${f} ${CMAKE_BINARY_DIR}/ui_flat/${flat} COPYONLY)
-  list(APPEND STELLATE88_FLAT ${CMAKE_BINARY_DIR}/ui_flat/${flat})
-endforeach()
-juce_add_binary_data(STELLATE88Data SOURCES ${STELLATE88_FLAT})
 target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp src/host/ClapHost.cpp src/host/PluginHostManager.cpp third_party/mts-esp/libMTSClient.cpp) # (MTS-ESP's client, 0BSD)
 target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 S88_HAS_JUCE=1)
-target_link_libraries(STELLATE88 PRIVATE s88_engine STELLATE88Data juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra ${CMAKE_DL_LIBS}
+target_link_libraries(STELLATE88 PRIVATE s88_engine juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra ${CMAKE_DL_LIBS}
   PUBLIC juce::juce_recommended_config_flags ${S88_LTO_FLAGS} juce::juce_recommended_warning_flags)
 target_include_directories(STELLATE88 PRIVATE src/stellate88 third_party/mts-esp)
 if(TARGET STELLATE88_Standalone)
@@ -508,15 +490,11 @@ if(TARGET STELLATE88_Standalone)
   target_compile_definitions(STELLATE88_Standalone PRIVATE "JucePlugin_PreferredChannelConfigurations={2,34}") # (the input: the AUDIO track's recorder)
 endif()
 
-# the big audio into Resources, for every bundle (the plugin reads it from there; BinaryData is the fallback)
+# the pages, with the sounds and tables among them, into every bundle's Resources
+include(cmake/app-pages.cmake)
 foreach(fmt VST3 AU Standalone)
   if(TARGET STELLATE88_${fmt})
-    add_custom_command(TARGET STELLATE88_${fmt} POST_BUILD
-      COMMAND ${CMAKE_COMMAND} -DDEST=$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_${fmt}>/Resources "-DFILES=${STELLATE88_BIG}"
-              -P ${CMAKE_SOURCE_DIR}/cmake/copy_if_exists.cmake
-      COMMAND ${CMAKE_COMMAND} -DDEST=$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_${fmt}>/Resources/cards "-DFILES=${STELLATE88_CARDS}"
-              -P ${CMAKE_SOURCE_DIR}/cmake/copy_if_exists.cmake
-      VERBATIM)
+    s88_put_pages(STELLATE88_${fmt} "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_${fmt}>/Resources/ui")
   endif()
 endforeach()
 endif() # S88_PLUGINS
@@ -669,6 +647,9 @@ add_test(NAME s88chip COMMAND s88chip WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # The words (spec 21.x): the CMU dictionary, the NRL rules, syllables, melismas, Latin and kana, the stream's timing,
 # and the engine singing the syllables on the notes (a SUB's variants, a choir part by time, an ARP)
+add_executable(s88singer tests/s88singer.cpp) # (THE SINGER against tools/sing, her other half in Python)
+target_link_libraries(s88singer PRIVATE s88_engine)
+add_test(NAME s88singer COMMAND s88singer WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_executable(s88words tests/s88words.cpp)
 target_link_libraries(s88words PRIVATE s88_engine)
 target_compile_definitions(s88words PRIVATE S88_CMUDICT_SOURCE="${CMAKE_SOURCE_DIR}/tools/cmudict/cmudict.dict")
@@ -712,6 +693,19 @@ endif()
 add_executable(s88gestures tests/s88gestures.cpp $<TARGET_OBJECTS:s88_guitar_bounds>)
 target_link_libraries(s88gestures PRIVATE s88_engine)
 add_test(NAME s88gestures COMMAND s88gestures WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+# a score's plucked notes and its waits, between threads, songs, tracks and clocks
+add_executable(s88pizz tests/s88pizz.cpp)
+target_link_libraries(s88pizz PRIVATE s88_engine)
+add_test(NAME s88pizz COMMAND s88pizz WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+# the touch: strokes that differ, the same in any block and from any bar (Touch.h)
+add_executable(s88touch tests/s88touch.cpp)
+target_link_libraries(s88touch PRIVATE s88_engine)
+add_test(NAME s88touch COMMAND s88touch WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+# a reed's quick notes; with Reed.cpp inside it, to look into the bore
+add_executable(s88reeds tests/s88reeds.cpp)
+target_include_directories(s88reeds PRIVATE src/stellate88)
+target_link_libraries(s88reeds PRIVATE s88_engine)
+add_test(NAME s88reeds COMMAND s88reeds WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88hands tests/s88hands.cpp)
 target_link_libraries(s88hands PRIVATE s88_engine)
 add_test(NAME s88hands COMMAND s88hands WORKING_DIRECTORY ${CMAKE_BINARY_DIR})

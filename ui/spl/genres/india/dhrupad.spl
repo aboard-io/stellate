@@ -6,9 +6,10 @@ let genre = {
   year: 1501, place: "Gwalior", dated: "stellate", tempo: [54, 66], meter: "5+2+3+4/8",
   feel: {swing: 52},
   key: ["C", "A#", "B"], scale: "bhairav", tune_scale: "bhairav",
+  played: {repeats: "exact", dynamics: "level", strums: "block", room: "none"},
   form: {
     energy: "rise",
-    sections: [{role: "verse", name: "Alap", bars: 4, with: ["bass", "lead"], tempo: [82, 90]}, {role: "bridge", name: "Jor, jhala", bars: 4, with: ["bass", "lead"], tempo: [108, 138]}, {role: "verse", name: "Sthayi", bars: 4, tempo: 110, with: ["bass", "lead", "drums"]}, {role: "bridge", name: "Antara", bars: 4, tempo: 112, with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: 114, with: ["bass", "lead", "drums"]}, {role: "chorus", name: "Layakari", bars: 4, tempo: [118, 132], with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: [130, 96], with: ["bass", "lead", "drums"]}],
+    sections: [{role: "verse", name: "Alap", bars: 4, with: ["bass", "lead"], tempo: [82, 107]}, {role: "bridge", name: "Jor, jhala", bars: 4, with: ["bass", "lead"], tempo: [108, 110]}, {role: "verse", name: "Sthayi", bars: 4, tempo: 110, with: ["bass", "lead", "drums"]}, {role: "bridge", name: "Antara", bars: 4, tempo: 112, with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: 114, with: ["bass", "lead", "drums"]}, {role: "chorus", name: "Layakari", bars: 4, tempo: [118, 132], with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: [130, 96], with: ["bass", "lead", "drums"]}],
   },
   dials: {
     graces: none, runs: none, slides: 50, tremolo: none, varies: 15, room: 20, pauses: none,

@@ -33,10 +33,10 @@ window.S88Host.use({
   say: t => g().say(t), frame: () => ++frame, confirm: (q, yes) => question(q || {}, yes), prompt: (q, answer) => question(q || {}, answer, true),
   download: (name, bytes, mime) => { const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return true; },
   go: key => {
-    if (/^#/.test(key)) { if (!window.S88Surface.route(key)) location.hash = key; return; }
+    if (/^#/.test(key)) { location.hash = key; return; }
     const k = String(key).toLowerCase(), nav = window.S88App.nav, tab = TABS[k];
     if (k === 'table') g().U.t = window.S88State.U.track; // (its cube is a track's: the one the command chose)
-    if (tab) { if (window.S88Surface.mapped) nav.song(); g().U.tab = tab; g().U.shut = false; g().paint(); return; }
+    if (tab) { g().U.tab = tab; g().U.shut = false; g().paint(); return; }
     if (k === 'arrange' || k === 'song') nav.song();
     if (k === 'studios' || k === 'files') { nav.song(); nav.library(k === 'files' ? 'songs' : k); }
   },
@@ -79,7 +79,7 @@ function prepare(g) {
   }
   save = () => {
     if (dialog?.open) return;
-    const at = surface().mapped && !location.hash.startsWith('#map') ? 'map' : location.hash.slice(1);
+    const at = location.hash.slice(1);
     if (/^[sp]=/.test(at)) return; // A shared song is a one-time import.
     const finder = surface().finder, lesson = root.S88TutorialCard?.now;
     const value = { address: at, song: root.S88.song.id, empty: !root.S88Daw.hasDraft && !root.S88Doc.canUndo(), t:u.t, k:u.k, tab:u.tab, shut:u.shut,
@@ -87,11 +87,10 @@ function prepare(g) {
       lesson:lesson?.phase === 'step' && !surface().room ? lesson.id : null };
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private window */ }
   };
-  return { address, ready() {
+  return { address, map: !!resume && last.shell === 'map', ready() {
     if (first) show();
     else if (resume) {
-      if (last.shell === 'map' && !surface().room && !surface().mapped) root.S88App.nav.shell('map');
-      if (last.shelf != null && surface().finder.shut && !surface().mapped) g.find(last.shelf);
+      if (last.shelf != null && surface().finder.shut) g.find(last.shelf);
       if (last.lesson && g.browse.get('tut:' + last.lesson)) g.enter('tut:' + last.lesson);
     }
     addEventListener('pagehide', save);
@@ -198,6 +197,8 @@ function show() {
       h('footer',null,msg('start-come-back-here'))));
   switchTo('Learn');
   document.body.append(dialog); dialog.showModal();
+  // (a link followed, or a step back, while this page is open: it makes way for the place)
+  addEventListener('hashchange', () => { if (!dialog?.open) return; dialog.close(); dialog.remove(); dialog = null; }, { once: true });
 }
 root.S88Start = {prepare,show,example,
   get open() { return !!dialog?.open; },

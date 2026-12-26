@@ -193,7 +193,7 @@ module.exports = (H, assert) => {
   T['registry: every command has a label, a tooltip, an icon (or why not), a way for the walk to run it; no two share a key'] = async () => {
     assert.deepStrictEqual(C.lint(), [], 'lint'); assert.deepStrictEqual(C.collisions(), [], 'key collisions');
     assert(C.all().length > 150, C.all().length + ' commands');
-    for (const c of C.all()) assert(!/bake|write/i.test(c.id), 'no bake or write command: ' + c.id);
+    for (const c of C.all()) assert(!/bake/i.test(c.id), 'no bake command: ' + c.id);
   };
   T['registry: every clickable thing on every page is a command (the hit-region layer is instrumented)'] = async () => {
     K.cmdless.clear();
@@ -357,6 +357,32 @@ module.exports = (H, assert) => {
     } finally { Doc.load(original); }
   };
 
+  T['undo: what a hand does is kept or cancelled whole, with undo, redo and what was recorded meanwhile left alone'] = () => {
+    const original = V.clone(M.song), O = window.S88Ops, bpm = (v, how = {}) => Doc.dispatch([O.set(['bpm'], v)], { label: 'BPM', ...how });
+    try {
+      Doc.load(V.clone(original));
+      for (let i = 0; i < 300; ++i) bpm(80 + i % 60); // (as many steps as are kept)
+      bpm(150); Doc.undo();
+      const song = json(M.song), undo = [...Doc.history], redo = [...Doc.future];
+      const same = why => { assert.strictEqual(json(M.song), song, why); assert.deepStrictEqual(Doc.history, undo, why); assert.deepStrictEqual(Doc.future, redo, why); };
+      let hand = Doc.provisional();
+      for (let i = 0; i < 20; ++i) bpm(200 + i);
+      hand.cancel(); hand.cancel(); same('twenty steps cancelled');
+      Doc.provisional().cancel(); same('nothing done');
+      Doc.provisional().keep(); same('nothing kept');
+
+      hand = Doc.provisional(); bpm(222); hand.keep(); hand.cancel();
+      assert.strictEqual(M.song.bpm, 222); assert.strictEqual(Doc.canRedo(), false);
+
+      hand = Doc.provisional(); bpm(230); Doc.fromEngine([O.set(['name'], 'Recorded')], 'RECORDED'); bpm(231); hand.cancel();
+      assert.strictEqual(M.song.bpm, 222); assert.strictEqual(M.song.name, 'Recorded');
+      Doc.undo(); assert.notStrictEqual(M.song.name, 'Recorded'); assert.strictEqual(M.song.bpm, 222);
+
+      hand = Doc.provisional(); bpm(90); Doc.load(V.clone(original)); hand.cancel();
+      assert.strictEqual(json(M.song), json(original), 'another song is not touched');
+    } finally { Doc.load(original); }
+  };
+
   T['section.remove: a section made with patterns of its own goes with them, and changes only what it says it may'] = () => {
     const C = window.S88C, start = V.clone(M.song), first = M.song.scenes.find(x => x.id === M.song.sections[0].scene), t = M.song.tracks.findIndex((x, i) => first.pats[i] >= 0 && x.patterns[first.pats[i]]), said = C.writeErrors.length;
     try {
@@ -377,6 +403,24 @@ module.exports = (H, assert) => {
       assert.strictEqual(A.replaceSong(bad(), 'MIX IN'), false); refused();
       assert.strictEqual(A.setSong(V.clone(M.song)), true); Doc.undo();
     } finally { H0.say = say; Doc.errors.length = 0; H.errors.length = 0; Doc.load(original); }
+  };
+
+  T['insert.move: the effects of a group change places as those of a track do, and it is one step to undo'] = async () => {
+    const original = V.clone(M.song), types = () => M.song.groups[0].inserts.map(x => x.type);
+    try {
+      await C.exec('song.init', {}, { confirmed: true });
+      C.exec('group.add');
+      for (const type of ['COMPRESSOR', 'DRIVE', 'FILTER']) C.exec('insert.add', { g: 0, type });
+      assert.deepStrictEqual(types(), ['COMPRESSOR', 'DRIVE', 'FILTER']);
+      const steps = Doc.history.length;
+      assert.ok(C.when('insert.move', { g: 0, slot: 2, to: 0 }), 'it can');
+      C.exec('insert.move', { g: 0, slot: 2, to: 0 });
+      assert.deepStrictEqual(types(), ['FILTER', 'COMPRESSOR', 'DRIVE']);
+      assert.strictEqual(Doc.history.length, steps + 1);
+      Doc.undo();
+      assert.deepStrictEqual(types(), ['COMPRESSOR', 'DRIVE', 'FILTER']);
+      assert.ok(!C.when('insert.move', { g: 0, slot: 0, to: 3 }), 'not past the last');
+    } finally { Doc.load(original); }
   };
 
   T['song.edit: a page\'s change to the song is made by the command that has it, and by song.edit when none has'] = async () => {

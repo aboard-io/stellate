@@ -1,4 +1,4 @@
-// Small photographs of every room the library lists (studios, labs, lessons, the rack page): each is opened in the page, given time
+// Small photographs of every room the library lists (studios, labs, lessons, the rack page, the whole instruments): each is opened in the page, given time
 // to draw, and photographed. The map and the library show them.
 //   node tools/shelf_thumbs.mjs [names matching]      writes ui/kit/shelf/KIND-ID.webp, about 6 KB each
 //   node tools/shelf_thumbs.mjs --missing             those that have none
@@ -11,12 +11,18 @@ const missing = process.argv.includes('--missing'), want = new RegExp(process.ar
 const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 860 } }), first = await room(ctx, 'room:script');
 /** the rooms that open: [name of the photograph, id on the page] */
 const list = await first.page.evaluate(() => { const B = window.S88Surface.page.g.browse, S = window.S88Shelf; return B.shelves.flatMap(s => s.families).flatMap(f => f.items).filter(e => e.src && e.src.uid && S.pictured(e.src)).map(e => [S.thumb(e.src), e.id]); });
-const todo = list.filter(([n]) => want.test(n) && !(missing && existsSync(out + n + '.webp'))), n = todo.length; let bytes = 0;
+// (the page's own rooms, which the map shows)
+list.push(...await first.page.evaluate(() => Object.entries(window.S88Rooms.LIST).filter(([, r]) => !r.lessons)
+  .map(([key]) => ['room-' + key, 'room:' + key])));
+// (and the first rack of each family, which stands for it)
+list.push(...await first.page.evaluate(() => window.S88Surface.page.g.browse.shelves.find(s => s.id === 'racks').families
+  .map(f => f.items[0]).filter(Boolean).map(e => [window.S88Shelf.thumb(e.src), e.id])));
+const todo = [...new Map(list)].filter(([n]) => want.test(n) && !(missing && existsSync(out + n + '.webp'))), n = todo.length; let bytes = 0;
 const one = async () => {
   let p = null; for (let x; (x = todo.shift());) try {
-    if (p) await p.page.close(); p = await room(ctx, x[1]); await p.page.waitForTimeout((+process.env.SECONDS || 2.5) * 1000);
-    const png = await p.page.locator('.room').screenshot();
-    const url = await first.page.evaluate(async ([src, W, H]) => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const k = Math.max(W / i.width, H / i.height), c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(i, (W - i.width * k) / 2, 0, i.width * k, i.height * k); return c.toDataURL('image/webp', 0.72); }, [png.toString('base64'), W, H]);
+    if (p) await p.page.close(); p = await room(ctx, x[1]); const whole = p.locator('.rk-case .cl-face, .rk-case .wh-sheet').first(), is = x[0].startsWith('rack-') && await whole.count() > 0; if (is) await p.page.setViewportSize({ width: 1280, height: 1500 }); await p.page.waitForTimeout((+process.env.SECONDS || 2.5) * 1000);
+    const png = await (is ? whole : p.page.locator('.room')).screenshot(); // (a whole instrument: its face, all of it)
+    const url = await first.page.evaluate(async ([src, W, H, is]) => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const k = Math[is ? 'min' : 'max'](W / i.width, H / i.height), c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; if (is) { q.fillStyle = '#23262b'; q.fillRect(0, 0, W, H); } q.drawImage(i, (W - i.width * k) / 2, is ? (H - i.height * k) / 2 : 0, i.width * k, i.height * k); return c.toDataURL('image/webp', 0.72); }, [png.toString('base64'), W, H, !!is]);
     const d = Buffer.from(url.split(',')[1], 'base64'); bytes += d.length; writeFileSync(out + x[0] + '.webp', d); console.log(x[0]);
   } catch (e) { p = null; console.log(x[0] + ' was not photographed: ' + String(e.message).split('\n')[0]); }
 };

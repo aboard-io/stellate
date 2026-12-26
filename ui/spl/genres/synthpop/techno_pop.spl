@@ -15,6 +15,7 @@ let genre = {
     sections: [{role: "verse", name: "Machine", bars: 4, with: ["bass", "rhythm", "drums"]}, {role: "verse", name: "Tune", bars: 8, with: ["drums", "bass", "lead", "rhythm"]}, {role: "verse", name: "Tune", bars: 8, with: ["drums", "bass", "lead", "rhythm", "texture"]}, {role: "chorus", name: "Bright side", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"]}, {role: "verse", name: "Voice", bars: 4, with: ["drums", "voice", "percussion"]}, {role: "verse", name: "Tune", bars: 8, with: ["drums", "bass", "lead", "rhythm", "texture", "percussion"]}, {role: "chorus", name: "Bright side", bars: 8}],
     key_change: -1,
   },
+  played: {repeats: "exact", dynamics: "level", accents: "even", room: "none"},
   dials: {
     trills: 8, thirds: 25, answers: 20, layers: 15, octaves: 20, fills: 18, echo: 12,
   },

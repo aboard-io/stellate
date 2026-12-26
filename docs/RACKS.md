@@ -32,6 +32,108 @@ one undo step.
   the sound glides there over 50 ms (`Machine::retune`). Switches and counts change at once. A rack keeps its loudness while a
   knob turns, so a level knob is heard as one.
 
+## Whole instruments
+
+An instrument with a face of its own is one module (`ui/os/core/rack-whole.js`, `S88Wholes`). Its sound runs in an engine slot
+of its own, so it takes none of the rack's instructions, and a module put beside it changes nothing of it, to the sample
+(`tests/rack-whole.test.mjs`). There are three kinds, and one way to use them:
+
+- a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`);
+- a **patch**: a MODEL with `unit: 'rack'`, `whole: 'dx7'` and the patch in `inner`. A knob inside is named by its path,
+  `dx7>op2.ph`. The drawn page's settings are in `sheet`.
+- a **track**: a MODEL whose unit is `track` (`boom`, `club`). It is a whole drum track of the engine, with its kit and its own beat,
+  lent to the rack (below).
+
+`S88Wholes.ALL` is the list: id, title, rack file, rows, width, jacks. To add one, add a line there, and its rack file.
+
+| Instrument | Jacks in, after PITCH and GATE | Out |
+| --- | --- | --- |
+| Field Case | the patch points of its own panel | its own |
+| Boom Machine, Club Machine | STRIKE, one for each drum. They have no PITCH and no GATE | OUT L, OUT R, and one for each drum |
+| Walnut (Model D) | CUTOFF, EMPHASIS, LEVEL, EXT IN | OUT, OSC 3 |
+| Quintet | CUTOFF, RESO, WHEEL, LEVEL | OUT L, OUT R, OSC B |
+| Orrery | CUTOFF, RESO, FM, WHEEL, LEVEL | OUT L, OUT R |
+| Silverfish | CUTOFF, RESO, ACCENT, LEVEL | OUT |
+| DX7 | BRIGHT, FEEDBACK, LEVEL | OUT |
+| CZ-101 | BRIGHT, RING, LEVEL | OUT |
+| PPG Wave | WAVE, CUTOFF, RESO, LEVEL | OUT |
+| Prophet VS | CUTOFF, RESO, LEVEL | OUT |
+| K5 | LEVEL | OUT |
+| String Ensemble | LEVEL | OUT L, OUT R |
+| Juno-60 | PWM, CUTOFF, RESO, LEVEL | OUT L, OUT R |
+| System 55 | CUTOFF, REGEN, LEVEL | OUT |
+| VCS3 | CUTOFF, RESO, ACROSS, UP, LEVEL | OUT |
+| Tonewheel Organ | CLICK, LEVEL | OUT L, OUT R |
+| Mellotron | TONE, LEVEL | OUT |
+| Radiophonic Bench | RING, SHIFT, LEVEL | OUT L, OUT R |
+| Ondes Martenot | TOUCH, CUTOFF, LEVEL | OUT L, OUT R |
+| Theremin | VIBRATO, TONE, LEVEL | OUT |
+| Light-Pen Sampler | CLOCK, CUTOFF, LEVEL | OUT |
+| West Distributor | LEVEL. Its own leads are inside it, on its drawing | OUT L, OUT R |
+
+A stereo patch, or one with an effect of its own, gets OUT L and OUT R.
+
+### A drum machine is a track
+
+`ui/os/core/rack-tracks.js` (`S88RackTracks`). A machine on a track by itself is that track, as it always was: mode 3, a kit, patterns.
+Put a module beside it and the rack is in the track's `patch`, which a drum track does not use; the kit and the patterns stay where
+they are, so the machine sounds the same, to the sample. Any other machine of the rack is in the track's `units`, by its id (`boom`,
+`boom2`), and its notes are in `units` of each pattern, so two of one kind have two beats, and a pattern launched launches them all.
+
+When the song goes to the engine, `expand` gives each of these machines one of the engine's 32 tracks that the song does not use
+(`joins`, `lent`, `lentPads`, `struck`), and `shrink` takes it out of what comes back. A song with no such machine is not copied, and
+its engine song is the same object. The seeds of the song's own tracks do not move. A machine patched straight to OUT goes into its
+track as it is; one patched through a module is lent to the unit `track` (`src/stellate88/UnitTrack.cpp`). A cord into STRIKE strikes
+the drum 16 samples late, whatever the block. A drum with a cord in its own output is not in OUT L and OUT R.
+
+A machine put in a rack is heard at once: its two sides go to OUT by `normal` wires, beside whatever is there (`S88Wholes.join`).
+A cord from either side to any module but itself breaks both. A cord into OUT leaves the normals of other modules where they are.
+
+- **The keys** play one of them, or the rack's other modules: `rack.keys {name}`, and `rack.keys` with no name. The machine that has
+  them is the track; what the others are played by stays with them.
+- **Any command of a track or a pattern** is done to a machine through `rack.inside {name, run, args}`: `run: 'drum.step'`,
+  `run: 'track.knob'`, `run: 'sound.put'`. This is what its panel does (`ui/kit/classic-drums.js`).
+- **Limits**: 8 machines in the racks of a song, and 32 tracks of the engine for all. A ninth is refused in words. A case has 6 rows,
+  so 3 machines. A machine with no cord out is not played and takes no track. The rack's own LFO on the track's PAN or LEVEL does not
+  reach a machine that goes straight out.
+
+What turns a drawn face is a lab (`S88Wholes.lab`): `S88SynthbookLab` for a page of the Synth Book, `S88WestLab` for the West
+Distributor (`rack.face {name, set: {level1: .4, 'lead2.c': 'mix4.1'}}`). Each has `faceOf`, which reads the parts back, and `turned`.
+
+PITCH is in octaves, on top of the note. The engine has it and GATE for any unit in a slot: `SLOT.pitch` and `SLOT.gate`
+(`src/stellate88/Graph.cpp`), read at every sample. A jack inside a patch is spliced in only while it has a cable, so an empty one
+costs nothing.
+
+**GATE is as hardware has it: a cable in it takes the instrument over from the keys, and pulling the cable gives the keys back.**
+While the cable is there the instrument is one voice of the rack's own. It plays with no key down, when the gate rises above a half,
+and a chord on the keyboard does not make more of it. Its pitch and how hard it is played are the track's last key (middle C at 100
+before there was one), plus what is in PITCH.
+
+**What stands beside changes nothing.** An instrument's output wires are normalled (`normal: 1` on the wire): they are heard until a
+cable takes that instrument's outputs somewhere else, so a EURO OUTPUT put in the rack silences nothing, and heard again when it is
+pulled. Its own effects are on its MODEL (`fx`) and go away with it. In a rack with others it brings its hold and its loudness
+(`hand`, `trim`). The voice mode, the note priority and the glide belong to the track, which the first instrument set: a second one
+is told so when it is put there. A module that puts its effect on the whole track is refused beside an instrument, with the name of
+the one to use. What is not patched to the output costs nothing: when one drawn instrument is all that is heard, the engine plays
+its rack as a voice of the track, the same to the sample as before it was mounted. A rack holds 15 instruments and effects that are
+heard at once, and 96 cables between them; an edit past that is refused.
+
+The first module beside an instrument puts both in a case: 104 HP, or 126 for a wide one, in as many rows as the instrument is
+tall. The case, the module and the place are one undo step. `ui/rack-whole.js` draws the instrument's own face at the
+height of its rows, with one plate of jacks at its right (Field Case has only its name there).
+
+| Command | Does |
+| --- | --- |
+| `rack.module {def: {whole: 'dx7'}}` | puts an instrument in the rack |
+| `design.whole id="dx7"` | in a rack file: what the script has built is that instrument, one module (`ui/spl/racks/sb-dx7.spl`). `fx=["BBD"]`: the effects that are its own |
+| `rack.face {name, set}` | turns the controls of a drawn page. Its menu is this too: `as: 'drawn'` puts them as the drawing has them, and for the West Distributor `patch`, `scale` and `leads: 'own'` |
+| `rack.tune {name}` | the tune of its page, or its steps, as a new pattern of the track |
+| `rack.program {name, id}` | another program of the instrument. What stands beside it stays |
+| `rack.apart {name}` | a patch opened to its modules. Cords in its jacks come out |
+
+The modular cabinets (Hundred, Matrix Cabinet, the big cabinets, west and east) are racks of modules already, and take a module
+as the real ones do. The instruments that are studios (The Fourth Hand, STELLATE 85, the drone room, the cubes) do not stand in a rack yet: they are not voices of the engine's graph.
+
 ## Make this an instrument
 
 Choose **Make this an instrument** at the top of the rack. Give it a name and choose a
@@ -370,6 +472,8 @@ instructions and about 820 cycles a sample. A module without cables costs nothin
 | `ui/rack-studio.js`, `ui/rack-studio.css` | the page |
 | `ui/os/core/racks.js` | a rack's patch and edits, and running a rack file; the machine's DESIGN uses it too |
 | `ui/spl/racks/`, `ui/spl/libraries/modular/` | the patches and the modules |
+| `ui/os/core/rack-whole.js`, `ui/rack-whole.js` | the whole instruments: their list and jacks, and their faces |
+| `tests/rack-whole.test.mjs`, `tests/browser/rack-whole.mjs` | each beside another module, the same to the sample; its face |
 | `tests/rack-files.test.mjs` | every rack file built, mounted, heard and undone |
 | `ui/os/core/rack-fx.js`, `src/stellate88/UnitFx.cpp` | every effect as a module |
 | `tests/rack-fx.test.mjs`, `tests/browser/rack-fx.mjs` | each effect placed, heard and ended, and the limit |

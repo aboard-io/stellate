@@ -55,7 +55,8 @@ function slotsHtml(now) {
     <h3>As an effect</h3>${has('KEY') ? `<p>The rack can hang on a track, always playing. TRACK IN is then that track.${hung(now).map(i => ` It is on <a href="#/?track=${i + 1}">${esc(s.tracks[i].name)}</a>.`).join('')}</p><label class="cu-row"><span>Put it on</span><select data-cu-hang>${option('', 'Choose a track', true)}${s.tracks.map((tr, i) => (hung(now).includes(i) ? '' : option(i, (i + 1) + ' ' + tr.name, false))).join('')}</select></label>` : '<p>A rack with a TRACK IN module can hang on a track as an effect.</p>'}`;
 }
 const drawer = now => `<aside class="rc-drawer cu-drawer" aria-label="${P.state.side === 'cube' ? 'Cube' : 'Slots'}">${P.state.side === 'cube' ? cubeHtml(now) : slotsHtml(now)}</aside>`;
-const buttons = () => [['cube', 'Cube'], ['slots', 'Slots']]
+// (a drum machine has one patch, not eight; and while one has the keys, the track's voice and its slots do not play)
+const buttons = () => [['cube', 'Cube'], ['slots', 'Slots']].filter(([k]) => { const now = P.rackNow(), T = root.S88RackTracks; return !now || !T.has(now.whole) || k === 'slots' && T.front(P.song(), P.state.track) === T.RACK; })
   .map(([k, n]) => `<button type="button" class="pl-b" data-cu-side="${k}" aria-pressed="${P.state.side === k}">${n}</button>`)
   .join('');
 

@@ -41,14 +41,14 @@ const load = f => loaded.get(f) || (loaded.set(f, new Promise((ok, no) => { cons
 const need = (...files) => files.reduce((p, f) => p.then(() => load(f)), Promise.resolve());
 /** the room an address means, or null */
 const of = id => { const m = /^room:(\w+)/.exec(id || ''), key = m ? m[1] : Object.keys(LIST).find(k => (LIST[k].for || []).some(p => String(id).startsWith(p))); return key && LIST[key] ? { key, ...LIST[key] } : null; };
-async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!made[r.key]) throw new Error(msg('rooms-is-not-here-yet', { name: r.name })); return (await made[r.key](el, g, id)) || {}; }
+async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!el.isConnected) return {}; /* (closed while its files came: it is not made, and takes nothing) */ if (!made[r.key]) throw new Error(msg('rooms-is-not-here-yet', { name: r.name })); return (await made[r.key](el, g, id)) || {}; }
 // the ways in from the drawer: a button in the tab a room belongs to
 const doors = {
   sound: [['model', () => msg('mfr-title')]],
   chords: [['harmony', () => msg('rooms-all-chords')], ['tuning', () => msg('rooms-tuning')], ['theory', () => msg('theory-title')]],
   ...(root.S88.hosting ? { mix: [['io', () => msg('rooms-io')]] } : {})
 };
-for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.enter ? [{ id: 'doors', name: msg('rooms-closer'), sections: [{ body: () => root.S88Plain.h('div', { class: 'doors' }, l.map(([key, words]) => root.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => g.enter('room:' + key) }, words()))) }] }] : []));
+for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.enter ? [{ id: 'doors', name: msg('rooms-closer'), sections: [{ fits: true, body: () => root.S88Plain.h('div', { class: 'doors' }, l.map(([key, words]) => root.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => g.enter('room:' + key) }, words()))) }] }] : []));
 // ---- where one is in a room, for its address. A room that has places of its own stands up and says so, once it is there. This
 // is the one way for all of them: those drawn in the page, and the studios, labs and racks, whose frame has this same object.
 //   S88Rooms.stand({ view(), go(view), shows() })
@@ -65,5 +65,9 @@ const at = {
   view: () => standing?.view ? quiet(standing.view) : '',
   shows: () => standing?.shows ? quiet(standing.shows) : '',
 };
-root.S88Rooms = { LIST, made, of, need, mount, ...at };
+/** the name at the top of a room's own bar, but not where it is the name that the shell has already written over it */
+let heading = '';
+const same = (/** @type {string} */ a, /** @type {string} */ b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const title = (/** @type {string} */ words) => same(words, heading) ? '' : root.S88Plain.h('h2', null, words);
+root.S88Rooms = { title, under: (/** @type {string} */ words) => { heading = words; }, LIST, made, of, need, mount, ...at };
 })(window);

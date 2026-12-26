@@ -3,7 +3,7 @@
 let genre = {
   name: "CONTRADANZA", group: "AFRO-CUBAN", year: 1803, place: "Havana", tempo: [88, 104],
   meter: "2/4",
-  feel: {swing: 54, loose: true},
+  feel: {swing: 52, loose: true},
   key: ["D", "G", "C"],
   harmony: {
     verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 5, 1, 5, 1, 4, 5, 1]],
@@ -30,7 +30,7 @@ let genre = {
   lead: {
     sound: "Violin, model", player: "VIOLIN", phrases: "pairs", level: 2, pan: 6, reverb: 24,
   },
-  bassline: {style: "habanera", rhythms: [[0, 3, 4, 6]], change: 0},
+  bassline: {style: "habanera", rhythms: [[0, 3, 4, 6]], change: 1},
   comping: {style: "tango", rhythms: [[0, 3, 4, 6]], change: 0, held: 45},
   melody: {
     style: "danza", notes: [4, 6],

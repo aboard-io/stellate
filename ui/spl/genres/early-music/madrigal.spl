@@ -13,9 +13,10 @@ let genre = {
     settle: true,
   },
   form: {
-    energy: "wave", even: true,
+    into: "steps", energy: "wave", even: true,
     sections: [{role: "verse", name: "All together", bars: 4, with: ["bass", "chords", "lead", "counter", "voice"], tempo: 84}, {role: "verse", name: "Chase", bars: 8, with: ["lead", "counter"], lead: ["lead", "counter"]}, {role: "verse", name: "Running", bars: 8, with: ["bass", "lead", "counter", "voice", "texture"], tempo: 112}, {role: "bridge", name: "Sigh", bars: 6, with: ["bass", "chords", "counter", "voice", "lead"], tempo: 62, scale: "harmonic minor", chords: [1, {chord: "b2", as: "major"}, {chord: 5, as: "major"}, 1, {chord: "#4", as: "dim"}, {chord: 5, as: "major"}]}, {role: "chorus", name: "Dance", bars: 16, with: ["bass", "chords", "lead", "counter", "voice"], meter: "3/4", tempo: 150}, {role: "bridge", name: "Low voices", bars: 4, with: ["bass", "voice", "chords"], lead: "voice"}, {role: "chorus", name: "Last line", bars: 8, tempo: [104, 76]}],
   },
+  played: {repeats: "exact", dynamics: "wide", room: "none"},
   dials: {
     runs: 12, imitation: 40, slows: 20, swells: 25, echoes: 10, contrast: 35, touch: 66,
   },

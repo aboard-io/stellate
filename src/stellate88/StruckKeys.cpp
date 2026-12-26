@@ -4,6 +4,7 @@
 #include "StruckKeys.h"
 #include "Maths.h"
 #include "Model.h"
+#include "Touch.h"
 #include <algorithm>
 #include <cmath>
 
@@ -27,7 +28,7 @@ struct Voice {
     float out[MAXM];          // its share of the sound
     float w[MAXM];            // its pulsation, 1/s (0: a mode that is not there)
     float loss[MAXM];         // its fall, 1/s
-    int model, shape, n, count;
+    int model, shape, n, count, bends; // (bends: the modes a pan's bending goes round)
     double sr, hz0;
     float y, vy, K, p, mu, dt; // the hammer: place, speed, its spring
     int touching, since;
@@ -35,6 +36,7 @@ struct Voice {
     struct Noise { float env, fall, amp, b, a1, a2, y1, y2, x1, x2; } knock[2]; // the knock and the thump
     float tr, ti, tcr, tci, tIn, tOut, dry; // the tube on the lowest mode
     float fan, fanStep, fanDepth;
+    float mouth, mouthBy; int mouthFor; // how far something else has opened the tube, its way there and for how many samples
     float off, width, reach, flux0;         // the pickup
     float hB0, hB1, hA1, hX, hY;            // its coupling capacitor
     float lB0, lB1, lA1, lA2, l1, l2, l3, l4; // its coil
@@ -147,9 +149,15 @@ void start(Mem m, const Ctl& c, int model) {
     v.y = 0;
     v.light = std::max(0.f, L(LIGHT));
     v.n = 0;
+    // the touch (Touch.h): each partial a little its own at every blow, more so if the thing still moved when it was struck
+    touch::Dice dice(c.dice);
+    const auto touched = [&](int i) { return c.loose <= 0 ? 1. : touch::partial(double(c.loose) * (i ? 1 : .35), double(c.wet), dice); };
     // the modes
+    double alone = 1; // (how much of the lowest mode is in its first place, where a tube and a pan's bending take it)
     if (v.shape != STRING) {
         const int modes = std::clamp(int(s.modes), 1, NMODE);
+        struct { double hz, t, gain, reach; } twins[NMODE];
+        int nTwin = 0;
         for (int i = 0; i < modes; ++i) {
             double r = at(s.ratio[i], a), t = atLog(s.t60[i], a), g = at(s.gain[i], a);
             if (g < -90) continue;
@@ -159,8 +167,25 @@ void start(Mem m, const Ctl& c, int model) {
             // (moved along the bar, a mode's reach follows its shape; every blow lands a little elsewhere)
             const double shape = i ? 1 + 0.75 * place * (i % 2 ? -1 : 1) / (1 + 0.15 * i) : 1 - 0.25 * place * place;
             const double jit = 1 + 0.045 * std::min(3, i) * v.rng.bi();
-            add(v, f0 * r, t, db(g), std::max(0.05, shape) * jit);
+            const double reach = std::max(0.05, shape) * jit * touched(i);
+            if (c.pairs > 0) { // (nothing real is quite round or quite straight: each shape is two, a hair apart, and they beat)
+                // (the blow is shared between them, so the bar gives under it as one would)
+                const double twin = double(c.pairs) * std::max(.2, 1 + .5 * scatter(model, nk, 500 + i)), one = std::sqrt(1 - twin), other = std::sqrt(twin);
+                const double apart = std::min(.0016 * f0 * r, .25 + .5 * std::fabs(double(scatter(model, nk, 520 + i))) + .22 * i);
+                // (they begin together and part: over the first quarter second, which is what is heard as how loud a note is, the two have
+                // the energy of the one)
+                const double dies = 13.8155 / std::max(.01, t), w = 2 * PI * apart, end = s88m::exp(-.25 * dies);
+                const double both = dies * (dies - end * (dies * s88m::cos(.25 * w) - w * s88m::sin(.25 * w))) / ((dies * dies + w * w) * (1 - end)); // (the mean of the cosine between them)
+                const double whole = db(g) / std::sqrt(1 - 2 * twin * (1 - twin) * (1 - both));
+                if (!i) alone = 1 - twin;
+                add(v, f0 * r, t, whole * one, reach * one);
+                twins[nTwin++] = { f0 * r + apart * (scatter(model, nk, 540 + i) > 0 ? 1 : -1), t * .88, whole * other, reach * other };
+                continue;
+            }
+            add(v, f0 * r, t, db(g), reach);
         }
+        v.bends = std::min(v.n, 7); // (not the twins: a mode's own twin bent by it would run away)
+        for (int i = 0; i < nTwin; ++i) add(v, twins[i].hz, twins[i].t, twins[i].gain, twins[i].reach); // (after the rest, which the tube and a pan's bending know by their places)
     } else {
         const double B = std::max(0.f, L(STIFF)) * s88m::pow(4., double(zed));
         const double x0 = std::clamp(double(L(PLACE)) * s88m::pow(1.8, double(place)), 0.02, 0.5);
@@ -183,7 +208,7 @@ void start(Mem m, const Ctl& c, int model) {
                 const double f = base * k * std::sqrt(1 + B * k * k);
                 if (f > std::min(0.45 * c.sr, 17000.)) break;
                 const double kh = f / 1000, sig = (L0 + L1 * kh + L2 * kh * kh);
-                const double comb = s88m::sin(k * PI * x0), wx = k * PI * wide / 2;
+                const double comb = s88m::sin(k * PI * x0) * touched(k - 1), wx = k * PI * wide / 2;
                 const double blunt = wx > 1e-4 ? s88m::sin(wx) / wx : 1;
                 double g = db(boardDb(s, f) + vary * scatter(model, nk + 200 * choir, k)) * share;
                 if (ear > 0) g *= s88m::sin(k * PI * ear);
@@ -207,11 +232,12 @@ void start(Mem m, const Ctl& c, int model) {
         v.hi[i] = float(r * s88m::sin(v.w[i] * h));
     }
     // the tube under the lowest mode
-    v.tOut = v.shape == BAR ? L(TUBEG) * (zed > 0 ? 1 + 1.2f * zed : 1 + zed) : 0;
+    v.tOut = v.shape == BAR ? L(TUBEG) * (zed > 0 ? 1 + 1.2f * zed : 1 + zed) / float(alone) : 0;
     v.tIn = float(2 * PI * f0 * L(TUBER));
     v.dry = 6.9078f / std::max(0.02f, L(TUBET));
     v.fanDepth = std::clamp(float(o.cons) / 100, 0.f, 1.f);
     v.fan = 0.25f;
+    v.mouth = c.mouth; v.mouthBy = 0; v.mouthFor = 0;
     v.damp = 0;
     v.dampGoal = 6.9078f / std::max(0.01f, L(DAMPT));
     turn(v, 1);
@@ -252,7 +278,7 @@ void start(Mem m, const Ctl& c, int model) {
     v.touching = 1;
     v.off0 = L(OFFDB) > -80 ? float(db(L(OFFDB))) * noise : 0;
     v.quiet = 1; // (until the first block has looked)
-    v.feed = v.shape == BAR ? L(FEED) * 1e-5f * float(48000 / c.sr) : 0; // (as much a second at any rate)
+    v.feed = v.shape == BAR ? L(FEED) * 1e-5f * float(48000 / c.sr / alone) : 0; // (as much a second at any rate)
     v.freed = 0;
     if (L(PLUCK) > 0.5f) { // drawn aside and let go: every mode starts at its place, blunted by the time the edge takes to leave
         const double away = tau * s88m::pow(speed, -0.35); // (a quicker hand, a sharper edge)
@@ -283,6 +309,7 @@ void block(Mem m, const Ctl& c) {
     const float bend = float(c.hz / v.hz0);
     if (again || std::abs(bend - 1 - v.bent) > 1e-6f) { v.bent = bend - 1; turn(v, bend); }
     v.held = c.held;
+    if (c.mouth != v.mouth) { v.mouthFor = std::max(1, c.n); v.mouthBy = (c.mouth - v.mouth) / float(v.mouthFor); }
     if (v.shape == BAR && v.fanDepth > 0) v.fanStep = float((0.8 + 7.2 * v.fanDepth * v.fanDepth) / v.sr);
     if ((v.shape == TINE || v.shape == REED) && v.fanDepth > 0) v.fanStep = float((v.shape == TINE ? 4.2 : 5.6) / v.sr);
     float e = 0;
@@ -301,6 +328,9 @@ inline void blow(Voice& v) {
         u *= v.light;
         F = v.K * (v.firm * d * v.K + float(s88m::pow(double(d) * v.K, double(v.p))));
         F *= std::max(0.f, 1 + v.mu * (v.vy - u));
+        // (a stick on its way off a pan is let go: in the lowest notes, where it is longest there, the skirt's own swing came back at it
+        // with ten times the blow, and the note was twenty decibels too loud)
+        if (v.feed != 0 && v.vy < 0) F = std::min(F, v.force);
         v.since = 0;
     } else if (++v.since > int(0.0006 / v.dt) || v.vy < 0) v.touching = 0;
     const float J = F * v.dt;
@@ -330,7 +360,7 @@ float tick(Mem m, float pm) {
             }
     }
     if (v.feed != 0) { // (quadratic: sums and doubles of what is there, and four times as much for twice the blow)
-        const int n = std::min(v.n, 7);
+        const int n = v.bends;
         float bend = v.zi[0]; // (each mode by the bending of those under it, never by its own: what comes back would run away)
         for (int i = 1; i < n; ++i) {
             const float under = std::clamp(bend, -8.f, 8.f);
@@ -352,6 +382,8 @@ float tick(Mem m, float pm) {
         v.ti = r * v.tci + v.ti * v.tcr;
         float g = v.tOut;
         if (v.fanStep > 0) { v.fan += v.fanStep; if (v.fan >= 1) v.fan -= 1; const float z = 4 * std::abs(v.fan - 0.5f) - 1; g *= 0.55f + 0.45f * z * (1.5f - 0.5f * z * z); }
+        if (v.mouthFor > 0) { --v.mouthFor; v.mouth += v.mouthBy; }
+        if (v.mouth != 1) g *= v.mouth;
         y += g * v.tr;
     }
     if (v.shape == STRING) y += x;

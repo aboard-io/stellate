@@ -112,6 +112,7 @@ set("dcaenvelope.r", "v", 300)
 patch(jack(mix, 0), vca.input)
 patch(dca.out, vca.cv)
 patch(vca.out, r.out)
+design.whole id="cz101"
 play(r, 2000)
 patch.value key="gain" value=0.00
 pattern.len value=16

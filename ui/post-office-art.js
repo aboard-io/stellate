@@ -10,7 +10,7 @@
 //   counts: what is written over the eight holes, quiet: sixteenths since a note came in (his bus is there at 16) }
 (function (root) {
 'use strict';
-const Ink = root.S88GoodnightInk, { clamp, mix, hash, smooth, blend, spline, tube, TAU } = Ink;
+const Ink = root.S88PrintInk, { clamp, mix, hash, smooth, blend, spline, tube, TAU } = Ink;
 const C = {
   wall: '#8fb0ab', wallDark: '#7a9d99', manila: '#e2bd80', kraft: '#c9985a', deep: '#5a3a26', deeper: '#472c1c',
   red: '#cf3a27', redDark: '#a92b1d', navy: '#1e2d48', blue: '#3c5f8c', cream: '#f8edd3', paper: '#fffaf0',

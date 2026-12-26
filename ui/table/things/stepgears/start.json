@@ -1,0 +1,19 @@
+{
+  "id": "clockwork", "name": "Clockwork", "from": "KEYS", "machine": true,
+  "things": [
+    {"slot":0,"kind":"mainspring","x":0,"y":0,"turn":0,"set":{"CLOCK":0,"BEAT":18,"TICK":16}},
+    {"slot":1,"kind":"pegwheel","x":-14.9,"y":0,"turn":180,"set":{"COUNT":44.8,"WORN":12,"STRIKES":0,"LEVEL":70},"pins":[[0,95],[6,58],[8,84],[11,50]]},
+    {"slot":2,"kind":"pegwheel","x":14.9,"y":0,"turn":0,"set":{"COUNT":44.8,"WORN":12,"STRIKES":8.3,"RING":44,"LEVEL":56},"pins":[[4,82],[12,88],[15,24]]},
+    {"slot":3,"kind":"pegwheel","x":-14.9,"y":-18.3,"turn":180,"set":{"COUNT":44.8,"WORN":12,"STRIKES":25,"LEVEL":74},"pins":[[0,66],[2,40],[4,70],[6,44],[8,64],[10,38],[12,72],[13,24],[14,48]]},
+    {"slot":4,"kind":"pegwheel","x":14.9,"y":-18.3,"turn":0,"set":{"COUNT":44.8,"WORN":34,"STRIKES":58.3,"LEVEL":74},"pins":[[3,56],[10,76],[14,34]]},
+    {"slot":5,"kind":"cog","x":0,"y":10.3,"turn":0,"set":{"COUNT":11.1}},
+    {"slot":6,"kind":"stepgears","x":0,"y":27.3,"turn":270,"set":{}},
+    {"slot":7,"kind":"singwheel","x":16.4,"y":26,"turn":20,"set":{"COUNT":8.3,"LEATHER":57.9,"PRESS":38,"SINGS":100,"DEGREE":0,"OCTAVE":50,"APART":12.5,"RING":85,"LEVEL":44}},
+    {"slot":8,"kind":"singwheel","x":0,"y":46.6,"turn":90,"set":{"COUNT":16.7,"LEATHER":60,"PRESS":42,"SINGS":66.7,"DEGREE":0,"OCTAVE":25,"APART":7.5,"RING":50,"LEVEL":58}},
+    {"slot":9,"kind":"singwheel","x":-15.3,"y":25.6,"turn":160,"set":{"COUNT":0,"LEATHER":63.2,"PRESS":40,"SINGS":0,"DEGREE":66.7,"OCTAVE":75,"APART":15,"RING":75,"LEVEL":56}},
+    {"slot":10,"kind":"comb","x":0,"y":-28.8,"turn":270,"set":{"COUNT":20,"DEGREE":0,"OCTAVE":50,"TEETH":50,"RING":55,"HARD":32,"BOX":65,"LEVEL":74},"pins":[[2,45],[3,25],[6,75],[10,55],[11,45],[14,25]]},
+    {"slot":11,"kind":"tongues","x":52,"y":20,"turn":0,"set":{"TUNED":50,"OCTAVE":33.3,"RING":45,"HARD":30,"ARMS":0,"LEVEL":84}},
+    {"slot":12,"kind":"springdrum","x":-57,"y":38,"turn":180,"set":{"PULL":30,"GRIP":18,"FEELS":45,"LEVEL":78}}
+  ],
+  "strings": [[2,0,11,0,100,1],[8,0,12,0,100,1]], "mics": [[-34,-62,56],[34,-62,56]], "bars": 16, "level": 78
+}

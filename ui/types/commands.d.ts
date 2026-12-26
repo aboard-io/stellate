@@ -37,7 +37,7 @@ interface CommandSpec {
     path(ctx: CommandCtx, args: CommandArgs): Path;
     min?: Lazy<number>; max?: Lazy<number>; def?: Lazy<any>; step?: number; opts?: Lazy<any[]>;
     fmt?: (v: any) => string; map?(v: any, ctx: CommandCtx, args: CommandArgs): any;
-    also?(ctx: CommandCtx, args: CommandArgs, v: any): Op[] | null | undefined;
+    also?(ctx: CommandCtx, args: CommandArgs, v: any): Op[] | false | null | undefined;
     /** ops that go first (a place the value goes made where it is missing) */
     prep?(ctx: CommandCtx, args: CommandArgs): Op[] | null | undefined;
     show?(v: any): any; unshow?(v: any): any; choices?(ctx: CommandCtx, args: CommandArgs): any[] | undefined; fmtOf?(ctx: CommandCtx, args: CommandArgs): ((v: any) => string) | null | undefined;
@@ -70,7 +70,9 @@ interface FrontPlace { track?: number; pattern?: number | null; pad?: number; op
 /** how a command is run (C.exec) */
 interface ExecOpts { confirmed?: boolean; merge?: string | null; at?: FrontPlace | null; label?: string; history?: boolean;
   /** the song playing itself (a lane of automation), not something done: no undo step, and not in C.ran */
-  played?: boolean; expect?: (ops: Op[]) => boolean }
+  played?: boolean; expect?: (ops: Op[]) => boolean;
+  /** it is only tried: heard, but no step, not saved and told to nobody, until S88Doc.tried takes it off */
+  trial?: boolean }
 /** a need (C.need): a condition a command can name in its requires */
 interface NeedSpec { name: string; test(ctx: CommandCtx, args: CommandArgs): any; says: string }
 /** a command's range for a control (C.range) */

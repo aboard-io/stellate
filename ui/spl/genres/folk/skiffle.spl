@@ -3,7 +3,7 @@
 let genre = {
   name: "SKIFFLE", group: "FOLK", tags: ["WASHBOARD", "TEA CHEST BASS", "LONNIE DONEGAN"],
   year: 1956, place: "London", tempo: [168, 188],
-  feel: {swing: 56},
+  feel: {swing: 60, on: 8},
   key: ["G", "A", "E"], tune_scale: "penta major",
   harmony: {
     verse: [1, 1, 1, 1, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1, 4, 4, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "bridge", name: "The story", bars: 8, with: ["chords", "lead"], tempo: 56}, {role: "chorus", name: "Chorus", bars: 16, with: ["drums", "bass", "chords", "lead"], tempo: 84}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead"], tempo: 90}, {role: "chorus", name: "Chorus", bars: 16, with: ["drums", "bass", "chords", "lead", "voice"], tempo: 94}, {role: "bridge", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "counter"], tempo: 98}, {role: "chorus", name: "Runaway", bars: 16, tempo: [102, 118]}],
+    sections: [{role: "bridge", name: "The story", bars: 8, with: ["chords", "lead"], tempo: [52, 70]}, {role: "chorus", name: "Chorus", into: "leads in", bars: 16, with: ["drums", "bass", "chords", "lead"], tempo: 84}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead"], tempo: 90}, {role: "chorus", name: "Chorus", into: "leads in", bars: 16, with: ["drums", "bass", "chords", "lead", "voice"], tempo: 94}, {role: "bridge", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "counter"], tempo: 98}, {role: "chorus", name: "Runaway", bars: 16, tempo: [102, 118]}],
     key_change: -1,
   },
   dials: {slides: 10, bends: 6, hurries: 30, accents: 25, touch: 46},

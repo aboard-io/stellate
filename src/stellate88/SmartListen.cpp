@@ -263,10 +263,17 @@ void applyOps(Json& doc, const Json& ops) {
 }
 
 Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
-    // First, briefly and with the tracks' COMPRESSORs off: what each compressor will hear, and the balance to within a
-    // decibel or two. (With them on, a second run would hear the first's compressing and set them again)
+    if (opts["set"].num(1) == 0) { // (hear it only, and change nothing)
+        const Heard h = listen(st, doc, opts["most"].num(72), opts["enough"].num(24));
+        Json res = Json::object(), rep = Json::object();
+        rep.set("heard", h.json()); res.set("ops", Json::array()); res.set("report", rep);
+        return res;
+    }
+    // First, briefly and with the tracks' COMPRESSORs off if they are to be set: what each compressor will hear, and the
+    // balance to within a decibel or two. (With them on, a second run would hear the first's compressing and set them again)
     Json song = doc, bare = doc;
-    if (Json* ts = bare.find("tracks")) for (size_t t = 0; t < ts->size(); ++t)
+    const bool sets = !(opts["inserts"].isNumber() && opts["inserts"].num() == 0);
+    if (Json* ts = sets ? bare.find("tracks") : nullptr) for (size_t t = 0; t < ts->size(); ++t)
         if (Json* in = ts->at(t).find("inserts")) for (size_t q = 0; q < in->size(); ++q) if (in->at(q)["type"].str("") == "COMPRESSOR") in->at(q).set("on", 0);
     const bool clear = !(opts["clear"].isNumber() && opts["clear"].num() == 0) && !(opts["eq"].isNumber() && opts["eq"].num() == 0);
     Sight sight;
@@ -310,14 +317,28 @@ Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
         r.set("ops", all);
     }
     // then for longer, with everything in: the faders exactly, and the trim. That is all
-    const Heard second = listen(st, song, opts["most"].num(72), opts["enough"].num(24));
+    // (and who sings words is heard band by band again, among the others as they are now)
+    const Words say = Words::of(*songOf(song));
+    const int her = say.her;
+    const Heard second = listen(st, song, opts["most"].num(72), opts["enough"].num(24), her >= 0 ? &sight : nullptr);
     Json h2 = second.json();
     { // (into a compressor and a limiter a decibel in is less than one out: two listens are two points on that curve)
         const double g0 = doc["mix"]["gain"].num(0), g1 = song["mix"]["gain"].num(0), in = (second.dry + g1) - (first.dry + g0), out = second.master - first.master;
         h2.set("slope", std::fabs(in) > 1.5 ? std::clamp(out / in, 0.4, 1.0) : 1.0);
     }
     Json o2 = opts; o2.set("heard", h2); o2.set("eq", 0); o2.set("inserts", 0); o2.set("raise", raise);
-    const Json r2 = mixOf(song, o2);
+    Json r2 = mixOf(song, o2);
+    double told = 0, tells = 0, up = 0;
+    if (her >= 0) {
+        std::vector<double> moved;
+        for (const Json& x : r2["report"]["tracks"].items()) moved.push_back(x["moved"].num(0));
+        const Json& hers = r2["report"]["tracks"][size_t(her)]; // (from her place, whether or not she was near enough to it to be left)
+        if (hers["target"].isNumber() && hers["loudness"].isNumber()) moved[size_t(her)] = hers["target"].num() - hers["loudness"].num();
+        told = say.clear(sight, {}); up = say.move(sight, moved); tells = say.clear(sight, moved, up);
+        Json w = Json::object();
+        w.set("t", her); w.set("db", up); o2.set("words", w);
+        r2 = mixOf(song, o2);
+    }
     // one list: a path set twice keeps its last value; the report's before from the first, its after from the second
     Json ops = Json::array();
     for (const Json& a : r["ops"].items()) {
@@ -345,8 +366,15 @@ Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
     Json m = r2["report"]["master"];
     m.set("before", rep["master"]["before"]); m.set("gainBefore", rep["master"]["gainBefore"]);
     rep.set("master", m);
+    if (her >= 0) {
+        Json w = Json::object();
+        w.set("t", her); w.set("byRole", std::round(told * 1000) / 1000); w.set("after", std::round(tells * 1000) / 1000); w.set("up", std::round(up * 10) / 10);
+        rep.set("words", w);
+    }
     Json h = Json::object();
     h.set("seconds", first.seconds + second.seconds);
+    // (LUFS at the output, of the song as it came: without its compressors, if they were to be set)
+    h.set("before", std::round(first.master * 10) / 10);
     rep.set("heard", h);
     Json res = Json::object();
     res.set("ops", ops); res.set("report", rep);

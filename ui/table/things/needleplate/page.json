@@ -1,0 +1,34 @@
+{
+  "id": "table/needleplate",
+  "sentence": "A needle on two turning arms, which draws a figure and carries the sound along it.",
+  "chain": {
+    "makes": "Nothing: it moves what is led in",
+    "shapes": "Where the needle is: to the left or right, and nearer or farther",
+    "stands": "On a wheel that the others turn"
+  },
+  "play": {
+    "how": "Lead something long through it. Drag it sideways to make the second arm longer, and watch the figure change while you listen.",
+    "range": [36, 84],
+    "riff": [[0, 48, 16]]
+  },
+  "question": "Can you hear how many petals it has?",
+  "defines": [
+    { "what": "The sound is where the needle is", "listen": "It goes from side to side as the needle does.",
+      "remove": { "set": "WIDE", "to": 0 }, "then": "It stays in the middle.",
+      "measure": { "of": "how unlike left and right are", "goes": "down" } },
+    { "what": "Away from you it is dull", "listen": "The high part comes and goes with each petal.",
+      "remove": { "set": "DEEP", "to": 0 }, "then": "It is as bright everywhere.",
+      "measure": { "of": "how much the brightness goes up and down", "goes": "down" } },
+    { "what": "Two arms, one on the other", "listen": "It wanders in and out between the sides.",
+      "remove": { "set": "SECOND", "to": 0 }, "then": "It goes round and round, once for each turn of the wheel.",
+      "measure": { "of": "how often it changes sides in a turn", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Two rooms", "why": "The second arm is as long as it can be, and goes backwards seven times." }
+  ],
+  "relatives": [
+    { "id": "table/singwheel", "why": "What it is made to carry." }
+  ],
+  "history": "Swinging pens drew such figures in Victorian parlours, on a machine called a harmonograph.",
+  "care": "Smoke settles on the old lines again."
+}

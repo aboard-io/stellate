@@ -55,7 +55,7 @@ Table: The menu More of the Script room
 
 To open a script and run it:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Scripts**.
 3. Click a group, such as **Mangles**.
 4. Click a script in the list.

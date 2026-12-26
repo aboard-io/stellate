@@ -35,7 +35,7 @@ const state = p => p.evaluate(() => JSON.stringify([window.S88.song, window.S88D
 /** and when the page has written where it is, after the test itself has scrolled it */
 const settled = async p => { await p.waitForTimeout(600); return state(p); };
 /** the editor, the room or the map that is in front */
-const where = p => p.evaluate(() => window.S88Surface.mapped ? 'map' : window.S88App.nav.where().at);
+const where = p => p.evaluate(() => { const q = window.S88App.nav.where(); return /map$/.test(q.view) ? 'map' : q.at; });
 /** the same as it was; if not, only the first place where it differs */
 const same = (now, was, label) => {
   let i = 0;
@@ -60,7 +60,7 @@ const SCREENS = [
   { name: 'Bass, Sound', at: '#t1.sound', on: '[role=slider][data-k*=level]', is: /^Bass, .*Level knob$/ },
   { name: 'Keys, Notes', at: '#t2.p3', on: '[data-k=roll]', is: /^Keys, (Note )?[A-G]/, drawn: true },
   { name: 'Mix', at: '#mix', on: '[data-card=t1] [aria-label*=Mute]', is: /Mute Bass/ },
-  { name: 'Map of the library', at: '#map', on: '#library-map canvas', is: /^Map of the library, /, drawn: true },
+  { name: 'Library', at: '#map/at/lib', on: '.za-map canvas', is: /^(Map|Library), \w+/, drawn: true },
   { name: 'Orrery Kestrel', at: '#rack:orrery-kestrel/in', on: '[role=slider][aria-label*=CUTOFF]', is: /CUTOFF knob$/ },
   { name: 'A first song', at: '#manual.first-song/in', on: '.room h1', is: /A first song/ },
 ];
@@ -140,6 +140,9 @@ await p.waitForTimeout(400);
     const q = route.request(), r = await fetch(site + 'feedback', { method: q.method(), headers: { 'Content-Type': 'application/json', Origin: site.slice(0, -1) }, body: q.postData() || undefined });
     await route.fulfill({ status: r.status, contentType: r.headers.get('content-type'), body: await r.text() });
   });
+  // (a server with a keeper says so with the page)
+  await p.context().route(u => u.pathname === '/', async route => route.request().method() === 'HEAD'
+    ? route.fulfill({ status: 200, headers: { 'x-stellate-feedback': 'kept' }, body: '' }) : route.fallback());
   await p.evaluate(() => window.S88Feedback.load());
   assert.equal(kept.notes().filter(n => n.text === 'only here' && n.song.file).length, 1);
   assert.equal(await p.evaluate(() => localStorage.getItem('s88.feedback.waiting')), '[]');

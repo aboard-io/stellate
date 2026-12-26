@@ -74,7 +74,7 @@ The Studio is where a song is put together. It shows time from left to right and
 
 Use it for every song that you want to finish. The other products lead here.
 
-The Studio is what you see when STELLATE opens: the song, with the editor of what you choose under it. To come back to it from another place, click **Song** in the list of places.
+The Studio is what you see when STELLATE opens: the song, with the editor of what you choose under it. To come back to it from another place, click the cross of that place, or **Song** in the bar.
 
 It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **Export** in the menu of the song makes files for other programs.
 
@@ -89,7 +89,7 @@ Use it when a preset is close to what you want, or when you want an instrument t
 To open the Modeler on a track:
 
 1. Click the name of a track.
-2. Click the tab **Sound**.
+2. Click the tab **Devices**.
    The boxes of the sound appear.
 3. Click **Shape it**.
    The NEURON room opens with this sound. It shows the voices and what moves them.
@@ -107,7 +107,7 @@ Use it when you want to choose the parts of a sound and their order, or to let s
 
 To open the Rack:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Racks**.
    The racks appear in groups.
 3. Click a group, such as **Cabinets**.
@@ -128,11 +128,11 @@ Use it for a lead line with words, a choir, or a speaker. You make a track that 
 To open the Voice:
 
 1. Click the name of the track that is to sing.
-2. Click the three dots on its head, and choose **Change the sound…**.
+2. Click the three dots on its head, and choose **Replace instrument…**.
    The Library opens at the sounds.
 3. Click **Voice**, and choose a singer.
 4. Click **Use on**.
-   The notes of the track are now sung. The tab **Sound** has a box for the words.
+   The notes of the track are now sung. The tab **Devices** has a box for the words.
 
 It gives the others a singer on a track, which the Studio mixes as any other. The Composer can write the tune that it sings. In a script, the `voice` and `word` commands set the singer and the words.
 
@@ -164,7 +164,7 @@ Use it to begin without a plan, or for ten minutes with no song in mind. You mak
 
 To open an instrument from Play:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Studios**.
    The groups appear, from **Things to play with** to **Mixing and parts**.
 3. Click a group.

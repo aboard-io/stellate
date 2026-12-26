@@ -2,7 +2,7 @@
 # runs, the small guitar chops, and the tambourine keeps everybody honest.
 let genre = {
   name: "CHORO", from: "MAXIXE", year: 1917, tempo: [80, 94],
-  feel: {swing: 54, loose: true},
+  feel: {swing: 52, loose: true},
   key: ["C", "F", "G"],
   harmony: {
     voicing: "sevenths",

@@ -1,6 +1,6 @@
 {
- "about": "The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs. Its GM program list comes from the single GM table (`gm-table`), which routes switched programs to our own physical models and ordinary synth patches.",
- "intro": "The usual call is `neural9_instrument`, with a core and a program for sound A and the same for sound B. The MORPH knob goes from A to B. `universal_gm_instrument` is the short way to one General MIDI sound on the network, and `universal_gm_entry` reads the single GM table entry for a program.\n\nEvery instrument from this library has the same seven knobs: MORPH, MATTER, DRIVE, UNISON, STRIKE, BRIGHT and SPACE. What MATTER and DRIVE change depends on the core. In a preset they are numbers from 0 to 127.\n\nThe other functions return the lists behind the menus of the instrument.",
+ "about": "The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs. The General MIDI table (`gm-table`) says which programs are physical models or ordinary synth patches.",
+ "intro": "The usual call is `neural9_instrument`, with a core and a program for sound A and the same for sound B. The MORPH knob goes from A to B. For one General MIDI sound on the network, use `universal_gm_instrument`. To read the table, use `universal_gm_entry`. It returns what the General MIDI table has for a program.\n\nEvery instrument from this library has the same seven knobs: MORPH, MATTER, DRIVE, UNISON, STRIKE, BRIGHT and SPACE. What MATTER and DRIVE change depends on the core. In a preset they are numbers from 0 to 127.\n\nThe other functions return the lists behind the menus of the instrument.",
  "guide": [
   "models",
   "sound"
@@ -26,7 +26,7 @@
    ]
   },
   "universal_gm_entry": {
-   "about": "Returns the single GM table entry for a General MIDI program: whether it plays our physical model, an ordinary synth patch, or the Neural-DDSP network, with its measured loudness trim and reason.",
+   "about": "Returns what the General MIDI table has for a program. The entry says what plays it: a physical model, an ordinary synth patch or the neural network. It also has the change in level and the reason for the choice.",
    "params": {
     "prog": "(number) The program, 0 to 127. A number outside goes to the nearest end"
    },

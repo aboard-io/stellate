@@ -63,6 +63,9 @@ struct Decl {
     // that four of them together have it once, not four times; what turns its settings is their average; and the last note
     // stays until it is quiet
     bool spread = false;
+    // its envelopes hear the gate by themselves (a rack's program): a new gate in its GATE jack goes on with the voice as it is,
+    // where another unit is started again
+    bool regates = false;
     int findIn(const std::string& n) const { for (size_t i = 0; i < in.size(); ++i) if (n == in[i].name) return int(i); return -1; }
     int findOut(const std::string& n) const { for (size_t i = 0; i < out.size(); ++i) if (n == out[i].name) return int(i); return -1; }
     int findPort(const std::string& n) const { for (size_t i = 0; i < port.size(); ++i) if (n == port[i].name) return int(i); return -1; }
@@ -70,6 +73,13 @@ struct Decl {
 
 struct Line { double f0 = 0, Y = 0; };
 
+// what a unit may ask of the engine about the other tracks of its rack (UnitTrack.cpp): a track's sound in this block, of a pad
+// alone or (-1) of all of it, a side at a time; and to strike a pad of it, or let it go, AT samples into the block
+struct Neighbours {
+    virtual ~Neighbours() = default;
+    virtual const float* sound(int track, int pad, int side) const = 0;
+    virtual void strike(int track, int pad, int at, bool down) = 0;
+};
 // where the song is at a block's first sample. The beat runs on while the song is stopped (the engine's own clock)
 struct SongClock {
     double beat = 0, step = 120.0 / 60 / 48000; // quarter notes since the start, and in a sample
@@ -77,6 +87,7 @@ struct SongClock {
     bool running = false;
     double time = 0; // seconds the engine has run, playing or not: what a track's voices agree on
     const float* tune = nullptr; // fractional key pitches for a rack effect
+    Neighbours* near = nullptr; int at = 0; // the other tracks, and how far into the engine's block this one begins
 };
 struct NoteOn {
     double hz = 440;
@@ -86,6 +97,7 @@ struct NoteOn {
     bool slur = false; // the player goes on: what it was doing is not reset
     bool accent = false, slide = false; // the song's marks on it (slide: it slid here from the note before)
     int voice = 0;     // which of its track's voices plays it: a circuit that is always the same one
+    uint32_t circuit = 0; // how a rack's parts are off true in this note, as an operator's LIVE rack has it; 0 when nobody says
 };
 struct Block {
     const float* in = nullptr; // each input's value now, in its own unit

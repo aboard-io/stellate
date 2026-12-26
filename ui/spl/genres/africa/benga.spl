@@ -10,7 +10,7 @@ let genre = {
     verse: [[1, 1, 5, 5], [1, 1, 1, 5]], chorus: [[1, 1, 5, 5], [1, 4, 5, 1]],
   },
   form: {
-    sections: [{role: "intro", name: "Guitar", bars: 4}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter", "voice"]}, {role: "solo", name: "Guitar", bars: 8}, {role: "chorus", name: "Refrain", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter", "voice"]}, {role: "break", name: "Bass", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "chorus", name: "The climax", bars: 24, with: ["drums", "bass", "chords", "texture", "percussion"], tempo: [102, 106]}, {role: "outro", name: "Stop", bars: 4}],
+    sections: [{role: "intro", name: "Guitar", bars: 4}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter", "voice"]}, {role: "solo", name: "Guitar", bars: 8}, {role: "chorus", name: "Refrain", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter", "voice"]}, {role: "break", name: "Bass", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "chorus", name: "The climax", bars: 24, with: ["drums", "bass", "chords", "texture", "percussion"], tempo: [102, 106]}, {role: "outro", name: "Stop", tempo: 106, bars: 4}],
   },
   practice: none,
   dials: {

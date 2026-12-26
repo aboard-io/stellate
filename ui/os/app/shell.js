@@ -14,9 +14,9 @@ const X = window.S88Transport;
 const A = window.S88App, U = A.U;
 const ROW1 = 31, ROW2 = 58;
 const chart = () => A.chart();
-// a studio that plays itself (the orbits, the garden) is on screen: PLAY and the space bar are its own, and the song stays silent
-const own = () => { const a = /** @type {any} */ (A); return !!(a.studioPlays && a.studioPlays()); };
-const ownPlay = () => { /** @type {any} */ (A).studioPlay(); };
+// a studio that plays itself (the orbits, the garden) is on screen, or a lesson with music of its own (A.lent, ui/daw.js: lendBar): PLAY and the space bar are its own, and the song stays silent
+const own = () => { const a = /** @type {any} */ (A); return !!(a.lent || a.studioPlays && a.studioPlays()); };
+const ownPlay = () => { const a = /** @type {any} */ (A); if (a.lent) a.lent.play(); else a.studioPlay(); };
 const playingNow = () => chart().state !== 'STOPPED';
 const sceneName = (/** @type {number} */ i) => (M.song.scenes[i] || {}).name || 'the scene';
 // ======================================================================= the frame's commands
@@ -63,6 +63,14 @@ const adoptOps = (s, out, only) => {
     if (!old || old.mode === 3 || (only != null && i !== only) || !t || (old.follow || 'DEGREE') !== 'OFF' || !t.follow || t.follow === 'OFF') return;
     ops.push(O.set(['tracks', i, 'follow'], t.follow));
     (t.patterns || []).forEach((p, pi) => (p.notes || []).forEach((n, ni) => { const was = old.patterns[pi] && old.patterns[pi].notes[ni], nn = Array.isArray(n) ? n[1] : n && n.n; if (was && typeof nn === 'number' && nn !== was.n) ops.push(O.set(['tracks', i, 'patterns', pi, 'notes', ni, 'n'], nn)); }));
+    // (the music beside a pattern's notes, which the engine does not know: each key as that key was moved in the notes, or the nearest)
+    old.patterns.forEach((/** @type {any} */ p, pi) => {
+      const now = ((t.patterns || [])[pi] || {}).notes || [], by = p.notes.map((/** @type {Note} */ n, /** @type {number} */ ni) => { const x = /** @type {any} */ (now[ni]), nn = Array.isArray(x) ? x[1] : x && x.n; return [n.n, typeof nn === 'number' ? nn - n.n : 0]; });
+      if (by.some((/** @type {number[]} */ x) => x[1])) (p.srcs || []).forEach((/** @type {any} */ q, /** @type {number} */ j) => q.notes.forEach((/** @type {Note} */ n, /** @type {number} */ ni) => {
+        const near = by.reduce((/** @type {number[]} */ a, /** @type {number[]} */ b) => (Math.abs(b[0] - n.n) < Math.abs(a[0] - n.n) ? b : a));
+        if (near[1]) ops.push(O.set(['tracks', i, 'patterns', pi, 'srcs', j, 'notes', ni, 'n'], Math.max(0, Math.min(127, n.n + near[1]))));
+      }));
+    });
   });
   (out && out.progs || []).forEach((q, k) => { const pr = (s.progs || [])[k]; if (pr && q && q.home && !pr.home) ops.push(O.set(['progs', k, 'home'], q.home)); });
   return ops;
@@ -102,7 +110,7 @@ C.defs('global', [
       return st === 'STOPPED' ? 'Loop ' + n + ' from its start' : st === 'PLAYING' ? 'Loop ' + n + ', the scene playing, from the next bar'
         : st === 'RECORDING' ? 'Recording into ' + n + ' as it loops' : 'Looping ' + n + '. Launch another scene to loop it from the next bar'; },
     run: () => { if (own() && chart().state === 'STOPPED') return ownPlay(); A.transport('LOOP'); } },
-  { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
+  { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.lent?.playing()) return a.lent.play(); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
   { id: 'transport.rec', args: {}, label: 'RECORD', icon: 'rec', on: () => chart().armed || chart().state === 'RECORDING', gen: () => ({}),
     tip: () => chart().state === 'RECORDING' ? 'Stop recording' : 'Record into the looping scene', run: () => {
       if (U.slider.comparing) C.exec('band.sliderCompare', { on: false }); // (it is the open song that is recorded into)
@@ -166,7 +174,7 @@ C.defs('global', [
     gen: (c, r) => { const k = (L.presets.kits || []).filter(p => p.kit); return k.length ? { kind: 'kit', name: k[Math.floor(r() * k.length)].name } : null; },
     run: (c, a) => {
       const all = a.kind === 'kit' ? (L.presets.kits || []) : (L.presets.patches || []), p = window.S88Library.named(all, a.name); if (!p) return;
-      const name = (a.as || p.name).slice(0, 10); // (as: what the track is called)
+      const name = (a.as || p.name).slice(0, 24); // (as: what the track is called)
       if (a.kind === 'kit') A.addTrack({ name, mode: 3, kit: /** @type {Init[]} */ (p.kit).map((q, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) });
       else { const mono = /^(Bass|Woodwind)$/i.test(String(p.cat)) || /^Lead$/i.test(String(p.group || p.cat)); A.addTrack({ name, mode: mono ? 1 : 0, patch: L.patchFrom(p) }); }
     } },
@@ -339,6 +347,9 @@ M.onEngineOps = (ops, label) => {
   return ops.length > 0 && Doc.fromEngine(/** @type {Op[]} */ (ops), label);
 };
 M.onEngineSong = (song, label) => Doc.engineSong(song, label);
+M.standing = Doc.standing;
+M.follow = window.S88Ops.follow;
+M.whos = Doc.whos;
 M.onSongChanged = () => {};
 
 // ======================================================================= a change to the song, as the command that makes it

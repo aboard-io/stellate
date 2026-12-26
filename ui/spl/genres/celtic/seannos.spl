@@ -8,7 +8,7 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   form: {
-    even: true,
+    wait: 2, even: true,
     sections: [{role: "verse", name: "First verse", bars: 16, with: ["lead"]}, {role: "verse", name: "Second verse", bars: 16, with: ["lead"]}, {role: "verse", name: "Last verse", bars: 16, with: ["lead"], tempo: [98, 82]}],
     key_change: -1,
   },

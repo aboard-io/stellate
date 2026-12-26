@@ -12,7 +12,7 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
   const page = await browser.newPage({ viewport: { width, height } });
   page.on('pageerror', e => errors.push(`${width}: ${e.message}`));
   await page.goto(home('#mix'));
-  await page.waitForFunction(() => window.S88Surface?.whole && document.querySelector('.draw .body')?.children.length);
+  await page.waitForFunction(() => window.S88Surface?.whole && document.querySelector('.draw .mxall')?.children.length);
   await page.waitForTimeout(500);
   const nameOf = '(e => (e.getAttribute("aria-label") || e.textContent).trim())';
   const names = await page.evaluate(`[...new Set([...document.querySelectorAll('.draw button')].map(${nameOf}))]`);
@@ -25,7 +25,7 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
     await page.waitForTimeout(60);
     const now = await page.evaluate(() => {
       const front = [...document.querySelectorAll('#daw .za-f:not(.rest)')].filter(f => f.querySelector('.draw')), pane = front.at(-1)?.querySelector('.draw');
-      const out = { hash: location.hash, open: S88Surface.app.state.front, title: front.at(-1)?.getAttribute('aria-label') || front.at(-1)?.querySelector('h2')?.textContent || '', words: pane?.innerText.trim().length || 0 };
+      const out = { hash: location.hash, open: S88Surface.app.state.open.map(o => o.id).filter(id => id !== 'library').at(-1), title: front.at(-1)?.getAttribute('aria-label') || front.at(-1)?.querySelector('h2')?.textContent || '', words: pane?.innerText.trim().length || 0 };
       while (S88Doc.history.length > window.was) S88C.exec('edit.undo');
       document.querySelector('.ff [data-k=done]')?.click();
       return out;
@@ -33,15 +33,17 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
     // (it says that it goes to a room, and the room has its own tests)
     if (now.open === 'room:reference') { await page.evaluate(() => S88Surface.page.leave()); continue; }
     assert(now.title && now.words > 20, `${width}, ${name}: an empty place: ${JSON.stringify(now)}`);
-    assert(/^(mix|t\d+\.(sound|effects|notes))$/.test(now.open), `${width}, ${name}: goes to ${JSON.stringify(now)}`);
+    assert(/^(mix|master|(bus|group)\d+|t\d+\.(sound|effects|notes))$/.test(now.open), `${width}, ${name}: goes to ${JSON.stringify(now)}`);
   }
   await page.evaluate(() => S88Plain.closeMenu());
   for (const id of ['master', 'master.glue', 'master.tape', 'master.limit', 'master.bus', 'master.gain', 'master.tone', 'master.out', 'bus0', 't0.filter', 't2.source', 't2.play', 't1.strip', 't1.tone', 't1.fx0', 't1.add']) {
     await page.evaluate(i => S88Surface.visit(i), id);
     await page.waitForTimeout(400);
     const at = await page.evaluate(i => {
-      const { card } = S88SurfacePlaces.address(i), pane = [...document.querySelectorAll('.draw')].findLast(e => e.checkVisibility()), e = card && pane?.querySelector(`[data-card="${card}"]`), r = e?.getBoundingClientRect();
-      return { card, words: pane?.innerText.trim().length || 0, seen: !e || r.left < innerWidth && r.right > 0 && r.top < innerHeight && r.bottom > 0 };
+      const { card, control, place } = S88SurfacePlaces.address(i), pane = [...document.querySelectorAll('.draw')].findLast(e => e.checkVisibility());
+      // (a shared channel is its devices: the control that is asked for, and all of them when none is)
+      const e = place && pane?.querySelector('.dv') ? control && (pane.querySelector(`[data-k="${control}"]`) || document.createElement('i')) : card && pane?.querySelector(`[data-card="${card}"]`), r = e && e.getBoundingClientRect();
+      return { card, control, words: pane?.innerText.trim().length || 0, seen: !e || r.width > 0 && r.left < innerWidth && r.right > 0 && r.top < innerHeight && r.bottom > 0 };
     }, id);
     assert(at.words > 20 && at.seen, `${width}, #${id}: ${JSON.stringify(at)}`);
   }

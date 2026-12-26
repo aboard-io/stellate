@@ -59,9 +59,10 @@ function songFor(g, style, draft, order, mute) {
 root.S88First = function (el,g,reading) {
   const {h} = root.S88Plain, storage = 's88.first.v1', player = root.S88Audition.player();
   let store = {}, pulse, turn = 0, playing = '', closed = false, error = '', history = [], house = null;
+  let lent = null, since = 0, hearIt = () => {}, takeBack = () => {};   // (the bar over everything, while a style is written)
   try { store = JSON.parse(localStorage.getItem(storage)) || {}; } catch {}
   const save = () => { try { localStorage.setItem(storage, JSON.stringify(store)); } catch { error = msg('first-the-draft-is-not-kept'); } };
-  const stop = () => { ++turn; clearInterval(pulse); playing = ''; player.stop(); };
+  const stop = () => { ++turn; clearInterval(pulse); playing = ''; since = 0; player.stop(); };
   const stage = h('div',{class:'first-stage'}); el.append(stage);
   function choose(id) {
     stop(); history = []; store.id = id;
@@ -77,8 +78,10 @@ root.S88First = function (el,g,reading) {
       return;
     }
     const id = store.id, style = styles[id], d = store[id];
+    lent?.end();
+    lent = null;
     if (!style) {
-      stage.replaceChildren(h('section',{class:'rcard first-intro'},h('h2',null,msg('first-write-my-first-song')),
+      stage.replaceChildren(h('section',{class:'rcard first-intro'},window.S88Rooms.title(msg('first-write-my-first-song')),
         h('p',null,msg('first-start-with-a-single-note-you')),
         h('div',{class:'first-styles'},Object.entries(styles).map(([key,s])=>
           h('button',{type:'button','data-k':'genre-'+key,onclick:()=>choose(key)},
@@ -105,9 +108,17 @@ root.S88First = function (el,g,reading) {
       style.triple?filled(d.a.accents):filled(d.a.hits),d.b && filled(d.b.melody) && JSON.stringify(d.b.melody)!==JSON.stringify(d.a.melody),true][i];
     const order = i < 7 || !d.b ? [0] : d.returnA ? [0,1,0] : [0,1];
     // (what plays goes on round and round while it is changed, and into the next step)
-    const change = f => { history.push(structuredClone(d)); f(); error = ''; save(); draw(); follow(); };
+    const change = f => { lent?.wrote(); history.push(structuredClone(d)); f(); error = ''; save(); draw(); follow(); };
     const follow = () => { if (playing) player.change(current(playing === 'all' ? '' : playing)); };
     const move = delta => { stop(); d.at += delta; history = []; save(); draw(); stage.scrollTop = 0; };
+    hearIt = () => hear(playing === 'all' ? '' : playing);
+    takeBack = () => { stop(); store[id] = history.pop(); save(); draw(); };
+    lent = g.lendBar?.({
+      bpm: style.bpm, metre: { num: count / 2, den: 4 },
+      playing: () => !!playing, play: () => hearIt(),
+      steps: () => (playing && since ? (performance.now() - since) * style.bpm / 15000 : 0),
+      canUndo: () => history.length > 0, undo: () => takeBack(),
+    });
     async function hear(mute = '') {
       const name = mute || 'all', again = playing === name;
       stop(); if (again) return draw();
@@ -118,7 +129,7 @@ root.S88First = function (el,g,reading) {
         const ok = await player.play(token,song);
         if (turn !== token) return;
         if (!ok) throw Error();
-        const start = performance.now();
+        const start = since = performance.now();
         pulse = setInterval(()=>{
           const tick = Math.floor((performance.now()-start)*song.bpm/30000);
           const board = stage.querySelector('.first-grid'), bars = order.length*(style.triple?24:16);
@@ -213,7 +224,7 @@ root.S88First = function (el,g,reading) {
       button(playing==='all'?msg('first-stop'):i>=7 && d.b?msg('first-hear-order', { order: order.map(x=>x?'B':'A').join(' · ') }):msg('first-hear'),'hear',()=>hear(),playing==='all',!filled(d.a.melody)),
       mute && button(playing===mute?msg('first-stop'):msg('first-without', { mute }),'compare',()=>hear(mute),playing===mute),
       i===8 && button(msg('first-start-fresh'),'fresh',()=>change(()=>{store[id]=blank();})),
-      button(msg('first-take-back'),'undo',()=>{stop(); store[id]=history.pop(); save(); draw();},null,!history.length));
+      button(msg('first-take-back'),'undo',takeBack,null,!history.length));
     const next = button(i===8?msg('first-open-in-notes'):msg('first-next'),'next',()=>{
       if(i!==8) return move(1);
       stop(); const s=songFor(g,style,d,order); g.leave(); if(!g.openSong(s,s.name)) return;
@@ -239,6 +250,6 @@ root.S88First = function (el,g,reading) {
       if (k >= 0 && k < d.at) { d.at = k; save(); draw(); }
     },
   });
-  return {paint() {},close(){closed=true;stop();player.end();house?.close();}};
+  return {paint() {},close(){closed=true;stop();lent?.end();player.end();house?.close();}};
 };
 })(window);

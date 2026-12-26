@@ -3,6 +3,8 @@
 //   node tools/listen/ears.mjs hear TAKES.json OUT.json     each take twice, in two different companies; carries on where it stopped
 //   node tools/listen/ears.mjs pairs PAIRS.json OUT.json    [{ id, a, b }]: which is better, each pair in both orders
 //   node tools/listen/ears.mjs which PAIRS.json OUT.json    the same, for two different pieces: which is the better music, the sound apart
+//   node tools/listen/ears.mjs words TAKES.json OUT.json  [{ id, file, words, version }]: what is sung, written down and
+//                                                         counted against `words`; no listener meets the same words twice
 //   node tools/listen/ears.mjs list OUT.json                the worst first
 //     --jobs 3 (listeners at once), --most 40 (listenings in this run), --rounds 2, --company N (takes in one listening)
 // A take's kind says what is asked: solo, band, or song (the piece itself, the sound apart, and its place in the company).
@@ -68,6 +70,13 @@ or is it a stack of machines; "mix", what is too loud, too soft, masked, harsh, 
 "keep", what must not be lost.`,
     each: object({ file: text, heard: { type: 'boolean' }, style: text, players: list(text), real: mark, music: mark, together: text, mix: text, weakest: text, arrangement: text,
       wrong: text, worst: text, keep: text }),
+  },
+  words: {
+    company: 4,
+    ask: `In each file somebody sings, in English, alone or with a band. Write down the words you hear, in order, as "words": only what you truly hear. For a word
+you cannot make out write ?, one for each. Do not guess from what a song would say. "clear": 0 no word can be told, 10 every word at the first hearing.
+"hides": what covers the voice most, or is wrong with it.`,
+    each: object({ file: text, heard: { type: 'boolean' }, words: text, clear: mark, hides: text }),
   },
   pair: {
     company: 8,
@@ -152,6 +161,30 @@ if (what === 'hear') {
     });
     writeFileSync(output, JSON.stringify(done, null, 1)); return true;
   });
+} else if (what === 'words') {
+  const takes = read(input), done = existsSync(output) ? read(output) : {}, companies = [];
+  const versions = [...new Set(takes.map(t => t.version))], songs = [...new Set(takes.map(t => t.words))];
+  for (const round of [1, 2]) versions.forEach((_, v) => {
+    const all = songs.map((w, i) => takes.find(t => t.words === w && t.version === versions[(i + v) % versions.length])).filter(t => t && !(done[t.id]?.said || []).some(s => s.round === round));
+    for (const l of cut(shuffled(all, round * 10 + v), KINDS.words.company)) companies.push({ round, l, files: l.map((t, k) => ['s' + (k + 1), t.file]) });
+  });
+  const plain = s => s.toLowerCase().replace(/[^a-z'? ]/g, ' ').split(/ +/).filter(Boolean);
+  const right = (sung, heard) => { // the words in their order: the longest line of them that both have
+    const a = plain(sung), b = plain(heard), t = Array(b.length + 1).fill(0);
+    for (const w of a) for (let k = 0, was = 0; k < b.length; ++k) { const up = t[k + 1]; t[k + 1] = w === b[k] ? was + 1 : Math.max(up, t[k]); was = up; }
+    return t[b.length] / a.length;
+  };
+  await run('words', companies, (c, said) => {
+    c.l.forEach((t, k) => {
+      const s = said.get('s' + (k + 1)); if (!s || !s.heard) return;
+      (done[t.id] ||= { ...t, said: [] }).said.push({ round: c.round, right: right(t.words, s.words), words: s.words, clear: s.clear, hides: s.hides });
+    });
+    writeFileSync(output, JSON.stringify(done, null, 1)); return true;
+  });
+  for (const v of versions) {
+    const all = Object.values(done).filter(d => d.version === v).flatMap(d => d.said), mean = k => (all.reduce((n, s) => n + s[k], 0) / all.length).toFixed(2);
+    if (all.length) console.log(v.padEnd(24) + ' words right ' + mean('right') + ', clear ' + mean('clear') + ', of ' + all.length + ' hearings');
+  }
 } else if (what === 'list') {
   const mean = l => l.reduce((a, b) => a + b, 0) / l.length;
   const rows = Object.values(read(input)).filter(d => d.said[0]?.real != null).map(d => ({ d, real: mean(d.said.map(s => s.real)), music: mean(d.said.map(s => s.music)), apart: d.said.length > 1 ? Math.abs(d.said[0].real - d.said[1].real) : NaN }));
@@ -161,4 +194,4 @@ if (what === 'hear') {
     for (const s of d.said) console.log('        ' + (s.instrument || s.style) + ': ' + s.worst + (s.weakest ? ' | replace: ' + s.weakest : ''));
   }
   const both = rows.filter(r => !Number.isNaN(r.apart)); if (both.length) console.log(rows.length + ' takes, mean ' + mean(rows.map(r => r.real)).toFixed(1) + '; two hearings are ' + mean(both.map(r => r.apart)).toFixed(1) + ' apart on average');
-} else { console.error('hear, pairs or list: see the top of this file'); process.exit(1); }
+} else { console.error('hear, pairs, words or list: see the top of this file'); process.exit(1); }

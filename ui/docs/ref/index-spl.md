@@ -276,11 +276,22 @@ This index lists every function, library function, command and block word of SPL
 - [carrying](lib-hear.md#carrying), The hear library
 - [carrying](lib-signs.md#carrying), The signs library
 - [ceil](functions.md#ceil), Built-in functions
+- [cell.clear](cmd-pattern.md#cell-clear), Pattern and note commands
+- [cell.clearAll](cmd-pattern.md#cell-clearall), Pattern and note commands
+- [cell.copy](cmd-pattern.md#cell-copy), Pattern and note commands
+- [cell.copyAll](cmd-pattern.md#cell-copyall), Pattern and note commands
 - [cell.copyNotes](cmd-pattern.md#cell-copynotes), Pattern and note commands
 - [cell.editNotes](cmd-pattern.md#cell-editnotes), Pattern and note commands
+- [cell.move](cmd-pattern.md#cell-move), Pattern and note commands
+- [cell.moveAll](cmd-pattern.md#cell-moveall), Pattern and note commands
 - [cell.newNotes](cmd-pattern.md#cell-newnotes), Pattern and note commands
 - [cell.pad](cmd-pattern.md#cell-pad), Pattern and note commands
+- [cell.paste](cmd-pattern.md#cell-paste), Pattern and note commands
+- [cell.pasteAll](cmd-pattern.md#cell-pasteall), Pattern and note commands
+- [cell.repeat](cmd-pattern.md#cell-repeat), Pattern and note commands
 - [cell.set](cmd-pattern.md#cell-set), Pattern and note commands
+- [cell.split](cmd-pattern.md#cell-split), Pattern and note commands
+- [cell.trim](cmd-pattern.md#cell-trim), Pattern and note commands
 - [cello](lib-euro-units.md#cello), The euro-units library
 - [chain](lib-instrument.md#chain), The instrument library
 - [chain](lib-presets.md#chain), The presets library
@@ -725,6 +736,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.tool](cmd-design.md#design-tool), Design commands
 - [design.unwire](cmd-design.md#design-unwire), Design commands
 - [design.use](cmd-design.md#design-use), Design commands
+- [design.whole](cmd-design.md#design-whole), Design commands
 - [design.wire](cmd-design.md#design-wire), Design commands
 - [detector](lib-west200-generators.md#detector), The west200-generators library
 - [detector208](lib-west200-generators.md#detector208), The west200-generators library
@@ -1672,6 +1684,7 @@ This index lists every function, library function, command and block word of SPL
 - [mix.summing](cmd-mix.md#mix-summing), Mixer commands
 - [mix.summingDrive](cmd-mix.md#mix-summingdrive), Mixer commands
 - [mix.tape](cmd-mix.md#mix-tape), Mixer commands
+- [mix.voiceRoom](cmd-mix.md#mix-voiceroom), Mixer commands
 - [mix.wander](cmd-mix.md#mix-wander), Mixer commands
 - [mix.width](cmd-mix.md#mix-width), Mixer commands
 - [mix3](lib-west.md#mix3), The west library
@@ -2750,12 +2763,14 @@ This index lists every function, library function, command and block word of SPL
 - [song.mode](cmd-song.md#song-mode), Song and file commands
 - [song.modulate](cmd-song.md#song-modulate), Song and file commands
 - [song.name](cmd-song.md#song-name), Song and file commands
+- [song.player](cmd-song.md#song-player), Song and file commands
 - [song.put](cmd-song.md#song-put), Song and file commands
 - [song.scale](cmd-song.md#song-scale), Song and file commands
 - [song.swell](cmd-song.md#song-swell), Song and file commands
 - [song.swing](cmd-song.md#song-swing), Song and file commands
 - [song.tapTempo](cmd-song.md#song-taptempo), Song and file commands
 - [song.tuning](cmd-song.md#song-tuning), Song and file commands
+- [song.zoom](cmd-song.md#song-zoom), Song and file commands
 - [songlength](lib-genres.md#songlength), The genres library
 - [sort](functions.md#sort), Built-in functions
 - [sound](lib-matrix.md#sound), The matrix library
@@ -2966,25 +2981,35 @@ This index lists every function, library function, command and block word of SPL
 - [table.use](cmd-table.md#table-use), Wavetable commands
 - [tabletop.add](cmd-tabletop.md#tabletop-add), Table commands
 - [tabletop.bars](cmd-tabletop.md#tabletop-bars), Table commands
+- [tabletop.bring](cmd-tabletop.md#tabletop-bring), Table commands
 - [tabletop.choose](cmd-tabletop.md#tabletop-choose), Table commands
 - [tabletop.cloth](cmd-tabletop.md#tabletop-cloth), Table commands
 - [tabletop.forget](cmd-tabletop.md#tabletop-forget), Table commands
 - [tabletop.from](cmd-tabletop.md#tabletop-from), Table commands
 - [tabletop.gesture](cmd-tabletop.md#tabletop-gesture), Table commands
+- [tabletop.learn](cmd-tabletop.md#tabletop-learn), Table commands
 - [tabletop.level](cmd-tabletop.md#tabletop-level), Table commands
 - [tabletop.light](cmd-tabletop.md#tabletop-light), Table commands
 - [tabletop.mic](cmd-tabletop.md#tabletop-mic), Table commands
 - [tabletop.move](cmd-tabletop.md#tabletop-move), Table commands
 - [tabletop.off](cmd-tabletop.md#tabletop-off), Table commands
+- [tabletop.pattern](cmd-tabletop.md#tabletop-pattern), Table commands
+- [tabletop.pegs](cmd-tabletop.md#tabletop-pegs), Table commands
+- [tabletop.pin](cmd-tabletop.md#tabletop-pin), Table commands
+- [tabletop.pins](cmd-tabletop.md#tabletop-pins), Table commands
 - [tabletop.place](cmd-tabletop.md#tabletop-place), Table commands
 - [tabletop.pour](cmd-tabletop.md#tabletop-pour), Table commands
 - [tabletop.preset](cmd-tabletop.md#tabletop-preset), Table commands
 - [tabletop.print](cmd-tabletop.md#tabletop-print), Table commands
+- [tabletop.printAll](cmd-tabletop.md#tabletop-printall), Table commands
 - [tabletop.set](cmd-tabletop.md#tabletop-set), Table commands
+- [tabletop.shift](cmd-tabletop.md#tabletop-shift), Table commands
+- [tabletop.slide](cmd-tabletop.md#tabletop-slide), Table commands
 - [tabletop.string](cmd-tabletop.md#tabletop-string), Table commands
 - [tabletop.take](cmd-tabletop.md#tabletop-take), Table commands
 - [tabletop.tie](cmd-tabletop.md#tabletop-tie), Table commands
 - [tabletop.turn](cmd-tabletop.md#tabletop-turn), Table commands
+- [tabletop.unpin](cmd-tabletop.md#tabletop-unpin), Table commands
 - [tabletop.untie](cmd-tabletop.md#tabletop-untie), Table commands
 - [tabletop.use](cmd-tabletop.md#tabletop-use), Table commands
 - [tabs](lib-sdk.md#tabs), The sdk library
@@ -3513,6 +3538,7 @@ This index lists every function, library function, command and block word of SPL
 - [voice.pathClear](cmd-voice.md#voice-pathclear), Voice commands
 - [voice.pathLoop](cmd-voice.md#voice-pathloop), Voice commands
 - [voice.pathOn](cmd-voice.md#voice-pathon), Voice commands
+- [voice.phrasing](cmd-voice.md#voice-phrasing), Voice commands
 - [voice.pull](cmd-voice.md#voice-pull), Voice commands
 - [voice.rate](cmd-voice.md#voice-rate), Voice commands
 - [voice.rd](cmd-voice.md#voice-rd), Voice commands
@@ -3527,6 +3553,7 @@ This index lists every function, library function, command and block word of SPL
 - [voice.square](cmd-voice.md#voice-square), Voice commands
 - [voice.stage](cmd-voice.md#voice-stage), Voice commands
 - [voice.style](cmd-voice.md#voice-style), Voice commands
+- [voice.sung](cmd-voice.md#voice-sung), Voice commands
 - [voice.tongue](cmd-voice.md#voice-tongue), Voice commands
 - [voice.type](cmd-voice.md#voice-type), Voice commands
 - [voice.vib](cmd-voice.md#voice-vib), Voice commands

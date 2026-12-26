@@ -56,7 +56,7 @@
   "voice.engine": {
    "about": "Chooses how the voices are made.",
    "args": {
-    "value": "0 RESON, a chip of filters. 1 TUBE, a model of the throat. 2 FOF, small grains of sound. 3 CUBE, a cube of vowels. 4 VOX-ML, a neural voice. 5 SUNG, fitted to recorded singers."
+    "value": "0 RESON, a chip of filters. 1 TUBE, a model of the throat. 2 FOF, small grains of sound. 3 CUBE, a cube of vowels. 4 VOX-ML, a neural voice. 5 SUNG, fitted to recorded singers. 6 SINGER, one woman or one man, learned from recordings. The voice type says which."
    },
    "needs": "a VOICE operator",
    "notes": "It clears the engines that `voice.singerEngine` gave to single singers.",
@@ -221,6 +221,35 @@
    "see": [
     "voice.vib",
     "voice.vibDelay"
+   ]
+  },
+  "voice.phrasing": {
+   "about": "Sets how much the engine SINGER phrases as a person does. She comes early and late, slides, swells, and breathes. The genre of the song says in which way.",
+   "args": {
+    "value": "The amount. At 0 she keeps to the notes."
+   },
+   "units": {
+    "value": "%"
+   },
+   "needs": "a VOICE operator",
+   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.engine value=6\nvoice.phrasing value=50",
+   "see": [
+    "voice.engine",
+    "voice.vib"
+   ]
+  },
+  "voice.sung": {
+   "about": "Gives the words of a track to the singer that STELLATE uses for SUNG. If that singer is SUNG itself, the command changes nothing.",
+   "args": {
+    "t": "The track, from 0.",
+    "as": "The way she phrases: SONG, FOLK, PATTER or POPULAR. Without it, FOLK.",
+    "most": "The highest note that she sings. The notes over it go down an octave. Without it, every note stays."
+   },
+   "needs": "a VOICE operator",
+   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.sung t=6 as=\"FOLK\"",
+   "see": [
+    "voice.engine",
+    "voice.phrasing"
    ]
   },
   "voice.vibDelay": {

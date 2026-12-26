@@ -2,7 +2,7 @@
 # rim crack on two and four, and trumpet, tenor and trombone play the tune together and then take turns.
 let genre = {
   name: "SKA", from: "MENTO", year: 1962, tempo: [122, 148],
-  feel: {swing: 60},
+  feel: {swing: 62, on: 8},
   key: ["A#", "D#", "F"],
   harmony: {
     verse: [[1, 4, 5, 1], [1, 1, 4, 5], [1, 6, 2, 5]],

@@ -16,7 +16,7 @@ let genre = {
     sections: [{role: "verse", name: "Guitar", bars: 4, with: ["drums", "bass", "rhythm", "chords", "counter"]}, {role: "verse", name: "First verse", bars: 12}, {role: "verse", name: "Second verse", bars: 12}, {role: "solo", name: "Guitar", bars: 12, with: ["drums", "bass", "rhythm", "chords"]}, {role: "chorus", name: "Last verse", bars: 12}, {role: "tag", name: "Turnaround", bars: 2}],
   },
   dials: {
-    graces: 10, slides: none, bends: 40, varies: none, room: 15, drone: none, pocket: 64,
+    graces: 10, slides: none, bends: 40, varies: none, room: 15, drone: none, pocket: 64, floats: none,
     pauses: none, hurries: none, slows: 20, swells: 30, contrast: 30,
   },
   drums: {
@@ -31,7 +31,7 @@ let genre = {
     sound: "Electric guitar, model", pan: -10, reverb: 24,
     effect: {type: "warm", amount: 35, mix: 60},
   },
-  lead: {phrases: "vary", level: 2, reverb: 30},
+  lead: {hers: false, phrases: "vary", level: 2, reverb: 30},
   bassline: {style: "twelve eight"},
   comping: {style: "sparse"},
   melody: {style: "blues", notes: [4, 9], rests: 38},

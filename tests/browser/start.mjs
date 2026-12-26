@@ -43,7 +43,8 @@ try {
   }
 
   await p.getByText('Show me',{exact:true}).click();
-  await p.locator('.draw').getByRole('button',{name:'Beat',exact:true}).first().click();
+  await p.locator('.draw [data-k=rowmenu0]').click();
+  await p.getByRole('menuitem',{name:'Fill every beat',exact:true}).click();
   await p.getByText('Give it a bass',{exact:true}).waitFor();
   await returnTo(p);
   await p.getByText('Give it a bass',{exact:true}).waitFor();
@@ -72,14 +73,14 @@ try {
   await skip();
   await card.locator('[data-k=tshow]').click();
   await p.locator('.draw [data-k=sound]').click();
-  await p.getByPlaceholder('Find anything').fill('String');
+  await p.getByPlaceholder('Search sounds, effects, songs').fill('String');
   const variant=async name=>{await p.locator('.finder .row').filter({hasText:name}).first().click();await p.locator('.finder [data-k=use]').first().click()};
   await variant('String section, cube');
   await p.waitForTimeout(900);
   assert.equal(await card.locator('h3').innerText(),'Choose the strings');
   await variant('String quartet, model');
   await card.getByText('One long note',{exact:true}).waitFor();
-  await p.locator('[data-k=find]').first().click();
+  await p.locator('.bar [data-k=side]').click();
   await menu();
   await pick('Start with a few notes');
   await p.locator('.w-idea').waitFor();
@@ -119,10 +120,10 @@ try {
   await phone.getByText('Start a house track',{exact:true}).click();
   await phone.locator('.r-compose').waitFor();
   const shared=await browser.newPage();
-  await visit(shared,site+'#map');
+  await visit(shared,site+'#map/at/lib');
   assert.equal(await shared.locator(start).count(),0);
   await returnTo(shared);
-  assert.ok(await shared.evaluate(()=>S88Surface.mapped));
+  assert.ok(await shared.evaluate(()=>/:map$/.test(S88Surface.app.shell.effective)));
   assert.deepEqual(errors,[]);
   console.log('Learn, Compose, lesson resume, editor, phone and map OK');
 } finally {await browser.close();}

@@ -28,6 +28,7 @@ let genre = {
       {role: "tag", name: "Fading", bars: 4, with: ["chords", "lead", "drums", "bass"], tempo: [100, 92]},
     ],
   },
+  played: {repeats: "close", dynamics: "gentle", accents: "even", room: "none"},
   dials: {
     slides: 8, varies: 15, stops: none, busy: none, cross: none, accents: none, lilt: none,
     pocket: 60, touch: 47, room: 15,

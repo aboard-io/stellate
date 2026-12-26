@@ -18,7 +18,7 @@ E.newSceneId = newId;
 // a song holds at most 64 scenes (schema.js): a command that makes one is not offered when it is full
 E.MAX_SCENES = 64;
 E.sceneRoom = s => s.scenes.length < E.MAX_SCENES;
-E.SCENES_FULL = 'The song has 64 scenes, the most it holds. Delete one first';
+E.SCENES_FULL = 'The song has 64 different parts, the most it holds. Remove one first';
 
 // ======================================================================= tracks (the scenes follow their tracks)
 /** @param {Song} s @param {(t: number) => number} map @param {number} [fill] */
@@ -265,9 +265,19 @@ const remapPatterns = (s, t, map) => {
   s.scenes.forEach((sc, k) => { const v = sc.pats[t]; if (v != null && v >= 0) { const n = map(v); if (n !== v) ops.push(O.set(['scenes', k, 'pats', t], n)); } });
   return ops;
 };
+/** an id that no pattern has, and no clip says it was cut from (cells.js) @param {any} s */
+E.freshId = s => { let n = 0; for (const tr of s.tracks) for (const q of tr.patterns) { n = Math.max(n, q.id || 0); for (const x of q.spans || []) n = Math.max(n, x.of || 0); } return n + 1; };
+/** a pattern that is somebody's own from here on: the clips in it are none of those that it was copied from (cells.js). q: the copy, which is changed @param {any} s @param {any} q */
+E.ownPattern = (s, q) => {
+  let id = E.freshId(s);
+  const to = new Map();
+  delete q.id; delete q.made;
+  for (const x of q.spans || []) { if (!to.has(x.of)) to.set(x.of, id++); x.of = to.get(x.of); }
+  return q;
+};
 E.duplicatePattern = (s, t, p) => {
   const tr = s.tracks[t]; if (tr.patterns.length >= E.PATTERNS_MAX) return [];
-  const q = clone(tr.patterns[p]), root=q.name.slice(0,7)+'+';
+  const q = E.ownPattern(s, clone(tr.patterns[p])), root=q.name.slice(0,7)+'+';
   q.name=root;
   for (let n=2;tr.patterns.some(p=>p.name===q.name);n++) q.name=root+n;
   return remapPatterns(s, t, k => k > p ? k + 1 : k).concat([O.insert(T(t, 'patterns'), p + 1, q), O.set(T(t, 'cur'), p + 1)]);
@@ -319,11 +329,26 @@ E.setPatternLength = (s, t, p, len) => {
     return [sketch?O.set(path,sketch):O.set(path.concat('vals'),fit(l.vals,len))];
   }), subs.reverse());
 };
-E.clearPattern = (s, t, p) => [O.set(T(t, 'patterns', p, 'notes'), []), O.set(T(t, 'patterns', p, 'lanes'), [])].concat(s.tracks[t].patterns[p].subs ? [O.set(T(t, 'patterns', p, 'subs'), undefined)] : []);
+// A pattern that clips are written in has the whole of their music beside its notes, where the notes do not tell it (srcs: cells.js).
+// What is done to all of a pattern's music is done to that as well
+/** a pattern's own music, and what it has beside it: each with its place in the pattern @param {Pattern} pat @returns {{ at: Path, q: any }[]} */
+E.musics = pat => [{ at: [], q: pat }, .../** @type {any} */ (pat).srcs?.map((/** @type {any} */ q, /** @type {number} */ j) => ({ at: ['srcs', j], q })) || []];
+/** a pattern whose notes were written anew: a clip in it is what it shows now, and nothing of the old music is left beside it */
+E.anew = pat => {
+  const { srcs, spans, ...rest } = pat;
+  if (!spans) return srcs ? rest : pat;
+  return { ...rest, spans: spans.map((/** @type {any} */ { src, plays, stop, nat, rest: _, ...q }) => q) };
+};
+/** @param {Song} s @param {number} t @param {number} p @param {string[]} keys @returns {Op[]} what is there of these goes */
+const without = (s, t, p, keys) => keys.filter(k => /** @type {any} */ (s.tracks[t].patterns[p])[k] !== undefined).map(k => O.set(T(t, 'patterns', p, k), undefined));
+E.clearPattern = (s, t, p) => {
+  const q = /** @type {any} */ (s.tracks[t].patterns[p]);
+  return [O.set(T(t, 'patterns', p, 'notes'), []), O.set(T(t, 'patterns', p, 'lanes'), []), ...q.srcs && q.spans ? [O.set(T(t, 'patterns', p, 'spans'), E.anew(q).spans)] : [], ...without(s, t, p, ['subs', 'srcs'])];
+};
 // a groove (or any pattern) into this one: its notes, its length and its SUBs (none if it has none)
 E.replacePattern = (s, t, p, q) => {
-  const len = q.len || s.tracks[t].patterns[p].len, had = !!s.tracks[t].patterns[p].subs;
-  const ops = [O.set(T(t, 'patterns', p, 'notes'), q.notes.map(n => M().note(n)))].concat(had ? [O.set(T(t, 'patterns', p, 'subs'), undefined)] : []);
+  const len = q.len || s.tracks[t].patterns[p].len;
+  const ops = [O.set(T(t, 'patterns', p, 'notes'), q.notes.map(n => M().note(n))), ...without(s, t, p, ['subs', 'spans', 'srcs', 'made'])];
   if (s.tracks[t].mode===3 && (q.padSteps || s.tracks[t].patterns[p].padSteps))
     ops.push(O.set(T(t,'patterns',p,'padSteps'),q.padSteps?.slice()));
   const d = O.applyAll(s, ops);
@@ -420,7 +445,7 @@ E.copyCell = (s, k, t) => {
   const shared = E.sceneSections(s,k).length>1;
   const pi = tr.patterns.length, assign = E.setCell(s, k, t, pi, shared);
   if (!assign.length) return [];
-  const copy = clone(source), names = new Set(tr.patterns.map(p => p.name));
+  const copy = E.ownPattern(s, clone(source)), names = new Set(tr.patterns.map(p => p.name));
   for (let n = 2; ; ++n) {
     const name = source.name.slice(0, 16 - String(n).length - 1) + ' ' + n;
     if (!names.has(name)) { copy.name = name; break; }
@@ -472,6 +497,27 @@ E.moveMangle = (s, t, p, i, to) => {
   /** @type {Op[]} */ const ops = [O.move(MP(t, p), i, 1, to)];
   q.lanes.forEach((l, j) => { const m = /^MANGLE (\d+) (.+)$/.exec(l.dst); if (!m) return; const n = +m[1], nn = n === i ? to : n === to ? i : n; if (nn !== n) ops.push(O.set(T(t, 'patterns', p, 'lanes', j, 'dst'), 'MANGLE ' + nn + ' ' + m[2])); });
   return ops;
+};
+/** a chain of mangles that was changed is changed in the music beside the notes too, where that had the same chain (a rule of
+ * the document: notes.js). A lane that moves a mangle goes with it, or away @param {Song | null} was @param {Song} is @returns {Op[] | null} */
+E.sameMangles = (was, is) => {
+  if (!was || was.tracks === is.tracks) return null;
+  /** @type {Op[]} */ const ops = [];
+  is.tracks.forEach((tr, t) => { if (tr !== was.tracks[t]) tr.patterns.forEach((/** @type {any} */ q, p) => {
+    const o = /** @type {any} */ (was.tracks[t]?.patterns[p]), chain = o?.mangles || [], now = q.mangles || [];
+    if (!q.srcs || !o || q === o || O.equal(chain, now) || !O.equal(q.srcs, o.srcs)) return;
+    const to = chain.map((/** @type {any} */ m, /** @type {number} */ i) => { const n = now.findIndex((/** @type {any} */ x) => O.equal(x, m)); return n < 0 && now.length === chain.length ? i : n; });
+    q.srcs.forEach((/** @type {any} */ src, /** @type {number} */ j) => {
+      if (!O.equal(src.mangles || [], chain)) return;
+      const at = T(t, 'patterns', p, 'srcs', j), lanes = (src.lanes || []).flatMap((/** @type {any} */ l) => {
+        const m = /^MANGLE (\d+) (.+)$/.exec(l.dst), n = m ? to[+m[1]] ?? -1 : 0;
+        return !m ? [l] : n < 0 ? [] : [{ ...l, dst: 'MANGLE ' + n + ' ' + m[2] }];
+      });
+      ops.push(O.set(at.concat('mangles'), clone(now)));
+      if (!O.equal(lanes, src.lanes || [])) ops.push(O.set(at.concat('lanes'), lanes));
+    });
+  }); });
+  return ops.length ? ops : null;
 };
 /** @param {number} t @param {number} p */
 const LP = (t, p) => T(t, 'patterns', p, 'lanes');

@@ -36,6 +36,7 @@ let genre = {
     sound: "Bassoon, model", plays: "counter", player: "BASSOON", octave: -1, level: -2,
   },
   voice: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: 0},
+  played: {dynamics: {all: "wide", bass: "gentle", texture: "gentle"}},
   style: {sound: "classical", mix: "CLASSICAL", glue: 2},
 }
 

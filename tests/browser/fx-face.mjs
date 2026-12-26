@@ -30,6 +30,12 @@ try {
   // ---- 1280, a mouse and the keyboard
   const d = await open(1280, 800), { p, id, key, rest, song } = d;
   assert.equal(await p.locator('.fst').count(), 2, 'a strip for each'); await d.shot('strip');
+  // stopped, each strip is the shape of its settings, and its two bars have their names
+  for (const e of await p.locator('.fst').all()) {
+    await e.scrollIntoViewIfNeeded();
+    await e.locator('.fst-pic path.fs-out').first().waitFor({ state: 'attached' });
+    assert.deepEqual(await e.locator('.fst-pic text').allTextContents().then(l => l.slice(-2)), ['In', 'Out']);
+  }
   await d.face(0); await tidy(p, 'Pump'); await d.shot('pump');
   assert.ok(['Test', 'Settings', 'Live'].includes(await p.locator('.ff-word').textContent()));
   assert.equal(await p.locator('.ff .hears .ff-name').textContent(), 'Hears');
@@ -113,14 +119,14 @@ try {
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   await p.locator('.ff-close').click(); await rest();
   // (what is drawn stops asking when it goes)
-  await p.evaluate(() => { const g = window.S88Surface.page.g; g.U.tab = 'sound'; g.paint(); }); await rest(600); assert.equal(await p.evaluate(() => window.fakeTaps.watches.size), 0, 'nothing is watched when nothing is seen'); ok('it follows the engine, says Test for a stand-in, and stops when it is not seen');
+  await p.evaluate(() => { const g = window.S88Surface.page.g; g.U.tab = 'notes'; g.paint(); }); await rest(600); assert.equal(await p.evaluate(() => window.fakeTaps.watches.size), 0, 'nothing is watched when nothing is seen'); ok('it follows the engine, says Test for a stand-in, and stops when it is not seen');
 
   // The shortcut promises a particular drum, not the filtered kit.
   await p.evaluate(() => {
     const g = S88Surface.page.g; g.U.tab = 'effects';
     S88C.exec('insert.remove', { t: g.U.t, slot: 0 }); g.paint();
   });
-  await p.locator('[data-k=makeroom]').first().click();
+  await p.locator('.dv [data-k^=addfx]').last().click(); await p.locator('.pl-pop').getByRole('menuitem', { name: /^Make room/ }).click();
   await p.getByText('its kick').first().click(); await rest();
   const room = await song(1); assert.ok(room.keyPad >= 0, JSON.stringify(room));
   await d.shot('kick');

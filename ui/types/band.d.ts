@@ -45,6 +45,8 @@ interface BandCycle { id: string; name: string; by: string; meter: any; steps: n
 interface BandGenre {
   motion?: { m: number; type: string; low: number; high: number }[];
   tradition?: string; score?: string; tuning?: Tuning; practice?: string;
+  /** how its players play (ui/generators/played.js), one word for all of them or one for each seat */
+  played?: Partial<Record<'repeats' | 'dynamics' | 'accents' | 'strums' | 'room', string | Record<string, string>>>;
   /** how its tunes are made: the melody engine's parameters (melody.js); seed: the tune's own dice */
   melody?: { style?: string; seed?: number; [parameter: string]: unknown };
   /** the other generators' parameters: the bass line, how chords are struck, the drummer, a rapper's flow */
@@ -84,7 +86,7 @@ interface BandGenre {
   // GENRE DESIGN's (section 49), none in the factory's: what it is, when and where; its tempo range; its themes'
   // variations and how often a section plays one; a form of its own
   notes?: string; tags?: string[]; bpmLo?: number; bpmHi?: number;
-  vars?: BandVar[][]; vary?: number; sections?: BandGenreSection[];
+  vars?: BandVar[][]; vary?: number; sections?: BandGenreSection[]; into?: string | number; wait?: number | number[];
   /** variations change each N bars (0 each section); the song's bars at least / at most; the sections it must have;
    * none twice running; its energy curve (B.CURVES); the key change at the peak (-1 none, 0 now and then, 1..3 up);
    * its rules as SPL (A.genreRules) */
@@ -120,7 +122,7 @@ interface BandGenreSection { role: string; bars: number; reps: number; keep: num
   /** the named parts it plays: an index, -1 or none the default (progression by role, theme A, bar A), -2 ANY */
   prog?: number; tunes?: number[]; beat?: number;
   /** what it is called, who plays in it, its speed in hundredths of the song's: one, or from its start to its end */
-  name?: string; with?: string[]; tempo?: number | number[]; own?: BandOwnMusic }
+  name?: string; with?: string[]; calls?: string[]; tempo?: number | number[]; into?: string | number; own?: BandOwnMusic }
 /** what a section says of its own music, over its genre's (genre-spl.js SECTION): its metre, how many half steps its key is
  * away, its scale, its chords; the styles its players take; the drummer's bar; its tune as written; who has the tune;
  * whose filter opens; a rising noise */
@@ -155,10 +157,11 @@ interface BandCast {
   voices?: Record<string, BandVoice>;
   productionStyles?: string[]; productionStyle?: Record<string, string>;
   singerStyles?: Record<string, string>;
+  phrasing?: Record<string, string>;
   crash?: { about?: string; styles?: string[]; kits?: Record<string, string> };
 }
 /** a genre's vocal style (B.vocalStyleFor): the voice and its name */
-type BandVocalStyle = BandVoice & { style: string };
+type BandVocalStyle = BandVoice & { style: string; by?: '' | 'man' | 'woman' }; // (by: who of THE SINGER's two sings it, once SUNG is she)
 /** a genre's cast (B.castOf) */
 interface BandCastOf {
   genre: string; family: string; kit: string; sounds: string[]; amp: string;
@@ -205,6 +208,10 @@ interface BandNote {
   slideNext?: number; crash?: number; ghost?: number;
   /** what is sung on it, in a chant */
   tok?: string;
+  /** a stroke the hand damps as it is struck (ensemble.js, strummed): taken off again when the pattern is whole */
+  hush?: number;
+  /** the tune, given to a player who is not the lead (ensemble.js, handed): it is held as written, and does not ring on */
+  tune?: number;
 }
 /** a member's bar: its notes and its word (THEME AGAIN GROWS ...) */
 interface BandPart { notes: BandNote[]; w: string }
@@ -236,7 +243,7 @@ interface BandSongCtx { meter: BandMeter; BN: number; BT: number; E8: number; ke
 /** a section of the form (sectionsOf, shapeForm) */
 interface BandSection {
   roots?: number[]; parts?: BandPatternNames;
-  with?: string[]; tempo?: number | number[];
+  with?: string[]; calls?: string[]; tempo?: number | number[]; into?: string | number;
   /** its own music; the song's metre, and its bars in its own, where it has one; how far its chords are moved */
   own?: BandOwnMusic; home?: BandMeter; inner?: number; tr?: number;
   role: BandSectionRole; bars: number; gx: BandGx; start: number; cyc: number; nth: number; level: number;
@@ -339,7 +346,7 @@ interface BandSong extends SongData {
   clips?: unknown; loop?: unknown;
 }
 /** a note of a pattern in a band's song: its length and velocity always there (writeMember's; the schema's) */
-type BandPatternNote = Note & { l: number; v: number };
+type BandPatternNote = Note & { l: number; v: number; hush?: number };
 /** a SUB of a band's pattern */
 interface BandSub { s: number; len: number; lo: number; hi: number; sel?: number; vars: { rep: number; notes: BandPatternNote[] }[]; type?: SubTypeId; life?: SubLifeData }
 interface BandPattern extends Pattern { notes: BandPatternNote[]; subs?: BandSub[] }
@@ -519,6 +526,8 @@ interface BandApi {
   cast(): BandCast | null;
   vocalStyleFor(g: BandGenre | null | undefined): BandVocalStyle | null;
   castRange(g: BandGenre, m: number): number[];
+  PHRASINGS: string[];
+  phrasingOf(voice: string | null | undefined): number;
   castVoice(P: Patch | null | undefined, v: BandVocalStyle | null, m: number, snd: string | undefined): boolean;
   castAmp(g: BandGenre): string | null;
   crashOf(g: BandGenre): string | null;

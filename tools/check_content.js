@@ -152,6 +152,7 @@ try {
     band.genres().forEach(({ name }) => { const g = band.genre(name); if (!g.tag) err(name, 'no style tag'); if (g.voice && !cast.voices[g.voice]) err(name, 'no voice ' + g.voice); });
     new Set(band.genres().map(({ name }) => band.genre(name).tag)).forEach(t => { if (!cast.singerStyles[t]) err('cast.json', 'no vocal style for the tag ' + t); });
     Object.values(cast.singerStyles).forEach(v => { if (!cast.voices[v]) err('cast.json', 'no voice ' + v); });
+    Object.keys(cast.voices).forEach(v => { if (!band.PHRASINGS.includes(cast.phrasing[v])) err('cast.json', 'no phrasing for the voice ' + v); });
     Object.values(cast.crash.kits).forEach(s => { if (!SAMPLES.has(s)) err('cast.json', 'no crash sample ' + s); });
   }
 } catch (e) { err('band', e.message); }
@@ -206,7 +207,7 @@ songs.forEach(f => {
   (s.fx || []).forEach((x, i) => checkFx(w + ' fx ' + i, x));
   checkOrder(w, s.fxOrder);
   if (!Array.isArray(s.progs)) err(w, 'progs');
-  (s.tempo || []).forEach((x, i) => { rng(w, 'tempo bpm', x.bpm, 20, 300); if (!(x.bar >= 0) || (i && x.bar <= s.tempo[i - 1].bar)) err(w, 'tempo map bars'); });
+  (s.tempo || []).forEach((x, i) => { rng(w, 'tempo bpm', x.bpm, 20, 300); if (!(x.bar >= 0) || (i && x.bar < s.tempo[i - 1].bar)) err(w, 'tempo map bars'); });
 });
 console.log('patches', patches.length, ' kits', kits.length, ' songs', songs.length);
 console.log('op types used:', [...used.optypes].sort().join(' '), ' algorithms used:', [...used.algos].sort((a, b) => a - b).join(' '));

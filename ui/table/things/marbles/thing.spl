@@ -1,0 +1,105 @@
+# A wheel that lifts marbles, and a stair of bars (src/stellate88/table/Marbles.h).
+# @title Marble run
+# @about Each pin sends a glass marble down a stair of tuned bars. A high pin sends it from the top.
+thing marbles v1
+  knob COUNT = 33.3
+  knob GEAR = 71.4
+  knob HOPS = 33.3
+  knob FALLS = 18.8
+  knob FORK = 0
+  knob LEFT = 0
+  knob RIGHT = 50
+  knob LEAPS = 33.3
+  knob OCTAVE = 50
+  knob MADE = 0
+  knob RING = 50
+  knob CUP = 100
+  knob GATE = 100
+  knob LEVEL = 78
+  native marbles
+  stands 60 18 29
+  weighs 2600
+  gear COUNT 3.6 15 reach 6.6
+  pins 0:100 6:50 10:67
+  solid box 15.6 0 0 26.6 13 4.2 rim
+  solid box 7 0 4 9 12 14 rim
+  solid box 15.5 0 4 10 12.4 8 rim
+  solid box 3.2 0 0 4.6 8.6 28 rim
+  solid box 9.5 0 16 8.5 8.6 7.5 rim
+  solid box 18.8 0 11 10.6 8.6 9 rim
+  price 0.8
+  control COUNT "Steps round" choice 8 32 "" "How many steps the wheel has."
+  control GEAR "Turns" choice 0 7 "" "A gear inside turns the pins slower or faster than the teeth."
+  mark GEAR 0 "¼"
+  mark GEAR 14.3 "⅓"
+  mark GEAR 28.6 "½"
+  mark GEAR 42.9 "⅔"
+  mark GEAR 57.1 "¾"
+  mark GEAR 71.4 "1"
+  mark GEAR 85.7 "1½"
+  mark GEAR 100 "2"
+  control HOPS "From bar to bar" choice 0 3 "" "How long a marble takes from one bar to the next."
+  mark HOPS 0 "As it falls"
+  mark HOPS 33.3 "One step"
+  mark HOPS 66.7 "A triplet"
+  mark HOPS 100 "Two steps"
+  control FALLS "As it falls" linear 0.08 0.4 "s" "How long it takes, when it does not keep to the song."
+  control FORK "Fork" choice 0 2 "" "Which of the two stairs the marbles go down."
+  mark FORK 0 "Left"
+  mark FORK 50 "Right"
+  mark FORK 100 "By turns"
+  control LEFT "Left stair ends on" choice 1 7 "" "The note of the song's scale that the last bar on the left has."
+  mark LEFT 0 "1"
+  mark LEFT 16.7 "2"
+  mark LEFT 33.3 "3"
+  mark LEFT 50 "4"
+  mark LEFT 66.7 "5"
+  mark LEFT 83.3 "6"
+  mark LEFT 100 "7"
+  control RIGHT "Right stair ends on" choice 1 7 "" "The note of the song's scale that the last bar on the right has."
+  mark RIGHT 0 "1"
+  mark RIGHT 16.7 "2"
+  mark RIGHT 33.3 "3"
+  mark RIGHT 50 "4"
+  mark RIGHT 66.7 "5"
+  mark RIGHT 83.3 "6"
+  mark RIGHT 100 "7"
+  control LEAPS "Up the scale by" choice 0 3 "" "How far apart the bars are."
+  mark LEAPS 0 "One"
+  mark LEAPS 33.3 "Two"
+  mark LEAPS 66.7 "Three"
+  mark LEAPS 100 "Four"
+  control OCTAVE "Octave" choice 2 6 "" "How high the bars are."
+  mark OCTAVE 0 "2"
+  mark OCTAVE 25 "3"
+  mark OCTAVE 50 "4"
+  mark OCTAVE 75 "5"
+  mark OCTAVE 100 "6"
+  control MADE "Bars of" choice 0 2 "" "What the bars are cut from."
+  mark MADE 0 "Rosewood"
+  mark MADE 50 "Steel"
+  mark MADE 100 "Glass"
+  control RING "Rings" linear 0 100 "%" "How long a bar rings."
+  switch CUP "Cup at the end" "Take it away and the marbles roll off over the table, and strike what they meet."
+  switch GATE "Gate open" "Shut, and the wheel turns and lets none go."
+  control LEVEL "Loud" linear 0 100 "%" "How loud it is on the table."
+  main LEVEL
+  group "Wheel" COUNT GEAR GATE
+  group "Stair" HOPS FALLS FORK CUP
+  group "Bars" LEFT RIGHT LEAPS OCTAVE MADE
+  group "Sound" RING LEVEL
+  out "The bars"
+  prints
+  belt 0 0 13 1.6
+  handle LEVEL up
+  handle FALLS across
+  preset "Rosewood" MADE 0 OCTAVE 50 RING 50
+  preset "Steel stair" MADE 50 OCTAVE 75 RING 35 LEAPS 33.3
+  preset "Glass stair" MADE 100 OCTAVE 75 RING 50 LEAPS 0
+  preset "By turns" FORK 100 HOPS 66.7 LEFT 0 RIGHT 66.7
+  preset "No cup" CUP 0 HOPS 0 FALLS 25
+  when knocked "Nothing. The marbles know the way."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "A belt between two wheels makes them turn as often as each other, whatever their counts."
+  when alone "It stands still until something turns it."

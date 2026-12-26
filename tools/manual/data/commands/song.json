@@ -9,6 +9,23 @@
   "documents"
  ],
  "commands": {
+  "song.player": {
+   "about": "Sets how much the players shape a song that came from a score. They bring the tune forward, let phrases rise and fall, and keep long notes alive. At 0 they play exactly what is written.",
+   "args": {
+    "value": "How much, in percent."
+   },
+   "ranges": {
+    "value": "0 to 100"
+   },
+   "units": {
+    "value": "%"
+   },
+   "changes": "the field `play.amount` of the song",
+   "notes": "It works only in a song that came from a score.",
+   "see": [
+    "song.swell"
+   ]
+  },
   "song.tapTempo": {
    "about": "Call once on each beat. The second call sets the tempo and the next calls steady it. Undo takes back the whole run.",
    "why": "The time between calls sets the tempo.",
@@ -667,6 +684,17 @@
    "see": [
     "io.track.inputBus"
    ]
+  },
+  "song.zoom": {
+   "about": "Makes the bars of the song wider or narrower. The tab Movement of a track goes with it.",
+   "args": {
+    "by": "How many times as wide. 2 is twice as wide, 0.5 half, and 0 shows the whole song."
+   },
+   "needs": "the page, open",
+   "see": [
+    "go.zoom"
+   ],
+   "why": "It needs the page, which it moves."
   }
  }
 }

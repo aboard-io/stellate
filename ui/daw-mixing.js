@@ -31,26 +31,44 @@ const gname = (g, nice) => { const n = String((groups()[g] || {}).name || ''); r
 const HEARS = window.S88L10n.table(() => ({ 'NOISE GATE': msg('mixing-opened-by'), VOCODER: msg('mixing-speaks-with'), USER: msg('mixing-second-input') })), // (an effect that names its input is asked in its own word)
   hears = x => window.S88D.effectSheet(x, S())?.input?.label || HEARS[x.type] || msg('mixing-ducked-by');
 
-window.S88Daw.plug('mix', g => {
-  const { U, nice, color, act, edit, say, ask, paint, Z, D } = g, s = S(), n = s.tracks.length, gs = groups();
+/** where a track or a group goes, as menus (the mixer's strips and the picture below ask for the same) */
+window.S88DawMixing = g => {
+  const { nice, act, ask } = g;
 
-  // ======================================================================= where it goes
   /** where sound T can be put, as a list. The same places a drag has */
   const goes = (el, t) => { const tr = S().tracks[t], out = tr.out || 0, into = E.playsInto(S(), t), can = S().tracks.map((x, k) => k).filter(k => k !== t && !E.whyNotInto(S(), t, k));
-    menu(el, [{ head: msg('mixer-goes-to', { name: nice(tr.name) }) }, { label: msg('mixer-the-whole-song'), on: !out, go: () => act('track.out', { t, value: 0 }) }, ...groups().map((_, k) => ({ label: gname(k, nice), on: out === k + 1, go: () => act('track.out', { t, value: k + 1 }) })), groups().length < MOST && { label: msg('mixer-a-new-group'), go: () => act('track.out', { t, value: groups().length + 1 }) },
+    menu(el, [{ head: msg('mixer-goes-to', { name: nice(tr.name) }) }, { label: msg('daw-master'), on: !out, go: () => act('track.out', { t, value: 0 }) }, ...groups().map((_, k) => ({ label: gname(k, nice), on: out === k + 1, go: () => act('track.out', { t, value: k + 1 }) })), groups().length < MOST && { label: msg('mixer-a-new-group'), go: () => act('track.out', { t, value: groups().length + 1 }) },
       ...(can.length || into >= 0 ? [{ head: msg('mixer-it-plays') }, { label: msg('mixer-its-own-instrument'), on: into < 0, go: () => act('track.playsInto', { t, value: 0 }) }, ...can.map(k => ({ label: msg('mixer-s-instrument', { name: nice(S().tracks[k].name) }), on: into === k, go: () => act('track.playsInto', { t, value: k + 1 }) }))] : [])], { label: msg('mixer-where-goes', { name: nice(tr.name) }) }); };
   const groupMenu = (el, k) => menu(el, [{ head: gname(k, nice) }, { label: msg('mixer-rename'), go: () => ask(el, msg('mixer-name-of-the-group'), gname(k, nice), v => act('group.rename', { g: k, value: v })) }, { label: msg('app-remove'), note: msg('mixing-its-sounds-go-to-the-song'), bad: true, go: () => act('group.remove', { g: k }) }], { label: gname(k, nice) });
+  /** the name of the place that track T goes to */
+  const goesTo = t => { const into = E.playsInto(S(), t), o = S().tracks[t].out || 0; return into >= 0 ? nice(S().tracks[into].name) : o && groups()[o - 1] ? gname(o - 1, nice) : msg('daw-master'); };
+  const groupTo = k => { const o = groups()[k].out | 0; return o > k + 1 && groups()[o - 1] ? gname(o - 1, nice) : msg('daw-master'); };
+  const groupGoes = (el, k) => menu(el, [{ head: msg('mixer-goes-to', { name: gname(k, nice) }) }, { label: msg('daw-master'), on: !((groups()[k].out | 0) > k + 1), go: () => act('group.out', { g: k, value: 0 }) },
+    ...groups().map((_, j) => j).filter(j => j > k).map(j => ({ label: gname(j, nice), on: (groups()[k].out | 0) === j + 1, go: () => act('group.out', { g: k, value: j + 1 }) }))], { label: msg('mixer-where-goes', { name: gname(k, nice) }) });
+  /** which sound an effect listens to, and what of it. For drums, one drum of them */
+  const listens = ({ t, slot }, x) => {
+    if (!A.hasKey(x)) return [];
+    const a = { t, slot }, all = A.keyChoices(S(), a), now = A.keyIndex(S(), a, x), cap = hears(x);
+    const say = (q, i) => i ? q.label.split(': ').map(nice).join(', ') : q.label === 'NONE' ? msg('mixer-nothing') : msg('mixer-itself');
+    return [h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'data-k': 'key' + slot, 'aria-label': g.fxName(x) + ', ' + cap, onchange: e => act('insert.key', { ...a, value: e.target.selectedIndex }) }, all.map((q, i) => h('option', { selected: i === now }, say(q, i)))), h('b', null, cap)),
+      A.keyed(x) && x.key >= 0 && knob({ id: 'khp' + slot, label: msg('mixer-low-cut-of-key'), min: 0, max: 127, def: 0, value: x.keyHp || 0, hue: 'tone', shape: 'dial', color: g.color(t), format: v => v < 1 ? msg('mixer-off') : Units.hz(M.eqCutHz ? M.eqCutHz(v) : v), about: msg('mixer-it-takes-no-notice-of-what'), set: (v, id) => act('insert.keyHp', { ...a, value: v }, id), done: g.paint })];
+  };
+  return { goes, goesTo, groupMenu, groupTo, groupGoes, listens };
+};
+
+window.S88Daw.plug('mix', g => {
+  const { U, nice, color, act, edit, say, ask, paint, Z, D } = g, s = S(), n = s.tracks.length, gs = groups(), { goes, groupMenu } = window.S88DawMixing(g);
   const cords = () => S().tracks.flatMap((tr, t) => (tr.inserts || []).filter(x => A.activeKey(S(), x) && S().tracks[x.key]).map(x => [x.key, t])).filter(([a, b]) => a !== b);
   function map(W, H) {
-    const ducks = cords(), side = ducks.length || S().tracks.some((_, t) => E.playsInto(S(), t) >= 0) ? 30 : 0, row = Math.max(31, Math.min(46, (H - 4) / n)), tall = Math.max(H, row * n + 4), cw = clamp((W - side) * 0.27, 74, 170), xg = side + (W - side - cw) / 2, xs = W - Math.min(cw, 112) - 3, sw = Math.min(cw, 112);
+    const ducks = cords(), side = ducks.length || S().tracks.some((_, t) => E.playsInto(S(), t) >= 0) ? 30 : 0, tap = matchMedia('(pointer: coarse)').matches ? 44 : 28, row = Math.max(tap + 3, Math.min(tap + 18, (H - 4) / n)), tall = Math.max(H, row * n + 4), cw = clamp((W - side) * 0.27, 74, 170), xg = side + (W - side - cw) / 2, xs = W - Math.min(cw, 112) - 3, sw = Math.min(cw, 112);
     const yt = t => row * t + row / 2 + 2, slots = gs.length + (gs.length < MOST ? 1 : 0), yg = k => tall * (k + 0.5) / slots, ys = tall / 2, box = h('div', { style: { height: tall + 'px' } }), NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', tall); svg.setAttribute('aria-hidden', 'true');
     const line = (d, c, w = 3, dash) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', c); p.setAttribute('stroke-width', w); p.setAttribute('stroke-linecap', 'round'); if (dash) p.setAttribute('stroke-dasharray', dash); svg.append(p); return p; };
     const bow = (x0, y0, x1, y1) => { const m = (x1 - x0) * 0.5; return `M${x0} ${y0}C${x0 + m} ${y0} ${x1 - m} ${y1} ${x1} ${y1}`; }, loop = (a, b, r) => { const x = side + 1; return `M${x} ${a}C${x - r} ${a} ${x - r} ${b} ${x - 4} ${b}`; }, arrow = (y, c) => line(`M${side - 8} ${y - 4}L${side - 3} ${y}L${side - 8} ${y + 4}`, c, 2.4);
     // (a sound straight to the song passes over the groups, thin, so the groups' own lines are the ones that are read)
     S().tracks.forEach((tr, t) => { const into = E.playsInto(S(), t), o = tr.out || 0; if (into >= 0) { line(loop(yt(t), yt(into), 34), color(t), 3); arrow(yt(into), color(t)); return; } if (o > 0 && gs[o - 1]) line(bow(side + cw, yt(t), xg, yg(o - 1)), color(t), 4); else line(bow(side + cw, yt(t), xs, ys), color(t), gs.length ? 2 : 3).setAttribute('opacity', tr.mute ? 0.25 : gs.length ? 0.5 : 0.8); });
-    gs.forEach((q, k) => { const o = q.out | 0; if (o > k + 1 && gs[o - 1]) line(`M${xg + cw / 2} ${yg(k) + 14}V${yg(o - 1) - 14}`, INK, 4); else line(bow(xg + cw, yg(k), xs, ys), INK, 4); });
+    gs.forEach((q, k) => { const o = q.out | 0; if (o > k + 1 && gs[o - 1]) line(`M${xg + cw / 2} ${yg(k) + tap / 2}V${yg(o - 1) - tap / 2}`, INK, 4); else line(bow(xg + cw, yg(k), xs, ys), INK, 4); });
     ducks.forEach(([a, b]) => { line(loop(yt(a) + 5, yt(b) - 5, 30), DUCK, 2.4, '1 6'); arrow(yt(b) - 5, DUCK); });
-    const at = (x, y, w) => ({ left: x + 'px', top: y - 14 + 'px', width: w + 'px' });
+    const at = (x, y, w) => ({ left: x + 'px', top: y - tap / 2 + 'px', height: tap + 'px', lineHeight: tap + 'px', width: w + 'px' });
     const sounds = S().tracks.map((tr, t) => { const into = E.playsInto(S(), t), o = tr.out || 0, on = ducks.filter(q => q[1] === t).map(q => nice(S().tracks[q[0]].name));
       const e = h('button', { type: 'button', class: 'mx-n snd' + (tr.mute ? ' off' : ''), 'data-k': 'goes' + t, 'data-drop': 't' + t, 'aria-haspopup': 'menu', style: { ...at(side + 1, yt(t), cw), '--c': color(t) }, title: msg('mixer-drag-it-to-where-it-should'),
         'aria-label': msg('mixer-track-routing', {

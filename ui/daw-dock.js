@@ -1,0 +1,76 @@
+// THE HEAD OF THE DOCK UNDER THE SONG: Clip, Devices and Mixer, always the same three in the same place, then whose they are, and at the
+// right the whole window and Close. On a phone the same head is under the bar, with the song and the browser as tabs too
+// (ui/surface-places.js has the shells). Defines window.S88DawDock: a function of the page's helpers (g) and of what the page does.
+(function () {
+'use strict';
+const W = window, msg = W.S88L10n.t, { h, icon } = W.S88Plain, SI = W.S88SynthIcons;
+
+/** which of the three tabs an editor of the page is in */
+const OF = { notes: 'clip', lines: 'clip', chords: 'clip', sound: 'devices', effects: 'devices', mix: 'mixer' };
+
+/** page: { open(tab), close(), whole(), isWhole(), isPhone(), browser(), song() } */
+W.S88DawDock = (g, page) => {
+const { U } = g, song = () => W.S88.song;
+const bars = new Set();
+/** the tab that is open: clip, devices or mixer, on a phone tracks or browser too, or '' while the dock is closed */
+function now() {
+  if (page.isPhone() && page.browser()) return 'browser';
+  return U.shut ? page.isPhone() ? 'tracks' : '' : OF[U.tab] || '';
+}
+/** whose the open things are: the clip, the track, or nothing where they are the whole song's */
+function whose(tab) {
+  const s = song(), t = U.t, tr = s.tracks[t];
+  if (!tr || !tab) return null;
+  const sound = { sign: SI.of(tr).id, c: g.color(t) }, name = g.nice(tr.name);
+  if (tab !== 'clip') return U.bus ? { sign: 'mixer', c: '#555a60', name: g.busName(U.bus) } : { ...sound, name };
+  if (U.tab === 'chords') return { sign: 'keys', c: '#555a60', name: msg('dock-two', { of: msg('tabs-chords'), name: g.secName(U.k) }) };
+  const p = tr.patterns?.[g.patAt(U.k, t)];
+  return { ...sound, name: tr.mode === 4 || !p ? name : msg('dock-two', { of: name, name: g.nice(p.name) }) };
+}
+function go(tab) {
+  if (tab === 'tracks') return page.song();
+  if (tab === 'browser') return page.browser(true);
+  page.open(tab === 'clip' ? 'notes' : tab === 'devices' ? 'sound' : 'mix');
+}
+function draw(el) {
+  const tab = now(), phone = page.isPhone(), it = whose(tab), whole = page.isWhole();
+  const key = [W.S88L10n.lang(), tab, tab === 'mixer' && g.MX?.says(), phone, whole, JSON.stringify(it)].join('|');
+  if (el.dataset.is === key) return;
+  const had = el.contains(document.activeElement) && document.activeElement.dataset.k;
+  el.dataset.is = key;
+  const list = [phone && ['tracks', msg('dock-tracks')], ['clip', msg('track-clip')], ['devices', msg('dock-devices')], ['mixer', msg('dock-mixer')], phone && ['browser', msg('bar-browser')]].filter(Boolean);
+  const tabs = h('div', { class: 'dktabs', role: 'tablist', 'aria-label': phone ? msg('app-view') : msg('dock-name'), onkeydown: e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], all = [...e.currentTarget.children];
+    if (!d) return;
+    e.preventDefault();
+    all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus();
+  } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, onclick: () => go(id) }, name)));
+  const tool = (k, label, sign, go, on) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-pressed': on == null ? null : String(on), onclick: go }, icon(sign, 18));
+  el.replaceChildren(tabs, ...(phone ? [] : [
+    it ? h('span', { class: 'dkof', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 16)), h('b', null, it.name)) : '',
+    h('span', { class: 'sp' }),
+    tab === 'mixer' && g.MX ? h('span', { class: 'dktools' }, g.MX.tools()) : '',
+    tab ? tool('dock.whole', whole ? msg('dock-smaller') : msg('dock-whole'), 'whole', page.whole, whole) : '',
+    tool('dock.shut', tab ? msg('dock-close') : msg('dock-open'), tab ? 'down' : 'up', () => tab ? page.close() : go('clip')),
+  ]));
+  if (had) el.querySelector(`[data-k="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
+}
+/** on a phone, whose they are is a line over the clip and over the devices */
+function said() {
+  const tab = now(), it = page.isPhone() && (tab === 'clip' || tab === 'devices') && whose(tab);
+  return it ? h('div', { class: 'dkof dkline', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 14)), h('b', null, it.name)) : null;
+}
+return {
+  now, OF, said,
+  view(box) {
+    const el = h('div', { class: 'dockhead' });
+    box.append(el);
+    bars.add(el);
+    draw(el);
+    return { show: () => draw(el), resize: () => draw(el), close: () => bars.delete(el) };
+  },
+  paint() { for (const el of bars) draw(el); },
+};
+};
+W.S88DawDock.OF = OF;
+})();

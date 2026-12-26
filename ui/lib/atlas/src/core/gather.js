@@ -110,7 +110,7 @@ const isWhole = lines => !!lines && !lines[lines.length - 1].endsWith('…');
  * @param {Type} type @param {Sized} sized @param {{ name: string, holds: boolean, mark: boolean, sign: string }} n
  * @param {{ w: number, h: number }} box @returns {Label | null} */
 function nameIn(type, sized, n, box) {
-  const U = type.unit, { w, h } = box, weight = n.holds ? 600 : 500, rows = n.holds ? 2 : 3;
+  const U = type.unit, { w, h } = box, weight = n.holds ? 600 : 500, rows = n.holds && !type.whole ? 2 : 3;
   let sign = n.sign, beside = sign ? 1.5 * sized.step * U : 0, step = sized.step;
   const at = (/** @type {number} */ q) => label(type, n.name, q, { w: w - beside, h }, rows, weight);
   let lines = at(step);
@@ -155,8 +155,12 @@ function evenSigns(type, names, box) {
  * @returns {Label | null} */
 function listOf(type, names, more, { w, h }) {
   const U = type.unit, size = 12 * U, lh = 1.5 * size, pad = padOf(w, U), room = w - 2 * pad;
-  const per = Math.floor((h - 2 * pad) / lh), cols = Math.max(1, Math.min(4, Math.floor(room / (170 * U))));
+  const per = Math.floor((h - 2 * pad) / lh);
+  let cols = Math.max(1, Math.min(4, Math.floor(room / (170 * U))));
   if (per < 3 || room < 70 * U) return null;
+  // (names that are not cut have as many columns as the longest of them leaves room for)
+  if (type.whole) cols = Math.min(cols, Math.floor(room / (Math.max(...names.map(t => type.wide(t, 500))) * size + 10 * U)));
+  if (!cols) return null;
   const all = names.length <= per * cols, shown = all ? names.length : per * cols - 1;
   const used = Math.ceil((shown + (all ? 0 : 1)) / per), wide = room / used;
   const lines = names.slice(0, shown).map(t => cut(type, t, size, wide - 10 * U, 500));
@@ -193,7 +197,9 @@ function brood(type, own, at, whole, o) {
   const U = type.unit, c = own.c, r = c.rects, kids = own.kids[at];
   const area = r[4 * at + 2] * whole.w * r[4 * at + 3] * whole.h;
   const gap = A.clamp(0.009 * Math.sqrt(area), 2 * U, 10 * U);
-  const box = kids.map(k => ({ k, w: r[4 * k + 2] * whole.w - gap, h: r[4 * k + 3] * whole.h - gap,
+  // (what a layout keeps in its place has its own room round it)
+  const less = (/** @type {number} */ k) => c.more[k] & 4 ? 0 : gap;
+  const box = kids.map(k => ({ k, w: r[4 * k + 2] * whole.w - less(k), h: r[4 * k + 3] * whole.h - less(k),
     name: c.names[k], sign: o.sign(k) }));
   const sum = box.reduce((a, b) => a + Math.max(0, b.w) * Math.max(0, b.h), 0), mid = middle(box, sum);
   const heads = Math.min(stepUnder(0.8 * A.head({ w: mid, h: mid * 1.3 }), U), 21, o.most);

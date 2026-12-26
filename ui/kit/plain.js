@@ -25,6 +25,8 @@ const ICONS = {
   back: 'M6 5v14M19 5l-9 7 9 7z', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2', redo: 'M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2',
   down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', loop: 'M4 12a6 6 0 0 1 6-6h9M16 3l3 3-3 3M20 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3',
   fwd: 'M9 6l6 6-6 6', back1: 'M15 6l-6 6 6 6', close: 'M6 6l12 12M18 6L6 18', more: 'M5 12h.01M12 12h.01M19 12h.01', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
+  curve: 'M3 17c5 0 5-10 10-10s4 6 8 6', rows: 'M4 6h16M4 12h16M4 18h9', side: 'M4 5h16v14H4zM9.500 5v14', dock: 'M4 5h16v14H4zM4 14h16', whole: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', metro: 'M9 4h6l4 16H5zM12 15l6-9',
+  mixer: 'M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4', zoomout: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6', zoomin: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6M11 8v6',
   drum: 'M3 9c0-2.500 4-4 9-4s9 1.500 9 4-4 4-9 4-9-1.500-9-4zM3 9v7c0 2.500 4 4 9 4s9-1.500 9-4V9', bass: 'M2 16C6-2 9 2 12 12s6 14 10-4', pad: 'M2 8c5-5 8 5 20-1M2 13c5-5 8 5 20-1M2 18c5-5 8 5 20-1',
   voice: 'M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3', lead: 'M2 18V6h7v12h7V6h6v12', keys: 'M3 5h18v14H3zM9 19v-7M15 19v-7', audio: 'M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4',
 };
@@ -36,7 +38,7 @@ function valued(e, o, show) {
   const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), snap = v => clamp(Math.round(v / step) * step, lo, hi);
   let v = clamp(o.value ?? lo, lo, hi);
   const text = () => o.format ? o.format(v) : root.S88L10n ? root.S88L10n.number(Math.round(v)) : String(Math.round(v));
-  const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); show((v - lo) / (hi - lo || 1), text(), live); };
+  const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); if (o.short) e.dataset.short = o.short(v); show((v - lo) / (hi - lo || 1), text(), live); };
   const put = (n, id, live) => { n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
   e.sees = (n, live) => { v = clamp(n, lo, hi); paint(live); }; // (turned by something else: a picture's handle)
   e.setAttribute('role', 'slider'); e.setAttribute('aria-label', o.label); e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', hi);
@@ -48,15 +50,23 @@ function valued(e, o, show) {
   });
   if (o.def != null) e.addEventListener('dblclick', () => { put(o.def, 'def' + (++drags)); o.done && o.done(); });
   /** a drag: at(event, start) gives the value for where the pointer is */
-  e.addEventListener('pointerdown', ev => {
+  const begin = ev => {
     if (o.disabled || ev.button) return;
-    ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); e.setPointerCapture(ev.pointerId);
-    const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }; root.S88Plain.dragging = true; paint(true);
+    ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); try { e.setPointerCapture(ev.pointerId); } catch { /* (it is up already) */ }
+    const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, move = q => put(o.at(q, from, lo, hi), id, true);
+    const up = () => { root.S88Plain.dragging = false; paint(false); o.done && o.done(); };
+    // (a second finger takes it back: ui/kit/hold.js. A page with no song has nothing to take back)
+    if (root.S88Hold && root.S88Doc?.provisional) { if (!root.S88Hold.start(ev, { move, end: up, cancel() { v = from.v; up(); } })) return; }
+    else {
+      const off = () => { for (const [k, f] of [['pointermove', move], ['pointerup', off], ['pointercancel', off]]) e.removeEventListener(k, f); up(); };
+      for (const [k, f] of [['pointermove', move], ['pointerup', off], ['pointercancel', off]]) e.addEventListener(k, f);
+    }
+    root.S88Plain.dragging = true; paint(true);
     if (o.jump) put(o.at(ev, from, lo, hi), id, true);
-    const move = q => put(o.at(q, from, lo, hi), id, true);
-    const up = () => { e.removeEventListener('pointermove', move); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up); root.S88Plain.dragging = false; paint(false); o.done && o.done(); };
-    e.addEventListener('pointermove', move); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
-  });
+  };
+  // (a finger that scrolls the page over a control does not turn it: ui/kit/hold.js)
+  const tap = ev => { if (o.disabled) return; e.focus({ preventScroll: true }); if (o.jump) { put(o.at(ev, { x: ev.clientX, y: ev.clientY, v }, lo, hi), 'tap' + (++drags)); o.done && o.done(); } };
+  if (root.S88Hold?.over) root.S88Hold.over(e, begin, tap); else e.addEventListener('pointerdown', begin);
   paint(false);
   return e;
 }
@@ -103,7 +113,7 @@ function menu(at, items, o = {}) {
   box.style.top = (r.bottom + b.height + 8 < innerHeight || r.top < b.height ? clamp(r.bottom + 5, 8, Math.max(8, innerHeight - b.height - 8)) : r.top - b.height - 5) + 'px';
   const away = ev => { if (!box.contains(ev.target) && !ev.target.closest?.('.fb, .fb-layer')) closeMenu(); }; // (a comment can be about what is in the menu: ui/feedback.js)
   const key = ev => {
-    if (ev.key === 'Escape') { ev.stopPropagation(); closeMenu(); at.focus && at.focus(); return; }
+    if (ev.key === 'Escape') { ev.stopPropagation(); closeMenu(); /* (what it was asked from may have been drawn again meanwhile) */ (at.isConnected ? at : at.dataset?.k && document.querySelector(`[data-k="${at.dataset.k}"]`))?.focus?.(); return; }
     const all = [...box.querySelectorAll('button')], d = { ArrowDown: 1, ArrowUp: -1 }[ev.key];
     if (d) { ev.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); }
   };

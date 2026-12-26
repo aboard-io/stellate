@@ -1,0 +1,68 @@
+# A bossed gong over a tank of water (src/stellate88/table/Gong.h).
+# @title Gong and water
+# @about Strike the gong and let it down into the water: the note bends down with it.
+thing gong v1
+  knob UP = 100
+  knob HAND = 0
+  knob STROKES = 0
+  knob DEGREE = 66.7
+  knob OCTAVE = 0
+  knob PLACE = 55
+  knob HARD = 48
+  knob RING = 60
+  knob LEVEL = 80
+  native gong
+  stands 30 73 105
+  weighs 60000
+  solid box 0 0 0 29.6 62.6 38
+  solid box 0 -33 0 26 2.4 1.8
+  solid box 0 33 0 26 2.4 1.8
+  solid box 0 -33 0 3.6 2.2 102
+  solid box 0 33 0 3.6 2.2 102
+  solid box 3.6 0 38 19.6 60 62
+  solid box 0 -36.6 92 13 5 12
+  solid cylinder 0 33 102 2.6 3.2
+  price 0.9
+  control UP "Held up" linear 0 100 "%" "How high the gong hangs. Under about ninety it begins to go into the water, and at nothing more than half of it is under."
+  control HAND "The beater" linear 0 100 "%" "Pull it back and let it go."
+  control STROKES "Strokes a turn" choice 1 4 "" "How often the belt's wheel lets the beater fall in one turn."
+  mark STROKES 0 "1"
+  mark STROKES 33.3 "2"
+  mark STROKES 66.7 "3"
+  mark STROKES 100 "4"
+  control DEGREE "Note" choice 1 7 "" "Which note of the song's scale it has out of the water. A higher one is smaller."
+  mark DEGREE 0 "1"
+  mark DEGREE 16.7 "2"
+  mark DEGREE 33.3 "3"
+  mark DEGREE 50 "4"
+  mark DEGREE 66.7 "5"
+  mark DEGREE 83.3 "6"
+  mark DEGREE 100 "7"
+  control OCTAVE "Octave" choice 2 4 "" "How high."
+  mark OCTAVE 0 "2"
+  mark OCTAVE 50 "3"
+  mark OCTAVE 100 "4"
+  control PLACE "Struck at" linear 0 100 "%" "The beater slides along its rod, from before the rim to the boss in the middle."
+  control HARD "Beater" linear 0 100 "%" "From thick felt to bare wood."
+  control RING "Rings" linear 0 100 "%" "How long it rings."
+  control LEVEL "Loud" linear 0 100 "%" "How loud it is on the table."
+  main UP
+  group "Hands" UP HAND
+  group "Belt" STROKES
+  group "Notes" DEGREE OCTAVE
+  group "Sound" PLACE HARD RING LEVEL
+  out "The gong"
+  prints
+  belt 0 33 104 1.6
+  handle UP up
+  handle HAND across
+  preset "Over the water" UP 100 OCTAVE 0 PLACE 55 HARD 48 RING 60
+  preset "Half under" UP 18 OCTAVE 0 PLACE 45 HARD 60
+  preset "Thick felt" UP 100 OCTAVE 0 PLACE 75 HARD 25 RING 75
+  preset "At the rim" UP 86 OCTAVE 0 PLACE 10 HARD 65
+  preset "A small one" UP 100 OCTAVE 50 PLACE 50 HARD 45
+  when knocked "The beater taps it, and the water rocks."
+  when blown "Nothing. It weighs too much."
+  when wet "The tank fills up, and it hangs deeper."
+  when tied "A belt turns a cam that lifts the beater and lets it fall."
+  when alone "It rings for a long time, and is still."

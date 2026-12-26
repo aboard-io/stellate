@@ -49,12 +49,12 @@ Table: Words with one meaning in every chapter
 | --- | --- |
 | Click | Press and let go with a mouse, or tap with a finger. |
 | Drag | Press, move and let go. |
-| The list of places | The list at the left, with the song, the tracks and the rooms. [The window](studio-window.md#the-list-of-places) describes it. |
-| The map | The same places as boxes on one surface. The button **Map** shows it. |
+| The browser | The list at the left, with the Library. The button at the left of the bar shows it and hides it. [The window](studio-window.md#the-browser) describes it. |
+| The map | The song, the studios, the Library and this manual on one surface that you zoom. The button **Map** shows it. |
 | The bar | The row of buttons at the top of the window. |
 | The editor | The area under the song, with its tabs. On a phone it fills the screen. |
 | A room | A screen for one kind of work, in the place of the song. |
-| The Library | The list that **Library** opens, with everything that you can put in a song. |
+| The Library | Everything that you can put in a song. The browser at the left lists it. |
 | A studio | One of the [small instruments](studios.md) of the Library. |
 | A part | A stretch of the song with a name, such as Verse. SPL calls it a section. |
 | A step | A sixteenth note, one quarter of a beat in 4/4. |
@@ -67,7 +67,7 @@ The manual is a shelf of the Library. The chapters are in the order of the parts
 
 To open a chapter:
 
-1. Click **Library** in the bar, or press the key /.
+1. Press the key /.
    The Library opens.
 2. Click **Manual**.
    The parts of the manual appear.

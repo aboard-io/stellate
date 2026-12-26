@@ -3,6 +3,7 @@
 // given to it, so a test runs an hour of use in a second, and a terminal, a plug-in or a page all have the same map. What can be done to it is commands.js, and nothing
 // else changes it; a host calls run(), tick() and, for what is locked, answers the hooks. MIT
 import * as A from './math.js';
+import { heldWide, namesEnd } from './src/core/heads.js';
 import * as Lock from './lock.js';
 import * as Space from './space.js';
 import * as Scene from './scene.js';
@@ -43,9 +44,14 @@ function create(o) {
     const all = A.hold({ x: 0, y: 0, w: 1, h: tall() }, size, { share: 0.96, insets: { top, bottom: o.foot ? o.foot() : 0 } });
     const z = size.w * 0.96;
     // A short phone: as wide as it will go, from the top, and the rest is a scroll away. A narrow column is no use to anyone
-    if (size.w >= size.h * 0.8 || all.z >= z) return all;
+    // (and so is a map that is made higher than its window)
+    if (all.z >= z || size.w >= size.h * 0.8 && !(/** @type {any} */ (space.peek(rootId()))?.c.tall)) return all;
     return { z, x: -(size.w - z) / 2 / z, y: -(top + size.w * 0.02) / z };
   }
+  /** a map of fixed places, each with a name of its own */
+  const keeps = () => !!(/** @type {any} */ (space.peek(rootId()))?.c.keeps);
+  /** how far off one can go. All of such a map is its end: farther off there is nothing more to see */
+  const least = () => home().z * (keeps() ? 1 : 0.6);
   const box = () => ({ x: 0, y: top, w: size.w, h: Math.max(1, size.h - top) });
   const unit = () => (o.unit || 1) * set.type;
   const camera = (/** @type {View} */ view) => A.camera(view, space, unit());
@@ -72,13 +78,14 @@ function create(o) {
     steps.reverse();
     const at = (/** @type {number} */ z) => {
       let s = { x: 0, y: 0, w: 1, h: 1 / root.c.aspect };
-      let depth = 0, owner = { h: root, i: 0 };
+      let depth = 0, owner = { h: root, i: 0 }, edge = -Infinity;
       for (const { h, i, k } of steps) {
         const f = A.inner(h, i, s, depth, unit() / z, owner);
         if (!f.join) { s = A.child(f, h, k); ++depth; }
+        edge = Math.max(edge, namesEnd(h.c.heads, f));
         owner = { h, i: k };
       }
-      return s;
+      return { ...s, beside: s.x >= edge - 1e-9 && edge > 0 };
     };
     return { ...at(v.z), at };
   }
@@ -117,13 +124,15 @@ function create(o) {
   /** @param {Target} w */
   function frameOf(w, share = FILL, lock = false) {
     const height = Math.max(1, size.h - top);
+    // (the names of the rows are held at the left of it)
+    const names = !lock && /** @type {any} */ (w).beside ? heldWide(size.w, unit()) : 0, wide = size.w - names;
     const maxAspect = lock ? Math.max(1, size.w / 200) : Infinity;
     const fit = (/** @type {number} */ z) => {
       const r = atScale(w, z);
       const most = lock ? r.w * Math.max(1, size.h / 200) : Infinity;
-      return Math.max(Math.min(r.w, r.h * maxAspect) / size.w, Math.min(r.h, most) / height) * z;
+      return Math.max(Math.min(r.w, r.h * maxAspect) / wide, Math.min(r.h, most) / height) * z;
     };
-    let lo = 0, hi = Math.min(1e13, share * size.w / w.w);
+    let lo = 0, hi = Math.min(1e13, share * wide / w.w);
     while (hi < 1e13 && fit(hi) < share - 1e-12) hi = Math.min(1e13, hi * 2);
     // The common width-limited case already fits.
     if (Math.abs(fit(hi) - share) < 1e-12) lo = hi;
@@ -132,8 +141,11 @@ function create(o) {
       if (fit(z) < share) lo = z;
       else hi = z;
     }
-    const z = Math.max(floor, hi), r = atScale(w, z);
-    return { z, x: r.x + (r.w - size.w / z) / 2, y: r.y + (r.h - (size.h + top) / z) / 2 };
+    // (on a map of fixed places a thing as wide as all of it is gone to and not away from: no farther off than the whole)
+    const kept = !lock && /** @type {any} */ (space.peek(rootId()))?.c.keeps;
+    const z = Math.max(floor, hi, kept ? home().z : 0), r = atScale(w, z);
+    const to = { z, x: r.x + (r.w - (size.w + names) / z) / 2, y: r.y + (r.h - (size.h + top) / z) / 2 };
+    return kept ? within(to) : to;
   }
   const isLocked = () => lock.state === 'locked' || lock.state === 'pulling', going = () => !!(L && L.going);
   const stop = () => { way = null; slide = null; goal = null; after = null; };
@@ -141,14 +153,25 @@ function create(o) {
     if (![n.x, n.y, n.z].every(Number.isFinite)) return;
     v = { x: n.x, y: n.y, z: A.clamp(n.z, floor, 1e13) };
     // Constrain a drag, but never move the target of a pinch to a margin.
-    if (!n.mapPoint) keep();
+    if (!n.mapPoint || keeps()) keep();
     woke();
   }
   /** What there is fills the window: past an edge of the map there is only as much as shows that it is the edge. (A map that could be pushed nearly away left
    * people in a blank window) @param {View} n @returns {View} */
   function within(n) {
+    if (keeps()) return inside(n);
     const W = size.w / n.z, H = (size.h - top) / n.z, y0 = -top / n.z, e = ends(), low = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ s) => Math.min(a, b - s) - EDGE * s;
     return { z: n.z, x: A.clamp(n.x, low(e.x, e.x1, W), Math.max(e.x, e.x1 - W) + EDGE * W), y: y0 + A.clamp(n.y - y0, low(e.y, e.y1, H), Math.max(e.y, e.y1 - H) + EDGE * H) };
+  }
+  /** the same on a map of fixed places. Its margins are the share of the window that they have when all of it is seen, so that
+   * going out ends in that view, wherever one comes from @param {View} n @returns {View} */
+  function inside(n) {
+    const h = home(), e = ends(), sides = (/** @type {number} */ at, /** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ at0, /** @type {number} */ all, /** @type {number} */ seen) => {
+      const low = from - (from - at0) / all * seen, high = to + Math.max(.02, (at0 + all - to) / all) * seen - seen;
+      return A.clamp(at, low, Math.max(low, high));
+    };
+    const W = size.w / n.z, H = (size.h - top) / n.z, y0 = top / n.z, hy = h.y + top / h.z;
+    return { z: n.z, x: sides(n.x, e.x, e.x1, h.x, size.w / h.z, W), y: sides(n.y + y0, e.y, e.y1, hy, (size.h - top) / h.z, H) - y0 };
   }
   /** where the things on the map begin and end: its own margin, close to, is as wide as a window */
   function ends() {
@@ -203,7 +226,8 @@ function create(o) {
 
   /** to a thing, wherever it is: the chunks on the way are asked for, and when they are here its place is known @param {string} id @param {{ share?: number, lock?: boolean, now?: boolean, eye?: number[] }} [q] */
   function go(id, q = {}) {
-    const b = scene.of(id);
+    // (closed again, it goes back to where one was before)
+    const b = scene.of(id), from = !q.lock ? null : L ? L.from : { ...v };
     stop();
     const options = q.now ? { ms: 0 } : {};
     if (b && b.kind === 'bundle') {
@@ -218,7 +242,7 @@ function create(o) {
     }
     const n = ++goals, near = space.holder(id);
     goal = { id, path: near && placeOf(id) ? [near] : null, share: q.share || FILL,
-      lock: !!q.lock, now: !!q.now, eye: q.eye || null, n };
+      lock: !!q.lock, now: !!q.now, eye: q.eye || null, n, from };
     woke();
     if (goal.path) return;
     Promise.resolve().then(() => space.source.path(id)).then((/** @type {string[]} */ p) => { if (goal && goal.n === n) { goal.path = p; woke(); } }, () => { if (goal && goal.n === n) lost(goal); });
@@ -246,10 +270,11 @@ function create(o) {
     // (what is long and thin is a strip when all of it is in the window, and is not drawn, so it could never be opened: its middle is framed)
     chosen = g.id;
     const to = frameOf(w, g.lock ? Math.max(g.share, FILL) : g.share, g.lock);
-    if (g.lock) after = { id: g.id, n: 0 };
+    if (g.lock) after = { id: g.id, n: 0, from: g.from };
     fly(to, g.now ? { ms: 0 } : {});
   }
-  /** a thing to lock as soon as it is drawn @type {{ id: string, n: number } | null} */ let after = null;
+  /** a thing to lock as soon as it is drawn, and where the eye was before @type {{ id: string, n: number, from?: any } | null} */ let after = null;
+  /** where the eye was before it was sent to what is being opened now @type {any} */ let came = null;
 
   // ---- the lock's way in and out. The box over the map and the camera go by the same amount, so the map does not slide under it
   function send(/** @type {any} */ e) {
@@ -266,7 +291,7 @@ function create(o) {
     const c = h.c;
     return { id, name: c.names[i], kind: c.kinds[c.kind[i]], chunk: c.id, i, ...A.place(v, w), depth: 1, near: false, head: 0, parts: !!(c.more[i] & 1) || h.kids[i].length > 0, like: c.like && c.likes ? c.likes[c.like[i]] : '', more: c.more[i], up: c.up[i] >= 0 ? c.ids[c.up[i]] : null, size: c.size[i], note: c.notes[i] };
   }
-  function enter(/** @type {string} */ id) { const n = known(id); if (!n) { lock.lose(); return; } const w = worldOf(n), from = lock.by === 'press' ? { ...v } : null; stop(); after = null; L = { id, n: { ...n }, w, from, t0: now, a: { x: n.x, y: n.y, w: n.w, h: n.h }, view: { ...v }, going: 'in', p: 0 }; chosen = id; if (hook.begin) hook.begin(L); woke(); }
+  function enter(/** @type {string} */ id) { const n = known(id); if (!n) { lock.lose(); return; } const w = worldOf(n), from = came || (lock.by === 'press' ? { ...v } : null); stop(); after = null; L = { id, n: { ...n }, w, from, t0: now, a: { x: n.x, y: n.y, w: n.w, h: n.h }, view: { ...v }, going: 'in', p: 0 }; chosen = id; if (hook.begin) hook.begin(L); woke(); }
   /** what is beside the open thing and can be opened as it is, in the map's order. Of a part of a file: what is beside the file */
   function beside() {
     if (!L || L.going) return []; const id = space.text(L.id, 0, 0).whole || L.id, at = space.holder(id), h = at && space.peek(at); if (!h) return []; const c = h.c, i = h.at.get(id); if (i == null) return [];
@@ -328,9 +353,9 @@ function create(o) {
     let list = null; const covered = L && !L.going;
     if (!covered) {
       if (goal && goal.path) for (const k of goal.path) wants.add(k); const s0 = space, s = scene.build(v, size, dt, { layer: set.layer, chosen, found: found || lit && lit.ids, under: found ? foundUnder : lit ? lit.under : null, calm: set.calm, still: still(), end: way ? way.to : null, unit: (o.unit || 1) * set.type, ground: set.ground, look: set.ground === 'paper' ? wears : undefined, soon: wants, like: set.like, from: turning && turning.from, turn: turning ? (turning.t0 < 0 ? 0 : (now - turning.t0) / TURN_MS) : 1 }); if (turning && s0.peek(rootId())) { if (turning.t0 < 0) turning.t0 = now; else if (now - turning.t0 >= TURN_MS) turning = null; more = true; } wants.clear(); list = s.list; if (chosen && chosen.includes(' more ') && !scene.of(chosen)) chosen = null; more = more || s.busy || going() || !!goal; if (ready && s.holes) ++holes;
-      if (after && !way && !goal) { if (known(after.id)) { const id = after.id; after = null; asText(id); more = true; } else if (++after.n > 120) { after = null; say('It cannot be seen here to be opened'); } else more = true; }
+      if (after && !way && !goal) { if (known(after.id)) { const id = after.id; came = after.from; after = null; asText(id); came = null; more = true; } else if (++after.n > 120) { after = null; say('It cannot be seen here to be opened'); } else more = true; }
     }
-    if (!ready && space.peek(rootId())) { ready = true; floor = home().z * 0.6; v = home(); more = true; moved(); }
+    if (!ready && space.peek(rootId())) { ready = true; floor = least(); v = home(); more = true; moved(); }
     return { list, more: more || !!way || !!slide };
   }
   /** @type {Set<string>} */ const wants = new /** @type {any} */ (globalThis).Set();
@@ -342,7 +367,7 @@ function create(o) {
     size = { w, h };
     upend();
     if (!ready) return;
-    floor = home().z * 0.6;
+    floor = least();
     if (L || was.w <= 1) return;
     way = null;
     if (homeward) { v = home(); return; }
@@ -383,7 +408,7 @@ function create(o) {
     if (q.fly && !still()) for (const s of scene.shown) if (s.kind !== 'bundle') from.set(s.id, { x: s.x, y: s.y, w: s.w, h: s.h });
     next = null; stop(); drop();
     if (whole) { space.close(); space = whole.space; whole = null; }
-    space.close(); space = q.space; scene = q.scene; chosen = null; floor = home().z * 0.6; v = home();
+    space.close(); space = q.space; scene = q.scene; chosen = null; floor = least(); v = home();
     turning = from.size ? { from, t0: -1 } : null;
     if (aim) go(aim, { now: !q.fly, lock: opens });
     if (set.calm === 'only' && lit) swap();
@@ -436,7 +461,7 @@ function create(o) {
 
   const m = {
     // what a command may do (commands.js). Nothing here is for a host to call but run and tick
-    fly, go, stop, look, send, change, refreshActivity, say, home, beside, trade, frameOf, worldOf, placeOf,
+    fly, go, stop, look, send, change, refreshActivity, say, home, beside, trade, frameOf, worldOf, placeOf, within,
     isLocked, going, box, still,
     /** another look. The place is kept @param {any} l */
     dress(l) { wears = l; woke(); },
@@ -448,7 +473,7 @@ function create(o) {
     get view() { return camera(v); },
     get size() { return size; },
     get top() { return top; },
-    get floor() { return floor; },
+    get floor() { return floor; }, get keeps() { return keeps(); },
     get unit() { return unit(); },
     get now() { return now; },
     get chosen() { return chosen; },

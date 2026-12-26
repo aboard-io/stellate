@@ -168,11 +168,11 @@ async function keep(c, a) {
   const t = a.t ?? room(song, at, steps);
   q.kept = 1;
   turn();
-  if (t >= 0) return [O.insert(['tracks', t, 'clips'], (song.tracks[t].clips || []).length, clip)];
-  const ops = Desk.beside(song, Math.min(q.t, song.tracks.length - 1), msg('copier-track'), clip);
-  if (ops) return ops;
+  const say = window.S88Host.say, ops = t >= 0 ? window.S88Cells.fitted(song, [O.insert(['tracks', t, 'clips'], (song.tracks[t].clips || []).length, clip)], say)
+    : Desk.beside(song, Math.min(q.t, song.tracks.length - 1), msg('copier-track'), clip);
+  if (ops?.length) return ops;
   q.kept = 0;
-  window.S88Host.say(msg('copier-full'));
+  if (!ops) say(msg('copier-full')); // (none: it was said why)
   return false;
 }
 
@@ -196,7 +196,7 @@ C.defs('copier', [
   { id: 'copier.hear', args: { sheet: 'int?' }, ...say('hear'), needs,
     when: (c, a) => !sheetError(c, a), whyNot: sheetError, gen: () => null,
     run(c, a) { hear(find(a.sheet)); } },
-  { id: 'copier.stop', args: {}, ...say('stop'), run() { if (heard()) Desk.stop(); } },
+  { id: 'copier.stop', args: {}, gen: () => null, ...say('stop'), run() { if (heard()) Desk.stop(); } },
   { id: 'copier.keep', args: { sheet: 'int?', t: 'int?', bar: 'int?' }, ...say('keep'), needs,
     when: (c, a) => !keepError(c, a), whyNot: keepError, gen: () => null, run: keep },
   { id: 'copier.bin', args: { sheet: 'int?' }, ...say('bin'), needs,

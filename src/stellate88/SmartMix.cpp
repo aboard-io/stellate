@@ -449,14 +449,19 @@ Json smartMix(const Song& s, const Json& doc, const Json& opts) {
     // a drum track named PERC (or a second drum track) takes the PERC target
     int firstDrums = -1;
     for (int t = 0; t < s.nTracks; ++t) if (parts.tracks[size_t(t)].role == ROLE_DRUMS && parts.tracks[size_t(t)].sounds && !hasWord(s.tracks[size_t(t)].name, { "PERC" })) { firstDrums = t; break; }
+    // (opts.places: each part's own, in dB against each other, in place of its role's: a console's, ui/consoles.js)
+    const Json& places = opts["places"];
     auto placeOf = [&](int t) {
+        if (places[size_t(t)].isNumber()) return places[size_t(t)].num();
         const int role = parts.tracks[size_t(t)].role;
         if (role == ROLE_DRUMS && (hasWord(s.tracks[size_t(t)].name, { "PERC" }) || (firstDrums >= 0 && t != firstDrums))) return perc;
         if ((role == ROLE_KEYS || role == ROLE_PAD) && hasWord(s.tracks[size_t(t)].name, { "GUITAR", "GTR" })) return tgt[role] + GUITAR_DB - PLACE_DB[role] - sparse;
         return tgt[std::clamp(role, 0, ROLE_COUNT - 1)] - (!behind[size_t(t)] ? 0.0 : role == ROLE_VOICE ? CHOIR_BACK_DB : LEAD_BACK_DB);
     };
     // (opts.raise: dB over its place for a part that would be lost there: SmartClear.h)
-    auto offsetOf = [&](int t) { return placeOf(t) + std::clamp(opts["raise"][size_t(t)].num(0), 0.0, 3.0); };
+    // (opts.words {t, db}: where the words of the one who sings them are followed, from her place: SmartClear.h)
+    const Json& words = opts["words"];
+    auto offsetOf = [&](int t) { return placeOf(t) + std::clamp(opts["raise"][size_t(t)].num(0), 0.0, 3.0) + (words["t"].integer(-1) == t ? words["db"].num(0) : 0); };
     const auto on = [&](const char* k) { return !(opts[k].isNumber() && opts[k].num() == 0); };
     Json ops = Json::array();
     std::vector<Json> perTrack(size_t(s.nTracks), Json::object());
@@ -491,7 +496,21 @@ Json smartMix(const Song& s, const Json& doc, const Json& opts) {
     A -= std::min(24.0, shortfall);
     // heard: the faders are set, not nudged, so they do not depend on where they stood. The highest goes to 90 (a LEVEL
     // lane's top to 114 of its 127), and the master's trim, the first thing in its chain, makes up what is left
-    if (heard.ok) {
+    // (opts.near: dB within which a part is where it belongs. The others are brought to the middle of the parts as they
+    // stand, those near it stay, and the whole is set only if it is off too: a mix that is right already is left as it is)
+    const double near = heard.ok ? opts["near"].num(0) : 0;
+    double all = 0; // (dB that every fader goes down by, where one has no room to come up: the master's trim makes it up)
+    if (near > 0) {
+        A = pct(anchors, 50);
+        for (int t = 0; t < s.nTracks; ++t) {
+            const Part& x = parts.tracks[size_t(t)];
+            if (!x.sounds || s.tracks[size_t(t)].level <= 0) continue;
+            const int top = laneTopOf(t);
+            const double up = A + offsetOf(t) - x.ruleDb, room = 20 * s88m::log10(top > 0 ? 127.0 / top : 100 / double(s.tracks[size_t(t)].level));
+            if (up > near) all = std::max(all, up - room);
+        }
+    }
+    if (heard.ok && near <= 0) {
         A = 1e9;
         for (int t = 0; t < s.nTracks; ++t) {
             const Part& x = parts.tracks[size_t(t)];
@@ -512,8 +531,9 @@ Json smartMix(const Song& s, const Json& doc, const Json& opts) {
         std::string why = tr.mute ? "muted" : !x.sounds ? "silent" : "within";
         if (x.sounds && levels) {
             const double off = x.ruleDb - (A + offsetOf(t));
-            if (heard.ok) { if (std::fabs(off) > 0.25) { delta = -off; why = off > 0 ? "down" : "up"; } } // (heard, not reckoned: all the way)
+            if (heard.ok) { if (std::fabs(off) > std::max(0.25, near)) { delta = -off; why = off > 0 ? "down" : "up"; } } // (heard, not reckoned: all the way)
             else if (std::fabs(off) > 1.5) { delta = -deadBandMove(off); why = off > 0 ? "down" : "up"; }
+            delta -= all;
         }
         // a track with LEVEL lanes plays at their values where they hold (Process.cpp): they move with the fader, by as
         // much (at most to 127, the fader's 100)
@@ -576,6 +596,7 @@ Json smartMix(const Song& s, const Json& doc, const Json& opts) {
     if (sum > -90 && levels) g = std::round(std::clamp(target - sum, -24.0, 24.0) * 100) / 100;
     // heard: the output is where it is, and the faders move the mix by what they do to its sum
     if (heard.ok && heard.master > -60 && levels && sumP > 0 && sumP0 > 0) g = std::round(std::clamp(g0 - db10(sumP / sumP0) + (target - heard.master) / opts["heard"]["slope"].num(1), -24.0, 24.0) * 100) / 100;
+    if (near > 0 && std::fabs(target - heard.master) <= near / 2 && std::fabs(g - g0) <= near / 2) g = g0;
     if (std::fabs(g - g0) >= 0.01) {
         Json path = Json::array();
         path.push("mix");

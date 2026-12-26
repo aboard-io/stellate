@@ -1,0 +1,87 @@
+# A wheel of quills over two pairs of steel strings (src/stellate88/table/Quills.h).
+# @title Tremolo wheel
+# @about A wheel of quills plucks two pairs of strings, over and over. Let it down for loud, and slide it along for the tone.
+thing quills v1
+  knob DOWN = 55
+  knob PLACE = 60
+  knob SPEED = 22.5
+  knob GEAR = 57.1
+  knob QUILLS = 45.5
+  knob FIRST = 12.5
+  knob SECOND = 62.5
+  knob OCTAVE = 0
+  knob KEYS = 0
+  knob HARD = 18
+  knob RING = 50
+  knob LEVEL = 80
+  native quills
+  stands 68 27 30
+  weighs 1900
+  solid cylinder -14 0 0 13.2 8.6
+  solid box 8 0 0 44 9 9
+  solid box 28.6 0 0 2.6 10 25
+  solid box -3 0 8 62 3 14
+  solid box -8 0 8 21 10.8 14
+  solid cylinder 28.6 0 25 2.6 3.4
+  solid cylinder -31.5 0 0 4.4 20
+  price 2.6
+  control DOWN "Let down" linear 0 100 "%" "How far the quills reach into the strings. At 0 they pass over them."
+  control PLACE "Along the strings" linear 0 100 "%" "From beside the bridge to over the middle."
+  control SPEED "Crank" linear 0 4 "turns/s" "How fast it turns with no belt on it."
+  control GEAR "On a belt" choice 0 7 "" "How often it goes round in one turn of the belt."
+  mark GEAR 0 "½"
+  mark GEAR 14.3 "1"
+  mark GEAR 28.6 "2"
+  mark GEAR 42.9 "3"
+  mark GEAR 57.1 "4"
+  mark GEAR 71.4 "6"
+  mark GEAR 85.7 "8"
+  mark GEAR 100 "12"
+  control QUILLS "Quills" choice 1 12 "" "How many there are. With eight, they come to the one pair just between the other's."
+  control FIRST "First pair" choice 0 8 "" "The note of the song's scale it is stopped at."
+  mark FIRST 0 "Off"
+  mark FIRST 12.5 "1"
+  mark FIRST 25 "2"
+  mark FIRST 37.5 "3"
+  mark FIRST 50 "4"
+  mark FIRST 62.5 "5"
+  mark FIRST 75 "6"
+  mark FIRST 87.5 "7"
+  mark FIRST 100 "8"
+  control SECOND "Second pair" choice 0 8 "" "The note of the song's scale it is stopped at."
+  mark SECOND 0 "Off"
+  mark SECOND 12.5 "1"
+  mark SECOND 25 "2"
+  mark SECOND 37.5 "3"
+  mark SECOND 50 "4"
+  mark SECOND 62.5 "5"
+  mark SECOND 75 "6"
+  mark SECOND 87.5 "7"
+  mark SECOND 100 "8"
+  control OCTAVE "Octave" choice 4 5 "" "How high."
+  mark OCTAVE 0 "4"
+  mark OCTAVE 100 "5"
+  switch KEYS "Keys stop them" "It plays the notes that you hold, and is silent without."
+  control HARD "Quills are" linear 0 100 "%" "From soft leather to horn."
+  control RING "Rings" linear 0 100 "%" "A cloth by the bridge, or none."
+  control LEVEL "Loud" linear 0 100 "%" "How loud it is on the table."
+  main DOWN
+  group "Hands" DOWN PLACE
+  group "Turned by" SPEED GEAR QUILLS
+  group "Notes" FIRST SECOND OCTAVE KEYS
+  group "Sound" HARD RING LEVEL
+  out "The strings"
+  prints
+  belt 28.6 0 27 1.6
+  handle DOWN up
+  handle PLACE across
+  preset "A hard roll" DOWN 60 PLACE 45 SPEED 35 QUILLS 63.6 FIRST 12.5 SECOND 62.5
+  preset "Slow enough to count" DOWN 55 PLACE 60 SPEED 12.5 QUILLS 45.5 FIRST 12.5 SECOND 37.5
+  preset "One pair" DOWN 50 PLACE 40 SPEED 40 QUILLS 63.6 SECOND 0
+  preset "Hollow" DOWN 45 PLACE 95 SPEED 45 HARD 25
+  preset "Played" DOWN 60 KEYS 100 SPEED 42.5 QUILLS 63.6
+  when knocked "The wheel jumps on the strings."
+  when blown "Nothing."
+  when wet "The strings go flat, and are dull until they are dry."
+  when tied "A belt turns the wheel, through a gear."
+  when alone "Somebody turns the crank. Let the wheel up, and it goes round without a sound."

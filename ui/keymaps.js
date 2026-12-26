@@ -1,4 +1,4 @@
-// Customizable pro keymaps (Stellate, Logic, Ableton) + user overrides + ARIA live status announcements.
+// Customizable pro keymaps (our own, and two that hands may know from elsewhere) + user overrides + ARIA live status announcements.
 // Zero dependencies. Works in browser (window.S88Keymaps) and Node (module.exports).
 (function (root) {
 'use strict';
@@ -9,11 +9,19 @@ const KEY_OVERRIDES = 's88.keymap.overrides';
 const PRESETS = {
   stellate: {
     'transport.toggle': 'space',
-    'transport.rewind': 'home',
+    'transport.rewind': 'enter',
     'transport.loop': 'l',
     'transport.record': 'r',
     'edit.undo': 'cmd+z',
     'edit.redo': 'cmd+shift+z',
+    'track.mute': 'm',
+    'track.solo': 's',
+    'track.lanes': 'a',
+    'clip.split': 'cmd+e',
+    'song.keep': 'cmd+s',
+    'view.browser': 'b',
+    'view.mixer': 'x',
+    'view.mixerWhole': 'shift+x',
     'view.find': '/',
     'library.alike': '.',
     'view.fit': '0',
@@ -25,13 +33,21 @@ const PRESETS = {
     'drawer.toggle': '',
     'drawer.notes': '',
   },
-  logic: {
+  pencil: {
     'transport.toggle': 'space',
     'transport.rewind': 'enter',
     'transport.loop': 'c',
     'transport.record': 'r',
     'edit.undo': 'cmd+z',
     'edit.redo': 'cmd+shift+z',
+    'track.mute': 'm',
+    'track.solo': 's',
+    'track.lanes': 'a',
+    'clip.split': 'cmd+e',
+    'song.keep': 'cmd+s',
+    'view.browser': 'b',
+    'view.mixer': 'x',
+    'view.mixerWhole': 'shift+x',
     'view.find': 'cmd+f',
     'library.alike': '.',
     'view.fit': 'z',
@@ -40,16 +56,24 @@ const PRESETS = {
     'view.zoomOut': 'cmd+-',
     'view.back': 'esc',
     'view.toggleMap': '',
-    'drawer.toggle': 'x',
+    'drawer.toggle': '',
     'drawer.notes': 'p',
   },
-  ableton: {
+  classic: {
     'transport.toggle': 'space',
     'transport.rewind': 'home',
     'transport.loop': 'cmd+l',
     'transport.record': 'f9',
     'edit.undo': 'cmd+z',
     'edit.redo': 'cmd+shift+z',
+    'track.mute': 'm',
+    'track.solo': 's',
+    'track.lanes': 'a',
+    'clip.split': 'cmd+e',
+    'song.keep': 'cmd+s',
+    'view.browser': 'b',
+    'view.mixer': 'x',
+    'view.mixerWhole': 'shift+x',
     'view.find': 'cmd+f',
     'library.alike': '.',
     'view.fit': '0',
@@ -188,6 +212,47 @@ function formatCombo(combo) {
   }).join(mac ? '' : '+');
 }
 
+// What the pointer has pressed since the keyboard last went anywhere, by its data-k where it has one (the page is made again under it)
+const pressed = new Set();
+if (typeof document !== 'undefined') {
+  addEventListener('pointerdown', e => { const on = e.target.closest?.('button, [role], a, summary'); if (on) pressed.add(on.dataset.k || on); }, true);
+  addEventListener('keydown', e => { if (/^(Tab|Arrow|F6$)/.test(e.key)) pressed.clear(); }, true);
+
+  // A button is pressed when the finger, the mouse or Space comes up again. The page can be made again in between (the song has just
+  // stopped, a level has come in), and the browser then presses nothing: the button that went down is gone. The one in its place is
+  // pressed instead. Not after a drag, and not when going down has already done something
+  const BUTTON = 'button[data-k], summary[data-k], a[data-k], [role][data-k]';
+  /** @type {{ el: HTMLElement, by: any, x: number, y: number } | null} */
+  let down = null;
+  const goes = (e, el) => { down = el ? { el, by: e, x: e.clientX, y: e.clientY } : null; };
+  /** what stands now where the button that went down was */
+  const instead = at => { const was = down; down = null; return was && !was.el.isConnected && !was.by.defaultPrevented && at?.dataset.k === was.el.dataset.k && !at.disabled ? was : null; };
+  addEventListener('pointerdown', e => goes(e, e.isPrimary && !e.button && e.target.closest?.(BUTTON)), true);
+  addEventListener('pointercancel', () => { down = null; }, true);
+  addEventListener('blur', e => { if (e.target === root) down = null; }, true);
+  addEventListener('pointerup', e => {
+    if (!down || down.by.pointerId !== e.pointerId) return;
+    const at = /** @type {any} */ (document.elementFromPoint(e.clientX, e.clientY))?.closest(BUTTON), was = instead(at);
+    if (was && Math.hypot(e.clientX - was.x, e.clientY - was.y) < 6) at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: root, detail: 1, clientX: e.clientX, clientY: e.clientY }));
+  }, true);
+  addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat) goes(e, e.target.closest?.(BUTTON)); }, true);
+  addEventListener('keyup', e => {
+    if (e.key !== ' ' || !down || down.by.key !== ' ') return;
+    const at = /** @type {any} */ (document.activeElement)?.closest(BUTTON);
+    if (instead(at)) { e.preventDefault(); at.click(); }
+  }, true);
+}
+/** Whether the keyboard has gone to this control, so that Space and Return press it. One that was pressed with the pointer has them only
+ *  after the keyboard has moved: a person who has muted a track with the mouse, and presses Space, wants the song to play. (The browser
+ *  says :focus-visible of it as soon as any key is down.) */
+const reached = el => !!el?.matches?.(':focus-visible') && !pressed.has(el.dataset.k || el);
+
+/** whether a key belongs to the field that it was pressed in. A fader has the keys that turn it, and the others are the page's */
+function inField(e) {
+  const f = e.target.closest?.('input, select, textarea, [contenteditable]');
+  return !!f && (f.type !== 'range' || /^(Arrow|Page|Home$|End$)/.test(e.key));
+}
+
 function match(e) {
   const combo = eventCombo(e);
   if (!combo) return null;
@@ -245,6 +310,8 @@ const api = {
   eventCombo,
   normCombo,
   match,
+  inField,
+  reached,
   announce,
   onChange,
 };

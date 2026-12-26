@@ -2916,6 +2916,22 @@
       "id",
       "value"
     ],
+    "cell.clear": [
+      "value"
+    ],
+    "cell.clearAll": [
+      "list",
+      "value"
+    ],
+    "cell.copy": [
+      "t",
+      "at",
+      "value"
+    ],
+    "cell.copyAll": [
+      "list",
+      "value"
+    ],
     "cell.copyNotes": [
       "k",
       "open",
@@ -2927,6 +2943,19 @@
       "t",
       "pad",
       "lane",
+      "value"
+    ],
+    "cell.move": [
+      "to",
+      "toT",
+      "copy",
+      "value"
+    ],
+    "cell.moveAll": [
+      "list",
+      "by",
+      "down",
+      "copy",
       "value"
     ],
     "cell.newNotes": [
@@ -2944,11 +2973,30 @@
       "t",
       "value"
     ],
+    "cell.paste": [
+      "value"
+    ],
+    "cell.pasteAll": [
+      "t",
+      "at",
+      "value"
+    ],
+    "cell.repeat": [
+      "value"
+    ],
     "cell.set": [
       "alone",
       "k",
       "p",
       "t",
+      "value"
+    ],
+    "cell.split": [
+      "value"
+    ],
+    "cell.trim": [
+      "from",
+      "to",
       "value"
     ],
     "chance.do": [
@@ -4296,6 +4344,11 @@
     "design.use": [
       "value"
     ],
+    "design.whole": [
+      "id",
+      "fx",
+      "value"
+    ],
     "design.wire": [
       "from",
       "out",
@@ -4303,6 +4356,7 @@
       "in",
       "add",
       "cord",
+      "normal",
       "value"
     ],
     "disk.delete": [
@@ -6038,6 +6092,9 @@
     "mix.summingDrive": [
       "value"
     ],
+    "mix.voiceRoom": [
+      "value"
+    ],
     "mix.wander": [
       "seed",
       "value"
@@ -6310,26 +6367,6 @@
       "dst",
       "mode",
       "amt",
-      "value"
-    ],
-    "night.do": [
-      "id",
-      "value"
-    ],
-    "night.knock": [
-      "value"
-    ],
-    "night.stay": [
-      "on",
-      "value"
-    ],
-    "night.trick": [
-      "id",
-      "on",
-      "value"
-    ],
-    "night.use": [
-      "seed",
       "value"
     ],
     "note.add": [
@@ -7321,6 +7358,10 @@
       "seed",
       "value"
     ],
+    "rack.apart": [
+      "name",
+      "value"
+    ],
     "rack.aux": [
       "k",
       "to",
@@ -7342,7 +7383,19 @@
       "t",
       "value"
     ],
+    "rack.face": [
+      "name",
+      "set",
+      "quick",
+      "value"
+    ],
     "rack.flat": [],
+    "rack.inside": [
+      "name",
+      "run",
+      "args",
+      "value"
+    ],
     "rack.instrument": [
       "name",
       "family",
@@ -7354,6 +7407,10 @@
     "rack.juice": [
       "value",
       "quick"
+    ],
+    "rack.keys": [
+      "name",
+      "value"
     ],
     "rack.link": [
       "row",
@@ -7392,6 +7449,11 @@
       "entry",
       "value"
     ],
+    "rack.program": [
+      "name",
+      "id",
+      "value"
+    ],
     "rack.remove": [
       "name",
       "value"
@@ -7408,6 +7470,10 @@
       "node",
       "k",
       "quick",
+      "value"
+    ],
+    "rack.tune": [
+      "name",
       "value"
     ],
     "rack.unwire": [
@@ -8142,6 +8208,9 @@
     "song.name": [
       "value"
     ],
+    "song.player": [
+      "value"
+    ],
     "song.put": [
       "value"
     ],
@@ -8637,12 +8706,27 @@
     "table.use": [
       "value"
     ],
+    "tabletop.learn": [
+      "track",
+      "bar",
+      "t",
+      "value"
+    ],
     "tabletop.off": [
+      "t",
+      "value"
+    ],
+    "tabletop.pattern": [
+      "name",
       "t",
       "value"
     ],
     "tabletop.print": [
       "slot",
+      "t",
+      "value"
+    ],
+    "tabletop.printAll": [
       "t",
       "value"
     ],
@@ -8714,15 +8798,6 @@
     ],
     "tapeAir.speakerTurn": [
       "k",
-      "value"
-    ],
-    "tapeHill.height": [
-      "value"
-    ],
-    "tapeHill.shape": [
-      "value"
-    ],
-    "tapeHill.use": [
       "value"
     ],
     "tapeTable.add": [
@@ -8857,52 +8932,6 @@
       "value"
     ],
     "tapeTable.use": [
-      "value"
-    ],
-    "tapeWalk.cart": [
-      "who",
-      "value"
-    ],
-    "tapeWalk.go": [
-      "who",
-      "x",
-      "y",
-      "bar",
-      "by",
-      "value"
-    ],
-    "tapeWalk.rabbit": [
-      "x",
-      "y",
-      "value"
-    ],
-    "tapeWalk.rabbitMove": [
-      "k",
-      "x",
-      "y",
-      "value"
-    ],
-    "tapeWalk.rabbitTake": [
-      "k",
-      "value"
-    ],
-    "tapeWalk.round": [
-      "who",
-      "x",
-      "y",
-      "bar",
-      "by",
-      "more",
-      "value"
-    ],
-    "tapeWalk.stay": [
-      "who",
-      "value"
-    ],
-    "tapeWalk.wander": [
-      "who",
-      "bar",
-      "by",
       "value"
     ],
     "tempo.clear": [
@@ -9733,6 +9762,12 @@
     ],
     "voice.style": [
       "k",
+      "value"
+    ],
+    "voice.sung": [
+      "t",
+      "as",
+      "most",
       "value"
     ],
     "voice.type": [

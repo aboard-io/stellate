@@ -9,7 +9,7 @@
 //   room.pick(x, y, reach) -> {id, d, all}; room.floor(x, y) -> [x, y] on the floor; room.marks() -> what is too small to see
 //   the view: room.zoom(x, y, by), room.pan(from, to), room.turn(yaw, pitch), room.all(), room.go(ids), room.follow
 //   room.guests(G): what stands there that is not the tape's (the Table's things, ui/table/stand.js), drawn in the same light:
-//     G.key: changes when a thing comes or goes; G.all() -> [{ id, x, y, r, h, low, aside }], each where it stands and how large (aside: not counted in what 'everything' shows);
+//     G.key: changes when a thing comes or goes; G.all() -> [{ id, x, y, r, h, low, pts, more, aside }], each where it stands and how large (pts: its corners on the floor, for what is not about its middle, and more: other places [x, h, y] it is held by; aside: not counted in what 'everything' shows);
 //     G.solids(X, Z, small) -> [[mesh, matrix, material, colour, glow], ...] about the view's middle X, Z; G.spots(X, Z) -> the
 //     lights on them, eight numbers each; G.feet(X, Z) -> { floor, near } the solids it stands on, twelve numbers each, for the
 //     dark where a thing meets the floor and where two things nearly meet (ui/table/solid.js). room.mesh(shape) makes what they are drawn with. A table with no tape on it has
@@ -367,11 +367,11 @@ function make(canvas) {
   const where = k => { const t = S.table.things[k]; return Path.wraps(t) ? t : t.kind === 'MARBLE' ? ballAt(k) : Path.point(S.path, t.at); };
   /** what stands there that is not the tape's, and one of them */
   const guests = () => (S.guests ? S.guests.all() : []), guest = id => (id && id[0] !== 'h' && id[0] !== 't' ? guests().find(g => g.id === id) || null : null);
-  const corners = id => { const k = +id.slice(1), g = guest(id), out = [], ring = (x, y, r) => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const h of low ? [low, up] : [0, up]) out.push([x + a * r, y + b * r, h]); }; let low = 0, up = 13; if (g) { low = g.low || 0; up = low + g.h; ring(g.x, g.y, g.r + 3); } else if (id[0] !== 'h' && id[0] !== 't') return out; else if (id[0] === 'h') { const q = headAt(k); up += q.up; low = q.up > 6 ? q.up - 8 : 0; ring(q.x, q.y, 6); } else { const t = S.table.things[k]; if (!Path.wraps(t)) { const p = where(k); if (p.z > 14) { low = p.z - 14; up = p.z + 14; } ring(p.x, p.y, 8); } else { if (Path.hangs(t)) { low = Path.height(t) - (t.kind === 'WEIGHT' ? 24 : 12); up = Path.height(t) + 14; } else if (t.kind === 'POST') up = Path.height(t) + 8; ring(t.x, t.y, Path.radius(t) + (Path.hangs(t) ? 8 : 4)); } } return out; };
+  const corners = id => { const k = +id.slice(1), g = guest(id), out = [], ring = (x, y, r) => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const h of low ? [low, up] : [0, up]) out.push([x + a * r, y + b * r, h]); }; let low = 0, up = 13; if (g) { low = g.low || 0; up = low + g.h; if (g.pts) for (const [x, y] of g.pts) ring(x, y, 1.5); else ring(g.x, g.y, g.r + 3); } else if (id[0] !== 'h' && id[0] !== 't') return out; else if (id[0] === 'h') { const q = headAt(k); up += q.up; low = q.up > 6 ? q.up - 8 : 0; ring(q.x, q.y, 6); } else { const t = S.table.things[k]; if (!Path.wraps(t)) { const p = where(k); if (p.z > 14) { low = p.z - 14; up = p.z + 14; } ring(p.x, p.y, 8); } else { if (Path.hangs(t)) { low = Path.height(t) - (t.kind === 'WEIGHT' ? 24 : 12); up = Path.height(t) + 14; } else if (t.kind === 'POST') up = Path.height(t) + 8; ring(t.x, t.y, Path.radius(t) + (Path.hangs(t) ? 8 : 4)); } } return out; };
   const everything = () => [...S.table.things.flatMap((t, k) => (Path.wraps(t) ? corners('t' + k) : [])), ...S.table.heads.flatMap((h, k) => (h.kind === 'OFF' ? [] : corners('h' + k))), ...guests().filter(g => !g.aside).flatMap(g => corners(g.id))];
   const allOf = () => holding(everything(), S.goal || S.view);
   /** the whole, from the side that shows it largest */
-  const best = () => { const pts = everything(), k = clamp((S.path.length - 700) / 5000, 0, 1), v = { ...S.view, pitch: 0.42 + 0.4 * k }; /* (a long loop is seen more from above) */ let b = holding(pts, { ...v, yaw: 0 }); for (const yaw of [Math.PI / 2, -Math.PI / 2]) { const g = holding(pts, { ...v, yaw }); if (g.d < b.d * 0.85) b = g; } S.sunYaw = b.yaw; return b; };
+  const best = () => { const pts = everything(), k = clamp((S.path.length - 700) / 5000, 0, 1), v = { ...S.view, pitch: Math.max(0.42 + 0.4 * k, guests().some(g => g.pts) ? 0.8 : 0) }; /* (a long loop is seen more from above, and wheels that lie flat) */ let b = holding(pts, { ...v, yaw: 0 }); for (const yaw of [Math.PI / 2, -Math.PI / 2]) { const g = holding(pts, { ...v, yaw }); if (g.d < b.d * 0.85) b = g; } S.sunYaw = b.yaw; return b; };
   /** no nearer than the log it looks at, no farther than twice the whole */
   const within = v => { let least = LEAST; if (S.table) for (const t of S.table.things) if (Path.wraps(t)) least = Math.max(least, LEAST + Path.radius(t) + 1 - Math.hypot(t.x - v.x, t.y - v.y)); return { ...v, d: clamp(v.d, least, S.most || MOST), pitch: clamp(v.pitch, -1.35, 1.5) }; };
   const glide = dt => {
@@ -484,7 +484,7 @@ function make(canvas) {
     const near = (id, pts, r, front) => { for (const p of pts) { const [a, b, w] = screen(p); if (w < 0.5) continue; const d = Math.max(0, Math.hypot(a - x, b - y) - r * S.unit / w) - Math.min(front, front * S.unit / w / 4); if (d < reach && (!best || d < best.d)) best = { id, d }; } };
     S.table.heads.forEach((h, k) => { const q = headAt(k); near('h' + k, [[q.x + q.nx * 0.6, LOW + 5 + q.up, q.y + q.ny * 0.6], [q.x + q.nx * 0.6, LOW + 1 + q.up, q.y + q.ny * 0.6]], 1.9, 8); });
     S.table.things.forEach((t, k) => { if (t.kind === 'MAGNET') { const m = magnetAt(k); near('t' + k, [[m.x, m.y, m.z]], 2.2, 10); } else if (!Path.wraps(t)) { const [a, b, c, r] = middle('t' + k); near('t' + k, [[a, b, c]], r, 12); } else if (Path.hangs(t)) { const [a, b, c, r] = middle('t' + k); near('t' + k, t.kind === 'WEIGHT' ? [[a, b, c], [a, b - 12, c]] : [[a, b, c], [a, b + 8, c]], r, 6); } else { const r = Path.radius(t), H = t.kind === 'POST' ? Path.height(t) - Path.MID : 0; near('t' + k, [...(H > 4 ? [0.25, 0.5, 0.75].map(f => [t.x, H * f, t.y]) : []), [t.x, 2 + H, t.y], [t.x, 6 + H, t.y], [t.x, 10 + H, t.y]], r * 0.95, 0); } });
-    for (const g of guests()) near(g.id, [0.15, 0.4, 0.65, 0.9].map(f => [g.x, (g.low || 0) + g.h * f, g.y]), g.r * 0.72, 6);
+    for (const g of guests()) near(g.id, [0.15, 0.4, 0.65, 0.9].map(f => [g.x, (g.low || 0) + g.h * f, g.y]).concat(g.more || []), g.r * 0.72, 6);
     if (best) { const [a, b, w] = screen(middle(best.id)), tiny = middle(best.id)[3] * S.unit / w < 5; best.all = tiny ? ids().filter(id => { const [c, d, e] = screen(middle(id)); return e > 0.5 && Math.hypot(a - c, b - d) < 13; }) : [best.id]; if (!best.all.length) best.all = [best.id]; }
     return best;
   }
@@ -508,6 +508,8 @@ function make(canvas) {
     table: t => { S.table = t; }, guests: G => { S.guests = G; }, mesh, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },
     now: n => { if (n && n !== S.now && n.moves) { const t = performance.now(); if (!S.moves || n.moves.some((v, i) => v !== S.moves[i]) || n.moves.length !== S.moves.length) { S.moved = S.moves && S.moves.length === n.moves.length && t - S.movedAt < 400 ? S.moves : null; S.movedIn = clamp(t - S.movedAt, 16, 120) || 50; S.movedAt = t; S.moves = n.moves.slice(); } } S.now = n; S.nowAt = performance.now(); if (!n || (n.state !== 'PLAY' && n.state !== 'REC')) S.have = n && n.state === 'ARMED' && S.have ? 1 : 0; else S.have = 1; },
     /** closer (by > 1) or farther about a point of the canvas */
+    /** as far off as it goes */
+    get farthest() { return (S.goal || S.view).d >= (S.most || MOST) * 0.99; },
     zoom: (x, y, by) => { const v = S.goal || S.view, g = within({ ...v, d: v.d / by }), k = g.d / v.d, up = v.h || 0; let w = floor(x, y, EYE, v);
       if (S.path && S.path.parts.some(q => q.hung)) { // (or about the tape, or what holds it, up in the air under the pointer)
         let best = null, d = 30; const see = (p, r = 0) => { const [a, b, z] = screen(p), l = z > 0.5 ? Math.hypot(a - x, b - y) - r * S.unit / z : 1e9; if (l < d) { d = l; best = p; } }; for (const q of S.path.parts) if (q.hung) for (let i = 0; i <= 24; ++i) { const p = airAt(q, i / 24).p; see(p); } S.table.things.forEach((t, i) => { if (Path.hangs(t)) { const m = middle('t' + i); see(m.slice(0, 3), m[3]); } });
@@ -520,7 +522,7 @@ function make(canvas) {
     step: (x, y) => { const v = S.goal || S.view, f = frameOf(v), l = Math.hypot(f.up[0], f.up[2]) || 1, s = v.d * 0.12; look({ ...v, x: v.x + (f.right[0] * x + f.up[0] / l * y) * s, y: v.y + (f.right[2] * x + f.up[2] / l * y) * s }, true); },
     turn: (yaw, pitch) => { const v = S.goal || S.view; S.follow = false; S.goal = null; S.view = within({ ...v, yaw, pitch }); },
     all: straight => { S.quick = false; S.follow = true; S.straight = straight ? performance.now() + 700 : 0; /* (a table just chosen is strung a moment after) */ if (S.table) { string(); S.goal = straight ? best() : allOf(); S.most = Math.max(400, S.goal.d * 2.5); S.fitted = S.tapeKey + (S.guests ? S.guests.key : '') + S.w + 'x' + S.h; } },
-    go: list => { S.quick = false; if (!S.path) return; S.follow = false; S.goal = within(holding(list.flatMap(corners), S.goal || S.view, list.length > 1 ? 0.7 : 0.34)); },
+    go: list => { S.quick = false; if (!S.path) return; S.follow = false; S.goal = within(holding(list.flatMap(corners), S.goal || S.view, list.length > 1 ? 0.7 : guest(list[0])?.pts ? 0.9 : 0.34)); },
     /** what to ask the engine for next: the whole tape, a long one in eight parts, and what of it is by the view's middle */
     asks: () => {
       const len = S.path ? S.path.length : 1; if (len < 1200) { S.close[1] = 0; return [BINS, 0, 1, 0]; }
@@ -534,7 +536,7 @@ function make(canvas) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ask[3] < 0 ? closeTex : mapTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, 2, gl.RGBA, gl.UNSIGNED_BYTE, to);
     },
     bark: (kind, a, b) => { const q = barks[kind] || (barks[kind] = { gen: 0 }); q.bands = [a, b]; q.relief = null; if (q.tex) gl.deleteTexture(q.tex); q.tex = null; ++q.gen; q.real = true; }, barked: kind => !!(barks[kind] && barks[kind].real),
-    end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
+    end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); if (batch) batch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     BINS, where: k => where(k), middle: id => (S.table && S.vp ? middle(id) : null), at: p => screen(p),
   };
 }

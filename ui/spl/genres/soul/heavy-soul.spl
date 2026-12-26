@@ -71,7 +71,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["dorian", "minor"],
   steps: {snare: [4, 12], kick: [0]},
-  chords: "none",
+  chords: "one",
   has: ["kick", "bass", "wah guitar", "fuzz guitar", "conga", "string", "singer", "tenor duet"],
   lacks: ["synth", "piano", "boom kick"],
   rhythm: "A hard backbeat under steady sixteenth hats; the bass repeats one figure with a hole in it.",

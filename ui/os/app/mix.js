@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const Host = window.S88Host;
-const M = window.S88, D = window.S88D, L = window.S88L, A = window.S88App, C = window.S88C, O = window.S88Ops, Doc = window.S88Doc, U = window.S88State.U;
+const M = window.S88, D = window.S88D, L = window.S88L, A = window.S88App, C = window.S88C, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, U = window.S88State.U;
 const clamp = Host.clamp;
 /** @type {Record<string, string>} */
 const SHORT = { 'TRANCE GATE': 'GATE', CHOPPER: 'CHOP', FILTER: 'FILT', DRIVE: 'DRIV', CRUSHER: 'CRSH', AUTOPAN: 'PAN', COMPRESSOR: 'COMP', TRANSIENT: 'TRNS', 'NOISE GATE': 'NGATE', OFF: 'OFF' };
@@ -165,11 +165,11 @@ function remapRefs(s, t, map0) {
   // a reference renumbered past the last slot (a stale lane or route on a slot the track no longer fills, pushed along by
   // an insert put in before it) has no destination to address: it goes, as one on a removed insert does
   const map = (/** @type {number} */ n) => { const nn = map0(n); return nn > MAX_INS ? 0 : nn; };
-  tr.patterns.forEach((p, pi) => { let ch = false;
+  tr.patterns.forEach((pat, pi) => E.musics(pat).forEach(({ at, q: p }) => { let ch = false;
     /** @type {Lane[]} */
     const l2 = [];
-    (p.lanes || []).forEach(l => { const m = INS_RE.exec(l.dst || ''); if (!m) { l2.push(l); return; } const nn = map(+m[1]); if (!nn) { ch = true; gone.lanes++; return; } if (nn !== +m[1]) { ch = true; l2.push(Object.assign({}, l, { dst: 'INSERT ' + nn + ' ' + m[2] })); } else l2.push(l); });
-    if (ch) ops.push(O.set(['tracks', t, 'patterns', pi, 'lanes'], l2)); });
+    (p.lanes || []).forEach((/** @type {Lane} */ l) => { const m = INS_RE.exec(l.dst || ''); if (!m) { l2.push(l); return; } const nn = map(+m[1]); if (!nn) { ch = true; if (!at.length) gone.lanes++; return; } if (nn !== +m[1]) { ch = true; l2.push(Object.assign({}, l, { dst: 'INSERT ' + nn + ' ' + m[2] })); } else l2.push(l); });
+    if (ch) ops.push(O.set(['tracks', t, 'patterns', pi, ...at, 'lanes'], l2)); }));
   const pp = /** @type {Path[]} */ (tr.mode === 3 ? (tr.kit || []).map((k, i) => ['kit', i]) : [['patch']]);
   for (const path of pp) { const P = O.get(tr, path); if (!P || !Array.isArray(P.mod)) continue; let ch = false;
     const mod2 = P.mod.map((/** @type {Route} */ r) => { const m = INS_RE.exec(typeof r.dst === 'string' ? r.dst : ''); if (!m) return r; const nn = map(+m[1]); if (nn === +m[1]) return r; ch = true; if (!nn) { gone.routes.push(Object.assign({}, r, { part: m[2] })); return { src: 0, dst: 'OFF', amt: 0 }; } return Object.assign({}, r, { dst: 'INSERT ' + nn + ' ' + m[2] }); });
@@ -212,6 +212,59 @@ const pumpFor = (s, a) => {
   const kit = s.tracks[a.key]?.mode === 3 && !(Number(a.keyPad) >= 0);
   return sheet.params.map(q => q.id === 'KEYTOP' && !kit ? q.def : set[q.k] ?? q.def);
 };
+// ---- room for a voice that sings words (docs/SINGER.md, "With a band"). Two wide bells on each part that plays chords or a
+// tune, where a word's vowels and its consonants are told apart. They go down only while the voice sings, and only that much
+const VOICE_ROOM = [{ hz: 2500, q: 0.5, db: -4 }, { hz: 800, q: 0.7, db: -3 }];
+const VOICE_FROM = -45, VOICE_IN = 20, VOICE_OUT = 150; // dB she has to be over in the bell; ms down, and up again
+const VOICE_LIFT = { db: 3, hz: 2200, level: 1.5 };     // and the voice's own bell, if it has none yet, and dB on its fader
+const place = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.round(1000 * Math.log(v / lo) / Math.log(hi / lo)) / 10;
+/** @param {Song} s @param {number} key @returns {Insert} */
+const voiceBells = (s, key) => {
+  const x = Object.assign(newInsert(s, 'SURGICAL EQ'), { key, keyPad: -1, keyHp: 0 }), p = /** @type {number[]} */ (x.p).slice();
+  VOICE_ROOM.forEach((b, i) => {
+    p[i * 10] = place(b.hz, 20, 18000);
+    p[i * 10 + 2] = place(b.q, 0.35, 20);
+    p[i * 10 + 5] = (VOICE_FROM + 60) / 0.6;
+    p[i * 10 + 6] = Math.round(500 + b.db / 0.036) / 10;
+    p[i * 10 + 7] = Math.round(50 * Math.log10(VOICE_IN));
+    p[i * 10 + 8] = Math.round(50 * Math.log10(VOICE_OUT / 10));
+  });
+  return Object.assign(x, { p });
+};
+/** the track of the one who sings the words, alone: -1 for none. A bass that talks is not it, and one who sings (SUNG,
+ * SINGER) comes before a voice that only speaks its notes. (SMART MIX calls every track with a VOICE a voice, so its word is not asked)
+ * @param {Song} s */
+A.leadVoice = s => {
+  const all = s.tracks.map(t => {
+    const notes = (t.patterns || []).flatMap(p => p.notes || []);
+    const o = (t.patch?.ops || []).find((/** @type {any} */ q) => q && q.type === 'VOICE' && !((q.choir | 0) > 1) && q.level !== 0);
+    if (!o || !notes.length || t.mute || t.mode === 3 || t.mode === 4 || t.role === 'BASS' || t.role === 'DRUMS') return 0;
+    if (!t.lyric && !notes.some(n => n.w)) return 0;
+    const middle = notes.map(n => n.n).sort((a, b) => a - b)[notes.length >> 1];
+    return (/** @type {any} */ (o).engine | 0) >= 5 ? 2 : middle >= 48 ? 1 : 0;
+  });
+  return all.includes(2) ? all.indexOf(2) : all.indexOf(1);
+};
+/** is there room for that voice already, on any track? @param {Song} s @param {number} key */
+A.hasVoiceRoom = (s, key) => s.tracks.some(t => A.inserts(t).some(x => x && x.type === 'SURGICAL EQ' && x.key === key));
+/** what makes room for that voice; nothing where it has been made. roles: each track's part in the mix, as SMART MIX says
+ * @param {Song} s @param {string[]} roles @returns {Op[]} */
+A.voiceRoomOps = (s, roles = []) => {
+  const key = A.leadVoice(s), /** @type {Op[]} */ ops = [];
+  if (key < 0) return ops;
+  const lifted = A.hasVoiceRoom(s, key); // (she is brought up once, however many tracks come later)
+  s.tracks.forEach((t, i) => {
+    const l = A.inserts(t), role = t.role && t.role !== 'AUTO' ? t.role : roles[i] || (t.mode === 1 ? 'BASS' : 'KEYS'), at = A.insertFree(l);
+    if (i === key || t.mode === 3 || t.mode === 4 || role === 'BASS' || role === 'DRUMS' || at >= MAX_INS) return;
+    if (l.some(x => x && x.type === 'SURGICAL EQ' && x.key === key)) return;
+    ops.push(...A.insOps(s, { t: i }, q => { q[at] = voiceBells(s, key); return q; }));
+  });
+  const eq = Object.assign({}, M.EQ_DEFAULTS(), s.tracks[key].eq || {});
+  if (!ops.length || lifted) return ops;
+  if (Math.abs(eq.mid - 64) < 0.5) ops.push(O.set(['tracks', key, 'eq'], Object.assign(eq, { on: 1, mid: 64 + 3.2 * VOICE_LIFT.db, midF: Math.round(55 + 72 * Math.log(VOICE_LIFT.hz / 1000) / Math.log(8)), midQ: 51 })));
+  ops.push(O.set(['tracks', key, 'level'], Math.min(100, Math.round((s.tracks[key].level ?? 80) * 10 ** (VOICE_LIFT.level / 20)))));
+  return ops;
+};
 /** what may play as an insert: a music effect that works, or a rack @param {any} p */
 const playsAsInsert = p => !!p && !p.error && (isEffect(p) || (p.tool === 'VOICE' && !!p.graph));
 /** old gear a track is played through, as inserts (the Library draws them), and the send effect that stands for it on the whole mix */
@@ -230,6 +283,8 @@ const agingFit = (c, a) => { const x = agingOf(a), l = A.insList(c.s, { t: a.t }
 // an insert from one track (or slot) to another: moved (or copied); the references follow
 /** @param {CommandCtx} c @param {CommandArgs} a @param {boolean} copy */
 function moveInsert(c, a, copy) {
+  // (a group's have no lanes that would have to go with them)
+  if (a.g != null) { U.mix.slot = a.to; return A.insOps(c.s, a, l => { l.splice(a.to, 0, ...l.splice(a.slot, 1)); return l; }); }
   const from = a.t, to = a.toT != null ? a.toT : a.t, src = A.inserts(c.s.tracks[from]), x = Object.assign({}, src[a.slot]);
   if (to === from && !copy) { // within the track: the order, and every reference renumbered
     const order = src.map((_, i) => i); const [mv] = order.splice(a.slot, 1); order.splice(a.to, 0, mv);
@@ -277,6 +332,10 @@ C.defs('mix', [
       A.selectTrack(t); U.mix.slot = n;
       const x = Object.assign(A.userInsert(c.s, at, pumpFor(c.s, a) || undefined), { key: a.key, keyPad: a.keyPad ?? -1 });
       return /** @type {Op[]} */ (isNew ? [O.set(['micro'], (c.s.micro || []).concat([prog]))] : []).concat(putInsert(c, { ...a, t }, n, x)); } },
+  // a voice's words, clear of the band: what a song written here has from the start
+  { id: 'mix.voiceRoom', args: {}, writes: ['tracks.*.inserts', 'tracks.*.insert', 'tracks.*.eq', 'tracks.*.level'], label: 'MAKE ROOM FOR THE VOICE', short: 'VOICE ROOM', icon: 'fx:SURGICAL EQ',
+    when: c => A.voiceRoomOps(c.s, M.status?.mix?.role).length > 0, whyNot: c => A.leadVoice(c.s) < 0 ? 'Nobody sings words in this song' : 'There is room for the voice already', gen: () => ({}),
+    tip: 'Turn the band down a little where the words are, only while the voice sings', run: c => A.voiceRoomOps(c.s, M.status?.mix?.role) },
   { id: 'mix.aging', args: { id: 'str', t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.insert', 'fx'], label: (c, a) => 'AGING: ' + String(a.id || '').toUpperCase(), short: 'AGING', noIcon: 'its name', when: (c, a) => !!agingOf(a) && (a.t == null || (!!T(c, a) && agingFit(c, a).length > 0)),
     whyNot: (c, a) => !agingOf(a) ? 'Aging is one of ' + A.AGING.map(x => x.id).join(', ') : !T(c, a) ? 'No such track' : 'Every insert is taken. Remove one first', tip: 'Play a track (t) through old gear, as inserts in its empty places. With no track, the first send effect becomes its room or its tape',
     gen: (c, r) => ({ id: A.AGING[rnd(r, A.AGING.length)].id, ...(r() < 0.8 ? { t: tg(c, r) } : {}) }),
@@ -289,7 +348,7 @@ C.defs('mix', [
   { id: 'insert.copy', args: { slot: 'int?', t: 'int?', to: 'int?', toT: 'int?', pad: 'int?', g: 'int?' }, label: 'COPY THE INSERT', icon: 'dup', when: (c, a) => trackOnly(a) && !!ins(c, a) && !!c.s.tracks[a.toT != null ? a.toT : a.t] && !full(c, a.toT != null ? a.toT : a.t) && !(a.to >= MAX_INS),
     tip: (c, a) => 'Copy this insert to ' + ((c.s.tracks[a.toT != null ? a.toT : a.t] || c.tr).name),
     gen: (c, r) => { const x = withSlot(c, r); if (!x) return null; const ts = c.s.tracks.map((t, i) => i).filter(i => A.inserts(c.s.tracks[i]).length < 3); return ts.length ? Object.assign(x, { toT: ts[rnd(r, ts.length)] }) : null; }, run: (c, a) => moveInsert(c, a, true) },
-  { id: 'insert.move', args: { slot: 'int?', t: 'int?', to: 'int?', toT: 'int?', pad: 'int?', g: 'int?' }, label: 'MOVE THE INSERT', icon: 'hand', when: (c, a) => { if (!trackOnly(a) || !ins(c, a)) return false; const to = a.toT != null ? a.toT : a.t; if (!c.s.tracks[to]) return false; return to === a.t ? a.to >= 0 && a.to < A.inserts(T(c, a)).length && a.to !== a.slot : !full(c, to); },
+  { id: 'insert.move', args: { slot: 'int?', t: 'int?', to: 'int?', toT: 'int?', pad: 'int?', g: 'int?' }, label: 'MOVE THE INSERT', icon: 'hand', when: (c, a) => { if (a.g != null) return !!ins(c, a) && a.to >= 0 && a.to < A.insList(c.s, a).length && a.to !== a.slot; if (!trackOnly(a) || !ins(c, a)) return false; const to = a.toT != null ? a.toT : a.t; if (!c.s.tracks[to]) return false; return to === a.t ? a.to >= 0 && a.to < A.inserts(T(c, a)).length && a.to !== a.slot : !full(c, to); },
     tip: (c, a) => (a.toT != null && a.toT !== a.t ? 'Move this insert to ' + (c.s.tracks[a.toT] || c.tr).name : 'Move this insert along the chain'),
     gen: (c, r) => { const x = withSlot(c, r); if (!x) return null; const n = A.inserts(c.s.tracks[x.t]).length; if (r() < 0.5 && n > 1) return Object.assign(x, { to: (x.slot + 1 + rnd(r, n - 1)) % n }); const ts = c.s.tracks.map((t, i) => i).filter(i => i !== x.t && A.inserts(c.s.tracks[i]).length < 3); return ts.length ? Object.assign(x, { toT: ts[rnd(r, ts.length)] }) : null; },
     run: (c, a) => moveInsert(c, a, false) },
@@ -479,16 +538,25 @@ const goodOps = (s, ops) => {
   }
   return out;
 };
+const askEngine = async (/** @type {any} */ opts) => { const r = M.smartMix ? await M.smartMix(opts) : null; return typeof r === 'string' ? JSON.parse(r) : r; };
+const askEq = () => askEngine({ profile: A.smartOpts(M.song).profile, levels: 0, inserts: 0, eq: 1 });
+// (a song with a console is brought to its console's loudness and places, as it was when it was new. Its tone and its tools
+// are the console's, which goes on what has come since; and with nothing to listen with, the console's own levels are the best there are)
+const askMix = async (/** @type {boolean} */ inserts) => {
+  const lean = A.smartOpts(M.song), aim = await A.consoleAim();
+  if (!aim) return askEngine({ ...lean, listen: 1, ...(inserts ? {} : { inserts: 0 }) });
+  const first = M.song.tracks.some((/** @type {any} */ t) => !t.mixWas && !t.mute) ? await A.consoleAgain() : [], song = O.applyAll(JSON.parse(JSON.stringify(M.song)), first);
+  const r = await askEngine({ ...lean, ...aim, ...(A.reference?.target == null ? {} : { target: A.reference.target }), song: JSON.stringify(song), listen: 1 });
+  return r && Array.isArray(r.ops) ? { ...r, ops: first.concat(r.report?.heard ? r.ops : []) } : r;
+};
 const trackNames = (/** @type {Song} */ s) => s.tracks.map(t => t.name).join('\n');
 C.defs('mix', [
   // (eq: the EQ alone, from the notes, without listening. inserts false: no effect is put on a track)
   { id: 'mix.smart', args: { eq: 'bool?', inserts: 'bool?' }, whyNot: 'SMART MIX is working', label: (c, a) => a.eq ? 'EQ EVERY TRACK' : 'SMART MIX', short: 'SMART MIX', icon: 'smartmix', when: () => !U.mix.busy, tip: (c, a) => a.eq ? 'Set each track\'s EQ from what it plays' : 'Listen to the song, then set each track\'s level, EQ and dynamics', gen: () => ({}),
     run: (c, a) => { U.mix.busy = 1; if (!a.eq) Host.say('Listening…');
-      const lean = A.smartOpts(M.song), was = trackNames(M.song), opts = a.eq ? { profile: lean.profile, levels: 0, inserts: 0, eq: 1 } : Object.assign({}, lean, { listen: 1 }, a.inserts === false ? { inserts: 0 } : {});
-      const ask = M.smartMix ? Promise.resolve(M.smartMix(opts)).catch(() => null) : Promise.resolve(null);
-      return ask.then(r => {
+      const was = trackNames(M.song), ask = a.eq ? askEq() : askMix(a.inserts !== false);
+      return ask.catch(() => null).then(r => {
         U.mix.busy = 0;
-        if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { r = null; } }
         // (the song may have been worked on while it listened: what it says goes on the song as it is now)
         if (trackNames(M.song) !== was) { U.mix.smart = null; Host.say('The tracks changed while it listened. Do it again'); return null; }
         const res = r && Array.isArray(r.ops) ? r : a.eq ? { ops: [], report: null } : A.smartMixStub(M.song), ops = goodOps(M.song, res.ops);

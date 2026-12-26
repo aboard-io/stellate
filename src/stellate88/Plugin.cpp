@@ -4,8 +4,8 @@
 // same code the browser's WebAssembly build runs; this file adds what is the plugin's: the host (parameters,
 // MIDI, the playhead, outputs), the window, files and dialogs, and decoding audio files.
 #include "Files.h"
-#include "BinaryData.h"
 #include "Studio.h"
+#include "SingerNet.h"
 #include "Pdc.h"
 #include "../host/PluginHostManager.h"
 #include "libMTSClient.h" // MTS-ESP (third_party/mts-esp, 0BSD): the DAW's tuning, 2b.4
@@ -23,14 +23,6 @@ void (*s88AppOpened)() = nullptr; // set by AppInput.cpp, which only the app has
 namespace {
 constexpr int screenW = 1024, screenH = 640; // logical pixels; the page draws crisp at any size
 
-const char* findResource(const juce::String& file, int& size) {
-    for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
-        if (file == BinaryData::originalFilenames[i]) return BinaryData::getNamedResource(BinaryData::namedResourceList[i], size);
-    size = 0;
-    return nullptr;
-}
-
-// Large data (samples.wav, tables.wav) lives in the bundle's Resources folder, not in the binary
 juce::File bundleResources() {
     auto exe = juce::File::getSpecialLocation(juce::File::currentExecutableFile); // the plugin's own binary
     for (int up = 0; up < 4; ++up) {
@@ -40,9 +32,10 @@ juce::File bundleResources() {
     return juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory();
 }
 
-// Where to look for them: the bundle's Resources; on iOS (flat bundles, cmake/ios.cmake) the app's own folder, and
-// for the AUv3 extension (STELLATE 88.app/PlugIns/X.appex) the app around it, which holds the one copy
-juce::Array<juce::File> resourceDirs() {
+// Where the pages are (a folder "ui", cmake/app-pages.cmake): in the bundle's Resources; on iOS (flat bundles,
+// cmake/ios.cmake) in the app's own folder, and for the AUv3 extension (STELLATE 88.app/PlugIns/X.appex) in the app
+// around it, which holds the one copy
+juce::Array<juce::File> pageFolders() {
     juce::Array<juce::File> dirs { bundleResources() };
 #if JUCE_IOS
     const auto bundle = juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory();
@@ -52,19 +45,14 @@ juce::Array<juce::File> resourceDirs() {
     return dirs;
 }
 
-// A ui/ file by its path in ui/ ("os/hires/pages/v-mangle.js"): from the bundle's Resources if it is there (the big WAVs),
-// else from BinaryData (which has it as "os__views__v-mangle.js")
+// A file of the pages by its path in ui/ ("os/hires/pages/v-mangle.js", "samples.wav")
 bool readResource(const juce::String& file, juce::MemoryBlock& out) {
-    if (file.isEmpty() || file.contains("..")) return false;
-    for (const auto& dir : resourceDirs()) {
-        const auto f = dir.getChildFile(file);
+    if (file.isEmpty() || file.contains("..") || juce::File::isAbsolutePath(file)) return false; // (the pages, and nothing else on the disk)
+    for (const auto& dir : pageFolders()) {
+        const auto f = dir.getChildFile("ui").getChildFile(file);
         if (f.existsAsFile() && f.loadFileAsData(out)) return true;
     }
-    int size = 0;
-    const char* d = findResource(file.replace("/", "__"), size);
-    if (d == nullptr) return false;
-    out.replaceAll(d, size_t(size));
-    return true;
+    return false;
 }
 
 std::string resourceString(const char* file) {
@@ -172,13 +160,16 @@ public:
     }
 
     // The one place the sample library and the wavetable ROM are loaded: samples.json + samples.wav, tables.json +
-    // tables.wav (the WAVs from the bundle's Resources folder, BinaryData if they are not there)
+    // tables.wav, among the pages
     void loadLibrary() {
         juce::MemoryBlock wav, tables;
         readResource("samples.wav", wav);
         studio.loadLibrary(resourceString("samples.json"), static_cast<const uint8_t*>(wav.getData()), wav.getSize());
         readResource("tables.wav", tables);
         studio.loadTables(resourceString("tables.json"), static_cast<const uint8_t*>(tables.getData()), tables.getSize());
+        // THE SINGER's card: without it SUNG has her songs
+        juce::MemoryBlock her;
+        if (readResource("cards/singer.bin", her)) studio.loadSinger(static_cast<const uint8_t*>(her.getData()), her.getSize());
         // a card's files (THE GM CARD, section 58: cards/gm.json, cards/gm.bin), read when it is put in
         studio.readAsset = [](const std::string& path, std::vector<uint8_t>& out) {
             juce::MemoryBlock b;

@@ -101,6 +101,17 @@ A.selectTrack = t => {
   U.roll.sel=[];
   if (M.select) M.select(U.track);
 };
+// What is chosen, for a room that takes a track of its own and gives it back (ui/os/doc/store.js). The engine follows
+Doc.here = () => {
+  const { track, pad } = U, { sel, editCell } = U.roll;
+  return () => {
+    A.selectTrack(track);
+    if (U.track !== track) return;
+    U.pad = pad;
+    U.roll.sel = sel;
+    if (editCell) U.roll.editCell = editCell;
+  };
+};
 /** a track's inserts (an older song's one insert read as a list) */
 A.inserts = (/** @type {any} */ tr) => Array.isArray(tr.inserts) ? tr.inserts : tr.insert && tr.insert.type !== 'OFF' ? [Object.assign({ on: 1 }, tr.insert)] : [];
 A.padName = (/** @type {any} */ tr, /** @type {number} */ k) => ((tr && tr.kit) || [])[k] && tr.kit[k].name ? tr.kit[k].name : 'PAD ' + (k + 1);
@@ -309,7 +320,7 @@ C.checkArgs = (id, args) => {
   return out;
 };
 C.argErrors = []; // (what C.checkArgs found, for the tests)
-C.exec = (id, args = {}, o = {}) => withFront(o.at, () => {
+C.exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? Doc.beneath(() => C.exec(id, args, o)) : withFront(o.at, () => {
   if (!o.played && A.roomRefuses?.(id)) return false;
   const c = reg.get(id); if (!c) throw new Error('no command ' + id);
   { const bad = C.checkArgs(id, args); if (bad.length) { C.argErrors.push(...bad); if (typeof console !== 'undefined') console.error('command arguments: ' + bad.join('; ')); } }
@@ -334,7 +345,7 @@ C.exec = (id, args = {}, o = {}) => withFront(o.at, () => {
   const r = c.value ? C.setValue(c, ctx, args) : c.run ? c.run(ctx, args, o) : null;
   if (o.expect) { if (!Array.isArray(r) || !o.expect(r)) return 'no'; told(); }
   let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
-  const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played ? { label, history: false } : { label, merge };
+  const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played || o.trial ? { label, history: false, played: !!o.played, trial: !!o.trial, ...(o.trial ? { again: () => C.exec(id, args, { ...o, label }) } : {}) } : { label, merge };
   if (Array.isArray(r)) { checkWrites(c, r); return r.length ? Doc.dispatch(r, how) : true; }
   if (r && typeof r.then === 'function') return r.then((/** @type {any} */ x) => { checkWrites(c, x); return Array.isArray(x) && x.length && !Doc.dispatch(x, 'history' in how ? how : { label }) ? false : x; });
   return r == null ? true : r;
@@ -358,6 +369,7 @@ C.setValue = (c, ctx, args) => {
   if (typeof v === 'number' && r.min != null) v = Math.max(r.min, Math.min(r.max, v));
   if (O.equal(O.get(ctx.s, path), v)) return [];
   const extra = cv.also ? cv.also(ctx, args, v) : [], pre = cv.prep ? cv.prep(ctx, args) : [];
+  if (extra === false) return []; // (it cannot be that, and was said why)
   return (pre || []).concat([O.set(path, v)], extra || []);
 };
 // ======================================================================= the command that sets a place in the song

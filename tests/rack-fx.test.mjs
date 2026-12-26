@@ -108,7 +108,7 @@ test('one of the song\'s own is a module too, with its program in it', async () 
   assert.equal(Net.add(g, { unit: 'fx:MY OWN', mod: 'OWN', id: 'own', x: 0, y: 0, config: { program: own } }), '');
   await init(3); M.song.micro = [own]; const d = FX.defs(M.song).at(-1), put = await R.addModule(clone((await run('')).graph), d, 0, lib);
   assert.equal(d.kind, 'yours'); assert(put.ok, put.error); assert(put.graph.nodes.some(n => n.config && n.config.program.name === 'MY OWN'));
-  const e = R.entry(g, 'T'); assert(!e.error, e.error); assert.equal(Net.netOf(e).slots[1].config.program.name, 'MY OWN');
+  R.wire(g, MC.NODES, { from: g.nodes.find(n => n.mod === 'OWN' && n.type === 'MODEL OUT').id, out: 0, to: g.nodes.find(n => n.type === 'OUT').id, in: 0 }); const e = R.entry(g, 'T'); assert(!e.error, e.error); assert.equal(Net.netOf(e).slots.find(q => q.config && q.config.program).config.program.name, 'MY OWN');
   assert.match(Net.add(g, { unit: 'fx:NOTHING', mod: 'NO', id: 'no', x: 0, y: 0 }), /no effect called/);
 });
 test('every panel: its parts on it, in sections with names, a knob for each setting in the effect\'s own words', async () => {

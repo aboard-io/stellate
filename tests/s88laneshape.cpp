@@ -148,6 +148,26 @@ int main() {
         for (size_t i = 0; i < std::min(a.size(), c.size()); ++i) d += std::fabs(double(a[i]) - c[i]);
         check(d > 1, "a GLIDE lane sounds different from a STEP lane");
     }
+    { // a stroke is struck with its own step's setting, though its player comes in a little early (HUMAN)
+        std::string notes, v;
+        for (int s = 0; s < 16; ++s) {
+            notes += (s ? "," : "") + ("{\"s\":" + std::to_string(s)) + ",\"n\":64,\"l\":1,\"v\":90}";
+            v += (s ? "," : "") + std::string(s % 2 ? "8" : "64");
+        }
+        std::vector<float> x;
+        Rig r;
+        play(r, "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"GTR\",\"mode\":0,\"level\":100,\"pan\":0,\"human\":18,"
+            "\"patch\":{\"name\":\"G\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[{\"type\":\"GUITAR\",\"wave\":0,\"damp\":50,\"level\":100,\"env\":{\"a\":0,\"d\":3000,\"s\":100,\"r\":30}}]},"
+            "\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"lanes\":[{\"dst\":\"OP A DAMP\",\"vals\":[" + v + "]}]}]}],"
+            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}", 4, &x);
+        double open = 1e9, choked = 0; // (what is left of a stroke when half its step is over)
+        for (int k = 1; k < 63; ++k) {
+            double e = 0;
+            for (int i = k * 6000 + 3000; i < k * 6000 + 5200; ++i) e += double(x[size_t(i)]) * x[size_t(i)];
+            if (k % 2) choked = std::max(choked, e); else open = std::min(open, e);
+        }
+        check(open > 1.3 * choked && choked > 0, "each choked stroke is the dull one, early or late (" + std::to_string(open) + ", " + std::to_string(choked) + ")");
+    }
     std::printf("%s\n", failures ? "LANE SHAPE TEST FAILED" : "LANE SHAPE TEST PASSED");
     return failures ? 1 : 0;
 }

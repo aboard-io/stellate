@@ -12,9 +12,10 @@ let data = {
   name: "FANTASY IN D MINOR", bpm: 80, key: 2, id: "score-mozart-fantasy-d-minor", meter: {"num": 2, den: 2},
   mix: {glue: 30, tape: 20},
   tempo: [
-    {bar: 0, bpm: 80}, {bar: 11, bpm: 60}, {bar: 33, bpm: 130}, {bar: 36.438, bpm: 60}, {bar: 45.563, bpm: 120},
-    {bar: 49.063, bpm: 60}, {bar: 60.969, bpm: 120}, {bar: 84.469, bpm: 80}, {bar: 87.563, bpm: 60},
-    {bar: 88.313, bpm: 120},
+    {bar: 0, bpm: 80, to: "HOLD"}, {bar: 11, bpm: 60, to: "HOLD"}, {bar: 33, bpm: 130, to: "HOLD"},
+    {bar: 36.438, bpm: 60, to: "HOLD"}, {bar: 45.563, bpm: 120, to: "HOLD"}, {bar: 49.063, bpm: 60, to: "HOLD"},
+    {bar: 60.969, bpm: 120, to: "HOLD"}, {bar: 84.469, bpm: 80, to: "HOLD"}, {bar: 87.563, bpm: 60, to: "HOLD"},
+    {bar: 88.313, bpm: 120, to: "HOLD"},
   ],
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

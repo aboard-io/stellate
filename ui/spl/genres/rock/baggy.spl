@@ -1,7 +1,7 @@
 # BAGGY
 let genre = {
   name: "BAGGY", from: "MADCHESTER", year: 1989, tempo: [96, 118],
-  feel: {swing: 53},
+  feel: {on: 16, swing: 53},
   tune_scale: "penta minor",
   harmony: {
     verse: [1, 1, 1, 1], chorus: [[1, 1, 7, 7], [1, 1, 4, 4]], bridge: [1, 1, 1, 1],

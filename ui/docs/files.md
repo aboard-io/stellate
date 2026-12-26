@@ -100,7 +100,7 @@ To put a sound file in the song:
    A mark follows the pointer and says where the sound goes, such as "Bar 46, a new row".
 2. Move to the bar where the sound is to start.
 3. Let go.
-   A track of recordings appears with the sound, and the tab **Sound** shows it.
+   A track of recordings appears with the sound, and the tab **Devices** shows it.
 
 Table: Where a sound file can go
 
@@ -108,7 +108,7 @@ Table: Where a sound file can go
 | --- | --- |
 | The bars of the song | A recording on a new track, at that bar. |
 | A track of recordings | A recording on that track. |
-| A pad of a drum track, on the tab **Sound** | The sample of that pad. |
+| A pad of a drum track, on the tab **Devices** | The sample of that pad. |
 | The sound of a track | A sound that the notes of the track play. |
 
 Several files that you drop together follow one another. One Undo takes them all out. [Recording](recording.md) describes what you can do with a recording.

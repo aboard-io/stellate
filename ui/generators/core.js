@@ -70,7 +70,7 @@ const thick = (r, cell, c, by) => { const l = new Set(cell), step = Math.max(1, 
 function cells(T, C, c, name) {
   const r = dice(c.seed + ' rhythm ' + name), out = {}, own = T.rhythms?.length ? T.rhythms : null; let was = -1;
   for (const k of ['a', 'b', 'c', 'd']) {
-    let cell; if (own && (r() < 0.8 || !T.notes)) { let i = Math.floor(r() * own.length); if (i === was && own.length > 1) i = (i + 1) % own.length; was = i; cell = changed(r, own[i].map(snapped).filter(s => s < 2 * c.N), c, k === 'a' ? 45 : 60); } else cell = freshCell(r, T, C, c, C.full);
+    let cell; if (own && (c.steady || r() < 0.8 || !T.notes)) { let i = Math.floor(r() * own.length); if (i === was && own.length > 1) i = (i + 1) % own.length; was = i; cell = changed(r, own[i].map(snapped).filter(s => s < 2 * c.N), c, c.steady ? 0 : k === 'a' ? 45 : 60); } else cell = freshCell(r, T, C, c, C.full);
     out[k] = threes(r, cell, c, T.triplets);
   }
   return out;

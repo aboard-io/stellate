@@ -23,6 +23,18 @@ const singing = {
 const M = window.S88, A = window.S88App, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
 const noteText = n => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
 const fld = (b, label) => h('div', { class: 'fld' }, b, label && h('b', null, label));
+/** what can be done with an instrument, as the items of its menu: its page, its face, its preset and its tuning */
+const items = (g, t, el) => {
+  const tr = S().tracks[t], host = window.S88Hosts?.at(S(), t), rack = host && host.kind !== 'drums', pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit[g.U.pad];
+  const name = pad ? g.padsOf(tr)[g.U.pad] : g.nice(tr.patch && tr.patch.name && tr.patch.name !== 'INIT' ? tr.patch.name : tr.name), act = (id, args) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}); };
+  return [{ label: msg('dev-replace-instrument') + '…', go: () => g.U.toSounds() },
+    (host || pic) && { room: true, label: host ? msg('voice-open-face', { kind: host.kind }) : msg('voice-open-the-instrument'), go: () => { if (window.S88Hosts?.face(S(), t)) g.U.rackDetail = t; g.enter('room:face'); } },
+    !rack && { room: true, label: pad ? msg('voice-shape-drum') : msg('dev-edit-sound'), go: () => g.enter('room:neuron') },
+    '-', !rack && { label: msg('dev-save-preset') + '…', go: () => g.ask(el, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) })) },
+    tr.mode !== 3 && { label: msg('voice-tuning') + '…', note: tr.tuning ? g.nice(A.tuningOpts(tr.tuning, { label: msg('voice-song-tuning') }).map(o => o.label || o)[A.tuningAt(tr.tuning)] || '') : msg('voice-song-tuning'), go: () => g.enter('room:tuning') }].filter(Boolean);
+};
+window.S88DawVoice = { ...window.S88DawVoice, items };
+
 window.S88Daw.plug('sound', g => {
   const t = g.U.t, tr = S().tracks[t]; if (!tr) return []; const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words), act = (id, args, merge) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}, merge); }, host = window.S88Hosts && window.S88Hosts.at(S(), t), rack = host && host.kind !== 'drums';
   const whole = () => { const pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit[g.U.pad], name = pad ? g.padsOf(tr)[g.U.pad] : g.nice(tr.patch && tr.patch.name && tr.patch.name !== 'INIT' ? tr.patch.name : tr.name);
@@ -57,6 +69,14 @@ window.S88Daw.plug('sound', g => {
       if (g.paint) g.paint();
     };
     const isSinger = !!(W && W.sings && W.sings(tr));
+    // THE SINGER is one woman or one man, each with a card, a file: when somebody else sings their notes, say so
+    const her = ((tr.patch && tr.patch.ops) || []).find(o => o && o.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine);
+    const who = her && M.singsLow(her) ? 'man' : 'woman', card = who === 'man' ? M.hisCard : M.herCard;
+    const herState = her && card ? card.state : '', load = window.S88Web?.loadSinger;
+    const herWords = !her ? '' : (her.choir | 0) > 1 ? msg('voice-singer-choir')
+      : herState === 'loading' ? msg('voice-singer-loading') : herState === 'missing' ? msg('voice-singer-missing') : '';
+    const herLine = herWords && h('p', { class: 'v-her', role: 'status', 'data-k': 'vocal.her' }, herWords,
+      herState === 'missing' && load && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'vocal.load', onclick: () => load(who) }, msg('voice-singer-load')));
     return {
       id: 'lyrics' + t,
       first: isSinger ? 1 : 0,
@@ -64,11 +84,12 @@ window.S88Daw.plug('sound', g => {
       sections: [{
         w: [3, 3, 4],
         body: () => {
-          const area = h('textarea', { class: 'pl-in', rows: 2, 'data-k': 'vocal.lyric', 'aria-label': msg('voice-lyrics'), placeholder: msg('voice-lyric-placeholder'), maxlength: 2000, style: { width: '100%', resize: 'none', 'box-sizing': 'border-box', 'min-height': '54px' } });
+          const area = h('textarea', { class: 'pl-in words', rows: 3, 'data-k': 'vocal.lyric', 'aria-label': msg('voice-lyrics'), placeholder: msg('voice-lyric-placeholder'), maxlength: 2000 });
           area.value = initial;
           const langSel = h('select', { class: 'pl-pick', 'data-k': 'vocal.lang', 'aria-label': msg('voice-singing-lang'), style: { flex: '1', 'min-width': '0' }, onchange: e => { act('track.lang', { value: langs[e.target.selectedIndex] || 'EN' }); } },
             langs.map(code => h('option', { value: code, selected: code === curLang }, singing[code]?.() || code)));
-          return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '7px', height: '100%', 'justify-content': 'center' } },
+          return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '7px', height: '100%' } },
+            herLine,
             h('label', { style: { display: 'flex', 'align-items': 'center', gap: '6px', 'font-size': '12.5px', 'font-weight': '600' } }, msg('voice-singing-lang'), langSel),
             area,
             h('div', { style: { display: 'flex', gap: '6px', 'justify-content': 'flex-end' } },
@@ -107,7 +128,7 @@ window.S88Daw.plug('sound', g => {
   const reads = (f, v) => f.key === 'rate' ? msg('unit-khz', { value: Units.number(v / 1000, { upTo: 2 }) }) : f.key === 'memory' ? v >= 1024 ? msg('unit-mb', { value: Units.number(v / 1024, { upTo: 1 }) }) : msg('unit-kb', { value: Units.number(v) }) : Units.number(v), called = p => ({ FREE: 'Nothing' })[p.name] || g.nice(p.name).replace(/khz/, 'kHz');
   function limits() {
     const now = L.of(S()) || {}, set = L.presetOf(S()), i = L.PRESETS.findIndex(p => p === set || p.name === (set && set.name || set)), held = L.FIELDS.filter(f => now[f.key]), says = held.map(f => msg('voice-limit', { name: g.nice(f.name), value: reads(f, now[f.key]) })).concat(now.converter && now.converter !== L.CONVERTERS[0] ? [msg('voice-converter-named', { name: g.nice(now.converter) })] : []);
-    return { id: 'limits', name: msg('voice-limits'), sections: [{ w: [3, 3, 4], body: () => { const l = L.PRESETS.map(called).concat(i < 0 ? [msg('voice-my-own')] : []), at = i < 0 ? L.PRESETS.length : i; return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '10px', 'font-size': '14px', overflow: 'auto' } }, h('select', { class: 'pl-pick', 'aria-label': msg('voice-held-to'), 'data-k': 'heldto', style: { flex: 'none', width: '100%' }, onchange: e => { const p = L.PRESETS[e.target.selectedIndex]; if (p) act('limits.preset', { name: p.name }); } }, l.map((n, j) => h('option', { selected: j === at }, n === 'Nothing' ? msg('app-no-limit') : n))), h('div', { style: { 'line-height': '1.6', color: says.length ? 'var(--pl-ink)' : 'var(--pl-soft)' } }, says.length ? says.map(x => h('div', null, x)) : msg('voice-hold-the-song-to-what-a'))); } }],
+    return { id: 'limits', name: msg('voice-limits'), sections: [{ fits: true, w: [3, 3, 4], body: () => { const l = L.PRESETS.map(called).concat(i < 0 ? [msg('voice-my-own')] : []), at = i < 0 ? L.PRESETS.length : i; return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '10px', 'font-size': '14px', overflow: 'auto' } }, h('select', { class: 'pl-pick', 'aria-label': msg('voice-held-to'), 'data-k': 'heldto', style: { flex: 'none', width: '100%' }, onchange: e => { const p = L.PRESETS[e.target.selectedIndex]; if (p) act('limits.preset', { name: p.name }); } }, l.map((n, j) => h('option', { selected: j === at }, n === 'Nothing' ? msg('app-no-limit') : n))), h('div', { style: { 'line-height': '1.6', color: says.length ? 'var(--pl-ink)' : 'var(--pl-soft)' } }, says.length ? says.map(x => h('div', null, x)) : msg('voice-hold-the-song-to-what-a'))); } }],
       more: () => [{ name: msg('voice-each-one'), list: L.FIELDS.map(f => { const l = [0, ...new Set(CHOICES[f.key].concat(now[f.key] || []))].filter(v => !v || v <= f.hi).sort((a, b) => a - b), e = g.G.pick(g.nice(f.name), l.map(v => v ? reads(f, v) : msg('voice-free')), l.indexOf(now[f.key] || 0), v => act('limits.set', { key: f.key, value: l[v] })); e.title = f.tip; return e; }).concat(g.G.pick(msg('voice-converter'), L.CONVERTERS.map(c => g.nice(c)), Math.max(0, L.CONVERTERS.indexOf(now.converter)), v => act('limits.converter', { value: L.CONVERTERS[v] }))) }] };
   }
   return [tr.mode !== 4 && whole(), tr.mode < 3 && lyrics(), tr.mode !== 4 && zones(), limits()].filter(Boolean);

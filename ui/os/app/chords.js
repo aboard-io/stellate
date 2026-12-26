@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const Host = window.S88Host;
-const M = window.S88, A = window.S88App, U = window.S88State.U, C = window.S88C, O = window.S88Ops, H = window.S88Chords, D = window.S88D, L = window.S88L;
+const M = window.S88, A = window.S88App, U = window.S88State.U, C = window.S88C, O = window.S88Ops, E = window.S88Edits, H = window.S88Chords, D = window.S88D, L = window.S88L;
 const clamp = Host.clamp;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 
@@ -447,7 +447,7 @@ C.defs('global', [
   { id: 'song.modulate', args: { key: 'int?', move: 'str?', scale: 'str?' }, label: (c, a) => a.move ? KEY_MOVES[a.move] || 'CHANGE KEY' : 'CHANGE KEY', icon: (c, a) => a.move === 'DOWN' ? 'down' : a.move === 'UP' ? 'up' : 'chord',
     when: (c, a) => a.move ? !!KEY_MOVES[a.move] : a.key != null || a.scale != null ? (a.key == null || (a.key >= 0 && a.key < 12)) && (a.scale == null || !!M.SCALES[a.scale]) : false,
     whyNot: 'A move (UP, DOWN, RELATIVE, PARALLEL), or a key 0..11 and a scale the machine knows',
-    tip: (c, a) => { const to = frameTo(c.s, a); return 'Move the song to ' + M.NOTE_NAMES[to.key] + ' ' + to.scale + ', every chord and note with it'; },
+    tip: (c, a) => { const to = frameTo(c.s, a); return 'Move the song to ' + M.NOTE_NAMES[to.key] + ' ' + to.scale.toLowerCase() + ', every chord and note with it'; },
     gen: (c, r) => ({ move: Object.keys(KEY_MOVES)[rnd(r, 4)] }),
     run: (c, a) => { const from = { key: c.s.key || 0, scale: c.s.scale || 'MAJOR' }, to = frameTo(c.s, a);
       if (to.key === from.key && to.scale === from.scale) return [];
@@ -456,9 +456,10 @@ C.defs('global', [
       PS(c.s).forEach((pr, p) => { ops.push(O.set(CP(p), pr.chords.map(ch => H.modulateChord(ch, from, to)))); if (pr.home) ops.push(O.set(['progs', p, 'home'], H.modulateChord(pr.home, from, to))); });
       const move = (/** @type {Note[]} */ ns) => ns.map(n => Object.assign({}, n, { n: clamp(H.modulateNote(n.n, from, to), 0, 127) }));
       c.s.tracks.forEach((tr, t) => { if (tr.mode === 3 || (tr.mode === 4 && (tr.clips || []).length)) return; tr.patterns.forEach((pt, k) => {
-        if (pt.notes.length) ops.push(O.set(['tracks', t, 'patterns', k, 'notes'], move(pt.notes)));
-        (pt.subs || []).forEach((sb, j) => ops.push(O.set(['tracks', t, 'patterns', k, 'subs', j, 'vars'], sb.vars.map(v => Object.assign({}, v, { notes: move(v.notes) }))))); }); });
-      Host.say('The song is in ' + M.NOTE_NAMES[to.key] + ' ' + to.scale + ' now. Its chords and notes went with it');
+        E.musics(pt).forEach(({ at, q }) => { const T = ['tracks', t, 'patterns', k, ...at];
+          if (q.notes.length) ops.push(O.set(T.concat('notes'), move(q.notes)));
+          (q.subs || []).forEach((/** @type {Sub} */ sb, /** @type {number} */ j) => ops.push(O.set(T.concat('subs', j, 'vars'), sb.vars.map(v => Object.assign({}, v, { notes: move(v.notes) }))))); }); }); });
+      Host.say('The song is in ' + M.NOTE_NAMES[to.key] + ' ' + to.scale.toLowerCase() + '. Its chords and notes went with it');
       return sync(c.s, ops); } },
   { id: 'prog.transpose', args: { d: 'int', p: 'int' }, label: 'TRANSPOSE THE SEQUENCE', icon: (c, a) => a.d < 0 ? 'down' : 'up', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length > 0, tip: (c, a) => 'Every chord of the sequence a step ' + (a.d < 0 ? 'down' : 'up') + '', gen: (c, r) => Object.assign(progArgs(c, r), { d: r() < 0.5 ? -1 : 1 }),
     run: (c, a) => sync(c.s, PS(c.s)[a.p].chords.map((ch, i) => { const n = Object.assign({}, ch); if (n.root) n.root = H.ROOTS[((H.rootPc(n,c.s)+a.d)%12+12)%12]; else { const m = /** @type {RegExpExecArray} */ (/^(b|#)?(.+)$/.exec(n.deg || 'I')), d = (H.DEGREES.indexOf(m[2]) + a.d + 7) % 7; n.deg = (m[1] || '') + H.DEGREES[d]; n.q = H.diatonic(H.DEGREES[d], c.s) === 'MIN' && n.q === 'MAJ' ? 'MIN' : H.diatonic(H.DEGREES[d], c.s) === 'MAJ' && n.q === 'MIN' ? 'MAJ' : n.q; } return O.set(CP(a.p, i), n); })) },

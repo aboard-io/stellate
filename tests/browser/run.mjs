@@ -22,7 +22,7 @@ const one = file => new Promise(done=>{
   p.stdout.on('data',d=>{out+=d;}); p.stderr.on('data',d=>{out+=d;});
   p.on('close',code=>{
     if (code!==0) bad++;
-    console.log((code===0?'ok   ':'FAIL ')+file+' '+Math.round((Date.now()-t0)/1000)+' s'+(code===0?'':(code===null?'\n     out of time':'')+'\n     '+out.trim().split('\n').slice(0,14).join('\n     ')));
+    console.log((code===0?'ok   ':'FAIL ')+file+' '+Math.round((Date.now()-t0)/1000)+' s'+(code===0?'':(code===null?'\n     out of time':'')+'\n     '+out.trim().split('\n').filter(l=>!/^\s+at |^\s*ok /.test(l)).slice(-24).join('\n     ')));
     done();
   });
 });

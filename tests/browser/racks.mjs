@@ -18,8 +18,8 @@ try {
   const wires=async()=>JSON.parse(await entry()).wires.length;
   /** the loudest the page gets with a key held for up to three seconds */
   const heard=key=>p.evaluate(async n=>{
-    const b=document.querySelector(`[data-rk-key="${n}"]`)||document.querySelector('[data-rk-key]'), /* (a rack with a keyboard of its own begins where it likes) */ peak=()=>{ const w=S88Web.masterScope(); let m=0; for (const v of w||[]) m=Math.max(m,Math.abs(v)); return m; };
-    b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); let top=0; const end=performance.now()+3000;
+    const b=document.querySelector(`[data-rk-key="${n}"]`)||document.querySelector('[data-rk-key], [data-sb-midi]'), /* (a rack with a keyboard of its own begins where it likes) */ peak=()=>{ const w=S88Web.masterScope(); let m=0; for (const v of w||[]) m=Math.max(m,Math.abs(v)); return m; };
+    b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,isPrimary:true})); let top=0; const end=performance.now()+3000;
     while (performance.now()<end&&(top<0.02||performance.now()<end-2400)) { await new Promise(r=>setTimeout(r,40)); top=Math.max(top,peak()); }
     document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})); return top;
   },key);
@@ -28,8 +28,8 @@ try {
   for (const r of racks) {
     await p.enter('rack:'+r.id);
     await p.waitForFunction(()=>document.querySelector('[data-rk-module]')&&!S88RackStudio.state.busy).catch(()=>assert.fail(r.id+' did not open'));
-    const got=await p.evaluate(()=>({design:S88.song.micro[S88Racks.rackAt(S88.song,S88RackStudio.state.track).design].name, mods:document.querySelectorAll('[data-rk-module]').length, cables:document.querySelectorAll('.rk-cable').length, whole:!!document.querySelector('.cl-face'), want:S88RackStudio.state.rack3.cables.length, bad:S88RackStudio.state.bad, patch:document.querySelector('[data-rk-sel="patch"]').value}));
-    assert.equal(got.design,r.design,r.id); assert.equal(got.patch,r.id); assert(!got.bad,r.id); if (!got.whole) { assert(got.mods>=4,r.id+' panels '+got.mods); assert.equal(got.cables,got.want,r.id+' cables drawn'); } // (a classic is one panel: classics.mjs)
+    const got=await p.evaluate(()=>({design:S88.song.micro[S88Racks.rackAt(S88.song,S88RackStudio.state.track).design].name, mods:document.querySelectorAll('[data-rk-module]').length, cables:document.querySelectorAll('.rk-cable').length, whole:!!document.querySelector('.cl-face, .wh-sheet'), want:S88RackStudio.state.rack3.cables.length, bad:S88RackStudio.state.bad, patch:document.querySelector('[data-rk-sel="patch"]').value}));
+    assert.equal(got.design,r.design,r.id); assert.equal(got.patch,r.id); assert(!got.bad,r.id); if (!got.whole) { assert(got.mods>=4,r.id+' panels '+got.mods); assert.equal(got.cables,got.want,r.id+' cables drawn'); } // (a whole instrument is one panel: rack-whole.mjs)
     if (r.id==='eurorack-sympathy') continue; // (an effect: silent until it hangs on a track, tests/rack-files.test.mjs)
     const level=await heard(48); assert(level>0.01&&level<=1,`${r.id} is heard: ${level}`);
   }
@@ -55,14 +55,16 @@ try {
     await p.waitForTimeout(800); const turned=await entry(); assert.notEqual(turned,before,id+' a knob'); assert.equal(await p.evaluate(()=>S88Doc.history.length),depth+1,id+' one step for the whole turn');
     await undo(); assert.equal(await entry(),before,id+' the knob undone'); assert.equal(await p.locator('[data-rk-module]').count()>4,true);
     // a module in, moved and out again
-    const count=await p.locator('[data-rk-module]').count(); await p.click('[data-rk-sel="add"]'); await p.fill('.rkk-modal .k-pick-search','ladder'); await p.keyboard.press('Enter');
+    const count=await p.locator('[data-rk-module]').count(); await p.click('[data-rc-act="modules"]'); await p.fill('[data-rc-q]','ladder'); await p.keyboard.press('Enter');
     await p.waitForFunction(c=>document.querySelectorAll('[data-rk-module]').length===c+1,count); const with1=await entry();
     await p.click('[data-rk-act="left"]'); assert.notEqual(await entry(),with1,id+' moved left'); await p.click('[data-rk-act="down"]');
     // (the arrows go as far as the row does, and at its end say there is nowhere to go)
     const way=async w=>await p.getAttribute(`[data-rk-act="${w}"]`,'aria-disabled')==='false'; let far=0; while(await way('left')&&far<60) { const e=await entry(); await p.click('[data-rk-act="left"]'); assert.notEqual(await entry(),e,id+' an arrow that is lit moves it'); far++; }
     assert(far<60,id+' the row has an end'); { const e=await entry(); await p.click('[data-rk-act="left"]',{force:true}); assert.equal(await entry(),e,id+' at the end'); }
     // kept: the page opened again has the cable and the module
-    await p.waitForTimeout(1200); const kept=await entry(); await p.again(); await p.waitForSelector(`[data-rk-tab="${id}"]`); await p.click(`[data-rk-tab="${id}"]`); await p.waitForSelector('.rk-cable');
+    await p.waitForTimeout(1200); const kept=await entry(); await p.again();
+    // (the page may open at the rack itself, which has no tabs)
+    const tab=p.locator(`[data-rk-tab="${id}"]`); await tab.or(p.locator('.rk-cable').first()).first().waitFor({state:'attached'}); if (await tab.count()) await tab.click(); await p.waitForSelector('.rk-cable',{state:'attached'});
     assert.equal(await entry(),kept,id+' is there after a reload'); assert.equal(await p.locator('[data-rk-module]').count(),count+1);
     assert((await heard(48))>0.01,id+' still sounds');
     await p.click('[data-rk-module].is-sel [data-rk-title]',{timeout:1}).catch(()=>{});

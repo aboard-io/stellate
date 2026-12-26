@@ -12,6 +12,7 @@ let genre = {
     even: true,
     sections: [{role: "verse", name: "Start", bars: 2, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Theme A", bars: 8}, {role: "verse", name: "Theme A", bars: 8}, {role: "chorus", name: "Theme B", bars: 8}, {role: "bridge", name: "Cave", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "Theme A", bars: 8}, {role: "chorus", name: "Theme B", bars: 8}, {role: "tag", name: "Level clear", bars: 2}],
   },
+  played: {repeats: "exact", dynamics: "level", accents: "even", room: "none"},
   dials: {
     trills: 15, runs: 15, octaves: 20, broken: 60, hat_rolls: 15, echoes: 25, touch: 55,
   },

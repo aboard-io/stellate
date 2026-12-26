@@ -15,7 +15,7 @@ const engine = createRequire(import.meta.url)('../ui/s88engine.js');
 const read = file => readFileSync(new URL('../ui/' + file, import.meta.url));
 const wasmBinary = read('s88engine.wasm'), block = 128, rate = 48000;
 const patches = JSON.parse(read('presets/patches.json'));
-const GRAND = named(patches, 'Grand piano, model').patch;
+const GRAND = named(patches, 'Grand piano, model').patch, PLAYED = GRAND;
 assert(GRAND, 'MODEL GRAND is a factory patch');
 assert.deepEqual(GRAND.ops.filter(o => o.type !== 'OFF').map(o => o.type), ['PIANO'], 'MODEL GRAND is the PIANO kind alone');
 assert(GRAND.ops.every(o => !o.sample), 'MODEL GRAND plays no samples');
@@ -24,7 +24,7 @@ const m = await engine({ wasmBinary });
 m._s88_init(rate, block);
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
 const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
-const song = (patch = GRAND, tracks = 1) => call('setSong', JSON.stringify({ tracks: Array.from({ length: tracks }, () => ({ patch, midiCh: 1, sends: [0, 0, 0] })) }));
+const song = (patch = GRAND, tracks = 1, seed = 0) => call('setSong', JSON.stringify({ ...(seed ? { seed } : {}), tracks: Array.from({ length: tracks }, () => ({ patch, midiCh: 1, sends: [0, 0, 0] })) }));
 // n blocks, mono; into `out` from `at` when given
 function run(blocks, out = null, at = 0) {
   let peak = 0, sum = 0, finite = true;
@@ -92,8 +92,8 @@ for (const key of [21, 30, 40, 50, 60, 70, 80, 89, 90, 96, 102, 108]) {
 }
 
 // ---- the same note twice is the same note ----------------------------------------------------------------------
-function render(key, vel, seconds, patch = GRAND, pedal = false) {
-  quiet(); song(patch); run(2);
+function render(key, vel, seconds, patch = GRAND, pedal = false, seed = 0) { // (another seed is another stroke)
+  quiet(); song(patch, 1, seed); run(2);
   if (pedal) m._s88_midi(0, 176, 64, 127);
   const n = ms(seconds * 1000), out = new Float64Array(n * block);
   call('noteOn', 0, key, vel);
@@ -149,6 +149,8 @@ console.log('deterministic');
     };
     return { inst, c, r, set, dirty, strike100, waitQuiet };
   };
+  // (the string and its box are to be as they were; the player's next stroke is his next one, so he is out of this)
+  const GRAND = { ...PLAYED, player: 0 };
   const maxDiff = (a, b) => { let mx = 0; for (let i = 0; i < a.length; ++i) mx = Math.max(mx, Math.abs(a[i] - b[i])); return mx; };
 
   // 1) hard reset (allOff, zero wait) on default mix vs fresh engine
@@ -210,7 +212,14 @@ for (const key of [24, 36, 48, 57, 60, 69, 72, 81]) {
 
 // ---- the long ring: partial 1 at ff falls, faster up the keyboard, and slower once the aftersound has it ------------
 {
-  const rings = [36, 57, 84, 93].map(key => [key, analyse(render(key, 112, 10.5, TRUE), rate, { key, long: true }).partials.find(q => q.n === 1).ring]);
+  // (the strings by themselves; a player's strokes set their beats going otherwise each time, so he is held to them by the mean of six)
+  const ringOf = (key, patch, seed) => analyse(render(key, 112, 10.5, patch, false, seed), rate, { key, long: true }).partials.find(q => q.n === 1).ring;
+  const rings = [36, 57, 84, 93].map(key => [key, ringOf(key, { ...TRUE, player: 0 })]);
+  for (const [key, ring] of rings.slice(0, 2)) {
+    const six = Array.from({ length: 6 }, (_, i) => ringOf(key, TRUE, i + 1)[2].slope), mean = six.reduce((a, b) => a + b, 0) / 6;
+    console.log(`key ${key}: with a player ${six.map(x => x.toFixed(1)).join(', ')} dB/s`);
+    assert(Math.abs(mean - ring[2].slope) < 2 && six.every(x => x < -1 && x > -12), `a player's strokes ring as the strings do at ${key}: ${mean.toFixed(1)} dB/s`);
+  }
   for (const [key, ring] of rings) console.log(`key ${key}: partial 1 ${ring[2]?.slope} dB/s over 1 to 3 s, ${ring[3]?.slope} over 3 to 10 s`);
   rings.forEach(([key, ring], i) => {
     assert(ring[2].slope < -1 && ring[2].slope > -30 && (!i || ring[2].slope < rings[i - 1][1][2].slope), `ring at ${key}: ${ring[2].slope} dB/s`);
@@ -314,8 +323,10 @@ function levelAt(x, from, hz, width = 1.5) {
   // the top keys (the last review: 11 to 14 dB more at pp, 8.7 dB over the held note at A7)
   const sum = a => 10 * Math.log10(a.reduce((x, b) => x + 10 ** (b / 10), 0));
   for (const [k, v] of [[84, 33], [89, 33], [100, 80]]) {
-    const r = await modelRelease(k, v, 1), before = r.upRe.map((u, i) => u - r.rise[i]);
-    const re = sum(r.upRe.slice(6)), hi = re - sum(before.slice(6)); // (re: against the whole held note)
+    // (the mean of eight strokes: a player's differ by a dB or two up there)
+    const eight = [];
+    for (let i = 0; i < 8; ++i) { const r = await modelRelease(k, v, 1), before = r.upRe.map((u, j) => u - r.rise[j]), re = sum(r.upRe.slice(6)); eight.push([re, re - sum(before.slice(6))]); } // (re: against the whole held note)
+    const [re, hi] = [0, 1].map(j => eight.reduce((a, b) => a + b[j], 0) / 8);
     console.log(`key up at ${k} v${v}: ${hi.toFixed(1)} dB over 4 kHz against the same before, ${re.toFixed(1)} against the held note`);
     // (a soft top note has next to nothing up there after a second: 35 dB under the note itself is no hiss to hear)
     assert(hi < 3 || re < -35, `key up at ${k} v${v} adds no hiss (${hi.toFixed(1)} dB)`);
@@ -346,7 +357,8 @@ function levelAt(x, from, hz, width = 1.5) {
 {
   // the una corda (CC67): the hammer moves over, two of three strings struck, the felt softer where the strings had
   // not packed it; the unstruck string rings in sympathy, the aftersound longer. Half way lies between
-  const { play, rate } = await modelEngine();
+  // (PLAYER at 0: the same stroke each time, so that the pedal is all that differs)
+  const same = { ...GRAND, player: 0 }, { play: playAs, rate } = await modelEngine(), play = (events, secs, patch = same) => playAs(events, secs, patch);
   const level = (x, a, b) => { let s = 0; const i0 = Math.round(a * rate), i1 = Math.round(b * rate); for (let i = i0; i < i1; ++i) s += x[i] * x[i]; return 10 * Math.log10(s / (i1 - i0)); };
   const at = cc => { let L = 0, C = 0, F = 0; const keys = [48, 60, 72];
     for (const key of keys) {
@@ -362,7 +374,7 @@ function levelAt(x, from, hz, width = 1.5) {
   for (const q of ['C', 'F']) assert((half[q] - off[q]) * (full[q] - half[q]) >= 0, `half way lies between (${q})`);
   assert(half.L > full.L && half.L < off.L + 0.2, 'half way is louder than all the way, and no louder than up (0.2 dB, nothing to hear)');
   // the UNA CORDA switch is the pedal down
-  const sw = { ...GRAND, ops: GRAND.ops.map(o => (o.type === 'PIANO' ? { ...o, wave: 1 } : o)) };
+  const sw = { ...same, ops: GRAND.ops.map(o => (o.type === 'PIANO' ? { ...o, wave: 1 } : o)) };
   const a = play([[0, 'cc', 67, 127], [0.05, 'on', 60, 80]], 0.6), b = play([[0.05, 'on', 60, 80]], 0.6, sw);
   assert(Math.abs(level(a, 0.05, 0.6) - level(b, 0.05, 0.6)) < 0.3, 'the UNA CORDA switch is the pedal down');
 }

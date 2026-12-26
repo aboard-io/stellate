@@ -12,7 +12,7 @@ To write the notes of a chord part yourself, use [the note editor](notes.md) or 
 
 ## The editor Chords
 
-The song shows its chords under the names of the parts. A click on one opens the editor **Chords**, which has the chords of the chosen part, one card for each. **Chords** is also under **Whole song** in the list of places.
+The song shows its chords under the names of the parts. A click on one opens the editor **Chords**, which has the chords of the chosen part, one card for each. **Chords** is also in the menu that the name of the song opens.
 
 A click on a card plays the chord. **Next** has chords that often follow the last one, and a click adds one. **Where they play** says how many parts use these chords, and which tracks move with them.
 

@@ -12,21 +12,20 @@ For what a browser needs, see [Setting up](setting-up.md). For sound with no net
 
 ## The window on a phone
 
-![STELLATE on a phone: 1 the list of places, 2 the menu of the song, 3 the Library, 4 the song or the map, 5 plays the song, 6 the parts of the song, 7 a track, 8 the menu of a track](img/phone-window.png)
+![STELLATE on a phone: 1 the menu of the song, 2 plays the song, 3 the position, 4 the song or the map, 5 the five tabs, 6 the lanes, 7 the parts of the song, 8 a track](img/phone-window.png)
 
-The bar takes two lines and stays at the top. The song is under it. An editor, a room or the Library takes the place of the song, with a back arrow at its top left.
+The bar takes one line and stays at the top. Under it are five tabs: **Tracks**, **Clip**, **Devices**, **Mixer** and **Browser**. Each fills the screen. A studio or a room opens over them, with a cross at its top right.
 
-![The sound of a track on a phone: 1 goes back to the song, 2 the name of the track, 3 its tabs](img/phone-editor.png)
+![The devices of a track on a phone: 1 the tab, 2 the instrument, 3 adds an effect](img/phone-editor.png)
 
 Table: What is different on a phone
 
 | On a computer | On a phone |
 | --- | --- |
-| The list of places stands at the left. | The button at the top left opens it over the song. |
-| **Library** is a word in the bar. | A magnifying glass opens the Library, over the whole screen. |
-| The editor stands under the song. | The editor fills the screen, and its boxes go down the page. |
-| The head of a track has its level and **S**. | The head has the name, **M** and three dots. The level is in the mix. |
-| **−** and **+** make the bars narrower and wider. | A finger moves the song sideways. |
+| The browser stands at the left. | The tab **Browser** has the whole screen. |
+| **Clip**, **Devices** and **Mixer** open under the tracks. | Each is a tab of its own, and its boxes go down the page. |
+| The head of a track has its level, its pan and a dot for recording. | The head has the name, **M** and **S**. The levels are in **Mixer**. |
+| The display shows the tempo, the time signature and the key. | They are in the menu at the left of the bar, with **Undo** and the metronome. |
 
 ## Moving about with a finger
 
@@ -37,26 +36,31 @@ Table: Touch, and what it does
 | Tap | Does what a click does. |
 | Press and hold a block of notes | Opens its menu. |
 | Drag up or down | Moves the page. |
-| Two fingers, apart or together | On the map, go nearer or further. |
+| Two fingers, apart or together | On the map, go nearer or further. In the song, in Movement and in the rooms Recording and Video, make the bars wider or narrower. In the note editor and in the Score room, make the notes larger or smaller. |
 | Drag on a knob | Turns it. |
 
 To work on a track:
 
 1. Tap the name of the track.
-   Its sound fills the screen, with the tabs **Notes**, **Effects** and **Movement**.
-2. Tap a tab, such as **Notes**.
+2. Tap **Devices** at the top.
+   The instrument and the effects of the track fill the screen.
 3. Drag up to see more of it.
-4. Tap the back arrow at the top left.
+4. Tap **Tracks**.
    The song is back.
 
-To go to the mix, the chords or a room:
+To write notes:
 
-1. Tap the button **Places**, at the top left of the bar.
-   The list of places opens over the song.
-2. Tap a name with an arrow, such as **Whole song**.
-   Its places appear under it.
-3. Tap a place, such as **Mix**.
+1. Tap a clip twice.
+   Its notes fill the screen.
+2. Tap the pencil.
+3. Tap the place of a note.
+
+To go to the chords, to **Perform** or to **Video**:
+
+1. Tap the button at the top left of the bar.
+2. Tap the name.
    It fills the screen.
+3. Tap the cross to go back.
 
 ## Turning the sound on with a phone
 

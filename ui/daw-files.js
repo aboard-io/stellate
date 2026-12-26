@@ -12,8 +12,8 @@ const msg = window.S88L10n.t;
 const musicLabels = window.S88MusicLabels;
 const keymaps = {
   stellate: () => msg('song-menu-keymap-stellate'),
-  logic: () => msg('song-menu-keymap-logic'),
-  ableton: () => msg('song-menu-keymap-ableton'),
+  pencil: () => msg('song-menu-keymap-pencil'),
+  classic: () => msg('song-menu-keymap-classic'),
 };
 const language = window.S88L10n;
 const M = window.S88, L = window.S88L, O = window.S88Ops;
@@ -113,7 +113,7 @@ const soundHeld = d => [...d.items || []].some(i => i.kind === 'file' && /^(audi
 const save = async g => { const cap = L.downloadsCapability(); try { g.say(msg('files-making-the-disk')); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? msg('files-saved-the-picture-has-the-song', { name: (r.where || name) }) : r.cancelled ? msg('files-not-saved') : msg('files-save-error', { error: (r.error || '') })); } catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); } };
 const keepIt = async g => { try { const n = await L.saveSongCopy(); g.say(msg('files-is-kept-under-songs-yours', { name: g.nice(n) })); } catch (e) { g.say(msg('files-it-couldn-t-be-kept', { error: e.message })); } };
 const copyText = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
-const share = async g => { await need('n9-pack.js'); try { const r = await window.S88N9Pack.encodeSongUrl(M.song); if (r.url.length > 60000) return g.say(msg('files-this-song-is-too-long-for')); g.say(await copyText(r.url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied')); } catch (e) { g.say(msg('files-this-song-won-t-go-in', { error: e.message })); } };
+const share = async g => { await need('n9-pack.js'); try { const r = await window.S88N9Pack.encodeSongUrl(window.S88Doc.own()); if (r.url.length > 60000) return g.say(msg('files-this-song-is-too-long-for')); g.say(await copyText(r.url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied')); } catch (e) { g.say(msg('files-this-song-won-t-go-in', { error: e.message })); } };
 async function link(g, hash) {
   if (!/^#[sp]=/.test(hash || '')) return false; await need('n9-pack.js'); const N = window.S88N9Pack;
   try {
@@ -140,30 +140,49 @@ const items = (g, el) => {
     on: !!km && km.preset() === name,
     go: () => { if (km) { km.setPreset(name); if (g.say) g.say(keymaps[name]()); } },
   })), ...(km && Object.keys(km.overrides()).length ? ['-', { label: msg('song-menu-reset-shortcuts'), go: () => km.clearOverrides() }] : [])], { label: msg('song-menu-shortcuts-title') });
-  return [
-    { label: msg('song-menu-learn-compose'), go: () => window.S88Start.show() },
-    { label: msg('song-menu-new-song'), go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = false; g.paint(); } },
-    { omitOnMap: true, label: msg('song-menu-write-new-song'), note: msg('song-menu-write-new-song-note'), go: () => g.enter('room:compose') },
-    { label: msg('song-menu-open'), note: msg('song-menu-open-note'), go: () => g.find('songs') },
-    { label: msg('song-menu-open-file'), go: () => choose(g) },
-    '-',
-    { label: msg('song-menu-default-song'), note: 'River', go: () => window.S88Start.example() },
-    { label: msg('song-menu-keep-copy'), note: msg('song-menu-keep-copy-note'), go: () => keepIt(g) },
-    { label: msg('song-menu-earlier'), note: msg('song-menu-earlier-note'), go: async () => { const l = await window.S88KeptSong.getSnapshots(); if (!l.length) return g.say(msg('song-menu-earlier-none')); P.menu(el, [{ head: msg('song-menu-earlier') }, ...l.map(x => ({ label: g.nice(x.name), note: language.date(x.ts, { weekday: 'short', hour: 'numeric', minute: '2-digit' }), go: () => g.openSong(x.song) }))]); } },
-    { omitOnMap: true, label: msg('song-menu-rename'), go: () => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) },
-    '-',
-    { omitOnMap: true, label: msg('song-menu-export'), note: msg('song-menu-export-note'), go: () => g.enter('room:export') },
-    { label: msg('song-menu-save-disk'), note: msg('song-menu-save-disk-note'), go: () => save(g) },
-    { label: msg('song-menu-copy-link'), note: msg('song-menu-copy-link-note'), go: () => share(g) },
-    '-',
+  const C = window.S88C, A = window.S88App, small = innerWidth < 821, metro = !!M.transport?.metro;
+  const settings = () => P.menu(el, [
     { label: msg('song-menu-language'), note: language.languages[language.lang()]?.name || language.lang(), go: langMenu },
     { label: msg('song-menu-note-naming'), note: labels ? labels.NOTE_SYSTEM_LABELS[labels.noteSystem()] : msg('song-menu-note-system-cde'), go: noteMenu },
     { label: msg('song-menu-shortcuts'), note: km ? keymaps[km.preset()]() : keymaps.stellate(), go: keymapMenu },
+  ], { label: msg('song-menu-settings') });
+  // (what the bar of a phone has no room for)
+  const its = g.inHand?.();
+  const playing = small && its ? [
+    { label: msg('app-undo'), off: !its.canUndo(), go: () => g.undo() },
+    '-'] : small ? [
+    ...A.capture.fresh() ? [{ label: msg('keep-playing') + '…', go: () => window.S88Performance.keep(g, el) }] : [],
+    { label: msg('app-tempo') + '…', note: msg('app-bpm', { n: Math.round(M.song.bpm) }), go: () => g.tempoMenu(el) },
+    { label: msg('meter-title') + '…', note: (M.song.meter?.num || 4) + '/' + (M.song.meter?.den || 4), go: () => g.meterMenu(el) },
+    { label: msg('app-key-and-scale') + '…', go: () => g.keyMenu(el) },
+    { label: msg('bar-metronome'), on: metro, go: () => C.exec('transport.metro') },
+    { label: msg('app-back-to-start'), go: () => g.goBar(0) },
+    { label: msg('app-undo'), off: !window.S88Doc.canUndo(), go: () => C.exec('edit.undo') },
+    { label: msg('app-redo'), off: !window.S88Doc.canRedo(), go: () => C.exec('edit.redo') },
+    '-'] : [];
+  return [
+    ...playing,
+    { label: msg('song-menu-learn-compose'), go: () => window.S88Start.show() },
+    { label: msg('song-menu-new-song'), go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = !!g.onMap?.(); g.paint(); } },
+    { label: msg('song-menu-write-new-song'), note: msg('song-menu-write-new-song-note'), go: () => g.enter('room:compose') },
+    { label: msg('song-menu-open'), note: msg('song-menu-open-note'), go: () => g.find('songs') },
+    { label: msg('song-menu-open-file'), go: () => choose(g) },
+    '-',
+    { label: msg('song-menu-keep-copy'), note: msg('song-menu-keep-copy-note'), go: () => keepIt(g) },
+    { label: msg('song-menu-earlier'), note: msg('song-menu-earlier-note'), go: async () => { const l = await window.S88KeptSong.getSnapshots(); if (!l.length) return g.say(msg('song-menu-earlier-none')); P.menu(el, [{ head: msg('song-menu-earlier') }, ...l.map(x => ({ label: g.nice(x.name), note: language.date(x.ts, { weekday: 'short', hour: 'numeric', minute: '2-digit' }), go: () => g.openSong(x.song) }))]); } },
+    { label: msg('song-menu-rename'), go: () => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) },
+    { label: msg('song-menu-export'), note: msg('song-menu-export-note'), go: () => g.enter('room:export') },
+    { label: msg('song-menu-save-disk'), note: msg('song-menu-save-disk-note'), go: () => save(g) },
+    { label: msg('song-menu-copy-link'), note: msg('song-menu-copy-link-note'), go: () => share(g) },
+    '-',
+    ...[['chords', msg('tabs-chords')], ['moves', msg('tabs-perform')], ['video', msg('tabs-video')]].map(([tab, label]) => ({ label, go: () => A.nav.open(tab) })),
+    '-',
+    { label: msg('song-menu-settings'), go: settings },
   ];
 };
 const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g : null; };
 addEventListener('dragover', e => { const d = e.dataTransfer, g = page(); if (e.defaultPrevented) return unmark(); if (!d || ![...d.types].includes('Files')) return; e.preventDefault(); if (!g || !soundHeld(d)) return unmark(); d.dropEffect = 'copy'; show(g, e); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) unmark(); });
 addEventListener('drop', e => { const g = page(), d = e.dataTransfer, files = d ? [...d.files] : []; unmark(); if (!files.length || e.defaultPrevented || !g) return; e.preventDefault(); take(g, files, files.some(isSound) ? placeAt(g, e.clientX, e.clientY) : null); });
-window.S88DawFiles = { isSound, items, save, open, land, placeAt, link };
+window.S88DawFiles = { isSound, items, save, keepIt, open, land, placeAt, link };
 })();

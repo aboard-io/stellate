@@ -563,7 +563,7 @@ Table: Sound, for recordings. Each clip
 | **Silent** | ON, OFF | Silences the clip and leaves it in its place. |
 | **Sounds like this** | Button | Lists the recordings of the Library that are nearest to this one. |
 
-Table: Sound, for recordings. Closer
+Table: Sound, for recordings. Rooms
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -769,7 +769,7 @@ Table: Effects. The order
 | --- | --- | --- |
 | **An effect** | Button | Shows one effect in the chain. Drag it, or use the arrows, to change the order. |
 | **Ducked by** | 17 choices | Lets another track turn this effect up, as a kick does with a bass. |
-| **Add an effect** | Menu | Puts an effect at the end of the chain. [Effects](ref-effects.md) lists them. |
+| **Add effect** | Menu | Puts an effect at the end of the chain. [Effects](ref-effects.md) lists them. |
 | **Make room for…** | Menu | Makes this track dip when another track hits. |
 
 Table: Effects. EQ
@@ -827,7 +827,7 @@ Table: Chords. Where they play
 | **Make every sound follow** | Button | Makes every track follow the chords. |
 | **Different chords** | Button | Gives this part chords of its own, when other parts share them. |
 
-Table: Chords. Closer
+Table: Chords. Rooms
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -881,7 +881,7 @@ Table: Mix. Whole song
 | Control | Range | Function |
 | --- | --- | --- |
 | **Song level** | 0 to 100 | Sets how loud the song is. |
-| **Balance it for me** | Button | Sets every level and tone from what each sound plays. |
+| **Balance levels** | Button | Sets every level and tone from what each sound plays. |
 | **EQ** | ON, OFF | Turns the equalizer of the whole song on and off. |
 | **Compressor** | ON, OFF | Turns the compressor of the whole song on and off. |
 | **Master** | Menu | Chooses how the song is finished. |
@@ -927,13 +927,13 @@ Table: Mix. Whole song: Out
 | **Bits** | 4 to 16 | Sets how fine the steps of the sound are. 16 is the finest. |
 | **Dither** | ON, OFF | Hides the steps under a very soft noise. |
 
-Table: Mix. VCA & Buses
+Table: Mix. Groups and buses
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Track VCA group** | None, or a group | Puts the chosen track in a group whose one level moves all of them. |
+| **The group that this track’s level follows** | None, or a group | Puts the chosen track in a group whose one level moves all of them. |
 | **Add send bus** | Button | Adds a shared effect that tracks can send to. |
-| **Pre** | ON, OFF | Sends the track to this bus before its level, so the send stays when the level goes down. |
+| **Before the level** | ON, OFF | Sends the track to this bus before its level, so the send stays when the level goes down. |
 
 ## Perform
 
@@ -1147,7 +1147,7 @@ Table: The Export room. Sound
 | **Rate** | 44.1 kHz, 48 kHz, 96 kHz | Sets the sample rate of the sound file. |
 | **The end** | Cut, Rings 10 s, Rings 30 s | Sets how long the last notes and echoes go on after the last bar. |
 | **Master** | 8 choices | Chooses how the song is finished. It is part of the song, so you hear it here too. |
-| **WAV tags** | Standard, BWF | Chooses what a WAV file says about itself. BWF adds the time and the maker. |
+| **WAV tags** | Standard, Broadcast WAV | Chooses what a WAV file says about itself. Broadcast WAV adds the time and the maker. |
 
 Table: The Export room. Make it
 

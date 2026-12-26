@@ -14,6 +14,44 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual({ ...M.song.meter }, { num: 6, den: 8 }); assert.strictEqual(M.song.tracks[1].patterns[p].len, 12);
     assert(!C.when('song.meter', { den: 3 }));
   });
+  T['form: SCORE PLAYER is there for a score alone, from 0 to 100'] = () => go(() => {
+    assert(!C.when('song.player', {}));
+    const s = V.clone(M.song); s.play = { amount: 50, phrases: [0, 8, 16, 16], tune: [[0, 0]] }; V.setSong(s);
+    C.exec('song.player', { value: 80 }); assert.strictEqual(M.song.play.amount, 80); C.exec('song.player', { value: 300 }); assert.strictEqual(M.song.play.amount, 100);
+  });
+  // four sections of four bars, a scene each: a phrase, a bar of tempo and a swell in every one, the tune with 0, 1, 0, 1
+  const scored = () => {
+    C.exec('track.add'); while (M.song.tracks.length < 3) C.exec('track.add');
+    const s = V.clone(M.song), base = s.scenes[0], at = [0, 64, 128, 192];
+    s.scenes = at.map((_, k) => ({ ...V.clone(base), id: 's' + (k + 1), name: 'S' + k, pats: s.tracks.map((t, i) => i === k % 3 ? 0 : -1) }));
+    s.sections = at.map((_, k) => ({ scene: 's' + (k + 1), bars: 4, repeat: 1 }));
+    s.tempo = at.map((t, k) => ({ bar: t / 16, bpm: 100 + k * 10, to: 'HOLD' }));
+    s.play = { amount: 50, phrases: [...at.flatMap((t, k) => [t, t + 20 + k]), 250, 250], tune: at.map((t, k) => [t, k % 2]),
+      loud: s.tracks.map((_, i) => i === 1 ? at.flatMap((t, k) => [t, 40 + k, t + 32, 80 + k, t + 63, 40 + k]) : []) };
+    V.setSong(s); return JSON.stringify(M.song.play);
+  };
+  const lines = () => { const p = M.song.play, pairs = p.phrases.map((x, i) => [x, p.phrases[i + 1]]).filter((_, i) => !(i % 2)); return { starts: pairs.map(q => q[0]), tops: pairs.map(q => q[1] - q[0]), tune: p.tune, tempo: M.song.tempo.map(q => [q.bar, q.bpm]) }; };
+  const swell = at => { const l = M.song.play.loud[1]; let v = null; for (let i = 0; i < l.length; i += 2) if (l[i] <= at) v = l[i + 1]; return v; };
+  T['form: a section moved, copied or removed takes its phrases, its tune, its swell and its tempo with it, and undo brings them back'] = () => go(() => {
+    const was = scored(), tempo = JSON.stringify(M.song.tempo), n = window.S88Doc.history.length;
+    C.exec('section.move', { k: 0, to: 2 }); let l = lines(); // (now 1 2 0 3)
+    assert.deepStrictEqual(l.starts, [0, 64, 128, 192, 250]); assert.deepStrictEqual(l.tops.slice(0, 4), [21, 22, 20, 23]); assert.deepStrictEqual(l.tune, [[0, 1], [64, 0], [192, 1]]);
+    assert.deepStrictEqual(l.tempo, [[0, 110], [4, 120], [8, 100], [12, 130]]); assert.deepStrictEqual([32, 96, 160, 224].map(swell), [81, 82, 80, 83]);
+    assert.strictEqual(window.S88Doc.history.length, n + 1); C.exec('edit.undo'); assert.strictEqual(JSON.stringify(M.song.play), was); assert.strictEqual(JSON.stringify(M.song.tempo), tempo);
+    C.exec('section.remove', { k: 1 }); l = lines(); assert.deepStrictEqual(l.starts, [0, 64, 128, 186]); assert.deepStrictEqual(l.tops.slice(0, 3), [20, 22, 23]); assert.deepStrictEqual([32, 96, 160].map(swell), [80, 82, 83]);
+    C.exec('edit.undo'); assert.strictEqual(JSON.stringify(M.song.play), was);
+    window.S88Doc.dispatch(E.ghostSection(M.song, 1), { label: 'COPY' }); l = lines();
+    assert.deepStrictEqual(l.starts, [0, 64, 128, 192, 256, 314]); assert.deepStrictEqual(l.tops.slice(0, 5), [20, 21, 21, 22, 23]); assert.strictEqual(swell(160), 81); C.exec('edit.undo');
+    window.S88Doc.dispatch(E.sectionBars(M.song, 1, 2), { label: 'BARS' }); l = lines(); assert.deepStrictEqual(l.starts, [0, 64, 96, 160, 218]); assert.deepStrictEqual(l.tempo, [[0, 100], [4, 110], [6, 120], [10, 130]]); C.exec('edit.undo');
+    window.S88Doc.dispatch([window.S88Ops.set(['sections', 0, 'repeat'], 2)], { label: 'REPEAT' }); l = lines(); assert.deepStrictEqual(l.starts, [0, 64, 128, 192, 256, 314]); assert.strictEqual(swell(96), 80); C.exec('edit.undo');
+    assert.strictEqual(JSON.stringify(M.song.play), was);
+  });
+  T['form: a track moved, copied or removed keeps its own swell, and the tune stays with who had it'] = () => go(() => {
+    const was = scored(); C.exec('track.move', { from: 1, to: 0 }); assert.deepStrictEqual(M.song.play.tune, [[0, 1], [64, 0], [128, 1], [192, 0]]); assert(M.song.play.loud[0].length && !M.song.play.loud[1].length);
+    C.exec('edit.undo'); assert.strictEqual(JSON.stringify(M.song.play), was);
+    window.S88Doc.dispatch(E.removeTrack(M.song, 0), { label: 'REMOVE' }); assert.deepStrictEqual(M.song.play.tune, [[0, 0]]); assert(M.song.play.loud[0].length); C.exec('edit.undo');
+    window.S88Doc.dispatch(E.duplicateTrack(M.song, 1), { label: 'COPY' }); assert.deepStrictEqual(M.song.play.loud.map(l => l.length > 0).slice(0, 4), [false, true, true, false]); assert.deepStrictEqual(M.song.play.tune, JSON.parse(was).tune);
+  });
   T['form: a transition\'s mix and amount want a transition'] = () => go(() => {
     assert.strictEqual(C.exec('section.txMix', { k: 0, value: 40 }), false);
     C.exec('section.transition', { k: 0, mode: 'BUILD' }); C.exec('section.txMix', { k: 0, value: 40 }); C.exec('section.txAmount', { k: 0, value: 140 });

@@ -64,6 +64,7 @@ Table: Commands on this page
 | [`mix.summing`](#mix-summing) | Turns the console summing on or off: the tracks are added together as an old desk adds them, with a little colour. |
 | [`mix.summingDrive`](#mix-summingdrive) | Sets how hard the tracks drive the desk they are added together in. |
 | [`mix.tape`](#mix-tape) | Sets how much tape saturation the master strip adds. |
+| [`mix.voiceRoom`](#mix-voiceroom) | Makes room for a sung lead. |
 | [`mix.wander`](#mix-wander) | Moves the selected track across the stage by a random path, once in each pass of its pattern. |
 | [`mix.width`](#mix-width) | Sets how wide the whole mix is. |
 
@@ -1272,6 +1273,35 @@ song.mix.tape: was 0, now 35
 ```
 
 See also: [`mix.glue`](cmd-mix.md#mix-glue), [`mix.gain`](cmd-mix.md#mix-gain).
+
+## mix.voiceRoom
+
+```text
+mix.voiceRoom
+```
+
+Makes room for a sung lead. While the voice sings, each part with chords or a tune goes down 4 dB at 2.5 kHz and 3 dB at 800 Hz. The voice itself comes up a little. When the voice rests, nothing changes.
+
+Needs: a track that sings words.
+
+> **Note:** A song that Compose writes with a sung lead has this already.
+
+```spl alone
+track.select t=6
+note.add notes=[{s: 0, n: 60, l: 8}] words="stay"
+op.kind k=0 type="VOICE"
+mix.voiceRoom
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+song.tracks[3].inserts length: was 0, now 1
+song.tracks[5].inserts length: was 0, now 1
+song.tracks[6].level: was 80, now 95
+and 2 more changes
+```
+
+See also: [`mix.smart`](cmd-mix.md#mix-smart), [`voice.phrasing`](cmd-voice.md#voice-phrasing), [Mixing](../mixing.md).
 
 ## mix.wander
 

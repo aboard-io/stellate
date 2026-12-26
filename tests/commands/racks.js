@@ -230,13 +230,13 @@ module.exports = (H, assert) => {
   };
   T['rack instrument: bindings survive rename'] = async () => {
     await rackTrack('east');
-    assert(make('Reed'));
+    assert(make('Kept wires'));
     C.exec('instrument.cc', { t: 1, cc: 75, key: 'Blend' });
     C.exec('auto.add', { track: 1, param: 'host:Blend' });
     const key = M.song.tracks[1].host.cc[75];
     assert.notEqual(key, 'Blend');
     assert.equal(M.song.automation[0].target.param, 'host:' + key);
-    assert(make('Reed', 'Bite', { replace: true }));
+    assert(make('Kept wires', 'Bite', { replace: true }));
     assert.equal(hosts.main(M.song, 1)[0].key, key);
     assert(A.midiKnob(75, 127));
     assert.equal(hosts.main(M.song, 1)[0].value, 100);
@@ -244,7 +244,7 @@ module.exports = (H, assert) => {
     assert.equal(hosts.effectNames(M.song.micro[hosts.at(M.song, 1).design])[4], 'Bite');
     const { slots } = hosts.draft(M.song, 1);
     slots.unshift({ name: 'More', targets: [{ key: 'mixer.g2.amt' }] });
-    assert(make('Reed', '', { slots, replace: true }));
+    assert(make('Kept wires', '', { slots, replace: true }));
     assert(A.midiKnob(75, 0));
     assert.equal(hosts.main(M.song, 1)[1].value, 0);
     assert.equal(hosts.main(M.song, 1)[1].key, key);

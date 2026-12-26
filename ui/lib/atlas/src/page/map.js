@@ -2,7 +2,9 @@
 // THE MAP AS A VIEW. It is the map of ui/lib/atlas over the same things and the same state. What is opened on it is a place of
 // the shell, on the stage, and not in the map: the map goes there, and comes back when the place is closed. MIT
 import * as Atlas from '../../atlas.js';
+import { joined } from '../core/joins.js';
 import { overlaid } from '../core/overlay.js';
+import { drawing, placed } from '../draw/pen.js';
 import { h } from './dom.js';
 import { createFaces } from './faces.js';
 
@@ -13,6 +15,7 @@ function mountMap(box, app) {
   const el = h('div', { class: 'za-map', 'data-key': 'map' }), legend = h('div', { class: 'za-legend', hidden: true });
   el.setAttribute('aria-description', app.words('mapHelp'));
   box.append(legend, el);
+  /** the controls in things, each plug-in's in a box of its own @type {Map<string, HTMLElement>} */ const uses = new Map();
   /** what the map does because the state says so is not told back */ let led = false;
   /** what it was last sent to open */ let sent = '';
   /** what was chosen when it last went by that */ let was = /** @type {string | null} */ (null);
@@ -47,10 +50,69 @@ function mountMap(box, app) {
     return [];
   }
   const over = (/** @type {any[]} */ shown, /** @type {any} */ win, /** @type {any} */ api) => {
-    const now = app.overlays();
-    return now.length ? overlaid(now, { shown, win, unit: api.model.unit * app.look.scale, look: app.look, way,
-      measure: api.draw.measure, sign: app.signOf }) : [];
+    const now = app.overlays(), joins = now.flatMap((/** @type {any} */ q) =>
+      (q.joins || []).map((/** @type {any} */ j) => ({ ...j, color: app.look.names[q.whose + ':' + j.color] || app.look.names[j.color] || j.color }))), unit = api.model.unit * app.look.scale;
+    /** @type {any[]} */ const out = [];
+    let more = false;
+    if (joins.length) {
+      const q = joined(joins, { shown, win, unit, way, colorOf: c => c });
+      out.push(...q.ops);
+      more = q.live;
+    }
+    for (const how of /** @type {const} */ (['live', 'ruler'])) for (const q of now) if (q[how]) more = lively(q, how, shown, win, unit, api.draw.measure, out) || more;
+    more = used(now, shown, win, unit) || more;
+    if (more) requestAnimationFrame(() => map.wake());
+    return now.length ? out.concat(overlaid(now, { shown, win, unit: api.model.unit * app.look.scale, look: app.look, way,
+      measure: api.draw.measure, sign: app.signOf })) : [];
   };
+
+  /** the controls that plug-ins have in things, put where those are now. While something opens there are none
+   * @param {any[]} now @param {any[]} shown @param {any} win @param {number} unit */
+  function used(now, shown, win, unit) {
+    let more = false;
+    // (what a plug-in says is made anew when the things change, and its controls stay)
+    const mine = new Map(now.filter(q => q.controls).map((q, i) => [q.whose + ' ' + i, q]));
+    for (const [name, e] of uses) if (!mine.has(name)) { e.remove(); uses.delete(name); }
+    for (const [name, q] of mine) {
+      let e = uses.get(name);
+      if (!e) uses.set(name, e = el.appendChild(h('div', { class: 'atlas-uses' })));
+      e.hidden = !['free', 'approach'].includes(map?.lock.state ?? '');
+      if (e.hidden) continue;
+      e.style.zoom = String(unit);
+      try {
+        more = !!q.controls(e, placesOf(shown, win, unit)) || more;
+      } catch (x) {
+        q.controls = null;
+        app.blame('overlay.throws', `${q.whose} controls`, x, '');
+      }
+    }
+    return more;
+  }
+  /** where things are in px of the window at type 1 @param {any[]} shown @param {any} win @param {number} unit */
+  function placesOf(shown, win, unit) {
+    const by = new Map(shown.map(s => [s.id, s]));
+    const of = (/** @type {string} */ id) => {
+      const s = by.get(id);
+      return s ? { x: s.x / unit, y: s.y / unit, w: s.w / unit, h: s.h / unit } : null;
+    };
+    return { of, w: win.w / unit, h: win.h / unit };
+  }
+
+  /** what a plug-in draws over the map at each frame. After a fault it draws no more
+   * @param {any} q @param {'live' | 'ruler'} how @param {any[]} shown @param {any} win @param {number} unit @param {any} measure @param {any[]} out */
+  function lively(q, how, shown, win, unit, measure, out) {
+    const { of, w, h } = placesOf(shown, win, unit);
+    let more = false;
+    try {
+      const d = drawing(pen => { more = !!q[how](pen, { of, w, h }); }, null, w, h, { measure, look: app.look, budget: 2000,
+        paint: name => app.look.names[q.whose + ':' + name] || app.look.names[name] || name });
+      if (d.marks.length) out.push(Object.assign(placed(d, { x: 0, y: 0, unit, id: `${q.whose} ${how}` }), how === 'ruler' && { top: true }));
+    } catch (e) {
+      q[how] = null;
+      app.blame('overlay.throws', `${q.whose} ${how}`, e, '');
+    }
+    return more;
+  }
 
   // (the things are the page's, and stay when the map goes)
   const source = { ...app.source, chunk, content, thing: app.thing, face: faces.face, close() {} };
@@ -59,12 +121,14 @@ function mountMap(box, app) {
     words: { map: app.words('view.map') }, icon: like => app.signOf(like, '') || '',
     traits(/** @type {any} */ n) {
       const t = app.thing(n.id), q = t && app.openOf(t);
-      return q ? { width: q.width, height: q.height, scroll: q.scroll, zoom: q.zoom || 'none' } : null;
+      return q && q.near !== false ? { width: q.width, height: q.height, scroll: q.scroll, zoom: q.zoom || 'none' } : null;
     },
     // (it has arrived: what grew out of the map is there now)
     mount(/** @type {any} */ n) { if (n.id !== sent && app.hasMap()) app.open(n.id); },
     moved() {
       if (led || !map?.ready || map.lock.state !== 'free' || app.state().front !== null) return;
+      // (sent somewhere while a thing was still closing: now it can go)
+      if (waits) { waits = false; show(); return; }
       if (chosen() !== app.state().chosen) app.choose(chosen());
     },
     told(/** @type {string} */ t) { if (!led && app.state().front === null) app.say(t); },
@@ -88,7 +152,8 @@ function mountMap(box, app) {
   }
 
   /** goes on from what the state says to what the map shows */
-  let pending = '';
+  let pending = '', waits = false;
+  /** where the eye was before something opened that the map cannot open by itself @type {any} */ let left = null;
   function show() {
     const target = app.state().chosen;
     if (target !== pending) pending = app.immediate(target) ? target : '';
@@ -101,6 +166,11 @@ function mountMap(box, app) {
       map.model.shows({ ...s.look, type: app.laid().said });
       // (one that has not come yet is gone to when it is here)
       if (id !== null && app.growing(id)) return;
+      if (id === null && left) {
+        // (but not when something else has been chosen in it: that is gone to)
+        if (at === 'free' && s.chosen === left.id) map.fly(left.view);
+        left = null;
+      }
       if (id !== null) into(id);
       else if (sent !== '' && at !== 'locked') {
         // (it was closed before the map had come to it: the map does not go on, or it would open it again when it arrives)
@@ -110,6 +180,12 @@ function mountMap(box, app) {
       } else if (at === 'locked') {
         sent = '';
         map.run('lock.close', undefined);
+      } else if (at === 'free' && app.hasMap() && app.afar(s.chosen) && app.thing(s.chosen)) {
+        // (all of it is to be seen, with this in its frame, and it no longer goes where it was sent before)
+        map.model.stop();
+        map.model.fly(map.model.home(), { ms: 0 });
+        map.model.choose(s.chosen);
+        app.afar('');
       } else if (at === 'free' && s.chosen !== was && s.chosen !== chosen()) {
         // (only what was chosen since: what a hand chose on the map just now is on its way here)
         if (s.chosen === null) map.run('choose.none', undefined);
@@ -117,7 +193,8 @@ function mountMap(box, app) {
       }
       if (at === 'free' && id === null && s.eye && same(s.eye) !== eyed) eyeTo(s.eye);
     } finally { led = false; }
-    if (s.chosen === null || app.thing(s.chosen)) {
+    waits = id === null && at !== 'free' && s.chosen !== null && s.chosen !== was;
+    if (!waits && (s.chosen === null || app.thing(s.chosen))) {
       was = s.chosen;
       pending = '';
     }
@@ -126,7 +203,13 @@ function mountMap(box, app) {
   function into(id) {
     const t = map.lock.id === id ? null : app.thing(id);
     if (!t) return;
-    if (!app.openOf(t)) { map.go(id, { now: true }); return; }
+    if (app.openOf(t)?.near === false || !app.openOf(t)) {
+      // (it is never the map's own, so where the eye was is kept here)
+      left = { id, view: left?.view || { ...map.view } };
+      map.go(id, { now: true });
+      return;
+    }
+    left = null;
     sent = id;
     map.go(id, { lock: true, now: true });
   }
@@ -150,6 +233,7 @@ function mountMap(box, app) {
     },
     /** things have come, or are elsewhere now */ news() { ways.clear(); if (app.overlays().length) map.wake(); },
     /** what is drawn or said on things is another */ again() { faces.clear(); ways.clear(); map.wake(); },
+    /** something else is in front of it, or it is seen again */ rest() { map.rest(true); }, wake() { map.rest(false); },
     close() { map.close(); el.remove(); legend.remove(); },
   };
 }

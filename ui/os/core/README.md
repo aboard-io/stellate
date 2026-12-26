@@ -48,6 +48,10 @@ headless (`tests/core.test.mjs`).
 - **`S88RackNet`**: a rack among the engine's models (docs/RACK-CUBE.md): a model's module, and the rack with its models as one
   NEURON patch (`netOf`). The one place that writes the patch format for a rack.
 - **`S88RackMatrix`**: a rack's matrix switches (docs/MATRIX-CABINET.md): sliders, sides, links, and what each line joins.
+- **`S88Wholes`**: a synth with a face of its own as one module of a rack (docs/RACKS.md, Whole instruments): which there are, their
+  jacks, their own program beside the rack's, their size in a case, and one put in, taken apart or set to another of its programs
+- **`S88RackTracks`**: a drum machine as one module of a rack: its kit and beat kept in the track (`units`), given an engine track of
+  their own when the song goes to the engine, and any track command done to one of them (docs/RACKS.md, Whole instruments).
 - **`S88RackCase`**: a rack's Eurorack case (docs/EURORACK.md): its rows, HP, depth and supply, where its modules stand, what a
   module of your own is, and the layout of every panel from what its module declares.
 - **`S88RackCube`**: a rack as a cube (docs/RACK-CUBE.md): eight patches at its corners, one seen and edited at a time.
@@ -77,13 +81,9 @@ headless (`tests/core.test.mjs`).
 - **`S88TapeHeads`** is what can be wrong with a head of the Tape Table and how each looks (docs/TAPE-HEADS.md): the settings and
   their starting points, and its shapes, as numbers.
 - **`S88TapePath`** is the way of the Tape Table's tape (docs/TAPE-TABLE.md): one closed line, threaded and pulled tight round its posts
-  and logs, over its hooks, and never through anything. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `settle(things)`. The commands and the picture share it.
-- **`S88TapeGround`** is the Tape Mountain's ground (docs/TAPE-MOUNTAIN.md): how high it is anywhere, and the tape's path over
-  it, slope counted. `ground(hill, x, y)`, `on(hill)`, `grow`, `over`, `faces`.
+  and logs, over its hooks, and never through anything. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `clear(table, was)`. The commands and the picture share it.
 - **`S88TapeTime`** is the Tape Table in time: the stretches of the loop as lengths of music, and a head kept so many sixteenths after
   another, by where it stands.
-- **`S88TapeWalk`** is how its rabbits get from place to place: `way` round what stands there, `walk`, `round` and `push` (a cart,
-  and the rabbit behind it) as rows of seconds, x, y and the way they face, and `at(leg, seconds)`. The engine follows the rows.
 - **`S88Path`** draws an effect's signal path from what `S88Effect.read` made of it (spec 74.3): `graph(read)`, its boxes,
   wires and groups, each box a line of the script; `layout(graph, width)`, where they go in a column. No drawing here.
 - **`S88PNG`**: the song as a floppy PNG: `exportSong`, `importSong`, the picture, `deflate` and `inflate`.

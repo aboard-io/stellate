@@ -111,7 +111,7 @@
 .fst-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .fst-x { padding: 0 !important; color: var(--pl-soft) }
 .ff-listening { padding: 2px 8px; border-radius: 7px; background: var(--f); color: #fff; font-size: 12px; font-weight: 700 }
-.pl .ff-on.small { padding: 0 8px }
+.pl .ff-lamp { margin-inline-end: 2px }
 .pl .fst-pic { cursor: pointer; position: relative; flex: 1 1 60px; min-height: 40px; width: 100%; padding: 0; border-radius: 8px }
 .fst-main { display: grid; grid-template-columns: auto minmax(50px, 1fr) auto; align-items: center; gap: 10px; font-size: 13px; font-weight: 600 }
 .fst-main .pl-sl { min-width: 0 } .fst-main output { min-width: 40px; text-align: end }
@@ -135,7 +135,7 @@
 }
 .ff:focus { outline: none !important }
 @media (pointer: coarse) {
-  .pl .ff :is(.pl-b, .ff-on, .ff-name, .pl-pick), .pl .ff .ff-seg button, .pl .fst :is(.pl-b, .ff-on, .fst-name) { min-height: 44px; min-width: 44px }
+  .pl .ff :is(.pl-b, .ff-on, .ff-name, .pl-pick), .pl .ff .ff-seg button, .pl .fst :is(.pl-b, .ff-lamp, .fst-name) { min-height: 44px; min-width: 44px }
   .fst-main .pl-sl { height: 44px } .fst-main .pl-sl i { top: 20px } .fst-main .pl-sl u { top: 14px }
 }
 @media (prefers-contrast: more) { .fs .fs-grid { stroke: #8c9395 } .ff-name > span:last-child { color: var(--pl-ink) } }
@@ -143,6 +143,7 @@
 .ff-position { stroke: white; stroke-width: 2; fill: var(--pl-ink); pointer-events: none }
 .ff-side, .ff-info { font-size: 13px; font-weight: 600; color: var(--pl-ink) }
 .ff-info { margin: 0 0 12px; font-variant-numeric: tabular-nums }
+.fs-meter { fill: #e3e6e6 }
 .fs-meter-in { fill: var(--pl-soft) }
 .fs-meter-out { fill: var(--f) }
 .fst .ff-listening { color: var(--pl-ink); background: transparent; padding: 0 3px }

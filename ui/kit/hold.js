@@ -1,0 +1,171 @@
+// AN EDIT UNDER ONE FINGER. What a hand changes is not settled until it is let go: a second finger put down anywhere takes it
+// back, as if it had never been, and so does the browser when it takes the finger for something else. Undo and redo are then as
+// they were. After that nothing is edited until every finger is up, so a pinch can change no note, point or clip.
+// Every drag that changes the song in a view that is zoomed by hand goes through here. window.S88Hold.
+(function (W) {
+'use strict';
+const down = new Set(); // the fingers on the glass, by pointer
+/** @type {{ id: number, move?: (e: PointerEvent) => void, end?: (e: PointerEvent) => void, cancel?: () => void, mark: any, song: any } | null} */
+let now = null;
+let several = false, clearing = 0;
+const free = new Set();
+
+/**
+ * One finger, or the mouse, takes hold of something. Null: it may not, since other fingers are down.
+ * @param {{ pointerId: number, pointerType?: string }} e the press
+ * @param {{ move?: (e: PointerEvent) => void, end?: (e: PointerEvent) => void, cancel?: () => void, waits?: boolean }} [o] end: it is let go, and
+ * what it did is kept. waits: it may turn out to be only a scroll, so the page is drawn as ever until P.dragging is set. cancel: what it did is taken back already, and the picture of it is to be drawn again
+ */
+function start(e, o = {}) {
+  if (several || down.size > 1) return null;
+  cancel();
+  now = { id: e.pointerId, mark: W.S88Doc.mark(), song: W.S88Doc.provisional(), ...o };
+  if (!o.waits) W.S88Plain.dragging = true;
+  return now;
+}
+/** let go of: what it did is one with the song now, and one step */
+function finish(/** @type {any} */ e) {
+  const was = now;
+  if (!was) return;
+  now = null;
+  W.S88Doc.gather(was.mark);
+  was.song.keep();
+  W.S88Plain.dragging = false;
+  was.end?.(e);
+}
+/** as if it had never been */
+function cancel() {
+  const was = now;
+  if (!was) return;
+  now = null;
+  was.song.cancel();
+  W.S88Plain.dragging = false;
+  was.cancel?.();
+}
+
+// (heard on the window, since what was pressed may be drawn again meanwhile)
+const ON = { capture: true };
+W.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
+  if (e.pointerType !== 'touch') return;
+  // (the first finger: whatever became of the last ones, they are up)
+  if (e.isPrimary) { down.clear(); several = false; }
+  down.add(e.pointerId);
+  if (down.size < 2) return;
+  several = true;
+  W.clearTimeout(clearing);
+  cancel();
+}, ON);
+W.addEventListener('pointermove', (/** @type {PointerEvent} */ e) => { if (now && e.pointerId === now.id) now.move?.(e); }, ON);
+for (const kind of ['pointerup', 'pointercancel']) W.addEventListener(kind, (/** @type {PointerEvent} */ e) => {
+  if (now && e.pointerId === now.id) { if (kind === 'pointerup') finish(e); else cancel(); }
+  if (!down.delete(e.pointerId) || down.size) return;
+  // (the last of several fingers is no press either: all that hear it go up are told so first)
+  W.clearTimeout(clearing);
+  clearing = W.setTimeout(() => { several = false; }, 0);
+  if (kind === 'pointerup') for (const f of free) f();
+}, ON);
+
+// ---- a control that a finger may also only be passing over, on its way to scroll what is around it. The finger has it when it goes
+// where nothing scrolls, or when it has rested on it for a moment; until then nothing is changed. A mouse and a pen have it at once
+const RESTS = 220, SURE = 5; // (ms, and px)
+/** the press that something is being asked about already @type {Event | null} */ let last = null;
+/** the ways in which something around a thing can be scrolled @param {HTMLElement} el */
+function scrolls(el) {
+  const ways = { x: false, y: false };
+  for (let e = el.parentElement; e; e = e.parentElement) {
+    const x = e.scrollWidth > e.clientWidth + 1, y = e.scrollHeight > e.clientHeight + 1;
+    if (!x && !y) continue;
+    const css = getComputedStyle(e);
+    if (x && /auto|scroll/.test(css.overflowX)) ways.x = true;
+    if (y && /auto|scroll/.test(css.overflowY)) ways.y = true;
+  }
+  return ways;
+}
+/**
+ * @param {HTMLElement} el @param {(e: any) => void} begin what a press starts. For a finger it is called when the finger has the control, with where it is then
+ * @param {(e: PointerEvent) => void} [tap] a finger that came down and went up again
+ */
+function over(el, begin, tap) {
+  /** @type {{ e: PointerEvent, ways: { x: boolean, y: boolean }, timer: number } | null} */ let asks = null;
+  let has = false;
+  const forget = () => { if (asks) W.clearTimeout(asks.timer); asks = null; };
+  /** @param {number} clientX @param {number} clientY */
+  const take = (clientX, clientY) => {
+    if (!asks) return;
+    const { pointerId, target } = asks.e;
+    forget();
+    if (several || down.size > 1 || !el.isConnected) return;
+    has = true;
+    begin({ pointerId, pointerType: 'touch', button: 0, clientX, clientY, shiftKey: false, target, preventDefault() {}, stopPropagation() {} });
+  };
+  el.style.setProperty('touch-action', 'pan-x pan-y');
+  el.addEventListener('pointerdown', e => {
+    has = false;
+    forget();
+    if (e.pointerType !== 'touch') return begin(e);
+    // (of two that stand in one another the inner one is asked)
+    if (e.button || !e.isPrimary || last === e) return;
+    last = e;
+    const ways = scrolls(el), { clientX, clientY } = e;
+    // (a page that was busy hears late of a finger that has long gone on: what waits is heard first)
+    asks = { e, ways, timer: W.setTimeout(() => W.requestAnimationFrame(() => { if (asks?.e === e) asks.timer = W.setTimeout(() => take(clientX, clientY), 0); }), RESTS) };
+    if (!ways.x && !ways.y) take(clientX, clientY);
+  });
+  el.addEventListener('touchmove', e => {
+    if (has) { if (e.cancelable) e.preventDefault(); return; }
+    if (!asks) return;
+    if (e.touches.length > 1) return forget();
+    const { clientX, clientY } = e.touches[0], x = Math.abs(clientX - asks.e.clientX), y = Math.abs(clientY - asks.e.clientY);
+    if (Math.max(x, y) < SURE) return;
+    if (asks.ways[x > y ? 'x' : 'y']) return forget();
+    if (e.cancelable) e.preventDefault();
+    // (from where it came down: what it holds stays under it)
+    take(asks.e.clientX, asks.e.clientY);
+  }, { passive: false });
+  // (a finger that is going the way the page scrolls is not resting, even before the page goes)
+  el.addEventListener('pointermove', e => {
+    if (!asks || e.pointerId !== asks.e.pointerId) return;
+    const x = Math.abs(e.clientX - asks.e.clientX), y = Math.abs(e.clientY - asks.e.clientY);
+    if (Math.max(x, y) >= SURE && asks.ways[x > y ? 'x' : 'y']) forget();
+  });
+  el.addEventListener('pointerup', e => { if (asks) { forget(); tap?.(e); } has = false; });
+  el.addEventListener('pointercancel', () => { forget(); has = false; });
+}
+
+const LONG = 500; // ms: a finger that rests so long asks for the menu, as the right button does
+/**
+ * a finger that rests on EL calls GO, and so does the right button. Some browsers send a contextmenu for both, others only for the
+ * button, so it is heard once whoever says it first. What the finger would have pressed as it goes up is not pressed.
+ * @param {HTMLElement} el @param {() => void} go
+ */
+function rests(el, go) {
+  let timer = 0, x = 0, y = 0, last = -1e9;
+  const forget = () => { W.clearTimeout(timer); timer = 0; }, ask = () => { forget(); if (performance.now() - last < 700) return; last = performance.now(); if (now) cancel(); go(); };
+  el.addEventListener('contextmenu', e => { if (e.defaultPrevented) return; e.preventDefault(); ask(); });
+  el.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || !e.isPrimary) return;
+    [x, y] = [e.clientX, e.clientY];
+    forget();
+    timer = W.setTimeout(() => {
+      if (several || down.size > 1 || !el.isConnected) return;
+      const eat = (/** @type {Event} */ ev) => { ev.preventDefault(); ev.stopPropagation(); };
+      W.addEventListener('click', eat, ON);
+      const off = () => { free.delete(off); W.setTimeout(() => W.removeEventListener('click', eat, ON), 60); };
+      free.add(off);
+      ask();
+    }, LONG);
+  });
+  el.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - x, e.clientY - y) > SURE) forget(); });
+  for (const kind of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(kind, forget);
+}
+
+W.S88Hold = {
+  over, rests,
+  start, finish, cancel,
+  /** more fingers than one are down, or were until just now */
+  get several() { return several || down.size > 1; },
+  get held() { return !!now; },
+  /** F is called when the last finger is up, even when what it was on is no longer there */
+  up(/** @type {() => void} */ f) { free.add(f); return () => free.delete(f); },
+};
+})(/** @type {any} */ (window));

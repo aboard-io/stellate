@@ -93,7 +93,6 @@ lesson-rack-what-this-step-needs = What this step needs
 rack-studio-a-cable-goes-from-an-output = A cable goes from an output to an input, and both of those are outputs.
 rack-studio-a-cable-goes-from-an-output-2 = A cable goes from an output to an input, and both of those are inputs.
 rack-studio-a-square-jack-is-a-joint = A square jack is a joint. It takes a cable to another square one.
-rack-studio-add-a-module = Add a module
 # $far is the kind of socket the loose end can go to.
 rack-studio-cable-in-hand = The cable is in your hand. Click another { $far ->
     [output] output
@@ -109,6 +108,9 @@ rack-studio-jack-in-hand = { $module } { $jack } in hand. Go to { $from ->
     [out] an input
    *[other] an output
     } with the arrows or Tab and press Enter. Escape lets go.
+# The GATE jack of a whole instrument, with a cable in it and with none.
+rack-studio-gate-in = The cable plays this instrument. Pull it out and the keys play it.
+rack-studio-gate-free = The keys play this instrument. A cable here takes it over.
 rack-studio-let-go = Let go
 rack-studio-module-added = { $module } added. Patch it to be heard.
 rack-studio-no-cable = No cable in { $module } { $jack }
@@ -179,8 +181,41 @@ rack-studio-lines-count = { $count ->
 
 ## Rack case
 
+rack-case-case = Case
 rack-case-copied = Copied
+rack-case-modules = Modules
+rack-case-save = Save
 rack-case-row-full = Row { $row } has no room for { $name }
+rack-case-row = Row { $row }
+rack-whole-size = { $hp } HP · { $rows ->
+    [one] { $rows } row
+   *[other] { $rows } rows
+}
+rack-whole-instruments = Whole instruments
+rack-whole-apart = Take it apart
+rack-whole-patch = Patch
+rack-whole-scale = Scale
+rack-whole-leads = Reset leads
+rack-whole-as-drawn = Controls as drawn
+rack-whole-riff = Its tune in a pattern
+rack-whole-steps = Its steps in a pattern
+rack-whole-tune-in = The tune of { $name } is a new pattern
+rack-whole-apart-tip = Put the modules this instrument is built of in its place
+rack-tracks-most = A song has { $most } drum machines in its racks at most. Take one out, or put this one on a track by itself.
+rack-tracks-room = The engine plays { $most } tracks at most, and a drum machine in a rack is one of them. Take out a track or a machine first.
+rack-tracks-keys = The keys play { $name }. To play the others, choose Give the keys to the rack in its menu
+rack-tracks-give = { $name ->
+    [x] Give the keys to the rack
+   *[other] Give the keys to { $name }
+  }
+rack-tracks-give-this = Give it the keys
+rack-tracks-give-rack = Give the keys to the rack
+rack-tracks-keys-tip = Who the track's keys and its piano roll play. The others keep the beats and notes they have
+rack-tracks-kit = Kit
+rack-tracks-about-boom = Sixteen drums and sixteen steps, with a beat of its own
+rack-tracks-about-club = Eleven drums, shuffle and flams, with a beat of its own
+rack-tracks-own-kit = Its own
+rack-whole-taken-apart = { $name } is modules now
 rack-case-saved = { $name } saved
 rack-case-that-is-a-studio-not-a = That is a studio, not a rack
 rack-case-this-browser-does-not-let-a = This browser does not let a page copy. Select the text instead.

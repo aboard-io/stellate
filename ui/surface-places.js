@@ -13,11 +13,29 @@ const OF_TRACK = {
   effects: { name: () => msg('tabs-effects'), color: '#fbe0c4', sign: 'M3 12h3l3-7 4 14 3-7h5' },
   lines: { name: () => msg('districts-movement'), color: '#e5d8f6', sign: 'M4 18C9 18 8 6 13 6s3 8 7 8' },
 };
+/** in the order that a track's row has them: what moves it is under its notes */
+const ROW = ['notes', 'lines', 'sound', 'effects'];
+/** One channel, one shared effect and the master are parts of the mixer. Each is a place too, where its sound goes through it.
+ * card: which card of the mixer it is */
+const OF_MIX = {
+  strip: { name: () => msg('surface-channel'), color: '#e9eded', sign: OF_SIGN(), card: id => id.split('.')[0], t: id => Number(id.slice(1).split('.')[0]) },
+  bus: { name: () => msg('moving-kinds-shared-effects'), color: '#e9eded', sign: OF_SIGN(), card: id => 'ret' + id.slice(3) },
+  group: { name: () => msg('surface-group'), color: '#e9eded', sign: OF_SIGN(), card: id => id },
+  master: { name: () => msg('daw-master'), color: '#e9eded', sign: OF_SIGN(), card: () => 'song' },
+};
+function OF_SIGN() { return 'M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4'; }
+const mixPart = id => /^t\d+\.strip$/.test(id) ? 'strip' : /^(?:(bus|group)\d+|(master))$/.exec(id)?.slice(1).find(Boolean) || null;
 const OF_SONG = {
   chords: { name: () => msg('tabs-chords'), color: '#f6e7ae', sign: 'M6 18V8M12 18V5M18 18v-7M4 18h16' },
   mix: { name: () => msg('tabs-mix'), color: '#d9dfe3', sign: 'M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4' },
   moves: { name: () => msg('tabs-perform'), color: '#f8d3cf', sign: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z' },
   video: { name: () => msg('tabs-video'), color: '#d5e6e8', sign: 'M4 6h16v12H4zM10 9l5 3-5 3z' },
+};
+/** the lanes over the tracks that are edited in the song itself, where they are rows: they have no editor of their own */
+const ROWS = {
+  trans: { name: () => msg('rows-transitions'), color: '#f4f3ee', sign: 'M4 17h6l4-10h6' },
+  feel: { name: () => msg('rows-feel'), color: '#f4f3ee', sign: 'M4 14c4-8 6-8 8 0s4 8 8 0' },
+  tempo: { name: () => msg('rows-tempo'), color: '#f4f3ee', sign: 'M4 17h5v-6h6V6h5' },
 };
 /** the id of the editor that a tab is: of track T, or of the song */
 const editor = (tab, t) => OF_TRACK[tab] ? `t${t}.${tab}` : tab;
@@ -25,23 +43,43 @@ const editor = (tab, t) => OF_TRACK[tab] ? `t${t}.${tab}` : tab;
 function meaning(id) {
   const m = /^t(\d+)\.(\w+)$/.exec(id || '');
   if (m && OF_TRACK[m[2]]) return { tab: m[2], t: Number(m[1]) };
+  const part = mixPart(id || '');
+  if (part) return { tab: 'mix', t: OF_MIX[part].t?.(id) ?? null, card: OF_MIX[part].card(id) };
   return OF_SONG[id] ? { tab: id, t: null } : null;
 }
 
-/** what is in the song, the rooms and the library. rooms: [{ id, name }] */
-function tree(g, rooms) {
-  const parts = (l, id) => Object.entries(l).map(([tab, q]) => ({ id: id(tab), name: q.name(), kind: tab }));
-  const tracks = song().tracks.map((tr, t) => ({
+/** what one may do first in a song that nothing is written in: where on the map each leads */
+const FIRST = [['world.sounds', 'surface-first-sound'], ['world.genres', 'surface-first-genre'], ['rooms.lessons', 'surface-first-lesson']];
+
+/** Everything there is, in the order of the plan (ui/surface-plan.js): the song as its sound flows, then the studios, the library and the
+ * manual. rooms: [{ id, name }] a page of its own each. groups: { id, name, items, families } of studios, racks and lessons. book: the parts
+ * of the manual, { id, title, chapters: [{ id, name }] }. shelves: those of the library */
+function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }) {
+  const s = song(), leaf = (id, q, kind, name = q.name()) => ({ id, name, kind });
+  const tracks = s.tracks.map((tr, t) => ({
     id: 't' + t, name: g.nice(tr.name), kind: 'track', color: g.color(t),
-    children: parts(OF_TRACK, tab => editor(tab, t)),
+    children: [...ROW.map(tab => leaf(editor(tab, t), OF_TRACK[tab], tab)), leaf(`t${t}.strip`, OF_MIX.strip, 'strip')],
   }));
-  return { id: 'all', name: g.nice(song().name), kind: 'work', children: [
-    { id: 'song', name: msg('app-song'), kind: 'arrangement', size: 4 },
-    ...tracks,
-    { id: 'whole', name: msg('tabs-whole-song'), kind: 'work', children: parts(OF_SONG, tab => tab) },
-    { id: 'rooms', name: msg('studio-rooms'), kind: 'work', size: 2, children: rooms.map(r => ({ ...r, kind: 'room' })) },
-    { id: 'library', name: msg('app-library'), kind: 'library' },
-    { id: 'lib', name: msg('studio-library-map'), kind: 'world' },
+  const shared = [
+    ...s.fx.flatMap((f, i) => f.type === 'OFF' ? [] : [leaf('bus' + i, OF_MIX.bus, 'bus', g.nice(f.type))]),
+    ...(s.groups || []).map((q, i) => leaf('group' + i, OF_MIX.group, 'group', g.groupName(i))),
+  ];
+  const over = [leaf('chords', OF_SONG.chords, 'chords'), ...Object.entries(ROWS).map(([id, q]) => ({ ...leaf(id, q, id), data: { door: true } })),
+    ...['video', 'mix'].map(tab => leaf(tab, OF_SONG[tab], tab))];
+  const folder = (id, name, children, kind = 'work', more) => ({ id, name, kind, children, ...more });
+  /** studios of a kind, racks or lessons. first: those whose pictures stand for it. families: there are so many that they stand in these */
+  const roomsOf = ({ id, name, items, first = items.slice(0, 40), families }) => folder('rooms.' + id, name,
+    families ? families.map(roomsOf) : items.map(e => ({ id: e.id, name: e.name, kind: 'studio' })), 'studios', { data: { first: first.map(e => e.id) } });
+  return { id: 'all', name: msg('app-everything'), kind: 'work', children: [
+    { id: 'whole', name: g.nice(s.name), kind: 'whole', children: [
+      { id: 'song', name: msg('app-song'), kind: 'arrangement' }, ...over, ...tracks,
+      ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first', data: { door: true } })) : []), ...shared,
+      leaf('master', OF_MIX.master, 'master'),
+    ] },
+    folder('rooms', msg('shelves-studios'), [folder('rooms.own', msg('studio-rooms'), [leaf('moves', OF_SONG.moves, 'moves'), ...rooms.map(r => ({ ...r, kind: 'room' }))], 'studios', { data: { first: rooms.map(r => r.id) } }),
+      ...groups.map(roomsOf)], 'band'),
+    folder('library', msg('app-library'), shelves.map(q => ({ id: 'world.' + q.id, name: q.name, kind: 'shelf' })), 'library'),
+    folder('manual', msg('app-manual'), [...lessons ? [roomsOf(lessons)] : [], ...book.map(p => folder('manual:' + p.id, p.title, p.chapters.map(c => ({ ...c, kind: 'chapter' }))))], 'band'),
   ] };
 }
 
@@ -50,16 +88,19 @@ const OF_MASTER = { gain: 'mix.consoleDrive', bus: 'mix.busThr', glue: 'mix.glue
 /** what an address of the page asks for: { tab, t, k, pad, clip, card, more, control }, { song, k } or null */
 function address(id) {
   const own = meaning(id);
-  if (own) return own;
+  if (own && !own.card) return own;
   if (id === 'song') return { song: true, alone: true };
+  if (ROWS[id]) return { song: true, alone: true, row: id };
   if (!id || id === 'whole' || /^over\b/.test(id)) return { song: true };
   let m = /^part(\d+)$/.exec(id);
   if (m) return { song: true, k: Number(m[1]) - 1 };
   // (what the whole song goes through is on one card, with its Glue, Tape and Limiter under More)
   m = /^master(?:\.(\w+))?/.exec(id);
-  if (m) return { tab: 'mix', card: 'song', more: true, control: OF_MASTER[m[1]] };
+  if (m) return { tab: 'mix', card: 'song', more: true, control: OF_MASTER[m[1]], place: 'master' };
   m = /^bus(\d+)/.exec(id);
-  if (m) return { tab: 'mix', card: 'ret' + m[1] };
+  if (m) return { tab: 'mix', card: 'ret' + m[1], place: 'bus' + m[1] };
+  m = /^group(\d+)$/.exec(id);
+  if (m) return { tab: 'mix', card: id, place: id };
   if (/^(chords|video)/.test(id)) return { tab: id.match(/^[a-z]+/)[0] };
   m = /^t(\d+)(?:\.([a-z]+)(\d*))?$/.exec(id);
   if (!m || !song().tracks[m[1]]) return null;
@@ -70,7 +111,7 @@ function address(id) {
     case 'pad': return { tab: 'sound', t, pad: n };
     case 'fx': case 'add': return { tab: 'effects', t };
     case 'tone': return { tab: 'effects', t, card: 'eq' + t };
-    case 'strip': return { tab: 'mix', t, card: 't' + t };
+    case 'strip': return { tab: 'mix', t, card: 't' + t, place: `t${t}.strip` };
     case 'move': return { tab: 'lines', t };
     case 'op': return { tab: 'sound', t, card: `model${t}.${n}` };
     default: return { tab: 'sound', t, card: m[2] ? m[2] + t : '' };
@@ -81,51 +122,60 @@ function address(id) {
 const BAR = { view: 'stellate/studio:bar', head: false };
 /** under this width there is one place at a time */ const PHONE = 821;
 /** and in a window lower than this, such as a phone on its side, however wide it is */ const LOW = 560;
-/** the bar has one row where it is as wide as this, and two under it */ const ONE_ROW = 640;
-const SIDE = { shows: 'all', view: 'list', folds: true, drag: true };
-/** what has a screen to itself, without the places beside it as tabs */
-const ALONE = ['room', 'world', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
+/** the bar that plays, and the head of the dock, or the tabs of a phone */ const HIGH = 56, TABS = 44;
+/** beside the song is the browser, and nothing else */
+const SIDE = { opened: true, folds: true, drag: true, head: false };
+/** the dock's head: its three tabs, and whose things are in it (ui/daw-dock.js) */
+const DOCK = { view: 'stellate/studio:dock', head: false };
+/** what is a window of its own over the song: name at the left, Close at the right */
+const WINDOWS = ['room', 'studio', 'chapter', 'shelf', 'moves', 'video'].map(kind => ({ kind, to: 'room' }));
+const TO_SIDE = { kind: 'library', to: 'side' }, TO_SONG = { id: 'song', to: 'main' };
 const classic = {
   name: 'classic',
-  about: 'The song, with the editor of what is chosen under it, and a list of all its places at the side.',
-  area: ['bar bar', 'side main', 'side work'], columns: [300, '*'], rows: [60, '*', 404],
-  regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, work: { opened: true, drag: true, tabs: 'siblings' } },
-  layers: {
-    room: { over: ['main', 'work'], size: 'all' },
-  },
-  routes: [{ kind: 'library', to: 'side' }, ...['room', 'world'].map(kind => ({ kind, to: 'room' })), { id: 'song', to: 'main' }, { to: 'work' }],
+  about: 'The browser at the left, the song as tracks, and under it the dock: a clip, the devices of a track, or the mixer.',
+  area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [248, '*'], rows: [HIGH, '*', TABS, 372],
+  regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, dock: DOCK, work: { opened: true, drag: true, head: false } },
+  layers: { room: { over: ['main', 'dock', 'work'], size: 'all' } },
+  routes: [TO_SIDE, ...WINDOWS, TO_SONG, { to: 'work' }],
   narrow: [{ under: 1000, fold: ['side'] }, { under: PHONE, lower: LOW, shell: 'stellate/studio:phone' }],
+};
+/** the dock in all of the window: the mixer, most of the time */
+const tall = {
+  ...classic, name: 'tall', about: 'The dock in the whole window.',
+  area: ['bar bar', 'side dock', 'side work'], rows: [HIGH, TABS, '*'],
+  regions: { bar: BAR, side: SIDE, dock: DOCK, work: { shows: 'mix', head: false } },
+  layers: { room: { over: ['dock', 'work'], size: 'all' } },
+  routes: [TO_SIDE, ...WINDOWS, { to: 'work' }],
 };
 const phone = {
   name: 'phone',
-  about: 'The song, and one place at a time over it.',
-  area: ['bar bar', 'side main'], columns: [280, '*'], rows: [60, '*'],
-  regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false } },
-  layers: { screen: { over: 'main', size: 'all', from: 'end', tabs: 'siblings' }, room: { over: 'main', size: 'all', from: 'end' } },
-  routes: [{ id: 'song', to: 'main' }, ...ALONE, { to: 'screen' }],
-  narrow: [{ under: ONE_ROW, shell: 'stellate/studio:phonerows' }, { under: 100000, fold: ['side'] }],
+  about: 'One place at a time, by the tabs under the bar.',
+  area: ['bar', 'dock', 'main'], columns: ['*'], rows: [HIGH, TABS + 4, '*'],
+  regions: { bar: BAR, dock: DOCK, main: { shows: 'song', head: false } },
+  layers: { room: { over: ['dock', 'main'], size: 'all', from: 'end' } },
+  routes: [...WINDOWS, { to: 'main' }],
+  narrow: [],
 };
-/** the same, with the bar in two rows */
-const phonerows = { ...phone, name: 'phonerows', rows: [108, '*'], narrow: [{ under: 100000, fold: ['side'] }] };
+/** what has a screen to itself on the map, without the places beside it as tabs: there are hundreds of racks beside a rack */
+const ALONE = ['room', 'studio', 'chapter', 'shelf', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
 const map = {
   name: 'map',
   about: 'Everything on one map to zoom. What is opened grows from where it is.',
-  area: ['bar', 'main'], columns: ['*'], rows: [60, '*'],
+  area: ['bar', 'main'], columns: ['*'], rows: [HIGH, '*'],
   regions: { bar: BAR, main: { shows: 'all', view: 'map' } },
   layers: { lock: { over: 'main', size: 'all', from: 'place', tabs: 'siblings' }, room: { over: 'main', size: 'all', from: 'place' } },
   routes: [...ALONE, { to: 'lock' }],
-  narrow: [{ under: ONE_ROW, shell: 'stellate/studio:maprows' }],
+  narrow: [],
 };
-const maprows = { ...map, name: 'maprows', rows: [108, '*'], narrow: [] };
 
 /** the shells. The library makes a region larger with the type, but the bar and the editors only grow as far as they fit (grown). In
  *  a language that is read from right to left, what is at the side is at the other one */
 function shells({ turned = false, type = 1, grown = 1 } = {}) {
   const turn = row => turned ? [...row].reverse() : row;
-  return Object.fromEntries(Object.entries({ classic, phone, phonerows, map, maprows }).map(([name, s]) => [name, { ...s,
+  return Object.fromEntries(Object.entries({ classic, tall, phone, map }).map(([name, s]) => [name, { ...s,
     area: s.area.map(row => turn(row.split(' ')).join(' ')), columns: turn(s.columns),
     rows: s.rows.map(q => q === '*' ? q : Math.round(q * grown / type)) }]));
 }
 
-root.S88SurfacePlaces = { OF_TRACK, OF_SONG, editor, meaning, tree, address, shells, ONE_ROW };
+root.S88SurfacePlaces = { FIRST, OF_TRACK, OF_SONG, ROWS, OF_MIX, mixPart, editor, meaning, tree, address, shells };
 })(window);

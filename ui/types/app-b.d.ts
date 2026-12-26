@@ -78,6 +78,8 @@ interface S88AppApi {
   voiceK(): number;
   voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: THE VOICE's values, in order)
   hasVoice(c: CommandCtx): boolean; // (voice.js: the VOICES menu)
+  clearOfWords(s: Song, k: number, mode: string, length: string): { mode: string; length: string } | null; // (arrange.js: a transition that cuts no sung word)
+  hasVoiceRoom(song: any, key: number): boolean; // (mix.js: whether something makes room for the voice on track `key`)
   /** a song saved since the disk box last asked */
   filesDirty: boolean; // (files.js)
   filesParts: FilesParts; // (files.js)
@@ -100,6 +102,8 @@ interface S88AppApi {
   /** a sample's loop as this song plays it: a library sample's moved one (song.sampleLoops, 62.5), else its own; -1 none */
   sampleLoopOf(s: { name?: string; user?: boolean; loop?: number | null; loopEnd?: number | null } | null | undefined): { loop: number; loopEnd: number }; // (sample.js)
   band: BandList; // (genres.js)
+  /** SMART MIX hearing the song that is open, behind it (band.js) */
+  settling?: Promise<void>;
   bandMake(name: string, seed: number, lesson?: boolean): Promise<SongData>; // (genres.js)
   genreParts: { GS: GenreList; genres(): GenreRow[]; genreRec(name: string): GenreRow | null; famCol(f: string): string }; // (genres.js)
   /** a cube being made (RESAMPLE TO CUBE) */
@@ -401,6 +405,10 @@ interface S88AppApi {
   consoles(): any[];
   consoleNamed(name: string): any;
   consoleNow(s?: any): any;
+  /** what SMART MIX's ears aim a song with a console at: its loudness, and each part's place */
+  consoleAim(s?: any): Promise<{ target?: number; places: number[]; near: number; eq: 0; inserts: 0 } | null>;
+  /** the song's console, put on what has come since */
+  consoleAgain(): Promise<Op[]>;
   consoleAt(amount: number): Op[];
   consoleReady(): Promise<void>;
   consoleSays(): any;

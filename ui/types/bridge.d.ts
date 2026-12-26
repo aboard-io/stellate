@@ -111,6 +111,16 @@ interface S88Model {
 
   // set by the screen (the bridge calls them when it has them)
   onEngineSong?: (song: any, why?: string) => void;
+  /** which document the engine is asked about, and which look at it (S88Doc.standing) */
+  standing?: () => { song: number; look: number };
+  /** the notes that the engine has and the song has not yet, waited for */
+  /** S88Ops.follow */
+  follow?: S88OpsApi['follow'];
+  /** S88Doc.whos */
+  whos?: S88DocApi['whos'];
+  recorded?: () => Promise<unknown>;
+  /** may the engine have notes that the song has not yet? */
+  unheard?: () => boolean;
   onSongChanged?: (song: Song) => void;
   onRecord?: () => void;
   onStatus?: (st: EngineStatus) => void;
@@ -123,7 +133,10 @@ interface S88Model {
   // live state, from the status
   meters: Float32Array; masterMeter: number; masterLR: number[]; mts: string;
   activity: Float32Array[]; pool: Int32Array; playSteps: Int32Array; POOL: number;
-  speechNow: SpeechNow; singer: number; glfo: number;
+  speechNow: SpeechNow; singer: number;
+  /** THE SINGER's card and the man's (web-backend.js loadSinger): are they in, and why not. His is asked for when a song has him */
+  herCard?: { state: 'loading' | 'in' | 'missing'; why: string }; hisCard?: { state: 'loading' | 'in' | 'missing'; why: string };
+  onSingerCard?: (state: string) => void; glfo: number;
   trackState: { k: number; pass: number; before: number; queued: number }[];
   voices: any[];
   rec: { armed: boolean; on: boolean } | null;

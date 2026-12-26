@@ -101,11 +101,15 @@ N.nameFor = (song, pats, at = -1, bars = 4) => {
 };
 // a name made by hand or by an old machine that says nothing (SCENE 3, PART C, A)
 N.generic = name => /^(SCENE \d+|PART [A-Z]|[A-Z])$/.test(String(name || '').trim());
-// a copy of a scene: its name numbered (VERSE: VERSE 2), unique
+// a copy of a scene: its name with the next number that is free (VERSE: VERSE 2, VERSE 2: VERSE 3). What a long part was cut into (VERSE/2)
+// and the mark of one with pads of its own (VERSE *) are not in the copy's name
 N.copyName = (song, name) => {
-  const used = new Set((song.scenes || []).map(sc => sc.name)), base = String(name || 'SCENE').replace(/ \d+$/, '').slice(0, 13).trim() || 'SCENE';
-  let n = base; for (let i = 2; used.has(n); ++i) n = base + ' ' + i;
-  return n.slice(0, 16);
+  const used = new Set((song.scenes || []).map(sc => sc.name)), own = String(name || 'SCENE').replace(/(\/\d+| \*)+$/, ''), at = +(/ (\d+)$/.exec(own) || [0, 1])[1];
+  const base = own.replace(/ \d+$/, '').trim() || 'SCENE';
+  // (24 letters is the most a name may have: the words give way, never the number)
+  const numbered = (/** @type {number} */ i) => { const end = ' ' + i; return base.slice(0, 24 - end.length).trimEnd() + end; };
+  let i = at + 1; while (used.has(numbered(i))) ++i;
+  return numbered(i);
 };
 
 root.S88Names = N;

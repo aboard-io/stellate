@@ -19,6 +19,7 @@
 #include "StringContact.h"
 #include "Maths.h"
 #include "Model.h"
+#include "Touch.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -368,7 +369,7 @@ Rub rubOf(int model) {
 // thinnest nearly plain. (How many turns a metre is a guess, .7 to 1.2 mm a turn; and so is how loud: no guqin's slide was to be had)
 constexpr int GUQIN = 22;
 constexpr float WOUND[6] = { 1, 1, .85f, .7f, .45f, .35f }; // the thickest string first
-constexpr float RUB_LOUD = .030f, TURNS_LOUD = .028f;
+constexpr float RUB_LOUD = .021f, TURNS_LOUD = .0195f;
 float windingsOf(int model, int string) {
     constexpr float TURNS[] = { 850, 900, 1000, 1100, 1250, 1400 };
     static_assert(3.f * TURNS[5] * 1.22f < 8000, "at 16 kHz the quickest thumb over the finest winding folds back"); // (a sine and no more: its octave did)
@@ -454,6 +455,16 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // Calibrate free string loss without engaging the palm mute.
     const double lossScale = decay >= 0.5 ? s88m::pow(2.0, (0.5 - decay - correction(3)) * 4) : s88m::pow(2.0, palm - correction(3)*4*(1-palm));
     const auto palmLoss = [&](double f) { return palm * palm * (3 + 0.02 * f); };
+    // A player lets a string ring (decay and body, above). It is given what it was given before and spends it slower: each partial
+    // has the energy of the string alone over its first quarter second, which is what is heard as how loud a note is
+    const double shut = std::clamp(op.damp / 100.0, 0.0, 1.0), palm0 = std::max(0.0, (0.5 - shut) / 0.5);
+    const double loss0 = shut >= 0.5 ? s88m::pow(2.0, (0.5 - shut - correction(3)) * 4) : s88m::pow(2.0, palm0 - correction(3)*4*(1-palm0));
+    const double box0 = electric ? 0.5 : std::min(1., snapK+correction(2)*std::min(1.,2*snapK));
+    const auto lent = [&](double f, double own, double bridge, double sig) {
+        if (c.player <= 0) return 1.;
+        const double was = (own + bridge * (0.5 + box0)) * loss0 * quicker + palm0 * palm0 * (3 + 0.02 * f), T = .5;
+        return std::sqrt((1 - s88m::exp(-was * T)) / was * sig / (1 - s88m::exp(-sig * T)));
+    };
     const double amp = s88m::pow(10.0, levDb / 20);
     const double polSign = rng.uni() < 0.5 ? -1 : 1, polC = P.polCents * (0.7 + 0.6 * rng.uni()) * polSign;
     const double rJit = 2.5 * rng.bi(); // (the angle the string leaves the finger at: the slow polarisation's share)
@@ -472,7 +483,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     for (int k = 0; k < nB; ++k) {
         const double w0 = 2 * PI * P.mHz[k], d = P.mLoss[k] * (1.5 - body), wd = std::sqrt(std::max(w0 * w0 - d * d, 1.0));
         br[k] = -d; bi[k] = wd;
-        rr_[k] = 0.5 * P.mG[k]; ri_[k] = 0.5 * P.mG[k] * d / wd; // (g b / (2 i wd): b = -d + i wd)
+        const double mg = P.mG[k] * std::sqrt((1.5 - body) / (1.5 - box0)); // (a freer body rings longer, and is no louder: on its peak it would be by all of this, beside it by none)
+        rr_[k] = 0.5 * mg; ri_[k] = 0.5 * mg * d / wd; // (g b / (2 i wd): b = -d + i wd)
         cr_[k] = ci_[k] = 0;
     }
     const auto respond = [&](double a, double sig, double f, double& hr, double& hi, bool knock) {
@@ -505,6 +517,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const int nC = std::clamp(P.course, 1, 3), mostN = nC > 1 ? MAXN / nC : MAXN;
     double cents[3] = { 0, 0, 0 };
     if (nC > 1) for (int q = 0; q < nC; ++q) cents[q] = P.courseCents * (double(q) / (nC - 1) - 0.5) * (1 + 0.2 * rng.bi()) + 0.12 * P.courseCents * rng.bi();
+    touch::Dice dice(c.dice);
     for (int k = 1; k <= mostN; ++k) {
         const double f = f1 * k * std::sqrt((1 + B * k * k) / (1 + B));
         if (f > fMax) break;
@@ -512,12 +525,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         const double sn = s88m::sin(PI * k * beta);
         const double comb = (sn < 0 ? -1 : 1) * (P.blur > 0 ? std::sqrt((sn * sn + P.blur * P.blur) / (1 + P.blur * P.blur)) : std::max(std::fabs(sn), 0.02)); // (a finger is not a point: no comb notch is bottomless)
         double a = amp * comb / (P.struck > 0 ? 1 + (1 - P.struck) * (k - 1) : double(k)) * (P.steep == 1 ? 1 / std::sqrt(1 + (fs / fc) * (fs / fc)) : s88m::pow(1 + (fs / fc) * (fs / fc), -.5 * P.steep));
+        if (c.loose > 0) a *= touch::partial(double(c.loose) * (k > 1 ? 1 : .35), double(c.wet), dice); // (each stroke its own: Touch.h)
         const double pull = a; // (the string's own pull on the bridge, before the body)
         if (!nB) a *= s88m::pow(10.0, grid(P.H, fs) / 20);
         if(model==0 && !nB && k>=2)a*=radiation[std::min(2,k-2)];
         if (electric) a *= s88m::sin(PI * k * std::clamp(pickM / L, 0.0, 0.62)) * 2.5 * std::sqrt(P.pickupM / pickM); // (the level kept about even)
         const double gB = grid(P.G, fs) * cs.w * (0.5 + body);
         const double sv = (sigmaStr(cs, fs) + gB) * lossScale * quicker + palmLoss(f), sh = (sigmaStr(cs, fs) + P.hG * gB) * lossScale * quicker + palmLoss(f);
+        a *= lent(f, sigmaStr(cs, fs), grid(P.G, fs) * cs.w, sv);
         // the two polarisations share the pluck: the slow one R dB under the fast, the two together a at the start
         const double rr = s88m::pow(10.0, (grid(P.R, f) + rJit) / 20), sf = 1 / (1 + rr), sl = rr / (1 + rr);
         double hr = 1, hi = 0;
@@ -569,10 +584,11 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // the glide: the string longer, so tighter, the wider it swings: sharp at the pluck by the square of its size,
     // falling back as the swing dies (twice as fast as the sound does, in two stages as the sound does)
     if (P.glide > 0 && stretch0 > 0) {
-        const double size = s88m::pow(10.0, (levDb - cs.gain - P.lev[1]) / 10), g0 = std::min(P.glide * size, 150.0) / 1200 * 0.693147;
+        const double size = s88m::pow(10.0, (levDb - cs.gain - P.lev[1]) / 10), g0 = std::min(P.glide * size, 150.0) / 1200 * 0.693147 / (1 + .3 * std::min(1.f, c.player)); // (a player's harder strokes sharpen it by more than the softer ones do not, and he tunes to what he hears)
         n.gl = float(g0); n.glFast = float(0.7 * g0); n.glSlow = float(0.3 * g0);
-        n.glMulF = float(s88m::exp(-2 * std::max(stretch1 / stretch0, 0.5) * 3 * CHUNK / c.sr));
-        n.glMulS = float(s88m::exp(-2 * std::max(stretchS / stretch0, 0.2) * CHUNK / c.sr));
+        const double fall = c.player > 0 ? loss0 / lossScale : 1; // (a player's longer ring is not a longer sharpness: it comes down as the string's own would)
+        n.glMulF = float(s88m::exp(-2 * std::max(stretch1 / stretch0, 0.5) * fall * 3 * CHUNK / c.sr));
+        n.glMulS = float(s88m::exp(-2 * std::max(stretchS / stretch0, 0.2) * fall * CHUNK / c.sr));
         for (int j = 0; j < n.nM; ++j) { const double w = n.turn[j] * g0, cs_ = s88m::cos(w), sn = s88m::sin(w), pr = n.pr[j], pi = n.pi[j]; n.pr[j] = float(pr * cs_ - pi * sn); n.pi[j] = float(pr * sn + pi * cs_); }
     }
     n.nStr = n.nM;
@@ -637,7 +653,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     }
     if (P.pickupM <= 0 && !nB)
         for (int b = 0; b < P.nBody; ++b) {
-            const double a = amp * s88m::pow(10.0, P.bDb[b] / 20) * 2 * body * (1 + 0.15 * rng.bi()) * std::sqrt(fc / P.fc[1]);
+            const double a = amp * s88m::pow(10.0, P.bDb[b] / 20) * 2 * box0 * (1 + 0.15 * rng.bi()) * std::sqrt(fc / P.fc[1]);
             addMode(n, 0, -a, PI * P.bHz[b] / P.bQ[b], P.bHz[b] * (1 + 0.01 * rng.bi()), 0);
         }
     n.nBodyM = n.nM - n.bodyAt;
@@ -955,7 +971,7 @@ void block(kind::Mem m, const kind::Ctl& c) {
     if (m.st) kind::state<strings::Modal>(m).prepare(c);
     if (n.held && !c.held && c.player>0 && n.fretted && n.fret>0) {
         setScrape(n,1400);
-        scrape(n,.012f*c.handling,7);
+        scrape(n,.0072f*c.handling,7);
     }
     n.held = c.held;
     // a slur (Engine.cpp noteOn: a hammer-on, a pull-off or a slide on the string sounding): the key moves under the

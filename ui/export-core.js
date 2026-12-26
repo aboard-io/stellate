@@ -118,15 +118,32 @@ function stepAt(times, t) {
  * a word goes to the note that sings it. evs: { t, frame, b } @param {any} sc the song as written, its parts by track @param {{t:number, frame:number, b:number[]}[]} evs @param {number} rate @param {ArrayLike<number>} times @param {number} from */
 function played(sc, evs, rate, times, from) {
   const by = new Map(); for (const e of evs) { if (!by.has(e.t)) by.set(e.t, []); by.get(e.t).push(e); }
+  /** a stroke is a tick long at least, and the next of its key starts no sooner than it ends: in one tick a file has every end before every start */
+  const apart = (/** @type {{at:number, o:number, b:number[]}[]} */ l) => { const last = new Map(); for (const x of l) if (x.o === 1 || x.o === 2) { const was = last.get(x.b[1]); x.at = Math.max(Math.round(x.at), was ? was.at + (was.o === 2 ? 1 : 0) : 0); last.set(x.b[1], x); } return l; };
   return need('S88MidiFile').heads(sc).map((/** @type {any} */ h) => {
     const ons = /** @type {number[]} */ ([]), ev = h.events.slice();
-    for (const e of by.get(h.t) || []) { const hi = e.b[0] & 0xF0, on = hi === 0x90 && e.b[2] > 0, at = Math.max(0, (stepAt(times, times[from] + e.frame / rate) - from) * STEP), b = [hi | h.ch, ...e.b.slice(1)]; if (h.keys && hi >= 0x80 && hi <= 0xA0) b[1] = h.keys[b[1] - 36] ?? b[1]; if (on) ons.push(at); ev.push({ at, o: hi === 0x80 || (hi === 0x90 && !e.b[2]) ? 1 : on ? 2 : 0, b }); }
+    const got = /** @type {any[]} */ ([]); for (const e of by.get(h.t) || []) { const hi = e.b[0] & 0xF0, on = hi === 0x90 && e.b[2] > 0, at = Math.max(0, (stepAt(times, times[from] + e.frame / rate) - from) * STEP), b = [hi | h.ch, ...e.b.slice(1)]; if (h.keys && hi >= 0x80 && hi <= 0xA0) b[1] = h.keys[b[1] - 36] ?? b[1]; got.push({ at, o: hi === 0x80 || (hi === 0x90 && !e.b[2]) ? 1 : on ? 2 : 0, b }); }
+    for (const x of apart(got)) { if (x.o === 2) ons.push(x.at); ev.push(x); }
     for (const n of h.p.notes) if (n.w && n.w !== '-' && n.w !== '_' && ons.length) { const at = n.t * PPQ, to = ons.reduce((a, x) => Math.abs(x - at) < Math.abs(a - at) ? x : a), w = text(n.w); if (Math.abs(to - at) < STEP) ev.push({ at: to, o: 1.8, b: [0xFF, 5, w.length, ...w] }); }
     return { name: h.name, events: ev };
   });
 }
 /** a played part brought to the steps it is written on, for the page: swing and a player's touch are not notation */
 const square = (/** @type {any} */ p, /** @type {number} */ q) => p.notes.forEach((/** @type {any} */ x) => { const a = Math.round(x.t / q), e = Math.max(a + 1, Math.round((x.t + x.d) / q)); if (Math.abs(x.t / q - a) < 0.3) { x.t = a * q; x.d = (e - a) * q; } });
+/** What the score has the hands do, pizz. or con sord., given to the notes as they were played, which MIDI has no way to say: each
+ *  has its written note's, the nearest of its pitch, or where none is near (an echo, an ornament) what was asked for last
+ *  @param {any[]} heard in order of time @param {any[]} list as written */
+const hands = (heard, list) => {
+  if (!list.some(w => w.how)) return heard;
+  const written = list.slice().sort((a, b) => a.t - b.t); let last = 0;
+  return heard.map(x => {
+    while (last + 1 < written.length && written[last + 1].t <= x.t + 1e-3) ++last;
+    let own = written[last], near = 0.5;
+    for (let i = last; i >= 0 && written[i].t > x.t - 0.5; --i) if (written[i].n === x.n && x.t - written[i].t < near) { own = written[i]; near = x.t - own.t; }
+    for (let i = last + 1; i < written.length && written[i].t < x.t + near; ++i) if (written[i].n === x.n) { own = written[i]; break; }
+    return own.how ? { ...x, how: own.how } : x;
+  });
+};
 /** The notes as files, [{name, bytes, type}], and what they leave out. evs: what the engine played, for "played"
  * @param {ExportJob} job @param {{t:number, frame:number, b:number[]}[]} [evs] @param {number} [rate] */
 function noteFiles(job, evs = [], rate = 48000) {
@@ -134,7 +151,7 @@ function noteFiles(job, evs = [], rate = 48000) {
   const first = { name, events: MF.conductor(sc) }, tracks = job.midi === 'played' || job.musicxml === 'played' ? played(sc, evs, rate, job.times, job.from) : null, put = (/** @type {string} */ n, /** @type {Uint8Array} */ bytes) => files.push({ name: n, bytes, type: 'audio/midi' });
   if (job.midi) { const list = job.midi === 'played' ? tracks : MF.tracks(sc); put(name + '.mid', MF.file([first, ...list], end)); if (job.split) list.forEach((/** @type {any} */ t, /** @type {number} */ i) => put('MIDI/' + String(sc.parts[i].t + 1).padStart(2, '0') + ' ' + safe(t.name, 'Track') + '.mid', MF.file([first, t], end))); }
   if (job.musicxml) {
-    let page = sc; if (job.musicxml === 'played') { const got = MF.read(MF.file([first, ...tracks], end)), D = [2, 1, 0.5, 4 / 3, 2 / 3]; page = { ...sc, parts: got.parts.map((/** @type {any} */ p) => { const w = sc.parts[p.trk - 1]; square(p, D[(job.song.tracks[w.t] || {}).div ?? 1] / 4); return { ...w, notes: p.notes }; }) }; }
+    let page = sc; if (job.musicxml === 'played') { const got = MF.read(MF.file([first, ...tracks], end)), D = [2, 1, 0.5, 4 / 3, 2 / 3]; page = { ...sc, parts: got.parts.map((/** @type {any} */ p) => { const w = sc.parts[p.trk - 1]; square(p, D[(job.song.tracks[w.t] || {}).div ?? 1] / 4); return { ...w, notes: hands(p.notes, w.notes) }; }) }; }
     const r = MX.write(page); files.push({ name: name + '.musicxml', bytes: text(r.text), type: 'application/vnd.recordare.musicxml+xml' }); for (const x of r.left) if (!left.includes(x)) left.push(x);
   }
   return { files, left };
@@ -281,7 +298,7 @@ async function render(eng, job, io = {}) {
         stemN += m; a += m; if (stemN === SIZE) flushStems();
       }
     }
-    if (job.midi === 'played' || job.musicxml === 'played') for (const e of eng.midi()) if (e.b[0] < 0xF0) evs.push({ t: (e.port - 1) * 16 + (e.b[0] & 15), frame: done + e.frame, b: e.b });
+    if (job.midi === 'played' || job.musicxml === 'played') for (const e of eng.midi()) if (e.b[0] < 0xF0) evs.push({ t: (e.port - 1) * 16 + (e.b[0] & 15), frame: Math.max(0, done + e.frame - pdc), b: e.b }); // (as late as the stems were: they lose the same)
     return pk;
   };
   // setText: values changed inside a text of the song that is JSON itself (the Drone Lab's state), [[path in it, value]]
@@ -292,7 +309,7 @@ async function render(eng, job, io = {}) {
   };
   const auto = job.auto || [], tail = Math.max(0, job.tail == null ? 10 : job.tail), most = stopAt + Math.round(tail * rate), t0 = Date.now();
   let ai = 0, done = 0, lastStatus = 0, stopped = false, end = stopAt;
-  eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play');
+  eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16, job.from > 0); // (this much and no more: the next pass's first note may be early)
   const chores = async () => {
     if (done - lastStatus < rate / 30) return true;
     lastStatus = done; if (eng.idle) eng.idle(); else eng.status(); // (the engine's chores, as often as the page has them done)
@@ -336,7 +353,7 @@ async function render(eng, job, io = {}) {
       eng.call('stop');
       eng.call('setSong', JSON.stringify(soloSong));
       for (let i = 0; i < Math.round(rate * 0.15); i += BLOCK) eng.process(BLOCK);
-      eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play');
+      eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16, job.from > 0); // (this much and no more: the next pass's first note may be early)
       let sd = 0, sStop = false, sSkip = late, sQuiet = 0, sai = 0;
       const bufL = new Float32Array(SIZE), bufR = new Float32Array(SIZE); let bn = 0;
       while (true) {
@@ -360,6 +377,9 @@ async function render(eng, job, io = {}) {
   }
   const notes = job.midi || job.musicxml ? noteFiles(job, evs, rate) : { files: [], left: [] };
   if (io.progress) io.progress(1);
+  // (without her card, or his, SUNG sings their notes: the file says what it is)
+  const singers = eng.call('singer') || {}, men = singers.men || [], missed = (singers.tracks || []).filter((/** @type {number} */ t) => men.includes(t) ? !singers.man : !singers.card);
+  if (missed.length) notes.left.push('The Singer did not load, so another voice sings ' + missed.map((/** @type {number} */ t) => (song.tracks[t] || {}).name || 'Track ' + (t + 1)).join(', '));
   return { name, files, stems, notes: notes.files, left: notes.left, midi: job.midi ? notes.files[0].bytes : null, seconds: end / rate, took: (Date.now() - t0) / 1000, rate, format: job.format, late, pdc };
 }
 

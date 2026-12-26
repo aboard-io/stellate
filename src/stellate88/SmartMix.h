@@ -79,7 +79,7 @@ Parts analyze(const Song& s, double maxSecs = 0);
 double together(const Part& a, const Part& b);
 
 // {ops: [...], report: {...}}: the levels, the EQ, the inserts and song.mix.gain for the screen to apply as one step
-// (opts: {target LUFS, profile, arrangement 0, eq 0, inserts 0, levels 0, seconds}). doc: the song's JSON (the ops'
+// (opts: {target LUFS, profile, places, arrangement 0, eq 0, inserts 0, levels 0, seconds}). doc: the song's JSON (the ops'
 // paths), s: as parsed
 Json smartMix(const Song& s, const Json& doc, const Json& opts);
 

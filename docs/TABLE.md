@@ -26,6 +26,43 @@ was: if all three agree that it makes the instrument more unique and interesting
 Voted down, so not built now: the bath, the escalator, the bicycle, the stadium, the marble lift, the piano movers,
 the shared drum roll and forty more.
 
+## The clockwork
+
+The owner asked for more noisemakers and more clockworks, and for no animals or stories. The drum machine (`mainspring`, `pegwheel`) and the
+drone clock (`stepgears`, `singwheel`, `needleplate`) came first. Then a list of fifteen went to a vote of three, each marking out of ten alone.
+
+| | What | Marks | |
+| --- | --- | --- | --- |
+| `table/comb` | A music box: pins on a disc under a steel comb on a spruce box | 10, 9, 10 | built |
+| `table/cam` | A wheel that is not round, and a rod that turns a dial of its neighbour | 9.5, 9, 9 | built |
+| `table/marbles` | Marbles down a stair of tuned bars, with a fork in it | 9, 7, 9 | built |
+| `table/tongues` | Eight tongues in one steel shell that all share | 9, 8, 8 | built |
+| `table/springdrum` | A long spring on a skin: thunder, and all that shakes the table | 8.5, 8, 8 | built |
+| `table/flywheel` | A crank or cord, a weight, and a run-down | 8, 7, 9 | built |
+| `table/pendulum` | A bob between two things to strike; two of them fall in together through the wood | 9, 8, 7 | built |
+| | Rubbed drum: a cloth on a stick on a skin, and a thumb | 9.5, 8, 5 | built, then taken off |
+| `table/cog` | A gear that only hands the turning on | 6, 4, 6 | built, as hardware |
+| `table/pipes` | Singing pipes, on flames and not on a bellows: a gauze in a glass pipe, and a screen on a belt that lets them sing by turns | 8, 7, 7 | built |
+| `table/chimes` | Wind chimes: a sail, a clapper and six tubes, stirred by a window or a fan | 7.5, 7, 7 | built |
+| `table/gong` | A gong lowered into water by a crank or a cam | 9.5 | built |
+| `table/quills` | Tremolo wheel: a wheel of quills on two pairs of strings, let down by hand or by a cam | 9 | built |
+| `table/geneva` | A Geneva wheel that brings six bars round one at a time, under a hammer that pegs lift | 9 | built |
+| `table/vibraphone` | A vibraphone with vanes that a belt turns | 9 | built |
+| | Ratchet | 8, 5, 5 | no |
+| | Domino rail | 7, 6, 5 | no |
+| | Bell tree | 6, 6, 4 | no |
+| | Rain stick: heard as static | 3, 2, 2 | no |
+
+The rubbed drum was heard as a rubber toy that is squeezed, in every one of three tries (5 for realism at best), and what is not heard as
+itself is not shown. Its model is in the history at 1ac803f3e, `src/stellate88/table/Rubdrum.h`. It went wrong in this: a crank draws the
+cloth out and back in one smooth curve, so each stroke swells and dies the same way, and a skin of four shapes answers nearly with one tone.
+A next try needs a hand and not a crank (the pull starts with a jerk and changes its mind), a skin with its dozen shapes and the stick's own
+length in it, a grip that is lost and found again within a stroke, and a recording of a real one to fit that to before it is drawn.
+
+Added by the others, with marks from the one who thought of it: the gong lowered into water, a wheel of quills on a course of
+strings, a Geneva wheel that brings six bars round one at a time, and a vibraphone with vanes that a belt turns (thought of
+twice). All four are built. The last three play the engine's measured bars and strings (`src/stellate88/table/Played.h`).
+
 ## The rules of the table
 
 **The five questions.** Every thing answers: what if I am knocked, blown on, made wet, tied to something, or left

@@ -14,30 +14,32 @@
 .rkb-patch i, .rkb-more i { font-style: normal; flex: none; }
 .rkb-more { margin-inline-start: auto; flex: 0 0 auto; }
 .rkb-lbl { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; min-width: 0; flex: 0 1 auto; }
-.rkb-track .pl-pick { max-width: 124px; min-width: 0; text-overflow: ellipsis; }
+.rkb-track .pl-pick { max-width: 170px; min-width: 0; text-overflow: ellipsis; }
 .rkb-zoom { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
-.rkb-sel { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.rkb-sel { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
 .rkb-sel-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; max-width: 150px; font-weight: 700; }
 .rkb-sel [aria-disabled=true] { opacity: .35; cursor: default; }
 .rkb-bad { color: var(--pl-hot); }
 
 .rkb.is-mid .rkb-patch { max-width: 140px; }
-.rkb.is-mid .rkb-track .pl-pick { max-width: 100px; }
+.rkb.is-mid .rkb-track .pl-pick { max-width: 150px; }
 @container rack (max-width: 940px) { .rkb-word { display: none; } }
 
-.rkb.is-phone { gap: 5px; padding: 6px 8px; }
+.rkb.is-phone { flex-wrap: wrap; gap: 5px; padding: 6px 8px; }
 .rkb.is-phone .rkb-word { display: none; }
-.rkb.is-phone .rkb-patch { flex: 1 1 0; min-width: 0; max-width: none; justify-content: space-between; }
-.rkb.is-phone .rkb-track { flex: 0 1 90px; min-width: 0; }
-.rkb.is-phone .rkb-track .pl-pick { width: 100%; max-width: 90px; padding-inline: 8px 22px; }
-.rkb.is-phone .rkb-add, .rkb.is-phone [data-rc-act="modules"], .rkb.is-phone .rkb-more { flex: 0 0 auto; padding: 0 9px !important; }
+.rkb.is-phone .rkb-patch { flex: 1 1 auto; min-width: 0; max-width: 100%; justify-content: space-between; }
+.rkb.is-phone .rkb-track { flex: 1 1 auto; min-width: 0; }
+.rkb.is-phone .rkb-track .pl-pick { width: 100%; max-width: none; padding-inline: 8px 22px; }
+.rkb.is-phone [data-rc-act="modules"], .rkb.is-phone .rkb-more { flex: 0 0 auto; padding: 0 9px !important; }
 .rkb.is-phone .pl-b, .rkb.is-phone .pl-pick, .rkb.is-phone .pl-seg button,
 .rkb-head:has(.rkb.is-phone) .rkb-pop .pl-b,
 .rkb-head:has(.rkb.is-phone) .rkb-pop .pl-pick,
 .rkb-head:has(.rkb.is-phone) .rkb-pop .pl-seg button { min-height: 44px; min-width: 44px; }
 .rkb.is-phone.is-sel { gap: 4px; padding: 6px; }
 .rkb.is-phone.is-sel .rkb-sel { width: 100%; gap: 4px; }
-.rkb.is-phone.is-sel .rkb-sel-name { flex: 1 1 0; max-width: none; }
+.rkb-sel .pl-b, .rkb-sel .rkb-lbl { flex: none; }
+.rkb.is-phone .rkb-sel .rkb-word { display: inline; }
+.rkb.is-phone.is-sel .rkb-sel-name { flex: 1 1 120px; max-width: none; }
 .rkb.is-phone.is-sel .pl-seg { padding: 2px; flex: none; }
 .rkb.is-phone.is-sel .pl-seg button { padding: 0; min-width: 44px; min-height: 44px; }
 .rkb.is-phone.is-sel .pl-b { padding: 0 8px !important; }

@@ -8,6 +8,9 @@ import * as GL from './gl.js';
 import * as A from './math.js';
 import * as Model from './model.js';
 const REST = 180;
+/** so long nobody has seen the map, in ms, and the graphics processor lets go of its pictures */ const LONG = 20000;
+/** what is drawn over the map, under the held names of its rows and columns, but for what is to be on top @param {any[]} list @param {any[]} over @param {number} names */
+const under = (list, over, names) => over.length ? [...list.slice(0, names), ...over.filter(q => !q.top), ...list.slice(names), ...over.filter(q => q.top)] : list;
 /** @typedef {import('./index').View} View */
 /** @param {HTMLElement} el @param {{ source: any, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, mount?: (n: any, box: HTMLElement, map: any) => { close?: () => void, scale?: () => boolean } | void, words?: Record<string, string>, top?: number, foot?: () => number, address?: boolean | ((hash: string) => void), plain?: boolean, draw?: (canvas: HTMLCanvasElement, o: any) => any, layer?: string,
  *   moved?: (m: any) => void, ground?: string, icon?: (like: string) => string, look?: any, likes?: any[], commands?: any[], only?: (source: any, found: any) => any, told?: (words: string) => void, hosted?: boolean, history?: { readonly canUndo: boolean, undo(): void }, looks?: (now: any, failed: boolean) => void, over?: (shown: any[], size: { w: number, h: number }, map: any, list: any[]) => any[] }} o
@@ -20,7 +23,8 @@ function create(el, o) {
   el.classList.add('atlas'); cv.className = 'atlas-cv'; cv.setAttribute('aria-hidden', 'true'); box.className = 'atlas-lock'; box.hidden = true; say.className = 'atlas-say'; say.setAttribute('role', 'status'); hint.className = 'atlas-hint'; hint.hidden = true; el.tabIndex = 0; el.setAttribute('role', 'application'); el.setAttribute('aria-label', words.map); el.append(cv, box, hint, say);
   const draw = (o.draw || GL.create)(cv, { woke: () => wake(), measured: () => m.forget(), plain: o.plain, look: o.look && { paints: o.look.names, type: o.look.type } }), stats = { frames: 0, work: /** @type {number[]} */ ([]), holes: 0, ops: 0 };
   let asked = false, next = 0, shut = false, begun = false, due = false, drawn = /** @type {any[]} */ ([]), start = /** @type {any} */ (null); /** what is mounted in the lock @type {any} */ let mounted = null;
-  const wake = () => { if (!asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
+  /** nobody sees the map: it arrives where it is going, then nothing is drawn, and a frame that was asked for meanwhile comes when it is seen again */ let resting = false, owed = false, letGo = 0;
+  const wake = () => { if (resting && !m.moving) { owed = true; return; } if (!asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
   const m = Model.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, ground: o.ground, icon: o.icon, look: o.look, likes: o.likes, commands: o.commands, only: o.only, history: o.history, looks: o.looks, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
     lock: { begin(/** @type {any} */ L) { unmount(); box.replaceChildren(); el.classList.remove('locked'); el.classList.add('locking'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.n.name); put(L.a); }, move: put, arrive, swap(/** @type {any} */ L) { unmount(); box.setAttribute('aria-label', L.n.name); arrive(L); }, leave() { unmount(); box.replaceChildren(); box.style.transition = ''; hint.hidden = true; el.classList.remove('locked'); el.classList.add('locking'); if (!o.hosted) el.focus({ preventScroll: true }); }, land() { unmount(); box.hidden = true; box.replaceChildren(); hint.hidden = true; el.classList.remove('locking', 'locked'); }, pull, edge: () => !(mounted && mounted.scale) || mounted.scale() } });
   /** what the canvas has now @type {any} */ let worn = o.look;
@@ -44,7 +48,7 @@ function create(el, o) {
 
   // ---- a frame
   function frame(/** @type {number} */ now) {
-    asked = false; if (shut) return; const t0 = performance.now(), s = size(), f = m.tick(Math.max(now, m.now), s); if (f.list) { const l = o.over ? f.list.concat(o.over(m.scene.shown, s, api, f.list)) : f.list; wear(m.scene.look); draw.draw(l, s.w, s.h, m.scene.look.colors.ground); stats.ops = l.length; drawn = l; }
+    asked = false; if (shut) return; const t0 = performance.now(), s = size(), f = m.tick(Math.max(now, m.now), s); if (f.list) { const l = o.over ? under(f.list, o.over(m.scene.shown, s, api, f.list), m.scene.names) : f.list; wear(m.scene.look); draw.draw(l, s.w, s.h, m.scene.look.colors.ground); stats.ops = l.length; drawn = l; }
     stats.holes += m.holes; m.holes = 0; ++stats.frames; stats.work.push(performance.now() - t0); if (stats.work.length > 4000) stats.work.shift();
     if (m.ready && !begun) { begun = true; if (o.layer) run('see.layer', { name: o.layer }); if (start) goTo(start, true); el.dispatchEvent(new CustomEvent('atlas-ready')); wake(); }
     if (f.more) wake(); else if (due) { due = false; address(); } // (written when it rests: before that, what is under the eye has not been drawn)
@@ -59,12 +63,16 @@ function create(el, o) {
   const at = (/** @type {any} */ e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   /** the gesture so far, for the lock to judge. Whether the thing's own zoom is at its edge is asked once, as it begins */
   const zoomed = (/** @type {number} */ factor, /** @type {boolean} */ ended) => { if (m.isLocked() && edge == null) edge = m.edge; const e = edge == null ? true : edge; if (ended) edge = null; run('lock.gesture', { factor: A.clamp(factor, 1e-6, 1e6), ended, edge: e }); };
+  /** on a control that a plug-in has in a thing. That keeps the press for itself, so the map hears of it first */
+  const inUse = (/** @type {PointerEvent} */ e) => !!(/** @type {HTMLElement} */ (e.target).closest('.atlas-uses'));
   const down = (/** @type {PointerEvent} */ e) => {
     stay = false;
-    const inn = m.isLocked();
-    if (inn && e.pointerType !== 'touch' || /** @type {HTMLElement} */ (e.target).closest('.atlas-x')) return;
+    const inn = m.isLocked(), on = /** @type {HTMLElement} */ (e.target), used = inUse(e);
+    if (inn && e.pointerType !== 'touch' || on.closest('.atlas-x') || used && e.pointerType !== 'touch') return;
     const p = at(e);
     fingers.set(e.pointerId, p);
+    // (one finger on a control is the control's. With a second one it is a pinch, wherever they are)
+    if (used && fingers.size === 1) { m.stop(); return; }
     if (fingers.size === 2) {
       const [a, b] = [...fingers.values()];
       if (!inn) m.stop();
@@ -88,8 +96,8 @@ function create(el, o) {
         // A chunk can arrive between samples. Keep the scale relative to
         // the start, but carry the point from the most recent midpoint.
         const z = A.clamp(two.z * two.f, m.floor, 1e13);
-        run('eye.look', A.pinch(m.view, point(two.prevA), point(two.prevB),
-          point(a), point(b), z, z));
+        const to = A.pinch(m.view, point(two.prevA), point(two.prevB), point(a), point(b), z, z);
+        run('eye.look', C.guided(m, to, (a.x + b.x) / 2, (a.y + b.y) / 2));
       }
       two.prevA = a;
       two.prevB = b;
@@ -198,7 +206,7 @@ function create(el, o) {
     else { restoreView(false); run('eye.home'); }
   };
   const sized = new ResizeObserver(() => { if (m.L && !m.L.going) { const b = m.box(), s = size(); box.style.width = Math.round(s.w) + 'px'; box.style.height = Math.round(s.h - b.y) + 'px'; } wake(); });
-  const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address === true) { start = read(); addEventListener('popstate', popped); }
+  const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', (/** @type {PointerEvent} */ e) => { if (!inUse(e)) down(e); }], ['pointerdown', (/** @type {PointerEvent} */ e) => { if (inUse(e)) down(e); }, true], ['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address === true) { start = read(); addEventListener('popstate', popped); }
 
   const settle = async () => { for (let i = 0; i < 900 && (asked || m.moving) && !shut; ++i) await new Promise(r => requestAnimationFrame(r)); };
   const api = { /** the marks of the last picture */ get drawn() { return drawn; }, model: m, setBrowser, wake, watch, run, stats, draw,
@@ -210,9 +218,19 @@ function create(el, o) {
     lock: m.lock, commands: m.commands, el,
     /** goes to a thing, and is there when this is @param {string} id @param {{ now?: boolean, lock?: boolean, share?: number, ms?: number }} [q] */ async go(id, q = {}) { if (run('eye.go', { id, now: q.now || q.ms === 0, open: q.lock, share: q.share }) === false) return false; for (let i = 0; i < 900 && m.moving && !shut; ++i) await new Promise(r => requestAnimationFrame(r)); return !shut && !!m.scene.of(id) || m.lock.id === id; },
     fly: (/** @type {View} */ v) => m.fly(v), home: () => run('eye.home'), out: () => run('back'), act: (/** @type {any} */ e) => { if (e.type === 'close') return run('lock.close'); return m.send(e); }, look: (/** @type {View} */ v) => run('eye.look', v), settle,
+    /** Rest while something else is in front. After a while the graphics processor lets go of the pictures too @param {boolean} on */
+    rest(on) {
+      if (resting === on) return;
+      resting = on;
+      clearTimeout(letGo);
+      if (on) {
+        if (asked && !m.moving) { cancelAnimationFrame(next); asked = false; owed = true; }
+        letGo = +setTimeout(() => { draw.rest?.(); owed = true; }, LONG);
+      } else if (owed) { owed = false; wake(); }
+    },
     stay() { stay = true; }, get space() { return m.space; }, get scene() { return m.scene; }, get view() { return m.view; }, get size() { return m.size; }, get ready() { return m.ready && begun; }, get moving() { return m.moving || asked; }, get chosen() { return m.chosen; }, heat: m.heat,
     find: (/** @type {string[] | null} */ ids, /** @type {Record<string, number> | null} */ under = null) => m.find(ids, under), color: (/** @type {string} */ n) => run('see.layer', { name: n }), facing: () => m.facing(),
-    close() { shut = true; cancelAnimationFrame(next); clearTimeout(wheelT); watchers.clear(); unmount(); sized.disconnect(); m.close(); draw.close(); removeEventListener('popstate', popped); for (const [t, f] of HANDS) el.removeEventListener(t, f); el.replaceChildren(); } };
+    close() { shut = true; cancelAnimationFrame(next); clearTimeout(wheelT); clearTimeout(letGo); watchers.clear(); unmount(); sized.disconnect(); m.close(); draw.close(); removeEventListener('popstate', popped); for (const [t, f] of HANDS) el.removeEventListener(t, f); el.replaceChildren(); } };
   wake(); return api;
 }
 export { create };

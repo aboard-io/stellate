@@ -21,6 +21,9 @@ W.S88DawMarks = g => {
         draw: (e, w, high) => W.S88DawFreeForm?.clipPicture(e, c, tr, w, high, white) };
     });
   }
+  /** one click chooses a recording, and two open it. A free track's clips are opened by one */
+  const hears = (t, q) => { const hand = g.TR?.hand, c = hand && !S().tracks[t].free && hand.clips(t)[q.i]; if (!c) return { onclick: () => press(t, q.i) };
+    return hand.hears(c, () => press(t, q.i), g.U.mark?.t === t && g.U.mark.i === q.i); };
   const has = t => { const tr = S().tracks[t]; return tr.mode === 4 || !!tr.free; };
   /** put them on a row of the song, a bar `wide` px and the row `high` */
   function clips(row, t, wide, high) {
@@ -28,11 +31,11 @@ W.S88DawMarks = g => {
     for (const q of clipsOf(t)) {
       if (q.from >= bars) continue;
       const w = Math.max(6, (Math.min(bars, q.to) - q.from) * wide - 2), c = h('canvas');
-      const on = U.t === t && !U.shut && U.tab === 'sound' && (audio?.clip || 0) === q.i;
+      const on = tr.free ? U.t === t && !U.shut && U.tab === 'sound' && (audio?.clip || 0) === q.i : !U.bus && U.mark?.t === t && U.mark.i === q.i;
       const from = Math.floor(q.from) + 1;
       row.append(h('button', { type: 'button', class: 'clip4' + (tr.mute ? ' off' : ''), 'data-k': `cl${t}.${q.i}`,
-        'aria-pressed': String(on), 'aria-label': msg('daw-clip-said', { name: q.name, track: g.nice(tr.name), bar: from }), title: q.name,
-        style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, onclick: () => press(t, q.i) }, c));
+        'aria-pressed': String(on || !tr.free && !!g.TR?.hand.among({ t, i: q.i })), 'data-main': on ? '' : null, 'aria-label': msg('daw-clip-said', { name: q.name, track: g.nice(tr.name), bar: from }), title: q.name,
+        style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, ...hears(t, q) }, c));
       c.width = Math.min(2048, Math.ceil(w * 2));
       c.height = Math.ceil((high - 10) * 2);
       q.draw(c, c.width, c.height);
@@ -44,6 +47,8 @@ W.S88DawMarks = g => {
     app.U.audio ||= { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 };
     app.U.audio.clip = i;
     app.U.track = U.t = t;
+    U.bus = null;
+    U.mark = { t, i, at: clipsOf(t)[i]?.from || 0 };
     U.sel = [];
     U.tab = 'sound';
     U.shut = false;

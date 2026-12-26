@@ -4,25 +4,27 @@
 'use strict';
 const Host = window.S88Host;
 const M = window.S88, A = window.S88App, C = window.S88C, Doc = window.S88Doc, D = window.S88D, O = window.S88Ops, E = window.S88Edits, S = window.S88Schema;
-/** @type {Song | null} the song kept aside while another is heard */
+/** puts the song back that is kept aside while another is heard @type {(() => void) | null} */
 let aside = null;
 
 // ======================================================================= the history
 // a step that replaced the whole song (COMPOSE's NEW SONG and MIX IN, an open): undone or redone while playing, the
 // engine takes the song at the next bar, where it is (replaceSong), as MIX IN brought it in
 const wholeSong = (/** @type {HistoryEntry | undefined} */ e) => !!(e && e.ops && e.ops.some(o => Array.isArray(o.path) && !o.path.length));
+/** what a step did, in plain words: move clip */
+const inWords = (/** @type {string} */ l) => { const w = window.S88Settings?.nice(l) || l; return /^[A-Z][a-z]/.test(w) ? w[0].toLowerCase() + w.slice(1) : w; };
 A.undo = () => {
   if (Doc.refuseEdit?.()) return null;
   if (wholeSong(Doc.history[Doc.history.length - 1]) && M.replaceSoon) M.replaceSoon();
-  const l = Doc.undo();
-  Host.say(l ? 'Undone: ' + l : 'Nothing to undo');
+  const any = Doc.canUndo(), l = Doc.undo();
+  if (l || !any) Host.say(l ? 'Undone: ' + inWords(l) : 'Nothing to undo'); // (it says itself why one is not undone)
   return l;
 };
 A.redo = () => {
   if (Doc.refuseEdit?.()) return null;
   if (wholeSong(Doc.future[Doc.future.length - 1]) && M.replaceSoon) M.replaceSoon();
-  const l = Doc.redo();
-  Host.say(l ? 'Redone: ' + l : 'Nothing to redo');
+  const any = Doc.canRedo(), l = Doc.redo();
+  if (l || !any) Host.say(l ? 'Redone: ' + inWords(l) : 'Nothing to redo');
   return l;
 };
 
@@ -50,8 +52,9 @@ A.fxSlotOps = (s, k, slot) => JSON.stringify(slot) !== JSON.stringify(/** @type 
 // ======================================================================= inserts: up to three a track (or the one)
 // track.inserts (0..3, in series, each {type, p, steps, mix, on}) when the engine has it; else track.insert alone.
 // the ops that make a track's inserts fn(list): written as inserts, and the first also as insert (the engine reads it)
-A.insertOps = (t, fn) => {
-  const tr = M.song.tracks[t], list = fn(A.inserts(tr).map(x => Object.assign({}, x))).slice(0, 3);
+// s: the song they are in (the one that is open, if none is given)
+A.insertOps = (t, fn, s = M.song) => {
+  const tr = s.tracks[t], list = fn(A.inserts(tr).map(x => Object.assign({}, x))).slice(0, 3);
   const first = list.find(x => x.on !== 0) || A.INIT.insert(), plain = Object.assign({}, first); delete plain.on;
   const ops = [O.set(['tracks', t, 'inserts'], list)];
   if ('insert' in tr && !O.equal(plain, tr.insert)) ops.push(O.set(['tracks', t, 'insert'], Object.assign({ mode: 0 }, plain)));
@@ -77,6 +80,8 @@ C.defs('global', [
   // the song's own values, up top
   { id: 'song.bpm', args: {}, label: 'TEMPO', short: 'BPM', noIcon: 'a number', tip: 'Tempo in beats per minute', value: { path: () => ['bpm'], def: 120 }, gen: (c, r) => ({ value: 40 + Math.floor(r() * 200) }) },
   { id: 'song.swell', args: {}, label: 'SWELL', short: 'SWELL', noIcon: 'a number', tip: 'Each bar breathes: above 0 its first half goes faster and its second slower, below 0 the other way. The bar is as long as it was', value: { path: () => ['swell'], fmt: v => v + '%' }, gen: (c, r) => ({ value: Math.floor(r() * 101) - 50 }) },
+  { id: 'song.player', args: {}, label: 'SCORE PLAYER', short: 'PLAYER', noIcon: 'a number', tip: 'How much the players shape a score: the tune in front, phrases that rise and fall and end, long notes that live. 0 plays exactly what is written',
+    when: c => !!c.s.play, whyNot: 'This song is not from a score', value: { path: () => ['play', 'amount'], def: 50, fmt: v => v + '%' }, gen: (c, r) => ({ value: Math.floor(r() * 101) }) },
   { id: 'song.meter', args: { den: 'int?', num: 'int?', groups: 'list?', unmetered: 'int?', cycleName: 'str?', step: 'int?' }, label: 'TIME SIGNATURE', noIcon: 'its label is the time', short: c => meterLabel(meterOf(c.s)), tip: 'How many beats a bar has, what note a beat is, optional cyclic groupings, or unmetered free pulse',
     when: (c, a) => (a.num != null || a.den != null || a.groups != null || a.unmetered != null || a.cycleName != null)
       && (a.num == null || (a.num >= 1 && a.num <= 32))
@@ -125,11 +130,11 @@ C.defs('global', [
   // another song in place of this one. A song heard before it is chosen (COMPOSE's choices) is no change yet: song.audition puts it
   // where the song is, with the song's own kept aside, and song.auditionEnd keeps it, one undo step, or puts the song back
   { id: 'song.load', args: { song: 'obj', fresh: 'bool?' }, label: 'PUT A SONG IN', noIcon: 'a song', tip: 'Put a whole song in the place of this one. Undo brings the last one back; fresh starts the history again', when: (c, a) => !!a.song && Array.isArray(a.song.tracks) && a.song.tracks.length > 0, whyNot: 'Give it a song, with a track at least', gen: c => ({ song: O.clone(c.s) }),
-    run: (c, a) => { aside = null; if (a.fresh) { Doc.load(a.song); return true; } return [O.set([], S.migrate(O.clone(a.song)))]; } },
+    run: (c, a) => { aside?.(); aside = null; if (a.fresh) { Doc.load(a.song); return true; } return [O.set([], S.migrate(O.clone(a.song)))]; } },
   { id: 'song.audition', args: { song: 'obj' }, label: 'HEAR A SONG', noIcon: 'a song', tip: 'Put a song in to hear it before you choose. The one you had is kept aside until you keep this or put it back', when: (c, a) => !!a.song && Array.isArray(a.song.tracks) && a.song.tracks.length > 0, whyNot: 'Give it a song, with a track at least', gen: c => ({ song: O.clone(c.s) }),
-    run: (c, a) => { if (!aside) aside = O.clone(c.s); Doc.load(O.clone(a.song), { keepHistory: true }); return true; } },
+    run: (c, a) => { aside ||= Doc.checkpoint(); Doc.load(O.clone(a.song)); return true; } },
   { id: 'song.auditionEnd', args: { keep: 'bool', song: 'obj?' }, label: (c, a) => a.keep ? 'KEEP THIS SONG' : 'PUT THE SONG BACK', noIcon: 'a choice', tip: 'Keep the song you are hearing (or one made from it), or put the one you had back', when: () => !!aside, whyNot: 'No song is being tried', gen: () => ({ keep: false }), walk: 'after song.audition',
-    run: (c, a) => { const own = aside, now = a.song || O.clone(c.s); aside = null; Doc.load(own, { keepHistory: true }); return a.keep ? [O.set([], S.migrate(now))] : true; } },
+    run: (c, a) => { const now = a.song || O.clone(Doc.own()); aside?.(); aside = null; return a.keep ? [O.set([], S.migrate(now))] : true; } },
   // undo
   { id: 'edit.undo', args: {}, whyNot: 'Nothing to undo', label: 'UNDO', icon: 'undo', keys: ['cmd+z'], requires: ['undo'], tip: () => 'Undo' + (Doc.canUndo() ? ' ' + Doc.history[Doc.history.length - 1].label : ''), gen: () => ({}), run: () => { A.undo(); } },
   { id: 'edit.redo', args: {}, whyNot: 'Nothing to redo', label: 'REDO', icon: 'redo', keys: ['cmd+shift+z'], requires: ['redo'], tip: () => 'Redo' + (Doc.canRedo() ? ' ' + Doc.future[Doc.future.length - 1].label : ''), gen: () => ({}), run: () => { A.redo(); } },

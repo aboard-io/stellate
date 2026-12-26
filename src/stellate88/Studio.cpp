@@ -1,4 +1,5 @@
 #include "Studio.h"
+#include "SingerNet.h"
 #include "Words.h"
 #include "Mangles.h"
 #include <algorithm>
@@ -50,8 +51,22 @@ void Studio::publish(bool atBar) {
     resolveSamples(s->song, s->bank);
     resolveAudio(s->song, med, &warpPools, &sung, takeRoom()); // (section 44)
     noteCardsUsed(s->song);
+    bringTheMan(s->song);
     eng->setSnapshot(std::move(s));
     eng->collectGarbage();
+}
+
+// The man's card is read when a song first has him in it (most have not). The browser has no reader: the page brings it
+void Studio::bringTheMan(const Song& sg) {
+    if (!readAsset || manAsked) return;
+    for (int t = 0; t < sg.nTracks && !manAsked; ++t) {
+        const Track& tr = sg.tracks[size_t(t)];
+        const Op* o = singerOf(tr.patch);
+        for (const auto& sound : tr.sounds) if (o == nullptr) o = singerOf(sound.patch);
+        manAsked = o != nullptr && singsLow(*o);
+    }
+    std::vector<uint8_t> bytes;
+    if (manAsked && readAsset("cards/singer-man.bin", bytes) && singer::loadCard(bytes.data(), bytes.size())) eng->prepareSingers();
 }
 
 // The ROM cards (section 41) a sound of the song reads, from the song as resolved for the engine: worked out here, as
@@ -326,6 +341,7 @@ bool Studio::setValues(const Json& edits) {
         s.tracks[size_t(t)].inserts[size_t(k)].tabletop = tabletop::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["tabletop"].str());
     }
     if (!patchesFromJson(s, doc, tracks) || !designsFromJson(s, doc, designs, sets) || !patternsFromJson(s, doc, drawn)) { publish(); return true; }
+    pluckStrings(s); // (when both the sounds and the notes are read)
     if (onParamFromSong) // the host parameters a patch holds (CUTOFF, RES, DRIVE, ENV, AGE)
         for (int t : tracks)
             for (int k = 0; k < TP_COUNT; ++k) {
@@ -637,7 +653,8 @@ void Studio::applyRecord(const RecordEvent& e) {
         if (cardIn("GM")) gmProgram(e.t, e.n == 10 ? 128 : e.prog, false);
         return;
     }
-    const std::array<int, 4> key { e.t, e.pat, e.s, e.n };
+    const std::array<int, 4> place { e.t, e.pat, e.s, e.n };
+    const std::array<int, 5> key { e.t, e.pat, e.s, e.n, e.src };
     if (e.dim >= 0) { if ((gestures.size() < 256 || gestures.count(key)) && e.dim < XD_COUNT) gestures[key][size_t(e.dim)].push_back({ e.at, e.x }); return; } // (written when its note ends)
     if (e.on) gestures.erase(key); // (its first values come after it)
     Json* tracks = doc.find("tracks");
@@ -647,14 +664,28 @@ void Studio::applyRecord(const RecordEvent& e) {
     Json* notes = pats->at(size_t(e.pat)).find("notes");
     if (notes == nullptr) notes = &pats->at(size_t(e.pat)).set("notes", Json::array());
     auto& items = notes->items();
+    const auto here = [&](const Json& n) { return n["s"].integer(-1) == e.s && n["n"].integer(-1) == e.n; };
     if (e.on) {
-        items.erase(std::remove_if(items.begin(), items.end(), [&](const Json& n) { return n["s"].integer(-1) == e.s && n["n"].integer(-1) == e.n; }), items.end());
+        // a new note takes the place of what was written there, but not of one another finger holds down now: it goes beside that
+        if (fingers.size() > 256) fingers.clear();
+        auto& at = fingers[place];
+        if (std::none_of(at.begin(), at.end(), [&](const auto& f) { return f.second && f.first != e.src; })) {
+            items.erase(std::remove_if(items.begin(), items.end(), here), items.end());
+            at.clear();
+        }
+        at.push_back({ e.src, true });
         Json n = Json::object();
         n.set("s", e.s); n.set("n", e.n); n.set("l", 1); n.set("v", e.v); n.set("p", 100); n.set("c", 0); n.set("r", 1); n.set("o", e.o);
         items.push_back(std::move(n));
     } else {
+        // (the note of this finger: they are in the order they went down)
+        size_t mine = 0;
+        if (const auto f = fingers.find(place); f != fingers.end()) {
+            const auto me = std::find(f->second.begin(), f->second.end(), std::pair<int, bool>(e.src, true));
+            if (me != f->second.end()) { mine = size_t(me - f->second.begin()); me->second = false; }
+        }
         for (auto& n : items)
-            if (n["s"].integer(-1) == e.s && n["n"].integer(-1) == e.n) {
+            if (here(n) && mine-- == 0) {
                 n.set("l", e.l);
                 if (e.rv != 64 || n.find("rv") != nullptr) n.set("rv", e.rv); // (its release velocity, 64 when absent: section 57.7)
                 if (const auto g = gestures.find(key); g != gestures.end()) { const Json x = noteExprJson(g->second.data()); if (!x.isNull()) n.set("x", x); }
@@ -713,6 +744,13 @@ int Studio::loadCard(const std::string& name, const std::string& json, const uin
     return n;
 }
 
+bool Studio::loadSinger(const uint8_t* data, size_t size) {
+    if (!singer::loadCard(data, size)) return false;
+    eng->prepareSingers();
+    samplesChanged();
+    return true;
+}
+
 bool Studio::dropCard(const std::string& name) {
     cardMeta.erase(name);
     const bool any = bnk.dropCard(name) > 0;
@@ -766,7 +804,7 @@ bool Studio::gmProgram(int t, int p, bool publishNow) {
     Json* tracks = doc.find("tracks");
     if (!cardIn("GM") || tracks == nullptr || t < 0 || size_t(t) >= tracks->size() || p < 0 || p > 128) return false;
     Json& tr = tracks->at(size_t(t));
-    const int mode_ = tr["mode_"].integer(0);
+    const int mode_ = tr["mode"].integer(0);
     if (mode_ == 3 || mode_ == 4) return false; // (a DRUMS track's pads and an AUDIO track's clips are not a program's)
     Json pa = gmPatch(p, tr["patch"]);
     if (!pa.isObject()) return false;
@@ -1612,36 +1650,10 @@ std::string Studio::statusJson(bool withTape) const {
         put("steps", t.steps); put("laps", t.laps); put("speed", t.speed); { char b_[40]; std::snprintf(b_, sizeof b_, ",\"pos\":%.10g", t.pos); o += b_; } put("later", t.later); put("whole", 0); o.pop_back(); o += std::to_string(t.whole); put("done", t.done); put("input", t.input); put("peak", t.peak); put("left", t.left);
         o += ",\"dry\":"; o += t.dry ? "true" : "false";
         const auto row = [&](const char* k, const float* v, int n) { o += ",\""; o += k; o += "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; char text[32]; std::snprintf(text, sizeof text, "%.5g", double(v[i])); o += text; } o += ']'; };
-        row("heads", t.heads, tapeHeads); row("headAt", t.headAt, tapeHeads); row("works", &t.works[0][0], tapeHeads * 4); row("speakers", t.speakers, airSpeakers); row("mics", t.mics, airMics); if (t.walkers) row("walk", &t.walk[0][0], t.walkers * 5); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m);
+        row("heads", t.heads, tapeHeads); row("works", &t.works[0][0], tapeHeads * 4); row("speakers", t.speakers, airSpeakers); row("mics", t.mics, airMics); { int m = tapeThings; while (m > 1 && t.turns[m - 1] == 0 && t.swings[m - 1] == 0 && t.taking[m - 1] == 0) --m; row("turns", t.turns, m); row("swings", t.swings, m); row("taking", t.taking, m);
             m = tapeThings; while (m > 0 && t.moves[m - 1][0] == 0 && t.moves[m - 1][1] == 0 && t.moves[m - 1][2] == 0) --m; row("moves", &t.moves[0][0], m * 4);
             m = tapeKnocks; while (m > 0 && t.knocks[m - 1][0] == 0) --m; row("knocks", &t.knocks[0][0], m * 3); if (t.rubN) { row("rubs", t.rubs, t.rubN); row("rubbing", t.rubbing, t.rubN); } if (t.hungN) row("sways", t.sways, t.hungN);
             m = tapeThings; while (m > 0 && t.melt[m - 1] == 0) --m; row("melt", t.melt, m); put("flicked", t.flicked); put("rocked", t.floor); put("leans", t.leans); }
-        o += ",\"night\":";
-        if (!t.night.on) {
-            o += "null";
-        } else {
-            const NightStatus& n = t.night;
-            const auto actor = [&](const char* name, const NightActorStatus& a, bool hasIn) {
-                o += ",\""; o += name; o += "\":{\"do\":\""; o += nightTrickName(a.trick);
-                o += "\",\"since\":"; num(a.since); o += ",\"for\":"; num(a.duration);
-                o += ",\"amount\":"; num(a.amount);
-                if (hasIn) { o += ",\"in\":"; o += a.in ? "true" : "false"; }
-                o += '}';
-            };
-            o += "{\"on\":true,\"stay\":"; o += n.stay ? "true" : "false";
-            o += ",\"clock\":"; o += std::to_string(n.clock);
-            o += ",\"dress\":"; o += std::to_string(n.dress);
-            o += ",\"asleep\":"; o += n.asleep ? "true" : "false";
-            actor("nell", n.nell, false);
-            actor("bert", n.bert, true);
-            o += ",\"stone\":"; if (n.hasStone) num(n.stone); else o += "null";
-            o += ",\"now\":"; num(n.now);
-            o += ",\"heard\":"; num(n.heard);
-            o += ",\"sent\":"; num(n.sent);
-            o += ",\"howl\":"; num(n.howl);
-            o += ",\"laps\":"; num(n.laps);
-            o += '}';
-        }
         o += ",\"tape\":"; const Json tp = tableTape(); o += tp.isObject() ? tp.dump() : "null";
     }
     o += "},\"looper\":{\"sel\":"; num(s.loopSel); // ---- THE LOOPER (section 60)

@@ -7,6 +7,7 @@ let genre = {
     chorus: [[1, 2, 4, 1], [4, {chord: 4, as: "minor"}, 1, 1]], bridge: [6, 3, 4, 5],
     lean: false, split: false,
   },
+  feel: {on: 16},
   form: {
     sections: [{role: "intro", bars: 4}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "bridge", bars: 8}, {role: "solo", bars: 8, name: "GUITAR SOLO"}, {role: "chorus", bars: 8, name: "LAST CHORUS"}, {role: "tag", bars: 4}],
   },

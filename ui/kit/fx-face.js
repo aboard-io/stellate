@@ -216,7 +216,7 @@ function picture(ctx, small, say) {
     other: () => ctx.other ?? -1, solo: b => ctx.solo?.(b),
     put: ctx.put, done: host.paint, value: (k, v) => valueOf(sheet.params[k], v ?? x().p[k] ?? sheet.params[k].def, host.nice), say });
 }
-const onLamp = (ctx, small) => { const { h } = P(), b = h('button', { type: 'button', class: 'ff-on' + (small ? ' small' : ''), 'data-k': ctx.host.id + '.on', 'aria-label': msg('fxface-switch', { name: ctx.sheet.name }), onclick: () => { ctx.change('insert.bypass', {}, once()); ctx.host.paint(); ctx.refresh(); } }, h('i'), h('span')); b.show = () => { const on = ctx.x().on !== 0; b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? msg('fxface-on') : msg('fxface-off'); }; b.show(); return b; };
+const onLamp = (ctx, small) => { const { h } = P(), b = h('button', { type: 'button', class: small ? 'lamp ff-lamp' : 'ff-on', style: small ? { '--l': '#4fe08a' } : {}, 'data-k': ctx.host.id + '.on', 'aria-label': msg('fxface-switch', { name: ctx.sheet.name }), onclick: () => { ctx.change('insert.bypass', {}, once()); ctx.host.paint(); ctx.refresh(); } }, small ? null : h('i'), h('span')); b.show = () => { const on = ctx.x().on !== 0; b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? msg('fxface-on') : msg('fxface-off'); }; b.show(); return b; };
 const sign = (ctx, size) => { const s = root.S88Icons, { h } = P(), own = ctx.x().type === 'USER' ? (ctx.host.song().micro[ctx.x().prog] || {}) : { name: ctx.x().type }; return h('span', { class: 'ff-icon', 'aria-hidden': 'true', html: s ? s.svg(s.effect(own.name, own.icon).icon, size) : '' }); };
 /** what it listens to, for an effect that hears another track */
 function hears(ctx) {
@@ -643,13 +643,17 @@ function follow() { if (!now) return; const x = now.host.get(); if (!x || x.type
 function strip(host) {
   const { h, icon } = P(), ctx = context(host), { sheet } = ctx, q = sheet.params[sheet.main], name = nameOf({ label: sheet.name }, host.nice), go = () => open(host, { over: host.over });
   const lamp = onLamp(ctx, true), out = h('output'), listening = h('span', { class: 'ff-listening' }), pic = picture(ctx, true, (word, _, other, alerts = []) => {
-    const name = overBudget(host) ? msg('fxface-bypassed') : msg('fxface-' + word);
+    // (that it is heard is what its two bars say)
+    const name = overBudget(host) ? msg('fxface-bypassed') : word === 'test' ? msg('fxface-test') : '';
+    listening.hidden = !name && !alerts.length;
     listening.title = alerts.join(' · ');
     if (listening.textContent !== name) listening.textContent = name;
   });
   const main = P().slider({ id: host.id + '.p.' + q.k, label: nameOf(q, host.nice), value: ctx.x().p[q.k] ?? q.def, min: q.min, max: q.max, def: q.def, color: host.color, format: v => valueOf(q, v, host.nice), set: (v, m) => ctx.put(q.k, v, m), done: host.paint });
   const el = h('div', { class: 'fst fam-' + (sheet.family || 'none'), style: { '--track': host.color } },
-    h('div', { class: 'fst-top' }, h('button', { type: 'button', class: 'fst-name', 'data-k': host.id + '.open', 'aria-label': msg('fxface-open', { name }), onclick: go }, sign(ctx, 18), h('b', null, name)), listening, lamp, h('button', { type: 'button', class: 'pl-b pl-q fst-x', 'data-k': host.id + '.remove', 'aria-label': msg('fxface-remove', { name }), onclick: () => host.remove() }, icon('close', 14))),
+    h('div', { class: 'fst-top' }, h('button', { type: 'button', class: 'fst-name', 'data-k': host.id + '.open', 'aria-label': msg('fxface-open', { name }), onclick: go }, sign(ctx, 18), h('b', null, name)), listening, lamp, host.more
+      ? h('button', { type: 'button', class: 'pl-b pl-q fst-x', 'aria-haspopup': 'menu', 'data-k': host.id + '.menu', 'aria-label': msg('daw-menu-for', { name }), onclick: e => host.more(e.currentTarget) }, icon('more', 16))
+      : h('button', { type: 'button', class: 'pl-b pl-q fst-x', 'data-k': host.id + '.remove', 'aria-label': msg('fxface-remove', { name }), onclick: () => host.remove() }, icon('close', 14))),
     h('button', { type: 'button', class: 'fst-pic', tabindex: -1, 'aria-hidden': 'true', onclick: go }, pic), h('div', { class: 'fst-main' }, h('span', null, nameOf(q, host.nice)), main, out));
   ctx.refresh = () => { const x = ctx.x(); if (!x) return; const v = x.p[q.k] ?? q.def; main.sees(v); out.textContent = valueOf(q, v, host.nice); lamp.show(); el.toggleAttribute('data-off', x.on === 0); pic?.show?.(); };
   el.show = ctx.refresh; ctx.refresh(); return el;

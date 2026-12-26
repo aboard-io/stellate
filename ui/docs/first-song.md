@@ -10,7 +10,7 @@ A song in STELLATE is a set of patterns, one or more for each track, and a list 
 
 To open the lesson:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Learn**.
 3. Click **Lessons**.
 4. Click **Write my first song**.
@@ -54,13 +54,13 @@ To start with an empty song:
 
 ## Writing the drums
 
-The tab **Notes** in the editor under the song shows the notes of one track. For drums, each row is a drum and each column is a step. A bar has 16 steps, and 4 steps make a beat.
+The tab **Clip** in the editor under the song shows the notes of one track. For drums, each row is a drum and each column is a step. A bar has 16 steps, and 4 steps make a beat.
 
 To make a beat:
 
 1. Click the name of the track Drums.
    Its editor opens under the song.
-2. Click the tab **Notes**.
+2. Click the tab **Clip**.
 3. Click **One bar**.
    The pattern has 16 steps, and repeats through the part.
 4. Click the three dots beside Room kick, and choose **Fill every beat**.
@@ -93,18 +93,18 @@ To write a bass line:
 To choose another sound for the bass:
 
 1. Click the three dots on the head of the track Bass.
-2. Choose **Change the sound…**.
+2. Choose **Replace instrument…**.
    The Library opens at the left, at the sounds.
-3. Click the field **Find anything**, and type `fat saw`.
+3. Click the field **Search sounds, effects, songs**, and type `fat saw`.
 4. Click **Fat saw bass**.
    The sound plays, and what you can do with it appears under the list.
 5. Click **Use on**, which has the name of the track after it.
    The track takes the sound and its name.
-6. Click the cross beside **Library** to close it.
+6. Press B to hide the browser, when you want more room for the song.
 
 ## Writing chords
 
-The Notes tab can write three notes of the scale at once. The names of the chords stand over the tracks, one for each bar: Am, Em, F and Dm.
+The tab **Clip** can write three notes of the scale at once. The names of the chords stand over the tracks, one for each bar: Am, Em, F and Dm.
 
 To write four chords:
 
@@ -124,8 +124,8 @@ So far one part repeats. A second part lets the song change. In the finished son
 
 To add a part, and to take the bass out of the first:
 
-1. Click the name Verse over the tracks. If no menu opens, click it once more.
-   The first click chooses a part, and the next opens its menu.
+1. Click the name Verse over the tracks. That chooses the part.
+   Then click the ⋯ after its name. That is its menu.
 2. Choose **Copy to vary**.
    A second Verse appears after the first.
 3. Click the first block of the track Bass with the right button.
@@ -234,6 +234,6 @@ To work on this song yourself, click **Use as the song** on the last cell. It ta
 
 - [The window](studio-window.md) names every part of the window.
 - [Making changes](making-changes.md) describes knobs, menus and Undo.
-- [Notes and the note editor](notes.md) describes the tools of the tab **Notes**.
+- [Notes and the note editor](notes.md) describes the tools of the tab **Clip**.
 - [Arranging a song](timeline.md) describes the parts and the form of a song.
 - [SPL](spl.md) starts the language from its first words.

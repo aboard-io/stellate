@@ -93,8 +93,8 @@ const tell = (/** @type {string} */ s) => { Host.say(s); };
 // SMART MIX on a song the band just made, before the screen takes it (so a song made is one undo step): the engine's
 // smartMix (src/stellate88/SmartMix.h) with the genre's lean (B.smartMixOpts: its profile, EQ, dynamics, loudness and
 // space), its ops applied here. Without an engine (node, a stub): the song as it is.
-/** @template {SongData} S @param {S} song @param {string} genre @returns {Promise<S>} */
-async function smartMixBuilt(song, genre) {
+/** @template {SongData} S @param {S} song @param {string} genre @param {(lead: number) => boolean} [wants] is that voice to have room made for it? @returns {Promise<S>} */
+async function smartMixBuilt(song, genre, wants = () => true) {
   if (!M.smartMix || !M.call) return song;
   try {
     // (smartProfile reads a genre's name too)
@@ -102,11 +102,75 @@ async function smartMixBuilt(song, genre) {
     const opts = band.smartMixOpts ? band.smartMixOpts(genre) : { profile: profile ? (band.smartProfile ? profile : { roleDb: profile.roleDb }) : undefined };
     const r = await M.call('smartMix', Object.assign({ song: JSON.stringify(song) }, opts));
     if (r && Array.isArray(r.ops) && r.ops.length) song = window.S88Ops.applyAll(song, r.ops);
+    // a sung lead: the band makes room for its words
+    const roles = (r?.report?.tracks || []).reduce((/** @type {string[]} */ a, /** @type {{ t: number, role: string }} */ q) => { a[q.t] = q.role; return a; }, []);
+    const room = wants(A.leadVoice(/** @type {any} */ (song))) ? A.voiceRoomOps(/** @type {any} */ (song), roles) : [];
+    if (room.length) song = window.S88Ops.applyAll(song, room);
     // the genre's console: the song through it, still one step (docs/CONSOLES.md)
     if (A.consoleFor) { await L.presetsReady('consoles'); const desk = A.consoleFor(genre); if (desk) song = await A.throughConsole(song, desk.name); }
+    const aim = ears() && await A.consoleAim?.(song);
+    if (ears() && (aim || newSinger(song) >= 0)) {
+      // (its loudness and its balance are its console's: the ears only see that it gets them)
+      unheard.set(mark(song), Object.assign({}, opts, aim));
+      if (unheard.size > 8) unheard.delete(unheard.keys().next().value || ''); // (made, and never opened)
+    }
   } catch (e) { /* the song as the band made it */ }
   return song;
 }
+// ======================================================================= a new song's levels, by ear
+// A singer's words have to be followed, and the notes cannot say whether they are, nor quite how loud any part will be: SMART MIX
+// plays the song to itself, and sets the faders by what it hears (SmartListen.h). That takes ten seconds or more, so the song opens and plays at once, and
+// the listening goes on behind it, in a worker. What it finds is put in between two phrases, no louder than the song was, and
+// what it should be louder (a decibel or two: ui/consoles.js puts it near its loudness) comes up after, half a decibel a second.
+const ears = () => /** @type {any} */ (M).smartListen;
+/** the track of the lead, if one of the new singers has it; -1: not @param {SongData | Song} song */
+const newSinger = song => {
+  const t = A.leadVoice(/** @type {any} */ (song)), op = song.tracks[t]?.patch?.ops?.find((/** @type {any} */ o) => o && o.type === 'VOICE');
+  return op && /** @type {any} */ (op).engine === M.SINGER_DEFAULTS.engine ? t : -1;
+};
+/** songs the band has made that nobody has listened to, and how SMART MIX is to @type {Map<string, { target: number }>} */
+const unheard = new Map();
+const mark = (/** @type {SongData | Song} */ s) => JSON.stringify([s.band?.genre, s.band?.seed, s.tracks.map(t => [t.name, t.level])]);
+/** is the lead in a phrase, or about to be? (three sixteenths on: a change takes that long to reach the ear) */
+const inPhrase = () => {
+  const t = newSinger(M.song), st = /** @type {Partial<EngineStatus>} */ (M.status || {}), at = (st.playStep || [])[t];
+  const pat = M.song.tracks[t]?.patterns[Math.max(0, (st.cur || [])[t] | 0)];
+  if (!pat || at == null || at < 0) return false;
+  const len = Math.max(1, pat.len);
+  return pat.notes.some(n => [-len, 0, len].some(k => n.s + k < at + 3 && n.s + k + (n.l || 1) > at - 1));
+};
+/** @type {AbortController | null} */
+let listening = null;
+/** the song just opened, listened to; what a hand has moved since stays where the hand put it @param {{ target: number }} opts */
+async function listenBehind(opts) {
+  listening?.abort();
+  const mine = listening = new AbortController(), song = JSON.parse(JSON.stringify(M.song)), step = Doc.history[Doc.history.length - 1];
+  const names = (/** @type {Song} */ s) => JSON.stringify(s.tracks.map(t => t.name)), get = window.S88Ops.get;
+  try {
+    const heard = await ears()(Object.assign({ song: JSON.stringify(song) }, opts, { eq: 0, inserts: 0, first: 12, most: 40, enough: 12 }), mine.signal);
+    while (!mine.signal.aborted && A.playing() && inPhrase()) await new Promise(ok => setTimeout(ok, 40));
+    if (mine.signal.aborted || !heard?.ops || names(song) !== names(M.song)) return;
+    const ops = heard.ops.filter((/** @type {Op} */ o) => o.op === 'set' && JSON.stringify(get(M.song, o.path)) === JSON.stringify(get(song, o.path)));
+    const before = heard.report?.heard?.before, louder = clamp(opts.target - before || 0, 0, 24);
+    const trim = ops.find((/** @type {Op} */ o) => o.path.join() === 'mix,gain'), full = trim?.value;
+    if (trim) trim.value = A.playing() ? Math.max(-24, full - louder) : full;
+    if (!Doc.settle(ops, step)) return;
+    tell('SMART MIX has heard the song and set its levels.');
+    for (let gain = trim?.value; trim && gain < full;) {
+      await new Promise(ok => setTimeout(ok, 1000));
+      if (mine.signal.aborted || M.song.mix?.gain !== gain) return; // (a hand has the fader now)
+      gain = A.playing() ? Math.min(full, gain + 0.5) : full;
+      Doc.settle([window.S88Ops.set(['mix', 'gain'], gain)], step);
+    }
+  } catch (e) { if (!mine.signal.aborted) console.warn('SMART MIX could not listen, so the levels are by the notes:', /** @type {Error} */ (e).message); }
+}
+Doc.listeners.push((why, ops) => {
+  if (why !== 'load' && !ops?.some(o => !o.path.length)) return;
+  listening?.abort(); // (another song: what it was hearing is gone)
+  const key = mark(M.song), opts = unheard.get(key);
+  if (!opts || !unheard.delete(key)) return;
+  A.settling = listenBehind(opts);
+});
 // one at a time (ANOTHER pressed quickly: each song in its turn)
 /** @type {Promise<unknown>} */
 let queue = Promise.resolve();
@@ -119,8 +183,8 @@ function mixIn(/** @type {string} */ name) {
     if (!band.moreLike) { tell('MIX IN is not available'); return; }
     try {
       const before = M.song;
-      let out = band.moreLike(JSON.parse(JSON.stringify(M.song)), { genre: name, amount: amt, seed: U.band.seed });
-      out = await smartMixBuilt(out, name);
+      let out = band.moreLike(JSON.parse(JSON.stringify(Doc.own())), { genre: name, amount: amt, seed: U.band.seed });
+      out = await smartMixBuilt(out, name, lead => A.hasVoiceRoom(before, lead)); // (a song without that room did not ask for it)
       if (!A.replaceSong(out, 'MIX IN ' + name + ' ' + amt + '%')) throw Error(A.songNo);
       if (A.chart().state === 'STOPPED') A.transport('PLAY'); else if (M.flush) M.flush();
       tell(line('Pushed ' + amt + '% toward ' + name + ': ', changed(before, M.song)));
