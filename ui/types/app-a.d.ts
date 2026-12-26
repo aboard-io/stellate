@@ -631,6 +631,10 @@ interface S88AppApi {
   mangleChain(c?: CommandCtx | null, at?: MangleAt | null): Mangle[];
   mangleSetItems(at?: MangleAt): MenuItem[];
   notesParts: NotesParts;
+  /** the chord that an arpeggio at this step would play from pitch N up, and the name of the song's chord there */
+  noteChordAt(s: number, n: number, c?: CommandCtx): { notes: number[]; name: string };
+  /** what the commands that make something of notes take (ui/os/app/note-make.js) */
+  noteMaking: { REACH: string[]; SHAPES: string[]; WAYS: string[] };
   variation(k:number|undefined,t:number):PatternPlaceItem|null;
   cellLoops(s:Song,k:number,t:number):Pick<MenuItem,'cmd'|'args'|'icon'|'label'|'hint'|'tip'>[];
   loopSpan(section:Section,div:number|undefined,length:number,play?:string):{len:number;steps:number;tail:number;summary:string};

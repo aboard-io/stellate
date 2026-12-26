@@ -397,7 +397,7 @@
     "table.js",
     "driver.js",
     "chip.js",
-    "notes.js",
+    "notes.js", "note-make.js",
     "arrange.js",
     "perform.js",
     "sample.js",

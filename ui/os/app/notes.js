@@ -145,7 +145,8 @@ A.rhythmPlace = (c, a) => { const row = rhythmRow(c, a), q = rhythmCube(c, a); r
 const barOf = c => A.arrangeParts.stepsPerBar(c.tr.div);
 /** why a row takes no path ('' it does) @param {CommandCtx} c @param {CommandArgs} a */
 const rhythmPathProblem = (c, a) => rhythmProblem(c, a) || (!c.drum && Math.floor(c.pat.len / barOf(c)) < 2 ? 'A pattern of two bars or more: a place a bar' : '');
-function pasteStep(/** @type {CommandCtx} */ c) {
+function pasteStep(/** @type {CommandCtx} */ c, /** @type {number | undefined} */ at = undefined) {
+  if (at != null) return clamp(Math.floor(at), 0, E.gridLength(c.pat, c.drum) - 1);
   const playing=playStepNow(c);
   if (playing!=null) return playing;
   return Math.ceil(sel(c).reduce((end,i)=>{
@@ -161,10 +162,10 @@ A.pasteStatus = (c=C.ctx()) => {
   if (!fits) return 'NO ROOM · DESELECT';
   return 'PASTE AT '+(at+1)+(fits<clip.notes.length ? ' · '+fits+'/'+clip.notes.length+' FIT' : '');
 };
-function pasteProblem(/** @type {CommandCtx} */ c) {
+function pasteProblem(/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a = {}) {
   if (!U.roll.clip) return 'Copy some notes first';
   if (U.roll.clip.drum!==c.drum) return 'Drum hits paste into a drum track, notes into the others';
-  const at=pasteStep(c);
+  const at=pasteStep(c, a?.at);
   if (!U.roll.clip.notes.some(note=>at+note.s<rowLength(c,note.n))) return 'No room after the selection. Deselect to paste at step 1.';
   return '';
 }
@@ -516,8 +517,8 @@ C.defs('notes', [
   { id: 'sel.delete', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'DELETE NOTES', icon: 'trash', keys: ['backspace', 'delete'], requires: ['notes.sel'], tip: 'Remove the selected notes', gen: () => ({}), run: c => A.selectAfterEdit(c, E.removeNotes(c.s, c.t, c.p, sel(c)), []) },
   { id: 'sel.copy', needs: selNeeds, args: {}, whyNot: 'Select some notes first', label: 'COPY', icon: 'noteCopy', keys: ['cmd+c'], requires: ['notes.sel'], tip: 'Copy the selected notes', gen: () => ({}), run: c => { const ns = sel(c).map(i => c.pat.notes[i]), s0 = Math.min(...ns.map(n => n.s)); U.roll.clip = { notes: ns.map(n => Object.assign({}, n, { s: n.s - s0 })), span: Math.max(...ns.map(n => n.s + NL(n))) - s0, drum: c.drum }; Host.say('Copied ' + ns.length + (ns.length===1?' note':' notes')); } },
   { id: 'sel.cut', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'CUT', icon: 'noteCut', keys: ['cmd+x'], requires: ['notes.sel'], tip: 'Copy the selected notes to the clipboard and remove them', gen: () => ({}), run: c => { /** @type {RunnableCommand} */ (C.get('sel.copy')).run(c, {}); return /** @type {RunnableCommand} */ (C.get('sel.delete')).run(c, {}); } },
-  { id: 'sel.paste', needs: c => U.roll.clip && U.roll.clip.drum === c.drum ? null : selNeeds(c) || (hasSel(c) ? ['sel.copy', {}] : null), args: {}, whyNot: pasteProblem, label: 'PASTE', icon: 'notePaste', keys: ['cmd+v'], when: c => !pasteProblem(c), tip: c => pasteProblem(c) || A.pasteStatus(c).replace('PASTE AT ','Paste at step ').replace(' FIT',' fit'), gen: () => ({}),
-    run: (c) => { const cl = U.roll.clip, at = pasteStep(c);
+  { id: 'sel.paste', needs: c => U.roll.clip && U.roll.clip.drum === c.drum ? null : selNeeds(c) || (hasSel(c) ? ['sel.copy', {}] : null), args: { at: 'num?' }, whyNot: pasteProblem, label: 'PASTE', icon: 'notePaste', keys: ['cmd+v'], when: (c, a) => !pasteProblem(c, a), tip: (c, a) => pasteProblem(c, a) || a.at != null && 'Paste at step ' + (Math.floor(a.at) + 1) || A.pasteStatus(c).replace('PASTE AT ','Paste at step ').replace(' FIT',' fit'), gen: () => ({}),
+    run: (c, a) => { const cl = U.roll.clip, at = pasteStep(c, a.at);
       const notes = /** @type {NonNullable<typeof cl>} */ (cl).notes.map(n => Object.assign({}, n, { s: at + n.s })).filter(n => n.s < rowLength(c,n.n)); return addAndSelect(c, notes); } },
   { id: 'sel.dup', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'DUPLICATE NOTES', icon: 'noteRepeat', keys: ['cmd+d'], requires: ['notes.sel'], tip: 'Duplicate the selection after itself, or a step later where there is no room', gen: () => ({}),
     run: c => { const ns = sel(c).map(i => c.pat.notes[i]), s0 = Math.min(...ns.map(n => n.s)), span = Math.ceil(Math.max(...ns.map(n => n.s + NL(n))) - s0); const by = (/** @type {number} */ d) => ns.map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + d, id: 0, lines: [] }))).filter(n => n.s < rowLength(c,n.n)), after = by(span); return addAndSelect(c, after.length ? after : by(1)); } },
