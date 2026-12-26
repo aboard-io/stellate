@@ -18,6 +18,9 @@
 (function () {
 'use strict';
 const W = window, M = W.S88, A = W.S88App, O = W.S88Ops, V = W.S88Movers, { h } = W.S88Plain;
+/** the engine says where things are some thirty times a second, so no more is drawn than that. Each picture costs the browser more to
+ *  paint than it costs to reckon, and a hand on the page is to have that time (a finger's moves come a frame at a time) */
+const BEAT = 30;
 const REST = 30000, LATE = 250; // ms: with nothing to see it for, the page rests; and a report older than this is no report
 const still = W.matchMedia('(prefers-reduced-motion: reduce)');
 let g = null, marks = [], due = 0, last = 0, hand = 0, dirty = true, was = '';
@@ -222,6 +225,7 @@ const each = new Map(), spent = { ms: 0, n: 0 };
 const sounding = now => tells(now) && (M.status.transport?.playing || M.status.pool?.some(n => n > 0));
 function frame(now) {
   due = 0;
+  if (now - last < BEAT && now >= last && !dirty) { due = requestAnimationFrame(frame); return; }
   const from = performance.now();
   if (dirty) scan();
   hear(now);
