@@ -107,7 +107,7 @@ function toXml(song, opts = {}) {
   const num = clamp(Math.round(meter.num) || 4, 1, 32);
   const den = [1, 2, 4, 8, 16].includes(Math.round(meter.den)) ? Math.round(meter.den) : 4;
   const bpm = clamp(+(song.bpm || 120), 20, 300);
-  const beatsPerBar = 4 * num / den;
+  const beatsPerBar = 4;   // (a bar of the arrangement is sixteen steps in every metre, as the notes and the tempo count it)
   const allSecs = song.sections || [];
   const totalBars = allSecs.reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0);
   const fromBar = opts.from != null ? Math.max(0, Math.floor(opts.from)) : 0;
@@ -277,7 +277,7 @@ function toXml(song, opts = {}) {
     const sorted = song.tempo.slice().sort((a, b) => a.bar - b.bar);
     for (const pt of sorted) {
       if (pt.bar < fromBar || pt.bar >= toBar) continue;
-      tempoPts.push(`          <RealPoint time="${r6((pt.bar - fromBar) * beatsPerBar)}" value="${r4(clamp(pt.bpm, 20, 300))}" interpolation="${pt.to === 'LINEAR' ? 'linear' : 'hold'}" />`);
+      tempoPts.push(`          <RealPoint time="${r6((pt.bar - fromBar) * beatsPerBar)}" value="${r4(clamp(pt.bpm, 20, 300))}" interpolation="${(pt.to || 'HOLD') === 'HOLD' ? 'hold' : 'linear'}" />`);
     }
   } else if (tMap && song.swell) {
     for (let bar = fromBar; bar < toBar; bar++) {
@@ -358,7 +358,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
   const num = clamp(Math.round(attrNum(ts, 'numerator', 4)), 1, 32);
   const denRaw = Math.round(attrNum(ts, 'denominator', 4));
   const den = [1, 2, 4, 8, 16].includes(denRaw) ? denRaw : 4;
-  const beatsPerBar = 4 * num / den;
+  const beatsPerBar = 4;   // (a bar of the arrangement is sixteen steps in every metre, as the notes and the tempo count it)
 
   const arr = child(proj, 'Arrangement');
   const rootLanes = arr ? child(arr, 'Lanes') : null;
@@ -366,7 +366,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
   const tempos = kids(ta, 'RealPoint').map(p => ({
     bar: r4(attrNum(p, 'time', 0) / beatsPerBar),
     bpm: clamp(attrNum(p, 'value', bpm), 20, 300),
-    to: p.attrs.interpolation === 'linear' ? 'LINEAR' : 'HOLD',
+    to: p.attrs.interpolation === 'linear' ? 'LINE' : 'HOLD',
   })).sort((a, b) => a.bar - b.bar);
 
   const markersNode = rootLanes ? child(rootLanes, 'Markers') : null;

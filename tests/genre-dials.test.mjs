@@ -28,8 +28,24 @@ for (const name of ['MINUET', 'NOCTURNE', 'TANGO']) { const { song } = hear(name
 { // nobody lurches: a pause is a beat drawn out and then the old speed, a section keeps the speed it says to its end
   const secs = [{ role: 'VERSE', nth: 0, start: 0, bars: 8 }, { role: 'VERSE', nth: 1, start: 8, bars: 8, tempo: 50 }], c = o => ({ seed: 1, secs, total: 16, BN: 16, BT: 4, ...o });
   assert.deepEqual(D.time(c(), {}, 100, 16).map(p => [p.bar, p.bpm]), [[0, 100], [8, 100], [8, 50], [16, 50]]);
-  const t = D.time(c({ secs: secs.map(s => ({ ...s, tempo: undefined })) }), { pauses: 100 }, 100, 16).map(p => [p.bar, p.bpm]);
-  assert.deepEqual(t.slice(0, 5), [[0, 100], [3.75, 100], [4, 20], [4, 100], [7.75, 100]]);
+  const plain = secs.map(s => ({ ...s, tempo: undefined })), of = (o, dials, bpm, steps = 16) => D.time(c({ secs: plain, ...o }), dials, bpm, steps);
+  /** a pause that ends at a bar: where it starts, and the beats it adds */
+  const pause = (t, end) => { const back = t.findIndex(p => p.bar === end), bpm = t[back + 1].bpm; let k = back; while (t[k - 1].bpm < bpm * 0.99) --k; --k; let secs = 0; for (let i = k; i < back; ++i) { const [p, q] = [t[i], t[i + 1]]; secs += (q.bar - p.bar) * 4 * 60 * (p.bpm === q.bpm ? 1 / p.bpm : Math.log(q.bpm / p.bpm) / (q.bpm - p.bpm)); } return [t[k].bar, +(secs * bpm / 60 - (end - t[k].bar) * 4).toFixed(1)]; };
+  for (const bpm of [160, 100, 70, 50]) { const [from, adds] = pause(of({}, { pauses: 100 }, bpm), 4); assert.equal(adds, 1, 'a beat at ' + bpm); assert.ok(from >= 3.5 && from <= 3.75, 'near the last beat at ' + bpm); }
+  const drums = [[...Array(16)].map(() => [{ s: 0, n: 0 }]), [], [], []];
+  assert.equal(pause(of({ bars: drums }, { pauses: 100 }, 100), 4)[1], 0.5, 'half that, where they are dancing');
+  assert.equal(pause(of({ sung: true }, { pauses: 100 }, 100), 4)[1], 2, 'two, in a chant');
+  assert.equal(pause(of({ wait: [2, 0] }, { pauses: 100 }, 100), 4)[1], 2, 'or what the genre says');
+  // the last beat of three-four, and the last group of 2+2+3: the slowing goes on into the pause and does not turn back
+  for (const [BN, BT, last] of [[12, 4, 4], [14, 2, 6]]) { const t = of({ BN, BT, last }, { rubato: 100, pauses: 100 }, 140, BN), end = 4 * BN / 16, k = t.findIndex(p => p.bar === end), way = t.slice(0, k + 1).filter(p => p.bar >= end - last / 16); assert.equal(way[0].bar, end - last / 16); assert.ok(way.every((p, i) => !i || p.bpm < way[i - 1].bpm)); }
+}
+{ // a floating tune: late, but a grace stays before its note, a strong beat stays, and a repeated key is let go first
+  const c = (LEAD, o) => ({ seed: 3, secs: [{ role: 'VERSE', nth: 0, start: 0, bars: 1 }], total: 1, key: 0, scale: [0, 2, 4, 5, 7, 9, 11], H: [], range: () => [40, 90], BN: 16, BT: 4, bars: [[[]], [[]], [[]], [LEAD]], ...o });
+  const float = (l, o) => D.play(c(l, o), { floats: 100 }).bars?.[3][0] ?? D.play(c(l, o), { floats: 100 })[3][0];
+  const grace = float([{ s: 3, n: 62, l: 1, v: 80, o: 0 }, { s: 3, n: 60, l: 3, v: 90, o: 32 }]);
+  assert.deepEqual(grace.map(x => x.n), [62, 60]); assert.equal(grace[1].o - grace[0].o, 32); assert.ok(grace[1].o > 32 && grace[1].o <= 48);
+  const again = float([{ s: 5, n: 60, l: 3, v: 90, o: 0 }, { s: 8, n: 60, l: 4, v: 90, o: 0 }]); assert.equal(again[1].o, 0); assert.equal(again[0].l, 2);
+  const three = float([0, 4, 8].map(s => ({ s, n: 60 + s, l: 2, v: 90, o: 0 })), { BN: 12 }); assert.equal(three[0].o, 0); assert.ok(three[1].o > 0 && three[2].o > 0, 'in three, only the first beat is held to');
 }
 ok('the same seed is the same song; notes stay in range and in the bar, and the tempo in order');
 

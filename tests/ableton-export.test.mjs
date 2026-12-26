@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { gunzipSync } from 'node:zlib';
+import vm from 'node:vm';
 
 const require = createRequire(import.meta.url);
 const S88AlsDonor = require('../ui/os/export/donor.js');
@@ -24,6 +25,9 @@ Object.assign(globalThis, {
   S88AlsDonor, S88AlsDrumRack, S88AlsFxRack, S88AlsFxRack2, S88AlsMasterRack,
   S88LiveDevices, S88Als, S88SubTypes, S88ToAls, S88MoveDonor, S88Move,
 });
+
+// (the tempo's curve is the model's)
+const box = { window: {}, console }; box.window = box; vm.createContext(box); vm.runInContext(readFileSync(new URL('../ui/model.js', import.meta.url), 'utf8'), box); globalThis.S88 = box.S88;
 
 const { runStellateGates } = await import('../tools/ableton/als-gate.js');
 
@@ -69,7 +73,7 @@ for (const file of songs) {
     key: 0,
     scale: 'MINOR',
     meter: { num: 4, den: 4 },
-    tempo: [{ bar: 0, bpm: 120, to: 'HOLD' }, { bar: 2, bpm: 132, to: 'HOLD' }],
+    tempo: [{ bar: 0, bpm: 120, to: 'HOLD' }, { bar: 1.75, bpm: 120, to: 'LINE' }, { bar: 2, bpm: 24, to: 'LINE' }, { bar: 2, bpm: 132, to: 'HOLD' }],
     mix: { consoleDrive: 30, tape: 25, glue: 50, comp: 1, limiter: 1, ceiling: -1, width: 125 },
     fx: [{ type: 'PING-PONG', ret: 60 }, { type: 'CHORUS', ret: 50 }, { type: 'HALL', ret: 70 }],
     tracks: [
@@ -90,6 +94,7 @@ for (const file of songs) {
   const expectedNotes = res.score.boxes.reduce((sum, b) => sum + b.lanes.reduce((s, l) => s + l.notes.length, 0), 0);
   const g = await runStellateGates(res.bytes, { expectedTracks: res.tracks, expectedNotes });
   assert(g.ok, 'synthetic Free-Form .als gates failed: ' + JSON.stringify(g.results.filter(r => !r.ok)));
+  const beat = (res.score.tempoSegs || []).filter(x => x.at >= 7 && x.at <= 8); assert(beat.length === 5 && beat[3].bpm < 40 && beat[4].bpm === 132 && /Time="7.75" Value="3\d/.test(res.xml), 'a pause falls through its last beat, and the old speed is back at once: ' + JSON.stringify(beat));
   assert(res.xml.includes('Free Form'), 'trailing Free-Form section included');
   assert(res.sound.master.length >= 2, 'master devices spliced: ' + JSON.stringify(res.sound.master));
   assert(res.xml.includes('PhaserNew') && res.xml.includes('Amp'), 'inserts spliced PhaserNew + Amp');

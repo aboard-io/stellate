@@ -11,7 +11,7 @@ let genre = {
     settle: true, lean: true,
   },
   form: {
-    even: true,
+    into: "steps", even: true,
     sections: [{role: "verse", name: "Rest eternal", bars: 8, with: ["bass", "drone", "voice", "chords"]}, {role: "verse", name: "The choir asks", bars: 8, with: ["bass", "voice", "lead", "counter", "chords"]}, {role: "chorus", name: "Day of wrath", bars: 16, tempo: 220, with: ["bass", "chords", "lead", "counter", "percussion", "rhythm"]}, {role: "bridge", name: "The trumpet", bars: 8, tempo: 84, with: ["texture", "bass", "drone"]}, {role: "verse", name: "Tears", bars: 8, tempo: 80, with: ["bass", "chords", "lead", "counter", "drone"]}, {role: "verse", name: "Light eternal", bars: 8, tempo: [92, 70]}],
     key_change: -1,
   },

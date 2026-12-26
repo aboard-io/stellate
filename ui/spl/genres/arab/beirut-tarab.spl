@@ -10,7 +10,7 @@ let genre = {
     bridge: [6, 7, 4, 5], held: false,
   },
   form: {
-    sections: [{role: "verse", name: "Orchestra", bars: 8, with: ["drums", "bass", "chords", "counter", "texture", "percussion"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8, tempo: [100, 94]}, {role: "bridge", name: "Bridge", bars: 8, with: ["bass", "chords", "lead", "texture", "counter"], tempo: [94, 100]}, {role: "chorus", name: "Refrain", bars: 16, tempo: [100, 96]}, {role: "outro", name: "Farewell", bars: 4, tempo: [96, 78]}],
+    sections: [{role: "verse", name: "Orchestra", bars: 8, with: ["drums", "bass", "chords", "counter", "texture", "percussion"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Bridge", bars: 8, with: ["bass", "chords", "lead", "texture", "counter"], tempo: 94}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Farewell", bars: 4, tempo: [96, 78]}],
     key_change: 0,
   },
   practice: none, turns: none,

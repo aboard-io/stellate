@@ -13,7 +13,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Madera", bars: 4, with: ["percussion"]}, {role: "verse", name: "Drums enter", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "percussion", "lead"]}, {role: "chorus", name: "Comparsa", bars: 16, with: ["drums", "percussion", "lead", "voice", "counter"]}, {role: "verse", name: "Repique calls", bars: 8, with: ["drums", "percussion"], tempo: [106, 112]}, {role: "verse", name: "Song", bars: 8, with: ["drums", "percussion", "lead"], tempo: 112}, {role: "chorus", name: "Comparsa", bars: 16, with: ["drums", "percussion", "lead", "voice", "counter"], tempo: [112, 120]}, {role: "verse", name: "Madera", bars: 4, with: ["percussion"]}],
+    sections: [{role: "verse", name: "Madera", bars: 4, with: ["percussion"]}, {role: "verse", name: "Drums enter", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "percussion", "lead"]}, {role: "chorus", name: "Comparsa", bars: 16, with: ["drums", "percussion", "lead", "voice", "counter"]}, {role: "verse", name: "Repique calls", bars: 8, with: ["drums", "percussion"], tempo: [106, 112]}, {role: "verse", name: "Song", bars: 8, with: ["drums", "percussion", "lead"], tempo: 112}, {role: "chorus", name: "Comparsa", bars: 16, with: ["drums", "percussion", "lead", "voice", "counter"], tempo: [112, 120]}, {role: "verse", name: "Madera", tempo: 120, bars: 4, with: ["percussion"]}],
   },
   turns: [2, 2],
   timeline: {follow: 60},

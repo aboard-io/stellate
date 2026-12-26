@@ -92,25 +92,45 @@ function called(c) {
 }
 /** a player's bars with those of the sections it is not in left empty. name: drums, bass, chords, lead or a seat */
 const seated = (bars, secs, name) => secs.some(s => s.with) ? bars.map((b, i) => { const s = secAt(secs, i); return s.with && !s.with.includes(name) ? [] : b; }) : bars;
+/** does a band lead into a new speed, over the bar before it, or step to it? A difference nobody would notice is a step. So is
+ * one with a plain ratio (twice, half, half as fast again: the old beat counts the new one) and one so large that it is another
+ * piece. What lies between sounds like a mistake with nothing to prepare it. ratio: the new speed by the old */
+const leadsIn = ratio => { const r = Math.max(ratio, 1 / ratio); return r > 1.08 && r < 1.62 && Math.abs(r / 1.5 - 1) > 0.04; };
 /** the sections' own speeds as [bar, factor] points, or null. One speed is kept to the section's end, two are a straight way
- * from the first to the second, and the next section sets off at its own: two points at one bar */
-const pace = secs => !secs.some(s => s.tempo) ? null : secs.flatMap(s => { const [a, z] = [].concat(s.tempo || 100).map(x => x / 100); return [[s.start, a], [s.start + s.bars, z ?? a]]; });
+ * from the first to the second. The next section steps to its own (two points at one bar), or is led into over the last bar
+ * before it, or as many bars as its `into` counts (never more than half the section): as its `into` says, or by the size of the change */
+function pace(secs) {
+  if (!secs.some(s => s.tempo)) return null;
+  const ends = secs.map(s => { const [a, z] = [].concat(s.tempo || 100).map(x => x / 100); return [a, z ?? a]; });
+  return secs.flatMap((s, i) => {
+    const [a, z] = ends[i], end = s.start + s.bars, next = secs[i + 1], to = next && ends[i + 1][0];
+    const leads = next && to !== z && (next.into ? next.into !== 'steps' : leadsIn(to / z));
+    if (!leads) return [[s.start, a], [end, z]];
+    const by = Math.min(+next.into || 1, s.bars / 2);
+    return [[s.start, a], [end - by, z + (a - z) * by / s.bars], [end, to]];
+  });
+}
 
-/** the strings of what is fingerpicked, low to high as its player holds it, by the name of its sound: as the engine has them
- * (GuitarTables.h). A guitar's, where it is not here. None: a string to a key, as a harp has */
-const COURSES = { banjo: [40, 45, 50, 55, 59, 64], ukulele: [67, 60, 64, 69], mandolin: [55, 62, 69, 76], oud: [36, 41, 45, 50, 55, 60], sitar: [36, 43, 48, 55, 60],
-  bouzouki: [48, 53, 57, 62], tres: [55, 60, 64], cavaquinho: [62, 67, 71, 74], charango: [67, 72, 76, 69, 76], saz: [57, 50, 55], pipa: [45, 50, 52, 57], dobro: [43, 47, 50, 55, 59, 62] };
-const GUITAR = [40, 45, 50, 55, 59, 64], EVERY = /\b(harp|koto|guzheng|qanun|dulcimer|theorbo)\b/i;
-const strung = sound => EVERY.test(sound) ? null : COURSES[Object.keys(COURSES).find(k => String(sound).toLowerCase().includes(k))] || GUITAR;
+/** the strings of what is fingerpicked, low to high as its player holds it, then its frets, by the name of its sound: the
+ * engine's own (GuitarTables.h, and tests/ensemble.test.mjs holds them together). A steel guitar's, where it is not here.
+ * None: a string to a key, as a harp has */
+const COURSES = { steel: [[40, 45, 50, 55, 59, 64], 20], nylon: [[40, 45, 50, 55, 59, 64], 19], ukulele: [[67, 60, 64, 69], 19], sitar: [[36, 43, 48, 55, 60], 20],
+  bouzouki: [[48, 53, 57, 62], 26], cavaquinho: [[62, 67, 71, 74], 17], charango: [[67, 72, 76, 69, 76], 18] };
+const EVERY = /\b(harp|koto|guzheng|qanun|dulcimer|theorbo)\b/i;
+const strung = sound => EVERY.test(sound) ? null : COURSES[Object.keys(COURSES).find(k => String(sound).toLowerCase().includes(k))] || COURSES.steel;
 /** the string a key is played on and how far up it, by the fret the hand is at: the engine's own choice (Guitar.cpp placeOf) */
-function stopped(strings, n, hand = 0) {
-  if (!strings) return { string: n, fret: 0 };
+function stopped(neck, n, hand = 0) {
+  if (!neck) return { string: n, fret: 0 };
+  const [strings, frets] = neck;
   const far = i => Math.abs(n - strings[i] - hand);
-  let best = -1; strings.forEach((o, i) => { if (n >= o && (best < 0 || far(i) <= far(best))) best = i; });
+  let best = -1; strings.forEach((o, i) => { if (n >= o && n - o <= frets && (best < 0 || far(i) <= far(best))) best = i; });
+  if (best < 0 && n > strings[0]) best = strings.length - 1;   // (past the top fret: further up the last string)
   return best < 0 ? { string: 0, fret: n - strings[0] } : { string: best, fret: n - strings[best] };
 }
 /** notes held for as long as the string would sound: until it is played again, or the fingers leave it for another chord. An
- * open string has no finger on it, and rings on into a chord that has its note. No note is made shorter.
+ * open string has no finger on it, and rings on into a chord that has its note. No note is made shorter but for this. The finger lands on a
+ * string a sixteenth before it is played again: two notes that met exactly there would cross as soon as a player is a hair late,
+ * and the end of the first would let go of the second, or the second would be a slur and not a pluck.
  * c: {hands: the bars of each hand on the one instrument, sound, N, chord(bar, step): the notes of the chord there, 0..11}
  * The last hand is the fingers'. It sits at the fret, up to the seventh, where the fewest of its notes in a row share a string
  * (a chord played high and all on the top string cannot ring), and that fret is the answer; a thumb stays at the nut */
@@ -120,13 +140,14 @@ function ringing(c) {
   const plays = Array.from({ length: total }, (_, b) => c.hands.some(h => h[b]?.length)), half = c.N / 2;
   for (const { x, t, string, fret } of all) {
     let end = Math.min(total * c.N, t + 2 * c.N);                       // (by two bars there is little left of it)
-    for (const u of on.get(string)) if (u > t && u < end) end = u;
+    const again = Math.min(...on.get(string).filter(u => u > t));
+    if (again <= end) end = Math.max(t + 1, again - 1);
     const here = c.chord(Math.floor(t / c.N), t % c.N), same = here.join();
     for (let u = (Math.floor(t / half) + 1) * half; u < end; u += half) {
       const b = Math.floor(u / c.N), next = c.chord(b, u % c.N);
       if (!plays[b] || (next.join() !== same && (fret || !next.includes(mod(x.n, 12))))) end = u;   // (a bar's rest is a hand laid on the strings)
     }
-    x.l = Math.max(x.l, end - t);
+    x.l = Math.max(x.l, end - t); if (t + x.l >= again) x.l = Math.max(1, again - t - 1);
   }
   return hand;
 }
@@ -190,7 +211,7 @@ function handed(tune, secs, name, range) {
   return out;
 }
 
-const API = { looped, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, pace, ringing, stopped, strung };
+const API = { COURSES, secAt, looped, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, pace, leadsIn, ringing, stopped, strung };
 root.S88Ensemble = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

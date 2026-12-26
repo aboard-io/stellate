@@ -709,6 +709,7 @@ private:
     void sequence(double p1);
     void relocate(double pos16);
     double stepPos(int t, long k) const;
+    double swung(double at) const; // a place in sixteenths, with the song's swing
     bool patternFor(int t, long k, int& pat, int& local) const;
     void schedule(double pos, uint8_t type, int t, int note, int vel, int flags = 0);
     void renderSpan(int i0, int i1);

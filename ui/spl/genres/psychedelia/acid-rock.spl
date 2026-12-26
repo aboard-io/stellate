@@ -1,7 +1,7 @@
 # ACID ROCK
 let genre = {
   name: "ACID ROCK", from: "PSYCH ROCK", year: 1967, place: "London", tempo: [96, 120],
-  feel: {swing: 55},
+  feel: {on: 16, swing: 55},
   tune_scale: "penta minor",
   harmony: {
     follow: "semitone", verse: [[1, 1, 1, 1, 1, 1, 4, 1], [1, 1, 7, 7, 4, 4, 1, 1]],

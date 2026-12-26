@@ -52,7 +52,9 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
     meter: { num: 3, den: 4 },
     tempo: [
       { bar: 0, bpm: 118, to: 'HOLD' },
-      { bar: 4, bpm: 128, to: 'LINEAR' },
+      { bar: 3.75, bpm: 118, to: 'LINE' },
+      { bar: 4, bpm: 24, to: 'LINE' },
+      { bar: 4, bpm: 128, to: 'LINE' },
     ],
     master: 90,
     fx: [
@@ -96,9 +98,8 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
   assert.equal(imp.song.name, 'ROUNDTRIP DEMO');
   assert.equal(imp.song.bpm, 118);
   assert.deepEqual(imp.song.meter, { num: 3, den: 4 });
-  assert.equal(imp.song.tempo.length, 2);
-  assert.equal(imp.song.tempo[1].bpm, 128);
-  assert.equal(imp.song.tempo[1].to, 'LINEAR');
+  // a pause goes out as it is and comes back as it was, in three-four too: its fall is a slope, its end a step at one place
+  assert.deepEqual(imp.song.tempo, song.tempo);
 
   assert.equal(imp.song.tracks.length, 3);
   assert.equal(imp.song.tracks[0].name, 'DRUMS');

@@ -321,17 +321,26 @@ void Engine::relocate(double pos) {
     barNext = std::ceil(pos / 4 - 1e-9);
 }
 
+// the song's swing: a pair (two eighths, or two sixteenths) shared out long and short, the first taking `swing` in a hundred of
+// it, so 50 is even and 66 the long and short of a triplet. What lies inside each half is drawn out or pressed with it: a
+// sixteenth before a swung eighth is still halfway to it
+double Engine::swung(double at) const {
+    const Song& S = cur->song;
+    if (S.swing == 50) return at;
+    const double half = S.swingDiv == 8 ? 2 : 1, lng = 2 * half * S.swing / 100;
+    const double pair = std::floor(at / (2 * half) + 1e-9) * 2 * half, u = at - pair;
+    return pair + (u < half ? u * lng / half : lng + (u - half) * (2 * half - lng) / half);
+}
+
 double Engine::stepPos(int t, long k) const { // swing, groove and offsets, in sixteenths
     const Song& S = cur->song;
     const Track& tr = S.tracks[size_t(t)];
     const double D = DIV_STEPS[tr.div], local16 = double(k) * D;
     double at = trk[size_t(t)].origin + local16;
-    const double sw = (S.swing - 50) / 50; // 50% = straight
     const double r = std::round(local16);
     if (std::fabs(local16 - r) < 1e-6) {
         const long ri = long(r);
-        if (S.swingDiv == 16 && rtmod(ri, 2) == 1) at += sw * 0.5;
-        if (S.swingDiv == 8 && rtmod(ri, 4) == 2) at += sw;
+        at += swung(r) - r;
         if (rtmod(ri, 2) == 1) at += tr.shuffle / 100 * 0.5; // (the track's own)
     }
     at += tr.groove / 100 * 0.5; // the track played early (negative) or late
@@ -521,7 +530,12 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
       if (singing) for (const auto& o : ip.ops) if (isSingingOp(o)) { ownBreath = o.inhale > 0; inhale = ownBreath ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); break; } } // (0: the style's own breath)
     {
         const long ks = k0 + std::clamp(long(std::lround(x.t)), 0L, long(K)) ;
-        double at = stepPos(t, ks) + (double(x.t) - double(ks - k0)) * D;
+        const double off = double(x.t) - double(ks - k0), written = double(k0) * D + double(x.t) * D;
+        double at = stepPos(t, ks) + off * D;
+        // (a beat written in three, on a third of it, has its long and short already: swung eighths leave it where it is)
+        if (S.swingDiv == 8 && std::fabs(std::fabs(off * D) - 0.33) < 0.006) at += written - swung(double(ks) * D) - off * D;
+        // (its end swings as the next note's start does, so what was written to last until then does)
+        const double lasts = S.swing == 50 ? double(x.len) * D : swung(written + double(x.len) * D) - swung(written);
         int vel = x.v;
         humanizeNote(S, t, k0, lay < 0 ? i : i + 4096 * (lay + 1), D, tr.human, at, vel); // (a layer's own dice)
         // the syllable it sings: its own, or (a choir part singing another track's words) the one sounding there when it
@@ -556,7 +570,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
             }
             if (from < 0) { // kept for the parts that sing these words (a layer's singer's too)
                 auto& h = rt.sungAt[rt.nSung++ & 63];
-                h.pos = at; h.end = at + std::max(0.05, double(x.len) * D); h.u = int16_t(u); h.rank = int8_t(std::min(rank, 127));
+                h.pos = at; h.end = at + std::max(0.05, lasts); h.u = int16_t(u); h.rank = int8_t(std::min(rank, 127));
                 if (rt.nSung > (1 << 20)) rt.nSung = 64 + (rt.nSung & 63);
             }
         }
@@ -565,7 +579,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
             // (the style's own breath only where there is time for it: not before the transport's start)
             const double br = inhale > 0 ? before16(at - early, (180 + inhale * 2.2) / 1000) : 0;
             if (at - rt.sungEnd > D * 0.9 && (ownBreath || at - early - br >= pos16 - 1e-9)) { fl |= NOTE_PHRASE; early += br; } // (Choir::start's length)
-            rt.sungEnd = std::max(rt.sungEnd, at + double(x.len) * D);
+            rt.sungEnd = std::max(rt.sungEnd, at + lasts);
         }
         // a driver's hard restart (section 24): its ticks before the note (never into a slide)
         // (a layer's note restarts the layer's own voices, not the track's: section 30)
@@ -576,9 +590,9 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         }
         const int before = numPending;
         schedule(at - early, ev::ON, t, x.n, vel, fl); // (a render shows the note on its step)
-        if (numPending > before) { Pending& e = pend[numPending - 1]; e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = singing ? float(double(x.len) * D) : 0.f; }
+        if (numPending > before) { Pending& e = pend[numPending - 1]; e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = singing ? float(lasts) : 0.f; }
         if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
-        if (!drum && x.len > 0) { const int b2 = numPending; schedule(at + x.len * D - (warpOn ? 0 : 2 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) pend[numPending - 1].layer = int8_t(lay); }
+        if (!drum && x.len > 0) { const int b2 = numPending; schedule(at + lasts - (warpOn ? 0 : 2 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) pend[numPending - 1].layer = int8_t(lay); }
     }
 }
 

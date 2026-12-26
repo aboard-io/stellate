@@ -98,7 +98,7 @@ window.S88Rooms.made.export = async (el, g) => {
   /** the song's video with its sound: every frame drawn at the bar the sound is at, as fast as it can be */
   async function film(mine, r0, tell) {
     tell(0, msg('export-stage-loading-the-video')); await window.S88Rooms.need('os/host/encoder.js'); g.X.videoMods(); for (let i = 0; i < 200 && !ready(); ++i) { if (mine.stop) return null; await wait(100); } if (mine.stop) return null; if (!ready()) throw new Error(msg('export-the-video-did-not-load'));
-    const song = JSON.parse(JSON.stringify(S())), proj = JSON.parse(JSON.stringify(window.S88Video.project())), a = r0.range === 'song' ? 0 : o.from - 1, b = r0.range === 'song' ? all() : o.to, t0 = secs(a), at = Float64Array.from({ length: (b - a) * 4 + 1 }, (_, i) => barSecs(song, a + i / 4) - t0); // (as they are now, like the sound: the song can be changed meanwhile)
+    const song = JSON.parse(JSON.stringify(S())), proj = JSON.parse(JSON.stringify(window.S88Video.project())), a = r0.range === 'song' ? 0 : o.from - 1, b = r0.range === 'song' ? all() : o.to, t0 = secs(a), at = Float64Array.from({ length: Math.round((b - a) * 16) + 1 }, (_, i) => barSecs(song, a + i / 16) - t0); // (as they are now, like the sound: the song can be changed meanwhile)
     let { blob, error, name: wav } = await X.ask({ ...r0, mix: true, stems: false, midi: '', format: '24', rate: 48000 }, { keep: true, progress: p => tell(p * 0.3, msg('export-stage-making-the-sound')) }); if (error) throw new Error(error); if (!blob || mine.stop) return null;
     // Release the raw WAV blob and buffer immediately after decoding so they do not coexist with video encoding.
     let wavBuf = await blob.arrayBuffer(); blob = null;
@@ -113,7 +113,7 @@ window.S88Rooms.made.export = async (el, g) => {
     try {
       for (let i = 0; (missing = !proj.scenes.map(x => VE.sceneReady(x)).every(Boolean)) && i < 200; ++i) { if (mine.stop) return null; tell(0.3, msg('export-stage-loading-the-pictures')); await wait(100); }
       if (mine.stop) return null;
-      for (let k = 0; k < n; ++k) { if (mine.stop) return null; const t = k / FPS; while (q < at.length - 2 && at[q + 1] <= t) q++; const bar = Math.min(b - 0.001, a + (q + clamp((t - at[q]) / (at[q + 1] - at[q] || 1), 0, 1)) / 4); const l = new Float32Array(block), r = new Float32Array(block); l.set(L.subarray(k * block, (k + 1) * block)); r.set(R.subarray(k * block, (k + 1) * block));
+      for (let k = 0; k < n; ++k) { if (mine.stop) return null; const t = k / FPS; while (q < at.length - 2 && at[q + 1] <= t) q++; const bar = Math.min(b - 0.001, a + (q + clamp((t - at[q]) / (at[q + 1] - at[q] || 1), 0, 1)) / 16); const l = new Float32Array(block), r = new Float32Array(block); l.set(L.subarray(k * block, (k + 1) * block)); r.set(R.subarray(k * block, (k + 1) * block));
         await draw(k, bar, l, r); if (mine.stop) return null; enc.frame(new Uint8Array(c.getImageData(0, 0, W, H).data.buffer), k); enc.audio(l, r); await enc.ready(); if (k % 10 === 0) tell(0.3 + 0.7 * k / n, msg('export-stage-drawing-the-video')); }
       // Release decoded stereo PCM before container finalization.
       au = L = R = null;

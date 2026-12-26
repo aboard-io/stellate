@@ -299,7 +299,6 @@ function toAlsScore(song, opts = {}) {
   let beatCursor = 0;
   const boxes = [];
   const laneSeen = new Map();
-  let tempoChanged = false;
 
   for (const w of windows) {
     const bars = Math.max(1, w.bBar - w.aBar);
@@ -312,7 +311,6 @@ function toAlsScore(song, opts = {}) {
       if (dt > 1e-6) secBpm = clamp(15 / dt, 20, 300);
     }
     const k = Math.abs(secBpm - baseBpm) > 0.05 ? (baseBpm / secBpm) : 1;
-    if (k !== 1) tempoChanged = true;
 
     const lanes = [];
     const boxAuto = [];
@@ -484,7 +482,7 @@ function toAlsScore(song, opts = {}) {
     let lastBpm = -1;
     let beatAt = 0;
     const totalSteps = (toBar - fromBar) * 16;
-    for (let s = 0; s < totalSteps; s += 4) {
+    for (let s = 0; s < totalSteps; ++s) {   // (each sixteenth: a pause is over in a beat)
       const absS = fromBar * 16 + s;
       const dt = tempoMap.at(absS + 1) - tempoMap.at(absS);
       const bpm = dt > 1e-6 ? Math.round(clamp(15 / dt, 20, 300) * 100) / 100 : baseBpm;
@@ -492,7 +490,7 @@ function toAlsScore(song, opts = {}) {
         tempoSegs.push({ at: beatAt, bpm });
         lastBpm = bpm;
       }
-      beatAt += 1;
+      beatAt += 0.25;
     }
   }
 
@@ -503,7 +501,6 @@ function toAlsScore(song, opts = {}) {
     master: masterFromMix(song.mix),
     left,
     tempoSegs: tempoSegs.length > 1 ? tempoSegs : null,
-    tempoChanged,
   };
   return score;
 }
@@ -523,7 +520,8 @@ async function exportAls(song, opts = {}) {
     fxRack2: donors.fxRack2,
   });
   let xml = res.xml;
-  if (score.tempoSegs && score.tempoSegs.length > 1 && !score.tempoChanged) {
+  // (the scenes keep a speed each. The arrangement has the whole curve, whether or not its sections differ)
+  if (score.tempoSegs) {
     xml = Als.spliceTempoMap(xml, score.tempoSegs);
   }
   const bytes = await gzipBytes(new TextEncoder().encode(xml));

@@ -29,7 +29,7 @@ const bar = (c, m, b) => c.bars[m][b] || (c.bars[m][b] = []);
 /** every note of a player: {x, b, i} */
 const notes = (c, m) => c.bars[m].flatMap((l, b) => (l || []).map((x, i) => ({ x, b, i })));
 const spot = c => e => place(c, e.b) + ' ' + e.x.s;
-const heard = (c, m, b) => (c.bars[m][b] || []).length > 0;
+const heard = (c, m, b) => (c.bars?.[m]?.[b] || []).length > 0;
 const barsOf = (c, m) => c.bars[m].map((_, b) => b).filter(b => heard(c, m, b));
 /** stretches of up to four bars, inside a section: {from, n, i} */
 const phrases = c => c.secs.flatMap(s => { const out = []; for (let k = 0; k < s.bars; k += 4) out.push({ from: s.start + k, n: Math.min(4, s.bars - k), s, i: k / 4 }); return out; });
@@ -120,13 +120,45 @@ D('chops', 'DRUMS', 'Beats of the break cut out and put elsewhere', { play(c, v)
 D('lilt', 'TIME', 'A lean in each beat: a waltz\'s second beat early, the second of a pair late', { play(c, v) { const by = Math.round(48 * v / 100), move = c.BN === 12 && c.BT === 4 ? s => s >= 4 && s < 8 ? -by : 0 : c.BT === 3 ? s => s % 3 === 1 ? by : 0 : c.six ? s => s % 6 >= 2 && s % 6 < 4 ? by : 0 : s => s % 4 === 2 ? Math.round(by * 0.7) : s % 2 ? Math.round(by * 0.4) : 0; for (let m = 0; m < 4; ++m) for (const { x } of notes(c, m)) { const d = move(x.s); if (d) x.o = clamp((x.o || 0) + d, -48, 48); } } });
 D('pocket', 'TIME', 'The snare, the chords and the tune ahead of the beat, or behind it', { mid: true, play(c, v) { const by = Math.round((v - 50) / 50 * 42); for (let m = 0; m < 4; ++m) for (const { x, b } of notes(c, m)) if (m !== BASS && (m || x.n === SNARE || x.n === CLAP) && (by > 0 || b || x.s)) x.o = clamp((x.o || 0) + (m === LEAD ? by : Math.round(by * 0.7)), -48, 48); } });
 D('floats', 'TIME', 'A tune that comes late, and lands with the others on the strong beats', { play(c, v) {
-  const by = 48 * v / 100, strong = Math.max(c.BT, Math.round(c.BN / 2 / c.BT) * c.BT);
-  for (const { x, b } of notes(c, LEAD)) if (x.s % strong) x.o = clamp((x.o || 0) + Math.round(by * (0.5 + hash(c.seed + ' f ' + place(c, b) + ' ' + x.s) % 50 / 100)), -48, 48);
+  // (a bar of three, five or seven has one strong beat, its first; the others have their middle too)
+  const by = 48 * v / 100, strong = c.BN % (2 * c.BT) ? c.BN : c.BN / 2, line = c.bars[LEAD].flatMap((l, b) => sorted(l || []).map(x => ({ x, b, t: b * c.BN + x.s })));
+  line.forEach((e, i) => {
+    const { x, b, t } = e; if (!(x.s % strong)) return;
+    // a grace and its note share a step, and move together: by as much as the later of them has room for
+    const together = line.filter((q, k) => Math.abs(k - i) < 4 && q.t === t).map(q => q.was ?? q.x.o ?? 0), room = 48 - Math.max(...together);
+    e.was = x.o || 0;
+    x.o = e.was + clamp(Math.round(by * (0.5 + hash(c.seed + ' f ' + place(c, b) + ' ' + x.s) % 50 / 100)), 0, Math.max(0, room));
+  });
+  // (a note held up to the same key again must be let go before it: its end would let go of the new one)
+  line.forEach(({ x, t }, i) => { const next = line.slice(i + 1).find(q => q.x.n === x.n && q.t > t); if (next && t + x.l >= next.t && (x.o || 0) > (next.x.o || 0)) { if (x.l > 1) x.l = Math.max(1, next.t - t - 1); else x.o = next.x.o || 0; } });
 } });
-D('rubato', 'TIME', 'Phrases that press on and then give the time back', { time(c, v, put) { for (const p of phrases(c)) { const a = v / 100 * (0.8 + hash(c.seed + ' t ' + phraseKey(p)) % 5 / 10); put(p.from, 1 - 0.05 * a); put(p.from + p.n * 0.45, 1 + 0.09 * a); put(p.from + p.n - 0.25, 1 - 0.24 * a); } } });
-// A pause is a beat drawn out until it lasts two: the players slow together over it, hold what they have, and go on in time.
-// A straight fall to a fifth of the speed adds one whole beat, so a foot that kept tapping would land on the next bar with them.
-D('pauses', 'TIME', 'Phrases that stop and wait on their last beat', { time(c, v, put) { const all = phrases(c); for (const p of some(c, v, all, phraseKey)) { const end = p.from + p.n; put(end - c.BT / c.BN, 1); put(end, 0.2); if (end < c.total) put(end, 1); } } });
+D('rubato', 'TIME', 'Phrases that press on and then give the time back', { time(c, v, put) { for (const p of phrases(c)) { const a = v / 100 * (0.8 + hash(c.seed + ' t ' + phraseKey(p)) % 5 / 10); put(p.from, 1 - 0.05 * a); put(p.from + p.n * 0.45, 1 + 0.09 * a); put(p.from + p.n - lastBeat(c), 1 - 0.24 * a); } } });
+/** the last beat of a bar, in bars: in a bar of twos and threes, its last group */
+const lastBeat = c => (c.last || c.BT) / c.BN;
+/** the shape of a pause that adds so many steps to the time: a straight fall over `fall` steps to `to` of the speed, held there
+ * for `hold`. All of it falls, where that is enough. A machine goes no slower than 20 beats a minute, so a slow song has less
+ * far to fall and holds its last steps, or starts a little sooner. least: how slow it may go, most: how many steps it may take */
+function drawnOut(adds, span, least, most) {
+  const extra = (fall, hold, to) => fall * (Math.log(1 / to) / (1 - to) - 1) + hold * (1 / to - 1);
+  for (let all = span; ; ++all) for (let fall = all; fall >= all / 2; --fall) {
+    const last = all + 1 > most && fall - 1 < all / 2;
+    if (extra(fall, all - fall, Math.min(least, 0.95)) < adds && !last) continue;
+    let lo = Math.min(least, 0.95), hi = 0.999; for (let i = 0; i < 30; ++i) { const mid = (lo + hi) / 2; if (extra(fall, all - fall, mid) >= adds) lo = mid; else hi = mid; }
+    return { fall, hold: all - fall, to: Math.round(lo * 1000) / 1000 };
+  }
+}
+// A pause: the players slow together over the last beat, hold what they have, and go on in time. A straight fall to a fifth of the
+// speed doubles the time it takes, so a pause of two beats is a fall over two. Where the drums play a pause is half as long: they
+// have a dance to keep, and a wait of a whole beat there is a stumble. A chant, and music with no beat, breathes for two.
+const waits = c => { const [alone, drums] = [].concat(c.wait ?? (c.sung || c.free ? 2 : 1)); return b => heard(c, DRUMS, b) ? drums ?? alone / 2 : alone; };
+D('pauses', 'TIME', 'Phrases that stop and wait on their last beat', { time(c, v, put, speed, steps) {
+  const wait = waits(c);
+  for (const p of some(c, v, phrases(c), phraseKey)) {
+    const end = p.from + p.n, by = wait(Math.ceil(end) - 1) * lastBeat(c) * steps; if (!by) continue;
+    const { fall, hold, to } = drawnOut(by, Math.max(2, Math.round(by)), Math.max(0.2, 20 / speed(end)), p.n * steps / 2);
+    put(end - (fall + hold) / steps, 1); if (hold) put(end - hold / steps, to); put(end, to); if (end < c.total) put(end, 1);
+  }
+} });
 D('hurries', 'TIME', 'How much faster it ends than it starts', { time(c, v, put) { put(0, 1 - 0.12 * v / 100); put(c.total, 1 + 0.5 * v / 100); } });
 D('slows', 'TIME', 'The last bars drawn out', { time(c, v, put) { const n = Math.min(4, c.total / 2); put(0, 1); put(c.total - n, 1); put(c.total, 1 - 0.5 * v / 100); } });
 
@@ -180,10 +212,7 @@ function unmeasured(c) {
  * from a pause. Both are kept. With one of them lost, the way in would be a slope from the point before, many bars long */
 function time(c, dials, bpm, steps) {
   const l = turned(dials, 'time'), pace = (root.S88Ensemble || require('./generators/ensemble.js')).pace(c.secs); if (!l.length && !pace && !c.free) return null;   // (pace: what the sections say of their own speed)
-  const curves = l.map(([n, v]) => { c.dial = n; const p = []; DIALS[n].time(c, v, (at, x) => p.push([Math.max(0, at), x])); p.sort((a, b) => a[0] - b[0]); if (!p.length || p[0][0] > 0) p.unshift([0, 1]); return p; });
-  if (pace) curves.push(pace);
-  if (c.free) curves.push(unmeasured(c));
-  const on = curves.map(p => p.map(([at, x]) => [Math.round(at * steps), x]));
+  const placed = p => p.map(([at, x]) => [Math.round(at * steps), x]), on = [pace, c.free && unmeasured(c)].filter(Boolean).map(placed);
   /** a curve's height at a step, coming to it or (after) leaving it */
   const read = (p, s, after) => {
     const i = p.findIndex(q => after ? q[0] > s : q[0] >= s);
@@ -191,6 +220,12 @@ function time(c, dials, bpm, steps) {
     const [a, x] = p[i - 1], [b, y] = p[i];
     return x + (y - x) * (s - a) / (b - a);
   };
+  // (the pauses come last: how far they may fall depends on how slow everything else has made it there)
+  for (const [n, v] of l.sort((a, b) => (a[0] === 'pauses') - (b[0] === 'pauses'))) {
+    c.dial = n; const p = [], speed = at => bpm * on.reduce((x, q) => x * read(q, Math.round(at * steps), false), 1);
+    DIALS[n].time(c, v, (at, x) => p.push([Math.max(0, at), x]), speed, steps);
+    p.sort((a, b) => a[0] - b[0]); if (!p.length || p[0][0] > 0) p.unshift([0, 1]); on.push(placed(p));
+  }
   const ats = [...new Set(on.flat().map(p => p[0]))].filter(s => s <= c.total * steps).sort((a, b) => a - b), out = [];
   for (const s of ats) {
     const [into, away] = [false, true].map(after => Math.round(clamp(bpm * on.reduce((x, p) => x * read(p, s, after), 1), 20, 300) * 10) / 10);

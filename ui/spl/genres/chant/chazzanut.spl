@@ -6,7 +6,7 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
     settle: true, lean: true,
   },
-  form: {plan: "arc", even: true},
+  form: {wait: 2, plan: "arc", even: true},
   practice: "flexible",
   dials: {
     trills: 4, graces: 8, melisma: 14, slides: 25, rubato: 35, pauses: 30, swells: 25,

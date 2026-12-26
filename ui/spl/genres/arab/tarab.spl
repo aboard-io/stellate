@@ -3,14 +3,14 @@
 # and minor.
 let genre = {
   name: "TARAB", group: "ARAB MAQAM", year: 1934, place: "Cairo", tempo: [66, 84],
-  feel: {swing: 52},
+  feel: {swing: 51},
   key: ["C", "D"],
   theory: {rhythm: "rhythm/arab/maqsum", scale: "scale/arab/rast"},
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   form: {
-    even: true,
+    into: "steps", even: true,
     sections: [{role: "verse", name: "Muqaddima", bars: 8, with: ["drums", "bass", "chords", "counter", "texture"]}, {role: "verse", name: "Layali", bars: 8, with: ["lead", "chords", "drone"], tempo: [66, 70]}, {role: "verse", name: "Madhhab", bars: 16}, {role: "bridge", name: "Ghusn", bars: 16, tempo: 96}, {role: "verse", name: "Madhhab", bars: 8}, {role: "chorus", name: "Ghusn", bars: 16, tempo: [98, 106]}, {role: "verse", name: "Madhhab", bars: 8}],
     key_change: -1,
   },

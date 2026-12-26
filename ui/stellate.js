@@ -878,7 +878,7 @@ function sectionsOf(gx, seed, maxBars) {
   // genre's own form (GENRE DESIGN's SONG: each kept by its chance, repeated), else its plan's
   const cand = /** @type {{ s: BandSection, on: boolean }[]} */ ([]); let inn = true;
   if (RS) for (const q of RS) cand.push({ s: Object.assign(mk(String(q.role || '').toUpperCase(), q.bars | 0, q.use), { parts: q.parts, roots: q.roots }), on: true });
-  else if (gx.secs) gx.secs.forEach((q, gi) => { const on = coin(r, q.keep == null ? 100 : q.keep); for (let k = 0; k < clamp(q.reps | 0 || 1, 1, 8); ++k) { const s = withParts(mk(q.role, q.bars | 0, q.use), q, gi); if (q.name) s.label = q.name.toUpperCase(); if (q.with) s.with = q.with; if (q.tempo) s.tempo = q.tempo; if (q.own) { s.own = q.own; s.home = g.meter; s.gx = ownMusic(s.gx, q.own, gi); } cand.push({ s, on }); } });
+  else if (gx.secs) gx.secs.forEach((q, gi) => { const on = coin(r, q.keep == null ? 100 : q.keep); for (let k = 0; k < clamp(q.reps | 0 || 1, 1, 8); ++k) { const s = withParts(mk(q.role, q.bars | 0, q.use), q, gi); if (q.name) s.label = q.name.toUpperCase(); if (q.with) s.with = q.with; if (q.tempo) s.tempo = q.tempo; if (q.into || g.into) s.into = q.into || g.into; if (q.own) { s.own = q.own; s.home = g.meter; s.gx = ownMusic(s.gx, q.own, gi); } cand.push({ s, on }); } });
   const own = cand.some(c => c.on);
   if (!own) { cand.length = 0; for (const [role, len, c] of FORMS[gx.form || gx.plan] || FORMS.SONG) {
     if (c >= 0) inn = !c || coin(r, c);
@@ -1864,9 +1864,10 @@ function trackFor(song, want, m) {
 // stretch the section repeats (a bar, two, four ... up to 64 steps), the same pattern for the same music. Returns the
 // pattern index per section (-1: the member rests there).
 // opt (section 28): sub, a section's bars as one bar and a SUB of its second halves where that is the same music; whole, the
-// sections written whole (a pattern the section long, its own: they carry lanes)
+// sections written whole (a pattern the section long, its own: they carry lanes); rings, a note may last past the end of its pattern,
+// as a string rings into what follows
 /** @param {BandSong} song @param {BandSongCtx} K @param {BandUnits} form @param {number} t @param {BandNote[][]} bars
- *  @param {((si: number) => boolean) | null} [which] @param {string | null} [namePre] @param {{ sub?: boolean, whole?: Set<number>, drum?: boolean, part?: keyof BandPatternNames, cycle?: BandCycle }} [opt]
+ *  @param {((si: number) => boolean) | null} [which] @param {string | null} [namePre] @param {{ sub?: boolean, rings?: boolean, whole?: Set<number>, drum?: boolean, part?: keyof BandPatternNames, cycle?: BandCycle }} [opt]
  *  @returns {number[]} */
 function writeMember(song, K, form, t, bars, which, namePre, opt = {}) {
   const tr = song.tracks[t], BN = K.BN, out = form.secs.map(() => -1);
@@ -1891,14 +1892,14 @@ function writeMember(song, K, form, t, bars, which, namePre, opt = {}) {
     for (let q = 1; q < s.bars && !whole; ++q) {
       if (s.bars % q || q * BN > (round > 1 ? 256 : 64) || q % round) continue;
       if (!sig.every((x, i) => x === sig[i % q])) continue;
-      if (chunk.slice(0, q).some((b, k) => b.some(x => k * BN + x.s + x.l > q * BN))) continue; // (a note ringing over the end)
+      if (!opt.rings && chunk.slice(0, q).some((b, k) => b.some(x => k * BN + x.s + x.l > q * BN))) continue; // (a note ringing over the end)
       per = q; break;
     }
     // unitsOf already bounds the stretch. Eight 7/8 bars need 112 steps.
     if (opt.sub && !whole && per > 1 && round === 1) { const q = subOf(chunk, BN, !!opt.drum); if (q) { sub = q.sub; per = 1; } }
     const len = per * BN, notes = /** @type {BandPatternNote[]} */ ([]);
     for (let k = 0; k < per; ++k) chunk[k].forEach(x => {
-      const n = /** @type {BandPatternNote} */ ({ s: k * BN + x.s, n: x.n, l: Math.max(1, Math.min(x.l, len - k * BN - x.s)), v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 });
+      const n = /** @type {BandPatternNote} */ ({ s: k * BN + x.s, n: x.n, l: opt.rings ? x.l : Math.max(1, Math.min(x.l, len - k * BN - x.s)), v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 });
       if (x.g) n.g = 1; if (x.a) n.a = 1;
       notes.push(n);
     });
@@ -2001,6 +2002,17 @@ function againstHome(K, form, H, progs, ofSec, bars, key, scale, how, part, cued
     }
   }
   return out;
+}
+/** Ringing notes a semitone apart may be written on one key, where the chord under them moves by that much. In the notes and in a
+ * score one key sounds one thing at a time, so there the first ends where the next is written
+ * @param {BandNote[][] | null} bars @param {number} BN */
+function onePerKey(bars, BN) {
+  const last = new Map();
+  (bars || []).forEach((l, b) => [...(l || [])].sort((x, y) => x.s - y.s).forEach(x => {
+    const t = b * BN + x.s, was = last.get(x.n); if (was && was.t < t && was.t + was.x.l > t) was.x.l = t - was.t;
+    last.set(x.n, { x, t });
+  }));
+  return bars;
 }
 // a chord of the harmony (a degree of the mode, as numeral() spells it) as a version 3 chord
 /** @param {number[]} mode @param {string} chord @param {number} d @param {boolean} dom @param {number} beats @param {boolean | number} [majorI] @param {string} [q0] a progression's own quality @returns {BandSeqChord} */
@@ -3703,8 +3715,8 @@ function letRing(g, hands, N, chord) {
   const thumb = !!g.bassline && bass === sound && !g.mutes?.[1] && G.bassline.params(g.bassline, N).held >= 60;
   return { thumb, hand: G.ensemble.ringing({ hands: thumb ? hands : [hands[1]], sound, N, chord }) };
 }
-/** a guitar's hand at a fret of its neck @param {Patch | null | undefined} patch @param {number} fret */
-function handAt(patch, fret) { for (const o of /** @type {any[]} */ (patch?.ops || [])) if (o.type === 'GUITAR' && fret) o.posZ = Math.round(127 * fret / 20); }
+/** a hand at a fret of its instrument's neck @param {Patch | null | undefined} patch @param {number} fret @param {string} [sound] */
+function handAt(patch, fret, sound = '') { const frets = generators().ensemble.strung(sound)?.[1]; for (const o of /** @type {any[]} */ (patch?.ops || [])) if (o.type === 'GUITAR' && fret && frets) o.posZ = Math.round(127 * fret / frets); }
 /** a mute on a sound: in the bell of a horn it is the muted trumpet's (ui/presets), on anything else a darker tone @param {Patch} patch */
 function muffle(patch) {
   const horn = (patch.ops || []).filter(o => /** @type {any} */ (o).type === 'BRASS');
@@ -3795,7 +3807,7 @@ B.build = (song, o) => {
   // the genre's dials (genre-dials.js): how these players play what they wrote, before the key change and the patterns
   const dials = Object.assign({}, g.dials, o.dials), turning = dials88();
   /** @param {BandNote[][][]} bars @param {(m: number) => number[]} range */
-  const dialled = (bars, range) => ({ bars, H, secs: form.secs, total: form.total, key: K.key, BN: K.BN, BT: K.BT, free: K.free, six: ['68', '98', '38'].includes(g.meter), scale: ch ? gx.mode : gx.subj, seed, range, sung: !!ch, always: g.always, never: g.never, strokes: strokesOf(g) });
+  const dialled = (bars, range) => ({ bars, H, secs: form.secs, total: form.total, key: K.key, BN: K.BN, BT: K.BT, free: K.free, six: ['68', '98', '38'].includes(g.meter), scale: ch ? gx.mode : gx.subj, seed, range, sung: !!ch, last: K.BN - (B.pulse(K.meter).starts.at(-1) || 0), always: g.always, never: g.never, strokes: strokesOf(g), wait: g.wait });
   /** a player's range, and no lead above C6 but the high ones, the key change to come counted @param {BandGenre} g @returns {(m: number) => number[]} */
   const reach = g => m => { const [lo, hi] = B.castRange(g, m); return [lo, m === 3 && !B.HIGH.has(B.soundFor(g, m)) ? Math.min(hi, 84 - Math.max(0, lift?.by || 0)) : hi]; };
   turning.play(dialled(res.bars, reach(g)), dials);
@@ -3817,7 +3829,7 @@ B.build = (song, o) => {
   const damped = (bars, m, sound) => { if (rings(sound)) for (const x of bars.flat()) x.l = Math.min(x.l, Math.max(1, K.BT >> 1)); };
   if (!ch) for (const m of [1, 2, 3]) if (g.mutes?.[m]) damped(res.bars[m], m, B.soundFor(g, m));
   if (!ch) castPlaying(res.bars, form, H, K);
-  const chordAt = (/** @type {number} */ b, /** @type {number} */ s) => { const h = H[b], pc = !h ? [] : h.split && s >= K.BN / 2 && h.pc2 ? h.pc2 : h.pc; return pc.map(n => mod(n + K.key, 12)).sort((x, y) => x - y); };
+  const chordAt = (/** @type {number} */ b, /** @type {number} */ s) => { const h = H[b], pc = !h ? [] : h.split && s >= K.BN / 2 && h.pc2 ? h.pc2 : h.pc; return pc.map(n => mod(n + K.key + (lift && b >= lift.bar ? lift.by : 0) + (E.secAt(form.secs, b).own?.key || 0), 12)).sort((x, y) => x - y); };   // (as it sounds: in the section's own key)
   const ringing = ch ? null : letRing(g, [res.bars[1], res.bars[2]], K.BN, chordAt);
   const out = B.initSong(0);
   out.tables = [];
@@ -3843,9 +3855,10 @@ B.build = (song, o) => {
     if (m === 2) res.bars[2] = oneAtATime(res.bars[2], B.soundFor(g, 2).replace('PATCH:', ''), g.who?.[1] || '');
     const written = m > 0 && how && !o.literal ? againstHome(K, units, H, progs, ofSec, res.bars[m], K.key, scale, how, part) : null;
     tr.follow = written ? /** @type {string} */ (how) : 'OFF';   // (written: a how)
-    perTrack.set(t, writeMember(out, K, units, t, written || res.bars[m], null, null, { sub: !ch && m < 3, whole: opening(SEATED4[m], g.opens?.[m]) ? all : lanesAt, drum: m === 0, part, cycle: m || g.cycle?.by ? undefined : g.cycle }));
+    if (ringing) onePerKey(written, K.BN);
+    perTrack.set(t, writeMember(out, K, units, t, written || res.bars[m], null, null, { sub: !ch && m < 3, rings: !!ringing && (m === 2 || (m === 1 && ringing.thumb)), whole: opening(SEATED4[m], g.opens?.[m]) ? all : lanesAt, drum: m === 0, part, cycle: m || g.cycle?.by ? undefined : g.cycle }));
     if (!tr.patterns.length) { out.tracks.pop(); perTrack.delete(t); members[m] = -1; continue; }
-    dress(out, t, m, g, gx, o); if (m === 1 && ringing?.thumb) tr.mode = 0; if (m === 2 && ringing) handAt(tr.patch, ringing.hand);   // (a string under the thumb rings over the next one)
+    dress(out, t, m, g, gx, o); if (m === 1 && ringing?.thumb) tr.mode = 0; if (m === 2 && ringing) handAt(tr.patch, ringing.hand, B.soundFor(g, 2));   // (a string under the thumb rings over the next one)
     if (ch) tr.lyric = ch.lyrics[m];
     tr.cur = Math.max(0, /** @type {number[]} */ (perTrack.get(t)).find(p => p >= 0) || 0);
   }
@@ -3880,7 +3893,6 @@ B.build = (song, o) => {
       playing(K, only, cut(H), before.map(cut), own, cut(soloing)).forEach((/** @type {BandNote[]} */ l, /** @type {number} */ k) => { music.bars[m][s.start + k] = l; });
     }
     if (m === 2) music.bars[2] = oneAtATime(music.bars[2], player.sound || '', player.who || player.name);
-    const held = m !== 2 || player.mute ? null : letRing({ ...pg, bassline: null, mutes: undefined }, [[], music.bars[2]], K.BN, chordAt);
     if (keeps && !m && listens) music.bars[0] = cycled(music.bars[0], keeps, form.secs, K.BN);
     music.bars[m] = generators().ensemble.seated(music.bars[m], form.secs, player.name.toLowerCase());
     if (!listens) turning.play(dialled([0, 1, 2, 3].map(i => i === m ? music.bars[m] : []), reach(pg)), dials, ['TIME', 'LOUDNESS']);
@@ -3888,17 +3900,22 @@ B.build = (song, o) => {
     const tune = tunes && m ? E.handed(tunes, form.secs, player.name.toLowerCase(), B.castRange(pg, m)) : null; if (tune) tune.forEach((/** @type {BandNote[] | null} */ l, /** @type {number} */ b) => { if (l) music.bars[m][b] = l; });
     if (lift && m) applyLift(music.bars, lift, [m], () => B.castRange(pg, m));
     if (m) { inKeys(music.bars[m], B.castRange(pg, m)); if (player.mute) damped(music.bars, m, player.sound || B.soundFor(g, m)); }
+    // (last, when he has the notes, the rests and the key he will play in. One who listens has a way of his own to break a chord,
+    // whatever the chords' player does)
+    const breaks = listens ? (way === 'arpeggio' ? { style: 'arpeggio' } : undefined) : pg.comping;
+    const held = m !== 2 || player.mute ? null : letRing({ ...pg, comping: breaks || undefined, bassline: undefined, mutes: undefined }, [[], music.bars[2]], K.BN, chordAt);
     const cued = units.secs.some(s => s.parts?.[player.name] != null);
     const t = newTrack(out, { name: player.name }), tr = out.tracks[t];
     tr.patterns = []; tr.div = g.meter === '128' ? 3 : 1;
     const how = sameScale && !gx.blue && m && !(m === 1 && g.practice === 'DRONE') && !o.literal ? 'DEGREE' : null;
     const written = how && againstHome(K, units, H, progs, ofSec, music.bars[m], K.key, scale, how, player.name, cued);
-    const line = writeMember(out, K, units, t, written || music.bars[m], cued ? i => !!units.secs[i].parts?.[player.name] : null, null, { part: player.name, drum: !m, cycle: keeps, whole: opening(player.name.toLowerCase(), player.opens) ? all : undefined });
+    if (held) onePerKey(written || null, K.BN);
+    const line = writeMember(out, K, units, t, written || music.bars[m], cued ? i => !!units.secs[i].parts?.[player.name] : null, null, { part: player.name, rings: !!held, drum: !m, cycle: keeps, whole: opening(player.name.toLowerCase(), player.opens) ? all : undefined });
     if (!tr.patterns.length) { out.tracks.pop(); continue; }
     if (t >= MAX_TRACKS) throw Error('Sixteen tracks is the most');
     perTrack.set(t, line);
     const mix = { 4: player.echo, 5: player.reverb, 9: player.pan }, mutes = { [m]: player.mute || 0 };
-    dress(out, t, m, { ...g, mutes, trim: g.trim.map((x, i) => i === m ? player.trim ?? x : x), colour: g.colour.map((c, i) => i === m ? /** @type {any} */ (c.map((x, k) => /** @type {Record<number, any>} */ (mix)[k] ?? x)) : c) }, own, o, player.sound); if (held) handAt(tr.patch, held.hand);
+    dress(out, t, m, { ...g, mutes, trim: g.trim.map((x, i) => i === m ? player.trim ?? x : x), colour: g.colour.map((c, i) => i === m ? /** @type {any} */ (c.map((x, k) => /** @type {Record<number, any>} */ (mix)[k] ?? x)) : c) }, own, o, player.sound); if (held) handAt(tr.patch, held.hand, player.sound || B.soundFor(g, 2));
     if (player.reverb != null) tr.sends[0] = Math.round(player.reverb * 0.8); if (player.echo != null) tr.sends[1] = Math.round(player.echo * 0.8);   // (asked of this player alone: no ceiling but the slider's)
     tracks.set(player.name.toLowerCase(), [t, player.opens]);
     tr.name = keeps && keeps.name || player.who || player.name; tr.follow = written ? 'DEGREE' : 'OFF'; if (way === 'fifths') tr.mode = 0; if (seat && !tr.pan && player.pan == null) tr.pan = seat.pan;
@@ -3912,14 +3929,17 @@ B.build = (song, o) => {
   out.bpm = (o.bpm != null && Number.isFinite(Number(o.bpm))) ? clamp(Math.round(Number(o.bpm)), 48, 210) : B.bpmOf(g, seed);
   out.swing = clamp(50 + Math.round(gx.swing / 4), 50, 75); out.swingDiv = gx.walk || g.plan === 'HEAD' || g.plan === 'BLUES' || g.meter === '128' ? 8 : 16;
   if (gx.feel && !ch) { out.swing = gx.feel.swing; out.swingDiv = gx.feel.div; }   // (the style's swing, section 28)
+  // long and short eighths come nearer to even as they get faster (Friberg and Sundstrom, 2002): a hundredth for every ten beats
+  // a minute that the seed took the song from the middle of the genre's own tempo
+  if (out.swingDiv === 8 && out.swing > 54) out.swing = clamp(out.swing - Math.round((out.bpm - g.bpm) / 10), 53, 70);
   // One swing for the whole band (Paul, 2026-12-14: "The swingy drums on Hot Swing 1 are just all over the place"). The
   // lanes and the ride write a swung off-beat as the beat's last sixteenth, a dotted figure. Where the song swings its
   // eighths the engine moves the third sixteenth and leaves the last alone, so the kit sat at three quarters of the
   // beat while the band sat near three fifths. Such a note moves to the off-beat eighth, where the song's swing takes it.
-  if (out.swingDiv === 8 && out.swing > 50 && g.meter === '44') for (const tr of out.tracks) {
+  if (out.swingDiv === 8 && out.swing > 50 && (g.meter === '44' || g.meter === '34')) for (const tr of out.tracks) {
     const kit = Array.isArray(tr.kit) || tr.mode === 3;
     for (const p of tr.patterns) { const N = p.notes || [], has = new Set(N.map(x => (kit ? x.n : 0) + ':' + x.s));
-      p.notes = N.filter(x => { if (!Number.isInteger(x.s) || x.s % 4 !== 3 || x.o) return true;
+      p.notes = N.filter(x => { if (!Number.isInteger(x.s) || x.s % 4 !== 3 || Math.abs(x.o || 0) > 20) return true;   // (further off than a player's touch, it is a third of a beat, or a grace)
         if (has.has((kit ? x.n : 0) + ':' + (x.s - 1))) return !kit;   // (the off-beat is taken: the kit's double goes, a line's run stays)
         has.add((kit ? x.n : 0) + ':' + (x.s - 1)); x.s -= 1; if (!kit) x.l = (x.l || 1) + 1; return true; }); } }
   out.key = K.key; out.scale = scale;

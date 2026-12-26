@@ -60,6 +60,13 @@ const u16 = n => [n >> 8, n & 255], u32 = n => [0, 0, n >> 8, n & 255], str = s 
   const note = [0x90, 60, 90, 96, 60, 0], tr = (i, p, k, ch = i % 9) => [0, ...meta(0x21, [i / 9 | 0]), 0, 0xC0 | ch, p, 0, 0x90 | ch, k, 90, 96, k, 0], r = MF.read(mid(1, 96, ...Array.from({ length: 20 }, (_, i) => tr(i, i < 4 ? 40 : 40 + i, 40 + i))), 'many.mid'), { song: s, report } = S.toSong(r, lib); assert.equal(s.tracks.length, 16); assert.match(report.left.join(' '), /is with/); assert.match(report.left.join(' '), /Left out, for want of room/);
   assert.match(MF.read(mid(1, 96, [0, ...note, 0, 0x45]).slice(0, -6), 'x.mid').left.join(), /damaged/); assert.throws(() => MF.read(new Uint8Array(20)), /not a MIDI file/); ok('too many parts and a damaged file are said'); }
 
+// ---- a tempo that moves is written as a player would have it, and played from its points
+{
+  const notes = Array.from({ length: 12 }, (_, i) => ({ t: i, d: 1, n: 60, v: 80 })), tempos = [{ t: 0, bpm: 100 }, { t: 3, bpm: 90 }, { t: 3.25, bpm: 70 }, { t: 3.5, bpm: 50 }, { t: 3.75, bpm: 30 }, { t: 4, bpm: 100 }, { t: 8, bpm: 60 }];
+  const text = MX.write({ name: 'PAUSE', tempos, meters: [{ t: 0, num: 4, den: 4 }], keys: [{ t: 0, fifths: 0, minor: false }], marks: [], parts: [{ id: 't0', name: 'A', program: 0, notes }], end: 12, left: [] }).text;
+  assert.deepEqual([...text.matchAll(/<words[^>]*>([^<]*)|<per-minute>([^<]*)/g)].map(m => m[1] || m[2]), ['100', 'rit.', 'a tempo', '60']); assert.equal((text.match(/<sound tempo/g) || []).length, 7);
+}
+ok('a pause is one "rit." and "a tempo"');
 // ---- small MusicXML files
 const xml = (body, about = '') => `<?xml version="1.0"?><!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd"><score-partwise><work><work-title>A &amp; B</work-title></work><part-list><score-part id="P1"><part-name>Clarinet</part-name>${about}</score-part></part-list><part id="P1">${body}</part></score-partwise>`, attrs = (time = '4,4', more = '', key = 0) => `<attributes><divisions>12</divisions><key><fifths>${key}</fifths></key><time><beats>${time.split(',')[0]}</beats><beat-type>${time.split(',')[1]}</beat-type></time>${more}</attributes>`, nt = (p, d, more = '', pre = '') => `<note>${pre}<pitch><step>${p[0]}</step>${p.length > 2 ? '<alter>1</alter>' : ''}<octave>${p[1]}</octave></pitch><duration>${d}</duration>${more}</note>`, bar = (n, s, at = '') => `<measure number="${n}"${at}>${s}</measure>`;
 const keysOf = r => r.parts[0].notes.map(x => x.n);

@@ -9,8 +9,8 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   form: {
-    even: true,
-    sections: [{role: "verse", name: "Alap", bars: 8, with: ["bass", "chords", "lead"], tempo: [56, 84]}, {role: "bridge", name: "Jor", bars: 6, with: ["bass", "chords", "lead"], tempo: [84, 108]}, {role: "chorus", name: "Jhala", bars: 4, with: ["bass", "chords", "lead", "rhythm"], tempo: [108, 96]}, {role: "verse", name: "Gat", bars: 8, tempo: [96, 98]}, {role: "bridge", name: "Todas", bars: 8, tempo: [98, 108]}, {role: "verse", name: "Gat", bars: 4, tempo: [108, 122]}, {role: "chorus", name: "Fast gat, jhala", bars: 8, tempo: [122, 150]}, {role: "outro", name: "Tihai", bars: 2, tempo: [150, 110]}],
+    wait: [1, 0], even: true,
+    sections: [{role: "verse", name: "Alap", bars: 8, with: ["bass", "chords", "lead"], tempo: [56, 84]}, {role: "bridge", name: "Jor", bars: 6, with: ["bass", "chords", "lead"], tempo: [84, 108]}, {role: "chorus", name: "Jhala", bars: 4, with: ["bass", "chords", "lead", "rhythm"], tempo: [108, 126]}, {role: "verse", name: "Gat", bars: 8, tempo: [96, 98], into: "steps"}, {role: "bridge", name: "Todas", bars: 8, tempo: [98, 108]}, {role: "verse", name: "Gat", bars: 4, tempo: [108, 122]}, {role: "chorus", name: "Fast gat, jhala", bars: 8, tempo: [122, 150]}, {role: "outro", name: "Tihai", bars: 2, tempo: [150, 110]}],
   },
   dials: {
     graces: 14, runs: 12, slides: 45, tremolo: 8, varies: 25, pauses: 10, touch: 66,

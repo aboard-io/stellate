@@ -105,6 +105,34 @@ int main() {
         w.makeSwell(40);
         check(std::fabs(w.at(16) - 240) < 1e-11 && w.at(8) < 119 && w.length(4) < 15 && w.length(12) > 15, "a swell: ahead, then back, its bar as long as before");
     }
+    // ---------------------------------------------------------------- swing: the first of a pair takes its share of it
+    for (const auto& x : std::vector<std::array<double, 4>> { { 66, 8, 2, 2.64 }, { 58, 8, 2, 2.32 }, { 66, 16, 1, 1.32 }, { 50, 8, 2, 2 } }) {
+        std::string text = song("");
+        text.replace(text.find("\"swing\":58"), 10, "\"swing\":" + std::to_string(int(x[0])) + ",\"swingDiv\":" + std::to_string(int(x[1])));
+        Rig r(text);
+        r.e().clockOutMask = 1;
+        r.play();
+        r.run(SR * 2, { 128 });
+        const auto on = r.only(0x90);
+        const size_t k = size_t(x[2]);
+        check(on.size() > k && std::fabs(double(on[k].at - on[0].at) - x[3] * 0.125 * SR) <= 1, "swing " + say(x[0]) + " on " + say(x[1]) + ": the second of a pair is " + say(x[3] / (2 * x[2]) * 100) + "% through it");
+        check(on.size() > 4 && std::fabs(double(on[4].at - on[0].at) - 0.5 * SR) <= 1, "and the next beat is where it was");
+    }
+    // ---------------------------------------------------------------- two points at one bar are a step, in their order
+    {
+        bool ok = true;
+        const Song s = songFromJson(Json::parse(song("\"tempo\":[{\"bar\":3,\"bpm\":90,\"to\":\"LINE\"},{\"bar\":1,\"bpm\":140,\"to\":\"LINE\"},{\"bar\":2,\"bpm\":120,\"to\":\"LINE\"},{\"bar\":2,\"bpm\":20,\"to\":\"LINE\"}],"), &ok));
+        check(ok && s.tempo.size() == 4 && s.tempo[1].second == 120 && s.tempo[2].second == 20, "a step in the tempo keeps its order");
+    }
+    // ---------------------------------------------------------------- a twelve-string's two courses are one guitar
+    {
+        Patch p;
+        for (auto& o : p.ops) o.type = OP_OFF;
+        p.ops[0].type = p.ops[1].type = OP_GUITAR; p.ops[1].wave = p.ops[0].wave;
+        check(soloPlucked(p) == 0, "two courses of one guitar are its strings");
+        p.ops[1].wave = p.ops[0].wave + 1;
+        check(soloPlucked(p) == -1, "two different guitars are not");
+    }
     // ---------------------------------------------------------------- the notes: on the integral, whatever the blocks
     const long pass = std::lround(secondsTo(64) * SR);
     Rig a(song(RIT));
@@ -116,7 +144,7 @@ int main() {
         double worst = 0;
         bool order = on.size() >= 128;
         for (size_t k = 0; k < 64 && order; ++k) {
-            const double p = double(k) + (k % 2 ? 0.16 * 0.5 : 0);
+            const double p = double(k) + (k % 2 ? 0.16 : 0);
             order = on[k].b1 == 48 + int(k % 16);
             worst = std::max(worst, std::fabs(double(on[k].at) - std::ceil(secondsTo(p) * SR * (double(pass) / (secondsTo(64) * SR)) - 1e-5)));
         }

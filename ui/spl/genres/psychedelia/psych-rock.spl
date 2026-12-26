@@ -6,6 +6,7 @@ let genre = {
     follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 7]], chorus: [[1, 7, 4, 1], [4, 4, 1, 1]],
     bridge: [1, 1, 1, 1], lean: false, split: false,
   },
+  feel: {on: 16},
   form: {
     sections: [{role: "intro", bars: 4, name: "DRONE", with: ["drone", "chords"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "solo", bars: 24, name: "LONG SOLO"}, {role: "bridge", bars: 8, name: "ONLY THE DRONE", with: ["drone", "drums", "counter", "texture"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "outro", bars: 4}],
   },

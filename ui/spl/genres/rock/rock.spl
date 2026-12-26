@@ -3,7 +3,7 @@
 let genre = {
   name: "ROCK", from: "BEAT GROUP", group: "ROCK", year: 1969, place: "London",
   tempo: [108, 142],
-  feel: {swing: 54},
+  feel: {swing: 54, on: 16},
   key: ["A", "C"], tune_scale: "penta minor",
   harmony: {
     verse: [[1, 1, 4, 4], [1, 7, 4, 1], [1, 1, 7, 4]], chorus: [[4, 5, 1, 1], [1, 7, 4, 4]],
