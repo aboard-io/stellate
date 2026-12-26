@@ -5536,10 +5536,13 @@ if (typeof module !== 'undefined' && module.exports) {
 }
 else if (typeof fetch === 'function') {
   const here = (typeof document !== 'undefined' && document.currentScript && /** @type {HTMLScriptElement} */ (document.currentScript).src) ? /** @type {HTMLScriptElement} */ (document.currentScript).src.replace(/[^/]*$/, '') : '';
+  // (a file is read once for the whole page: the same shelf as L.fetchJSON, ui/os/core/lib.js)
+  const page = /** @type {any} */ (window), shelf = page.S88Files = page.S88Files || {};
+  const file = (/** @type {string} */ f) => shelf[f] || (shelf[f] = fetch(here + f).then(r => r.ok ? r.json() : null).catch(() => null));
   B.ready = Promise.all([
-    fetch(here + 'genres.json').then(r => r.json()).then(B.setGenres),
-    fetch(here + 'cast.json').then(r => r.json()).then(B.setCast).catch(() => 0),
-    Promise.all(['patches', 'kits'].map(k => fetch(here + 'presets/' + k + '.json').then(r => r.json()).catch(() => []))).then(([patches, kits]) => B.usePresets({ patches, kits })),
+    file('genres.json').then((/** @type {any} */ v) => v && B.setGenres(v)),
+    file('cast.json').then((/** @type {any} */ v) => v && B.setCast(v)),
+    Promise.all(['patches', 'kits'].map(k => file('presets/' + k + '.json'))).then(([patches, kits]) => B.usePresets({ patches: patches || [], kits: kits || [] })),
   ]).catch(() => 0);
 }
 })(typeof window !== 'undefined' ? window : globalThis);

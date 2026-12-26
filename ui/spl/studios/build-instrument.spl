@@ -1,6 +1,6 @@
 # @title Build Instrument
 # @icon studioWest200
-# @about Build a hybrid instrument from a wavefolder, FM and a low-pass gate
+# @about Shape a ringing synth sound with a wavefolder, frequency modulation and a low-pass gate
 use "room"
 
 let room = {
@@ -14,29 +14,29 @@ let room = {
           knobrange("259 COMPLEX 1", "MOD FREQ", "Ratio", 0.25, 4), knobrange("292 GATES 1", "FALL 1", "Body", 50, 1500),
           sliderrange("281 FUNCTIONS 1", "ATTACK 1", "Attack", 0.01, 1), sliderrange("281 FUNCTIONS 1", "DECAY 1", "Decay", 0.01, 1)],
   lesson: [
-    because("A sine has one harmonic and says little. A filter can only take away, and here there is nothing to take. So we add.",
+    because("A pure sine wave has just one frequency. Folding the wave adds higher frequencies so you can hear more than the basic pitch.",
       step("Fold the wave",
       [turn("259 COMPLEX 1", "TIMBRE", 0.72), listen(2500)],
       "Turn FOLD up past halfway. Listen for the plain tone turning bright and hollow.",
       turned("259 COMPLEX 1", "TIMBRE", "above", 0.5),
-      "Where the wave would get too tall it folds back on itself. Each fold adds harmonics, so more fold is more brightness.")),
-    because("Folding is smooth. Many struck things have some roughness in them. One wave shaking another, too fast to hear as a wobble, gives that.",
-      step("Roughen it",
+      "A wavefolder bends the peaks back on themselves. Listen for changes in the buzz even when the pitch stays steady.")),
+    because("One oscillator varies the frequency of another very rapidly. This is frequency modulation, or FM. You hear extra tones instead of a slow wobble.",
+      step("Add frequency modulation",
       [turn("259 COMPLEX 1", "FM INDEX", 0.55), listen(2500)],
-      "Turn FM BELL up past a third. The tone gets rougher, and seems to grow an octave below.",
+      "Turn FM BELL up past a third.",
       turned("259 COMPLEX 1", "FM INDEX", "above", 0.35),
-      "The second wave runs at half the speed of the first, so the new partials fit a note an octave down. It is rough, but still a note.")),
-    because("When the two speeds make a simple ratio, the partials line up and you hear a note. When they do not, you hear metal.",
-      step("Tune it like metal",
+      "Listen for a lower tone mixed in with the original. If the second oscillator runs at half speed, FM can add a tone an octave below.")),
+    because("RATIO sets the speed of the second oscillator relative to the first. At twice the speed, the added tones fit the original harmonic series. Try moving away from that setting.",
+      step("Find a metallic sound",
       [turn("259 COMPLEX 1", "MOD FREQ", 2.75), listen(2500)],
       "Turn RATIO up to about two thirds. Stop where it clangs most.",
       turned("259 COMPLEX 1", "MOD FREQ", "above", 1.8),
-      "Two and three are whole numbers, and sound settled. Between them it clangs. In a struck metal bar the second partial is about 2.76 times the first.")),
-    because("Metal that stops at once sounds held in the hand. Let it go and it rings.",
+      "Compare the clang with the sound at a ratio of two. How easily can you hum a single pitch now?")),
+    because("A freely vibrating bar rings longer than one you hold tightly. You can imitate that difference by changing how quickly the gate closes.",
       step("Let it ring",
       [turn("292 GATES 1", "FALL 1", 950), listen(2500)],
-      "Turn BODY up past three quarters, so each note takes longer to die away.",
+      "Turn BODY up past three quarters.",
       turned("292 GATES 1", "FALL 1", "above", 600),
-      "The gate closes the brightness and the loudness together. Struck things do that too: the high partials die first."))
+      "This low-pass gate reduces brightness as the volume falls. Listen for the high ringing sound fading before the lower tone."))
   ]
 }
