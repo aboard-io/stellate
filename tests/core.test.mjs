@@ -12,16 +12,17 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = join(root
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 
-// the core, as ui/os/packages.json lays it out: the engine's interface (but the browser's backend) and the packages
-// under every surface, in their order; nothing of a surface's
-const PK = JSON.parse(readFileSync(join(ui, 'os', 'packages.json'), 'utf8')).packages, pk = n => PK.find(p => p.name === n);
-const files = n => pk(n).files.map(f => pk(n).dir === '..' ? f : 'os/' + pk(n).dir + '/' + f);
-export const CORE = files('engine').filter(f => f !== 'web-backend.js').concat(['os/host/host.js'], files('music'), files('doc'), files('core'));
+// the core, in the order ui/script.html loads it: the words, the engine's interface (but the browser's backend), then the
+// packages of ui/os/packages.json. No surface has a file here
+const PK = JSON.parse(readFileSync(join(ui, 'os', 'packages.json'), 'utf8')).packages.filter(p => !p.bootstrap && !p.lazy);
+const files = n => PK.filter(p => p.name === n).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f));
+const WORDS = ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js'].map(f => 'lib/l10n/' + f).concat('music-labels.js');
+export const CORE = WORDS.concat(['model.js', 'midi-io.js', 'sound-carry.js', 'bridge.js', 'os/host/host.js'], ['music', 'doc', 'composer', 'library', 'core'].flatMap(files));
 export const APP = files('app');
 
 // an engine that answers every call (the commands' edits go to it as they would to the real one)
 const calls = [], listeners = {};
-const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, Promise, performance, TextEncoder, TextDecoder, atob, btoa, Uint8Array };
+const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, Promise, performance, TextEncoder, TextDecoder, URLSearchParams, atob, btoa, Uint8Array };
 ctx.window = ctx; ctx.globalThis = ctx;
 ctx.__JUCE__ = { backend: { addEventListener: (n, f) => { (listeners[n] = listeners[n] || []).push(f); }, emitEvent: (n, d) => {
   if (n !== '__juce__invoke') return;
