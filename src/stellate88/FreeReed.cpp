@@ -109,8 +109,9 @@ void controlBank(Mem m, const Ctl& c, bool first) {
         s.hpK = float(1 - s88m::exp(-2 * PI * 5000 / c.sr));
         s.dcr = float(s88m::exp(-2 * PI * 15 / c.sr));
         s.mix = s.mixT; s.rest = s.restT;
-        // (the pallet opens: the first puff bends the tongue a little, a harder key more)
-        const float k = float(FITP("kick", fit(fitted::FREE_KICK))) * (.3f + .7f * vel) * (c.loose > 0 ? clip(1 / (s.shift * s.shift), .25f, 2.5f) : 1.f);
+        // (the pallet opens: the first puff bends the tongue a little, a harder key more. A slow one bends it nearly as far: a low reed given a
+        // quarter of it had not begun to sing when the note was over)
+        const float k = float(FITP("kick", fit(fitted::FREE_KICK))) * (.3f + .7f * vel) * (c.loose > 0 ? clip(1 / (s.shift * s.shift), .8f, 1.5f) : 1.f);
         for (auto& r : s.reeds) { r.x = 0; r.v = k; }
     }
 }
