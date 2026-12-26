@@ -137,8 +137,8 @@ module.exports = H => {
       if (tr.mode === 3 && r() < 0.4) return { t, pad: Math.floor(r() * M.padsOf(tr)), slot: 0 }; const n = inserts(tr).length; return n ? { t, slot: Math.floor(r() * n), ...(r() < 0.3 ? { keep: true } : {}) } : null; },
   };
   // what is no part of the walk: it leaves the song (a file, a room of another page, a network), or it plays, and a song that plays changes by itself
-  // (track.lyric: a lyric is put on the notes when a song is read, so a song that has one is another when it has been: words.js)
-  const AWAY = /^(track\.lyric$|song\.(load|export|exportStop|init|put)|transport\.|disk\.|jam\.|feedback\.|file\.|go\.|spl\.|sdk\.|console\.|course\.|room\.|band\.|undo|edit\.(undo|redo)|model\.|reference\.|design\.genre\.|dj\.|play\.|table\.cube|midi\.(web|clock)|vid\.(render|social|photo|disk|cart|sing)|audio\.(record|import|input)|loop\.(rec|play|dub)|tapeTable\.(record|dub)|game\.|library\.|mix\.(smart|listen|learn|console|era|voiceRoom))/;
+  // (track.lyric, words.flow: a lyric is put on the notes when a song is read, so a song that has one is another when it has been: words.js)
+  const AWAY = /^(track\.lyric$|words\.flow$|song\.(load|export|exportStop|init|put)|transport\.|disk\.|jam\.|feedback\.|file\.|go\.|spl\.|sdk\.|console\.|course\.|room\.|band\.|undo|edit\.(undo|redo)|model\.|reference\.|design\.genre\.|dj\.|play\.|table\.cube|midi\.(web|clock)|vid\.(render|social|photo|disk|cart|sing)|audio\.(record|import|input)|loop\.(rec|play|dub)|tapeTable\.(record|dub)|game\.|library\.|mix\.(smart|listen|learn|console|era|voiceRoom))/;
   // what makes, moves, copies and takes away comes more often than one knob of hundreds
   const BIG = /^(track\.(add|dup|remove|move|mode|out|wordsFrom|playsInto)|insert\.(add|move|copy|remove|key|type)|group\.(add|remove|out)|pattern\.(new|dup|delete|len|double)|scene\.|section\.|cell\.|sound\.(keep|edit|remove|pad)|auto\.|lane\.(add|automate|remove|dst)|mod\.(add|init|dst|wire|remove)|mangle\.|design\.(new|remove|use)|table\.(new|copy|delete|use|rename)|clip\.|comp\.|marker\.|midi\.learn|zone\.|prog\.|sub\.|rack\.(cube|copy))/;
 
@@ -154,7 +154,10 @@ module.exports = H => {
     if (l.length) throw new Fault(id + (/refused/.test(l[0]) ? ' is refused' : ' complains'), l[0].slice(0, 400));
   };
   /** run one step { id, args, at }: false when the command says it cannot @param {any} step @param {any} [o] */
-  const run = async (step, o = {}) => {
+  const run = (step, o = {}) => still(() => one(step, o));
+  // (a song that plays is changed by its own lanes, in place (ui/os/app/automation.js, tick): they are held still)
+  const still = async (/** @type {() => Promise<any>} */ f) => { const { tick } = A.auto; A.auto.tick = () => {}; try { return await f(); } finally { A.auto.tick = tick; } };
+  const one = async (/** @type {any} */ step, /** @type {any} */ o = {}) => {
     const { id, args = {}, at } = step;
     if (id === 'UNDO' || id === 'REDO') { for (let k = 0; k < (args.n || 1); ++k) Doc[id === 'UNDO' ? 'undo' : 'redo'](); H.frames(1); heard(id); check(id, null); return true; }
     if (at) C.front(at);
@@ -163,7 +166,7 @@ module.exports = H => {
     try { got = C.exec(id, O.clone(args), { confirmed: true, ...(step.merge ? { merge: step.merge } : {}) });
       if (got && typeof got.then === 'function') { let done = false; got.then((/** @type {any} */ x) => { got = x; done = true; }, (/** @type {any} */ e) => { H.errors.push('REJECTED ' + (e && e.stack || e)); done = true; }); await H.until(() => done, 3000, 6000); }
     } catch (e) { throw new Fault(id + ' throws', String(e && /** @type {any} */ (e).stack || e).slice(0, 500)); }
-    Doc.sync(); if (M.transport?.playing) M.stop(); heard(id); // (a song that plays is changed by its own lanes)
+    Doc.sync(); if (M.transport?.playing) M.stop(); heard(id);
     if (text(before) !== was) throw new Fault(id + ' writes in the song', where(JSON.parse(was), before));
     if (!can && !same(before, M.song)) throw new Fault(id + ' cannot, and does', where(before, M.song));
     if (same(before, M.song)) { if (can && got !== false && Host.said.length === said && o.silent) o.silent(step); return can; }
@@ -183,7 +186,7 @@ module.exports = H => {
   const check = (/** @type {string} */ id, /** @type {string[] | null} */ was, /** @type {any} */ before, /** @type {any} */ args = {}) => {
     const s = M.song, bad = S.validate(s);
     if (bad.length) throw new Fault(id + ' leaves the song invalid', bad.slice(0, 3).join('; '));
-    if (was) { const now = loose(s).filter(x => !was.includes(x) && !(/^(lane|mod|lfo)\./.test(id) && / insert$/.test(x))); /* (a lane may be made for a slot before there is an insert in it) */ if (now.length) throw new Fault(id + ' leaves ' + now[0], [...new Set(now)].slice(0, 4).join('; ')); }
+    if (was) { const now = loose(s).filter(x => !was.includes(x) && !(/ insert$/.test(x) && (/^(lane|mod|lfo)\./.test(id) || (!/^(insert|track)\./.test(id) && was.some(y => / insert$/.test(y)))))); /* (a lane may be made for a slot before there is an insert in it, and a sound or a clip with such a one is copied with it) */ if (now.length) throw new Fault(id + ' leaves ' + now[0], [...new Set(now)].slice(0, 4).join('; ')); }
     if (before) carried(id, before, s, args);
     const again = S.migrate(JSON.parse(text(s)));
     if (!same(again, s)) throw new Fault(id + ' is not saved whole', where(s, again));
@@ -214,7 +217,7 @@ module.exports = H => {
     return { id, args: O.clone(args), at };
   };
   /** STEPS random steps from a song. Returns { ran, faults: [{ kind, why, steps }] } @param {any} song @param {number} seed @param {number} count @param {any} [o] */
-  const walk = async (song, seed, count, o = {}) => {
+  const walk = (song, seed, count, o = {}) => still(async () => {
     const r = rng(seed), p = pool(o.only || null), done = /** @type {any[]} */ ([]), faults = /** @type {any[]} */ ([]), ids = new Set(); let ran = 0;
     start(song);
     const note = (/** @type {any} */ e, /** @type {any} */ step) => { const f = e instanceof Fault ? e : new Fault(step.id + ' breaks the walk', String(e && e.stack || e).slice(0, 400)); if (!faults.some(x => x.kind === f.kind)) faults.push({ kind: f.kind, why: f.message, steps: done.concat(step) }); };
@@ -239,7 +242,7 @@ module.exports = H => {
       if (!same(end, M.song) || text(M.song).length !== size) { note(new Fault('redo of it all', where(end, M.song) + ` ${size} > ${text(M.song).length}`), { id: 'REDO', args: { n } }); break; }
     }
     return { ran, faults, ids };
-  };
+  });
   /** do these steps, from this song, end in that kind of fault? @param {any} song @param {any[]} steps @param {string} [kind] */
   const replay = async (song, steps, kind) => { start(song); for (const st of steps) try { await run(st); } catch (e) { H.errors.length = 0; if (!kind || /** @type {any} */ (e).kind === kind) return /** @type {Error} */ (e).message; } return ''; };
   /** the shortest run of STEPS that still ends in it: halves, quarters, then one by one @param {any} song @param {any[]} steps @param {string} kind */
