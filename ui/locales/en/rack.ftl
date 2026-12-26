@@ -203,6 +203,10 @@ rack-cube-after = The waves after these
 rack-cube-place = place
 rack-lab-program = Program
 rack-lab-tuning = Tuning
+rack-85-keys = Keys play
+rack-85-plays = With the song
+rack-85-song = The whole piece
+rack-85-patterns = A pattern for each of the track's
 # Button in an instrument's own menu: a list of its settings, with those that its drawing has no place for.
 rack-more = All settings
 # The Drone Lab's settings, in a list. Names of its groups and of what is in them. An LFO is a slow wave that moves a control.
@@ -226,8 +230,8 @@ rack-whole-riff = Its tune in a pattern
 rack-whole-steps = Its steps in a pattern
 rack-whole-tune-in = The tune of { $name } is a new pattern
 rack-whole-apart-tip = Put the modules this instrument is built of in its place
-rack-tracks-most = A song has { $most } drum machines in its racks at most. Take one out, or put this one on a track by itself.
-rack-tracks-room = The engine plays { $most } tracks at most, and a drum machine in a rack is one of them. Take out a track or a machine first.
+rack-tracks-most = A song has { $most } drum machines and STELLATE 85s in its racks at most. Take one out, or put this one on a track by itself.
+rack-tracks-room = The engine plays { $most } tracks at most. A drum machine in a rack is one of them, and a STELLATE 85 is four. Take out a track or a machine first.
 rack-tracks-keys = The keys play { $name }. To play the others, choose Give the keys to the rack in its menu
 rack-tracks-give = { $name ->
     [x] Give the keys to the rack

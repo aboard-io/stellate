@@ -827,6 +827,7 @@ window.S88App.splFiles = {
     "silverfish-scream",
     "silverfish-square",
     "silverfish-whistle",
+    "stellate-85",
     "walnut",
     "walnut-banner",
     "walnut-barrel",
@@ -3146,7 +3147,7 @@ window.S88App.splLibraries = {
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
-  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"],"drone_lab":["r","program","at"],"fourth_hand":["r","start","at"]},"fields":{},"uses":["racks"]},
+  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"],"drone_lab":["r","program","at"],"fourth_hand":["r","start","at"],"eighty_five":["r","piece","part","at"]},"fields":{},"uses":["racks"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-cube": {"funcs":{"cubed":["r","name"],"cubemix":["r","name"],"touch":["r","name"],"trackin":["r","name"],"slotsin":["r","name"]},"fields":{},"uses":["euro"]},
@@ -5159,6 +5160,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Silverfish",
     "about": "The silver bass machine: one oscillator, a diode filter, and accents that climb."
+  },
+  "racks/stellate-85": {
+    "icon": "T_OSC",
+    "title": "STELLATE 85",
+    "about": "The 8-bit studio, whole: a chip, FM, a voice that says what you type, and drums, with a piece of its own that plays along."
   },
   "racks/walnut-banner": {
     "icon": "T_OSC",

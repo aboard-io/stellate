@@ -226,3 +226,20 @@ def fourth_hand(r, start, at)
   track.mode v=1
   return {r: r, m: m}
 end
+
+# the STELLATE 85, whole: PIECE is one of its own (library s85). It plays with the song, at the song's tempo; the keys play PART: CHIP, FM,
+# SPEECH, DRUMS, or ALL, the three that have notes. AT: {level}, from -1 to 1
+def eighty_five(r, piece, part, at)
+  let m = module(r, "STELLATE 85")
+  design.model unit="eightyfive" mod=m.name id=m.p x=m.x y=m.y face=m.face row=m.row config={state: {part: part, plays: "SONG", piece: piece}}
+  for k in keys(at)
+    design.param id=m.p + ".i_" + k name="v" value=at[k]
+  end
+  design.ride id=m.p + ".i_level"
+  design.wire from=m.p + ".o_left" out=0 to="out" in=0
+  design.wire from=m.p + ".o_right" out=0 to="out" in=1
+  design.juice amount=0
+  play(r, 8000)
+  track.mode v=0
+  return {r: r, m: m}
+end

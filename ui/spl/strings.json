@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9195,
+ "count": 9197,
  "strings": [
   {
    "id": "001698d357",
@@ -11882,6 +11882,14 @@
    "at": [
     "tutorials/return:25 map:ask"
    ]
+  },
+  {
+   "id": "2e00216936",
+   "text": "STELLATE 85",
+   "at": [
+    "racks/stellate-85:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2e032ad89e",
@@ -37471,6 +37479,14 @@
    "at": [
     "studios/melody-contour:11 picking(recap)"
    ]
+  },
+  {
+   "id": "8dda46f007",
+   "text": "The 8-bit studio, whole: a chip, FM, a voice that says what you type, and drums, with a piece of its own that plays along.",
+   "at": [
+    "racks/stellate-85:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8ddd5fb683",

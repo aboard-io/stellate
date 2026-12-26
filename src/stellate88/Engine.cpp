@@ -1367,7 +1367,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             const uint64_t now=sampleClock+uint64_t(begin);
             unit::SongClock song { beatAt(now), 1 / (4 * s16()), bpm, playing };
             song.tune=tr.retuned ? tr.tune.data() : hostTuned ? hostTune.data() : nullptr;
-            song.near=&near; song.at=begin; song.struck=&trk[size_t(t)].struck;
+            song.near=&near; song.at=begin; song.track=t; song.struck=&trk[size_t(t)].struck;
             { int pat=0,local=0; song.part=self&&playing&&patternFor(t,long(std::floor(song.beat*4/DIV_STEPS[tr.div]+1e-9)),pat,local); }
             nets.before(tr.nets,t,now,end-begin,song);
             plate.start=begin;

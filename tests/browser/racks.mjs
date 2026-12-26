@@ -9,7 +9,7 @@ import {chromium, root} from './site.mjs';
 import {room} from './room.mjs';
 
 const data=JSON.parse(readFileSync(join(root,'ui/spl/racks.json'),'utf8')), only=process.env.ONLY;
-const WHOLE=['silverfish','walnut','quintet','field-case','orrery','wave-cube','drone-lab', 'fourth-hand']; // (an instrument that is one module, with a panel of its own: classics.mjs)
+const WHOLE=['silverfish','walnut','quintet','field-case','orrery','wave-cube','drone-lab', 'fourth-hand', 'stellate-85']; // (an instrument that is one module, with a panel of its own: classics.mjs)
 const racks=data.racks.filter(r=>!only||r.id===only), cabinets=[...new Set(racks.map(r=>r.cabinet).filter(Boolean))].filter(id=>!['matrix-cabinet','eurorack',...WHOLE].includes(id)&&(!only||id===only));
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 try {

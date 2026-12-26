@@ -30,7 +30,7 @@ const plateOf = (/** @type {string} */ kind) => (KINDS.find(k => k[0] === kind) 
 const slug = (/** @type {string} */ s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 const isFx = (/** @type {Any} */ unit) => /^fx:/.test(String(unit || ''));
 /** one that stands once for its track, whatever plays on it: an effect, and a lab (UnitDrone.cpp, UnitFourth.cpp), which is as heavy as one can be */
-const HELD = /^(dronelab|fourthhand)$/, once = (/** @type {Any} */ unit) => isFx(unit) || HELD.test(String(unit || ''));
+const HELD = /^(dronelab|fourthhand)$/, once = (/** @type {Any} */ unit) => isFx(unit) || HELD.test(String(unit || '')) || unit === 'eightyfive'; // (the last is tracks of the engine's, and light: UnitEighty.cpp)
 const slotsOf = (/** @type {number} */ cycles) => Math.ceil(cycles / 30);
 const copy = (/** @type {Any} */ x) => JSON.parse(JSON.stringify(x));
 

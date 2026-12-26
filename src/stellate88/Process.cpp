@@ -979,6 +979,10 @@ void Engine::Near::strike(int track, int pad, int at, bool down) {
     if (track < 0 || track >= e.cur->song.nTracks || e.numLive + (down ? 2 : 1) > maxLive) return;
     e.pushLive(e.sampleClock + uint64_t(at), down ? ev::ON : ev::OFF, track, pad, down ? 100 : 64, NOTE_POSTED);
 }
+void Engine::Near::held(int track, uint64_t* keys) const {
+    if (track < 0 || track >= e.cur->song.nTracks) return;
+    for (int i = 0; i < numVoices; ++i) { const Voice& v = e.voices[size_t(track * numVoices + i)]; if (v.on && v.held && v.note >= 0 && v.note < 128) keys[v.note >> 6] |= 1ull << (v.note & 63); }
+}
 void Engine::lendTrack(int t, int i0, int i1) {
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode != MODE_DRUMS || !padSplit[t]) return;

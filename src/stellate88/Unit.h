@@ -81,7 +81,8 @@ struct Line { double f0 = 0, Y = 0; };
 struct Neighbours {
     virtual ~Neighbours() = default;
     virtual const float* sound(int track, int pad, int side) const = 0;
-    virtual void strike(int track, int pad, int at, bool down) = 0;
+    virtual void strike(int track, int pad, int at, bool down) = 0; // (pad: of a track that has no pads, a note)
+    virtual void held(int track, uint64_t* keys) const = 0;       // the notes its voices hold now, a bit each, in two words
 };
 // where the song is at a block's first sample. The beat runs on while the song is stopped (the engine's own clock)
 struct SongClock {
@@ -91,6 +92,7 @@ struct SongClock {
     double time = 0; // seconds the engine has run, playing or not: what a track's voices agree on
     const float* tune = nullptr; // fractional key pitches for a rack effect
     Neighbours* near = nullptr; int at = 0; // the other tracks, and how far into the engine's block this one begins
+    int track = -1;                         // and which of them it is on
     bool part = false;                      // it runs, and the track has a pattern to play here: what plays by itself does (Decl::self)
     const StruckNotes* struck = nullptr;    // the track's notes, at their samples in the engine's block (FxPack.h); null to a unit that a cord plays
 };

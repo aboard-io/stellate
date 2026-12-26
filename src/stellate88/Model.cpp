@@ -817,13 +817,13 @@ void lifeFrom(Sub& u, const Json& j, int key, const std::string& scale, bool dru
 Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums, std::vector<NoteExpr>& exprs) {
     Pattern p;
     p.name = j["name"].str("A");
-    p.len = std::clamp(inum(j, "len", 16), 1, 1024); // (a band section of 64 bars at most)
+    p.len = std::clamp(inum(j, "len", 16), 1, 4096); // (a band section of 64 bars at most, or a STELLATE 85's whole piece in a rack: 64 places of four)
     if (drums) for (size_t i = 0; i < size_t(maxPads) && i < j["padSteps"].size(); ++i)
         p.padSteps[i] = uint16_t(std::clamp(j["padSteps"][i].integer(0), 0, 256));
     std::vector<const Json*> from; // (each note as written, for the SUBs' lines and groups)
     for (const auto& n : j["notes"].items()) {
         NoteEv e = noteFrom(n);
-        if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 4096) { exprFrom(n, e, exprs); p.notes.push_back(e); from.push_back(&n); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
+        if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 16384) { exprFrom(n, e, exprs); p.notes.push_back(e); from.push_back(&n); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
     }
     // A SUB covers editable steps, including hits beyond the kit wrap.
     // Its variation still advances once per pass of the kit.

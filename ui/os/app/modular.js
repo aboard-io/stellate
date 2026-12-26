@@ -159,6 +159,7 @@ C.defs('modular', [
         await L.presetsReady('kits'); const kit = L.presetNamed('kits', whole.kit); if (!kit) return refuse(whole.title + ' has no kit'); const id = WH().headOf(WH().at(r.graph, r.name).node), s = O.applyAll(M.song, e.ops);
         e.ops.push(O.set(['tracks', t, 'units'], { ...(s.tracks[t].units || {}), [id]: WT().fresh(kit.kit) })); const why = WT().full(O.applyAll(M.song, e.ops)); return why ? refuse(why) : e.ops;
       }
+      if (whole) { const why = WT().full(O.applyAll(M.song, e.ops)); if (why) return refuse(why); }
       const has = WT().holder(O.applyAll(M.song, e.ops), t); if (has) Host.say(msg('rack-tracks-keys', { name: has.mod }));
       // (springs or repeats the module brings: the machine's insert on the track, when it has none)
       const list = (M.song.tracks[t].inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF'), more = r.inserts.filter((/** @type {string} */ x) => !list.some((/** @type {any} */ q) => q.type === x)).map((/** @type {string} */ type) => M.insert({ type }));

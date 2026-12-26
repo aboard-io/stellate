@@ -13,6 +13,7 @@
 'use strict';
 const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
 const Store = () => root.S88LabStore, D = () => root.S88DroneVoices;
+const msg = (/** @type {string} */ id) => (root.S88L10n ? root.S88L10n.t(id) : id);
 const range = (/** @type {number} */ n, /** @type {(i: number) => any} */ f) => Array.from({ length: n }, (_, i) => f(i));
 
 /** a lab in a rack. O: { fresh(program), heard(state), menu(state), told(numbers) } @param {string} id @param {any} o */
@@ -42,7 +43,7 @@ const make = (id, o) => {
     },
     act: (/** @type {any} */ song, /** @type {any} */ at, /** @type {any} */ x, /** @type {string} */ act, /** @type {any} */ args) => run(song, at, x, [[act, args]]),
     menu: (/** @type {any} */ x) => o.menu(state(x)),
-    heard: (/** @type {any} */ n) => { const c = kept(n); if (!said.has(c)) said.set(c, o.heard(state({ node: n }))); return { ...said.get(c), name: n.mod }; },
+    heard: (/** @type {any} */ n) => { const c = kept(n); if (!said.has(c)) said.set(c, o.heard(state({ node: n }), c)); return { ...said.get(c), name: n.mod }; },
     told: o.told,
   };
 };
@@ -73,11 +74,22 @@ const fourth = make('fourth', {
     return { on: on === 1, pos: from + more, from, frames: Array.prototype.slice.call(f, 6, 6 + frames * 4), events: Array.prototype.slice.call(f, at, at + events * 7).map((v, i) => (i % 7 < 2 ? from + v : v)), ring: Array.prototype.slice.call(f, end, end + STEEL), drum: f[end + STEEL], out: f[end + STEEL + 1] };
   },
 });
+const E = () => root.S88Lab85, FOUR = 4, WAVE = 64; // (src/stellate88/UnitEighty.cpp)
+const s85 = make('s85', {
+  fresh: () => E().read(null),
+  // (AT: the tracks of the engine's its parts are, and how loud a track is in this rack: rack-tracks.js, design. With none it is silent)
+  heard: (/** @type {any} */ s, /** @type {any} */ c) => ({ parts: range(FOUR, k => { const T = root.S88S85.TRACKS[k]; return { track: c.at ? c.at[k] : -1, gain: +((c.gain || 1) * E().loud(s, k)).toPrecision(6), lo: T.lo, hi: T.hi, keys: E().keys(s).includes(k) ? 1 : 0, ...(T.id === 'drums' ? { pads: 8 } : {}) }; }) }),
+  menu: (/** @type {any} */ s) => [
+    { key: 'part', say: 'rack-85-keys', value: s.part, choices: [...E().PARTS.map((/** @type {string} */ n) => [n, n]), ['ALL', 'CHIP, FM, SPEECH']] },
+    { key: 'plays', say: 'rack-85-plays', value: s.plays, choices: [['SONG', msg('rack-85-song')], ['PATTERNS', msg('rack-85-patterns')]] }],
+  /** in the order of UnitEighty.cpp, says(): how loud each part has been, and the line */
+  told: (/** @type {ArrayLike<number>} */ f) => (f && f[0] ? { peaks: Array.prototype.slice.call(f, 1, 1 + FOUR), wave: Array.prototype.slice.call(f, 1 + FOUR, 1 + FOUR + WAVE) } : null),
+});
 /** the mark that what a unit says goes by (RackLook::tagOf, its last 24 bits): of the slot that module NAME is in (rack-net.js, slotName) @param {string} name */
 const mark = name => { let h = 2166136261; for (const c of root.S88RackNet.slotName(name)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return (h || 1) & 0xffffff; };
 /** what module NAME says in frame F ([mark, how many, numbers...] for each unit; N numbers), or null @param {ArrayLike<number>} f @param {number} n @param {string} name */
 const said = (f, n, name) => { const m = mark(name); for (let i = 0; i + 2 < n;) { const k = f[i + 1]; if (f[i] === m) return Array.prototype.slice.call(f, i + 2, i + 2 + k); if (!(k > 0)) break; i += 2 + k; } return null; };
-/** @type {Record<string, any>} */ const LABS = { drone, fourth };
+/** @type {Record<string, any>} */ const LABS = { drone, fourth, s85 };
 root.S88RackLabs = { ...LABS, said, mark, /** the lab that whole W is, or null @param {any} w */ of: w => (w && LABS[w.lab]) || null };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88RackLabs;
 })();
