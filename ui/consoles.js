@@ -239,8 +239,8 @@ function plan(now, song, K, amount, rep, heard, more) {
 }
 /** the console taken off: what it set goes back, what you changed since stays */
 const off = (now, rep, heard, more) => plan(now, before(now), BARE, 100, rep, heard, Object.assign({}, more, { habit: null })).ops;
-/** the console for a genre {name, family, console}: the one it names, else the one that names it, else its family's */
-const forGenre = (all, g) => (g.console && all.find(k => k.name === g.console)) || all.find(k => (k.genres || []).includes(g.name)) || all.find(k => (k.families || []).includes(g.family)) || null;
+/** the console for a genre {name, folder, family, console}: the one it names, else the one that names it, else its folder's, else its family's */
+const forGenre = (all, g) => (g.console && all.find(k => k.name === g.console)) || all.find(k => (k.genres || []).includes(g.name)) || all.find(k => (k.folders || []).includes(g.folder)) || all.find(k => (k.families || []).includes(g.family)) || null;
 /** what is wrong with a console's data, in words (none: nothing) */
 function wrong(K) {
   const e = [], names = (K.spaces || []).map(s => s.name), say = (ok, w) => { if (!ok) e.push(w); };
