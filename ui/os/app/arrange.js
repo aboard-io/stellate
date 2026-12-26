@@ -436,7 +436,7 @@ C.defs('arrange', [
       U.arrange.at = a.k + 1;
       // A toast would cover the new Copy Notes button on the small display.
       const copy = E.copySection(c.s, a.k);
-      if (copy.length) Host.say(/** @type {any} */ (window).S88L10n.t('part-copied', { part: window.S88Settings.nice(copy[0].items[0].name) }));
+      if (copy.length) Host.say(/** @type {any} */ (window).S88L10n.t('part-copied', { part: window.S88Settings.nice(/** @type {any} */ (copy[0]).items[0].name) }));
       return copy;
     } },
   { id: 'section.ghost', args: { k: 'int' }, whyNot: 'The song holds 512 parts at most', label: 'REPEAT', short: 'REPEAT', icon: 'scoreRepeat', when: (c, a) => hasSec(c, a) && c.s.sections.length < 512, tip: 'Play this part again. Both follow the same pattern choices', gen: secArgs, run: (c, a) => { U.arrange.at = a.k + 1; return E.ghostSection(c.s, a.k); } },
@@ -474,7 +474,7 @@ C.defs('arrange', [
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
   ...SEVERAL.map(({ id, args, label, icon, tip, can, make }) => ({ id, args, label, icon, tip, writes: ['tracks.*.patterns', 'scenes', 'sections'],
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (!args.list || isList(a.list)) && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => args.list && !isList(a.list) ? 'Give the clips as a list, each its track and a bar it plays in' : can(c.s, a),
-    gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = c.s.tracks.flatMap((tr, t) => K.of(c.s, t).map(x => [t, x.from / K.steps(tr)])).filter(() => r() < .3); return l.length && args.list ? { list: l, ...(args.by && { by: rnd(r, 5) }) } : null; },
+    gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = c.s.tracks.flatMap((tr, t) => K.of(c.s, t).map((/** @type {any} */ x) => [t, x.from / K.steps(tr)])).filter(() => r() < .3); return l.length && args.list ? { list: l, ...(args.by && { by: rnd(r, 5) }) } : null; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
   { id: 'cell.copy', args: { t: 'int', at: 'num' }, label: 'COPY CLIP', icon: 'dup', tip: 'Keep this clip, to be pasted on any track of its kind', when: (c, a) => !!c.s.tracks[a.t] && !!K.at(c.s, a.t, a.at), whyNot: 'Choose a clip first',
     gen: () => null, run: (c, a) => { const q = K.kept(c.s, a.t, a.at); A.clipKept = q && { ...q, song: window.S88Doc.loads }; } },
