@@ -1,0 +1,34 @@
+/* LINES IN A ROOM (docs/GRID.md): any container with the class .rg-lines lays what is in it on the lattice. Ranges, switches, choices, fields and
+   buttons go down a column and then to the next, in the order they came, each column six cells wide. The page's own song does this with
+   ui/daw-grid.js, which knows how tall its dock is; here the lines are as few as the width allows. How a line looks is plain.css.
+     .rg-lines             columns of six cells, as many as fit
+     .rg-lines.fill        the same, and the columns share all of the width: in a card that has nothing beside them
+     .rg-lines.one         one column, however wide
+     .rg-lines > .rg-lines the same list, a part of it. With .rg-more it is folded on a phone until it is also .open */
+.rg-lines { display: block; box-sizing: border-box; column-width: var(--six); column-gap: var(--mod); min-width: 0; width: max(min(100%, var(--six)), round(down, 100% + var(--mod), var(--cell) * 6) - var(--mod)); --round: var(--mod) }
+.rg-lines.fill { width: 100% }
+.rg-lines.one { column-count: 1; column-width: auto; width: min(100%, var(--six)) } .rg-lines.one.fill { width: 100% }
+.rg-lines > * { break-inside: avoid } .rg-lines > [hidden] { display: none !important }
+.rg-lines > :is(.rg, .rg-strip), .pl .rg-lines > :is(.fld, label, .pl-b) { margin: 0 0 var(--mod) }
+/* (a column that is full loses the gap at its foot by itself; the last one has to be told) */
+.pl .rg-lines > :nth-last-child(1 of :not([hidden])):not(.rg-lines > .rg-lines:not(:nth-last-child(1 of :not([hidden]))) > *) { margin-bottom: 0 }
+.rg-lines > :is(h2, h3, h4, p) { column-span: all }
+.rg-lines > .rg:not(:has(.rg-pic)) > b { padding-inline-start: var(--cell) }
+/* a button that opens a list is a choice: its arrow in the first cell, and its words from the second */
+.pl .rg-lines > .pl-b { display: flex; min-width: 0; padding: 0 calc(var(--mod) * 2) !important; gap: var(--mod); overflow: hidden; line-height: calc(var(--mod) * 3); background: #fff; box-shadow: inset 0 0 0 1px #d8dddd }
+.pl .rg-lines > .pl-b:hover { background: #f4f6f6 } .pl .rg-lines > .pl-b:is(:active, [aria-pressed=true]) { background: var(--pl-ink); color: #fff; box-shadow: none } .rg-lines > .pl-b > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pl .rg-lines > .pl-b[aria-haspopup] { justify-content: flex-start; gap: 0; padding-inline-start: 0 !important; font-weight: 500 !important } .rg-lines > .pl-b[aria-haspopup] > span:has(> svg) { order: -1; flex: none; display: grid; place-items: center; width: var(--cell) }
+/* a part of the list, and what unfolds it on a phone */
+.rg-lines > .rg-lines { display: contents } .pl .rg-lines > .pl-b[data-k=more]:has(~ .rg-more) { display: none }
+/* two beside each other on a phone: too narrow for the first cell (as .rg-pile.slim in plain.css) */
+@media (max-width: 820px) {
+  .rg-lines { columns: 2; width: 100% } .rg-lines.one { columns: 1 }
+  .rg-lines:not(.one) > .rg:not(:has(.rg-pic)) > b { padding-inline-start: calc(var(--mod) * 2) } .rg-lines:not(.one) .rg-name { min-width: 0 }
+  .rg-lines:not(.one) > :is(.fld, label) { padding-inline-start: calc(var(--mod) * 2) } .rg-lines:not(.one) > .fld:has(> .sw) { padding-inline-start: var(--cell) }
+  .rg-lines:not(.one) > :is(.fld, label):has(> .pl-pick) { padding-inline-start: calc(var(--mod) * 4) } .pl .rg-lines:not(.one) > :is(.fld, label) > .pl-pick { background-position-x: calc(var(--mod) * 1.5) }
+  .rg-lines:not(.one) > :is(.fld, label):has(> .pl-pick) > b { flex: 0 1 auto; max-width: 54%; white-space: normal; line-height: 1.15; overflow: visible }
+  .rg-lines:not(.one) > .pl-b[aria-haspopup] > span:has(> svg) { width: calc(var(--mod) * 4) }
+  .pl .rg-lines > .pl-b[data-k=more]:has(~ .rg-more) { display: flex }
+  .pl .rg-lines > :has(+ .rg-more:not(.open):last-child) { margin-bottom: 0 }
+  .rg-lines > .rg-more { display: none } .rg-lines > .rg-more.open { display: block; column-span: all }
+}

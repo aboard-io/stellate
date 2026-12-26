@@ -58,6 +58,10 @@ Settings that make one shape become that shape. Attack, decay, hold and release 
 
 Six lines are as high as a line is wide, so six make a square. A card that is shut shows its six most used settings, one block, and the dock is as high as a block needs. More and All settings open further blocks beside it.
 
+## In a room
+
+A room puts its settings in a container with the class `rg-lines` (`ui/kit/lines.css`). Ranges, switches, choices, fields and buttons in it lie in columns six cells wide, down and then across, as many columns as fit. On a phone there are two, and a part with the class `rg-more` is folded under a button. An experimental plug-in keeps its own colour: it sets `--c` on `.rg` and nothing else.
+
 ## Order
 
 Lines go down a column and then to the next, in the order they came: never sorted, never by size. More opens to the side, not down.
