@@ -545,6 +545,14 @@ function withoutHim(g) {
   for (const x of out.extras || []) if (x.sound) x.sound = instead(x.sound, false);
   return out;
 }
+const HIS_MIDDLE = 48;   // C3: no more than half of what he sings is over it
+/** the note half of a tune's time is under, each held until the next, for a bar at the most @param {BandNote[][]} bars @param {number} N */
+const middleOf = (bars, N) => {
+  const all = bars.flatMap((l, b) => (l || []).map(x => ({ n: x.n, at: b * N + x.s, l: 0 }))).sort((a, b) => a.at - b.at);
+  all.forEach((x, i) => { x.l = Math.min(N, (all[i + 1]?.at ?? x.at + N) - x.at); });
+  let left = all.reduce((sum, x) => sum + x.l, 0) / 2;
+  return all.sort((a, b) => a.n - b.n).find(x => (left -= x.l) <= 0)?.n ?? 0;
+};
 /** A man's part kept where his voice is open, D2 to G3, when a key change or a section in another key has carried it out:
  * all of it an octave down (or up) if that serves it best, or else a section, or a phrase, or a note. No wide leaps either.
  * @param {BandNote[][]} bars @param {BandSection[]} secs @param {number} N a bar's steps @returns {void} */
@@ -567,6 +575,16 @@ function openForHim(bars, secs, N) {
   all.forEach((p, i) => {
     const far = i && p.at - all[i - 1].at <= all[i - 1].x.l + 2 ? p.x.n - all[i - 1].x.n : 0, other = p.x.n - 12 * Math.sign(far);
     if (Math.abs(far) > 7 && Math.abs(far) !== 12 && other >= LOW && other <= HIGH) p.x.n = other;
+  });
+}
+/** Where a style asks for slides (its dial at half or more, as dhrupad's is), the man slides from a held note to one near it:
+ * he holds, moves slowly, and holds (SingerPlan.cpp, straight). Quick notes are left as they are
+ * @param {BandNote[][]} bars @param {number} N a bar's steps @param {number} held how many steps is a held note @returns {void} */
+function slidForHim(bars, N, held) {
+  const all = bars.flatMap((l, b) => (l || []).map(x => ({ x, at: b * N + x.s }))).sort((p, q) => p.at - q.at);
+  all.forEach((p, i) => {
+    const was = all[i - 1], far = was ? Math.abs(p.x.n - was.x.n) : 0;
+    if (far && far < 5 && was.x.l >= held && p.x.l >= held && p.at - was.at <= was.x.l + 0.5) p.x.g = 1;
   });
 }
 // instruments with one note at a time
@@ -3897,7 +3915,8 @@ B.build = (song, o) => {
   const palette = o.palette || 'classic';
   if (o.key != null && Number.isFinite(Number(o.key))) g.key = ((Math.round(Number(o.key)) % 12) + 12) % 12;
   const his = singsHimself(g) && !B.isChant(g) && B.vocalStyleFor(g);
-  if (his && !his.keep && his.range) Object.assign(g, toHim(g, his.range, o.key != null));
+  const comes = his && !his.keep && his.range;
+  if (comes) { Object.assign(g, toHim(g, comes, o.key != null)); if (o.lower) { g.down = (g.down || 0) + o.lower; g.key = mod(g.key - o.lower, 12); } }
   if (o.mode && MODES[o.mode]) { g.mode = o.mode; g.subj = o.mode; delete g.scale; }
   if (o.chord && ['PLAIN', 'SEVENS', 'NINE', 'JAZZ', 'DOM7'].includes(o.chord)) g.chord = o.chord;
   if (o.plan && ['SONG', 'DANCE', 'ARC', 'HEAD', 'BLUES', 'DUB'].includes(o.plan)) { g.plan = o.plan; delete g.form; }
@@ -3988,6 +4007,11 @@ B.build = (song, o) => {
   const inKeys = (bars, range) => { for (const s of form.secs) if (s.own?.key) E.moved(bars, s, s.own.key, range); };
   if (!ch) for (const m of [1, 2, 3]) if (res.bars[m]) inKeys(res.bars[m], B.castRange(g, m));
   for (const m of [1, 2, 3]) if (res.bars[m] && menSing(g, B.soundFor(g, m))) openForHim(res.bars[m], form.secs, K.BN);
+  if (comes && res.bars[3] && (g.dials?.slides ?? 0) >= 50) slidForHim(res.bars[3], K.BN, 0.5 * bpm / 15);
+  // (a tune may lie at the top of what his style reaches, and stay there: then the song is written again, in a key as much
+  // lower. Not for a tone)
+  const high = comes && o.key == null && o.lower == null && res.bars[3] ? middleOf(res.bars[3], K.BN) - HIS_MIDDLE : 0;
+  if (high > 2) return B.build(song, { ...o, lower: high });
   /** how a muted player holds a note: a plucked string stops under the hand @param {BandNote[][]} bars @param {number} m @param {string} sound */
   const damped = (bars, m, sound) => { if (rings(sound)) for (const x of bars.flat()) x.l = Math.min(x.l, Math.max(1, K.BT >> 1)); };
   if (!ch) for (const m of [1, 2, 3]) if (g.mutes?.[m]) damped(res.bars[m], m, B.soundFor(g, m));
