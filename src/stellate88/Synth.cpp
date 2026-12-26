@@ -359,7 +359,11 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     if (v.pitch != v.pitchTarget) ++rt.glides;
     v.move = {};
     if (!drum && !layer) moveHand(v, P, v.pitch, true);
-    if (!drum && !layer) { rt.lastPitch = note; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos)); rt.lastVoice = vi; }
+    if (!drum && !layer) {
+        const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
+        rt.inChord = rt.lastPitch >= 0 && now - rt.lastStartAt <= uint64_t(0.03 * sr);
+        rt.lastPitch = note; rt.lastStartAt = now; rt.lastVoice = vi;
+    }
     v.muted = (flags & NOTE_MUTED) != 0;
     v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glideFrom >= 0; v.struck = true; ++v.played;
     if (!layer) rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;

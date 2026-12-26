@@ -18,6 +18,7 @@
 //   6. the HALL's tail rings on its note as near as a reverb can (an ideal one measured beside it)
 //   7. the voices clean through the chain: linear to the fader, the master's tape at most -25 dB on them
 #include "../src/stellate88/Studio.h"
+#include "../src/stellate88/SlideHand.h"
 #include "Pitch.h"
 #include "../src/stellate88/Speech.h"
 #include "../src/stellate88/Reverb.h"
@@ -224,6 +225,30 @@ int main(int argc, char** argv) {
         glided += lg.glides > 0;
         // the time: an exponential approach whose 5% point (20 cents of a major third) is the glide time
         if (want && cat != "Voice" && cat != "Texture") {
+            // (a hand that slides, SlideHand.h, throws each move: longer for a longer way, never twice the same. Over a whole tone
+            // it is one and a half GLIDE times on its way, as it measures itself, a guqin's thumb slower; that is the mean of eight,
+            // no one of them takes three times it, and each ends on its note, about which the hand may rock)
+            bool open = false;
+            if (const hand::Manner* m = hand::mannerOf(patchFromJson(p), n + 2, open); m != nullptr) {
+                const double way = 1.5 * g * double(m->slow);
+                double sum = 0, most = 0, last = 0;
+                int got = 0;
+                for (int seed = 1; seed <= 8; ++seed) {
+                    const auto w = play(p, 1, { { 0, n, true, 0 }, { 0.5, n + 2, true, 0 }, { 0.55, n, false, 0 }, { 1.2, n + 2, false, 0 } }, 1.2, seed);
+                    const auto tr = pitch::track(w.mono, SR);
+                    const double at = arrival(tr, 0.5, n + 2, 20 + double(m->shake));
+                    if (at < 0) continue;
+                    ++got; sum += at; most = std::max(most, at);
+                    std::vector<double> end;
+                    for (const auto& f : tr) if (f.t > 0.95 && f.t < 1.15 && f.hz > 0) end.push_back(pitch::cents(f.hz, midiHz(n + 2)));
+                    if (!end.empty()) last = std::max(last, std::fabs(pitch::pct(end, 50)));
+                }
+                ++timed;
+                const double mean = got ? sum / got : 999;
+                check(got == 8 && std::fabs(mean - way) <= std::max(30.0, 0.5 * way), name + ": the hand takes its time over a whole tone (" + std::to_string(int(mean)) + " ms on the mean of " + std::to_string(got) + ", for " + std::to_string(int(way)) + ")");
+                check(most <= 3 * std::max(way, 40.0) && last <= 20 + double(m->shake), name + ": no slide is lost, and each ends on its note (the longest " + std::to_string(int(most)) + " ms, the farthest " + std::to_string(int(last)) + " cents)");
+                continue;
+            }
             const double ms = arrival(pitch::track(lg.mono, SR), 0.5, n + 4, 20);
             if (ms >= 0) {
                 ++timed;

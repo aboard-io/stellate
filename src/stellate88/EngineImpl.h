@@ -377,6 +377,7 @@ struct Engine::TrackRt : LiveRt {
     Rec* recOf(uint32_t own) { for (Rec& r : rec) if (r.own == own) return &r; return nullptr; }
     // the voices' memory across notes: the last pitch (poly glide) and accents in a row (the acid line's sweep)
     double lastPitch = -1;
+    bool inChord = false;     // that note was one of a chord's (a line slides on from a note of its own only)
     uint64_t lastStartAt = 0; // the sample the last note started on (poly glide: a chord's notes don't slide into each other)
     int lastVoice = -1;       // the voice that plays lastPitch
     int pathVoice = -1;       // the voice the last note started (a FREE path goes on from where it had it)
