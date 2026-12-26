@@ -31,6 +31,19 @@ try {
     await k('tr0.1.mute').click();
     await settle();
 
+    // one drum alone is alone in the song, not only in its kit. The kit's own S lets the rest in again
+    const alone = () => ev(() => [window.S88.song.tracks[0].padSolo || 0, window.S88.song.tracks[0].solo || 0]), solo = pad => ev(pad => window.S88C.exec('pad.solo', { t: 0, pad }), pad);
+    if (small) await solo(1); else await k('tr0.1.solo').click();
+    assert.deepEqual(await alone(), [2, 1]);
+    await solo(0);
+    await solo(1);
+    assert.deepEqual(await alone(), [1, 1], 'another drum is still alone');
+    await k('tr0.solo').click();
+    assert.deepEqual(await alone(), [1, 0], 'the drum with everything else');
+    await solo(0);
+    assert.deepEqual(await alone(), [0, 0]);
+    await settle();
+
     // a line for the snare. On a phone its name has the menu
     if (small) { await k('tr0.1.hear').click(); await item('Automation of').click(); } else await k('tr0.1.lanes').click();
     await item('Level').click();
