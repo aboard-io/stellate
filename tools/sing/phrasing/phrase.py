@@ -30,7 +30,7 @@ LONG = (0.2, 0.35, 0.6, 1.0, 1.6)            # s: as in pool.py
 REST = 0.15                                  # s: a silence as long as this ends a phrase
 LITTLE = set('a an the of to in on at by for from with and or but as is am are was were be been it its his her my '
              'your our their he she we they you i me him them us that this than so if do did has have had not no '
-             'can will shall may would should could'.split())
+             'can will shall may would should could through over under into upon'.split())
 VOICED = set('B D G V Z DH ZH JH'.split())
 HUMS, HUM = {'M', 'N', 'NG'}, 5.0            # dB: an M between vowels is 8 under them in song, and 1 over in our voice
 BITE = {**dict.fromkeys(('P', 'T', 'K', 'B', 'D', 'G', 'CH', 'JH', 'F', 'TH'), 5.0), 'S': 2.0, 'SH': 2.0, 'Z': 3.0,
@@ -106,6 +106,8 @@ def breathe(syl, plan, h, chance, strength):
         if not ends_word(s, after) or s['little'] or room < 0.6 or sung < 1.5:
             continue
         want = (sung / h['breaths']['apart']['at'][2]) * (room / max(middle, 0.2)) ** 0.7
+        if after['little']:                      # "all | through the night" breaks the words: only if it must be
+            want *= 0.4
         if want > 1.9 - 0.9 * strength:
             gap = draw(chance, h['breaths']['gap'], 0.1, 0.5)
             s['breath'] = min(gap, 0.3 * room)
@@ -146,7 +148,7 @@ def times(syl, h, words, style, chance, strength):
         if begin:                                    # after a breath the voice comes in a hair late, or early
             late[begin] += strength * 0.03 * chance.normal()
         begin = i + 1
-    return late
+    return np.clip(late, -0.12, 0.14)
 
 
 def lengths(syl, words, style, chance, strength):
@@ -162,7 +164,9 @@ def lengths(syl, words, style, chance, strength):
             k = float(np.clip(sung['at'][2] / sung['planned'], 0.8, 1.7)) if sung else 1.0
             quick = words['fast']['consonants'].get(p['ph'])
             if style == 'patter' and quick and s['long'] < 0.35:
-                k = float(np.clip(quick['at'][2] / long, 0.6, 1.0))
+                # a stop cut short is another stop: "pack" becomes "cack"
+                stop = p['ph'] in ('P', 'T', 'K', 'CH')
+                k = 1.0 if stop and (s['stress'] or i == 0) else float(np.clip(quick['at'][2] / long, 0.8, 1.0))
             k = 1 + strength * (k - 1)
             if s['stress'] and not s['little'] and p['part'] == 'onset':
                 k *= 1 + 0.15 * strength
@@ -348,6 +352,7 @@ def shake(pitch, plan, syl, at, h, chance, strength):
     v = h['vibrato']
     turn = 2 * np.pi * chance.even()
     ripple = np.zeros(len(pitch))
+    early = chance.even() < 0.5
     for i, s in enumerate(syl):
         starts = [at[i], *(plan['beats'][n] + at[i] - s['at'] for n in s['notes'][1:])]
         for j, (a, b) in enumerate(zip(starts, [*starts[1:], s['core_ends']])):
@@ -357,7 +362,10 @@ def shake(pitch, plan, syl, at, h, chance, strength):
             u = chance.even()
             depth = draw(chance, v['depth'], 0.15, 0.85)
             rate = draw(chance, v['rate'], 0.3, 0.7)
-            delay = draw(chance, v['begins'] if long >= 1.0 else v['begins_short'], 0.3, 0.9)
+            # of two long notes one after the other, one shakes early and one late
+            delay = draw(chance, v['begins'] if long >= 1.0 else v['begins_short'],
+                         *((0.2, 0.5) if early else (0.6, 0.95)))
+            early ^= long >= 1.0
             last = b == s['core_ends'] and (s['rest'] or s.get('breath') or i == len(syl) - 1)
             stops = draw(chance, v['stops'], *((0.5, 0.95) if last else (0.2, 0.7)))
             if u > share * min(1.0, 0.35 + 0.9 * strength):
@@ -441,6 +449,7 @@ def swell(syl, phones, at, each, h, style, chance, strength, count):
     t = np.arange(count) * HOP
     points, sizes = [0.0], [each[0]]
     along = np.linspace(0.05, 0.95, 10)
+    had = {}
     for i, (s, lv) in enumerate(zip(syl, each)):
         long = s['core_ends'] - at[i]
         last = s['rest'] or s.get('breath') or i == len(syl) - 1
@@ -450,6 +459,9 @@ def swell(syl, phones, at, each, h, style, chance, strength, count):
         while kind < len(shape['kinds']) - 1 and u > shape['kinds'][kind]['share']:
             u -= shape['kinds'][kind]['share']
             kind += 1
+        if name != 'short' and had.get(name) == kind:        # no two long notes running of one shape
+            kind = (kind + 1) % len(shape['kinds'])
+        had[name] = kind
         # the ends of the measured shapes are its consonants, which the voice has already
         inside = np.clip(np.array(shape['kinds'][kind]['at']), -10, 5)
         inside[0], inside[-1] = inside[1], min(inside[-2], 0)
