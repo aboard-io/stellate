@@ -26,8 +26,9 @@ Anything bigger than a line is whole cells with the gaps between them, so its ed
 One bar is its own name, its value and the place to drag.
 
 - **Drag** anywhere on it. With Shift it goes a fifth as fast.
-- **Type** a number, or press Enter, to write the value.
-- **Double-click** puts it back to its usual value, which a small notch marks.
+- **Type** a number, press Enter, or press the number itself, to write the value.
+- **Double-click** puts it back to its usual value, which a small hollow diamond marks while it is elsewhere.
+- **The right button**, or a finger that rests on it, has these in words, and teaches it a MIDI controller.
 - **Arrows, Page Up and Down, Home and End** move it.
 - **From the middle:** a setting with two sides (`mid`) fills from its middle: pan, tune, a gain in dB.
 - **What moves it:** a blue line on the top edge shows how far a modulation takes it.
@@ -47,7 +48,7 @@ Each is a line of the same size, in the same columns. All of the line is the pla
 
 ## Shapes: `strip(o)`
 
-Settings that make one shape become that shape. Attack, decay, hold and release are an envelope. The bands of an EQ are its curve.
+Settings that make one shape become that shape. Attack, decay, hold and release are an envelope. The bands of an EQ are its curve. A filter's brightness and edge are one point on its curve. A slow wave's speed and amount are one point on the wave.
 
 - A shape is **one line high**. Its corners are dragged there; the hand goes further than the corner does, so a low line can still be set finely.
 - Where lines beside it would be empty, it grows into them by whole lines. An EQ takes the height of its card.

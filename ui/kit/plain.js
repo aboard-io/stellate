@@ -49,15 +49,18 @@ function valued(e, o, show) {
     if (d && !o.disabled) { ev.preventDefault(); ev.stopPropagation(); put(v + d * big, 'key:' + o.id); }
     else if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); put(ev.key === 'Home' ? lo : hi, 'key:' + o.id); }
   });
-  if (o.def != null) e.addEventListener('dblclick', () => { put(o.def, 'def' + (++drags)); o.done && o.done(); });
+  /** puts it back where it is made to stand; null when it has no such place */
+  e.back = o.def == null || o.disabled ? null : () => { put(o.def, 'def' + (++drags)); o.done && o.done(); };
+  if (e.back) e.addEventListener('dblclick', e.back);
   /** a drag: at(event, start) gives the value for where the pointer is */
   const begin = ev => {
     if (o.disabled || ev.button) return;
     ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); try { e.setPointerCapture(ev.pointerId); } catch { /* (it is up already) */ }
-    const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, move = q => put(o.at(q, from, lo, hi), id, true);
-    const up = () => { root.S88Plain.dragging = false; paint(false); o.done && o.done(); };
+    const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, far = q => Math.hypot(q.clientX - from.x, q.clientY - from.y) > 4;
+    let moved = false; const move = q => { moved = moved || far(q); put(o.at(q, from, lo, hi), id, true); };
+    const up = () => { root.S88Plain.dragging = false; paint(false); if (moved || v !== from.v || !o.pressed?.(from)) o.done && o.done(); };
     // (a second finger takes it back: ui/kit/hold.js. A page with no song has nothing to take back)
-    if (root.S88Hold && root.S88Doc?.provisional) { if (!root.S88Hold.start(ev, { move, end: up, cancel() { v = from.v; up(); } })) return; }
+    if (root.S88Hold && root.S88Doc?.provisional) { if (!root.S88Hold.start(ev, { move, end: up, cancel() { v = from.v; moved = true; up(); } })) return; }
     else {
       const off = () => { for (const [k, f] of [['pointermove', move], ['pointerup', off], ['pointercancel', off]]) e.removeEventListener(k, f); up(); };
       for (const [k, f] of [['pointermove', move], ['pointerup', off], ['pointercancel', off]]) e.addEventListener(k, f);
@@ -66,7 +69,7 @@ function valued(e, o, show) {
     if (o.jump) put(o.at(ev, from, lo, hi), id, true);
   };
   // (a finger that scrolls the page over a control does not turn it: ui/kit/hold.js)
-  const tap = ev => { if (o.disabled) return; e.focus({ preventScroll: true }); if (o.jump) { put(o.at(ev, { x: ev.clientX, y: ev.clientY, v }, lo, hi), 'tap' + (++drags)); o.done && o.done(); } };
+  const tap = ev => { if (o.disabled || o.pressed?.({ x: ev.clientX, y: ev.clientY })) return; e.focus({ preventScroll: true }); if (o.jump) { put(o.at(ev, { x: ev.clientX, y: ev.clientY, v }, lo, hi), 'tap' + (++drags)); o.done && o.done(); } };
   if (root.S88Hold?.over) root.S88Hold.over(e, begin, tap); else e.addEventListener('pointerdown', begin);
   paint(false);
   return e;
@@ -87,8 +90,8 @@ function valued(e, o, show) {
  *    up, thin, bare      standing; low, for a row in a list; with no words, where the page says them beside it
  *    icon, color         a small picture (an element), and the colour of its kind
  *    set(v, gesture), done()
- *  Drag it; hold Shift for a fifth of the speed; the arrows, Page Up and Down, Home and End; a number typed on it, or Enter, to type
- *  one; a double click puts it back. e.sees(v) shows a value that something else has set; e.typed() asks for one */
+ *  Drag it; hold Shift for a fifth of the speed; the arrows, Page Up and Down, Home and End; a number typed on it, or Enter, or a press
+ *  on its number, to type one; a double click puts it back. e.sees(v) shows a value that something else has set; e.typed() asks for one */
 function range(o) {
   const lo = o.min ?? 0, hi = o.max ?? 100, C = o.curve, span = hi - lo || 1; let up = !!o.up;
   const place = C ? v => clamp(C.from(v), 0, 1) : v => clamp((v - lo) / span, 0, 1), value = C ? C.to : f => lo + f * span;
@@ -96,7 +99,7 @@ function range(o) {
   const marks = (o.marks || []).map(m => Array.isArray(m) ? m : [m, '']), at = (f, more) => ({ style: { '--r': f.toFixed(4) }, ...more });
   const e = h('div', { class: ['rg', o.thin && 'thin', o.bare && 'bare', o.disabled && 'off'].filter(Boolean).join(' '), title: o.about || o.label },
     h('span', { class: 'rg-way' }, o.meter && h('em'), h('i'), (o.moves || []).map(m => h('s', { title: m.name, style: { '--by': Math.min(1, Math.abs(m.by)) } })),
-      marks.map(m => h('q', at(place(m[0]), { title: m[1] || null }))), rest != null && rest > 0.01 && rest < 0.99 && h('q', at(rest, { class: 'def' })), h('u')),
+      marks.map(m => h('q', at(place(m[0]), { title: m[1] || null }))), rest != null && rest > 0.01 && rest < 0.99 && h('q', at(rest, { class: 'def', title: root.S88L10n ? root.S88L10n.t('control-usual') : null })), h('u')),
     o.icon && h('span', { class: 'rg-pic' }, o.icon), h('b', null, o.label), h('output'));
   if (o.color) e.style.setProperty('--c', o.color);
   e.style.setProperty('--mid', mid);
@@ -105,16 +108,18 @@ function range(o) {
   const out = e.lastChild, long = () => { const r = e.getBoundingClientRect(); return Math.max(60, up ? r.height : r.width); };
   const along = (ev, from) => clamp(place(from.v) + (up ? from.y - ev.clientY : ev.clientX - from.x) / long() * (ev.shiftKey ? 0.2 : 1), 0, 1);
   const caught = (f, ev) => { if (!ev.shiftKey) for (const m of marks) if (Math.abs(place(m[0]) - f) < 5 / long()) return m[0]; return value(f); };
-  valued(e, { ...o, place, at: (ev, from) => caught(along(ev, from), ev) }, (f, text, live) => { e.share = f; e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
+  // (a press on the number that turns nothing asks for one: a finger has no Enter to press)
+  const pressed = ({ x, y }) => { const r = out.getBoundingClientRect(), room = 8; if (!r.width || x < r.left - room || x > r.right + room || y < r.top - room || y > r.bottom + room) return false; e.typed(); return true; };
+  valued(e, { ...o, place, pressed, at: (ev, from) => caught(along(ev, from), ev) }, (f, text, live) => { e.share = f; e.classList.toggle('home', rest != null && Math.abs(f - rest) < 0.025); e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
   /** a share of its length, as a hand on a picture of it gives it (strip, below) */
   e.turn = (f, id) => e.put(value(clamp(f, 0, 1)), id, true); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
   e.typed = first => {
     if (o.disabled || e.querySelector('input')) return;
     const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }); let over = false;
-    const end = keep => { if (over) return; over = true; const n = keep ? (o.parse || number)(box.value) : NaN; box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags)); o.done && o.done(); } };
+    const end = keep => { if (over) return; over = true; const n = keep ? (o.parse || number)(box.value) : NaN; root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags)); o.done && o.done(); } };
     for (const k of ['pointerdown', 'dblclick']) box.addEventListener(k, ev => ev.stopPropagation());
     box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { end(ev.key === 'Enter'); e.focus({ preventScroll: true }); } });
-    box.addEventListener('blur', () => end(true)); e.append(box); box.focus(); if (first == null) box.select();
+    box.addEventListener('blur', () => end(true)); e.append(box); root.S88Plain.typing = box; box.focus(); if (first == null) box.select();
   };
   e.addEventListener('keydown', ev => { if (ev.target !== e || ev.metaKey || ev.ctrlKey || ev.altKey) return; const digit = /^[0-9.,-]$/.test(ev.key); if (digit || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); e.typed(digit ? ev.key : null); } });
   return e;
@@ -151,6 +156,8 @@ function strip(o) {
       root.S88Plain.dragging = true; e.classList.add('turning'); tell();
     };
     d.addEventListener('pointerdown', begin);
+    const back = mine.map(p => p.back).filter(Boolean); d.back = back.length ? () => { back.forEach(f => f()); draw(); tell(); } : null; if (d.back) d.addEventListener('dblclick', d.back);
+    d.open = o.open || !o.flip ? null : o.flip;
     d.addEventListener('keydown', ev => { const by = { ArrowRight: [q.x && o.parts[q.x[0]], 0.01], ArrowLeft: [q.x && o.parts[q.x[0]], -0.01], ArrowUp: [q.y && o.parts[q.y], 0.01], ArrowDown: [q.y && o.parts[q.y], -0.01] }[ev.key]; if (!by?.[0]) return;
       ev.preventDefault(); ev.stopPropagation(); by[0].turn(by[0].share + by[1] * (ev.shiftKey ? 5 : 1), 'key:' + d.dataset.song); draw(); tell(); });
     way.append(d); tell(); return [d, q];
@@ -165,7 +172,7 @@ function strip(o) {
   // (what a song line, a controller or another page sets is seen here too)
   let due = 0; for (const p of kids) p.shown = live => { if (!live && !due) due = requestAnimationFrame(() => { due = 0; draw(); }); };
   /** so many whole lines high */
-  e.rise = n => { e.style.setProperty('--rise', n); e.classList.toggle('tall', n > 2); return e; };
+  e.redraw = draw; e.rise = n => { e.style.setProperty('--rise', n); e.classList.toggle('tall', n > 2); return e; };
   draw(); return e;
 }
 /** a number as a person writes it: 1,5 or 8k or -3 dB or 25 left */

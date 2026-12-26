@@ -33472,6 +33472,13 @@
    ]
   },
   {
+   "id": "7f41d66640",
+   "text": "Press Show me to open the devices of the bass. While the song plays, hold the point on the Filter, which is Bright, and move it a long way left and back.",
+   "at": [
+    "tutorials/acid:81 map:ask"
+   ]
+  },
+  {
    "id": "7f46bc9856",
    "text": "Until they meet",
    "at": [
@@ -51613,13 +51620,6 @@
    "text": "OUT.",
    "at": [
     "libraries/euro-voices:29 @module about"
-   ]
-  },
-  {
-   "id": "c2eb73a7cc",
-   "text": "Press Show me to open the devices of the bass. While the song plays, hold Bright and turn it a long way down and back up.",
-   "at": [
-    "tutorials/acid:81 map:ask"
    ]
   },
   {
