@@ -162,13 +162,13 @@ C.defs('global', [
     when: (c, a) => !!M.call && (a.t == null ? A.unfollowing(c.s).length > 0 : !!c.s.tracks[a.t] && c.s.tracks[a.t].mode !== 3 && (c.s.tracks[a.t].follow || 'DEGREE') === 'OFF'),
     tip: (c, a) => a.t == null ? 'Every pitched track follows the chords' : (c.s.tracks[a.t] || c.tr).name + ' follows the chords',
     gen: (c, r) => { const u = A.unfollowing(c.s); return !u.length ? null : r() < 0.5 ? {} : { t: u[Math.floor(r() * u.length)] }; },
-    run: (c, a) => Promise.resolve(M.call('adoptFollow', JSON.stringify(c.s))).then(out => {
+    run: (c, a) => Promise.resolve(M.call('adoptFollow', JSON.stringify(c.s), 1)).then(out => {
       if (typeof out === 'string') { try { out = JSON.parse(out); } catch (e) { out = null; } }
       const ops = out && out.tracks ? adoptOps(M.song, out, a.t) : [];
       const done = new Set(ops.filter(o => o.path.length === 3 && o.path[2] === 'follow').map(o => /** @type {number} */ (o.path[1]))), want = a.t == null ? A.unfollowing(M.song) : [a.t];
-      // (a track the engine could not rewrite to sound as now follows all the same: its notes read against the home chord, the chords move them)
-      const moved = want.filter((/** @type {number} */ i) => !done.has(i));
-      for (const i of moved) ops.push(O.set(['tracks', i, 'follow'], 'DEGREE'));
+      // (what the engine could not rewrite to sound as now follows all the same: its notes read against the home chord, the chords move them)
+      const moved = want.filter((/** @type {number} */ i) => !done.has(i) || out.tracks[i].moved);
+      for (const i of moved) if (!done.has(i)) ops.push(O.set(['tracks', i, 'follow'], 'DEGREE'));
       const who = (/** @type {number[]} */ ts) => ts.length > 2 ? ts.length + ' tracks' : ts.map(i => M.song.tracks[i].name).join(', '); // (a status line stays short)
       Host.say(want.length ? who(want) + ' follow' + (want.length === 1 ? 's' : '') + ' the chords' + (moved.length ? (done.size ? '. ' + who(moved) + ': notes moved' : ': notes moved') : '') : 'Nothing to change');
       return ops;

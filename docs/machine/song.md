@@ -353,6 +353,15 @@ Numerals count the scale's degrees when it has seven notes, and the major scale'
 
 A track's `follow` moves its notes from the home chord, or the first chord where there is none, to the chord that sounds. DEGREE moves them inside the scale. SEMITONE moves the shape as it is. CHORD TONES sends each to the nearest tone of the chord. `spellChord` picks the keys of a chord so that they move as little as they can from the last.
 
+A chord whose lowest note is not its root (`inv`, `bass`, or a `pedal` that reaches it) is heard in what follows it. `playTurned` in `Mangles.cpp` works it out after the notes have moved, for the notes struck together:
+
+- A track with the BASS role (`inferRole` in `Mix.cpp`) plays the lowest note where it would play the root, or where the pattern has the home chord's root. Its other notes stay.
+- Three notes or more at once go to the nearest tones of the chord. A note a whole tone from the chord's tones is a colour, and stays. When no BASS follows in the scene, the lowest of them is the chord's lowest note.
+- When no BASS follows, the lowest of the tracks that do also plays it for the root when it plays one or two notes at once. A singer is never that track, and a lead only when there is no other.
+- A FOLLOW or THEME mangle counts as following. A PROGRESSION plays the lowest note by itself.
+
+Muting changes no notes. A chord with its root lowest is not touched, so nothing else changes. `adoptFollow(song, 1)` makes a track follow when only some of its patterns can be rewritten, and its `moved` counts the others.
+
 The commands are `chord.add`, `chord.deg`, `chord.q`, `chord.beats`, `chord.suggest` and the rest of `chord.`, and `scene.prog` and `scene.newProg`. [Chords](../../ui/docs/chords.md) is the lesson. The code is `src/stellate88/Chords.cpp`, `Harmony.cpp` and `ui/os/app/chords.js`. The Studio shows the chords as a row over the arrangement, and the machine has a CHORDS page.
 
 ### The tempo curve
