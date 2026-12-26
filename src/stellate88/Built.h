@@ -74,7 +74,7 @@ struct Pool {
 struct Registry {
     std::vector<std::shared_ptr<Pool>> pools;
     // every BUILT operator of the song given its pool (made, or grown to the voices the song may ask of it)
-    void provision(Song& s, double sr);
+    void provision(Song& s, double sr, uint64_t clock); // (clock: the samples made so far)
     std::vector<int> silent; bool fewer = false; // (there was no memory left: the tracks that have no voice, and whether some have fewer)
 };
 

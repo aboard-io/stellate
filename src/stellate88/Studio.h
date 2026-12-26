@@ -123,6 +123,7 @@ public:
     void sungMade(int ticket, const SungStore::Sound& made); // a fixed take from another thread, put in the song
     void sungNow(bool now); // now: each edit is finished before it returns, and what was waiting is finished here
     long takeRoom() const; // bytes free for them
+    long takesUsed() const; // and what they have
     int mediaVersion() const { return mediaVer; }
     // ---- THE LOOPER (section 60): loop k told what to do (a LoopAct's name); its buffers made the first time it records
     // (loopSecs of stereo at the engine's rate, its undo beside it). KEEP: loop k as a take, a clip on AUDIO track t at

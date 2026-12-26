@@ -61,7 +61,7 @@ double parseRawNumber(const char* raw, size_t len, bool& ok) {
     return d > 1e12 ? 1e12 : d < -1e12 ? -1e12 : d;
 }
 
-bool hasBareNegZero(const std::string& text) {
+bool hasBareNegZero(std::string_view text) {
     const size_t n = text.size();
     for (size_t i = 0; i + 1 < n; ++i) {
         if (text[i] == '-' && text[i + 1] == '0') {
@@ -323,15 +323,15 @@ Json& Json::set(const std::string& key, Json v) {
     return members().back().second;
 }
 
-Json Json::parse(const std::string& text, bool* ok) {
+Json Json::parse(std::string_view text, bool* ok) {
     yyjson_read_err err {};
     // YYJSON_READ_NOFLAG is strict RFC 8259: trailing junk, comments, NaN and Inf are refused.
     // When a bare "-0" appears, keep the raw validated number token so "-0.0"'s sign bit matches strtod().
     const yyjson_read_flag flg = hasBareNegZero(text) ? YYJSON_READ_NUMBER_AS_RAW : YYJSON_READ_NOFLAG;
     yyjson_doc* doc = yyjson_read_opts(const_cast<char*>(text.data()), text.size(), flg, nullptr, &err);
     if (doc == nullptr) { // (its words, not its shape: once more with them made good)
-        const std::string mended = mendStrings(text);
-        if (mended != text) doc = yyjson_read_opts(const_cast<char*>(mended.data()), mended.size(), flg, nullptr, &err);
+        const std::string mended = err.code == YYJSON_READ_ERROR_MEMORY_ALLOCATION ? std::string() : mendStrings(std::string(text));
+        if (!mended.empty() && mended != text) doc = yyjson_read_opts(const_cast<char*>(mended.data()), mended.size(), flg, nullptr, &err);
         if (doc == nullptr) {
             if (ok != nullptr) *ok = false;
             return {};

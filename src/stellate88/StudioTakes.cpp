@@ -5,12 +5,13 @@
 
 namespace s88 {
 
-long Studio::takeRoom() const {
+long Studio::takesUsed() const {
     long used = sung.bytes();
     for (const auto& kv : med.items) if (kv.second.take && !away(kv.first)) used += kv.second.bytes();
     for (const auto& kv : takesOpen) if (kv.second.second) used += (kv.second.second->frames() / Take::partFrames + 1) * Take::partFrames * kv.second.second->frameBytes();
-    return std::max(0L, std::min(takeBytesMost - used, long(std::min(heap::room(), size_t(1) << 30))));
+    return used;
 }
+long Studio::takeRoom() const { return std::max(0L, std::min(takeBytesMost - takesUsed(), long(std::min(heap::room(), size_t(1) << 30)))); }
 
 int Studio::addTake(TakePtr take, const std::string& name, double bpm) {
     if (!take || take->n < 1) return -1;

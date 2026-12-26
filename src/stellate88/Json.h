@@ -4,6 +4,7 @@
 #pragma once
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -59,7 +60,7 @@ public:
     const Object& members() const;
     Object& members();
 
-    static Json parse(const std::string& text, bool* ok = nullptr);
+    static Json parse(std::string_view text, bool* ok = nullptr);
     std::string dump() const;
 
 private:

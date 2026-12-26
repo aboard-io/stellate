@@ -58,7 +58,7 @@ struct Use {
 struct Registry {
     std::vector<std::shared_ptr<Pool>> pools;
     std::vector<std::shared_ptr<Use>> kept; // (a voice's moved copy of its patch may be the last to hold one: it must not be the audio thread that frees it)
-    void provision(Song& s, double sr);
+    void provision(Song& s, double sr, uint64_t clock); // (clock: the samples made so far)
     std::vector<int> silent; bool fewer = false; // (there was no memory left: the tracks that have no voice or instrument, and whether some have fewer)
 };
 

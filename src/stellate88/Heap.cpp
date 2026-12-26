@@ -21,6 +21,9 @@ void* cushion = nullptr;
 #ifdef __EMSCRIPTEN__
 // (operator new found nothing: once more, without the cushion. Nothing asked for with fits() comes to this)
 void nothingLeft() {
+#ifdef S88_TRAP_NEW
+    __builtin_trap(); // (a build that shows who asked without fits())
+#endif
     if (cushion == nullptr) { std::set_new_handler(nullptr); return; }
     std::free(cushion);
     cushion = nullptr;

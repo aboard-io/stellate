@@ -26,6 +26,8 @@ int padKind(Track& tr, int p, const Song& S, double sr) {
 }
 } // namespace
 
+constexpr int METER_BLOCK = ONE_THREAD ? 128 : 16; // (a page's blocks are 128; a host's are as it likes)
+
 template <class F> void Engine::eachPart(Song& S, F f) {
     const auto insert = [&](Part<InsertProc>& p, int kind, bool ring) {
         f(p, kind, [&] { auto i = made<InsertProc>(); i->prepare(sr, ring, true, true); return i; }); // (each then given what its effect needs: fillInsert)
@@ -110,7 +112,7 @@ template <class F> void Engine::eachPart(Song& S, F f) {
         for (int k = 0; k < numFx; ++k) line(pdcGroupSend[g][k], here && (k < legacyFx || S.fx[size_t(k)].type != FX_OFF), 2);
         for (int k = 0; k < maxInserts; ++k) line(pdcKey[numTracks + g][k], here && k < G.nInserts && keyed(G.inserts[size_t(k)]), 1);
     }
-    f(meterLag, room, [&] { return made<MeterLag<lagK>>(MeterLag<lagK>::rows(room)); });
+    f(meterLag, room, [&] { return made<MeterLag<lagK>>(MeterLag<lagK>::rows(room, METER_BLOCK)); });
     line(pdcLoop, true, 2); // (last: the audio thread runs the plan once it is there)
 }
 
@@ -125,6 +127,7 @@ void Engine::dropParts(Song& S, bool atOnce) {
 // for again with the next change. First what every track needs, then the sends, then the tracks' effects in their order
 namespace {
 Need partNeed(const Part<PdcLine>&, int kind) { return { size_t(kind) * 2 * sizeof(float) + 256, size_t(kind) * sizeof(float) }; }
+template <int K> Need partNeed(const Part<MeterLag<K>>&, int kind) { const size_t n = MeterLag<K>::bytes(MeterLag<K>::rows(kind, METER_BLOCK)); return { n, n }; }
 Need partNeed(const Part<RemixRing>&, int kind) { return { size_t(kind) * 5 * sizeof(float) / 2, size_t(kind) * sizeof(float) }; } // (and its echo)
 Need partNeed(const Part<Layers>&, int kind) { return { size_t(kind) * 56 * heap::KB, size_t(kind) * 53 * heap::KB }; }
 template <class T> Need partNeed(const Part<T>&, int) { return { 104 * heap::KB, 90 * heap::KB }; } // (the largest of the others: a rack's outputs)
@@ -139,7 +142,7 @@ void Engine::leaveOut(Song& S) {
         using P = std::decay_t<decltype(p)>;
         if (kind == 0 || p.kind() == kind) return;
         if constexpr (own<P>) all += partNeed(p, kind);
-        if constexpr (std::is_same_v<P, Part<PdcLine>>) lines += partNeed(p, kind);
+        if constexpr (late<P>) lines += partNeed(p, kind);
         if constexpr (std::is_same_v<P, Part<RemixRing>>) ring += partNeed(p, kind);
     });
     struct Ask { Need need; InsertSlot* slot; int send; LeftOut said; };

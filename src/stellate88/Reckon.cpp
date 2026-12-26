@@ -95,11 +95,12 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr, bool pad) {
     switch (t) {
     case INS_DRIVE: case INS_FUZZ: n += Need(10 * KB, 4 * KB); break;
     case INS_DOUBLER: case INS_MULTIMODE: n += kb(48, 18, sr); break;
-    case INS_MOTH: n += kb(90, 36, sr); break;
+    case INS_MOTH: n += kb(105, 36, sr); break;
+    case INS_HARMONIZER: n += kb(45, 16, sr); break;
     case INS_PITCHFIX: n += kb(340, 210, sr); break;
     case INS_SURGICAL: n += kb(20, 17, sr); break;
     case INS_AQUARIUM: n += kb(8, 8, sr); break;
-    case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 120, 512 * KB); break;
+    case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 160, 520 * KB); break;
     case INS_CONVOLVER: n += convolverNeed(s, sr); break;
     case INS_USER:
         if (s.drone) n += kb(9400, 1240, sr);        // (both its sides, its echo and its hall)

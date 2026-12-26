@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { banks } from './banks.mjs';
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = f => join(root, 'ui', f);
@@ -127,8 +128,7 @@ const held = async () => ({ song: JSON.parse(JSON.stringify(M.song)), media: M.a
 async function render({ song, media }, secs, mode = 'SONG') {
   const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
-  const load = (f, file) => { const j = str(readFileSync(ui(file + '.json'), 'utf8')), b = readFileSync(ui(file + '.wav')), p = m._malloc(b.length); m.HEAPU8.set(b, p); f(j, p, b.length); m._free(j); m._free(p); };
-  m._s88_init(sr, block); load(m._s88_load_library, 'samples'); load(m._s88_load_tables, 'tables');
+  m._s88_init(sr, block); banks(m, S88Engine);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } };
   const s = JSON.parse(JSON.stringify(song)), map = {};
   for (const t of media || []) { let id = 0; for (const [m, pcm] of M.mediaPuts(t)) id = call('audioPut', id, m, pcm); if (id > 0) map[t.id] = id; }

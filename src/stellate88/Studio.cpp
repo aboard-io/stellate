@@ -93,11 +93,11 @@ bool Studio::editFits() {
 // A song that is opened is read while the one before it plays on: its document (twice as long as it is read), then the song
 // made of it and a copy
 bool Studio::songFits(const SongNeed& n) {
-    const size_t all = n.doc + std::max(n.doc + n.text, 2 * n.song);
-    if (heap::spare(all)) return true;
+    const size_t all = n.doc + std::max(n.doc + n.reading(), 2 * n.song), piece = n.text > 0 ? n.reading() : 0;
+    if (heap::spare(all, piece)) return true;
     eng->collectGarbage();
     letGo();
-    return heap::spare(all) || lack("song");
+    return heap::spare(all, piece) || lack("song");
 }
 
 // (idle, once a second) What was left out, asked for again when some of it could be had: the song before is gone by now, or an
@@ -1727,7 +1727,7 @@ Json Studio::budgetJson() const {
         if (out.count(id)) { Json g = Json::object(); g.set("id", id); g.set("name", md->name); g.set("bytes", double(md->bytes())); gone.push(std::move(g)); }
     }
     r.set("items", items);
-    { Json tk = Json::object(); const double room = double(takeRoom()); tk.set("used", double(takeBytesMost) - room); tk.set("room", room); r.set("takes", tk); } // (the takes: a room of their own, 44.12)
+    { Json tk = Json::object(); const double room = double(takeRoom()); tk.set("used", double(takesUsed())); tk.set("room", room); r.set("takes", tk); } // (the takes: a room of their own, 44.12)
     r.set("unloaded", gone);
     // the ROM cards (section 41) in their slots: each its own memory; used when a sound of the song reads it (noteCardsUsed)
     const std::set<std::string>& used = cardsUsed;

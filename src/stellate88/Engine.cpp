@@ -202,8 +202,8 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         coming_ = s->coming.fits() ? s->coming : Need(); // (if not even they fit, the notes have what there is)
     }
     // ---- BUILT (Built.h): each modelled instrument the song plays, its pool of voices made here
-    if (s) builtPools.provision(s->song, sr);
-    if (s) netPools.provision(s->song, sr); // (Net.h)
+    if (s) builtPools.provision(s->song, sr, sampleClock);
+    if (s) netPools.provision(s->song, sr, sampleClock); // (Net.h)
     if (s) provisionSingers(s->song);       // (SingerTrack.cpp)
     if (s) {
         Song& S = s->song;

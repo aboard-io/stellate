@@ -13,6 +13,8 @@ class Json;
 namespace mc { struct Prog; }
 namespace graph { struct Program; }
 
+constexpr size_t poolsSpare = 10 * heap::MB; // less than that, and the voices of an instrument that is in no song are let go at once
+
 struct Need {
     size_t bytes = 0, piece = 0; // (piece: its largest block)
     Need() = default;
@@ -27,7 +29,10 @@ Need programNeed(const mc::Prog& p, double sr);                                 
 Need rackNeed(const graph::Program& p, double sr);                                  // a rack, for one voice
 
 // Text of a song: the values made of it, and then the song itself. Reckoned before either
-struct SongNeed { size_t text = 0, doc = 0, song = 0; };
+struct SongNeed {
+    size_t text = 0, doc = 0, song = 0;
+    size_t reading() const { return text + text * 8 / 3 + 1024; } // (the reader's own while it reads: a copy of the text, and a block for the values that is a guess)
+};
 SongNeed songNeed(const char* json, size_t length);
 inline SongNeed songNeed(const std::string& json) { return songNeed(json.data(), json.size()); }
 SongNeed songNeed(const Json& doc);

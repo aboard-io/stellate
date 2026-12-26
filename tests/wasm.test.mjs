@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { banks } from './banks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ui = f => join(root, 'ui', f);
@@ -25,14 +26,7 @@ async function engine(sr = 48000, block = 128) {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(sr, block);
-  const pj = str(libJson), pb = m._malloc(libBytes.length);
-  m.HEAPU8.set(libBytes, pb);
-  m._s88_load_library(pj, pb, libBytes.length);
-  m._free(pj); m._free(pb);
-  const tw = readFileSync(ui('tables.wav')), tj = str(readFileSync(ui('tables.json'), 'utf8')), pt = m._malloc(tw.length);
-  m.HEAPU8.set(tw, pt);
-  m._s88_load_tables(tj, pt, tw.length);
-  m._free(tj); m._free(pt);
+  banks(m, S88Engine);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
   const render = (frames, out) => {
     for (let done = 0; done < frames; done += block) {
@@ -208,12 +202,16 @@ for (const clock of [true, false]) {
   const p = new Proc({ processorOptions: { wasm: wasmBinary } });
   const answer = async id => { for (let i = 0; i < 200; ++i) { const r = sent.find(m => m.type === 'result' && m.id === id); if (r) return JSON.parse(r.json); await new Promise(res => setTimeout(res, 5)); } return undefined; };
   // a message before the engine is there waits for it (as the page sends the library at once)
-  p.port.onmessage({ data: { type: 'library', id: 1, json: libJson, bytes: libBytes } });
+  const lib = S88Engine.wavData(libBytes); // (its list, and then what the song reads of it: as a page does)
+  const bring = () => { for (const m of sent.filter(m => m.type === 'need')) { sent.splice(sent.indexOf(m), 1); p.port.onmessage({ data: { type: 'pieces', list: m.list.map(([id, file, at, n]) => [id, file === 'samples' ? Uint8Array.from(libBytes.subarray(lib.at + at, lib.at + at + n)).buffer : null]) } }); } };
+  p.port.onmessage({ data: { type: 'library', id: 1, json: libJson, bytes: lib.bytes } });
   for (let i = 0; i < 400 && !sent.some(m => m.type === 'ready'); ++i) await new Promise(res => setTimeout(res, 5));
   check(sent.some(m => m.type === 'ready' && m.sampleRate === sr), 'it says ready at the rate');
   check((await answer(1)) === true, 'the library loads through it');
   p.port.onmessage({ data: { type: 'call', id: 2, cmd: 'setSong', args: [demo] } });
+  bring();
   p.port.onmessage({ data: { type: 'call', id: 3, cmd: 'play', args: [] } });
+  bring();
   const out = [[new Float32Array(128), new Float32Array(128)]];
   let peak = 0;
   for (let b = 0; b < Math.ceil(sr / 128); ++b) { p.process([[]], out); for (const v of out[0][0]) peak = Math.max(peak, Math.abs(v)); }

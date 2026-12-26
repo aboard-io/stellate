@@ -11,12 +11,14 @@
 #include "Instrument.h"
 #include "Kinds.h"
 #include "Model.h"
+#include "Part.h"
 #include "Reckon.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <map>
 #include <mutex>
+#include <set>
 
 namespace s88 {
 namespace built {
@@ -316,7 +318,7 @@ int voicesWanted(const Song& s, const std::string& key) {
 }
 } // namespace
 
-void Registry::provision(Song& s, double sr) {
+void Registry::provision(Song& s, double sr, uint64_t clock) {
     // Shared by every instance. Never rewrite callbacks while another
     // worker is provisioning a song or a voice is playing.
     static std::once_flag registered;
@@ -333,6 +335,11 @@ void Registry::provision(Song& s, double sr) {
         }
     };
     silent.clear(); fewer = false;
+    if (ONE_THREAD && !heap::fits(poolsSpare)) { // (little is left: a pool of an instrument no longer in a song waits for nothing once it is quiet)
+        std::set<std::string> keys;
+        each([&](Op& o, int) { keys.insert(descOf(o.inst, o.wave)); });
+        pools.erase(std::remove_if(pools.begin(), pools.end(), [&](const std::shared_ptr<Pool>& p) { return p.use_count() == 1 && !keys.count(p->key) && p->used.load(std::memory_order_relaxed) + 4096 < clock; }), pools.end());
+    }
     each([&](Op& o, int t) {
         o.built.reset();
         o.builtVoxMask = 0;

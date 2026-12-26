@@ -847,7 +847,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         m.run(inL.data(), inR.data(), outL.data(), outR.data(), int(n), k, tr ? a[13][0].num(120) : 120, tr ? a[13][1].num(0) : 0, tr ? a[13][2].num(0) : 0);
         Json r = Json::array(), l = Json::array(), rr = Json::array();
         for (size_t i = 0; i < n; ++i) { l.push(Json(double(outL[i]))); rr.push(Json(double(outR[i]))); }
-        r.push(l); r.push(rr);
+        r.push(std::move(l)); r.push(std::move(rr));
         return r;
     }
     if (cmd == "tapWatch") { // (placeKind, index, slot, kind) -> { id, error }

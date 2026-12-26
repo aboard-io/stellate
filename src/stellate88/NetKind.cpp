@@ -2,6 +2,7 @@
 #include "Net.h"
 #include "Kinds.h"
 #include "Model.h"
+#include "Part.h"
 #include "Reckon.h"
 #include "UnitFx.h"
 #include <algorithm>
@@ -132,7 +133,7 @@ Voice* Pool::claim(const void* owner, uint64_t now) {
     return best;
 }
 
-void Registry::provision(Song& s, double sr) {
+void Registry::provision(Song& s, double sr, uint64_t clock) {
     silent.clear(); fewer = false;
     struct Want { int voices = 0, track = -1; std::vector<bool> places; };
     std::map<Pool*, Want> want;
@@ -184,6 +185,8 @@ void Registry::provision(Song& s, double sr) {
     }
     const auto now = std::chrono::steady_clock::now();
     auto still = std::make_shared<std::vector<std::shared_ptr<Pool>>>();
+    if (ONE_THREAD && !heap::fits(poolsSpare)) // (little is left: one that is in the song no more waits for nothing once it is quiet)
+        pools.erase(std::remove_if(pools.begin(), pools.end(), [&](const std::shared_ptr<Pool>& p) { return !want.count(p.get()) && p->used.load(std::memory_order_relaxed) + 4096 < clock; }), pools.end());
     for (size_t i = 0; i < pools.size();) {
         Pool& p = *pools[i]; const auto w = want.find(&p); const uint64_t u = p.used.load(std::memory_order_relaxed);
         if (w != want.end()) {

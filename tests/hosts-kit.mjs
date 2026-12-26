@@ -2,6 +2,7 @@
 // the browser's engine to hear a song by.
 import { createRequire } from 'node:module';
 import { readFileSync, existsSync } from 'node:fs';
+import { banks } from './banks.mjs';
 const require = createRequire(import.meta.url);
 export const root = new URL('../', import.meta.url), H = require('./headless.js').boot(), SR = 48000;
 await H.ready;
@@ -10,14 +11,13 @@ export const clone = x => JSON.parse(JSON.stringify(x));
 const engineDir = process.env.S88_ENGINE_DIR || new URL('ui/', root).pathname;
 const base = require('node:path').resolve(engineDir, 's88engine');
 const S88Engine = require(base + '.js'), wasm = readFileSync(base + '.wasm');
-const tw = readFileSync(new URL('ui/tables.wav', root)), tj = readFileSync(new URL('ui/tables.json', root), 'utf8');
 export const lib = name => { for (const d of ['modular/', '']) { const p = new URL('ui/spl/libraries/' + d + name + '.spl', root); if (existsSync(p)) return readFileSync(p, 'utf8'); } return null; };
 export const file = id => readFileSync(new URL('ui/spl/racks/' + id + '.spl', root), 'utf8');
 /** an engine playing SONG: play(seconds) its left side, stereo(seconds), a call to it */
 export const engine = async song => {
   const m = await S88Engine({ wasmBinary: wasm, print() {}, printErr() {} }); m._s88_init(SR, 128);
   const str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
-  { const j = str(tj), p = m._malloc(tw.length); m.HEAPU8.set(tw, p); m._s88_load_tables(j, p, tw.length); m._free(j); m._free(p); }
+  banks(m, S88Engine);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); try { return JSON.parse(r); } catch { return r; } };
   const stereo = (secs, size = 128) => { const n = Math.round(secs * SR / 128) * 128 / size, l = new Float32Array(n * size), r = new Float32Array(n * size);
     for (let b = 0; b < n; ++b) { m._s88_process(size); const p = m._s88_out_left() >> 2, q = m._s88_out_right() >> 2; l.set(m.HEAPF32.subarray(p, p + size), b * size); r.set(m.HEAPF32.subarray(q, q + size), b * size); } return { l, r }; };

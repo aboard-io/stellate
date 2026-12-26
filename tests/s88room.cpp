@@ -9,9 +9,11 @@
 #ifdef __APPLE__
 #include <malloc/malloc.h>
 static size_t sizeOf(void* p) { return malloc_size(p); }
+static size_t allInUse() { malloc_statistics_t s; malloc_zone_statistics(nullptr, &s); return s.size_in_use; } // (with what C code asks for: PocketFFT's tables)
 #else
 #include <malloc.h>
 static size_t sizeOf(void* p) { return malloc_usable_size(p); }
+static size_t allInUse() { return mallinfo2().uordblks; }
 #endif
 
 namespace { size_t live, big, peak; bool on; void* got(void* p, size_t n) { if (on) { live += sizeOf(p); big = std::max(big, n); peak = std::max(peak, live); } return p; } }
@@ -29,8 +31,9 @@ void check(bool ok, const std::string& what) { if (!ok) ++failures; if (!ok || s
 
 // slack: how far over it may be, and still be a fair guess
 template <class Make> void weigh(const std::string& name, const Need& n, double slack, Make make) {
+    const size_t was = allInUse();
     live = big = peak = 0; on = true;
-    { auto x = make(); on = false; }
+    { auto x = make(); on = false; live = std::max(live, allInUse() - std::min(was, allInUse())); }
     char b[200];
     std::snprintf(b, sizeof b, "%s: reckoned %.0f KB (blocks of %.0f), took %.0f (peak %.0f, blocks of %.0f)", name.c_str(), n.bytes / 1024., n.piece / 1024., live / 1024., peak / 1024., big / 1024.);
     check(n.bytes >= live && n.piece + 1024 >= std::min(big, n.bytes), b);

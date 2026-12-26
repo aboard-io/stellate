@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
+import { banks } from './banks.mjs';
 
 const read = path => readFileSync(new URL('../ui/' + path, import.meta.url));
 const window = {};
@@ -52,13 +53,9 @@ function call(name, ...args) {
   e._free(data);
   return result;
 }
-const samples = read('samples.wav');
 function init() {
   e._s88_init(48000, 128);
-  const lib = str(read('samples.json').toString()), wav = put(samples);
-  e._s88_load_library(lib, wav, samples.length);
-  e._free(lib);
-  e._free(wav);
+  banks(e, createEngine);
 }
 const kits = JSON.parse(read('presets/kits.json'));
 const sample = kits.flatMap(k => k.kit).find(p => p.ops[0].type === 'SAMPLE').ops[0];

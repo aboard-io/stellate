@@ -1205,9 +1205,10 @@ struct InsertNative final : mc::Native {
         s.type = t;
         s.mode = mode;
         for (int q = 0; q < std::max(16, insertKnobs(t)); ++q) s.p[q] = insertUnset(t, q);
-        ip.prepare(rate, true, false, false);
+        ip.prepare(rate, true, true, true); // (what its own type runs on, and no more)
         ip.provision(t);
         ip.provisionRing(t);
+        ip.provisionPack(t);
         ip.provisionConv(s);
         ip.provisionLib(t);
     }

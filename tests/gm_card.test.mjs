@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { banks } from './banks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ui = f => join(root, 'ui', f);
@@ -49,10 +50,10 @@ const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), prin
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
 const SR = 48000, BLOCK = 128;
 m._s88_init(SR, BLOCK);
-{ const lib = readFileSync(ui('samples.wav')), pj = str(readFileSync(ui('samples.json'), 'utf8')), pb = m._malloc(lib.length); m.HEAPU8.set(lib, pb); m._s88_load_library(pj, pb, lib.length); m._free(pj); m._free(pb); }
+const P = banks(m, S88Engine, ['samples', 'gm']), gmList = jsonText.toString('utf8');
 const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
-const card = on => { const n = str('GM'), j = str(on ? jsonText.toString('utf8') : ''), p = on ? m._malloc(bin.length) : 0; if (on) m.HEAPU8.set(bin, p);
-  const r = m._s88_load_card(n, j, p, on ? bin.length : 0); m._free(n); m._free(j); if (p) m._free(p); return r; };
+const card = on => { if (on) return P.list('card', gmList, bin.length, 'GM') ? gm.samples.length : 0;
+  const n = str('GM'), j = str(''), r = m._s88_load_card(n, j, 0, 0); m._free(n); m._free(j); return r; };
 const rms = secs => { let s = 0, n = 0; for (let k = 0; k < secs * SR / BLOCK; ++k) { m._s88_process(BLOCK); const L = m.HEAPF32.subarray(m._s88_out_left() >> 2, (m._s88_out_left() >> 2) + BLOCK); for (const x of L) { s += x * x; ++n; } } return 20 * Math.log10(Math.sqrt(s / n) + 1e-12); };
 const song = () => JSON.parse(call('getSong'));
 const sampleOf = t => song().tracks[t].patch.ops[0].sample;
@@ -60,6 +61,7 @@ const note = (ch, n, secs) => { m._s88_midi(0, 0x90 | ch, n, 100); const a = rms
 
 call('setSong', readFileSync(ui('songs/init.json'), 'utf8'));
 m._s88_status(0);
+card(false);
 const before = call('getSamples').length;
 check(card(true) === gm.samples.length, 'in: ' + gm.samples.length + ' zones added');
 const cs = call('cards');

@@ -84,7 +84,8 @@ template <int K>
 class MeterLag {
 public:
     explicit MeterLag(int rows = 4096) : ROWS(rows), row(size_t(rows)) {}
-    static int rows(int most) { return most / 16 + 4; } // (that many samples back, at blocks of 16 or more)
+    static int rows(int most, int block = 16) { return most / block + 4; } // (that many samples back, at blocks of so many or more)
+    static size_t bytes(int rows) { return size_t(rows) * sizeof(Row) + sizeof(MeterLag) + 64; }
     // this block's values (n samples from the engine's clock `at`) kept
     void push(uint64_t at, int n, const float* v) {
         head = (head + 1) % ROWS;

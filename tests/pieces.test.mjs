@@ -12,40 +12,43 @@ for (const n of ['samples', 'tables']) {
   const wav = readFileSync(ui(n + '.wav')), d = S88Engine.wavData(wav);
   files[n] = wav.subarray(d.at, d.at + d.bytes); lists[n] = readFileSync(ui(n + '.json'), 'utf8');
 }
-const read = (file, at, n) => file.startsWith('cards/') ? readFileSync(ui(file)) : files[file].subarray(at, at + n);
+const readAll = (file, at, n) => file.startsWith('cards/') ? readFileSync(ui(file)) : files[file].subarray(at, at + n);
 const groups = [...new Map(JSON.parse(lists.samples).map(s => [s.group || s.name, s])).keys()];
 const cubes = JSON.parse(lists.tables).filter(t => t.card).map(t => t.name);
 
-async function engine(whole = false) {
+async function engine(few = null, whole = false) { // (few: { n: 'samples' or 'tables', json, wav }, a file with little in it; whole: put in all at once)
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} }), P = S88Engine.pieces(m);
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   const raw = (cmd, ...a) => { const c = str(cmd), j = str(JSON.stringify(a)), r = m.UTF8ToString(m._s88_call(c, j)); m._free(c); m._free(j); return JSON.parse(r); };
   m._s88_init(48000, 128);
-  if (!whole) { P.list('library', lists.samples, files.samples.length); P.list('tables', lists.tables, files.tables.length); }
-  else for (const [n, f] of [['samples', m._s88_load_library], ['tables', m._s88_load_tables]]) { const b = readFileSync(ui(n + '.wav')), j = str(lists[n]), p = m._malloc(b.length); m.HEAPU8.set(b, p); f(j, p, b.length); m._free(p); m._free(j); }
+  const read = few ? (f, at, n) => few.wav.subarray(44 + at, 44 + at + n) : readAll;
+  if (few && !whole) P.list(few.n === 'samples' ? 'library' : 'tables', few.json, few.wav.length - 44);
+  else if (!few) { P.list('library', lists.samples, files.samples.length); P.list('tables', lists.tables, files.tables.length); }
+  else { const j = str(few.json), b = few.wav, p = m._malloc(b.length); m.HEAPU8.set(b, p); assert.equal((few.n === 'samples' ? m._s88_load_library : m._s88_load_tables)(j, p, b.length), 1); m._free(p); m._free(j); }
   const play = blocks => { const out = new Float32Array(blocks * 128); for (let i = 0; i < blocks; ++i) { m._s88_process(128); const l = m._s88_out_left() >> 2; out.set(m.HEAPF32.subarray(l, l + 128), i * 128); if (i % 12 === 0) m._s88_status(0); } return out; };
   return { m, P, raw, call: (...a) => P.run(read, () => raw(...a)), play, inUse: () => m._s88_heap(1) };
 }
-const river = JSON.parse(readFileSync(ui('songs/river.json'), 'utf8'));
-/** one track that plays one key on each beat, with OP as its only sound */
-const song = op => {
-  const s = JSON.parse(JSON.stringify(river)), tr = s.tracks.find(t => t.mode !== 1 && t.patch && t.patterns?.length);
-  s.tracks.forEach(t => { if (t !== tr) t.mute = 1; });
-  tr.patch.ops.forEach((o, k) => { if (k) o.level = 0; }); Object.assign(tr.patch.ops[0], { level: 80 }, op);
-  return s;
+/** the file N with only what IS says of its list in it (the whole of it is more than the engine has room for) */
+const only = (n, is) => {
+  const list = JSON.parse(lists[n]).filter(is), parts = []; let at = 0;
+  for (const x of list) { const size = n === 'samples' ? x.len : (x.pts || 256) * x.frames; const unit = n === 'samples' ? 1 : 256; parts.push(files[n].subarray(x.offset * unit * 2, (x.offset * unit + size) * 2)); x.offset = at / unit; at += size; } // (a table's place: in frames of 256)
+  const h = Buffer.alloc(44); h.write('RIFF', 0); h.writeUInt32LE(36 + at * 2, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(48000, 24); h.writeUInt32LE(96000, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(at * 2, 40);
+  return { n, json: JSON.stringify(list), wav: Buffer.concat([h, ...parts]) };
 };
+/** one track that plays OP and nothing else, by its keys */
+const song = op => ({ v: 4, name: 'ONE', bpm: 120, machine: { dac: 'CLEAN' }, tracks: [{ name: 'KEYS', mode: 0, level: 100, patch: { algo: 11, filter: 0, level: 100, ops: [{ level: 100, vel: 0, env: { a: 0, d: 400, s: 90, r: 100 }, ...op }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] } }] });
 const loud = x => Math.max(...x.map(Math.abs));
 const strike = (e, s) => { const t = s.tracks.findIndex(q => !q.mute); e.raw('noteOn', t, 60, 100); const x = e.play(60); e.raw('noteOff', t, 60); e.play(200); return x; };
 
 test('a sound is silent until its pieces come, then the same to the last sample', async () => {
   for (const op of [{ type: 'SAMPLE', sample: groups[0] }, { type: 'TABLE', table: cubes[0] }]) {
-    const s = song(op), a = await engine(), b = await engine(true);
+    const s = song(op), a = await engine(), few = op.sample ? only('samples', x => (x.group || x.name) === op.sample) : only('tables', x => x.name === op.table), b = await engine(few, true);
     assert.equal(a.raw('setSong', JSON.stringify(s)), true); b.raw('setSong', JSON.stringify(s));
     assert.ok(strike(a, s).every(Number.isFinite));
     const list = a.P.need(); assert.ok(list.length, 'it says what it lacks'); assert.deepEqual(a.P.need(), [], 'once');
-    const c = await engine(); c.call('setSong', JSON.stringify(s));
+    const c = await engine(few); c.call('setSong', JSON.stringify(s));
     const x = strike(c, s), y = strike(b, s); assert.ok(loud(y) > 0.001, JSON.stringify(op)); assert.deepEqual(x, y);
-    for (const [id, f, at, n] of list) a.P.put(id, read(f, at, n)); assert.ok(a.P.done()); a.play(20);
+    for (const [id, f, at, n] of list) a.P.put(id, readAll(f, at, n)); assert.ok(a.P.done()); a.play(20);
     assert.ok(loud(strike(a, s)) > 0.001);
   }
 });
@@ -64,7 +67,7 @@ test('a sound changed while playing, and undone, and forty more: the heap does n
   for (let k = 0; k < 40; ++k) {
     const op = k & 1 ? { type: 'TABLE', table: cubes[k % cubes.length] } : { type: 'SAMPLE', sample: groups[(k * 7) % groups.length] };
     e.raw('setSong', JSON.stringify(song(op)));
-    for (const [id, f, a, n] of e.P.need()) { e.P.put(id, read(f, a, n)); sent += n; } e.P.done();
+    for (const [id, f, a, n] of e.P.need()) { e.P.put(id, readAll(f, a, n)); sent += n; } e.P.done();
     assert.ok(e.play(30).every(Number.isFinite)); at.push(e.inUse());
   }
   assert.ok(sent > 8 << 20, 'more went through it than it may keep: ' + sent);
@@ -72,7 +75,7 @@ test('a sound changed while playing, and undone, and forty more: the heap does n
 });
 test('a command that reads a recording asks for it first', async () => {
   const e = await engine(), i = 5;
-  const r = e.raw('getSample', i); assert.equal(r, null); assert.ok(e.P.lacked()); e.P.feed(read);
+  const r = e.raw('getSample', i); assert.equal(r, null); assert.ok(e.P.lacked()); e.P.feed(readAll);
   assert.equal(e.raw('getSample', i).pcm.length > 100, true); assert.equal(e.P.lacked(), false);
 });
 test('a singer\'s net comes with a song that has her, sings, and goes when none does', async () => {
@@ -88,7 +91,7 @@ test('in the worklet: PLAY waits for its sounds, a hand does not, and nothing wa
   const w = await worklet({ engine: await S88Engine({ wasmBinary, print() {}, printErr() {} }), pieces: S88Engine.pieces });
   await w.ask({ type: 'library', json: lists.samples, bytes: files.samples.length }); await w.ask({ type: 'tables', json: lists.tables, bytes: files.tables.length });
   const playing = () => { w.turn(30); return JSON.parse(w.said.findLast(d => d.type === 'status').json).transport.playing; }, wants = () => w.said.filter(d => d.type === 'need').at(-1).list;
-  const bring = list => w.tell({ type: 'pieces', list: list.map(([id, f, at, n]) => [id, Uint8Array.from(read(f, at, n)).buffer]) });
+  const bring = list => w.tell({ type: 'pieces', list: list.map(([id, f, at, n]) => [id, Uint8Array.from(readAll(f, at, n)).buffer]) });
   const set = k => w.ask({ type: 'call', cmd: 'setSong', args: [JSON.stringify(song({ type: 'SAMPLE', sample: groups[k] }))] });
   await set(0); const said = [];
   const play = w.ask({ type: 'call', cmd: 'play', args: [] }).then(() => said.push('play')), stop = w.ask({ type: 'call', cmd: 'stop', args: [] }).then(() => said.push('stop'));

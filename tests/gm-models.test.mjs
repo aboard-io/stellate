@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
+import { banks } from './banks.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const tStart = performance.now();
@@ -75,12 +75,7 @@ const SR = 48000, BLK = 128;
 const m = await S88Engine({ wasmBinary: readFileSync(join(ROOT, 'ui/s88engine.wasm')), print() {}, printErr() {} });
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
 m._s88_init(SR, BLK);
-const loadBin = (fn, json, bytes) => {
-  const pj = str(json), pb = m._malloc(bytes.length);
-  m.HEAPU8.set(bytes, pb); fn(pj, pb, bytes.length); m._free(pj); m._free(pb);
-};
-loadBin((pj, pb, len) => m._s88_load_library(pj, pb, len), readFileSync(join(ROOT, 'ui/samples.json'), 'utf8'), readFileSync(join(ROOT, 'ui/samples.wav')));
-loadBin((pj, pb, len) => m._s88_load_tables(pj, pb, len), readFileSync(join(ROOT, 'ui/tables.json'), 'utf8'), readFileSync(join(ROOT, 'ui/tables.wav')));
+banks(m, S88Engine);
 const call = (cmd, ...args) => {
   const a = str(cmd), b = str(JSON.stringify(args));
   const r = m.UTF8ToString(m._s88_call(a, b));
