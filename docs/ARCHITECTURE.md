@@ -53,7 +53,7 @@ place a person is comes after an `@`, read and written by [surface-where.js](../
 | Address | Shows |
 | --- | --- |
 | nothing, or `#song` | The song |
-| `#map` and `#map/at/lib%2Fsounds` | The map, at a folder |
+| `#map` and `#map/at/lib%2Fsounds` | The Map: all of it, and at a folder of the library |
 | `#room:recording/in`, `#studio:acid/in`, `#rack:eurorack-plucks/in` | A room, open |
 | `#manual.first-song/in` | A chapter of the manual |
 | `#s=…` and `#p=…` | A song or a sound carried in the link itself |

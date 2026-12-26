@@ -180,7 +180,7 @@ export type Op =
   | { op: 'text'; x: number; y: number; size: number; weight: number; color: string; a: number; text: string; most: number;
     id?: string; role: 'face' | 'heading' | 'line' | 'note' | 'sign' }
   /** say: what it is, where no picture can be shown */
-  | { op: 'image'; x: number; y: number; w: number; h: number; a: number; src: string; id?: string; say?: string }
+  | { op: 'image'; x: number; y: number; w: number; h: number; a: number; src: string; until?: string; id?: string; say?: string }
   /** through x, y, x, y… Its ends and its corners are round */
   | { op: 'line'; points: readonly number[]; width: number; color: string; a: number; id?: string }
   /** a path in a square of 24, drawn as a line. x and y are its top left. say: a letter or a word for it in a terminal */

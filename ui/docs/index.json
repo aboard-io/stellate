@@ -460,7 +460,7 @@
  {
   "name": "studio-window",
   "title": "The window",
-  "about": "The window has a bar at the top, a list of places at the left and the song beside it. The editor for what you choose opens under the song. A second view, the map, shows the same places as boxes on one surface.",
+  "about": "The window has a bar at the top, a list of places at the left and the song beside it. The editor for what you choose opens under the song. A second view, the map, shows all of it on one surface that you zoom.",
   "part": "studio",
   "group": "The Window",
   "number": "2.1",
@@ -22559,7 +22559,7 @@
  {
   "name": "library",
   "title": "The Library",
-  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and a map shows the same things as boxes. You can look at a thing, hear it and use it.",
+  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and the map shows the same things as boxes. You can look at a thing, hear it and use it.",
   "part": "shared",
   "group": "The System",
   "number": "9.1",
@@ -22582,8 +22582,8 @@
     "text": "Finding sounds like one"
    },
    {
-    "id": "the-map-of-the-library",
-    "text": "The map of the library"
+    "id": "the-library-on-the-map",
+    "text": "The Library on the map"
    },
    {
     "id": "hearing-a-song-before-you-open-it",

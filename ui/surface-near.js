@@ -1,5 +1,6 @@
 // WHAT CAN BE TURNED ON THE MAP ITSELF (docs/SHELLS.md, "The plan"): near enough for a finger, a channel has its mute, solo, volume,
-// pan and sends in it, an effect the two settings that one reaches for first, and the master its fader. Where the channel is out of
+// pan and sends in it, an effect the two settings that one reaches for first, a place without an effect a button that adds one, and
+// the master its fader. Where the channel is out of
 // sight, a track has its mute, solo and volume under its name. They are the controls of the rest of the page, and what they change
 // goes the same way. Nearer still, or by a press beside them, the thing itself opens. Defines window.S88SurfaceNear(g).
 (function (W) {
@@ -9,9 +10,10 @@ const M = W.S88, P = W.S88Plain, msg = W.S88L10n.t, { h } = P, S = () => M.song,
 const coarse = W.matchMedia('(pointer: coarse)');
 /** a row of controls, in px: a finger needs more than a mouse */ const rowOf = () => coarse.matches ? 44 : 26;
 /** two knobs side by side, with their names */ const KNOBS = { w: 156, h: 88 };
+/** (what stands up as a fader where there is more room would stand over the picture here) */ const ROUND = { shape: 'cap' };
 
 W.S88SurfaceNear = g => {
-const { mute, solo, volume, place } = g.TR, { fader } = P, { toLevel, toUp, dbText, INK } = W.S88DawTracks;
+const { mute, solo, volume, place, meter } = g.TR, { fader } = P, { toLevel, toUp, dbText, INK } = W.S88DawTracks;
 const nameOf = t => g.nice(S().tracks[t].name);
 /** the settings of an effect that matter most, by the look that the control of each has: large ones first */
 const SIZES = 'LMS';
@@ -23,10 +25,13 @@ const footOf = (w, h) => w >= KNOBS.w && h >= KNOBS.h + 56 ? KNOBS.h : 0;
 /** an effect of a track, or a shared one */
 function knobs(at, x) {
   const color = at.t == null ? INK : g.color(at.t), o = { size: 'S', color };
-  if (at.fx != null) return g.sharedKnobs(at.fx, o).filter(e => e.matches('[role=slider]')).slice(0, 2);
+  if (at.fx != null) {
+    const two = more => g.sharedKnobs(at.fx, { ...o, ...more }).filter(e => e.matches('[role=slider]')).slice(0, 2), l = two();
+    return l.every(e => e.matches('.pl-knob')) ? l : two(ROUND);
+  }
   const { params = [], mix } = M.INSERT_TYPES.find(q => q.name === x.type) || {}, path = ['tracks', at.t, 'inserts', at.slot];
   const all = params.map((q, j) => ({ ...q, j, k: q.id })).filter(q => !q.list && M.insertUses(x, q.id));
-  const l = chief(all).map(q => g.paramKnob([...path, 'p', q.j], q, o));
+  const l = chief(all).map(q => g.paramKnob([...path, 'p', q.j], q, /fader|slider/.test(W.S88Controls.look(q).shape) ? { ...o, ...ROUND } : o));
   return l.length > 1 ? l : [...l, g.K(msg('daw-amount'), [...path, 'mix'], { ...o, def: mix ?? 100 })];
 }
 const row = (name, control, cls = '') => h('div', { class: 'near-row' + cls }, name && h('span', { 'aria-hidden': 'true' }, name), control);
@@ -40,6 +45,7 @@ function strip(t, n, narrow) {
     n > 1 && row(msg('track-pan'), place('near.pn' + t, name, [...path, 'pan'], tr.pan), narrow ? ' over' : ''),
     ...(n > 2 ? sends : []).map(([f, i]) => row(g.nice(f.type), P.slider({ id: `near.send${t}.${i}`, label: msg('mixer-send-of', { name, to: g.nice(f.type) }),
       value: tr.sends?.[i] || 0, def: 0, max: 100, color: INK, set: g.set([...path, 'sends', i], 'SEND'), done: g.paint }))),
+    meter(t),
   ];
 }
 const sendsOf = () => S().fx.map((f, i) => [f, i]).filter(([f]) => busy(f));
@@ -54,7 +60,14 @@ const head = t => {
   return [h('div', { class: 'near-row' }, mute(t, name, tr), solo(t, name, tr)), h('div', { class: 'near-row' }, volume('near.lv' + t, name, ['tracks', t, 'level'], tr.level, g.color(t)))];
 };
 const master = () => [fader({ id: 'near.master', label: msg('daw-master'), value: toUp(S().master), def: toUp(80), max: 100, color: INK,
-  format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'MASTER')(toLevel(up), drag), done: g.paint })];
+  format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'MASTER')(toLevel(up), drag), done: g.paint }), meter('master')];
+
+/** another effect, in the first place that is empty */
+const add = t => {
+  const label = msg('mixer-add-effect-to', { name: nameOf(t) });
+  return h('button', { type: 'button', class: 'near-add', 'data-k': 'near.add' + t, 'aria-haspopup': 'menu', 'aria-label': label, title: label,
+    onclick: e => g.effectMenu(e.currentTarget, { t }) }, P.icon('plus', 15));
+};
 
 /** the cards that are near enough now: [name, the box, what is in it, whether it stands with the names at the left] */
 function cards(at, edge) {
@@ -71,7 +84,11 @@ function cards(at, edge) {
       { x: Math.max(0, lane.x) + 14, y: middle + 12, w: edge - 22, h: 2 * R }, () => head(t), true]);
     const chain = at.of(`t${t}.effects`);
     if (!seen(chain)) return;
-    const { w, gap } = W.S88SurfacePlan.slots(chain.w), foot = footOf(w, chain.h);
+    const { w, gap } = W.S88SurfacePlan.slots(chain.w), foot = footOf(w, chain.h), used = (tr.inserts || []).filter(busy).length;
+    if (used < M.MAX_INSERTS && w >= 60 && chain.h >= R) {
+      const q = { x: chain.x + used * (w + gap) + (w - R) / 2, y: chain.y + (chain.h - R) / 2, w: R, h: R };
+      if (seen(q)) out.push([`add${t}.${used}`, q, () => [add(t)]]);
+    }
     if (foot) (tr.inserts || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x)).slice(0, M.MAX_INSERTS).forEach(({ x, slot }, i) => {
       const q = { x: chain.x + i * (w + gap), y: chain.y + chain.h - foot, w, h: foot };
       if (seen(q)) out.push([`fx${t}.${slot}`, q, () => knobs({ t, slot }, x)]);

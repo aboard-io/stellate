@@ -44,6 +44,26 @@ try {
   assert(now.made > MOST + 100, `enough of them were drawn to tell: ${now.made}`);
   assert(now.held <= MOST, `${now.held} of ${now.made} pictures are still held`);
   assert(now.shown > 8 && now.gone === 0, 'and those that are shown are there: ' + JSON.stringify(now));
+  // ---- near by they are made as large as they are shown
+  const coarse = await p.evaluate(async () => {
+    const map = [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map, out = [];
+    let some = 0;
+    for (const [id, share] of [['t0.effects', .8], ['bus0', .8], ['bus0', .3]]) {
+      await map.go(id, { share });
+      await new Promise(r => setTimeout(r, 1200));
+      for (const o of map.drawn) for (const q of o.op === 'drawing' ? o.marks : []) {
+        if (q.op !== 'image' || !q.src?.startsWith('blob:') || q.w < 60) continue;
+        const img = new Image(), k = o.unit || 1;
+        img.src = q.src;
+        await img.decode();
+        ++some;
+        if (Math.max(img.naturalWidth, 0) < Math.min(600, q.w * k) * .85) out.push(`${id} ${q.say}: ${img.naturalWidth} for ${Math.round(q.w * k)}`);
+      }
+    }
+    return { some, out };
+  });
+  assert(coarse.some > 3, 'pictures near by: ' + coarse.some);
+  assert.deepEqual(coarse.out, [], 'they are sharp');
   assert.deepEqual(errors, []);
   console.log('Pictures of the map are given back: ' + JSON.stringify(now));
 } finally { await browser.close(); }

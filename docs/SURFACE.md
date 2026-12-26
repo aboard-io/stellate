@@ -5,27 +5,25 @@ shell puts them. The bar at the top is the same in all three. Its **Song | Map**
 
 - **Song** is Classic, or Phone where there is less than 821 px. The song is always there. The editor of what is chosen is
   under it, or over it on a phone. The list of places, or the library, is at the side.
-- **Map** has the same places on one map to zoom. What is opened grows from where it is.
-- **Map of the library** is a place in the list, at `#map`. It has everything the library lists, with the live song first.
+- **Map** has all of it on one surface that is zoomed: the song from clips to master, then the studios, the library and the
+  manual. Each has a fixed place ([SHELLS.md](SHELLS.md), "The plan"). What is opened grows from where it is.
 
 ## First visit
 
 The bare web address opens Learn and Compose over an empty song. The button for a default song opens River. A direct link takes priority. The song menu reopens the choices. The next visit restores the address, selected track and part, editor and active tutorial for the saved song. The page saves this information in the current browser at the current site.
 
-## The map of the library
+## The library on the Map
 
-Zoom into **This song** to reach the song's page. The browser's Back button returns to the same place.
-The other top-level names lead into the library. Headings stay at the top as you zoom.
-**Outline** and **Columns** follow the same places, with larger type and a choice of backgrounds.
-**Find** or / takes the place of the map until you choose a result or go back.
+The shelves of the library are folders of the one Map, under the studios. Come nearer, or press one, and its folders and things
+are there. **Find** or / looks through all of it.
 
 Press a sound to hear it. **Use** names the track that will take it. A pinch takes you in to look,
 as does opening a saved address. Pressing a song or genre keeps a copy of the open song before
 replacing it. Studios open as rooms. Chapters and their headings open in the reader.
 
-`#map` shows everything. The rest of the address is Atlas's, with a stable id from the library.
-For example, `#map/at/lib%2Fsounds` goes to Sounds and `#map/in/lib%2Fmanual%2Ffirst-song`
-opens a chapter. An address can include the position and zoom within a place.
+`#map` shows everything. `#map/at/lib%2Fsounds` goes to Sounds, and `#map/in/lib%2Fmanual%2Ffirst-song`
+opens a chapter. The id is the library's and does not change. An address can include the position and zoom within a place. It
+stays as it was given until one is there.
 
 ## The library beside the song
 
@@ -88,13 +86,15 @@ there is less room Classic becomes Phone. The editors are made in px, so each is
 - `ui/surface.js`: the bodies of the places, the bar, addresses, keys, and what is dragged. It gives them to the library
   (`ui/lib/atlas`) as a plug-in.
 - `ui/surface-pictures.js`: the pictures of sounds and models. `ui/daw-marks.js`: recordings and marks on the song's rows.
-- `ui/surface-atlas.js` loads the map of the library and connects it to the page and command graph.
+- `ui/surface-plan.js`: where each thing of the Map is. `ui/surface-map.js`: what is drawn in it, and what moves while the song
+  plays. `ui/surface-near.js`: the controls in things that are near.
+- `ui/surface-atlas.js` puts the library on the Map: the shelves as folders, read when they are first seen.
 - `ui/library-source.js` supplies its tree. `ui/library-families.js` names and classifies the families.
 - `ui/library-preview.js` supplies genre sheets and the rules for applying a choice.
 - `ui/daw.js` lends its helpers by `S88Daw.lend(repaint)`; `ui/daw-rows.js` draws the rows over the song.
 - `ui/kit/controls.js`: the controls (`docs/DAW.md`, "Controls").
 - `tests/browser/surface.mjs` (the three shells), `tests/browser/surface-said.mjs` (what a screen reader is given),
-  `tests/browser/surface-map.mjs` (the map of the library) and `tests/library-source.test.mjs`: the tests.
+  `tests/browser/map-*.mjs` (the Map), `tests/browser/surface-map.mjs` (the library on it) and `tests/library-source.test.mjs`: the tests.
 
 ## Not here
 
