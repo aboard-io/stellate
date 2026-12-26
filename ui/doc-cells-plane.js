@@ -8,37 +8,55 @@
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
-const KEEP = 's88.docs.', books = {}, FILES = ['doc-cells-plane.css', 'doc-cells.js', 'doc-views.js', 'doc-run.js', 'wb-ide.js'], RUNS = ['spl-bridge.js', 'spl-next.js', 'repl-engine.js', 'kernel.js', 'song-runner.js'];
+const KEEP = 's88.docs.', FILES = ['doc-cells-plane.css', 'doc-cells.js', 'doc-views.js', 'doc-run.js', 'wb-ide.js'], RUNS = ['spl-bridge.js', 'spl-next.js', 'repl-engine.js', 'kernel.js', 'song-runner.js'];
 const PLAY = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l14 8-14 8z"></path></svg>', STOP = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5h14v14H5z"></path></svg>', copy = v => JSON.parse(JSON.stringify(v));
-let P = null, on = '', watch = 0, libs = null, gone = 0, sounds = null; // the engine the cells are heard through, and the cell that sounds: 'chapter:number'
+let current = null, P = null, on = '', watch = 0, libs = null, sounds = null; // the engine the cells are heard through, and the cell that sounds: 'chapter:number'
 const library = () => libs || (libs = fetch('docs/libraries.json').then(r => r.json()).then(d => Object.fromEntries(Object.entries(d).map(([n, m]) => [n, new Map(Object.entries(m))]))));
 /** the examples that can be heard, by chapter and key (tools/manual/heard.mjs writes them): what a button says before its cell has run */
 const sounding = () => sounds || (sounds = fetch('docs/heard.json').then(r => r.json()).then(d => new Map(Object.entries(d).map(([n, l]) => [n, new Set(l)]))).catch(() => new Map()));
 const say = v => (typeof v === 'string' ? v : JSON.stringify(v)).replace(/,(?=\S)/g, ', ').slice(0, 600);
 
-/** a chapter's cells, kept while the page is open: the plane draws a chapter again whenever it comes near */
+// Only the open article owns drawings. Edits survive in local storage.
 function bookOf(name, md) {
-  if (books[name]) return books[name]; let kept = {}; try { kept = JSON.parse(root.localStorage.getItem(KEEP + name) || '{}'); } catch { /* nothing kept */ }
-  const text = md.replace(/<!--[\s\S]*?-->/g, ''), doc = root.S88DocCells.read(text, name), B = books[name] = { name, cells: doc.cells.map(cell => ({ cell, src: kept[cell.key] || cell.src, values: {}, busy: false, bad: null, out: '', song: null, hear: null, draw: () => {} })), book: null, plan: [] };
+  let kept = {}; try { kept = JSON.parse(root.localStorage.getItem(KEEP + name) || '{}'); } catch { /* nothing kept */ }
+  const text = md.replace(/<!--[\s\S]*?-->/g, ''), doc = root.S88DocCells.read(text, name), B = { name, cells: doc.cells.map(cell => ({ cell, src: kept[cell.key] || cell.src, values: {}, busy: false, bad: null, out: '', song: null, hear: null, draw: () => {} })), book: null, plan: [] };
   // (which of the chapter's code blocks each cell is, counted as they are drawn: the others are only to read)
   B.at = []; let k = 0, n = 0, code = false; for (const l of text.split('\n')) { const f = /^```\s*(\w*)/.exec(l); if (!f) continue; if (!code && /^(spl|repl)$/.test(f[1])) B.at.push([k, B.cells[n++]]); if (!code) k++; code = !code; }
   B.save = () => { const o = {}; for (const c of B.cells) if (c.src !== c.cell.src) o[c.cell.key] = c.src; try { if (Object.keys(o).length) root.localStorage.setItem(KEEP + name, JSON.stringify(o)); else root.localStorage.removeItem(KEEP + name); } catch { /* this visit only */ } };
   return B;
 }
 /** what each cell makes and what it runs after, worked out from its words alone */
-async function planned(B) { const S = await sounding(); B.heard = S.get(B.name) || new Set(); if (!B.book) { const l = await library(); B.book = B.book || root.S88DocRun.book({ cells: () => B.cells, libs: l, run: (...a) => root.S88Songs.cell(...a), live: () => true, show: () => {}, shelf: async () => ({ patches: root.S88L.loadPresets('patches') || [], kits: root.S88L.loadPresets('kits') || [] }) }); } B.book.replan(); B.plan = B.book.plan(); }
+async function planned(B) { const S = await sounding(); B.heard = S.get(B.name) || new Set(); if (!B.book) { const l = await library(); B.book = B.book || root.S88DocRun.book({ cells: () => B.cells, libs: l, run: (...a) => current === B ? root.S88Songs.cell(...a) : { ok: false }, live: () => current === B, show: () => {}, shelf: async () => ({ patches: root.S88L.loadPresets('patches') || [], kits: root.S88L.loadPresets('kits') || [] }) }); } B.book.replan(); B.plan = B.book.plan(); }
 async function ready(B) { await root.S88Rooms.need(...RUNS); await root.S88SplBridge.ensureReady().catch(() => {}); await planned(B); }
-const drawAll = () => { for (const B of Object.values(books)) for (const c of B.cells) c.draw(); };
+const drawAll = () => { for (const c of current?.cells || []) c.draw(); };
 async function quiet() { on = ''; clearInterval(watch); drawAll(); if (P) await P.stop(); }
 /** run a cell, and what it needs first; heard when it makes music */
 async function run(B, c, g, hear) {
+  if (current !== B) return null;
   if (c.busy) { c.more = true; return null; } const i = c.cell.i, id = B.name + ':' + i; c.busy = true; c.bad = null; c.draw(); let r;
-  try { await ready(B); r = await B.book.made(i); } catch (e) { r = { ok: false, error: String(e && e.message || e), line: 0 }; }
+  try { await ready(B); if (current !== B) return null; r = await B.book.made(i); } catch (e) { r = { ok: false, error: String(e && e.message || e), line: 0 }; }
+  if (current !== B) return null;
   c.busy = false; if (!r.ok) { c.bad = { line: r.line, text: String(r.error).replace(/^LINE \d+: /i, '') }; c.song = c.hear = null; c.parts = []; c.draw(); return null; }
   const last = B.plan[i].facts.last, v = last && r.vars && r.vars.get(last); c.song = B.plan[i].changes && root.S88DocRun.written(r.song) ? r.song : null; try { c.hear = c.song ? root.S88DocRun.played(c.song) : root.S88DocRun.heard(r, (await B.book.empty()).song, v); } catch (e) { console.error(e); c.hear = null; } c.ran = true; c.media = r.media; c.out = [...(r.log || []).filter(x => x[0] !== 'in').map(x => x[1]), ...(r.out || [])].join('\n').slice(0, 900) || (v != null && !c.song && typeof v !== 'function' && !(v && v.kind) ? say(v) : c.hear ? '' : 'Done.');
+  if (current !== B) return null;
   const found = r.vars ? [...new Map([...[...B.plan[i].facts.makes].filter(n => r.vars.has(n)).map(n => r.vars.get(n)), r.vars.get('it_')].flatMap(root.S88DocCells.controls).map(x => [x.key, x])).values()] : []; c.knobs = found; c.first = c.first || {}; for (const x of found) if (!(x.key in c.values)) c.first[x.key] = x;
   c.parts = shown(B, c, r, v); if ((c.knobs.length || c.parts.length) && c.out === 'Done.') c.out = '';
-  if (hear && c.hear) { if (g.playing()) g.play(); P = P || root.S88Audition.player(); on = id; gone = 0; drawAll(); if (await P.play(id, c.hear, r.media) === false && P.on == null) { on = ''; c.bad = { line: 0, text: msg('doc-cells-plane-it-could-not-be-played') }; } else follows(B, c); clearInterval(watch); watch = setInterval(() => { if (g.playing() || (gone = root.document.querySelector('[data-cell="' + on + '"]') ? 0 : gone + 1) > 4) quiet(); }, 300); } // (it stops when the song starts, or its chapter is left)
+  if (hear && c.hear) {
+    if (g.playing()) g.play();
+    P ||= root.S88Audition.player();
+    on = id;
+    drawAll();
+    const played = await P.play(id, c.hear, r.media);
+    if (current !== B || on !== id) return null;
+    clearInterval(watch);
+    if (!played && P.on == null) {
+      on = '';
+      c.bad = { line: 0, text: msg('doc-cells-plane-it-could-not-be-played') };
+    } else {
+      follows(B, c);
+      watch = setInterval(() => { if (g.playing()) quiet(); }, 300);
+    }
+  }
   c.draw(); return r;
 }
 /** what a cell made, drawn: an effect as its patch, notes on a staff, steps, a wave, a picture, or the whole of a song (ui/doc-views.js) */
@@ -53,7 +71,7 @@ function shown(B, c, r, v) {
 }
 const paintOn = (cv, f) => { const ht = f.px.length / 4 / f.w; if (cv.width !== f.w || cv.height !== ht) { cv.width = f.w; cv.height = ht; } cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(f.px), f.w, ht), 0, 0); };
 /** while cell C of B sounds: the line along its notes, and its picture moving */
-function follows(B, c) { let drawing = false; const id = B.name + ':' + c.cell.i, tick = () => { const at = on === id && P && P.status && P.status.transport; if (on !== id) { if (c.head) c.head(null); return; }
+function follows(B, c) { let drawing = false; const id = B.name + ':' + c.cell.i, tick = () => { const at = on === id && P && P.status && P.status.transport; if (current !== B || on !== id) { if (c.head) c.head(null); return; }
   if (at && at.playing) { if (c.head) c.head(at.posSteps); if (c.picture && !drawing) { drawing = true; const cv = c.picture; root.S88Songs.picture(c.hear, at.posSteps, P.status).then(x => { if (x && c.picture === cv) paintOn(cv, x); }).catch(() => {}).finally(() => { drawing = false; }); } } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
 /** a control of a cell was moved: the cell is made again, and what sounds and hangs on it goes on with the change */
 async function again(B, c, g) { if (c.busy) { c.more = true; return; } do { c.more = false; const sounds = on.startsWith(B.name + ':') ? B.cells[+on.split(':').pop()] : null; await run(B, c, g, sounds === c); if (sounds && sounds !== c && B.plan[sounds.cell.i].needs.includes(c.cell.i)) await run(B, sounds, g, true); for (const q of B.cells) if (q.ran && q !== c && q !== sounds && B.plan[q.cell.i].needs.includes(c.cell.i)) await run(B, q, g); } while (c.more); }
@@ -82,7 +100,22 @@ function cellEl(B, c, g) {
 function dress(el, chapter, g) {
   el.addEventListener('click', e => { const a = e.target.closest('a[href^="#/"]'); if (!a) return; e.preventDefault(); e.stopPropagation(); if (!follow(a.getAttribute('href'), g)) g.say(msg('doc-cells-plane-that-has-no-place-on-this')); }, true);
   if (!/^```\s*(spl|repl)/m.test(chapter.md)) return; const pres = [...el.querySelectorAll('pre')];
-  root.S88Rooms.need(...FILES).then(() => { const B = bookOf(chapter.name, chapter.md); planned(B).then(() => { for (const c of B.cells) c.draw(); }).catch(() => {}); for (const [k, c] of B.at) if (pres[k] && c) { pres[k].replaceWith(cellEl(B, c, g)); c.draw(); } }).catch(e => console.error(e));
+  let closed = false;
+  root.S88Rooms.need(...FILES).then(() => {
+    if (closed) return;
+    const B = current = bookOf(chapter.name, chapter.md);
+    planned(B).then(() => { if (current === B) drawAll(); }).catch(() => {});
+    for (const [k, c] of B.at) if (pres[k] && c) {
+      pres[k].replaceWith(cellEl(B, c, g));
+      c.draw();
+    }
+  }).catch(e => console.error(e));
+  return () => {
+    closed = true;
+    current = null; on = ''; clearInterval(watch);
+    P?.end(); P = null;
+    root.S88Songs?.release();
+  };
 }
 
 // ================================================================ WHERE A LINK LEADS

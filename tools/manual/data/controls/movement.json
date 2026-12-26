@@ -42,7 +42,8 @@
    "part": "Each movement",
    "name": "Speed",
    "range": "0 to 127",
-   "about": "Sets the speed, when the wave is not in time."
+   "about": "Sets the speed, when the wave is not in time.",
+   "sometimes": true
   },
   {
    "part": "Each movement",

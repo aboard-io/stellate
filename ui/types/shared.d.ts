@@ -158,6 +158,7 @@ interface WordLabel { i: number; e: number; txt: string; top: boolean; g: number
 /** the page's buffer (ui/sound-buffer.js) */
 interface SoundBuffer { readonly hint: AudioContextLatencyCategory | number; readonly choice: string; readonly told: { gaps: number; lost: number; choice: string; size: number }; choose(choice: string, playing?: boolean): void; look(q: { wall: number; behind: number; heard: boolean; rest: boolean }): void }
 interface S88WebApi {
+  readonly guestCount?: number;
   compare?(reset: () => void): {
     mine: GainNode; reference: GainNode; output: GainNode; release(): void
   } | null;
@@ -167,7 +168,7 @@ interface S88WebApi {
   takePart?(take: number, k: number): Promise<Float32Array | null>; takePut?(take: number, meta: object, x: Float32Array): Promise<number>;
   previewSong?(json: string, position: (steps: number) => void, ended: () => void): () => void;
   /** an engine of its own beside the project's, the wavetables in it, unconnected (web-backend.js) */
-  engine?(o?: { status?: (s: any) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<any>, dispose: () => void }>;
+  engine?(o?: { signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<any>, dispose: () => void }>;
   masterScope?():Float32Array|null;
   masterSpectrum?():Uint8Array|null;
   masterScopeData?():{mono:Float32Array;l:Float32Array;r:Float32Array;bins:Uint8Array;sampleRate:number}|null;

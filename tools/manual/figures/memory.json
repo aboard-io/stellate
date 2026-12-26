@@ -1,27 +1,33 @@
 {
   "memory-limits": {
     "address": "#t1.sound",
+    "size": [
+      960,
+      900
+    ],
     "do": [
       "wait:700",
-      "eval:document.querySelector('[aria-label^=\"More of Limits\"]').click()",
-      "wait:500",
-      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=99999;return e&&e.className})()",
-      "wait:500"
+      "click:All settings",
+      "wait:700",
+      "eval:document.querySelector('[data-card=\"limits\"]').scrollIntoView({inline:'start'})",
+      "wait:300",
+      "click:More of Limits on the song",
+      "wait:700"
     ],
     "part": "css=[data-in=work]",
     "pad": 0,
     "marks": [
       [
-        611,
-        594
+        32,
+        616
       ],
       [
-        898,
-        610
+        430,
+        614
       ],
       [
-        1240,
-        796
+        682,
+        740
       ]
     ]
   }

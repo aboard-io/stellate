@@ -23,7 +23,7 @@ let genre = {
   chords: {
     sound: "Crunch guitar, sampled", amp: "crunch", level: 16, pan: -8, reverb: 18,
   },
-  lead: {sings: "METAL TENOR", level: 0, pan: 4},
+  lead: {sound: "Lead singer, sung", player: "SINGER", sings: "METAL TENOR", level: 0, pan: 4},
   bassline: {style: "rock eighths"},
   melody: {
     style: "metal song", by: {song: 3, sequence: 1}, notes: [5, 9], offbeat: 14, range: [1, 11],

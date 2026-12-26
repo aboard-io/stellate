@@ -1,0 +1,161 @@
+// @ts-check
+// HOW MUCH IS SEEN, AND WHEN IT CHANGES (docs/ZUI-DENSITY.md; the numbers of the sections are its). Things stand along one axis that is zoomed. Each
+// has a ladder of states: not there, a mark or a preview, all of it. This says from how close each is in which state and where it stands, so
+// that none lies upon another, none jumps, and closer and back is the same way twice; and it says beforehand, from counts alone, how full the window
+// will be and how much will change on the way. No page, no clock: numbers in, numbers out. A port gives tests/atlas-density.json the same answers. MIT
+/** @typedef {{ id: string, v: number, worth: number, high: number[], since?: number }} Thing its place, what it is worth, and how high it is in each state, the smallest first. `since`: how close one has to be before it is asked for at all, where more is fetched on the way; without it what one sees would depend on what happens to be known already */
+/** @typedef {Thing & { lane: number, from: number[] }} Laid `from`: how close one has to be for each state, in doublings (Infinity: never) */
+/** @typedef {{ lanes?: number, room: number, end: number, focus: number, upto: number, least?: number, step?: number, had?: Map<string, number>, limits?: Partial<typeof LIMITS> }} Asked */
+/** @typedef {{ at: number, high: number, heavy: number }} Box */
+/** @typedef {{ mean: number, crowd: number, clump: number, dimension: number }} Level */
+
+/** In parts of the window. push: how much farther from its place one that opens may move another. self: how far it may then be from its own. far: how far
+ * any may be. near: how near to its place there has to be room for one to come. open: how much may be open side by side. tall: what is higher than
+ * this opens only when it is asked for */
+const LIMITS = { push: 0.1, self: 0.2, far: 0.24, near: 0.14, open: 0.72, tall: 0.86 };
+/** the space under each */ const GAP = 22;
+/** a thing begins a little above its place */ const ABOVE = 14;
+/** in doublings: how long one takes to come, and to go from one state to the next */ const COMING = 0.3, CHANGING = 0.55;
+/** how many changing at once an eye can follow (Pylyshyn and Storm, 1988) */ const FOLLOWED = 4;
+const clamp = (/** @type {number} */ x, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, x)), smooth = (/** @type {number} */ t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+// ---- 1: what there is
+/** From counts in cells, each level halving the cells of the one before. `crowd` is how many are in the cell of a typical thing, itself among them;
+ * `clump` how much more uneven than chance (0: like rain); `dimension` how the crowd thins: closer by a doubling keeps 2^-dimension of it (1: even, 0: all
+ * in one place) @param {number[][]} counts @returns {Level[]} */
+function measure(counts) {
+  const l = counts.map(c => { let n = 0, s = 0; for (const k of c) { n += k; s += k * k; } const mean = c.length ? n / c.length : 0, crowd = n ? s / n : 0; return { mean, crowd, clump: mean > 0 ? Math.max(0, (crowd - 1) / mean - 1) : 0, dimension: 1 }; });
+  l.forEach((q, i) => { const to = l[i + 1] || q, from = l[i + 1] ? q : l[i - 1]; if (from && to.crowd > 0) q.dimension = Math.log2(from.crowd / to.crowd); });
+  return l;
+}
+/** the counts of places in cells @param {number[]} at @param {number} end @param {number} levels */
+function counted(at, end, levels) {
+  const out = [new Array(2 ** levels).fill(0)]; for (const v of at) if (v >= 0 && v <= end) ++out[0][Math.min(2 ** levels - 1, Math.floor(v / end * 2 ** levels))];
+  for (let k = levels; k > 0; --k) { const a = out[0]; out.unshift(Array.from({ length: a.length / 2 }, (_, i) => a[2 * i] + a[2 * i + 1])); } return out;
+}
+
+// ---- 2: how much of it fits
+/** @type {Map<string, { t: Float64Array, full: Float64Array, may: Float64Array }>} */ const tables = new Map();
+/** Things of one height come in turn, the most important first, each to its own place or up to `shift` heights from it, and stay out where there is no room (Rényi's cars, which
+ * may park a little to the side). Reckoned once for each shift @param {number} shift */
+function table(shift) {
+  const key = shift.toFixed(3), had = tables.get(key); if (had) return had; const s = clamp(Number(key), 0, 1), n = 2400, t = new Float64Array(n), full = new Float64Array(n), may = new Float64Array(n); let e = 0;
+  const one = (/** @type {number} */ x) => -Math.expm1(-x) / x;
+  for (let i = 0; i < n; ++i) {
+    t[i] = 1e-4 * 1.0097 ** i; const d = i ? t[i] - t[i - 1] : t[0]; e += i ? d / 6 * (one(t[i - 1]) + 4 * one(t[i - 1] + d / 2) + one(t[i])) : d;
+    may[i] = (1 + 2 * s * t[i]) * Math.exp(-2 * s * (t[i] + Math.expm1(-t[i])) - 2 * e); full[i] = i ? full[i - 1] + d / 2 * (may[i - 1] + may[i]) : d;
+  }
+  const q = { t, full, may }; tables.set(key, q); return q;
+}
+const read = (/** @type {Float64Array} */ t, /** @type {Float64Array} */ y, /** @type {number} */ x, /** @type {number} */ zero) => { if (x <= t[0]) return zero + (y[0] - zero) * x / t[0]; const i = Math.min(t.length - 2, Math.floor(Math.log(x / t[0]) / Math.log(1.0097) + 1e-9)), p = Math.min(1, (x - t[i]) / (t[i + 1] - t[i])); return y[i] + (y[i + 1] - y[i]) * p; };
+/** where things clump the load is not the same everywhere: a gamma law of mean 1 and variance `clump` @type {Map<string, Array<[number, number]>>} */ const laws = new Map();
+/** @param {number} clump @returns {Array<[number, number]>} */
+function law(clump) {
+  if (clump < 1e-3) return [[1, 1]]; const key = clump.toFixed(3), had = laws.get(key); if (had) return had;
+  const k = 1 / Number(key), lo = -16 / Math.min(1, k), hi = Math.log((k + 12 * Math.sqrt(k) + 40) / k), n = 1200, /** @type {Array<[number, number]>} */ out = []; let all = 0;
+  for (let i = 0; i <= n; ++i) { const u = lo + (hi - lo) * i / n, x = Math.exp(u), w = Math.exp(k * (u - x + 1)); if (w > 1e-14) { out.push([x, w]); all += w; } } for (const q of out) q[1] /= all; laws.set(key, out); return out;
+}
+/** How full it gets, 0 to 1. @param {number} load the height of all there are, over the room @param {number} [shift] how far one may stand from its place, in its own height (up to 1) @param {number} [clump] */
+const fullness = (load, shift = 1, clump = 0) => { if (!(load > 0)) return 0; const q = table(shift); let s = 0; for (const [x, w] of law(clump)) s += w * read(q.t, q.full, load * x, 0); return s; };
+/** How likely one is there, when what matters more than it makes up such a load @param {number} load @param {number} [shift] @param {number} [clump] */
+const chance = (load, shift = 1, clump = 0) => { if (!(load >= 0)) return 1; const q = table(shift); let s = 0, all = 0; for (const [x, w] of law(clump)) { s += w * x * read(q.t, q.may, load * x, 1); all += w * x; } return s / all; };
+
+// ---- 3: what one will see
+/** Before anything is laid out: how many there will be, how many of them open, and how much changes on the way
+ * (`changes`: for each doubling. `columns`: beside each other, as many as can be followed at once)
+ * @param {{ n: number, small: number, large: number, room: number, clump?: number, limits?: Partial<typeof LIMITS> }} q n: how many there are in a window's length; small and large: how high they are, by and large (the short ones open first: for `large` take the mean of the lower third) */
+function expect(q) {
+  const m = { ...LIMITS, ...q.limits }, { n, room } = q, small = q.small + GAP, large = q.large + GAP, more = Math.max(0, large - small) / room, clump = q.clump || 0, shift = Math.min(1, m.near * room / small);
+  // open ones are parked as well, so many together with their distance to the next. One opens where its neighbours can make way, or where there are none
+  const some = Math.max(1, Math.floor(m.open * room / large)), most = q.large > m.tall * room ? 0 : some * room / (some * large + 0.35 * room), way = 1 - smooth((more - m.push) / (4 * m.push)), none = Math.exp(-n * Math.max(0, more - 2 * m.push));
+  const upTo = most * (way + (1 - way) * none), left = Math.max(small, room * (1 - upTo * more)), there = Math.min(n, fullness(n * small / left, shift, clump) * left / small), open = Math.min(upTo, there);
+  // (as one comes closer what is there thins out by ln 2 for each doubling, and as many come, and open, as make up for it. And as many are changing at once as change in a doubling, times how long each takes: Little's law)
+  const came = Math.LN2 * there, opened = Math.LN2 * open, atOnce = came * COMING + opened * CHANGING;
+  return { there, open, full: Math.min(1, (open * large + (there - open) * small) / room), chance: n > 0 ? there / n : 1, changes: came + opened, atOnce, columns: Math.max(1, Math.round(FOLLOWED / Math.max(0.5, atOnce))) };
+}
+
+// ---- 4: from how close each is what
+/** the most important first @param {Thing} a @param {Thing} b */ const better = (a, b) => b.worth - a.worth || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+/** in the order of the axis @param {Thing} a @param {Thing} b */ const along = (a, b) => a.v - b.v || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+/** how hard it is to move: the most important hardly are, the others make way @param {number} worth */ const weigh = worth => Math.exp(Math.min(worth, 900) / 9);
+/** Found as one comes closer, from the whole of it inwards. What is there stays, and what is open stays open. As all moves apart there is new room. First it goes to what is there, the most
+ * important first: it goes up a state if the others can make way by little and not too much is open already. Then others come, each only where there is room
+ * for it as things are: so what comes moves nothing. @param {readonly Thing[]} things @param {Asked} q @returns {Laid[]} */
+function ladder(things, q) {
+  const m = { ...LIMITS, ...q.limits }, { room, end, focus, upto } = q, lanes = q.lanes || 1, least = q.least ?? 4, step = q.step ?? 0.25, /** @type {Laid[]} */ all = [...things].sort(better).map(t => ({ ...t, lane: -1, from: t.high.map(() => Infinity) }));
+  for (let k = 0, steps = Math.ceil((upto - least) / step - 1e-9); k <= steps; ++k) {
+    const x = least + k * step, s = 2 ** x, here = all.filter(t => Math.abs(t.v - focus) * s < room * 2.5), stop = end * s + ABOVE, own = (/** @type {Laid} */ t) => t.v * s - ABOVE, rung = (/** @type {Laid} */ t) => { let r = -1; while (r + 1 < t.from.length && t.from[r + 1] <= x) ++r; return r; }, high = (/** @type {Laid} */ t) => t.high[Math.max(0, rung(t))] + GAP;
+    const put = (/** @type {Laid[]} */ l) => stand(l.map(t => ({ at: own(t), high: high(t), heavy: weigh(t.worth) })), -4, stop), inLane = (/** @type {number} */ lane) => here.filter(t => t.lane === lane).sort(along);
+    for (let lane = 0; lane < lanes; ++lane) {
+      const l = inLane(lane); let y = put(l); const off = (/** @type {Float64Array} */ y, /** @type {number} */ i) => Math.abs(y[i] - own(l[i])), most = (/** @type {Float64Array} */ y) => { let n = 0; for (let i = 0; i < l.length; ++i) n = Math.max(n, off(y, i)); return n; };
+      for (const t of here) if (t.lane === lane) {
+        const r = rung(t) + 1; if (r >= t.high.length || t.high[r] > room * m.tall) continue; const i = l.indexOf(t);
+        let open = t.high[r] + GAP; for (let j = 0; j < l.length; ++j) if (j !== i && rung(l[j]) > 0 && y[j] + high(l[j]) > y[i] - room * 0.35 && y[j] < y[i] + t.high[r] + room * 0.35) open += high(l[j]);
+        if (open > room * m.open && open > t.high[r] + GAP) continue;
+        t.from[r] = x; const to = put(l), sum = to[l.length - 1] + high(l[l.length - 1]);
+        if (to[0] < -5 || sum > stop + 1 || most(to) > Math.max(room * m.far, most(y) + 1) || off(to, i) > room * m.self || l.some((_, j) => off(to, j) > off(y, j) + room * m.push)) t.from[r] = Infinity; else y = to;
+      }
+    }
+    // who comes, and into which lane: the one with most room there
+    const lane = Array.from({ length: lanes }, (_, i) => { const l = inLane(i), y = put(l); return l.map((t, i) => ({ t, y: y[i], to: y[i] + high(t) })); });
+    for (const t of here) if (t.lane < 0 && !((t.since ?? -Infinity) > x)) {
+      const h = t.high[0] + GAP, had = q.had?.get(t.id); let best = -1, at = 0, most = 0, y = 0;
+      for (let i = 0; i < lanes; ++i) {
+        if (had !== undefined && had < lanes && i !== had) continue; const p = lane[i]; let j = 0; while (j < p.length && along(p[j].t, t) < 0) ++j;
+        const from = j ? p[j - 1].to : -4, to = j < p.length ? p[j].y : stop, put = Math.max(from, Math.min(to - h, own(t)));
+        if (to - from >= h && Math.abs(put - own(t)) <= room * m.near && to - from > most) { best = i; at = j; most = to - from; y = put; }
+      }
+      if (best >= 0) { t.lane = best; t.from[0] = x; lane[best].splice(at, 0, { t, y, to: y + h }); q.had?.set(t.id, best); }
+    }
+  }
+  for (const t of all) if (t.lane < 0) t.lane = 0; return all;
+}
+/** The nearest closeness that way at which something in sight changes, or null: there is nothing to come closer to @param {readonly Laid[]} l @param {number} x @param {number} from @param {number} to @param {1 | -1} [way] */
+function nextChange(l, x, from, to, way = 1) { let best = Infinity; for (const t of l) if (t.v >= from && t.v <= to) for (const f of t.from) if (f < Infinity) { const d = (f - x) * way; if (d > 1e-6 && d < best) best = d; } return best < Infinity ? x + best * way : null; }
+
+// ---- 5: between two states
+/** how far it is there, 0 to 1 @param {Laid} t @param {number} x */ const there = (t, x) => smooth((x - t.from[0]) / COMING);
+/** how far it is in a state above the first @param {Laid} t @param {number} x @param {number} [rung] */ const reached = (t, x, rung = 1) => rung < t.from.length ? smooth((x - t.from[rung]) / CHANGING) : 0;
+/** Of the way from one state to the next: first there is room, then the next comes over it. So nothing is seen that has no room yet @param {number} p */ const roomOf = p => smooth(p / 0.6);
+/** How much of the next is seen, and how much of the one before: always 1 together, or it would blink. (Where the next has a ground of its own, leave the one before under it as it is until the next is whole: it comes to the same) @param {number} p */ const upperSeen = p => smooth((p - 0.6) / 0.4);
+/** @param {number} p */ const lowerSeen = p => 1 - upperSeen(p);
+/** how high it is now @param {Laid} t @param {number} x */ const heightOf = (t, x) => { let h = t.high[0]; for (let r = 1; r < t.high.length; ++r) h += (t.high[r] - t.high[r - 1]) * roomOf(reached(t, x, r)); return h; };
+
+// ---- 6: where each stands
+/** In the order they are in: as near as can be to where each would stand, none upon another, those that press sharing the way by how heavy they are (isotonic regression) @param {readonly Box[]} l @param {number} [least] @param {number} [most] */
+function stand(l, least = -Infinity, most = Infinity) {
+  const n = l.length, y = new Float64Array(n), sum = new Float64Array(n), mass = new Float64Array(n), from = new Int32Array(n), off = new Float64Array(n); let b = 0, high = 0;
+  for (let i = 0; i < n; ++i) {
+    off[i] = high; high += l[i].high; const w = Math.max(1e-6, l[i].heavy); sum[b] = (l[i].at - off[i]) * w; mass[b] = w; from[b] = i; ++b;
+    while (b > 1 && sum[b - 2] / mass[b - 2] >= sum[b - 1] / mass[b - 1]) { sum[b - 2] += sum[b - 1]; mass[b - 2] += mass[b - 1]; --b; }
+  }
+  for (let k = 0; k < b; ++k) { const at = Math.max(least, Math.min(most - high, sum[k] / mass[k])); for (let i = from[k], to = k + 1 < b ? from[k + 1] : n; i < to; ++i) y[i] = at + off[i]; }
+  return y;
+}
+/** All of it in one: what a renderer draws, at such a closeness about such a place @param {readonly Laid[]} l @param {{ x: number, focus: number, room: number, end: number }} q */
+function frame(l, q) {
+  const s = 2 ** q.x, mid = q.room / 2, y = (/** @type {number} */ v) => (v - q.focus) * s + mid, /** @type {Array<{ id: string, lane: number, y: number, high: number, own: number, there: number, state: number }>} */ out = [], lanes = l.reduce((m, t) => Math.max(m, t.lane + 1), 0);
+  for (let lane = 0; lane < lanes; ++lane) {
+    const p = l.filter(t => t.lane === lane && there(t, q.x) > 0).sort(along), at = stand(p.map(t => ({ at: y(t.v) - ABOVE, high: roomOf(there(t, q.x)) * (heightOf(t, q.x) + GAP), heavy: Math.max(1e-3, there(t, q.x)) * weigh(t.worth) })), y(0) - 4, y(q.end) + ABOVE);
+    p.forEach((t, i) => { let state = 0; for (let r = 1; r < t.from.length; ++r) state += reached(t, q.x, r); out.push({ id: t.id, lane, y: at[i], high: heightOf(t, q.x), own: y(t.v), there: there(t, q.x), state }); });
+  }
+  return out;
+}
+
+// ---- 7: how restless it is
+/** From frames one after another, each by how close it was: how much of the way things went was to and fro, and how much changed @param {Array<{ x: number, things: ReturnType<typeof frame> }>} run @param {number} room */
+function unrest(run, room) {
+  const /** @type {Map<string, { last: number, first: number, way: number }>} */ m = new Map(); let changed = 0, atOnce = 0, most = 0, back = 0, way = 0; const was = new Map();
+  for (const f of run) {
+    let now = 0; const seen = new Set();
+    for (const t of f.things) if (t.y + t.high > 0 && t.y < room) {
+      seen.add(t.id); const part = t.state % 1; if (t.there < 1 || part > 0) ++now; const b = was.get(t.id); if (b) changed += Math.abs(t.there - b[0]) + Math.abs(t.state - b[1]); was.set(t.id, [t.there, t.state]);
+      if (t.there < 0.5) continue; const g = m.get(t.id); if (!g) m.set(t.id, { last: t.y, first: t.y, way: 0 }); else { g.way += Math.abs(t.y - g.last); g.last = t.y; }
+    }
+    for (const id of was.keys()) if (!seen.has(id)) was.delete(id); atOnce += now; most = Math.max(most, now);
+  }
+  for (const g of m.values()) { way += g.way; back += g.way - Math.abs(g.last - g.first); }
+  const long = run.length > 1 ? Math.abs(run[run.length - 1].x - run[0].x) : 0; return { back: way ? back / way : 0, each: m.size ? back / m.size : 0, changes: long ? changed / long : 0, atOnce: run.length ? atOnce / run.length : 0, most };
+}
+
+export { LIMITS, GAP, ABOVE, COMING, CHANGING, FOLLOWED, measure, counted, fullness, chance, expect, better, along, weigh, ladder, nextChange, there, reached, roomOf, upperSeen, lowerSeen, heightOf, stand, frame, unrest };

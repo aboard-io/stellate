@@ -170,6 +170,9 @@ struct String {
     int w, lastNote, course;
     double lastHz, from;              // a finger on its way along the string: from where, octaves
     float onWay, landing;             // how far it has to go, 1 .. 0, and how much of that in a second
+    float stop;                       // where the hand stands on the strings, semitones over the nut and one more (0: not yet known)
+    float stayed;                     // how long the finger has been where it is, seconds
+    bool shifts;                      // the hand goes with the finger
     const Build* build;
     Rng rosin;
     Rosin rub;
@@ -180,6 +183,9 @@ struct String {
     float beta, betaV, phi, phiV, pace, paceV, level, twist, warmth, heat;    // the player's and the rosin's constants
     float smoothing, catchRate, bridgeRate, noiseRate;
     float grit, hiss, rough, soft;    // the hairs' unevenness
+    float lands, light;               // how much of the sound a landing finger keeps back
+    float bites;                      // and by how much more as they catch
+    float deep, slowly, slowRate;     // how much of its slow part is not heard, that part, and what is slow
     bow::Listener ear;                // how far the player has moved the force to keep one slip a cycle
     uint32_t thrown;                  // the stroke these are of (Touch.h): how long its bow takes to catch, and how it digs in, about one
     float catches, digs;
@@ -244,6 +250,21 @@ void refit(float* b, const float* from, int w, int fw, double before, double aft
     if (r >= 1) for (int j = 0; j < n; ++j) put(j);
     else for (int j = n; j-- > 0;) put(j);
 }
+// The left hand stands somewhere, and its fingers reach a fourth or so from there. A note within reach is a finger that falls. Any
+// other the hand must go to. Semitones it goes, 0: it stays.
+float reaches(String& s, const Ctl& c) {
+    static constexpr float REACH[4] = { 5.5f, 5.5f, 4, 2.5f };
+    float& stop = c.hand != nullptr ? c.hand->stop : s.stop;
+    const float at = float(c.note - s.build->open[s.course]), reach = REACH[bowedOf(c.wave)] + (at > 12 ? 1.5f : 0.f);
+    if (at <= 0) return 0; // (an open string)
+    const float was = stop - 1;
+    if (stop <= 0) { stop = 1 + std::max(1.f, at - 2); return 0; }
+    if (at >= was - .5f && at <= was + reach) return 0;
+    touch::Dice d(c.dice ^ 0x4a5du);
+    const float to = std::max(1.f, at - (at > was ? .2f + .5f * d.uni() : .4f * d.uni()) * reach);
+    stop = 1 + to;
+    return std::abs(to - was);
+}
 void grips(String& s, const Ctl& c) {
     s.catches = s.digs = 1;
     if (c.loose > 0 && bowedOf(c.wave) < 3) { // (the viol and the fiddles were not measured)
@@ -294,7 +315,13 @@ void set(Mem m, const Ctl& c) {
         s.most = s.own ? .62f * most : 4 * most;
         s.force = most * s.phi * float(s88m::exp(1.6 * (c.pos - b.force))) * clip(12 * c.pos, 0, 1);
     }
-    const float hands = .25f + 1.3f * c.handling;
+    // The hairs are never steady. Between the partials of a violin's tune they lay 7 dB over recorded legato at 200 Hz and 5 at 400, a
+    // steady low noise behind it, and only there: a viola and a cello were level with theirs. And where a note goes on from the last
+    // they catch by a third less than afresh.
+    const bool one = c.loose > 0 && bowedOf(c.wave) < 4;
+    const float hands = (.25f + 1.3f * c.handling) * (one ? float(s88m::exp2(.7 * double(bow::restless(c.dice ^ 0x4a13u, 2.6 * c.clock)))) : 1.f);
+    s.deep = one && bowedOf(c.wave) == 0 ? .9f : 0.f;
+    s.bites = one ? 2 * (1 - s.connected) : 2.f;
     s.rough = s.grit * hands;
     s.soft = s.hiss * hands;
     // A stroke's corner is round until the bow has settled, so the top of the tone comes with its body or after it, 1 to 4 dB over its
@@ -304,16 +331,33 @@ void set(Mem m, const Ctl& c) {
     s.touch.prepare(c, .5f, c.posY);
     s.mute.set(c.muted, bowedLike(bowedOf(c.wave)), c.sr, false);
     s.nut = (1 - .06f * (free ? rid : 1.f) * c.damping) * (1 - .3f * s.touch.mute); // (a finger resting on the string, where a lane lays one)
+    const float far = moved && bowedOf(c.wave) < 4 && c.player > 0 ? reaches(s, c) : 0.f;
     // The loop's length: a period, less the filter's delay at the note and the sample between writing and reading.
-    // A finger under one bow takes a moment to land, longer the farther it goes. The string's length changed in 4 ms, which sounds
-    // like a key and not a hand.
+    // A finger under one bow takes a moment to land: at once or in 40 ms, and never twice alike, and the tone gives way as it does. A
+    // leap is another finger or another string and is over in a few ms, in recorded legato 72 times of 75. Now and then, more after a long
+    // note than in a run, the hand is heard to go: most of the way quickly, and the rest slower. (Ours all slid, on one curve, at a
+    // level that did not move, which up high was a synthesiser's portamento. Cut to its new length in one sample, a leap was a new key.)
+    const auto still = [&s] { // how much of the way is still to go
+        const double x = s.onWay;
+        return s.shifts ? x * x * x * x * x : x * x * (3 - 2 * x);
+    };
     if (moved && s.caught && s.envT > 0 && s.course == before && bowedOf(c.wave) < 4 && c.player > 0 && s.lastHz > 0) {
-        s.from = s88m::log2(s.lastHz / std::max(1., c.hz)) + s.from * double(s.onWay * s.onWay * (3 - 2 * s.onWay));
+        static constexpr double SLOWER[4] = { 1, 1.4, 1.5, 1.8 }; // (a longer string is a longer way)
+        const double way = s88m::log2(s.lastHz / std::max(1., c.hz));
+        const bool leap = std::abs(way) > .21, turns = s.speed * s.direction <= 0; // (a bow that turns finds the finger there)
+        touch::Dice d(c.dice ^ 0x51a7u);
+        const float slow = d.throw_();
+        s.from = way + (s.onWay > 0 ? s.from * still() : 0);
+        s.shifts = far > 0 && !turns && (!leap || d.uni() < std::min(.5f, .5f * s.stayed));
         s.onWay = 1;
-        s.landing = float(1 / (double(clip(c.player, 0, 1)) * std::min(.05, .018 + .03 * std::abs(s.from))));
+        const double takes = s.shifts ? .045 * s88m::exp2(.45 * double(slow)) : leap || turns ? .012 * s88m::exp2(.4 * double(slow))
+            : std::min(.045, .015 * (1 + std::min(1.f, s.stayed)) * s88m::exp2(.8 * double(slow)));
+        s.landing = float(1 / (double(clip(c.player, 0, 1)) * takes * SLOWER[bowedOf(c.wave)]));
     } else if (moved) s.onWay = 0;
+    s.stayed = (moved ? 0 : s.stayed) + float(double(c.n) / c.sr);
     s.lastHz = c.hz;
-    const double going = s.onWay > 0 ? s.from * double(s.onWay * s.onWay * (3 - 2 * s.onWay)) : 0;
+    s.lands = s.onWay > 0 && s.speed * s.direction > 0 ? .3f : 0.f; // (3 dB, under a bow that goes on: one that turns has its own. Of what leaves the string: taken from the wave on it, the bow lost the string and caught it again with a scrape)
+    const double going = s.onWay > 0 ? s.from * still() : 0;
     s.onWay = std::max(0.f, s.onWay - s.landing * float(double(c.n) / c.sr));
     const double hz = std::max(1., c.hz) * s88m::exp2(going - (s.cents + double(s.tuner.mend)) / 1200), a = 6.283185307179586 * hz / c.sr;
     double base = c.sr / hz - s88m::atan2(s.pole * s88m::sin(a), 1 - s.pole * s88m::cos(a)) / a - 2;
@@ -326,7 +370,7 @@ void set(Mem m, const Ctl& c) {
         s.bite = std::max(s.bite, s.course == before ? .1f : .3f);
     }
     s.neckTarget = base;
-    if (c.hand != nullptr && c.held && c.n > 0 && s.caught) *c.hand = { bowedOf(c.wave), c.now + uint64_t(c.n), s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false };
+    if (c.hand != nullptr && c.held && c.n > 0 && s.caught) { const float stop = c.hand->stop; *c.hand = { bowedOf(c.wave), c.now + uint64_t(c.n), s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false }; c.hand->stop = stop; }
 }
 void start(Mem m, const Ctl& c) {
     String& s = state<String>(m);
@@ -338,6 +382,7 @@ void start(Mem m, const Ctl& c) {
     s.corner = float(1 - s88m::exp(-6.28318530718 * 1600 / c.sr));
     s.settling = float(1 / (.045 * c.sr));
     s.noiseRate = float(1 - s88m::exp(-6.28318530718 * 5500 / c.sr));
+    s.slowRate = float(1 - s88m::exp(-6.28318530718 * 900 / c.sr));
     s.connected = clip(2 * c.connection, 0, 1);
     grips(s, c);
     s.ear.lean = (1.5f - .5f * s.connected) * s.digs; // (a fresh stroke bites, then eases)
@@ -424,10 +469,11 @@ float tick(Mem m, float pm) {
     const float grain = s.rosin.bi();
     s.out += s.noiseRate * (grain - s.out);
     s.bite -= s.bite * s.smoothing * .11f;
-    const float lively = 1 + 2 * s.bite;
-    const float want = drawn * (1 + s.soft * lively * s.out) - (bridgeRefl + nutRefl);
+    s.slowly += s.slowRate * (s.out - s.slowly);
+    const float hair = s.out - s.deep * s.slowly, lively = 1 + s.bites * s.bite;
+    const float want = drawn * (1 + s.soft * lively * hair) - (bridgeRefl + nutRefl);
     const bool slid = s.sliding;
-    const float grip = s.pressure * (1 - s.warmth * s.heat) * (slid ? 1 + s.rough * lively * s.out : 1.f);
+    const float grip = s.pressure * (1 - s.warmth * s.heat) * (slid ? 1 + s.rough * lively * hair : 1.f);
     const float pull = grip > 0 ? s.rub.pull(want, grip, s.sliding) : 0.f;
     if (s.envT > 0 && s.force > 0 && std::abs(drawn) > .02f && s.ear.hear(s.sliding && !slid, s.sliding, s.neck + 3, s.own) == bow::Listener::Fast) s.caught = false;
     // Sliding warms the rosin, which holds less until it cools (Smith and Woodhouse).
@@ -452,7 +498,8 @@ float tick(Mem m, float pm) {
     s.under += s.corner * (y - s.under);
     if (s.fresh > 1e-4f) { y -= s.fresh * (y - s.under); s.fresh -= s.fresh * s.settling; }
     s.low += s.knee * (y - s.low);
-    return s.level * (s.low + s.shine * (y - s.low));
+    s.light += (s.lands - s.light) * s.smoothing;
+    return s.level * (1 - s.light) * (s.low + s.shine * (y - s.low));
 }
 
 } // namespace

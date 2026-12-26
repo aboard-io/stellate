@@ -231,6 +231,6 @@ window.S88Rooms.made.theory = async (el, g) => {
       paint();
     },
   });
-  paint(); return { paint, close: () => { hush(); } };
+  paint(); return { paint, close: () => { hush(); pl.end(); } };
 };
 })();

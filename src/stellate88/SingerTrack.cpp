@@ -3,11 +3,15 @@
 // She is VOICE's seventh engine (Speech.h, SE_SINGER). A track has one of her, however many keys are down: her line
 // (SingerLine.h) is sung beside the track's voices and goes into the track before its inserts. The voices still start
 // and end as ever, for the operators beside her and for what the screen shows, but her operator is silent in them.
-// The patch's filter and envelope do not touch her. A choir, a second SINGER in a patch, a MANGLE's layer, SAY IT, and
+// The patch's filter and envelope do not touch her. A second SINGER in a patch, a MANGLE's layer, SAY IT, and
 // an engine without her card sing with SUNG instead (singerOf in Model.h; `singer` in Commands.cpp says which it is).
 //
 // There is a man too, with a card of his own. The operator's voice type says which of them sings (singsLow in Model.h);
 // everything said of her here is true of him. A track has one singer: the first of its sounds that asks says who.
+//
+// Or it has a group (the operator's `choir`). A line is then sung by up to eight, each apart from the first a little in
+// time, tune, breath and voice, and they share the chord's notes. A group of men and women (`mixed`) is two lines, hers and
+// his: the women sing the upper half of a chord, the men the lower, and a single tune is sung by both, each in their octave.
 #include "EngineImpl.h"
 #include "EngineRt.h"
 #include "SingerLine.h"
@@ -16,8 +20,8 @@
 namespace s88 {
 
 struct Engine::Singers {
-    std::array<std::unique_ptr<singer::Line>, numTracks> own;
-    std::array<std::atomic<singer::Line*>, numTracks> line {};  // set once made, and kept
+    std::array<std::unique_ptr<singer::Line>, 2 * numTracks> own;   // each track's, and then the men's beside the women of each
+    std::array<std::atomic<singer::Line*>, 2 * numTracks> line {};  // set once made, and kept
     std::atomic<const singer::Studio*> studio { nullptr };
     const Op plain;                                             // what she sings by when her patch has gone
     struct Read { uint64_t key = 0; double bpm = 120; std::shared_ptr<const std::vector<singer::Reading>> her; };
@@ -28,7 +32,7 @@ void Engine::SingersGone::operator()(Singers* s) const { delete s; }
 std::unique_ptr<Engine::Singers, Engine::SingersGone> Engine::makeSingers() { return std::unique_ptr<Singers, SingersGone>(new Singers()); }
 
 namespace {
-constexpr struct { int lowest, highest; } HOME[singer::SINGERS] = { { 55, 76 }, { 43, 64 } }; // where a tune should lie: G3 to E5, G2 to E4
+constexpr struct { int lowest, highest; } HOME[singer::SINGERS] = { { 55, 76 }, { 38, 56 } }; // where a tune should lie: G3 to E5, D2 to G#3
 // what brings her as loud as the engine's other singers, before the card's own gain
 constexpr float LEVEL = 1.5f;
 
@@ -42,14 +46,26 @@ const singer::Studio* studioFor(double rate) {
     return all.back().get();
 }
 // The card of the one who sings a track: hers, or his where its first singer is a tenor or lower
-const singer::Card* cardFor(const Track& t) { return singer::card(t.byMan ? singer::MAN : singer::WOMAN); }
+const singer::Card* cardFor(const Track& t) { return singer::card(t.byMan && !t.mixed ? singer::MAN : singer::WOMAN); }
+// Is this one of a chord's notes, by its place from the top, sung by these of a group of men and women?
+bool theirs(int place, int notes, bool men) { return notes < 2 || (place >= (notes + 1) / 2) == men; }
 // Whole octaves, as few as will do: a tune that mostly fits is left alone
-int octaves(const Track& t) {
-    const auto home = HOME[t.byMan];
+int octaves(const Track& t, bool men) {
+    const auto home = HOME[men];
+    const auto place = [](const Pattern& p, const NoteEv& n, int& notes) {
+        int over = 0;
+        notes = 0;
+        for (const NoteEv& x : p.notes) if (x.s == n.s) { ++notes; over += x.n > n.n; }
+        return over;
+    };
     int most = -1, best = 0;
     for (int o : { 0, 1, -1, 2, -2 }) {
         int fit = 0, all = 0;
-        for (const Pattern& p : t.patterns) for (const NoteEv& n : p.notes) { ++all; fit += n.n + 12 * o >= home.lowest && n.n + 12 * o <= home.highest; }
+        for (const Pattern& p : t.patterns) for (const NoteEv& n : p.notes) {
+            int notes = 0;
+            if (t.mixed && !theirs(place(p, n, notes), notes, men)) continue;
+            ++all; fit += n.n + 12 * o >= home.lowest && n.n + 12 * o <= home.highest;
+        }
         if (all == 0) return 0;
         if (o == 0 && fit * 10 >= all * 8) return 0;
         if (fit > most) { most = fit; best = o; }
@@ -167,6 +183,45 @@ std::vector<singer::Reading> readTrack(const Song& s, const Track& t, const Op& 
     return her;
 }
 float loudness(int vel, const Op& o) { return s88m::pow(float(std::max(1, vel)) / 100, o.vel / 100); }
+// What a group sings of a chord: `notes` from the top, in semitones. HARMONY gives one note a chord, as SUNG's choir has it
+int harmonized(const Op& o, const Song& s, float* notes) {
+    const float n = notes[0];
+    switch (o.harmony) {
+    case HM_OCTAVES: notes[1] = n - 12; return 2;
+    case HM_FIFTHS: notes[0] = n + 7; notes[1] = n; notes[2] = n - 5; return 3;
+    case HM_SPREAD: notes[0] = n + 12; notes[1] = n; notes[2] = n - 12; return 3;
+    case HM_TRIAD: {
+        const std::vector<int>& steps = scaleSteps(s.scale);
+        const int m = int(steps.size()), pc = ((int(std::lround(n)) - s.key) % 12 + 12) % 12;
+        if (m == 0) return 1;
+        int on = 0;
+        for (int d = 1; d < m; ++d) if (std::abs(steps[size_t(d)] - pc) < std::abs(steps[size_t(on)] - pc)) on = d;
+        const auto up = [&](int by) { const int d = on + by; return n + float(steps[size_t(d % m)] + d / m * 12 - steps[size_t(on)]); };
+        notes[0] = up(4); notes[1] = up(2); notes[2] = n;
+        return 3;
+    }
+    default: return 1;
+    }
+}
+// Brings each note of a group's chord into the voices' reach by octaves, and puts them in order from the top, each once
+int intoReach(float* notes, int count, bool men) {
+    constexpr float LOW[] = { 50, 36 }, HIGH[] = { 79, 60 };
+    for (int i = 0; i < count; ++i) {
+        while (notes[i] < LOW[men]) notes[i] += 12;
+        while (notes[i] > HIGH[men]) notes[i] -= 12;
+    }
+    std::sort(notes, notes + count, std::greater<float>());
+    return int(std::unique(notes, notes + count, [](float a, float b) { return std::fabs(a - b) < 0.05f; }) - notes);
+}
+// One line's part of a group's chord `all`: its notes in `own`, the top one first, shared among its singers. beside: a
+// line of men sings beside the women's
+singer::Under partOf(const Track& t, const Op& o, const float* all, int notes, bool beside, bool men, float* own) {
+    int count = 0;
+    const int octaves = o.singCoarse != 0 ? 0 : men ? t.hisOctaves : t.herOctaves;
+    for (int i = 0; i < notes; ++i) if (!beside || theirs(i, notes, men)) own[count++] = all[i] + float(12 * octaves);
+    count = intoReach(own, count, t.mixed ? men : t.byMan);
+    return singer::shared(own, count, !t.mixed ? o.choir : men ? o.choir / 2 : (o.choir + 1) / 2);
+}
 singer::Line::Kind kindOf(const Word* w) {
     return w == nullptr || w->kind == 1 ? singer::Line::CARRY : w->kind == 2 ? singer::Line::BREATH : singer::Line::WORD;
 }
@@ -177,6 +232,7 @@ singer::Line::Kind kindOf(const Word* w) {
 void Engine::prepareSingers() {
     if ((singer::card(singer::WOMAN) == nullptr && singer::card(singer::MAN) == nullptr) || maxBlock <= 0) return;
     singer::prepareLine();
+    for (auto& line : singers->own) if (line) line->room(sr);
     singers->studio.store(studioFor(sr), std::memory_order_release);
 }
 // (a new rate: what was under way was at the old one)
@@ -192,11 +248,13 @@ void Engine::provisionSingers(Song& s) {
         for (const auto& sound : tr.sounds) if (wanted == nullptr) wanted = singerOf(sound.patch);
         if (wanted == nullptr) continue;
         tr.byMan = singsLow(*wanted);
+        tr.mixed = wanted->mixed;
         if (cardFor(tr) == nullptr) continue;
-        tr.herOctaves = octaves(tr);
+        tr.herOctaves = octaves(tr, tr.byMan && !tr.mixed);
+        tr.hisOctaves = tr.mixed ? octaves(tr, true) : 0;
         if (singers->studio.load(std::memory_order_acquire) == nullptr) prepareSingers();
         if (singers->studio.load(std::memory_order_acquire) == nullptr) continue;
-        ++s.singers;
+        s.singers += tr.mixed ? 2 : 1;
         auto& read = singers->read[size_t(t)];
         if (wanted->phrasing <= 0 || tr.words.empty()) read = {};
         else if (const uint64_t key = readFrom(s, tr, *wanted); key != read.key) {
@@ -204,9 +262,14 @@ void Engine::provisionSingers(Song& s) {
             singers->readings.fetch_add(1, std::memory_order_relaxed);
         }
         tr.her = read.her; tr.herBpm = read.bpm;
-        if (singers->own[size_t(t)]) continue;
-        singers->own[size_t(t)] = std::make_unique<singer::Line>();
-        singers->line[size_t(t)].store(singers->own[size_t(t)].get(), std::memory_order_release);
+        bool group = wanted->choir > 1;
+        for (const auto& sound : tr.sounds) if (const Op* o = singerOf(sound.patch)) group = group || o->choir > 1;
+        for (const size_t k : { size_t(t), size_t(numTracks + t) }) {
+            if (group && singers->own[k]) singers->own[k]->company();
+            if (singers->own[k] || (k >= numTracks && !tr.mixed)) continue;
+            singers->own[k] = std::make_unique<singer::Line>(sr, group ? singer::CHORUS : 1);
+            singers->line[k].store(singers->own[k].get(), std::memory_order_release);
+        }
     }
     for (int t = 0; t < std::min(numTracks, s.nTracks); ++t) { // (any track she may hear of: hers, her words', one that plays into hers)
         Track& tr = s.tracks[size_t(t)];
@@ -214,7 +277,7 @@ void Engine::provisionSingers(Song& s) {
         if (s.singers == 0 || tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) continue;
         Mark m;
         markNotes(m, tr);
-        m.all(tr.byMan, s.swing, s.swingDiv, tr.shuffle, tr.groove, tr.human, tr.wordsFrom, tr.into);
+        m.all(tr.byMan, tr.mixed, s.swing, s.swingDiv, tr.shuffle, tr.groove, tr.human, tr.wordsFrom, tr.into);
         for (const Scene& x : s.scenes) m.num(x.pats[t]);
         for (const Section& x : s.sections) m.all(x.scene, x.bars, x.repeat);
         tr.herNotes = m.made();
@@ -227,6 +290,11 @@ singer::Line* Engine::lineOf(int t) const {
     const Track& tr = cur->song.tracks[size_t(t)];
     if (cardFor(tr) == nullptr) return nullptr;
     return tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO ? nullptr : singers->line[size_t(t)].load(std::memory_order_acquire);
+}
+// The men's line beside the women's, in a group of both
+singer::Line* Engine::menBeside(int t) const {
+    if (lineOf(t) == nullptr || !cur->song.tracks[size_t(t)].mixed || singer::card(singer::MAN) == nullptr) return nullptr;
+    return singers->line[size_t(numTracks + t)].load(std::memory_order_acquire);
 }
 // The line that sings what is played on track t now
 singer::Line* Engine::singerOn(int t) const {
@@ -294,7 +362,7 @@ void Engine::singersHeed() {
 }
 
 // ---- a song's note, as it is scheduled: track `from`'s, for `snd` of the track t it plays on
-void Engine::singerSong(int t, int from, int snd, double at, double step, double len, double D, int note, int vel, int lead, const Word* w) {
+void Engine::singerSong(int t, int from, int snd, double at, double step, double len, double D, const int* chord, int notes, int vel, int lead, const Word* w) {
     singer::Line* line = lineOf(t);
     const Track& tr = cur->song.tracks[size_t(t)];
     if (line == nullptr || (tr.midiPort >= 1 && !tr.midiLocal)) return; // (LOCAL OFF: other gear sings it)
@@ -303,7 +371,6 @@ void Engine::singerSong(int t, int from, int snd, double at, double step, double
     if (o == nullptr) return;
     singer::Line::Note n;
     n.place = at; n.step = step; n.length = len; n.track = from;
-    n.midi = singerPitch(t, note, *o);
     n.level = loudness(vel, *o);
     n.kind = kindOf(w);
     if (w != nullptr && !singer::syllableOf(w->ev, n.s) && n.kind == singer::Line::WORD) n.kind = singer::Line::CARRY;
@@ -320,7 +387,22 @@ void Engine::singerSong(int t, int from, int snd, double at, double step, double
     }
     n.s.note = g;
     if (lead >= 0) n.s.lead = lead / 1000.0;
-    line->sung(n, SongClock(*this));
+    if (o->choir < 2) {
+        n.midi = singerPitch(t, chord[0], *o);
+        line->sung(n, SongClock(*this));
+        return;
+    }
+    float all[8] = {};
+    for (int i = 0; i < notes; ++i) all[i] = float(keyPitch(t, chord[i]));
+    if (notes == 1) notes = harmonized(*o, cur->song, all);
+    for (const bool men : { false, true }) {
+        singer::Line* const who = men ? menBeside(t) : line;
+        if (who == nullptr) continue;
+        float own[8];
+        n.s.under = partOf(tr, *o, all, notes, menBeside(t) != nullptr, men, own);
+        n.midi = own[0];
+        who->sung(n, SongClock(*this));
+    }
 }
 // ---- a key: it takes the next syllable. The syllable's number, for the voice that shows it
 int Engine::singerPress(int t, int note, int vel) {
@@ -343,17 +425,30 @@ int Engine::singerPress(int t, int note, int vel) {
     singer::Line::Kind kind = kindOf(w);
     if (w != nullptr && !singer::syllableOf(w->ev, s) && kind == singer::Line::WORD) kind = singer::Line::CARRY;
     s.note = g;
+    if (o.choir > 1 && o.harmony != HM_UNISON) { // (one key is a chord, as one note of the song is)
+        float all[8] = { float(keyPitch(t, note)) }, own[8];
+        const int notes = harmonized(o, cur->song, all);
+        singer::Line* const men = menBeside(t);
+        for (singer::Line* who : { line, men }) if (who != nullptr) {
+            s.under = partOf(tr, o, all, notes, men != nullptr, who == men, own);
+            who->press(note, own[0], loudness(vel, o), kind, s);
+        }
+        return u;
+    }
     line->press(note, singerPitch(t, note, o), loudness(vel, o), kind, s);
+    if (singer::Line* men = menBeside(t)) men->press(note, singerPitch(t, note, o) + float(o.singCoarse == 0 ? 12 * (tr.hisOctaves - tr.herOctaves) : 0), loudness(vel, o), kind, s);
     return u;
 }
 void Engine::singerLift(int t, int note) {
-    if (singer::Line* line = singers->line[size_t(t)].load(std::memory_order_acquire)) line->lift(note);
+    for (const int k : { t, numTracks + t }) if (singer::Line* line = singers->line[size_t(k)].load(std::memory_order_acquire)) line->lift(note);
 }
 // Every key of a track comes up (now: all sound off, and she is silent at once)
 void Engine::singerRelease(int t, bool now) {
-    singer::Line* line = singers->line[size_t(t)].load(std::memory_order_acquire);
-    if (line == nullptr) return;
-    if (now) line->hush(); else line->letGo();
+    for (const int k : { t, numTracks + t }) {
+        singer::Line* line = singers->line[size_t(k)].load(std::memory_order_acquire);
+        if (line == nullptr) continue;
+        if (now) line->hush(); else line->letGo();
+    }
 }
 void Engine::singersStop() {
     for (auto& l : singers->line) if (singer::Line* line = l.load(std::memory_order_acquire)) line->stop();
@@ -373,8 +468,8 @@ void Engine::unschedule(int t, double step) {
         if (goes(pend[i]) && !((pend[i].type & 7) == ev::OFF && pend[i].isDown)) pend[i] = pend[--numPending];
         else ++i;
     }
-    for (int u = 0; u < numTracks; ++u)
-        if (singer::Line* line = singers->line[size_t(u)].load(std::memory_order_acquire); line != nullptr && (t < 0 || playsOn[t] == u)) line->forget(step, t);
+    for (int u = 0; u < 2 * numTracks; ++u)
+        if (singer::Line* line = singers->line[size_t(u)].load(std::memory_order_acquire); line != nullptr && (t < 0 || playsOn[t] == u % numTracks)) line->forget(step, t);
 }
 
 // What track t had given her from a place on is given again: the notes, the words or the swing have changed, and the band
@@ -384,7 +479,7 @@ void Engine::singAgain(int t, double from) {
     const Song& S = cur->song;
     const double D = DIV_STEPS[S.tracks[size_t(t)].div], loopLen = double(S.loop[1] - S.loop[0]) * 16;
     if (rt.ahead <= 0) return;
-    if (const singer::Line* line = lineOf(playsOn[t])) from = std::max(from, line->begunAt(t) + D * 0.5);
+    for (const singer::Line* line : { lineOf(playsOn[t]), menBeside(playsOn[t]) }) if (line != nullptr) from = std::max(from, line->begunAt(t) + D * 0.5);
     double origin = rt.origin;
     if (mode == 1 && from < origin - 1e-6) origin -= loopLen; // (it had gone on to the next time round)
     const long k = std::max(0L, long(std::ceil((from - origin) / D - 1e-6)));
@@ -413,6 +508,7 @@ void Engine::singOn() {
             for (const NoteEv& n : tr.patterns[size_t(pat)].notes) sang = sang || n.s == local;
         }
         if (sang) line->resumes();
+        if (singer::Line* men = menBeside(playsOn[t]); sang && men != nullptr) men->resumes();
     }
 }
 void Engine::singAgain() {
@@ -421,11 +517,15 @@ void Engine::singAgain() {
 
 // ---- her sound
 bool Engine::renderSinger(int t, int i0, int i1) {
-    singer::Line* line = lineOf(t);
+    const bool first = renderSingers(t, false, i0, i1), men = renderSingers(t, true, i0, i1);
+    return first || men;
+}
+bool Engine::renderSingers(int t, bool men, int i0, int i1) {
+    singer::Line* line = men ? menBeside(t) : lineOf(t);
     if (line == nullptr || !line->busy()) return false;
     TrackRt& rt = trk[size_t(t)];
     const Track& tr = cur->song.tracks[size_t(t)];
-    const singer::Card* card = cardFor(tr);
+    const singer::Card* card = men ? singer::card(singer::MAN) : cardFor(tr);
     // the patch she sings by: as the sounding note has it, moved by its lanes and routes
     const Voice* v = rt.lastVoice >= 0 ? &voices[size_t(t * numVoices + rt.lastVoice)] : nullptr;
     const int snd = tr.soundOk(line->singsWith());
@@ -446,18 +546,23 @@ bool Engine::renderSinger(int t, int i0, int i1) {
     m.vibrato = { o->vibRate, P.speech.vib / 2, o->vibDelay / 1000 }; // (100: half a semitone either way)
     m.style = o->phraseAs;
     m.phrasing = o->phrasing / 100 * (m.style == singer::PATTER ? float(PATTER_LESS) : 1.f);
+    if (o->choir > 1) {
+        const bool beside = tr.mixed && menBeside(t) != nullptr;
+        m.singers = !beside ? o->choir : men ? o->choir / 2 : (o->choir + 1) / 2;
+        m.scatter = o->scatter / 100; m.detune = o->detune; m.unlike = 2 - o->blend / 50; m.wide = std::min(1.f, o->stage / 50);
+    }
     float left = 1 - clampf(o->pan / 64, -1, 1), right = 2 - left;
     const float gain = s88m::pow(10.f, card->gain / 20) * LEVEL * o->level / 100 * P.level / 100;
     left = std::min(left, 1.f) * gain; right = std::min(right, 1.f) * gain;
     float *L = &trackBuf[size_t(t * 2 * maxBlock)], *R = L + maxBlock;
-    float x[256];
+    float x[256], y[256];
     for (int i = i0; i < i1; i += 256) {
         const int n = std::min(256, i1 - i);
-        std::fill_n(x, n, 0.f);
-        line->add(*card, *singers->studio.load(std::memory_order_acquire), m, x, n, sampleClock + uint64_t(i), cur->song.singers, sungIn);
+        std::fill_n(x, n, 0.f); std::fill_n(y, n, 0.f);
+        line->add(*card, *singers->studio.load(std::memory_order_acquire), m, x, y, n, sampleClock + uint64_t(i), cur->song.singers, sungIn);
         for (int j = 0; j < n; ++j) {
-            L[i + j] += x[j] * left; R[i + j] += x[j] * right;
-            peaks[t] = std::max(peaks[t], std::fabs(x[j] * gain));
+            L[i + j] += x[j] * left; R[i + j] += y[j] * right;
+            peaks[t] = std::max(peaks[t], std::max(std::fabs(x[j]), std::fabs(y[j])) * gain);
         }
     }
     return true;

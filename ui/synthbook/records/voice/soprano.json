@@ -3,6 +3,7 @@
   "title": "Soprano",
   "sentence": "Two small folds of skin, a throat, and a mouth that never stops moving.",
   "sound": "patches:soprano-sung",
+  "set": { "patch.speech.vib": 70, "vibrato-waits": 100 },
   "chain": {
     "makes": "Two folds in the throat close and open, up to a thousand times a second.",
     "shapes": "The throat and mouth ring at a few places of their own, and the singer moves those to where the notes are.",
@@ -25,37 +26,37 @@
       "measure": { "name": "sway", "goes": "down" }
     },
     {
-      "what": "An open mouth",
-      "listen": "The vowel is wide, and light comes out of the top of the sound.",
-      "on": "shapes",
-      "remove": { "vowel": 100 },
-      "then": "The mouth rounds towards an oo. The top closes and the voice turns inward.",
-      "measure": { "name": "bright", "goes": "down" }
+      "what": "Breath in the voice",
+      "listen": "There is air round every note, more of it the higher she goes.",
+      "on": "makes",
+      "remove": { "breath": 0 },
+      "then": "The air is gone and only the tone is left, as hard and clean as glass.",
+      "measure": { "name": "hiss", "goes": "down" }
     },
     {
-      "what": "A small throat",
-      "listen": "The voice is a woman's because the tube over the folds is short, and rings high.",
+      "what": "Air at the very top",
+      "listen": "Above the vowel there is a shine, higher than any note you could sing.",
       "on": "shapes",
-      "remove": { "patch.speech.size": 60 },
-      "then": "The same notes are sung through a much longer throat. They darken, and whoever is singing has changed.",
-      "measure": { "name": "bright", "goes": "down" }
+      "remove": { "air": 0 },
+      "then": "The lid closes. It is the same voice, down an old telephone.",
+      "measure": { "name": "band", "of": [7500, 16000], "goes": "down" }
     }
   ],
   "strange": [
     {
-      "name": "Whistled",
-      "say": "The folds stop meeting, and the breath whistles between them.",
-      "set": { "whistle": 100 }
+      "name": "Mostly breath",
+      "say": "The folds hardly meet. She is telling you a secret, at full length.",
+      "set": { "breath": 100 }
     },
     {
-      "name": "Creaking",
-      "say": "The folds rattle, one slow clap at a time.",
-      "set": { "creak": 100 }
+      "name": "Eight of her",
+      "say": "The same woman eight times over, no two of her quite together.",
+      "set": { "singers": 8, "room": 90 }
     },
     {
-      "name": "Growled",
-      "say": "More of the throat joins in than was asked.",
-      "set": { "growl": 100 }
+      "name": "A nervous sway",
+      "say": "Nine swings a second, and wide. No free throat goes so fast.",
+      "set": { "vibrato-speed": 9, "patch.speech.vib": 100 }
     }
   ],
   "relatives": [
@@ -90,6 +91,6 @@
         "where": "Proceedings of the 17th International Congress of Phonetic Sciences"
       }
     ],
-    "inferred": "The throat is a model that was shaped by ear and by published figures. It is nobody's voice in particular, and it was not copied from any singer."
+    "inferred": "A small network learned how one woman speaks, from a corpus made for research and free to use. The tunes, the sway and the top of the sound, which was never recorded, are ours."
   }
 }

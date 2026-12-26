@@ -5,7 +5,7 @@
 .mxall { flex: 8 1 0; min-width: 0; display: flex; gap: 3px; overflow: auto hidden; overscroll-behavior: contain }
 .mxlast { flex: none; display: flex; gap: 3px; padding-inline-start: 6px; border-inline-start: 1px solid #aeb6b7; max-width: 60%; overflow: auto hidden }
 
-.mxst { flex: 1 0 98px; max-width: 126px; width: 96px; min-width: 0; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #f8f9f8; border-radius: 6px; overflow: hidden; cursor: default }
+.mxst { flex: 1 0 108px; max-width: 126px; width: 108px; min-width: 0; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #f8f9f8; border-radius: 6px; overflow: hidden; cursor: default }
 .mxlast .mxst { flex: none }
 .small .mxst { width: auto; max-width: none; height: auto }
 .mxst.on { background: var(--tint); box-shadow: 0 0 0 2px var(--c) inset }
@@ -23,11 +23,11 @@
 .pl .mxadd { width: 100%; height: 24px; display: grid; place-items: center; border-radius: 3px; color: var(--pl-soft) }
 .pl .mxadd:hover { background: #e4e9e9; color: var(--pl-ink) }
 .mxr.snd { padding: 1px 0; border-bottom: 1px solid #d5dada }
-.mxs { display: grid; grid-template-columns: minmax(0, 1fr) 42px; align-items: center; gap: 6px; height: 30px; font-size: 12px; font-weight: 600; color: var(--pl-soft) }
+.mxs { display: grid; align-items: center; height: 30px }
 .mxst .panr { height: 30px; margin-top: 3px; display: grid; align-items: center }
-.pl .panr .rg { height: 24px; padding-inline-end: 6px; font-size: 12px }
-.panr .rg > b { padding-inline-start: 6px } .panr .rg > output { display: none }
-.panr .rg::after { content: attr(data-short); position: relative; font-weight: 700; font-variant-numeric: tabular-nums }
+.pl :is(.panr, .mxs) .rg { height: 24px; padding-inline-end: 6px; font-size: 12px }
+:is(.panr, .mxs) .rg > b { padding-inline-start: 6px } :is(.panr, .mxs) .rg > output { display: none }
+:is(.panr, .mxs) .rg::after { content: attr(data-short); position: relative; margin-inline-start: 3px; font-weight: 700; font-variant-numeric: tabular-nums }
 .mxst .keys { display: flex; justify-content: center; align-items: center; gap: 3px; height: 30px }
 .mxst .keys small { font-size: 12px; font-weight: 600; color: var(--pl-soft) }
 .pl .mxst .keys .hb { width: 24px; height: 24px }
@@ -66,11 +66,11 @@
 .small .mxr { padding-inline: 6px } .small .mxs { padding-inline: 0 } /* (every name begins at one edge) */
 .mxr em { display: none }
 .small .mxr em { display: block; font: 600 14px/1.2 "Avenir Next", Avenir, system-ui, sans-serif; color: var(--pl-soft) }
-.small .mxs { height: var(--tap); grid-template-columns: 90px minmax(0, 1fr); font-size: 14px }
+.small .mxs { height: 51px }
 .pl .small .mxst .keys { height: 48px } .pl .small .mxst .keys .hb { width: var(--tap); height: var(--tap) }
 .pl .small .foot { height: var(--tap); font-size: 14px }
 .pl .small .mxr.out { height: 48px; padding-inline: 12px !important; font-size: 14px; color: var(--pl-ink); justify-content: flex-start } .small .mxr.out em { width: 90px }
-.small .mxst .panr { height: 60px } .pl .small .panr .rg { height: var(--unit); padding-inline-end: 12px; font-size: var(--said) } .small .panr .rg > b { padding-inline-start: 12px }
+.small .mxst .panr { height: 60px } .pl .small :is(.panr, .mxs) .rg { height: var(--unit); padding-inline-end: 12px; font-size: var(--said) } .small :is(.panr, .mxs) .rg > b { padding-inline-start: 12px }
 
 /* ---- the devices: a wire goes through all of them, with a + on it */
 .dvplus { position: relative; display: grid; place-items: center }
@@ -86,3 +86,12 @@
 .dvgrip { cursor: grab; touch-action: pan-x pan-y }
 .dv > .up { z-index: 3; position: relative; box-shadow: 0 10px 26px rgba(24,30,34,.3) }
 .dv > .gives { opacity: .55 }
+/* ---- the drums of a kit, after its own strip: narrower, and joined to it */
+.mxst.ofkit { flex: 1 0 84px; max-width: 96px; width: 84px; background: #eef1f1; border-radius: 0 }
+.mxst.ofkit.on { background: var(--tint) }
+.mxst.ofkit .marks { display: none }
+.mxst.ofkit .foot { background: var(--tint); color: var(--pl-ink); box-shadow: 0 3px 0 var(--c) inset } .mxst.ofkit .foot svg { color: var(--c) }
+.small .mxst.ofkit { flex: 1; width: auto; max-width: none }
+.mxln.ofkit { padding-inline-start: 30px } .mxln.ofkit .tile { background: var(--tint); color: var(--c) }
+.pl .lines > .pl-b.eachdrum { position: relative; min-height: 42px; justify-content: flex-start; padding: 0 24px !important; font-size: 14px; background: var(--pl-face) }
+.eachdrum::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; background: var(--c) }

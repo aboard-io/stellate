@@ -95,7 +95,7 @@
       "ui/chapter.js", "ui/finder.js", "ui/audition.js", "ui/room.html",
       "ui/theory-*", "tests/reference.test.mjs", "tests/browser/reference.mjs", "ui/alike-page.js",
       "ui/room-*.js", "ui/reference-*.js", "ui/room-*.css", "ui/rooms.*", "tests/browser/room-*.mjs",
-      "tests/browser/plane-*.mjs", "ui/kit/synth-icons.js", "ui/song-automation.js", "tests/host-lanes.test.mjs",
+      "tests/browser/plane-*.mjs", "ui/kit/synth-icons.js", "ui/kit/drum-icons.js", "ui/song-automation.js", "tests/host-lanes.test.mjs", "tests/drum-lanes.test.mjs", "tests/browser/drums.mjs",
       "docs/DAW.md", "ui/picture-page.js", "ui/sound-kinds.js", "tests/sound-kinds.test.mjs",
       "ui/kit/fx-*", "ui/kit/shelf*", "ui/kit/shelf/**", "ui/kit/video*",
       "ui/new-school.js", "ui/optical-labs.js", "ui/workshop.*", "ui/sound-workshops.js",
@@ -119,7 +119,7 @@
       "tests/l10n*", "tools/l10n*", "docs/LANGUAGES.md", "docs/ZUI*",
       "ui/lib/atlas/**", "ui/atlas*", "tools/atlas/**", "tools/atlas-vendor.mjs", "types/**", "src/atlas/**",
       "tests/atlas/**", "tests/atlas*", "tests/fixtures/atlas/**", "tests/fixtures/kinds/**",
-      "tests/basics.test.mjs"]
+      "tests/basics.test.mjs", "tests/typed.test.mjs"]
   },
   "design": {
    "kind": "shared",

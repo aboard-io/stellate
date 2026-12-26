@@ -21,11 +21,8 @@ let genre = {
   beat: {style: "metal"},
   bass: {effect: {type: "warm", amount: 40, mix: 70}},
   chords: {level: 6, pan: -4, grows: {type: "HALL 16", low: 8, high: 22}},
-  lead: {sings: "RASP", pan: 22, reverb: 23, grows: none},
+  lead: {sound: "Driven guitar, sampled", player: "LEAD GUITAR", level: -4, pan: 22, reverb: 23, grows: none},
   melody: {notes: [7, 11], range: [1, 4], leaps: 6, repeats: 70},
-  voice: {
-    sound: "Tenor duet, sung", plays: "unison", player: "THE BAND", level: -6,
-  },
   style: {sound: "extreme-metal"},
 }
 
@@ -42,7 +39,7 @@ let reading = {
   scale: ["penta minor", "minor"],
   steps: {snare: [2, 6, 10, 14]},
   chords: "few",
-  has: ["guitar", "bass", "singer", "snare"],
+  has: ["guitar", "bass", "snare"],
   lacks: ["organ", "synth", "piano"],
   rhythm: "Bass drum on the beat, snare after it, as fast as they go; then half the speed or less without warning.",
   melody: "None to speak of: words barked on a note or two, the last of them by everybody.",
@@ -59,4 +56,5 @@ let reading = {
   articles: ["Hardcore punk", "Punk rock"],
   sure: "well",
   own: ["Tempo in numbers", "The records to hear"],
+  cannot: ["Shouting: a lead guitar has the singer's part"],
 }

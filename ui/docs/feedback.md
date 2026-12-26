@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-A comment is a note to the makers of STELLATE about something on the page. Every screen has a **Feedback** button at the top right, and a comment knows which knob, button or picture it is about.
+A comment is a note to the makers of STELLATE about something on the page. Every screen has a **Feedback** button at the top right, and a comment knows which setting, button or picture it is about.
 
 ## Purpose
 

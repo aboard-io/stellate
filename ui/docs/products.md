@@ -12,7 +12,7 @@ Table: The seven products
 
 | Product | What you do there | What you have at the end |
 | --- | --- | --- |
-| [Composer](#composer) | Pick a genre and turn its dials. | A whole song, with its notes on tracks |
+| [Composer](#composer) | Pick a genre and set its dials. | A whole song, with its notes on tracks |
 | [Studio](#studio) | Arrange, edit notes, record, mix and export. | A finished song, with or without a picture |
 | [Modeler](#modeler) | Build an instrument and play it. | The sound of a track |
 | [Rack](#rack) | Join modules with cables. | A sound, and the notes that its sequencers play |
@@ -58,7 +58,7 @@ To open the Composer:
 2. Choose **Write a new song…**.
    The Compose room opens.
 3. Choose a genre, or start from an idea of your own.
-4. Turn the dials, and listen to what they do.
+4. Move the dials, and listen to what they do.
 5. Write the song.
    It becomes the open song.
 
@@ -90,8 +90,8 @@ To open the Modeler on a track:
 
 1. Click the name of a track.
 2. Click the tab **Devices**.
-   The boxes of the sound appear.
-3. Click **Shape it**.
+   The instrument appears, with its effects and its channel.
+3. Click the three dots of the instrument, and choose **Edit sound…**.
    The NEURON room opens with this sound. It shows the voices and what moves them.
 4. Click the cross at the top right to go back to the song.
 

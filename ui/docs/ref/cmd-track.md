@@ -57,6 +57,7 @@ Table: Commands on this page
 | [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
+| [`track.drums`](#track-drums) | Show or hide each drum of the kit, under its track and in the mixer. |
 | [`track.dup`](#track-dup) | Copies the selected track, or track `t`, with its sound, patterns and mixer settings. |
 | [`track.dynamics`](#track-dynamics) | Sets how far apart the loud and soft notes of the track are. |
 | [`track.eq`](#track-eq) | Sets one control of the EQ of a track. |
@@ -1249,6 +1250,23 @@ song.tracks[3].div: was 1, now 0
 ```
 
 See also: [`pattern.len`](cmd-pattern.md#pattern-len), [`track.clock`](cmd-track.md#track-clock), [`track.groove`](cmd-track.md#track-groove).
+
+## track.drums
+
+```text
+track.drums t=WHOLE [on=TRUE]
+```
+
+Show or hide each drum of the kit, under its track and in the mixer.
+
+Table: Arguments of track.drums
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `on` | true or false | No |  |  |  |
+
+See also: [`track.dac`](cmd-track.md#track-dac), [`track.div`](cmd-track.md#track-div), [`track.dup`](cmd-track.md#track-dup), [`track.dynamics`](cmd-track.md#track-dynamics).
 
 ## track.dup
 

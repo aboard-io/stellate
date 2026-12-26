@@ -18,7 +18,7 @@ To tune a voice:
 4. Click **Preset**, and choose **Gently in tune**.
 5. If the song is not in the key of the voice, choose the **Key** and the **Scale**.
    The lines of the picture are the notes the voice may have.
-6. Play the song, and turn **Speed** down until the notes are in tune soon enough.
+6. Play the song, and lower **Speed** until the notes are in tune soon enough.
 
 ## Singing through it
 

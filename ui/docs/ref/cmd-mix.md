@@ -71,10 +71,16 @@ Table: Commands on this page
 ## fx.add
 
 ```text
-fx.add
+fx.add [value=WHOLE|TEXT]
 ```
 
 Adds one more shared effect, at the end of the order. Every track and group gets a send to it.
+
+Table: Arguments of fx.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number or string | No |  |  |  |
 
 Needs: fewer than eight shared effects in the song.
 

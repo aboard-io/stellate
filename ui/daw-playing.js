@@ -67,7 +67,7 @@ function piano(t, W, c) {
     else { box.append(h('button', { ...a, class: 'py-w' + isOn(n) }, letter && h('b', null, letter), k ? '' : h('span', null, window.S88MusicLabels.noteName(n, true)))); } }
   box.append(...black); box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; const q = box.querySelector(`[data-pn="${+(e.target.dataset.pn || 0) + d}"]`); if (q) { e.preventDefault(); e.stopPropagation(); q.focus(); } }); return playable(box, t);
 }
-const pads = (t, W, c) => { const names = G.padsOf(S().tracks[t]).slice(0, 16), cols = W > 500 && names.length > 8 ? 8 : 4; return playable(h('div', { class: 'py-pads', role: 'group', 'aria-label': msg('playing-drums'), style: { '--c': c, 'grid-template-columns': `repeat(${cols}, minmax(0, 1fr))` } }, names.map((x, i) => h('button', { type: 'button', 'data-pn': i, class: isOn(i).trim() }, h('span', null, x), K.type && h('small', null, DRUMS[i].toUpperCase())))), t); };
+const pads = (t, W, c) => { const names = G.padsOf(S().tracks[t]).slice(0, 16), cols = W > 500 && names.length > 8 ? 8 : 4; return playable(h('div', { class: 'py-pads', role: 'group', 'aria-label': msg('playing-drums'), style: { '--c': c, 'grid-template-columns': `repeat(${cols}, minmax(0, 1fr))` } }, names.map((x, i) => h('button', { type: 'button', 'data-pn': i, class: isOn(i).trim() }, icon(window.S88DrumIcons.of(S().tracks[t].kit[i]), 22), h('span', null, x), K.type && h('small', null, DRUMS[i].toUpperCase())))), t); };
 
 // ======================================================================= recording into the part
 const recording = () => !!(M.transport && M.transport.rec);

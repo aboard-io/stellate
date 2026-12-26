@@ -6,81 +6,73 @@
       900
     ],
     "do": [
-      "wait:900",
-      "eval:document.querySelector('[aria-label=\"More of Wave cube 1\"]').click()",
-      "wait:1200"
+      "wait:700",
+      "click:All settings",
+      "wait:700",
+      "click:More of Wave cube 1",
+      "wait:700"
     ],
     "part": "css=[data-in=work]",
     "pad": 0,
     "marks": [
       [
-        780,
-        682
+        177,
+        694
       ],
       [
-        712,
-        826
+        40,
+        850
       ],
       [
-        968,
-        553
+        434,
+        569
       ],
-      [
-        2367,
-        610
-      ],
-      [
-        2367,
-        705
-      ],
-      [
-        2367,
-        797
-      ],
-      [
-        2618,
-        563
-      ]
+      "css=[data-in=work] [data-k=\"tracks.2.patch.ops.0.table\"]",
+      "css=[data-in=work] [data-k=\"tracks.2.patch.ops.0.drive\"]",
+      "css=[data-in=work] [data-k=\"tracks.2.patch.ops.0.rule\"]",
+      "css=[data-in=work] [data-k=\"tracks.2.patch.ops.0.wrapX\"]"
     ]
   },
   "cubes-neuron": {
     "address": "#t2.sound",
-    "do": [
-      "wait:700",
-      "click:editor=Shape it",
-      "wait:1500"
-    ],
-    "marks": [
-      [
-        333,
-        218
-      ],
-      [
-        535,
-        368
-      ],
-      [
-        950,
-        236
-      ],
-      [
-        1430,
-        182
-      ],
-      [
-        322,
-        574
-      ],
-      [
-        1354,
-        574
-      ]
-    ],
     "size": [
       1740,
       942
     ],
+    "do": [
+      "wait:700",
+      "click:css=[data-k=\"instrument.menu\"]",
+      "click:Edit sound…",
+      "wait:1500",
+      "wait:700"
+    ],
     "part": "css=[data-in=room]",
-    "pad": 0
+    "pad": 0,
+    "marks": [
+      [
+        32,
+        228
+      ],
+      [
+        307,
+        388
+      ],
+      [
+        842,
+        334
+      ],
+      [
+        1334,
+        186
+      ],
+      [
+        32,
+        630
+      ],
+      [
+        1155,
+        628
+      ]
+    ]
   }
 }

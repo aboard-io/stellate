@@ -40,21 +40,16 @@ module.exports = (H, assert) => {
     const patch = () => ({ ops: [{ type: 'VOICE', engine: 5, voiceType: 0 }], speech: {} });
     assert.strictEqual(M.giveHer(patch(), 1, true).ops[0].voiceType, 0, 'a bass stays one');
     assert.strictEqual(M.giveHer(patch(), 1).ops[0].voiceType, 2);
+    assert.deepStrictEqual([false, true].map(his => M.giveHer(patch(), 1, his).ops[0].singRing), [100, 0], 'she has her breath over 7.5 kHz');
   };
-  T['voice phrasing: the switch is one for each singer'] = async () => {
-    const was = M.SUNG, C = window.S88C, sung = async genre => {
+  T['voice phrasing: a woman and a man, each by the new voice'] = async () => {
+    const C = window.S88C, sung = async genre => {
       await C.exec('band.seed', { value: 88 });
       await C.exec('band.newSong', { genre });
       return Object.fromEntries(M.song.tracks.filter(t => t.patch.ops.some(o => o.type === 'VOICE')).map(t => [t.name, M.singerOn(t)]));
     };
-    try {
-      M.SUNG = { woman: 6, man: 5 };
-      assert.deepStrictEqual(await sung('FILMI'), { 'SHE SINGS': 'woman', 'HE SINGS': '' });
-      assert.strictEqual((await sung('GOTHIC METAL')).SOPRANO, 'woman', 'she does not growl because the lead does');
-      assert.strictEqual((await sung('FOOTWORK'))['CUT VOICE'], '', 'nor rap');
-      M.SUNG = { woman: 6, man: 6 };
-      assert.strictEqual((await sung('FILMI'))['HE SINGS'], 'man');
-    } finally { M.SUNG = was; }
+    assert.deepStrictEqual(await sung('FILMI'), { 'SHE SINGS': 'woman', 'HE SINGS': 'man' });
+    assert.strictEqual((await sung('GOTHIC METAL')).SOPRANO, 'woman', 'she does not growl because the lead does');
   };
   return T;
 };

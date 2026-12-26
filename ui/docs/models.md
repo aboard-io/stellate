@@ -37,7 +37,7 @@ To put a model on a track:
 
 1. Click the name of the track.
 2. Click the tab **Devices**.
-3. Click **Change the sound** on the coloured card.
+3. Click **Replace** on the instrument.
    The Library opens at the sounds, in groups named after the way they are made.
 4. Click **Modelled instruments**, or type a word in **Search sounds, effects, songs**.
 5. Click a sound, for example **Nylon guitar, model**.
@@ -57,7 +57,7 @@ Table: Where the shouts, machines and patches are
 
 ## Changing the controls of a model
 
-Each model has controls of its own, such as the hammer, the breath or the length of the ring. They stand in the box of its layer in the tab **Devices**, for example **Pick**, **Pluck** and **Sympathy** in the box **Guitar**. The menu in the heading of the box chooses another instrument of the same kind. [Operators](ref/ref-operators.md) says what each control does.
+Each model has controls of its own, such as the hammer, the breath or the length of the ring. The first few stand beside the picture in the tab **Devices**. **All settings** shows them all in the box of the layer, for example **Pick**, **Pluck** and **Sympathy** in the box **Guitar**. The menu in the heading of the box chooses another instrument of the same kind. [Operators](ref/ref-operators.md) says what each control does.
 
 To let a slow wave move a control, use [**What moves what**](modulation.md).
 
@@ -82,20 +82,22 @@ In a cell or another script, [`op.value`](ref/cmd-op.md#op-value) sets the same 
 
 A track that plays a modelled instrument shows it in the tab **Devices**, drawn to scale from above and from the side. The coloured mark is what plays it: a bow, a pick, a hammer, a hand or the breath.
 
-![A modelled guitar in the tab Sound: 1 where it is played, 2 a microphone, 3 the microphones from the side, 4 turns them on, 5 how they pick up, 6 how far off they are, 7 the controls of the model](img/models-instrument.png)
+![A modelled guitar in the tab Devices: 1 where it is played, 2 a microphone, 3 the microphones from the side, 4 turns them on, 5 how they pick up, 6 how far off they are, 7 the settings of the model](img/models-instrument.png)
 
 To place the microphones:
 
-1. Drag **L** in the picture to a place on the instrument or beside it.
-   The light in the box **Microphones** turns on, and you hear the instrument from there.
-2. Drag **R** to its place.
-3. Choose **Omni**, **Cardioid** or **Figure 8**.
-4. Drag **Distance** to set how far off the pair stands, from 12 cm to 1.02 m.
+1. Click the three dots of the instrument, and choose **Put up two microphones**.
+   **L** and **R** appear on the picture, and the box **Microphones** beside it.
+2. Drag **L** to a place on the instrument or beside it.
+   You hear the instrument from there.
+3. Drag **R** to its place.
+4. Choose **Omni**, **Cardioid** or **Figure 8**.
+5. Drag **Distance** to set how far off the pair stands, from 12 cm to 1.02 m.
    The picture from the side shows it.
 
 To change where the instrument is played, drag the mark. The line under the picture gives the distance, such as *Plucked 6.4 cm from the bridge*. Near the bridge the tone is thin and bright.
 
-**Open the instrument** shows the same picture in [a room of its own](#room:face/in), as large as the window, with all the controls of the model.
+**Open the instrument**, in the same menu, shows the same picture in [a room of its own](#room:face/in), as large as the window, with all the controls of the model.
 
 An electric instrument is heard through a speaker, so its microphones start in front of the speaker. Shouts, birds, machines, patches and instruments built from parts have no picture.
 
@@ -209,7 +211,7 @@ phrase.put t=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a
 
 NEURON is a room that shows a sound as up to four voices. A voice can be a model, a wave cube, a recording or any other source. The four share a filter, and each has its own loudness.
 
-To open the sound of a track in it, click **Shape it** in the tab **Devices**. The address is [`#room:neuron/in`](#room:neuron/in).
+To open the sound of a track in it, click the three dots of the instrument in the tab **Devices**, and choose **Edit sound…**. The address is [`#room:neuron/in`](#room:neuron/in).
 
 ![NEURON with a sound of two voices: 1 the ready sounds, 2 the voices, 3 the balance, 4 the chosen voice, 5 changes its source, 6 the filter of all voices, 7 the movements, 8 the loudness of the voice, 9 what moves what](img/models-neuron.png)
 
@@ -226,7 +228,7 @@ Table: The cards of NEURON
 
 To build a sound of two voices:
 
-1. Click **Shape it** in the tab **Devices**.
+1. Click the three dots of the instrument in the tab **Devices**, and choose **Edit sound…**.
 2. Click **Voice 2** under **Blend**, if the sound has one voice.
    The new voice is the chosen one.
 3. Click **Change**.
@@ -500,7 +502,7 @@ Many shouts, birds and patches have the tag as well: slide is effort or its like
 
 ## Building an instrument from parts
 
-The library [`instrument`](ref/lib-instrument.md) makes a model from a script. An instrument is a list of parts, and a list of how they touch. The first cell describes a plectrum that plucks a string, and a string that drives a wooden body. `control` makes a knob from one or more values of the parts.
+The library [`instrument`](ref/lib-instrument.md) makes a model from a script. An instrument is a list of parts, and a list of how they touch. The first cell describes a plectrum that plucks a string, and a string that drives a wooden body. `control` makes one setting from one or more values of the parts.
 
 ```spl
 use "instrument"
@@ -538,7 +540,7 @@ track.send t=2 k=2 value=22
 phrase.put t=2 bar=1 bars=2 text="e3@2 b3@2 e4@2 g4@2 f#4@2 e4@2 b3@2 g3@2 | c3@2 g3@2 e4@2 g4@2 d3@2 a3@2 f#4@2 d4@2"
 ```
 
-Listen while you move the first knob. Near the bridge the string is thin and bright. Near the middle it loses half of its partials.
+Listen while you move the first control. Near the bridge the string is thin and bright. Near the middle it loses half of its partials.
 
 The next cell has the same form with other parts: a bow on a metal bar. The partials of the bar are not whole multiples of the note.
 
@@ -594,7 +596,7 @@ Table: The functions for an instrument
 | [`excite`](ref/lib-instrument.md#excite) | Lets one part drive another, as a pick drives a string. |
 | [`radiate`](ref/lib-instrument.md#radiate) | Sends the sound of a part through a body or the air. |
 | [`play`](ref/lib-instrument.md#play) | Says which parts a note starts and which ring after it. |
-| [`control`](ref/lib-instrument.md#control) | Makes a named knob that moves values of the parts. |
+| [`control`](ref/lib-instrument.md#control) | Makes a named setting that moves values of the parts. |
 | [`keys_for`](ref/lib-instrument.md#keys-for) | Sets the keys that the instrument covers. |
 
 `design.instrument` checks the instrument and puts it on the selected track. It then belongs to the song.

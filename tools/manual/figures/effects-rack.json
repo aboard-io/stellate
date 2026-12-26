@@ -1,15 +1,15 @@
 {
   "effects-rack-inserts": {
-    "address": "#t3.effects",
+    "address": "#t3.sound",
+    "size": [
+      1720,
+      900
+    ],
     "do": [
       "wait:500",
-      "click:editor=Add an effect",
+      "click:Add effect",
       "click:Drive",
-      "wait:600",
-      "click:editor=Add an effect",
-      "click:Compressor",
       "wait:700",
-      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=658;return e&&e.className})()",
       "key:Space",
       "wait:4000"
     ],
@@ -17,74 +17,40 @@
     "pad": 0,
     "marks": [
       [
-        333,
-        684
+        746,
+        570
       ],
       [
-        417,
-        668
+        752,
+        616
       ],
       [
-        556,
-        764
+        1046,
+        616
       ],
       [
-        785,
-        550
+        790,
+        850
       ],
       [
-        984,
-        602
+        1027,
+        574
       ],
       [
-        797,
-        846
+        1078,
+        569
       ],
       [
-        948,
-        566
-      ],
-      [
-        1024,
-        552
+        703,
+        707
       ]
     ]
   },
   "effects-rack-face": {
-    "marks": [
-      [
-        316,
-        562
-      ],
-      [
-        450,
-        562
-      ],
-      [
-        366,
-        612
-      ],
-      [
-        531,
-        698
-      ],
-      [
-        996,
-        660
-      ],
-      [
-        1228,
-        562
-      ],
-      [
-        1300,
-        562
-      ]
-    ],
-    "address": "#t3.effects",
+    "address": "#t3.sound",
     "do": [
       "wait:500",
-      "click:editor=Add an effect",
+      "click:Add effect",
       "click:Drive",
       "wait:800",
       "click:Open Drive",
@@ -93,6 +59,36 @@
       "wait:4000"
     ],
     "part": "css=[data-in=work]",
-    "pad": 0
+    "pad": 0,
+    "marks": [
+      [
+        14,
+        572
+      ],
+      [
+        152,
+        572
+      ],
+      [
+        66,
+        630
+      ],
+      [
+        285,
+        690
+      ],
+      [
+        930,
+        702
+      ],
+      [
+        1236,
+        572
+      ],
+      [
+        1306,
+        572
+      ]
+    ]
   }
 }

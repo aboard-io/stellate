@@ -15,32 +15,46 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 const ASK = ['pointerup', 'touchend', 'click', 'keydown'];
 function wake(ac) {
   if (ac.state !== 'suspended') return;
-  const ask = () => { ac.resume().then(done, () => {}); }, done = () => ASK.forEach(t => root.removeEventListener(t, ask, true));
+  const ask = () => { ac.resume().then(done, () => {}); }, done = () => {
+    ASK.forEach(t => root.removeEventListener(t, ask, true));
+    ac.removeEventListener('statechange', done);
+  };
   ASK.forEach(t => root.addEventListener(t, ask, true));
   ac.addEventListener('statechange', done, { once: true });
   ask();
+  return done;
 }
 /** whether a song plays recordings, which the engine is sent the first time one does */
 const sampled = song => song.tracks.some(t => (t.patterns || []).some(p => p.notes.length) && JSON.stringify([t.patch, t.kit]).match(/"type":"(SAMPLE|VOICE|WIND|BRASS|SPLICE)"|"(sample|smp)":"[^"]|ddsp|neural/)) || (song.tracks || []).some(t => (t.clips || []).length);
 function player() {
   const p = { sent: new Set(), engine: null, status: null, on: null, level: null, an: null, song: null, full: false, turn: 0 };
-  let coming = null;
-  const make = async () => {
+  let coming = null, visit = 0, asleep;
+  const make = async owner => {
     if (!root.S88Web) throw new Error(root.S88L10n.t('audition-one-engine')); // (the browser can start a second)
-    const e = await root.S88Web.engine({ status: s => { p.status = s; }, failed: () => { p.on = null; } }), ac = e.context, split = ac.createChannelSplitter(2);
+    const e = await root.S88Web.engine({
+      status: s => { if (visit === owner) p.status = s; },
+      failed: () => { if (visit === owner) p.end(); }
+    });
+    // Closing can beat startup, even with another play already on its way.
+    if (visit !== owner) { e.dispose(); return null; }
+    const ac = e.context, split = ac.createChannelSplitter(2);
     p.level = ac.createGain(); p.level.gain.value = 0; p.an = [0, 1, 2].map(() => { const a = ac.createAnalyser(); a.fftSize = 2048; a.smoothingTimeConstant = 0.7; return a; });
     e.node.connect(p.level); p.level.connect(ac.destination); p.level.connect(p.an[0]); p.level.connect(split); split.connect(p.an[1], 0); split.connect(p.an[2], 1); p.engine = e; return e;
   };
-  const start = () => (p.engine ? Promise.resolve(p.engine) : coming || (coming = make().finally(() => { coming = null; })));
+  const start = () => {
+    if (p.engine) return p.engine;
+    const owner = visit;
+    return coming ||= make(owner).finally(() => { if (visit === owner) coming = null; });
+  };
   const fade = v => { if (p.level) p.level.gain.setTargetAtTime(v, p.engine.context.currentTime, 0.02); };
   /** play a song from its start (or bar `at`), or (the same thing playing) go on with it changed */
   p.play = async (id, song, media = [], at = 0, gain = 1) => {
     const mine = ++p.turn, e = await start(); if (mine !== p.turn) return false;
-    wake(e.context);
+    asleep?.(); asleep = wake(e.context);
     const go = p.on === id; if (!go) { fade(0); p.on = id; }
     if (!p.full && sampled(song)) { p.full = true; await e.samples(); if (mine !== p.turn) return false; }
-    if (!p.sent.has('singer-man') && song.tracks.some(t => root.S88.singerOn(t) === 'man')) { p.sent.add('singer-man'); await e.singerMan(); if (mine !== p.turn) return false; }
-    for (const [name, bit] of Object.entries(root.S88.CARD_BITS)) if ((song.machine || {})[bit] && !p.sent.has(name)) { await e.card(name); p.sent.add(name); if (mine !== p.turn) return false; }
+    if (!p.sent.has('singer-man') && song.tracks.some(t => root.S88.hasMan(t))) { p.sent.add('singer-man'); await e.singerMan(); if (mine !== p.turn) return false; }
+    for (const [name, bit] of Object.entries(root.S88.CARD_BITS)) if ((song.machine || {})[bit] && !p.sent.has(name)) { await e.card(name); if (mine !== p.turn) return false; p.sent.add(name); }
     if (!go) {
       await pause(60);
       if (mine !== p.turn) return false;
@@ -50,7 +64,7 @@ function player() {
     // (the recordings it plays: this engine has none of the song's own)
     // (media: recordings that came with the song, and are no one else's: their numbers may be another recording's here)
     const M = root.S88, own = new Set(media.map(m => m.id)), ids = root.S88Takes ? [...root.S88Takes.idsOf(song)].filter(q => !p.sent.has(q) && !own.has(q)) : [];
-    if (ids.length || media.length) { for (const m of [...media, ...(ids.length ? await M.audioOut(ids) : [])]) { for (const [meta, pcm] of M.mediaPuts(m)) await e.call('audioPut', m.id, meta, pcm); if (own.has(m.id)) p.sent.delete(m.id); else p.sent.add(m.id); } if (mine !== p.turn) return false; }
+    if (ids.length || media.length) { for (const m of [...media, ...(ids.length ? await M.audioOut(ids) : [])]) { for (const [meta, pcm] of M.mediaPuts(m)) await e.call('audioPut', m.id, meta, pcm); if (mine !== p.turn) return false; if (own.has(m.id)) p.sent.delete(m.id); else p.sent.add(m.id); } if (mine !== p.turn) return false; }
     const ok = await e.call('setSong', root.S88.songForEngine ? root.S88.songForEngine(song) : JSON.stringify(song)); if (mine !== p.turn) return false;
     if (ok !== true) { p.on = null; return false; } p.song = song;
     const loc = typeof at === 'number' && at > 0 ? { bar: at } : at || 0;
@@ -76,7 +90,13 @@ function player() {
     return (edits ? await e.call('setValues', edits) : await e.call('setSong', JSON.stringify(is))) !== false;
   };
   p.stop = async () => { ++p.turn; p.on = null; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };
-  p.end = () => { ++p.turn; p.on = null; const e = p.engine; p.engine = null; p.sent.clear(); p.full = false; p.status = null; if (!e) return; p.level.gain.setTargetAtTime(0, e.context.currentTime, 0.02); setTimeout(() => e.dispose(), 300); };
+  p.end = () => {
+    ++visit; ++p.turn; coming = null;
+    asleep?.(); asleep = null;
+    p.engine?.dispose();
+    p.on = p.song = p.status = p.engine = p.level = p.an = null;
+    p.sent.clear(); p.full = false;
+  };
   p.data = () => { if (!p.an) return null; const n = 2048, get = a => { const b = new Float32Array(n); a.getFloatTimeDomainData(b); return b; }, bins = new Uint8Array(1024); p.an[0].getByteFrequencyData(bins); return { mono: get(p.an[0]), l: get(p.an[1]), r: get(p.an[2]), bins, sampleRate: p.engine ? p.engine.context.sampleRate : 48000 }; };
   p.peak = () => (p.an ? Math.max(...p.data().mono.map(Math.abs)) : 0);
   return p;
@@ -113,5 +133,5 @@ function held(song, { note = 60, pad = -1 } = {}) {
 }
 const probe = (ops, how = {}) => held(sample(ops, { notes: [[0, 60, HELD, 100]] }, { drums: how.pad >= 0 }), how);
 let one = null;
-root.S88Audition = { player, sample, plain, held, probe, roles: kit => ['K', 'S', 'H', 'O'].map(padAt(kit)), /** the page's own, made the first time it is used */ get page() { return one || (one = player()); } };
+root.S88Audition = { player, sample, sampled, plain, held, probe, roles: kit => ['K', 'S', 'H', 'O'].map(padAt(kit)), /** the page's own, made the first time it is used */ get page() { return one || (one = player()); } };
 })(window);

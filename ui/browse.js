@@ -173,7 +173,8 @@ function stop() {
   clearTimeout(quiet);
   const was = on;
   on = '';
-  Au.page.stop();
+  // Returning to the library makes a new guest on the first press.
+  Au.page.end();
   if (was) heardNow();
 }
 /** the studio a tile is, where a track can have it as its instrument (ui/os/core/host-studios.js), or null */

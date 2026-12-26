@@ -538,7 +538,7 @@ Op opFrom(const Json& j) {
     o.origin[0] = clampf(num(j, "originX", 0), -127, 127); o.origin[1] = clampf(num(j, "originY", 0), -127, 127); o.origin[2] = clampf(num(j, "originZ", 0), -127, 127);
     o.damp = clampf(num(j, "damp", o.damp), 0, 100);
     o.snap = clampf(num(j, "snap", o.snap), 0, 100);
-    o.choir = std::clamp(inum(j, "choir", o.choir), 1, 4);
+    o.choir = std::clamp(inum(j, "choir", o.choir), 1, inum(j, "engine", 3) == 6 ? 8 : 4); // (THE SINGERs are up to eight)
     o.harmony = std::clamp(inum(j, "harmony", o.harmony), 0, HM_COUNT - 1);
     o.voiceType = std::clamp(inum(j, "voiceType", o.voiceType), 0, VT_COUNT - 1);
     o.ownVoice = j["voice"].isObject();
@@ -580,6 +580,7 @@ Op opFrom(const Json& j) {
     o.singFine = clampf(num(j, "singFine", 0), -50, 50);
     o.phrasing = clampf(num(j, "phrasing", 80), 0, 100);
     o.phraseAs = std::clamp(inum(j, "phraseAs", 1), 0, 3);
+    o.mixed = o.choir > 1 && inum(j, "mixed", 0) != 0;
     o.sync = std::clamp(inum(j, "sync", 0), 0, numOps);
     o.ring = std::clamp(inum(j, "ring", 0), 0, numOps);
     o.sub = clampf(num(j, "sub", 0), 0, 100);

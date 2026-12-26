@@ -105,7 +105,7 @@ To mix a second song in:
 6. Drag **Crossfader** slowly from A to B.
    The second song takes the place of the first.
 
-**Set cue** marks a place on a deck, and **Back to cue** returns to it. Two songs with a full bass sound heavy together: turn **Low** down on one deck before you cross over.
+**Set cue** marks a place on a deck, and **Back to cue** returns to it. Two songs with a full bass sound heavy together: lower **Low** on one deck before you cross over.
 
 ## In SPL
 

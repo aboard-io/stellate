@@ -25,7 +25,7 @@ let warmth = knob("warmth", "Warmth", 0, 100, 40)
 say warmth.value
 ```
 
-Turn the knob. The cell runs again, and `say` prints the new number.
+Drag the control up or down. The cell runs again, and `say` prints the new number.
 
 The first argument of every control is its key. The value that a person sets is kept under the key, so each control needs a key of its own. A key starts with a letter and has at most 64 letters, digits and underscores.
 
@@ -163,7 +163,7 @@ Compare the two ends of the slider while the part plays.
 
 ## Controls on a design
 
-After a design is made, `design.control` gives its knob number `k` a label. `k` counts from 0. This cell makes an effect with two knobs and two controls that turn them.
+After a design is made, `design.control` gives its knob number `k` a label. `k` counts from 0. This cell makes an effect with two knobs and two controls that move them.
 
 ```spl
 let rate_ = knob("rate_", "Speed", 0, 100, 30)

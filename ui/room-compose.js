@@ -503,6 +503,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   }
   if (st.tab !== 'slider') soon();
   return { paint, close: () => {
+    Au.end();
     if (st.tab === 'slider') leaveSlider();
     gone = true;
     clearTimeout(timer);

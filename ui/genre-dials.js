@@ -184,6 +184,11 @@ const NAMES = Object.keys(DIALS), GROUPS = [...new Set(NAMES.map(n => DIALS[n].g
 // who plays what comes first, then what is played, then when and how loud: the order below, whatever order a script says them in
 const ORDER = ['half_time', 'double_time', 'chops', 'stomp', 'busy', 'kicks', 'ghosts', 'claps', 'cross', 'varies', 'room', 'leaps', 'drone', 'walking', 'skank', 'broken', 'gallop', 'chugs', 'comping', 'rich', 'clusters', 'pushes', 'locked', 'octaves', 'acid', 'imitation', 'unison', 'thirds', 'answers', 'hands', 'runs', 'melisma', 'turns', 'trills', 'rolls', 'slides', 'bends', 'graces', 'tremolo', 'fours', 'fills', 'hat_rolls', 'dropouts', 'stops', 'layers', 'touch', 'swells', 'accents', 'echoes', 'contrast', 'strum', 'lilt', 'pocket', 'floats', 'rubato', 'pauses', 'hurries', 'slows', 'space', 'echo', 'dirt', 'wear', 'bright'];
 const turned = (dials, kind) => ORDER.filter(n => dials && dials[n] !== undefined && dials[n] !== DIALS[n].rest && DIALS[n][kind]).map(n => [n, clamp(+dials[n] || 0, 0, 100)]);
+/** What a finger puts into a step, two notes where one was. The man of the SINGERs slides and leans by himself (SingerPlan.cpp):
+ * given these too, he slides into a note that is itself a slide, and is on no pitch at all. So his genres are played without
+ * them, unless a script turns them */
+const FINGERS = ['trills', 'graces', 'turns', 'rolls', 'slides', 'bends', 'tremolo'];
+const unfingered = dials => Object.fromEntries(Object.entries(dials || {}).filter(([n]) => !FINGERS.includes(n)));
 /** the players' bars, played by the dials (only those of the groups named, for a player beside the four). c: {bars, H, secs, total, key, BN, BT, six, scale, seed, range(m), sung} */
 function play(c, dials, groups) {
   const l = turned(dials, 'play').filter(([n]) => !groups || groups.includes(DIALS[n].group)); if (!l.length) return c.bars;
@@ -263,7 +268,7 @@ function thinned(points, whole) {
 /** the finished song's mix. c: {members} the track of each player */
 function sound(song, dials, c) { for (const [n, v] of turned(dials, 'sound')) DIALS[n].sound(song, v, c); return song; }
 
-const API = { DIALS, NAMES, GROUPS, ORDER, play, time, sound };
+const API = { DIALS, NAMES, unfingered, GROUPS, ORDER, play, time, sound };
 root.S88GenreDials = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

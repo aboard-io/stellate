@@ -339,6 +339,7 @@ struct Op {
     // THE SINGER's phrasing (SingerPhrase.h): how much, 0..100, and as whom: 0 SONG, 1 FOLK, 2 PATTER, 3 POPULAR
     float phrasing = 80;
     int phraseAs = 1;
+    bool mixed = false; // a group of them is men and women, half and half
     // STYLE (JSON "style", Speech.h SingStyle): how the singer sings, CLASSICAL, POP or one of POP's sub-styles
     // (docs/VOICE-POP.md); missing, an older song's singer sings CLASSICAL, as the first fits had it
     int vstyle = 0;
@@ -372,10 +373,9 @@ struct Op {
     int out = 0;          // 0 = parent track strip, 1..numGroups = split directly to Submix Chip SUB 1–4
 };
 inline bool isSinger(const Op& o) { return o.type == OP_VOICE && o.engine == 6; } // (THE SINGER, SE_SINGER: SingerTrack.cpp)
-// The operator THE SINGER's one line sings: the first that asks for her and for nobody beside her. Any other (a choir, a
-// second SINGER in the patch) is SUNG's
+// The operator THE SINGERs' line sings: the first that asks for them. Any other (a second SINGER in the patch) is SUNG's
 template <class P> const Op* singerOf(const P& p) {
-    for (const Op& o : p.ops) if (isSinger(o) && o.choir <= 1 && o.seng[0] < 0) return &o;
+    for (const Op& o : p.ops) if (isSinger(o) && o.seng[0] < 0) return &o;
     return nullptr;
 }
 inline bool isSingingOp(const Op& o) { return o.type == OP_VOICE || (o.type == OP_BUILT && o.builtVoxMask != 0); }
@@ -809,7 +809,9 @@ struct Track {
     double herBpm = 120;
     uint64_t herNotes = 0;    // all that a note is given to a singer with: another, and what she has heard of is given again
     int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
+    int hisOctaves = 0;       // (and, in a group of men and women, to the men)
     bool byMan = false;       // and whether it is the man who sings it
+    bool mixed = false;       // or men and women together: the women as she is, and the men beside them
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY
     int word = 0;

@@ -30,13 +30,14 @@ function stop() {
   cancelAnimationFrame(p.frame);
   p.observer.disconnect();
   p.from.stop();
-  root.S88C.exec('copier.stop');
+  root.S88App.sheets.leave('copier');
   root.S88Plain.closeMenu();
 }
 
-function mount(el, host) {
+async function mount(el, host) {
   if (page && el.contains(page.box)) return;
   stop();
+  const restoring = root.S88App.sheets.enter('copier');
   const { S88: M, S88C: C, S88App: A, S88Plain: P, S88ThirdCopyArt: Art } = root;
   const { amount, source, button, write } = root.S88SheetsPanel, { h } = P;
   const X = A.copier, { desk, store } = X;
@@ -247,6 +248,9 @@ function mount(el, host) {
       playing: lit, lamp: !began ? null : calm.matches ? .5 : ((ms - began) % 1100) / 1000 });
   }
   page = { box: whole, observer, from: place, frame: requestAnimationFrame(tick) };
+  const visit = page;
+  await restoring;
+  if (page !== visit) return;
   if (!now() && !desk.busy) {
     const t = Math.max(0, host?.selectedTrack?.() ?? C.ctx().t), found = X.somewhere(M.song, t);
     if (found) put(found);

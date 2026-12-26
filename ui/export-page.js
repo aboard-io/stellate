@@ -43,14 +43,16 @@ function automation(s, from, to, tools) {
   for (const lane of s.automation || []) {
     if (!lane || lane.on === 0 || lane.on === false || !lane.target || String(lane.target.param).startsWith('host:')) continue; // (host: S88Hosts.automation)
     if (lane.target.module === 'master' && lane.target.param !== 'master') s.mix = Object.assign(M.MIX_DEFAULTS(), s.mix);
-    const to1 = tools.goes(s, lane); if (!to1) continue; const { path = null, index = -1, lo, hi, half } = to1;
+    const to1 = tools.goes(s, lane); if (!to1) continue; const { path = null, index = -1, lo, hi, half, writes = null } = to1;
     let was = null;
     for (let q = from * 64; q < to * 64; ++q) {
       const n = tools.eval(lane, q / 64);
       if (n == null) break;
       const v = Math.round((lo + n * (hi - lo)) * half) / half;
       if (v === was) continue;
-      if (path && was === null) { let at = s, ok = true; for (const key of path.slice(0, -1)) { if (at[key] == null) { ok = false; break; } at = at[key]; } if (!ok) break; at[path[path.length - 1]] = v; }
+      if (writes && was === null) for (const [at, value] of writes(v)) at.slice(0, -1).reduce((x, k) => x[k], s)[at.at(-1)] = value;
+      else if (writes) out.push([q / 4, 'setValues', writes(v)]);
+      else if (path && was === null) { let at = s, ok = true; for (const key of path.slice(0, -1)) { if (at[key] == null) { ok = false; break; } at = at[key]; } if (!ok) break; at[path[path.length - 1]] = v; }
       else if (path) out.push([q / 4, 'setValues', [[path, v]]]);
       else out.push([q / 4, 'ramp', index, v, 'SMOOTH']);
       was = v;

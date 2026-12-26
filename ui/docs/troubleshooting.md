@@ -52,7 +52,7 @@ The sound breaks up when the processor cannot finish its work in time.
 
 To find what takes the time:
 
-1. Play the part of the song that breaks up, with **Repeat this part** on.
+1. Play the part of the song that breaks up, with **Loop** on over its bars.
 2. Click **M** on one track after another.
    When the sound is whole again, the last track that you silenced asks the most.
 

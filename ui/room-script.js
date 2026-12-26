@@ -59,11 +59,24 @@ async function runHere(g, src, values) {
 }
 /** a script that draws a design (an effect, a change to notes, a voice) and does not say where it goes: it is put on the chosen sound */
 const designs = cmds => cmds.some(c => c === 'design.program' || c === 'design.new') && !cmds.includes('design.use');
-let eased = null;
+const eased = new WeakSet(); // A closed script window can be collected.
 /** the same on a copy, in the hidden page that runs scripts: the song it makes comes back */
-async function runApart(g, src, values) {
-  const w = await root.S88Songs.machine(); if (eased !== w) { eased = w; const H = w.S88App.splHost, ex = H.exec, ck = H.check; H.exec = (id, a) => ex(id, args(id, a)); H.check = (id, a) => ck(id, args(id, a)); }
-  const from = { song: M.song, at: { track: g.U.t, section: g.U.k }, values }; let r = await root.S88Songs.cell(src, from); if (r.ok && designs(r.cmds)) { const x = await root.S88Songs.cell(src + '\ndesign.use\n', from); if (x.ok) r = x; } if (!r.ok) return r;
+async function runApart(g, src, values, closed) {
+  const w = await root.S88Songs.machine();
+  if (closed()) return;
+  if (!eased.has(w)) {
+    eased.add(w);
+    const H = w.S88App.splHost, ex = H.exec, ck = H.check;
+    H.exec = (id, a) => ex(id, args(id, a));
+    H.check = (id, a) => ck(id, args(id, a));
+  }
+  const from = { song: M.song, at: { track: g.U.t, section: g.U.k }, values };
+  let r = await root.S88Songs.cell(src, from);
+  if (r.ok && !closed() && designs(r.cmds)) {
+    const x = await root.S88Songs.cell(src + '\ndesign.use\n', from);
+    if (x.ok) r = x;
+  }
+  if (!r.ok) return r;
   // (a change to this song is heard in the part that is open; a song of its own from its start)
   if (!r.cmds.some(c => /^song\.(init|put|load)|newSong/.test(c)) && r.song.sections[g.U.k]) r.song.sections = [r.song.sections[g.U.k]]; return r;
 }
@@ -139,7 +152,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
   }
   async function listen() {
     if (hearing) { hearing = false; result = null; player.stop(); draw(); return; } if (busy) return; busy = 'hear'; draw(); if (g.playing()) g.play();
-    let r; try { r = await runApart(g, ed.value, values); } catch (x) { r = { ok: false, error: x.message }; } if (gone) return; if (r.ok) { hearing = r.song.tracks.some(t => notesOf(t) || (t.clips || []).length); if (hearing) await player.play('script', r.song); } settle('hear', r);
+    let r; try { r = await runApart(g, ed.value, values, () => gone); } catch (x) { r = { ok: false, error: x.message }; } if (gone) return; if (r.ok) { hearing = r.song.tracks.some(t => notesOf(t) || (t.clips || []).length); if (hearing) await player.play('script', r.song); } settle('hear', r);
   }
   const tested = () => /^\s*test\s+"/m.test(ed.value);
   async function test() {
@@ -149,7 +162,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
     try { r = await root.S88Songs.test(ed.value); } catch (x) { r = { ok: false, bad: 0, error: x.message, out: [] }; }
     settle('test', r.count ? { ...r, ok: true } : r);
   }
-  const turn = (key, v) => { values = { ...values, [key]: v }; clearTimeout(timer); timer = setTimeout(async () => { while (busy && !gone) await new Promise(r => setTimeout(r, 40)); if (gone) return; if (hearing) { busy = 'hear'; const r = await runApart(g, ed.value, values); if (hearing && r.ok) await player.play('script', r.song); settle('hear', r); } else if (last) run(true); }, 140); };
+  const turn = (key, v) => { values = { ...values, [key]: v }; clearTimeout(timer); timer = setTimeout(async () => { while (busy && !gone) await new Promise(r => setTimeout(r, 40)); if (gone) return; if (hearing) { busy = 'hear'; const r = await runApart(g, ed.value, values, () => gone); if (gone) return; if (hearing && r.ok) await player.play('script', r.song); settle('hear', r); } else if (last) run(true); }, 140); };
   const panel = async (cmd, a) => { const was = A.scriptPanel(); C.exec(cmd, a); for (let i = 0; i < 60 && A.scriptPanel() === was && cmd !== 'spl.action'; ++i) await new Promise(r => setTimeout(r, 25)); if (cmd === 'spl.action' && ['apply', 'loop'].includes(a.action)) { result = { what: 'kept', ok: true, out: [], said: [{ text: msg('script-the-notes-are-kept-in-this'), t: g.U.t, tab: 'notes' }] }; } draw(); };
   /** one control a script declares */
   const control = (c, set) => { const v = values[c.key] ?? c.value ?? c.low ?? 0, lab = c.label || c.key;
@@ -199,6 +212,6 @@ root.S88Rooms.made.script = async (el, g, id) => {
     side.replaceChildren(...[about(), study && h('section',{class:'rcard'},h('h3',null,msg('script-listening-exercise')),h('p',null,study[0]),
       h('a',{href:resource[study[1]],target:'_blank',rel:'noopener noreferrer'},msg('script-explore-the-idea'))), panels() ? panelCard() : made && made.length ? h('section', { class: 'rcard' }, h('h3', null, msg('script-its-controls')), made.map(c => control(c, turn)), !last && !hearing ? h('p', { class: 'soft' }, msg('script-run-it-or-listen-and-move')) : null) : null, resultCard()].filter(Boolean)); el.classList.toggle('quiet', !side.children.length); }
   el.append(bar, h('div', { class: 'fill desk' }, h('section', { class: 'rcard sheet', 'aria-label': msg('script-the-script') }, ed.el, ed.says), side, con.el)); draw();
-  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); gone = true; clearTimeout(timer); player.end(); if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
+  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); gone = true; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
 };
 })(window);

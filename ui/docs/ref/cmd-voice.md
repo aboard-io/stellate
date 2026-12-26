@@ -34,6 +34,7 @@ Table: Commands on this page
 | [`voice.leg`](#voice-leg) | Makes one leg of the path longer or shorter, in steps. |
 | [`voice.legato`](#voice-legato) | Sets how slowly the pitch moves from one note to the next. |
 | [`voice.len`](#voice-len) | Sets the length of the singer's throat. |
+| [`voice.mixed`](#voice-mixed) | Puts men and women in a group of the engine SINGER. |
 | [`voice.nasal`](#voice-nasal) | Sets how much of the voice goes through the nose. |
 | [`voice.open`](#voice-open) | Opens or closes the jaw on every vowel. |
 | [`voice.overshoot`](#voice-overshoot) | Sets how far the pitch goes past a new note before it settles. |
@@ -80,7 +81,7 @@ Table: Commands on this page
 | [`voice.scoop`](#voice-scoop) | Sets how far off its pitch a note starts before the singer finds it. |
 | [`voice.shape`](#voice-shape) | Moves the effort, the jaw and the vibrato together, for one gesture that you can draw as a lane. |
 | [`voice.singerEngine`](#voice-singerengine) | Gives one singer an engine of its own. |
-| [`voice.singers`](#voice-singers) | Sets how many singers each voice has. |
+| [`voice.singers`](#voice-singers) | Sets how many sing: up to eight with the engine SINGER, up to four with the others. |
 | [`voice.spread`](#voice-spread) | Sets how far from the pitch each singer starts before it finds the note. |
 | [`voice.square`](#voice-square) | Chooses a point in the vowel square. |
 | [`voice.stage`](#voice-stage) | Sets how wide the singers stand from left to right. |
@@ -661,6 +662,36 @@ song.tracks[6].patch.ops[0].len: was 0, now 14.5
 ```
 
 See also: [`voice.own.len`](cmd-voice.md#voice-own-len), [`voice.type`](cmd-voice.md#voice-type).
+
+## voice.mixed
+
+```text
+voice.mixed value=NUMBER
+```
+
+Puts men and women in a group of the engine SINGER. The men sing an octave under the women.
+
+Table: Arguments of voice.mixed
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 1 | 0 | 0 all alike, 1 men and women. |
+
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.engine value=6
+voice.singers value=8
+voice.mixed value=1
+```
+
+```result
+song.tracks[6].patch.ops[0].mixed: added 1
+```
+
+See also: [`voice.singers`](cmd-voice.md#voice-singers), [`voice.engine`](cmd-voice.md#voice-engine).
 
 ## voice.nasal
 
@@ -1946,14 +1977,14 @@ See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.singers`](cmd-voi
 voice.singers [k=WHOLE] value=NUMBER
 ```
 
-Sets how many singers each voice has.
+Sets how many sing: up to eight with the engine SINGER, up to four with the others.
 
 Table: Arguments of voice.singers
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
-| `value` | number | Yes | 1 to 4 |  | The number of singers. |
+| `value` | number | Yes | 1 to 8 |  | The number of singers. |
 
 Needs: a VOICE operator.
 

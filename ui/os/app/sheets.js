@@ -131,19 +131,23 @@ function beside(song, t, name, clip) {
 // ------------------------------------------------------------ the work
 let worker, jobs = 0;
 const waiting = new Map();
+function fail(text) {
+  if (worker) {
+    worker.onmessage = worker.onerror = null;
+    worker.terminate();
+    worker = null;
+  }
+  for (const [, no] of waiting.values()) no(new Error(text));
+  waiting.clear();
+}
 function begin() {
   worker = new Worker('sheets-worker.js');
-  const fail = text => {
-    worker?.terminate();
-    worker = null;
-    for (const [, no] of waiting.values()) no(new Error(text));
-    waiting.clear();
-  };
   worker.onmessage = ({ data }) => {
     const [ok, no] = waiting.get(data.id) ?? [];
     waiting.delete(data.id);
     if (data.error) no?.(new Error(data.error));
     else ok?.(data);
+    idle();
   };
   worker.onerror = e => fail(e.message || msg('sheets-no-work'));
 }
@@ -221,5 +225,85 @@ function at() {
   return { name: on.name, long: on.long, secs: Math.max(0, late) % on.long };
 }
 
-A.sheets = { settings, knob, take, save, piece, seconds, loud, total, played, somewhere, beside, work, wake, play, change, stop, at };
+// The desk can contain unkept recordings. Park them in this tab's private
+// scratch space before clearing the arrays. If storage fails, keep the desk.
+const away = new Map(), parked = new Map();
+let here, scratch;
+const deskOf = name => name === 'copier' ? A.copier.desk : A.notice.wall;
+async function local(request) {
+  if (!scratch) {
+    scratch = new Promise((ok, no) => {
+      const q = root.indexedDB.open('stellate88_sheets', 1);
+      q.onupgradeneeded = () => q.result.createObjectStore('scratch', { autoIncrement: true });
+      q.onerror = () => no(q.error);
+      q.onsuccess = () => {
+        const db = q.result;
+        root.addEventListener('pagehide', event => {
+          if (event.persisted) return;
+          const store = db.transaction('scratch', 'readwrite').objectStore('scratch');
+          for (const { key } of parked.values()) store.delete(key);
+          db.close();
+        });
+        ok(db);
+      };
+    }).catch(e => { scratch = null; throw e; });
+  }
+  const db = await scratch;
+  return new Promise((ok, no) => {
+    const tx = db.transaction('scratch', 'readwrite');
+    const q = request(tx.objectStore('scratch'));
+    tx.oncomplete = () => ok(q.result);
+    tx.onabort = () => no(tx.error);
+  });
+}
+const forget = key => local(store => store.delete(key)).catch(() => {});
+// Both rooms use one worker. Let a print in flight finish first.
+function idle() {
+  if (here || !away.size || waiting.size || !worker) return;
+  worker.terminate();
+  worker = null;
+}
+async function enter(name) {
+  here = name;
+  clearTimeout(away.get(name));
+  away.delete(name);
+  const saved = parked.get(name);
+  if (!saved) return;
+  const desk = deskOf(name);
+  const state = await local(store => store.get(saved.key)).catch(() => null);
+  if (parked.get(name) !== saved) return;
+  parked.delete(name);
+  forget(saved.key);
+  // A new song or command while reading supersedes the old sheets.
+  if (state && desk.rev === saved.rev) {
+    Object.assign(desk, state, { rev: desk.rev + 1 });
+    if (name === 'notice') await A.notice.cast().catch(() => {});
+  }
+}
+function leave(name) {
+  here = null;
+  stop();
+  context?.close();
+  context = null;
+  const rest = async () => {
+    const desk = deskOf(name), rev = desk.rev;
+    if (desk.busy) {
+      away.set(name, setTimeout(rest, 500));
+      return;
+    }
+    away.delete(name);
+    if (!desk.on) return;
+    const key = await local(store => store.add(desk)).catch(() => null);
+    if (key === null) return;
+    if (here === name || away.has(name) || rev !== desk.rev) return forget(key);
+    const old = parked.get(name);
+    if (old) forget(old.key);
+    A[name].reset();
+    parked.set(name, { key, rev: desk.rev });
+  };
+  away.set(name, setTimeout(rest, 30000));
+  idle();
+}
+
+A.sheets = { enter, leave, settings, knob, take, save, piece, seconds, loud, total, played, somewhere, beside, work, wake, play, change, stop, at };
 })();

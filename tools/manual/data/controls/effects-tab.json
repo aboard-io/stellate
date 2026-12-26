@@ -1,25 +1,20 @@
 {
  "title": "Effects",
- "about": "This tab holds the equalizer and the effects of the chosen track, in the order that the sound goes through them.",
+ "about": "After the instrument, the tab **Devices** holds the effects of the chosen track, in the order that the sound goes through them, then the equalizer and the channel.",
  "address": "#t1.effects",
  "do": [
-  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
+  "eval:(async()=>{const q=()=>[...document.querySelectorAll('[data-in=work] .body button[aria-expanded=false]')].find(b=>/^(Envelope|Filter|Curve)$/.test(b.textContent.trim()));for(let i=0,b;i<20&&(b=q());i++){b.click();await new Promise(r=>setTimeout(r,120))}document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())})()",
+  "wait:900"
  ],
  "in": "[data-in=work] .body",
  "controls": [
   {
-   "part": "The order",
-   "name": "An effect",
-   "range": "Button",
-   "about": "Shows one effect in the chain. Drag it, or use the arrows, to change the order.",
-   "on": "/, \\d of (\\d|one)$/"
-  },
-  {
-   "part": "The order",
+   "part": "The compressor, opened",
    "name": "Ducked by",
    "range": "17 choices",
    "about": "Lets another track turn this effect up, as a kick does with a bass.",
-   "on": "/ducked by$/"
+   "on": "/ducked by$/",
+   "sometimes": true
   },
   {
    "part": "The order",
@@ -43,13 +38,26 @@
   },
   {
    "part": "EQ",
+   "name": "Curve",
+   "range": "Points",
+   "about": "The drawing of the equalizer, with a point for each band. A press on the name lays out the settings of the bands."
+  },
+  {
+   "part": "EQ",
+   "name": "More",
+   "range": "Button",
+   "about": "Opens the cuts and the second middle band, and Less closes them. It is there while the settings of the curve are.",
+   "on": "/^(More|Less) of EQ$/"
+  },
+  {
+   "part": "EQ",
    "name": "Low",
    "range": "-15 to 15 dB",
    "about": "Turns the bottom of the sound up or down."
   },
   {
    "part": "EQ",
-   "name": "Low at",
+   "name": "Low freq",
    "range": "20 to 500 Hz",
    "about": "Sets where the bottom ends."
   },
@@ -61,13 +69,13 @@
   },
   {
    "part": "EQ",
-   "name": "Middle at",
+   "name": "Mid freq",
    "range": "200 Hz to 8 kHz",
    "about": "Sets where the middle is."
   },
   {
    "part": "EQ",
-   "name": "Its focus",
+   "name": "Q",
    "range": "0.3 to 6",
    "about": "Makes the middle band narrow."
   },
@@ -79,7 +87,7 @@
   },
   {
    "part": "EQ",
-   "name": "High at",
+   "name": "High freq",
    "range": "1.5 to 16 kHz",
    "about": "Sets where the top starts."
   },
@@ -111,15 +119,8 @@
    "part": "Each effect",
    "name": "Open",
    "range": "Button",
-   "about": "Opens the face of the effect, with all of its controls, in the place of the editor.",
+   "about": "The name of the effect. It opens the face of the effect, with all of its settings, in the place of the editor.",
    "on": "/^Open /"
-  },
-  {
-   "part": "Each effect",
-   "name": "More",
-   "range": "Button",
-   "about": "Opens the rest of the controls of the effect, and Less closes them.",
-   "on": "/^(More|Less) of /"
   },
   {
    "part": "Each effect",
@@ -130,17 +131,17 @@
   },
   {
    "part": "Each effect",
-   "name": "Remove",
-   "range": "Button",
-   "about": "Takes the effect out of the chain.",
-   "on": "/^Remove /"
+   "name": "Its menu",
+   "range": "Menu",
+   "about": "The three dots hold what you can do with the effect, such as moving it and removing it.",
+   "on": "/^Menu for /"
   },
   {
    "part": "Each effect",
-   "name": "Its own knobs",
+   "name": "Its own settings",
    "range": "0 to 100",
    "about": "Shape the effect. Each type has its own, and [Effects](ref/ref-effects.md) lists them.",
-   "on": "/^(threshold|ratio|attack|release)$/"
+   "on": "/^(threshold|ratio|attack|release|attack across|sustain|speed|output)$/"
   },
   {
    "part": "Each effect",
@@ -148,6 +149,46 @@
    "range": "0 to 100",
    "about": "Sets how much of the effect you hear.",
    "sometimes": true
+  },
+  {
+   "part": "Channel",
+   "name": "The output",
+   "range": "Menu",
+   "about": "Sends the track to Master or to a group.",
+   "on": "/^Output of /"
+  },
+  {
+   "part": "Channel",
+   "name": "Volume",
+   "range": "Silent to the loudest, in dB",
+   "about": "Sets how loud the track is. It is the same setting as on the head of the track."
+  },
+  {
+   "part": "Channel",
+   "name": "Pan",
+   "range": "100 left to 100 right",
+   "about": "Puts the track to the left or to the right."
+  },
+  {
+   "part": "Channel",
+   "name": "A send",
+   "range": "0 to 100",
+   "about": "Sends some of the track to a shared effect, which has its name here.",
+   "on": "/^To /"
   }
+ ],
+ "skip": [
+  "Replace",
+  "/^All the settings of /",
+  "/^Place in /",
+  "Envelope",
+  "Level",
+  "Fine tune",
+  "Touch",
+  "Filter",
+  "Bright",
+  "Edge",
+  "Sweep",
+  "InOut"
  ]
 }

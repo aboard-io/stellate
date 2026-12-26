@@ -3,12 +3,17 @@
  "about": "A singer has a mouth, a throat and a way to sing. The rest of the controls are those of Sound.",
  "address": "#t6.sound",
  "do": [
-  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
+  "eval:(()=>{const g=window.S88Surface.page.g;g.U.wide=true;g.paint()})()",
+  "wait:400",
+  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())",
+  "eval:(async()=>{const q=()=>[...document.querySelectorAll('[data-in=work] .body button[aria-expanded=false]')].find(b=>/^(Envelope|Filter|Curve)$/.test(b.textContent.trim()));for(let i=0,b;i<20&&(b=q());i++){b.click();await new Promise(r=>setTimeout(r,120))}document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())})()",
+  "wait:900"
  ],
  "in": "[data-in=work] .body",
  "shares": [
   "limits",
-  "sound-tab"
+  "sound-tab",
+  "effects-tab"
  ],
  "controls": [
   {

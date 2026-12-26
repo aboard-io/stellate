@@ -40,7 +40,7 @@ To add three tape copies in one effect:
 3. Click **Add to the track**.
 4. Click the cross at the top right.
 5. Open the tab **Devices**.
-   The effect has a box with four knobs, in the order of the studio: the level, the slow change of pitch, the hiss and the high notes.
+   The effect has a box with the settings **P1** to **P4**, in the order of the studio: the level, the slow change of pitch, the hiss and the high notes. **Amount** sets how much of the effect you hear.
 
 ## In SPL
 

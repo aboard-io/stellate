@@ -64,7 +64,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Envelope | The course of a level or another value during a note. [The sound of a track](sound.md#shaping-a-note-with-an-envelope) |
 | Equaliser, EQ | A set of filters that raise or lower parts of the sound. [Mixing](mixing.md#using-the-equaliser) |
 | Euclidean rhythm | A number of hits spread as evenly as possible over a number of steps. [Rhythm](rhythm.md#making-a-euclidean-rhythm) |
-| Fader | The control that sets the level of a track. |
+| Fader | A control that slides, on drawn hardware and on MIDI controllers. The level of a track is its setting **Volume**. |
 | Feedback | Sending the output of an effect or an operator back into it. |
 | Filter | A part of a sound that removes some frequencies and keeps others. [Filters](filters.md) |
 | Flanger | An effect that adds a very short moving delay, which makes a sweeping sound. |
