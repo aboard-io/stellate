@@ -100,7 +100,10 @@ function mount(el, host = {}) {
     for (const [k, e] of pending) if (e.at <= shownAt) { pending.delete(k); if (seen.has(k)) continue; seen.add(k); if (seen.size > 200) seen.delete(seen.values().next().value); how.set(key(e.part, e.id), [e.kind, e.big]); if (e.kind !== 3) { lit.set(key(e.part, e.id), now); if (e.kind === 4) sounded.set(e.part, now); } }
     return shownAt;
   }
-  const between = at => { const x = at * SEEN; let k = Math.floor(x); if (!frames.has(k)) { const l = [...frames.keys()]; if (!l.length) return null; k = clamp(k, l[0], l.at(-1)); } const a = frames.get(k), b = frames.get(k + 1) || a, f = clamp(x - k, 0, 1); return [a[0].map((v, i) => { let d = b[0][i] - v; d -= Math.round(d / 65536) * 65536; return (v + d * f) / 65536; }), a[1].map((v, i) => v + (b[1][i] - v) * f)]; };
+  // (a frame may be missing, where the engine's word came late: the last one before it stands in)
+  const between = at => { const x = at * SEEN; let k = Math.floor(x);
+    if (!frames.has(k)) { let near = null; for (const l of frames.keys()) if (near == null || (l <= k ? near > k || l > near : near > k && l < near)) near = l; if (near == null) return null; k = near; }
+    const a = frames.get(k), b = frames.get(k + 1) || a, f = clamp(x - k, 0, 1); return [a[0].map((v, i) => { let d = b[0][i] - v; d -= Math.round(d / 65536) * 65536; return (v + d * f) / 65536; }), a[1].map((v, i) => v + (b[1][i] - v) * f)]; };
   const fades = (m, k, now, ms) => { const t = m.get(k); return t == null ? 0 : clamp(1 - (now - t) / ms, 0, 1); };
 
   // ---------------------------------------------------------------- drawing
