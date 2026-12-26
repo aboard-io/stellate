@@ -125,6 +125,17 @@ function rolled(P, k, l, T) {
   const ys = hits.map(h => h.y), one = P.drum && Math.max(...ys) - Math.min(...ys) < 230, middle = ys.reduce((x, y) => x + y, 0) / ys.length;
   return hits.map((h, i) => dot(P, flatK, h.at, one ? middle : h.y, h.p * (P.drum && i % 2 ? .86 : 1), gap(i) * .95));
 }
+/** a roll no faster than two sticks go: 25 in a second. A scribble can be as thick as it likes, and a buzz of nearer strokes is a motor.
+ *  The last one is always there, for a roll goes to somewhere */
+function hands(P, l) {
+  const least = .04 * P.slow * 4, out = [];
+  l.forEach((z, i) => {
+    const last = out.at(-1);
+    if (!last || z.at - last.at >= least - 1e-6) out.push({ ...z }); else if (i === l.length - 1) { if (out.length > 1) out.pop(); out.push({ ...z }); } else last.v = Math.max(last.v, z.v);
+  });
+  out.forEach((z, i) => { if (out[i + 1] && z.pad == null) z.len = Math.max(z.len, (out[i + 1].at - z.at) * .95); });
+  return out;
+}
 /** a line: where it is drawn to, point by point, and the notes it is */
 function line(P, k, q, l) {
   const x0 = l[0][0], x1 = l.at(-1)[0], keys = P.how === 'keys';
@@ -137,7 +148,8 @@ function line(P, k, q, l) {
   const lines = ruled(P, k, from, to), path = [], h = Math.max(1, Math.round(1 / dx));
   raw.forEach(([, y, p], i) => {
     const at = mix(from, to, i / n), rise = slow[Math.min(n, i + h)] - slow[Math.max(0, i - h)], here = K.going(lines(at).lines, Math.abs(rise) > 30 ? Math.sign(rise) : 0);
-    const shake = y - slow[i], calm = clamp((140 - Math.abs(shake)) / 80, 0, 1);
+    // (where the hand is on its way to another note the slow line is ahead of it, and what is over is no tremble: a tug the wrong way)
+    const shake = y - slow[i], going1 = Math.abs(slow[Math.min(n, i + half)] - slow[Math.max(0, i - half)]), calm = clamp((140 - Math.abs(shake)) / 80, 0, 1) * clamp((100 - going1) / 60, 0, 1);
     path.push([at, calm * (K.pull(here, slow[i], k.pull) + shake) + (1 - calm) * K.pull(here, y, k.pull), p]);
   });
   if (!keys) {
@@ -200,7 +212,7 @@ function read(P, q) {
   const all = points(q), k = lockOf(P, q), l = onward(all), wide = l.at(-1)[0] - l[0][0], ys = all.map(z => z[1]), high = Math.max(...ys) - Math.min(...ys);
   const small = wide < (P.drum ? .7 : .3) && (P.drum || high < 60 || all.length < 2);
   const roll = q.k === 3 || P.drum && q.k < 2 ? turns(all) : null, rolls = roll && (q.k === 3 ? roll.at.length > 2 : roll.at.length > 4);
-  if (rolls) { const notes = rolled(P, k, all, roll); return { notes, path: carried(P, all, notes, roll), roll: true }; }
+  if (rolls) { const notes = rolled(P, k, all, roll); return { notes: hands(P, notes), path: carried(P, all, notes, roll), roll: true }; }
   if (small || l.length < 2 && q.k !== 3) { const p = Math.max(...all.map(z => z[2])), y = P.drum ? (Math.max(...ys) + Math.min(...ys)) / 2 : all[0][1]; const one = dot(P, k, all[0][0], y, p, q.k === 2 ? 4 : 1); return { notes: [one], dots: [one] }; }
   if (P.drum) { const notes = row(P, k, l, q.k === 2 ? k.grid / 2 : k.grid); return { notes, dots: notes, path: l }; }
   if (q.k === 1) { const notes = row(P, k, l, k.grid); return { notes, dots: notes }; }

@@ -202,6 +202,15 @@ module.exports = (H, assert) => {
       const names = at => [...new Set(L.linesAt(M.song, M.song.tracks[t], L.of(M.song.tracks[t]), at).map(q => q.name.replace(/-?\d+$/, '')))].sort().join(' ');
       assert.equal(names(0), 'A B D# F#'); assert.equal(names(16), 'Ab C F');
     },
+    async 'chalk: a line that leaves a note does not first tug the other way, and a roll is no faster than two sticks'() {
+      const t = await sheet('melody', { pull: 80 });
+      draw(t, K.stroke(0, Array.from({ length: 81 }, (_, i) => { const x = i / 5; return [x, 7600 - 200 * Math.max(0, Math.min(1, x - 9)), 90]; })));
+      const b = heard(t)[0].bend.map(q => q[1]); assert(Math.max(...b) < 7606 && Math.min(...b) > 7394, 'from ' + Math.min(...b) + ' to ' + Math.max(...b));
+      const d = await sheet('drums', { to: 'semi', time: 0 });
+      draw(d, K.stroke(3, Array.from({ length: 65 }, (_, i) => [i / 16, 150 + (i % 2 ? 28 : -28), 80])));
+      const l = heard(d), gaps = l.slice(1).map((z, i) => (z.at - l[i].at) * 125);
+      assert(Math.min(...gaps) >= 39 && l.length > 9, l.length + ' strokes, ' + Math.min(...gaps)); near(l.at(-1).at, 4, .07, 'the last stroke is there');
+    },
     async 'chalk: a clip knows that it was drawn, for as long as the drawing is there'() {
       const t = await sheet('melody'); draw(t, slope(18, 6000, 26, 6700)); assert(!K.inked(M.song, t, 0, 64));
       assert.equal(Cells.clips(M.song, t).length, 0, 'no empty clips in the song');
