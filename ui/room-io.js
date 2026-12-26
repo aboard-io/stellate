@@ -219,16 +219,14 @@ window.S88Rooms.made.io = async (el, g) => {
       [['AUTO', msg('io-buffer-auto')], ['LIVE', msg('io-buffer-live')], ['SONGS', msg('io-buffer-songs')]].map(([value, label]) => h('option', { value, selected: web.choice === value }, label)));
     const gapsNote = web && web.told.gaps > 0 ? h('p', null, msg('io-buffer-gaps', { gaps: web.told.gaps })) : null;
 
-    const llRange = h('input', {
-      type: 'range',
-      min: 0,
-      max: 25,
-      step: 0.5,
-      value: io.lowLatencyLimitMs,
-      'aria-label': msg('io-low-latency-mode-limit-in-milliseconds'),
-      'data-k': 'io-ll-range',
-      oninput: e => { g.act('io.lowLatency', { limitMs: +e.target.value, active: +e.target.value > 0 ? 1 : 0 }, 'io-ll'); },
+    const lowOn = io.lowLatencyActive && io.lowLatencyLimitMs > 0;
+    const llRange = window.S88Controls.control({
+      id: 'io-ll-range', hue: 'time', icon: 'clock', label: msg('io-limit'), about: msg('io-low-latency-mode-limit-in-milliseconds'), min: 0, max: 25, step: 0.5, value: io.lowLatencyLimitMs, def: 5,
+      format: v => msg('io-ms', { value: Units.number(v, { places: 1 }) }),
+      set: v => g.act('io.lowLatency', { limitMs: v, active: v > 0 ? 1 : 0 }, 'io-ll'),
     });
+    llRange.setAttribute('aria-label', msg('io-low-latency-mode-limit-in-milliseconds'));
+    const choice = (label, list) => h('label', null, h('b', null, label), list);
 
     const hwSendSel = h('select', {
       class: 'pl-pick',
@@ -262,22 +260,26 @@ window.S88Rooms.made.io = async (el, g) => {
         h('section', { class: 'rcard', 'aria-label': msg('io-audio-interface') },
           h('h3', null, msg('io-audio-interface-2')),
           h('p', { class: 'io-note' }, msg('io-up-to-32-physical-input-output', { value: st.deviceNote })),
-          h('div', { class: 'io-row' },
-            h('label', null, msg('io-output'), outSel),
-            h('label', null, msg('io-rate'), rateSel),
-            h('label', null, msg('io-buffer'), webSel || bufSel), gapsNote),
-          h('div', { class: 'io-row' },
-            h('button', {
-              type: 'button',
-              class: 'pl-b' + (io.lowLatencyActive && io.lowLatencyLimitMs > 0 ? ' on' : ''),
-              'data-k': 'io-ll-toggle',
-              onclick: () => {
-                const next = !(io.lowLatencyActive && io.lowLatencyLimitMs > 0);
-                g.act('io.lowLatency', { limitMs: next ? (io.lowLatencyLimitMs > 0 ? io.lowLatencyLimitMs : 5) : 0, active: next ? 1 : 0 });
-                paint();
-              },
-            }, io.lowLatencyActive && io.lowLatencyLimitMs > 0 ? msg('io-low-latency-on') : msg('io-low-latency-off')),
-            h('label', { style: { flex: '1', minWidth: '170px' } }, msg('io-limit'), llRange, h('span', null, msg('io-ms', { value: Units.number(io.lowLatencyLimitMs, { places: 1 }) })))),
+          h('div', { class: 'rg-lines fill' },
+            choice(msg('io-output'), outSel),
+            choice(msg('io-rate'), rateSel),
+            choice(msg('io-buffer'), webSel || bufSel),
+            h('div', { class: 'fld' },
+              h('button', {
+                type: 'button',
+                class: 'sw',
+                role: 'switch',
+                'aria-checked': String(!!lowOn),
+                'aria-label': msg('io-low-latency'),
+                'data-k': 'io-ll-toggle',
+                onclick: () => {
+                  g.act('io.lowLatency', { limitMs: lowOn ? 0 : io.lowLatencyLimitMs > 0 ? io.lowLatencyLimitMs : 5, active: lowOn ? 0 : 1 });
+                  paint();
+                },
+              }, h('i')),
+              h('b', null, msg('io-low-latency'))),
+            llRange),
+          gapsNote,
           h('div', { class: 'io-kv' },
             h('div', { class: 'io-stat' }, h('small', null, msg('io-round-trip')), h('b', null, msg('io-ms', { value: rtMs }))),
             h('div', { class: 'io-stat' }, h('small', null, msg('io-pdc-active')), h('b', null, msg('io-spl', { value: pdcSamples }))),
@@ -287,9 +289,9 @@ window.S88Rooms.made.io = async (el, g) => {
         h('section', { class: 'rcard', 'aria-label': msg('io-hardware-insert-ping') },
           h('h3', null, msg('io-external-hardware-insert-ping')),
           h('p', { class: 'io-note' }, msg('io-routes-a-track-insert-through-an')),
-          h('div', { class: 'io-row' },
-            h('label', null, msg('io-send-bus'), hwSendSel),
-            h('label', null, msg('io-return-bus'), hwRetSel)),
+          h('div', { class: 'rg-lines fill' },
+            choice(msg('io-send-bus'), hwSendSel),
+            choice(msg('io-return-bus'), hwRetSel)),
           h('div', { class: 'io-row' },
             h('button', { type: 'button', class: 'pl-b', 'data-k': 'io-ping', onclick: runPing }, msg('io-ping-hardware')),
             h('span', { class: 'io-ping-out', 'data-k': 'io-ping-out' },
@@ -322,13 +324,14 @@ window.S88Rooms.made.io = async (el, g) => {
                   ...io.outputBuses.map((b, i) => h('option', { value: i, selected: (tr.outputBus ?? 0) === i }, b.name)));
                 const monSel = h('select', { class: 'pl-pick', 'aria-label': msg('io-monitor-mode', { name: tr.name }), onchange: e => g.act('io.track.monitor', { t, value: e.target.value }) },
                   ['OFF', 'AUTO', 'IN'].map(m => h('option', { value: m, selected: (tr.monitor || 'AUTO') === m }, m)));
-                const cueControl = ci => h('div', { class: 'io-cue-sl' },
-                  h('input', {
-                    type: 'range', min: 0, max: 100, step: 1, value: Math.round((cues[ci] || 0) * 100),
-                    'aria-label': msg('io-cue', { name: tr.name, letter: (ci === 0 ? 'A' : 'B') }),
-                    oninput: e => g.act('io.track.cueSend', { t, cue: ci, value: (+e.target.value) / 100 }, 'cue' + t + ci),
-                  }),
-                  h('span', null, Units.percent((cues[ci] || 0) * 100)));
+                const cueControl = ci => {
+                  const letter = ci === 0 ? 'A' : 'B', cue = window.S88Controls.control({
+                    id: 'io-cue-' + t + letter, k: 'send', icon: 'dial', label: letter, value: Math.round((cues[ci] || 0) * 100), def: 0, format: v => Units.percent(v),
+                    set: v => g.act('io.track.cueSend', { t, cue: ci, value: v / 100 }, 'cue' + t + ci),
+                  });
+                  cue.setAttribute('aria-label', msg('io-cue', { name: tr.name, letter }));
+                  return cue;
+                };
                 return h('tr', null,
                   h('td', null, h('span', { class: 'io-tname' }, h('i', { class: 'io-dot', style: { background: PAL[t % PAL.length] } }), g.nice(tr.name))),
                   h('td', { 'data-of': msg('io-input-bus') }, inSel),

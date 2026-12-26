@@ -54,7 +54,7 @@ try {
   assert.ok(await bar.isHidden());
   await p.locator('[data-key="peg1.1"]').click();
   assert.ok(await bar.isVisible());
-  const small = await p.locator('.dl-clock button, .dl-gears select, .dl-wave .hw-reach, .dl-hole, .dl-pulse .hw-ctl, .dl-lfo button').evaluateAll(es =>
+  const small = await p.locator('.dl-clock button, .dl-gears select, .dl-wave .hw-reach, .dl-hole, .dl-pulse .rg, .dl-lfo button').evaluateAll(es =>
     es.filter(e => e.getClientRects().length).filter(e => { const r = e.getBoundingClientRect(); return r.width < 43.99 || r.height < 43.99; }).map(e => e.outerHTML.slice(0, 100)));
   assert.deepEqual(small, []);
   await p.locator('[data-key="peg1.1"]').click();

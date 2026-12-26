@@ -5,7 +5,7 @@
 // shows what the strips do not: the console and its room, where each track goes, and the groups' levels. Defines window.S88DawMixer: a function of the page's helpers (g).
 (function () {
 'use strict';
-const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, P = W.S88Plain, SI = W.S88SynthIcons, { h, icon, menu, slider, fader } = P;
+const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, P = W.S88Plain, SI = W.S88SynthIcons, { h, icon, menu, slider, fader, range } = P;
 const S = () => M.song, busy = x => !!x && x.type !== 'OFF';
 const T = W.S88DawTracks, { INK, toLevel, toUp, dbText } = T;
 /** the rows of a strip that a hand may put away */
@@ -69,14 +69,14 @@ function strip(o, show) {
   o.pan || blank(row + 2), h('div', { class: 'keys' }, o.keys || ''), ...level(o),
   h('button', { type: 'button', class: 'foot', 'data-k': 'st' + o.id, 'aria-pressed': String(!!o.on), title: o.title || o.name, onclick: o.choose, ondblclick: o.open }, icon(o.sign, 15), h('span', null, o.name)));
 }
-/** one channel of a phone: its name and level over a fader that begins where all of them do, then M and S. Pressed, it is the whole strip */
+/** one channel of a phone: its fader, which says its name and its level, and M and S. Its sign opens the whole strip */
 function line(o) {
-  const says = h('output', { class: 'db', 'aria-hidden': 'true' }, dbText(o.value ?? o.def)), put = g.set(o.path, 'VOLUME'), own = e => !e.target.closest('.hb, .rg');
-  const fd = slider({ id: 'mxl' + o.id, song: o.path.join('.'), label: msg('track-volume-of', { name: o.name }), max: 100, def: toUp(o.def), value: toUp(o.value ?? o.def), color: o.c, format: up => dbText(toLevel(up)),
-    set: (up, drag) => { says.textContent = dbText(toLevel(up)); put(toLevel(up), drag); }, done: paint });
+  const put = g.set(o.path, 'VOLUME'), own = e => !e.target.closest('.hb, .rg');
+  const fd = range({ id: 'mxl' + o.id, song: o.path.join('.'), label: o.name, about: msg('track-volume-of', { name: o.name }), max: 100, def: toUp(o.def), value: toUp(o.value ?? o.def), color: o.c, format: up => dbText(toLevel(up)),
+    set: (up, drag) => put(toLevel(up), drag), done: paint });
+  fd.setAttribute('aria-label', msg('track-volume-of', { name: o.name }));
   return h('div', { class: 'mxln' + (o.on ? ' on' : '') + (o.off ? ' off' : ''), role: 'group', 'aria-label': o.name, 'data-card': o.id, 'data-strip': o.id, style: { '--c': o.c, '--tint': tint(o.c) }, onclick: e => { if (own(e)) one(o); } },
-    h('span', { class: 'tile', 'aria-hidden': 'true' }, icon(o.sign, 18)),
-    h('button', { type: 'button', class: 'name', 'data-k': 'st' + o.id, 'aria-label': msg('mixer-open-channel', { name: o.name }), onclick: e => { e.stopPropagation(); one(o); } }, h('span', null, o.name), icon('fwd', 14)), says, fd,
+    h('button', { type: 'button', class: 'name', 'data-k': 'st' + o.id, 'aria-label': msg('mixer-open-channel', { name: o.name }), title: msg('mixer-open-channel', { name: o.name }), onclick: e => { e.stopPropagation(); one(o); } }, h('span', { class: 'tile' }, icon(o.sign, 18)), icon('fwd', 14)), fd,
     o.at != null ? TR.meter(o.at) : h('i', { class: 'nolvl' }), Array.isArray(o.keys) ? o.keys.slice(0, 2) : '');
 }
 /** the strip of one channel fills a phone, until one goes back to all of them */

@@ -39,7 +39,8 @@ function valued(e, o, show) {
   let v = clamp(o.value ?? lo, lo, hi);
   const text = () => o.format ? o.format(v) : root.S88L10n ? root.S88L10n.number(Math.round(v)) : String(Math.round(v));
   const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); if (o.short) e.dataset.short = o.short(v); show(o.place ? o.place(v) : (v - lo) / (hi - lo || 1), text(), live); };
-  const put = (n, id, live) => { n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
+  // (a value between two steps stays as it is until it is turned)
+  const put = (n, id, live) => { if (n !== v) n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
   e.put = put;
   e.sees = (n, live) => { v = clamp(n, lo, hi); paint(live); }; // (turned by something else: a picture's handle)
   e.setAttribute('role', 'slider'); e.setAttribute('aria-label', o.label); e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', hi);
@@ -110,7 +111,7 @@ function range(o) {
   const caught = (f, ev) => { if (!ev.shiftKey) for (const m of marks) if (Math.abs(place(m[0]) - f) < 5 / long()) return m[0]; return value(f); };
   // (a press on the number that turns nothing asks for one: a finger has no Enter to press)
   const pressed = ({ x, y }) => { const r = out.getBoundingClientRect(), room = 8; if (!r.width || x < r.left - room || x > r.right + room || y < r.top - room || y > r.bottom + room) return false; e.typed(); return true; };
-  valued(e, { ...o, place, pressed, at: (ev, from) => caught(along(ev, from), ev) }, (f, text, live) => { e.share = f; e.classList.toggle('home', rest != null && Math.abs(f - rest) < 0.025); e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
+  valued(e, { ...o, place, pressed, at: (ev, from) => { const f = along(ev, from); return f === place(from.v) ? from.v : caught(f, ev); } }, (f, text, live) => { e.share = f; e.classList.toggle('home', rest != null && Math.abs(f - rest) < 0.025); e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
   /** a share of its length, as a hand on a picture of it gives it (strip, below) */
   e.turn = (f, id) => e.put(value(clamp(f, 0, 1)), id, true); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
   e.typed = first => {
@@ -119,7 +120,7 @@ function range(o) {
     const end = keep => { if (over) return; over = true; const n = keep ? (o.parse || number)(box.value) : NaN; root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags)); o.done && o.done(); } };
     for (const k of ['pointerdown', 'dblclick']) box.addEventListener(k, ev => ev.stopPropagation());
     box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { end(ev.key === 'Enter'); e.focus({ preventScroll: true }); } });
-    box.addEventListener('blur', () => end(true)); e.append(box); root.S88Plain.typing = box; box.focus(); if (first == null) box.select();
+    box.addEventListener('blur', () => end(true)); e.append(box); root.S88Plain.typing = box; box.focus(); if (first == null) box.select(); else box.setSelectionRange(first.length, first.length);
   };
   e.addEventListener('keydown', ev => { if (ev.target !== e || ev.metaKey || ev.ctrlKey || ev.altKey) return; const digit = /^[0-9.,-]$/.test(ev.key); if (digit || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); e.typed(digit ? ev.key : null); } });
   return e;

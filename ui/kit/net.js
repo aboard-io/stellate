@@ -89,12 +89,15 @@ function remove(el, i) {
 const art = (n, z) => { const e = h('span.k-ico', { 'aria-hidden': 'true' }); if (root.S88Icons) root.S88Icons.draw(e, n, z || 16); return e; };
 /** a number with its own range, in its own unit */
 function slide(el, i, now, set, extra) {
-  const log = i.curve === 'log' && i.lo > 0, toT = v => (log ? Math.log(clamp(v, i.lo, i.hi) / i.lo) / Math.log(i.hi / i.lo) : (v - i.lo) / (i.hi - i.lo)) * 1000, toV = t => { const v = log ? i.lo * (i.hi / i.lo) ** (t / 1000) : i.lo + (i.hi - i.lo) * t / 1000; return Math.abs(v) < (i.hi - i.lo) / 4000 ? 0 : +v.toPrecision(5); };
-  const out = h('output', {}, said(now, i)), r = h('input.kp-amt', { type: 'range', min: 0, max: 1000, step: 1, 'data-k': 'v' + i.name, 'aria-label': nice(i.name), 'aria-valuetext': said(now, i), disabled: st(el).fixed || null });
-  r.value = String(toT(now)); const go = done => { const v = toV(+r.value); out.textContent = said(v, i); r.setAttribute('aria-valuetext', said(v, i)); set(v); push(el, done); };
-  r.addEventListener('input', () => go(false)); r.addEventListener('change', () => go(true)); r.addEventListener('dblclick', () => { if (i.def != null) { r.value = String(toT(i.def)); go(true); } });
-  return h('div.kn-in', { title: i.tip || null }, h('span.kn-lbl', {}, nice(i.name)), r, out, extra || null);
+  const log = i.curve === 'log' && i.lo > 0, HW = root.S88HwControls, round = v => (Math.abs(v) < (i.hi - i.lo) / 4000 ? 0 : +v.toPrecision(5));
+  const r = root.S88Controls.control({ up: false,
+    id: 'v' + i.name, k: i.name, label: nice(i.name), about: i.tip, value: now, min: i.lo, max: i.hi, step: log ? 1e-6 : (i.hi - i.lo) / 1000, def: i.def, mid: i.lo < 0 && i.hi > 0 ? 0 : undefined, disabled: st(el).fixed,
+    curve: log && { to: u => HW.valueAt(u, i.lo, i.hi, 'log'), from: v => HW.normFor(v, i.lo, i.hi, 'log') },
+    format: v => said(round(v), i), set: v => { set(round(v)); push(el, false); }, done: () => push(el, true),
+  });
+  return [r, ...[extra].flat().filter(Boolean)];
 }
+const lines = (...kids) => h('div.rg-lines.fill', {}, kids);
 const seg = (label, list, now, go) => h('div.k-seg.k-rove', { role: 'radiogroup', 'aria-label': label }, list.map(([id, word, tip]) => h('button.k-seg-btn' + (id === now ? '.active' : ''), { role: 'radio', 'aria-checked': String(id === now), 'data-k': label + id, title: tip, onclick: () => { if (id !== now) go(id); } }, word)));
 const del = (what, go) => h('button.p-btn.ico-only', { title: 'Remove', 'aria-label': 'Remove ' + what, 'data-k': 'del', onclick: go }, art('trash', 14));
 function unitHand(el, i) {
@@ -102,16 +105,16 @@ function unitHand(el, i) {
   const from = name => (p.cables || []).map((c, n) => [c, n]).filter(([c]) => { const f = find(p, c[1]); return f && f.i === i && f.id === name; }).map(([c, n]) => h('button.kn-from', { 'data-k': 'c' + n, title: 'The cable into it', onclick: () => { s.join = 'c' + n; s.part = ''; draw(el); } }, '← ' + c[0].replace(/^(note|knob)\./, '')));
   return [h('div.kn-title', {}, art(iconOf(u), 22), h('h3', {}, nice(nameOf(x))), s.fixed ? null : del(nice(nameOf(x)), () => remove(el, i))), h('p.kn-tip', {}, u.tip),
     seg('Life', Object.entries(LIVES).filter(([k]) => !(law && k === 'instrument')).map(([k, v]) => [k, v[0], v[1]]), x.life || u.life || 'note', k => { x.life = k; redo(el); }),
-    (u.in || []).map(q => slide(el, q, (x.set || {})[q.name] ?? q.def, v => { (x.set ??= {})[q.name] = v; }, from(q.name))),
-    h('hr'), slide(el, LEVEL, x.level ?? (u.heard === false ? 0 : 1), v => { x.level = v; }, from('level')), slide(el, PAN, x.pan ?? 0, v => { x.pan = v; }, from('pan'))];
+    lines((u.in || []).map(q => slide(el, q, (x.set || {})[q.name] ?? q.def, v => { (x.set ??= {})[q.name] = v; }, from(q.name)))),
+    lines(slide(el, LEVEL, x.level ?? (u.heard === false ? 0 : 1), v => { x.level = v; }, from('level')), slide(el, PAN, x.pan ?? 0, v => { x.pan = v; }, from('pan')))];
 }
 function joinHand(el, id) {
   const s = st(el), p = patchOf(el), n = +id.slice(1), pic = picture(el), kids = [];
   if (id[0] === 'c') { const c = pic.cables.find(x => x.id === id); if (!c) return []; kids.push(h('div.kn-title', {}, h('h3', {}, 'Cable')), h('p.kn-tip', {}, 'A signal, one way.'), root.S88Patch.row(s.map, Object.assign({ what: 'cable', one: c.from, two: c.to }, c), true)); return kids; }
   const c = pic.joints.find(x => x.id === id); if (!c) return []; const raw = p.joints[n], k = kindOf(el, raw), o = raw[3] || {};
   kids.push(h('div.kn-title', {}, h('h3', {}, 'Joint')), h('p.kn-tip', {}, 'Both ways: each pushes on the other.'), root.S88Patch.row(s.map, Object.assign({ what: 'joint', one: c.a, two: c.b }, c), true), seg('Kind', Object.entries(KINDS).map(([a, b]) => [a, b[0], b[1]]), k, v => { joint(el, n)[2] = v; redo(el); }), h('p.kn-tip', {}, KINDS[k] ? KINDS[k][1] : ''),
-    slide(el, { name: 'ratio', unit: 'times', lo: .001, hi: 1000, def: 1, curve: 'log', tip: 'More force, less movement. If it is silent or chokes, change this first' }, o.ratio ?? 1, v => { joint(el, n)[3].ratio = v; }));
-  if (k === 'spring') for (const [q, tip] of [['stiff', 'How hard the spring is'], ['loss', 'How much it eats']]) kids.push(slide(el, { name: q, unit: '', lo: 0, hi: 1, def: .5, tip }, o[q] ?? .5, v => { joint(el, n)[3][q] = v; }));
+    lines(slide(el, { name: 'ratio', unit: 'times', lo: .001, hi: 1000, def: 1, curve: 'log', tip: 'More force, less movement. If it is silent or chokes, change this first' }, o.ratio ?? 1, v => { joint(el, n)[3].ratio = v; })));
+  if (k === 'spring') for (const [q, tip] of [['stiff', 'How hard the spring is'], ['loss', 'How much it eats']]) kids.push(lines(slide(el, { name: q, unit: '', lo: 0, hi: 1, def: .5, tip }, o[q] ?? .5, v => { joint(el, n)[3][q] = v; })));
   return kids;
 }
 /** a cable dropped on MORE or INPUT: which one? */
@@ -144,9 +147,9 @@ function cubeBar(el) {
   const dot = h('i.kn-dot', { 'aria-hidden': 'true' }), weight = i => axes && [0, 1, 2].slice(0, axes).reduce((w, a) => w * ((i >> a) & 1 ? place[a] : 1 - place[a]), 1), marks = all.map((_, i) => h('b', { 'aria-hidden': 'true', style: { left: (i & 1 ? 100 : 0) + '%', top: (axes > 1 ? (i & 2 ? 0 : 100) : 50) + '%', translate: (i & 4 ? 12 : axes > 2 ? -12 : 0) + 'px 0' } }, String(i + 1)));
   const set = () => { dot.style.left = place[0] * 100 + '%'; dot.style.top = (axes > 1 ? 100 - place[1] * 100 : 50) + '%'; marks.forEach((m, i) => { m.style.opacity = String(.35 + .65 * weight(i)); }); };
   const pad = h('div.kn-pad' + (axes === 1 ? '.is-line' : ''), {}, marks, dot), rows = ['x', 'y', 'z'].slice(0, axes).map((a, i) => slide(el, { name: a, unit: '', lo: 0, hi: 1, def: 0, tip: 'The place between the corners' }, place[i], v => { place[i] = v; set(); }, pathOf(el, a)));
-  const move = ev => { const r = pad.getBoundingClientRect(); place[0] = +clamp((ev.clientX - r.left) / r.width, 0, 1).toFixed(3); if (axes > 1) place[1] = +clamp(1 - (ev.clientY - r.top) / r.height, 0, 1).toFixed(3); set(); rows.forEach((q, i) => { const x = q.querySelector('input'); x.value = String(place[i] * 1000); q.querySelector('output').textContent = num(place[i]); }); push(el, false); };
+  const move = ev => { const r = pad.getBoundingClientRect(); place[0] = +clamp((ev.clientX - r.left) / r.width, 0, 1).toFixed(3); if (axes > 1) place[1] = +clamp(1 - (ev.clientY - r.top) / r.height, 0, 1).toFixed(3); set(); rows.forEach((q, i) => { q[0].sees(place[i]); }); push(el, false); };
   if (!s.fixed) pad.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); pad.setPointerCapture(ev.pointerId); move(ev); const up = () => { pad.removeEventListener('pointermove', move); pad.removeEventListener('pointerup', up); pad.removeEventListener('pointercancel', up); push(el, true); }; pad.addEventListener('pointermove', move); pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up); });
-  set(); return [corners, more, h('div.kn-place', { role: 'group', 'aria-label': 'Place in the cube' }, pad, h('div.kn-axes', {}, rows))];
+  set(); return [corners, more, h('div.kn-place', { role: 'group', 'aria-label': 'Place in the cube' }, pad, h('div.kn-axes', {}, lines(rows)))];
 }
 /** what moves a note along an axis */
 function pathOf(el, a) {

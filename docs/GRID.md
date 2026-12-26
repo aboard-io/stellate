@@ -37,6 +37,15 @@ Everything else is measured in the same module. These are all the sizes there ar
 
 Under a finger the module is 7.5 px, so a line is 45 px and type is 15 px. What must be as large as a fingertip there takes `var(--tap)`: 42 px on a desk, 45 px under a finger. Hairlines of 1 and 2 px are lines, not sizes, and are left alone.
 
+`node tools/grid-map.mjs SHEET...` moves the sizes of a style sheet to the nearest ones here. Run it again after a merge, then look at pictures: it does not see line heights, sizes in code, or two sizes that must agree.
+
+What is drawn keeps the proportions of the thing it draws, and is off the scales on purpose:
+
+- **Panels and racks:** `kit/parts.css`, `kit/classic-panel.css`, `kit/hundred-panel.css`, `hw-controls.css`, `rack-matrix.css`, and the module, jack, cable and title rules of `rack-studio.css`, `rack-case.css` and `kit/rack.css`.
+- **The STELLATE 85 and the Drone Lab's machine:** what lies on their drawings, and the 85's 16 px type, which is made of whole dots.
+- **Written music in the lessons:** staves, tablature, neumes and the theory room's octave, whose notes are placed by code.
+- **Large words in the pictures' own worlds** (Fork, Handwriting, The aquarium, The moth), which grow with the picture.
+
 ## The control: `range(o)`
 
 One bar is its own name, its value and the place to drag.
@@ -74,6 +83,10 @@ Settings that make one shape become that shape. Attack, decay, hold and release 
 ## Blocks
 
 Six lines are as high as a line is wide, so six make a square. A card that is shut shows its six most used settings, one block, and the dock is as high as a block needs. More and All settings open further blocks beside it.
+
+## In a room
+
+A room puts its settings in a container with the class `rg-lines` (`ui/kit/lines.css`). Ranges, switches, choices, fields and buttons in it lie in columns six cells wide, down and then across, as many columns as fit. On a phone there are two, and a part with the class `rg-more` is folded under a button. An experimental plug-in keeps its own colour: it sets `--c` on `.rg` and nothing else.
 
 ## Order
 

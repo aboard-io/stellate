@@ -10,7 +10,7 @@
 (function (root) {
 'use strict';
 const doc = root.document, K = root.S88Kit, h = K.h, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const KEEP = 'stellate88.window', HEAD = 38, NARROW = 700;
+const KEEP = 'stellate88.window', HEAD = 36, NARROW = 700;
 /** @type {{ id: string, spec: any, body: HTMLElement, it: any }[]} */ const tabs = [];
 /** @type {Set<Function>} */ const heard = new Set();
 let at = '', el = null, from = null, watch = null, S = { mode: 'dock', h: 420, w: 820, fh: 520, x: 60, y: 90 };

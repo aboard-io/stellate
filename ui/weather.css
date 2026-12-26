@@ -3,36 +3,17 @@
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
-  gap: 8px;
-  padding: 8px;
+  gap: 6px;
+  padding: 6px;
   background: var(--pl-ground);
 }
-.wx [hidden], .wx [data-k=more], .wx-top > span:empty { display: none }
-.wx-top, .wx-bar, .wx-extra {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.wx .pl-b, .wx .pl-pop > button { min-height: 44px; min-width: 44px }
-.wx .pl-sl {
-  width: 110px;
-  height: auto;
-  min-height: 44px;
-  padding: 2px 0 22px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-.wx .pl-sl i { top: auto; bottom: 10px }
-.wx .pl-sl u { top: auto; bottom: 4px }
-.wx .pl-sl span { pointer-events: none }
+.wx [hidden], .wx > span:empty { display: none }
+.wx .rg { --c: #23425a }
 .wx-stage {
   flex: 1 1 0;
   min-height: 0;
   position: relative;
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
   isolation: isolate;
   background: #b8d8d5;
@@ -78,21 +59,15 @@
 }
 @media (max-width: 980px) {
   .wx { padding: 6px; gap: 6px }
-  .wx-bar, .wx-extra { width: 100%; gap: 6px }
-  .wx .pl-sl { flex: 1 0 64px; max-width: 140px; font-size: 13px }
-  .wx .pl-b { padding: 0 8px !important; gap: 3px }
-  .wx [data-k=more] { display: inline-flex }
-  .wx-extra { display: none }
-  .wx-extra.open { display: flex }
 }
 .wx-handle { touch-action:pinch-zoom; }
 .wx-handle::before {
   content:""; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);
-  width:11px; height:11px; border-radius:50%; background:#23425a; border:2px solid #fff4cb;
+  width:12px; height:12px; border-radius:50%; background:#23425a; border:2px solid #fff4cb;
 }
 .wx-handle:focus-visible { outline: 3px solid #23425a; }
 .wx-handle output {
   position:absolute; bottom:100%; left:50%; transform:translateX(-50%);
-  background:#fff4cb; color:#23425a; padding:3px 7px; border-radius:6px; white-space:nowrap;
+  background:#fff4cb; color:#23425a; padding:3px 6px; border-radius:6px; white-space:nowrap;
   font-weight:bold; pointer-events:none;
 }

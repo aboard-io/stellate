@@ -225,8 +225,6 @@
         min,
         max,
         def: more && more.def != null ? more.def : clamp(0, min, max),
-        size: 'S',
-        shape: 'dial',
         done: paint,
         format: v => Units.number(v, { upTo: more?.step < 1 ? 2 : 0 }),
         set: (v, id) => {
@@ -241,7 +239,7 @@
     const pick = (label, k, items, v, go) =>
       h(
         'label',
-        { class: 'v-pick' },
+        null,
         h('b', null, label),
         h(
           'select',
@@ -272,6 +270,24 @@
         o.icon && icon(o.icon, 17),
         o.bare ? null : label
       );
+    /** a switch among the settings */
+    const turn = (label, k, lit, press, say) =>
+      h('div', { class: 'fld' },
+        h('button', {
+          type: 'button',
+          class: 'sw',
+          role: 'switch',
+          'data-k': 'ed.' + k,
+          'aria-checked': String(!!lit),
+          'aria-label': label,
+          title: say,
+          'aria-description': say,
+          onclick: () => {
+            press();
+            paint();
+          },
+        }, h('i')),
+        h('b', null, label));
     const lamp = (label, k, lit, press, say) =>
       h(
         'button',
@@ -293,7 +309,7 @@
     const words = (label, k, v, go) =>
       h(
         'label',
-        { class: 'v-pick' },
+        null,
         h('b', null, label),
         h('input', {
           class: 'pl-in',
@@ -735,7 +751,7 @@
                 format: v => Units.percent(Math.pow(2, Math.round(v * 12) / 12) * 100),
               }
             ),
-          clip && lamp(msg('video-room-backwards'), 'backwards', o.rev,
+          clip && turn(msg('video-room-backwards'), 'backwards', o.rev,
             () => on('film.rate', { rev: !o.rev })),
           clip &&
             pick(
@@ -793,7 +809,7 @@
           }
         };
         return [
-          lamp(
+          turn(
             msg('video-moves'),
             'moves',
             keyed,
@@ -963,7 +979,7 @@
               }
             )),
           l.length < A.film.SLOTS && button(msg('video-room-add-an-effect'), 'addFx', add, { icon: 'plus' }),
-          x && lamp(msg('video-room-effect-on'), 'fxOn', !x.off, () => set('off')(!x.off)),
+          x && turn(msg('video-room-effect-on'), 'fxOn', !x.off, () => set('off')(!x.off)),
           spec && presets(spec, x.set, settings =>
             on('film.fx', { slot: st.slot, set: settings })),
           x &&
@@ -977,7 +993,7 @@
             x.colour &&
             h(
               'label',
-              { class: 'v-pick' },
+              null,
               h('b', null, msg('video-room-effect-colour')),
               h('input', {
                 type: 'color',
@@ -1065,7 +1081,7 @@
         return [
           h(
             'div',
-            { class: 'v-pick' },
+            null,
             h('b', null, msg('video-room-comes-in-by')),
             button(VP.changeName(t.mode || 'CUT'), 'change', list, { icon: 'down' })
           ),
@@ -1118,7 +1134,7 @@
       if (st.seam && n.i > 0) {
         tools.replaceChildren(
           h('b', { class: 'v-what' }, msg('video-room-into', { scene: g.nice(n.sc.name) })),
-          h('div', { class: 'v-row' }, TOOLS.seam(n).filter(Boolean))
+          h('div', { class: 'rg-lines v-row' }, TOOLS.seam(n).filter(Boolean))
         );
         return;
       }
@@ -1164,7 +1180,7 @@
               st.tab = v;
               paint();
             }),
-        h('div', { class: 'v-row' }, list, TOOLS[st.tab](o, n).filter(Boolean))
+        h('div', { class: 'rg-lines v-row' }, list, TOOLS[st.tab](o, n).filter(Boolean))
       );
     };
 
@@ -1283,7 +1299,7 @@
       const names = [msg('video-room-row-bars'), msg('video-room-row-scenes'), ...LAYERS];
       return Math.ceil(Math.max(...names.map(name => ink.measureText(name).width))) + 24;
     };
-    const tall = () => (PHONE.matches ? 44 : 46);
+    const LANE = 48;
     const X = bar => labelWidth + bar * st.wide;
     const seek = (bar, reveal = true) => {
       st.bar = clamp(bar, 0, all() - 1e-3);
@@ -1372,9 +1388,9 @@
         } else {
           d = snapped(w.at + beat);
           if (Math.abs(q.clientX - x0) < 4) d = w.at;
-          down = clamp(o.layer + Math.round((q.clientY - y0) / tall()), 0, 3) - o.layer;
+          down = clamp(o.layer + Math.round((q.clientY - y0) / LANE), 0, 3) - o.layer;
           b.style.left = X(starts()[i] + moveTo(o, i, d) / 4) + 'px';
-          b.style.transform = 'translateY(' + down * tall() + 'px)';
+          b.style.transform = 'translateY(' + down * LANE + 'px)';
         }
       };
       const off = () => {
@@ -1430,7 +1446,7 @@
           style: {
             left: X(x0 + w.at / 4) + 'px',
             width: Math.max(6, wide) + 'px',
-            top: o.layer * tall() + 'px',
+            top: o.layer * LANE + 'px',
           },
           onpointerdown: e => grab(e, i, o, ''),
           onclick: e => {
@@ -1546,7 +1562,7 @@
         'div',
         {
           class: 'v-rows',
-          style: { height: tall() * 4 + 'px', '--bar': st.wide + 'px' },
+          style: { height: LANE * 4 + 'px', '--bar': st.wide + 'px' },
           onpointerdown: e => {
             if (e.button || e.target !== rows) return;
             typed();
@@ -1560,7 +1576,7 @@
           },
         },
         LAYERS.map((name, k) =>
-          h('b', { class: 'v-name', style: { top: k * tall() + 'px', height: tall() + 'px' } }, name)
+          h('b', { class: 'v-name', style: { top: k * LANE + 'px', height: LANE + 'px' } }, name)
         ),
         p.scenes.map((sc, i) => sc.objects.filter(o => within(o, i)).map(o => block(o, i, l[i])))
       );

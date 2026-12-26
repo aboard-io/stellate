@@ -22,20 +22,22 @@ try {
   const own=await cut.getAttribute('aria-valuetext'); await p.click('[data-cu-corner="0"]'); assert.notEqual(await cut.getAttribute('aria-valuetext'),own,'corner 1 has its own'); await p.click('[data-cu-corner="1"]'); assert.equal(await cut.getAttribute('aria-valuetext'),own);
   await p.click('[data-cu-act="vary"]'); const v=await now(); assert(v.differs.knobs>1); await snap(p,'rack-cube-1280'); await p.page.getByRole('button',{name:'Undo',exact:true}).click(); assert.equal((await now()).differs.knobs,1);
 
+  // (a value typed on a slider)
+  const type=async(at,text)=>{ await p.locator(at+' .rg').first().focus(); await p.keyboard.type(text); await p.keyboard.press('Enter'); };
   // the point: dragged, by the sliders, and by a path
   const pad=await p.locator('.cu-pad').boundingBox(); await p.mouse.move(pad.x+130,pad.y+110); await p.mouse.down(); await p.mouse.move(pad.x+110,pad.y+125,{steps:4}); await p.mouse.up(); let a=(await now()).at; assert(a[0]>20&&a[0]<110&&a[1]>20&&a[1]<110&&a[2]===0,'dragged to '+a);
-  await p.locator('[data-cu-axis="2"]').fill('20'); assert.equal((await now()).at[2],25.4); assert(apart(await render(),plain)>0.001,'and is heard there');
+  await type('[data-cu-axis="2"]','20'); assert.equal((await now()).at[2],25.4); assert(apart(await render(),plain)>0.001,'and is heard there');
   await p.selectOption('[data-cu-path]','1'); assert.equal((await now()).drive,1); assert.equal(await p.locator('[data-cu-axis]').count(),0); await p.selectOption('[data-cu-step]','6'); assert(await p.evaluate(()=>S88.song.tracks[S88RackStudio.state.track].patch.paths[0].places.every(q=>q.sync===6))); await p.selectOption('[data-cu-path]',''); assert.equal((await now()).drive,0);
   await p.selectOption('[data-cu-copy]','4'); assert.equal((await now()).cube.corners[4][Object.keys((await now()).cube.corners[1])[0]]!=null,true);
 
   // another track, and another rack as a slot
   await p.click('[data-cu-side="slots"]'); await p.click('[data-cu-add="EURO TRACK IN"]'); await busy(); await p.click('[data-cu-add="EURO SLOTS"]'); await busy(); assert.equal((await now()).differs.cords,0,'a module put in is at every corner'); assert.equal(await p.locator('[data-cu-add]').count(),0);
   await p.selectOption('[data-cu-track]',{index:1}); const src=(await now()).input[0]; assert.equal(src[1],0);
-  await p.locator('[data-cu-kind]').first().selectOption('w2'); assert.deepEqual((await now()).mat,[[1,0,1,6]]); assert.equal((await now()).kinds[1],'OSC'); await p.locator('[data-cu-into]').first().fill('50'); assert.deepEqual((await now()).mat,[[1,0,1,3]]);
-  const heard=await render(); await p.locator('[data-cu-level]').first().fill('80'); assert(apart(await render(),heard)>0.01,'the slot is heard by itself'); await snap(p,'rack-slots-1280');
+  await p.locator('[data-cu-kind]').first().selectOption('w2'); assert.deepEqual((await now()).mat,[[1,0,1,6]]); assert.equal((await now()).kinds[1],'OSC'); await type('[data-cu-into]','50'); assert.deepEqual((await now()).mat,[[1,0,1,3]]);
+  const heard=await render(); await type('[data-cu-level]','80'); assert(apart(await render(),heard)>0.01,'the slot is heard by itself'); await snap(p,'rack-slots-1280');
   // (the song's other rack, on another track, as this one's slot C)
   await p.evaluate(async()=>{ const t=S88RackStudio.state.track,o=S88.song.tracks.length-1,b=await S88Racks.run(await S88RackStudio.fetchText('spl/racks/eurorack-acid.spl'),{lib:S88RackStudio.lib}); S88Doc.dispatch(S88Racks.mountOps(S88.song,o===t?o-1:o,b.built[0]),{label:'RACK'}); S88RackStudio.state.seen=null; S88RackStudio.refresh(); });
-  const other=await p.locator('[data-cu-kind="2"] option').evaluateAll(l=>l.map(q=>q.value).find(q=>q[0]==='r')); assert(other,'the song\'s other rack is offered'); const before=await render(); await p.locator('[data-cu-kind="2"]').selectOption(other); assert.equal((await now()).kinds[2],'TABLE'); await p.locator('[data-cu-level="2"]').fill('90'); assert(apart(await render(),before)>0.005,'and is heard');
+  const other=await p.locator('[data-cu-kind="2"] option').evaluateAll(l=>l.map(q=>q.value).find(q=>q[0]==='r')); assert(other,'the song\'s other rack is offered'); const before=await render(); await p.locator('[data-cu-kind="2"]').selectOption(other); assert.equal((await now()).kinds[2],'TABLE'); await type('[data-cu-level="2"]','90'); assert(apart(await render(),before)>0.005,'and is heard');
 
   // the same after a reload
   const kept=await now(), was=await render(); await p.waitForTimeout(1200); await p.again(); await p.waitForSelector('.rc-rail .rk-mod'); await busy(); const back=await now(); assert.deepEqual(back.cube,kept.cube); assert.deepEqual(back.mat,kept.mat); assert(Math.abs((await render()).rms/was.rms-1)<0.01);

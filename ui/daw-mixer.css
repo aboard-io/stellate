@@ -46,18 +46,16 @@
 .mxwrap .lines { display: block; overflow: visible; margin: -6px -6px }
 .lines hr { height: 6px; margin: 0; border: 0; background: #d3d9d9 }
 .pl .lines > .pl-b { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 0 12px !important; font-weight: 600 }
-.mxln { position: relative; box-sizing: border-box; height: 72px; display: grid; grid-template: 24px 36px 6px / 30px minmax(0, 1fr) auto var(--tap) var(--tap); column-gap: 6px; align-content: center; align-items: center; padding-inline: 12px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line); cursor: pointer }
+.mxln { position: relative; box-sizing: border-box; height: 60px; display: grid; grid-template: var(--tap) 3px / 48px minmax(0, 1fr) var(--tap) var(--tap); gap: 3px 6px; align-content: center; align-items: center; padding-inline: 12px 6px; background: var(--pl-face); border-bottom: 1px solid #d3d9d9 }
 .mxln::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; background: var(--c) }
 .mxln.on { background: var(--tint) }
-.mxln .tile { grid-area: 1 / 1 / 4 / 2; width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; background: var(--c); color: #fff }
+.mxln .tile { flex: none; width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; background: var(--c); color: #fff }
 .mxln.off .tile { filter: grayscale(1); opacity: .55 }
-.pl .mxln .name { grid-area: 1 / 2 / 2 / 3; display: flex; align-items: center; gap: 3px; min-width: 0; height: 24px; padding: 0; font-size: 14px; font-weight: 600; text-align: start }
-.mxln .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .mxln .name svg { flex: none; color: var(--pl-soft) }
-.mxln .db { grid-area: 1 / 3 / 2 / 4; font-size: 12px; color: var(--pl-soft) }
-.mxln .rg { grid-area: 2 / 2 / 3 / 4 }
-.mxln .lvl { grid-area: 3 / 2 / 4 / 4; height: 3px }
+.pl .mxln .name { grid-area: 1 / 1 / 3 / 2; display: flex; align-items: center; gap: 3px; width: 48px; height: var(--tap); padding: 0; color: var(--pl-soft) }
+.mxln .rg { grid-area: 1 / 2 } .mxln .rg > b { padding-inline-start: 12px; font-weight: 600 }
+.mxln .lvl { grid-area: 2 / 2; height: 3px }
 .mxln .lvl::after { clip-path: inset(0 calc(100% - var(--m, 0) * 100%) 0 0); background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
-.pl .mxln .hb { grid-row: 1 / 4; width: var(--tap); height: var(--tap); font-size: 14px; border-radius: 6px }
+.pl .mxln .hb { grid-row: 1 / 3; width: var(--tap); height: var(--tap); font-size: 14px; border-radius: 6px }
 /* (as high as the window, or as what is in it: its name is never cut off) */
 .mxone { display: flex; min-height: max(462px, calc(100% - 48px)) } .mxone .mxst { flex: 1 }
 /* (under a finger: 44 px) */
