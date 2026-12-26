@@ -1,14 +1,19 @@
 {
  "title": "The editor",
- "about": "The editor stands under the song. It shows one thing at a time, of the chosen track or of the whole song. On a phone it fills the screen, and on the map it opens from its place.",
+ "about": "The editor stands under the song, and its tabs choose what of the track it shows. On a phone it fills the screen, and on the map it opens from its place.",
  "address": "#t1.sound",
- "in": "[data-in=work] .za-h",
+ "in": ".dockhead",
  "controls": [
   {
-   "name": "Parts",
-   "range": "Notes, Sound, Effects, Movement",
-   "about": "Chooses what of the track the editor shows.",
-   "on": "/^(Notes|Sound|Effects|Movement)$/"
+   "name": "Tabs",
+   "range": "Clip, Devices, Mixer",
+   "about": "**Clip** shows the notes, **Devices** the instrument and its effects, and **Mixer** the strips of all tracks.",
+   "on": "/^(Clip|Devices|Mixer)$/"
+  },
+  {
+   "name": "Fill the window",
+   "range": "ON, OFF",
+   "about": "Gives the editor the whole height of the window."
   },
   {
    "name": "Parts of the whole song",

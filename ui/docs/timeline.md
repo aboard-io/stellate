@@ -69,19 +69,20 @@ The command is `song.zoom by=2`.
 
 To hear one part again and again:
 
-1. Click the name of the part over the tracks.
-   The name turns dark. If an editor is open under the song, it goes to that part.
-2. Click **Repeat this part** in the bar.
-3. Click **Play**.
+1. Double-click the name of the part over the tracks.
+   The strip over the bar numbers marks its bars, and **Loop** in the bar turns on.
+2. Click **Play**.
    The part plays, and starts again when it ends.
-4. Click **Repeat this part** again.
+3. Click **Loop** in the bar to turn it off.
    The song plays on into the next part.
+
+To repeat other bars, drag along the strip over the bar numbers.
 
 **Back to the start** puts the play line at the first bar. The number in the bar shows the bar and the beat, so 9.3 is the third beat of bar 9.
 
 ## The menu of a part
 
-To open the menu of a part, click its name, and click it again. The first click chooses the part.
+To open the menu of a part, click its name, and then click the three dots at its end. The right button of the mouse opens it too. On a phone, tap the name of the chosen part.
 
 Table: The menu of a part
 
@@ -179,10 +180,10 @@ To tap with a pad, open the arrow beside the number and choose **Choose a MIDI p
 Strike the pad once to choose it. From then on it sets the tempo instead of playing a note.
 Use the same menu to give the pad back.
 
-To enter a number, choose **Type a tempo** under the arrow.
+To enter a number, click the tempo and choose **Type a tempo**.
 To change the tempo by ear:
 
-1. Click the arrow beside the tempo in the bar, such as 104 bpm.
+1. Click the tempo in the bar, such as 104 bpm.
    A small menu opens, with **Tempo** and **Swing**.
 2. Drag **Tempo**.
    The song changes speed at once.

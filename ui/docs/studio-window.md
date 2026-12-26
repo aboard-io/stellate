@@ -21,7 +21,7 @@ Table: The bar, from left to right
 | **Back to the start** | Puts the play line at the first bar. Return does the same. |
 | **Stop**, **Play** | Stop and start the song. Space does both. |
 | **Record** | Records on the track whose dot is lit. R does the same. |
-| **Loop** | Plays the bars that you marked on the ruler again and again. L does the same. |
+| **Loop** | Plays the bars that you marked over the bar numbers again and again. L does the same. |
 | **Metronome** | Gives a click on each beat. |
 | The dark display | Shows the bar and the beat, the time, the tempo, the time signature and the key. A click on the tempo, the time signature or the key opens [its menu](timeline.md#changing-the-tempo-and-the-swing-of-the-whole-song). |
 | **Undo**, **Redo** | Take back the last change, and make it again. |
@@ -52,7 +52,7 @@ Table: What a hand does in the song
 | Drag the edge of a clip | Makes it shorter or longer. |
 | Click the head of a track | Chooses the track. |
 | Double-click the head of a track | Opens its instrument and effects in **Devices**. |
-| Drag along the ruler | Marks the bars that **Loop** repeats. |
+| Drag along the strip over the bar numbers | Marks the bars that **Loop** repeats. |
 | The right button on a clip, a part or a head | Opens its menu. |
 
 [Arranging a song](timeline.md) describes the parts and the rows. [Tracks](tracks.md) describes the heads.

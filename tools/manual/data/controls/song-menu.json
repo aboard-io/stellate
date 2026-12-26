@@ -34,11 +34,6 @@
    "about": "Opens a file from your computer. [Files](files.md) lists the kinds."
   },
   {
-   "name": "Open a default song",
-   "range": "Button",
-   "about": "Opens River, the song that comes with STELLATE."
-  },
-  {
    "name": "Save",
    "range": "Button",
    "about": "Saves the song in this browser, under Songs, Yours, in place of what was saved before."
@@ -74,19 +69,24 @@
    "about": "Copies a link that holds the whole song."
   },
   {
-   "name": "Language…",
+   "name": "Chords",
    "range": "Button",
-   "about": "Chooses the language of the screen."
+   "about": "Opens the chords of the song in the editor."
   },
   {
-   "name": "Note names…",
+   "name": "Perform",
    "range": "Button",
-   "about": "Chooses how notes are named, such as C or do."
+   "about": "Opens the pads and the scenes for playing the song live."
   },
   {
-   "name": "Shortcuts…",
+   "name": "Video",
    "range": "Button",
-   "about": "Chooses a set of keyboard shortcuts, and changes single ones."
+   "about": "Opens the video of the song in the editor."
+  },
+  {
+   "name": "Settings",
+   "range": "Menu",
+   "about": "Holds **Language**, **Note names** and **Shortcuts**: the words on the screen, how notes are named, and the keys."
   }
  ]
 }

@@ -1,10 +1,12 @@
 {
  "title": "The part menu",
- "about": "Press the name of a part over the tracks to choose the part, and press it again to open this menu.",
+ "about": "Click the name of a part over the tracks, and then the three dots at its end, to open this menu. The right button of the mouse opens it too.",
  "address": "#song",
  "do": [
-  "click:Verse",
-  "click:Verse"
+  "click:Verse, part 3, bar 9, 8 bars",
+  "wait:300",
+  "eval:document.querySelector('.secmore')?.click()",
+  "wait:300"
  ],
  "in": ".pl-pop",
  "controls": [

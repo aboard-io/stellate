@@ -46,7 +46,7 @@ To start with an empty song:
 
 1. Choose **Start from scratch** under **Compose**. If a song is already open, click its name in the bar and choose **New song**.
    The song shows its four tracks.
-2. Click the arrow beside the tempo in the bar.
+2. Click the tempo in the bar.
 3. Drag **Tempo** to 118.
 4. Click the key in the bar, and choose A.
 5. Click the key again, and choose **Minor**.

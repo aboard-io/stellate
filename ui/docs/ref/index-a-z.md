@@ -306,6 +306,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [COMPRESSOR](ref-inserts.md#compressor), Insert effects
 - [Conditions](../spl.md#conditions), SPL, a tour
 - [Connecting modules with cables](../racks.md#connecting-modules-with-cables), Modular racks
+- [Console](ref-controls.md#console), Controls
 - [contact](ref-articulations.md#contact), Articulations
 - [CONTINUE OUTSIDE A LOOP](../spl-errors.md#continue-outside-a-loop), Error messages
 - [Continuing a statement on the next line](../spl-lexical.md#continuing-a-statement-on-the-next-line), Lexical structure
@@ -408,6 +409,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Envelope](../song-format.md#envelope), The song format
 - [Envelope, LFO and modulation commands](cmd-modulation.md)
 - [ENVELOPES](ref-destinations.md#envelopes), Modulation destinations
+- [Envelopes, filters and equalisers](../making-changes.md#envelopes-filters-and-equalisers), Making changes
 - [Equality](../spl-types.md#equality), Types and values
 - [Equalizer](../song-format.md#equalizer), The song format
 - [Error messages](../spl-errors.md)
@@ -761,8 +763,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [MIDI that is not seen](../troubleshooting.md#midi-that-is-not-seen), Troubleshooting
 - [MINUS WANTS A NUMBER](../spl-errors.md#minus-wants-a-number), Error messages
 - [Mistakes](../spl.md#mistakes), SPL, a tour
-- [Mix](ref-controls.md#mix), Controls
 - [Mix](ref-repl.md#mix), REPL commands
+- [Mixer](ref-controls.md#mixer), Controls
 - [Mixer and effects](../limits.md#mixer-and-effects), Limits
 - [Mixer commands](cmd-mix.md)
 - [Mixing](../mixing.md)
