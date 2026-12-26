@@ -154,8 +154,9 @@ const items = (g, el) => {
     { label: msg('app-key-and-scale') + '…', go: () => g.keyMenu(el) },
     { label: msg('bar-metronome'), on: metro, go: () => C.exec('transport.metro') },
     { label: msg('app-back-to-start'), go: () => g.goBar(0) },
+    { label: msg('app-undo'), off: !window.S88Doc.canUndo(), go: () => C.exec('edit.undo') },
     { label: msg('app-redo'), off: !window.S88Doc.canRedo(), go: () => C.exec('edit.redo') },
-    { label: msg('bar-loop'), on: A.barLoop.on(), go: () => g.TR.toggleLoop() }, '-'] : [];
+    '-'] : [];
   return [
     ...playing,
     { label: msg('song-menu-learn-compose'), go: () => window.S88Start.show() },

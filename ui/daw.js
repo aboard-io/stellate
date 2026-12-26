@@ -180,7 +180,7 @@ const addHere = (el, k, t) => { const tr = S().tracks[t], used = tr.patterns.map
 /** the room for the bars in BOX, and how wide they are all together before a hand has made them wider */
 const headWide = window.S88DawTracks.headWide;
 const laneRoom = box => box.clientWidth - headWide(box) - 54;
-const laneLeast = box => Math.max(laneRoom(box), bars() * (box.clientWidth < 640 ? 9 : 5));
+const laneLeast = box => Math.max(laneRoom(box), bars() * (box.clientWidth < 640 ? 11.5 : 5));
 /** how wide a bar of the song is in BOX, at the zoom it has */
 const barWide = box => Math.round(laneLeast(box) * U.zoom) / bars();
 /** the zoom at which COUNT bars are what is seen in BOX. An address may ask for more bars than a hand can: then all of them fit */
@@ -503,7 +503,8 @@ function paint() { if (due) return; due = requestAnimationFrame(() => { due = 0;
 /** where the song is, on the display: the bar and beat, and the time since its start */
 let timed = { song: null, map: null };
 function clock(b) {
-  const text = Math.floor(b) + 1 + '.' + (Math.floor(b * 4) % 4 + 1), e = $('.pos'), c = $('.clock');
+  // (a sixteenth is said as soon as it is there: what is added is less than a sound can tell)
+  const n = Math.floor(b * 16 + 1e-4), text = [Math.floor(n / 16) + 1, Math.floor(n / 4) % 4 + 1, n % 4 + 1].join('.'), e = $('.pos'), c = $('.clock');
   if (text !== lastPos || e && !e.textContent) { lastPos = text; if (e) e.textContent = text; }
   if (!c) return;
   if (timed.song !== S()) timed = { song: S(), map: M.tempoMap(S()) };
@@ -518,7 +519,7 @@ function frame() {
   if (on !== wasOn) { wasOn = on; if (!on) X.rest(); if (!P.dragging) paint(); }
   const secs = on && (U.loop || U.view === 'remix') ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b;
   clock(b); TR.frame();
-  if (line) line.style.transform = `translateX(${clamp(U.view === 'arrange' ? secs : b, 0, bars()) * U.ppb}px)`;
+  if (line) line.style.transform = `translateX(${Math.max(1, clamp(U.view === 'arrange' ? secs : b, 0, bars()) * U.ppb)}px)`;
   if (on && !P.dragging && U.view === 'arrange' && line && b - lastBar > 0.5 | b < lastBar) { lastBar = b; const v = line.closest('.surface'), hd = v.querySelector('.left').offsetWidth, x = secs * U.ppb; if (v.scrollWidth > v.clientWidth + 4 && performance.now() - moved > 3000 && (x < v.scrollLeft || x > v.scrollLeft + v.clientWidth - hd - 20)) v.scrollLeft = Math.max(0, x - 30); }
   if (U.tab === 'mix' && !U.shut) for (const e of document.querySelectorAll('.fd[data-m]')) { const m = e.dataset.m, v = m === 'master' ? M.masterMeter || 0 : M.meters[m] || 0; e.firstChild.style.setProperty('--m', clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1).toFixed(3)); }
   if (U.tab === 'mix' && !U.shut) { const X = (M.status && M.status.mix) || {}; for (const e of document.querySelectorAll('.gr')) { const k = e.dataset.gr, v = on ? Math.abs((k === 'bus' ? X.bus : (X.dyn || [])[k]) || 0) : 0; for (const i of e.children) i.classList.toggle('on', v >= i.dataset.db); } }
