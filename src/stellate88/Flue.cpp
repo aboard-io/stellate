@@ -55,6 +55,12 @@ const Kin KIN[4] = {
     { 4, 1.3, .8, 3, { .6736f, .0668f }, { 1.711f, 4.631f }, { .1201f, .1089f }, { 2.587f, 3.112f }, { .1072f, 1.114f }, { .8363f, .5135f }, { .4484f, 1.409f }, { .02f, .02f }, { .003f, .003f }, { .03f, .03f }, { .5f, .5f }, { -1.5f, 15.f }, { 2.f, 2.f } },
     { 2, 1.6, .8, 0, { .375f, .375f }, { 2, 2 }, { .12f, .12f }, { 2, 2 }, { .3f, .3f }, { .4f, .4f }, { 1, 1 }, { .078f, .078f }, { .0242f, .0242f }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { -2.4f, -2.4f } }, // (a duct aims it for the player: it speaks at once)
 };
+// The flute breathes as the ney does: most of its breath goes into the pipe and sounds with the note, a gust of it comes ahead of
+// the tone, a soft note has the larger share, and a low one takes its time. (It was a hiss straight to the ear that grew as the
+// square of the breath: as much at a note's start as in its middle, and little of it heard as a player's.) By the recorded
+// flute's measure, docs/WIND.md 20; the names are Kin's
+struct Blown { double gust; fitted::Line rise, air, bore, hush; };
+constexpr Blown FLUTE_BREATH { 6, { 1.7f, .9f }, { .0012f, .004f }, { .04f, .08f }, { .4f, .4f } };
 constexpr radiation::Table KIN_RAD[4] = {
     { 4, 2.2f, { { 1, 420.f, .3f, .7f }, { 2, 5500.f, -1.8f, .7f }, { 0, 677.f, 7.8f, .9f }, { 0, 1623.f, 1.f, 1.1f } } },
     { 4, 3.7f, { { 1, 420.f, -4.2f, .7f }, { 2, 5500.f, -.5f, .7f }, { 0, 1077.f, 2.3f, .9f }, { 0, 2129.f, -.1f, 1.1f } } },
@@ -138,9 +144,11 @@ void control(Mem m, const Ctl& c, bool first) {
     S.nzT = clip(o.breath / 100, 0, 1) / 0.3f;                         // (NOISE 30: as fitted)
     S.nj = float(fNJ); S.nd = float(fND);
     // (blown harder, the tone gains on its breath: in the recorded flutes the loud notes are never the noisier)
-    const double hush = kin ? s88m::pow(double(share), -fitted::at(kin->hush, fx)) : 1;
-    S.bore = float(FITP("bore", kin ? fitted::at(kin->bore, fx) : 0) * hush); if (S.bore > 0) S.nd *= float(hush);
-    S.gust = float(FITP("gust", kin ? kin->gust : 0));
+    const Blown* flute = S.model == 0 ? &FLUTE_BREATH : nullptr;
+    const double hush = kin || flute ? s88m::pow(double(share), -fitted::at(kin ? kin->hush : flute->hush, fx)) : 1;
+    if (flute) S.nd = float(fitted::at(flute->air, fx));
+    S.bore = float(FITP("bore", kin ? fitted::at(kin->bore, fx) : flute ? fitted::at(flute->bore, fx) : 0) * hush); if (S.bore > 0) S.nd *= float(hush);
+    S.gust = float(FITP("gust", kin ? kin->gust : flute ? flute->gust : 0));
     S.flT = c.flutter > 0 ? c.flutter : c.growl > 0 ? c.growl : clip(o.snap / 100, 0, 1);
     S.vibT = clip(c.posZ, 0, 1);
     S.vHz = H.vib; S.bend = H.bend;
@@ -166,7 +174,7 @@ void control(Mem m, const Ctl& c, bool first) {
         S.pipe.d = S.dT; S.j = S.jT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
         S.tongue = TG; S.seed = c.gesture();
         // (a flute's lips find the note as the breath builds; a duct is always aimed, and speaks in half the time)
-        S.ease = float((kin ? kin->rise : 1) * FITP("ease", row == 2 || row == 3 || row == 5 ? .4 : 1)) * (2.2f + 6.f * (1 - vel) * (1 - vel));
+        S.ease = float((kin ? kin->rise : flute ? fitted::at(flute->rise, fx) : 1) * FITP("ease", row == 2 || row == 3 || row == 5 ? .4 : 1)) * (2.2f + 6.f * (1 - vel) * (1 - vel));
         S.tau = S.tauT = TG > 0.05f ? 1.f : 0.f;
         S.tHold = 0.004 + 0.008 * TG;
         S.tauK = rate(0.002 + 0.010 * (1 - TG));
