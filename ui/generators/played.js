@@ -294,7 +294,7 @@ function weight(c, s, where) {
 // (four bars grow into the next four, and those rise and come home)
 /** the bars with their loudness given by the beat, the phrase and the line. c.line: one note at a time, a tune or beside it */
 function shaped(bars, c, how, where) {
-  const by = (WIDE[how] || 0) * (FRETTED.test(c.sound) || HARPS.test(c.sound) || /sung$/.test(c.sound || '') ? 0.6 : 1); if (!by) return bars;   // (a plucked string falls away fast: a soft note among loud ones is soon lost. A singer takes breath and joins vowels on his own, so his lengths are left alone)
+  const by = (WIDE[how] || 0) * (FRETTED.test(c.sound) || HARPS.test(c.sound) ? 0.6 : /sung$/.test(c.sound || '') ? 0 : 1); if (!by) return bars;   // (a plucked string falls away fast: a soft note among loud ones is soon lost. A singer's voice changes with the velocity and hardly his level, and he takes breath and joins vowels on his own: he is left as he is written)
   for (const s of c.secs) {
     const four = Math.min(4, s.bars), low = v => v < 58 ? 58 - (58 - v) * 0.45 : v > 106 ? 106 + (v - 106) * 0.5 : v, was = mean(bars.slice(s.start, s.start + s.bars).flatMap(l => (l || []).map(x => x.v)));
     const wrote = new Map(bars.slice(s.start, s.start + s.bars).flatMap(l => (l || []).map(x => [x, x.v])));

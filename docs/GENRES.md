@@ -165,6 +165,8 @@ Left out, the genre's `style` says (`KINDS` in `ui/generators/played.js`). The f
 
 A tune does it by the phrase. The second time, it ends on another note of the chord. The fourth, its last bar goes somewhere else. A chorus is a hook, so only its fourth time differs, and a sung line keeps a note for each syllable.
 
+`dynamics` does not reach a singer: his level hardly follows the velocity of a note, and his vowels do.
+
 **What stays exact, and why:**
 
 | What | Why |
