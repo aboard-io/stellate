@@ -53,7 +53,7 @@ function instrument(t) {
 /** a place for another effect. slot: that of the effect it goes before, or null for the last */
 function plus(at, slot, full) {
   const k = slot == null ? 'addfx' : 'addfx.' + slot;
-  return { fixed: true, px: 38, w: [1, 1, 1], el: h('div', { class: 'dvplus' }, full ? null : h('button', { type: 'button', class: 'pl-b', 'data-k': k, 'aria-haspopup': 'menu', 'aria-label': msg('districts-add-effect'), title: msg('districts-add-effect'),
+  return { fixed: true, px: full ? 6 : 30, w: [1, 1, 1], el: h('div', { class: 'dvplus' }, full ? null : h('button', { type: 'button', class: 'pl-b', 'data-k': k, 'aria-haspopup': 'menu', 'aria-label': msg('districts-add-effect'), title: msg('districts-add-effect'),
     onclick: e => g.effectMenu(e.currentTarget, at, slot == null ? undefined : (name, group) => {
       const merge = 'fx+' + performance.now(), list = () => (at.t != null ? S().tracks[at.t] : S().groups[at.g]).inserts, to = A.insertFree(list());
       if (g.addEffect(at, name, group, merge) && to !== slot) act('insert.move', { ...at, slot: to, to: slot }, merge);

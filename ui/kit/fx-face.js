@@ -642,20 +642,20 @@ function follow() { if (!now) return; const x = now.host.get(); if (!x || x.type
 // ================================================================== the strip
 function strip(host) {
   const { h, icon } = P(), ctx = context(host), { sheet } = ctx, q = sheet.params[sheet.main], name = nameOf({ label: sheet.name }, host.nice), go = () => open(host, { over: host.over });
-  const lamp = onLamp(ctx, true), out = h('output'), listening = h('span', { class: 'ff-listening' }), pic = picture(ctx, true, (word, _, other, alerts = []) => {
+  const lamp = onLamp(ctx, true), listening = h('span', { class: 'ff-listening' }), pic = picture(ctx, true, (word, _, other, alerts = []) => {
     // (that it is heard is what its two bars say)
     const name = overBudget(host) ? msg('fxface-bypassed') : word === 'test' ? msg('fxface-test') : '';
     listening.hidden = !name && !alerts.length;
     listening.title = alerts.join(' · ');
     if (listening.textContent !== name) listening.textContent = name;
   });
-  const main = P().slider({ id: host.id + '.p.' + q.k, label: nameOf(q, host.nice), value: ctx.x().p[q.k] ?? q.def, min: q.min, max: q.max, def: q.def, color: host.color, format: v => valueOf(q, v, host.nice), set: (v, m) => ctx.put(q.k, v, m), done: host.paint });
+  const main = K().control({ id: host.id + '.p.' + q.k, k: q.id, label: nameOf(q, host.nice), about: q.tip || undefined, value: ctx.x().p[q.k] ?? q.def, min: q.min, max: q.max, def: q.def, hue: jobOf(q), shape: 'slider', format: v => valueOf(q, v, host.nice), parse: text => typed(q, text), set: (v, m) => ctx.put(q.k, v, m), done: host.paint });
   const el = h('div', { class: 'fst fam-' + (sheet.family || 'none'), style: { '--track': host.color } },
     h('div', { class: 'fst-top' }, h('button', { type: 'button', class: 'fst-name', 'data-k': host.id + '.open', 'aria-label': msg('fxface-open', { name }), onclick: go }, sign(ctx, 18), h('b', null, name)), listening, lamp, host.more
       ? h('button', { type: 'button', class: 'pl-b pl-q fst-x', 'aria-haspopup': 'menu', 'data-k': host.id + '.menu', 'aria-label': msg('daw-menu-for', { name }), onclick: e => host.more(e.currentTarget) }, icon('more', 16))
       : h('button', { type: 'button', class: 'pl-b pl-q fst-x', 'data-k': host.id + '.remove', 'aria-label': msg('fxface-remove', { name }), onclick: () => host.remove() }, icon('close', 14))),
-    h('button', { type: 'button', class: 'fst-pic', tabindex: -1, 'aria-hidden': 'true', onclick: go }, pic), h('div', { class: 'fst-main' }, h('span', null, nameOf(q, host.nice)), main, out));
-  ctx.refresh = () => { const x = ctx.x(); if (!x) return; const v = x.p[q.k] ?? q.def; main.sees(v); out.textContent = valueOf(q, v, host.nice); lamp.show(); el.toggleAttribute('data-off', x.on === 0); pic?.show?.(); };
+    h('button', { type: 'button', class: 'fst-pic', tabindex: -1, 'aria-hidden': 'true', onclick: go }, pic), h('div', { class: 'fst-main' }, main));
+  ctx.refresh = () => { const x = ctx.x(); if (!x) return; const v = x.p[q.k] ?? q.def; main.sees(v); lamp.show(); el.toggleAttribute('data-off', x.on === 0); pic?.show?.(); };
   el.show = ctx.refresh; ctx.refresh(); return el;
 }
 

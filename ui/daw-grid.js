@@ -18,6 +18,19 @@ function place(list, n, R, deep) {
     if (!got) return null; for (let x = 0; x < w; ++x) for (let y = 0; y < d; ++y) full.add(key(got[0] + x, got[1] + y)); out.push([...got, w, d]); rows = Math.max(rows, got[1] + d); }
   return Object.assign(out, { rows });
 }
+/** on a phone two lines stand side by side, a shape has a row to itself, and so has a line that is left over before one. How many rows */
+const across = lines => {
+  let rows = 0, left = null;
+  for (const q of lines) {
+    const whole = !!q.rise;
+    if (whole && left) left.classList.add('whole');
+    q.classList.toggle('whole', whole);
+    if (whole || !left) rows++;
+    left = whole || left ? null : q;
+  }
+  if (left) left.classList.add('whole');
+  return rows;
+};
 /** EVERYTHING IS A LINE (docs/GRID.md): a number, a switch, a choice, a word to type and a button are one height, and pile up in columns
  *  two cells wide, down and then across, in the order they came. What stands: three to six of one kind, to be compared side by side; a
  *  pair, or a crowd on a phone, lies down with the rest. tall: how many lines a column holds. first: what stands goes before the lines */
@@ -35,9 +48,9 @@ const pile = (list, tall, phone) => {
   const lines = list.filter(e => isLine(e) && !ups.includes(e) && !many.includes(e) && !wide.includes(e));
   if (lines.length) {
     const beside = phone ? 2 : Math.ceil(lines.length / tall), shaped = lines.filter(q => q.rise);
-    // (a shape grows into the lines that would be empty, up to four)
-    let free = phone ? (shaped.length + lines.length) % 2 + 2 * shaped.length : tall * beside - lines.length; for (const q of shaped) { const n = 1 + Math.min(phone ? 2 : 3, Math.floor(free / shaped.length)); q.rise(n); }
-    const all = lines.reduce((n, q) => n + (q.rise ? +q.style.getPropertyValue('--rise') : 1), 0), rows = phone || beside > 1 ? Math.ceil(all / beside) : all, e = h('div', { class: 'rg-pile' + (phone ? ' slim' : ''), style: { '--rows': rows } }, lines);
+    // (a shape grows into the lines that would be empty, up to four. On a phone it is one line, as long as the card)
+    const free = tall * beside - lines.length; for (const q of shaped) q.rise(phone ? 1 : 1 + Math.min(3, Math.floor(free / shaped.length)));
+    const all = lines.reduce((n, q) => n + (q.rise ? +q.style.getPropertyValue('--rise') : 1), 0), rows = phone ? across(lines) : beside > 1 ? Math.ceil(all / beside) : all, e = h('div', { class: 'rg-pile' + (phone ? ' slim' : ''), style: { '--rows': rows } }, lines);
     // (on a phone a name has the room that its choice leaves)
     if (phone) for (const q of lines) { const pick = q.querySelector?.(':scope > .pl-pick'); if (pick) q.style.setProperty('--word', String(pick.selectedOptions[0]?.text.length || 3)); }
     e.across = phone ? 4 : 2 * beside; e.down = phone ? 99 : 99; e.rows = rows; out.push(e);

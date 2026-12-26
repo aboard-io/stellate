@@ -113,8 +113,6 @@
 .ff-listening { padding: 2px 8px; border-radius: 7px; background: var(--f); color: #fff; font-size: 12px; font-weight: 700 }
 .pl .ff-lamp { margin-inline-end: 2px }
 .pl .fst-pic { cursor: pointer; position: relative; flex: 1 1 60px; min-height: 40px; width: 100%; padding: 0; border-radius: 8px }
-.fst-main { display: grid; grid-template-columns: auto minmax(50px, 1fr) auto; align-items: center; gap: 10px; font-size: 13px; font-weight: 600 }
-.fst-main .rg { min-width: 0 } .fst-main output { min-width: 40px; text-align: end }
 
 /* ---- a phone, or a page enlarged: laid out again, never shrunk */
 @media (max-width: 720px) {

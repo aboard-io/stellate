@@ -88,6 +88,11 @@ const OF_MASTER = { gain: 'mix.consoleDrive', bus: 'mix.busThr', glue: 'mix.glue
 /** what an address of the page asks for: { tab, t, k, pad, clip, card, more, control }, { song, k } or null */
 function address(id) {
   const own = meaning(id);
+  if (own?.tab === 'effects' && own.t != null) {
+    // (the effects stand after the sound: at the first of them, or where one would be)
+    const slot = (song().tracks[own.t]?.inserts || []).findIndex(x => x && x.type !== 'OFF');
+    return { ...own, card: slot < 0 ? 'eq' + own.t : `fx${own.t}.${slot}` };
+  }
   if (own && !own.card) return own;
   if (id === 'song') return { song: true, alone: true };
   if (ROWS[id]) return { song: true, alone: true, row: id };
