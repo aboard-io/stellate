@@ -1221,11 +1221,11 @@ M.OP_TYPE_DEFAULTS = { PD: { pos: 64 }, PLUCK: { pos: 90 }, DRUM: { pos: 64 },
     [99, 99, 99, 50, 50, 50], Array(23).fill(0)) }; }
 M.opTypeDefaults = type => JSON.parse(JSON.stringify(M.OP_TYPE_DEFAULTS[type] || {}));
 // the singing voice's (section 21), as src/stellate88/Model.h has them (an older song's singer reads these). ENGINE: a new
-// singer sings SUNG (2026-12-16). A song's or a preset's singer without one was saved when CUBE was the default, and
+// singer is THE SINGER (2026-12-26). A song's or a preset's singer without one was saved when CUBE was the default, and
 // sings CUBE: the song's load (schema.js S.migrate) and the engine's (Model.cpp opFrom) say so before these fill in
 // a new singer's BREATH (docs/VOICE.md 6.1): SUNG's middle, breathy (a song without it sings it at 0, as it did)
 M.SING_BREATH = 50;
-M.SING_DEFAULTS = { engine: 5, glottis: 0, len: 0, rd: 0.8, effort: 50, singRing: 15, open: 0, tongue: 0, nasal: 0, growl: 0, fry: 0, vibRate: 5.5, vibDelay: 250,
+M.SING_DEFAULTS = { engine: 6, glottis: 0, len: 0, rd: 0.8, effort: 50, singRing: 15, open: 0, tongue: 0, nasal: 0, growl: 0, fry: 0, vibRate: 5.5, vibDelay: 250,
   vibReg: 60, style: 0, scoop: 15, overshoot: 40, diction: 50, legato: 50, just: 0, scatter: 40, spread: 20, blend: 50, stage: 40, inhale: 0, whistle: 0, wharm: 8, shape: 50, vsq: 0 };
 // THE SINGER's (engine 6, docs/SINGER.md "In the engine") as she was recorded: what moves her is set from here. CONS is how
 // far her consonants lead the beat, RING the air over 7.5 kHz: 100 is as much as there is in her voice under it, and without it she is not breathy. PHRASING is how
@@ -1766,7 +1766,7 @@ function demo() {
       osc({ wave: 0, ratio: 9, level: 45, env: env(0, 700, 30, 300) }), osc({ wave: 2, ratio: 3, level: 63, unison: 2, detune: 8, bend: 30, env: env(5, 900, 75, 300) }),
       osc({ wave: 3, ratio: 5, pw: 30, level: 40, env: env(5, 900, 70, 300) })],
       filter: 2, cut: 88, res: 35, drive: 30, lfo: [lfo({ shape: 0, rate: 62, delay: 400 }), lfo()], mod: [route({ src: 2, dst: 1, amt: 8 }), route({ src: 1, dst: 2, amt: 30 })], menv: env(0, 500, 20, 300) }), level: 70, pan: 15, sends: [20, 35, 0] }),
-    M.newTrack(6, { name: 'SINGER', mode: 0, patch: M.patch({ name: 'CHOIR BOT', ops: [M.op({ type: 'VOICE', choir: 3, detune: 14, env: env(20, 500, 90, 250) })], filter: 0, width: 70 }),
+    M.newTrack(6, { name: 'SINGER', mode: 0, patch: M.patch({ name: 'Alto, sung', ops: [M.op({ type: 'VOICE', ...M.singerRest(), phraseAs: 3, env: env(1, 0, 100, 50) })], filter: 0, width: 70, speech: { rate: 100, size: 100, vib: 0, glide: 0 } }),
       lyric: 'listen to the rhythm of the river in the night', level: 82, sends: [45, 0, 25] }),
     M.newTrack(7, { name: 'TEXTURE', mode: 0, patch: M.patch({ name: 'KALIMBA ECHO', ops: [smp('KALIMBA', { keytrack: 1, rrMode: 0, env: env(0, 3000, 100, 600) }), M.op({ type: 'TABLE', table: 'SAW', pos: 10, level: 30, env: env(0, 800, 0, 400) })], filter: 0, panMode: 1, width: 60 }),
       level: 70, sends: [20, 50, 0] }),
