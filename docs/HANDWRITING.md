@@ -71,6 +71,15 @@ one did not. The editor now has **Lines**, the same button as the sheet. A note 
 strength over 0, because a note has one key; a line between two keys gives the key a bend. **View** can show only the rows with lines.
 Hold Command (or Ctrl) while moving and neither the lock nor the grid holds the note.
 
+**Looked at and listened to.** Pictures at both sizes were reviewed by somebody who had not made them. From that came the thin line of the whole song
+at the top, chord tones by their own letters (D sharp over B), drum names in the margin of a phone, fainter pitched chalk behind the drums, and
+buttons that are off until something is chosen. Eight bars of violin, pad, bass and drums were drawn by a script and rendered beside the same notes on
+a plain grid, and heard three times without being told which was which. The first time the drawn one was "out of time": hits just before a beat were
+written on the step before, and the engine moves a note no more than half a step, so they came 64 ms early. They are now written on the nearest step.
+The second time a line tugged the wrong way before it left a note, and the roll was "a motor": the tremble of the hand is now told from the start of a
+move, and a scribble plays no more than 25 strokes in a second. The third time the drawn one came first of the three, "alive", the straightened one
+second, and the plain grid last, "stiff".
+
 **Weak.** A swell is not heard while the hand is drawing it, only when it plays: the engine takes a live note's loudness once. While the song
 plays, a line under the hand is heard in steps. The sound of a chalk is changed on its track, not here. The sheet ends where the song does.
 A real pen and a real phone have not been tried.
