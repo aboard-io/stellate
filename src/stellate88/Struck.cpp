@@ -21,6 +21,7 @@ struct Hit {
     float out[CHUNK], in[CHUNK]; // (in: what pushed the head while the last chunk sounded)
     float gl, glF, glS, mulF, mulS, tuned, lossed, swing, swingK, top, wire, follow;
     float grain, grainMul, grainRate, grainAmp;
+    float push[NMODE], hand, handStep; // the blow still being given: each mode's whole, how much of it is given (0..1), and a sample's share
     double sr;
     Play p;
     const Skin* skin;
@@ -63,6 +64,8 @@ double lossOf(const Skin& s, const Play& p) {
 double tunedOf(const Play& p) { return p.tune * (1 + .12 * p.press); }
 double interp(const double (&a)[3], double u) { return u < 1 ? a[0] + (a[1] - a[0]) * u : a[1] + (a[2] - a[1]) * (u - 1); }
 
+// how much of a blow is given at x of its time: a push that begins and ends at nothing (a raised cosine, summed)
+double given(double x) { return x >= 1 ? 1 : x <= 0 ? 0 : x - s88m::sin(2 * PI * x) / (2 * PI); }
 void blow(Hit& h, const Skin& s, const Play& p, double force, int from = 0, int count = NMODE) {
     double w[NSTROKE]; stroke(s, p.place, w);
     const double v = std::clamp(double(p.vel), .02, 1.) * 127, u = v < 80 ? (v - 33) / 47 : 1 + (v - 80) / 32;
@@ -70,11 +73,17 @@ void blow(Hit& h, const Skin& s, const Play& p, double force, int from = 0, int 
     const double lfc[3] = { s88m::log(s.fc[0]), s88m::log(s.fc[1]), s88m::log(s.fc[2]) };
     const double fc = s88m::exp(interp(lfc, u)) * s88m::pow(4., (p.hard - .5) * 2), fm = s.fc[1];
     double e = 0;
+    const double ms = s.contact * s88m::pow(4., .5 - p.hard); // (a harder hand is off sooner)
+    if (ms > 0) { // (what the last blow had still to give is given with this one)
+        const float left = h.handStep > 0 ? float(1 - given(h.hand)) : 0.f;
+        for (float& g : h.push) g *= left;
+        h.hand = 0; h.handStep = float(1000 / (ms * p.sr));
+    }
     for (int j = from; j < std::min(s.nMode, from + count); ++j) {
         double g = 0; for (int i = 0; i < s.nStroke; ++i) g += w[i] * s.g[i][j];
         const double f = s.hz[j]; // (the blow's spectrum against the mf one's the sizes were measured at)
         g *= amp * std::sqrt((1 + (f / fm) * (f / fm)) / (1 + (f / fc) * (f / fc))) * (1 + .05 * dice(h));
-        h.zi[j] += float(-g); // (let go from rest: a sine, from nothing)
+        if (ms > 0) h.push[j] += float(-g); else h.zi[j] += float(-g); // (let go from rest: a sine, from nothing)
         e += g * g;
     }
     h.top = std::max(h.top, float(std::sqrt(e)));
@@ -118,15 +127,23 @@ void render(Hit& h) {
             h.pr[j] = pr * c - pi * n; h.pi[j] = pr * n + pi * c;
         }
     }
+    float hand[CHUNK]; const bool pushed = h.handStep > 0; // (the hand on the skin: what it gives in each sample)
+    if (pushed) {
+        double was = given(h.hand);
+        for (float& g : hand) { h.hand += h.handStep; const double now = given(h.hand); g = float(now - was); was = now; }
+        if (h.hand >= 1) h.handStep = 0;
+    }
     float acc[CHUNK][8] = {};
     for (int j = 0; j < h.nM; j += 8) {
         float zr[8], zi[8], pr[8], pi[8];
         for (int l = 0; l < 8; ++l) { zr[l] = h.zr[j + l]; zi[l] = h.zi[j + l]; pr[l] = h.pr[j + l]; pi[l] = h.pi[j + l]; }
-        for (int t = 0; t < CHUNK; ++t)
+        for (int t = 0; t < CHUNK; ++t) {
+            if (pushed) for (int l = 0; l < 8; ++l) zi[l] += h.push[j + l] * hand[t];
             for (int l = 0; l < 8; ++l) {
                 const float r = zr[l] * pr[l] - zi[l] * pi[l], i = zr[l] * pi[l] + zi[l] * pr[l];
                 acc[t][l] += zr[l]; zr[l] = r; zi[l] = i;
             }
+        }
         if (j == 0) for (int t = 0; t < CHUNK; ++t) if (h.in[t] != 0) { // the lowest modes pushed: another operator, or the body it stands on
             for (int l = 0; l < 8; ++l) {
                 if (pr[l] == 0 && pi[l] == 0) continue;
@@ -139,7 +156,7 @@ void render(Hit& h) {
         for (int l = 0; l < 8; ++l) { h.zr[j + l] = kind::snap0(zr[l]); h.zi[j + l] = kind::snap0(zi[l]); }
     }
     float loud = 0;
-    float band[NBAND]; int live[NBAND], n = 0;
+    int live[NBAND], n = 0;
     for (int b = 0; b < NBAND; ++b) if (h.amp[b] > 0) {
         const float e = h.amp[b] * (h.ef[b] + h.es[b]);
         if (e < 2e-6f) { h.amp[b] = 0; continue; }
@@ -176,7 +193,11 @@ void render(Hit& h) {
         y += h.nM ? head : 50 * h.in[t]; // (a shaker has no modes to push: the gourd moves as it is moved, faintly)
         h.out[t] = std::isfinite(y) ? kind::clip(y, -4, 4) : 0.f;
     }
-    (void)band;
+    for (int i = 0; i < n; ++i) { // (what dies away dies to nothing: a denormal is slow in a browser)
+        const int b = live[i];
+        h.up[b] = kind::snap0(h.up[b]); h.ef[b] = kind::snap0(h.ef[b]); h.es[b] = kind::snap0(h.es[b]); h.s1[b] = kind::snap0(h.s1[b]); h.s2[b] = kind::snap0(h.s2[b]);
+    }
+    h.grainAmp = kind::snap0(h.grainAmp); h.swing = kind::snap0(h.swing); h.follow = kind::snap0(h.follow); h.grain = kind::snap0(h.grain);
     if (h.grain > 0) h.grain *= .9995f;
     std::memset(h.in, 0, sizeof h.in);
     if (loud < 3e-6f || loud < h.top * 1e-5f) { h.quiet += CHUNK; if (h.quiet > 512 && !(p.roll > 0 && p.held)) h.over = true; } else h.quiet = 0;
@@ -192,8 +213,8 @@ void start(float* mem, const Skin& s, const Play& p, float force) {
     h.tuned = float(tunedOf(p)); h.lossed = float(lossOf(s, p));
     for (int b = 0; b < NBAND; ++b) {
         const double f = 125 * s88m::pow(2., .5 * b), w = 2 * PI * std::min(f, .42 * p.sr) / p.sr, al = s88m::sin(w) / (2 * 2.87), a0 = 1 + al;
-        // (white noise of unit variance through it, scaled so the band holds the power of a sine of its level)
-        const double frac = (PI / 2) * (f / 2.87) / (p.sr / 2), k = f < .46 * p.sr ? 1 / std::sqrt(2 * frac) : 0;
+        // (white noise of unit variance through it leaves al / (1 + al) of its power, whatever the rate: scaled so the band holds the power of a sine of its level)
+        const double k = f < .46 * p.sr ? std::sqrt((1 + al) / (2 * al)) : 0;
         h.b0[b] = float(al / a0 * k); h.a1[b] = float(2 * s88m::cos(w) / a0); h.a2[b] = float(-(1 - al) / a0);
         h.upMul[b] = float(s88m::exp(-1000 / (std::max(s.rise[b], .05) * p.sr)));
     }
@@ -236,7 +257,7 @@ void read(int which, const char* path) {
     const struct { const char* name; double* at; int n; } D[] = {
         { "key", &p.key, 1 }, { "hz", p.hz, NMODE }, { "loss", p.loss, NMODE }, { "g", &p.g[0][0], NMODE * NSTROKE }, { "dead", p.dead, NSTROKE }, { "band", &p.band[0][0], NBAND * NSTROKE },
         { "rise", p.rise, NBAND }, { "fast", p.fast, NBAND }, { "slow", p.slow, NBAND }, { "slowDb", p.slowDb, NBAND }, { "fc", p.fc, 3 }, { "lev", p.lev, 3 },
-        { "tilt", &p.tilt, 1 }, { "glide", &p.glide, 1 }, { "wire", &p.wire, 1 }, { "grains", &p.grains, 1 }, { "gain", &p.gain, 1 } };
+        { "tilt", &p.tilt, 1 }, { "glide", &p.glide, 1 }, { "wire", &p.wire, 1 }, { "grains", &p.grains, 1 }, { "gain", &p.gain, 1 }, { "contact", &p.contact, 1 } };
     while (std::fscanf(f, "%63s %d", name, &n) == 2) {
         std::vector<double> v(size_t(n), 0.0);
         for (double& x : v) if (std::fscanf(f, "%lf", &x) != 1) std::exit(1);

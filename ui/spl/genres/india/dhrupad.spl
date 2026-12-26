@@ -8,7 +8,7 @@ let genre = {
   key: ["C", "A#", "B"], scale: "bhairav", tune_scale: "bhairav",
   form: {
     energy: "rise",
-    sections: [{role: "verse", name: "Alap", bars: 6, with: ["bass", "lead"], tempo: [78, 84]}, {role: "bridge", name: "Jor", bars: 4, with: ["bass", "lead"], tempo: 104}, {role: "chorus", name: "Jhala, nomtom", bars: 4, with: ["bass", "lead"], tempo: [126, 138]}, {role: "verse", name: "Sthayi", bars: 4, tempo: 110, with: ["bass", "lead", "drums"]}, {role: "bridge", name: "Antara", bars: 4, tempo: 112, with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: 114, with: ["bass", "lead", "drums"]}, {role: "chorus", name: "Layakari", bars: 4, tempo: [118, 132], with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: [130, 96], with: ["bass", "lead", "drums"]}],
+    sections: [{role: "verse", name: "Alap", bars: 4, with: ["bass", "lead"], tempo: [82, 90]}, {role: "bridge", name: "Jor, jhala", bars: 4, with: ["bass", "lead"], tempo: [108, 138]}, {role: "verse", name: "Sthayi", bars: 4, tempo: 110, with: ["bass", "lead", "drums"]}, {role: "bridge", name: "Antara", bars: 4, tempo: 112, with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: 114, with: ["bass", "lead", "drums"]}, {role: "chorus", name: "Layakari", bars: 4, tempo: [118, 132], with: ["bass", "lead", "drums"]}, {role: "verse", name: "Sthayi", bars: 4, tempo: [130, 96], with: ["bass", "lead", "drums"]}],
   },
   dials: {
     graces: none, runs: none, slides: 50, tremolo: none, varies: 15, room: 20, pauses: none,
@@ -27,12 +27,13 @@ let genre = {
     then: none,
     kit: "Pakhawaj kit, model", level: 15, pan: 10, reverb: 20,
   },
-  bass: {level: 5},
+  # the tanpura is half of what is heard: under everything, never out of it
+  bass: {level: 10, reverb: 24},
   chords: {
     player: "TANPURA 2", plays: "chords", octave: 0, level: 0, pan: 0, reverb: 0,
   },
   lead: {
-    sound: "Cantor, sung", player: "SINGER", sings: "DHRUPAD", level: 4, pan: 2, reverb: 40,
+    sound: "Cantor, sung", player: "SINGER", sings: "DHRUPAD", level: 2, pan: 2, reverb: 40,
   },
   bassline: {notes: [4, 4], rhythms: [[0, 10, 14, 20]]},
   melody: {
