@@ -182,6 +182,7 @@ const FIELDS = ['title', 'order', 'about', 'finish', 'song', 'start', 'steps'], 
 function problems(t) {
   const bad = [], text = v => typeof v === 'string' && !!v.trim(), odd = (o, ok, w) => { for (const k of Object.keys(o)) if (!ok.includes(k)) bad.push(w + ' has no field called ' + k); }; if (!t || typeof t !== 'object' || Array.isArray(t)) return ['Write let tutorial = {title, about, finish, steps}'];
   odd(t, FIELDS, 'A tutorial'); for (const k of ['title', 'about', 'finish']) if (!text(t[k])) bad.push('Give the tutorial its ' + k); if (t.song != null && t.song !== 'yours') bad.push('song is "yours", or left out for a new song'); if (!Array.isArray(t.steps) || !t.steps.length) return [...bad, 'Give the tutorial its steps'];
+  if (t.start) { odd(t.start, ['bpm', 'key', 'scale', 'len', 'bars', 'chords', 'sounds'], 'start'); for (const x of t.start.sounds || []) if (!Array.isArray(x) || !(x[0] >= 1) || !text(x[1]) || x[2] != null && !(x[2] >= 0 && x[2] <= 100)) bad.push('A sound of start is [track, name] or [track, name, level from 0 to 100]'); }
   t.steps.forEach((s, i) => { const at = 'Step ' + (i + 1); if (!s || typeof s !== 'object') { bad.push(at + ' is not {goal, ask, check}'); return; } odd(s, STEP, at); for (const k of ['goal', 'ask', 'recap']) if (!text(s[k])) bad.push(at + ' needs its ' + k); if (!/^(top|mix|video|part \d+|sound \d+|notes \d+ \d+)$/.test(s.at || '')) bad.push(at + ' needs where it happens: top, mix, video, part 1, sound 2 or notes 1 3');
     for (const f of [].concat(s.focus || [])) if (!place(f)) bad.push(at + ' points at ' + f + ', which is none of: ' + Object.keys(PLACES).join(', ')); for (const d of [].concat(s.do || [])) { if (!text(d.say) || !text(d.run) && !Array.isArray(d.notes)) bad.push(at + ' has a button without its say, or its run or notes'); for (const n of d.notes || []) if (!written(n, d.drum)) bad.push(at + ' has a note that is not [step, note, length]: ' + JSON.stringify(n)); } const checks = [].concat(s.check || []).filter(c => c && typeof c === 'object'); if (!checks.length) bad.push(at + ' needs a check'); for (const c of checks) { odd(c, [...WITH, ...Object.keys(PATTERN), ...Object.keys(SONG)], 'The check of step ' + (i + 1)); if (!Object.keys(c).some(k => PATTERN[k] || SONG[k])) bad.push(at + ' checks nothing'); } });
   return bad;
@@ -200,9 +201,10 @@ function at(i, learned) { const p = T.p, tr = song().tracks[(([].concat(T.t.step
 /** the new song a tutorial works in. What is written is what is heard: no sound of it follows the chords, which would move the notes */
 function prepared(s, o) {
   const lib = root.S88L;
-  for (const [t, name] of o.sounds || []) {
+  for (const [t, name, level] of o.sounds || []) {
     const tr = s.tracks[t - 1];
     if (tr.mode === 3) tr.kit = structuredClone(lib.presetNamed('kits', name).kit); else tr.patch = lib.patchFrom(lib.presetNamed('patches', name));
+    if (level != null) tr.level = level;
   }
   for (const tr of s.tracks) { if (tr.mode !== 3) tr.follow = 'OFF'; if (o.len) for (const p of tr.patterns) p.len = o.len; }
   if (o.bpm) s.bpm = o.bpm;

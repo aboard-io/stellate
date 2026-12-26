@@ -49,7 +49,7 @@ let room = {
     because("Records are made in groups of eight beats. A change that takes one or two of those groups sounds meant.",
       djstep("Cross over", ["xf"],
       [spin(0), tempomatched(1), offbeat(1, 0), spin(1), crossfader(0), lowcut(0, 0), lowcut(1, 0)], "cross",
-      "The room hears only A. Slide the crossfader to B slowly, over eight beats or more.",
+      "The room hears only A. Slide the crossfader to B slowly, over about eight beats.",
       [crossed(6)],
       "Slow enough and nobody hears the join. Now B is the record playing, and A is free for the next one.")),
     djstep("The whole mix", ["play1", "pitch1", "nudge1", "low0", "low1", "xf"],

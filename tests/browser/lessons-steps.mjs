@@ -7,7 +7,7 @@ import { room as opened } from './room.mjs';
 const ALL = ['mix', 'acid-line', 'breaks-resample', 'build-instrument', 'cabinet', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'west-200', 'west-coast', 'dj', 'tape', 'drum-and-bass', 'genre-ears', 'melody', 'genres', 'cubes'];
 const names = process.argv.slice(2).length ? process.argv.slice(2) : ALL, { SHOTS, PHONE, NOTES } = process.env;
 // (a few steps count what a hand did, and a showing is no hand: these are done by the commands the hand runs)
-const HANDS = { 'drum-and-bass 2': [['dnb.slice', { k: 0 }], ['dnb.slice', { k: 2 }], ['dnb.slice', { k: 4 }], ['dnb.slice', { k: 6 }]], 'tape 9': [['tape.gap', { value: 0.5 }], ['tape.feedback', { value: 0.9 }]], 'genre-ears 7': [['room.another', {}]] };
+const HANDS = { 'drum-and-bass 2': [['dnb.slice', { k: 0 }], ['dnb.slice', { k: 2 }], ['dnb.slice', { k: 4 }], ['dnb.slice', { k: 6 }]], 'tape 9': [['tape.gap', { value: 0.5 }], ['tape.feedback', { value: 0.9 }]], 'genre-ears 7': [['room.another', {}]], 'cubes 7': Array(5).fill(['rhythm.density', { d: -1 }]) };
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext(PHONE ? devices['iPhone 13'] : { viewport: { width: 1280, height: 860 } });
 let bad = 0;

@@ -39,7 +39,7 @@ let tutorial = {
 | `title`, `about`, `finish` | Its name, what it is for, and what to say at the end |
 | `order` | Its place in the list, a number |
 | `song` | `"yours"` to work in the open song. Without it, the tutorial starts a new empty song, and asks first when the open one has notes |
-| `start` | How that new song is prepared: `bpm`, `key`, `scale`, `len` (steps before the notes go round), `bars` (of the first part), `chords` (`[["i", "MIN", 4]]`: what the lane of chords says) and `sounds` (`[[3, "Cello, model"]]`). Its sounds do not follow the chords, so what is written is what is heard |
+| `start` | How that new song is prepared: `bpm`, `key`, `scale`, `len` (steps before the notes go round), `bars` (of the first part), `chords` (`[["i", "MIN", 4]]`: what the lane of chords says) and `sounds` (`[[3, "Cello, model"]]`, or with a level from 0 to 100: `[[2, "GM synth bass 1", 56]]`). Its sounds do not follow the chords, so what is written is what is heard |
 | `steps` | The steps, in order |
 
 A step has a `goal` (a short heading), a `why` (the reason a musician would give, in terms of what is heard), an `ask` (one or two sentences that name the controls as they are printed), a `check`, and a `recap` (what doing it showed). `at` is where **Show me** goes: `top`, `part 2`, `notes 1 3` (part 1, sound 3), `sound 3`, `mix` or `video`. `focus` lists places to mark, from the outside in: the last one that is on the screen gets the ring.

@@ -38317,13 +38317,6 @@
    "max": 40
   },
   {
-   "id": "8de561a85b",
-   "text": "The room hears only A. Slide the crossfader to B slowly, over eight beats or more.",
-   "at": [
-    "studios/dj:52 djstep(ask)"
-   ]
-  },
-  {
    "id": "8de6083159",
    "text": "Add your twelve bars to your song.",
    "at": [
@@ -46004,6 +45997,13 @@
    "text": "The guitar sounds big because you waited for it.",
    "at": [
     "tutorials/rock:134 map:recap"
+   ]
+  },
+  {
+   "id": "aa1ccc7cc8",
+   "text": "The room hears only A. Slide the crossfader to B slowly, over about eight beats.",
+   "at": [
+    "studios/dj:52 djstep(ask)"
    ]
   },
   {
