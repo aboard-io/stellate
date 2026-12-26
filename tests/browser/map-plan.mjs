@@ -194,20 +194,29 @@ try {
     assert(got.chosen && got.line === 1, 'and one clip a line around it');
   }
 
-  // ---- names of one kind are all there or none, as the Song view writes them
+  // ---- the parts all have their names or none has, as the Song view writes them. A clip has its own as soon as it goes in, whole,
+  // and until then its notes: a clip is never a block of colour with nothing on it
   const n = await map(1440, 900);
+  let before = 0;
   for (const factor of [1, 1.3, 1.6, 2, 2.6]) {
     await n.evaluate(f => { plane().run('eye.home'); plane().run('eye.zoom', { factor: f, x: 250, y: 200 }); }, factor);
     await n.waitForTimeout(700);
     const got = await n.evaluate(() => {
-      const say = id => plane().drawn.find(o => o.op === 'drawing' && o.id === id + ' drawing')?.marks.filter(m => m.op === 'text' && !/^\d+$/.test(m.text)).length;
+      const marks = id => plane().drawn.find(o => o.op === 'drawing' && o.id === id + ' drawing')?.marks || [], words = l => l.filter(m => m.op === 'text' && !/^\d+$/.test(m.text)).map(m => m.text);
       const { sections, tracks } = S88.song, { g } = S88Surface.page;
-      const clips = tracks.map((_, t) => [say(`t${t}.notes`), sections.filter((q, k) => g.patAt(k, t) >= 0).length]).filter(([n], t) => n != null && tracks[t].mode !== 4);
-      return { parts: [say('song'), sections.filter((q, k) => !k || g.secName(k) !== g.secName(k - 1)).length], clips };
+      const names = tracks.map(tr => new Set((tr.patterns || []).flatMap(q => g.nice(q.name).split(/(?<=[\s-])/).map(w => w.trim()))));
+      const clips = tracks.map((tr, t) => ({ t, of: tr.mode !== 4 && sections.some((q, k) => g.patAt(k, t) >= 0), l: marks(`t${t}.notes`) })).filter(q => q.of && q.l.length);
+      return { parts: [words(marks('song')).length, sections.filter((q, k) => !k || g.secName(k) !== g.secName(k - 1)).length],
+        cut: clips.flatMap(({ t, l }) => words(l).filter(w => !w.split(/(?<=[\s-])/).every(q => names[t].has(q.trim())))),
+        named: clips.reduce((sum, { l }) => sum + words(l).length, 0), blank: clips.filter(({ l }) => l.filter(m => m.op === 'rect').length < 12).map(q => q.t) };
     });
-    assert([0, got.parts[1], undefined].includes(got.parts[0]), factor + ': every part has its name or none has: ' + got.parts);
-    assert(got.clips.every(([n]) => n === 0) || got.clips.every(([n, all]) => n === all), factor + ': the clips too: ' + JSON.stringify(got.clips));
+    assert([0, got.parts[1]].includes(got.parts[0]), factor + ': every part has its name or none has: ' + got.parts);
+    assert.deepEqual(got.cut, [], factor + ': a name of a clip is not whole');
+    assert.deepEqual(got.blank, [], factor + ': tracks whose clips show nothing');
+    assert(got.named >= before, factor + ': nearer, there are no fewer names');
+    before = got.named;
   }
+  assert(before > 60, 'near by, the clips have their names: ' + before);
   await n.close();
   assert.deepEqual(errors, []);
   console.log('ok   map-plan');

@@ -1,0 +1,60 @@
+# Six brass tubes and a wooden clapper that the wind swings (src/stellate88/table/Chimes.h).
+# @title Wind chimes
+# @about A wooden clapper hangs between six brass tubes. The wind has its sail, and it strikes what it meets.
+thing chimes v1
+  knob BREEZE = 45
+  knob HAND = 50
+  knob TUNED = 50
+  knob DEGREE = 0
+  knob OCTAVE = 50
+  knob HARD = 30
+  knob RING = 55
+  knob LEVEL = 80
+  native chimes
+  stands 27 27 67
+  weighs 3200
+  solid cylinder 0 0 0 13.3 1.7
+  solid box -12.2 0 0 1.8 1.8 66
+  solid box -4.8 0 61 16.4 1.8 5.2
+  solid cylinder 0 0 1.7 12.5 9
+  solid cylinder 0 0 10.7 10 52
+  price 1.5
+  control BREEZE "A window" linear 0 100 "%" "How far the window is open. It comes in gusts. Shut it, and only what blows on the table moves them."
+  control HAND "The sail" linear -100 100 "%" "Draw it aside, and let it back."
+  control TUNED "Tuned to" choice 0 2 "" "Which notes the six are, in the scale of the song."
+  mark TUNED 0 "The scale"
+  mark TUNED 50 "Five notes"
+  mark TUNED 100 "A chord"
+  control DEGREE "Lowest note" choice 1 7 "" "The note of the song's scale that the longest tube has."
+  mark DEGREE 0 "1"
+  mark DEGREE 16.7 "2"
+  mark DEGREE 33.3 "3"
+  mark DEGREE 50 "4"
+  mark DEGREE 66.7 "5"
+  mark DEGREE 83.3 "6"
+  mark DEGREE 100 "7"
+  control OCTAVE "Octave" choice 3 5 "" "How high."
+  mark OCTAVE 0 "3"
+  mark OCTAVE 50 "4"
+  mark OCTAVE 100 "5"
+  control HARD "Clapper" linear 0 100 "%" "From a clapper with leather round it to bare wood."
+  control RING "Rings" linear 0 100 "%" "How long a tube rings."
+  control LEVEL "Loud" linear 0 100 "%" "How loud it is on the table."
+  main BREEZE
+  group "Moved by" BREEZE HAND
+  group "Notes" TUNED DEGREE OCTAVE
+  group "Sound" HARD RING LEVEL
+  out "The tubes"
+  prints
+  handle HAND across
+  handle BREEZE up
+  preset "A window open" BREEZE 45 OCTAVE 50 TUNED 50 HARD 30 RING 55
+  preset "Hardly any wind" BREEZE 24 OCTAVE 50 TUNED 100 HARD 30 RING 75
+  preset "Large ones" BREEZE 50 OCTAVE 0 TUNED 100 HARD 35 RING 70
+  preset "Before a storm" BREEZE 92 OCTAVE 100 TUNED 0 HARD 60 RING 40
+  preset "Window shut" BREEZE 0 OCTAVE 50 TUNED 50
+  when knocked "The clapper swings and strikes one or two of them."
+  when blown "It sways in any wind, and strikes what it meets."
+  when wet "The wood is soft and heavy, and strikes dully until it is dry."
+  when tied "Nothing turns it. Its sound goes along the string."
+  when alone "With the window shut they hang still."

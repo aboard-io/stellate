@@ -42,8 +42,9 @@ drone clock (`stepgears`, `singwheel`, `needleplate`) came first. Then a list of
 | `table/pendulum` | A bob between two things to strike; two of them fall in together through the wood | 9, 8, 7 | built |
 | | Rubbed drum: a cloth on a stick on a skin, and a thumb | 9.5, 8, 5 | built, then taken off |
 | `table/cog` | A gear that only hands the turning on | 6, 4, 6 | built, as hardware |
-| | Singing pipes on a bellows | 8, 7, 7 | next |
-| | Wind chimes | 7.5, 7, 7 | next |
+| `table/pipes` | Singing pipes, on flames and not on a bellows: a gauze in a glass pipe, and a screen on a belt that lets them sing by turns | 8, 7, 7 | built |
+| `table/chimes` | Wind chimes: a sail, a clapper and six tubes, stirred by a window or a fan | 7.5, 7, 7 | built |
+| `table/gong` | A gong lowered into water by a crank or a cam | 9.5 | built |
 | | Ratchet | 8, 5, 5 | no |
 | | Domino rail | 7, 6, 5 | no |
 | | Bell tree | 6, 6, 4 | no |
@@ -55,9 +56,9 @@ cloth out and back in one smooth curve, so each stroke swells and dies the same 
 A next try needs a hand and not a crank (the pull starts with a jerk and changes its mind), a skin with its dozen shapes and the stick's own
 length in it, a grip that is lost and found again within a stroke, and a recording of a real one to fit that to before it is drawn.
 
-Added by the others, with marks from the one who thought of it: a gong lowered into water (9.5), a wheel of quills on a course of
+Added by the others, with marks from the one who thought of it: the gong lowered into water (9.5, built), a wheel of quills on a course of
 strings (9), a Geneva wheel that brings six bars round one at a time (9), and a vibraphone with vanes that a belt turns (9, thought of
-twice). Those four are what to vote on next.
+twice). Those that are left are what to vote on next.
 
 ## The rules of the table
 

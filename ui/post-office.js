@@ -110,7 +110,9 @@ function mount(el) {
     return b;
   };
   function open(t) {
-    if (!A.postOffice(M.song, t)) { if (root.S88Doc.look(msg('post-office-title'), () => run('post.use', { t })) === false) return false; } // (looked at, until something in it is changed)
+    // (looked at, until something in the song is changed)
+    const has = () => !!A.postOffice(M.song, t);
+    if (root.S88Doc.look(msg('post-office-title'), () => run('post.use', { t }), has) === false) return false;
     here = t; return true;
   }
   const track = list('track', msg('post-office-on'), () => M.song.tracks.map((_, t) => ({

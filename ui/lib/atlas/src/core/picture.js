@@ -2,7 +2,7 @@
 // THE MARKS OF WHAT IS SEEN: the steps of walk.js as rectangles, words and pictures in the window's units, back to front,
 // and the held headings, which are hit first. No page in it. MIT
 import * as A from '../../math.js';
-import { cut, howMuch, moreText, padOf, stepBelow, suffix, wrap } from './label.js';
+import { clip, cut, howMuch, moreText, padOf, stepBelow, suffix, wrap } from './label.js';
 import { PARTS } from './look.js';
 import { pageOf } from './page.js';
 
@@ -92,6 +92,7 @@ function box(n, o, list) {
       a: a * (1 - A.underOf(open)), src, id: id + ' picture' });
   }
   const color = look.ink;
+  /** its picture has nothing in it at this size */ let blank = !n.face;
   if (n.face?.bare) {
     const more = n.face.closed ? a * (1 - A.underOf(open)) : a;
     if (more > 0.01) list.push(...n.face({ ...d, unit: U, ink: color, measure: type.wide, a: more, on: look.fill }));
@@ -101,12 +102,15 @@ function box(n, o, list) {
     const p = padOf(d.w, U), roof = d.y + n.head.bar * A.smooth(open);
     const under = label ? firstLine(label, d, n.top, U) + (label.lines.length - .7) * label.size * 1.2 : d.y;
     const y = Math.max(under, roof) + 3 * U;
-    list.push(...n.face({ x: d.x + p, y, w: d.w - 2 * p, h: d.y + d.h - p - y, unit: U, ink: color, measure: type.wide,
+    const drawn = n.face({ x: d.x + p, y, w: d.w - 2 * p, h: d.y + d.h - p - y, unit: U, ink: color, measure: type.wide,
       a: n.face.closed ? a * (1 - A.underOf(open)) : a, on: open > 0.5 ? look.paper : look.fill,
       wrap: (/** @type {string} */ text, /** @type {number} */ w, /** @type {number} */ h) =>
-        wrap(type, text, 11 * U, w, Math.min(2, Math.floor(h / (13.2 * U))), 500) }));
+        wrap(type, text, 11 * U, w, Math.min(2, Math.floor(h / (13.2 * U))), 500) });
+    list.push(...drawn);
+    blank = drawn.length > 0 && drawn.every((/** @type {any} */ q) => q.marks?.length === 0);
   }
-  if (open > 0 || !n.depth || !label || !label.lines.length) return;
+  if (open > 0 || !n.depth || !label) return;
+  if (!label.lines.length) { if (blank && !src && type.whole) alone(n, o, list); return; }
   const on = { d, top: n.top, color, note: look.note, sign: look.sign, a, id };
   list.push(...named(label, on, o));
   if (n.face || src || n.kind === 'record' || label.per || label.sub) return;
@@ -127,6 +131,13 @@ function box(n, o, list) {
   }
 }
 
+/** A closed box with no name and no picture in it has the sign of its kind, in the middle @param {Seen} n @param {Setting} o
+ * @param {Op[]} list */
+function alone({ d, look, a, id, top, sign, kind }, o, list) {
+  const U = o.type.unit, size = Math.min(16 * U, 0.7 * d.w, 0.7 * d.h);
+  if (size < 8 * U || d.y < top) return;
+  list.push(...signAt(sign || kind, d.x + (d.w - 1.1 * size) / 2, d.y + d.h / 2 + 0.36 * size, size, { color: look.ink, sign: look.sign, a, id }, o));
+}
 /** The first line of a name in its box: at the top left, or in the middle of a low one; it keeps to what is in sight of the
  * box @param {Label} l @param {Rect} d @param {number} top @param {number} U */
 function firstLine(l, d, top, U) {
@@ -238,7 +249,7 @@ function saying(said, at, put, { type }) {
       line = words.shift() || '';
       while (words.length && !over(line + ' ' + words[0])) line += ' ' + words.shift();
     }
-    const text = cut(type, line, size, at.w, 400);
+    const text = clip(type, line, size, at.w, 400);
     if (text.length < 3) break;
     out.push(put(text, at.x, at.y + out.length * at.lh, at.w));
     left = text === line ? left.slice(line.length).trim() : '';
@@ -285,7 +296,8 @@ function heads(n, o, list, bars) {
     let lines = [q.name];
     const wide = (/** @type {number} */ z) => type.wide(q.name, 700) * z;
     if (wide(size) > room && q.h > 2.45 * size) lines = wrap(type, q.name, size, room, 2, 700);
-    if (lines.length === 1 && wide(size) > room) lines = [cut(type, q.name, size, room, 700)];
+    // (a row without a name would be worse than one whose name is cut)
+    if (!lines.length || lines.length === 1 && wide(size) > room) lines = [clip(type, q.name, size, room, 700)];
     if (!lines.length || !lines[0]) continue;
     // (a row that is leaving takes its name with it over the edge, at its size)
     const need = lines.length * 1.2 * size, middle = high >= need ? y0 + high / 2 : q.y < y0 ? y1 - need / 2 : y0 + need / 2;
@@ -330,6 +342,11 @@ function heading(n, o, list, bars) {
   const lines = two && (!path || last * z > room) ? wrap(type, name, z, room, 2, weight) : [];
   if (!lines.length)
     lines.push(path ? suffix(type, said, z, room, weight, name) : cut(type, said, z, room, weight));
+  // (what is open has its name, a small one or a cut one before none)
+  if (!lines[0] && type.whole) {
+    z = Math.min(z, Math.max(11 * U, room / last));
+    lines[0] = clip(type, name, z, room, weight);
+  }
   if (!lines[0]) return;
   if (stuck) {
     bars.push({ id, x: d.x, y, w: d.w, h });
@@ -373,7 +390,7 @@ function beside(n, at, o) {
     && space.text(id, 0).sheet?.about === note) return out;
   const lost = n.lost ? space.source.more?.(n.lost) ?? n.lost + ' too small to show' : '';
   const said = [lost, note === 'KB' ? '' : note].filter(Boolean).join('  ');
-  const text = said && end - at.x > 60 * U ? cut(type, said, size, end - at.x, 400) : '';
+  const text = said && end - at.x > 60 * U ? clip(type, said, size, end - at.x, 400) : '';
   if (text.length > 9 || text && text === said) out.push({ op: 'text', x: at.x, y: at.y, size, weight: 400,
     color: at.color, a, text, most: end - at.x, id, role: 'note' });
   return out;

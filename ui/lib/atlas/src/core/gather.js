@@ -110,7 +110,7 @@ const isWhole = lines => !!lines && !lines[lines.length - 1].endsWith('…');
  * @param {Type} type @param {Sized} sized @param {{ name: string, holds: boolean, mark: boolean, sign: string }} n
  * @param {{ w: number, h: number }} box @returns {Label | null} */
 function nameIn(type, sized, n, box) {
-  const U = type.unit, { w, h } = box, weight = n.holds ? 600 : 500, rows = n.holds ? 2 : 3;
+  const U = type.unit, { w, h } = box, weight = n.holds ? 600 : 500, rows = n.holds && !type.whole ? 2 : 3;
   let sign = n.sign, beside = sign ? 1.5 * sized.step * U : 0, step = sized.step;
   const at = (/** @type {number} */ q) => label(type, n.name, q, { w: w - beside, h }, rows, weight);
   let lines = at(step);
@@ -155,8 +155,12 @@ function evenSigns(type, names, box) {
  * @returns {Label | null} */
 function listOf(type, names, more, { w, h }) {
   const U = type.unit, size = 12 * U, lh = 1.5 * size, pad = padOf(w, U), room = w - 2 * pad;
-  const per = Math.floor((h - 2 * pad) / lh), cols = Math.max(1, Math.min(4, Math.floor(room / (170 * U))));
+  const per = Math.floor((h - 2 * pad) / lh);
+  let cols = Math.max(1, Math.min(4, Math.floor(room / (170 * U))));
   if (per < 3 || room < 70 * U) return null;
+  // (names that are not cut have as many columns as the longest of them leaves room for)
+  if (type.whole) cols = Math.min(cols, Math.floor(room / (Math.max(...names.map(t => type.wide(t, 500))) * size + 10 * U)));
+  if (!cols) return null;
   const all = names.length <= per * cols, shown = all ? names.length : per * cols - 1;
   const used = Math.ceil((shown + (all ? 0 : 1)) / per), wide = room / used;
   const lines = names.slice(0, shown).map(t => cut(type, t, size, wide - 10 * U, 500));
