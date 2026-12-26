@@ -457,7 +457,7 @@ target_compile_options(s88measure PRIVATE -O2)
 
 if(S88_PLUGINS)
 # The plugin: the engine, MIDI from the host, host sync, nine stereo outputs, and the
-# screen (everything in ui/, served from BinaryData to a WebBrowserComponent).
+# screen (the pages of ui/, a folder in each bundle, shown in a WebBrowserComponent).
 juce_add_plugin(STELLATE88
   COMPANY_NAME emuvst
   PLUGIN_MANUFACTURER_CODE Emuv
@@ -470,25 +470,9 @@ juce_add_plugin(STELLATE88
   MICROPHONE_PERMISSION_ENABLED TRUE # (the AUDIO track's recorder, section 44: the standalone app's input)
   MICROPHONE_PERMISSION_TEXT "STELLATE 88 records audio from the input onto its AUDIO tracks."
   PRODUCT_NAME "STELLATE 88")
-# ui/ goes into the binary, but for the big audio (samples.wav, tables.wav: the library can be tens of MB), which
-# is copied into each bundle's Resources folder instead, and the browser-only engine (WebAssembly, the worklet).
-file(GLOB_RECURSE STELLATE88_UI CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/ui/*)
-set(STELLATE88_BIG ${CMAKE_SOURCE_DIR}/ui/samples.wav ${CMAKE_SOURCE_DIR}/ui/tables.wav)
-set(STELLATE88_CARDS ${CMAKE_SOURCE_DIR}/ui/cards/gm.bin ${CMAKE_SOURCE_DIR}/ui/cards/archive.bin) # (THE GM CARD's data, section 58, and THE ARCHIVE CARD's, 76: into Resources/cards, read when put in)
-list(FILTER STELLATE88_UI EXCLUDE REGEX "/ui/(samples|tables)\\.wav$|/ui/cards/[^/]*\\.bin$|/ui/s88engine(-mt)?\\.(js|wasm|worker\\.js)$|/ui/(worklet|web-backend)\\.js$|/\\.[^/]*$")
-# BinaryData keeps only file names: each file goes in under its path with the folders as "__" (os/hires/pages/a.js is
-# os__views__a.js), so the page's folders survive (Plugin.cpp's resource provider turns them back)
-set(STELLATE88_FLAT)
-foreach(f ${STELLATE88_UI})
-  file(RELATIVE_PATH rel ${CMAKE_SOURCE_DIR}/ui ${f})
-  string(REPLACE "/" "__" flat ${rel})
-  configure_file(${f} ${CMAKE_BINARY_DIR}/ui_flat/${flat} COPYONLY)
-  list(APPEND STELLATE88_FLAT ${CMAKE_BINARY_DIR}/ui_flat/${flat})
-endforeach()
-juce_add_binary_data(STELLATE88Data SOURCES ${STELLATE88_FLAT})
 target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp src/host/ClapHost.cpp src/host/PluginHostManager.cpp third_party/mts-esp/libMTSClient.cpp) # (MTS-ESP's client, 0BSD)
 target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 S88_HAS_JUCE=1)
-target_link_libraries(STELLATE88 PRIVATE s88_engine STELLATE88Data juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra ${CMAKE_DL_LIBS}
+target_link_libraries(STELLATE88 PRIVATE s88_engine juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra ${CMAKE_DL_LIBS}
   PUBLIC juce::juce_recommended_config_flags ${S88_LTO_FLAGS} juce::juce_recommended_warning_flags)
 target_include_directories(STELLATE88 PRIVATE src/stellate88 third_party/mts-esp)
 if(TARGET STELLATE88_Standalone)
@@ -502,15 +486,11 @@ if(TARGET STELLATE88_Standalone)
   target_compile_definitions(STELLATE88_Standalone PRIVATE "JucePlugin_PreferredChannelConfigurations={2,34}") # (the input: the AUDIO track's recorder)
 endif()
 
-# the big audio into Resources, for every bundle (the plugin reads it from there; BinaryData is the fallback)
+# the pages, with the sounds and tables among them, into every bundle's Resources
+include(cmake/app-pages.cmake)
 foreach(fmt VST3 AU Standalone)
   if(TARGET STELLATE88_${fmt})
-    add_custom_command(TARGET STELLATE88_${fmt} POST_BUILD
-      COMMAND ${CMAKE_COMMAND} -DDEST=$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_${fmt}>/Resources "-DFILES=${STELLATE88_BIG}"
-              -P ${CMAKE_SOURCE_DIR}/cmake/copy_if_exists.cmake
-      COMMAND ${CMAKE_COMMAND} -DDEST=$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_${fmt}>/Resources/cards "-DFILES=${STELLATE88_CARDS}"
-              -P ${CMAKE_SOURCE_DIR}/cmake/copy_if_exists.cmake
-      VERBATIM)
+    s88_put_pages(STELLATE88_${fmt} "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_${fmt}>/Resources/ui")
   endif()
 endforeach()
 endif() # S88_PLUGINS
