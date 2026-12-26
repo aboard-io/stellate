@@ -135,17 +135,13 @@
 .arr .keys { grid-area: 2 / 2 / 3 / 3; display: flex; gap: 3px }
 .arr .keys small { font-size: 12px; color: var(--pl-soft) }
 .arr .bus .keys { min-width: 78px }
-.arr .head > .pl-sl { grid-area: 2 / 3 / 3 / 4 }
-.arr .head > .pl-sl.pan { grid-area: 2 / 4 / 3 / 5 }
+.arr .head > .rg { grid-area: 2 / 3 / 3 / 4 }
+.arr .head > .rg.pan { grid-area: 2 / 4 / 3 / 5 }
 /* (how loud is said over the end of its fader, while the hand or the keyboard is there; where, always, over its line) */
-.arr .head > .pl-sl:not(.pan)::after { content: attr(aria-valuetext); position: absolute; z-index: 1; inset-inline-end: 0; bottom: calc(100% + 3px); padding: 0 5px; border-radius: 5px; background: var(--pl-ink); color: #fff;
+.arr .head > .rg:not(.pan)::after { content: attr(aria-valuetext); position: absolute; z-index: 1; inset-inline-end: 0; bottom: calc(100% + 3px); padding: 0 5px; border-radius: 5px; background: var(--pl-ink); color: #fff;
   font: 600 11px/18px "Avenir Next", system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; pointer-events: none }
-.arr .head > .pl-sl:not(.pan):is(:hover, :focus-visible, :active, .turning)::after { opacity: 1 }
-.pl .arr .head > .pl-sl.pan { min-width: 0; width: 44px }
-.arr .head > .pl-sl.pan::before { content: attr(data-short); position: absolute; inset-inline: 0; top: -1px; text-align: center; font: 600 11px/13px "Avenir Next", system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--pl-soft); white-space: nowrap }
-.arr .head > .pl-sl.pan i { top: 17px; height: 3px }
-.arr .head > .pl-sl.pan i::after { top: -2px; height: 7px }
-.arr .head > .pl-sl.pan u { top: 13px; width: 4px; height: 11px; margin-inline-start: -2px; border-radius: 2px; background: var(--pl-ink); box-shadow: none }
+.arr .head > .rg:not(.pan):is(:hover, :focus-visible, :active, .turning)::after { opacity: 1 }
+.pl .arr .head > .rg.pan { min-width: 0; width: 44px }
 .arr .head > .lvl { grid-area: 1 / 5 / 3 / 6; align-self: stretch }
 .head.off .tile { filter: grayscale(1); opacity: .55 } .head.off .name { color: #6c7277 }
 /* the small keys of a head and of a strip in the mixer: M, S and the dot */
@@ -162,8 +158,6 @@
 .pl .hb.r[aria-pressed=true] { background: var(--pl-hot) } .pl .hb.r[aria-pressed=true] u { background: #fff; border-color: #fff }
 .pl .hb.lanes[aria-pressed=true] { background: var(--pl-ink); color: #fff }
 /* (left and right go out from the middle) */
-.pl-sl.pan i { background: linear-gradient(90deg, #c3c8c8 min(var(--v), 50%), var(--c) min(var(--v), 50%) max(var(--v), 50%), #c3c8c8 max(var(--v), 50%)) }
-.pl-sl.pan i::after { content: ""; position: absolute; left: calc(50% - .5px); top: -4px; width: 1px; height: 12px; background: #8d9596 }
 .arr.small .head { grid-template: 20px 44px / 1fr 6px; gap: 0 4px; padding-inline: 9px 3px }
 .arr.small .tile, .arr.small .name small { display: none }
 .pl .arr.small .name { grid-area: 1 / 1 / 2 / 2; font-size: 13px }

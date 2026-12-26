@@ -72,7 +72,7 @@ const volume = (id, name, path, value, c, def = 80) => slider({ id, song: path.j
 const meter = at => h('i', { class: 'lvl', 'data-m': at, 'aria-hidden': 'true' });
 /** every head is made here, with the same things in the same places */
 function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small }) {
-  const own = e => !e.target.closest('.hb, .pl-sl');
+  const own = e => !e.target.closest('.hb, .rg');
   const el = h('div', { ...at, class: 'head' + cls + (on ? ' on' : '') + (off ? ' off' : ''), style: { '--c': c, '--tint': tint(c) },
     onclick: e => { if (own(e)) choose(); }, ondblclick: e => { if (own(e)) open(); },
   },

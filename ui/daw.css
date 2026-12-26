@@ -28,7 +28,7 @@ body.pl { background: var(--pl-ground) }
 .card { flex: none; background: #fff; border-radius: 13px; box-shadow: 0 1px 2px rgba(24,30,34,.14), 0 3px 10px rgba(24,30,34,.08); padding: 11px 13px 12px; display: flex; flex-direction: column; min-width: 0 }
 .card h3 { margin: 0 0 9px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px }
 .card h3 .pl-b { min-height: 28px; min-width: 28px; padding: 0 6px !important }
-.kn.pk { flex-wrap: nowrap; align-items: stretch; gap: 4px 6px !important } .card:has(> .pk) { min-width: max-content } .kn .col { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; flex: none } .kn.pk > .pc-fd { flex: none }
+.kn.pk { flex-wrap: nowrap; align-items: stretch; gap: 4px 6px !important } .card:has(> .pk) { min-width: max-content } .kn .col { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; flex: none }
 .pl .fmode .pl-pick { height: 28px; font-size: 13px }
 .kn { display: flex; flex-wrap: wrap; gap: 8px 4px; align-content: center; flex: 1; justify-content: center }
 .well { background: var(--tint); border-radius: 10px; box-shadow: var(--pl-sunk) }
@@ -144,15 +144,9 @@ body.pl { background: var(--pl-ground) }
 .grid-lay.beyond.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent) }
 .draw.compact .card.g-mod { padding: 8px 0; overflow-y: auto; scrollbar-width: thin }
 .draw.compact .g-sec > header { margin-bottom: 4px; height: 22px }
-.pl .draw.compact .g-cells .pl-knob svg { width: 50px; height: 50px }
-.draw.compact .pc-fd { min-height: 112px }
-.draw.compact .pc-fd .way { min-height: 68px }
 @media (max-height: 760px) and (min-width: 821px) {
   .draw .card.g-mod { padding: 8px 0; overflow-y: auto; scrollbar-width: thin }
   .draw .g-sec > header { margin-bottom: 4px; height: 22px }
-  .pl .draw .g-cells .pl-knob svg { width: 50px; height: 50px }
-  .draw .pc-fd { min-height: 112px }
-  .draw .pc-fd .way { min-height: 68px }
 }
 .grid-lay > * { min-width: 0; scroll-snap-align: start; box-sizing: border-box } .pl .grid-lay > .g-el { width: 100%; height: 100% } .phone > .g-el { height: 190px !important } .phone > .g-el.g-tall { height: 380px !important }
 .card.g-mod { flex-direction: row; padding: 8px 0; overflow: hidden } .phone > .g-mod { overflow: visible; flex-wrap: wrap; row-gap: 14px } .phone > .g-mod > .g-sec { flex: 1 0 100% !important }
@@ -162,8 +156,7 @@ body.pl { background: var(--pl-ground) }
 .g-sec h3 > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .g-acts { display: flex; align-items: center; gap: 4px; flex: none } .pl .g-acts .pl-b { min-height: 26px; min-width: 26px; padding: 0 6px !important; font-size: 13px } .pl .g-more { color: var(--pl-soft); gap: 3px } .pl .g-more:hover { color: var(--pl-ink) }
 .g-in { flex: 1; min-height: 0; display: flex; gap: 12px } .g-in.down { flex-direction: column } .g-in.down > .g-body { width: 100%; flex: none !important } .g-body { min-width: 0; min-height: 0; display: flex; flex-direction: column } .g-body > * { flex: 1; min-height: 0; min-width: 0 }
 .g-cells { flex: 1; min-width: 0; min-height: 0; display: grid; gap: 0 } .g-cells > * { min-width: 0; min-height: 0; align-self: center; justify-self: center; max-width: 100% } .g-sec.off .g-cells, .g-sec.off .g-body, .g-mod.off .g-cells, .g-mod.off .g-body { opacity: .45 }
-.pl .g-cells .pl-knob { width: 100% !important; gap: 3px } .pl .g-cells .pl-knob svg { width: 60px; height: 60px } .pl .g-cells .pl-knob.look b { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.g-cells .pc-fd { height: 100%; align-self: stretch; width: 100% } .g-cells .pc-sl { width: calc(100% - 14px) } .g-cells .pc-pad { width: calc(100% - 12px); height: 100% } .g-cells .pc-pad .way { height: auto; flex: 1 } .g-cells .pc-bars { display: flex; gap: 3px; height: 100%; width: 100%; justify-content: center } .g-cells .pc-bar .way { height: auto; flex: 1 } .g-cells .g-cube { width: 100%; height: 100% }
+.g-cells .pc-pad { width: calc(100% - 12px); height: 100% } .g-cells .pc-pad .way { height: auto; flex: 1 } .g-cells .pc-bars { display: flex; gap: 3px; height: 100%; width: 100%; justify-content: center } .g-cells .pc-bar .way { height: auto; flex: 1 } .g-cells .g-cube { width: 100%; height: 100% }
 .g-cells label, .g-cells .fld { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 7px !important; width: calc(100% - 10px) !important; min-width: 0; max-width: none; min-height: 0; font-size: 13px !important; font-weight: 600 } .g-cells label .pl-pick, .g-cells .fld .pl-in { width: 100% !important; max-width: none } .g-cells .fld b { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .sw { width: 46px; height: 27px; border-radius: 14px; background: #b9bfc0; padding: 3px; box-shadow: var(--pl-sunk) } .sw i { display: block; width: 21px; height: 21px; border-radius: 50%; background: linear-gradient(#fff, #e2e5e5); box-shadow: 0 1px 3px rgba(0,0,0,.4) } .pl .sw[aria-checked=true] { background: var(--c, var(--pl-ink)) } .sw[aria-checked=true] i { margin-inline-start: 19px }
 .g-list { display: flex; flex-direction: column; gap: 8px; justify-content: center } .g-list.words { justify-content: flex-start } .g-list p { margin: 0; color: var(--pl-soft); font-size: 13px } .g-list > .pl-b { flex: none; width: 100% } .g-list > .pl-seg { flex: none } .pl .g-list > .pl-b { white-space: normal; line-height: 1.15; min-width: 0 } .pl .g-list > [data-k=desk] { gap: 4px; padding: 0 4px !important; font-size: 13px } .g-read { overflow: auto; font-size: 13px }
@@ -291,9 +284,6 @@ body.pl { background: var(--pl-ground) }
 @media (pointer: coarse) {
   .sung-set { position: relative; padding-inline-end: 64px }
   .sung-set input.pl-in { position: absolute; inset-inline-end: 0; top: 8px; height: 44px; font-size: 16px }
-  .sung-set .pl-sl { height: 44px }
-  .sung-set .pl-sl i { top: 20px }
-  .sung-set .pl-sl u { top: 11px; width: 22px; height: 22px }
 }
 .g-two { display: flex; flex-direction: column; gap: 8px; height: 100% } .g-two > .g-add { flex: 1; min-height: 52px }
 .pl .nekey.rest { box-shadow: inset 4px 0 0 #3566bf }

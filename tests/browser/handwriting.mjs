@@ -32,7 +32,7 @@ async function at(width) {
   }
   const fit = await p.evaluate(() => {
     const board = document.querySelector('.hw-board').getBoundingClientRect();
-    const all = [...document.querySelectorAll('.hw button, .hw select, .hw .pl-sl')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+    const all = [...document.querySelectorAll('.hw button, .hw select, .hw .rg')].map(e => e.getBoundingClientRect()).filter(r => r.width);
     return { wide: document.documentElement.scrollWidth <= innerWidth, tall: document.documentElement.scrollHeight <= innerHeight,
       board: board.height / innerHeight, small: all.filter(r => r.width < 44 || r.height < 44).length,
       off: all.filter(r => r.right > innerWidth || r.bottom > innerHeight + 1).length };
