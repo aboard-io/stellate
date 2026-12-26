@@ -1,0 +1,22 @@
+/* What a thing is, said when the pointer rests on it (ui/kit/hint.js). A dark plate on the light page, and a light one over
+   what is dark. It takes no press, and it comes over everything, dialogs too */
+.hint { position: fixed; z-index: 99; display: none; inset: auto; margin: 0; box-sizing: border-box; width: max-content;
+  max-width: min(288px, calc(100vw - 12px)); overflow: visible; pointer-events: none; padding: 6px 12px; gap: 3px;
+  border: 1px solid rgba(255,255,255,.24); border-radius: 6px; background: var(--pl-dark); color: #fff;
+  box-shadow: 0 6px 18px rgba(24,30,34,.3); font: 500 14px/18px "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
+.hint.on { display: grid }
+.hint.light { background: var(--pl-face); color: var(--pl-ink); border-color: rgba(24,30,34,.24) }
+.hint-top { display: flex; align-items: center; gap: 12px }
+.hint :is(b, span, p) { min-width: 0; overflow-wrap: anywhere; white-space: pre-line }
+.hint b { font-weight: 700 }
+.hint p { margin: 0; font-weight: 400; color: #e6eaea }
+.hint.light p { color: var(--pl-ink) }
+.hint b ~ :is(output, kbd) { margin-inline-start: auto }
+.hint output { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
+.hint kbd { flex: none; min-width: 18px; box-sizing: border-box; padding: 0 6px; border-radius: 3px; text-align: center;
+  font: 600 12px/18px "Avenir Next", system-ui, sans-serif; background: rgba(255,255,255,.2) }
+.hint.light kbd { background: rgba(24,30,34,.12) }
+.hint small { font-size: 14px; color: #d5dada }
+.hint.light small { color: var(--pl-soft) }
+@media (prefers-reduced-motion: no-preference) { .hint.on { animation: hint 90ms ease-out } @keyframes hint { from { opacity: 0 } } }
+@media (forced-colors: active) { .hint { border-color: CanvasText } }

@@ -27,7 +27,7 @@ Table: The bar, from left to right
 | **Undo**, **Redo** | Take back the last change, and make it again. |
 | **Song**, **Map** | Show the song as tracks, or the map. |
 
-Hold the pointer over a button that has only a picture to read its name.
+Rest the pointer on a button or a control to read what it is, the key that does the same, and its value. Along a row of buttons the next one speaks at once. It speaks for the keyboard too, as you press Tab.
 
 The dark display in the bar also has the messages of the program, such as **Nothing was recorded**. A message goes away by itself. A click puts it away sooner.
 

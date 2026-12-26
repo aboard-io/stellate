@@ -204,6 +204,11 @@ function picture(ctx, small, say) {
 }
 const onLamp = (ctx, small) => { const { h } = P(), b = h('button', { type: 'button', class: small ? 'lamp ff-lamp' : 'ff-on', style: small ? { '--l': '#4fe08a' } : {}, 'data-k': ctx.host.id + '.on', 'aria-label': msg('fxface-switch', { name: ctx.sheet.name }), onclick: () => { ctx.change('insert.bypass', {}, once()); ctx.host.paint(); ctx.refresh(); } }, small ? null : h('i'), h('span')); b.show = () => { const on = ctx.x().on !== 0; b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? msg('fxface-on') : msg('fxface-off'); }; b.show(); return b; };
 const sign = (ctx, size) => { const s = root.S88Icons, { h } = P(), own = ctx.x().type === 'USER' ? (ctx.host.song().micro[ctx.x().prog] || {}) : { name: ctx.x().type }; return h('span', { class: 'ff-icon', 'aria-hidden': 'true', html: s ? s.svg(s.effect(own.name, own.icon).icon, size) : '' }); };
+/** the head of a menu that is about one effect: its sign and its name, in the colour of its kind */
+const heading = (x, song, name) => {
+  const { h } = P(), sheet = sheetOf(x, song);
+  return h('h4', { class: 'ff-of fam-' + (sheet?.family || 'none') }, sign({ x: () => x, host: { song: () => song } }, 22), name);
+};
 /** what it listens to, for an effect that hears another track */
 function hears(ctx) {
   const { h, icon } = P(), { host, sheet } = ctx; if (!sheet.input) return null;
@@ -549,7 +554,7 @@ function face(host, o = {}) {
   }
   function presets(at) {
     const x = ctx.x(), c = ctx.drafts;
-    menu(at, [...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { applyPreset(p); } })),
+    menu(at, [heading(x, host.song(), sheet.name), ...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { applyPreset(p); } })),
       { label: msg('fxface-as-it-starts'), on: sheet.params.every(q => q.k === sheet.listen || Math.round(x.p[q.k] ?? q.def) === q.def), go: () => { ctx.many(sheet.params.map(q => q.def), once()); host.paint(); show(); } }, '-',
       ...(c ? [
         { label: msg('fxface-stop-comparing'), note: c.on.toUpperCase(), go: () => finish(true) },
@@ -670,5 +675,5 @@ function strip(host) {
 const small = host => picture(context(host), true);
 
 /** inside: what the page gives a face to fill, in place of a window over the page (ui/surface.js) */
-root.S88FxFace = { inside: null, monitor, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, typed, jobOf, face, strip, open, close, follow, wants, get now() { return now; } };
+root.S88FxFace = { inside: null, monitor, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, typed, jobOf, face, strip, heading, open, close, follow, wants, get now() { return now; } };
 })(typeof window !== 'undefined' ? window : globalThis);
