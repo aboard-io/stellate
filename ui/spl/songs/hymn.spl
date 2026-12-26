@@ -217,11 +217,12 @@ organ.patterns = [
 # ---- the sounds
 # SOPRANO
 soprano.patch = {
-  name: "Soprano, sung", cut: 84, width: 70, gain: -4.01, speech: {vib: 85},
+  name: "Soprano, sung", cut: 84, width: 70, filter: 0, speech: {vib: 0, glide: 0},
   ops: [
     {
-      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0, voiceType: 3, vibDelay: 100,
+      type: "VOICE", engine: 6, phrasing: 80, phraseAs: 0, cons: 50, breath: 50, singRing: 0,
+      env: {a: 60, d: 800, s: 90, r: 500}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+      voiceType: 3, vibDelay: 500,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
@@ -231,11 +232,12 @@ soprano.patch = {
 
 # ALTO
 alto.patch = {
-  name: "Alto, sung", cut: 86, width: 70, gain: -3.81,
+  name: "Alto, sung", cut: 86, width: 70, filter: 0, speech: {vib: 0, glide: 0},
   ops: [
     {
-      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0, voiceType: 2,
+      type: "VOICE", engine: 6, phrasing: 80, phraseAs: 0, cons: 50, breath: 50, singRing: 0,
+      env: {a: 60, d: 800, s: 90, r: 500}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+      voiceType: 2, vibDelay: 500,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},

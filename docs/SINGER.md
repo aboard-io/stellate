@@ -484,7 +484,8 @@ What still has the old voice (`node tools/sing/engine/uses.mjs` lists it):
 
 1. The men, and their presets "Lead singer, sung" and "Cantor, sung".
 2. 59 genres that speak or rap, growl or creak, which neither singer has learned, and every choir.
-3. The four parts of `choir` and `hymn`, and the printed scores in `ui/spl/scores` that have a voice.
+3. The tenor and the bass of `choir` and `hymn` (the soprano and the alto are hers: blind, 4 of 4 for her, both
+   songs, both orders), and the printed scores in `ui/spl/scores` that have a voice.
 
 ### What duets and choirs still need
 
