@@ -48,6 +48,22 @@ const tune = (notes, more = {}) => ({ v: 2, name: 'T', bpm: 120, mix: { gain: 1,
   near(pitch(await sing(tune(low), 2.2), 1, 1.7), 64, 'a low tune, two octaves up');
   near(pitch(await sing(tune(low, { patch: patchOf({ singCoarse: 12 }) }), 2.2), 1, 1.7), 52, 'COARSE 12: where it is put');
 }
+{ // a tempo that changes while she sings: she keeps to the song's new beats
+  const song = { ...tune([{ s: 4, n: 60, l: 4, v: 100, w: 'la' }, { s: 12, n: 67, l: 4, v: 100, w: 'la' }, { s: 24, n: 60, l: 6, v: 100, w: 'la' }]), bpm: 90 };
+  const e = await start();
+  e.call('setSong', JSON.stringify(song)); e.process(4800); e.call('play');
+  const before = e.process(48000)[0];
+  e.call('setSong', JSON.stringify({ ...song, bpm: 140 }));
+  const x = Float32Array.from([...before, ...e.process(48000 * 4)[0]]);
+  // (the tempo glides there in 2 s)
+  const at = place => { const left = place - 6; for (let t = 0, done = 0; ; t += 1e-4) { done += (90 + 25 * Math.min(t, 2)) / 15 * 1e-4; if (done >= left) return 1 + t; } };
+  for (const [place, key] of [[12, 67], [24, 60]]) {
+    const beat = at(place);
+    assert.ok(db(x, beat + 0.02, beat + 0.12) > -35, `she sings at ${beat.toFixed(2)} s`);
+    assert.ok(db(x, beat - 0.3, beat - 0.2) < -45, `and not before ${beat.toFixed(2)} s`);
+    near(pitch(x, beat + 0.08, beat + 0.25), key, 'after the change');
+  }
+}
 { // by hand: each key takes the next syllable, holds it, and lets it go
   const e = await start(), song = tune([], { lyric: 'la lee', midiCh: 1 });
   e.call('setSong', JSON.stringify(song));

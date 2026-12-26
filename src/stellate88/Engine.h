@@ -45,7 +45,7 @@
 #include <vector>
 
 namespace s88 {
-namespace singer { class Line; }
+namespace singer { class Line; struct Pace; }
 namespace kind { struct Lfo; struct Ctl; }
 struct VoiceBlock;
 class Choir;
@@ -890,6 +890,8 @@ private:
     void singerLift(int t, int note);
     void singerForget(int t, double at);
     void singersStop();
+    void singersPace();
+    singer::Pace paceNow() const;
     bool renderSinger(int t, int i0, int i1);
     const Word* sungWord(int t);      // the syllable a note sings (Synth.cpp)
     LagSlot<RackOuts> rackOuts[numTracks];

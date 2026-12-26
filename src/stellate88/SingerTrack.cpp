@@ -18,6 +18,8 @@ struct Engine::Singers {
     std::unique_ptr<singer::Studio> made;
     std::vector<std::unique_ptr<singer::Studio>> before;        // (another rate's: a block may still be playing it)
     std::atomic<const singer::Studio*> studio { nullptr };
+    singer::Pace pace;                                          // the tempo her notes were given by
+    bool paced = false;
 };
 void Engine::SingersGone::operator()(Singers* s) const { delete s; }
 
@@ -95,8 +97,26 @@ float Engine::singerPitch(int t, int note) const {
 }
 
 double Engine::clockOf(double pos) const {
-    const double off = warpOn ? double(warpFrame(pos)) : (pos - pos16) * s16();
-    return std::floor(double(sampleClock) + off + 0.501);
+    const double at = warpOn ? double(sampleClock) + double(warpFrame(pos)) : paceNow().clockAt(pos);
+    return std::floor(at + 0.501);
+}
+singer::Pace Engine::paceNow() const {
+    singer::Pace p;
+    p.clock = double(sampleClock); p.pos = pos16; p.unit = sr * 15;
+    p.bpm = bpm; p.goal = bpmGoal;
+    p.slope = bpmGoal > bpm ? bpmRate : bpmGoal < bpm ? -bpmRate : 0;
+    if (p.slope == 0) p.goal = bpm;
+    return p;
+}
+// Each block, before its notes: a tempo that changed takes with it what she has been given
+void Engine::singersPace() {
+    if (!singers) return;
+    if (warpOn || !playing) { singers->paced = false; return; }
+    const singer::Pace is = paceNow(), was = singers->pace;
+    const bool same = std::fabs(is.goal - was.goal) < 0.002 * is.goal;
+    if (singers->paced && !same && std::fabs(was.posAt(is.clock) - is.pos) < 0.1)
+        for (auto& l : singers->line) if (singer::Line* line = l.load(std::memory_order_acquire)) line->paced(is.clock, was, is);
+    if (!singers->paced || !same || std::fabs(was.posAt(is.clock) - is.pos) > 0.001) { singers->pace = is; singers->paced = true; }
 }
 
 // ---- a song's note, as it is scheduled

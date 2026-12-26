@@ -48,6 +48,17 @@ void dress(const Card& c, const float* net, const Manners& m, Frame& f) {
     for (int i = 0; i < BANDS; ++i) if (top.bands[i]) f.noise[i] = f.noise[top.band] + top.more[i] + air;
 }
 
+double Pace::posAt(double sample) const {
+    const double t = sample - clock, glides = slope != 0 ? std::max(0.0, (goal - bpm) / slope) : 0, g = std::min(t, glides);
+    return pos + (bpm * g + slope * g * g / 2 + goal * (t - g)) / unit;
+}
+double Pace::clockAt(double place) const {
+    const double beats = (place - pos) * unit, glides = slope != 0 ? std::max(0.0, (goal - bpm) / slope) : 0;
+    const double during = (bpm + goal) / 2 * glides;
+    if (beats >= during) return clock + glides + (beats - during) / goal;
+    return clock + 2 * beats / (bpm + std::sqrt(std::max(0.0, bpm * bpm + 2 * slope * beats)));
+}
+
 Turn decide(int sound, const float* sure, int frames) {
     Turn t;
     if (isVowel(sound) || isNasal(sound)) return t;
@@ -228,12 +239,24 @@ void Line::take(double now, const Card& card) {
     for (k = 0; k < nGiven && given[size_t(k)].start <= now; ++k) give(begun, given[size_t(k)]);
     if (k > 0) { std::copy(given.begin() + k, given.begin() + nGiven, given.begin()); nGiven -= k; }
 }
+void Line::paced(double now, const Pace& was, const Pace& is) {
+    const auto moved = [&](double sample) { return sample <= now ? sample : is.clockAt(was.posAt(sample)); };
+    for (int i = 0; i < nDue; ++i) { due[size_t(i)].start = moved(due[size_t(i)].start); due[size_t(i)].end = moved(due[size_t(i)].end); }
+    if (!awake || nKeys > 0) return;
+    const auto there = [&](double t) { return seconds(moved(origin + t * rate)); };
+    if (begun.plan.singing()) begun.plan.carryTo(there(begun.plan.current().end));
+    for (int i = 0; i < nGiven; ++i) { given[size_t(i)].start = there(given[size_t(i)].start); given[size_t(i)].end = there(given[size_t(i)].end); }
+    again(nGiven);
+}
 void Line::forget(double from) {
     while (nDue > 0 && due[size_t(nDue - 1)].start >= from) --nDue;
     const double t = seconds(from);
     int keep = 0;
     while (keep < nGiven && given[size_t(keep)].start < t) ++keep;
-    if (!awake || keep == nGiven) return;
+    if (awake && keep < nGiven) again(keep);
+}
+// The score once more, from what had begun and the first `keep` notes since
+void Line::again(int keep) {
     was = score;
     score = begun;
     nGiven = keep;

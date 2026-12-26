@@ -733,7 +733,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `posZ` | number, 0 to 127 | 0 | The third main control, or the third axis of a wave set |
 | `live` | 0 or 1 | 0 | Works the wave set out as it plays, from the design that made it |
 | `voice` | object, or `null` | none | The singer's own voice, when it is not one of the types: see [Voice](#voice) |
-| `engine` | whole number, 0 to 5 | 3 | How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG |
+| `engine` | whole number, 0 to 6 | 3 | How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER |
 | `seng` | list, 0 to 4 of -1 to 5 | empty | The engine of each singer. -1 uses `engine` |
 | `glottis` | whole number, 0 to 1 | 0 | The source of the voice: 0 PULSE, 1 WAVE |
 | `len` | 0, or 13 to 19 | 0 | The length of the throat, in centimetres. 0 is the length of the type |

@@ -33,6 +33,15 @@ struct Turn {
 // The voice, on or off, from how sure the net is of each frame: once in a sound at the most, never a flicker
 Turn decide(int sound, const float* sure, int frames);
 
+// The song's tempo from one moment on: where it is, how fast, and the glide it may be in to another tempo
+struct Pace {
+    double clock = 0, pos = 0;              // a sample, and the place in the song then, in sixteenths
+    double bpm = 120, goal = 120, slope = 0; // slope: BPM a sample, toward goal
+    double unit = 1;                        // samples in a sixteenth at 1 BPM
+    double posAt(double sample) const;
+    double clockAt(double place) const;
+};
+
 class Line {
 public:
     enum Kind { WORD, CARRY, BREATH };
@@ -42,6 +51,7 @@ public:
     void press(int key, float midi, float level, Kind kind, const Syllable& s);
     void lift(int key);
     void stop();                            // the transport stopped or jumped: what was to come is not sung
+    void paced(double now, const Pace& was, const Pace& is); // the tempo changed: what is to come moves with it
     void forget(double from);               // a song's notes from here on are not to be sung after all
     // is there anything to sing, or still sounding?
     bool busy() const { return awake || nDue > 0 || nDone > 0; }
@@ -66,6 +76,7 @@ private:
     // what she is told to sing: the plan, and the vowel a "-" goes on with
     struct Score { Planner plan; Syllable vowel; bool haveVowel = false; };
     void give(Score& to, const Due& d) const;   // (its times in seconds)
+    void again(int keep);
     void byHand(double now);
     void work(const Card& c);
     Frame frameAt(const Card& c, const Manners& m, int j);

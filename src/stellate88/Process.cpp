@@ -1914,6 +1914,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (songAt >= 0 && (!playing || follow_)) songAt = -1; // (the host's clock leads: no locate of ours)
     if (songAt >= 0 && pos16 >= songAt - 1e-9) songHandover();
     warpBlock(n);
+    singersPace();
 
     std::fill_n(bridgeBuf.data(), S.nTracks * maxBlock, 0.f);
     std::fill_n(woodBuf.data(), S.nTracks * numOps * maxBlock, 0.f);

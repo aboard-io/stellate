@@ -1,6 +1,6 @@
 // Hear the singer through the engine as the browser runs it (WebAssembly), and measure what she takes.
 //   node tools/sing/engine/hear.mjs phrase NAME OUT.wav       a phrase of tools/sing/phrases, as a song of one track
-//   node tools/sing/engine/hear.mjs song SONG.json OUT.wav [TRACK]   a song, its singing track (or TRACK, from 1) hers
+//   node tools/sing/engine/hear.mjs song SONG.json OUT.wav [TRACKS]  a song, its singing track (or TRACKS, from 1: 1,2) hers
 //   node tools/sing/engine/hear.mjs cost                      her part of a core, her memory, her card
 // ENGINE=folder uses a test build of the engine (S88_ENGINE_DIR of wasm/build.sh) in place of ui/.
 import { createRequire } from 'node:module';
@@ -92,15 +92,14 @@ export function give(song, track = song.tracks.findIndex(t => t.patch?.ops?.some
 async function main([what, name, out, track]) {
   if (what === 'phrase') {
     const e = await start(), { song, secs } = songOf(name);
-    e.call('setSong', JSON.stringify(song)); e.call('play');
+    e.call('setSong', JSON.stringify(song)); e.process(4800); e.call('play'); // (the song's tempo first: played at once, it glides there)
     wav(out, e.process(Math.ceil(secs * e.rate)), e.rate);
   } else if (what === 'song') {
     const e = await start({ cards: ['singer', 'vox-ml'] }), song = JSON.parse(readFileSync(name, 'utf8'));
-    const t = give(song, track ? track - 1 : undefined);
-    console.log(`${song.name}: ${song.tracks[t].name} is hers`);
-    e.call('setSong', JSON.stringify(song)); e.call('setMode', 1); e.call('play');
-    const bars = song.arr?.length ? undefined : 8;
-    const secs = Number(process.env.SECS ?? (bars ?? 32) * 240 / song.bpm);
+    for (const n of track?.split(',') ?? ['']) console.log(`${song.name}: ${song.tracks[give(song, n ? n - 1 : undefined)].name} is hers`);
+    e.call('setSong', JSON.stringify(song)); e.call('setMode', 1); e.process(4800); e.call('play');
+    const bars = (song.sections ?? []).reduce((n, x) => n + (x.bars ?? 0), 0) || 8;
+    const secs = Number(process.env.SECS ?? bars * 240 / song.bpm + 1);
     wav(out, e.process(Math.ceil(secs * e.rate)), e.rate);
   } else if (what === 'cost') {
     const bytes = readFileSync(join(root, 'ui/cards/singer.bin')).length, { song, secs } = songOf('clementine', { bars: 0.5 });
