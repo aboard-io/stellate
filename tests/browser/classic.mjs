@@ -499,6 +499,19 @@ try {
   await q.locator('.pl-pop').getByRole('menuitem', { name: 'Remove' }).click();
   assert.equal(await effects(1), had);
 
+  // F6 goes round the parts of the window, and out of the browser again; Shift goes the other way
+  {
+    const part = () => q.evaluate(() => { const e = document.activeElement; return e.closest('.finder') ? 'browser' : e.closest('.bar') ? 'bar' : e.closest('.za-f')?.dataset.in; });
+    await k(q, 'tr1').focus();
+    const round = [await part()];
+    do { await q.keyboard.press('F6'); round.push(await part()); } while (round.at(-1) !== round[0] && round.length < 9);
+    assert.equal(round.at(-1), round[0], round.join());
+    for (const name of ['bar', 'browser', 'dock']) assert.ok(round.includes(name), round.join());
+    assert.equal(new Set(round).size, round.length - 1, round.join());
+    await q.keyboard.press('Shift+F6');
+    assert.equal(await part(), round.at(-2));
+  }
+
   // Song and Map are one song: the bar stands still between them, and what is chosen, the place and the loop go along
   {
     const bars = () => q.evaluate(() => Object.fromEntries([...document.querySelectorAll('header.bar [data-k]:not([data-k=side]), header.bar .lcd')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return [e.dataset.k || e.className, [r.x, r.y, r.width].map(Math.round).join()]; })));
