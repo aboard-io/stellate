@@ -423,6 +423,19 @@ What stood in her way was mostly not her:
   keeps off sung words (`clearOfWords` in `ui/os/app/arrange.js`), whoever sings them.
 - **The key.** RIVER ROAD is a fourth lower for her. Its longest notes are still the hardest to follow.
 
+- **A hall on her.** Ten more bands were heard (LUNDU, REBETIKO, CARNATIC, PEKING OPERA, SAMBA, LUTE SONG, MENTO, NORTENO, JUJU,
+  BEIRUT TARAB). Where she or he had a plate or a tape echo, 9 words in 10 came through. In the six with a hall or a room, 3 in
+  10. With 8 dB less of it, 6 in 10, and the listeners liked it as well or better: 5 for, 2 against, 17 the same. So the
+  consoles that seat players in a hall give a singer of words 8 dB less of it (`WORDS_DRY` in `ui/consoles.js`). LUTE SONG
+  (2 in 10) and SAMBA's low lines (1 in 10) are still hard to follow.
+
+What was tried, and is not in:
+
+- **A tune made easier to sing**: fewer wide leaps, by what 32 sung scores in the repertoire do. With slower syllables and
+  breaths too it lost, 8 to 14. With the pitches alone it won in six genres, 11 to 7, and was even in five others, 2 to 3 with
+  11 the same. The words were no clearer in any of the three.
+- **Her in his place**, where a tune lies high for him: 10 to 10, and the words no clearer.
+
 A QAWWALI has a party of men behind the lead. They are SUNG: see "What duets and choirs still need".
 
 ## A new voice
