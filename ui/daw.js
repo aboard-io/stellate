@@ -163,7 +163,11 @@ const alikeItems = t => {
   return [{ label: tr.mode === 3 ? msg('alike-kits-like-this') : msg('alike-sounds-like-this'), go: go(tr.mode === 4 ? { clip: 0 } : {}) },
     pad && { label: msg('alike-sounds-like', { name: padsOf(tr)[k] }), go: go({ pad: k }) }].filter(Boolean);
 };
+/** the rooms a track has: its instrument as large as the page and what it is made of, or its recordings */
+const trackRooms = t => (S().tracks[t].mode === 4 ? [{ room: true, label: msg('clips-record-and-edit'), go: () => LENT.enter('room:recording') }] : window.S88DawVoice.items(LENT, t))
+  .filter(x => x.room).map(x => ({ ...x, go: () => { TR.choose(t); x.go(); } }));
 const trackMenu = (el, t) => menu(el, [
+  ...LENT.enter ? [...trackRooms(t), '-'] : [],
   ...window.S88Performance.trackItems(helpers(),t),
   { label: msg('daw-change-the-sound-item'), go: () => { U.t = t; paint(); U.toSounds(); } }, ...alikeItems(t), { label: msg('daw-rename'), go: () => ask(el, msg('daw-name'), nice(S().tracks[t].name), v => edit([O.set(['tracks', t, 'name'], v)], 'RENAME')) }, { label: msg('daw-change-over-the-song'), go: () => X.laneMenu(el, t) }, { label: msg('daw-microphone-item'), note: S().tracks[t].mic ? nice(S().tracks[t].mic.name) : null, go: () => micMenu(el, t) }, { label: msg('daw-duplicate'), off: S().tracks.length >= A.maxTracks(), go: () => act('track.dup', { t }) },
   { label: msg('daw-move-up'), off: !t, go: () => { U.t = t - 1; act('track.move', { from: t, to: t - 1 }); } }, { label: msg('daw-move-down'), off: t >= S().tracks.length - 1, go: () => { U.t = t + 1; act('track.move', { from: t, to: t + 1 }); } }, '-', { label: msg('app-remove'), bad: true, off: S().tracks.length < 2, go: () => removeTrack(el, t) }], { label: nice(S().tracks[t].name) });

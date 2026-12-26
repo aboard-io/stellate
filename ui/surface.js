@@ -19,6 +19,9 @@ const views = new Map(); // the places that say where in them one is, by id: { r
 
 // ======================================================================= the places
 let shape = '', extra = null; // (extra: a studio, a lesson or a chapter that is open, and is not in the list of rooms)
+/** the rooms of the song in the order they are wanted in: to play it, to write it, its sounds, and to finish it; and a picture of each */
+const ROOM_ICONS = { moves: 'hand', remix: 'grid16', decks: 'clipSpin', compose: 'pencil', harmony: 'chord', score: 'mCOURSE', theory: 'vidGlobe', tuning: 'studioWest',
+  recording: 'singer', model: 'studioCabinet', face: 'synth:OSC', neuron: 'cube16', reference: 'pMix', video: 'vidWaves', export: 'studioTape', io: 'mixRoute', script: 'studyCode' };
 const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
 /** all there is to go to. Studios, racks and lessons are there once the library is read, and chapters once the manual is */
 function everything() {
@@ -107,7 +110,8 @@ function heed() {
     if (!q && ABOVE.includes(gone) && under) {
       const was = under;
       under = null;
-      if (!was.shut) { Object.assign(U, was); return void requestAnimationFrame(g.paint); }
+      Object.assign(U, was);
+      if (!was.shut) return void requestAnimationFrame(g.paint);
     }
     if (busOf(at)) { U.bus = at; U.tab = 'sound'; } else if (q) {
       if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
@@ -297,6 +301,8 @@ function roomBody(box, thing) {
     close() {
       mine.gone = true;
       mine.on?.close?.();
+      const { took } = mine;
+      if (took && g.U.t === took.now && took.was < S().tracks.length) A.U.track = g.U.t = took.was;
       if (room === mine) { room = null; W.S88Rooms.opened(''); }
       if (extra?.id === id) extra = null;
       document.body.classList.toggle('roomed', !!room);
@@ -315,7 +321,10 @@ async function fill(mine, el, e) {
   else {
     el.replaceChildren();
     W.S88Rooms.under(app.thing(mine.id)?.name || '');
+    // (a room for recordings, say, takes a track that has one. That is the room's choice, and not the hand's: see close)
+    const was = g.U.t;
     on = await W.S88Rooms.mount(mine.id, el, g);
+    if (g.U.t !== was) mine.took = { was, now: g.U.t };
   }
   if (mine.gone) return void on.close?.();
   mine.on = on;
@@ -980,6 +989,12 @@ const finderPage = () => ({
   pictures, chapters: chaptersOf, enter,
   own: q => places(q).map(p => ({ ...p, says: p.of, icon: '', go: () => visit(p.id) })),
   dirty() { bar(); address(); },
+  /** the rooms that the song has, as the list of studios shows them */
+  rooms() {
+    const all = [{ id: 'moves', name: msg('tabs-perform') }, ...roomList().map(r => r.id === 'room:video' ? { ...r, id: 'video' } : r)];
+    const order = Object.keys(ROOM_ICONS), key = r => r.id.replace('room:', ''), at = r => (order.indexOf(key(r)) + 1) || order.length + 1;
+    return all.sort((a, b) => at(a) - at(b)).map(r => ({ ...r, icon: ROOM_ICONS[key(r)] || 'studioOsc', go: () => visit(r.id) }));
+  },
   /** it was opened or closed */
   room() {
     if (!app) return;
