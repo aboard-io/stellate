@@ -138,10 +138,14 @@ const pause = () => { for (const q of on) if (q.pause) q.pause(); };
 root.document?.addEventListener('visibilitychange', () => {
   if (root.document.hidden) pause();
 });
-/** the panels in EL, all of them: FACES, on TRACK. HAND is the rack page's (ui/rack-whole.js), for one that has a hand of its own */
+/** the panels in EL, all of them: FACES, on TRACK. One that has its hands already keeps them. HAND is the rack page's (ui/rack-whole.js), for one that has a hand of its own */
 function bind(el, faces, track, hand) {
-  pause(); root.cancelAnimationFrame(frame);
-  on = [].concat(faces).flatMap(face => { const box = el.querySelector(`.cl-face[data-rk-module="${root.CSS.escape(face.name)}"]`); return box ? [one(box, face, track, hand)] : []; });
+  const had = new Map(on.map(q => [q.box, q])); pause(); root.cancelAnimationFrame(frame);
+  on = [].concat(faces).flatMap(face => {
+    const box = el.querySelector(`.cl-face[data-rk-module="${root.CSS.escape(face.name)}"]`), was = box && had.get(box); if (!was) return box ? [one(box, face, track, hand)] : [];
+    if (was.face.seen) face.seen = was.face.seen; // (it goes on reading there what its unit says)
+    return [was];
+  });
   if (!on.length) return;
   const run = () => {
     on = on.filter(q => { if (!q.box.isConnected && q.pause) q.pause(); return q.box.isConnected; }); if (!on.length) return;
@@ -161,7 +165,7 @@ function one(box, face, track, hand) {
     box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-voice]'); if (b) o.pick(+b.dataset.clVoice); });
   }
   PT().show(box);
-  return { box, live, pause };
+  return { box, face, live, pause };
 }
 /** every wheel under a finger let go: the page is being left */
 const letGo = () => { for (const up of [...held]) up(); };

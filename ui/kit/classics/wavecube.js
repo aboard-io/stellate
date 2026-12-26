@@ -37,6 +37,7 @@ function live(box, track, face) {
   const all = e => +e.dataset.rkScale || 1, value = () => els.map(e => Math.max(0, Math.min(127, HW.specOf(e).val / all(e) * 127))); // (a knob counts to a hundred, the cube to 127)
   const put = (v, id) => {
     const to = {}; v.forEach((q, i) => { const e = els[i], x = q / 127 * all(e); if (Math.abs(HW.specOf(e).val - x) < 1e-3 * all(e)) return; to[e.dataset.rkNode + '.' + e.dataset.rkParam] = x; HW.updateKnobElement(e, x, root.S88Classics.read(e, x)); }); if (!Object.keys(to).length) return;
+    root.S88Keep?.stale(box); // (an undo makes the panel again)
     root.S88C.exec('track.knobs', { t: track, set: to }, { label: face.name + ' ' + msg('rack-cube-place'), merge: 'wavecube ' + track + ' ' + face.name + ' ' + id });
     const now = root.S88Hosts.at(M().song, track); if (now) root.S88RackStudio.state.seen = M().song.micro[now.design]; // (the panel stays as it is under the hand)
   };

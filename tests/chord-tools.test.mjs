@@ -16,11 +16,12 @@ const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // ---- the core, as ui/os/packages.json lays it out (no toolkit, no screen), an engine that answers every call
-const PK = JSON.parse(readFileSync(join(ui, 'os', 'packages.json'), 'utf8')).packages, pk = n => PK.find(p => p.name === n);
-const files = n => pk(n).files.map(f => pk(n).dir === '..' ? f : 'os/' + pk(n).dir + '/' + f);
-const CORE = files('engine').filter(f => f !== 'web-backend.js').concat(['os/host/host.js'], files('music'), files('doc'), files('core'), files('app'));
+const PK = JSON.parse(readFileSync(join(ui, 'os', 'packages.json'), 'utf8')).packages.filter(p => !p.bootstrap && !p.lazy);
+const files = n => PK.filter(p => p.name === n).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f));
+const WORDS = ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js'].map(f => 'lib/l10n/' + f).concat('music-labels.js');
+const CORE = WORDS.concat(['model.js', 'midi-io.js', 'sound-carry.js', 'bridge.js', 'os/host/host.js'], ['music', 'doc', 'composer', 'library', 'core', 'app'].flatMap(files));
 const listeners = {};
-const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, Promise, performance, TextEncoder, TextDecoder, atob, btoa, Uint8Array };
+const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, Promise, performance, TextEncoder, TextDecoder, URLSearchParams, atob, btoa, Uint8Array };
 ctx.window = ctx; ctx.globalThis = ctx;
 ctx.__JUCE__ = { backend: { addEventListener: (n, f) => { (listeners[n] = listeners[n] || []).push(f); }, emitEvent: (n, d) => {
   if (n !== '__juce__invoke') return;
