@@ -6,7 +6,7 @@ This chapter describes how to use STELLATE with a keyboard alone or with a scree
 
 ## Purpose
 
-The bar, the finder, the drawer, the command line and this manual can be used without a pointer. By typing commands, you can write notes and drums, build the parts of a song, set levels and play.
+The bar, the list of places, the Library, the editors, the command line and this manual can be used without a pointer. By typing commands, you can write notes and drums, build the parts of a song, set levels and play.
 
 STELLATE has not been tested with people who use a screen reader. The descriptions here come from tests with a keyboard.
 
@@ -19,8 +19,10 @@ Table: Use by keyboard and by screen reader
 | Buttons of the bar and of the heads of tracks | Tab, then Return | Each has a name. |
 | Knobs and sliders | Tab, then the arrow keys | Each says its name and value. |
 | Menus | Return opens a menu, the arrow keys move in it, and Return chooses | The items have names. |
-| Finder | All parts | The things are lines of a list. |
-| Moving over the song | [The arrow keys, Return and Escape](#moving-over-the-song) | The surface itself is drawn. What is near has names. |
+| List of places | The arrow keys, then Return | A tree of names, with the place that is open. |
+| The song | Tab goes to the parts, the heads and the blocks | Each block says its track, its part and its pattern. |
+| Library | All parts | The things are lines of a list. |
+| Map | [The arrow keys, Return and Escape](#moving-with-the-keys-on-the-map) | The map says the name of the box that you reach. |
 | Notes tab | [Its own keys](ref/ref-keys.md) for notes that are there | The grid says which track and part it shows. |
 | Command line | All commands | The answers are text over the field. |
 | Export room | All parts | Fields and buttons with names. |
@@ -42,24 +44,38 @@ Table: Keys that work everywhere
 | Arrow keys | Move a knob by one step. |
 | Page Up, Page Down | Move a knob by ten steps. |
 | Home, End | Move a knob to its lowest or highest value. |
-| / | Opens the finder. |
-| Escape | Closes what is on top: a menu, the finder or a room. With none of them open, it goes one step out. |
+| / | Opens the Library. |
+| Escape | Closes what is on top: a menu, the Library or a room. With none of them open, it closes the editor under the song. |
 | Command-Z, Command-Shift-Z | Take back a change, and make it again. |
 
 On Windows and Linux, use Control in place of Command.
 
-## Moving over the song
+## Moving through the places
 
-Table: Keys on the song and on the map
+The list of places is a tree. It is the shortest way from one editor to another.
+
+To open the mix by keyboard:
+
+1. Press Tab until the ring is in the list of places.
+2. Press the down arrow until you reach **Whole song**.
+3. Press the right arrow.
+   Its places appear under it.
+4. Press the down arrow until you reach **Mix**, and press Return.
+   The mix opens under the song.
+
+## Moving with the keys on the map
+
+Table: Keys on the map
 
 | Key | Function |
 | --- | --- |
 | 0 | Shows all of it. |
 | +, - | Go nearer and further. |
-| Arrow keys | Go from one thing to the next. |
-| Return | Goes up to the thing until it fills the window, and back. |
+| Arrow keys | Go from one box to the next. |
+| Return | Goes to the box, or opens it if it holds no others. |
+| Escape | Goes one step out. |
 
-The finder is the shorter way to a thing that you can name.
+The Library is the shorter way to a thing that you can name.
 
 To go to a thing by its name:
 
@@ -90,7 +106,7 @@ To make this the open song:
 
 ## Writing a song by typing
 
-The [Script room](#room:script/in) has a line for commands at its foot. Each command answers in words over the line.
+The [Script room](#room:script/in) has a line for commands under the script. Each command answers in words over the line.
 
 To write notes for a track and to hear them:
 
@@ -132,7 +148,7 @@ To find and to read a chapter:
 2. Type the subject.
 3. Press the down arrow until you reach the chapter.
 4. Press Return.
-   The chapter fills the window.
+   The chapter opens over the song.
 
 The tables of the manual are real tables, so a screen reader can read them by row and by column. Headings give the structure of each page.
 
@@ -172,7 +188,7 @@ end
 ## Notes
 
 - A screen reader can take Space, Return and the arrow keys for itself. Use its command that passes the next key to the page.
-- The zoom of the browser makes the whole window larger. The zoom of the page makes things larger and leaves the bar as it is.
+- The zoom of the browser makes the whole window larger. At 200% and 400% the window takes the shape that it has on [a phone](phone.md), so nothing is lost at the side.
 
 ## Related topics
 

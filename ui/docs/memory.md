@@ -39,11 +39,12 @@ A new song has no limits of its own. The box **Limits on the song** holds the so
 
 To give a song a set of limits:
 
-1. Click the tab **Sound** in the drawer.
-2. Move to the right end of the tab, to the box **Limits on the song**.
-3. Choose a machine in the list, for example **32 operators**.
+1. Click the name of a track.
+2. Click the tab **Sound**.
+3. Move to the right end of the tab, to the box **Limits on the song**.
+4. Choose a machine in the list, for example **32 operators**.
    The song now plays inside its limits.
-4. Click **More** in the box to see each limit and to change one alone.
+5. Click **More** in the box to see each limit and to change one alone.
 
 Choose **No limits** to take them all off. [Limits](limits.md#named-sets-of-limits) lists what each set holds.
 

@@ -14,16 +14,14 @@ To play a short recording from the keys, use [a sample](samples.md). To repeat w
 
 To open the room on a new track:
 
-1. Click **Everything** in the bar.
-   The whole song is on the screen, with its sounds beside it.
-2. Click the empty box under the last sound.
-   It comes near.
-3. Click its plus sign, and choose **Recordings**.
+1. Click **Add a sound**, under the last track of the song.
+   A menu shows the kinds of track.
+2. Choose **Recordings**.
    [The Recording room](#room:recording/in) opens on the new track.
 
-To open the room on a track that has recordings, choose the track and press **Record and edit** in the drawer. A click on a clip opens [its notes](sung-notes.md), and **Waveform** there opens the room. You can also drop a sound file on the song: it makes a track by itself.
+To open the room on a track that has recordings, click the name of the track, and press **Record and edit** on its tab **Sound**. A click on a clip opens [its notes](sung-notes.md), and **Waveform** there opens the room. You can also drop a sound file on the song: it makes a track by itself.
 
-**Close** in the bar, or the Escape key, returns to the song.
+The cross at the top right, or the Escape key, returns to the song.
 
 ![The Recording room: 1 brings in a file, 2 what a drag does, 3 the grid that clips move by, 4 the clips on the bars, 5 the chosen clip, 6 records, 7 the settings of the clip, 8 the buttons that cut it, 9 the settings of its tempo](img/recording-clip.png)
 
@@ -105,7 +103,7 @@ The box **Clip** sets the level, the pitch and the fades, and plays the clip mor
 
 Two clips that overlap both play. To blend two clips that meet or overlap, choose the first and press **Blend**.
 
-The level, the pitch and the fades of every clip are in the drawer too, on the tab **Sound** of the track.
+The level, the pitch and the fades of every clip are also on the tab **Sound** of the track.
 
 ## Following the tempo of the song
 

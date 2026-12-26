@@ -38,7 +38,7 @@ The year and the place of a genre say where it stands on [the map](library.md) o
 
 To compose a song:
 
-1. Open the [Compose room](#room:compose/in), or choose **Write a new song** in the menu of the song.
+1. Open the [Compose room](#room:compose/in), or choose **Write a new song…** in the menu of the song.
 2. Choose a genre in the list at the left.
    The card says how fast it is, what its beat and its chords are and who plays.
 3. Press **Hear** under **A new song**.
@@ -283,7 +283,7 @@ Table: Fields for the players
 To change the beat of House and hear it:
 
 1. Open the [Script room](#room:script/in).
-2. Type `genre house` in the line at the foot, and press Return.
+2. Type `genre house` in the line for commands, and press Return.
    The answer says what the genre is.
 3. Type `genre drums.kick [0, 10]`, and press Return.
 4. Type `genre hear`, and press Return.

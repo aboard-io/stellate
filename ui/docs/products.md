@@ -55,14 +55,14 @@ Use it when you want a song to start from, or a part that you can change. You ma
 To open the Composer:
 
 1. Click the name of the song in the bar.
-2. Choose **Write a new song**.
+2. Choose **Write a new song…**.
    The Compose room opens.
 3. Choose a genre, or start from an idea of your own.
 4. Turn the dials, and listen to what they do.
 5. Write the song.
    It becomes the open song.
 
-A genre in the finder has **Write a song**, which writes one at once.
+A genre in the Library has **Write a song**, which writes one at once.
 
 It gives the others a song, with its tracks and parts. A genre is a script too, so SPL can write one, and `band.newSong` makes a song from a script.
 
@@ -74,7 +74,7 @@ The Studio is where a song is put together. It shows time from left to right and
 
 Use it for every song that you want to finish. The other products lead here.
 
-The Studio is what you see when STELLATE opens: the song, with the drawer under it. To come back to it from another place, click **Song** in the bar.
+The Studio is what you see when STELLATE opens: the song, with the editor of what you choose under it. To come back to it from another place, click **Song** in the list of places.
 
 It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **Export** in the menu of the song makes files for other programs.
 
@@ -88,12 +88,12 @@ Use it when a preset is close to what you want, or when you want an instrument t
 
 To open the Modeler on a track:
 
-1. Click the head of a track.
-2. Click the tab **Sound** in the drawer.
+1. Click the name of a track.
+2. Click the tab **Sound**.
    The boxes of the sound appear.
 3. Click **Shape it**.
    The NEURON room opens with this sound. It shows the voices and what moves them.
-4. Click **Close** in the bar to go back to the song.
+4. Click the cross at the top right to go back to the song.
 
 It gives the others an instrument. The sound belongs to the track, so the Composer's notes play it, and the Rack can stand in its place. In a script, the `instrument` libraries build one from parts.
 
@@ -127,9 +127,9 @@ Use it for a lead line with words, a choir, or a speaker. You make a track that 
 
 To open the Voice:
 
-1. Click the head of the track that is to sing.
-2. Choose **Change the sound** in its menu.
-   The finder opens at the sounds.
+1. Click the name of the track that is to sing.
+2. Click the three dots on its head, and choose **Change the sound…**.
+   The Library opens at the sounds.
 3. Click **Voice**, and choose a singer.
 4. Click **Use on**.
    The notes of the track are now sung. The tab **Sound** has a box for the words.
@@ -147,10 +147,10 @@ Use it to do a thing many times, to do it exactly, or to do something that has n
 To open SPL:
 
 1. Go to [the Script room](#room:script/in).
-   It has a field for a script, and a line for commands at the foot.
-2. Type `bpm 118` in the line at the foot, and press Return.
+   It has a field for a script, and a line for commands under it.
+2. Type `bpm 118` in the line for commands, and press Return.
    The tempo of the song changes.
-3. Open a script from the shelf **Scripts** in the finder to read and change a longer one.
+3. Open a script from the shelf **Scripts** in the Library to read and change a longer one.
 
 It joins the others. Each product writes what it made as SPL, and runs what another wrote.
 
@@ -170,9 +170,9 @@ To open an instrument from Play:
 3. Click a group.
 4. Click Stellate 85, Drone Lab or another one.
 5. Click **Open**.
-   The instrument fills the window.
+   The instrument opens over the song.
 
-It gives the others tracks or a song. In the Stellate 85, **FILE** has **KEEP IN SONG**, which adds its four tracks to your song, and **OPEN AS A NEW SONG**. Drone Lab has **KEEP IN SONG** too. In a studio such as Acid Line, **Keep as my song** replaces the open song with the one that you made there.
+It gives the others tracks or a song. In the Stellate 85, **FILE** has **KEEP IN SONG**, which adds its four tracks to your song, and **OPEN AS A NEW SONG**. Drone Lab has **Keep in song** too. In a studio such as Acid Line, **Keep as my song** replaces the open song with the one that you made there.
 
 Read next: [Studios and rooms](studios.md).
 

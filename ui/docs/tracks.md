@@ -25,22 +25,23 @@ A track that sings is of the third kind, with a voice for its sound: see [Voices
 
 ## The head of a track
 
-![The head of a track: 1 the name, 2 solo, 3 mute, 4 the level, 5 the notes of the track, 6 the name in the drawer, 7 the menu of the track](img/tracks-head.png)
+![The head of a track: 1 the name, 2 solo, 3 mute, 4 the menu of the track, 5 the level, 6 the notes of the track, 7 the name in the editor](img/tracks-head.png)
 
 Table: The head of a track
 
 | Control | Function |
 | --- | --- |
-| The name | Chooses the track. The drawer shows it. |
+| The name | Chooses the track, and opens its editor under the song. |
 | **S** | Plays this track alone, or with the others that have **S** on. |
 | **M** | Silences the track. |
+| Three dots | Open the menu of the track. |
 | Slider | Sets the level of the track in the mix. |
 
-**S** is there on the chosen track, and on a track that has the pointer over it. When you are far away, the head shows the name alone.
+**S** is there on the chosen track, and on a track that has the pointer over it. On a phone, the head has the name, **M** and the three dots.
 
 ## The menu of a track
 
-Click the button with three dots in the drawer to open the menu of the chosen track. A click with the right button of the mouse on the head of a track opens it too.
+Click the three dots on the head of a track to open its menu. A click with the right button of the mouse on the head opens it too.
 
 Table: The menu of a track
 
@@ -50,17 +51,18 @@ Table: The menu of a track
 | **Unfreeze track** | Brings back the original track. |
 | **Bounce in place** | Makes an audio track and mutes the original. |
 | **Bounce this part in place** | Makes a copy of the chosen part as audio. |
-| **Change the sound** | Opens the finder at the sounds. |
-| **Rename** | Changes the name. |
-| **Change over the song** | Draws [a line](automation.md) that moves a control during the song. |
-| **Microphone** | Places a microphone in front of the sound. |
+| **Change the sound…** | Opens the Library at the sounds. |
+| **Sounds like this** | Finds the sounds in the Library that are most like this one. |
+| **Rename…** | Changes the name. |
+| **Change over the song…** | Draws [a line](automation.md) that moves a control during the song. |
+| **Microphone…** | Places a microphone in front of the sound. |
 | **Duplicate** | Adds a copy of the track, with its notes and its sound. |
 | **Move up**, **Move down** | Move the track one place. |
 | **Remove** | Removes the track and its notes. |
 
 ## Freezing a track
 
-Open the three dots at the top of the drawer and choose **Freeze track**.
+Click the three dots on the head of the track and choose **Freeze track**.
 The track plays a recording of itself. Its instruments, inserts and EQ are
 in the recording. The fader, pan, sends and their changes over the song
 still work. The group, returns and master still run as you listen.
@@ -82,19 +84,17 @@ that part and includes the sound that dies away after it, up to 30 seconds.
 
 To add a track:
 
-1. Move the page down to the end of the tracks.
-2. Click the **+** under the last track. Its name is **Add a sound**.
+1. Click **Add a sound**, under the last track.
    A menu shows the kinds of track.
-3. Choose a kind, for example **Drums**.
-   The new track appears under the others, and the drawer shows it.
+2. Choose a kind, for example **Drums**.
+   The new track appears under the others.
 
 A sound file that you [drop on the window](files.md#dropping-a-file-on-the-window) makes a track of recordings by itself. A song that has 32 tracks takes no more: remove one first.
 
 To remove a track:
 
-1. Click the head of the track.
-2. Click the button with three dots in the drawer.
-3. Choose **Remove**.
+1. Click the three dots on the head of the track.
+2. Choose **Remove**.
    The row goes away, and the tracks under it move up.
 
 Undo brings the track back.
@@ -103,7 +103,7 @@ Undo brings the track back.
 
 A script and the command line look for a track by its name, so a name such as Bass or Keys is useful. A track that gets a new sound can take the name of the sound.
 
-Choose **Rename** in the menu of the track to change its name, and **Move up** or **Move down** to change its place. The order has no effect on the sound.
+Choose **Rename…** in the menu of the track to change its name, and **Move up** or **Move down** to change its place. The order has no effect on the sound.
 
 ## Running a command on the open song
 
@@ -112,8 +112,8 @@ Some jobs have a command and no button. The [Script room](#room:script/in) runs 
 To run a command on the open song:
 
 1. Open the Script room.
-   A script that does nothing yet appears, with a line for commands at the foot.
-2. Click the line at the foot, which says "One line. Try: bpm 120".
+   A script that does nothing yet appears, with a line for commands under it.
+2. Click the line for commands, which says "One line. Try: bpm 120".
 3. Type the command, for example `track.move from=2 to=0`.
 4. Click **Do it**.
    The answer appears over the line, and the song is changed.
@@ -124,14 +124,14 @@ Undo takes the change back. A longer script goes in the field at the top, and **
 
 To hear one track alone:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Click **S** on it.
    The button is lit, and the other tracks go silent.
 3. Click **S** on a second track to hear the two together.
 4. Click each lit **S** again.
    All the tracks are heard.
 
-**M** has the opposite effect: it takes one track out. A mute belongs to the song and is kept with it. To take a track out of one part only, give it no notes there: see [Arranging a song](timeline.md#building-the-form-of-a-song).
+**M** has the opposite effect: it takes one track out. A mute belongs to the song and is kept with it. To take a track out of one part only, leave it out there: see [Silence in a part](timeline.md#silence-in-a-part).
 
 ## Sending tracks through a group
 
@@ -139,10 +139,10 @@ A group, also called a bus, is a channel that several tracks go through. One lev
 
 To send a track through a group:
 
-1. Click the tab **Mix** in the drawer.
+1. Click **Mix** under **Whole song** in the list of places.
 2. Click **New group**.
    A strip for the group appears.
-3. Drag the box at the foot of the strip of a track onto the group.
+3. Drag the name of a track, in the box **Where it goes**, onto the group.
    The track now goes to the group, and the group goes to the master.
 
 [Mixing](mixing.md) describes the controls of a group.
@@ -153,7 +153,7 @@ A track of the kind **Bass** plays one note at a time. Glide makes the pitch sli
 
 To set the glide of a track:
 
-1. Click the head of the track, and the tab **Sound**.
+1. Click the name of the track, and the tab **Sound**.
 2. Find the box **Playing**.
 3. Turn **Glide** up.
    Each note slides from the one before.
@@ -187,9 +187,9 @@ note.add notes=[{s: 0, n: 48, l: 5, v: 100}, {s: 4, n: 55, l: 3, v: 100}, {s: 8,
 
 To give a track another sound:
 
-1. Click the head of the track.
-2. Choose **Change the sound** in its menu.
-   The finder opens at the sounds, in groups such as **Keys** and **Woodwind**.
+1. Click the name of the track.
+2. Click the three dots on its head, and choose **Change the sound…**.
+   The Library opens at the sounds, in groups such as **Analogue** and **Voices**.
 3. Type a word, or click a group.
 4. Click a sound.
    It plays, and its controls appear under the list.
@@ -205,7 +205,7 @@ A sound that you change stays in the song. To have it in other songs, keep it.
 
 To keep a sound:
 
-1. Click the head of the track, and the tab **Sound**.
+1. Click the name of the track, and the tab **Sound**.
 2. Click **Keep it**.
    The sound is in the library, under its name.
 

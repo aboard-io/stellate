@@ -102,4 +102,4 @@ Left, in this order:
 7. **The menus of the bar** (song, key, tempo, export) become the library's menus.
 8. **The rooms in a frame** (`ui/room.html`) lose their frame, one studio at a time.
 9. **Two editors at once** on a wide window: the second beside the first, by a drag of its tab.
-10. **The manual's chapters** that teach the drawer and the plane, about 30, are written again for the places.
+10. **The manual** tells of the places: each chapter says where a thing is in the list, the editor or the Library.

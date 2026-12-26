@@ -31,7 +31,7 @@ Table: No sound, while the song plays
 | The browser has silenced the tab. | Open the menu of the tab and let it sound again. |
 | An iPhone is on silent. | Turn the silent switch to ring. |
 | The browser waits for a click. | Click in the page, then click **Play**. |
-| The song is turned down. | Raise **Song level** in the tab **Mix**. |
+| The song is turned down. | Raise **Song level** in **Mix**. |
 | A track is on solo. | Click each **S** that is in colour. |
 | The track is silenced. | Click its **M**. |
 | The track has no notes in this part. | Click **Add notes here** in the tab **Notes**. |
@@ -42,7 +42,7 @@ To find the cause when the table does not help:
 1. Choose **Keep a copy** in the menu of the song.
 2. Load the page again.
 3. Click **Play**.
-4. If there is still no sound, open River from **Demo songs** in the finder.
+4. If there is still no sound, open River from **Demo songs** in the Library.
 5. Click **Play**.
    If River sounds, the fault is in your song. If it does not, try another browser.
 
@@ -78,7 +78,7 @@ Table: A song that is missing
 | Cause | Remedy |
 | --- | --- |
 | Another song was opened over it. | Press Command-Z (Control-Z on Windows and Linux) before you load the page again. |
-| You kept a copy. | Look in the finder, under **Songs** and **Yours**. |
+| You kept a copy. | Look in the Library, under **Songs** and **Yours**. |
 | The page is open in another browser, another profile or a private window. | Open the browser that you used before. |
 | The address is different, or the installed app is open and not the browser. | Open the same address, or the browser page. |
 | The site data of the browser was cleared. | Open a disk that you saved. |
@@ -162,13 +162,13 @@ To find the error in a long script:
 
 ## MIDI that is not seen
 
-A MIDI keyboard plays the chosen track when it is turned on in the tab **Perform**.
+A MIDI keyboard plays the chosen track when it is turned on in **Perform**.
 
 To play from a MIDI keyboard:
 
 1. Connect the keyboard to the computer.
-2. Click the head of the track that it is to play.
-3. Click the tab **Perform**.
+2. Click the name of the track that it is to play.
+3. Click **Perform** under **Whole song** in the list of places.
 4. Turn on **MIDI keyboard**.
    The browser asks whether the page can use MIDI.
 5. Allow it.

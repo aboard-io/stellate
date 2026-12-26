@@ -56,19 +56,17 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Destination | The control that a modulation source moves. [Destinations](ref/ref-destinations.md) |
 | Detune | To set a sound a little above or below its pitch. |
 | Distortion | A change to the shape of a wave that adds new harmonics. [Effects](effects-rack.md#distortion) |
-| Map | The view that holds the song, the Library and this manual on one surface that you zoom. [The window](studio-window.md#the-map) |
-| Drawer | The panel at the foot of the window, with a tab for each kind of work. [The window](studio-window.md#the-drawer) |
 | Driver | A program that plays chip sounds from tables of values. [Chips](chips.md#the-driver) |
 | Dry | The sound without the effect. The opposite is wet. |
 | Ducking | Lowering one sound while another plays. [Mixing](mixing.md#lowering-one-track-when-another-plays) |
 | Duty cycle | The part of its period for which a pulse wave is high. It changes the tone. |
+| Editor | The area under the song, with a tab for each kind of work. On a phone it fills the screen. [The window](studio-window.md#the-editor) |
 | Envelope | The course of a level or another value during a note. [The sound of a track](sound.md#shaping-a-note-with-an-envelope) |
 | Equaliser, EQ | A set of filters that raise or lower parts of the sound. [Mixing](mixing.md#using-the-equaliser) |
 | Euclidean rhythm | A number of hits spread as evenly as possible over a number of steps. [Rhythm](rhythm.md#making-a-euclidean-rhythm) |
 | Fader | The control that sets the level of a track. |
 | Feedback | Sending the output of an effect or an operator back into it. |
 | Filter | A part of a sound that removes some frequencies and keeps others. [Filters](filters.md) |
-| Finder | The list of everything in the Library, which the key / opens. [The Library](library.md#the-finder) |
 | Flanger | An effect that adds a very short moving delay, which makes a sweeping sound. |
 | FM | Frequency modulation: one wave moves the pitch of another so fast that the tone changes. [The sound of a track](sound.md#one-wave-that-bends-another) |
 | Formant | A peak in the sound of a voice that makes a vowel. [Filters](filters.md#vowel-filters) |
@@ -98,9 +96,9 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Lane | A row under a pattern or a track that holds changing values. [Automation](automation.md) |
 | Latency | The time between an action and its sound. |
 | Level | How loud a sound is. |
-| LFO | Low-frequency oscillator: a slow wave that moves a control. [Modulation](modulation.md#the-oscillator-window) |
+| LFO | Low-frequency oscillator: a slow wave that moves a control. [Modulation](modulation.md#the-waves-of-a-track) |
 | Library | A file of functions that a script can load with `use`. [Modules](spl-modules.md) |
-| Library, the | Everything that comes with STELLATE, on the map and in the finder. [The Library](library.md) |
+| Library, the | Everything that comes with STELLATE, in one list and on a map of its own. [The Library](library.md) |
 | Limiter | An effect that holds a sound below a level. [Mixing](mixing.md#finishing-on-the-master) |
 | List | Values in order, in square brackets. [Types](spl-types.md) |
 | Loop | Music that repeats, or a part of a script that repeats. |
@@ -113,7 +111,6 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | --- | --- |
 | Major | A scale or a chord whose third is four semitones above its root. |
 | Mangle | A small program that changes the notes of a pattern as they play. The written notes stay as they are. [Mangles](mangles.md) |
-| Map | Values with names, in braces. [Types](spl-types.md) |
 | Master | The last part of the mixer, through which every sound goes. [Mixing](mixing.md#finishing-on-the-master) |
 | Meter | The number of beats in a bar, such as 4/4. Also a display of a level. [Rhythm](rhythm.md) |
 | MIDI | A standard for sending notes and controls between instruments. [MIDI](midi.md) |
@@ -162,7 +159,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Rest | A silence of a known length. |
 | Reverb | An effect that adds the sound of a space. [Effects](effects-rack.md#reverb) |
 | Ring modulation | Multiplying two sounds, which gives the sums and differences of their frequencies. |
-| Room | A screen that fills the window for one kind of work, such as Export or Score. [The window](studio-window.md#rooms) |
+| Room | A screen for one kind of work, in the place of the song, such as Export or Score. [The window](studio-window.md#rooms) |
 | Root | The note on which a chord or a scale is built. |
 | Route | A connection from a modulation source to a control, with an amount. [Modulation](modulation.md#sources-routes-and-destinations) |
 

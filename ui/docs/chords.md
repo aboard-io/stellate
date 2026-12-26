@@ -10,9 +10,9 @@ Use a progression to choose the harmony of a part of the song: which chords play
 
 To write the notes of a chord part yourself, use [the note editor](notes.md) or the cells on this page. To write two or more tunes that sound together, use [counterpoint](counterpoint.md).
 
-## The tab Chords
+## The editor Chords
 
-Arranging a song shows the chords under the names of its parts. The tab **Chords** in the drawer has the chords of the chosen part, one card for each.
+The song shows its chords under the names of the parts. A click on one opens the editor **Chords**, which has the chords of the chosen part, one card for each. **Chords** is also under **Whole song** in the list of places.
 
 A click on a card plays the chord. **Next** has chords that often follow the last one, and a click adds one. **Where they play** says how many parts use these chords, and which tracks move with them.
 
@@ -92,7 +92,7 @@ To choose a note yourself:
 
 ## How a track follows the chords
 
-A pattern is written over the first chord, which is the home chord. When the chord changes, a track that follows moves its notes. **How each sound follows**, at the foot of the Chords room, has a menu for each track.
+A pattern is written over the first chord, which is the home chord. When the chord changes, a track that follows moves its notes. **How each sound follows**, the last box of the Chords room, has a menu for each track.
 
 Table: The ways a track can follow
 
@@ -103,7 +103,7 @@ Table: The ways a track can follow
 | **By semitones** | Moves every note by the same number of semitones as the root. |
 | **Chord notes** | Moves each note to a note of the chord. |
 
-**Make every sound follow**, on the tab **Chords**, sets all the tracks at once. In a script, [`track.follow`](ref/cmd-track.md#track-follow) sets one.
+**Make every sound follow**, in **Chords**, sets all the tracks at once. In a script, [`track.follow`](ref/cmd-track.md#track-follow) sets one.
 
 ## In SPL
 

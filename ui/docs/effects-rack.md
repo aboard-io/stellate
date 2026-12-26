@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab **Effects** in the drawer holds the ones of the chosen track.
+An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab **Effects**, in the editor under the song, holds the ones of the chosen track.
 
 ## Purpose
 
@@ -26,8 +26,6 @@ Table: Controls of an insert
 | Handle in the picture | Two knobs | None | Turns two knobs of the effect at once. |
 | Knobs and menus | 0 to 100, or a list | From the effect | Set the effect. [The effect types](ref/ref-inserts.md) lists them. |
 | **Ducked by**, **Second input** | A track, or a drum | **Itself**, **Nothing** | Chooses the sound that the effect listens to. Only some effects have it. |
-
-Each effect is also a card on the page of the song, in the folder **Effects**. Double-click it to fill the window with its knobs.
 
 An effect on one drum is on the tab **Sound**, beside the knobs of the drum that you chose.
 
@@ -65,7 +63,7 @@ The two settings and their values appear in the picture while you hold the handl
 
 To add an effect to a track:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Open the tab **Effects**.
 3. Click **Add an effect**.
    A menu shows the effects by kind.
@@ -88,11 +86,11 @@ Table: The menu of effects
 
 The last item of the menu opens a list of all the others.
 
-An effect can also come with its knobs already set. The shelf **Effects** of the finder holds them by kind.
+An effect can also come with its knobs already set. The shelf **Effects** of the Library holds them by kind.
 
 To use one of them:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Click **Library** in the bar.
 3. Click the shelf **Effects**.
 4. Click a kind.

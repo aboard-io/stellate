@@ -2,7 +2,9 @@
 
 <!-- tutorial -->
 
-A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. There are six courses, a page that trains the ear and a page on the circle of fifths. This page shows how to work through them, and gives a recording to hear beside each subject.
+A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. There are six courses, a page that trains the ear and a page on the circle of fifths.
+
+To write a first piece with help at every step, begin with [Write my first song](first-song.md). This page shows how to work through them, and gives a recording to hear beside each subject.
 
 ## What you make
 
@@ -28,16 +30,16 @@ Table: The courses
 
 ## Open a course
 
-To open a course from the finder:
+To open a course from the Library:
 
 1. Click **Library** in the bar.
 2. Click the shelf **Learn**.
 3. Click **Lessons**.
-   The eight subjects stand in a list.
+   The subjects stand in a list, with pieces for the piano before them.
 4. Click a subject.
 5. Click **Start**.
-   The course fills the window, at the lesson where you left it.
-6. Press **Close** when you want to go back to the song.
+   The course opens over the song, at the lesson where you left it.
+6. Click the cross at the top right when you want to go back to the song.
 
 ## Work through a lesson
 

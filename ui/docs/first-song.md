@@ -11,15 +11,16 @@ A song in STELLATE is a set of patterns, one or more for each track, and a list 
 To open the lesson:
 
 1. Click **Library** in the bar.
-2. Click **Learn**, and then **Lessons**.
-3. Click **Write my first song**.
-4. Click **Start**.
+2. Click **Learn**.
+3. Click **Lessons**.
+4. Click **Write my first song**.
+5. Click **Start**.
    The four styles appear.
-5. Click a style.
+6. Click a style.
 
 [Open the lesson now](#course:first/in)
 
-House is a loop that goes round while you work, in ten steps. Each step adds one thing: the kick, the clap, the hats, the rhythm of the bass, its notes, the chords, a second chord, the hook, the plan of the song and a last look at it.
+House is a loop that goes round while you work, in ten steps. The first steps write the kick, the clap and the hats. Then come the bass, the chords and the hook. The last steps make a plan of the whole song and look back at it.
 
 ![A step of the house lesson: 1 play and stop, 2 the layers, 3 why the layer is there, 4 the sixteen steps of the bar, 5 what the lesson says of your pattern, 6 patterns to begin from](img/first-song-lesson.png)
 
@@ -97,7 +98,7 @@ To choose another sound for the bass:
 3. Click the field **Find anything**, and type `fat saw`.
 4. Click **Fat saw bass**.
    The sound plays, and what you can do with it appears under the list.
-5. Click **Use on Bass**.
+5. Click **Use on**, which has the name of the track after it.
    The track takes the sound and its name.
 6. Click the cross beside **Library** to close it.
 

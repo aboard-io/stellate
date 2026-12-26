@@ -2,7 +2,9 @@
 
 <!-- start -->
 
-The window has a bar at the top, a list of places at the left and the song beside it. The editor for what you choose opens under the song. A second view, the map, shows the same places as boxes on one surface. The buttons **Song** and **Map** in the bar change from one to the other, and the music plays on.
+The window has a bar at the top, a list of places at the left and the song beside it. The editor for what you choose opens under the song. A second view, the map, shows the same places as boxes on one surface.
+
+The buttons **Song** and **Map** in the bar change from one view to the other, and the music plays on.
 
 ![The window: 1 the bar, 2 the list of places, 3 the parts of the song, 4 the chords, 5 the heads of the tracks, 6 the notes of a track, 7 the editor of the chosen track, 8 its tabs, 9 the cross that closes it](img/studio-window-parts.png)
 
@@ -101,8 +103,8 @@ Table: The rooms
 
 | Room | What it is for | Another way to open it |
 | --- | --- | --- |
-| **Finish the mix** | [The loudness and tone](mixing.md) of the finished song. | |
-| **Model a recording** | [An instrument](models.md) made from a recording of single notes. | **Model a recording** in the **Sound** tab |
+| **Finish the mix** | [The loudness and tone](reference.md) of the finished song. | |
+| **Model a recording** | [An instrument](model-recording.md) made from a recording of single notes. | **Model a recording** in the **Sound** tab |
 | **Remix**, **Decks** | [Playing live](live.md), with one song or two. | **Remix** and **Decks** in the **Perform** tab |
 | **Video** | [Cutting the video](video.md). | **Edit** in the **Video** tab |
 | **Export** | [Sound, notes and video](exporting.md) as files. | **Export…** in the menu of the song |

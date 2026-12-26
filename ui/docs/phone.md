@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-STELLATE runs in the browser of a phone, with the same songs and the same sound engine as on a computer. The window shows the song in the same way, with a bar at the top and a drawer at the foot.
+STELLATE runs in the browser of a phone, with the same songs and the same sound engine as on a computer. It has the same places too, but it shows one at a time, over the whole screen.
 
 ## Purpose
 
@@ -12,17 +12,21 @@ For what a browser needs, see [Setting up](setting-up.md). For sound with no net
 
 ## The window on a phone
 
-![STELLATE on a phone: 1 the menu of the song, 2 plays the song, 3 the finder, 4 the parts of the song, 5 the tracks, 6 the tabs of a track, 7 the tabs of the song, 8 opens the drawer](img/phone-window.png)
+![STELLATE on a phone: 1 the list of places, 2 the menu of the song, 3 the Library, 4 the song or the map, 5 plays the song, 6 the parts of the song, 7 a track, 8 the menu of a track](img/phone-window.png)
 
-The bar takes two lines. The drawer starts closed, and its tabs stay in view.
+The bar takes two lines and stays at the top. The song is under it. An editor, a room or the Library takes the place of the song, with a back arrow at its top left.
+
+![The sound of a track on a phone: 1 goes back to the song, 2 the name of the track, 3 its tabs](img/phone-editor.png)
 
 Table: What is different on a phone
 
 | On a computer | On a phone |
 | --- | --- |
-| **Library** is a word in the bar. | A magnifying glass opens the finder, over the whole window. |
-| The heads of the tracks stand at the left. | A track shows its colour and its notes. Tap it to choose it. |
-| The key is in the bar. | Turn the phone on its side to see it. |
+| The list of places stands at the left. | The button at the top left opens it over the song. |
+| **Library** is a word in the bar. | A magnifying glass opens the Library, over the whole screen. |
+| The editor stands under the song. | The editor fills the screen, and its boxes go down the page. |
+| The head of a track has its level and **S**. | The head has the name, **M** and three dots. The level is in the mix. |
+| **−** and **+** make the bars narrower and wider. | A finger moves the song sideways. |
 
 ## Moving about with a finger
 
@@ -31,19 +35,28 @@ Table: Touch, and what it does
 | Touch | Effect |
 | --- | --- |
 | Tap | Does what a click does. |
-| Double tap | Goes to the thing until it fills the window. |
-| Drag an empty place | Moves the page. |
-| Two fingers, apart or together | Go nearer or further. |
+| Press and hold a block of notes | Opens its menu. |
+| Drag up or down | Moves the page. |
+| Two fingers, apart or together | On the map, go nearer or further. |
 | Drag on a knob | Turns it. |
 
 To work on a track:
 
-1. Tap the notes of the track.
-   The drawer shows the name of the track.
-2. Tap a tab, such as **Sound**.
-   The drawer opens.
-3. Drag the content of the drawer up to see more of it.
-4. Tap the arrow at the right of the tabs to close the drawer.
+1. Tap the name of the track.
+   Its sound fills the screen, with the tabs **Notes**, **Effects** and **Movement**.
+2. Tap a tab, such as **Notes**.
+3. Drag up to see more of it.
+4. Tap the back arrow at the top left.
+   The song is back.
+
+To go to the mix, the chords or a room:
+
+1. Tap the button **Places**, at the top left of the bar.
+   The list of places opens over the song.
+2. Tap a name with an arrow, such as **Whole song**.
+   Its places appear under it.
+3. Tap a place, such as **Mix**.
+   It fills the screen.
 
 ## Turning the sound on with a phone
 
@@ -86,7 +99,7 @@ To bring a song from a computer to a phone:
 1. On the computer, choose **Save as a disk** in the menu of the song.
 2. Send the picture to the phone, for example by a cloud folder.
 3. On the phone, tap the name of the song.
-4. Choose **Open a file**.
+4. Choose **Open a file…**.
    The browser asks for a file.
 5. Choose the picture.
    The song opens in place of the one that was open.
@@ -112,4 +125,4 @@ drums kick x...x...x...x... snare ....x.......x... hat ..x...x...x...x.
 - [Setting up](setting-up.md) says what the browser keeps and how to work with no network.
 - [Files](files.md) describes each way to keep and open a song.
 - [Notes and the note editor](notes.md) describes the tools for notes.
-- [The window](studio-window.md) describes the song, the map and the rooms.
+- [The window](studio-window.md) describes the places of the window.

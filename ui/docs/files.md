@@ -22,7 +22,7 @@ Table: The ways to keep a song
 
 | Way | What you get | When to use it |
 | --- | --- | --- |
-| **Keep a copy** | A copy in this browser, under Songs in the finder. | For versions of a song as you work. |
+| **Keep a copy** | A copy in this browser, under Songs in the Library. | For versions of a song as you work. |
 | **Save as a disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
 | **Copy a link** | An address that holds the song. | To send a small song in a message. |
 
@@ -38,10 +38,10 @@ Table: The menu of the song
 | --- | --- |
 | **New song** | Opens an empty song with four tracks. |
 | **Write a new song** | Opens the Compose room: see [Genres](genres.md). |
-| **Open** | Opens the finder at the songs, with yours first. |
+| **Open…** | Opens the Library at the songs, with yours first. |
 | **Open a file** | Opens a file from your computer. |
 | **Keep a copy** | Keeps the song in this browser, under its name. |
-| **Rename** | Changes the name of the song. |
+| **Rename…** | Changes the name of the song. |
 | **Export** | Opens [the Export room](exporting.md). |
 | **Save as a disk** | Saves the picture that holds the song. |
 | **Copy a link** | Copies the address that holds the song. |
@@ -53,14 +53,14 @@ Table: The menu of the song
 To keep a copy of the open song:
 
 1. Click the name of the song in the bar.
-2. Choose **Rename**, if the name is not the one that you want.
+2. Choose **Rename…**, if the name is not the one that you want.
 3. Click the name again, and choose **Keep a copy**.
-   A line at the foot says that the song is kept, under Songs, Yours.
+   A message says that the song is kept, under Songs, Yours.
 
 To open a copy:
 
-1. Choose **Open** in the menu of the song.
-   The finder opens at the songs.
+1. Choose **Open…** in the menu of the song.
+   The Library opens at the songs.
 2. Click **Yours**.
 3. Click the song.
 4. Click **Open**.
@@ -72,7 +72,7 @@ To save a song as a disk, choose **Save as a disk** in the menu of the song. The
 
 To open a disk:
 
-1. Choose **Open a file** in the menu of the song.
+1. Choose **Open a file…** in the menu of the song.
    The browser asks for a file.
 2. Choose the picture.
    The song replaces the open one.
@@ -81,7 +81,7 @@ The dots have spare information, so a picture that a message service has changed
 
 ## Dropping a file on the window
 
-You can drag a file from the desktop onto the window, in place of **Open a file**.
+You can drag a file from the desktop onto the window, in place of **Open a file…**.
 
 Table: The files that STELLATE opens
 
@@ -100,7 +100,7 @@ To put a sound file in the song:
    A mark follows the pointer and says where the sound goes, such as "Bar 46, a new row".
 2. Move to the bar where the sound is to start.
 3. Let go.
-   A track of recordings appears with the sound, and its card is in the drawer.
+   A track of recordings appears with the sound, and the tab **Sound** shows it.
 
 Table: Where a sound file can go
 
@@ -108,7 +108,7 @@ Table: Where a sound file can go
 | --- | --- |
 | The bars of the song | A recording on a new track, at that bar. |
 | A track of recordings | A recording on that track. |
-| A pad of a drum track, in the drawer | The sample of that pad. |
+| A pad of a drum track, on the tab **Sound** | The sample of that pad. |
 | The sound of a track | A sound that the notes of the track play. |
 
 Several files that you drop together follow one another. One Undo takes them all out. [Recording](recording.md) describes what you can do with a recording.
@@ -119,7 +119,7 @@ Most programs for music can save MIDI, and most programs for notation can save M
 
 To open such a file:
 
-1. Choose **Open a file** in the menu of the song, or drop the file on the window.
+1. Choose **Open a file…** in the menu of the song, or drop the file on the window.
    The notes become a new song, and a card opens.
 2. Read the card.
    It lists each part with the sound that plays it. Under **Not quite the same** it says what could not be taken over.
@@ -135,7 +135,7 @@ Undo brings back the song that was open. A song has 32 tracks at most, so a song
 To send a song as a link:
 
 1. Choose **Copy a link** in the menu of the song.
-   A line at the foot says that the link is copied.
+   A message says that the link is copied.
 2. Paste the link in a message.
 
 A person who opens the link sees the song in STELLATE. The song is in the address itself, and no server keeps it. Some message services cut a long address, and a very long song gives no link at all. Send a disk in that case.

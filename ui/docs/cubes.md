@@ -32,7 +32,7 @@ Table: The controls of a wave cube
 
 To give a voice of a sound a cube:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Click the tab **Sound**.
 3. Click **Shape it**.
    The sound opens in NEURON, with one card for each voice.

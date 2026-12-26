@@ -62,7 +62,7 @@ On a drum pad, a command sets the second filter: `patch.value key="filter2" valu
 
 To set the filter of a track:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Open the tab **Sound**, and press **More** on the box **Filter**.
 3. Choose a model in the list **Filter**.
 4. Drag **Bright** down until the sound is as dark as you want.
