@@ -1,6 +1,14 @@
 /* The Table (ui/table/page.js): the Tape Table's dark room (ui/tape-table.css) over plain controls (ui/kit/plain.css) */
 .tb-stage[hidden], .tb-panel[hidden], .tb-keys[hidden] { display: none; }
-.tb-stage { min-height: clamp(340px, calc(100vh - 340px), 900px); }
+/* the picture is what one is here for: it has all the height there is, but for the keys and the first line of what is under them, and
+   what is chosen from stands on it, at its top. (112: the window's own two bars) */
+.tb-stage { flex: none; height: max(340px, calc(100vh - 112px - var(--under, 102px))); min-height: 0; }
+.tb:has(> .tb-keys[hidden]) { --under: 52px; }
+.tb { position: relative; }
+@media (min-width: 701px) {
+  .tb:has(> .tb-stage:not([hidden])) > .tt-bar { position: absolute; z-index: 4; left: 24px; right: 84px; top: 24px; pointer-events: none; }
+  .tb > .tt-bar > * { pointer-events: auto; }
+}
 .tb.bare .tt-bar { display: none; }
 .tb-hands { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .tb .tb-hands button { position: absolute; left: 0; top: 0; width: 44px; height: 44px; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: #ffcf97; pointer-events: auto; touch-action: none; cursor: grab; box-shadow: none; filter: drop-shadow(0 1px 3px #000); }
@@ -25,7 +33,7 @@
 .tb-five { flex: 1 1 280px; margin: 0; padding: 9px 12px 11px; display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 13px; align-content: start; } .tb-five dt { font-weight: 700; color: var(--pl-soft); } .tb-five dd { margin: 0; }
 .tb-one { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; border-top: 1px solid rgba(30, 34, 36, .16); }
 @media (max-width: 700px) {
-  .tb-stage { min-height: min(56vh, 480px); } .tb-name { flex: 1 1 100%; } .tb .tt-bar .pl-b { min-height: 44px; } .tb-five { flex: 1 1 100%; } .tb-cost { margin-left: auto; padding-right: 4px; }
+  .tb-stage { height: max(300px, calc(100dvh - 104px - 60px - var(--under, 92px))); } .tb-name { flex: 1 1 100%; } .tb .tt-bar .pl-b { min-height: 44px; } .tb-five { flex: 1 1 100%; } .tb-cost { margin-left: auto; padding-right: 4px; }
   .tb .tt-ask { padding-bottom: 20px; }
 }
 /* Allow another line before any target would have to shrink. */

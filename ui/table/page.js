@@ -188,7 +188,7 @@ function mount(el, host) {
       const t = chosen(), i = +sel.slice(1);
       panel.replaceChildren(...(plain ? [...tableSets(s), ...s.things.map(x => h('section', { class: 'tb-one', 'aria-label': name(x) }, thingSets(s, x))), ...s.strings.map((_, k) => stringSet(s, k)), micSet(s, 0), micSet(s, 1)] : t ? thingSets(s, t) : sel[0] === 's' ? [stringSet(s, i)] : sel[0] === 'm' ? [micSet(s, i)] : tableSets(s)));
     }
-    if (room) { const small = canvas.clientWidth < 600; room.pads(small ? 14 : 40, small ? 66 : 20, small ? 14 : 70, s ? (small ? 24 : 40) : small ? 190 : 170); room.table(bare(s)); stand.table(s || PREVIEW); }
+    if (room) { const small = canvas.clientWidth < 600; room.pads(small ? 14 : 24, small ? 66 : 64, small ? 14 : 66, s ? (small ? 24 : 28) : small ? 190 : 170); room.table(bare(s)); stand.table(s || PREVIEW); }
     paintHandles(); paintKeys(); was = M.song; stamp = key(); if (focus) { const e = [...box.querySelectorAll('[data-k]')].find(x => x.dataset.k === focus); if (e) e.focus({ preventScroll: true }); }
   }
   const PREVIEW = T.state(T.START[0]), bare = s => { const t = s && taped(); return t ? { ...t.tape, light: s.light } : { things: [], heads: [], way: [], light: s ? s.light : 80 }; };
