@@ -4300,6 +4300,8 @@ song-lane-width = Width
 control-cube-hint = Drag the point. Past the sheet’s edge, the sheet comes too
 # Read aloud for a list of choices that has no other name.
 control-menu = Menu
+# The hover says this of a knob or a fader the first few times: a press of the right mouse button opens its menu.
+hint-right-button = Right-click for more
 # One letter on a rail beside a cube: the third direction.
 control-z = Z
 # Read aloud for the field where the number of a knob is typed.
@@ -6031,8 +6033,16 @@ bar-bpm = BPM
 bar-browser = Browser
 bar-hide-browser = Hide the browser
 bar-level = Level of the whole song
+# What the hover says of the button that shows every line of automation.
+bar-automation-about = Shows what moves by itself in every track
 bar-loop = Loop
+# What the hover says of the Loop button, under its name.
+bar-loop-about = Plays the part between the marks over and over
 bar-metronome = Metronome
+# What the hover says of the Metronome button, under its name.
+bar-metronome-about = Clicks on every beat
+# What the hover says of the Record button, under its name.
+bar-record-about = Records what you play or sing on the chosen track
 bar-playing = Playing and recording
 bar-show-browser = Show the browser
 bar-song-menu = { $name }, song menu
