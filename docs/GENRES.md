@@ -167,6 +167,8 @@ A tune does it by the phrase. The second time, it ends on another note of the ch
 
 `dynamics` does not reach a singer: his level hardly follows the velocity of a note, and his vowels do.
 
+One place decides which parts are kept: `kept` in `ui/generators/played.js`. It gives the reason, and every move asks it. A kept part has the notes, the lengths and the places it is written with. Only its loudness is the player's.
+
 **What stays exact, and why:**
 
 | What | Why |
@@ -176,18 +178,21 @@ A tune does it by the phrase. The second time, it ends on another note of the ch
 | Minimalism | The piece is the figure and how it slowly changes |
 | Gamelan, gong kebyar, mbira's rattle, Ewe bells, candombe's drums, and every genre that interlocks | A part fits into the gaps of another: move one note and both are lost |
 | The tune of a raga, a maqam, a dastgah or a court piece | Its phrases have rules of their own, and a changed ending may be a wrong one |
-| Any tune that is sung | A verse is the same tune with other words |
+| Anything that is sung, a tune, a choir's chords or a sung bass | A verse is the same tune with other words |
+| A player beside the four who follows another: `unison`, `thirds`, `skeleton`, `answers`, `counter` and their kin | He took his notes from the tune, and it has been varied already |
+| Any player named a sequencer or an arpeggio, and `arpeggiator` | A machine plays it |
+| A bar in which the `locked` dial has put the bass on the kick | They strike together |
 | A blues tune | It is a line, the same line again, and an answer: the second is the first |
 | A drone: a tanpura, sympathetic strings, any player in the `drone` seat | It is there to be the same |
 | GAMELAN, GONG KEBYAR, DHRUPAD, SIZHU, TARAB, OTTOMAN, SON CUBANO, SAMBA, whole | Marked good as they were, and a blind listener heard no gain in a change. Their `played` line says exact, level, block and none, which leaves every note alone |
 | Any bell, clave, gong, clap, shaker or `timeline` | The others find their place by it |
 | Gagaku and yayue | The part is fixed, and handed down |
 | Chorales, fugues, motets, serial music, studies | Every note is the composer's. Only the loudness is the player's |
-| `written` lines, `loop`, refrains | The genre wrote them out |
+| A `line` with no style to make one, `as written`, `loop`, refrains | The genre wrote them out |
 | A strummer with choked and brushed strokes: samba, choro, funk, disco | The strokes are told apart already. A second change on top would blur them |
 | Hip-hop and trap drums and bass | The loop is the instrument |
 
-A written pattern for a hand drum keeps every stroke, and may gain light ones between. A strumming hand keeps going: a stroke may be lighter, never missing. A section of players (strings, brass, reeds) reads its part, so it adds nothing but another inversion or a longer chord.
+A written pattern for a hand drum keeps every stroke, and may gain light ones between. A strumming hand keeps going: a stroke may be lighter, never missing. What it strikes together is on strings of its own, and each string stops when it is struck again. With `block` the chord strikes all at once, and the playback does not spread it either. A section of players (strings, brass, reeds) reads its part, so it adds nothing but another inversion or a longer chord.
 
 ### Inside the instrument
 

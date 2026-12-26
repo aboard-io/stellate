@@ -250,10 +250,10 @@ for (const d of Object.values(DIALS)) F('dials.' + d.name, whole(0, 100), r => r
 
 // what a hand does with what is written (generators/played.js): a word for everybody, or by player. Left out, the kind of record says
 const Played = root.S88Played || require('./generators/played.js'), WHOSE = ['all', ...MEMBERS, ...Object.keys(EXTRAS)];
-const byPlayer = words => v => { if (!isMap(v)) return word(words)(v) + (typeof v === 'string' && Object.hasOwn(words, v.toLowerCase()) ? '' : ', or players and a word for each, such as {all: "' + Object.keys(words)[0] + '"}'); const k = Object.keys(v).find(q => !WHOSE.includes(q)); if (k) return 'has no player called ' + k + '. Use ' + says(WHOSE); return Object.entries(v).map(([q, x]) => word(words)(x) && q + ' ' + word(words)(x)).find(Boolean) || ''; };
+const byPlayer = words => v => { if (!isMap(v)) return word(words)(v) + (typeof v === 'string' && Object.hasOwn(words, v.toLowerCase()) ? '' : ', or players and a word for each, such as {all: "' + Object.keys(words)[0] + '"}'); const k = Object.keys(v).find(q => !WHOSE.includes(q)); if (k !== undefined) return 'has no player called ' + k + '. Use ' + says(WHOSE); return Object.entries(v).map(([q, x]) => word(words)(x) && q + ' ' + word(words)(x)).find(Boolean) || ''; };
 for (const [k, words, about] of [['repeats', Played.REPEATS, 'What changes when a figure comes round again. A sequencer, a gong cycle and a written score are exact'], ['dynamics', Played.DYNAMICS, 'How far its loudness moves with the phrase and the beat'], ['accents', Played.ACCENTS, 'Where it leans'],
   ['strums', Played.STRUMS, 'How the notes of a chord are struck. Left out, the instrument says'], ['room', Played.ROOM, 'What an accompaniment does for the tune']])
-  F('played.' + k, byPlayer(words), r => r.played?.[k], (r, v) => { (r.played ||= {})[k] = copy(v); }, about, words);
+  F('played.' + k, byPlayer(words), r => r.played?.[k], (r, v) => { (r.played ||= {})[k] = typeof v === 'string' ? v.toLowerCase() : Object.fromEntries(Object.entries(v).map(([who, w]) => [who, w.toLowerCase()])); }, about, words);
 
 // the drummer's bar, and what always and never happens in it
 for (const [name, k] of Object.entries(LANES)) F('drums.' + name, steps, r => { const t = r.drums[k]; if (!t) return []; const p = r.chance?.[k] || {}; return [...t].flatMap((c, i) => c === '.' ? [] : [c === 'X' || p[i] ? Object.assign({ at: i }, c === 'X' ? { hard: true } : {}, p[i] ? { chance: p[i] } : {}) : i]); },
