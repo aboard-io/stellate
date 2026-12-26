@@ -49,7 +49,7 @@ struct ScorePlay {
         const float x = float(pos), much = amount * (t >= 0 && t < int(reach.size()) ? reach[size_t(t)] : .5f);
         float out = 0;
         if (const int k = last(tunes, x); k >= 0) { // (it changes hands over a beat)
-            const auto part = [&](int who) { return who < 0 ? 0.f : who == t ? 10.f : -12.f; };
+            const auto part = [&](int who) { return who < 0 ? 0.f : who == t ? 10.f : -6.f; };
             const float in = ease((x - tunes[size_t(k)].at) / 4);
             out += part(tunes[size_t(k)].track) * in + (k ? part(tunes[size_t(k - 1)].track) : 0.f) * (1 - in);
         }
