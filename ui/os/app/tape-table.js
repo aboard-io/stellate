@@ -210,7 +210,7 @@ const pct = C.fmt.pct;
 const value = (/** @type {string} */ key, /** @type {string} */ label, /** @type {string} */ tip, /** @type {any} */ v = {}, /** @type {any} */ o = {}) => ({
   id: 'tapeTable.' + key, args: { value: 'num' }, label, noIcon: 'a value', tip, when: open, whyNot: NONE,
   gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const n = /** @type {any} */ (Schema.at(['tapeTable', key])); return { value: r1(n.min + r() * (Math.min(n.max, 60) - n.min)) }; },
-  value: { path: () => ['tapeTable', key], ...v }, ...o });
+  value: { path: () => ['tapeTable', key], ...(/** @type {any} */ (Schema.at(['tapeTable', key])).t === 'int' && { map: (/** @type {any} */ n) => Math.round(+n || 0) }), ...v }, ...o });
 const headValue = (/** @type {string} */ id, /** @type {string} */ key, /** @type {string} */ label, /** @type {string} */ tip, /** @type {any} */ v = {}) => ({
   id: 'tapeTable.' + id, args: { k: 'int', value: 'num' }, label, noIcon: 'a value', tip, when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!table(c.s)?.heads[a.k], whyNot: 'There are four heads: 0 to 3',
   gen: (/** @type {CommandCtx} */ _c, /** @type {() => number} */ r) => ({ k: rnd(r, HEADS), value: key === 'at' ? r() : rnd(r, 100) }),

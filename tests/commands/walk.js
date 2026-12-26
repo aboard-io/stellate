@@ -63,6 +63,7 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
     await go(wired(), ['op.modular', { k: 0, name: 'east' }, { track: 3 }], ['rack.cube', {}]);
   };
   T['walk: a song that names no scale has one'] = async () => { const s = W.SONGS.empty(); assert(M.SCALES[s.scale]); await go(s, ['note.chord', { s: 2, n: 60, shape: 'OPEN', l: 2 }]); };
+  T['walk: which tape it is, is a whole number'] = async () => { await go(wired(), ['tapeTable.use', { value: 'BARK' }], ['tapeTable.seed', { value: 7.6 }]); assert.strictEqual(M.song.tapeTable.seed, 8); };
   // ------------------------------------------------------------------------------------------------ one step made of many
   T['walk: commands that join are one step, undone and done again as one, and the song is no larger for it'] = async () => {
     const song = W.SONGS.wired(); W.start(song); const was = M.song, Doc = G.S88Doc;

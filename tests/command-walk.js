@@ -153,7 +153,7 @@ module.exports = H => {
     Doc.errors.length = 0;
     if (l.length) throw new Fault(id + (/refused/.test(l[0]) ? ' is refused' : ' complains'), l[0].slice(0, 400));
   };
-  /** run one step { id, args, at }: false when the command says it cannot @param {any} step @param {any} [o] */
+  /** run one step { id, args, at, also: the same again with these, joined to it }: false when the command says it cannot @param {any} step @param {any} [o] */
   const run = (step, o = {}) => still(() => one(step, o));
   // (a song that plays is changed by its own lanes, in place (ui/os/app/automation.js, tick): they are held still)
   const still = async (/** @type {() => Promise<any>} */ f) => { const { tick } = A.auto; A.auto.tick = () => {}; try { return await f(); } finally { A.auto.tick = tick; } };
@@ -163,8 +163,9 @@ module.exports = H => {
     if (at) C.front(at);
     const before = M.song, was = text(before), n0 = Doc.history.length, top = Doc.history[n0 - 1], ops0 = top?.ops.length, can = C.when(id, args), l0 = o.loose || loose(before), said = Host.said.length;
     let got;
-    try { got = C.exec(id, O.clone(args), { confirmed: true, ...(step.merge ? { merge: step.merge } : {}) });
+    try { got = C.exec(id, O.clone(args), { confirmed: true, ...(step.also ? { merge: 'walk' } : {}) });
       if (got && typeof got.then === 'function') { let done = false; got.then((/** @type {any} */ x) => { got = x; done = true; }, (/** @type {any} */ e) => { H.errors.push('REJECTED ' + (e && e.stack || e)); done = true; }); await H.until(() => done, 3000, 6000); }
+      if (step.also && got !== false && C.when(id, step.also)) C.exec(id, O.clone(step.also), { confirmed: true, merge: 'walk' }); // (a drag: both one step of undo)
     } catch (e) { throw new Fault(id + ' throws', String(e && /** @type {any} */ (e).stack || e).slice(0, 500)); }
     Doc.sync(); if (M.transport?.playing) M.stop(); heard(id);
     if (text(before) !== was) throw new Fault(id + ' writes in the song', where(JSON.parse(was), before));
@@ -214,7 +215,8 @@ module.exports = H => {
     const id = pick(r() < 0.5 ? p.big : p.all, r), c = C.ctx(), gen = WAYS[id] || C.get(id).gen;
     let args; try { args = gen(c, r); } catch (e) { return { id, bad: String(e && /** @type {any} */ (e).stack || e).slice(0, 300) }; }
     if (!args) { const need = C.get(id).needs?.(c); return need ? { id: need[0], args: need[1] || {}, at } : null; }
-    return { id, args: O.clone(args), at };
+    const more = r() < 0.12 ? gen(c, r) : null;
+    return { id, args: O.clone(args), at, ...(more ? { also: O.clone(more) } : {}) };
   };
   /** STEPS random steps from a song. Returns { ran, faults: [{ kind, why, steps }] } @param {any} song @param {number} seed @param {number} count @param {any} [o] */
   const walk = (song, seed, count, o = {}) => still(async () => {
