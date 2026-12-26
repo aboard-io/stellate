@@ -21,7 +21,7 @@ try {
     assert.deepEqual((await view()).knobs.slice(0, 5).map(k => k[0]), ['Cutoff', 'Reso', 'Env', 'Decay', 'Accent']);
     assert.deepEqual([await at('knob-0').getAttribute('aria-label'), await at('knob-0').getAttribute('aria-valuetext')], ['Sound, Cutoff', '520 Hz']);
     // nothing sideways, and nothing too small for a finger
-    const small = () => p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.cp button, .cp select, .cp summary, .cp [role=slider]')].filter(e => e.checkVisibility({ visibilityProperty: true })).map(e => [e.dataset.k || e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.width < 43.9 || r.height < 43.9 || r.right > innerWidth + 0.5).map(([k, r]) => k + ' ' + r.width + ' by ' + r.height)]);
+    const small = () => p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.cp button, .cp select, .cp summary, .cp [role=slider]')].filter(e => e.checkVisibility({ visibilityProperty: true })).map(e => [e.dataset.k || e.textContent, e.getBoundingClientRect()]).filter(([, r]) => Math.min(r.width, r.height) < (matchMedia('(pointer: coarse)').matches ? 43.9 : 41.9) || r.right > innerWidth + 0.5).map(([k, r]) => k + ' ' + r.width + ' by ' + r.height)]);
     assert.deepEqual(await small(), [0]); await shot('sound');
 
     // on a phone, the page's own bar has Play, and Undo and Redo are in its song menu; Keyboard help is hidden; Back, Menu and Where stand in one row

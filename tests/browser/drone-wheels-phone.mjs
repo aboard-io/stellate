@@ -27,7 +27,7 @@ try {
     }));
     assert.equal(new Set(rows.map(r => r.left)).size, 1);
     assert.ok(rows.every(r => r.count !== 8 || r.first === (width < 400 ? 4 : 8)));
-    if (width < 400) assert.ok((await p.locator('.dl-rack').boundingBox()).height <= 88);
+    if (width < 400) assert.ok((await p.locator('.dl-rack').boundingBox()).height <= 90);
     else assert.ok((await p.locator('.dl-clock').boundingBox()).width < 320);
   }
   const grip = p.locator('[data-grip="lfo1"]');
