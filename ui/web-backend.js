@@ -117,6 +117,7 @@ function post(msg, transfer) {
   else if (cmd === 'editSong' && (args[0] || []).some((/** @type {any} */ e) => e[0][2] !== 'patterns')) rehearseNew(); // (a song opened may come so, by its parts)
   else if (cmd === 'setValues' && SOUNDS.test(JSON.stringify(args[0].map((/** @type {any} */ e) => e[0])))) { clearTimeout(soon); soon = setTimeout(rehearseNew, 500); } // (a knob, once it rests)
   if (msg.type === 'takePut' || /^(setSong|replaceSong|setValues|editSong|audioPut)$/.test(cmd)) sungJobs(owner);
+  if (/^(setSong|replaceSong|setValues|editSong)$/.test(cmd)) setTimeout(manWanted); // (the page's song has the change by then)
   return result;
 }
 const sungJobs = (/** @type {AudioWorkletNode} */ owner) => ask(owner, { type: 'call', cmd: 'sungJobs', args: [] }).then(jobs => {
@@ -325,7 +326,7 @@ async function loadBanks(tables) {
   // the PlayerNet 100 Hz int8 neural controller ROM cards (core + 16 per-family GM Neural-DDSP cards; non-fatal if absent)
   const pnetCards = ['vox-ml', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm']
     .concat(Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i));
-  roms.pnet = [];
+  roms.pnet = (roms.pnet || []).filter(c => c.name === 'singer-man'); // (a song may have asked for him already)
   await Promise.all([loadSinger(), ...pnetCards.map(async name => {
     try {
       const r = await fetch('cards/' + name + '.bin', { cache: 'no-cache' });
@@ -339,18 +340,19 @@ async function loadBanks(tables) {
   })]);
 }
 
-/** THE SINGER's card, fetched and put in the engine. Without it SUNG sings her notes, so the page says so
- * (ui/daw-voice.js) and offers this again. True when she is in */
-async function loadSinger() {
-  const say = (/** @type {'loading' | 'in' | 'missing'} */ state, why = '') => { M.herCard = { state, why }; if (M.onHerCard) M.onHerCard(); };
+/** THE SINGER's card, or the man's, fetched and put in the engine. Without it SUNG sings the notes, so the page says so
+ * (ui/daw-voice.js) and offers this again. True when it is in @param {'woman' | 'man'} [who] */
+async function loadSinger(who = 'woman') {
+  const name = who === 'man' ? 'singer-man' : 'singer', file = `cards/${name}.bin`;
+  const say = (/** @type {'loading' | 'in' | 'missing'} */ state, why = '') => { M[who === 'man' ? 'hisCard' : 'herCard'] = { state, why }; if (M.onSingerCard) M.onSingerCard(state); };
   say('loading');
   try {
-    const r = await fetch('cards/singer.bin', { cache: 'no-cache' });
-    if (!r.ok) throw new Error('cards/singer.bin: ' + r.status);
+    const r = await fetch(file, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(file + ': ' + r.status);
     const buf = await r.arrayBuffer(), copy = buf.slice(0);
-    const got = await post({ type: 'card', name: 'singer', json: '{}', bytes: copy }, [copy]);
-    if (!got || got.in !== true) throw new Error((got && got.error) || 'the engine refused cards/singer.bin');
-    roms.pnet = [...(roms.pnet || []).filter(c => c.name !== 'singer'), { name: 'singer', buf }];
+    const got = await post({ type: 'card', name, json: '{}', bytes: copy }, [copy]);
+    if (!got || got.in !== true) throw new Error((got && got.error) || 'the engine refused ' + file);
+    roms.pnet = [...(roms.pnet || []).filter(c => c.name !== name), { name, buf }];
     say('in');
     return true;
   } catch (e) {
@@ -359,6 +361,10 @@ async function loadSinger() {
     return false;
   }
 }
+/** the man's card, once: most songs do not have him, so it is fetched when one does @type {Promise<boolean> | null} */
+let man = null;
+const bringMan = () => man || (man = loadSinger('man'));
+const manWanted = () => { if (!man && (M.song?.tracks || []).some(tr => M.singerOn(tr) === 'man')) void bringMan(); };
 
 // LISTEN ON (docs/CONSOLES.md): a radio, a car, a club between the engine and the speakers, from ui/presets/speakers.json:
 // filters, and one channel where that place has one. Only what is heard here: an export comes from the engine
@@ -749,6 +755,7 @@ let offRoms = null;
 async function exportRoms() {
   await (booted || (booted = boot())); // (until then there is nothing to wait for, and THE SINGER's card would be left out)
   if (banked) await banked.catch(() => {});
+  if (man) await man;
   const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
   return { wasm: wasmBytes || await need('s88engine.wasm?v=107'), lib: roms.lib, tables: roms.tables,
     cards: [...(roms.pnet || []), ...Object.entries(M.cardBytes || {}).filter(([, c]) => c && c.json).map(([name, c]) => ({ name, json: c.json, buf: c.bytes.slice().buffer }))] };
@@ -881,13 +888,18 @@ window.S88Web = {
       if (roms.lib) { const b = roms.lib.buf.slice(0); await ask({ type: 'library', json: roms.lib.json, bytes: b }, [b]); }
       for (const c of roms.pnet || []) { const b = c.buf.slice(0); await ask({ type: 'card', name: c.name, json: '{}', bytes: b }, [b]); }
     };
+    const singerMan = async () => {
+      await bringMan();
+      const c = roms.pnet?.find(x => x.name === 'singer-man'), b = c?.buf.slice(0);
+      if (b) await ask({ type: 'card', name: 'singer-man', json: '{}', bytes: b }, [b]);
+    };
     // (a card of samples that a song asks for by its bit in song.machine: this engine does not have the project's)
     const card = async (/** @type {string} */ name) => {
       const file = 'cards/' + name.toLowerCase(), had = M.cardBytes[name];
       const [text, b] = had ? [had.json, had.bytes.slice().buffer] : await Promise.all([fetch(file + '.json').then(r => r.text()), fetch(file + '.bin').then(r => r.arrayBuffer())]);
       await ask({ type: 'card', name, json: text, bytes: b }, [b]);
     };
-    return { samples, card, node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
+    return { samples, card, singerMan, node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
   },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;

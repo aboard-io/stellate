@@ -487,13 +487,21 @@ function kindName(g) { return idiom(g) + ' ' + B.tagOf(g); }
 B.setCast = doc => { listedGenres = null; CAST = doc || null; return !!CAST; };
 B.cast = () => CAST;
 // the genre's vocal style: { style, about, range, op, solo, backing, legacy, speech, patch, sing } (null: no overlay)
+// Which of THE SINGERs a genre's lead is, by its voice and its range (docs/SINGER.md, "The switch"): 'woman', 'man', or ''
+// for speech, a robot, and a voice that growls or creaks, which neither has learned
+/** @param {BandGenreRef} g @param {any} v */
+function singerFor(g, v) {
+  const type = v.op?.voiceType ?? 1, M = (typeof window !== 'undefined' && window.S88) || S88, [low, high] = v.range || [48, 69];
+  if (v.keep || type > 3 || v.delivery || (v.sing?.growl || 0) > 25 || (v.sing?.fry || 0) > 40 || !M?.isHis) return '';
+  if ((/** @type {any} */ (g).flags || []).includes('HERS')) return 'woman'; // (a genre that says so)
+  return M.isHis(type, Array.from({ length: high - low + 1 }, (_, i) => low + i)) ? 'man' : 'woman';
+}
 B.vocalStyleFor = g => {
   if (!CAST || !CAST.voices || !g) return null;
   const name = g.voice && CAST.voices[g.voice] ? g.voice : B.isChant(g) ? 'CHANT' : (CAST.singerStyles || {})[B.tagOf(g)] || 'LEAD';
   const v = CAST.voices[name] || CAST.voices.LEAD;
   if (!v) return null;
-  const hers = !!(g.flags || []).includes('HERS') || (v.op?.voiceType ?? 1) === 2 || v.op?.voiceType === 3; // (an alto or a soprano, or a genre that says so)
-  return Object.assign({ style: CAST.voices[name] ? name : 'LEAD', hers }, clone(v));
+  return Object.assign({ style: CAST.voices[name] ? name : 'LEAD', by: singerFor(g, v) }, clone(v));
 };
 // the sounds a style casts: a solo singer (Lead singer, sung) or a choir; a whisper, a robot, a vocoder or a formant bass is
 // the genre's own choice of instrument and stays as it is
@@ -553,9 +561,9 @@ function castVoice(P, v, m, snd) {
   });
   if (v.speech) P.speech = Object.assign({ rate: 100, size: 100, vib: 30, glide: 35 }, P.speech || {}, lead ? v.speech : { vib: v.speech.vib == null ? (P.speech || {}).vib : v.speech.vib });
   if (lead && v.patch) Object.assign(P, v.patch);
-  // (SUNG may be THE SINGER now: she is one woman, and sings what one woman sang. A choir and a man keep the old voice)
+  // (SUNG may be THE SINGER now, a woman or a man, who sings what one person sang. A choir keeps the old voice)
   const M = (typeof window !== 'undefined' && window.S88) || S88;
-  if (lead && !CAST_CHOIR.test(snd || '') && v.hers && M && M.sungIsHer && M.sungIsHer()) M.giveHer(P, B.phrasingOf(/** @type {string} */ (v.style)));
+  if (lead && !CAST_CHOIR.test(snd || '') && v.by && M && M.sungIsHer && M.sungIsHer()) M.giveHer(P, B.phrasingOf(/** @type {string} */ (v.style)), v.by === 'man');
   return true;
 }
 B.castVoice = castVoice;

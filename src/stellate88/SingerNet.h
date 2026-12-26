@@ -14,13 +14,17 @@ namespace singer {
 
 constexpr int BINS = 64, BANDS = 20, WIDTH = 160, BLOCKS = 7, KERNEL = 5, CURVES = 5, HIDDEN = 16;
 constexpr int MOVES = 6, MANNERS = 3, WAYS = MOVES + MANNERS;
-constexpr int SHAPES = 12, KEYS = SHAPES + 3, STEPS = 9;
+constexpr int SHAPES = 12, KEYS = SHAPES + 3;
 constexpr int NUMBERS = 21, AROUND = 5, NAMED = 32;
 constexpr int INPUTS = AROUND * NAMED + NUMBERS + WAYS;
 constexpr int REACH = 30;                   // frames either side of one that it hears
 
-// ui/cards/singer.bin: everything that was learned. A new one is made with tools/sing/engine/card.py
+// There are two singers, each with a card: ui/cards/singer.bin is hers, ui/cards/singer-man.bin his
+enum Who { WOMAN, MAN, SINGERS };
+
+// A card: everything that was learned. A new one is made with tools/sing/engine/card.py
 struct Card {
+    Who who = WOMAN;
     float much = 0, slow = 0;               // how far her movements and her manner wander
     float gain = 0;                         // dB: to the level the other instruments have
     float lowest = 0, highest = 0, most = 0;
@@ -36,11 +40,12 @@ struct Card {
     // how her breath swells with each pulse of the voice, in each band: cos and sin of how late, times how deep
     float swell[2][BANDS] = {};
     // what she does with a vowel as she climbs (tools/sing/learned/height.py): dB for each of KEYS sounds, twelve vowels and
-    // the nasals, at STEPS pitches a tone apart, and the shape of each vowel, by which a frame is known. `much`: how far she
+    // the nasals, at so many pitches a tone apart, and the shape of each vowel, by which a frame is known. `much`: how far she
     // goes that way, 0 to 1
     struct High {
         float from = 262, alike = 3.5f, much = 1; // Hz; dB
-        std::vector<float> shapes, table;   // SHAPES * BINS, KEYS * STEPS * BINS
+        int steps = 0;
+        std::vector<float> shapes, table;   // SHAPES * BINS, KEYS * steps * BINS
     } high;
     std::vector<float> intake;              // dB: a breath before each vowel, in each band
     // what a living singer adds (SingerLife.h): cents, dB and seconds, and the shape of a breath she takes
@@ -58,8 +63,8 @@ struct Card {
     static bool is(const uint8_t* data, size_t size);
 };
 void prepareNet();                          // what is worked out once: before any sound, and not on the audio thread
-const Card* card();                         // the one that is loaded, or null: safe on the audio thread
-bool loadCard(const uint8_t* data, size_t size);
+const Card* card(Who who);                  // the one that is loaded, or null: safe on the audio thread
+bool loadCard(const uint8_t* data, size_t size); // hers or his: the card says
 
 // What the net is told of a frame: tools/sing/learned/sheet.py, line for line
 void told(const Planner& plan, const Card& card, int frame, int& near, float* x);

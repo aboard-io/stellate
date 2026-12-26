@@ -160,7 +160,7 @@ A range is the middle half of what was seen.
 | Level | up 0.1 to 0.7 dB a semitone, up 1.2 to 1.8 dB when twice as long, down 1.4 to 2.7 dB over a phrase | the same, half the pitch part, because the voice does the rest |
 | A note's level | swells 3 to 6 dB over its first third and eases off; patter starts loud and falls | one of four measured shapes for each note, no two long ones running alike |
 | Vibrato, how often | song: 38% of notes of 0.35 to 0.6 s, 94% over 1 s. Folk: 14%, 65%. Patter: 12%, 78% | the same odds |
-| Vibrato, where | begins 0.05 to 0.6 s in, ends about 0.1 s before the note (patter 0.27 s) | the same; one long note shakes early, the next late |
+| Vibrato, where | begins 0.05 to 0.6 s in, ends about 0.1 s before the note (patter 0.27 s) | the same, but 0.1 s in patter too; one long note shakes early, the next late |
 | Vibrato, size | 5.8 to 7.1 Hz, 0.6 of a semitone either way, 0.4 in patter. The level goes with it by 1.7 dB | the same, each cycle different |
 | Slides | half take 40 to 125 ms, wide leaps up most. The new note is reached 40 ms **before** its vowel | the way is made inside the consonants |
 | Scoops | a quarter to a third of phrases begin over 0.8 of a semitone under, for 45 to 90 ms | the same odds, on stressed notes |
@@ -239,6 +239,11 @@ She is the seventh engine of a VOICE operator, SINGER (6), beside SUNG. The file
 | `SingerSound` | Frames to sound, as `vocoder/render.py` does it |
 | `SingerLine` | One singer: the notes she is given, the time she needs, the hands on the keys |
 | `SingerTrack` | Her place on a track: which notes, which words, how loud, where |
+
+**There is a man too.** Everything here is true of him. He has a card of his own, `ui/cards/singer-man.bin`, and his tunes lie from
+G2 to E4 where hers lie from G3 to E5. The voice type says who sings: a tenor's throat or a longer one is his (`singsLow` in
+`Model.h` and in `ui/model.js`). His card is read when a song first has him in it: most do not, and it is as big as
+hers. A track has one singer; the first of its sounds that asks says who.
 
 **One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. The
 patch's filter and envelope do not reach her. From a chord she takes the highest note. A choir, a mangle's layer, SAY IT, a
@@ -368,7 +373,9 @@ time. A song from a script has its levels in the script.
 - The harmonics' sound is 29 dB or more over its difference from Python's. The noise is another noise of the same size,
   within 0.3 dB (0.6 at 44.1 and 96 kHz).
 - A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.85 MB; all of them share 4.4 MB.
-- The card is 2.1 MB to fetch. Her noises are made once, in 20 ms, off the audio thread.
+- A card is 2.1 MB (1.9 MB gzipped) and takes as much memory; the page keeps a copy for exports. Her noises are made once, in 20 ms,
+  off the audio thread.
+- He costs what she does: 4.4 % of a core in WebAssembly against 4.2 %, and SUNG's tenor 2.3 % (an M1 Ultra).
 - Four of her at once, NEW RIVER in the page's engine on an M1 Ultra: 38 % of a core, 21 % without any of her and 26 % with
   four of the old voice. Half the blocks take 1.0 ms of the 2.7 there are, 99 in 100 under 2.4 (the machine was busy).
   Memory is the old voice's to within 1 MB.
@@ -405,7 +412,7 @@ What stood in her way was mostly not her:
   ROAD both fell on "river road" (bars 12, 20, 28 and 44), and were heard as a rattle and a hole. She sings through them now.
 - **The key.** RIVER ROAD is a fourth lower for her. Its longest notes are still the hardest to follow.
 
-A QAWWALI has a party of men behind the lead. They are SUNG, and wait for a man's card.
+A QAWWALI has a party of men behind the lead. They are SUNG: see "What duets and choirs still need".
 
 ## A new voice
 
@@ -418,30 +425,51 @@ It writes `ui/cards/singer.bin` (weights, pitch, lengths, bursts, her breath bef
 bits lose, and writes again what the test compares with. Nothing in C++ changes unless the net's shape does. Then run
 `s88singer` and `singer.test.mjs`.
 
-- `--made FOLDER` takes the voice from another folder: one with `second.pt` and `ways.npz`.
+- `SINGER=rms` before the command makes the man's: `ui/cards/singer-man.bin`, and two phrases for the test in
+  `tests/fixtures/singer/man`.
+- `--made FOLDER` takes the voice from another folder: one with `second.pt` and `ways.npz`. His is
+  `build/sing/learned/rms`.
 - `--height 0.5` does half of what `height.py` does to a vowel as she climbs, and 0 none of it. It is 1 at rest, and one number
   in the card, so that the old high notes and the new can be compared.
 
 ## The switch
 
-`M.SUNG` in `ui/model.js` says who SUNG is: 5 the old voice, 6 her. It stays 5 until the owner has heard her in a song. With 6,
-these are hers:
+`M.SUNG` in `ui/model.js` says who SUNG is: 5 the old voice, 6 THE SINGERS. It stays 5 until the owner has heard them in a song.
+With 6, these are hers or his:
 
-- a new VOICE;
-- the genres whose lead is an alto or a soprano, or that say `hers: true` in `lead` (DELTA BLUES);
-- the songs whose scripts say `voice.sung`: NEW RIVER and RIVER ROAD. What only she needs there (the key, the levels, room in
+- a new VOICE: hers;
+- the genres that one person sings: 209 are his and 89 hers. A tenor or a bass is his, an alto or a soprano hers. A tenor whose range
+  lies mostly over E4 (FALSETTO) is hers, and so is a genre that says `hers: true` in `lead` (DELTA BLUES);
+- the songs whose scripts say `voice.sung`: NEW RIVER and RIVER ROAD, both hers. (It goes by the voice type and the notes, as
+  the genres do.) What only she needs there (the key, the levels, room in
   the band) stands under `if`, so with 5 those songs are what they were.
 
 To switch: that line, then `node tools/make_songs.js`, which writes the two songs again. No other song changes. A song already
 saved keeps the voice it has.
 
-Not hers yet, whatever the switch says. `node tools/sing/engine/uses.mjs` lists them.
+57 genres keep the old voice. They speak or rap, chant together, or growl and creak, which neither singer has learned.
 
-1. Presets, in `ui/spl/presets/patches/voice.spl`: "Alto, sung" and "Soprano, sung" could be. The rest are men or choirs.
-2. The soprano and alto of `choir` and `hymn`.
+Not theirs yet, whatever the switch says. `node tools/sing/engine/uses.mjs` lists them.
+
+1. Presets, in `ui/spl/presets/patches/voice.spl`: "Alto, sung" and "Soprano, sung" could be hers, and
+   "Cantor, sung" his. The rest are choirs.
+2. The four parts of `choir` and `hymn`.
 3. Docs that tell of SUNG: `VOICE.md`, `VOICE-POP.md`, `ui/docs/voices.md`, `docs/machine/singing-and-samples.md`.
 
-**She is one woman.** 199 genres have a tenor and 62 a bass or a baritone. Do not shift her down for them: a man is a
-longer throat, not a lower woman. Teach the same net from a man of the same corpus (CMU Arctic `bdl` or `rms`, same
-sentences, same licence), and give him a card of his own. Until then men stay with SUNG. The same goes for 32 genres
-that speak or rap. A choir (13) wants several people: two women and two men, and not one woman four times.
+### What duets and choirs still need
+
+There is one woman and one man, so a line for each is all that can be sung well today. Not built:
+
+1. **More people.** A choir (13 genres) wants two women and two men at the least. One woman four times is a machine. Each new
+   voice is a speaker of the same corpus (`clb` a woman, `bdl` a man, same licence), a card of 2.1 MB, and 4 to 5% of a core.
+2. **More than one line on a track.** A track has one singer, and from a chord she takes the top note. A choir's track would
+   need a line for each part, or the parts on tracks of their own.
+3. **Who sings which part.** `choir` and `hymn` have their parts on tracks already, and could be tried with two and two of the same
+   people. The backing choirs of the genres are one track with an operator of several voices.
+4. **Singing together.** Each singer phrases by herself: her own time, slides, vibrato and breaths. In a duet they must agree
+   where to breathe, when a word ends (its last consonant most of all) and how a line swells; in a choir on the vowel too,
+   with little vibrato.
+5. **In tune with each other.** Thirds and fifths by ear, as SUNG's JUST does. The new singers have equal temperament and strays.
+6. **The mix.** SMART MIX places one singer of words (`Words`). With two it must know who leads now, and set them side by side.
+7. **Cost.** Four at once are 38% of a core of an M1 Ultra. A phone will not have it.
+8. **A track that changes singer.** With sounds of both on one track, the first of them sings all of it.

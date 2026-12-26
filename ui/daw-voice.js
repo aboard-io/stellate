@@ -69,13 +69,14 @@ window.S88Daw.plug('sound', g => {
       if (g.paint) g.paint();
     };
     const isSinger = !!(W && W.sings && W.sings(tr));
-    // THE SINGER is one woman, and her card is a file: when somebody else sings her notes, say so
+    // THE SINGER is one woman or one man, each with a card, a file: when somebody else sings their notes, say so
     const her = ((tr.patch && tr.patch.ops) || []).find(o => o && o.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine);
-    const herState = her && M.herCard ? M.herCard.state : '', load = window.S88Web?.loadSinger;
+    const who = her && M.singsLow(her) ? 'man' : 'woman', card = who === 'man' ? M.hisCard : M.herCard;
+    const herState = her && card ? card.state : '', load = window.S88Web?.loadSinger;
     const herWords = !her ? '' : (her.choir | 0) > 1 ? msg('voice-singer-choir')
       : herState === 'loading' ? msg('voice-singer-loading') : herState === 'missing' ? msg('voice-singer-missing') : '';
     const herLine = herWords && h('p', { class: 'v-her', role: 'status', 'data-k': 'vocal.her' }, herWords,
-      herState === 'missing' && load && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'vocal.load', onclick: load }, msg('voice-singer-load')));
+      herState === 'missing' && load && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'vocal.load', onclick: () => load(who) }, msg('voice-singer-load')));
     return {
       id: 'lyrics' + t,
       first: isSinger ? 1 : 0,

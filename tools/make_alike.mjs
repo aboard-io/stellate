@@ -24,7 +24,7 @@ if (process.argv[2] === '--player') {
   const card = name => ({ name, json: existsSync(new URL('cards/' + name + '.json', ui)) ? read('cards/' + name + '.json').toString() : '{}', buf: bytes(read('cards/' + name + '.bin')) });
   const roms = { wasm: read('s88engine.wasm'), lib: { json: read('samples.json').toString(), buf: bytes(read('samples.wav')) },
     tables: { json: read('tables.json').toString(), buf: bytes(read('tables.wav')) },
-    cards: ['vox-ml', 'singer', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm',
+    cards: ['vox-ml', 'singer', 'singer-man', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm',
       ...Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i)].map(card) };
   const gm = card('gm'), factory = require(fileURLToPath(new URL('s88engine.js', ui)));
   process.on('message', async job => {

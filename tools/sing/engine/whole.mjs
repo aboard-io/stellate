@@ -11,7 +11,7 @@ import { start, wav } from './hear.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..'), read = f => JSON.parse(readFileSync(f, 'utf8'));
 const [what, name, out, ...rest] = process.argv.slice(2);
 const players = ['brass', 'wind', 'bow'].map(x => 'player-' + x), families = Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i);
-const cards = ['singer', 'vox-ml', 'GM', 'ARCHIVE', 'ddsp-gm', ...players, ...families];
+const cards = ['singer', 'singer-man', 'vox-ml', 'GM', 'ARCHIVE', 'ddsp-gm', ...players, ...families];
 
 /** a song's script, or a genre at seed 88, with SUNG switched to her (ui/model.js M.SUNG) and SMART MIX at work */
 async function make(of, before) {
