@@ -3,7 +3,7 @@
  "about": "Press the key in the bar to open this menu. Notes that you write snap to this scale, and the chords follow it.",
  "address": "#song",
  "do": [
-  "click:css=.lcd button#2"
+  "click:Key and scale"
  ],
  "in": ".pl-pop",
  "controls": [
@@ -18,6 +18,11 @@
    "range": "16 choices",
    "about": "Sets the scale of the song. [Scales](ref/ref-scales.md) lists them.",
    "on": "/^(major|minor|dorian|phrygian|lydian|mixolydian|harmonic min|penta .*|blues|hijaz|shur|homayun|chahargah|pelog|chromatic)$/"
+  },
+  {
+   "name": "More scales…",
+   "range": "Button",
+   "about": "Opens the Music of the world room, with scales from many places."
   }
  ]
 }

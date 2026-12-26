@@ -7,8 +7,8 @@
   {
    "name": "The track's name",
    "range": "ON, OFF",
-   "about": "Chooses the track, and shows it in the drawer.",
-   "on": "/^(Drums|Bass|Keys|Pad|Texture|Lead|Singer|Choir|Voice)$/"
+   "about": "Chooses the track, and shows it in the editor under the song.",
+   "on": "/, track \\d/"
   },
   {
    "name": "Solo",
@@ -21,6 +21,12 @@
    "range": "ON, OFF",
    "about": "Silences the track.",
    "on": "/^Mute /"
+  },
+  {
+   "name": "Menu",
+   "range": "Menu",
+   "about": "Opens the menu of the track.",
+   "on": "/^Menu for /"
   },
   {
    "name": "Level",

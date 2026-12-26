@@ -41,7 +41,7 @@ let genre = {
   },
   texture: {sound: "Banjo, model", plays: "running", player: "BANJO", level: -6},
   counter: {
-    sound: "Pedal steel, model", plays: "answers", player: "STEEL", level: 6,
+    sound: "Pedal steel, model", plays: "answers", player: "STEEL", level: 12,
   },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "HARMONY", level: -4},
   style: {sound: "folk", mix: "COUNTRY"},

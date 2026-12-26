@@ -1,12 +1,12 @@
 {
  "title": "Video",
  "about": "This tab holds the pictures of the song. A scene is a stretch of the video, and each scene has up to four layers.",
- "address": "#song",
+ "address": "#video",
  "do": [
-  "click:Video",
-  "click:More of Order"
+  "eval:document.querySelector('[data-in=work] [aria-label=\"More of Order\"]').click()",
+  "wait:300"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "skip": [
   "/^Add ./"
  ],
@@ -175,6 +175,13 @@
    "name": "Find a picture",
    "range": "Text",
    "about": "Shows the pictures whose name has these words."
+  },
+  {
+   "part": "Order",
+   "name": "Edit",
+   "range": "Button",
+   "about": "Opens the Video room, where you cut the video.",
+   "on": "/^Edit\\./"
   }
  ]
 }

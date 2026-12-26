@@ -1,7 +1,7 @@
 {
  "title": "Movement of a sound",
- "about": "On the song, a strip under each track shows what moves its sound. Go near it, or press it twice.",
- "address": "#t3.move",
+ "about": "The tab Movement of a track holds what moves its sound along the song, over the bars of the song.",
+ "address": "#t3.lines",
  "in": ".mv",
  "skip": [
   "/./"

@@ -1,13 +1,11 @@
 {
  "title": "Sound",
  "about": "This tab shapes the sound of the chosen track. Each box holds the few controls that matter most, and More opens the rest beside them.",
- "address": "#song",
+ "address": "#t1.sound",
  "do": [
-  "track:2",
-  "click:Sound",
-  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
+  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "shares": [
   "limits"
  ],
@@ -713,6 +711,44 @@
    "name": "Add",
    "range": "Button",
    "about": "Plays the sound from a range of keys. Drag its ends to set the range."
+  },
+  {
+   "part": "Playing",
+   "name": "Rack cube",
+   "range": "ON, OFF",
+   "about": "Plays the notes on the rack that the sound came from.",
+   "sometimes": true
+  },
+  {
+   "part": "Filter",
+   "name": "Second filter",
+   "range": "41 choices",
+   "about": "Adds a second filter after the first.",
+   "sometimes": true
+  },
+  {
+   "part": "Lyrics",
+   "name": "Singing language",
+   "range": "10 choices",
+   "about": "Chooses the language that the words are sung in."
+  },
+  {
+   "part": "Lyrics",
+   "name": "Lyrics",
+   "range": "Text",
+   "about": "Holds the words, a line for each phrase."
+  },
+  {
+   "part": "Lyrics",
+   "name": "Clear",
+   "range": "Button",
+   "about": "Takes the words out."
+  },
+  {
+   "part": "Lyrics",
+   "name": "Apply",
+   "range": "Button",
+   "about": "Puts the words on the notes of the track."
   }
  ]
 }

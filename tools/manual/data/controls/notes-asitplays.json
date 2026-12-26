@@ -1,15 +1,13 @@
 {
  "title": "Notes: As it plays",
  "about": "A lane here moves a control of the sound while the pattern plays, step by step.",
- "address": "#song",
+ "address": "#t1.notes",
  "do": [
-  "track:2",
   "click:Verse, part 3",
-  "click:Notes",
   "click:More",
   "click:As it plays"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "shares": [
   "notes"
  ],

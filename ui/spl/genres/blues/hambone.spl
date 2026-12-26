@@ -44,8 +44,11 @@ let genre = {
   },
   percussion: {
     sound: "Samba kit, model",
-    steps: {hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15], clap: [0, 3, 6, 10, 12]},
-    bars: 1, player: "HANDS", level: 27,
+    steps: {
+      hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+      clap: [{at: 0, hard: true}, {at: 3, hard: true}, {at: 6, hard: true}, {at: 10, hard: true}, {at: 12, hard: true}],
+    },
+    bars: 1, player: "HANDS", level: 41,
   },
   voice: {
     sound: "Tenor duet, sung", plays: "refrain", player: "THE OTHERS", level: 2,

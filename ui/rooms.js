@@ -32,7 +32,8 @@ const LIST = {
   tuning: { get name() { return msg('rooms-tuning'); }, files: ['room-tuning.js'] },
   io: { get name() { return msg('rooms-io'); }, files: ['room-io.js'] },
   script: { get name() { return msg('rooms-script'); }, files: ['room-script.js'], for: ['spl:'] },
-  learn: { get name() { return msg('rooms-learn'); }, files: ['room-learn.js'], for: ['course:', 'learn:', 'tut:', 'tutorial:'] },
+  // (always one lesson, so it is no place of its own among the rooms)
+  learn: { lessons: true, get name() { return msg('rooms-learn'); }, files: ['room-learn.js'], for: ['course:', 'learn:', 'tut:', 'tutorial:'] },
 };
 const loaded = new Map(), made = {};
 const load = f => loaded.get(f) || (loaded.set(f, new Promise((ok, no) => { const css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = f; } else { if (/\.mjs$/.test(f)) e.type = 'module'; e.src = f; e.async = false; } e.onload = ok; e.onerror = () => { loaded.delete(f); no(new Error(window.S88L10n.t('browse-did-not-load', { name: f }))); }; (css ? document.head : document.body).append(e); })), loaded.get(f));

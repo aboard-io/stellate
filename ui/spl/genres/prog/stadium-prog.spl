@@ -39,7 +39,7 @@ let genre = {
     sound: "Gliding lead guitar", plays: "varied", player: "LEAD GTR", level: 5,
   },
   rhythm: {
-    sound: "Pedal steel, model", plays: "held", player: "LAP STEEL", level: 14, pan: 22,
+    sound: "Pedal steel, model", plays: "held", player: "LAP STEEL", level: 16, pan: 22,
     reverb: 40,
   },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "CHOIR", level: -10},

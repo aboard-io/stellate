@@ -18,10 +18,10 @@ let genre = {
   },
   drums: {plays: false},
   bass: {
-    sound: "Guqin, model", player: "OPEN STRINGS", level: -11, reverb: 18,
+    sound: "Guqin, model", player: "OPEN STRINGS", level: -16, reverb: 18,
   },
   lead: {
-    sound: "Guqin, model", player: "STOPPED", phrases: "pairs", level: 5, reverb: 18,
+    sound: "Guqin, model", player: "STOPPED", phrases: "pairs", level: 7, reverb: 18,
     moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "gong", rhythms: [[0], [0, 12], [8]]},

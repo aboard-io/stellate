@@ -42,8 +42,9 @@ let genre = {
   },
   melody: {style: "bhangra"},
   percussion: {
-    sound: "Samba kit, model", steps: {rim: [0, 4, 8, 12], clap: [4, 12]}, player: "CHIMTA",
-    level: 29,
+    sound: "Samba kit, model", steps: {rim: [0, 4, 8, 12], clap: [{at: 4, hard: true}, {at: 12, hard: true}]},
+    player: "CHIMTA",
+    level: 36,
   },
   counter: {sound: "Recorder, model", plays: "varied", player: "ALGOZA", level: 0},
   voice: {

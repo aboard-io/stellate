@@ -1,12 +1,8 @@
 {
  "title": "Sound, for recordings",
  "about": "A track of recordings has no instrument. Each of its clips has a card here, with a picture of the sound.",
- "address": "#song",
- "do": [
-  "track:9",
-  "click:Sound"
- ],
- "in": ".dock .body",
+ "address": "#t8.sound",
+ "in": "[data-in=work] .body",
  "shares": [
   "limits"
  ],
@@ -54,6 +50,18 @@
    "name": "Silent",
    "range": "ON, OFF",
    "about": "Silences the clip and leaves it in its place."
+  },
+  {
+   "part": "Each clip",
+   "name": "Sounds like this",
+   "range": "Button",
+   "about": "Lists the recordings of the Library that are nearest to this one."
+  },
+  {
+   "part": "Closer",
+   "name": "Model a recording",
+   "range": "Button",
+   "about": "Opens the room that makes an instrument from a recording."
   }
  ]
 }

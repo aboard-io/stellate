@@ -1,16 +1,15 @@
 {
  "title": "Mix",
  "about": "This tab holds a strip for each track, then the groups, the shared effects and the whole song.",
- "address": "#song",
+ "address": "#mix",
  "do": [
-  "click:Mix",
   "click:More of Drums",
-  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More of (Where it goes)$/.test(b.getAttribute('aria-label')||'')&&b.click())",
+  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More of (Where it goes)$/.test(b.getAttribute('aria-label')||'')&&b.click())",
   "wait:300",
-  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More of (Whole song)$/.test(b.getAttribute('aria-label')||'')&&b.click())",
+  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More of (Whole song)$/.test(b.getAttribute('aria-label')||'')&&b.click())",
   "wait:300"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "shares": [
   "effects-tab"
  ],
@@ -214,6 +213,99 @@
    "name": "Tape",
    "range": "0 to 100",
    "about": "Puts the whole song onto tape."
+  },
+  {
+   "part": "A track",
+   "name": "The picture of a compressor",
+   "range": "Two values",
+   "about": "Sets the threshold from left to right, and the ratio from bottom to top.",
+   "on": "/^Compressor: /"
+  },
+  {
+   "part": "A shared effect",
+   "name": "The picture of the effect",
+   "range": "Two values",
+   "about": "Sets two controls at once: one from left to right, one from bottom to top.",
+   "on": "/^(?!Compressor).*: .* across, .* up$/",
+   "sometimes": true
+  },
+  {
+   "part": "A shared effect",
+   "name": "In time",
+   "range": "10 choices",
+   "about": "Sets the time of the effect in the time of the song.",
+   "on": "/, in time$/",
+   "sometimes": true
+  },
+  {
+   "part": "Whole song",
+   "name": "Finish the mix",
+   "range": "Button",
+   "about": "Opens the room that brings the song to the level of a record."
+  },
+  {
+   "part": "Whole song: Out",
+   "name": "Trim",
+   "range": "-24 to 24 dB",
+   "about": "Sets the level into the desk and all that follows it."
+  },
+  {
+   "part": "Whole song: Out",
+   "name": "Mono bass",
+   "range": "ON, OFF",
+   "about": "Puts the lowest sounds in the middle."
+  },
+  {
+   "part": "Whole song: Out",
+   "name": "Mono below",
+   "range": "40 to 300 Hz",
+   "about": "Sets how high Mono bass reaches."
+  },
+  {
+   "part": "Whole song: Out",
+   "name": "Limiter",
+   "range": "ON, OFF",
+   "about": "Holds back the peaks."
+  },
+  {
+   "part": "Whole song: Out",
+   "name": "Ceiling",
+   "range": "-12 to 0 dB",
+   "about": "Sets the level that no peak goes over."
+  },
+  {
+   "part": "Whole song: Out",
+   "name": "Bits",
+   "range": "4 to 16",
+   "about": "Sets how fine the steps of the sound are. 16 is the finest."
+  },
+  {
+   "part": "Whole song: Out",
+   "name": "Dither",
+   "range": "ON, OFF",
+   "about": "Hides the steps under a very soft noise."
+  },
+  {
+   "part": "VCA & Buses",
+   "name": "Track VCA group",
+   "range": "None, or a group",
+   "about": "Puts the chosen track in a group whose one level moves all of them.",
+   "sometimes": true
+  },
+  {
+   "part": "VCA & Buses",
+   "name": "Add send bus",
+   "range": "Button",
+   "about": "Adds a shared effect that tracks can send to.",
+   "sometimes": true
+  },
+  {
+   "part": "VCA & Buses",
+   "name": "Pre",
+   "range": "ON, OFF",
+   "about": "Sends the track to this bus before its level, so the send stays when the level goes down.",
+   "on": "/^Pre [A-Z]$/",
+   "sometimes": true
   }
  ]
 }

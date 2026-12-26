@@ -20,7 +20,7 @@ const views = new Map(); // the places that say where in them one is, by id: { r
 
 // ======================================================================= the places
 let shape = '', extra = null; // (extra: a studio, a lesson or a chapter that is open, and is not in the list of rooms)
-const roomList = () => Object.entries(W.S88Rooms.LIST).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
+const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
 /** the tree again, when its places or their names are others */
 function plant() {
   const rooms = roomList();

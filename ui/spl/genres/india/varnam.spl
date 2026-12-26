@@ -32,7 +32,7 @@ let genre = {
   },
   percussion: {
     sound: "Clap and tap kit, model", steps: {snare: [{at: 0, hard: true}, 8, 12]},
-    player: "HANDS", level: 14, pan: -10,
+    player: "HANDS", level: 25, pan: -10,
   },
   counter: {sound: "Violin, model", plays: "unison", player: "VIOLIN", level: 4},
   style: {glue: 4},

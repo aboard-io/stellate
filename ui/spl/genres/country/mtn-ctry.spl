@@ -40,7 +40,7 @@ let genre = {
   texture: {
     sound: "Violin, model", plays: "unison", player: "FIDDLE", octave: 1, level: -2,
   },
-  counter: {sound: "Dobro, model", plays: "answers", player: "DOBRO", level: 4},
+  counter: {sound: "Dobro, model", plays: "answers", player: "DOBRO", level: 10},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "FAMILY", level: -8},
   style: {mix: "COUNTRY", glue: 4},
 }

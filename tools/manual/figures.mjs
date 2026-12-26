@@ -1,6 +1,7 @@
 // Takes the manual's figures from the running program: tools/manual/figures/CHAPTER.json into ui/docs/img/NAME.png.
 //   node tools/manual/figures.mjs [CHAPTER ...]        (Playwright by NODE_PATH, as tests/browser)
 // A figure: "NAME": { "address": "#t1.sound", "size": [1440, 900], "do": ["click:SEL", ...] (drive.mjs's actions),
+//   "song": "new" (an empty song in place of the example),
 //   "part": TARGET or [x, y, width, height] (the part of the window that is shown; without it, all of it), "pad": 8,
 //   "marks": [TARGET or [x, y], ...] (numbered 1, 2, 3 ... at the top left corner of each) }
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
@@ -9,7 +10,7 @@ import { open } from './drive.mjs';
 const dir = new URL('./figures/', import.meta.url), want = process.argv.slice(2), out = root + '/ui/docs/img/'; mkdirSync(out, { recursive: true });
 let bad = 0;
 for (const f of readdirSync(dir).filter(f => f.endsWith('.json') && (!want.length || want.includes(f.slice(0, -5))))) for (const [name, x] of Object.entries(JSON.parse(readFileSync(new URL(f, dir), 'utf8')))) {
-  const d = await open({ size: x.size || [1440, 900], scale: 1 });
+  const d = await open({ size: x.size || [1440, 900], scale: 1, fresh: x.song === 'new' });
   try {
     await d.go(x.address); for (const a of x.do || []) await d.act(a);
     const box = async t => (Array.isArray(t) ? { x: t[0], y: t[1], width: t[2] || 0, height: t[3] || 0 } : d.box(t)), at = [];

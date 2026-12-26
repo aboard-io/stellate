@@ -42,7 +42,7 @@ let genre = {
     repeats: 10, phrases: {abac: 3, abab: 1}, chorus: {higher: 3, new: 1},
   },
   percussion: {
-    sound: "Clap and tap kit, model", steps: {kick: [0, 6]}, player: "FEET", level: 19,
+    sound: "Clap and tap kit, model", steps: {kick: [0, 6]}, player: "FEET", level: 13,
   },
   rhythm: {
     sound: "Tin whistle, model",
