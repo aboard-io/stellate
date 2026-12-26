@@ -10,6 +10,8 @@
 
 namespace s88 {
 
+size_t jsonValues(std::string_view text); // how many values and names a text of JSON has, or more
+
 class Json {
 public:
     enum class Type : unsigned char { Null, Bool, Number, String, Array, Object };

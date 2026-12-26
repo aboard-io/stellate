@@ -30,8 +30,12 @@ Need rackNeed(const graph::Program& p, double sr);                              
 
 // Text of a song: the values made of it, and then the song itself. Reckoned before either
 struct SongNeed {
-    size_t text = 0, doc = 0, song = 0;
-    size_t reading() const { return text + text * 8 / 3 + 1024; } // (the reader's own while it reads: a copy of the text, and a block for the values that is a guess)
+    size_t text = 0, doc = 0, song = 0, values = 0;
+    // the reader's own while it reads: a copy of the text, and a block for the values (JsonRatio.h: up to twice as many as
+    // there are); and the larger of the two
+    size_t reading() const { return text + block(); }
+    size_t piece() const { return std::max(text, block()); }
+    size_t block() const { return text > 0 ? values * 32 + 1024 : 0; }
 };
 SongNeed songNeed(const char* json, size_t length);
 inline SongNeed songNeed(const std::string& json) { return songNeed(json.data(), json.size()); }

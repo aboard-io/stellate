@@ -84,7 +84,7 @@ fi
 YYJSON=third_party/yyjson
 if [ ! -f "$OBJ/yyjson.o" ] || [ "$YYJSON/yyjson.c" -nt "$OBJ/yyjson.o" ] || [ "$YYJSON/yyjson.h" -nt "$OBJ/yyjson.o" ] || [ wasm/build.sh -nt "$OBJ/yyjson.o" ]; then
   echo "compiling: yyjson"
-  $EMC -std=c99 -Os -ffp-contract=off -w -DYYJSON_DISABLE_FILE=1 -DYYJSON_DISABLE_INCR_READER=1 -DYYJSON_DISABLE_UTILS=1 -DYYJSON_DISABLE_NON_STANDARD=1 -I$YYJSON $THREAD_FLAGS -c "$YYJSON/yyjson.c" -o "$OBJ/yyjson.o"
+  $EMC -std=c99 -Os -ffp-contract=off -w -include src/stellate88/JsonRatio.h -DYYJSON_READER_ESTIMATED_MINIFY_RATIO=s88_json_ratio -DYYJSON_READER_ESTIMATED_PRETTY_RATIO=s88_json_ratio -DYYJSON_DISABLE_FILE=1 -DYYJSON_DISABLE_INCR_READER=1 -DYYJSON_DISABLE_UTILS=1 -DYYJSON_DISABLE_NON_STANDARD=1 -I$YYJSON $THREAD_FLAGS -c "$YYJSON/yyjson.c" -o "$OBJ/yyjson.o"
   STALE="$STALE yyjson"
 fi
 

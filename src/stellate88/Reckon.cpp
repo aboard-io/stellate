@@ -185,7 +185,9 @@ SongNeed songNeed(const char* s, size_t size) {
         else if (x == '{') ++c.values, ++c.objects;
         else if (x == ',' || x == '[') ++c.values;
     }
-    return of(c, size);
+    SongNeed n = of(c, size);
+    n.values = jsonValues({ s, size });
+    return n;
 }
 
 std::string say(const LeftOut& l) {

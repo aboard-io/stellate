@@ -90,7 +90,7 @@ S88_API const char* s88_call(const char* cmd, const char* argsJson) {
     bool ok = false;
     if (const size_t n = argsJson ? std::strlen(argsJson) : 0; n > 100000) { // (a song, or a sound in letters: read only if there is room for it)
         const s88::SongNeed need = s88::songNeed(argsJson, n);
-        if (!s88::heap::spare(need.reading() + 2 * need.doc, need.reading())) {
+        if (!s88::heap::spare(need.reading() + 2 * need.doc, need.piece())) {
             const s88::LeftOut l { cmd && (!std::strcmp(cmd, "setSong") || !std::strcmp(cmd, "replaceSong")) ? "song" : "edit", "", "" };
             result = "{\"error\":\"" + s88::say(l) + "\"}";
             return result.c_str();

@@ -1,4 +1,6 @@
 #include "Json.h"
+#include "JsonRatio.h"
+unsigned s88_json_ratio = 6;
 #include <cmath>
 #include <clocale>
 #include <cstdint>
@@ -323,7 +325,22 @@ Json& Json::set(const std::string& key, Json v) {
     return members().back().second;
 }
 
+size_t jsonValues(std::string_view text) {
+    size_t n = 1;
+    bool in = false;
+    for (size_t i = 0; i < text.size(); ++i) {
+        const char c = text[i];
+        if (in) { if (c == '\\') ++i; else if (c == '"') in = false; }
+        else if (c == '"') in = true;
+        else n += c == ',' || c == ':' || c == '{' || c == '[';
+    }
+    return n;
+}
+
 Json Json::parse(std::string_view text, bool* ok) {
+#ifdef __EMSCRIPTEN__
+    s88_json_ratio = text.size() < 4096 ? 6 : unsigned(std::max(size_t(1), text.size() / (jsonValues(text) + 4)));
+#endif
     yyjson_read_err err {};
     // YYJSON_READ_NOFLAG is strict RFC 8259: trailing junk, comments, NaN and Inf are refused.
     // When a bare "-0" appears, keep the raw validated number token so "-0.0"'s sign bit matches strtod().
