@@ -14,6 +14,7 @@ let genre = {
     bridge: [{chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "9"}, {chord: 5, as: "9"}],
     settle: true, split: false,
   },
+  turns: none,
   form: {
     even: true,
     sections: [

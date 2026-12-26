@@ -26,7 +26,7 @@ let genre = {
     level: 2, pan: -28, reverb: 19, grows: {type: "HALL 16", low: 8, high: 22},
   },
   lead: {
-    sings: "SCREAM", level: -1, pan: 16, reverb: 23,
+    sound: "Lead singer, sung", player: "SINGER", sings: "GOTH", level: -1, pan: 16, reverb: 23,
     effect: {type: "hard", amount: 80, mix: 90},
   },
   bassline: {style: "rock eighths"},
@@ -70,5 +70,5 @@ let reading = {
   articles: ["Industrial metal"],
   sure: "well",
   own: ["Tempo in numbers", "The records to hear"],
-  cannot: ["Spoken samples off films"],
+  cannot: ["A shout: he sings it low and level", "Spoken samples off films"],
 }

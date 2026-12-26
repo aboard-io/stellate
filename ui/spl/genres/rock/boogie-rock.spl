@@ -25,7 +25,7 @@ let genre = {
   chords: {
     sound: "Crunch guitar, sampled", amp: none, level: 5, pan: 1, chorus: 15, reverb: 12,
   },
-  lead: {sings: "RASP", level: -3, pan: 6, reverb: 20},
+  lead: {sings: "ROCK", level: -3, pan: 6, reverb: 20},
   bassline: {style: "blues shuffle"},
   comping: {style: "rock and roll guitar"},
   melody: {

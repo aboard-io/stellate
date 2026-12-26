@@ -366,7 +366,7 @@ async function loadSinger(who = 'woman') {
 /** the man's card, once: most songs do not have him, so it is fetched when one does @type {Promise<boolean> | null} */
 let man = null;
 const bringMan = () => man || (man = loadSinger('man'));
-const manWanted = () => { if (!man && (M.song?.tracks || []).some(tr => M.singerOn(tr) === 'man')) void bringMan(); };
+const manWanted = () => { if (!man && (M.song?.tracks || []).some(tr => M.hasMan(tr))) void bringMan(); };
 
 // LISTEN ON (docs/CONSOLES.md): a radio, a car, a club between the engine and the speakers, from ui/presets/speakers.json:
 // filters, and one channel where that place has one. Only what is heard here: an export comes from the engine

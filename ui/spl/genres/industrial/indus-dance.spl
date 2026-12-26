@@ -29,7 +29,7 @@ let genre = {
     echo: 0, reverb: 10, effect: none,
   },
   lead: {
-    player: "SINGER", sings: "RASP", level: 0, pan: 19, echo: 15, reverb: 16,
+    sound: "Vocoder voice", player: "VOCODER", level: 0, pan: 19, echo: 15, reverb: 16,
     effect: {type: "hard", amount: 70, mix: 90}, moves: {shape: "vibrato", depth: 1},
   },
   comping: {style: "heavy riff"},

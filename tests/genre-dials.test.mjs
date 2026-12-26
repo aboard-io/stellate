@@ -25,6 +25,24 @@ const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pars
 same(B.build(null, { genre: 'MINUET', seed: 5 }), B.build(null, { genre: 'MINUET', seed: 5 }));
 for (const s of [1, 7]) { const { bars } = hear('MINUET', s, { rubato: 100, hands: 100, trills: 100 }), g = B.genre('MINUET'); for (const m of [1, 2, 3]) { const [lo, hi] = B.castRange(g, m); assert.ok(bars[m].flat().every(x => x.n >= lo && x.n <= hi && x.s >= 0 && x.s < 12 && Math.abs(x.o || 0) <= 48)); } }
 for (const name of ['MINUET', 'NOCTURNE', 'TANGO']) { const { song } = hear(name, 7, { rubato: 100, pauses: 100, hurries: 100, slows: 100 }); assert.ok(song.tempo.length > 4 && song.tempo.every((p, i, a) => p.bpm >= 20 && p.bpm <= 300 && (!i || p.bar >= a[i - 1].bar))); }
+{ // the man of the SINGERs slides and leans as he sings: with him in, none of it is written into his tune. Her tunes keep it
+  const M = globalThis.window.S88, was = M.SUNG;
+  const lead = (name, SUNG) => { M.SUNG = SUNG; try { return hear(name, 88).bars[3]; } finally { M.SUNG = was; } }, old = { woman: 5, man: 5 }, both = { woman: 6, man: 6 };
+  for (const name of ['QAWWALI', 'OUTLAW CTRY']) assert.ok(lead(name, both).flat().length < 0.9 * lead(name, old).flat().length, name + ': fewer notes, none of them a slide');
+  same(lead('FADO', both), lead('FADO', old));
+  ok('no slides are written for the man who sings them himself');
+  // and the song is in his key: his tune lies low, nothing is over A#3, and the band stays where it was. A key asked for stays
+  M.SUNG = both;
+  try {
+    for (const name of ['QAWWALI', 'SOUL', 'FOLK ROCK', 'OUTLAW CTRY', 'POWER BALLAD', 'SAMBA']) {
+      const { bars } = hear(name, 88), n = m => bars[m].flat().map(x => x.n).sort((a, b) => a - b), his = n(3), g = B.genre(name);
+      assert.ok(his[his.length >> 1] >= 40 && his[his.length >> 1] <= 55 && his.at(-1) <= 58, name + ' ' + his[his.length >> 1] + ' ' + his.at(-1));
+      for (const m of [1, 2]) { const [lo, hi] = B.castRange(g, m); assert.ok(n(m).every(x => x >= lo && x <= hi), name + ' ' + m); }
+    }
+    assert.equal(B.build(null, { genre: 'SOUL', seed: 88, key: 5 }).key, 5);
+  } finally { M.SUNG = was; }
+  ok('a man\'s song is written in his key');
+}
 { // a long song that breathes at every phrase: no more points than a song keeps, and the last section still has its own speed
   const secs = [0, 1, 2, 3].map(i => ({ role: 'VERSE', nth: i, start: 60 * i, bars: 60, ...(i === 3 ? { tempo: 70, wait: 1 } : { wait: 1 }) })), c = { seed: 7, secs, total: 240, BN: 16, BT: 4 };
   const l = D.time(c, { rubato: 100, pauses: 100 }, 100, 16), at = l.findIndex(p => p.bar === 180);

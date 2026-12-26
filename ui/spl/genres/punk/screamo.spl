@@ -23,7 +23,7 @@ let genre = {
   chords: {
     sound: "Driven guitar, sampled", plays: "line", amp: none, level: -1, pan: -17, reverb: 19,
   },
-  lead: {sings: "SCREAM", level: -2, pan: -1, reverb: 19},
+  lead: {sound: "Driven guitar, sampled", player: "LEAD GUITAR", level: -5, pan: -1, reverb: 19},
   bassline: {style: "hard riff"},
   comping: {style: "tremolo"},
   melody: {
@@ -68,4 +68,5 @@ let reading = {
   articles: ["Screamo", "Emo"],
   sure: "fairly",
   own: ["Tempo in numbers", "The records to hear"],
+  cannot: ["A scream: a guitar has that part, and the sung voice is a real one"],
 }

@@ -1,5 +1,5 @@
 # SAMBA: the big drum answers on two, tambourine and shaker fill every sixteenth, a small drum plays across them, and
-# a chorus of women takes the refrain from the singer.
+# a chorus answers the singer in the refrain.
 let genre = {
   name: "SAMBA", from: "MAXIXE", year: 1939, tempo: [92, 106],
   feel: {swing: 52, loose: true},
@@ -64,7 +64,8 @@ let genre = {
   },
   rhythm: {sound: "Nylon guitar, model", plays: "samba", player: "GUITAR", level: 5},
   counter: {sound: "Trombone, model", plays: "counter", player: "TROMBONE", octave: -1, level: 2},
-  voice: {sound: "Alto trio, sung", plays: "unison", player: "PASTORAS", level: 2},
+  turns: [2, 2],
+  voice: {sound: "Chorus, sung", plays: "refrain", player: "PASTORAS", level: 8, words: "bai-la, bai-la, all night long"},
   style: {glue: 3},
 }
 
@@ -81,7 +82,7 @@ let reading = {
   scale: ["major"],
   steps: {kick: [4], rim: [0, 1, 2, 3, 4, 5, 6, 7]},
   chords: "many",
-  has: ["cavaquinho", "nylon guitar", "surdo", "surdo high", "cuica", "tambourine", "shaker", "claves", "agogo", "singer", "alto trio", "trombone"],
+  has: ["cavaquinho", "nylon guitar", "surdo", "surdo high", "cuica", "tambourine", "shaker", "claves", "agogo", "singer", "chorus", "trombone"],
   lacks: ["piano", "synth", "snare drum", "accordion"],
   rhythm: "The first surdo speaks on two and a higher one answers on one, a third cuts between. Over them each small instrument repeats a figure of its own.",
   melody: "Syncopated lines that begin after the beat and land before it, falling at the end.",

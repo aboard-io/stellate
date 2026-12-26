@@ -13,7 +13,7 @@
  },
  "commands": {
   "voice.singers": {
-   "about": "Sets how many singers each voice has.",
+   "about": "Sets how many sing: up to eight with the engine SINGER, up to four with the others.",
    "args": {
     "value": "The number of singers."
    },
@@ -24,6 +24,18 @@
     "voice.spread",
     "voice.stage",
     "voices#a-choir"
+   ]
+  },
+  "voice.mixed": {
+   "about": "Puts men and women in a group of the engine SINGER. The men sing an octave under the women.",
+   "args": {
+    "value": "0 all alike, 1 men and women."
+   },
+   "needs": "a VOICE operator",
+   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.engine value=6\nvoice.singers value=8\nvoice.mixed value=1",
+   "see": [
+    "voice.singers",
+    "voice.engine"
    ]
   },
   "voice.harmony": {

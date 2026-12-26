@@ -963,11 +963,12 @@ private:
     void provisionSingers(Song& s);
     singer::Line* lineOf(int t) const;
     singer::Line* singerOn(int t) const;
+    singer::Line* menBeside(int t) const;
     bool hers(const Voice& v, const Patch& P, const Op& o) const;
     double singerAhead(int t, double tempo) const;
     float singerPitch(int t, int note, const Op& o) const;
     double clockOf(double pos) const;       // the sample a place in the song is at, near enough to now
-    void singerSong(int t, int from, int snd, double at, double step, double len, double D, int note, int vel, int lead, const Word* w);
+    void singerSong(int t, int from, int snd, double at, double step, double len, double D, const int* chord, int notes, int vel, int lead, const Word* w);
     int singerPress(int t, int note, int vel);
     void singerLift(int t, int note);
     void singerRelease(int t, bool now);
@@ -980,6 +981,7 @@ private:
     void singersStop();
     void singersHeed();
     bool renderSinger(int t, int i0, int i1);
+    bool renderSingers(int t, bool men, int i0, int i1);
     const Word* sungWord(int t);      // the syllable a note sings (Synth.cpp)
     LagSlot<RackOuts> rackOuts[numTracks];
     int auxRoute[numTracks] = {};

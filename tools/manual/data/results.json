@@ -1538,6 +1538,7 @@
 "78a64198d930":"[]",
 "78abda1a81d4":"KICK x...x...\nSNARE ..x...x.",
 "78b0cd9bdf55":"",
+"78b886d5628f":"song.tracks[6].patch.ops[0].mixed: added 1",
 "78dfe8220ecb":"song.tracks[2].patch.lfo[0].shape: was 0, now 13\nsong.tracks[2].patch.lfo[0].pos: was 0, now 30",
 "7912df8ed109":"[2, 1, 3, 5]",
 "791596f2b54a":"mine.steps",
