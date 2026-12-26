@@ -101,7 +101,6 @@ std::shared_ptr<ExternalHostSlot> Engine::externalInstrumentSlot(int t) const {
 
 void Engine::prepare(double rate, int block) {
     sr = rate;
-    for (auto& rt : trk) { rt.board.prepare(sr); rt.piano.prepare(sr); }
     sing::pulseTables(); // the singing voice's glottal tables, built here rather than on the audio thread
     maxBlock = std::max(16, block);
     bridgeBuf.assign(size_t(numTracks * maxBlock), 0.f);
@@ -998,8 +997,8 @@ void Engine::allOff() {
     singersStop();
     for (auto& rt : trk) {
         std::memset(rt.keys, 0, sizeof rt.keys);
-        rt.board.silence();
-        rt.piano.reset();
+        if (rt.board) rt.board->silence();
+        if (rt.piano) rt.piano->reset();
         rt.stringBody = {};
         rt.performer = {};
         for (auto& l : rt.laid) l.clear();
@@ -1305,7 +1304,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     TrackRt& rt = trk[size_t(t)];
     const Patch& instrument = tr.sound(tr.soundOk(rt.snd));
     const auto pianoOp = std::find_if(instrument.ops.begin(), instrument.ops.end(), [](const Op& o) { return o.type == OP_PIANO; });
-    if (tr.mode != MODE_DRUMS && pianoOp != instrument.ops.end()) {
+    if (tr.mode != MODE_DRUMS && pianoOp != instrument.ops.end() && rt.piano) {
         // (PIANO, docs/PIANO.md 9.9: the grand's other strings, its pedal and its near field, PianoField.h)
         bool held[88] = {}, voiced[88] = {};
         for (int j = 0; j < numVoices; ++j) {
@@ -1317,12 +1316,12 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         for (int k = 0; k < 88; ++k) held[k] = held[k] || rt.sostCaught[k + 21]; // (THE PEDALS: the sostenuto holds its dampers up)
         float* left = &trackBuf[size_t(t * 2 * maxBlock + i0)];
         const float pedal = std::max(rt.lane[LD_SUSTAIN]/127.f, rt.sustain ? std::max(rt.pedal, 0.75f) : std::min(rt.pedal, 0.49f));
-        rt.piano.setProfile(piano::profileOfModel(pianoOp->wave)); // (PROFILES, docs/PIANO.md 9.14: the track's grand)
-        any |= rt.piano.process(left, left + maxBlock, i1 - i0, any, pedal, held, voiced, [&](int k) { return keyPitch(t, k); },
+        rt.piano->setProfile(piano::profileOfModel(pianoOp->wave)); // (PROFILES, docs/PIANO.md 9.14: the track's grand)
+        any |= rt.piano->process(left, left + maxBlock, i1 - i0, any, pedal, held, voiced, [&](int k) { return keyPitch(t, k); },
             instrument.sympathy / 100, std::clamp(pianoOp->sub / 100, 0.f, 1.f),
             instrument.micPair ? &instrument : nullptr, bridgeBuf.data()+t*maxBlock+i0);
-        rt.board.silence();
-    } else if (tr.mode != MODE_DRUMS && (instrument.board > 0 || instrument.sympathy > 0)) {
+        if (rt.board) rt.board->silence();
+    } else if (tr.mode != MODE_DRUMS && (instrument.board > 0 || instrument.sympathy > 0) && rt.board) {
         bool open[88] = {};
         if (instrument.sympathy > 0) {
             std::fill(open + (rt.sustain ? 0 : 69), open + 88, true);
@@ -1334,11 +1333,11 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         float* left = &trackBuf[size_t(t * 2 * maxBlock + i0)];
         // (PIANO, docs/PIANO.md: the other strings tuned as the model tunes its own, stretched, and ringing at three partials)
         const bool piano = std::any_of(instrument.ops.begin(), instrument.ops.end(), [](const Op& o) { return o.type == OP_PIANO; });
-        rt.board.partials = piano;
-        any |= rt.board.process(left, left + maxBlock, i1 - i0, any, open,
+        rt.board->partials = piano;
+        any |= rt.board->process(left, left + maxBlock, i1 - i0, any, open,
             [&](int k) { return keyPitch(t, k) + (piano ? piano::stretchOf(k) / 100 : 0.0); }, instrument.board, instrument.sympathy);
-        rt.piano.silence();
-    } else { rt.board.silence(); rt.piano.silence(); }
+        if (rt.piano) rt.piano->silence();
+    } else { if (rt.board) rt.board->silence(); if (rt.piano) rt.piano->silence(); }
     if (tail) trackTail(t, i0, i1, any);
     else trackAny[t] = trackAny[t] || any;
 }

@@ -871,6 +871,7 @@ private:
     std::vector<Voice> ghosts;
     std::vector<std::unique_ptr<VoiceBlock>> vblocks; // control blocks worked out ahead (VoiceSimd.cpp), the last for the reference          // numTracks * numGhosts
     std::vector<TrackRt> trk;
+    KeyExprs keyExprs; // (every track's keys' own BEND, PRESSURE and SLIDE: Mpe.h)
     float guitarWas[4096] = {}; // a guitar string as it stood when it was plucked again (Engine.cpp noteOn)
     uint64_t ageCount = 0;  // (one more with every note: which is the newer. It only goes up)
     uint32_t seeds[numTracks] = {}; // rnd(t)'s streams, each from the track's number (Engine())

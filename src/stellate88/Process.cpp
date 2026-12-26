@@ -914,8 +914,8 @@ void Engine::healVoices(int t) { // the track's voices and what follows them, st
     TrackRt& rt = trk[size_t(t)];
     for (auto& v : voices) if (v.t == t) v.on = false;
     for (auto& v : ghosts) if (v.t == t) v.on = false;
-    rt.board.silence();
-    rt.piano.reset();
+    if (rt.board) rt.board->silence();
+    if (rt.piano) rt.piano->reset();
     rt.stringBody = {};
     rt.performer = {};
     for (auto& l : rt.laid) l.clear();

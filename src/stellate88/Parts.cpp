@@ -42,6 +42,24 @@ template <class F> void Engine::eachPart(Song& S, F f) {
             insert(p < minPads ? padIns[t][p] : more->at[p - minPads].ins, drums ? padKind(tr, p, S, sr) : 0, false);
         }
         f(paraLines[t], here && paraOn(tr) ? 1 : 0, [&] { return made<std::vector<float>>(size_t(4 * isd::XFilter::LINE), 0.f); });
+        // what its sounds have beside their voices: MANGLE operators' layers, a grand's other strings, a sounding board
+        int layers = 0;
+        bool grand = false, board = false;
+        const auto sounds = [&](const Patch& P) {
+            for (const Op& o : P.ops) grand = grand || o.type == OP_PIANO;
+            board = board || P.board > 0 || P.sympathy > 0;
+        };
+        if (here && tr.mode != MODE_DRUMS) {
+            sounds(tr.patch);
+            for (const auto& s : tr.sounds) sounds(s.patch);
+            for (const Patch& p : tr.plucks.made) sounds(p);
+            const Track& in = tr.into >= 0 && tr.into < S.nTracks ? S.tracks[size_t(tr.into)] : tr; // (PLAYS INTO: the instrument's)
+            for (int s = 0; s <= int(in.sounds.size()); ++s) layers = std::max(layers, std::min(int(in.layersOf(s).size()), maxLayers));
+        }
+        TrackRt& rt = trk[size_t(t)];
+        f(rt.layers, layers, [&] { return made<Layers>(layers); });
+        f(rt.piano, grand ? 1 : 0, [&] { auto p = made<PianoField>(); p->prepare(sr); return p; });
+        f(rt.board, board ? 1 : 0, [&] { auto b = made<Soundboard>(); b->prepare(sr); return b; });
         f(rackOuts[t], here && maxBlock > 0 && S.auxOn(tr) != 0 ? 1 : 0, [&] { auto a = made<RackOuts>(); readyOuts(*a, t); return a; });
     }
     for (int g = 0; g < numGroups; ++g)
@@ -138,6 +156,9 @@ void Engine::takeParts() {
         if (PadMore* m = padMore[t].get()) for (auto& l : m->at) insert(l.ins, false);
         all &= take(rackOuts[t]);
         all &= take(paraLines[t]);
+        all &= take(trk[size_t(t)].layers);
+        all &= take(trk[size_t(t)].piano);
+        all &= take(trk[size_t(t)].board);
         auto& pa = trk[size_t(t)].para;
         float* const combs = paraLines[t] ? paraLines[t]->data() : nullptr;
         if (pa.flt.xf.line != combs) { pa.flt.xf.lend(combs); pa.flt2.xf.lend(combs ? combs + 2 * isd::XFilter::LINE : nullptr); }
@@ -187,6 +208,8 @@ void Engine::readyParts() {
     for (int t = 0; t < numTracks; ++t) {
         padMore[t].each([&](PadMore& m) { readyPads(m, t); for (auto& l : m.at) ins(l.ins, false); });
         rackOuts[t].each([&](RackOuts& a) { readyOuts(a, t); });
+        trk[size_t(t)].piano.each([&](PianoField& p) { p.prepare(sr); });
+        trk[size_t(t)].board.each([&](Soundboard& b) { b.prepare(sr); });
         for (auto& p : pdcAux[t]) clear(p);
         for (auto& p : pdcOp[t]) clear(p);
         for (auto& p : pdcPad[t]) clear(p);

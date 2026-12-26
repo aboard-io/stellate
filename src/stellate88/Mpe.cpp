@@ -387,12 +387,12 @@ bool Engine::mpeMessage(int ch, int type, int d1, int d2) {
 // a key's own value: to the note it plays and to those the mangles made of it, and into the recording
 void Engine::keyExpr(int src, int t, int note, int dim, float v) {
     TrackRt& rt = trk[size_t(t)];
-    auto set = [&](int n) { for (TrackRt* r : { &rt, &trk[size_t(playsOn[t])] }) { KeyExpr& k = r->kx[src][n & 127]; k.on = true; k.v[dim] = v; } };
+    auto set = [&](int n) { for (int at : { t, int(playsOn[t]) }) { KeyExpr& k = keyExprs.put(at, src, n); k.on = true; k.v[dim] = v; } };
     set(note);
     const uint32_t own = keyStroke(src, note);
     auto made = [&](const LiveRt& L) { for (int q = 0; q < L.nouts[note]; ++q) if (L.outs[note][q].own == own) set(L.outs[note][q].n); };
     made(rt);
-    for (const auto& R : rt.lay) made(R.live);
+    for (const auto& R : rt.lays()) made(R.live);
     if (dim == XD_PRESS) outPolyPressure(playsOn[t], note, int(v));
     recordExpr(src, t, note, dim, v, false);
 }
@@ -424,7 +424,7 @@ void Engine::exprStart(Voice& v, bool legato) {
     if (rt.nextBy >= 0) v.by = rt.nextBy;
     const auto& all = cur->song.tracks[size_t(v.by)].exprs; // (a note's curves are its own track's)
     if (rt.nextX >= 0 && size_t(rt.nextX) < all.size() && lend(lent->curves, v.xc, v.on)) { x.mode = VoiceExpr::CURVE; *v.xc = all[size_t(rt.nextX)]; }
-    else if (rt.nextU == -2 && rt.kx[x.src][(v.pad >= 0 ? v.pad : v.note) & 127].on) x.mode = VoiceExpr::LIVE;
+    else if (rt.nextU == -2 && keyExprs.get(v.t, x.src, v.pad >= 0 ? v.pad : v.note).on) x.mode = VoiceExpr::LIVE;
     if (legato && was.mode != VoiceExpr::NONE && x.mode != VoiceExpr::NONE) std::copy(was.now, was.now + XD_COUNT, x.now);
     else { x.fresh = true; exprStep(v, 0); }
 }
@@ -437,7 +437,7 @@ void Engine::exprStep(Voice& v, int n) {
     if (x.mode == VoiceExpr::CURVE) {
         for (int d = 0; d < XD_COUNT; ++d) to[d] = v.xc->at(d, x.t, x.seg[d]);
         x.t += float(n / (s16() * DIV_STEPS[cur->song.tracks[size_t(v.by)].div]));
-    } else { const KeyExpr& k = rt.kx[x.src][(v.pad >= 0 ? v.pad : v.note) & 127]; std::copy(k.v, k.v + XD_COUNT, to); }
+    } else { const KeyExpr& k = keyExprs.get(v.t, x.src, v.pad >= 0 ? v.pad : v.note); std::copy(k.v, k.v + XD_COUNT, to); }
     const float g = x.fresh ? 1.f : float(1 - s88m::exp(-double(n) / (0.004 * sr)));
     x.fresh = false;
     for (int d = 0; d < XD_COUNT; ++d) x.now[d] += (to[d] - x.now[d]) * g;

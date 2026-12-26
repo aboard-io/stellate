@@ -306,7 +306,7 @@ void Engine::stop() {
         rt.barK0 = -1;
         rt.sungEnd = -1e9; // (from here, the first sung note is a phrase's)
         rt.lanePadMask = 0;
-        rt.carry.clear(); for (auto& R : rt.lay) { R.carry.clear(); R.barK0 = -1; }
+        rt.carry.clear(); for (auto& R : rt.lays()) { R.carry.clear(); R.barK0 = -1; }
     }
     if (sceneModeAt >= 0) { mode = 0; sceneModeAt = -1; }
     songAt = -1;
@@ -346,7 +346,7 @@ void Engine::relocate(double pos) {
         if (rt.queued >= 0) rt.queuedAt = nextBar;
         if (rt.muteHold >= 0) schedule(nextBar, ev::MUTE, t, 0, 0); // a scene still waiting: at the new bar
         rt.barK0 = -1;
-        rt.carry.clear(); for (auto& R : rt.lay) { R.carry.clear(); R.barK0 = -1; }
+        rt.carry.clear(); for (auto& R : rt.lays()) { R.carry.clear(); R.barK0 = -1; }
         // A swung step, a late note or a roll begun before here may still have to sound: the steps are read from the bar's start,
         // and the last of the bar before, which has what runs over its end. And one written after here may have sounded already.
         // What was due before here is over; but a note written at this very place is why one goes there, and is played at once
@@ -445,12 +445,12 @@ void Engine::buildTrackBar(int t, long k0) {
     const std::vector<OpLayer>& Ls = tr.mode == MODE_DRUMS ? tr.layers : ins.layersOf(pg);
     bool follows = false;
     for (const OpLayer& L : Ls) follows = follows || L.follows;
-    buildBar(c, src, k0, rt.bar, rt.carryNext, *scratch, follows ? &rt.pre : nullptr);
+    buildBar(c, src, k0, rt.bar, rt.carryNext, *scratch, follows && rt.layers ? &rt.layers->pre : nullptr);
     // each layer: the bar's notes (after the track's mangles, its SUBs and its follow; before the follow when the layer's
     // chain follows the chords itself) through the layer's chain, polyphonic, its own dice, the notes of its bar before
     // still sounding (an ARP holds them), the keys held into its ARP
-    const int nl = tr.mode == MODE_DRUMS ? 0 : std::min(int(Ls.size()), maxLayers);
-    if (nl != rt.nLay || pg != rt.laySound) for (auto& R : rt.lay) { R.carry.clear(); R.carryNext.clear(); R.barK0 = -1; }
+    const int nl = tr.mode == MODE_DRUMS ? 0 : std::min(int(Ls.size()), int(rt.lays().end() - rt.lays().begin()));
+    if (nl != rt.nLay || pg != rt.laySound) for (auto& R : rt.lays()) { R.carry.clear(); R.carryNext.clear(); R.barK0 = -1; }
     rt.nLay = nl;
     rt.laySound = pg;
     if (nl > 0) {
@@ -458,7 +458,7 @@ void Engine::buildTrackBar(int t, long k0) {
         for (int j = 0; j < K && !plays; ++j) { int pp = 0, lo = 0, pa = 0; plays = src.step(k0 + j, pp, lo, pa); }
         for (int j = 0; j < nl; ++j) {
             const OpLayer& L = Ls[size_t(j)];
-            LayerRt& R = rt.lay[j];
+            LayerRt& R = rt.layers->at[size_t(j)];
             if (prevK0 != k0) { // (as the track's: the bar after the one built, or afresh)
                 if (prevK0 == k0 - K && R.barK0 == prevK0) std::swap(R.carry, R.carryNext);
                 else R.carry.clear();
@@ -468,7 +468,7 @@ void Engine::buildTrackBar(int t, long k0) {
             MangleCtx lc = c;
             lc.liveHeld = nullptr; lc.liveVel = nullptr; lc.nLive = 0; lc.liveStage = -1;
             if (R.live.arpStage >= nA && R.live.nheld > 0) { lc.liveHeld = R.live.held; lc.liveVel = R.live.heldV; lc.nLive = R.live.nheld; lc.liveStage = R.live.arpStage - nA; }
-            layerBar(lc, L, L.follows ? rt.pre : rt.bar, plays, R.carry, R.bar, R.carryNext, *scratch);
+            layerBar(lc, L, L.follows ? rt.layers->pre : rt.bar, plays, R.carry, R.bar, R.carryNext, *scratch);
         }
     }
     rt.barK0 = k0;
@@ -556,8 +556,8 @@ void Engine::scheduleStep(int t, long k) {
         scheduleNote(t, -1, rt.bar, i, k0, snd, singing, from, rt.lastFollow);
     }
     // the MANGLE operators' layers: their own bars, on their own voices (their singer's consonants early as the track's)
-    for (int q = 0; q < rt.nLay; ++q) {
-        LayerRt& R = rt.lay[q];
+    for (int q = 0; q < rt.nLay && rt.layers; ++q) {
+        LayerRt& R = rt.layers->at[size_t(q)];
         const auto& Ls = ins.layersOf(rt.laySound);
         if (q >= int(Ls.size())) break;
         const auto& Lq = Ls[size_t(q)];

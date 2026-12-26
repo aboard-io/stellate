@@ -126,7 +126,7 @@ int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u,
         // (the sound the instrument's track is on here, though it may be resting)
         snd = playing ? soundAt(t, long(std::floor((pos16 - rt.origin) / DIV_STEPS[tr.div] + 1e-6))) : -1;
         rt.nextX = me.nextX; rt.nextLen = me.nextLen; rt.nextPos = me.nextPos; rt.nextPlace = me.nextPlace;
-        rt.kx[striking.src][key] = me.kx[striking.src][key];
+        { const KeyExpr k = keyExprs.get(s, striking.src, key); keyExprs.put(t, striking.src, key) = k; }
         if (u >= 0 && ut < 0) ut = s;
     }
     if (tr.mode != MODE_DRUMS) {
