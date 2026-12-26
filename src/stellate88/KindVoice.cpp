@@ -177,6 +177,12 @@ static float between(const kind::Ctl& c) {
 // cornett is as it was heard and approved
 static constexpr float LEANS[6] = { .65f, .65f, .5f, .45f, .6f, .75f }, OPENS[6] = { 3.6f, 3.4f, 4.f, 3.4f, 3.6f, 1.7f }, WANDERS[6] = { 6, 5, 6, 3.5f, 7, 1.4f };
 static constexpr float GIVEN[6] = { .4f, .4f, .4f, .3f, .25f, 0 };
+// The same for the reeds and the flutes, whose breath and vibrato were right: only the tone stood still, and was the same at each
+// tonguing (recorded, one note to the next: a flute and a clarinet 2.2 dB, a bassoon 1.4, an oboe .8, a saxophone .6; ours .4 to .7).
+// each: dB from note to note, wanders: over a held one, shivers: dB eight to eighteen times a second, trembles: cents as fast
+struct Tone { float each, wanders, shivers, trembles, given, aim; };
+static constexpr Tone SAX { .8f, 3.2f, .5f, .7f, .3f, 0 }, OBOE { 1.8f, 5, 1.6f, 1.4f, .3f, 0 }, BASSOON { 3, 4.5f, 1.2f, 0, .3f, 0 }, CLARINET { 4.5f, 3.4f, .5f, .4f, .3f, 0 }, FLUTE { 3, 3, .4f, 0, .3f, .1f };
+static const Tone& toneOf(const Op& o) { return piped(o) ? FLUTE : o.wave < 4 ? SAX : o.wave < 6 || o.wave == 17 ? OBOE : o.wave < 8 ? BASSOON : CLARINET; }
 static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float time) {
     const float k = c.touch, weak = s.turn;
     const touch::Held h = touch::held(s, time);
@@ -194,7 +200,7 @@ static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     // (measured: .5 to 1 dB over the third partial for each dB; a flute and a clarinet move it freely), and each tonguing sets it anew.
     static constexpr float OPEN[10] = { 1.f, 1.f, 1.f, 1.f, .6f, .6f, .6f, .6f, 1.3f, 1.3f };
     const float in = std::clamp((time - .06f) * 5, 0.f, 1.f), much = brass ? OPENS[horn] : pipe ? .9f : OPEN[std::min(o.wave, 9)];
-    float colour = in * ((brass ? WANDERS[horn] : 1.4f) * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)) + (loose ? .9f : .5f) * bow::restless(s.dice ^ 0x6c1u, 4.6 * double(time)));
+    float colour = in * ((brass ? WANDERS[horn] : toneOf(o).wanders) * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)) + (loose ? .9f : .5f) * bow::restless(s.dice ^ 0x6c1u, 4.6 * double(time)));
     if (loose) {
         // No two tongued notes of one pitch are blown alike: recorded (tools/listen/spread.py repeats), each is 1.5 to 2.6 dB brighter
         // or duller than its neighbours, about as loud, and 9 to 13 cents off them, of which half is kept here. The ear puts a long one right
@@ -202,6 +208,17 @@ static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
         colour += (horn == 3 ? 2.8f : 4.2f) * settles * touch::Dice(s.dice ^ 0x4e1du).throw_();
         c.hz *= s88m::exp2(std::min(1.f, k) * 4.5f * settles * std::clamp(touch::Dice(s.dice ^ 0x7ab3u).throw_(), -2.f, 2.f) / 1200);
         c.loud = dB(-k * (GIVEN[horn] * (colour + much * push) + (horn < 2 ? .5f : 0.f)));
+    }
+    if (!brass) {
+        const Tone& tone = toneOf(o);
+        const float quick = bow::restless(s.dice ^ 0x7d5u, 27 * double(time));
+        colour += tone.each * (.4f + .6f * float(s88m::exp(-4 * double(time)))) * std::clamp(touch::Dice(s.dice ^ 0x4e1du).throw_(), -2.f, 1.5f) + in * tone.shivers * quick;
+        c.hz *= s88m::exp2(std::min(1.f, k) * in * tone.trembles * bow::restless(s.dice ^ 0x9b1u, 29 * double(time)) / 1200);
+        if (pipe) { // (a flute's second partial is the jet's aim, which the lip sets anew each time)
+            colour *= sure;
+            c.posY = kind::clip(c.posY + k * sure * tone.aim * (std::clamp(touch::Dice(s.dice ^ 0x55e1u).throw_(), -2.f, 2.f) + in * bow::restless(s.dice ^ 0x2c7u, 1.1 * double(time))), 0, 1);
+        }
+        c.loud = dB(-k * tone.given * colour);
     }
     c.tilt = k * (much * push + 1.6f * s.hard * sure - .4f * weak * sure + colour);
     if (brass && (o.wave == 3 || o.wave == 4) && time < .1f) c.tilt += 2 * k * (1 - time / .1f) * touch::Dice(s.dice ^ 0x1f7u).throw_();

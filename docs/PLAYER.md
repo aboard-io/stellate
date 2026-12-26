@@ -113,6 +113,18 @@ And one note of a run against its neighbours (`spread.py repeats`): brightness i
 
 A listener that did not know which was which could seldom tell the two apart: of 50 hearings, in songs and made-up phrases, it called 29 the same, 10 for the new and 11 for the old. It turned down a version whose breath leaned less, as in the single recorded notes, 8 to 4: in a line it wants the note to lean. What it still names is the front of each note. The cornett was heard and approved as it is, and takes none of this.
 
+**The reeds' and the flutes' tone** differs from one tonguing to the next, and wanders under a held note. Their breath, pitch and vibrato were as uneven as real ones already. Only the brightness was too alike, so only it is changed. A flute's lip aims its jet a little anew each time, which sets the second partial. One note of a run against its neighbours, brightness in dB (`spread.py repeats`):
+
+| | Real, one pitch | Before | Now |
+| --- | --- | --- | --- |
+| Flute | 2.2 | .6 | .8 |
+| Clarinet | 2.2 | .7 | 1.7 |
+| Bassoon | 1.4 | .6 | 1.2 |
+| Oboe | .8 | .4 | .7 |
+| Alto saxophone | .6 | .5 | .6 |
+
+The flute goes only a third of the way: a wider aim bends its pitch by more than players do. In 40 hearings the listener called 33 the same, 4 for the new and 3 for the old. Under a held note their tone still moves a quarter to a half as far as recorded.
+
 **A bow comes on.** A real stroke takes the string at once and then gathers speed over a quarter of a second, and no two do it alike. Ours were at full strength in 60 ms, every time. The violin, the viola and the cello now come on as the recordings do. They also differ in how soon the string catches and in how much of the top the bite has. The arm gives back over the whole note what it loses at the start, so a line is as loud as it was. A slurred note is under a bow that is moving already and has none of this. How far a note is under its loudest, in dB, 45, 60, 100 and 160 ms in:
 
 | | Real, two libraries | Before | Now |
