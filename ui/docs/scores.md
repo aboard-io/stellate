@@ -24,7 +24,7 @@ Table: The methods on this page
 
 To open a score from the Library:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Type a word, such as `invention`, in the field.
    The pieces with that word appear under **Songs**.
 3. Click a piece.

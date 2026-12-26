@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-A pattern is a list of notes that a track plays. The tab **Notes**, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.
+A pattern is a list of notes that a track plays. The tab **Clip**, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.
 
 ## Purpose
 
@@ -20,7 +20,7 @@ To open a pattern:
 
 1. Click the name of the track.
 2. Click the name of a part of the song.
-3. Click the tab **Notes**.
+3. Click the tab **Clip**.
    The notes of the track in that part appear. When it has none, press **Add notes here**.
 
 A click on a block of notes in the song does all three steps at once.
@@ -116,7 +116,7 @@ A pattern often plays in several parts of the song, and a change in one part cha
 To change one part alone:
 
 1. Click the name of the part.
-2. Press **Make this one different** on the tab **Notes**.
+2. Press **Make this one different** on the tab **Clip**.
    The part gets a copy of the pattern.
 3. Change the notes.
    The other parts stay as they were.

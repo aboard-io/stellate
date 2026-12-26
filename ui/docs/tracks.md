@@ -139,7 +139,7 @@ A group, also called a bus, is a channel that several tracks go through. One lev
 
 To send a track through a group:
 
-1. Click **Mix** under **Whole song** in the list of places.
+1. Press X to open the mixer, click the three dots at the right of its head, and choose **Console**.
 2. Click **New group**.
    A strip for the group appears.
 3. Drag the name of a track, in the box **Where it goes**, onto the group.
@@ -153,7 +153,7 @@ A track of the kind **Bass** plays one note at a time. Glide makes the pitch sli
 
 To set the glide of a track:
 
-1. Click the name of the track, and the tab **Sound**.
+1. Click the name of the track, and the tab **Devices**.
 2. Find the box **Playing**.
 3. Turn **Glide** up.
    Each note slides from the one before.
@@ -205,7 +205,7 @@ A sound that you change stays in the song. To have it in other songs, keep it.
 
 To keep a sound:
 
-1. Click the name of the track, and the tab **Sound**.
+1. Click the name of the track, and the tab **Devices**.
 2. Click **Keep it**.
    The sound is in the library, under its name.
 
@@ -215,7 +215,7 @@ The sound is kept in this browser. [The song format](song-format.md) shows how a
 
 A zone is a range of keys that plays one track. With no zones, a MIDI keyboard plays the active track. A song has up to 8 zones.
 
-The box **Which keys play it** on the tab **Sound** draws the zones over a keyboard. Drag an end of a zone, or the whole of one. [Playing from MIDI](midi.md) has the steps.
+The box **Which keys play it** on the tab **Devices** draws the zones over a keyboard. Drag an end of a zone, or the whole of one. [Playing from MIDI](midi.md) has the steps.
 
 Table: The commands for a zone
 
@@ -277,7 +277,7 @@ The commands for a track are `track.add`, `track.mode`, `track.rename`, `track.d
 
 ## Related topics
 
-- [The sound of a track](sound.md): the controls of the tab **Sound**.
+- [The sound of a track](sound.md): the controls of the tab **Devices**.
 - [Mixing](mixing.md): levels, groups, shared effects and the master.
 - [Drum kits](drum-kits.md): the 8 pads of a drum track.
 - [MIDI](midi.md): connecting a keyboard.

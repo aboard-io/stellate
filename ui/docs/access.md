@@ -6,7 +6,7 @@ This chapter describes how to use STELLATE with a keyboard alone or with a scree
 
 ## Purpose
 
-The bar, the list of places, the Library, the editors, the command line and this manual can be used without a pointer. By typing commands, you can write notes and drums, build the parts of a song, set levels and play.
+The bar, the browser, the tracks, the editors, the command line and this manual can be used without a pointer. By typing commands, you can write notes and drums, build the parts of a song, set levels and play.
 
 STELLATE has not been tested with people who use a screen reader. The descriptions here come from tests with a keyboard.
 
@@ -23,7 +23,7 @@ Table: Use by keyboard and by screen reader
 | The song | Tab goes to the parts, the heads and the blocks | Each block says its track, its part and its pattern. |
 | Library | All parts | The things are lines of a list. |
 | Map | [The arrow keys, Return and Escape](#moving-with-the-keys-on-the-map) | The map says the name of the box that you reach. |
-| Notes tab | [Its own keys](ref/ref-keys.md) for notes that are there | The grid says which track and part it shows. |
+| The tab **Clip** | [Its own keys](ref/ref-keys.md) for notes that are there | The grid says which track and part it shows. |
 | Command line | All commands | The answers are text over the field. |
 | Export room | All parts | Fields and buttons with names. |
 | The studios of the Library | [Their own keys](ref/ref-keys.md) | Many are drawn as one picture, with nothing to read. |
@@ -52,16 +52,23 @@ On Windows and Linux, use Control in place of Command.
 
 ## Moving through the places
 
-The list of places is a tree. It is the shortest way from one editor to another.
+F6 goes from one part of the window to the next: the bar, the browser, the tracks and the pane under them. Shift-F6 goes back.
 
-To open the mix by keyboard:
+Table: Keys that open a place
 
-1. Press Tab until the ring is in the list of places.
-2. Press the down arrow until you reach **Whole song**.
-3. Press the right arrow.
-   Its places appear under it.
-4. Press the down arrow until you reach **Mix**, and press Return.
-   The mix opens under the song.
+| Key | Function |
+| --- | --- |
+| B | Shows and hides the browser. |
+| X | Opens and closes the mixer. |
+| Shift-X | Gives the mixer the whole height. |
+| A | Shows what moves the chosen track along the song. |
+
+To open the devices of a track by keyboard:
+
+1. Press Tab until the ring is on the name of the track, and press Return.
+2. Press F6 until the ring is on the tabs under the tracks.
+3. Press the right arrow until you reach **Devices**.
+   The instrument and the effects of the track appear.
 
 ## Moving with the keys on the map
 

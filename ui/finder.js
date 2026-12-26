@@ -625,6 +625,8 @@ el.addEventListener('keydown', ev => {
   field.focus();
 }, true);
 el.addEventListener('keydown', ev => {
+  // (F6 goes on to the next part of the window)
+  if (ev.key === 'F6') return;
   // A key that is not meant for the library must not play or change the song behind it.
   ev.stopPropagation();
   if (ev.defaultPrevented) return;

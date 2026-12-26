@@ -10,7 +10,7 @@ Use the editor **Video** to give each part of a song a picture: words, shapes, s
 
 ## The editor Video
 
-To open the editor **Video**, click **Video** under **Whole song** in the list of places. It has the picture and a row of boxes. Drag the row to the side, or scroll it, to see all of them.
+To open the editor **Video**, click the name of the song in the bar, and choose **Video**. It has the picture and a row of boxes. Drag the row to the side, or scroll it, to see all of them.
 
 ![The left half of the editor Video: 1 the picture, 2 the chosen scene, 3 how it comes in, 4 what is in it, 5 the chosen thing](img/video-tab.png)
 
@@ -37,7 +37,7 @@ After the last scene, the first plays again. **Write another video** makes new s
 
 To add a scene:
 
-1. Click **Video** under **Whole song** in the list of places.
+1. Click the name of the song in the bar, and choose **Video**.
 2. Click the scene in **Order** that the new one comes after.
 3. Click **Add**.
    A scene of four bars appears, and it is the chosen one.

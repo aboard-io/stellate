@@ -8,7 +8,7 @@ The command line is a field under the script in [the Script room](#room:script/i
 
 Use the command line when you know what you want and the mouse is slower. It suits writing notes, repeating an action on several tracks, and changes by an exact number. It also runs SPL, so you can try a line of a script on the open song.
 
-To see and move notes with the mouse, use [the tab Notes](notes.md). To write a program that you keep, use [SPL](spl.md).
+To see and move notes with the mouse, use [the tab Clip](notes.md). To write a program that you keep, use [SPL](spl.md).
 
 ## The line and its answers
 

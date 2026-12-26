@@ -30,13 +30,14 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 
 | | Classic | Phone | Map |
 | --- | --- | --- | --- |
-| Song menu, play, position, tempo, key, undo, library, shell | the bar at the top | the same bar, in rows | the same bar |
-| List of places | the side, which folds and can be dragged | comes out over the page | not there: the map is the list |
+| Song menu, play, position, tempo, key, undo, library, shell | the bar at the top, one row | the same bar, one row; the rest is in the menu | the same bar |
+| Tabs Clip, Devices, Mixer | at the top of the part under the song | five tabs under the bar: Tracks, Clip, Devices, Mixer, Browser | not there |
 | The song | the main part, always | the main part | a place on the map |
-| Notes, instrument, effects, movement | the part under the song, with the four as tabs | a screen, with the four as tabs | grown from its own place |
-| Chords, mix, perform, video | the same part, with the four as tabs | a screen | grown from its own place |
+| Notes; instrument and effects | the part under the song: Clip, Devices | a screen: Clip, Devices | grown from its own place |
+| Mixer | the same part, or the whole window | a screen | grown from its own place |
+| Chords, console, perform, video | the same part, with a cross; from the song's menu, the console from the mixer's | a screen | grown from its own place |
 | A room | over the song and the part under it; the bar stays | a screen | grown from its own place |
-| Library | the side, in the place of the list | a screen | its shelves are on the map, under the studios |
+| Library | the side, shown and hidden with B | a screen: Browser | its shelves are on the map, under the studios |
 | Song menu, key menu, shell | a menu | a menu | a menu |
 | A question | a dialog | a dialog | a dialog |
 

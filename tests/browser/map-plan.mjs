@@ -34,7 +34,7 @@ function inOrder(at, tracks) {
     for (const q of [notes, lines]) { near(q.x, at.song.x, 'one ruler'); near(q.w, at.song.w, 'one ruler'); }
     if (t) assert(notes.y >= foot(at[`t${t - 1}.lines`]) - 1.5, 'the tracks are in their order');
   }
-  for (const id of ['chords', 'moves', 'video']) { near(at[id].x, at.song.x, id + ' is on the ruler'); near(at[id].w, at.song.w, id); }
+  for (const id of ['chords', 'trans', 'feel', 'tempo', 'video']) { near(at[id].x, at.song.x, id + ' is on the ruler'); near(at[id].w, at.song.w, id); }
   under(at, 'whole', 'rooms');
 }
 /** these bands are one under the other */
@@ -54,7 +54,7 @@ try {
 
   // ---- a reader hears it in the order that the eye has
   const order = Object.keys(first), after = (...l) => l.reduce((a, c) => { assert(order.indexOf(a) < order.indexOf(c), a + ' before ' + c); return c; });
-  after('song', 'chords', 'moves', 'video', 't0.notes', 't0.lines', 't0.sound', 't0.effects', 't0.strip', 't1.notes', 'bus0', 'master', 'rooms', 'library', 'manual');
+  after('song', 'chords', 'trans', 'feel', 'tempo', 'video', 't0.notes', 't0.lines', 't0.sound', 't0.effects', 't0.strip', 't1.notes', 'bus0', 'master', 'rooms', 'library', 'manual');
 
   // ---- the name of a column makes it fill the window, and again shows all. That of the mixer opens it
   const press = async (q, tap) => tap ? p.touchscreen.tap(q.x + q.w / 2, q.y + q.h / 2) : p.mouse.click(q.x + Math.min(20, q.w / 2), q.y + q.h / 2);

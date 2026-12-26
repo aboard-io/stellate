@@ -563,7 +563,7 @@ Table: Sound, for recordings. Each clip
 | **Silent** | ON, OFF | Silences the clip and leaves it in its place. |
 | **Sounds like this** | Button | Lists the recordings of the Library that are nearest to this one. |
 
-Table: Sound, for recordings. Closer
+Table: Sound, for recordings. Rooms
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -827,7 +827,7 @@ Table: Chords. Where they play
 | **Make every sound follow** | Button | Makes every track follow the chords. |
 | **Different chords** | Button | Gives this part chords of its own, when other parts share them. |
 
-Table: Chords. Closer
+Table: Chords. Rooms
 
 | Control | Range | Function |
 | --- | --- | --- |

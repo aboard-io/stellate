@@ -41,7 +41,7 @@ LifeLab plays a grid of cells round and round, and makes a new picture each time
 
 To play the grid:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Type `lifelab` in the field, and click the studio.
    The grid opens.
 3. Click **Play grid**.
@@ -53,7 +53,7 @@ To play the grid:
 
 **Keep notes** makes a pattern of the one picture that shows. **Grow** makes the next picture by hand. With **Every time round** off, one picture repeats until you do.
 
-The tab **Notes** has the same cells, inside a pattern of your own. See [Growing notes in a SUB](notes.md#growing-notes-in-a-sub).
+The tab **Clip** has the same cells, inside a pattern of your own. See [Growing notes in a SUB](notes.md#growing-notes-in-a-sub).
 
 ## In SPL
 
@@ -236,7 +236,7 @@ mangle.param i=0 k="rate" value=1
 mangle.add type="HUMANIZE"
 ```
 
-A single note can also have a chance to play, from 0 to 100%. It is the field `p` of [a note](notes.md#in-spl), and the slider **Chance** in the tab **Notes**.
+A single note can also have a chance to play, from 0 to 100%. It is the field `p` of [a note](notes.md#in-spl), and the slider **Chance** in the tab **Clip**.
 
 ## Notes
 
