@@ -1,66 +1,61 @@
 {
- "midi-zones": {
-  "address": "#song",
-  "do": [
-   "track:2",
-   "click:Sound",
-   "wait:300",
-   "eval:document.querySelector('.dock .body').scrollLeft=99999",
-   "wait:200",
-   "click:1097,591",
-   "wait:300",
-   "track:3",
-   "click:Sound",
-   "wait:300",
-   "eval:document.querySelector('.dock .body').scrollLeft=99999",
-   "wait:200",
-   "click:1097,591",
-   "wait:300",
-   "click:drawer=More of Which keys play it",
-   "wait:300",
-   "eval:document.querySelector('.dock .body').scrollLeft=99999",
-   "wait:300"
-  ],
-  "part": [
-   0,
-   500,
-   1440,
-   400
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    316,
-    578
-   ],
-   [
-    90,
-    757
-   ],
-   [
-    60,
-    835
-   ],
-   [
-    402,
-    628
-   ],
-   [
-    584,
-    622
-   ],
-   [
-    686,
-    622
-   ],
-   [
-    490,
-    714
-   ],
-   [
-    436,
-    812
-   ]
-  ]
- }
+  "midi-zones": {
+    "address": "#t1.sound",
+    "do": [
+      "wait:700",
+      "eval:document.querySelector('[data-in=work] [role=group][aria-label^=\"Which keys play it\"]').scrollIntoView({inline:'center'})",
+      "click:css=[data-in=work] [role=group][aria-label^=\"Which keys play it\"] button#2",
+      "wait:700",
+      "go:#t2.sound",
+      "wait:700",
+      "eval:document.querySelector('[data-in=work] [role=group][aria-label^=\"Which keys play it\"]').scrollIntoView({inline:'center'})",
+      "wait:300",
+      "click:css=[data-in=work] [role=group][aria-label^=\"Which keys play it\"] button#2",
+      "wait:700",
+      "click:css=[data-in=work] [role=group][aria-label^=\"Which keys play it\"] button#1",
+      "wait:600",
+      "eval:document.querySelector('[data-in=work] [role=group][aria-label^=\"Which keys play it\"]').scrollIntoView({inline:'center'})",
+      "wait:500"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        803,
+        558
+      ],
+      [
+        550,
+        724
+      ],
+      [
+        333,
+        798
+      ],
+      [
+        891,
+        610
+      ],
+      [
+        1080,
+        604
+      ],
+      [
+        1168,
+        604
+      ],
+      [
+        980,
+        704
+      ],
+      [
+        924,
+        808
+      ]
+    ],
+    "size": [
+      1740,
+      900
+    ]
+  }
 }

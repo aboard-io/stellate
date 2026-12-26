@@ -1,101 +1,137 @@
 {
- "first-song-drums": {
-  "address": "#song",
-  "do": [
-   "click:css=.bar .song",
-   "click:New song",
-   "go:#map",
-   "go:#song",
-   "wait:900",
-   "click:css=.lcd button#2",
-   "click:A",
-   "wait:500",
-   "click:css=.lcd button#2",
-   "click:Minor",
-   "wait:500",
-   "eval:(async()=>{const x=(n,a)=>S88C.exec(n,a);await x('song.bpm',{value:118});await x('track.select',{t:0});await x('pattern.len',{value:16});await x('note.add',{notes:[0,4,8,12].map(s=>({s,n:0,l:1,v:100})).concat([4,12].map(s=>({s,n:1,l:1,v:100})),[0,2,4,6,8,10,12,14].map(s=>({s,n:3,l:1,v:80})))});await x('track.select',{t:1});await x('pattern.len',{value:16});await x('note.add',{notes:[0,3,6,10].map(s=>({s,n:45,l:2,v:100}))});await x('preset.load',{for:'patch',name:'Fat saw bass',t:1});await x('track.select',{t:2});await x('pattern.len',{value:64});await x('note.add',{notes:[[57,60,64],[52,55,59],[53,57,60],[50,53,57]].flatMap((c,b)=>c.map(n=>({s:b*16,n:n+12,l:16,v:90})))});return 1})()",
-   "wait:2500",
-   "go:#song",
-   "zoom:800,250:140",
-   "track:1",
-   "click:Notes",
-   "click:drawer=Room hat",
-   "go:#song",
-   "zoom:800,250:140",
-   "wait:400"
-  ],
-  "part": [
-   0,
-   60,
-   1440,
-   840
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    10,
-    232
-   ],
-   "drawer=Notes",
-   "drawer=1 bar",
-   [
-    148,
-    640
-   ],
-   [
-    412,
-    668
-   ],
-   [
-    148,
-    722
-   ],
-   "drawer=Beat"
-  ]
- },
- "first-song-parts": {
-  "address": "#song",
-  "do": [
-   "click:css=.bar .song",
-   "click:New song",
-   "go:#map",
-   "go:#song",
-   "wait:900",
-   "click:css=.lcd button#2",
-   "click:A",
-   "wait:500",
-   "click:css=.lcd button#2",
-   "click:Minor",
-   "wait:500",
-   "eval:(async()=>{const x=(n,a)=>S88C.exec(n,a);await x('song.bpm',{value:118});await x('track.select',{t:0});await x('pattern.len',{value:16});await x('note.add',{notes:[0,4,8,12].map(s=>({s,n:0,l:1,v:100})).concat([4,12].map(s=>({s,n:1,l:1,v:100})),[0,2,4,6,8,10,12,14].map(s=>({s,n:3,l:1,v:80})))});await x('track.select',{t:1});await x('pattern.len',{value:16});await x('note.add',{notes:[0,3,6,10].map(s=>({s,n:45,l:2,v:100}))});await x('preset.load',{for:'patch',name:'Fat saw bass',t:1});await x('track.select',{t:2});await x('pattern.len',{value:64});await x('note.add',{notes:[[57,60,64],[52,55,59],[53,57,60],[50,53,57]].flatMap((c,b)=>c.map(n=>({s:b*16,n:n+12,l:16,v:90})))});return 1})()",
-   "wait:2500",
-   "go:#song",
-   "click:Verse, part 1",
-   "wait:300",
-   "click:Verse, part 1",
-   "click:Copy to vary",
-   "wait:1200",
-   "go:#song",
-   "zoom:800,250:140",
-   "click:Verse, part 1",
-   "track:2",
-   "click:Notes",
-   "wait:400",
-   "click:Make this one different",
-   "wait:500",
-   "click:600,740",
-   "key:Meta+a",
-   "key:Delete",
-   "wait:400",
-   "go:#song",
-   "zoom:800,250:140",
-   "wait:400"
-  ],
-  "marks": [
-   "Verse, part 1",
-   "Verse, part 2",
-   "plane=t1.p1",
-   "plane=t2.p0"
-  ]
- }
+  "first-song-drums": {
+    "address": "#song",
+    "song": "new",
+    "do": [
+      "wait:900",
+      "click:css=.lcd button#3",
+      "wait:400",
+      "eval:(()=>{const b=[...document.querySelectorAll('[role=menu] button,[role^=menuitem],.pl-menu button,.lcdm button')].find(x=>x.textContent.trim()==='A'&&x.getBoundingClientRect().left>300);b&&b.click();return !!b})()",
+      "wait:500",
+      "click:css=.lcd button#3",
+      "wait:400",
+      "eval:(()=>{const b=[...document.querySelectorAll('[role=menu] button,[role^=menuitem],.pl-menu button,.lcdm button')].find(x=>x.textContent.trim()==='Minor'&&x.getBoundingClientRect().left>300);b&&b.click();return !!b})()",
+      "wait:500",
+      "eval:(async()=>{const x=(n,a)=>S88C.exec(n,a);await x('song.bpm',{value:118});await x('track.select',{t:0});await x('pattern.len',{value:16});await x('note.add',{notes:[0,4,8,12].map(s=>({s,n:0,l:1,v:100})).concat([4,12].map(s=>({s,n:1,l:1,v:100})),[0,2,4,6,8,10,12,14].map(s=>({s,n:3,l:1,v:80})))});await x('track.select',{t:1});await x('pattern.len',{value:16});await x('note.add',{notes:[0,3,6,10].map(s=>({s,n:45,l:2,v:100}))});await x('preset.load',{for:'patch',name:'Fat saw bass',t:1});await x('track.select',{t:2});await x('pattern.len',{value:64});await x('note.add',{notes:[[57,60,64],[52,55,59],[53,57,60],[50,53,57]].flatMap((c,b)=>c.map(n=>({s:b*16,n:n+12,l:16,v:90})))});return 1})()",
+      "wait:2500",
+      "go:#t0.notes",
+      "wait:900"
+    ],
+    "marks": [
+      [
+        309,
+        157
+      ],
+      [
+        382,
+        504
+      ],
+      [
+        1069,
+        550
+      ],
+      [
+        321,
+        618
+      ],
+      [
+        321,
+        646
+      ],
+      [
+        321,
+        702
+      ],
+      [
+        420,
+        618
+      ]
+    ]
+  },
+  "first-song-parts": {
+    "address": "#song",
+    "song": "new",
+    "do": [
+      "wait:900",
+      "click:css=.lcd button#3",
+      "wait:400",
+      "eval:(()=>{const b=[...document.querySelectorAll('[role=menu] button,[role^=menuitem],.pl-menu button,.lcdm button')].find(x=>x.textContent.trim()==='A'&&x.getBoundingClientRect().left>300);b&&b.click();return !!b})()",
+      "wait:500",
+      "click:css=.lcd button#3",
+      "wait:400",
+      "eval:(()=>{const b=[...document.querySelectorAll('[role=menu] button,[role^=menuitem],.pl-menu button,.lcdm button')].find(x=>x.textContent.trim()==='Minor'&&x.getBoundingClientRect().left>300);b&&b.click();return !!b})()",
+      "wait:500",
+      "eval:(async()=>{const x=(n,a)=>S88C.exec(n,a);await x('song.bpm',{value:118});await x('track.select',{t:0});await x('pattern.len',{value:16});await x('note.add',{notes:[0,4,8,12].map(s=>({s,n:0,l:1,v:100})).concat([4,12].map(s=>({s,n:1,l:1,v:100})),[0,2,4,6,8,10,12,14].map(s=>({s,n:3,l:1,v:80})))});await x('track.select',{t:1});await x('pattern.len',{value:16});await x('note.add',{notes:[0,3,6,10].map(s=>({s,n:45,l:2,v:100}))});await x('preset.load',{for:'patch',name:'Fat saw bass',t:1});await x('track.select',{t:2});await x('pattern.len',{value:64});await x('note.add',{notes:[[57,60,64],[52,55,59],[53,57,60],[50,53,57]].flatMap((c,b)=>c.map(n=>({s:b*16,n:n+12,l:16,v:90})))});return 1})()",
+      "wait:2500",
+      "eval:S88C.exec('section.copy',{k:0,vary:1})",
+      "wait:900",
+      "go:#song",
+      "wait:900",
+      "right:600,262",
+      "wait:400",
+      "click:Leave it out here",
+      "wait:900",
+      "key:Escape",
+      "hover:900,800",
+      "wait:4500"
+    ],
+    "marks": [
+      [
+        519,
+        66
+      ],
+      [
+        953,
+        66
+      ],
+      [
+        953,
+        236
+      ],
+      [
+        519,
+        314
+      ]
+    ]
+  },
+  "first-song-lesson": {
+    "address": "#course:first/in",
+    "do": [
+      "wait:1500",
+      "click:House",
+      "wait:1200",
+      "click:Four on the floor",
+      "wait:500",
+      "click:Next",
+      "wait:900",
+      "click:css=[data-in=room] button#24",
+      "wait:900"
+    ],
+    "marks": [
+      [
+        325,
+        199
+      ],
+      [
+        430,
+        199
+      ],
+      [
+        329,
+        255
+      ],
+      [
+        780,
+        262
+      ],
+      [
+        680,
+        421
+      ],
+      [
+        680,
+        570
+      ]
+    ]
+  }
 }

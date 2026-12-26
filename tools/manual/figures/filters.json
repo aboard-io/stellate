@@ -1,106 +1,90 @@
 {
- "filters-row": {
-  "address": "#song",
-  "size": [
-   1900,
-   1000
-  ],
-  "do": [
-   "track:2",
-   "click:Sound",
-   "wait:900",
-   "eval:document.querySelector('[data-k=\"openfilter1\"]').click()",
-   "wait:700",
-   "eval:document.querySelector('[data-k=\"openfilter1\"]').click();document.querySelector('[data-k=\"openfilter1\"]').scrollIntoView({inline:'center'})",
-   "wait:400",
-   "eval:document.querySelector('[data-k=\"openfilter1\"]').click()",
-   "wait:900"
-  ],
-  "part": [
-   760,
-   560,
-   1010,
-   440
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    796,
-    680
-   ],
-   [
-    876,
-    690
-   ],
-   [
-    796,
-    780
-   ],
-   [
-    876,
-    790
-   ],
-   [
-    976,
-    696
-   ],
-   [
-    982,
-    780
-   ],
-   [
-    1072,
-    696
-   ],
-   [
-    1262,
-    650
-   ]
-  ]
- },
- "filters-second": {
-  "address": "#song",
-  "size": [
-   1900,
-   1000
-  ],
-  "do": [
-   "track:2",
-   "click:Sound",
-   "wait:700",
-   "eval:S88C.exec('track.select',{t:1});S88C.exec('patch.value',{key:'filter2',value:2});S88Surface.page.g.paint()",
-   "wait:700",
-   "eval:document.querySelector('[data-k=\"openlevel1\"]').scrollIntoView({inline:'end'});document.querySelector('#daw').scrollLeft=0",
-   "wait:700"
-  ],
-  "part": [
-   760,
-   560,
-   1035,
-   440
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    1356,
-    682
-   ],
-   [
-    1540,
-    682
-   ],
-   [
-    1626,
-    686
-   ],
-   [
-    1708,
-    686
-   ],
-   [
-    1540,
-    790
-   ]
-  ]
- }
+  "filters-row": {
+    "address": "#t1.sound",
+    "size": [
+      1900,
+      1000
+    ],
+    "do": [
+      "wait:900",
+      "eval:document.querySelector('[data-k=\"openfilter1\"]').click()",
+      "wait:900",
+      "eval:document.querySelector('[data-k=\"openfilter1\"]').scrollIntoView({inline:'center'})",
+      "wait:500"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        1080,
+        699
+      ],
+      [
+        1162,
+        699
+      ],
+      [
+        1080,
+        792
+      ],
+      [
+        1162,
+        792
+      ],
+      [
+        1260,
+        706
+      ],
+      [
+        1268,
+        792
+      ],
+      [
+        1446,
+        706
+      ],
+      [
+        1630,
+        662
+      ]
+    ]
+  },
+  "filters-second": {
+    "address": "#t1.sound",
+    "size": [
+      1900,
+      1000
+    ],
+    "do": [
+      "wait:900",
+      "eval:S88C.exec('track.select',{t:1});S88C.exec('patch.value',{key:'filter2',value:2});S88Surface.page.g.paint()",
+      "wait:900",
+      "eval:document.querySelector('[data-in=work] [role=group][aria-label^=\"Second filter\"]').scrollIntoView({inline:'center'})",
+      "wait:600"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        897,
+        702
+      ],
+      [
+        1084,
+        702
+      ],
+      [
+        1165,
+        702
+      ],
+      [
+        1247,
+        702
+      ],
+      [
+        1084,
+        794
+      ]
+    ]
+  }
 }

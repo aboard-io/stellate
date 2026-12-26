@@ -96,12 +96,16 @@
  {
   "name": "first-song",
   "title": "A first song",
-  "about": "A song in STELLATE is a set of patterns, one or more for each track, and a list of parts that says which patterns play and for how long. This chapter makes one short song twice: first by hand, then as a script in this page. Each way takes about ten minutes.",
+  "about": "A song in STELLATE is a set of patterns, one or more for each track, and a list of parts that says which patterns play and for how long. This chapter makes songs in three ways: with a lesson that explains each choice, by hand in the editors, and as a script in this page. Each way takes about ten minutes.",
   "part": "intro",
   "group": "Introduction",
   "number": "",
   "cells": 6,
   "heads": [
+   {
+    "id": "learning-with-write-my-first-song",
+    "text": "Learning with Write my first song"
+   },
    {
     "id": "starting-with-an-empty-song",
     "text": "Starting with an empty song"
@@ -282,8 +286,8 @@
     "text": "Purpose"
    },
    {
-    "id": "the-tab-chords",
-    "text": "The tab Chords"
+    "id": "the-editor-chords",
+    "text": "The editor Chords"
    },
    {
     "id": "the-chords-room",
@@ -456,39 +460,35 @@
  {
   "name": "studio-window",
   "title": "The window",
-  "about": "The window shows the song, with a drawer of controls under it and a finder beside it. A second view, the map, holds everything there is on one surface that you zoom. The buttons Song and Map in the bar change from one to the other.",
+  "about": "The window has a bar at the top, a list of places at the left and the song beside it. The editor for what you choose opens under the song. A second view, the map, shows the same places as boxes on one surface.",
   "part": "studio",
   "group": "The Window",
   "number": "2.1",
   "cells": 0,
   "heads": [
    {
-    "id": "moving-over-the-song",
-    "text": "Moving over the song"
-   },
-   {
-    "id": "the-map",
-    "text": "The map"
-   },
-   {
     "id": "the-bar",
     "text": "The bar"
    },
    {
-    "id": "the-page-of-the-song",
-    "text": "The page of the song"
+    "id": "the-list-of-places",
+    "text": "The list of places"
    },
    {
-    "id": "the-drawer",
-    "text": "The drawer"
+    "id": "the-song",
+    "text": "The song"
+   },
+   {
+    "id": "the-editor",
+    "text": "The editor"
    },
    {
     "id": "rooms",
     "text": "Rooms"
    },
    {
-    "id": "the-finder",
-    "text": "The finder"
+    "id": "the-map",
+    "text": "The map"
    },
    {
     "id": "addresses",
@@ -553,8 +553,8 @@
  },
  {
   "name": "timeline",
-  "title": "The page of the song",
-  "about": "The page of the song is what you see when STELLATE opens. Time runs from left to right in bars. Each row holds one kind of thing, such as the parts, the chords or the notes of a track.",
+  "title": "Arranging a song",
+  "about": "The song is what you see when STELLATE opens. Time runs from left to right in bars. Each row holds one kind of thing, such as the parts, the chords or the notes of a track.",
   "part": "studio",
   "group": "The Window",
   "number": "2.3",
@@ -573,6 +573,10 @@
     "text": "The rows"
    },
    {
+    "id": "wider-and-narrower-bars",
+    "text": "Wider and narrower bars"
+   },
+   {
     "id": "moving-and-repeating",
     "text": "Moving and repeating"
    },
@@ -583,6 +587,10 @@
    {
     "id": "building-the-form-of-a-song",
     "text": "Building the form of a song"
+   },
+   {
+    "id": "silence-in-a-part",
+    "text": "Silence in a part"
    },
    {
     "id": "adding-a-transition",
@@ -700,7 +708,7 @@
  {
   "name": "notes",
   "title": "Notes and the note editor",
-  "about": "A pattern is a list of notes that a track plays. The tab Notes in the drawer is the note editor. There you draw a pattern, move its notes and set how each one is played.",
+  "about": "A pattern is a list of notes that a track plays. The tab Notes, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.",
   "part": "studio",
   "group": "Notes",
   "number": "2.5",
@@ -1353,7 +1361,7 @@
  {
   "name": "live",
   "title": "Playing live",
-  "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The tab Perform in the drawer holds the tools for it.",
+  "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The editor Perform holds the tools for it. To open it, click Perform under Whole song in the list of places.",
   "part": "studio",
   "group": "Recording and Playing",
   "number": "2.15",
@@ -1449,7 +1457,7 @@
  {
   "name": "mixing",
   "title": "Mixing",
-  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mix in the drawer holds the whole mix, from left to right in the order of the sound.",
+  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The editor Mix holds the whole mix, from left to right in the order of the sound.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.17",
@@ -1464,8 +1472,8 @@
     "text": "The path of the sound"
    },
    {
-    "id": "the-tab-mix",
-    "text": "The tab Mix"
+    "id": "the-editor-mix",
+    "text": "The editor Mix"
    },
    {
     "id": "setting-levels",
@@ -1521,7 +1529,7 @@
  {
   "name": "effects-rack",
   "title": "The effects rack",
-  "about": "An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab Effects in the drawer holds the ones of the chosen track.",
+  "about": "An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab Effects, in the editor under the song, holds the ones of the chosen track.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.18",
@@ -1863,8 +1871,8 @@
     "text": "Purpose"
    },
    {
-    "id": "the-tab-video",
-    "text": "The tab Video"
+    "id": "the-editor-video",
+    "text": "The editor Video"
    },
    {
     "id": "adding-a-scene",
@@ -2180,8 +2188,8 @@
     "text": "Sources, routes and destinations"
    },
    {
-    "id": "the-oscillator-window",
-    "text": "The oscillator window"
+    "id": "the-waves-of-a-track",
+    "text": "The waves of a track"
    },
    {
     "id": "joining-a-source-to-a-control",
@@ -2875,7 +2883,7 @@
  {
   "name": "repl",
   "title": "The command line",
-  "about": "The command line is a field at the foot of the Script room, where you type a line and press Return to change the song. It has short commands for notes, sounds, tracks and sections. It is also called the REPL, which stands for read, evaluate, print and loop.",
+  "about": "The command line is a field under the script in the Script room, where you type a line and press Return to change the song. It has short commands for notes, sounds, tracks and sections. It is also called the REPL, which stands for read, evaluate, print and loop.",
   "part": "spl",
   "group": "Learning SPL",
   "number": "6.2",
@@ -3675,7 +3683,7 @@
  {
   "name": "lessons",
   "title": "Lessons and listening",
-  "about": "A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. There are six courses, a page that trains the ear and a page on the circle of fifths. This page shows how to work through them, and gives a recording to hear beside each subject.",
+  "about": "A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. There are six courses, a page that trains the ear and a page on the circle of fifths.",
   "part": "spl",
   "group": "Tutorials",
   "number": "6.16",
@@ -22260,7 +22268,7 @@
  {
   "name": "studios",
   "title": "Studios and rooms",
-  "about": "A studio is a small instrument or desk with a screen of its own. It opens from the finder or from the map. Some studios hold a lesson in steps, and most of them work on a song of their own, which you can keep.",
+  "about": "A studio is a small instrument or desk with a screen of its own. It opens from the Library. Some studios hold a lesson in steps, and most of them work on a song of their own, which you can keep.",
   "part": "play",
   "group": "Play",
   "number": "8.1",
@@ -22301,6 +22309,11 @@
    {
     "id": "lfos",
     "text": "LFOs",
+    "sub": 1
+   },
+   {
+    "id": "the-pulse-and-its-wheels",
+    "text": "The pulse and its wheels",
     "sub": 1
    },
    {
@@ -22439,7 +22452,7 @@
  {
   "name": "library",
   "title": "The Library",
-  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. The finder lists it, and the map shows it. You can look at a thing, hear it, use it, or go to the place where it stands.",
+  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and a map shows the same things as boxes. You can look at a thing, hear it and use it.",
   "part": "shared",
   "group": "The System",
   "number": "9.1",
@@ -22450,8 +22463,8 @@
     "text": "Purpose"
    },
    {
-    "id": "the-finder",
-    "text": "The finder"
+    "id": "the-library-window",
+    "text": "The Library window"
    },
    {
     "id": "finding-a-thing",
@@ -22462,8 +22475,8 @@
     "text": "Finding sounds like one"
    },
    {
-    "id": "finding-a-thing-on-the-map",
-    "text": "Finding a thing on the map"
+    "id": "the-map-of-the-library",
+    "text": "The map of the library"
    },
    {
     "id": "hearing-a-song-before-you-open-it",
@@ -22681,7 +22694,7 @@
  {
   "name": "phone",
   "title": "STELLATE on a phone",
-  "about": "STELLATE runs in the browser of a phone, with the same songs and the same sound engine as on a computer. The window shows the song in the same way, with a bar at the top and a drawer at the foot.",
+  "about": "STELLATE runs in the browser of a phone, with the same songs and the same sound engine as on a computer. It has the same places too, but it shows one at a time, over the whole screen.",
   "part": "shared",
   "group": "The System",
   "number": "9.5",
@@ -22747,8 +22760,12 @@
     "text": "Moving with the keys"
    },
    {
-    "id": "moving-over-the-song",
-    "text": "Moving over the song"
+    "id": "moving-through-the-places",
+    "text": "Moving through the places"
+   },
+   {
+    "id": "moving-with-the-keys-on-the-map",
+    "text": "Moving with the keys on the map"
    },
    {
     "id": "starting-a-song-without-a-pointer",
@@ -22923,8 +22940,8 @@
     "text": "The track menu"
    },
    {
-    "id": "the-drawer",
-    "text": "The drawer"
+    "id": "the-editor",
+    "text": "The editor"
    },
    {
     "id": "sound",
@@ -22991,8 +23008,8 @@
     "text": "Movement of a sound"
    },
    {
-    "id": "the-finder",
-    "text": "The finder"
+    "id": "the-library",
+    "text": "The Library"
    },
    {
     "id": "the-export-room",
@@ -23611,12 +23628,12 @@
     "text": "Anywhere"
    },
    {
-    "id": "the-plane",
-    "text": "The plane"
+    "id": "the-map",
+    "text": "The map"
    },
    {
-    "id": "the-finder",
-    "text": "The finder"
+    "id": "the-library",
+    "text": "The Library"
    },
    {
     "id": "a-knob-or-a-slider",

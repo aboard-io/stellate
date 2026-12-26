@@ -12,7 +12,7 @@ To pick a finished sound, see [Choosing a sound](tracks.md#choosing-a-sound). Th
 
 ## The tab Sound
 
-To see the sound of a track, click the head of the track, and then the tab **Sound** in the drawer. The boxes stand in the order in which the sound goes through them.
+To see the sound of a track, click the name of the track, and then the tab **Sound**. It opens under the song. The boxes stand in the order in which the sound goes through them.
 
 ![The first boxes of the tab Sound: 1 the sound and its kind, 2 opens its voices, 3 keeps it as yours, 4 the place in a wave cube, 5 a layer, 6 the rest of its controls, 7 how it plays, 8 the filter](img/sound-tab.png)
 
@@ -76,7 +76,7 @@ An envelope has four stages. The attack is the rise to full level, the decay is 
 
 To shape the envelope of the first layer:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Click the tab **Sound**.
 3. Drag **Attack** up in the box **Shape** for a slower start.
    The time stands over the slider.

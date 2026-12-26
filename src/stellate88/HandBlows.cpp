@@ -113,7 +113,7 @@ struct Hands {
     bool floorOn, over;
 };
 constexpr int HITS = int((sizeof(Hit) * MOST + 3) / 4), FOUR = int((sizeof(Hit) * 4 + 63) / 64 * 16); // (a shoe has four blows at most: its floor comes after them)
-static_assert(sizeof(Hands) <= stateBytes && HITS + Room::FLOATS <= memLen, "claps and their room fit an operator's memory");
+static_assert(sizeof(Hands) <= stateBytes && HITS + Room::FLOATS <= memLen && FOUR + struck::MOST_FLOATS + Room::FLOATS <= memLen, "claps and their room fit an operator's memory");
 Hit* hitsOf(Mem m) { return reinterpret_cast<Hit*>(m.buf); }
 float* floorOf(Mem m) { return m.buf + FOUR; }
 int16_t* roomOf(Mem m) { return reinterpret_cast<int16_t*>(m.buf + memLen - Room::FLOATS); }

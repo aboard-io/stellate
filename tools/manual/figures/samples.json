@@ -1,46 +1,40 @@
 {
- "samples-panel": {
-  "address": "#song",
-  "size": [
-   1900,
-   1000
-  ],
-  "do": [
-   "track:3",
-   "click:Sound",
-   "eval:(()=>{const g=S88Surface.page.g,e=g.browse.shelves.flatMap(s=>s.families).flatMap(f=>f.items).find(x=>/cello, sampled/i.test(x.name));return g.browse.use(e,2)})()",
-   "wait:6000",
-   "eval:document.querySelector('[data-k=\"openmodel2.0\"]').click()",
-   "wait:900"
-  ],
-  "part": [
-   0,
-   560,
-   1900,
-   440
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    1522,
-    708
-   ],
-   [
-    1536,
-    790
-   ],
-   [
-    1612,
-    780
-   ],
-   [
-    1532,
-    898
-   ],
-   [
-    1704,
-    680
-   ]
-  ]
- }
+  "samples-panel": {
+    "address": "#t2.sound",
+    "size": [
+      1900,
+      1000
+    ],
+    "do": [
+      "wait:700",
+      "eval:(()=>{const g=S88Surface.page.g,e=g.browse.shelves.flatMap(s=>s.families).flatMap(f=>f.items).find(x=>/cello, sampled/i.test(x.name));return g.browse.use(e,2)})()",
+      "wait:6000",
+      "eval:document.querySelector('[data-k=\"openmodel2.0\"]').click()",
+      "wait:900"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        1438,
+        706
+      ],
+      [
+        1445,
+        791
+      ],
+      [
+        1524,
+        791
+      ],
+      [
+        1448,
+        896
+      ],
+      [
+        1616,
+        668
+      ]
+    ]
+  }
 }

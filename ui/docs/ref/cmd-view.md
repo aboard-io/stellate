@@ -12,7 +12,7 @@ Table: Commands on this page
 | --- | --- |
 | [`go.all`](#go-all) | Goes out until all of it is in the window. |
 | [`go.back`](#go-back) | Closes the notes, the room or the studio that is open. |
-| [`go.map`](#go-map) | Shows the map: everything there is, on one plane to zoom. |
+| [`go.map`](#go-map) | Shows the map: everything there is, as boxes on one surface. |
 | [`go.places`](#go-places) | Finds places of the song by the words in their names: the parts of each track, its effects, the mix. |
 | [`go.song`](#go-song) | Shows the song's own page, with its editor. |
 | [`go.to`](#go-to) | Goes to a place by its address. |
@@ -66,7 +66,7 @@ See also: [`go.to`](cmd-view.md#go-to), [`go.all`](cmd-view.md#go-all).
 go.map
 ```
 
-Shows the map: everything there is, on one plane to zoom.
+Shows the map: everything there is, as boxes on one surface.
 
 Needs: the page, open.
 

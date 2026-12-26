@@ -15,7 +15,7 @@ To fit a whole recording to the tempo, use [the Recording room](recording.md#fol
 To find the notes of a recording:
 
 1. Click a clip on a track of recordings.
-   The tab **Notes** opens in the drawer. On a phone, the clip fills the screen.
+   The tab **Notes** opens under the song. On a phone, the clip fills the screen.
 2. Press **Find the notes**.
    The program listens to the recording. **Stop** ends this and changes nothing.
 3. Look at the notes that appear.
@@ -81,7 +81,7 @@ to **Restore all notes** the clip plays.
 Use Undo to take back a cut, join or removal. Each drag or key press
 is one step of undo, even when you hold the key down.
 
-**Find notes again — replaces edits** in **More** finds the notes afresh. It replaces edits,
+The first item of **More**, which begins with **Find notes again**, finds the notes afresh. It replaces edits,
 including cuts, joins and removals. If you have made changes, press
 **Replace edits** to go ahead or **Cancel** to keep them.
 

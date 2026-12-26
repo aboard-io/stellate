@@ -12,12 +12,12 @@ A browser must allow MIDI. Where it does not, the page has no button for a MIDI 
 
 ## Playing from the keys
 
-The box in the middle of the tab **Perform** has the keys of the chosen track. Click a key, or use the letters of the computer.
+To play a track by hand, click **Perform** under **Whole song** in the list of places. The box with the name of the track has the keys of the chosen track. Click a key, or use the letters of the computer.
 
 To play the chosen track:
 
-1. Click the head of a track.
-2. Click the tab **Perform**.
+1. Click the name of a track.
+2. Click **Perform** under **Whole song** in the list of places.
 3. Press **Play from the keys**.
    The keys show letters. A is C, S is D, and W is the black key between them.
 4. Press A, D and G together.
@@ -56,8 +56,8 @@ and any change of tempo.
 To write what you play into a part:
 
 1. Click the name of a part above the bars.
-2. Click the head of a track.
-3. Press **Play from the keys** on the tab **Perform**.
+2. Click the name of a track.
+3. Press **Play from the keys** in **Perform**.
 4. Press **Record**.
    The part goes round, and the button says **Stop**.
 5. Play the notes.
@@ -78,7 +78,7 @@ To teach a knob:
 3. Move a knob on the controller.
    The knob on the page follows it from then on.
 
-To teach several, press **More** in the box with the keys on the tab **Perform**, and then **Teach knobs**. Touch a knob on the page, move one on the controller, and go on with the next.
+To teach several, press **More** in the box with the keys in **Perform**, and then **Teach knobs**. Touch a knob on the page, move one on the controller, and go on with the next.
 
 ## Saving the notes as a MIDI file
 
@@ -105,11 +105,11 @@ A zone gives a range of keys to one track. Two zones side by side make a split, 
 
 To give the low keys to one track and the high keys to another:
 
-1. Click the head of the first track.
+1. Click the name of the first track.
 2. Open the tab **Sound**, and move along it to the box **Which keys play it**.
 3. Press **Add**.
    A bar for the track covers all the keys.
-4. Click the head of the second track, and press **Add** in the same box.
+4. Click the name of the second track, and press **Add** in the same box.
    The bar of the first track now ends below C4, and the bar of the second starts there.
 5. Drag an end of a bar to change where the tracks meet.
 

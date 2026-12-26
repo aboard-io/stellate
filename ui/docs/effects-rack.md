@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab **Effects** in the drawer holds the ones of the chosen track.
+An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab **Effects**, in the editor under the song, holds the ones of the chosen track.
 
 ## Purpose
 
@@ -12,9 +12,13 @@ This chapter explains the effects of a track, and then plays them by kind, so th
 
 ## The inserts of a track
 
-![The tab Effects with two effects: 1 the chain, 2 an effect in the chain, 3 the menu Ducked by, 4 the box of an effect, 5 its picture, 6 the handle, 7 its switch, 8 the cross that removes it](img/effects-rack-inserts.png)
+![The tab Effects with two effects: 1 the chain, 2 an effect in the chain, 3 the menu Ducked by, 4 the box of an effect, 5 how loud the sound is before and after it, 6 its main setting, 7 its switch, 8 the cross that removes it](img/effects-rack-inserts.png)
 
 The sound goes through the effects from left to right, and then through the equaliser, the level and the sends. A track has three places, a group three, and a drum pad one.
+
+The effects that are used most, such as **Drive** and **Compressor**, have a small box with their main setting. A click on the name opens such an effect over the whole tab, with a picture and all its settings. The other effects show everything in their box.
+
+![Drive, opened: 1 goes back to all the effects, 2 settings for a job, 3 the picture, 4 a handle in the picture, 5 a knob, 6 plays only what the effect changes, 7 its switch](img/effects-rack-face.png)
 
 Table: Controls of an insert
 
@@ -22,18 +26,17 @@ Table: Controls of an insert
 | --- | --- | --- | --- |
 | **On** | ON, OFF | ON | Turns the effect on and off. |
 | Cross | Button | None | Removes the effect. |
-| **Amount** | 0 to 100 | 100, or less for echoes and reverbs | Sets how much of the effect is heard. |
-| Handle in the picture | Two knobs | None | Turns two knobs of the effect at once. |
+| **Mix**, or **Amount** | 0 to 100 | 100, or less for echoes and reverbs | Sets how much of the effect is heard. |
+| Handle in the picture | One knob or two | None | Turns the knobs of the effect from the picture. |
+| **Preset** | A list | None | Sets all the knobs for a job, such as **Warm a voice**. |
 | Knobs and menus | 0 to 100, or a list | From the effect | Set the effect. [The effect types](ref/ref-inserts.md) lists them. |
 | **Ducked by**, **Second input** | A track, or a drum | **Itself**, **Nothing** | Chooses the sound that the effect listens to. Only some effects have it. |
-
-Each effect is also a card on the page of the song, in the folder **Effects**. Double-click it to fill the window with its knobs.
 
 An effect on one drum is on the tab **Sound**, beside the knobs of the drum that you chose.
 
 ## Reading the picture
 
-The picture beside the knobs shows what the effect does to sound. The program plays a test sound through the effect and draws what comes out, so the picture changes with every knob. The thin dark line is the sound that goes in. The coloured line is the sound that comes out.
+The picture beside the knobs shows what the effect does to sound. It is drawn from the sound of the track while the song plays, and from a test sound or the settings when it does not. The word **Live**, **Test** or **Settings** says which one you see. What goes in is gray, and what comes out has a colour.
 
 Table: What the pictures show
 
@@ -51,30 +54,33 @@ Table: What the pictures show
 To set an effect in its picture:
 
 1. Play the song.
-2. Drag the round handle to the left or right.
-   One knob of the effect turns with it.
-3. Drag the handle up or down.
-   Another knob turns.
+2. Click the name of the effect in its box, if it has a small box.
+   The effect opens, with its picture.
+3. Drag a round handle in the picture.
+   A knob of the effect turns with it. Some handles turn one knob from left to right and another up and down.
 4. Hold Shift while you drag to move more slowly.
 5. Double-click the handle.
-   The two knobs go back to the values that the effect started with.
+   Its knobs go back to the values that the effect started with.
 
-The two settings and their values appear in the picture while you hold the handle. One drag is one step of **Undo**. The arrow keys also move the handle after you click it, and Home puts it back.
+The settings and their values appear in the picture while you hold the handle. One drag is one step of **Undo**. The arrow keys also move the handle after you click it, and Home puts it back.
 
 ## Adding an effect
 
 To add an effect to a track:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Open the tab **Effects**.
 3. Click **Add an effect**.
    A menu shows the effects by kind.
 4. Choose **Drive**, under **Colour**.
-   A box with the settings of the effect appears.
-5. Turn **Drive** in the box while the track plays.
+   A box with **Drive** in it appears.
+5. Move **Drive** in the box while the track plays.
    The sound becomes rougher.
-6. Turn **Amount** to 50.
+6. Click the name **Drive** at the top of the box.
+   The effect opens, with all its knobs.
+7. Turn **Mix** to 50.
    Half of the sound is now the original.
+8. Click the arrow at the left to go back to the other effects.
 
 Table: The menu of effects
 
@@ -88,11 +94,11 @@ Table: The menu of effects
 
 The last item of the menu opens a list of all the others.
 
-An effect can also come with its knobs already set. The shelf **Effects** of the finder holds them by kind.
+An effect can also come with its knobs already set. The shelf **Effects** of the Library holds them by kind.
 
 To use one of them:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Click **Library** in the bar.
 3. Click the shelf **Effects**.
 4. Click a kind.
@@ -112,11 +118,11 @@ To hear a track with and without an effect:
 4. If the effect does not help, click the cross.
    The box goes away, and the place is free again.
 
-On a face with **Listen**, press it to hear the difference between the input and the sound at the current **Mix**. Close the face to stop listening.
+In an effect with **Listen**, press it to hear the difference between the input and the sound at the current **Mix**. Go back to the other effects to stop listening.
 
 To compare settings in the web app, choose **Preset** then **Compare two versions**. Change B, including Mix or the trigger. Press Play. The app measures the same passage twice, starting at the current bar. It plays up to two bars in a loop, with an eight-second limit. **Loudness matched** shows how much the louder version was turned down. Switch between **A** and **B**. If there is no match, the song keeps playing as it was.
 
-Choose **Keep this one, stop comparing** for one Undo step, or close the face to discard both versions. The listening level stays out of the song.
+Choose **Keep this one, stop comparing** for one Undo step, or go back to the other effects to discard both versions. The listening level stays out of the song.
 
 ## Choosing an effect
 

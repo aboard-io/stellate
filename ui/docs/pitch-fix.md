@@ -12,7 +12,7 @@ Use Pitch fix for one voice or one instrument that plays one note at a time. It 
 
 To tune a voice:
 
-1. Click the head of the track of the voice, and open the tab **Effects**.
+1. Click the name of the track of the voice, and open the tab **Effects**.
 2. Click **Add an effect**, and choose **Pitch fix**.
 3. Click the picture on the small box of Pitch fix to open it.
 4. Click **Preset**, and choose **Gently in tune**.

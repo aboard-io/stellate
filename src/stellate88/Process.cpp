@@ -896,6 +896,7 @@ void Engine::healVoices(int t) { // the track's voices and what follows them, st
     rt.piano.reset();
     rt.stringBody = {};
     rt.performer = {};
+    for (auto& l : rt.laid) l.clear();
     rt.dcX[0] = rt.dcX[1] = rt.dcY[0] = rt.dcY[1] = 0;
     convs[t].reset();
     if (RackOuts* a = rackOuts[t].get()) a->silence();

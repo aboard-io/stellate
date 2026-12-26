@@ -4,6 +4,7 @@ wood, coupled by the air in it, so the lowest mode is two notes near each other 
 decides which modes it moves (Bessel's shapes). Three strokes: the rim's wood (ka), near the edge, and the middle (don).
   python taiko.py      writes fitted/taiko.json; then table.py"""
 import json, os
+from skins import short
 import numpy as np
 from scipy.special import jn_zeros, jv
 
@@ -47,6 +48,7 @@ g = (T[:, 2:] * sign[:, None]).T        # (3 strokes)
 g[1:] *= 1.1 / np.abs(g[2]).max()
 #        125   177   250   354   500   707   1k   1.4k  2k   2.8k  4k   5.7k  8k   11k   16k
 slap = [-22., -18, -14, -12, -12, -13, -15, -18, -21, -25, -30, -36, -43, -50, -58, -200]
+slap = [b + d for b, d in zip(slap, short())]
 band = [[b - 2 * (i < 5) + 4 * (6 <= i <= 11) if b > -150 else b for i, b in enumerate(slap)], [b + 2 for b in slap], slap]
 f = 125 * 2 ** (np.arange(16) / 2)
 prof = dict(key=[KEY], nMode=[len(T)], nStroke=[3], hz=hz.tolist(), loss=loss.tolist(), g=g.ravel().tolist(), dead=[1.6, 1., 1.],

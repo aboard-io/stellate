@@ -3287,4 +3287,4 @@ See also: [`tapeTable.record`](cmd-loop.md#tapetable-record), [`tapeTable.chord`
 - [Playing live](../live.md)
 - [Samples](../samples.md)
 - [Ageing and loss](../aging.md)
-- [The page of the song](../timeline.md)
+- [Arranging a song](../timeline.md)

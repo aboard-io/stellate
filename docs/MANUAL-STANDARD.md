@@ -211,7 +211,7 @@ A warning is for lost work or a loud sound. It stands before the step it is abou
 
 ## 9. Links and addresses
 
-- A chapter is `#manual.NAME`. A section and a cell have no address of their own on the plane.
+- A chapter is `#manual.NAME`. A section and a cell have no address of their own.
 - Link to a chapter with its file: `[Mixing](mixing.md)`, `[note.add](ref/cmd-note.md#note-add)`. From a generated page, a
   chapter is `../mixing.md`.
 - Link to a place in the program with its address: `[the Export room](#room:export/in)` or `[the sound of track 3](#t3.sound)`.

@@ -155,7 +155,7 @@
    "why": "It needs a thing of your own that you kept."
   },
   "go.map": {
-   "about": "Shows the map: everything there is, on one plane to zoom.",
+   "about": "Shows the map: everything there is, as boxes on one surface.",
    "needs": "the page, open",
    "see": [
     "go.song",
