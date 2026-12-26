@@ -533,9 +533,8 @@ function cleanTape(back, length) {
 /** @param {any} source what is heard */
 function tellOwn(source) {
   if (!juce) return;
-  const Doc = window.S88Doc;
-  if (source === M.song && !Doc?.looked() && !Doc?.trying()) return;
-  const song = Doc.own();
+  if (!M.ownSong || source === M.song && !M.heardOnly?.()) return;
+  const song = M.ownSong();
   // (the open song may be written in place. What a look or a trial keeps is not)
   if (ownText !== null && song === ownOf && song !== M.song) return;
   const text = M.songForEngine(song);
@@ -546,7 +545,7 @@ function tellOwn(source) {
 }
 /** all that is heard is the song's own, and the engine has it */
 function ownAgain() {
-  if (ownText === null || !songItself || window.S88Doc?.looked() || window.S88Doc?.trying()) return;
+  if (ownText === null || !songItself || M.heardOnly?.()) return;
   ownText = ownOf = null;
   void call('ownSong', null);
 }

@@ -443,6 +443,10 @@ Doc.own = () => {
   const now = still(), song = look && (taking || O.equal(now, look.now)) ? look.song : now;
   return Doc.atRest ? Doc.atRest(song) : song;
 };
+// (the engine's bridge, which knows the model and not the document, asks by these)
+M.ownSong = () => Doc.own();
+/** is something heard that is not the song's own? */
+M.heardOnly = () => Doc.looked() || Doc.trying();
 /** which document this is, and which look at it: what comes late from the engine was made for one of them (bridge.js) */
 Doc.standing = () => ({ song: songs, look: looks });
 
