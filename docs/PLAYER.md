@@ -38,9 +38,11 @@ So there is one touch for all of them ([Touch.h](../src/stellate88/Touch.h)). It
 **A stroke** is one throw of an arm that drifts and puts itself right.
 
 - How hard, with what and where. The three move together a little: a harder stroke is a brighter one.
-- Quick strokes go down and up, thumb and finger, right hand and left. The second is weaker and lands in another place. After a third of a second the hand is ready again and gives the strong one.
+- Quick strokes go down and up, thumb and finger, right hand and left. The second is weaker and lands in another place. The two lie either side of what is written. After a third of a second the hand is ready again, and a stroke alone is neither the strong one nor the weak.
 - Each partial is a little its own at every stroke, more so if the string or bar still moved from the last.
 - In a chord the arm is shared and each finger is a little its own, in weight and in time: up to 10 to 16 ms on keys, 28 on an accordion. The time is settled when the note is scheduled: it lasts as long as it was written to, and the MIDI output has the same spread. A chord you play yourself comes when you play it, and a clip's when it was recorded.
+
+**The mean stays put.** A player moves each stroke but not the sound's level: some two hundred strokes together are within .3 dB of the same sound with Player at 0, soft, medium and loud, so a mix keeps its balance when Player is turned. What would add level gives it back: the spread of the partials, the two halves of a bar that beat, a string left ringing longer. `s88touch` holds fourteen sounds to it.
 
 **A held note** is one breath or one bow. The pressure comes on, leans, tires and tapers over the written length, and level, tone and a few cents follow it. Most notes swell and settle. Some are leaned on at once, some grow all the way. A note too short for that has none of it. A slur carries the pressure over from the note it leaves. While the pitch is between two notes the pressure eases and the tone darkens. Vibrato waits for the note to settle, and no two waits are alike.
 
