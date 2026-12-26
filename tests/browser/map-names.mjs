@@ -29,7 +29,7 @@ for (const [width, height] of [[1280, 800], [390, 844], [756, 402]]) for (const 
         // (what is partly out at the top or the left has its name out there too, until there is room for it here)
         const whole = s.x >= 0 && s.y >= 0;
         // (what the plan puts in a row and a column is named by those, which are held at the edges)
-        if (/^(whole|song|chords|moves|video|mix|master|(t|bus|group|first)\d+(\.\w+)?)$/.test(s.id)) continue;
+        if (/^(whole|song|chords|trans|feel|tempo|video|mix|master|(t|bus|group|first)\d+(\.\w+)?)$/.test(s.id)) continue;
         // (farther off than all of it, a band has the name for what is in it)
         if (w1 && /^(manual:|rooms\.|world\.)/.test(s.id)) continue;
         if (!said.has(s.id) && !said.has(s.id + ' head') && whole && !(s.near && s.parts)) out.push(`no name: ${s.id} ${Math.round(s.w)} by ${Math.round(s.h)}`);
