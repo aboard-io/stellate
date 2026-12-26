@@ -30,31 +30,34 @@ RUN = 'import sys, runpy; sys.path.insert(0, sys.argv[1]); sys.argv = sys.argv[2
 
 
 def by_note(plan):
-    """The plan as the tests read it: one phone for each note of a held vowel, and a note's number in MIDI. (A plan
-    counts its notes from 0, docs/SINGER.md, and holds a vowel over several.)"""
-    out, beats, midi = [], plan['beats'], plan['notes']
+    """The plan as the tests read it: one phone for each note of a held vowel, which a plan holds over several."""
+    out, beats = [], plan['beats']
     for p in plan['phones']:
         inside = [k for k, b in enumerate(beats) if p['t0'] + 0.01 < b < p['t1'] - 0.01] if p['note'] >= 0 else []
         cuts = [p['t0'], *(beats[k] for k in inside), p['t1']]
         for k, a, b in zip([p['note'], *inside], cuts, cuts[1:]):
-            out.append({**p, 't0': a, 't1': b, 'note': midi[k] if k >= 0 else None})
+            out.append({**p, 't0': a, 't1': b, 'note': k})
     return {**plan, 'phones': out}
 
 
 def tests():
-    sung = HERE.parents[2] / 'build' / 'sing' / 'learned' / 'sung'
+    sung, failed = HERE.parents[2] / 'build' / 'sing' / 'learned' / 'sung', []
     for plan in [*sorted((HERE.parent / 'phrases').glob('*.plan.json')), sung / 'vowels.plan.json']:
         name = plan.name.replace('.plan.json', '')
         notes = sung / f'{name}.notes.json'
         notes.write_text(json.dumps(by_note(json.loads(plan.read_text()))))
-        subprocess.run(['node', HERE.parent / 'tests' / 'run.mjs', sung / f'{name}.wav', '--plan', notes],
-                       stdin=subprocess.DEVNULL)
+        ran = subprocess.run(['node', HERE.parent / 'tests' / 'run.mjs', sung / f'{name}.wav', '--plan', notes],
+                             stdin=subprocess.DEVNULL)
+        failed += [name] * (ran.returncode != 0)
+    print('all passed' if not failed else f'failed: {", ".join(failed)}')
+    return not failed
 
 
 for step in sys.argv[1:] or [*STEPS, 'tests']:
     print(f'--- {step}', flush=True)
     if step == 'tests':
-        tests()
+        if not tests():
+            sys.exit(1)
         continue
     script, *more = STEPS[step]
     alone = dict(os.environ, OMP_NUM_THREADS='1', VECLIB_MAXIMUM_THREADS='1')

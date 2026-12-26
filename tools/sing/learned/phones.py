@@ -7,6 +7,7 @@ VOICELESS = 'P T K CH F TH S SH HH'.split()
 HISSES = 'F TH S SH V DH Z ZH'.split()
 NASALS = 'M N NG'.split()
 NEAR = 'L R W Y'.split()          # a consonant that is nearly a vowel
+RINGING = VOWELS + NASALS + NEAR    # an open enough mouth to sing on
 ALL = ['PAU'] + VOWELS + STOPS + AFFRICATES + HISSES + ['HH'] + NASALS + NEAR
 INDEX = {p: i for i, p in enumerate(ALL)}
 PARTS = {'onset': 0, 'nucleus': 1, 'coda': 2, 'none': 3}
@@ -19,7 +20,13 @@ def is_vowel(ph):
 
 def rings(ph):
     """Voiced, with an open enough mouth to sing on."""
-    return ph in VOWELS or ph in NASALS or ph in NEAR
+    return ph in RINGING
+
+
+def kind(p):
+    """What a stop makes of the sound beside it."""
+    return 'vowel' if p['ph'] in VOWELS else 'rest' if p['ph'] == 'PAU' else 'near' if p['ph'] in NEAR else \
+        'shut' if p['ph'] in BURSTING + NASALS else 'other'
 
 
 def stop_places(before, stop, after):

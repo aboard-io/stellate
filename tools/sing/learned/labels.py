@@ -205,14 +205,18 @@ def edges(x, rate, phones, voiced):
 
 
 def onto_frames(phones, noise):
-    """A burst is put on the frame that the vocoder begins it in."""
+    """A burst is put on the frame that the vocoder begins it in, and its sound goes on for a frame after it."""
     loud = 10 * np.log10(np.sum(10 ** (noise[:, 9:18] / 10), 1) + 1e-9)
     rise = np.diff(loud, prepend=loud[0])
-    for p in phones:
+    for p, after in zip(phones, [*phones[1:], None]):
         if p.get('burst') is not None:
             j = round(p['burst'] / HOP)
             a, b = max(j - 2, 1), min(j + 3, len(rise))
             p['burst'] = (a + int(rise[a:b].argmax())) * HOP if b > a else None
+            if p['burst'] is not None and after and p['burst'] + HOP > p['t1']:
+                p['t1'] = after['t0'] = min(p['burst'] + HOP, after['t1'] - 0.015)
+                if p['t1'] <= p['burst']:
+                    p['burst'] = None
 
 
 def doubts(phones, voiced, low, score):
@@ -241,8 +245,9 @@ def main():
             p['first0'], p['first1'] = p['t0'], p['t1']
         sheets[name], sound[name] = sheet, (x, rate)
     spans = {n: even(sheets[n], len(heard[n])) for n in names}
+    held = where.held_back()
     for turn in range(8):
-        model = fit(heard, spans)
+        model = fit(heard, {n: spans[n] for n in names if n not in held})
         scores = {}
         for n in names:
             spans[n], scores[n] = align(heard[n], sheets[n], model)
@@ -260,7 +265,7 @@ def main():
             del p['first0'], p['first1']
         out[n] = dict(phones=sheet, **doubt)
     limits = {k: np.median(v) + 4 * 1.48 * np.median(np.abs(v - np.median(v)))
-              for k in ('fit', 'worst') for v in [np.array([o[k] for o in out.values()])]}
+              for k in ('fit', 'worst') for v in [np.array([o[k] for n, o in out.items() if n not in held])]}
     for o in out.values():
         o['refused'] = bool(o['fit'] > limits['fit'] or o['worst'] > limits['worst']
                             or o['dumb'] > 0.2 or o['loud'] > 0.5

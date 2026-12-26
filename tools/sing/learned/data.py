@@ -6,9 +6,12 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.signal import lfilter
 
 import where
-from phones import BURSTING, GLIDING, NASALS
+from phones import BURSTING, GLIDING, NASALS, NEAR, kind
 from sheet import HOP, told
+from vocoder.grid import EDGES, GRID
 
+HEARD = int((GRID < 0.45 * 16000).sum())                 # envelope levels, and bands of noise, that her 16 kHz
+HISSED = int((EDGES[1:] <= 0.45 * 16000).sum())          # recordings hold: `widen` made up the rest
 KEPT = ('env', 'noise', 'voiced', 'f0')
 
 
@@ -39,7 +42,7 @@ def wander(frames, ways, rng, long):
 def load(refused=False):
     labels = json.loads((where.MADE / 'labels.json').read_text())
     names = sorted(labels)
-    held = where.held_back([n for n in names if not labels[n]['refused']])
+    held = where.held_back()
     out = {}
     for name in names:
         if labels[name]['refused'] and not refused:
@@ -170,11 +173,38 @@ def care(phones, frames):
     return out
 
 
-def piece(one, frames, rng):
-    """A cut of so many frames, with what the net is told of it. Short sentences are filled out with their end."""
+def stops(sheets):
+    """Where each stop is, by what stands about it: {(before, stop, after): [(sentence, which sound)]}. Those that
+    she lets go by unburst are among them."""
+    out = {}
+    for name, one in sheets.items():
+        rows = one['phones']
+        for i in range(1, len(rows) - 1):
+            if rows[i]['ph'] in BURSTING:
+                before = 'S' if rows[i - 1]['ph'] == 'S' else kind(rows[i - 1])
+                after = rows[i + 1]['ph'] if rows[i + 1]['ph'] in NEAR else kind(rows[i + 1])
+                out.setdefault((before, rows[i]['ph'], after), []).append((name, i))
+    return out
+
+
+def a_stop(places, rng):
+    """One of them. A place she says a hundred times is drawn four times as often as one she says six times."""
+    keys = sorted(places)
+    odds = np.sqrt([len(places[k]) for k in keys])
+    rows = places[keys[rng.choice(len(keys), p=odds / odds.sum())]]
+    return rows[rng.integers(len(rows))]
+
+
+def piece(one, frames, rng, about=None):
+    """A cut of so many frames, with what the net is told of it. Short sentences are filled out with their end.
+    `about` is the number of a sound that must be in it."""
     names, numbers = told(one['phones'], len(one['env']))
     n = len(names)
-    a = int(rng.integers(0, max(n - frames, 0) + 1))
+    most = max(n - frames, 0)
+    a = int(rng.integers(0, most + 1))
+    if about is not None:
+        middle = round(one['phones'][about]['t0'] / HOP)
+        a = int(np.clip(middle - rng.integers(frames // 4, 3 * frames // 4), 0, most))
     at = np.minimum(np.arange(a, a + frames), n - 1)
     out = {k: one[k][at] for k in (*KEPT, 'moves', 'manner')}
     return dict(out, care=care(one['phones'], n)[at], names=names[at], numbers=numbers[at], start=a)

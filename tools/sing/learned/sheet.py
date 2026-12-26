@@ -47,7 +47,8 @@ def told(phones, frames):
     burst = np.array([p.get('burst') if p.get('burst') is not None else np.nan for p in phones], float)
     # a frame hears of the burst of its own sound, or of the one just gone
     own, gone = burst[at], np.append(np.nan, burst[:-1])[at]
-    d = t - np.where(np.isnan(own), gone, own)
+    # counted in whole frames: a burst stands on one, and 0.88 + 0.28 is not quite 1.16
+    d = (np.arange(frames) - np.rint(np.where(np.isnan(own), gone, own) / HOP)) * HOP
     for f in BURST_FADES:
         out += [np.where(d >= 0, np.exp(-np.abs(d) / f), 0), np.where(d < 0, np.exp(-np.abs(d) / f), 0)]
     out += [np.where(np.isin(names[:, 2, 0], [INDEX[p] for p in BURSTING]) & np.isnan(own), 1.0, 0)]
