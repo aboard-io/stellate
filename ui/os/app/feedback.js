@@ -44,10 +44,12 @@ const t = (/** @type {string} */ id, /** @type {any} */ a = {}) => L ? L.t(id, a
 /** @type {(id: string, label: string, tip: string, run: any) => any} */
 const fault = (id, label, tip, run) => one(id, label, tip, run, {}, { when: () => !!Faults(), icon: 'chat' });
 C.defs('ui', [
-  fault('faults.list', 'SHOW FAULTS', 'Show recent faults in the Script console', async () => {
-    await Faults().ready();
+  fault('faults.list', 'SHOW FAULTS', 'List recent faults in the Script room', () => {
     const items = Faults().list;
-    Host.say(items.length ? items.at(-1) : t('fault-none'));
+    // (under the line it was typed in; from anywhere else, the start of the last one)
+    if (!items.length) Host.say(t('fault-none'));
+    else if (A.consoleList?.(items.join('\n\n'))) Host.say(t('fault-listed', { count: items.length }));
+    else Host.say(items.at(-1).split('\n').slice(0, 2).join('. '));
     return { n: items.length, items };
   }),
   fault('faults.copy', 'COPY FAULTS', 'Copy recent faults to the clipboard as text', async () => {

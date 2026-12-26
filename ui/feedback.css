@@ -30,7 +30,7 @@
 .pl .fb-layer .pl-b { min-height: var(--tap); min-width: var(--tap) }
 
 .fb-sheet { width: 342px; max-width: calc(100vw - 18px); max-height: calc(100vh - 18px); overflow: auto; padding: 6px 12px 12px }
-.fb-sheet.foot { left: 0; right: 0; width: 100%; max-width: none; border-radius: 12px 12px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) }
+.fb-sheet.fb-foot { left: 0; right: 0; width: 100%; max-width: none; border-radius: 12px 12px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) }
 .fb-layer header { display: flex; align-items: center; gap: 6px; min-height: var(--tap) }
 .fb-layer h2 { flex: 1; min-width: 0; margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: 0; overflow-wrap: anywhere; outline: none }
 .fb-sheet textarea { display: block; width: 100%; min-height: 96px; margin: 3px 0 12px; padding: 12px 12px; border: 0; border-radius: var(--pl-r); resize: vertical;

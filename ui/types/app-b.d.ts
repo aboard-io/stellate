@@ -441,6 +441,8 @@ interface S88AppApi {
   macroRecording(): string;
   macroSource(name:string): string | undefined;
   consoleReset(): void;
+  /** a line for the Script room's console (ui/room-script.js). False: it is not open */
+  consoleList?: (text: string) => boolean;
   consoleParts: { WORDS: Record<string, (w: string[], line: string) => any>, COMPLETE: Record<string, (w: string[]) => string[]>, out(s: string): void, err(s: string): void, trackHere(): number, runSpl(src: string, label: string): Promise<{ ok: boolean, out: string[], error?: string, line?: number }>, before: ((line: string) => boolean | Promise<boolean>)[], names(): string[], after: ((line: string) => void)[], reset: (() => void)[], links?: (ls: [string, string][]) => void };
   /** the lesson under way at the console (os/app/console-lesson.js), or null */
   studyVisible():boolean;

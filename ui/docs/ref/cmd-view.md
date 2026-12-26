@@ -10,6 +10,8 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`faults.copy`](#faults-copy) | Copies up to ten recent faults of the program as text, so that you can send them. |
+| [`faults.list`](#faults-list) | Gives up to ten recent faults of the program, each as text. |
 | [`feedback.add`](#feedback-add) | Keeps a comment about the screen in front, or about one thing on it. |
 | [`feedback.choose`](#feedback-choose) | Lets you choose a thing on the page to write a comment about, as **Feedback** in the bar does. |
 | [`feedback.close`](#feedback-close) | Closes a comment that is done with. |
@@ -39,6 +41,34 @@ Table: Commands on this page
 | [`machine.led`](#machine-led) | Turns a filter on the output on or off. |
 | [`patch.set`](#patch-set) | Sets several places of the sound of the track in one step. |
 | [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
+
+## faults.copy
+
+```text
+faults.copy
+```
+
+Copies up to ten recent faults of the program as text, so that you can send them. It gives the number and the text.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which keeps the faults.
+
+See also: [`faults.list`](cmd-view.md#faults-list), [`feedback.add`](cmd-view.md#feedback-add).
+
+## faults.list
+
+```text
+faults.list
+```
+
+Gives up to ten recent faults of the program, each as text.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which keeps the faults.
+
+See also: [`faults.copy`](cmd-view.md#faults-copy).
 
 ## feedback.add
 

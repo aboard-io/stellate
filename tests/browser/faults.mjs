@@ -47,7 +47,7 @@ function broken(at, data) {
 const wait = ms => new Promise(ok => setTimeout(ok, ms));
 async function run(kind, name, site, built) {
   const browser = await kind.launch(name === 'chromium' ? { args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' }); // (the offline copy is the build's own, without the faults)
   // (a browser that is not a test's, so that its own notice of the same error is held back, as it is for a person)
   await ctx.addInitScript(() => Object.defineProperty(Object.getPrototypeOf(navigator), 'webdriver', { get: () => false }));
   const said = [], raw = [];

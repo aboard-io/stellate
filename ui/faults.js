@@ -303,6 +303,8 @@ root.S88Faults = {
     if (slip) tell(e);
     return slip;
   },
+  /** an error made of the words of one that has been told where it happened @param {Error} e */
+  told(e) { marks().told.add(e); return e; },
   take, clean, frames, post, marks: own,
   /** once what has happened so far is written */
   ready: () => Promise.all(last.map(r => r.told)),

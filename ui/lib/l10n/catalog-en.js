@@ -4995,6 +4995,10 @@ fault-copied = { $count ->
     [one] One fault copied.
    *[other] { $count } faults copied.
     }
+fault-listed = { $count ->
+    [one] One fault is listed in the Script room.
+   *[other] { $count } faults are listed in the Script room.
+    }
 fault-none = No faults recorded.
 feedback = Feedback
 feedback-a-note = Note { $name }

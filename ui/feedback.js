@@ -249,7 +249,7 @@ function write(thing, { back, note, draft } = {}) {
     const box = b?.[2] ? b : thing.whole ? screenBox() : null;
     if (box) line.at(box, '', pointOf(found, thing)); else line.el.hidden = true;
     const eye = root.visualViewport, foot = eye ? Math.max(0, innerHeight - eye.offsetTop - eye.height) : 0;
-    el.classList.toggle('foot', small());
+    el.classList.toggle('fb-foot', small());
     if (small()) { Object.assign(el.style, { left: '', top: '', bottom: foot + 'px', maxHeight: (eye?.height || innerHeight) - 8 + 'px' }); return; }
     const w = el.offsetWidth, d = el.offsetHeight, [x, y, bw, bh] = box || [innerWidth, 60, 0, 0], gap = 14;
     const beside = x + bw + gap + w < innerWidth ? x + bw + gap : x - gap - w > 0 ? x - gap - w : null;

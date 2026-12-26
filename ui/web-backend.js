@@ -315,7 +315,7 @@ async function loadBanks() {
     B.begin(id, name);
     try {
       const file = await M.bank(id), r = await post({ type, json: file.json, bytes: file.bytes });
-      if (r && typeof r === 'object' && r.error) throw new Error(r.error);
+      if (r && typeof r === 'object' && r.error) throw r.told && window.S88Faults ? window.S88Faults.told(new Error(r.error)) : new Error(r.error);
       roms[type === 'library' ? 'lib' : 'tables'] = file;
       B.done(id);
     } catch (e) { bad = bad || e; if (id === 'tables') throw bad; } // (without the one the other is still of use)
