@@ -1,0 +1,12 @@
+# cmake -DFROM=dir -DTO=dir -P put_pages.cmake: FROM in place of TO, unless TO has the same build of it already
+file(READ "${FROM}.json" list)
+string(JSON build GET "${list}" build)
+set(has "")
+if(EXISTS "${TO}/build.txt")
+  file(READ "${TO}/build.txt" has)
+endif()
+if(NOT has STREQUAL build)
+  file(REMOVE_RECURSE "${TO}")
+  file(COPY "${FROM}/" DESTINATION "${TO}")
+  file(WRITE "${TO}/build.txt" "${build}") # (last: a copy that was cut short has none)
+endif()

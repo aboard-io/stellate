@@ -13,10 +13,13 @@ import { Script } from 'node:vm';
 import { loadList } from '../os_files.mjs';
 import { bundle, offline } from './web-bundle.mjs';
 
-/** @param {{ root: string, out: string }} at @returns {{ version: string }} */
-export function build({ root: ROOT, out: OUT }) {
+/** @param {{ root: string, out: string, target?: { inApp?: boolean } }} at @returns {{ version: string }} */
+export function build({ root: ROOT, out: OUT, target }) {
   const UI = path.join(ROOT, 'ui');
-  const SKIP = new Set(['sw.js', 'spl/strings.json']); // sw.js is written below; the words are for translators
+  // In an app (the target "pages", cmake/app-pages.cmake) every file is there already: no service worker and nothing for
+  // one, no sounds packed for the way, no old addresses. The browser's engine stays: song scripts run on it (ui/kernel.js).
+  const inApp = !!(target && target.inApp);
+  const SKIP = new Set(['sw.js', 'spl/strings.json', ...(inApp ? ['sheet.html'] : [])]); // sw.js is written below; the words are for translators
   // A translated deploy: S88_LANG=fr S88_STRINGS=strings.fr.json (the translator's {id: text} for ui/spl/strings.json).
   // tools/spl_strings.mjs --build writes the translated scripts and the catalog, pictures and voices made from them,
   // and the copy takes each of those in place of the English.
@@ -42,13 +45,13 @@ export function build({ root: ROOT, out: OUT }) {
 { const id = new URLSearchParams(location.search).get('studio') || '${studio}'; location.replace('./' + (id ? '#studio:' + encodeURIComponent(id) + '/in' : '')); }
 </script></head><body><a href="./">Open STELLATE 88</a></body></html>
 `;
-  for (const [name, studio] of [['acid.html', 'acid'], ['machine.html', '']]) { generated.set(name, Buffer.from(moved(studio))); files.push(name); }
+  if (!inApp) for (const [name, studio] of [['acid.html', 'acid'], ['machine.html', '']]) { generated.set(name, Buffer.from(moved(studio))); files.push(name); }
 
   const romHash = crypto.createHash('sha256');
   // Three finite differences make smooth 16-bit waveforms compressible.
   // Work on every word, including the header, so decoding restores the exact
   // original file without needing a WAV parser. Keep WAVs for older browsers.
-  for (const name of ['samples.wav','tables.wav']) {
+  if (!inApp) for (const name of ['samples.wav','tables.wav']) {
     const data=fs.readFileSync(path.join(UI,name));
     if (data.length%2) throw Error('Expected whole 16-bit words in '+name);
     const view=new DataView(data.buffer,data.byteOffset,data.length);
@@ -59,9 +62,9 @@ export function build({ root: ROOT, out: OUT }) {
     generated.set(name+'.bin',packed);
     files.push(name+'.bin');
   }
-  const stamp = romHash.digest('hex').slice(0,16);
+  const stamp = inApp ? '' : romHash.digest('hex').slice(0,16); // (none: the WAVs themselves are read)
   const model = fs.readFileSync(path.join(UI,'model.js'),'utf8');
-  generated.set('model.js',Buffer.from(model.replace("const romStamp = ''; /* @ROM */", "const romStamp = '"+stamp+"';")));
+  if (!inApp) generated.set('model.js',Buffer.from(model.replace("const romStamp = ''; /* @ROM */", "const romStamp = '"+stamp+"';")));
 
   // the pages' scripts, styles and first data in a few files (web-bundle.mjs)
   generated.set('script.html', Buffer.from(kernelPage));
@@ -87,6 +90,7 @@ export function build({ root: ROOT, out: OUT }) {
     const page = read(rel).toString('utf8'), stamped = page.replaceAll('@BUILD@', version).replace('data-build="dev"', 'data-build="' + version + '"');
     if (stamped !== page) fs.writeFileSync(path.join(OUT, rel), stamped);
   }
+  if (inApp) { if (OVER) fs.rmSync(OVER, { recursive: true, force: true }); return { version }; }
   const assets = ['./', ...files.filter(f => !/^cards\/(gm|archive)\.|^lib\/rapier\//.test(f))]; // (the Table's physics is fetched when the Table is opened; the sample cards, 9 and 4 MB, are fetched when they are put in, then kept; the small ones, the voice's and the players' models, install with the rest)
   const packs = offline(OUT, assets.filter(f => f !== './' && !/^(samples|tables)\.wav(\.bin)?$/.test(f))); // (the two sound ROMs: the worker keeps the copy the engine has just fetched)
   const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")

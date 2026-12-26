@@ -278,11 +278,14 @@ covers installation and offline use. The
   `.github/workflows/pages.yml` publishes it (by hand only).
 - `tools/make_app_icons.mjs` draws every icon (web, iOS) from `tools/icons/app.mjs`. `--check` tells if they are stale.
 - `cmake/ios.cmake`: the iOS project (bundle id, team, orientations, background audio, Files, the AUv3).
-  `src/stellate88/Plugin.cpp` has the few iOS differences: where the big audio files are (the app's folder; the
-  AUv3 reads the app's), Documents instead of ~/Music, the document picker for opening and saving, no forced
+  `src/stellate88/Plugin.cpp` has the few iOS differences: where the pages are (the app's folder; the AUv3 reads
+  the app's), Documents instead of ~/Music, the document picker for opening and saving, no forced
   aspect ratio, and the status sent only once the page is up. `src/stellate88/IosWebView.mm` hands the page the
   whole screen (no automatic safe-area insets; `ui/index.html` keeps clear of the notch itself), turns off
   scrolling and zoom, and lets Safari's Web Inspector see a Debug build.
+- The pages of `ui/` are one folder in the app, `ui`, sounds and all, as they are in the Mac app and the plug-in
+  (`cmake/app-pages.cmake`). `node tools/build.mjs pages` makes it, so a build needs Node. It is the site's build without what
+  only a browser needs to work offline.
 - The audio session (JUCE): Playback category, mixing with other apps (`-DS88_IOS_MIX_WITH_OTHERS=OFF` to take
   the sound for itself), interruptions (a call, Siri) stop and restart the audio. CoreMIDI inputs are opened
   automatically in the app; in a host, the host routes MIDI.
