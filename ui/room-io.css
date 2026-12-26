@@ -29,6 +29,8 @@
 .io-midi-row { display: grid; grid-template-columns: minmax(140px, 1.4fr) auto auto auto auto 86px; gap: 6px; align-items: center; padding: 6px; background: #f5f7f7; border-radius: 6px; margin-bottom: 6px; font-size: 14px }
 .io-midi-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--pl-soft); white-space: nowrap }
 .io-empty { margin: 3px 0; color: var(--pl-soft); font-size: 14px; font-style: italic }
+/* the name of a column whose cells all have it in them: for a reader of the screen */
+.io-said { position: absolute; clip-path: inset(50%); white-space: nowrap }
 @media (max-width: 980px) {
   .io-grid { grid-template-columns: minmax(0, 1fr) }
   .io-midi-row { grid-template-columns: 1fr 1fr 1fr }
@@ -40,6 +42,7 @@
   .io-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid #d7dddd }
   .io-table td { display: grid; gap: 6px; align-content: start; justify-items: start; padding: 0; border: 0; min-width: 0 }
   .io-table td:first-child { grid-column: 1 / -1 }
+  .io-table .io-rec { align-content: end }
   .io-table td[data-of]::before { content: attr(data-of); font-size: 12px; font-weight: 700; color: var(--pl-soft) }
   .io-table td > :is(.pl-pick, .io-cue-sl, button) { width: 100%; max-width: 100% } .pl .io-table td > :is(.pl-pick, button), .pl .io-bus-add :is(.pl-pick, .pl-b) { min-height: var(--tap) }
 }

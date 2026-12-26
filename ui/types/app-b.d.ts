@@ -120,6 +120,7 @@ interface S88AppApi {
   budget(): BudgetNow; // (budget.js)
   mpe: { lower: number; upper: number; bend: number; masterBend: number }; // (mpe.js)
   knobAt(at: string): { name: string; value: number; ops(u: number): any[] } | null; // (midi-knobs.js)
+  layersShape(t: number, f: string): { heard: number[]; value: number; read(u: number): number; ops(u: number): any[] };
   knobsLearned(): { cc: number; at: string }[];
   midiKnob(cc: number, v: number): boolean;
   keptSong(name: string): Promise<any>; // (dj.js)
