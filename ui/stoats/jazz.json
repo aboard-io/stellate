@@ -6,7 +6,7 @@
   "sky": "night",
   "about": "The time lives on the cymbal. The drums underneath hold a conversation.",
   "patterns": [
-    { "id": "jazz-two", "name": "In two", "tempo": 148, "grid": "8t", "level": 1,
+    { "id": "jazz-two", "name": "In two", "tempo": 148, "grid": "8t", "level": 2,
       "from": ["triplets"],
       "drums": {
         "kick": "x.. ... x.. ...",
@@ -14,7 +14,7 @@
       "adds": "the foot that closes the hat",
       "why": "Low on one and three, a dry chick on two and four. Early jazz walks like this, and singers still ask for it.",
       "listen": "The hat is on the other side from the rock player's kick. Which beats does it take?" },
-    { "id": "jazz-ride", "name": "The ride", "tempo": 144, "grid": "8t", "level": 2,
+    { "id": "jazz-ride", "name": "The ride", "tempo": 144, "grid": "8t", "names": {"bell":"Ride"}, "level": 2,
       "from": ["jazz-two"],
       "drums": {
         "hat": "... x.. ... x..",
@@ -22,7 +22,7 @@
       "adds": "ding, ding-a-ding",
       "why": "A long note, then a long, short, long. The skip falls into the next beat, and the line never seems to end.",
       "listen": "Sing the cymbal: \"ding, ding-a, ding, ding-a\". Which beats have the extra note?" },
-    { "id": "jazz-feather", "name": "Four in the bar", "tempo": 160, "grid": "8t", "level": 2,
+    { "id": "jazz-feather", "name": "Four in the bar", "tempo": 160, "grid": "8t", "names": {"bell":"Ride"}, "level": 2,
       "from": ["jazz-ride","four-floor"],
       "drums": {
         "kick": "o.. o.. o.. o..",
@@ -49,7 +49,7 @@
       "adds": "a snare that is stroked",
       "why": "Wire brushes on a snare for a slow song. The strokes on two and four are only a little firmer than the rest.",
       "listen": "Hear the snare alone. It never shouts, but two of its strokes weigh more." },
-    { "id": "jazz-waltz", "name": "Jazz waltz", "tempo": 152, "grid": "8t", "metre": "3/4", "level": 2,
+    { "id": "jazz-waltz", "name": "Jazz waltz", "tempo": 152, "grid": "8t", "metre": "3/4", "names": {"bell":"Ride"}, "level": 2,
       "from": ["jazz-ride"],
       "drums": {
         "kick": "x.. ... ...",
@@ -58,7 +58,7 @@
       "adds": "swing in three",
       "why": "The ride pattern with a beat taken off. It turns where the four-beat walks, and the hat on two keeps it in the air.",
       "listen": "Count to three. Which beat has the skip?" },
-    { "id": "jazz-push", "name": "The push into one", "tempo": 168, "grid": "8t", "level": 3,
+    { "id": "jazz-push", "name": "The push into one", "tempo": 168, "grid": "8t", "names": {"bell":"Ride"}, "level": 3,
       "from": ["jazz-ride"],
       "drums": {
         "kick": "... ... ... ..x",
@@ -67,25 +67,25 @@
       "adds": "a kick before the bar line",
       "why": "One low note just before the one, tied over it. The next bar has begun before you thought it would.",
       "listen": "The kick speaks once. Is it on a beat?" },
-    { "id": "jazz-charleston", "name": "Charleston", "tempo": 176, "grid": "8t", "level": 3,
+    { "id": "jazz-charleston", "name": "Charleston", "tempo": 176, "grid": "8t", "names": {"bell":"Ride"}, "level": 3,
       "from": ["jazz-push","tresillo-plain"],
       "drums": {
         "snare": "x.. ..x ... ...",
         "hat": "... x.. ... x..",
         "bell": "x.. x.x x.. x.x" },
       "adds": "a snare that comments",
-      "why": "On one, and just before three. A dance of the twenties was named for it, and pianists still use it to nudge a soloist.",
+      "why": "On one, and just before three. The rhythm takes its name from the dance of the twenties, and pianists still use it to nudge a soloist.",
       "listen": "The snare has two words, then listens for the rest of the bar." },
-    { "id": "jazz-press", "name": "Press rolls", "tempo": 184, "grid": "8t", "level": 3,
+    { "id": "jazz-press", "name": "Rolls on two and four", "tempo": 184, "grid": "8t", "names": {"bell":"Ride"}, "level": 3,
       "from": ["jazz-two"],
       "drums": {
         "kick": "x.. ... x.. ...",
         "snare": "o.. X3.. o.. X3..",
         "bell": "... x.. ... x.." },
       "adds": "a roll on the backbeat",
-      "why": "The sticks are pressed into the skin, and two and four become a buzz in place of a tap. New Orleans drummers drove whole bands with it.",
-      "listen": "Two of the snares are longer than a stroke can be. What are they made of?" },
-    { "id": "jazz-five", "name": "Swing in five", "tempo": 168, "grid": "8t", "metre": "5/4", "level": 4,
+      "why": "New Orleans drummers press the sticks into the skin on two and four, for a long buzz. Here each roll is three quick taps, which is as near as one step comes.",
+      "listen": "Two of the snares are rolls. How many taps are in each?" },
+    { "id": "jazz-five", "name": "Swing in five", "tempo": 168, "grid": "8t", "metre": "5/4", "names": {"bell":"Ride"}, "level": 4,
       "from": ["jazz-waltz"],
       "drums": {
         "kick": "x.. ... ... x.. ...",
@@ -94,7 +94,7 @@
       "adds": "three and two",
       "why": "A waltz and a short step after it. Once you count one-two-three, one-two, it stops being strange.",
       "listen": "Two kicks in the bar, and they are not the same distance apart." },
-    { "id": "jazz-bebop", "name": "Bombs", "tempo": 216, "grid": "8t", "level": 4,
+    { "id": "jazz-bebop", "name": "Bombs", "tempo": 216, "grid": "8t", "names": {"bell":"Ride"}, "level": 4,
       "from": ["jazz-charleston"],
       "drums": {
         "kick": "... ..x ... x..",
@@ -104,7 +104,7 @@
       "adds": "kick and snare in conversation",
       "why": "The cymbal keeps time, so the kick is free to interrupt. Bebop drummers called the interruptions bombs.",
       "listen": "Leave the cymbal to itself. Kick and snare take turns: who has the last word?" },
-    { "id": "jazz-broken", "name": "Broken time", "tempo": 184, "grid": "8t", "level": 5,
+    { "id": "jazz-broken", "name": "Broken time", "tempo": 184, "grid": "8t", "names": {"bell":"Ride"}, "level": 5,
       "from": ["jazz-bebop"],
       "drums": {
         "kick": "x.. ... ..x ...",

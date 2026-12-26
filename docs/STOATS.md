@@ -1,6 +1,6 @@
 # Stoats
 
-A drum sequencer. Stoats walk through the bar, and what they meet is what you hear. It has a book of 268 drum patterns: the
+A drum sequencer. Stoats walk through the bar, and what they meet is what you hear. It has a book of 278 drum patterns: the
 stoats listen to one, and you build it by ear.
 
 It opens at `#lab:stoats/in`. It is an experiment in the sense of [the standard](PLUGIN-STANDARD.md), section 6. Its rules are a
@@ -63,7 +63,7 @@ drum, its bar, its beat and what stands there.
 2. **You build all of it.** The pattern is not shown, on the hill or to a screen reader.
 3. **Listen**, **One drum** and **Slowly** are always there, and **Mine** plays what you have.
 4. **Show me** shows the pattern, or one drum of it, for about four seconds. Nothing can be written while it shows. A pattern
-   built with looks is built; the words at the end say "Try it by ear one day", and the mark on the shelf is a smaller one.
+   built with looks is built; the words at the end invite you to find more of it by ear another day, and the mark on the shelf is a smaller one.
 5. **It is found** when every step is right: the drum, soft or not, the length of a roll. A loud step where the pattern has a
    plain hit does not hold it up. If the pattern swings, the swing is the last thing to find. Then the coach says what was new
    in it, and offers the next, one like it, and **Put it in the song**.
@@ -91,15 +91,15 @@ Twenty-four families in seven groups. The number is how many patterns.
 
 | Group | Families |
 | --- | --- |
-| Start here | Building blocks 12, Fills 11 |
-| The backbeat and its parents | Backbeat and rock 17, Soul 10, Funk 11, Blues and shuffle 9, Jazz and swing 12 |
+| Start here | Building blocks 13, Fills 11 |
+| The backbeat and its parents | Backbeat and rock 18, Soul 10, Funk 11, Blues and shuffle 10, Jazz and swing 12 |
 | Loops and samplers | Hip hop 13, Trap and drill 10, Breakbeat and jungle 10 |
 | On the dance floor | House 14, Techno 9, Garage and dubstep 8, Disco 8 |
-| The Caribbean and Latin America | Reggae and dub 10, Cuban 11, Brazilian 11, Other Latin and Caribbean 16 |
-| Africa | Afrobeat and highlife 11, West African 9 |
-| Other ways to count | Middle Eastern 11, Indian 11, Marches and waltzes 12, Odd metres 12 |
+| The Caribbean and Latin America | Reggae and dub 10, Cuban 14, Brazilian 12, Other Latin and Caribbean 16 |
+| Africa | Afrobeat and highlife 11, West African 8 |
+| Other ways to count | Middle Eastern 11, Indian 12, Marches and waltzes 15, Odd metres 12 |
 
-Inside a family each pattern adds one idea to those before it, and says which. **The path** is the whole book in one line, from the
+Inside a family it goes from easy to hard, and each pattern adds one idea to those that it comes from, and says which. **The path** is the whole book in one line, from the
 easiest, and no pattern comes before those that it comes from. It can be searched by name, family or idea, and sifted by
 tempo, metre and difficulty. **One like this** compares the strokes, the tempo and the metre.
 
@@ -119,6 +119,10 @@ kits that are mixed from several. A pattern:
 - `grid` is what a step is: `16` (a sixteenth, when it is left out), `8`, or `8t` (three to a beat, and for 6/8, 9/8 and 12/8, where
   `tempo` counts dotted quarters). `groups` are the steps of each beat. `swing` is 51 to 75; left out, it is straight.
 - `drums` are kick, snare, clap, hat, open, rim, bell and tom; `names` calls one by the instrument that it stands for.
+- `kit` is a kit of the library, or one mixed in `index.json`. `sounds` puts another drum of the library in one place:
+  `"sounds": { "bell": "Club machine kit: RIDE" }`; `@70` after it plays it at that note. A row called Crash, Clap or Conga has
+  to sound like one (tested), and where the library has no such drum, the row says what is heard.
+- The closed hat and the open one choke each other, so never both on one step. Swing needs a stroke between the eighths to move.
 - `from` is what it comes from. What it leads to is worked out. `level` is 1 to 5: how hard it is to hear and to build.
 - Call it by its style and what it is. No names of companies, machines, songs, bands or people.
 
@@ -134,8 +138,19 @@ The rhythms were written here, from this program's own genres and rhythm theory 
 - Latin American and Brazilian: rvillalba1983/metronomo-latino, Vipigal/gerador-backing-track-samba, JoaoHenriqueBarbosa/ijexa
 - Indian and Middle Eastern cycles: kennethreitz/pytheory, GeralPink123/rhythm-translator
 
-Many are reductions: an ensemble of six drummers on three to five paths. Those with the least behind them, for somebody who plays
-them to hear: samba-reggae, songo, festejo, chacarera, maracatu, bomba, plena, merengue, soukous, gqom.
+- About single rhythms, as far as a search shows them: the encyclopedia's articles on tumbao, tresillo, adi tala, ektal, the
+  bongo, the chico and drum rolls; the thekas of the Indian open school (NIOS) and of the University of Washington; dissertations on the
+  zabumba from Rio de Janeiro and Natal; lessons on chacarera, candombe, the D-beat and the bell in twelve
+
+**For somebody who plays them to hear.** Many are reductions: an ensemble of six drummers on three to five paths. Those with the least
+behind them:
+
+- Merengue (the drum's two sides), bachata's rim, samba-reggae, songo, festejo, maracatu, bomba, plena, soukous, gqom, baile funk
+- Baião: which strokes the stick of the second head plays. Chacarera: the weight of the two deep strokes. Candombe: the hand's accent
+- Pandeiro turn: a plain turn of the hand, and not one style's pattern. Texas shuffle: players differ about the kick and the hat
+- Ektal and the film beat: the quick strokes, and which stroke rings
+- Stand-ins: a bongo for the tamborim, three drums for the djembe's voices, a tuned bell for the ijexá's low one, three quick taps
+  for a press roll, a hand drum with no bend for the talking drum
 
 ## The rules and the notes
 
