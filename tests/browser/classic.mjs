@@ -47,6 +47,13 @@ try {
     assert.equal(await p.locator('.head[data-t] ' + what).count(), await song(p, 's.tracks.length'), 'every head has ' + what);
   }
   assert.equal(await p.locator('.head[data-bus=master]').count(), 1);
+  // the faders stand in one column, down to the master, and one says how loud it is while the hand is on it
+  assert.equal(await p.evaluate(() => new Set([...document.querySelectorAll('.head > .pl-sl:not(.pan)')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.width].map(Math.round).join(); })).size), 1);
+  const loud = () => p.evaluate(() => { const e = document.querySelector('[data-k=lv1]'); return [getComputedStyle(e, '::after').opacity, e.getAttribute('aria-valuetext')]; });
+  assert.equal((await loud())[0], '0');
+  await k(p, 'lv1').hover();
+  assert.equal((await loud())[0], '1'); assert.match((await loud())[1], /dB/);
+  assert.match(await k(p, 'pn1').getAttribute('data-short'), /^(C|\d+[LR])$/);
   assert.equal(await tab(p), '', 'the dock is closed where only the song is asked for');
 
   // ---- play and stop, by the button and by the space bar; back to the start
@@ -88,7 +95,7 @@ try {
   await pressed(p, 'c1.1');
   await k(p, 'c1.1').dblclick();
   await tabIs(p, 'clip');
-  assert.match(await p.locator('.dkof').innerText(), /Bass/);
+  assert.match(await p.locator('.dkof').innerText(), /^Bass · \S/, 'one name: whose, and which');
 
   // ---- the hand moves it along the bars, copies it with Alt, makes it shorter by its end, and puts it on another track
   await k(p, 'dock.shut').click();
@@ -208,6 +215,18 @@ try {
   const cover = await p.evaluate(() => { const box = document.querySelector('.surface').getBoundingClientRect(), cv = document.querySelector('.track[data-t] canvas'), r = cv.getBoundingClientRect(); return { px: cv.width, all: document.querySelector('.track[data-t]').offsetWidth, left: r.left <= box.left + 330, right: r.right >= box.right - 60 }; });
   assert.ok(cover.px < 8192 && cover.left && cover.right, 'the clips in sight are drawn: ' + JSON.stringify(cover));
 
+  // ---- the dock's edge falls between two tracks, wherever a hand puts it
+  await p.evaluate(() => { S88Surface.visit('t1.sound'); document.querySelector('.surface').scrollTop = 0; });
+  const cut = () => p.evaluate(() => { const s = document.querySelector('.surface'), end = s.getBoundingClientRect().bottom; return [...s.querySelectorAll('.head')].filter(e => { const r = e.getBoundingClientRect(); return r.top < end - 1 && r.bottom > end + 1; }).length; });
+  await p.waitForTimeout(400);
+  assert.equal(await cut(), 0, 'no track is cut by the dock');
+  for (const by of [-70, 45]) {
+    const r = await p.locator('.za-grip.tall').boundingBox(), y = r.y + r.height / 2;
+    await p.mouse.move(r.x + 400, y); await p.mouse.down(); await p.mouse.move(r.x + 400, y + by, { steps: 4 }); await p.mouse.up();
+    await p.waitForTimeout(400);
+    assert.equal(await cut(), 0, 'nor after its edge was dragged by ' + by);
+  }
+
   // ---- the browser is put away and comes back
   const browserOn = () => p.evaluate(() => !!document.querySelector('.finder')?.offsetWidth);
   const seen = await browserOn();
@@ -227,7 +246,7 @@ try {
     await f.waitForTimeout(200);
   };
   const whole = () => song(f, 'JSON.stringify([s.tracks, s.groups, s.fx, s.master])');
-  for (const [place, what] of [['mix', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] [role=slider]']]) {
+  for (const [place, what] of [['mix', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] .mp-grab .mp-ring']]) {
     await f.evaluate(x => { S88Surface.visit(x); }, place);
     await f.waitForTimeout(700);
     const spots = await f.evaluate(q => [...document.querySelectorAll(q)].map(e => e.getBoundingClientRect()).filter(r => r.width && r.top > 200 && r.bottom < 780).slice(0, 4).map(r => [r.left + r.width / 2, r.top + r.height / 2]), what);
@@ -243,6 +262,18 @@ try {
   { const at = await f.evaluate(() => { const r = [...document.querySelectorAll('[data-in=main] :is(.pl-knob, .pc-fd, .pc-sl)')].map(e => e.getBoundingClientRect()).find(r => r.width && r.top > 200 && r.bottom < 780); return [r.left + r.width / 2, r.top + r.height / 2]; }), was = await whole();
     await finger(at, [at[0] + 6, at[1] + 60], 400);
     assert.notEqual(await whole(), was, 'after a rest on it the finger has the knob'); }
+  { await f.evaluate(() => { for (const e of document.querySelectorAll('[data-in=main] *')) if (e.scrollTop) e.scrollTop = 0; });
+    const at = await f.evaluate(() => { const r = document.querySelector('[data-in=main] .mp-grab .mp-ring').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }), was = await whole();
+    await finger(at, [at[0] + 50, at[1]]);
+    assert.notEqual(await whole(), was, 'a finger that goes across moves what is played, in the picture of the instrument'); }
+  // ---- on a phone the clip and the devices say whose they are, and Fit has the clip in the window from end to end
+  await f.evaluate(() => { S88Surface.visit('t1.notes'); });
+  await f.waitForTimeout(500);
+  assert.match(await f.locator('.dkline').innerText(), /^Bass · \S/);
+  await k(f, 'zoomfit').click();
+  await f.waitForTimeout(200);
+  assert.ok(await f.evaluate(() => { const r = document.querySelector('.roll'); return r.scrollWidth <= r.clientWidth + 1; }), 'the whole clip is in sight');
+  assert.equal(await k(f, 'zoomfit').getAttribute('aria-disabled'), 'true');
   await f.context().close();
 
   assert.deepEqual(errors, [], 'no errors in the page');

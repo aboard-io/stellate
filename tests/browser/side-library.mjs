@@ -74,10 +74,12 @@ for (const what of ['paint', 'renew', 'frame']) {
   await p.locator('.finder .found .row').first().waitFor({ state: 'detached' });
   await p.keyboard.press('Escape');
   await p.locator('.finder .found .row').first().waitFor({ timeout: 1000 });
-  await p.locator('.finder .browser-lists [role=option]').first().waitFor();
+  // (the first list is the same one once the columns are here)
+  await p.waitForFunction(() => document.querySelector('.finder .browser-lists [role=option]'));
+  await p.locator('.finder .found .row').first().waitFor();
   assert.equal(await p.evaluate(() => window.shelf.at), 'lib');
   // (and with the columns: into a shelf, back, and out)
-  await p.locator('.finder .browser-lists [role=option]').first().click();
+  await p.locator('.finder .found .row').first().click();
   await p.locator('.finder .where-in').waitFor();
   await p.keyboard.press('Escape');
   assert.deepEqual(await p.evaluate(() => [window.shelf.at, window.shelf.shut]), ['lib', false]);
@@ -95,6 +97,7 @@ for (const what of ['paint', 'renew', 'frame']) {
   await p.locator('.map-preview .go').waitFor();
   await field.fill('acid');
   await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(() => { const l = [...document.querySelectorAll('.finder .found [data-id]')].map(e => e.dataset.id); return l.filter((x, i) => l.indexOf(x) !== i); }), [], 'nothing is found twice');
   const name = await row('Acid').locator('b').textContent(), was = await p.evaluate(() => window.S88Surface.g?.U.t ?? 0);
   await row('Acid').dblclick();
   await p.waitForTimeout(2500);
@@ -158,14 +161,14 @@ async function check(viewport) {
   // The first list has every shelf, in order, and is the same when the columns take it over.
   const before = await song();
   await p.locator(phone ? '[data-k="dock.browser"]' : '.bar [data-k=side]').click();
-  const top = ['Sounds', 'Effects', 'Parts', 'Songs', 'Genres', 'Racks', 'Studios', 'Pictures',
-    'Learn', 'Scripts', 'Commands', 'Manual'];
+  const top = ['Sounds', 'Effects', 'Parts', 'Songs', 'Genres', 'Racks', 'Studios', 'Learn', 'Manual',
+    'Pictures', 'Scripts', 'Commands'];
   const names = () => lib.locator('[role=option]:visible b').allTextContents();
   await p.waitForFunction(() => document.querySelector('.finder [role=option]'));
   assert.deepEqual((await names()).slice(0, top.length), top);
-  await lib.locator('.browser-lists [role=option]').first().waitFor();
-  const seen = await names();
-  assert.deepEqual(seen, top.slice(0, seen.length));
+  // (and once the columns are here it is still that list)
+  await p.waitForFunction(() => document.querySelector('.finder .browser-lists [role=option]'));
+  assert.deepEqual(await names(), top);
   assert(await lib.locator('.browser-preview').isHidden(), 'a folder has no preview');
   await shot('shelves');
 

@@ -33,6 +33,8 @@
 .mp .mp-rail-hit { stroke: transparent; stroke-width: 26; }
 /* what moves is taken by its grip, its rail or itself */
 .mp-grab, .mp [data-of], .mp .mp-has-lid .mp-lid, .mp .mp-has-pickup .mp-pickup { cursor: grab; touch-action: none; }
+/* (ui/kit/hold.js says when a finger has it, and until then the page scrolls) */
+.mp-over :is(.mp-grab, [data-of], .mp-lid, .mp-pickup) { touch-action: pan-x pan-y !important; }
 .mp .mp-lid { pointer-events: none; }
 .mp .mp-has-lid .mp-lid { pointer-events: stroke; }
 .mp-grab:focus { outline: none; }
