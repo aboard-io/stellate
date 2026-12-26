@@ -32,7 +32,8 @@ const of = (/** @type {any} */ tr) => {
   for (const [id, d] of Object.entries(defs)) if (tr.kit.length >= d.voices.length && d.voices.every(([, , model], k) => { const o = tr.kit[k] && tr.kit[k].ops && tr.kit[k].ops[0]; return o && o.type === 'DRUM' && o.wave === model; })) return { id, ...d };
   return null;
 };
-const flam = { ms: 18 }, patternOf = (/** @type {any} */ tr) => tr.patterns[tr.cur || 0] || tr.patterns[0], flamOf = (/** @type {any} */ tr) => { const q = patternOf(tr).notes.find((/** @type {any} */ x) => x.f); return clamp(q ? q.f : flam.ms, 10, 38); };
+// (how wide the next flam will be, where a machine has none yet: each machine's own, one in a rack by its id there)
+const UNIT = Symbol.for('s88.unit'), flams = new Map(), whose = (/** @type {any} */ tr) => tr[UNIT] || String(root.S88 && root.S88.song ? root.S88.song.tracks.indexOf(tr) : ''), patternOf = (/** @type {any} */ tr) => tr.patterns[tr.cur || 0] || tr.patterns[0], flamOf = (/** @type {any} */ tr) => { const q = patternOf(tr).notes.find((/** @type {any} */ x) => x.f); return clamp(q ? q.f : flams.get(whose(tr)) || 18, 10, 38); };
 const params = (/** @type {any} */ tr) => {
   const m = of(tr); if (!m) return []; const out = /** @type {any[]} */ (m.voices.flatMap(([name, , , list], k) => ['LEVEL', ...String(list).split(' ')].map(q => ({ key: name + '.' + q, name: name + ' ' + q, module: name, label: q, pad: k, dst: `PAD ${k + 1} ${KNOBS[q].dst}`, value: clamp(Math.round(KNOBS[q].get(tr.kit[k]) * 100) / 100, 0, 10) }))));
   // when it plays: the track's own shuffle, the flams' width in this pattern (10 to 38 ms, or what the next one will have), the song's tempo
@@ -45,7 +46,7 @@ const ops = (/** @type {any} */ song, /** @type {number} */ t, /** @type {string
   const tr = song.tracks[t], p = params(tr).find(x => x.key === key); if (!p) return { ops: [], error: 'No knob ' + key }; const v = clamp(value, p.min, p.max);
   if (key === 'TIME.SHUFFLE') return { ops: [O().set(['tracks', t, 'shuffle'], Math.round(v * 100) / 10)], error: '' };
   if (key === 'TIME.TEMPO') return { ops: [O().set(['bpm'], Math.round(v * 10) / 10)], error: '' };
-  if (key === 'TIME.FLAM') { flam.ms = Math.round((10 + v * 2.8) * 10) / 10; const i = tr.patterns.indexOf(patternOf(tr)), notes = tr.patterns[i].notes; return { ops: notes.some((/** @type {any} */ q) => q.f) ? [O().set(['tracks', t, 'patterns', i, 'notes'], notes.map((/** @type {any} */ q) => (q.f ? { ...q, f: flam.ms } : q)))] : [], error: '' }; }
+  if (key === 'TIME.FLAM') { const ms = Math.round((10 + v * 2.8) * 10) / 10; flams.set(whose(tr), ms); const i = tr.patterns.indexOf(patternOf(tr)), notes = tr.patterns[i].notes; return { ops: notes.some((/** @type {any} */ q) => q.f) ? [O().set(['tracks', t, 'patterns', i, 'notes'], notes.map((/** @type {any} */ q) => (q.f ? { ...q, f: ms } : q)))] : [], error: '' }; }
   if (p.pad < 0) return { ops: tr.kit.map((/** @type {any} */ _, /** @type {number} */ k) => O().set(['tracks', t, 'kit', k, 'accent'], Math.round(v * 100) / 10)), error: '' };
   const q = KNOBS[p.label]; return { ops: [O().set(['tracks', t, 'kit', p.pad, ...q.path()], q.put(tr.kit[p.pad], v))], error: '' };
 };

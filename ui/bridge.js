@@ -370,8 +370,10 @@ M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGroo
 // the engine keeps them in its copy and reads nothing else again (a VIDEO fader's drag chopped the music)
 /** @type {any} */
 let sent = null;
-/** the song that was sent, as the screen has it, and which document that is (M.standing) @type {{ song: Song, of: number | undefined } | null} */
+/** the song that was sent, as the screen has it, and who is who in it (M.whos) @type {{ song: Song, whos: any } | null} */
 let sentOf = null;
+/** which document the engine has (M.standing) @type {number | undefined} */
+let sentDoc;
 // a mix move (a fader, a send, an insert's knob) goes as a value too
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
 const MIX_GRP_SCALAR = new Set(['level', 'pan', 'fbLoop', 'mute', 'solo']);
@@ -524,8 +526,12 @@ const sendSong = heard => {
     sent = null;
     restoreRevision = sentRevision + 1;
   }
+  // (another document goes whole, and never as a difference: what was recorded into the last one is not to stay in it)
+  const of = M.standing?.().song;
+  if (of !== sentDoc) sent = null;
+  sentDoc = of;
   const song = playedSong(source), edits = atBar ? null : patchEdits(sent, song);
-  sentOf = source === M.song ? { song: /** @type {Song} */ (M.song), of: M.standing?.().song } : null;
+  sentOf = source === M.song ? { song: /** @type {Song} */ (M.song), whos: M.whos?.() } : null;
   if (edits && !edits.length) return;
   if (edits) { sendEdit('setValues', edits.map(e => e[0].length === 4 && e[0][2] === 'patterns' ? [e[0], JSON.parse(JSON.stringify(e[1], withGrooves))] : e)).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } return; }
   const places = atBar ? null : songEdits(sent, song);
@@ -542,10 +548,11 @@ const sendSong = heard => {
 // ---- notes that are recorded are in the engine first. What is sent there takes the place of what it has, so they are fetched
 // before a song, or a pattern, is sent over them
 let recordedAt = -Infinity;
-/** may the engine have notes that the song has not yet? */
-const unheard = M.unheard = () => !!T.rec || performance.now() - recordedAt < 300;
+/** @type {Promise<unknown> | null} */ let fetching = null;
+/** may the engine have notes that the song has not yet? (Also when they have been asked for, and are on their way) */
+const unheard = M.unheard = () => !!T.rec || !!fetching || performance.now() - recordedAt < 300;
 const overNotes = () => {
-  if (!unheard() || !sent || !sentOf || M.replaceAtBar || privatePlayback() || M.monitorSong?.() || sentOf.of !== M.standing?.().song) return false;
+  if (!unheard() || !sent || !sentOf || M.replaceAtBar || privatePlayback() || M.monitorSong?.() || sentDoc !== M.standing?.().song) return false;
   const song = playedSong(M.song), places = patchEdits(sent, song) || songEdits(sent, song);
   return !places || places.some(([path]) => path[0] === 'tracks' && (path.length < 3 || path[2] === 'patterns'));
 };
@@ -577,7 +584,6 @@ M.songJSON = () => JSON.stringify(M.song);
 // the engine's song (recorded notes, slices to a kit): what the engine has done to the song it was sent is done to the song that
 // there is now, as ops of the screen's kernel. So what the screen has changed meanwhile stays, and what the engine is never sent
 // is no difference. One after another: the next begins from what the last one found
-/** @type {Promise<unknown> | null} */ let fetching = null;
 /** @param {string} [why] */
 function fetchSong(why) {
   const next = fetching ? fetching.then(() => fetchNow(why)) : fetchNow(why);
@@ -590,9 +596,9 @@ async function fetchNow(why) {
   const H = /** @type {any} */ (M).hosts, strip = (/** @type {any} */ x, /** @type {any} */ song) => H ? H.strip(x, song) : x;
   // (which document it is asked for: for another one it is nothing. ui/os/doc/store.js)
   const revision = sentRevision, of = M.standing?.().song;
-  if (sent && sentOf && sentOf.of !== of) return;
+  if (sent && sentDoc !== of) return;
   // (where it is not known what it was sent, it is taken to be the song there is)
-  const known = sent && sentOf, base = known ? sentOf : M.song ? { song: M.song, of } : null;
+  const known = sent && sentOf, base = known ? sentOf : M.song ? { song: M.song, whos: M.whos?.() } : null;
   const was = known ? JSON.stringify(sent, withGrooves) : base && M.songForEngine(base.song);
   const json = await call('getSong');
   if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision || M.standing?.().song !== of) return;
@@ -607,11 +613,22 @@ async function fetchNow(why) {
   const mine = strip(before, base.song), its = strip(got, base.song);
   // (what it was sent since has not taken these away again, unless that was a whole song: they are not sent back to it)
   if (sent && sentOf && wholeRevision <= revision) {
-    sent = follow(before, got, sent);
-    sentOf = { song: follow(mine, its, sentOf.song), of };
+    const there = pathTo(base.whos, sentOf.whos);
+    sent = follow(before, got, sent, there);
+    sentOf = { song: follow(mine, its, sentOf.song, there), whos: sentOf.whos };
   }
-  M.onEngineSong(follow(mine, its, M.song, base.song), why);
+  M.onEngineSong(follow(mine, its, M.song, pathTo(base.whos, M.whos?.())), why);
 }
+/** where a place in the song is now: its track and its pattern may have been moved since, or taken away (null). FROM, TO: who was
+ * who then, and is now @param {any[]} [from] @param {any[]} [to] @returns {(path: any[]) => any[] | null} */
+const pathTo = (from, to) => path => {
+  if (!from || !to || path[0] !== 'tracks' || path.length < 2 || !from[path[1]]) return path;
+  const was = from[path[1]], t = to.findIndex(x => x.id === was.id), p = path[2] === 'patterns' && path.length > 3 ? was.patterns[path[3]] : undefined;
+  if (t < 0) return null;
+  if (p === undefined) return ['tracks', t, ...path.slice(2)];
+  const k = to[t].patterns.indexOf(p);
+  return k < 0 ? null : ['tracks', t, 'patterns', k, ...path.slice(4)];
+};
 /** the notes that the engine has and the song has not yet: waited for, before what they were played on goes */
 M.recorded = () => fetchSong('RECORDED');
 

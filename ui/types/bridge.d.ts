@@ -116,6 +116,8 @@ interface S88Model {
   /** the notes that the engine has and the song has not yet, waited for */
   /** S88Ops.follow */
   follow?: S88OpsApi['follow'];
+  /** S88Doc.whos */
+  whos?: S88DocApi['whos'];
   recorded?: () => Promise<unknown>;
   /** may the engine have notes that the song has not yet? */
   unheard?: () => boolean;

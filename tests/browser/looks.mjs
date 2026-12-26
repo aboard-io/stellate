@@ -209,6 +209,34 @@ try {
   await p.evaluate(() => { S88C.exec('edit.redo'); S88C.exec('edit.undo'); S88Doc.clearHistory(); });
   was.undo = 0;
 
+  // ---- a module moved while a stage is held in: only the move is in the song
+  await p.evaluate(() => { location.hash = '#rack:hundred/in'; });
+  const again = await inside(p, 'rack:hundred');
+  // (looked at, it is on the last track)
+  const design = () => p.evaluate(() => { const d = S88Doc.own().micro.at(-1); return JSON.stringify([d.graph, d.wave]); });
+  const shift = () => p.evaluate(() => {
+    const t = S88.song.tracks.length - 1, { mod } = S88.song.micro.at(-1).graph.nodes.find(n => n.mod);
+    return S88C.exec('rack.move', { name: mod, row: 2 }, { at: { track: t } });
+  });
+  assert.notEqual(await shift(), false, 'it moves');
+  const plain = await design();
+  await p.evaluate(() => S88C.exec('edit.undo'));
+  const plunger = again.locator('[data-rk-stage]').nth(2);
+  await plunger.scrollIntoViewIfNeeded();
+  const at = await plunger.boundingBox();
+  await p.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await p.mouse.down();
+  await p.waitForTimeout(200);
+  const heard = () => p.evaluate(() => JSON.stringify(S88.song.micro.at(-1).graph));
+  await shift();
+  assert.equal(await design(), plain, 'moved with a stage held in, the design is as if none were');
+  assert.notEqual(await heard(), JSON.stringify(JSON.parse(plain)[0]), 'and the stage is still held');
+  await p.mouse.up();
+  await p.waitForTimeout(200);
+  assert.equal(await heard(), JSON.stringify(JSON.parse(plain)[0]), 'let go, only the move is there');
+  await close(p);
+  await p.evaluate(() => { S88C.exec('edit.undo'); S88Doc.clearHistory(); });
+
   // ---- and Use, beside the name of the room
   await p.evaluate(id => { location.hash = `#${id}/in`; }, id);
   await inside(p, id);

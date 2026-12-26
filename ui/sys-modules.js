@@ -335,7 +335,7 @@ function buildCatalog(sources) {
       badge: 'RACK',
       sub: 'Modular patchbay rig',
       about: String(rk.about || ''),
-      path: rk.path || '',
+      path: rk.path || '', ...(rk.kit ? { kit: rk.kit } : {}), // (a drum machine: its kit)
       splCat: 'racks',
       tone: 'red',
     });

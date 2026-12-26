@@ -266,6 +266,34 @@ const heard = (t, value) => Doc.dispatch([O.set(['tracks', t, 'pan'], value)], {
   Doc.listeners.splice(Doc.listeners.indexOf(f), 1);
 }
 
+{
+  const was = fresh(), stage = (t, v) => level(t, v, { history: false, trial: true });
+  const other = O.clone(M.song); other.name = 'OTHER'; other.bpm = 99;
+  Doc.dispatch([O.set([], other)], { label: 'OPEN' });
+  stage(1, 0.9); Doc.undo();
+  check(seen() === was.song && !Doc.tried(), 'another song by undo has nothing of what was tried on the last one');
+  Doc.redo(); stage(1, 0.9); Doc.redo(); Doc.load(O.clone(other));
+  check(M.song.tracks[1].level === other.tracks[1].level && !Doc.trying(), 'nor has one that is loaded');
+}
+{
+  // (a command that reads the track, and writes all of it again, as an edit of a rack does its design)
+  const was = fresh(), stage = (t, v) => level(t, v, { history: false, trial: true });
+  const pan = () => Doc.dispatch([O.set(['tracks', 1], { ...O.clone(M.song.tracks[1]), pan: 20 })], { label: 'PAN' });
+  const own = JSON.parse(was.song).tracks[1].level;
+  stage(1, 0.9); Doc.beneath(pan);
+  check(M.song.tracks[1].level === 0.9 && Doc.own().tracks[1].level === own && Doc.own().tracks[1].pan === 20, 'a command is worked out without what is tried, which goes on');
+  Doc.tried(); Doc.undo();
+  check(seen() === was.song, 'and its undo has none of it');
+  stage(1, 0.9);
+  await Doc.beneath(async () => { await null; pan(); });
+  check(M.song.tracks[1].level === 0.9 && Doc.own().tracks[1].level === own, 'also one that has to wait for something');
+  Doc.tried(); Doc.undo(); stage(1, 0.9);
+  const wait = Doc.beneath(async () => { await null; pan(); });
+  check(Doc.tried(), 'let go meanwhile');
+  await wait;
+  check(M.song.tracks[1].level === own && !Doc.trying() && Doc.shadowEquals(), 'it does not come back');
+}
+
 // ---- the same room, however often it takes its look; and a rack that the song has elsewhere
 {
   const was = fresh();

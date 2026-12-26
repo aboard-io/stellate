@@ -12,7 +12,7 @@
 (function () {
 'use strict';
 const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
-const M = () => root.S88, O = () => root.S88Ops, R = () => root.S88Racks, P = () => root.S88RackPasses, N = () => root.S88RackNet, D = () => root.S88DrumMachines;
+const M = () => root.S88, O = () => root.S88Ops, R = () => root.S88Racks, P = () => root.S88RackPasses, N = () => root.S88RackNet, D = () => root.S88DrumMachines, TR = () => root.S88RackTracks;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const clone = (/** @type {any} */ x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const SLOTS = 12, PLAYS = ['glide', 'glideMode', 'keep', 'priority', 'again', 'voices'];
@@ -26,7 +26,7 @@ const get = (/** @type {string} */ id) => defs.get(id) || null;
 const at = (song, t) => {
   const tr = song && song.tracks && song.tracks[t]; if (!tr) return null;
   const h = tr.host; if (h && h.id !== 'rack' && defs.has(h.id)) return { kind: 'studio', id: h.id, def: defs.get(h.id), name: h.name || defs.get(h.id).title, host: h };
-  const dm = D() && D().of(tr); if (dm) return { kind: 'drums', id: 'drums', def: defs.get('drums'), name: dm.name, machine: dm, host: h || null };
+  const dm = D() && D().of(tr); if (dm) return { kind: 'drums', id: 'drums', def: defs.get('drums'), name: dm.name, machine: dm, host: h || null, ...(TR().holder(song, t) ? TR().kept(song, t).at : {}) }; // (DESIGN: the rack round it)
   const k = R() && R().rackAt(song, t); if (!k) return null;
   const e = song.micro[k.design], name = e.name;
   return { kind: 'rack', id: 'rack', def: defs.get('rack'), name, host: h || null, ...k };
@@ -79,7 +79,7 @@ const soundOps = (song, t, w) => {
 const panelParams = (song, t) => {
   const a = at(song, t); if (!a) return [];
   if (a.kind === 'studio') return a.def.params(a.host.state).map((/** @type {any} */ p) => ({ rate: 'control', slot: -1, unit: '', ...p }));
-  if (a.kind === 'drums') return D().params(song.tracks[t]);
+  if (a.kind === 'drums') return D().params(song.tracks[t]).concat(a.design == null ? [] : controls(song.micro[a.design].graph, rackList(song.tracks[t])));
   return controls(song.micro[a.design].graph, rackList(song.tracks[t]));
 };
 /** @param {any} g @param {number[]} [rack] */
@@ -353,7 +353,7 @@ const releaseOps = (song, t, key) => {
 const setOps = (song, t, key, value) => {
   const a = at(song, t); if (!a) return { ops: [], error: 'No instrument' };
   if (a.kind === 'studio') { const s = clone(a.host.state); a.def.set(s, key, value); return { ops: stateOps(song, t, s), error: '' }; }
-  if (a.kind === 'drums') return D().ops(song, t, key, value);
+  if (a.kind === 'drums' && (a.design == null || D().params(song.tracks[t]).some((/** @type {any} */ p) => p.key === key))) return D().ops(song, t, key, value);
   const p = knob(song, t, key); if (!p) return { ops: [], error: 'No knob ' + key };
   if (p.main) {
     const list = rackList(song.tracks[t]);
@@ -444,7 +444,7 @@ const fillOf = (/** @type {any} */ song, /** @type {any} */ op) => {
 };
 /** the effects the instrument a track plays has of its own, put on the engine's track when that has no others: there they are the same as before it stood
  * in a rack, to the sample. Else they are in its patch, before the track's (rack-net.js) @param {any} song @param {any} tr */
-const tailOf = (song, tr) => { if (!tr || !tr.patch || (tr.inserts || []).some((/** @type {any} */ x) => x && x.type !== 'OFF')) return []; const e = ((/** @type {any[]} */ l) => l[0])((tr.patch.ops || []).map((/** @type {any} */ op) => designOf(song, op)).filter(Boolean)); return e && playedOf(e) !== e ? root.S88Wholes.tail(e) : []; };
+const tailOf = (song, tr) => { if (!tr || !tr.patch || tr.shares || tr.joins >= 0 || (tr.inserts || []).some((/** @type {any} */ x) => x && x.type !== 'OFF')) return []; const e = ((/** @type {any[]} */ l) => l[0])((tr.patch.ops || []).map((/** @type {any} */ op) => designOf(song, op)).filter(Boolean)); return e && playedOf(e) !== e ? root.S88Wholes.tail(e) : []; };
 /** @param {any} song @param {any} p a sound @param {boolean} [bare] its instrument's own effects are on the track @returns {any} the same one when the engine can play it as it is */
 const netsOf = (song, p, bare = false) => {
   if (!p || !p.ops) return p; let live = 0, ops = p.ops;
@@ -471,7 +471,7 @@ const asRacks = (/** @type {any} */ got, /** @type {any} */ song) => {
   return { ...got, ...(got.micro ? { micro: song.micro } : {}), tracks: got.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => { const x = dry(sounds(tr, back, song.tracks[t])); return tailOf(song, song.tracks[t]).length ? { ...x, inserts: song.tracks[t].inserts || [] } : x; }), ...(got.groups ? { groups: got.groups.map(dry) } : {}) };
 };
 /** @param {any} song @returns {any} what the engine plays: the same object when it can play the song as it is */
-const expand = (song, current = song === (M() || {}).song) => asNets(studios(song,current));
+const expand = (song, current = song === (M() || {}).song) => asNets(TR().expand(studios(song, current), current, song));
 /** Which stems belong to one studio, including its private bus when there is one.
  * @param {any} song @param {number} t */
 const printOutputs = (song,t) => {
@@ -525,7 +525,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
   return out;
 };
 /** what the engine gives back (notes recorded), as the song keeps it: the parts gone, the first part's notes as they were played @param {any} got @param {any} song */
-const strip = (got, song) => kept(asRacks(unstudio(got, song), song), song);
+const strip = (got, song) => kept(asRacks(unstudio(TR().shrink(got, song), song), song), song);
 /** what the engine is not sent, still there: each track's other kinds (ui/sound-kinds.js) */
 const kept = (/** @type {any} */ got, /** @type {any} */ song) => (got && got.tracks && song && (song.tracks || []).some((/** @type {any} */ t) => t && t.kindWas) ? { ...got, tracks: got.tracks.map((/** @type {any} */ x, /** @type {number} */ t) => (song.tracks[t] && song.tracks[t].kindWas ? { ...x, kindWas: song.tracks[t].kindWas } : x)) } : got);
 const unstudio = (/** @type {any} */ got, /** @type {any} */ song) => {
@@ -543,6 +543,7 @@ const unstudio = (/** @type {any} */ got, /** @type {any} */ song) => {
 };
 /** the engine's tracks and notes for note N played by hand on track T: [[track, note, velocity]] */
 const keysOf = (/** @type {number} */ t, /** @type {number} */ n, vel = 100) => {
+  const to = TR().aimed(); if (to && to.t === t) return to.i < 0 ? [] : [[to.i, n, vel]]; // (one machine of a rack's, or its own modules: rack-tracks.js)
   const m = last.get(t); if (!m) return [[t, n, vel]];
   return m.parts.flatMap((/** @type {any} */ p) => { const y = p.key && p.key(n, { v: vel }); return y == null ? [] : [typeof y === 'object' ? [p.i, y.n ?? n, y.v ?? vel] : [p.i, y, vel]]; });
 };

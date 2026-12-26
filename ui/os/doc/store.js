@@ -28,11 +28,75 @@ Doc.log = null; // set by the tests: every dispatch {label, ops, source}
 // when it is kept.
 /** @param {string} why @param {Op[]} ops @param {Op[]} recorded @param {DocNews} [more] */
 const changed = (why, ops = [], recorded = ops, more = {}) => {
+  called(why, ops);
   // (what is done to a song that is only borrowed is nobody else's)
   if (away) more = { ...more, others: [] };
   if (M.commit) M.commit();
   for (const f of Doc.listeners) f(why, ops, recorded, more);
 };
+
+// ---- who is who. Each track, and each of its patterns, has a number that stays with it when it is moved or renamed, and that
+// comes back with it when it is taken away and put back (an undo). What comes late from the engine is for one of them (bridge.js)
+/** @typedef {{ id: number, patterns: number[] }} Who */
+/** @type {Who[]} */ let whos = [];
+let numbers = 0;
+/** the song they were last told of @type {Song | null} */ let named = null;
+/** what was taken away, as text, and who it was @type {{ text: string, who: any }[]} */ let takenAway = [];
+/** a track or a pattern as text (which pattern plays is no part of it) @param {any} x */
+const textOf = x => JSON.stringify(x, (k, v) => k === 'cur' ? undefined : v);
+/** the numbers of LIST, which was OLD, and had the numbers HAD. SAME: a thing that is another one now, in the place of one
+ * @param {any[]} list @param {any[]} old @param {any[]} had @param {(item: any, was: any, who: any) => any} same @param {(item: any) => any} fresh */
+function rename(list, old, had, same, fresh) {
+  const texts = list.map(textOf), free = old.map((x, i) => ({ text: textOf(x), i })), out = /** @type {any[]} */ ([]);
+  texts.forEach((text, i) => {
+    let k = free.findIndex(f => f.text === text && f.i === i);
+    if (k < 0) k = free.findIndex(f => f.text === text);
+    if (k >= 0) out[i] = had[free.splice(k, 1)[0].i];
+  });
+  for (let i = 0; i < list.length; ++i) {
+    if (out[i] !== undefined) continue;
+    const back = takenAway.findIndex(q => q.text === texts[i]), k = list.length === old.length ? free.findIndex(f => f.i === i) : -1;
+    if (back >= 0) out[i] = takenAway.splice(back, 1)[0].who;
+    else if (k >= 0) out[i] = same(list[i], old[i], had[free.splice(k, 1)[0].i]);
+    else out[i] = fresh(list[i]);
+  }
+  for (const f of free) takenAway.unshift({ text: f.text, who: had[f.i] });
+  takenAway.length = Math.min(takenAway.length, 60);
+  return out;
+}
+const number = () => ++numbers;
+/** @param {any} t @returns {Who} */
+const newcomer = t => ({ id: number(), patterns: (t?.patterns || []).map(number) });
+/** @param {any} t @param {any} was @param {Who} who @returns {Who} */
+const changedTrack = (t, was, who) => ({ id: who.id, patterns: rename(t?.patterns || [], was?.patterns || [], who.patterns, (_, __, n) => n, number) });
+/** OPS have been done to the song @param {string} why @param {Op[]} ops */
+function called(why, ops) {
+  /** @type {any} */ let s = named;
+  named = M.song;
+  if (!s || why === 'load' || ops.some(whole)) { whos = (M.song?.tracks || []).map(newcomer); takenAway = []; return; }
+  /** is it a list of tracks, or of patterns, or a whole track? @param {Path} path */
+  const list = path => path[0] === 'tracks' && (path.length < 3 || path.length === 3 && path[2] === 'patterns');
+  if (!ops.some(op => list(op.path))) return;
+  try { for (const op of ops) {
+    const { path } = op, t = Number(path[1]);
+    /** @type {any} */ const now = O.apply(s, op);
+    if (!list(path)) { s = now; continue; }
+    if (path.length === 2) whos[t] = whos[t] ? changedTrack(now.tracks[t], s.tracks[t], whos[t]) : newcomer(now.tracks[t]);
+    else {
+      const patterns = path.length === 3, was = O.get(s, path) || [], is = O.get(now, path) || [], had = /** @type {any[]} */ (patterns ? whos[t].patterns : whos);
+      const same = patterns ? (/** @type {any} */ _, /** @type {any} */ __, /** @type {any} */ n) => n : changedTrack, fresh = /** @type {(x: any) => any} */ (patterns ? number : newcomer);
+      let next = had.slice();
+      if (op.op === 'move') next.splice(op.to, 0, ...next.splice(op.at, op.n));
+      else if (op.op === 'splice') next.splice(op.at, op.n || 0, ...rename(op.items || [], was.slice(op.at, op.at + (op.n || 0)), had.slice(op.at, op.at + (op.n || 0)), same, fresh));
+      else next = rename(is, was, had, same, fresh);
+      if (patterns) whos[t] = { id: whos[t].id, patterns: next }; else whos = next;
+    }
+    s = now;
+  } } catch (e) { console.error(e); whos = []; }
+  const { tracks } = M.song;
+  if (whos.length !== tracks.length || tracks.some((x, i) => x.patterns.length !== whos[i].patterns.length)) whos = tracks.map(newcomer);
+}
+Doc.whos = () => O.clone(whos);
 
 // A temporary song gets its own undo branches. Detach the entries so even a
 // merge cannot change them, and listeners still recognise the recorded ops.
@@ -119,7 +183,8 @@ Doc.dispatch = (ops, o = {}) => {
   if (o.merge && o.history !== false && !look) { const on = last(false); if (on >= 0 && on < history.length - 1 && history[on].merge === o.merge) apart(on); }
   const tries = !!o.trial && !taking, base = trial?.base;
   // (a copy: code that is not converted yet may write in the song itself)
-  if (tries && !trial) trial = { base: O.clone(M.song) };
+  if (tries && !trial) trial = { base: O.clone(M.song), again: new Map() };
+  if (tries && trial) trial.again.set(o.again ? String(o.label) : '', o.again);
   // (WAS is the song without what is only tried, and so are the ops that undo these)
   const was = tries ? M.song : under(ops), inv = O.invertAll(was, ops);
   if (ops.some(whole)) ++songs;
@@ -165,7 +230,8 @@ function refuse(o, op, errs) {
 // told of it and it is in nothing that is saved. BASE is the song without it. All else that is done meanwhile is done to both.
 // Doc.tried takes it off. Undo, redo, a look that comes or goes and another song take it off first, and it is tried again after
 // them if what it was tried on is still there.
-/** @type {{ base: Song } | null} */ let trial = null;
+// AGAIN: how each is done again, by its label, where it is a command: what it was worked out from may be another thing by then
+/** @type {{ base: Song, again: Map<string, (() => unknown) | undefined> } | null} */ let trial = null;
 /** the song without what is only tried */
 const still = () => trial ? trial.base : M.song;
 /** OPS are written, and what is tried stays on them. The song before them is returned, without what is tried. (Where they
@@ -180,30 +246,54 @@ function under(ops) {
   trial = null;
   return M.song;
 }
-/** it is taken off, and returned @returns {{ ops: Op[], back: Op[], base: Song } | null} */
+/** it is taken off, and returned @returns {{ ops: Op[], back: Op[], base: Song, again: (() => unknown)[] | null, who: Who[] } | null} */
 function lift() {
   if (!trial) return null;
-  const { base } = trial, ops = O.diff(base, M.song), back = O.diff(M.song, base);
+  const { base } = trial, ops = O.diff(base, M.song), back = O.diff(M.song, base), again = trial.again.has('') ? null : /** @type {(() => unknown)[]} */ ([...trial.again.values()]);
   trial = null;
   M.song = base; shadow = O.applyAll(/** @type {Song} */ (shadow), O.clone(back));
-  return { ops, back, base };
+  return { ops, back, base, again, who: O.clone(whos) };
 }
+/** what is off for as long as a command takes that has to wait for something @type {{ back: Op[], dropped?: boolean } | null} */
+let resting = null;
+/** all that stands around a place, by name, and which track it is on @param {Song} song @param {Path} path @param {Who[]} who */
+const around = (song, path, who) => {
+  let x = /** @type {any} */ (song);
+  const names = path.map(k => { x = x?.[k]; return Array.isArray(x) ? 0 : x?.id ?? x?.name ?? 0; });
+  return JSON.stringify([names, typeof x, path[0] === 'tracks' && who[Number(path[1])]?.id]);
+};
 /** WORK, done to the song without what is tried @template T @param {() => T} work @returns {T} */
 function lifted(work) {
-  const l = lift();
+  /** @type {(ReturnType<typeof lift> & { dropped?: boolean }) | null} */ const l = lift();
+  const at = songs;
   if (!l) return work();
-  /** the track, or the design, that a change is made to @param {Song} song @param {Op} op */
-  const thing = (song, op) => { const x = O.get(song, op.path.slice(0, 2)); return x && (x.name ?? typeof x); };
-  try { return work(); }
-  finally {
-    if (!trial && l.ops.every(op => thing(l.base, op) === thing(M.song, op) && !S.checkOp(M.song, op).length)) Doc.dispatch(l.ops, { label: 'TRY', trial: true });
+  const again = () => {
+    if (resting === l) resting = null;
+    // (another song has come: what was tried went with its own)
+    if (at !== songs) return;
+    const same = (/** @type {Path} */ path) => around(l.base, path, l.who) === around(M.song, path, whos);
+    const there = (/** @type {Op} */ op) => l.again ? same(op.path.slice(0, 2)) : same(op.path) && !S.checkOp(M.song, op).length;
+    if (!trial && !l.dropped && l.ops.every(there)) {
+      if (l.again) for (const f of l.again) f(); else Doc.dispatch(l.ops, { label: 'TRY', trial: true });
+    }
     // (it was on the screen until now)
-    else changed('user', l.back, [], { others: [] });
+    if (!trial && !l.dropped) changed('user', l.back, [], { others: [] });
+  };
+  /** @type {any} */ let got;
+  try { got = work(); }
+  finally {
+    if (typeof got?.then === 'function') { resting = l; got.then(again, again); }
+    else again();
   }
+  return got;
 }
+Doc.trying = () => !!trial;
+/** a command that is written while something is tried is worked out, too, on the song without it */
+Doc.beneath = lifted;
 Doc.tried = () => {
   Doc.sync();
-  const l = lift();
+  const l = resting && !resting.dropped ? resting : lift();
+  if (resting) resting.dropped = true;
   if (l) changed('user', l.back, [], { others: [] });
   return !!l;
 };
