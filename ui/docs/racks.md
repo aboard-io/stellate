@@ -172,9 +172,11 @@ To change a voice:
 1. Open **Drone Lab** from the group **Whole instruments** in the Library.
 2. Hold a key, or play the pattern.
 3. Drag the rim of a wheel. A larger wheel is a lower note.
-4. Drag the round number on the rail under the wave to the wheel. The wave at the top is now that voice's.
+4. Drag the round number on the rail under the wave to the wheel.
+   The wave at the top is now that voice's.
 5. Drag the small weights **x**, **y** and **z** to change the wave.
-6. Click a hole in the wheel to put a peg in it. The voice then sounds each time the peg comes round.
+6. Click a hole in the wheel to put a peg in it.
+   The voice then sounds each time the peg comes round.
 
 To put an effect in, click the plus on a tube, and choose one from the list. The four upper tubes have one voice each. The tube at the bottom has all of them.
 

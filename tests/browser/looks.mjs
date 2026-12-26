@@ -44,7 +44,7 @@ const same = (was, now, what) => {
 
 try {
   // ---- one of each kind, by its address, from the map and from the song
-  const KINDS = ['rack:west-208', 'rack:model-d', 'rack:orrery', 'rack:eurorack', 'rack:matrix-cabinet', 'rack:cabinet-15', 'lab:buchla-100', 'lab:aquarium', 'lab:moth', 'lab:weather', 'lab:post-office'];
+  const KINDS = ['rack:west-208', 'rack:model-d', 'rack:orrery', 'rack:eurorack', 'rack:matrix-cabinet', 'rack:cabinet-15', 'rack:boom', 'rack:wave-cube', 'rack:drone-lab', 'lab:buchla-100', 'lab:aquarium', 'lab:moth', 'lab:weather', 'lab:post-office'];
   for (const from of ['#map', '#song']) {
     const p = await open(from);
     for (const id of KINDS) {
@@ -96,6 +96,8 @@ try {
   };
   await turn('rack:cabinet-15', '[data-rk-node][data-rk-param]');
   await turn('rack:west-208', '[data-rk-node][data-rk-param]');
+  await turn('rack:boom', '[data-rk-node="KICK"][data-rk-param="DECAY"] [tabindex="0"], [data-rk-node="KICK"][data-rk-param="DECAY"][tabindex="0"]');
+  await turn('rack:drone-lab', '.dm-key[data-part="The room"]');
   await turn('lab:aquarium', '.aq [data-k=sink]');
 
   // ---- undo with a rack open is done to the song without it, and the rack is still there
