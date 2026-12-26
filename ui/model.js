@@ -1241,10 +1241,12 @@ M.singerOn = tr => { const o = M.singerOf(tr?.patch) || (tr?.sounds || []).map((
 /** is a part his, by its voice type and its notes? A tenor's or a bass's is, unless most of it lies outside G2 to E4, where
  * his tunes lie: then it is hers @param {number | undefined} voiceType @param {number[]} notes */
 M.isHis = (voiceType, notes) => M.singsLow({ voiceType }) && notes.filter(n => n >= 43 && n <= 64).length * 2 >= notes.length;
-// WHO SUNG IS: 5 the old voice, 6 THE SINGER. This line is the switch (docs/SINGER.md, "The switch"): with 6 the genres that
-// one person sings, the songs whose scripts ask for `voice.sung`, and a new VOICE are hers and his. After it: node tools/make_songs.js
-M.SUNG = 5;
-M.sungIsHer = () => M.SUNG === M.SINGER_DEFAULTS.engine;
+// WHO SUNG IS, for a woman's part and for a man's: 5 the old voice, 6 THE SINGER. This line is the switch (docs/SINGER.md, "The
+// switch"): with 6 the genres that one person sings, the songs whose scripts ask for `voice.sung`, and a new VOICE (a woman) are
+// hers and his. After it: node tools/make_songs.js
+M.SUNG = { woman: 6, man: 5 };
+/** is a woman's part THE SINGER's, or, with his, a man's? */
+M.sungIsNew = (his = false) => M.SUNG[his ? 'man' : 'woman'] === M.SINGER_DEFAULTS.engine;
 /** a sound's VOICE operators sung by her, or by him, as they are at rest. as: whose way of phrasing (M.band.PHRASINGS) */
 M.giveHer = (patch, as = 1, his = false) => {
   for (const o of patch.ops || []) if (o && o.type === 'VOICE') {

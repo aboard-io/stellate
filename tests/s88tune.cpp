@@ -285,7 +285,7 @@ int main(int argc, char** argv) {
         // The singer's pitch by its own periods (ENGINE-REVIEW 5, step 1): the ground truth, read through the period tap,
         // with CHOIR 1's filter, its sweep and its vibrato on. Nothing folded: an octave anywhere fails.
         Json base;
-        for (const auto& item : list.items()) if (presetIs(item, "Alto, sung")) base = item["patch"];
+        for (const auto& item : list.items()) if (presetIs(item, "Cantor, sung")) base = item["patch"];
         double sum[5] = {}, cnt[5] = {};
         int wild = 0, trackerOff = 0, trackerFrames = 0, seedN = 0;
         std::string wildAt;

@@ -37,7 +37,8 @@ async function hear() {
     if (i % jobs !== +part || had.has(genre + seed)) continue;
     try {
       if (n++ % 6 === 5) e = await start({ cards }); // (the engine keeps what every song brought)
-      w.S88.SUNG = args.includes('--sung') || (i + seed) % 3 ? 6 : 5; // (whoever sings, their loudness is their own)
+      const sung = args.includes('--sung') || (i + seed) % 3 ? 6 : 5;
+      w.S88.SUNG = { woman: sung, man: sung }; // (whoever sings, their loudness is their own)
       await w.S88C.exec('song.init', {}, { confirmed: true });
       const made = await w.S88Spl.run(`band.seed value=${seed}\nband.newSong genre="${genre}"\n`, w.S88App.splHost);
       if (!made.ok) throw new Error(made.error);
@@ -49,7 +50,7 @@ async function hear() {
         moves: +P.moves(t), strips: t.mode === 3 && t.kit ? r1(P.strips(t, p => p?.strip?.level ?? 100)) : 0, inserts: (t.inserts || []).filter(q => q && q.type !== 'OFF' && q.on).map(q => [q.type, q.mix]) }));
       // (and how far over the band her words are followed: SMART MIX's ears again, as they hear the song behind the music)
       const at = await w.S88App.consoleAim(s), words = parts.some(p => p.sound.endsWith(', singer')) ? e.call('smartMixHeard', { song, ...at, first: 12, most: 40, enough: 12 }).report.words : null;
-      appendFileSync(files[0], JSON.stringify({ genre, seed, sung: w.S88.SUNG, console: s.console?.name || '', aim: at?.target, gain: s.mix.gain, out: heard.master, ...(words ? { over: P.OVER + words.up } : {}), parts }) + '\n');
+      appendFileSync(files[0], JSON.stringify({ genre, seed, sung, console: s.console?.name || '', aim: at?.target, gain: s.mix.gain, out: heard.master, ...(words ? { over: P.OVER + words.up } : {}), parts }) + '\n');
     } catch (x) { console.error(genre + ': ' + String(x.message || x).slice(0, 160)); e = await start({ cards }); }
   }
   process.exit(0);
