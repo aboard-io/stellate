@@ -454,9 +454,14 @@ public:
     // carried on; -2 the pattern's next, a live note); lead: its consonants' ms before the beat (spec 21.x)
     // Whose a note is. The sequencer (and a live echo or arpeggio) gives each note a number as its key down and its key up are
     // queued, the voice it starts carries it, and a key up lets go only the voice with its own number. A hand on a key (the
-    // screen's, MIDI's, an MPE channel's, a posted letter's) has no number: it is HAND, which no numbered end can let go
-    static constexpr uint32_t HAND = 0, ANYONE = 0xFFFFFFFFu;
-    struct Stroke { uint32_t own = 0; double from = 0; uint8_t upVel = 64; bool written = false; }; // (from: where it was written, if it was; upVel: how its key comes up)
+    // screen's, MIDI's, an MPE channel's) has one made of its channel and its note, so two channels on one key are two notes;
+    // what is struck directly, a posted letter's among them, has none: HAND. A free clip's are its engine's own (FreeForm.h)
+    static constexpr uint32_t HAND = 0, ANYONE = 0xFFFFFFFFu, KEY = 0x80000000u;
+    static constexpr uint32_t keyStroke(int src, int note) { return KEY | uint32_t(src & 31) << 7 | uint32_t(note & 127); }
+    static constexpr bool byHand(uint32_t own) { return own == HAND || (own >= KEY && own < FreeFormEngine::STROKE); }
+    static constexpr int channelOf(uint32_t own) { return own >= KEY && byHand(own) ? int(own >> 7) & 31 : 0; }
+    // from: where it was written, if it was; upVel: how its key comes up; src: the channel whose expression it follows
+    struct Stroke { uint32_t own = 0; double from = 0; uint8_t upVel = 64; bool written = false; uint8_t src = 0; };
     int noteOn(int t, int note, int vel, int flags = 0, int snd = -1, int u = -2, int ut = -1, int lead = -1);
     void noteOff(int t, int note, int rvel = 64, uint32_t own = HAND); // rvel: the release velocity (section 57.3)
     float laneOut(int t, int dst) const; // tests: a lane's value on track t now (LaneDst; < 0 none), its shape applied
@@ -466,9 +471,9 @@ public:
     int noteOnLayer(int t, int j, int note, int vel, int flags = 0, int snd = -1, int u = -2, int ut = -1, int lead = -1);
     void noteOffLayer(int t, int j, int note, int rvel = 64, uint32_t own = HAND);
     int handFlags(int t, int vel) const; // NOTE_ACCENT when a drum is struck as hard as hardAccent
-    int liveNoteOn(int t, int note, int vel);
-    void liveNoteOff(int t, int note, int rvel = 64);
-    void recordOff(int t, int note, int rvel = 64);
+    int liveNoteOn(int t, int note, int vel, int src = 0); // (src: the keyboard, 0 the screen's, 1 to 16 a MIDI channel)
+    void liveNoteOff(int t, int note, int rvel = 64, int src = 0);
+    void recordOff(int t, int note, int rvel = 64, int src = 0);
     uint32_t glides(int t) const; // notes on track t that have started (or moved) with a glide since the engine started
     void play();
     void stop();
@@ -528,19 +533,21 @@ private:
     void handOff(int s, int lay, int note, int rvel, uint32_t own = ANYONE);
     Stroke striking;                // the stroke that is starting now (a hand's, but while a numbered one starts)
     uint32_t strokes = 0;           // (the last number given)
-    uint32_t nextStroke() { if (++strokes >= ANYONE) strokes = 1; return strokes; }
+    uint32_t nextStroke() { if (++strokes >= KEY) strokes = 1; return strokes; }
     static void owned(Voice& v, const Stroke& s); // the voice is that stroke's now
     void ownPedals(int t);
     void sharePedals(int t);
     int press(int t, int note, int vel, int flags, int snd, int u, int ut, int lead);
     struct Due;
     // (own: only that stroke's voice, or any on the key; left: and those whose own key is up already; posted: only a key pressed by post)
-    void lift(int t, int note, int rvel, uint32_t own = ANYONE, bool left = false, bool posted = false);
+    // by: only what that track put there, on an instrument several play
+    void lift(int t, int note, int rvel, uint32_t own = ANYONE, bool left = false, bool posted = false, int by = -1);
     bool struckOver(const Due& off) const; // an end whose stroke is over already
     void retire(int t, int lay, int note); // a key struck again by the sequence: the stroke before it is let go
     void postOn(int t, int note, int vel);   // a key pressed by another track's POST OFFICE (PostOffice.h), and let go
     void postOff(int t, int note);
-    bool heldByHand(int t, int note) const; // (by a hand or a pattern: anything but the post)
+    const Voice* heldByHand(int t, int note) const; // (the voice a hand holds there, the post's aside)
+    bool othersKey(int s, int lay, int note, uint32_t own) const; // (another hand of this track has the same key down)
     int pressLayer(int t, int j, int note, int vel, int flags, int snd, int u, int ut, int lead);
     void liftLayer(int t, int j, int note, int rvel, uint32_t own = ANYONE, bool left = false);
     // Engine.cpp (the voices)
@@ -595,14 +602,14 @@ private:
     void applyLaneDecay(int t);
     // Live.cpp
     // (lay: a MANGLE operator's layer, -1 the track's own: its chain is the track's live mangles, then the layer's)
-    void liveIn(int t, int note, int vel, uint64_t at);
-    void liveUp(int t, int note, uint64_t at, int rvel = 64);
-    void liveInTo(int t, int lay, int note, int vel, uint64_t at);
-    void liveUpTo(int t, int lay, int note, uint64_t at, int rvel = 64);
-    void emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at, int key);
+    void liveIn(int t, int note, int vel, uint64_t at, int src = 0);
+    void liveUp(int t, int note, uint64_t at, int rvel = 64, int src = 0);
+    void liveInTo(int t, int lay, int note, int vel, uint64_t at, int src);
+    void liveUpTo(int t, int lay, int note, uint64_t at, int rvel, int src);
+    void emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at, int key, int src);
     void arpTicks(int n);
     void arpTicksOf(int t, int lay, double c0, double c1);
-    void pushLive(uint64_t at, uint8_t type, int t, int note, int vel, int flags, int lay = -1, uint32_t own = HAND);
+    void pushLive(uint64_t at, uint8_t type, int t, int note, int vel, int flags, int lay = -1, uint32_t own = HAND, int src = 0);
     void liveCtx(int t, MangleCtx& c) const;
     const std::vector<MangleDef>& liveMangles(int t) const;
     const OpLayer* liveLayer(int t, int lay) const; // the layer live notes play (the track's current sound's)
@@ -635,8 +642,8 @@ private:
     bool mpeMessage(int ch, int type, int d1, int d2);
     void mpeSetup(int lower, int upper, float bend, float masterBend);
     void mpeSay();
-    void keyExpr(int t, int note, int dim, float v);
-    void recordExpr(int t, int note, int dim, float v, bool first);
+    void keyExpr(int src, int t, int note, int dim, float v);
+    void recordExpr(int src, int t, int note, int dim, float v, bool first);
     void exprStart(Voice& v, bool legato);
     void exprStep(Voice& v, int n);
     void exprSources(const Voice& v, float* src) const;
@@ -647,7 +654,8 @@ private:
     int nMout = 0, outBase = 0, procDepth = 0, outLate = 0;  // (outBase: where a piece of a long block starts in the whole; outLate: the PDC's delay, the events out that much later, section 69)
     uint8_t outHeld[numTracks][128] = {};        // a note sent and not let go: its port (0: none), and its channel
     uint8_t outHeldCh[numTracks][128] = {};
-    bool outHand[numTracks][128] = {};           // (held by a hand, by the last numbered stroke on it, or by both: it is let go when neither has it)
+    // whose it is: the hands on it (a bit each, by channel), the last numbered stroke, or both. It is let go when nobody has it
+    uint32_t outHand[numTracks][128] = {};
     uint32_t outStroke[numTracks][128] = {};
     int16_t outCcSent[numTracks][11] = {};       // each control's value sent + 1 (0: none yet): the lanes, [8] the mod wheel, [9] the bend >> 1, [10] the pressure
     // a zone's THRU (section 59/60.5): each key as played, out on the zone's port and its track's channel; what each key
@@ -667,6 +675,8 @@ private:
     void outEmit(int port, int off, uint8_t a, uint8_t b, uint8_t c, int n);
     bool outNoteOn(int t, int note, int vel);    // false: LOCAL OFF, the track's own voice stays silent
     void outNoteOff(int t, int note, int rvel, uint32_t own = ANYONE);
+    void outLetGo(int t); // every key a track has down on other gear, where it went down
+    uint32_t outOther(int t, int note, uint32_t own) const; // another numbered stroke that has the key down still
     void outNotesOff();                          // every note sent, let go
     void outControls(int t);                     // the bend, the mod wheel and the lanes, where they moved
     void outClock(double p0, double p1, double sps, int n);
@@ -971,7 +981,7 @@ private:
     bool hostStutter = false; // the STUTTER parameter's last state (its edges trigger and release the REMIX)
 
     // live notes: delayed and generated events, in samples
-    struct LiveEv { uint64_t at; uint8_t type; int8_t t; uint8_t note, vel, flags; int8_t layer = -1; uint32_t own = HAND; };
+    struct LiveEv { uint64_t at; uint8_t type; int8_t t; uint8_t note, vel, flags; int8_t layer = -1; uint32_t own = HAND; uint8_t src = 0; };
     static constexpr int maxLive = 2048;
     LiveEv liveQ[maxLive];
     int numLive = 0;

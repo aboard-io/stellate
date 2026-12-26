@@ -338,7 +338,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     for (int k = 0; k < 4; ++k) v.lfoAmt[k] = P0.lfo[size_t(k)].depth / 100; // (its depth: 1 unless set, section 31)
     const Patch& P = v.gen ? primeVoice(v, P0, t) : P0;
     v.nstack = 1;
-    v.stack[0] = note; v.stackOwn[0] = v.own;
+    v.stack[0] = note; v.stackOwn[0] = v.own; v.stackBy[0] = int8_t(v.by);
     // (the key's pitch, as a fractional note: the track's tuning, the song's, or the DAW's, 2b.4)
     v.pitchTarget = keyPitch(t, note);
     v.glideMs = glideTime(P, flags); // a slide without a glide time slides as an acid line does
@@ -662,8 +662,8 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     // the note let go would be "still held" under this one, its note-off already past: this note's off would fall
     // back to it and the voice would sound on through rests and into the next section (a MONO slide over a bar line)
     if (!v.held) v.nstack = 0;
-    if (v.nstack >= 16) { std::memmove(v.stack, v.stack + 1, sizeof(int) * 15); std::memmove(v.stackOwn, v.stackOwn + 1, sizeof(uint32_t) * 15); v.nstack = 15; }
-    v.stackOwn[v.nstack] = v.own; v.stack[v.nstack++] = note;
+    if (v.nstack >= 16) { std::memmove(v.stack, v.stack + 1, sizeof(int) * 15); std::memmove(v.stackOwn, v.stackOwn + 1, sizeof(uint32_t) * 15); std::memmove(v.stackBy, v.stackBy + 1, 15); v.nstack = 15; }
+    v.stackOwn[v.nstack] = v.own; v.stackBy[v.nstack] = int8_t(v.by); v.stack[v.nstack++] = note;
     v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glide; v.struck = false; ++v.played;
     rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
     v.accAmt = v.accent ? P.accent / 100 * (1 + 0.3f * (rt.accRun - 1)) : 0.f;

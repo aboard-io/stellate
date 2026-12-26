@@ -305,12 +305,17 @@ void Engine::relocate(double pos) {
         rt.origin = mode == 1 ? std::floor(pos / loopLen + 1e-9) * loopLen : 0;
         rt.k = long(std::ceil((pos - rt.origin) / D - 1e-6));
         if (rt.k < 0) rt.k = 0;
+        const long here = rt.k;
         const int len = tr.patterns[size_t(std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1))].len;
         rt.pass = mode == 1 ? 0 : int(rt.k / len);
         if (rt.queued >= 0) rt.queuedAt = nextBar;
         if (rt.muteHold >= 0) schedule(nextBar, ev::MUTE, t, 0, 0); // a scene still waiting: at the new bar
         rt.barK0 = -1;
         rt.carry.clear(); for (auto& R : rt.lay) { R.carry.clear(); R.barK0 = -1; }
+        // a swung step, or a late note, may be written before here and still have to sound: from the bar's start at most
+        const long bar = long(std::floor((pos - rt.origin) / 16 + 1e-9)) * barSteps(D), swayedTo = long(std::ceil(writtenAt(t, pos) / D - 1e-6));
+        rt.lookTo = here; rt.lookFrom = pos;
+        rt.k = std::clamp(std::min(here, swayedTo) - 1, std::min(bar, here), here);
         if (mode == 1 && !tr.sounds.empty()) { // (the sound the section there plays: live notes play it too)
             long into = 0;
             const int sec = S.sectionAt(long(std::floor(pos / 16 + 1e-9)), into);
@@ -332,17 +337,17 @@ double Engine::swung(double at) const {
     return pair + (u < half ? u * lng / half : lng + (u - half) * (2 * half - lng) / half);
 }
 
-// on a third of a beat of four, or of one sixteenth: a triplet, which has its long and short already
-static bool onThird(double at) { const double f = at - std::floor(at); return std::fabs(f - 1 / 3.0) < 0.006 || std::fabs(f - 2 / 3.0) < 0.006; }
 static bool triplet(double D) { return std::fabs(D * 4 - std::round(D * 4)) > 1e-6; }
 
 // Where a written place falls, in sixteenths from its track's start: the song's swing, and the track's own shuffle, which holds
-// back every second sixteenth. One rule for a note's start, its end and the lanes, and no place overtakes another. A triplet
-// is played as it is written
+// back every second sixteenth. One rule for a note's start, its end and the lanes, and no place overtakes another: with both the
+// second sixteenth is held back no further than half way to the next. A triplet is played as it is written
 bool Engine::even(const Track& tr) const { return (cur->song.swing == 50 && tr.shuffle == 0) || triplet(DIV_STEPS[tr.div]); }
 double Engine::swayed(const Track& tr, double at) const {
-    const double u = at - std::floor(at / 2 + 1e-9) * 2;
-    return swung(at) + tr.shuffle / 100 * 0.5 * (u < 1 ? u : 2 - u);
+    if (tr.shuffle == 0) return swung(at);
+    const double pair = std::floor(at / 2 + 1e-9) * 2, u = at - pair;
+    const double late = std::min(tr.shuffle / 100 * 0.5, (swung(pair + 2) - swung(pair + 1)) / 2);
+    return swung(at) + late * (u < 1 ? u : 2 - u);
 }
 double Engine::place(const Track& tr, double at) const { return even(tr) || onThird(at) ? at : swayed(tr, at); }
 
@@ -458,8 +463,9 @@ void Engine::scheduleStep(int t, long k) {
     int pat = 0, local = 0, pass = 0;
     const bool plays = stepSource(S, t, mode, rt.cur, rt.silent, k, pat, local, pass);
     if (plays && mode == 1) rt.cur = pat;
-    if (numPending < maxPending) {
-        const double at = stepPos(t, k);
+    if (k >= rt.lookTo) rt.lookTo = 0;
+    rt.looking = k < rt.lookTo;
+    if (const double at = stepPos(t, k); numPending < maxPending && !(rt.looking && at < rt.lookFrom - 1e-9)) {
         schedule(at, ev::STEP, t, local & 127, 0);
         Pending& e = pend[numPending - 1];
         e.pat = int16_t(plays ? pat : -1); e.local = int16_t(local); e.pass = int32_t(std::min(pass, 1 << 30)); e.before = int32_t(plays ? playsBefore(S, t, mode, k) : 0);
@@ -546,15 +552,17 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
     {
         const long ks = k0 + std::clamp(long(std::lround(x.t)), 0L, long(K)) ;
         const double off = double(x.t) - double(ks - k0), written = double(k0) * D + double(x.t) * D;
-        const bool level = even(tr);
-        double at = level ? stepPos(t, ks) + off * D : rt.origin + place(tr, written) + tr.groove / 100 * 0.5;
+        const bool level = even(tr), sways = (x.flags & MNote::SWAY) != 0;
+        double at = level ? stepPos(t, ks) + off * D : rt.origin + (sways ? swayed(tr, written) : place(tr, written)) + tr.groove / 100 * 0.5;
         // its end falls where a note written there would, so what was written to last until the next does. (An end on a third is
         // a triplet's only when its start stayed where it was written: a swung note's end sways with it)
         double lasts = double(x.len) * D;
         if (!level) {
-            const double from = place(tr, written), end = written + lasts;
-            lasts = std::max(0.0, (std::fabs(from - written) < 1e-6 ? place(tr, end) : swayed(tr, end)) - from);
+            const double from = sways ? swayed(tr, written) : place(tr, written), end = written + lasts;
+            lasts = std::max(0.0, (!sways && std::fabs(from - written) < 1e-6 ? place(tr, end) : swayed(tr, end)) - from);
         }
+        if (rt.looking && at < rt.lookFrom - 1e-9) return; // (it had sounded before the jump)
+        if (numPending + 3 > maxPending) return; // (its key down and its key up, or neither)
         const double start = at;
         int vel = x.v;
         humanizeNote(S, t, k0, lay < 0 ? i : i + 4096 * (lay + 1), D, tr.human, at, vel); // (a layer's own dice)
@@ -613,7 +621,8 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         schedule(at - early, ev::ON, t, x.n, vel, fl); // (a render shows the note on its step)
         if (numPending > before) { Pending& e = pend[numPending - 1]; e.from = start; e.own = own; e.upVel = uint8_t(std::clamp(int(x.rv), 0, 127)); e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = singing ? float(lasts) : 0.f; }
         if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
-        if (!drum && x.len > 0) { const int b2 = numPending; // (never before its key is down, however short: on a curve the block sees to that)
+        // (a pad has no key up of its own, but the gear it plays has)
+        if (!drum || ins.midiPort > 0) { const int b2 = numPending; // (never before its key is down, however short: on a curve the block sees to that)
             schedule(warpOn ? at + lasts : std::max(at + lasts - 2 / s16(), at - early + 1.5 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) { pend[numPending - 1].layer = int8_t(lay); pend[numPending - 1].from = at - early; pend[numPending - 1].own = own; } }
     }
 }

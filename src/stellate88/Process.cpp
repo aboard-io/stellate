@@ -2018,8 +2018,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             if (fe.track >= 0 && fe.track < numTracks) {
                 TrackRt& frt = trk[size_t(fe.track)];
                 switch (fe.kind) {
-                case FreeMidiEvent::NoteOn: noteOn(fe.track, fe.note, fe.value, 0, -1, -2, -1, -1); break;
-                case FreeMidiEvent::NoteOff: noteOff(fe.track, fe.note, fe.value); break;
+                case FreeMidiEvent::NoteOn: striking.own = fe.own; noteOn(fe.track, fe.note, fe.value, 0, -1, -2, -1, -1); striking = {}; break;
+                case FreeMidiEvent::NoteOff: noteOff(fe.track, fe.note, fe.value, fe.own); break;
                 case FreeMidiEvent::Bend: frt.bend = fe.bend; break;
                 case FreeMidiEvent::Cc:
                     if (fe.note == 1) frt.modWheel = float(fe.value) / 127.0f;
@@ -2036,7 +2036,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             liveQ[li] = liveQ[--numLive];
             if (e.flags & NOTE_POSTED) { if (e.type == ev::ON) postOn(e.t, e.note, e.vel); else postOff(e.t, e.note); }
             else if (e.type == ev::ON) {
-                striking.own = e.own;
+                striking = { .own = e.own, .src = e.src };
                 if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags); else noteOn(e.t, e.note, e.vel, e.flags);
                 striking = {};
             } else if (e.layer >= 0) noteOffLayer(e.t, e.layer, e.note, e.vel, e.own);
