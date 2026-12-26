@@ -23,7 +23,7 @@ const sign = d => { const e = document.createElementNS('http://www.w3.org/2000/s
 root.S88HousePage = function (el, g, { draft, keep, leave }) {
   const lib = root.S88L, player = root.S88Audition.player(), off = {}, history = [];
   const make = { blank: () => g.blankSong(), patch: n => lib.patchFrom(lib.presetNamed('patches', n)), kit: n => lib.presetNamed('kits', n).kit };
-  let d = draft && draft.v === 2 ? draft : H.blank(), on = '', half = 0, turn = 0, closed = false, trouble = '', clock = 0, lit = -1;
+  let d = draft && draft.v === 2 ? draft : H.blank(), on = '', half = 0, turn = 0, closed = false, trouble = '', clock = 0, lit = -1, lent = null;
   const step = () => STEPS[d.at], whole = () => d.at >= 8, names = () => H.LAYERS.map(l => msg('house-layer-' + l));
   const build = () => H.song(d, make, { step: whole() ? undefined : d.at, names: names(), off });
 
@@ -37,6 +37,7 @@ root.S88HousePage = function (el, g, { draft, keep, leave }) {
   /** what is playing goes on with the draft as it is now */
   const refresh = () => { if (on) { if ((on === 'song') !== whole()) play(); else player.change(build()); } };
   const set = (next, start = true) => { history.push(copy(d)); if (history.length > 60) history.shift(); d = next; keep(d); draw(); if (on) refresh(); else if (start) play(); };
+  const takeBack = () => { d = history.pop(); keep(d); draw(); refresh(); };
   const go = n => { d = { ...d, at: n }; history.length = 0; half = 0; keep(d); draw(); el.scrollTop = 0; page.scrollTop = 0; refresh(); };
 
   // ------------------------------------------------------------------- the boards
@@ -95,8 +96,8 @@ root.S88HousePage = function (el, g, { draft, keep, leave }) {
     const ideas = IDEAS[id] && h('div', { class: 'hs-ideas' }, h('b', null, msg('house-ideas')), IDEAS[id].map((x, n) => B([h('strong', null, msg('house-idea-' + id + '-' + n)), h('span', null, msg('house-idea-' + id + '-' + n + '-why'))], 'idea-' + n, () => set({ ...d, ...copy(x) }), { cls: 'hs-card' })));
     const next = B(msg(last ? 'first-open-in-notes' : 'first-next'), 'next', () => { if (!last) return go(i + 1); const s = H.song(d, make, { names: names() }); s.name = d.name.trim() || msg('first-my-song-in', { style: msg('first-house').toLocaleLowerCase(root.S88L10n.lang()) }); close(); g.leave(); if (g.openSong(s, s.name)) { Object.assign(g.U, { t: 3, tab: 'notes', shut: false }); g.paint(); } }, { dead: !ready(), cls: 'go' });
     const work = h('section', { class: 'rcard first-work' }, h('div', { class: 'hs-board' }, BOARD[id]()), h('ul', { class: 'hs-says', role: 'status' }, trouble ? h('li', { class: 'try' }, h('p', null, trouble)) : says), ideas,
-      h('div', { class: 'first-controls' }, B(msg('first-back'), 'back', () => go(i - 1), { dead: !i }), B(msg('first-take-back'), 'undo', () => { d = history.pop(); keep(d); draw(); refresh(); }, { dead: !history.length }), next));
-    page.replaceChildren(top, bar, h('div', { class: 'first-layout' }, why, work)); lit = -1;
+      h('div', { class: 'first-controls' }, B(msg('first-back'), 'back', () => go(i - 1), { dead: !i }), B(msg('first-take-back'), 'undo', takeBack, { dead: !history.length }), next));
+    page.replaceChildren(top, bar, h('div', { class: 'first-layout' }, why, work)); lit = -1; lent?.changed();
     if (kept) page.querySelector('[data-k="' + kept + '"]')?.focus({ preventScroll: true });
   }
   /** the column that sounds, and in the whole song the eight bars that do */
@@ -108,8 +109,14 @@ root.S88HousePage = function (el, g, { draft, keep, leave }) {
     if (step() === 'plan') page.querySelectorAll('[data-k^="plan-"][data-k$="-' + now + '"],[data-k="from-' + now + '"]').forEach(x => x.classList.add('sounding'));
     else page.querySelectorAll('[data-s="' + now + '"],.hs-cell[data-k$="-' + now + '"]').forEach(x => x.classList.add('sounding'));
   }
-  function close() { if (closed) return; closed = true; cancelAnimationFrame(clock); wide.removeEventListener('change', draw); player.stop(); player.end(); page.remove(); }
+  function close() { if (closed) return; closed = true; cancelAnimationFrame(clock); lent?.end(); wide.removeEventListener('change', draw); player.stop(); player.end(); page.remove(); }
   const wide = matchMedia('(max-width: 820px)'); wide.addEventListener('change', draw);
+  lent = g.lendBar?.({
+    bpm: 124, metre: { num: 4, den: 4 },
+    playing: () => !!on, play: () => (on ? stop() : play()),
+    steps: () => (on && player.on && player.status?.transport?.playing ? player.status.transport.posSteps : 0),
+    canUndo: () => history.length > 0, undo: takeBack
+  });
   draw(); follow();
   return { paint() {}, close, go: n => { if (n >= 0 && n < d.at) go(n); } };
 };
