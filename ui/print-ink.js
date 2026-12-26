@@ -1,18 +1,14 @@
-// The print of A very long goodnight (docs/GOODNIGHT.md): flat colour a little off its line, as cheap printing left it in
+// The print of the drawn labs (Weather and the Post Office): flat colour a little off its line, as cheap printing left it in
 // 1960, and a brush line that swells and thins. Everything is made of points and drawn on a 2D canvas, so it is sharp at any
 // size and the same each time. The line's wobble goes with the shape and not with the clock: a limb that moves does not boil.
-//   const pen = S88GoodnightInk.pen(g)     g: a 2D context, or anything that takes its calls
+//   const pen = S88PrintInk.pen(g)     g: a 2D context, or anything that takes its calls
 //   pen.unit(u)                            how many pixels a unit is now: lines never get thinner than a pen's
 //   pen.shape(points, fill, { line, seed, raw }), .line(points, w), .limb(points, w0, w1, fill), .oval(x, y, rx, ry, fill)
-// Defines window.S88GoodnightInk.
+// Defines window.S88PrintInk.
 (function (root) {
 'use strict';
 const INK = '#2a201b', PAPER = '#f5ecd6';
-const C = {
-  red: '#d8492c', gold: '#e9ab2e', brass: '#e2a63a', leaf: '#93a552', moss: '#5c7a43', teal: '#3d8a88', pink: '#eca596',
-  rust: '#a8502b', bark: '#8a5a38', wood: '#dcae70', cream: '#fff8e8', fawn: '#c08a58', brown: '#a56f45', grey: '#a7a199',
-  tape: '#6e3a1e', worn: '#c9a27c', plum: '#7d5570', blue: '#5f86a3', slate: '#5a5d6b', white: '#fffdf6', shade: '#e6d6b8',
-};
+const C = { bark: '#8a5a38', cream: '#fff8e8', white: '#fffdf6' };
 const TAU = Math.PI * 2, LINE = 0.82; // how heavy the whole drawing's line is
 const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -133,5 +129,5 @@ function pen(g) {
   return me;
 }
 
-root.S88GoodnightInk = { INK, PAPER, C, TAU, clamp, mix, fract, hash, wob, smooth, blend, spline, oval, tube, pen };
+root.S88PrintInk = { INK, PAPER, C, TAU, clamp, mix, fract, hash, wob, smooth, blend, spline, oval, tube, pen };
 })(window);
