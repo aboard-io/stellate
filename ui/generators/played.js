@@ -304,7 +304,7 @@ function shaped(bars, c, how, where) {
     }
     if (c.line && !s.inner) spoken(bars, c, s, by);
     // (the player is as loud as he was: what has changed is which notes)
-    const l = bars.slice(s.start, s.start + s.bars).flatMap(q => q || []), off = was - mean(l.map(x => x.v)); l.forEach(x => { const w = wrote.get(x); x.v += off; if (w < 64 && x.v < w) x.v = w - (w - x.v) * 0.35;   // (what is written soft is soft enough)
+    const l = bars.slice(s.start, s.start + s.bars).flatMap(q => q || []), off = was - mean(l.map(x => x.v)); l.forEach(x => { const w = wrote.get(x); x.v += off; if (w < 64 && x.v < w) x.v = w - (w - x.v) * 0.35; if (!c.drums) x.v = Math.min(x.v, w + (w < 70 ? 8 : 12));   // (what is written soft is soft enough, and stays soft: a phrase grows out of what is under it, not over the top)
       x.v = clamp(Math.round(low(x.v)), 20, 126); });
   }
   return bars;
@@ -367,6 +367,10 @@ function voiced(bars, c) {
  * c.dial: the genre's strum dial, 0 to 100 */
 function strummedBars(bars, c, how) {
   if (how === 'block') return bars; const level = levelOf(bars);
+  if (how === 'strummed') {   // (a hand that crosses all the strings lets a chord ring as one, until it crosses them again)
+    const all = bars.flatMap((row, b) => strokes(row || []).map(h => ({ t: b * c.N + h.s, notes: h.notes })));
+    all.forEach((h, i) => { if (h.notes.length < 3) return; const next = all[i + 1], most = next && next.notes.length > 2 ? next.t - h.t : Infinity, l = Math.min(most, Math.max(...h.notes.map(x => x.l))); h.notes.forEach(x => { x.l = l; }); });
+  }
   const late = (x, ms, base) => { let o = Math.round(base + ms / c.ms * 100); if (o > 48) { const on = Math.round(o / 100) || 1; if (x.s + on < c.N && x.l > on) { x.s += on; x.l -= on; o -= 100 * on; } } x.o = clamp(o, -48, 48); };
   bars.forEach((row, b) => {
     if (!row?.length) return; const H = strokes(row), quick = c.BT === 4 && H.some(h => h.s % 2), gone = new Set();
@@ -396,7 +400,7 @@ function play(bars, c, H) {
   Object.assign(c, { blown, slurs: !c.line || c.poly || /sung$|spoken/.test(tone) ? '' : TIES.test(tone) ? 'pairs' : FRETTED.test(tone) && !/mandolin/i.test(tone) || /\b(oud|sitar)\b/i.test(tone) ? 'pairs' : '' });
   // (a section reads its part: no player of it adds a stroke or an answer of his own)
   const desk = H.strums === 'section', how = c.fixed ? 0 : desk && !c.line ? Math.min(1, HOW[H.repeats] || 0) : HOW[H.repeats] || 0; c.how = H.strums; if (desk || H.strums === 'strummed') c.reply = false;   // (nor does a strumming hand stop to pick a reply)
-  if (c.line && how) retold(bars, c, how);
+  if (c.line && how && !/sung$|spoken/.test(tone)) retold(bars, c, how);   // (a verse is the same tune with other words, and a voice taken off its written notes squeals or scoops)
   if (!c.line && how) { again(bars, c, how); room(bars, c, H.room); }
   shaped(bars, c, H.dynamics, H.accents);
   return c.drums ? bars : oneKey(bars, c.N);

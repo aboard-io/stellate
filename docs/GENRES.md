@@ -172,9 +172,11 @@ A tune does it by the phrase. The second time, it ends on another note of the ch
 | What | Why |
 | --- | --- |
 | Techno, trance, house and break drums and bass; robot pop, the Berlin school, chip music | A sequencer plays them, and that is the sound |
+| The bass and the short strings of EPICHYBRID | An ostinato, and programmed |
 | Minimalism | The piece is the figure and how it slowly changes |
 | Gamelan, gong kebyar, mbira's rattle, Ewe bells, candombe's drums, and every genre that interlocks | A part fits into the gaps of another: move one note and both are lost |
 | The tune of a raga, a maqam, a dastgah or a court piece | Its phrases have rules of their own, and a changed ending may be a wrong one |
+| Any tune that is sung | A verse is the same tune with other words |
 | A blues tune | It is a line, the same line again, and an answer: the second is the first |
 | A drone: a tanpura, sympathetic strings, any player in the `drone` seat | It is there to be the same |
 | GAMELAN, GONG KEBYAR, DHRUPAD, SIZHU, TARAB, OTTOMAN, SON CUBANO, whole | Marked good as they were, and a blind listener heard no gain in a change. Their `played` line says exact, level, block and none, which leaves every note alone |
