@@ -23,7 +23,7 @@
         "hat": "o.o. o.o. o.o. o.o." },
       "adds": "one swung kick under even hats",
       "why": "Nothing is loud. The hats stay even, and only the short kick before the third beat comes late. It is made for reading and rain.",
-      "listen": "Two kicks miss the beat. Which of them comes just before one?" },
+      "listen": "Two kicks miss the beat. Which of them is only a moment too early for it?" },
     { "id": "hh-crunk", "name": "Crowd shouter", "tempo": 76, "kit": "Boom machine kit", "level": 2,
       "from": ["hh-machine-rap"],
       "drums": {
