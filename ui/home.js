@@ -87,10 +87,9 @@ function prepare(g) {
       lesson:lesson?.phase === 'step' && !surface().room ? lesson.id : null };
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private window */ }
   };
-  return { address, ready() {
+  return { address, map: !!resume && last.shell === 'map', ready() {
     if (first) show();
     else if (resume) {
-      if (last.shell === 'map' && !surface().room) root.S88App.nav.shell('map');
       if (last.shelf != null && surface().finder.shut) g.find(last.shelf);
       if (last.lesson && g.browse.get('tut:' + last.lesson)) g.enter('tut:' + last.lesson);
     }

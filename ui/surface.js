@@ -405,7 +405,9 @@ function toWorld(hash) {
   };
   if (has(to.id)) return go(to.id), true;
   // (an address may be older than the folder that the thing is in now)
-  return data.ready().then(from => { const id = from.place(to.id); if (id) go(id); return !!id; });
+  const mine = sought = data.ready().then(from => { const id = from.place(to.id); if (id && sought === mine) go(id); return !!id; })
+    .catch(() => false).finally(() => { if (sought === mine) { sought = null; address(); } });
+  return mine;
 }
 
 // ======================================================================= the bar
@@ -482,6 +484,7 @@ const dockPage = {
 // ======================================================================= the address
 let pushed = false, unwinding = false, still = false;
 let waiting = ''; // an address whose place is in what is still being read
+let sought = null; // one in the library, on the map, that is gone to as soon as the library is read
 /** the room that is open as it is now: a rack, say, has a menu to another rack. That is a place too, if the library has it */
 function shown() {
   const now = W.S88Rooms.shows();
@@ -513,7 +516,7 @@ const heldPlace = () => { try { return decodeURIComponent(Where.split(location.h
 const ofLibrary = (way, id) => 'map/' + way + '/' + encodeURIComponent(id);
 /** the address of what is in front. A room is a step of the browser's history, so Back leaves it */
 function address() {
-  if (still || waiting || !ready) return;
+  if (still || waiting || sought || !ready) return;
   const inside = covered(), now = here(), { place } = now, hash = '#' + Where.join(now);
   // (where one is in it is written when that has come to rest)
   if (heldPlace() === decodeURIComponent(place)) { if (inside) pushed ||= !!history.state?.room; return; }
@@ -530,7 +533,7 @@ let looked = '', landed = null, stirred = -999;
 for (const e of ['wheel', 'touchmove']) addEventListener(e, () => { stirred = performance.now(); }, { capture: true, passive: true });
 const goals = new Map(); // (the views that are still to be gone to, by the ids of their places)
 function settled() {
-  if (document.hidden || still || waiting || !ready || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
+  if (document.hidden || still || waiting || sought || !ready || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
   if (room) named();
   const now = '#' + Where.join(here());
   if (now !== looked) { looked = now; return; }
@@ -585,6 +588,7 @@ addEventListener('hashchange', () => {
 
 /** to a hash of the page, without its #. False when there is no such place */
 function arrive(hash) {
+  sought = null;
   if (hash === 'map') return shell('map');
   if (/^map\//.test(hash)) return toWorld('#' + hash);
   if (/^(at|in)\//.test(hash)) return toWorld('#map/' + hash);
@@ -667,6 +671,7 @@ function back() {
   if (at) close(at); else app.run('choose.out');
 }
 async function shell(name) {
+  sought = null;
   offMap();
   leave();
   // (the editors may still have to hear of another song)
@@ -1053,6 +1058,8 @@ async function start() {
   const launch = W.S88Start.prepare(g);
   make();
   still = true;
+  // (the map was what one was on: what was open on it is opened there again)
+  if (launch.map) shell('map');
   if (!launch.address) follow();
   if (launch.address && !arrive(launch.address)) { waiting = launch.address; follow(); }
   await app.ready;
