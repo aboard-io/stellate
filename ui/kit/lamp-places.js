@@ -10,6 +10,8 @@
 'use strict';
 const R = 5, GAP = 1; // (the bezel's radius, and the least metal round it)
 const f = (/** @type {number} */ v) => String(Math.round(v * 100) / 100);
+/** the places looked for, by what stood in the way: a panel drawn again with a knob elsewhere has the same */
+const known = new Map();
 function panel(/** @type {any} */ { w, top, end }) {
   const discs = /** @type {number[][]} */ ([]), rects = /** @type {number[][]} */ ([]), spots = new Map(), mids = new Set([w / 2]);
   const free = (/** @type {number} */ x, /** @type {number} */ y) => {
@@ -20,11 +22,12 @@ function panel(/** @type {any} */ { w, top, end }) {
   };
   /** the nearest free place to X, Y, one in line with a control before one that is not */
   const seek = (/** @type {number} */ x, /** @type {number} */ y) => {
+    const key = JSON.stringify([w, top, end, x, y, [...mids], discs, rects]), had = known.get(key); if (had !== undefined) return had;
     let best = null, least = 1e9; const cols = new Set([...mids, x]); for (let q = 7; q < w - 6; q += 2) cols.add(q);
     for (const px of cols) for (let py = Math.ceil(top + R + GAP); py <= end - R - GAP; py += 1.5) {
       const far = Math.hypot(px - x, py - y) + (mids.has(px) || Math.abs(py - y) < 0.8 ? 0 : 5); if (far < least && free(px, py)) { least = far; best = [px, py]; }
     }
-    return best;
+    if (known.size > 4000) known.clear(); known.set(key, best); return best;
   };
   const P = {
     disc: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r) => { discs.push([x, y, r]); },

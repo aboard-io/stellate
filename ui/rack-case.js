@@ -55,11 +55,18 @@ function meters(u, c, r) {
   if (r >= c.rows) return `<div class="rc-use is-over"><b>No room in the case</b></div>`;
   return `<div class="rc-use" data-rc-use="${r}">${c.rows > 1 ? `<span>${msg('rack-case-row', { row: r + 1 })}</span>` : ''}${METERS.filter(([k]) => k !== 'five' || u.five).map(([k, name, unit]) => `<span class="${u.over.includes(k) ? 'is-over' : ''}">${name} <b>${u[k]}</b> of ${c[k]}${unit}<i><u style="width:${clamp(100 * u[k] / c[k], 0, 100).toFixed(0)}%"></u></i></span>`).join('')}</div>`;
 }
-/** the rows, each module at its HP @param {any} g @param {any} rack */
-function rails(g, rack) {
+/** the rows, each module at its HP; GROUP(items) takes what can change by itself (ui/kit/keep.js) @param {any} g @param {any} rack @param {any} group */
+function rails(g, rack, group) {
   const at = K().places(g), use = K().usage(g), c = g.case, HP = K().HP, w = Math.round(c.hp * HP), base = R().lookOf(g, 'east');
   const wh = new Map(P.state.wholes.map(q => [q.name, q]));
-  return at.rows.map((list, r) => `<div class="rk-rail rc-rail${r >= c.rows ? ' is-out' : ''}" data-rk-row="${r}" style="width:${w}px">${list.map(p => { const m = rack.modules.find(q => q.name === p.name), one = wh.get(p.name), left = `style="left:${(p.x * HP).toFixed(2)}px"`; return one ? `<div class="rc-at is-whole" ${left}>${WF().html(one, P.faceOf(one))}</div>` : m ? `<div class="rc-at" ${left}>${P.panelHtml(m, look(base, p), { at: p.x + r * 7, stripe: look(base, p).trim })}</div>` : ''; }).join('')}</div>`).join('') + `<div class="rc-feet" style="width:${w}px">${at.rows.map((_, r) => meters(use[r], c, r)).join('')}</div>`;
+  const one = (p, r) => {
+    const m = rack.modules.find(q => q.name === p.name), whole = wh.get(p.name), left = `style="left:${(p.x * HP).toFixed(2)}px"`;
+    if (whole) return `<div class="rc-at is-whole" ${left}>${WF().html(whole, P.faceOf(whole))}</div>`;
+    return m ? `<div class="rc-at" ${left}>${P.panelHtml(m, look(base, p), { at: p.x + r * 7, stripe: look(base, p).trim })}</div>` : '';
+  };
+  const row = (list, r) => `<div class="rk-rail rc-rail${r >= c.rows ? ' is-out' : ''}" data-rk-row="${r}" style="width:${w}px">${
+    group(list.map(p => [p.name, one(p, r), wh.has(p.name) ? WF().from(wh.get(p.name)) : '']).filter(q => q[1]))}</div>`;
+  return at.rows.map(row).join('') + `<div class="rc-feet" style="width:${w}px">${group(at.rows.map((_, r) => ['row ' + r, meters(use[r], c, r)]))}</div>`;
 }
 
 // ======================================================================= the drawer
@@ -199,8 +206,8 @@ function drag(ev, { move, drop, tap }) {
 /** a module by its title: picked by a tap, carried to another HP by a drag */
 function dragModule(ev, b) {
   const name = b.dataset.rkTitle, g = P.rackNow().graph, m = K().places(g).list.find(q => q.name === name), card = b.closest('.rc-at'), r = card.getBoundingClientRect(), s = r.width / card.offsetWidth, off = (ev.clientX - r.left) / s; if (!m) return; let spot = null;
-  drag(ev, { move: e => { card.style.transform = `translate(${(e.clientX - ev.clientX) / s}px,${(e.clientY - ev.clientY) / s}px)`; card.classList.add('is-held'); spot = spotAt(e, m.hp, off); mark(spot && spot.row < g.case.rows ? spot : null, m.hp); },
-    drop: () => { if (!spot || spot.row >= g.case.rows) { P.draw(); return; } put(name, spot.row, spot.x); }, tap: () => { P.state.sel = P.state.sel === name ? '' : name; P.draw(); P.spent(); } });
+  drag(ev, { move: e => { card.style.transform = `translate(${(e.clientX - ev.clientX) / s}px,${(e.clientY - ev.clientY) / s}px)`; card.classList.add('is-held'); P.stale(card); spot = spotAt(e, m.hp, off); mark(spot && spot.row < g.case.rows ? spot : null, m.hp); },
+    drop: () => { if (!spot || spot.row >= g.case.rows) { P.draw(); return; } put(name, spot.row, spot.x); }, tap: () => { P.state.sel = P.state.sel === name ? '' : name; P.draw(); P.spent({ x: ev.clientX, y: ev.clientY }); } });
 }
 const put = (name, row, x) => { if (!P.edit('MOVE ' + name, 'rack.move', { name, row, x }, `${name} at row ${row + 1}, HP ${x + 1}`)) { P.say(msg('rack-case-row-full',{row:row+1,name}), true); P.draw(); } };
 /** a module from the drawer: tapped, it goes where there is room; dragged, where it is let go */
@@ -270,8 +277,8 @@ function bind(el, page) {
     ev.preventDefault(); ev.stopPropagation(); shift(ev.key.slice(5).toLowerCase());
   });
 }
-/** after each drawing of the page */
-function drawn() { look1(); if (C.open === 'write') wrote(); clearTimeout(C.scope); C.scope = setTimeout(scopes, 60); }
+/** after each drawing of the page; KEPT, the list of modules is still the one that was there */
+function drawn(kept = false) { if (!kept) look1(); if (C.open === 'write') wrote(); clearTimeout(C.scope); C.scope = setTimeout(scopes, 60); }
 /** the bar's own buttons; ONLY limits to a subset of keys */
 const buttons = (only = null) => [['modules', msg('rack-case-modules')], ['case', msg('rack-case-case')], ['spl', msg('rack-case-save')]]
   .filter(([k]) => (k !== 'spl' || !P.state.only) && (!only || only.includes(k)))
