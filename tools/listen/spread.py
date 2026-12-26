@@ -4,6 +4,7 @@
   python3 -I tools/listen/spread.py held             long notes: how level, colour and pitch go, slowly and quickly
   python3 -I tools/listen/spread.py comes            how a note comes on: dB under its loudest, moment by moment, and how far notes differ in it
   python3 -I tools/listen/spread.py partials         long notes: how far each partial goes its own way (a tone stands still when they do not)
+                                                     (either: names after it, for those alone)
   python3 -I tools/listen/spread.py ours DIR...      those two for our own: held-NAME-KEY-*.wav (3 s), rep-NAME-KEY-*.wav (struck every .6 s from .05, held .3)
   python3 -I tools/listen/spread.py file KEY WAV...  the same for our own sound: a WAV with one note played again and again
 Needs numpy and ffmpeg. The recordings are read where they lie and nothing of them is kept."""
@@ -209,21 +210,25 @@ def partials_row(name, rows):
 def head(which): print('%-22s' % '' + (' '.join('%-7d' % (1000 * t) for t in COMES) + '  ms: dB under the loudest [between the quarters]' if which == 'comes' else 'quick, partials 1-3, 4-7, 8-12 | slow, the same'))
 
 
-def recorded(which):
+def recorded(which, only):
+    wanted = lambda name: not only or any(o in name for o in only)
     head(which); short = '_(05|1|15)_' if which == 'comes' else '_(15|long)_'
     for name in ('Violin', 'Viola', 'Violoncello', 'Contrabass'):
         rows = []
+        if not wanted('ircam ' + name): continue
         for f in sorted(glob.glob(REF + '/strings/tinysol/Strings/%s/ordinario/*.wav' % name))[::5]:
             m = re.search(r'-([A-G])(#?)(\d)-', f); x = load(f); rows.append(coming(x) if which == 'comes' else own_way(x, 440 * 2 ** ((NAMES[m[1]] + len(m[2]) + 12 * (int(m[3]) + 1) - 69) / 12)))
         (comes_row if which == 'comes' else partials_row)('ircam ' + name, rows)
     for name, where in IOWA:
         rows = []
+        if not wanted('iowa ' + name): continue
         for f in sorted(glob.glob(REF + '/' + where))[::2]:
             m = re.search(r'\.([A-G])(b?)(\d)\.', f)
             if m: x = load(f); rows.append(coming(x) if which == 'comes' else own_way(x, 440 * 2 ** ((NAMES[m[1]] - len(m[2]) + 12 * (int(m[3]) + 1) - 69) / 12)))
         (comes_row if which == 'comes' else partials_row)('iowa ' + name, rows)
     for z, how in BOWED + BLOWN:
         rows = []
+        if not wanted(z): continue
         for i, (name, x) in enumerate(phil(z, short + '.*' + how)):
             m = re.search(r'_([A-G]s?\d)_', name)
             if i % 3 or not m or 'cresc' in name or len(rows) >= 60: continue
@@ -231,8 +236,8 @@ def recorded(which):
         (comes_row if which == 'comes' else partials_row)(z, rows)
 
 
-def comes(): recorded('comes')
-def partials(): recorded('partials')
+def comes(*only): recorded('comes', only)
+def partials(*only): recorded('partials', only)
 
 
 def ours(*folders):
@@ -255,5 +260,5 @@ if __name__ == '__main__':
             v = held_one(x[N[0][0]:N[0][1]], f) if len(N) == 1 else None
             if v and len(v[0]) > 55: table('  held', [moves(*v)])
     elif what == 'ours': ours(*sys.argv[2:])
-    elif what in ('strokes', 'phrases', 'held', 'comes', 'partials'): globals()[what]()
+    elif what in ('strokes', 'phrases', 'held', 'comes', 'partials'): globals()[what](*sys.argv[2:])
     else: print(__doc__); sys.exit(1)
