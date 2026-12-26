@@ -927,6 +927,7 @@ folder-recording = Recording
 folder-recordings = Recordings
 folder-rhythm = Rhythm
 folder-rock = Rock
+folder-rooms = Rooms
 folder-sampled = Sampled
 # Music for films and games.
 folder-screen = Screen

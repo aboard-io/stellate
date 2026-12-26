@@ -4774,6 +4774,7 @@ folder-recording = Recording
 folder-recordings = Recordings
 folder-rhythm = Rhythm
 folder-rock = Rock
+folder-rooms = Rooms
 folder-sampled = Sampled
 folder-screen = Screen
 folder-song = Song
