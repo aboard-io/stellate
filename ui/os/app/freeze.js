@@ -172,5 +172,5 @@ C.defs('track', [
     args:{ t:'int?', from:'int?', to:'int?' },
     tip:'Render the track or a range of bars beside it and mute the original.',
     run:(c,a) => print(c,a,true) }
-]);
+].map((/** @type {any} */ c) => ({ ...c, gen: () => (c.id === 'track.unfreeze' ? {} : null) }))); // (the others render the song: no random walk)
 })();

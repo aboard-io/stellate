@@ -224,7 +224,7 @@ C.defs('sound', [
       } finally { keeping = false; }
     } },
   { id: 'model.clear', label: 'Forget the recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Let go of the recording and what was found in it.', when: () => !!state.samples, whyNot: first, run: () => { clear(); state.changed(); return true; } }
-]);
+].map((/** @type {any} */ c) => ({ ...c, gen: () => null }))); // (a person records and listens: a random walk cannot)
 /** the notes changed: the instrument is measured again on them */
 function again() { stale(); if (state.model) begin(state.model); else if (usable().length) guess(); else state.changed(); }
 })();

@@ -740,8 +740,8 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
                 int ws = -1, wf = 0;
                 guitar::lastPlace(w.ops[gk].pl.buf, ws, wf);
                 if (ws != pl.string) continue;
-                const bool near = std::abs(pl.fret - wf) <= 5 && pl.fret >= 0 && wf >= 0;
-                const bool slur = near && (slide || (w.held && apart0 && (P.glide <= 0 || (fingers <= 1 && !rt0.inChord && !chordAfterAll))));
+                const bool reachable = std::abs(pl.fret - wf) <= 5 && pl.fret >= 0 && wf >= 0;
+                const bool slur = reachable && (slide || (w.held && apart0 && (P.glide <= 0 || (fingers <= 1 && !rt0.inChord && !chordAfterAll))));
                 if (slur && w.note != note) { retarget(w, note, vel, P, flags, slide || P.glide > 0); return i; }
                 static_assert(sizeof guitarWas == sizeof(float) * kind::memLen, "the whole of an operator's memory");
                 if (carryFrom < 0) { carryFrom = i; std::memcpy(guitarWas, w.ops[gk].pl.buf, sizeof guitarWas); } // (the string as it stood)

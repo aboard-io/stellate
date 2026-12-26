@@ -99,12 +99,12 @@ class Gong : public Thing {
         }
         for (int j = 0; j < THUD; ++j) bronze.q[MODES + j] += q.force * (0.55f - 0.4f * deep()) * (1 + 0.35f * some(uint32_t(j) + 60)) / (1 + float(j) * (0.9f - 0.8f * hard));
     }
-    void meet(World& w, float force, int at = 0) {
+    void meet(World& w, float force, int when = 0) {
         ++b.blows;
         b.hit = std::max(b.hit, force);
         b.runs += 3 * force * std::min(1.f, 4 * deep());
-        w.hit(int(noteOf(w) + 0.5f), force, float(at));
-        if (!w.unheard(at)) for (Due& q : due) if (q.at < 0) { q = { at, force, b.blows * 2654435761u + w.seed }; return; }
+        w.hit(int(noteOf(w) + 0.5f), force, float(when));
+        if (!w.unheard(when)) for (Due& q : due) if (q.at < 0) { q = { when, force, b.blows * 2654435761u + w.seed }; return; }
     }
 
 public:

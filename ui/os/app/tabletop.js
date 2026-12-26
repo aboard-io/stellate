@@ -126,7 +126,7 @@ C.defs('tabletop', [
   act('light', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 100) })),
   act('from', { value: 'str' }, (_c, r) => ({ value: r() < 0.5 ? 'TRACK' : 'KEYS' }), { opts: () => [{ label: msg('tabletop-from-track'), value: 'TRACK' }, { label: msg('tabletop-from-keys'), value: 'KEYS' }] }),
   act('gesture', { slot: 'int', key: 'str', list: 'list' }, () => null, { noGen: true }),
-  { id: 'tabletop.print', args: { slot: 'int?', t: 'int?' }, writes: ['tracks'], icon, noGen: true, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+  { id: 'tabletop.print', args: { slot: 'int?', t: 'int?' }, writes: ['tracks'], icon, gen: () => null, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-print'), tip: () => msg('tabletop-print-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !printNo(c, a), whyNot: printNo,
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
@@ -159,7 +159,7 @@ C.defs('tabletop', [
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.track == null || !learning(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => learning(c, a).why || '',
     gen: (/** @type {any} */ c) => { const k = c.s.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ i) => drummed(c, i)); return k >= 0 && slotOf(c, hammers) != null ? { track: k } : null; },
     run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = learning(c, a); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; } },
-  { id: 'tabletop.printAll', args: { t: 'int?' }, writes: ['tracks'], icon, noGen: true, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+  { id: 'tabletop.printAll', args: { t: 'int?' }, writes: ['tracks'], icon, gen: () => null, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-print-all'), tip: () => msg('tabletop-print-all-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wheelOf(c, a.t, hammers) && !printNo(c, a), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wheelOf(c, a.t, hammers) ? msg('tabletop-why-no-pegs') : printNo(c, a)),
     run: async (/** @type {any} */ c, /** @type {any} */ a) => {

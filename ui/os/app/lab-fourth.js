@@ -31,7 +31,7 @@ A.labCommands('fourth', { track: true, what: msg('fourth-the') }, [
   { id: 'fourth.play', args: {}, ...words('play'), noIcon: 'a word', when: () => P.able(), whyNot: () => msg('fourth-why-browser'), on: () => !!P.run, writes: [], gen: () => ({}), run: () => P.start() },
   { id: 'fourth.stop', args: {}, ...words('stop'), noIcon: 'a word', when: () => !!(P.run || P.busy), whyNot: () => msg('fourth-why-still'), writes: [], gen: () => ({}), run: () => { P.stop(); return null; } },
   { id: 'fourth.keep', args: {}, ...words('keep'), icon: 'down', writes: ['tracks', 'scenes'], when: () => !F.keep(st(), M.song, O, E).error, whyNot: () => msg('fourth-why-tracks'), gen: () => ({}), run: () => F.keep(st(), M.song, O, E).ops },
-  { id: 'fourth.print', args: { t: 'int?' }, ...words('print'), icon: 'down', writes: ['tracks', 'scenes'], noGen: true, when: (/** @type {any} */ c, /** @type {any} */ a) => !printNo(c, a), whyNot: printNo,
+  { id: 'fourth.print', args: { t: 'int?' }, ...words('print'), icon: 'down', writes: ['tracks', 'scenes'], gen: () => null, when: (/** @type {any} */ c, /** @type {any} */ a) => !printNo(c, a), whyNot: printNo,
     run: (/** @type {any} */ _c, /** @type {any} */ a) => {
       const song = M.song, s = st(a.t), whole = F.bars(s), len = Math.min(LONGEST, whole) * 16;
       return happens(s, -0.5, len).then((/** @type {any[]} */ all) => {
