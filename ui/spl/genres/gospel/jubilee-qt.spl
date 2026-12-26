@@ -25,7 +25,7 @@ let genre = {
     sound: "Tenor duet, sung", player: "MIDDLE", level: 0, pan: -12, reverb: 14,
   },
   lead: {
-    player: "LEAD", phrases: "hold", pan: 0, reverb: 16, moves: {shape: "vibrato", depth: 1},
+    his: true, player: "LEAD", phrases: "hold", pan: 0, reverb: 16, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "vocal bass"},
   comping: {rhythms: [[0, 6, 10], [2, 6, 10, 14], [0, 4, 6, 12]]},

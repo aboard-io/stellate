@@ -30,7 +30,7 @@ let genre = {
   chords: {
     sound: "Erhu, model", player: "HUIHU", plays: "line", level: -8, pan: -8, reverb: 18,
   },
-  lead: {sound: "Lead singer, sung", player: "LAOSHENG", level: 4, reverb: 20},
+  lead: {his: true, sound: "Lead singer, sung", player: "LAOSHENG", level: 4, reverb: 20},
   comping: {style: "heterophony"},
   melody: {
     by: {song: 2, answer: 2}, notes: [2, 5], repeats: 22, rests: 24, range: [-3, 9],
