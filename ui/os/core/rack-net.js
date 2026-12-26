@@ -61,7 +61,7 @@ const add = (g, a) => {
 // RECEIVE. Only what is on its way to be heard is there at all: a model nothing hears is no slot, and costs nothing.
 // A whole instrument with a cord in its GATE is let go by the keys, so it cannot be one of a key's voices. It is a VOICE OF THE RACK'S
 // OWN: a second copy of the patch, that the instrument has once and that always runs, in which it and whatever plays it stand. What
-// is heard is the two together, so each sum on the way out is parted: a key's voices give what the keys play, the rack's own the rest
+// is heard is the two together (and the Fourth Hand stands there always: the song is what turns it), so each sum on the way out is parted: a key's voices give what the keys play, the rack's own the rest
 const SUMS = /^(ADD|OUT|AUX OUT)$/, MODEL = /^(MODEL( IN| OUT)?|JOINT (IN|OUT))$/, OWN = "rack's own";
 /** G is a graph as rack-passes.js leaves it, its models still in it. { voice, own: null or as voice is, error }: each { graph, cables,
  * models: [{ mod, n, slot }], heard: the models that are heard by themselves, not through the program } @param {any} g @returns {any} */
@@ -74,7 +74,7 @@ const parts = g => {
   const ties = new Map(); for (const w of (g.ties || g.wires)) { const a = by.get(w.from), b = by.get(w.to); if (tie(a) && tie(b)) for (const [x, y] of [[a, b], [b, a]]) (ties.get(x.mod) || ties.set(x.mod, new Set()).get(x.mod)).add(y.mod); }
   const fx = (/** @type {string} */ m) => !!FX() && of.has(m) && FX().once(of.get(m).unit), whole = (/** @type {string} */ m) => W() && of.has(m) ? W().kind(of.get(m)) : null;
   const jacks = (/** @type {string} */ m) => g.nodes.filter((/** @type {any} */ n) => n.type === 'MODEL IN' && n.mod === m && into.has(n.id));
-  const let_go = new Set([...of.keys()].filter(m => W() && root.S88RackTracks.isTrack(of.get(m)) || whole(m) && jacks(m).some((/** @type {any} */ n) => n.port === 'gate' && !unitOf(of.get(m)).in.some((/** @type {any} */ i) => i.name === 'gate')))), two = let_go.size > 0;
+  const let_go = new Set([...of.keys()].filter(m => W() && root.S88RackTracks.isTrack(of.get(m)) || whole(m) && jacks(m).some((/** @type {any} */ n) => n.port === 'gate' && !unitOf(of.get(m)).in.some((/** @type {any} */ i) => i.name === 'gate')) || (whole(m) || {}).alone)), two = let_go.size > 0;
   // has a node anything in it of an instrument the keys let go of (0), and anything else (1)
   /** @type {Map<string, boolean>} */ const known = new Map();
   const from = (/** @type {number} */ k, /** @type {string} */ id) => {
@@ -95,7 +95,7 @@ const parts = g => {
   const model = (/** @type {any} */ c0, /** @type {string} */ m) => {
     const c = home(c0, m); if (c.seen.has('u ' + m)) return; c.seen.add('u ' + m); const n = of.get(m); if (!n) return; c.models.push({ mod: m, n, slot: slot(c, m), ...(fx(m) && !let_go.has(m) ? { keyed: 1 } : {}) });
     for (const j of jacks(m)) for (const w of into.get(j.id)) {
-      if (two && fx(m)) { for (const q of sides) if (from(q.own ? 0 : 1, w.from)) cable(q, w, j, slot(c, m), true); } else cable(c, w, j, slot(c, m), false);
+      if (two && fx(m) && !let_go.has(m)) { for (const q of sides) if (from(q.own ? 0 : 1, w.from)) cable(q, w, j, slot(c, m), true); } else cable(c, w, j, slot(c, m), false);
     }
     for (const o of ties.get(m) || []) model(c, o);
   };

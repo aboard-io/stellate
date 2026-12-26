@@ -1361,13 +1361,14 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     bool rolls = false; // (a tabla's held roll: its next stroke is known a chunk before, and the other voices hear of it in time)
     for (int vi = 0; vi < 2 * numVoices && !rolls; ++vi) { const Voice& v = voiceAt(t, vi); if (v.on) for (int k = 0; k < numOps; ++k) rolls = rolls || kind::handsRoll(v.ops[k].kind, patchOf(v).ops[size_t(k)].type); }
     if(!tr.nets.empty() || trk[size_t(t)].nets.at[0].pool) {
-        auto& nets=trk[size_t(t)].nets;
+        auto& nets=trk[size_t(t)].nets; const bool self=graph::TrackNets::self(tr.nets);
         for(int begin=i0;begin<i1;begin+=graph::lag) {
             const int end=std::min(i1,begin+graph::lag);
             const uint64_t now=sampleClock+uint64_t(begin);
             unit::SongClock song { beatAt(now), 1 / (4 * s16()), bpm, playing };
             song.tune=tr.retuned ? tr.tune.data() : hostTuned ? hostTune.data() : nullptr;
-            song.near=&near; song.at=begin;
+            song.near=&near; song.at=begin; song.struck=&trk[size_t(t)].struck;
+            { int pat=0,local=0; song.part=self&&playing&&patternFor(t,long(std::floor(song.beat*4/DIV_STEPS[tr.div]+1e-9)),pat,local); }
             nets.before(tr.nets,t,now,end-begin,song);
             plate.start=begin;
             renderSpan(begin,end);

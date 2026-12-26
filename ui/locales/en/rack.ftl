@@ -203,6 +203,8 @@ rack-cube-after = The waves after these
 rack-cube-place = place
 rack-lab-program = Program
 rack-lab-tuning = Tuning
+# Button in an instrument's own menu: a list of its settings, with those that its drawing has no place for.
+rack-more = All settings
 rack-drone-add-voice = An effect for voice { $n }
 rack-drone-add-all = An effect for all
 rack-whole-riff = Its tune in a pattern

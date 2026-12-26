@@ -43,7 +43,7 @@ test('two in one rack, each with its own state; the fifth is refused', async () 
   assert.deepEqual(drone(0).node.config, one); assert.deepEqual(drone(1).node.config, { program: 'cab55' }); await face({ space: 3, use: D.PRESETS[4].id }, 1); assert.deepEqual(drone(0).node.config, one); assert.equal(state(1).preset, D.PRESETS[4].id);
   const net = N.netOf(design()), slots = net.slots.filter(s => s.unit === 'dronelab'); assert.equal(slots.length, 1, 'one with no cord out is not heard'); assert(!slots[0].config.state && JSON.parse(slots[0].config.drone).voices[0].x === 90);
   // (a drone is as heavy as an effect can be: four of either kind on a track, by the rack's count and by the engine's)
-  const g = clone(graph()), more = (unit, k) => N.add(g, { unit, mod: 'M ' + k, id: 'm' + k, x: 0, y: 0 }); assert.equal(more('dronelab', 1), ''); assert.equal(more('fx:SPRING', 2), ''); assert.equal(N.parts(g).error, ''); assert.equal(more('dronelab', 3), ''); assert.match(N.parts(g).error, /four heavy effects or Drone Labs/);
+  const g = clone(graph()), more = (unit, k) => N.add(g, { unit, mod: 'M ' + k, id: 'm' + k, x: 0, y: 0 }); assert.equal(more('dronelab', 1), ''); assert.equal(more('fx:SPRING', 2), ''); assert.equal(N.parts(g).error, ''); assert.equal(more('dronelab', 3), ''); assert.match(N.parts(g).error, /four heavy effects, Drone Labs or/);
   const e = await engine(M.song), many = k => JSON.stringify({ v: 2, slots: Array.from({ length: k }, (_, n) => ({ name: 's' + n, unit: 'dronelab', life: 'instrument', level: 1 })), cables: [] }); assert.equal(e.call('net.check', many(4)).ok, true); assert.match(e.call('net.check', many(5)).why, /4 heavy/);
 });
 

@@ -62,10 +62,22 @@ const drone = make('drone', {
     return { lfo, cube, place, hz, open, turns, node, insert, out, moved, blend, tick, bands: next(L.BANDS) };
   },
 });
+const F = () => root.S88Fourth, SEEN = 25, FRAMES = 20, EVENTS = 12, STEEL = 50; // (src/stellate88/FourthHand.h)
+const fourth = make('fourth', {
+  fresh: (/** @type {string} */ program) => F().start(program),
+  heard: (/** @type {any} */ s) => ({ fourth: F().spec(s) }),
+  menu: (/** @type {any} */ s) => [{ key: 'use', say: 'fourth-do-use', value: s.preset, choices: F().START.map((/** @type {any} */ p) => [p.id, p.name]) }],
+  /** in the order of UnitFourth.cpp, says(), as a track's engine tells it (Studio.cpp, "fourth"); null while nobody turns it */
+  told: (/** @type {ArrayLike<number>} */ f) => {
+    if (!f || !f[0]) return null; const [, on, first, more, frames, events] = Array.prototype.slice.call(f, 0, 6), from = first / SEEN, at = 6 + FRAMES * 4, end = at + EVENTS * 7;
+    return { on: on === 1, pos: from + more, from, frames: Array.prototype.slice.call(f, 6, 6 + frames * 4), events: Array.prototype.slice.call(f, at, at + events * 7).map((v, i) => (i % 7 < 2 ? from + v : v)), ring: Array.prototype.slice.call(f, end, end + STEEL), drum: f[end + STEEL], out: f[end + STEEL + 1] };
+  },
+});
 /** the mark that what a unit says goes by (RackLook::tagOf, its last 24 bits): of the slot that module NAME is in (rack-net.js, slotName) @param {string} name */
 const mark = name => { let h = 2166136261; for (const c of root.S88RackNet.slotName(name)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return (h || 1) & 0xffffff; };
 /** what module NAME says in frame F ([mark, how many, numbers...] for each unit; N numbers), or null @param {ArrayLike<number>} f @param {number} n @param {string} name */
 const said = (f, n, name) => { const m = mark(name); for (let i = 0; i + 2 < n;) { const k = f[i + 1]; if (f[i] === m) return Array.prototype.slice.call(f, i + 2, i + 2 + k); if (!(k > 0)) break; i += 2 + k; } return null; };
-root.S88RackLabs = { drone, said, mark, /** the lab that whole W is, or null @param {any} w */ of: w => (w && w.lab === 'drone' ? drone : null) };
+/** @type {Record<string, any>} */ const LABS = { drone, fourth };
+root.S88RackLabs = { ...LABS, said, mark, /** the lab that whole W is, or null @param {any} w */ of: w => (w && LABS[w.lab]) || null };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88RackLabs;
 })();

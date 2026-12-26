@@ -379,6 +379,13 @@
    "cabinet": "field-case"
   },
   {
+   "id": "fourth-hand",
+   "title": "Fourth Hand",
+   "design": "FOURTH HAND",
+   "about": "A going watch that plays: two pin wheels, a steel comb that gives, and a hammer over a drum.",
+   "cabinet": "fourth-hand"
+  },
+  {
    "id": "hundred",
    "title": "Hundred",
    "design": "HUNDRED",

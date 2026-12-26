@@ -163,7 +163,7 @@ bool compile(const Cube& cube, Program& P, Numbers& N, std::string* why) {
         at[k] = int(P.slots.size()); P.slots.push_back(q); N.data.push_back(q.d->read ? q.d->read(s.config) : nullptr);
         if (int(P.slots.size()) > maxSlots) return fail(why, "The corners have more than " + std::to_string(maxSlots) + " different slots between them");
         if (!q.shared) P.cost += q.d->need.slots;
-        P.anyShared = P.anyShared || q.shared; P.anyOwn = P.anyOwn || q.own;
+        P.anyShared = P.anyShared || q.shared; P.anyOwn = P.anyOwn || q.own; P.anySelf = P.anySelf || q.d->self;
     }
     for (auto& s : P.slots) { s.num = P.nums; P.nums += int(s.d->in.size()) + 2; }
     auto split = [](const std::string& s, std::string& a, std::string& b) { const size_t d = s.find('.'); if (d == std::string::npos) { a = s; b.clear(); } else { a = s.substr(0, d); b = s.substr(d + 1); } };
@@ -646,13 +646,14 @@ void Runtime::ready(int slot) {
     const auto note_ = [&](unit::NoteOn m) { m.hz = q.told.hz * s88m::exp2(double(oct)); if (own) { m.vel = q.told.vel; m.key = std::min(127, std::max(0, int(std::lround(69 + 12 * s88m::log2(float(m.hz / 440)))))); } return m; };
     bool tell = q.due || std::fabs(oct - q.oct) > 1.f / 24;
     if (q.gated) {
+        q.told.song.struck = nullptr;
         q.high = open > (q.high ? .4f : .5f);
         const bool down = q.high && (own || q.told.held);
         if (down && !q.down) { NoteOn m = note_(note); m.slur = q.begun && P->slots[size_t(slot)].d->regates; q.u->start(m); q.begun = true; }
         tell = tell || down != q.down; q.down = down;
     } else if (q.pending) { q.u->start(note_(q.on)); q.pending = false; tell = true; }
     if (!tell) return;
-    Block b = q.told; b.hz *= s88m::exp2(double(oct)); if (q.gated) b.held = q.down;
+    Block b = q.told; b.hz *= s88m::exp2(double(oct)); b.oct = oct; if (q.gated) b.held = q.down;
     b.n = std::max(1, b.n - gone); b.song.time += gone / sr; b.song.beat += gone * b.song.step;
     q.u->control(b); q.due = false; q.oct = oct;
 }

@@ -207,3 +207,22 @@ def drone_lab(r, program, at)
   track.mode v=1
   return {r: r, m: m}
 end
+
+# the Fourth Hand, whole: START is one of its own, tune, beat or three. It plays with the song, with no note held; a key plucks a tongue.
+# AT: {crank, wood, level}, each from -1 to 1
+def fourth_hand(r, start, at)
+  let m = module(r, "FOURTH HAND")
+  design.model unit="fourthhand" mod=m.name id=m.p x=m.x y=m.y face=m.face row=m.row config={program: start}
+  for k in keys(at)
+    design.param id=m.p + ".i_" + k name="v" value=at[k]
+  end
+  for k in ["wood", "level"]
+    design.ride id=m.p + ".i_" + k
+  end
+  design.wire from=m.p + ".o_left" out=0 to="out" in=0
+  design.wire from=m.p + ".o_right" out=0 to="out" in=1
+  design.juice amount=0
+  play(r, 8000)
+  track.mode v=1
+  return {r: r, m: m}
+end

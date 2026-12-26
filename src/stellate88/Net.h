@@ -66,6 +66,8 @@ struct TrackNets {
     static constexpr int most = Pool::seats;
     struct At { Pool* pool = nullptr; const Pool* next = nullptr; } at[most];
     using List = std::vector<std::shared_ptr<Use>>;
+    // one of them plays by itself (Decl::self)
+    static bool self(const List& l);
     // before a span's voices: a changed patch's shared units on their way out, or handed over
     void before(const List& l, int t, uint64_t now, int n, const unit::SongClock& song);
     // after them: the instruments' own sound, added to L and R times gain; true while any sounds

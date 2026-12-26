@@ -187,6 +187,7 @@ void Registry::provision(Song& s, double sr) {
     for (auto& u : uses) { u->peers = still; kept.push_back(u); }
 }
 
+bool TrackNets::self(const List& l) { for (const auto& u : l) if (u && u->pool && u->pool->prog->anySelf) return true; return false; }
 void TrackNets::before(const List& l, int t, uint64_t now, int n, const unit::SongClock& song) {
     for (int i = 0; i < most; ++i) {
         At& a = at[i]; const Use* u = i < int(l.size()) ? l[size_t(i)].get() : nullptr; Pool* p = u ? u->pool.get() : nullptr;

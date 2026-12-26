@@ -69,7 +69,7 @@ struct Program {
     std::vector<S> slots; std::vector<C> cables; std::vector<J> joints; std::vector<K> plays;
     std::vector<int> order;    // the slots, each after what feeds it wherever that can be
     int nums = 0, cost = 0;    // cost: slots of the pool a voice takes
-    bool anyShared = false, anyOwn = false;
+    bool anyShared = false, anyOwn = false, anySelf = false; // anySelf: one of them plays by itself (Decl::self)
     int heavy = 0;             // how many heavy effects it has (UnitFx.h)
     std::string key;           // two patches with one key have one Program
     unit::In input(int slot, int in) const;

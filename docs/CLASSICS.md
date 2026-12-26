@@ -16,6 +16,7 @@ was built, measured and left out.
 | FIELD CASE | ARP 2600 | a unit in a rack, on a MONO track, with cords | built |
 | ORRERY | Oberheim Matrix-12 | a unit in a rack, twelve voices | built |
 | DRONE LAB | our own drone room ([DRONE](DRONE.md)) | a unit in a rack, one for its track | built |
+| FOURTH HAND | our own going watch ([FOURTH HAND](FOURTH-HAND.md)) | a unit in a rack, one for its track, turned by the song | built |
 | WAVE CUBE | our own wave cubes ([CUBE](CUBE.md)) | a unit in a rack, as many voices as the track has | built |
 
 The makers' names are in this document only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum

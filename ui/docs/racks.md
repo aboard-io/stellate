@@ -188,7 +188,36 @@ Table: The jacks of Drone Lab
 | **FEEDBACK** | More of the circle of feedback, or less. |
 | **DRIVE**, **SPACE**, **LEVEL** | Moves the drive, the size of the room, and the loudness. |
 
-A track runs four heavy effects at once, and Drone Lab counts as one of them.
+A track runs four heavy effects at once, and Drone Lab and Fourth Hand each count as one of them.
+
+### Fourth Hand
+
+Fourth Hand is a watch that plays. Two wheels of pins turn with the song. The pins lift the tongues of a steel comb, and a hammer over a drum. It needs no notes: it plays wherever its track has a pattern, and stops when the song stops.
+
+![Fourth Hand: 1 where it starts from, 2 the clamp and the drive, 3 the two wheels, 4 the comb, 5 the drum and its hammer, 6 the flywheel, 7 the beat, 8 the pins of one wheel in a line](img/racks-fourth.png)
+
+To change what it plays:
+
+1. Open **Fourth Hand** from the group **Whole instruments** in the Library.
+2. Click **Play**.
+3. Drag a pin in the strip at the bottom. Up is a higher note, and right is later.
+4. Click an empty place in the strip to put a pin in.
+5. Click a pin, then click **Take out** to remove it.
+6. Click **Right wheel** to see the pins of the other wheel.
+
+What is blue can be dragged. The comb gives a little each time it is lifted, so a low pin beside a high one can miss. Its dot in the strip is then an open ring. Click **Clamp the comb** to hold the comb still.
+
+Table: The jacks of Fourth Hand
+
+| Jack | Function |
+| --- | --- |
+| **CRANK** | With a cable here, the wheels turn only while the signal is high. |
+| **PITCH**, **GATE** | Plucks a tongue by hand. So does a key. |
+| **WOOD**, **LEVEL** | More or less of the sounding board, and the loudness. |
+| **PLUCK**, **TONGUE** | A gate each time a tongue is plucked, and the pitch of that tongue. Use them to play another module. |
+| **BLOW** | A gate each time the hammer strikes the drum. |
+
+To see every setting, with the felt, the drum's pitch and each pin as numbers, click **More**, then **All settings**.
 
 ### Drum machines
 

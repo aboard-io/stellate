@@ -19,6 +19,7 @@
 #include <vector>
 
 namespace s88 {
+struct StruckNotes;
 struct RackLook;
 namespace unit {
 
@@ -66,6 +67,8 @@ struct Decl {
     // its envelopes hear the gate by themselves (a rack's program): a new gate in its GATE jack goes on with the voice as it is,
     // where another unit is started again
     bool regates = false;
+    // it plays by itself while its track has a part, with no key down (UnitFourth.cpp): then the instrument runs with no voice
+    bool self = false;
     int findIn(const std::string& n) const { for (size_t i = 0; i < in.size(); ++i) if (n == in[i].name) return int(i); return -1; }
     int findOut(const std::string& n) const { for (size_t i = 0; i < out.size(); ++i) if (n == out[i].name) return int(i); return -1; }
     int findPort(const std::string& n) const { for (size_t i = 0; i < port.size(); ++i) if (n == port[i].name) return int(i); return -1; }
@@ -88,6 +91,8 @@ struct SongClock {
     double time = 0; // seconds the engine has run, playing or not: what a track's voices agree on
     const float* tune = nullptr; // fractional key pitches for a rack effect
     Neighbours* near = nullptr; int at = 0; // the other tracks, and how far into the engine's block this one begins
+    bool part = false;                      // it runs, and the track has a pattern to play here: what plays by itself does (Decl::self)
+    const StruckNotes* struck = nullptr;    // the track's notes, at their samples in the engine's block (FxPack.h); null to a unit that a cord plays
 };
 struct NoteOn {
     double hz = 440;
@@ -103,6 +108,7 @@ struct Block {
     const float* in = nullptr; // each input's value now, in its own unit
     const Expr* expr = nullptr;
     double hz = 440;           // the note's pitch now (key, bend, glide, tuning)
+    float oct = 0;             // of that, what the cords in its PITCH add, in octaves
     float vel = 1;
     bool held = true;
     int n = 16;                // the samples until the next one

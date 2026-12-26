@@ -18,8 +18,8 @@ const root = /** @type {Any} */ (typeof window !== 'undefined' ? window : global
 const M = () => root.S88, MC = () => root.S88Micro, S = () => root.S88Racks;
 /** a slot is ten nanoseconds a sample: an effect of eight is heavy, and a track runs four (as in UnitFx.h) */
 const HEAVY = 8, MOST = 4, JACKS = 8;
-const FULL = 'This rack has four heavy effects or Drone Labs, the most it can run. Take one out, or choose a lighter one';
-const CROWDED = 'The racks of this track have four heavy effects or Drone Labs, the most a track can run. Take one out, or choose a lighter one';
+const FULL = 'This rack has four heavy effects, Drone Labs or Fourth Hands, the most it can run. Take one out, or choose a lighter one';
+const CROWDED = 'The racks of this track have four heavy effects, Drone Labs or Fourth Hands, the most a track can run. Take one out, or choose a lighter one';
 /** the shelves of the drawer, in their order, and the colour of the plates on each */
 const KINDS = /** @type {[string, string][]} */ ([
   ['space', '#27406b'], ['echo', '#3a5f73'], ['modulation', '#4d3f7a'], ['drive', '#a8472c'],
@@ -29,8 +29,8 @@ const KINDS = /** @type {[string, string][]} */ ([
 const plateOf = (/** @type {string} */ kind) => (KINDS.find(k => k[0] === kind) || ['', '#1f5c4a'])[1];
 const slug = (/** @type {string} */ s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 const isFx = (/** @type {Any} */ unit) => /^fx:/.test(String(unit || ''));
-/** one that stands once for its track, whatever plays on it: an effect, and the Drone Lab (UnitDrone.cpp), which is as heavy as one can be */
-const HELD = /^dronelab$/, once = (/** @type {Any} */ unit) => isFx(unit) || HELD.test(String(unit || ''));
+/** one that stands once for its track, whatever plays on it: an effect, and a lab (UnitDrone.cpp, UnitFourth.cpp), which is as heavy as one can be */
+const HELD = /^(dronelab|fourthhand)$/, once = (/** @type {Any} */ unit) => isFx(unit) || HELD.test(String(unit || ''));
 const slotsOf = (/** @type {number} */ cycles) => Math.ceil(cycles / 30);
 const copy = (/** @type {Any} */ x) => JSON.parse(JSON.stringify(x));
 

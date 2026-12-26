@@ -16,7 +16,7 @@ const root = /** @type {any} */ (typeof window !== 'undefined' ? window : global
 const R = () => root.S88Racks, P = () => root.S88RackPasses, N = () => root.S88RackNet, MC = () => root.S88Micro;
 const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 /** @typedef {{ name: string, port?: string, into?: string, by?: number, how?: 'add' | 'oct' | 'times' }} WholeJack */
-/** @typedef {{ id: string, title: string, rack: string, unit?: string, page?: string, lab?: string, machine?: string, kit?: string, w: number, h: number, rows: number, own?: boolean, jacks: WholeJack[], outs: [string, string][] }} Whole */
+/** @typedef {{ id: string, title: string, rack: string, unit?: string, page?: string, lab?: string, machine?: string, kit?: string, w: number, h: number, rows: number, own?: boolean, alone?: number, jacks: WholeJack[], outs: [string, string][] }} Whole */
 
 const LEVEL = /** @type {WholeJack} */ ({ name: 'LEVEL', into: 'out', how: 'times' });
 const cut = (/** @type {string} */ into, name = 'CUTOFF') => /** @type {WholeJack} */ ({ name, into, how: 'oct' }), add = (/** @type {string} */ name, /** @type {string} */ into, by = 1) => /** @type {WholeJack} */ ({ name, into, by, how: 'add' });
@@ -39,6 +39,7 @@ const ALL = [
   { id: 'silverfish', title: 'Silverfish', rack: 'silverfish', unit: 'silverfish', w: 900, h: 432, rows: 1, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('ACCENT', 'accent'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
   { id: 'wavecube', title: 'Wave Cube', rack: 'wave-cube', unit: 'wavecube', lab: 'waves', w: 990, h: 600, rows: 2, jacks: [port('X', 'x'), port('Y', 'y'), port('Z', 'z'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
   { id: 'dronelab', title: 'Drone Lab', rack: 'drone-lab', unit: 'dronelab', lab: 'drone', w: 1320, h: 1154, rows: 3, jacks: [port('CUBE X', 'x'), port('CUBE Y', 'y'), port('CUBE Z', 'z'), port('FEEDBACK', 'feedback'), port('DRIVE', 'drive'), port('SPACE', 'space'), port('LEVEL', 'level')], outs: STEREO },
+  { id: 'fourthhand', title: 'Fourth Hand', rack: 'fourth-hand', unit: 'fourthhand', lab: 'fourth', alone: 1, w: 760, h: 897, rows: 2, jacks: [port('CRANK', 'crank'), port('WOOD', 'wood'), port('LEVEL', 'level')], outs: [['pitch', 'TONGUE'], ['gate', 'PLUCK'], ['drum', 'BLOW'], ...STEREO] },
   drawn('dx7', 'DX7', 'sb-dx7', [add('BRIGHT', 'panel.index/v', 1.6), add('FEEDBACK', 'op6.fb/amt', .5)]),
   drawn('cz101', 'CZ-101', 'sb-cz101', [add('BRIGHT', 'dcw.amt/amt', 1.1), add('RING', 'ring.mix/x')]),
   drawn('ppg', 'PPG Wave', 'sb-ppg', [add('WAVE', 'waveposition.at/v', 5), cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
@@ -59,7 +60,7 @@ const ALL = [
 /** whether W has controls of its own beside its unit's inputs (rack.face) @param {Whole} w */
 const faced = w => !!(w.page || w.lab);
 /** what knows the face of W: the controls it has (faceOf) and what they turn (turned) @param {Whole} w */
-const lab = w => (w.lab === 'waves' ? WAVES : w.lab === 'drone' ? root.S88RackLabs.of(w) : w.lab === 'west' ? root.S88WestLab : root.S88SynthbookLab);
+const lab = w => (w.lab === 'waves' ? WAVES : w.lab === 'drone' || w.lab === 'fourth' ? root.S88RackLabs.of(w) : w.lab === 'west' ? root.S88WestLab : root.S88SynthbookLab);
 /** the wave cube's: which waves are in it. It reads any set a TABLE operator does, the factory's, the song's own and its recorded cubes */
 const WAVES = {
   /** the sets of SONG for it: [{ name, sides: how many ways it goes }]. (Two of them are not waves to be heard at a pitch) @param {any} song */
