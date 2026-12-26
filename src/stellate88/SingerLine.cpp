@@ -4,7 +4,6 @@
 namespace s88 {
 namespace singer {
 namespace {
-constexpr double WAITS = 0.030;             // s: from a key to what it does
 constexpr double SMALL = 0.15;              // s: a gap between two notes this short is not a rest: she sings on
 constexpr double NEEDS = 1.1;               // s: how far ahead of what sounds the plan must reach
 constexpr double WARMS = 0.30;              // s: she starts to work so long before a line's first frame
@@ -52,6 +51,17 @@ struct Top {
 const Top& theTop() { static const Top t; return t; }
 } // namespace
 void prepareLine() { theTop(); prepareLife(); }
+
+// How long a key takes, and how much work may be done at once when she is behind. The net has to do NET pieces before
+// its first frame, and FRAME for each. More singers take smaller shares, so they need longer: that hangs on how many the
+// song has and on nothing that changes while it plays, or a song would not be sung alike in blocks of any size
+struct Share { int waits, most; };
+static Share shareOf(int singers) {
+    constexpr int NET = 124, FRAME = 9, SHARED = 12;
+    Share s { 6, std::clamp(SHARED / std::max(1, singers), 2, 8) };
+    while (s.most * 12 * (s.waits - 1) < NET + FRAME * (s.waits + 1)) ++s.waits;
+    return s;
+}
 
 void dress(const Card& c, const float* net, const Manners& m, Frame& f) {
     const Top& top = theTop();
@@ -101,6 +111,8 @@ void Line::reset() {
     down.reset();
     awake = loose = haveLatest = score.haveVowel = false;
     lines = missed = 0;
+    ending = false;
+    tailAt = tailEnd = 0;
     score.plan.reset();
 }
 
@@ -121,18 +133,37 @@ void Line::drop(int a, int b) {
 void Line::stop() {
     nNotes = nGiven = nKeys = nDone = 0;
     down.reset();
-    haveLatest = loose = false;
+    haveLatest = loose = score.haveVowel = false;
     lines = 0;
-    if (awake) { done[0] = Done(); done[0].what = Done::STOP; nDone = 1; }
-    else score.haveVowel = false;
+    // (what she sings next begins from nothing, so it is the same whatever she was in the middle of)
+    ending = awake;
+    awake = false;
 }
-bool Line::hurried(double now) const {
-    return awake ? net.done() - frame <= 20 : nDone > 0 || (nNotes > 0 && kept[0].start < now + WARMS * rate);
+int Line::singsWith() const {
+    if (awake) return with;
+    if (nDone > 0) return done[0].what == Done::PRESS ? done[0].s.note : with;
+    for (int i = 0; i < nNotes; ++i) if (kept[size_t(i)].note.kind != BREATH && !mute(kept[size_t(i)])) return kept[size_t(i)].note.s.note;
+    return with;
 }
 void Line::hush() {
     nKeys = nDone = nGiven = 0;
     down.reset();
-    awake = loose = haveLatest = false;
+    awake = loose = haveLatest = ending = false;
+    tailAt = tailEnd = 0;
+}
+// What is left of this frame and one more, going down to nothing
+void Line::fade(const Card& c, const Studio& s) {
+    ending = false;
+    tailAt = tailEnd = 0;
+    if (frame < 0 || last.gain <= 0) return;
+    const double span = rate * HOP, from = origin + (frame + 1) * span;
+    for (; played < held; ++played) tail[size_t(tailEnd++)] = samples[size_t(played)];
+    const int more = std::min(int(span), int(tail.size()) - tailEnd);
+    std::fill_n(tail.begin() + tailEnd, more, 0.f);
+    sound.next(s, last);
+    sound.add(s, c, &tail[size_t(tailEnd)], more, std::max(0.0, std::ceil(from - 1e-6) - from));
+    tailEnd += more;
+    for (int i = 0; i < tailEnd; ++i) tail[size_t(i)] *= 1 - float(i + 1) / float(tailEnd);
 }
 void Line::press(int key, float midi, float loud, Kind kind, const Syllable& s) {
     down.set(size_t(key & 127));
@@ -193,7 +224,7 @@ void Line::forget(double step, int track) {
 }
 
 // ====================================================================== her clock
-void Line::wake(double at, const Kept& first) {
+void Line::wake(double at, const Kept* first) {
     origin = at;
     awake = true;
     score.plan.reset();
@@ -201,8 +232,17 @@ void Line::wake(double at, const Kept& first) {
     nGiven = 0;
     haveLatest = false;
     net.reset();
-    uint32_t seed = 0x5106u + uint32_t(lines++) * 7919u;
-    if (nNotes > 0) seed = seed * 31 + uint32_t(first.note.midi * 8);
+    // her dice are the place's: a line is sung the same whatever came before it, and otherwise the next time round
+    uint32_t seed = 0x5106u;
+    ++lines;
+    if (first == nullptr) seed += uint32_t(lines) * 7919u;
+    else {
+        seed += uint32_t(std::lround(first->note.step * 48)) * 7919u + uint32_t(first->note.track) * 104729u;
+        seed = seed * 31 + uint32_t(first->note.midi * 8);
+        with = first->note.s.note;
+    }
+    rises = 0;
+    rested = false;
     for (int i = 0; i < nNotes; ++i) { kept[size_t(i)].heard = false; kept[size_t(i)].off = 0; kept[size_t(i)].soonest = NOT_YET; }
     walk.reset(seed);
     sound.reset(seed);
@@ -221,23 +261,27 @@ void Line::wake(double at, const Kept& first) {
     played = held = 0;
 }
 
-void Line::add(const Card& c, const Studio& s, const Manners& m, float* out, int n, uint64_t clock, int most) {
+void Line::add(const Card& c, const Studio& s, const Manners& m, float* out, int n, uint64_t clock, int singers, bool begunBefore) {
     rate = s.rate;
+    const Share share = shareOf(singers);
+    waits = share.waits; most = share.most;
     score.plan.set(&c.habits, m.lead, m.vibrato);
     begun.plan.set(&c.habits, m.lead, m.vibrato);
     ear.line = this;
     ear.card = &c;
     const double span = rate * HOP;
-    if (awake && clock != heardTo) hush();  // (the track was away: the time between is not made up for)
+    if (clock != heardTo && (awake || fades())) hush(); // (the track was away: the time between is not made up for)
     heardTo = clock + uint64_t(n);
+    if (ending) fade(c, s);
+    for (int j = 0; j < n && tailAt < tailEnd; ++j) out[j] += tail[size_t(tailAt++)];
     int i = 0;
     while (i < n) {
         const double now = double(clock) + i;
         if (!awake) { // when does she start? before the first note, by its consonants and a silence
-            if (nDone > 0) { wake(now, kept[0]); piece = 0; }
+            if (nDone > 0) { wake(now, nullptr); piece = 0; }
             else {
                 int k = 0;
-                while (k < nNotes && kept[size_t(k)].end <= now + 2 * WAITS * rate) ++k;
+                while (k < nNotes && kept[size_t(k)].end <= now + 2 * waits * span) ++k;
                 drop(0, k);
                 for (k = 0; k < nNotes && (kept[size_t(k)].note.kind == BREATH || mute(kept[size_t(k)])); ++k) {}
                 if (k == nNotes) return;
@@ -249,30 +293,36 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* out, int
                 first.push(x);
                 const double from = start.start - ((lines > 0 ? BREATHES : LEAD) + 10 - first.phone(0).t1) * rate, begins = from - WARMS * rate;
                 if (now < begins) { i += int(std::min(double(n - i), std::ceil(begins - now))); continue; }
-                wake(std::max(from, now + WAITS * rate), start);
-                piece = long(std::floor((now - origin) / span * PIECES));
+                const bool time = begunBefore || from >= now + waits * span;
+                wake(time ? from : now + waits * span, &start);
+                rested = time && lines > 1; // (no breath before her first word in the song)
+                if (time && from < now) rises = int(span); // (let in while she sings already)
+                piece = long(std::floor(((begunBefore ? std::min(begins, now) : now) - origin) / span * PIECES));
             }
         }
         // the next piece of work, and the sound up to it
         const double next = origin + double(piece) * span / PIECES;
         if (now >= next - 1e-6) {
-            if (piece % PIECES == 0) { frame = int(piece / PIECES); tick(c, s, m); if (!awake) continue; }
-            work(c, most);
+            if (piece % PIECES == 0) { frame = int(piece / PIECES); tick(c, s, m, now); if (!awake) continue; }
+            work(c);
             ++piece;
             continue;
         }
         const int to = std::min(n, i + std::max(1, int(std::ceil(next - now - 1e-6))));
-        for (; i < to; ++i) if (played < held) out[i] += samples[size_t(played++)];
+        for (; i < to; ++i) if (played < held) {
+            const float x = samples[size_t(played++)];
+            out[i] += rises > 0 ? x * (1 - float(rises--) / float(span)) : x;
+        }
     }
 }
 
-void Line::tick(const Card& c, const Studio& s, const Manners& m) {
+void Line::tick(const Card& c, const Studio& s, const Manners& m, double clock) {
     const double now = frame * HOP;
     if (nDone > 0 || loose) byHand(now, m);
     take(now, c);
     if (score.plan.changed < NEVER) {
         // (what is about to sound stays as it was, while the rest is worked out again)
-        net.again(std::max(0, int(score.plan.changed / HOP)), frame + int(WAITS / HOP));
+        net.again(std::max(0, int(score.plan.changed / HOP)), frame + waits);
         turned = -1;
         score.plan.changed = NEVER;
     }
@@ -283,8 +333,8 @@ void Line::tick(const Card& c, const Studio& s, const Manners& m) {
     // the whole frame's samples now, handed on as blocks ask for them: so they are the same in blocks of any size
     const double span = rate * HOP, from = origin + frame * span;
     const int first = int(std::ceil(from - 1e-6) - std::ceil(origin - 1e-6)), end = int(std::ceil(from + span - 1e-6) - std::ceil(origin - 1e-6));
-    played = 0;
     held = std::min(end - first, int(samples.size()));
+    played = std::clamp(int(clock - std::ceil(from - 1e-6)), 0, held); // (0, but for a line that should have begun before)
     std::fill_n(samples.begin(), held, 0.f);
     sound.add(s, c, samples.data(), held, std::max(0.0, std::ceil(from - 1e-6) - from));
 }
@@ -311,6 +361,12 @@ void Line::give(Score& to, const Kept& k) const {
     to.haveVowel = true;
     plan.push(x);
 }
+// The end of what she sings, once no note is near that would change it, and so much of the plan as the net may ask for
+void Line::goOn(double now, bool full) {
+    Planner& plan = score.plan;
+    if (plan.singing() && !full && now + AHEAD > plan.current().end + (plan.current().read.on() ? RESTS : SMALL) + 0.01) plan.rest();
+    plan.provide(now + NEEDS);
+}
 void Line::take(double now, const Card& card) {
     if (nKeys > 0) { // the hands have her: the song goes by
         int over = 0;
@@ -336,11 +392,10 @@ void Line::take(double now, const Card& card) {
                 k.off = std::max(-most, std::min(most, std::min(double(card.life.beat), most / 2) * double(chanceOf(chance, 99, uint32_t(notes)))));
             k.heard = true;
         }
-        if (when(k) < now + WAITS) k.soonest = now + WAITS;
+        if (when(k) < now + waits * HOP) k.soonest = now + waits * HOP;
         give(score, k);
     }
-    if (plan.singing() && !full && now + AHEAD > plan.current().end + (plan.current().read.on() ? RESTS : SMALL) + 0.01) plan.rest();
-    plan.provide(now + NEEDS);
+    goOn(now, full);
     int k = 0;
     for (; k < nGiven && when(kept[size_t(k)]) <= now; ++k) {
         if (kept[size_t(k)].note.kind == BREATH || mute(kept[size_t(k)])) continue;
@@ -358,9 +413,10 @@ void Line::again() {
     score = begun;
     const double now = frame * HOP;
     for (int i = 0; i < nGiven; ++i) {
-        if (when(kept[size_t(i)]) < now) kept[size_t(i)].soonest = now + WAITS;
+        if (when(kept[size_t(i)]) < now) kept[size_t(i)].soonest = now + waits * HOP;
         give(score, kept[size_t(i)]);
     }
+    goOn(now); // (as the old one has gone on, or the two would part where it did)
     // the same up to where the two plans part
     const Planner &a = was.plan, &b = score.plan;
     const auto same = [&](int i) { return std::fabs(a.phone(i).t1 - b.phone(i).t1) < 1e-6 && a.phone(i).sound == b.phone(i).sound; };
@@ -374,11 +430,10 @@ void Line::byHand(double now, const Manners& m) {
     bool acted = false;
     for (int i = 0; i < nDone; ++i) {
         const Done& d = done[size_t(i)];
-        const double t = now + WAITS;
-        seam = frame + int(WAITS / HOP);
+        const double t = now + waits * HOP;
+        seam = frame + waits;
         int at = 0;
         while (at < nKeys && keys[size_t(at)].key != d.key) ++at;
-        if (d.what == Done::STOP) { score.plan.released(t, false); score.haveVowel = false; nKeys = 0; acted = true; continue; }
         if (at < nKeys) { std::copy(keys.begin() + at + 1, keys.begin() + nKeys, keys.begin() + at); --nKeys; }
         else if (d.what == Done::LIFT) continue;
         acted = true;
@@ -419,7 +474,7 @@ void Line::byHand(double now, const Manners& m) {
         const int had = nKeys;
         nKeys = 0;
         for (int i = 0; i < had; ++i) if (down[size_t(keys[size_t(i)].key)]) keys[size_t(nKeys++)] = keys[size_t(i)];
-        if (nKeys == 0 && had > 0) { score.plan.released(now + WAITS, true); seam = frame + int(WAITS / HOP); acted = true; }
+        if (nKeys == 0 && had > 0) { score.plan.released(now + waits * HOP, true); seam = frame + waits; acted = true; }
     }
     if (!acted) return;
     begun = score; // (the song's notes that were planned are not any more, and wait until the hands let go)
@@ -428,7 +483,7 @@ void Line::byHand(double now, const Manners& m) {
 }
 
 // ====================================================================== the frames
-void Line::work(const Card& c, int most) {
+void Line::work(const Card& c) {
     if (score.plan.empty()) return;
     // a piece of work when all is well; more when what sounds comes near what is ready: a line's start, or a key
     const int ready = net.done() - frame, pieces = std::min(most, ready > 40 ? 1 : ready > 20 ? 2 : ready > 10 ? 4 : 8);
@@ -437,7 +492,7 @@ void Line::work(const Card& c, int most) {
 
 Frame Line::frameAt(const Card& c, const Manners& m, int j) {
     if (j < 0 || score.plan.empty()) return last;
-    if (net.done() <= j) { missed += j * HOP > WAITS + HOP; return last; } // (by hand, a line begins with a silence)
+    if (net.done() <= j) { missed += j > waits + 1; return last; } // (by hand, a line begins with a silence)
     near = score.plan.placeOf((j + 0.5) * HOP, std::min(near, score.plan.size() - 1));
     if (score.plan.phone(near).t0 > (j + 0.5) * HOP) near = score.plan.placeOf((j + 0.5) * HOP, score.plan.first());
     const Phone& p = score.plan.phone(near);
@@ -473,7 +528,7 @@ Frame Line::frameAt(const Card& c, const Manners& m, int j) {
     later.hz = 440 * s88m::exp2(float((score.plan.pitchAt(soon * HOP) + double(m.bend) - 69) / 12));
     dress(c, net.frame(soon), Manners(), later);
     life.climbs(c, later.env, then.sound, f);
-    life.breathe(c, score.plan, near, j, nKeys == 0 && j > seam + 100 && (near > 0 || lines > 1), f);
+    life.breathe(c, score.plan, near, j, nKeys == 0 && j > seam + 100 && (near > 0 || rested), f);
     for (int i = 0; i < BANDS; ++i) f.noise[i] += m.breath * f.voiced;
     level += (p.level - level) * (level <= 0 ? 1.f : 0.3f);
     f.gain = level;

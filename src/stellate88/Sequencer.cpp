@@ -578,7 +578,8 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
       if (singing) for (const auto& o : ip.ops) if (isSingingOp(o)) { ownBreath = o.inhale > 0; inhale = ownBreath ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); break; } } // (0: the style's own breath)
     {
         const long ks = k0 + std::clamp(long(std::lround(x.t)), 0L, long(K)) ;
-        const double step = rt.origin + double(ks) * D; // (where it is written)
+        // the step it is given out at (scheduleStep), and not the nearest: a late note at a bar's end is that bar's
+        const double step = rt.origin + double(k0 + std::clamp(long(std::floor(x.t + 1e-4f)), 0L, long(K) - 1)) * D;
         const double off = double(x.t) - double(ks - k0), written = double(k0) * D + double(x.t) * D;
         const bool level = even(tr), sways = (x.flags & MNote::SWAY) != 0;
         double at = level ? stepPos(t, ks) + off * D : rt.origin + (sways ? swayed(tr, written) : place(tr, written)) + tr.groove / 100 * 0.5;
@@ -630,6 +631,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
                 if (rt.nSung > (1 << 20)) rt.nSung = 64 + (rt.nSung & 63);
             }
         }
+        const bool hers = singing && lay < 0 && lineOf(playsOn[t]) != nullptr && singerOf(sp) != nullptr;
         if (singing && lay < 0 && rank == 0) { // (THE SINGER hears of it now: SingerTrack.cpp)
             const std::vector<Word>& words = S.tracks[size_t(ut)].words;
             singerSong(playsOn[t], t, snd, at, step, std::max(0.05, lasts), D, x.n, vel, x.lead, u >= 0 && u < int(words.size()) ? &words[size_t(u)] : nullptr);
@@ -651,7 +653,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         const uint32_t own = nextStroke(); // (its key down and its key up are one stroke's)
         const int before = numPending;
         schedule(at - early, ev::ON, t, x.n, vel, fl); // (a render shows the note on its step)
-        if (numPending > before) { Pending& e = pend[numPending - 1]; e.from = start; e.own = own; e.upVel = uint8_t(std::clamp(int(x.rv), 0, 127)); e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.step = step; e.len = float(lasts) * (singing ? 1.f : -1.f); }
+        if (numPending > before) { Pending& e = pend[numPending - 1]; e.from = start; e.own = own; e.upVel = uint8_t(std::clamp(int(x.rv), 0, 127)); e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.step = step; e.hers = hers; e.len = float(lasts) * (singing ? 1.f : -1.f); }
         if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
         // (a pad has no key up of its own, but the gear it plays has)
         if (!drum || ins.midiPort > 0) { const int b2 = numPending; // (never before its key is down, however short: on a curve the block sees to that)
@@ -792,6 +794,7 @@ void Engine::sequenceTo(double p1, double limit) {
         const double D = DIV_STEPS[tr.div];
         double fast = bpm; // (the fastest it is about to be)
         if (warpOn) for (double q = 0; q <= 16; q += 2) fast = std::max(fast, bpmNear(p1 + q));
+        if (tempoSteps) for (int q = 0; q <= 2; ++q) fast = std::max(fast, S.bpmAt(S.loop[0] + int(std::fmod(std::floor(p1 / 16) + q, loopLen / 16))));
         rt.ahead = 0; // a singer that breathes before its phrases is scheduled as far ahead as the breath
         if (tr.mode != MODE_DRUMS && !tr.words.empty())
             for (const auto& o : S.tracks[size_t(playsOn[t])].patch.ops) if (isSingingOp(o)) { const float inh = o.inhale > 0 ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); if (inh > 0) rt.ahead = (180 + inh * 2.2 + 160) / 1000 * fast / 15; break; }

@@ -35,12 +35,13 @@ try {
   await page.locator('[data-k="vocal.load"]').first().click();
   await page.waitForFunction(() => S88.herCard.state === 'in', null, { timeout: 30000 });
   await line.waitFor({ state: 'detached', timeout: 10000 });
-  assert.deepEqual(await page.evaluate(() => S88.call('singer')), { card: true, tracks: [0] });
+  assert.deepEqual(await page.evaluate(async () => { const { card, tracks } = await S88.call('singer'); return { card, tracks }; }), { card: true, tracks: [0] });
 
   const apart = await page.evaluate(async () => {
     const e = await S88Web.offline(48000);
     e.call('setSong', S88.songForEngine());
-    return e.call('singer');
+    const { card, tracks } = e.call('singer');
+    return { card, tracks };
   });
   assert.deepEqual(apart, { card: true, tracks: [0] }, 'a film and a deck have her too');
 

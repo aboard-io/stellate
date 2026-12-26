@@ -17,21 +17,11 @@ struct Engine::Singers {
     std::array<std::atomic<singer::Line*>, numTracks> line {};  // set once made, and kept
     std::atomic<const singer::Studio*> studio { nullptr };
     const Op plain;                                             // what she sings by when her patch has gone
-    int most = 8;                                               // the pieces of work each line may do at once, this block
-    uint64_t shared = ~0ull;                                    // (the block it was worked out for)
-    void share(uint64_t now);
+    struct Read { uint64_t key = 0; double bpm = 120; std::shared_ptr<const std::vector<singer::Reading>> her; };
+    std::array<Read, numTracks> read;                           // each track's phrases, and what they were worked out from
+    std::atomic<int> readings { 0 };                            // how many times any were
 };
 void Engine::SingersGone::operator()(Singers* s) const { delete s; }
-// All the singers there can be may do about so much work in one block when they are behind: 12 pieces a frame are
-// 2.4 a millisecond, and so many times that. A share each, and never less than twice what keeps up
-void Engine::Singers::share(uint64_t now) {
-    constexpr int HURRY = 10;
-    if (shared == now) return;
-    shared = now;
-    int behind = 0;
-    for (auto& l : line) if (const singer::Line* one = l.load(std::memory_order_acquire)) behind += one->hurried(double(now));
-    most = std::clamp(HURRY / std::max(1, behind), 2, 8);
-}
 std::unique_ptr<Engine::Singers, Engine::SingersGone> Engine::makeSingers() { return std::unique_ptr<Singers, SingersGone>(new Singers()); }
 
 namespace {
@@ -60,15 +50,43 @@ int octaves(const Track& t) {
     }
     return best;
 }
+// What a thing was made from, in one number: the same number, and it need not be made again
+struct Mark {
+    uint64_t h = 14695981039346656037ull;
+    void of(const void* p, size_t n) { for (size_t i = 0; i < n; ++i) h = (h ^ static_cast<const unsigned char*>(p)[i]) * 1099511628211ull; }
+    void text(const std::string& s) { num(double(s.size())); of(s.data(), s.size()); }
+    void num(double x) { of(&x, sizeof x); }
+    template <class... X> void all(X... x) { (num(double(x)), ...); }
+    uint64_t made() const { return h == 0 ? 1 : h; }
+};
+void markNotes(Mark& m, const Track& t) {
+    m.all(t.div, t.patterns.size(), t.words.size());
+    for (const Pattern& p : t.patterns) {
+        m.all(p.len, p.notes.size());
+        for (const NoteEv& n : p.notes) m.all(n.s, n.n, n.l, n.v, n.p, n.c, n.r, n.o, n.g, n.a, n.u, n.lead);
+    }
+    for (const Word& w : t.words) {
+        m.text(w.word); m.text(w.whole);
+        m.num(w.kind);
+        for (const SungEvent& e : w.ev) m.all(e.ph, e.stress, e.flags, e.note, e.start, e.dur);
+    }
+}
 // How she phrases a track's patterns, each a song of its own: HER_TAKES readings of it, so that a pattern that comes
 // round is not sung the same. All of it is worked out here, off the audio thread
 constexpr int HER_TAKES = 4;
 constexpr double QUICK = 0.22;              // s: words that go by as fast as this are patter, in any style
 constexpr double PATTER_LESS = 0.5;         // and patter wants half as much
-void readTrack(const Song& s, Track& t, const Op& o) {
-    t.her.clear();
-    if (o.phrasing <= 0 || t.words.empty()) return;
-    t.her.resize(t.words.size() * size_t(HER_TAKES));
+uint64_t readFrom(const Song& s, const Track& t, const Op& o) {
+    Mark m;
+    const singer::Card* card = singer::card();
+    m.of(&card, sizeof card);
+    m.all(s.bpm, o.phrasing, o.phraseAs, o.cons);
+    markNotes(m, t);
+    return m.made();
+}
+std::vector<singer::Reading> readTrack(const Song& s, const Track& t, const Op& o) {
+    std::vector<singer::Reading> her;
+    her.resize(t.words.size() * size_t(HER_TAKES));
     const double step = DIV_STEPS[t.div] * 15 / std::max(20.0, double(s.bpm));
     for (const Pattern& p : t.patterns) {
         std::vector<singer::Heard> notes;
@@ -107,12 +125,13 @@ void readTrack(const Song& s, Track& t, const Op& o) {
             chance.words("take " + std::to_string(take) + " ");
             const auto read = singer::readSong(notes, singer::card()->habits, double(o.cons) / 50, style, strength, chance.s, over);
             for (size_t i = 0; i < read.size(); ++i) {
-                singer::Reading& r = t.her[size_t(take) * t.words.size() + size_t(whose[i].first)];
+                singer::Reading& r = her[size_t(take) * t.words.size() + size_t(whose[i].first)];
                 r = read[i];
                 r.step = whose[i].second; r.round = p.len;
             }
         }
     }
+    return her;
 }
 float loudness(int vel, const Op& o) { return s88m::pow(float(std::max(1, vel)) / 100, o.vel / 100); }
 singer::Line::Kind kindOf(const Word* w) {
@@ -127,7 +146,13 @@ void Engine::prepareSingers() {
     singer::prepareLine();
     singers->studio.store(studioFor(sr), std::memory_order_release);
 }
+// (a new rate: what was under way was at the old one)
+void Engine::singersReset() {
+    for (auto& l : singers->line) if (singer::Line* line = l.load(std::memory_order_acquire)) line->reset();
+}
+int Engine::singerReadings() const { return singers->readings.load(std::memory_order_relaxed); }
 void Engine::provisionSingers(Song& s) {
+    s.singers = 0;
     for (int t = 0; t < std::min(numTracks, s.nTracks); ++t) {
         Track& tr = s.tracks[size_t(t)];
         const Op* wanted = singerOf(tr.patch);
@@ -136,10 +161,28 @@ void Engine::provisionSingers(Song& s) {
         tr.herOctaves = octaves(tr);
         if (singers->studio.load(std::memory_order_acquire) == nullptr) prepareSingers();
         if (singers->studio.load(std::memory_order_acquire) == nullptr) continue;
-        readTrack(s, tr, *wanted);
+        ++s.singers;
+        auto& read = singers->read[size_t(t)];
+        if (wanted->phrasing <= 0 || tr.words.empty()) read = {};
+        else if (const uint64_t key = readFrom(s, tr, *wanted); key != read.key) {
+            read = { key, std::max(20.0, double(s.bpm)), std::make_shared<const std::vector<singer::Reading>>(readTrack(s, tr, *wanted)) };
+            singers->readings.fetch_add(1, std::memory_order_relaxed);
+        }
+        tr.her = read.her; tr.herBpm = read.bpm;
         if (singers->own[size_t(t)]) continue;
         singers->own[size_t(t)] = std::make_unique<singer::Line>();
         singers->line[size_t(t)].store(singers->own[size_t(t)].get(), std::memory_order_release);
+    }
+    for (int t = 0; t < std::min(numTracks, s.nTracks); ++t) { // (any track she may hear of: hers, her words', one that plays into hers)
+        Track& tr = s.tracks[size_t(t)];
+        tr.herNotes = 0;
+        if (s.singers == 0 || tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) continue;
+        Mark m;
+        markNotes(m, tr);
+        m.all(s.swing, s.swingDiv, tr.shuffle, tr.groove, tr.human, tr.wordsFrom, tr.into);
+        for (const Scene& x : s.scenes) m.num(x.pats[t]);
+        for (const Section& x : s.sections) m.all(x.scene, x.bars, x.repeat);
+        tr.herNotes = m.made();
     }
 }
 
@@ -156,7 +199,7 @@ singer::Line* Engine::singerOn(int t) const {
 }
 // Is this operator of a voice's patch hers, and so silent in the voice?
 bool Engine::hers(const Voice& v, const Patch& P, const Op& o) const {
-    return isSinger(o) && v.layer < 0 && !v.says && singerOf(P) == &o && lineOf(v.t) != nullptr;
+    return isSinger(o) && v.byHer && v.layer < 0 && !v.says && singerOf(P) == &o && lineOf(v.t) != nullptr;
 }
 
 // How far ahead, in sixteenths, a track is scheduled for her: hers, with any of its sounds, or one whose words she sings
@@ -180,6 +223,17 @@ float Engine::singerPitch(int t, int note, const Op& o) const {
 
 double Engine::clockOf(double pos) const {
     if (warpOn) return std::floor(double(sampleClock) + double(warpFrame(pos)) + 0.501);
+    if (tempoSteps) { // (another tempo from a bar on, at once: bar by bar to the place)
+        const Song& S = cur->song;
+        const double bars = double(S.loop[1] - S.loop[0]);
+        double at = pos16, clock = double(sampleClock);
+        for (double bar = std::floor(pos16 / 16 + 1e-9);; ++bar) {
+            const double beat = sr * 15 / S.bpmAt(S.loop[0] + int(std::fmod(bar, bars)));
+            if (pos <= (bar + 1) * 16) return std::floor(clock + (pos - at) * beat + 0.501);
+            clock += ((bar + 1) * 16 - at) * beat;
+            at = (bar + 1) * 16;
+        }
+    }
     singer::Pace p;
     p.clock = double(sampleClock); p.pos = pos16; p.unit = sr * 15;
     p.bpm = bpm; p.goal = bpmGoal;
@@ -199,7 +253,7 @@ void Engine::singersHeed() {
     const SongClock clock(*this);
     for (auto& l : singers->line) {
         singer::Line* line = l.load(std::memory_order_acquire);
-        if (line != nullptr && line->busy() && playing) line->heed(clock, double(sampleClock), muted);
+        if (line != nullptr && playing) line->heed(clock, double(sampleClock), muted); // (idle too: she may wake in this block)
     }
 }
 
@@ -217,11 +271,16 @@ void Engine::singerSong(int t, int from, int snd, double at, double step, double
     n.level = loudness(vel, *o);
     n.kind = kindOf(w);
     if (w != nullptr && !singer::syllableOf(w->ev, n.s) && n.kind == singer::Line::WORD) n.kind = singer::Line::CARRY;
-    if (const Track& own = cur->song.tracks[size_t(from)]; w != nullptr && &own == &tr && !tr.her.empty() && w >= tr.words.data() && w < tr.words.data() + tr.words.size()) {
+    if (const Track& own = cur->song.tracks[size_t(from)]; w != nullptr && &own == &tr && tr.her != nullptr && w >= tr.words.data() && w < tr.words.data() + tr.words.size()) {
         const size_t u = size_t(w - tr.words.data());
-        const singer::Reading& first = tr.her[u];
+        const singer::Reading& first = (*tr.her)[u];
         const long round = first.round > 0 ? long(std::floor((step / D - first.step) / first.round + 1e-6)) : 0;
-        n.s.read = tr.her[size_t(((round % HER_TAKES) + HER_TAKES) % HER_TAKES) * tr.words.size() + u];
+        n.s.read = (*tr.her)[size_t(((round % HER_TAKES) + HER_TAKES) % HER_TAKES) * tr.words.size() + u];
+    }
+    if (n.s.read.on()) { // (its lengths were worked out at the song's tempo, and here it may be another)
+        const SongClock clock(*this);
+        const double other = (clock.at(at + len) - clock.at(at)) / sr / (len * 15 / tr.herBpm);
+        if (std::fabs(other - 1) > 0.01) { n.s.read.holds *= other; n.s.read.held *= other; n.s.read.lasts *= other; }
     }
     n.s.note = g;
     if (lead >= 0) n.s.lead = lead / 1000.0;
@@ -266,14 +325,62 @@ void Engine::singersStop() {
 // What a track (-1: all) had scheduled from `step` on is not to be played after all: another pattern or song starts there.
 // (A note that is down already, by its consonants or a loose hand, keeps its end)
 void Engine::unschedule(int t, double step) {
+    const auto goes = [&](const Pending& p) {
+        const int type = p.type & 7;
+        return (type == ev::ON || type == ev::OFF || type == ev::HR || type == ev::STEP) && (t < 0 || p.t == t) && p.step >= step - 1e-6;
+    };
+    for (int i = 0; i < numPending; ++i) if (goes(pend[i]) && (pend[i].type & 7) == ev::OFF) {
+        pend[i].isDown = true;
+        for (int j = 0; j < numPending && pend[i].isDown; ++j) pend[i].isDown = (pend[j].type & 7) != ev::ON || pend[j].own != pend[i].own;
+    }
     for (int i = 0; i < numPending;) {
-        const int type = pend[i].type & 7;
-        const bool note = type == ev::ON || type == ev::OFF || type == ev::HR || type == ev::STEP;
-        if (note && (t < 0 || pend[i].t == t) && pend[i].step >= step - 1e-6 && (type != ev::OFF || pend[i].from >= pos16)) pend[i] = pend[--numPending];
+        if (goes(pend[i]) && !((pend[i].type & 7) == ev::OFF && pend[i].isDown)) pend[i] = pend[--numPending];
         else ++i;
     }
     for (int u = 0; u < numTracks; ++u)
         if (singer::Line* line = singers->line[size_t(u)].load(std::memory_order_acquire); line != nullptr && (t < 0 || playsOn[t] == u)) line->forget(step, t);
+}
+
+// What track t had given her from a place on is given again: the notes, the words or the swing have changed, and the band
+// plays the new ones already. Not a note she has begun, nor one that is nearly there
+void Engine::singAgain(int t, double from) {
+    TrackRt& rt = trk[size_t(t)];
+    const Song& S = cur->song;
+    const double D = DIV_STEPS[S.tracks[size_t(t)].div], loopLen = double(S.loop[1] - S.loop[0]) * 16;
+    if (rt.ahead <= 0) return;
+    if (const singer::Line* line = lineOf(playsOn[t])) from = std::max(from, line->begunAt(t) + D * 0.5);
+    double origin = rt.origin;
+    if (mode == 1 && from < origin - 1e-6) origin -= loopLen; // (it had gone on to the next time round)
+    const long k = std::max(0L, long(std::ceil((from - origin) / D - 1e-6)));
+    const double edge = origin + double(k) * D;
+    if (edge >= rt.origin + double(rt.k) * D - 1e-6) return;
+    unschedule(t, edge);
+    rt.origin = origin;
+    rt.k = k;
+    rt.barK0 = -1;
+    rt.sungEnd = std::min(rt.sungEnd, edge);
+    for (auto& h : rt.sungAt) if (h.pos >= edge - 1e-6) h.end = h.pos; // (no longer sung there)
+}
+// PLAY from inside a song, for a file: it is as if the song had come here
+void Engine::singOn() {
+    sungIn = pos16 > 0;
+    if (!sungIn) return;
+    const Song& S = cur->song;
+    for (int t = 0; t < S.nTracks; ++t) {
+        singer::Line* line = lineOf(playsOn[t]);
+        const Track& tr = S.tracks[size_t(t)];
+        const long here = long(pos16 / DIV_STEPS[tr.div]);
+        bool sang = false;
+        for (long k = 0; line != nullptr && k < here && !sang; ++k) {
+            int pat = 0, local = 0;
+            if (!patternFor(t, k, pat, local)) continue;
+            for (const NoteEv& n : tr.patterns[size_t(pat)].notes) sang = sang || n.s == local;
+        }
+        if (sang) line->resumes();
+    }
+}
+void Engine::singAgain() {
+    for (int t = 0; t < cur->song.nTracks; ++t) singAgain(t, pos16 + before16(pos16, 0.06));
 }
 
 // ---- her sound
@@ -294,7 +401,6 @@ bool Engine::renderSinger(int t, int i0, int i1) {
         if (!other) line->stop();
         o = &singers->plain;
     }
-    singers->share(sampleClock);
     singer::Manners m;
     m.breath = (o->breath - 50) * 0.24f;    // 50: as she is; 12 dB either way
     m.effort = (o->effort - 50) / 10;
@@ -312,7 +418,7 @@ bool Engine::renderSinger(int t, int i0, int i1) {
     for (int i = i0; i < i1; i += 256) {
         const int n = std::min(256, i1 - i);
         std::fill_n(x, n, 0.f);
-        line->add(*card, *singers->studio.load(std::memory_order_acquire), m, x, n, sampleClock + uint64_t(i), singers->most);
+        line->add(*card, *singers->studio.load(std::memory_order_acquire), m, x, n, sampleClock + uint64_t(i), cur->song.singers, sungIn);
         for (int j = 0; j < n; ++j) {
             L[i + j] += x[j] * left; R[i + j] += x[j] * right;
             peaks[t] = std::max(peaks[t], std::fabs(x[j] * gain));

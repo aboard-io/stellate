@@ -44,6 +44,23 @@ module.exports = (H, assert) => {
     const s = sung(); s.tracks[4].mute = 1;
     assert.deepStrictEqual(room(s), []);
   };
+  T['voice room: the one who sings, not a bass that talks'] = () => {
+    const s = sung(), bass = s.tracks[1];
+    bass.patch.ops[0] = M.op({ type: 'VOICE', engine: 3 }); bass.lyric = 'move your body';
+    bass.patterns[0].notes = [{ s: 0, n: 36, l: 2, v: 100 }, { s: 8, n: 38, l: 2, v: 100 }];
+    const roles = ['DRUMS', 'VOICE', 'KEYS', 'PAD', 'VOICE']; // (as SMART MIX has them)
+    assert.strictEqual(A.leadVoice(s), 4);
+    s.tracks[4].patterns[0].notes = [];
+    assert.strictEqual(A.leadVoice(s), -1, 'nobody sings');
+    assert.deepStrictEqual(A.voiceRoomOps(s, roles), []);
+  };
+  T['voice room: a track that comes later gets its bell, and the voice is not brought up again'] = () => {
+    const s = sung(), once = O.applyAll(s, room(s)), voice = JSON.stringify([once.tracks[4].level, once.tracks[4].eq]);
+    once.tracks[3].inserts = [];
+    const twice = O.applyAll(once, room(once));
+    assert.strictEqual(twice.tracks[3].inserts.length, 1);
+    assert.strictEqual(JSON.stringify([twice.tracks[4].level, twice.tracks[4].eq]), voice);
+  };
   T['voice room: a full chain is left alone, an equaliser set by hand too'] = () => {
     const s = sung(), full = [1, 2, 3].map(() => M.insert({ type: 'DRIVE' }));
     s.tracks[2].inserts = full; s.tracks[4].eq = { ...M.EQ_DEFAULTS(), mid: 50 };

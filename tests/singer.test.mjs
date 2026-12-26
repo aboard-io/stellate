@@ -123,7 +123,8 @@ const tune = (notes, more = {}) => ({ v: 2, name: 'T', bpm: 120, mix: { gain: 1,
   for (const cards of [[], undefined]) {
     const e = await start(cards && { cards });
     e.call('setSong', JSON.stringify(line(patchOf())));
-    assert.deepEqual(e.call('singer'), { card: !cards, tracks: [0] }, 'and the engine says which');
+    const { card, tracks } = e.call('singer');
+    assert.deepEqual({ card, tracks }, { card: !cards, tracks: [0] }, 'and the engine says which');
   }
 }
 assert.equal(SINGER, SUNG + 1);

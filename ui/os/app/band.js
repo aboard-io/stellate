@@ -93,8 +93,8 @@ const tell = (/** @type {string} */ s) => { Host.say(s); };
 // SMART MIX on a song the band just made, before the screen takes it (so a song made is one undo step): the engine's
 // smartMix (src/stellate88/SmartMix.h) with the genre's lean (B.smartMixOpts: its profile, EQ, dynamics, loudness and
 // space), its ops applied here. Without an engine (node, a stub): the song as it is.
-/** @template {SongData} S @param {S} song @param {string} genre @returns {Promise<S>} */
-async function smartMixBuilt(song, genre) {
+/** @template {SongData} S @param {S} song @param {string} genre @param {(lead: number) => boolean} [wants] is that voice to have room made for it? @returns {Promise<S>} */
+async function smartMixBuilt(song, genre, wants = () => true) {
   if (!M.smartMix || !M.call) return song;
   try {
     // (smartProfile reads a genre's name too)
@@ -103,7 +103,8 @@ async function smartMixBuilt(song, genre) {
     const r = await M.call('smartMix', Object.assign({ song: JSON.stringify(song) }, opts));
     if (r && Array.isArray(r.ops) && r.ops.length) song = window.S88Ops.applyAll(song, r.ops);
     // a sung lead: the band makes room for its words
-    const room = A.voiceRoomOps(/** @type {any} */ (song), (r?.report?.tracks || []).reduce((/** @type {string[]} */ a, /** @type {{ t: number, role: string }} */ q) => { a[q.t] = q.role; return a; }, []));
+    const roles = (r?.report?.tracks || []).reduce((/** @type {string[]} */ a, /** @type {{ t: number, role: string }} */ q) => { a[q.t] = q.role; return a; }, []);
+    const room = wants(A.leadVoice(/** @type {any} */ (song))) ? A.voiceRoomOps(/** @type {any} */ (song), roles) : [];
     if (room.length) song = window.S88Ops.applyAll(song, room);
     // the genre's console: the song through it, still one step (docs/CONSOLES.md)
     if (A.consoleFor) { await L.presetsReady('consoles'); const desk = A.consoleFor(genre); if (desk) song = await A.throughConsole(song, desk.name); }
@@ -123,7 +124,7 @@ function mixIn(/** @type {string} */ name) {
     try {
       const before = M.song;
       let out = band.moreLike(JSON.parse(JSON.stringify(M.song)), { genre: name, amount: amt, seed: U.band.seed });
-      out = await smartMixBuilt(out, name);
+      out = await smartMixBuilt(out, name, lead => A.hasVoiceRoom(before, lead)); // (a song without that room did not ask for it)
       if (!A.replaceSong(out, 'MIX IN ' + name + ' ' + amt + '%')) throw Error(A.songNo);
       if (A.chart().state === 'STOPPED') A.transport('PLAY'); else if (M.flush) M.flush();
       tell(line('Pushed ' + amt + '% toward ' + name + ': ', changed(before, M.song)));

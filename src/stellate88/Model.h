@@ -801,7 +801,11 @@ struct Track {
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own
     int into = -1;            // PLAYS INTO: the track whose instrument its notes play (songFromJson checks it); -1: its own
-    std::vector<singer::Reading> her; // THE SINGER: how she phrases each of `words`, HER_TAKES times over
+    // THE SINGER: how she phrases each of `words`, HER_TAKES times over, and the tempo that was read at. (The engine keeps
+    // it from song to song, and works it out again when what it comes from has changed)
+    std::shared_ptr<const std::vector<singer::Reading>> her;
+    double herBpm = 120;
+    uint64_t herNotes = 0;    // all that a note is given to a singer with: another, and what she has heard of is given again
     int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY
@@ -1128,6 +1132,7 @@ struct Song {
     // the tempo curve (Tempo.h): curve, the points with the swell over them (SONG mode); lilt, the swell alone at the
     // song's tempo (no points, or a scene looping). Neither: the steady clock, and an older stepped map's `tempo`
     TempoMap curve, lilt;
+    int singers = 0;          // the tracks THE SINGER sings (SingerTrack.cpp)
     double bpmAt(int bar) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= bar) b = t.second; else break; } return b; }
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
     std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)

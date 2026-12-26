@@ -311,6 +311,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.pedalWaiting = v.laneCaught = v.posted = false;
     v.says = sayAll;
     owned(v, striking);
+    v.byHer = striking.hers && lineOf(t) != nullptr;
     v.held = !drum;
     v.released = false;
     v.note = note;
@@ -710,6 +711,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     v.note = note;
     v.posted = false;
     owned(v, striking);
+    v.byHer = striking.hers && lineOf(v.t) != nullptr;
     v.pitchTarget = keyPitch(v.t, note);
     v.glideMs = glideTime(P, flags);
     const double was = v.pitch;

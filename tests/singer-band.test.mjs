@@ -56,26 +56,27 @@ function meet([band, her]) {
   return b.map(({ t, is }) => { const near = h.filter(x => x.is === is).sort((p, q) => Math.abs(p.t - t) - Math.abs(q.t - t))[0]; return { t, late: near && Math.abs(near.t - t) < 0.25 ? near.t - t : null }; });
 }
 /** Played as the page plays it: what each does (seconds, then a thing to do), and both stems */
-async function live(s, secs, then = []) {
-  const e = await X.openEngine(factory, roms, RATE), out = [new Float32Array(secs * RATE), new Float32Array(secs * RATE)];
+async function live(s, secs, then = [], from = 0) {
+  const e = await X.openEngine(factory, roms, RATE), out = s.tracks.map(() => new Float32Array(secs * RATE));
   e.call('setSong', JSON.stringify(s));
   const n = e.openStems().tracks;
   assert.ok(n >= 2);
   for (let i = 0; i < 40; ++i) e.process(BLOCK);
   e.call('transport', { mode: s.sections ? 'SONG' : 'PATTERN', rec: false, metro: false });
+  if (from) e.call('locate', { bar: from / 16 });
   e.call('play');
   const todo = [...then];
   for (let i = 0; i + BLOCK <= out[0].length; i += BLOCK) {
     if (todo.length && i >= todo[0][0] * RATE) todo.shift()[1](e);
     e.process(BLOCK);
-    for (const k of [0, 1]) out[k].set(e.stem(k, BLOCK)[0], i);
+    for (const k of out.keys()) out[k].set(e.stem(k, BLOCK)[0], i);
   }
   return out;
 }
-async function exported(s, from = 0) {
-  const map = model.S88.tempoMap(s), times = Float64Array.from({ length: 65 }, (_, i) => map ? map.at(i) : i * 15 / s.bpm);
-  const r = await X.render(await X.openEngine(factory, roms, RATE), { song: s, rate: RATE, format: '32f', times, from, to: 64, tail: 0, stems: true, midi: 'played', meter: { num: 4, den: 4 } }, {});
-  return Promise.all(['BAND', 'LEAD'].map(async name => {
+async function exported(s, from = 0, to = 64) {
+  const map = model.S88.tempoMap(s), times = Float64Array.from({ length: to + 1 }, (_, i) => map ? map.at(i) : i * 15 / s.bpm);
+  const r = await X.render(await X.openEngine(factory, roms, RATE), { song: s, rate: RATE, format: '32f', times, from, to, tail: 0, stems: true, midi: 'played', meter: { num: 4, den: 4 } }, {});
+  return Promise.all(s.tracks.map(t => t.name).map(async name => {
     const f = r.stems.files.find(x => x.name.includes(name)), b = await new Blob(f.parts).arrayBuffer(), v = new DataView(b), at = b.byteLength - Math.round(r.seconds * RATE) * 8;
     return Float32Array.from({ length: Math.round(r.seconds * RATE) }, (_, i) => v.getFloat32(at + i * 8, true));
   }));
@@ -102,6 +103,7 @@ const SONGS = {
   'a tempo that climbs': [song(LINE)],
   'a tempo that climbs, swung': [song({ ...LINE, ...SWUNG })],
   'a swell': [song({ swell: 60, ...SWUNG })],
+  'another tempo at each bar': [song({ tempo: [{ bar: 0, bpm: 80 }, { bar: 1, bpm: 150 }, { bar: 2, bpm: 70 }, { bar: 3, bpm: 130 }] })],
 };
 const tests = {};
 for (const [name, [s]] of Object.entries(SONGS)) {
@@ -143,6 +145,40 @@ tests['PHRASING takes the same liberties, whatever the time'] = async () => {
   const [a, b] = await Promise.all([song({}, {}, { phrasing: 80 }), song(SWUNG, {}, { phrasing: 80 })].map(s => live(s, 9.4))), p = meet(a), q = meet(b);
   if (process.env.SAY) for (const x of [p, q]) console.log(x.map(y => `${y.t.toFixed(2)}:${y.late === null ? '-' : (y.late * 1000).toFixed(0)}`).join(' '));
   for (const x of [p, q]) assert.ok(x.length >= 28 && x.every(y => y.late !== null && Math.abs(y.late - usual) < 0.15));
+};
+
+// ---- four of them, who enter together on a beat, over a tone with the same notes: eight bars, a rest before the fifth
+const FOUR = [1, 2, 3, 4].map(i => 'LEAD ' + i);
+function quartet() {
+  const places = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30].flatMap(x => [x, x + 64]).sort((a, b) => a - b);
+  const s = song({ swing: 62, swingDiv: 8, tempo: [{ bar: 0, bpm: 90, to: 'LINE' }, { bar: 8, bpm: 130 }], sections: [{ scene: 's', bars: 8 }], scenes: [{ id: 's', name: 'S', pats: [0, 0, 0, 0, 0] }] }, {}, { places, len: 128, phrasing: 60 });
+  for (const t of s.tracks) for (const n of t.patterns[0].notes) n.l = 2;
+  const [band, her] = s.tracks;
+  return { ...s, tracks: [band, ...FOUR.map(name => ({ ...her, name }))] };
+}
+const far = (a, b) => { let d = 0, s = 0; for (let i = 0; i < Math.min(a.length, b.length); ++i) { d += (a[i] - b[i]) ** 2; s += b[i] ** 2; } return 10 * Math.log10(d / (s + 1e-20) + 1e-12); };
+/** the same, a sample earlier or later at the most (a place on a tempo curve falls between two) */
+const alike = (x, y) => Math.min(...[-1, 0, 1].map(k => far(k < 0 ? x : x.slice(k), k < 0 ? y.slice(-k) : y)));
+const cut = (x, a, b) => x.slice(Math.round(a * RATE), Math.round(b * RATE));
+tests['four singers together, in swing on a tempo curve: twice round, sought and exported, as they are heard live'] = async () => {
+  const s = quartet(), map = model.S88.tempoMap(s), once = map.at(128), fifth = map.at(64);
+  const twice = await live(s, 2 * once - 0.3), over = 0.1; // (after a rest, the turn from the last pitch before it is made in silence)
+  const rest = [[map.at(32) - over, fifth + over], [map.at(96) - over, once + over], [once + map.at(32) - over, once + fifth + over]];
+  // each meets the band, the first time and the second
+  for (const k of [1, 2, 3, 4]) together([twice[0], twice[k]], 50, rest, 0.15);
+  // a file of it all is what was heard, and so is one from bar 5: the same sound, not only the same time
+  const file = await exported(s, 0, 128), late = await exported(s, 64, 128);
+  for (const k of [1, 2, 3, 4]) {
+    const all = far(cut(file[k], 0, once - 0.4), cut(twice[k], 0, once - 0.4)), five = alike(cut(late[k], 0.02, once - fifth - 0.4), cut(twice[k], fifth + 0.02, once - 0.4));
+    if (process.env.SAY) console.log(FOUR[k - 1], all.toFixed(0), five.toFixed(0));
+    assert.ok(all < -60, `${FOUR[k - 1]}: the file is ${all.toFixed(0)} dB from what is heard`);
+    assert.ok(five < -20, `${FOUR[k - 1]}: the file from bar 5 is ${five.toFixed(0)} dB from it`);
+  }
+  // four are four, not one four times as loud
+  assert.ok(far(twice[1], twice[2]) > -6, 'the first two sing alike');
+  // PLAY from bar 5: only the first word has no time for its consonants
+  const jump = await live(s, once - fifth - 0.3, [], 64);
+  for (const k of [1, 2, 3, 4]) together([jump[0], jump[k]], 14, [[0, 0.4], [map.at(96) - fifth - 0.1, 99]], 0.15);
 };
 
 let failed = 0;

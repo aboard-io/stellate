@@ -1,7 +1,7 @@
 // THE SINGER's line (docs/SINGER.md, "In the engine"): one woman, singing one track.
 //
 // A song's notes are given to her a second and a half before they sound, and she plans, works out her frames and
-// sings them. Played by hand she cannot know what comes: she begins 30 ms after a key, consonants first, and holds the
+// sings them. Played by hand she cannot know what comes: she begins 30 ms or more after a key, consonants first, and holds the
 // vowel until the key is let go.
 // A song's notes are kept by their place in the song, and her plan is made from them. Whatever moves them (a tempo, a
 // pattern that takes over, a mute, a key played by hand) throws away what is planned and has not begun, and it is
@@ -70,19 +70,23 @@ public:
     void press(int key, float midi, float level, Kind kind, const Syllable& s);
     void lift(int key);
     void letGo();                           // every key comes up
-    void stop();                            // the transport stopped or jumped: nothing that was to come is sung
+    void stop();                            // the transport stopped or jumped: she fades at once, and what was to come goes
+    void resumes() { lines = 1; }           // (after a stop) the song goes on from inside: she has sung before, and breathes
     void hush();                            // silence at once. A song's next notes are still sung
     // each block, before its notes: where the song is now, and which tracks are muted (a bit for each)
     void heed(const Clock& c, double now, uint32_t muted);
     void forget(double step, int track);    // a track's notes from here on are not to be sung after all (-1: any track's)
+    // the place the last note of a track's that has begun is written at (far back: none has)
+    double begunAt(int track) const { return haveLatest && latest.note.track == track ? latest.note.step : -1e300; }
     // is there anything to sing, or still sounding?
-    bool busy() const { return awake || nNotes > 0 || nDone > 0; }
+    bool busy() const { return awake || nNotes > 0 || nDone > 0 || fades(); }
     bool holds() const { return down.any(); } // a key is down
-    bool hurried(double now) const;         // little is ready of what sounds next, or she is about to begin
-    int singsWith() const { return with; }  // the sound (Syllable::note) of what she sings now, or is about to
-    // n samples from `clock` on, added to out. `most`: how many pieces of work she may do at once when she is behind
-    void add(const Card& c, const Studio& s, const Manners& m, float* out, int n, uint64_t clock, int most = 8);
+    int singsWith() const;                  // the sound (Syllable::note) of what she sings now, or is about to
+    // n samples from `clock` on, added to out. singers: how many the song has, who may all be behind at one moment.
+    // begun: a line that should have begun before `clock` is sung as if it had (all of that work is done now: for a file)
+    void add(const Card& c, const Studio& s, const Manners& m, float* out, int n, uint64_t clock, int singers = 1, bool begun = false);
     int late() const { return missed; }     // frames that were not ready in time
+    int ready() const { return net.done() - frame; } // frames worked out ahead of the one that sounds
 private:
     struct Kept {
         Note note;
@@ -102,17 +106,20 @@ private:
     };
     static constexpr int PIECES = 12;       // a frame's work is done in so many pieces, evenly over its time
     static constexpr int NOTES = 128, KEYS = 16, DONE = 32;
-    void wake(double at, const Kept& first);
-    void tick(const Card& c, const Studio& s, const Manners& m);
+    void wake(double at, const Kept* first);
+    void tick(const Card& c, const Studio& s, const Manners& m, double now);
+    void fade(const Card& c, const Studio& s);
+    bool fades() const { return ending || tailAt < tailEnd; }
     void take(double now, const Card& card);
     // what she is told to sing: the plan, and the vowel a "-" goes on with
     struct Score { Planner plan; Syllable vowel; bool haveVowel = false; };
     void give(Score& to, const Kept& k) const;
+    void goOn(double now, bool full = false);
     void again();
     void drop(int from, int to);
     bool mute(const Kept& k) const { return (muted >> (k.note.track & 31)) & 1; }
     void byHand(double now, const Manners& m);
-    void work(const Card& c, int most);
+    void work(const Card& c);
     Frame frameAt(const Card& c, const Manners& m, int j);
     double seconds(double sample) const { return (sample - origin) / rate; }
 
@@ -140,7 +147,7 @@ private:
     std::bitset<128> down;                  // the keys as they are now, whatever she has yet heard of
     bool loose = false;                     // some came up that nothing in `done` says
     // what the hands did since the last frame
-    struct Done { enum What { PRESS, LIFT, STOP } what = PRESS; int key = 0; float midi = 60, level = 1; Kind kind = WORD; Syllable s; };
+    struct Done { enum What { PRESS, LIFT } what = PRESS; int key = 0; float midi = 60, level = 1; Kind kind = WORD; Syllable s; };
     std::array<Done, DONE> done;
     int nDone = 0;
 
@@ -150,13 +157,20 @@ private:
     double origin = 0, rate = 48000;        // the sample her frame 0 stands at
     long piece = 0;                         // the next piece of work, counted from frame 0
     int frame = 0;                          // the frame that is sounding
-    int near = 0, seam = -1000, missed = 0, lines = 0;
+    int near = 0, seam = -1000, missed = 0;
+    int lines = 0;                          // begun since the last stop
+    bool rested = false;                    // this one had the time before it for a breath
+    int waits = 6, most = 8;                // the frames from a key to what it does, and the work she may do at once (shareOf)
     int turned = -1;                        // the sound whose voicing was worked out last, and that
     int turnedFrom = 0;
     Turn turn;
     Frame last;
     std::array<float, 1024> samples;        // the frame that is sounding (a frame is 960 samples at 192 kHz)
     int played = 0, held = 0;
+    int rises = 0;                          // so many samples more until she is as loud as she is: she was let in late
+    bool ending = false;                    // stopped: what sounded fades, in `tail`
+    std::array<float, 2048> tail;
+    int tailAt = 0, tailEnd = 0;
     float level = 1;
 };
 

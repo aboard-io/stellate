@@ -432,6 +432,32 @@ void lines() {
     check(!line.busy(), "by hand: she stops");
     check(loudest < 1.5 && power(out) > 1e-4, "by hand: a voice, and no louder than one");
 }
+// A long note while the tempo glides: where it ends moves at every step, and what is worked out of the vowel before that
+// is not thrown away
+struct Glides : Clock {
+    double beat = 48000;
+    double at(double place) const override { return std::floor(place * beat + 0.5); }
+};
+void glides() {
+    const Studio s(48000);
+    static Line line;
+    line.reset();
+    Glides clock;
+    Line::Note note;
+    note.place = note.step = 1; note.length = 8; note.midi = 64; note.s = notesOf("clementine").said[0];
+    line.sung(note, clock);
+    float out[128];
+    int least = 1000;
+    for (size_t at = 0; at < 48000 * 6; at += 128) {
+        std::fill_n(out, 128, 0.f);
+        if (at > 48000 * 2 && at < 48000 * 4) clock.beat -= 3; // (a glide of two seconds, 5 % faster)
+        line.heed(clock, double(at), 0);
+        line.add(*card(), s, Manners(), out, 128, at);
+        if (at > 48000 * 2) least = std::min(least, line.ready());
+    }
+    std::printf("a long note in a tempo that glides: at least %d frames ready\n", least);
+    check(least > 40, "a glide throws nothing away that it does not change");
+}
 void wav(const std::string& path, const std::string& name, int rate) {
     // (from where the phrase's plan begins, so that tools/sing/tests can measure the one by the other)
     std::vector<float> x = asInASong(name, rate, 128);
@@ -467,7 +493,7 @@ int main(int argc, char** argv) {
     if (what != "plan" && what != "phrase" && openCard()) {
         if (what.empty() || what == "frames") frames();
         if (what.empty() || what == "sound") sounds();
-        if (what.empty() || what == "line") lines();
+        if (what.empty() || what == "line") lines(); glides();
         if (what == "cost") cost();
         if (what == "wav" && argc > 3) wav(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 48000);
     }

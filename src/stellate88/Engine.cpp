@@ -127,6 +127,7 @@ void Engine::prepare(double rate, int block) {
     const int vbCount = 4 * (maxBlock / CTL + 2) + 1;
     for (int k = 0; k < vbCount; ++k) vblocks.push_back(std::make_unique<VoiceBlock>());
     if (graph.workerCount() > 0) workerBlocks();
+    singersReset();
     prepareSingers();
     sendBuf.assign(size_t(numFx * 2 * maxBlock), 0.f);
     fxOut.assign(size_t(numFx * 2 * maxBlock), 0.f);
@@ -160,6 +161,7 @@ void Engine::prepare(double rate, int block) {
     keyPadBuf.assign(size_t(numTracks * 8 * maxBlock), 0.f);
     keyScratch.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     ownKey.assign(size_t(maxBlock), 0.f);
+    silence.assign(size_t(maxBlock), 0.f);
     busP.assign(size_t(numTracks * maxBlock), 0.f); // ---- CHIP (63.1): the CONSOLE bus
     busT.assign(size_t(numTracks * maxBlock), 0.f);
     for (auto& d : busDc) d[0] = d[1] = 0;
@@ -403,6 +405,8 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     if (held) for (int t = 0; t < numTracks; ++t) { const int m = cur->song.tracks[size_t(t)].mode; keysNow[t] = m != MODE_DRUMS && m != MODE_AUDIO; }
     // (an edit is the same song still, and a note played while it is made goes on. Another song is another take)
     const bool another = cur != nullptr && (cur->song.name != p->song.name || cur->song.seed != p->song.seed);
+    uint64_t sang[numTracks] = {}; // (what each of a singer's tracks had to sing)
+    if (held) for (int t = 0; t < numTracks; ++t) sang[t] = cur->song.tracks[size_t(t)].herNotes;
     // retired only now: the message thread may delete it at once, so nothing above may read it after this
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
@@ -448,6 +452,12 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
             unschedule(t, edge);
             rt.k = k;
             rt.barK0 = -1;
+        }
+    else if (held && playing) // (an edit: the band plays it now, and so does she)
+        for (int t = 0; t < S.nTracks; ++t) {
+            const int words = S.tracks[size_t(t)].wordsFrom;
+            const auto edited = [&](int u) { return u >= 0 && u < S.nTracks && sang[u] != 0 && S.tracks[size_t(u)].herNotes != sang[u]; };
+            if (edited(t) || edited(words)) singAgain(t, pos16 + before16(pos16, 0.06));
         }
     return true;
 }

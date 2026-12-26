@@ -323,6 +323,8 @@ public:
     // message thread (or before audio starts)
     void prepare(double sampleRate, int maxBlock);
     void setSnapshot(std::unique_ptr<Snapshot> s);
+    void singersReset();
+    int singerReadings() const; // how many times a track's phrases have been worked out
     void prepareSingers();   // THE SINGER's card has come, or the rate changed (not on the audio thread while it plays)
     void collectGarbage();
     bool command(const Command& c) { return commands.push(c); }
@@ -463,7 +465,7 @@ public:
     static constexpr bool byHand(uint32_t own) { return own == HAND || (own >= KEY && own < FreeFormEngine::STROKE); }
     static constexpr int channelOf(uint32_t own) { return own >= KEY && byHand(own) ? int(own >> 7) & 31 : 0; }
     // from: where it was written, if it was; upVel: how its key comes up; src: the channel whose expression it follows
-    struct Stroke { uint32_t own = 0; double from = 0; uint8_t upVel = 64; bool written = false; uint8_t src = 0; };
+    struct Stroke { uint32_t own = 0; double from = 0; uint8_t upVel = 64; bool written = false; uint8_t src = 0; bool hers = true; }; // (hers: THE SINGER, where she sings, has been told of it)
     int noteOn(int t, int note, int vel, int flags = 0, int snd = -1, int u = -2, int ut = -1, int lead = -1);
     void noteOff(int t, int note, int rvel = 64, uint32_t own = HAND); // rvel: the release velocity (section 57.3)
     float laneOut(int t, int dst) const; // tests: a lane's value on track t now (LaneDst; < 0 none), its shape applied
@@ -863,11 +865,11 @@ private:
     // pat: a STEP's pattern; an ON's sound + 1 (0: the track's). u, ut, lead: a sung note's syllable, the track whose
     // words it is in, its consonants' lead (NoteEv). chord: a STEP's (root | tones << 4)
     // layer: an ON or OFF for a MANGLE operator's layer (-1 the track's own)
-    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; int32_t before = 0; double from = 0; uint32_t own = 0; uint8_t upVel = 64; double step = -1e300; }; // (len: a STEP's length, in sixteenths; own, from, upVel: an ON's Stroke; an OFF's own, and where its ON is; step: the place its note is written at, before swing and consonants)
+    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; int32_t before = 0; double from = 0; uint32_t own = 0; uint8_t upVel = 64; double step = -1e300; bool hers = false, isDown = false; }; // (len: a STEP's length, in sixteenths; own, from, upVel: an ON's Stroke; an OFF's own, and where its ON is; step: the place its note is written at, before swing and consonants)
     static constexpr int maxPending = 4096;
     Pending pend[maxPending];
     int numPending = 0;
-    struct Due { int off; uint8_t type; int8_t t; uint8_t note, vel, flags; double pos; int16_t pat, local; int32_t pass; int16_t u, lead; int8_t ut, layer; uint16_t chord; float len; int seq; int16_t x; int32_t before; double from; uint32_t own; uint8_t upVel; }; // (seq: its place as taken, which orders events at one position)
+    struct Due { int off; uint8_t type; int8_t t; uint8_t note, vel, flags; double pos; int16_t pat, local; int32_t pass; int16_t u, lead; int8_t ut, layer; uint16_t chord; float len; int seq; int16_t x; int32_t before; double from; uint32_t own; uint8_t upVel; bool hers; }; // (seq: its place as taken, which orders events at one position)
     Due due[maxPending];
 
     // buffers
@@ -936,6 +938,11 @@ private:
     void singerLift(int t, int note);
     void singerRelease(int t, bool now);
     void unschedule(int t, double step);
+    void singAgain(int t, double from);
+    void singAgain();
+    void singOn();
+    bool tempoSteps = false; // the song's tempo changes at a bar at once (no curve)
+    bool sungIn = false;     // PLAY from inside a song, for a file: her first word there has its consonants before it
     void singersStop();
     void singersHeed();
     bool renderSinger(int t, int i0, int i1);
@@ -966,6 +973,7 @@ private:
     std::vector<float> keyBuf;                 // numTracks * maxBlock: a keyed track's voices, mono (a COMPRESSOR's, a NOISE GATE's, a VOCODER's key)
     std::vector<float> keyPadBuf;              // numTracks * 8 * maxBlock: a keyed pad's voices, mono
     std::vector<float> keyScratch;             // 2 * maxBlock: a keyed pad's voice, on its way into its track
+    std::vector<float> silence;   // maxBlock of it: the key of a voice that is muted
     std::vector<float> ownKey;                 // maxBlock: a slot's own signal as its key (when it high-passes it)
     int padSplit[numTracks] = {}, padKeyMask[numTracks] = {};
     uint32_t trackKeyMask = 0;

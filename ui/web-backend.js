@@ -633,6 +633,7 @@ async function call(cmd, ...args) {
 let offRoms = null;
 /** what an export's own engine needs (ui/export-worker.js): the program, the ROMs, the cards in use; the bytes are shared, not copied */
 async function exportRoms() {
+  await (booted || (booted = boot())); // (until then there is nothing to wait for, and THE SINGER's card would be left out)
   if (banked) await banked.catch(() => {});
   const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
   return { wasm: wasmBytes || await need('s88engine.wasm?v=107'), lib: roms.lib, tables: roms.tables,

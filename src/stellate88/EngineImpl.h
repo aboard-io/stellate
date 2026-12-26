@@ -187,6 +187,7 @@ struct Engine::Voice {
     float rackNow[12] = {}, rackGoal[12] = {};
     int rackLeft[12] = {};
     bool says = false;   // (SAY IT: SUNG reads the line)
+    bool byHer = false;  // (THE SINGER was told of its note: SingerTrack.cpp. Else SUNG sings it, to its end)
     // whose note this is (Engine::Stroke): the number its key down and its key up were given, 0 a hand's. Only a key up with
     // the same number lets it go, so an end that comes late cannot stop the stroke after it, nor a pattern a player's key
     uint32_t own = 0;

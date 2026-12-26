@@ -231,15 +231,28 @@ const voiceBells = (s, key) => {
   });
   return Object.assign(x, { p });
 };
-/** the track of the one who sings the words, alone: -1 for none @param {Song} s */
-A.leadVoice = s => s.tracks.findIndex(t => !t.mute && t.mode !== 3 && t.mode !== 4
-  && (t.patch?.ops || []).some((/** @type {any} */ o) => o && o.type === 'VOICE' && !((o.choir | 0) > 1))
-  && (!!t.lyric || (t.patterns || []).some(p => (p.notes || []).some(n => n.w))));
+/** the track of the one who sings the words, alone: -1 for none. A bass that talks is not it, and one who sings (SUNG,
+ * SINGER) comes before a voice that only speaks its notes. (SMART MIX calls every track with a VOICE a voice, so its word is not asked)
+ * @param {Song} s */
+A.leadVoice = s => {
+  const all = s.tracks.map(t => {
+    const notes = (t.patterns || []).flatMap(p => p.notes || []);
+    const o = (t.patch?.ops || []).find((/** @type {any} */ q) => q && q.type === 'VOICE' && !((q.choir | 0) > 1) && q.level !== 0);
+    if (!o || !notes.length || t.mute || t.mode === 3 || t.mode === 4 || t.role === 'BASS' || t.role === 'DRUMS') return 0;
+    if (!t.lyric && !notes.some(n => n.w)) return 0;
+    const middle = notes.map(n => n.n).sort((a, b) => a - b)[notes.length >> 1];
+    return (/** @type {any} */ (o).engine | 0) >= 5 ? 2 : middle >= 48 ? 1 : 0;
+  });
+  return all.includes(2) ? all.indexOf(2) : all.indexOf(1);
+};
+/** is there room for that voice already, on any track? @param {Song} s @param {number} key */
+A.hasVoiceRoom = (s, key) => s.tracks.some(t => A.inserts(t).some(x => x && x.type === 'SURGICAL EQ' && x.key === key));
 /** what makes room for that voice; nothing where it has been made. roles: each track's part in the mix, as SMART MIX says
  * @param {Song} s @param {string[]} roles @returns {Op[]} */
 A.voiceRoomOps = (s, roles = []) => {
   const key = A.leadVoice(s), /** @type {Op[]} */ ops = [];
   if (key < 0) return ops;
+  const lifted = A.hasVoiceRoom(s, key); // (she is brought up once, however many tracks come later)
   s.tracks.forEach((t, i) => {
     const l = A.inserts(t), role = t.role && t.role !== 'AUTO' ? t.role : roles[i] || (t.mode === 1 ? 'BASS' : 'KEYS'), at = A.insertFree(l);
     if (i === key || t.mode === 3 || t.mode === 4 || role === 'BASS' || role === 'DRUMS' || at >= MAX_INS) return;
@@ -247,8 +260,9 @@ A.voiceRoomOps = (s, roles = []) => {
     ops.push(...A.insOps(s, { t: i }, q => { q[at] = voiceBells(s, key); return q; }));
   });
   const eq = Object.assign({}, M.EQ_DEFAULTS(), s.tracks[key].eq || {});
-  if (ops.length && Math.abs(eq.mid - 64) < 0.5) ops.push(O.set(['tracks', key, 'eq'], Object.assign(eq, { on: 1, mid: 64 + 3.2 * VOICE_LIFT.db, midF: Math.round(55 + 72 * Math.log(VOICE_LIFT.hz / 1000) / Math.log(8)), midQ: 51 })));
-  if (ops.length) ops.push(O.set(['tracks', key, 'level'], Math.min(100, Math.round((s.tracks[key].level ?? 80) * 10 ** (VOICE_LIFT.level / 20)))));
+  if (!ops.length || lifted) return ops;
+  if (Math.abs(eq.mid - 64) < 0.5) ops.push(O.set(['tracks', key, 'eq'], Object.assign(eq, { on: 1, mid: 64 + 3.2 * VOICE_LIFT.db, midF: Math.round(55 + 72 * Math.log(VOICE_LIFT.hz / 1000) / Math.log(8)), midQ: 51 })));
+  ops.push(O.set(['tracks', key, 'level'], Math.min(100, Math.round((s.tracks[key].level ?? 80) * 10 ** (VOICE_LIFT.level / 20)))));
   return ops;
 };
 /** what may play as an insert: a music effect that works, or a rack @param {any} p */

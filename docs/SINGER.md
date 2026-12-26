@@ -254,14 +254,20 @@ is planned and has not begun, and it is planned again. One idea serves them all:
 
 - A tempo, or a curve of it: she stays on the beat.
 - Another pattern, a section, a mute, another song: it takes over on its bar, and what she was given after it is unsung.
-- Stop, a seek, playing again: everything goes, and the same place is sung the same.
+- Stop, a seek, playing again: she fades in 10 ms, everything goes, and the same place is sung the same. Her chance comes
+  from the place in the song and the track, not from what came before.
+- Other notes, other words, another swing, while the song plays: she has them 60 ms later. The note she is in goes on.
 - A key played by hand while the song plays: she sings it, then goes on with the song.
 
-A change of words or notes reaches her up to 1.7 s late. The controls below act at once, but for PHRASING, which needs
-the next notes.
+The controls below act at once, but for PHRASING, which needs the next notes. How she phrases a track is worked out when
+its notes, its words, the tempo or PHRASING change, and for no other knob.
 
-**Several singers** share the work of catching up. In WebAssembly, in blocks of 128 (2.67 ms), four who begin together took
-4.5 ms in the worst block; now 1.4 to 1.6 ms, and 0.55 on average.
+**From inside a song.** PLAY from a bar has no time before it, so her first word there is late by its consonants. A file
+has the time: it begins as if she had been singing already, and is what is heard when the song is played through.
+
+**Several singers** share the work of catching up. The share hangs on how many the song has, and never on who is behind, so
+they too are the same in blocks of any size. A key waits longer with more of them: 30 ms with up to three, 35 with four,
+55 with five or more.
 
 **The card** is read once for all engines, under a lock, and refused if a number in it cannot be. When it does not come, the page
 says so beside the words, and can fetch it again (`loadSinger`). A film, a deck, karaoke and an export use the same card.
@@ -269,8 +275,9 @@ The engine's `singer` command says whether it is in, and which tracks are hers.
 
 **By hand** nothing is known ahead, and she does this:
 
-- A key's first consonant starts 30 ms after it. Consonants take their shortest times (`least`), so the vowel comes
-  30 ms after the key for "ah" and about 100 ms for "stay". They cannot be early.
+- A key's first consonant starts 30 ms after it (a little more with four singers or more in the song). Consonants take
+  their shortest times (`least`), so the vowel comes 30 ms after the key for "ah" and about 100 ms for "stay". They cannot
+  be early.
 - A note has no known length. The vowel is held until the key is let go, then the word's last consonants are sung.
 - Each key takes the next syllable of the words. On `-`, or on a second key while one is down with no word to sing,
   the vowel moves to the new pitch at once.
@@ -313,7 +320,8 @@ FOLK, PATTER and POPULAR, and choosing SINGER takes the song's (`phraseAs`, 0 to
 Heard alone her words are told apart: 97 % of them. In a band it was half. So the mixer makes room (`mix.voiceRoom`,
 `ui/os/app/mix.js`): on each part with chords or a tune, a SURGICAL EQ keyed by her track goes down 4 dB at 2.5 kHz and
 3 dB at 800 Hz while she sings, and only then. She gets 3 dB at 2.2 kHz and 1.5 dB of level. A written song with words
-gets it after SMART MIX, for any solo voice.
+gets it after SMART MIX, for the one who sings them. MIX IN gives it only to a song that had it. While she is muted, nothing
+makes room for her.
 
 | New River, the words written down by blind listeners | Right | Clear, out of 10 |
 | --- | --- | --- |
@@ -338,7 +346,8 @@ Six hearings each, of one song. `node tools/listen/ears.mjs words` counts them.
 
 `build/engine/s88singer` checks the first four and the phrasing (`cost` measures). `node tests/singer.test.mjs` plays her in a
 track, and `node tests/singer-play.test.mjs` does to her what people do: stops, jumps, tempos, other songs, keys.
-`node tests/singer-band.test.mjs` holds her to the band: in swing, a bending tempo, a loop and after a jump, live and exported.
+`node tests/singer-band.test.mjs` holds her to the band: in swing, a bending tempo, a loop and after a jump, live and
+exported, and four of her with each other.
 `node tools/sing/engine/hear.mjs` writes a phrase or a song, as the engine sings it.
 
 ## A new voice

@@ -284,6 +284,113 @@ const tests = {
     assert.equal(load(e, good), 1, 'and the card itself is taken');
     assert.equal(load(e, good), 1, 'twice');
   },
+  async 'keys on four singers at once: each is heard at once and whole, in blocks of any size'() {
+    const four = song([0, 1, 2, 3].map(t => track([], { lyric: 'strong winds', midiCh: 1, level: t ? 0 : 80, patch: patchOf({ phrasing: 0 }) })));
+    const sing = async block => { const e = await open(four, { block }); e.on(64); const x = e.process(RATE)[0]; return x; };
+    const [a, b, c] = [await sing(128), await sing(32), await sing(2048)];
+    const begins = a.findIndex(v => Math.abs(v) > 1e-4) / 48;
+    assert.ok(begins < 40, `she begins ${begins.toFixed(0)} ms after the key`);
+    assert.ok(apart(a, b) < 1e-4 && apart(a.slice(0, 22 * 2048), c.slice(0, 22 * 2048)) < 1e-4, `blocks of 32: ${apart(a, b).toFixed(3)} apart, of 2048: ${apart(a, c).toFixed(3)}`);
+  },
+  async 'four singers sought into the middle of a song: the same in blocks of any size'() {
+    const words = ['strong', 'winds', 'break', 'stone'];
+    const four = song([0, 1, 2, 3].map(t => track(Array.from({ length: 16 }, (_, i) => note(i * 4, 60 + t * 3 + i % 3, 4, words[(i + t) % 4]))) ),
+      { scenes: [{ id: 's', name: 'S', pats: [0, 0, 0, 0] }], sections: [{ scene: 's', bars: 4 }] });
+    const sing = async block => { const e = await open(four, { block }); e.call('transport', { mode: 'SONG' }); e.call('locate', { bar: 2 }); e.call('play'); return e.process(3 * 48128)[0]; };
+    const [a, b, c] = [await sing(128), await sing(32), await sing(1024)];
+    assert.ok(apart(a, b) < 1e-4 && apart(a, c) < 1e-4, `blocks of 32: ${apart(a, b).toFixed(3)} apart, of 1024: ${apart(a, c).toFixed(3)}`);
+  },
+  async 'stop and play, or a jump back, in the middle of a word: the same as the first time'() {
+    const e = await open(song([track([note(0, 60, 14, 'la'), note(16, 67, 14, 'lee')])], { scenes: [{ id: 's', name: 'S', pats: [0] }], sections: [{ scene: 's', bars: 4 }] }));
+    e.call('transport', { mode: 'SONG' }); e.call('play');
+    const first = e.sec(3), gone = Math.round(0.02 * RATE); // (what was sounding fades in 10 ms)
+    for (const at of [0.08, 0.11, 0.6, 2.05]) {
+      for (const how of [() => { e.call('stop'); e.call('play'); }, () => e.call('locate', { bar: 0 })]) {
+        e.call('stop'); e.sec(1); e.call('play'); e.sec(at);
+        how();
+        if (how.toString().includes('locate')) continue; // (a locate waits for its bar)
+        const again = e.sec(3);
+        assert.ok(apart(first.slice(gone), again.slice(gone)) < 0.03, `after ${at} s they are ${apart(first.slice(gone), again.slice(gone)).toFixed(3)} apart`);
+      }
+    }
+  },
+  async 'a late note at the end of a bar is that bar\'s, whatever comes next'() {
+    const e = await open(song([track([], { patterns: [{ name: 'A', len: 16, notes: [note(4, 60, 8, 'la'), { ...note(15, 67, 6, 'la'), o: 70 }] }, { name: 'B', len: 16, notes: [] }] })]));
+    e.call('play'); e.sec(1.99);
+    e.call('queuePattern', 0, 1);
+    const x = e.sec(1.5);
+    near(key(x, 0.2, 0.5), 67, 'the late note goes on to its end');
+    silent(x, 1.1, 1.5, 'then the empty pattern');
+  },
+  async 'the first note with a muted track on her instrument, in big blocks'() {
+    const la = [note(0, 72, 30, 'lee')];
+    const e = await open(song([track([]), track(la, { patch: tone, playsInto: 0, mute: 1 })]), { block: 4096 });
+    e.call('play');
+    silent(e.process(4096 * 24)[0], 0, 2, 'a muted hand');
+  },
+  async 'other notes and words, and another swing, while she sings: hers are the new ones when the band\'s are'() {
+    const line = (n, w, more) => song([track(Array.from({ length: 16 }, (_, i) => note(i * 4, n, 4, w))), track(Array.from({ length: 16 }, (_, i) => note(i * 4, n, 4)), { patch: tone, level: 0 })], more);
+    const e = await open(line(60, 'la'));
+    e.call('play'); e.sec(2.1);
+    e.set(line(67, 'lee'));
+    const x = e.sec(1.4);
+    near(key(x, 0.1, 0.3), 60, 'the word she is in');
+    for (const at of [0.55, 1.05]) { near(key(x, at, at + 0.2), 67, `the new notes ${at} s after`); says(x, at, at + 0.25, 'EE', 'and the new words'); }
+  },
+  async 'her card comes while a song plays: the other voice ends its word, and no word is lost'() {
+    const e = await open(song([track(Array.from({ length: 16 }, (_, i) => note(i * 4, 64, 4, 'la')))]), { cards: ['vox-ml'] });
+    const bytes = readFileSync(new URL('../ui/cards/singer.bin', import.meta.url));
+    e.call('play'); heard(e.sec(1.7), 1, 1.6, 'the other voice');
+    const p = e.m._malloc(bytes.length), n = e.m._malloc(8);
+    e.m.stringToUTF8('singer', n, 8); e.m.HEAPU8.set(bytes, p);
+    assert.equal(e.m._s88_load_card(n, 0, p, bytes.length), 1);
+    const x = e.sec(4);
+    for (let t = 0; t < 3.9; t += 0.25) heard(x, t, t + 0.25, `${t} s after her card came`);
+  },
+  async 'room is made for her only while she is heard'() {
+    // (the bells of mix.voiceRoom, 4 dB at 2.5 kHz and 3 dB at 800 Hz, keyed by her track)
+    const flat = hz => [hz, 50, 30, 0, 0, 60, 50, 50, 50, 100];
+    const bells = [71, 50, 8.8, 0, 0, 25, 38.9, 65, 59, 100, 54.2, 50, 17.1, 0, 0, 25, 41.7, 65, 59, 100, ...[30, 42, 54, 66, 78, 90].flatMap(flat), 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, 0];
+    const room = { type: 'SURGICAL EQ', key: 0, keyPad: -1, keyHp: 0, on: 1, mix: 100, mode: 0, steps: 65535, p: bells };
+    const s = (mute, keyed) => song([track(Array.from({ length: 16 }, (_, i) => note(i * 4, 64, 4, 'la')), { mute }), track(Array.from({ length: 16 }, (_, i) => note(i * 4, 79, 4)), { patch: tone, inserts: keyed ? [room] : [] })]);
+    const band = async (mute, keyed) => { const e = await open(s(mute, keyed)); e.call('play'); const x = e.sec(2.5); return db(x, 1, 2.4); };
+    const plain = await band(1, false), muted = await band(1, true);
+    near(muted, plain, 'the band with her muted, in dB', 0.1);
+    assert.ok(await band(0, true) < await band(0, false) - 0.1, 'and there is room when she is heard');
+  },
+  async 'the first word of a section whose sound is hers is sung as that sound asks'() {
+    const two = first => song([track([], { patch: first, sounds: [{ name: 'HER', patch: patchOf({ cons: 20, phrasing: 0 }) }], patterns: [{ name: 'A', len: 16, notes: [] }, { name: 'B', len: 16, notes: [note(0, 67, 15, 'strong')] }] })],
+      { scenes: [{ id: 'a', name: 'A', pats: [0] }, { id: 'b', name: 'B', pats: [1] }], sections: [{ scene: 'a', bars: 1 }, { scene: 'b', bars: 1, pc: [1] }] });
+    const sing = async first => { const e = await open(two(first)); e.call('transport', { mode: 'SONG' }); e.call('play'); return e.sec(3); };
+    const after = await sing(tone), same = await sing(patchOf({ cons: 20, phrasing: 0 }));
+    heard(after, 2, 3, 'the word');
+    assert.ok(apart(after, same) < 0.02, `after another sound it is ${apart(after, same).toFixed(2)} from what it is after her own`);
+  },
+  async 'another sample rate while she sings: the next key is heard at once'() {
+    const e = await open(byHand('la'));
+    e.on(60); e.sec(1);
+    e.m._s88_init(96000, 128);
+    e.off(60); e.process(9600); e.on(67);
+    const x = e.process(96000 / 2)[0], begins = x.findIndex(v => Math.abs(v) > 0.01) / 96;
+    assert.ok(begins > 0 && begins < 100, `she begins ${begins.toFixed(0)} ms after the key`);
+  },
+  async 'a knob that is not hers does not have her phrases worked out again'() {
+    const e = await open(song([track(Array.from({ length: 16 }, (_, i) => note(i * 4, 64, 4, 'la')), { patch: patchOf({ phrasing: 80 }) }), track([], { patch: tone })]));
+    const read = e.call('singer').read;
+    assert.equal(read, 1);
+    for (const [path, v] of [[['tracks', 1, 'patch', 'cut'], 60], [['tracks', 0, 'patch', 'ops', 0, 'breath'], 70], [['tracks', 0, 'patch', 'res'], 20]]) e.call('setValues', [[path, v]]);
+    assert.equal(e.call('singer').read, read, 'three other knobs');
+    e.call('setValues', [[['tracks', 0, 'patch', 'ops', 0, 'phrasing'], 30]]);
+    assert.equal(e.call('singer').read, read + 1, 'PHRASING itself');
+  },
+  async 'a word over two notes swells the same at a tempo that is not the song\'s'() {
+    const sing = async (bpm, tempo) => {
+      const e = await open(song([track([note(0, 64, 12, 'la'), note(12, 67, 20, '-'), note(40, 60, 8, 'lee')], { patch: patchOf({ phrasing: 80 }) })], { bpm, ...(tempo ? { tempo } : {}), scenes: [{ id: 's', name: 'S', pats: [0] }], sections: [{ scene: 's', bars: 4 }] }));
+      e.call('transport', { mode: 'SONG' }); e.call('play'); return e.sec(11);
+    };
+    const right = await sing(60), other = await sing(180, [{ bar: 0, bpm: 60 }]);
+    for (let t = 0.5; t < 7.4; t += 0.3) near(db(other, t, t + 0.3), db(right, t, t + 0.3), `the level at ${t.toFixed(1)} s, dB`, 2.5);
+  },
   async 'the engine says whether she can sing'() {
     const e = await start({ cards: [] });
     assert.equal(e.call('singer').card, false);
