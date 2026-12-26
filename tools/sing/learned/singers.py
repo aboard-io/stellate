@@ -16,7 +16,7 @@ from vocoder.grid import HOP
 
 HOME = Path.home() / 'dev/stellate-ref/voice/vocalset/FULL'
 WAYS = ('scales/straight', 'arpeggios/straight', 'scales/slow_forte', 'arpeggios/slow_forte', 'scales/slow_piano',
-        'long_tones/straight', 'long_tones/forte')
+        'long_tones/straight', 'long_tones/forte', 'scales/belt', 'arpeggios/belt')
 MANY = 24                    # harmonics kept
 LEAST = 40                   # frames: a note this long, after its edges are cut off
 

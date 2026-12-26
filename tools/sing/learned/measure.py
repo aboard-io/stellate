@@ -58,7 +58,7 @@ def late(hers, net):
 
 
 def kept_back(singer, sheets, sounds=None):
-    ways = np.load(where.MADE / 'ways.npz')
+    ways = np.load(singer.ways)
     rows = {k: [] for k in ('lsd', 'worst', 'level', 'voicing', 'flat', *SHOWN)}
     lean = {k: [] for k in SHOWN}
     move = {(who, gap): [] for who in ('hers', 'net') for gap in (1, 5, 20)}
