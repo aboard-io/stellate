@@ -302,6 +302,7 @@ F('lead.chop', word(WORDS.chop), r => uncode(WORDS.chop, r.chop), (r, v) => { r.
 flagged('lead.in_thirds', 'HARM', 'A second voice in the choruses');
 flagged('lead.tremolo', 'TREM', 'Long notes are picked over and over');
 flagged('lead.hers', 'HERS', 'A woman sings it, though its way of singing is a man\'s');
+flagged('lead.his', 'HIS', 'A man sings it, though its way of singing is a woman\'s');
 F('lead.sings', text, r => r.voice, (r, v) => { r.voice = v.toUpperCase(); }, 'How the singer sings', 'voice');
 const MUTED = 'Muted: a mute in the bell of a horn, a hand on the strings of anything plucked, a darker tone for the rest';
 const LOOPED = 'The beats of its part that go round, whatever the bar has: 5 or 7 beside a band in four, or loops that never meet';
@@ -366,7 +367,7 @@ const PLAIN = { dated: 'stellate', tempo: 120, meter: '4/4', feel: { swing: 50, 
   drums: Object.assign({ plays: true, kit: 'Standard kit, sampled', rolls: false, steady: false, cycle: false, with_bass: false }, Object.fromEntries(Object.keys(LANES).map(k => [k, []])), { level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }),
   bass: { sound: 'Finger bass, model', player: 'BASS', line: [], walks: false, slides: false, mute: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
   chords: { sound: 'Grand piano, model', player: 'KEYS', line: [], plays: 'chords', mute: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
-  lead: { sound: 'Saw lead', player: 'LEAD', line: [], phrases: 'vary', in_thirds: false, tremolo: false, hers: false, mute: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }, style: { air: false, glue: 4 } };
+  lead: { sound: 'Saw lead', player: 'LEAD', line: [], phrases: 'vary', in_thirds: false, tremolo: false, hers: false, his: false, mute: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }, style: { air: false, glue: 4 } };
 
 // ---- maps
 const get = (m, path) => path.split('.').reduce((o, k) => o == null ? undefined : o[k], m);
@@ -433,7 +434,7 @@ function make(m, c = {}) {
   r.flags.sort((a, b) => FLAGS.indexOf(a) - FLAGS.indexOf(b));
   return { genre: r };
 }
-const FLAGS = ['ACID', 'HARM', 'HUMAN', 'LOCK', 'SQUARE', 'LEADGTR', 'LEAN', 'SPLIT', 'NOKIT', 'TREM', 'ROLLS', 'STEADY', 'CYCLE', 'HERS'];
+const FLAGS = ['ACID', 'HARM', 'HUMAN', 'LOCK', 'SQUARE', 'LEADGTR', 'LEAN', 'SPLIT', 'NOKIT', 'TREM', 'ROLLS', 'STEADY', 'CYCLE', 'HERS', 'HIS'];
 // changes players know by name, by their degrees from 0
 const CHANGES = { '0 4 5 3': 'FOUR', '0 5 3 4': 'DOOWOP', '1 4 0 5': 'HOUSE', '1 4 0 0': 'TWOFIVE', '0 5 2 6': 'MINOR', '0 6 5 4': 'ANDALUSIAN', '0 0 0 0 3 3 0 0 4 3 0 4': 'TWELVE', '0 3 0 0 3 3 0 0 4 3 0 4': 'QUICK CHANGE', '0 5 1 4': 'I-VI-II-V', '2 5 1 4': 'III-VI-II-V' };
 function near(w, all) { const d = (a, b) => { const p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; ++i) { let q = p[0]; p[0] = i; for (let j = 1; j <= b.length; ++j) { const z = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, q + (a[i - 1] === b[j - 1] ? 0 : 1)); q = z; } } return p[b.length]; };

@@ -8,6 +8,7 @@
 //   L.list(modules, graph)          all of them
 //   L.watch(host, {graph, modules, track, lamps, tell})   after each draw of the rack in HOST
 //                                   TELL(notes) hears which notes the engine holds on the track, whoever plays them
+//                                   Of LAMPS, one with HEAR is no lamp: a page's own reading of an output, HEAR(v) as it is, null when nothing sounds
 //   L.key(note | 0)                 a key of the page's own keyboard, so that a lamp does not wait for the engine to say so
 //   L.stop()                        all off
 //   L.show(lamp, el, state, v, blind)   one of them as bright as V, for a page that keeps its own time; STATE {shown: 0, lit: ''}
@@ -42,12 +43,14 @@ const told = () => !!(on && on.plan && on.plan.asks.length && on.frame && on.fra
 
 function watch(host, { graph, track, lamps, tell }) {
   if (on && on.track !== track) { note = 0; held = []; }
-  const els = new Map([...host.querySelectorAll('[data-rkf]')].map(e => [e.dataset.rkf, e])), live = lamps.filter(l => els.has(l.id)), was = on && on.track === track ? on : null;
-  const old = new Map(was ? was.live.map((l, i) => [l.id, was.state[i]]) : []);
+  const els = new Map([...host.querySelectorAll('[data-rkf]')].map(e => [e.dataset.rkf, e])), live = lamps.filter(l => l.hear || els.has(l.id)), was = on && on.track === track ? on : null;
+  const old = new Map(was ? was.live.map((l, i) => [l.id, { ...was.state[i], el: was.els[i] }]) : []);
   // (a panel made again while it sounds goes on from where its lamps were)
   on = { host, graph, track, live, tell, els: live.map(l => els.get(l.id)), read: null, plan: null, made: null, frame: null, serial: -1, last: 0,
     state: live.map(l => ({ v: 0, shown: 0, lit: '', until: 0, ...(old.has(l.id) ? { v: old.get(l.id).v, until: old.get(l.id).until } : {}) })) };
-  live.forEach((l, i) => { if (on.state[i].v) show(l, on.els[i], on.state[i], on.state[i].v, false); });
+  // (one that was not made again shows what it did)
+  live.forEach((l, i) => { const w = old.get(l.id); if (w && w.el === on.els[i]) Object.assign(on.state[i], { shown: w.shown, lit: w.lit }); });
+  live.forEach((l, i) => { if (on.state[i].v && !l.hear) show(l, on.els[i], on.state[i], on.state[i].v, false); });
   hear(); if (tell) tell(held); ask(); rack.live(); if (note) run();
 }
 /** the engine asked for these lamps' readings, once for each program it is given */
@@ -64,7 +67,7 @@ function hear() { if (chained || !M()) return; chained = true; const E = M(), wa
 function begin(n) { note = n; t0 = now(); off = 0; if (on) { on.read = null; if (T().still()) on.state.forEach(s => { s.v = 0; }); run(); } }
 function key(n) { if (n) { mine = n; begin(n); } else if (mine) { mine = 0; if (note && !off) off = now(); } }
 function run() { if (!frame) frame = root.requestAnimationFrame(step); }
-function dark() { if (!on) return; on.live.forEach((l, i) => { on.state[i].v = 0; on.state[i].until = 0; show(l, on.els[i], on.state[i], 0, false); }); }
+function dark() { if (!on) return; on.live.forEach((l, i) => { on.state[i].v = 0; on.state[i].until = 0; if (l.hear) l.hear(null); else show(l, on.els[i], on.state[i], 0, false); }); }
 /** how much of its own colour, and of its second: a voltage below nought, a mix past full scale */
 const first = q => Math.max(0, Math.min(1, q)), second = q => Math.max(0, -q, q - 1);
 function show(l, el, s, v, blind) {
@@ -91,7 +94,7 @@ function step(ms) {
   const still = T().still(), fall = Math.exp(-secs / FADE); how.f0 = 440 * 2 ** (((note || held[held.length - 1] || 60) - 69) / 12);
   const guess = said ? null : reckon(t);
   on.live.forEach((l, i) => {
-    const s = on.state[i]; let v = 0, blind = false;
+    const s = on.state[i]; let v = 0, blind = false; if (l.hear) { l.hear(said && Q().engine(on.frame, on.plan.at[i], got) ? got.last : null); return; }
     if (l.kind === 'key') v = note && !off || said && held.length ? 1 : 0;
     else if (l.kind === 'set') v = l.set ? 1 : 0;
     else if (said) v = Q().engine(on.frame, on.plan.at[i], got) ? Q().light(l, got, how) : 0;

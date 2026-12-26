@@ -188,12 +188,14 @@ const std::deque<FxDecl>& table() {
     return t;
 }
 const FxDecl& declOf(const Decl& d) { for (const FxDecl& f : table()) if (&f.d == &d) return f; return table().front(); }
+bool isFx(const Decl& d) { return &declOf(d).d == &d; } // (or another that stands once for its track: UnitDrone.cpp)
 
 } // namespace
 
 int fxSlots(int cycles) { return (cycles + 29) / 30; } // (a price is three cycles a nanosecond, a slot ten nanoseconds)
 bool fxHeavy(const Decl& d, const Json& config, const float* set) {
     if (!d.spread) return false;
+    if (!isFx(d)) return d.need.slots >= fxHeavySlots;
     const int type = declOf(d).type;
     static const Song none {};
     int cost;
@@ -202,7 +204,7 @@ bool fxHeavy(const Decl& d, const Json& config, const float* set) {
     return fxSlots(cost) >= fxHeavySlots;
 }
 int fxLate(const Decl& d, const Json& config, const float* set, double sr) {
-    if (!d.spread) return 0;
+    if (!d.spread || !isFx(d)) return 0;
     const int type = declOf(d).type;
     static const Song none {};
     if (type == INS_USER) return BLOCK + microLatency(mc::fromJson(config["program"]), set, sr);

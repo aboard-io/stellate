@@ -2202,12 +2202,39 @@ rack-whole-patch = Patch
 rack-whole-scale = Scale
 rack-whole-leads = Reset leads
 rack-whole-as-drawn = Controls as drawn
+rack-cube-waves = Waves
+rack-cube-before = The waves before these
+rack-cube-after = The waves after these
+rack-cube-place = place
+rack-lab-program = Program
+rack-lab-tuning = Tuning
+rack-85-keys = Keys play
+rack-85-plays = With the song
+rack-85-song = The whole piece
+rack-85-patterns = A pattern for each of the track's
+rack-more = All settings
+rack-drone-routes = What the LFOs move
+rack-drone-lfo = From
+rack-drone-moves = It moves
+rack-drone-connect = Connect
+rack-drone-take-away = Take away
+rack-drone-from = From
+rack-drone-into = Into
+rack-drone-feedback-n = Feedback { $n }
+rack-drone-note = Note and level
+rack-drone-delay = Delay
+rack-drone-pulse = Pulse
+rack-drone-place = Places in the room
+rack-drone-bank = Filter bank
+rack-drone-tubes = Tubes
+rack-drone-add-voice = An effect for voice { $n }
+rack-drone-add-all = An effect for all
 rack-whole-riff = Its tune in a pattern
 rack-whole-steps = Its steps in a pattern
 rack-whole-tune-in = The tune of { $name } is a new pattern
 rack-whole-apart-tip = Put the modules this instrument is built of in its place
-rack-tracks-most = A song has { $most } drum machines in its racks at most. Take one out, or put this one on a track by itself.
-rack-tracks-room = The engine plays { $most } tracks at most, and a drum machine in a rack is one of them. Take out a track or a machine first.
+rack-tracks-most = A song has { $most } drum machines and STELLATE 85s in its racks at most. Take one out, or put this one on a track by itself.
+rack-tracks-room = The engine plays { $most } tracks at most. A drum machine in a rack is one of them, and a STELLATE 85 is four. Take out a track or a machine first.
 rack-tracks-keys = The keys play { $name }. To play the others, choose Give the keys to the rack in its menu
 rack-tracks-give = { $name ->
     [x] Give the keys to the rack
@@ -4601,10 +4628,9 @@ files-dropped-on-pads = { $count ->
    *[other] { $files } are on { $pads }
     }
 files-dropped-on-sound = { $name } plays { $files }
-files-is-kept-under-songs-yours = { $name } is kept, under Songs, Yours
+files-is-saved-under-songs-yours = Saved { $name }, under Songs, Yours
 files-is-on = { $name } is on { $track }
 files-is-open-undo-brings-the-last = { $name } is open. Undo brings the last one back
-files-it-couldn-t-be-kept = It couldn’t be kept: { $error }
 files-it-couldn-t-be-saved = It couldn’t be saved: { $error }
 files-link-copied = { $audio ->
         [yes] The link is copied. It contains the song without its recordings.
@@ -4779,6 +4805,7 @@ folder-recording = Recording
 folder-recordings = Recordings
 folder-rhythm = Rhythm
 folder-rock = Rock
+folder-rooms = Rooms
 folder-sampled = Sampled
 folder-screen = Screen
 folder-song = Song
@@ -4990,9 +5017,9 @@ io-buffer-auto = Automatic
 io-buffer-live = Small, for playing live
 io-buffer-songs = Large, for listening
 io-buffer-gaps = { $gaps ->
-    [one] { $gaps } gap in the sound
-   *[other] { $gaps } gaps in the sound
-  } since the page opened
+        [one] { $gaps } gap in the sound
+       *[other] { $gaps } gaps in the sound
+    } since the page opened
 io-bus-name = { $dir ->
         [in] New input bus name
        *[other] New output bus name
@@ -5473,6 +5500,7 @@ parts-reduction = What its gate and compressor take off now
 parts-release = Release
 parts-s = S
 parts-put-up-two-microphones = Put up two microphones
+parts-take-the-microphones-down = Take the microphones down
 parts-solo-button = Solo { $value }
 parts-takes-away-everything-over-it = Takes away everything over it
 parts-takes-away-everything-under-it = Takes away everything under it
@@ -5895,8 +5923,9 @@ song-menu-earlier-none = No earlier copies yet
 song-menu-earlier-note = kept as you work
 song-menu-export = Export…
 song-menu-export-note = sound, notes, video
-song-menu-keep-copy = Keep a copy
-song-menu-keep-copy-note = in this browser
+song-menu-save = Save
+song-menu-save-note = in this browser
+song-menu-save-as = Save as…
 song-menu-keymap-classic = Classic
 song-menu-keymap-pencil = Pencil
 song-menu-keymap-stellate = { -short-brand }

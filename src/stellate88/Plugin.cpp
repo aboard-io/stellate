@@ -334,8 +334,9 @@ public:
         const std::lock_guard<std::mutex> lock(studioLock);
         studio.syncTable(true);
         studio.syncLoops(true); // (61.5: the loops as takes, saved with the song's)
+        const s88::Json song = studio.savedSong(); // (without a rack that is only looked at, or a pattern that is only tried)
         juce::ValueTree state("stellate88");
-        state.setProperty("song", juce::String(studio.songJson(true)), nullptr);
+        state.setProperty("song", juce::String(song.dump()), nullptr);
         state.setProperty("loopTrim", studio.engine().loopTrimMs.load(), nullptr); // (61.5: the round trip's hand trim)
         state.setProperty("follow", studio.engine().follow.load(), nullptr);
         state.setProperty("mpe", int(studio.engine().mpeNow.load()), nullptr); // (the zones and their bend ranges: Mpe.h)
@@ -375,7 +376,7 @@ public:
         state.appendChild(samples, nullptr);
         // ---- the takes and cubes the song plays (section 44), with their ids
         juce::ValueTree media("media");
-        std::set<int> used = s88::mediaOfSong(studio.song());
+        std::set<int> used = s88::mediaOfSong(song);
         for (int id : studio.tableTakes()) used.insert(id);
         for (int id : studio.loopTakes()) used.insert(id);
         for (const auto& kv : studio.media().items) {
@@ -480,7 +481,7 @@ public:
 
         e.selected = int(state.getProperty("selected", 0));
         studio.setTransport(state.getProperty("mode", 0), 0, state.getProperty("metro", 0), state.getProperty("quant", 100));
-        studio.setSong(state.getProperty("song").toString().toStdString());
+        studio.restoreSong(state.getProperty("song").toString().toStdString());
         studio.samplesChanged();
     }
 

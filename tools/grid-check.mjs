@@ -12,7 +12,7 @@ const KINDS = {
   type: [/^font(-size)?$/, [12, 14, 15, 18, 24, 30]],
   space: [/^(gap|(row|column)-gap|padding.*|margin.*)$/, SPACE],
   corner: [/^border-radius$/, [0, 1, 2, 3, 6, 12]],
-  height: [/^(min-)?height$/, [0, 1, 2, 3, 6, 12, 18, 24, 30, 36, 42, 48, 60, 84]],
+  height: [/^(min-)?height$/, [0, 1, 2, 3, 6, 12, 18, 24, 30, 36, 42, 45, 48, 60, 72, 84]],
 };
 const sheets = ['ui', 'ui/kit'].flatMap(d => fs.readdirSync(path.join(root, d)).filter(f => f.endsWith('.css')).map(f => d + '/' + f)).sort();
 
@@ -27,7 +27,7 @@ for (const f of sheets) {
     // (in calc a number is a part of a sum, and a font's second number is the height of its line)
     for (const [, n] of value.replace(/\/\s*[\d.]+px/g, '').matchAll(/(?<![\w.])(\d+(?:\.\d+)?)px/g)) {
       all++;
-      if (KINDS[kind][1].includes(Number(n))) continue;
+      if (KINDS[kind][1].includes(Number(n)) || (kind === 'height' && n > 84 && n % 6 === 0)) continue;
       off[f]++;
       kinds[kind] = (kinds[kind] || 0) + 1;
     }

@@ -172,3 +172,20 @@
   .mk-range b { grid-column: 1 / -1 }
   .mk-range button { min-height: 32px }
 }
+/* the settings of an instrument that its drawing has no place for (ui/kit/rack-lab-face.js): the page's own controls, over the page, as large as they are anywhere */
+.rk-all { width: min(1000px, 100vw - 24px); max-width: none; max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 14px; background: #e6e9e8; color: var(--pl-ink, #1c1e21); overflow: hidden; }
+.rk-all[open] { display: flex; flex-direction: column; }
+.rk-all::backdrop { background: rgba(20, 24, 28, .45); }
+.rk-all-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid rgba(20, 24, 28, .16); }
+.rk-all-top h2 { margin: 0; font-size: 18px; } .rk-all .rk-all-top .pl-b { min-height: 44px; min-width: 72px; }
+.rk-all-body { flex: 1 1 auto; overflow: hidden auto; overscroll-behavior: contain; }
+.rk-set-say { margin: 0; padding: 8px 16px 0; min-height: 20px; font-size: 14px; } .rk-set-say:empty { padding: 0; min-height: 0; }
+.rk-set { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+.rk-set details { border-radius: 12px; background: #f3f4f3; } .rk-set summary { display: flex; align-items: center; min-height: 48px; padding: 0 14px; font-size: 16px; font-weight: 700; cursor: pointer; border-radius: 12px; }
+.rk-set summary::before { content: '▸'; width: 20px; } .rk-set details[open] > summary::before { content: '▾'; } .rk-set summary:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: -2px; }
+.rk-set-in { display: flex; flex-direction: column; gap: 14px; padding: 4px 14px 14px; } .rk-set-in:empty { padding: 0; }
+.rk-set-row, .rk-set-new { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 10px; }
+.rk-set .pl-b, .rk-set .pl-pick { min-height: 44px; min-width: 44px; } .rk-set-pick { display: grid; gap: 4px; min-width: 0; font-size: 13px; font-weight: 600; } .rk-set-pick .pl-pick { max-width: 100%; font-size: 16px; }
+.rk-set-body { display: flex; flex-direction: column; gap: 12px; }
+.rk-set-lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rk-set-lines li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border-radius: 10px; background: #fff; }

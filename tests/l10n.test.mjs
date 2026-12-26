@@ -240,10 +240,11 @@ console.log('l10n: English patterns, web view, language changes, Intl and source
 {
   const { nameIn, wholeIn } = createRequire(import.meta.url)('../ui/music-labels.js'), room = n => x => x.length <= n;
   const down = name => [20, 7, 4, 2, 1, 0].map(n => nameIn(name, room(n)));
-  assert.deepEqual(down('Chorus 1'), ['Chorus 1', 'Ch 1', 'Ch 1', 'C1', '', '']);
-  assert.deepEqual(down('Verse 12'), ['Verse 12', 'V 12', 'V 12', '', '', '']);
+  assert.deepEqual(down('Chorus 1'), ['Chorus 1', 'Ch 1', 'Ch 1', 'C1', 'C', '']);
+  assert.deepEqual(down('Verse 12'), ['Verse 12', 'V 12', 'V 12', 'V', 'V', '']);
   assert.deepEqual(down('Outro'), ['Outro', 'Outro', 'Out', 'O', 'O', '']);
-  assert.deepEqual(down('Without drums'), ['Without drums', 'Without', 'W', 'W', 'W', '']);
+  assert.deepEqual(down('Without drums'), ['Without drums', 'Without', 'Wit', 'W', 'W', '']);
+  assert.deepEqual(down('Guitar'), ['Guitar', 'Guitar', 'Gui', 'G', 'G', '']);
   assert.equal(nameIn('サビ 2', room(3)), 'サ 2');
   assert.equal(nameIn('', room(3)), '');
   assert.equal(wholeIn(['E7', 'C#m7', 'A7'], room(10)), 'E7   C#m7');

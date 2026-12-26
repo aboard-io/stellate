@@ -3,23 +3,27 @@
 // its mounting, the wheels on their arbors and their teeth, the flywheel, the balance's stud, the hammer's spring. Every change
 // is a command (ui/os/app/lab-fourth.js), one drag one step of undo. The plain view has all of it as controls.
 // While it runs, the picture is what the engine measured a moment ago, moved on evenly between two reports.
-// Defines window.S88FourthHand { mount(element, host), stop() }.
+// In a rack (ui/kit/classics/fourthhand.js) each stands on a page of its own: HOST.rack is what it is set to and what is done to it,
+// and the rack says when to draw. HOST.plain is its plain view alone, for the settings its drawing has no place for.
+// Defines window.S88FourthHand { mount(element, host), stop(), make(): one more, page: what it shows now, for a test }.
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), SEEN = 25, BEHIND = 0.055;
-let page = null;
+function make() {
+let page = null; const self = { mount, stop, get page() { return page; } };
 function stop() { if (!page) return; const p = page; page = null; p.off(); root.S88Plain.closeMenu(); }
 
 function mount(el, host = {}) {
-  if (page && el.contains(page.box)) return; stop();
+  if (page && host.rack && page.move) { page.move(el, host); return; } if (page && el.contains(page.box)) return; stop();
   const { S88: M, S88C: K, S88Plain: P, S88Fourth: F, S88FourthPlayer: Player, S88FourthArt: Art, S88LabStore: Store } = root, { h } = P;
-  const hosted = host.hosted || null, args = a => (hosted ? { ...a, t: hosted.t } : a), hold = Store.page('fourth', { t: () => (hosted ? hosted.t : null), moved(s) { state = s; fresh(); } });
+  const hosted = host.hosted || null; let rack = host.rack || null; const args = a => (hosted ? { ...a, t: hosted.t } : a), hold = rack ? { now: () => rack.st(), push: q => rack.push(q, !!dragging), stop() {} } : Store.page('fourth', { t: () => (hosted ? hosted.t : null), moved(s) { state = s; fresh(); } });
   const calm = root.matchMedia('(prefers-reduced-motion: reduce)');
-  let state = hold.now(), hand = 0, chosen = null, plain = false, dragging = null, frame = 0, raf = 0, said = 0;
+  let hand = 0, chosen = null, plain = !!host.plain, dragging = null, frame = 0, raf = 0, said = 0, state = hold.now();
 
   // ---------------------------------------------------------------- doing things
   const say = text => { line.textContent = text; clearTimeout(said); said = setTimeout(tally, 5000); };
   const does = (id, a = {}) => {
+    if (rack) { const ok = rack.run(id, a); state = hold.now(); fresh(); if (!ok) say(root.S88App.rackError || ''); return ok; }
     const v = args(a); if (!K.when('fourth.' + id, v)) { say(K.whyNot('fourth.' + id, v) || ''); return false; }
     const r = K.exec('fourth.' + id, v); if (r && r.catch) r.catch(e => say(String(e && e.message || e))); return r;
   };
@@ -38,12 +42,18 @@ function mount(el, host = {}) {
   const strip = flat.parentNode, box = h('div', { class: 'pl fh' }, P.defs(), bar, h('div', { class: 'fh-both' }, upper, lower), list, value);
   el.replaceChildren(box);
   const flip = key => put(key, get(key) ? 0 : 1);
+  const held_ = () => btn(msg('fourth-held'), null, () => flip('comb.held'), { on: state.comb.held, tip: msg('fourth-held-about'), k: 'held' }), direct_ = () => btn(msg('fourth-direct'), null, () => flip('drive.direct'), { on: state.drive.direct, tip: msg('fourth-direct-about'), k: 'direct' });
+  /** a hand has let go */
+  const letGo = () => { dragging = null; value.hidden = true; if (rack) rack.done(); fresh(); };
+  /** px of the screen to one of the page's: it is drawn smaller in a rack */
+  const scale = () => (box.offsetWidth && box.getBoundingClientRect().width / box.offsetWidth) || 1;
   function paintBar() {
     const going = !!(Player.run || Player.busy), was = document.activeElement?.dataset?.k;
-    bar.replaceChildren(...[
+    if (rack) { const has = F.START.some(q => q.id === state.preset); bar.replaceChildren(h('select', { class: 'pl-pick', 'data-k': 'use', 'aria-label': msg('fourth-do-use'), title: msg('fourth-do-use'), onchange: ev => { ev.stopPropagation(); if (ev.target.value) { chosen = null; rack.set({ use: ev.target.value }, msg('fourth-do-use')); } } }, !has && h('option', { value: '', selected: true }, ''), F.START.map(q => h('option', { value: q.id, selected: state.preset === q.id }, q.name))), held_(), direct_()); }
+    else bar.replaceChildren(...[
       !hosted && btn(msg(going ? 'fourth-do-stop' : 'fourth-do-play'), null, () => does(going ? 'stop' : 'play'), { cls: 'fh-go', on: going, k: 'play' }),
       btn(msg('fourth-do-use'), 'down', at => P.menu(at, F.START.map(p => ({ label: p.name, on: state.preset === p.id, go: () => { chosen = null; does('use', { value: p.id }); } })), { label: msg('fourth-do-use') }), { menu: true, k: 'use' }),
-      btn(msg('fourth-held'), null, () => flip('comb.held'), { on: state.comb.held, tip: msg('fourth-held-about'), k: 'held' }), btn(msg('fourth-direct'), null, () => flip('drive.direct'), { on: state.drive.direct, tip: msg('fourth-direct-about'), k: 'direct' }),
+      held_(), direct_(),
       btn(msg('fourth-to-song'), 'down', at => P.menu(at, [!hosted && { label: msg('fourth-do-keep'), go: () => { if (does('keep')) say(msg('fourth-kept')); } }, { label: msg('fourth-do-print'), go: () => does('print') }].filter(Boolean), { label: msg('fourth-to-song') }), { menu: true, k: 'song' }),
       btn(msg('fourth-plain'), null, () => { plain = !plain; paintBar(); fresh(); }, { on: plain, k: 'plain' })].filter(Boolean));
     head.replaceChildren(P.choice(msg('fourth-in-hand'), [[0, msg('fourth-left')], [1, msg('fourth-right')]], hand, q => { hand = q; chosen = null; paintBar(); fresh(); }),
@@ -54,7 +64,7 @@ function mount(el, host = {}) {
 
   // ---------------------------------------------------------------- what the engine measured, and what is heard of it now
   const frames = new Map(), how = new Map(), lit = new Map(); let shownAt = null, last = null, lastTold = 0, reports = 0;
-  const report = () => (hosted ? hosted.now() : Player.now()), key = (q, id) => q + ':' + id;
+  const report = () => (rack ? rack.now() : hosted ? hosted.now() : Player.now()), key = (q, id) => q + ':' + id;
   /** the place that is heard now, in sixteenths, or null */
   function follow(now) {
     const n = report(); if (!n || !n.on) { if (last) { last = null; frames.clear(); shownAt = null; } return null; }
@@ -80,7 +90,7 @@ function mount(el, host = {}) {
   }
   let here = [0, 0], scene = null;
   function draw(now) {
-    raf = 0; if (!page || page.box !== box) return; if (!box.isConnected) { stop(); return; } if (plain) { if (report()) again(); return; } if (!size()) { again(); return; }
+    raf = 0; if (!page || page.box !== box) return; if (!box.isConnected) { stop(); return; } if (plain) { if (report() && !rack) again(); return; } if (!size()) { again(); return; }
     // (for less motion the machine stands still: the line on the strip, and what each pin did, still tell)
     const at = follow(now), moving = at != null && !calm.matches, f = moving ? between(at) : [0, 0, 0, 0], pos = moving ? at : 0, n = last, d = Math.min(3, root.devicePixelRatio || 1);
     // (a wheel whose pin or arbor is held stands still under the finger)
@@ -90,15 +100,15 @@ function mount(el, host = {}) {
     g = pen(flat); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, S.W, S.H); Art.drawStrip(g, S, wheel(), { here: at == null ? null : at + f[0], how: id => how.get(key(hand, id)) || null, lit: id => glow(hand, id, now), pin: chosen && chosen.q === hand ? chosen.id : null, name: i => F.noteName(state.low + i) });
     place(); ++frame; if (n || dragging) again();
   }
-  const again = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  let due = true; const again = () => { if (rack) { due = true; return; } if (!raf) raf = requestAnimationFrame(draw); };
 
   // ---------------------------------------------------------------- what is held by a grip: a real slider over the picture, 44 px
   /** @type {any[]} */ const grips = [];
   const grip = (id, where, move, on = upper) => {
     const x = F.SET[id], e = h('div', { class: 'fh-grip', role: 'slider', tabindex: 0, 'data-k': id, 'aria-valuemin': x.lo, 'aria-valuemax': x.hi, title: x.name });
     e.addEventListener('pointerdown', ev => {
-      if (ev.button) return; ev.preventDefault(); e.focus({ preventScroll: true }); e.setPointerCapture(ev.pointerId); const was = get(id), from = [ev.clientX, ev.clientY], q = /^wheel(\d)\.start/.exec(id); dragging = { q: q ? q[1] - 1 : -1, here: q ? here[q[1] - 1] : 0 };
-      const go = m => { put(id, move(was, m.clientX - from[0], m.clientY - from[1], m)); tell(shown(id), m.clientX, m.clientY); }, up = () => { e.removeEventListener('pointermove', go); dragging = null; value.hidden = true; fresh(); };
+      if (ev.button) return; ev.preventDefault(); e.focus({ preventScroll: true }); e.setPointerCapture(ev.pointerId); const was = get(id), from = [ev.clientX, ev.clientY], z = scale(), q = /^wheel(\d)\.start/.exec(id); dragging = { q: q ? q[1] - 1 : -1, here: q ? here[q[1] - 1] : 0 };
+      const go = m => { put(id, move(was, (m.clientX - from[0]) / z, (m.clientY - from[1]) / z, m)); tell(shown(id), m.clientX, m.clientY); }, up = () => { e.removeEventListener('pointermove', go); letGo(); };
       tell(shown(id), ev.clientX, ev.clientY); e.addEventListener('pointermove', go); e.addEventListener('pointerup', up, { once: true }); e.addEventListener('pointercancel', up, { once: true });
     });
     e.addEventListener('dblclick', () => put(id, x.def));
@@ -106,7 +116,7 @@ function mount(el, host = {}) {
     on.append(e); grips.push({ id, e, where, x });
   };
   const curve = (was, by, lo, hi) => clamp(lo * (hi / lo) ** (Math.log(was / lo) / Math.log(hi / lo) + by), lo, hi);
-  const round = (q, m) => { const r = top.getBoundingClientRect(); return Math.atan2(L.cy - (m.clientY - r.top), L.way[q] * (m.clientX - r.left - L.x[q])) / (2 * Math.PI); };
+  const round = (q, m) => { const [x, y] = spot(top, m); return Math.atan2(L.cy - y, L.way[q] * (x - L.x[q])) / (2 * Math.PI); };
   for (const q of [0, 1]) {
     let from = null; grip('wheel' + (q + 1) + '.start', () => [L.x[q], L.cy], (was, dx, dy, m) => { if (Math.hypot(dx, dy) < 6) { from = null; return was; } from ??= round(q, m); /* (at the middle there is no angle yet) */ return F.turned(was + round(q, m) - from); });
     grip('wheel' + (q + 1) + '.teeth', () => [L.x[q] - 20 + L.aside * q, L.teeth], (was, dx, dy) => was + (dx - dy) / 9);
@@ -125,15 +135,18 @@ function mount(el, host = {}) {
     const under = L.low + L.small + 11; label(names.fly, L.x[0], under, msg(state.drive.direct ? 'fourth-direct' : 'fourth-fly')); label(names.balance, L.x[1], under, state.drive.error >= 1 ? msg('fourth-swing', { swing: F.swing(state.drive.error).toFixed(0) }) : msg('fourth-even')); label(names.drum, L.mid, under); label(names.comb, L.mid, 2);
     for (const [q, e] of [[0, names.left], [1, names.right]]) label(e, L.x[q] + 12 + L.aside * q, L.teeth - 8, msg('fourth-teeth'));
   }
-  const tell = (text, x, y) => { value.hidden = false; value.textContent = text; value.style.position = 'fixed'; const w = value.offsetWidth; value.style.transform = `translate(${clamp(x - w / 2, 6, innerWidth - w - 6)}px, ${Math.max(6, y - 74)}px)`; };
+  const tell = (text, x, y) => {
+    value.hidden = false; value.textContent = text; const w = value.offsetWidth; if (rack) { const b = spot(box, { clientX: x, clientY: y }); value.style.transform = `translate(${clamp(b[0] - w / 2, 6, box.offsetWidth - w - 6)}px, ${Math.max(6, b[1] - 74)}px)`; return; } // (what is drawn at a scale is its own window)
+    value.style.position = 'fixed'; value.style.transform = `translate(${clamp(x - w / 2, 6, innerWidth - w - 6)}px, ${Math.max(6, y - 74)}px)`;
+  };
 
   // ---------------------------------------------------------------- the pins, held in either picture
   const near = (list, x, y, far = 22) => { let best = null, d = far; for (const p of list) { const k = Math.hypot(p.x - x, p.y - y); if (k < d) { d = k; best = p; } } return best; };
-  const spot = (c, ev) => { const r = c.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+  const spot = (c, ev) => { const r = c.getBoundingClientRect(), z = scale(); return [(ev.clientX - r.left) / z, (ev.clientY - r.top) / z]; };
   const onWheels = (x, y, far = 20) => near([0, 1].flatMap(q => state.wheels[q].pins.map(p => { const a = Art.angle(L, state.wheels[q], p, here[q]), r = (p.drum ? L.R * 0.86 : L.R) + 6 + p.high * L.R * 0.16; return { q, id: p.id, x: L.x[q] + L.way[q] * Math.cos(a) * r, y: L.cy - Math.sin(a) * r }; })), x, y, far);
   const onStrip = (x, y, far = 16) => near(wheel().pins.map(p => ({ q: hand, id: p.id, x: S.x(Art.speaks(wheel(), p), wheel().teeth), y: S.y(p) })), x, y, far);
   /** a finger is wider than a mouse: 44 px across */
-  const reach = ev => (ev.pointerType === 'mouse' ? undefined : 23);
+  const reach = ev => (ev.pointerType === 'mouse' ? undefined : 23 / Math.min(1, scale()));
   /** a sixteenth when it is near one, or a third of a beat */
   const snap = at => { for (const [n, by] of [[1, 0.24], [4 / 3, 0.08]]) { const k = Math.round(at / n) * n; if (Math.abs(at - k) < by) return k; } return at; };
   const about = p => (p.drum ? msg('fourth-drum') : F.noteName(state.low + p.tongue)) + ', ' + msg('fourth-mm', { value: p.high.toFixed(2) });
@@ -141,7 +154,7 @@ function mount(el, host = {}) {
   function held(canvas, ev, c, move) {
     ev.preventDefault(); canvas.setPointerCapture(ev.pointerId); choose({ q: c.q, id: c.id }); dragging = { q: c.q, here: here[c.q] }; const p0 = { ...pinOf(chosen) }, w = state.wheels[c.q], from = spot(canvas, ev), at0 = Art.speaks(w, p0); let gone = false;
     const show = m => tell(about(pinOf(chosen)), m.clientX, m.clientY), go = m => { const xy = spot(canvas, m); if (!gone && Math.hypot(xy[0] - from[0], xy[1] - from[1]) < 5) return; gone = true; const p = pinOf(chosen); if (!p) return; move(state.wheels[c.q], p, p0, at0, xy, from); how.delete(key(c.q, c.id)); push(); show(m); };
-    const up = () => { canvas.removeEventListener('pointermove', go); dragging = null; value.hidden = true; fresh(); }; show(ev); canvas.addEventListener('pointermove', go); canvas.addEventListener('pointerup', up, { once: true }); canvas.addEventListener('pointercancel', up, { once: true });
+    const up = () => { canvas.removeEventListener('pointermove', go); letGo(); }; show(ev); canvas.addEventListener('pointermove', go); canvas.addEventListener('pointerup', up, { once: true }); canvas.addEventListener('pointercancel', up, { once: true });
   }
   top.addEventListener('pointerdown', ev => {
     if (ev.button || !L) return; const [x, y] = spot(top, ev), c = onWheels(x, y, reach(ev)); if (!c) { const q = [0, 1].find(k => Math.hypot(x - L.x[k], y - L.cy) < L.R); if (q != null && q !== hand) { hand = q; chosen = null; paintBar(); fresh(); } return; }
@@ -164,7 +177,7 @@ function mount(el, host = {}) {
     if (does('pin', { wheel: hand + 1, at: at >= w.teeth - 0.02 ? 0 : at, high: 0.22, ...(lane < 0 ? { drum: true } : { tongue: lane }) }) !== false && state.wheels[hand].pins.some(p => p.id === id)) choose({ q: hand, id });
   });
   // (a finger on a pin moves it; anywhere else it moves the page)
-  for (const [c, hit] of [[top, onWheels], [flat, onStrip]]) { c.style.touchAction = 'pan-y'; c.addEventListener('touchstart', ev => { const t = ev.touches[0]; if (L && t && hit(...spot(c, t), 23)) ev.preventDefault(); }, { passive: false }); }
+  for (const [c, hit] of [[top, onWheels], [flat, onStrip]]) { c.style.touchAction = 'pan-y'; c.addEventListener('touchstart', ev => { const t = ev.touches[0]; if (L && t && hit(...spot(c, t), 23 / Math.min(1, scale()))) ev.preventDefault(); }, { passive: false }); }
   flat.addEventListener('keydown', ev => {
     const w = wheel(), all = w.pins.slice().sort((a, b) => Art.speaks(w, a) - Art.speaks(w, b) || (a.tongue ?? -1) - (b.tongue ?? -1)); const p = chosen && chosen.q === hand ? pinOf(chosen) : null, i = p ? all.findIndex(q => q.id === p.id) : -1;
     if (ev.key === 'Enter' || ev.key === 'Insert') { ev.preventDefault(); putIn(); return; } if (!all.length) return;
@@ -176,14 +189,14 @@ function mount(el, host = {}) {
   });
   // how high the chosen pin stands
   const tall = h('div', { class: 'fh-grip', role: 'slider', tabindex: 0, 'data-k': 'high', 'aria-label': msg('fourth-high'), 'aria-valuemin': F.HIGH[0], 'aria-valuemax': F.HIGH[1], hidden: true }); strip.append(tall);
-  tall.addEventListener('pointerdown', ev => { const p = pinOf(chosen); if (ev.button || !p) return; ev.preventDefault(); tall.setPointerCapture(ev.pointerId); const was = p.high, y = ev.clientY, way = Art.tall(S, wheel(), p).below ? 1 : -1, c = chosen; dragging = { q: -1, here: 0 };
-    const go = m => { const q = pinOf(c); if (!q) return; q.high = clamp(+(was + way * (m.clientY - y) / 60 * 0.4).toFixed(3), ...F.HIGH); how.delete(key(c.q, c.id)); push(); tell(about(q), m.clientX, m.clientY); }, up = () => { tall.removeEventListener('pointermove', go); dragging = null; value.hidden = true; fresh(); }; tell(about(p), ev.clientX, ev.clientY); tall.addEventListener('pointermove', go); tall.addEventListener('pointerup', up, { once: true }); tall.addEventListener('pointercancel', up, { once: true }); });
+  tall.addEventListener('pointerdown', ev => { const p = pinOf(chosen); if (ev.button || !p) return; ev.preventDefault(); tall.setPointerCapture(ev.pointerId); const was = p.high, y = ev.clientY, z = scale(), way = Art.tall(S, wheel(), p).below ? 1 : -1, c = chosen; dragging = { q: -1, here: 0 };
+    const go = m => { const q = pinOf(c); if (!q) return; q.high = clamp(+(was + way * (m.clientY - y) / z / 60 * 0.4).toFixed(3), ...F.HIGH); how.delete(key(c.q, c.id)); push(); tell(about(q), m.clientX, m.clientY); }, up = () => { tall.removeEventListener('pointermove', go); letGo(); }; tell(about(p), ev.clientX, ev.clientY); tall.addEventListener('pointermove', go); tall.addEventListener('pointerup', up, { once: true }); tall.addEventListener('pointercancel', up, { once: true }); });
   tall.addEventListener('keydown', ev => { const by = { ArrowUp: 0.01, ArrowRight: 0.01, ArrowDown: -0.01, ArrowLeft: -0.01, PageUp: 0.05, PageDown: -0.05, Home: -1, End: 1 }[ev.key], p = pinOf(chosen); if (!by || !p) return; ev.preventDefault(); p.high = clamp(+(p.high + by).toFixed(3), ...F.HIGH); how.delete(key(chosen.q, p.id)); push(); });
 
   // ---------------------------------------------------------------- what will miss, asked of the engine when something changed
   let asked = 0, missing = null;
   const ask = () => { clearTimeout(asked); asked = setTimeout(() => { const s = state; if (!M.call || !root.S88App.fourthHappens) return; const n = Math.min(16, F.bars(s)) * 16; root.S88App.fourthHappens(s, 0, n).then(list => { if (s !== state || !page || page.box !== box) return; if (!report()) { how.clear(); for (const e of list) if (e.kind !== 5) how.set(key(e.wheel - 1, e.pin), [e.kind, e.how]); } missing = [list.filter(e => e.kind === 3).length, list.filter(e => e.kind < 4).length]; tally(); again(); }).catch(() => {}); }, 160); };
-  function tally() { const t = Player.say || (!state.wheels.some(w => w.pins.length) ? msg('fourth-empty') : missing && missing[0] ? msg('fourth-misses', { count: missing[0], all: missing[1] }) : missing && state.comb.held ? msg('fourth-none-miss-held') : ''); if (line.textContent !== t) line.textContent = t; }
+  function tally() { const t = !rack && Player.say || (!state.wheels.some(w => w.pins.length) ? msg('fourth-empty') : missing && missing[0] ? msg('fourth-misses', { count: missing[0], all: missing[1] }) : missing && state.comb.held ? msg('fourth-none-miss-held') : ''); if (line.textContent !== t) line.textContent = t; }
 
   // ---------------------------------------------------------------- the plain view: all of it as controls
   const dial = id => { const x = F.SET[id]; if (x.int && x.lo === 0 && x.hi === 1) return btn(x.name, null, () => flip(id), { on: get(id), k: 'p.' + id }); return root.S88Controls.control({ k: id, id: 'p.' + id, label: x.name, value: get(id), min: x.lo, max: x.hi, step: x.step, def: x.def, size: 'M', shape: 'dial', format: x.show, set: v => put(id, v) }); };
@@ -204,15 +217,22 @@ function mount(el, host = {}) {
   /** something changed: draw it again */
   function fresh() {
     if (chosen && !pinOf(chosen)) chosen = null; const b = JSON.stringify([state.comb.held, state.drive.direct, state.preset, hand, !!chosen, plain, !!Player.run, !!Player.busy]); if (b !== seenBar) { seenBar = b; paintBar(); }
-    upper.hidden = lower.hidden = plain; list.hidden = !plain; if (plain) { lower.hidden = true; paintPlain(); }
+    upper.hidden = lower.hidden = plain; list.hidden = !plain; bar.hidden = !!host.plain; if (plain) { lower.hidden = true; paintPlain(); }
     const p = pinOf(chosen); tall.hidden = !p; if (p && S) { const at = Art.tall(S, wheel(), p); to(tall, [at.x, at.y]); tall.setAttribute('aria-valuenow', p.high); tall.setAttribute('aria-valuetext', msg('fourth-mm', { value: p.high.toFixed(2) })); }
     ask(); again();
   }
-  Player.changed = () => { if (!Player.run) { shownAt = null; last = null; frames.clear(); pending.clear(); } tally(); fresh(); };
-  const watch = new ResizeObserver(() => { if (size()) fresh(); }); watch.observe(upper); watch.observe(lower); const pulse = setInterval(() => { if (report()) again(); }, 200);
-  page = { box, off() { watch.disconnect(); clearInterval(pulse); clearTimeout(asked); clearTimeout(said); cancelAnimationFrame(raf); hold.stop(); Player.changed = null; if (!hosted) Player.stop(); },
-    look: () => ({ L, S, here, scene, state, chosen, hand, reports, frame, missing, at: shownAt }) }; Object.defineProperty(root.S88FourthHand, 'page', { value: page, configurable: true });
+  if (!rack) Player.changed = () => { if (!Player.run) { shownAt = null; last = null; frames.clear(); pending.clear(); } tally(); fresh(); };
+  const watch = new ResizeObserver(() => { if (size()) fresh(); }); watch.observe(upper); watch.observe(lower); const pulse = rack ? 0 : setInterval(() => { if (report()) again(); }, 200);
+  page = { box, off() { watch.disconnect(); clearInterval(pulse); clearTimeout(asked); clearTimeout(said); cancelAnimationFrame(raf); hold.stop(); if (rack) return; Player.changed = null; if (!hosted) Player.stop(); },
+    look: () => ({ L, S, here, scene, state, chosen, hand, reports, frame, missing, at: shownAt }),
+    /** the rack is drawn again: the same page in its new place, with the finger's focus where it was */
+    move: rack && ((to, next) => { rack = next.rack; const was = last_; to.append(box); state = hold.now(); if (was && document.activeElement === document.body) was.focus({ preventScroll: true }); fresh(); }),
+    /** the rack's own time to draw: NOW in ms, and whether there is anything to */
+    see: now => { const s = dragging ? state : hold.now(); if (s !== state) { state = s; fresh(); } if (!due && !report()) return; due = false; draw(now); } };
+  /** @type {any} */ let last_ = null; if (rack) { box.addEventListener('focusin', ev => { last_ = ev.target; }); box.addEventListener('focusout', ev => { if (ev.relatedTarget) last_ = null; }); }
   paintBar(); size(); fresh();
 }
-root.S88FourthHand = { mount, stop };
+return self;
+}
+const first = make(); /** @type {any} */ (first).make = make; root.S88FourthHand = first;
 })(window);

@@ -524,7 +524,7 @@ interface BandApi {
   productionStyleOf(g: BandGenreRef | null | undefined): string | null;
   setCast(doc: BandCast | null | undefined): boolean;
   cast(): BandCast | null;
-  vocalStyleFor(g: BandGenre | null | undefined): BandVocalStyle | null;
+  vocalStyleFor(g: BandGenre | null | undefined, snd?: string): BandVocalStyle | null;
   castRange(g: BandGenre, m: number): number[];
   PHRASINGS: string[];
   phrasingOf(voice: string | null | undefined): number;

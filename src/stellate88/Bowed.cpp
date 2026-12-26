@@ -8,6 +8,7 @@
 #include "Model.h"
 #include "Radiation.h"
 #include "FiddleTune.h"
+#include "Touch.h"
 
 namespace s88 {
 namespace kind {
@@ -178,6 +179,8 @@ struct String {
     float smoothing, catchRate, bridgeRate, noiseRate;
     float grit, hiss, rough, soft;    // the hairs' unevenness
     bow::Listener ear;                // how far the player has moved the force to keep one slip a cycle
+    uint32_t thrown;                  // the stroke these are of (Touch.h): how long its bow takes to catch, and how it digs in, about one
+    float catches, digs;
     float carried;                    // how fast the bow came from another string
     float lastVel;
     float br;                         // the wave at an open bridge, read a sample early
@@ -237,6 +240,18 @@ void refit(float* b, const float* from, int w, int fw, double before, double aft
     if (r >= 1) for (int j = 0; j < n; ++j) put(j);
     else for (int j = n; j-- > 0;) put(j);
 }
+void grips(String& s, const Ctl& c) {
+    s.catches = s.digs = 1;
+    if (c.loose > 0 && bowedOf(c.wave) < 3) { // (the viol and the fiddles were not measured)
+        touch::Dice d(c.dice ^ 0x6217u);
+        const float k = std::min(1.5f, c.loose) * (1 - .7f * s.connected);
+        const float slow = d.throw_(), deep = d.throw_();
+        s.catches = float(s88m::exp2(double(k * .8f * slow)));
+        s.digs = float(s88m::exp2(double(k * .3f * (deep - .3f * slow))));
+    }
+    s.catchRate = float(1 / (std::max(.0015f, s.riseTime * s.catches * (1 - .7f * s.connected)) * c.sr));
+    s.thrown = c.dice;
+}
 void set(Mem m, const Ctl& c) {
     String& s = state<String>(m);
     const Build& b = *s.build;
@@ -246,6 +261,7 @@ void set(Mem m, const Ctl& c) {
     if (moved) s.tuner.begin();
     s.tuner.set(c.hz, c.sr, c.held);
     s.connected = clip(2 * c.connection, 0, 1);
+    if (c.loose > 0 && c.dice != s.thrown && bowedOf(c.wave) < 3) grips(s, c);
     s.envT = c.held ? 1.f : 0.f;
     // A player lifts the bow while it is still moving, so the string goes on as loud as it was and dies away by itself. A bow that
     // stops first brakes it: 15 dB gone in 20 ms, a note cut off with scissors.
@@ -302,7 +318,8 @@ void start(Mem m, const Ctl& c) {
     s.bridgeRate = float(1 - s88m::exp(-6.28318530718 * 950 / c.sr));
     s.noiseRate = float(1 - s88m::exp(-6.28318530718 * 5500 / c.sr));
     s.connected = clip(2 * c.connection, 0, 1);
-    s.ear.lean = 1.5f - .5f * s.connected; // (a fresh stroke bites, then eases)
+    grips(s, c);
+    s.ear.lean = (1.5f - .5f * s.connected) * s.digs; // (a fresh stroke bites, then eases)
     const int which = std::max(0, bowedOf(c.wave));
     s.body.set(which < 4 ? radiation::BOWED_RAD[which] : FIDDLE_RAD[which - 4], c.sr);
     study(s, c);
@@ -311,7 +328,7 @@ void start(Mem m, const Ctl& c) {
     s.neck = s.neckTarget;
     s.contact = s.target;
     s.bridge = std::max(1., s.contact * s.neck);
-    s.catchRate = float(1 / (std::max(.0015f, s.riseTime * (1 - .7f * s.connected)) * c.sr));
+    grips(s, c);
     s.pressure = std::max(s.weight, .35f + .5f * s.connected) * std::min(s.most, s.force * s.ear.lean);
     // The bow comes from another string, moving: this one starts afresh (the old one rings), the arm does not.
     if (bow::BowHand* h = c.hand; h != nullptr && h->moving(bowedOf(c.wave), c.now, c.sr) && h->vel * s.speed > 0 && s.force > 0) {
@@ -355,8 +372,8 @@ float tick(Mem m, float pm) {
     if (!s.caught && s.envT > 0 && s.force > 0 && std::abs(s.speed) > .0001f) {
         s.caught = true;
         s.direction = s.speed > 0 ? 1.f : -1.f;
-        s.bite = 1 - .8f * s.connected;
-        const float first = std::max(std::max(s.weight, .3f + .5f * s.connected), s.carried);
+        s.bite = (1 - .8f * s.connected) * s.digs;
+        const float first = std::max(std::max(s.weight, (.3f + .5f * s.connected) * clip(.5f + .5f * s.digs / s.catches, .3f, 2)), s.carried);
         s.carried = 0;
         const float height = first * s.speed / s.contact;
         s.ear.begin(s.neck);

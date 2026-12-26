@@ -14,7 +14,7 @@ const TAP = 7, BEATS = [0, 1, 2]; // (pads of the kit on track 0: your hand, and
 A.lineRooms = A.lineRooms || {};
 
 // ---- the singers: softened presets live in os/app/theory.js (A.worldSoft)
-const SINGERS = A.worldSingers, soft = A.worldSoft;
+const soft = A.worldSoft;
 
 // ---- a line, from a record of the shelf: its parts, each with its syllables. A part has `text`, and beside it a word for each note:
 //   words   "The 'riv- er 'runs"    ' before a strong one; "-" the syllable before goes on
@@ -179,7 +179,7 @@ const placesOf = (v, on) => { const l = v.voices[0].cells; if (on === 'enter') {
 const answer = (/** @type {any} */ v) => { const o = v.o, q = v.voices[1], apart = o.apart || 0, after = o.after || 0; return [0, 1, 2].map(who => { const l = /** @type {any[]} */ ([]); q.cells.forEach((/** @type {any} */ c, /** @type {number} */ k) => { let s = c.s + after; const late = apart ? Math.round(((who * 37 + k * 53) % 100) / 100 * apart * 1.0) : 0, rows = rowsOf(q);
   c.notes.forEach((/** @type {any} */ n, /** @type {number} */ j) => { const first = !j, at = rows.indexOf(n.n); if (s >= v.len) return; const turn = o.turns && n.l >= 4 && (k + who) % 2 === 0 && rows[at + 1] != null; const from = s * 100 + late, step = Math.floor(from / 100), off = from % 100; const put = (/** @type {number} */ d, /** @type {number} */ key, /** @type {number} */ len, /** @type {boolean} */ word) => { if (step + d < v.len) l.push({ s: step + d, o: off, n: key, l: Math.min(len, v.len - step - d), v: 58, w: word ? c.w : '-', ...(word && c.ph ? { ph: c.ph } : {}) }); };
     if (turn) { put(0, n.n, 2, first); put(2, rows[at + 1], 1, false); put(3, n.n, n.l - 3, false); } else put(0, n.n, n.l, first); s += n.l; }); }); return l; }); };
-const KIND = (/** @type {any} */ q) => !!SINGERS[q.sound];
+const KIND = (/** @type {any} */ q) => A.worldSings(q.sound);
 /** what plays, from the line @param {any} v */
 function planOf(v) {
   const o = v.o, parts = /** @type {any[]} */ ([]), key = o.key || 0, sung = (/** @type {any} */ q, /** @type {any[]} */ cells, off = 0) => cells.slice().sort((a, b) => a.s - b.s).flatMap(c => { let s = c.s; return c.notes.map((/** @type {any} */ n, /** @type {number} */ j) => { const x = { s, n: n.n + key + off, l: n.l, v: KIND(q) ? c.strong || c.rhyme ? VEL.strong : VEL.weak : c.strong ? 100 : 84, ...(KIND(q) ? { w: j ? '-' : c.w, ...(!j && (c.ph || o.vowel && c.reg) ? { ph: o.vowel && c.reg ? c.ph.replace(/[A-Z]+\d$/, '') + o.vowel.split(' ')[c.reg === 'h' ? 1 : 0] + '1' : c.ph } : {}) } : {}), ...(o.lag ? { o: o.lag } : {}) }; s += n.l; return x; }); }).filter(n => n.s < v.len);

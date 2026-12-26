@@ -85,6 +85,8 @@ function cube(o) {
     held(cv, ev => press(ev), ev => press(ev, true));
     cv.addEventListener('keydown', ev => { const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, 1], ArrowDown: [1, -1], PageUp: [2, 1], PageDown: [2, -1] }[ev.key]; if (!d) return; ev.preventDefault(); ev.stopPropagation(); const n = [...v]; n[d[0]] = clamp(n[d[0]] + d[1] * (ev.shiftKey ? 10 : 1) / (hi - lo), 0, 1); put(n, 'cubekeys' + o.id); });
     e.held = () => hand; }
+  /** its point put at N by something else than this hand */
+  e.to = n => { const q = n.map(to); if (e.held && e.held() || q.every((x, i) => Math.abs(x - v[i]) < 1e-6)) return; v = q; show(); };
   /** follow the engine: the point where it reads now, with where it has been */
   e.follow = () => { if (!o.live || (e.held && e.held())) return; const n = o.live(); if (!n) { if (seen) { seen = null; trail = []; paint(); } return; } const q = n.map(to), key = q.map(a => a.toFixed(3)).join(); if (key === painted && seen) return; painted = key; seen = q; trail.push(q); if (trail.length > 26) trail.shift(); paint(); };
   const ro = new ResizeObserver(() => paint()); ro.observe(cv);

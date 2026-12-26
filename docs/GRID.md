@@ -29,12 +29,13 @@ Everything else is measured in the same module. These are all the sizes there ar
 | --- | --- | --- |
 | Space between things and inside them | 3, 6, 12, 18, 24, 36, 48 | halves, then whole modules |
 | Height of what is pressed | 24, 30, 36, 42 | 4 to 7 modules |
-| Height of a bar or a row | 42, 48, 60, 84 | 7, 8, 10 and 14 modules |
+| Height of a bar or a row | 42, 48, 60, 72, 84 | 7, 8, 10, 12 and 14 modules |
+| Anything larger | whole modules | |
 | Type | 12, 14, 18, 24, 30 | each about 1.3 times the last but one |
 | Height of a line of type | 18, 24, 30, 36 | whole modules |
-| Corners | 3, 6, 12 | a half, one and two modules |
+| Corners | 3, 6, 12 | 6 for what is pressed, 3 for a part inside it, 12 for a card or a window |
 
-Under a finger the module is 7.5 px, so a line is 45 px and type is 15 px. Hairlines of 1 and 2 px are lines, not sizes, and are left alone.
+Under a finger the module is 7.5 px, so a line is 45 px and type is 15 px. What must be as large as a fingertip there takes `var(--tap)`: 42 px on a desk, 45 px under a finger. Hairlines of 1 and 2 px are lines, not sizes, and are left alone.
 
 ## The control: `range(o)`
 

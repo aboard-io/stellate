@@ -17,19 +17,8 @@ push(presets, patch({
   lyric: "listen to the river in the night",
 }))
 
-# (THE SINGER, docs/SINGER.md: one woman, as she was recorded. The line is brought to her by whole octaves)
-push(presets, patch({
-  name: "Woman, sung", cat: "Voice", group: "Solo voice", home: 64, tags: ["lyrics", "legato"],
-  about: "One woman, learned from a real voice; type the words.",
-  patch: {
-    filter: 0, cut: 127, speech: {vib: 0},
-    ops: [{type: "VOICE", engine: 6, vel: 50, env: {a: 1, d: 0, s: 100, r: 50}, voiceType: 3, cons: 50, breath: 50, effort: 50, singRing: 0, vibDelay: 500}],
-    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
-  },
-  lyric: "listen to the river in the night",
-}))
-
-# (the same of one man: the voice type says who sings. The line is brought to him, G2 to E4)
+# (THE SINGER, docs/SINGER.md: one man here, and one woman, who is the alto and the soprano below. The voice type says which, and
+# the line is brought to them by whole octaves: G2 to E4 for him, G3 to E5 for her)
 push(presets, patch({
   name: "Man, sung", cat: "Voice", group: "Solo voice", home: 52, tags: ["lyrics", "legato"],
   about: "One man, learned from a real voice; type the words.",
@@ -42,23 +31,23 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Alto, sung", cat: "Voice", group: "Solo voice", tags: ["lyrics"],
-  about: "One alto; type the words.",
+  name: "Alto, sung", cat: "Voice", group: "Solo voice", home: 60, tags: ["lyrics", "legato"],
+  about: "A woman, learned from a real voice, in her low notes; type the words.",
   patch: {
-    cut: 86, width: 70,
-    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 60, d: 800, s: 90, r: 500}, voiceType: 2, cons: 80, breath: 50}],
-    mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
+    filter: 0, cut: 127, speech: {vib: 0},
+    ops: [{type: "VOICE", engine: 6, vel: 50, env: {a: 1, d: 0, s: 100, r: 50}, voiceType: 2, cons: 50, breath: 50, effort: 50, singRing: 0, vibDelay: 500}],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
-  lyric: "ooh ah ooh ah",
+  lyric: "listen to the river in the night",
 }))
 
 push(presets, patch({
   name: "Soprano, sung", cat: "Voice", group: "Solo voice", home: 67, tags: ["lyrics", "legato"],
-  about: "One soprano; type the words.",
+  about: "The same woman in her high notes; type the words.",
   patch: {
-    cut: 84, width: 70, speech: {vib: 85},
-    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 40, d: 800, s: 90, r: 500}, voiceType: 3, cons: 80, breath: 50, vibDelay: 100}],
-    mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "SPEECH VIB", amt: 50}],
+    filter: 0, cut: 127, speech: {vib: 0},
+    ops: [{type: "VOICE", engine: 6, vel: 50, env: {a: 1, d: 0, s: 100, r: 50}, voiceType: 3, cons: 50, breath: 50, effort: 50, singRing: 0, vibDelay: 500}],
+    mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "ave maria",
 }))

@@ -41,6 +41,13 @@ public:
     bool editSong(const Json& edits); // (any change: [[path, value]] put there, [[path]] taken out)
     const Json& song() const { return doc; }
     std::string songJson(bool withRuntime) const; // withRuntime: the patterns and mutes playing now
+    // The song may have something in it that is only heard: a rack that is looked at, a pattern that is tried. The page
+    // then says what the song is without it, and that is what a host saves. Null: the song is all there is of it. A page
+    // that says nothing more (its window was closed) leaves it here
+    bool ownSong(Json song);
+    Json savedSong() const;                       // for the host: the song without what is only heard, as it plays now
+    bool backToOwn();                             // what was only heard goes: a page begins, and the one that asked for it has gone
+    bool restoreSong(const std::string& json);    // a saved state in, whatever a page was looking at; status tells the page
     int songVersion() const { return songVer; }   // bumped when the song changes here (recording, chop to kit)
     int samplesVersion() const { return samplesVer; }
 
@@ -164,6 +171,8 @@ public:
 private:
     Json sampleMeta(int i) const;
     void applyRecord(const RecordEvent& e);
+    void writeNote(const RecordEvent& e, Json& pattern);
+    void addClip(int t, const Json& clip);
     std::map<std::array<int, 5>, std::array<std::vector<std::pair<float, float>>, XD_COUNT>> gestures; // the notes being recorded: track, pattern, step, note, finger -> their own expression (Mpe.h)
     std::map<std::array<int, 4>, std::vector<std::pair<int, bool>>> fingers; // the fingers that made the notes at one place, in the notes' order, and which are still down
     std::unique_ptr<Engine> eng;
@@ -175,7 +184,11 @@ private:
     bool manAsked = false;           // a song had the man, so his card was read (or could not be)
     void bringTheMan(const Song& sg);
     Bank bnk;
-    int songVer = 0, samplesVer = 0;
+    Json ownDoc; // (ownSong; null: the document is all there is)
+    Json playingNow(Json song) const;
+    // what the engine writes into the song (notes, takes, a parameter) goes into the one a host saves too, where both had the same there
+    template <class Write> void inBoth(const std::vector<Json>& path, Write&& write);
+    int songVer = 0, samplesVer = 0, restoredVer = 0;
     std::unique_ptr<std::vector<float>> rsBuf;
     bool rsActive = false;
     MediaStore med;

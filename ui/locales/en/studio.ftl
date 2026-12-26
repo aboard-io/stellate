@@ -734,10 +734,9 @@ files-dropped-on-pads = { $count ->
    *[other] { $files } are on { $pads }
     }
 files-dropped-on-sound = { $name } plays { $files }
-files-is-kept-under-songs-yours = { $name } is kept, under Songs, Yours
+files-is-saved-under-songs-yours = Saved { $name }, under Songs, Yours
 files-is-on = { $name } is on { $track }
 files-is-open-undo-brings-the-last = { $name } is open. Undo brings the last one back
-files-it-couldn-t-be-kept = It couldn’t be kept: { $error }
 files-it-couldn-t-be-saved = It couldn’t be saved: { $error }
 files-link-copied = { $audio ->
         [yes] The link is copied. It contains the song without its recordings.
@@ -933,6 +932,7 @@ folder-recording = Recording
 folder-recordings = Recordings
 folder-rhythm = Rhythm
 folder-rock = Rock
+folder-rooms = Rooms
 folder-sampled = Sampled
 # Music for films and games.
 folder-screen = Screen
@@ -1180,9 +1180,9 @@ io-buffer-auto = Automatic
 io-buffer-live = Small, for playing live
 io-buffer-songs = Large, for listening
 io-buffer-gaps = { $gaps ->
-    [one] { $gaps } gap in the sound
-   *[other] { $gaps } gaps in the sound
-  } since the page opened
+        [one] { $gaps } gap in the sound
+       *[other] { $gaps } gaps in the sound
+    } since the page opened
 # A bus routes one or more audio channels to a shared destination.
 io-bus-name = { $dir ->
         [in] New input bus name
@@ -1722,6 +1722,7 @@ parts-reduction = What its gate and compressor take off now
 parts-release = Release
 parts-s = S
 parts-put-up-two-microphones = Put up two microphones
+parts-take-the-microphones-down = Take the microphones down
 parts-solo-button = Solo { $value }
 parts-takes-away-everything-over-it = Takes away everything over it
 parts-takes-away-everything-under-it = Takes away everything under it
@@ -2200,8 +2201,9 @@ song-menu-earlier-none = No earlier copies yet
 song-menu-earlier-note = kept as you work
 song-menu-export = Export…
 song-menu-export-note = sound, notes, video
-song-menu-keep-copy = Keep a copy
-song-menu-keep-copy-note = in this browser
+song-menu-save = Save
+song-menu-save-note = in this browser
+song-menu-save-as = Save as…
 song-menu-keymap-classic = Classic
 song-menu-keymap-pencil = Pencil
 song-menu-keymap-stellate = { -short-brand }

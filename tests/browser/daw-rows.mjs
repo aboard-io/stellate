@@ -75,5 +75,28 @@ try {
   assert.equal(await curve(), plain + ': Drive, Pitch');
   await p.keyboard.press('ControlOrMeta+z'); await settle(); await p.keyboard.press('ControlOrMeta+z'); await settle(); assert.deepEqual(await under(), had); assert.equal(await curve(), plain);
   await p.setViewportSize({ width: 390, height: 844 }); await settle(); assert.equal(await ev(() => document.documentElement.scrollWidth), 390);
+  // under a finger every transition is 44 px by 44, and each is its own part's
+  const f = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  f.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
+  await f.goto(home('#song'));
+  await f.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  await f.evaluate(async () => { window.S88Doc.load(window.S88Schema.migrate(await (await fetch('songs/quarterly-results.json')).json())); });
+  await f.locator('.trn').first().waitFor();
+  await f.waitForTimeout(400);
+  const press = await f.evaluate(() => {
+    const row = document.querySelector('.trn').closest('.xrow');
+    row.scrollIntoView({ block: 'center' });
+    return [...row.querySelectorAll('.trn')].map((e, k) => {
+      const q = e.getBoundingClientRect(), is = (x, y) => document.elementFromPoint(x, y)?.closest('.trn') === e, y = q.top + q.height / 2;
+      if (q.right > innerWidth || q.right - 44 < document.querySelector('.rh').getBoundingClientRect().right) return null;
+      let left = q.right - 1, top = y, foot = y;
+      while (is(left - 1, y)) --left;
+      while (is(q.right - 3, top - 1)) --top;
+      while (is(q.right - 3, foot + 1)) ++foot;
+      return { k, drawn: Math.round(q.width), wide: Math.round(q.right - left), high: Math.round(foot - top) + 1, part: Math.round(document.querySelector(`[data-k=sec${k}]`).offsetWidth) };
+    }).filter(Boolean);
+  });
+  assert.ok(press.length > 1 && press.some(q => q.drawn < 44), JSON.stringify(press));
+  for (const q of press) assert.ok(q.wide >= Math.min(44, q.part) && q.wide <= Math.max(q.drawn, q.part + 2) && q.high >= 43, JSON.stringify(q));
   assert.deepEqual(errors, []); console.log('the rows of the DAW: ok');
 } catch (e) { console.error(errors.join('\n')); throw e; } finally { await b.close(); }

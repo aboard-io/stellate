@@ -90,6 +90,12 @@ What is blue can be moved. A pin goes round and in or out on the wheel, or along
 height. The wheels turn on their arbors. **Put in** adds a pin, and so does Enter on the strip. The rest is dragged where it is drawn. For a person who asks for less motion the machine
 stands still, and the strip still follows. **Plain view** has everything as dials, numbers and a list of pins.
 
+## In a rack
+
+It stands in a rack whole ([RACKS](RACKS.md), A lab is a unit with a state), each with pins of its own. `tests/rack-fourth-whole.test.mjs`
+holds it against the one that is a track's instrument, over a stop, a jump and a rest. Its face is this page's two pictures
+(`S88FourthHand.make()`, one for each).
+
 ## What the Drone Lab should take
 
 Not done here. In order of worth:

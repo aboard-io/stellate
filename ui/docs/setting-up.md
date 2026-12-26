@@ -56,20 +56,20 @@ Table: What is kept, and what is not
 | Kept in the browser | Not kept |
 | --- | --- |
 | The open song, a moment after each change | The list of changes that Undo can take back |
-| The copies that you made with **Keep a copy** | A song that you replaced and did not keep |
+| The songs that you saved with **Save** and **Save as…** | A song that you replaced and did not save |
 | Your own sounds, scripts and genres | The place of the play line |
 | Your changes to the examples in this manual | |
 
-One song is open at a time. When you open another, it takes the place of the first. Keep a copy before you open the next one.
+One song is open at a time. When you open another, it takes the place of the first. Save it before you open the next one.
 
-To keep the open song:
+To save the open song:
 
 1. Click the name of the song at the left of the bar.
-2. Choose **Keep a copy** to have it in the browser.
+2. Choose **Save** to have it in the browser.
 3. Choose **Save as a disk** in the same menu to have it as a file.
    The browser downloads a picture of a floppy disk. The whole song is in it.
 
-> **Warning:** Clearing the site data of the browser removes the open song and all your copies. A private window removes them when the window closes. Save a disk first.
+> **Warning:** Clearing the site data of the browser removes the open song and all your saved songs. A private window removes them when the window closes. Save a disk first.
 
 Another browser, another computer and another address each have a store of their own. To move a song between them, save it as a disk and open the disk there: see [Songs and files](files.md).
 

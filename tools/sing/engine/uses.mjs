@@ -15,7 +15,7 @@ band.setGenres(json('genres.json'));
 band.usePresets({ patches: json('presets/patches.json'), kits: json('presets/kits.json') });
 
 const SUNG = 5, TYPES = ['a bass', 'a tenor', 'an alto', 'a soprano'], M = globalThis.window.S88;
-const singers = patch => (patch?.ops ?? []).filter(o => o?.type === 'VOICE' && (o.engine ?? 3) === SUNG);
+const singers = (patch, engines = [SUNG]) => (patch?.ops ?? []).filter(o => o?.type === 'VOICE' && engines.includes(o.engine ?? 3));
 // one person, not a choir, singing and not speaking
 const whose = o => (o.choir ?? 1) > 1 || [8, 9].includes(o.style) || (o.voiceType ?? 1) > 3 ? '' : M.singsLow(o) ? '   -> his' : '   -> hers';
 const kind = o => ((o.choir ?? 1) > 1 || o.harmony ? 'a choir' : [8, 9].includes(o.style) ? 'speech' : TYPES[o.voiceType ?? 1] ?? 'a character');
@@ -39,7 +39,7 @@ for (const f of readdirSync(ui('songs')).filter(f => f.endsWith('.json') && f !=
 console.log('\nGENRES whose lead is one singer');
 const rows = [], file = json('genres.json'), patches = Object.fromEntries(json('presets/patches.json').map(p => [p.name, p]));
 for (const g of Array.isArray(file) ? file : file.genres) {
-  const preset = patches[band.soundFor(g, 3)], o = singers(preset?.patch ?? preset)[0];
+  const preset = patches[band.soundFor(g, 3)], o = singers(preset?.patch ?? preset, [SUNG, M.SINGER_DEFAULTS.engine])[0];
   if (!o) continue;
   const style = band.vocalStyleFor(g), cast = { ...o, ...(style && !style.keep ? { ...style.op, ...style.sing } : {}) };
   const range = style && !style.keep && style.range ? style.range : null;
@@ -48,6 +48,8 @@ for (const g of Array.isArray(file) ? file : file.genres) {
   const by = alone && { woman: 'hers', man: 'his' }[style?.by] || 'nobody\'s yet';
   rows.push({ g: g.name, said, range, by });
 }
+const now = by => M.sungIsNew(by === 'his') ? 'THE SINGER' : 'the old voice';
+console.log(`  today hers are sung by ${now('hers')}, his by ${now('his')}`);
 console.log(`  ${rows.length} genres: ${count(rows.map(r => r.said))}. ${count(rows.map(r => r.by))}`);
 for (const said of [...new Set(rows.map(r => r.said))]) {
   const of = rows.filter(r => r.said === said), names = of.map(r => r.g + (r.range ? ` (${name(r.range[0])}-${name(r.range[1])})` : ''));

@@ -39,7 +39,7 @@ Table: No sound, while the song plays
 
 To find the cause when the table does not help:
 
-1. Choose **Keep a copy** in the menu of the song.
+1. Choose **Save** in the menu of the song.
 2. Load the page again.
 3. Click **Play**.
 4. If there is still no sound, open River from **Demo songs** in the Library.

@@ -200,7 +200,7 @@ Add an entry to `ui/presets/consoles.json`. It needs no code.
 | `parts[].squeeze` | `ratio`, `over` (dB above the part's own loudness), `attack` and `release` in ms, `mix` % |
 | `parts[].mic` | [a name from `ui/presets/mics.json`, metres away] |
 | `parts[].wet` | How loud each space is, in dB against the part |
-| `parts[].seat` | [metres right, metres away], for a console with a `hall` |
+| `parts[].seat` | [metres right, metres away], for a console with a `hall`. A new singer with words has 8 dB less of the hall ([SINGER.md](SINGER.md)) |
 | `pads` | The same for `kick snare hat cymbal tom other` in a kit |
 | `spaces[]` | Three at most: `name`, `type`, and `seconds` for a reverb or `div` for an echo |
 | `hall` | `space`, `seconds`, `volume` in m³, `mic` [x, y, z], `near`, `heard` (its microphone), `trim` |

@@ -3837,7 +3837,7 @@ song.bpm: was 120, now 92
 song.tracks[1].mode: was 1, now 0
 song.tracks[1].patch.name: was "INIT", now "STRING ENSEMBLE"
 song.tracks[1].patch.filter: was 1, now 0
-and 16 more changes
+and 15 more changes
 ```
 
 See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.play`](cmd-labs.md#synthbook-play).
@@ -4226,7 +4226,7 @@ song.tracks[2].patch.name: was "INIT", now "WEST DISTRIBUTOR"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.gain: was 0, now 7
 song.tracks[2].patch.ops[0].wave: was 0, now 2
-and 12 more changes
+and 11 more changes
 ```
 
 See also: [`west.play`](cmd-labs.md#west-play), [`west.set`](cmd-labs.md#west-set).

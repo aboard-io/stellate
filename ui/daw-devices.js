@@ -44,7 +44,9 @@ function instrument(t) {
   const words = !model && !cube && !wide && sings[0], sung = () => h('div', { class: 'dvsung' }, h('h4', null, words.name), words.sections[0].body());
   const face = model ? model.sections[0].body : cube ? cube.sections[0].body : words ? sung : () => h('div', { class: 'dvface', style: { '--c': color(t) } }, icon(sound.id, 44), h('span', null, sound.name));
   const card = { ...own, id: 'device' + t, most: 9, cls: 'inst', sections: [{ body: face, fits: !model && !cube, w: model ? [3, 4, 6] : cube || words ? [3, 3, 4] : [1, 1, 1], list: wide ? [] : main(all) }] };
-  return wide ? [card, ...all.filter(q => q !== cube && q.id !== 'instrument')] : [card, ...sings.filter(q => q !== words)];
+  // (its microphones are part of it: while they are up, they stand next to it)
+  const mics = all.filter(q => q.id === 'mics');
+  return [card, ...mics, ...(wide ? all.filter(q => q !== cube && q.id !== 'instrument' && q.id !== 'mics') : sings.filter(q => q !== words))];
 }
 
 // ======================================================================= the effects
@@ -102,7 +104,7 @@ function cards() {
 
 /** an effect taken by its name goes with the hand, and is put before or after the ones it passes */
 function drag(box, at) {
-  if (box.classList.contains('phone')) return; // (there they lie one under another, and the menu of each moves it)
+  if (box.matches('.phone, .rows')) return; // (there they lie in rows, and the menu of each moves it)
   const all = [...box.querySelectorAll('[data-slot]')];
   if (all.length < 2) return;
   all.forEach((e, i) => {

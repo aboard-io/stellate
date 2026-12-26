@@ -24,6 +24,7 @@
 // LAG samples and is bent the same way. The output is limited, and a number that is not one empties the whole instrument.
 #pragma once
 #include "Tables.h"
+#include <functional>
 #include <array>
 #include <atomic>
 #include <memory>
@@ -99,6 +100,8 @@ struct Spec {
 };
 std::shared_ptr<const Spec> read(const std::string& text); // (never null: what is missing is as a new one)
 std::shared_ptr<const Spec> resolve(const Spec& s, const TableRom* rom);
+// the same, with FIND to look a name up (never null: what it gives must be kept for good)
+std::shared_ptr<const Spec> resolve(const Spec& s, const std::function<const WaveSet*(const std::string&)>& find);
 
 // what the page draws: each LFO's place in its cycle and its value for the four voices; the cubes; the levels
 struct Report {
@@ -118,6 +121,7 @@ public:
     // its cycle for each voice, and the peak through each band since the last time, which begins again. False while it is silent
     static constexpr int WATCHED = LFOS * VOICES + BANDS;
     void look(bool on) const;
+    bool asleep() const; // (nothing held, and all of it silent)
     bool watched(float* out) const;
     void reset();
 private:

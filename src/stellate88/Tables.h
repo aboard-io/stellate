@@ -126,6 +126,11 @@ std::shared_ptr<const TableRom> builtinTableRom();
 // A drawn set from the song: frames are base64 strings of 256 signed bytes (or arrays of numbers), dims as above.
 WaveSet waveSetFromJson(const Json& j);
 
+// The sets that units read (UnitCube.cpp). A unit knows no song and no ROM, only its config, so where a song's names are looked up
+// (resolveTables) the set is kept here under a mark of what is in it, and the mark is what the config says. Off the audio thread
+std::string keepSet(const WaveSet& w);
+std::shared_ptr<const WaveSet> keptSet(const std::string& mark); // or null
+
 // The old 24 raw tables (8 saw, 8 square, 8 drawn), for the LFO's DRAWN shape.
 const float* table(int i);
 

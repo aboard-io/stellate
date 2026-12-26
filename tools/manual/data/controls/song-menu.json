@@ -39,9 +39,14 @@
    "about": "Opens River, the song that comes with STELLATE."
   },
   {
-   "name": "Keep a copy",
+   "name": "Save",
    "range": "Button",
-   "about": "Keeps the song in this browser, under its name."
+   "about": "Saves the song in this browser, under Songs, Yours, in place of what was saved before."
+  },
+  {
+   "name": "Save as…",
+   "range": "Button",
+   "about": "Saves the song under another name. What was saved before stays as it was."
   },
   {
    "name": "Earlier copies…",
