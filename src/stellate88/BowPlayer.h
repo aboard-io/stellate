@@ -22,6 +22,10 @@ struct BowHand {
     bool moving(int m, uint64_t now, double sr) const { return model == m && now >= when && double(now - when) < LIFTED * sr && up > .25f; }
 };
 
+// How a bow leaves the string: its weight comes off in so many seconds, and then the string rings, for so many milliseconds. Measured on 270
+// short strokes of a cello and the ends of a violin's long notes: 10 dB down in a tenth of a second, 20 in a quarter.
+constexpr float LEAVES = .0025f, RING = 2000, FREE = .15f;
+
 // The player hears two slips a cycle and leans in, or a string held fast and lets up, before a listener would.
 struct Listener {
     float lean = 1;
@@ -54,10 +58,19 @@ inline float restless(uint32_t seed, double at) {
     return a + (dice(n + 1) - a) * f * f * (3 - 2 * f);
 }
 
+// An even hand. The violin's wood lifts F#4 to C5 by 5 to 11 dB over its other notes and leaves the top under them, every key 3.4 dB
+// from the next: a spread of 5 dB, where one recorded note by note has 3. A player who hears a note jump out of a line leans less on
+// it. Decibels, by key from 62: a little under half of what a jumping note is over, a quarter of what a weak one is under.
+inline float even(int model, int note) {
+    static constexpr float V[] = { 0, -1, -1, -1.2f, -4, -3.5f, -.5f, -5, -3.6f, -3.6f, -2.3f, .3f, .8f, 0, .5f, .7f, -2.5f, -1.5f, .5f, -2.2f, -.4f,
+        .4f, -.6f, 1.5f, 2, 2, 1.4f, 1.6f, .4f, .3f, 1 };
+    return model != 0 || note < 62 || note > 92 ? 0.f : V[note - 62];
+}
+
 // The hands on a held note: the bow's speed and the pitch drift, and once the finger is settled it rocks, five and a half
 // times a second (tools/model_lab/bow_score.py). The lowest open string has no finger on it.
 struct Hands { float speed = 1; double pitch = 1; };
-inline Hands hold(int model, int note, float vel, uint32_t seed, double seconds, float time, float amount) {
+inline Hands hold(int model, int note, float vel, uint32_t seed, double seconds, float time, float amount, float sings = 0) {
     static constexpr int low[] = { 55, 48, 36, 28 };
     const auto ramp = [](float v) { return std::clamp(v, 0.f, 1.f); };
     const float in = amount * ramp((time - .05f) * 5);
@@ -65,7 +78,7 @@ inline Hands hold(int model, int note, float vel, uint32_t seed, double seconds,
     h.speed = 1 + in * (.16f * restless(seed, 1.3 * seconds) + .05f * restless(seed ^ 0x5bd1u, 7 * seconds));
     h.pitch = s88m::exp2(in * .0024f * (restless(seed ^ 0x77u, 1.4 * seconds) + .5f * restless(seed ^ 0xa11u, 8 * seconds)));
     if (note > low[model]) {
-        const float rock = amount * ramp((time - .22f) * 2.6f) * (.55f + .45f * vel);
+        const float rock = amount * ramp((time - .22f + .12f * sings) * 2.6f) * (.55f + .45f * vel) * (1 + .9f * sings);
         h.pitch *= s88m::exp2((model == 3 ? .011f : .0155f) * rock * s88m::sin(6.2831853f * (5.4f * time + .4f * restless(seed ^ 0x3c1u, .8 * seconds))));
     }
     return h;

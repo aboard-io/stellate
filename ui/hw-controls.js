@@ -239,7 +239,8 @@ function bindControl(el, onChange, read) {
   };
 
   let tapAt = -1e9;
-  el.addEventListener('pointerdown', ev => {
+  /** what a press starts. It gives back what ends it */
+  const press = ev => {
     if (ev.button !== 0 || off() || ev.target.closest?.('.hw-entry') || el.classList.contains('is-dragging')) return;
     ev.preventDefault();
     ev.stopPropagation();
@@ -289,7 +290,10 @@ function bindControl(el, onChange, read) {
     };
     const ends = [['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp], ['lostpointercapture', onUp]];
     for (const [type, fn] of ends) el.addEventListener(type, fn);
-  });
+    return onUp;
+  };
+  // (a finger that scrolls the page over a control does not turn it: ui/kit/hold.js)
+  if (root.S88Hold?.over) root.S88Hold.over(el, press, ev => press(ev)?.(ev)); else el.addEventListener('pointerdown', press);
 
   let turned = 0;
   el.addEventListener('wheel', ev => {

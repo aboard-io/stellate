@@ -43,7 +43,7 @@ const shift = d => { const t = G.U.t; letGo(); K.oct[t] = clamp(base(t) + 12 * d
 const typing = on => { K.type = on; if (!on) letGo(); };
 // the letters: taken before the page's own keys, and only while the lamp is lit and on the page
 window.addEventListener('keydown', e => {
-  if (!K.type || e.metaKey || e.ctrlKey || e.altKey || !G) return; const lamp = document.querySelector('[data-k=playkeys]'); if (!lamp || document.body.classList.contains('roomed') || document.querySelector('.pl-pop, .browse')) return letGo();
+  if (!K.type || e.metaKey || e.ctrlKey || e.altKey || !G) return; const lamp = document.querySelector('[data-k=playkeys]'); if (!lamp || document.body.classList.contains('roomed') || document.querySelector('.pl-pop') || G.handAt?.(e) === 'browser') return letGo();
   if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return; const c = e.key.toLowerCase(), t = G.U.t, i = (drum(t) ? DRUMS : LETTERS).indexOf(c); if (c.length !== 1 || i < 0 && !(!drum(t) && (c === 'z' || c === 'x'))) return;
   e.preventDefault(); e.stopPropagation(); if (e.repeat) return; if (i < 0) return shift(c === 'z' ? -1 : 1); if (drum(t) && i >= Math.min(16, (S().tracks[t].kit || []).length)) return; down('key' + e.code, t, drum(t) ? i : base(t) + i, K.touch);
 }, true);

@@ -48,7 +48,7 @@ const song = (g, box, draw) => ({
     const bars = g.bars(), wide = (lane.offsetWidth - 52) / bars, seen = v.clientWidth - v.querySelector('.left').offsetWidth;
     const from = v.scrollLeft / wide, to = Math.min(bars, from + seen / wide);
     const rows = [...v.querySelectorAll('.track')], first = rows.find(r => r.offsetTop + r.offsetHeight / 2 > v.scrollTop + rows[0].offsetTop);
-    return range(from, to) + (v.scrollTop > 2 && first ? ',t' + first.dataset.t : '');
+    return range(from, to) + (v.scrollTop > 2 && first ? ',' + (first.dataset.t ? 't' + first.dataset.t : first.dataset.row) : '');
   },
   go(text) {
     const [bars, row] = text.split(','), r = ranged(bars), v = () => box.querySelector('.surface');
@@ -56,19 +56,19 @@ const song = (g, box, draw) => ({
     g.U.zoom = g.zoomFor(box, r.to - r.from);
     g.U.from = r.from;
     draw();
-    const s = v(), lane = s.querySelector('.track'), t = /^t(\d+)$/.exec(row || '');
-    s.scrollTop = t ? (s.querySelector(`.track[data-t="${t[1]}"]`)?.offsetTop || 0) - lane.offsetTop : 0;
+    const s = v(), lane = s.querySelector('.track'), t = /^t(\d+)$/.exec(row || ''), at = row && s.querySelector(t ? `.track[data-t="${t[1]}"]` : `.track[data-row="${CSS.escape(row)}"]`);
+    s.scrollTop = at ? at.offsetTop - lane.offsetTop : 0;
   },
 });
 
-/** an editor of cards: the first that is in view, and a + when its More is open. An effect that is open is fx and its place */
+/** an editor of cards: the first that is in view, and a + when its More is open. An effect that is open is face and its place, faceg1.0 on a group (fx1.0 is a card: the first effect of a track) */
 const cards = (g, box, paint) => {
   const scroller = () => box.querySelector('.body, .mxall') || box, Face = root.S88FxFace;
   const all = () => [...box.querySelectorAll('[data-card]')];
   return {
     read() {
       const now = Face.now;
-      if (now && box.contains(now.el)) return 'fx' + (now.host.at.g != null ? now.host.at.g + '.' : '') + (now.host.at.slot || 0);
+      if (now && box.contains(now.el)) return 'face' + (now.host.at.g != null ? 'g' + now.host.at.g + '.' : '') + (now.host.at.slot || 0);
       const s = scroller(), r = s.getBoundingClientRect(), moved = s.scrollLeft > 4 || s.scrollTop > 4;
       const first = all().find(c => { const q = c.getBoundingClientRect(); return q.right > r.left + 40 && q.bottom > r.top + 40; });
       if (!first) return '';
@@ -76,7 +76,7 @@ const cards = (g, box, paint) => {
       return moved || more ? id + (more ? '+' : '') : '';
     },
     go(text) {
-      const fx = /^fx(?:(\d+)\.)?(\d+)$/.exec(text);
+      const fx = /^(?:fx|face(?:g(\d+)\.)?)(\d+)$/.exec(text);
       if (fx) {
         const host = g.fxHost(fx[1] ? { g: Number(fx[1]), slot: Number(fx[2]) } : { t: g.U.t, slot: Number(fx[2]) });
         if (host.get()) Face.open(host);

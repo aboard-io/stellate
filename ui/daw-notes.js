@@ -401,7 +401,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
 }
 /** the keys, wherever the pointer is, while the notes are in front. The commands say which they are */
 const keys = e => {
-  if (((!U.host || U.docked) && (U.tab !== 'notes' || U.shut || U.view === 'remix')) || document.querySelector('.pl-pop, .browse')) return false;
+  if (((!U.host || U.docked) && (U.tab !== 'notes' || U.shut || U.view === 'remix')) || document.querySelector('.pl-pop')) return false;
   const rec = S().tracks[U.t].mode === 4; if (e.altKey && !rec || !rec && patAt(U.k, U.t) < 0) return false; const cmd = e.metaKey || e.ctrlKey, drum = S().tracks[U.t].mode === 3;
   if (!cmd && /^[1-7]$/.test(e.key)) { const x = TOOLS[e.key - 1]; if (rec ? !SUNG[x[0]] : !x[drum ? 4 : 3]) return false; run0(x[1]); paint(); return true; }
   if (rec) return !e.target.closest('[role=slider], [role=group] button, select') && !!sungs() && sungs().keys(e);

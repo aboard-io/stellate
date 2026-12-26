@@ -85,7 +85,7 @@ struct Flue {
     float hpK = 0, hp = 0, dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, rel = 1, relG = 1, wander = 0, kWan = 0.0001f;
     float puff = 0; double puffHz = 0; // (a cavity's first push)
     float ease = 1; // (a soft note is let in slowly: the recorded flute takes .13 s at pp, .05 s from mf up)
-    float vPh = 0, fPh = 0, vHz = 5, bend = 0, pulse = 0, vibEnv = 0, kVib = 0.0001f;
+    float vibWait = .25f, vPh = 0, fPh = 0, vHz = 5, bend = 0, pulse = 0, vibEnv = 0, kVib = 0.0001f;
     Biquad cav, air, small, hiss;
     Rng rng;
     radiation::Radiator radi;
@@ -149,8 +149,8 @@ void control(Mem m, const Ctl& c, bool first) {
     S.bore = float(FITP("bore", kin ? fitted::at(kin->bore, fx) : flute ? fitted::at(flute->bore, fx) : 0) * hush); if (S.bore > 0) S.nd *= float(hush);
     S.gust = float(FITP("gust", kin ? kin->gust : flute ? flute->gust : 0));
     S.flT = c.flutter > 0 ? c.flutter : c.growl > 0 ? c.growl : clip(o.snap / 100, 0, 1);
-    S.vibT = clip(c.posZ, 0, 1);
-    S.vHz = H.vib; S.bend = H.bend;
+    S.vibT = clip(c.posZ * c.shakeDeep, 0, 1); S.vibWait = c.shakeWait;
+    S.vHz = H.vib * c.shakeRate; S.bend = H.bend;
     // ---- the pipe
     const double hz = (c.hz < 12 ? 12 : c.hz > 8000 ? 8000 : c.hz) * size, T = sr / hz;
     const double up = 12 * s88m::log2(hz / 440) + 69 - H.low;
@@ -217,7 +217,7 @@ float core(Flue& S, float* b, float pm) {
     tongueAway(S);
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
     // ---- the breath: its pulse (after a moment), its small wander, the tongue
-    S.vibEnv += ((S.held && S.t > 0.25 ? 1.f : 0.f) - S.vibEnv) * S.kVib;
+    S.vibEnv += ((S.held && S.t > double(S.vibWait) ? 1.f : 0.f) - S.vibEnv) * S.kVib;
     S.vPh += S.vHz * dt; if (S.vPh >= 1) S.vPh -= 1;
     S.pulse = S.vib / (S.vib + .35f) * S.vibEnv * s88m::sin(2 * float(PI) * S.vPh); // (a little goes far, and it never runs wild)
     const float pulse = S.pulse;
