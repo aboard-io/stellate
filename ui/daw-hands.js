@@ -206,6 +206,8 @@ function clipMenu(el, c, open) {
     { label: msg('daw-rename'), go: () => rename(el, c) },
     ...c.i == null ? [{ label: msg('daw-make-this-one-different'), go: () => { if (different(c)) open(); } }] : [],
     { label: msg('track-loop-clip'), go: () => C.exec('transport.loopBars', { from: Math.floor(c.from + 1e-6), to: Math.ceil(c.to - 1e-6) }) },
+    // (its notes were drawn in the Handwriting room, and the drawing is there still)
+    ...g.enter && W.S88Chalk.inked(S(), c.t, c.from * 16, c.to * 16) ? [{ label: msg('sheet-open-drawing'), go: () => { A.chalk.go = { t: c.t, bar: Math.floor(c.from + 1e-6) }; g.enter('lab:handwriting'); } }] : [],
     '-',
     { label: msg('hands-cut'), note: keyName('X'), go: () => { copy(c); remove(c); } },
     { label: msg('hands-copy'), note: keyName('C'), go: () => copy(c) },

@@ -284,6 +284,8 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `lock` | object, or `null` | none | The lines that notes are drawn to: see [Lock](#lock) |
+| `chalk` | object, or `null` | none | What is drawn on the track's sheet in the Handwriting room: see [Chalk](#chalk) |
 | `freeze` | object | none | The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made. |
 | `name` | text, up to 24 characters | required | The name of the track |
 | `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | `RED` | The colour of the track |
@@ -380,6 +382,41 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `dist` | number, 0.5 to 50 | 2 | The distance, in metres |
 | `doppler` | 0 or 1 | 0 | Bends the pitch as the track moves |
 | `air` | 0 or 1 | 1 | Dulls the sound with distance |
+
+### Lock
+
+The lines that notes are drawn to in the note editor and on the sheet. The engine does not read it: the notes are written where they sound.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `to` | text, up to 80 characters | `key` | `key`, `chord`, `semi`, `free`, or the id of a scale or tuning |
+| `pull` | number, 0 to 100 | 100 | How strongly pitch goes to the lines |
+| `grid` | number, 0.25 to 16 | 1 | The grid for time, in sixteenths |
+| `time` | number, 0 to 100 | 0 | How strongly the starts of marks go to the grid |
+| `name` | text, up to 60 characters | empty | The name of the scale or tuning |
+| `steps` | list, 0 to 128 of 0 to 12800 | empty | The steps of the scale or tuning, in cents above the key. They are kept here, so the song needs no list of scales |
+| `period` | number, 1 to 12800 | 1200 | Where the steps begin again, in cents. 1200 is an octave |
+| `names` | list, 0 to 128 of texts of up to 16 characters | empty | The names of the steps |
+| `up` | list, 0 to 64 of -64 to 128 | empty | The steps used on the way up, from 1. Empty is all |
+| `down` | list, 0 to 64 of -64 to 128 | empty | The steps used on the way down, from 1. Empty is all |
+
+### Chalk
+
+What a hand drew. The notes are worked out from it, the lock, the chords and the tempo, and **Save to grid** writes them in clips. The engine does not read it.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `how` | slide, keys | `slide` | `slide` bends one note along a line, `keys` strikes a note for each line of the paper |
+| `hide` | 0 or 1 | 0 | 1 hides the sheet |
+| `strokes` | list, 0 to 1200 objects | empty | The marks: see below |
+| `put` | list, 0 to 512 of 0 to 65536 | empty | Where it was saved: a bar, how many bars, and so on in pairs |
+| `sum` | whole number, 0 to 2,147,483,647 | 0 | A number made from the notes that were saved, to know when the drawing has changed since |
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `k` | whole number, 0 to 3 | required | What drew it: 0 line, 1 dots, 2 shade, 3 scribble |
+| `m` | list, 3 to 1200 of 0 to 1,048,576 | required | Its points, three numbers for each: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (on drums 100 is a line of the kit), and how hard, 1 to 127 |
+| `q` | number, 0 to 100 | 0 | How far it is straightened, 0 to 100 |
 
 ### More than one voice
 
@@ -943,6 +980,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `rv` | whole number, 0 to 127 | 64 | The release velocity |
 | `f` | number, 0 to 60 | 0 | A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none |
 | `j` | whole number, 0 to 15 | 0 | On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on |
+| `ink` | 0 or 1 | 0 | 1 when the note came from the track's sheet, so that saving the sheet again replaces it |
 | `x` | object | none | What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time |
 
 This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.

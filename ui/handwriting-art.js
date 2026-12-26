@@ -136,5 +136,75 @@ function stick(tool) {
   return `<svg viewBox="-6 -14 134 28" width="134" height="28" aria-hidden="true">${body}</svg>`;
 }
 
-root.S88HandArt = { ground, pen, stick, canvas };
+// ======================================================================= the sheet: coloured chalks
+// (a track's colour, as chalk on slate, and as a crayon on paper)
+const CHALKS = [
+  ['#f4c65c', '#fa9f70', '#7fdca4', '#74d3e4', '#94b8ff', '#c6a9fa', '#fb9fce', '#f98d88'],
+  ['#a66808', '#c64e1c', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '#b83e80', '#a93a38'],
+];
+const colour = (t, paper) => CHALKS[paper ? 1 : 0][t % 8];
+/** a sheet's own ground: the slate, or paper with no lines of its own, for the lock draws them */
+function sheet(el, w, h, dpr, paper) {
+  if (!paper) { ground(el, w, h, dpr, 0); return; }
+  el.width = Math.round(w * dpr);
+  el.height = Math.round(h * dpr);
+  const g = el.getContext('2d');
+  g.scale(dpr, dpr);
+  g.fillStyle = '#f1ebdc';
+  g.fillRect(0, 0, w, h);
+  for (let k = 0; k < w * h / 260; k++) {
+    g.fillStyle = k % 2 ? 'rgba(120,96,60,.07)' : 'rgba(255,255,255,.5)';
+    g.fillRect(lot(k + .3) * w, lot(k + 7.7) * h, 1 + 2 * lot(k + 3), 1);
+  }
+}
+const grains = new Map();
+/** a colour with the pits of the board in it. side: laid on its side it takes only the tops of the grain */
+function grain(g, color, side) {
+  const key = color + (side ? '/' : '');
+  let tile = grains.get(key);
+  if (!tile) {
+    const size = 192;
+    tile = canvas(size, size);
+    const t = tile.getContext('2d');
+    t.fillStyle = color;
+    t.fillRect(0, 0, size, size);
+    t.globalCompositeOperation = 'destination-out';
+    // (on its side it goes along in fine streaks)
+    for (let k = 0; k < (side ? 5200 : 8000); k++) {
+      t.globalAlpha = (side ? .2 : .3) + (side ? .5 : .7) * lot(k + 5);
+      const s = .8 + (side ? .6 : 1.3) * lot(k + 9) ** 3;
+      const x = lot(k + .1) * size, y = lot(k + .2) * size, w = side ? 3 + 15 * lot(k + 13) : s;
+      t.fillRect(x, y, w, s); if (x + w > size) t.fillRect(x - size, y, w, s); // (no seam from one tile to the next)
+    }
+    grains.set(key, tile);
+  }
+  return g.createPattern(tile, 'repeat');
+}
+/** a chalk for the sheet, in px: line([[x, y, p], ...]), dab, tick, and wash (a band under the broad side) */
+function crayon(g, color, scale = 1) {
+  const fill = grain(g, color), broad = grain(g, color, true), wide = p => scale * (1.2 + 5.6 * (p / 127) ** 1.3);
+  g.lineCap = g.lineJoin = 'round';
+  return {
+    line(l) {
+      g.strokeStyle = fill;
+      // (runs of about one thickness are one path: a long line is a few strokes and not a thousand)
+      for (let i = 1; i < l.length;) {
+        const w = wide(l[i][2]);
+        g.lineWidth = w;
+        g.beginPath();
+        g.moveTo(l[i - 1][0], l[i - 1][1]);
+        while (i < l.length && Math.abs(wide(l[i][2]) - w) < .45) { g.lineTo(l[i][0], l[i][1]); i++; }
+        if (i < l.length) { g.lineTo(l[i][0], l[i][1]); i++; }
+        g.stroke();
+      }
+    },
+    dab(x, y, p, k = 1) { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, wide(p) * .85 * k + 1, wide(p) * .75 * k + 1, -.5, 0, TAU); g.fill(); },
+    /** a hit: its length is its loudness */
+    tick(x, y, p, room) { const h = room * (.16 + .7 * p / 127) / 2; g.strokeStyle = fill; g.lineWidth = scale * (2 + 3 * p / 127); g.beginPath(); g.moveTo(x + h * .16, y - h); g.lineTo(x - h * .16, y + h); g.stroke(); },
+    /** top and foot: lists of [x, y] */
+    wash(top, foot) { g.fillStyle = broad; g.beginPath(); top.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); for (let i = foot.length - 1; i >= 0; i--) g.lineTo(foot[i][0], foot[i][1]); g.fill(); },
+  };
+}
+
+root.S88HandArt = { ground, pen, stick, canvas, colour, sheet, crayon };
 })(window);

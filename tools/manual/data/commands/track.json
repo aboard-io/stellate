@@ -1335,6 +1335,21 @@
     "pad.solo",
     "track.mode"
    ]
+  },
+  "track.lock": {
+   "about": "Chooses the lines that notes are drawn to on a track, in the note editor and on the sheet of the Handwriting room.",
+   "args": {
+    "to": "`key` (the scale of the song), `chord` (the chord of the moment), `semi` (every key), `free` (no lines), or the id of a scale or tuning from [Music of the world](../theory.md), such as `scale/java/pelog-nem`.",
+    "pull": "How strongly pitch goes to the lines, 0 to 100.",
+    "grid": "The grid for time, in sixteenths, 0.25 to 16.",
+    "time": "How strongly the starts of marks go to the grid, 0 to 100."
+   },
+   "example": "track.select t=2\ntrack.lock to=\"chord\" pull=80",
+   "see": [
+    "track.snap",
+    "song.scale",
+    "chalk.draw"
+   ]
   }
  }
 }

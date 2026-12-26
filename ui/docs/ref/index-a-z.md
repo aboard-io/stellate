@@ -204,6 +204,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Calls](../spl-expressions.md#calls), Expressions
 - [CALLS 256 DEEP AT MOST](../spl-errors.md#calls-256-deep-at-most), Error messages
 - [Cells in this manual](../spl-tools.md#cells-in-this-manual), Tools
+- [Chalk](../song-format.md#chalk), The song format
 - [Chance](../spl-mangles.md#chance), The mangle block
 - [Chance](../spl.md#chance), SPL, a tour
 - [Chance and form](../spl-cookbook.md#chance-and-form), Recipes
@@ -696,6 +697,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lists of notes](../spl-style.md#lists-of-notes), Script style
 - [Lists that are drawn](../spl.md#lists-that-are-drawn), SPL, a tour
 - [LO-FI](ref-inserts.md#lo-fi), Insert effects
+- [Lock](../song-format.md#lock), The song format
 - [Logic](../spl-expressions.md#logic), Expressions
 - [Long loops](../studios.md#long-loops), Studios and rooms
 - [Looking ahead](../effects.md#looking-ahead), The effect block
@@ -1194,6 +1196,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Statements](../spl-statements.md)
 - [States and delay lines](../effects.md#states-and-delay-lines), The effect block
 - [States and lines of a copy](../effects.md#states-and-lines-of-a-copy), The effect block
+- [Staying in the key, or on the chords](../notes.md#staying-in-the-key-or-on-the-chords), Notes and the note editor
 - [Steep](ref-filters.md#steep), Filters
 - [Steep filters](../filters.md#steep-filters), Filters
 - [Stellate 85](../racks.md#stellate-85), Modular racks
@@ -1254,6 +1257,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The beat library](lib-beat.md)
 - [The bench](../effects-rack.md#the-bench), The effects rack
 - [The birdsong library](lib-birdsong.md)
+- [The board](../studios.md#the-board), Studios and rooms
 - [The box Place in the waves](../cubes.md#the-box-place-in-the-waves), Cubes
 - [The box Voice](../voices.md#the-box-voice), Voices and lyrics
 - [The broadcast library](lib-broadcast.md)
@@ -1433,6 +1437,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The selection](../spl-song.md#the-selection), The song in a script
 - [The seven products](../products.md)
 - [The shape of a song](../spl-song.md#the-shape-of-a-song), The song in a script
+- [The sheet](../studios.md#the-sheet), Studios and rooms
 - [The sideband library](lib-sideband.md)
 - [The signs library](lib-signs.md)
 - [The six types](../spl-types.md#the-six-types), Types and values

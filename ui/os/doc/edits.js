@@ -573,6 +573,79 @@ E.sameMangles = (was, is) => {
   }); });
   return ops.length ? ops : null;
 };
+// ONE PITCH IS PLAYED ONCE AT A TIME. A note that is written, moved, made longer, pasted, painted or recorded never lies over another
+// at its own pitch: the later of two cuts the earlier one short, and one that begins where another begins takes its place. All
+// that writes notes comes through here, as it is a rule of the document (notes.js). What was there before an edit and is not
+// changed by it stays as it was, so an old song with notes over one another opens, and sounds, as it did
+const TOGETHER = 0.125; // (of a step: as good as the same place)
+/** two hits at one place that are both meant: they do not play on the same passes, or a SUB tells them apart @param {any} a @param {any} b */
+const bothMeant = (a, b) => (a.c || 0) !== (b.c || 0) || (a.p ?? 100) !== (b.p ?? 100) || (a.group || 0) !== (b.group || 0) || !!a.lines?.length !== !!b.lines?.length;
+/** what puts the notes NOW right, where they have come from WAS: { cut: [index, length][], gone: index[], words: [from, to][] }
+ * @param {Note[]} was @param {Note[]} now @param {number} mode the track's */
+E.overlaps = (was, now, mode) => {
+  const sign = (/** @type {Note} */ n) => [n.s, n.o || 0, n.l, n.n, n.c || 0, n.p ?? 100].join(), had = /** @type {Map<string, number>} */ (new Map());
+  for (const n of was) had.set(sign(n), (had.get(sign(n)) || 0) + 1);
+  const rows = /** @type {Map<number, number[]>} */ (new Map()), fresh = /** @type {Set<number>} */ (new Set());
+  now.forEach((n, i) => {
+    const k = sign(n), left = had.get(k) || 0;
+    if (left) had.set(k, left - 1); else fresh.add(i);
+    const row = rows.get(n.n); if (row) row.push(i); else rows.set(n.n, [i]);
+  });
+  const cut = /** @type {[number, number][]} */ ([]), gone = /** @type {Set<number>} */ (new Set()), words = /** @type {[number, number][]} */ ([]);
+  if (!fresh.size) return { cut, gone: [], words };
+  for (const row of rows.values()) {
+    if (row.length < 2 || !row.some(i => fresh.has(i))) continue;
+    row.sort((a, b) => E.noteStart(now[a]) - E.noteStart(now[b]) || a - b);
+    // at the same place: the one just written stays, and of two of those the longer, or the last
+    for (let k = 0; k < row.length; ++k) for (let j = k + 1; j < row.length && E.noteStart(now[row[j]]) - E.noteStart(now[row[k]]) < TOGETHER; ++j) {
+      const a = row[k], b = row[j], fa = fresh.has(a), fb = fresh.has(b);
+      if (gone.has(a) || gone.has(b) || !fa && !fb || bothMeant(now[a], now[b])) continue;
+      const stays = fa !== fb ? fa ? a : b : (now[a].l ?? 1) > (now[b].l ?? 1) ? a : b, goes = stays === a ? b : a;
+      gone.add(goes);
+      if ((now[goes].w || now[goes].ph) && !now[stays].w && !now[stays].ph) words.push([goes, stays]);
+    }
+    if (mode === 3) continue; // (a drum is struck: its length is the sound's)
+    const left = row.filter(i => !gone.has(i));
+    left.forEach((a, k) => {
+      const from = E.noteStart(now[a]), end = from + (now[a].l ?? 1);
+      for (const b of left.slice(k + 1)) {
+        const at = E.noteStart(now[b]), over = end - at;
+        if (over < 0.005) break;
+        if (at - from < TOGETHER || !fresh.has(a) && !fresh.has(b) || bothMeant(now[a], now[b])) continue;
+        if ((mode === 1 || mode === 2) && over <= 1.005) break; // (in a line of one voice this is a tie: held on into the next step)
+        cut.push([a, Math.max(0.01, Math.round((at - from) * 100) / 100)]);
+        break;
+      }
+    });
+  }
+  return { cut, gone: [...gone].sort((a, b) => a - b), words };
+};
+/** the notes of one pattern put right, as ops @param {Song} is @param {number} t @param {number} p @param {Note[]} was @returns {Op[]} */
+E.cleared = (is, t, p, was) => {
+  const now = is.tracks[t].patterns[p].notes, { cut, gone, words } = E.overlaps(was, now, is.tracks[t].mode);
+  return cut.map(([i, l]) => O.set(NP(t, p).concat(i, 'l'), l))
+    .concat(words.flatMap(([a, b]) => E.setNote(is, t, p, b, { w: now[a].w || undefined, ph: now[a].ph || undefined })))
+    .concat(gone.slice().reverse().map(i => O.remove(NP(t, p), i)));
+};
+/** the rule itself @param {Song | null} was @param {Song} is @param {Op[]} [ops] @returns {Op[] | null} */
+E.oneAtATime = (was, is, ops = []) => {
+  if (!was || was.tracks === is.tracks) return null;
+  const seen = /** @type {Set<string>} */ (new Set()), out = /** @type {Op[]} */ ([]);
+  // (which of a SUB's ways is shown is no edit: its notes come and go as they were written)
+  const shown = new Set(ops.filter(o => o.path[4] === 'subs' && o.path[6] === 'sel').map(o => o.path[1] + '.' + o.path[3]));
+  for (const { path } of ops) {
+    if (path[0] !== 'tracks' || path[2] !== 'patterns' || path.length < 4 || path.length > 4 && path[4] !== 'notes') continue;
+    const [, t, , p] = /** @type {[string, number, string, number]} */ (/** @type {unknown} */ (path)), k = t + '.' + p;
+    if (seen.has(k) || shown.has(k)) continue;
+    seen.add(k);
+    const a = was.tracks[t]?.patterns[p]?.notes, b = is.tracks[t]?.patterns[p]?.notes;
+    if (a && b && a !== b) out.push(...E.cleared(is, t, p, a));
+  }
+  for (const o of out) E.byRule.add(o);
+  return out.length ? out : null;
+};
+/** the ops that the rule put in itself: what was chosen by its number is counted again after them (notes.js) */
+E.byRule = /** @type {WeakSet<Op>} */ (new WeakSet());
 /** @param {number} t @param {number} p */
 const LP = (t, p) => T(t, 'patterns', p, 'lanes');
 E.addLane = (s, t, p, dst, play = 'LOOP') => [O.insert(LP(t, p), s.tracks[t].patterns[p].lanes.length, { dst, vals: Array(s.tracks[t].patterns[p].len).fill(-1), play, on: 1 })];

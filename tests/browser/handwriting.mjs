@@ -19,6 +19,7 @@ async function at(width) {
   const p = await room(browser, 'lab:handwriting', {
     errors, viewport: { width, height: 820 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 2,
   });
+  await p.click('.hs-halves [data-half=board]'); // (the room opens on the sheet: chalk.mjs)
   const shot = name => p.screenshot({ path: join(shots, `handwriting-${name}-${width}.png`) });
   const part = id => p.locator('.hw [data-k="' + id + '"]').first();
   const data = key => p.locator('.hw').getAttribute('data-' + key);

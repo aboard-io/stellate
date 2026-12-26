@@ -113,7 +113,7 @@ window.S88DawNotePlace = (g, pitchesAt) => {
   const gridOf = e => e.target.closest?.('.neg[data-k=roll]');
   addEventListener('keydown', e => {
     const grid = gridOf(e), x = grid && grids.get(grid);
-    if (!x || e.defaultPrevented) return;
+    if (!x || e.defaultPrevented || window.S88DawNoteRecord?.taking()) return; // (Step has the arrows)
     x.front();
     if (key(x, grid, e)) { e.preventDefault(); e.stopPropagation(); }
   }, true);

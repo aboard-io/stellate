@@ -71,6 +71,8 @@ interface LossRoute {
   hiss?:number; wow?:number; flutter?:number; dropout?:number; seed?:number;
   copy?:number; listen?:number; hz?:number; bits?:number; linear?:number; on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number; inputSteps?:number; inserts?: any[] }
 interface Track {
+  /** the lock, and what is drawn on the track's sheet (os/doc/lock.js, chalk.js) */
+  lock?: any; chalk?: any;
   freeze?: { media:number, stale?:number };
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
@@ -287,6 +289,11 @@ interface S88EditsApi {
   musics(pat: Pattern): { at: Path; q: any }[];
   anew(pat: any): any;
   sameMangles(was: Song | null, is: Song): Op[] | null;
+  /** what puts the notes NOW right, where one lies over another at its pitch and an edit of WAS made it so */
+  overlaps(was: Note[], now: Note[], mode: number): { cut: [number, number][]; gone: number[]; words: [number, number][] };
+  cleared(is: Song, t: number, p: number, was: Note[]): Op[];
+  oneAtATime(was: Song | null, is: Song, ops?: Op[]): Op[] | null;
+  byRule: WeakSet<Op>;
   clearPattern(s: Song, t: number, p: number): Op[];
   replacePattern(s: Song, t: number, p: number, q: { notes: Note[]; len?: number; subs?: Sub[]; padSteps?: number[] }): Op[];
   // notes
@@ -405,6 +412,9 @@ declare var S88Cells: any;
 declare var S88Recordings: { list: any[], of(id: number): any, named(name: string): any };
 declare var S88Clips: Record<string, (...a: any[]) => any>;
 declare var S88Sung: Record<string, any>;
+/** the lines a pitch is drawn to (ui/os/doc/lock.js), and what is drawn on the sheet as notes (chalk.js) */
+declare var S88Lock: Record<string, any>;
+declare var S88Chalk: Record<string, any>;
 declare var S88Doc: S88DocApi;
 declare var S88Automata: S88AutomataApi;
 declare var S88SubLife: S88SubLifeApi;

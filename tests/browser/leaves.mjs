@@ -75,7 +75,7 @@ async function use(id, visit, before) {
     if (id === 'lab:fork') await f.click('.fk-stage');
     if (id === 'lab:stoats') await f.waitForFunction(() => S88Stoats.page?.stage?.place());
     if (id === 'lab:table') await f.waitForSelector('.tb canvas');
-    if (id === 'lab:handwriting') await f.click('.hw-board');
+    if (id === 'lab:handwriting') await f.click('.hs-sheet');
     if (id === 'lab:third-copy') {
       await f.waitForFunction(() => !!S88App.copier.desk.on && !S88App.copier.desk.busy);
       await f.click('.tc [data-k=play]');

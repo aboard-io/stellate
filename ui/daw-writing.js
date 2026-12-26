@@ -1,6 +1,6 @@
-// THE NOTE EDITOR, MORE OF IT (ui/daw-notes.js opens it with More): what is done to notes that are written, and what plays in place of
-// them. Four places, one at a time, beside the notes and on the same steps:
-//   Change         once, to what is chosen or to all: in time, in pitch, in loudness, and one bar kept to go round
+// THE NOTE EDITOR, MORE OF IT (ui/daw-notes.js has it in its bar): what is done to notes that are written, and what plays in place of
+// them. What is done once, to what is chosen or to all, is in the bar's menus: Time, Pitch, Loudness, and Length with one bar kept to go
+// round. What stays on the notes has a button each, and opens beside them, on the same steps, one at a time:
 //   Transforms     nineteen lanes under the notes, a value for each cell of a bar, and changes put on whole. The pattern keeps what was
 //                  written before them in its own field, `shaped`, so they come off again, after a reload too. The sums are SPL
 //                  (ui/spl/libraries/transform-lanes.spl, motif-ops.spl), run by ui/spl-bridge.js, which loads when this is first opened
@@ -17,14 +17,14 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = () => M.song, LIFE =
 const INK = '#1c1e21', FONT = '600 11px "Avenir Next", system-ui, sans-serif';
 
 document.head.append(h('style', null, `
-.nemore { flex: 0 0 clamp(340px, 47%, 680px); min-width: 0; display: flex; flex-direction: column; gap: 9px; font-size: 13px } .nemore .top { display: flex; align-items: center; gap: 8px; flex: none } .nemore .top .sp { flex: 1 }
+.nemore { flex: 0 0 clamp(340px, 47%, 680px); min-width: 0; display: flex; flex-direction: column; gap: 9px; font-size: 13px } .nemore .top { display: flex; align-items: center; gap: 8px; flex: none } .nemore .top .sp { flex: 1 } .nemore .top h3 { margin: 0; font-size: 16px }
 .nemore .pl-seg button { padding: 0 11px; min-height: 32px; font-size: 13px } .wms { flex: 1; min-height: 0; overflow: auto hidden; display: flex; align-items: flex-start; gap: 9px; padding: 1px 2px 3px } .wms > .none { margin: 30px auto }
 .wm { background: #e9eded; border-radius: 12px; padding: 9px 11px 11px; flex: 1 0 252px; max-width: 420px; min-width: 0; box-sizing: border-box; min-height: min(100%, 200px); max-height: 100%; overflow: hidden auto } .wm.mid { flex-basis: 312px } .wm.wide { flex-basis: 506px; max-width: none } .wm.vast { flex-basis: 640px; max-width: none } .roll .nelh.low { padding: 7px 5px 7px 7px } .nelh.low b { white-space: normal; font-size: 11px; line-height: 1.2 } .wm h4 { margin: 0 0 7px; font-size: 13px; font-weight: 700 } .wm p { margin: 0 0 7px; color: var(--pl-soft) } .wm > :last-child { margin-bottom: 0 }
 .wrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 7px } .wset + .wrow { margin-top: 9px } .wrow > b { flex: 0 0 52px; font-weight: 600; color: var(--pl-soft) } .pl .wrow .pl-b, .pl .wm .pl-b { min-height: 31px; padding: 0 9px; font-size: 13px }
 .pl .wrow .pl-b[aria-pressed=true] { background: var(--c); color: #fff } .wrow .pl-b.has::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 3px; background: currentColor; margin-left: 6px; vertical-align: middle }
 .wset { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 11px; align-items: center } .wset > b { font-weight: 600 } .wset .pl-pick { justify-self: start; max-width: 100%; height: 31px; font-size: 13px } .wset > .pl-seg { justify-self: start; max-width: 100%; overflow-x: auto } .wset .pl-in { width: 100%; box-sizing: border-box; min-height: 31px }
-.wm .bad { color: #b3261e } .nebar .necs { max-width: 108px }
-@media (max-width: 720px) { .nemid .nemore { flex: none; width: 100% } .wms { overflow: visible; flex-direction: column } .wm, .wm.mid, .wm.wide, .wm.vast { flex: none; max-width: none } .nemore .top { overflow-x: auto } .nemore .top > * { flex: none } .nemore .top .sp { display: none } .pl .wrow .pl-b, .pl .wm .pl-b { min-height: 38px } }`));
+.wm .bad { color: #b3261e } .pl-pop .wm { background: none; padding: 6px 9px; min-height: 0; max-width: 390px } .pl-pop .wm .pl-seg { flex-wrap: wrap } .pl-pop .wm h4 { margin: 0 0 6px; color: var(--pl-ink) } .pl-pop .wm p { margin: 0 0 6px } .pl-pop .wm + .wm { border-top: 1px solid var(--pl-line); border-radius: 0 }
+@media (max-width: 720px) { .nemid .nemore { flex: none; width: 100% } .wms { overflow: visible; flex-direction: column } .wm, .wm.mid, .wm.wide, .wm.vast { flex: none; max-width: none } .pl .wrow .pl-b, .pl .wm .pl-b { min-height: 38px } }`));
 
 // ======================================================================= the words
 /** the lanes, by their op: name, and how many cells a bar has to begin with */
@@ -176,16 +176,17 @@ const TYPES = window.S88L10n.table(() => ({
 }));
 
 window.S88DawWriting = g => {
-const { U, nice, say, paint, patAt } = g, W = U.writing || (U.writing = { on: false, tab: 'change', op: 'trans', pad: -1, group: 'time', lane: -1, rule: 0, box: false });
+const { U, nice, say, paint, patAt } = g, W = U.writing || (U.writing = { on: false, tab: 'transforms', op: 'trans', pad: -1, group: 'time', lane: -1, rule: 0, box: false });
 const front = x => U.k === x.k && U.t === x.t, shown = x => W.on && front(x);
 const btn = (label, go, o = {}) => h('button', { type: 'button', class: 'pl-b' + (o.cls ? ' ' + o.cls : ''), 'data-k': o.k || 'w:' + label, disabled: o.off, title: o.title, 'aria-label': o.say, 'aria-pressed': o.on == null ? null : String(!!o.on), onclick: go }, label);
 const mod = (title, ...kids) => h('div', { class: 'wm', role: 'group', 'aria-label': title }, h('h4', null, title), ...kids), wide = e => { e.classList.add('wide'); return e; }, mid = e => { e.classList.add('mid'); return e; }, vast = e => { e.classList.add('vast'); return e; }, row = (...k) => h('div', { class: 'wrow' }, ...k), set = (...k) => h('div', { class: 'wset' }, ...k);
 const pick = (label, list, now, put) => h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': 'w:' + label, onchange: e => put(list[e.target.selectedIndex][0]) }, list.map(([v, w]) => h('option', { selected: v === now }, w)));
 const sl = (x, label, id, value, min, max, put, o = {}) => [h('b', null, label), slider({ id: 'w.' + id, label, value, min, max, color: x.col, set: put, done: paint, ...o })];
 
-// ======================================================================= Change
+// ======================================================================= what is done once
 /** a command on what is chosen, or on every note when nothing is */
 function toAll(x, id, args) { const had = x.sel().length; if (!had) x.run('sel.all'); const a = typeof args === 'function' ? args() : args; if (x.can(id, a)) x.run(id, a); if (!had) x.run('sel.none'); paint(); }
+/** the menus of the bar, each a function that makes what is in it: time, pitch, loud, bars */
 function change(x) {
   const n = x.sel().length, none = !x.pat().notes.length, c = (label, id, args, title) => btn(label, () => toAll(x, id, args), { off: none, title });
   /** the loudness of each, from where it is among them, 0 to 1 */
@@ -193,13 +194,20 @@ function change(x) {
   const bars = Math.max(1, Math.ceil(x.pat().len / x.spb));
   const keepBar = b => { const p = O.clone(x.pat()), a = b * x.spb; delete p.shaped; x.run('pattern.put', { pattern: { ...p, len: x.spb, notes: p.notes.filter(n => n.s >= a && n.s < a + x.spb).map(n => ({ ...n, s: n.s - a, l: Math.min(n.l, a + x.spb - n.s) })), subs: [] } }); say(msg('writing-bar-goes-round', { value: (b + 1) })); paint(); };
   const who = x.drum ? msg('writing-which-hits', { count: n }) : msg('writing-which-notes', { count: n });
-  return [mod(msg('writing-in-time'), h('p', null, who), row(c(msg('writing-quantise'), 'sel.quantize', {}, msg('writing-onto-whole-steps')), c(msg('writing-humanise'), 'sel.humanize', () => ({ seed: 1 + Math.floor(Math.random() * 9999), amount: 18 }), msg('writing-each-a-little-off-in-time')), !x.drum && c(msg('writing-legato'), 'sel.legato', {}, msg('writing-each-held-until-the-next-begins')), c(msg('writing-backwards'), 'sel.reverse', {}), c(msg('writing-twice-as-fast'), 'sel.time', { by: 0.5 }), c(msg('writing-twice-as-slow'), 'sel.time', { by: 2 }))),
-    !x.drum && mod(msg('writing-in-pitch'), row(c(msg('writing-semitone-down'), 'notes.transpose', { d: -1 }), c(msg('writing-semitone-up'), 'notes.transpose', { d: 1 }), c(msg('writing-octave-down'), 'notes.transpose', { d: -12 }), c(msg('writing-octave-up'), 'notes.transpose', { d: 12 }), c(msg('writing-upside-down'), 'sel.flip', {}, msg('writing-high-notes-low-low-notes-high')))),
-    mod(msg('writing-in-loudness'), row(loud(msg('writing-swell'), f => 40 + f * 80, msg('writing-from-quiet-to-loud')), loud(msg('writing-fade'), f => 120 - f * 80, msg('writing-from-loud-to-quiet')), loud(msg('writing-up-and-back'), f => 40 + Math.sin(f * Math.PI) * 80), loud(msg('writing-all-the-same'), (f, v, m) => m))),
-    x.drum && evenly(x),
-    mod(msg('writing-the-song-s-beat'), h('p', null, msg('writing-swell-makes-each-bar-hurry-then')), set(...sl(x, msg('writing-swell'), 'songswell', S().swell || 0, -50, 50, (v, id) => x.run('song.swell', { value: Math.round(v) }, id), { step: 1, def: 0, format: v => Units.percent(v) }))),
-    bars > 1 && mod(msg('writing-one-bar-going-round'), h('p', null, msg('writing-keep-one-bar-and-let-it')), row(Array.from({ length: Math.min(16, bars) }, (_, b) => btn(msg('writing-bar', { value: (b + 1) }), () => keepBar(b)))))];
+  const count = h('p', null, who);
+  return {
+    time: () => [mod(msg('writing-in-time'), count, row(c(msg('writing-quantise'), 'sel.quantize', {}, msg('writing-onto-whole-steps')), c(msg('writing-humanise'), 'sel.humanize', () => ({ seed: 1 + Math.floor(Math.random() * 9999), amount: 18 }), msg('writing-each-a-little-off-in-time')), !x.drum && c(msg('writing-legato'), 'sel.legato', {}, msg('writing-each-held-until-the-next-begins')), c(msg('writing-backwards'), 'sel.reverse', {}), c(msg('writing-twice-as-fast'), 'sel.time', { by: 0.5 }), c(msg('writing-twice-as-slow'), 'sel.time', { by: 2 }))),
+      x.drum && evenly(x),
+      mod(msg('writing-the-song-s-beat'), h('p', null, msg('writing-swell-makes-each-bar-hurry-then')), set(...sl(x, msg('writing-swell'), 'songswell', S().swell || 0, -50, 50, (v, id) => x.run('song.swell', { value: Math.round(v) }, id), { step: 1, def: 0, format: v => Units.percent(v) })))],
+    pitch: () => x.drum ? [] : [mod(msg('writing-in-pitch'), count, row(c(msg('writing-semitone-down'), 'notes.transpose', { d: -1 }), c(msg('writing-semitone-up'), 'notes.transpose', { d: 1 }), c(msg('writing-octave-down'), 'notes.transpose', { d: -12 }), c(msg('writing-octave-up'), 'notes.transpose', { d: 12 }), c(msg('writing-upside-down'), 'sel.flip', {}, msg('writing-high-notes-low-low-notes-high')))),
+      x.tr.mode === 0 && mod(msg('notes-pencil-writes'), choice(msg('writing-what-a-press-writes'), M.CHORDS.map((k, i) => [i, CHORDS[k] || nice(k)]), chord(), i => { const t = A.U.roll.tool; x.run('roll.chord', { value: i }); A.U.roll.tool = t; paint(); reopen('pitch'); }))],
+    loud: () => [mod(msg('writing-in-loudness'), count, row(loud(msg('writing-swell'), f => 40 + f * 80, msg('writing-from-quiet-to-loud')), loud(msg('writing-fade'), f => 120 - f * 80, msg('writing-from-loud-to-quiet')), loud(msg('writing-up-and-back'), f => 40 + Math.sin(f * Math.PI) * 80), loud(msg('writing-all-the-same'), (f, v, m) => m)),
+      row(c(msg('notes-louder'), 'sel.louder', { by: 10 }), c(msg('notes-softer'), 'sel.louder', { by: -10 })))],
+    bars: () => bars > 1 ? [mod(msg('writing-one-bar-going-round'), h('p', null, msg('writing-keep-one-bar-and-let-it')), row(Array.from({ length: Math.min(16, bars) }, (_, b) => btn(msg('writing-bar', { value: (b + 1) }), () => { P.closeMenu(); keepBar(b); }))))] : [],
+  };
 }
+/** a menu that was open, made again where it was: what was chosen in it shows */
+const reopen = k => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`.nebar [data-k="notes:${k}"]`)?.click()));
 /** a drum's row: so many hits as evenly as they go, and how many steps it goes round in */
 function evenly(x) { const pad = U.pad, len = E.padLength(x.pat(), pad), hits = x.pat().notes.filter(n => n.n === pad).length;
   return mod(x.names[pad], set(...sl(x, msg('writing-hits-spread-evenly'), 'euclid', Math.min(hits, len), 0, Math.min(32, len), (v, id) => { x.run('drum.euclid', { pad, hits: Math.round(v) }, id); x.redraw(); }), ...sl(x, msg('writing-steps-before-it-repeats'), 'padlen', len, 1, x.pat().len, (v, id) => { v = Math.round(v); x.run('drum.length', { pad, value: v === x.pat().len ? 0 : v }, id); x.redraw(); }))); }
@@ -337,21 +345,26 @@ function subDown(x, ev, w) {
 }
 
 // ======================================================================= what the editor asks for
+/** what stays on the notes, each with a button in the bar: its name, its sign, what it is */
 const TABS = window.S88L10n.table(() => ([
-  ['change', msg('writing-tabs-change')],
-  ['transforms', msg('writing-tabs-transforms')],
-  ['plays', msg('writing-tabs-as-it-plays')],
-  ['subs', msg('writing-tabs-subs')]
-])), MAKE = { change, transforms, plays: rules, subs };
-/** for the toolbar: what the pencil writes */
-const writes = (x, on) => !x.drum && on && h('label', null, msg('writing-writes'), h('select', { class: 'pl-pick necs', 'data-k': 'chord', 'aria-label': msg('writing-what-a-press-writes'), onchange: e => { const t = A.U.roll.tool; x.run('roll.chord', { value: e.target.selectedIndex }); A.U.roll.tool = t; paint(); } }, M.CHORDS.map((c, i) => h('option', { selected: i === chord() }, CHORDS[c] || nice(c)))));
-/** and the way in. small: a phone's, with the sign that options have everywhere */
-const more = (x, small) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'more', 'aria-expanded': String(shown(x)),
-  'aria-label': small ? msg('app-more') : null, title: msg('writing-change-what-is-written-or-what'), onclick: () => { const was = shown(x); x.front(); W.on = !was; W.box = false; paint(); } }, small ? icon('more', 20) : [shown(x) ? msg('writing-less') : msg('app-more'), icon(shown(x) ? 'back1' : 'fwd', 12)]);
+  ['transforms', msg('writing-tabs-transforms'), 'ntransforms', msg('notes-transforms-about')],
+  ['plays', msg('writing-rules'), 'nrules', msg('notes-rules-about')],
+  ['subs', msg('writing-tabs-subs'), 'nsubs', msg('notes-subs-about')]
+])), MAKE = { transforms, plays: rules, subs };
+Object.assign(P.ICONS, { ntransforms: { lines: 'M4 20V11M9 20V5M14 20v-7M19 20V8' }, nrules: { lines: 'M4 8a8 6 0 0 1 14-1M18 3v4h-4M20 16a8 6 0 0 1-14 1M6 21v-4h4' }, nsubs: { lines: 'M4 5h16v14H4zM8 9h4v2H8zM13 13h4v2h-4z' } });
+/** has: there is something of it on these notes already */
+const has = (x, k) => { const p = x.pat(); return k === 'transforms' ? !!p.shaped : k === 'plays' ? p.mangles.length + p.lanes.length > 0 : (p.subs || []).length > 0; };
+/** for the toolbar: a button for each, that opens it beside the notes */
+const toggles = x => TABS.map(([k, name, sign, about]) => { const open = shown(x) && W.tab === k; return h('button', { type: 'button', class: 'pl-b' + (has(x, k) ? ' has' : ''), 'data-k': 'notes:' + k, 'aria-pressed': String(open), title: about,
+  onclick: () => { x.front(); W.on = !open; W.tab = k; W.box = false; paint(); } }, icon(sign, 18, 1.9), h('span', null, name)); });
 const chord = () => clamp(A.U.roll.chord | 0, 0, M.CHORDS.length - 1);
-/** first: gives what the toolbar has no room for */
-function panel(x, first) { if (!shown(x)) return null; const own = first(), score = () => { x.front(); const V = window.S88Surface; if (V && V.visit) V.visit('room:score/in'); }, list = h('div', { class: 'wms', 'data-scroll': 'more:' + W.tab }, MAKE[W.tab](x));
-  return h('div', { class: 'nemore', role: 'group', 'aria-label': msg('writing-more-for-these-notes') }, own.length > 0 && h('div', { class: 'nefirst' }, own), h('div', { class: 'top' }, choice(msg('writing-more-for-these-notes'), TABS, W.tab, v => { W.tab = v; W.box = false; paint(); }), h('span', { class: 'sp' }), window.S88Rooms && window.S88Surface && h('button', { type: 'button', class: 'pl-b', 'data-k': 'score', title: msg('writing-these-notes-as-sheet-music'), onclick: score }, msg('writing-score'))), list); }
+function panel(x) {
+  if (!shown(x)) return null;
+  if (!MAKE[W.tab]) W.tab = 'transforms';
+  const name = TABS.find(q => q[0] === W.tab)[1];
+  return h('div', { class: 'nemore', role: 'group', 'aria-label': name }, h('div', { class: 'top' }, h('h3', null, name), h('span', { class: 'sp' }), h('button', { type: 'button', class: 'pl-b', 'data-k': 'notes:close', 'aria-label': msg('app-close'), title: msg('app-close'), onclick: () => { W.on = W.box = false; paint(); } }, icon('close', 16))),
+    h('div', { class: 'wms', 'data-scroll': 'more:' + W.tab }, MAKE[W.tab](x)));
+}
 const low = x => !shown(x) ? null : W.tab === 'transforms' && BR ? (x.drum && axis(W.op).pitch && (W.op = 'stacc'), shapeLane(x)) : W.tab === 'plays' && x.pat().lanes[W.lane] ? stepLane(x) : null;
 /** drawn on the grid before the notes, and after them */
 const under = (x, c) => { if (!shown(x) || W.tab !== 'transforms') return; const st = live.get(key(x)) || on(x.pat()); if (!st) return; c.strokeStyle = '#7d8485'; c.lineWidth = 1; for (let s0 = 0; s0 < x.grid; s0 += Math.max(1, st.len)) for (const n of st.notes) { const r = x.rowOf(n.n); if (r >= 0 && s0 + n.s < x.grid) c.strokeRect(x.x(s0 + n.s) + 1.5, r * x.RH() + 2.5, Math.max(4, x.x(x.drum ? 1 : n.l) - 3), x.RH() - 5); } };
@@ -362,7 +375,7 @@ const over = (x, c) => { place?.draw(x, c); if (SUBS(x).length) drawSubs(x, c); 
 const faint = x => shown(x) && W.tab === 'plays' && x.pat().mangles.some(m => m.on);
 const down = (x, ev, w) => shown(x) && W.tab === 'subs' && subDown(x, ev, w);
 /** the pitches a press writes */
-const pitches = n => { const kind = M.CHORDS[chord()]; if (kind === 'NOTE') return [n]; const l = window.S88Chords.rollPitches(n, { key: S().key || 0, scale: S().scale }, kind).filter(q => q >= 0 && q <= 127); if (l.length) return l; say(msg('writing-one-note-that-key-has-no', { value: CHORDS[kind].toLowerCase() })); return [n]; };
-return { shown, writes, more, panel, low, under, over, faint, down, quit: () => { W.ghost = null; }, pitches, W };
+const pitches = (n, quiet) => { const kind = M.CHORDS[chord()]; if (kind === 'NOTE') return [n]; const l = window.S88Chords.rollPitches(n, { key: S().key || 0, scale: S().scale }, kind).filter(q => q >= 0 && q <= 127); if (l.length || quiet) return l.length ? l : [n]; say(msg('writing-one-note-that-key-has-no', { value: CHORDS[kind].toLowerCase() })); return [n]; };
+return { shown, toggles, menus: change, panel, low, under, over, faint, down, quit: () => { W.ghost = null; }, pitches, W };
 };
 })();
