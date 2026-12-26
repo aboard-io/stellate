@@ -413,14 +413,15 @@ function bar() {
       h('button', { type: 'button', class: 'hide-s', title: msg('app-key-and-scale'), onclick: e => g.keyMenu(e.currentTarget) },
         Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase())),
     // the name of the song needs the first row to itself
-    rows && back);
+    rows && back, rows && W.S88Feedback.buttons());
   const right = h('div', null,
     !rows && back,
     button('redo', msg('app-redo'), undo('edit.redo'), icon('redo'), { class: 'pl-b pl-q hide-s', disabled: !Doc.canRedo() }),
     h('button', { type: 'button', class: 'pl-b', 'data-k': 'find', title: msg('app-library-tip'), 'aria-label': msg('app-library'),
       'aria-pressed': String(!finder.shut), onclick: () => (finder.shut ? finder.open() : finder.close()) },
       icon('search', 17), h('span', { class: 'hide-s' }, msg('app-library'))),
-    P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], mapped ? 'map' : 'classic', name => exec('go.shell', { name })));
+    P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], mapped ? 'map' : 'classic', name => exec('go.shell', { name })),
+    !rows && W.S88Feedback.buttons());
   barEl.classList.toggle('tight', wide < 1160);
   barEl.classList.toggle('small', small);
   barEl.classList.toggle('rows', rows);
@@ -1000,6 +1001,7 @@ async function start() {
     if (world) close('lib');
     return finder.like(what, from);
   };
+  W.S88SurfaceFeedback(g);
   const launch = W.S88Start.prepare(g);
   make();
   still = true;

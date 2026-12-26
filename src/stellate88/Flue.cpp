@@ -67,7 +67,9 @@ struct Flue {
     int model = 0, stage = 0, note = -1, quiet = 0, w = 0;
     float env = 0, eA = 0, eD = 0, eS = 1, eR = 0, sr = 48000;
     bool held = true, stopped = false;
-    double t = 0, tHold = 0;
+    double t = 0, tHold = 0, tn = 0;                          // (tn: since this note began, on however old a breath)
+    float tauOff = 0; uint32_t played = 0, notes = 0, seed = 1; // (OneBreath.h; the engine's count of notes, and this breath's)
+    float tap = 0, tapK = 0;                                  // (a finger dropped on a hole and off again: how far it lengthens the pipe)
     float tongue = 0, tau = 0, tauT = 0, tauK = 0, stopR = 0; // (Bore.h tongueGesture's)
     // targets a block, followed a sample
     float uT = 0, u = 0, offT = 0, off = 0, nzT = 0, nz = 0, flT = 0, fl = 0, vibT = 0, vib = 0, kCtl = 0.01f, kLen = 0.01f;
@@ -117,6 +119,9 @@ void control(Mem m, const Ctl& c, bool first) {
     const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
     tongueGesture(S, c.tongue, first, rt);
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; }
+    const wind::Tonguing* how = wind::tonguingOf(false, o.wave);
+    const bool light = !first && c.struck && c.played != S.played && how != nullptr; // (tongued again on one breath)
+    S.played = c.played;
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * rt)); }
     // ---- the fitted constants (FitTables.h FLUE_*)
     const double fTJ = FITP("tj", own(&Kin::tj, fitted::FLUE_TJ)), fOff = FITP("off", own(&Kin::off, fitted::FLUE_OFF)), fFJ = FITP("fj", own(&Kin::fj, fitted::FLUE_FJ));
@@ -159,7 +164,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.gain = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", own(&Kin::even, fitted::FLUE_EVEN)) * s88m::log2(hz / 440)) * (size > 1 ? s88m::pow(size, H.wind) : 1));
     if (first) {
         S.pipe.d = S.dT; S.j = S.jT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
-        S.tongue = TG;
+        S.tongue = TG; S.seed = c.gesture();
         // (a flute's lips find the note as the breath builds; a duct is always aimed, and speaks in half the time)
         S.ease = float((kin ? kin->rise : 1) * FITP("ease", row == 2 || row == 3 || row == 5 ? .4 : 1)) * (2.2f + 6.f * (1 - vel) * (1 - vel));
         S.tau = S.tauT = TG > 0.05f ? 1.f : 0.f;
@@ -171,6 +176,19 @@ void control(Mem m, const Ctl& c, bool first) {
         S.vPh = 0.25f * S.rng.uni();
         S.puff = float(FITP("puff", 4)); S.puffHz = 2 * hz / size; // (half a cycle long)
     }
+    if (light) {
+        // the tongue in the way of the jet, for a moment, on breath that stays up behind it: a small chiff as it leaves, less than
+        // at a start. Where the finger says a note again, it drops on its hole and off
+        wind::Touch u = wind::touchOf(c, *how, S.tn, S.seed, ++S.notes);
+        const float fresh = std::max(1 - S.env, 1 - u.run);
+        u.shut += (.97f - u.shut) * .4f * fresh; u.off *= 1 + fresh;
+        S.tongue = TG;
+        touchBreath(S, u, rt);
+        S.chiff = float(fCh) * TG * (.15f + .25f * u.weight) * vel;
+        S.chiffK = float(s88m::exp(-1 / (std::min(0.02, 8 * size / hz) * rt)));
+        if (how->finger && c.note == S.note) { S.tap = .05f + .01f * u.toss(4); S.tapK = rate(.012); }
+    }
+    if (first || light || c.note != S.note) S.tn = 0;
     S.note = c.note;
 }
 void start(Mem m, const Ctl& c) { Flue& S = state<Flue>(m); S.rng.s = c.seed | 1; S.rel = 1; S.held = true; control(m, c, true); }
@@ -180,15 +198,16 @@ void block(Mem m, const Ctl& c) { control(m, c, false); }
 float core(Flue& S, float* b, float pm) {
     const FlueDef& H = DEFS[S.model];
     const float dt = 1 / S.sr, k = S.kCtl;
-    S.t += double(dt);
+    S.t += double(dt); S.tn += double(dt);
     if (S.held) {
         if (S.stage == 0) { S.env += dt / (S.eA * (1.5f - S.tongue) * S.ease); if (S.env >= 1) { S.env = 1; S.stage = 1; } }
         else S.env += (S.eS - S.env) * (dt / S.eD * 3);
     } else S.env -= S.env * (dt / S.eR * 4.6f);
     S.env = snap0(S.env);
     S.u += (S.uT - S.u) * k; S.off += (S.offT - S.off) * k; S.nz += (S.nzT - S.nz) * k; S.fl += (S.flT - S.fl) * k; S.vib += (S.vibT - S.vib) * k;
-    S.pipe.d += (S.dT * (1 - double(5.776e-4f * S.bend * S.pulse)) - S.pipe.d) * double(S.kLen); S.j += (S.jT - S.j) * double(S.kLen);
-    if (!S.stopped && S.t > S.tHold) S.tauT = 0;
+    S.tap = snap0(S.tap - S.tap * S.tapK);
+    S.pipe.d += (S.dT * (1 - double(5.776e-4f * S.bend * S.pulse)) * double(1 + S.tap) - S.pipe.d) * double(S.kLen); S.j += (S.jT - S.j) * double(S.kLen);
+    tongueAway(S);
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
     // ---- the breath: its pulse (after a moment), its small wander, the tongue
     S.vibEnv += ((S.held && S.t > 0.25 ? 1.f : 0.f) - S.vibEnv) * S.kVib;

@@ -114,10 +114,6 @@ def make():
          [noise(-15, 900, 1.6), noise(-21, 700, 1.6), noise(-23, 600, 1.6)], fast=(250, .4), slow=(36, .5), slowDb=-22., dead=[2., 1.2, 1.], fc=[330., 700., 1800.], glide=40., contact=2.4)
     keep('kendang_small', 48, 50, plain(247, (.93, .6, .25), .09, 9., 6., 2000, None, .007, rng=R(48)) + shell(wood, [1., .16, .2], 30, .025),
          [noise(-15, 1500, 1.5), noise(-22, 1100, 1.6), noise(-21, 900, 1.6)], fast=(300, .3), slow=(44, .4), slowDb=-20., dead=[1.2, 1., 1.3], fc=[800., 1800., 5000.], glide=24., contact=1.5)
-    # the tabla's shut strokes in a run, ti ra ki ta: fingertips on the paste, a hand left there. The paste keeps its whole
-    # numbers however short the note is, so it stays a drum of one pitch; the finger that taps is off again, the skin is not
-    keep('tabla_tap', 52, 61, loaded(277.2, [[1., .9, .5, .26, .14, .07, .04, .02, .01], [1., .7, .4, .2, .1, .05, .03, .01, 0], [1., .85, .6, .4, .2, .1, .05, .03, .02]], [30, 34, 40, 50, 62, 80, 100, 120, 140], R(52), spread=.002, sharp=.01),
-         [noise(-15, 1900, 1.6), noise(-18, 1500, 1.6), noise(-16, 2300, 1.6)], fast=(330, .3), slow=(60, .4), slowDb=-24., fc=[1100., 2400., 6000.], contact=1.)
     # a washboard: corrugated steel in a pine frame, thimbles
     tin = [(214, .3), (356, .5), (530, .5), (760, .6), (1080, .8), (1490, .8), (2010, .9), (2740, 1.), (3560, .9), (4470, .8), (5600, .6), (7100, .45), (9000, .3)]
     keep('washboard', 49, 60, shell(tin, [1.], 75, .03), [noise(-8, 4500, 1.6)], fast=(420, .2), slow=(80, .3), slowDb=-20., fc=[2500., 5000., 10000.], lev=[-12., 0., 4.])

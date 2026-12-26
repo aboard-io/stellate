@@ -45,7 +45,7 @@
 #include <vector>
 
 namespace s88 {
-namespace kind { struct Lfo; struct Ctl; }
+namespace kind { struct Lfo; struct Ctl; struct Laid; }
 struct VoiceBlock;
 class Choir;
 struct LiveRt;
@@ -456,6 +456,7 @@ public:
     void noteOff(int t, int note, int rvel = 64); // rvel: the release velocity (section 57.3)
     float laneOut(int t, int dst) const; // tests: a lane's value on track t now (LaneDst; < 0 none), its shape applied
     double transport16() const { return pos16; } // tests: the transport, in sixteenths
+    double pitchNow(int t, int note) const;      // tests: where the voice that plays a key is now, in semitones; -1 there is none
     void setLane(int t, int dst, float v); // a lane's value on track t as the sequencer would set it (LaneDst; < 0 none): SMART MIX's meter
     // a note on a MANGLE operator's layer j of track t (docs/STELLATE88.md 1): its own voices (always polyphonic), its patch
     int noteOnLayer(int t, int j, int note, int vel, int flags = 0, int snd = -1, int u = -2, int ut = -1, int lead = -1);
@@ -518,6 +519,8 @@ private:
     bool handMuted(int t) const;     // this track's notes are not to sound (its MUTE, another's SOLO)
     void quietHands();
     void letGo(int t);               // every key it holds on the instrument comes up
+    bool playersOn(int t) const;
+    int timesDown(int t, int note) const;
     bool sharesKeys(int t, int lay) const;
     int handOn(int s, int lay, int note, int vel, int flags, int snd, int u, int ut, int lead);
     void handOff(int s, int lay, int note, int rvel);
@@ -670,7 +673,10 @@ private:
     void start(int t, int vi, int note, int vel, const Patch& P, bool drum, bool sayAll = false, int flags = 0, double glideFrom = -1, float neck = -1);
     const Patch& primeVoice(Voice& v, const Patch& base, int t); // (Dests.h: a voice's moved copy as its note starts)
     void hears(kind::Ctl& c, const Voice& v) const; // KindVoice.cpp
-    bool keeps(const Voice& v, const Patch& P, int snd) const; // Patch::keep: a voice still sounding, to be played again as it stands
+    bool breathGoesOn(const Voice& v, const Patch& P, int flags) const; // (Synth.cpp)
+    bool keeps(const Voice& v, const Patch& P, int snd, int flags) const; // Patch::keep: a voice still sounding, to be played again as it stands
+    // the hand's way to the note v has just been given (SlideHand.h), from the pitch `from`; plucked: a new note, not a slur
+    void moveHand(Voice& v, const Patch& P, double from, bool plucked);
     void strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags, bool glide);
     static int keyOf(const Voice& v, const Patch& P); // of the keys held on a one-voice track, the one that sounds (Patch::priority)
     void retarget(Voice& v, int note, int vel, const Patch& P, int flags, bool glide); // a legato note or a slide on a sounding voice
@@ -678,6 +684,8 @@ private:
     void makeRoom(int t, int need, int keep);
     int slotsInUse(int t, int keep) const; // the pool's slots the sounding voices take (but voice keep of track t)
     float audibility(const Voice& v) const;
+    void handsOff(Voice& v); // (a stroke's blows still to come: not from a voice on its way out)
+    kind::Laid* drumsOf(const Voice& v, int op, uint64_t now); // the pair of drums an operator's strokes are laid on (KindVoice.cpp)
     void steal(Voice& v); // a sounding voice about to be reused fades out from a copy (a ghost) over 4 ms
     const Patch& patchOf(const Voice& v) const;      // the voice's patch (its own moved copy when a route or lane moves a general destination)
     const Patch& basePatchOf(const Voice& v) const;  // the song's
@@ -766,6 +774,7 @@ private:
     double before16(double pos, double secs) const; // how many sixteenths before pos so many seconds are
     // each track's own random stream (2026-12-09): one track's notes or sound never move another's draws
     uint32_t rnd(int t);
+    uint32_t throwOf(Voice& v); // a sounding voice's own: the track's dice, unless its take is over (they are the new one's now)
     void seedStreams(uint32_t songSeed); // the streams from the song seed (made, and at PLAY)
     float frand(int t) { return float(rnd(t) >> 8) / float(1 << 24); }      // 0..1
     float srand(int t) { return frand(t) * 2 - 1; }                         // -1..1
@@ -793,7 +802,8 @@ private:
     float guitarWas[4096] = {}; // a guitar string as it stood when it was plucked again (Engine.cpp noteOn)
     std::vector<NoteExpr> voiceExprs; // each voice's note's curves (Mpe.h)
     std::vector<std::unique_ptr<Patch>> voicePatches; // each voice's moved copy of its patch (Dests.h)
-    uint64_t ageCount = 0;
+    uint64_t ageCount = 0;  // (one more with every note: which is the newer. It only goes up)
+    uint64_t noteCount = 0; // and the notes since PLAY (Voice::number)
     uint32_t seeds[numTracks] = {}; // rnd(t)'s streams, each from the track's number (Engine())
     double bpm = 120;
     double bpmGoal = 120, bpmRate = 0; // a tempo change while playing: the goal, and the glide toward it (BPM a sample)
@@ -955,6 +965,9 @@ private:
     LiveEv liveQ[maxLive];
     int numLive = 0;
     uint64_t sampleClock = 0;
+    uint32_t diceAt(int t, uint32_t count, uint32_t salt) const; // (Synth.cpp: a gesture's, by its place in the song)
+    void freshTake(); // (Sequencer.cpp: a performance begins, here or in a host)
+    void endTake();   // and one ends: nothing that begins goes on from it (Sequencer.cpp)
     uint64_t cardOrigin = 0; // the sample PLAY was pressed on: the voice cards' slow drift runs from it (a song replays the same)
     int blockPos = 0;      // the sample in the block being handled (MIDI, events)
     double free16 = 0;     // the step clock while the transport is stopped (live ARPs, inserts)

@@ -222,6 +222,10 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // ---- pressing
   const where = ev => { const r = cv.getBoundingClientRect(), z = cv.offsetWidth / r.width || 1, X = (ev.clientX - r.left) * z, Y = (ev.clientY - r.top) * z; return { // (a page may show it larger or smaller)
       X, Y, s: clamp(X / sw(), 0, grid - 0.001), n: rows[clamp(Math.floor(Y / RH), 0, rows.length - 1)] }; };
+  cv.feedbackAt = (px, py) => { // (what a comment is about: ui/feedback-names.js)
+    const r = cv.getBoundingClientRect(), w = where({ clientX: r.left + px, clientY: r.top + py }), name = drum ? names[w.n] : noteTxt(w.n);
+    return hit(w) >= 0 ? msg('feedback-a-note', { name }) : name;
+  };
   const hit = w => { if (sung) return sung.hit(view, w); const q = pat().notes; for (let i = q.length; i--;) { const n = q[i]; if (n.n === w.n && w.s >= at(n) && w.s < at(n) + Math.max(wide(n), 6 / sw())) return i; } return -1; };
   const start = s => { const k = snap(); return k ? Math.floor(s / k) * k : Math.floor(s); }, taken = (s, n) => pat().notes.some(q => q.n === n && (drum ? q.s === s : s >= q.s && s < q.s + q.l));
   /** a note put at a place, if it is free */

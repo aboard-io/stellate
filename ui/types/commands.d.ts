@@ -242,6 +242,8 @@ interface S88AppApi {
   shelves?: { ready(): Promise<any>; get(id: string): any; search(words: string, shelf?: string): any[]; hear(e: any): any; stop(): void; use(e: any, t: number, at?: { pad?: number; clip?: number }): any; alike?(what: any): Promise<any>; remove(e: any): any; readonly on: string };
   /** (a page's, for shelves.js) what moves the page */
   nav?: any;
+  /** the comments on the page (ui/feedback.js), where there is one */
+  feedback?: any;
   /** a deep copy, by JSON */
   clone<T>(o: T): T;
   /** the track in front */

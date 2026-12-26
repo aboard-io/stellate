@@ -921,6 +921,14 @@ This index lists every function, library function, command and block word of SPL
 - [faster](lib-room.md#faster), The room library
 - [featured_section_index](lib-step-compose.md#featured-section-index), The step-compose library
 - [FEEDBACK](words-dsp.md#feedback), Sound program nodes
+- [feedback.add](cmd-view.md#feedback-add), View and page commands
+- [feedback.choose](cmd-view.md#feedback-choose), View and page commands
+- [feedback.close](cmd-view.md#feedback-close), View and page commands
+- [feedback.delete](cmd-view.md#feedback-delete), View and page commands
+- [feedback.edit](cmd-view.md#feedback-edit), View and page commands
+- [feedback.list](cmd-view.md#feedback-list), View and page commands
+- [feedback.notes](cmd-view.md#feedback-notes), View and page commands
+- [feedback.reopen](cmd-view.md#feedback-reopen), View and page commands
 - [feedingback](lib-room.md#feedingback), The room library
 - [feel](lib-genres.md#feel), The genres library
 - [feel_mix](lib-cube-rhythm.md#feel-mix), The cube-rhythm library

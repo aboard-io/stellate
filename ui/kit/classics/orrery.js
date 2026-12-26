@@ -286,6 +286,10 @@ function alive(box, track) {
   });
   glassBox.addEventListener('dblclick', ev => { const o = find(root.document.activeElement); if (o && glassBox.contains(o.g)) { ev.stopPropagation(); reset(o); tell(o, 1200); } });
   // (a mouse over the glass is told what it would take hold of)
+  glassBox.feedbackAt = (x, y) => { // (what a comment is about: ui/feedback-names.js)
+    const r = glassBox.getBoundingClientRect(), o = nearest(where()({ clientX: r.left + x, clientY: r.top + y }));
+    return o ? says(o) : '';
+  };
   let over = null; const point = o => { if (over === o) return; if (over) over.g.classList.remove('is-near'); over = o; if (o) { o.g.classList.add('is-near'); tell(o); } else hush(); };
   glassBox.addEventListener('pointermove', ev => { if (!held && ev.pointerType === 'mouse' && !ev.buttons) point(nearest(where()(ev))); });
   glassBox.addEventListener('pointerleave', () => { if (!held) point(null); });

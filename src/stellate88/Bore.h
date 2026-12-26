@@ -7,6 +7,7 @@
 // instrument plays in tune. Real-time rules as Kinds.h: nothing allocated, a fixed amount of work a sample.
 #pragma once
 #include "Kinds.h"
+#include "OneBreath.h"
 #include "Maths.h"
 #include "Model.h"
 #include <cmath>
@@ -30,6 +31,23 @@ inline void tongueGesture(Player& s, float lane, bool first, double sampleRate) 
         s.tauK = float(1-s88m::exp(-1/(sampleRate*.002)));
     }
     if (lane >= 0) s.tongue = lane;
+}
+
+// The tongue put to a breath that goes on (OneBreath.h): on in a millisecond and a half, there a moment, and away at its own pace. A
+// tongue already part way there, stopping the last note, goes on from where it is
+template<class Player>
+inline void touchBreath(Player& s, const Touch& u, double sampleRate) {
+    const auto rate = [&](double secs) { return float(1 - s88m::exp(-1 / (sampleRate * secs))); };
+    s.stopped = false; s.stage = 0;
+    s.tauT = std::max(u.shut, std::min(s.tau, .97f)); s.tauK = rate(.0015); s.tauOff = rate(u.off);
+    s.tHold = s.t + double(u.hold);
+}
+// the hold is over: once a sample
+template<class Player>
+inline void tongueAway(Player& s) {
+    if (s.stopped || !(s.t > s.tHold)) return;
+    s.tauT = 0;
+    if (s.tauOff > 0) { s.tauK = s.tauOff; s.tauOff = 0; }
 }
 
 // a ring of floats in the operator's memory: [base, base + mask], mask + 1 a power of two
