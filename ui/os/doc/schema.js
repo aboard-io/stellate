@@ -812,6 +812,8 @@ function build(M) {
     // MXA-88's master section: what is missing is the engine's default (the MIX page edits it in place)
     if (M.MIX_DEFAULTS) s.mix = Object.assign(M.MIX_DEFAULTS(), isObj(s.mix) ? s.mix : {});
     if (!s.name) s.name = 'UNTITLED';
+    // (a song that does not say these plays by them in the engine: Model.cpp)
+    for (const [k, v] of Object.entries({ bpm: 120, key: 0, scale: 'MAJOR', master: 85 })) if (s[k] == null) s[k] = v;
     if (!Array.isArray(s.fx)) s.fx = [];
     while (s.fx.length < 3) s.fx.push({ type: 'OFF', p: [50, 50, 50, 50], ret: 70, sync: 0, div: 0 });
     for (const t of s.tracks || []) {

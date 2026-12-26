@@ -258,6 +258,8 @@ E.addSound = (s, t) => {
 };
 // sound p to the front, so SOUND edits it: it and the track's own sound change places, and the sound changes with
 // them (what plays where stays the same: the song's start, which plays sound 0, now asks for p)
+// (one that waited may say less than one in front must: what is missing is filled in)
+const whole = (/** @type {any} */ p) => M()?.patch ? M().patch(clone(p)) : clone(p);
 E.editSound = (s, t, p) => {
   const tr = s.tracks[t], snds = (tr && tr.sounds) || [];
   if (!snds[p - 1]) return [];
@@ -266,8 +268,8 @@ E.editSound = (s, t, p) => {
   if (tr.mode === 3) { own.kit = clone(tr.kit || []); if (tr.patch) own.patch = clone(tr.patch); } else own.patch = clone(tr.patch);
   const next = snds.slice(); next[p - 1] = own;
   const ops = [O.set(T(t, 'sounds'), next)];
-  if (g.patch) ops.push(O.set(T(t, 'patch'), clone(g.patch)));
-  if (tr.mode === 3 && g.kit) ops.push(O.set(T(t, 'kit'), clone(g.kit)));
+  if (g.patch) ops.push(O.set(T(t, 'patch'), whole(g.patch)));
+  if (tr.mode === 3 && g.kit) ops.push(O.set(T(t, 'kit'), g.kit.map(whole)));
   const first = (s.sections || []).findIndex(x => Array.isArray(x.pc) && x.pc[t] >= 0);
   return ops.concat(pcOps(s, t, (now, k) => now === p ? 0 : now === 0 ? p : (k === 0 && first !== 0 ? p : now)));
 };

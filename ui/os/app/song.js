@@ -32,16 +32,16 @@ A.redo = () => {
 A.INIT = {
   song: () => {
     const s = { limits: {}, name: 'UNTITLED', bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85, v: 4, sections: [{ scene: 's1', bars: 8 }],
-      tracks: Array.from({ length: 8 }, (_, i) => M.newTrack(i, i === 0 ? { name: 'DRUMS', mode: 3, kit: A.INIT.kit() } : { name: ['DRUMS', 'BASS', 'KEYS', 'PAD', 'PERC', 'LEAD', 'VOICE', 'TEXTURE'][i], mode: i === 1 || i === 5 ? 1 : 0, patch: D.initPatch() })),
+      tracks: Array.from({ length: 8 }, (_, i) => M.newTrack(i, i === 0 ? { name: 'DRUMS', mode: 3, kit: A.INIT.kit() } : { name: ['DRUMS', 'BASS', 'KEYS', 'PAD', 'PERC', 'LEAD', 'VOICE', 'TEXTURE'][i], mode: i === 1 || i === 5 ? 1 : 0, patch: A.INIT.patch() })),
       scenes: [{ id: 's1', name: 'LOOP', color: 't0', pats: Array(8).fill(0) }], prog: { text: 'i VI III VII', bars: 2 }, perform: { smooth: 'STEP' }, tables: [],
       fx: [{ type: 'ECHO', p: [50, 40, 50, 20], ret: 60, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 50, sync: 0 }, { type: 'HALL', p: [60, 20, 50, 80], ret: 70, sync: 0 }] }; // (the chain A B C, the reverb last: 3.1)
-    s.tracks[4].mode = 3; s.tracks[4].name = 'PERC'; s.tracks[4].kit = A.INIT.kit(); s.tracks[4].patch = D.initPatch(); s.tracks[4].follow = 'OFF'; // (a drum track follows nothing)
+    s.tracks[4].mode = 3; s.tracks[4].name = 'PERC'; s.tracks[4].kit = A.INIT.kit(); s.tracks[4].patch = A.INIT.patch(); s.tracks[4].follow = 'OFF'; // (a drum track follows nothing)
     return s;
   },
-  track: i => { const t = M.newTrack(i, { patch: D.initPatch() }); delete /** @type {Track & { mangles?: unknown }} */ (t).mangles; t.inserts = []; delete t.insert; t.patterns = [E.newPattern('A', 16)]; return t; },
+  track: i => { const t = M.newTrack(i, { patch: A.INIT.patch() }); delete /** @type {Track & { mangles?: unknown }} */ (t).mangles; t.inserts = []; delete t.insert; t.patterns = [E.newPattern('A', 16)]; return t; },
   pattern: (name, len) => E.newPattern(name || 'A', len || 16),
-  patch: () => D.initPatch(),
-  kit: () => Array.from({ length: 8 }, (_, k) => M.patch(Object.assign(D.initPatch(), { name: 'PAD ' + (k + 1), note: 36 + k }))), // (whole, as a song read from a file has it)
+  patch: () => M.patch(D.initPatch()), // (whole, as a song read from a file has it: a plain wave is a table)
+  kit: () => Array.from({ length: 8 }, (_, k) => Object.assign(A.INIT.patch(), { name: 'PAD ' + (k + 1), note: 36 + k })),
   op: () => D.initOp(),
   fx: () => ({ type: 'OFF', p: [50, 50, 50, 50], ret: 70, sync: 0 }),
   insert: () => ({ type: 'OFF', p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100 }),

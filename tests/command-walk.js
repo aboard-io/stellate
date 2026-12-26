@@ -137,7 +137,8 @@ module.exports = H => {
       if (tr.mode === 3 && r() < 0.4) return { t, pad: Math.floor(r() * M.padsOf(tr)), slot: 0 }; const n = inserts(tr).length; return n ? { t, slot: Math.floor(r() * n), ...(r() < 0.3 ? { keep: true } : {}) } : null; },
   };
   // what is no part of the walk: it leaves the song (a file, a room of another page, a network), or it plays, and a song that plays changes by itself
-  const AWAY = /^(song\.(load|export|exportStop|init|put)|transport\.|disk\.|jam\.|feedback\.|file\.|go\.|spl\.|sdk\.|console\.|course\.|room\.|band\.|undo|edit\.(undo|redo)|model\.|reference\.|design\.genre\.|dj\.|play\.|table\.cube|midi\.(web|clock)|vid\.(render|social|photo|disk|cart|sing)|audio\.(record|import|input)|loop\.(rec|play|dub)|tapeTable\.(record|dub)|game\.|library\.|mix\.(smart|listen|learn|console|era|voiceRoom))/;
+  // (track.lyric: a lyric is put on the notes when a song is read, so a song that has one is another when it has been: words.js)
+  const AWAY = /^(track\.lyric$|song\.(load|export|exportStop|init|put)|transport\.|disk\.|jam\.|feedback\.|file\.|go\.|spl\.|sdk\.|console\.|course\.|room\.|band\.|undo|edit\.(undo|redo)|model\.|reference\.|design\.genre\.|dj\.|play\.|table\.cube|midi\.(web|clock)|vid\.(render|social|photo|disk|cart|sing)|audio\.(record|import|input)|loop\.(rec|play|dub)|tapeTable\.(record|dub)|game\.|library\.|mix\.(smart|listen|learn|console|era|voiceRoom))/;
   // what makes, moves, copies and takes away comes more often than one knob of hundreds
   const BIG = /^(track\.(add|dup|remove|move|mode|out|wordsFrom|playsInto)|insert\.(add|move|copy|remove|key|type)|group\.(add|remove|out)|pattern\.(new|dup|delete|len|double)|scene\.|section\.|cell\.|sound\.(keep|edit|remove|pad)|auto\.|lane\.(add|automate|remove|dst)|mod\.(add|init|dst|wire|remove)|mangle\.|design\.(new|remove|use)|table\.(new|copy|delete|use|rename)|clip\.|comp\.|marker\.|midi\.learn|zone\.|prog\.|sub\.|rack\.(cube|copy))/;
 
@@ -260,6 +261,7 @@ if (require.main === module) (async () => {
     ran += out.ran; out.ids.forEach(x => ids.add(x)); print(`${name}: ${out.ran} steps, ${out.faults.length} faults, ${Date.now() - t0} ms`);
     for (const f of out.faults) { if (seen.has(f.kind)) continue; seen.add(f.kind); bad++; print('  ' + f.why.replace(/\n/g, '\n    ')); const s = process.env.NOSHORT ? null : await W.shorten(song, f.steps, f.kind); print(s ? s.map(x => '    ' + JSON.stringify(x)).join('\n') : `    (after ${f.steps.length} steps; not from the start alone) ` + JSON.stringify(f.steps[f.steps.length - 1])); }
   }
+  if (process.env.IDS) print('ids ' + [...ids].join(' '));
   print(`${ran} steps of ${ids.size} commands on ${list.length} songs, ${bad} kinds of fault, seed ${seed}`);
   if (process.env.SILENT) print('said nothing and did nothing: ' + Object.values(silent).map(s => s.id + ' ' + JSON.stringify(s.args)).join('\n  '));
   process.exit(bad ? 1 : 0);
