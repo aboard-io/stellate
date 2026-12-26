@@ -74,7 +74,7 @@ template <class F> void Engine::eachPart(Song& S, F f) {
     f(tableSplice, S.table.here || table.holds.load() || table.waits.load() ? 1 : 0, [&] { return made<Line>(TapeTable::spliceRoom, 0.f); });
     f(tableAir, S.table.here && S.table.set.air.any() ? 1 : 0, [&] { return made<Line>(TapeAir::room, 0.f); });
     { // a TRANSITION's ring: kept while it is long enough, and no more than twice what is wanted
-        double longest = REMIX_LEN16[std::clamp(S.remix.length, 0, numRemixLen - 1)], slowest = S.bpm;
+        double longest = std::max(REMIX_LEN16[std::clamp(S.remix.length, 0, numRemixLen - 1)], remixAsked), slowest = S.bpm;
         for (const Section& s : S.sections) longest = std::max(longest, s.tBeats ? s.tBeats * 4. : REMIX_LEN16[std::clamp(s.tLen, 0, numRemixLen - 1)]);
         for (const auto& t : S.tempo) slowest = std::min(slowest, t.second);
         if (!ONE_THREAD && syncToHost.load(std::memory_order_relaxed)) slowest = 20; // (a host's tempo is not the song's to say)
@@ -128,7 +128,9 @@ Need partNeed(const Part<PdcLine>&, int kind) { return { size_t(kind) * 2 * size
 Need partNeed(const Part<RemixRing>&, int kind) { return { size_t(kind) * 5 * sizeof(float) / 2, size_t(kind) * sizeof(float) }; } // (and its echo)
 Need partNeed(const Part<Layers>&, int kind) { return { size_t(kind) * 56 * heap::KB, size_t(kind) * 53 * heap::KB }; }
 template <class T> Need partNeed(const Part<T>&, int) { return { 104 * heap::KB, 90 * heap::KB }; } // (the largest of the others: a rack's outputs)
-template <class T> constexpr bool own = !std::is_same_v<T, Part<InsertProc>> && !std::is_same_v<T, Part<FxSlotProc>> && !std::is_same_v<T, Part<RemixRing>> && !std::is_same_v<T, Part<PdcLine>>;
+template <class T> constexpr bool late = std::is_same_v<T, Part<PdcLine>>;
+template <int K> constexpr bool late<Part<MeterLag<K>>> = true;
+template <class T> constexpr bool own = !late<T> && !std::is_same_v<T, Part<InsertProc>> && !std::is_same_v<T, Part<FxSlotProc>> && !std::is_same_v<T, Part<RemixRing>>;
 } // namespace
 
 void Engine::leaveOut(Song& S) {

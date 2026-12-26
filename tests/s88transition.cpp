@@ -156,6 +156,32 @@ int main() {
         std::printf("     held from bar 0.55: differs from sample %ld (bar %.4f)\n", d.first, d.first / BAR);
         check(d.first >= long(0.75 * BAR) + LAT && d.first <= long(0.75 * BAR) + LAT + 2, "held: it starts on the next beat, not before the scene's end");
     }
+    { // a length played by hand that the song has nowhere: its ring is as long as if the song had it
+        const auto fall = [](bool known, bool press = true) {
+            auto s = std::make_unique<Studio>();
+            s->engine().syncToHost = false; // (as in a page: with a host's tempo to come, there is always room for the slowest)
+            s->prepare(SR, BLOCK);
+            bool ok = false;
+            Json j = Json::parse(song(16));
+            Json r = Json::object(); r.set("length", known ? "8 BARS" : "1 BAR"); j.set("remix", std::move(r));
+            s->setSong(j);
+            s->call("play", Json::array(), ok);
+            std::vector<float> out, l(BLOCK), rr(BLOCK);
+            for (int i = 0; i < 12 * 240; ++i) {
+                if (press && i == 4 * 240 + 10) s->call("remix", Json::parse("[\"SLOWDOWN\",{\"length\":\"8 BARS\",\"curve\":\"LIN\",\"quant\":\"NOW\",\"mix\":100}]"), ok);
+                s->engine().process(l.data(), rr.data(), nullptr, BLOCK, nullptr, 0);
+                if (i % 8 == 0) s->idle();
+                out.insert(out.end(), l.begin(), l.end());
+            }
+            return out;
+        };
+        const auto a = fall(true), b = fall(false);
+        const auto d = span(a, fall(true, false));
+        check(d.first > 0 && d.second > long(11 * BAR), "SLOWDOWN over 8 bars: from bar " + std::to_string(double(d.first) / BAR) + " to " + std::to_string(double(d.second) / BAR));
+        size_t first = 0;
+        while (first < a.size() && a[first] == b[first]) ++first;
+        check(first == a.size(), "SLOWDOWN over 8 bars, by hand in a song of 1 BAR: as in a song of 8 BARS" + (first == a.size() ? std::string() : " until " + std::to_string(double(first) / BAR) + " bars"));
+    }
     std::printf("%s\n", failures ? "FAILED" : "all ok");
     return failures ? 1 : 0;
 }

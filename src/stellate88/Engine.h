@@ -331,6 +331,8 @@ public:
     // message thread (or before audio starts)
     void prepare(double sampleRate, int maxBlock);
     void setSnapshot(std::unique_ptr<Snapshot> s);
+    // a TRANSITION of so many sixteenths is about to be asked for. True: the song is to be handed over again first, for its ring
+    bool remixLonger(double len16) { if (len16 <= remixAsked) return false; remixAsked = len16; return true; }
     bool leftFits() const { return !left_.empty() && leftNeed_.fits(); } // (some of it could be had now)
     const std::vector<LeftOut>& leftOut() const { return left_; } // what that song asks for and has not got: no memory (Reckon.h)
     void singersReset();
@@ -868,6 +870,7 @@ private:
     Need roomNeed(const Room& r) const; // what that takes, beside what is made
     bool fitRoom(Room& r) const;        // cut down to what there is memory for (Heap.h). True: it was
     std::vector<LeftOut> left_;
+    double remixAsked = 0; // (the longest TRANSITION asked for by hand, in sixteenths: the song may have none so long)
     Need leftNeed_, coming_; // (the least that any of those takes; and the sounds that are on their way)
     void leave(LeftOut what, const Need& n) { if (left_.empty() || n.bytes < leftNeed_.bytes) leftNeed_ = n; left_.push_back(std::move(what)); }
     static void needWaves(const Song& s);

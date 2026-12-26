@@ -757,6 +757,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         c.d = (target + 1) | hold << 8 | pick("slice", REMIX_SLICES, numRemixSlice, 0) << 12 | pick("curve", REMIX_CURVES, numRemixCurve, 1) << 16
               | amount << 20 | pick("edit", REMIX_EDITS, numRemixEdit, 0) << 27;
         c.u = uint32_t((o.has("seed") ? o["seed"] : r["seed"]).integer(1));
+        if (c.b > r["length"].integer(-1) && eng->remixLonger(REMIX_LEN16[c.b])) publish(); // (longer than any the song has, perhaps: its ring is made first)
         command(c);
         return true;
     }
