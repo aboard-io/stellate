@@ -59,5 +59,36 @@
       "css=.wh-plate",
       "css=.rc-at:not(.is-whole)"
     ]
+  },
+  "racks-cube": {
+    "address": "#rack:wave-cube/in",
+    "do": [
+      "wait:2500",
+      "frame:on"
+    ],
+    "part": [
+      150,
+      150,
+      1125,
+      665
+    ],
+    "pad": 0,
+    "marks": [
+      "css=.cl-waves",
+      [
+        480,
+        452
+      ],
+      [
+        742,
+        330
+      ],
+      [
+        340,
+        752
+      ],
+      "css=.cl-wavecube [data-rk-node$='.i_key']",
+      "css=.cl-wavecube [data-rk-node$='.i_wander']"
+    ]
   }
 }

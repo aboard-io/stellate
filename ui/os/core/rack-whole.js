@@ -37,6 +37,7 @@ const ALL = [
   { id: 'quintet', title: 'Quintet', rack: 'quintet', unit: 'quintet', w: 1290, h: 634, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: [...STEREO, ['osc_b', 'OSC B']] },
   { id: 'orrery', title: 'Orrery', rack: 'orrery', unit: 'orrery', w: 1290, h: 886, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('FM', 'fm'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: STEREO },
   { id: 'silverfish', title: 'Silverfish', rack: 'silverfish', unit: 'silverfish', w: 900, h: 432, rows: 1, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('ACCENT', 'accent'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
+  { id: 'wavecube', title: 'Wave Cube', rack: 'wave-cube', unit: 'wavecube', lab: 'waves', w: 990, h: 600, rows: 2, jacks: [port('X', 'x'), port('Y', 'y'), port('Z', 'z'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
   drawn('dx7', 'DX7', 'sb-dx7', [add('BRIGHT', 'panel.index/v', 1.6), add('FEEDBACK', 'op6.fb/amt', .5)]),
   drawn('cz101', 'CZ-101', 'sb-cz101', [add('BRIGHT', 'dcw.amt/amt', 1.1), add('RING', 'ring.mix/x')]),
   drawn('ppg', 'PPG Wave', 'sb-ppg', [add('WAVE', 'waveposition.at/v', 5), cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
@@ -54,11 +55,29 @@ const ALL = [
   drawn('sampler', 'Light-Pen Sampler', 'sb-sampler', [cut('converter.clock/hz', 'CLOCK'), cut('lpf.cut/b')]),
   { id: 'west', title: 'West Distributor', rack: 'west-distributor', page: 'west-distributor', lab: 'west', w: 1160, h: 772, rows: 2, jacks: [LEVEL], outs: [] },
 ];
+/** whether W has controls of its own beside its unit's inputs (rack.face) @param {Whole} w */
+const faced = w => !!(w.page || w.lab);
 /** what knows the face of W: the controls it has (faceOf) and what they turn (turned) @param {Whole} w */
-const lab = w => (w.lab === 'west' ? root.S88WestLab : root.S88SynthbookLab);
+const lab = w => (w.lab === 'waves' ? WAVES : w.lab === 'west' ? root.S88WestLab : root.S88SynthbookLab);
+/** the wave cube's: which waves are in it. It reads any set a TABLE operator does, the factory's, the song's own and its recorded cubes */
+const WAVES = {
+  /** the sets of SONG for it: [{ name, sides: how many ways it goes }]. (Two of them are not waves to be heard at a pitch) @param {any} song */
+  sets: song => root.S88D.tableSets(song).filter((/** @type {any} */ q) => !['LFO SHAPES', 'NOISE'].includes(q.name)).map((/** @type {any} */ q) => {
+    const rom = root.S88.TABLE_ROM.find((/** @type {any} */ x) => x.name === q.name), d = q.dims || (q.user && q.user.dims) || (rom && rom.dims) || []; return { name: q.name, sides: d[2] > 1 ? 3 : d[1] > 1 ? 2 : 1 }; }),
+  /** the one that X reads. A set that is gone is the first there is, as the engine has it @param {any} x @param {any} song */
+  now: (x, song = root.S88.song) => { const all = WAVES.sets(song), name = (x.node.config || {}).set; return (all.find((/** @type {any} */ q) => q.name === name) || all[0] || { name: '' }).name; },
+  menu: (/** @type {any} */ x) => [{ key: 'waves', say: 'rack-cube-waves', value: WAVES.now(x), choices: WAVES.sets(root.S88.song).sort((/** @type {any} */ a, /** @type {any} */ b) => b.sides - a.sides).map((/** @type {any} */ q) => [q.name, q.name, ['neuron-rows', 'neuron-sheets', 'neuron-solid-cubes'][q.sides - 1]]) }],
+  turned: (/** @type {any} */ song, /** @type {number} */ _t, /** @type {any} */ at, /** @type {any} */ x, /** @type {any} */ set, /** @type {boolean} */ quick) => {
+    const name = set && set.waves; if (typeof name !== 'string' || !WAVES.sets(song).some((/** @type {any} */ q) => q.name === name)) return { error: 'There are no waves called ' + name, ops: [] };
+    if (WAVES.now(x, song) === name) return { error: '', ops: [] };
+    const g = clone(song.micro[at.design].graph), n = g.nodes.find((/** @type {any} */ q) => q.id === x.node.id); n.config = { ...n.config, set: name }; return R().editOps(song, at, g, { quick });
+  },
+};
+/** set WAS of a song is called NAME now: the ops, for the cubes that read it @param {any} song @param {string} was @param {string} name */
+const renamed = (song, was, name) => (song.micro || []).flatMap((/** @type {any} */ e, /** @type {number} */ k) => ((e && e.graph && e.graph.nodes) || []).flatMap((/** @type {any} */ n, /** @type {number} */ i) => (n.unit === 'wavecube' && n.config && n.config.set === was ? [root.S88Ops.set(['micro', k, 'graph', 'nodes', i, 'config'], { ...n.config, set: name })] : [])));
 /** what X ({ whole, node }) can do that is not on its face: [{ key, say: its words, value and choices, or set: the one thing it does, or run: a command }].
  * KEY is a control for rack.face @param {any} x @returns {any[]} */
-const menu = x => (x && x.whole.page && lab(x.whole) ? lab(x.whole).menu(x) : []);
+const menu = x => (x && faced(x.whole) && lab(x.whole) ? lab(x.whole).menu(x) : []);
 const get = (/** @type {unknown} */ id) => ALL.find(w => w.id === id) || null;
 /** the whole instrument a MODEL node is, or null: a patch's own word first, else its unit's @param {any} n */
 const kind = n => (n && n.type === 'MODEL' ? n.whole ? get(n.whole) : ALL.find(w => w.unit === n.unit) || null : null);
@@ -247,5 +266,5 @@ const adopt = g => {
   }
   return g;
 };
-root.S88Wholes = { ALL, SEP, adopt, lab, menu, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, put, wrap, join, apart, program, size, cased };
+root.S88Wholes = { ALL, SEP, adopt, lab, faced, renamed, waves: WAVES, menu, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, put, wrap, join, apart, program, size, cased };
 })();

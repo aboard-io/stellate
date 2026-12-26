@@ -1580,6 +1580,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [WANTED X](../spl-errors.md#wanted-x), Error messages
 - [Warming a sound](../drive.md#warming-a-sound), Drive
 - [Watching the film](../video.md#watching-the-film), Video
+- [Wave Cube](../racks.md#wave-cube), Modular racks
 - [Wave sets](ref-wavetables.md)
 - [Wavetable](../song-format.md#wavetable), The song format
 - [Wavetable commands](cmd-table.md)

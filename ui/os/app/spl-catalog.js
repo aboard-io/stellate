@@ -865,6 +865,12 @@ window.S88App.splFiles = {
     "walnut-whistle",
     "walnut-wind",
     "walnut-zap",
+    "wave-cube",
+    "wave-cube-bells",
+    "wave-cube-glass",
+    "wave-cube-grand",
+    "wave-cube-organ",
+    "wave-cube-steps",
     "west",
     "west-200",
     "west-208",
@@ -3138,7 +3144,7 @@ window.S88App.splLibraries = {
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
-  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"fieldcase":["r","at","cords"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"]},"fields":{},"uses":["racks"]},
+  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"]},"fields":{},"uses":["racks"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-cube": {"funcs":{"cubed":["r","name"],"cubemix":["r","name"],"touch":["r","name"],"trackin":["r","name"],"slotsin":["r","name"]},"fields":{},"uses":["euro"]},
@@ -5341,6 +5347,36 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Walnut",
     "about": "Three oscillators at once into a ladder: the wooden machine's own bass."
+  },
+  "racks/wave-cube-bells": {
+    "icon": "T_OSC",
+    "title": "Wave Cube Bells",
+    "about": "Struck bright, and falling to a hum."
+  },
+  "racks/wave-cube-glass": {
+    "icon": "T_OSC",
+    "title": "Wave Cube Glass",
+    "about": "A soft choir of plain waves, opening as it is held."
+  },
+  "racks/wave-cube-grand": {
+    "icon": "T_OSC",
+    "title": "Wave Cube Grand",
+    "about": "A piano as it was recorded: the key goes across, the touch goes up, and time goes through."
+  },
+  "racks/wave-cube-organ": {
+    "icon": "T_OSC",
+    "title": "Wave Cube Organ",
+    "about": "Drawbars that wander a little, once in eight beats."
+  },
+  "racks/wave-cube-steps": {
+    "icon": "T_OSC",
+    "title": "Wave Cube Steps",
+    "about": "One wave after another with nothing between them, a new way every bar."
+  },
+  "racks/wave-cube": {
+    "icon": "T_OSC",
+    "title": "Wave Cube",
+    "about": "Vowels in three directions, and a point that goes slowly round among them."
   },
   "racks/west-200": {
     "icon": "studioWest",

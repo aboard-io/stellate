@@ -4147,6 +4147,48 @@
    "icon": "T_OSC"
   },
   {
+   "id": "wave-cube-bells",
+   "name": "WAVE CUBE BELLS",
+   "path": "spl/racks/wave-cube-bells.spl",
+   "about": "Struck bright, and falling to a hum.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "wave-cube-glass",
+   "name": "WAVE CUBE GLASS",
+   "path": "spl/racks/wave-cube-glass.spl",
+   "about": "A soft choir of plain waves, opening as it is held.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "wave-cube-grand",
+   "name": "WAVE CUBE GRAND",
+   "path": "spl/racks/wave-cube-grand.spl",
+   "about": "A piano as it was recorded: the key goes across, the touch goes up, and time goes through.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "wave-cube-organ",
+   "name": "WAVE CUBE ORGAN",
+   "path": "spl/racks/wave-cube-organ.spl",
+   "about": "Drawbars that wander a little, once in eight beats.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "wave-cube-steps",
+   "name": "WAVE CUBE STEPS",
+   "path": "spl/racks/wave-cube-steps.spl",
+   "about": "One wave after another with nothing between them, a new way every bar.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "wave-cube",
+   "name": "WAVE CUBE",
+   "path": "spl/racks/wave-cube.spl",
+   "about": "Vowels in three directions, and a point that goes slowly round among them.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "west-200",
    "name": "WEST 200",
    "path": "spl/racks/west-200.spl",

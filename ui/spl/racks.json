@@ -1597,6 +1597,48 @@
    "cabinet": "walnut"
   },
   {
+   "id": "wave-cube",
+   "title": "Wave Cube",
+   "design": "WAVE CUBE",
+   "about": "Vowels in three directions, and a point that goes slowly round among them.",
+   "cabinet": "wave-cube"
+  },
+  {
+   "id": "wave-cube-bells",
+   "title": "Wave Cube Bells",
+   "design": "WAVE CUBE BELLS",
+   "about": "Struck bright, and falling to a hum.",
+   "cabinet": "wave-cube"
+  },
+  {
+   "id": "wave-cube-glass",
+   "title": "Wave Cube Glass",
+   "design": "WAVE CUBE GLASS",
+   "about": "A soft choir of plain waves, opening as it is held.",
+   "cabinet": "wave-cube"
+  },
+  {
+   "id": "wave-cube-grand",
+   "title": "Wave Cube Grand",
+   "design": "WAVE CUBE GRAND",
+   "about": "A piano as it was recorded: the key goes across, the touch goes up, and time goes through.",
+   "cabinet": "wave-cube"
+  },
+  {
+   "id": "wave-cube-organ",
+   "title": "Wave Cube Organ",
+   "design": "WAVE CUBE ORGAN",
+   "about": "Drawbars that wander a little, once in eight beats.",
+   "cabinet": "wave-cube"
+  },
+  {
+   "id": "wave-cube-steps",
+   "title": "Wave Cube Steps",
+   "design": "WAVE CUBE STEPS",
+   "about": "One wave after another with nothing between them, a new way every bar.",
+   "cabinet": "wave-cube"
+  },
+  {
    "id": "west",
    "title": "West pluck",
    "design": "WEST",

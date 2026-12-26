@@ -362,11 +362,13 @@ function bindMaking(el) {
   });
 }
 
+/** choices, those that say which group they are in (their third word) under its name */
+const grouped = (l, to) => [...new Set(l.map(q => q[2] || ''))].map(k => { const mine = l.filter(q => (q[2] || '') === k).map(to).join(''); return k ? `<optgroup label="${esc(msg(k))}">${mine}</optgroup>` : mine; }).join('');
 /** an instrument's own menu: what its page has beside the drawing (S88Wholes.menu), and Take it apart */
 function unitMenu(x) {
   const nice = name => (root.S88MusicLabels ? root.S88MusicLabels.sentence(name) : name);
   const items = WH().menu(x).map(q => (q.choices
-    ? `<label class="rkb-lbl"><span class="rkb-word">${esc(msg(q.say))}</span><select class="pl-pick" data-rk-unit="${esc(q.key)}" aria-label="${esc(x.name + ' ' + msg(q.say))}">${q.choices.map(([v, name]) => opt(v, nice(name), v === q.value)).join('')}</select></label>`
+    ? `<label class="rkb-lbl"><span class="rkb-word">${esc(msg(q.say))}</span><select class="pl-pick" data-rk-unit="${esc(q.key)}" aria-label="${esc(x.name + ' ' + msg(q.say))}">${grouped(q.choices, ([v, name]) => opt(v, nice(name), v === q.value))}</select></label>`
     : `<button type="button" class="pl-b" data-rk-unit="${esc(q.key)}" ${q.run ? `data-rk-run="${esc(q.run)}"` : `value="${esc(q.set)}"`}>${esc(msg(q.say))}</button>`));
   if (x.whole.machine) items.push(...machineMenu(x));
   return items.join('') + (x.node.inner ? `<button type="button" class="pl-b" data-rk-act="apart" title="${esc(msg('rack-whole-apart-tip'))}">${esc(msg('rack-whole-apart'))}</button>` : '');
@@ -534,7 +536,7 @@ function redraw(el) {
   if (!g.case) for (const m of rack.modules) if (!m.face) m.like = (first || {}).face || ''; // (the key and the output are of the rack's own metal)
   const metal = g.matrix && R().lookOf(g, 'east'), look = m => R().lookOf(now.graph, F().styleOf(m)), box = g.matrix ? null : g.case ? D().box('euro', R().lookOf(g, 'east')) : D().box(familyOf(rack), look(first || {}), rack.modules.some(m => /^208 /.test(m.name)));
   state.wholes = WF() ? WF().of(g, rack, state.track) : []; const classic = WF() ? WF().alone(g, rack, state.track) : null; // (a whole instrument by itself: its own panel, and nothing round it. In a case ui/rack-case.js draws it)
-  state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = classic ? [] : LP().list(rack.modules, g);
+  state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = (classic ? [] : LP().list(rack.modules, g)).concat(WF() ? WF().eyes(classic ? [classic] : state.wholes) : []);
   const mods = g.matrix ? rows.map((list, r) => (list || []).map((m, i) => matrixHtml(m, metal, now.graph, r * 7 + i))) : [], sides = g.matrix ? rows.map((_, r) => MX().ends(now.graph, r, r < rows.length - 1, metal.plate)) : [];
   if (g.matrix && !making && !el.querySelector('.rk-make') &&
       !state.side && !CP().drawer(g) && matrixKept(el, now, rack, rows, mods, sides, metal)) {
@@ -586,6 +588,11 @@ function nearFor(unit) {
   const small = [...unit.querySelectorAll('button, select, [tabindex], [data-rk-node], [data-rk-jack]')].filter(e => !e.matches('[data-rk-key], [data-sb-midi], [data-rk-title]')).map(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) / now; }).filter(Boolean);
   return Math.min(NEAREST, Math.max(1.15, 44 / Math.min(44, ...small)));
 }
+/** a finger comes nearer to where it touched. A picture that is a control by itself, as a wave cube is, is as wide as the page then, and in the middle of it */
+function comeNear(unit, x, y) {
+  const one = [...unit.querySelectorAll('[data-near]')].find(e => { const r = e.getBoundingClientRect(); return x > r.left && x < r.right && y > r.top && y < r.bottom; }), Z = state.el._rkZoom; if (!one) { Z.about(nearFor(unit), x, y); return; }
+  const k = state.scale * (state.el.querySelector('.rk-view').clientWidth - 8) / one.getBoundingClientRect().width; state.near = Math.min(0.6, k * 0.95); Z.about(k, x, y); one.scrollIntoView({ block: 'center', inline: 'center' });
+}
 /** a control moved by hand no longer shows what its module was made from */
 const stale = c => { const m = c && c.closest('.mx-mod'); if (m) m._was = null; };
 /** the page has no height of its own but in an instrument's window: what is left of the Studio's */
@@ -593,6 +600,8 @@ function tall() {
   const el = state.el;
   if (el && el.querySelector('.rk-page') && (state.room || !state.only)) el.querySelector('.rk-page').style.height = Math.max(root.innerWidth < 720 ? 860 : 420, root.innerHeight - el.getBoundingClientRect().top - 10) + 'px';
 }
+/** how near a picture that is a control by itself (data-near) may be, to be seen whole at the side of the page */
+const seenWhole = (box, view) => { const q = box.querySelector('[data-near]'); return q ? (view.clientWidth - 4) / (2 * q.offsetLeft + q.offsetWidth) : Infinity; };
 /** the cabinet at its scale, and its cables hung from jack to jack */
 function place() {
   tall();
@@ -604,10 +613,10 @@ function place() {
     hang();
     return;
   }
-  const unit = state.narrow && g3() && !state.byHand && el.querySelector('.wh-unit'); // (on a phone a whole instrument is as wide as the page, and what stands beside it is along the case)
+  state.near = state.byHand ? state.near : 0; const unit = state.narrow && g3() && !state.byHand && el.querySelector('.wh-unit'); // (on a phone a whole instrument is as wide as the page, and what stands beside it is along the case)
   if (unit) { size(clamp((view.clientWidth - 4) / unit.offsetWidth, 0.2, 1.3)); hang(); return; }
   if (state.fit === 'wide' && g3() && state.wholes.length) { size(clamp((view.clientWidth - 4) / w, 0.5, 1.3)); hang(); return; } // (the instrument and what is beside it)
-  size(state.fit === 'wide' && state.classic ? view.clientWidth < 600 ? clamp((view.clientHeight - 16) / h, 0.6, 1.2) : clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), 0.7, 1.8) : state.fit === 'wide' || state.narrow && box.classList.contains('is-narrow') && !state.byHand ? clamp((view.clientWidth - 4) / w, 0.8, state.mixer ? 1.3 : 1) : state.fit === 'all' ? clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), ZOOM.min, 2) : state.scale);
+  size(state.fit === 'wide' && state.classic ? view.clientWidth < 600 ? clamp(Math.min((view.clientHeight - 16) / h, seenWhole(box, view)), 0.6, 1.2) : clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), 0.7, 1.8) : state.fit === 'wide' || state.narrow && box.classList.contains('is-narrow') && !state.byHand ? clamp((view.clientWidth - 4) / w, 0.8, state.mixer ? 1.3 : 1) : state.fit === 'all' ? clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), ZOOM.min, 2) : state.scale);
   hang();
 }
 const g3 = () => !!(state.graph && state.graph.case);
@@ -615,7 +624,7 @@ const ZOOM = { min: 0.1, max: 6 }, pct = () => Math.round(state.scale * 100) + '
 /** the cabinet at the scale K (a transform: what is drawn is drawn again at it, so letters and dials stay sharp) */
 function size(k) {
   const el = state.el, box = el.querySelector('.rk-case'), size = el.querySelector('.rk-size'), read = el.querySelector('.rkb-zoom'); state.scale = k;
-  box.style.transform = k === 1 ? '' : `scale(${k})`; box.classList.toggle('is-small', k < 0.6); box.classList.toggle('is-tiny', k < 0.3); box.classList.toggle('is-far', k < 0.6 && state.narrow && !!state.wholes.length); PT().near(box, k * root.devicePixelRatio > PT().LO); size.style.width = box.offsetWidth * k + 'px'; size.style.height = box.offsetHeight * k + 'px';
+  box.style.transform = k === 1 ? '' : `scale(${k})`; box.classList.toggle('is-small', k < 0.6); box.classList.toggle('is-tiny', k < 0.3); box.classList.toggle('is-far', k < (state.near || 0.6) && state.narrow && !!state.wholes.length); PT().near(box, k * root.devicePixelRatio > PT().LO); size.style.width = box.offsetWidth * k + 'px'; size.style.height = box.offsetHeight * k + 'px';
   if (read) { read.textContent = pct(); read.setAttribute('aria-label', msg('rack-studio-zoom-level',{level:root.S88Units.percent(state.scale*100)})); }
 }
 /** a scale chosen by hand, and no longer the page's */
@@ -1065,7 +1074,7 @@ function bindPage(el, only) {
     else if (k) startKey(ev, k);
   });
   el.addEventListener('click', ev => {
-    const far = ev.target.closest('.is-far .wh-unit'); if (far) { state.el._rkZoom.about(nearFor(far), ev.clientX, ev.clientY); return; } // (a finger comes nearer to where it touched)
+    const far = ev.target.closest('.is-far .wh-unit'); if (far) { comeNear(far, ev.clientX, ev.clientY); return; }
     if (ev.detail === 0) { // (Enter or Space: a click with no pointer)
       const j = ev.target.closest('[data-rk-jack]'), t = ev.target.closest('[data-rk-title]'), k = ev.target.closest(KEY);
       if (j) { byKey(j); return; }
@@ -1200,5 +1209,5 @@ const panels = graph => {
 const hangIn = (el, rack, scale, pick) => lend({ el, rack3: rack, scale, pick: pick || null }, hang);
 const sayJack = (rack, m, j) => lend({ rack3: rack }, () => jackSay(m, j));
 
-root.S88RackStudio = { ready, refresh, leave, fetchText, lib, panels, hangIn, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, mountCabinet, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, program: putProgram, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); if (WF()) WF().stop(); } };
+root.S88RackStudio = { ready, refresh, leave, fetchText, lib, faceSet: (name, set, label) => edit(label, 'rack.face', { name, set }), panels, hangIn, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, mountCabinet, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, program: putProgram, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); if (WF()) WF().stop(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

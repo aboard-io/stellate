@@ -1985,6 +1985,7 @@
 "99fc67d3c718":"song.tracks[6].patch.ops[0].voice: added a map",
 "9a06c65c3103":"song.film.scenes[0].objects[0].grade: added {\"colour\":-100,\"grain\":20}",
 "9a0c7bcd509d":"song.tables length: was 0, now 1",
+"9a26768d9f2d":"song.tracks[2].patterns[0].notes length: was 0, now 3",
 "9a28396ebaea":"{bpm: [\"below\", 90]}",
 "9a3e66f06dfc":"song.tapeTable: added a map",
 "9a42830a7db8":"2",

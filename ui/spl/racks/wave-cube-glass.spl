@@ -1,0 +1,11 @@
+# WAVE CUBE GLASS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/wave-cube-glass.spl
+# @icon T_OSC
+# @title Wave Cube Glass
+# @about A soft choir of plain waves, opening as it is held.
+use "classics"
+
+track.select t=1
+wave_cube(rack("WAVE CUBE GLASS"), "ANALOG CUBE", {x: 0.2, y: 0.2, z: 0.85, wander: 0.35, round: 24, fall: -0.7, time: 3, attack: 0.5, decay: 2, sustain: 0.8, release: 1.8})
+pattern.len value=32
+note.add notes=chords(48, [[0, 15, [0, 7, 14, 16]], [16, 15, [-3, 9, 12, 19]]])

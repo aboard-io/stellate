@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-The classics library holds four whole instruments, each a single module in a rack: a silver bass machine, two keyboards and a semi-modular synthesizer. It also has two short ways to write their notes.
+The classics library holds whole instruments, each a single module in a rack: a silver bass machine, three keyboards, a semi-modular synthesizer and a cube of waves. It also has two short ways to write their notes.
 
 ```text
 use "classics"
@@ -22,6 +22,7 @@ Table: Functions of classics
 | [`walnut`](#walnut) | Makes WALNUT, a synthesizer of three oscillators for one note at a time. |
 | [`quintet`](#quintet) | Makes QUINTET, a synthesizer of five voices. |
 | [`fieldcase`](#fieldcase) | Makes FIELD CASE, a synthesizer in two cases that is wired as it stands and can be wired again with cords. |
+| [`wave_cube`](#wave-cube) | Makes WAVE CUBE, an instrument that plays one point in a set of waves. |
 | [`orrery_movers`](#orrery-movers) | Gives the names of what can move a setting in ORRERY, such as an LFO, an envelope or the wheel. |
 | [`orrery_moved`](#orrery-moved) | Gives the names of the settings that can be moved in ORRERY, such as the cutoff. |
 | [`orrery`](#orrery) | Makes ORRERY, a synthesizer of twelve voices whose settings can move one another. |
@@ -407,6 +408,58 @@ song.tracks[2].patterns[0].notes length: was 0, now 2
 ```
 
 See also: [`walnut`](lib-classics.md#walnut), [`patch`](lib-racks.md#patch).
+
+## wave_cube
+
+```text
+wave_cube(r, waves, at)
+```
+
+Makes WAVE CUBE, an instrument that plays one point in a set of waves. The point moves in three directions.
+
+Table: Parameters of wave_cube
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `waves` | string | The name of a set of waves, such as "VOWEL CUBE". |
+| `at` | map | The settings to start from, by name, such as `{x: 0.4}`. `x`, `y` and `z` go from 0 to 1. The names are in the table, without `i_`. An empty map leaves every knob as it is. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+Table: Knobs of wave_cube
+
+| Knob | Node and setting | Range | Start | On the panel |
+| --- | --- | --- | --- | --- |
+| X | `i_x` `v` | 0 to 1 | 0.5 | 0 to 100 % |
+| Y | `i_y` `v` | 0 to 1 | 0.5 | 0 to 100 % |
+| Z | `i_z` `v` | 0 to 1 | 0.5 | 0 to 100 % |
+| TUNE | `i_tune` `v` | -48 to 48 | 0 | -48 to 48 st |
+| ATTACK | `i_attack` `v` | 0.0005 to 20 | 0.005 | 0.0005 to 20 s |
+| DECAY | `i_decay` `v` | 0.001 to 30 | 0.8 | 0.001 to 30 s |
+| SUSTAIN | `i_sustain` `v` | 0 to 1 | 0.8 | 0 to 100 % |
+| RELEASE | `i_release` `v` | 0.001 to 30 | 0.25 | 0.001 to 30 s |
+| KEY | `i_key` `v` | -1 to 1 | 0 | -100 to 100 % |
+| TOUCH | `i_touch` `v` | -1 to 1 | 0 | -100 to 100 % |
+| FALL | `i_fall` `v` | -1 to 1 | 0 | -100 to 100 % |
+| TIME | `i_time` `v` | 0.01 to 30 | 2 | 0.01 to 30 s |
+| WANDER | `i_wander` `v` | 0 to 1 | 0 | 0 to 100 % |
+| ROUND | `i_round` `v` | 1 to 64 | 16 | 1 to 64 |
+| STEP | `i_step` `v` | 0 to 1 | 0 | 0 to 100 % |
+| VOLUME | `i_volume` `v` | 0 to 1 | 0.7 | 0 to 100 % |
+
+```spl alone
+use "classics"
+track.select t=2
+wave_cube(rack("CUBE"), "VOWEL CUBE", {x: 0.3, wander: 0.5, round: 8})
+note.add notes=chords(48, [[0, 14, [0, 7, 15]]])
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 3
+```
+
+See also: [`quintet`](lib-classics.md#quintet), [`cube.wander`](cmd-op.md#cube-wander).
 
 ## orrery_movers
 

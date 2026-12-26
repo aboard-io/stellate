@@ -133,6 +133,34 @@ Each instrument also has jacks for the settings that matter most to it: **CUTOFF
 
 On a phone, an instrument fills the width. Tap it to bring it nearer, and then turn its knobs.
 
+### Wave Cube
+
+Wave Cube is a [cube of waves](cubes.md) as an instrument. The ball in the cube is the point that you hear.
+
+![Wave Cube: 1 the waves, 2 the point, 3 the rail for Z, 4 the wave at the point, 5 what the key does, 6 how the point goes round](img/racks-cube.png)
+
+To move the point:
+
+1. Open **Wave Cube** from the group **Whole instruments** in the Library.
+2. Drag the ball across the sheet.
+   X and Y change, and the knobs **X** and **Y** turn with them.
+3. Drag past the edge of the sheet.
+   The sheet goes up or down with the ball. This is Z.
+4. Drag the rail at the right to move the sheet by itself.
+
+To choose other waves, click the name over the cube. The arrows beside it go to the set before and the set after.
+
+Table: What else moves the point
+
+| Control | Function |
+| --- | --- |
+| **KEY TO X** | Higher keys move the point across. |
+| **TOUCH TO Y** | A harder key moves it up the sheet. |
+| **FALL TO Z**, **FALL TIME** | Each note starts above or below the sheet, and falls to it in this time. |
+| **HOW FAR**, **BEATS** | The point goes round by itself, so far, once in this many beats. |
+| **STEPS** | Plays the nearest wave alone, with no blend. |
+| The jacks **X**, **Y** and **Z** | A cable moves the point, on top of the knobs. |
+
 ### Drum machines
 
 Boom Machine and Club Machine are whole instruments too. In a rack each has its own kit and its own beat. Two of the same kind have two beats. They all follow the tempo of the song and start and stop with it.

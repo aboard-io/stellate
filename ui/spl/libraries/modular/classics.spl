@@ -1,4 +1,4 @@
-# THE CLASSICS: seven whole instruments, each one module (docs/CLASSICS.md). A library: functions only (use "classics").
+# THE CLASSICS: eight whole instruments, each one module (docs/CLASSICS.md). A library: functions only (use "classics").
 # The sound is a unit of the engine's; what a track needs to play it as it should be played, one voice or five, which key
 # wins, what is kept from note to note, comes with it. Its first twelve knobs are the ones lanes and controllers move.
 use "racks"
@@ -77,6 +77,24 @@ def fieldcase(r, at, cords)
   track.mode v=1
   keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 1})
   return c
+end
+
+# a set of WAVES in three directions, and the point in it that is heard: x, y and z from 0 to 1. Every key has a place of its
+# own in it, and as many sound as the track lets
+def wave_cube(r, waves, at)
+  let m = module(r, "WAVE CUBE")
+  design.model unit="wavecube" mod=m.name id=m.p x=m.x y=m.y face=m.face row=m.row config={set: waves}
+  for k in keys(at)
+    design.param id=m.p + ".i_" + k name="v" value=at[k]
+  end
+  for k in ["x", "y", "z", "wander", "round", "key", "touch", "fall", "time", "attack", "release", "volume"]
+    design.ride id=m.p + ".i_" + k
+  end
+  design.wire from=m.p + ".o_out" out=0 to="out" in=0
+  design.juice amount=0
+  play(r, 8000)
+  track.mode v=0
+  return {r: r, m: m}
 end
 
 # what can move something in ORRERY, and what can be moved, in the engine's own order (src/stellate88/UnitOrrery.cpp)

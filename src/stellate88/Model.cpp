@@ -20,7 +20,9 @@
 #include <cctype>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <map>
+#include <mutex>
 #include "Maths.h"
 
 namespace s88 {
@@ -1438,6 +1440,31 @@ int insertTypeIndex(const std::string& name) {
 }
 
 
+// a patch of units, TEXT, whose wave cubes say which waves they read (UnitCube.cpp): each name looked up, as an operator's is, and the
+// mark of what was found put beside it. The same text for the same waves: nothing of the patch is made again
+static std::shared_ptr<const std::string> netWaves(const std::shared_ptr<const std::string>& text, const std::function<const WaveSet*(const std::string&)>& find) {
+    if (!text || text->find("\"wavecube\"") == std::string::npos) return text;
+    struct Done { std::shared_ptr<const std::string> from, to; std::vector<std::string> names, marks; };
+    static std::mutex mu; static std::vector<Done> done;
+    const std::lock_guard<std::mutex> lock(mu);
+    const auto marksOf = [&](const std::vector<std::string>& names) { std::vector<std::string> m; for (const auto& n : names) { const WaveSet* w = find(n); m.push_back(w != nullptr ? keepSet(*w) : std::string()); } return m; };
+    for (Done& d : done) if (d.from == text || *d.from == *text) { const auto m = marksOf(d.names); if (m == d.marks) return d.to; }
+    Done d; d.from = text; bool ok = false; Json j = Json::parse(*text, &ok); if (!ok) return text;
+    const std::function<void(Json&, int)> patch = [&](Json& p, int deep) {
+        if (Json* c = p.find("cube"); c != nullptr && c->isArray()) for (Json& q : c->items()) patch(q, deep);
+        Json* l = p.find("slots"); if (l == nullptr || !l->isArray()) return;
+        for (Json& q : l->items()) {
+            Json* c = q.isObject() ? q.find("config") : nullptr; if (c == nullptr || !c->isObject()) continue;
+            if (q["unit"].str("") == "nest" && deep < 4) { patch(*c, deep + 1); continue; }
+            if (q["unit"].str("") != "wavecube") continue;
+            d.names.push_back((*c)["set"].str("")); d.marks.push_back(marksOf({ d.names.back() })[0]); c->set("at", d.marks.back());
+        }
+    };
+    patch(j, 0); d.to = std::make_shared<const std::string>(j.dump());
+    if (done.size() >= 64) done.erase(done.begin());
+    done.push_back(d); return d.to;
+}
+
 void resolveTables(Song& s, const TableRom* rom) {
     auto find = [&](const std::string& name) -> const WaveSet* {
         for (const auto& t : s.tables) if (t.name == name && t.frames > 0) return &t;
@@ -1512,6 +1539,14 @@ void resolveTables(Song& s, const TableRom* rom) {
             o.tab = made;
         }
     };
+    const auto nets = [&](Patch& P) { for (auto& o : P.ops) if (o.type == OP_NET) o.net = netWaves(o.net, find); };
+    for (auto& tr : s.tracks) {
+        for (int g = 0; g <= int(tr.sounds.size()); ++g) { nets(tr.sound(g)); for (auto& p : tr.kitOf(g)) nets(p); }
+        for (auto& l : tr.layers) nets(l.patch);
+        for (auto& d : tr.sounds) for (auto& l : d.layers) nets(l.patch);
+        for (auto& x : tr.inserts) if (x.type == INS_USER) x.net = netWaves(x.net, find);
+    }
+    for (auto& g : s.groups) for (auto& x : g.inserts) if (x.type == INS_USER) x.net = netWaves(x.net, find);
     for (auto& tr : s.tracks) for (auto& x : tr.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
     for (auto& g : s.groups) for (auto& x : g.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
     for (auto& tr : s.tracks)

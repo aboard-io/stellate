@@ -3584,6 +3584,7 @@ This index lists every function, library function, command and block word of SPL
 - [walk_chord](lib-cube-harmony.md#walk-chord), The cube-harmony library
 - [walnut](lib-classics.md#walnut), The classics library
 - [wander](lib-cube-paths.md#wander), The cube-paths library
+- [wave_cube](lib-classics.md#wave-cube), The classics library
 - [wavecloud](lib-euro-sound.md#wavecloud), The euro-sound library
 - [wavecube](lib-widgets.md#wavecube), The widgets library
 - [wavefolder](lib-euro-shapers.md#wavefolder), The euro-shapers library

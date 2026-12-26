@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9179,
+ "count": 9191,
  "strings": [
   {
    "id": "001698d357",
@@ -2227,6 +2227,14 @@
    "max": 40
   },
   {
+   "id": "094f2d8596",
+   "text": "Wave Cube Organ",
+   "at": [
+    "racks/wave-cube-organ:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0956de1fb4",
    "text": "By loudness",
    "at": [
@@ -2456,6 +2464,14 @@
    "at": [
     "lessons/space:13 say"
    ]
+  },
+  {
+   "id": "0a203d91fc",
+   "text": "Wave Cube Bells",
+   "at": [
+    "racks/wave-cube-bells:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "0a20ac61f1",
@@ -4824,6 +4840,14 @@
    ]
   },
   {
+   "id": "12e20757ba",
+   "text": "Wave Cube Grand",
+   "at": [
+    "racks/wave-cube-grand:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "12e24a7d8a",
    "text": "Loss",
    "at": [
@@ -6469,6 +6493,14 @@
    "at": [
     "libraries/euro-shapers:331 @module about"
    ]
+  },
+  {
+   "id": "1a0660ecfe",
+   "text": "One wave after another with nothing between them, a new way every bar.",
+   "at": [
+    "racks/wave-cube-steps:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1a0978884f",
@@ -9079,6 +9111,14 @@
    ]
   },
   {
+   "id": "23bb9bf9e2",
+   "text": "Vowels in three directions, and a point that goes slowly round among them.",
+   "at": [
+    "racks/wave-cube:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "23c110ab2b",
    "text": "A third with no still place",
    "at": [
@@ -10250,6 +10290,14 @@
     "instruments/gm-128:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "27f70f1f3b",
+   "text": "Wave Cube",
+   "at": [
+    "racks/wave-cube:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2806af0de7",
@@ -15314,7 +15362,7 @@
    "id": "3a59c4ee70",
    "text": " to ",
    "at": [
-    "libraries/classics:110 fail",
+    "libraries/classics:128 fail",
     "libraries/parts:473 fail"
    ]
   },
@@ -27491,6 +27539,14 @@
    ]
   },
   {
+   "id": "68eb0d650a",
+   "text": "A soft choir of plain waves, opening as it is held.",
+   "at": [
+    "racks/wave-cube-glass:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "68f0ce9873",
    "text": "SDK WIDGETS",
    "at": [
@@ -28680,7 +28736,7 @@
    "id": "6d50f30f8e",
    "text": "ORRERY",
    "at": [
-    "libraries/classics:117 classic(title)"
+    "libraries/classics:135 classic(title)"
    ]
   },
   {
@@ -31365,6 +31421,14 @@
    "text": "Go up in fifths until you are nearly home, and see how three peoples answered the gap",
    "at": [
     "studios/pitch-twelve:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "7732634add",
+   "text": "Struck bright, and falling to a hum.",
+   "at": [
+    "racks/wave-cube-bells:5 @about"
    ],
    "max": 180
   },
@@ -34710,6 +34774,14 @@
    "at": [
     "studios/melody-gusheh:12 waiting(goal)"
    ]
+  },
+  {
+   "id": "83fd90ace0",
+   "text": "Drawbars that wander a little, once in eight beats.",
+   "at": [
+    "racks/wave-cube-organ:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8400cf8425",
@@ -43634,6 +43706,14 @@
    ]
   },
   {
+   "id": "a525a03dba",
+   "text": "Wave Cube Glass",
+   "at": [
+    "racks/wave-cube-glass:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a52995680d",
    "text": "Reactive filter drop studio with arrangement automation, XY pad, chip macros, and live coach.",
    "at": [
@@ -49141,6 +49221,14 @@
    ]
   },
   {
+   "id": "b9d0b351d4",
+   "text": "Wave Cube Steps",
+   "at": [
+    "racks/wave-cube-steps:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b9d2484e08",
    "text": "A flute stops near middle C, and a violin at the G below it. A synthesizer plays the note anyway, and it sounds wrong for a reason.",
    "at": [
@@ -50996,6 +51084,14 @@
    "text": "Turn Whisper up. Listen for the pitched robot voice turning into breath.",
    "at": [
     "effects/patch-whisper-robot:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "c0a54d5205",
+   "text": "A piano as it was recorded: the key goes across, the touch goes up, and time goes through.",
+   "at": [
+    "racks/wave-cube-grand:5 @about"
    ],
    "max": 180
   },
@@ -55918,7 +56014,7 @@
    "id": "d304781914",
    "text": "ORRERY has no route from ",
    "at": [
-    "libraries/classics:110 fail"
+    "libraries/classics:128 fail"
    ]
   },
   {
