@@ -12,7 +12,7 @@
 // An entry can be heard, used or opened when it says so: hear, use and open are true or false.
 (function (root) {
 'use strict';
-const getJson = f => fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null);
+const getJson = f => window.S88L ? window.S88L.fetchJSON(f) : fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null); // (read once for the whole page)
 /** files needed by some entries only, loaded when one is first used */
 const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
 
