@@ -499,6 +499,24 @@ try {
   await q.locator('.pl-pop').getByRole('menuitem', { name: 'Remove' }).click();
   assert.equal(await effects(1), had);
 
+  // Song and Map are one song: the bar stands still between them, and what is chosen, the place and the loop go along
+  {
+    const bars = () => q.evaluate(() => Object.fromEntries([...document.querySelectorAll('header.bar [data-k]:not([data-k=side]), header.bar .lcd')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return [e.dataset.k || e.className, [r.x, r.y, r.width].map(Math.round).join()]; })));
+    const same = async () => [await loop(q), await q.evaluate(() => { const g = S88Surface.page.g; return [g.U.t, g.where(), document.querySelector('.song').textContent]; })];
+    await q.evaluate(() => { S88C.exec('transport.loopBars', { from: 4, to: 8 }); S88Surface.page.g.goBar(6); });
+    assert.equal((await loop(q)).on, true);
+    const song = await bars(), was = await same();
+    await q.locator('header.bar').getByText('Map', { exact: true }).click();
+    await until(() => /map/.test(S88Surface.app.shell.effective));
+    assert.deepEqual(await bars(), song);
+    assert.deepEqual(await same(), was);
+    await q.locator('header.bar').getByText('Song', { exact: true }).click();
+    await until(() => /classic/.test(S88Surface.app.shell.effective));
+    assert.deepEqual(await bars(), song);
+    assert.deepEqual(await same(), was);
+    await q.evaluate(() => S88C.exec('transport.loopOff'));
+  }
+
   // the strip and the head say the same, whichever of them is turned
   await q.evaluate(() => S88Surface.visit('mix'));
   await tabIs(q, 'mixer');

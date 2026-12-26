@@ -9,6 +9,7 @@
 .pl .bar .pl-q { padding: 0 !important; width: 36px }
 .pl .bar .pl-b:not(.pl-q) { padding: 0 11px !important }
 .pl .bar .song { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 36px; padding: 0 10px; border-radius: 10px; font-size: 16px; font-weight: 700 }
+.bar .noside { flex: none; width: 36px }
 .bar .song span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .bar .song:hover { background: rgba(28,30,33,.08) }
 /* (what is on has its own colour: green plays, red records, blue goes round) */
