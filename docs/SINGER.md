@@ -35,6 +35,25 @@ its replacement, built from nothing. Three designs were made apart and agreed on
 - **vocoder**: frames and f0 to 48 kHz sound: harmonics whose phase never jumps, and shaped noise. The same code
   makes every sound. `analyse` is its other half, recording to frames.
 
+### The frames, exactly
+
+- Frame j stands at j x 0.005 s. n frames make n x 240 samples. The last frame is held for its 5 ms.
+- `env` (n, 64): the size of a harmonic that falls on that frequency, in dB. 0 dB is a full-scale sine. The levels
+  stand at equal steps of ERB number, 21.4 log10(1 + 0.00437 Hz), from 50 Hz to 11 kHz, both ends included. It says
+  nothing of silence: an unvoiced frame carries the envelope its neighbours have, and `voiced` turns it down.
+- `noise` (n, 20): each band's whole power in dB. 0 dB is a mean square of 1. The bands split the same ERB range
+  into twenty equal parts.
+- `voiced` (n): what the harmonics are multiplied by. Between frames sizes move in a straight line, noise in dB.
+- -120 dB is silence. A burst starts in the frame nearest to it, with silence in the frame before: `analyse`
+  measures it so, and `render` then has it up in about a millisecond.
+- `f0` is not in the frames of a voice: it comes from the plan. `analyse` keeps the singer's beside them, as `f0`.
+- The harmonics' phases are not sent. They follow from `env` (the filter of that shape that rings the least).
+- A 16 kHz recording (slt) has nothing over 7.5 kHz. `vocoder.analyse.widen` makes up the rest from the last band
+  heard. It is a guess: use it in both voices or in neither.
+
+In Python: `sys.path.insert(0, 'tools/sing')`, then `from vocoder import analyse, render, load, save`, and
+`from vocoder.torch_render import render_torch` to train through.
+
 Two voices are tried on the same plan and vocoder, from the same speaker (CMU Arctic slt): **joined** (real movements
 from the middle of one sound to the middle of the next, chosen and joined) and **learned** (a small network).
 
