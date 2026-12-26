@@ -73,8 +73,10 @@ function how(/** @type {Any} */ s, /** @type {string} */ k, /** @type {Any} */ o
   if (num && ROWS.has(k) && s.max === 65535) return { control: 'steps', def: s.def, bits: true, count: 16, text: () => '' }; // (sixteen steps, a bit each)
   if (num) {
     const lo = s.min, hi = s.max, big = hi > 2000 && lo >= 0 && t === 'num', wide = hi - lo, step = big || t === 'int' ? 1 : wide <= 2 ? 0.01 : wide <= 20 ? 0.1 : 1, unit = big ? k === 'hz' ? 'Hz' : 'ms' : UNITS[k];
-    const text = (/** @type {number} */ v) => big ? k === 'hz' ? Math.round(v) + ' Hz' : ms(v) : (lo < 0 && v > 0 && unit ? '+' : '') + (step < 1 ? v.toFixed(step < 0.1 ? 2 : 1) : Math.round(v)) + (unit ? (unit === '%' ? '' : ' ') + unit : '');
-    return { control: 'turned', min: lo, max: hi, def: s.def, step, curve: big ? 'cube' : undefined, mid: (lo < 0 && hi > 0) || undefined, unit, text }; // (cube: a time or a pitch, finer at the bottom)
+    // (a whole number from -1 up has two sides only by its number: -1 is that there is none, and the rest are counted from 0)
+    const none = t === 'int' && lo === -1 && hi > 1;
+    const text = (/** @type {number} */ v) => none && v < 0 ? 'Off' : big ? k === 'hz' ? Math.round(v) + ' Hz' : ms(v) : (lo < 0 && v > 0 && unit ? '+' : '') + (step < 1 ? v.toFixed(step < 0.1 ? 2 : 1) : Math.round(v)) + (unit ? (unit === '%' ? '' : ' ') + unit : '');
+    return { control: 'turned', min: lo, max: hi, def: s.def, step, curve: big ? 'cube' : undefined, mid: lo < 0 && hi > 0 && !none ? 0 : undefined, none, unit, text }; // (cube: a time or a pitch, finer at the bottom)
   }
   if (t === 'str') return { control: 'typed', def: s.def, max: s.max, text: (/** @type {Any} */ v) => String(v ?? '') };
   if (t === 'arr' && s.item && (s.item.t === 'num' || s.item.t === 'int') && ROWS.has(k)) return { control: 'steps', min: s.item.min, max: s.item.max, count: s.max, text: () => '' };

@@ -199,7 +199,7 @@ const SINGKEY = { 'voice.len': 'TRACT LENGTH', 'voice.rd': 'RD', 'voice.effort':
   'voice.wharm': 'WHISTLE N', 'voice.just': 'PURE', 'voice.scatter': 'SCATTER', 'voice.spread': 'SPREAD', 'voice.blend': 'BLEND', 'voice.stage': 'STAGE' };
 const OPN = 'ABCD';
 /** @type {Record<string, string>} */
-const LFOKEY = { rate: 'RATE', depth: 'AMOUNT', delay: 'DELAY', glide: 'GLIDE' };
+const LFOKEY = { pos: 'SHAPE', rate: 'RATE', depth: 'AMOUNT', delay: 'DELAY', glide: 'GLIDE' };
 /** @type {Record<string, string>} */
 const VIDKEY = { 'vid.fader': 'FADER', 'vid.zoom': 'ZOOM', 'vid.x': 'X', 'vid.y': 'Y', 'vid.rotX': 'ROT X', 'vid.rotY': 'ROT Y', 'vid.rotZ': 'ROT Z', 'vid.speed': 'SPEED' };
 /** @type {(cmd: string, a?: CommandArgs) => ModDest | null} */
@@ -261,7 +261,7 @@ const routeName = (own, p, tr, t) => {
 A.destAt = (at, drum = U.pad, track = U.track) => {
   const place = String(at || ''), m = /^tracks\.(\d+)\.(.+)$/.exec(place), shared = /^fx\.([0-2])\.p\.([0-3])$/.exec(place);
   // (the envelope of all the layers at once, which the page has one knob for: a sound's, or a drum's length)
-  const all = /^env\.([adsr])$/.exec(place)?.[1] || (place === 'pad.len' ? 'd' : '');
+  const all = m && /^env:([adsr])$/.exec(m[2])?.[1] || (place === 'pad.len' ? 'd' : '');
   const t = m ? +m[1] : shared || all ? track : -1, tr = M.song?.tracks[t];
   if (!tr || tr.mode === 4) return null;
   const kit = m && /^kit\.(\d+)\.(.+)$/.exec(m[2]), pad = kit ? +kit[1] : tr.mode === 3 ? drum : -1, p = pad >= 0 ? tr.kit?.[pad] : tr.patch;

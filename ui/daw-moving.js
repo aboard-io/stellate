@@ -13,7 +13,6 @@ const Units = window.S88Units;
 const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, SI = window.S88SynthIcons, { h, icon, menu, slider } = P, S = () => M.song, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const INK = '#1c1e21', FONT = '600 11px "Avenir Next", system-ui, sans-serif', ms = v => Units.ms(v);
 const V = window.S88Movers, source = V.name; // (what moves a setting, in plain words: ui/mod-table.js)
-
 const KINDS = window.S88L10n.table(() => ({
   VOICE: msg('moving-kinds-every-layer'),
   FILTER: msg('moving-kinds-filter'),
@@ -69,6 +68,8 @@ document.head.append(h('style', null, `
 .pl .mv-r > .pl-b.bin { min-width: 28px; padding: 0; display: grid; place-items: center } .mv-r output { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums } .mv-r.via { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) } .mv-list p { margin: 0; color: var(--pl-soft) } .mv-r .ar { color: var(--pl-soft) }
 .phone .mv-r { grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr) 28px; row-gap: 6px } .phone .mv-r .pl-slide, .phone .mv-r [role=slider] { grid-row: 2; grid-column: 1 / 4 } .phone .mv-r output { grid-row: 2 } .phone .mv-r > .bin { grid-row: 1; grid-column: 4 } .phone .mv-r.via { grid-template-columns: 1fr 1fr }
 .lfos.rg-pile { display: grid; grid-template-columns: repeat(auto-fill, var(--six)); grid-auto-columns: var(--six); gap: var(--mod); align-content: start; width: 100% } .lfos.one.rg-pile { grid-template: none / repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-rows: var(--unit) } .lfos.one > :is(.rg-strip, .lfo-to, .pl-b, .fld) { grid-column: 1 / -1 !important }
+/* (no line of a phone's page has a sign beside its name) */
+.lfos.one .rg-pic { display: none } .lfos.one .rg-pic + b { padding-inline-start: calc(var(--mod) * 2) }
 .lfos > * { min-width: 0 } .lfos > .rg-strip { height: var(--unit) } .lfos > .rg-strip.mine { box-shadow: inset 0 0 0 2px var(--c) } .lfos > .rg-strip.idle .rg-shape { opacity: .4 }
 .pl .lfos > .rg-strip > .rg-name { flex: 1 1 0; width: auto; min-width: 0; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--mod); padding-inline-start: calc(var(--mod) * 2) } .lfos .rg-name > span { flex: none; font-weight: 600 } .lfos .rg-shape { flex: 0 0 calc(var(--mod) * 9); margin-inline-start: var(--mod) } .lfos.one .rg-shape { flex-basis: calc(var(--mod) * 14) }
 .lfo-what { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; font-size: var(--said); font-weight: 500 } .lfos .idle .lfo-what { color: var(--pl-soft) }
@@ -85,7 +86,7 @@ function show(t, pad, src) {
   return 'env' + t;
 }
 window.S88Moving = { source, show };
- const gesture = () => 'moving' + (++count) + performance.now();
+const gesture = () => 'moving' + (++count) + performance.now();
 /** the curve between two points, as the engine bends it */
 const bend = (u, c) => { c /= 100; return Math.abs(c) < 0.001 ? u : (1 - Math.exp(-6 * c * u)) / (1 - Math.exp(-6 * c)); };
 /** a canvas drawn at its size: draw(c, w, h) */
@@ -147,16 +148,35 @@ window.S88Daw.plug('sound', g => {
   const LFO = V.LFOS, used = i => routes().filter(q => q.r.src === LFO[i]);
   if (X.lfo == null) X.lfo = Math.max(0, LFO.findIndex((_, i) => used(i).length));
   const at0 = ['tracks', t, ...(drum ? ['kit', U.pad] : ['patch'])], fresh = window.S88Schema.def(window.S88Schema.patch.fields.lfo.item);
-  const lfo = i => ({ ...fresh, ...(now().lfo || [])[i] }), put = (i, k, v, merge) => run('lfo.put', { k: i, lfo: { [k]: v } }, merge);
+  const lfo = i => ({ ...fresh, ...now().lfo?.[i] });
+  function put(i, k, value, merge) {
+    if (k === 'shape' || k === 'table') {
+      // Older patches may not have all four waves. Make the missing one
+      // before asking the command to keep its shape and cube in step.
+      merge ||= gesture();
+      if (!now().lfo?.[i]) run('lfo.put', { k: i, lfo: {} }, merge);
+      return run('lfo.' + k, { k: i, value }, merge);
+    }
+    return run('lfo.put', { k: i, lfo: { [k]: value } }, merge);
+  }
   /** one setting of an LFO as a line. The place in the song is its id, so a controller can be taught to move it */
   const line = (i, k, label, o = {}) => window.S88Controls.control({ id: [...at0, 'lfo', i, k].join('.'), k, label, value: lfo(i)[k] ?? 0, min: 0, max: 100, def: fresh[k], color: col, set: (v, m) => put(i, k, v, m), done: () => { hear(); paint(); }, ...o });
-  const list1 = (i, k, label, names) => h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': [...at0, 'lfo', i, k].join('.'), onchange: e => { put(i, k, e.target.selectedIndex); hear(); paint(); } }, names.map((x, n) => h('option', { selected: n === (lfo(i)[k] || 0) }, x))), h('b', null, label));
+  function list1(i, k, label, names) {
+    const selected = k === 'table' ? names.indexOf(lfo(i).table || 'LFO SHAPES') : lfo(i)[k] || 0;
+    return h('label', { class: 'fld' }, h('select', {
+      class: 'pl-pick', 'aria-label': label, 'data-k': [...at0, 'lfo', i, k].join('.'),
+      onchange: e => { put(i, k, e.target.selectedIndex); hear(); paint(); }
+    }, names.map((x, n) => h('option', { selected: n === selected }, nice(x)))), h('b', null, label));
+  }
   const toggle = (i, k, label) => h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!lfo(i)[k]), 'aria-label': label, 'data-k': [...at0, 'lfo', i, k].join('.'), onclick: () => { put(i, k, lfo(i)[k] ? 0 : 1); hear(); paint(); } }, h('i')), h('b', null, label));
-  const speed = (i, o) => line(i, 'rate', msg('moves-speed'), { min: Math.min(0, lfo(i).rate), max: 127, ...o }), depth = (i, o) => line(i, 'depth', msg('moves-amount'), o);
-  /** an LFO as one line: its name, its wave, and what it moves. Pressed, its settings are beside it */
-  function lfoLine(i) {
+  const controls = i => ({
+    ...(!lfo(i).div && { rate: line(i, 'rate', msg('moves-speed'), { min: Math.min(0, lfo(i).rate), max: 127 }) }),
+    depth: line(i, 'depth', msg('moves-amount'))
+  });
+  /** The selected wave and the sliders beside it share the same controls. */
+  function lfoLine(i, parts) {
     const name = msg('moving-wave', { index: i + 1 }), on = used(i), what = on.map(q => dst(q.r.dst)).join(', ');
-    const e = window.S88Controls.waved({ ...(!lfo(i).div && { rate: speed(i) }), depth: depth(i) }, { label: name, color: col, open: X.lfo === i, flip: () => { X.lfo = i; paint(); } }, p => window.S88D.lfoArt(lfo(i).shape, lfo(i))(p));
+    const e = window.S88Controls.waved(parts, { label: name, color: col, open: X.lfo === i, flip: () => { X.lfo = i; paint(); } }, p => window.S88D.lfoArt(lfo(i).shape, lfo(i))(p));
     e.classList.toggle('idle', !on.length);
     e.classList.toggle('mine', X.lfo === i);
     const b = e.querySelector('.rg-name');
@@ -172,15 +192,33 @@ window.S88Daw.plug('sound', g => {
     window.S88Controls.control({ id: [...at0, 'mod', k, 'amt'].join('.'), k: 'amt', label: name, value: r.amt, min: -100, max: 100, step: 0.1, def: 0, mid: true, color: col, format: amount, set: (v, m) => run('mod.amt', { k, value: Math.abs(v) < 5 ? Math.round(v * 10) / 10 : Math.round(v) }, m), done: () => { hear(); paint(); } }),
     h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'lfobin' + k, 'aria-label': msg('moving-remove', { what: name }), title: msg('moving-remove', { what: name }), onclick: () => go('mod.remove', { k }) }, icon('close', 13))); };
   function lfos(w, H) {
-    const i = X.lfo, phone = innerWidth < 640 || w < 480, rows = Math.max(4, Math.floor((H + 6) / 42)), l = lfo(i);
-    const own = [list1(i, 'shape', msg('moves-shape'), M.LFO_SHAPES.map(nice)), list1(i, 'div', msg('moves-in-time'), M.LFO_DIVS.map(nice)), !l.div && speed(i), depth(i), ...used(i).map(reach),
+    const i = X.lfo, phone = innerWidth < 640 || w < 480, rows = Math.max(4, Math.floor((H + 6) / 42));
+    const parts = controls(i);
+    const own = [list1(i, 'shape', msg('moves-shape'), M.LFO_SHAPES),
+      list1(i, 'div', msg('moves-in-time'), M.LFO_DIVS),
+      parts.rate, parts.depth, ...used(i).map(reach),
       h('button', { type: 'button', class: 'pl-b', 'data-k': 'lfoto', 'aria-haspopup': 'menu', disabled: routes().length >= M.MAX_ROUTES, onclick: wire }, icon('plus', 13), h('span', null, msg('moving-lfo-moves', { index: i + 1 })))].filter(Boolean);
-    return h('div', { class: 'lfos rg-pile' + (phone ? ' one' : ''), style: phone ? {} : { 'grid-template-rows': `repeat(${rows}, var(--unit))` } }, LFO.map((_, k) => { const e = lfoLine(k); e.style.gridColumn = '1'; return e; }), own.map((e, n) => { if (!phone) { e.style.gridColumn = String(2 + Math.floor(n / rows)); e.style.gridRow = String(1 + n % rows); } return e; }));
+    const waves = LFO.map((_, k) => {
+      const e = lfoLine(k, k === i ? parts : controls(k));
+      e.style.gridColumn = '1';
+      return e;
+    });
+    if (!phone) own.forEach((e, n) => {
+      e.style.gridColumn = String(2 + Math.floor(n / rows));
+      e.style.gridRow = String(1 + n % rows);
+    });
+    return h('div', { class: 'lfos rg-pile' + (phone ? ' one' : ''),
+      style: phone ? {} : { 'grid-template-rows': `repeat(${rows}, var(--unit))` }
+    }, waves, own);
   }
   const lines = 5 + used(X.lfo).length - (lfo(X.lfo).div ? 1 : 0), wide1 = 4 + (lines > 5 ? 2 : 0);
   const lfoMod = { id: 'lfos' + t, name: msg('moving-lfos'), sections: [{ fits: true, w: [wide1, wide1, wide1], body: lfos }], more: () => [{ name: msg('moving-wave', { index: X.lfo + 1 }), list: (i => [
     line(i, 'phase', msg('moves-starts-at')), line(i, 'delay', msg('moves-comes-in'), { max: window.S88Schema.patch.fields.lfo.item.fields.delay.max, format: ms }), line(i, 'glide', msg('moves-smooth')), toggle(i, 'retrig', msg('moves-with-each-note')), toggle(i, 'uni', msg('moves-only-up')),
-    ...(M.LFO_SHAPES[lfo(i).shape] === 'CUBE' ? [['pos', 'x'], ['posY', 'y'], ['posZ', 'z']].map(([k, q]) => line(i, k, msg('moves-can-through-the-cube-' + q))) : [])])(X.lfo) }] };
+    ...(M.LFO_SHAPES[lfo(i).shape] === 'CUBE' ? [
+      list1(i, 'table', msg('moves-which-cube'), window.S88D.tableSets(S()).map(s => s.name)),
+      line(i, 'pos', msg('moves-can-through-the-cube-x'), { max: 127 }),
+      line(i, 'posY', msg('moves-can-through-the-cube-y'), { max: 127 })
+    ] : [])])(X.lfo) }] };
 
   // ======================================================================= Tick by tick
   const chip = () => now().chip || {}, mac = () => { const m = chip()[TICKS[X.tick][0]]; return m && Array.isArray(m.v) ? m : { v: [], loop: -1, rel: -1, mode: 0 }; };

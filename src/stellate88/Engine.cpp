@@ -411,6 +411,7 @@ void Engine::pdcProvision(const Song& S) {
 void Engine::collectGarbage() {
     Snapshot* s = nullptr;
     while (retired.pop(s)) delete s;
+    singersLetGo(); // (SingerTrack.cpp)
 }
 
 void Engine::swapIn() {

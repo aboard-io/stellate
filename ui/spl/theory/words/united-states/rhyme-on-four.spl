@@ -9,7 +9,7 @@ let example = {
   who: "MCs, from the 1970s on",
   bpm: 84,
   parts: [
-    {name: "VOICE", sound: "Cantor, sung", text: "a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 f3@2 g3@1 g3@1 | a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 f3@2 g3@1 g3@1", flat: true, words: "'light on the 'stair and a 'coat in the 'hall and a 'key on the 'hook and a 'name on the 'wall got a", rhymes: "0 0 0 0 0 0 0 0 0 a 0 0 0 0 0 0 0 0 0 0 0 a 0 0"},
+    {name: "VOICE", sound: "Alto, sung", text: "a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 f3@2 g3@1 g3@1 | a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 f3@2 g3@1 g3@1", flat: true, words: "'light on the 'stair and a 'coat in the 'hall and a 'key on the 'hook and a 'name on the 'wall got a", rhymes: "0 0 0 0 0 0 0 0 0 a 0 0 0 0 0 0 0 0 0 0 0 a 0 0"},
   ],
   marks: [{at: 12, len: 2, says: "hall, on the fourth beat"}, {at: 28, len: 2, says: "wall, on the fourth beat"}],
   use: "Four beats, a strong word on each, and the rhyme on the last. Each bar sounds closed.",

@@ -35,7 +35,7 @@ const top = h('div', { class: 'where-in' }, back, way);
 const list = h('div', { class: 'found', role: 'listbox' });
 const body = h('div', { class: 'space' }, list);
 const status = h('p', { class: 'said', role: 'status' });
-const hint = h('p', { class: 'swap', hidden: true });
+const hint = h('p', { class: 'swap', id: 'finder-replace', role: 'status', hidden: true });
 const el = h('aside', { class: 'finder' },
   h('div', { class: 'top' }, field), likes, hint, top, body, status);
 
@@ -119,7 +119,11 @@ function found() {
     const n = all.length === 1 || more === name ? MOST : FEW;
     const says = x => id && x.family && x.family !== x.says ? families.title(x.family) : x.says;
     const rows = items.slice(0, n).map(x =>
-      option({ ...x, on: isChosen(x) }, () => x.go && !/^manual\./.test(x.id) ? x.go() : press(x), says(x)));
+      option({ ...x, on: isChosen(x) }, () => {
+        if (!x.go || /^manual\./.test(x.id)) return press(x);
+        endReplace();
+        x.go();
+      }, says(x)));
     if (items.length > n) rows.push(restOf(name, items.length));
     const head = 'found-' + k;
     return h('div', { role: 'group', 'aria-labelledby': head },
@@ -165,6 +169,7 @@ function lifted() {
   clearTimeout(lift);
   if (!pressing) return;
   pressing = false;
+  if (!holding?.key) letGo();
   const all = [...later];
   later.clear();
   for (const f of all) f();
@@ -180,7 +185,11 @@ body.addEventListener('pointerdown', ev => {
   pressing = true;
 });
 body.addEventListener('click', lifted);
-addEventListener('pointerup', () => { if (pressing) lift = setTimeout(lifted, 80); }, true);
+addEventListener('pointerup', () => {
+  if (!pressing) return;
+  if (holding && !holding.key) clearTimeout(holding.timer);
+  lift = setTimeout(lifted, 80);
+}, true);
 for (const kind of ['pointercancel', 'dragend']) addEventListener(kind, lifted, true);
 
 /** the list of this file: the shelves until the columns are here, and what is found while there are words */
@@ -221,59 +230,113 @@ function heading() {
 }
 
 // ---- another sound for the track: a press puts it there at once. Held, it shows itself and is heard, and the track keeps what it has
-let swapping = false, rest = 0, held1 = null; // (held1: the row under the finger, { row, x, y, shown })
-/** the library, opened to give the chosen track another sound */
+let swapTrack = null, holding = null;
+const isSound = e => e?.use && ['sounds', 'racks'].includes(e.shelf);
 function replace(id) {
-  open(id, '');
-  swapping = true;
-  sayHint();
+  open(id, '', g.U.t);
+}
+function endReplace(closing = false) {
+  letGo();
+  if (closing || swapTrack != null) B.cancelUse();
+  if (swapTrack == null) return;
+  swapTrack = null;
+  hint.hidden = true;
+  field.removeAttribute('aria-describedby');
+  current?.refresh();
 }
 function sayHint() {
-  hint.hidden = !swapping;
-  if (swapping) hint.textContent = msg('finder-replace', { name: g.nice(g.track().name) });
+  if (swapTrack == null) return;
+  const tr = W.S88.song.tracks[swapTrack];
+  if (!tr || tr.mode === 4) return endReplace();
+  hint.hidden = false;
+  field.setAttribute('aria-describedby', hint.id);
+  const words = msg('finder-replace', { name: g.nice(tr.name) });
+  if (hint.textContent !== words) hint.textContent = words;
 }
-const swapped = ev => {
-  const row = swapping && ev.target.closest?.('[role=option]'), e = row && B.get(row.dataset.item);
-  return e?.use && ['sounds', 'racks'].includes(e.shelf) ? { row, e } : null;
-};
-const letGo = () => { clearTimeout(rest); rest = 0; };
-el.addEventListener('pointerdown', ev => {
+function swapped(target) {
+  const row = swapTrack != null && target?.closest('[role=option]');
+  const e = row && B.get(row.dataset.item);
+  return isSound(e) ? { row, e } : null;
+}
+async function applySound(e) {
+  previews?.current()?.stop();
+  auto = '';
+  if (await B.use(e, swapTrack)) {
+    endReplace();
+    page.done(false);
+  }
+}
+function letGo() {
+  if (!holding) return;
+  clearTimeout(holding.timer);
+  holding.row.classList.remove('rested');
+  holding.row.draggable = holding.drag;
+  delete holding.row.dataset.held;
+  holding = null;
+}
+function hold(it, ev) {
   letGo();
-  held1 = null;
-  const it = !ev.button && ev.isPrimary && swapped(ev);
-  if (!it) return;
-  held1 = { row: it.row, x: ev.clientX, y: ev.clientY, shown: false };
-  // (a finger that rests on a thing that can be dragged would lift it)
-  if (ev.pointerType !== 'mouse') it.row.draggable = false;
-  const mine = held1;
-  rest = setTimeout(() => {
-    if (held1 !== mine || !mine.row.isConnected) return;
+  const mine = holding = { ...it, drag: it.row.draggable, key: ev.key,
+    x: ev.clientX, y: ev.clientY, touch: ev.pointerType && ev.pointerType !== 'mouse' };
+  // The page's touch menu leaves rows with their own hold alone.
+  it.row.dataset.held = '';
+  if (mine.touch) it.row.draggable = false;
+  mine.timer = setTimeout(() => {
+    if (!mine.row.isConnected) return letGo();
     mine.shown = true;
     mine.row.classList.add('rested');
-    mine.row.click();
+    // A rack's ordinary click opens its studio. Preview it here instead.
+    press(mine.e);
   }, 450);
+}
+el.addEventListener('pointerdown', ev => {
+  letGo();
+  const it = !ev.button && ev.isPrimary && swapped(ev.target);
+  if (it) hold(it, ev);
 }, true);
-el.addEventListener('pointermove', ev => { if (held1 && !held1.shown && Math.hypot(ev.clientX - held1.x, ev.clientY - held1.y) > 8) letGo(); }, true);
-for (const kind of ['pointercancel', 'dragstart']) el.addEventListener(kind, letGo, true);
-addEventListener('pointerup', letGo, true);
-el.addEventListener('contextmenu', ev => { if (held1 && swapped(ev) && ev.pointerType === 'touch') { ev.preventDefault(); ev.stopPropagation(); } }, true);
-el.addEventListener('click', ev => {
-  // (the press that the rest made itself goes on to the list, and shows the thing)
-  if (!ev.isTrusted) return;
-  const it = swapped(ev), was = held1;
-  held1 = null;
-  if (!it && !was?.shown) return;
-  if (!ev.detail) return; // (the keys go through the list, and Return uses what they are on)
+el.addEventListener('pointermove', ev => {
+  const h = holding;
+  if (!h || h.key || h.shown || Math.hypot(ev.clientX - h.x, ev.clientY - h.y) <= 8) return;
+  clearTimeout(h.timer);
+  h.moved = true;
+}, true);
+el.addEventListener('dragstart', () => endReplace(), true);
+el.addEventListener('contextmenu', ev => {
+  if (!holding?.touch) return;
   ev.preventDefault();
   ev.stopImmediatePropagation();
-  lifted();
-  if (was?.shown) return was.row.classList.remove('rested');
-  previews?.current()?.stop();
-  B.stop();
-  auto = '';
-  Promise.resolve(B.use(it.e, g.U.t)).then(ok => { if (ok !== false) page.done(false); });
 }, true);
-
+el.addEventListener('click', ev => {
+  const it = swapped(ev.target), was = holding;
+  if (!it && !was) return;
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  letGo();
+  lifted();
+  if (it && swapTrack != null && !was?.shown && !was?.moved) applySound(it.e);
+}, true);
+// Catch Return before the columns open the row. A short press acts on release.
+el.addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter' || ev.isComposing || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  const it = swapped(ev.target === field && !list.hidden ? options()[0] : ev.target);
+  if (!it && !holding?.key) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  if (ev.repeat || !it) return;
+  if (ev.shiftKey) press(it.e);
+  else hold(it, ev);
+}, true);
+el.addEventListener('keyup', ev => {
+  if (!holding?.key || ev.key !== holding.key) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  const was = holding;
+  letGo();
+  if (!was.shown) applySound(was.e);
+}, true);
+el.addEventListener('focusout', ev => {
+  if (holding?.key && !el.contains(ev.relatedTarget)) letGo();
+});
 /** what is heard, in every list. The rows of the columns are kept, so they are only marked */
 function mark() {
   for (const r of el.querySelectorAll('.row')) r.classList.toggle('playing', !!B.on && r.dataset.item === B.on);
@@ -298,7 +361,9 @@ async function load() {
     edit: ops => previews.current()?.change(ops),
     open: (n, entry) => page.open(n, entry),
     like: entry => like({ id: entry.id }),
+    target: entry => isSound(entry) ? swapTrack : null,
     done({ whole, track }) {
+      endReplace();
       if (track != null && track >= 0) g.U.t = track;
       if (whole) { close(); put(null); }
       page.done(whole);
@@ -384,7 +449,7 @@ async function reach(id, into) {
   for (const p of await source.path(at)) await fetchChunk(p);
   if (into && source.total(at)) await fetchChunk(at);
   if (mine !== reaching || !view || shut) return;
-  node = at;
+  setNode(at);
   view.go(at, into && !!source.total(at));
   draw();
   // (by the keys into a shelf: they are in what it has)
@@ -413,6 +478,7 @@ function nearReady() {
 }
 /** what: as S88AlikePage.open has it. from: what the way back does, when the lists are not it */
 async function like(what, from) {
+  endReplace();
   if (!liking()) {
     const was = shut;
     before = from || (was ? close : null);
@@ -497,8 +563,12 @@ function choose(id, byHand) {
   moveTo(id);
   auto = byHand && chosen?.hear && B.on !== chosen.id && !(isWhole(chosen) && g.playing()) ? 'hear' : '';
 }
-function moveTo(id) {
+function setNode(id) {
+  if (!/^lib\/(sounds|racks)(\/|$)/.test(id)) endReplace();
   node = id;
+}
+function moveTo(id) {
+  setNode(id);
   chosen = id.startsWith('lib/') && source.entry(id) || null;
   // (into the list of studios, or out of it to the columns)
   if (view && (ours() === list.hidden || ours())) draw(true); else heading();
@@ -506,6 +576,7 @@ function moveTo(id) {
 }
 /** pressed in what was found */
 function press(x) {
+  if (!isSound(x)) endReplace();
   if (isChosen(x)) {
     if (x.hear && B.on !== x.id) hearNow();
     return;
@@ -557,7 +628,7 @@ function put(x) {
   chosen = null;
   reaching++;
   const folder = view?.path.at(-2)?.id || ROOT;
-  node = folder;
+  setNode(folder);
   view?.go(folder, true);
   draw();
   page.dirty();
@@ -581,9 +652,10 @@ function holdKeys() {
   };
   requestAnimationFrame(over);
 }
-function open(id, q) {
+function open(id, q, track = null) {
+  endReplace();
   leaveNear(false);
-  swapping = false;
+  swapTrack = track;
   const was = shut;
   shut = false;
   document.body.classList.add('finding');
@@ -614,8 +686,9 @@ function open(id, q) {
 }
 function close() {
   leaveNear(false);
-  swapping = false;
+  endReplace(true);
   shut = true;
+  lifted();
   auto = '';
   g.found = null;
   previews?.current()?.stop();
@@ -637,11 +710,12 @@ function appear() {
 }
 /** one level up, and out of the search first */
 function up() {
+  letGo();
   if (el.classList.contains('liking')) return leaveNear();
   stay();
   if (words) { field.value = words = ''; draw(true); return field.focus(); }
   if (node === ROOT) return close();
-  if (!view) { node = ROOT; chosen = null; return draw(true); }
+  if (!view) { setNode(ROOT); chosen = null; return draw(true); }
   view.back();
   if (node !== view.at) moveTo(view.at);
   if (ours() || !view.lists.contains(document.activeElement)) toRows();
@@ -758,7 +832,13 @@ return {
   /** another track may be the chosen one */
   refresh() { if (!shut) { sayHint(); current?.refresh(); near?.refresh(); } },
   /** it comes back from the Map to where that was */
-  follow(id) { if (id?.startsWith(ROOT)) { node = id; chosen = source?.entry(id) || null; if (view) reach(id).catch(() => {}); } },
+  follow(id) {
+    endReplace();
+    if (!id?.startsWith(ROOT)) return;
+    node = id;
+    chosen = source?.entry(id) || null;
+    if (view) reach(id).catch(() => {});
+  },
   get shut() { return shut; },
   get at() { return view?.at || node; },
   get node() { return node; },

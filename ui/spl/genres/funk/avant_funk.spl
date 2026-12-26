@@ -58,7 +58,7 @@ let genre = {
     player: "SHRIEK", octave: 1, level: -18,
   },
   voice: {
-    sound: "Narrator, spoken", plays: "answers", player: "TELEVISION", level: -6,
+    sound: "Speech synth, spoken", plays: "answers", player: "TELEVISION", level: -6,
   },
 }
 

@@ -116,7 +116,7 @@ function moved(place) {
   const r = reach(to);
   if (!r.routes.length) return null;
   // (one knob for all the layers shows the first)
-  const all = /^(?:env\.([adsr])|pad\.len)$/.exec(place), p = V.sound(to), first = all && p.ops.findIndex(o => o.type !== 'OFF' && o.level > 0);
+  const all = /^(?:tracks\.\d+\.env:([adsr])|pad\.len)$/.exec(place), p = V.sound(to), first = all && p.ops.findIndex(o => o.type !== 'OFF' && o.level > 0);
   const path = all ? ['tracks', to.t, ...(to.pad >= 0 ? ['kit', to.pad] : ['patch']), 'ops', Math.max(0, first), 'env', all[1] || 'd'] : place.split('.'), rack = /^RACK (\d+)$/.exec(to.id);
   const read = () => rack ? p.rack?.[rack[1] - 1] ?? 50 : O.get(M.song, path) ?? W.S88Schema.at(path)?.def ?? 0;
   return { to, routes: r.routes, read,

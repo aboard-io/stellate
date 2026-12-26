@@ -19,7 +19,8 @@ its replacement, built from nothing. Three designs were made apart and agreed on
 1. One singer is one person, from end to end. No averaging of people, no second synthesiser for any sound.
 2. A vowel begins on the beat. Consonants come before it, taking time from the note before.
 3. The pitch is the written pitch by the time the vowel begins. A change under a vowel takes 25 to 55 ms.
-4. No gesture happens by itself. Vibrato, slides and scoops are asked for.
+4. No gesture happens by itself. Vibrato, slides and scoops are asked for. (He keeps this rule. Her phrasing, which the
+   owner likes as it is, has a few small ones of its own.)
 5. The ear decides. A test counts only once the old singer fails it and real singers pass.
 6. A song's phrases are sung ahead, in a worker, and kept. Live playing uses the same voice with no look ahead.
 
@@ -250,14 +251,39 @@ hers. A track has one singer; the first of its sounds that asks says who.
 band moves one for its singer (`toHim` in `ui/stellate.js`). The whole tune comes down until its middle is a little under
 C3, and of the five nearest places the one that moves the key least is taken. The bass and the chords stay in their own
 ranges. If the key was asked for it stays, and the tune comes down by octaves. A key change near the end, a section in
-another key or a second voice could still take him out of his range, so every man's part is settled last of all between D2 and A#3
-(`openForHim`): all of it an octave down if that serves it best, or else a section, a phrase or a note. The owner heard three keys in three songs and chose the lowest, against the blind listener, who
+another key or a second voice could still take him out of his range, so every man's part is settled last of all between D2 and G3
+(`openForHim`): all of it an octave down if that serves it best, or else a section, a phrase or a note, and a leap wider than a
+fifth is folded where an octave mends it. The owner heard three keys in three songs and chose the lowest, against the blind listener, who
 liked the first.
 
 What a finger puts into a step (`FINGERS` in `ui/genre-dials.js`: trills, graces, turns, rolls, slides, bends, tremolo) is not
-written into his tunes, unless a script turns that dial: he slides and leans by himself, and with both he was on no pitch at all. For the same reason
-his card says that he steps quickly from note to note inside a word (`quick`), and does not begin a phrase from under its
-first note. Hers says neither.
+written into his tunes, unless a script turns that dial.
+
+**He sings plainly.** The owner heard gloopy slides, and a man who was another man on each note. His card has a number that hers
+has not (`steps`, by the card's `quick`), and with it the plan keeps rule 4:
+
+- A new note is on its pitch within 25 to 55 ms, inside the consonant if there is one. Nothing is reached from under, leant into, or
+  let fall at the end.
+- A step inside a vowel has a dip of 6 dB, a tenth of a second long, so that it is a new note and not a curve.
+- Only a note of 0.9 s or more shakes, after it has been straight for 40% of its length, and by 0.6 of what singers do. Vibrato was most
+  of what sounded like sliding: it took the pitch in his held vowels over half a semitone in 40 ms for 5 to 8% of the time, and now 0.4 to 1.7%.
+- A long note has a shape: begun at once, let settle, pressed on through its middle, let go. His effort goes with his level.
+
+A held vowel is brought 0.7 of the way to the card's own shape of it (`Life::home`). The net gave the same vowel another colour on each
+note: 3.7 to 4.6 dB apart over a song, by its neighbours, its stress and the slow walk of his manner, and hardly by pitch.
+Now 2.7 to 3.0 dB, and most of what is left is what trained men do as they climb.
+
+His words are laid plainly too (`plainly` in `ui/stellate.js`): one note to a syllable, the longest of those it had, and a small word
+("of", "the") short, just before the word it leads to. A blind listener chose outlaw country's new tune twice in two, for "sing" held and
+"of" passed over, and was undecided on soul and folk rock. What it still hears in all of them is a buzzing reed that hardly changes along a
+held note.
+
+**Where he sings.** One list says it: `him` in `ui/cast.json`. `leads` has the genres where he leads: slow, low, and a note to a
+syllable, as outlaw country and qawwali are. In every other genre that would cast him, `withoutHim` (`ui/stellate.js`) gives his part to an
+instrument as the genres are read: `genres` by the genre's name, or else `instead` by its vocal style. In the genres of `hers`, and in
+the chants, women have his part. No group of men sings but qawwali's party (`groups`). A genre of one's own is cast as it was written, and a song may ask
+for "Man, sung" anywhere. To give him a genre back, put its name in `leads`. The songs, the scores and the theory examples we ship keep to this too: a viola and a
+cello (or two bass viols, in the old music) have the tenor and the bass, and she has the leads.
 
 **One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. The
 patch's filter and envelope do not reach her. From a chord she takes the highest note. A mangle's layer, SAY IT, a
@@ -269,6 +295,13 @@ sound of their own: a little early or late, a little off in tune, with a throat,
 the top down; HARMONY gives a chord to a single note. MIXED (`mixed`) is men beside women: two lines, one from
 each card, the men an octave under. A blind listener chose them over the old voice's choirs every time, and
 still hears one mouth: they change vowel together.
+
+Each of a group comes to a note at a moment of their own, from 30 ms before the first singer to 60 after (half of SCATTER or more
+gives all of it), another on each note, and has a vibrato of their own speed. A held close vowel (IH, IY, UH, UW, ER, EY, AE) opens
+toward the next more open one: by 0.5 in a group, by 0.4 when he sings alone, and not when she does. More than that and "river"
+is "rever". Heard blind against how it was, groups of men and of women were better in four of four listenings, and he alone in two of
+two. Harmonics whose phases wander, a pulse that varies from cycle to cycle, and vowels that roam made no difference that was heard,
+and are not built.
 
 **Time.** A song schedules her track 1.7 s ahead, so she knows the next words, and how long each note is. Her
 consonants are early and her vowel is on the beat. A frame takes twelve pieces of work, spread evenly over its 5 ms, on
@@ -400,7 +433,8 @@ hand aims at the same, so on a new song that has settled it finds nothing to do.
   of 20 665.
 - The harmonics' sound is 29 dB or more over its difference from Python's. The noise is another noise of the same size,
   within 0.3 dB (0.6 at 44.1 and 96 kHz).
-- A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.36 MB, and 0.04 more in a group; all of them share 4.4 MB.
+- A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.40 MB, and 0.04 more in a group; all of them share 4.4 MB.
+  The 0.40 MB go when no song needs that singer and she is silent (`singersLetGo`, off the audio thread).
 - A card is 2.1 MB (1.9 MB gzipped) and takes as much memory; the page keeps a copy for exports. Her noises are made once, in 20 ms,
   off the audio thread.
 - He costs what she does: 4.4 % of a core in WebAssembly against 4.2 %, and SUNG's tenor 2.3 % (an M1 Ultra).
@@ -502,10 +536,10 @@ it has.
 The presets "Alto, sung" and "Soprano, sung" are hers whatever the switch says: the old alto and the old soprano are gone, and so is
 "Woman, sung", which was the same as these. "Man, sung" is his.
 
-What still has the old voice (`node tools/sing/engine/uses.mjs` lists it):
-
-1. The presets "Whisper" and "Narrator, spoken", in BRISTOLSOUND, MEMPHIS RAP and AVANT-FUNK.
-2. Songs saved with it, and the printed scores in `ui/spl/scores` that have a voice.
+Nothing we ship has the old voice (`node tools/sing/engine/uses.mjs` lists who sings what). A new VOICE, the start song, the demo songs
+and the scores are THE SINGERs'. Its two last sounds, Whisper and Narrator, are gone: a blind listener heard no word of the whisper from
+any of the engines, and CUBE hands what is SPOKEN to the old voice (`Speech.cpp`). The chip voices (Robot, Speech synth, Robot choir) and
+CUBE's (Vocoder voice, Vowel sweep, Talking bass) stay.
 
 Where a style shouts, growls or screams, nobody sings: neither of them can. A guitar has the part in DEATH METAL, BLACK METAL,
 GRINDCORE, METALCORE's verses, SLUDGE METAL, THRASH METAL, HARDCORE, CRUST and SCREAMO, a cello in GOTHIC METAL, and the vocoder in

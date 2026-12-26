@@ -11,7 +11,7 @@ let example = {
   who: "Poets in Sanskrit, and in other languages of India",
   bpm: 116,
   parts: [
-    {name: "RECITER", sound: "Cantor, sung", text: "d4@2 f4@4 f4@4 | e4@2 f4@4 e4@4 | d4@2 f4@4 e4@4 | d4@2 e4@4 d4@4 -@8", words: "ya- 'mā- 'tā ya- 'mā- 'tā ya- 'mā- 'tā ya- 'mā- 'tā", weights: "1 2 2 1 2 2 1 2 2 1 2 2", say: {ya: "Y AH", "mā": "M AA1", "tā": "T AA1"}, rows: ["c4", "d4", "e4", "f4", "g4"], lang: "IPA"},
+    {name: "RECITER", sound: "Alto, sung", text: "d4@2 f4@4 f4@4 | e4@2 f4@4 e4@4 | d4@2 f4@4 e4@4 | d4@2 e4@4 d4@4 -@8", words: "ya- 'mā- 'tā ya- 'mā- 'tā ya- 'mā- 'tā ya- 'mā- 'tā", weights: "1 2 2 1 2 2 1 2 2 1 2 2", say: {ya: "Y AH", "mā": "M AA1", "tā": "T AA1"}, rows: ["c4", "d4", "e4", "f4", "g4"], lang: "IPA"},
   ],
   marks: [{at: 0, len: 10, says: "ya-gana: light, heavy, heavy"}, {at: 10, len: 30, says: "Three times more"}],
   use: "Yamata is what the old teachers call this foot, and the word is itself light, heavy, heavy. The metre has four of them, twelve syllables.",

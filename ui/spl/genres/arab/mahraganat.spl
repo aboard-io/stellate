@@ -28,7 +28,7 @@ let genre = {
   },
   beat: {style: "electro"},
   bass: {
-    sound: "Boom sub bass", player: "808", level: 0,
+    sound: "Boom sub bass", player: "SUB BASS", level: 0,
     effect: {type: "warm", amount: 55, mix: 80},
   },
   chords: {

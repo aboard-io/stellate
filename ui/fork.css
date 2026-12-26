@@ -142,5 +142,7 @@
   .fk-bar { flex-wrap: wrap; gap: 6px; padding: 6px }
   .fk .fk-bar select { flex: 1 1 40%; width: 40%; min-width: 0 }
   .fk .pl-b { padding: 0 12px !important; font-size: 14px }
+  .fk :is(.fk-bar, .fk-row, .fk-parts) > .pl-b, .fk-parts { flex: 1 1 auto }
+  .fk .fk-row .pl-b { padding: 0 6px !important }
 }
 @media (prefers-reduced-motion: reduce) { .fk-fork.struck svg { animation: none } .fk-stage .fk-steam, .fk-stage .fk-hill { transition: none } }

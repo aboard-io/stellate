@@ -190,7 +190,7 @@ function previews(host) {
     }
     let reader, draft, unwatch, busy = false;
     // The track may change while the preview is open, so it is asked for each time.
-    const target = () => P.target(entry, song().tracks, g.U.t);
+    const target = () => host.target?.(entry) ?? P.target(entry, song().tracks, g.U.t);
     const pairOf = () => n.kind === 'picture' ? null : host.source.commands(n.id, { t: target() });
     const pair = pairOf(), media = n.kind === 'film' || n.kind === 'image';
     const editable = P.editable(entry);

@@ -60,6 +60,20 @@ try {
     }
     await p.locator('.say').click();
     assert.equal(await p.locator('.say').count(), 0);
+    await p.keyboard.press('Escape');
+
+    // It lies over the button that it is about, for a while. That button does what it did before all the same.
+    const key = p.locator('.lcd [data-k=key-menu]');
+    if (await key.count()) {
+      const r = await key.boundingBox(), press = () => p.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+      await press();
+      await p.locator('.pl-pop .pl-b[aria-pressed=false]').first().click();
+      await p.locator('.say').waitFor();
+      await press();
+      await p.locator('.pl-pop').waitFor();
+      await p.keyboard.press('Escape');
+      await p.evaluate(() => window.S88C.exec('edit.undo'));
+    }
 
     // The song behind a room is not read.
     await run('room.open', { name: 'dj-decks' });

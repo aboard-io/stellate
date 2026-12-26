@@ -103,7 +103,7 @@ function control(ctx, k, big) {
     items.push('-', { head: msg('fxface-move-this') });
     if (mv.why) items.push(h('p', { class: 'ff-tip' }, msg(mv.why)));
     else if (k !== 'mix' && !mv.dest(k)) items.push(h('p', { class: 'ff-tip' }, msg('fxface-cannot-move')));
-    else for (const src of MV().ALL) { const has = list.find(([r]) => r.src === src); items.push({ label: sourceName(src), on: !!has, note: has ? has[0].amt + '%' : null, go: () => { if (has) mover(under, has[1]); else { mv.add(k, src); host.paint(); const now = mv.routes(k).find(([r]) => r.src === src); if (now) mover(under, now[1]); } } }); }
+    else for (const src of MV().ALL) { const has = list.find(([r]) => r.src === src); items.push({ label: sourceName(src), check: true, on: !!has, note: has ? has[0].amt + '%' : null, go: () => { if (has) mover(under, has[1]); else { mv.add(k, src); host.paint(); const now = mv.routes(k).find(([r]) => r.src === src); if (now) mover(under, now[1]); } } }); }
     P().menu(under, items, { label: name });
   }
   /** one source: how far it reaches, and the way to take it off */
@@ -487,7 +487,16 @@ function face(host, o = {}) {
   // (the title that opened it puts it away again)
   if (!o.inline) {
     head.classList.add('shuts');
-    head.addEventListener('click', e => { if (!e.target.closest('button, select, input, label')) close(true); });
+    // A release over the title can also be a cancelled button press.
+    const title = e => !e.target.closest('button, select, input, label, [role=group]');
+    let started = false;
+    head.addEventListener('pointerdown', e => {
+      started = !e.button && title(e) && !P().dismissed(e);
+    });
+    head.addEventListener('click', e => {
+      if (started && title(e) && now?.el === el) close(true);
+      started = false;
+    });
   }
   let solo = -1;
   ctx.solo = b => {
@@ -633,7 +642,8 @@ function follow() { if (!now) return; const x = now.host.get(); if (!x || x.type
 // ================================================================== the strip
 function strip(host) {
   const { h, icon } = P(), ctx = context(host), { sheet } = ctx, q = sheet.params[sheet.main], name = nameOf({ label: sheet.name }, host.nice), go = () => open(host, { over: host.over });
-  const lamp = onLamp(ctx, true), listening = h('span', { class: 'ff-listening' }), pic = picture(ctx, true, (word, _, other, alerts = []) => {
+  const lamp = host.tools ? host.tools.find(b => b.classList.contains('power')) : onLamp(ctx, true);
+  const listening = h('span', { class: 'ff-listening' }), pic = picture(ctx, true, (word, _, other, alerts = []) => {
     // (that it is heard is what its two bars say)
     const name = overBudget(host) ? msg('fxface-bypassed') : word === 'test' ? msg('fxface-test') : '';
     listening.hidden = !name && !alerts.length;
@@ -644,7 +654,15 @@ function strip(host) {
   const el = h('div', { class: 'fst fam-' + (sheet.family || 'none'), style: { '--track': host.color } },
     h('div', { class: 'fst-top' }, h('button', { type: 'button', class: 'fst-name', 'data-k': host.id + '.open', 'aria-label': msg('fxface-open', { name }), onclick: go }, sign(ctx, 18), h('b', null, name)), listening, ...(host.tools || [lamp, h('button', { type: 'button', class: 'pl-b pl-q fst-x', 'data-k': host.id + '.remove', 'aria-label': msg('fxface-remove', { name }), onclick: () => host.remove() }, icon('close', 14))])),
     h('button', { type: 'button', class: 'fst-pic', tabindex: -1, 'aria-hidden': 'true', onclick: go }, pic), h('div', { class: 'fst-main' }, main));
-  ctx.refresh = () => { const x = ctx.x(); if (!x) return; const v = x.p[q.k] ?? q.def; main.sees(v); lamp.show(); el.toggleAttribute('data-off', x.on === 0); pic?.show?.(); };
+  ctx.refresh = () => {
+    const x = ctx.x();
+    if (!x) return;
+    main.sees(x.p[q.k] ?? q.def);
+    if (host.tools) lamp?.setAttribute('aria-pressed', String(x.on !== 0));
+    else lamp.show();
+    el.toggleAttribute('data-off', x.on === 0);
+    pic?.show?.();
+  };
   el.show = ctx.refresh; ctx.refresh(); return el;
 }
 

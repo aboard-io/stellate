@@ -133,16 +133,19 @@ function goOn(now) {
   const { x, y } = held, top = document.elementFromPoint(x, y), opener = top?.closest(OPENER);
   if (opener !== rested.e) { rested.e?.classList.remove('mvopens'); rested = { e: opener, since: now }; opener?.classList.add('mvopens'); }
   else if (opener && now - rested.since > OPENS) { opener.classList.remove('mvopens'); rested = { e: null, since: now }; opener.click(); requestAnimationFrame(again); }
-  let moved = false;
+  let moved = false, edge = false;
   for (let e = top; e && e !== document.body; e = e.parentElement) {
     const r = e.getBoundingClientRect(), css = getComputedStyle(e);
     for (const [way, size, inner, at, from, to] of [['scrollLeft', e.scrollWidth, e.clientWidth, x, r.left, r.right], ['scrollTop', e.scrollHeight, e.clientHeight, y, r.top, r.bottom]]) {
       if (size <= inner + 1 || !/auto|scroll/.test(way === 'scrollTop' ? css.overflowY : css.overflowX)) continue;
       const by = at < from + EDGE ? at - from - EDGE : at > to - EDGE ? at - to + EDGE : 0, was = e[way];
-      if (by) { e[way] += Math.max(-14, Math.min(14, by / 3)); moved ||= e[way] !== was; }
+      edge ||= !!by;
+      // (it was taken up at an edge: that is no wish to go on until it has been away from there)
+      if (by && held.free) { e[way] += Math.max(-14, Math.min(14, by / 3)); moved ||= e[way] !== was; }
     }
     if (moved) break;
   }
+  held.free ||= !edge;
   if (moved) again();
 }
 /** the page is another: what can take it, and what is under the hand now */
@@ -165,6 +168,7 @@ function lift(chip, src, keys = false) {
   document.documentElement.style.setProperty('--mv', g.color(t));
   mark();
   watch.observe(document.body, { childList: true, subtree: true });
+  addEventListener('scroll', again, true);
   if (!keys && !turning) turning = requestAnimationFrame(goOn);
 }
 function letGo() {
@@ -172,6 +176,7 @@ function letGo() {
   const was = held;
   held = null;
   watch.disconnect();
+  removeEventListener('scroll', again, true);
   rested.e?.classList.remove('mvopens');
   rested = { e: null, since: 0 };
   was.on?.e.classList.remove('mvover');

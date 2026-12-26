@@ -61,6 +61,8 @@
 @media (max-width: 1180px) { .w-body, .w-body.wide { grid-template-columns: 220px minmax(0, 1fr) } .w-do, .w-more { grid-column: 2 } }
 @media (max-width: 820px) {
   .w-body, .w-body.wide { grid-template-columns: minmax(0, 1fr) }
+  .w-from > .pl-seg { flex: 1 1 100% }
+  .w-from > .pl-seg > button { flex: 1 1 auto }
   .w-do, .w-more { grid-column: 1 }
   .w-grid { grid-template-columns: 24px repeat(var(--n), minmax(0, 1fr)); min-width: 0 }
   .w-pick { position: static; max-height: 300px }

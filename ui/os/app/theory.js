@@ -66,7 +66,7 @@ const soft = (name, more) => {
   return q;
 };
 /** does a sound sing words? @param {string} name */
-A.worldSings = name => !!SINGERS[name] || /^(Alto|Soprano), sung$/.test(name);
+A.worldSings = name => !!SINGERS[name] || /^(Alto|Alto trio|Soprano), sung$/.test(name);
 A.worldSoft = soft;
 
 /** map a part's sung words and phonetic overrides onto its notes @param {any} raw @param {any[]} notes */
