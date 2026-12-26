@@ -66,20 +66,25 @@ struct Gesture {
     int slot = -1, previous = -1;
     float connection = 0, stroke = 1, travel = 0, touch = 0, neck = -1, speed = 0;
 };
-// what a note brings the player: the dice of the track's hands and of its bellows, how many seconds it is written to last (0: not
-// known), sixteenths a second, and its place in the song in sixteenths (-1: a live note)
+// what a note brings the player: the dice of the track's hands, how many seconds it is written to last (0: not known),
+// sixteenths a second, and its place in the song in sixteenths, unrounded (-1: a live note)
 // lean: what the score asked of a held note there, dB (ScorePlayer.h)
-struct Throw { uint32_t hands = 0, track = 1; float length = 0, rate = 8; double at = -1; float lean = 0; uint8_t join = 0; };
+struct Chest : touch::Bellows {};
+struct Throw { uint32_t hands = 0; float length = 0, rate = 8; double at = -1; float lean = 0; uint8_t join = 0; };
 struct Performer {
     touch::Arm arm;
-    uint32_t bellowsSeed = 1;
-    float rate = 8;             // sixteenths a second
-    double place = 0;           // where in the song the last note began (a live one: by the clock)
-    uint64_t placed = 0;
-    // by the place in the song, so it is the same bellows wherever playing began: a turn every one, two or four bars, near two and a half seconds
-    touch::Bellows bellows(uint64_t now, double sr) const {
-        const float bars = rate > 9.f ? 32.f : rate > 4.5f ? 16.f : 8.f;
-        return touch::bellows(bellowsSeed, (place + double(now - placed) / sr * double(rate)) / double(bars), bars / rate);
+    // One bellows for the instrument, by the place in the song (Engine::windOf), so it is the same wherever playing began and no key
+    // moves it: a turn every half bar, bar or two bars, near two and a half seconds. How many it is, is settled once, by the
+    // first it is asked for: a tempo that changes under it hurries it, and does not send it elsewhere
+    Chest wind;
+    uint64_t windAt = ~uint64_t(0);
+    float wayLong = 0;          // sixteenths
+    const Chest& bellows(uint32_t seed, double at, float rate, float settled, uint64_t now) {
+        if (windAt == now) return wind;
+        if (wayLong <= 0) wayLong = settled > 9.f ? 32.f : settled > 4.5f ? 16.f : 8.f;
+        windAt = now;
+        static_cast<touch::Bellows&>(wind) = touch::bellows(seed, at / double(wayLong), wayLong / rate);
+        return wind;
     }
     struct Hand {
         uint64_t when=0;
@@ -167,11 +172,12 @@ struct Performer {
         changed=now;
     }
     Gesture press(uint64_t now,double sr,int pg,int slot,int key,float vel,bool slur,bool piano=false,const Throw& dice={}) {
-        if (pg!=sound || now<changed) { *this={}; sound=pg; }
+        if (pg!=sound || now<changed) { const auto kept=arm; *this={}; arm=kept; sound=pg; }
+        if (dice.hands && arm.sound!=pg) { arm={}; arm.sound=pg; }
         const float gap=held ? 0.f : seconds(now,sr);
         advance(now,sr);
         const bool fresh=last<0 || gap>.55f;
-        const bool chord=!fresh && !slur && double(now-attack)<.03*sr;
+        const bool chord=!fresh && !slur && (dice.hands ? arm.with(dice.at,now,sr) : double(now-attack)<.03*sr);
         if (fresh) { stroke=1; travel=0; count=0; }
         else if (!chord && !slur) {
             if (int(travel)%2==0) stroke=-stroke;
@@ -186,11 +192,9 @@ struct Performer {
         }
         // A small, repeatable change of touch. No jitter in MIDI or event times.
         if (dice.hands) {
-            bellowsSeed=dice.track|1u; rate=dice.rate; placed=now;
-            place=dice.at>=0 ? dice.at : double(now)/sr*double(rate);
             // (by when the strokes begin alone: when a key was let go is known only to the block)
-            g.hit=arm.stroke(dice.hands,dice.at,key,now,sr,last<0 ? 9.f : float(double(now-attack)/sr),chord,dice.length,dice.rate);
-            if (slur) { g.hit.late=0; g.hit.weak=false; g.hit.carry=arm.sounding.on ? touch::pushAt(arm.sounding,float(double(now-arm.since)/sr)) : 0.f; }
+            g.hit=arm.stroke(dice.hands,dice.at,key,now,sr,chord,dice.length,dice.rate);
+            if (slur) { g.hit.weak=false; g.hit.carry=arm.sounding.on && now>arm.since ? touch::pushAt(arm.sounding,float(double(now-arm.since)/sr)) : 0.f; }
             arm.sounding=g.hit; arm.since=now;
         }
         if (!chord) ++count;

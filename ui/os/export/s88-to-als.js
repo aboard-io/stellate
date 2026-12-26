@@ -299,11 +299,10 @@ function toAlsScore(song, opts = {}) {
   let beatCursor = 0;
   const boxes = [];
   const laneSeen = new Map();
-  let tempoChanged = false;
 
   for (const w of windows) {
     const bars = Math.max(1, w.bBar - w.aBar);
-    const beats = bars * 4 * (num / den);
+    const beats = bars * 4;   // (a bar of the arrangement is sixteen steps in every metre: the metre is how it is written down)
     // Per-box tempo for tempo curve support
     let secBpm = baseBpm;
     if (tempoMap) {
@@ -312,7 +311,6 @@ function toAlsScore(song, opts = {}) {
       if (dt > 1e-6) secBpm = clamp(15 / dt, 20, 300);
     }
     const k = Math.abs(secBpm - baseBpm) > 0.05 ? (baseBpm / secBpm) : 1;
-    if (k !== 1) tempoChanged = true;
 
     const lanes = [];
     const boxAuto = [];
@@ -327,7 +325,7 @@ function toAlsScore(song, opts = {}) {
     for (const tm of trackMeta) {
       if (tm.skip) continue;
       const { t, tr, dmap } = tm;
-      const D = DIVS[tr.div ?? 1] || 1;
+      const D = DIVS[tr.div ?? 1] || 1, { timing, onThird } = getMod('S88Ring', './ring.js'), plays = timing(song, tr, D);
       const pi = w.sc && w.sc.pats ? w.sc.pats[t] : -1;
       const p = pi != null && pi >= 0 ? (tr.patterns || [])[pi] : null;
       const quiet = (w.sc && w.sc.padMute && w.sc.padMute[t]) || 0;
@@ -344,9 +342,11 @@ function toAlsScore(song, opts = {}) {
           if (dmap && ((quiet | (tr.padMute || 0)) >> (x.n % dmap.length) & 1)) return;
           const reps = Math.max(1, x.r || 1);
           for (let q = 0; q < reps; q++) {
-            const absStep = w.s0 * 16 + (s0 + (x.o || 0) / 100 + q / reps) * D;
-            if (absStep < winStartStep - 1e-6 || absStep >= winEndStep - 1e-6) continue;
-            const durSteps = Math.max(0.05, (reps > 1 && q + 1 < reps ? 0.9 / reps : (x.l || 1) - q / reps) * D);
+            // (in or out by the step it is written on: an early one sounds before the section it belongs to. A roll's last is as long as the rest at least)
+            if (w.s0 * 16 + s0 * D < winStartStep - 1e-6 || w.s0 * 16 + s0 * D >= winEndStep - 1e-6) continue;
+            const long = reps > 1 ? q + 1 < reps ? 0.9 / reps : Math.max(0.9 / reps, (x.l || 1) - q / reps) : x.l || 1;
+            const [at, dur] = plays((s0 + (x.o || 0) / 100 + q / reps) * D, long * D, reps > 1 && !onThird((s0 + (x.o || 0) / 100) * D)), heard = w.s0 * 16 + at, durSteps = Math.max(0.05, dur);
+            const absStep = clamp(heard, winStartStep, winEndStep - 0.05);   // (a scene's own clip has it at its edge, the arrangement where it is)
             const midi = dmap ? dmap[((Math.round(x.n) % dmap.length) + dmap.length) % dmap.length] : clamp(Math.round(x.n), 0, 127);
             const vel = clamp(Math.round((x.v == null ? 100 : x.v) * (1 - q * 0.12)), 1, 127);
             // Scale by k so als.js paceView divides back down to exact musical beats
@@ -354,6 +354,8 @@ function toAlsScore(song, opts = {}) {
               midi,
               beat: r4(((absStep - winStartStep) / 4) * k),
               dur: r4(Math.max(0.02, Math.min(durSteps, winEndStep - absStep) / 4) * k),
+              ...(Math.abs(heard - absStep) > 1e-6 ? { plays: r4((heard - winStartStep) / 4 * k) } : {}),
+              ...(durSteps > winEndStep - absStep + 1e-6 ? { rings: r4(Math.min(durSteps, toBar * 16 - absStep) / 4 * k) } : {}),   // (over the end of the section: the arrangement's)
               vel,
             });
           }
@@ -381,8 +383,8 @@ function toAlsScore(song, opts = {}) {
             const v = l.vals[s % l.vals.length];
             if (v < 0) continue;
             const norm = clamp(v / 127, 0, 1);
-            const barPos = r4((s * D) / 16);
-            if (l.dst === 'CUTOFF') pts.push([r4(s * D / 4), cutToHz(v)]);
+            const at = Math.max(0, plays(s * D, 0)[0]), barPos = r4(at / 16);   // (a lane moves with its notes)
+            if (l.dst === 'CUTOFF') pts.push([r4(at / 4), cutToHz(v)]);
             else if (l.dst === 'PAN') pts.push([barPos, r4(norm * 2 - 1)]);
             else if (l.dst === 'LEVEL') pts.push([barPos, r4((norm - 0.8) * 12)]); // dB offset around nominal
             else if (l.dst === 'SEND A') pts.push([barPos, r4(norm)]);
@@ -437,7 +439,7 @@ function toAlsScore(song, opts = {}) {
       if (!mapped) continue;
       const pts = [];
       for (let q = 0; q <= Math.round(beats); q++) {
-        const val = evalLanePoints(lane, w.aBar + q / (4 * num / den));
+        const val = evalLanePoints(lane, w.aBar + q / 4);
         if (val == null) continue;
         const scaled = mapped === 'cutoff' ? 20 * Math.pow(1000, val) : mapped === 'pan' ? val * 2 - 1 : val;
         pts.push([q, r4(scaled)]);
@@ -447,8 +449,8 @@ function toAlsScore(song, opts = {}) {
         const tm = trackMeta[lane.target.track];
         if (tm && !tm.skip) {
           const kind = mapped === 'level' ? 'fader' : mapped === 'pan' ? 'pan' : mapped === 'send.del' ? 'del' : mapped === 'send.rev' ? 'rev' : mapped;
-          const mappedPts = kind === 'fader' ? pts.map(([b, v]) => [r4(b / (4 * num / den)), r4((v - 0.8) * 12)])
-            : (kind === 'cutoff' ? pts : pts.map(([b, v]) => [r4(b / (4 * num / den)), v]));
+          const mappedPts = kind === 'fader' ? pts.map(([b, v]) => [r4(b / 4), r4((v - 0.8) * 12)])
+            : (kind === 'cutoff' ? pts : pts.map(([b, v]) => [r4(b / 4), v]));
           addCellLane(tm.key, kind, mappedPts);
         }
       } else if (mapped === 'cutoff' || mapped === 'level') {
@@ -464,6 +466,7 @@ function toAlsScore(song, opts = {}) {
         secname: w.secname || undefined,
         beat0: beatCursor,
         beats: beats * k,
+        at: (w.aBar - fromBar) * 4,   // (where it is, by the tempo map; a section with nothing in it has no box)
         len: bars,
         k,
         lanes,
@@ -484,7 +487,7 @@ function toAlsScore(song, opts = {}) {
     let lastBpm = -1;
     let beatAt = 0;
     const totalSteps = (toBar - fromBar) * 16;
-    for (let s = 0; s < totalSteps; s += 4) {
+    for (let s = 0; s < totalSteps; ++s) {   // (each sixteenth: a pause is over in a beat)
       const absS = fromBar * 16 + s;
       const dt = tempoMap.at(absS + 1) - tempoMap.at(absS);
       const bpm = dt > 1e-6 ? Math.round(clamp(15 / dt, 20, 300) * 100) / 100 : baseBpm;
@@ -492,18 +495,18 @@ function toAlsScore(song, opts = {}) {
         tempoSegs.push({ at: beatAt, bpm });
         lastBpm = bpm;
       }
-      beatAt += 1;
+      beatAt += 0.25;
     }
   }
 
   const score = {
     bpm: baseBpm,
     meterAbc,
+    end: (toBar - fromBar) * 4,   // (the arrangement's, whether or not anybody plays there)
     boxes,
     master: masterFromMix(song.mix),
     left,
     tempoSegs: tempoSegs.length > 1 ? tempoSegs : null,
-    tempoChanged,
   };
   return score;
 }
@@ -523,7 +526,8 @@ async function exportAls(song, opts = {}) {
     fxRack2: donors.fxRack2,
   });
   let xml = res.xml;
-  if (score.tempoSegs && score.tempoSegs.length > 1 && !score.tempoChanged) {
+  // (the scenes keep a speed each. The arrangement has the whole curve, whether or not its sections differ)
+  if (score.tempoSegs) {
     xml = Als.spliceTempoMap(xml, score.tempoSegs);
   }
   const bytes = await gzipBytes(new TextEncoder().encode(xml));

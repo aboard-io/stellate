@@ -727,7 +727,6 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
     {
         const double ms = std::clamp(PRE_MS_PP - (PRE_MS_PP - PRE_MS_FF) * n.vh / 5.0, PRE_MS_FF, PRE_MS_PP);
         n.preAll = n.preLeft = PRE_ON ? int(ms * 1e-3 * c.sr) : 0;
-        if (c.late > 0 && PRE_ON) n.preAll = n.preLeft = n.preAll + int(double(c.late) * c.sr); // (a chord's fingers do not land as one: Touch.h)
         if (n.boardLeft > 0) n.boardLeft += n.preAll; // (THE BOARD)
         n.preAmt = float(PRE_GAIN * n.vh * n.vh * s88m::pow(10.0, lin(PRE_DB, d.key) / 20));
         bandpass(c.sr, PRE_HZ, PRE_Q, n.preA1, n.preA2, n.preG);

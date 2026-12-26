@@ -3,7 +3,7 @@
 let genre = {
   name: "NTHN SOUL", from: "SOUL", year: 1973, place: "Manchester", dated: "stellate",
   tempo: [128, 146],
-  feel: {swing: 54, loose: false},
+  feel: {swing: 52, loose: false},
   key: ["C", "D", "G"],
   harmony: {
     voicing: "triads", verse: [[1, 1, 4, 4], [1, 6, 4, 5]],

@@ -4,7 +4,7 @@ let genre = {
   name: "STONER ROCK", group: "ROCK",
   about: "Listen for guitar and bass as one animal, and for the long middle where the wah pedal wanders",
   tags: ["DESERT ROCK", "STONER METAL"], year: 1992, place: "Palm Desert", tempo: [84, 104],
-  feel: {swing: 57, loose: true},
+  feel: {swing: 55, loose: true},
   key: ["C", "C#", "D"], scale: "dorian", tune_scale: "blues",
   harmony: {
     voicing: "triads", follow: "degree", verse: [[1, 1, 1, 1], [1, 1, 1, 7]],

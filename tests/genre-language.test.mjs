@@ -88,3 +88,21 @@ const bad = async (src, re) => { const r = await run(src); assert.match(r.errors
 { // ---- chant, by its script
   const a = await make('tempo: 80, chant: {kind: "ison", plan: "verses", words: ["Agios o Theos", "eleison imas"]}, lead: {sound: "Cantor, sung"}'); assert(!a.song.tracks.some(t => t.mode === 3)); assert(B.chantKind('TRY') === 'ison');
   await bad('chant: {kind: "loud"}', /needs/); ok('a chant is one because its script says so'); }
+
+{ // a plucked string rings until it is played again, or the fingers leave it, and an open one into a chord that has its note
+  const E = require('../ui/generators/ensemble.js'), n = (s, n) => ({ s, n, l: 2 }), A = [1, 4, 9], D = [2, 6, 9], bars = [[n(0, 57), n(2, 64), n(4, 61), n(8, 57)], [n(0, 62)]];
+  E.ringing({ hands: [[[n(0, 45)], [n(8, 45)]], bars], sound: 'Steel guitar, model', N: 16, chord: b => b ? D : A });
+  assert.deepEqual(bars[0].map(x => x.l), [8, 14, 11, 8]); assert.equal(E.stopped(E.strung('Harp, model'), 60).string, 60);
+  const thumb = [[n(0, 45)], [n(8, 45)]]; E.ringing({ hands: [thumb, bars], sound: 'Steel guitar, model', N: 16, chord: b => b ? D : A }); assert.equal(thumb[0][0].l, 24);
+  ok('a string rings until something stops it');
+}
+
+{ // the time a script asks for reaches the song: its swing, how it comes to another speed, and how long a pause is
+  const at = async (bpm, feel) => { const { song: s } = await make(PLAIN.replace('100', bpm) + ', feel: ' + feel); return [s.swing, s.swingDiv]; };
+  assert.deepEqual(await at('100', '{swing: 66, on: 8}'), [66, 8]); assert.deepEqual(await at('100', '{swing: 60, on: 16}'), [60, 16]);
+  const swings = new Map(); for (let seed = 1; seed < 13; ++seed) { const { song: s } = await make(PLAIN.replace('100', '[100, 200]') + ', feel: {swing: 66, on: 8}', seed); swings.set(s.bpm, s.swing); }
+  const l = [...swings].sort((a, b) => a[0] - b[0]); assert(l[0][1] > l[l.length - 1][1], 'swung eighths come nearer to even in a faster song: ' + l); l.forEach((x, i) => assert(!i || x[1] <= l[i - 1][1]));
+  const form = into => 'form: {even: true, ' + into + 'sections: [{role: "verse", bars: 8}, {role: "chorus", bars: 8, tempo: 70}]}', points = async into => (await make(PLAIN.replace('form: {even: true}', form(into)))).song.tempo.map(p => p.bar);
+  assert((await points('')).some(b => b > 0 && b < 8), 'led into'); assert(!(await points('into: "steps", ')).some(b => b > 0 && b < 8), 'stepped to'); assert((await points('into: 4, ')).includes(4), 'over four bars');
+  await bad(PLAIN.replace('even: true', 'into: "gently"'), /needs/); await bad(PLAIN.replace('even: true', 'wait: "long"'), /needs/);
+  ok('swing, a new speed and a pause are as the script says'); }

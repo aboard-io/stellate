@@ -296,9 +296,12 @@ int main() {
             Rig d({ "GUITAR", DOBRO, 200, 200, mode, 0, 0, 0, 0 }, far_, 2); d.host(4, 0, 32); d.host(.01, 0, 32);
             check(std::fabs(d.e().pitchNow(0, 60) - 60) < .5, "a host's loop goes round and the first note is there, semitones off", d.e().pitchNow(0, 60) - 60);
         }
-        Rig e(corn, far_, 2); e.host(4, 0, 32); const double turn = double(e.out.size()) / SR; e.host(.5, 0, 32);
-        off = 0; for (int i = 1; i < 22; ++i) off = std::max(off, std::fabs(loud(e.out, i * .02, .02) - loud(e.out, turn + i * .02, .02)));
-        check(off < 1, "and is blown as it was the first time, dB apart in any 20 ms", off);
+        // (each time round has its own dice, as our own loop has; so against the same time round after a last note as quiet as the first)
+        Rig e(corn, far_, 2), quiet(corn, note(0, 60, 15.9, 30) + "," + note(16, 60, 16, 30), 2);
+        for (Rig* r : { &e, &quiet }) r->host(4, 0, 32);
+        const double turn = double(e.out.size()) / SR; for (Rig* r : { &e, &quiet }) r->host(.5, 0, 32);
+        off = 0; for (int i = 2; i < 22; ++i) off = std::max(off, std::fabs(loud(quiet.out, turn + i * .02, .02) - loud(e.out, turn + i * .02, .02)));
+        check(off < 1, "and is blown as after a quiet last note, dB apart in any 20 ms", off);
         // another song put in while nothing plays: the hand is not where the last one left it. (The same song, edited: it is)
         double from[2];
         for (int i = 0; i < 2; ++i) {
@@ -315,7 +318,7 @@ int main() {
         // what rings out does so as it was left: a player out of breath does not get it back in the middle of dying away
         const Player tired { "BRASS", 5, 0, 600, 0, 100 };
         Rig u(tired, note(0, 69, 60), 4), n(tired, note(0, 69, 60), 4); u.play(); n.play(); for (Rig* x : { &u, &n }) x->run(6.3);
-        u.stop(); n.off(69); u.run(.3); n.run(.3);
+        u.stop(); n.e().noteOff(0, 69, 64, Engine::ANYONE); u.run(.3); n.run(.3); // (both are written: a live note throws other dice)
         off = 0; for (int i = 0; i < 25; ++i) off = std::max(off, std::fabs(loud(u.out, 6.3 + i * .01, .01) - loud(n.out, 6.3 + i * .01, .01)));
         check(off < 1, "a note let go by STOP dies away as one let go by hand, dB apart in any 10 ms", off);
         // a key held down as PLAY is pressed is still held, by the same player

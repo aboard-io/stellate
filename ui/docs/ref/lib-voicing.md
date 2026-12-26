@@ -329,7 +329,7 @@ Table: Parameters of tuning_to
 | `voice` | string | The voice to tune. |
 | `other` | string | The voice to tune it to. |
 | `ratio` | list | How fast the first vibrates for the second: `[2, 1]` is an octave above. |
-| `lo` | number | The lowest tuning that will do, in cents. |
+| `lo` | number | The lowest tuning that is right, in cents. |
 | `hi` | number | The highest. |
 | `recap` | string | What the learner reads when the step is done. |
 

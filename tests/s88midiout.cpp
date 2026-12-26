@@ -85,6 +85,69 @@ int main() {
         }
         check(!hung, "STOP: every note sent is let go");
     }
+    // ---- the same gear, whatever the song does: every key that goes down comes up
+    {
+        const auto down = [](const Rig& r, uint8_t ch) { std::vector<int> k(128, 0); for (const auto& x : r.got) if ((x.b[0] & 0xE0) == 0x80 && (x.b[0] & 15) == ch) k[x.b[1]] += (x.b[0] & 0xF0) == 0x90 ? 1 : -1; int n = 0; for (int v : k) n += v > 0; return n; };
+        const auto two = [&](const std::string& a, const std::string& b, int mode = 0) {
+            return "{\"v\":3,\"bpm\":120,\"swing\":50,\"tracks\":[{\"name\":\"A\",\"mode\":" + std::to_string(mode) + ",\"level\":100,\"midiPort\":1,\"midiOutCh\":1," + a + "\"patch\":" + tone + ",\"kit\":" + kit() +
+                   ",\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[{\"s\":0,\"n\":60,\"l\":40,\"v\":100}]}]},{\"name\":\"B\",\"mode\":0,\"level\":100," + b + "\"patch\":" + tone + ",\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[]}]}],"
+                   "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
+        };
+        for (int how = 0; how < 3; ++how) {
+            Rig r;
+            r.studio.setSong(two("", "\"midiPort\":2,\"midiOutCh\":2,"));
+            r.studio.idle();
+            r.studio.setTransport(1, 0, 0, -1);
+            r.studio.command({ Command::Play });
+            r.run(int(8 * STEP / BLOCK));
+            check(down(r, 0) == 1, "a long note, down");
+            bool read = false;
+            const Json next = Json::parse(two(how == 1 ? "\"playsInto\":1," : "", "\"midiPort\":2,\"midiOutCh\":2,", how == 2 ? 3 : 0), &read);
+            r.studio.replaceSong(next);
+            r.studio.idle();
+            r.run(int(44 * STEP / BLOCK));
+            check(read && down(r, 0) == 0, how == 0 ? "a song in its place: it comes up" : how == 1 ? "its track now plays into another: it comes up where it went down" : "its track is now drums: it comes up");
+            if (how == 2) check(r.e().status().heldNotes[0][0] == 0, "and its voice does not hang");
+        }
+    }
+    // ---- a hat: the closed one chokes the open one here and on the gear, and a pad's key comes up by itself
+    {
+        for (const std::string& local : { std::string(), std::string("\"midiLocal\":0,") }) {
+            std::string s = song("", "\"midiPort\":2,\"midiOutCh\":10," + local);
+            for (int i = 0, at = 0; i < 2; ++i) { at = int(s.find("\"note\":60", size_t(at))); s.insert(size_t(at), "\"choke\":1,"); at += 20; }
+            const std::string hit = "{\"s\":0,\"n\":2,\"l\":1,\"v\":120,\"p\":100}";
+            s.replace(s.find(hit), hit.size(), "{\"s\":0,\"n\":0,\"l\":6,\"v\":120},{\"s\":2,\"n\":1,\"l\":1,\"v\":120},{\"s\":8,\"n\":3,\"l\":1,\"v\":120}");
+            Rig r;
+            r.studio.setSong(s);
+            r.studio.idle();
+            r.studio.command({ Command::Play });
+            r.run(int(12 * STEP / BLOCK));
+            const auto on = r.of(0x99), off = r.of(0x89);
+            check(on.size() == 3 && !off.empty() && off[0].b[1] == on[0].b[1] && std::labs(off[0].at - on[1].at) < 3, "the open hat's key comes up as the closed one goes down" + std::string(local.empty() ? "" : ", LOCAL off"));
+            check(off.size() == 3 && off[2].b[1] == on[2].b[1] && std::labs(off[2].at - 9 * STEP) < 300, "and every pad's when its note ends");
+        }
+    }
+    // ---- more notes at once than there is room for: some are not played, and none is left down
+    for (int pads = 0; pads < 3; ++pads) { // (so that the last place of the queue falls on each part of a note)
+        std::string notes;
+        for (int n = 0; n < 12; ++n) for (int c = 0; c < 4; ++c) notes += (notes.empty() ? "" : ",") + std::string("{\"s\":0,\"n\":") + std::to_string(20 + n * 4 + c) + ",\"l\":0.9,\"r\":4,\"v\":100}";
+        std::string hits;
+        for (int i = 0; i < pads; ++i) hits += (i ? "," : "") + std::string("{\"s\":0,\"n\":") + std::to_string(i) + ",\"l\":1,\"v\":100}";
+        std::string all = "{\"name\":\"D\",\"mode\":3,\"level\":10,\"kit\":" + kit() + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + hits + "]}]}";
+        for (int t = 1; t < numTracks; ++t) all += std::string(",{\"name\":\"T\",\"mode\":0,\"level\":10,\"midiPort\":1,\"midiOutCh\":") + std::to_string(t % 16 + 1)+ ",\"midiLocal\":0,\"patch\":" + tone + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]}]}";
+        Rig r;
+        r.studio.setSong("{\"v\":4,\"bpm\":120,\"swing\":50,\"tracks\":[" + all + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + [] { std::string p; for (int t = 0; t < numTracks; ++t) p += t ? ",0" : "0"; return p; }() + "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"}],\"limits\":{},\"mix\":{\"limiter\":0}}");
+        r.studio.idle();
+        r.studio.command({ Command::Play });
+        r.run(int(12 * STEP / 32), 32);
+        size_t ons = 0; int left = 0;
+        std::vector<int> k(16 * 128, 0);
+        for (const auto& x : r.got) if ((x.b[0] & 0xE0) == 0x80) { const bool d = (x.b[0] & 0xF0) == 0x90; ons += d; k[size_t((x.b[0] & 15) * 128 + x.b[1])] += d ? 1 : -1; }
+        for (int v : k) left += v > 0;
+        const size_t asked = size_t(numTracks - 1) * 48 * 4;
+        std::printf("     %zu of %zu notes played, %d left down\n", ons, asked, left);
+        check(ons > 500 && ons < asked && left == 0, "too many notes at once: every key that goes down comes up");
+    }
     // ---- LOCAL OFF: the notes go out, the track is silent; a track with no port sends nothing
     {
         Rig r;

@@ -48,9 +48,20 @@ The same menu can draw [a line of changes](automation.md) for the chosen track o
 
 ## Wider and narrower bars
 
-A song fits the width of the window. To see the notes better, make the bars wider with the button **+** beside **Rows**, and narrower with **−**. When the song is wider than the window, two fingers on a trackpad move it sideways. The names of the tracks stay in view.
+A song fits the width of the window. To see the notes better, make the bars wider with the button **+** beside **Rows**, and narrower with **−**. The names of the tracks stay in view.
 
-A phone has no room for these two buttons. There a finger moves the song sideways.
+Table: Ways to make the bars wider or narrower
+
+| With | Do this |
+| --- | --- |
+| The buttons | Click **+** or **−** beside **Rows**. |
+| A wheel | Hold Ctrl, or Command on a Mac, and turn the wheel over the song. |
+| A trackpad, or a finger on glass | Move two fingers apart, or together. |
+| The keyboard | Choose something in the song, and press + or −. Press 0 to see the whole song. |
+
+What is under the pointer, or between the fingers, stays where it is. When the song is wider than the window, two fingers on a trackpad move it sideways. On a phone, one finger does.
+
+The tab **Movement** of a track shows the same bars as the song. When you move one, the other goes with it. The command is `song.zoom by=2`.
 
 ## Moving and repeating
 

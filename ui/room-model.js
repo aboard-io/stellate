@@ -87,7 +87,7 @@ window.S88Rooms.made.model = async (el, g) => {
   side.title = msg('mfr-switch-tip');
   const bar = h('progress', { max: 100, 'aria-label': msg('mfr-progress') }), stop = button(msg('mfr-stop'), 'stop');
   const job = h('div', { class: 'mf-job' }, bar, stop);
-  const top = h('div', { class: 'rbar' }, h('span', { html: svg('modelFrom', 24) }), h('h2', null, msg('mfr-title')), h('span', { class: 'sp' }), choose, record);
+  const top = h('div', { class: 'rbar' }, h('span', { html: svg('modelFrom', 24) }), window.S88Rooms.title(msg('mfr-title')), h('span', { class: 'sp' }), choose, record);
   const controls = h('div', { class: 'mf-controls' }, make, job, keep, h('span', { class: 'sp' }), hear, side);
   const headline = h('p', { class: 'mf-says', role: 'status' }), detail = h('p', { class: 'mf-detail' });
   const key = (cls, words) => h('span', { class: 'mf-key ' + cls }, h('i'), words), legend = () => h('span', { class: 'mf-keys' }, key('rec', msg('mfr-recording')), key('mod', msg('mfr-model')));

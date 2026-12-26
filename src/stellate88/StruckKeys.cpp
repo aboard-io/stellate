@@ -45,7 +45,6 @@ struct Voice {
     float bent, feed, was, off0, rise, riseBy, firm;
     bool plain; // struck, or heard by a pickup: no turning by the board
     kind::Rng rng;
-    int wait;    // samples until the hammer lands: a chord's fingers do not come down as one (Touch.h)
     bool held, over;
 };
 static_assert(sizeof(Voice) <= sizeof(float) * kind::memLen, "a note fits the operator's memory");
@@ -149,7 +148,6 @@ void start(Mem m, const Ctl& c, int model) {
     v.y = 0;
     v.light = std::max(0.f, L(LIGHT));
     v.n = 0;
-    v.wait = int(double(c.late) * c.sr);
     // the touch (Touch.h): each partial a little its own at every blow, more so if the thing still moved when it was struck
     touch::Dice dice(c.dice);
     const auto touched = [&](int i) { return c.loose <= 0 ? 1. : db(double(c.loose) * (i ? 1 : .35) * dice.throw_()) * (1 + .3 * double(c.wet) * dice.bi()); };
@@ -335,7 +333,6 @@ inline void blow(Voice& v) {
 
 float tick(Mem m, float pm) {
     Voice& v = voiceOf(m);
-    if (v.wait > 0) { --v.wait; return 0; }
     float hit = v.freed;
     v.freed = 0;
     if (v.touching) {

@@ -104,8 +104,8 @@ struct Ctl {
     int n = 0, note = 60, wave = 0;
     float pos = 0, posY = 0, posZ = 0; // the operator's X, Y and Z with what moves them, 0..1
     // the player's touch on this stroke (Touch.h), all of it nothing at PLAYER 0: dB by which each partial is its own; how much of
-    // it is a split twin; how much the thing struck was still moving; seconds a chord's finger comes late; the dice it is thrown with
-    float loose = 0, pairs = 0, wet = 0, late = 0; uint32_t dice = 1;
+    // it is a split twin; how much the thing struck was still moving; the dice it is thrown with
+    float loose = 0, pairs = 0, wet = 0; uint32_t dice = 1;
     float brisk = 0;                   // how short a marked stroke is, 0..1 (Performer.h)
     float lean = 0;                    // dB the score asks of the held note, since it began (ScorePlayer.h)
     float scored = 0;                  // how much a player shapes the score, 0 none, 1 natural (ScorePlayer.h)
@@ -190,13 +190,18 @@ struct State {
     // the player's mouth or arm on the tone (Touch.h): what is over about the third partial, more or less of it. Not there at PLAYER 0
     bool open = false;
     float low = 0, more = 0, moreTo = 0, split = 0, near_ = 0, loud = 1, loudTo = 1;
-    void shelf(const Ctl& c) {
+    // begins: the note does, so it starts as it will go on. Under a note that sounds already it comes in from nothing, and out to it
+    void shelf(const Ctl& c, bool begins = false) {
         loudTo = c.touch > 0 ? c.loud : 1;
-        if (c.touch <= 0 || c.tilt == 0) { if (!open) return; moreTo = 0; return; }
+        if (c.touch <= 0 || c.tilt == 0) {
+            moreTo = 0;
+            if (open && std::fabs(more) < 1e-5f && std::fabs(loud - loudTo) < 1e-5f && loudTo == 1) open = false; // (the sound as it was, to the bit)
+            return;
+        }
         moreTo = float(s88m::exp(.1151293 * std::clamp(double(c.tilt), -9., 7.))) - 1;
         split = 1 - float(s88m::exp(-6.2831853 * std::min(2.6 * c.hz, .3 * c.sr) / c.sr));
         near_ = 1 - float(s88m::exp(-1 / (.006 * c.sr)));
-        if (!open) { open = true; low = 0; more = moreTo; loud = loudTo; }
+        if (!open) { open = true; low = 0; more = begins ? moreTo : 0; loud = begins ? loudTo : 1; }
     }
     float opened(float x) { low += split * (x - low); more += near_ * (moreTo - more); loud += near_ * (loudTo - loud); return loud * (x + more * (x - low)); }
 };

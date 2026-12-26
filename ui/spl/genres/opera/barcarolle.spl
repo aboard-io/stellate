@@ -10,7 +10,7 @@ let genre = {
     bridge: [6, 6, {chord: 3, as: "major"}, {chord: 3, as: "major"}, 6, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}],
   },
   form: {
-    sections: [{role: "intro", name: "Water", bars: 4, with: ["bass", "chords", "texture"]}, {role: "verse", name: "Two voices", bars: 16, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Farther out", bars: 8, with: ["bass", "chords", "lead", "counter", "texture"]}, {role: "bridge", name: "A cloud", bars: 8, with: ["bass", "chords", "voice", "texture"]}, {role: "verse", name: "Two voices", bars: 16}, {role: "outro", name: "Water", bars: 4, tempo: [92, 70], with: ["bass", "chords", "texture"]}],
+    into: none, sections: [{role: "intro", name: "Water", bars: 4, with: ["bass", "chords", "texture"]}, {role: "verse", name: "Two voices", bars: 16, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Farther out", bars: 8, with: ["bass", "chords", "lead", "counter", "texture"]}, {role: "bridge", name: "A cloud", bars: 8, with: ["bass", "chords", "voice", "texture"]}, {role: "verse", name: "Two voices", bars: 16}, {role: "outro", name: "Water", bars: 4, tempo: [92, 70], with: ["bass", "chords", "texture"]}],
   },
   dials: {
     trills: none, graces: 6, slides: 12, tremolo: none, lilt: 15, rubato: 20, pauses: none,

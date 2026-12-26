@@ -60,6 +60,7 @@ Doc.load = (song, o = {}) => {
   for (const f of Doc.rules) { const more = f(null, s); if (Array.isArray(more)) for (const op of more) if (!S.checkOp(s, op).length) s = O.apply(s, O.clone(op)); }
   M.song = s; shadow = O.clone(s);
   if (!o.keepHistory) { history.length = 0; future.length = 0; }
+  ++Doc.loads;
   changed('load'); return true;
 };
 Doc.ensure = () => { if (!shadow && M.song) { M.song = S.migrate(M.song); shadow = O.clone(M.song); } };
@@ -92,6 +93,7 @@ Doc.dispatch = (ops, o = {}) => {
     if (o.merge && top && top.merge === o.merge) { top.ops = top.ops.concat(recorded); top.inv = O.clone(inv).concat(top.inv); }
     else { history.push({ label: o.label || 'EDIT', ops: recorded, inv: O.clone(inv), merge: o.merge || null }); trim(); }
     future.length = 0;
+    if (o.source === 'engine') for (const l of played) l.push({ label: o.label || 'ENGINE', ops: recorded });
   }
   if (Doc.log) Doc.log.push({ label: o.label, ops, source: o.source || 'user' });
   changed(o.source || 'user', ops, recorded);
@@ -118,12 +120,15 @@ Doc.collapse = (from, label) => {
 // a run of commands (a script, a console line): the song looked at for changes made in place once before and once
 // after, not before each command (that look walks the whole song: 89% of a script's time). Nested runs count.
 // same: nothing has been changed in place since the last look (one hand still on one knob of a lab), so none is needed
-let quiet = 0;
+let quiet = 0, held = 0;
+/** what is recorded while a hand holds something, for each such hold @type {Set<{ label: string, ops: Op[] }[]>} */
+const played = new Set();
+Doc.loads = 0;
 Doc.begin = same => { if (!quiet++ && !same) Doc.sync(); };
 Doc.end = same => { if (quiet === 1 && !same) Doc.sync(); if (quiet > 0) --quiet; };
 // the oldest steps let go past the limit, but never inside a run: a script of 180 commands in a session with a full
 // history is still one undo step (Doc.collapse counts from where the run began, and lets go after)
-function trim() { if (!quiet) while (history.length > LIMIT) history.shift(); }
+function trim() { if (!quiet && !held) while (history.length > LIMIT) history.shift(); }
 // the end of a gesture: the next dispatch with the same merge key starts a new undo step
 Doc.seal = () => { const top = history[history.length - 1]; if (top) top.merge = null; };
 // a gesture under one hand (a knob turned): MARK where it starts, GATHER when it is let go, and all between is one step
@@ -158,6 +163,29 @@ Doc.cancelRun = (from, redo) => {
   replay(inv);
   future.splice(0,future.length,...redo);
   changed('undo',inv,ops);
+};
+// what a hand does until it is let go: keep it, or cancel it, which leaves both undo and redo as they were before it. No old
+// step is let go of meanwhile, so none is missing after a cancel
+Doc.provisional = () => {
+  Doc.mark();
+  const first = history[history.length - 1] || null, redo = future.slice(), song = Doc.loads;
+  /** @type {{ label: string, ops: Op[] }[]} */ const heard = [];
+  played.add(heard);
+  let open = true;
+  const shut = () => { open = false; --held; played.delete(heard); trim(); };
+  ++held;
+  return {
+    keep() { if (open) shut(); },
+    cancel() {
+      if (!open) return;
+      Doc.sync();
+      // (another song has come since: there is nothing of this one to take back)
+      if (song === Doc.loads) Doc.cancelRun(first ? history.indexOf(first) + 1 : 0, redo);
+      shut();
+      // (what was recorded meanwhile is no part of what the hand did)
+      if (song === Doc.loads) for (const { label, ops } of heard) Doc.dispatch(ops, { label, source: 'engine' });
+    },
+  };
 };
 Doc.undo = () => {
   if (Doc.refuseEdit?.()) return null;

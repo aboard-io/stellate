@@ -10,7 +10,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Taximi", bars: 3, with: ["drone"], tempo: 80}, {role: "verse", name: "Bouzouki", bars: 4, with: ["bass", "chords", "counter", "rhythm"]}, {role: "verse", name: "Song", bars: 8, with: ["bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Refrain", bars: 4, with: ["bass", "chords", "lead", "voice", "percussion", "rhythm"]}, {role: "bridge", name: "Bouzouki", bars: 4, with: ["bass", "chords", "counter", "rhythm", "percussion"]}, {role: "verse", name: "Song", bars: 8, with: ["bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Refrain", bars: 4, with: ["bass", "chords", "lead", "voice", "percussion", "rhythm", "counter"], tempo: [100, 86]}],
+    sections: [{role: "verse", name: "Taximi", bars: 3, with: ["drone"], tempo: 80}, {role: "verse", name: "Bouzouki", into: "steps", bars: 4, with: ["bass", "chords", "counter", "rhythm"]}, {role: "verse", name: "Song", bars: 8, with: ["bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Refrain", bars: 4, with: ["bass", "chords", "lead", "voice", "percussion", "rhythm"]}, {role: "bridge", name: "Bouzouki", into: "steps", bars: 4, with: ["bass", "chords", "counter", "rhythm", "percussion"]}, {role: "verse", name: "Song", bars: 8, with: ["bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Refrain", bars: 4, with: ["bass", "chords", "lead", "voice", "percussion", "rhythm", "counter"], tempo: [100, 86]}],
     key_change: -1,
   },
   dials: {graces: 10, melisma: 8, slides: 12, rubato: 10, slows: 25},

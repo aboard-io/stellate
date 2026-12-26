@@ -251,7 +251,7 @@ window.S88Rooms.made.io = async (el, g) => {
 
     el.replaceChildren(
       h('div', { class: 'rbar' },
-        h('h2', null, msg('io-i-o-patchbay')),
+        window.S88Rooms.title(msg('io-i-o-patchbay')),
         h('span', { class: 'io-pill ' + (io.lowLatencyActive && io.lowLatencyLimitMs > 0 ? 'warn' : 'ok') },
           io.lowLatencyActive && io.lowLatencyLimitMs > 0 ? msg('io-low-latency-ms', { value: io.lowLatencyLimitMs }) : msg('io-full-pdc-65-536-spl-cap')),
         h('span', { class: 'sp' }),

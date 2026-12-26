@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Guembri alone", bars: 8, with: ["bass"], tempo: 92}, {role: "verse", name: "The maalem calls", bars: 8, with: ["bass", "lead", "percussion"]}, {role: "verse", name: "Iron comes in", bars: 16, with: ["bass", "lead", "drums", "percussion", "voice"]}, {role: "bridge", name: "Guembri speaks", bars: 8, with: ["bass", "drums", "percussion"]}, {role: "chorus", name: "Call and answer", bars: 16, with: ["bass", "lead", "drums", "percussion", "voice", "counter"], tempo: [110, 118]}, {role: "chorus", name: "Faster", bars: 16, with: ["bass", "lead", "drums", "percussion", "voice", "counter"], tempo: [122, 138]}, {role: "bridge", name: "Trance", bars: 8, with: ["bass", "drums", "percussion"], tempo: [140, 146]}, {role: "tag", name: "Down", bars: 2, with: ["bass", "percussion"], tempo: [100, 80]}],
+    sections: [{role: "verse", name: "Guembri alone", bars: 8, with: ["bass"], tempo: 92}, {role: "verse", name: "The maalem calls", bars: 8, with: ["bass", "lead", "percussion"]}, {role: "verse", name: "Iron comes in", bars: 16, with: ["bass", "lead", "drums", "percussion", "voice"]}, {role: "bridge", name: "Guembri speaks", bars: 8, with: ["bass", "drums", "percussion"]}, {role: "chorus", name: "Call and answer", bars: 16, with: ["bass", "lead", "drums", "percussion", "voice", "counter"], tempo: [110, 118]}, {role: "chorus", name: "Faster", bars: 16, with: ["bass", "lead", "drums", "percussion", "voice", "counter"], tempo: [122, 138]}, {role: "bridge", name: "Trance", bars: 8, with: ["bass", "drums", "percussion"], tempo: [140, 146]}, {role: "tag", name: "Down", into: "leads in", bars: 2, with: ["bass", "percussion"], tempo: [100, 80]}],
   },
   turns: [2, 2],
   dials: {

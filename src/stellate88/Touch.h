@@ -33,32 +33,61 @@ struct Stroke {
     float force = 0, hard = 0, place = 0;
     bool weak = false;          // the up stroke, the finger after the thumb, the left hand
     float wet = 0;              // how much the same key was still sounding from its last stroke, 0..1
-    float late = 0;             // in a chord: how long after the first finger this one lands, 0..1
     float length = 0;           // seconds the note is written to last (0: not known, a live one)
     uint32_t dice = 1;          // this note's own
     float carry = 0;            // a slurred note: the push the last one ended on, in dB
+    float deep = 0, peak = .5f, kept = 0; // (held(): how far it swells, where, and how long a live one is taken to be)
+    // the note's own dice, and what is thrown for the whole of it
+    void own(uint32_t seed) {
+        dice = seed;
+        Dice d(dice ^ 0x9E3779B9u);
+        deep = 1.8f + 2.2f * d.uni();
+        const float which = d.uni(), at = d.uni();
+        // most notes swell and settle; some are leaned on at once and let go; some grow all the way
+        peak = which < .55f ? .25f + .3f * at : which < .8f ? .06f + .1f * at : .7f + .22f * at;
+        kept = d.uni();
+    }
 };
 
-struct Stroke;
+// A place in the song as a whole number, ninety-sixths of a sixteenth. (The odd bit over a half: no place that is written lies on the
+// edge between two of them, so a place come to by adding, round a loop, is the same one)
+inline uint32_t tick(double at) { return uint32_t(int64_t(std::floor(std::clamp(at, -1e9, 1e9) * 96 + .5013))); }
+
 inline float pushAt(const Stroke& s, float t);
 
 // The arm. How it drifts and what each stroke is are read off the note's place in the song, so nothing here is counted: playing
-// from bar nine, or round a loop, gives the strokes that playing from the top does. It keeps only what a hand feels: the last
-// stroke, and which strings still move. A new take, or a jump, starts it afresh.
+// from bar nine gives the strokes that playing from the top does. It keeps only what a hand feels: when the last stroke was, and
+// which strings still move, by their written places if they have them. A new take starts it afresh; a jump does not, for a host's
+// loop is a jump and ours is none, and the two are one thing to a player (Engine::relocate counts on).
 struct Arm {
+    struct Mark { double at = -1; uint64_t when = 0; bool on = false; }; // (at: sixteenths, under 0 a live note)
     Stroke last, sounding;      // the stroke under way, and the note a slur would leave
     uint64_t since = 0;         // when that one began
     uint32_t live = 0;          // (notes with no place in a song, played by hand: how many)
-    uint64_t struck[128] = {};  // when each key was last struck (sample + 1)
+    int sound = -1;
+    Mark before, struck[128];   // the last stroke, and each key's
+    // seconds since then; nine if there was none
+    static float ago(const Mark& m, double at, uint64_t now, double sr, float rate) {
+        if (!m.on) return 9;
+        if (m.at >= 0 && at >= 0) return std::clamp(float((at - m.at) / double(rate)), 0.f, 9.f);
+        return now > m.when ? std::min(9.f, float(double(now - m.when) / sr)) : 0.f;
+    }
+    // a chord is what is written at one place, whatever sample its notes fall on; by hand, what is struck within 30 ms
+    static constexpr double TOGETHER = .2;
+    bool with(double at, uint64_t now, double sr) const {
+        if (!before.on) return false;
+        if (before.at >= 0 && at >= 0) return std::fabs(at - before.at) < TOGETHER;
+        return now >= before.when && double(now - before.when) < .03 * sr;
+    }
 
     static constexpr float QUICK = .34f; // strokes nearer than this are one going and coming
-    // gap: seconds since the last stroke began; chord: another note of the same stroke; rate: sixteenths a second
-    Stroke stroke(uint32_t seed, double at, int key, uint64_t now, double sr, float gap, bool chord, float length, float rate) {
+    // chord: another note of the same stroke; length: seconds; rate: sixteenths a second
+    Stroke stroke(uint32_t seed, double at, int key, uint64_t now, double sr, bool chord, float length, float rate) {
         using bow::restless;
         const bool written = at >= 0;
         if (!chord) ++live;
         const double x = written ? at : double(live);
-        const uint32_t here = seed ^ (uint32_t(std::llround(x * 96)) + (written ? 1u : 0x40000001u)) * 0x9E3779B9u;
+        const uint32_t here = seed ^ (tick(x) + (written ? 1u : 0x40000001u)) * 0x9E3779B9u;
         Dice d(here ^ (uint32_t(key) + 1) * 0x85EBCA6Bu);
         if (!chord) {
             Dice all(here);
@@ -67,20 +96,23 @@ struct Arm {
             last.hard = .45f * last.force + .9f * (.9f * restless(seed ^ 0x22u, .13 * x) + .6f * b);
             last.place = .9f * restless(seed ^ 0x33u, .11 * x) + .6f * c;
             // going on the beat, coming back off it, whatever the pace of the run
-            const float step = gap * rate, pace = step < .8f ? .5f : step < 1.6f ? 1.f : step < 2.6f ? 2.f : 3.f;
+            const float gap = ago(before, at, now, sr, rate), step = written && before.at >= 0 ? float(std::clamp(at - before.at, 0., 99.)) : gap * rate;
+            const float pace = step < .8f ? .5f : step < 1.6f ? 1.f : step < 2.6f ? 2.f : 3.f;
             last.weak = gap < QUICK && (written ? (std::llround(std::fmod(x, 48.) / double(pace)) & 1) != 0 : !last.weak);
         }
         Stroke s = last; // (each finger is a little its own)
         s.force += .45f * d.throw_(); s.hard += .4f * d.throw_(); s.place += .4f * d.throw_();
-        const float after = .15f + .85f * d.uni();
-        s.late = chord ? after : 0.f;
-        s.on = true; s.dice = d.s; s.length = length; s.wet = 0; s.carry = 0;
-        uint64_t& was = struck[size_t(key & 127)];
-        if (was && now + 1 > was) { const float ago = float(double(now + 1 - was) / sr); s.wet = 1 / (1 + 9 * ago * ago); }
-        was = now + 1;
+        s.on = true; s.own(d.s); s.length = length; s.wet = 0; s.carry = 0;
+        Mark& key_ = struck[size_t(key & 127)];
+        if (key_.on) { const float t = ago(key_, at, now, sr, rate); s.wet = 1 / (1 + 9 * t * t); }
+        key_ = { at, now, true };
+        if (!chord) before = key_;
         return s;
     }
 };
+
+// A chord's fingers do not land as one: how late this one is, 0..1 of its family's spread (Ways::fingers). The lowest leads.
+inline float lags(uint32_t seed, double at, int key) { Dice d(seed ^ tick(at) * 0x9E3779B9u ^ (uint32_t(key) + 1) * 0x27D4EB2Fu); return .15f + .85f * d.uni(); }
 
 // How one family's strokes differ, at PLAYER 50. The first three are in units of the model's own knobs (0..1), a spread each.
 struct Ways {
@@ -95,11 +127,8 @@ struct Ways {
 struct Held { float push = 0, cents = 0; }; // push in dB of loudness
 inline Held held(const Stroke& s, float t) {
     using bow::restless;
-    Dice d(s.dice ^ 0x9E3779B9u);
-    const float deep = 1.8f + 2.2f * d.uni(), which = d.uni(), at = d.uni(), kept = d.uni();
-    // most notes swell and settle; some are leaned on at once and let go; some grow all the way
-    const float peak = which < .55f ? .25f + .3f * at : which < .8f ? .06f + .1f * at : .7f + .22f * at;
-    const float whole = s.length > 0 ? s.length : 2.6f + 1.6f * kept;
+    const float deep = s.deep, peak = s.peak;
+    const float whole = s.length > 0 ? s.length : 2.6f + 1.6f * s.kept;
     const float x = std::clamp(t / std::max(.05f, whole), 0.f, s.length > 0 ? 1.f : .85f);
     const float away = x < peak ? (peak - x) / peak : (x - peak) / (1 - peak);
     const float arch = .45f - away * away * (x < peak ? .75f : 1.f);
@@ -129,7 +158,7 @@ inline float shake(const Stroke& s, float t, float cents, float rate) {
 struct Bellows { float push = 0; bool in = false; };
 inline double turning(long k, uint32_t seed) { return double(k) + .11 * bow::restless(seed, double(k)); }
 inline Bellows bellows(uint32_t seed, double at, float length) {
-    const double x = std::max(0., at) + 1;
+    const double x = std::clamp(at, 0., 1e6) + 1; // (whatever it is told, a place that fits a number)
     long k = std::max(1l, long(x) - 1); // (it stands ready at the song's start: the first way goes on from there)
     while (turning(k + 1, seed) <= x) ++k;
     const double a = k == 1 ? .9 : turning(k, seed), b = turning(k + 1, seed);

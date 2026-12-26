@@ -10,7 +10,7 @@ let genre = {
     chorus: [1, "b5", 4, "b5"], bridge: [1, 1, 2, 2],
   },
   form: {
-    energy: "flat",
+    into: "steps", energy: "flat",
     sections: [{role: "intro", name: "Bass alone", bars: 2, with: ["bass"]}, {role: "verse", name: "Blast", bars: 4, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Both voices", bars: 4}, {role: "verse", name: "Blast", bars: 4, with: ["drums", "bass", "chords", "lead"]}, {role: "break", name: "Grind", bars: 4, with: ["drums", "bass", "chords", "voice"], tempo: 46, groove: {kick: [0, 6, 8], snare: [4, 12], hat: [0, 4, 8, 12]}}, {role: "chorus", name: "Both voices", bars: 4, tempo: 104}, {role: "tag", name: "Stop", bars: 1}],
   },
   dials: {tremolo: 40, stops: 10, fills: 25, contrast: 30, dirt: 60},

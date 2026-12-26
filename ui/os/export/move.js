@@ -382,7 +382,7 @@ function fromS88Song(song, donor, opts = {}) {
             for (let q = 0; q < reps; q++) {
               const st = (b + x.s + (x.o || 0) / 100 + q / reps) * D;
               if (st < secOffSteps - 1e-6 || st >= secOffSteps + spanSteps - 1e-6) continue;
-              const lSteps = (reps > 1 && q + 1 < reps ? 0.9 / reps : (x.l || 1) - q / reps) * D;
+              const lSteps = (reps > 1 ? Math.max(0.9 / reps, q + 1 < reps ? 0 : (x.l || 1) - q / reps) : x.l || 1) * D;
               const pitch = dmap ? dmap[((Math.round(x.n) % dmap.length) + dmap.length) % dmap.length] : clamp(Math.round(x.n), 0, 127);
               lanes[bucket].push({
                 n: pitch,

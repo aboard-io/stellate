@@ -13,7 +13,7 @@ let genre = {
     lean: false,
   },
   form: {
-    sections: [{role: "chorus", name: "Behind scenes", bars: 4, with: ["texture", "percussion"]}, {role: "verse", name: "The crowd", bars: 8, with: ["bass", "chords", "drone", "percussion", "texture"]}, {role: "verse", name: "The lovers", bars: 16, tempo: 66, with: ["lead", "bass", "rhythm", "voice"]}, {role: "bridge", name: "Ballet", bars: 16, tempo: 126, with: ["bass", "rhythm", "counter"]}, {role: "chorus", name: "The oath", bars: 8, tempo: 84, with: ["bass", "chords", "lead", "voice", "drone", "texture", "percussion"]}, {role: "chorus", name: "Catastrophe", bars: 8, tempo: [112, 134]}],
+    into: "steps", sections: [{role: "chorus", name: "Behind scenes", bars: 4, with: ["texture", "percussion"]}, {role: "verse", name: "The crowd", bars: 8, with: ["bass", "chords", "drone", "percussion", "texture"]}, {role: "verse", name: "The lovers", bars: 16, tempo: 66, with: ["lead", "bass", "rhythm", "voice"]}, {role: "bridge", name: "Ballet", bars: 16, tempo: 126, with: ["bass", "rhythm", "counter"]}, {role: "chorus", name: "The oath", bars: 8, tempo: 84, with: ["bass", "chords", "lead", "voice", "drone", "texture", "percussion"]}, {role: "chorus", name: "Catastrophe", bars: 8, tempo: [112, 134]}],
   },
   dials: {
     trills: 8, graces: 8, turns: none, melisma: none, slides: none, tremolo: 20, rubato: 15,

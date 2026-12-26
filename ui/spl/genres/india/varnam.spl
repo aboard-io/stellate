@@ -8,7 +8,7 @@ let genre = {
   key: ["G", "F#", "A"], scale: "penta major", tune_scale: "penta major",
   form: {
     energy: "rise",
-    sections: [{role: "verse", name: "Pallavi", bars: 4}, {role: "bridge", name: "Anupallavi", bars: 4}, {role: "chorus", name: "Muktayi swaram", bars: 4}, {role: "verse", name: "Pallavi, double", bars: 4, tempo: 200}, {role: "bridge", name: "Anupall., double", bars: 4, tempo: 200}, {role: "chorus", name: "Muktayi, double", bars: 4, tempo: 200}, {role: "verse", name: "Charanam", bars: 8, tempo: 150}, {role: "chorus", name: "Chitta swaram", bars: 8, tempo: 150}, {role: "verse", name: "Charanam", bars: 8, tempo: [156, 160]}, {role: "outro", name: "Last line", bars: 2, tempo: [140, 90]}],
+    sections: [{role: "verse", name: "Pallavi", bars: 4}, {role: "bridge", name: "Anupallavi", bars: 4}, {role: "chorus", name: "Muktayi swaram", bars: 4}, {role: "verse", name: "Pallavi, double", bars: 4, tempo: 200}, {role: "bridge", name: "Anupall., double", bars: 4, tempo: 200}, {role: "chorus", name: "Muktayi, double", bars: 4, tempo: 200}, {role: "verse", name: "Charanam", into: "steps", bars: 8, tempo: 150}, {role: "chorus", name: "Chitta swaram", bars: 8, tempo: 150}, {role: "verse", name: "Charanam", into: "steps", bars: 8, tempo: [156, 160]}, {role: "outro", name: "Last line", bars: 2, tempo: [140, 90]}],
   },
   dials: {
     graces: 14, turns: none, melisma: none, runs: 0, slides: 30, varies: 8, touch: 62,
