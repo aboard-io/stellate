@@ -209,6 +209,8 @@ interface BandNote {
   tok?: string;
   /** a stroke the hand damps as it is struck (ensemble.js, strummed): taken off again when the pattern is whole */
   hush?: number;
+  /** the tune, given to a player who is not the lead (ensemble.js, handed): it is held as written, and does not ring on */
+  tune?: number;
 }
 /** a member's bar: its notes and its word (THEME AGAIN GROWS ...) */
 interface BandPart { notes: BandNote[]; w: string }

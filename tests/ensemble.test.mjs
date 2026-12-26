@@ -21,6 +21,10 @@ const ok = s => console.log('ok   ' + s), C = [0, 4, 7], F = [0, 5, 9];
   assert.deepEqual(play([[[0, 40], [4, 41]], []])[0], [3, 12], 'for another key the finger is on the string a sixteenth before: a note still held would make it a slur');
   assert.deepEqual(play([[[8, 64]], [[4, 53]], []])[0], [8], 'an open E is not in F: it stops there');
   assert.deepEqual(play([[[8, 60]], [[4, 53]]], 'Harp, model')[0], [24], 'a harp\'s C is, and rings over the bar line');
+  // a run handed to the harp is a tune: it is held as written, where the same notes in a broken chord ring
+  const run = [row([[0, 60, 2], [2, 64, 2], [4, 67, 2]]), []], secs = [{ start: 0, bars: 2, own: { lead: ['rhythm'] } }], tune = E.handed(run, secs, 'rhythm', [48, 84]);
+  E.ringing({ hands: [tune], sound: 'Harp, model', N: 16, chord: () => C }); assert.deepEqual(tune[0].map(x => x.l), [2, 2, 2]);
+  E.ringing({ hands: [run], sound: 'Harp, model', N: 16, chord: () => C }); assert.ok(run[0].every(x => x.l > 8), 'a chord rings');
   ok('strings ring until they are played again, or the hand moves');
 }
 { // however long a string was written, the hand that leaves it stops it; and a caller plays his bar and no other

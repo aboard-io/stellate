@@ -147,7 +147,8 @@ function fingered(neck, notes, hand = 0) {
 /** notes held for as long as the string would sound: until it is played again, or the fingers leave it for another chord. An
  * open string has no finger on it, and rings on into a chord that has its note. The same key again is let go as it is struck. For
  * another key the finger lands on the string a sixteenth before: two notes that met exactly would cross as soon as a player is a
- * hair late, and the second be a slur and not a pluck. No note is made shorter but for that, and where the hand leaves it.
+ * hair late, and the second be a slur and not a pluck. No note is made shorter but for that,
+ * and where the hand leaves it. A tune the player has been given (tune) is held as it is written.
  * c: {hands: the bars of each hand on the one instrument, sound, N, chord(bar, step): the notes of the chord there, 0..11}
  * strums: the fingers cross all the strings, so a chord has a string for each note, and is let go when the next one is struck.
  * The last hand is the fingers'. It sits at the fret, up to the seventh, where the fewest of its notes in a row share a string
@@ -158,6 +159,7 @@ function ringing(c) {
   for (const bars of c.hands) bars.forEach((l, b) => (l || []).forEach(x => { const at = chords.get(x) || stopped(strings, x.n, bars === fingers ? hand : 0), e = { x, t: b * c.N + x.s, ...at }; all.push(e); if (!on.has(at.string)) on.set(at.string, []); on.get(at.string).push(e); }));
   const plays = Array.from({ length: total }, (_, b) => c.hands.some(h => h[b]?.length)), half = c.N / 2;
   for (const { x, t, string, fret, whole } of all) {
+    if (x.tune) continue;                                               // (a run left to ring is a blur: each note ends as the next speaks)
     let end = Math.min(total * c.N, t + 2 * c.N);                       // (by two bars there is little left of it)
     const next = on.get(string).filter(e => e.t > t).sort((a, b) => a.t - b.t || (a.x.n === x.n ? 1 : -1))[0];   // (of two at once, another key)
     const off = next ? Math.max(t + 1, next.t - (next.x.n === x.n || whole && next.whole ? 0 : 1)) : Infinity;
@@ -221,13 +223,13 @@ function moved(bars, s, by, range) {
 }
 /** who has the tune in bar b, where its section says: a player's name, or '' */
 const leading = (secs, b) => { const s = secAt(secs, b), l = s.own?.lead; if (!l) return ''; const each = s.bars >= 8 ? 4 : s.bars >= 4 ? 2 : 1; return l[Math.floor((b - s.start) / each) % l.length]; };
-/** the tune's bars that a player has, in his own range; null in the others */
+/** the tune's bars that a player has, in his own range, each note marked as the tune's; null in the others */
 function handed(tune, secs, name, range) {
   if (!secs.some(s => s.own?.lead?.includes(name))) return null;
   const mine = tune.map((_, b) => leading(secs, b) === name), out = tune.map(() => null);
   for (const s of secs) {
     const own = Array.from({ length: s.bars }, (_, k) => s.start + k).filter(b => mine[b]), to = reach(own.flatMap(b => tune[b] || []), range);
-    for (const b of own) out[b] = (tune[b] || []).map(x => { let n = x.n + to; while (n > range[1]) n -= 12; while (n < range[0]) n += 12; return { ...x, n }; });
+    for (const b of own) out[b] = (tune[b] || []).map(x => { let n = x.n + to; while (n > range[1]) n -= 12; while (n < range[0]) n += 12; return { ...x, n, tune: 1 }; });
   }
   return out;
 }
