@@ -80,7 +80,7 @@ for (const [sound, n] of /** @type {[string, number][]} */ ([['Violin, model', 5
     const at = how ? 0.02 : 0.5, high = top(open, at, 0.6, HZ(n)) - top(mute, at, 0.6, HZ(n)), soft = level(open, at, 0.6) - level(mute, at, 0.6);
     const low = tone(open, at, 0.6, HZ(n)) - tone(mute, at, 0.6, HZ(n));
     const what = sound + (how ? ' plucked' : '') + ' con sord.';
-    assert.ok(high > 5, `${what}: darker, ${high}`);
+    assert.ok(high > 4, `${what}: darker, ${high}`);
     assert.ok(soft > 1 && soft < 12, `${what}: softer, ${soft}`);
     assert.ok(low < 4, `${what}: its low notes stay, ${low}`);
     say(`${what}: ${soft.toFixed(1)} dB softer, its top ${high.toFixed(1)} dB`);

@@ -218,6 +218,12 @@ static void bowedBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     const float k = c.touch;
     touch::Held h = touch::held(s, time);
     h.push += between(c) + c.lean;
+    // In a score a long note gives way by a couple of decibels once it is there, and the parts that move under it are heard; not where
+    // the note is to grow by more than that.
+    if (s.length > 1.2f && c.scored > 0) {
+        const float x = std::clamp((time - .5f) / 1.1f, 0.f, 1.f), free = std::clamp(2 - .5f * c.lean, 0.f, 1.f);
+        h.push -= 2.5f * std::min(1.f, c.scored) * free * x * x * (3 - 2 * x);
+    }
     c.vel = strike(o, s, c.vel, k);
     c.posY = kind::clip(c.posY + k * (.05f * s.place - .012f * h.push), 0, 1);
     if (!kind::sectionOf(o.wave)) c.bowMotion *= dB(k * .35f * h.push);
@@ -266,7 +272,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
     } else if (const int bowed=o.type==OP_PHYS ? kind::bowedOf(o.wave) : -1; bowed>=0) {
         c.posY=kind::clip(c.posY+.026f*touch,0,1);
         c.pos=kind::clip(c.pos*(1+.21f*fittedOnset(kind::bowedLike(bowed))+.035f*touch-.075f*c.shift),0,1);
-        const auto h=bow::hold(kind::bowedLike(bowed),c.note,c.vel,c.seed,c.clock,time,amount,c.sings);
+        const auto h=bow::hold(bowed,kind::bowedLike(bowed),c.note,c.vel,c.seed,c.clock,time,amount,c.sings,g.connection);
         c.bowMotion=h.speed;
         c.hz*=h.pitch;
     }

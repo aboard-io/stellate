@@ -45,7 +45,8 @@ A song's `play` holds `amount`, `phrases`, `tune` and `loud`. The place in every
 - **Phrases.** Each rises to its highest place and falls. The answer is a little louder than the question.
 - **Time.** All the players wait together at a phrase's end, a third to a half of a sixteenth, and longer at the last one. Phrases less than half a bar apart wait less.
 - **Long notes.** They follow the phrase while they are held. On the tune the hand rocks wider and sooner, and the bow is nearer the bridge.
-- **An even hand.** The violin's wood makes some notes jump out by up to 11 dB. The player leans less on those.
+- **An even hand.** The wood makes some notes jump out by up to 11 dB. The player leans less on those and more on the dull ones, on the violin, viola and cello. From one key to the next the violin now moves by half a decibel, where it moved by two.
+- **Room for the others.** The viola and cello lean in by 2 to 3 dB, the parts under a tune go back half as far as they did, and a long note gives way by up to 2.5 dB once it is there, unless it is to grow.
 - **Printed hairpins** on a held note are in `loud`. They are the print's, so they sound at any amount.
 
 - **The end of a note.** The bow is lifted while it moves, so the string rings on and dies away.

@@ -89,7 +89,7 @@ const mean = x => tune.slice(1).reduce((a, _, i) => a + dip(x, i + 1), 0) / 5;
   const at = (amount, track) => scored(amount, { phrases: [0, 20, 40, 40], tune: [[0, track]] }), two = more => song([part(held), part(low)], more);
   assert.equal(apart(await play(two({}), 40), await play(two(at(0, 0)), 40)), 0, 'at 0 it is what is written');
   const solo = (track, amount) => play(song([part(held), part(low, { level: 0 })], at(amount, track)), 44);
-  const mine = await solo(0, 50), under = await solo(1, 50), flat = await solo(0, 0), up = x => level(x, 4.4, 1.2) - level(x, 0.4, 1.2);
+  const mine = await solo(0, 50), under = await solo(1, 50), flat = await play(song([part(held), part(low, { level: 0 })], scored(50, { tune: [[0, 0]] })), 44), up = x => level(x, 4.4, 1.2) - level(x, 0.4, 1.2);
   const by = level(mine, 0.5, 9) - level(under, 0.5, 9), rise = up(mine) - up(flat);
   assert.ok(by > 2, 'the tune is in front: ' + by);
   assert.ok(rise > 1, 'a phrase rises: ' + rise);
@@ -110,10 +110,10 @@ const mean = x => tune.slice(1).reduce((a, _, i) => a + dip(x, i + 1), 0) / 5;
   assert.ok(Math.abs(edited - read) < 0.5, 'edited or read again, the same: ' + edited + ' and ' + read);
   say(`a sound changed by an edit rises ${edited.toFixed(1)} dB, as one read again does (${read.toFixed(1)})`);
 }
-{ // an even hand: A4, which the wood lifts, is leaned on less for as long as it is held; and on the tune the hand rocks wider
+{ // an even hand: Bb4, which the wood lifts, is leaned on less than A4 for as long as it is held; and on the tune the hand rocks wider
   const run = (n, amount, sung) => play(song([part([[0, n, 12]])], scored(amount, { phrases: [0, 6, 12, 12], tune: sung ? [[0, 0]] : [] })), 14);
-  const by = async n => level(await run(n, 0), 1.2, 1.4) - level(await run(n, 50), 1.2, 1.4), less = await by(69) - await by(74);
-  assert.ok(less > 2, 'A4 less by more than D5 is: ' + less);
+  const by = async n => level(await run(n, 0), 1.2, 1.4) - level(await run(n, 50), 1.2, 1.4), less = await by(70) - await by(69);
+  assert.ok(less > 4, 'Bb4 less by more than A4 is: ' + less);
   // (how far the pitch swings: the least and most frequency of 25 ms pieces, from where the wave crosses nought)
   const swing = x => {
     const low = new Float32Array(x.length), f = []; let a = 0, b = 0;
@@ -129,7 +129,22 @@ const mean = x => tune.slice(1).reduce((a, _, i) => a + dip(x, i + 1), 0) / 5;
   };
   const plain = swing(await run(76, 0, true)), sung = swing(await run(76, 50, true));
   assert.ok(sung > plain * 1.2, 'the tune is rocked wider: ' + plain + ' then ' + sung);
-  say(`A4 comes ${less.toFixed(1)} dB nearer its neighbours; the tune's vibrato goes from ${plain.toFixed(0)} to ${sung.toFixed(0)} cents`);
+  say(`Bb4 comes ${less.toFixed(1)} dB nearer to A4; the tune's vibrato goes from ${plain.toFixed(0)} to ${sung.toFixed(0)} cents`);
+}
+{ // from A4 to A5 no key jumps out of the line, the hand rocks one note as no other, and no stroke has a pip in front of it
+  const keys = [69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81], got = [];
+  for (const n of keys) got.push(await play(song([part([[2, n, 8]])], scored(50)), 11));
+  const of = got.map(x => level(x, 1.1, 1.2)), steps = of.slice(1).map((v, i) => Math.abs(v - of[i])), step = steps.reduce((a, v) => a + v, 0) / steps.length;
+  assert.ok(step < 2.5, 'from key to key, dB: ' + step);
+  // (the sound over 4 kHz or so, against all of it: in the first 50 ms of the note, and once it has settled)
+  const top = x => { const y = new Float32Array(x.length); let a = 0, b = 0; for (let i = 0; i < x.length; ++i) { a += 0.41 * (x[i] - a); const h = x[i] - a; b += 0.41 * (h - b); y[i] = h - b; } return y; };
+  const over = got.map(x => {
+    const y = top(x), share = (t, secs) => level(y, t, secs) - level(x, t, secs), body = level(x, 1.1, 1.2);
+    let on = 0.4; while (level(x, on, 0.01) < body - 20) on += 0.005;
+    return Math.max(...[0, 0.01, 0.02, 0.03, 0.04].map(t => share(on + t, 0.01))) - share(1.1, 1.2);
+  }).sort((p, q) => p - q)[6];
+  say(`from key to key ${step.toFixed(1)} dB; a stroke begins with ${over.toFixed(1)} dB more top than it settles to`);
+  assert.ok(over < 6, 'a pip in front of the note, dB: ' + over);
 }
 { // held over the join of two sections, where the part's next pattern begins with a rest: neither cut nor struck again
   const pattern = (name, notes) => ({ name, len: 16, notes }), patterns = [pattern('A', [{ s: 8, n: 62, l: 16, v: 70 }]), pattern('B', [{ s: 12, n: 64, l: 2, v: 70 }])];
