@@ -4,7 +4,7 @@
   {"id": "intro", "title": "Introduction", "about": "What each of the seven products is for, and how to begin.", "chapters": ["products", "setting-up", "first-song", "grand-tour"]},
   {"id": "composer", "title": "Composer", "about": "Pick a genre, turn its dials, and get a song.", "chapters": ["genres", "chords", "counterpoint", "generative"]},
   {"id": "studio", "title": "Studio", "about": "Arrange, edit notes, record, mix, add pictures and export.", "groups": [
-   {"title": "The Window", "chapters": ["studio-window", "making-changes", "timeline", "tracks"]},
+   {"title": "The Window", "chapters": ["studio-window", "making-changes", "timeline", "tracks", "feedback"]},
    {"title": "Notes", "chapters": ["notes", "rhythm", "score", "scores", "mangles", "tunings", "theory"]},
    {"title": "Recording and Playing", "chapters": ["recording", "sung-notes", "midi", "live"]},
    {"title": "Mixing", "chapters": ["automation", "mixing", "effects-rack", "pump", "drive", "pitch-fix", "aging"]},
