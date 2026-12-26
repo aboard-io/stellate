@@ -120,7 +120,9 @@ body.pl { background: var(--pl-ground) }
 .move small { font-weight: 500; font-size: 13px; color: var(--pl-soft) } .pl .move.on { background: var(--pl-hot); color: #fff; box-shadow: var(--pl-sunk) } .move.on small { color: #fff }
 .none { margin: auto; text-align: center; color: var(--pl-soft); font-size: 15px; max-width: 420px } .none .pl-b { margin-top: 12px; color: var(--pl-ink) }
 
-.say { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--pl-ink); color: #fff; padding: 10px 18px; border-radius: 12px; font-weight: 600; box-shadow: 0 8px 28px rgba(0,0,0,.35); max-width: 90vw; pointer-events: none }
+.say { position: fixed; z-index: 60; display: grid; place-items: center start; box-sizing: border-box; padding: 2px 14px; overflow: hidden; background: #24292e; color: #fff; border-radius: 12px; font-size: 15px; font-weight: 600; line-height: 1.2; cursor: pointer }
+/* (a page with no bar has it over the rest) */
+.say.alone { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; padding: 10px 18px; box-shadow: 0 8px 28px rgba(0,0,0,.35) }
 
 .rh { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-block: 0; padding-inline: 9px 4px; font-size: 13px } .rh b { font-weight: 600; color: var(--pl-soft) } .rh.sub { padding-inline-start: 42px } .rh.off b { opacity: .5 }
 .pl .rh .pl-b { min-height: 30px; min-width: 30px; padding: 0 7px !important; font-size: 13px } .pl .rh .pickq { margin-inline-start: -7px }

@@ -24,7 +24,22 @@ const PAL = ['#b8740a', '#cf5522', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '
 const roleOf = tr => { const s = (tr.name + ' ' + (tr.patch && tr.patch.name)).toUpperCase(); return tr.mode === 3 ? 'drum' : tr.mode === 4 ? 'audio' : /BASS|SUB|ACID|CELLO/.test(s) ? 'bass' : /FLUTE|VIOLIN|SAX/.test(s) ? 'lead' : /SING|VOICE|VOCAL|CHOIR|SOPRANO|ALTO|TENOR/.test(s) ? 'voice' : /PAD|STRING|ORGAN|SWARM/.test(s) ? 'pad' : /LEAD|FLUTE|VIOLIN|SYNTH/.test(s) ? 'lead' : 'keys'; };
 const deep = (o, path) => path.reduce((x, k) => x == null ? x : x[k], o);
 let sayTimer = 0;
-const say = s => { const old = $('.say'); if (old) old.remove(); const e = h('div', { class: 'say', role: 'status' }, s); document.body.append(e); clearTimeout(sayTimer); sayTimer = setTimeout(() => e.remove(), 2600); };
+/** a message, for as long as it takes to read. It is on the display in the bar, which has nothing under it that is wanted
+ * at that moment: anywhere else it would lie over the controls of some room. A press puts it away */
+const say = s => {
+  $('.say')?.remove();
+  const e = h('div', { class: 'say', role: 'status', onclick: () => e.remove() }, h('span', null, s)), at = [...document.querySelectorAll('.lcd, .bar .hearing')].map(x => x.getBoundingClientRect()).find(r => r.width);
+  const base = 15 * Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
+  if (at) Object.assign(e.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px', height: at.height + 'px' });
+  else e.classList.add('alone');
+  document.body.append(e);
+  // (more words are smaller, as far as they can be read; then the display is taller)
+  const over = () => e.scrollHeight > e.clientHeight + 1;
+  for (let size = base; size >= base * 0.8; --size) { e.style.fontSize = size + 'px'; if (!over()) break; }
+  if (at && over()) Object.assign(e.style, { height: 'auto', minHeight: at.height + 'px' });
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => e.remove(), Math.max(2600, String(s).length * 55));
+};
 /** a change to the song: by the command that makes it (A.editBy, ui/os/app/shell.js) */
 const edit = (ops, label, merge) => { const n = Doc.errors.length, ok = A.editBy(ops, label, merge); if (!ok && Doc.errors.length > n) say(msg('daw-that-can-t-be-done-here')); return ok; };
 /** a command, by its name. True when it changed the song */

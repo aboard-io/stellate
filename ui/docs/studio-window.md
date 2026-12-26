@@ -31,6 +31,8 @@ Table: The bar, from left to right
 
 Hold the pointer over a button that has only a picture to read its name.
 
+The dark display in the bar also has the messages of the program, such as **Nothing was recorded**. A message goes away by itself. A click puts it away sooner.
+
 ## The list of places
 
 The list at the left holds every place where you can work. The place that you are in is marked.
