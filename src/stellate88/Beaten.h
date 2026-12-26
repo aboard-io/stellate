@@ -26,6 +26,7 @@ struct Object {
     float alsoGain = 0, alsoSemis = 0;
     float loose = 0.2f;  // how much its dense part differs from blow to blow: wires lie on a snare as they please
     float back = 0;      // with how much of its speed the hammer comes up again
+    float lips = 0;      // sawn down its middle it has two lips, and this one is so many semitones from the other (0: it is whole)
 };
 inline const Object& objectOf(int k) {
     static const Object LIST[WHATS] = {
@@ -35,7 +36,7 @@ inline const Object& objectOf(int k) {
         { 16, 1.9f, 0, 0.42f, 0, 0.55f, 0.42f, 42, 0, false },
         { 17, 0.78f, -1, 0.40f, 0, 0.47f, 0.3f, 46, 0, false, 15, 0.05f, -3, 0.35f },
         { 29, 0.72f, 0, 0.5f, 0, 0.58f, 0.42f, 45, 0.02f, true, 15, 0.07f, -7, 0.2f, 0.24f },
-        { 24, 0.8f, -5, 0.45f, 0, 0.5f, 0.35f, 76, 0, false, -9, 0, 0, 0.2f, 0.26f },
+        { 24, 0.8f, -5, 0.36f, 0, 0.5f, 0.35f, 76, 0, false, -9, 0, 0, 0.2f, 0.26f, -4 }, // (a thin lip and a thick one: which of them it falls on, or on both, is where it falls)
         { -1, 0.17f, 0, 0.5f, 0, 0.5f, 0.45f, 56, 0, false, 49, 0.5f, -3, 0.2f, 0.24f },
         { 25, 0.9f, -4, 0.45f, 0, 0.42f, 0.4f, 67, 0, false, 15, 0.10f, -5, 0.2f, 0.18f },
         { 50, 1.2f, 0, 0.45f, 0, 0.52f, 0.4f, 12, 0, false, 15, 0.13f, -9, 0.2f, 0.18f },
@@ -117,18 +118,30 @@ struct Body {
         for (int k = 1; k < VOICES; ++k) for (const int was : { (next + VOICES - k) % VOICES, VOICES + (next + VOICES - k) % VOICES }) if (skin[was]) struck::choke(mem[was], k > 1 ? 34 : o.skinned ? 7 : 2.5);
         for (More& m : more) if (m.voice == next) m.after = -1;
         const struck::Skin& s = skinOf(o);
+        const float out = o.lips != 0 ? std::fabs(fall.where) - 0.5f : fall.where; // (how far out it falls: on a lip, how near its edge)
         struck::Play p;
         p.sr = sr;
         p.tune = s88m::pow(2.f, (o.semis + semis + 0.12f * some(1)) / 12);
         p.vel = std::clamp(force * (1 + 0.12f * some(2)), 0.05f, 1.f);
         p.hard = std::clamp(o.hard + (hard - 0.5f) * 0.9f + 0.4f * (force - 0.7f) + 0.13f * some(3) + 0.24f * fall.face, 0.f, 1.f); // (felt pressed hard is hard: a soft blow is a dull one)
-        p.place = std::clamp(o.place + 0.30f + 0.28f * fall.where + 0.10f * some(4), 0.f, 1.f);
-        p.spot = std::clamp(0.24f + 0.22f * fall.where + 0.05f * some(12), 0.f, 0.6f);
-        p.damp = std::clamp(o.damp + (0.5f - ring) * 0.9f + 0.12f * some(9) + 0.10f * fall.where, 0.f, 1.f);
+        p.place = std::clamp(o.place + 0.30f + 0.28f * out + 0.10f * some(4), 0.f, 1.f);
+        p.spot = std::clamp(0.24f + 0.22f * out + 0.05f * some(12), 0.f, 0.6f);
+        p.damp = std::clamp(o.damp + (0.5f - ring) * 0.9f + 0.12f * some(9) + 0.10f * out, 0.f, 1.f);
         p.noise = std::clamp(o.noise * (1 + o.loose * some(10)), 0.f, 1.f);
         p.seed = n * 2u + 1;
         skin[next] = &s; play[next] = p; gain[next] = o.gain;
         struck::start(mem[next], s, p, o.skin == -2 ? 0.62f : 1.f);
+        if (o.lips != 0) { // (the lip it falls on sounds, and the other with it as they are one block)
+            const int k = VOICES + next;
+            const float m = std::clamp(0.5f + 1.6f * fall.where + 0.12f * some(13), 0.f, 1.f), far = m * m * (3 - 2 * m);
+            struck::Play q = p;
+            q.tune = p.tune * s88m::pow(2.f, o.lips / 12);
+            q.damp = std::clamp(p.damp - 0.12f, 0.f, 1.f);
+            q.seed = p.seed + 77777;
+            skin[k] = &s; play[k] = q;
+            gain[next] = o.gain * std::sqrt(1 - 0.97f * far); gain[k] = 1.15f * o.gain * std::sqrt(0.03f + 0.97f * far);
+            struck::start(mem[k], s, q, 1.f);
+        }
         if (o.also >= 0) { // (what strikes sounds too)
             const int k = VOICES + next;
             const struck::Skin& t = struck::skinOf(o.also);

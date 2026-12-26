@@ -54,7 +54,7 @@ S88TableLook('pegwheel', {
       smallShell: drum(5, 2.6, 9.1), smallIron: K.join([iron(5, 2.4, 9.1, 6)], [legs(4.4, 2.8)]), smallSkin: skin(5.05, 9.2),
       palm: hand, stand: post(8.3), rod: post(9.2),
       hat: K.join([cymbal(5.9, 8.85, 1)], [cymbal(5.9, 8.75, -1)]), plates: K.join([cymbal(6.6, 8.9, 1)], [cymbal(6.6, 8.1, -1)]),
-      block: K.join([K.box(8.6, 1.5, 4.8, 0.35), K.at(0, 8.6, 0)], [K.box(8.6, 1.3, 4.8, 0.35), K.at(0, 6.65, 0)], [K.box(2.2, 1, 4.8, 0.1), K.at(-3.1, 7.6, 0)]),
+      block: K.join([K.box(8.6, 1.1, 2.28, 0.3), K.at(0, 8.8, -1.26)], [K.box(8.6, 1.9, 2.28, 0.3), K.at(0, 8.4, 1.26)], [K.box(8.6, 1.3, 4.8, 0.35), K.at(0, 6.65, 0)], [K.box(2.2, 1, 4.8, 0.1), K.at(-3.1, 7.6, 0)]),
       can, bell: K.lathe([[4.5, 4.6], [4.6, 4.75], [4.1, 5.4], [3.7, 6.8], [3.3, 8.2], [2.3, 9.1], [0.9, 9.38], [0.001, 9.4]], 56),
       bar: K.join([K.box(12, 0.75, 3.6, 0.2), K.at(0, 9, 0)], [K.box(11.6, 0.5, 2.6, 0.24), K.at(0, 9.12, 0)]), box: K.join([K.box(12.6, 7, 5, 0.3), K.at(0, 3.7, 0)], [K.box(0.6, 1.3, 4, 0.2), K.at(-3.6, 7.9, 0)], [K.box(0.6, 1.3, 4, 0.2), K.at(3.6, 7.9, 0)]),
       gourd: K.join([K.lathe([[0.001, -4.6], [1.4, -4.4], [2.2, -3.4], [2.35, 0], [2.2, 3.4], [1.4, 4.4], [0.001, 4.6]], 40), K.mul(K.at(0, 7, 0), K.roll(Math.PI / 2))]),
@@ -85,8 +85,12 @@ S88TableLook('pegwheel', {
       P.part('arm', 'wood', 'beech', { x: -long / 2, size: [long + 1.4, 1, 1] });
       P.part('nose', 'metal', 'steel', { x: -long, y: -1.5 });
       const h = (HINGE - OUT), drop = PIVOT - h * (PIVOT - REST) / long - HEAD; // (how far under the arm its face is, so it just lies on what it strikes)
-      if (what === 2) P.part('palm', 'wood', 'beech', { x: -h, y: -drop + 0.4 });
-      else P.part(what < 2 || what === 5 ? 'mallet' : 'head', what < 2 || what === 5 ? 'felt' : 'wood', what < 2 || what === 5 ? [0.36, 0.05, 0.035] : 'walnut', { x: -h, y: -drop });
+      // (its pin is loose: from each peg it leans its own way as it falls, and lies on that edge)
+      const lean = on && !t.still ? -0.2 * t.eased(6) : 0, own = { y: -drop + 0.9 * Math.abs(Math.sin(lean)) };
+      P.in({ x: -h, roll: lean }, () => {
+        if (what === 2) P.part('palm', 'wood', 'beech', { y: own.y + 0.4 });
+        else P.part(what < 2 || what === 5 ? 'mallet' : 'head', what < 2 || what === 5 ? 'felt' : 'wood', what < 2 || what === 5 ? [0.36, 0.05, 0.035] : 'walnut', own);
+      });
     });
     P.in({ x }, () => STRUCK[what](P, t, hit));
     P.light(x, 11, 0, 13, 'sound', t.loud * 0.42);

@@ -27,6 +27,22 @@ int main() {
         for (int i = 0; i < 48000 * 60 && !body->still(); ++i) body->tick();
         check(body->still(), "it comes to rest", what);
     }
+    // the block is sawn in two: a blow to one side is another note than a blow to the other, and both are as loud
+    const auto told = [](float where) {
+        auto body = std::make_unique<beaten::Body>();
+        body->ready(48000);
+        body->strike(beaten::objectOf(beaten::BLOCK), 0.8f, 0, 0.5f, 0.5f, 5, { where, 0, 0 });
+        // (how much there is of the thin lip's own note, 1129 Hz, and of the thick one's, four semitones under it)
+        double sum = 0, part[2][2] = {};
+        for (int i = 0; i < 4800; ++i) {
+            const double v = body->tick(); sum += v * v;
+            for (int k = 0; k < 2; ++k) { const double a = 6.283185307 * (k ? 896 : 1129) * i / 48000; part[k][0] += v * std::cos(a); part[k][1] += v * std::sin(a); }
+        }
+        return std::pair<double, double>(std::sqrt(sum), std::hypot(part[1][0], part[1][1]) / std::hypot(part[0][0], part[0][1]));
+    };
+    const auto thin = told(-1), thick = told(1);
+    check(thin.second < 0.6 && thick.second > 1.6, "each lip has its own note", thin.second / thick.second);
+    check(std::fabs(20 * std::log10(thin.first / thick.first)) < 3, "and is as loud", thin.first / thick.first);
     if (!failed) std::printf("ok: struck again and again, what rang goes on\n");
     return failed ? 1 : 0;
 }

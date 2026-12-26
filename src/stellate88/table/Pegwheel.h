@@ -22,7 +22,7 @@ class Pegwheel : public Thing {
     struct Body {
         double own = 0;              // where its rim is when nothing but a belt turns it
         double at = 0;               // where its rim is now, in steps
-        float belt = 0, rev = 0, pace = 0, hit = 0, wet = 0, shake = 0;
+        float belt = 0, rev = 0, pace = 0, hit = 0, wet = 0, shake = 0, side = 0;
         int blows = 0;
     } b;
     struct Due { int at = -1; float force = 0; uint32_t n = 0; beaten::Fall how; } due[8];
@@ -35,6 +35,7 @@ class Pegwheel : public Thing {
         const beaten::Object& o = beaten::objectOf(int(w.dial(D::STRIKES)));
         b.hit = std::max(b.hit, force);
         ++b.blows;
+        b.side = how.where;
         w.hit(o.note, force, float(at));
         if (o.floor > 0) w.knock(o.floor * force);
         if (w.unheard(at)) return;
@@ -100,10 +101,10 @@ public:
         for (const Due& q : due) if (q.at >= 0) return false;
         return body_.still() && std::fabs(b.rev) < 1e-4f && std::fabs(b.belt) < 1e-6f;
     }
-    // where its rim is, in steps, and how many go by in a second; the last blow, dying; how many there were; water; the shaking
+    // where its rim is, in steps, and how many go by in a second; the last blow, dying; how many there were; water; the shaking; to which side it fell
     int tell(float* to) const override {
-        to[0] = float(std::fmod(b.at, 65536.)); to[1] = b.pace; to[2] = b.hit; to[3] = float(b.blows % 4096); to[4] = b.wet; to[5] = b.shake;
-        return 6;
+        to[0] = float(std::fmod(b.at, 65536.)); to[1] = b.pace; to[2] = b.hit; to[3] = float(b.blows % 4096); to[4] = b.wet; to[5] = b.shake; to[6] = b.side;
+        return 7;
     }
 };
 
