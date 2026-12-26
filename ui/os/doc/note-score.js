@@ -149,6 +149,7 @@ function shortest(/** @type {any[]} */ notes, /** @type {number} */ len, /** @ty
   return { len, notes };
 }
 const LANES = ['LEVEL', 'PAN', 'CUTOFF', 'RESONANCE', 'DECAY', 'SEND A', 'SEND B', 'SEND C'];
+const STRINGS = [40, 41, 42, 43, 44, 45, 48, 49]; // (General MIDI's violin to its string sections)
 const valueAt = (/** @type {number[][]} */ list, /** @type {number} */ t) => { let v = list[0][1]; for (const [a, b] of list) if (a <= t + 1e-6) v = b; else break; return v; };
 
 /** @param {any} score @param {{patches:any[], kits:any[], into?:any}} o */
@@ -165,7 +166,9 @@ X.toSong = (score, o) => {
     const known = p.program >= 0 && p.program < 128 ? p.program : X.guess(p.name), prog = known >= 0 && known < 128 ? known : 0;
     const mean = p.notes.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.n, 0) / p.notes.length, sung = !p.drums && p.notes.some((/** @type {any} */ x) => x.w) && [52, 53, 54, 85, 91].includes(prog);
     const sound = sung ? mean > 68 ? 'Soprano, sung' : mean > 60 ? 'Alto, sung' : mean > 51 ? 'Cantor, sung' : 'Bass choir, sung' : X.soundOf(prog, heavy), rec = Lib(o.patches, sound) || o.patches.find(x => x.patch);
-    p.patch = p.drums ? null : sung || !GMTable ? clone(rec.patch) : GMTable.patch(prog, { patches: o.patches, light: heavy }); p.sound = p.patch && (sung ? rec.name : p.patch.name);
+    // (a string player asked to pluck, or to put the mute on, is one who can: the light sounds are recordings of the bow)
+    const hands = STRINGS.includes(prog) && p.notes.some((/** @type {any} */ x) => x.how);
+    p.patch = p.drums ? null : sung || !GMTable ? clone(rec.patch) : GMTable.patch(prog, { patches: o.patches, light: heavy && !hands }); p.sound = p.patch && (sung ? rec.name : p.patch.name);
     p.joins = Marks ? Marks.asked(p.notes, p.patch) : [];
   }
 

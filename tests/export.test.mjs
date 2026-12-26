@@ -123,6 +123,12 @@ for (const wait of [401, 1024]) {
   check(w.tracks[3].notes.length === 8 && w.tracks[3].notes[0].join() === '480,480,72,100' && w.tracks[1].notes.length === 12, 'as written: the notes of the patterns and no more');
   const p = await run({ musicxml: 'played', midi: 'written', split: true }), n = p.notes.map(f => f.name), page = globalThis.S88MusicXml.read(new TextDecoder().decode(p.notes[p.notes.length - 1].bytes)); check(n.length === 5 && n[1] === 'MIDI/01 BASS.mid' && n[4] === 'Test song.musicxml' && page.parts[0].notes.length === 12 && page.parts[0].notes.every((x, i) => Math.abs(x.t * 4 - (Math.floor(i / 3) * 16 + [0, 4, 10][i % 3])) < 0.01) && page.parts[2].notes.length === lead.notes.length, 'as played on the page, each note on its step, and a MIDI file a track: ' + n.join(', ')); }
 
+// what a score has the hands do is on the page, though the notes come back by MIDI, which has no word for it
+{ const n = (s, key, j, l = 3) => ({ s, n: key, l, v: 90, ...(j ? { j } : {}) }), notes = [n(0, 60, 0), n(4, 64, 4), n(8, 67, 12), n(12, 67, 8)];
+  const s = { ...song, tracks: [{ ...song.tracks[1], out: 0, patterns: [{ name: 'A', len: 16, notes }] }], groups: [], scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 1 }] };
+  const how = async as => { const q = await run({ song: s, times: table(96, 16), to: 16, musicxml: as }); return globalThis.S88MusicXml.read(new TextDecoder().decode(q.notes.at(-1).bytes)).parts[0].notes.map(x => x.how || 0).join(); };
+  const a = await how('written'), b = await how('played'); check(a === '0,4,12,8' && b === a, 'pizz. and con sord. on the page, as written ' + a + ' and as played ' + b); }
+
 // the folder
 { const b = new Uint8Array(await new Blob(X.folder(r, job({ stems: true, midi: 'played' }))).arrayBuffer()), dir = mkdtempSync(join(tmpdir(), 's88zip-')), p = join(dir, 'x.zip'); writeFileSync(p, b);
   const q = spawnSync('python3', ['-I', '-c', 'import zipfile,sys\nz=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None\nprint("\\n".join(z.namelist()))', p], { encoding: 'utf8' });

@@ -147,16 +147,34 @@ test('a new movement begins with the bow and no mute', () => {
     + numbers.map((n, i) => `<measure number="${n}">${bar(i)}</measure>`).join('') + '</part></score-partwise>';
   assert.deepEqual(hows(MX.read(file, 'x.xml').parts[0]), [8, 8, 12, 0, 4]);
 });
-test('a song made of it, and a page made of that, say it too; and an instrument with no bow does not', () => {
+test('a song made of it, and a page made of that, say it too, whatever sound it is on', () => {
   const bars = [attrs() + say('con sord.') + nt('C5', 24) + say('pizz.') + nt('D5', 24), nt('E5', 24) + say('arco') + nt('F5', 12) + say('senza sord.') + nt('G5', 12)];
   const made = S.toSong(MX.read(score(bars, { name: 'Piano', bars }), 'x.xml'), lib).song; assert.deepEqual(Schema.validate(Schema.migrate(JSON.parse(JSON.stringify(made)))), []);
   const j = made.tracks.map(t => t.patterns.flatMap(p => p.notes.map(x => (x.j || 0) & 12)));
-  assert.deepEqual(j, [[8, 12, 12, 8, 0], [0, 0, 0, 0, 0]]);
+  assert.deepEqual(j, [[8, 12, 12, 8, 0], [8, 12, 12, 8, 0]]);
+  assert.ok(made.tracks[1].patterns.every(p => p.notes.every(x => !((x.j || 0) & 3))), 'with no bow there are no strokes to tell');
   const page = MX.write(S.fromSong(made)).text;
   assert.deepEqual(hows(MX.read(page, 'y.xml').parts[0]), [8, 12, 12, 8, 0], page);
 });
 
+test('in a score of many parts those who pluck are players who can, and the marks stay', () => {
+  const pizz = [attrs() + say('pizz.') + nt('C5', 24) + say('arco') + nt('D5', 24)], plain = [attrs() + nt('C4', 48)];
+  const names = ['Violin', 'Violin 2', 'Viola', 'Violoncello', 'Contrabass', 'Flute', 'Oboe', 'Clarinet', 'Bassoon'];
+  const made = S.toSong(MX.read(score(...names.map((name, i) => ({ name, bars: i === 0 || i === 5 ? pizz : plain }))), 'x.xml'), lib).song;
+  const hands = t => t.patterns.flatMap(p => p.notes.map(x => (x.j || 0) & 12)), model = t => t.patch.ops.some(o => o.type === 'PHYS');
+  assert.deepEqual(hands(made.tracks[0]), [4, 0]); assert.ok(model(made.tracks[0]), made.tracks[0].patch.name);
+  assert.ok(!model(made.tracks[1]), 'a light sound for one who only bows: ' + made.tracks[1].patch.name);
+  assert.deepEqual(hands(made.tracks[5]), [4, 0]);
+});
+
 // ---- and the song made of it in the page
+test('a note is written, changed and drawn with what the hands do', async () => {
+  await C.exec('song.init', {}, { confirmed: true });
+  const now = () => { const t = M.song.tracks[M.sel ? M.sel.t || 0 : 0]; return t.patterns[t.cur || 0].notes.map(x => x.j || 0); };
+  await C.exec('notes.put', { notes: [{ s: 0, n: 67, j: 4 }, { s: 4, n: 67, j: 14 }] }); assert.deepEqual(now(), [4, 14]);
+  await C.exec('notes.set', { to: [[0, { j: 13 }]] }); assert.deepEqual(now(), [13, 14]);
+  await C.exec('note.add', { notes: [{ s: 8, n: 67, j: 8 }] }); assert.deepEqual(now(), [13, 14, 8]);
+});
 const bowed = (name, bar) => ({ name, bars: Array.from({ length: 16 }, (_, k) => (k ? '' : attrs() + mark('p')) + bar(k)) });
 const under = name => bowed(name, () => nt('G3', 24) + nt('F3', 24, { dot: true }));
 const tune = k => (k === 6 ? wedge('crescendo') : k === 8 ? wedge('stop') + mark('f') : '') + nt('CEGE'[k % 4] + '5', 12, { slur: 'start' })

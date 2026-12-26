@@ -15,7 +15,7 @@ const BLACK = [1, 3, 6, 8, 10];
 const newNote = (/** @type {number} */ s, /** @type {number} */ n, /** @type {Partial<Note>} */ o = {}) => Object.assign({ s, n, l: 1, v: 100, p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 }, o);
 // (a drawn note's own fields, where a script or a paste gives them, kept to the schema's ranges: its length and level,
 // chance, condition, ratchet, offset, slide, accent, release and flam; the rest at newNote's)
-const NOTE_RANGE = /** @type {Record<string, [number, number, boolean]>} */ ({ l: [0.01, 256, false], v: [1, 127, true], p: [0, 100, true], c: [0, 5, true], r: [1, 8, true], o: [-100, 100, false], g: [0, 1, true], a: [0, 1, true], rv: [0, 127, true], f: [0, 60, true], j: [0, 3, true] });
+const NOTE_RANGE = /** @type {Record<string, [number, number, boolean]>} */ ({ l: [0.01, 256, false], v: [1, 127, true], p: [0, 100, true], c: [0, 5, true], r: [1, 8, true], o: [-100, 100, false], g: [0, 1, true], a: [0, 1, true], rv: [0, 127, true], f: [0, 60, true], j: [0, 15, true] });
 const noteFields = (/** @type {Partial<Note>} */ n) => {
   /** @type {Record<string, any>} */ const o = {}; for (const [k, [lo, hi, whole]] of Object.entries(NOTE_RANGE)) { const x = /** @type {any} */ (n)[k];
   if (typeof x === 'number' && isFinite(x)) o[k] = Math.max(lo, Math.min(hi, whole ? Math.round(x) : x)); }

@@ -21,6 +21,9 @@ check(Math.abs(w.at(16) - 2) < 1e-12 && w.at(8) < 0.95 && w.bpm(4) > 190, 'a swe
 const breath = M.tempoMap({ bpm: 120, sections, play: { amount: 50, phrases: [0, 10, 24, 30, 48, 60, 64, 64] } });
 check(Math.abs(breath.at(24) - 24.34 / 8) < 1e-9 && Math.abs(breath.at(40) - 5) < 0.02 && Math.abs(breath.secs - 65.5 / 8) < 1e-9, 'the players wait together at a phrase\'s end, and longest at the last');
 check(Math.abs(breath.at(64 + 24) - breath.secs - breath.at(24)) < 1e-9, 'and the same the second time round');
+// (two starts a hair apart: whether they are one is settled in the engine's single precision, on this side too. s88pizz has this song)
+const hair = M.tempoMap({ bpm: 120, sections: [{ bars: 2 }], play: { amount: 50, phrases: [0, 10, 31.98, 31.98, 32, 32] } });
+check(Math.abs(hair.secs - 4.0005745886) < 1e-7, 'an end a hair after a phrase: as long as the engine has it (' + hair.secs + ')');
 const near = M.tempoMap({ bpm: 120, sections, swell: 10, play: { amount: 100, phrases: [0, 0, 5, 5, 5, 5, 5.5, 6, 6, 6, 64, 64] } });
 let back = 0, least = 9; for (let p = 0; p < 200; p += 0.31) { back = Math.max(back, Math.abs(near.step(near.at(p)) - p)); least = Math.min(least, near.at(p + 0.01) - near.at(p)); }
 check(back < 1e-9 && least > 0.0002, 'phrases close together: time never turns back (' + back + ')');

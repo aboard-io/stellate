@@ -9,7 +9,7 @@
 //   phrases(parts, bars)       where the phrases begin; tunes(parts, phrases) who has the tune in each
 //   hands(text)                what a direction does to a string player's hands: pizz., arco, con sord., senza sord.
 //   joins(notes)               what a song's notes must say of how they are begun; bowed(patch) whether anything heeds it
-//   asked(notes, patch)        the same for one sound, with what is plucked and what is muted; strung(patch) whether it can be
+//   asked(notes, patch)        the same for one sound, with what is plucked and what is muted
 //   play(parts, score, at)     the song's `play`: what the score player goes by (docs/SCORE-PLAYER.md)
 (function (root) {
 'use strict';
@@ -264,15 +264,11 @@ X.joins = notes => {
   }
   return out;
 };
-/** whether a sound is bowed strings and nothing else, one player's or a section's: it can be plucked, and muted (Model.cpp strung) @param {any} patch */
-X.strung = patch => {
-  const ops = ((patch && patch.ops) || []).filter((/** @type {any} */ o) => o.type !== 'OFF');
-  return X.bowed(patch) || ops.length > 0 && ops.every((/** @type {any} */ o) => o.type === 'PHYS' && o.wave >= 35 && o.wave <= 38);
-};
-/** All that a song's notes must say of the bow and the hands, for the sound they are played on, by the note's place in the list
+/** All that a song's notes must say of the bow and the hands, by the note's place in the list: how they are joined only where a bow
+ *  plays them, and what the score has the hands do whatever sound they are on, for another may be put on them
  *  @param {any[]} notes in order @param {any} patch @returns {number[]} */
 X.asked = (notes, patch) => {
-  if (!X.strung(patch)) return [];
+  if (!X.bowed(patch) && !notes.some(x => x.how)) return [];
   const joins = X.bowed(patch) ? X.joins(notes) : [];
   return notes.map((x, i) => ((x.how & X.PLUCKED) ? 0 : joins[i] || 0) + (x.how || 0));
 };

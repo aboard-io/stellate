@@ -104,3 +104,13 @@ for (const [sound, n] of /** @type {[string, number][]} */ ([['Violin, model', 5
   assert.ok(Math.abs(level(x, 0, 0.5) - level(y, 0, 0.5)) < 1, 'as one read again');
   say('an edit plucks a note, and changes what is plucked');
 }
+{ // the first pizz. in a song, by the page's own small edit: it sends the pattern whole, and never the song (ui/bridge.js)
+  const { M } = await import('./hosts-kit.mjs');
+  const s = song([[[0, 45, 7], [8, 45, 7]]]), made = JSON.parse(JSON.stringify(s)); made.tracks[0].patterns[0].notes[0].j = PLUCKED;
+  const edits = M.editsBetween(s, made);
+  assert.deepEqual(edits.map(x => x[0]), [['tracks', 0, 'patterns', 0]]);
+  const x = await play(s, 4, (e, i) => { if (!i) assert.equal(e.call('setValues', edits), true); });
+  assert.ok(falls(x, 0) > 12 && falls(x, 2) < 6, `plucked, then bowed: ${falls(x, 0)}, ${falls(x, 2)}`);
+  say('the first pizz. drawn by hand is plucked');
+}
+process.exit(0);

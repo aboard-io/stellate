@@ -1834,8 +1834,10 @@ M.TEMPO_TO = ['HOLD', 'LINE', 'LATE', 'EARLY'];
 M.breathsOf = (song, cells) => {
   const play = song.play, amount = play ? clamp(+(play.amount ?? 50), 0, 100) / 50 : 0, starts = /** @type {number[]} */ ([]);
   if (!play || !amount) return [];
-  (play.phrases || []).filter((_, i) => i % 2 === 0).map(Number).sort((a, b) => a - b).forEach(at => { if (!starts.length || at - starts[starts.length - 1] >= 0.02) starts.push(at); });
-  const all = starts.map((at, i) => [at, amount * (i + 1 === starts.length ? 1.5 : i % 4 === 0 ? 0.55 : 0.34)]).slice(1).filter(b => b[0] > 0 && b[0] <= cells);
+  // (in the engine's single precision: two starts a hair apart are one there or two, and here the same)
+  const f = Math.fround;
+  (play.phrases || []).filter((_, i) => i % 2 === 0).map(x => f(+x || 0)).sort((a, b) => a - b).forEach(at => { if (!starts.length || at - starts[starts.length - 1] >= f(0.02)) starts.push(at); });
+  const all = starts.map((at, i) => [at, f(f(amount) * f(i + 1 === starts.length ? 1.5 : i % 4 === 0 ? 0.55 : 0.34))]).slice(1).filter(b => b[0] > 0 && b[0] <= cells);
   return all.map(([at, late], i) => [at, late * Math.min(8, i ? at - all[i - 1][0] : 8, i + 1 < all.length ? all[i + 1][0] - at : 8) / 8]); // (Tempo.h, APART)
 };
 M.tempoMap = song => {
