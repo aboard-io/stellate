@@ -6,6 +6,14 @@ import { chromium, home } from './site.mjs';
 const browser = await chromium.launch();
 try {
   const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(), errors = [];
+  // (each address that the page writes for itself)
+  await p.addInitScript(() => {
+    window.written = [];
+    for (const how of ['pushState', 'replaceState']) {
+      const real = history[how];
+      history[how] = function (state, title, url) { if (url != null) window.written.push(decodeURIComponent(String(url))); return real.apply(this, arguments); };
+    }
+  });
   p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
   const whole = async () => {
     await p.waitForFunction(() => window.S88Surface?.whole);
@@ -29,6 +37,8 @@ try {
     await whole();
     const now = await where();
     assert(now.hash.includes(entry), `${way}: the address stays: ${now.hash}`);
+    const other = (await p.evaluate(() => window.written)).filter(u => !u.includes(entry));
+    assert.deepEqual(other, [], `${way}: and no other is written while the library is read`);
     assert.equal(now.at, entry, `${way}: and it is gone to`);
     assert.equal(now.front === entry, way === 'in', `${way}: ${now.front}`);
   }

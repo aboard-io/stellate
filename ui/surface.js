@@ -400,15 +400,30 @@ function toWorld(hash) {
   offMap();
   if (!mapped()) shell('map');
   const eye = Where.camera(at);
-  const go = id => {
-    if (eye) app.goTo(`#/at/${encodeURIComponent(id)}?eye=${eye.x},${eye.y},${eye.wide * innerWidth}`);
-    else if (way === 'in' && id.startsWith('lib/')) open(id, entryOpen()); else app.go(id);
+  const go = async id => {
+    await travel(id);
+    // (it sets out in the next frame or the one after)
+    const frame = () => new Promise(requestAnimationFrame), map = [...app.stage.frames.values()].find(f => f.view === 'map')?.body?.map;
+    await frame();
+    do await frame(); while (map?.model.moving);
   };
-  if (has(to.id)) return go(to.id), true;
+  const travel = id => {
+    if (eye) return app.goTo(`#/at/${encodeURIComponent(id)}?eye=${eye.x},${eye.y},${eye.wide * innerWidth}`);
+    return way === 'in' && id.startsWith('lib/') ? open(id, entryOpen()) : app.go(id);
+  };
+  /** the address stays as it was given until one is there */
+  const hold = on => {
+    const mine = sought = on.catch(() => false).finally(() => { if (sought === mine) { sought = null; address(); } });
+    return mine;
+  };
+  if (has(to.id)) { hold(go(to.id)); return true; }
   // (an address may be older than the folder that the thing is in now)
-  const mine = sought = data.ready().then(from => { const id = from.place(to.id); if (id && sought === mine) go(id); return !!id; })
-    .catch(() => false).finally(() => { if (sought === mine) { sought = null; address(); } });
-  return mine;
+  const known = hold(data.ready().then(async from => {
+    const id = from.place(to.id);
+    if (id && sought === known) await go(id);
+    return !!id;
+  }));
+  return known;
 }
 
 // ======================================================================= the bar
@@ -485,7 +500,7 @@ const dockPage = {
 // ======================================================================= the address
 let pushed = false, unwinding = false, still = false;
 let waiting = ''; // an address whose place is in what is still being read
-let sought = null; // one in the library, on the map, that is gone to as soon as the library is read
+let sought = null; // one on the map that is still being gone to, or whose library is still being read
 /** the room that is open as it is now: a rack, say, has a menu to another rack. That is a place too, if the library has it */
 function shown() {
   const now = W.S88Rooms.shows();
