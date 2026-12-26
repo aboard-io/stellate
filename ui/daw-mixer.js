@@ -54,7 +54,7 @@ function level({ id, name, path, value, def, c, at }) {
   const put = g.set(path, 'VOLUME');
   return [h('div', { class: 'mxf' },
     h('span', { class: 'marks', 'aria-hidden': 'true' }, MARKS.map(d => h('i', { style: { '--n': toUp(100 * 10 ** (d / 20)) / 100 } }, W.S88L10n.number(d).replace('-', '−')))),
-    fader({ id, song: path.join('.'), label: msg('track-volume-of', { name }), value: toUp(value ?? def), def: toUp(def), max: 100, color: c, format: up => dbText(toLevel(up)),
+    fader({ id, song: path.join('.'), label: msg('track-volume-of', { name }), value: toUp(value ?? def), def: toUp(def), max: 100, step: 0.1, color: c, format: up => dbText(toLevel(up)),
       set: (up, drag) => { says.textContent = dbText(toLevel(up)); put(toLevel(up), drag); }, done: paint }),
     at === 'master' ? h('span', { class: 'two' }, TR.meter('left'), TR.meter('right')) : at != null ? TR.meter(at) : h('i', { class: 'nolvl' })), says];
 }
@@ -72,7 +72,7 @@ function strip(o, show) {
 /** one channel of a phone: its fader, which says its name and its level, and M and S. Its sign opens the whole strip */
 function line(o) {
   const put = g.set(o.path, 'VOLUME'), own = e => !e.target.closest('.hb, .rg');
-  const fd = range({ id: 'mxl' + o.id, song: o.path.join('.'), label: o.name, about: msg('track-volume-of', { name: o.name }), max: 100, def: toUp(o.def), value: toUp(o.value ?? o.def), color: o.c, format: up => dbText(toLevel(up)),
+  const fd = range({ id: 'mxl' + o.id, song: o.path.join('.'), label: o.name, about: msg('track-volume-of', { name: o.name }), max: 100, step: 0.1, def: toUp(o.def), value: toUp(o.value ?? o.def), color: o.c, format: up => dbText(toLevel(up)),
     set: (up, drag) => put(toLevel(up), drag), done: paint });
   fd.setAttribute('aria-label', msg('track-volume-of', { name: o.name }));
   return h('div', { class: 'mxln' + (o.on ? ' on' : '') + (o.off ? ' off' : '') + (Array.isArray(o.keys) ? '' : ' wide'), role: 'group', 'aria-label': o.name, 'data-card': o.id, 'data-strip': o.id, style: { '--c': o.c, '--tint': tint(o.c) }, onclick: e => { if (own(e)) one(o); } },

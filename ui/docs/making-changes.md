@@ -33,7 +33,7 @@ To type a value:
 
 A pan also reads words: type `25 left` or `25 right`. Escape leaves the old value.
 
-> **Note:** Drag a setting that shows decibels or hertz, such as **Volume** or the frequencies of the **EQ**. A number typed there counts on the inner scale of the setting, and not in the unit that you see.
+Type it as the control shows it: `-12 dB` on a **Volume**, `6k` or `440` on a frequency, `250 ms` on a time. A number by itself has the unit that is showing. A name works too, such as `Silent`.
 
 Table: What works on every control
 
