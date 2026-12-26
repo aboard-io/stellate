@@ -394,7 +394,14 @@ function arrange(box) {
     quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12),
     !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit'))));
   const right = h('div', { class: 'lane', style: { width: wide + AFTER + 'px' } }, ruler(wide, ppb, began, box));
-  const put = x => { x.head.style.height = x.h + 'px'; left.append(x.head); right.append(x.row); };
+  const put = x => {
+    x.head.style.height = x.h + 'px';
+    left.append(x.head);
+    right.append(x.row);
+    // (the right button on a lane's name opens what its three dots open, or else the list of the lanes)
+    const own = x.head.querySelector('.pl-b:last-child');
+    if (x.head.matches('.rh')) W.S88Hold.rests(x.head, () => (own ? own.click() : g.X.menu(x.head)));
+  };
   g.X.top(wide, ppb).forEach(put);
   // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
   const pictures = [], papers = [], seen = { from: 0, to: 0 }, room = box.clientWidth;

@@ -499,6 +499,26 @@ try {
   await q.locator('.pl-pop').getByRole('menuitem', { name: 'Remove' }).click();
   assert.equal(await effects(1), had);
 
+  // The right button on a lane's name: the same menu as its three dots, and the list of lanes where it has none
+  {
+    const words = () => q.locator('.pl-pop [role^=menuitem]').allTextContents(), lane = name => q.locator('.left .rh').filter({ hasText: name });
+    await k(q, 'tr1.lanes').click();
+    if (!await lane('Pan').count()) { if (await q.locator('.pl-pop').count() === 0) await k(q, 'tr1.addlane').click(); await q.locator('.pl-pop [role^=menuitem]').filter({ hasText: /^Pan$/ }).click(); }
+    await lane('Pan').getByRole('button').last().click();
+    const dots = await words();
+    await q.keyboard.press('Escape');
+    await lane('Pan').locator('b').click({ button: 'right' });
+    assert.deepEqual(await words(), dots);
+    assert.ok(dots.length > 5, dots.join());
+    await q.keyboard.press('Escape');
+    await lane('Chords').locator('b').click({ button: 'right' });
+    assert.ok((await words()).some(l => /^Tempo/.test(l)), (await words()).join());
+    await q.keyboard.press('Escape');
+    await k(q, 'undo').click();
+    await k(q, 'tr1.lanes').click();
+    await q.keyboard.press('Escape');
+  }
+
   // F6 goes round the parts of the window, and out of the browser again; Shift goes the other way
   {
     const part = () => q.evaluate(() => { const e = document.activeElement; return e.closest('.finder') ? 'browser' : e.closest('.bar') ? 'bar' : e.closest('.za-f')?.dataset.in; });
