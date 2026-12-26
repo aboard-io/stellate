@@ -684,6 +684,14 @@ try {
     assert.equal(await pop.count(), 1, 'a finger that rested leaves the menu open as it goes');
     await f.keyboard.press('Escape');
   }
+  // a long name of a song is whole, and a chord is as high as a finger
+  const own = await f.evaluate(() => S88.song.name);
+  await f.evaluate(() => { S88C.exec('song.name', { value: 'QUARTERLY RESULTS' }); });
+  await f.waitForFunction(() => /Quarterly results/.test(document.querySelector('.rowtop .song')?.textContent));
+  assert.equal(await f.evaluate(() => { const e = document.querySelector('.rowtop .song span'); return e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1; }), false);
+  assert.ok((await f.evaluate(() => document.querySelector('.chd').closest('.xrow').offsetHeight)) >= 44);
+  await f.evaluate(() => S88C.exec('edit.undo'));
+  assert.equal(await f.evaluate(() => S88.song.name), own);
   // ---- Replace on a phone: what is typed is searched for at once, and plays nothing
   await f.evaluate(() => { S88Surface.visit('t1.sound'); });
   await k(f, 'instrument.menu').tap();

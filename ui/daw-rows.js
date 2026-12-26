@@ -97,20 +97,20 @@ function chordsAlong() {
 }
 const hueOf = c => HUES[Math.max(0, DEG.indexOf(String(c.deg || 'I').replace(/^[b#]+/, '').toUpperCase()))];
 function chordRow(W, ppb) {
-  const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: '28px' } });
+  const high = pressHigh(), s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: high + 'px' } });
   // (too narrow for a chord at a time: a block for each run of parts on the same chords, naming as many as fit)
   const beats = s.progs.flatMap(p => p.chords.map(c => c.beats || 4)), one = Math.min(...beats, 4) / 4 * ppb;
   if (one < 26) { const go = k => { U.k = k; U.tab = 'chords'; U.shut = false; paint(); }; for (let k = 0; k < s.sections.length;) { const id = (sceneAt(k) || {}).prog, k0 = k; let b = 0; while (k < s.sections.length && (sceneAt(k) || {}).prog === id) b += secBars(s.sections[k++]);
     const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName), words = window.S88MusicLabels.wholeIn(names, x => wideOf(x, 13) + 14 <= w);
     row.append(h('button', { type: 'button', class: 'chd many', 'data-k': 'ch' + k0, 'aria-label': msg('rows-chords-list', { chords: names.join(', ') }), title: names.join('  '), style: { left: secStart(k0) * ppb + 1 + 'px', width: w + 'px' }, onclick: () => go(k0) }, words)); }
-    return { id: 'chords', h: 28, head: name(msg('rows-chords')), row }; }
+    return { id: 'chords', h: high, head: name(msg('rows-chords')), row }; }
   for (const { k, c, at, long } of chordsAlong()) {
     const w = long * ppb, nm = chordName(c), first = at === secStart(k);
     row.append(h('button', { type: 'button', class: 'chd', 'aria-label': msg('rows-in', { name: nm, part: secName(k) }), title: nm,
       tabindex: first ? 0 : -1, style: { left: at * ppb + 1 + 'px', width: Math.max(3, w - 2) + 'px', '--c': hueOf(c) },
       onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, wideOf(nm, 13) + 8 <= w ? nm : ''));
   }
-  return { id: 'chords', h: 28, head: name(msg('rows-chords')), row };
+  return { id: 'chords', h: high, head: name(msg('rows-chords')), row };
 }
 const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u00bc', '\u00bd', '1', '2', '4'], TR = window.S88L10n.table(() => ([
   [msg('rows-tr-rises'), ['DROPIFY', 'BUILD', 'SPEED UP', 'TAKEOFF', 'RATCHET', 'PICKUP']],
@@ -119,6 +119,8 @@ const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u0
   [msg('rows-tr-turns'), ['REVERSE', 'BACKSPIN', 'SCRATCH', 'HALF TIME', 'DOUBLE TIME', 'BOUNCE']]
 ]));
 const lenBars = tr => tr.beat != null && tr.beats ? tr.beats / 4 : M.REMIX_BARS[Math.max(0, M.REMIX_LENGTHS.indexOf(tr.length || '1 BAR'))];
+/** a row of things to press: a finger wants more of it than a mouse */
+const pressHigh = () => matchMedia('(pointer: coarse)').matches ? 44 : 28;
 /** how wide words are, in a row's small type */
 let pen = null;
 const wordsWide = text => {
@@ -134,8 +136,7 @@ function nameAt(words, block, before) {
   return Math.max(...words.split(' ').map(wordsWide)) * 0.88 + 6 <= before ? 'out two' : 'where';
 }
 function transRow(W, ppb) {
-  // (a finger wants more of a row than a mouse)
-  const high = matchMedia('(pointer: coarse)').matches ? 44 : 28;
+  const high = pressHigh();
   const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: high + 'px' } });
   s.sections.forEach((x, k) => { const tr = x.transition, end = (secStart(k) + secBars(x)) * ppb, full = secBars(x) * ppb, w = tr && tr.mode ? clamp(lenBars(tr) * ppb, 26, full) : Math.min(30, full), nm = tr && tr.mode ? nice(tr.mode === 'SPL' ? tr.title || msg('rows-script') : tr.mode) : '';
     row.append(h('button', { type: 'button', class: 'trn' + (nm ? '' : ' none1'), 'data-k': 'tn' + k, title: nm || msg('rows-add-a-transition'), 'aria-label': nm ? msg('rows-out-of', { name: nm, part: secName(k) }) : msg('rows-add-a-transition-at-the-end', { part: secName(k) }), style: { left: end - w + 1 + 'px', width: w - 2 + 'px' }, onclick: e => transMenu(e.currentTarget, k) }, nm ? h('span', { class: nameAt(nm, w, full - w) }, nm) : '+')); });
