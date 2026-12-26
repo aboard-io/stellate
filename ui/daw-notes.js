@@ -188,6 +188,9 @@ function notes(body, k0 = U.k, t0 = U.t) {
     if (sung) sung.reveal(roll, view, KW, TOP); if (!was) homes[keyNow] = stood(); laid = true; if (wish) grant(); draw(); note(); roll.onscroll = () => { if (!roll.isConnected) return; note(); /* (a page made again just after a scroll: this one is gone, and its place is no place) */ const [a, b, u, v] = seenNow(rows.length * RH); if (!drawn || a < drawn[0] || b > drawn[1] || u < drawn[2] || v > drawn[3]) draw(); };
   };
 
+  /** in its place before anything is drawn: a frame later, and the notes would be gone for one frame each time */
+  const soon = () => queueMicrotask(() => { if (roll.isConnected) fit(); else requestAnimationFrame(fit); });
+
   // ---- where one is in it, for the address: the bars of the song that are seen, and the pitches (ui/surface-where.js)
   let laid = false;
   const stood = () => [roll.scrollLeft, roll.scrollTop, sw(), RH], base = sung ? from0 : secStart(k), Where = () => window.S88SurfaceWhere;
@@ -379,7 +382,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     !narrow && rowsPick(),
     h('div', { class: 'pl-seg nezoom', role: 'group', 'aria-label': msg('notes-zoom') }, [['minus', 'Zoom out', msg('notes-zoom-out'), { axis: 'both', d: -1 }], ['plus', 'Zoom in', msg('notes-zoom-in'), { axis: 'both', d: 1 }]].map(([i, dk, w, a]) => h('button', { type: 'button', 'data-k': dk, 'aria-label': w, title: w, disabled: !can('roll.zoom', a), onclick: () => { run('roll.zoom', a); paint(); } }, icon(i, 16))), h('button', { type: 'button', 'data-k': 'zoomfit', title: msg('notes-the-size-it-was-at-first'), disabled: !zoomed().some(Boolean), onclick: () => { run('roll.zoom', { axis: 'both', to: 0 }); paint(); } }, msg('notes-fit'))),
     sung ? sung.buttons() : [barsPick(), !narrow && [double(), w88 && w88.writes(ctx, writes), moreButton(), uses > 1 && different()]]);
-  if (sung) { body.append(bar, sung.knobs(draw), field); requestAnimationFrame(fit); live = { sung, e: roll.querySelector('.nep'), sw, KW }; return; }
+  if (sung) { body.append(bar, sung.knobs(draw), field); soon(); live = { sung, e: roll.querySelector('.nep'), sw, KW }; return; }
   const picked = sel().filter(i => p.notes[i]), one = p.notes[picked[0]];
   const all = (label, f, o) => [h('label', null, label), slider(Object.assign({ id: 'n.' + f, label, value: one[f], max: 100, color: col, set: (v, id) => { run('sel.field', { k: f, value: Math.round(v) }, id); draw(); }, done: () => { paint(); const q = pat().notes[picked[0]]; if (q) hear(q.n, q.v); } }, o))], b = (label, id, args) => h('button', { type: 'button', class: 'pl-b', disabled: !can(id, args), 'data-k': id + (args && (args.every || args.by) ? '.' + (args.every || args.by) : ''), onclick: () => { run(id, args); paint(); } }, label);
   const guidePick = () => { if (!window.S88World || !A.worldReady) return null; const W = window.S88World, lines = W.records(S(), 'rhythm').filter(x => x.kind === 'timeline'); if (!lines.length) { A.worldReady().then(l => { if (l.length && cv.isConnected) paint(); }); return null; }
@@ -394,7 +397,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const beside = w88 && w88.panel(ctx, rest) || one && side();
   if (beside) field.append(beside);
   if (!p.notes.length && !drum) roll.append(h('p', { class: 'nehint' }, msg('notes-press-to-add')));
-  body.append(bar, field); requestAnimationFrame(fit); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
+  body.append(bar, field); soon(); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
 }
 /** the keys, wherever the pointer is, while the notes are in front. The commands say which they are */
 const keys = e => {

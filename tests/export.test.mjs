@@ -106,9 +106,10 @@ for (const wait of [401, 1024]) {
 
 // a song with parts that run free of the bar (choruses, LFOs, breath): the same to the bit as a play begun at the
 // moment the render begins it, a second after the song came; two plays by hand differ from each other as much
+// (four bars and no more, as the render: the next pass has a note that comes before its bar)
 { const s = JSON.parse(read('songs/channel-88.json').toString()), q = await run({ song: s, times: table(s.bpm, 64), to: 64 }), m = wav(await joined(q.files[0])), e = await X.openEngine(factory, roms, 48000);
   e.call('setSong', JSON.stringify(s)); for (let i = 0; i < 375; ++i) { e.process(128); if (i % 13 === 0) e.status(); }
-  e.call('transport', { mode: 'SONG', rec: false, metro: false }); e.call('locate', { bar: 0 }); e.call('play'); let worst = 0;
+  e.call('transport', { mode: 'SONG', rec: false, metro: false }); e.call('locate', { bar: 0 }); e.call('play', 64); let worst = 0;
   for (let i = 0; i + 128 < m.frames; i += 128) { const o = e.process(128); for (let k = 0; k < 128; ++k) if (i + k >= q.late) worst = Math.max(worst, Math.abs(o[0][k] - m.x[0][i + k - q.late])); }
   check(loud(m) > 0.05 && worst < 1e-6, 'CHANNEL 88, begun at the same moment: ' + dB(worst).toFixed(0) + ' dBFS apart'); }
 

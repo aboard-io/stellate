@@ -6312,26 +6312,6 @@
       "amt",
       "value"
     ],
-    "night.do": [
-      "id",
-      "value"
-    ],
-    "night.knock": [
-      "value"
-    ],
-    "night.stay": [
-      "on",
-      "value"
-    ],
-    "night.trick": [
-      "id",
-      "on",
-      "value"
-    ],
-    "night.use": [
-      "seed",
-      "value"
-    ],
     "note.add": [
       "mono",
       "notes",
@@ -8716,15 +8696,6 @@
       "k",
       "value"
     ],
-    "tapeHill.height": [
-      "value"
-    ],
-    "tapeHill.shape": [
-      "value"
-    ],
-    "tapeHill.use": [
-      "value"
-    ],
     "tapeTable.add": [
       "kind",
       "x",
@@ -8857,52 +8828,6 @@
       "value"
     ],
     "tapeTable.use": [
-      "value"
-    ],
-    "tapeWalk.cart": [
-      "who",
-      "value"
-    ],
-    "tapeWalk.go": [
-      "who",
-      "x",
-      "y",
-      "bar",
-      "by",
-      "value"
-    ],
-    "tapeWalk.rabbit": [
-      "x",
-      "y",
-      "value"
-    ],
-    "tapeWalk.rabbitMove": [
-      "k",
-      "x",
-      "y",
-      "value"
-    ],
-    "tapeWalk.rabbitTake": [
-      "k",
-      "value"
-    ],
-    "tapeWalk.round": [
-      "who",
-      "x",
-      "y",
-      "bar",
-      "by",
-      "more",
-      "value"
-    ],
-    "tapeWalk.stay": [
-      "who",
-      "value"
-    ],
-    "tapeWalk.wander": [
-      "who",
-      "bar",
-      "by",
       "value"
     ],
     "tempo.clear": [

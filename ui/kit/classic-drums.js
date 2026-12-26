@@ -124,15 +124,19 @@ function tick(el, o) {
 
 // ======================================================================= the machine, in the instrument window
 let page = null; const SAYS = { 'TIME.SHUFFLE': v => Math.round(50 + v * 2.5) + '%', 'TIME.FLAM': v => Math.round(10 + v * 2.8) + ' ms' };
+/** what is given back lets go of all that is heard outside of EL: for when EL is thrown away */
 function mount(el, track) {
-  const m = DM().of(M().song.tracks[track]); if (!m) return; const W = { el, track, id: m.id, k: 1, fit: true }; page = W; if (!state.at || state.at !== track) { state.at = track; state.voice = 0; state.page = 0; } state.wait.clear();
+  const m = DM().of(M().song.tracks[track]); if (!m) return () => {}; const W = { el, track, id: m.id, k: 1, fit: true }; page = W; if (!state.at || state.at !== track) { state.at = track; state.voice = 0; state.page = 0; } state.wait.clear();
   el.innerHTML = '<div class="rk-page"><div class="rk-view"><div class="rk-size"><div class="rk-case is-classic"></div></div></div></div>';
   const view = el.querySelector('.rk-view'), size = el.querySelector('.rk-size'), box = el.querySelector('.rk-case'), face = { spec: CL().defs[m.id], unit: m.id, name: m.name, module: { knobs: H().params(M().song, track).map(p => ({ name: p.module + ' ' + p.label, node: p.module, param: p.label, value: p.value, p })) } };
   box.innerHTML = CL().html(face, { dial: k => ({ min: k.p.min, max: k.p.max, scale: 1, step: 0.1, unit: '', key: k.p.key }), reading: (v, q) => (SAYS[q.key] ? SAYS[q.key](v) : (Math.round(v * 10) / 10).toFixed(1)), track, machine: m }); CL().bind(box, face, track, m);
   const scale = k => { W.k = k; box.style.transform = `scale(${k})`; PT().near(box, k * root.devicePixelRatio > PT().LO); size.style.width = box.offsetWidth * k + 'px'; size.style.height = box.offsetHeight * k + 'px'; };
   const fit = () => { W.fit = true; const w = box.offsetWidth, h = box.offsetHeight; scale(view.clientWidth < 600 ? clamp((view.clientHeight - 16) / h, 0.6, 1.2) : clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), 0.6, 1.8)); };
-  if (root.S88Zoom) root.S88Zoom.bind(el, { view: () => view, box: () => box, scale: () => W.k, size: k => { W.fit = false; scale(clamp(k, 0.3, 4)); }, step: way => { W.fit = false; scale(clamp(W.k * (way > 0 ? 1.2 : 1 / 1.2), 0.3, 4)); }, all: fit, busy: () => false, min: 0.3, max: 4 });
-  new ResizeObserver(() => { if (W.fit && box.isConnected) fit(); }).observe(view); fit();
+  const zoom = root.S88Zoom?.bind(el, { view: () => view, box: () => box, scale: () => W.k, size: k => { W.fit = false; scale(clamp(k, 0.3, 4)); }, step: way => { W.fit = false; scale(clamp(W.k * (way > 0 ? 1.2 : 1 / 1.2), 0.3, 4)); }, all: fit, busy: () => false, min: 0.3, max: 4 });
+  const sees = new ResizeObserver(() => { if (W.fit && box.isConnected) fit(); });
+  sees.observe(view);
+  fit();
+  return () => { zoom?.stop(); sees.disconnect(); };
 }
 root.S88ClassicDrums = { read, accented, lane, bind, tick, voices, mount, state, ACCENT };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -129,13 +129,24 @@ function grown(root) {
       else { const pc = h('canvas', { 'aria-hidden': 'true' }); waves.push([pc, q]); row.append(pc, h('div', { class: 'mvhead' }, h('div', { class: 'rh' }, h('b', null, q.name), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('moves-options-for-the-wave-on', { name: q.name }), onclick: e => menu(e.currentTarget, options(t, q)) }, icon('more', 15))), hands(t, q.i))); }
       return row; }), list.length || also.length ? '' : h('p', { class: 'mvnone' }, msg('moves-intro', { name: it.of, wave: S().tracks[t].mode < 3 ? 'yes' : 'no' })));
     body.scrollTop = keep; if (key) { const f = el.querySelector(`[data-k="${CSS.escape(key)}"]`); if (f) f.focus({ preventScroll: true }); } }
+  let rest = 0, rested = false;
+  /** the lines made for the width that they have come to, if no hand is on one */
+  function settle(...now) {
+    if (P.dragging) { rest = setTimeout(settle, 160, ...now); return; }
+    rested = true;
+    try { show(...now); } finally { rested = false; }
+  }
   function show(item, p, r) { const [w, ht] = [innerWidth, innerHeight], fresh = it !== item; it = item; el.hidden = false; const e = p * p * (3 - 2 * p), mix = (a, b) => a + (b - a) * e, y1 = r.top + STRIP + 8, full = ht - y1, by = mix(r.y, y1), bh = Math.max(1, mix(r.h, full)), ny = mix(r.ny, r.top + 4), nh = mix(r.nh, STRIP), key = item.id + '|' + g.tick + '|' + w + '|' + ht;
-    if (fresh || key !== made || (r.quiet && Math.abs(r.U / made0 - 1) > 0.004)) { made = key; build(r.U, full); }
+    // (while the bars are being zoomed what is there is only stretched: it is made again when the hand rests)
+    const wide = Math.abs(r.U / made0 - 1) > 0.004, again = fresh || key !== made;
+    clearTimeout(rest);
+    if (again || r.quiet && wide && rested) { made = key; build(r.U, full); }
+    else if (r.quiet && wide) rest = setTimeout(settle, 160, item, p, r);
     back.style.opacity = Math.min(1, e * 1.6); top.style.opacity = clamp((e - 0.5) * 2, 0, 1); top.style.top = r.top + 4 + 'px'; body.style.transform = `translateY(${by}px)`; body.style.clipPath = bh < full - 0.5 ? `inset(0 0 ${full - bh}px 0)` : ''; body.style.height = full + 'px'; body.style.opacity = Math.min(1, e * 3); body.classList.toggle('whole', e > 0.97);
-    for (const s of lines) s.style.transform = `translateX(${r.x}px) scaleX(${r.U / made0})`;
+    for (const s of lines) { s.style.transform = `translateX(${r.x}px) scaleX(${r.U / made0})`; s.style.setProperty('--thin', made0 / r.U); }
     for (const [c, q] of waves) trace(sized(c, w, H), it.t, q, it.c, r.x, r.U, w, 8, H - 16, g.bars(), 2.2);
     const c = sized(cv, w, ht); r.regions(c, ny, nh); c.globalAlpha = 0.5 * e; c.fillStyle = '#fff'; let bar = 0; S().sections.forEach((q, k) => { const x = r.x + bar * r.U; bar += g.secBars(q); if (k && x > headW() && x < w) c.fillRect(x - 1, y1, 2, ht); }); c.globalAlpha = 1; }
-  return { el, get HEAD() { return headW(); }, show, hide: () => { if (!el.hidden) { el.hidden = true; it = null; made = ''; body.replaceChildren(); } }, scroll: d => { body.scrollTop += d; } };
+  return { el, get HEAD() { return headW(); }, show, hide: () => { clearTimeout(rest); if (!el.hidden) { el.hidden = true; it = null; made = ''; body.replaceChildren(); } }, scroll: d => { body.scrollTop += d; } };
 }
 return { lanes, far, grown, row, addWave, hands };
 };

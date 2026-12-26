@@ -188,6 +188,55 @@ int main() {
         if (from < 2.5) check(on.size() == 1 && on[0].b1 == 60 && std::fabs(double(on[0].at) - 0.39 * 0.125 * SR) < 300, "a late eighth still to come is heard, once");
         else check(on.empty(), "one that has gone by is not");
     }
+    // ---------------------------------------------------------------- a host goes to a place: what sounded before it is over, what is still to sound is heard
+    {
+        const auto from = [&](const std::string& text, double at, double place) { // (played from the top to `at`, then from `place`: the attacks after the jump, in sixteenths)
+            Rig r(text);
+            const double block = 64 / (0.125 * SR);
+            for (double p = 0; p < at - 1e-9; p += block) { r.e().setHostClock(true, 120, p); r.run(64, { 64 }); }
+            const long f0 = r.frame;
+            for (double p = place; p < place + 1.5; p += block) { r.e().setHostClock(true, 120, p); r.run(64, { 64 }); }
+            std::string s;
+            for (const Ev& x : r.only(0x90)) if (x.at >= f0) { char b[40]; std::snprintf(b, sizeof b, " %d@%.2f", x.b1, place + double(x.at - f0) / (0.125 * SR)); s += b; }
+            return s;
+        };
+        const auto is = [&](const std::string& got, const std::string& want, const std::string& what) { check(got == want, what + ":" + got); };
+        is(from(lone(n4(3, 60, 1), "\"groove\":-100,", 50, 16, 16), 8, 2.75), "", "a track half a sixteenth early: step 3 sounded at 2.5, and not again from 2.75");
+        is(from(lone(n4(3, 60, 1), "\"groove\":-100,", 50, 16, 16), 8, 2.25), " 60@2.50", "from 2.25 it is still to come");
+        is(from(lone(n4(3, 60, 1), "\"groove\":-100,", 50, 16, 16), 8, 3), " 60@3.00", "and from the very place it is written at it is played at once");
+        is(from(lone(n4(4, 60, 1, -40), "", 50, 16, 16), 8, 3.75), "", "a note's own offset, early");
+        std::string roll = n4(15, 60, 1, 40);
+        roll.insert(roll.size() - 1, ",\"r\":4");
+        is(from(lone(roll, "", 50, 16, 32), 8, 16), " 60@16.15", "a roll that runs over the bar's end: its last stroke is heard from the next bar");
+        // (and loose with the time: from any place, only what the song without the jump has there)
+        std::string all;
+        for (int s = 0; s < 32; ++s) all += (s ? "," : "") + n4(s, 40 + s, 1, s % 3 * 20 - 20);
+        const std::string loose = lone(all, "\"human\":100,\"groove\":-60,", 50, 16, 32);
+        Rig whole(loose);
+        for (double p = 0; p < 24; p += 64 / (0.125 * SR)) { whole.e().setHostClock(true, 120, p); whole.run(64, { 64 }); }
+        int wrong = 0, places = 0;
+        for (double place = 6.125; place < 20; place += 0.375) {
+            if (std::fabs(place - std::round(place)) < 1e-9) continue;
+            std::string want;
+            for (const Ev& x : whole.only(0x90)) { const double p = double(x.at) / (0.125 * SR); if (p >= place - 1e-6 && p < place + 1.45) want += " " + std::to_string(x.b1); }
+            std::string got = from(loose, 2, place), keys;
+            for (size_t i = got.find(' '); i != std::string::npos; i = got.find(' ', i + 1)) { const size_t z = got.find('@', i); if (std::stod(got.substr(z + 1)) < place + 1.45) keys += got.substr(i, z - i); }
+            ++places; wrong += keys != want;
+            if (keys != want) std::printf("     from %g:%s, not%s\n", place, keys.c_str(), want.c_str());
+        }
+        check(wrong == 0, "a loose track from " + std::to_string(places) + " places between the steps: the notes the song has from there (" + std::to_string(wrong) + " wrong)");
+    }
+    // ---------------------------------------------------------------- a render that ends where the song does has none of the next pass
+    for (const int end : { 0, 16 }) {
+        Rig r(lone(n4(0, 60, 1, -20) + "," + n4(8, 62, 1), "", 50, 16, 16));
+        Command c { Command::Play };
+        c.a = end;
+        r.st.command(c);
+        r.run(long(2 * SR), { 128 });
+        std::string s;
+        for (const Ev& x : r.only(0x90)) { char b[40]; std::snprintf(b, sizeof b, " %d@%.1f", x.b1, double(x.at) / (0.125 * SR)); s += b; }
+        check(s == (end ? " 60@0.0 62@8.0" : " 60@0.0 62@8.0 60@15.8"), std::string(end ? "PLAY to sixteenth 16: the early first note is the first pass's alone:" : "PLAY on and on: the next pass's early note sounds before the bar:") + s);
+    }
     // ---------------------------------------------------------------- however far the swing, no note ends before it starts
     {
         bool ends = true, any = true;

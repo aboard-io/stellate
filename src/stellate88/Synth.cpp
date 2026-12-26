@@ -346,7 +346,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.drv = DrvState(); // ---- the music driver (section 24): its tables from the top, tick 0 on this sample
     if (P.drv.on) {
         v.drv.on = true;
-        v.drv.chord[0] = note; v.drv.chordOwn[0] = v.own;
+        v.drv.chord[0] = note; v.drv.chordOwn[0] = v.own; v.drv.chordBy[0] = int8_t(v.by);
         v.drv.nchord = 1;
         v.drv.cut0 = P.cut;
     }
@@ -713,6 +713,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     owned(v, striking);
     v.pitchTarget = keyPitch(v.t, note);
     v.glideMs = glideTime(P, flags);
+    if (v.drv.nchord > 1) { v.drv.chord[0] = note; v.drv.chordOwn[0] = v.own; v.drv.chordBy[0] = int8_t(v.by); v.drv.nchord = 1; } // (gone on to another key: the chord it was cycling through is over)
     const double was = v.pitch;
     if (!glide || v.glideMs <= 0) v.pitch = v.pitchTarget;
     else if (v.pitch != v.pitchTarget) ++rt.glides;

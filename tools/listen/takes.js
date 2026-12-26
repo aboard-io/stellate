@@ -63,13 +63,14 @@ function sections(B, s) {
 async function band() { return (await import('../genre_songs.mjs')).band(); }
 
 async function plan() {
+  if (argv.includes('--list')) return JSON.parse(fs.readFileSync(opt('list'), 'utf8'));
   const B = await band(), genres = Object.keys(JSON.parse(fs.readFileSync('ui/genres.json', 'utf8')).genres), jobs = [], best = {};
   const list = genres.map(g => (isNaN(g) ? g : JSON.parse(fs.readFileSync('ui/genres.json', 'utf8')).genres[g].name));
   for (const genre of kind === 'bands' && names ? names.map(n => n.toUpperCase()) : list) {
     let s; try { s = B.build(null, { genre, seed }); } catch (e) { console.error(genre + ': ' + e.message); continue; }
     const rows = sections(B, s);
     if (kind === 'bands') {
-      const busy = r => r.notes.filter(n => n).length, most = Math.max(...rows.map(busy)), at = (rows.slice(1).find(r => busy(r) === most) || rows.find(r => busy(r) === most)).at;
+      const busy = r => r.notes.filter(n => n).length, bl = (s.meter === '128' ? 20000 : 15000) / s.bpm / 1000 * ({ 34: 12, 68: 12, 128: 12, 98: 18 }[s.meter] || 16), room = rows.filter(r => (1 - r.at) * s.band.bars * bl >= secs + 2), rowsIn = room.length > 1 ? room : rows.slice(0, 1), most = Math.max(...rowsIn.map(busy)), at = (rowsIn.slice(1).find(r => busy(r) === most) || rowsIn.find(r => busy(r) === most)).at;
       jobs.push({ id: 'band-' + slug(genre), kind: 'band', genre, at, sounds: s.tracks.map(t => t.name + ': ' + t.sound) });
       continue;
     }

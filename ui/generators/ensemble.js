@@ -225,40 +225,64 @@ function handed(tune, secs, name, range) {
 
 /** a hand that strums a stroke a step on a guitar's neck has more than one stroke: the strong ones are the whole chord, left to
  * ring; of the soft ones between, the left hand chokes those on the way up, a little lighter, and those on the way down brush the
- * top two strings. A strum with nothing to choke is another style, and is left as it is. bars: notes by bar, N steps each, changed
- * as they are. Strong: near the loudest of its own bar and the bars beside it, or the loudest its bar has. Gives the steps of a bar
- * where the hand chokes: never one that has a strong stroke */
+ * top two strings. A bar with nothing to choke is another style, and is left as it is. bars: notes by bar, N steps each, changed
+ * as they are. Strong: near the loudest of its own bar and the bars beside it, or the loudest its bar has. A choked stroke's notes
+ * are marked (hush), and keep the mark wherever they move until the damping is written for them; gives how many strokes are */
 function strummed(bars, N) {
-  const loudest = bars.map(l => (l || []).reduce((m, x) => Math.max(m, x.v), 0)), open = new Set(), soft = [];
+  const loudest = bars.map(l => (l || []).reduce((m, x) => Math.max(m, x.v), 0)), soft = [];
   const at = (b, s) => (bars[b + Math.floor(s / N)] || []).filter(x => x.s === (s + N) % N);
   bars.forEach((bar, b) => { for (const s of new Set((bar || []).map(x => x.s))) {
     const chord = at(b, s), v = Math.max(...chord.map(x => x.v));
-    if (v >= 0.8 * Math.max(loudest[b - 1] || 0, loudest[b], loudest[b + 1] || 0) || v === loudest[b]) { open.add(s); continue; }
+    if (v >= 0.8 * Math.max(loudest[b - 1] || 0, loudest[b], loudest[b + 1] || 0) || v === loudest[b]) continue;
     if (chord.length < 2 || chord.some(x => x.l > 1) || ![-1, 1].some(d => at(b, s + d).some(y => chord.some(x => x.n === y.n)))) continue;
-    soft.push({ s, chord });
+    soft.push({ b, s, chord });
   } });
-  const choke = new Set(soft.map(x => x.s).filter(s => s % 2 && !open.has(s))), drop = new Set();
-  if (!choke.size) return choke;
-  for (const { s, chord } of soft) {
-    if (choke.has(s)) chord.forEach(x => { x.v = Math.round(x.v * 0.85); });
-    else if (s % 2 === 0) chord.sort((x, y) => y.n - x.n).forEach((x, i) => { if (i > 1) drop.add(x); else x.v = Math.min(127, Math.round(x.v * 1.1)); });   // (two strings have to be heard beside four)
+  const chokes = soft.filter(x => x.s % 2), choking = new Set(chokes.map(x => x.b)), drop = new Set();
+  for (const { b, s, chord } of soft) {
+    if (s % 2) chord.forEach(x => { x.v = Math.round(x.v * 0.85); x.hush = 1; if (x.o < 0) x.o = 0; });   // (no sooner than its step, where the hand comes down)
+    else if (choking.has(b)) chord.sort((x, y) => y.n - x.n).forEach((x, i) => { if (i > 1) drop.add(x); else x.v = Math.min(127, Math.round(x.v * 1.1)); });   // (two strings have to be heard beside four)
   }
   bars.forEach((bar, b) => { if (bar) bars[b] = bar.filter(x => !drop.has(x)); });
-  return choke;
+  return chokes.length;
 }
-/** a swung off-beat written as its beat's last sixteenth moves to the eighth, where the song's swing takes it. lists: a pattern
- * and the ways its SUBs may go, {notes}, which go by what is written in any of them: a chord moves whole, or stays */
-function offBeats(lists, kit) {
-  const on = x => (kit ? x.n : 0) + ':', has = new Set(lists.flatMap(l => (l.notes || []).map(x => on(x) + x.s)));
-  for (const l of lists) if (l.notes) l.notes = l.notes.filter(x => {
-    if (!Number.isInteger(x.s) || x.s % 4 !== 3 || Math.abs(x.o || 0) > 20) return true;   // (further off than a player's touch, it is a third of a beat, or a grace)
-    if (has.has(on(x) + (x.s - 1))) return !kit;                                           // (the off-beat is taken: the kit's double goes, a line's run stays)
-    x.s -= 1; if (!kit) x.l = (x.l || 1) + 1;
-    return true;
-  });
+/** the notes of a pattern where they sound, its own and its SUBs': each with its list, and whether another may sound in the same
+ * pass. A SUB's way takes the place of the pattern's notes under it, and its notes are written from its own corner */
+function placed(p) {
+  const under = (u, x) => x.s >= u.s && x.s < u.s + u.len && x.n >= u.lo && x.n <= u.hi, subs = p.subs || [];
+  const all = (p.notes || []).map(x => ({ x, s: x.s, n: x.n, u: null, way: null, from: 0 }));
+  for (const u of subs) for (const way of u.vars) for (const x of way.notes || []) all.push({ x, s: x.s + u.s, n: x.n + u.lo, u, way, from: u.s });
+  const together = (a, b) => a.u && b.u ? a.way === b.way || a.u !== b.u : a.u ? !under(a.u, b) : b.u ? !under(b.u, a) : true;
+  return { all, together };
+}
+/** a swung off-beat written as its beat's last sixteenth moves to the eighth, where the song's swing takes it: a chord whole, or a
+ * drum's stroke, and only where the eighth is free every time it is heard. p: a pattern and its SUBs */
+function offBeats(p, kit) {
+  const { all, together } = placed(p), strokes = new Map(), gone = new Set(), moving = [];
+  const list = a => a.way || p;
+  for (const a of all) if (Number.isInteger(a.s) && a.s % 4 === 3) {
+    const of = strokes.get(list(a)) || strokes.set(list(a), new Map()).get(list(a)), k = a.s + ':' + (kit ? a.n : '');
+    of.set(k, [...(of.get(k) || []), a]);
+  }
+  for (const of of strokes.values()) for (const stroke of of.values()) {
+    if (Math.min(...stroke.map(a => Math.abs(a.x.o || 0))) > 20) continue;                  // (further off than a player's touch, it is a third of a beat, or a grace)
+    const first = stroke[0], before = all.filter(b => b.s === first.s - 1 && (!kit || b.n === first.n) && stroke.some(a => together(a, b)));
+    if (first.s - 1 < first.from) continue;
+    // the off-beat is taken: a line's run stays, and the kit's double goes, unless it is taken only in some of the ways
+    if (before.length) { if (kit && before.some(b => list(b) === list(first))) stroke.forEach(a => gone.add(a.x)); continue; }
+    moving.push(stroke);
+  }
+  for (const a of moving.flat()) { a.x.s -= 1; if (!kit) a.x.l = (a.x.l || 1) + 1; }
+  if (gone.size) for (const l of new Set(all.map(list))) l.notes = l.notes.filter(x => !gone.has(x));
+}
+/** the damping for the strokes a hand chokes (strummed), where they have come to stand: the steps of a pattern where every way of
+ * playing it has a choked stroke and none that rings. null: it has none. The marks are taken off */
+function hushed(p) {
+  const { all } = placed(p), hush = new Set(all.filter(a => a.x.hush).map(a => a.s));
+  for (const a of all) { if (!a.x.hush) hush.delete(a.s); delete a.x.hush; }
+  return hush.size ? hush : null;
 }
 
-const API = { COURSES, offBeats, secAt, looped, strummed, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, calling, pace, leadsIn, ringing, stopped, strung };
+const API = { COURSES, offBeats, hushed, secAt, looped, strummed, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, calling, pace, leadsIn, ringing, stopped, strung };
 root.S88Ensemble = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

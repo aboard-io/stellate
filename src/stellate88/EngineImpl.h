@@ -147,6 +147,7 @@ struct DrvState {
     float vib = 0;     // the vibrato now, semitones
     int chord[8] = {}, nchord = 0; // notes folded into this voice (chord > 0), ascending
     uint32_t chordOwn[8] = {};     // (and the stroke each came with: Voice::own)
+    int8_t chordBy[8] = {};        // (and the track: Voice::by)
 };
 // how long a note's glide takes (ms; 0 none): the patch's, a slide's 60 ms, or a driver's portamento (a tick at a time)
 inline float glideTime(const Patch& P, int flags) { return P.glide > 0 ? P.glide : (flags & Engine::NOTE_SLIDE) ? 60.f : P.drv.porta > 0 ? 1.f : 0.f; }
@@ -310,6 +311,7 @@ struct Engine::TrackRt : LiveRt {
     // after a jump: the steps before lookTo are only looked at for what still has to sound, at lookFrom or after it
     long lookTo = 0;
     double lookFrom = 0;
+    long lookPast = 0; // (and before this one, a note early or loose enough may have sounded before the jump)
     bool looking = false;
     long k = 0;
     int pass = 0;
