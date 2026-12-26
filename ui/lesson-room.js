@@ -88,9 +88,9 @@ function build(n, what, host, say) {
       if (!A.roomRefuses()) host.keep(JSON.parse(JSON.stringify(M.song)), sentence(spec.title));
     }, { title: msg('lesson-room-replace-the-open-song-with-the') })] : [])));
   // the step
-  const count = h('span.lr-count', null), goal = h('h3.lr-goal', null), ask = h('p.lr-ask', null), learned = h('p.lr-learned', null);
+  const count = h('span.lr-count', null), goal = h('h3.lr-goal', null), ask = h('p.lr-ask', null), why = h('p.lr-why', null), learned = h('p.lr-learned', null);
   const meter = h('div.lr-meter', { role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span.lr-span', null), h('span.lr-at', null)), score = h('p.lr-score', null);
-  const card = h('div.lr-card', { 'aria-live': 'polite' }, count, goal, ask, h('div.lr-far', null, meter, score), learned);
+  const card = h('div.lr-card', { 'aria-live': 'polite' }, count, goal, ask, why, h('div.lr-far', null, meter, score), learned);
   // the actions, over what they act on
   const play = k.button(msg('app-play'), () => (typeof view.play === 'function' ? view.play() : ex(view.play || 'room.play')), { icon: 'play' }), next = k.button(msg('lesson-room-skip'), () => ex(U.room.finished ? 'room.step' : 'room.next', U.room.finished ? { k: 0 } : {}), { main: true });
   const on = k.button('', () => { if (after && after.next && host.enter) host.enter(after.next.id); }, { main: true }), map = k.button(msg('lesson-room-all-lessons'), () => { if (after) after.open(); }); on.hidden = map.hidden = true;
@@ -102,6 +102,16 @@ function build(n, what, host, say) {
   if (!M.libraryLoaded) { const was = M.onLibrary; M.onLibrary = () => { if (was) was(); if (now === n && /still loading/.test(say.textContent || '')) say.textContent = ''; }; }
   n.el.replaceChildren(head, card, bar, body, say);
 
+  // a new step is read first: where its words have gone off the top (a phone, after the hands were busy below), the page goes
+  // back to them, once the hand that finished the step before has let go
+  let held = false, told = U.room.step + ':' + !!U.room.finished;
+  n.el.addEventListener('pointerdown', () => { held = true; }, true);
+  for (const e of ['pointerup', 'pointercancel']) n.el.addEventListener(e, () => { held = false; }, true);
+  const tell = () => {
+    const at = U.room.step + ':' + !!U.room.finished; if (at === told || held || U.room.phase === 'show') return;
+    told = at; if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start', behavior: root.S88Kit.reduced?.() ? 'auto' : 'smooth' });
+  };
+
   const top = () => {
     const R = U.room, s = step(), fin = !!R.finished, watching = R.phase === 'show', sc = fin || watching || !steps.length ? null : A.roomScore();
     live(count, fin + ':' + R.step, () => {
@@ -111,6 +121,7 @@ function build(n, what, host, say) {
       card.hidden = !steps.length;
     });
     live(ask, [fin, watching, R.step, watching ? R.said : ''].join(':'), () => { ask.textContent = fin ? msg('lesson-room-keep-playing-or-start-again-from') : watching ? sentence(R.said) || msg('lesson-room-watch-and-listen') : s ? String(s.ask || '') : ''; card.classList.toggle('is-watching', watching); });
+    live(why, fin || watching || !s ? '' : String(s.why || ''), () => { why.textContent = fin || watching || !s ? '' : String(s.why || ''); why.hidden = !why.textContent; });
     live(learned, R.praise || '', () => { learned.textContent = R.praise || ''; learned.classList.toggle('is-empty', !R.praise); });
     live(meter, sc ? [Math.round(sc.at * 200), sc.lo, sc.hi, sc.ok, sc.text].join(':') : '', () => {
       meter.parentElement.hidden = !sc; if (!sc) return;
@@ -138,7 +149,7 @@ function build(n, what, host, say) {
     if (!n.el.isConnected) return close();
     w.S88Host.nextFrame(); A.beat(w.S88Host.now()); // (what the commands keep for a frame is asked again)
     if (A.room() && A.room() !== spec) { if (view.close) view.close(); cancelAnimationFrame(n.raf); return build(n, what, host, say); } // (another genre: another lesson)
-    top(); view.paint();
+    top(); view.paint(); tell();
   };
   frame();
   // (which step it is, and of which genre, is in the address: HOUSE.3)

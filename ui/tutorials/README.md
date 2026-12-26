@@ -39,11 +39,16 @@ let tutorial = {
 | `title`, `about`, `finish` | Its name, what it is for, and what to say at the end |
 | `order` | Its place in the list, a number |
 | `song` | `"yours"` to work in the open song. Without it, the tutorial starts a new empty song, and asks first when the open one has notes |
+| `start` | How that new song is prepared: `bpm`, `key`, `scale`, `len` (steps before the notes go round), `bars` (of the first part), `chords` (`[["i", "MIN", 4]]`: what the lane of chords says) and `sounds` (`[[3, "Cello, model"]]`, or with a level from 0 to 100: `[[2, "GM synth bass 1", 56]]`). Its sounds do not follow the chords, so what is written is what is heard |
 | `steps` | The steps, in order |
 
-A step has a `goal` (a short heading), an `ask` (one or two sentences that name the controls as they are printed), a `check`, and a `recap` (what doing it showed). `at` is where **Show me** goes: `top`, `part 2`, `notes 1 3` (part 1, sound 3), `sound 3`, `mix` or `video`. `focus` lists places to mark, from the outside in: the last one that is on the screen gets the ring.
+A step has a `goal` (a short heading), a `why` (the reason a musician would give, in terms of what is heard), an `ask` (one or two sentences that name the controls as they are printed), a `check`, and a `recap` (what doing it showed). `at` is where **Show me** goes: `top`, `part 2`, `notes 1 3` (part 1, sound 3), `sound 3`, `mix` or `video`. `focus` lists places to mark, from the outside in: the last one that is on the screen gets the ring.
 
 A step can have a button of its own, for something the page has no control for: `do: {say: "Make them 3 beats long", run: "pattern.len", args: {value: 12}}` runs that command on the part and sound of `at`.
+
+The same button can write an example: `do: {say: "Write it for me", notes: [[1, "A1", 4], [7, "C2"]]}`, each note as its step, its name, its length and, if you like, its velocity. For one row of a kit, `drum: 1, notes: [1, 5, 9, 13]`. `own: true` first gives the part notes of its own. Make the example good music in its style: people learn from what they hear.
+
+The music goes round while the person works. So ask for Play early, and don't ask them to stop.
 
 Sounds, parts and steps count from 1, as they do on the screen.
 
@@ -63,6 +68,8 @@ These read a sound's notes. Say which with `track`, and `part` if it matters whi
 | `beside: true` | Two notes start on steps side by side |
 | `apart: 7` | Two notes that start together are seven semitones apart |
 | `len: 12` | The notes go round every 12 steps |
+| `between: 4` | Notes start on at least four places that are not on a beat |
+| `ends: ["G", "B"]` | The last note is one of these letters |
 | `long: 12` | One note lasts at least 12 steps |
 | `slides: 1`, `accents: 1` | That many notes slide, or are accented |
 | `in_key: true` | There are notes, and all are in the song's scale |

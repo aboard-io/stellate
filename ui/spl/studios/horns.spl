@@ -1,6 +1,6 @@
 # @title Horns & Breath
 # @icon studioCabinet
-# @about Sculpt brass flare, breath pressure, warm horn chorus and expressive vibrato
+# @about Make a synth speak like brass: breath, a slow start, two players and vibrato
 use "room"
 
 let room = {
@@ -9,30 +9,38 @@ let room = {
   setup: "racks/east-coast",
   track: 1,
   tempo: 94,
-  start: [uncable("OSC 1 PITCH"), uncable("OSC 2 PITCH"), turn("LADDER", "CUTOFF", 2.5), turn("LADDER", "CV 1 AMT", 6)],
-  knobs: [knobrange("LADDER", "CUTOFF", "Bell", 0.5, 32), knobrange("LADDER", "CV 1 AMT", "Breath", 0, 48),
-          knobrange("FILTER ENV", "DECAY", "Swell", 20, 2000), knobrange("LADDER", "REGEN", "Flare", 0, 1.2),
-          knobrange("OSC 2", "TUNE", "Section", 1, 1.03), knobrange("AMP ENV", "RELEASE", "Room", 20, 3000)],
+  # a phrase a horn player could play in one breath: G Bb C, held, and back down. The last step
+  # of the bar is a rest, for the player to breathe.
+  start: [uncable("OSC 1 PITCH"), uncable("OSC 2 PITCH"), turn("LADDER", "CUTOFF", 2.5), turn("LADDER", "CV 1 AMT", 6),
+          turn("AMP ENV", "RELEASE", 120), turn("AMP ENV", "ATTACK", 15), turn("AMP ENV", "SUSTAIN", 0.9), turn("FILTER ENV", "SUSTAIN", 0.6),
+          turn("OSC 2", "TUNE", 1), line([[0, 55, 2, 0], [2, 58, 2, 0], [4, 60, 6, 0], [10, 58, 1, 0], [11, 55, 4, 0]])],
+  knobs: [knobrange("LADDER", "CV 1 AMT", "Breath", 0, 48), knobrange("FILTER ENV", "ATTACK", "Slow start", 2, 300),
+          knobrange("OSC 2", "TUNE", "Section", 1, 1.03), knobrange("LADDER", "CUTOFF", "Brightness", 0.5, 32),
+          knobrange("LADDER", "REGEN", "Edge", 0, 1.2), knobrange("AMP ENV", "RELEASE", "Release", 20, 3000)],
   lesson: [
-    step("Push breath into the bell",
+    because("A horn blown softly is round. Blown hard, it is not only louder: it is brighter. Brightness is how we hear effort.",
+      step("More breath",
       [turn("LADDER", "CV 1 AMT", 28), listen(2500)],
-      "Turn BREATH up past the middle so each note opens with a brassy attack.",
-      turned("LADDER", "CV 1 AMT", "above", 18),
-      "Blowing harder steepens the air wave in a brass bore, lighting up upper harmonics on the swell."),
-    step("Shape the horn swell",
-      [turn("FILTER ENV", "DECAY", 850), listen(2500)],
-      "Raise SWELL so the brass flare holds warm before settling back.",
-      turned("FILTER ENV", "DECAY", "above", 500),
-      "Brass players shape every phrase with lung pressure: slow swells feel cinematic, fast punches cut like a stab."),
-    step("Double the horn section",
-      [turn("OSC 2", "TUNE", 1.012), listen(2500)],
-      "Turn SECTION up a touch to spread two horns across the ensemble.",
-      turned("OSC 2", "TUNE", "above", 1.006),
-      "Two brass players never match pitch to the exact cent; that gentle beating gives a horn section its weight."),
-    step("Add lip vibrato",
-      [cable("LFO TRI", "OSC 1 PITCH"), listen(2500)],
-      "Patch LFO TRI into OSC 1 PITCH for an expressive vibrato on held tones.",
-      patched("LFO TRI", "OSC 1 PITCH"),
-      "A gentle pitch shimmer on sustained notes turns a static synth horn into a living player.")
+      "Turn BREATH up past the middle. Each note opens bright, as if blown harder.",
+      turned("LADDER", "CV 1 AMT", "above", 25),
+      "In a brass tube a strong wave grows steep as it travels, and a steep wave has more high harmonics. Here the envelope opens the filter instead.")),
+    because("Now it is bright at once, like a plucked string. In a real horn the low harmonics speak first and the high ones follow a moment later. That small delay tells the ear it is brass.",
+      step("Let it speak",
+      [turn("FILTER ENV", "ATTACK", 70), listen(2500)],
+      "Turn SLOW START up to about two thirds. Each note begins dark and opens: bwah.",
+      both(turned("FILTER ENV", "ATTACK", "above", 35), turned("FILTER ENV", "ATTACK", "below", 160)),
+      "Under a tenth of a second is enough. Much longer, and the short notes are over before they open.")),
+    because("One wave is one player. Two players are never quite in tune, and the slow beating between them is what we call a section.",
+      step("Two players",
+      [turn("OSC 2", "TUNE", 1.008), listen(2500)],
+      "Turn SECTION up a little, to about a quarter. Listen to the long note shimmer.",
+      both(turned("OSC 2", "TUNE", "above", 1.004), turned("OSC 2", "TUNE", "below", 1.015)),
+      "About a tenth of a semitone is a section. Much more than that is out of tune.")),
+    because("A long note that never moves sounds like a machine. Players move it, five or six times a second, and only a little.",
+      step("Vibrato",
+      [cable("LFO TRI", "OSC 1 PITCH"), cable("LFO TRI", "OSC 2 PITCH"), listen(2500)],
+      "Patch LFO TRI into OSC 1 PITCH, then LFO TRI into OSC 2 PITCH. Listen to the long C.",
+      both(patched("LFO TRI", "OSC 1 PITCH"), patched("LFO TRI", "OSC 2 PITCH")),
+      "Both waves go together, so it is the note that moves. You hear it on the long note and hardly at all on the short ones."))
   ]
 }

@@ -1,7 +1,8 @@
 # A GENRE ROOM: a lesson in any genre, read from the genre itself (use "genre-room"). The machine hands the room the
 # genre you picked as `genre`, its record from the catalogue (ui/genres.json): tempo and swing, meter, mode, chords,
 # form, the drummer's lanes, the three themes and who plays them; and `form`, the sections of the song you will write,
-# in the song's order ({name: "VERSE", lead: true, parts: [0, 1, 2, 3]}). genre_room(genre, form) writes the lesson: hear the band's song,
+# in the song's order ({name: "VERSE", lead: true, parts: [0, 1, 2, 3], band: {kick: true, back: true, bass: 5, keys: ["A", "E"]}},
+# `band` being what the band plays in the first bar there). genre_room(genre, form) writes the lesson: hear the band's song,
 # then write it yourself, the most important section first (where the melody lives), a part at a time on NOTES, each
 # checked against the genre's rules, until every section is yours. Every genre in the catalogue makes one; change the
 # words here and every lesson changes. genre-ears.spl writes the other lesson (GENRE EARS): the band's song, heard
@@ -350,13 +351,22 @@ end
 
 # ---- what to write, and what to keep, for each part
 
-def drums_ask(g, sec)
+def drums_ask(g, sec, band)
   let k = lane(g, "K")
   let line = "On the grid, write the " + sec + "'s drums. "
-  if len(k) == 0
+  let kick = not has(band, "kick") or band.kick
+  let back = not has(band, "back") or band.back
+  if len(k) > 0 and not kick
+    line = line + "Leave the kick out here, so that it is missed"
+    if not back
+      return line + ". A few light hits are enough."
+    end
+  elif len(k) == 0
     return line + "This genre keeps the kick out: build the pulse from the other drums."
   end
-  if on_beats(g, k)
+  if len(k) > 0 and not kick
+    line = line
+  elif on_beats(g, k)
     line = line + "Put the kick on every beat"
   else
     line = line + "Put the kick on " + counts(g, k)
@@ -365,13 +375,20 @@ def drums_ask(g, sec)
   for i in lane(g, "C")
     push(s, i)
   end
-  if len(s) > 0
+  if len(s) > 0 and back
     return line + ", and the backbeat on " + and_list(counts_list(g, sort(s))) + "."
   end
   return line + "."
 end
 
-def bass_ask(g, sec)
+def bass_ask(g, sec, band)
+  if has(band, "bass") and band.bass > 0
+    let many = format("about {n} notes", {n: band.bass})
+    if band.bass == 1
+      many = "one long note"
+    end
+    return format("On the grid, write the {s}'s bass: {m} in the bar, low down, on {o}. The chords move it for you.", {s: sec, m: many, o: and_list(band.keys)})
+  end
   let t = g.themes[0]
   let n = max(2, len(hits(t, bar_steps(g))))
   let ds = degree_words(t, bar_steps(g))
@@ -393,12 +410,20 @@ def lead_ask(g, sec)
   return "On the grid, write the " + sec + "'s melody: four notes or more, in the scale, with rests to breathe. Sing it first, then write it."
 end
 
-def ask_for(g, sec, p)
+# why a part is written when it is, said the first time you write it
+def why_for(p)
+  return ["Drums first: every other part is heard against them, early, late or with them.",
+    "The lowest note tells the ear which chord it is. And the bass shares its octave with the kick, so listen to the two as one.",
+    "The keys fill the middle. If they never stop, there is no room left there for a tune.",
+    "Everything is ready now to hold up one voice. A tune needs rests, as a singer needs breath."][p]
+end
+
+def ask_for(g, sec, p, band)
   if p == 0
-    return drums_ask(g, sec)
+    return drums_ask(g, sec, band)
   end
   if p == 1
-    return bass_ask(g, sec)
+    return bass_ask(g, sec, band)
   end
   if p == 2
     return keys_ask(g, sec)
@@ -504,11 +529,19 @@ def genre_room(g, form)
     end
     for p in parts
       let goal = "Write the " + lower(sec.name) + "'s " + part_name(p)
-      let ask = ask_for(g, sec.name, p)
+      let band = {}
+      if has(sec, "band")
+        band = sec.band
+      end
+      let ask = ask_for(g, sec.name, p, band)
       if p == 0 and done > 0
         ask = section_words(sec.name) + " " + ask
       end
-      push(lesson, writestep(sec.name, p, goal, ask, recap_for(g, sec.name, p, done == 0)))
+      let one = writestep(sec.name, p, goal, ask, recap_for(g, sec.name, p, done == 0))
+      if done == 0
+        one = because(why_for(p), one)
+      end
+      push(lesson, one)
     end
     done = done + 1
   end

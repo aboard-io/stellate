@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
-const doc = root.document, KEEP = 's88.tutorials', TICK = 150, STEADY = 450; // (ms: a slider on its way past the right number is not there yet)
+const doc = root.document, KEEP = 's88.tutorials', TICK = 150, STEADY = 450, WRITING = 1500; // (ms: a slider on its way past the right number is not there yet, and who has written enough notes may have more to write)
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SCALE = { MAJOR: [0, 2, 4, 5, 7, 9, 11], MINOR: [0, 2, 3, 5, 7, 8, 10] };
 /** @type {any} */ let T = null; // the tutorial that is open: {id, t, p (its progress), phase, learned, okAt, fresh, score, was}
 /** @type {any} */ let g = null; let C = null, timer = 0, H = null;
@@ -35,6 +35,9 @@ const PATTERN = {
   on: (c, p) => { const has = notesOf(p).filter(n => !c.drum || n.n === c.drum - 1).map(stepOf); return [c.on.filter(x => has.includes(x)).length, c.on.length]; },
   pitches: (c, p) => [new Set(notesOf(p).map(n => n.n)).size, c.pitches],
   beside: (c, p) => { const at = new Set(notesOf(p).map(stepOf)); return [[...at].some(x => at.has(x + 1)) ? 1 : 0, 1]; },
+  // (off the beat, where a kick on every beat leaves room; and the letter the last one lands on)
+  between: (c, p) => [new Set(notesOf(p).map(stepOf).filter(x => x % 4 !== 1)).size, c.between],
+  ends: (c, p) => { const last = Math.max(-1, ...notesOf(p).map(n => n.s)); return [notesOf(p).some(n => n.s === last && [].concat(c.ends).includes(KEYS[n.n % 12])) ? 1 : 0, 1]; },
   apart: (c, p) => [notesOf(p).some(a => notesOf(p).some(b => stepOf(a) === stepOf(b) && b.n - a.n === c.apart)) ? 1 : 0, 1],
   len: (c, p) => [(p && p.len || 16) === c.len ? 1 : 0, 1, p ? 'Now ' + (p.len || 16) + ' steps' : ''],
   long: (c, p) => [notesOf(p).some(n => (n.l || 1) >= c.long) ? 1 : 0, 1],
@@ -68,6 +71,7 @@ const SONG = {
   scene_bars: (c, s, seen) => { const a = mine(seen)[0]; return [a && a.bars === c.scene_bars ? 1 : 0, 1, a ? 'Now ' + bars(a.bars) : '']; },
 };
 const WITH = ['track', 'part', 'drum', 'from', 'to', 'below'], EVENTS = ['listen', 'sweep', 'mixed'], mixOf = s => JSON.stringify([s.tracks.map(t => [t.level, t.eq]), s.mix || null]); // (EVENTS: heard or done, not left in the song. Once is enough)
+const more = st => [].concat(st.check).some(c => c.notes || c.changed || c.pitches);
 const far = list => list.reduce((a, r) => a + Math.min(1, Number(r[0]) / Number(r[1])), 0), isEvent = check => [].concat(check).some(c => EVENTS.some(k => k in c));
 /** how far a step is: {ok, have, need, say} */
 function score(check, s, seen) { let have = 0, need = 0, say = ''; const add = r => { const n = Number(r[1]), got = Math.max(0, Math.min(n, Number(r[0]))); have += got; need += n; if (!say && got < n) say = r[2] || (n > 1 ? got + ' of ' + n : ''); };
@@ -127,6 +131,7 @@ function target(st) { const l = [].concat(st.focus || []); for (let i = l.length
 const wait = async (yes, ms = 2600) => { const end = root.performance.now() + ms; while (!yes() && root.performance.now() < end) await new Promise(r => setTimeout(r, 60)); return yes(); };
 /** go to where a step happens: "top", "part 2", "notes 1 3" (part, sound), "sound 2", "mix", "video" */
 async function where() {
+  C.el.classList.remove('tells');
   const st = step(), [what, a, b] = String(st.at || 'top').split(' '), page = root.S88Surface, was = T, { U } = g;
   g.leave();
   if (what === 'top') return;
@@ -144,17 +149,42 @@ async function where() {
     const el = all(f)[0];
     if (el) { bring(el); break; }
   }
+  if (what === 'notes') { // (the notes find their own place a moment after they are drawn)
+    await wait(() => doc.querySelector('.roll')?.onscroll);
+    if (T !== was || T.phase !== 'step' || step() !== st) return;
+    rows();
+  }
   mark();
+}
+/** the rows a step is about, in sight and clear of the card: those of its example, or of the notes that are there */
+function rows() {
+  const roll = doc.querySelector('.roll'), pat = patOf(song(), g.U.k + 1, g.U.t + 1);
+  if (!step().at.startsWith('notes') || !roll || song().tracks[g.U.t].mode === 3) return;
+  const eg = [].concat(step().do || []).flatMap(d => d.notes || []).map(n => written(n).n), l = eg.length ? eg : notesOf(pat).map(n => n.n);
+  const at = n => doc.querySelector('.nekey[aria-label="' + KEYS[n % 12] + (Math.floor(n / 12) - 1) + '"]')?.getBoundingClientRect(), a = l.length && at(Math.max(...l)), b = l.length && at(Math.min(...l));
+  if (!a || !b) return;
+  const q = roll.getBoundingClientRect(), card = C.el.getBoundingClientRect(), loud = doc.querySelector(key('loud'))?.getBoundingClientRect();
+  const foot = Math.min(q.bottom, loud ? loud.top : q.bottom, card.top > q.top + 80 && card.left < q.right - 80 && card.right > q.left + 80 ? card.top : q.bottom), head = q.top + 24;
+  if (a.top < head || b.bottom > foot) roll.scrollTop += (a.top + b.bottom - head - foot) / 2;
 }
 
 // ================================================================ READING ONE
-const FIELDS = ['title', 'order', 'about', 'finish', 'song', 'steps'], STEP = ['goal', 'ask', 'at', 'focus', 'check', 'recap', 'do'];
+/** a note of an example as it is written, [step, "A1", length, velocity], or of one row of a kit, [step]: as the song keeps it, or null */
+function written(x, drum) {
+  if (drum && typeof x === 'number') x = [x];
+  if (!Array.isArray(x) || !(x[0] >= 1)) return null;
+  const m = drum ? null : /^([A-G]#?)(\d)$/.exec(String(x[1]));
+  if (!drum && !m) return null;
+  return { s: x[0] - 1, n: drum ? drum - 1 : KEYS.indexOf(m[1]) + 12 * (+m[2] + 1), l: drum ? 1 : x[2] || 2, v: x[drum ? 1 : 3] || 100 };
+}
+const FIELDS = ['title', 'order', 'about', 'finish', 'song', 'start', 'steps'], STEP = ['goal', 'why', 'ask', 'at', 'focus', 'check', 'recap', 'do'];
 /** what is wrong with a tutorial, in sentences */
 function problems(t) {
   const bad = [], text = v => typeof v === 'string' && !!v.trim(), odd = (o, ok, w) => { for (const k of Object.keys(o)) if (!ok.includes(k)) bad.push(w + ' has no field called ' + k); }; if (!t || typeof t !== 'object' || Array.isArray(t)) return ['Write let tutorial = {title, about, finish, steps}'];
   odd(t, FIELDS, 'A tutorial'); for (const k of ['title', 'about', 'finish']) if (!text(t[k])) bad.push('Give the tutorial its ' + k); if (t.song != null && t.song !== 'yours') bad.push('song is "yours", or left out for a new song'); if (!Array.isArray(t.steps) || !t.steps.length) return [...bad, 'Give the tutorial its steps'];
+  if (t.start) { odd(t.start, ['bpm', 'key', 'scale', 'len', 'bars', 'chords', 'sounds'], 'start'); for (const x of t.start.sounds || []) if (!Array.isArray(x) || !(x[0] >= 1) || !text(x[1]) || x[2] != null && !(x[2] >= 0 && x[2] <= 100)) bad.push('A sound of start is [track, name] or [track, name, level from 0 to 100]'); }
   t.steps.forEach((s, i) => { const at = 'Step ' + (i + 1); if (!s || typeof s !== 'object') { bad.push(at + ' is not {goal, ask, check}'); return; } odd(s, STEP, at); for (const k of ['goal', 'ask', 'recap']) if (!text(s[k])) bad.push(at + ' needs its ' + k); if (!/^(top|mix|video|part \d+|sound \d+|notes \d+ \d+)$/.test(s.at || '')) bad.push(at + ' needs where it happens: top, mix, video, part 1, sound 2 or notes 1 3');
-    for (const f of [].concat(s.focus || [])) if (!place(f)) bad.push(at + ' points at ' + f + ', which is none of: ' + Object.keys(PLACES).join(', ')); if (s.do && !(text(s.do.say) && text(s.do.run))) bad.push(at + ' has a button without its say or run'); const checks = [].concat(s.check || []).filter(c => c && typeof c === 'object'); if (!checks.length) bad.push(at + ' needs a check'); for (const c of checks) { odd(c, [...WITH, ...Object.keys(PATTERN), ...Object.keys(SONG)], 'The check of step ' + (i + 1)); if (!Object.keys(c).some(k => PATTERN[k] || SONG[k])) bad.push(at + ' checks nothing'); } });
+    for (const f of [].concat(s.focus || [])) if (!place(f)) bad.push(at + ' points at ' + f + ', which is none of: ' + Object.keys(PLACES).join(', ')); for (const d of [].concat(s.do || [])) { if (!text(d.say) || !text(d.run) && !Array.isArray(d.notes)) bad.push(at + ' has a button without its say, or its run or notes'); for (const n of d.notes || []) if (!written(n, d.drum)) bad.push(at + ' has a note that is not [step, note, length]: ' + JSON.stringify(n)); } const checks = [].concat(s.check || []).filter(c => c && typeof c === 'object'); if (!checks.length) bad.push(at + ' needs a check'); for (const c of checks) { odd(c, [...WITH, ...Object.keys(PATTERN), ...Object.keys(SONG)], 'The check of step ' + (i + 1)); if (!Object.keys(c).some(k => PATTERN[k] || SONG[k])) bad.push(at + ' checks nothing'); } });
   return bad;
 }
 /** the tutorial a script declares; it runs no commands */
@@ -167,16 +197,40 @@ async function read(src) {
 const store = () => { try { return JSON.parse(root.localStorage.getItem(KEEP) || '{}') || {}; } catch { return {}; } }, keep = () => { const s = store(); if (T && T.p) s[T.id] = T.p; try { root.localStorage.setItem(KEEP, JSON.stringify(s)); } catch { /* not kept */ } };
 const step = () => T.t.steps[T.p.at], here = () => (T.t.song === 'yours' && T.id !== 'bigger') || !!(T.p && T.p.song && song().id === T.p.song), hasNotes = () => song().tracks.some(t => (t.patterns || []).some(p => notesOf(p).length) || (t.clips || []).length);
 /** go to a step. `learned`: the one just done, whose recap is shown over this one's words */
-function at(i, learned) { const p = T.p, tr = song().tracks[(([].concat(T.t.steps[i].check)[0].track) || 1) - 1], cut = tr && tr.patch ? tr.patch.cut : 0; p.at = i; p.end = false; T.learned = learned == null ? -1 : learned; T.okAt = 0; T.fresh = true; T.score = null; T.was = null; p.seen = { scenes: p.seen ? p.seen.scenes : null, mix: mixOf(song()), lo: cut, hi: cut, change: p.seen ? p.seen.change : null }; T.lost = 0; keep(); draw(); look(); } // (looked at once: what is done from here on is done for this step)
+function at(i, learned) { const p = T.p, tr = song().tracks[(([].concat(T.t.steps[i].check)[0].track) || 1) - 1], cut = tr && tr.patch ? tr.patch.cut : 0; p.at = i; p.end = false; T.learned = learned == null ? -1 : learned; T.okAt = 0; T.fresh = true; T.score = null; T.was = null; g.U.len = 0; /* (a note pressed is two squares again, not as long as the last one that was held) */ p.seen = { scenes: p.seen ? p.seen.scenes : null, mix: mixOf(song()), lo: cut, hi: cut, change: p.seen ? p.seen.change : null }; T.lost = 0; keep(); draw(); C.el.classList.toggle('tells', !!T.t.steps[i].why); look(); } // (looked at once: what is done from here on is done for this step)
+/** the new song a tutorial works in. What is written is what is heard: no sound of it follows the chords, which would move the notes */
+function prepared(s, o) {
+  const lib = root.S88L;
+  for (const [t, name, level] of o.sounds || []) {
+    const tr = s.tracks[t - 1];
+    if (tr.mode === 3) tr.kit = structuredClone(lib.presetNamed('kits', name).kit); else tr.patch = lib.patchFrom(lib.presetNamed('patches', name));
+    if (level != null) tr.level = level;
+  }
+  for (const tr of s.tracks) { if (tr.mode !== 3) tr.follow = 'OFF'; if (o.len) for (const p of tr.patterns) p.len = o.len; }
+  if (o.bpm) s.bpm = o.bpm;
+  if (o.key) s.key = KEYS.indexOf(o.key);
+  if (o.scale) s.scale = o.scale;
+  if (o.bars) s.sections[0].bars = o.bars;
+  // (the lane of chords says what the notes make: [degree, quality, beats])
+  if (o.chords) { const l = o.chords.map(([deg, q, beats]) => ({ deg, q, inv: 0, beats: beats || 4 })); Object.assign(s.progs[0], { chords: l, home: { ...l[0] } }); }
+  return s;
+}
+/** a step's button: a command, or an example written where the step happens. A row of a kit is written over by itself; `own`: the part gets notes of its own first */
+function press(d) {
+  const [w, a, b] = step().at.split(' ');
+  if (w !== 'notes') { g.act(d.run, d.args || {}); return g.paint(); }
+  if (!song().sections[a - 1] || !song().tracks[b - 1]) return;
+  // Target the pattern even if the learner never opened Notes.
+  g.U.k = a - 1; g.U.t = b - 1;
+  if (d.own && shared()) g.N.run('cell.copyNotes', { k: a - 1, t: b - 1 });
+  if (d.notes) g.N.run('notes.put', { notes: [...(d.drum ? notesOf(patOf(song(), +a, +b)).filter(n => n.n !== d.drum - 1) : []), ...d.notes.map(n => written(n, d.drum))] });
+  if (d.run) g.N.run(d.run, d.args || {});
+  where();
+  g.paint();
+}
 function begin() {
   if (T.t.song !== 'yours') {
-    const s = g.blankSong(), lib = root.S88L;
-    if (T.id === 'drop') s.tracks[0].kit = structuredClone(lib.presetNamed('kits','Club kit').kit);
-    if (T.id === 'return') {
-      s.tracks[2].patch = lib.patchFrom(lib.presetNamed('patches','Grand piano, model'));
-      s.tracks[3].patch = lib.patchFrom(lib.presetNamed('patches','Cello, model'));
-    }
-    g.openSong(s, T.t.title);
+    g.openSong(prepared(g.blankSong(), T.t.start || {}), T.t.title);
   }
   T.p = { count: T.t.steps.length, song: song().id, done: [], at: 0 }; T.phase = 'step'; at(0); }
 function end(i) { T.p.end = true; T.phase = 'end'; T.learned = i; keep(); draw(); }
@@ -184,7 +238,7 @@ function end(i) { T.p.end = true; T.phase = 'end'; T.learned = i; keep(); draw()
 function follow(c, s, seen) {
   if (c.sweep) { const tr = s.tracks[(c.track || 1) - 1], v = tr && tr.patch ? tr.patch.cut : 0; seen.lo = Math.min(seen.lo, v); seen.hi = Math.max(seen.hi, v); } if (!c.listen) return;
   const on = g.playing(), pos = on ? g.barNow() * 16 : null, was = T.was; T.was = pos; if (!on) return; if (was != null && pos > was && pos - was < 32) seen.steps = (seen.steps || 0) + pos - was; if (!Array.isArray(c.listen)) return;
-  const l = s.sections.map(x => x.bars * (x.repeat || 1) * 16), total = l.reduce((a, b) => a + b, 0) || 1; let left = pos % total, k = 0; while (k < l.length - 1 && left >= l[k]) left -= l[k++]; if (c.listen[seen.heard || 0] === k + 1 && left >= Math.min(12, l[k] / 2)) seen.heard = (seen.heard || 0) + 1;
+  const l = s.sections.map(x => x.bars * (x.repeat || 1) * 16), total = l.reduce((a, b) => a + b, 0) || 1; let left = pos % total, k = 0; if (left < 4) seen.top = true; if (!seen.top) return; /* (it plays on from the step before: what counts is a hearing from the top) */ while (k < l.length - 1 && left >= l[k]) left -= l[k++]; if (c.listen[seen.heard || 0] === k + 1 && left >= Math.min(12, l[k] / 2)) seen.heard = (seen.heard || 0) + 1;
 }
 function tick() {
   if (!T || !T.t) return; if (T.phase === 'ask' && T.p && here()) { T.phase = T.p.end ? 'end' : 'step'; T.fresh = true; draw(); } if ((T.phase === 'step' || T.phase === 'end') && !here()) { T.phase = 'ask'; draw(); } // (Undo and Redo go in and out of its song)
@@ -196,13 +250,15 @@ function look() {
   if (before && !p.done[p.at] && !isEvent(before.check) && !score(before.check, s, p.seen).ok) { if (now - (T.lost = T.lost || now) < STEADY) return; const i = T.learned; p.done[i] = false; at(i); return; } // (Undo: the last one is to do again)
   T.lost = 0;
   if (p.done[p.at] && !sc.ok && !isEvent(st.check)) { p.done[p.at] = false; T.fresh = false; keep(); }
-  if (sc.ok && !p.done[p.at]) { T.okAt = T.okAt || now; if (T.fresh || now - T.okAt >= STEADY && !root.S88Plain.dragging) { p.done[p.at] = true; if (!T.fresh) { const i = p.at; if (i + 1 < T.t.steps.length) at(i + 1, i); else end(i); return; } keep(); } } else if (!sc.ok) T.okAt = 0; // (fresh: it was so already when the step came up, and is left for the person to go on)
+  if (sc.ok && !p.done[p.at]) { const edits = root.S88Doc.history.length; if (!T.okAt || edits !== T.edits) T.okAt = now; T.edits = edits; if (T.fresh || now - T.okAt >= (more(st) ? WRITING : STEADY) && !root.S88Plain.dragging) { p.done[p.at] = true; if (!T.fresh) { const i = p.at; if (i + 1 < T.t.steps.length) at(i + 1, i); else end(i); return; } keep(); } } else if (!sc.ok) T.okAt = 0; // (fresh: it was so already when the step came up, and is left for the person to go on)
   T.fresh = false; const said = JSON.stringify([sc, p.done[p.at]]); T.score = sc; if (said !== T.said) { T.said = said; meter(); }
 }
 
 // ================================================================ THE CARD
 function build() {
   const head = H('header', { title: msg('card-drag-to-move-it') }), body = H('div', { class: 'tbody', 'aria-live': 'polite' }), foot = H('footer'), el = H('section', { class: 'pl tcard', role: 'region', 'aria-label': msg('card-tutorial') }, head, body, foot), ring = H('div', { class: 'tring', 'aria-hidden': 'true', hidden: true }); doc.body.append(ring, el); C = { el, head, body, foot, ring };
+  // (on a phone a new step has the room to be read. A press on the page, or Show me, and the card is small again)
+  C.away = e => { if (el.contains(e.target)) return; el.classList.remove('tells'); if (T) T.okAt = 0; /* (a hand still at work is waited for) */ }; doc.addEventListener('pointerdown', C.away, true);
   for (const k of ['keydown', 'wheel', 'pointerdown']) el.addEventListener(k, e => { if (k !== 'keydown' || e.target.closest('button') && [' ', 'Enter'].includes(e.key)) e.stopPropagation(); });
   head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; head.setPointerCapture(e.pointerId); const move = q => { C.placed = true; el.classList.remove('goes'); Object.assign(el.style, { left: Math.max(4, Math.min(root.innerWidth - r.width - 4, q.clientX - x)) + 'px', top: Math.max(4, Math.min(root.innerHeight - 50, q.clientY - y)) + 'px', right: 'auto', bottom: 'auto', width: r.width + 'px' }); }; head.addEventListener('pointermove', move); const off = () => head.removeEventListener('pointermove', move); head.addEventListener('pointerup', off, { once: true }); head.addEventListener('pointercancel', off, { once: true }); });
 }
@@ -293,15 +349,7 @@ function draw() {
   else if (phase === 'ask') { C.body.replaceChildren(H('p', null, t.about), H('p', null, p ? 'Its song is not open now.' : 'It starts a new song. Undo brings this one back.')); C.foot.replaceChildren(H('span', { class: 'sp' }), button(msg('card-start-in-a-new-song'), 'tstart', begin, { go: true })); }
   else if (phase === 'end') { const r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, 'That is the end'), H('p', null, t.finish)].filter(Boolean)); if (T.id === 'drop') C.body.append(button(msg('card-part-2-make-the-drop-much'), 'tbigger', () => open('bigger', g), { go: true }));
     C.foot.replaceChildren(button(msg('card-save-as-a-disk'), 'tsave', () => g.saveDisk()), button(msg('card-again'), 'tagain', () => { T.p = null; offerBasics(); }), H('span', { class: 'sp' }), button(msg('app-close'), 'tdone', close, { go: true })); }
-  else { const st = step(), r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, st.goal), H('p', null, st.ask), st.do && H('p', null, button(st.do.say, 'tdo', () => { const [w, a, b] = st.at.split(' ');
-    if (w === 'notes') {
-      if (!song().sections[a - 1] || !song().tracks[b - 1]) return;
-      // Target the pattern even if the learner never opened Notes.
-      g.U.k = a - 1; g.U.t = b - 1;
-      g.N.run(st.do.run, st.do.args || {});
-      where();
-    } else g.act(st.do.run, st.do.args || {});
-    g.paint(); })), H('div', { class: 'tfar' })].filter(Boolean)); C.body.scrollTop = 0;
+  else { const st = step(), r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, st.goal), st.why && H('p', { class: 'why' }, st.why), H('p', { class: 'ask' }, st.ask), st.do && H('p', { class: 'tdos' }, [].concat(st.do).map(d => button(d.say, 'tdo', () => press(d)))), H('div', { class: 'tfar' })].filter(Boolean)); C.body.scrollTop = 0;
     C.foot.replaceChildren(button(msg('card-back'), 'tback', () => at(p.at - 1), { off: !p.at }), button(msg('card-show-me'), 'tshow', where), H('span', { class: 'sp' }), button(msg('card-skip'), 'tnext', () => { if (p.at + 1 < t.steps.length) at(p.at + 1); else end(-1); })); meter(); }
   if (study[T.id] && (phase === 'step' || phase === 'end')) {
     const [tip,label,path] = study[T.id];
@@ -341,7 +389,7 @@ function aside(el, thing) {
 }
 /** the ring round the thing the step talks about */
 function mark() { if (!C || !T) return; const el = T.phase === 'step' && !C.el.classList.contains('shut') && !T.p.done[T.p.at] && !doc.querySelector('.pl-pop') ? target(step()) : null; C.ring.hidden = !el; if (!el) return; const r = shown(el), x = Math.max(2, r.left - 5), y = Math.max(2, r.top - 5); Object.assign(C.ring.style, { left: x + 'px', top: y + 'px', width: Math.min(root.innerWidth - 2, r.right + 5) - x - 6 + 'px', height: Math.min(root.innerHeight - 2, r.bottom + 5) - y - 6 + 'px' }); aside(el, r); }
-function close() { keep(); clearInterval(timer); timer = 0; T = null; if (C) { C.el.remove(); C.ring.remove(); C = null; } }
+function close() { keep(); clearInterval(timer); timer = 0; T = null; if (C) { doc.removeEventListener('pointerdown', C.away, true); C.el.remove(); C.ring.remove(); C = null; } }
 /** put a tutorial's card up: where it was left, or at the start. `source`: a script of the person's own */
 async function open(id, page, source) {
   close(); g = page; H = root.S88Plain.h; await root.S88Rooms.need('tutorials/card.css'); const me = T = { id, t: null, p: null, phase: 'wait', learned: -1, okAt: 0, fresh: true };
