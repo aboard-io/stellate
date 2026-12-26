@@ -244,7 +244,7 @@ function mount(el, host, seg) {
   const view = { x: 0, px: 8, mid: 6300, py: .2, dy: 0, dh: 50 }; // the first sixteenth and px for one; the cents in the middle and px for one; the drums' scroll and row
   const mids = new Map(); // (where each chalk was last looked at)
   const bars = () => Math.max(1, E.songBars(M.song)), long = () => bars() * 16;
-  const TOP = () => (coarse.matches ? 44 : 36), LEFT = () => (width < 700 ? 34 : 66), paperHigh = () => height - TOP();
+  const MAP = 12, TOP = () => MAP + (coarse.matches ? 44 : 36), LEFT = () => (width >= 700 ? 66 : hand && drums() ? 52 : 34), paperHigh = () => height - TOP();
   const across = () => (width - LEFT()) / view.px;
   const X = x => LEFT() + (x - view.x) * view.px, Yp = c => TOP() + paperHigh() / 2 - (c - view.mid) * view.py;
   const Yd = v => height - v / 100 * view.dh + view.dy, Y = v => (drums() ? Yd(v) : Yp(v));
@@ -332,7 +332,7 @@ function mount(el, host, seg) {
           g.lineWidth = z.main ? 1.8 : 1;
           g.setLineDash(z.up === false || z.down === false ? [7, 5] : []);
           g.beginPath(); g.moveTo(from, Math.round(y) + .5); g.lineTo(to, Math.round(y) + .5); g.stroke();
-          if (i && !prev.includes(z.c) && b - a > 60) { g.font = '600 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.textAlign = 'left'; g.fillStyle = tone(.5); g.fillText(z.name, a + 8, y - 8); }
+          if (i && y > top + 16 && !prev.includes(z.c) && b - a > 60) { g.font = '600 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.textAlign = 'left'; g.fillStyle = tone(.5); g.fillText(z.name, a + 8, y - 8); }
           if (!seen.has(z.c) && !i) { seen.set(z.c, 1); names.push([y, z.name + (z.up === false ? '↓' : z.down === false ? '↑' : ''), z.main]); }
         }
       });
@@ -347,20 +347,29 @@ function mount(el, host, seg) {
       if (y < top + 7 || y > height - 6 || taken.some(q => Math.abs(q - y) < 14)) continue;
       taken.push(y);
       g.fillStyle = tone(main ? .95 : .7);
-      if (drums() && width < 700) { g.save(); g.textAlign = 'left'; g.font = '600 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.fillStyle = tone(.72); g.fillText(text, left + 4, y - view.dh / 2 + 9); g.restore(); g.fillText(String(Math.round((height + view.dy - y) / view.dh + .5)), left - 6, y); }
+      if (drums() && width < 700 && /\s/.test(text)) { const [one, ...rest] = text.split(' '); g.fillText(one, left - 5, y - 7, left - 7); g.fillText(rest.join(' '), left - 5, y + 7, left - 7); }
       else g.fillText(text, left - 6, y, left - 8);
     }
     // the bars, and the chords over them
-    g.fillStyle = dark ? 'rgba(18,24,22,.78)' : 'rgba(226,217,196,.92)'; g.fillRect(0, 0, width, top);
+    g.fillStyle = dark ? 'rgba(18,24,22,.78)' : 'rgba(226,217,196,.92)'; g.fillRect(0, 0, width, top); map(g, tone);
     g.textAlign = 'left';
     const wide = 16 * view.px, skip = wide > 26 ? 1 : wide > 13 ? 2 : wide > 6 ? 4 : 8;
     for (let b = Math.floor(view.x / 16); b * 16 < Math.min(long(), view.x + across()); b++) {
       if (b % skip || X(b * 16) < left - 4) continue;
-      g.fillStyle = tone(.62); g.font = '500 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.fillText(String(b + 1), X(b * 16) + 5, top * .27);
+      g.fillStyle = tone(.62); g.font = '500 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.fillText(String(b + 1), X(b * 16) + 5, MAP + (top - MAP) * .27);
     }
     g.font = `${k.to === 'chord' ? 700 : 600} 14px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif`;
     let free = -1;
-    chordNames(s, spans).forEach(([x, text]) => { const at = Math.max(left + 3, X(x) + 5); if (at < free || !text) return; g.fillStyle = tone(k.to === 'chord' ? 1 : .6); g.fillText(text, at, top * .7); free = at + g.measureText(text).width + 8; });
+    chordNames(s, spans).forEach(([x, text]) => { const at = Math.max(left + 3, X(x) + 5); if (at < free || !text) return; g.fillStyle = tone(k.to === 'chord' ? 1 : .6); g.fillText(text, at, MAP + (top - MAP) * .7); free = at + g.measureText(text).width + 8; });
+  }
+  /** the whole song in a line at the very top: what is drawn in it, and which bars are in sight. It is dragged to go to others */
+  const mapX = x => LEFT() + x / long() * (width - LEFT());
+  function map(g, tone) {
+    const left = LEFT(), s = song(), a = mapX(view.x), b = Math.max(a + 22, mapX(Math.min(long(), view.x + across())));
+    g.fillStyle = tone(.14); g.fillRect(left, 3, width - left, MAP - 5);
+    const l = K.drawn(s).filter(t => !K.of(s.tracks[t]).hide);
+    l.forEach((t, i) => { g.fillStyle = colourOf(t); for (const q of K.of(s.tracks[t]).strokes) { const z = K.box([q]); g.fillRect(mapX(z.x0 / K.FINE), 3 + i * (MAP - 5) / l.length, Math.max(2, (z.x1 - z.x0) / K.FINE / long() * (width - left)), Math.max(1.5, (MAP - 5) / l.length - .5)); } });
+    if (across() < long() - .5) { g.strokeStyle = tone(.95); g.lineWidth = 2; g.beginPath(); g.roundRect(Math.min(a, width - 23), 2, Math.min(b, width - 1) - Math.min(a, width - 23), MAP - 3, 3); g.stroke(); }
   }
   /** the chords in sight, by the names they are known by: [[from, name], ...] */
   function chordNames(s, spans) {
@@ -421,7 +430,7 @@ function mount(el, host, seg) {
     s.tracks.forEach((tr, t) => {
       const list = ghost(s, t); if (!list.length) return;
       const own = t === mine, drum = tr.mode === 3, place = drumPlace(t), quiet = tr.mute || solo && !tr.solo;
-      layer(g, t, (own ? .42 : drawn().length ? .24 : .34) * (quiet ? .4 : 1), .8, pen => {
+      layer(g, t, (own ? .42 : (drawn().length ? .24 : .34) * (drums() && !drum ? .6 : 1)) * (quiet ? .4 : 1), .8, pen => {
         for (const q of list) {
           if (q.at > view.x + across() + 1 || q.at + (q.len || 1) < view.x) continue;
           if (drum) pen.tick(X(q.at), place.y(q.pad * 100 + 50), q.v, place.room); else { const y = Yp(q.c); pen.line([[X(q.at) + 1, y, q.v * .8], [Math.max(X(q.at) + 3, X(q.at + q.len) - 2), y, q.v * .6]]); }
@@ -431,7 +440,7 @@ function mount(el, host, seg) {
     for (const t of K.drawn(s)) {
       const tr = s.tracks[t], c = K.of(tr), quiet = tr.mute || solo && !tr.solo, drum = tr.mode === 3, place = drumPlace(t);
       if (t === mine || c.hide || !c.strokes.length) continue;
-      layer(g, t, quiet ? .16 : .5, .74, pen => { for (const r of K.all(s, t)) mark(pen, shapeOf(r), drum ? place.y : Yp, drum ? place.room : 100, drum); });
+      layer(g, t, quiet ? .16 : drums() && !drum ? .3 : .5, .74, pen => { for (const r of K.all(s, t)) mark(pen, shapeOf(r), drum ? place.y : Yp, drum ? place.room : 100, drum); });
     }
     g.restore();
   }
@@ -483,6 +492,7 @@ function mount(el, host, seg) {
     lock.show();
     [...tools.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === tool)));
     acts.hidden = tool !== 5;
+    for (const b of acts.querySelectorAll('.pl-b')) b.disabled = !chosenOnes.length;
     straight.sees(some.length ? Math.round(some.reduce((n, q) => n + (q.q || 0), 0) / some.length) : 0);
     hint.hidden = drawn().some(t => K.of(s.tracks[t]).strokes.length) || !!live;
     save.disabled = !C.can('chalk.save', {});
@@ -646,7 +656,10 @@ function mount(el, host, seg) {
     keepIn(); if (!drums()) mids.set(T(), view.mid); soon();
   }, { passive: false });
 
-  function drop() { hush(); live = null; if (rubbed || move) { trial = null; front(); } rubbed = move = box0 = null; stale = true; show(); }
+  /** the bars in sight are those round a place of the line at the top */
+  let going = false;
+  const goTo = x => { view.x = (x - LEFT()) / (width - LEFT()) * long() - across() / 2; keepIn(); soon(); };
+  function drop() { going = false; hush(); live = null; if (rubbed || move) { trial = null; front(); } rubbed = move = box0 = null; stale = true; show(); }
   sheet.addEventListener('pointerdown', e => {
     if (e.button || nav && pointers.size > 1) return;
     e.preventDefault();
@@ -660,6 +673,7 @@ function mount(el, host, seg) {
     // (with a pen in the hand, a finger or the side of the hand only moves the paper)
     if (e.pointerType === 'touch' && penned && performance.now() - penned < 60000) { navFrom(); return; }
     e0 = e.pointerType;
+    if (y < (e.pointerType === 'mouse' ? MAP + 2 : MAP + 6) && across() < long() - .5) { going = true; goTo(x); return; }
     if (y < TOP()) { const bar = clamp(Math.floor(atX(x) / 16), 0, bars() - 1); C.exec('transport.locate', { bar }); say(msg('sheet-from-bar', { bar: bar + 1 })); return; }
     if (atX(x) > long() + .5) { say(msg('sheet-ends')); return; }
     if (tool === 4) { rubbed = { path: [], x, y }; rubTo(x, y); } else if (tool === 5) pick(x, y, e); else begin(x, y, e);
@@ -669,13 +683,14 @@ function mount(el, host, seg) {
     if (!pointers.has(e.pointerId)) { if (e.pointerType !== 'touch') { cursor = [x, y]; stale = true; } return; }
     pointers.set(e.pointerId, [x, y]); cursor = null;
     if (nav) return navTo();
+    if (going) return goTo(x);
     if (live) { const all = e.getCoalescedEvents?.() ?? []; for (const q of all.length ? all : [e]) onward(...spot(q), q); } else if (rubbed) rubTo(x, y); else if (move || box0) pickMove(x, y, e);
   });
   const up = e => {
     if (!pointers.delete(e.pointerId)) return;
     if (nav) { if (pointers.size) navFrom(); else nav = null; return; }
     if (e.type === 'pointercancel') return drop();
-    if (live) lift(); else if (rubbed) rubEnd(); else if (move || box0) pickEnd();
+    if (going) going = false; else if (live) lift(); else if (rubbed) rubEnd(); else if (move || box0) pickEnd();
   };
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) sheet.addEventListener(type, up);
   sheet.addEventListener('pointerleave', () => { cursor = null; stale = true; });

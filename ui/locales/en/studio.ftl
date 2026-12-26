@@ -1861,7 +1861,7 @@ notes-half-beat = Half beat
 notes-hear-it-and-choose-its-row = Hear it, and choose its row
 notes-how-loud-each-one-is = How loud each one is
 notes-how-often-it-plays = How often it plays
-notes-on-lines = On the lock’s lines
+notes-on-lines = On the lines
 notes-in-key = In the key
 notes-in-use = In use
 notes-join = Join
@@ -5291,7 +5291,7 @@ lock-snap = Snap
 
 ## Handwriting
 hand-title = Handwriting
-hand-about = Write on a blackboard and hear the chalk. It writes it again, in time.
+hand-about = Draw tunes, chords and drums in coloured chalk, on lines that know the harmony. Or write on a blackboard and hear the chalk.
 hand-use = Put up a board
 hand-use-tip = A board to write on, on a track of its own or the one you name. A preset gives an empty board something to say.
 hand-write = Write

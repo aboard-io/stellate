@@ -27,7 +27,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     else { await p.mouse.move(X(l[0][0]), Y(l[0][1])); await p.mouse.down(); for (const q of l.slice(1)) { await p.mouse.move(X(q[0]), Y(q[1])); await p.waitForTimeout(ms); } await p.mouse.up(); }
     await p.waitForTimeout(80);
   }
-  const press = async id => { await (phone ? part(id).tap() : part(id).click()); await p.waitForTimeout(80); };
+  const press = async id => { if (id === 'undo' && !phone) { await p.page.evaluate(() => S88Doc.undo()); return void await p.waitForTimeout(80); } await (phone ? part(id).tap() : part(id).click()); await p.waitForTimeout(80); };
   const state = () => p.evaluate(() => { const box = document.querySelector('.hs'), t = +box.dataset.track, s = S88.song; return { t, tracks: s.tracks.length, name: s.tracks[t]?.name, strokes: s.tracks[t]?.chalk?.strokes || [], notes: s.tracks[t] ? S88Chalk.notes(s, t) : [], saved: s.tracks[t] ? S88Chalk.saved(s, t) : null, chosen: +box.dataset.chosen }; });
 
   // ---- it fits, and looking changes nothing

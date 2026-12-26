@@ -82,13 +82,21 @@ function write(s, tr, step, cents) {
 
 // ======================================================================= the lines
 const named = n => M().noteName(n);
+/** a note of a chord by its own letter: over B the third is D sharp, and not E flat. (Where notes have other names than letters, theirs) */
+const LETTERS = 'CDEFGAB', PLACE = [0, 2, 4, 5, 7, 9, 11], STEP = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6];
+function spelt(ch, n) {
+  const root0 = /^([A-G])[#b]?-?\d*$/.exec(named(mod(ch.root, 12))), up = mod(n - ch.root, 12), name = named(n);
+  if (!root0 || !/^[A-G]/.test(name) || !ch.tones.some(x => mod(x, 12) === up)) return name;
+  const l = (LETTERS.indexOf(root0[1]) + STEP[up]) % 7, by = near6(mod(n, 12) - PLACE[l]);
+  return Math.abs(by) > 1 ? name : LETTERS[l] + (by > 0 ? '#' : by < 0 ? 'b' : '') + (Math.floor((n - by) / 12) - 1);
+}
 const kept = new Map(), keep = (id, make) => { let v = kept.get(id); if (!v) { if (kept.size > 80) kept.clear(); kept.set(id, v = make()); } return v; };
 /** the lines of the keys that KEEP lets through, as they are tuned */
-function ofKeys(s, tr, id, keepIt, main) {
+function ofKeys(s, tr, id, keepIt, main, name = named) {
   const tune = tr?.tuning || s.tuning;
   return keep(JSON.stringify([id, s.key, s.scale, tune || 0]), () => {
     const l = [];
-    for (let n = 0; n < 128; ++n) if (keepIt(n)) { const c = tuned(s, tr, n); if (c != null && c >= 0 && c <= TOP) l.push({ c, name: named(n), main: main(n) }); }
+    for (let n = 0; n < 128; ++n) if (keepIt(n)) { const c = tuned(s, tr, n); if (c != null && c >= 0 && c <= TOP) l.push({ c, name: name(n), main: main(n) }); }
     return l.sort((a, b) => a.c - b.c);
   });
 }
@@ -107,7 +115,7 @@ function ofSteps(s, k) {
 function spans(s, tr, k, from, to) {
   const pc = n => mod(n - (s.key || 0), 12) === 0;
   if (k.to === 'chord') return chords(s).filter(q => q.to > from && q.from < to).map(q => ({ from: Math.max(from, q.from), to: Math.min(to, q.to), id: q.id,
-    lines: ofKeys(s, tr, 'chord' + JSON.stringify(q.chord), n => q.chord.tones.some(x => mod(x + q.chord.root - n, 12) === 0) || mod(n - q.chord.bass, 12) === 0, n => mod(n - q.chord.root, 12) === 0) }));
+    lines: ofKeys(s, tr, 'chord' + JSON.stringify(q.chord), n => q.chord.tones.some(x => mod(x + q.chord.root - n, 12) === 0) || mod(n - q.chord.bass, 12) === 0, n => mod(n - q.chord.root, 12) === 0, n => spelt(q.chord, n)) }));
   const lines = k.to === 'free' ? [] : k.to === 'semi' ? ofKeys(s, tr, 'semi', () => true, pc) : k.steps?.length ? ofSteps(s, k) : ofKeys(s, tr, 'key', n => M().inScale(n, s), pc);
   return [{ from, to, id: k.to, lines }];
 }

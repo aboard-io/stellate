@@ -177,7 +177,12 @@
   .hs-tray { gap: 6px } .hs-chalks, .lock-row { width: 100% }
   .hs .hs-chalk { padding: 0 6px; flex: 0 1 auto } .hs-chalk > span:not([aria-hidden]) { max-width: 5.5em } .hs .hs-stub { width: 15px }
   .hs-chalks [data-k=more-chalks] { margin-inline-start: auto; padding: 0 6px !important }
-  .lock-b small { display: none } .hs .lock-b { flex: 0 1 auto; padding: 0 6px !important; max-width: 102px } .hs .lock-row > .rg { flex: 1 1 78px; padding-inline: 6px } .hs .lock-row > .rg b { padding-inline-start: 0 } .hs .lock-row > .pl-pick { width: 66px; padding-inline: 6px 18px }
+  /* (the word over the name, as in the note editor) */
+  .hs .lock-b:not([hidden]) { flex: 0 1 auto; display: grid !important; justify-items: start; align-content: center; gap: 0; padding: 0 8px !important; max-width: 90px } .lock-b > small { font-size: 12px; line-height: 15px } .lock-b > span { max-width: 100%; line-height: 20px } .hs .lock-b > :nth-child(3) { display: none }
+  /* (what is done to marks stands where the lock was, so the paper keeps nearly all its height) */
+  .hs[data-tool=select] .lock-row { display: none } .hs .lock-row > .rg { flex: 1 1 78px; padding-inline: 6px } .hs .lock-row > .rg b { padding-inline-start: 0 } .hs .lock-row > .pl-pick { width: 66px; padding-inline: 6px 18px }
   .hs-tools { width: 100% } .hs .hs-tools button { flex: 1 1 0; width: auto }
   .hs .hs-acts .pl-b { flex: 1 1 auto; padding: 0 6px !important } .hs .hs-acts .rg { flex: 1 1 100% }
 }
+/* (at a desk the bar of the program has Undo, and it is the same one) */
+@media (min-width: 900px) { .hs [data-k=undo] { display: none } }

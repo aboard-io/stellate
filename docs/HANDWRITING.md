@@ -8,7 +8,9 @@ knows the harmony. **Board** is the blackboard whose sound is the chalk itself; 
 "Let me scribble whole tracks and drum lines. Let it be very layered, I can see everything transparent on top of everything
 else. The combination of paper with chordal and scale locking is phenomenal."
 
-Three visions were written apart and then compared.
+Three visions were written apart and then compared. All three wanted clear sheets over one song, a tray of chalks that are
+tracks, ruled lines that are the lock, rolls from a scribble, and a drawing that stays after it is saved. Where they differed is
+said below.
 
 **What it is.** A stack of clear sheets, one for each track. Time runs across, in the song's own bars. A chalk is a track: its
 colour, its name, its sound. The chalk in hand is at full strength and brings its own ruling over the whole height (pitch lines,
@@ -23,7 +25,7 @@ or the lines of a kit); the others lie under it, seen through, and the rest of t
 | Shade | A held chord, which swells with the hand | A soft roll |
 | Scribble | Each turn of the hand is a note: a tremolo, a trill, a run | Each turn is a stroke: a roll |
 | Rubber | Rubs out what is under it. What is left on either side stays | |
-| Hand | Takes hold of marks: move, copy, stretch, turn over, straighten | |
+| Select | Takes hold of marks: move, copy, stretch, invert, reverse, straighten. With none chosen it is all of this chalk's | |
 
 - **Slides or Keys** is the chalk's own. A violin slides: one line is one bowed note, bent as it is drawn. A piano has keys: each
   ruled line that is crossed is a new note, and a wobble on one line is not. The chalk starts as its instrument would.
@@ -37,16 +39,41 @@ or the lines of a kit); the others lie under it, seen through, and the rest of t
 - **Straighten** eases marks to the lines and the grid by an amount. It is kept beside the mark, always worked out from the hand
   as it was drawn, and never touches loudness, vibrato or how dense a roll is. One Undo.
 
-**One calculation.** The notes are a function of the marks, the lock, the chords and the tempo (`ui/os/music/chalk.js`). The
+**One calculation.** The notes are a function of the marks, the lock, the chords and the tempo (`ui/os/doc/chalk.js`). The
 picture, the preview and the saved clips all come from it, so they cannot differ. While the room is open the engine plays the song as it
 would be if everything were saved.
 
 **Save to grid** writes ordinary notes in ordinary clips, where they were drawn: other parts that share a pattern keep theirs. The notes that came from the
 sheet are marked, so saving again replaces them and no others. The drawing stays with its track, and the clip opens it again.
 
-**Left out.** Handwriting recognition, making new tunings here, automatic accompaniment, turning Board writing into tunes, a drum strip of
-its own at the bottom (the drums have the whole sheet when their chalk is in hand; one of the three wanted the strip, but a finger needs
-44 px and a kit has eight lines), and a lock for each mark.
+**The drums of the others** lie as a small strip at the foot of the sheet while a pitched chalk is in hand, and have the whole sheet
+when theirs is. (One of the three wanted the strip always to be drawn on. A finger needs 44 px and a kit has eight lines.)
+
+**Left out.** Handwriting recognition, making new tunings here, automatic accompaniment, turning Board writing into tunes, and a lock
+for each mark. One of the three would have kept each mark by the number of its line, so that a new scale carries it by degrees. Here
+the mark keeps the height at which it was drawn and goes to the nearest line, so the picture never jumps.
+
+| File | What it has |
+| --- | --- |
+| `ui/os/doc/lock.js` | The lock: which lines there are at a step, what a pitch and a time are drawn to, and how a line is written as a key and a bend |
+| `ui/os/doc/chalk.js` | The marks: how they are thinned and kept, the notes they are, rubbing, changing, and writing them in clips |
+| `ui/os/app/lock.js`, `ui/os/app/chalk.js` | The commands: `track.lock`, and `chalk.new`, `draw`, `rub`, `remove`, `change`, `straighten`, `set`, `save` |
+| `ui/lock-pick.js` | The lock as a page shows it, for the sheet and for the note editor |
+| `ui/handwriting-sheet.js`, `ui/handwriting-room.js`, `ui/handwriting-art.js` | The sheet, the switch between the two halves, and the chalk |
+| `tests/commands/chalk.js`, `tests/browser/chalk.mjs` | Marks to notes, locks, straightening, saving; and the room by finger and by mouse |
+
+**What it costs.** A mark is kept as the few points that draw the same line: about 300 bytes for a phrase, 30 for a hit. A chalk holds
+1200 marks and 12000 points. Nothing of it is sent to the engine, which gets notes.
+
+**The lock in the note editor.** It was on the machine's Notes page, as a button for `track.snap` and a list of rows (all, scale, chord,
+in use). When those screens were taken out the commands stayed, but nothing on the page set them: only a dragged note went to the key, and a new
+one did not. The editor now has **Lines**, the same button as the sheet. A note that is written, painted or moved goes to the nearest line, by any
+strength over 0, because a note has one key; a line between two keys gives the key a bend. **View** can show only the rows with lines.
+Hold Command (or Ctrl) while moving and neither the lock nor the grid holds the note.
+
+**Weak.** A swell is not heard while the hand is drawing it, only when it plays: the engine takes a live note's loudness once. While the song
+plays, a line under the hand is heard in steps. The sound of a chalk is changed on its track, not here. The sheet ends where the song does.
+A real pen and a real phone have not been tried.
 
 # The board
 

@@ -173,7 +173,8 @@ function grain(g, color, side) {
     for (let k = 0; k < (side ? 5200 : 8000); k++) {
       t.globalAlpha = (side ? .2 : .3) + (side ? .5 : .7) * lot(k + 5);
       const s = .8 + (side ? .6 : 1.3) * lot(k + 9) ** 3;
-      t.fillRect(lot(k + .1) * size, lot(k + .2) * size, side ? 3 + 15 * lot(k + 13) : s, s);
+      const x = lot(k + .1) * size, y = lot(k + .2) * size, w = side ? 3 + 15 * lot(k + 13) : s;
+      t.fillRect(x, y, w, s); if (x + w > size) t.fillRect(x - size, y, w, s); // (no seam from one tile to the next)
     }
     grains.set(key, tile);
   }

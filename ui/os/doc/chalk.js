@@ -236,10 +236,14 @@ const notes = (s, t) => all(s, t).flatMap(r => r.notes).sort((a, b) => a.at - b.
 
 // ======================================================================= the notes, in the song
 const LOUD = 'VOICE VOLUME', SLIDE = () => M().MOD_SRCS.indexOf('SLIDE');
+const divOf = tr => M()._internal.DIV_STEPS[tr.div ?? 1];
+/** the step a note is written on, of all the song's: the nearest, for the engine moves a note no more than half a step from its own.
+ *  So a hit a moment before a bar is the bar's first, and early */
+const due = (s, tr, z) => clamp(Math.round(z.at / divOf(tr)), 0, Math.round(root.S88Edits.songBars(s) * 16 / divOf(tr)) - 1);
 /** a note as a pattern keeps it: from the pattern's first step, in the track's own steps. Its curves are what was drawn */
 function kept(s, tr, z, start) {
-  const div = M()._internal.DIV_STEPS[tr.div ?? 1], at = (z.at - start) / div, step = Math.floor(at + 1e-6), o = Math.round((at - step) * 100);
-  const base = { s: step + (o >= 100 ? 1 : 0), o: o >= 100 ? 0 : o, l: clamp(Math.round(z.len / div * 1000) / 1000, .05, 256), v: z.v, ink: 1 };
+  const div = divOf(tr), step = due(s, tr, z) - Math.round(start / div), o = clamp(Math.round(((z.at - start) / div - step) * 100), -50, 50);
+  const base = { s: step, o, l: clamp(Math.round(z.len / div * 1000) / 1000, .05, 256), v: z.v, ink: 1 };
   if (z.pad != null) return M().note({ ...base, n: z.pad, l: 1 });
   const w = K.write(s, tr, z.at + .01, z.c); if (!w) return null;
   const x = {}, t = v => Math.round(clamp(v / div, 0, 1000) * 1000) / 1000, r2 = v => Math.round(v * 1000) / 1000;
@@ -283,11 +287,12 @@ function write(s, t) {
   const tr = s.tracks[t], ink = of(tr), list = notes(s, t), bars = new Set(), spb = Cells().steps(tr);
   for (let i = 0; i < ink.put.length; i += 2) for (let b = 0; b < ink.put[i + 1]; ++b) bars.add(ink.put[i] + b);
   const now = new Set();
-  for (const z of list) for (let b = Math.floor((z.at + 1e-6) / 16); b < Math.max(Math.floor((z.at + 1e-6) / 16) + 1, Math.ceil((z.at + z.len - .3) / 16)); ++b) { bars.add(b); now.add(b); }
+  const first = z => Math.floor(due(s, tr, z) / spb);
+  for (const z of list) for (let b = first(z); b < Math.max(first(z) + 1, Math.ceil((z.at + z.len - .3) / 16)); ++b) { bars.add(b); now.add(b); }
   const group = set => { const l = []; for (const b of [...set].sort((x, y) => x - y)) { const q = l.at(-1); if (q && q[0] + q[1] === b && q[1] < Math.floor(256 / spb)) q[1]++; else l.push([b, 1]); } return l; };
   let w = s; const ops = [], add = l => { ops.push(...l); w = O.applyAll(w, l); };
   for (const [from, n] of group(bars)) {
-    const rest = beside(w, t, from, from + n), mine = list.filter(z => z.at >= from * 16 - 1e-6 && z.at < (from + n) * 16 - 1e-6).map(z => kept(s, tr, z, from * 16)).filter(Boolean).filter(q => q.s < n * spb);
+    const rest = beside(w, t, from, from + n), mine = list.filter(z => first(z) >= from && first(z) < from + n).map(z => kept(s, tr, z, from * 16)).filter(Boolean).filter(q => q.s < n * spb);
     const src = { len: n * spb, notes: [...rest.notes, ...mine].sort((a, b) => a.s - b.s || a.n - b.n), mangles: rest.mangles, lanes: rest.lanes };
     if (src.notes.length > 4096) return { why: 'full' };
     const r = Cells().paste(w, t, from, { long: n * spb, drum: tr.mode === 3, steps: spb, notes: { from: 0, to: n * spb, src, at: 0, plays: 0, die: [1, t, 0, 0], name: String(tr.name).slice(0, 16) } }, true);

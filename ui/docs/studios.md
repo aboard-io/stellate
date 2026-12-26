@@ -593,26 +593,64 @@ The insert [AQUARIUM](ref/ref-inserts.md) plays with the room closed. A script u
 
 ## Handwriting
 
-[Handwriting](#lab:handwriting) is a blackboard. Write your name and hear it: scrape, tap, tap, squeal.
-Lift the chalk and the board writes it again, in time.
+### The sheet
 
-To make a shaker with a hand in it:
+[Handwriting](#lab:handwriting) opens on a sheet of slate. Each chalk is a track with a colour, a name and a sound. A sheet with nothing on it starts with the violin.
 
-1. Write something quick, such as a zigzag. Let go.
-   The board plays it round and round, in the nearest whole number of beats. Press play and it keeps to the song.
-2. Turn up **Angle**.
-   The chalk stutters, as a teacher's does, and draws a dotted line. Each dot is a hit.
-3. Under **More**, on a phone, choose **Dots** to put them in time: two, three, four, six or eight in a beat.
-   **Ruler** pulls the taps to the sixteenths.
-4. Take the pencil for a hat, or the marker for a bird. **Squeal** says how loud it may get.
-5. Under **Use it**, send the hits to a drum track, or the height of the stroke to the cutoff of a synth.
+Try this first.
 
-**Another board** starts a second line on a track of its own. A pen presses as hard as you do. With a finger or a mouse,
-a slow stroke counts as a heavy one.
+1. With the violin, draw a tune. You hear it as you draw. Draw higher for higher notes.
+2. Tap **Lines**, then **Chords**. Listen to your tune fit the harmony.
+3. Tap **+ Chalk**, choose **Drums** and tick out a beat.
+4. Tap **Loop** to repeat the bars in sight while you draw along. Then tap **Save to grid**.
 
-By keyboard, hold an arrow key to draw and press Space to tap.
+**+ Chalk** offers Violin, Voice, Flute, Keys, Bells, Chords, Bass, Drums or a track from your song.
 
-The board plays on with the room closed. A script uses [the lab commands](ref/cmd-labs.md).
+The sheets are clear and lie one over another. Your chalk is bright. The others show through, with the song’s other tracks faint behind them. Tap a chalk to take it. Tap again to choose how it draws, sliding like a violin or striking keys like a piano. You can also hide, mute or solo it.
+
+Thicker strokes sound louder. Press harder with a pen or move more slowly with a finger or mouse.
+
+- **Line** draws a tune.
+- **Dots** makes short notes. Drag for a row in time.
+- **Shade** makes a held chord that swells.
+- **Scribble** plays a note at each turn of your hand. Try a roll, trill, tremolo or run.
+- **Rubber** rubs out marks.
+
+Drums have a line each. A tick is a hit, a longer tick a louder hit. Scribble for a roll.
+
+**Lines** rules the sheet and pulls your drawing towards the lines. Choose the song’s key or try **Chords**. Only the notes of the current chord appear, so the lines move with the harmony. You can also choose **Scales**, **Pure ratios**, scales from around the world, **Every key** or **Free**.
+
+**Pull** sets the strength. At 0% your hand is left alone. Glides stay glides. Change the lines and your drawing settles on the new ones. Try one tune in several scales.
+
+The grid and **Snap** do the same for time. A little **Snap** keeps the feel of your playing. At 100% the timing is exact.
+
+With **Select**, tap a mark or draw round several. Move them, stretch them by the handle or choose **Copy**, **Invert**, **Reverse** or **Rub out**. Choose how much to **Straighten** them. They ease towards the lines and grid, keeping their loudness and vibrato.
+
+**Save to grid** writes ordinary notes with their loudness and bends into clips on the chalk’s track. It tells you which bars. The drawing stays. Saving again replaces only the drawing’s own notes.
+
+A dot on a chalk means some marks aren’t in the grid yet. You’ll hear them with the sheet open. Close it and only saved notes play. To return, choose **Open the drawing** in the clip’s menu.
+
+Use two fingers or the wheel to move the sheet and zoom. The thin line at the very top is the whole song: drag along it to go to other bars. The arrow keys move between lines and along the grid. Space puts down a dot. Enter starts and ends a line.
+
+Each chalk holds 1,200 marks. The page button switches from slate to paper.
+
+The note editor has the same **Lines**, so notes you put or move there go to them too.
+
+### The board
+
+In [Handwriting](#lab:handwriting), press **Board** at the top to open the blackboard. Write your name and listen. Scrape, tap, tap, squeal. Lift the chalk and the board writes it again, in time.
+
+Try making a shaker that keeps the rhythm of your hand.
+
+1. Draw a quick zigzag and let go. The board repeats it, fitting it to the nearest whole number of beats. Press play to keep it in time with the song.
+2. Turn up **Angle**. The chalk stutters and draws a dotted line. Each dot is a hit.
+3. Choose **Dots** to fit two, three, four, six or eight hits into a beat. On a phone, look under **More**. **Ruler** pulls the taps towards sixteenth notes.
+4. Take the pencil for a hi-hat or the marker for a bird. **Squeal** sets how loud it can get.
+5. Under **Use it**, send the hits to a drum track or the height of the stroke to a synth’s filter cutoff.
+
+**Another board** starts a second line on its own track. A pen follows your pressure. With a finger or mouse, a slow stroke counts as a heavy one. Hold an arrow key to draw or press Space to tap.
+
+The board keeps playing when you close the room. A script uses [the lab commands](ref/cmd-labs.md).
 
 ## Fork
 

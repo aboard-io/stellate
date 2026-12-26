@@ -188,6 +188,20 @@ module.exports = (H, assert) => {
       const i = C.ctx().pat.notes.length - 1; C.exec('notes.set', { to: [[i, { n: 65, x: null }]] });
       assert.deepEqual(C.ctx().pat.notes.find(n => n.s === 0 && n.n === 65).x, {});
     },
+    async 'chalk: a hit a moment before the beat is written on the beat and early, as far as the engine can move one'() {
+      const t = await sheet('drums', { to: 'semi', time: 0 });
+      draw(t, K.stroke(0, [[3.94, 130, 90]]), K.stroke(0, [[15.95, 30, 90]]), K.stroke(0, [[20.4, 30, 90]]));
+      C.exec('chalk.save', { t });
+      const l = written(t); near(l.find(q => q.n === 1).at, 3.94, .02);
+      assert.deepEqual(l.filter(q => q.n === 0).map(q => Math.round(q.at)), [16, 20], 'the one before the bar is the bar\u2019s first');
+      assert(l.every(q => Math.abs(q.o || 0) <= 50), JSON.stringify(l.map(q => [q.s, q.o])));
+    },
+    async 'lock: the lines of a chord have its own letters'() {
+      const t = await sheet('chords', { to: 'chord' }), prog = { ...M.song.progs[0], chords: [{ root: 'B', q: '7', beats: 4 }, { root: 'F', q: 'MIN', beats: 4 }] };
+      doc.dispatch([O.set(['progs'], [prog])], { label: 'x' });
+      const names = at => [...new Set(L.linesAt(M.song, M.song.tracks[t], L.of(M.song.tracks[t]), at).map(q => q.name.replace(/-?\d+$/, '')))].sort().join(' ');
+      assert.equal(names(0), 'A B D# F#'); assert.equal(names(16), 'Ab C F');
+    },
     async 'chalk: a clip knows that it was drawn, for as long as the drawing is there'() {
       const t = await sheet('melody'); draw(t, slope(18, 6000, 26, 6700)); assert(!K.inked(M.song, t, 0, 64));
       assert.equal(Cells.clips(M.song, t).length, 0, 'no empty clips in the song');
