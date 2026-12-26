@@ -189,7 +189,7 @@ Add an entry to `ui/presets/consoles.json`. It needs no code.
 |---|---|
 | `name`, `place`, `era`, `method`, `about` | What it is called and what it is |
 | `basis` | `reported`, `partly` or `guess` |
-| `genres`, `folders`, `families` | Whose songs start through it (`ui/genres/FOLDER`) |
+| `genres`, `folders`, `families` | Whose songs start through it (`ui/spl/genres/FOLDER`) |
 | `parts[]` | `for`: words of a sound's name, or roles in capitals (`DRUMS BASS LEAD VOICE PAD KEYS ANY`). `is`, `why`: its name and reason |
 | `parts[].level`, `pan`, `width`, `dynamics` | dB against the front part; -100 to 100, or a list used in turn; %; % |
 | `parts[].eq` | `low` [dB, Hz], `mid` [dB, Hz, Q], `high` [dB, Hz], `cut` Hz |
