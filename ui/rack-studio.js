@@ -693,7 +693,7 @@ function turned(node, name, label, to, done, held) {
 function putBack(was) {
   const O = root.S88Ops, now = song(), t = state.track, a = was && was.tracks[t], b = now && now.tracks[t]; if (!a || !b) return;
   const ops = [...(was.bpm !== now.bpm ? [O.set(['bpm'], was.bpm)] : []), ...['inserts', 'patch', 'patterns', 'mode', 'level', 'sends', 'kit'].filter(k => a[k] !== b[k] && a[k] !== undefined).map(k => O.set(['tracks', t, k], a[k]))];
-  if (ops.length) root.S88Doc.dispatch(ops, { label: 'TURN', history: false });
+  if (ops.length) root.S88App.editBy(ops, 'TURN', null, { history: false });
 }
 function finishTurn() {
   const t = state.turn; if (!t) return; state.turn = null; clearTimeout(t.next); clearTimeout(t.end);
