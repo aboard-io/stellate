@@ -73,6 +73,7 @@ public:
     LossMotion motion;
     void attach(int16_t* storage, long cap) {
         for (int p = 0; p < 3; ++p) pages[p] = storage != nullptr ? storage + 2 * p * cap : nullptr; // (none: a loop that has no copy)
+        most = storage != nullptr ? cap : 0; // (they may be shorter than the loop could be: a loop longer than they are has no copy till they are made again)
         reset();
     }
     void reset() {
@@ -88,7 +89,7 @@ public:
         interrupt();
     }
     void recall(const LossRecall& r, long len) {
-        if (!pages[0] || !r.generation || r.first.size() != 2*size_t(len) ||
+        if (!pages[0] || len > most || !r.generation || r.first.size() != 2*size_t(len) ||
             (r.generation > 1 && r.latest.size() != r.first.size())) return;
         reset();
         std::copy(r.first.begin(), r.first.end(), pages[0]);
@@ -127,7 +128,7 @@ public:
     // skipping frames. The maximum work per audio sample is bounded.
     void tick(const CopySettings& settings, const int16_t* dry, long len,
               double phase, double increment, double sr) {
-        const bool enabled = pages[0] != nullptr && (settings.mode == 2 || (settings.mode == 1 && !generation));
+        const bool enabled = len <= most && (settings.mode == 2 || (settings.mode == 1 && !generation));
         if (!enabled) { interrupt(); return; }
         if (previous >= 0 && std::abs(phase - expected) > 1e-6 &&
             std::abs(std::abs(phase - expected) - 1) > 1e-6) interrupt();
@@ -300,6 +301,7 @@ private:
     unsigned passNo = 0; // (counts the passes begun: a frame the inserts give back is posted to its own)
     long length = 0;
     int16_t* pages[3] {};
+    long most = 0; // the frames a page holds
     int page = -1, dest = 0;
     bool writing = false;
     long written = 0;

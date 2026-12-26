@@ -83,8 +83,9 @@ public:
     static size_t pageBytes(long cap) { return size_t(cap) * 12; } // and what a LOSS copy writes on, 2 1/2 times that: for a loop that has one
     // its buffers: mem of bytes(cap), 8-byte aligned (the studio's, made before); pages false: of plainBytes, and the
     // copy's pages are given by themselves when a song first puts a copy on the loop (setPages, pageBytes)
+    // mem null: a loop that is empty lets them go (its status says ready: false)
     void setBuffers(int k, void* mem, long cap, bool pages = true);
-    void setPages(int k, void* mem);
+    void setPages(int k, void* mem, long frames); // (frames: the longest loop they do for)
     // the engine's clock for this block
     struct Ctx {
         bool playing = false; // the transport

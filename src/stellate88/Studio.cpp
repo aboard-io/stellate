@@ -93,7 +93,7 @@ bool Studio::editFits() {
 // A song that is opened is read while the one before it plays on: its document (twice as long as it is read), then the song
 // made of it and a copy
 bool Studio::songFits(const SongNeed& n) {
-    const size_t all = n.doc + std::max(n.doc + n.reading(), 2 * n.song), piece = n.text > 0 ? n.reading() : 0;
+    const size_t all = n.doc + std::max(n.doc + n.reading(), 2 * n.song), piece = n.piece();
     if (heap::spare(all, piece)) return true;
     eng->collectGarbage();
     letGo();
@@ -1194,36 +1194,88 @@ bool Studio::loopAct(int k, const std::string& act) {
     return true;
 }
 
+// What a loop leaves free: the song is still to be edited, and an effect put on, while it plays
+constexpr size_t loopLeaves = 8 * heap::MB;
+
 bool Studio::loopBuffers(int k, double secs) {
     if (k < 0 || k >= numLoops) return false;
+    // (a loop that is to be so many steps long is known before it is recorded; a little over, for a tempo that moves)
+    const Json& r = doc["loss"][size_t(k)];
+    const int set = r["on"].integer(0) ? r["length"].integer(16) : 0, steps = set > 0 ? set : r["inputSteps"].integer(0);
+    const double known = steps > 0 ? steps * 15 / std::max(20.0, doc["bpm"].num(120)) * 1.1 : 0;
+    const auto lend = [&] {
+        Command c { Command::Loop, k, LOOP_BUFFERS };
+        c.pcm = reinterpret_cast<int16_t*>(loopMem[size_t(k)].get());
+        c.cap = size_t(loopCap[k]);
+        eng->command(c);
+    };
+    if (loopGoing[k]) { // (it was on its way back: the looper has it again)
+        loopGoing[k] = false;
+        lend();
+        if (lossMem[size_t(k)]) lendPages(k);
+    }
     if (!loopMem[size_t(k)]) {
         // (as long a loop as there is room for: half a minute, or less. secs: one that is to be put back is so long)
-        double most = loopSecs;
+        // (a known one: with room for its eight layers of UNDO, which DOUBLE can have instead)
+        double most = ONE_THREAD && known > 0 && secs == 0 ? std::min(double(loopSecs), known * loopUndoLayers) : loopSecs;
+        const double least = std::max(secs, std::min(4.0, most));
         size_t words = 0;
         long cap = 0;
         for (;; most *= 0.66) {
-            if (most < std::max(4.0, secs)) return lack("loop");
+            if (most < least) return lack("loop");
             cap = long(eng->sampleRate() * most);
             words = Looper::plainBytes(cap) / 8 + 1;
-            if (heap::fits(words * 8, words * 8)) break;
+            if (heap::fits(words * 8 + (secs > 0 ? 0 : loopLeaves), words * 8)) break;
         }
         loopMem[size_t(k)].reset(new uint64_t[words]());
         loopCap[k] = cap;
-        Command c { Command::Loop, k, LOOP_BUFFERS };
-        c.pcm = reinterpret_cast<int16_t*>(loopMem[size_t(k)].get());
-        c.cap = size_t(cap);
-        eng->command(c);
+        lend();
         lacksNo("loop");
     }
-    if (doc["loss"][size_t(k)]["on"].integer(0) && !lossMem[size_t(k)]) { // (a copy of it is made: LOSS)
-        const size_t words = Looper::pageBytes(loopCap[k]) / 8 + 1;
-        if (!heap::fits(words * 8, words * 8)) { lack("work", "a copy of loop " + std::to_string(k + 1)); return true; } // (the loop itself plays)
-        lossMem[size_t(k)].reset(new uint64_t[words]());
-        Command c { Command::Loop, k, LOOP_PAGES };
-        c.pcm = reinterpret_cast<int16_t*>(lossMem[size_t(k)].get());
-        eng->command(c);
+    if (doc["loss"][size_t(k)]["on"].integer(0) && !lossMem[size_t(k)]) {
+        lossPages(k, long((secs > 0 ? secs : known) * eng->sampleRate()));
     }
     return true;
+}
+
+// The pages a copy of loop k is made on (LOSS), 2 1/2 times the memory of the loop: for LEN frames, or, when nobody knows
+// yet how long the loop will be, for as long a one as half of what is free has room for. A loop that turns out longer has
+// them made at its length when it closes (syncLoops), and its copy starts the next time round.
+void Studio::lossPages(int k, long len) {
+    const size_t i = size_t(k);
+    long cap = loopCap[k];
+    if (len > 0 && ONE_THREAD) cap = std::min(cap, len + 64);
+    for (size_t words = 0;; cap = long(double(cap) * 0.66)) {
+        if (len == 0 && cap < long(eng->sampleRate())) return; // (when it closes, at its length)
+        if (cap < len) { lack("work", "a copy of loop " + std::to_string(k + 1)); return; } // (the loop itself plays)
+        words = Looper::pageBytes(cap) / 8 + 1;
+        if (!heap::fits(len > 0 ? words * 8 : words * 16 + loopLeaves, words * 8)) continue;
+        lossOld[i] = std::move(lossMem[i]); // (what is being written on, until the looper has the new ones: kept to the next time)
+        lossMem[i].reset(new uint64_t[words]());
+        break;
+    }
+    lossCap[k] = cap;
+    lendPages(k);
+}
+void Studio::lendPages(int k) {
+    Command c { Command::Loop, k, LOOP_PAGES };
+    c.pcm = reinterpret_cast<int16_t*>(lossMem[size_t(k)].get());
+    c.cap = size_t(lossCap[k]);
+    eng->command(c);
+}
+
+// A loop that was cleared gives its memory back, a moment later: asked for first, and freed when the looper says it has
+// let go (it has not, if the loop began again meanwhile).
+void Studio::loopRest(int k, const LoopStatus& l) {
+    const size_t i = size_t(k);
+    if (loopGoing[k]) {
+        if (!l.ready) { loopMem[i].reset(); lossMem[i].reset(); loopCap[k] = lossCap[k] = lossShort[k] = 0; loopGoing[k] = false; }
+        else if (l.state != LP_EMPTY) loopGoing[k] = false;
+        return;
+    }
+    if (!loopMem[i] || !l.ready || l.state != LP_EMPTY || l.pend >= 0 || l.canUndo || l.canRedo) return;
+    loopGoing[k] = true;
+    eng->command({ Command::Loop, k, LOOP_BUFFERS });
 }
 
 // ---- (61.5) the loops saved with the song. A loop whose frames settled (playing or stopped, no UNDO swapping) since
@@ -1287,6 +1339,9 @@ void Studio::syncLoops(bool saving) {
     const double sr = eng->sampleRate();
     for (int k = 0; k < numLoops; ++k) {
         const LoopStatus& l = st.loops[k];
+        lossOld[size_t(k)].reset();
+        loopRest(k, l);
+        if ((l.state == LP_PLAY || l.state == LP_STOP) && l.frames > lossCap[k] && l.frames != lossShort[k] && doc["loss"][size_t(k)]["on"].integer(0)) { lossShort[k] = l.frames; lossPages(k, l.frames); }
         if (std::any_of(loopLoading.begin(), loopLoading.end(), [&](const LoopLoad& ld) { return ld.k == k; })) continue; // (one going in)
         if (l.ver == loopVer[k]) { syncPasses(k, l, saving); continue; }
         if (l.ver == failedLoopVer[k] && !saving && l.state != LP_EMPTY) continue;

@@ -353,7 +353,7 @@ void Engine::runCommand(const Command& c) {
             lossReturn.reset();
             break;
         case LOOP_BUFFERS: looper.setBuffers(c.a, c.pcm, long(c.cap), false); break;
-        case LOOP_PAGES: looper.setPages(c.a, c.pcm); break;
+        case LOOP_PAGES: looper.setPages(c.a, c.pcm, long(c.cap)); break;
         case LOOP_LEVEL: looper.setLevel(c.a, c.x); break;
         case LOOP_FADE: looper.setFade(c.a, c.x); break;
         case LOOP_TRACK: looper.setTrack(c.a, c.c); break;

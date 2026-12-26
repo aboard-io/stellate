@@ -254,8 +254,12 @@ private:
     void takeOnTrack(int id, int t, int in, double bpm); // (a recorded take, as a clip)
     int mediaVer = 0;
     void takeRecorded(); // (idle: a finished take onto its track as a clip)
-    std::unique_ptr<uint64_t[]> loopMem[numLoops], lossMem[numLoops]; // (THE LOOPER's buffers: Looper::plainBytes, and pageBytes; each made once)
-    long loopCap[numLoops] = {};
+    std::unique_ptr<uint64_t[]> loopMem[numLoops], lossMem[numLoops], lossOld[numLoops]; // (THE LOOPER's buffers: Looper::plainBytes, and pageBytes; each made once)
+    long loopCap[numLoops] = {}, lossCap[numLoops] = {}, lossShort[numLoops] = {}; // (in frames; lossShort: the length its pages were last too short for)
+    void lossPages(int k, long len);
+    void lendPages(int k);
+    bool loopGoing[numLoops] = {}; // (a cleared loop's memory is on its way back)
+    void loopRest(int k, const LoopStatus& l);
     int loopMedia[numLoops] = {};          // (61.5) each loop's take in the media store (0: none), as the song has it
     unsigned failedLoopVer[numLoops] = {}; // avoid retrying an oversized take every idle tick
     unsigned loopVer[numLoops] = {};       // the loop's version that take holds
