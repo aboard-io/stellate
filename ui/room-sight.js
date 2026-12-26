@@ -102,7 +102,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
   const controls=(...items)=>h('div',{class:'sr-controls'},items);
   chooseBook();
   hands.value=String(saved.hands||0);tolerance.value=String(saved.tolerance||0);
-  page.append(controls(h('h2',null,msg('sight-piano-sight-reading')),book,piece,passage,download),controls(hands,connect,inputs,
+  page.append(controls(window.S88Rooms.title(msg('sight-piano-sight-reading')),book,piece,passage,download),controls(hands,connect,inputs,
       button(msg('sight-read-music'),'notation',()=>g.enter('learn:notation'))),
     source,info,
     controls(play,firstKey,again,field(msg('sight-bpm'),bpm),speed,field(msg('sight-bars'),from),field(msg('sight-to'),to),

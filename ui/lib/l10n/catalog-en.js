@@ -1083,6 +1083,8 @@ fxface-leaves-notes = Leaves the notes as they were sung
 fxface-follows-notes = Goes to the notes the other track plays
 fxface-hears-no-note = It hears no single note yet
 fxface-seconds-ago = { $count } s ago
+fxface-in = In
+fxface-out = Out
 fxface-in-db = In (dB)
 fxface-out-db = Out (dB)
 fxface-nothing = Nothing
@@ -1283,7 +1285,7 @@ neuron-opens-or-shuts-as-each-note = Opens or shuts as each note starts
 neuron-opens-the-filter = Opens the filter
 neuron-pad = Pad
 neuron-path = Path { $index }
-neuron-path-across = Path { $index }, { $axis }
+neuron-path-across = Path { $index } along { $axis }
 neuron-place = Place
 neuron-place-in = Place in { $name }
 neuron-place-number = Place { $index }
@@ -2123,7 +2125,6 @@ lesson-rack-what-this-step-needs = What this step needs
 rack-studio-a-cable-goes-from-an-output = A cable goes from an output to an input, and both of those are outputs.
 rack-studio-a-cable-goes-from-an-output-2 = A cable goes from an output to an input, and both of those are inputs.
 rack-studio-a-square-jack-is-a-joint = A square jack is a joint. It takes a cable to another square one.
-rack-studio-add-a-module = Add a module
 rack-studio-cable-in-hand = The cable is in your hand. Click another { $far ->
     [output] output
    *[input] input
@@ -2183,7 +2184,10 @@ rack-studio-lines-count = { $count ->
     [one] { $count } line
    *[other] { $count } lines
     }
+rack-case-case = Case
 rack-case-copied = Copied
+rack-case-modules = Modules
+rack-case-save = Save
 rack-case-row-full = Row { $row } has no room for { $name }
 rack-case-saved = { $name } saved
 rack-case-that-is-a-studio-not-a = That is a studio, not a rack
@@ -4341,6 +4345,7 @@ daw-remove = Remove { $name }
 daw-remove-chord = Remove { $chord }
 daw-rename = Rename…
 daw-repeat-it = Repeat it
+daw-parts = Parts
 daw-rows = Rows
 daw-saved = Saved { $name }
 daw-second-filter = Second filter
@@ -4415,13 +4420,13 @@ export-auto = Auto
 export-bars-to = { $part }, bars { $from } to { $to }
 export-before-master = Pre-master
 export-both = Both
-export-bwf-bext = BWF (bext)
+export-bwf-bext = Broadcast WAV
 export-clipping = { $count ->
         [one] It was too loud in one place and the peak was cut.
        *[other] It was too loud in { $count } places and those peaks were cut.
     } Turn the song’s level down, or choose 32-bit.
 export-cut = Cut
-export-daw = DAW & projects
+export-daw = Projects for other programs
 export-dawproject-about = Open format, both ways
 export-each-sound = Each sound
 export-each-sound-about = A file for every sound
@@ -4755,7 +4760,7 @@ folder-wavetable = Wavetable
 folder-wear = Wear
 folder-wipes-and-mirrors = Wipes and mirrors
 folder-woodwind = Woodwind
-freeform-add-a-group-in-where-it = Add a group in Where it goes for VCA faders
+freeform-add-a-group-in-where-it = Make a group in Where it goes. The levels of tracks can then follow it.
 freeform-add-marker-at = Add marker at { $time }
 freeform-add-send-bus = Add send bus
 freeform-audio = Audio
@@ -4781,7 +4786,7 @@ freeform-free-form-clips-lane = Free-form clips lane
 freeform-free-form-midi-note-editor = Free-form MIDI note editor
 freeform-gain = Gain
 freeform-grid = Grid
-freeform-group-vca = { $name } VCA
+freeform-group-vca = { $name }, all levels
 freeform-heading = { $kind ->
     [audio] Free-Form Audio · { $base }
    *[midi] Free-Form MIDI · { $base }
@@ -4798,7 +4803,7 @@ freeform-notes-click-lane-to-add-double = { $count ->
     }
 freeform-offset = Offset { $value }
 freeform-pitch = Pitch
-freeform-pre = Pre { $value }
+freeform-pre = Bus { $value } before the level
 freeform-rate = Rate
 freeform-rate-times = { $rate }x
 freeform-remove-note = { $note } @ { $time } (double-click to remove)
@@ -4811,11 +4816,11 @@ freeform-start = Start { $time }
 freeform-timebase = Timebase
 freeform-timeline-markers = Timeline markers ({ $tb })
 freeform-timeline-ruler = Timeline ruler
-freeform-toggle-pre-post-fader-send-for = Toggle Pre/Post-fader send for Bus { $value }
-freeform-track-vca = Track VCA
-freeform-track-vca-group = Track VCA group
+freeform-toggle-pre-post-fader-send-for = Send to bus { $value } before the track’s own level, or after it
+freeform-track-vca = Level follows
+freeform-track-vca-group = The group that this track’s level follows
 freeform-trim-start-non-destructive-offset = Trim start (non-destructive offset)
-freeform-vca-buses = VCA & Buses
+freeform-vca-buses = Groups and buses
 freeform-warp-points = { $count ->
         [one] One warp point
        *[other] { $count } warp points
@@ -4928,16 +4933,16 @@ harmony-voice-of = Voice { $index } of { $name }
 host-error-at-line = Line { $line }: { $error }
 io-active = Active
 io-add-bus = Add bus
-io-arm = Arm
-io-arm-2 = Arm
-io-armed-tracks = Armed Tracks
-io-audio-input = Audio Input { $index }
+io-arm = Record
+io-arm-2 = Record
+io-armed-tracks = Tracks to record
+io-audio-input = Audio input { $index }
 io-audio-interface = Audio interface
-io-audio-interface-2 = Audio Interface
-io-audio-output = Audio Output { $index }
+io-audio-interface-2 = Audio interface
+io-audio-output = Audio output { $index }
 io-audio-output-device = Audio output device
-io-browser-audio = Browser audio (output routing supported)
-io-browser-audio-backend = Browser audio backend
+io-browser-audio = Sound through the browser
+io-browser-audio-backend = Sound through the browser
 io-buffer = Buffer
 io-buffer-size = Buffer size
 io-buffer-auto = Automatic
@@ -4955,42 +4960,42 @@ io-bus-width = Bus width
 io-channel = Ch { $channel }
 io-channels = Ch { $first }–{ $last }
 io-clock = Clock
-io-could-not-switch-browser-output-device = Could not switch browser output device
-io-cue = { $name } Cue { $letter }
-io-cue-a = Cue A
-io-cue-b = Cue B
+io-could-not-switch-browser-output-device = The browser did not change the output
+io-cue = { $name }, headphones { $letter }
+io-cue-a = Headphones A
+io-cue-b = Headphones B
 io-delay = { $count ->
     [one] { $count } sample ({ $ms } { -ms })
    *[other] { $count } samples ({ $ms } { -ms })
     }
 io-delay-measured = { $how ->
     [guessed] { io-delay }, estimated
-   *[measured] { io-delay }, calibrated
+   *[measured] { io-delay }, measured
     }
 io-e-g-outboard-7-8 = e.g. Outboard 7-8
 io-e-g-vocals-3-4 = e.g. Vocals 3-4
-io-external-hardware-insert-ping = External Hardware Insert & Ping
-io-full-pdc-65-536-spl-cap = Full PDC (65,536 spl cap)
-io-hardware-insert-ping = Hardware insert ping
-io-hardware-insert-return-bus = Hardware insert return bus
-io-hardware-insert-send-bus = Hardware insert send bus
-io-hardware-ping = Hardware ping: { $result }
-io-i-o-patchbay = I/O Patchbay
+io-external-hardware-insert-ping = An effect outside the computer
+io-full-pdc-65-536-spl-cap = All delays lined up
+io-hardware-insert-ping = An effect outside the computer
+io-hardware-insert-return-bus = The bus that it comes back on
+io-hardware-insert-send-bus = The bus that it is sent on
+io-hardware-ping = Delay outside: { $result }
+io-i-o-patchbay = Inputs and outputs
 io-in = IN
 io-in-number = In { $index }
-io-input-bus = Input Bus
+io-input-bus = Input bus
 io-input-bus-2 = { $name } input bus
-io-input-buses-up-to-32-ch = Input Buses (up to 32 ch)
+io-input-buses-up-to-32-ch = Input buses
 io-khz = { $value } { -khz }
 io-limit = Limit
-io-loopback-unavailable = Loopback unavailable
-io-low-latency-mode-limit-in-milliseconds = Low Latency Mode limit in milliseconds
-io-low-latency-ms = Low Latency { $value } { -ms }
-io-low-latency-off = Low Latency: OFF
-io-low-latency-on = Low Latency: ON
+io-loopback-unavailable = Nothing came back
+io-low-latency-mode-limit-in-milliseconds = The longest delay while you play, in milliseconds
+io-low-latency-ms = Quick, { $value } { -ms }
+io-low-latency-off = Quick while you play: off
+io-low-latency-on = Quick while you play: on
 io-main = Main
 io-measuring = Measuring…
-io-midi-inputs-outputs-clock-mpe = MIDI Inputs, Outputs, Clock & MPE
+io-midi-inputs-outputs-clock-mpe = MIDI inputs and outputs
 io-midi-routing = MIDI routing
 io-monitor = Monitor
 io-monitor-mode = { $name } monitor mode
@@ -4998,41 +5003,41 @@ io-mono = Mono
 io-mpe = MPE
 io-ms = { $value } { -ms }
 io-name = { $title } { $index } name
-io-native-audio-backend = Native audio backend
+io-native-audio-backend = Sound straight to the interface
 io-no-devices = Default system audio (no devices can be listed here)
-io-no-external-midi-ports-detected-yet = No external MIDI ports detected yet. Connect a MIDI device and
-    click Scan Devices.
+io-no-external-midi-ports-detected-yet = No MIDI devices found yet. Connect a MIDI device, then
+    click Look for devices.
 io-none = None
-io-not-calibrated = Not calibrated
+io-not-calibrated = Not measured
 io-offset-ms = Offset { -ms }
 io-out = Out
 io-out-number = Out { $index }
 io-output = Output
-io-output-bus = Output Bus
+io-output-bus = Output bus
 io-output-bus-2 = { $name } output bus
-io-output-cue-buses-up-to-32 = Output & Cue Buses (up to 32 ch)
-io-output-device-updated = Output device updated
-io-pdc-active = PDC Active
-io-ping-hardware = Ping Hardware
+io-output-cue-buses-up-to-32 = Output and headphone buses
+io-output-device-updated = The output is changed
+io-pdc-active = Delays lined up
+io-ping-hardware = Measure the delay
 io-rate = Rate
 io-remove = Remove { $name }
-io-return-bus = Return Bus
-io-round-trip = Round-Trip
-io-routes-a-track-insert-through-an = Routes a track insert through an outboard send/return pair and
-    measures impulse round-trip latency for sample-accurate PDC alignment.
+io-return-bus = Back on
+io-round-trip = There and back
+io-routes-a-track-insert-through-an = A track goes out to a real effect and comes back. The click measures how
+    long that takes, so that the track stays in time.
 io-sample-rate = Sample rate
-io-scan-devices = Scan Devices
-io-send-bus = Send Bus
-io-spl = { $value } spl
+io-scan-devices = Look for devices
+io-send-bus = Out on
+io-spl = { $value } samples
 io-stereo = Stereo
 io-sync = Sync
 io-system-audio = Using default system audio
-io-system-default = System Default
+io-system-default = The computer’s own
 io-timing-offset-ms = { $name } timing offset { -ms }
 io-track = Track
-io-track-routing-arm-monitoring-headphone-cues = Track Routing, Arm, Monitoring & Headphone Cues
-io-track-routing-matrix = Track routing matrix
-io-up-to-32-physical-input-output = { $value }. Up to 32 physical input & output channels.
+io-track-routing-arm-monitoring-headphone-cues = Where each track goes
+io-track-routing-matrix = Where each track goes
+io-up-to-32-physical-input-output = { $value }. Up to 32 inputs and outputs.
 map-audio = Audio
 meter-aksak223 = 7/8 Aksak (2+2+3)
 meter-aksak322 = 7/8 Aksak (3+2+2)
@@ -5082,7 +5087,7 @@ mixer-off = Off
 mixer-on = On
 mixer-order = Order
 mixer-order-hint = { $count ->
-        [one] { $name }, { $index } of one
+        [one] { $name }, { $index } of { $count }
        *[other] { $name }, { $index } of { $count }. The left and right arrows move it
     }
 mixer-order-of-the-shared-effects = Order of the shared effects
@@ -5101,7 +5106,7 @@ mixer-track-routing = { $route ->
         [yes] , ducked by { $sources }
        *[other] { "" }
     }
-mixer-vca = VCA { $value }
+mixer-vca = All levels { $value }
 mixer-what-it-listens-for = What it listens for
 mixer-where-goes = Where { $name } goes
 mixer-where-it-goes = Where it goes
@@ -5236,6 +5241,8 @@ moving-src-how-hard = How hard
 moving-src-how-it-is-let-go = How it is let go
 moving-src-loudness-envelope = Loudness envelope
 moving-src-mod-wheel = Mod wheel
+moving-src-nothing = Nothing
+moving-src-path = Path { $index } along { $axis }
 moving-src-pitch-bend = Pitch bend
 moving-src-pressure = Pressure
 moving-src-the-singer = The singer
@@ -5456,7 +5463,7 @@ plugins-frozen-stem-active-for-web-playback = Frozen stem active for Web playbac
 plugins-host-native-clap-au-or-vst3 = Host native CLAP, AU, or VST3 plugins in an isolated sandbox
     worker, or freeze them for Web.
 plugins-hosted-plugins = Hosted Plugins
-plugins-i-o-patchbay = I/O Patchbay
+plugins-i-o-patchbay = Inputs and outputs
 plugins-it-could-not-be-frozen = It could not be frozen
 plugins-m = M{ $index }
 plugins-macro = Macro { $index }
@@ -5653,7 +5660,7 @@ rooms-decks = Decks
 rooms-export = Export
 rooms-face = Instrument
 rooms-harmony = Chords
-rooms-io = I/O Patchbay
+rooms-io = Inputs and outputs
 rooms-is-not-here-yet = { $name } is not here yet
 rooms-learn = Learn
 rooms-neuron = Neuron
@@ -5800,6 +5807,9 @@ score-score = Score
 score-score-press-a-note-to-choose = Score. Press a note to choose it. Up and down move it by a step of
     the key, with Shift by an octave, left and right in time. Tab goes to the next note.
 score-shows = Shows
+score-size = Size
+score-larger = Larger
+score-smaller = Smaller
 score-sounds = Sounds
 score-step = { $note }, step { $step }
 score-text = Text

@@ -65,5 +65,9 @@ const at = {
   view: () => standing?.view ? quiet(standing.view) : '',
   shows: () => standing?.shows ? quiet(standing.shows) : '',
 };
-root.S88Rooms = { LIST, made, of, need, mount, ...at };
+/** the name at the top of a room's own bar, but not where it is the name that the shell has already written over it */
+let heading = '';
+const same = (/** @type {string} */ a, /** @type {string} */ b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const title = (/** @type {string} */ words) => same(words, heading) ? '' : root.S88Plain.h('h2', null, words);
+root.S88Rooms = { title, under: (/** @type {string} */ words) => { heading = words; }, LIST, made, of, need, mount, ...at };
 })(window);

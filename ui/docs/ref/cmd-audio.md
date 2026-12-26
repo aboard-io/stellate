@@ -1390,14 +1390,11 @@ audio.sample group="GRAND PIANO"
 clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
 comp.make k=1 len=2 name="RIFF"
 comp.audition id=song.tracks[7].comps[0].id lane=1
+say song.tracks[7].clips[1].from
 ```
 
 ```result
-song.tracks[7].clips[0].media: changed
-song.tracks[7].clips[1].media: changed
-song.tracks[7].clips[1].from: changed
-song.tracks[7].clips[1].comp: changed
-and 4 more changes
+12000
 ```
 
 See also: [`comp.choose`](cmd-audio.md#comp-choose).
