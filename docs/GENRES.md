@@ -60,6 +60,7 @@ let genre = {
 | `turns` | Call and response: `[4, 2]` is four bars for the leader and two for the group, who are the voice that plays `"refrain"` |
 | `timeline` | The pattern a bell or claves keep to: `{steps: [0, 3, 6, 10, 12], follow: 60}`. `follow` is how far the others are drawn to it |
 | `dials` | [How it is played](#dials) |
+| `played` | What a hand does with what is written: `{repeats: {chords: "varied", bass: "exact"}, dynamics: "shaped"}`. [How](#how-a-hand-plays-it) |
 | `drums` | Each drum's steps, 0 to 15, with a chance where it is not every bar. `always` and `never` are rules. `then` gives up to three more bars, `steady` leaves out the small fill every fourth bar, and `cycle` plays it as it is written, with no fill or crash |
 | `bass` `chords` `lead` | Each player's sound, line, level and effects, and `octave`, up or down from where the sound lies |
 | `percussion` `drone` `rhythm` `texture` `counter` `voice` | Players beside the four. `plays` says how: `counter: {sound: "Cello, model", plays: "counter"}`. `player` is their name on the track. `percussion` may have `steps` of its own, over up to sixteen `bars`. Each has `level`, `pan`, `echo` and `reverb` |
@@ -144,6 +145,39 @@ A dial does one thing and leaves the rest of the song as it was. More is what th
 
 A pause adds a beat, or half of one where the drums play, or two in a chant. `form: {wait: [2, 0]}` says otherwise: two beats, and none where the drums play.
 
+### How a hand plays it
+
+The composer writes a figure of a few bars, and it comes round for as long as its section lasts. `played` says what a player does with it. Each field is a word for everybody, or a word by player, with `all` for the rest:
+
+```spl
+played: {repeats: {all: "varied", drums: "exact"}, accents: "offbeat", room: "answers"}
+```
+
+| Field | Words |
+| --- | --- |
+| `repeats` | `exact` copies it note for note. `close` makes a small change at the end of a phrase. `varied` makes one every other bar and a larger one at the end of a phrase. `free` does more |
+| `dynamics` | `level`, `gentle`, `shaped`, `wide`: how far the loudness moves with the beat, the phrase and the line |
+| `accents` | `first`, `backbeat`, `offbeat`, `swing`, `even`: where it leans |
+| `strums` | `block`, `strummed`, `rolled`, `hands`, `section`: how the notes of a chord are struck. Left out, the instrument says |
+| `room` | `none`, `leaves`, `answers`: whether an accompaniment thins out while the tune moves, and replies where it rests |
+
+Left out, the genre's `style` says (`KINDS` in `ui/generators/played.js`). The first time a figure is heard it is as written. The change is one a player makes: a ghost note, a stroke left out, another inversion, a push, a step into the next chord. The same seed makes the same ones, and they are notes of the song like any other.
+
+**What stays exact, and why:**
+
+| What | Why |
+| --- | --- |
+| Techno, trance, house and break drums and bass; robot pop, the Berlin school, chip music | A sequencer plays them, and that is the sound |
+| Minimalism | The piece is the figure and how it slowly changes |
+| Gamelan, gong kebyar, mbira's rattle, Ewe bells, candombe's drums, and every genre that interlocks | A part fits into the gaps of another: move one note and both are lost |
+| Any bell, clave, gong, clap, shaker or `timeline` | The others find their place by it |
+| Gagaku and yayue | The part is fixed, and handed down |
+| Chorales, fugues, motets, serial music, studies | Every note is the composer's. Only the loudness is the player's |
+| `written` lines, `loop`, refrains | The genre wrote them out |
+| Hip-hop and trap drums and bass | The loop is the instrument |
+
+A written pattern for a hand drum keeps every stroke, and may gain light ones between.
+
 ### Inside the instrument
 
 A player beside the four plays where the seat lies, a drone low and a voice high, and never past the ends of the instrument (`B.RANGES`). `octave` moves the seat, not the instrument. One model of a saron stands for every size, so there an octave is the next size. `tests/genre-ranges.test.mjs` builds every genre to check.
@@ -170,6 +204,7 @@ node tests/genre-spl.test.mjs
 node tests/genre-dials.test.mjs
 node tests/genre-review.test.mjs
 node tests/genre-effects.test.mjs
+node tests/played.test.mjs
 ```
 
 These take a few seconds. They check that the data matches the scripts, that every genre makes a sound song, that meters fit, and that effects fit the chip. They cannot tell whether it is any good.

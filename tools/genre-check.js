@@ -55,6 +55,8 @@ function pitches(G, B, w) { const r = G.make(Object.assign(JSON.parse(JSON.strin
 // ---- what a script asks for and the song does not have
 const SEATS = ['drums', 'bass', 'chords', 'lead'], half = 0.5;
 const seatOf = (song, seat) => (song.band.added || []).find(x => x.seat === seat)?.track ?? -1;   // (the track a seat plays on)
+/** how long a note is heard: a slur is held a step into the next note, and that step is the next one's */
+const length = (l, n) => Math.min(n.l, ...l.filter(x => x.s > n.s).map(x => x.s - n.s));
 /** every player, section and setting of the script that came to nothing: ['the counter is silent'] */
 function unheard(B, G, name, seeds = SEEDS) {
   const g = B.genre(name), lost = new Map(), asked = new Set(['drums', 'bass', 'chords', 'lead']);
@@ -96,7 +98,7 @@ function check(B, G, name, reading, seeds = SEEDS) {
     say('meter ' + reading.meter.join(' or '), free ? 'free' : meter, reading.meter.includes(free ? 'free' : meter), seed);
     // the tune: what the lead and the voices beside it sing and play, over the home note
     const sung = P.filter(p => !p.kit && p.seat !== 1 && p.chords <= 0.1 && p.name !== 'RISER'), pitched = sung.filter(p => !(p.seat === 3 && song.band.cast?.voice === 'RAP')), lines = pitched.length ? pitched : sung,   // (a rapper's pitch is speech: the scale is in what the others play)
-      away = b => song.band.form.find(f => b >= f.start && b < f.start + f.bars)?.own || {}, tune = (lines.length ? lines : P.filter(p => !p.kit)).flatMap(p => p.bars.flatMap((l, b) => away(b).scale ? [] : l.map(n => [((n.n - song.key - (away(b).key || 0) - (song.band.lift && b >= song.band.lift.bar ? song.band.lift.by : 0)) % 12 + 12) % 12, n.l]))), all = tune.reduce((a, x) => a + x[1], 0);
+      away = b => song.band.form.find(f => b >= f.start && b < f.start + f.bars)?.own || {}, tune = (lines.length ? lines : P.filter(p => !p.kit)).flatMap(p => p.bars.flatMap((l, b) => away(b).scale ? [] : l.map(n => [((n.n - song.key - (away(b).key || 0) - (song.band.lift && b >= song.band.lift.bar ? song.band.lift.by : 0)) % 12 + 12) % 12, length(l, n)]))), all = tune.reduce((a, x) => a + x[1], 0);
     const parts = reading.scale.map(w => { const l = pitches(G, B, w); return l ? tune.reduce((a, [k, n]) => a + (l.some(x => Math.abs(x - tuned(k)) < 0.26) ? n : 0), 0) / (all || 1) : 0; }), best = parts.indexOf(Math.max(...parts));
     if (all) say('scale ' + reading.scale.map(s => [].concat(s).join(' ')).join(' or '), Math.round(parts[best] * 100) + '% of the tune in ' + [].concat(reading.scale[best]).join(' '), parts[best] >= 0.85, seed);
     for (const [lane, steps] of Object.entries(reading.steps || {})) {

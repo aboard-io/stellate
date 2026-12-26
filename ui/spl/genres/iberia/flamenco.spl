@@ -14,6 +14,7 @@ let genre = {
     sections: [{role: "bridge", name: "Falseta", bars: 8, with: ["bass", "voice"], tempo: 86}, {role: "verse", name: "Compas", bars: 8, with: ["drums", "bass", "chords", "percussion"]}, {role: "verse", name: "First copla", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", name: "Falseta", bars: 16, with: ["drums", "bass", "voice", "percussion"]}, {role: "verse", name: "Second copla", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Macho", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "voice"], tempo: [106, 128]}],
     key_change: -1,
   },
+  played: {repeats: {all: "free", percussion: "close"}, dynamics: "wide", strums: "strummed", room: "answers"},
   dials: {
     turns: 14, melisma: 18, slides: 12, bends: 8, pauses: 15, hurries: 10, accents: 30,
   },

@@ -12,6 +12,7 @@ let genre = {
     plan: "song", bars: 16,
     sections: [{role: "intro", bars: 8, name: "BEAT", with: ["drums", "bass"]}, {role: "verse", bars: 16, name: "GROOVE", with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "bridge", bars: 16, name: "GUITAR OUT", with: ["drums", "bass", "chords", "counter"]}, {role: "verse", bars: 16, name: "GROOVE", with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "break", bars: 4, name: "TAPE CUT", with: ["drums"]}, {role: "bridge", bars: 16, name: "NOISE", with: ["drums", "bass", "texture", "counter"]}, {role: "verse", bars: 16, name: "GROOVE", with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "outro", bars: 8, name: "BEAT", with: ["drums", "bass"]}],
   },
+  played: {repeats: {all: "close", drums: "exact", bass: "exact"}, dynamics: {all: "shaped", drums: "level", bass: "gentle"}, accents: "even", room: "none"},
   dials: {
     runs: none, imitation: none, locked: 25, dropouts: 15, broken: none, ghosts: 40,
     fills: none, swells: none, contrast: none, space: 60, echo: 30, dirt: 15,

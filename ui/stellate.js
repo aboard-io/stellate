@@ -2463,7 +2463,7 @@ B.smartProfile = g => {
 };
 // what a scene is called (ui/os/doc/names.js: loaded after this file on the screen, beside it in node)
 /** the melody engine (generators/melody.js): what a genre's `melody` calls */
-const generators = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return { bassline: W.S88Bassline || require('./generators/bassline.js'), comping: W.S88Comping || require('./generators/comping.js'), beat: W.S88Beat || require('./generators/beat.js'), flow: W.S88Flow || require('./generators/flow.js'), ensemble: W.S88Ensemble || require('./generators/ensemble.js'), company: W.S88Company || require('./generators/company.js') }; };
+const generators = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return { bassline: W.S88Bassline || require('./generators/bassline.js'), comping: W.S88Comping || require('./generators/comping.js'), beat: W.S88Beat || require('./generators/beat.js'), flow: W.S88Flow || require('./generators/flow.js'), ensemble: W.S88Ensemble || require('./generators/ensemble.js'), company: W.S88Company || require('./generators/company.js'), played: W.S88Played || require('./generators/played.js') }; };
 const melody88 = () => (typeof window !== 'undefined' && /** @type {any} */ (window).S88Melody) || require('./generators/melody.js');
 /** the genres' dials (genre-dials.js) */
 const dials88 = () => (typeof window !== 'undefined' && /** @type {any} */ (window).S88GenreDials) || require('./genre-dials.js');
@@ -3760,6 +3760,15 @@ function raise(out, units, form) {
   });
 }
 
+/** what a player's hand is told (generators/played.js) @param {BandGenre} g @param {BandSongCtx} K @param {BandForm} form @param {BandHarm[]} H @param {{ seat: string, m: number, sound: string, seed: number, bpm: number, range: number[], tune: BandNote[][], [k: string]: any }} o */
+const handed88 = (g, K, form, H, o) => {
+  const pcs = (/** @type {number} */ b, /** @type {number} */ s) => { const h = H[b]; return !h ? [] : h.split && s >= K.BN / 2 && h.pc2 ? h.pc2 : h.pc; }, root = (/** @type {number} */ b, /** @type {number} */ s) => mod((pcs(b, s)[0] || 0) + K.key, 12);
+  return { N: K.BN, BT: K.BT, starts: B.pulse(K.meter).starts, secs: form.secs, key: K.key, ms: (K.meter === '128' ? 20000 : 15000) / o.bpm, chord: (/** @type {number} */ b, /** @type {number} */ s) => pcs(b, s).map(n => mod(n + K.key, 12)), root,
+    scale: (/** @type {BandSection} */ s) => s.gx.subj, drums: !o.m, kit: !o.m && B.drumSet(g), keep: (g.flags || []).includes('CYCLE'), always: g.always, never: g.never, ...o };
+};
+/** a part that keeps to what is written because of how the players share the time @param {BandGenre} g @param {number} m */
+const keeps88 = (g, m) => !!g.loops?.[m] || (g.practice === 'INTERLOCK' && m > 1) || (g.practice === 'HETEROPHONY' && m === 2) || (g.practice === 'DRONE' && m === 1);
+
 B.build = (song, o) => {
   o = o || {};
   const found = B.genre(o.genre);
@@ -3812,6 +3821,12 @@ B.build = (song, o) => {
   const reach = g => m => { const [lo, hi] = B.castRange(g, m); return [lo, m === 3 && !B.HIGH.has(B.soundFor(g, m)) ? Math.min(hi, 84 - Math.max(0, lift?.by || 0)) : hi]; };
   turning.play(dialled(res.bars, reach(g)), dials);
   for (const m of want) E.calling(res.bars[m] || [], form.secs, SEATED4[m]);
+  // what each player's hand does with it, the tune first, so that the others hear it as it is played (generators/played.js)
+  const Hands = generators().played, bpm = (o.bpm != null && Number.isFinite(Number(o.bpm))) ? clamp(Math.round(Number(o.bpm)), 48, 210) : B.bpmOf(g, seed), record = g.style || styleOfG(g), by = (/** @type {string} */ seat, /** @type {string} */ sound) => Hands.hands(g.played, record, seat, sound);
+  if (!ch) for (const m of [3, 2, 1, 0]) if (want.includes(m) && res.bars[m]) {
+    const sound = B.soundFor(g, m).replace('PATCH:', ''), taken = (g.extras || []).some(x => ['answers', 'refrain'].includes(x.plays || '')) || !!g.turns || !!g.practice || (dials.answers || 0) > 20;
+    Hands.play(res.bars[m], handed88(g, K, form, H, { seat: SEATED4[m], m, sound, seed, bpm, range: reach(g)(m), tune: res.bars[3] || [], line: m === 3, poly: gx.flags.has('HARM'), fixed: keeps88(g, m), reply: m === 2 && !taken && !isPad(sound) && !DRIVEN(gx.amp) }), by(SEATED4[m], sound));
+  }
   if (ch) ch.lyrics = res.bars.map(rows => rows.flat().map(x => x.tok).filter(Boolean).join(' '));
   // (whose tune it is where the lead rests: the keys, in a solo of their own)
   const soloing = ch ? [] : form.secs.flatMap(s => Array.from({ length: s.bars }, (_, k) => s.role === 'SOLO' && !res.bars[3]?.[s.start + k]?.length ? (res.bars[2]?.[s.start + k] || []).map(x => ({ ...x })) : []));
@@ -3831,6 +3846,13 @@ B.build = (song, o) => {
   if (!ch) for (const m of [1, 2, 3]) if (g.mutes?.[m]) damped(res.bars[m], m, B.soundFor(g, m));
   if (!ch) castPlaying(res.bars, form, H, K);
   const chordAt = (/** @type {number} */ b, /** @type {number} */ s) => { const h = H[b], pc = !h ? [] : h.split && s >= K.BN / 2 && h.pc2 ? h.pc2 : h.pc; return pc.map(n => mod(n + K.key + (lift && b >= lift.bar ? lift.by : 0) + (E.secAt(form.secs, b).own?.key || 0), 12)).sort((x, y) => x - y); };   // (as it sounds: in the section's own key)
+  /** the strings under a hand: whole chords, and then how it crosses them @param {BandNote[][]} bars @param {string} seat @param {string} sound @param {boolean} [muted] */
+  const across = (bars, seat, sound, muted) => {
+    const how = by(seat, sound).strums, range = B.RANGES[sound] || B.REACH[sound] || [40, 88];
+    return { how, c: handed88(g, K, form, H, { seat, m: 2, sound, seed, bpm, tune: [], range: [Math.max(43, range[0]), range[1]], chord: chordAt, root: (/** @type {number} */ b, /** @type {number} */ s) => { const h = H[b], r = !h ? 0 : h.split && s >= K.BN / 2 && h.pc2 ? h.pc2[0] : h.pc[0]; return mod(r + K.key + (lift && b >= lift.bar ? lift.by : 0) + (E.secAt(form.secs, b).own?.key || 0), 12); }, driven: DRIVEN(gx.amp) || muted, dial: dials.strum }) };
+  };
+  const strings = ch || !res.bars[2] ? null : across(res.bars[2], 'chords', B.soundFor(g, 2).replace('PATCH:', ''), !!g.mutes?.[2]);
+  if (strings?.how === 'strummed') Hands.voiced(res.bars[2], strings.c);
   const ringing = ch ? null : letRing(g, [res.bars[1], res.bars[2]], K.BN, chordAt);
   const out = B.initSong(0);
   out.tables = [];
@@ -3854,12 +3876,14 @@ B.build = (song, o) => {
     // (the blues, section 28: the bass and the chords follow by semitone, the lead on the blues scale as it sounds)
     const how = m === 1 && g.practice === 'DRONE' ? null : gx.blue ? (m === 1 || m === 2 ? 'SEMITONE' : null) : sameScale ? 'DEGREE' : null;
     if (m === 2) res.bars[2] = oneAtATime(res.bars[2], B.soundFor(g, 2).replace('PATCH:', ''), g.who?.[1] || '');
+    if (m === 2 && strings) Hands.strummed(res.bars[2], strings.c, strings.how);
     const written = m > 0 && how && !o.literal ? againstHome(K, units, H, progs, ofSec, res.bars[m], K.key, scale, how, part) : null;
     tr.follow = written ? /** @type {string} */ (how) : 'OFF';   // (written: a how)
     if (ringing) onePerKey(written, K.BN);
     perTrack.set(t, writeMember(out, K, units, t, written || res.bars[m], null, null, { sub: !ch && m < 3, rings: !!ringing && (m === 2 || (m === 1 && ringing.thumb)), whole: opening(SEATED4[m], g.opens?.[m]) ? all : lanesAt, drum: m === 0, part, cycle: m || g.cycle?.by ? undefined : g.cycle }));
     if (!tr.patterns.length) { out.tracks.pop(); perTrack.delete(t); members[m] = -1; continue; }
     dress(out, t, m, g, gx, o); if (m === 1 && ringing?.thumb) tr.mode = 0; if (m === 2 && ringing) handAt(tr.patch, ringing.hand, B.soundFor(g, 2));   // (a string under the thumb rings over the next one)
+    if (m === 2 && strings?.how === 'strummed') tr.mangles = (tr.mangles || []).filter(x => x.type !== 'STRUM');   // (the hand is in the notes)
     if (ch) tr.lyric = ch.lyrics[m];
     tr.cur = Math.max(0, /** @type {number[]} */ (perTrack.get(t)).find(p => p >= 0) || 0);
   }
@@ -3898,14 +3922,23 @@ B.build = (song, o) => {
     music.bars[m] = generators().ensemble.seated(music.bars[m], form.secs, player.name.toLowerCase());
     if (!listens) turning.play(dialled([0, 1, 2, 3].map(i => i === m ? music.bars[m] : []), reach(pg)), dials, ['TIME', 'LOUDNESS']);
     E.calling(music.bars[m], form.secs, player.name.toLowerCase());
+    // (his hand: a bell, a clave and a line written out are kept to the letter, and so is a tune another player leads)
+    const kept = way ? ['timeline', 'clave', 'bells', 'gongs', 'as written'].includes(way) || !!player.written : false, chordal = m === 2 && !['unison', 'skeleton', 'running', 'fifths', 'held'].includes(way), told = player.sound || B.soundFor(pg, m).replace('PATCH:', '');
+    // (a hand drum whose figure is written keeps every stroke of it, and adds the light ones between: a bell or a cycle adds nothing)
+    const skin = !m && !!player.pattern && !player.plays && !keeps && g.practice !== 'INTERLOCK' && /hand drum|world kit|samba|salsa|tabla|dhol/i.test(told) && !/bell|clave|gong|agogo|cascara|shaker|maraca|cabasa|guiro|tambourine|clap|block|cymbal|taal|tala/i.test(player.name + ' ' + (player.who || '')), manner = by(seatName, told);
+    if (skin && manner.repeats !== 'exact') manner.repeats = 'close';
+    if (m === 2 || m === 3 || (!m && (skin || !kept && !player.pattern)))
+      Hands.play(music.bars[m], handed88(g, K, form, H, { seat: seatName, m, sound: told, seed: sd, bpm, range: reach(pg)(m), tune: res.bars[3] || [], line: !!m && !chordal, fixed: kept && !skin || !!player.loop || way === 'stabs' && m === 3, reply: false, ...(skin ? { keep: true } : {}) }), manner);
     if (player.loop) music.bars[m] = E.looped(music.bars[m], form.secs, Math.round(player.loop * beatOf(K)), K.BN);
     const tune = tunes && m ? E.handed(tunes, form.secs, player.name.toLowerCase(), B.castRange(pg, m)) : null; if (tune) tune.forEach((/** @type {BandNote[] | null} */ l, /** @type {number} */ b) => { if (l) music.bars[m][b] = l; });
     if (lift && m) applyLift(music.bars, lift, [m], () => B.castRange(pg, m));
     if (m) { inKeys(music.bars[m], B.castRange(pg, m)); if (player.mute) damped(music.bars, m, player.sound || B.soundFor(g, m)); }
+    const hand = chordal ? across(music.bars[2], seatName, told, !!player.mute) : null; if (hand?.how === 'strummed') Hands.voiced(music.bars[2], hand.c);
     // (last, when he has the notes, the rests and the key he will play in. One who listens has a way of his own to break a chord,
     // whatever the chords' player does)
     const breaks = listens ? (way === 'arpeggio' ? { style: 'arpeggio' } : undefined) : pg.comping;
     const held = m !== 2 || player.mute ? null : letRing({ ...pg, comping: breaks || undefined, bassline: undefined, mutes: undefined }, [[], music.bars[2]], K.BN, chordAt);
+    if (hand) Hands.strummed(music.bars[2], hand.c, hand.how);
     const cued = units.secs.some(s => s.parts?.[player.name] != null);
     const t = newTrack(out, { name: player.name }), tr = out.tracks[t];
     tr.patterns = []; tr.div = g.meter === '128' ? 3 : 1;

@@ -17,6 +17,7 @@ let genre = {
     key_change: -1,
   },
   practice: none,
+  played: {repeats: "exact", dynamics: "gentle", room: "none"},
   dials: {
     graces: 8, melisma: 14, drone: none, pushes: 25, lilt: 10, rubato: none, pauses: none,
     slows: 15, touch: 60,

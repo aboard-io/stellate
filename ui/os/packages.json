@@ -183,6 +183,7 @@
     "generators/scales.js",
     "generators/ensemble.js",
     "generators/company.js",
+    "generators/played.js",
     "genre-spl.js",
     "stellate.js",
     "genre-slider.js",

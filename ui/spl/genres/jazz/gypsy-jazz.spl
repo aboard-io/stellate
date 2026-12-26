@@ -16,6 +16,7 @@ let genre = {
     energy: "wave",
     sections: [{role: "intro", name: "Introduction", bars: 4}, {role: "verse", name: "Theme", bars: 16}, {role: "solo", name: "Guitar", bars: 16, with: ["bass", "chords", "rhythm"]}, {role: "solo", name: "Violin", bars: 16, with: ["bass", "chords", "rhythm", "lead"]}, {role: "solo", name: "Guitar", bars: 16, with: ["bass", "chords", "rhythm"]}, {role: "chorus", name: "Both", bars: 16}, {role: "verse", name: "Theme", bars: 16}, {role: "tag", name: "Tag", bars: 4}],
   },
+  played: {repeats: {all: "varied", chords: "close", rhythm: "close"}, dynamics: "shaped", accents: "backbeat", room: "none"},
   dials: {
     graces: 12, runs: 15, slides: 20, tremolo: 8, answers: none, stops: none, fours: none,
     walking: 25, strum: 25, comping: none, swells: 15, accents: none,

@@ -11,6 +11,7 @@ let genre = {
   form: {
     sections: [{role: "verse", name: "Two voices", bars: 8, with: ["lead", "counter"]}, {role: "verse", name: "Three", bars: 8, with: ["lead", "counter", "voice"]}, {role: "chorus", name: "Sliding down", bars: 8, with: ["lead", "counter", "voice"]}, {role: "bridge", name: "Two low voices", bars: 8, with: ["voice", "bass"]}, {role: "verse", name: "Three", bars: 8, with: ["lead", "counter", "voice", "bass"]}, {role: "chorus", name: "Sliding home", bars: 8, tempo: [96, 78]}],
   },
+  played: {repeats: "exact", dynamics: "shaped", accents: "even", room: "none"},
   dials: {graces: 6, melisma: 12, pushes: none, slows: 20, swells: 15, touch: 72},
   bass: {octave: 0, level: -2, reverb: 46},
   chords: {
