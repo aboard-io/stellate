@@ -519,6 +519,24 @@ try {
     await q.keyboard.press('Escape');
   }
 
+  // The track that is chosen stands whole over the dock, also when it is chosen in the mixer
+  {
+    const whole = t => q.waitForFunction(t => {
+      const box = document.querySelector('[data-in=main] .surface'), at = box.querySelector(`.head[data-t="${t}"]`).getBoundingClientRect(), all = box.getBoundingClientRect();
+      return at.top >= box.querySelector('.rowtop').getBoundingClientRect().bottom - 1 && at.bottom <= all.top + box.clientHeight + 1;
+    }, t, { timeout: 4000 });
+    const last = await q.evaluate(() => window.S88.song.tracks.length - 1);
+    if (!await q.locator('.mxst').count()) await k(q, 'dock.mixer').click();
+    await k(q, 'stt' + last).click();
+    await whole(last);
+    await k(q, 'stt0').click();
+    await whole(0);
+    await k(q, 'dock.devices').click();
+    await k(q, 'tr1').click();
+    // (its pane has arrived, and has the front)
+    await q.waitForFunction(() => /^t1\b/.test(window.S88Surface.app.state.front));
+  }
+
   // F6 goes round the parts of the window, and out of the browser again; Shift goes the other way
   {
     const part = () => q.evaluate(() => { const e = document.activeElement; return e.closest('.finder') ? 'browser' : e.closest('.bar') ? 'bar' : e.closest('.za-f')?.dataset.in; });

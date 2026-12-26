@@ -11,6 +11,7 @@ const $ = q => document.querySelector(q), S = () => M.song, KM = () => W.S88Keym
 const exec = (id, args) => W.S88C.exec(id, args);
 const phone = () => innerWidth / type() < 821;
 
+let inView = ''; // (the track that was last brought into view: chosenInView)
 let g, B, app, data, finder, pictures, drawn, bars, top, dock;
 let room = null;        // the room that is open: { id, name, own, box, on }
 let ready = false, whole = false;
@@ -223,6 +224,7 @@ function song(region) {
     surface().scrollLeft = g.U.from * g.barWide(box);
     g.holdName(surface());
     wholeRows(surface());
+    chosenInView(surface());
   };
   const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
   box.addEventListener('scroll', e => {
@@ -588,6 +590,20 @@ function wholeRows(surface) {
   const end = may.reduce((a, b) => Math.abs(b - room) < Math.abs(a - room) ? b : a), px = Math.round((all - end) / type);
   if (px < 160 || Math.abs(px - (grip?.px ?? asked / type)) < 1) return;
   requestAnimationFrame(() => { if (app.shell.effective === 'stellate/studio:classic') app.run('shell.size', { shell: 'stellate/studio:classic', region: 'work', px }); });
+}
+/** the dock opens over the lower tracks, and the mixer can choose one that is out of sight: the track that is chosen comes into view */
+function chosenInView(/** @type {HTMLElement} */ surface) {
+  const now = g.U.t + (g.U.shut ? '' : ' with the dock'), was = inView;
+  inView = now;
+  if (!was || was === now || small() || mapped()) return;
+  // (once the dock has the size it comes to rest at)
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const seen = $('#daw [data-in=main] .surface') || surface, head = seen.querySelector(`.arr .head[data-t="${g.U.t}"]`), top = seen.querySelector('.rowtop');
+    if (!head || !top || inView !== now) return;
+    const at = head.getBoundingClientRect(), over = top.getBoundingClientRect().bottom - at.top, under = at.bottom - seen.getBoundingClientRect().top - seen.clientHeight;
+    if (over > 1) seen.scrollTop = head === seen.querySelector('.arr .head') ? 0 : seen.scrollTop - over; // (the first, with the lanes over it)
+    else if (under > 1) seen.scrollTop += under;
+  }));
 }
 function putSizes() {
   for (const name of ['classic', 'tall']) for (const [region, px] of Object.entries(keptView.sizes || {})) {
