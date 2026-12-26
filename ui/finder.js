@@ -35,8 +35,9 @@ const top = h('div', { class: 'where-in' }, back, way);
 const list = h('div', { class: 'found', role: 'listbox' });
 const body = h('div', { class: 'space' }, list);
 const status = h('p', { class: 'said', role: 'status' });
+const hint = h('p', { class: 'swap', hidden: true });
 const el = h('aside', { class: 'finder' },
-  h('div', { class: 'top' }, field), likes, top, body, status);
+  h('div', { class: 'top' }, field), likes, hint, top, body, status);
 
 /** the names that are said of its parts, in the language of the page */
 function name() {
@@ -205,6 +206,7 @@ const redraw = () => draw();
 
 /** the way back and the path of folders (a thing has its name on its preview). The first list has neither */
 function heading() {
+  sayHint();
   likeness();
   if (el.classList.contains('liking')) {
     top.hidden = false;
@@ -217,6 +219,60 @@ function heading() {
   way.replaceChildren(...steps.flatMap(b => [b, h('i', { 'aria-hidden': 'true' }, '›')]),
     h('b', { 'aria-current': 'true' }, path.at(-1)?.name || ''));
 }
+
+// ---- another sound for the track: a press puts it there at once. Held, it shows itself and is heard, and the track keeps what it has
+let swapping = false, rest = 0, held1 = null; // (held1: the row under the finger, { row, x, y, shown })
+/** the library, opened to give the chosen track another sound */
+function replace(id) {
+  open(id, '');
+  swapping = true;
+  sayHint();
+}
+function sayHint() {
+  hint.hidden = !swapping;
+  if (swapping) hint.textContent = msg('finder-replace', { name: g.nice(g.track().name) });
+}
+const swapped = ev => {
+  const row = swapping && ev.target.closest?.('[role=option]'), e = row && B.get(row.dataset.item);
+  return e?.use && ['sounds', 'racks'].includes(e.shelf) ? { row, e } : null;
+};
+const letGo = () => { clearTimeout(rest); rest = 0; };
+el.addEventListener('pointerdown', ev => {
+  letGo();
+  held1 = null;
+  const it = !ev.button && ev.isPrimary && swapped(ev);
+  if (!it) return;
+  held1 = { row: it.row, x: ev.clientX, y: ev.clientY, shown: false };
+  // (a finger that rests on a thing that can be dragged would lift it)
+  if (ev.pointerType !== 'mouse') it.row.draggable = false;
+  const mine = held1;
+  rest = setTimeout(() => {
+    if (held1 !== mine || !mine.row.isConnected) return;
+    mine.shown = true;
+    mine.row.classList.add('rested');
+    mine.row.click();
+  }, 450);
+}, true);
+el.addEventListener('pointermove', ev => { if (held1 && !held1.shown && Math.hypot(ev.clientX - held1.x, ev.clientY - held1.y) > 8) letGo(); }, true);
+for (const kind of ['pointercancel', 'dragstart']) el.addEventListener(kind, letGo, true);
+addEventListener('pointerup', letGo, true);
+el.addEventListener('contextmenu', ev => { if (held1 && swapped(ev) && ev.pointerType === 'touch') { ev.preventDefault(); ev.stopPropagation(); } }, true);
+el.addEventListener('click', ev => {
+  // (the press that the rest made itself goes on to the list, and shows the thing)
+  if (!ev.isTrusted) return;
+  const it = swapped(ev), was = held1;
+  held1 = null;
+  if (!it && !was?.shown) return;
+  if (!ev.detail) return; // (the keys go through the list, and Return uses what they are on)
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  lifted();
+  if (was?.shown) return was.row.classList.remove('rested');
+  previews?.current()?.stop();
+  B.stop();
+  auto = '';
+  Promise.resolve(B.use(it.e, g.U.t)).then(ok => { if (ok !== false) page.done(false); });
+}, true);
 
 /** what is heard, in every list. The rows of the columns are kept, so they are only marked */
 function mark() {
@@ -527,6 +583,7 @@ function holdKeys() {
 }
 function open(id, q) {
   leaveNear(false);
+  swapping = false;
   const was = shut;
   shut = false;
   document.body.classList.add('finding');
@@ -557,6 +614,7 @@ function open(id, q) {
 }
 function close() {
   leaveNear(false);
+  swapping = false;
   shut = true;
   auto = '';
   g.found = null;
@@ -691,12 +749,14 @@ return {
   fit() { if (!shut) view?.update(node); },
   /** the sounds like one: { id }, { t }, { t, pad }, { t, clip } or { file } */
   like, likeThis,
+  /** the chosen track is to have another sound: id is the shelf to choose it from */
+  replace,
   /** drawn again: something is heard, or more of the lists is here */
-  paint() { if (!shut) { if (!list.hidden) draw(); mark(); } },
+  paint() { if (!shut) { sayHint(); if (!list.hidden) draw(); mark(); } },
   /** the things of the lists are others, or their language is */
   renew: anew,
   /** another track may be the chosen one */
-  refresh() { if (!shut) { current?.refresh(); near?.refresh(); } },
+  refresh() { if (!shut) { sayHint(); current?.refresh(); near?.refresh(); } },
   /** it comes back from the Map to where that was */
   follow(id) { if (id?.startsWith(ROOT)) { node = id; chosen = source?.entry(id) || null; if (view) reach(id).catch(() => {}); } },
   get shut() { return shut; },

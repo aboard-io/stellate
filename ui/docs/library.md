@@ -72,6 +72,8 @@ Table: What you can do with the chosen thing
 
 A double click, or Return, does the first thing that it is for: it uses a sound, opens a studio or writes a song. You can also drag a sound, an effect or a part from the list onto a track.
 
+When **Replace** on a track opened the Library, a click on a sound puts it on that track at once. Hold the button of the mouse, or your finger, on the sound to see and hear it first. Then **Use on** puts it on the track.
+
 A sound or an effect has its controls under its name. Turn one, and you hear the change. **Use on** puts the sound on the track as you set it. The one in the Library stays as it was.
 
 A sound plays over the song that is playing. While a song plays, another song or a genre is silent until you click **Hear**, which stops the first one.

@@ -17,6 +17,9 @@ fxface-close = Close
 fxface-switch = { $name } on or off
 fxface-open = Open { $name }
 fxface-remove = Remove { $name }
+# $name is an effect. Its place among the effects of the track.
+kit-move-earlier = Move { $name } earlier
+kit-move-later = Move { $name } later
 
 ## What a picture shows
 
@@ -111,7 +114,7 @@ fxface-back-to-start = Back to its start
 fxface-from-to = { $low } to { $high }
 fxface-move-this = Move this
 fxface-reach = How far
-# $source is what moves it, such as Wave 1. $name is the setting.
+# $source is what moves it, such as LFO 1. $name is the setting.
 fxface-moves = { $source } moves { $name }
 fxface-go-to = Go to { $source }
 fxface-take-it-off = Take it off

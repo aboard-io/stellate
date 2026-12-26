@@ -115,7 +115,7 @@ To hear a track with and without an effect:
 2. Click **On** in the box of the effect.
    The track plays without the effect.
 3. Click the button again.
-4. If the effect does not help, click its three dots and choose **Remove**.
+4. If the effect does not help, click the cross at the right of its name.
    The box goes away, and the place is free again.
 
 In an effect with **Listen**, press it to hear the difference between the input and the sound at the current **Mix**. Go back to the other effects to stop listening.
@@ -149,11 +149,10 @@ The boxes in the tab **Devices** stand in the order of the chain, from left to r
 
 To move an effect:
 
-1. Click the three dots in its box.
-2. Choose **Move earlier** or **Move later**.
-   The effect changes places with the one beside it.
+1. Click an arrow at the top of its box.
+   The effect changes places with the one on that side.
 
-You can also drag the name of the effect earlier or later. The command [`insert.move`](ref/cmd-insert.md#insert-move) moves an effect to another track.
+Beside the arrows, the first sign turns the effect off and on, and the cross removes it. On a phone the boxes stand under each other, and the arrows point up and down. You can also drag the name of the effect earlier or later. The command [`insert.move`](ref/cmd-insert.md#insert-move) moves an effect to another track.
 
 ## The bench
 

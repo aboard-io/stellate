@@ -45,7 +45,7 @@ let tutorial = {
     },
     {
       goal: "Choose a sound for the impact",
-      ask: "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Rave chord stab, choose it and press Use on Keys. A stab is a short, sharp chord.",
+      ask: "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Rave chord stab and press it to put it on Keys. A stab is a short, sharp chord.",
       at: "sound 3", focus: ["tab:devices", "sound", "pick:Rave chord stab"],
       check: {track: 3, sound: "Rave chord stab"},
       recap: "One key now plays a full chord.",

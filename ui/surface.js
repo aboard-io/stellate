@@ -1251,7 +1251,7 @@ async function start() {
     heardNow() { finder?.paint(); },
     toSounds(t) {
       if (t != null) g.U.t = t;
-      finder.open(g.track().mode === 3 ? 'sounds.drum-kits' : 'sounds');
+      finder.replace(g.track().mode === 3 ? 'sounds.drum-kits' : 'sounds');
     },
   });
   g.U.toSounds = g.toSounds;

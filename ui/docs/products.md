@@ -130,8 +130,7 @@ To open the Voice:
 1. Click the name of the track that is to sing.
 2. Click the three dots on its head, and choose **Replace instrument…**.
    The Library opens at the sounds.
-3. Click **Voice**, and choose a singer.
-4. Click **Use on**.
+3. Click **Voice**, and click a singer.
    The notes of the track are now sung. The tab **Devices** has a box for the words.
 
 It gives the others a singer on a track, which the Studio mixes as any other. The Composer can write the tune that it sings. In a script, the `voice` and `word` commands set the singer and the words.

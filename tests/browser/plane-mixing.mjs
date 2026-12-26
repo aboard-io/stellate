@@ -25,9 +25,9 @@ try {
   // the same by the keyboard: the menu over a channel
   await page.locator('[data-k="mxt5.out"]').focus(); await page.keyboard.press('Enter'); await page.getByRole('menuitemradio', { name: 'Group 1' }).click(); assert.equal((await outs()).slice(0, 8), '00100100');
 
-  // the order of effects: by the menu of one, by its name taken to the other side of the next, and a step of undo for each
+  // the order of effects: by the signs on one, by its name taken to the other side of the next, and a step of undo for each
   await tab('effects', 6); const chain = () => song(s => s.tracks[6].inserts.map(x => x.type).join()); assert.equal(await chain(), 'TRANCE GATE,COMPRESSOR');
-  await page.locator('[data-k="fx6.0.menu"]').click(); await page.getByRole('menuitem', { name: 'Move later', exact: true }).click(); assert.equal(await chain(), 'COMPRESSOR,TRANCE GATE'); await page.waitForTimeout(300);
+  assert.ok(await page.locator('[data-k="fx6.0.earlier"]').isDisabled()); await page.locator('[data-k="fx6.0.later"]').click(); assert.equal(await chain(), 'COMPRESSOR,TRANCE GATE'); await page.waitForTimeout(300);
   await page.locator('.draw [data-slot] :is(header, .fst-top)').first().scrollIntoViewIfNeeded();
   const boxes = await page.locator('.draw [data-slot]').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => ({ x: r.x, y: r.y, middle: r.x + r.width / 2 }))), [one, two] = boxes, far = two.middle - one.middle + 20;
   await page.mouse.move(one.x + 40, one.y + 20); await page.mouse.down(); await page.mouse.move(one.x + 60, one.y + 20, { steps: 3 }); await page.mouse.move(one.x + 40 + far, one.y + 20, { steps: 8 });

@@ -41,8 +41,8 @@ To put a model on a track:
    The Library opens at the sounds, in groups named after the way they are made.
 4. Click **Modelled instruments**, or type a word in **Search sounds, effects, songs**.
 5. Click a sound, for example **Nylon guitar, model**.
-   It plays.
-6. Click **Use on**, which has the name of the track after it.
+   The track plays with it.
+   To hear a sound before you use it, hold the button of the mouse, or your finger, on its name.
 
 **Modelled instruments** has the pianos, strings, winds and struck instruments, and **Built from parts** has the rest.
 
@@ -59,7 +59,7 @@ Table: Where the shouts, machines and patches are
 
 Each model has controls of its own, such as the hammer, the breath or the length of the ring. The first few stand beside the picture in the tab **Devices**. **All settings** shows them all in the box of the layer, for example **Pick**, **Pluck** and **Sympathy** in the box **Guitar**. The menu in the heading of the box chooses another instrument of the same kind. [Operators](ref/ref-operators.md) says what each control does.
 
-To let a slow wave move a control, use [**What moves what**](modulation.md).
+To let an LFO move a control, use [**What moves what**](modulation.md).
 
 In the script of a song, a model is an operator in the list `ops` of a `patch`. Its `type` is the kind, such as `"GUITAR"`, and its controls have keys. **This song, as a script** in the menu **More** of the [Script room](#room:script/in) shows them for the open song.
 
@@ -222,7 +222,7 @@ Table: The cards of NEURON
 | **Blend** | Shows the voices. Click one to choose it, or a dashed box to add one. |
 | **Voice**, with its number | Shows the source of the chosen voice, with its controls. The bin takes the voice out. |
 | **All voices** | Sets the filter, the drive and the width. |
-| **Movement** | Shows the loudness, the slow waves and the paths over time. |
+| **Movement** | Shows the loudness, the LFOs and the paths over time. |
 | **Loudness** | Sets how the note of the chosen voice starts and ends. **Points** draws it as a line. |
 | **What moves what** | Joins a movement to a control, and says how far it goes. |
 

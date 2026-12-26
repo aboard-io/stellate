@@ -15,7 +15,7 @@ let tutorial = {
     },
     {
       goal: "Choose the drums",
-      ask: "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Club kit. Choose it and press Use on Drums.",
+      ask: "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Club kit. Press it to put it on Drums.",
       at: "sound 1", focus: ["tab:devices", "sound", "pick:Club kit"],
       check: {track: 1, sound: "Club kit"},
       recap: "A track takes the name of its sound. The kit has eight drums, and each has its own row.",
@@ -50,7 +50,7 @@ let tutorial = {
     },
     {
       goal: "Choose the bass",
-      ask: "Press Show me to open the devices of Bass. Press Replace and search for Acid bass. Choose it and press Use on Bass.",
+      ask: "Press Show me to open the devices of Bass. Press Replace and search for Acid bass. Press it to put it on Bass.",
       at: "sound 2", focus: ["tab:devices", "sound", "pick:Acid bass"],
       check: {track: 2, sound: "Acid bass"},
       recap: "This track plays one note at a time, which is what lets one note slide into the next.",

@@ -196,10 +196,9 @@ To give a track another sound:
 2. Click the three dots on its head, and choose **Replace instrument…**.
    The Library opens at the sounds, in groups such as **Analogue** and **Voices**.
 3. Type a word, or click a group.
-4. Click a sound.
-   It plays, and its controls appear under the list.
-5. Click **Hear** to listen to it again.
-6. Click **Use on**, which has the name of the track after it.
+4. To hear a sound first, hold the button of the mouse, or your finger, on its name.
+   It plays, and its controls appear under the list. The track keeps the sound it has.
+5. Click the sound you want.
    The track has the sound, and its notes stay.
 
 You can press **Hear** while the song plays. A drum track takes [a kit](drum-kits.md#choosing-a-kit) in the same way, from **Drum kits**.

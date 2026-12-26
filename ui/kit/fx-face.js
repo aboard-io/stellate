@@ -485,6 +485,11 @@ function face(host, o = {}) {
   if (!bank && sheet.input) row.append(add(hears(ctx)));
   const back = o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-back'), onclick: () => close(true) }, h('span', { class: 'ff-back', 'aria-hidden': 'true' }));
   const head = h('header', { class: 'ff-head' }, back, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), !host.single && (sheet.presets.length || sheet.declared) ? preset : null, ab, h('span', { class: 'ff-gap' }), listen, lamp, wider, !o.inline && !o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
+  // (the title that opened it puts it away again)
+  if (!o.inline) {
+    head.classList.add('shuts');
+    head.addEventListener('click', e => { if (!e.target.closest('button, select, input, label')) close(true); });
+  }
   let solo = -1;
   ctx.solo = b => {
     if (b === solo || (b >= 0 && (ctx.drafts || listen.disabled))) return;
@@ -638,9 +643,7 @@ function strip(host) {
   });
   const main = K().control({ id: host.id + '.p.' + q.k, k: q.id, label: nameOf(q, host.nice), about: q.tip || undefined, value: ctx.x().p[q.k] ?? q.def, min: q.min, max: q.max, def: q.def, hue: jobOf(q), shape: 'slider', format: v => valueOf(q, v, host.nice), parse: text => typed(q, text), set: (v, m) => ctx.put(q.k, v, m), done: host.paint });
   const el = h('div', { class: 'fst fam-' + (sheet.family || 'none'), style: { '--track': host.color } },
-    h('div', { class: 'fst-top' }, h('button', { type: 'button', class: 'fst-name', 'data-k': host.id + '.open', 'aria-label': msg('fxface-open', { name }), onclick: go }, sign(ctx, 18), h('b', null, name)), listening, lamp, host.more
-      ? h('button', { type: 'button', class: 'pl-b pl-q fst-x', 'aria-haspopup': 'menu', 'data-k': host.id + '.menu', 'aria-label': msg('daw-menu-for', { name }), onclick: e => host.more(e.currentTarget) }, icon('more', 16))
-      : h('button', { type: 'button', class: 'pl-b pl-q fst-x', 'data-k': host.id + '.remove', 'aria-label': msg('fxface-remove', { name }), onclick: () => host.remove() }, icon('close', 14))),
+    h('div', { class: 'fst-top' }, h('button', { type: 'button', class: 'fst-name', 'data-k': host.id + '.open', 'aria-label': msg('fxface-open', { name }), onclick: go }, sign(ctx, 18), h('b', null, name)), listening, ...(host.tools || [lamp, h('button', { type: 'button', class: 'pl-b pl-q fst-x', 'data-k': host.id + '.remove', 'aria-label': msg('fxface-remove', { name }), onclick: () => host.remove() }, icon('close', 14))])),
     h('button', { type: 'button', class: 'fst-pic', tabindex: -1, 'aria-hidden': 'true', onclick: go }, pic), h('div', { class: 'fst-main' }, main));
   ctx.refresh = () => { const x = ctx.x(); if (!x) return; const v = x.p[q.k] ?? q.def; main.sees(v); lamp.show(); el.toggleAttribute('data-off', x.on === 0); pic?.show?.(); };
   el.show = ctx.refresh; ctx.refresh(); return el;

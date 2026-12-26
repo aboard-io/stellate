@@ -96,7 +96,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Lane | A row under a pattern or a track that holds changing values. [Automation](automation.md) |
 | Latency | The time between an action and its sound. |
 | Level | How loud a sound is. |
-| LFO | Low-frequency oscillator: a slow wave that moves a control. [Modulation](modulation.md#the-waves-of-a-track) |
+| LFO | Low-frequency oscillator: a slow wave that moves a control. [Modulation](modulation.md#the-lfos-of-a-sound) |
 | Library | A file of functions that a script can load with `use`. [Modules](spl-modules.md) |
 | Library, the | Everything that comes with STELLATE, in one list and on the map. [The Library](library.md) |
 | Limiter | An effect that holds a sound below a level. [Mixing](mixing.md#finishing-on-the-master) |

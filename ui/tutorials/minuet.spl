@@ -29,7 +29,7 @@ let tutorial = {
     },
     {
       goal: "Choose the harpsichord",
-      ask: "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Harpsichord and choose Harpsichord, model. Press Use on Keys.",
+      ask: "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Harpsichord and press Harpsichord, model, to put it on Keys.",
       at: "sound 3", focus: ["tab:devices", "sound", "pick:Harpsichord, model"],
       check: {track: 3, sound: "Harpsichord, model"},
       recap: "A harpsichord plucks its strings, so every note is as loud as the next.",
@@ -51,7 +51,7 @@ let tutorial = {
     },
     {
       goal: "Choose the strings",
-      ask: "Press Show me, then Replace. Search for String quartet and choose String quartet, model. Press Use on Lead.",
+      ask: "Press Show me, then Replace. Search for String quartet and press String quartet, model, to put it on Lead.",
       at: "sound 4", focus: ["tab:devices", "sound", "pick:String quartet, model"],
       check: {track: 4, sound: "String quartet, model"},
       recap: "Strings hold a note, which the harpsichord cannot do.",
@@ -66,7 +66,7 @@ let tutorial = {
     },
     {
       goal: "Choose the cello",
-      ask: "Press Show me, then Replace. Search for Cello and choose Cello, model. Press Use on Bass.",
+      ask: "Press Show me, then Replace. Search for Cello and press Cello, model, to put it on Bass.",
       at: "sound 2", focus: ["tab:devices", "sound", "pick:Cello, model"],
       check: {track: 2, sound: "Cello, model"},
       recap: "The cello takes the bass line, as it did in the small bands of the time.",

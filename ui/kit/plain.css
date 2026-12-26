@@ -23,6 +23,9 @@
 .pl .pl-b:is(:disabled, [aria-disabled=true]) { opacity: .4; cursor: default; box-shadow: none }
 .pl .pl-q { background: none; box-shadow: none }
 .pl .pl-q:hover { background: rgba(28,30,33,.08) }
+.pl .pl-tool.pl-tool { width: 30px; min-width: 30px; height: 30px; min-height: 30px; padding: 0 !important; display: inline-grid; place-items: center; flex: none; color: var(--pl-soft) } .pl .pl-tool:not(:disabled):hover { color: var(--pl-ink) } .pl .pl-tool:disabled { opacity: .3 }
+.pl .pl-tool.power[aria-pressed=true] { background: none; color: #157a43 } .pl .pl-tool.power[aria-pressed=false] { color: var(--pl-soft); opacity: .75 }
+@media (max-width: 640px), (pointer: coarse) { .pl .pl-tool.pl-tool { width: var(--tap); min-width: var(--tap); height: var(--tap); min-height: var(--tap) } }
 .pl .pl-q[aria-pressed=true] { background: var(--pl-ink); color: #fff; box-shadow: none }
 .pl-seg { display: inline-flex; max-width: 100%; box-sizing: border-box; background: var(--pl-well); border-radius: 6px; padding: 3px; box-shadow: var(--pl-sunk) }
 .pl .pl-seg button { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; min-height: 36px; padding: 0 12px; border-radius: 3px; font-weight: 600; white-space: nowrap }
