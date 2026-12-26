@@ -64,6 +64,7 @@ struct TapeCell {
 // them: the recording's parts are the saved take's own. Memory is made on the message thread (supply), a little ahead of the
 // audio thread, which takes what it needs from `spare`.
 struct TapeReel {
+    static constexpr int spares = 12; // (parts kept ready for the audio thread: 8 s ahead at 48 kHz)
     static constexpr int partBits = 16, partCells = (1 << partBits) / tapeCell;
     static constexpr long partFrames = 1L << partBits, mask = partFrames - 1;
     using Page = std::shared_ptr<int16_t>;
@@ -123,7 +124,6 @@ struct TapeReel {
     void fresh() { newAt = ++epoch; lazy = 2; gone = 0; std::fill(goneIn.begin(), goneIn.end(), 0.f); } // unworn, as recorded
     float weakness(int c, int ch) const;
 private:
-    static constexpr int spares = 12; // (8 s ahead at 48 kHz)
     std::atomic<int16_t*> spare[spares] = {};
     std::vector<int16_t*> idle;       // (the audio thread's own: parts it has done with)
     std::unordered_map<const int16_t*, Page> own;
