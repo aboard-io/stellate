@@ -134,7 +134,7 @@ Voice* Pool::claim(const void* owner, uint64_t now) {
 }
 
 void Registry::provision(Song& s, double sr, uint64_t clock) {
-    silent.clear(); fewer = false;
+    silent.clear(); fewer = false; lacked = 0;
     struct Want { int voices = 0, track = -1; std::vector<bool> places; };
     std::map<Pool*, Want> want;
     std::vector<std::shared_ptr<Use>> uses;
@@ -192,12 +192,12 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
         if (w != want.end()) {
             const Need each = rackNeed(*p.prog, sr);
             for (int k = p.n.load(std::memory_order_relaxed); k < std::min(maxVoicesNet, w->second.voices); ++k) {
-                if (!each.fits()) { if (k == 0) silent.push_back(w->second.track); else fewer = true; break; } // (those there are take the notes in turn)
+                if (!each.fits()) { if (k == 0) silent.push_back(w->second.track); else fewer = true; lacked += size_t(std::min(maxVoicesNet, w->second.voices) - k) * each.bytes; break; } // (those there are take the notes in turn)
                 p.voice[k].run = std::make_unique<Runtime>(); p.voice[k].run->build(*p.prog, sr, false, nullptr); p.voice[k].run->reset();
                 p.n.store(k + 1, std::memory_order_release);
             }
             if (p.prog->anyShared) for (size_t j = 0; j < p.shared.size(); ++j) if (w->second.places[j] && !p.shared[j]) {
-                if (!Need(p.prog->sharedBytes, p.prog->sharedBytes / 4).fits()) { silent.push_back(int(j) / Pool::seats); continue; }
+                if (!Need(p.prog->sharedBytes, p.prog->sharedBytes / 4).fits()) { silent.push_back(int(j) / Pool::seats); lacked += p.prog->sharedBytes; continue; }
                 p.shared[j] = std::make_unique<Shared>(); p.shared[j]->build(*p.prog, sr, nullptr); }
         }
         if (w != want.end() || p.inSong || u != p.seenUsed) p.seenAt = now; // (in the song until now: a note may have begun on it just before)
@@ -207,6 +207,11 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
     }
     kept.erase(std::remove_if(kept.begin(), kept.end(), [](const std::shared_ptr<Use>& u) { return u.use_count() == 1; }), kept.end());
     for (auto& u : uses) { u->peers = still; kept.push_back(u); }
+}
+
+bool Registry::others(uint64_t clock) {
+    pools.erase(std::remove_if(pools.begin(), pools.end(), [&](const std::shared_ptr<Pool>& p) { return !p->inSong && p->used.load(std::memory_order_relaxed) + 4096 < clock; }), pools.end());
+    return std::any_of(pools.begin(), pools.end(), [](const std::shared_ptr<Pool>& p) { return !p->inSong; });
 }
 
 bool TrackNets::self(const List& l) { for (const auto& u : l) if (u && u->pool && u->pool->prog->anySelf) return true; return false; }

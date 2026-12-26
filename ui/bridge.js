@@ -234,6 +234,7 @@
 //   M.commit()             send the song      M.updateFx(k), M.applyLevels(): the same
 //   M.loadSong(json)       replace the song (migrated) and send it      M.newSong()  the demo song      M.songJSON()
 //   M.onSongChanged(song)  set by the screen: the engine changed the song (recorded notes, slicesToKit)
+//   M.onGrown(mb)          set by the screen: the engine has taken more memory for the song, so many MB in all (M.grown; Heap.h)
 //   M.onLeft(list)         set by the screen: what the engine has no memory for (Reckon.h: [{kind, what, where, say}]), and plays without
 //   M.onRecord()           set by the screen: notes were recorded       M.onStatus(st)  every status
 //   M.onSamplesChanged()   set by the screen: the sample list changed
@@ -935,6 +936,7 @@ function onStatus(raw) {
   syncCards();
   samplesVersion = st.samplesVersion;
   if (st.left || M.left?.length) { M.left = st.left || []; M.onLeft?.(M.left); }
+  if ((st.grown || 0) !== (M.grown || 0)) { M.grown = st.grown || 0; if (M.grown) M.onGrown?.(M.grown); }
   M.onStatus && M.onStatus(st);
 }
 onEvent('s88status', onStatus);

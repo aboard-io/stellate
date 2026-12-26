@@ -62,13 +62,17 @@ void Studio::publish(bool atBar) {
 
 void Studio::handOver(std::unique_ptr<Snapshot> s) {
     for (int k = 0; k < numLoops; ++k) if (loopMem[size_t(k)] && s->song.loss[k].on) loopBuffers(k); // (a copy put on a loop that is there)
+    const bool first = eng->current() == nullptr && eng->alone();
     eng->setSnapshot(std::move(s));
     eng->collectGarbage();
+    // (a new engine's first song, an export's say: nothing goes, so what it lacks is there from its first note)
+    if (first && ONE_THREAD && eng->leftAll() > 0 && heap::raise(eng->leftAll())) publish();
 }
 
 // ---------------------------------------------------------------- the memory there is (Heap.h)
 std::vector<LeftOut> Studio::leftOut() const {
     std::vector<LeftOut> all = lacks;
+    if (growing()) { all.erase(std::remove_if(all.begin(), all.end(), [](const LeftOut& l) { return l.kind == "edit"; }), all.end()); return all; }
     for (const LeftOut& l : eng->leftOut()) if (std::find(all.begin(), all.end(), l) == all.end()) all.push_back(l);
     for (const auto& r : pieces.refused) all.push_back({ "sound", r.name, "" });
     return all;
@@ -94,16 +98,38 @@ bool Studio::editFits() {
 // made of it and a copy
 bool Studio::songFits(const SongNeed& n) {
     const size_t all = n.doc + std::max(n.doc + n.reading(), 2 * n.song), piece = n.piece();
-    if (heap::spare(all, piece)) return true;
-    eng->collectGarbage();
-    letGo();
-    return heap::spare(all, piece) || lack("song");
+    return makeRoom(all, piece) || lack("song");
 }
 
-// (idle, once a second) What was left out, asked for again when some of it could be had: the song before is gone by now, or an
-// effect was taken off. Not for ever: a song may want more than there is however often it asks
+bool Studio::makeRoom(size_t bytes, size_t piece) {
+    if (heap::spare(bytes, piece)) return true;
+    eng->collectGarbage();
+    letGo();
+    return heap::spare(bytes, piece) || heap::more(bytes, piece);
+}
+
+size_t Studio::leftAll() const {
+    size_t n = eng->leftAll();
+    for (const LeftOut& l : lacks) if (l.kind == "edit") n += 2 * songBytes;
+    for (const auto& r : pieces.refused) n += r.need;
+    return n;
+}
+bool Studio::growing() const { return tries > 0 && heap::canGrow() && leftAll() > 0; }
+
+// (idle) What was left out, asked for again. As soon as the song before is gone with all it had, all of it: if it does not fit
+// even then, this song needs more memory than there is, and gets it (Heap.h). At the top, once a second, when some of it could
+// be had: an effect was taken off, say. Not for ever: a song may want more than there is however often it asks
 void Studio::askAgain() {
     if (tries <= 0) return;
+    if (const size_t all = leftAll(); all > 0 && heap::canGrow() && eng->alone()) {
+        letGo();
+        if (!heap::fits(all)) heap::raise(all);
+        --tries;
+        pieces.refused.clear();
+        publish();
+        return;
+    }
+    if (ticks % 30 != 0) return;
     bool some = eng->leftFits() || (std::any_of(lacks.begin(), lacks.end(), [](const LeftOut& l) { return l.kind == "edit"; }) && heap::spare(2 * songBytes));
     for (const auto& r : pieces.refused) some = some || heap::fits(r.need, r.need);
     if (!some) return;
@@ -842,7 +868,8 @@ void Studio::writeNote(const RecordEvent& e, Json& pattern) {
 void Studio::idle() {
     eng->collectGarbage();
     ++ticks;
-    if (ticks % 30 == 0) { heap::tidy(); askAgain(); }
+    if (ticks % 30 == 0) heap::tidy();
+    askAgain();
     dropKept();
     if (songs.size() > 1) letGo(); // (a song that has gone since may have been the last with its waves)
     // perform ramps: their values into the song and back to the host's controls
@@ -969,7 +996,7 @@ bool Studio::startResample(int track, int bars) {
     if (rsActive) return false;
     const double bpm = eng->status().bpm > 0 ? eng->status().bpm : doc["bpm"].num(120);
     const size_t cap = size_t(beatFits(eng->sampleRate() * 60 / bpm / 4 * 16 * std::clamp(bars, 1, 16), eng->sampleRate() * 192)); // (16 bars at 20 BPM; at 1 BPM they are an hour)
-    if (!heap::fits(2 * cap * sizeof(float), cap * sizeof(float))) return lack("work", "a sample as long as that"); // (it, and the sample made of it)
+    if (!heap::more(2 * cap * sizeof(float), cap * sizeof(float))) return lack("work", "a sample as long as that"); // (it, and the sample made of it)
     rsBuf = std::make_unique<std::vector<float>>(cap);
     rsActive = true;
     Command c { Command::StartResample, std::clamp(track, -1, numTracks - 1) };
@@ -1106,7 +1133,7 @@ int Studio::importAudio(const uint8_t* file, size_t n, const std::string& name) 
     int ch = 0;
     double rate = 0;
     const bool wav = n > 4 && (std::memcmp(file, "RIFF", 4) == 0 || std::memcmp(file, "FORM", 4) == 0);
-    if (!heap::fits(n * (wav ? 4 : 24), n * (wav ? 2 : 12))) { lack("take", name); return -1; } // (as floats, twice: an MP3 is a twelfth of that)
+    if (!heap::more(n * (wav ? 4 : 24), n * (wav ? 2 : 12))) { lack("take", name); return -1; } // (as floats, twice: an MP3 is a twelfth of that)
     if (!decodeAudioFile(file, n, x, ch, rate)) return -1;
     return importAudioPcm(x.data(), x.size() / size_t(ch), ch, rate, name);
 }
@@ -1221,10 +1248,12 @@ bool Studio::loopBuffers(int k, double secs) {
         const double least = std::max(secs, std::min(4.0, most));
         size_t words = 0;
         long cap = 0;
-        for (;; most *= 0.66) {
-            if (most < least) return lack("loop");
+        for (const double whole = most;; most *= 0.66) {
+            const bool small = most < least; // (not even the shortest: the memory is made larger, and it is a whole one again)
+            if (small) most = whole;
             cap = long(eng->sampleRate() * most);
             words = Looper::plainBytes(cap) / 8 + 1;
+            if (small) { if (heap::more(words * 8 + loopLeaves, words * 8)) break; return lack("loop"); }
             if (heap::fits(words * 8 + (secs > 0 ? 0 : loopLeaves), words * 8)) break;
         }
         loopMem[size_t(k)].reset(new uint64_t[words]());
@@ -1247,6 +1276,7 @@ void Studio::lossPages(int k, long len) {
     if (len > 0 && ONE_THREAD) cap = std::min(cap, len + 64);
     for (size_t words = 0;; cap = long(double(cap) * 0.66)) {
         if (len == 0 && cap < long(eng->sampleRate())) return; // (when it closes, at its length)
+        if (cap < len && heap::more(Looper::pageBytes(len + 64) + 8, Looper::pageBytes(len + 64) + 8)) cap = len + 64;
         if (cap < len) { lack("work", "a copy of loop " + std::to_string(k + 1)); return; } // (the loop itself plays)
         words = Looper::pageBytes(cap) / 8 + 1;
         if (!heap::fits(len > 0 ? words * 8 : words * 16 + loopLeaves, words * 8)) continue;
@@ -1552,7 +1582,7 @@ bool Studio::startCube(int t, const std::string& name) {
     Json mix = Json::object(); mix.set("glue", 0); mix.set("tape", 0); mix.set("limiter", 0); mix.set("monoBass", 0); s.set("mix", mix);
     if (doc["tables"].isArray()) s.set("tables", doc["tables"]);
     if (doc["cubes"].isArray()) s.set("cubes", doc["cubes"]);
-    if (!heap::fits(8 * heap::MB, heap::MB)) return lack("work", "a cube of this track");
+    if (!heap::more(8 * heap::MB, heap::MB)) return lack("work", "a cube of this track");
     auto job = std::make_unique<CubeJob>();
     job->e = std::make_unique<Engine>();
     job->e->prepare(cubeRate, 256);
@@ -1863,6 +1893,7 @@ std::string Studio::statusJson(bool withTape) const {
     o += "],\"sound\":[";
     for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.snd[t]); }
     o += ']';
+    if (const size_t n = heap::grown(); n > 0) o += ",\"grown\":" + std::to_string(n / heap::MB); // (the song needed more memory than the engine begins with)
     if (const auto left = leftOut(); !left.empty()) { // (no memory for these: the song plays without them)
         Json all = Json::array();
         for (const LeftOut& l : left) { Json j = Json::object(); j.set("kind", l.kind); j.set("what", l.what); j.set("where", l.where); j.set("say", say(l)); all.push(std::move(j)); }

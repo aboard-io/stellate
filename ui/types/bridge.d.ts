@@ -18,6 +18,7 @@ interface SpeechNow { f1: number; f2: number; k: string; t: number; word: string
 /** what the engine has no memory for, and plays without (src/stellate88/Reckon.h) */
 interface EngineLeft { kind: string; what: string; where: string; say: string; }
 interface EngineStatus {
+  grown?: number; // (MB: the engine took more memory for the song)
   left?: EngineLeft[];
   performance?: ({bow:number; air:number; pressure:number; phrase:number; contacts:[number,number,number,number,number][]}|null)[];
   mix?: { insertNow?: [track: number, slot: number, mix: number, ...params: number[]][]; userLevels?: [track: number, slot: number, program: number, input: number, output: number][]; [k: string]: any };
@@ -135,6 +136,7 @@ interface S88Model {
   onStatus?: (st: EngineStatus) => void;
   left?: EngineLeft[];
   onLeft?: (list: EngineLeft[], now?: boolean) => void;
+  grown?: number; onGrown?: (mb: number) => void;
   onSamplesChanged?: () => void;
   onTakes?: () => void;
   onTakesDrawn?: () => void;

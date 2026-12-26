@@ -34,6 +34,7 @@ interface S88EngineModule {
   lengthBytesUTF8(s: string): number; stringToUTF8(s: string, p: number, n: number): void; UTF8ToString(p: number): string;
   _malloc(n: number): number; _free(p: number): void;
   _s88_init(rate: number, block: number): void;
+  _s88_heap_top?: (most: number) => void; _s88_heap_ask?: (bytes: number) => number; // (src/stellate88/Heap.h)
   _s88_call(cmd: number, args: number): number;
   _s88_load_library(json: number, p: number, n: number): number | boolean;
   _s88_load_card(name: number, json: number, p: number, n: number): number;

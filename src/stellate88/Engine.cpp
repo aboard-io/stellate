@@ -200,6 +200,8 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         dropParts(s->song, ONE_THREAD && !s->atBar && (cur == nullptr || !playing || cur->song.name != s->song.name || cur->song.seed != s->song.seed)); // (Parts.cpp)
         left_.clear();
         coming_ = s->coming.fits() ? s->coming : Need(); // (if not even they fit, the notes have what there is)
+        leftSum_ = s->coming.bytes - coming_.bytes;
+        leftBrief_ = 0;
     }
     // ---- BUILT (Built.h): each modelled instrument the song plays, its pool of voices made here
     if (s) builtPools.provision(s->song, sr, sampleClock);
@@ -210,7 +212,9 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         const auto named = [&](int t) { return t >= 0 && t < S.nTracks ? S.tracks[size_t(t)].name : std::string(); };
         for (const auto* silent : { &builtPools.silent, &netPools.silent }) for (int t : *silent) leave({ "instrument", "", named(t) }, Need(heap::MB, heap::MB / 4));
         roomNow = roomFor(S); // (what its voices will borrow: Room.cpp)
+        const size_t asks = roomNeed(roomNow).bytes;
         if (fitRoom(roomNow) || builtPools.fewer || netPools.fewer) leave({ "notes", "", "" }, Need(heap::MB, heap::MB / 4));
+        if (!left_.empty()) leftSum_ = s->coming.bytes - coming_.bytes + asks - std::min(asks, roomNeed(roomNow).bytes) + builtPools.lacked + netPools.lacked + heap::MB; // (not a megabyte each: what they are)
         provide(roomNow);
         needWaves(S);
         leaveOut(S); // (the notes come first, and the effects have what is left)
@@ -248,6 +252,11 @@ bool Engine::pdcSong(const Song& S) const {
     for (int g = 0; g < std::min(numGroups, S.nGroups); ++g)
         for (int k = 0; k < std::min(maxInserts, S.groups[size_t(g)].nInserts); ++k) if (insertCanLate(S.groups[size_t(g)].inserts[size_t(k)], S, sr)) return true;
     return false;
+}
+
+bool Engine::alone() {
+    return pending.load() == nullptr && waiting == nullptr && retired.available() == 0 && spent.available() == 0
+        && (cur == nullptr || partsDone == cur->serial) && !builtPools.others(sampleClock) && !netPools.others(sampleClock);
 }
 
 void Engine::collectGarbage() {

@@ -334,7 +334,7 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
             for (auto& l : tr.layers) patch(l.patch);
         }
     };
-    silent.clear(); fewer = false;
+    silent.clear(); fewer = false; lacked = 0;
     if (ONE_THREAD && !heap::fits(poolsSpare)) { // (little is left: a pool of an instrument no longer in a song waits for nothing once it is quiet)
         std::set<std::string> keys;
         each([&](Op& o, int) { keys.insert(descOf(o.inst, o.wave)); });
@@ -365,7 +365,8 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
         const int want = std::max(1, voicesWanted(s, key));
         for (int i = pool->n.load(std::memory_order_relaxed); i < want; ++i) {
             // (the first tells what each of the others takes)
-            if (!Need(pool->each > 0 ? pool->each : size_t(700 * sr / 48000) * heap::KB, 200 * heap::KB).fits()) { if (i == 0) silent.push_back(t); else fewer = true; break; }
+            const size_t each = pool->each > 0 ? pool->each : size_t(700 * sr / 48000) * heap::KB;
+            if (!Need(each, 200 * heap::KB).fits()) { if (i == 0) silent.push_back(t); else fewer = true; lacked += size_t(want - i) * (each + each / 16); break; }
             const size_t before = pool->each > 0 ? 0 : heap::used();
             pool->slot[i].v = new inst::Voice(*pool->inst, sr);
             if (pool->each == 0) pool->each = heap::used() - before;
@@ -386,6 +387,12 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
         if (!held && now - p.seenAt > std::chrono::seconds(2)) pools.erase(pools.begin() + long(i));
         else ++i;
     }
+}
+
+bool Registry::others(uint64_t clock) {
+    const auto loose = [](const std::shared_ptr<Pool>& p) { return p.use_count() == 1; };
+    pools.erase(std::remove_if(pools.begin(), pools.end(), [&](const std::shared_ptr<Pool>& p) { return loose(p) && p->used.load(std::memory_order_relaxed) + 4096 < clock; }), pools.end());
+    return std::any_of(pools.begin(), pools.end(), loose);
 }
 
 } // namespace built

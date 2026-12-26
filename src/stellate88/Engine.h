@@ -334,6 +334,8 @@ public:
     // a TRANSITION of so many sixteenths is about to be asked for. True: the song is to be handed over again first, for its ring
     bool remixLonger(double len16) { if (len16 <= remixAsked) return false; remixAsked = len16; return true; }
     bool leftFits() const { return !left_.empty() && leftNeed_.fits(); } // (some of it could be had now)
+    size_t leftAll() const { return leftSum_ > 0 ? leftSum_ + leftBrief_ : 0; } // what all of it takes together
+    bool alone(); // the song before has gone, with all it had. (Where every call is on one thread)
     const std::vector<LeftOut>& leftOut() const { return left_; } // what that song asks for and has not got: no memory (Reckon.h)
     void singersReset();
     int singerReadings() const; // how many times a track's phrases have been worked out
@@ -873,7 +875,8 @@ private:
     std::vector<LeftOut> left_;
     double remixAsked = 0; // (the longest TRANSITION asked for by hand, in sixteenths: the song may have none so long)
     Need leftNeed_, coming_; // (the least that any of those takes; and the sounds that are on their way)
-    void leave(LeftOut what, const Need& n) { if (left_.empty() || n.bytes < leftNeed_.bytes) leftNeed_ = n; left_.push_back(std::move(what)); }
+    void leave(LeftOut what, const Need& n) { if (left_.empty() || n.bytes < leftNeed_.bytes) leftNeed_ = n; leftSum_ += n.bytes; leftBrief_ = std::max(leftBrief_, n.brief); left_.push_back(std::move(what)); }
+    size_t leftSum_ = 0, leftBrief_ = 0;
     static void needWaves(const Song& s);
     void reclaim(const Room& r); // and no more, but for those in use
     bool seat(int place);        // a voice at this place, made ready if there is none (false: there are no more)

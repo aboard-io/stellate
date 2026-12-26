@@ -30,8 +30,9 @@ if (typeof globalThis.performance === 'undefined') globalThis.performance = /** 
 // and the knobs do not wait. Two seconds at most: then it plays with what it has
 const STARTS = /^(play|launchScene|settled)$/, AFTER = /^(stop|locate|transport|queuePattern)$/, WAITS = 2;
 const SWEEPS = 16; // (blocks: how long the engine takes to go, 45 ms)
+const TURN = { type: 'turn' }; // (one, always the same: process() makes nothing)
 class S88Processor extends AudioWorkletProcessor {
-  /** @param {{ processorOptions: { wasm: ArrayBuffer, rehearsal?: Rehearsal, over?: SharedArrayBuffer } }} options */
+  /** @param {{ processorOptions: { wasm: ArrayBuffer, rehearsal?: Rehearsal, over?: SharedArrayBuffer, memory?: number, turns?: boolean } }} options */
   constructor(options) {
     super();
     /** @type {S88EngineModule | null} */
@@ -49,12 +50,11 @@ class S88Processor extends AudioWorkletProcessor {
     this.ticks = 0;
     this.behind = Infinity;
     // The engine's chores (its status: a song that a recorded note changes is made again there) are done between two blocks, in a turn
-    // of their own, never in process(), which allocates nothing. A rehearsal is not played as it is made, and does them where it is
+    // of their own, never in process(), which allocates nothing. A worklet has no timer and no MessageChannel, so the page sends the
+    // word back (turns: this one's page does). One that is not played as it is made does them where it is
     this.owed = false; // (asked for, and not done yet)
     this.wall = 0;
-    /** @type {MessageChannel | null} */
-    this.chores = typeof MessageChannel === 'undefined' || options.processorOptions.rehearsal ? null : new MessageChannel();
-    if (this.chores) this.chores.port1.onmessage = () => { this.owed = false; if (this.m) this.tidy(); };
+    this.turns = !!options.processorOptions.turns;
     this.sweeps = 0;
     this.dust = /** @type {Uint8Array | null} */ (null);
     /** shared with the page: [the page is going, the engine is let go] */
@@ -84,12 +84,14 @@ class S88Processor extends AudioWorkletProcessor {
     this.tapTransfer = [];
     this.port.onmessage = e => {
       if(e.data.type==='dispose'){this.letGo();if(e.data.sweep)this.sweep(8*SWEEPS);this.port.close();return;}
+      if(e.data.type==='turn'){this.owed=false;if(this.m)this.tidy();return;}
       if(this.m)this.take(e.data);
       else this.waiting.push(e.data);
     };
     globalThis.S88Engine({ wasmBinary: options.processorOptions.wasm, print() {}, printErr() {} }).then(m => {
       if(this.disposed)return;
       this.m = m;
+      if (options.processorOptions.memory) m._s88_heap_top?.(options.processorOptions.memory * 1048576);
       m._s88_init(sampleRate, 128);
       if (globalThis.S88Engine.pieces) this.pieces = globalThis.S88Engine.pieces(m);
       this.port.postMessage({ type: 'ready', sampleRate });
@@ -103,7 +105,6 @@ class S88Processor extends AudioWorkletProcessor {
     this.disposed = true;
     this.waiting = this.held = this.again = [];
     this.m = this.pieces = null;
-    if (this.chores) this.chores.port1.close();
   }
 
   /** short-lived memory asked for, so that the browser clears up now, while this thread still runs: what is let go is given back only
@@ -115,8 +116,9 @@ class S88Processor extends AudioWorkletProcessor {
 
   /** a string in the engine's memory (the caller frees it) @param {string} s */
   str(s) {
-    const m = /** @type {S88EngineModule} */ (this.m), n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n);
-    if (!p) throw new Error('no memory'); // (the engine's is a given amount, and place 0 is not free)
+    const m = /** @type {S88EngineModule} */ (this.m), n = m.lengthBytesUTF8(s) + 1; let p = m._malloc(n);
+    if (!p && m._s88_heap_ask?.(n)) p = m._malloc(n); // (a song that needs more memory than there is)
+    if (!p) throw new Error('no memory'); // (place 0 is not free)
     m.stringToUTF8(s, p, n);
     return p;
   }
@@ -362,8 +364,8 @@ class S88Processor extends AudioWorkletProcessor {
     if (this.frames >= sampleRate / 30) { // the status, as the plugin's editor sends it; the tape's picture every so often
       this.frames = 0;
       this.wall = t0 / 1000;
-      if (!this.chores) this.tidy();
-      else if (!this.owed) { this.owed = true; this.chores.port2.postMessage(0); }
+      if (!this.turns) this.tidy();
+      else if (!this.owed) { this.owed = true; this.port.postMessage(TURN); }
       if (this.rehearsal) return true;
     }
     const ms = globalThis.__s88now() - t0, J = this.js;

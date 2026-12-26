@@ -70,6 +70,8 @@ M.onLeft = (list, now = false) => {
   if (fresh.length > 2) words.push(msg('left-more', { n: fresh.length - 2 }));
   say(words.join(' '));
 };
+// (the song needed more memory than an engine begins with, and has it)
+M.onGrown = mb => say(msg('memory-grown', { mb }));
 /** a change to the song: by the command that makes it (A.editBy, ui/os/app/shell.js) */
 const edit = (ops, label, merge) => { const n = Doc.errors.length, ok = A.editBy(ops, label, merge); if (!ok && Doc.errors.length > n) say(msg('daw-that-can-t-be-done-here')); return ok; };
 /** a command, by its name. True when it changed the song */

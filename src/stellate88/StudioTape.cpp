@@ -190,7 +190,7 @@ int Studio::tableAct(const std::string& act, double x) {
     const size_t more = std::min(size_t(n) * 8 + (size_t(TapeReel::spares) << (TapeReel::partBits + 2)), 16 * heap::MB);
     const size_t all = size_t(n) * 4 + size_t(n / tapeCell) * sizeof(TapeCell) + more;
     if (double(n) * 4 > double(takeRoom())) return -1;
-    if (!heap::fits(all, size_t(1) << 18)) { lack("work", "a tape as long as that"); return -1; }
+    if (!heap::more(all, size_t(1) << 18)) { lack("work", "a tape as long as that"); return -1; }
     std::unique_ptr<TapeReel> r(TapeReel::make(n, false));
     if (!r || !r->supply()) return -1;
     r->steps = r->wholeSteps = steps;

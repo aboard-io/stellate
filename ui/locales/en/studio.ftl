@@ -6569,6 +6569,7 @@ left-loop = There is no memory left for another loop.
 left-work = There is not enough memory for that.
 left-song = This song is too large for the engine’s memory. The one before it plays on.
 left-more = And { $n } more.
+memory-grown = This song needs more memory than most. The sound engine now uses { $mb } MB.
 left-edit = There is no memory left for this change. The song plays on as it was.
 # The menus of the right button (ui/right-click.js): in a field, on a link, and on the bare page.
 right-cut = Cut

@@ -164,7 +164,7 @@ function noteFiles(job, evs = [], rate = 48000) {
 /** @param {any} factory s88engine.js's @param {{wasm:ArrayBuffer, lib?:RomFile, tables?:RomFile, cards?:(RomFile & {name:string})[]}} roms @param {number} rate */
 async function openEngine(factory, roms, rate) {
   const m = await factory({ wasmBinary: roms.wasm, print() {}, printErr() {} });
-  const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory for the song'); m.stringToUTF8(s, p, n); return p; };
+  const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) ? m._malloc(n) : 0); if (!p) throw new Error('no memory for the song'); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, BLOCK);
   const P = factory.pieces(m), read = P.open(roms); // (the files stay with whoever has them: the engine takes what the song reads)
   let stems = 0;

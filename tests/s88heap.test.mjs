@@ -1,6 +1,7 @@
 // The engine's memory: every shipped song opened and played in turn in one engine, its sounds given by the piece, as in a
-// page left open. Its heap stays under LIMIT, what a song made goes with it, and none goes without anything. Then more than there
-// is room for (src/stellate88/Heap.h): it is refused in words, and what plays goes on.
+// page left open. Its heap stays under LIMIT and never grows, what a song made goes with it, and none goes without anything. Then a
+// song that needs more: the memory grows for it, once, between two blocks, and all of it is there. Then more than the most there may
+// be (src/stellate88/Heap.h): it is refused in words, and what plays goes on.
 // S88_ENGINE=a folder: the engine built there (S88_ENGINE_DIR of wasm/build.sh), else the page's own.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,10 +14,11 @@ const LIMIT = 64;
 const ui = path.resolve(import.meta.dirname, '../ui'), dir = path.resolve(process.env.S88_ENGINE || ui);
 const names = fs.readdirSync(path.join(ui, 'songs')).filter(f => f.endsWith('.json') && f !== 'index.json');
 
-/** an engine with the lists of the banks, its sounds given by the piece @param {import('node:test').TestContext} t */
-async function open(t) {
+/** an engine with the lists of the banks, its sounds given by the piece @param {import('node:test').TestContext} t @param {number} [most] MB */
+async function open(t, most) {
   const E = createRequire(import.meta.url)(path.join(dir, 's88engine.js')), m = await E({ wasmBinary: fs.readFileSync(path.join(dir, 's88engine.wasm')), print() {}, printErr() {} });
   if (!m._s88_heap || !E.pieces) return t.skip('this engine is older than s88_heap');
+  if (most) m._s88_heap_top(most * 1048576);
   const P = E.pieces(m), files = {};
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
   const raw = (c, ...x) => { const a = str(c), b = str(JSON.stringify(x)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } };
@@ -42,33 +44,66 @@ test('every song in turn, and again, inside the limit', async t => {
     if (pass) assert.ok(used() < was[f] + 12, `${f} uses ${used().toFixed(1)} MB, and ${was[f].toFixed(1)} the first time`);
     else was[f] = used();
   }
+  assert.equal(m._s88_heap(3), LIMIT * 1048576, 'none of them needs more memory than there is');
   // (12: recent sounds kept for an undo, 5 MB, and a line for each track that a singer has sung on)
   t.diagnostic(`${top().toFixed(1)} MB at most`);
 });
 
-test('the engine has its memory once, and what does not fit is refused while the song plays on', async t => {
+const text = fs.readFileSync(path.join(ui, 'songs', 'river.json'), 'utf8'), river = () => JSON.parse(text);
+/** two seconds of it: how loud, and what it goes without @param {NonNullable<Awaited<ReturnType<typeof open>>>} e */
+const hear = ({ m, feed }) => {
+  let sum = 0, st = /** @type {any} */ ({});
+  const said = new Set();
+  for (let i = 0; i < 750; i++) {
+    const size = m.HEAPU8.length;
+    m._s88_process(128);
+    assert.equal(m.HEAPU8.length, size, 'a block being made never takes memory');
+    const l = m._s88_out_left() >> 2;
+    for (let k = 0; k < 128; k++) sum += m.HEAPF32[l + k] ** 2;
+    if (i % 12 === 0) { st = JSON.parse(m.UTF8ToString(m._s88_status(0))); for (const x of st.left || []) said.add(x.say); feed(); }
+  }
+  assert.ok(Math.sqrt(sum / 96000) > 0.02 && st.transport.playing, 'it plays on');
+  return { left: (st.left || []).map(x => x.say), said: [...said], grown: st.grown || 0 };
+};
+/** so many CONVOLVERs more, 3.7 MB each, as far as the tracks have places for them */
+const convolvers = n => {
+  const s = river(), places = [0, 1, 2].flatMap(k => s.tracks.filter(tr => (tr.inserts || []).length <= k));
+  for (const tr of places.slice(0, n)) (tr.inserts ||= []).push({ type: 'CONVOLVER', on: 1, mix: 40, mode: 1, p: [50, 50, 50, 50] });
+  return JSON.stringify(s);
+};
+
+test('a song that needs more memory gets it, and nothing is said to be missing', async t => {
   const e = await open(t); if (!e) return;
-  const { m, call, feed } = e, size = m.HEAPU8.length;
-  assert.equal(size, LIMIT * 1048576, 'its memory is the limit from the start');
-  const text = fs.readFileSync(path.join(ui, 'songs', 'river.json'), 'utf8'), river = () => JSON.parse(text);
-  /** two seconds of it: how loud, and what it goes without */
-  const hear = () => {
-    let sum = 0, st = /** @type {any} */ ({});
-    for (let i = 0; i < 750; i++) {
-      m._s88_process(128);
-      const l = m._s88_out_left() >> 2;
-      for (let k = 0; k < 128; k++) sum += m.HEAPF32[l + k] ** 2;
-      if (i % 12 === 0) { st = JSON.parse(m.UTF8ToString(m._s88_status(0))); feed(); }
-    }
-    assert.ok(Math.sqrt(sum / 96000) > 0.02 && st.transport.playing, 'it plays on');
-    return (st.left || []).map(x => x.say);
-  };
+  const { m, call } = e;
   assert.equal(call('setSong', text), true); call('play');
-  assert.deepEqual(hear(), []);
-  const more = river();
-  for (const tr of more.tracks.slice(0, 16)) for (let k = 0; k < 2; k++) (tr.inserts ||= []).push({ type: 'CONVOLVER', on: 1, mix: 40, mode: 1, p: [50, 50, 50, 50] });
-  assert.equal(call('setSong', JSON.stringify(more)), true, 'more CONVOLVERs than there is room for');
-  const left = hear();
+  assert.deepEqual(hear(e), { left: [], said: [], grown: 0 });
+  assert.equal(call('setSong', convolvers(10)), true);
+  const more = hear(e), size = m._s88_heap(3) / 1048576;
+  assert.deepEqual([more.left, more.said], [[], []]);
+  assert.ok(size > LIMIT && size < 100 && more.grown === size && m.HEAPU8.length === size * 1048576, `${size} MB, and the page is told ${more.grown}`);
+  assert.equal(call('setSong', text), true);
+  assert.deepEqual(hear(e).left, []);
+  assert.equal(call('setSong', convolvers(10)), true); // (the same again takes no more)
+  assert.deepEqual(hear(e), more);
+  assert.equal(m._s88_heap(3) / 1048576, size);
+});
+
+test('a new engine has all of a large song from its first note, as an export needs it', async t => {
+  const e = await open(t); if (!e) return;
+  assert.equal(e.call('setSong', convolvers(14)), true);
+  e.call('play'); e.m._s88_process(128); e.m._s88_status(0);
+  const st = JSON.parse(e.m.UTF8ToString(e.m._s88_status(0)));
+  assert.ok(!st.left && st.grown > LIMIT, JSON.stringify([st.left, st.grown]));
+});
+
+test('what does not fit in the most there may be is refused while the song plays on', async t => {
+  const e = await open(t, LIMIT); if (!e) return;
+  const { m, call } = e, size = m.HEAPU8.length;
+  assert.equal(size, LIMIT * 1048576, 'its memory is the limit from the start');
+  assert.equal(call('setSong', text), true); call('play');
+  assert.deepEqual(hear(e).left, []);
+  assert.equal(call('setSong', convolvers(32)), true, 'more CONVOLVERs than there is room for');
+  const left = hear(e).left;
   assert.ok(left.length > 0 && left.every(x => /^There is no memory left for the CONVOLVER on .+\. The song plays without it\.$/.test(x)), left.join(' '));
   // (one that can be read into the memory, and not made; then one that there is no room for at all)
   for (const times of [40, 400]) {
@@ -76,9 +111,9 @@ test('the engine has its memory once, and what does not fit is refused while the
     for (const tr of big.tracks) if (tr.patterns?.length) tr.patterns = Array.from({ length: times * 8 }, (_, i) => tr.patterns[i % tr.patterns.length]);
     let said; try { said = call('setSong', JSON.stringify(big)); } catch (x) { said = { error: String(x) }; }
     assert.ok(said === false || said?.error, `a song ${times} times as long is refused`);
-    hear();
+    hear(e);
   }
   assert.equal(call('setSong', text), true); // (and with a song that fits, all of it is there again)
-  assert.deepEqual(hear(), []);
+  assert.deepEqual(hear(e).left, []);
   assert.equal(m.HEAPU8.length, size, 'it never grew');
 });

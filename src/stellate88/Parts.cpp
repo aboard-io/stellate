@@ -187,6 +187,7 @@ void Engine::leaveOut(Song& S) {
         else (a.send == -2 ? S.noDelays : S.noRing) = true;
         leave(a.said, a.need);
     }
+    if (!all.fits()) leftSum_ += all.bytes;
     dropParts(S, false); // (one that stood where the song now has none)
 }
 

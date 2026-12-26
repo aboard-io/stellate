@@ -35,9 +35,9 @@ template <class Make> void weigh(const std::string& name, const Need& n, double 
     live = big = peak = 0; on = true;
     { auto x = make(); on = false; live = std::max(live, allInUse() - std::min(was, allInUse())); }
     char b[200];
-    std::snprintf(b, sizeof b, "%s: reckoned %.0f KB (blocks of %.0f), took %.0f (peak %.0f, blocks of %.0f)", name.c_str(), n.bytes / 1024., n.piece / 1024., live / 1024., peak / 1024., big / 1024.);
-    check(n.bytes >= live && n.piece + 1024 >= std::min(big, n.bytes), b);
-    check(double(n.bytes) <= double(std::max(peak, live)) * slack + 140 * 1024, std::string("not too much, ") + b);
+    std::snprintf(b, sizeof b, "%s: reckoned %.0f KB (blocks of %.0f), took %.0f (peak %.0f, blocks of %.0f)", name.c_str(), n.most() / 1024., n.piece / 1024., live / 1024., peak / 1024., big / 1024.);
+    check(n.most() >= live && n.piece + 1024 >= std::min(big, n.most()), b);
+    check(double(n.most()) <= double(std::max(peak, live)) * slack + 140 * 1024, std::string("not too much, ") + b);
 }
 
 std::string song(int convolvers, int notes = 1) {
@@ -100,6 +100,15 @@ int main() {
     check(!s->setSong(song(0, 60000)), "a song far too large is refused");
     check(s->songJson(false).find("CONVOLVER") != std::string::npos && loud(*s) > 0, "and the one before it plays on");
     check(!s->leftOut().empty() && s->leftOut()[0].kind == "song", "and it says that too");
+    // ---- the memory made larger for the song, once the one before is gone
+    heap::pretend(3 * heap::MB, 32 * heap::MB);
+    check(s->setSong(song(2)), "the song before");
+    loud(*s); loud(*s);
+    const size_t had = heap::grown();
+    check(s->setSong(song(3)) && s->leftOut().empty(), "one CONVOLVER more, and nothing is said to be missing");
+    loud(*s); loud(*s);
+    check(had == 0 && heap::grown() == 16 * heap::MB && s->leftOut().empty() && s->statusJson(false).find("\"grown\":16") != std::string::npos, "it is there, in 16 MB, and the page is told");
+    check(!s->setSong(song(0, 60000)) && heap::grown() == 16 * heap::MB, "a song too large for the top takes nothing");
     heap::pretend(0);
     loud(*s); // (idle asks again)
     for (const auto& l : s->leftOut()) check(l.kind != "effect", "what was left out is there once there is room: " + say(l));

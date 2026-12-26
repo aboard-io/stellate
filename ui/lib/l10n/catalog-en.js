@@ -9979,6 +9979,7 @@ left-loop = There is no memory left for another loop.
 left-work = There is not enough memory for that.
 left-song = This song is too large for the engine’s memory. The one before it plays on.
 left-more = And { $n } more.
+memory-grown = This song needs more memory than most. The sound engine now uses { $mb } MB.
 left-edit = There is no memory left for this change. The song plays on as it was.
 right-cut = Cut
 right-copy = Copy

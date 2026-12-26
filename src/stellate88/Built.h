@@ -76,6 +76,8 @@ struct Registry {
     // every BUILT operator of the song given its pool (made, or grown to the voices the song may ask of it)
     void provision(Song& s, double sr, uint64_t clock); // (clock: the samples made so far)
     std::vector<int> silent; bool fewer = false; // (there was no memory left: the tracks that have no voice, and whether some have fewer)
+    size_t lacked = 0;                           // (and what all of those voices would take)
+    bool others(uint64_t clock); // are there pools still that no song has? (one that is quiet is let go)
 };
 
 } // namespace built

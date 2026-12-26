@@ -17,11 +17,12 @@ namespace graph { struct Program; }
 constexpr size_t poolsSpare = 10 * heap::MB; // less than that, and the voices of an instrument that is in no song are let go at once
 
 struct Need {
-    size_t bytes = 0, piece = 0; // (piece: its largest block)
+    size_t bytes = 0, piece = 0, brief = 0; // (piece: its largest block. brief: what it takes besides, only while it is made; one is made at a time)
     Need() = default;
     Need(size_t b, size_t p) : bytes(b), piece(std::min(b, p)) {}
-    Need& operator+=(const Need& n) { bytes += n.bytes; piece = std::max(piece, n.piece); return *this; }
-    bool fits() const { return heap::fits(bytes, piece); }
+    Need& operator+=(const Need& n) { bytes += n.bytes; piece = std::max(piece, n.piece); brief = std::max(brief, n.brief); return *this; }
+    size_t most() const { return bytes + brief; }
+    bool fits() const { return heap::fits(most(), piece); }
 };
 
 Need insertNeed(const InsertSlot& s, const Song& song, double sr, bool pad = false); // an effect in a slot

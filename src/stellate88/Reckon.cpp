@@ -41,7 +41,8 @@ Need convolverNeed(const InsertSlot& s, double sr) {
     size_t piece = 0;
     const size_t bytes = mc::insertConvolverBytes(long(secs * sr) + 1, own ? 1 : 2, 2, piece);
     Need n(bytes + bytes / 10 + size_t(0.26 * sr) * 2 * sizeof(float), piece);
-    n += Need(size_t(secs * sr) * (own ? 4 : 16), size_t(secs * sr) * 8); // (and its impulse, while it is made)
+    n.brief = size_t(secs * sr) * (own ? 4 : 16); // (its impulse)
+    n.piece = std::max(n.piece, size_t(secs * sr) * 8);
     return n;
 }
 } // namespace

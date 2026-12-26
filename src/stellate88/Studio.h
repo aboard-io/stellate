@@ -219,6 +219,11 @@ private:
     void handOver(std::unique_ptr<Snapshot> s); // to the engine; what it has no more use for, given back
     int tries = 0;                 // how often what was left out is still asked for again (idle), since a person changed the song
     void askAgain();
+    size_t leftAll() const;        // what all that was left out takes together
+    bool growing() const;          // the memory can be made larger yet, and will be: nothing is said to be left out until it was
+public:
+    bool makeRoom(size_t bytes, size_t piece); // for a text that comes in: what no song has any use for goes, and then the memory is made larger
+private:
     void letGo();
     uint32_t lastTurn = 0;                               // the last song made ready
     std::vector<std::weak_ptr<const uint32_t>> songs;    // and those made ready that are still held
