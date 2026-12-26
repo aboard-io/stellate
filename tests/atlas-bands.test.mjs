@@ -1,10 +1,10 @@
 // node tests/atlas-bands.test.mjs
 import assert from 'node:assert/strict';
-import A from '../ui/lib/atlas/math.js';
-import Model from '../ui/lib/atlas/model.js';
-import Scene from '../ui/lib/atlas/scene.js';
-import Access from '../ui/lib/atlas/access.js';
-import Columns from '../ui/lib/atlas/columns.js';
+import * as A from '../ui/lib/atlas/math.js';
+import * as Model from '../ui/lib/atlas/model.js';
+import * as Scene from '../ui/lib/atlas/scene.js';
+import * as Access from '../ui/lib/atlas/access.js';
+import * as Columns from '../ui/lib/atlas/columns.js';
 
 let seed = 88317;
 const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;

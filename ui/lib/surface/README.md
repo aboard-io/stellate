@@ -1,6 +1,6 @@
 # `stellate88/surface` (`ui/lib/surface/`)
 
-The arithmetic of a surface you zoom: where a camera stands, how it flies, and how folders of things are laid out. It draws nothing. Stellate's own page uses these files ([surface.js](../../surface.js), [surface-map.js](../../surface-map.js)). **License:** MIT.
+The arithmetic of a surface you zoom: where a camera stands, how it flies, and how folders of things are laid out. It draws nothing. The map of the library uses the camera ([atlas-start.mjs](../../atlas-start.mjs)). **License:** MIT.
 
 - `camera.js`: `holdRect` (frame a rectangle), `zoomAtPoint` (zoom about the cursor), `flyTrajectory` (van Wijk and Nuij's smooth flight), `createWheelClassifier` (a mouse wheel or a trackpad), `isVisible`, `fitScaledBox`
 - `layout.js`: `packStrips`, `packFolder`, `grid`, `buildTree`, `divide`

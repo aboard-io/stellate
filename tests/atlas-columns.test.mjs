@@ -1,12 +1,10 @@
 // node tests/atlas-columns.test.mjs
 import assert from 'node:assert/strict';
-import Space from '../ui/lib/atlas/space.js';
-import Columns from '../ui/lib/atlas/columns.js';
-import '../ui/lib/atlas/text-view.js';
-import View from '../ui/lib/atlas/columns-view.js';
-import '../ui/lib/atlas/model.js';
-import '../ui/lib/atlas/atlas.js';
-import Access from '../ui/lib/atlas/access.js';
+import * as Space from '../ui/lib/atlas/space.js';
+import * as Columns from '../ui/lib/atlas/columns.js';
+import * as View from '../ui/lib/atlas/columns-view.js';
+import * as Atlas from '../ui/lib/atlas/atlas.js';
+import * as Access from '../ui/lib/atlas/access.js';
 
 const { read, move, visible, count } = Columns;
 function chunk(up) {
@@ -266,7 +264,6 @@ globalThis.document = doc;
 globalThis.matchMedia = () => ({ matches: true });
 globalThis.addEventListener = (...args) => events.addEventListener(...args);
 globalThis.removeEventListener = (...args) => events.removeEventListener(...args);
-globalThis.S88AtlasGL = { create: () => ({ measure: t => t.length * .6, draw() {}, close() {} }) };
 const address = id => '#at/' + encodeURIComponent(id) + '&view=browser';
 globalThis.location = { hash: address(region) };
 const stack = [];
@@ -288,7 +285,8 @@ async function advance() {
     await new Promise(resolve => setImmediate(resolve));
   }
 }
-const atlas = S88Atlas.create(host, {
+const atlas = Atlas.create(host, {
+  draw: () => ({ measure: t => t.length * .6, draw() {}, close() {} }),
   source: book, address: true,
   traits: n => n.more & 2 ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null
 });

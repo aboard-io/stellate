@@ -1,7 +1,7 @@
 // The same ids as the map, in reading order. Only mount needs a page. MIT
-(function (root) {
-'use strict';
-const A = root.S88AtlasMath || (typeof require !== 'undefined' && require('./math.js'));
+import * as A from './math.js';
+import * as Columns from './columns-view.js';
+import { PARTS } from './scene.js';
 
 // Scale room for words along with the words. A touch target has a physical floor,
 // and a hairline, a gesture threshold and the world's packing stay in screen or world units.
@@ -113,7 +113,7 @@ function card(node, news = [], notes = [], joined = []) {
 }
 
 /** what a row says it is, in a word, where its name does not: a tag beside it */
-const PARTS = root.S88AtlasScene ? root.S88AtlasScene.PARTS : {}, TAGS = { command: 'command', class: 'class', function: 'function', table: 'table' };
+const TAGS = { command: 'command', class: 'class', function: 'function', table: 'table' };
 /** @param {HTMLElement} el @param {any} map @param {{ sign?: (like: string, ink: string) => string, noun?: Record<string, string> }} [look] sign: the picture of a kind, as the map draws it */
 function mount(el, map, look = {}) {
   const doc = el.ownerDocument;
@@ -139,7 +139,9 @@ function mount(el, map, look = {}) {
   const expanded = new Set([first]), cells = new Map();
   let mode = 'map', rows = [], current = map.chosen || first, selected = current, data = {};
   let waiting = null, message = '', frame, shut = false, lastFrame = -1, locked = false;
-  let travelling = false, destination = null, lastCard = '';
+  let travelling = false, destination = null, lastCard = '', later = 0;
+  /* wanted: the chosen thing, while its row has not come. owed: what had the focus when the outline was opened, until that row has it */
+  let wanted = null, owed = null;
   /* root: the item zoomed in on, or '' for everything. range: whole items chosen, from a to b. Both are the view's, as folds are */
   let root = '', range = null;
   const row = () => rows.find(r => r.id === current), within = (r, id) => r.id === id || r.path.some(p => p.id === id);
@@ -176,8 +178,7 @@ function mount(el, map, look = {}) {
   }
   let browser;
   const modes = { map: 'Map', tree: 'Outline', card: 'One at a time' }, switches = {};
-  const Columns = globalThis.S88AtlasColumnsView;
-  if (Columns) modes.browser = 'Browser';
+  if (look.columns !== false) modes.browser = 'Browser';
   const words = look.words || {};
   if (look.navigation) bar.hidden = true;
   else for (const [k, name] of Object.entries(modes))
@@ -217,7 +218,8 @@ function mount(el, map, look = {}) {
   function focus() {
     if (browser) return browser.focus();
     const target = mode === 'tree' ? cells.get(current) : mode === 'card' ? title : el;
-    if (!target) return;
+    if (!target) { owed = doc.activeElement; return; }
+    if (wanted && mode === 'tree') owed = target;
     target.focus({ preventScroll: true });
     if (target !== el) target.scrollIntoView({ block: 'nearest' });
   }
@@ -261,11 +263,13 @@ function mount(el, map, look = {}) {
     }
     if (mode === 'card') { expanded.add(current); refresh(); load(); }
     else if (lastCard) { lastCard = ''; body.replaceChildren(); title.textContent = ''; }
+    lieOnTiles();
     if (take) focus();
+    map.wake?.(); poke(); // (a page that follows the map hears of it too)
   }
   const restore = e => show(e.detail ? 'browser' : 'map');
   el.addEventListener('atlas-view', restore);
-  function announce(e) { message = say({ node: row() }, e); }
+  function announce(e) { message = say({ node: row() }, e); poke(); }
   function renderCard(r) {
     const c = card(r, data.quiet ? [] : data.news, data.notes, data.joined);
     // Frames and late content often leave the card unchanged. Do not replace
@@ -292,6 +296,30 @@ function mount(el, map, look = {}) {
     const end = j => join([j.name || j.id, count(j.n, 'link'), j.under && j.under + ' inside']);
     section('Uses', c.uses, end); section('Used by', c.usedBy, end);
   }
+  /** Over the map each row lies on the tile that it names, for a reader that points at what it says. One that is out of
+   * sight, or too small to be drawn, lies on what it is in */
+  function lieOnTiles() {
+    const on = mode === 'map' && !nav.contains(doc.activeElement), home = { x: 0, y: 0, w: el.clientWidth, h: el.clientHeight };
+    nav.classList.toggle('on-tiles', on);
+    for (const r of rows) {
+      const e = cells.get(r.id);
+      if (!e) continue;
+      if (!on) { if (e.style.left) for (const k of ['left', 'top', 'width', 'height']) e.style[k] = ''; continue; }
+      let at = null;
+      for (const id of [r.id, ...r.path.map(p => p.id).reverse()]) {
+        const s = map.scene.of(id);
+        if (!s) continue;
+        const x = Math.max(s.x, 0), y = Math.max(s.y, map.model?.top || 0);
+        const w = Math.min(s.x + s.w, home.w) - x, h = Math.min(s.y + s.h, home.h) - y;
+        if (w > 1 && h > 1) { at = { x, y, w, h }; break; }
+      }
+      at ||= home;
+      for (const [k, v] of [['left', at.x], ['top', at.y], ['width', at.w], ['height', at.h]]) {
+        const px = Math.round(v) + 'px';
+        if (e.style[k] !== px) e.style[k] = px;
+      }
+    }
+  }
   // Keep the actual focused element mounted across insertions and revision changes.
   function refresh() {
     if (browser) return browser.update(current);
@@ -306,7 +334,10 @@ function mount(el, map, look = {}) {
     }
     trail(); const taken = new Set(span().map(r => r.id));
     const ids = new Set(rows.map(r => r.id));
-    if (!ids.has(current)) current = prior?.path.slice().reverse().find(p => ids.has(p.id))?.id || first;
+    if (!ids.has(current)) {
+      if (current === map.chosen && mode !== 'map') { wanted = current; poke(); }
+      current = prior?.path.slice().reverse().find(p => ids.has(p.id))?.id || first;
+    }
     for (const p of row()?.path || []) expanded.add(p.id);
     for (const [id, e] of cells) if (!ids.has(id)) { e.remove(); cells.delete(id); expanded.delete(id); }
     let before = items.firstChild;
@@ -345,6 +376,7 @@ function mount(el, map, look = {}) {
         e.setAttribute('aria-selected', String(selected));
       }
     }
+    lieOnTiles();
     if (mode === 'card' && row()) renderCard(row());
     if (had && doc.activeElement !== cells.get(current) || inCard && !active.isConnected) focus();
   }
@@ -355,7 +387,41 @@ function mount(el, map, look = {}) {
     if (r?.pending && expanded.has(current)) {
       waiting = { id: current, start: performance.now(), told: false };
       cells.get(current).setAttribute('aria-busy', 'true');
+      poke();
     }
+  }
+  /** The chosen thing has no row yet: what holds it is asked for, from the inside out, and opened. Gives whether it is there now,
+   * or cannot come */
+  function reveal() {
+    const way = [];
+    for (let id = wanted; id !== first;) {
+      const at = space.holder(id), h = at && space.peek(at);
+      if (!h) return seek();
+      for (let i = h.c.up[h.at.get(id)]; i > 0; i = h.c.up[i]) way.push(h.c.ids[i]);
+      id = h.c.id; way.push(id);
+    }
+    for (const id of way) expanded.add(id);
+    current = wanted; wanted = null;
+    refresh(); load();
+    // (the focus is given only if nobody has taken it somewhere else in the meantime)
+    const active = doc.activeElement;
+    if (row() && owed && (active === owed || active === doc.body || items.contains(active))) { focus(); announce({}); }
+    owed = null;
+    return true;
+  }
+  /** its chunks, by the way to it, which the source knows */
+  let sought = null;
+  function seek() {
+    if (sought?.id !== wanted || sought.space !== space) {
+      const mine = sought = { id: wanted, space, path: null };
+      Promise.resolve().then(() => space.source.path(wanted)).then(p => { mine.path = p; }, () => { mine.path = []; }).then(poke);
+      return false;
+    }
+    if (!sought.path) return false;
+    const missing = sought.path.filter(id => !space.peek(id));
+    if (!missing.length || missing.some(id => space.gone(id))) { wanted = owed = null; announce({ type: 'failed', name: map.scene.of(map.chosen)?.name || 'what is chosen' }); return true; }
+    if (!space.size.going) { for (const id of missing) space.soon(id, 0); space.end(); }
+    return false;
   }
   // go awaits Source.path before setting the map's selection. Serialise trips
   // so late replies cannot overtake a later Home or a run of repeated keys.
@@ -369,12 +435,12 @@ function mount(el, map, look = {}) {
         selected = map.chosen || first;
         if (!ok && !destination) announce({ type: 'failed' });
       }
-    } finally { travelling = false; }
+    } finally { travelling = false; poke(); }
   }
   function choose(id, open = false, event) {
     if (!id) return;
     if (current !== id) data.joined = [];
-    current = id;
+    current = id; wanted = owed = null;
     if (mode === 'card') expanded.add(id);
     refresh(); focus(); load();
     announce(event || {});
@@ -399,6 +465,7 @@ function mount(el, map, look = {}) {
   }
   const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   nav.addEventListener('copy', e => { if (!range || !e.clipboardData) return; e.clipboardData.setData('text/plain', listed()); e.preventDefault(); announce({ message: count(span().length, 'item') + ' copied' }); });
+  nav.addEventListener('focusout', () => { lastFrame = -1; poke(); });
   items.onfocusin = () => { if (mode !== 'tree') show('tree', false); };
   nav.onkeydown = e => {
     e.stopPropagation();
@@ -455,9 +522,12 @@ function mount(el, map, look = {}) {
     }
   }
   dialog?.addEventListener('keydown', tab);
+  // It is looked at after each frame of the map, and when something here has changed. In between there is nothing to see
+  function poke() { if (!frame && !shut) frame = requestAnimationFrame(tick); }
+  const unwatch = map.watch(poke);
   function tick() {
+    frame = 0;
     if (shut || !nav.isConnected) return;
-    frame = requestAnimationFrame(tick);
     const state = map.lock.state, set = map.model && map.model.set;
     if (map.space !== space) {
       space = map.space; first = space.source.root; expanded.add(first); waiting = null;
@@ -486,6 +556,7 @@ function mount(el, map, look = {}) {
       focus(); announce({ type: 'unlock' });
     }
     if (browser?.waiting && !space.size.going) browser.update(current);
+    if (wanted && !locked) reveal();
     if (waiting) {
       const id = waiting.id;
       if (id !== current || space.peek(id) || space.gone(id)) {
@@ -495,7 +566,8 @@ function mount(el, map, look = {}) {
         // A short window can never cross the map's near threshold. Ask through
         // the same bounded queue after the frame, without walking into siblings.
         if (!space.size.going) { space.soon(id, 0); space.end(); }
-        if (performance.now() - waiting.start < 200) return;
+        const left = 200 - (performance.now() - waiting.start);
+        if (left > 0) { clearTimeout(later); later = setTimeout(poke, left); return; }
         if (!waiting.told) { waiting.told = true; announce({ type: 'loading' }); }
       }
     }
@@ -512,7 +584,7 @@ function mount(el, map, look = {}) {
       words.type?.(b.textContent, u) || b.textContent + ', now ' + u + ' of 4');
     refresh();
   }
-  update(); show('map', false); tick();
+  update(); show('map', false); poke();
   return {
     show, zoom, get mode() { return mode; },
     /** the way to what is chosen in the browser */ get path() { return browser ? browser.path : null; },
@@ -523,14 +595,11 @@ function mount(el, map, look = {}) {
       el.tabIndex = 0;
     }
     el.removeEventListener('atlas-view', restore);
-    shut = true; cancelAnimationFrame(frame); nav.remove(); live.remove();
+    shut = true; cancelAnimationFrame(frame); clearTimeout(later); unwatch(); nav.remove(); live.remove();
     old?.removeAttribute('aria-hidden'); old?.setAttribute('role', 'status');
     dialog?.removeAttribute('aria-modal'); dialog?.removeEventListener('keydown', tab);
     if (hostRole) el.setAttribute('role', hostRole);
     delete el.dataset.ground; delete el.dataset.view; el.style.removeProperty('--atlas-u');
   } };
 }
-const api = { tree, say, card, size, mount };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-root.S88AtlasAccess = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { tree, say, card, size, mount };

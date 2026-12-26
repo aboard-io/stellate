@@ -1,7 +1,7 @@
 // More in the note editor, and what moves a sound: a transform that comes off again, a rule, a lane, a Sub, a chord at a press; an envelope drawn, a route.
 import { chromium, home } from './site.mjs';
 import assert from 'node:assert/strict';
-const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errs = []; p.on('pageerror', e => errs.push(String(e)));
+const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 1720, height: 1000 } }), errs = []; p.on('pageerror', e => errs.push(String(e)));
 const K = k => p.locator(`[data-k="${k}"]:visible`).first(), tap = k => K(k).click(), wait = ms => p.waitForTimeout(ms);
 try {
   await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
@@ -22,7 +22,7 @@ try {
   await tap('More for these notes:plays'); await tap('addrule'); await p.locator('.pl-pop').getByRole('menuitem', { name: /^Arpeggio/ }).click(); await K('addlane').selectOption('CUTOFF'); await wait(300); await draw('loud', [[0.05, 0.8], [0.5, 0.2]]); await wait(200); const ruled = await pat(); assert.equal(ruled.mangles.at(-1).type, 'ARP'); assert.ok(ruled.lanes.at(-1).vals.filter(v => v >= 0).length > 4); assert.deepEqual(notes(ruled), notes(first));
   await tap('rulebin'); assert.equal((await pat()).mangles.length, ruled.mangles.length - 1);
   // Subs: a box drawn on the notes, and another version of it
-  await tap('More for these notes:subs'); await tap('newsub'); const box = await p.locator('.roll.ne:visible').boundingBox(); await p.mouse.move(box.x + 90, box.y + 45); await p.mouse.down(); await p.mouse.move(box.x + 260, box.y + 130, { steps: 5 }); await p.mouse.up(); await wait(200); await tap('addvar'); const sub = (await pat()).subs; assert.equal(sub.length, 1); assert.equal(sub[0].vars.length, 2);
+  await tap('More for these notes:subs'); await tap('newsub'); await wait(200); const box = await p.locator('.roll.ne:visible').boundingBox(); await p.mouse.move(box.x + 90, box.y + 45); await p.mouse.down(); await p.mouse.move(box.x + 260, box.y + 130, { steps: 5 }); await p.mouse.up(); await wait(200); await tap('addvar'); const sub = (await pat()).subs; assert.equal(sub.length, 1); assert.equal(sub[0].vars.length, 2);
   await undo(); await undo(); await tap('more');
   // the pencil writes a chord
   await tap('tool:Pencil').catch(() => {}); await K('chord').selectOption({ index: 1 }); const n0 = (await pat()).notes.length; await p.evaluate(() => { window.S88C.exec('sel.all'); window.S88C.exec('sel.delete'); window.S88Surface.page.g.paint(); }); await wait(200); const roll = await p.locator('.roll.ne:visible').boundingBox(); for (let i = 0; i < 4 && (await pat()).notes.length < 3; ++i) await p.mouse.click(roll.x + 120 + i * 40, roll.y + 60 + i * 15); assert.ok(n0 > 0 && (await pat()).notes.length >= 3, 'three notes at one press'); await K('chord').selectOption({ index: 0 });

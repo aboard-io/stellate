@@ -1,26 +1,18 @@
 /* Company on the system map. MIT */
 .people-panel, .people-button {
   --u: var(--atlas-u, 1);
-  --paper: #f4f3ee;
-  --word: #111;
-  --fact: #4a4a44;
-  --edge: #555550;
-  --focus: #1d5bff;
+  --paper: var(--za-color-ground);
+  --word: var(--za-color-ink);
+  --fact: var(--za-color-soft);
+  --edge: var(--za-color-edge);
+  --focus: var(--za-color-focus);
+  color-scheme: var(--za-scheme);
   --pad: calc(12px * var(--u));
   color: var(--word);
   background: var(--paper);
-  font: 400 calc(16px * var(--u))/1.5 var(--sans, system-ui);
+  font: var(--za-type-weight-note) calc(var(--za-type-size-read) * var(--u))/1.5 var(--za-type-text);
   overflow-wrap: anywhere;
   box-sizing: border-box;
-}
-:is(.people-panel, .people-button)[data-ground=white] { --paper: white }
-:is(.people-panel, .people-button)[data-ground=black] {
-  --paper: black;
-  --word: white;
-  --fact: #ccc;
-  --edge: #aaa;
-  --focus: #80caff;
-  color-scheme: dark;
 }
 .people-panel {
   position: fixed;
@@ -35,7 +27,7 @@
   .people-panel {
     left: auto;
     width: min(100%, max(400px, calc(380px * var(--u))));
-    border-left: 1px solid var(--edge);
+    border-left: var(--za-shape-edge) solid var(--edge);
     --pad: calc(16px * var(--u));
   }
 }
@@ -47,7 +39,7 @@
 }
 .people-panel header {
   padding: 6px var(--pad);
-  border-bottom: 1px solid var(--edge);
+  border-bottom: var(--za-shape-edge) solid var(--edge);
 }
 .people-panel .pp-tabs { flex: 1 1 auto }
 .people-panel :is(button, select), button.people-button {
@@ -56,9 +48,9 @@
   min-height: max(44px, calc(30px * var(--u)));
   max-width: 100%;
   padding: 4px calc(8px * var(--u));
-  font: 600 calc(14px * var(--u))/1.4 var(--sans, system-ui);
-  border: 1px solid var(--edge);
-  border-radius: 7px;
+  font: var(--za-type-weight-opens) calc(var(--za-type-size-name) * var(--u))/1.4 var(--za-type-text);
+  border: var(--za-shape-edge) solid var(--edge);
+  border-radius: var(--za-shape-corner);
   background: var(--paper);
   color: var(--word);
   cursor: pointer;
@@ -86,12 +78,12 @@ button.people-button {
     content: '';
     width: 16px;
     height: 12px;
-    border: 2px solid;
-    border-radius: 6px 6px 6px 0;
+    border: var(--za-shape-edge-strong) solid;
+    border-radius: var(--za-shape-corner-small) var(--za-shape-corner-small) var(--za-shape-corner-small) 0;
   }
 }
 .people-panel :is([role=tab], .pp-close, .pp-visit) { border-color: transparent }
-.people-panel .pp-close { font-size: calc(21px * var(--u)) }
+.people-panel .pp-close { font-size: calc(var(--za-type-size-figure) * var(--u)) }
 .people-panel [role=tab] { flex: auto }
 .people-panel [aria-selected=true], .people-panel .pp-send,
 .ab button.people-button[aria-expanded=true] {
@@ -114,8 +106,8 @@ button.people-button {
   gap: 0 .5em;
   text-align: left;
   padding-inline: 0;
-  font-weight: 400;
-  font-size: calc(16px * var(--u));
+  font-weight: var(--za-type-weight-note);
+  font-size: calc(var(--za-type-size-read) * var(--u));
   border-color: transparent;
 }
 .people-panel .pp-file > span:first-child { flex: 1 1 9em; min-width: 0 }
@@ -127,16 +119,16 @@ button.people-button {
   white-space: pre-wrap;
 }
 .people-panel .pp-work { margin-bottom: .6em }
-.people-panel .pp-more { font-weight: 400 }
+.people-panel .pp-more { font-weight: var(--za-type-weight-note) }
 .people-panel .pp-send[aria-disabled=true] {
   cursor: default;
   color: var(--fact);
   background: var(--paper);
-  border: 1px dashed var(--edge);
+  border: var(--za-shape-edge) dashed var(--edge);
   text-decoration: none;
 }
 .people-panel :focus-visible, .ab button.people-button:focus-visible {
-  outline: 3px solid var(--focus);
+  outline: var(--za-shape-focus) solid var(--focus);
   outline-offset: 2px;
 }
 .people-panel section { padding: var(--pad) }
@@ -151,32 +143,32 @@ button.people-button {
   color: inherit;
   background: inherit;
   padding: .5em;
-  border: 1px solid var(--edge);
-  border-radius: 7px;
+  border: var(--za-shape-edge) solid var(--edge);
+  border-radius: var(--za-shape-corner);
   max-height: max(3em, 32dvh);
   resize: vertical;
 }
 .people-panel textarea::placeholder, .people-panel small {
   opacity: 1;
   color: var(--fact);
-  font-size: calc(14px * var(--u));
+  font-size: calc(var(--za-type-size-name) * var(--u));
 }
 .people-panel blockquote {
-  border-inline-start: 3px solid var(--edge);
+  border-inline-start: calc(3 * var(--za-shape-edge)) solid var(--edge);
   padding-inline-start: .7em;
   margin: .4em 0 .8em;
-  font: 400 calc(14px * var(--u))/1.5 var(--mono, monospace);
+  font: var(--za-type-weight-note) calc(var(--za-type-size-name) * var(--u))/1.5 var(--za-type-code);
   white-space: pre-wrap;
 }
 .people-panel :is(blockquote, small):empty { display: none }
 .people-panel h2 {
-  font-size: calc(17px * var(--u));
+  font-size: calc(var(--za-type-size-title) * var(--u));
   margin: 1em 0 .4em;
   padding-top: .7em;
-  border-top: 2px solid var(--word);
+  border-top: var(--za-shape-edge-strong) solid var(--word);
 }
 .people-panel p { margin: .25em 0 .8em; white-space: pre-wrap; max-width: 68ch }
-.people-panel article + article { border-top: 1px solid var(--edge); padding-top: .6em }
+.people-panel article + article { border-top: var(--za-shape-edge) solid var(--edge); padding-top: .6em }
 @media (forced-colors: active) {
   .people-panel :is(button, select, textarea), button.people-button { border-color: ButtonText }
   .people-panel .pp-send[aria-disabled=true] { color: GrayText; border-color: GrayText }
@@ -190,21 +182,22 @@ button.people-button {
 /* what a sign on the map stands for: a small card beside it */
 .people-panel.pp-card {
   inset: auto; width: max-content; max-width: min(420px, 100vw - 16px); max-height: min(60vh, 480px);
-  padding: 10px 12px; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 4px 16px #0003;
-  font-size: calc(14px * var(--u)); line-height: 1.45;
+  padding: 10px 12px; border: var(--za-shape-edge) solid var(--edge); border-radius: var(--za-shape-corner); box-shadow: var(--za-shape-lift);
+  font-size: calc(var(--za-type-size-name) * var(--u)); line-height: 1.45;
 }
-.pp-card > strong { display: block; font-weight: 700 }
-.pp-card small { color: var(--fact); font-size: inherit; font-weight: 400 }
+.pp-card > strong { display: block; font-weight: var(--za-type-weight-heading) }
+.pp-card small { color: var(--fact); font-size: inherit; font-weight: var(--za-type-weight-note) }
 .pp-card .pp-by { margin: 8px 0 0; color: var(--fact) }
 .pp-card ul { margin: 0; padding: 0; list-style: none }
 .pp-card li button {
-  width: 100%; min-height: 28px; padding: 2px 4px; margin: 0 -4px; border: 0; border-radius: 4px; background: none;
-  display: flex; gap: 12px; align-items: baseline; justify-content: space-between; text-align: left; font-weight: 600;
+  width: 100%; min-height: 28px; padding: 2px 4px; margin: 0 -4px; border: 0; border-radius: var(--za-shape-corner-small); background: none;
+  display: flex; gap: 12px; align-items: baseline; justify-content: space-between; text-align: left; font-weight: var(--za-type-weight-opens);
 }
 @media (pointer: coarse) { .pp-card li button { min-height: 44px; align-items: center } }
 .pp-card li small { flex: none; font-variant-numeric: tabular-nums }
-.pp-diff { margin-top: 6px; font: calc(12px * var(--u))/1.5 ui-monospace, Menlo, monospace }
+.pp-diff { margin-top: 6px; font: calc(var(--za-type-size-text) * var(--u))/1.5 var(--za-type-code) }
 .pp-diff > div { display: flex; gap: 6px; padding: 0 4px }
 .pp-diff span { min-width: 0; overflow-wrap: anywhere }
-.pp-new { background: #d9efe0; color: #0a3d20 } .pp-old { background: #f7dcd6; color: #5c1608 }
-[data-ground=black] .pp-new { background: #0f3a20; color: #d9f5e3 } [data-ground=black] .pp-old { background: #4a170d; color: #ffe0d8 }
+.pp-diff > div { color: var(--word) }
+.pp-new { background: color-mix(in srgb, var(--za-color-good) 16%, var(--za-color-surface)) }
+.pp-old { background: color-mix(in srgb, var(--za-color-bad) 16%, var(--za-color-surface)) }

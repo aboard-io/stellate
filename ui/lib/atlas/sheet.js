@@ -2,8 +2,6 @@
 // A SHEET: what a file says, set for a person to take in (docs/ZUI-KINDS.md). A kind reads a file and gives a sheet; this sets the sheet in the
 // room there is, for any renderer, and says it in words for the outline and for search. It is only data: a kind cannot draw, and need not know
 // how large the box is or whether there is a page. MIT
-(function (root) {
-'use strict';
 /** [name, value, the path of a file it names]
  * @typedef {[string, string, string?]} Fact */
 /** One thing in a sheet. It has a name, and one of the others
@@ -20,6 +18,9 @@
  * @typedef {{ op: 'text' | 'rect', x: number, y: number, w: number, h: number, text: string, size: number, weight: number, ink: string, mono: boolean }} Mark */
 /** @typedef {{ marks: Mark[], h: number, left: string[] }} Laid */
 
+import * as Words from './src/draw/words.js';
+
+const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 const FORMS = ['facts', 'table', 'list', 'text', 'tree', 'bars', 'steps', 'grid', 'curve', 'notes', 'colors'];
 const MOST = 400, LONG = 4000;
 
@@ -102,13 +103,11 @@ function lay(s, w, h, wide, sizes = [15, 13, 12]) {
 /** @param {Sheet} s @param {number} w @param {number} h @param {(text: string, weight: number) => number} wide @param {number} z @returns {Laid} */
 function set(s, w, h, wide, z) {
   /** @type {Laid} */ const out = { marks: [], h: 0, left: [] }, LH = z * 1.4;
-  const fit = (/** @type {string} */ t, /** @type {number} */ most, weight = WORD, size = z) => {
-    if (wide(t, weight) * size <= most) return t;
-    let lo = 0, hi = t.length;
-    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (wide(t.slice(0, m) + '\u2026', weight) * size <= most) lo = m; else hi = m - 1; }
-    return lo ? t.slice(0, lo).trimEnd() + '\u2026' : '';
-  };
+  const fit = (/** @type {string} */ t, /** @type {number} */ most, weight = WORD, size = z) =>
+    Words.cut(t, q => wide(q, weight) * size, most);
   const wrap = (/** @type {string} */ t, /** @type {number} */ most, /** @type {number} */ rows, weight = WORD) => {
+    // (Chinese and Japanese have no spaces to break at)
+    if (!Words.plain(t) && HAN.test(t)) return Words.lines(t, q => wide(q, weight) * z, most, rows);
     /** @type {string[]} */ const l = [];
     let line = '';
     for (const x of t.split(/\s+/)) {
@@ -260,7 +259,4 @@ function set(s, w, h, wide, z) {
   return out;
 }
 
-const api = { lay, words, wrong, short, FORMS };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasSheet = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { lay, words, wrong, short, FORMS };

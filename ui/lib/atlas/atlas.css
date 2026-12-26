@@ -1,17 +1,18 @@
+@import "look.css";
 /* The map on a page (atlas.js). The canvas is all of it; a locked thing is over it, at a scale of 1. */
-.atlas { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; background: #e9ebea; cursor: default }
+.atlas { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; background: var(--za-color-ground); cursor: default }
 .atlas-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
 .atlas.moving { cursor: grabbing }
-.atlas-lock { position: absolute; left: 0; top: 0; background: #fcfcfa; border-radius: 0; overflow: hidden; box-shadow: 0 0 0 1px rgba(28, 30, 33, .12) }
+.atlas-lock { position: absolute; left: 0; top: 0; background: var(--za-color-surface); border-radius: 0; overflow: hidden; box-shadow: 0 0 0 1px var(--za-color-line) }
 .atlas-lock[hidden], .atlas-hint[hidden] { display: none }
-.atlas.locking .atlas-lock { border-radius: 10px; pointer-events: none }
+.atlas.locking .atlas-lock { border-radius: var(--za-shape-corner-large); pointer-events: none }
 .atlas-in { position: absolute; inset: 0; display: flex; flex-direction: column; user-select: text; -webkit-user-select: text; touch-action: pan-x pan-y }
-.atlas-x { position: absolute; z-index: 2; left: 10px; top: 10px; min-width: 64px; height: 30px; padding: 0 12px; border: 0; border-radius: 15px; background: #1c1e21; color: #fff; font: 600 13px/30px "Avenir Next", system-ui, sans-serif; cursor: pointer }
+.atlas-x { position: absolute; z-index: 2; left: 10px; top: 10px; min-width: 64px; height: 30px; padding: 0 12px; border: 0; border-radius: var(--za-shape-corner-round); background: var(--za-color-ink); color: var(--za-color-ground); font: var(--za-type-weight-opens) var(--za-type-size-name)/30px var(--za-type-text); cursor: pointer }
 .atlas-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain }
-.atlas-hint { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); padding: 8px 16px; border-radius: 20px; background: #1c1e21; color: #fff; font: 600 14px "Avenir Next", system-ui, sans-serif; pointer-events: none }
+.atlas-hint { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); padding: 8px 16px; border-radius: var(--za-shape-corner-round); background: var(--za-color-ink); color: var(--za-color-ground); font: var(--za-type-weight-opens) var(--za-type-size-name)/1.4 var(--za-type-text); pointer-events: none }
 .atlas-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-.atlas:focus-visible::after { content: ""; position: absolute; inset: 0; border: 2px solid #1c1e21; pointer-events: none }
-@media (pointer: coarse) { .atlas-x { height: 44px; border-radius: 22px; line-height: 44px } }
+.atlas:focus-visible::after { content: ""; position: absolute; inset: 0; border: var(--za-shape-edge-strong) solid var(--za-color-ink); pointer-events: none }
+@media (pointer: coarse) { .atlas-x { height: 44px; border-radius: var(--za-shape-corner-round); line-height: 44px } }
 
 /* What stands before the rest of a line that was too long for the window: a hooked arrow */
 :root { --wrap-sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v4.5a2.5 2.5 0 0 0 2.5 2.5H13M10 6.8 13.2 10 10 13.2'/%3E%3C/svg%3E") }

@@ -41,7 +41,6 @@ app-bpm = { $n } { -bpm }
 app-cancel = Cancel
 app-change-it-first = Change it first
 app-close = Close
-app-close-library = Close the library
 app-done = Done
 app-everything = Everything
 app-export = Export
@@ -51,12 +50,10 @@ app-find-on-map = Find on the map
 app-fit-button = Fit
     .aria-label = Fit view
     .title = Fit song or everything (0)
-app-fit-view = Fit view
 app-further = Further
 # Movement is the tab where settings change over time.
 app-has-a-line-in-movement = { $name } has a line in Movement
 app-hear = Hear
-app-hear-it = Hear it
 app-in-this-song = In this song
 # The key the music is in, such as D minor.
 app-key = Key
@@ -105,7 +102,6 @@ app-two-sentences = { $first }. { $second }
 app-undo = Undo
 app-use-on = Use on { $name }
 app-view = View
-app-where-you-are = Where you are
 
 ## Audition
 
@@ -364,6 +360,7 @@ daw-it-s-already-balanced = It’s already balanced
 daw-keys-strings-voices-synths = Keys, strings, voices, synths
 daw-kind = Kind
 daw-kinds-of-sound = Kinds of sound
+daw-knobs-follow-the-cube = Knobs follow the cube
 daw-learn-my-changes = Learn my changes
 daw-learnt-the-next-console-starts-from = Learnt. The next console starts from your changes
 daw-leave-it-out-here = Leave it out here
@@ -422,8 +419,8 @@ daw-opens-or-shuts-as-each-note = Opens or shuts as each note starts
 daw-pad-number = Pad { $index }
 # A pad is one key of a drum machine.
 daw-pads = Pads
-# A sound of the drum kit with more than one part.
-daw-part = { $part }, part { $index }
+# A recording on a track, for people who cannot see it.
+daw-clip-said = { $name }, a recording on { $track }, bar { $bar }
 # A part of the song that comes back, such as a verse.
 daw-part-played = { $count ->
     [one] { $part }, played { $count } time
@@ -546,24 +543,8 @@ daw-your-remix-is-the-arrangement-now = Your remix is the arrangement now. Undo 
 districts-add-effect = Add an effect
 districts-add-part = Add a part
 districts-add-sound = Add a sound
-districts-colour = Colour
-districts-effects = Effects
-districts-filter = Filter
-districts-level = Level
-districts-master = Master
 districts-movement = Movement
-# Musical notes.
-districts-notes = Notes
-# The parts of the song, such as verses.
-districts-parts = Parts
-districts-playing = Playing
-districts-shape = Shape
 districts-shared = Shared
-districts-shared-effects = Shared effects
-districts-song = Song
-districts-sound = Sound
-districts-source = Source
-districts-tone = Tone
 
 ## Export
 
@@ -785,7 +766,6 @@ finder-search =
 finder-throw-away = Throw { $name } away
 finder-throw-away-for-good = Throw { $name } away for good?
 finder-show-on-map = Show it on the map
-finder-width = Width of the library
 finder-preview-height = Height of the preview
 finder-use-preview = Press Enter to use the preview. Escape returns to the list.
 finder-again = Try again: { $name }
@@ -1235,28 +1215,7 @@ io-up-to-32-physical-input-output = { $value }. Up to 32 physical input & output
 
 ## Map
 
-map-age = Age
-map-all-the-others = All the others
 map-audio = Audio
-map-before-the-effects = Before the effects
-map-colour = Colour
-map-compressor = Compressor
-map-desk = Desk
-map-drive = Drive
-map-glue = Glue
-map-grit = Grit
-map-how-it-plays = How it plays
-map-its-knobs = Its knobs
-map-limiter = Limiter
-map-mute = Mute
-map-solo = Solo
-map-tape = Tape
-# The pad of the drum machine that is chosen.
-map-the-pad = The pad
-# A track of the song: one instrument and its notes.
-map-the-track = The track
-map-the-whole-song = The whole song
-map-width = Width
 
 ## Meter
 
@@ -1374,27 +1333,34 @@ moves-can-pulse-width = Pulse width
 moves-can-through-the-cube-x = Through the cube, X
 moves-can-through-the-cube-y = Through the cube, Y
 moves-can-through-the-cube-z = Through the cube, Z
+moves-comes-in = Comes in after
 moves-falls = Falls
+moves-held-by = Scaled by
 moves-in-time = In time
 moves-intro = { $wave ->
         [yes] { $name } stays as it is all through the song. Add a line to change a setting from bar to bar, or a wave to keep one moving.
        *[other] { $name } stays as it is all through the song. Add a line to change a setting from bar to bar.
     }
 moves-line = Line
+moves-moved-by = Moved by
 moves-movement = { $value }, Movement
 moves-nothing-moves-yet = Nothing moves yet
+moves-only-up = Only up
 moves-options-for-the-wave-on = Options for the wave on { $name }
 moves-press-to-add-a-point-drag = Press to add a point. Drag it to move it, press it twice to take it
     away.
 moves-rises = Rises
-moves-run-on-through-the-notes = Run on through the notes
 moves-shape = Shape
+moves-smooth = Smoothness
+moves-source-moves = { $source } moves { $target }
 moves-speed = Speed
-moves-start-again-with-each-note = Start again with each note
+moves-starts-at = Starts at
 moves-the-wave-on = The wave on { $name }
 moves-two-waves = Two waves
 moves-up-and-back = Up and back
 moves-wave = Wave
+moves-which-cube = Cube
+moves-with-each-note = New with each note
 
 ## Moving
 
@@ -1534,7 +1500,6 @@ notes-brush = Brush
 notes-brush-drums = Drag to paint hits on any row
 notes-brush-help = Drag to paint notes on the grid
 notes-chance = Chance
-notes-clear-row = Clear
 notes-clear-the-row = Clear the row
 notes-copy = Copy
 notes-cut = Cut
@@ -1543,13 +1508,9 @@ notes-doesn-t-play-in = { $name } doesn’t play in { $part }.
 notes-double = Double
 notes-drum-grid = Drum grid
 notes-duplicate = Duplicate
-notes-earlier = Earlier
 notes-eraser = Eraser
 notes-eraser-drums = Drag over hits to remove them
 notes-eraser-help = Drag over notes to remove them
-notes-fill-2-steps = 2 steps
-# Follows "Hit every": a hit of the drum on every beat, on every step.
-notes-fill-beat = Beat
 notes-fill-beats-2-and-4 = Fill beats 2 and 4
 # Puts a hit of this drum on every step. A step is the smallest square of the grid.
 notes-fill-every-2-beats = Fill every 2 beats
@@ -1557,7 +1518,6 @@ notes-fill-every-2-steps = Fill every 2 steps
 notes-fill-every-beat = Fill every beat
 notes-fill-every-step = Fill every step
 notes-fill-shift-or-clear = Fill, shift or clear { $value }
-notes-fill-step = Step
 notes-fill-window = Fill the window with the notes
 notes-fit = Fit
 # Join two notes into a single note.
@@ -1566,13 +1526,11 @@ notes-glue-help = Press a note to join it to the next one
 notes-grid-help = { $grid }. Number keys choose a tool. Arrows move what is selected, Delete removes it.
 notes-half-beat = Half beat
 notes-hear-it-and-choose-its-row = Hear it, and choose its row
-notes-hit-every = A hit every
 notes-how-loud-each-one-is = How loud each one is
 notes-how-often-it-plays = How often it plays
 notes-in-key = In the key
 notes-in-use = In use
 notes-join = Join
-notes-later = Later
 notes-loud = Loud
 notes-loudness = Loudness
 notes-loudness-drums = Drag a hit up or down
@@ -1607,7 +1565,6 @@ notes-select-all = Select all
 notes-select-the-row = Select the row
 notes-shift-a-step-earlier = Shift a step earlier
 notes-shift-a-step-later = Shift a step later
-notes-shift-row = Shift the row
 notes-snap = Snap
 notes-split-in-two = Split in two
 notes-step = Step
@@ -1631,14 +1588,22 @@ parts-attack = Attack
 # The release time follows the music.
 parts-auto = Auto
 parts-bass-ignored = Bass ignored
+parts-bass-in-the-middle = Mono bass
+parts-bits = Bits
+parts-bits-about = How fine the steps of the sound are. 16 is the finest
 parts-cardioid = Cardioid
+parts-ceiling = Ceiling
+parts-ceiling-about = No peak goes over this
 parts-compressor = Compressor
 parts-compressor-short = Comp
 parts-compressor-the-whole-song = Compressor, the whole song
 parts-desk = Desk
 parts-desk-drive = Desk drive
+parts-desk-drive-is-on = Desk on
+parts-even-level = Even level
 parts-distance = Distance
 parts-distance-of-the-microphones = Distance of the microphones
+parts-dither = Dither
 parts-eq = EQ
 parts-eq-of = EQ, { $of }
 parts-every-channel-pushed-into-the-desk = Every channel pushed into the desk
@@ -1658,6 +1623,7 @@ parts-its-effects = Its effects
 parts-its-focus = Its focus
 parts-level = { $value } level
 parts-level-added-after-it = Level added after it
+parts-limiter = Limiter
 parts-low = Low
 parts-low-at = Low at
 parts-low-cut = Low cut
@@ -1666,10 +1632,13 @@ parts-make-up = Make up
 parts-microphones = Microphones
 parts-middle = Middle
 parts-middle-at = Middle at
+parts-middle-below = Mono below
+parts-middle-below-about = Everything under this is in the middle
 parts-mute-button = Mute { $value }
 parts-off = Off
 parts-omni = Omni
 parts-on = On
+parts-out = Out
 parts-pickup = Pickup
 # Pan positions this sound between the left and right speakers.
 parts-place = Place
@@ -1691,12 +1660,16 @@ parts-the-whole-song-onto-tape = The whole song onto tape
 parts-this-channel-has-all-the-effects = This channel has all the effects it can hold
 parts-this-one-is-heard-through-a = This one is heard through a speaker. They stand in front of that.
 parts-threshold = Threshold
+parts-trim = Trim
+parts-trim-about = The level into the desk and all that follows it
 parts-under-100-some-of-the-song = Under 100, some of the song goes round it
 parts-under-100-some-of-the-sound = Under 100, some of the sound goes round it
 parts-upper = Upper
 parts-upper-at = Upper at
 parts-what-the-compressor-takes-off-the = What the compressor takes off the whole song now
 parts-where-it-starts-to-press = Where it starts to press
+parts-width = Width
+parts-width-about = 0% is one point in the middle, 100% as it was made
 
 ## Plugins
 
@@ -2251,67 +2224,14 @@ start-theory-about = Start with two notes. Try thirds, triads, inversions and se
 
 ## Surface
 
-surface-a-recording-open-it = { $name }, a recording. Open it
-# The label of a plus button. $what says what is added.
-surface-add-to = { $what } to { $place }
 surface-chapter = Chapter
-surface-drag-to-make-longer-or-shorter = Drag to make { $name } longer or shorter
-surface-drag-to-resize-editor-double-click = Drag to resize editor (double-click to reset)
-surface-fill-the-window-with-it-f = Fill the window with it (F)
-surface-hear-it-and-see-the-chords = Hear it, and see the chords of { $name }
 surface-in-this-chapter = In this chapter
 surface-it-becomes-the-instrument-of-this = It becomes the instrument of this sound, with what you have
     made in it
-# The key the music is in, such as D minor.
-# A musical scale, such as major.
-surface-map-a-voice-an-instrument-a-file = a voice, an instrument, a file
-surface-map-all-of-it = All of it
-surface-map-amount = Amount
-surface-map-balance-it-for-me = Balance it for me
 surface-map-bass = Bass
-surface-map-bass-in-the-middle = Bass in the middle
-surface-map-bright = Bright
-surface-map-change-the-sound = Change the sound
-surface-map-chords-of = Chords of { $part }
-surface-map-continuous-timeline-audio = continuous timeline audio
-surface-map-continuous-timeline-notes = continuous timeline notes
-surface-map-drums = Drums
-surface-map-edge = Edge
 surface-map-effect = Effect
-surface-map-effects = Effects
-surface-map-empty = Empty
-surface-map-export = Export
-surface-map-fine-tune = Fine tune
-surface-map-free-form-audio = Free-Form Audio
-surface-map-free-form-midi = Free-Form MIDI
-surface-map-glide = Glide
-surface-map-its-effect = Its effect
-surface-map-its-settings = Its settings
-surface-map-its-steps = Its steps
-surface-map-keys-strings-voices-synths = Keys, strings, voices, synths
-surface-map-length = Length
-surface-map-level = Level
-surface-map-loose = Loose
-surface-map-moves = { $source } moves { $target }
-surface-map-name = Name
-surface-map-off = Off
-surface-map-on = On
-surface-map-out = Out
-surface-map-place = Place
-surface-map-plain = Plain
-surface-map-record-and-edit = Record and edit
-surface-map-recordings = Recordings
 surface-map-send = Send { $index }
-surface-map-sends = Sends
-surface-map-sweep = Sweep
-surface-map-the-pictures-that-play-with-it = The pictures that play with it
 surface-map-to = To { $name }
-surface-map-tone = Tone
-surface-map-touch = Touch
-surface-map-transitions = Transitions
-surface-map-tune = Tune
-surface-map-video = Video
-surface-map-which-effect = Which effect
 # A named point in the song.
 surface-marker = Marker
 # $base is the clock it keeps: BEATS, SECONDS or SMPTE.
@@ -2324,8 +2244,6 @@ surface-part-said = { $count ->
         [one] { $name }, part { $index }, bar { $bar }, one bar
        *[other] { $name }, part { $index }, bar { $bar }, { $count } bars
     }
-# Said by a screen reader: a chord and where it is played.
-surface-chord-said = { $chord }, bar { $bar }
 # Said by a screen reader: a track, and the parts of the song it plays in. PLACES is a list of names.
 surface-track-said = { $name }, track { $index }. Plays in { $places }
 surface-track-said-all = { $name }, track { $index }. Plays in every part
@@ -2338,9 +2256,16 @@ surface-more-parts = { $count } more
 surface-track-said-empty = { $name }, track { $index }. Plays nothing yet
 # The heading of the page, said by a screen reader: the song that is open.
 surface-page-title = { $song }, a song in { -brand }
-# This sound is being heard now.
-# One thing and what it belongs to: Bass, Filter.
-surface-thing-of = { $of }, { $name }
+# The bar across the top of the page, as a name for people who cannot see it.
+studio-bar = Song and playing
+# The map of all the sounds, songs, studios and lessons there are.
+studio-library-map = Map of the library
+# The list, at the side of the page, of the song, its tracks and the rooms.
+studio-places = Places
+studio-room = Room
+# The full-size pages for one task, such as the score or the recording.
+studio-rooms = Rooms
+studio-track = Track
 surface-this-did-not-open = This did not open: { $error }
 
 ## Sung notes: the notes found in a recording, in the note editor

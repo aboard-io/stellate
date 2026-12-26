@@ -1,10 +1,12 @@
 // Run with node tests/atlas-access.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import Access from '../ui/lib/atlas/access.js';
-import Marks from '../ui/lib/atlas/marks.js';
-import Scene from '../ui/lib/atlas/scene.js';
-import Space from '../ui/lib/atlas/space.js';
+import * as Access from '../ui/lib/atlas/access.js';
+import * as Marks from '../ui/lib/atlas/marks.js';
+import { lookNamed } from '../ui/lib/atlas/src/look/compile.js';
+import { variables } from '../ui/lib/atlas/src/look/css.js';
+import * as Scene from '../ui/lib/atlas/scene.js';
+import * as Space from '../ui/lib/atlas/space.js';
 const { tree, card, size, say } = Access;
 const part = 'root/p0', bass = part + '/t0', lead = part + '/t1';
 const chunks = new Map([
@@ -74,13 +76,12 @@ for (const [event, expected] of [
 ]) assert.equal(say({ node: r }, event), expected);
 console.log('tree rows', lengths.join(' → '), 'levels', Math.max(...rows.map(n => n.level)));
 
-// Read the actual stylesheet. Use the scene's independent luminance calculation.
+// Read what the stylesheet names, and what the look has for it. Use the scene's luminance calculation.
 const css = readFileSync(new URL('../ui/lib/atlas/access.css', import.meta.url), 'utf8');
-const ratios = [], pairs = {};
+const names = [...css.split('.atlas[data-ground] {')[1].split('}')[0].matchAll(/--(\w+): var\((--za-color-\w+)\)/g)];
+const ratios = [];
 for (const [ground, bg] of Object.entries(Marks.grounds)) {
-  const selector = ground === 'paper' ? '.atlas[data-ground]' : '.atlas[data-ground="' + ground + '"]';
-  const rule = css.split(selector + ' {')[1].split('}')[0];
-  Object.assign(pairs, Object.fromEntries([...rule.matchAll(/--(\w+): (#[a-f0-9]{6})/g)].map(m => [m[1], m[2]])));
+  const all = variables(lookNamed(ground)), pairs = Object.fromEntries(names.map(m => [m[1], all[m[2]]]));
   assert.equal(pairs.paper, bg);
   const check = (ink, min) => {
     const a = Scene.lum(ink) + .05, b = Scene.lum(bg) + .05, ratio = Math.max(a / b, b / a);
@@ -139,7 +140,7 @@ for (const u of [1,2,3,4]) {
   const quiet = build({ presence, doing, quiet: true }); assert.equal(quiet.ops.length, 0); assert.equal(quiet.missed, 3);
   const found = { ids: [], under: {} }, face = { ...s, op:'rect', color:'#111111', r:0, a:1 };
   const sparse = build({ found, calm:'sparse', list:[face,...list] });
-  assert.deepEqual(sparse.list.map(q => q.r), [0, -2]);
+  assert.deepEqual(sparse.list.map(q => q.line), [undefined, 2]);
   assert.equal(build({ found, list:[face,...list] }).list[1].a, 1);
   const closed = Marks.build([{ ...s, near:false, more:1 }], win, { list, measure, u, doing, found:{ ids:[], under:{a:7} } });
   assert.deepEqual(closed.marks.map(m => m.kind), ['news','found']);

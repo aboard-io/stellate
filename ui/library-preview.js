@@ -369,7 +369,7 @@ async function perform(pair, use, page) {
 // before it is wide enough for Atlas to lock that section on its own.
 function gesture(commands, math) {
   const normal = commands.all().get('lock.gesture');
-  return { ...normal, does(m, a) {
+  return { ...normal, replaces: true, does(m, a) {
     const n = !m.isLocked() && m.facing();
     const song = n && n.id.startsWith('song/') && m.scene.of('song');
     if (!song) return normal.does(m, a);

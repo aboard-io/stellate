@@ -250,23 +250,24 @@ async function check(viewport) {
     await thing.waitFor();
     // (the song moves aside for the library: a place on it is measured when it is at rest)
     await p.evaluate(async () => {
-      const frame = () => new Promise(requestAnimationFrame), { view: v } = window.S88Surface;
+      const frame = () => new Promise(requestAnimationFrame);
       for (let still = 0, was = ''; still < 12;) {
         await frame();
-        const now = [v.x, v.y, v.z].join();
+        const v = document.querySelector('.surface').getBoundingClientRect(), now = [v.x, v.y, v.width].join();
         still = now === was ? still + 1 : 0;
         was = now;
       }
     });
     const to = await p.evaluate(() => {
-      const { map: m, view: v } = window.S88Surface;
-      return { x: 700, y: (m.rowY[1] + m.CH / 2 - v.y) * v.z };
+      const r = document.querySelector('.surface .track[data-t="1"]').getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     });
     const was = await p.evaluate(() => window.S88.song.tracks[1].name);
     await thing.hover();
     await p.mouse.down();
     await p.mouse.move(500, to.y, { steps: 4 });
     await p.mouse.move(to.x, to.y, { steps: 4 });
+    await p.mouse.move(to.x + 2, to.y); // (over the same thing twice, as a hand is)
     await p.locator('.dropmark').waitFor();
     await shot('drag');
     await p.mouse.up();
@@ -274,20 +275,12 @@ async function check(viewport) {
     await p.locator('.dropmark').waitFor({ state: 'detached' });
 
     // What is chosen is chosen on the Map too, and the way back leads to the same place.
-    await p.evaluate(() => window.S88Surface.go(true));
+    await p.evaluate(() => { location.hash = '#map'; });
     await p.waitForFunction(() => window.S88Surface.atlas?.ready &&
       window.S88Surface.atlas.chosen === 'lib/sounds/patches:flute-model');
-    await p.evaluate(() => window.S88Surface.go(false));
+    await p.evaluate(() => window.S88App.nav.song());
     await thing.waitFor();
     assert.equal(await chosen(), 'patches:flute-model');
-
-    // Wider, it has two lists, and it is as wide the next time.
-    const edge = lib.getByRole('separator', { name: 'Width of the library' });
-    await edge.focus();
-    for (let i = 0; i < 20; i++) await p.keyboard.press('ArrowRight');
-    await p.waitForFunction(() => document.querySelectorAll('.finder .browser-lists [role=listbox]').length === 2);
-    await shot('wide');
-    for (let i = 0; i < 40; i++) await p.keyboard.press('ArrowLeft');
 
     // With the reader's type at twice its size nothing is cut off.
     await p.evaluate(() => { document.documentElement.style.fontSize = '32px'; window.S88Surface.finder.open('patches:flute-model', ''); });

@@ -141,6 +141,17 @@ function build(n, what, host, say) {
     top(); view.paint();
   };
   frame();
+  // (which step it is, and of which genre, is in the address: HOUSE.3)
+  const genre = () => spec.surface === 'band' ? U.room.genre || '' : '';
+  if (steps.length) root.S88Rooms?.stand({
+    view: () => [genre(), U.room.step + 1].filter(Boolean).join('.'),
+    async go(v) {
+      const m = /^(?:(.+)\.)?(\d+)$/.exec(v);
+      if (!m) return;
+      if (m[1] && m[1] !== genre()) await ex('room.genre', { name: m[1] });
+      if (m[2] - 1 !== U.room.step) await ex('room.step', { k: m[2] - 1 });
+    },
+  });
 }
 
 root.S88LessonRoom = { mount, close, learn, views, get open() { return now ? now.id : ''; }, get kernel() { return now && now.w; } };

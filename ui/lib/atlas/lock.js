@@ -1,8 +1,6 @@
 // @ts-check
 // LOCK AND UNLOCK, as a machine with no page in it (docs/ZUI.md, 4). Events in, a state out; the host does the moving and says when it has
 // arrived. One gesture changes the lock at most once: after it has, nothing more happens until the gesture ends. MIT
-(function (root) {
-'use strict';
 /** @typedef {import('./index').LockState} LockState */
 /** @typedef {import('./index').LockEvent} LockEvent */
 /** @typedef {import('./index').LockTraits} LockTraits */
@@ -47,7 +45,4 @@ function create(o) {
   return { send, get state() { return state; }, get id() { return id; }, get by() { return by; }, /** the gesture's scale while it is pulled */ get pull() { return pull; }, /** past the line: letting go leaves */ get goes() { return state === 'pulling' && pull < line(); }, line,
     /** the thing is gone from the space */ lose() { next = null; to('free'); } };
 }
-const api = { create, LINE };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasLock = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { create, LINE };

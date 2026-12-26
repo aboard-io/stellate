@@ -14,7 +14,9 @@ const MORE = 'M5 12h.01M12 12h.01M19 12h.01';
 const TURN = 'M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4';
 /** the sign of each kind of thing, the same wherever it is: a window, a wave, a wrench, a tick, a page */
 const SIGNS = /** @type {Record<string, string>} */ ({ ui: 'M4 5h16v14H4zM4 9.500h16', code: 'M4 5h16v14H4zM4 9.500h16', engine: 'M3 12h3l3-7 5 14 3-7h4', vendor: 'M3 12h3l3-7 5 14 3-7h4', tools: 'M14.500 6.500a4 4 0 015-1.500l-2.500 2.500 2 2 2.500-2.500a4 4 0 01-5.500 5l-7 7a1.800 1.800 0 01-2.500-2.500l7-7a4 4 0 011-3z', data: 'M14.500 6.500a4 4 0 015-1.500l-2.500 2.500 2 2 2.500-2.500a4 4 0 01-5.500 5l-7 7a1.800 1.800 0 01-2.500-2.500l7-7a4 4 0 011-3z', tests: 'M5 12.500l4.500 4.500L19 7', docs: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6' }), signs = new Map();
-const icon = (/** @type {string} */ like, /** @type {string} */ ink) => { if (!SIGNS[like]) return ''; const k = like + ink; let u = signs.get(k); if (!u) signs.set(k, u = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="${SIGNS[like]}"/></svg>`)); return u; };
+const icon = (/** @type {string} */ like) => SIGNS[like] || '';
+/** the same as a picture, for a list */
+const signed = (/** @type {string} */ like, /** @type {string} */ ink) => { if (!SIGNS[like]) return ''; const k = like + ink; let u = signs.get(k); if (!u) signs.set(k, u = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="${SIGNS[like]}"/></svg>`)); return u; };
 const FROM = new URLSearchParams(location.search).get('from') || 'atlas/', KEY = invitation(), source = W.S88AtlasSourceHttp.create({ base: FROM, token: KEY });
 /** The key of an invitation (`atlas.html?key=...`). It is taken out of the address at once and kept for this tab, so that
  * an address that is copied, or seen on a screen that is shared, does not let its reader in under this person's name */
@@ -169,14 +171,14 @@ function lines(/** @type {any} */ n, /** @type {HTMLElement} */ box,
 }
 
 let reads = /** @type {any} */ (null), keyNow = '';
-const map = W.map = W.S88Atlas.create($('#map'), { source, icon, address: true, over: (/** @type {any[]} */ shown, /** @type {any} */ win, /** @type {any} */ map, /** @type {any[]} */ list) => connections(shown, win, map).concat(people ? people.over(shown, win, list) : []), only: W.S88AtlasScope && W.S88AtlasScope.only, ground: '#f4f3ee', words: { map: 'Map of the system. Arrows move, Enter opens, Escape goes out' }, code: { keyword: '#7b2cbf', string: '#0b6b3a', comment: '#6e6d66', number: '#a33d00', name: '#1846c7' },
+const map = W.map = W.S88Atlas.create($('#map'), { source, icon, address: true, over: (/** @type {any[]} */ shown, /** @type {any} */ win, /** @type {any} */ map, /** @type {any[]} */ list) => connections(shown, win, map).concat(people ? people.over(shown, win, list) : []), only: W.S88AtlasScope && W.S88AtlasScope.only, ground: '#f4f3ee', words: { map: 'Map of the system. Arrows move, Enter opens, Escape goes out' },
   /* (what has parts is gone into. It is text when that is asked for: docs/ZUI.md, 16) */ traits: (/** @type {any} */ n, /** @type {boolean} */ text) => n.more & 2 && (text || !n.parts) ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null, mount: viewer, commands: [{ id: 'view.source', touch: 'bar', keys: 'V', doc: 'Shows an open document as the text it is written in, or as a page or table again', when: (/** @type {any} */ m) => m.lock.state === 'locked' && !!madeFor(m.L.id) || 'nothing with two views is open', does() { plain = !plain; if (again) again(); paintBar(); return plain ? 'As it is written' : 'Laid out to be read'; } }], moved: () => { paintBar(); paintKey(); }, told: (/** @type {string} */ t) => reads && reads.announce({ message: t }) });
 /** who is here, what is said of a thing, and what is being done (docs/ZUI.md, 9) @type {any} */ let people = null;
 try { people = W.S88AtlasPeople.mount(map, source, () => whereNow()?.id); } catch (e) { console.warn('no people:', e); }
 map.el.addEventListener('atlas-ready', () => { const w = () => { paintBar(); if (map.moving) requestAnimationFrame(w); }; requestAnimationFrame(w); });
 reads = W.S88AtlasAccess.mount(map.el, map, {
   running: (/** @type {any[]} */ rows) => people?.runningText(rows),
-  sign: icon, unit: () => about.unit || 'lines',
+  sign: signed, unit: () => about.unit || 'lines',
   bar: true,
   preview: (/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type {any} */ map, /** @type {(id: string) => void} */ choose) => n.more & 2 ? viewer(n, box, map, true) : small(n, box, choose)
 });
@@ -232,7 +234,11 @@ function trail() { if (browsing() && reads.path?.length) return reads.path; cons
 /** the thing the window is about: the one at its middle, or what holds it when that is only a part of what is to be seen */
 function whereNow() { if (browsing()) return reads.path?.at(-1); const c = map.chosen && map.scene.of(map.chosen); if (c && c.kind !== 'bundle' && Math.max(c.w / map.size.w, c.h / map.size.h) > 0.5) return c; const r = map.scene.of(map.space.source.root); if (r && r.w <= map.size.w * 1.02 && r.h <= map.size.h * 1.02) return r; let n = map.facing(); while (n && n.up && Math.max(n.w / map.size.w, n.h / map.size.h) < 0.7) n = map.scene.of(n.up); return n; }
 let lastTrail = /** @type {any[]} */ ([]);
+// (the rows of the key wrap, and the map begins under them)
+if ($('#key')) new ResizeObserver(([e]) => { const px = e.borderBoxSize[0].blockSize; if (px) document.documentElement.style.setProperty('--keys', px + 'px'); }).observe($('#key'));
 function paintBar() {
+  // (the bars are on the same ground as the map)
+  document.documentElement.dataset.ground = map.model.set.ground;
   if (people) people.update(); if (finding) return; const l = locked() && lastTrail.length && lastTrail[lastTrail.length - 1].id === map.lock.id ? lastTrail : trail(), k = l.map(q => q.id + ' ' + q.name).join('|') + locked() + map.model.set.layer + live + plain + map.model.set.turn + reads?.mode + !!people; if (k === key) return; key = k; lastTrail = l; const n = l[l.length - 1], inn = locked(), partly = !!n.parts, had = document.activeElement instanceof HTMLElement && bar.contains(document.activeElement) ? document.activeElement.dataset.k : null;
   bar.className = 'ab'; bar.replaceChildren(...[h('button', { class: 'sq', 'data-k': 'up', type: 'button', 'aria-label': inn ? 'Close and return to the map' : 'Up', title: inn ? 'Close (Escape)' : 'Up (Escape)', onclick: () => { if (inn || !browsing()) map.run('back'); else if (l.length > 1) map.go(l[l.length - 2].id, { now: true }); } }, pic(inn ? CLOSE : UP)),
     h('nav', { class: 'where', 'aria-label': 'Where' }, l.flatMap((q, i) => [i ? h('i', { 'aria-hidden': 'true' }, '/') : null, h('button', { type: 'button', 'data-k': 'w' + i, title: W.S88AtlasScene.PARTS[q.kind] ? W.S88AtlasScene.PARTS[q.kind][2] + ' ' + q.name : q.name, 'aria-current': i === l.length - 1 ? 'true' : null, onclick: () => { if (locked()) { map.run('lock.close'); if (i < l.length - 1) { const w = setInterval(() => { if (map.lock.state === 'free') { clearInterval(w); map.go(q.id); } }, 30); } } else map.go(q.id); } }, W.S88AtlasScene.PARTS[q.kind] ? h('b', { class: 'sig', style: `--p:${W.S88AtlasScene.PARTS[q.kind][1]}`, 'aria-hidden': 'true' }, W.S88AtlasScene.PARTS[q.kind][0]) : null, q.name)])),
@@ -414,8 +420,12 @@ addEventListener('keydown', e => {
 addEventListener('keydown', e => { if (e.key === '/' && !finding && !/** @type {HTMLElement} */ (e.target).closest('input, select')) { e.preventDefault(); find(true); } });
 
 
-// (the bar follows the eye: looked at a few times a second, not every frame)
-setInterval(() => { paintBar(); paintKey(); }, 160); paintBar();
+// The bar follows the eye: after a frame of the map or a change of the reading view, a few times a second at most, and not at all at rest
+let painting = 0;
+const paintSoon = () => { painting ||= setTimeout(() => { painting = 0; paintBar(); paintKey(); }, 160); };
+map.watch(paintSoon);
+map.el.addEventListener('atlas-view', paintSoon); // (a reading view was shown)
+paintBar();
 // a new person is told once that there is something inside
-try { if (!localStorage.getItem('s88.atlas.seen')) { const t = h('div', { class: 'tip' }, matchMedia('(pointer: coarse)').matches ? 'Pinch to see inside' : 'Scroll with a pinch, or press +, to see inside'); document.body.append(t); const z = () => map.ready && map.view.z; let z0 = 0; const w = setInterval(() => { if (!z0) z0 = z(); else if (z() > z0 * 1.3 || locked()) { clearInterval(w); t.remove(); localStorage.setItem('s88.atlas.seen', '1'); } }, 200); } } catch { /* no storage: no tip */ }
+try { if (!localStorage.getItem('s88.atlas.seen')) { const t = h('div', { class: 'tip' }, matchMedia('(pointer: coarse)').matches ? 'Pinch to see inside' : 'Scroll with a pinch, or press +, to see inside'); document.body.append(t); const z = () => map.ready && map.view.z; let z0 = 0; const w = map.watch(() => { if (!z0) z0 = z(); else if (z() > z0 * 1.3 || locked()) { w(); t.remove(); localStorage.setItem('s88.atlas.seen', '1'); } }); } } catch { /* no storage: no tip */ }
 })();

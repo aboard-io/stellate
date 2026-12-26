@@ -1,8 +1,7 @@
 // @ts-check
 // THE MATH OF THE ZOOMABLE INTERFACE (docs/ZUI-MATH.md; the numbers of the sections are its). No page, no pixels, no clock: numbers in,
 // numbers out. A port is right when it gives tests/atlas-vectors.json the same answers. MIT
-(function (root) {
-'use strict';
+import { classOf, fair, rows, step, strips } from './src/plugins/layouts.js';
 /** @typedef {{ x: number, y: number, z: number, mapPoint?: MapPoint }} View */
 /** @typedef {(x: number, y: number, from: number, to: number) => { x: number, y: number }} MapPoint */
 /** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
@@ -24,6 +23,15 @@ function child(f, h, i) {
 }
 
 const roofs = new WeakMap();
+/** How high a heading's band is, from the room that the layout left for it. As soon as a thing can be opened (at 11 of room)
+ * its heading has 18, or what is in it would lie over its name; on the way there it grows evenly
+ * @param {number} room @param {number} high how high the thing is @param {number} unit */
+function bandOf(room, high, unit) {
+  const [from, opens, least] = [8 * unit, 11 * unit, 18 * unit];
+  if (room <= from || room >= least) return room;
+  const grown = from + (room - from) * (least - from) / (opens - from);
+  return Math.max(room, Math.min(grown, least, 0.4 * high));
+}
 /** @param {Tree} h @param {number} i */
 function roof(h, i) {
   let cache = roofs.get(h);
@@ -39,6 +47,26 @@ function roof(h, i) {
   return cache[i] = clamp((y - r[4 * i + 1]) / r[4 * i + 3], 0, 1);
 }
 
+const ends = new WeakMap();
+/** Where what is in a thing begins and stops, as shares of its box: left, right, bottom.
+ * @param {Tree} h @param {number} i @returns {number[]} */
+function reach(h, i) {
+  let cache = ends.get(h);
+  if (!cache) ends.set(h, cache = []);
+  if (cache[i]) return cache[i];
+  const r = h.c.rects, j = 4 * i;
+  let left = Infinity, right = -Infinity, foot = -Infinity;
+  for (const k of h.kids[i]) {
+    // (a note on a staff stands where it is)
+    if (h.c.more[k] & 4) return cache[i] = [0, 1, 1];
+    left = Math.min(left, r[4 * k]);
+    right = Math.max(right, r[4 * k] + r[4 * k + 2]);
+    foot = Math.max(foot, r[4 * k + 1] + r[4 * k + 3]);
+  }
+  return cache[i] = [clamp((left - r[j]) / r[j + 2], 0, 1), clamp((right - r[j]) / r[j + 2], 0, 1),
+    clamp((foot - r[j + 1]) / r[j + 3], 0, 1)];
+}
+
 /** The outer entry owns the facts even at a chunk boundary.
  * @param {NodeRef} owner @param {Tree} h @param {number} i */
 function single(owner, h, i) {
@@ -49,6 +77,9 @@ function single(owner, h, i) {
 
 /** The cap follows visual depth, independent of opening, loading and
  * font animation. Preserve the bottom and stretch from there to the band.
+ * At the sides and the foot there is room for the frame to be seen whole:
+ * the layout's gutter is a share of the box, which is nothing in a small one.
+ * x1, x2, y1, y2: where what is in it begins and stops.
  * @param {Tree} h @param {number} i @param {Rect} s @param {number} depth
  * @param {number} unit @param {NodeRef} owner */
 function inner(h, i, s, depth, unit, owner) {
@@ -58,13 +89,31 @@ function inner(h, i, s, depth, unit, owner) {
   const share = join ? 0 : roof(h, i);
   // One line at 1.5 times the largest heading for this level.
   const cap = [0, 21, 17, 14, 12][Math.min(4, depth)] * 1.5 * unit;
-  const band = Math.min(share * s.h, cap);
+  const band = Math.min(bandOf(share * s.h, s.h, unit), cap);
   const height = share > 0 && share < 1 ? (s.h - band) / (1 - share) : s.h;
-  const w = s.w / r[j + 2], ht = height / r[j + 3];
-  return { x: s.x - r[j] * w, y: s.y + (s.h - height) - r[j + 1] * ht,
-    w, h: ht, band, join };
+  const [left, right, foot] = reach(h, i);
+  // (half the widest gap round the frame, and as much again as will do for its line and the focus)
+  const least = depth > 0 && !join && h.kids[i].length ? Math.min(9 * unit, 0.05 * Math.min(s.w, s.h)) : 0;
+  const x1 = s.x + Math.max(left * s.w, least), x2 = s.x + s.w - Math.max((1 - right) * s.w, least);
+  // (a gutter at the foot is as wide as those at the sides. More than one is room that was left empty on purpose)
+  const under = (1 - foot) * s.h, beside = Math.max(left, 1 - right) * s.w;
+  const y1 = s.y + (share < 1 ? band : s.h);
+  const y2 = s.y + s.h - Math.max(foot > 0.95 && beside > 0 ? Math.min(under, beside) : under, least);
+  const wide = right > left ? (x2 - x1) / (right - left) : s.w;
+  const high = share < 1 && foot > share ? (y2 - y1) / (foot - share) : height;
+  const w = wide / r[j + 2], ht = high / r[j + 3];
+  return { x: x1 - left * wide - r[j] * w, y: (share < 1 ? y1 - share * high : s.y) - r[j + 1] * ht,
+    w, h: ht, band, join, x1, x2, y1, y2 };
 }
 
+/** A point between two of the stops of one box, at the same share between those of another
+ * @param {number} p @param {number[]} a @param {number[]} b */
+function along(p, a, b) {
+  let n = 0;
+  while (n < a.length - 2 && p > a[n + 1]) ++n;
+  const wide = a[n + 1] - a[n];
+  return b[n] + (wide > 0 ? (p - a[n]) / wide : 0) * (b[n + 1] - b[n]);
+}
 /** Carry a point between two scales. At each level invert the old
  * transform and apply the new one. Stop in the band, gutter, leaf or
  * pending chunk. Pan is a translation, so no iteration is needed.
@@ -84,21 +133,22 @@ function remap(space, unit, x, y, from, to) {
     }
     const t = (y - a.y) / a.h;
     if (!h || !h.kids[i].length || t < 0 || t > 1 || x < a.x || x > a.x + a.w)
-      return { x: scaled, y: b.y + t * b.h };
+      return { x: b.x + (x - a.x) * b.w / a.w, y: b.y + t * b.h };
     const f = inner(h, i, a, depth, unit, owner);
     const g = inner(h, i, b, depth, unit, owner);
     if (f.join) {
       i = h.kids[i][0];
       continue;
     }
-    if (y < a.y + f.band)
-      return { x: scaled, y: b.y + (y - a.y) * g.band / f.band };
     const u = (x - f.x) / f.w, v = (y - f.y) / f.h, r = h.c.rects;
     const k = h.kids[i].find((/** @type {number} */ k) => {
       const j = 4 * k;
       return u >= r[j] && v >= r[j + 1] && u < r[j] + r[j + 2] && v < r[j + 1] + r[j + 3];
     });
-    if (k == null) return { x: scaled, y: g.y + v * g.h };
+    if (k == null) return {
+      x: along(x, [a.x, f.x1, f.x2, a.x + a.w], [b.x, g.x1, g.x2, b.x + b.w]),
+      y: along(y, [a.y, f.y1, f.y2, a.y + a.h], [b.y, g.y1, g.y2, b.y + b.h])
+    };
     a = child(f, h, k);
     b = child(g, h, k);
     ++depth;
@@ -201,52 +251,7 @@ const inSight = (s, win) => s.x < win.w && s.y < win.h && s.x + s.w > 0 && s.y +
 function cost(s, win) { const cx = win.w / 2, cy = win.h / 2, dx = Math.max(s.x - cx, 0, cx - s.x - s.w), dy = Math.max(s.y - cy, 0, cy - s.y - s.h); return Math.hypot(dx, dy) / Math.sqrt(Math.max(1, s.w * s.h)); }
 
 // ---- 9: where things go
-/** a size as ground: damped, so that small things can be read beside large ones, and in steps of a half power of 2, so that an edit seldom moves anything @param {number} w */
-const step = w => Math.pow(2, Math.round(1.4 * Math.log2(Math.max(w, 1))) / 2);
-/** which of a few classes a step is in: the large come first, and in a class the caller's order stays @param {number} s */
-const classOf = s => Math.round(Math.log2(s) / 2);
-/** an ordered treemap in strips. The rectangles come in the caller's order @param {number[]} weights @param {Rect} box @returns {Rect[]} */
-function strips(weights, box) {
-  const n = weights.length, g = weights.map(step), order = g.map((_, i) => i).sort((a, b) => classOf(g[b]) - classOf(g[a]) || a - b), w = order.map(i => g[i]), sum = w.reduce((a, b) => a + b, 0);
-  /** @type {Rect[]} */ const out = new Array(n); let done = 0, left = { x: box.x, y: box.y, w: box.w, h: box.h }, rest = sum;
-  // (a strip is laid along the shorter side of the ground that is left, as many things in it as keep them squarest)
-  while (done < n) {
-    const down = left.w >= left.h, len = down ? left.h : left.w, k = left.w * left.h / rest;
-    const bad = (/** @type {number} */ j) => { let a = 0; for (let q = done; q < j; ++q) a += w[q] * k; const t = a / len; let s = 0; for (let q = done; q < j; ++q) { const l = w[q] * k / t; s += Math.max(l / t, t / l); } return s / (j - done); };
-    let j = done + 1, was = bad(j); while (j < n) { const next = bad(j + 1); if (next > was) break; was = next; ++j; }
-    let a = 0; for (let q = done; q < j; ++q) a += w[q]; const t = j === n ? (down ? left.w : left.h) : a * k / len; let p = 0;
-    for (let q = done; q < j; ++q) { const l = w[q] / a * len; out[order[q]] = down ? { x: left.x, y: left.y + p, w: t, h: l } : { x: left.x + p, y: left.y, w: l, h: t }; p += l; }
-    left = down ? { x: left.x + t, y: left.y, w: left.w - t, h: left.h } : { x: left.x, y: left.y + t, w: left.w, h: left.h - t }; rest -= a; done = j;
-  }
-  return out;
-}
-/** what has an order of its own (the parts of a file, chapters, bars), laid as words are on a page: in rows, from the left, and from the top.
- * Where the rows end is chosen so that all of them together come nearest to boxes a little wider than high
- * @param {number[]} weights @param {Rect} box @returns {Rect[]} */
-function rows(weights, box) {
-  const WIDE = 1.7, n = weights.length, before = [0];
-  for (const w of weights) before.push(before[before.length - 1] + Math.max(w, 1e-9));
-  const all = before[n] || 1, high = (/** @type {number} */ a, /** @type {number} */ b) => (before[b] - before[a]) / all * box.h;
-  const bad = (/** @type {number} */ a, /** @type {number} */ b) => {
-    const h = high(a, b), row = before[b] - before[a]; let s = 0;
-    for (let i = a; i < b; ++i) { const r = (before[i + 1] - before[i]) / row * box.w / h / WIDE; s += Math.max(r, 1 / r); }
-    return s;
-  };
-  // (the best rows for the first so many are the best for fewer and one row more. A row has 40 at the most)
-  const least = [0], from = [0];
-  for (let b = 1; b <= n; ++b) {
-    least[b] = Infinity;
-    for (let a = b - 1; a >= 0 && a >= b - 40; --a) { const s = least[a] + bad(a, b); if (s < least[b]) { least[b] = s; from[b] = a; } }
-  }
-  /** @type {Rect[]} */ const out = new Array(n);
-  for (let b = n; b > 0; b = from[b]) {
-    const a = from[b], row = before[b] - before[a], y = box.y + before[a] / all * box.h;
-    for (let i = a; i < b; ++i) out[i] = { x: box.x + (before[i] - before[a]) / row * box.w, y, w: (before[i + 1] - before[i]) / row * box.w, h: high(a, b) };
-  }
-  return out;
-}
-/** weights brought nearer to each other, so that small things have room for their names: the power 0.6, and none under a quarter of an even share. The order of sizes stays @param {number[]} weights @returns {number[]} */
-const fair = weights => { const p = weights.map(w => Math.pow(Math.max(0, w), 0.6)), least = p.reduce((a, b) => a + b, 0) / Math.max(1, p.length) / 4; return p.map(w => Math.max(w, least, 1e-9)); };
+// (how much ground each has, strips and rows are in src/plugins/layouts.js)
 /** how much of the top of a thing is its heading's. The layout keeps it free and the drawing keeps to it @param {{ w: number, h: number }} r */
 const head = r => Math.min(0.12 * r.h, 0.08 * r.w);
 /** the ground inside a thing, under its heading @param {Rect} r @returns {Rect} */
@@ -273,10 +278,7 @@ const give = (f, line) => f >= 1 ? 1 : 1 - 0.12 * Math.min(1, (1 - f) / (1 - lin
 /** the next thing that way, or -1 @param {Rect} from @param {Rect[]} all @param {number} dx @param {number} dy */
 function nextTo(from, all, dx, dy) { const cx = from.x + from.w / 2, cy = from.y + from.h / 2; let best = -1, least = Infinity; all.forEach((r, i) => { const x = r.x + r.w / 2 - cx, y = r.y + r.h / 2 - cy, along = x * dx + y * dy; if (along <= 1e-9 * Math.max(from.w, from.h)) return; const c = along + 2 * Math.hypot(x - along * dx, y - along * dy); if (c < least) { least = c; best = i; } }); return best; }
 
-const api = { inner, child, camera, FAR, BACK, clamp, smooth, toScreen, toWorld, place,
+export { inner, child, camera, FAR, BACK, clamp, smooth, toScreen, toWorld, place,
   zoomTo, pinch, wheelFactor, notch, coast, hold, flight, into, outOf, deep, past, extent,
   isNear, opening, faceOf, underOf, inSight, cost, step, classOf, strips, rows, fair, head,
   ground, inset, movedBy, between, cover, faced, give, nextTo };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasMath = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -30,7 +30,8 @@ In Node, `tests/headless.js` loads the same packages.
 
 | Part | Code |
 | --- | --- |
-| The plane, both views, the finder, addresses | [surface.js](../ui/surface.js), with the editor in `surface-map.js` and the library in `surface-atlas.js` and `library-source.js` |
+| The places, the shells they stand in, addresses | [surface.js](../ui/surface.js) and `surface-places.js` ([SHELLS.md](SHELLS.md)), over [Zoom Atlas](LIBRARY.md) |
+| The library, and its map | `finder.js`, `surface-atlas.js` and `library-source.js` |
 | The rows of the song, the bar and the drawer | `ui/daw.js` and `ui/daw-*.js` ([DAW.md](DAW.md)) |
 | What the library lists, and hearing and using each thing | [browse.js](../ui/browse.js), [audition.js](../ui/audition.js) |
 | Rooms drawn on the page: chords, score, scripts, recording, export, decks | [rooms.js](../ui/rooms.js) and `ui/room-*.js` |
@@ -46,7 +47,8 @@ In Node, `tests/headless.js` loads the same packages.
 
 ### Addresses
 
-Everything has one, written after the `#`. [surface.js](../ui/surface.js) reads and writes them.
+Everything has one, written after the `#`. [surface.js](../ui/surface.js) reads and writes them. Where in a
+place a person is comes after an `@`, read and written by [surface-where.js](../ui/surface-where.js): [SHELLS.md](SHELLS.md) has the list.
 
 | Address | Shows |
 | --- | --- |

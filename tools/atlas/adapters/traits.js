@@ -1,6 +1,6 @@
 // @ts-check
 // Stellate 88 DAW, library, and surface component traits for the map. See docs/ZUI-COMPONENTS.md. MIT
-const base = require('../../../ui/lib/atlas/traits.js');
+const base = require('../../../ui/lib/atlas/traits.js').default;
 /** @typedef {import('../../../ui/lib/atlas/index').LockTraits} LockTraits */
 /** @param {number} width @param {number} height @param {LockTraits['scroll']} scroll @param {LockTraits['zoom']} [zoom] @returns {LockTraits} */
 const size = (width, height, scroll, zoom = 'none') => ({ width, height, scroll, zoom });

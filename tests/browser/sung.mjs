@@ -34,23 +34,23 @@ async function open(width, height, more = {}) {
   await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole && window.S88.takes.some(t => t.frames > 0), null, { timeout: 90000 }); await p.evaluate(fake);
   // (one long clip of the song's own recording, in the place of its phrases)
   await p.evaluate(() => { const s = window.S88.song, t = s.tracks.findIndex(q => q.mode === 4 && q.clips?.length), media = s.tracks[t].clips[0].media; window.S88Doc.dispatch([window.S88Ops.set(['tracks', t, 'clips'], [{ media, at: 16, from: 0, len: 44100 * 14, lock: 0, name: 'Verse' }])], { label: 'TEST' }); });
-  await p.waitForFunction(() => window.S88Surface.map.items.filter(i => i.kind === 'clip').length === 1); return p;
+  await p.waitForFunction(() => document.querySelectorAll('.surface .clip4').length === 1); return p;
 }
 /** the first clip there is: its track, and its place on it */
-const which = p => p.evaluate(() => { const t = window.S88.song.tracks.findIndex(q => q.mode === 4 && q.clips?.length); return { t, id: `t${t}.c0` }; });
+const which = p => p.evaluate(() => { const t = window.S88.song.tracks.findIndex(q => q.mode === 4 && q.clips?.length); return { t, id: `t${t}.notes` }; });
 const notes = p => p.evaluate(() => { const t = window.S88.song.tracks.findIndex(q => q.mode === 4); return (window.S88.song.tracks[t].clips[0].sung || { notes: [] }).notes; });
 const chosen = p => p.evaluate(() => window.S88App.U.sung?.sel || []), steps = p => p.evaluate(() => window.S88Doc.history.length);
 /** where a note is on the window: its middle, and its ends */
-const place = (p, i) => p.evaluate(i => { const A = window.S88App, c = window.S88C.ctx(), t = window.S88.song.tracks.findIndex(q => q.mode === 4), x = window.S88.song.tracks[t].clips[0], n = x.sung.notes[i], q = A.sung.spans(x, A.sung.geo(c, x), n)[0], cv = document.querySelector('.room .sung .neg'), r = cv.getBoundingClientRect(), s0 = Math.floor(x.at / 16) * 16, end = Math.ceil((A.sung.geo(c, x).end - 1e-6) / 16) * 16, k = r.width / (end - s0), keys = [...document.querySelectorAll('.room .sung .nekey')], N = window.S88Sung, p0 = N.pitch(n), row = keys.find(e => e.getAttribute('aria-label') === window.S88MusicLabels.noteName(Math.round(p0))).getBoundingClientRect(); return { x0: r.left + (q[0] - s0) * k, x1: r.left + (q[1] - s0) * k, x: r.left + ((q[0] + q[1]) / 2 - s0) * k, y: row.top + row.height / 2 - (p0 - Math.round(p0)) * row.height, h: row.height, step: k }; }, i);
+const place = (p, i) => p.evaluate(i => { const A = window.S88App, c = window.S88C.ctx(), t = window.S88.song.tracks.findIndex(q => q.mode === 4), x = window.S88.song.tracks[t].clips[0], n = x.sung.notes[i], q = A.sung.spans(x, A.sung.geo(c, x), n)[0], cv = document.querySelector('.draw .sung .neg'), r = cv.getBoundingClientRect(), s0 = Math.floor(x.at / 16) * 16, end = Math.ceil((A.sung.geo(c, x).end - 1e-6) / 16) * 16, k = r.width / (end - s0), keys = [...document.querySelectorAll('.draw .sung .nekey')], N = window.S88Sung, p0 = N.pitch(n), row = keys.find(e => e.getAttribute('aria-label') === window.S88MusicLabels.noteName(Math.round(p0))).getBoundingClientRect(); return { x0: r.left + (q[0] - s0) * k, x1: r.left + (q[1] - s0) * k, x: r.left + ((q[0] + q[1]) / 2 - s0) * k, y: row.top + row.height / 2 - (p0 - Math.round(p0)) * row.height, h: row.height, step: k }; }, i);
 /** a note brought to where a hand can reach it */
-const show = async (p, i) => { const q = await place(p, i); await p.evaluate(q => { const e = document.querySelector('.room .sung'), r = e.getBoundingClientRect(); e.scrollLeft += q.x - (r.left + r.width / 2); e.scrollTop += q.y - (r.top + r.height / 2); }, q); await p.waitForTimeout(80); return place(p, i); };
+const show = async (p, i) => { const q = await place(p, i); await p.evaluate(q => { const e = document.querySelector('.draw .sung'), r = e.getBoundingClientRect(); e.scrollLeft += q.x - (r.left + r.width / 2); e.scrollTop += q.y - (r.top + r.height / 2); }, q); await p.waitForTimeout(80); return place(p, i); };
 const shot = (p, name) => shots && p.screenshot({ path: join(shots, 'sung-' + name + '.png') });
 const sideways = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 const near = (a, b, e, why) => assert(Math.abs(a - b) <= e, `${why}: ${a} and ${b}`), wait = (p, ms = 250) => p.waitForTimeout(ms);
 const pitch = async (p, i) => { const n = (await notes(p))[i]; return n.to ?? n.was; };
 /** every control over the notes: none is off the window, and under a finger each is large enough */
-const reach = (p, least) => p.evaluate(least => [...document.querySelectorAll('.room .nebar button, .room .nebar select, .room .sungbar [role=slider], .room .sungbar button, .room .sungbar input')].filter(e => e.offsetWidth).map(e => [e.dataset.k || e.getAttribute('aria-label'), e.getBoundingClientRect()]).filter(([, r]) => r.height < least - 0.5 || r.width < least - 0.5 || r.left < 0 || r.right > innerWidth + 0.5).map(([k, r]) => [k, Math.round(r.width), Math.round(r.height), Math.round(r.left)]), least);
+const reach = (p, least) => p.evaluate(least => [...document.querySelectorAll('.draw .nebar button, .room .nebar select, .draw .sungbar [role=slider], .draw .sungbar button, .draw .sungbar input')].filter(e => e.offsetWidth).map(e => [e.dataset.k || e.getAttribute('aria-label'), e.getBoundingClientRect()]).filter(([, r]) => r.height < least - 0.5 || r.width < least - 0.5 || r.left < 0 || r.right > innerWidth + 0.5).map(([k, r]) => [k, Math.round(r.width), Math.round(r.height), Math.round(r.left)]), least);
 
 const undo = async p => {
   await p.evaluate(() => window.S88C.exec('edit.undo'));
@@ -58,7 +58,7 @@ const undo = async p => {
 };
 async function listenAgain(p) {
   const openMenu = async () => {
-    await p.locator('.room [data-k=sungmore]').click();
+    await p.locator('.draw [data-k=sungmore]').click();
     const listen = p.getByRole('menuitem', { name: /Find notes again/ });
     assert.match(await listen.textContent(), /replaces edits/);
     await listen.click();
@@ -67,9 +67,9 @@ async function listenAgain(p) {
   const n = await asked();
   await openMenu();
   await p.waitForFunction(n => window.ear.asked > n, n);
-  await p.locator('.room .sung .neg').waitFor();
+  await p.locator('.draw .sung .neg').waitFor();
   const original = await notes(p);
-  await p.locator('.room [data-k=sungsnap]').click();
+  await p.locator('.draw [data-k=sungsnap]').click();
   await wait(p);
   const tuned = await notes(p);
   assert.notDeepEqual(tuned, original);
@@ -84,7 +84,7 @@ async function listenAgain(p) {
   assert.deepEqual(await notes(p), original);
   await undo(p);
   assert.deepEqual(await notes(p), tuned);
-  await p.locator('.room').getByRole('button', { name: 'Restore all notes' }).click();
+  await p.locator('.draw').getByRole('button', { name: 'Restore all notes' }).click();
   await wait(p);
   assert.deepEqual(await notes(p), original);
 }
@@ -110,7 +110,7 @@ async function keySteps(p, key) {
 }
 
 async function typeValues(p) {
-  const room = p.locator('.room'), before = await notes(p);
+  const room = p.locator('.draw'), before = await notes(p);
   const slider = name => room.getByRole('slider', { name });
   const value = name => room.getByRole('textbox', { name: name + ' value' });
   await slider('Vibrato').focus();
@@ -188,9 +188,9 @@ async function previewOnRelease(p, q) {
 }
 
 async function desktop() {
-  const p = await open(1280, 820), { id } = await which(p), word = p.locator('.room .sung-word'), at0 = await steps(p);
+  const p = await open(1280, 820), { id } = await which(p), word = p.locator('.draw .sung-word'), at0 = await steps(p);
   // an engine that has no ear yet: it is said, the page goes on, and the waveform is a press away
-  await p.evaluate(() => { window.ear.say = 'nothing at all'; }); await p.locator('.it .clip').first().click(); await p.getByText('can’t listen for notes yet').waitFor(); assert.equal(await p.locator('[data-k=sungfind]').count(), 0); assert.equal(await p.locator('[data-k=sungwave]').count(), 1); await shot(p, 'cannot-1280');
+  await p.evaluate(() => { window.ear.say = 'nothing at all'; }); await p.evaluate(i => window.S88Surface.visit(i), id); await p.getByText('can’t listen for notes yet').waitFor(); assert.equal(await p.locator('[data-k=sungfind]').count(), 0); assert.equal(await p.locator('[data-k=sungwave]').count(), 1); await shot(p, 'cannot-1280');
   // chords, silence, a listen that is stopped, and then one that is not
   const ask = async say => { await p.evaluate(s => { window.ear.say = s; window.S88App.sung.of(window.S88.song.tracks.find(q => q.clips?.length).clips[0].media).why = ''; window.S88Surface.page.g.paint(); }, say); await p.locator('[data-k=sungfind]').click(); };
   await ask('chords'); await p.getByText('This sounds like chords').waitFor(); await shot(p, 'chords-1280'); await ask('none'); await p.getByText('No notes were found').waitFor();
@@ -198,7 +198,7 @@ async function desktop() {
   await p.evaluate(() => { window.ear.wait = 0; }); await p.locator('[data-k=sungfind]').click(); await p.locator('.sung .neg').waitFor(); assert.equal((await notes(p)).length, 18); assert.equal(await steps(p), at0 + 1); await wait(p, 500); await shot(p, 'drawer-1280'); assert(await p.locator('.sung .neg').isVisible(), 'in the drawer, under the song');
 
   // the whole window: the same editor
-  await p.evaluate(i => window.S88Surface.page.g.settle(i), id); await p.waitForFunction(() => document.querySelector('.room .sung')); await wait(p, 700); await shot(p, 'room-1280'); assert.deepEqual(await reach(p, 24), []); assert.match(await word.textContent(), /18 notes/);
+  await p.evaluate(i => window.S88Surface.visit(i), id); await p.waitForFunction(() => document.querySelector('.draw .sung')); await wait(p, 700); await shot(p, 'room-1280'); assert.deepEqual(await reach(p, 24), []); assert.match(await word.textContent(), /18 notes/);
   await listenAgain(p);
   const found = await notes(p);
   const point = await show(p, 3);
@@ -221,30 +221,31 @@ async function desktop() {
   q = await show(p, 5); await p.mouse.move(q.x0 + 2, q.y); await p.mouse.down(); await p.mouse.move(q.x0 + 2 + q.step, q.y, { steps: 5 }); await p.mouse.up(); await wait(p); n = (await notes(p))[5]; assert(n.start > n.a && n.end == null, 'its start alone'); await p.evaluate(() => window.S88C.exec('edit.undo')); await wait(p); assert.deepEqual(await notes(p), found);
 
   // the keys: found, moved, put right and let go, with no hand on it
-  await p.locator('.room .sung .neg').focus(); await p.keyboard.press('Escape'); await p.keyboard.press('Home'); assert.deepEqual(await chosen(p), [0]); await p.keyboard.press('PageDown'); assert.deepEqual(await chosen(p), [1]); assert(await p.evaluate(() => document.activeElement.dataset.k === 'roll'), 'the keys stay there');
+  await p.locator('.draw .sung .neg').focus(); await p.keyboard.press('Escape'); await p.keyboard.press('Home'); assert.deepEqual(await chosen(p), [0]); await p.keyboard.press('PageDown'); assert.deepEqual(await chosen(p), [1]); assert(await p.evaluate(() => document.activeElement.dataset.k === 'roll'), 'the keys stay there');
   await keySteps(p, 'ArrowUp');
-  await p.keyboard.press('Enter'); assert.equal(await pitch(p, 1), Math.round(found[1].was)); await p.keyboard.press('ArrowUp'); const higher = await pitch(p, 1); assert(higher > found[1].was + 0.5, "up a step: " + higher + " from " + found[1].was); await p.keyboard.press('Alt+ArrowUp'); near(await pitch(p, 1), higher + 0.1, 0.001, 'ten cents'); await p.keyboard.press('Shift+ArrowDown'); near(await pitch(p, 1), higher - 11.9, 0.001, 'an octave'); await wait(p); { const s = await place(p, 1), r = await p.locator('.room .sung').boundingBox(); assert(s.y > r.y && s.y < r.y + r.height, 'and it is seen'); } await p.keyboard.press('ArrowRight'); assert((await notes(p))[1].start != null || (await notes(p))[2].a - found[1].b < 2000);
+  await p.keyboard.press('Enter'); assert.equal(await pitch(p, 1), Math.round(found[1].was)); await p.keyboard.press('ArrowUp'); const higher = await pitch(p, 1); assert(higher > found[1].was + 0.5, "up a step: " + higher + " from " + found[1].was); await p.keyboard.press('Alt+ArrowUp'); near(await pitch(p, 1), higher + 0.1, 0.001, 'ten cents'); await p.keyboard.press('Shift+ArrowDown'); near(await pitch(p, 1), higher - 11.9, 0.001, 'an octave'); await wait(p); { const s = await place(p, 1), r = await p.locator('.draw .sung').boundingBox(); assert(s.y > r.y && s.y < r.y + r.height, 'and it is seen'); } await p.keyboard.press('ArrowRight'); assert((await notes(p))[1].start != null || (await notes(p))[2].a - found[1].b < 2000);
   await p.keyboard.press('Backspace'); assert.equal((await notes(p)).length, 17); assert.deepEqual(await chosen(p), []); while (await steps(p) > hist) await p.evaluate(() => window.S88C.exec('edit.undo')); await wait(p); assert.deepEqual(await notes(p), found);
 
-  { const s = await place(p, 0), r = await p.locator('.room .sung').boundingBox(); assert(s.y > r.y && s.y < r.y + r.height, 'the notes are still in front: ' + s.y); }
+  // the keys took the editor an octave down, and it stays there: the note can be brought back in front
+  { const s = await show(p, 0), r = await p.locator('.draw .sung').boundingBox(); assert(s.y > r.y && s.y < r.y + r.height, 'the notes come back in front: ' + s.y); }
   // Tune, for all of them, and Vibrato: each one drag, one step
-  const tune = p.locator('.room').getByRole('slider', { name: 'Tune' }), pull = async (l, dx) => { const r = await l.boundingBox(), x = r.x + 8, y = r.y + r.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx / 2, y, { steps: 3 }); await p.mouse.move(x + dx, y, { steps: 3 }); await p.mouse.up(); await wait(p); };
-  await pull(tune, 100); const half = +(await tune.getAttribute('aria-valuenow')); assert(half > 20 && half < 80, 'part of the way: ' + half); near((await pitch(p, 0)) - found[0].was, (57 - found[0].was) * half / 100, 0.02, 'as far as it says'); await pull(tune, 400); assert.equal(await tune.getAttribute('aria-valuenow'), '100'); assert((await notes(p)).every((n, i) => (n.to ?? n.was) === Math.round(found[i].was)), 'every note is right'); assert.equal(await steps(p), hist + 2); await shot(p, 'tuned-1280');
-  await p.locator('.room').getByRole('slider', { name: 'Vibrato' }).focus(); await p.keyboard.press('Home'); await wait(p); assert((await notes(p)).every(n => n.vib === 0)); await shot(p, 'straight-1280');
+  const tune = p.locator('.draw').getByRole('slider', { name: 'Tune' }), pull = async (l, dx) => { const r = await l.boundingBox(), x = r.x + 8, y = r.y + r.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx / 2, y, { steps: 3 }); await p.mouse.move(x + dx, y, { steps: 3 }); await p.mouse.up(); await wait(p); };
+  await pull(tune, (await tune.boundingBox()).width * 0.45); const half = +(await tune.getAttribute('aria-valuenow')); assert(half > 20 && half < 80, 'part of the way: ' + half); near((await pitch(p, 0)) - found[0].was, (57 - found[0].was) * half / 100, 0.02, 'as far as it says'); await pull(tune, 400); assert.equal(await tune.getAttribute('aria-valuenow'), '100'); assert((await notes(p)).every((n, i) => (n.to ?? n.was) === Math.round(found[i].was)), 'every note is right'); assert.equal(await steps(p), hist + 2); await shot(p, 'tuned-1280');
+  await p.locator('.draw').getByRole('slider', { name: 'Vibrato' }).focus(); await p.keyboard.press('Home'); await wait(p); assert((await notes(p)).every(n => n.vib === 0)); await shot(p, 'straight-1280');
 
   // the tools: cut, joined, softer; and what More has
-  await p.evaluate(() => { window.S88App.U.roll.snap = 0; }); await p.locator('.room [data-k="tool:Scissors"]').click(); q = await show(p, 2); await p.mouse.click(q.x, q.y); await wait(p); assert.equal((await notes(p)).length, 19); await p.locator('.room [data-k="tool:Glue"]').click(); q = await show(p, 2); await p.mouse.click(q.x, q.y); await wait(p); assert.equal((await notes(p)).length, 18);
-  await p.locator('.room [data-k="tool:Loudness"]').click(); q = await show(p, 2); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.move(q.x, q.y + 40, { steps: 4 }); await p.mouse.up(); await wait(p); assert.equal((await notes(p))[2].gain, -10); await p.locator('.room [data-k="tool:Pointer"]').click();
-  await p.locator('.room [data-k=sungmore]').click(); await shot(p, 'more-1280'); const tracks = await p.evaluate(() => window.S88.song.tracks.length); await p.getByRole('menuitem', { name: 'Add a harmony' }).click(); await p.getByRole('menuitem', { name: 'A third above' }).click(); await wait(p, 500); assert.equal(await p.evaluate(() => window.S88.song.tracks.length), tracks + 1); await p.evaluate(() => window.S88C.exec('edit.undo')); await wait(p, 500);
+  await p.evaluate(() => { window.S88App.U.roll.snap = 0; }); await p.locator('.draw [data-k="tool:Scissors"]').click(); q = await show(p, 2); await p.mouse.click(q.x, q.y); await wait(p); assert.equal((await notes(p)).length, 19); await p.locator('.draw [data-k="tool:Glue"]').click(); q = await show(p, 2); await p.mouse.click(q.x, q.y); await wait(p); assert.equal((await notes(p)).length, 18);
+  await p.locator('.draw [data-k="tool:Loudness"]').click(); q = await show(p, 2); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.move(q.x, q.y + 40, { steps: 4 }); await p.mouse.up(); await wait(p); assert.equal((await notes(p))[2].gain, -10); await p.locator('.draw [data-k="tool:Pointer"]').click();
+  await p.locator('.draw [data-k=sungmore]').click(); await shot(p, 'more-1280'); const tracks = await p.evaluate(() => window.S88.song.tracks.length); await p.getByRole('menuitem', { name: 'Add a harmony' }).click(); await p.getByRole('menuitem', { name: 'A third above' }).click(); await wait(p, 500); assert.equal(await p.evaluate(() => window.S88.song.tracks.length), tracks + 1); await p.evaluate(() => window.S88C.exec('edit.undo')); await wait(p, 500);
   // the waveform is still one press away
-  await p.evaluate(i => window.S88Surface.page.g.settle(i), id); await p.waitForFunction(() => document.querySelector('.room .sung')); await wait(p, 500); await p.locator('.room [data-k=sungwave]').click(); await p.waitForFunction(() => document.querySelector('.r-recording')); await p.context().close();
+  await p.evaluate(i => window.S88Surface.visit(i), id); await p.waitForFunction(() => document.querySelector('.draw .sung')); await wait(p, 500); await p.locator('.draw [data-k=sungwave]').click(); await p.waitForFunction(() => document.querySelector('.r-recording')); await p.context().close();
 }
 
 async function phone() {
   const p = await open(390, 844, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: 'reduce' }), { id } = await which(p), cdp = await p.context().newCDPSession(p), send = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
-  await p.evaluate(i => window.S88Surface.page.g.settle(i), id); await p.locator('.room [data-k=sungfind]').waitFor(); await wait(p, 600); await shot(p, 'start-390'); await p.locator('.room [data-k=sungfind]').tap(); await p.waitForFunction(() => document.querySelector('.room .sung')); await wait(p, 700); await shot(p, 'room-390');
+  await p.evaluate(i => window.S88Surface.visit(i), id); await p.locator('.draw [data-k=sungfind]').waitFor(); await wait(p, 600); await shot(p, 'start-390'); await p.locator('.draw [data-k=sungfind]').tap(); await p.waitForFunction(() => document.querySelector('.draw .sung')); await wait(p, 700); await shot(p, 'room-390');
   assert(await sideways(p), 'the page does not go sideways'); assert.deepEqual(await reach(p, 44), []);
-  const room = p.locator('.room'), word = room.locator('.sung-word');
+  const room = p.locator('.draw'), word = room.locator('.sung-word');
   const original = await notes(p);
   const first = await show(p, 0);
   await send('touchStart', [first.x, first.y]);
@@ -310,8 +311,8 @@ async function phone() {
   // one finger takes a note at once
   const found = await notes(p); let q = await show(p, 1); await send('touchStart', [q.x, q.y]); for (let i = 1; i <= 6; ++i) await send('touchMove', [q.x, q.y - q.h * 2 * i / 6]); await shot(p, 'dragging-390'); await send('touchEnd'); await wait(p, 400); assert((await pitch(p, 1)) > found[1].was + 0.6, 'moved by a finger'); await p.evaluate(() => window.S88C.exec('edit.undo')); await wait(p);
   // two move the page and make it larger, and what the first began is taken back
-  q = await show(p, 1); const before = await p.evaluate(() => [document.querySelector('.room .sung .neg').offsetWidth, document.querySelector('.room .sung').scrollTop]); await send('touchStart', [q.x, q.y]); await send('touchMove', [q.x, q.y - 20]); await send('touchStart', [q.x, q.y - 20], [q.x + 60, q.y + 60]); for (let i = 1; i <= 8; ++i) await send('touchMove', [q.x - i * 5, q.y - 20 - i * 5], [q.x + 60 + i * 5, q.y + 60 + i * 5]); await send('touchEnd'); await wait(p, 500);
-  assert.deepEqual(await notes(p), found, 'the notes are as they were'); assert((await p.evaluate(() => document.querySelector('.room .sung .neg').offsetWidth)) > before[0] * 1.3, 'larger'); assert(await p.evaluate(() => !!document.querySelector('.room .sung')), 'and still here'); await shot(p, 'near-390'); await p.context().close();
+  q = await show(p, 1); const before = await p.evaluate(() => [document.querySelector('.draw .sung .neg').offsetWidth, document.querySelector('.draw .sung').scrollTop]); await send('touchStart', [q.x, q.y]); await send('touchMove', [q.x, q.y - 20]); await send('touchStart', [q.x, q.y - 20], [q.x + 60, q.y + 60]); for (let i = 1; i <= 8; ++i) await send('touchMove', [q.x - i * 5, q.y - 20 - i * 5], [q.x + 60 + i * 5, q.y + 60 + i * 5]); await send('touchEnd'); await wait(p, 500);
+  assert.deepEqual(await notes(p), found, 'the notes are as they were'); assert((await p.evaluate(() => document.querySelector('.draw .sung .neg').offsetWidth)) > before[0] * 1.3, 'larger'); assert(await p.evaluate(() => !!document.querySelector('.draw .sung')), 'and still here'); await shot(p, 'near-390'); await p.context().close();
 }
 
 try { await desktop(); await phone(); assert.deepEqual(errors, []); console.log('sung notes: ok'); } finally { await browser.close(); }

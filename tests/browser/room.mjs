@@ -34,7 +34,7 @@ export function held(page, id) {
     async enter(to) { here = to; if (!await page.evaluate(i => window.S88Surface.visit(i + '/in', 0), to)) throw new Error('nothing is called ' + to); await ready(); },
     async moved(to) { here = to; await page.waitForFunction(at => location.hash === '#' + at + '/in', to, { timeout: 30000 }); await ready(); },
     async again() { await page.reload(); await whole(page); await ready(); },
-    async out() { await page.getByRole('button', { name: 'Close', exact: true }).click(); await page.locator('.room').waitFor({ state: 'detached' }); },
+    async out() { await page.locator('.za-f:has(.room) > .za-h button[data-key=close]').click(); await page.locator('.room').waitFor({ state: 'detached' }); },
     async place(fn, arg) { const q = await frame.evaluate(fn, arg); return q && [...await own.at(q[0], q[1]), ...q.slice(2)]; },
     async at(x, y) { const b = frame === page.mainFrame() ? { x: 0, y: 0 } : await page.locator('.room iframe').boundingBox(); return [b.x + x, b.y + y]; },
   };

@@ -4,10 +4,10 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium } from './site.mjs';
+import { chromium, root } from './site.mjs';
 import { room } from './room.mjs';
 
-const shots = process.env.SHOTS || 'SHOTS', errors = [];
+const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [];
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
@@ -26,7 +26,7 @@ try {
     const fit = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth <= innerWidth, small: [...document.querySelectorAll('.fh button, .fh .fh-grip')].filter(b => b.offsetWidth).map(b => [b.dataset.k || b.textContent, b.getBoundingClientRect().width, b.getBoundingClientRect().height]).filter(b => b[1] < 43.9 || b[2] < 43.9), nameless: [...document.querySelectorAll('.fh button, .fh .fh-grip')].filter(b => !(b.getAttribute('aria-label') || b.textContent.trim())).length }));
     assert.deepEqual(fit, { wide: true, small: [], nameless: 0 });
 
-    const bar = await p.page.evaluate(() => { const b = document.querySelector('.crumb > b'); return [b.innerText.replace(/\s+/g, ' ').trim(), b.scrollWidth <= b.clientWidth && b.scrollHeight <= b.clientHeight + 1]; }); assert(/Fourth Hand$/.test(bar[0]) && bar[1], 'the name is whole: ' + bar);
+    const bar = await p.page.evaluate(() => { const b = document.querySelector('.za-f:has(.room) > .za-h h2'); return [b.innerText.replace(/\s+/g, ' ').trim(), b.scrollWidth <= b.clientWidth && b.scrollHeight <= b.clientHeight + 1]; }); assert(/Fourth Hand$/.test(bar[0]) && bar[1], 'the name is whole: ' + bar);
     if (!phone) assert(await p.evaluate(() => [...document.querySelectorAll('.fh canvas')].every(c => { const r = c.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })), 'the wheels and the strip are both on the screen');
 
     // ---- a pin on the strip: along the rim and to another tongue, one undo; a tap puts one in; its height; out

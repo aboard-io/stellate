@@ -7,10 +7,8 @@
 // MIT
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 
-const require = createRequire(import.meta.url);
-const Peers = require('../../ui/lib/atlas/peers.js');
+import * as Peers from '../../ui/lib/atlas/peers.js';
 
 export const PROPERTIES = Object.freeze([
   'noTwoConnections',

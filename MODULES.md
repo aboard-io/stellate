@@ -24,7 +24,7 @@ Open [`ui/lib/index.html`](ui/lib/index.html) for the live portal hub. Every lib
 
 - **In a browser:** serve `ui/` and load `<script type="module">` pointing at `./lib/<name>/index.mjs`.
 - **In Node 24:** `import { flyTrajectory, packStrips } from './ui/lib/surface/index.mjs';` (no bundler or transpiler required).
-- **Classic `<script>` compatibility:** `ui/lib/surface/camera.js` and `ui/lib/surface/layout.js` also publish `globalThis.S88SurfaceCore` and `globalThis.S88SurfaceLayout`, respectively. Stellate’s song editor uses the camera in `ui/surface.js`.
+- **Plain scripts:** `ui/lib/surface/layout.js` also publishes `globalThis.S88SurfaceLayout`. `ui/lib/surface/camera.js` is a module only; `ui/atlas-start.mjs` gives it to Stellate's page as `S88SurfaceCore`.
 
 ---
 

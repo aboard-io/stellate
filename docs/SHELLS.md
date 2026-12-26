@@ -1,0 +1,105 @@
+# The studio's shells
+
+The program has one tree of places. Each place has one body. A shell says where the bodies stand.
+Classic, Phone and Map are three shells over the same tree. The library that does this is Zoom Atlas
+(`ui/lib/atlas`, a fixed release; see [LIBRARY.md](LIBRARY.md)). STELLATE gives it a plug-in: the tree, the kinds,
+the bodies and the three shells. Each act of the plug-in is a command of the program's own graph (`ui/os`).
+
+## The places
+
+An id is an address: `#t1.notes` opens the notes of the second track.
+
+| Place | Id | Its body |
+| --- | --- | --- |
+| The song | `song` | the arrangement: sections, tracks and patterns |
+| A track | `t0` | none of its own; its parts are the four below |
+| Notes, or drums, or a recording | `t0.notes` | the note editor of `ui/daw-notes.js` |
+| Instrument | `t0.sound` | the instrument's panel, or the drum kit |
+| Effects | `t0.effects` | the chain of the track. An effect opened there fills the place, and its arrow goes back to the chain |
+| Movement | `t0.lines` | the lines and waves that move its controls, and what else does: how hard a key is played, a wheel |
+| Whole song | `whole` | none of its own; its parts are the four below |
+| Chords | `chords` | the chord row |
+| Mix | `mix` | the strips and the master |
+| Perform | `moves` | the performance controls |
+| Video | `video` | the scenes |
+| Rooms | `room:KEY` | what `ui/rooms.js` mounts |
+| Library | `library` | the finder |
+| Map of the library | `lib` | `ui/surface-atlas.js`; its addresses are `#map/...` |
+
+## Where each goes
+
+| | Classic | Phone | Map |
+| --- | --- | --- | --- |
+| Song menu, play, position, tempo, key, undo, library, shell | the bar at the top | the same bar, in rows | the same bar |
+| List of places | the side, which folds and can be dragged | comes out over the page | not there: the map is the list |
+| The song | the main part, always | the main part | a place on the map |
+| Notes, instrument, effects, movement | the part under the song, with the four as tabs | a screen, with the four as tabs | grown from its own place |
+| Chords, mix, perform, video | the same part, with the four as tabs | a screen | grown from its own place |
+| A room | over the song and the part under it; the bar stays | a screen | grown from its own place |
+| Library | the side, in the place of the list | a screen | a screen |
+| Map of the library | over the song and the part under it | a screen | a screen |
+| Song menu, key menu, shell | a menu | a menu | a menu |
+| A question | a dialog | a dialog | a dialog |
+
+- The part under the song is there only while something is open in it.
+- One editor is open there at a time. To open another replaces it, so nothing piles up.
+- No shell has a window that floats over another. Everything is laid in the regions of the shell.
+- A narrow window folds the side first, and then becomes Phone. When it is wide again, Classic comes back.
+- A body is mounted once. A change of shell moves its box and does not make it again, so the caret, the scroll
+  and the undo stay, and the sound goes on.
+
+## An address says where you are
+
+`#PLACE@VIEW&song@VIEW`: the place, where in it, and where the song is behind it. `ui/surface-where.js` reads and writes the views.
+
+| Address | What it shows |
+| --- | --- |
+| `#song@17-32,t3` | bars 17 to 32 of the song, from the fourth track |
+| `#t1.notes@5-8,c3-c5` | bars 5 to 8 of those notes, from C3 to C5 |
+| `#t1.notes@5-8,c3-c5&song@17-32` | the same, over that part of the song |
+| `#lab:drone/in@...` | a room, and the view the room itself tells |
+
+- A view is in bars, pitches and names, not in pixels, so it is the same view in a window of another size.
+- A place that nobody has moved has no view in its address.
+- The address is written when a movement has settled, in the place of the last one. Only going to another place adds a step to the
+  browser's Back.
+- A room tells its view with `S88Rooms.stand({ view, go, shows })`. There is no other way to do it.
+
+## The shapes of a window
+
+A shell's `narrow` says what gives way, and the library does it. No body is made again when the window changes, so a phone can be
+turned while a room plays.
+
+| Window, in points of the reader's type | Shell | Bar |
+| --- | --- | --- |
+| 1000 wide or more | Classic | one row |
+| 821 to 999 wide | Classic, the side folded | one row |
+| 640 to 820 wide, or less than 560 high | Phone | one row |
+| less than 640 wide | Phone | two rows |
+
+## The order of the work
+
+Done, in this order:
+
+1. The library vendored at a fixed release, with `tools/atlas-vendor.mjs` to check it.
+2. The plug-in: the tree, the kinds with their bodies, the bar and the shells.
+3. The song, the note editor and the drums, instrument, effects, movement, chords, mix, perform and video in all three shells.
+4. The rooms, the studios, the manual and the library as places in them.
+5. What they replace, taken out: the plane of cards (`surface-map.js`, its lock and its zoom), the drawer, and `daw.html`.
+
+Left, in this order:
+
+1. **The map of the library joins the one tree.** It is still a map of its own (`ui/surface-atlas.js`, on the older parts in
+   `ui/lib/atlas`) inside a place, with one row of tools under the place's heading. A chapter that is pressed there opens as a
+   place of its own. Its shelves should be places under **Library**, so that there is one map.
+2. **The library's lists** (`ui/finder.js`, `ui/library-view.js`) become a view of the same tree, for the same reason.
+3. **Large type is laid out again.** At 200% and 400% an editor is now drawn larger, by at most as much as a window 320 points
+   wide allows, which is 1.2 on a phone. That is not enough for low vision. Its parts should wrap and stack instead.
+4. **The library beside the song has a splitter**, a small one, moved by hand and by keyboard.
+5. **How the sound flows**, which the plane showed from notes to master, as a view of a track. Where each sound goes is in Mix.
+6. **Bodies near by on the map.** A place on the map is a picture until it is opened. The first controls of an instrument could
+   be there, as they were on the cards.
+7. **The menus of the bar** (song, key, tempo, export) become the library's menus.
+8. **The rooms in a frame** (`ui/room.html`) lose their frame, one studio at a time.
+9. **Two editors at once** on a wide window: the second beside the first, by a drag of its tab.
+10. **The manual's chapters** that teach the drawer and the plane, about 30, are written again for the places.

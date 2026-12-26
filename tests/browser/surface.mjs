@@ -1,75 +1,189 @@
-// The song's own page (ui/surface.js; the map is tests/browser/surface-map.mjs): the song seen at once, a card walked up to and out of, its settings changed by hand while it is
-// scaled, a note written in place, a sound put on, a studio run where it stands, a chapter read, a place found and kept in the address.
+// The studio's page (ui/surface.js, ui/surface-places.js): its three shells over one tree of places. An editor opens under the song, over it
+// or out of the map; the editors and the shell agree on what is open; the sound goes on whatever moves; the address, Back and the keys.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
-const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
-p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
-const url = home(), ev = (f, a) => p.evaluate(f, a), whole = () => p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 }), settle = (ms = 500) => p.waitForTimeout(ms), go = async id => { assert(await ev(i => window.S88Surface.visit(i, 0), id), 'no ' + id); await settle(); }, level = id => ev(i => window.S88Surface.level(i), id), card = n => p.getByRole('group', { name: n, exact: true });
-const song = () => ev(() => JSON.stringify({ ...window.S88.song, curScene: 0, tracks: window.S88.song.tracks.map(t => ({ ...t, cur: 0 })) })), undo = async () => { await p.getByRole('button', { name: 'Undo' }).click(); await settle(); };
-const pull = async (l, dx, dy) => { const r = await l.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx / 2, y + dy / 2); await p.mouse.move(x + dx, y + dy); await p.mouse.up(); await settle(); };
+const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errors = [];
+const page = async (width, height, at = '#song', more = {}) => {
+  const p = await b.newPage({ viewport: { width, height }, ...more });
+  p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
+  p.on('console', m => /^atlas/.test(m.text()) && errors.push(m.text()));
+  await p.goto(home() + at);
+  await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  return p;
+};
+const state = p => p.evaluate(() => {
+  const { app, page: { g } } = window.S88Surface;
+  return { shell: app.shell.effective.split(':')[1], open: app.state.open.map(o => o.id), tab: g.U.tab, t: g.U.t, shut: g.U.shut, hash: location.hash };
+});
+const until = (p, f, a) => p.waitForFunction(f, a, { timeout: 8000 });
+const isOpen = (p, id) => until(p, id => window.S88Surface.app.state.open.at(-1)?.id === id, id);
+const command = (p, id, args = {}) => p.evaluate(([id, args]) => window.S88C.exec(id, args), [id, args]);
+/** nothing is wider than the page, and nothing that is pressed is smaller than a finger */
+const fits = async (p, why) => assert.deepEqual(await p.evaluate(() => {
+  const wide = document.documentElement.scrollWidth > innerWidth ? ['the page'] : [];
+  for (const e of document.querySelectorAll('#daw .bar *, #daw .za-h *')) {
+    const r = e.getBoundingClientRect();
+    if (r.width && !e.closest('.za-out, .rest') && r.right > innerWidth + 1) wide.push(e.outerHTML.slice(0, 80));
+  }
+  return wide;
+}), [], why);
 try {
-  await p.goto(url); await whole(); await settle(1500);
-  // far out: the song and its sound are there, and no card overlaps another
-  const far = await ev(() => { const W = window.S88Surface.map, c = W.items.filter(i => i.kind !== 'label' && i.kind !== 'family'); let over = []; for (let i = 0; i < c.length; ++i) for (let j = i + 1; j < c.length; ++j) { const a = c[i], d = c[j]; if (a.kind === 'clip' && d.kind === 'clip') continue; if (a.x < d.x + d.w - 1 && d.x < a.x + a.w - 1 && a.y < d.y + d.h - 1 && d.y < a.y + a.h - 1) over.push(a.id + ' ' + d.id); } return { ids: W.dist.map(d => d.id), over: over.slice(0, 5), n: c.length }; });
-  assert.deepEqual(far.ids, ['song', 'sound', 'inserts', 'shared', 'master']); assert.deepEqual(far.over, []); assert.equal(await ev(() => window.S88Surface.map.items.some(i => ['tile', 'folder', 'chapter', 'place'].includes(i.kind))), false, 'nothing of the map is here');
-  const start = await song();
-  // the wheel zooms where the pointer is, and what is near says more
-  assert(await level('t3.filter') < 2); await go('sound'); assert.equal(await level('t3.filter'), 1); await go('t3.filter'); assert.equal(await level('t3.filter'), 3); await p.keyboard.press('Escape'); for (let i = 0; i < 60 && await level('t3.filter') !== 1; i++) await settle(100); await settle(); assert.equal(await level('t3.filter'), 1);
-  const z0 = await ev(() => window.S88Surface.view.z); await p.mouse.move(700, 450); await p.keyboard.down('Control'); await p.mouse.wheel(0, -40); await p.keyboard.up('Control'); await settle(); assert(await ev(() => window.S88Surface.view.z) > z0 * 1.2);
-  // a knob, a fader, a slider and a pad, each one step of undo
-  const same = async why => assert.equal(await song(), start, why);
-  await go('t3.filter'); await pull(card('Pad, Filter').getByRole('slider', { name: 'Bright' }), 0, 50); assert.notEqual(await song(), start); await undo(); await same('the knob undone');
-  await go('t3.tone'); await pull(card('Pad, Tone').getByRole('slider', { name: 'High', exact: true }), 0, -30); assert.notEqual(await song(), start); await undo(); await same('the fader undone');
-  await go('t3.strip'); await pull(card('Pad, Level').getByRole('slider', { name: 'Place' }), 60, 0); assert(await ev(() => window.S88.song.tracks[3].pan) > 10); await undo(); await same('the slider undone');
-  await go('t3.op0'); const cv = await card('Pad, Wave cube').locator('.picbox .pc-cube canvas').boundingBox(), at = () => ev(() => { const o = window.S88.song.tracks[3].patch.ops[0]; return [o.pos, o.posY, o.posZ]; }), a0 = await at(); await p.mouse.click(cv.x + cv.width * 0.6, cv.y + cv.height * 0.6); await settle(); const a1 = await at(); assert(a1[0] !== a0[0] && a1[2] === a0[2], 'the cube takes the point: ' + a1); await undo(); await same('the cube undone');
-  await p.mouse.click(cv.x + cv.width * 0.97, cv.y + cv.height * 0.2); await settle(); assert((await at())[2] > 70, 'its rail moves Z'); await undo(); await same('the rail undone');
-  // nothing near is cut off
-  for (const id of ['t3.op0', 't6.op0', 't3.play', 't0.pad0', 'bus0', 'master.gain']) { await go(id); const cut = await ev(i => { const e = document.querySelector('.it.sel .near'); const most = e && Math.max(0, ...[...e.querySelectorAll('.pc-mod .kn')].map(q => q.querySelectorAll('.pl-knob, .pc-fd, .pc-sl, .fld').length)); if (most > 8) return most + ' controls in one module'; return !e ? 'not near' : e.scrollHeight > e.clientHeight + 2 ? 'taller by ' + (e.scrollHeight - e.clientHeight) : [...e.querySelectorAll('.pc-mod')].some(q => q.getBoundingClientRect().right > e.getBoundingClientRect().right + 1) ? 'wider' : ''; }, id); assert.equal(cut, '', id); }
-  // a sound's movement is under its notes, on the same bars. Walked up to, its lanes fill the window and its notes stay as a guide
-  const M = () => ev(() => { const q = window.S88Surface.map.items, m = q.find(i => i.id === 't3.move'), n = q.find(i => i.id === 't3.p0'); return [m.x, m.w >= n.w, m.y - n.y - n.h]; }), under = await M(); assert(under[0] === 0 && under[1] && under[2] > 0 && under[2] < 40, 'under its notes: ' + under);
-  await go('t3.move'); const mv = p.getByRole('group', { name: 'Pad, Movement' }); assert(await mv.isVisible()); assert.equal(await ev(() => window.S88Surface.grown), 1); assert.equal(await ev(() => document.querySelectorAll('.it .ne').length), 0, 'no note editor');
-  await mv.getByRole('button', { name: 'Line', exact: true }).click(); await p.locator('.pl-pop').getByRole('menuitem', { name: 'Bright', exact: true }).click(); await settle(); const cu = await mv.locator('.curve').boundingBox(); assert(cu.height > 110, 'a lane to work in: ' + cu.height); await p.mouse.click(700, cu.y + cu.height * 0.3); await settle(); const pts = await ev(() => window.S88.song.automation.at(-1).points); assert.equal(pts.length, 3); assert(pts[1].val > 0.6 && pts[1].val < 0.8, 'where it was pressed: ' + pts[1].val);
-  const barAt = x => ev(x => (window.S88Surface.view.x + x / window.S88Surface.view.z) / 90, x), was = await barAt(700); await p.mouse.move(700, 400); await p.keyboard.down('Control'); for (let i = 0; i < 6; ++i) await p.mouse.wheel(0, -20); await p.keyboard.up('Control'); await settle(); assert(Math.abs(await barAt(700) - was) < 0.2, 'the bar under the pointer stays'); assert.equal(await ev(() => window.S88Surface.grown), 1);
-  await undo(); await undo(); await same('the line undone'); await mv.getByRole('button', { name: 'Wave', exact: true }).click(); await p.locator('.pl-pop').getByRole('menuitem', { name: 'Loudness' }).click(); await settle(); assert(await ev(() => window.S88.song.tracks[3].patch.mod.some(r => r.dst === 'VOICE VOLUME')), 'a wave on its loudness'); await undo(); await same('the wave undone'); await p.keyboard.press('Escape'); await settle(1800); assert.equal(await ev(() => window.S88Surface.grown), 0); assert(await mv.isHidden());
-  // a note, written where it plays
-  await go('t2.p3'); const f = await p.getByRole('region', { name: 'Keys, Verse' }).locator('.roll').boundingBox(), nts = () => ev(() => { const g = window.S88Daw.ui, s = window.S88.song, sc = s.scenes.find(x => x.id === s.sections[3].scene); return s.tracks[2].patterns[sc.pats[2]].notes.length; }), n0 = await nts(); await p.mouse.click(f.x + f.width * 0.268, f.y + f.height * 0.5); await settle(); assert.equal(await nts(), n0 + 1); await p.keyboard.press('Delete'); await settle(); assert.equal(await nts(), n0); await undo(); await undo(); await same('the note undone'); await p.keyboard.press('Escape'); await settle(500); assert.equal(await p.locator('.room').count(), 0, 'Escape goes out of the notes');
-  // a line over the song takes a point where it is pressed, though it is scaled
-  await go('song'); const c = await ev(() => { const r = document.querySelector('.k-row .curve').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }); assert(c.w > 600);
-  // the library beside the song: a family's sounds heard without touching the song, and one put on the sound that is chosen
-  const lib = p.getByRole('complementary', { name: 'Library' }), shown = lib.locator('.map-preview'), first = () => shown.locator('.go').click(), heard = () => ev(() => window.S88Audition.page.peak()), sounds = async () => { await p.waitForFunction(() => window.S88Audition.page.peak() > 0.003, null, { timeout: 20000 }); };
-  await go('t4.sound'); await go('song'); await p.keyboard.press('/'); await lib.getByRole('option', { name: /^Sounds/ }).click(); await lib.locator('.where-in').waitFor(); await lib.getByRole('searchbox').fill('marimba'); await settle(300); await lib.getByRole('option', { name: /^Marimba/ }).first().click(); await sounds(); await same('hearing it left the song alone');
-  await shown.getByRole('button', { name: 'Use on Texture' }).click(); await settle(1200); assert.match(await ev(() => window.S88.song.tracks[4].patch.name), /marimba/i); await undo(); await same('the sound undone');
-  // an effect and a neural voice are heard the same way. A genre is the song at once, and Undo brings this one back
-  for (const [w, id] of [['long hall', 'fx:long-hall'], ['analog cube', 'programs:analog-cube-neural']]) { await lib.getByRole('searchbox').fill(w); await settle(300); await lib.locator('[data-id="' + id + '"]').click(); await sounds(); await ev(() => window.S88Surface.page.g.browse.stop()); await settle(200); } await same('nor did these');
-  await lib.getByRole('searchbox').fill('bossa'); await settle(300); await lib.locator('[data-id="genre:bossa"]').click(); await shown.getByRole('button', { name: 'Write a song' }).click(); await p.waitForFunction(() => /bossa/i.test(window.S88.song.name)); await settle(900); assert(!await lib.isVisible());
-  // (the new song is all in view from its first bar, its first sound clear of the bar above, and the card of the genre is gone)
-  const sees = await ev(() => { const S = window.S88Surface, v = S.view, t = S.find('t0.p0'), n = window.S88.song.sections.length, e = S.find('t0.p' + (n - 1)); return { left: (t.x - v.x) * v.z, top: (t.y - v.y) * v.z, right: (e.x + e.w - v.x) * v.z, w: innerWidth, near: S.level('t0.p0') }; }); assert(sees.left > 0 && sees.top > 60 && sees.right <= sees.w, JSON.stringify(sees)); assert(!await shown.isVisible());
-  // (an aging machine goes on a sound as the effects it is)
-  assert.equal(await ev(async () => { const g = window.S88Surface.page.g, n = window.S88.song.tracks[1].inserts.length; return await g.browse.use(g.browse.get('aging:tape'), 1) && window.S88.song.tracks[1].inserts.length - n; }), 2); await undo(); await undo(); await same('the genre undone'); await p.keyboard.press('/');
-  // found by a word: the plane shows where, and a chapter is walked up to and is in the address
-  await lib.getByRole('searchbox').fill('piano'); await settle(300); assert(await ev(() => window.S88Surface.page.g.found.size) > 60); await lib.getByRole('searchbox').fill('counterpoint'); await settle(300); await lib.locator('[data-id="manual.counterpoint"]').click(); await first(); await p.locator('.room .words').waitFor(); assert.match(await p.locator('.room .words').innerText(), /counterpoint/i); assert.match(p.url(), /#manual/); await p.getByRole('button', { name: 'Close', exact: true }).click(); await settle(400);
-  await lib.getByRole('button', { name: 'Close the library' }).click(); assert(!await lib.isVisible());
-  // it plays, and the line moves
-  await go('song'); await p.locator('[data-k=play]').click(); await p.waitForFunction(() => window.S88.masterMeter > 0.01, null, { timeout: 20000 }); await settle(); assert(await p.locator('.phead').isVisible()); const ms = await ev(() => new Promise(r => { const t = []; let q = performance.now(); const s = n => { t.push(n - q); q = n; t.length < 60 ? requestAnimationFrame(s) : r(t.sort((a, z) => a - z)[30]); }; requestAnimationFrame(s); })); console.log('a frame while it plays: ' + ms.toFixed(1) + ' ms'); await p.locator('[data-k=play]').click(); await settle();
-  // a studio, walked into: its own page, on the song's engine. Escape comes back out, and its address goes in again
-  await p.keyboard.press('/'); await lib.getByRole('searchbox').fill('acid'); await settle(300); await lib.locator('[data-id="studio:acid"]').click(); await shown.getByRole('button', { name: 'Open' }).click(); const inside = p.frameLocator('.room iframe'); await inside.getByText('Bass filter').waitFor({ timeout: 30000 }); assert(await ev(() => document.querySelector('.room iframe').contentWindow.S88 === window.S88), 'one engine'); assert.match(p.url(), /#studio:acid\/in$/);
-  await p.getByRole('button', { name: 'Close', exact: true }).click(); await settle(400); assert.equal(await p.locator('.room').count(), 0); await ev(() => window.S88Surface.visit('lab:drone/in', 0)); await inside.getByText('Play drone').waitFor({ timeout: 30000 }); await p.getByRole('button', { name: 'Close', exact: true }).click(); await settle(400);
-  // the second filter: chosen by name among the filter's settings, and then a box of its own after the drive
-  await ev(() => { const g = window.S88Surface.page.g; g.U.t = 1; g.U.tab = 'sound'; g.U.shut = false; g.paint(); }); await settle(400);
-  await ev(() => document.querySelector('[data-k^="openfilter"]').click()); await settle(400); const second = p.getByRole('combobox', { name: 'Second filter', exact: true }).first(); await second.selectOption({ index: 2 }); await settle(500);
-  assert.equal(await ev(() => { const g = window.S88Surface.page.g; return window.S88.song.tracks[g.U.t].patch.filter2; }), 2); assert.equal(await ev(() => document.querySelectorAll('[data-k^="openfilter2"]').length > 0), true);
-  // every song lays out
-  const songs = await ev(async () => { const l = (await (await fetch('songs/index.json')).json()).filter(x => x.kind !== 'init'), bad = []; for (const x of l) { try { window.S88App.setSong(await (await fetch('songs/' + x.file)).json()); await new Promise(r => setTimeout(r, 120)); if (!window.S88Surface.find('master.out')) bad.push(x.name); } catch (e) { bad.push(x.name + ' ' + e.message); } } return [l.length, bad]; }); assert.deepEqual(songs[1], []); console.log(songs[0] + ' songs laid out');
-  // a phone
-  await p.setViewportSize({ width: 390, height: 780 }); await go('t1.filter'); assert(await level('t1.filter') >= 2); assert(await ev(() => document.documentElement.scrollWidth <= 390));
-  // (every button of the bar is whole: inside it, not cut off by what holds it, and clear of the others)
-  const barFaults = q => q.evaluate(() => { const B = document.querySelector('.bar').getBoundingClientRect(), L = [...document.querySelectorAll('.bar button, .bar .lcd, .bar input')].filter(e => e.getBoundingClientRect().width && !e.parentElement.closest('.lcd')), R = e => e.getBoundingClientRect(), name = e => e.textContent || e.getAttribute('aria-label');
-    return L.flatMap((e, i) => { const r = R(e), up = e.closest('.crumb'), box = up ? R(up) : B; return [...(r.left < box.left - 1 || r.right > box.right + 1 || r.top < B.top || r.bottom > B.bottom ? [name(e) + ' is cut off'] : []), ...L.slice(0, i).filter(o => !o.contains(e) && R(o).left < r.right - 1 && r.left < R(o).right - 1 && R(o).top < r.bottom - 1 && r.top < R(o).bottom - 1).map(o => name(o) + ' is over ' + name(e))]; }); });
-  assert.deepEqual(await barFaults(p), [], 'the bar on a phone');
-  // a genre's address opens its card, and stays the address, through a reload too; put away, it is where you are; another card is another address
-  for (const size of [{ width: 390, height: 780 }, { width: 1440, height: 900 }]) { const q = await b.newPage({ viewport: size }), at = () => q.evaluate(() => location.hash), card = async () => { await q.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 90000 }); await q.waitForTimeout(1200); assert.equal(await at(), '#genre:concerto'); assert(await q.getByRole('button', { name: 'Put it away' }).isVisible()); };
-    await q.goto(home('#genre:concerto')); await card(); await q.reload(); await card(); await q.evaluate(() => { location.hash = '#genre:bossa'; }); await q.waitForTimeout(600); assert.equal(await at(), '#genre:bossa'); await q.getByRole('button', { name: 'Put it away' }).click(); await q.waitForTimeout(600); assert.doesNotMatch(await at(), /genre/); await q.close(); }
-  // a studio's address opens the studio, with nothing over it, and stays the address
-  for (const size of [{ width: 390, height: 780 }, { width: 1440, height: 900 }]) { const q = await b.newPage({ viewport: size }); await q.goto(home('#studio:acid/in')); await q.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 90000 }); await q.waitForTimeout(800); assert.deepEqual(await q.evaluate(() => [document.body.classList.contains('finding'), !!document.querySelector('.room iframe'), location.hash]), [false, true, '#studio:acid/in']); assert.deepEqual(await barFaults(q), [], 'the bar in a studio'); assert(await q.locator('.bar [data-k=leave]').isVisible()); await q.close(); }
-  assert.deepEqual(errors, []); console.log('surface: ok');
+  // ---- Classic: the song, the editor under it, the places at the side
+  const p = await page(1280, 800, '#t2.notes');
+  assert.deepEqual(await state(p), { shell: 'classic', open: ['t2.notes'], tab: 'notes', t: 2, shut: false, hash: '#t2.notes' });
+  const boxes = await p.evaluate(() => ['.surface', '.draw'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.top, r.bottom, r.left]; }));
+  assert(boxes[0][1] <= boxes[1][0] && boxes[0][2] === boxes[1][2], 'the editor is under the song');
+  await p.getByRole('tab', { name: 'Sound' }).click();
+  await isOpen(p, 't2.sound');
+  assert.equal((await state(p)).tab, 'sound');
+  // an editor that says what is open is followed, and so is a click in the song
+  await p.evaluate(() => { const { g } = window.S88Surface.page; g.U.tab = 'mix'; g.paint(); });
+  await isOpen(p, 'mix');
+  await p.locator('.head[data-t="1"] .name').click();
+  await until(p, () => window.S88Surface.page.g.U.t === 1);
+  // closed, and opened again from the list at the side
+  await p.getByRole('button', { name: 'Close' }).first().click();
+  await until(p, () => !window.S88Surface.app.state.open.length);
+  assert.equal((await state(p)).shut, true);
+  assert(await p.evaluate(() => document.querySelector('.surface').getBoundingClientRect().bottom > innerHeight - 4), 'the song has the room');
+
+  // ---- the sound goes on through every change of what is seen
+  await p.getByRole('button', { name: 'Play', exact: true }).click();
+  await until(p, () => window.S88Surface.page.g.playing() && window.S88Surface.page.g.barNow() > 0);
+  const from = await p.evaluate(() => {
+    const { g } = window.S88Surface.page;
+    window.stops = 0;
+    window.marks = [];
+    window.look = setInterval(() => { if (!g.playing()) ++window.stops; window.marks.push(g.barNow()); }, 40);
+    return window.S88C.exec('go.place', { id: 't2.notes' });
+  });
+  assert.notEqual(from, false);
+  await isOpen(p, 't2.notes');
+  await command(p, 'go.shell', { name: 'map' });
+  await until(p, () => /map/.test(window.S88Surface.app.shell.effective));
+  await command(p, 'go.place', { id: 'mix' });
+  await isOpen(p, 'mix');
+  await command(p, 'go.shell', { name: 'classic' });
+  await p.setViewportSize({ width: 390, height: 844 });
+  await until(p, () => /phone/.test(window.S88Surface.app.shell.effective));
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await until(p, () => /classic/.test(window.S88Surface.app.shell.effective));
+  await p.waitForTimeout(1500);
+  const heard = await p.evaluate(() => { clearInterval(window.look); const m = window.marks; return { stops: window.stops, back: m.filter((x, i) => i && x < m[i - 1]).length, went: m.at(-1) - m[0] }; });
+  assert.equal(heard.stops, 0);
+  assert.equal(heard.back, 0, 'it never went back');
+  assert(heard.went > 0.5, 'it went on: ' + heard.went);
+  await p.getByRole('button', { name: 'Stop', exact: true }).click();
+
+  // ---- an editor is the same one in another shell: what is chosen, what is written and how far it was scrolled stay
+  await command(p, 'go.place', { id: 't2.p3' });
+  await isOpen(p, 't2.notes');
+  await until(p, () => document.querySelector('.draw .ne'));
+  const mark = await p.evaluate(() => {
+    const e = document.querySelector('.draw');
+    e.mine = true;
+    const roll = e.querySelector('.ne');
+    roll.scrollTop = 60;
+    document.querySelector('.draw select').focus();
+    return document.activeElement.dataset.k;
+  });
+  await p.setViewportSize({ width: 390, height: 844 });
+  await until(p, () => /phone/.test(window.S88Surface.app.shell.effective));
+  await p.waitForTimeout(500);
+  const after = await p.evaluate(() => ({ same: document.querySelector('.draw').mine, k: document.activeElement.dataset.k }));
+  assert.deepEqual(after, { same: true, k: mark });
+  await fits(p, 'at 390 px');
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await until(p, () => /classic/.test(window.S88Surface.app.shell.effective));
+
+  // ---- a room is a step of the history, and Back leaves it
+  await command(p, 'go.place', { id: 'room:score/in' });
+  await isOpen(p, 'room:score');
+  await until(p, () => location.hash === '#room:score/in' && document.querySelector('.room .r-score'));
+  await p.goBack();
+  await until(p, () => !window.S88Surface.room);
+  assert.deepEqual((await state(p)).open, ['t2.notes']);
+  // the library takes the side, and the editor stays
+  await p.getByRole('button', { name: 'Library', exact: true }).click();
+  await isOpen(p, 'library');
+  assert(await p.locator('.finder input').first().isVisible());
+  assert((await state(p)).open.includes('t2.notes'));
+  await p.keyboard.press('Escape');
+  await until(p, () => !window.S88Surface.app.state.open.some(o => o.id === 'library'));
+  // the map of the library, and out of it
+  await p.evaluate(() => { location.hash = '#map'; });
+  await until(p, () => window.S88Surface.mapped && window.S88Surface.atlas?.ready !== false);
+  await command(p, 'go.song');
+  await until(p, () => !window.S88Surface.mapped);
+  await p.close();
+
+  // ---- the map: a track is walked into, and what is opened has the page
+  const m = await page(1280, 800);
+  await m.getByRole('button', { name: 'Map', exact: true }).click();
+  await until(m, () => /:map$/.test(window.S88Surface.app.shell.effective));
+  assert.deepEqual((await state(m)).open, []);
+  assert.equal(await m.locator('.draw').count(), 0);
+  await m.evaluate(() => window.S88Surface.app.run('place.open', { id: 't0.notes' }));
+  await isOpen(m, 't0.notes');
+  assert.equal((await state(m)).tab, 'notes');
+  await command(m, 'go.back');
+  await until(m, () => !window.S88Surface.app.state.open.length);
+  await m.close();
+
+  // ---- a phone: the song first, one place at a time, and nothing sideways, at two and four times the type too
+  const q = await page(390, 844, '#song', { hasTouch: true, isMobile: true });
+  assert.deepEqual((await state(q)).open, []);
+  await fits(q, 'the song');
+  for (const id of ['t2.notes', 't2.sound', 't0.notes', 't2.effects', 't2.moves', 'chords', 'mix', 'moves', 'video']) {
+    await command(q, 'go.place', { id });
+    await q.waitForTimeout(250);
+    await fits(q, id);
+    const small = await q.evaluate(() => [...document.querySelectorAll('#daw .za-h button, #daw .bar button')].filter(e => e.offsetWidth && !e.closest('.rest'))
+      .filter(e => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).map(e => e.outerHTML.slice(0, 90)));
+    assert.deepEqual(small, [], id);
+  }
+  await q.getByRole('button', { name: /^Back/ }).first().click();
+  await until(q, () => !window.S88Surface.app.state.open.length);
+  await q.close();
+
+  // ---- type at 200%: the editor is larger whole, a press still lands on the note that is under it, and nothing goes sideways
+  const w = await page(1280, 800, '#t2.p3');
+  const roll = () => w.locator('.draw .roll.ne').boundingBox(), count = () => w.evaluate(() =>
+    window.S88.song.tracks[2].patterns.reduce((n, x) => n + x.notes.length, 0));
+  const plain = (await roll()).height > 0 && await count();
+  await w.evaluate(() => { document.documentElement.style.fontSize = '32px'; dispatchEvent(new Event('resize')); });
+  await w.waitForTimeout(900);
+  const r = await roll();
+  await w.mouse.click(r.x + 300, r.y + 95);
+  await w.waitForTimeout(400);
+  assert.equal(await count(), plain + 1, 'a note was written');
+  assert.equal(await w.evaluate(() => document.documentElement.scrollWidth), 1280);
+  await w.close();
+
+  // ---- Space presses what the keyboard is on, and plays from anywhere else
+  const keyed = await page(1280, 800, '#mix');
+  const plays = () => keyed.evaluate(() => window.S88Surface.page.g.playing());
+  await keyed.locator('.bar .song').focus();
+  await keyed.keyboard.press('Space');
+  assert(await keyed.locator('.pl-pop').isVisible(), 'the menu opened');
+  assert.equal(await plays(), false, 'and nothing plays');
+  await keyed.keyboard.press('Escape');
+  await keyed.evaluate(() => document.activeElement?.blur());
+  await keyed.keyboard.press('Space');
+  await until(keyed, () => window.S88Surface.page.g.playing());
+  await keyed.close();
+
+  // ---- the page comes back in the shell it was left in
+  const again = await page(1280, 800);
+  await again.goto(home('').split('?')[0]);
+  await until(again, () => window.S88Surface?.whole);
+  await again.evaluate(() => document.querySelector('dialog[open]')?.close());
+  await again.getByRole('button', { name: 'Map', exact: true }).click();
+  await again.waitForTimeout(400);
+  await again.reload();
+  await until(again, () => /map/.test(window.S88Surface?.app?.shell?.name || ''));
+  await again.close();
+  assert.deepEqual(errors, []);
+  console.log('surface: three shells, one tree of places; the sound went on');
 } finally { await b.close(); }
+process.exit();

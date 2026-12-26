@@ -6,14 +6,13 @@
 // events are in it and of what kinds, and
 // names those there is room for, so that nothing is ever a box without a name. MIT
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { markdown, parse } from './html.mjs';
 import { readLines } from './gather.mjs';
 import { ofArticle, subjectOf, SUBJECTS } from './subjects.mjs';
 import { indexTree } from './tree.mjs';
 
-const W = createRequire(import.meta.url)('../../../ui/lib/atlas/when.js');
+import * as W from '../../../ui/lib/atlas/when.js';
 
 /** id: its place in time order. about: its subject. weight: how much is written about it, by which some are named before others
  * @typedef {{ id: number, from: number, to: number, kind: string, about: string, text: string, path: string, weight:

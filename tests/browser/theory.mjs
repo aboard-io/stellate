@@ -38,7 +38,7 @@ for (const [name, width, height] of [['desk', 1280, 860], ['phone', 390, 844]]) 
   await tab('rhythm'); await p.locator('.th-items [data-k="rhythm/turkey/aksak"]').focus(); await p.page.keyboard.press('Enter'); await p.waitForSelector('[data-id="rhythm/turkey/aksak"]');
   const small = await p.evaluate(() => [...document.querySelectorAll('.r-theory button, .r-theory input')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.height < 24 || r.width < 24); }).map(b => b.dataset.k)); assert.deepEqual(small, [], 'nothing too small to press');
   // the drum editor goes by the cycle, and shows a clave to write against
-  await p.out(); const drum = await p.evaluate(() => { const t = window.S88World.trackOf(window.S88.song); window.S88Surface.visit('t' + t + '.p0'); return t; }); assert(drum >= 0); await p.page.waitForSelector('.roll.ne'); assert((await p.page.locator('.nroom, .room').first().innerText()).includes('One round'), 'its length is counted in rounds');
+  await p.out(); const drum = await p.evaluate(() => { const t = window.S88World.trackOf(window.S88.song); window.S88Surface.visit('t' + t + '.p0'); return t; }); assert(drum >= 0); await p.page.waitForSelector('.roll.ne'); assert((await p.page.locator('.draw').first().innerText()).includes('One round'), 'its length is counted in rounds');
   await p.page.locator('[data-k=guide]').scrollIntoViewIfNeeded(); await p.page.selectOption('[data-k=guide]', 'rhythm/caribbean/son-clave-3-2'); await p.page.waitForFunction(() => window.S88.song.theory.guide === 'rhythm/caribbean/son-clave-3-2'); await p.page.waitForTimeout(300); if (dir) await p.page.screenshot({ path: `${dir}/${name}-guide.png` });
   assert.deepEqual(errors, []); await context.close();
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { band } from '../tools/genre_songs.mjs';
-import { reading as page } from '../ui/lib/atlas/kinds/stellate/genre.mjs';
+import { reading as page } from '../ui/library-kinds/stellate/genre.mjs';
 
 const require = createRequire(import.meta.url), B = band(), G = require('../ui/genre-spl.js'), R = require('../tools/genres.js'), C = require('../tools/genre-check.js'), ok = s => console.log('ok   ' + s);
 const { readings } = await R.run(JSON.parse(readFileSync(new URL('../ui/spl/genres/index.json', import.meta.url), 'utf8')).genres), house = readings.get('HOUSE'); assert(house && readings.size >= 14, readings.size + ' readings');

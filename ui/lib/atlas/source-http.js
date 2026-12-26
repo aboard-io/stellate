@@ -2,8 +2,7 @@
 // HTTP AND STATIC SOURCE FOR THE ATLAS (ui/lib/atlas/index.d.ts: Source). Talks to either the live server
 // (tools/atlas/server.mjs) or static exported files (tools/atlas/export.mjs), with retries, escaped ids,
 // and no DOM dependency: only fetch, and EventSource when available. MIT
-(function (root) {
-'use strict';
+import * as Scope from './scope.js';
 /** @typedef {import('./index').Chunk} Chunk */
 /** @typedef {import('./index').Content} Content */
 /** @typedef {import('./index').Found} Found */
@@ -492,56 +491,7 @@ function create(urlOrOpts, more) {
       });
     }
     const idx = await loadStaticIndex(signal);
-    const scopeLib = /** @type {any} */ (root).S88AtlasScope;
-    if (scopeLib && typeof scopeLib.matchStatic === 'function') {
-      return scopeLib.matchStatic(idx, s || {});
-    }
-    // Inline fallback when scope.js is not loaded alongside source-http.js.
-    const q = s && typeof s === 'object' ? s : {};
-    const withinSet = Array.isArray(q.within) && q.within.length ? new Set(q.within) : null;
-    const kindsSet = Array.isArray(q.kinds) && q.kinds.length ? new Set(q.kinds) : null;
-    const terms = typeof q.words === 'string' && q.words.trim() ? q.words.trim().toLowerCase().split(/\s+/).filter(Boolean) : null;
-    const layerSpec = q.layer && typeof q.layer.name === 'string' && Number.isFinite(q.layer.min) ? q.layer : null;
-    const sinceSec = Number.isFinite(q.since) && /** @type {number} */ (q.since) > 0 ? (/** @type {number} */ (q.since) >= 1e11 ? /** @type {number} */ (q.since) / 1000 : /** @type {number} */ (q.since)) : 0;
-    const items = idx.items;
-    const memo = withinSet ? new Int8Array(items.length).fill(-1) : null;
-    const inWithin = (/** @type {number} */ i) => {
-      if (!withinSet) return true;
-      if (memo[i] >= 0) return memo[i] === 1;
-      let ans = withinSet.has(items[i].id) ? 1 : 0;
-      if (!ans && items[i].parent >= 0) ans = inWithin(items[i].parent) ? 1 : 0;
-      memo[i] = ans;
-      return ans === 1;
-    };
-    /** @type {string[]} */ const ids = [];
-    /** @type {Record<string, number>} */ const under = Object.create(null);
-    for (let i = 0; i < items.length; ++i) {
-      const e = items[i];
-      if (e.id === idx.rootId && !(withinSet && withinSet.has(e.id)) && !(kindsSet && kindsSet.has('system'))) continue;
-      if (withinSet && !inWithin(i)) continue;
-      if (kindsSet && !kindsSet.has(e.kind)) continue;
-      if (terms) {
-        const hay = e.lower + ' ' + e.relLower + ' ' + e.id.toLowerCase();
-        let ok = true;
-        for (let t = 0; t < terms.length; ++t) if (!hay.includes(terms[t])) { ok = false; break; }
-        if (!ok) continue;
-      }
-      if (layerSpec) {
-        const val = layerSpec.name === 'age' ? e.age : layerSpec.name === 'churn' ? e.churn : layerSpec.name === 'tests' ? e.tests : NaN;
-        if (!Number.isFinite(val) || val < layerSpec.min) continue;
-      }
-      if (q.doing === true || q.running === true || q.notes === true) continue;
-      if (sinceSec > 0 && (!e.ts || e.ts < sinceSec)) continue;
-      ids.push(e.id);
-      let p = e.parent, guard = 0;
-      while (p >= 0 && p < items.length && ++guard <= 64) {
-        const pid = items[p].id;
-        under[pid] = (under[pid] || 0) + 1;
-        p = items[p].parent;
-      }
-    }
-    ids.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-    return { total: ids.length, ids, under };
+    return Scope.matchStatic(idx, s || {});
   }
 
   /**
@@ -1113,7 +1063,4 @@ function create(urlOrOpts, more) {
   return { ...source, turned };
 }
 
-const api = { create, safeId };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasSourceHttp = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { create, safeId };

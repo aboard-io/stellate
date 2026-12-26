@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createKinds } from '../tools/atlas/kinds.mjs';
 import { yardstick } from './atlas/yardstick.mjs';
 
@@ -120,6 +120,19 @@ if (!only) {
     assert.deepEqual([stripped.kind, stripped.facts], ['Note', [['Ref', 'Target'], ['Count', '2']]], 'what is not there is no link');
     const kept = await custom.read({ path: 'b.note', text: 'title: B' }, p => p === 'missing/file.txt');
     assert.deepEqual(kept.facts[0], ['Ref', 'Target', 'missing/file.txt'], 'what is there stays a link');
+    // a program's own kinds are found where its adapter says, in a copy of the tools that has an adapter
+    const copy = path.join(tmp, 'copy'), own = path.join(tmp, 'own');
+    fs.cpSync(path.join(root, 'tools/atlas'), path.join(copy, 'tools/atlas'), { recursive: true });
+    fs.rmSync(path.join(copy, 'tools/atlas/adapters'), { recursive: true, force: true });
+    fs.cpSync(path.join(root, 'ui/lib/atlas'), path.join(copy, 'ui/lib/atlas'), { recursive: true });
+    fs.cpSync(path.join(root, 'ui/lib/surface'), path.join(copy, 'ui/lib/surface'), { recursive: true });
+    fs.cpSync(path.join(tmp, 'demo'), path.join(own, 'demo'), { recursive: true });
+    fs.writeFileSync(path.join(copy, 'package.json'), '{"type":"module"}');
+    fs.mkdirSync(path.join(copy, 'tools/atlas/adapters'), { recursive: true });
+    fs.writeFileSync(path.join(copy, 'tools/atlas/adapters/a.mjs'), `export default { kinds: [${JSON.stringify(own)}] };`);
+    const told = await import(pathToFileURL(path.join(copy, 'tools/atlas/kinds.mjs')).href);
+    const ids = told.createKinds().list.map(k => k.id);
+    assert.ok(ids.includes('demo/note') && ids.includes('data/yaml'), 'the kinds of an adapter are added to the library\'s own');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

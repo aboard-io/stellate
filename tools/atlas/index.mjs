@@ -10,15 +10,14 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dataOf, format } from './format.mjs';
 import { isWhole, sheetOf } from './kinds.mjs';
 import { CLASSES, tokenizeLines } from './tokens.mjs';
 import { extraLangs, extraScanExts, extraTestRefExts, extraTextExts, layoutFor, scanExtraSymbols } from './adapters.mjs';
 
-const require = createRequire(import.meta.url);
-const A = require('../../ui/lib/atlas/math.js');
+import * as A from '../../ui/lib/atlas/math.js';
+import { numbered, plan } from '../../ui/lib/atlas/src/plugins/layouts.js';
 
 export const ROOT_ID = 'system';
 export const MAX_CHUNK_NODES = 600;
@@ -509,12 +508,6 @@ function collectTestRefs(files, root, textCache) {
 }
 
 const natural = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
-/** things called by number (bar 1, bar 2 … bar 10), which are looked for in that order */
-function numbered(kids) {
-  if (kids.length < 3) return false;
-  const stem = /^\D*(?=\d)/.exec(kids[0].name)?.[0];
-  return stem !== undefined && kids.every(k => k.name.startsWith(stem) && /\d/.test(k.name[stem.length] || ''));
-}
 export function compareByName(a, b) {
   const by = natural.compare(a.name, b.name);
   if (by) return by;
@@ -647,14 +640,6 @@ export function rollup(node) {
 }
 
 const byRole = (a, b) => a.rank - b.rank;
-/** A product's plan, the same for all: what it is made of large and on top (Interface, then Engine), what holds it up in a row along the bottom, always in the same thirds. */
-function plan(kids, box, least = 0.36, foot = 0) {
-  const large = kids.filter(k => k.main && !k.aside), main = large.length ? large : kids.some(k => k.aside) ? kids.filter(k => !k.aside) : [], rest = kids.filter(k => !main.includes(k)), out = new Map();
-  const low = !rest.length ? 0 : !main.length ? 1 : foot ? Math.min(0.4, foot / box.h) : 0.24, h = box.h * low, row = (l, b, ws) => { const sum = ws.reduce((x, y) => x + y, 0); let at = 0; l.forEach((k, i) => { const w = b.w * ws[i] / sum; out.set(k, { x: b.x + at, y: b.y, w, h: b.h }); at += w; }); };
-  if (main.length) { const f = A.fair(main.map(k => k.weight)), sum = f.reduce((x, y) => x + y, 0); row(main, { x: box.x, y: box.y, w: box.w, h: box.h - h }, f.length === 2 ? [A.clamp(f[0] / sum, least, 1 - least), A.clamp(f[1] / sum, least, 1 - least)] : f); }
-  row(rest, { x: box.x, y: box.y + box.h - h, w: box.w, h }, rest.map(k => k.aside ? 0.6 : 1));
-  return kids.map(k => out.get(k));
-}
 
 /** The shares of what lies side by side. What only tells of the rest has less than the least of them, whatever its length
  * @param {any[]} kids @returns {number[]} */

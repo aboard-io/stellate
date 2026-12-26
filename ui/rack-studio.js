@@ -1023,7 +1023,7 @@ function bindPage(el, only) {
 function mount(container, host) {
   if (!container) return;
   state.cab = ''; state.host = host; const same = state.el === container && container.querySelector('.rk-page'); state.el = container;
-  if (!same) { if (state.only) state.tab = 'eurorack'; state.only = false; state.room = false; state.more = false; draw(); ready().then(() => { if (state.tab === 'eurorack') { const t = casedTrack(); if (t >= 0) { state.track = t; found(); } } draw(); }, () => {}); return; }
+  if (!same) { stand(); if (state.only) state.tab = 'eurorack'; state.only = false; state.room = false; state.more = false; draw(); ready().then(() => { if (state.tab === 'eurorack') { const t = casedTrack(); if (t >= 0) { state.track = t; found(); } } draw(); }, () => {}); return; }
   refresh();
 }
 /** the song changed under the page (an undo, another surface's edit) */
@@ -1043,6 +1043,12 @@ function refresh(why) {
     draw();
   }
 }
+/** what this page shows, for the address: each rack has one of its own, and the page of a cabinet says which patch it is on */
+const stand = () => root.S88Rooms?.stand({
+  view: () => state.cab && state.rack !== state.cab ? state.rack : '',
+  shows: () => state.cab || state.only ? '' : state.tab === 'eurorack' && !rackNow()?.graph.case ? 'sys:eurorack' : state.rack ? 'rack:' + state.rack : '',
+  go: id => { if (state.data?.racks.some(r => r.id === id)) mountRack(id); else ready().then(() => mountRack(id)); },
+});
 /** the track with a case in it: this page's own, or the first */
 const casedTrack = () => { const s = song(), has = i => { const at = R() && R().rackAt(s, i); return !!(at && s.micro[at.design].graph.case); }; return state.track >= 0 && has(state.track) ? state.track : s.tracks.findIndex((_, i) => has(i)); };
 /** the rack file a track's rack came from, by its name */
@@ -1061,6 +1067,7 @@ function mountCabinet(container, id, host) {
   if (state.el === container && state.cab === id && container.querySelector('.rk-page')) { refresh(); return; }
   Object.assign(state, { el: container, host, only: false, room: false, cab: id, tab: id, more: false, status: '', seen: null });
   container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
+  stand();
   return ready().then(() => { const s = song(), t = s.tracks.findIndex((_, i) => { const at = R().rackAt(s, i), it = at && state.data.racks.find(r => r.design === s.micro[at.design].name); return it && it.cabinet === id && (state.rack = it.id); }); if (t < 0) return mountRack(id); state.track = t; draw(); return true; });
 }
 /** a rack file opened as a module (SYS > MODULES, SYSTEM's RUN, #/open/room/ID): the same page, with it on its track */
@@ -1069,6 +1076,7 @@ function mountRoom(container, id, host) {
   state.cab = ''; state.only = false; state.el = container; state.host = host; state.room = id; state.tab = 'small'; state.more = false; state.status = ''; state.seen = null;
   container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
   mountRack(id);
+  stand();
 }
 
 // ======================================================================= the same panels on another page

@@ -5,9 +5,9 @@ import { test } from 'node:test';
 import path from 'node:path';
 import { createScanner, duration } from '../tools/atlas/running.mjs';
 import { createAtlas } from '../tools/atlas/server.mjs';
-import People from '../ui/lib/atlas/people-view.js';
-import Marks from '../ui/lib/atlas/marks.js';
-import Scope from '../ui/lib/atlas/scope.js';
+import * as People from '../ui/lib/atlas/people-view.js';
+import * as Marks from '../ui/lib/atlas/marks.js';
+import * as Scope from '../ui/lib/atlas/scope.js';
 
 const start = Date.UTC(2026, 0, 1);
 const now = start + 240000;

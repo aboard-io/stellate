@@ -1,29 +1,37 @@
 /* The system's map (atlas.html). Sizes and colors are docs/ZUI-DESIGN.md's. */
-:root { --ink: #111; --mut: #4a4a44; --bg: #f4f3ee; --surf: #fff; --rec: #e8e6de; --line: #d4d1c7; --blue: #1d5bff; --bar: calc(56px + env(safe-area-inset-top)); --row: 48px; --sans: "Avenir Next", system-ui, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 500 14px/20px var(--sans) }
+:root {
+  --ink: var(--za-color-ink); --mut: var(--za-color-soft); --bg: var(--za-color-ground); --surf: var(--za-color-surface);
+  --rec: var(--za-color-well); --line: var(--za-color-line); --edge: var(--za-color-edge); --blue: var(--za-color-focus);
+  --sans: var(--za-type-text); --mono: var(--za-type-code); --r: var(--za-shape-corner); --bold: var(--za-type-weight-opens);
+  --bar: calc(56px + env(safe-area-inset-top)); --row: 48px; --part: 100%; color-scheme: var(--za-scheme);
+}
+/* (the color of a part of a file is made for paper: on the dark there is more ink in it) */
+[data-ground=black] { --part: 45% }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: var(--za-type-weight-leaf) 14px/20px var(--sans) }
 button, input { font: inherit; color: inherit }
-.ab { position: fixed; z-index: 5; inset: 0 0 auto; box-sizing: border-box; min-height: var(--bar); padding: env(safe-area-inset-top) 12px 0; display: flex; align-items: center; gap: 8px; background: var(--surf); border-bottom: 1px solid var(--line) }
-#map { position: fixed; inset: calc(var(--bar) + var(--row)) 0 0; background: var(--bg) }
-.ab .sq { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; cursor: pointer }
+.ab { position: fixed; z-index: 5; inset: 0 0 auto; box-sizing: border-box; min-height: var(--bar); padding: env(safe-area-inset-top) 12px 0; display: flex; align-items: center; gap: 8px; background: var(--surf); border-bottom: var(--za-shape-edge) solid var(--line) }
+#map { position: fixed; inset: calc(var(--bar) + var(--keys, var(--row))) 0 0; background: var(--bg) }
+.ab .sq { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--r); background: none; cursor: pointer }
 .ab .sq svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 .ab .where { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 2px; overflow: hidden; white-space: nowrap }
-.ab .where button { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; height: 44px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--mut); cursor: pointer }
-.ab .where button:last-of-type { flex-shrink: 0; max-width: 60%; font: 600 16px/20px var(--sans); color: var(--ink) }
+.ab .where button { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; height: 44px; padding: 0 6px; border: 0; border-radius: var(--r); background: none; color: var(--mut); cursor: pointer }
+.ab .where button:last-of-type { flex-shrink: 0; max-width: 60%; font: var(--bold) 16px/20px var(--sans); color: var(--ink) }
 .ab .where i { flex: none; color: var(--mut); font-style: normal }
 @media (hover: hover) { .ab button:hover { background: var(--rec) } }
-.ab :focus-visible, .cv :focus-visible, .atlas-x:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
+.ab :focus-visible, .cv :focus-visible, .atlas-x:focus-visible { outline: var(--za-shape-focus) solid var(--blue); outline-offset: 2px }
 .ab.finding { flex-wrap: wrap; padding-bottom: 8px }
-.ab .field { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font: 400 16px/24px var(--sans); background: var(--bg) }
+.ab .field { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border: var(--za-shape-edge) solid var(--line); border-radius: var(--r); padding: 0 12px; font: var(--za-type-weight-note) 16px/24px var(--sans); background: var(--bg) }
 .ab .hits { flex-basis: 100%; margin: 0; padding: 0; list-style: none; max-height: min(40vh, 352px); overflow: auto }
-.ab .hits button { width: 100%; height: 44px; display: flex; align-items: baseline; gap: 10px; padding: 12px; box-sizing: border-box; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; overflow: hidden; white-space: nowrap; flex-shrink: 0 }
+.ab .hits button { width: 100%; height: 44px; display: flex; align-items: baseline; gap: 10px; padding: 12px; box-sizing: border-box; border: 0; border-radius: var(--r); background: none; text-align: left; cursor: pointer; overflow: hidden; white-space: nowrap; flex-shrink: 0 }
 .ab .hits [aria-selected=true] { background: var(--rec) }
-.ab .hits small { color: var(--mut); font: 500 12px/16px var(--sans); overflow: hidden; text-overflow: ellipsis }
+.ab .hits small { color: var(--mut); font: var(--za-type-weight-leaf) 12px/16px var(--sans); overflow: hidden; text-overflow: ellipsis }
 .ab .none { padding: 12px; color: var(--mut); flex-basis: 100% }
-.tip { position: fixed; z-index: 4; left: 50%; top: calc(var(--bar) + var(--row) + 12px); transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: var(--ink); color: #fff; font: 600 13px/20px var(--sans); pointer-events: none }
+.tip { position: fixed; z-index: 4; left: 50%; top: calc(var(--bar) + var(--keys, var(--row)) + 12px); transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: var(--ink); color: var(--surf); font: var(--bold) 13px/20px var(--sans); pointer-events: none }
 .vw { position: absolute; inset: 0; display: flex; flex-direction: column } .vw-in { position: relative; flex: 1; min-height: 0 }
 /* a file, locked: only the lines in sight are in the page */
 .atlas-x { display: none }
-.cv { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--cg); color: var(--ci); font: 400 calc(14px * var(--atlas-u, 1))/var(--row, 21px) var(--sans); tab-size: 2; --cg: #fff; --ci: #111; --cq: #6e6d66; --ch: #fff1c2; --k: #7b2cbf; --s: #0b6b3a; --n: #a33d00; --v: #1846c7 }
+.cv { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--cg); color: var(--ci); font: var(--za-type-weight-note) calc(14px * var(--atlas-u, 1))/var(--row, 21px) var(--sans); tab-size: 2; --cg: var(--za-color-surface); --ci: var(--za-color-ink); --cq: var(--za-color-code-comment); --ch: var(--za-color-mark);
+  --k: var(--za-color-code-keyword); --s: var(--za-color-code-string); --n: var(--za-color-code-number); --v: var(--za-color-code-name) }
 .cv .lines { position: relative; min-width: 100%; width: max-content }
 .cv .ln { position: absolute; left: 0; white-space: pre; height: var(--row, 21px); padding-right: 24px }
 .cv .ln::before { content: attr(data-n) "\200b"; display: inline-block; width: 5ch; margin-right: 2ch; text-align: right; color: var(--cq); position: sticky; left: 0; background: var(--cg); user-select: none; -webkit-user-select: none; font-variant-numeric: tabular-nums }
@@ -36,58 +44,50 @@ button, input { font: inherit; color: inherit }
 .cv.wrap .ln::after { content: ""; position: absolute; top: var(--row, 21px); bottom: 0; left: calc(4.5ch + 6px + var(--hang, 2ch) - 2ch); width: 2ch; background: var(--cq);
   -webkit-mask: var(--wrap-sign) 0 0 / 1.7ch var(--row, 21px) repeat-y; mask: var(--wrap-sign) 0 0 / 1.7ch var(--row, 21px) repeat-y }
 .cv .ln.hot { background: var(--ch); min-width: 100% } .cv .ln.hot::before { background: var(--ch); color: var(--ci) }
-[data-ground=black] .cv { --cg: #000; --ci: #fff; --cq: #b9b8b0; --ch: #33290a; --k: #d9a8ff; --s: #7fe0a8; --n: #ffb27a; --v: #9dbcff }
 .cv .keyword { color: var(--k) } .cv .string { color: var(--s) } .cv .comment { color: var(--cq) } .cv .number { color: var(--n) } .cv .name { color: var(--v) }
-.cv img { display: block; max-width: calc(100% - 48px); max-height: calc(100% - 48px); margin: 24px auto; background: repeating-conic-gradient(#eceae3 0 25%, #fff 0 50%) 0 0 / 20px 20px }
+.cv img { display: block; max-width: calc(100% - 48px); max-height: calc(100% - 48px); margin: 24px auto; background: repeating-conic-gradient(var(--rec) 0 25%, var(--surf) 0 50%) 0 0 / 20px 20px }
 .cv img.made { background: none }
-.cv.media { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box } .cv.media img { margin: 0; min-height: 0; max-width: 100%; max-height: none; flex: 0 1 auto; object-fit: contain } .cv.media audio { width: min(100%, 640px); flex: none } .cv.media p { margin: 0; font: 400 14px/20px var(--sans); flex: none }
+.cv.media { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box } .cv.media img { margin: 0; min-height: 0; max-width: 100%; max-height: none; flex: 0 1 auto; object-fit: contain } .cv.media audio { width: min(100%, 640px); flex: none } .cv.media p { margin: 0; font: var(--za-type-weight-note) 14px/20px var(--sans); flex: none }
 .ab .hits img { float: right; width: 72px; height: 32px; margin-left: 8px; object-fit: contain }
-.cv .pad { padding: 24px; font: 400 16px/24px var(--sans) }
-.ab .as { height: 44px; min-width: 60px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surf); font: 600 14px/20px var(--sans); cursor: pointer }
+.cv .pad { padding: 24px; font: var(--za-type-weight-note) 16px/24px var(--sans) }
+.ab .as { height: 44px; min-width: 60px; padding: 0 14px; border: var(--za-shape-edge) solid var(--line); border-radius: var(--r); background: var(--surf); font: var(--bold) 14px/20px var(--sans); cursor: pointer }
 /* the second row says how the map looks: the kinds, which are the key to the colors (a press lights one everywhere), the layers, and how near. Nothing is at the bottom, where it would be missed */
-.key { position: fixed; z-index: 4; inset: var(--bar) 0 auto; height: var(--row); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: var(--surf); border-bottom: 1px solid var(--line) }
-.key button { height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px; border: 0; border-radius: 8px; background: none; font: 500 14px/20px var(--sans); cursor: pointer }
-.key button:not(.sq) svg { width: 18px; height: 18px; padding: 4px; border-radius: 6px; background: var(--c); fill: none; stroke: #111; stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round }
-.key [aria-pressed=true] { background: var(--ink); color: #fff }
+.key { position: fixed; z-index: 4; inset: var(--bar) 0 auto; min-height: var(--row); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: var(--surf); border-bottom: var(--za-shape-edge) solid var(--line) }
+.key button { height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px; border: 0; border-radius: var(--r); background: none; font: var(--za-type-weight-leaf) 14px/20px var(--sans); cursor: pointer }
+.key button:not(.sq) svg { width: 18px; height: 18px; padding: 4px; border-radius: 6px; background: var(--c); fill: none; stroke: var(--on, #1c1e21); stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round }
+.key [aria-pressed=true] { background: var(--ink); color: var(--surf) }
 .key .gap { flex: 1 } .key .sq { width: 44px; padding: 0; justify-content: center } .key .sq svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
-.key select { height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--surf); padding: 0 8px; font: 500 14px var(--sans); color: var(--ink) }
-.key .fact { padding: 0 8px; color: var(--mut); font: 500 14px/20px var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.key :focus-visible { outline: 3px solid var(--blue); outline-offset: -3px } @media (hover: hover) { .key button:not([aria-pressed=true]):hover { background: var(--rec) } }
+.key select { height: 32px; border: var(--za-shape-edge) solid var(--line); border-radius: var(--r); background: var(--surf); padding: 0 8px; font: var(--za-type-weight-leaf) 14px var(--sans); color: var(--ink) }
+.key .fact { padding: 0 8px; color: var(--mut); font: var(--za-type-weight-leaf) 14px/20px var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.key :focus-visible { outline: var(--za-shape-focus) solid var(--blue); outline-offset: -3px } @media (hover: hover) { .key button:not([aria-pressed=true]):hover { background: var(--rec) } }
 .ab [aria-pressed=true] { background: var(--rec) } .ab { border-bottom-color: transparent } .ab.finding { border-bottom-color: var(--line) }
-.key .in { font-weight: 600; color: var(--ink); padding-right: 12px } .key .part { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font: 500 14px/20px var(--sans); white-space: nowrap } .key .part b { min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 3px; border-radius: 6px; background: color-mix(in srgb, var(--p) 13%, #fff); color: var(--p); font: 700 14px/22px var(--sans); text-align: center }
-.ab .sig { color: var(--p); margin-right: 4px } .ab .what { flex: none; padding: 2px 10px; border-radius: 99px; background: var(--rec); font: 600 12px/18px var(--sans) }
+.key .in { font-weight: var(--bold); color: var(--ink); padding-right: 12px } .key .part { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font: var(--za-type-weight-leaf) 14px/20px var(--sans); white-space: nowrap } .key .part b { min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 3px; border-radius: 6px; background: color-mix(in srgb, var(--p) 13%, var(--surf)); color: color-mix(in oklab, var(--p) var(--part), var(--ink)); font: var(--za-type-weight-heading) 14px/22px var(--sans); text-align: center }
+.ab .sig { color: color-mix(in oklab, var(--p) var(--part), var(--ink)); margin-right: 4px } .ab .what { flex: none; padding: 2px 10px; border-radius: 99px; background: var(--rec); font: var(--bold) 12px/18px var(--sans) }
 /* what is done now and then: a list of words under its button */
-.more { position: fixed; z-index: 7; top: calc(var(--bar) - 4px); right: 8px; width: min(320px, calc(100vw - 16px)); max-height: calc(100dvh - var(--bar) - 16px); overflow: auto; box-sizing: border-box; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surf); box-shadow: 0 8px 28px #0002 }
-.more p { margin: 8px 12px 2px; font: 600 12px/18px var(--sans); color: var(--mut) }
-.more button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 8px; background: none; text-align: left; font: 500 15px/20px var(--sans); cursor: pointer }
+.more { position: fixed; z-index: 7; top: calc(var(--bar) - 4px); right: 8px; width: min(320px, calc(100vw - 16px)); max-height: calc(100dvh - var(--bar) - 16px); overflow: auto; box-sizing: border-box; padding: 8px; border: var(--za-shape-edge) solid var(--line); border-radius: var(--za-shape-corner-large); background: var(--surf); box-shadow: var(--za-shape-lift) }
+.more p { margin: 8px 12px 2px; font: var(--bold) 12px/18px var(--sans); color: var(--mut) }
+.more button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: var(--r); background: none; text-align: left; font: var(--za-type-weight-leaf) 15px/20px var(--sans); cursor: pointer }
 .more button span { flex: 1 }
 .more button:disabled { color: var(--mut); cursor: default }
-.more button[aria-checked=true] { background: var(--rec); font-weight: 600 }
+.more button[aria-checked=true] { background: var(--rec); font-weight: var(--bold) }
 .more button[aria-checked=true]::after { content: "\2713" }
-.more button { padding-top: 6px; padding-bottom: 6px } .more small { font: 500 12px/16px var(--sans); color: var(--mut); overflow-wrap: anywhere } .more span small { display: block }
-.key .ties { font-weight: 600; padding: 0 12px; text-decoration: underline; text-underline-offset: 3px } .key .as { padding: 0 12px }
-.more kbd { font: 500 12px/18px var(--sans); color: var(--mut) }
-.more :focus-visible { outline: 3px solid var(--blue); outline-offset: -3px }
+.more button { padding-top: 6px; padding-bottom: 6px } .more small { font: var(--za-type-weight-leaf) 12px/16px var(--sans); color: var(--mut); overflow-wrap: anywhere } .more span small { display: block }
+.key .ties { font-weight: var(--bold); padding: 0 12px; text-decoration: underline; text-underline-offset: 3px } .key .as { padding: 0 12px }
+.more kbd { font: var(--za-type-weight-leaf) 12px/18px var(--sans); color: var(--mut) }
+.more :focus-visible { outline: var(--za-shape-focus) solid var(--blue); outline-offset: -3px }
 @media (hover: hover) { .more button:not(:disabled):hover { background: var(--rec) } }
 .ab .dots svg { stroke-width: 3.5 }
-.again { min-height: 44px; padding: 0 16px; border: 1px solid currentColor; border-radius: 8px; background: none; color: inherit; font: 600 14px/20px var(--sans); cursor: pointer }
+.again { min-height: 44px; padding: 0 16px; border: var(--za-shape-edge) solid currentColor; border-radius: var(--r); background: none; color: inherit; font: var(--bold) 14px/20px var(--sans); cursor: pointer }
 .cv .ln .again { min-height: 0; height: 100%; margin-left: 7ch }
 /* a phone: the same two rows. A tap goes nearer and Up goes farther, so the zoom pair is not needed */
 @media (max-width: 820px) { :root { --bar: calc(52px + env(safe-area-inset-top)) }
   .ab { padding: env(safe-area-inset-top) 4px 0; gap: 0 } .ab.finding { padding-bottom: 8px }
-  .ab .where button:not(:last-of-type), .ab .where i, .key .wide, .key .zoom, .key .gap, .ab [data-wide] { display: none } .key { overflow-x: auto; scrollbar-width: none } .key:has(.in) { justify-content: flex-start } .key .part { padding: 0 6px; font-size: 13px } .ab .what { display: none } .ab .where button:last-of-type { max-width: 100% } .ab .as { margin: 0 4px }
-  .key { padding: 0 4px; gap: 0; justify-content: space-between } .key button { padding: 0 5px 0 2px; gap: 4px; font-size: 13px } .key button:not(.sq) svg { width: 16px; height: 16px; padding: 3px } }
-.credit { margin: 8px 12px; color: var(--mut); font: 400 14px/20px var(--sans); max-width: 40ch }
+  .ab .where button:not(:last-of-type), .ab .where i, .key .wide, .key .zoom, .key .gap, .ab [data-wide] { display: none } .key { flex-wrap: wrap } .key:has(.in) { justify-content: flex-start } .key .part { padding: 0 6px; font-size: 13px } .ab .what { display: none } .ab .where button:last-of-type { max-width: 100% } .ab .as { margin: 0 4px }
+  .key { padding: 0 4px; gap: 0; justify-content: flex-start } .key button { padding: 0 5px 0 2px; gap: 4px; font-size: 13px } .key button:not(.sq) svg { width: 16px; height: 16px; padding: 3px } }
+.credit { margin: 8px 12px; color: var(--mut); font: var(--za-type-weight-note) 14px/20px var(--sans); max-width: 40ch }
 /* on a phone the names are at the top, and the tip is not to lie on them */
 @media (max-width: 820px) { .tip { top: auto; bottom: calc(20px + env(safe-area-inset-bottom)); width: max-content; max-width: 90vw } }
 
 /* the browser has the map's key, to be read and not pressed */
 .key .kind { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
-.key .kind svg { width: 16px; height: 16px; padding: 4px; border-radius: 6px; background: var(--c); fill: none; stroke: #1c1e21; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
-
-/* A key that is longer than the page is moved with a finger, and fades where there is more */
-@media (max-width: 600px) {
-  .key:not(:has(.in)) { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent) }
-  .key::-webkit-scrollbar { display: none }
-  .key button { flex: none; white-space: nowrap }
-}
+.key .kind svg { width: 16px; height: 16px; padding: 4px; border-radius: 6px; background: var(--c); fill: none; stroke: var(--on, #1c1e21); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }

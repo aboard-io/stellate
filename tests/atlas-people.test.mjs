@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { Readable } from 'node:stream';
-import Marks from '../ui/lib/atlas/marks.js';
-import People from '../ui/lib/atlas/people-view.js';
+import * as Marks from '../ui/lib/atlas/marks.js';
+import { compile } from '../ui/lib/atlas/src/look/compile.js';
+import * as People from '../ui/lib/atlas/people-view.js';
 import { createLive } from '../tools/atlas/live.mjs';
 import { buildIndex } from '../tools/atlas/index.mjs';
 
@@ -98,7 +99,7 @@ for (const mark of company) {
   assert.equal(outer.x + outer.w, 214);
   assert(outer.y >= 48 + 14 * .35 + 4 && outer.y < 60);
   assert.equal(outer.r, outer.h / 2);
-  assert.equal(outer.color, '#111111');
+  assert.equal(outer.color, compile('paper').colors.ink);
   assert.equal(inner.color, Marks.grounds.paper);
   assert.equal(inner.x - outer.x, 1.5);
   assert.equal(inner.h, outer.h - 3);
@@ -155,7 +156,7 @@ async function panelTest() {
   window.setTimeout = window.setInterval = () => 0;
   // (the box one writes in is the rich one of TLO: here it is as plain as can be)
   globalThis.matchMedia = () => ({ matches: false });
-  globalThis.S88AtlasRich = {
+  const rich = {
     reader: async () => {},
     create({ oninput, onsend }) {
       const el = new Element('textarea');
@@ -188,7 +189,7 @@ async function panelTest() {
       peek: id => id === 'system~tall' ? { c: { names: ['Test map'] } } : null
     }
   };
-  const view = People.mount(map, source, () => 'system~tall');
+  const view = People.mount(map, source, () => 'system~tall', { rich, talk: null });
   const { button, panel } = view;
   const find = text => panel.querySelectorAll('button').find(b => b.textContent === text);
   const tick = () => new Promise(resolve => setImmediate(resolve));

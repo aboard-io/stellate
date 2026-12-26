@@ -80,9 +80,9 @@ const key = k => '[data-k="' + k + '"]', named = (sel, text) => [...doc.querySel
 const PLACES = {
   transition: n => key('tn' + (n - 1)),
   play: () => '.bar ' + key('play'), start: () => '.bar [aria-label="Back to the start"]', tempo: () => '.bar [title=Tempo]', key: () => '.bar [title="Key and scale"]', library: () => '.bar ' + key('find'),
-  part: n => [doc.querySelector(key('rs' + (n - 1))) || [...doc.querySelectorAll('.partbox .partb')][n - 1]].filter(Boolean), sound: () => key('sound'), kind: name => [...doc.querySelectorAll('.browse nav button')].filter(e => e.firstChild.textContent === name), pick: name => [...doc.querySelectorAll('.browse li button, .finder .row')].filter(e => [...e.querySelectorAll('span')].some(x => x.firstChild && x.firstChild.nodeType === 3 && x.firstChild.textContent === name)),
+  part: n => key('sec' + (n - 1)), sound: () => key('sound'), kind: name => [...doc.querySelectorAll('.finder .row')].filter(e => e.textContent.includes(name)), pick: name => [...doc.querySelectorAll('.finder .row')].filter(e => [...e.querySelectorAll('span')].some(x => x.firstChild && x.firstChild.nodeType === 3 && x.firstChild.textContent === name)),
   notes: () => key('roll'), drum: n => key('row' + (n - 1)), less: () => key('more') + '[aria-expanded=true]', more: () => key('more') + '[aria-expanded=false]', transforms: () => key('More for these notes:transforms'), lane: k => key('lane:' + k), under: () => ['.neshape', '.nelane', key('shape'), key('loud')].map(s => doc.querySelector(s)).filter(Boolean).slice(0, 1),
-  cut: () => ['[data-k$=".patch.cut"]', '[aria-label^="Bright"]'].flatMap(s => [...doc.querySelectorAll(s)]), only: () => named('button', 'Make this one different'), balance: () => named('button', 'Balance it for me'), tab: k => '[data-k$=":' + k + '"]',
+  cut: () => ['[data-k$=".patch.cut"]', '[aria-label^="Bright"]'].flatMap(s => [...doc.querySelectorAll(s)]), only: () => named('button', 'Make this one different'), balance: () => named('button', 'Balance it for me'), tab: k => { const P = root.S88SurfacePlaces, q = P.OF_TRACK[k] || P.OF_SONG[k]; return q ? named('[role=tab]', q.name()) : []; },
   'new scene': () => named('button', 'Add'), 'copy scene': () => named('button', 'Copy').slice(0, 1), shapes: () => key('vid.shelf'), circle: () => '[data-k^="vid.picCIRCLE"]', place: () => key('vid.pad'), scene: n => key('vs' + mineAt(n)) + ', ' + key('vid.sc' + mineAt(n)), change: () => named('b, span', 'Comes in by').map(e => e.nextElementSibling).filter(Boolean).slice(0, 1), bars: n => (root.S88Video && root.S88Video.at()[1] - 1 === mineAt(1) ? key('Scene length:' + n) : []),
   thing: () => { const o = T && T.p && mine(T.p.seen).map(thingOf).filter(Boolean).pop(); return o ? key('vt' + o.id) : []; },
 };
@@ -93,21 +93,28 @@ function shown(el) { if (!el || !el.getClientRects().length) return null; const 
 function there(el) { const r = shown(el); if (!r) return false; const top = doc.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!top && (el === top || el.contains(top) || top.contains(el) || !!top.closest('.tcard')); }
 /** into view, moving only what is meant to scroll: the page itself stays where it is */
 function bring(el) { for (let e = el.parentElement; e && e !== doc.body; e = e.parentElement) { const c = getComputedStyle(e), r = el.getBoundingClientRect(), q = e.getBoundingClientRect(); if (/auto|scroll/.test(c.overflowX) && e.scrollWidth > e.clientWidth && (r.left < q.left || r.right > q.right)) e.scrollLeft += (r.left + r.right - q.left - q.right) / 2; if (/auto|scroll/.test(c.overflowY) && e.scrollHeight > e.clientHeight && r.height < q.height && (r.top < q.top || r.bottom > q.bottom)) e.scrollTop += (r.top + r.bottom - q.top - q.bottom) / 2; } }
-/** on a phone: the plane is moved, as two fingers would, until the thing stands over this card */
-function slide(el) { const r = el.getBoundingClientRect(), root1 = doc.getElementById('daw'); if (el.closest('.bar, .ruler2')) return; const x = r.width > root.innerWidth ? r.left - 60 : (r.left + r.right - root.innerWidth) / 2, y = r.top - 150; root1.dispatchEvent(new WheelEvent('wheel', { deltaX: x + 0.25, deltaY: y + 0.25, deltaMode: 0, bubbles: true, cancelable: true })); }
-const all = f => { const p = place(f), got = p ? p[0](p[1]) : []; return (typeof got === 'string' ? [...doc.querySelectorAll(got)] : got).filter(e => e.offsetWidth && !((root.innerWidth < 700 || !g.U.docked) && e.closest('.dock'))); }; // (a drawer that is put away is still in the page)
+const all = f => { const p = place(f), got = p ? p[0](p[1]) : []; return (typeof got === 'string' ? [...doc.querySelectorAll(got)] : got).filter(e => e.offsetWidth && !e.closest('.za-f.rest')); }; // (what is covered is still in the page)
 /** the furthest of the step's places that is on the screen: the first is where to begin, the last the thing itself */
 function target(st) { const l = [].concat(st.focus || []); for (let i = l.length - 1; i >= 0; i--) for (const el of all(l[i])) if (there(el)) return el; return null; }
 const wait = async (yes, ms = 2600) => { const end = root.performance.now() + ms; while (!yes() && root.performance.now() < end) await new Promise(r => setTimeout(r, 60)); return yes(); };
 /** go to where a step happens: "top", "part 2", "notes 1 3" (part, sound), "sound 2", "mix", "video" */
 async function where() {
-  const st = step(), [what, a, b] = String(st.at || 'top').split(' '), page = root.S88Surface, small = root.innerWidth < 700, was = T; g.leave(); if (what === 'top') return;
-  const k = Math.min(song().sections.length, what === 'notes' || what === 'part' ? +a : g.U.k + 1) - 1, t = Math.min(song().tracks.length, what === 'notes' ? +b : what === 'sound' ? +a : g.U.t + 1) - 1; g.U.k = Math.max(0, k); g.U.t = Math.max(0, t); g.U.sel = [];
-  if (small) { if (what === 'sound' && !/cut/.test(st.focus)) { g.toSounds(t); return; } // (on a phone there is no drawer: the list of sounds, or the thing itself on the plane, near enough to use)
-    const id = { notes: 't' + t + '.p' + k, sound: 't' + t + '.filter', mix: 'master.out', video: 'video', part: 'part' + (k + 1) }[what]; page.visit(id); await new Promise(r => setTimeout(r, 1500)); for (let i = 0; i < 5 && T === was && what !== 'part' && page.level(id) < (/^t/.test(id) ? 3 : 2); i++) { const b = doc.querySelector('.foot [aria-label="Nearer"]'); if (!b) break; b.click(); await new Promise(r => setTimeout(r, 450)); } }
-  else { if (!g.U.docked) { page.visit('part' + (k + 1)); await wait(() => g.U.docked); if (T !== was) return; } g.U.k = Math.max(0, k); if (what !== 'part') { g.U.tab = what; g.U.shut = false; } g.paint(); }
-  await wait(() => [].concat(st.focus || []).some(f => all(f).length)); if (T !== was || T.phase !== 'step' || step() !== st) return;
-  for (const f of [].concat(st.focus || []).slice().reverse()) { const el = all(f)[0]; if (el && el.offsetWidth) { if (!small) bring(el); else if (what !== 'video') slide(el); break; } } mark();
+  const st = step(), [what, a, b] = String(st.at || 'top').split(' '), page = root.S88Surface, was = T, { U } = g;
+  g.leave();
+  if (what === 'top') return;
+  const k = Math.min(song().sections.length, what === 'notes' || what === 'part' ? +a : U.k + 1) - 1;
+  const t = Math.min(song().tracks.length, what === 'notes' ? +b : what === 'sound' ? +a : U.t + 1) - 1;
+  U.k = Math.max(0, k);
+  U.t = Math.max(0, t);
+  U.sel = [];
+  page.visit({ notes: 't' + U.t + '.p' + U.k, sound: 't' + U.t + '.sound', part: 'part' + (U.k + 1) }[what] || what);
+  await wait(() => [].concat(st.focus || []).some(f => all(f).length));
+  if (T !== was || T.phase !== 'step' || step() !== st) return;
+  for (const f of [].concat(st.focus || []).slice().reverse()) {
+    const el = all(f)[0];
+    if (el) { bring(el); break; }
+  }
+  mark();
 }
 
 // ================================================================ READING ONE

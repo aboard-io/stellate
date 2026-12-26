@@ -1,13 +1,12 @@
 /* The filmstrip, over the open document: small pages with their names, the open one marked */
-.strip { flex: none; display: flex; align-items: stretch; background: #e8e6de; border-bottom: 1px solid #d4d1c7 } .strip[hidden] { display: none }
+.strip { flex: none; display: flex; align-items: stretch; background: var(--za-color-well); border-bottom: var(--za-shape-edge) solid var(--za-color-line) } .strip[hidden] { display: none }
 .strip-row { position: relative; flex: 1; min-width: 0; display: flex; gap: 4px; padding: 8px 4px 6px; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none } .strip-row::-webkit-scrollbar { display: none }
-.strip button { font: 500 12px/16px "Avenir Next", system-ui, sans-serif; color: #111; background: none; border: 0; cursor: pointer }
-.strip-card { flex: none; box-sizing: content-box; width: 132px; padding: 4px; border-radius: 8px }
-.strip-face { display: block; width: 132px; height: 74px; box-sizing: border-box; overflow: hidden; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .14) } .strip-face :is(canvas, img) { display: block; width: 100%; height: 100% } .strip-face img { object-fit: contain }
+.strip button { font: var(--za-type-weight-leaf) var(--za-type-size-text)/16px var(--za-type-text); color: var(--za-color-ink); background: none; border: 0; cursor: pointer }
+.strip-card { flex: none; box-sizing: content-box; width: 132px; padding: 4px; border-radius: var(--za-shape-corner) }
+.strip-face { display: block; width: 132px; height: 74px; box-sizing: border-box; overflow: hidden; border-radius: var(--za-shape-corner-small); background: var(--za-color-surface); box-shadow: 0 0 0 1px var(--za-color-line) } .strip-face :is(canvas, img) { display: block; width: 100%; height: 100% } .strip-face img { object-fit: contain }
 .strip-name { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center }
-.strip-card[aria-current] { background: #111; color: #fff } .strip .strip-card[aria-current] { color: #fff } .strip-card[aria-current] .strip-name { font-weight: 600 }
-.strip .strip-go { flex: none; width: 44px; font: 400 28px/1 "Avenir Next", system-ui, sans-serif } .strip-go:disabled { opacity: .25; cursor: default }
-.strip :focus-visible { outline: 3px solid #1d5bff; outline-offset: -2px } @media (hover: hover) { .strip-card:not([aria-current]):hover, .strip-go:not(:disabled):hover { background: rgb(0 0 0 / .08) } }
-[data-ground=black] .strip { background: #1c1c20; border-color: #52525b } [data-ground=black] .strip button { color: #f4f4f5 } [data-ground=black] .strip .strip-card[aria-current] { background: #f4f4f5; color: #111 }
+.strip .strip-card[aria-current] { background: var(--za-color-ink); color: var(--za-color-ground) } .strip-card[aria-current] .strip-name { font-weight: var(--za-type-weight-opens) }
+.strip .strip-go { flex: none; width: 44px; font: var(--za-type-weight-note) var(--za-type-size-display)/1 var(--za-type-text) } .strip-go:disabled { opacity: .25; cursor: default }
+.strip :focus-visible { outline: var(--za-shape-focus) solid var(--za-color-focus); outline-offset: -2px } @media (hover: hover) { .strip-card:not([aria-current]):hover, .strip-go:not(:disabled):hover { background: color-mix(in srgb, var(--za-color-ink) 8%, transparent) } }
 @media (max-width: 820px) { .strip-go { display: none } .strip-card, .strip-face { width: 100px } .strip-face { height: 56px } }
 @media (max-height: 520px) { .strip-face { display: none } .strip-card { width: auto; max-width: 160px; min-height: 36px; padding: 0 10px } .strip-name { margin: 0; line-height: 36px } }

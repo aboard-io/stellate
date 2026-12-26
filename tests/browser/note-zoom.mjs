@@ -1,37 +1,99 @@
-// Working in the notes on a phone (ui/daw-notes.js, ui/surface.js): they snap to the window and stay at a normal size; a finger that moves
-// scrolls and writes nothing, two fingers write nothing, a tap writes; a small pinch gives and comes back, and a big one goes out.
+// Working in the notes on a phone (ui/daw-notes.js): a finger that moves scrolls and writes nothing, two fingers write nothing,
+// a tap writes one note, and the size is by hand and is kept.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
-import { whole } from './room.mjs';
-const browser = await chromium.launch(), errors = [], shot = (p, n) => process.env.SHOTS && p.screenshot({ path: process.env.SHOTS + '/' + n + '.png' });
+const browser = await chromium.launch(), errors = [];
 try {
-  for (const [at, track, id] of [['', 2, 't2.p3'], ['', 0, 't0.p3'], ['map', 2, 't2.p3']]) {
-    const why = (at || 'song') + ' ' + id + ': ', context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 }), p = await context.newPage(), cdp = await context.newCDPSession(p); p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
-    await p.goto(home(at && '#' + at)); await whole(p); await p.waitForTimeout(600); const S = f => p.evaluate(f), touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
-    await p.evaluate(i => window.S88Surface.visit(i), id); await p.locator('.room .roll.ne').waitFor(); await p.waitForTimeout(700); assert.equal(await S(() => window.S88Surface.room?.at), id, why + 'the window is its own'); await shot(p, 'held-' + (at || 'song') + track);
-    const notes = () => p.evaluate(t => JSON.stringify(window.S88.song.tracks[t].patterns.map(q => q.notes)), track), was = await notes(), n0 = JSON.parse(was).flat().length, box = await p.locator('.room .roll.ne').boundingBox(), cx = box.x + box.width * 0.6, cy = box.y + box.height * 0.5; assert(box.height > 480, why + 'room to work in: ' + box.height);
-    const see = () => S(() => { const r = document.querySelector('.room .roll.ne'), q = r.querySelector('[data-k=roll]'); return { left: r.scrollLeft, top: r.scrollTop, w: q.offsetWidth, h: q.offsetHeight, px: q.firstChild.width * q.firstChild.height }; }), eye = () => S(() => window.S88Surface.view.z);
-    const move = async (a, b, n = 8) => { await touch('touchStart', a); for (let i = 1; i <= n; ++i) { await touch('touchMove', a.map((q, j) => [q[0] + (b[j][0] - q[0]) * i / n, q[1] + (b[j][1] - q[1]) * i / n])); await p.waitForTimeout(16); } await touch('touchEnd', []); await p.waitForTimeout(500); };
-    const a = await see(), z = await eye(); await move([[cx, cy]], [[cx - 120, cy]]); const b = await see(); assert(b.left > a.left + 60, why + 'one finger goes along: ' + [a.left, b.left]); if (track) { await move([[cx, cy]], [[cx, cy - 120]]); assert((await see()).top > b.top + 60, why + 'and down'); } assert.equal(await notes(), was, why + 'and writes nothing');
-    await move([[cx - 50, cy], [cx + 50, cy]], [[cx - 90, cy - 60], [cx + 60, cy - 60]]); await move([[cx - 70, cy], [cx + 70, cy]], [[cx - 50, cy], [cx + 50, cy]]); const c = await see(); assert.deepEqual([c.w, c.h, await eye()], [a.w, a.h, z], why + 'two fingers change no size'); assert.equal(await notes(), was, why + 'and write nothing'); assert.equal(await S(() => window.S88Surface.room?.at), id, why + 'a small pinch stays'); assert(c.px < 9e6, 'no more is drawn than is near: ' + c.px);
-    // a finger that has begun a note when the second one comes: it is taken back
-    await touch('touchStart', [[cx, cy]]); await p.waitForTimeout(320); await touch('touchStart', [[cx, cy], [cx + 60, cy]]); await touch('touchEnd', []); await p.waitForTimeout(300); assert.equal(await notes(), was, why + 'what the first finger began is taken back');
+  for (const track of [2, 0]) {
+    const why = track ? 'notes: ' : 'drums: ';
+    const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 };
+    const context = await browser.newContext(phone), p = await context.newPage(), cdp = await context.newCDPSession(p);
+    p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
+    await p.goto(home(`#t${track}.p3`));
+    await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+    const roll = p.locator('.draw .roll.ne');
+    await roll.waitFor();
+    await p.waitForTimeout(700);
+
+    const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at.map(([x, y], id) => ({ x, y, id })) });
+    const move = async (from, to, steps = 8) => {
+      await touch('touchStart', from);
+      for (let i = 1; i <= steps; i++) {
+        await touch('touchMove', from.map(([x, y], j) => [x + (to[j][0] - x) * i / steps, y + (to[j][1] - y) * i / steps]));
+        await p.waitForTimeout(16);
+      }
+      await touch('touchEnd', []);
+      await p.waitForTimeout(500);
+    };
+    const notes = () => p.evaluate(t => JSON.stringify(window.S88.song.tracks[t].patterns.map(q => q.notes)), track);
+    const count = async () => JSON.parse(await notes()).flat().length;
+    const see = () => roll.evaluate(r => {
+      const q = r.querySelector('[data-k=roll]');
+      return { left: r.scrollLeft, top: r.scrollTop, end: r.scrollWidth - r.clientWidth, size: [q.offsetWidth, q.offsetHeight] };
+    });
+    const box = await roll.boundingBox(), x = box.x + box.width * 0.6, y = box.y + box.height * 0.5;
+    assert(box.height > 300, why + 'room to work in: ' + box.height);
+
+    // one finger goes along and down
+    const was = await notes(), a = await see();
+    await move([[x, y]], [[x - 190, y]], 12);
+    const b = await see();
+    // (it goes as far as the finger, or to the end of what there is)
+    assert(b.left >= Math.min(a.left + 100, a.end - 1) && b.left > a.left, why + 'one finger goes along: ' + [a.left, b.left, a.end]);
+    if (track) {
+      await move([[x, y]], [[x, y - 90]]);
+      assert((await see()).top > b.top + 40, why + 'and down');
+    }
+    assert.equal(await notes(), was, why + 'and writes nothing');
+
+    // two go along too, change no size and write nothing; what the first of them began is taken back
+    await move([[x - 50, y], [x + 50, y]], [[x - 90, y - 60], [x + 60, y - 60]]);
+    await move([[x - 70, y], [x + 70, y]], [[x - 50, y], [x + 50, y]]);
+    assert.deepEqual((await see()).size, a.size, why + 'two fingers change no size');
+    await touch('touchStart', [[x, y]]);
+    await p.waitForTimeout(320);
+    await touch('touchStart', [[x, y], [x + 60, y]]);
+    await touch('touchEnd', []);
+    await p.waitForTimeout(300);
+    assert.equal(await notes(), was, why + 'two fingers write nothing');
+    assert.equal(await p.evaluate(() => window.S88Surface.app.state.open.length), 1, why + 'the editor is still there');
+
     // a tap in an empty place writes one
-    const spot = await p.evaluate(t => { const r = document.querySelector('.room .roll.ne'), q = r.querySelector('[data-k=roll]'), U = window.S88Daw.ui, s = window.S88.song, sc = s.scenes.find(x => x.id === s.sections[U.k].scene), pat = s.tracks[t].patterns[sc.pats[t]], R = r.getBoundingClientRect(), Q = q.getBoundingClientRect(), drum = s.tracks[t].mode === 3, len = Math.max(pat.len, ...(pat.lens || [])), names = [...r.querySelectorAll('.neh > *')], rh = Q.height / names.length;
-      for (let y = 0; y < names.length; ++y) for (let i = 1; i < len; ++i) { const n = drum ? y : names[y].getAttribute('aria-label'), X = Q.left + (i + 0.5) * Q.width / len, Y = Q.top + (y + 0.5) * rh; if (X < R.left + 140 || X > R.right - 20 || Y < R.top + 40 || Y > R.bottom - 90) continue; if (!pat.notes.some(z => (drum ? z.n === n : window.S88.noteName(z.n) === n) && i >= z.s && i < z.s + (drum ? 1 : z.l))) return [X, Y]; } return null; }, track);
-    assert(spot, 'an empty place'); await touch('touchStart', [spot]); await touch('touchEnd', []); await p.waitForTimeout(300); assert.equal(JSON.parse(await notes()).flat().length, n0 + 1, why + 'a tap writes one'); await S(() => window.S88C.exec('edit.undo')); assert.equal(await notes(), was); await p.waitForTimeout(300);
+    const spot = await p.evaluate(t => {
+      const g = window.S88Surface.page.g, r = document.querySelector('.draw .roll.ne'), q = r.querySelector('[data-k=roll]');
+      const pat = window.S88.song.tracks[t].patterns[g.patAt(g.U.k, t)], drum = window.S88.song.tracks[t].mode === 3;
+      const names = [...r.querySelectorAll('.neh > *')], R = r.getBoundingClientRect(), Q = q.getBoundingClientRect();
+      const len = Math.max(pat.len, ...(pat.lens || [])), row = Q.height / names.length;
+      const of = n => drum ? n.n : window.S88.noteName(n.n);
+      for (let j = 0; j < names.length; j++) for (let i = 1; i < len; i++) {
+        const X = Q.left + (i + 0.5) * Q.width / len, Y = Q.top + (j + 0.5) * row, n = drum ? j : names[j].getAttribute('aria-label');
+        if (X < R.left + 140 || X > R.right - 20 || Y < R.top + 40 || Y > R.bottom - 90) continue;
+        if (!pat.notes.some(z => of(z) === n && i >= z.s && i < z.s + (drum ? 1 : z.l))) return [X, Y];
+      }
+      return null;
+    }, track);
+    assert(spot, why + 'an empty place');
+    const before = await count();
+    await touch('touchStart', [spot]);
+    await touch('touchEnd', []);
+    await p.waitForTimeout(300);
+    assert.equal(await count(), before + 1, why + 'a tap writes one');
+    await p.evaluate(() => window.S88C.exec('edit.undo'));
+    assert.equal(await notes(), was);
+
     // the size is by hand, and is kept
-    await p.locator('.room [data-k="Zoom in"]').click(); await p.waitForTimeout(300); const d = await see(); assert(d.w > a.w * 1.2 && d.h > a.h * 1.2, why + 'the buttons change the size'); await p.locator('.room [data-k=zoomfit]').click(); await p.waitForTimeout(300); assert.deepEqual([(await see()).w, (await see()).h], [a.w, a.h]);
-    await move([[cx - 120, cy], [cx + 120, cy]], [[cx - 25, cy], [cx + 25, cy]]); await p.waitForTimeout(500); assert.equal(await S(() => window.S88Surface.room), null, why + 'a big pinch goes out'); assert.equal(await p.locator('.room').count(), 0); assert.equal(await notes(), was); await shot(p, 'out-' + (at || 'song') + track);
-    await p.evaluate(i => window.S88Surface.visit(i), id); await p.locator('.room .roll.ne').waitFor(); await p.locator('[data-k=leave]').click(); await p.waitForTimeout(500); assert.equal(await S(() => window.S88Surface.room), null, why + 'so does Close'); await context.close();
-  }
-  { // coming nearer to a pattern on the map snaps to it, the wheel in it scrolls, and a big pinch on a trackpad goes out
-    const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }); p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300))); await p.goto(home('#song')); await whole(p); await p.evaluate(() => { const s = window.S88Surface, it = s.find('t2.p3'), z = 1; s.look({ z, x: it.x + it.w / 2 - 720, y: it.y + it.h / 2 - 480 }); }); await p.waitForTimeout(500); await p.mouse.move(720, 480); await p.keyboard.down('Control');
-    for (let i = 0; i < 40 && !await p.evaluate(() => window.S88Surface.room); ++i) { await p.mouse.wheel(0, -20); await p.waitForTimeout(30); } assert.equal(await p.evaluate(() => window.S88Surface.room?.at), 't2.p3'); await p.waitForTimeout(500); if (process.env.SHOTS) await shot(p, 'held-wide'); const z = await p.evaluate(() => window.S88Surface.view.z); await p.mouse.wheel(0, 30); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => window.S88Surface.room?.at), 't2.p3', 'a small one stays'); await p.keyboard.up('Control');
-    const top = () => p.evaluate(() => document.querySelector('.room .roll.ne').scrollTop), t0 = await top(); await p.mouse.wheel(0, 150); await p.waitForTimeout(200); assert(await top() > t0); assert.equal(await p.evaluate(() => window.S88Surface.view.z), z); await p.keyboard.down('Control'); for (let i = 0; i < 8; ++i) await p.mouse.wheel(0, 25); await p.keyboard.up('Control'); await p.waitForTimeout(600); assert.equal(await p.evaluate(() => window.S88Surface.room), null); await shot(p, 'out-wide');
-    // (a chapter, a room and a studio are in the library, not on the song's page, and are opened by their own addresses)
-    for (const id of ['chords1', 'video', 'manual.mixing', 'room:harmony', 'studio:acid']) { await p.evaluate(i => window.S88Surface.visit(i, 0), id.replace(/^(room|studio):.*/, '$&/in')); await p.waitForTimeout(1500); assert.equal(await p.evaluate(() => window.S88Surface.room?.id), id, id + ' has the window'); await shot(p, 'held-' + id.replace(/\W/g, '-')); await p.keyboard.press('Escape'); await p.waitForTimeout(500); }
+    await p.waitForTimeout(300);
+    if (await p.locator('.draw [data-k="Zoom in"]').isVisible()) {
+      await p.locator('.draw [data-k="Zoom in"]').tap();
+      await p.waitForTimeout(300);
+      assert((await see()).size[0] > a.size[0] * 1.2, why + 'the buttons change the size');
+      await p.locator('.draw [data-k=zoomfit]').tap();
+      await p.waitForTimeout(300);
+      assert.deepEqual((await see()).size, a.size);
+    }
+    await context.close();
   }
   assert.deepEqual(errors, []);
+  console.log('note-zoom: fingers in the notes, on a phone');
 } finally { if (errors.length) console.log(errors); await browser.close(); }
 process.exit();

@@ -1350,6 +1350,9 @@ tree-clock-out = Clock out
 # Keyboards > MIDI
 tree-clock-source = Clock source
 
+# Page > Go
+tree-close = Close
+
 # Labs > The Table
 tree-cloth = Cloth
 
@@ -2903,6 +2906,9 @@ tree-go-to = Go to
 
 # Play
 tree-go-to-a-bar = Go to a bar
+
+# Page > Go
+tree-go-to-a-place = Go to a place
 
 # Arrange
 tree-go-to-the-scene = Go to the scene
@@ -4835,6 +4841,9 @@ tree-lip = Lip
 
 # A layer of the kind Wild
 tree-lips = Lips
+
+# Page > Go
+tree-list-of-places = List of places
 
 # Play
 tree-listen = Listen
@@ -8381,6 +8390,9 @@ tree-sharp = Sharp
 
 # Choice for Wind model
 tree-shehnai = Shehnai
+
+# Page > Go
+tree-shell = Shell
 
 # Song > Theory > Pitch
 tree-shift = Shift

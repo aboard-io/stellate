@@ -7,10 +7,9 @@ try {
   p.on('pageerror', e => errors.push(e.message));
   await p.goto(site + 'lib/atlas/demo.html?canvas');
   await p.waitForFunction(() => window.map?.ready && !map.moving);
-  for (const name of ['access','marks']) await p.addScriptTag({ url:site + 'lib/atlas/' + name + '.js' });
   await p.addStyleTag({ url:site + 'lib/atlas/access.css' });
   await p.evaluate(() => {
-    window.access = S88AtlasAccess.mount(document.querySelector('#map'), map);
+    window.access = S88AtlasAccess.mount(document.querySelector('#map'), map, { columns: false });
     window.words = [];
     const live = document.querySelector('.access-live');
     new MutationObserver(records => {

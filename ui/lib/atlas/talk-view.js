@@ -1,8 +1,6 @@
 // @ts-check
 // The part of the People panel for voices and screens: who is on, and the few buttons of it. What they do is
 // talk.js. It is the same on every tab of the panel, so that one can always mute and leave. MIT
-(function (root) {
-'use strict';
 /** @typedef {import('./talk.js').TalkState} TalkState */
 /** @typedef {import('./talk.js').Voice} Voice */
 
@@ -298,7 +296,4 @@ function create({ talk, name, say }) {
   return { el: strip, update, short, sign };
 }
 
-const api = { create };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasTalkView = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { create };

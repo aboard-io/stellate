@@ -42,7 +42,7 @@ body.pl { background: var(--pl-ground) }
 /* sections of one name in a row are one chip, a line between its parts; the name may run along it, and no further */
 .pl .sec.run { border-radius: 7px 0 0 7px; padding-inline-end: 0; overflow: visible; z-index: 1; box-shadow: 0 1px 1px rgba(24,30,34,.2) } .pl .sec.again { background: #fbfbfa; border-radius: 0 7px 7px 0; box-shadow: 0 1px 1px rgba(24,30,34,.2) } .pl .sec.again.run { border-radius: 0; z-index: 0 }
 .sec.again::before { content: ""; position: absolute; left: 0; bottom: 0; width: 1px; height: 6px; background: #a3abac }
-.pl .sec.tight { padding-inline-start: 5px; font-size: 12px } .pl .sec.tight:not(.run) { padding-inline-end: 3px; text-overflow: clip } .pl .sec.tiny { font-size: 11px; padding-inline-start: 3px }
+.pl .sec.tight { padding-inline-start: 5px; font-size: 12px } .pl .sec.tight:not(.run) { padding-inline-end: 0; text-overflow: clip } .pl .sec.tiny { font-size: 11px; padding-inline-start: 3px }
 .pl .sec[aria-pressed=true].run { z-index: 2; min-width: max-content; padding-inline-end: 6px } .pl .sec[aria-pressed=true] { background: var(--pl-ink) }
 .pl .sec:hover { background: #fff } .pl .sec[aria-pressed=true] { background: var(--pl-ink); color: #fff }
 .pl .addsec { position: absolute; top: 4px; min-height: 30px; min-width: 34px; padding: 0 8px !important }
@@ -79,10 +79,6 @@ body.pl { background: var(--pl-ground) }
 .rec .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--pl-hot) } .rec[aria-pressed=true] .dot { background: #fff }
 
 .draw { flex: none; height: clamp(372px, 46vh, 540px); background: #f6f7f7; border-radius: 18px 18px 0 0; box-shadow: 0 -5px 22px rgba(24,30,34,.19), 0 1px 0 #fff inset; display: flex; flex-direction: column; z-index: 6 }
-.draw.shut { height: 58px }
-.dtop { flex: none; display: flex; align-items: center; gap: 12px; padding: 11px 20px 9px; min-height: 58px }
-.dtop h2 { margin: 0; font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px }
-.dtop .sp { flex: 1 }
 .body > .pl-b { flex: none } .body { flex: 1 1 0; min-height: 0; overflow: auto; padding: 4px 20px 18px; display: flex; gap: 14px }
 .card { flex: none; background: #fff; border-radius: 13px; box-shadow: 0 1px 2px rgba(24,30,34,.14), 0 3px 10px rgba(24,30,34,.08); padding: 11px 13px 12px; display: flex; flex-direction: column; min-width: 0 }
 .card h3 { margin: 0 0 9px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px }
@@ -124,13 +120,6 @@ body.pl { background: var(--pl-ground) }
 .move small { font-weight: 500; font-size: 13px; color: var(--pl-soft) } .pl .move.on { background: var(--pl-hot); color: #fff; box-shadow: var(--pl-sunk) } .move.on small { color: #fff }
 .none { margin: auto; text-align: center; color: var(--pl-soft); font-size: 15px; max-width: 420px } .none .pl-b { margin-top: 12px; color: var(--pl-ink) }
 
-.browse { position: fixed; z-index: 40; left: 0; top: 0; bottom: 0; width: min(560px, 100vw); background: #f6f7f7; box-shadow: 10px 0 44px rgba(24,30,34,.3); display: grid; grid-template: auto 1fr / 168px 1fr; gap: 0 }
-.browse header { grid-column: 1 / 3; display: flex; gap: 10px; align-items: center; padding: 14px 16px } .browse header h2 { margin: 0; font-size: 19px; white-space: nowrap }
-.browse nav, .browse ul { overflow: auto; margin: 0; padding: 4px 8px 20px; list-style: none }
-.pl .browse nav button, .pl .browse li button { display: flex; width: 100%; text-align: start; justify-content: space-between; align-items: center; gap: 8px; min-height: 38px; padding: 4px 11px; border-radius: 9px; font-weight: 600 }
-.pl .browse li button { justify-content: flex-start; gap: 11px }
-.pl .browse button:not(.pl-b):hover { background: #e6e9e9 } .pl .browse nav button[aria-pressed=true], .pl .browse li button[aria-pressed=true] { background: var(--pl-ink); color: #fff }
-.browse li small { display: block; font-weight: 500; font-size: 13px; color: var(--pl-soft) } .browse [aria-pressed=true] small { color: #d5d9d9 } .browse nav small { color: inherit; opacity: .75 }
 .say { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--pl-ink); color: #fff; padding: 10px 18px; border-radius: 12px; font-weight: 600; box-shadow: 0 8px 28px rgba(0,0,0,.35); max-width: 90vw; pointer-events: none }
 
 .rh { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-block: 0; padding-inline: 9px 4px; font-size: 13px } .rh b { font-weight: 600; color: var(--pl-soft) } .rh.sub { padding-inline-start: 42px } .rh.off b { opacity: .5 }
@@ -159,16 +148,16 @@ body.pl { background: var(--pl-ground) }
   .bar { height: auto; grid-template-columns: 1fr auto; padding: 8px 10px; gap: 8px } .bar > div:nth-child(2) { grid-row: 2; grid-column: 1 / 3; justify-content: center } .lcd > * { padding: 0 10px !important }
   .pl .play { min-height: 44px } .work { padding: 0 8px 10px } .arr { grid-template-columns: 124px 1fr } .head { grid-template-columns: 26px 1fr auto; gap: 2px 6px; padding: 0 5px } .head .tile { width: 26px; height: 26px } .pl .head .name { font-size: 13px }
   .pl .head .s { display: none } .grid .head { grid-template-columns: 26px 1fr }  .grid .head .btns { display: none }
-  .draw { height: clamp(392px, 62vh, 620px) } .dtop { flex-wrap: wrap; padding: 9px 10px; gap: 8px } .dtop h2, .dtop .sp { display: none } .draw.shut { height: 62px; overflow: hidden } .pl .pl-seg button { padding: 0 8px } .dtop > button { display: none }
+  .pl .pl-seg button { padding: 0 8px }
   .body { padding: 4px 10px 14px } .body.stack { flex-direction: column } .side { width: 100%; flex-direction: row; flex-wrap: wrap; overflow: visible } .roll { min-height: 230px }
-  .moves { grid-template-columns: repeat(3, 1fr); flex: none } .move small, .recbar .take:not(.live) { display: none } .grid .head { gap: 2px 8px } .browse { grid-template-columns: 124px 1fr } .hide-s { display: none !important }
+  .moves { grid-template-columns: repeat(3, 1fr); flex: none } .move small, .recbar .take:not(.live) { display: none } .grid .head { gap: 2px 8px } .hide-s { display: none !important }
 }
 /* a wave's shape and time (ui/daw-moves.js) */
 .mvpick { display: flex; gap: 6px; padding: 4px } .mvpick .pl-pick { flex: 1; min-width: 0; min-height: 30px; font-size: 13px; padding-block: 0; padding-inline: 8px 22px; background-position: right 6px center } .mvpop { width: 250px; padding: 0 6px 6px } .wv { background: #f7f8f8; border-radius: 8px; overflow: hidden }
 
 /* the note editor (ui/daw-notes.js): a toolbar, the names, the grid, and how loud under it; the names, the bars and the loudness stay as it scrolls */
 .body.stack { flex-direction: column; gap: 9px; overflow: hidden; padding-bottom: 14px }
-.nebar { display: flex; align-items: center; gap: 10px; flex: none; font-size: 13px } .nebar label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600 } .nebar .sp { flex: 1 } .nebar .pl-seg button { min-width: 38px; min-height: 34px; padding: 0 9px }
+.nebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; flex: none; font-size: 13px } .nebar > * { flex: none } .nebar label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-weight: 600 } .nebar .sp { flex: 1 0 0 } .nebar .pl-seg button { min-width: 38px; min-height: 34px; padding: 0 9px }
 .pl .nebar [aria-label=Tools] button[aria-pressed=true] { background: var(--c); color: #fff } .netip { color: var(--pl-soft); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .netip b { color: var(--pl-ink); font-weight: 600 }
 .nemid { flex: 1; min-height: 0; display: flex; gap: 14px } .nei { position: relative; display: grid; grid-template-columns: var(--kw) max-content; width: max-content; min-width: 100% } .neg { position: relative } .ne canvas { position: absolute } .ner { position: sticky; top: 0; z-index: 2 }
 .nel { position: sticky; bottom: 0; z-index: 2; touch-action: none; cursor: ns-resize } .nec { position: sticky; left: 0; top: 0; z-index: 4; background: #eceeee; border-inline-end: 1px solid #c3c9c9 }
@@ -177,8 +166,27 @@ body.pl { background: var(--pl-ground) }
 .pl .nen { flex: 1; min-width: 0; height: 100%; padding-block: 0; padding-inline: 10px 2px; text-align: start; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .pl .nem { width: 26px; height: 100%; padding: 0; opacity: .55 } .pl .nem:hover, .pl .nem:focus-visible { opacity: 1 }
 .pl .nekey { display: block; width: 100%; height: var(--rh); padding-block: 0; padding-inline: 0 5px; font-size: 10px; font-weight: 600; text-align: end; border-bottom: 1px solid #e4e7e7; box-sizing: border-box; border-radius: 0 } .nx { display: none } .big .nx { display: inline } .pl .nekey { line-height: 1; white-space: nowrap } .pl .nekey.bl { width: 62%; background: #34373b; border-radius: 0 3px 3px 0 }
 .nep { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--pl-hot); display: none; pointer-events: none; z-index: 2 } .side .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } .pl .side .two .pl-b { padding: 0 6px !important; min-height: 32px; font-size: 13px }
-@media (max-width: 1100px) { .netip { display: none } }
-@media (max-width: 720px) { .nebar { overflow-x: auto; gap: 8px } .nebar > * { flex: none } .nemid { flex-direction: column; gap: 8px } .nemid .side { flex: none; flex-wrap: nowrap; overflow-x: auto; align-items: center } .nemid .side > * { flex: none } .nemid .side > p { flex: 0 1 auto; min-width: 150px } .nemid .side p { width: 190px } .nemid .side .two { display: flex } .nebar .sp { display: none } }
+@container (max-width: 1500px) { .netip { display: none } }
+@container (max-width: 720px) { .nebar { gap: 8px } .nemid { flex-direction: column; gap: 8px } .nemid > :not(.roll) { order: -1 } .nemid .side { flex: none; max-height: 40%; overflow: hidden auto; align-items: center } .nebar .sp { display: none } }
+
+/* on a phone it has two rows of tools at the most, and the notes have the rest */
+@media (max-width: 820px) {
+  .nebar { justify-content: space-between; row-gap: 3px !important }
+  .nebar .nesay { display: none }
+  .nebar .sp { display: block; flex: 1 0 100% }
+  .nebar > :first-child { flex: 1 }
+  .pl .nebar > :first-child button { flex: 1; min-width: 0; padding: 0; display: grid; place-items: center }
+  .pl .nebar button, .pl .nebar select { min-height: 44px }
+  .pl .nebar > .pl-b { width: 44px; padding: 0 !important }
+  .pl .nebar > [aria-expanded=true] { box-shadow: var(--pl-sunk); background: #dfe3e3 }
+  .nemid .side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; max-height: none }
+  .nemid .side > b { align-self: center }
+  .nemid .side > .two { grid-column: 2 / 4; order: -1 }
+  .nemid .side > b { order: -2 }
+}
+.nehint { position: absolute; left: var(--kw); right: 0; top: 40%; margin: 0; text-align: center; font-size: 15px; color: var(--pl-soft); pointer-events: none }
+.nefirst { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: none }
+.nefirst label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600 }
 
 /* the editor's grid (ui/daw-grid.js): modules on equal columns, controls in equal cells. What is in a cell never sets its size */
 .grid-lay { display: grid; grid-auto-flow: column; grid-template-rows: minmax(0, 1fr); gap: 10px; overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding: 20px } .grid-lay.phone { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: max-content; overflow: hidden auto; align-content: start }
@@ -210,6 +218,10 @@ body.pl { background: var(--pl-ground) }
 .g-cells label, .g-cells .fld { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 7px !important; width: calc(100% - 10px) !important; min-width: 0; max-width: none; min-height: 0; font-size: 13px !important; font-weight: 600 } .g-cells label .pl-pick, .g-cells .fld .pl-in { width: 100% !important; max-width: none } .g-cells .fld b { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .sw { width: 46px; height: 27px; border-radius: 14px; background: #b9bfc0; padding: 3px; box-shadow: var(--pl-sunk) } .sw i { display: block; width: 21px; height: 21px; border-radius: 50%; background: linear-gradient(#fff, #e2e5e5); box-shadow: 0 1px 3px rgba(0,0,0,.4) } .pl .sw[aria-checked=true] { background: var(--c, var(--pl-ink)) } .sw[aria-checked=true] i { margin-inline-start: 19px }
 .g-list { display: flex; flex-direction: column; gap: 8px; justify-content: center } .g-list.words { justify-content: flex-start } .g-list p { margin: 0; color: var(--pl-soft); font-size: 13px } .g-list > .pl-b { flex: none; width: 100% } .g-list > .pl-seg { flex: none } .pl .g-list > .pl-b { white-space: normal; line-height: 1.15; min-width: 0 } .pl .g-list > [data-k=desk] { gap: 4px; padding: 0 4px !important; font-size: 13px } .g-read { overflow: auto; font-size: 13px }
+.v-whole { justify-content: flex-start; overflow: auto; padding: 1px 2px 3px }
+.pl .phone > .sound.g-el { height: auto !important; min-height: 190px }
+.v-whole label { display: flex !important; flex-direction: column-reverse; gap: 4px !important; width: 100% !important; min-width: 0; max-width: none; font-size: 13px }
+.v-whole label .pl-pick { width: 100%; max-width: none }
 .pl .g-add { border: 2px dashed #c3caca; border-radius: 13px; background: none; color: var(--pl-soft); font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px } .pl .g-add:hover { color: var(--pl-ink); border-color: #929a9b; background: #fff }
 /* what is drawn in a module */
 .pads { display: grid; grid-auto-rows: 1fr; gap: 8px } .card.chord { align-items: stretch; text-align: center; padding: 10px } .ch, .songout { display: flex; gap: 6px; justify-content: space-between } .ch .rt { flex: 0 1 78px; min-width: 0 } .pl .lamps .pl-b, .pl .lamps button { min-width: 0; padding: 0 4px; margin: 0; width: 100%; box-sizing: border-box } .fd { display: flex; min-height: 0 } .songout .g-list { flex: 1; min-width: 0 }
@@ -304,18 +316,19 @@ body.pl { background: var(--pl-ground) }
 .sung-wait i { display: block; height: 100%; width: 35%; border-radius: 3px; background: var(--c); animation: sungwait 1.4s ease-in-out infinite alternate }
 @keyframes sungwait { to { transform: translateX(186%) } }
 @media (prefers-reduced-motion: reduce) { .sung-wait i { animation: none; width: 100%; opacity: .55 } }
-@media (max-width: 720px) {
+@container (max-width: 720px) {
   .pl .forsung { flex-wrap: wrap; overflow: visible } .forsung .nerows, .forsung .nezoom { display: none } .forsung select { min-height: 44px }
   .forsung > .pl-seg { flex: 1 1 100% } .forsung > .pl-seg button { flex: 1; min-height: 44px; display: grid; place-items: center } .forsung > .pl-b { min-height: 44px; min-width: 44px } .forsung > label { flex: 1 1 auto } .forsung > label select { flex: 1; min-width: 0 }
 }
-@media (min-width: 881px) { /* one row, so that the notes keep the height; what Restore gives back is in its tip */
+@container (min-width: 881px) { /* one row, so that the notes keep the height; what Restore gives back is in its tip */
   .sungbar { grid-template-columns: minmax(400px, 2.4fr) repeat(4, minmax(0, 1fr)) }
   .sung-head { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center }
-  .sung-head > div:first-child { min-height: 0; text-wrap: balance }
+  /* three lines of it always have their room, so that the notes stay under the hand while one is dragged */
+  .sung-head > div:first-child { display: grid; align-items: center; min-height: 57px; text-wrap: balance }
   .sung-head > span { display: none }
   .sung-actions .pl-b { white-space: nowrap; padding: 0 12px !important }
 }
-@media (max-width: 880px) {
+@container (max-width: 880px) {
   .sungbar { grid-template-columns: 1fr 1fr; gap: 2px 18px }
   .sung-head { grid-column: 1 / -1 }
 }

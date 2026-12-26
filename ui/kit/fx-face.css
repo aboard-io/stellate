@@ -14,6 +14,12 @@
 }
 .ff[data-more] { width: min(1180px, calc(100vw - 32px)) }
 .ff.inline { position: relative; left: auto; bottom: auto; transform: none; width: 100%; max-height: none; box-shadow: none; z-index: auto }
+/* in the place its effect is in, all of it */
+.ff.inside { position: absolute; z-index: 7; inset: 0; transform: none; width: auto; max-height: none; border-radius: 0; box-shadow: none }
+.ff.inside .ff-head { padding-inline-start: 8px }
+.ff.inside { container: face / size }
+.ff-back { width: 10px; height: 10px; border: solid currentColor; border-width: 0 0 2.5px 2.5px; rotate: 45deg }
+[dir=rtl] .ff-back { rotate: 225deg }
 .ff.inline > .ff-head > :is(.ff-icon, h2) { display: none } .ff.inline .ff-head { padding-inline-start: 8px } .picbox:empty { display: none }
 .ff.inline .ff-main > .ff-set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 4px } .ff.inline .ff-c { min-width: 80px } .ff.inline .ff-seg button { padding: 0 9px }
 .ff.inline[data-more] .ff-body { flex-direction: column } .ff.inline .ff-more { flex: none; border: 0 } .ff.inline .ff-pic { flex: none; height: 250px }
@@ -229,4 +235,13 @@
 @media (max-width: 350px) {
   .ff:has(.eq-tabs) .ff-main > .ff-set { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .ff:has(.eq-tabs) .eq-display label { grid-column: span 6 }
+}
+@container face (max-height: 520px) and (min-width: 720px) {
+  /* (a low place: the picture on the left, and beside it all that turns it, so both are seen at once) */
+  .ff-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); grid-template-rows: auto; grid-auto-rows: auto; column-gap: 20px; align-content: start }
+  .ff-main > * { grid-column: 2 } .ff-main > .ff-pic { grid-column: 1; grid-row: 1 / span 12; height: calc(100cqh - 80px); min-height: 200px }
+  .ff-main > .ff-set { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 2px; align-items: end }
+  .ff-main > .ff-set > .ff-c { min-width: 0; width: auto } .ff-main > .ff-set > .ff-c.pick { grid-column: span 2 }
+  .ff-main > .ff-say { min-height: auto; margin: 4px 0 8px } .ff-main > .ff-warn { margin: 0 0 8px }
+  .ff-main > .ff-say { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px } .ff-main .ff-side { grid-column: 1 / -1 } .ff-main > .ff-set .ff-hold { min-height: 104px } .ff-main > .ff-set .pick .ff-hold { min-height: 46px }
 }

@@ -221,6 +221,16 @@ window.S88Rooms.made.theory = async (el, g) => {
     const top = h('div', { class: 'rbar' }, h('h2', null, msg('theory-title')), choice(msg('theory-title'), [['map', msg('theory-map')], ['rhythm', msg('theory-rhythms')], ['scale', msg('theory-scales')], ['tuning', msg('theory-tunings')], ['example', msg('theory-examples')], ['why', msg('theory-this-song')]], st.tab, v => { hush(); st.tab = v; st.find = ''; g.paint(); el.scrollTop = 0; }));
     if (st.tab === 'map') el.replaceChildren(top, ...[startEl(), mapEl()].filter(Boolean));
     else el.replaceChildren(top, st.tab === 'why' ? whyEl() : shelfEl(st.tab)); };
+  window.S88Rooms.stand({
+    view: () => st.tab === 'map' ? '' : st.at[st.tab] ? st.tab + '.' + st.at[st.tab] : st.tab,
+    go(v) {
+      const [tab, ...id] = v.split('.');
+      if (!['map', 'rhythm', 'scale', 'tuning', 'example', 'why'].includes(tab)) return;
+      st.tab = tab;
+      if (id.length && get(id.join('.'))) st.at[tab] = id.join('.');
+      paint();
+    },
+  });
   paint(); return { paint, close: () => { hush(); } };
 };
 })();

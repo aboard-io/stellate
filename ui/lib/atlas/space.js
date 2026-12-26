@@ -1,8 +1,6 @@
 // @ts-check
 // WHAT IS LOADED OF A SPACE, AND WHAT TO LOAD NEXT (docs/ZUI.md, 1). It asks a Source for chunks, six at a time, the nearest the middle first,
 // drops what was seen longest ago, and never holds up a frame: what is not here yet is simply not here yet. No page in it. MIT
-(function (root) {
-'use strict';
 /** @typedef {import('./index').Chunk} Chunk */
 /** @typedef {import('./index').Source} Source */
 /** a chunk with what drawing it needs: its nodes' children, and each node's place in the chunk
@@ -44,7 +42,9 @@ function create(source, o = {}) {
     const l = [...want].filter(([id]) => !going.has(id) && (failed.get(id)?.until !== Infinity)).sort((a, b) => a[1] - b[1]);
     for (const [id, cost] of l) { if (going.size >= once) break; load(id, cost); }
   }
-  const stop = source.watch ? source.watch(ids => { let any = false; for (const id of ids) { failed.delete(id); if (held.has(id)) { stale.add(id); any = true; } texts.delete(id); } if (any || ids.length) told(); }, e => { if (o.live) o.live(e); }) : () => {};
+  /** what is being read of a text that has changed is of no use now @param {string} id */
+  function unread(id) { for (const [k, s] of reading) if (k.slice(0, k.lastIndexOf('|')) === id) { reading.delete(k); s.abort(); } }
+  const stop = source.watch ? source.watch(ids => { let any = false; for (const id of ids) { failed.delete(id); if (held.has(id)) { stale.add(id); any = true; } texts.delete(id); unread(id); } if (any || ids.length) told(); }, e => { if (o.live) o.live(e); }) : () => {};
   return {
     /** a frame begins */ begin() { ++tick; want = new Map(); },
     /** a chunk, if it is here; seen now, and asked for if it is not or has changed @param {string} id @param {number} cost @returns {Held | null} */
@@ -64,7 +64,7 @@ function create(source, o = {}) {
       let t = texts.get(id); if (!t) { t = { lines: [], total: -1, spans: new Map(), classes: [], pages: new Set(), bad: new Set(), seen: 0, url: '', type: '', file: '', note: '', whole: '', at: 0, to: 0, nums: [], data: null, form: null, sheet: null }; texts.set(id, t); if (texts.size > 60) { const q = [...texts].filter(e => e[0] !== id).sort((a, b) => a[1].seen - b[1].seen)[0]; texts.delete(q[0]); } }
       t.seen = tick;
       for (let p = Math.max(0, Math.floor(at / LINES)); p <= Math.max(0, Math.floor(to / LINES)); ++p) { const k = id + '|' + p; if (t.pages.has(p) || t.bad.has(p) || reading.has(k) || t.total >= 0 && p * LINES >= t.total && p) continue; const stop1 = new AbortController(); reading.set(k, stop1);
-        source.content(id, p * LINES, stop1.signal).then(c => { t.type = c.type; t.url = c.url || ''; t.file = c.file || ''; t.note = c.note || ''; if (c.of) { t.whole = c.of; t.at = c.at; t.to = c.to; } t.total = c.total ?? (c.lines ? c.lines.length : 0); t.classes = c.classes || t.classes; if (c.data) t.data = c.data; if (c.form) t.form = c.form; if (c.sheet) t.sheet = c.sheet; (c.nums || []).forEach((l, i) => { t.nums[(c.from || 0) + i] = l; }); (c.lines || []).forEach((l, i) => { t.lines[(c.from || 0) + i] = l; }); for (const s of c.spans || []) { const l = t.spans.get(s[0]); if (l) l.push(s); else t.spans.set(s[0], [s]); } t.pages.add(p); }).catch(() => { t.bad.add(p); t.failed = true; }).finally(() => { reading.delete(k); if (!shut) told(); }); }
+        source.content(id, p * LINES, stop1.signal).then(c => { t.type = c.type; t.url = c.url || ''; t.file = c.file || ''; t.note = c.note || ''; if (c.of) { t.whole = c.of; t.at = c.at; t.to = c.to; } t.total = c.total ?? (c.lines ? c.lines.length : 0); t.classes = c.classes || t.classes; if (c.data) t.data = c.data; if (c.form) t.form = c.form; if (c.sheet) t.sheet = c.sheet; (c.nums || []).forEach((l, i) => { t.nums[(c.from || 0) + i] = l; }); (c.lines || []).forEach((l, i) => { t.lines[(c.from || 0) + i] = l; }); for (const s of c.spans || []) { const l = t.spans.get(s[0]); if (l) l.push(s); else t.spans.set(s[0], [s]); } t.pages.add(p); }).catch(() => { t.bad.add(p); t.failed = true; }).finally(() => { if (reading.get(k) === stop1) reading.delete(k); if (!shut) told(); }); }
       return t;
     },
     get size() { return { chunks: held.size, nodes, going: going.size, texts: texts.size, wanted: want.size }; },
@@ -72,7 +72,4 @@ function create(source, o = {}) {
     source,
   };
 }
-const api = { create, LINES };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasSpace = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { create, LINES };

@@ -9,10 +9,7 @@
 // by the calendar: "312 events, 1789 to
 // 1799", with the names of some. What is known only to its year is never put on a day: it is told beside
 // the days, as "some time in 1789". Zooming in goes to what there is, and not to the blank beside it. MIT
-(function (root) {
-'use strict';
-const W = typeof require === 'function' && typeof module !== 'undefined' ? require('./when.js')
-  : /** @type {any} */ (root).S88AtlasWhen;
+import * as W from './when.js';
 
 /** @typedef {{ id: string, from: number, to: number, about: string, text: string, title: string, weight:
  * number }} Moment */
@@ -553,8 +550,5 @@ function create(o) {
   return api;
 }
 
-const api = { create, clamp, unitFor, tickFor, ticks, columns, linesOf, cell, short, dated, heading, around, AGES, COMMANDS,
+export { create, clamp, unitFor, tickFor, ticks, columns, linesOf, cell, short, dated, heading, around, AGES, COMMANDS,
   HEAD, LINE, STRIP, LABEL, LEAST };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasTime = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);

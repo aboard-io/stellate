@@ -5,13 +5,11 @@
   flex-direction: column;
   overflow: hidden;
   padding: 0;
-  font-size: calc(14px * var(--u));
-  font-weight: 500;
+  font-size: calc(var(--za-type-size-name) * var(--u));
+  font-weight: var(--za-type-weight-leaf);
   line-height: 1.4;
-  --sheet: #fff;
-  --soft: #d4d1c7;
+  --soft: var(--za-color-line);
 }
-[data-ground="black"] .atlas-access[data-view="browser"] { --sheet: #000; --soft: #55585c }
 .atlas-access[data-view="browser"][hidden],
 .atlas-access[data-view="browser"] [hidden],
 .atlas-access[data-view="browser"].barred > .access-bar { display: none }
@@ -46,7 +44,7 @@
   overflow-anchor: none;
   background: var(--sheet);
 }
-.browser-lists [role="listbox"] + [role="listbox"] { border-left: 1px solid var(--soft) }
+.browser-lists [role="listbox"] + [role="listbox"] { border-left: var(--za-shape-edge) solid var(--soft) }
 .browser-sheet { position: relative }
 .browser-sheet [role="option"] {
   position: absolute;
@@ -63,35 +61,34 @@
 .browser-sheet .tile {
   width: 1.6em;
   height: 1.6em;
-  border-radius: 6px;
+  border-radius: var(--za-shape-corner-small);
   background: var(--c, var(--soft)) center / 72% no-repeat;
 }
-.browser-sheet .part { color: var(--p); text-align: center; font-weight: 700 }
-[data-ground="black"] .browser-sheet .part { color: color-mix(in srgb, var(--p) 45%, #fff) }
+.browser-sheet .part { color: color-mix(in srgb, var(--p) var(--za-part), var(--za-color-ink)); text-align: center; font-weight: var(--za-type-weight-heading) }
 .browser-sheet small {
   font-size: .86em;
   font-variant-numeric: tabular-nums;
   color: var(--facts);
 }
 @media (hover: hover) {
-  .browser-sheet [role="option"]:hover { background: color-mix(in srgb, var(--c, #888) 14%, var(--sheet)) }
+  .browser-sheet [role="option"]:hover { background: color-mix(in srgb, var(--c, var(--edge)) 14%, var(--sheet)) }
 }
 /* Chosen: its own color, and the edge that a chosen box has on the map. */
 .browser-sheet [aria-selected="true"], .browser-sheet [aria-selected="true"]:hover {
-  background: color-mix(in srgb, var(--c, #888) 34%, var(--sheet));
-  font-weight: 700;
+  background: color-mix(in srgb, var(--c, var(--edge)) 34%, var(--sheet));
+  font-weight: var(--za-type-weight-heading);
 }
 .browser-sheet [aria-selected="true"] small { color: var(--ink) }
 .browser-sheet [aria-selected="true"][tabindex="0"] { box-shadow: inset 0 0 0 2px var(--ink) }
 .browser-grip {
   display: grid;
   place-items: center;
-  border-block: 1px solid var(--soft);
+  border-block: var(--za-shape-edge) solid var(--soft);
   cursor: row-resize;
   touch-action: none;
   background: var(--paper);
 }
-.browser-grip::after { content: ""; width: 44px; height: 4px; border-radius: 2px; background: var(--edge) }
+.browser-grip::after { content: ""; width: 44px; height: 4px; border-radius: var(--za-shape-corner-small); background: var(--edge) }
 .browser-preview { position: relative; overflow: auto; min-height: 44px; background: var(--sheet) }
 .browser-preview > .browser-map { position: absolute; inset: 0; background: var(--paper) }
 .browser-preview > :is(h2, p) { max-width: 68ch; padding: .3em 12px; margin-block: 0 }
@@ -106,19 +103,16 @@
 /* The existing readers share the browser's type floor and contrast. */
 .browser-preview .cv {
   --cq: var(--facts);
-  --k: #63248b;
-  --s: #064625;
-  --n: #732800;
-  --v: #16368b;
-}
-[data-ground="black"] .browser-preview .cv {
-  --k: #d9a8ff;
-  --s: #7fe0a8;
-  --n: #ffb27a;
-  --v: #9dbcff;
+  --cg: var(--za-color-surface);
+  --ci: var(--za-color-ink);
+  --ch: var(--za-color-mark);
+  --k: var(--za-color-code-keyword);
+  --s: var(--za-color-code-string);
+  --n: var(--za-color-code-number);
+  --v: var(--za-color-code-name);
 }
 .browser-preview .dp { --dp-soft: var(--facts) }
-.browser-preview .dp-page :is(pre, th, code) { font-size: max(.9em, 14px * var(--u)) }
+.browser-preview .dp-page :is(pre, th, code) { font-size: max(.9em, var(--za-type-size-name) * var(--u)) }
 .browser-preview .dp-page pre code { font-size: inherit }
 .browser-preview .dv { --dv-muted: var(--ink) }
 .browser-preview .cv.media p { font: inherit }

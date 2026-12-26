@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import { resolve } from 'node:path';
-import People from '../../ui/lib/atlas/people-view.js';
+import * as People from '../../ui/lib/atlas/people-view.js';
 import { buildIndex } from './index.mjs';
 import { createLive, MAX_HTTP_BYTES } from './live.mjs';
 

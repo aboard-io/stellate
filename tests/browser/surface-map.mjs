@@ -56,7 +56,7 @@ async function pictures(p, viewport) {
   assert.equal(boxes.filter(o => /^song\/p\d+$/.test(o.id)).length, parts);
   assert(boxes.some(o => /^song\/p\d+\/t/.test(o.id)));
   if (viewport.width < 500) {
-    for (const name of top.slice(1)) {
+    for (const name of top.slice(1, 10)) { // (the rest is a swipe away)
       const id = first.find(o => o.text === name).id;
       const notes = first.filter(o => o.id === id && o.role === 'note');
       assert(notes.length || cell(id).h < 60, name); // (a low box has room for its name only)
@@ -69,7 +69,8 @@ async function pictures(p, viewport) {
     for (const id of ['models', 'neural', 'kits'])
       assert(sounds.some(o => o.id === 'lib/sounds/@' + id && o.role === 'note'), id);
   } else {
-    assert(sounds.filter(o => o.id === 'lib/sounds/@shaper' && o.role === 'face').length >= 2);
+    const said = sounds.filter(o => o.op === 'text').map(o => o.text);
+    assert(said.includes('Voices') && !said.some(t => /\p{L}-$/u.test(t)), 'names are whole: ' + said);
   }
   await drawing(p, 'lib/genres');
   const house = 'lib/genres/genre:house';
@@ -114,11 +115,11 @@ async function names(p, cdp) {
       });
       return { name, inside, size, clear, covered, y };
     });
-  }, top);
+  }, (await p.evaluate(() => innerWidth)) < 500 ? top.slice(0, 10) : top); // (the rest is a swipe away)
   for (const q of labels) {
     assert(q.inside && q.size >= 13 && q.clear && !q.covered, JSON.stringify(q));
   }
-  assert(labels[0].y < labels[2].y || labels[0].y < labels[3].y);
+  assert(labels[0].y < labels.at(-1).y);
   const { nodes } = await cdp.send('Accessibility.getFullAXTree');
   const items = nodes.filter(n => !n.ignored && n.role.value === 'treeitem');
   for (const name of top) {
@@ -158,7 +159,7 @@ async function check(browser, viewport) {
   const toggle = songBar.getByRole('button', { name: 'Map', exact: true });
   const viewShape = await shape(toggle);
   const toolShape = await shape(songBar.locator('[data-k=find]'));
-  await toggle.click();
+  await p.evaluate(() => { location.hash = '#map'; });
   await rest(p);
   await names(p, cdp);
   const map = p.locator('#library-map'), plane = p.locator('#library-plane');
@@ -181,6 +182,7 @@ async function check(browser, viewport) {
     assert(await header.evaluate(el => el.scrollWidth <= el.clientWidth));
   };
   await controls('Map');
+  assert(await p.locator('.za-f:has(#library-map) > .za-h').getByRole('button').first().isVisible(), 'the way out is in the heading');
   await pictures(p, viewport);
   await button('Outline').click();
   await controls('Outline');
@@ -336,8 +338,8 @@ async function check(browser, viewport) {
   await graph(p, 'go.zoom', { by: 2 });
   await rest(p);
   const here = p.url();
-  await button('Song').click();
-  await p.locator('#daw').waitFor();
+  await graph(p, 'go.song');
+  await map.waitFor({ state: 'detached' });
   await p.goBack();
   await p.waitForURL(here);
   await rest(p);
@@ -345,7 +347,9 @@ async function check(browser, viewport) {
   await graph(p, 'go.zoom', { by: 2.3 });
   await p.waitForFunction(() => !window.S88Surface.mapped);
   await graph(p, 'go.to', { address: '#map/manual.first-song' });
-  await map.locator('.dp-page h1, .dp-page h2').first().waitFor();
+  // (a chapter is a place of its own, with one heading, and Back is the map)
+  await p.locator('.words.page h2').first().waitFor();
+  assert.equal(await map.count(), 0);
   await graph(p, 'go.to', { address: '#map/in/lib%2Fgenres%2Fgenre%3Ahouse' });
   await map.locator('.sv').getByText('Beat', { exact: true }).first().waitFor();
   const sheet = await map.locator('.sv').innerText();

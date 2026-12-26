@@ -20,6 +20,9 @@ export const adapters = Object.freeze(loaded);
 export const extraScanExts = adapters.flatMap(a => a.extensions?.scan || []);
 export const extraTextExts = adapters.flatMap(a => a.extensions?.text || []);
 export const extraTestRefExts = adapters.flatMap(a => a.extensions?.testRef || []);
+/** folders with kinds of files of a program's own (docs/ZUI-KINDS.md), so that they need not lie in the library's folder
+ * @type {string[]} */
+export const extraKinds = adapters.flatMap(a => a.kinds || []);
 export const extraCppIncludeRoots = adapters.flatMap(a => a.cppIncludeRoots || []);
 
 /** @type {Record<string, string>} */

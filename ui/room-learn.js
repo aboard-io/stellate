@@ -192,7 +192,7 @@ function theory(el,g) {
     el.replaceChildren(nav,h('div',{class:'fill lesson'},prompt,work));
     if(focus) el.querySelector('[data-k="'+focus+'"]')?.focus({preventScroll:true});
   }
-  draw(); return {paint(){},close:()=>H.close()};
+  draw(); steppable(lab.length, () => i, open); return {paint(){},close:()=>H.close()};
 }
 const deeper = window.S88L10n.table(() => ({
   bass: [msg('learn-sing-the-lowest-note-then-listen'), msg('learn-mute-the-melody-in-your-mind'), msg('learn-a-fifth-adds-a-second-pitch'), msg('learn-a-chord-tone-can-connect-the'), msg('learn-the-octave-keeps-the-same-letter'), msg('learn-aim-at-the-next-root-the'), msg('learn-trace-a-path-between-roots-short'), msg('learn-count-the-spaces-between-the-kicks'), msg('learn-an-accent-changes-emphasis-a-slide')],
@@ -255,9 +255,12 @@ async function course(el, g, id) {
         said.append(h('button', { type: 'button', class: 'pl-b', onclick: () => back ? write(back) : go(H) }, label === 'Hear a better note' && !issue ? msg('learn-hear-a-suggestion') : label));
     }
     foot.replaceChildren(...(c.legend || []).map(([t, w]) => h('span', null, h('i', { class: 'k-' + t }), w.replace(/^Cantus$/, 'Given')))); board.draw(c.view ? c.view(i, d, playing === 'example') : null); sheet.hidden = !score || fresh; if (score && !fresh) L().renderAbcInto(sheet, c.score(i, d), sheet.clientWidth || 560); }
-  open(i); const ro = new ResizeObserver(() => { if (!gone && c.view) board.draw(c.view(i, d, playing === 'example')); }); ro.observe(place);
+  open(i); steppable(n, () => i, open); const ro = new ResizeObserver(() => { if (!gone && c.view) board.draw(c.view(i, d, playing === 'example')); }); ro.observe(place);
   return { paint: () => { if (!root.S88Plain.dragging) draw(); }, close: () => { gone = true; ro.disconnect(); stop(); H.close(); } };
 }
+
+/** a lesson with steps says which one is open, for its address (ui/rooms.js) @param {number} n @param {() => number} now @param {(k: number) => void} open */
+const steppable = (n, now, open) => root.S88Rooms.stand({ view: () => String(now() + 1), go: v => { const k = Math.round(+v) - 1; if (k >= 0 && k < n && k !== now()) open(k); } });
 
 // ======================================================================= ear training
 const MORE_EAR = () => [
@@ -274,7 +277,7 @@ async function ear(el, g) {
     card.replaceChildren(h('h3', null, tidy(s.title)), h('p',{class:'soft'},[msg('learn-trace-the-direction-with-a-finger'),msg('learn-listen-for-a-low-thud-a'),msg('learn-listen-for-the-middle-pitch-of'),msg('learn-hear-the-size-of-the-jump'),msg('learn-listen-for-which-chord-feels-most'),msg('learn-listen-for-the-third-scale-degree'),msg('learn-count-half-steps-from-the-lower'),msg('learn-listen-for-the-fifth-a-diminished')][i]),
       reading(msg('learn-review-the-idea'),i===1?able+routes.drums:[2,4,7].includes(i)?able+routes.chords:'https://www.musictheory.net/lessons/31'), h('p', { class: 'task' }, tidy(s.ask)), h('button', { type: 'button', class: 'pl-b big' + (q ? '' : ' go'), 'data-k': 'hear', disabled: needs || null, onclick: () => (q ? sound(s.choices[q.c], q.alt, q.base) : ask()) }, sign('play'), q ? msg('learn-hear-it-again') : msg('learn-hear-it')), h('div', { class: 'ans' + (s.choices.length > 4 ? ' many' : ''), role: 'group', 'aria-label': msg('learn-your-answer') }, s.choices.map((c, k) => h('button', { type: 'button', class: 'pl-b' + (tried.includes(k) ? ' no' : ''), 'data-k': 'an' + k, disabled: !q || tried.includes(k) || null, onclick: () => answer(k) }, cap(c.label)))),
       h('p', { class: 'said ' + tone, role: 'status' }, needs ? msg('learn-no-drums-to-hear') : says || (q ? msg('learn-listen-then-answer') : '')), h('div', { class: 'row1' }, h('div', { class: 'dots', role: 'img', 'aria-label': msg('learn-right-in-a-row-of', { streak, value: s.need }) }, Array.from({ length: s.need }, (_, k) => h('i', { class: k < streak ? 'on' : '' }))), h('span', { class: 'soft' }, msg('learn-in-a-row-passes', { value: s.need })), h('span', { class: 'sp' }), passed() && i + 1 < all.length && h('button', { type: 'button', class: 'pl-b go', 'data-k': 'next', onclick: () => open(i + 1) }, msg('learn-next-lesson')))); }); }
-  draw(); return { paint: () => draw(), close: () => { quiet(); H.close(); }, keys: e => { const k = +e.key - 1; if (q && k >= 0 && k < all[i].choices.length && !e.metaKey && !e.ctrlKey) { answer(k); return true; } return false; } };
+  draw(); steppable(all.length, () => i, open); return { paint: () => draw(), close: () => { quiet(); H.close(); }, keys: e => { const k = +e.key - 1; if (q && k >= 0 && k < all[i].choices.length && !e.metaKey && !e.ctrlKey) { answer(k); return true; } return false; } };
 }
 
 // ======================================================================= the circle of fifths
@@ -299,7 +302,7 @@ async function circle(el, g) {
         reading(msg('learn-explore-major-scales'),able+'advanced-topics/building-major-scales.html'), h('h4', null, words(now).replace(/^./, x => x.toUpperCase())), h('div', { class: 'seven7', role: 'img', 'aria-label': msg('learn-its-notes', { value: spelt(now).join(', ') }) }, mine.map((x, j) => h('i', { class: old && !old.includes(x) ? 'new' : '' }, spelt(now)[j].replace('b', '\u266d').replace('#', '\u266f')))), old ? h('p', { class: 'soft' }, msg('learn-of-7-shared-with', { count: mine.filter(x => old.includes(x)).length, value: words(was) })) : '',
         h('button', { type: 'button', class: 'pl-b', 'data-k': 'setkey', disabled: (M.song.key || 0) === now[0] && M.song.scale === (now[1] ? 'MINOR' : 'MAJOR') || null, get title() { return msg('learn-the-notes-and-chords-move-with'); }, onclick: () => { g.act('song.modulate', { key: now[0], scale: now[1] ? 'MINOR' : 'MAJOR' }); g.say(msg('learn-the-song-is-in', { value: words(now) })); } }, msg('learn-make-it-the-song-s-key')));
       pic.innerHTML = `<svg viewBox="0 0 400 400" role="group" aria-label="${msg('learn-circle-picture').replace(/[<&"]/g, '')}">${Array.from({ length: 12 }, (_, k) => seg(k, 122, 194, 0) + seg(k, 62, 119, 1)).join('')}</svg>`; for (const s of pic.querySelectorAll('g')) { const c = [+s.dataset.n, +s.dataset.m]; s.addEventListener('click', () => press(c)); s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); press(c); } }); } }); }
-  draw(); return { paint: draw, close: () => { timers.forEach(clearTimeout); H.close(); } };
+  draw(); steppable(ROUND.length, () => i, open); return { paint: draw, close: () => { timers.forEach(clearTimeout); H.close(); } };
 }
 
 root.S88Rooms.made.learn = async (el, g, id) => {

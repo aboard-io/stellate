@@ -19,7 +19,7 @@ const barFaults = page => page.evaluate(() => {
   const name = e => (e.textContent || e.getAttribute('aria-label') || '').trim();
   const out = [];
   L.forEach((e, i) => {
-    const r = R(e), up = e.closest('.crumb'), box = up ? R(up) : B;
+    const r = R(e), box = B;
     if (r.left < box.left - 1 || r.right > box.right + 1 || r.top < B.top - 1 || r.bottom > B.bottom + 1) {
       out.push(`${name(e)} clipped (${Math.round(r.left)},${Math.round(r.right)} vs ${Math.round(box.left)},${Math.round(box.right)})`);
     }
@@ -49,14 +49,12 @@ try {
         i18nLang: window.S88L10n.lang(),
         scrollW: document.documentElement.scrollWidth,
         innerW: window.innerWidth,
-        planeDir: getComputedStyle(document.querySelector('.plane')).direction,
-        rulerDir: document.querySelector('.ruler2') ? getComputedStyle(document.querySelector('.ruler2')).direction : 'ltr',
+        rulerDir: getComputedStyle(document.querySelector('.surface .ruler')).direction,
       }));
       assert.equal(meta.lang, lang, `html lang should be ${lang}`);
       assert.equal(meta.i18nLang, lang, `S88L10n.lang() should be ${lang}`);
       assert.equal(meta.dir, ['ar', 'ur'].includes(lang) ? 'rtl' : 'ltr', `dir mismatch for ${lang}`);
-      assert.equal(meta.planeDir, 'ltr', `canvas plane stays LTR for ${lang}`);
-      assert.equal(meta.rulerDir, 'ltr', `ruler2 stays LTR for ${lang}`);
+      assert.equal(meta.rulerDir, 'ltr', `the ruler stays LTR for ${lang}`);
       assert(meta.scrollW <= meta.innerW + 1, `${lang}@${vp.width} overflow: scrollWidth=${meta.scrollW} > ${meta.innerW}`);
 
       const faults = await barFaults(page);
@@ -134,7 +132,7 @@ try {
   assert(microCount > 0, 'Microtonal piano roll keys should render');
   const hasAccidental = await page.evaluate(() => [...document.querySelectorAll('.nekey.micro')].some(e => /\uD834\uDF32|\uD834\uDF33|\u00a2/.test(e.textContent)));
   assert(hasAccidental, 'Microtonal keys should display accidentals or cent offsets');
-  const rmeterText = await page.locator('.rmeter').textContent().catch(() => '');
+  const rmeterText = await page.locator('.ruler .metre').textContent().catch(() => '');
   assert(rmeterText.includes('3+2+2/8'), 'Ruler should display cyclic meter badge: ' + rmeterText);
   console.log(`ok   cyclic meter badge (${rmeterText}) & ${microCount} microtonal piano roll keys`);
 
@@ -144,7 +142,7 @@ try {
     window.S88Surface.page.g.paint();
   });
   await page.waitForTimeout(300);
-  const freeBadge = await page.locator('.rmeter').textContent().catch(() => '');
+  const freeBadge = await page.locator('.ruler .metre').textContent().catch(() => '');
   assert(/Free/i.test(freeBadge), 'Ruler should display Free pulse badge: ' + freeBadge);
   console.log('ok   unmetered free-pulse mode');
 

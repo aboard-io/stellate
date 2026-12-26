@@ -1,7 +1,7 @@
 # STELLATE on the zooming map's module
 
 STELLATE's **Map** view uses the zooming map module in `ui/lib/atlas` (`ui/surface-atlas.js`, `ui/library-source.js`,
-`ui/lib/atlas/source-song.js`), replacing the older `surface-folders.js` map. The module gives headings that stay, previews by
+`ui/library-song.js`), replacing the older `surface-folders.js` map. The module gives headings that stay, previews by
 kind, columns, search, a file strip, addresses, and a view for low vision. The Map view itself is built; and so is the
 library beside the song (`ui/finder.js`), which has the module's columns with a preview under them.
 
@@ -12,13 +12,13 @@ library beside the song (`ui/finder.js`), which has the module's columns with a 
 | Map: the library's folders (`surface-folders.js`, removed) | A space, `ui/library-source.js`, shown by `ui/surface-atlas.js` | Done |
 | Map: the manual under the library | The same space: each document read by the module's own reader | Done |
 | The library beside the song (`ui/finder.js`): lists and a search box | The module's columns with a preview under them, from the same space | Done |
-| Map: the song | `ui/lib/atlas/source-song.js`, at the top of the space | Done |
+| Map: the song | `ui/library-song.js`, at the top of the space | Done |
 | An editor that snaps to the window | Stays the page's own. The module says that a thing was opened, and the page opens it | Done |
 
 ## The space
 
     STELLATE
-      This song       parts, sounds, notes (source-song.js)
+      This song       parts, sounds, notes (library-song.js)
       Songs           yours first, then the ones that come with it
       Sounds          by how they are made, modelled instruments first
       Effects         by what they do
@@ -60,7 +60,17 @@ Not done here: the song's own page stays as it is. It is where music is made, an
 
 ## Stellate's own adapter, roles, and audit
 
-The standalone zooming map knows nothing of Stellate. Everything specific to this repository lives behind one plug (`tools/atlas/adapters/stellate.mjs` and `tools/atlas/adapters/traits.js`, plus `ui/lib/atlas/kinds/stellate/` and `ui/lib/atlas/source-song.js`), left out by `tools/atlas/release.mjs`:
+The standalone zooming map knows nothing of Stellate. Everything specific to this repository lives behind one plug (`tools/atlas/adapters/stellate.mjs` and `tools/atlas/adapters/traits.js`, plus `ui/library-kinds/stellate/` and `ui/library-song.js`), with the names of the library's parts in `ui/atlas-start.mjs` and `ui/atlas-parts.mjs`.
+
+The map is a library with a repository of its own, Zoom Atlas, and that is the original. What is here is a fixed release of it: `ui/lib/atlas/RELEASE.json` has the version, the commit and a sum for each file. Nothing in it is changed here. A fault is mended there, with a test, and then the release is copied again:
+
+```
+node tools/atlas-vendor.mjs ../zoom-atlas    copies what is committed there
+node tools/atlas-vendor.mjs --check          says which copied files are not as they came
+```
+
+
+
 
 - **Products and five roles:** `products/products.json` supplies the top-level products, with five fixed roles per product (`Interface`, `Engine`, `Tools`, `Tests`, `Docs`) laid out with Interface and Engine on top and Tools, Tests and Docs along the bottom.
 - **Commands, globals, and SPL:** `ui/os/packages.json`, `ui/os/app/` command declarations (`C.def`, `C.defs`, `labCommands`), `S88*` global ownership, C++ include roots (`src/stellate88`, `src/vse88`, `src/host`), and `.spl` symbol scanning and syntax highlighting.

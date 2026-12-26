@@ -1,15 +1,15 @@
 // The DAW page's rows (ui/daw-rows.js): the chords, a part stretched, a transition, the tempo, the feel, a sound's level drawn over
 // the song (played with no step of undo, put back at rest, and in the export), and the video.
 import assert from 'node:assert/strict';
-import { chromium, site } from './site.mjs';
+import { chromium, home } from './site.mjs';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
 p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
 const k = s => p.locator(`[data-k="${s}"]`), ev = (f, a) => p.evaluate(f, a), settle = () => p.waitForTimeout(150), item = n => p.locator('.pl-pop [role^=menuitem]').filter({ hasText: n }).first().click();
 const drag = async (x, y, x2, y2) => { await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move((x + x2) / 2, (y + y2) / 2, { steps: 4 }); await p.mouse.move(x2, y2, { steps: 4 }); await p.mouse.up(); await settle(); };
-const mid = async l => { const r = await l.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; }, undo = async () => { await p.getByRole('button', { name: 'Undo' }).click(); await settle(); };
+const mid = async l => { const r = await l.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; }, undo = async () => { await p.getByRole('button', { name: 'Undo', exact: true }).click(); await settle(); };
 const song = () => ev(() => JSON.stringify({ ...window.S88.song, curScene: 0, tracks: window.S88.song.tracks.map(t => ({ ...t, cur: 0 })) }));
 try {
-  await p.goto(new URL('daw.html?demo=river', site).href); await p.waitForFunction(() => window.S88Daw?.ready && document.querySelector('.draw'), null, { timeout: 60000 }); await settle();
+  await p.goto(home('#t0.notes')); await p.waitForFunction(() => window.S88Surface?.whole && document.querySelector('.draw'), null, { timeout: 60000 }); await settle();
   const start = await song(), ppb = await ev(() => document.querySelector('[data-k=sec2]').offsetWidth + 2) / await ev(() => window.S88.song.sections[2].bars);
   const same = async why => assert.ok((await song()) === start, why);
   // a part, stretched by its edge: one step

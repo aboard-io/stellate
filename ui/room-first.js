@@ -228,5 +228,16 @@ root.S88First = function (el,g,reading) {
   }
   draw();
   return {paint() {},close(){closed=true;stop();player.end();house?.close();}};
+  root.S88Rooms.stand({
+    view: () => styles[store.id] ? store.id + '.' + (store[store.id].at + 1) : '',
+    go(v) {
+      const [id, step] = v.split('.');
+      if (!styles[id]) return;
+      choose(id);
+      const d = store[id], k = Math.round(+step) - 1;
+      // (no further than one has written)
+      if (k >= 0 && k < d.at) { d.at = k; save(); draw(); }
+    },
+  });
 };
 })(window);

@@ -108,6 +108,12 @@ C.defs('files', [
 C.defs('ui', [
   go('go.map', 'MAP', 'vidGlobe', 'Everything there is, on one map to zoom', () => A.nav.view(true)),
   go('go.song', 'SONG', 'pSong', 'The song’s own page, with its editor and its library', () => { A.nav.view(false); }),
+  go('go.shell', 'SHELL', 'pTable', 'How the page is laid out: classic, with the editor under the song; phone, one place at a time; or map',
+    (/** @type {any} */ c, /** @type {any} */ a) => A.nav.shell(a.name), { name: 'str' }, () => ({ name: 'classic' })),
+  go('go.side', 'LIST OF PLACES', 'pTable', 'The list of places at the side, out or away', (/** @type {any} */ c, /** @type {any} */ a) => A.nav.side(a.on), { on: 'bool?' }, () => ({})),
+  go('go.place', 'GO TO A PLACE', 'pTable', 'Open a place by its id, as go.places gives them: t0.notes, mix, room:score/in',
+    (/** @type {any} */ c, /** @type {any} */ a) => A.nav.open(a.id) !== false, { id: 'str' }, () => ({ id: 'mix' })),
+  go('go.close', 'CLOSE', 'left', 'Close the place that is in front', () => A.nav.close()),
   go('go.back', 'BACK', 'left', 'Close what is open, or go out one', () => { A.nav.back(); }),
   go('go.all', 'EVERYTHING', 'vidGlobe', 'All of it in the window', () => A.nav.all()),
   go('go.zoom', 'ZOOM', 'magnifier', 'Nearer, over 1, or further, under 1: 2 is twice as near', (/** @type {any} */ c, /** @type {any} */ a) => A.nav.zoom(a.by), { by: 'num' }, () => ({ by: 1.5 })),

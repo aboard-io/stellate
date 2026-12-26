@@ -18,6 +18,7 @@ try {
     const action = key => p.click('[data-make="' + key + '"]');
     const depth = () => p.evaluate(() => S88Doc.history.length);
     if (width === 390) await p.locator('[data-rk-act="more"]').tap();
+    else if (!await p.locator('[data-rk-act=instrument]').isVisible()) await p.click('[data-rk-act=more]');
     await p.click('[data-rk-act=instrument]');
     const track = await p.evaluate(() => S88RackStudio.state.track);
     const before = await depth();

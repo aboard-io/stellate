@@ -2,26 +2,29 @@
 // THE MAP ITSELF, with no page in it (docs/ZUI.md, 8): where the eye is, what is chosen, the lock and its way in and out, the scope, the size of type. The time is
 // given to it, so a test runs an hour of use in a second, and a terminal, a plug-in or a page all have the same map. What can be done to it is commands.js, and nothing
 // else changes it; a host calls run(), tick() and, for what is locked, answers the hooks. MIT
-(function (root) {
-'use strict';
-const need = (/** @type {string} */ f, /** @type {string} */ g) => typeof module !== 'undefined' && module.exports ? require(f) : /** @type {any} */ (root)[g];
-const A = need('./math.js', 'S88AtlasMath'), Lock = need('./lock.js', 'S88AtlasLock'), Space = need('./space.js', 'S88AtlasSpace'), Scene = need('./scene.js', 'S88AtlasScene'), Commands = need('./commands.js', 'S88AtlasCommands');
+import * as A from './math.js';
+import * as Lock from './lock.js';
+import * as Space from './space.js';
+import * as Scene from './scene.js';
+import * as Commands from './commands.js';
 const IN_MS = 220, OUT_MS = 260, TURN_MS = 520, BACK = 0.62, FILL = 0.86, HEAT_MS = 900, EDGE = 0.06;
 /** @typedef {import('./index').View} View @typedef {{ x: number, y: number, w: number, h: number }} Rect */
 /** @typedef {Rect & { at?: (z: number) => Rect }} Target */
 /** what a person has set, and undo gives back. All of it can be written down
  * @typedef {{ layer: string, scope: import('./index').Scope | null, calm: import('./index').Calm, links: boolean, type: number, ground: string, one: boolean, quiet: boolean, like: string, turn: string, follow: string | null }} Set */
 const GROUNDS = /** @type {const} */ (['paper', 'white', 'black']);
-/** @param {{ source: import('./index').Source & import('./index').MoreSource, measure: (t: string, w: number) => number, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, unit?: number, top?: number, foot?: () => number, code?: Record<string, string>, ground?: string,
- *   woke?: () => void, say?: (words: string) => void, moved?: () => void, only?: (source: any, found: any) => import('./index').Source, commands?: any[], icon?: (like: string, ink: string) => string, likes?: any[], still?: () => boolean, live?: (e: import('./index').LiveEvent) => void, wait?: (ms: number) => Promise<void>,
- *   lock?: { begin?: (L: any) => void, move?: (r: Rect) => void, arrive?: (L: any) => void, leave?: (L: any) => void, land?: () => void, pull?: (scale: number, goes: boolean) => void, edge?: () => boolean } }} o */
+/** @param {{ source: import('./index').Source & import('./index').MoreSource, measure: (t: string, w: number) => number, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, unit?: number, top?: number, foot?: () => number, ground?: string,
+ *   woke?: () => void, say?: (words: string) => void, moved?: () => void, only?: (source: any, found: any) => import('./index').Source, commands?: any[], icon?: (like: string) => string, look?: any, likes?: any[], history?: { readonly canUndo: boolean, undo(): void }, looks?: (now: any, failed: boolean) => void, still?: () => boolean, live?: (e: import('./index').LiveEvent) => void, wait?: (ms: number) => Promise<void>,
+ *   lock?: { begin?: (L: any) => void, move?: (r: Rect) => void, arrive?: (L: any) => void, leave?: (L: any) => void, land?: () => void, pull?: (scale: number, goes: boolean) => void, edge?: () => boolean } }} o
+ * looks, history: a page that keeps what is shown and how, and what was changed. It is told, and gives it back by `shows` */
 function create(o) {
   const hook = o.lock || {}, woke = o.woke || (() => {}), top = o.top || 0, still = o.still || (() => false), registry = Commands.all(o.commands);
   /** what is happening now, going cold @type {Map<string, number>} */ const heat = new Map();
   const spaceOf = (/** @type {any} */ source) => Space.create(source, { changed: woke, wait: o.wait, live: (/** @type {any} */ e) => { heat.set(e.id, Math.max(heat.get(e.id) || 0, A.clamp(+e.heat || 0, 0, 1))); if (o.live) o.live(e); woke(); } });
-  const sceneOf = (/** @type {any} */ sp) => Scene.create({ space: sp, icon: o.icon, measure: o.measure, top, unit: o.unit, code: o.code, heat, ground: o.ground });
+  const sceneOf = (/** @type {any} */ sp) => Scene.create({ space: sp, icon: o.icon, measure: o.measure, top, unit: o.unit, heat, ground: o.ground });
   /** the first level laid for this window and this way about, over the same parts */ const laid = () => { const s = /** @type {any} */ (o.source); return s.turned ? s.turned({ turn: set.turn, tall: upright }) : s; }; let upright = false;
   /** where things were when it was turned, and since when @type {{ from: Map<string, Rect>, t0: number } | null} */ let turning = null;
+  /** a theme made ready, when the host has one (src/look/compile.js) */ let wears = o.look;
   let space = spaceOf(o.source), scene = sceneOf(space); /** the whole space, while only what was found is shown @type {{ space: any, scene: any, v: View, chosen: string | null } | null} */ let whole = null;
   /** @type {View} */ let v = { x: 0, y: 0, z: 1 }; let size = { w: 1, h: 1 }, now = 0, last = 0, ready = false, floor = 1e-6, holes = 0, shut = false, why = '';
   /** @type {string | null} */ let chosen = null; /** @type {any} */ let found = null; /** @type {Record<string, number> | null} */ let foundUnder = null; /** @type {{ ids: Set<string>, under: Record<string, number>, total: number } | null} */ let lit = null;
@@ -109,16 +112,16 @@ function create(o) {
   /** @param {Target} w @param {number} z */
   const atScale = (w, z) => w.at ? w.at(z) : w;
 
-  // Width scales linearly. Height grows monotonically, gaining the
-  // unused part of each ancestor's band. Fit both at the landing scale.
+  // Width and height grow monotonically, gaining the unused part of
+  // each ancestor's band and edges. Fit both at the landing scale.
   /** @param {Target} w */
   function frameOf(w, share = FILL, lock = false) {
     const height = Math.max(1, size.h - top);
     const maxAspect = lock ? Math.max(1, size.w / 200) : Infinity;
-    const maxHeight = lock ? Math.max(w.w, w.w * size.h / 200) : Infinity;
     const fit = (/** @type {number} */ z) => {
       const r = atScale(w, z);
-      return Math.max(Math.min(r.w, r.h * maxAspect) / size.w, Math.min(r.h, maxHeight) / height) * z;
+      const most = lock ? r.w * Math.max(1, size.h / 200) : Infinity;
+      return Math.max(Math.min(r.w, r.h * maxAspect) / size.w, Math.min(r.h, most) / height) * z;
     };
     let lo = 0, hi = Math.min(1e13, share * size.w / w.w);
     while (hi < 1e13 && fit(hi) < share - 1e-12) hi = Math.min(1e13, hi * 2);
@@ -160,26 +163,34 @@ function create(o) {
   function fly(to, q = {}) {
     slide = null;
     const f = A.flight(v, to, size);
-    if (still() || q.ms === 0 || !f.ms) {
+    const ms = f.ms * scene.look.motion.fly;
+    if (still() || q.ms === 0 || !ms) {
       way = null;
       v = to;
       woke();
       moved();
       return;
     }
-    way = { at: f.at, ms: q.ms || f.ms, to, t0: now };
+    way = { at: f.at, ms: q.ms || ms, to, t0: now };
     woke();
   }
   /** the view from a place over a thing: where the middle of the window is in it, in parts of its box, and how many pixels wide it is, so that as much is open in it on any window @param {Rect} w @param {number[]} e @returns {View} */
   const eyeOn = (w, e) => {
-    const z = e[2] / w.w, r = atScale(w, z);
+    let z = e[2] / w.w;
+    // (the edges of what it is in are of one width, so it is not quite in proportion: a few steps are enough)
+    for (let i = 0; i < 40; ++i) {
+      const wide = atScale(w, z).w * z;
+      if (Math.abs(wide / e[2] - 1) < 1e-13) break;
+      z *= e[2] / wide;
+    }
+    const r = atScale(w, z);
     return { z, x: r.x + e[0] * r.w - size.w / 2 / z, y: r.y + e[1] * r.h - size.h / 2 / z };
   };
-  /** What the eye is over and from where, so that it can be come back to: by what is there and not by where that is, which changes with the files and with the window. null: it is at home */
-  function spot() {
+  /** What the eye is over and from where, so that it can be come back to: by what is there and not by where that is, which changes with the files and with the window. null: it is at home. OK: what may be named @param {((id: string) => boolean) | null} [ok] */
+  function spot(ok = null) {
     const h = home();
     if (Math.abs(v.z / h.z - 1) < 0.01 && Math.abs(v.x - h.x) * v.z < 4 && Math.abs(v.y - h.y) * v.z < 4) return null;
-    const f = scene.facing(size), s = f || { id: rootId(), ...A.place(v, { x: 0, y: 0, w: 1, h: tall() }) };
+    const f = scene.facing(size, ok), s = f || { id: rootId(), ...A.place(v, { x: 0, y: 0, w: 1, h: tall() }) };
     const at = (/** @type {number} */ n, /** @type {number} */ px) =>
       +n.toFixed(A.clamp(Math.ceil(Math.log10(Math.max(1, px))) + 1, 2, 15));
     return { id: s.id, eye: [
@@ -316,7 +327,7 @@ function create(o) {
     }
     let list = null; const covered = L && !L.going;
     if (!covered) {
-      if (goal && goal.path) for (const k of goal.path) wants.add(k); const s0 = space, s = scene.build(v, size, dt, { layer: set.layer, chosen, found: found || lit && lit.ids, under: found ? foundUnder : lit ? lit.under : null, calm: set.calm, still: still(), end: way ? way.to : null, unit: (o.unit || 1) * set.type, ground: set.ground, soon: wants, like: set.like, from: turning && turning.from, turn: turning ? (turning.t0 < 0 ? 0 : (now - turning.t0) / TURN_MS) : 1 }); if (turning && s0.peek(rootId())) { if (turning.t0 < 0) turning.t0 = now; else if (now - turning.t0 >= TURN_MS) turning = null; more = true; } wants.clear(); list = s.list; if (chosen && chosen.includes(' more ') && !scene.of(chosen)) chosen = null; more = more || s.busy || going() || !!goal; if (ready && s.holes) ++holes;
+      if (goal && goal.path) for (const k of goal.path) wants.add(k); const s0 = space, s = scene.build(v, size, dt, { layer: set.layer, chosen, found: found || lit && lit.ids, under: found ? foundUnder : lit ? lit.under : null, calm: set.calm, still: still(), end: way ? way.to : null, unit: (o.unit || 1) * set.type, ground: set.ground, look: set.ground === 'paper' ? wears : undefined, soon: wants, like: set.like, from: turning && turning.from, turn: turning ? (turning.t0 < 0 ? 0 : (now - turning.t0) / TURN_MS) : 1 }); if (turning && s0.peek(rootId())) { if (turning.t0 < 0) turning.t0 = now; else if (now - turning.t0 >= TURN_MS) turning = null; more = true; } wants.clear(); list = s.list; if (chosen && chosen.includes(' more ') && !scene.of(chosen)) chosen = null; more = more || s.busy || going() || !!goal; if (ready && s.holes) ++holes;
       if (after && !way && !goal) { if (known(after.id)) { const id = after.id; after = null; asText(id); more = true; } else if (++after.n > 120) { after = null; say('It cannot be seen here to be opened'); } else more = true; }
     }
     if (!ready && space.peek(rootId())) { ready = true; floor = home().z * 0.6; v = home(); more = true; moved(); }
@@ -341,7 +352,7 @@ function create(o) {
   }
 
   // ---- settings: every change can be taken back
-  function change(/** @type {Partial<Set>} */ n) { if (Object.keys(n).every(k => JSON.stringify(/** @type {any} */ (set)[k]) === JSON.stringify(/** @type {any} */ (n)[k]))) return false; past.push({ ...set }); if (past.length > 100) past.shift(); apply({ ...set, ...n }); moved(); return true; }
+  function change(/** @type {Partial<Set>} */ n) { if (Object.keys(n).every(k => JSON.stringify(/** @type {any} */ (set)[k]) === JSON.stringify(/** @type {any} */ (n)[k]))) return false; if (o.looks) { o.looks(n, false); return true; } past.push({ ...set }); if (past.length > 100) past.shift(); apply({ ...set, ...n }); moved(); return true; }
   let asks = 0;
   /** the map laid another way, on its way here @type {{ space: any, scene: any, fly: boolean, back: { turn: string, upright: boolean }, aim?: string } | null} */ let next = null;
   /** The map is to be laid another way. The one that is shown stays until the other is here, so a bad connection never leaves nothing */
@@ -360,7 +371,7 @@ function create(o) {
     q.space.begin(); q.space.get(id, 0); q.space.end();
     if (q.space.gone(id)) {
       next = null; q.space.close(); upright = q.back.upright;
-      if (set.turn !== q.back.turn) { set = { ...set, turn: q.back.turn }; past.pop(); }
+      if (set.turn !== q.back.turn) { set = { ...set, turn: q.back.turn }; if (o.looks) o.looks({ turn: q.back.turn }, true); else past.pop(); }
       say('The map could not be turned: it did not load. Try again');
       woke();
     } else if (q.space.peek(id) && !L) take(q);
@@ -407,6 +418,7 @@ function create(o) {
     }, () => {
       if (mine !== asks || refresh) return;
       set = { ...set, scope: null, calm: 'lit' };
+      o.looks?.({ scope: null, calm: 'lit' }, true);
       lit = null;
       unonly();
       say('That could not be looked for');
@@ -426,7 +438,11 @@ function create(o) {
     // what a command may do (commands.js). Nothing here is for a host to call but run and tick
     fly, go, stop, look, send, change, refreshActivity, say, home, beside, trade, frameOf, worldOf, placeOf,
     isLocked, going, box, still,
-    slide(/** @type {number} */ vx, /** @type {number} */ vy) { way = null; slide = { vx, vy, t0: now, ...v }; woke(); }, undo() { const p = past.pop(); if (!p) return false; apply(p); return true; }, choose(/** @type {string | null} */ id) { chosen = id; woke(); }, /** lights these, and pales the rest: with `under`, also what holds none of them */ find(/** @type {string[] | null} */ ids, /** @type {Record<string, number> | null} */ under = null) { found = ids && new (/** @type {any} */ (globalThis).Set)(ids); foundUnder = ids && under; woke(); }, away() { if (L) L.home = true; },
+    /** another look. The place is kept @param {any} l */
+    dress(l) { wears = l; woke(); },
+    /** the widths of words have changed, for a font has come */
+    forget() { scene.forget(); whole?.scene.forget(); woke(); },
+    slide(/** @type {number} */ vx, /** @type {number} */ vy) { way = null; slide = { vx, vy, t0: now, ...v }; woke(); }, /** what is shown and how is this now, and nobody is asked: for a page that keeps it @param {Partial<Set>} n */ shows(n) { if (Object.keys(n).some(k => JSON.stringify(/** @type {any} */ (set)[k]) !== JSON.stringify(/** @type {any} */ (n)[k]))) { apply({ ...set, ...n }); moved(); } }, undo() { if (o.history) { if (!o.history.canUndo) return false; o.history.undo(); return true; } const p = past.pop(); if (!p) return false; apply(p); return true; }, choose(/** @type {string | null} */ id) { chosen = id; woke(); }, /** lights these, and pales the rest: with `under`, also what holds none of them */ find(/** @type {string[] | null} */ ids, /** @type {Record<string, number> | null} */ under = null) { found = ids && new (/** @type {any} */ (globalThis).Set)(ids); foundUnder = ids && under; woke(); }, away() { if (L) L.home = true; },
     zooming(/** @type {{ at: (t: number) => View, ms: number, to: View }} */ q) { slide = null; way = { ...q, t0: now }; woke(); },
     spot, facing() { const s = scene.facing(size); return s ? scene.of(s.id) : null; }, get edge() { return hook.edge ? hook.edge() : true; },
     get view() { return camera(v); },
@@ -447,7 +463,7 @@ function create(o) {
     get sliding() { return !!slide; },
     known, get goal() { return goal && goal.id; },
     get L() { return L; },
-    get canUndo() { return past.length > 0; },
+    get canUndo() { return o.history ? o.history.canUndo : past.length > 0; },
     lock, heat, get space() { return space; }, get scene() { return scene; }, get holes() { return holes; }, set holes(n) { holes = n; }, traits: traitsOf, asText, get moving() { return !!way || !!slide || going() || !!goal || !!after || !!turning || !!next; }, get why() { return why; }, commands: registry,
     /** do a command. Gives what it said, or false when it cannot be done now (and then nothing has changed; `why` says why) @param {string} id @param {any} [args] @param {number} [t] */
     run(id, args, t) { if (t != null) now = Math.max(now, t); const c = registry.get(id); if (!c) { why = 'there is no command ' + id; return false; } const bad = Commands.wrong(c.input, args || {}); if (bad) { why = bad; return false; } const can = c.when ? c.when(m) : true; if (can !== true) { why = typeof can === 'string' ? can : 'not now'; return false; } why = ''; const said = c.does(m, args || {}); if (!c.reads) woke(); if (typeof said === 'string') { if (!c.reads) say(said); return said; } return true; },
@@ -456,7 +472,4 @@ function create(o) {
   };
   return m;
 }
-const api = { create, GROUNDS, FILL };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasModel = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { create, GROUNDS, FILL };

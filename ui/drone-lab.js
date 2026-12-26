@@ -685,6 +685,8 @@ function mount(container, host) {
   const M = root.S88;
   if (!M.TABLE_ROM.some(x => x.name === 'VOWEL CUBE') && !lab.tables) lab.tables = M.loadTables().then(() => { if (lab.box === container && container.isConnected) draw(); }, () => { lab.tables = null; }); // (the waves the cubes show)
   settled.key = ''; if (!lab.raf) next(false); else wake();
+  // (the program it started from is in the address. One that a person saved is theirs alone)
+  if (!hosted) root.S88Rooms?.stand({ view: () => D.PRESETS.some(p => p.id === st().preset) ? st().preset : '', go: v => { if (v !== st().preset && D.PRESETS.some(p => p.id === v)) run('use', { value: v }); } });
   if (!lab.timer) lab.timer = root.setInterval(() => { if (lab.box && !lab.box.isConnected && ++lab.gone > 2) unmount(); else if (lab.box && lab.box.isConnected) lab.gone = 0; }, 200); // (the page left without a word: silent)
 }
 function unmount() { inner.stop(); root.clearTimeout(settled.nap); settled.nap = 0; if (lab.page) lab.page.stop(); lab.page = null; if (lab.pop) lab.pop.close(); if (lab.wire) lab.wire.remove(); lab.wire = null; lab.held = null; stop(); deaf(); P.source = P.changed = P.other = null; root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; lab.hosted = null; }

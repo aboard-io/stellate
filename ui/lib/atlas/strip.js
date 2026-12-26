@@ -1,13 +1,17 @@
 // @ts-check
 // THE FILMSTRIP: what is beside the open thing, each with its name and a small picture, to go from one to the next. It is kept
 // while one is changed for another, so that it does not jump. MIT
-(function (root) {
-'use strict';
+import * as Sheet from './sheet.js';
+import { drawer } from './src/draw/canvas.js';
+import { measurer } from './src/draw/measure.js';
 /** @typedef {{ id: string, name: string }} Item */
 /** @typedef {{ lines?: string[], spans?: number[][], classes?: string[], url?: string, sheet?: any }} Preview */
 
 const W = 132, H = 74, AT_ONCE = 4;
 const INKS = /** @type {Record<string, string>} */ ({ keyword: '#7b2cbf', string: '#0b6b3a', comment: '#8a8980', number: '#a33d00', name: '#1846c7' });
+
+const SHEET = /** @type {Record<string, string>} */ ({ ink: '#1c1e21', soft: '#55585c', track: '#d3dadd', accent: '#2456b8' });
+/** @type {import('./src/draw/measure.js').Measurer | null} */ let measured = null;
 
 /** Where a text begins to say something of its own. Every file of a large repository starts with the same licence, and a strip of those is a strip
  * of one picture @param {string[]} lines */
@@ -26,7 +30,7 @@ function afterLicence(lines) {
 /** The first lines of a text, as small as print seen from across a room
  * @param {HTMLCanvasElement} cv @param {Preview} p */
 function draw(cv, p) {
-  const k = 2, c = cv.getContext('2d');
+  const k = 2, c = cv.getContext('2d'), type = measured || (measured = measurer());
   if (!c) return;
   cv.width = W * k;
   cv.height = H * k;
@@ -35,16 +39,11 @@ function draw(cv, p) {
   c.fillRect(0, 0, W, H);
   if (p.sheet) {
     // (set as it would be in a box four times as large: small print, with its headings to be told apart)
-    const by = 0.42, l = /** @type {any} */ (root).S88AtlasSheet.lay(p.sheet, (W - 12) / by, (H - 8) / by, (/** @type {string} */ t, /** @type {number} */ w) => { c.font = `${w} 100px "Avenir Next", system-ui, sans-serif`; return c.measureText(t).width / 100; }, [13]);
-    const inks = /** @type {Record<string, string>} */ ({ ink: '#1c1e21', soft: '#55585c', track: '#d3dadd', accent: '#2456b8' });
+    const by = 0.42, l = Sheet.lay(p.sheet, (W - 12) / by, (H - 8) / by, type.measure, [13]);
     c.translate(6, 4);
     c.scale(by, by);
-    for (const m of l.marks) {
-      c.fillStyle = inks[m.ink] || m.ink;
-      if (m.op === 'rect') { c.fillRect(m.x, m.y, m.w, m.h); continue; }
-      c.font = `${m.weight} ${m.size}px "Avenir Next", system-ui, sans-serif`;
-      c.fillText(m.text, m.x, m.y);
-    }
+    drawer(c, { type })(l.marks.map(m => ({ ...m, a: 1, color: SHEET[m.ink] || m.ink,
+      ...(m.op === 'rect' ? { op: 'rect', r: 0 } : { op: 'text', most: m.w, role: 'line' }) })));
     return;
   }
   const lines = (p.lines || []).slice(0, 120), top = afterLicence(lines);
@@ -52,7 +51,7 @@ function draw(cv, p) {
   lines.forEach((line, i) => {
     if (i < top || y > H + 4) return;
     const head = /^#{1,6}\s/.test(line), size = head ? 6.5 : 4.4;
-    c.font = `${head ? 700 : 400} ${size}px ${head ? '"Avenir Next", system-ui, sans-serif' : 'ui-monospace, Menlo, monospace'}`;
+    c.font = head ? type.fontOf(700, size) : type.fontOf(0, size).replace('500', '400');
     const step = c.measureText('0').width, text = line.slice(0, 60).replace(/\t/g, '  ');
     c.fillStyle = '#2b2b28';
     c.fillText(head ? text.replace(/^#+\s*/, '') : text, 6, y);
@@ -184,7 +183,4 @@ function cells(text, by) {
   if (cell || row.length) { end(); rows.push(row); }
   return rows.filter(r => r.length > 1 || r[0]);
 }
-const api = { create, cells };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasStrip = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { create, cells };

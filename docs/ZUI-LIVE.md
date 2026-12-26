@@ -161,11 +161,12 @@ and when. A TURN server passes on what it cannot read. None is ever used unless 
 ## The binding: `ui/lib/atlas/peer-link.js`
 
 ```js
-const link = S88AtlasPeerLink.create({ room: 'all', send: m => live.send(m), change, here, state, refused, missed });
+import * as PeerLink from './lib/atlas/peer-link.js';
+const link = PeerLink.create({ room: 'all', send: m => live.send(m), change, here, state, refused, missed });
 const live = source.connectLive({ '*': link.hear, ...handlers });
 ```
 
-Load `peers.js`, then `peer-link.js`. `iceServers` is empty unless given: peers find each other on this machine
+`iceServers` is empty unless given: peers find each other on this machine
 and this network, and nobody outside is asked. The key pair (not extractable) and the machine's snapshot are in
 IndexedDB, `zoom-atlas-peers`; Web Locks keep two tabs from being the same peer.
 

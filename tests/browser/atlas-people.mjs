@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { BRIDGE, plain } from '../../tools/atlas/plain.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { startServer } from '../../tools/atlas/server.mjs';
@@ -23,18 +24,20 @@ async function page(width, token) {
   p.on('pageerror', err => errors.push(err.message));
   await p.goto(server.url + '/manifest.json');
   await p.setContent('<header class="ab" id="bar"></header><main id="map"></main>');
-  for (const file of ['vendor/tlo/text', 'atlas-page', 'lib/atlas/people-view', 'lib/atlas/rich']) {
+  for (const file of ['vendor/tlo/text', 'lib/atlas/look', 'atlas-page', 'lib/atlas/people-view', 'lib/atlas/rich']) {
     await p.addStyleTag({ path: 'ui/' + file + '.css' });
   }
-  for (const file of ['vendor/tlo/doc', 'vendor/tlo/text', 'lib/atlas/doc-view', 'lib/atlas/source-http',
-    'lib/atlas/marks', 'lib/atlas/rich', 'lib/atlas/people-view']) {
-    await p.addScriptTag({ path: 'ui/' + file + '.js' });
-  }
+  for (const file of ['doc', 'text']) await p.addScriptTag({ path: 'ui/vendor/tlo/' + file + '.js' });
+  await p.addScriptTag({ content: plain(BRIDGE) });
   await p.evaluate(token => {
+    window.beats = new Set();
+    const begin = window.setInterval, end = window.clearInterval;
+    window.setInterval = (f, ms, ...a) => { const n = begin(f, ms, ...a); if (ms === 30000) beats.add(n); return n; };
+    window.clearInterval = n => { beats.delete(n); end(n); };
     window.place = 'f:sample.js';
     window.source = S88AtlasSourceHttp.create({ base: '/atlas', mode: 'server', token });
     window.people = S88AtlasPeople.create({
-      source, me: token ? 'ada' : 'owner',
+      source, me: token ? 'ada' : 'owner', parts: { talk: null },
       goTo: id => { window.visited = id; },
       placeOf: () => ({ id: place, quote: 'const size = 1;', block: 0 }),
       nameOf: id => id === 'system' ? 'System' : 'sample.js',
@@ -241,6 +244,19 @@ async function run() {
   await desk.locator('.people-panel', { hasText: 'Added 1 answer.' }).waitFor();
   await desk.locator('.pp-list', { hasText: 'Pasted from a model' }).waitFor();
   assert.equal(await box.isVisible(), false);
+  // nothing runs each half minute while the page is not seen, nor after it has gone
+  const beating = await desk.evaluate(() => {
+    const out = [beats.size], turn = hidden => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
+      document.dispatchEvent(new Event('visibilitychange'));
+      out.push(beats.size);
+    };
+    turn(true); turn(false); turn(false); turn(true);
+    dispatchEvent(new Event('pagehide'));
+    turn(false);
+    return out;
+  });
+  assert.deepEqual(beating, [1, 0, 1, 1, 0, 0]);
   assert.deepEqual(errors, []);
   console.log('PASS two people, phone, desktop, keyboard, type, contrast, follow and server round trip');
 }

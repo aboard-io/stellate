@@ -4,9 +4,9 @@
 // size it is read at, so that a screen reader and a keyboard have the same events as a finger. An event is
 // opened on the map's page, which has the
 // article and the filmstrip of the events beside it. MIT
-(() => {
-'use strict';
-const W = /** @type {any} */ (window), When = W.S88AtlasWhen, T = W.S88AtlasTime,
+import * as T from './lib/atlas/time.js';
+import * as When from './lib/atlas/when.js';
+const W = /** @type {any} */ (window),
   params = new URLSearchParams(location.search);
 const $ = (/** @type {string} */ s) => /** @type {HTMLElement} */ (document.querySelector(s)),
   at = params.get('from-server') || 'time/';
@@ -390,5 +390,4 @@ new ResizeObserver(size).observe(main);
   keys();
   await time.ready();
   W.timeReady = true;
-})();
 })();

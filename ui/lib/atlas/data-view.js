@@ -1,7 +1,5 @@
 // @ts-check
 // Read parsed JSON in a locked Atlas view. Only mount needs a page. MIT
-(function (root) {
-  'use strict';
 
   /** @typedef {'text'|'number'|'yes/no'|'color'|'list'|'object'|'mixed'} Kind */
   /** @typedef {{key:string, type:Kind, share:number, numeric:boolean, long:boolean}} Column */
@@ -1246,9 +1244,4 @@
     };
   }
 
-  const api = { shape, mount };
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { ...api, heights, average, lines, codeLike };
-  }
-  /** @type {any} */ (root).S88AtlasData = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+  export { average, codeLike, heights, lines, mount, shape };

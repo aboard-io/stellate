@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium } from './site.mjs';
+import { chromium, root } from './site.mjs';
 import { room } from './room.mjs';
 
-const shots = process.env.SHOTS || 'SHOTS';
+const shots = process.env.SHOTS || join(root, 'build/shots');
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const errors = [];

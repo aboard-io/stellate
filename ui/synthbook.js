@@ -679,6 +679,13 @@ function mount(container, host) {
   }
   Desk().listeners.add(opened);
   book();
+  // (a record is said by its id, a drawing after page., and the notebook's index as it is called)
+  root.S88Rooms?.stand({
+    view: () => runtime.pageId === 'book' ? Desk().record?.id || '' : runtime.pageId === 'toc' ? 'toc' : 'page.' + runtime.pageId,
+    go(v) {
+      if (v === 'toc') goTo('toc'); else if (v.startsWith('page.')) goTo(v.slice(5)); else Desk().open(v).then(() => { if (runtime.pageId !== 'book') book(); }, console.warn);
+    },
+  });
 }
 
 function stop() {

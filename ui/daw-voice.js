@@ -30,16 +30,21 @@ window.S88Daw.plug('sound', g => {
       if (window.S88Hosts?.face(S(), t)) g.U.rackDetail = t;
       g.enter('room:face');
     };
+    const keep = e => g.ask(e.currentTarget, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) }));
     const rooms = [
-      !rack && fld(btn(pad ? msg('voice-shape-drum') : msg('voice-shape-it'), 'shapeit',
+      !rack && btn(pad ? msg('voice-shape-drum') : msg('voice-shape-it'), 'shapeit',
         () => g.enter('room:neuron'), { title: msg('voice-its-voices-and-what-moves-them') }),
-      msg('voice-its-voices')),
-      (host || pic) && fld(btn(host ? msg('voice-open-face', { kind: host.kind }) :
-        msg('voice-open-the-instrument'), 'face', open,
-        { title: msg('voice-as-large-as-the-page') }), g.nice(host ? host.name : pic.name)),
-      !rack && fld(btn(msg('voice-keep-it'), 'keepmine', e => g.ask(e.currentTarget, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) }))), msg('voice-as-my-own'))];
-    const tune = tr.mode !== 3 && [g.G.pick(msg('voice-tuning'), A.tuningOpts(tr.tuning, { label: msg('voice-song-tuning') }).map(o => g.nice(o.label || o)), tr.tuning ? A.tuningAt(tr.tuning) : 0, v => { act('track.tuning', { value: v }); if (!g.playing()) g.hearSoon(t); }), fld(btn(msg('voice-all-tunings'), 'tunings', () => g.enter('room:tuning')), msg('voice-heard-and-drawn'))];
-    return { id: 'whole' + t, first: 1, name: msg('voice-whole-sound'), most: 4, sections: [{ list: [...rooms, ...(tune || [])].filter(Boolean) }] }; };
+      (host || pic) && btn(host ? msg('voice-open-face', { kind: host.kind }) : msg('voice-open-the-instrument'), 'face', open,
+        { title: g.nice(host ? host.name : pic.name) + ', ' + msg('voice-as-large-as-the-page') }),
+      !rack && btn(msg('voice-keep-it'), 'keepmine', keep, { title: msg('voice-as-my-own') })];
+    const tuned = v => { act('track.tuning', { value: v }); if (!g.playing()) g.hearSoon(t); };
+    const tunings = A.tuningOpts(tr.tuning, { label: msg('voice-song-tuning') }).map(o => g.nice(o.label || o));
+    const tune = tr.mode !== 3 && [
+      g.G.pick(msg('voice-tuning'), tunings, tr.tuning ? A.tuningAt(tr.tuning) : 0, tuned),
+      btn(msg('voice-all-tunings'), 'tunings', () => g.enter('room:tuning'), { title: msg('voice-heard-and-drawn') })];
+    // (a few buttons: one under another, and no wider than they are)
+    const list = h('div', { class: 'g-list v-whole' }, rooms, tune);
+    return { id: 'whole' + t, first: 1, name: msg('voice-whole-sound'), sections: [{ w: [2, 2, 2], fits: true, body: list }] }; };
 
   // ======================================================================= lyrics & singing language (restored Lyric field, docs/MOVE.md)
   const lyrics = () => {

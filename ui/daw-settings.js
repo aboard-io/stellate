@@ -1,5 +1,5 @@
 // ANY SETTING THERE IS, as a control, from the song's schema: the DAW page's modules show these with More (ui/daw.js), and the surface
-// close to (ui/surface-map.js). A setting added to the schema is on both. Defines window.S88DawSettings: a function of the page's helpers (g).
+// close to (ui/daw-grid.js). A setting added to the schema is on both. Defines window.S88DawSettings: a function of the page's helpers (g).
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
@@ -21,17 +21,17 @@ const reads = d => v => {
 window.S88DawSettings = g => {
 const { nice, edit, K } = g, pad = (at, a, b, label) => { const F = OPF.fields, v = deep(S(), at); return CT.pad({ id: at.concat(a).join('.'), label, x: { label: msg('settings-x'), value: v[a] ?? 0, min: F[a].min, max: F[a].max }, y: { label: msg('settings-y'), value: v[b] ?? 0, min: F[b].min, max: F[b].max }, set: (q, id) => edit([O.set(at.concat(a), q[0]), O.set(at.concat(b), q[1])], 'PLACE IN THE CUBE', id), done: g.paint }); }, S = g.S || (() => M.song);
 // ======================================================================= any setting there is, from the schema
-const pick = (label, list, now, put) => h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'aria-label': label, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now }, nice(x) || msg('settings-none')))), h('b', null, label));
+const pick = (label, list, now, put, id) => h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': id, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now }, nice(x) || msg('settings-none')))), h('b', null, label));
 /** one setting: a knob, a list, a switch or words. Nothing for what is not a setting (a drawing, a table of numbers) */
 const one = (path, s, c, o = {}) => CT.tag(one1(path, s, c, o), path[path.length - 1], o.label || word(path[path.length - 1]));
 function one1(path, s, c, o = {}) {
   const k = path[path.length - 1], now = deep(S(), path), label = o.label || word(k), d = T.how(s, k, o), at = now ?? d.def, put = v => edit([O.set(path, v)], label.toUpperCase());
   if (now === undefined && s.nullable) return null;
-  if (d.control === 'chosen') return d.values && typeof d.values[0] !== 'string' ? null : pick(label, d.choices, d.values ? d.values.indexOf(at) : at, i => put(d.values ? d.values[i] : i));
-  if (d.control === 'switched' && s.bool) return h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!at), 'aria-label': label, onclick: () => put(at ? 0 : 1) }, h('i')), h('b', null, label));
+  if (d.control === 'chosen') return d.values && typeof d.values[0] !== 'string' ? null : pick(label, d.choices, d.values ? d.values.indexOf(at) : at, i => put(d.values ? d.values[i] : i), path.join('.'));
+  if (d.control === 'switched' && s.bool) return h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'data-k': path.join('.'), 'aria-checked': String(!!at), 'aria-label': label, onclick: () => put(at ? 0 : 1) }, h('i')), h('b', null, label));
   if (d.curve) return knob({ id: path.join('.'), k, label, about: o.about, value: T.placeAt(d, at) * 100, color: c, format: v => reads(d)(T.valueAt(d, v / 100)), set: (v, id) => edit([O.set(path, T.valueAt(d, v / 100))], label.toUpperCase(), id), done: g.paint });
   if (s.t === 'int' || s.t === 'num') return K(label, path, { min: s.min, max: s.max, def: s.def, mid: d.mid, color: c, about: o.about, step: d.step || 1, format: s.max - s.min <= 20 && s.t === 'num' ? reads(d) : null });
-  if (d.control === 'typed') return h('label', { class: 'fld' }, h('input', { class: 'pl-in', 'aria-label': label, value: now ?? '', maxlength: s.max, onchange: e => put(e.target.value) }), h('b', null, label));
+  if (d.control === 'typed') return h('label', { class: 'fld' }, h('input', { class: 'pl-in', 'aria-label': label, 'data-k': path.join('.'), value: now ?? '', maxlength: s.max, onchange: e => put(e.target.value) }), h('b', null, label));
   return null;
 }
 const group = CT.modules;
@@ -55,6 +55,7 @@ const EQHZ = { lowF: M.eqLowHz, midF: M.eqMidHz, mid2F: M.eqMidHz, highF: M.eqHi
 const EQ0 = () => Object.assign({}, A.EQ_DEF, M.EQ_MORE());
 const tones = (at, c, keys) => keys.map(k => { const E = at.concat('eq'), gain = !EQSAY[k], e = deep(S(), E); return knob({ id: E.concat(k).join('.'), k, label: k === 'cut' ? msg('settings-low-cut') : word(k), min: 0, max: 127, def: EQ0()[k], mid: gain, value: Object.assign(EQ0(), e)[k], color: c, format: EQHZ[k] ? v => v < 1 && EDGE.has(k) ? msg('settings-off') : Units.hz(EQHZ[k](v)) : EQSAY[k] ? v => Units.number(M.eqQ(v), { places: 1 }) : (v => Units.db(M.eqDb(v), { places: 1, sign: true })),
   set: (v, id) => { const e = deep(S(), E); edit([e && e.on !== 0 ? O.set(E.concat(k), v) : O.set(E, Object.assign({}, A.EQ_DEF, e, { on: 1, [k]: v }))], 'TONE', id + k + E.join('.')); }, done: g.paint }); });
-return { pad, word, LISTS, pick, one, BY: T.BY, kindOf, group, every, PF, OPF, MIXF, FXF, TF, FILT, FILT2, filters, COL, layer, tones };
+const MICS = ['micPair', 'micLX', 'micLY', 'micRX', 'micRY', 'micHeight', 'micPattern'];
+return { MICS, pad, word, LISTS, pick, one, BY: T.BY, kindOf, group, every, PF, OPF, MIXF, FXF, TF, FILT, FILT2, filters, COL, layer, tones };
 };
 })();

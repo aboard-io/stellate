@@ -93,7 +93,7 @@ ok(sysChunk.names[0] === 'STELLATE 88', 'Stellate adapter sets root name to STEL
 ok(sysChunk.ids.includes('p:studio') && sysChunk.ids.includes('p:engine'), 'products from products.json present');
 const studioIdx = sysChunk.ids.indexOf('p:studio');
 ok(sysChunk.names[studioIdx] === 'Studio' && sysChunk.notes[studioIdx].includes('Arrange'), 'product name and does present');
-ok(repoIdx.nodes.has('s:ui/lib/atlas/math.js#strips'), 'JS function symbol scanned');
+ok(repoIdx.nodes.has('s:ui/lib/atlas/math.js#flight'), 'JS function symbol scanned');
 ok(repoIdx.nodes.has('s:ui/os/app/shell.js#transport.play'), 'ui/os command symbol scanned');
 ok(repoIdx.nodes.has('s:ui/spl/libraries/cube-frames.spl#sine'), 'SPL def symbol scanned');
 ok(repoIdx.nodes.has('s:docs/ZUI.md#1. Chunks, not everything'), 'Markdown heading symbol scanned');

@@ -7,7 +7,7 @@ import { room, held, whole } from './room.mjs';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=metal', '--enable-gpu'] }), errors = [];
 const open = path => room(b, path, { errors, page: null, viewport: { width: 1440, height: 900 } });
 /** the way in from the song: Perform, and the picture of the Tape */
-const goIn = async page => { await whole(page); await page.locator('[data-k="Whole song:moves"]').click(); await page.locator('[data-k=doortape]').click(); const p = held(page, 'lab:tape-table'); await p.ready(); await p.locator('.tt-room').waitFor({ timeout: 60000 }); return p; };
+const goIn = async page => { await whole(page); await page.evaluate(() => window.S88Surface.visit('moves')); await page.locator('[data-k=doortape]').click(); const p = held(page, 'lab:tape-table'); await p.ready(); await p.locator('.tt-room').waitFor({ timeout: 60000 }); return p; };
 const fromSong = async o => { const page = await b.newPage({ viewport: { width: 1440, height: 900 }, ...o }); page.on('pageerror', e => errors.push(String(e.stack).slice(0, 400))); await page.goto(home('')); return goIn(page); };
 const T = (p, f, a) => p.evaluate(([f, a]) => { const w = window.S88TapeTable.page().w; return new Function('w', 'a', 'return (' + f + ')(w, a)')(w, a); }, [String(f), a]);
 const now = p => T(p, w => { const n = { ...w.S88App.tapeNow() }; delete n.tape; return n; }), table = p => T(p, w => JSON.parse(JSON.stringify(w.S88.song.tapeTable || null)));

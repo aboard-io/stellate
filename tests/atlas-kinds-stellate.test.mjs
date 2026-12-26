@@ -1,13 +1,13 @@
 // Check what the Stellate readers take from small, hand-written examples. MIT
-import { read as song } from '../ui/lib/atlas/kinds/stellate/song.mjs';
-import { read as rack } from '../ui/lib/atlas/kinds/stellate/rack.mjs';
-import { read as effect } from '../ui/lib/atlas/kinds/stellate/effect.mjs';
-import { read as studio } from '../ui/lib/atlas/kinds/stellate/studio.mjs';
-import { read as picture } from '../ui/lib/atlas/kinds/stellate/picture.mjs';
-import { read as instrument } from '../ui/lib/atlas/kinds/stellate/instrument.mjs';
-import { read as library } from '../ui/lib/atlas/kinds/stellate/library.mjs';
-import { read as genre } from '../ui/lib/atlas/kinds/stellate/genre.mjs';
-import { read as preset } from '../ui/lib/atlas/kinds/stellate/preset.mjs';
+import { read as song } from '../ui/library-kinds/stellate/song.mjs';
+import { read as rack } from '../ui/library-kinds/stellate/rack.mjs';
+import { read as effect } from '../ui/library-kinds/stellate/effect.mjs';
+import { read as studio } from '../ui/library-kinds/stellate/studio.mjs';
+import { read as picture } from '../ui/library-kinds/stellate/picture.mjs';
+import { read as instrument } from '../ui/library-kinds/stellate/instrument.mjs';
+import { read as library } from '../ui/library-kinds/stellate/library.mjs';
+import { read as genre } from '../ui/library-kinds/stellate/genre.mjs';
+import { read as preset } from '../ui/library-kinds/stellate/preset.mjs';
 
 /** @param {string} folder @param {string} text @param {string} [name] */
 function file(folder, text, name = 'test.spl') {

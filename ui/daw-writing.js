@@ -341,12 +341,15 @@ const TABS = window.S88L10n.table(() => ([
   ['plays', msg('writing-tabs-as-it-plays')],
   ['subs', msg('writing-tabs-subs')]
 ])), MAKE = { change, transforms, plays: rules, subs };
-/** the end of the toolbar: what the pencil writes, and the way in */
-const bar = (x, writes) => [!x.drum && writes && h('label', null, msg('writing-writes'), h('select', { class: 'pl-pick necs', 'data-k': 'chord', 'aria-label': msg('writing-what-a-press-writes'), onchange: e => { const t = A.U.roll.tool; x.run('roll.chord', { value: e.target.selectedIndex }); A.U.roll.tool = t; paint(); } }, M.CHORDS.map((c, i) => h('option', { selected: i === chord() }, CHORDS[c] || nice(c))))),
-  h('button', { type: 'button', class: 'pl-b', 'data-k': 'more', 'aria-expanded': String(shown(x)), title: msg('writing-change-what-is-written-or-what'), onclick: () => { const was = shown(x); x.front(); W.on = !was; W.box = false; paint(); } }, shown(x) ? msg('writing-less') : msg('app-more'), icon(shown(x) ? 'back1' : 'fwd', 12))];
+/** for the toolbar: what the pencil writes */
+const writes = (x, on) => !x.drum && on && h('label', null, msg('writing-writes'), h('select', { class: 'pl-pick necs', 'data-k': 'chord', 'aria-label': msg('writing-what-a-press-writes'), onchange: e => { const t = A.U.roll.tool; x.run('roll.chord', { value: e.target.selectedIndex }); A.U.roll.tool = t; paint(); } }, M.CHORDS.map((c, i) => h('option', { selected: i === chord() }, CHORDS[c] || nice(c)))));
+/** and the way in. small: a phone's, with the sign that options have everywhere */
+const more = (x, small) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'more', 'aria-expanded': String(shown(x)),
+  'aria-label': small ? msg('app-more') : null, title: msg('writing-change-what-is-written-or-what'), onclick: () => { const was = shown(x); x.front(); W.on = !was; W.box = false; paint(); } }, small ? icon('more', 20) : [shown(x) ? msg('writing-less') : msg('app-more'), icon(shown(x) ? 'back1' : 'fwd', 12)]);
 const chord = () => clamp(A.U.roll.chord | 0, 0, M.CHORDS.length - 1);
-function panel(x) { if (!shown(x)) return null; const score = () => { x.front(); const V = window.S88Surface; if (V && V.visit) V.visit('room:score/in'); }, list = h('div', { class: 'wms', 'data-scroll': 'more:' + W.tab }, MAKE[W.tab](x));
-  return h('div', { class: 'nemore', role: 'group', 'aria-label': msg('writing-more-for-these-notes') }, h('div', { class: 'top' }, choice(msg('writing-more-for-these-notes'), TABS, W.tab, v => { W.tab = v; W.box = false; paint(); }), h('span', { class: 'sp' }), window.S88Rooms && window.S88Surface && h('button', { type: 'button', class: 'pl-b', 'data-k': 'score', title: msg('writing-these-notes-as-sheet-music'), onclick: score }, msg('writing-score'))), list); }
+/** first: gives what the toolbar has no room for */
+function panel(x, first) { if (!shown(x)) return null; const own = first(), score = () => { x.front(); const V = window.S88Surface; if (V && V.visit) V.visit('room:score/in'); }, list = h('div', { class: 'wms', 'data-scroll': 'more:' + W.tab }, MAKE[W.tab](x));
+  return h('div', { class: 'nemore', role: 'group', 'aria-label': msg('writing-more-for-these-notes') }, own.length > 0 && h('div', { class: 'nefirst' }, own), h('div', { class: 'top' }, choice(msg('writing-more-for-these-notes'), TABS, W.tab, v => { W.tab = v; W.box = false; paint(); }), h('span', { class: 'sp' }), window.S88Rooms && window.S88Surface && h('button', { type: 'button', class: 'pl-b', 'data-k': 'score', title: msg('writing-these-notes-as-sheet-music'), onclick: score }, msg('writing-score'))), list); }
 const low = x => !shown(x) ? null : W.tab === 'transforms' && BR ? (x.drum && axis(W.op).pitch && (W.op = 'stacc'), shapeLane(x)) : W.tab === 'plays' && x.pat().lanes[W.lane] ? stepLane(x) : null;
 /** drawn on the grid before the notes, and after them */
 const under = (x, c) => { if (!shown(x) || W.tab !== 'transforms') return; const st = live.get(key(x)) || on(x.pat()); if (!st) return; c.strokeStyle = '#7d8485'; c.lineWidth = 1; for (let s0 = 0; s0 < x.grid; s0 += Math.max(1, st.len)) for (const n of st.notes) { const r = x.rowOf(n.n); if (r >= 0 && s0 + n.s < x.grid) c.strokeRect(x.x(s0 + n.s) + 1.5, r * x.RH() + 2.5, Math.max(4, x.x(x.drum ? 1 : n.l) - 3), x.RH() - 5); } };
@@ -357,6 +360,6 @@ const faint = x => shown(x) && W.tab === 'plays' && x.pat().mangles.some(m => m.
 const down = (x, ev, w) => shown(x) && W.tab === 'subs' && subDown(x, ev, w);
 /** the pitches a press writes */
 const pitches = n => { const kind = M.CHORDS[chord()]; if (kind === 'NOTE') return [n]; const l = window.S88Chords.rollPitches(n, { key: S().key || 0, scale: S().scale }, kind).filter(q => q >= 0 && q <= 127); if (l.length) return l; say(msg('writing-one-note-that-key-has-no', { value: CHORDS[kind].toLowerCase() })); return [n]; };
-return { shown, bar, panel, low, under, over, faint, down, quit: () => { W.ghost = null; }, pitches, W };
+return { shown, writes, more, panel, low, under, over, faint, down, quit: () => { W.ghost = null; }, pitches, W };
 };
 })();

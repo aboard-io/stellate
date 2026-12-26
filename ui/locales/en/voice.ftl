@@ -35,8 +35,6 @@ voice-hardest = Hardest
 voice-heard-and-drawn = Heard and drawn
 voice-held-to = Held to
 voice-hold-the-song-to-what-a = Hold the song to what a smaller machine can do
-# How many notes a sound can play at once.
-voice-its-voices = Its voices
 voice-its-voices-and-what-moves-them = Its voices, and what moves them
 voice-keep-it = Keep it
 voice-keep-it-as = Keep it as

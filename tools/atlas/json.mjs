@@ -1,5 +1,4 @@
 // A JSON file as a tree of its keys and values, for the map (docs/ZUI.md, 16). It is made when someone goes in, not when the index is built. MIT
-import { createRequire } from 'node:module';
 const MOST = 60000, FAN = 40, short = (s, n = 48) => s.length > n ? s.slice(0, n - 1) + '\u2026' : s, esc = k => String(k).replace(/~/g, '~0').replace(/\//g, '~1');
 const isBox = v => v !== null && typeof v === 'object', kindOf = v => Array.isArray(v) ? 'list' : isBox(v) ? 'object' : 'value';
 /** what a thing in a list is called: by the words it has for itself, after its number */
@@ -7,7 +6,7 @@ const titleOf = v => { if (!isBox(v) || Array.isArray(v)) return ''; for (const 
 
 // ---- HOW DATA IS READ. A single value is a line and not a box: a box is for what has something in it. What is said of it here is its form;
 // ui/lib/atlas/reading.js sets that in the room there is
-const R = createRequire(import.meta.url)('../../ui/lib/atlas/reading.js');
+import * as R from '../../ui/lib/atlas/reading.js';
 /** as wide as it is when nothing presses: for the outline, for search, and to weigh it */
 const LONG = 72, CELL = 120, ROWS = 400;
 const plain = v => typeof v === 'string' ? v || '\u201c\u201d' : String(v);

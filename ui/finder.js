@@ -9,11 +9,9 @@
 'use strict';
 const W = window, msg = W.S88L10n.t;
 const { h, icon, menu } = W.S88Plain;
-const FILES = ['columns', 'text-view', 'columns-view'].map(f => 'lib/atlas/' + f + '.js')
-  .concat('lib/atlas/columns-view.css');
-const ROOT = 'lib', KEEP = 's88.library.width';
+const FILES = ['lib/atlas/look.css', 'lib/atlas/columns-view.css'];
+const ROOT = 'lib';
 const FEW = 6, MOST = 200; // (of a group of what was found, at first and when it is opened)
-const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const isWhole = e => e.shelf === 'songs' || e.shelf === 'genres';
 
 W.S88Finder = (g, page) => {
@@ -32,68 +30,27 @@ const place = { space: null, model: { set: { get type() { return type(); }, grou
 const field = W.S88L10n.el(h('input', { class: 'pl-in', type: 'search', spellcheck: 'false',
   autocomplete: 'off' }), 'finder-search');
 const likes = h('button', { type: 'button', class: 'pl-b pl-q likes', 'aria-haspopup': 'menu', onclick: ev => likeMenu(ev.currentTarget) });
-const closer = h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => close() }, icon('close', 16));
 const back = h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => up() }, icon('back1', 18));
 const way = h('nav', { class: 'way' });
 const top = h('div', { class: 'where-in' }, back, way);
 const list = h('div', { class: 'found', role: 'listbox' });
 const body = h('div', { class: 'space' }, list);
 const status = h('p', { class: 'said', role: 'status' });
-const edge = h('div', { class: 'widen', role: 'separator', 'aria-orientation': 'vertical', tabindex: 0 });
 const el = h('aside', { class: 'finder' },
-  h('div', { class: 'top' }, field, likes, closer), top, body, status, edge);
+  h('div', { class: 'top' }, field, likes), top, body, status);
 
 /** the names that are said of its parts, in the language of the page */
 function name() {
   for (const [e, words] of [
-    [el, msg('app-library')], [closer, msg('app-close-library')], [back, msg('library-back')],
-    [likes, msg('alike-find')], [way, msg('app-shelf')], [list, msg('app-library')], [edge, msg('finder-width')]
+    [el, msg('app-library')], [back, msg('library-back')],
+    [likes, msg('alike-find')], [way, msg('app-shelf')], [list, msg('app-library')]
   ]) e.setAttribute('aria-label', words);
   likes.title = msg('alike-find');
   likes.replaceChildren(sign('alike', 20));
 }
 
-// ---- how wide it is
+// ---- the size of the reader's type, against 16 px
 const type = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
-let wide = 0; // (0: as the window is)
-try { wide = Number(localStorage.getItem(KEEP)) || 0; } catch { /* it is as the window is */ }
-const least = () => Math.round(Math.min(250 * type(), innerWidth * .6));
-const most = () => Math.max(least(), Math.round(innerWidth * .6));
-const width = () => Math.round(clamp(wide || clamp(innerWidth * .24, 272 * type(), 340 * type()), least(), most()));
-let now = 0; // (as it is on the page. Asked for at every frame that the song is drawn in)
-function measure() {
-  const w = width();
-  if (w === now) return;
-  now = w;
-  document.documentElement.style.setProperty('--finder-w', w + 'px');
-  edge.setAttribute('aria-valuemin', least());
-  edge.setAttribute('aria-valuemax', most());
-  edge.setAttribute('aria-valuenow', w);
-}
-function widen(w, keep) {
-  wide = clamp(Math.round(w), least(), most());
-  measure();
-  page.dirty();
-  if (!keep) return;
-  try { localStorage.setItem(KEEP, String(wide)); } catch { /* it is as wide until the page is closed */ }
-  page.room();
-}
-const rtl = () => document.documentElement.dir === 'rtl';
-edge.onkeydown = ev => {
-  const step = { ArrowRight: 16, ArrowLeft: -16 }[ev.key];
-  if (!step) return;
-  ev.preventDefault();
-  widen(width() + (rtl() ? -step : step), true);
-};
-edge.onpointerdown = ev => {
-  if (ev.button) return;
-  ev.preventDefault();
-  const x = ev.clientX, was = width();
-  edge.setPointerCapture(ev.pointerId);
-  edge.onpointermove = p => widen(was + (rtl() ? x - p.clientX : p.clientX - x));
-  edge.onlostpointercapture = () => { edge.onpointermove = null; widen(width(), true); };
-};
-addEventListener('resize', measure);
 
 // ---- a row: its picture, its name, and a few words or a number
 function fill(row, { id, icon: image, name, says = '', about = '' }) {
@@ -535,7 +492,6 @@ function open(id, q) {
   if (was) page.room();
   // The list is seen first. What it is made of next is loaded after that.
   if (view) {
-    measure(); // (the reader's type may be another size by now)
     if (id == null) view.update(node);
   }
   // (a press on the first list may come before that. Then it is the press that counts)
@@ -560,7 +516,7 @@ function close() {
 function appear() {
   shut = false;
   document.body.classList.add('finding');
-  if (view) { measure(); view.update(node); }
+  view?.update(node);
   draw(true);
   if (!view) ready().catch(() => {});
   page.dirty();
@@ -655,9 +611,10 @@ function anew() {
 }
 
 name();
-measure();
 return {
-  el, open, close, put, get width() { return now; },
+  el, open, close, put, get width() { return el.clientWidth; },
+  /** its place has a size, or another one */
+  fit() { if (!shut) view?.update(node); },
   /** the sounds like one: { id }, { t }, { t, pad }, { t, clip } or { file } */
   like, likeThis,
   /** drawn again: something is heard, or more of the lists is here */

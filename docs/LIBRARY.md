@@ -1,0 +1,1311 @@
+# Zoom Atlas in five minutes
+
+Show a tree as a map, a list or an app with windows. Paper is the default theme.
+The same data, pictures and editors work across shells.
+
+Run `npm pack` in the release source or get the resulting archive from its maintainer.
+Put it in an empty folder. Run these commands there with Node, npm and Python 3.
+
+```text
+npm install ./zoom-atlas-1.0.0-rc.1.tgz
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Save this as `index.html` beside the archive. Visit [the local demo](http://127.0.0.1:8000/).
+Keep the package together. The map loads CSS and a camera module by relative URL.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock</title>
+<style>
+  body { margin: 0; padding: env(safe-area-inset-top) 0 0 }
+  #stock { height: calc(100dvh - env(safe-area-inset-top)) }
+</style>
+<main id="stock"></main>
+<script type="importmap">
+{"imports":{"zoom-atlas":"./node_modules/zoom-atlas/ui/lib/atlas/src/index.js"}}
+</script>
+<script type="module">
+// stock.js: the complete app
+import { createAtlas, definePlugin, fromRows } from 'zoom-atlas'
+
+export const data = fromRows([
+  { id: 'a', name: 'Apples', load: 90 },
+  { id: 'b', name: 'Beans', load: 40 }
+], { kind: () => 'bin', group: () => ['Market'], size: 'load' })
+
+const say = t => t.data.load + '% full' + (t.data.load > 80 ? ' — High' : '')
+const stock = definePlugin({
+  name: 'shop/stock', api: 1, version: '1', about: 'Market bins',
+  kinds: { bin: {
+    name: 'Bin', say,
+    draw: { glance(p, t) {
+      p.rect(0, 0, p.w * t.data.load / 100, 6, { fill: 'accent' })
+    } },
+    open: { width: 360, height: 240, scroll: 'y',
+      mount(box, t) {
+        const button = document.createElement('button')
+        button.className = 'za-b edged'
+        const update = item => { button.textContent = say(item) + ' · Empty bin' }
+        update(t)
+        button.onclick = () => data.patch(t.id, { data: { load: 0 }, size: 0 })
+        box.append(button)
+        return { update, close() { button.remove() } }
+      }
+    }
+  } }
+})
+
+export const app = createAtlas('#stock', {
+  data, use: [stock], shell: 'phone',
+  theme: { name: 'market', from: 'paper', color: { accent: '#003951' },
+    modes: { dark: { color: { accent: '#83b6d2' } } } },
+  rules: [{ kind: 'bin', where: { field: 'data.load', over: 80 },
+    set: { edge: 'warn', edgeWidth: 3 } }]
+})
+</script>
+</html>
+```
+
+Expand Market. Apples has a warning stripe and says High. Open Apples.
+Use More to switch to Classic or Map. Empty the bin and close it.
+The amount changes to zero in memory. Reload to start again.
+Use Tab, arrow keys and Enter, or tap the names. Map has a List button.
+
+## Recipes
+
+### Show an invoice without writing a window
+
+Pass this plug-in in `use`. Give an item `kind: 'invoice'` and
+`data: { customer: 'Ada', total: '€90' }`. The map previews the sheet.
+Open it from the list to read every field.
+
+```js
+import { definePlugin } from 'zoom-atlas'
+
+export default definePlugin({
+  name: 'shop/billing', version: '1', api: 1, about: 'Invoices',
+  kinds: { invoice: {
+    name: 'Invoice', say: t => t.data.total,
+    read: (_, t) => ({
+      name: t.name, parts: [],
+      facts: [['Customer', t.data.customer], ['Total', t.data.total]]
+    })
+  } }
+})
+```
+
+### Load one page at a time
+
+Use the returned source as `data`. Replace the array slice with a server call.
+Pass `signal` to fetch. Return stable IDs. Increase `rev` when membership or order changes.
+
+```js
+import { fromPages } from 'zoom-atlas'
+
+const rows = [{ id: 'a', name: 'Apples' }]
+export const source = fromPages(async (id, { from, limit, signal }) => {
+  signal.throwIfAborted()
+  const all = id === '/' ? rows : []
+  return { items: all.slice(from, from + limit), total: all.length, rev: 1 }
+}, {
+  async get(ids) { return rows.filter(t => ids.includes(t.id)) },
+  async locate(id) {
+    const at = rows.findIndex(t => t.id === id)
+    return at < 0 ? null : { path: ['/'], at }
+  }
+})
+```
+
+### Start in a custom shell
+
+Pass this object as `shell`. The top bar stays in place while an item opens.
+Below 600 scaled pixels Phone takes over. Use `view: 'list'` for a tree.
+
+```js
+import { defineShell } from 'zoom-atlas'
+
+export default defineShell({
+  name: 'workspace', area: ['bar', 'main'], columns: ['*'], rows: ['auto', '*'],
+  regions: { bar: { view: 'bar' }, main: { view: 'map' } },
+  layers: { window: { over: 'main', size: 'all', from: 'place' } },
+  routes: [{ to: 'window' }],
+  narrow: [{ under: 600, shell: 'phone' }]
+})
+```
+
+### Check a theme without a page
+
+Use package imports in Node or a bundler. In plain HTML add any subpaths
+you use to the import map. Their files are listed in the package exports.
+
+```js
+import { check, look } from 'zoom-atlas/core'
+import { tell } from 'zoom-atlas/check'
+
+const theme = { name: 'slate', color: { track: '#777777' }, modes: { dark: {} } }
+export const report = tell(await check(theme))
+export const repaired = look(theme).names['on-track']
+```
+
+## Reference
+
+### Entry points and navigation
+
+`zoom-atlas` includes the map. Without a shell it starts in Map at any width.
+`zoom-atlas/app` requires a shell without a map. Both expose the same helpers.
+Import a theme object from `zoom-atlas/themes/paper`, `/newspaper`, `/circuit`
+or `/storybook` under that prefix. The legacy `zoom-atlas/parts` modules
+have a separate API. They do not supply extra shell views.
+
+Give the container a width and height. Use the available viewport height.
+Use safe area insets. When a software keyboard covers the host, resize
+the container to the visible height on `visualViewport.resize`.
+`open` and `check` are creation options. Use `update` for the other options.
+Stop subscriptions and call `destroy()` when removing the app.
+
+| Action | Result |
+| --- | --- |
+| `app.run('choose', { id })` | Select an item. Omit the argument to clear. |
+| `app.go(id)` | Select and reveal. Use `{ now: true }` for immediate movement. |
+| `app.go(id, { open: true })` | Open the body or bring it forward. |
+| `place.front` | Bring an open ID forward. |
+| `place.close` | Close the given ID or the front place. |
+| `place.back` | Return to a previous set of open places. |
+| `choose.out` | Choose the parent. |
+| `shell.use` | Switch with `{ name: 'classic' }`. |
+| `see.lens` | Set a qualified lens name. Omit it to clear. |
+| `setting.set` | Set `{ name: 'type', value: 2 }` for double size. |
+| `app.goTo('#/in/b?with=a')` | Open B with A in the background. |
+
+`#/at/a` selects an ID. `#/` opens no places. Links can include settings marked
+`address`. Use `app.address()` to build one. Camera coordinates stay local.
+Navigation can fail or await confirmation. Use `can` to get a refusal reason.
+The log keeps at least four lines. It is diagnostic. Keep application data separately.
+
+<details>
+<summary>Index declarations</summary>
+
+```ts
+// types/index.d.ts: createAtlas, definePlugin, defineTheme, defineShell, fromRows, fromTree, fromPages
+function createAtlas(el: string | HTMLElement, o: AtlasOptions): Atlas;
+/** Each of these three checks what it is given, freezes it and gives it back */
+function definePlugin<S = any>(plugin: Plugin<S>): Plugin<S>;
+function defineTheme(theme: Theme): Theme;
+function defineShell(shell: Shell): Shell;
+function fromRows<T>(rows: readonly T[], how?: RowMap<T>): EditableSource<readonly T[]>;
+function fromTree(root: Item): EditableSource<Item>;
+function fromTree<T>(root: T, how: TreeMap<T>): EditableSource<T>;
+function fromPages(children: Source['children'], more?: Partial<Source>): Source;
+```
+
+```ts
+// types/index.d.ts: fromServer, defaults
+function fromServer(url: string, o?: { token?: string; fetch?: typeof fetch }): Source;
+/** what is used when nothing is said */
+const defaults: readonly Plugin[];
+```
+
+</details>
+
+<details>
+<summary>App declarations</summary>
+
+```ts
+// types/app.d.ts: createApp
+function createApp(el: string | HTMLElement, o: Omit<AtlasOptions, 'shell'> & { shell: Shell | string }): Atlas;
+```
+
+</details>
+
+<details>
+<summary>Atlas declarations</summary>
+
+```ts
+// types/atlas.d.ts: AtlasOptions, Address, Ran, MenuItem, Atlas, Events
+interface AtlasOptions {
+  data: Source | Item | readonly Item[];
+  /** Initially open IDs. The last is in front. */
+  open?: readonly string[];
+  /** Check command determinism and undo during development. */
+  check?: boolean;
+  /** plug-ins, after the defaults. The order is that of the list */
+  use?: readonly Plugin[];
+  /** what is there before them. [] for a bare map */
+  defaults?: readonly Plugin[];
+  /** a theme, or the name of one that was made. `paper` when nothing is said */
+  theme?: Theme | string;
+  /** `auto`, when nothing is said: as the system is set, dark or light, and with more contrast when it asks for that */
+  mode?: 'auto' | Mode;
+  /** after the theme's own */
+  rules?: readonly Rule[];
+  /** how early things open, and how much room is round words */
+  density?: 'roomy' | 'normal' | 'dense';
+  /** the size of all type, 1 to 4 */
+  type?: number;
+  /** a shell, or the name of one. `map` when nothing is said */
+  shell?: Shell | string;
+  /** other words for the library's own, by name */
+  words?: Record<string, string>;
+  /** true: the address of the page. Or your own */
+  address?: boolean | Address;
+  /** from a command to its key. null: none. These are the last word */
+  keys?: Record<string, string | readonly string[] | null>;
+  /** false turns off app, region and map shortcuts. Tree navigation stays on. */
+  shortcuts?: boolean;
+  /** the settings of plug-ins, as `acme/review:mine` */
+  settings?: Record<string, Json>;
+  /** the history of your own program, for undo and redo */
+  history?: History;
+  /** at least four lines. The most lines that the log keeps. 2,000 when nothing is said. Infinity keeps all of them */
+  log?: number;
+}
+interface Address {
+  read(): string;
+  /** step: it is a step that Back goes to */
+  write(address: string, step: boolean): void;
+  watch?(changed: () => void): Stop;
+}
+type Ran = { ok: true; said?: string } | { ok: false; why: string };
+interface MenuItem { command: string; args?: Json; name?: string }
+interface Atlas {
+  /** Everything that is done goes through here. group: runs of one drag have the same, and are one step to take back */
+  run(command: string, args?: object, o?: { group?: string }): Ran;
+  /** true, or why not. It changes nothing */
+  can(command: string, args?: object): true | string;
+  /** Select a loaded item or fetch it with get. now skips animation. */
+  go(id: string, o?: { open?: boolean; now?: boolean }): Promise<boolean>;
+  /** changes any of the options. The place is kept, and what is open stays open */
+  update(o: Partial<Omit<AtlasOptions, 'open' | 'check'>>): void;
+  /** a question that must be answered. Escape gives the safe answer */
+  ask(q: Question): Promise<string>;
+  menu(at: Element, items: readonly MenuItem[]): void;
+  /** a thing that is loaded */
+  thing(id: string): Thing | null;
+  /** what is on the map now */
+  shown(): readonly Placed[];
+  /** why a thing looks as it does */
+  inspect(id: string): Inspection | null;
+  readonly data: Data;
+  readonly state: State;
+  readonly place: Place;
+  readonly chosen: string | null;
+  readonly shell: ShellNow;
+  /** Shortcut to command ID, region name or local map action. */
+  readonly keys: ReadonlyMap<string, string>;
+  readonly commands: ReadonlyMap<string, Command>;
+  readonly history: History;
+  /** What was run, and what was answered. Of going from thing to thing only the last is kept, and of all the last `log` lines */
+  readonly log: readonly LogLine[];
+  readonly faults: readonly Fault[];
+  address(): string;
+  goTo(address: string): Promise<boolean>;
+  on<K extends keyof Events>(type: K, tell: (e: Events[K]) => void): Stop;
+  /** the first picture is there */
+  readonly ready: Promise<void>;
+  toSVG(): string;
+  toText(cols: number, rows: number): string;
+  /** gives the element back as it was */
+  destroy(): void;
+}
+interface Events {
+  place: Place;
+  choose: { id: string | null };
+  open: { id: string };
+  close: { id: string };
+  setting: { name: string; value: Json };
+  /** a theme, a mode or the size of type has changed: ask `paint` again */
+  theme: { mode: Mode; type: number };
+  shell: ShellNow;
+  said: { text: string };
+  fault: Fault;
+}
+```
+
+</details>
+
+### Sources
+
+`fromTree` takes one root. An array gets a root automatically.
+`fromRows` uses the row itself as data. `fromPages` defaults to root `/`.
+Implement `get` to open unloaded IDs and `locate` to reveal their path and row.
+Use `Item.size` or map a row's size to give a layout its weights.
+Use numeric offsets for random access. A page holds at most 200 items.
+Use `fromServer` for an Atlas chunk server. Give every item a readable name.
+
+<details>
+<summary>Data declarations</summary>
+
+```ts
+// types/data.d.ts: Stop, Size, Json, Item, Thing, Page, PageAsked
+/** Ends what began it. It may be called more than once */
+type Stop = () => void;
+interface Size { w: number; h: number }
+/** What can be written down as JSON. What is kept, sent or written in the log is only this */
+type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json | undefined };
+/** One thing, as a source gives it */
+interface Item {
+  /** the same thing has the same id, always. Without one, it is made from the names on the way to it */
+  id?: string;
+  name: string;
+  kind?: string;
+  /** how much of the map it asks for, beside the others in the same place. 1 when nothing is said */
+  size?: number;
+  /** a short second line */
+  note?: string;
+  /** its place among the others. Without it, the order is that of the list */
+  order?: number;
+  /** from and to, in years */
+  when?: readonly [number, number];
+  /** what your own rows hold. `match` and `where` look in it by name; your own plug-ins do what they like */
+  data?: any;
+  /** how many children it has, when they are to be asked for */
+  count?: number;
+  /** true: it has children, to be asked for */
+  children?: readonly Item[] | true;
+}
+/** One thing, as the library gives it back. It is frozen */
+interface Thing extends Readonly<Omit<Item, 'children'>> {
+  readonly id: string;
+  readonly kind: string;
+  readonly size: number;
+  /** what it is in. null: it is everything */
+  readonly up: string | null;
+  /** Child count. 1 also means children are present but the count is unknown. */
+  readonly count: number;
+}
+/** Some of the children of one thing. */
+interface Page {
+  items: readonly Item[];
+  /** how many there are in all, when that is known */
+  total?: number;
+  /** which children there are, and in what order, as a number that only goes up. The first page pins it. A page
+   * with a lower one is dropped; a higher one moves all the pages on */
+  rev: number;
+  /** what the source wants to be given for the next page, when it cannot go by number */
+  cursor?: string;
+}
+interface PageAsked {
+  from: number;
+  limit: number;
+  cursor?: string;
+  /** it goes off when nobody wants the answer any more */
+  signal: AbortSignal;
+}
+```
+
+```ts
+// types/data.d.ts: Asked, SourceChange, Source, Located, Hit, Link, Content
+interface Asked { signal: AbortSignal }
+/** What changed at the source. A watch says nothing else */
+type SourceChange =
+  /** facts of things. Nothing beside them is asked again */
+  | { type: 'patch'; items: readonly (Partial<Item> & { id: string })[] }
+  /** other children in it, or another order */
+  | { type: 'children'; id: string; rev: number }
+  | { type: 'remove'; ids: readonly string[] }
+  /** ask for everything again */
+  | { type: 'reset' };
+/** Where things come from: rows, a server, files. Only `root` and `children` are needed */
+interface Source {
+  readonly root: string;
+  children(id: string, q: PageAsked): Promise<Page>;
+  /** things that are not loaded, by id. One that is gone is left out */
+  get?(ids: readonly string[], q: Asked): Promise<readonly Item[]>;
+  /** the way to a thing that is not loaded. null: there is no such thing */
+  locate?(id: string, q: Asked): Promise<Located | null>;
+  /** what is in a thing: its words, or where its picture is */
+  content?(id: string, q: { from: number; signal: AbortSignal }): Promise<Content>;
+  search?(words: string, q: { limit: number; signal: AbortSignal }): Promise<readonly Hit[]>;
+  links?(id: string, q: Asked): Promise<readonly Link[]>;
+  watch?(changed: (change: SourceChange) => void): Stop;
+}
+interface Located {
+  /** the ids from the root down to what holds it */
+  path: readonly string[];
+  /** its number among the children there. It says which range to load */
+  at?: number;
+}
+interface Hit { id: string; name: string; kind?: string; path?: readonly string[] }
+/** `from` uses `to`, `count` times */
+interface Link { from: string; to: string; kind: string; count?: number }
+type Content =
+  | { type: 'text'; lines: readonly string[]; from: number; total: number; code?: string }
+  | { type: 'image'; url: string; width: number; height: number; say: string }
+  | { type: 'audio'; url: string; say: string }
+  | { type: 'data'; value: Json }
+  | { type: 'sheet'; sheet: Sheet };
+```
+
+```ts
+// types/data.d.ts: EditableSource, RowMap, TreeMap, Reading, Range, Data
+/** A source of your own rows. The map follows what you change */
+interface EditableSource<T = any> extends Source {
+  /** all of the rows anew. What stays keeps its place where it can */
+  set(rows: T): void;
+  patch(id: string, facts: Partial<Item> | { [key: string]: unknown }): void;
+  remove(...ids: string[]): void;
+}
+/** How a row is read. A name of one of its fields, or a function */
+interface RowMap<T> {
+  id?: keyof T | ((row: T) => string);
+  name?: keyof T | ((row: T) => string);
+  kind?: keyof T | ((row: T) => string);
+  size?: keyof T | ((row: T) => number);
+  note?: keyof T | ((row: T) => string);
+  /** its place among the others */
+  order?: keyof T | ((row: T) => number);
+  /** from and to, in years */
+  when?: keyof T | ((row: T) => readonly [number, number] | undefined);
+  /** 'name': by name, as a person counts: 2 is before 10. Or a comparison of two rows. Without it, the order is that of
+   * the list */
+  sort?: 'name' | ((a: T, b: T) => number);
+  /** the names of what it is in, from the outside in */
+  group?: (row: T) => readonly string[];
+  /** what becomes `thing.data`. The row itself when nothing is said */
+  data?: (row: T) => unknown;
+}
+interface TreeMap<T> extends Omit<RowMap<T>, 'group'> { children?: (node: T) => readonly T[] | undefined }
+/** What was asked for, as it is now. While it loads, and when it failed, `value` is what was there before */
+type Reading<T> =
+  | { state: 'ready'; value: T }
+  | { state: 'loading'; value: T | null }
+  | { state: 'failed'; value: T | null; fault: Fault; retry(): void };
+interface Range {
+  from: number;
+  total: number | null;
+  things: readonly Thing[];
+}
+/** The way in which bodies and plug-ins read a source. Each tells at once what there is and again at each change,
+ * until it is stopped. What several ask for is loaded once */
+interface Data {
+  /** at most 200 at a time */
+  children(id: string, q: { from: number; limit: number }, tell: (r: Reading<Range>) => void): Stop;
+  content(id: string, q: { from: number }, tell: (r: Reading<Content>) => void): Stop;
+  things(ids: readonly string[], tell: (r: Reading<readonly Thing[]>) => void): Stop;
+  links(id: string, tell: (r: Reading<readonly Link[]>) => void): Stop;
+}
+```
+
+</details>
+
+### Extensions and commands
+
+A plug-in ID has two segments of lowercase letters, digits or hyphens,
+joined by a slash. Supply dependencies first. Kinds are global short names.
+Use that name in items, routes and rules. Explicit kinds win over matches.
+The last matching kind wins otherwise. Reserve the five Sort names for categories.
+Use `replaces: ['shop/stock:bin']` to take over the global kind bin.
+
+Use `owner/plugin:name` outside a plug-in for its commands, settings, colors,
+views, lenses, shells and layouts. Use local names in command calls within
+the plug-in and for its own paints. Shell keys determine their registered names.
+Built-in shell and command names are short. Layouts use full names, including
+`zoom-atlas/layouts:rows`, `:columns`, `:plan`, `:time` and `:treemap`.
+The last layout that fits wins. Treemap remains the fallback even with no defaults.
+
+Only install trusted plug-ins and source implementations. Treat data as JSON.
+Validate external data, image URLs and CSS inputs before use. Keep command
+checks and changes pure. Run asynchronous work in effects. Use `say` in an
+answer command for visible and spoken feedback. Use `changed()` to redraw
+pictures and overlays. A Setting describes one preference. A Schema checks
+command or effect input. Use `choice` with choices for a preference and
+`string` with enum for an input.
+
+Commands without required arguments can request a bar button or a More row.
+Use `touch: 'bar'` to request both. `more`, `tap` and `view` request More.
+Use `inner` to omit both. Supply your own control for required
+arguments. Inspect `app.commands` for metadata and effective command keys.
+Use `keys: { 'shop/tools:refresh': null }` to disable a binding or supply
+another key. `app.keys` includes local map and region bindings.
+Commands take priority over region keys, then local view keys.
+Set `shortcuts: false` to disable all three. Tree navigation, Tab, F6
+and Escape remain available. Text fields keep typing and native editing keys.
+
+<details>
+<summary>Plugin declarations</summary>
+
+```ts
+// types/plugin.d.ts: Plugin, Setting, PluginHost, Is, Match, Kind, Quad
+/** Kinds are global. Other names are local. For example, `done` in acme/review is `acme/review:done` outside */
+interface Plugin<S = any> {
+  name: `${string}/${string}`;
+  version: string;
+  api: 1;
+  about: string;
+  /** plug-ins that must come before it */
+  needs?: readonly string[];
+  /** what it takes the place of: `zoom-atlas/files:table`. Taking a name that is not said here is a fault */
+  replaces?: readonly string[];
+  /** its own colors, each with what it is for. A theme may change them, in `color.own` */
+  tokens?: { color?: Record<string, OwnColor> };
+  words?: Record<string, string>;
+  rules?: readonly Rule[];
+  settings?: Record<string, Setting>;
+  /** what its own state is at first: plain JSON. Only its commands change it */
+  state?: S;
+  kinds?: Record<string, Kind>;
+  layouts?: Record<string, Layout>;
+  lenses?: Record<string, Lens>;
+  overlays?: Record<string, Overlay<S>>;
+  commands?: Record<string, Command<S>>;
+  effects?: Record<string, Effect>;
+  views?: Record<string, View<S>>;
+  shells?: Record<string, Shell>;
+  /** only for what lives: timers, sockets, listeners. It gives back how to end them */
+  start?(host: PluginHost<S>): void | Stop;
+}
+type Setting = { doc: string; address?: boolean } & (
+  | { type: 'boolean'; default: boolean }
+  | { type: 'number'; default: number; least?: number; most?: number }
+  | { type: 'text'; default: string }
+  | { type: 'choice'; default: string; choices: readonly [string, ...string[]] }
+);
+/** What a plug-in may do. It is less than the atlas: it cannot end it, change its options or ask a question */
+interface PluginHost<S = any> extends Pick<Atlas,
+  'run' | 'can' | 'go' | 'thing' | 'data' | 'menu' | 'on' | 'place' | 'chosen'> {
+  /** the plug-in's own state, as in a command */
+  readonly state: Readonly<S>;
+  setting(name: string): any;
+  /** the color of a token now, as '#rrggbb', for a canvas of your own. The event `theme` says when to ask again */
+  paint(token: Paint): string;
+  /** says that pictures or marks must be made again, though no thing and no state has changed */
+  changed(): void;
+  fault(what: Fault | Error): void;
+}
+/** What a shell goes by when it does not know the kind */
+type Is = 'thing' | 'list' | 'tool' | 'editor' | 'form';
+/** A kind that is named on the thing beats a match, and the last match wins. All that is said must fit */
+interface Match {
+  /** names that its data must have */
+  data?: readonly string[];
+  /** ends of its name: '.csv' */
+  ends?: readonly string[];
+}
+interface Kind {
+  name: string | readonly [one: string, many: string];
+  color?: string;
+  /** an SVG path, drawn as a line in a square of 24 */
+  sign?: string;
+  is?: Is;
+  match?: Match;
+  /** what a person hears who cannot see it: a few words, the main fact first */
+  say?(thing: Thing): string;
+  /** a sheet, which the library sets at every size. null: this one has none */
+  read?(content: Content | null, thing: Thing): Sheet | null;
+  /** or marks of your own. A level that is missing uses the one before */
+  draw?: { glance?: Draw; face?: Draw; page?: Draw };
+  open?: Open;
+}
+type Quad = readonly [x: number, y: number, w: number, h: number];
+```
+
+```ts
+// types/plugin.d.ts: Layout, Lens, Overlay, Mark, View
+/** Numbers in, numbers out, and the same answer each time */
+interface Layout {
+  name: string;
+  fits(things: readonly Thing[]): boolean;
+  /** never more than 200 things. Each gets a box, in the same order */
+  place(things: readonly Thing[], box: Size): readonly Quad[];
+}
+/** Colors things by a number. It is asked once a thing, never once a frame */
+interface Lens {
+  name: string;
+  /** 0 to 1, or null for what has none */
+  value(thing: Thing): number | null;
+  ramp: readonly [Paint, Paint, ...Paint[]];
+  ends: readonly [least: string, most: string];
+  say(thing: Thing): string;
+}
+/** Marks on things. It says what; the map finds room, counts what is in closed things and keeps off names */
+interface Overlay<S = any> {
+  marks(ctx: Context<S>): readonly Mark[];
+  /** what a closed thing says of the marks in it */
+  roll?(count: number): string;
+}
+interface Mark {
+  /** the id of a thing */
+  on: string;
+  say: string;
+  text?: string;
+  sign?: string;
+  ink?: Paint;
+}
+/** Another way to look at the same things, for a region of a shell */
+interface View<S = any> {
+  name: string;
+  mount(box: HTMLElement, host: PluginHost<S>): { show(place: Place): void; resize?(size: Size): void; close(): void };
+}
+```
+
+</details>
+
+<details>
+<summary>Command declarations</summary>
+
+```ts
+// types/command.d.ts: Schema, Call, Context, Command, Done, Later, Answered
+/** JSON Schema, as much of it as the library reads. One thing is stricter: a name that `properties` does not have is
+ * refused, unless `additionalProperties` is true, so that a slip is found. What is left out gets its `default` */
+interface Schema {
+  type?: 'object' | 'array' | 'string' | 'number' | 'integer' | 'boolean' | 'null';
+  description?: string;
+  enum?: readonly Json[];
+  default?: Json;
+  properties?: Record<string, Schema>;
+  required?: readonly string[];
+  additionalProperties?: boolean;
+  items?: Schema;
+  minItems?: number;
+  maxItems?: number;
+  minLength?: number;
+  maxLength?: number;
+  minimum?: number;
+  maximum?: number;
+  exclusiveMinimum?: number;
+}
+/** A command and what it is given. In its own plug-in `done` is enough; from outside it is `acme/review:done` */
+type Call = readonly [command: string, args?: Json];
+/** What a command, a mark or a view may look at. It is frozen, and nothing in it changes while it is read */
+interface Context<S = any> {
+  /** the plug-in's own state. No other plug-in sees it */
+  readonly state: Readonly<S>;
+  readonly place: Place;
+  readonly chosen: string | null;
+  readonly front: string | null;
+  readonly open: readonly OpenPlace[];
+  /** ms since 1970, when the command was run. It is in the log, so that a run plays again the same */
+  readonly now: number;
+  /** one of the plug-in's settings */
+  setting(name: string): any;
+  /** a thing that is loaded */
+  thing(id: string): Thing | null;
+}
+/** Something that can be done. `can` and `does` answer at once, change nothing, and ask no clock and no network */
+interface Command<S = any, A = any> {
+  /** what it does, as a tip and an agent say it */
+  doc: string;
+  /** its name on a button and in a list, one or two words: `Export`. Without it, `doc` is shown */
+  label?: string;
+  /** For what is on or off: whether it is on. Its button is then pressed, and its row has a mark. It answers like `can` */
+  pressed?(ctx: Context<S>): boolean;
+  /** what it takes. Without it, nothing */
+  input?: Schema;
+  /** the keys it asks for: `R`, `Mod+Z`. A person's own come first */
+  keys?: string | readonly string[];
+  /** where a thumb finds it. `inner`: only another command or an effect runs it, and it is in no list */
+  touch?: 'bar' | 'more' | 'tap' | 'view' | 'inner';
+  /** the command whose place it takes, by its whole name: `choose`, `acme/review:done`. Whoever runs that one runs this */
+  replaces?: string;
+  /** true, or why not, in words. Without it, always */
+  can?(ctx: Context<S>, args: A): true | string;
+  does(ctx: Context<S>, args: A): Done<S>;
+}
+/** What a command gives back. The library checks it, and does all of it or nothing */
+interface Done<S = any> {
+  /** the parts of the plug-in's own state that change */
+  set?: Partial<S>;
+  /** other commands, in the same step. If one cannot be done, none of it is */
+  run?: readonly Call[];
+  /** what a person is told */
+  say?: string;
+  /** what waits: effects to begin once it is done */
+  later?: readonly Later[];
+  /** how to take it back. A command that changes data must say. Without it, it is not in the history */
+  back?: readonly Call[];
+}
+/** An effect to begin */
+interface Later {
+  /** its name in the plug-in */
+  effect: string;
+  input?: Json;
+  /** a newer one with the same key cancels this one, and a late answer is dropped */
+  key?: string;
+  /** the command that takes the answer, as `{ input, answer }` */
+  done?: string;
+  /** the command that is told of a failure, as `{ input, why }` */
+  failed?: string;
+}
+/** What a command named in `done` is given, and one named in `failed` */
+interface Answered<I = any, O = any> { input: I; answer: O }
+```
+
+```ts
+// types/command.d.ts: Failed, Effect, History, LogLine
+interface Failed<I = any> { input: I; why: string }
+/** Something that waits: a request, a file. It cannot change anything: its answer goes to a command */
+interface Effect<I = any, O = any> {
+  doc: string;
+  input?: Schema;
+  does(input: I, q: Asked & { data: Data }): Promise<O>;
+}
+/** The history of what was changed. A program that has its own lends it, and the library then keeps none */
+interface History {
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  undo(): void;
+  redo(): void;
+}
+/** A diagnostic log entry. Refused commands are omitted.
+ * inner: the library ran it itself. id: which of the effects that were begun, counted from 1. Its line stands where the
+ * answer came, and not where it was begun; one that was cancelled has none */
+type LogLine =
+  | { at: number; command: string; args?: Json; group?: string; inner?: true }
+  | { at: number; effect: string; id: number; input?: Json; key?: string; answer?: Json; why?: string };
+```
+
+</details>
+
+### Shells and bodies
+
+Map shows a zoomable hierarchy. Its List button opens Phone and keeps open
+places available through More. Classic shows a list, tabs, tool windows and
+form dialogs. Its list folds below 860 scaled pixels. Phone opens one place
+over a list. More includes the path, open places, shell and type controls.
+It keeps the latest status after it leaves the screen. It lists folding panels.
+On the map it also offers zoom buttons. Use the list for browser pinch zoom.
+
+Empty lists say No items. Tabs control the visible panel.
+The shell event reports both the requested name and the effective shell.
+It fires when either changes. Region controls act on the effective shell.
+F6 cycles visible regions. Focusing an open body brings it forward.
+Escape dismisses a menu, answers a question safely, hides a side panel,
+closes a layer or chooses a parent. In a tree use Right to expand, Left to
+collapse, Space to choose or fold, and Enter to open or expand.
+
+Region `shows: ''` means the source root. Standard views are `bar`, `map`
+and `list`. A route uses the first match. End with a catch-all.
+`auto` uses 52 scaled pixels, capped at 80 pixels for the bar.
+Both dimensions of `least` trigger narrow rules. A body must still wrap
+at smaller sizes. Use `scroll: 'y'` for pages and `none` for a body that
+handles its own scrolling. Reserve horizontal scrolling for spatial tools.
+Place actions at the top. Label inputs. Return a cleanup function in `close`.
+
+<details>
+<summary>Shell declarations</summary>
+
+```ts
+// types/shell.d.ts: Track, Shell, Region, Layer, Route, Narrow, ShellNow
+/** Scaled px, a share of the remainder, or a standard toolbar size */
+type Track = number | '*' | 'auto';
+interface Shell {
+  name: string;
+  about?: string;
+  /** the names of the regions, as in a CSS grid */
+  area: readonly string[];
+  columns: readonly Track[];
+  rows: readonly Track[];
+  /** always there */
+  regions: Record<string, Region>;
+  /** there when a route sends something to them */
+  layers?: Record<string, Layer>;
+  /** where an opened place goes. The first that fits */
+  routes: readonly Route[];
+  /** what gives way when there is no room, in this order. When there is room again, all of it comes back */
+  narrow?: readonly Narrow[];
+}
+interface Region {
+  /** the id of a place. '' is everything */
+  shows?: string;
+  /** it shows the chosen thing, or the nearest of this kind that the chosen one is in */
+  follows?: { kind: string };
+  /** the parts of what it shows, a list, or the parts beside the one that is open in it */
+  tabs?: 'children' | 'siblings' | readonly string[];
+  /** it is there only while something is open in it. Its row or column is a number */
+  opened?: boolean;
+  /** 'map', 'list', 'bar', or a plug-in's by its whole name. Without it, the place's own body */
+  view?: string;
+  head?: boolean;
+  /** a person can change its size */
+  drag?: boolean;
+  folds?: boolean;
+  key?: string;
+}
+interface Layer {
+  /** 'window', a region, or several that it covers together */
+  over: string | readonly string[];
+  size: 'all' | 'half' | 'body';
+  /** where it comes from: the thing's own place, or an end */
+  from?: 'place' | 'end';
+  side?: 'end' | 'bottom';
+  shade?: boolean;
+  outside?: 'close';
+  /** how many at once. The oldest rests */
+  holds?: number;
+  /** the parts beside the one that is open in it */
+  tabs?: 'siblings';
+}
+interface Route { id?: string; kind?: string; is?: Is; to: string }
+/** `under` is px at type 1. It also comes when the bodies cannot have their `least` */
+/** What gives way. One of `under` and `lower` is enough */
+interface Narrow {
+  /** in a window narrower than this, in px at type 1 */
+  under?: number;
+  /** in a window lower than this, such as a phone on its side */
+  lower?: number;
+  fold?: readonly string[];
+  shell?: string;
+}
+/** What a person has done to a shell. Each shell keeps its own */
+interface ShellNow {
+  /** The visible shell after narrow rules. name is the requested shell. */
+  readonly effective: string;
+  readonly name: string;
+  readonly folded: readonly string[];
+  readonly sizes: Readonly<Record<string, number>>;
+  readonly tabs: Readonly<Record<string, string>>;
+}
+```
+
+```ts
+// types/shell.d.ts: Place, OpenPlace, Question, State, Placed
+/** What the address says */
+interface Place {
+  /** what the eye is on, or what is open in front */
+  readonly id: string;
+  readonly open: boolean;
+  /** the others that are open */
+  readonly with: readonly string[];
+}
+interface OpenPlace {
+  readonly id: string;
+  /** the open place that opened it */
+  readonly by: string | null;
+  /** where the focus goes when it closes */
+  readonly returnTo: { readonly place: string | null; readonly control: string | null };
+}
+/** A question that must be answered before anything else */
+interface Question { readonly text: string; readonly answers: readonly string[]; readonly safe: string }
+/** What is so, whichever shell shows it */
+interface State {
+  readonly chosen: string | null;
+  /** the open place with the focus */
+  readonly front: string | null;
+  readonly open: readonly OpenPlace[];
+  readonly asked: Question | null;
+  readonly settings: Readonly<Record<string, Json>>;
+  /** what a map shows and how: a scope, a layer, one thing alone. It is the same in every shell, and can be taken back */
+  readonly look: Readonly<Record<string, Json>>;
+  /** each plug-in's own, by its name */
+  readonly plugins: Readonly<Record<string, Json>>;
+}
+/** A thing as it is on the map now, in px of the window */
+interface Placed {
+  readonly thing: Thing;
+  readonly x: number; readonly y: number; readonly w: number; readonly h: number;
+  readonly depth: number;
+}
+```
+
+</details>
+
+<details>
+<summary>Body declarations</summary>
+
+```ts
+// types/body.d.ts: Open, Body, BodyHost
+/** How a kind of thing opens */
+interface Open {
+  /** the size it is best at, in px at type 1 */
+  width: number;
+  height: number;
+  /** Preferred minimum. Triggers narrow rules when space runs out. */
+  least?: readonly [width: number, height: number];
+  /** what a drag or a wheel moves in it */
+  scroll: 'none' | 'x' | 'y' | 'both';
+  /** whether it has a scale of its own. A pinch in it then changes that, and not the map */
+  zoom?: 'none' | 'x' | 'both';
+  /** Fills the box. It is called once, and the box stays the same element until `close`.
+   * A drag that is the body's own calls `preventDefault` in `pointerdown` */
+  mount(box: HTMLElement, thing: Thing, ctx: BodyHost, was: { kept: Json | undefined }): Body | void;
+}
+/** All of it may be left out */
+interface Body {
+  /** What is done with all of the thing, in the heading beside its name. It stays the same element */
+  tools?: HTMLElement;
+  /** The thing has other facts, or the plug-in's own state has changed: read `ctx.state` again. A command that this body ran
+   * is told of here too, so there is one place that shows what is so */
+  update?(thing: Thing): void;
+  /** the box has another size. Go by this, never by the window */
+  resize?(size: Size): void;
+  /** At the start of a pinch. Return 'start' or 'both' to let the map take over. */
+  atEdge?(axis: 'zoom'): 'start' | 'end' | 'both' | null;
+  /** it is covered: stop every frame. Sound goes on */
+  rest?(): void;
+  wake?(): void;
+  /** what its next `mount` should have, when it is put away */
+  keep?(): Json;
+  /** undo all that `mount` did */
+  close?(): void;
+}
+interface BodyHost extends PluginHost {
+  /** Says that this body has work that is not saved. It is not put away until the hold is let go */
+  hold(why: string): Stop;
+}
+```
+
+</details>
+
+### Color, size and drawing
+
+Provide the essential fact in `say` as well as any picture or color.
+Lists and tiles include the note, lens speech, summary and direct overlay
+speech. The lens value is shared across views for the same item object.
+They use the rule fill on the symbol and the edge beside the name.
+Use `read` for a sheet or `open` for an interactive body.
+A custom body owns its contents. Without either, open a leaf to read
+source text by page, data as JSON or a media description. Write `centre` for centered pen text.
+
+Atlas `type` is the personal scale from 1 to 4. Theme `type` describes fonts.
+An invalid personal scale is refused before applying changes.
+The six steps are CSS pixel sizes for pen text. The map and shell scale
+together by the mean ratio to Paper, rounded to 0.05. Density adjusts padding
+and reveal thresholds. Space values are CSS pixels. Set touch targets to at
+least 44. `open.at` sets the map reveal width. `opensAt` overrides it per kind
+or depth. `motion.fly` scales camera time. `motion.open` scales map reveals
+and window entrances. Zero removes that animation.
+
+Later matching rules override earlier properties. Theme rules come first,
+then plug-in rules, then app rules. Use at most ten conditions with `where`.
+Use `inspect(id)` for rules and the last drawn picture level.
+The stage uses `--za-color-ink` and related CSS properties. In custom color
+names, replace each character outside ASCII letters, digits and hyphens
+with its lowercase hex UTF-16 value between underscores.
+
+Theme names are shared by the loaded module. Give them unique names.
+`check` does not register themes. It reports repairs, even on shipped themes.
+`look` repairs automatically unless `repair: 'reject'` is set.
+Ink, soft, status and code text on ground, surface and well need 7 to 1.
+Named on-fill pairs need the same ratio. Edges and focus need 3 to 1.
+Contrast mode raises these to 10 and 4.5. The checker samples map rows.
+Check your own pictures, custom CSS and controls on real devices.
+
+<details>
+<summary>Theme declarations</summary>
+
+```ts
+// types/theme.d.ts: Mode, FillName, CodeName, PaintName, Paint, Role, OwnColor
+type Mode = 'light' | 'dark' | 'contrast';
+/** What words, or a line, or a fill is on */
+type FillName = 'ground' | 'surface' | 'well' | 'track' | 'accent' | 'good' | 'warn' | 'bad' | 'live' | 'mark';
+/** The sorts of words in code. The parts of a file (a function, a class) have the same colors */
+type CodeName = 'name' | 'keyword' | 'string' | 'number' | 'comment' | 'method' | 'plain';
+type PaintName = FillName | 'ink' | 'soft' | 'edge' | 'focus' | 'line' | 'kind' | `on-${FillName | 'kind'}`
+  | `code-${CodeName}` | (string & {});
+/** The name of a color, never the color itself. A plug-in's own is `waiting` in it, and `acme/review:waiting` outside */
+type Paint = PaintName;
+/** What a color is for. It says what it is measured against: words 7 to 1, an edge 3 to 1, and a custom fill is decorative */
+type Role = 'word' | 'edge' | 'fill';
+interface OwnColor { value: string; role: Role }
+```
+
+```ts
+// types/theme.d.ts: Colors, TextSize, Weight, Type, Theme, RuleState, Sort
+/** Colors are '#rrggbb' */
+interface Colors {
+  ground?: string; surface?: string; well?: string; track?: string;
+  ink?: string; soft?: string; edge?: string; focus?: string;
+  accent?: string; good?: string; warn?: string; bad?: string;
+  /** a thin line between two rows. It parts, and says nothing, so nothing is asked of it */
+  line?: string;
+  /** what happens now, and what lies under words that were looked for */
+  live?: string; mark?: string;
+  /** the words on a fill. The library finds what is not said. `kind`: the second ink, for fills that `ink` is not read on */
+  on?: Partial<Record<FillName | 'kind', string>>;
+  code?: Partial<Record<CodeName, string>>;
+  /** what is done with a color that comes with the data: it is kept, or gets one of `series` instead */
+  given?: 'keep' | 'series';
+  /** colors for kinds, given out as they are met */
+  series?: readonly string[];
+  kinds?: Record<string, string>;
+  /** your own, by name */
+  own?: Record<string, OwnColor>;
+}
+/** The six steps of `type.steps`, from the least */
+type TextSize = 'note' | 'text' | 'name' | 'title' | 'figure' | 'display';
+type Weight = 'heading' | 'opens' | 'leaf' | 'note';
+interface Type {
+  text?: string;
+  code?: string;
+  /** px, for note, text, name, title, figure and display */
+  steps?: readonly [number, number, number, number, number, number];
+  line?: number;
+  weight?: Partial<Record<Weight, number>>;
+  case?: { heading?: 'upper' | 'none' };
+  tracking?: { heading?: number };
+}
+interface Theme {
+  name: string;
+  /** the theme that it changes. `paper` when nothing is said */
+  from?: string;
+  color?: Colors;
+  type?: Type;
+  /** pad: round words in a list or a window. target: the least that a finger is given */
+  space?: { pad?: number; target?: number };
+  /** lift: how dark the shadow of a window is, 0 to 1 */
+  shape?: { corner?: number; edge?: number; lift?: number };
+  /** at how many px wide a thing shows what is in it */
+  open?: { at?: number };
+  /** 1 is the usual time, and 0 none */
+  motion?: { fly?: number; open?: number };
+  /** the last that fits wins */
+  rules?: readonly Rule[];
+  modes?: Partial<Record<Mode, Omit<Theme, 'name' | 'from' | 'modes' | 'repair'>>>;
+  /** what is done with a color that cannot be read: `auto` moves its lightness and tells, `reject` refuses the theme */
+  repair?: 'auto' | 'reject';
+}
+type RuleState = 'chosen' | 'pointed' | 'open' | 'lit' | 'pale' | 'live' | 'changed' | 'loading' | 'failed';
+/** What stands for many kinds: a thing with others in it, a file, what a file is made of, a thing with nothing in it, and
+ * the box of all that is too small. Any other word is the name of a kind */
+type Sort = 'folder' | 'file' | 'part' | 'leaf' | 'bundle';
+```
+
+```ts
+// types/theme.d.ts: Where, Paints, Geometry, StillRule, LiveRule, Rule, Look
+/** `field` is a name in the thing: 'size', 'data.load' */
+type Where = { field: string } & ({ is: string | number | boolean | null } | { over: number } | { under: number }
+  | { over: number; under: number });
+/** What a rule may set by state */
+interface Paints {
+  fill?: Paint;
+  /** how much of the fill, 0 to 1, over what is under it. 1 where a rule says a fill and not this */
+  tint?: number;
+  /** what is under it. `ground` when nothing is said */
+  over?: Paint;
+  ink?: Paint;
+  edge?: Paint;
+  /** how much of the edge's color, 0 to 1, over the thing's own ground. 1 where a rule says an edge and not this */
+  edgeTint?: number;
+  edgeWidth?: number;
+  corner?: number;
+  rule?: 'top' | 'none';
+  ruleWidth?: number;
+}
+/** What moves things. Only the kind and the depth may set it, so that the map stays still under a press.
+ * opensAt: as `open.at`, for these. layout: the name of the one for what is in these. sign: the name of a kind whose sign they
+ * have, or null for none */
+interface Geometry { opensAt?: number; layout?: string; sign?: string | null }
+interface StillRule {
+  kind?: Sort | (string & {}) | readonly string[];
+  depth?: number | readonly [from: number, to: number];
+  state?: undefined;
+  where?: undefined;
+  set: Paints & Geometry;
+}
+interface LiveRule {
+  kind?: Sort | (string & {}) | readonly string[];
+  depth?: number | readonly [from: number, to: number];
+  state?: RuleState;
+  where?: Where;
+  set: Paints;
+}
+type Rule = StillRule | LiveRule;
+/** How one thing looks, when every rule has been asked. Colors here are the ones that are really drawn */
+interface Look {
+  /** '#rrggbb': its ground, the edge round it, and its words */
+  readonly fill: string; readonly edge: string; readonly ink: string;
+  readonly edgeWidth: number; readonly corner: number;
+  readonly rule: 'top' | 'none'; readonly ruleWidth: number;
+  readonly sign: string | null;
+  readonly opensAt: number; readonly layout: string | null;
+}
+```
+
+</details>
+
+<details>
+<summary>Pen declarations</summary>
+
+```ts
+// types/pen.d.ts: Level, Draw, TextLook, Pen
+/** How much room a picture has, from the least */
+type Level = 'name' | 'glance' | 'face' | 'page' | 'open';
+/** The same marks for the same thing, always: no clock, no chance, nothing asked for */
+type Draw = (pen: Pen, thing: Thing) => void;
+/** How words are set. Without anything: `text`, `leaf` and `ink` */
+interface TextLook {
+  size?: TextSize;
+  weight?: Weight;
+  ink?: Paint;
+  /** px. What is longer is cut between whole characters, with an ellipsis */
+  most?: number;
+  /** where the words are in `most`, from x. Without `most`, whether x is their start, their middle or their end */
+  align?: 'start' | 'center' | 'centre' | 'end';
+}
+/** All numbers are px at type 1, from the top left. What is outside `w` and `h` is cut off */
+interface Pen {
+  readonly w: number;
+  readonly h: number;
+  rect(x: number, y: number, w: number, h: number,
+    o?: { fill?: Paint; edge?: Paint; width?: number; corner?: number }): void;
+  /** through x, y, x, y… */
+  line(points: readonly number[], o?: { ink?: Paint; width?: number }): void;
+  /** one line of words, cut at `most`. y is its top. Gives its width */
+  text(words: string, x: number, y: number, o?: TextLook): number;
+  /** words in lines, at most `rows` of them. Gives the height */
+  wrap(words: string, x: number, y: number, w: number, rows: number, o?: TextLook): number;
+  /** a sign that a kind or the library has */
+  sign(name: string, x: number, y: number, size: number, ink?: Paint): void;
+  image(src: string, x: number, y: number, w: number, h: number, say: string): void;
+  sheet(sheet: Sheet, x: number, y: number, w: number, h: number): void;
+  /** how wide words are */
+  measure(words: string, o?: TextLook): number;
+  /** the picture of the kind that this one replaces. It counts in this one's budget, and is cut to the same box */
+  base(): void;
+}
+```
+
+</details>
+
+<details>
+<summary>Sheet declarations</summary>
+
+```ts
+// types/sheet.d.ts: Fact, Sheet, Part, Form
+/** a name, its value, and the id of a thing to go to */
+type Fact = readonly [name: string, value: string, go?: string];
+/** `parts` may be empty when there are facts, or an `about` */
+interface Sheet { name: string; about?: string; facts?: readonly Fact[]; parts: readonly Part[] }
+/** A part has a name and one form */
+type Part = { name: string } & Form;
+type Form =
+  | { facts: readonly Fact[] }
+  | { table: { names: readonly string[]; right?: readonly boolean[]; rows: readonly (readonly string[])[] } }
+  | { list: readonly string[] }
+  | { text: string }
+  /** how deep, name, note */
+  | { tree: readonly (readonly [number, string, string?])[] }
+  /** name, 0 to 1, what is said of it */
+  | { bars: readonly (readonly [string, number, string])[] }
+  /** a pattern in time: each row's cells are 0 to 1, `group` of them to a beat */
+  | { steps: { group: number; rows: readonly (readonly [string, readonly number[]])[] } }
+  | { grid: readonly (readonly [string, readonly string[]])[] }
+  /** a line through [x, y], each 0 to 1, and what its ends are called */
+  | { curve: { points: readonly (readonly [number, number])[]; from: string; to: string } }
+  /** start, pitch, length */
+  | { notes: readonly (readonly [number, number, number])[] }
+  | { colors: readonly (readonly [string, string])[] };
+```
+
+</details>
+
+### Diagnostics and page-free tools
+
+`zoom-atlas/check` exports check and tell. `zoom-atlas/core` also supplies
+theme compilation, layouts, drawing, SVG and source readers.
+A reader watch receives a source change or a load notification.
+
+<details>
+<summary>Fault declarations</summary>
+
+```ts
+// types/fault.d.ts: Fault, AtlasError, Inspection
+/** Every fault says what, where, and how to put it right */
+interface Fault {
+  /** a short name that never changes, such as `pen.option`, `theme.contrast`, `command.throws` */
+  code: string;
+  /** the place in what was written: `acme/service kinds.service.draw.face` */
+  at: string;
+  found: string;
+  wanted: string;
+  /** what to write in its place */
+  repair: string;
+  /** the thing it happened to */
+  thing?: string;
+  /** what was thrown, when something was */
+  cause?: unknown;
+}
+/** What is thrown when an atlas, a plug-in, a theme or a shell cannot be made. It has all of the faults */
+class AtlasError extends Error {
+  constructor(faults: readonly Fault[]);
+  readonly faults: readonly Fault[];
+}
+/** Why a thing looks as it does */
+interface Inspection {
+  id: string;
+  kind: string;
+  /** the plug-in that the kind is from, and whether it was named or matched */
+  from: { plugin: string; by: 'name' | 'match' | 'nothing' };
+  depth: number;
+  state: readonly RuleState[];
+  level: Level;
+  look: Look;
+  /** the rules that fit, in order, each with what it set that no later one did */
+  rules: readonly { from: string; at: number; rule: Rule; set: readonly string[] }[];
+  /** the words in it, on what is really under them */
+  words: readonly { ink: PaintName; on: PaintName; ratio: number; moved: boolean }[];
+  faults: readonly Fault[];
+}
+```
+
+</details>
+
+<details>
+<summary>Check declarations</summary>
+
+```ts
+// types/check.d.ts: CheckPart, Report, check, tell
+type CheckPart = 'shape' | 'reading' | 'kinds' | 'targets';
+interface Report {
+  ok: boolean;
+  parts: readonly { part: CheckPart; ok: boolean; tried: number; faults: readonly Fault[] }[];
+}
+/** `shape`: its names and rules. `reading`: words are 7 to 1 and edges 3 to 1. `kinds`: they can be told apart, by those too
+ * who see fewer colors. `targets`: a name has room on a phone. Samples common depths and states in each mode */
+function check(theme: Theme | string, o?: { only?: readonly CheckPart[] }): Promise<Report>;
+/** A report as text: each part, and each fault with what to write in its place */
+function tell(report: Report): string;
+```
+
+</details>
+
+<details>
+<summary>Core declarations</summary>
+
+```ts
+// types/core.d.ts: themes, layouts, Dressed, look, css, Drawing, pen
+/** the themes that come with it */
+const themes: Readonly<Record<'paper' | 'white' | 'black' | 'newspaper' | 'circuit' | 'storybook', Theme>>;
+/** the layouts that come with it */
+const layouts: Readonly<Record<'treemap' | 'rows' | 'plan' | 'columns' | 'time', Layout>>;
+/** A theme made ready for one mode: every color by its name, and what was put right in it */
+interface Dressed {
+  readonly name: string;
+  readonly mode: Mode;
+  readonly dark: boolean;
+  /** '#rrggbb', by the names of the colors */
+  readonly names: Readonly<Record<string, string>>;
+  readonly faults: readonly import('./fault.js').Fault[];
+}
+function look(theme: Theme | string, mode?: Mode,
+  o?: { density?: 'roomy' | 'normal' | 'dense'; rules?: readonly { from: string; at: number; rule: Rule }[] }): Dressed;
+/** it as one rule of CSS, for a page that is made before any script has run */
+function css(look: Dressed, selector: string): string;
+/** Marks that have been drawn. What is in them is not public */
+interface Drawing { readonly marks: readonly unknown[]; readonly w: number; readonly h: number;
+  readonly words: readonly string[]; readonly faults: readonly string[] }
+/** draws a picture of a thing, for a test or a file. measure: how wide words are at size 1 */
+function pen(draw: Draw, thing: unknown, w: number, h: number,
+  o: { measure(text: string, weight: number): number; paint?(name: string, word?: boolean): string; sign?(name: string): string | undefined;
+    budget?: number }): Drawing;
+```
+
+```ts
+// types/core.d.ts: svg, read, laid
+/** marks as SVG */
+function svg(marks: readonly unknown[], w: number, h: number, o?: { ground?: string; say?: string; id?: string }): string;
+/** Reads a source, a page at a time, for as many as look. It holds what they look at, and lets the rest go */
+function read(source: Source, o?: { keep?: number; name?: string }): Data & {
+  thing(id: string): import('./data.js').Thing | null;
+  watch(tell: (change: SourceChange | { type: 'loaded' }) => void): import('./data.js').Stop;
+  close(): void };
+/** Lays a source out, as the map does. A chunk is not public, and may change */
+function laid(source: Source, o?: { layouts?: Record<string, Layout>; aspect?: number; name?: string }): {
+  readonly root: string; chunk(id: string, signal?: AbortSignal): Promise<unknown>; close(): void };
+```
+
+</details>

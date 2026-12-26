@@ -198,7 +198,7 @@ try {
   const fileLim = ys.limit(250);
   let read = 0;
   for (const k of stellateKinds) {
-    const mod = await import(path.join(ROOT, 'ui/lib/atlas/kinds', k.id + '.mjs'));
+    const mod = await import(path.join(ROOT, 'ui/library-kinds', k.id + '.mjs'));
     const l = of.get(k.id) || [];
     assert.ok(l.length > 0, k.id + ': no Stellate files matched');
     let got = 0;

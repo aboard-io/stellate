@@ -35,7 +35,7 @@ const LIST = {
   learn: { get name() { return msg('rooms-learn'); }, files: ['room-learn.js'], for: ['course:', 'learn:', 'tut:', 'tutorial:'] },
 };
 const loaded = new Map(), made = {};
-const load = f => loaded.get(f) || (loaded.set(f, new Promise((ok, no) => { const css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = f; } else { e.src = f; e.async = false; } e.onload = ok; e.onerror = () => { loaded.delete(f); no(new Error(window.S88L10n.t('browse-did-not-load', { name: f }))); }; (css ? document.head : document.body).append(e); })), loaded.get(f));
+const load = f => loaded.get(f) || (loaded.set(f, new Promise((ok, no) => { const css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = f; } else { if (/\.mjs$/.test(f)) e.type = 'module'; e.src = f; e.async = false; } e.onload = ok; e.onerror = () => { loaded.delete(f); no(new Error(window.S88L10n.t('browse-did-not-load', { name: f }))); }; (css ? document.head : document.body).append(e); })), loaded.get(f));
 /** files loaded once, in order */
 const need = (...files) => files.reduce((p, f) => p.then(() => load(f)), Promise.resolve());
 /** the room an address means, or null */
@@ -48,5 +48,21 @@ const doors = {
   ...(root.S88.hosting ? { mix: [['io', () => msg('rooms-io')]] } : {})
 };
 for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.enter ? [{ id: 'doors', name: msg('rooms-closer'), sections: [{ body: () => root.S88Plain.h('div', { class: 'doors' }, l.map(([key, words]) => root.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => g.enter('room:' + key) }, words()))) }] }] : []));
-root.S88Rooms = { LIST, made, of, need, mount };
+// ---- where one is in a room, for its address. A room that has places of its own stands up and says so, once it is there. This
+// is the one way for all of them: those drawn in the page, and the studios, labs and racks, whose frame has this same object.
+//   S88Rooms.stand({ view(), go(view), shows() })
+//   view()    where it is, in a few letters: a step of a lesson, a preset, a record. '' says nothing
+//   go(view)  goes there. It is called at once if the address had a view, and again if another address of the room is followed
+//   shows()   the id of what it shows, where it can move on to a thing that has an address of its own (rack:eurorack-acid)
+let standing = null, wanted = '';
+const quiet = f => { try { return f() || ''; } catch (e) { console.warn(e); return ''; } };
+const at = {
+  stand(q) { standing = q; const to = wanted; wanted = ''; if (to) at.go(to); },
+  /** a room is opened, with this view asked for; or it has gone */
+  opened(view) { standing = null; wanted = view; },
+  go(view) { if (!view) return; if (standing?.go) quiet(() => { standing.go(view); }); else wanted = view; },
+  view: () => standing?.view ? quiet(standing.view) : '',
+  shows: () => standing?.shows ? quiet(standing.shows) : '',
+};
+root.S88Rooms = { LIST, made, of, need, mount, ...at };
 })(window);

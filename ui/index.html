@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- THE SURFACE: the song, its signal chain, the sounds, the studios and the manual on one plane to zoom (ui/surface.js, docs/SURFACE.md) -->
+<!-- THE STUDIO: the song, its editors, the rooms and the library in one shell (ui/surface.js, docs/SHELLS.md) -->
 <html lang="en" data-build="dev">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -20,11 +20,12 @@
 <link rel="stylesheet" href="kit/plain.css"><link rel="stylesheet" href="kit/fx-face.css"><link rel="stylesheet" href="kit/model-pictures.css"><link rel="stylesheet" href="daw.css"><link rel="stylesheet" href="surface.css"><link rel="stylesheet" href="rooms.css">
 </head>
 <body class="pl">
-<div id="daw"><p class="loading" role="status"></p></div>
+<h1 class="where"></h1>
+<main id="daw"><p class="loading" role="status"></p></main>
 <script>
 { const id = new URLSearchParams(location.search).get('studio') || new URLSearchParams(location.search).get('refresh'); if (id) history.replaceState(null, '', './#studio:' + encodeURIComponent(id) + '/in'); } // (a studio's short address)
 (async () => {
-  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; if (/\.mjs$/.test(src)) s.type = 'module'; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
   // (the words first. The page works without them, so a second failure only goes to the console)
   const words = ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js'].map(f => load('lib/l10n/' + f));
   const prelude = ['music-labels.js', 'model.js', 'keymaps.js', ...(window.__JUCE__ ? [] : ['midi-io.js', 'web-backend.js']), 'bridge.js'].map(load); // (an app or a plug-in has an engine of its own)
@@ -39,7 +40,7 @@
   window.S88L10n.el(document.querySelector('title'), 'app-title');
   await Promise.all(prelude);
   const man = await (await fetch('os/packages.json')).json();
-  await Promise.all(man.packages.filter(p => !p.bootstrap && !p.lazy).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)).concat('sound-kinds.js', 'theory-phrases.js', 'kit/icons.js', 'kit/keybed.js', 'kit/plain.js', 'kit/cube.js', 'kit/controls.js', 'kit/fx-measure.js', 'kit/fx-pictures.js', 'kit/fx-shapes.js', 'kit/fx-face.js', 'kit/synth-icons.js', 'export-core.js', 'song-automation.js', 'export-page.js', 'genre-qualities.js', 'daw-moves.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'new-school.js', 'video-engine.js', 'daw-rows.js', 'daw-grid.js', 'daw-settings.js', 'daw-parts.js', 'daw-notes.js', 'daw-sung.js', 'takes.js', 'kept-song.js', 'daw-performance.js', 'daw.js', 'audition.js', 'browse.js', 'finder.js', 'rooms.js', 'daw-clips.js', 'daw-freeform.js', 'daw-mixing.js', 'daw-plugins.js', 'daw-writing.js', 'daw-moving.js', 'daw-voice.js', 'daw-playing.js', 'daw-files.js', 'daw-video.js', 'lib/surface/camera.js', 'lib/atlas/math.js', 'lib/atlas/lock.js', 'library-families.js', 'chapter.js', 'surface-map.js', 'surface.js', 'midi-knobs.js', 'home.js').map(load));
+  await Promise.all(man.packages.filter(p => !p.bootstrap && !p.lazy).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)).concat('sound-kinds.js', 'theory-phrases.js', 'kit/icons.js', 'kit/keybed.js', 'kit/plain.js', 'kit/cube.js', 'kit/controls.js', 'kit/fx-measure.js', 'kit/fx-pictures.js', 'kit/fx-shapes.js', 'kit/fx-face.js', 'kit/synth-icons.js', 'export-core.js', 'song-automation.js', 'export-page.js', 'genre-qualities.js', 'daw-moves.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'new-school.js', 'video-engine.js', 'daw-rows.js', 'daw-grid.js', 'daw-settings.js', 'daw-parts.js', 'daw-notes.js', 'daw-sung.js', 'takes.js', 'kept-song.js', 'daw-performance.js', 'daw.js', 'audition.js', 'browse.js', 'finder.js', 'rooms.js', 'daw-clips.js', 'daw-freeform.js', 'daw-mixing.js', 'daw-plugins.js', 'daw-writing.js', 'daw-moving.js', 'daw-voice.js', 'daw-playing.js', 'daw-files.js', 'daw-video.js', 'atlas-start.mjs', 'library-families.js', 'chapter.js', 'daw-marks.js', 'surface-pictures.js', 'surface-places.js', 'surface-where.js', 'surface.js', 'midi-knobs.js', 'home.js').map(load));
   await window.S88App.ready();
   await window.S88Surface.open(); window.S88Offline(); sessionStorage.removeItem('s88again');
 })().catch(e => {

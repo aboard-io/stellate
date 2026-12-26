@@ -1,63 +1,111 @@
-/* The surface (ui/surface.js): one plane, its cards, and what stays at the edges while it moves. The controls are kit/plain.css. */
-html, body { height: 100%; overflow: hidden; overscroll-behavior: none } body { background: #d6dada } #daw { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; display: block }
-.plane { position: absolute; left: 0; top: 0 } .cards, .world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0 } .cards { transform: translateZ(0) } /* (the layer: it stays, and .world is scaled inside it. No will-change and nothing 3D from there in: docs/ZUI.md, 2) */
-:root { --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --bar-h: 52px; --finder-w: clamp(272px, 24vw, 340px) } /* (a phone's notch and its home bar, and shared chrome dimensions) */
-#daw > .bar { position: absolute; left: 10px; right: 10px; top: calc(8px + var(--safe-t)); height: var(--bar-h); padding: 0 calc(8px + var(--cam-r, 0px)) 0 calc(10px + var(--cam-l, 0px)); border-radius: 15px; background: rgba(238,240,240,.96); box-shadow: 0 4px 18px rgba(24,30,34,.2); grid-template-columns: minmax(110px, 1fr) auto minmax(max-content, 1fr); gap: 8px 10px; z-index: 6 } #daw > .bar a { color: inherit; text-decoration: none }
-.it { position: absolute; animation: come .1s ease-out } @keyframes come { from { opacity: 0 } } .in { transform-origin: 0 0; overflow: hidden; display: flex; flex-direction: column; background: var(--pl-face); border-radius: 14px; box-shadow: 0 1px 0 #fff inset, 0 2px 9px rgba(24,30,34,.2) } .it.tr-card .in:not(.far) { box-shadow: 0 3px 0 var(--c) inset, 0 2px 9px rgba(24,30,34,.2) } .it.off .in { opacity: .55 } .it.sel > * { outline: 3px solid var(--pl-ink); outline-offset: 2px }
-.far { align-items: center; justify-content: center; gap: 6px; padding: 10px; text-align: center; background: color-mix(in srgb, var(--c) 9%, #fff) } .far b { font-size: 21px; line-height: 1.1; font-weight: 700; max-width: 100%; overflow-wrap: anywhere } .far.flat { flex-direction: row; gap: 10px; justify-content: flex-start; padding: 0 10px; border-radius: 8px; background: var(--c); color: #fff } .far.flat .sym { color: #fff !important } .far.flat small { font-size: 15px; opacity: .9; white-space: nowrap }
-.pic { display: block; width: 100%; height: 100% } .far .pic { flex: 1; min-height: 0; max-height: 60% } .pic svg { width: 100%; height: 100% } .sym { display: grid; place-items: center } .sym svg { display: block }
-.it header { display: flex; align-items: center; gap: 9px; padding: 11px 14px 5px; flex: none; min-width: 0 } .pl .it .tt { font-weight: 700; font-size: 18px; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; cursor: zoom-in } .it header small { color: var(--pl-soft); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .pl .hearit { margin-inline-start: auto; flex: none; min-height: 30px; min-width: 34px; padding: 0 7px !important }
-.picbox { flex: 1 1 60px; min-height: 0; max-height: 34%; margin: 2px 14px 4px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, var(--c) 7%, #fff) } .near .picbox { flex: 1 1 76px; min-height: 76px; max-height: none } .picbox .sym { height: 100% } .picbox .sym svg { height: 78%; max-height: 150px; width: auto } .mid .kn, .near .kn { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; align-items: flex-end; gap: 10px 6px } .mid .kn { flex: 1 1 auto; padding: 4px 8px 10px }
-.lying { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; align-items: center } .lying header { grid-column: 1; flex-wrap: wrap; max-width: 250px; padding-block: 6px 4px; padding-inline: 14px 10px } .lying .picbox { grid-column: 1; width: 210px; height: 54px; max-height: none; align-self: start } .lying .kn { grid-column: 2; grid-row: 1 / 3; padding: 2px 6px } 
-.near .all { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 4px 16px 14px; align-content: flex-start; align-items: flex-start } .pc-mod { background: #f0f2f2; border-radius: 13px; padding: 9px 9px 11px; flex: 1 1 auto; max-width: 100% } .pc-mod h4 { margin: 0 6px 8px; font-size: 14px; font-weight: 700; color: var(--pl-soft) } .pc-mod .kn { justify-content: space-evenly }
+/* The studio's page (ui/surface.js): what stands in the regions that Zoom Atlas lays out. The controls are kit/plain.css. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none }
+body { background: #f4f3ee }
+:root { --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px) } /* (a phone's notch and its home bar) */
+#daw { position: fixed; inset: var(--safe-t) 0 var(--safe-b); touch-action: manipulation; user-select: none; -webkit-user-select: none; display: block }
+/* (the editors scroll by themselves) */
+#daw .za-in:has(> .surface, > .body, > .room, > .mv, > .finder, > #library-map) { overflow: hidden !important }
+
+/* (the name of a place stands in line with what is under it) */
+#daw .za-f > .za-h { padding-inline-start: 12px }
+#daw .za-f > .za-h:not(:has(> .za-of)) { align-items: center }
+#daw .rtools { flex: none } .pl #daw .rtools .pl-b { min-height: 44px }
+/* (what is open on the library's map has a heading of its own) */
+#daw .za-f:has(#library-map.opened) > .za-h { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%) }
+
+/* what an editor is drawn in, at the size of the reader's type (ui/surface.js) */
+#daw .pane { position: absolute; left: 0; top: 0; width: 100%; height: 100%; font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
+.grown #daw .pane { width: calc(100% / var(--grown)); height: calc(100% / var(--grown)); transform: scale(var(--grown)); transform-origin: 0 0 }
+/* (where the tools take most of the height, the notes keep some, and the editor scrolls) */
+.grown #daw .draw > .body.stack { overflow-y: auto }
+.grown #daw .draw .nemid { flex: none; height: 280px }
+/* on a phone the notes keep their room, and what is under them is scrolled to */
+@media (max-width: 820px), (max-height: 559px) {
+  #daw .draw > .body.stack { overflow-y: auto }
+  #daw .draw .nemid { flex: 1 0 auto }
+  #daw .draw .nemid { flex-direction: column }
+  /* (what is chosen has its settings over the notes, and More too; the notes stay where they were: ui/daw-notes.js, `fit`) */
+  #daw .draw .nemid > :not(.roll) { order: -1 }
+  #daw .draw .nemore { max-height: 44vh; overflow: auto }
+  #daw .draw .nemid > .roll { flex: 1 0 min(340px, 46vh); height: 0 }
+}
+
+/* (the name of the page, for who hears it) */
+.where { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%) }
+
+/* the bar: the song, what plays it, and the ways to the rest. Where it has no room for that in one line it has two */
+#daw .bar { height: 100%; box-sizing: border-box; padding: 0 12px; gap: 8px 12px; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); border-bottom: 1px solid var(--za-color-line, #d9d5c8) }
+#daw .bar > div:first-child { overflow: hidden }
+#daw .bar .song { flex: 0 1 auto; overflow: hidden }
+#daw .bar .song span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#daw .bar.tight > div { gap: 6px }
+#daw .bar.tight .lcd > * { padding: 0 9px !important }
+.pl #daw .bar.tight .pl-b { padding: 0 9px !important }
+#daw .bar.tight [data-k=find] span.hide-s, #daw .bar.tight [data-k=redo], #daw .bar.small .hide-s { display: none !important }
+#daw .bar.small { padding: 6px 8px; gap: 8px }
+#daw .bar:not(.rows) > div:nth-child(2) { grid-area: 1 / 2 / 2 / 3 }
+#daw .bar.rows { grid-template: 44px 44px / minmax(0, 1fr) auto }
+#daw .bar.rows > div:nth-child(2) { grid-area: 2 / 1 / 3 / 3; justify-content: flex-start }
+/* (a phone on its side with its camera in the corner: the bar steps aside, and nothing else does) */
+@media (orientation: landscape) { #daw .bar { padding-inline: max(8px, var(--cam-l, 0px)) max(8px, var(--cam-r, 0px)) } }
+#daw .bar.small .lcd { flex: 1; min-width: 0 }
+#daw .bar.small .lcd > [data-k=capture] { width: min-content; line-height: 1.15; white-space: normal }
+.pl #daw .bar.small :is(.pl-b, .song), .pl #daw .bar.small .pl-seg button { min-height: 44px; min-width: 44px }
+
+/* the song: its sounds down, its parts across */
+#daw .surface { height: 100%; box-sizing: border-box; border-radius: 0; box-shadow: none; background: var(--za-color-ground, #f4f3ee) }
+#daw .arr .left, #daw .arr .rowtop, #daw .ruler { background: var(--za-color-ground, #f4f3ee); border-radius: 0 }
+.arr:not(.small) { grid-template-columns: 216px 1fr }
+.arr.small { grid-template-columns: 124px 1fr }
+.arr.small .head { grid-template-columns: 26px 1fr auto; gap: 0 6px; padding: 0 4px }
+.arr.small .head .tile { width: 26px; height: 26px; grid-row: 1 / 4 }
+.arr.small .head .name { grid-column: 2 / 4; align-self: center; font-size: 13px }
+.arr.small .head .btns { grid-row: 2; grid-column: 2 / 4; justify-content: space-between }
+.arr.small .head .pl-sl { display: none }
+/* an editor */
+#daw .draw { border-radius: 0; box-shadow: none; background: #fff }
+#daw .draw > .body { position: absolute; inset: 0; box-sizing: border-box; background: none }
+/* a recording on its row (ui/daw-marks.js), and the marks on the ruler */
+.pl .clip4 { position: absolute; top: 4px; bottom: 5px; padding: 0; border-radius: 7px; background: var(--c); overflow: hidden; box-shadow: 0 2px 4px rgba(24,30,34,.35) }
+.pl .clip4[aria-pressed=true] { outline: 3px solid var(--pl-ink); outline-offset: -1px }
+.pl .clip4.off { opacity: .35 }
+.clip4 canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.ruler .accent { position: absolute; bottom: 1px; width: 6px; height: 6px; margin-inline-start: -3px; border-radius: 50%; background: #4d5358; pointer-events: none }
+.ruler .accent.sam { width: 8px; height: 8px; background: var(--pl-ink) }
+.ruler .accent.tali { background: var(--pl-hot) }
+.ruler .accent.khali { background: #fff; border: 1.5px solid #4d5358; box-sizing: border-box }
+.ruler .metre { position: absolute; right: 4px; bottom: 0; padding: 1px 7px; border-radius: 6px; background: #e4e2da; color: var(--pl-ink); font-size: 11px; font-weight: 700; pointer-events: none; direction: ltr; unicode-bidi: isolate }
+.pl .rmk { position: absolute; bottom: 0; height: 18px; padding: 0 5px; border-radius: 4px; background: #1c1e21; color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap }
+/* a room */
+.room { position: absolute; inset: 0 }
+.room > .nroom:focus, .room > .nroom:focus-visible { outline: none !important }
+.room iframe { width: 100%; height: 100%; border: 0; display: block }
+#daw #library-map { position: absolute; inset: 0 }
+.pc-mod { background: #f0f2f2; border-radius: 13px; padding: 9px 9px 11px; flex: 1 1 auto; max-width: 100% } .pc-mod h4 { margin: 0 6px 8px; font-size: 14px; font-weight: 700; color: var(--pl-soft) } .pc-mod .kn { justify-content: space-evenly }
 .note { margin: 6px 12px; color: var(--pl-soft); display: flex; gap: 8px } .fld { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; min-width: 96px; max-width: 170px; min-height: 76px; font-size: 13px } .fld b { font-weight: 600 } .fld .pl-pick { max-width: 160px } .fld .pl-in { width: 150px }
-.lvl { position: relative; display: block; width: 100%; height: 100%; min-height: 16px } .lvl i, .lvl em { position: absolute; left: 0; top: 34%; height: 32%; border-radius: 8px } .lvl i { width: var(--v); background: color-mix(in srgb, var(--c) 32%, #fff) } .lvl em { width: 100%; background: var(--c); transform: scaleX(0); transform-origin: 0 0 }
-.pl .plus { width: 100%; height: 100%; border-radius: 14px; border: 2px dashed #aab1b2; color: #6d7478; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 19px } .pl .plus:hover { background: rgba(255,255,255,.5); color: var(--pl-ink) }
 .label { font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--pl-ink) } .label small { font-weight: 500; font-size: .5em; color: var(--pl-soft); margin-inline-start: .6em }
 #daw .words { user-select: text; -webkit-user-select: text } #daw .words > :first-child { margin-top: 0 } #daw .words p, #daw .words ul, #daw .words ol, #daw .words pre, #daw .words table { margin: 0 0 9px } #daw .words h2 { font-size: 20px; margin: 16px 0 6px; break-after: avoid } #daw .words h3 { font-size: 16.5px; margin: 13px 0 4px; break-after: avoid } #daw .words ul, #daw .words ol { padding-inline-start: 20px } #daw .words pre { background: #f0f2f2; border-radius: 8px; padding: 8px 10px; font: 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere } #daw .words code { font: 12.5px ui-monospace, Menlo, monospace; background: #f0f2f2; border-radius: 4px; padding: 0 3px } #daw .words td { border-top: 1px solid #e3e6e6; padding-block: 3px; padding-inline: 0 8px; vertical-align: top; font-size: 13.5px } #daw .words a { color: #1f4f9e }
-.room > .nroom:focus, .room > .nroom:focus-visible { outline: none !important } .nroom.r-held { padding: 10px 0 var(--safe-b); overflow: hidden; background: #f6f7f7 } .nroom.r-held > .body { flex: 1 1 0 }
-.edge { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden } .edge [hidden] { display: none !important } .edge-rows { position: absolute; left: 0; right: 0; top: var(--edge-top, 64px); bottom: var(--dock, 0px); overflow: hidden; pointer-events: none } .edge-cols { position: absolute; inset: 0; pointer-events: none } .pl .erow { pointer-events: auto; position: absolute; left: 8px; top: 0; display: flex; align-items: center; gap: 7px; min-height: 30px; padding-block: 0; padding-inline: 7px 11px; border-radius: 9px; background: var(--c); color: #fff; font-weight: 600; font-size: 14px; box-shadow: 0 2px 8px rgba(24,30,34,.35) } .pl .erow.on { outline: 2.5px solid var(--pl-ink); outline-offset: 1px } .ecol { position: absolute; left: 0; top: calc(var(--bar-h) + 16px + var(--safe-t)); background: rgba(238,240,240,.94); border-radius: 8px; padding: 3px 10px; font-weight: 600; font-size: 13px; white-space: nowrap; box-shadow: 0 1px 6px rgba(24,30,34,.2) }
-.phead { position: absolute; left: 0; top: 0; width: 2px; background: var(--pl-hot); z-index: 5; pointer-events: none }
-.foot { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: flex-end; gap: 10px; z-index: 6; pointer-events: none } .foot > * { pointer-events: auto } .crumb { display: flex; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden } .pl .crumb .pl-b { display: block; min-height: 34px; padding: 0 8px !important; min-width: 52px; overflow: hidden; text-overflow: ellipsis } .crumb i { color: var(--pl-soft); font-style: normal } .crumb b { padding: 0 6px; overflow: hidden; text-overflow: ellipsis } .zb { margin-inline-start: auto; display: flex; background: rgba(238,240,240,.95); border-radius: 12px; box-shadow: 0 2px 12px rgba(24,30,34,.2); padding: 2px } .pl .zb .pl-b { font-size: 21px; min-width: 40px } .pl .zb .zfit { font-size: 13px; font-weight: 600; min-width: 42px; padding: 0 8px !important }
-.where { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-@media (max-width: 1160px) { #daw > .bar:has([data-k=putstudio]) { grid-template-columns: minmax(90px, 1fr) auto minmax(max-content, 1fr) } #daw > .bar:has([data-k=putstudio]) [aria-label=Redo], #daw > .bar:has([data-k=putstudio]) [data-k=find] span.hide-s { display: none !important } #daw > .bar:has([data-k=putstudio]) .lcd > * { padding: 0 9px !important } #daw > .bar [data-k=putstudio] { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block } }
-@media (max-width: 1120px) { #daw > .bar > div { gap: 6px } .lcd > * { padding: 0 10px !important } .pl .bar .pl-b { padding: 0 10px !important } .pl .bar .pl-seg button { padding: 0 11px } }
-@media (max-width: 960px) { #daw > .bar [data-k=find] span.hide-s, #daw > .bar [aria-label=Redo] { display: none !important } }
-@media (max-width: 820px) { :root { --bar-h: 100px } .foot { left: 8px; right: 8px; bottom: 8px } .erow { font-size: 13px; padding-inline: 7px; gap: 5px } .erow > span:last-of-type { max-width: 74px; overflow: hidden; text-overflow: ellipsis } #daw > .bar { left: 6px; right: 6px } .crumb { font-size: 13px } }
-.rowin { transform: scale(2.2); transform-origin: 0 0 } .rowin.rowhead .rh { height: 100%; justify-content: flex-end; font-size: 17px } .rowin .xrow { height: 100% !important }
-.pl .partb { transform: scale(2.4); transform-origin: 0 0; background: var(--pl-ink); color: #fff; border-radius: 6px; font-weight: 700; font-size: 14px; text-align: start; padding: 0 9px; overflow: hidden; white-space: nowrap }
-.far p { margin: 0; font-size: 16px; color: var(--pl-soft); max-width: 100% } .drawer .body { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 6px 14px 14px; overflow: hidden; background: none } .drawer .card { flex: none }
-.far .pc-cube { flex: 1; width: 100% } .mid .picbox.big { max-height: none; flex: 5 1 200px } .near .picbox.big { min-height: 300px } .near .picbox:has(.fxp) { min-height: 190px; flex-shrink: 0 } .padfx { height: 190px; min-width: 420px }
 /* a sound's movement, grown (ui/surface-moves.js): its notes along the top, its lanes under them on the same bars */
 .mv { position: absolute; inset: 0; z-index: 4; overflow: hidden } .mvback { position: absolute; inset: 0; background: #dfe3e3 } .mv > canvas { position: absolute; left: 0; top: 0; pointer-events: none }
 .mvtop { position: absolute; left: 0; height: 74px; display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 6px 12px; background: var(--c); color: #fff; border-radius: 0 10px 10px 0; z-index: 2 } .mvtop b { font-size: 17px; line-height: 1 } .mvadd { display: flex; gap: 6px } .pl .mvadd .pl-b { color: var(--pl-ink); min-height: 30px; padding: 0 9px; font-size: 13px; gap: 4px }
 .mvbody { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; transform-origin: 0 0; padding-bottom: 156px } .mvbody.whole { overflow-y: auto; scrollbar-width: thin }
 .mvrow { position: relative; margin-bottom: 8px; background: rgba(255,255,255,.62); overflow: hidden } .mvrow > canvas { position: absolute; left: 0; top: 0 } .mvslide { position: absolute; left: 0; top: 0; transform-origin: 0 0 } .mvslide .curve { background: none; box-shadow: none; border-radius: 0 }
 .mvhead { position: absolute; left: 0; top: 0; bottom: 0; width: var(--head); background: var(--pl-face); border-radius: 0 10px 10px 0; box-shadow: 0 1px 6px rgba(24,30,34,.22); padding-block: 6px; padding-inline: 8px 6px; z-index: 2; display: flex; flex-direction: column; gap: 2px } .mvhead .rh { flex: none; min-height: 30px; padding-block: 0; padding-inline: 4px 0 } .mvhead .rh.sub { padding-inline-start: 4px } .mvhead .rh b { color: var(--pl-ink); font-size: 15px } .mvhead small { color: var(--pl-soft); font-size: 12px; line-height: 1.35; padding: 0 4px } .mvhead .kn { flex: 1; display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 8px; min-height: 0 }
-.mvall { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 12px 12px } .mvnone { margin: 0; padding-block: 34px 30px; padding-inline: calc(var(--head) + 22px) 20px; max-width: 640px; font-size: 16px; color: var(--pl-soft); box-sizing: content-box }
+/* what else moves it: a line of buttons over the lanes */
+.mvall { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 8px }
+.pl .mvall .pl-b { gap: 8px; min-width: 0; max-width: 100%; height: auto; font-size: 13px } .mvall b { color: var(--pl-soft); font-weight: 600 }
+ .mvnone { margin: 0; padding-block: 34px 30px; padding-inline: calc(var(--head) + 22px) 20px; max-width: 640px; font-size: 16px; color: var(--pl-soft); box-sizing: content-box }
 @media (max-width: 700px) { .mvhead small { display: none } .mvtop { padding: 6px 8px } .pl .mvadd .pl-b { padding: 0 5px; font-size: 12px } .mvadd .pl-b svg { display: none } }
 @media (max-width: 700px) { .mvhead .mvpick { display: none } .mvhead .kn { flex-direction: column; justify-content: center } }
 
 /* a modelled instrument on its card: a picture, turned from the card's own knobs */
 .mpic { display: block; width: 100%; height: 100%; pointer-events: none } .pl .mpic .mp { background: none }
 
-/* the drawer under the plane (ui/daw.js draws it), and the sounds' heads beside their notes */
-.dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; transform: translateY(105%); transition: transform .22s ease-out; touch-action: auto; container-type: inline-size } body.docked .dock { transform: none } .dock .draw { height: 100%; padding-bottom: var(--safe-b) }
-.dgrip { position: absolute; left: 0; right: 0; top: -5px; height: 12px; cursor: ns-resize; touch-action: none; z-index: 10 } .dgrip::after { content: ''; position: absolute; left: 50%; top: 4px; transform: translateX(-50%); width: 42px; height: 4px; border-radius: 2px; background: rgba(28,30,33,.18); opacity: 0; transition: opacity .15s } .dock:hover .dgrip::after, .dgrip:hover::after { opacity: 1 }
-@container (max-width: 760px) { .dtop { gap: 8px; padding: 8px 12px } .dtop h2 { max-width: 120px; font-size: 17px } .pl .dtop .pl-seg button { padding: 0 10px; font-size: 13.5px } }
-.foot { transition: bottom .22s ease-out; bottom: calc(12px + max(var(--safe-b), var(--dock, 0px))) }
-.ehead { position: absolute; left: 10px; top: 0; width: 216px; pointer-events: auto; touch-action: auto } .ehead .head { margin: 0; height: var(--rh); gap: 0 9px; align-content: center }
-.partbox { position: absolute; inset: 0 } .pgrip { position: absolute; right: 0; top: 0; bottom: 0; width: 26px; z-index: 1; cursor: ew-resize; touch-action: none }
-.bar > div:first-child { overflow: hidden }
-.ruler2 { position: absolute; left: 0; right: 0; top: calc(var(--bar-h) + 8px + var(--safe-t)); height: 56px; background: linear-gradient(#e4e7e7 88%, rgba(228,231,231,0)); border-bottom: 1px solid rgba(28,30,33,.06); pointer-events: auto; overflow: hidden; touch-action: auto } .pl .rsec { position: absolute; left: 0; top: 6px; height: 24px; padding: 0 5px; border-radius: 6px; background: #fbfbfa; box-shadow: 0 1px 2px rgba(24,30,34,.22); font-size: 13px; font-weight: 600; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .pl .rsec:hover { background: #fff } .pl .rsec.on { background: var(--pl-ink); color: #fff } .pl .rch { position: absolute; left: 0; top: 31px; height: 20px; padding: 0 4px; font-size: 12.5px; font-weight: 600; color: var(--pl-soft); white-space: nowrap } .pl .rch:hover { color: var(--pl-ink) } .ruler2 .grip { position: absolute; left: 0; top: 4px; width: 12px; height: 28px; cursor: ew-resize; touch-action: none }
-
 /* the library beside the song (ui/finder.js). Its type is in rem, so it grows with the reader's own size */
-.finder { position: absolute; inset-inline-start: 10px; top: calc(var(--bar-h) + 16px + var(--safe-t)); bottom: calc(12px + var(--safe-b));
-  width: var(--finder-w); z-index: 6; display: none; flex-direction: column; box-sizing: border-box;
+.finder { position: absolute; inset: 0; display: flex; flex-direction: column; box-sizing: border-box;
   font: 500 .9375rem/1.3 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
-  background: #fff; border-radius: 15px; box-shadow: 0 6px 26px rgba(24,30,34,.28); touch-action: auto; overflow: hidden;
+  background: #fff; touch-action: auto; overflow: hidden;
   --sheet: #fff; --paper: #f3f5f5; --soft: #dfe3e3; --ink: var(--pl-ink); --facts: var(--pl-soft); --edge: #9aa1a5; --focus: #1d5bff }
-body.finding .finder { display: flex }
 .finder [hidden] { display: none !important }
 .finder .top { flex: none; display: flex; gap: 6px; padding-block: 10px 8px; padding-inline: 12px 8px }
 .finder .top .pl-in { flex: 1; min-width: 0; font-size: 1rem; min-height: 36px; height: auto }
@@ -89,8 +137,6 @@ body.finding .finder { display: flex }
 .finder .row[aria-selected=true] :is(em, small) { color: #cfd4d4 }
 .finder .row[aria-selected=true][tabindex="0"] { box-shadow: none }
 .finder :is(.row, .more):focus-visible { outline: 3px solid var(--focus); outline-offset: -3px }
-.finder .widen { position: absolute; inset-inline-end: 0; top: 0; bottom: 0; width: 7px; z-index: 3; cursor: ew-resize; touch-action: none }
-.finder .widen:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--focus) 45%, transparent); outline: none }
 .finder .browser-preview { background: #fff }
 .finder .map-preview { font-size: .9375rem }
 @media (pointer: coarse) {
@@ -122,38 +168,11 @@ body.finding .finder { display: flex }
 .alike .foot-of:empty { display: none }
 .alike .nothing { padding: 18px 16px; color: var(--pl-soft); text-align: center }
 @media (max-width: 820px) { .alike .foot-of { padding-bottom: calc(10px + var(--safe-b)) } }
-body.finding.docked .dock { inset-inline-start: calc(var(--finder-w) + 20px) } body.finding .foot { inset-inline-start: calc(var(--finder-w) + 28px) }
-.room { position: absolute; left: 0; right: 0; top: 0; bottom: 0; padding-top: calc(var(--bar-h) + 14px + var(--safe-t)); box-sizing: border-box; z-index: 5; background: #e4e7e7; transition: clip-path .22s ease-out, opacity .2s; touch-action: pan-x pan-y; clip-path: inset(0 0 0 0) } .room.going { transition: clip-path .26s ease-in-out, opacity .26s ease-in }
-.letgo { position: absolute; left: 50%; top: calc(var(--bar-h) + 26px + var(--safe-t)); transform: translateX(-50%); z-index: 7; padding: 9px 16px; border-radius: 11px; background: var(--pl-ink); color: #fff; font-weight: 600; white-space: nowrap; pointer-events: none } .letgo[hidden] { display: none }
-@media (prefers-reduced-motion: reduce) { .room, .room.going { transition: none } }
-.room > .nroom { top: calc(var(--bar-h) + 14px + var(--safe-t)) } .room iframe { width: 100%; height: 100%; border: 0; display: block }
-@media (max-width: 820px) { .finder { left: 0; right: 0; width: auto; top: calc(var(--bar-h) + 12px + var(--safe-t)); bottom: 0; border-radius: 15px 15px 0 0 } .room { padding-top: calc(var(--bar-h) + 12px + var(--safe-t)) } .room > .nroom { top: calc(var(--bar-h) + 12px + var(--safe-t)) } .finder .widen { display: none } body.finding.docked .dock { inset-inline-start: 0 } body.finding .foot { inset-inline-start: 8px; display: none } }
 .sq { width: 12px; height: 12px; border-radius: 2px; background: currentColor; display: inline-block }
-body.roomed .foot, body.roomed .edge { display: none } body.roomed.finding .room { inset-inline-start: calc(var(--finder-w) + 20px) } .pl .crumb [data-k=leave] { flex: none; min-height: 32px; margin-inline-start: 4px }
-#daw > .bar .song { flex: none }
-body.finding .ehead { left: calc(var(--finder-w) + 30px) } .pl.finding .erow { left: calc(var(--finder-w) + 28px) }
-@media (max-width: 820px) { body.finding .ehead { left: 10px } .pl.finding .erow { left: 8px } body.roomed.finding .room { inset-inline-start: 0 } }
 /* a question (ui/home.js) */
 .pl-ask { border: 0; border-radius: 15px; padding: 20px; width: min(380px, calc(100vw - 32px)); box-sizing: border-box; background: #f3f5f5; color: inherit; box-shadow: 0 18px 60px rgba(24,30,34,.4) } .pl-ask::backdrop { background: rgba(24,30,34,.35) } .pl-ask h2 { margin: 0 0 8px; font-size: 20px } .pl-ask p { margin: 0 0 14px; font-size: 15px } .pl-ask .pl-in { width: 100%; box-sizing: border-box; margin-bottom: 14px } .pl-ask form > div { display: flex; justify-content: flex-end; gap: 8px } .pl .pl-ask .pl-go { background: #2f3437; color: #fff }
-@media (max-width: 1440px) { body.roomed .crumb > :not([data-k=leave], b) { display: none } } /* (the room's name before the way to it) */
-@media (min-width: 821px) and (max-width: 1100px) { body.roomed #daw > .bar :is(.hide-s, [data-k=loop]) { display: none } body.roomed .crumb > b > .the { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden } body.roomed #daw > .bar .crumb > b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 0 2px; font-size: 13px; line-height: 1.15; white-space: normal } } /* (Close and the name keep their room) */
-@media (max-width: 340px) { body.roomed #daw > .bar .crumb > b { font-size: 12px } }
-@media (max-width: 480px) { .pl.roomed .lcd .pos, body.roomed .pl .lcd .pos { min-width: 38px; padding-inline: 8px 2px !important } }
-@media (max-width: 820px) { body.roomed .bar .song { max-width: 34vw } }
 .doors { display: grid; gap: 6px; align-content: start }
-.pl .clip { width: 100%; height: 100%; border-radius: 14px; padding: 12px 16px; text-align: start; overflow: hidden; color: #fff; display: flex; align-items: flex-start } .clip b { font-size: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-@media (max-width: 820px) { .dock .draw.shut { height: 100% } .dock .dtop { gap: 6px; padding: 8px 8px } .pl .dock .pl-seg button { padding: 0 9px; min-height: 36px; font-size: 14px } .pl .dock .dtop > button[aria-expanded] { display: inline-flex; margin-inline-start: auto; order: 1 } .dock .dtop > .pl-seg:last-of-type { order: 2 } }
-@media (max-width: 820px) { body:not(.roomed) .crumb > :nth-last-child(n+4) { display: none } .bar .crumb { overflow: hidden } .crumb > :last-child { overflow: hidden; text-overflow: ellipsis } } /* (on a phone or narrow tablet the path is where you are, and the place it is in) */
-/* (a phone or narrow tablet bar is two lines: the song, Undo, Library and the view; then where you are, Play and the time) */
-@media (max-width: 820px) { #daw > .bar { height: var(--bar-h); display: flex; flex-wrap: wrap; justify-content: flex-end; align-content: center; gap: 3px 8px } #daw > .bar > div { display: contents } #daw > .bar::before { content: ''; order: 2; flex: 0 0 100%; height: 0 } #daw > .bar > div:last-child > * { order: 1; flex: none } #daw > .bar > div:last-child > .pl-seg { flex: 0 1 auto; min-width: 0; max-width: 46vw }
-  #daw > .bar .song { order: 0; flex: 0 1 auto; min-width: 0; max-width: none; margin-inline-end: auto } #daw > .bar .song span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #daw > .bar:has([data-k=putstudio]) .song { display: none } #daw > .bar > div:last-child > [data-k=putstudio] { flex: 0 1 auto; min-width: 0; margin-inline-end: auto; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-  #daw > .bar .crumb { order: 3; flex: 1 1 0 } #daw > .bar > div:nth-child(2) > * { order: 4; flex: none } body:not(.roomed) .crumb > :not(:last-child) { display: none }
-  body.roomed .crumb > b > .the { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden }
-  body.roomed .crumb > b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 0 2px; font-size: 13px; line-height: 1.15; white-space: normal }
-  body.roomed .lcd > [data-k=capture] { width: min-content; line-height: 1.15; white-space: normal } } /* (a room's name goes over two lines before it is cut, and Keep take with it) */
-@media (max-width: 820px) { .ruler2 { top: calc(var(--bar-h) + 8px + var(--safe-t)) } }
 .dropmark { position: fixed; inset: 0; z-index: 40; pointer-events: none } .dropmark i { position: absolute; border-radius: 12px; box-shadow: 0 0 0 3px #1c1e21, 0 0 0 6px #fff; background: rgba(255,255,255,.4) } .dropmark b { position: absolute; padding: 9px 14px; border-radius: 11px; background: #1c1e21; color: #fff; font-size: 15px; white-space: nowrap }
-.pl .k-clip .clip { background: none; opacity: 1 } /* (the canvas has its colour and its sound; this is what is pressed, and its name) */
 .clipwave { display: block; border-radius: 9px; background: #eef1f1 }
 .cliplamps { display: flex; gap: 6px; align-items: center }
 
@@ -168,34 +187,15 @@ body.finding .ehead { left: calc(var(--finder-w) + 30px) } .pl.finding .erow { l
 @media (max-width: 1000px) { .pl .read { grid-template-columns: minmax(0, 780px); padding: 18px 18px 100px } .pl .read nav { display: none } }
 @media (max-width: 700px) { .pl .read { padding: 12px 10px 88px } #daw .words.page { padding: 18px 16px; border-radius: 12px; font-size: 15px } }
 
-/* Cyclic meter accent markers & badge on the surface ruler */
-.ruler2 .rcyc { position: absolute; left: 0; bottom: 2px; width: 6px; height: 6px; border-radius: 50%; margin-inline-start: -3px; pointer-events: none; background: #4d5358 }
-.ruler2 .rcyc.sam { width: 8px; height: 8px; bottom: 1px; margin-inline-start: -4px; background: var(--pl-ink) }
-.ruler2 .rcyc.tali { background: var(--pl-hot) }
-.ruler2 .rcyc.khali { background: #fff; border: 1.5px solid #4d5358; box-sizing: border-box }
-.ruler2 .rmeter { position: sticky; right: 8px; float: right; margin-block: 32px 0; margin-inline: 0 8px; padding: 1px 7px; border-radius: 6px; background: rgba(28,30,33,.08); color: var(--pl-ink); font-size: 11px; font-weight: 700; pointer-events: none; direction: ltr; unicode-bidi: isolate }
-
 /* From right to left (Arabic, Urdu) the page turns round by itself: its sizes are said as start and end. What is drawn along time or
    pitch does not turn: the plane, rulers, keyboards, waveforms, and the buttons that move along the song */
-[dir="rtl"] .plane,
-[dir="rtl"] #daw > .bar > div:nth-child(2),
-[dir="rtl"] .foot,
-[dir="rtl"] .cards,
-[dir="rtl"] .ruler2,
-[dir="rtl"] .edge-rows,
-[dir="rtl"] .edge-cols,
-[dir="rtl"] .phead,
+[dir="rtl"] .surface,
+[dir="rtl"] .bar > div:nth-child(2),
 [dir="rtl"] .mv,
 [dir="rtl"] .clipwave,
 [dir="rtl"] .lcd { direction: ltr; unicode-bidi: isolate }
-/* (the names of the rows stand at the left of the plane, which is not turned, so an open library at the right leaves them there) */
-[dir="rtl"] .pl.finding .erow { left: 8px }
-[dir="rtl"] body.finding .ehead { left: 10px }
 /* Free-form timebase badges & ruler markers (ui/daw-freeform.js) */
 .ff-badge { display: inline-block; margin-inline-start: 6px; padding: 1px 5px; border-radius: 5px; font-size: 10px; font-weight: 700; letter-spacing: .04em; background: rgba(28,30,33,.14); color: inherit; vertical-align: middle }
-.erow .ff-badge { background: rgba(255,255,255,.24); color: #fff; margin-inline-start: 2px }
-.pl .rmk { position: absolute; left: 0; top: 30px; height: 18px; padding: 0 5px; border-radius: 4px; background: #1c1e21; color: #fff; font-size: 10px; font-weight: 700; white-space: nowrap; pointer-events: auto; cursor: pointer }
-.pl .rmk::before { content: ""; position: absolute; left: 0; top: -24px; width: 1.5px; height: 24px; background: #1c1e21; opacity: .45 }
 /* Learn and Compose share the same first page on phones and desks. */
 .pl .s88-start {
   position:fixed; inset:0; margin:0; width:100%; height:100%; max-width:none; max-height:none;
@@ -262,10 +262,12 @@ body.finding .ehead { left: calc(var(--finder-w) + 30px) } .pl.finding .erow { l
   .start-switch {margin-top:10px}
 }
 
-#daw[hidden] { display: none }
 /* the narrowest phones: the song's bar keeps to its two rows */
-@media (max-width: 370px) { #daw > .bar { padding-inline: 8px } #daw > .bar > div { gap: 3px; flex-wrap: nowrap; min-width: 0 } #daw > .bar .pl-seg button { padding: 0 6px } #daw > .bar .pl-b { padding: 0 7px !important } #daw > .bar [data-k=putstudio] { max-width: 100px; overflow: hidden; text-overflow: ellipsis } }
+@media (max-width: 370px) { #daw .bar { padding-inline: 8px } #daw .bar > div { gap: 3px; flex-wrap: nowrap; min-width: 0 } #daw .bar .pl-seg button { padding: 0 6px } #daw .bar .pl-b { padding: 0 7px !important } #daw .bar [data-k=putstudio] { max-width: 100px; overflow: hidden; text-overflow: ellipsis } }
 
 /* Keep Stop available beside the one-press return to the song. */
-#daw > .bar .hearing { min-height: 44px; background: var(--pl-ink); color: var(--pl-up); font-weight: 800 !important }
-#daw > .bar .hearing + .lcd { display: none }
+#daw .bar .hearing { min-height: 44px; background: var(--pl-ink); color: var(--pl-up); font-weight: 800 !important }
+#daw .bar .hearing + .lcd { display: none }
+/* what the library says of itself (the shell, the place in front) is on the pressed button and in the title already:
+   it is for a screen reader. The program's own messages are g.say */
+#daw .za-status { width: 1px; height: 1px; inset: 0 auto auto 0; padding: 0; overflow: hidden; clip-path: inset(50%) }

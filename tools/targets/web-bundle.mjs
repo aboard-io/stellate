@@ -9,10 +9,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { plain } from '../atlas/plain.mjs';
 
 const TYPES = /** @type {Record<string, string>} */ ({ html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json',
   wasm: 'application/wasm', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', gif: 'image/gif', wav: 'audio/wav', mp3: 'audio/mpeg', mp4: 'video/mp4', webm: 'video/webm',
   woff2: 'font/woff2', ttf: 'font/ttf', md: 'text/markdown; charset=utf-8', spl: 'text/plain; charset=utf-8', txt: 'text/plain; charset=utf-8' });
+const UI = path.resolve(import.meta.dirname, '../../ui');
 const typeOf = (/** @type {string} */ f) => TYPES[f.split('.').pop() || ''] || 'application/octet-stream';
 
 /** the data each page asks for as it starts. A page's packs come whole, so what is only sometimes wanted is not here.
@@ -23,7 +25,7 @@ const PACKS = {
   surface: /^docs\/(ref\/)?[^/]+\.md$|^docs\/(index|book)\.json$|^library-index\.json$|^spl\/studios\/([\w-]+\/)?[\w-]+\.spl$/,
 };
 /** @type {Record<string, { js?: string, packs: string[] }>} */
-const PAGES = { 'daw.html': { js: 'daw', packs: ['start'] }, 'index.html': { js: 'surface', packs: ['start', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start'] } };
+const PAGES = { 'index.html': { js: 'surface', packs: ['start', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start'] } };
 const LOAD = /const load = src => new Promise\(/, OFFLINE = 8 << 20;
 
 /** files in one: how long its list is (4 bytes), the list [name, type, bytes], then the files end to end; gzipped
@@ -33,12 +35,16 @@ export function pack(files) {
   return gzipSync(Buffer.concat([n, list, ...files.map(f => f[1])]));
 }
 
+/** A module with all that it imports, as one script, or a script as it is. It is made from ui/ itself: the library's modules are not changed by a build
+ * @param {string} f @param {(f: string) => Buffer} read */
+const scriptOf = (f, read) => f.endsWith('.mjs') ? plain(path.join(UI, f), path.join(UI, 'bundle.js')) : read(f).toString('utf8');
+
 /** scripts joined in order. A file that is strict as a whole stays so, and makes no other strict: a new part starts where that changes.
  * @param {string} name @param {string[]} files @param {(f: string) => Buffer} read */
 function joinScripts(name, files, read) {
   const parts = /** @type {{ strict: boolean, files: string[], text: string[] }[]} */ ([]);
   for (const f of files) {
-    const text = read(f).toString('utf8'), strict = /^(\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*(['"])use strict\2/.test(text);
+    const text = scriptOf(f, read), strict = /^(\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*(['"])use strict\2/.test(text);
     if (!parts.length || parts[parts.length - 1].strict !== strict) parts.push({ strict, files: [], text: [] });
     const p = parts[parts.length - 1]; p.files.push(f); p.text.push('/* ' + f + ' */\n' + text);
   }
@@ -79,7 +85,7 @@ export function bundle({ files, read, core }) {
     if (p.js) {
       // (the Studio and a room list every script they load; the other pages load the core's, then those they name)
       const all = p.js === 'studio' || p.js === 'room', list = (all ? /const (?:CORE|DRAWN) = \[([\s\S]*?)\];/ : /\.concat\(('[^)]*)\)/).exec(html);
-      const named = list ? [...list[1].matchAll(/'([\w./-]+\.js)(?:\?v=\w+)?'/g)].map(m => m[1]) : [], lost = named.filter(f => !have.has(f));
+      const named = list ? [...list[1].matchAll(/'([\w./-]+\.m?js)(?:\?v=\w+)?'/g)].map(m => m[1]) : [], lost = named.filter(f => !have.has(f));
       if (!named.length || lost.length) throw new Error(page + (lost.length ? ' loads ' + lost.join(', ') + ', not in ui/' : ' has no list of scripts'));
       join(p.js, all ? named : named.filter(f => !core.includes(f))); mine = all ? scripts[p.js] : { ...scripts.core, ...scripts[p.js] };
     }

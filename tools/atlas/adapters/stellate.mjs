@@ -2,6 +2,7 @@
 // S88* global ownership, SPL symbols & highlighting, and C++ engine include roots. MIT
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const STELLATE_ROLES = [
   { id: 'ui', name: 'Interface', color: '#7fa6d6', main: true, dirs: ['ui'] },
@@ -58,6 +59,7 @@ function loadPackages(root, fileSet) {
 
 export default {
   name: 'stellate',
+  kinds: [fileURLToPath(new URL('../../../ui/library-kinds', import.meta.url))],
   extensions: {
     scan: ['spl'],
     text: ['spl'],

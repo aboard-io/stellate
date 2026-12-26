@@ -235,6 +235,7 @@ function look() {
   looking = quick ? root.requestAnimationFrame(look) : root.setTimeout(look, 100);
 }
 /** @type {Map<string, {effect: string, data: any}>} the picture each place showed last */ const shown = new Map();
+/** @type {Map<string, number[]>} how large each place was: made again, it is drawn at once and not when it has been measured */ const sizes = new Map();
 /** A picture stays until the next is measured, though the page makes its card again, and a drag that is ahead of the
  *  measuring sees the places it has just passed. Only another effect's picture is taken away at once. */
 function memory(id) {
@@ -272,10 +273,11 @@ function view(o) {
     if (visible) show(); else me.key = '';
   }, { rootMargin: '200px' }); // (drawn a little before it comes into view)
   const lately = memory(o.id);
-  function passed(key, data) { if (lately.passed(key, data)) show(); }
+  // (one that has left the page has no say in what its place shows)
+  function passed(key, data) { if ((!me.seen || el.isConnected) && lately.passed(key, data)) show(); }
   const me = { el, key: '', seen: false, show, passed, end() { io?.disconnect(); ro.disconnect(); views.delete(me); } };
   io?.observe(el);
-  const ro = new ResizeObserver(() => { const a = el.clientWidth, b = el.clientHeight; if (a !== w || b !== ht) { w = a; ht = b; drawn = null; show(); } });
+  const ro = new ResizeObserver(() => { const a = el.clientWidth, b = el.clientHeight; if (a !== w || b !== ht) { w = a; ht = b; if (a && b) sizes.set(o.id, [a, b]); drawn = null; show(); } });
   function place() {
     const x = g.x0 + placeX(t) * (g.x1 - g.x0), y = g.y1 - clamp((t.y.v - t.y.min) / span(t.y), 0, 1) * (g.y1 - g.y0);
     dot.style.left = f1(clamp(x, 12, w - 12)) + 'px'; dot.style.top = f1(clamp(y, 12, ht - 12)) + 'px'; el.toggleAttribute('data-low', y < 44);
@@ -317,6 +319,7 @@ function view(o) {
     const by = q => (q.list || ev.shiftKey ? 1 : Math.max(1, Math.round(span(q) / 20))), dx = { ArrowRight: 1, ArrowLeft: -1 }[ev.key] || 0, dy = { ArrowUp: 1, ArrowDown: -1 }[ev.key] || 0; once(t.x.v + dx * by(t.x), t.y.v + dy * by(t.y), 'picturekeys.' + o.id); });
   el.close = me.end;
   views.add(me);
+  if (sizes.has(o.id)) { [w, ht] = sizes.get(o.id); show(); }
   ro.observe(el);
   if (!start) ready().then(() => { if (views.has(me)) show(); });
   if (!looking) looking = root.setTimeout(look, 0);

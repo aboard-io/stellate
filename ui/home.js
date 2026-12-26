@@ -73,7 +73,7 @@ function prepare(g) {
   if (resume) {
     if (Number.isInteger(last.t) && root.S88.song.tracks[last.t]) u.t = last.t;
     if (Number.isInteger(last.k) && root.S88.song.sections[last.k]) u.k = last.k;
-    if (['sound','notes','effects','chords','mix','moves','video'].includes(last.tab)) u.tab = last.tab;
+    if (['sound','notes','effects','chords','mix','moves','video','lines'].includes(last.tab)) u.tab = last.tab;
     if (last.small === (innerWidth < 700)) u.shut = !!last.shut;
     if (address) history.replaceState(null, '', '#' + address);
   }
@@ -83,13 +83,14 @@ function prepare(g) {
     if (/^[sp]=/.test(at)) return; // A shared song is a one-time import.
     const finder = surface().finder, lesson = root.S88TutorialCard?.now;
     const value = { address: at, song: root.S88.song.id, empty: !root.S88Daw.hasDraft && !root.S88Doc.canUndo(), t:u.t, k:u.k, tab:u.tab, shut:u.shut,
-      small:innerWidth < 700, shelf:finder.shut ? null : finder.at,
+      shell: /map/.test(surface().app.shell.name) ? 'map' : 'classic', small:innerWidth < 700, shelf:finder.shut ? null : finder.at,
       lesson:lesson?.phase === 'step' && !surface().room ? lesson.id : null };
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private window */ }
   };
   return { address, ready() {
     if (first) show();
     else if (resume) {
+      if (last.shell === 'map' && !surface().room && !surface().mapped) root.S88App.nav.shell('map');
       if (last.shelf != null && surface().finder.shut && !surface().mapped) g.find(last.shelf);
       if (last.lesson && g.browse.get('tut:' + last.lesson)) g.enter('tut:' + last.lesson);
     }
@@ -138,7 +139,7 @@ function show() {
     if (id) {
       root.S88TutorialCard?.close();
       page.page.leave();
-      page.go(false, '');
+      root.S88App.nav.song();
       if (!page.finder.shut) page.finder.close();
       page.finder.put(null);
       if (id === 'example') return example();

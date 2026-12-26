@@ -1,13 +1,10 @@
 // The map's own traits, design contrast ratios, and lock gesture traces (without a page). MIT
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import vm from 'node:vm';
-import { createRequire } from 'node:module';
-const need = createRequire(import.meta.url), read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const T = need('../ui/lib/atlas/traits.js'), A = need('../ui/lib/atlas/math.js'), Lock = need('../ui/lib/atlas/lock.js');
-const browser = {};
-vm.runInNewContext(read('ui/lib/atlas/traits.js'), browser);
-assert.deepEqual(JSON.parse(JSON.stringify(browser.S88AtlasTraits)), T);
+import * as A from '../ui/lib/atlas/math.js';
+import * as Lock from '../ui/lib/atlas/lock.js';
+import T from '../ui/lib/atlas/traits.js';
+const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const kinds = Object.keys(T), marks = new Set();
 for (const [kind, t] of Object.entries(T)) {
   assert.deepEqual(Object.keys(t).sort(), ['far', 'lock', 'near'], kind);

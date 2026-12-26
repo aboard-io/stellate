@@ -117,7 +117,7 @@
       "ui/os/core/host-studios.js", "ui/kit/life.*", "ui/life-lab.js", "tests/sub-types*",
       "ui/spl/tests/studios.test.spl", "tests/glitch*", "tests/video-breaker*", "tools/glitch*",
       "tests/l10n*", "tools/l10n*", "docs/LANGUAGES.md", "docs/ZUI*",
-      "ui/lib/atlas/**", "ui/atlas*", "tools/atlas/**", "src/atlas/**",
+      "ui/lib/atlas/**", "ui/atlas*", "tools/atlas/**", "tools/atlas-vendor.mjs", "types/**", "src/atlas/**",
       "tests/atlas/**", "tests/atlas*", "tests/fixtures/atlas/**", "tests/fixtures/kinds/**",
       "tests/basics.test.mjs"]
   },
@@ -133,7 +133,7 @@
    "name": "Presets and sounds",
    "does": "One library of sounds, kits, songs and scores, by name",
    "uses": ["spl"],
-   "files": ["ui/presets/**", "ui/spl/**", "ui/recordings/**", "ui/songs/**", "ui/cards/**", "ui/samples*", "ui/tables*", "docs/PRESET*", "tools/preset*", "tools/level*", "tools/make_songs.js", "tools/*song*", "tests/preset*", "tests/scores*", "tests/repertoire*", "tests/library*", "ui/CREDITS.txt", "ui/scores/**", "tools/*library*", "tools/check_content.js", "tools/import_midi.mjs", "tools/repertoire.json", "tools/repertoire-editions.json", "tools/repertoire-dynamics.json", "tools/lily_dynamics.mjs", "tools/make_gm_card.py", "tools/make_archive_card.py", "tools/make_tables.py", "tools/sf2.py", "tools/gm_audit.mjs", "tools/trim_presets.js", "tools/test_morelike.js", "tools/real_names.js", "tests/gm_card*", "tests/insert-levels*", "ui/library*", "ui/alike.js", "ui/alike-ear.js", "ui/alike-worker.js", "tools/*alike*", "tests/alike*", "tests/commands/alike.js"]
+   "files": ["ui/presets/**", "ui/spl/**", "ui/recordings/**", "ui/songs/**", "ui/cards/**", "ui/samples*", "ui/tables*", "docs/PRESET*", "tools/preset*", "tools/level*", "tools/make_songs.js", "tools/*song*", "tests/preset*", "tests/scores*", "tests/repertoire*", "tests/library*", "ui/CREDITS.txt", "ui/scores/**", "tools/*library*", "tools/check_content.js", "tools/import_midi.mjs", "tools/repertoire.json", "tools/repertoire-editions.json", "tools/repertoire-dynamics.json", "tools/lily_dynamics.mjs", "tools/make_gm_card.py", "tools/make_archive_card.py", "tools/make_tables.py", "tools/sf2.py", "tools/gm_audit.mjs", "tools/trim_presets.js", "tools/test_morelike.js", "tools/real_names.js", "tests/gm_card*", "tests/insert-levels*", "ui/library*", "ui/library-kinds/**", "ui/alike.js", "ui/alike-ear.js", "ui/alike-worker.js", "tools/*alike*", "tests/alike*", "tests/commands/alike.js"]
   },
   "song": {
    "kind": "shared",
