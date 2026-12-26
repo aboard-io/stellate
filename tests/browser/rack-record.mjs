@@ -21,9 +21,9 @@ try {
     await p.evaluate(() => { const RS = window.S88RackStudio; window.S88App.U.track = RS.state.track; return window.S88C.exec('rack.module', { def: RS.state.data.modules.find(d => d.title === 'CABINET 901 LFO') }); }); await p.waitForSelector('.rk-mod [data-rk-node]');
     const was = await at(p), g0 = await value(p), sel = '.rk-mod [data-rk-node] .pt-hit', [x, y] = await mid(p, sel);
     await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y - 20, { steps: 4 }); await p.waitForTimeout(120);
-    await p.evaluate(() => { const M = window.S88, s = JSON.parse(JSON.stringify(M.song)), tr = s.tracks[window.S88RackStudio.state.track]; tr.patterns[tr.cur || 0].notes.push(M.note({ s: 5, n: 64, l: 2, v: 90 })); window.S88Doc.engineSong(s, 'RECORDED'); window.S88Doc.dispatch([window.S88Ops.set(['tracks', 0, 'level'], 33), window.S88Ops.set(['bpm'], 97)], { label: 'ELSEWHERE' }); });
+    await p.evaluate(() => { const M = window.S88, s = JSON.parse(JSON.stringify(M.song)), tr = s.tracks[window.S88RackStudio.state.track]; tr.patterns[tr.cur || 0].notes.push(M.note({ s: 5, n: 64, l: 2, v: 90 })); window.S88Doc.engineSong(s, 'RECORDED'); window.S88Doc.dispatch([window.S88Ops.set(['tracks', 0, 'level'], 33), window.S88Ops.set(['bpm'], 97)], { label: 'ELSEWHERE', source: 'remote', history: false }); });
     await p.mouse.move(x, y - 45, { steps: 4 }); await p.waitForTimeout(120); await p.mouse.up(); await p.waitForTimeout(700); const now = await at(p);
-    assert.deepEqual(now.notes, was.notes.concat('64@5')); assert.equal(now.level, 33); assert.equal(now.bpm, 97); assert.notEqual(await value(p), g0, 'and the knob is where it was let go'); assert.equal(now.steps.length, was.steps.length + 3, 'three steps: ' + was.steps + ' | ' + now.steps);
+    assert.deepEqual(now.notes, was.notes.concat('64@5')); assert.equal(now.level, 33); assert.equal(now.bpm, 97); assert.notEqual(await value(p), g0, 'and the knob is where it was let go'); assert.equal(now.steps.length, was.steps.length + 2, 'two steps: ' + was.steps + ' | ' + now.steps);
     await p.evaluate(() => window.S88Doc.undo()); assert.equal(await value(p), g0, 'one Undo has the knob back'); const left = await at(p); assert.deepEqual(left.notes, was.notes.concat('64@5'), 'and leaves the notes'); assert.equal(left.level, 33);
   });
 

@@ -93,4 +93,38 @@ const fresh = () => { M.newSong(); Doc.load(M.song); level(0, 0.4); return { son
   Doc.undo();
   check(seen() === was.song, 'and one undo takes it away');
 }
+// ---- a turn while something is recorded (Doc.gather)
+const heard = (t, value) => Doc.dispatch([O.set(['tracks', t, 'pan'], value)], { label: 'RECORDED', source: 'engine' });
+{
+  const was = fresh(), mark = Doc.mark();
+  level(0, 0.5); heard(0, 5); level(0, 0.6); heard(0, 6); level(0, 0.7); Doc.gather(mark);
+  check(Doc.history.length === was.steps + 3, 'a turn is one step, and what was recorded under it keeps its own');
+  Doc.undo(); check(M.song.tracks[0].level === 0.4 && M.song.tracks[0].pan === 6, 'the turn goes back first');
+  Doc.undo(); Doc.undo(); check(seen() === was.song, 'and then what was recorded');
+  Doc.redo(); Doc.redo(); Doc.redo(); check(M.song.tracks[0].level === 0.7 && M.song.tracks[0].pan === 6, 'and all of it can be done again');
+}
+{
+  const was = fresh();
+  level(0, 0.5, { merge: 'turn' }); heard(0, 5); level(0, 0.6, { merge: 'turn' });
+  check(Doc.history.length === was.steps + 2, 'steps that are one by their merge word are one with something recorded between them');
+  Doc.undo(); check(M.song.tracks[0].level === 0.4 && M.song.tracks[0].pan === 5, 'and it is not taken with them');
+}
+{
+  const was = fresh(), mark = Doc.mark();
+  newTrack(); heard(was.n, 5); level(was.n, 0.7); const end = seen(); Doc.gather(mark);
+  check(seen() === end && Doc.history.length === was.steps + 3, 'what was recorded on what the hand made stays after it');
+  Doc.undo(); Doc.undo(); Doc.undo(); check(seen() === was.song, 'and all goes back in order');
+}
+{
+  const was = fresh();
+  look(); const mark = Doc.mark();
+  level(was.n, 0.6); heard(was.n, 5); level(was.n, 0.7); Doc.gather(mark);
+  check(!Doc.lookDone() && Doc.history.length === was.steps + 1, 'a turn and a recording in what is looked at keep it, as one step');
+  Doc.undo(); check(seen() === was.song, 'which one undo takes away');
+}
+{
+  fresh(); level(0, 0.5); const mark = Doc.mark(), steps = Doc.history.length;
+  Doc.undo(); level(1, 0.5); Doc.gather(mark);
+  check(Doc.history.length === steps, 'a turn whose beginning was undone takes no older step into it');
+}
 if (failures) { console.error(`${failures} failed`); process.exit(1); }
