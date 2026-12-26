@@ -1296,7 +1296,7 @@ a flute scaled, a contrabass tuba a tuba scaled. So for a note `over` semitones 
 radiation, all their frequencies moved together. The player is not scaled: attack, tongue, vibrato and the glide of a bend
 stay in real seconds. In code each model works out its design at `sr * size` and its player at `sr`; `tickAt` runs the core
 once for several engine samples (at 88 kHz and over) or two to four times for one (small horns, a short pipe).
-Inside the range nothing is changed. The seam is one semitone like any other.
+Inside the range nothing is changed. The seam is one semitone like any other. (The tuba's longer horn begins at B1, inside its range: section 21.)
 
 The saxophones keep their altissimo: with THROAT at 60 or more the family rule begins 44 semitones over the lowest note.
 
@@ -1384,6 +1384,35 @@ Four reeds clicked by ear (clarinet, alto sax, oboe, bassoon) where the cornett,
 **The clarinet** was too even. Against a recorded one: a soft low note was too bright (its third partial 8 dB under the first where the recording has 22; now 13), the brightness of a held note stood still (.05 semitones; the recording .3, now .1), and neighbouring notes were too much alike (in the throat 1.5 semitones of brightness; the recording 4.2, now 2.1). So a soft note closes the reed more, the lip is never quite still, and each fingering has a colour of its own. Which fingering is the brighter is a guess.
 
 **The flute** had its breath as a hiss straight to the ear, no stronger at a note's start than in its middle. It now breathes as the ney does (`FLUTE_BREATH`): into the pipe, a gust ahead of the tone, more of it in a soft note, and a slower start (a low note takes 85 ms to come within 3 dB, where it took 40; the recorded one takes 120). Between the partials at 1 to 2.5 kHz a low note at medium strength starts with its breath 28 dB under the tone (it was 40; the recorded flute 33, the ney 31) and holds it at 35 (it was 41; the recording 38, the ney 35). So it leans to the ney's side of the recording, by choice.
+
+## 21. How a trombone's, a horn's and a tuba's notes start and end
+
+`python3 -I tools/listen/spread.py starts` and `ends` measure the recordings, and our own when given a folder. The starts and the ends follow PLAYER, and at 0 are the old ones to the last bit. The trumpets and the cornett were heard and approved as they are, and take none of it.
+
+**The end.** As the breath left the lips, each of our notes fell 15 to 35 cents: the same rubbery bend on every one. Recorded players hold the pitch, or let it rise. Now the bore shortens a little as the note is let go (`ENDS`). Cents moved, 60 ms after the note is 3 dB down:
+
+| | Recorded, soft, medium, loud | Was | Now |
+| --- | --- | --- | --- |
+| Trombone | +10, +7, +3 | -15 | +2 |
+| Horn | +16, +6, +7 | -18 | +5 |
+| Tuba | -7, -3, -6 | -33 | -6 |
+
+**The start.** Short tongued notes in one recorded phrase differ in how soon they come by half an octave (trombone, 16 notes) and by 1.4 octaves (horn, 154), and in how bright their first 50 ms are by 2.5 and 6 dB. Ours were within a quarter of an octave and 1.4 dB. Each note's breath now comes a little sooner or later (`OWN_START`): .6 octaves apart for the trombone, .9 for the horn, .8 for the tuba, their first moment 2 to 3 dB. There is no recorded tuba phrase to hold the last one to.
+
+**Sooner, not later.** At first the starts were spread evenly both ways, and a listener who did not know which was which turned the tuba down five times and never chose it. A short low note that comes four times as slowly is over before it has a pitch, and what is heard is its air. Recorded single notes of a horn and a tuba come in 20 to 55 ms, and ours took 45 to 105. So theirs now go mostly to the quick side, and a tuba's is never slower than it is set to.
+
+**The tuba's lowest notes.** Under B1 the valves run out on the third resonance and the tuba plays on its second, which is weak, and at 41 Hz an echo of it takes a twentieth of a second. So those notes blew air for a tenth to a quarter of a second before they had a pitch, and E1 and below often never found one in .3 s. A real tuba, played loud, finds it within 55 ms on every key but the lowest, C1, which takes 85. A harder push of breath, a longer or stronger buzz and lips already beating each helped one key and hurt another. What works is the rule of section 16, begun at B1: the note is B1's, on a longer tuba, with this one's bell. Milliseconds to a pitch, medium loud:
+
+| | B1 | B-flat 1 | A-flat 1 | F-sharp 1 | E1 | D1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Was | 55 | 138 | 175 | 198 | 222 | never |
+| Now | 55 | 60 | 68 | 88 | 102 | 118 |
+
+This is so at every setting of PLAYER, 0 too. A soft E1 still takes 165.
+
+**The air itself was left alone.** Against the note's body, the air in the first 100 ms of a recorded tuba is 20 to 25 dB down, medium and loud. Ours is 24 to 28.
+
+**Not mended.** Against a very loud recorded tuba ours is some 15 dB too dull above 600 Hz from C2 to B2, on strong notes and weak. Its tone wants a fit of its own.
 
 ## Sources
 
