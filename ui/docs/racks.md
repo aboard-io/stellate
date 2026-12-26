@@ -133,6 +133,33 @@ Each instrument also has jacks for the settings that matter most to it: **CUTOFF
 
 On a phone, an instrument fills the width. Tap it to bring it nearer, and then turn its knobs.
 
+### Drum machines
+
+Boom Machine and Club Machine are whole instruments too. In a rack each has its own kit and its own beat. Two of the same kind have two beats. They all follow the tempo of the song and start and stop with it.
+
+To put a second drum machine beside the first:
+
+1. Open **Boom Machine** from the group **Whole instruments** in the Library.
+2. Click **Modules**.
+3. Click **Whole instruments**.
+4. Click **Club Machine**.
+   It appears under the first one, and you hear both.
+5. Click steps in its row of drums to give it a beat.
+
+You need no cables for this. When you join **L** or **R** of a machine to another module, a filter for example, you hear the machine through that module only.
+
+Table: The jacks of a drum machine
+
+| Jack | Function |
+| --- | --- |
+| **STRIKE**, one for each drum | A gate here strikes the drum. |
+| **OUT**, one for each drum | The drum by itself. While a cable is here, the drum is not in **L** and **R**. |
+| **L** and **R** | All the other drums, in stereo. |
+
+The keys of the track play one part of the rack at a time. Click the name of a drum machine on its plate, then **Give it the keys**, and the keys and the tab **Notes** are for that machine. **Give the keys to the rack** gives them back to the other modules. The menu **Kit** in the same place changes the drums.
+
+A song can have eight drum machines in its racks.
+
 ### Taking an instrument apart
 
 An instrument made of a patch, such as the DX7, can be opened into its modules. Click its name, then **Take it apart**. The case then has an oscillator, an envelope and an amplifier for each part of it, and the panel of the instrument is gone. Cables that were in its jacks come out. **Undo** puts it together again.

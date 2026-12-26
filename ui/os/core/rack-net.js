@@ -74,7 +74,7 @@ const parts = g => {
   const ties = new Map(); for (const w of (g.ties || g.wires)) { const a = by.get(w.from), b = by.get(w.to); if (tie(a) && tie(b)) for (const [x, y] of [[a, b], [b, a]]) (ties.get(x.mod) || ties.set(x.mod, new Set()).get(x.mod)).add(y.mod); }
   const fx = (/** @type {string} */ m) => !!FX() && of.has(m) && FX().isFx(of.get(m).unit), whole = (/** @type {string} */ m) => W() && of.has(m) ? W().kind(of.get(m)) : null;
   const jacks = (/** @type {string} */ m) => g.nodes.filter((/** @type {any} */ n) => n.type === 'MODEL IN' && n.mod === m && into.has(n.id));
-  const let_go = new Set([...of.keys()].filter(m => whole(m) && jacks(m).some((/** @type {any} */ n) => n.port === 'gate' && !unitOf(of.get(m)).in.some((/** @type {any} */ i) => i.name === 'gate')))), two = let_go.size > 0;
+  const let_go = new Set([...of.keys()].filter(m => W() && root.S88RackTracks.isTrack(of.get(m)) || whole(m) && jacks(m).some((/** @type {any} */ n) => n.port === 'gate' && !unitOf(of.get(m)).in.some((/** @type {any} */ i) => i.name === 'gate')))), two = let_go.size > 0;
   // has a node anything in it of an instrument the keys let go of (0), and anything else (1)
   /** @type {Map<string, boolean>} */ const known = new Map();
   const from = (/** @type {number} */ k, /** @type {string} */ id) => {

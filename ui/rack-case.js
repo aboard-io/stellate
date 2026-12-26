@@ -22,7 +22,7 @@ const familyOf = name => (FAMILIES.find(([k]) => String(name).startsWith(k)) || 
 const groupOf = d => (d.group && GROUPS.includes(d.group) ? d.group : familyOf(d.lib) || 'UTILITY');
 const titleOf = d => d.title.replace(/^(EURO|CABINET|MATRIX|WEST(?= \d{3} )) /, '');
 /** the whole instruments there are, for a rack that takes one: a case, or a rack that is one (a cabinet has its own modules) */
-const wholes = g => (!g || !g.case && !WH().list(g).length ? [] : WH().ALL.map(w => ({ lib: 'whole', fn: w.id, whole: w.id, title: w.title, group: 'WHOLE', about: (P.state.data.racks.find(r => r.id === w.rack) || {}).about || '' })));
+const wholes = g => (!g || !g.case && !WH().list(g).length ? [] : WH().ALL.map(w => ({ lib: 'whole', fn: w.id, whole: w.id, title: w.title, group: 'WHOLE', about: w.machine ? msg('rack-tracks-about-' + w.id) : (P.state.data.racks.find(r => r.id === w.rack) || {}).about || '' })));
 /** in a case, or about to be: what is put beside a whole instrument stands in one with it */
 const encased = g => !!(g && (g.case || WH().list(g).length && !g.matrix));
 /** every module there is: the catalogue's and, for a case, its own and every effect (os/core/rack-fx.js) */

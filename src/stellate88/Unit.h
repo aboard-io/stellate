@@ -73,6 +73,13 @@ struct Decl {
 
 struct Line { double f0 = 0, Y = 0; };
 
+// what a unit may ask of the engine about the other tracks of its rack (UnitTrack.cpp): a track's sound in this block, of a pad
+// alone or (-1) of all of it, a side at a time; and to strike a pad of it, or let it go, AT samples into the block
+struct Neighbours {
+    virtual ~Neighbours() = default;
+    virtual const float* sound(int track, int pad, int side) const = 0;
+    virtual void strike(int track, int pad, int at, bool down) = 0;
+};
 // where the song is at a block's first sample. The beat runs on while the song is stopped (the engine's own clock)
 struct SongClock {
     double beat = 0, step = 120.0 / 60 / 48000; // quarter notes since the start, and in a sample
@@ -80,6 +87,7 @@ struct SongClock {
     bool running = false;
     double time = 0; // seconds the engine has run, playing or not: what a track's voices agree on
     const float* tune = nullptr; // fractional key pitches for a rack effect
+    Neighbours* near = nullptr; int at = 0; // the other tracks, and how far into the engine's block this one begins
 };
 struct NoteOn {
     double hz = 440;

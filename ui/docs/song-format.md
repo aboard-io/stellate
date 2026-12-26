@@ -345,6 +345,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `vecY` | number, 0 to 100 | 50 | The stick from bottom to top |
 | `vecOrbit` | whole number, 0 to 3 | 0 | Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side |
 | `host` | object, open, or `null` | none | The studio instrument that the track plays: its `id`, version, name and state. `notes` is KEYS, or OWN when it plays by itself |
+| `units` | object: a machine's id to its own `mode`, `kit`, `patch` and other fields of a track | none | The drum machines in the track's rack that the keys of the track do not play. [Drum machines](racks.md#drum-machines) |
 | `mic` | object, or `null` | none | The microphone chosen for it, and how far away it is, in metres. The engine does not read it |
 | `mixWas` | object, open, or `null` | none | What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it |
 | `kindWas` | object, open, or `null` | none | The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it |
@@ -899,6 +900,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `id` | whole number, 1 to 1,000,000,000 | 1 | A number for the clips cut from this pattern to name it by |
 | `spare` | 0 or 1 | 0 | 1 for an empty pattern that only keeps the place of a deleted one, so that the chances of the patterns after it stay as they are |
 | `shaped` | object, open, or `null` | none | What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it |
+| `units` | object: a machine's id to its own `notes`, `lanes` and other fields of a pattern | none | What the drum machines in the track's rack play in this pattern. |
 
 ## Note
 

@@ -514,6 +514,9 @@ Table: Things to play or to turn
 | **Wind chimes** | Drag up to open the window, and the wind plays them in gusts. Shut it and put a fan beside them instead. Drag sideways to draw the sail aside, then drag it back. |
 | **Singing pipes** | Each pipe sings while there is a flame under it, and stops a moment after. Drag up for higher flames. **Screen** puts a disc with windows over the flames, and a belt turns it, so that they sing by turns. With **Keys light them** on, a pipe burns while you hold its key. |
 | **Gong and water** | Play a key, then drag down: the gong goes into the water and its note goes down with it. Drag up and it comes back. Drag sideways to draw the beater back, then let it return to strike. A belt lifts the beater by itself. |
+| **Vibraphone** | Play the bars with keys. A shaft of vanes opens and shuts the tubes under them, so what rings swells and sinks. **Motor** turns the shaft, or a belt does, or the wind if there is neither. On a belt, **Mallets** plays the bars by itself. |
+| **Geneva wheel** | Tap a hole for a peg, as on a peg wheel. At each turn the cage goes on to the next of six bars, so the beat stays and the note changes. Set the note of each bar under **Bars**. |
+| **Tremolo wheel** | Drag down to let the wheel of quills into the strings, and up to lift it off. Drag sideways to slide it along the strings. With **Keys stop them** on, it plays what you hold. |
 
 Three machines to take apart:
 

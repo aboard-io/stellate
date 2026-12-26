@@ -440,7 +440,7 @@ const PAGES = [
     rackPath: 'spl/racks/sb-juno60.spl', accent: '#1d6bff',
     get about() { return msg('synthbook-juno60-about'); },
     riff: [[41, 57, 60, 64, 67], [43, 59, 62, 65, 69], [40, 55, 59, 62, 67], [45, 57, 60, 64, 67]], beat: 8, bpm: 108, fx: ['BBD'], fixed: { 'patch/gain': -1.3, 'fx0/mix': 50, 'fx0/p0': 50, 'fx0/p1': 60, 'fx0/p2': 50, 'fx0/p3': 0 },
-    wire: { lfoRate: 'lfo.rate/hz 0.1 20 log', pwm: 'pwm.g/amt 0 0.46', saw: 'mix.g1/amt 0 0.9', sub: 'mix.g3/amt 0 0.9', noise: 'mix.g4/amt 0 0.7 sq', hpf: 'hpf.hp/hz 0.1 14 log', cutoff: 'vcf.cut/b 0.5 70 log', res: 'vcf.ladder/res 0 1.02', envAmt: 'vcf.a1/b 0 60 sq', atk: 'env.a/v 1 3000 log', dec: 'env.d/v 10 6000 log', sus: 'env.s/v 0 1', rel: 'env.r/v 10 6000 log' },
+    wire: { lfoRate: 'lfo.rate/hz 0.1 20 log', pwm: 'pwm.g/amt 0 0.46', saw: 'mix.g1/amt 0 0.9', sub: 'mix.g3/amt 0 0.9', noise: 'mix.g4/amt 0 0.7 sq', hpf: 'hpf.hp/hz 10 1000 log', cutoff: 'vcf.cut/b 0.5 70 log', res: 'vcf.ladder/res 0 1.02', envAmt: 'vcf.a1/b 0 60 sq', atk: 'env.a/v 1 3000 log', dec: 'env.d/v 10 6000 log', sus: 'env.s/v 0 1', rel: 'env.r/v 10 6000 log' },
     // the two chorus buttons: neither, I (slow), II (faster), or both, which is a third setting of the same chip
     more: v => ({ 'fx0/on': v.chI || v.chII ? 1 : 0, 'fx0/mode': v.chI && v.chII ? 2 : v.chII ? 1 : 0 }),
     spec: {
