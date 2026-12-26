@@ -40,11 +40,11 @@
 .an .an-print:disabled { opacity: .55 }
 @media (max-width: 900px) {
   .an { display: flex; flex-direction: column; gap: 8px; height: auto; min-height: 100vh; min-height: 100dvh; padding: 8px }
-  .an-top { gap: 5px }
+  .an-top { gap: 4px }
   .sp-from { gap: 0 }
-  .sp-from [data-k=track] span:first-child { max-width: 5.4em }
-  .sp-bar { min-width: 46px; font-size: 13px }
-  .an .pl-b { padding: 0 9px !important; gap: 4px }
+  .sp-from [data-k=track] span:first-child { max-width: 6.6em; flex: none }
+  .sp-bar { min-width: 38px; font-size: 13px }
+  .an .pl-b { padding: 0 8px !important; gap: 3px }
   .an [data-k=play] { min-width: 54px }
   .an-heard { align-self: stretch }
   .an-frame { flex: 1 1 330px; min-height: 300px }

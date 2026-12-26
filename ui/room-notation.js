@@ -112,7 +112,7 @@ root.S88Notation=function(el,g,{steps,progress,keep,reading,voice}){
     const r=state.rounds[i], pair=r?.queue[0], lesson=lessons[pair?pair[0]:i];
     const card=lesson?.cards[pair?pair[1]:example], answered=r?.answer!=null;
     const correct=answered && r.answer===card.answer;
-    const nav=h('div',{class:'rbar'},h('h2',null,msg('notation-read-music')),button(msg('notation-piano-sight-reading'),'sight',()=>g.enter('learn:sight')),
+    const nav=h('div',{class:'rbar'},window.S88Rooms.title(msg('notation-read-music')),button(msg('notation-piano-sight-reading'),'sight',()=>g.enter('learn:sight')),
       steps(mixed+1,i,title,n=>P.done[key(n)],open),h('span',{class:'sp'}),voice.picker());
     const main=h('div',{class:'nt-main'}), side=h('section',{class:'rcard nt-guide'}),
       work=h('section',{class:'rcard nt-work'});

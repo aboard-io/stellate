@@ -16,7 +16,7 @@ window.S88Rooms.made.decks = async (el, g) => {
   if (g.playing()) g.play();
   const waves = [0, 1].map(k => h('canvas', { class: 'dk-wave', 'data-deck': k, 'aria-hidden': 'true', title: msg('decks-drag-it-to-move-the-song') })), sides = [0, 1].map(k => h('section', { class: 'rcard dk-deck', 'aria-label': msg('decks-deck', { value: AB[k] }), style: { '--c': HUE[k] } })), mid = h('section', { class: 'rcard dk-mid', 'aria-label': msg('decks-between-the-decks') });
   const near = h('p', { class: 'dk-near', role: 'status' }), clocks = [0, 1].map(() => h('output')), views = [null, null];
-  el.append(h('div', { class: 'rbar' }, h('h2', null, msg('decks-decks')), h('p', { class: 'dk-tip' }, msg('decks-play-one-song-match-the-other'))), h('div', { class: 'dk-waves' }, ...waves), h('div', { class: 'dk-row' }, sides[0], mid, sides[1]));
+  el.append(h('div', { class: 'rbar' }, window.S88Rooms.title(msg('decks-decks')), h('p', { class: 'dk-tip' }, msg('decks-play-one-song-match-the-other'))), h('div', { class: 'dk-waves' }, ...waves), h('div', { class: 'dk-row' }, sides[0], mid, sides[1]));
 
   // ======================================================================= the songs
   const load = (k, id, a, name) => { act(id, { deck: k, ...a }); if (name) g.say(msg('decks-getting-ready', { name })); draw(); };

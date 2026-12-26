@@ -24,7 +24,22 @@ const PAL = ['#b8740a', '#cf5522', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '
 const roleOf = tr => { const s = (tr.name + ' ' + (tr.patch && tr.patch.name)).toUpperCase(); return tr.mode === 3 ? 'drum' : tr.mode === 4 ? 'audio' : /BASS|SUB|ACID|CELLO/.test(s) ? 'bass' : /FLUTE|VIOLIN|SAX/.test(s) ? 'lead' : /SING|VOICE|VOCAL|CHOIR|SOPRANO|ALTO|TENOR/.test(s) ? 'voice' : /PAD|STRING|ORGAN|SWARM/.test(s) ? 'pad' : /LEAD|FLUTE|VIOLIN|SYNTH/.test(s) ? 'lead' : 'keys'; };
 const deep = (o, path) => path.reduce((x, k) => x == null ? x : x[k], o);
 let sayTimer = 0;
-const say = s => { const old = $('.say'); if (old) old.remove(); const e = h('div', { class: 'say', role: 'status' }, s); document.body.append(e); clearTimeout(sayTimer); sayTimer = setTimeout(() => e.remove(), 2600); };
+/** a message, for as long as it takes to read. It is on the display in the bar, which has nothing under it that is wanted
+ * at that moment: anywhere else it would lie over the controls of some room. A press puts it away */
+const say = s => {
+  $('.say')?.remove();
+  const e = h('div', { class: 'say', role: 'status', onclick: () => e.remove() }, h('span', null, s)), at = [...document.querySelectorAll('.lcd, .bar .hearing')].map(x => x.getBoundingClientRect()).find(r => r.width);
+  const base = 15 * Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
+  if (at) Object.assign(e.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px', height: at.height + 'px' });
+  else e.classList.add('alone');
+  document.body.append(e);
+  // (more words are smaller, as far as they can be read; then the display is taller)
+  const over = () => e.scrollHeight > e.clientHeight + 1;
+  for (let size = base; size >= base * 0.8; --size) { e.style.fontSize = size + 'px'; if (!over()) break; }
+  if (at && over()) Object.assign(e.style, { height: 'auto', minHeight: at.height + 'px' });
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => e.remove(), Math.max(2600, String(s).length * 55));
+};
 /** a change to the song: by the command that makes it (A.editBy, ui/os/app/shell.js) */
 const edit = (ops, label, merge) => { const n = Doc.errors.length, ok = A.editBy(ops, label, merge); if (!ok && Doc.errors.length > n) say(msg('daw-that-can-t-be-done-here')); return ok; };
 /** a command, by its name. True when it changed the song */
@@ -151,8 +166,11 @@ const addHere = (el, k, t) => { const tr = S().tracks[t], used = tr.patterns.map
   if (!used.length) { const e = tr.patterns.findIndex(p => !p.notes.length); if (e >= 0) put(e); else fresh(); return; }
   menu(el, [{ head: msg('daw-in', { name: nice(tr.name), part: secName(k) }) }, { label: msg('daw-new-empty'), go: fresh }, '-', ...used.map(x => ({ label: nice(x.p.name), note: msg('daw-pattern-notes', { count: x.p.notes.length }), go: () => put(x.i) }))], { label: msg('daw-add') }); };
 /** the room for the bars in BOX, and how wide they are all together before a hand has made them wider */
-const laneRoom = box => box.clientWidth - (box.clientWidth < 640 ? 124 : 216) - 54;
+const headWide = box => box.clientWidth < 640 ? 124 : 216;
+const laneRoom = box => box.clientWidth - headWide(box) - 54;
 const laneLeast = box => Math.max(laneRoom(box), bars() * (box.clientWidth < 640 ? 9 : 7));
+/** how wide a bar of the song is in BOX, at the zoom it has */
+const barWide = box => Math.round(laneLeast(box) * U.zoom) / bars();
 /** the zoom at which COUNT bars are what is seen in BOX. An address may ask for more bars than a hand can: then all of them fit */
 const zoomFor = (box, count) => {
   const room = laneRoom(box), least = laneLeast(box), seen = count < bars() ? room + 54 : room;
@@ -160,23 +178,6 @@ const zoomFor = (box, count) => {
 };
 /** how many parts from this one on have its name */
 const secRun = k => { const s = S().sections; let n = 1; while (k + n < s.length && secName(k + n) === secName(k)) ++n; return n; };
-/** the song in BOX nearer or further by hand, about a point of the window */
-function songPinch(box) {
-  const view = () => box.querySelector('.surface');
-  return window.S88Pinch.on(box, {
-    can: times => !!view() && (times > 1 ? U.zoom < 12 : U.zoom > 1),
-    pan(dx, dy) { const v = view(); if (v) { v.scrollLeft -= dx; v.scrollTop -= dy; } },
-    by(times, x) {
-      const was = view(), top = was.scrollTop, lane = was.querySelector('.lane').getBoundingClientRect().left;
-      const bar = Math.max(0, x - lane) / ppb;
-      U.zoom = clamp(U.zoom * times, 1, 12);
-      box.replaceChildren(arrange(box));
-      const v = view(), now = v.querySelector('.lane').getBoundingClientRect().left;
-      v.scrollLeft += now + bar * ppb - x;
-      v.scrollTop = top;
-    },
-  });
-}
 let pen = null;
 /** a name as it can be read in so many px: whole, or its first letters and its number, and never none @param {string} name @param {number} px */
 function fitted(name, px) {
@@ -189,43 +190,74 @@ function fitted(name, px) {
   for (let n = Math.min(3, l.length); n > 1; --n) if (fits(l.slice(0, n).join('').trim() + number)) return l.slice(0, n).join('').trim() + number;
   return fits(l[0] + number) ? l[0] + number : l[0] || number;
 }
+/** the bar each part begins at, all in one go: secStart(k) counts from the first each time */
+const starts = () => {
+  let bar = 0;
+  return S().sections.map(x => { const at = bar; bar += secBars(x); return at; });
+};
+/** the name of the part at the left of what is seen, where its own has gone by: it stays while any of the part is seen */
+function holdName(view) {
+  const s = S(), ruler = view?.querySelector('.ruler'), held = ruler?.querySelector('.secheld');
+  if (!held) return;
+  const began = starts(), from = view.scrollLeft, end = k => (began[k] + secBars(s.sections[k])) * ppb;
+  const at = s.sections.findIndex((_, k) => end(k) > from + 1);
+  let a = Math.max(0, at), b = a;
+  // (parts in a row with one name are one, but the chosen one has its own)
+  const same = (j, k) => s.sections[j] && s.sections[k] && secName(j) === secName(k) && j !== U.k && k !== U.k;
+  while (same(a - 1, a)) --a;
+  while (same(b, b + 1)) ++b;
+  held.hidden = at < 0 || began[a] * ppb >= from;
+  if (held.hidden) return;
+  const long = end(b) - began[a] * ppb;
+  held.textContent = fitted(secName(a), long);
+  held.classList.toggle('on', a === U.k);
+  held.classList.toggle('tight', long < 62);
+  held.style.transform = `translateX(${Math.min(0, end(b) - 2 - from - held.offsetWidth)}px)`;
+}
 /** the song in BOX, which it goes by: its sounds down, its parts across */
 function arrange(box) {
-  const s = S(), n = s.tracks.length, phone = box.clientWidth < 640, W = Math.round(laneLeast(box) * U.zoom); ppb = W / bars();
+  const s = S(), began = starts(), n = s.tracks.length, phone = box.clientWidth < 640, W = Math.round(laneLeast(box) * U.zoom); ppb = W / bars();
   const top = X.top(W, ppb), under = s.tracks.map((_, t) => X.under(t, W)), extra = top.concat(under.flat()).reduce((a, x) => a + x.h, 0);
-  const avail = box.clientHeight - 38 - 48 - 4 - extra; rh = clamp(Math.floor(avail / n), 44, 78);
-  const wide = z => { const v = $('.surface'), mid = v ? (v.scrollLeft + v.clientWidth / 2) / ppb : 0; U.zoom = clamp(z, 1, 12); paint(); requestAnimationFrame(() => requestAnimationFrame(() => { const q = $('.surface'); if (q) q.scrollLeft = mid * ppb - q.clientWidth / 2; })); };
-  const left = h('div', { class: 'left' }, h('div', { class: 'rowtop' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'rows', title: msg('daw-chords-transitions-feel-tempo-video-and'), onclick: e => X.menu(e.currentTarget) }, msg('daw-rows'), icon('down', 14)), h('span', { class: 'sp' }), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'data-k': 'narrow', 'aria-label': msg('daw-narrower'), disabled: U.zoom <= 1, onclick: () => wide(U.zoom / 1.6) }, '\u2212'), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'data-k': 'wide', 'aria-label': msg('daw-wider'), disabled: U.zoom >= 12, onclick: () => wide(U.zoom * 1.6) }, '+')));
+  const avail = box.clientHeight - (phone ? 48 : 0) - 38 - 48 - 4 - extra; rh = clamp(Math.floor(avail / n), 44, 78);
+  const wide = by => C.exec('song.zoom', { by }), last = U.zoom <= Math.min(1, zoomFor(box, bars())) + 1e-6, most = U.zoom >= 12;
+  const near = () => [
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'narrow', title: msg('daw-narrower'), 'aria-label': msg('daw-narrower'), 'aria-disabled': String(last), onclick: () => wide(1 / 1.6) }, '\u2212'),
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'wide', title: msg('daw-wider'), 'aria-label': msg('daw-wider'), 'aria-disabled': String(most), onclick: () => wide(1.6) }, '+')];
+  const rows = h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'rows', title: msg('daw-chords-transitions-feel-tempo-video-and'), onclick: e => X.menu(e.currentTarget) }, msg('daw-rows'), icon('down', 14));
+  // (on a phone the heads of the rows are too narrow for all three: they have a row of their own over the song)
+  const tools = [rows, h('span', { class: 'sp' }), near()];
+  const left = h('div', { class: 'left' }, h('div', { class: 'rowtop' }, phone ? h('b', null, msg('daw-parts')) : tools));
   const right = h('div', { class: 'lane', style: { width: W + 52 + 'px' } }), put = x => { x.head.style.height = x.h + 'px'; left.append(x.head); right.append(x.row); };
   const wideOf = k => { let w = 0; for (let j = k; j < k + secRun(k); ++j) w += secBars(s.sections[j]) * ppb; return w; };
-  const ruler = h('div', { class: 'ruler' }, s.sections.map((x, k) => { const again = k && secName(k) === secName(k - 1), end = (secStart(k) + secBars(x)) * ppb; return [h('button', { type: 'button', class: 'sec' + (again ? ' again' : '') + (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? ' run' : '') + (secBars(x) * ppb < 62 ? ' tight' : '') + (secBars(x) * ppb < 40 ? ' tiny' : ''), 'aria-label': msg('surface-part-said', { name: secName(k), index: k + 1, bar: secStart(k) + 1, count: secBars(x) }), 'data-k': 'sec' + k, title: msg('daw-bars', { part: secName(k), value: secBars(x) }), 'aria-pressed': String(U.k === k), style: { left: secStart(k) * ppb + 1 + 'px', width: secBars(x) * ppb - (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? 0 : 2) + 'px' }, onclick: e => { if (U.k === k) secMenu(e.currentTarget, k); else { U.k = k; goBar(secStart(k)); paint(); } }, oncontextmenu: e => { e.preventDefault(); secMenu(e.currentTarget, k); } }, again && U.k !== k ? '' : h('span', null, U.k === k && secRun(k) > 1 ? secName(k) : fitted(secName(k), wideOf(k)))),
+  const ruler = h('div', { class: 'ruler' }, s.sections.map((x, k) => { const again = k && secName(k) === secName(k - 1), end = (began[k] + secBars(x)) * ppb; return [h('button', { type: 'button', class: 'sec' + (again ? ' again' : '') + (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? ' run' : '') + (secBars(x) * ppb < 62 ? ' tight' : '') + (secBars(x) * ppb < 40 ? ' tiny' : ''), 'aria-label': msg('surface-part-said', { name: secName(k), index: k + 1, bar: began[k] + 1, count: secBars(x) }), 'data-k': 'sec' + k, title: msg('daw-bars', { part: secName(k), value: secBars(x) }), 'aria-pressed': String(U.k === k), style: { left: began[k] * ppb + 1 + 'px', width: secBars(x) * ppb - (k + 1 < s.sections.length && secName(k) === secName(k + 1) ? 0 : 2) + 'px' }, onclick: e => { if (U.k === k) secMenu(e.currentTarget, k); else { U.k = k; goBar(began[k]); paint(); } }, oncontextmenu: e => { e.preventDefault(); secMenu(e.currentTarget, k); } }, again && U.k !== k ? '' : h('span', null, U.k === k && secRun(k) > 1 ? secName(k) : fitted(secName(k), wideOf(k)))),
     h('i', { class: 'grip', 'data-k': 'grip' + k, title: msg('daw-drag-to-make-longer-or-shorter', { part: secName(k) }), style: { left: end - 7 + 'px' }, onpointerdown: ev => X.stretch(ev, x.bars, ppb * (x.repeat || 1), b => act('section.bars', { k, bars: b })) })]; }),
     h('button', { type: 'button', class: 'pl-b pl-q addsec', 'aria-label': msg('districts-add-part'), title: msg('districts-add-part'), style: { left: W + 6 + 'px' }, onclick: () => { const k = s.sections.length - 1; if (act('section.copy', { k })) { U.k = k + 1; paint(); } } }, icon('plus', 16)));
+  ruler.append(h('span', { class: 'secheld', 'aria-hidden': 'true', hidden: true, style: { left: headWide(box) + 'px' } }));
   LENT.marks.ruler(ruler, ppb);
   right.append(ruler); top.forEach(put);
   s.tracks.forEach((tr, t) => {
     const row = h('div', { class: 'track', 'data-t': t, style: { '--rh': rh + 'px' } }), cv = h('canvas'); row.append(cv);
-    if (LENT.marks.has(t)) LENT.marks.clips(row, t, ppb, rh); else s.sections.forEach((x, k) => { const p = patAt(k, t), full = p >= 0, wd = secBars(x) * ppb; row.append(h('button', { type: 'button', class: 'cell ' + (full ? 'full' : 'empty'), 'data-k': 'c' + k + '.' + t, 'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: secName(k), state: full ? 'full' : 'empty', pattern: full ? nice(tr.patterns[p].name) : '' }), 'aria-pressed': String(U.tab === 'notes' && !U.shut && U.k === k && U.t === t), style: { left: secStart(k) * ppb + 1 + 'px', width: wd - 2 + 'px' },
+    if (LENT.marks.has(t)) LENT.marks.clips(row, t, ppb, rh); else s.sections.forEach((x, k) => { const p = patAt(k, t), full = p >= 0, wd = secBars(x) * ppb; row.append(h('button', { type: 'button', class: 'cell ' + (full ? 'full' : 'empty'), 'data-k': 'c' + k + '.' + t, 'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: secName(k), state: full ? 'full' : 'empty', pattern: full ? nice(tr.patterns[p].name) : '' }), 'aria-pressed': String(U.tab === 'notes' && !U.shut && U.k === k && U.t === t), style: { left: began[k] * ppb + 1 + 'px', width: wd - 2 + 'px' },
       onclick: e => tr.mode === 4 ? pickTrack(t) : full ? pickCell(k, t) : addHere(e.currentTarget, k, t), oncontextmenu: e => { if (!full) return; e.preventDefault(); const el = e.currentTarget; menu(el, [{ label: msg('daw-leave-it-out-here'), go: () => act('cell.set', { k, t, p: -1, alone: S().sections.filter(y => y.scene === x.scene).length > 1 }) }, { label: msg('daw-make-this-one-different'), go: () => { if (act('cell.copyNotes', { k, t })) pickCell(k, t); } }]); } }, full ? '' : '+')); });
     left.append(headEl(t, true, LENT.trackSaid(t))); right.append(row); drawRow(cv, t, W); under[t].forEach(put);
   });
   left.append(h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add', disabled: n >= A.maxTracks(), onclick: e => menu(e.currentTarget, TRACK_KINDS.map(([name, mode]) => ({ label: msg(name), go: () => addTrack(mode) })), { label: msg('districts-add-sound') }) }, icon('plus', 16), msg('districts-add-sound'))));
   right.append(h('div', { class: 'rowend' }), h('div', { class: 'head2' }));
-  return h('div', { class: 'surface' }, h('div', { class: 'arr' + (phone ? ' small' : ''), style: { '--rh': rh + 'px' } }, left, right));
+  return [phone && h('div', { class: 'songtop' }, tools), h('div', { class: 'surface', 'data-bars': '', onscroll: e => holdName(e.currentTarget) }, h('div', { class: 'arr' + (phone ? ' small' : ''), style: { '--rh': rh + 'px' } }, left, right))].filter(Boolean);
 }
 /** the recordings on a track, each from a bar to a bar */
 const clipSpans = t => { const K = window.S88Clips, T = window.S88Takes, s = S(), clock = K.clock(s, M.tempoMap(s)), of = id => (T && T.info(id)) || {}, take = { rate: id => of(id).rate || 48000, len: id => of(id).frames || 0 }; return (s.tracks[t].clips || []).map(c => ({ c, name: c.name || msg('daw-recording'), from: c.at / 16, to: (of(c.media).frames ? K.geo(c, take, clock).end : c.at + 32) / 16 })); };
 /** one sound's patterns along the song: runs of the same pattern are joined */
 function drawRow(cv, t, W) {
-  const s = S(), tr = s.tracks[t], c = sized(cv, W, rh), col = color(t), spb = perBar(tr); if (tr.mute) c.globalAlpha = 0.4;
+  const s = S(), began = starts().concat(bars()), tr = s.tracks[t], c = sized(cv, W, rh), col = color(t), spb = perBar(tr); if (tr.mute) c.globalAlpha = 0.4;
   c.fillStyle = '#dcdfdf'; c.beginPath(); c.roundRect(0, 3, W, rh - 6, 8); c.fill();
   if (LENT.marks.has(t)) return; // (each clip draws itself: ui/daw-marks.js)
   for (let k = 0; k < s.sections.length;) { const p = patAt(k, t); let e = k + 1; if (p < 0) { k = e; continue; } while (e < s.sections.length && patAt(e, t) === p) e++;
-    const x = secStart(k) * ppb + 1, w = (secStart(e) - secStart(k)) * ppb - 2, g = c.createLinearGradient(0, 4, 0, rh - 4);
+    const x = began[k] * ppb + 1, w = (began[e] - began[k]) * ppb - 2, g = c.createLinearGradient(0, 4, 0, rh - 4);
     g.addColorStop(0, `color-mix(in srgb, ${col} 80%, #fff)`); g.addColorStop(0.2, col); g.addColorStop(1, `color-mix(in srgb, ${col} 90%, #000)`);
     c.save(); if (tr.mute) c.globalAlpha = 0.35; c.shadowColor = 'rgba(24,30,34,.35)'; c.shadowBlur = 4; c.shadowOffsetY = 2; c.fillStyle = g; c.beginPath(); c.roundRect(x, 4, w, rh - 9, 7); c.fill(); c.restore();
     c.save(); c.beginPath(); c.roundRect(x, 4, w, rh - 9, 7); c.clip(); const pat = tr.patterns[p];
-    for (let j = k; j < e; ++j) { const a = secStart(j) * ppb, b = secBars(s.sections[j]); if (j > k) { c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(a, 4, 1, rh); } drawNotes(c, tr, pat, a + 5, b * ppb - 9, 10, rh - 21, b * spb, 'rgba(255,255,255,.95)'); }
+    for (let j = k; j < e; ++j) { const a = began[j] * ppb, b = secBars(s.sections[j]); if (j > k) { c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(a, 4, 1, rh); } drawNotes(c, tr, pat, a + 5, b * ppb - 9, 10, rh - 21, b * spb, 'rgba(255,255,255,.95)'); }
     c.restore(); k = e; }
 }
 /** what a new row can be: its name in the menu, and what it is made as */
@@ -481,7 +513,7 @@ function keep(f) {
   const place = e => (e.closest('.room') ? 'room ' : ''), name = e => place(e) + (e.dataset.scroll || 'work' + U.view), all = () => [...document.querySelectorAll('.surface, [data-scroll]')], on = document.activeElement;
   const k = on && on.dataset ? on.dataset.k : null, where = k && place(on), sc = all().map(e => [name(e), e.scrollLeft, e.scrollTop]);
   f();
-  for (const e of all()) { const w = sc.find(x => x[0] === name(e)); if (w) { e.scrollLeft = w[1]; e.scrollTop = w[2]; } }
+  for (const e of all()) { const w = sc.find(x => x[0] === name(e)); if (w) { if (e.dataset.bars == null) e.scrollLeft = w[1]; e.scrollTop = w[2]; } }
   if (k && document.activeElement !== on) { const e = [...document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`)].find(q => place(q) === where); if (e) e.focus({ preventScroll: true }); }
 }
 let due = 0;
@@ -538,7 +570,7 @@ async function openPage() {
   LENT = helpers(); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ zoomFor, songPinch, notesView: () => N.view(), songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange, work, headEl, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, sharedKnobs, padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ zoomFor, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange, work, headEl, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, sharedKnobs, padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();
