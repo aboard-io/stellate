@@ -81,6 +81,25 @@ And how far a held note of three seconds moves, slowly, from its softest to its 
 | Bandoneon | | 0, 0 | 2.3, .6 |
 | Harmonica | | 0, 0 | 1.8, 1.6 |
 
+**A bow comes on.** A real stroke takes the string at once and then gathers speed over a quarter of a second, and no two do it alike. Ours were at full strength in 60 ms, every time. The violin, the viola and the cello now come on as the recordings do. They also differ in how soon the string catches and in how much of the top the bite has. The arm gives back over the whole note what it loses at the start, so a line is as loud as it was. A slurred note is under a bow that is moving already and has none of this. How far a note is under its loudest, in dB, 45, 60, 100 and 160 ms in:
+
+| | Real, two libraries | Before | Now |
+| --- | --- | --- | --- |
+| Violin | 8, 7, 5, 3 and 9, 7, 4, 4 | 5, 3, 2, 1 | 9, 7, 5, 3 |
+| Viola | 9, 7, 5, 4 and 10, 7, 5, 4 | 4, 3, 1, 1 | 7, 5, 3, 2 |
+| Cello | 7, 6, 4, 3 and 11, 9, 6, 4 | 4, 3, 2, 1 | 8, 6, 4, 2 |
+| Double bass | 6, 5, 3, 3 and 12, 9, 6, 4 | 10, 8, 4, 2 | the same |
+
+**A held bow moves along the string**, and the hand is never at one weight, so each harmonic goes its own way. The vibrato starts sooner or later, wider or narrower, and at a speed of its own. How far the harmonics of a held note move, slowly, in dB: the first three, the next four, the eighth to the twelfth.
+
+| | Real | Before | Now |
+| --- | --- | --- | --- |
+| Violin | 5.3, 8.0, 9.4 | 2.1, 2.4, 4.4 | 3.3, 4.4, 7.8 |
+| Viola | 4.3, 6.4, 9.6 | 2.1, 2.2, 2.4 | 2.7, 3.7, 5.6 |
+| Cello | 4.6, 5.3, 6.9 | 1.9, 2.7, 4.0 | 3.3, 4.2, 7.7 |
+
+The double bass was tried and left as it was: a listener who did not know which was which liked the old one better. The viol and the other fiddles were not measured and are as they were.
+
 ## The measurements
 
 The starts of notes follow curves measured from recordings of single notes in the Philharmonia's sample library: violin, viola, cello, double bass, saxophone, oboe, French horn, flute, clarinet and guitar, soft and loud. Measured on 19 December 2026 from 2,399 notes and tried on 610 others:
