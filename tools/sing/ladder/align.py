@@ -46,10 +46,12 @@ def learn(count=80):
     return means, np.linalg.inv(spread)
 
 
-def align(frames, f0, made, known):
+def align(frames, f0, made, known, begin=None):
     """[(phone, start, end)] for the plan's phones, rests too; made's times say how long each should be.
 
-    made['notes'] must be the notes as this singer has them."""
+    made['notes'] must be the notes as this singer has them. `begin`, once known, is the singer's time at the plan's
+    nought: a vowel then should start on its note, give or take a tenth of a second. A man's IY can be further from
+    the speaker's IY than from her AH, and only the beat then says where "merri" ends and "ly" starts."""
     means, inverse = known
     x = features(frames, f0)
     here = 69 + 12 * np.log2(f0 / 440)
@@ -78,6 +80,8 @@ def align(frames, f0, made, known):
             usual = (12 if p['part'] == 'nucleus' else 30) * np.log(longs * HOP / want) ** 2 + 400 * (longs < 5)
         else:
             usual = 6 + 0.02 * longs
+        if begin is not None and p and p['part'] == 'nucleus':
+            best = best + 40 * ((np.arange(count + 1) * HOP - begin - p['t0']) / 0.1) ** 2
         new, back = best.copy() if not p else np.full(count + 1, np.inf), np.arange(count + 1)
         for n, u in zip(longs, usual):
             if n > count:

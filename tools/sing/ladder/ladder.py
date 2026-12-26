@@ -6,7 +6,9 @@ the layer that is wrong.
     c  and with the planned pitch in place of the singer's
     d  and with the planned timing too
 
-    python -I tools/sing/ladder/ladder.py [FOLDER]     into build/sing/FOLDER, or build/sing/ladder: never the repository
+    python -I tools/sing/ladder/ladder.py [FOLDER]
+
+It writes into build/sing/FOLDER, or build/sing/ladder: recordings never go into the repository.
 """
 import json
 import sys
@@ -62,8 +64,8 @@ def planned_pitch(sung, notes, count):
 def planned(notes, key, pace, breaths=()):
     """The phrase in the singer's key and tempo; `breaths` [(note, seconds)] end a note early."""
     short = dict(breaths)
-    return plan([{**n, 'start': n['start'] * pace, 'dur': n['dur'] * pace - short.get(i, 0), 'midi': midi(n['midi']) + key}
-                 for i, n in enumerate(notes)])
+    return plan([{**n, 'start': n['start'] * pace, 'dur': n['dur'] * pace - short.get(i, 0),
+                  'midi': midi(n['midi']) + key} for i, n in enumerate(notes)])
 
 
 def place(frames, f0, notes, known):
@@ -75,17 +77,17 @@ def place(frames, f0, notes, known):
     tune = np.repeat([midi(n['midi']) for n in notes], [int(4 * n['dur'] / 0.25) for n in notes])
     key = np.median(here[on]) - np.median(tune)
     pace = (on[-1] - on[0]) * HOP / (notes[-1]['start'] + notes[-1]['dur'])
-    breaths = []
+    made, begin = planned(notes, key, pace), None
     for _ in range(4):
-        made = planned(notes, key, pace, breaths)
-        sung = align(frames, f0, made, known)
+        sung = align(frames, f0, made, known, begin)
         vowels = [p for p in sung if p[0] in VOWELS]
         off = [np.median(here[int(a / HOP):int(b / HOP) + 1]) - midi(n['midi']) for (_, a, b), n in zip(vowels, notes)]
         key = float(np.median(off))
         pace = float(np.polyfit([n['start'] for n in notes], [v[1] for v in vowels], 1)[0])
-        breaths = breaths_in(sung)
-    made = planned(notes, key, pace, breaths)
-    return settle(align(frames, f0, made, known), made), made, key, pace
+        made = planned(notes, key, pace, breaths_in(sung))
+        ours = [p['t0'] for p in made['phones'] if p['part'] == 'nucleus']
+        begin = float(np.median([v[1] - t for v, t in zip(vowels, ours)]))
+    return settle(align(frames, f0, made, known, begin), made), made, key, pace
 
 
 def breaths_in(sung):

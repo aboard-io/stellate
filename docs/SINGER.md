@@ -59,18 +59,20 @@ its replacement, built from nothing. Three designs were made apart and agreed on
   nothing of silence: an unvoiced frame carries the envelope its neighbours have, and `voiced` turns it down.
 - `noise` (n, 20): each band's whole power in dB. 0 dB is a mean square of 1. The bands split the same ERB range
   into twenty equal parts.
-- `voiced` (n): what the harmonics are multiplied by. Between frames sizes move in a straight line, noise in dB.
+- `voiced` (n): what the harmonics are multiplied by. Between frames sizes move in a straight line, noise in
+  dB; but a noise that rises 16 dB or more in one frame waits, and rises in the frame's last fifth (`grid.climb`).
 - -120 dB is silence. A burst starts in the frame nearest to it, with silence in the frame before: `analyse`
   measures it so, and `render` then has it up in about a millisecond.
 - `f0` is not in the frames of a voice: it comes from the plan. `analyse` keeps the singer's beside them, as `f0`.
 - The harmonics' phases are not sent. They follow from `env` (the filter of that shape that rings the least).
 - `analyse` holds the nearest level under the pitch, where no harmonic was heard: singing much lower than the
   recording reads a guess there.
-- A 16 kHz recording (slt) has nothing over 7.5 kHz: `env` drops by 60 dB there, and the noise is silence. `vocoder.analyse.widen` makes up the rest from the last band
-  heard. It is a guess: use it in both voices or in neither.
-
-- Frames made before 25 December 2026, 21:30, must be made again: `analyse` lost the first and last 20 ms of each
-  voiced stretch to noise, and counted the voice's own movement as breath.
+- A 16 kHz recording (slt) has nothing over 7.5 kHz: `env` drops by 60 dB there, and the noise is silence.
+  `vocoder.analyse.widen` makes up the rest from the last band heard. It is a guess: use it in both voices or in
+  neither.
+- Frames made before the commit "The voice goes on over the joins" (25 December 2026) must be made again: `analyse`
+  lost the first and last 20 ms of each voiced stretch to noise, counted the voice's own movement as breath, missed
+  bursts, and stopped the voice for a moment between a hum and a vowel. `render` and `render_torch` changed with it.
 
 In Python: `sys.path.insert(0, 'tools/sing')`, then `from vocoder import analyse, render, load, save`, and
 `from vocoder.torch_render import render_torch` to train through.
@@ -89,3 +91,8 @@ vocoder. If the real voice through the vocoder sounds silly, the vocoder goes an
 boat, as recorded (a), through the vocoder (b), with our pitch (c), and with our timing too (d). The first step that
 sounds wrong is the layer that is wrong. Five of the speaker's sentences go as far as (b). Its numbers say how far
 each copy is from its recording, which is not the same as how it sounds.
+
+`ladder.py FOLDER` writes `build/sing/FOLDER` instead, to set a new one beside an old one. Its (d) stretches a sound
+where it holds still, and leaves a burst, and the way from one sound to the next, near their own speed
+(`ladder/retime.py`). Where the singer breathes, the plan rests. `python -I tools/sing/vocoder/edges.py` measures the
+copies of the speaker's sentences by the kind of edge.

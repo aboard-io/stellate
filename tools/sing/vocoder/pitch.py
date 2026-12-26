@@ -83,7 +83,8 @@ def track(x, rate, frames, low=65.0, high=1100.0):
         s = back[j][s]
     voiced = without_short(voiced, 6)
     f0, voiced = to_the_edges(x, rate, f0, voiced, high)
-    return between(f0, voiced), voiced
+    f0 = between(f0, voiced)
+    return f0, over_the_joins(x, rate, f0, voiced)
 
 
 ALIKE = 0.75         # how like the next period a stretch must be, to be the voice's first or last
@@ -109,6 +110,19 @@ def to_the_edges(x, rate, f0, voiced, high):
                     break
                 f0[j], voiced[j] = hz, True
     return f0, voiced
+
+
+def over_the_joins(x, rate, f0, voiced):
+    """Where a hum opens into a vowel, one period is not like the next, and the voice seems to stop for a frame or
+    four. If the sound is as strong there as before and after, and the pitch goes on, so does the voice."""
+    voiced = voiced.copy()
+    at = np.round(np.arange(len(f0)) * HOP * rate).astype(int)
+    level = np.sqrt(np.mean(windows(x, at, int(0.01 * rate)) ** 2, 1))
+    for a, b in runs(~voiced):
+        if 0 < a and b < len(f0) and b - a <= 4 and abs(np.log2(f0[b] / f0[a - 1])) < 0.2:
+            if level[a:b].min() > 0.5 * min(level[a - 1], level[b]):
+                voiced[a:b] = True
+    return voiced
 
 
 def beside(x, rate, at, hz, way, loud):
