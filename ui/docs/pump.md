@@ -16,7 +16,7 @@ To make a sound dip for the kick:
 
 1. Click the name of the track that has to dip, such as the bass.
 2. Open the tab **Devices**.
-3. Click **Make room for…**.
+3. Click **Add effect**, and choose **Make room for…**.
    A menu shows the other tracks.
 4. Choose the track of the drums.
    Pump appears in the chain and listens to that track.
@@ -77,15 +77,15 @@ Table: Presets of Pump
 
 ## Moving a setting
 
-To let something else turn a knob of Pump:
+To let something else move a setting of Pump:
 
-1. Open Pump, and click the name under the knob, such as **Depth**.
+1. Open Pump, and click the name under the setting, such as **Depth**.
 2. Under **Move this**, choose what moves it, such as **Wave 1**.
    A box asks how far it reaches.
 3. Drag **How far**.
-   A dark band round the knob, and in the picture, shows where the setting can go.
+   A gray band in the picture shows where the setting can go.
 
-The name of what moves the setting appears under the knob. Click it to change how far it reaches, or to take it off. This works for effects on a track that plays notes, and not yet on a group, on one drum or on recorded sound.
+The name of what moves the setting appears under it. Click that name to change how far it reaches, or to take it off. This works for effects on a track that plays notes, and not yet on a group, on one drum or on recorded sound.
 
 ## In time
 

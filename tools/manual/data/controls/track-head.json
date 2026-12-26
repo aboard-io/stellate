@@ -29,10 +29,34 @@
    "on": "/^Menu for /"
   },
   {
-   "name": "Level",
-   "range": "0 to 100",
+   "name": "Volume",
+   "range": "Silent to the loudest, in dB",
    "about": "Sets how loud the track is in the mix.",
-   "on": "/ level$/"
+   "on": "/^Volume of /"
+  },
+  {
+   "name": "Pan",
+   "range": "100 left to 100 right",
+   "about": "Puts the track to the left or to the right.",
+   "on": "/^Pan of /"
+  },
+  {
+   "name": "Record",
+   "range": "ON, OFF",
+   "about": "Makes the track ready to record.",
+   "on": "/^Record on /"
+  },
+  {
+   "name": "Automation",
+   "range": "ON, OFF",
+   "about": "Shows the lanes of what moves on this track over the song.",
+   "on": "/^Automation of /"
   }
+ ],
+ "skip": [
+  "Ping-pong",
+  "Ensemble",
+  "Hall",
+  "Master"
  ]
 }

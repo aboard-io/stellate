@@ -5,15 +5,16 @@
  "in": ".bar",
  "controls": [
   {
-   "name": "Places",
+   "name": "The browser",
    "range": "ON, OFF",
-   "about": "Shows the list of places at the left of the song, or folds it away. On the map there is no list, and no button."
+   "about": "Shows the Library at the left of the song, or folds it away. The key is B.",
+   "on": "Show the browser"
   },
   {
    "name": "The song's name",
    "range": "Menu",
    "about": "Opens the menu of the song: a new one, open, export and the rest.",
-   "on": "/^(River|Untitled.*)$/"
+   "on": "/, song menu$/"
   },
   {
    "name": "Back to the start",
@@ -21,31 +22,47 @@
    "about": "Moves the play line to the first bar."
   },
   {
+   "name": "Stop",
+   "range": "Button",
+   "about": "Stops the song."
+  },
+  {
    "name": "Play",
    "range": "ON, OFF",
    "about": "Plays the song, and stops it. The key is Space."
   },
   {
-   "name": "Repeat this part",
+   "name": "Record",
    "range": "ON, OFF",
-   "about": "Plays the chosen part again and again."
+   "about": "Records on the tracks that are ready to record."
+  },
+  {
+   "name": "Loop",
+   "range": "ON, OFF",
+   "about": "Plays the bars of the loop again and again.",
+   "on": "Loop"
+  },
+  {
+   "name": "Metronome",
+   "range": "ON, OFF",
+   "about": "Plays a click on every beat."
   },
   {
    "name": "The tempo",
-   "range": "Button",
-   "about": "Shows the tempo. Click it on each beat to set the tempo by hand. The key is F8.",
-   "on": "/ bpm$/"
+   "range": "Menu",
+   "about": "Shows the tempo, and opens its menu: the tempo and the swing.",
+   "on": "/^Tempo/"
   },
   {
-   "name": "Tempo",
+   "name": "Time signature & cycle",
    "range": "Menu",
-   "about": "The arrow beside the tempo. Opens the tempo, the swing and the time signature."
+   "about": "Sets how many beats a bar has, and the length of a longer cycle."
   },
   {
    "name": "Key and scale",
    "range": "Menu",
    "about": "Opens the key and the scale of the song. The button shows them now.",
-   "on": "/^[A-G][b#]? [a-z ]+$/"
+   "on": "Key and scale"
   },
   {
    "name": "Undo",
@@ -58,14 +75,14 @@
    "about": "Makes the change again that you took back."
   },
   {
-   "name": "Library",
-   "range": "ON, OFF",
-   "about": "Opens the Library, which holds every sound, song, studio, lesson and page. The key is `/`."
-  },
-  {
    "name": "View",
    "range": "Song, Map",
    "about": "Changes between the song, with its editor under it, and the map of the studio."
+  },
+  {
+   "name": "Feedback",
+   "range": "ON, OFF",
+   "about": "Lets you point at a part of the page and [write what you think of it](feedback.md)."
   }
  ]
 }

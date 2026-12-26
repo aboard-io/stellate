@@ -38,7 +38,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A fugue from two bars](../counterpoint.md#a-fugue-from-two-bars), Counterpoint
 - [A function that calls itself](../spl.md#a-function-that-calls-itself), SPL, a tour
 - [A FUNCTION'S INPUTS ARE NAMES](../spl-errors.md#a-function-s-inputs-are-names), Error messages
-- [A knob or a slider](ref-keys.md#a-knob-or-a-slider), Keyboard shortcuts
 - [A larger function](../libraries.md#a-larger-function), Writing a library
 - [A LIST OF 0 TO 65536](../spl-errors.md#a-list-of-0-to-65536), Error messages
 - [A LIST OF 65536 AT MOST](../spl-errors.md#a-list-of-65536-at-most), Error messages
@@ -68,6 +67,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A script and its parts](../spl-grammar.md#a-script-and-its-parts), Grammar
 - [A script for a song](../spl-style.md#a-script-for-a-song), Script style
 - [A script that is refused](../troubleshooting.md#a-script-that-is-refused), Troubleshooting
+- [A setting or a knob](ref-keys.md#a-setting-or-a-knob), Keyboard shortcuts
 - [A shape on the beat](../spl-cookbook.md#a-shape-on-the-beat), Recipes
 - [A singer](../grand-tour.md#a-singer), The grand tour
 - [A song that is missing](../troubleshooting.md#a-song-that-is-missing), Troubleshooting
@@ -306,6 +306,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [COMPRESSOR](ref-inserts.md#compressor), Insert effects
 - [Conditions](../spl.md#conditions), SPL, a tour
 - [Connecting modules with cables](../racks.md#connecting-modules-with-cables), Modular racks
+- [Console](ref-controls.md#console), Controls
 - [contact](ref-articulations.md#contact), Articulations
 - [CONTINUE OUTSIDE A LOOP](../spl-errors.md#continue-outside-a-loop), Error messages
 - [Continuing a statement on the next line](../spl-lexical.md#continuing-a-statement-on-the-next-line), Lexical structure
@@ -408,6 +409,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Envelope](../song-format.md#envelope), The song format
 - [Envelope, LFO and modulation commands](cmd-modulation.md)
 - [ENVELOPES](ref-destinations.md#envelopes), Modulation destinations
+- [Envelopes, filters and equalisers](../making-changes.md#envelopes-filters-and-equalisers), Making changes
 - [Equality](../spl-types.md#equality), Types and values
 - [Equalizer](../song-format.md#equalizer), The song format
 - [Error messages](../spl-errors.md)
@@ -761,8 +763,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [MIDI that is not seen](../troubleshooting.md#midi-that-is-not-seen), Troubleshooting
 - [MINUS WANTS A NUMBER](../spl-errors.md#minus-wants-a-number), Error messages
 - [Mistakes](../spl.md#mistakes), SPL, a tour
-- [Mix](ref-controls.md#mix), Controls
 - [Mix](ref-repl.md#mix), REPL commands
+- [Mixer](ref-controls.md#mixer), Controls
 - [Mixer and effects](../limits.md#mixer-and-effects), Limits
 - [Mixer commands](cmd-mix.md)
 - [Mixing](../mixing.md)

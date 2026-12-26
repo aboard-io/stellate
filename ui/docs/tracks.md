@@ -35,7 +35,8 @@ Table: The head of a track
 | **S** | Plays this track alone, or with the others that have **S** on. |
 | **M** | Silences the track. |
 | Three dots | Open the menu of the track. |
-| Slider | Sets the level of the track in the mix. |
+| The wide bar | Sets the level of the track in the mix. |
+| The narrow bar | Sets the place of the track between left and right. |
 
 **S** is there on the chosen track, and on a track that has the pointer over it. On a phone, the head has the name, **M** and the three dots.
 
@@ -64,7 +65,7 @@ Table: The menu of a track
 
 Click the three dots on the head of the track and choose **Freeze track**.
 The track plays a recording of itself. Its instruments, inserts and EQ are
-in the recording. The fader, pan, sends and their changes over the song
+in the recording. The level, pan, sends and their changes over the song
 still work. The group, returns and master still run as you listen.
 
 The head says **Frozen**. If the tempo changes, or you edit the track
@@ -139,10 +140,10 @@ A group, also called a bus, is a channel that several tracks go through. One lev
 
 To send a track through a group:
 
-1. Press X to open the mixer, click the three dots at the right of its head, and choose **Console**.
-2. Click **New group**.
-   A strip for the group appears.
-3. Drag the name of a track, in the box **Where it goes**, onto the group.
+1. Press X to open the mixer, click the three dots at the right of its head, and choose **Add group**.
+   A strip for the group appears after the tracks.
+2. Click **Master** at the top of the strip of a track.
+3. Choose the group in the menu.
    The track now goes to the group, and the group goes to the master.
 
 [Mixing](mixing.md) describes the controls of a group.
@@ -154,8 +155,8 @@ A track of the kind **Bass** plays one note at a time. Glide makes the pitch sli
 To set the glide of a track:
 
 1. Click the name of the track, and the tab **Devices**.
-2. Find the box **Playing**.
-3. Turn **Glide** up.
+2. Press **All settings**, and find the box **Playing**.
+3. Raise **Glide**.
    Each note slides from the one before.
 4. Click **More** in the box.
 5. Choose **When joined** beside **Glides**, if only notes that touch are to slide.
@@ -201,13 +202,15 @@ You can press **Hear** while the song plays. A drum track takes [a kit](drum-kit
 
 ## Saving your own sound
 
-A sound that you change stays in the song. To have it in other songs, keep it.
+A sound that you change stays in the song. To have it in other songs, save it as a preset.
 
-To keep a sound:
+To save a sound:
 
 1. Click the name of the track, and the tab **Devices**.
-2. Click **Keep it**.
-   The sound is in the library, under its name.
+2. Click the three dots of the instrument, and choose **Save preset**.
+   A field asks for a name.
+3. Type a name, and click **Save**.
+   The sound is in the library, under that name.
 
 The sound is kept in this browser. [The song format](song-format.md) shows how a sound is written as text.
 
@@ -215,7 +218,7 @@ The sound is kept in this browser. [The song format](song-format.md) shows how a
 
 A zone is a range of keys that plays one track. With no zones, a MIDI keyboard plays the active track. A song has up to 8 zones.
 
-The box **Which keys play it** on the tab **Devices** draws the zones over a keyboard. Drag an end of a zone, or the whole of one. [Playing from MIDI](midi.md) has the steps.
+The box **Which keys play it**, among **All settings** on the tab **Devices**, draws the zones over a keyboard. Drag an end of a zone, or the whole of one. [Playing from MIDI](midi.md) has the steps.
 
 Table: The commands for a zone
 

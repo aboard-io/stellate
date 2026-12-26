@@ -12,9 +12,11 @@ Use a filter to make a sound darker or thinner, to give it a resonance, or to ma
 
 ## The controls of the filter
 
-![The filter of a track: 1 the cutoff, 2 the resonance, 3 how far the envelope moves the cutoff, 4 the key, 5 the model, 6 its shape, 7 the second filter, 8 the envelope of the filter](img/filters-row.png)
+![The box Filter with More open: 1 the drawing of the filter, 2 its point, for the cutoff and the resonance, 3 how far the envelope moves the cutoff, 4 the key, 5 the model, 6 its shape, 7 the second filter](img/filters-row.png)
 
-The box **Filter** is on the tab **Devices**. **More** shows the whole of it. **Drive** and **Grit** are in the box **Colour**.
+The instrument on the tab **Devices** shows its filter as a drawing. The low notes are at the left and the high notes at the right. The line falls where the filter takes sound away. Its point sets two things. Drag it to the side for **Bright**, and up or down for **Edge**. Press the name **Filter** to see both as numbers.
+
+**All settings** shows the box **Filter**, and **More** in that box shows the whole of it. **Drive** and **Grit** are in the box **Colour**.
 
 Table: The controls of a filter
 
@@ -29,7 +31,7 @@ Table: The controls of a filter
 | **Sweep** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
 | **Follow** | 0 to 100% | 30% | Makes the cutoff rise with the key, so that high notes keep their brightness. |
 
-Some models have one more value, SHAPE, from 0 to 127 with a default of 64. It changes the character of the model. Its knob is **Filter shape**. In a script its key is `fshape`: `patch.value key="fshape" value=90`. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
+Some models have one more value, SHAPE, from 0 to 127 with a default of 64. It changes the character of the model. On the screen it is **Filter shape**. In a script its key is `fshape`: `patch.value key="fshape" value=90`. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
 
 A model that has a number in its name is that many decibels steep for each octave. LOW 24 removes more above the cutoff than LOW 12.
 
@@ -39,8 +41,9 @@ A sound can have a second filter, with the same models. It starts **Off**. While
 
 To add a second filter:
 
-1. Press **More** on the box **Filter**.
-2. Choose a model in the list under **Second filter**.
+1. Press **All settings** on the instrument.
+2. Press **More** on the box **Filter**.
+3. Choose a model in the list under **Second filter**.
    The box **Second filter** appears after the box **Colour**.
 
 ![The second filter of a track: 1 the drive, 2 the cutoff of the second filter, 3 its resonance, 4 how far the envelope moves it, 5 the gain into the drive](img/filters-second.png)
@@ -63,23 +66,28 @@ On a drum pad, a command sets the second filter: `patch.value key="filter2" valu
 To set the filter of a track:
 
 1. Click the name of the track.
-2. Open the tab **Devices**, and press **More** on the box **Filter**.
-3. Choose a model in the list **Filter**.
-4. Drag **Bright** down until the sound is as dark as you want.
-   The number on the knob is the cutoff.
-5. Drag **Edge** up to raise the sound at the cutoff.
+2. Open the tab **Devices**, and press **All settings**.
+3. Press **More** on the box **Filter**, and choose a model in the list **Filter**.
+4. Drag the point of the drawing to the left until the sound is as dark as you want.
+   The line falls earlier, and the high notes go away.
+5. Drag the point up to raise the sound at the cutoff.
+   The line has a peak there.
 
-Hold Shift while you drag for fine steps. Double-click a knob to go back to its default.
+Press the name **Filter** on the drawing for the numbers: **Bright** is the cutoff, and **Edge** is the peak. Hold Shift while you drag one of them for fine steps. Double-click the point to put both back.
 
 ## Moving the cutoff with an envelope
 
 To open the filter at the start of each note:
 
-1. Drag **Bright** to about 40.
-2. Drag **Sweep** to about 50.
-3. Press **More** on the box **Filter**.
-4. Drag **Hold** down to 0.
-5. Drag **Decay** down.
+1. Press **All settings** on the instrument.
+2. Press **More** on the box **Filter**.
+3. Press the name **Filter** on the drawing.
+4. Drag **Bright** to about 40.
+5. Drag **Sweep** to about 50.
+6. Press the name **Envelope** under **Shape** in the same box.
+   The settings of the filter's own envelope appear.
+7. Drag **Hold** down to 0.
+8. Drag **Decay** to the left.
    Each note of the track starts bright and turns dark.
 
 An LFO moves the cutoff in the same way, again and again. To connect one, press **Add** on the box **What moves what**: see [Modulation](modulation.md).

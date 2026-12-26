@@ -17,13 +17,13 @@ The presets whose names end in "sampled" play recordings. Each family of instrum
 To play a sampled instrument:
 
 1. Click the head of a melodic track.
-2. Click **Change the sound** on the tab **Devices**.
+2. Click **Replace** on the tab **Devices**.
    The Library opens at the sounds.
 3. Type `cello, sampled` in the field **Search sounds, effects, songs**.
 4. Click **Cello, sampled**.
    It plays, and what you can do with it appears under the list.
 5. Click **Use on**, which has the name of the track after it.
-   The track plays with the new sound, and the box **Recording** is on the tab **Devices**.
+   The track plays with the new sound.
 
 In the console, `preset Cello, sampled` does the same for the active track. [The preset library](ref/lib-presets.md) lists every name.
 
@@ -31,7 +31,7 @@ A drum track has sampled kits, such as **Acoustic kit, sampled**. See [Drum kits
 
 ## Changing where a sample starts
 
-The box **Recording** on the tab **Devices** has the settings of the sample. **More** shows the whole of it.
+The box **Recording** has the settings of the sample. **All settings** on the tab **Devices** shows it, and **More** in the box shows the whole of it. A sound of several layers gives each box a number, such as Recording 1.
 
 ![The recording of a sound: 1 which take a note plays, 2 the slice, 3 how much of the start is left out, 4 plays it backwards, 5 its pitch](img/samples-panel.png)
 
@@ -46,7 +46,7 @@ Table: Some controls of the box
 
 To take the attack off a sampled sound:
 
-1. Click the name of the track.
+1. Click the name of the track, and press **All settings** on the tab **Devices**.
 2. Press **More** on the box **Recording**.
 3. Drag **Start at** to 10%.
    The track sounds. The note starts inside the recording, without its attack.

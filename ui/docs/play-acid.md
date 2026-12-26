@@ -6,7 +6,7 @@ This page makes an acid house loop with scripts. Each cell makes one stage of th
 
 ## What you make
 
-You make a loop of one bar with a kick, a clap, a hat and an acid bass, and two knobs that move its filter. By the end you can place notes with a row of switches and tell a slide from an accent.
+You make a loop of one bar with a kick, a clap, a hat and an acid bass, and two controls that move its filter. By the end you can place notes with a row of switches and tell a slide from an accent.
 
 ## Before you start
 
@@ -59,7 +59,7 @@ To write another line, switch a gate on beside another one, and give the second 
 
 ## Move the filter
 
-This cell makes two knobs.
+This cell makes two controls.
 
 ```spl
 let cutoff = knob("cutoff", "Cutoff", 10, 120, 45)
@@ -74,7 +74,7 @@ patch.value key="cut" value=cutoff.value
 patch.value key="res" value=ring.value
 ```
 
-Turn **Cutoff** slowly from low to high over four bars. The bass gets brighter and comes forward in the mix. Turn **Resonance** down to hear the filter without its whistle.
+Drag **Cutoff** slowly from low to high over four bars. The bass gets brighter and comes forward in the mix. Lower **Resonance** to hear the filter without its whistle.
 
 ## Where to go next
 

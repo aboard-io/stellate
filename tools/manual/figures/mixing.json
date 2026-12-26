@@ -1,54 +1,55 @@
 {
   "mixing-final": {
     "address": "#mix",
+    "size": [
+      1740,
+      700
+    ],
     "do": [
       "wait:700",
-      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=1700;return e&&e.className})()",
-      "click:editor=Bass goes to the whole song",
+      "click:Output of Bass: Master",
       "click:A new group",
-      "wait:600",
-      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=1700;return e&&e.className})()",
+      "wait:500",
+      "click:Fill the window",
+      "wait:500",
+      "click:Sends",
       "wait:500"
     ],
-    "part": "css=[data-in=work]",
+    "part": [
+      0,
+      60,
+      1740,
+      640
+    ],
     "pad": 0,
     "marks": [
       [
-        345,
-        596
+        137,
+        110
       ],
       [
-        426,
-        596
+        142,
+        136
+      ],
+      "css=[data-in=work] [data-k=\"mxpant1\"]",
+      "css=[data-in=work] [data-k=\"tr1.mute\"]",
+      "css=[data-in=work] [data-k=\"t1\"]",
+      [
+        1244,
+        110
       ],
       [
-        407,
-        737
+        1343,
+        110
       ],
       [
-        407,
-        834
+        1640,
+        110
       ],
       [
-        521,
-        630
-      ],
-      [
-        680,
-        650
-      ],
-      [
-        680,
-        792
-      ],
-      [
-        979,
-        550
+        1638,
+        70
       ]
-    ],
-    "size": [
-      1740,
-      900
     ]
   }
 }

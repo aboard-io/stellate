@@ -12,31 +12,31 @@ This chapter explains the effects of a track, and then plays them by kind, so th
 
 ## The inserts of a track
 
-![The tab Effects with two effects: 1 the chain, 2 an effect in the chain, 3 the menu Ducked by, 4 the box of an effect, 5 how loud the sound is before and after it, 6 its main setting, 7 its switch, 8 the cross that removes it](img/effects-rack-inserts.png)
+![The tab Devices with two effects: 1 the box of an effect, 2 its picture, 3 how loud the sound is before and after it, 4 its main setting, 5 its switch, 6 its menu, 7 adds another effect](img/effects-rack-inserts.png)
 
 The sound goes through the effects from left to right, and then through the equaliser, the level and the sends. A track has three places, a group three, and a drum pad one.
 
-The effects that are used most, such as **Drive** and **Compressor**, have a small box with their main setting. Its picture is the shape of the settings. The bars **In** and **Out** show how loud the sound is before the effect and after it. A click on the name opens such an effect over the whole tab, with a picture and all its settings. The other effects show everything in their box.
+The effects that are used most, such as **Drive** and **Compressor**, have a small box with their main setting. Its picture is the shape of the settings. The bars **In** and **Out** show how loud the sound is before the effect and after it. A click on the picture opens such an effect over the whole tab, with all its settings. The other effects show everything in their box.
 
-![Drive, opened: 1 goes back to all the effects, 2 settings for a job, 3 the picture, 4 a handle in the picture, 5 a knob, 6 plays only what the effect changes, 7 its switch](img/effects-rack-face.png)
+![Drive, opened: 1 goes back to all the effects, 2 settings for a job, 3 the picture, 4 a handle in the picture, 5 a setting, 6 plays only what the effect changes, 7 its switch](img/effects-rack-face.png)
 
 Table: Controls of an insert
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | **On** | ON, OFF | ON | Turns the effect on and off. |
-| Cross | Button | None | Removes the effect. |
+| Three dots | Menu | None | Turns the effect off, moves it earlier or later, or removes it. |
 | **Mix**, or **Amount** | 0 to 100 | 100, or less for echoes and reverbs | Sets how much of the effect is heard. |
-| Handle in the picture | One knob or two | None | Turns the knobs of the effect from the picture. |
-| **Preset** | A list | None | Sets all the knobs for a job, such as **Warm a voice**. |
-| Knobs and menus | 0 to 100, or a list | From the effect | Set the effect. [The effect types](ref/ref-inserts.md) lists them. |
+| Handle in the picture | One setting or two | None | Changes the settings of the effect from the picture. |
+| **Preset** | A list | None | Sets everything for a job, such as **Warm a voice**. |
+| Settings and menus | 0 to 100, or a list | From the effect | Set the effect. [The effect types](ref/ref-inserts.md) lists them. |
 | **Ducked by**, **Second input** | A track, or a drum | **Itself**, **Nothing** | Chooses the sound that the effect listens to. Only some effects have it. |
 
-An effect on one drum is on the tab **Devices**, beside the knobs of the drum that you chose.
+An effect on one drum is on the tab **Devices**, beside the settings of the drum that you chose.
 
 ## Reading the picture
 
-The picture beside the knobs shows what the effect does to sound. It is drawn from the sound of the track while the song plays, and from a test sound or the settings when it does not. The word **Live**, **Test** or **Settings** says which one you see. What goes in is gray, and what comes out has a colour.
+The picture beside the settings shows what the effect does to sound. It is drawn from the sound of the track while the song plays, and from a test sound or the settings when it does not. The word **Live**, **Test** or **Settings** says which one you see. What goes in is gray, and what comes out has a colour.
 
 Table: What the pictures show
 
@@ -54,13 +54,13 @@ Table: What the pictures show
 To set an effect in its picture:
 
 1. Play the song.
-2. Click the name of the effect in its box, if it has a small box.
-   The effect opens, with its picture.
+2. Click the picture of the effect, if it has a small box.
+   The effect opens over the whole tab.
 3. Drag a round handle in the picture.
-   A knob of the effect turns with it. Some handles turn one knob from left to right and another up and down.
+   A setting of the effect moves with it. Some handles move one setting from left to right and another up and down.
 4. Hold Shift while you drag to move more slowly.
 5. Double-click the handle.
-   Its knobs go back to the values that the effect started with.
+   Its settings go back to the values that the effect started with.
 
 The settings and their values appear in the picture while you hold the handle. One drag is one step of **Undo**. The arrow keys also move the handle after you click it, and Home puts it back.
 
@@ -70,15 +70,15 @@ To add an effect to a track:
 
 1. Click the name of the track.
 2. Open the tab **Devices**.
-3. Click **Add effect**.
+3. Click **Add effect**, a **+** on the line between the boxes.
    A menu shows the effects by kind.
 4. Choose **Drive**, under **Colour**.
    A box with **Drive** in it appears.
-5. Move **Drive** in the box while the track plays.
+5. Drag **Drive** in the box while the track plays.
    The sound becomes rougher.
-6. Click the name **Drive** at the top of the box.
-   The effect opens, with all its knobs.
-7. Turn **Mix** to 50.
+6. Click the picture in the box.
+   The effect opens, with all its settings.
+7. Drag **Mix** to 50.
    Half of the sound is now the original.
 8. Click the arrow at the left to go back to the other effects.
 
@@ -92,9 +92,9 @@ Table: The menu of effects
 | **Colour** | Distortions, a filter, and the sound of old equipment, such as **Amp**, **Tape** and **Vinyl**. |
 | **Level** | Effects that change the loudness, such as **Compressor** and **Noise gate**. |
 
-The last item of the menu opens a list of all the others.
+The last item of the menu opens a list of all the others. There is a **+** on each side of every effect, so you choose the place of a new one.
 
-An effect can also come with its knobs already set. The shelf **Effects** of the Library holds them by kind.
+An effect can also come with its settings already made. The shelf **Effects** of the Library holds them by kind.
 
 To use one of them:
 
@@ -115,7 +115,7 @@ To hear a track with and without an effect:
 2. Click **On** in the box of the effect.
    The track plays without the effect.
 3. Click the button again.
-4. If the effect does not help, click the cross.
+4. If the effect does not help, click its three dots and choose **Remove**.
    The box goes away, and the place is free again.
 
 In an effect with **Listen**, press it to hear the difference between the input and the sound at the current **Mix**. Go back to the other effects to stop listening.
@@ -145,19 +145,19 @@ Table: Where to start
 
 The order changes the result. A reverb after a distortion is a clean room around a rough sound. A distortion after a reverb makes the room rough too. The usual order is a gate or compressor, then distortion, then movement, then echo, then reverb.
 
-A new effect goes to the end of the chain. The box **Order**, which a track with two effects has, shows the chain.
+The boxes in the tab **Devices** stand in the order of the chain, from left to right.
 
 To move an effect:
 
-1. Click its name in the box **Order**.
-2. Press the left or the right arrow key.
+1. Click the three dots in its box.
+2. Choose **Move earlier** or **Move later**.
    The effect changes places with the one beside it.
 
-You can also drag the name earlier or later. The command [`insert.move`](ref/cmd-insert.md#insert-move) moves an effect to another track.
+You can also drag the name of the effect earlier or later. The command [`insert.move`](ref/cmd-insert.md#insert-move) moves an effect to another track.
 
 ## The bench
 
-The rest of this chapter plays the effects, one kind at a time. Each kind has a cell that plays the plain sound for one bar, and then each effect of the table for one bar. The knobs after it choose one effect and set it.
+The rest of this chapter plays the effects, one kind at a time. Each kind has a cell that plays the plain sound for one bar, and then each effect of the table for one bar. The controls after it choose one effect and set it.
 
 This cell has the words that the others use, and makes no sound. `play_on_track` writes a bar of music, `in_a_row` plays several effects, and `alone` plays one.
 
@@ -275,7 +275,7 @@ song.init
 in_a_row("drums", ["COMPRESSOR", "MULTIBAND", "LIMITER", "NOISE GATE", "TRANSIENT", "DE-ESSER"])
 ```
 
-Choose one effect here. The four knobs are its settings, in the order of the table.
+Choose one effect here. The four controls are its settings, in the order of the table.
 
 ```spl
 let pick1 = choice("pick1", "Effect", ["COMPRESSOR", "MULTIBAND", "LIMITER", "NOISE GATE", "TRANSIENT", "DE-ESSER"], 0)
@@ -313,7 +313,7 @@ song.init
 in_a_row("line", ["DRIVE", "FUZZ", "DIODE CLIP", "CRUSHER", "EXCITER", "LO-FI"])
 ```
 
-Choose one effect here. The four knobs are its settings, in the order of the table.
+Choose one effect here. The four controls are its settings, in the order of the table.
 
 ```spl
 let pick2 = choice("pick2", "Effect", ["DRIVE", "FUZZ", "DIODE CLIP", "CRUSHER", "EXCITER", "LO-FI"], 0)
@@ -351,7 +351,7 @@ song.init
 in_a_row("chords", ["TREMOLO", "AUTOPAN", "WAH", "FILTER", "ROTARY", "FORMANT"])
 ```
 
-Choose one effect here. The four knobs are its settings, in the order of the table.
+Choose one effect here. The four controls are its settings, in the order of the table.
 
 ```spl
 let pick3 = choice("pick3", "Effect", ["TREMOLO", "AUTOPAN", "WAH", "FILTER", "ROTARY", "FORMANT"], 0)
@@ -390,7 +390,7 @@ song.init
 in_a_row("chords", ["DOUBLER", "ENSEMBLE", "SPACE", "BBD", "FLANGER", "PHASER", "WIDER"])
 ```
 
-Choose one effect here. The four knobs are its settings, in the order of the table.
+Choose one effect here. The four controls are its settings, in the order of the table.
 
 ```spl
 let pick4 = choice("pick4", "Effect", ["DOUBLER", "ENSEMBLE", "SPACE", "BBD", "FLANGER", "PHASER", "WIDER"], 0)
@@ -429,7 +429,7 @@ song.init
 in_a_row("stab", ["ECHO", "PING-PONG", "TAPE ECHO", "FIR ECHO", "CLOUD", "PING-PONG II", "MAIL ECHO"])
 ```
 
-Choose one effect here. The four knobs are its settings, in the order of the table.
+Choose one effect here. The four controls are its settings, in the order of the table.
 
 ```spl
 let pick5 = choice("pick5", "Effect", ["ECHO", "PING-PONG", "TAPE ECHO", "FIR ECHO", "CLOUD", "PING-PONG II", "MAIL ECHO"], 0)
@@ -468,7 +468,7 @@ song.init
 in_a_row("stab", ["ROOM", "HALL", "HALL 16", "PLATE", "TANK", "SPRING", "GATED"])
 ```
 
-Choose one effect here. The four knobs are its settings, in the order of the table.
+Choose one effect here. The four controls are its settings, in the order of the table.
 
 ```spl
 let pick6 = choice("pick6", "Effect", ["ROOM", "HALL", "HALL 16", "PLATE", "TANK", "SPRING", "GATED"], 0)
@@ -505,7 +505,7 @@ song.init
 in_a_row("stab", ["SHIMMER", "REVERSE", "SHOEBOX", "CONVOLVER", "GRANULAR"])
 ```
 
-Choose one effect here. The four knobs are its settings, in the order of the table.
+Choose one effect here. The four controls are its settings, in the order of the table.
 
 ```spl
 let pick7 = choice("pick7", "Effect", ["SHIMMER", "REVERSE", "SHOEBOX", "CONVOLVER", "GRANULAR"], 0)
@@ -543,7 +543,7 @@ song.init
 in_a_row("line", ["HARMONIZER", "RING MOD", "FREQ SHIFT", "RESONATOR", "AUTO-TALENT"])
 ```
 
-Choose one effect here. The four knobs are its settings, in the order of the table.
+Choose one effect here. The four controls are its settings, in the order of the table.
 
 ```spl
 let pick8 = choice("pick8", "Effect", ["HARMONIZER", "RING MOD", "FREQ SHIFT", "RESONATOR", "AUTO-TALENT"], 0)
@@ -578,7 +578,7 @@ song.init
 in_a_row("chords", ["TRANCE GATE", "CHOPPER", "SPONSOR DUCK"])
 ```
 
-Choose one effect here. The four knobs are its settings, in the order of the table.
+Choose one effect here. The four controls are its settings, in the order of the table.
 
 ```spl
 let pick9 = choice("pick9", "Effect", ["TRANCE GATE", "CHOPPER", "SPONSOR DUCK"], 0)
@@ -614,7 +614,7 @@ song.init
 in_a_row("chords", ["TAPE", "VINYL", "VHS", "LAUGH TRACK"])
 ```
 
-Choose one effect here. The four knobs are its settings, in the order of the table.
+Choose one effect here. The four controls are its settings, in the order of the table.
 
 ```spl
 let pick10 = choice("pick10", "Effect", ["TAPE", "VINYL", "VHS", "LAUGH TRACK"], 0)

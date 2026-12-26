@@ -2,38 +2,45 @@
   "samples-panel": {
     "address": "#t2.sound",
     "size": [
-      1900,
-      1000
+      2200,
+      900
     ],
     "do": [
-      "wait:700",
       "eval:(()=>{const g=S88Surface.page.g,e=g.browse.shelves.flatMap(s=>s.families).flatMap(f=>f.items).find(x=>/cello, sampled/i.test(x.name));return g.browse.use(e,2)})()",
       "wait:6000",
-      "eval:document.querySelector('[data-k=\"openmodel2.0\"]').click()",
-      "wait:900"
+      "wait:700",
+      "click:All settings",
+      "wait:700",
+      "click:More of Recording",
+      "wait:700"
     ],
-    "part": "css=[data-in=work]",
+    "part": [
+      1100,
+      556,
+      830,
+      344
+    ],
     "pad": 0,
     "marks": [
       [
-        1438,
-        706
+        1383,
+        614
       ],
       [
-        1445,
-        791
+        1383,
+        656
       ],
       [
-        1524,
-        791
+        1383,
+        698
       ],
       [
-        1448,
-        896
+        1383,
+        740
       ],
       [
-        1616,
-        668
+        1653,
+        614
       ]
     ]
   }

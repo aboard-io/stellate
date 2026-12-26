@@ -110,7 +110,7 @@ note.add notes=picked
 
 ## An effect of your own
 
-This block is an effect written in SPL. It delays the string by a time that wavers, as a worn tape does. **WOBBLE** and **BLEND** become its knobs. Listen for a pitch that moves up and down behind each note.
+This block is an effect written in SPL. It delays the string by a time that wavers, as a worn tape does. **WOBBLE** and **BLEND** become its settings. Listen for a pitch that moves up and down behind each note.
 
 ```spl
 effect "WORN TAPE"

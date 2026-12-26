@@ -12,7 +12,7 @@ Use a voice for a lead line with words, for a choir that holds vowels, or for sp
 
 ## The box Voice
 
-The tab **Devices** of a track that sings has a box **Voice**. It shows the level and the tuning, and **More** opens the mouth, the breath and the singers.
+The tab **Devices** of a track that sings starts with its words. **All settings** shows its box **Voice**, with the level and the tuning, and **More** in the box opens the mouth, the breath and the singers.
 
 ![The box of a voice with More open: 1 the mouth, 2 how clear the words are, 3 the number of singers, 4 the singer, 5 the model of the voice, 6 the throat, 7 the vibrato, 8 the style of singing, 9 how close the singers are](img/voices-box.png)
 
@@ -51,7 +51,7 @@ The words of a track are given with a command, on the line of the Script room. T
 To make a track that sings:
 
 1. [Add a track](tracks.md#adding-and-removing-a-track).
-2. Click **Change the sound** in the tab **Devices**.
+2. Click **Replace** in the tab **Devices**.
 3. Click **Voice** in the list of families.
 4. Click a singer.
    You hear a note.
@@ -73,10 +73,10 @@ You can also divide a word yourself: end a syllable with a hyphen, and the word 
 
 To choose another singer:
 
-1. Click the tab **Devices** of the track.
+1. Click the tab **Devices** of the track, and press **All settings**.
 2. Click **More** in the box **Voice**.
 3. Choose a name beside **Singer**.
-4. Turn **Singers** up to 2, 3 or 4 for more voices on each note.
+4. Raise **Singers** to 2, 3 or 4 for more voices on each note.
    The voices spread from left to right.
 5. Choose **Octaves**, **Fifths** or **Triad** beside **They sing** to give them notes of their own.
 

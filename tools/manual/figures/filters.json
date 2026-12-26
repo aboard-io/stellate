@@ -2,89 +2,58 @@
   "filters-row": {
     "address": "#t1.sound",
     "size": [
-      1900,
-      1000
+      1390,
+      900
     ],
     "do": [
-      "wait:900",
-      "eval:document.querySelector('[data-k=\"openfilter1\"]').click()",
-      "wait:900",
-      "eval:document.querySelector('[data-k=\"openfilter1\"]').scrollIntoView({inline:'center'})",
-      "wait:500"
+      "wait:700",
+      "click:All settings",
+      "wait:700",
+      "eval:document.querySelector('[data-card=\"filter1\"]').scrollIntoView({inline:'start'})",
+      "wait:300",
+      "click:More of Filter",
+      "wait:700"
     ],
     "part": "css=[data-in=work]",
     "pad": 0,
     "marks": [
+      "css=[data-card=\"filter1\"] .rg-name",
       [
-        1080,
-        699
+        155,
+        681
       ],
-      [
-        1162,
-        699
-      ],
-      [
-        1080,
-        792
-      ],
-      [
-        1162,
-        792
-      ],
-      [
-        1260,
-        706
-      ],
-      [
-        1268,
-        792
-      ],
-      [
-        1446,
-        706
-      ],
-      [
-        1630,
-        662
-      ]
+      "css=[data-in=work] [data-k=\"tracks.1.patch.fenv\"]",
+      "css=[data-in=work] [data-k=\"tracks.1.patch.keytrack\"]",
+      "css=[data-in=work] [data-k=\"tracks.1.patch.filter\"]",
+      "css=[data-in=work] [data-k=\"tracks.1.patch.fshape\"]",
+      "css=[data-in=work] [data-k=\"tracks.1.patch.filter2\"]"
     ]
   },
   "filters-second": {
     "address": "#t1.sound",
     "size": [
-      1900,
-      1000
+      880,
+      900
     ],
     "do": [
-      "wait:900",
+      "wait:700",
+      "click:All settings",
+      "wait:700",
       "eval:S88C.exec('track.select',{t:1});S88C.exec('patch.value',{key:'filter2',value:2});S88Surface.page.g.paint()",
-      "wait:900",
-      "eval:document.querySelector('[data-in=work] [role=group][aria-label^=\"Second filter\"]').scrollIntoView({inline:'center'})",
-      "wait:600"
+      "wait:600",
+      "eval:document.querySelector('[data-card=\"colour1\"]').scrollIntoView({inline:'start'})",
+      "wait:300",
+      "click:css=[data-card=\"filter21\"] .rg-name",
+      "wait:700"
     ],
     "part": "css=[data-in=work]",
     "pad": 0,
     "marks": [
-      [
-        897,
-        702
-      ],
-      [
-        1084,
-        702
-      ],
-      [
-        1165,
-        702
-      ],
-      [
-        1247,
-        702
-      ],
-      [
-        1084,
-        794
-      ]
+      "css=[data-in=work] [data-k=\"tracks.1.patch.drive\"]",
+      "css=[data-in=work] [data-k=\"tracks.1.patch.cut2\"]",
+      "css=[data-in=work] [data-k=\"tracks.1.patch.res2\"]",
+      "css=[data-in=work] [data-k=\"tracks.1.patch.fenv2\"]",
+      "css=[data-in=work] [data-k=\"tracks.1.patch.push\"]"
     ]
   }
 }

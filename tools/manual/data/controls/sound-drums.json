@@ -1,14 +1,19 @@
 {
  "title": "Sound, for drums",
- "about": "A drum track has a pad for each drum. The tab shapes the pad that you choose, and the rest of its controls are those of Sound.",
+ "about": "A drum track has a pad for each drum. The boxes shape the pad that you choose, and the rest of its controls are those of Sound.",
  "address": "#t0.sound",
  "do": [
-  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
+  "eval:(()=>{const g=window.S88Surface.page.g;g.U.wide=true;g.paint()})()",
+  "wait:400",
+  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())",
+  "eval:(async()=>{const q=()=>[...document.querySelectorAll('[data-in=work] .body button[aria-expanded=false]')].find(b=>/^(Envelope|Filter|Curve)$/.test(b.textContent.trim()));for(let i=0,b;i<20&&(b=q());i++){b.click();await new Promise(r=>setTimeout(r,120))}document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())})()",
+  "wait:900"
  ],
  "in": "[data-in=work] .body",
  "shares": [
   "limits",
-  "sound-tab"
+  "sound-tab",
+  "effects-tab"
  ],
  "controls": [
   {
@@ -17,18 +22,6 @@
    "range": "ON, OFF",
    "about": "Plays the drum, and chooses it.",
    "on": "/^(kick|snare|hat|open hat|conga|bongo|shaker|gong)$/"
-  },
-  {
-   "part": "Pads",
-   "name": "Change the kit",
-   "range": "Button",
-   "about": "Opens the finder at the kits."
-  },
-  {
-   "part": "The whole sound",
-   "name": "Shape this drum",
-   "range": "Button",
-   "about": "Opens the NEURON room with this drum."
   },
   {
    "part": "The drum",
@@ -64,7 +57,7 @@
    "part": "The drum, More: the pad",
    "name": "Rack cube",
    "range": "ON, OFF",
-   "about": "Lets the place in the waves move two knobs of a rack."
+   "about": "Lets the place in the waves move two settings of a rack."
   },
   {
    "part": "The drum, More: the pad",
@@ -181,13 +174,6 @@
    "about": "Lists the drums of the Library that are nearest to this one."
   },
   {
-   "part": "The pad",
-   "name": "An effect on the drum",
-   "range": "Menu",
-   "about": "Puts an effect on this drum alone.",
-   "on": "/^An effect on /"
-  },
-  {
    "part": "Second filter",
    "name": "Second filter",
    "range": "41 choices",
@@ -222,6 +208,24 @@
    "name": "Push",
    "range": "-24 to 24",
    "about": "Sets the level that goes into the second filter."
+  },
+  {
+   "part": "The pad",
+   "name": "Trim",
+   "range": "-24 to 24 dB",
+   "about": "Sets how loud this drum is before the effects of the track."
+  },
+  {
+   "part": "The pad",
+   "name": "Spread",
+   "range": "Centre, Alternate, Random, By key",
+   "about": "Chooses how the hits are placed from left to right."
+  },
+  {
+   "part": "A layer",
+   "name": "Place",
+   "range": "100 left to 100 right",
+   "about": "Puts one layer of the drum to the left or to the right."
   }
  ]
 }
