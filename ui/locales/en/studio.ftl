@@ -2074,6 +2074,9 @@ score-score = Score
 score-score-press-a-note-to-choose = Score. Press a note to choose it. Up and down move it by a step of
     the key, with Shift by an octave, left and right in time. Tab goes to the next note.
 score-shows = Shows
+score-size = Size
+score-larger = Larger
+score-smaller = Smaller
 score-sounds = Sounds
 score-step = { $note }, step { $step }
 score-text = Text

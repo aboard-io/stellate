@@ -1586,17 +1586,24 @@
     // ===================================================================== the top
     const clock = h('span', { class: 'v-clock' }),
       top = h('div', { class: 'rbar v-top' });
+    /** the bars so many times as wide, with what is at X of the window left there */
+    const widen = (by, x) => {
+      const from = x - time.getBoundingClientRect().left;
+      const bar = (time.scrollLeft + from - labelWidth) / st.wide;
+      st.wide = clamp(st.wide * by, 12, 256);
+      paint();
+      time.scrollLeft = X(bar) - from;
+    };
+    window.S88Pinch.on(time, {
+      can: times => (times > 1 ? st.wide < 256 : st.wide > 12) && !letGo,
+      by: widen,
+      two: () => letGo?.(),
+    });
     const zoom = (sign, k, by, say) =>
       button(
         sign,
         k,
-        () => {
-          // (the line stays where it is on the screen)
-          const x = X(st.bar) - time.scrollLeft;
-          st.wide = clamp(st.wide * by, 12, 256);
-          paint();
-          time.scrollLeft = X(st.bar) - x;
-        },
+        () => widen(by, time.getBoundingClientRect().left + X(st.bar) - time.scrollLeft),
         { say }
       );
     const paintTop = () => {

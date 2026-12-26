@@ -6,19 +6,24 @@
 const REST = 220;    // ms without a turn of the wheel: that gesture is over
 const STEADY = 0.12; // two fingers that only move the page also drift apart a little: under this they change no size
 
+/** how many times nearer a turn of the wheel goes. A pinch goes with the fingers. A wheel's notch, 100 or so, is a quarter */
+const turned = (/** @type {WheelEvent} */ e) => {
+  const turn = e.deltaY * (e.deltaMode ? 33 : 1), far = Math.abs(turn);
+  return Math.exp(-Math.sign(turn) * Math.min(60, far < 100 ? far : far / 4) * 0.01);
+};
+
 /**
  * @param {HTMLElement} el what is zoomed. What is in it may be drawn again meanwhile
- * @param {{ by: (times: number, x: number, y: number) => void, can: (times: number) => boolean, pan?: (dx: number, dy: number) => void }} o
+ * @param {{ by: (times: number, x: number, y: number) => void, can: (times: number) => boolean, pan?: (dx: number, dy: number) => void, two?: () => void }} o
  * by: so many times larger, about a point of the window. can: whether it goes any further that way. A gesture that begins where
- * it does not is left to what is around it, so pinching on when all is seen leaves for the map. pan: two fingers moved together
+ * it does not is left to what is around it, so pinching on when all is seen leaves for the map. pan: two fingers moved together.
+ * two: a second finger is down, so what the first had begun to carry is let go
  */
 function on(el, o) {
   let ours = false, rest = 0;
   const wheel = (/** @type {WheelEvent} */ e) => {
     if (e.defaultPrevented || !e.ctrlKey && !e.metaKey || !e.deltaY) return;
-    const turn = e.deltaY * (e.deltaMode ? 33 : 1), far = Math.abs(turn);
-    // (a pinch goes with the fingers. A wheel's notch, 100 or so, is a quarter)
-    const times = Math.exp(-Math.sign(turn) * Math.min(60, far < 100 ? far : far / 4) * 0.01);
+    const times = turned(e);
     if (!ours && !o.can(times)) return;
     ours = true;
     clearTimeout(rest);
@@ -59,6 +64,7 @@ function on(el, o) {
   const start = (/** @type {TouchEvent} */ e) => {
     end();
     if (e.touches.length !== 2) return;
+    o.two?.();
     two = { far: apart(e.touches), ...middle(e.touches), live: false, on: [...new Set([e.touches[0].target, e.touches[1].target])] };
     for (const t of two.on) {
       t.addEventListener('touchmove', /** @type {any} */ (move), { passive: false });
@@ -110,5 +116,5 @@ function keys(el, o) {
   W.document.addEventListener('keydown', down);
   return () => W.document.removeEventListener('keydown', down);
 }
-W.S88Pinch = { on, keys };
+W.S88Pinch = { on, keys, turned };
 })(/** @type {any} */ (window));

@@ -76,6 +76,39 @@ try {
     assert((await song(q)).wide > s0.wide * 1.6, 'the song: two fingers apart');
   }
 
+  // the score: larger about the note under the hand, never out at the side; and the lines of the video
+  const v = await open('#room:score/in');
+  await v.evaluate(() => {
+    const g = window.S88Surface.page.g, s = window.S88.song;
+    g.U.t = 1;
+    g.U.k = s.sections.findIndex((_, k) => g.patAt(k, 1) >= 0);
+    g.paint();
+  });
+  await v.waitForSelector('.r-score .score-note');
+  const score = () => v.evaluate(() => {
+    const p = document.querySelector('.r-score .paper');
+    return { high: document.querySelector('.score-note').getBoundingClientRect().height, out: p.scrollWidth - p.clientWidth };
+  });
+  const s1 = await score(), sheet = await v.locator('.r-score .paper').boundingBox();
+  await pinch(v, 'Control', -10, sheet.x + 300, sheet.y + 80, 4);
+  const s2 = await score();
+  assert(s2.high > s1.high * 1.2, 'the score: larger');
+  assert(s2.out < 2, 'the score: nothing out at the side');
+  await pinch(v, 'Meta', 20, sheet.x + 300, sheet.y + 80, 4);
+  assert((await score()).high < s1.high, 'the score: smaller');
+
+  const f = await open('#room:video/in');
+  await f.waitForSelector('.v-time .v-rows');
+  const film = x => f.evaluate(x => {
+    const l = document.querySelector('.v-rows').getBoundingClientRect(), wide = parseFloat(document.querySelector('.v-rows').style.getPropertyValue('--bar'));
+    return { wide, bar: (x - l.left - document.querySelector('.v-name').offsetWidth) / wide };
+  }, x);
+  const time = await f.locator('.v-time').boundingBox(), fx = time.x + 500, f1 = await film(fx);
+  await pinch(f, 'Control', -20, fx, time.y + 80, 4);
+  const f2 = await film(fx);
+  assert(f2.wide > f1.wide * 2, 'the video: its bars wider');
+  assert(Math.abs(f2.bar - f1.bar) < 0.4, 'the video: what is under the hand stays there');
+
   // Safari's own events, sent as Safari sends them
   const z = await open('#t2.p3', {}, () => { window.GestureEvent = class extends UIEvent {}; });
   const g0 = await song(z);
