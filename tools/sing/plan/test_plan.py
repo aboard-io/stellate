@@ -58,6 +58,13 @@ class Timing(unittest.TestCase):
         self.assertEqual(names(made), 'PAU S T R IY M S T R IY T PAU'.split())
         self.assertAlmostEqual(made['beats'][1] - made['beats'][0], 0.5, 4)
 
+    def test_the_last_consonant_of_a_line_is_drawn_out(self):
+        made = line(('C4', 'tom'), ('C4', 'tom'), each=0.8)
+        first, last = [p['t1'] - p['t0'] for p in made['phones'] if p['ph'] == 'M']
+        self.assertGreater(last, 0.12)
+        self.assertGreater(last, 1.4 * first)
+        self.assertAlmostEqual(made['phones'][-1]['t0'], made['beats'][1] + 0.8, 3)
+
     def test_a_closing_consonant_ends_with_its_note_before_a_rest(self):
         made = plan([{'midi': 60, 'start': 0, 'dur': 0.5, 'text': 'boat'}, {'midi': 60, 'start': 1, 'dur': 0.5, 'text': 'row'}])
         t = [p for p in made['phones'] if p['ph'] == 'T'][0]
