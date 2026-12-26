@@ -57,11 +57,15 @@ that stand still, bends that move the pitch and nothing else.
     node tools/listen/ears.mjs list build/listen/players.json       # the worst first
     node tools/listen/ears.mjs pairs PAIRS.json OUT.json            # [{ id, a, b }]: which is better, in both orders
 
+    node tools/listen/takes.js these JOBS.json                      # songs asked for one by one: whole, spoilt, or a printed score
+    node tools/listen/ears.mjs which PAIRS.json OUT.json            # two different pieces: which is the better music
+
+- To judge a song and not its sound, give whole songs with `"kind": "song"`. How steady that is, and what it is worth: [GOOD-SONG.md](GOOD-SONG.md).
 - Each take is heard twice, in different company. Takes a person has already judged sit among them; a listening that marks one of
   those far outside its place is thrown away.
 - Prove a change with `pairs`, before against now. One mark by itself says little.
 - What a person has called good changes only after they have heard it before and after.
-- The takes leave this machine. Give it only STELLATE's own sound, never a real singer's or a library's recording.
+- The takes leave this machine. Give it only STELLATE's own sound, never a real singer's or a library's recording, but for the free ones named in [GOOD-SONG.md](GOOD-SONG.md).
 - It needs the `codex` command line, signed in, and a model that takes sound.
 
 ## The report

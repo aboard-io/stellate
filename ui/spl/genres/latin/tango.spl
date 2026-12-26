@@ -17,6 +17,7 @@ let genre = {
   dials: {
     melisma: none, slides: 16, pauses: 12, slows: 15, accents: 45, contrast: 40, touch: 36,
   },
+  returns: {last: "runs", bass: "leads"},
   drums: {
     kick: [0, 4, 8, 12],
   },

@@ -134,6 +134,8 @@ To hear one track alone:
 4. Click each lit **S** again.
    All the tracks are heard.
 
+**S** on one drum of an open kit does the same for that drum: the other drums and all the other tracks go silent. The **S** of the kit is lit with it. Click that one to hear the drum with the other tracks.
+
 **M** has the opposite effect: it takes one track out. A mute belongs to the song and is kept with it. To take a track out of one part only, leave it out there: see [Silence in a part](timeline.md#silence-in-a-part).
 
 ## Sending tracks through a group

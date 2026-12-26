@@ -1,5 +1,5 @@
-# GRINDCORE: under a minute of everything at once. Kick, snare and cymbal in one roll, a chord sawn across it, two
-# voices, one from the floor and one from the ceiling, and it is over.
+# GRINDCORE: under a minute of everything at once. Kick, snare and cymbal in one roll, a chord sawn across it, and
+# a second guitar that barks where the voices would, and it is over.
 let genre = {
   name: "GRINDCORE", group: "EXTREME-METAL",
   about: "Listen for how short it is, and for the slow riff that makes the fast ones faster",
@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     into: "steps", energy: "flat",
-    sections: [{role: "intro", name: "Bass alone", bars: 2, with: ["bass"]}, {role: "verse", name: "Blast", bars: 4, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Both voices", bars: 4}, {role: "verse", name: "Blast", bars: 4, with: ["drums", "bass", "chords", "lead"]}, {role: "break", name: "Grind", bars: 4, with: ["drums", "bass", "chords", "voice"], tempo: 46, groove: {kick: [0, 6, 8], snare: [4, 12], hat: [0, 4, 8, 12]}}, {role: "chorus", name: "Both voices", bars: 4, tempo: 104}, {role: "tag", name: "Stop", bars: 1}],
+    sections: [{role: "intro", name: "Bass alone", bars: 2, with: ["bass"]}, {role: "verse", name: "Blast", bars: 4, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Both guitars", bars: 4}, {role: "verse", name: "Blast", bars: 4, with: ["drums", "bass", "chords", "lead"]}, {role: "break", name: "Grind", bars: 4, with: ["drums", "bass", "chords", "lead"], tempo: 46, groove: {kick: [0, 6, 8], snare: [4, 12], hat: [0, 4, 8, 12]}}, {role: "chorus", name: "Both guitars", bars: 4, tempo: 104}, {role: "tag", name: "Stop", bars: 1}],
   },
   dials: {tremolo: 40, stops: 10, fills: 25, contrast: 30, dirt: 60},
   drums: {
@@ -76,7 +76,6 @@ let reading = {
   own: ["The chords a tritone apart"],
   cannot: [
     "Growls and shrieks: a second guitar has their part",
-    "Growl and shriek from one throat: the second voice is a pair of tenors",
     "Guitars tuned as low as A",
   ],
 }
