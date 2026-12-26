@@ -21,6 +21,10 @@ const ok = s => console.log('ok   ' + s), C = [0, 4, 7], F = [0, 5, 9];
   assert.deepEqual(play([[[0, 40], [4, 41]], []])[0], [3, 12], 'for another key the finger is on the string a sixteenth before: a note still held would make it a slur');
   assert.deepEqual(play([[[8, 64]], [[4, 53]], []])[0], [8], 'an open E is not in F: it stops there');
   assert.deepEqual(play([[[8, 60]], [[4, 53]]], 'Harp, model')[0], [24], 'a harp\'s C is, and rings over the bar line');
+  // a run handed to the harp is a tune: it is held as written, where the same notes in a broken chord ring
+  const run = [row([[0, 60, 2], [2, 64, 2], [4, 67, 2]]), []], secs = [{ start: 0, bars: 2, own: { lead: ['rhythm'] } }], tune = E.handed(run, secs, 'rhythm', [48, 84]);
+  E.ringing({ hands: [tune], sound: 'Harp, model', N: 16, chord: () => C }); assert.deepEqual(tune[0].map(x => x.l), [2, 2, 2]);
+  E.ringing({ hands: [run], sound: 'Harp, model', N: 16, chord: () => C }); assert.ok(run[0].every(x => x.l > 8), 'a chord rings');
   ok('strings ring until they are played again, or the hand moves');
 }
 { // however long a string was written, the hand that leaves it stops it; and a caller plays his bar and no other
@@ -43,18 +47,20 @@ const ok = s => console.log('ok   ' + s), C = [0, 4, 7], F = [0, 5, 9];
   assert.deepEqual(way(3).slice(0, 5), [[0, 0.56], [2, 0.58], [4, 0.55], [5, 0.56], [8, 0.96]], 'left where the turn starts');
   ok('a new speed is stepped to or led into');
 }
-{ // a strummer's soft strokes: some stopped by the left hand, some brushed over the top strings, and the strong ones whole
+{ // a strummer's soft strokes: those between the beats are stopped by the left hand, and the rest are as written
   const chord = (s, v) => [55, 60, 64, 67].map(n => ({ s, n, l: 1, v })), bars = [[...chord(0, 100), ...chord(1, 60), ...chord(2, 90), ...chord(3, 60), ...chord(6, 60), ...chord(7, 60)], [...chord(0, 100), ...chord(1, 95), ...chord(4, 90), ...chord(6, 60)]], many = E.strummed(bars, 8), at = (s, b = 0) => bars[b].filter(x => x.s === s);
-  assert.equal(many, 3); assert.deepEqual([...new Set(bars[0].filter(x => x.hush).map(x => x.s))], [1, 3, 7]); assert.deepEqual([0, 1, 2, 3, 6, 7].map(s => at(s).length), [4, 4, 4, 4, 2, 4]); assert.deepEqual(at(6).map(x => x.n), [64, 67], 'a brush is the top two');
-  assert.ok(at(1)[0].v < 60 && at(6)[0].v > 60 && at(0)[0].v === 100); assert.ok(bars[0].every(x => x.l === 1), 'a hand dulls and shortens the ring: it does not cut the note');
+  assert.equal(many, 3); assert.deepEqual([...new Set(bars[0].filter(x => x.hush).map(x => x.s))], [1, 3, 7]); assert.deepEqual([0, 1, 2, 3, 6, 7].map(s => at(s).length), [4, 4, 4, 4, 4, 4], 'every stroke has its strings');
+  assert.ok(at(1)[0].v < 60 && at(6)[0].v === 60 && at(0)[0].v === 100); assert.ok(bars[0].every(x => x.l === 1), 'a hand dulls and shortens the ring: it does not cut the note');
   assert.ok(at(1, 1).every(x => !x.hush && x.v === 95) && at(6, 1).length === 4, 'a bar with no choke in it is left whole, whatever the bar before has');
   const even = [[...chord(0, 100), ...chord(2, 60), ...chord(4, 100)]], was = JSON.stringify(even); E.strummed(even, 8); assert.equal(JSON.stringify(even), was, 'nothing between the beats: nothing is changed');
   // the damping is where the stroke is, in the pattern as it will be played: moved, in its own bar, and under a SUB
   const p = { len: 16, notes: [{ s: 3, n: 60, hush: 1 }, { s: 3, n: 64, hush: 1 }, { s: 9, n: 60, hush: 1 }, { s: 13, n: 60, hush: 1 }, { s: 14, n: 60 }], subs: [{ s: 8, len: 8, lo: 60, hi: 64, vars: [{ notes: [] }, { notes: [{ s: 1, n: 0, hush: 1 }, { s: 5, n: 4 }] }] }] };
-  E.offBeats(p, false); assert.deepEqual([...E.hushed(p)].sort((a, b) => a - b), [2, 9], 'where both ways choke, and the one that moved'); assert.ok(!JSON.stringify(p).includes('hush')); assert.equal(E.hushed(p), null);
+  E.offBeats(p, false); assert.deepEqual([...E.hushed(p)].sort((a, b) => a - b), [2, 9], 'where both ways choke, and the one that moved'); assert.ok(!JSON.stringify(p).includes('hush'));
+  const either = { notes: [{ s: 1, n: 60, v: 51, hush: 60 }, { s: 3, n: 60, v: 51, hush: 60 }], subs: [{ s: 0, len: 2, lo: 0, hi: 127, vars: [{ notes: [] }, { notes: [{ s: 1, n: 60, v: 60 }] }] }] }; assert.deepEqual([...E.hushed(either)], [3]); assert.deepEqual(either.notes.map(x => x.v), [60, 51], 'one that rings in another way rings in all, and is as loud as it was');
+  assert.equal(E.hushed(p), null);
   const damped = (name, part) => { const s = B.build(null, { genre: name, seed: 7 }), t = s.tracks.find(t => t.name === part); return t.patterns.some(p => (p.lanes || []).some(l => l.dst === 'OP A DAMP' && l.vals.some(v => v >= 0 && v < 64))); };
-  for (const [g, part] of [['SAMBA', 'CAVAQUINHO'], ['CHORO', 'CAVAQUINHO'], ['FUNK', 'CHANK GUITAR'], ['DISCO', 'GUITAR']]) assert.ok(damped(g, part), g + ' ' + part);
-  for (const [g, part] of [['HUAYNO', 'CHARANGO'], ['SKIFFLE', 'GUITAR'], ['BLUEGRASS', 'GUITAR'], ['SURF', 'GUITAR']]) if (B.build(null, { genre: g, seed: 7 }).tracks.some(t => t.name === part)) assert.ok(!damped(g, part), g + ' strums and lets it ring');
+  for (const [g, part] of [['FUNK', 'CHANK GUITAR'], ['DISCO', 'GUITAR']]) assert.ok(damped(g, part), g + ' ' + part);
+  for (const [g, part] of [['SAMBA', 'CAVAQUINHO'], ['CHORO', 'CAVAQUINHO'], ['HUAYNO', 'CHARANGO'], ['SKIFFLE', 'GUITAR'], ['BLUEGRASS', 'GUITAR'], ['SURF', 'GUITAR']]) if (B.build(null, { genre: g, seed: 7 }).tracks.some(t => t.name === part)) assert.ok(!damped(g, part), g + ' strums and lets it ring');
   ok('a strummer has more than one stroke');
 }
 { // a swung off-beat moves to the eighth: a chord and what a SUB may play there all together, a run not at all

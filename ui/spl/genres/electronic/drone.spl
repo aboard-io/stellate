@@ -10,6 +10,7 @@ let genre = {
     energy: "arc", even: true,
     sections: [{role: "verse", name: "Hum", bars: 8, with: ["drone"]}, {role: "verse", name: "Bowed string", bars: 8, with: ["drone", "bass"]}, {role: "verse", name: "Second string", bars: 12, with: ["drone", "bass", "counter"]}, {role: "verse", name: "Voice", bars: 16, with: ["drone", "bass", "counter", "lead"]}, {role: "verse", name: "Gong", bars: 12, with: ["drone", "bass", "counter", "lead", "texture"]}, {role: "verse", name: "Strings leave", bars: 8, with: ["drone", "bass"]}, {role: "verse", name: "Hum", bars: 8, with: ["drone"]}],
   },
+  played: {repeats: "exact", dynamics: "gentle", accents: "even", room: "none"},
   dials: {drone: 90, rubato: 20, swells: 45, touch: 30, space: 70},
   drums: {
     plays: false, kit: "Hand drum kit, sampled", level: 1, echo: 30, reverb: 60,

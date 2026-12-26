@@ -17,6 +17,7 @@ let genre = {
   },
   turns: [2, 2],
   timeline: {follow: 60},
+  played: {repeats: {all: "varied", drums: "exact"}, dynamics: "shaped", accents: "offbeat"},
   dials: {slides: 10, varies: 25, busy: 60, hurries: 12, swells: 10, accents: 35},
   drums: {
     kick: [0, 8, 12],

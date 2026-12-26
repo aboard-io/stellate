@@ -890,6 +890,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `mangles` | list, 0 to 16 objects | empty | The mangles, in order: see [Mangle](#mangle) |
 | `lanes` | list, 0 to 32 objects | empty | The lanes: see [Lane](#lane) |
 | `subs` | list, 0 to 8 objects | empty | The sub patterns: see [Sub](#sub) |
+| `spans` | list, 0 to 256 objects | empty | The clips inside it, where a clip starts or stops part way through a part of the song. Each has `s`, the step where it starts, its `len` in steps, its `name`, and `on`, 1 when it goes on from the part before |
 | `shaped` | object, open, or `null` | none | What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it |
 
 ## Note

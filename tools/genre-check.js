@@ -55,6 +55,15 @@ function pitches(G, B, w) { const r = G.make(Object.assign(JSON.parse(JSON.strin
 // ---- what a script asks for and the song does not have
 const SEATS = ['drums', 'bass', 'chords', 'lead'], half = 0.5;
 const seatOf = (song, seat) => (song.band.added || []).find(x => x.seat === seat)?.track ?? -1;   // (the track a seat plays on)
+/** how long each note of a part counts in the tune: all of it, but for the step by which a slur is held into the next note, which is
+ * the next one's. A slur is one note on its own that ends one step inside the next one, alone too and of another pitch; two voices
+ * sounding together each count whole @param {any[][]} bars @param {number} N steps to a bar @returns {Map<any, number>} */
+function lengths(bars, N) {
+  const at = new Map(); bars.forEach((l, b) => l.forEach(n => { const t = b * N + n.s; if (!at.has(t)) at.set(t, []); at.get(t).push(n); }));
+  const times = [...at.keys()].sort((a, b) => a - b), out = new Map();
+  times.forEach((t, i) => { const now = at.get(t), next = at.get(times[i + 1]), over = now[0].l - (times[i + 1] - t), slur = now.length === 1 && next?.length === 1 && next[0].n !== now[0].n && over > 0 && over <= 1; for (const n of now) out.set(n, slur ? n.l - over : n.l); });
+  return out;
+}
 /** every player, section and setting of the script that came to nothing: ['the counter is silent'] */
 function unheard(B, G, name, seeds = SEEDS) {
   const g = B.genre(name), lost = new Map(), asked = new Set(['drums', 'bass', 'chords', 'lead']);
@@ -96,7 +105,7 @@ function check(B, G, name, reading, seeds = SEEDS) {
     say('meter ' + reading.meter.join(' or '), free ? 'free' : meter, reading.meter.includes(free ? 'free' : meter), seed);
     // the tune: what the lead and the voices beside it sing and play, over the home note
     const sung = P.filter(p => !p.kit && p.seat !== 1 && p.chords <= 0.1 && p.name !== 'RISER'), pitched = sung.filter(p => !(p.seat === 3 && song.band.cast?.voice === 'RAP')), lines = pitched.length ? pitched : sung,   // (a rapper's pitch is speech: the scale is in what the others play)
-      away = b => song.band.form.find(f => b >= f.start && b < f.start + f.bars)?.own || {}, tune = (lines.length ? lines : P.filter(p => !p.kit)).flatMap(p => p.bars.flatMap((l, b) => away(b).scale ? [] : l.map(n => [((n.n - song.key - (away(b).key || 0) - (song.band.lift && b >= song.band.lift.bar ? song.band.lift.by : 0)) % 12 + 12) % 12, n.l]))), all = tune.reduce((a, x) => a + x[1], 0);
+      away = b => song.band.form.find(f => b >= f.start && b < f.start + f.bars)?.own || {}, tune = (lines.length ? lines : P.filter(p => !p.kit)).flatMap(p => { const long = lengths(p.bars, N); return p.bars.flatMap((l, b) => away(b).scale ? [] : l.map(n => [((n.n - song.key - (away(b).key || 0) - (song.band.lift && b >= song.band.lift.bar ? song.band.lift.by : 0)) % 12 + 12) % 12, long.get(n)])); }), all = tune.reduce((a, x) => a + x[1], 0);
     const parts = reading.scale.map(w => { const l = pitches(G, B, w); return l ? tune.reduce((a, [k, n]) => a + (l.some(x => Math.abs(x - tuned(k)) < 0.26) ? n : 0), 0) / (all || 1) : 0; }), best = parts.indexOf(Math.max(...parts));
     if (all) say('scale ' + reading.scale.map(s => [].concat(s).join(' ')).join(' or '), Math.round(parts[best] * 100) + '% of the tune in ' + [].concat(reading.scale[best]).join(' '), parts[best] >= 0.85, seed);
     for (const [lane, steps] of Object.entries(reading.steps || {})) {
@@ -126,7 +135,7 @@ function check(B, G, name, reading, seeds = SEEDS) {
   return out;
 }
 
-module.exports = { shape, check, unheard, players, PARTS, SEEDS };
+module.exports = { shape, check, lengths, unheard, players, PARTS, SEEDS };
 if (require.main === module) (async () => {
   const argv = process.argv.slice(2), R = require('./genres.js'), G = require('../ui/genre-spl.js'), { band } = await import('./genre_songs.mjs'), B = band();
   const { families } = JSON.parse(fs.readFileSync(path.join(R.DIR, 'families.json'), 'utf8')), at = R.folders(), n = argv.indexOf('--family'), all = JSON.parse(fs.readFileSync(path.join(R.DIR, 'index.json'), 'utf8')).genres;

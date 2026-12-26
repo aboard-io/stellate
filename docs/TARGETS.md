@@ -126,9 +126,12 @@ It then plays each one live, with the sound on a second thread: blocks of changi
 One list, `targets/targets.json`, says for each target its face, host, formats, the files it includes and its checks. One command reads it:
 
     node tools/build.mjs web
+    node tools/build.mjs pages
     node tools/build.mjs plugins
     node tools/build.mjs move
     node tools/build.mjs --list
+
+The `pages` target is the web one without what only a browser needs to work offline. CMake runs it, and puts the folder into the Mac app, the iOS app and the whole-studio plug-in.
 
 The web target is done: the command builds it, the deploy script and the GitHub workflow use it, and it joins the hundreds of small files into a few. The others join the list as they are built.
 

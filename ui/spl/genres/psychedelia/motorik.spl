@@ -7,6 +7,7 @@ let genre = {
     plan: "arc",
     sections: [{role: "intro", bars: 4, name: "DRUMS ROLL OUT", with: ["drums"]}, {role: "verse", bars: 16, name: "ROAD", with: ["drums", "bass", "chords"]}, {role: "verse", bars: 16, name: "GUITAR GLIDES"}, {role: "verse", bars: 16, name: "SECOND GUITAR"}, {role: "bridge", bars: 8, name: "DRUMS AND TAPE", with: ["drums", "texture", "voice"]}, {role: "chorus", bars: 16, name: "ROAD OPENS"}, {role: "verse", bars: 16, name: "ROAD", with: ["drums", "bass", "chords", "lead"]}, {role: "outro", bars: 8, name: "FADES"}],
   },
+  played: {repeats: {all: "close", drums: "exact", bass: "exact"}, dynamics: {all: "shaped", drums: "level", bass: "level"}, accents: "even", room: "none"},
   dials: {
     slides: 25, varies: 15, locked: none, layers: 30, dropouts: none, ghosts: none, swells: 20,
     echo: 25, dirt: none,
