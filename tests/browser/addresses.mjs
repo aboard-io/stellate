@@ -209,6 +209,30 @@ await test('there and back', async () => {
   assert.equal(await hash(p), '#rack:west-208/in');
   await p.close();
 });
+// #song is the Song view and #map the map, from wherever one comes: a page just opened, the other of the two, or a room over either
+await test('song and map', async () => {
+  const view = p => p.evaluate(() => [S88Surface.app.shell.effective.replace(/^.*:/, ''), !!S88Surface.room].join());
+  const p = await open('song'), song = await view(p);
+  await go(p, 'map');
+  await p.waitForFunction(() => S88Surface.app.shell.effective.endsWith('map'));
+  const map = await view(p);
+  assert.notEqual(song, map);
+  for (const [from, to] of [['map', 'song'], ['song', 'map'], ['map', 'map'], ['song', 'song']]) for (const room of ['', 'lab:drone', 'manual.acid']) {
+    await go(p, from);
+    await still(p);
+    if (room) {
+      await p.evaluate(id => S88Surface.page.enter(id), room);
+      await p.waitForFunction(() => S88Surface.app.state.open.length && !/^#(map|song)$/.test(location.hash), null, { timeout: 15000 })
+        .catch(async () => assert.fail(`${room} over #${from}: ${await hash(p)}`));
+    }
+    await go(p, to);
+    await still(p);
+    assert.equal(await view(p), to === 'map' ? map : song, `#${to} from ${room || 'nothing'} over #${from}`);
+    assert.equal(await hash(p), '#' + to);
+    assert.equal(await p.locator('#daw iframe').count(), 0, 'the room is closed');
+  }
+  await p.close();
+});
 // The browser changes an address first and says so a moment later. Whatever the page does every moment is done just then
 await test('a link that is followed is never undone', async () => {
   const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });

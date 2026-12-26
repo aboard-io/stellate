@@ -223,9 +223,9 @@ L.songWithMedia = async json => {
   return {song,media};
 };
 L.songPNG = async (name) => {
-  const song = M.song, us = L.userSamples();
+  const song = window.S88Doc.own(), us = L.userSamples();
   const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data, v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
-  const {song:file,media} = await L.songWithMedia(M.songJSON ? M.songJSON() : JSON.stringify(song));
+  const {song:file,media} = await L.songWithMedia(JSON.stringify(song));
   if (media.length) file.media = media;
   if (name && name !== song.name) file.name = name;
   // an instrument's zone (ui/os/core/instrument.js) keeps its group, keys, layer, tuning and loop (zone: absent for a lone sample)

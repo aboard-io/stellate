@@ -9233,6 +9233,10 @@ mixer-output = Output
 mixer-open-channel = { $name }, open its channel
 mixer-add-effect-to = Add an effect to { $name }
 hands-bar = Bar { $at }
+keys-mute-on = { $name } is muted
+keys-mute-off = { $name } is heard
+keys-solo-on = { $name } is heard alone
+keys-solo-off = { $name } is no longer alone
 hands-clips = { $count ->
     [one] { $count } clip
    *[other] { $count } clips

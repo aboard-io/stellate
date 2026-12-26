@@ -75,6 +75,21 @@ await M.stutter(true);
 pump(100);
 check(M.stutterOn, 'M.stutter');
 await M.stutter(false);
+// The engine's song was asked for, and it comes late. (Which document it was asked for is S88Doc.standing's to say)
+{
+  let at = { song: 1, look: 1 }, came = 0;
+  M.standing = () => ({ ...at });
+  M.onEngineSong = () => { ++came; };
+  await M.recorded();
+  check(came === 1, 'what was recorded comes into the song');
+  let late = M.recorded(); at.song = 2; await late;
+  check(came === 1, 'unless another document has come since');
+  let asked = 0;
+  M.standing = () => { ++asked; return { ...at }; };
+  late = M.recorded(); at.look = 2; await late;
+  check(asked === 4 && came === 2, 'and if only a look has gone, it is asked for again');
+  M.standing = M.onEngineSong = undefined;
+}
 const files = Object.keys(M.files);
 check(files.length === 9, 'M.files: ' + files.join(' '));
 console.log(failures ? 'BRIDGE TEST FAILED' : 'BRIDGE TEST PASSED');

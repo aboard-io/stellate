@@ -252,7 +252,7 @@ function labelOf(n, set, { type, win }) {
   const rows = Math.min(2, Math.floor((d.h - 4 * U) / (size * 1.2)));
   const lines = rows > 1 && type.wide(name, l.weight) * size > room ? wrap(type, name, size, room, rows, l.weight) : [];
   if (!lines.length) lines.push(suffix(type, title, size, room, l.weight, name));
-  return { ...l, sign: '', size, lines };
+  return { ...l, sign: '', size, lines: lines.filter(Boolean) };
 }
 
 /** A box of several things that are too small @param {Bundle} b

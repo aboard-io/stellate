@@ -9,11 +9,19 @@ const KEY_OVERRIDES = 's88.keymap.overrides';
 const PRESETS = {
   stellate: {
     'transport.toggle': 'space',
-    'transport.rewind': 'home',
+    'transport.rewind': 'enter',
     'transport.loop': 'l',
     'transport.record': 'r',
     'edit.undo': 'cmd+z',
     'edit.redo': 'cmd+shift+z',
+    'track.mute': 'm',
+    'track.solo': 's',
+    'track.lanes': 'a',
+    'clip.split': 'cmd+e',
+    'song.keep': 'cmd+s',
+    'view.browser': 'b',
+    'view.mixer': 'x',
+    'view.mixerWhole': 'shift+x',
     'view.find': '/',
     'library.alike': '.',
     'view.fit': '0',
@@ -32,6 +40,14 @@ const PRESETS = {
     'transport.record': 'r',
     'edit.undo': 'cmd+z',
     'edit.redo': 'cmd+shift+z',
+    'track.mute': 'm',
+    'track.solo': 's',
+    'track.lanes': 'a',
+    'clip.split': 'cmd+e',
+    'song.keep': 'cmd+s',
+    'view.browser': 'b',
+    'view.mixer': 'x',
+    'view.mixerWhole': 'shift+x',
     'view.find': 'cmd+f',
     'library.alike': '.',
     'view.fit': 'z',
@@ -40,7 +56,7 @@ const PRESETS = {
     'view.zoomOut': 'cmd+-',
     'view.back': 'esc',
     'view.toggleMap': '',
-    'drawer.toggle': 'x',
+    'drawer.toggle': '',
     'drawer.notes': 'p',
   },
   classic: {
@@ -50,6 +66,14 @@ const PRESETS = {
     'transport.record': 'f9',
     'edit.undo': 'cmd+z',
     'edit.redo': 'cmd+shift+z',
+    'track.mute': 'm',
+    'track.solo': 's',
+    'track.lanes': 'a',
+    'clip.split': 'cmd+e',
+    'song.keep': 'cmd+s',
+    'view.browser': 'b',
+    'view.mixer': 'x',
+    'view.mixerWhole': 'shift+x',
     'view.find': 'cmd+f',
     'library.alike': '.',
     'view.fit': '0',
@@ -188,6 +212,23 @@ function formatCombo(combo) {
   }).join(mac ? '' : '+');
 }
 
+// What the pointer has pressed since the keyboard last went anywhere, by its data-k where it has one (the page is made again under it)
+const pressed = new Set();
+if (typeof document !== 'undefined') {
+  addEventListener('pointerdown', e => { const on = e.target.closest?.('button, [role], a, summary'); if (on) pressed.add(on.dataset.k || on); }, true);
+  addEventListener('keydown', e => { if (/^(Tab|Arrow|F6$)/.test(e.key)) pressed.clear(); }, true);
+}
+/** Whether the keyboard has gone to this control, so that Space and Return press it. One that was pressed with the pointer has them only
+ *  after the keyboard has moved: a person who has muted a track with the mouse, and presses Space, wants the song to play. (The browser
+ *  says :focus-visible of it as soon as any key is down.) */
+const reached = el => !!el?.matches?.(':focus-visible') && !pressed.has(el.dataset.k || el);
+
+/** whether a key belongs to the field that it was pressed in. A fader has the keys that turn it, and the others are the page's */
+function inField(e) {
+  const f = e.target.closest?.('input, select, textarea, [contenteditable]');
+  return !!f && (f.type !== 'range' || /^(Arrow|Page|Home$|End$)/.test(e.key));
+}
+
 function match(e) {
   const combo = eventCombo(e);
   if (!combo) return null;
@@ -245,6 +286,8 @@ const api = {
   eventCombo,
   normCombo,
   match,
+  inField,
+  reached,
   announce,
   onChange,
 };

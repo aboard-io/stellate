@@ -124,7 +124,11 @@ assert.equal(Keymaps.match({ key: '/', metaKey: false, ctrlKey: false, shiftKey:
 
 Keymaps.setPreset('pencil');
 assert.equal(Keymaps.match({ key: 'c', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }), 'transport.loop');
-assert.equal(Keymaps.match({ key: 'x', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }), 'drawer.toggle');
+assert.equal(Keymaps.match({ key: 'x', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }), 'view.mixer');
+for (const [name, set] of Object.entries(Keymaps.PRESETS)) {
+  const keys = Object.values(set).filter(Boolean);
+  assert.equal(new Set(keys).size, keys.length, name + ' has one key for two things');
+}
 
 Keymaps.setPreset('classic');
 assert.equal(Keymaps.match({ key: 'Tab', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }), 'view.toggleMap');

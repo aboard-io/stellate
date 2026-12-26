@@ -552,9 +552,14 @@ M.songJSON = () => JSON.stringify(M.song);
 /** @param {string} [why] */
 async function fetchSong(why) {
   if (privatePlayback() || M.monitorSong?.()) return;
-  const revision = sentRevision;
+  const revision = sentRevision, was = M.standing?.();
   const json = await call('getSong');
   if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision) return;
+  // (it was made for the document, and for the look at it, that there was when it was asked for. For another document it is
+  // nothing. If only a look has come or gone, the engine is told of that first, and asked again: ui/os/doc/store.js)
+  const now = M.standing?.();
+  if (was && now && was.song !== now.song) return;
+  if (was && now && was.look !== now.look) { M.flush(); return fetchSong(why); }
   if (!json || json === 'null') return; // (it has none yet)
   if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = /** @type {any} */ (M).hosts; const next = H ? H.strip(got, M.song) : got;
     const current = /** @type {any} */ (M.song);
@@ -581,6 +586,9 @@ async function fetchSong(why) {
   loadSong(json);
   M.onSongChanged && M.onSongChanged(M.song);
 }
+
+/** the notes that the engine has and the song has not yet: waited for, before what they were played on goes */
+M.recorded = () => { M.flush(); return fetchSong('RECORDED'); };
 
 // ------------------------------------------------------------------ live state
 const MAXT = M.MAX_TRACKS || 16;

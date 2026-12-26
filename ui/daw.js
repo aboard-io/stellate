@@ -33,7 +33,11 @@ const place = () => {
   if (!r || !bar?.width) return null;
   return r.width > 160 ? r : document.dir === 'rtl' ? { left: bar.left + 4, top: r.top, width: r.right - bar.left - 4, height: r.height } : { left: r.left, top: r.top, width: bar.right - r.left - 4, height: r.height };
 };
-const say = s => {
+/** a message with the names in it as the page writes them: Added Poly 30, and not POLY 30. Signs (MIDI, SPL) stay */
+const SIGNS = /^(MIDI|SPL|WAV|CPU|VST|PNG|BPM|USB|URL|MPE|LUFS|API)$/;
+const plainly = s => String(s).replace(/\b[A-Z][A-Z0-9'&+-]*(?: [A-Z0-9][A-Z0-9'&+-]*)*\b/g, w => /[A-Z].*[A-Z].*[A-Z]/.test(w) && !w.split(' ').some(q => SIGNS.test(q)) ? nice(w) : w);
+const say = said => {
+  const s = plainly(said);
   $('.say')?.remove();
   const e = h('div', { class: 'say', role: 'status', onclick: () => e.remove() }, h('span', null, s)), at = place();
   const base = 15 * Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
@@ -52,7 +56,7 @@ const edit = (ops, label, merge) => { const n = Doc.errors.length, ok = A.editBy
 /** a command, by its name. True when it changed the song */
 const act = (id, args, merge) => { const was = S(), n = Doc.errors.length; if (C.exec(id, args, merge ? { merge } : {}) === false) return false; if (Doc.errors.length > n) say(msg('daw-that-can-t-be-done-here')); return S() !== was || Doc.errors.length === n; };
 /** a step back or forward, by the graph's commands */
-const undo = (id = 'edit.undo') => { if (C.when(id)) C.exec(id); };
+const undo = (id = 'edit.undo') => { if (inHand) return void (id === 'edit.undo' && inHand.undo()); if (C.when(id)) C.exec(id); };
 const set = (path, label) => (v, id) => edit([O.set(path, v)], label, id + path.join('.'));
 
 // ======================================================================= the song's shape
@@ -72,8 +76,32 @@ const mend = () => { if (U.bus && !hasBus(U.bus)) U.bus = null; if (U.mark && !S
 // ======================================================================= playing
 const playing = () => !!A.playing();
 const barNow = () => (M.heardSteps ? M.heardSteps() : 0) / 16;
+/** A room that plays music of its own, a lesson's song say, has the bar over everything while it is open: Play, the tempo, the metre,
+ * the place and Undo are that music's, and the song behind it is left alone.
+ * @param {{ playing(): boolean, play(): void, steps(): number, bpm: number, metre: { num: number, den: number },
+ *   undo?(): void, canUndo?(): boolean }} what */
+let inHand = null;
+const lendBar = what => {
+  if (playing()) play();
+  const Doc = window.S88Doc, newest = () => Doc.history.at(-1);
+  // (Undo takes back what came last: a note written here, or what was put into the song since)
+  let mine = newest();
+  const song = () => newest() !== mine && Doc.canUndo();
+  const lent = Object.assign(Object.create(what), {
+    canUndo: () => song() || !!what.canUndo?.(),
+    undo: () => { if (song()) C.exec('edit.undo'); else if (what.canUndo?.()) what.undo?.(); },
+  });
+  const state = () => [lent.playing(), lent.bpm, lent.canUndo()].join();
+  let shown = state();
+  inHand = A.lent = lent;
+  paintBar();
+  // (painting the bar paints the room too, which says again that it changed: only what is new is painted)
+  const changed = () => { const now = state(); if (now !== shown) { shown = now; paintBar(); } };
+  return { changed, wrote() { mine = newest(); }, end() { if (inHand === lent) { inHand = A.lent = null; paintBar(); } } };
+};
 /** a part goes round only while it is recorded into (ui/daw-playing.js): U.loop. The loop on the ruler is TR's */
 const play = () => {
+  if (inHand && !playing()) return inHand.play();
   if (playing()) { stopTake(); U.live = null; U.loop = false; C.exec('transport.stop'); }
   else if (U.view === 'remix') launch(sceneList()[0]);
   else if (U.loop) loopHere();
@@ -523,9 +551,20 @@ function heardMove(ops) {
 }
 let due = 0;
 function paint() { if (due) return; due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); U.host(); }); }
+/** the same for the music of a room */
+function clockOf({ steps, bpm, metre }) {
+  const n = Math.max(0, Math.floor(steps() + 1e-4)), beat = 16 / metre.den, bar = beat * metre.num, secs = n * 15 / bpm;
+  const say = [Math.floor(n / bar) + 1, Math.floor(n % bar / beat) + 1, n % beat + 1].join('.');
+  lastPos = '';
+  for (const [at, text] of [['.pos', say], ['.clock', Math.floor(secs / 60) + ':' + (secs % 60).toFixed(1).padStart(4, '0')]]) {
+    const e = $(at);
+    if (e && e.textContent !== text) e.textContent = text;
+  }
+}
 /** where the song is, on the display: the bar and beat, and the time since its start */
 let timed = { song: null, map: null };
 function clock(b) {
+  if (inHand) return clockOf(inHand);
   // (a sixteenth is said as soon as it is there: what is added is less than a sound can tell)
   const n = Math.floor(b * 16 + 1e-4), text = [Math.floor(n / 16) + 1, Math.floor(n / 4) % 4 + 1, n % 4 + 1].join('.'), e = $('.pos'), c = $('.clock');
   if (text !== lastPos || e && !e.textContent) { lastPos = text; if (e) e.textContent = text; }
@@ -536,13 +575,20 @@ function clock(b) {
 }
 let lastBar = -1, moved = -9999; addEventListener('wheel', () => { moved = performance.now(); }, { passive: true }); addEventListener('touchmove', () => { moved = performance.now(); }, { passive: true });
 let line = null, lastPos = '', wasOn = false, wasWait = false;
-function frame() {
-  requestAnimationFrame(frame); const on = playing(), b = on ? barNow() : at; if (on) at = b;
-  if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); X.drawFrame(on ? b : 0); window.S88Controls.follow(); window.S88ModelPictures.tick(); N.tick(); if (!line?.isConnected) line = $('.surface .head2');
-  if (on !== wasOn) { wasOn = on; if (!on) X.rest(); if (!P.dragging) paint(); }
+/** Where it is and how loud: the clocks, the meters and the playhead. Each frame, and at once where the page is made again, or they
+ *  would be empty until the next one */
+function seen(on = playing(), b = on ? barNow() : at) {
+  if (!line?.isConnected) line = $('.surface .head2');
   const secs = on && (U.loop || U.view === 'remix') ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b;
   clock(b); TR.frame();
   if (line) line.style.transform = `translateX(${Math.max(1, clamp(U.view === 'arrange' ? secs : b, 0, bars()) * U.ppb)}px)`;
+  return secs;
+}
+function frame() {
+  requestAnimationFrame(frame); const on = playing(), b = on ? barNow() : at; if (on) at = b;
+  if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); X.drawFrame(on ? b : 0); window.S88Controls.follow(); window.S88ModelPictures.tick(); N.tick();
+  if (on !== wasOn) { wasOn = on; if (!on) X.rest(); if (!P.dragging) paint(); }
+  const secs = seen(on, b);
   if (on && !P.dragging && U.view === 'arrange' && line && b - lastBar > 0.5 | b < lastBar) { lastBar = b; const v = line.closest('.surface'), hd = v.querySelector('.left').offsetWidth, x = secs * U.ppb; if (v.scrollWidth > v.clientWidth + 4 && performance.now() - moved > 3000 && (x < v.scrollLeft || x > v.scrollLeft + v.clientWidth - hd - 20)) v.scrollLeft = Math.max(0, x - 30); }
   if (U.tab === 'mix' && !U.shut) for (const e of document.querySelectorAll('.fd[data-m]')) { const m = e.dataset.m, v = m === 'master' ? M.masterMeter || 0 : M.meters[m] || 0; e.firstChild.style.setProperty('--m', clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1).toFixed(3)); }
   if (U.tab === 'mix' && !U.shut) { const X = (M.status && M.status.mix) || {}; for (const e of document.querySelectorAll('.gr')) { const k = e.dataset.gr, v = on ? Math.abs((k === 'bus' ? X.bus : (X.dyn || [])[k]) || 0) : 0; for (const i of e.children) i.classList.toggle('on', v >= i.dataset.db); } }
@@ -560,8 +606,8 @@ addEventListener('pagehide', flushSong);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSong(); });
 /** Space presses the control the keyboard is on, as Enter does. Anywhere else it plays */
 const PRESSED = 'button, summary, a[href], [role=button], [role=radio], [role=tab], [role=option], [role=switch], [role=checkbox]';
-const presses = e => e.key === ' ' && !!e.target.closest?.(PRESSED)?.matches(':focus-visible');
-const keys = e => { if (e.target.closest('input, select, textarea') || e.defaultPrevented) return;
+const presses = e => e.key === ' ' && KM().reached(e.target.closest?.(PRESSED));
+const keys = e => { if ((KM() ? KM().inField(e) : e.target.closest('input, select, textarea')) || e.defaultPrevented) return;
   if (presses(e)) return;
   if (C.keyOf(e) === 'f8' && !e.target.closest('.pl-pop')) {
     if (!e.repeat) C.exec('song.tapTempo');
@@ -600,7 +646,7 @@ const meterMenu = el => {
   ...theoryDoor('rhythm', msg('theory-more-rhythms'))], { label: msg('meter-title') });
 };
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, barNow, where: () => playing() ? barNow() : at, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, effectMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : at, seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, effectMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();

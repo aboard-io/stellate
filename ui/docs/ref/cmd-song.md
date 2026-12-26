@@ -49,7 +49,7 @@ Table: Commands on this page
 | [`song.mode`](#song-mode) | Moves the song into another scale on the same key, with its chords and its notes. |
 | [`song.modulate`](#song-modulate) | Moves the song to another key or scale, with its chords and its notes. |
 | [`song.name`](#song-name) | Sets the name of the song. |
-| [`song.player`](#song-player) | How much the players shape a score: the tune in front, phrases that rise and fall and end, long notes that live. 0 plays exactly what is written. |
+| [`song.player`](#song-player) | Sets how much the players shape a song that came from a score. |
 | [`song.put`](#song-put) | Replaces the song with one written as a map: its tempo, tracks, scenes and sounds. |
 | [`song.scale`](#song-scale) | Sets the scale of the song. |
 | [`song.swell`](#song-swell) | Makes every bar breathe: above 0 its first half goes faster and its second half slower, and below 0 the other way. |
@@ -1047,15 +1047,19 @@ See also: [`file.rename`](cmd-song.md#file-rename).
 song.player value=NUMBER
 ```
 
-How much the players shape a score: the tune in front, phrases that rise and fall and end, long notes that live. 0 plays exactly what is written.
+Sets how much the players shape a song that came from a score. They bring the tune forward, let phrases rise and fall, and keep long notes alive. At 0 they play exactly what is written.
 
 Table: Arguments of song.player
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 50 |  |
+| `value` | number | Yes | 0 to 100 | 50 | How much, in percent. |
 
-See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.name`](cmd-song.md#song-name), [`song.put`](cmd-song.md#song-put), [`song.scale`](cmd-song.md#song-scale).
+Changes: the field `play.amount` of the song.
+
+> **Note:** It works only in a song that came from a score.
+
+See also: [`song.swell`](cmd-song.md#song-swell).
 
 ## song.put
 

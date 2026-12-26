@@ -14,9 +14,9 @@ const X = window.S88Transport;
 const A = window.S88App, U = A.U;
 const ROW1 = 31, ROW2 = 58;
 const chart = () => A.chart();
-// a studio that plays itself (the orbits, the garden) is on screen: PLAY and the space bar are its own, and the song stays silent
-const own = () => { const a = /** @type {any} */ (A); return !!(a.studioPlays && a.studioPlays()); };
-const ownPlay = () => { /** @type {any} */ (A).studioPlay(); };
+// a studio that plays itself (the orbits, the garden) is on screen, or a lesson with music of its own (A.lent, ui/daw.js: lendBar): PLAY and the space bar are its own, and the song stays silent
+const own = () => { const a = /** @type {any} */ (A); return !!(a.lent || a.studioPlays && a.studioPlays()); };
+const ownPlay = () => { const a = /** @type {any} */ (A); if (a.lent) a.lent.play(); else a.studioPlay(); };
 const playingNow = () => chart().state !== 'STOPPED';
 const sceneName = (/** @type {number} */ i) => (M.song.scenes[i] || {}).name || 'the scene';
 // ======================================================================= the frame's commands
@@ -110,7 +110,7 @@ C.defs('global', [
       return st === 'STOPPED' ? 'Loop ' + n + ' from its start' : st === 'PLAYING' ? 'Loop ' + n + ', the scene playing, from the next bar'
         : st === 'RECORDING' ? 'Recording into ' + n + ' as it loops' : 'Looping ' + n + '. Launch another scene to loop it from the next bar'; },
     run: () => { if (own() && chart().state === 'STOPPED') return ownPlay(); A.transport('LOOP'); } },
-  { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
+  { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.lent?.playing()) return a.lent.play(); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
   { id: 'transport.rec', args: {}, label: 'RECORD', icon: 'rec', on: () => chart().armed || chart().state === 'RECORDING', gen: () => ({}),
     tip: () => chart().state === 'RECORDING' ? 'Stop recording' : 'Record into the looping scene', run: () => {
       if (U.slider.comparing) C.exec('band.sliderCompare', { on: false }); // (it is the open song that is recorded into)
@@ -347,6 +347,7 @@ M.onEngineOps = (ops, label) => {
   return ops.length > 0 && Doc.fromEngine(/** @type {Op[]} */ (ops), label);
 };
 M.onEngineSong = (song, label) => Doc.engineSong(song, label);
+M.standing = Doc.standing;
 M.onSongChanged = () => {};
 
 // ======================================================================= a change to the song, as the command that makes it

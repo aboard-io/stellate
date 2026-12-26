@@ -46,6 +46,8 @@ export interface Type {
   weight?: Partial<Record<Weight, number>>;
   case?: { heading?: 'upper' | 'none' };
   tracking?: { heading?: number };
+  /** false: a name on the map is never cut. It is there whole, on one line or more, or its sign stands for it */
+  cut?: boolean;
 }
 
 export interface Theme {

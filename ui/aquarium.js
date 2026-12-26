@@ -212,7 +212,7 @@ function mount(el, host) {
     stamp = lastTap = -Infinity;
     redraw = true;
     // (it is on the track to be seen, and stays there once something in it is changed, or Use is pressed)
-    if (index() < 0) root.S88Doc.look(msg('aquarium-use'), () => run('aquarium.use'));
+    root.S88Doc.look(msg('aquarium-use'), () => run('aquarium.use'), () => index() >= 0);
   }
 
   function tick(ms) {

@@ -22,7 +22,7 @@ const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
 const errors = [];
 p.on('pageerror', e => errors.push(e.message));
-await p.goto(home(''));
+await p.goto(home('#map'));   // (from the Map each place opens whole; in the Song view the pane below has the first few and All settings)
 await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
 
 /** the songs that are looked at: the one that opens, then a sound of each kind of layer, and a few more */
@@ -104,6 +104,14 @@ for (const name of songs) {
 }
 console.log(`     ${looked} settings looked for in ${songs.length} songs`);
 assert.deepEqual(missing, {}, 'a setting has no control');
+// (and from the pane under the song one press opens the same whole place)
+await p.locator('.bar').getByRole('button', { name: 'Song', exact: true }).click();
+await p.waitForTimeout(600);
+await p.evaluate(() => window.S88Surface.visit('t3.sound'));
+const few = await p.locator('[data-k^="tracks.3.patch"]').count();
+await p.getByRole('button', { name: /^All (the )?settings/ }).first().click();
+await p.waitForTimeout(600);
+assert.ok(await p.locator('[data-k^="tracks.3.patch"]').count() > few, 'All settings has more than the pane');
 assert.deepEqual(errors, []);
 console.log('ok   every setting the plane\'s cards had has its control in a place');
 await b.close();
