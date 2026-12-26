@@ -61,7 +61,7 @@ def decide(score, phones):
 
 
 class Singer:
-    def __init__(self, weights='second.pt', much=0.5, slow=0.2):
+    def __init__(self, weights='second.pt', much=0.65, slow=0.2):
         with np.load(where.MADE / 'ways.npz') as f:
             self.movement = Movement(f['ways'])
             self.manner = f['manner']

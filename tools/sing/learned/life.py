@@ -7,7 +7,7 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.signal import lfilter
 
 from data import wander
-from phones import NASALS
+from phones import NASALS, rings
 from sheet import HOP, places
 from vocoder.grid import GRID, read
 
@@ -72,13 +72,15 @@ def open_up(env, f0, phones):
     weight = 10 ** ((env[:, low] - env[:, low].max(1, keepdims=True)) / 5)
     first = np.exp((weight @ np.log(GRID[low])) / weight.sum(1))
     first = gaussian_filter1d(first, 4)
-    lift = np.clip(np.log2(f0 / first), 0, 1.2)[:, None]
+    at = places(phones, len(f0))
+    among = lambda kind: gaussian_filter1d(np.array([kind(p['ph']) for p in phones], float)[at], 2)
+    lift = (np.clip(np.log2(f0 / first), 0, 1.2) * among(rings))[:, None]
     far = np.log2(GRID[None] / f0[:, None]) / np.log2(2.5)
     out = read(env, GRID[None] * 2 ** -(lift * np.clip(1 - far, 0, 1)))
-    # a closed mouth cannot open: M, N and NG stay a little under the vowels as those grow
-    shut = np.isin(places(phones, len(f0)), [i for i, p in enumerate(phones) if p['ph'] in NASALS])
-    shut = gaussian_filter1d(shut.astype(float), 3)
-    return out - (4 * shut * np.clip(np.log2(f0 / 260), 0, 1.3))[:, None]
+    # a closed mouth cannot open: M, N and NG stay a little under the vowels as those grow, and the hum inside a
+    # B, a D or a G does not grow at all
+    shut = 4 * among(lambda ph: ph in NASALS) + 8 * among(lambda ph: not rings(ph))
+    return out - (shut * np.clip(np.log2(f0 / 260), 0, 1.3))[:, None]
 
 
 def breaths(plan):
