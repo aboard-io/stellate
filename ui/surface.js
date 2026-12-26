@@ -251,7 +251,8 @@ function work(region, thing) {
     over.replaceChildren(...(said ? [said] : []));
     region.classList.toggle('named', !!said);
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
-    if (mapped() || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
+    // (a phone has one mixer, on the Map as in the song)
+    if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
   }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
 }
