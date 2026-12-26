@@ -1178,6 +1178,12 @@
    "about": "Build a C major chord. Change 4 to 3 for C minor."
   },
   {
+   "id": "fourth",
+   "name": "FOURTH",
+   "path": "spl/examples/fourth.spl",
+   "about": "The Fourth Hand by commands: a small waltz, pinned by hand. A wheel of 24 teeth turns once in two bars of three."
+  },
+  {
    "id": "fugue",
    "name": "FUGUE",
    "path": "spl/examples/fugue.spl",

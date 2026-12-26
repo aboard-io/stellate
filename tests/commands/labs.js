@@ -19,7 +19,14 @@ module.exports = (H, assert) => {
     for (const id of S.all()) {
       const lab = S.get(id); let cur = S.clone(S.state(id)), whole = 0;
       for (let i = 0; i < 60; ++i) {
-        const is = S.clone(cur); for (let j = 1 + Math.floor(R() * 4); j; --j) { const k = pick(lab.keys(is)), x = k && lab.setting(is, k); if (!x) continue; const v = S.kept(x, x.names ? pick(x.names) : x.lo + R() * (x.hi - x.lo)), o = x.path.slice(0, -1).reduce((q, w) => q[w], is); o[x.path[x.path.length - 1]] = v; }
+        const is = S.clone(cur);
+        const put = (path, v) => { const o = path.slice(0, -1).reduce((q, w) => q[w], is); o[path[path.length - 1]] = v; };
+        for (let j = 1 + Math.floor(R() * 4); j; --j) {
+          const k = pick(lab.keys(is)), x = k && lab.setting(is, k); if (!x) continue;
+          const v = S.kept(x, x.names ? pick(x.names) : x.lo + R() * (x.hi - x.lo)); put(x.path, v);
+          // (what a setting takes with it: an LFO is tied to a length or to a wheel, never both)
+          if (x.also) for (const [path, w] of x.also(is, S.at(is, x.path))) put(path, w);
+        }
         const list = S.acts(id, cur, is); let got = cur; for (const [act, args] of list) { assert(C.get(id + '.' + act), 'no command ' + id + '.' + act); if (act === 'put') ++whole; got = S.change(id, got, act, args).state; }
         assert(S.same(got, is), id + ' ' + JSON.stringify(list).slice(0, 300)); cur = is;
       }

@@ -1,0 +1,28 @@
+# The Fourth Hand by commands: a small waltz, pinned by hand. A wheel of 24 teeth turns once in two bars of three.
+# A higher pin lifts its tongue further, so it speaks louder. Give the right wheel 23 teeth: the two drift apart.
+use "music"
+song.init
+song.name value="THE FOURTH HAND"
+song.bpm value=112
+song.meter num=3 den=4
+fourth.bare
+fourth.set control="wheel1.teeth" value=24
+fourth.set control="wheel2.teeth" value=24
+# the left wheel has the tune: up the chord, then down to the note that leads home
+for pin in [[0, 12, 0.34], [4, 16, 0.2], [8, 19, 0.26], [12, 17, 0.32], [16, 14, 0.18], [20, 11, 0.24]]
+  fourth.pin wheel=1 at=pin[0] tongue=pin[1] high=pin[2]
+end
+# the right wheel has the bass and the drum: a strong one, a light two and three
+for pin in [[0, 0, 0.3], [4, 7, 0.12], [8, 4, 0.12], [12, 7, 0.28], [16, 5, 0.12], [20, 5, 0.12]]
+  fourth.pin wheel=2 at=pin[0] tongue=pin[1] high=pin[2]
+end
+fourth.pin wheel=2 at=0 drum=true high=0.24
+fourth.pin wheel=2 at=12 drum=true high=0.16
+# an uneven tick, and a flywheel light enough to let it through: the notes between the beats come late, a lilt
+fourth.set control="drive.error" value=45
+fourth.set control="drive.fly" value=25
+# felt under the tongues shortens them
+fourth.set control="felt" value=15
+# kept: a track with the machine as its instrument
+fourth.keep
+section.bars k=0 bars=16
