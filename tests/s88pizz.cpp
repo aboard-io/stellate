@@ -83,29 +83,31 @@ void swaps() {
     Rig r(song({ track(VIOLIN, note(0, 60, 2), 64) }, 4, plays(50, phrases)));
     r.st.engine().noteLog = nullptr; r.st.engine().strokeLog = nullptr;
     r.play();
-    std::atomic<bool> over { false };
-    std::atomic<long> blocks { 0 };
-    std::atomic<bool> finite { true };
+    std::atomic<bool> over { false }, finite { true };
+    std::atomic<long> asked { 0 }, done { 0 }; // blocks
     std::thread audio([&] {
         std::vector<float> L(128), R(128);
         while (!over.load(std::memory_order_acquire)) {
+            if (done.load(std::memory_order_relaxed) == asked.load(std::memory_order_acquire)) { std::this_thread::yield(); continue; }
             r.st.engine().process(L.data(), R.data(), nullptr, 128);
             for (const float x : L) if (!std::isfinite(x)) finite.store(false, std::memory_order_relaxed);
-            blocks.fetch_add(1, std::memory_order_release);
+            done.fetch_add(1, std::memory_order_release);
         }
     });
     const Json louder = read("[[[\"tracks\",0,\"patch\",\"level\"],80]]"), softer = read("[[[\"tracks\",0,\"patch\",\"level\"],70]]");
     for (int i = 0; i < 300; ++i) {
+        // (between two blocks: the next one takes the song and the key together)
+        r.st.setValues(i % 2 ? louder : softer);
         Command key { i % 2 ? Command::LiveNoteOff : Command::LiveNoteOn };
         key.b = 60 + i / 2 % 12; key.c = 90;
         r.st.command(key);
-        r.st.setValues(i % 2 ? louder : softer);
-        // (the message thread lets the old song go at the first moment it may)
-        for (const long now = blocks.load(std::memory_order_acquire); blocks.load(std::memory_order_acquire) < now + 2;) r.st.engine().collectGarbage();
+        const long to = asked.fetch_add(3, std::memory_order_release) + 3;
+        // (the old song is let go at the first moment it may be, while that block is still being made)
+        while (done.load(std::memory_order_acquire) < to) r.st.engine().collectGarbage();
     }
     over.store(true, std::memory_order_release);
     audio.join();
-    check(finite.load(), "300 songs put in under the player's hands, a key struck in each: nothing but numbers comes out");
+    check(finite.load(), "300 songs put in, a key struck in the same block as every other: nothing but numbers comes out");
 }
 
 // ---- 2: a sound that is not there
