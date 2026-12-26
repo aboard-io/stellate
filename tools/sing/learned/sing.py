@@ -126,6 +126,7 @@ class Singer:
             return self.frames(phones, f0, seed=seed), f0
         rng = np.random.default_rng(seed + 2000)
         frames = self.frames(phones, f0, seed=seed)
+        frames['env'] = life.open_up(frames['env'], f0, phones)
         level, airy = life.effort(phones, count, rng)
         frames['env'] = frames['env'] + life.lean(level, frames['env'].shape[1]) + life.flicker(count, rng)
         sung = level + airy * frames['voiced']

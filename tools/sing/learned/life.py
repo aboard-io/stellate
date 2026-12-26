@@ -3,11 +3,13 @@ a note. Two that sing the same word twice do not sing it twice alike, for each w
 
 The sizes are from the held notes of women in VocalSet. The pitch and the timing stray in the plan, not here."""
 import numpy as np
+from scipy.ndimage import gaussian_filter1d
 from scipy.signal import lfilter
 
 from data import wander
-from sheet import HOP
-from vocoder.grid import GRID
+from phones import NASALS
+from sheet import HOP, places
+from vocoder.grid import GRID, read
 
 SWAY = 0.7                # dB
 SPENT = 2.5               # dB: how much softer a breath's end is than its middle
@@ -59,6 +61,24 @@ def flicker(count, rng):
 def lean(level, bins):
     """A softer voice is duller too: the top changes about twice as much as the bottom."""
     return level[:, None] * np.linspace(0.7, 1.4, bins)
+
+
+def open_up(env, f0, phones):
+    """A singer whose note is higher than the first resonance of the vowel opens the mouth, and takes the resonance up
+    to the note. Without it the note stands on the slope above the resonance: an M or an EE all but goes out.
+
+    The low end of the envelope slides up to meet the pitch, less and less, and over 2.5 times the pitch not at all."""
+    low = (GRID > 150) & (GRID < 1000)
+    weight = 10 ** ((env[:, low] - env[:, low].max(1, keepdims=True)) / 5)
+    first = np.exp((weight @ np.log(GRID[low])) / weight.sum(1))
+    first = gaussian_filter1d(first, 4)
+    lift = np.clip(np.log2(f0 / first), 0, 1.2)[:, None]
+    far = np.log2(GRID[None] / f0[:, None]) / np.log2(2.5)
+    out = read(env, GRID[None] * 2 ** -(lift * np.clip(1 - far, 0, 1)))
+    # a closed mouth cannot open: M, N and NG stay a little under the vowels as those grow
+    shut = np.isin(places(phones, len(f0)), [i for i, p in enumerate(phones) if p['ph'] in NASALS])
+    shut = gaussian_filter1d(shut.astype(float), 3)
+    return out - (4 * shut * np.clip(np.log2(f0 / 260), 0, 1.3))[:, None]
 
 
 def breaths(plan):
