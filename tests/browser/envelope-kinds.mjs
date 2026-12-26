@@ -36,6 +36,9 @@ for (const phone of [false, true]) {
   await press('.sb [data-k="env.beats"]'); await settle(p); e = await env(p); assert.equal(e.beats, 1);
   assert.ok(await p.evaluate(() => { const s = window.S88.song, a = s.tracks[3].patch.ops[0].env.pts[1][0], q = JSON.parse(window.S88.songForEngine()).tracks[3].patch.ops[0].env.pts[1][0]; return Math.abs(q - a * 60 / s.bpm) < 0.01; }), 'beats go to the engine as ms');
   await press('[data-k="envelopestart:bounce"]'); await settle(p); assert.equal((await env(p)).pts.length, 6); assert.equal((await env(p)).beats, undefined);
+  // its words do not run into each other, and no ring lies on a point
+  assert.deepEqual(await p.evaluate(() => { const l = [...document.querySelectorAll('.sb-big s')].filter(x => x.dataset.n).map(x => x.getBoundingClientRect().left).sort((a, b) => a - b); return l.filter((x, i) => i && x - l[i - 1] < 48); }), [], 'the times stand apart');
+  assert.equal(await p.evaluate(() => { const at = q => [...document.querySelectorAll('.sb-big ' + q)].map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); return at('i.bend').some(a => at('i:not(.bend)').some(b => Math.hypot(a[0] - b[0], a[1] - b[1]) < 15)); }), false, 'a ring keeps clear of the points');
   if (phone) { // a finger that rests on a point asks for its menu
     const r = await point(p, 2).boundingBox(), c = await p.context().newCDPSession(p), at = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
     await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await p.waitForTimeout(700); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await settle(p);

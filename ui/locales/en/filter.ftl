@@ -15,8 +15,8 @@ filter-choose = Filter type: { $now }. Choose another
 filter-types = Filter types
 # The two filters of a sound, one after the other
 filter-chain = The two filters
-filter-place-1 = First
-filter-place-2 = Second
+filter-place-1 = Filter 1
+filter-place-2 = Filter 2
 filter-between = Between the two
 filter-on = On
 filter-off = Off

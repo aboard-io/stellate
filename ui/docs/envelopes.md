@@ -16,7 +16,7 @@ Table: The envelopes that a sound has
 
 | Envelope | What it shapes |
 | --- | --- |
-| **All layers** | The loudness of every layer at once. It is there when a sound has several. |
+| **Loudness, all layers** | The loudness of every layer at once. It is there when a sound has several. |
 | **Loudness**, or the name of a layer | The loudness of one layer. In an algorithm where the layer moves another, it changes the tone. |
 | **Filter and free** | The cutoff, as far as **Sweep** on the filter says, and anything that a route from it moves. |
 
@@ -55,7 +55,7 @@ Table: The kinds of envelope
 
 A new kind starts as near to the old shape as it can. A kind that you go back to is as you left it. All the kinds that you try are one step for Undo.
 
-What is blue in the drawing can be dragged. A round point moves to the side for its time, and up and down for its level where it has one. A square point is where the line waits until the key goes up, at the broken line. A small ring bends the line.
+What is blue in the drawing can be dragged. A round point moves to the side for its time, and up and down for its level where it has one. A square point is where the line waits until the key goes up, at the broken line **Key up**. A small ring bends the line, and arrows under it show a loop.
 
 ## Drawing one
 

@@ -111,7 +111,12 @@ function plot(q, o) {
     if (o.big) {
       // (a word that would run into the last one is left out)
       const room = 62 / (way.clientWidth || 700); let said = -1; rule.forEach(x => x.remove());
-      rule = ticks(env, L, grid()).map(([x, w]) => { const fits = w && x - said > room; if (fits) said = x; return h('s', { 'data-n': fits ? w : '', style: { left: x * 100 + '%' } }); }); way.prepend(...rule);
+      const key = L.off >= 0 ? L.off / L.span : 9;
+      rule = ticks(env, L, grid()).map(([x, w]) => { const fits = w && x - said > room && key - x > room; if (fits) said = x; return h('s', { 'data-n': fits ? w : '', style: { left: x * 100 + '%' } }); });
+      if (L.off >= 0) rule.push(h('s', { class: 'off', 'data-n': msg('envelope-key-up'), style: { left: key * 100 + '%' } }));
+      // (which way it goes round)
+      if (turning && env.le > env.ls) rule.push(h('u', { class: env.loop === 'ALTERNATE' ? 'both' : null, style: { left: L.xs[env.ls] / L.span * 100 + '%', width: (L.xs[env.le] - L.xs[env.ls]) / L.span * 100 + '%' } }));
+      way.prepend(...rule);
     }
     const kind = D.envKind(env), want = [], y = v => (env.inv ? 1 - v / 100 : v / 100);
     L.pts.forEach((p, i) => want.push({ i, x: L.xs[i], y: y(p[1]), sus: i === L.gate && !turning }));
@@ -189,7 +194,10 @@ function plot(q, o) {
     root.S88Hold.rests(way, () => { if (last && !last.target.closest('i')) o.menuAt(way, last); }); way.addEventListener('contextmenu', ev => ev.stopPropagation());
   }
   e.redraw = draw; e.rise = v => { e.style.setProperty('--rise', v); e.classList.toggle('tall', v > 2); return e; };
-  draw(); return e;
+  draw();
+  // (its words and rings go by its width, which it has once it stands on the page)
+  if (o.big && root.ResizeObserver) new ResizeObserver(() => e.isConnected && draw()).observe(way);
+  return e;
 }
 /** what each point of a kind is called */
 const STAGES = { ADSR: [['attack'], ['decay', 'sustain']], DAHDSR: [['delay'], ['attack'], ['hold'], ['decay', 'sustain']], AD: [['attack'], ['decay']], CURVE: [['attack'], ['decay', 'sustain']] };
@@ -248,13 +256,13 @@ function open(q0) {
         AD: () => [time(0, 'attack'), time(1, 'decay'), bend(0, 'envelope-attack-bend'), bend(1, 'envelope-decay-bend')], CURVE: () => [time(0, 'attack'), time(1, 'decay'), level(1, 'sustain'), release, bend(0, 'envelope-attack-bend'), bend(1, 'envelope-decay-bend')] }[kindNow];
       const step = d => h('button', { type: 'button', class: 'pl-b en-step', 'data-k': 'env.step' + (d < 0 ? 'before' : 'after'), 'aria-label': msg(d < 0 ? 'envelope-point-before' : 'envelope-point-after'), disabled: picked + d < 0 || picked + d >= n, onclick: () => { picked += d; me.show(); } }, P.icon(d < 0 ? 'back1' : 'fwd', 14));
       const act = (label, id, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'env.' + id, 'aria-pressed': o.on == null ? null : String(!!o.on), disabled: o.off, onclick: () => { go(); me.show(); } }, label);
-      const point = free && [h('div', { class: 'en-which' }, step(-1), h('h4', { 'aria-live': 'polite' }, msg('envelope-point-of', { index: picked + 1, count: n })), step(1)), pile([time(picked, 'time'), level(picked, 'level'), bend(picked, 'envelope-bend')]),
+      const point = free && [h('div', { class: 'en-which' }, step(-1), h('h4', { 'aria-live': 'polite' }, msg('envelope-point-of', { index: picked + 1, count: n })), step(1)), pile([time(picked, 'time'), level(picked, 'level'), wide(bend(picked, 'envelope-bend'))]),
         h('div', { class: 'en-acts' }, marks(picked, e).map(m => act(m.label, m.id, m.go, m)), act(msg('envelope-add'), 'add', () => addAfter(picked), { off: n >= M.MSEG_MAX }), act(msg('envelope-remove'), 'remove', () => remove(picked), { off: n < 2 }))];
       const G = e.beats ? 'beats' : 'ms', gridName = v => (!v ? msg('envelope-grid-off') : e.beats ? { 1000: '1/4', 500: '1/8', 250: '1/16', 125: '1/32' }[v] || (v > 200 ? '1/8T' : '1/16T') : U.ms(v));
-      const whole = e.pts?.length ? pile([free && release, free && wide(list(msg('envelope-loop'), 'loop', LOOPS.map(l => msg('envelope-loop-' + l.toLowerCase())), Math.max(0, LOOPS.indexOf(e.loop || 'NONE')), i => { const L = LOOPS[i]; change(L === 'REPEAT' || L === 'ALTERNATE' ? { ...loopTo({ ...e, loop: L }, 'ls', Math.max(0, e.ls ?? 0)), loop: L } : { loop: L, ls: -1, le: -1, ...(L === 'NONE' && !(e.sus >= 0) && { sus: e.le >= 0 ? e.le : -1 }) }); })),
-        toggle(msg('envelope-in-beats'), 'beats', e.beats, () => change(x => D.envInBeats(x, !e.beats, bpm()))), list(msg('envelope-grid'), 'grid', GRIDS[G].map(gridName), Math.max(0, GRIDS[G].indexOf(snap[G])), i => { snap[G] = GRIDS[G][i]; me.show(); }), toggle(msg('envelope-upside-down'), 'inv', e.inv, () => change({ inv: e.inv ? null : 1 }))]) : null;
+      const whole = e.pts?.length ? pile([free && release && wide(release), free && wide(list(msg('envelope-loop'), 'loop', LOOPS.map(l => msg('envelope-loop-' + l.toLowerCase())), Math.max(0, LOOPS.indexOf(e.loop || 'NONE')), i => { const L = LOOPS[i]; change(L === 'REPEAT' || L === 'ALTERNATE' ? { ...loopTo({ ...e, loop: L }, 'ls', Math.max(0, e.ls ?? 0)), loop: L } : { loop: L, ls: -1, le: -1, ...(L === 'NONE' && !(e.sus >= 0) && { sus: e.le >= 0 ? e.le : -1 }) }); })),
+        toggle(msg('envelope-in-beats'), 'beats', e.beats, () => change(x => D.envInBeats(x, !e.beats, bpm()))), list(msg('envelope-grid'), 'grid', GRIDS[G].map(gridName), Math.max(0, GRIDS[G].indexOf(snap[G])), i => { snap[G] = GRIDS[G][i]; me.show(); }), wide(toggle(msg('envelope-upside-down'), 'inv', e.inv, () => change({ inv: e.inv ? null : 1 })))]) : null;
       const which = all(), side = h('div', { class: 'sb-side' },
-        which.length > 1 && h('div', { class: 'en-places', role: 'group', 'aria-label': msg('envelope-which') }, which.map(w => h('button', { type: 'button', 'aria-pressed': String(w.which === q.which), 'data-k': 'envplace.' + w.which, onclick: () => { q = { ...q, which: w.which }; picked = 0; me.show(); } }, h('b', null, w.name), h('small', null, kindName(D.envKind(envOf({ ...q, which: w.which }))))))),
+        which.length > 1 && h('div', { class: 'en-places', role: 'group', 'aria-label': msg('envelope-which') }, which.map(w => h('button', { type: 'button', class: w.which === 'layers' ? 'sb-whole' : null, 'aria-pressed': String(w.which === q.which), 'data-k': 'envplace.' + w.which, onclick: () => { q = { ...q, which: w.which }; picked = 0; me.show(); } }, h('b', null, w.name), h('small', null, kindName(D.envKind(envOf({ ...q, which: w.which }))))))),
         q.which === 'menv' && !(soundOf(q).fenv || soundOf(q).fenv2 || (soundOf(q).mod || []).some(r => M.MOD_SRCS[r?.src] === 'MOD ENV' && r.amt)) && h('p', { class: 'sb-say' }, msg('envelope-free-idle')),
         own && pile(own()), point, whole);
       if (!shelf) { shelf = B.tiles({ id: 'envelopekind', label: msg('envelope-kinds'), groups: kinds(), now: () => D.envKind(env()), pick: choose }); shelf.more = B.tiles({ id: 'envelopestart', label: msg('envelope-starts'), groups: starts(), now: startNow, pick: start }); body.replaceChildren(side, h('div', { class: 'en-main' }, h('div', { class: 'sb-big' }, big), h('div', { class: 'en-shelf' }, shelf, shelf.more))); }

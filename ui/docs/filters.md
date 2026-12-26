@@ -61,7 +61,7 @@ A sound can have a second filter, with the same types. It starts **Off**. While 
 To add a second filter:
 
 1. Press the type on the line **Filter**.
-2. Press **Second**, at the top of the window.
+2. Press **Filter 2**, at the top of the window.
 3. Press a type.
    What lies between the two filters appears under the settings: **Push** and **Drive**.
 

@@ -14,7 +14,7 @@ envelope-starts = Shapes to start from
 
 # The label of the row of buttons
 envelope-which = Which envelope
-envelope-all-layers = All layers
+envelope-all-layers = Loudness, all layers
 envelope-loudness = Loudness
 envelope-free = Filter and free
 envelope-free-idle = It moves nothing yet. Turn up Sweep on the filter, or add a route from it.
@@ -61,7 +61,9 @@ envelope-bend-of = Bend: { $name }
 envelope-add = Add a point
 envelope-add-here = Add a point here
 envelope-remove = Remove
-envelope-straight = Straight
+envelope-straight = Straighten
+# Where the key is let go, at the broken line
+envelope-key-up = Key up
 # The point where the envelope waits while the key is down
 envelope-wait-here = Wait here
 envelope-loop-from = Loop from here
