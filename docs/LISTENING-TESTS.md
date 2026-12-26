@@ -44,6 +44,26 @@ machine alone, on 127.0.0.1. It fits a phone's screen, but a phone cannot reach 
 engine before the models of 21 December 2026) and `--now REV` take a revision or a `.wasm` file. If the source is newer than
 the built engine, preparing says so. `build/work/py` or `$S88_PY` must be a Python with numpy and scipy.
 
+## A listener that hears
+
+Some language models hear sound itself. `tools/listen/ears.mjs` gives takes to one, under blind names, and writes down what it says.
+It looks for the worst fault before a person has to. **It does not decide.** On 25 December 2026 it heard 120 instruments twice. Its
+order was not the order of the person who listens here, but the faults it named were mostly theirs: strokes all alike, held notes
+that stand still, bends that move the pitch and nothing else.
+
+    node tools/listen/takes.js players                 # each modelled instrument, alone, as a song uses it
+    node tools/listen/takes.js bands NAME,NAME     # each genre's band
+    node tools/listen/ears.mjs hear build/listen/takes/players.json build/listen/players.json
+    node tools/listen/ears.mjs list build/listen/players.json       # the worst first
+    node tools/listen/ears.mjs pairs PAIRS.json OUT.json            # [{ id, a, b }]: which is better, in both orders
+
+- Each take is heard twice, in different company. Takes a person has already judged sit among them; a listening that marks one of
+  those far outside its place is thrown away.
+- Prove a change with `pairs`, before against now. One mark by itself says little.
+- What a person has called good changes only after they have heard it before and after.
+- The takes leave this machine. Give it only STELLATE's own sound, never a real singer's or a library's recording.
+- It needs the `codex` command line, signed in, and a model that takes sound.
+
 ## The report
 
 For each instrument and family: how often now was called nearer than before, how often it was preferred, and how often the model
