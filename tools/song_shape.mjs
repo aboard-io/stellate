@@ -25,7 +25,9 @@ export const NAMES = {
   off_beat: 'accents off the beat, all but the drums (share)',
   touch: 'how unlike each other the notes\' weights are (spread, in 127ths)',
   groove_moves: 'different bars of drumming in eight (0 for no drums)',
-  ending: 'does it end: home in the bass, a long last note, fewer players (0 to 1)',
+  clash: 'long or accented notes of the tune a half step from the chord under them (share)',
+  joins: 'how much further the tune and the bass leap over a bar line than inside a bar (half steps)',
+  ending: 'does it end: a whole phrase, home in the bass, a long last note (0 to 1)',
 };
 
 const sum = l => l.reduce((a, b) => a + b, 0), mean = l => (l.length ? sum(l) / l.length : 0);
@@ -115,8 +117,14 @@ export function shape(P) {
   out.touch = mean(bars[0].map((_, k) => spread(bars.flatMap(b => b[k].map(n => n.v)))).filter(Boolean));
   const beatsOf = bars.map(b => b.flatMap((t, k) => (drum[k] ? t.map(n => k + ' ' + n.s + ' ' + n.n) : [])).sort().join()), drums = []; for (let i = 0; i < N; i += 8) { const l = beatsOf.slice(i, i + 8).filter(Boolean); if (l.length > 3) drums.push(new Set(l).size * 8 / l.length); }
   out.groove_moves = mean(drums);
-  // the end: the last thing heard against the song's way
-  const last = bars.at(-1), final = last.flatMap((t, k) => (drum[k] ? [] : t.map(n => ({ ...n, k })))), low = final.sort((a, b) => b.s - a.s || a.n - b.n)[0], usual = mean(bars.flatMap(b => b.flatMap((t, k) => (drum[k] ? [] : t.map(n => n.l)))));
-  out.ending = low ? (0.4 * +(mod(low.n - home, 12) === 0) + 0.3 * +(low.l >= 2 * usual) + 0.3 * +(final.length + sum(last.map((t, k) => (drum[k] ? t.length : 0))) < 0.6 * mean(bars.map(b => sum(b.map(t => t.length)))))) : 0;
+  // the tune against its chord, and the way from bar to bar
+  let rub = 0, held = 0; bars.forEach((b, i) => (b[lead] || []).forEach(n => { if (n.s % beat && n.l < beat) return; const h = H[i * 2 + Math.floor(n.s / half)], pc = mod(n.n - home, 12), w = Math.max(...h); if (!w) return; ++held; if (h[pc] < 0.1 * w && Math.max(h[mod(pc + 1, 12)], h[mod(pc - 1, 12)]) > 0.4 * w) ++rub; }));
+  out.clash = held ? rub / held : 0;
+  const bass = bars.map(b => { const l = b.flatMap((t, k) => (drum[k] || k === lead ? [] : t)), by = new Map(); for (const n of l) { const w = by.get(n.s); if (w == null || n.n < w) by.set(n.s, n.n); } return [...by].sort((x, y) => x[0] - y[0]).map(x => x[1]); });
+  const tops = bars.map((_, i) => line.filter(n => Math.floor(n.t / BN) === i).map(n => n.n)), jump = l => { const inside = l.flatMap(b => b.slice(1).map((n, i) => Math.abs(n - b[i]))), over = l.slice(1).flatMap((b, i) => (b.length && l[i].length ? [Math.abs(b[0] - l[i].at(-1))] : [])); return inside.length && over.length ? mean(over) - mean(inside) : 0; };
+  out.joins = (jump(tops) + jump(bass)) / 2;
+  // the end
+  const final = bars.at(-1).flatMap((t, k) => (drum[k] ? [] : t)), stop = Math.max(0, ...final.map(n => n.s)), lows = final.filter(n => n.s >= stop - beat).sort((x, y) => x.n - y.n), usual = mean(bars.flatMap(b => b.flatMap((t, k) => (drum[k] ? [] : t.map(n => n.l)))));
+  out.ending = lows.length ? 0.3 * +(N % 4 === 0) + 0.35 * +(mod(lows[0].n - home, 12) === 0) + 0.35 * +(Math.max(...lows.map(n => n.l)) >= 1.5 * usual) : 0;
   return out;
 }

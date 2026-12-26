@@ -5,6 +5,7 @@
 //   node tools/listen/takes.js these JOBS.json        songs asked for one by one: [{ id, genre, seed, dials, ... }], and any of
 //     at: 0 to 1, where it begins; secs; whole: true, from the first bar to the last and the ringing after it
 //     bar, bars, spoil: those bars laid out plain, or spoilt in a known way (tools/listen/spoil.js)
+//     shorter: true, no part a third time but the last
 //     score: a printed score of ui/spl/scores in place of a genre; players: the genre whose instruments and room it is given
 // With either: --out FOLDER (build/listen/takes), --secs N, --seed 7, --jobs 6 (processes at once).
 'use strict';
@@ -58,6 +59,7 @@ async function printed(B, j) {
 /** one of `these`: its song, and how many seconds of it */
 async function asked(B, j) {
   let song = j.score ? await printed(B, j) : B.build(null, { genre: j.genre, seed: j.seed ?? seed, ...(j.dials ? { dials: j.dials } : {}) });
+  if (j.shorter) song = require('./spoil.js').shorter(song);
   if (j.bars) song = require('./spoil.js').layOut(B, song, { ...j, seed: 1 }).song; else if (!j.whole && j.at) song = from(song, j.at);
   const all = length(song), want = j.whole || j.bars ? all + 2.5 : Math.min(j.secs || secs, all + 2.5);
   song.tracks.forEach((t, i) => { t.midiCh = i + 1; });

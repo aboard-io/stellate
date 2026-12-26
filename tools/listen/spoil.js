@@ -9,9 +9,10 @@ function dice(seed) { let x = seed >>> 0 || 1; return () => { x = (Math.imul(x, 
 
 /** every track's notes, bar by bar as they are heard (B.flatten), each with its timing, accent and slide kept */
 function barsOf(B, song) {
-  const BN = B.pulse(song.band.meter).steps, one = song.sections.reduce((n, s) => n + s.bars, 0) / song.band.bars;
+  if (song.was) { const b = barsOf(B, song.was.song); return { ...b, heard: b.heard.map(t => song.was.kept.map(i => t[i])) }; } // (told once less)
+  const BN = B.pulse(song.band.meter).steps, all = song.sections.reduce((n, s) => n + s.bars, 0), one = song.one || all / song.band.bars; // (one: a song laid out again here)
   const heard = song.tracks.map((tr, t) => {
-    const flat = B.flatten(song, t), out = Array.from({ length: song.band.bars }, () => []), taken = {}; let start = 0;
+    const flat = song.one ? [] : B.flatten(song, t), out = Array.from({ length: Math.round(all / one) }, () => []), taken = {}; let start = 0;
     song.sections.forEach((sec, si) => {
       const pats = (song.scenes.find(x => x.id === sec.scene) || {}).pats || [], pat = tr.patterns[pats[t]], size = Math.round(sec.bars / one) * BN;
       if (pat && pat.len > 0) for (let o = 0; o < size; o += pat.len) for (const n of B.notesAtPass(pat, Math.round(o / pat.len), { song, drum: tr.mode === 3, before: 0 })) {
@@ -57,7 +58,7 @@ function layOut(B, song, { bar = 0, bars = 16, spoil = null, seed = 1 } = {}) {
   let l = Array.from({ length: n }, (_, i) => heard.map(t => (t[bar + i] || []).map(x => ({ ...x }))));
   const lead = leadOf(song, l), mean = song.tracks.map((_, k) => { const v = l.flatMap(b => b[k].map(x => x.v)); return Math.round(v.reduce((a, x) => a + x, 0) / (v.length || 1)); });
   if (spoil) l = SPOILS[spoil](l, { roll: dice(seed * 7919), lead, mean });
-  const out = { ...song, sections: [], scenes: [] };
+  const out = { ...song, one, sections: [], scenes: [] };
   if (song.tempo) { // (the rubato of these bars, from their first)
     const from = bar * one, was = song.tempo.filter(p => p.bar <= from).at(-1) || song.tempo[0];
     out.tempo = [{ ...was, bar: 0 }, ...song.tempo.filter(p => p.bar > from && p.bar < from + n * one).map(p => ({ ...p, bar: p.bar - from }))];
@@ -73,4 +74,19 @@ function layOut(B, song, { bar = 0, bars = 16, spoil = null, seed = 1 } = {}) {
   }
   return { song: out, lead, bars: n };
 }
-module.exports = { layOut, leadOf, barsOf, SPOILS };
+/** the song told once less: a part that has been twice does not come a third time, but for the last thing played */
+function shorter(song) {
+  const form = song.band.form, one = song.sections.reduce((n, s) => n + s.bars, 0) / song.band.bars, out = { ...song, sections: [] }, kept = [], tempo = []; let at = 0, put = 0;
+  for (const sec of song.sections) {
+    const f = form.findLast(x => x.start * one <= at + 1e-6), keep = f.nth < 2 || f === form.at(-1);
+    if (keep) {
+      if (song.tempo) { const was = song.tempo.filter(p => p.bar <= at).at(-1) || song.tempo[0]; tempo.push({ ...was, bar: put }, ...song.tempo.filter(p => p.bar > at && p.bar < at + sec.bars).map(p => ({ ...p, bar: p.bar - at + put }))); }
+      for (let b = Math.round(at / one); b < Math.round((at + sec.bars) / one); ++b) kept.push(b);
+      out.sections.push(sec); put += sec.bars;
+    }
+    at += sec.bars;
+  }
+  if (song.tempo) out.tempo = tempo;
+  return Object.defineProperty(out, 'was', { value: { song, kept } }); // (its notes are read from there)
+}
+module.exports = { shorter, layOut, leadOf, barsOf, SPOILS };
