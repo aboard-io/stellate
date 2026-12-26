@@ -60,7 +60,9 @@ function far(c, it, x, y, iw, ih, w, U) { const l = lanes(it.t); c.fillStyle = `
   if (ih > 20) { c.font = '600 12px "Avenir Next", system-ui, sans-serif'; c.textBaseline = 'middle'; const left = Math.max(x, 0) + 8, words = l.length ? l.map(q => q.name).join(', ') : msg('moves-nothing-moves-yet'), tw = c.measureText(words).width; if (left + tw + 14 < x + iw) { c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.roundRect(left, y + ih / 2 - 9, tw + 12, 18, 5); c.fill(); c.fillStyle = '#4d5358'; c.fillText(words, left + 6, y + ih / 2 + 1); } c.textBaseline = 'alphabetic'; } }
 
 // ======================================================================= adding and taking away
-const pick = (label, list, now, put, id) => h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': id, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now }, nice(x))));
+const pick = (label, list, now, put, id) => h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': id, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now }, list === M.MOD_SRCS && i ? source(x) : nice(x))));
+/** what moves a setting, in the words of the Sound tab (ui/daw-moving.js) */
+const source = x => window.S88Moving.source(x);
 /** a wave's first controls: its shape, its time, how fast and how far */
 function hands(t, i) { const D = ['tracks', t, 'patch', 'lfo', i], l = S().tracks[t].patch.lfo[i], c = color(t); return [h('div', { class: 'mvpick' }, pick(msg('moves-shape'), M.LFO_SHAPES, l.shape, v => edit([O.set(D.concat('shape'), v)], 'SHAPE'), D.concat('shape').join('.')), pick(msg('moves-in-time'), M.LFO_DIVS, l.div || 0, v => edit([O.set(D.concat('div'), v)], 'IN TIME'), D.concat('div').join('.'))), h('div', { class: 'kn' }, !l.div && g.K(msg('moves-speed'), D.concat('rate'), { min: Math.min(0, l.rate), max: 127, color: c, size: 'small' }), g.K(msg('moves-amount'), D.concat('depth'), { color: c, size: 'small' }))]; }
 /** a line drawn as one of the ready shapes, from the song's first bar to its last */
@@ -102,7 +104,7 @@ function others(t) {
   };
   const remove = k => C.exec('mod.remove', { k }, { label: 'REMOVE WHAT MOVES IT', at: { track: t, pad: null } });
   return (tr.patch.mod || []).map((r, k) => ({ r, k })).filter(q => mine(q.r)).map(({ r, k }) => {
-    const name = msg('moves-source-moves', { source: nice(M.MOD_SRCS[r.src]), target: sayDst(r.dst) });
+    const name = msg('moves-source-moves', { source: source(M.MOD_SRCS[r.src]), target: sayDst(r.dst) });
     const show = e => menu(e.currentTarget, [{ head: name }, settings(k), '-', { label: msg('app-remove'), bad: true, go: () => remove(k) }]);
     return h('button', { type: 'button', class: 'pl-b', 'data-k': 'mover' + k, 'aria-haspopup': 'menu', onclick: show }, name, h('b', null, String(r.amt)));
   });
