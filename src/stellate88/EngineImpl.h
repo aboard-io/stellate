@@ -305,6 +305,7 @@ struct Engine::TrackRt : LiveRt {
     float nextLen = 0; // (a sung note's written length, sixteenths, for its singer's vibrato and gestures; 0 a live note)
     struct SungAt { double pos = 0, end = 0; int16_t u = -1; int8_t rank = 0; }; // (rank: its place in its chord, from the top)
     SungAt sungAt[64];            // its last sung notes, as scheduled (a choir part singing these words takes them by time)
+    int herWord = -1; uint64_t herKeyAt = 0; // THE SINGER's last key: its syllable, and when (SingerTrack.cpp)
     int nSung = 0;
     double lastFollow[8] = { -1, -1, -1, -1, -1, -1, -1, -1 }; // (a part singing another's words: the note each place in a chord last took a syllable from)
     Seg lastVowel; bool haveVowel = false; // the vowel it last held (a melisma on a new voice sings it)

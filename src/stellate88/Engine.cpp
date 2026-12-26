@@ -284,6 +284,7 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     // ---- BUILT (Built.h): each modelled instrument the song plays, its pool of voices made here
     if (s) builtPools.provision(s->song, sr);
     if (s) netPools.provision(s->song, sr); // (Net.h)
+    if (s) provisionSingers(s->song);       // (SingerTrack.cpp)
     // Lazily allocate Choir state only on tracks/ops that actually sing (saves ~389 MB of RAM on 256-voice builds!)
     if (s) {
         for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) {
@@ -544,6 +545,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     if (tr.mode != MODE_DRUMS && tr.sound(pg).cost == 0 && !tr.layersOf(pg).empty()) return -1;
     if (noteLog != nullptr && noteLog->size() < noteLog->capacity()) noteLog->push_back({ playing ? pos16 : -1.0, rtp.nextBy >= 0 ? rtp.nextBy : t, note, vel, flags });
     if (!outNoteOn(t, note, vel)) return -1; // (MIDI out, section 60: LOCAL OFF, other gear plays it)
+    if (u == -2 && singerOn(t) != nullptr) u = singerPress(t, note, vel); // (THE SINGER: the key is hers, and its syllable is taken)
     Voice* vs = &voices[size_t(t * numVoices)];
     {   // what it sings (start and retarget read it); a breath: the singer rests, the line is let go
         TrackRt& rt = trk[size_t(t)];
@@ -855,6 +857,7 @@ void Engine::makeRoom(int t, int need, int keep) {
 void Engine::lift(int t, int note, int rvel, bool posted) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
     outNoteOff(t, note, rvel);
+    singerLift(t, note);
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode == MODE_DRUMS) return;
     for (int i = 0; i < numVoices; ++i) {
@@ -973,6 +976,7 @@ void Engine::stutter(bool on, int len, float mix) {
 }
 
 void Engine::allOff() {
+    singersStop();
     for (auto& rt : trk) {
         std::memset(rt.keys, 0, sizeof rt.keys);
         rt.board.silence();
@@ -1027,7 +1031,7 @@ void Engine::healAll() {
     led.reset();
     outLimit.reset();
 }
-void Engine::allOffSoft() { for (auto& rt : trk) std::memset(rt.keys, 0, sizeof rt.keys); outNotesOff(); for (auto& v : voices) if (v.on) release(v, false); }
+void Engine::allOffSoft() { singersStop(); for (auto& rt : trk) std::memset(rt.keys, 0, sizeof rt.keys); outNotesOff(); for (auto& v : voices) if (v.on) release(v, false); }
 
 void Engine::say(int t) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
@@ -1252,6 +1256,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         plate.finish(end-begin);
     }
     any |= renderWood(t, i0, i1);
+    any |= renderSinger(t, i0, i1);
     // a split pad's own DC blocker and converter (its individual output), as the track's below
     for (int p = 0; padSplit[t] >> p; ++p) {
         if (!((padSplit[t] >> p) & 1)) continue;

@@ -560,6 +560,10 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
                 if (rt.nSung > (1 << 20)) rt.nSung = 64 + (rt.nSung & 63);
             }
         }
+        if (singing && lay < 0 && rank == 0 && singers) { // (THE SINGER hears of it now: SingerTrack.cpp)
+            const std::vector<Word>& words = S.tracks[size_t(ut)].words;
+            singerSong(playsOn[t], at, std::max(0.05, double(x.len) * D), x.n, vel, u >= 0 && u < int(words.size()) ? &words[size_t(u)] : nullptr);
+        }
         int fl = x.flags & (MNote::G | MNote::A);
         if (singing) { // (a note after a rest is a phrase's first: BREATH SYNC breathes in before it, the note started that much early)
             // (the style's own breath only where there is time for it: not before the transport's start)
@@ -718,10 +722,12 @@ void Engine::sequenceTo(double p1, double limit) {
         rt.ahead = 0; // a singer that breathes before its phrases is scheduled as far ahead as the breath
         if (tr.mode != MODE_DRUMS && !tr.words.empty())
             for (const auto& o : S.tracks[size_t(playsOn[t])].patch.ops) if (isSingingOp(o)) { const float inh = o.inhale > 0 ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); if (inh > 0) rt.ahead = (180 + inh * 2.2 + 160) / 1000 * fast / 15; break; }
+        rt.ahead = std::max(rt.ahead, singerAhead(t, fast));
         for (int guard = 0; guard < 4096; ++guard) {
             const double nominal = rt.origin + double(rt.k) * D;
             if (limit >= 0 && nominal >= limit - 1e-9) break;
             if (rt.queued != -1 && nominal >= rt.queuedAt - 1e-9) { // a queued pattern (or a rest, -2) starts at its bar
+                if (rt.ahead > 0 && nominal > rt.queuedAt + D * 0.5) singerForget(t, rt.queuedAt); // (she had been given more of the old one)
                 if (rt.queued >= 0) { rt.cur = rt.queued; rt.silent = false; }
                 else rt.silent = true;
                 rt.queued = -1;

@@ -19,7 +19,7 @@ constexpr double GAP = 0.030;   // s: notes further apart than this have a rest 
 constexpr double NEVER = 1e9;   // an end that is not known yet
 
 // The sounds, in the order the net learned them (tools/sing/learned/phones.py)
-enum Sound : uint8_t {
+enum SoundName : uint8_t {
     PAU, AA, AE, AH, AO, AW, AY, EH, ER, EY, IH, IY, OW, OY, UH, UW,
     P, T, K, B, D, G, CH, JH, F, TH, S, SH, V, DH, Z, ZH, HH, M, N, NG, L, R, W, Y, SOUNDS
 };
@@ -78,6 +78,7 @@ public:
     void push(const Syllable& s);
     // the vowel goes on over another note. `more` holds the word's last consonants, if this is its last note
     void carry(double start, double end, float midi, const Syllable* more);
+    void carryTo(double end) { line.end = end; }
     void rest();                            // nothing follows what is being sung: its consonants, and silence
     void finish();                          // the line is over: the silence after it ends
     void provide(double until);             // a vowel whose end is not settled is begun, if it starts before `until`
@@ -86,7 +87,7 @@ public:
     void cut(double t);                     // nothing planned after t is sung
     void pressed(Syllable s, double t);     // a key: the consonants from t on, then the vowel, open
     void moved(float midi, double t);       // the vowel goes on at another pitch
-    void released(double t);
+    void released(double t, bool closes);   // closes: with the word's last consonants
 
     bool singing() const { return active; } // a syllable whose end is not settled
     bool empty() const { return count == 0; }

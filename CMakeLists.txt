@@ -52,6 +52,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck k
 list(APPEND S88_ENGINE_SOURCES src/stellate88/HandKind.cpp src/stellate88/HandBlows.cpp src/stellate88/Cuica.cpp src/stellate88/JawHarp.cpp) # HAND (docs/HANDS.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cpp src/stellate88/Machine.cpp src/stellate88/Strange.cpp
     src/stellate88/Outdoors.cpp src/stellate88/Indoors.cpp src/stellate88/Tutti.cpp) # WILD (docs/WILD.md; its units are found below)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/SingerPlan.cpp src/stellate88/SingerNet.cpp src/stellate88/SingerSound.cpp src/stellate88/SingerLine.cpp src/stellate88/SingerTrack.cpp) # THE SINGER (docs/SINGER.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/NetKind.cpp src/stellate88/NetInsert.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
 # its units: a new model is one file, Unit*.cpp, with S88_UNIT(name) in it. The list is read from the files as they are built
@@ -662,6 +663,9 @@ add_test(NAME s88chip COMMAND s88chip WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # The words (spec 21.x): the CMU dictionary, the NRL rules, syllables, melismas, Latin and kana, the stream's timing,
 # and the engine singing the syllables on the notes (a SUB's variants, a choir part by time, an ARP)
+add_executable(s88singer tests/s88singer.cpp) # (THE SINGER against tools/sing, her other half in Python)
+target_link_libraries(s88singer PRIVATE s88_engine)
+add_test(NAME s88singer COMMAND s88singer WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_executable(s88words tests/s88words.cpp)
 target_link_libraries(s88words PRIVATE s88_engine)
 target_compile_definitions(s88words PRIVATE S88_CMUDICT_SOURCE="${CMAKE_SOURCE_DIR}/tools/cmudict/cmudict.dict")

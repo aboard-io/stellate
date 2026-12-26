@@ -1,0 +1,82 @@
+// THE SINGER's net (docs/SINGER.md, "In the engine"): what is sung, to 5 ms frames. tools/sing/learned/net.py is its
+// trainer's side, and tools/sing/engine/card.py writes the card read here.
+//
+// Convolutions only. A frame at the end hears the sounds of the 30 frames before it and after it, no further, so each
+// layer keeps its last frames and works out one more when it is asked. step() is one layer of one frame, the unit of
+// work: the caller spreads the units evenly over the samples. Whole-number sums (RowMat), the same on every machine.
+#pragma once
+#include "PlayerNet.h"
+#include "SingerPlan.h"
+#include <memory>
+
+namespace s88 {
+namespace singer {
+
+constexpr int BINS = 64, BANDS = 20, WIDTH = 160, BLOCKS = 7, KERNEL = 5, CURVES = 5, HIDDEN = 16;
+constexpr int MOVES = 6, MANNERS = 3, WAYS = MOVES + MANNERS;
+constexpr int NUMBERS = 21, AROUND = 5, NAMED = 32;
+constexpr int INPUTS = AROUND * NAMED + NUMBERS + WAYS;
+constexpr int REACH = 30;                   // frames either side of one that it hears
+
+// ui/cards/singer.bin: everything that was learned. A new one is made with tools/sing/engine/card.py
+struct Card {
+    float much = 0, slow = 0;               // how far her movements and her manner wander
+    float gain = 0;                         // dB: to the level the other instruments have
+    float lowest = 0, highest = 0, most = 0;
+    std::vector<float> sound, stress, part; // the names' places: 24, 4 and 4 numbers each
+    pnet::RowMat begin, hear[BLOCKS], say[BLOCKS], turn, out;
+    std::vector<float> beginB, hearB[BLOCKS], sayB[BLOCKS], turnB, outB;
+    int apart[BLOCKS] = {};                 // the blocks' dilations
+    std::vector<float> envMean, envSpread, noiseMean, noiseSpread;
+    std::vector<float> pitchA, pitchAB, pitchB, pitchBB;
+    float manner[MANNERS] = {};
+    std::vector<float> force;               // dB: what a step of effort does to each level and band
+    Habits habits;
+    bool load(const uint8_t* data, size_t size);
+    static bool is(const uint8_t* data, size_t size);
+};
+const Card* card();                         // the one that is loaded, or null: safe on the audio thread
+bool loadCard(const uint8_t* data, size_t size);
+
+// What the net is told of a frame: tools/sing/learned/sheet.py, line for line
+void told(const Planner& plan, const Card& card, int frame, int& near, float* x);
+
+// Her small movements: a slow unsteady walk for each way she moves. The same for a seed, wherever it is begun
+class Walk {
+public:
+    void reset(uint32_t seed);
+    void at(int frame, const Card& c, float* moves, float* manner);
+private:
+    static constexpr int KEPT = 512, SOFT = 6;
+    void grow(int to);
+    std::array<std::array<float, WAYS>, KEPT> raw;
+    uint32_t seed = 1;
+    int made = 0;
+};
+
+class Net {
+public:
+    static constexpr int KEPT = 256;        // frames, a power of two
+    struct Told { virtual ~Told() = default; virtual void input(int frame, float* x) = 0; };
+    void reset();
+    int done() const { return next[BLOCKS + 1]; }     // frames that are ready, from the start
+    int wants(int k) const { return next[k]; }
+    // one layer of one frame, on the way to frame `goal`. False when there is nothing left to do
+    bool step(const Card& c, Told& t, int goal);
+    // what is told of `frame` and after it has changed; frames before `keep` are not wanted again
+    void again(int frame, int keep);
+    const float* frame(int j) const { return &made[size_t(j & (KEPT - 1)) * SIZE]; }
+    static constexpr int SIZE = BINS + BANDS + 1;     // env, noise (both in the net's own units), voice
+private:
+    int16_t* layer(int k, int j) { return &x[k][size_t(j & (KEPT - 1)) * WIDTH]; }
+    int next[BLOCKS + 2] = {};              // each layer's next frame: begin, the blocks, the end
+    int ahead[BLOCKS + 2] = {};             // how far each must be ahead of the end
+    std::array<int16_t, size_t(KEPT) * WIDTH> x[BLOCKS + 1];
+    std::array<float, size_t(KEPT) * SIZE> made;
+};
+
+// The pitch's own say: dB to add to each level and band
+void pitched(const Card& c, float f0, float* env, float* noise);
+
+} // namespace singer
+} // namespace s88

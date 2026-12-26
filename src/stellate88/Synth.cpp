@@ -265,12 +265,14 @@ static void choirSetup(ChoirSetup& cs, const Op& o, const Patch& P, int note, co
     cs.phrase = phrase;
     cs.style = o.vstyle;
     cs.lenMs = lenMs;
-    for (int i = 0; i < 4; ++i) cs.engines[i] = o.seng[i] >= 0 ? o.seng[i] : o.engine;
+    for (int i = 0; i < 4; ++i) cs.engines[i] = std::min(int(SE_SUNG), o.seng[i] >= 0 ? o.seng[i] : o.engine); // (THE SINGER sings alone: a choir's voices are SUNG's)
 }
 
 // The syllable a note sings (noteOn put it in the track's runtime): its own, or a choir part's from the track whose words
 // it sings, or a live note's (the pattern's next in turn). Null: the vowel before, carried on.
-static const Word* sungWord(const Song& S, Engine::TrackRt& rt, int t) {
+const Word* Engine::sungWord(int t) {
+    const Song& S = cur->song;
+    TrackRt& rt = trk[size_t(t)];
     const Track& tr = S.tracks[size_t(t)];
     if (rt.nextU == -2) {
         const Pattern& P = tr.patterns[size_t(std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1))];
@@ -570,7 +572,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             for (const auto& g : tr.allSegs) if (v.nsegs < maxSegs) v.segs[v.nsegs++] = g;
             word = tr.words.empty() ? "ah" : tr.words[0].word.c_str();
         } else {
-            const Word* wd = sungWord(cur->song, rt, t);
+            const Word* wd = sungWord(t);
             sw = wd;
             if (wd != nullptr && !wd->segs.empty()) {
                 for (const auto& g : wd->segs) if (v.nsegs < maxSegs) v.segs[v.nsegs++] = g;
@@ -589,7 +591,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         v.spDone = false;
         for (int i = voiceOp; i < numOps; ++i) { // each VOICE / Neural9 VOX operator its own section
             const Op& o = P.ops[size_t(i)];
-            if (!isSingingOp(o) || !v.choirs[i]) continue;
+            if (!isSingingOp(o) || !v.choirs[i] || (isSinger(o) && !layer && singerOn(t) != nullptr)) continue; // (THE SINGER's own line sings)
             ChoirSetup cs;
             choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
             cs.seed = rnd(t);
@@ -678,7 +680,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     v.graceAt = 0;
     if (v.spOn && v.segs) { // the next word, sung straight on from this one (legato: one breath, the tract gliding)
         {
-            const Word* wd = sungWord(cur->song, rt, v.t);
+            const Word* wd = sungWord(v.t);
             const bool melisma = wd == nullptr || wd->kind == 1;
             // the last word's closing consonants, not sung yet, go on the front of this one ("lis-ten-to": the N
             // carried into "to"), so the vowel sustains to the join and the consonants make the join; on a melisma
@@ -702,7 +704,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
             v.spDone = false;
             for (int vo = 0; vo < numOps; ++vo) { // every section sings it
                 const Op& o = P.ops[size_t(vo)];
-                if (!isSingingOp(o) || !v.choirs[vo]) continue;
+                if (!isSingingOp(o) || !v.choirs[vo] || (isSinger(o) && v.layer < 0 && singerOn(v.t) != nullptr)) continue;
                 ChoirSetup cs;
                 choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, false, rt.nextLen * 15 / std::max(1.f, float(bpm)) * 1000);
                 cs.seed = rnd(v.t);
@@ -1145,6 +1147,13 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         for (int vo = 0; vo < numOps; ++vo) {
             const Op& o = P.ops[size_t(vo)];
             if (!isSingingOp(o)) continue;
+            if (isSinger(o) && v.layer < 0 && singerOn(v.t) != nullptr) { // (THE SINGER's line sings: the voice only lasts as long as its note)
+                anyV = true;
+                opLv[vo] = 0;
+                if (!v.released) allDone = false;
+                else if (v.ops[vo].st && v.ops[vo].st < 4) v.ops[vo].st = 4;
+                continue;
+            }
             Choir* chP = v.choirs[vo];
             if (!chP) continue;
             Choir& ch = *chP;

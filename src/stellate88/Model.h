@@ -366,6 +366,7 @@ struct Op {
     int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
     int out = 0;          // 0 = parent track strip, 1..numGroups = split directly to Submix Chip SUB 1–4
 };
+inline bool isSinger(const Op& o) { return o.type == OP_VOICE && o.engine == 6; } // (THE SINGER, SE_SINGER: SingerTrack.cpp)
 inline bool isSingingOp(const Op& o) { return o.type == OP_VOICE || (o.type == OP_BUILT && o.builtVoxMask != 0); }
 // what a new operator of a type starts with, over Op's defaults (pos, wave and so on)
 void applyTypeDefaults(Op& o, int type);

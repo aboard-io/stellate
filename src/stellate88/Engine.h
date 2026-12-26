@@ -45,6 +45,7 @@
 #include <vector>
 
 namespace s88 {
+namespace singer { class Line; }
 namespace kind { struct Lfo; struct Ctl; }
 struct VoiceBlock;
 class Choir;
@@ -875,6 +876,22 @@ private:
     LagSlot<PadMore> padMore[numTracks];
     // a rack's AUX OUTs (RackOuts.h): the track's buses, made when its song first sends one to a GROUP; which go to one
     // this block (a bit each); each one's delay into its GROUP
+    // THE SINGER (SingerTrack.cpp): a line for each track she sings
+    struct Singers;
+    struct SingersGone { void operator()(Singers* s) const; };
+    std::unique_ptr<Singers, SingersGone> singers;
+    void provisionSingers(const Song& s);
+    singer::Line* singerOn(int t) const;
+    double singerAhead(int t, double tempo) const;
+    float singerPitch(int t, int note) const;
+    double clockOf(double pos) const; // the sample a place in the song falls on (while the song plays)
+    void singerSong(int t, double at, double len, int note, int vel, const Word* w);
+    int singerPress(int t, int note, int vel);
+    void singerLift(int t, int note);
+    void singerForget(int t, double at);
+    void singersStop();
+    bool renderSinger(int t, int i0, int i1);
+    const Word* sungWord(int t);      // the syllable a note sings (Synth.cpp)
     LagSlot<RackOuts> rackOuts[numTracks];
     int auxRoute[numTracks] = {};
     // (the song may have changed since the block began: a GROUP it still has, 1.., or 0)

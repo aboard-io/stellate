@@ -143,15 +143,19 @@ void Planner::begin(const Syllable& s) {
 void Planner::push(const Syllable& s) {
     if (count == 0 && !active) {
         Run onset;
-        double longs[2 * Syllable::MOST], all = 0;
-        for (int i = 0; i < s.nOnset; ++i) add(onset, s.onset[size_t(i)], ONSET);
-        fit(onset, NEVER, longs);
+        double longs[2 * Syllable::MOST], all = 0, least = 0;
+        for (int i = 0; i < s.nOnset; ++i) { add(onset, s.onset[size_t(i)], ONSET); least += onset.least[i]; }
+        // (a line that starts with the song has no time before it: quick consonants, and then a late vowel)
+        fit(onset, std::max(least, s.start - 0.01), longs);
         for (int i = 0; i < onset.n; ++i) all += longs[i];
-        put({ PAU, 0, NONE }, std::max(now, s.start - all), -1, s.level);
+        Syllable first = s;
+        first.start = std::max(s.start, 0.01 + all);
+        first.end = std::max(s.end, first.start + 0.05);
+        put({ PAU, 0, NONE }, first.start - all, -1, s.level);
         for (int i = 0; i < onset.n; ++i) put(onset.said[i], now + longs[i], s.note, s.level);
-        now = s.start;
+        now = first.start;
         mark(0, s.midi, 'a');
-        begin(s);
+        begin(first);
         return;
     }
     if (active && s.start - line.end > GAP) rest();
@@ -259,11 +263,19 @@ void Planner::cut(double t) {
     changed = std::min(changed, t - 0.02);
     trimWaves(t + 0.11);
 }
-void Planner::released(double t) {
-    if (!active) return;
+void Planner::released(double t, bool closes) {
+    if (!active || line.start > t) { // (nothing sung yet, or nothing any more: what was planned goes)
+        active = false;
+        if (count == 0) return;
+        cut(t);
+        line.end = now;
+        put({ PAU, 0, NONE }, NEVER, -1, line.level);
+        now = line.end;
+        return;
+    }
     provide(t);
     Run coda, none;
-    between(line, nullptr, coda, none);
+    if (closes) between(line, nullptr, coda, none);
     cut(std::max(t, line.start + 0.06));
     active = false;
     for (int i = 0; i < coda.n; ++i) put(coda.said[i], now + coda.full[i], line.note, line.level);
@@ -273,6 +285,7 @@ void Planner::released(double t) {
 }
 void Planner::pressed(Syllable s, double t) {
     Run coda, onset;
+    if (active && line.start > t) active = false;
     if (active) {
         provide(t);
         between(line, &s, coda, onset);

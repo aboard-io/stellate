@@ -1,8 +1,14 @@
 // THE SINGER (docs/SINGER.md, "In the engine") against tools/sing, her other half in Python.
-//   s88singer plan     its plans of the six phrases are the ones in tools/sing/phrases
+//   s88singer plan     its plans of the phrases are the ones in tools/sing/phrases
+//   s88singer frames   its net and its voicing give Python's frames (tests/fixtures/singer, by tools/sing/engine/card.py)
+//   s88singer sound    its harmonics are Python's, sample by sample, and its noise is as loud, at other rates too
+//   s88singer line     a line sung as in a song is the same in blocks of any size, and by hand it is never late
+//   s88singer wav FILE PHRASE [RATE]   a phrase as a song sings it
+//   s88singer cost     what it takes on this machine
 #include "../src/stellate88/Json.h"
 #include "../src/stellate88/Maths.h"
-#include "../src/stellate88/SingerPlan.h"
+#include "../src/stellate88/SingerLine.h"
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -15,7 +21,7 @@ using namespace s88::singer;
 namespace {
 int bad = 0;
 void check(bool ok, const std::string& what) { if (!ok) { ++bad; std::printf("FAILED: %s\n", what.c_str()); } }
-const char* const PHRASES[] = { "row", "scale", "leaps", "slow", "fast", "clusters" };
+const char* const PHRASES[] = { "row", "scale", "leaps", "slow", "fast", "clusters", "clementine" };
 
 Json read(const std::string& path) {
     std::ifstream f(path);
@@ -42,6 +48,27 @@ void habitsFrom(const std::string& path, Habits& h) {
         }
 }
 // a phrase, as tools/sing/plan/__main__.py reads it
+struct Notes { std::vector<double> start, end; std::vector<Syllable> said; std::vector<Line::Kind> kind; };
+Notes notesOf(const std::string& name) {
+    const Json j = read("tools/sing/phrases/" + name + ".json");
+    const double beat = 60 / j["tempo"].num();
+    Notes out;
+    std::vector<SungIn> texts;
+    double at = 0;
+    for (const Json& n : j["notes"].items()) {
+        const double lasts = n[1].num();
+        if (n[0].str() != "r") {
+            out.start.push_back(at * beat); out.end.push_back((at + lasts) * beat);
+            texts.push_back({ n[2].str(), "" });
+            out.said.emplace_back();
+            out.said.back().midi = float(midiOf(n[0].str()));
+        }
+        at += lasts;
+    }
+    const std::vector<SungOut> sung = singLine(texts, LANG_EN);
+    for (size_t i = 0; i < sung.size(); ++i) { syllableOf(sung[i].ev, out.said[i]); out.kind.push_back(Line::Kind(sung[i].kind)); }
+    return out;
+}
 void plan(const std::string& name, Planner& p) {
     const Json j = read("tools/sing/phrases/" + name + ".json");
     const double beat = 60 / j["tempo"].num();
@@ -95,7 +122,7 @@ void plans() {
             check(int(a.stress) == int(b["stress"].num() > 0), std::string(name) + ": the same stress");
             static const char* const PARTS[] = { "onset", "nucleus", "coda", "none" };
             check(PARTS[a.part] == b["part"].str(), std::string(name) + ": the same parts");
-            worst = std::max({ worst, std::fabs(a.t0 - b["t0"].num()), std::fabs(a.t1 - b["t1"].num()) });
+                worst = std::max({ worst, std::fabs(a.t0 - b["t0"].num()), std::fabs(a.t1 - b["t1"].num()) });
         }
         const Json& f0 = want["f0"];
         for (int j = 0; j < int(f0.size()); ++j) pitch = std::max(pitch, std::fabs(440 * s88m::exp2((p.pitchAt(j * HOP) - 69) / 12) - f0[j].num()));
@@ -104,11 +131,242 @@ void plans() {
         check(pitch < 5.1e-4, std::string(name) + ": the same pitch, to its three places");
     }
 }
+
+// ---- a whole phrase through the net, her movements and her manner standing still
+struct Still : Net::Told {
+    const Planner* p = nullptr;
+    const Card* c = nullptr;
+    int near = 0;
+    void input(int j, float* x) override {
+        told(*p, *c, j, near, x);
+        std::fill_n(x + INPUTS - WAYS, int(MOVES), 0.f);
+        std::copy_n(c->manner, int(MANNERS), x + INPUTS - MANNERS);
+    }
+};
+std::vector<Frame> sing(const std::string& name, const Card& c, int count) {
+    Planner p;
+    const Json ask = read("tools/sing/phrases/" + name + ".json")["vibrato"];
+    Vibrato v;
+    if (ask.isObject()) v = { float(ask["rate"].num()), float(ask["depth"].num()), float(ask["delay"].num(0.3)) };
+    p.set(&c.habits, 1, v);
+    plan(name, p);
+    Still t;
+    t.p = &p; t.c = &c;
+    static Net net;
+    net.reset();
+    std::vector<Frame> out(static_cast<size_t>(count));
+    std::vector<float> voice(static_cast<size_t>(count));
+    for (int j = 0; j < count; ++j) {
+        while (net.done() <= j) net.step(c, t, j + 1);
+        Frame& f = out[size_t(j)];
+        f.hz = float(std::round(440000 * s88m::exp2((p.pitchAt(j * HOP) - 69) / 12)) / 1000); // (the plan keeps three places)
+        dress(c, net.frame(j), Manners(), f);
+        voice[size_t(j)] = net.frame(j)[BINS + BANDS];
+    }
+    int near = 0;
+    for (int from = 0; from < count;) {
+        near = p.placeOf((from + 0.5) * HOP, near);
+        int to = from;
+        while (to < count && p.placeOf((to + 0.5) * HOP, near) == near) ++to;
+        const Turn turn = decide(p.phone(near).sound, &voice[size_t(from)], to - from);
+        for (int j = from; j < to; ++j) out[size_t(j)].voiced = turn.at(j - from) ? 1.f : 0.f;
+        from = to;
+    }
+    return out;
+}
+bool openCard() {
+    std::ifstream f("ui/cards/singer.bin", std::ios::binary);
+    std::stringstream s;
+    s << f.rdbuf();
+    const std::string b = s.str();
+    const bool ok = loadCard(reinterpret_cast<const uint8_t*>(b.data()), b.size());
+    check(ok, "reads ui/cards/singer.bin");
+    return ok;
+}
+
+void frames() {
+    const Json keep = read("tests/fixtures/singer/frames.json");
+    const int every = keep["every"].integer();
+    for (const char* name : PHRASES) {
+        const Json& k = keep["phrases"][name];
+        const int count = k["frames"].integer();
+        const std::vector<Frame> f = sing(name, *card(), count);
+        const std::string& voiced = k["voiced"].str();
+        int wrong = 0;
+        for (int j = 0; j < count; ++j) wrong += (f[size_t(j)].voiced > 0.5f) != (voiced[size_t(j)] == '1');
+        double env = 0, most = 0, noise = 0;
+        long n = 0, m = 0;
+        for (int i = 0, j = 3; j < count; j += every, ++i) {
+            for (int b = 0; b < BANDS; ++b) if (edgeHz(b + 1) < 8000) { noise += std::fabs(k["noise"][i][b].num() / 100 - double(f[size_t(j)].noise[b])); ++m; }
+            if (voiced[size_t(j)] != '1') continue;
+            for (int b = 0; b < BINS; ++b) if (levelHz(b) < 7500) {
+                const double far = std::fabs(k["env"][i][b].num() / 100 - double(f[size_t(j)].env[b]));
+                env += far; most = std::max(most, far); ++n;
+            }
+        }
+        env /= double(std::max(1L, n)); noise /= double(std::max(1L, m));
+        std::printf("%-9s harmonics %.3f dB apart (at most %.2f), noise %.3f dB, voicing %d of %d frames\n", name, env, most, noise, wrong, count);
+        check(env < 0.05 && most < 0.6, std::string(name) + ": the same envelope");
+        check(noise < 0.08, std::string(name) + ": the same noise");
+        check(wrong * 200 <= count, std::string(name) + ": the same voicing");
+    }
+}
+
+// what a phrase sounds like at a rate, in blocks of `block`
+std::vector<float> sound(const std::vector<Frame>& f, const Studio& s, int parts, size_t total) {
+    std::vector<float> out(total);
+    Sound v;
+    v.reset(1);
+    v.parts = parts;
+    const double span = s.rate * HOP;
+    v.next(s, f[0]);
+    size_t at = 0;
+    for (size_t j = 0; j < f.size() && at < total; ++j) {
+        v.next(s, f[std::min(j + 1, f.size() - 1)]);
+        const size_t to = std::min(total, size_t(std::ceil(double(j + 1) * span - 1e-9)));
+        v.add(s, &out[at], int(to - at), double(at) - double(j) * span);
+        at = to;
+    }
+    return out;
+}
+double power(const std::vector<float>& x) { double p = 0; for (float v : x) p += double(v) * double(v); return p / double(x.size()); }
+
+void sounds() {
+    const Json keep = read("tests/fixtures/singer/frames.json");
+    std::ifstream file("tests/fixtures/singer/tone.bin", std::ios::binary);
+    std::stringstream s;
+    s << file.rdbuf();
+    const std::string bytes = s.str();
+    size_t read = 0;
+    const Studio at48(48000), at44(44100), at96(96000);
+    for (const char* name : PHRASES) {
+        const Json& k = keep["phrases"][name];
+        const int count = k["frames"].integer(), start = k["start"].integer(), n = k["samples"].integer();
+        const std::vector<Frame> f = sing(name, *card(), count);
+        const std::vector<float> tone = sound(f, at48, 1, size_t(count) * 240);
+        double far = 0, all = 0;
+        for (int i = 0; i < n; ++i, read += 2) {
+            const double want = double(int16_t(uint8_t(bytes[read]) | (uint8_t(bytes[read + 1]) << 8))) / 32767, got = double(tone[size_t(start + i)]);
+            far += (want - got) * (want - got); all += want * want;
+        }
+        const double error = 10 * std::log10(far / all);
+        // the noise: as loud as its levels say, and as loud at other rates
+        double said = 0;
+        for (const Frame& x : f) for (float b : x.noise) said += s88m::pow(10.0, double(b) / 10);
+        said /= double(f.size());
+        const double p48 = power(sound(f, at48, 2, size_t(count) * 240)), p44 = power(sound(f, at44, 2, size_t(count * 220.5))), p96 = power(sound(f, at96, 2, size_t(count) * 480));
+        const double t48 = power(tone), t44 = power(sound(f, at44, 1, size_t(count * 220.5)));
+        std::printf("%-9s harmonics %.1f dB under Python's in error; noise %+.2f dB to its levels, %+.2f at 44.1 kHz, %+.2f at 96; harmonics %+.3f at 44.1\n",
+                    name, error, 10 * std::log10(p48 / said), 10 * std::log10(p44 / p48), 10 * std::log10(p96 / p48), 10 * std::log10(t44 / t48));
+        check(error < -26, std::string(name) + ": the same harmonics");
+        check(std::fabs(10 * std::log10(p48 / said)) < 1 && std::fabs(10 * std::log10(p44 / p48)) < 1 && std::fabs(10 * std::log10(p96 / p48)) < 1, std::string(name) + ": noise as loud as it says");
+        check(std::fabs(10 * std::log10(t44 / t48)) < 0.05, std::string(name) + ": as loud at 44.1 kHz");
+    }
+}
+
+// ---- a phrase as the engine sings it: `ahead` seconds before the end of each block, notes are given to the line
+std::vector<float> asInASong(const std::string& name, double rate, int block, double before = 1, Manners m = Manners()) {
+    static Line line;
+    line.reset();
+    const Studio s(rate);
+    const Notes n = notesOf(name);
+    std::vector<float> out(size_t((n.end.back() + before + 1) * rate));
+    size_t given = 0;
+    for (size_t at = 0; at < out.size(); at += size_t(block)) {
+        while (given < n.start.size() && (n.start[given] + before) * rate < double(at + size_t(block)) + 1.7 * rate) {
+            line.sung(std::floor((n.start[given] + before) * rate + 0.5), std::floor((n.end[given] + before) * rate + 0.5), n.said[given].midi, 1, n.kind[given], n.said[given]);
+            ++given;
+        }
+        line.add(*card(), s, m, &out[at], int(std::min(size_t(block), out.size() - at)), at);
+    }
+    check(line.late() == 0, name + ": no frame was late");
+    check(!line.busy(), name + ": she stops when it is over");
+    return out;
+}
+void lines() {
+    const Studio s(48000);
+    for (const char* name : { "clementine", "fast" }) {
+        const std::vector<float> a = asInASong(name, 48000, 128);
+        for (int block : { 1, 64, 441, 4096 }) {
+            const std::vector<float> b = asInASong(name, 48000, block);
+            size_t apart = 0;
+            for (size_t i = 0; i < a.size(); ++i) apart += a[i] != b[i];
+            std::printf("%-9s blocks of %d: %zu samples of %zu differ\n", name, block, apart, a.size());
+            check(apart == 0, std::string(name) + ": the same in blocks of any size");
+        }
+        const double p44 = power(asInASong(name, 44100, 128)), p48 = power(a);
+        std::printf("%-9s at 44.1 kHz: %+.2f dB\n", name, 10 * std::log10(p44 / p48));
+        check(std::fabs(10 * std::log10(p44 / p48)) < 0.2, std::string(name) + ": as loud at 44.1 kHz");
+        // at the very start of a song there is no time for her consonants: she is a little late, and catches up
+        asInASong(name, 48000, 128, 0);
+    }
+    // by hand: keys down and up at any moment
+    static Line line;
+    line.reset();
+    const Notes n = notesOf("clementine");
+    std::vector<float> out(48000 * 20);
+    double loudest = 0;
+    for (size_t at = 0, i = 0; at < out.size(); at += 128) {
+        const double t = double(at) / 48000, step = 0.21 + 0.13 * double(i % 5);
+        static double nextOn = 0, off = -1;
+        static int key = -1;
+        if (at == 0) { nextOn = 0.1; off = -1; key = -1; }
+        if (off >= 0 && t >= off) { line.lift(key); off = -1; }
+        if (t >= nextOn && t < 18) {
+            const int was = key;
+            key = int(n.said[i % n.said.size()].midi);
+            line.press(key, float(key), 1, n.kind[i % n.said.size()], n.said[i % n.said.size()]);
+            if (off >= 0 && was != key) line.lift(was);
+            nextOn = t + step;
+            off = i % 3 == 0 ? t + step * 0.6 : t + step + 0.02;
+            ++i;
+        }
+        line.add(*card(), s, Manners(), &out[at], 128, at);
+    }
+    for (float x : out) loudest = std::max(loudest, double(std::fabs(x)));
+    std::printf("by hand   %d frames late, %.3f rms, peak %.2f\n", line.late(), std::sqrt(power(out)), loudest);
+    check(line.late() == 0, "by hand: no frame was late");
+    check(!line.busy(), "by hand: she stops");
+    check(loudest < 1.5 && power(out) > 1e-4, "by hand: a voice, and no louder than one");
+}
+void wav(const std::string& path, const std::string& name, int rate) {
+    // (from where the phrase's plan begins, so that tools/sing/tests can measure the one by the other)
+    std::vector<float> x = asInASong(name, rate, 128);
+    x.erase(x.begin(), x.begin() + long((1 - read("tools/sing/phrases/" + name + ".plan.json")["beats"][0].num()) * rate + 0.5));
+    const float gain = float(s88m::pow(10.0, double(card()->gain) / 20));
+    std::ofstream f(path, std::ios::binary);
+    const auto u32 = [&](uint32_t v) { for (int i = 0; i < 4; ++i) f.put(char(v >> (8 * i))); };
+    f << "RIFF"; u32(uint32_t(36 + x.size() * 2)); f << "WAVEfmt "; u32(16); u32(1 | (1 << 16)); u32(uint32_t(rate)); u32(uint32_t(rate * 2)); u32(2 | (16 << 16));
+    f << "data"; u32(uint32_t(x.size() * 2));
+    for (float v : x) { const int16_t i = int16_t(std::max(-32767.f, std::min(32767.f, v * gain * 32767))); f.put(char(i & 255)); f.put(char(i >> 8)); }
+}
+
+void cost() {
+    using clock = std::chrono::steady_clock;
+    const auto since = [](clock::time_point t) { return std::chrono::duration<double>(clock::now() - t).count(); };
+    auto t = clock::now();
+    const Studio s(48000);
+    std::printf("the noise and the phases: %.0f ms, once\n", since(t) * 1000);
+    t = clock::now();
+    const std::vector<Frame> f = sing("slow", *card(), 3000);
+    std::printf("the net: %.2f%% of a core\n", since(t) / 15 * 100);
+    t = clock::now();
+    const std::vector<float> x = sound(f, s, 3, 3000 * 240);
+    std::printf("the sound: %.2f%% of a core (%.3f)\n", since(t) / 15 * 100, std::sqrt(power(x)));
+    std::printf("a singer: %.0f kB of memory; all of them, %.1f MB\n", double(sizeof(Line)) / 1000, 2.1 + 20 * 57000 * 2 / 1e6);
+}
 } // namespace
 
 int main(int argc, char** argv) {
     const std::string what = argc > 1 ? argv[1] : "";
     if (what.empty() || what == "plan") plans();
+    if (what != "plan" && openCard()) {
+        if (what.empty() || what == "frames") frames();
+        if (what.empty() || what == "sound") sounds();
+        if (what.empty() || what == "line") lines();
+        if (what == "cost") cost();
+        if (what == "wav" && argc > 3) wav(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 48000);
+    }
     std::printf(bad ? "%d failed\n" : "ok\n", bad);
     return bad != 0;
 }
