@@ -45,6 +45,7 @@ struct Stroke {
     float wet = 0;              // how much the same key was still sounding from its last stroke, 0..1
     float length = 0;           // seconds the note is written to last (0: not known, a live one)
     uint32_t dice = 1;          // this note's own
+    float since = 9;            // seconds since the stroke before it began
     float carry = 0;            // a slurred note: the push the last one ended on, in dB
     float deep = 0, peak = .5f, kept = 0; // (held(): how far it swells, where, and how long a live one is taken to be)
     // the note's own dice, and what is thrown for the whole of it
@@ -108,6 +109,7 @@ struct Arm {
             // going on the beat, coming back off it, whatever the pace of the run
             const float gap = ago(before, at, now, sr, rate), step = written && before.at >= 0 ? float(std::clamp(at - before.at, 0., 99.)) : gap * rate;
             const float pace = step < .8f ? .5f : step < 1.6f ? 1.f : step < 2.6f ? 2.f : 3.f;
+            last.since = gap;
             const bool turns = gap < QUICK;
             last.weak = turns && (written ? (std::llround(std::fmod(x, 48.) / double(pace)) & 1) != 0 : !last.weak);
             last.turn = turns ? last.weak ? .5f : -.5f : 0.f;
@@ -153,6 +155,20 @@ inline Held held(const Stroke& s, float t) {
     h.push = room * (deep * arch * in + in * (.75f * slow + .22f * quick)) + s.carry * (1 - in);
     h.cents = in * (room * 1.3f * arch + 2.6f * restless(s.dice ^ 0x77u, 1.1 * u) + 1.1f * restless(s.dice ^ 0xa11u, 4.7 * u));
     return h;
+}
+
+// How a bow comes on, in dB under what it comes to: it takes the string at once, then the arm gathers speed over a quarter of a second,
+// and no two strokes alike. Read off 360 notes of the violin, the viola and the cello in two libraries (tools/listen/spread.py comes): at 60 ms they are
+// 6 to 9 dB under their loudest, at 100 ms 4 to 6, at 160 ms 3 to 4, and half of them are within 5 dB of each other. A quick stroke
+// has no time for it. The arm gives back what the note loses by it, over the whole note: as long as it is written, or by hand half the time since the last.
+inline float comes(const Stroke& s, float t, float depth, float quick) {
+    Dice d(s.dice ^ 0x6217u);
+    const float a = d.throw_(), b = d.throw_();
+    const float room = (s.length > 0 ? std::clamp((s.length - .07f) / .2f, 0.f, 1.f) : 1.f) * (1 - quick);
+    const float deep = std::clamp(depth * (1 + .5f * a - .15f * s.force), 0.f, 2.2f * depth), over = .34f * (1 + .22f * b);
+    const float lasts = s.length > 0 ? s.length : std::min(1.5f, .55f * s.since), back = .34f * depth * std::min(1.f, .26f / std::max(lasts, .1f));
+    const float x = std::max(0.f, 1 - t / over);
+    return room * (back - deep * x * (.5f + .5f * x));
 }
 
 inline float pushAt(const Stroke& s, float t) { return held(s, t).push; }

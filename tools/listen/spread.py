@@ -2,6 +2,9 @@
   python3 -I tools/listen/spread.py strokes          one note struck again and again, by family, from the recordings (~/dev/stellate-ref)
   python3 -I tools/listen/spread.py phrases          the notes of played phrases, each against the line through its neighbours (Philharmonia)
   python3 -I tools/listen/spread.py held             long notes: how level, colour and pitch go, slowly and quickly
+  python3 -I tools/listen/spread.py comes            how a note comes on: dB under its loudest, moment by moment, and how far notes differ in it
+  python3 -I tools/listen/spread.py partials         long notes: how far each partial goes its own way (a tone stands still when they do not)
+  python3 -I tools/listen/spread.py ours DIR...      those two for our own: held-NAME-KEY-*.wav (3 s), rep-NAME-KEY-*.wav (struck every .6 s from .05, held .3)
   python3 -I tools/listen/spread.py file KEY WAV...  the same for our own sound: a WAV with one note played again and again
 Needs numpy and ffmpeg. The recordings are read where they lie and nothing of them is kept."""
 import glob, io, os, re, subprocess, sys, tempfile, zipfile
@@ -164,6 +167,85 @@ def held():
     table('accordion', rows)
 
 
+IOWA = (('flute', 'flutes-reeds/flute-iowa/notes/Flute.vib*'), ('flute, straight', 'flutes-reeds/flute-iowa/notes/Flute.nonvib*'), ('oboe', 'flutes-reeds/oboe-iowa/notes/*'), ('clarinet', 'flutes-reeds/clarinet-bb-iowa/notes/*'), ('bassoon', 'flutes-reeds/bassoon-iowa/notes/*'),
+        ('alto sax', 'winds-iowa/notes/AltoSax.Vib*'), ('alto sax, straight', 'winds-iowa/notes/AltoSax.NoVib*'), ('trumpet', 'winds-iowa/notes/Trumpet*'), ('trombone', 'winds-iowa/notes/TenorTrombone*'), ('horn', 'winds-iowa/notes/Horn*'), ('tuba', 'winds-iowa/notes/Tuba*'))
+COMES = (.01, .02, .03, .045, .06, .08, .1, .13, .16, .2, .3)
+BOWED = (('violin', 'arco-normal'), ('viola', 'arco-normal'), ('cello', 'arco-normal'), ('double bass', 'arco-normal'))
+BLOWN = tuple((z, 'normal') for z in ('flute', 'oboe', 'clarinet', 'bassoon', 'saxophone', 'trumpet', 'trombone', 'french horn', 'tuba'))
+
+
+def coming(x):
+    if len(x) < SR // 4: return None
+    e = 10 * np.log10(np.convolve(x ** 2, np.ones(int(.008 * SR)) / int(.008 * SR), 'same') + 1e-12); e = e[np.argmax(e > e[:int(.6 * SR)].max() - 24):][:int(.35 * SR)]
+    return [e[int(t * SR)] - e.max() for t in COMES] if len(e) >= int(.31 * SR) else None
+
+
+def own_way(x, f):
+    """the note's body alone, on its own pitch: each partial's level, the part that moves within half a second (sd) and the rest (range), dB, low, middle and high partials"""
+    if len(x) < SR: return None
+    e = np.convolve(x ** 2, np.ones(int(.1 * SR)) / int(.1 * SR), 'same'); off = np.flatnonzero(e <= e.max() * 10 ** -.9); top = int(np.argmax(e))
+    a = max(off[off < top], default=0); b = min(off[off > top], default=len(x)); x = x[a + int(.15 * (b - a)):b - int(.12 * (b - a))]
+    if len(x) < SR: return None
+    P = np.abs(np.fft.rfft(x * np.hanning(len(x)), 4 * len(x))); at = lambda h: P[min(len(P) - 1, int(round(h * 4 * len(x) / SR)))]
+    f *= 2 ** (max(range(-60, 61, 2), key=lambda c: sum(at(k * f * 2 ** (c / 1200)) for k in range(1, 6))) / 1200)
+    hop, N = int(.01 * SR), int(max(.05, 6 / f) * SR); k = np.arange(1, min(12, int(SR * .42 / f)) + 1); E = np.exp(-2j * np.pi * f * np.outer(k, np.arange(N) / SR)) * np.hanning(N)
+    H = 20 * np.log10(np.abs(np.stack([E @ x[i:i + N] for i in range(0, len(x) - N, hop)], 1)) + 1e-9)
+    if H.shape[1] < 70: return None
+    slow = np.stack([np.convolve(np.pad(h, 25, 'edge'), np.ones(51) / 51, 'valid') for h in H])[:, 25:-25]; quick = np.clip(H[:, 25:-25] - slow, -12, 12)
+    part = lambda v, a, b: float(v[a:b].mean()) if len(v) > a + 1 else np.nan
+    return [part(quick.std(1), 0, 3), part(quick.std(1), 3, 7), part(quick.std(1), 7, 12), part(np.ptp(slow, 1), 0, 3), part(np.ptp(slow, 1), 3, 7), part(np.ptp(slow, 1), 7, 12)]
+
+
+def comes_row(name, rows):
+    rows = [r for r in rows if r]
+    if rows: a, b, c = np.percentile(np.array(rows), [25, 50, 75], axis=0); print('%-18s %3d ' % (name[:18], len(rows)) + ' '.join('%3.0f[%2.0f]' % v for v in zip(b, c - a)), flush=True)
+
+
+def partials_row(name, rows):
+    rows = [r for r in rows if r]
+    if rows: print('%-18s %3d ' % (name[:18], len(rows)) + ' '.join('%5.1f' % v for v in np.nanmedian(np.array(rows), 0)), flush=True)
+
+
+def head(which): print('%-22s' % '' + (' '.join('%-7d' % (1000 * t) for t in COMES) + '  ms: dB under the loudest [between the quarters]' if which == 'comes' else 'quick, partials 1-3, 4-7, 8-12 | slow, the same'))
+
+
+def recorded(which):
+    head(which); short = '_(05|1|15)_' if which == 'comes' else '_(15|long)_'
+    for name in ('Violin', 'Viola', 'Violoncello', 'Contrabass'):
+        rows = []
+        for f in sorted(glob.glob(REF + '/strings/tinysol/Strings/%s/ordinario/*.wav' % name))[::5]:
+            m = re.search(r'-([A-G])(#?)(\d)-', f); x = load(f); rows.append(coming(x) if which == 'comes' else own_way(x, 440 * 2 ** ((NAMES[m[1]] + len(m[2]) + 12 * (int(m[3]) + 1) - 69) / 12)))
+        (comes_row if which == 'comes' else partials_row)('ircam ' + name, rows)
+    for name, where in IOWA:
+        rows = []
+        for f in sorted(glob.glob(REF + '/' + where))[::2]:
+            m = re.search(r'\.([A-G])(b?)(\d)\.', f)
+            if m: x = load(f); rows.append(coming(x) if which == 'comes' else own_way(x, 440 * 2 ** ((NAMES[m[1]] - len(m[2]) + 12 * (int(m[3]) + 1) - 69) / 12)))
+        (comes_row if which == 'comes' else partials_row)('iowa ' + name, rows)
+    for z, how in BOWED + BLOWN:
+        rows = []
+        for i, (name, x) in enumerate(phil(z, short + '.*' + how)):
+            m = re.search(r'_([A-G]s?\d)_', name)
+            if i % 3 or not m or 'cresc' in name or len(rows) >= 60: continue
+            rows.append(coming(x) if which == 'comes' else own_way(x, 440 * 2 ** ((key_of(m[1]) - 69) / 12)))
+        (comes_row if which == 'comes' else partials_row)(z, rows)
+
+
+def comes(): recorded('comes')
+def partials(): recorded('partials')
+
+
+def ours(*folders):
+    for d in folders:
+        on, own = defaultdict(list), defaultdict(list)
+        for f in sorted(glob.glob(d + '/*.wav')):
+            m = re.match(r'(held|rep)-(.*?)-(\d+)-', os.path.basename(f)); x = load(f) if m else None
+            if m and m[1] == 'rep': on[m[2]] += [coming(x[int((.05 + .6 * i) * SR):int((.65 + .6 * i) * SR)]) for i in range(1, 10)]
+            elif m: own[m[2]].append(own_way(x[:3 * SR], 440 * 2 ** ((int(m[3]) - 69) / 12)))
+        for which, rows, row_ in (('comes', on, comes_row), ('partials', own, partials_row)):
+            if rows: head(which); [row_('ours ' + n, v) for n, v in rows.items()]
+
+
 if __name__ == '__main__':
     what = sys.argv[1] if len(sys.argv) > 1 else ''
     if what == 'file':
@@ -172,5 +254,6 @@ if __name__ == '__main__':
             x = load(w); N = cut(x); row(os.path.basename(w), [[stroke(np.append(np.zeros(200), x[a:b])) for a, b in N[1:]]])
             v = held_one(x[N[0][0]:N[0][1]], f) if len(N) == 1 else None
             if v and len(v[0]) > 55: table('  held', [moves(*v)])
-    elif what in ('strokes', 'phrases', 'held'): globals()[what]()
+    elif what == 'ours': ours(*sys.argv[2:])
+    elif what in ('strokes', 'phrases', 'held', 'comes', 'partials'): globals()[what]()
     else: print(__doc__); sys.exit(1)
