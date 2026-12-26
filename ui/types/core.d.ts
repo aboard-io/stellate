@@ -767,6 +767,7 @@ interface S88ChordWhyApi {
   inversions(list: any[], key: any, i: number, o?: { turns?: boolean }): ChordTurn[];
   smooth(list: any[], key: any): any[];
   under(list: any[], key: any, i: number): { how: string; note: string } | null;
+  /** a chord so many semitones over home, as the key writes it */ chord(key: any, over: number, q: string, as?: string): any;
   name(ch: any, key: any): string;
   members(ch: any, key: any): { pc: number; name: string; interval: number }[];
   pairs(a: number[], b: number[]): { stay: number[]; moves: [number, number][]; gone: number[]; come: number[] };

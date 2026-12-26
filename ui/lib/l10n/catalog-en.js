@@ -1043,6 +1043,7 @@ fxface-close = Close
 fxface-switch = { $name } on or off
 fxface-open = Open { $name }
 fxface-remove = Remove { $name }
+kit-copy = Copy { $name }
 kit-move-earlier = Move { $name } earlier
 kit-move-later = Move { $name } later
 fxface-live = Live
@@ -4153,6 +4154,32 @@ chord-help-two-above = One key above home, and in this scale it belongs. It pres
 chord-help-two-bright = II with a high third: the raised fourth of the lydian scale, bright and floating.
 chord-help-two-minor = The start of a two, five, one in a minor key. Its low fifth makes it uneasy.
 chord-help-whole-step = A step below home, in minor. It comes home with no sharp pull, as in much folk and rock.
+chords-add = Add a chord
+chords-add-after = Add a chord after it
+chords-after = After { $chord }
+chords-changed-in = { $count ->
+   *[other] Changed in { $count } parts, which play the same chords: { $parts }
+    }
+chords-copy = Copy it
+chords-earlier = Move it earlier
+chords-edit = Open the editor
+chords-hear = Hear it
+chords-in = { $chord } in { $part }
+chords-later = Move it later
+chords-longer = A beat longer
+chords-one-is-left = A part keeps one chord at least. Change it, or add another first.
+chords-run-past = { $part } ends after { $bars ->
+    [one] { $bars } bar
+   *[other] { $bars } bars
+    }. The last { $lost ->
+    [one] beat is
+   *[other] { $lost } beats are
+    } not heard in it.
+chords-shorter = A beat shorter
+chords-turn-down = Turn it down
+chords-turn-up = Turn it up
+chord-why-above-home = Lean on home from above
+chord-why-above-home-says = { $note } lies one key over home, { $home }, and presses down onto it.
 chord-why-again = Let it last
 chord-why-again-says = The same notes again, so the tune has longer over them.
 chord-why-amen = Home by the gentle road
@@ -4169,8 +4196,14 @@ chord-why-bright-four = Brighten the minor sound
 chord-why-bright-two = Brighten the second
 chord-why-brightens = Brighten one note
 chord-why-brightens-says = { $from } rises one key to { $to }, and the chord turns from minor to major.
-chord-why-colours = Add one note
-chord-why-colours-says = { $before } stays, and { $note } joins it as a colour.
+chord-why-colours = { $count ->
+    [one] Add one note
+   *[other] Fill it out
+    }
+chord-why-colours-says = { $count ->
+    [one] { $before } stays, and { $note } joins it as a colour.
+   *[other] { $before } stays, and { $note } join it as colours.
+    }
 chord-why-darkens = Darken one note
 chord-why-darkens-says = { $from } falls one key to { $to }, and the chord turns from major to minor.
 chord-why-five-of-three = Lean towards home
@@ -4196,8 +4229,14 @@ chord-why-leading = Sharpen the pull home
 chord-why-leans = Lean on the next chord
 chord-why-leans-on = Set it moving
 chord-why-leans-on-says = { $before } stays, and { $note } joins it. Now the chord leans on { $to }.
-chord-why-lets-go = Let one note go
-chord-why-lets-go-says = All its notes were in { $before }. { $note } leaves, and what is left sounds plainer.
+chord-why-lets-go = { $count ->
+    [one] Let one note go
+   *[other] Make it plain
+    }
+chord-why-lets-go-says = All its notes were in { $before }. { $count ->
+    [one] { $note } leaves
+   *[other] { $note } leave
+    }, and what is left sounds plainer.
 chord-why-new-note = Bring in a new colour
 chord-why-new-note-says = { $count ->
     [one] { $notes } comes from outside the scale. Listen for where it wants to go.
@@ -4379,10 +4418,6 @@ daw-bars = { $value ->
        *[other] { $part }, { $value } bars
     }
 daw-bass = Bass
-daw-beats = { $value ->
-        [one] One beat
-       *[other] { $value } beats
-    }
 daw-before-the-effects = Before the effects
 daw-bright = Bright
 daw-can-be-changed-alone = can be changed alone
@@ -4391,7 +4426,6 @@ daw-change-over-the-song = Change over the song…
 daw-change-the-kit = Change the kit
 daw-change-the-sound = Replace instrument
 daw-change-the-sound-item = Replace instrument…
-daw-chord = Chord
 daw-chord-major = Major
 daw-chord-minor = Minor
 daw-chords = Chords…
@@ -4414,7 +4448,6 @@ daw-desk-row = { $named ->
    *[no] ({ $part }) { $places }.
     }
 daw-desk-why = { $why }.
-daw-different-chords-for = Different chords for { $part }
 daw-drag-to-make-longer-or-shorter = Drag to make { $part } longer or shorter
 daw-drift-and-wear = Drift and wear
 daw-drive = Drive
@@ -4443,9 +4476,7 @@ daw-forget-what-it-learnt = Forget what it learnt
 daw-forgotten = Forgotten
 daw-from = { $track }, { $pattern } from { $scene }
 daw-glide = Glide
-daw-goes-well-here = Goes well here
 daw-grit = Grit
-daw-hear-it-or-change-it = Hear it, or change it
 daw-hear-this-alone = Hear this alone
 daw-here-is-a-song-it-s = Here is a { $name } song. It’s yours to change
 daw-high-notes-are-brighter = High notes are brighter
@@ -4455,7 +4486,6 @@ daw-hold-it-while-the-song-plays = { $value }, { $about }. Hold it while the son
 daw-how-far-from-the-grid-it = How far from the grid it strays
 daw-how-far-the-filter-s-shape = How far the filter’s shape moves it
 daw-how-it-plays = How it plays
-daw-how-long-it-lasts = How long it lasts
 daw-how-much-goes-to-the = How much goes to the { $name }
 daw-how-much-of-it-you-hear = How much of it you hear
 daw-how-much-of-the-top-is = How much of the top is left after the drive
@@ -4470,7 +4500,6 @@ daw-it-couldn-t-be-exported = It couldn’t be exported: { $error }
 daw-it-couldn-t-be-written = It couldn’t be written: { $error }
 daw-it-s-already-balanced = It’s already balanced
 daw-keys-strings-voices-synths = Keys, strings, voices, synths
-daw-kind = Kind
 daw-kinds-of-sound = Kinds of sound
 daw-knobs-follow-the-cube = Knobs follow the cube
 daw-learn-my-changes = Learn my changes
@@ -4483,7 +4512,6 @@ daw-listen-on = Listen on
 daw-listening = Listening…
 daw-loose = Loose
 daw-louder-or-softer-into-the-drive = Louder or softer into the drive
-daw-make-every-sound-follow = Make every sound follow
 daw-make-this-one-different = Make this one different
 daw-making-the-file = Making the file…
 daw-making-the-file-progress = Making the file, { $done }
@@ -4514,17 +4542,14 @@ daw-name = Name
 daw-narrower = Narrower
 daw-new-empty = New, empty
 daw-new-song = New song
-daw-next = Next
 daw-no-console = No console
 daw-no-microphone = No microphone
-daw-no-sound-follows-them-yet = No sound follows them yet.
 daw-no-sound-is-called-that = No sound is called that.
 daw-none = None
 daw-not-in-time = Free
 daw-nothing-was-recorded = Nothing was recorded
 daw-off = Off
 daw-on = On
-daw-only-changes-now = Only { $part } changes now
 daw-opens-or-shuts-as-each-note = Opens or shuts as each note starts
 daw-pad-number = Pad { $index }
 daw-pads = Pads
@@ -4578,7 +4603,6 @@ daw-recording-bars = { $count ->
 daw-recording-now = Recording…
 daw-release = Release
 daw-remove = Remove { $name }
-daw-remove-chord = Remove { $chord }
 daw-rename = Rename…
 daw-repeat-it = Repeat it
 daw-parts = Parts
@@ -4613,12 +4637,8 @@ daw-the-console-s = The console’s
 daw-the-notes = The notes
 daw-the-pad = The pad
 daw-the-whole-song = The whole song
-daw-these-chords-play-in = These chords play in { $part }.
-daw-these-chords-play-in-places = These chords play in { $count } places.
 daw-these-speakers = These speakers
-daw-they-move = They move { $name }.
 daw-this-row-plays-recordings = This row plays recordings.
-daw-this-song-has-no-chords-yet = This song has no chords yet.
 daw-this-sound-has-all-the-patterns = This sound has all the patterns it can hold
 daw-touch = Touch
 daw-track-pattern = { $state ->
@@ -4630,7 +4650,6 @@ daw-tune = Tune
 daw-undo-brings-your-mix-back = { $name }. Undo brings your mix back
 daw-unnamed-part = Part
 daw-what-they-move = What they move
-daw-where-they-play = Where they play
 daw-which-model = Which model
 daw-whole-kit = Whole kit
 daw-whole-song = Master
@@ -5065,35 +5084,59 @@ freeform-warp-points = { $count ->
 grid-less = Less
 grid-less-of = Less of { $name }
 grid-more-of = More of { $name }
-harmony-1st = 1st
-harmony-2nd = 2nd
-harmony-3rd = 3rd
-harmony-adds-it-after = Adds it after
+harmony-adds-after = Add after { $chord }
+harmony-adds-it = Add it
+harmony-another-bass = Another note below
 harmony-as-it-is = As it is
-harmony-bass = Bass
+harmony-bass-goes = { $way ->
+    [up] bass { $from } up { $far } to { $to }
+    [down] bass { $from } down { $far } to { $to }
+   *[stays] bass stays on { $to }
+    }
 harmony-bass-note = Bass note
 harmony-beats = { $count ->
     [one] { $chord }, { $numeral }, one beat
    *[other] { $chord }, { $numeral }, { $count } beats
     }
 harmony-borrowed-from = Borrowed from { $name }
-harmony-changes = Changes { $chord }
-harmony-changes-this-one = Changes this one
+harmony-changes = Change { $chord }
+harmony-chord-hands = Press to hear it. Drag along to move it, up or down to turn it. The right button has more
 harmony-chords = Chords
 harmony-chords-along-the-part = Chords along the part
 harmony-chords-that-fit = Chords that fit
 harmony-circle-of-fifths = Circle of fifths
 harmony-different-chords-for = Different chords for { $part }
-harmony-does-adds-it = Adds it
-harmony-does-changes = Changes…
-harmony-does-hears-it = Hears it
-harmony-drag-it-to-another-place-its = Drag it to another place. Its right edge sets how long it lasts
+harmony-does-hears-it = Only hear it
+harmony-edge = Drag to make it longer or shorter
+harmony-effect-away = Move on
+harmony-effect-colour = Colour
+harmony-effect-home = Home
+harmony-effect-surprise = Surprise
+harmony-effect-tension = Tension
+harmony-enters = { $count ->
+    [one] { $notes } joins
+   *[other] { $notes } join
+    }
+harmony-far = { $by ->
+    [1] a semitone
+    [2] a tone
+   *[other] { $by } semitones
+    }
+harmony-fits = { $long }, as long as { $part }
 harmony-follow-as-written = As written
 harmony-follow-by-semitones = By semitones
 harmony-follow-chord-notes = Chord notes
 harmony-follow-in-the-scale = In the scale
+harmony-goes-round = { $whole ->
+    [yes] { $long }, heard { $times } times in { $part }
+   *[no] { $long }, heard over and over in { $part }, and cut off where it ends
+    }
 harmony-hear-them-round = Hear them round
 harmony-held-bass = Held bass
+harmony-held-under = { $how ->
+    [held] { $note } is held under these chords, so a turn moves only the notes over it.
+   *[root] { $note } is played below the chord, so a turn moves only the notes over it.
+    }
 harmony-held-under-the-rest = Held under the rest
 harmony-how-each-sound-follows = How each sound follows
 harmony-how-follows-the-chords = How { $name } follows the chords
@@ -5103,6 +5146,7 @@ harmony-how-many-beats = { $count ->
     }
 harmony-in = In { $value } { $name }
 harmony-in-the-key = { $chord }, in the key
+harmony-instead = What could stand here instead
 harmony-inversion = Inversion
 harmony-key = Key
 harmony-kind = Kind
@@ -5122,51 +5166,59 @@ harmony-kind-sus-4 = Sus 4
 harmony-known-progressions = Known progressions
 harmony-lattice = Lattice
 harmony-lattice-of-fifths-and-thirds = Lattice of fifths and thirds
+harmony-leads-best = leads best
+harmony-length = Length
 harmony-length-of = Length of { $name }
 harmony-lowest-note = Lowest note
 harmony-make-every-sound-follow = Make every sound follow
-harmony-no-chords-yet = No chords yet
-harmony-none = None
-harmony-numeral-inverted = { $inversion ->
-    [1] { $numeral }, 1st inversion
-    [2] { $numeral }, 2nd inversion
-   *[3] { $numeral }, 3rd inversion
+harmony-more = More about chords
+harmony-moves = { $way ->
+    [up] { $from } up { $far } to { $to }
+   *[down] { $from } down { $far } to { $to }
     }
-harmony-often-after = Often after { $name }
+harmony-none = None
+harmony-notes = Notes
+harmony-notes-about = Show every note of each chord, and where it goes
 harmony-only-changes-now = Only { $part } changes now
+harmony-of-the-key = in the key
+harmony-offered = offered next
+harmony-own-bass = { $note } was put below it by hand. Press one of these to have a note of the chord there.
+harmony-own-notes = Its notes were placed by hand. Press one of these to have them placed for you.
 harmony-part = Part
-harmony-press-one-in-the-pictures-to = Press one in the pictures to start.
+harmony-past-the-end = { $part } ends after { $bars }. The last { $lost } are not heard in it.
+harmony-place-for-me = Place the notes for me
 harmony-pressing-a-chord = Pressing a chord
-harmony-pressing-a-chord-below = Pressing a chord below
-harmony-repeat-it = Repeat it
-harmony-root = Root
 harmony-root-below = Root below
 harmony-scale = Scale
+harmony-shared = { $count ->
+   *[other] { $count } parts play these chords: { $parts }.
+    }
+harmony-smooth-about = Turn the chords so that the bass moves by the smallest steps
+harmony-smooth-already = The bass moves as little as it can already.
 harmony-smooth-voices = Smooth voices
+harmony-smoothed = { $count ->
+    [one] Turned one chord: { $chords }. The bass moves { $now } keys in all, not { $before }.
+   *[other] Turned { $count } chords: { $chords }. The bass moves { $now } keys in all, not { $before }.
+    }
+harmony-stay = { $count ->
+    [one] { $notes } stays
+   *[other] { $notes } stay
+    }
 harmony-stop = Stop
 harmony-the-notes-of-each-chord-drag = The notes of each chord. Drag one up or down
-harmony-these-chords-play-in-places-this = These chords play in { $count } places. This gives this part
-    its own
 harmony-this-chord = This chord
 harmony-this-song-has-no-chords-yet = This song has no chords yet.
 harmony-to-start = To start
-harmony-voice-leading = { $count ->
-        [0] All in the key.
-        [one] { $notes } is outside the key.
-       *[other] { $notes } are outside the key.
-    }{ $motion ->
-        [none] { "" }
-        [held] { " " }To { $next }, every note stays in place.
-       *[some] { " " }{ $stay ->
-            [0] To { $next }, every note moves.
-            [one] To { $next }, one note stays in place.
-           *[other] To { $next }, { $stay } notes stay in place.
-        } { $most ->
-            [one] The largest move is one semitone.
-           *[other] The largest move is { $most } semitones.
-        }
-    }
+harmony-try = Hear the move to { $chord }
+harmony-turn-and-why = { $turn } · { $why }
+harmony-turn-first = 1st inversion
+harmony-turn-heard = Hear them round plays the lowest note. The sounds of this song follow the chord, and choose their own.
+harmony-turn-root = root position
+harmony-turn-second = 2nd inversion
+harmony-turn-third = 3rd inversion
 harmony-voice-of = Voice { $index } of { $name }
+harmony-what-next = What could come next
+harmony-why-below = { $note } below:
 host-error-at-line = Line { $line }: { $error }
 io-active = Active
 io-add-bus = Add bus
@@ -5898,7 +5950,6 @@ recording-what-a-drag-does = What a drag does
 recording-what-it-is = What it is
 room-open-error = This room did not open: { $error }
 room-opening = Opening…
-rooms-all-chords = All the chords
 rooms-closer = Rooms
 rooms-compose = Compose
 rooms-decks = Decks

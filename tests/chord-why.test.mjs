@@ -54,7 +54,7 @@ const testFacts = (l, s, b, i, f, say) => {
 const testReason = (l, s, b, n, i, w, say) => {
   const set = k => k < 0 ? null : new Set(M.chordPcs(l[k], s.key, s.scale).tones.map(t => mod(M.chordPcs(l[k], s.key, s.scale).root + t))), p = set(b), x = set(i), y = set(n), a = w.a, home = mod(s.key), one = (u, v) => mod(pcOf(v) - pcOf(u)) === 1;
   if (w.id === 'keeps-all') claim([...p].every(q => x.has(q)) && x.size === p.size + 1 && !p.has(pcOf(a.note)), () => say() + ': all of the chord before is there');
-  if (w.id === 'lets-go') claim([...x].every(q => p.has(q)) && !x.has(pcOf(a.note)), () => say() + ': one note left');
+  if (w.id === 'lets-go') claim([...x].every(q => p.has(q)) && p.size - x.size === a.count, () => say() + ': it leaves, and nothing comes');
   if (w.id === 'one-thread') claim([...x].filter(q => p.has(q)).join() === String(pcOf(a.note)), () => say() + ': one note in both');
   if (w.id === 'arrives' || w.id === 'not-yet') claim(one(a.lead, a.home) && p.has(pcOf(a.lead)) && x.has(home) && pcOf(a.home) === home, () => say() + ': the leading note rises home');
   if (w.id === 'own-pull') claim(one(a.lead, a.to) && x.has(pcOf(a.lead)) && y.has(pcOf(a.to)), () => say() + ': its third leads to the next root');

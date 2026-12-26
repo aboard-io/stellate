@@ -49,9 +49,9 @@ const name = (ch, s) => {
 const chord = (s, r, q, as) => {
   const all = M.SCALES[s.scale || 'MAJOR'], sc = all && all.length === 7 ? all : M.SCALES.MAJOR, at = mod(r);
   let d = sc.indexOf(at), sign = '';
-  if (d < 0 && as !== '#') { d = sc.indexOf(mod(at + 1)); sign = 'b'; }
-  if (d < 0) { d = sc.indexOf(mod(at - 1)); sign = '#'; }
-  if (d < 0) { d = sc.indexOf(mod(at + 1)); sign = 'b'; }
+  // (sharp or flat, by the side of the key it lies on in the circle of fifths: F# and C#m, but Bb and Fm in C)
+  const major = H.fifths(s).pairs[0].pc, near = q === 'DIM' || q === 'M7B5' ? 1 : family(q) === 'minor' ? 3 : 0, sharp = as === '#' || mod((mod((s.key || 0) + at) + near - major) * 7) < 7;
+  for (const way of sharp ? [-1, 1] : [1, -1]) if (d < 0) { d = sc.indexOf(mod(at + way)); sign = way < 0 ? '#' : 'b'; }
   return { deg: sign + STEP[Math.max(0, d)], q, inv: 0, beats: 4 };
 };
 
@@ -152,7 +152,11 @@ const at = (list, s, i, o = {}) => {
       const add = facts.added[0], over = x.keys.find(k => k.name === add)?.interval;
       if (over === 11) return say('shimmers', 'colour', { note: add, root: x.keys[0].name });
       if (over === 10 && x.seven) return say('leans-on', 'tension', { note: add, next: chord(s, x.r + 5, 'MAJ'), to: name(chord(s, x.r + 5, 'MAJ'), s) });
-      return say(over === 10 ? 'widens' : 'colours', 'colour', { note: add });
+      return say(over === 10 ? 'widens' : 'colours', 'colour', { note: add, count: 1 });
+    }
+    if (p.pc === x.pc && facts && p.family === x.family) {
+      if (!facts.left.length && facts.added.length) return say('colours', 'colour', { note: listed(facts.added), count: facts.added.length });
+      if (!facts.added.length && facts.left.length) return say('lets-go', 'colour', { note: listed(facts.left), count: facts.left.length });
     }
   }
   // a pull on a chord that is not home: the third of this one lies a key under the root of that one
@@ -172,7 +176,7 @@ const at = (list, s, i, o = {}) => {
   if (!blues && p && facts && p.pc !== x.pc) {
     // every note of the one inside the other: C in Am7, Dm in Bbmaj7
     if (!facts.left.length && facts.added.length === 1 && p.tones.length > 2) return say('keeps-all', 'colour', { note: facts.added[0], turns: x.family });
-    if (!facts.added.length && facts.left.length === 1 && x.tones.length > 2) return say('lets-go', 'colour', { note: facts.left[0] });
+    if (!facts.added.length && facts.left.length === 1 && x.tones.length > 2) return say('lets-go', 'colour', { note: facts.left[0], count: 1 });
     if (known === 'outside' || known === 'borrowed') {
       const far = mod(x.pc - p.pc), triads = p.tones.length === 3 && x.tones.length === 3;
       if (triads && p.family === x.family && [3, 4, 8, 9].includes(far) && facts.shared.length === 1) return say('one-thread', 'surprise', { note: facts.shared[0] });
@@ -182,6 +186,7 @@ const at = (list, s, i, o = {}) => {
   }
   if (x.q === 'AUG') return say('stretched', 'tension', { note: x.keys[2].name });
   if (known === 'outside' || known === 'borrowed') { const out = x.keys.filter(k => !M.inScale(k.pc, { key: home, scale: s.scale || 'MAJOR' })).map(k => k.name);
+    if (known === 'outside' && x.r === 1 && x.family === 'major') return say('above-home', 'surprise', { note: x.keys[0].name, home: word(home) });
     if (known === 'outside' && out.length) return say('new-note', 'surprise', { count: out.length, notes: listed(out) }); }
   if (known === 'inside' && p && facts && facts.shared.length > 1) return say('one-moves', 'away', { count: facts.shared.length, notes: listed(facts.shared) });
   return place();
@@ -322,6 +327,6 @@ const offers = (list, s, i, o = {}) => {
   }
   return chosen.sort((a, b2) => KINDS.indexOf(a.why.kind) - KINDS.indexOf(b2.why.kind));
 };
-root.S88ChordWhy = { at, offers, inversions, smooth, under, name, members, pairs, facts: (/** @type {any[]} */ list, /** @type {any} */ s, /** @type {number} */ a, /** @type {number} */ b) => { const V = H.voiced(list, s); return factsOf(V[a].notes, V[b].notes, read(list[a], s), read(list[b], s), s); }, KINDS };
+root.S88ChordWhy = { at, chord, offers, inversions, smooth, under, name, members, pairs, facts: (/** @type {any[]} */ list, /** @type {any} */ s, /** @type {number} */ a, /** @type {number} */ b) => { const V = H.voiced(list, s); return factsOf(V[a].notes, V[b].notes, read(list[a], s), read(list[b], s), s); }, KINDS };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88ChordWhy;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -170,14 +170,15 @@ H.pedalAt = (chords, i) => {
 // the pedal under it, and whether its voicing is the composer's (mine) or the voice leading's (AUTO).
 // The bass goes to its nearest place, and the notes over it stay about the middle of the keyboard: led only from the
 // chord before, a long sequence sank by an octave every few chords
-const LOW = 36, FIRST_LOW = 41, TOP_LOW = 44; // the lowest a bass goes, where the first one looks up from, and the highest that is
+const LOW = 33, FIRST_LOW = 38, TOP_LOW = 44; // the lowest a bass goes, the lowest a first root goes, and the highest place it is looked for from
 const MID = 60, MID_LOW = 57, MID_HIGH = 65;  // about where the notes over the bass lie, and how far that wanders
 const average = (/** @type {number[]} */ l) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
 /** @param {ChordLike} ch @param {KeyScale} s @param {number} mid @param {number | null} bass the bass before it */
 const spellNext = (ch, s, mid, bass) => {
   if (!M.spellChord) return spellAuto(ch, s, mid);
   // (the nearest of a name: from five semitones under the bass before it to six over)
-  const low = bass == null ? FIRST_LOW : Math.max(LOW, Math.min(TOP_LOW, bass - 5));
+  // The first chord has its root lowest of all, and its inversions over that, as they are counted
+  const low = bass == null ? FIRST_LOW + (ch.bass ? 0 : mod(soundingRoot(ch, s) - FIRST_LOW, 12)) : Math.max(LOW, Math.min(TOP_LOW, bass - 5));
   return M.spellChord(ch, [mid], low, s.key || 0, s.scale || 'MAJOR');
 };
 /** where the bass of a chord goes from the bass before it */

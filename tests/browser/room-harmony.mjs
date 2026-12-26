@@ -26,7 +26,7 @@ await undo(); assert.equal(JSON.stringify(await chords()), first, 'one Undo take
 
 // the same press changes the chord instead, from the lattice
 await page.locator('.room [data-k=ch1]').click();
-await room.getByRole('button', { name: /^Changes/ }).click();
+await room.getByRole('button', { name: /^Change / }).click();
 await page.locator('.h-net [aria-label^="Em"]').first().focus(); await page.keyboard.press('Enter');
 assert.equal((await chords())[1].q, 'MIN'); assert.equal((await chords()).length, 4);
 await undo(); assert.equal(JSON.stringify(await chords()), first);
@@ -34,6 +34,23 @@ await undo(); assert.equal(JSON.stringify(await chords()), first);
 // its kind, its lowest note
 await page.locator('[data-k=qSUS4]').click(); assert.equal((await chords())[1].q, 'SUS4'); await undo();
 await room.locator('[aria-label=Inversion]').getByText('1st').click(); assert.equal((await chords())[1].inv, 1); await undo();
+
+// one step at a time through its inversions, in the order of the lowest note: by the control on it, by the keys, and by a hand
+const order = async () => ev(() => { const s = S88.song, c = s.progs[0].chords; return S88ChordWhy.inversions(c, s, 1, {}).map(v => v.inv); }), rising = await order(), invOf = async () => (await chords())[1].inv || 0;
+await page.locator('.room [data-k=ch1]').click(); const from = rising.indexOf(await invOf()), way = from + 1 < rising.length ? 1 : -1;
+await page.locator(`.room [data-k=${way > 0 ? 'up' : 'dn'}1]`).click(); assert.equal(await invOf(), rising[from + way], 'the next one there is'); await undo();
+await page.locator('.room [data-k=ch1]').focus(); await page.keyboard.press(way > 0 ? 'ArrowUp' : 'ArrowDown'); assert.equal(await invOf(), rising[from + way]);
+await page.locator('.room .h-slot[data-i="1"] small').filter({ hasText: /inversion|root/ }).waitFor(); // (noted on the chord, unless it is on its root)
+await undo(); assert.equal(JSON.stringify(await chords()), first);
+const held = await page.locator('.room [data-k=ch1]').boundingBox(); await page.mouse.move(held.x + 40, held.y + 30); await page.mouse.down();
+await page.mouse.move(held.x + 40, held.y + 30 - way * 24, { steps: 6 }); await page.mouse.up(); assert.equal(await invOf(), rising[from + way]); await undo(); assert.equal(JSON.stringify(await chords()), first);
+// all of them at once, and what that changed is said; the reasons are there to read, with a kind of effect on each
+await page.locator('[data-k=h-smooth]').click(); await page.locator('.h-foot .told').waitFor(); assert.notEqual(JSON.stringify(await chords()), first); await undo(); assert.equal(JSON.stringify(await chords()), first);
+const cards = await page.locator('.h-card').count(); assert.ok(cards >= 5 && cards <= 7); assert.equal(await page.locator('.h-take strong').count(), cards);
+assert.ok(new Set(await page.locator('.h-what i').allTextContents()).size >= 3, 'chords for more than one effect');
+// copied, taken out, and what runs past the end is said
+await page.locator('.room [data-k=ch1]').focus(); await page.keyboard.press('ControlOrMeta+d'); assert.equal((await chords()).length, 5); await page.locator('.h-foot .late').waitFor(); await page.locator('.h-past').waitFor(); await undo();
+await page.locator('.room [data-k=ch1]').focus(); await page.keyboard.press('Delete'); assert.equal((await chords()).length, 3); await undo(); assert.equal(JSON.stringify(await chords()), first);
 
 // an edge is dragged: many moves, one Undo
 const edge = await page.locator('.room [data-k=edge0]').boundingBox();
@@ -53,7 +70,7 @@ assert.ok((await chords())[1].voicing || (await chords())[1].inv, 'its own voici
 const at = await ev(() => S88.song.tracks.findIndex(t => t.mode !== 3 && t.follow === 'DEGREE'));
 await page.locator(`[data-k=fo${at}]`).selectOption('3'); assert.equal(await ev(i => S88.song.tracks[i].follow, at), 'CHORD TONES'); await undo();
 const before = await ev(() => JSON.stringify(S88.song));
-await page.locator('[data-k=h-loop]').click(); await page.waitForSelector('.h-ch.now'); await page.locator('[data-k=h-loop]').click(); assert.equal(await ev(() => JSON.stringify(S88.song)), before);
+await page.locator('[data-k=h-loop]').click(); await page.waitForSelector('.h-slot.now'); await page.locator('[data-k=h-loop]').click(); assert.equal(await ev(() => JSON.stringify(S88.song)), before);
 // this part gets chords of its own
 const n = await ev(() => S88.song.progs.length); await page.locator('[data-k=own]').click(); assert.equal(await ev(() => S88.song.progs.length), n + 1);
 await page.locator('[data-k=qAUG]').click(); assert.equal(await ev(() => S88.song.progs.filter(p => p.chords.some(c => c.q === 'AUG')).length), 1); await undo(); await undo();
