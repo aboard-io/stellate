@@ -10,7 +10,7 @@ const msg = window.S88L10n.t;
 const { h, icon } = window.S88Plain, GAP = 10, PITCH = 92, HEAD = 34, PADX = 12, PADY = 11, MOST = 3, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** how many cells a control takes, across and down, in R rows */
-const size = (e, R) => e.matches('.pc-fd') ? [1, R] : e.matches('.pc-bars') ? [clamp(Math.ceil(e.children.length * 29 / PITCH), 1, 7), R] : e.matches('.pc-pad') ? [2, Math.min(2, R)] : e.matches('.g-cube') ? [3, R] : e.matches('.pl-knob') || e.querySelector('.sw') ? [1, 1] : [2, 1];
+const size = (e, R) => e.matches('.pc-pile, .pc-ups') ? [e.across, Math.min(e.down, R)] : e.matches('.pc-fd') ? [1, R] : e.matches('.pc-bars') ? [clamp(Math.ceil(e.children.length * 29 / PITCH), 1, 7), R] : e.matches('.pc-pad') ? [2, Math.min(2, R)] : e.matches('.g-cube') ? [3, R] : e.matches('.pl-knob') || e.querySelector('.sw') ? [1, 1] : [2, 1];
 /** each control's place in N columns, along the rows: [[column, row, across, down]], or null when they need more than R rows. deep: no limit */
 function place(list, n, R, deep) {
   const full = new Set(), out = [], key = (c, r) => c + ',' + r; let rows = 0;
@@ -19,13 +19,24 @@ function place(list, n, R, deep) {
     if (!got) return null; for (let x = 0; x < w; ++x) for (let y = 0; y < d; ++y) full.add(key(got[0] + x, got[1] + y)); out.push([...got, w, d]); rows = Math.max(rows, got[1] + d); }
   return Object.assign(out, { rows });
 }
+/** infosliders pile up: lines as many to a column as the panel is high, then another column beside; standing ones side by side.
+ *  tall: how many lines go in a column */
+const pile = (list, tall, phone) => {
+  const is = (e, up) => e.matches('.pc-is') && e.matches('.up') === up, ups = list.filter(e => is(e, true)), lines = list.filter(e => is(e, false)), out = [];
+  if (ups.length) { const e = h('div', { class: 'pc-ups' }, ups); e.across = phone ? 4 : Math.max(1, Math.ceil(ups.length * 61 / PITCH)); e.down = phone ? 2 : 99; out.push(e); }
+  if (lines.length) {
+    const beside = phone ? 2 : Math.ceil(lines.length / tall), rows = Math.ceil(lines.length / beside), e = h('div', { class: 'pc-pile', style: { '--rows': rows } }, lines);
+    e.across = phone ? 4 : 2 * beside; e.down = phone ? Math.ceil(rows * 47 / 102) : 99; out.push(e);
+  }
+  return out.length ? [...out, ...list.filter(q => !q.matches('.pc-is'))] : list;
+};
 /** the fewest columns that hold them */
 const columns = (list, R) => { let n = list.length ? 1 : 0; while (n && n < 60 && !place(list, n, R)) n++; return n; };
 
 window.S88DawGrid = g => {
 const { U, paint } = g, open = id => U.open.has(id);
 /** settings as window.S88Controls.modules makes them, as sections: [{name, list}]. have: what is shown already, and is not shown again */
-const parts = (groups, have = []) => { const had = new Set(have.map(e => e && e.dataset && (e.dataset.k || (e.querySelector('[data-k]') || { dataset: {} }).dataset.k)).filter(Boolean)), out = [];
+const parts = (groups, have = []) => { const had = new Set(have.flatMap(e => e && e.matches?.('.pc-pile, .pc-ups') ? [...e.children] : [e]).map(e => e && e.dataset && (e.dataset.k || (e.querySelector('[data-k]') || { dataset: {} }).dataset.k)).filter(Boolean)), out = [];
   for (const q of groups.flat().filter(Boolean)) for (const m of q.matches('.pc-mod') ? [q] : q.querySelectorAll('.pc-mod')) { let l = [...m.querySelector('.kn').children].filter(e => !had.has(e.dataset.k || (e.querySelector('[data-k]') || { dataset: {} }).dataset.k)); if (!l.length) continue;
     const bars = l.filter(e => e.matches('.pc-bar')); if (bars.length > 1) l = l.filter(e => !bars.includes(e)).concat(h('div', { class: 'pc-bars' }, bars)); l.forEach(e => { if (e.querySelector && e.querySelector('.pc-cube') && !e.matches('.pl-knob')) { e.classList.add('g-cube'); e.removeAttribute('style'); } });
     const t = m.querySelector('h4'), n = t ? t.textContent : '', up = q !== m && q.querySelector('h3') ? q.querySelector('h3').textContent : ''; out.push({ name: n, of: up, list: l }); }
@@ -45,9 +56,9 @@ function lay(body, mods, { wraps = false } = {}) {
   mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), all0 = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (!(W >= 40)) return; /* (nor is what is off the page, which has no width at all) */
   const fixed = W < 640 ? 0 : mods.reduce((n, m) => n + (m.px ? m.px + GAP : 0), 0); const phone = W < 640, rows = wraps && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, N = phone ? 4 : Math.max(8, Math.round((W - fixed + GAP) / PITCH)), pitch = (W - fixed + GAP) / N, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / 84), 2, 5), px = u => u * pitch - GAP;
   const all = mods.map(m => { if (m.el) return { m, w: m.w, cur: 0, shown: [] };
-    const is = open(m.id), first = m.sections[0], list = (first.list || []).filter(Boolean), most = m.most || MOST; let show = list, cut = false;
+    const is = open(m.id), first = m.sections[0], tall = Math.max(3, Math.floor((room + 3) / 30)), own = (first.list || []).filter(Boolean), list = pile(own.some(e => e.matches('.pc-is')) ? own.concat((m.extra || []).filter(Boolean)) : own, tall, phone), most = m.most || MOST; let show = list, cut = false;
     if (!is && list.length && columns(list, R) > most) { const keep = m.last ? list.slice(-m.last) : [], rest = m.last ? list.slice(0, -m.last) : list; let n = rest.length; while (n > 1 && columns(rest.slice(0, n).concat(keep), R) > most) n--; show = rest.slice(0, n).concat(keep); cut = true; }
-    const more = is && m.more ? m.more(list) : [], shown = [{ ...first, list: show }, ...(is ? m.sections.slice(1).concat(more) : [])].map((s, i) => { const l = (s.list || []).filter(Boolean), cols = columns(l, R), b = s.body ? s.w || [2, 2, 2] : [0, 0, 0]; const text = i ? (s.name || '').length * 7.6 + 14 : (m.name || '').length * 8.4 + (m.icon ? 28 : 0) + (m.actsW || 0) + 2 * PADX + (cut || is || m.more || m.sections.length > 1 ? 58 : 0), least = Math.max(1, Math.ceil((text + GAP) / pitch)); return { s, l, b, cols: b[0] ? cols : Math.max(cols, Math.min(least, 4)), over: b[0] ? Math.max(0, least - cols - b[0]) : 0 }; });
+    const more = is && m.more ? m.more(list) : [], shown = [{ ...first, list: show }, ...(is ? m.sections.slice(1).concat(more) : [])].map((s, i) => { const l = i ? pile((s.list || []).filter(Boolean), tall, phone) : (s.list || []).filter(Boolean), cols = columns(l, R), b = s.body ? s.w || [2, 2, 2] : [0, 0, 0]; const text = i ? (s.name || '').length * 7.6 + 14 : (m.name || '').length * 8.4 + (m.icon ? 28 : 0) + (m.actsW || 0) + 2 * PADX + (cut || is || m.more || m.sections.length > 1 ? 58 : 0), least = Math.max(1, Math.ceil((text + GAP) / pitch)); return { s, l, b, cols: b[0] ? cols : Math.max(cols, Math.min(least, 4)), over: b[0] ? Math.max(0, least - cols - b[0]) : 0 }; });
     return { m, is, shown, can: cut || is || !!m.more || m.sections.length > 1 }; });
   // what is drawn starts at its least and is given the room there is, a column at a time, to the one that has least of what it wants
   const flex = all.flatMap(a => a.m.el ? [Object.assign(a, { b: a.w })] : a.shown.filter(s => s.b[0])); flex.forEach(f => { f.cur = f.b[0] + (f.over || 0); });
@@ -58,10 +69,10 @@ function lay(body, mods, { wraps = false } = {}) {
     if (total() > N) flex.forEach(f => { f.cur = Math.max(f.cur, f.b[1]); }); for (let f = 0; total() < N && (f = want() || grow());) f.cur++;
     for (let i = 0; total() < N && all.length; ++i) { const a = all[all.length - 1 - i % all.length]; if (a.m.fixed) continue; if (a.m.el) a.cur++; else { const s = a.shown[a.shown.length - 1]; if (s.b[0]) s.cur++; else s.cols++; } } }
   // cells that are left in a module's first section take its extras, while they add no row
-  if (!phone) for (const a of all) if (!a.is) for (const e of a.m.extra || []) { const s = a.shown[0], l = s.l.concat(e); if (e && !s.b[0] && place(l, s.cols, R)) s.l = l; }
+  if (!phone) for (const a of all) if (!a.is) for (const e of (a.m.extra || []).filter(e => e && !e.matches('.pc-is'))) { const s = a.shown[0], l = s.l.concat(e); if (e && !s.b[0] && place(l, s.cols, R)) s.l = l; }
   body.classList.add('grid-lay'); body.classList.toggle('phone', phone); body.classList.toggle('rows', rows); if (rows) body.style.setProperty('--g-h', H + 'px'); body.style.setProperty('--g-r', R); body.style.gridTemplateColumns = phone || rows ? `repeat(${N}, minmax(0, 1fr))` : all.map(a => a.m.px ? a.m.px + 'px' : `repeat(${Math.max(1, units(a))}, ${(pitch - GAP).toFixed(3)}px)`).join(' ');
   body.dataset.cols = String(N); body.dataset.rows = String(R);
-  const cells = (l, n) => { const at = place(l, Math.max(1, n), R, phone) || place(l, Math.max(1, n), R, true); return h('div', { class: 'g-cells', style: { 'grid-template-columns': `repeat(${Math.max(1, n)}, minmax(0, 1fr))`, 'grid-template-rows': phone ? `repeat(${at.rows}, 92px)` : `repeat(${Math.max(R, at.rows)}, minmax(0, 1fr))` } }, l.map((e, i) => { const [c, r, w, d] = at[i]; e.style.gridArea = `${r + 1} / ${c + 1} / span ${d} / span ${w}`; return e; })); };
+  const cells = (l, n) => { const at = place(l, Math.max(1, n), R, phone) || place(l, Math.max(1, n), R, true); return h('div', { class: 'g-cells', style: { 'grid-template-columns': `repeat(${Math.max(1, n)}, minmax(0, 1fr))`, 'grid-template-rows': phone ? `repeat(${at.rows}, 92px)` : `repeat(${Math.max(R, at.rows)}, minmax(0, 1fr))` } }, l.map((e, i) => { const [c, r, w, d] = at[i], alone = l.length === 1 && e.matches('.pc-pile, .pc-ups'); e.style.gridArea = alone ? '1 / 1 / -1 / -1' : `${r + 1} / ${c + 1} / span ${d} / span ${w}`; return e; })); };
   const draw = (b, w, ht) => typeof b === 'function' ? b(Math.max(40, w), Math.max(40, ht)) : b, put = [];
   for (const a of all) { const { m } = a; let n = Math.max(1, units(a));
     if (phone) n = m.el ? (m.w[0] < 3 && !m.fixed ? 2 : 4) : (a.is || a.shown.some(s => s.b[0] > 2)) ? 4 : clamp(a.shown.reduce((k, s) => k + s.cols + s.b[0], 0), 2, 4);

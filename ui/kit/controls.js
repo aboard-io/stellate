@@ -56,6 +56,18 @@ function lie(o, l) {
   const e = h('div', { class: 'pc-sl', title: o.about || o.label, style: { '--c': l.hue, '--m': o.mid ? 0.5 : 0 } }, h('span', null, h('b', null, o.label), h('output')), h('div', { class: 'way' }, h('i'), h('u', { html: `<svg width="18" height="18">${glyph(l.icon, 18, 0, 0, '#fff', 2.3)}</svg>` }))), way = e.children[1];
   return valued(e, { ...o, at: (ev, from, lo, hi) => from.v + (ev.clientX - from.x) / Math.max(30, way.getBoundingClientRect().width - 34) * (hi - lo) * (ev.shiftKey ? 0.2 : 1) }, (f, text) => { e.style.setProperty('--n', f.toFixed(4)); e.querySelector('output').textContent = short(text); });
 }
+/** AN INFOSLIDER: a setting in one line, or (up) standing: for what is compared side by side, as a sound's times or an EQ's bands. It is the name, the value, how much, and the place to drag. A notch marks where it
+ *  rests, and one that has a middle fills from there. They pile up, as wide as their column */
+function info(o, l, up) {
+  const lo = o.min ?? 0, hi = o.max ?? 100, rest = o.def == null ? null : clamp((o.def - lo) / (hi - lo || 1), 0, 1);
+  const e = h('div', { class: 'pc-is' + (up ? ' up' : ''), 'aria-orientation': up ? 'vertical' : 'horizontal', title: o.about || o.label, style: { '--c': l.hue, '--m': o.mid ? 0.5 : 0 } },
+    h('i'), rest != null && rest > 0.02 && rest < 0.98 && h('em', { style: { '--r': rest } }),
+    l.icon !== 'dial' && h('u', { html: `<svg width="16" height="16">${glyph(l.icon, 16, 0, 0, l.hue, 2.2)}</svg>` }), h('b', null, o.label), h('output'));
+  return valued(e, { ...o, at: (ev, from) => from.v + (up ? (from.y - ev.clientY) / Math.max(60, e.getBoundingClientRect().height) : (ev.clientX - from.x) / Math.max(60, e.getBoundingClientRect().width)) * (hi - lo) * (ev.shiftKey ? 0.2 : 1) },
+    (f, text) => { e.style.setProperty('--n', f.toFixed(4)); e.lastChild.textContent = short(text); });
+}
+/** (a trial: every number as an infoslider. ?lines: standing where a fader stood, else lying; ?lines=up: all standing; ?lines=flat: all lying) */
+const LINES = /[?&]lines(?:=(\w+))?/.exec(root.location?.search || '');
 /** one of many the same, as a bar to pull up: partials, steps. n of all: its place in the row, which gives its shade */
 const bar = (o, n, all) => { const e = h('div', { class: 'pc-bar', title: o.about || o.label, style: { '--c': `color-mix(in srgb, ${HUES.tone} ${100 - n / Math.max(1, all - 1) * 100}%, ${HUES.time})` } }, h('div', { class: 'way' }, h('i')), h('b', null, o.label)), way = e.firstChild; return valued(e, { ...o, jump: true, at: (ev, from, lo, hi) => { const r = way.getBoundingClientRect(); return lo + clamp((r.bottom - ev.clientY) / r.height, 0, 1) * (hi - lo); } }, f => e.style.setProperty('--n', f.toFixed(4))); };
 /** a press that is a finger's only once it is sure: ui/kit/hold.js. A tap is a press in one place */
@@ -114,7 +126,7 @@ function cube(o) {
 /** called each frame by a page that has cubes: those on it follow the engine */
 const follow = () => { for (const e of cubes) { if (e.isConnected) { e.was = true; e.follow(); } else if (e.was) cubes.delete(e); } };
 /** the control for a setting. o as for knob(), with k its key; o.shape, o.size, o.hue and o.icon say otherwise */
-const control = o => tag(make(o), o.k, o.label), make = o => { const l = look(o); if (typeof o.size === 'string' && o.size.length > 1) l.size = o.size === 'big' ? 'L' : 'S'; return l.shape === 'fader' ? stand(o, l) : l.shape === 'slider' ? lie(o, l) : round(o, l); };
+const control = o => tag(make(o), o.k, o.label), make = o => { const l = look(o); if (typeof o.size === 'string' && o.size.length > 1) l.size = o.size === 'big' ? 'L' : 'S'; if (LINES) return info(o, l, LINES[1] ? LINES[1] === 'up' : l.shape === 'fader'); return l.shape === 'fader' ? stand(o, l) : l.shape === 'slider' ? lie(o, l) : round(o, l); };
 /** what a control is for, so a set can be divided. A list or a switch is told by its page: tag(element, key, label) */
 const tag = (e, k, label) => { if (e) e.pcFor = { k: String(k ?? ''), hue: Object.keys(HUES).find(q => HUES[q] === look({ k, label }).hue) }; return e; };
 const FEW = 6;
@@ -144,5 +156,5 @@ function instrument(g, t) {
     done: g.paint
   }));
 }
-root.S88Controls = { instrument, modules, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
+root.S88Controls = { instrument, modules, tag, control, bar, info: (o, up) => info(o, look(o), up), pad, cube, follow, look, HUES, ICONS };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
