@@ -2054,11 +2054,10 @@ rows-lane-song-level = Song level
 rows-loading-the-video = Loading the video…
 rows-make-it-flat = Make it flat
 rows-moves-with-the-sound = Moves with the sound
-rows-new-school = New School
-# There are no musical notes here.
-rows-no-notes = No notes
-# The musical notes come from another part of the song.
-rows-notes-from = Notes from
+# In a list of the song's tracks: the picture follows the notes of none of them.
+rows-no-notes = No track
+# The name of a list of the song's tracks: the picture moves with the notes of the one that is chosen.
+rows-notes-from = Moves with the notes of
 rows-off = Off
 rows-on = On
 rows-one-peak = One peak

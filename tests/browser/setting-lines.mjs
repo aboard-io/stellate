@@ -53,6 +53,17 @@ try {
   });
   assert.deepEqual(off,[['Off',0,0],['3',0,0.25]]);
 
+  // ---- the video's picture fills its box, on the desk and on a phone
+  for (const [width,height] of [[1280,800],[390,844]]) {
+    await p.setViewportSize({width,height});
+    await go('video');
+    await p.locator('canvas.stage').waitFor();
+    await p.waitForFunction(()=>{
+      const {width:w,height:h} = document.querySelector('canvas.stage').getBoundingClientRect();
+      return w>0&&Math.abs(w/h-16/9)<0.02;
+    });
+  }
+
   assert.deepEqual(errors,[]);
   console.log('setting lines OK');
 } finally { await browser.close(); }

@@ -104,7 +104,7 @@ To choose a change between two scenes:
 To let a thing move with the notes of a track:
 
 1. Click a thing under **In this scene**.
-2. Choose a track beside **New School** in the box with its name.
+2. Choose a track beside **Moves with the notes of** in the box with its name.
    Each note of the track makes the thing larger, and it falls back until the next note.
 3. Click **Play** in the bar.
 
