@@ -143,6 +143,14 @@ function sameMusic(/** @type {any} */ a, /** @type {any} */ b) {
 }
 /** it goes round as it is written, each time the same */
 const plain = (/** @type {Music} */ src) => !src.subs?.length && !src.padSteps?.some(Boolean) && !src.notes.some(q => q.c >= 1 && q.c <= 3 || q.s >= src.len) && (src.lanes || []).every(l => l.vals.length === src.len && (l.play || 'LOOP') === 'LOOP');
+/** after how many steps it is all the same again: every variant, condition, pad and lane */
+function period(/** @type {Music} */ src) {
+  const gcd = (/** @type {number} */ a, /** @type {number} */ b) => { while (b) [a, b] = [b, a % b]; return a; }, turns = (/** @type {number} */ n) => n * src.len;
+  const all = [src.len, ...(src.subs || []).filter(u => !TYPES.of(u).own).map(u => turns(u.vars.reduce((/** @type {number} */ n, /** @type {any} */ v) => n + (v.rep || 1), 0))),
+    ...src.notes.concat(...(src.subs || []).flatMap(u => u.vars.map((/** @type {any} */ v) => v.notes))).filter(q => q.c >= 1 && q.c <= 3).map(q => (src.padSteps?.[q.n] || src.len) * (q.c + 1)),
+    ...(src.padSteps || []).filter(Boolean), ...(src.lanes || []).filter(l => l.vals.length).map(l => (l.play === 'ONCE' ? Infinity : l.vals.length * (l.play === 'PINGPONG' ? 2 : 1)))];
+  return all.reduce((a, b) => (b === Infinity || a === Infinity ? Infinity : a / gcd(a, b) * b), 1);
+}
 /** the music under a clip: what is kept of it, and over that what its patterns play now. A note changed by hand is changed in the
  * music. Where the times round are no longer alike, the music is as long as all of them @param {Song} s @param {number} t @param {Seen} c @returns {Clip} */
 function known(s, t, c) {
@@ -295,8 +303,8 @@ function assign(g, k, t, p) {
     if (like) g.run([O.set(['sections', k, 'scene'], like.id)]);
     return !!like;
   }
-  const [put, ...then] = E.setCell(g.w, k, t, p, true);
-  g.run([{ .../** @type {any} */ (put), items: /** @type {any} */ (put).items.map((/** @type {Scene} */ x) => ({ ...x, made: sc.id })) }, ...then]);
+  const [put, ...then] = E.setCell(g.w, k, t, p, true), made = sc.made && sc.made !== 'rest' ? sc.made : sc.id;
+  g.run([{ .../** @type {any} */ (put), items: /** @type {any} */ (put).items.map((/** @type {Scene} */ x) => ({ ...x, made })) }, ...then]);
   return true;
 }
 /** where a recording ends, in bars (one that is not here is as long as the song shows it) @param {Song} s @param {any} c */
@@ -375,7 +383,8 @@ function cutPart(g, k, t) {
   const others = (/** @type {number} */ c) => w.tracks.map((_, u) => u).filter(u => u !== t && !evenly(w, k, u, c));
   const c = can.find(q => !others(q).length) || can[0];
   if (!c) return { why: 'This part is too long for a clip that starts or stops inside it. Make the part shorter first' };
-  const { transition, repeat, bars: long, ...rest } = x, /** @type {any[]} */ parts = [];
+  // (one that was cut before is cut again as a piece of the same part)
+  const long = x.on ?? w.sections[k + 1]?.on ?? x.bars, { transition, repeat, bars: _, ...rest } = x, /** @type {any[]} */ parts = [];
   for (let o = 0; o < all; o += c) {
     const n = Math.min(c, all - o), end = o + c >= all;
     parts.push({ ...o ? { scene: x.scene, ...x.picture ? { picture: x.picture } : {}, ...x.grown ? { grown: 1 } : {}, on: long } : rest, bars: one > 1 ? one : n, ...one > 1 ? { repeat: n / one } : repeat === 1 && !o ? { repeat } : {},
@@ -447,7 +456,8 @@ function lay(g, k, t, pat, name) {
 function itself(g, k, t, c, began, long) {
   const { w } = g, { src } = c, go = freely(w, t) ? began : 0, l = w.tracks[t].patterns;
   if (!begins(w, t, c, began)) return -1;
-  const sounds = (/** @type {number} */ p) => { const n = lives(src) ? before(w, t, p, k) : 0; return (c.at === go || !src.subs?.length && plain(src)) && n === (lives(src) ? c.plays : 0) || alike(w, t, src, c.at, c.plays, src, go, n, long); };
+  // the same for ever, and not only as far as it is heard: it may be made longer
+  const on = c.at - go, sounds = (/** @type {number} */ p) => (!on || mod(on, period(src)) === 0) && (!lives(src) || c.plays + on / src.len === before(w, t, p, k));
   // two clips that touch stay two: in a part that was cut from the one before it, a pattern would go on as the clip there
   const apart = (/** @type {number} */ p, /** @type {number} */ j) => !w.sections[Math.max(k, j)]?.on || patOf(w, j, t) !== p;
   const same = (/** @type {number} */ p) => l[p] && !spans(l[p]) && sameMusic(l[p], src) && sounds(p);
@@ -473,11 +483,12 @@ function write(s, tracks, keep) {
     const spb = steps(s.tracks[t]), meets = (/** @type {number} */ a, /** @type {number} */ b) => marks.some(([x, y]) => x < b && y > a);
     const mark = (/** @type {number} */ a, /** @type {number} */ b) => { if (!marks.some(([x, y]) => x <= a && y >= b)) marks.push([a, b]); };
     /** @type {Map<Seen | Clip, Clip>} */ const looked = new Map(), look = (/** @type {Seen | Clip} */ c) => looked.get(c) || /** @type {Clip} */ (looked.set(c, whole(s, t, c)).get(c));
-    // a clip that was edited by hand, and is written again in one of its parts, is written again in all of them
+    // a clip that was edited by hand, or is a pattern going on over a cut, is written again in all its parts if it is in one
     for (let n = -1; n !== marks.length;) {
       n = marks.length;
       g.w.sections.forEach((x, k) => { const a = E.sectionStart(g.w, k) * spb, b = a + bars(x) * spb; if (meets(a, b)) mark(a, b); });
-      for (const c of next) if ('list' in c && c.list.length > 1 && meets(c.from, c.to) && look(c).mended) mark(c.from, c.to);
+      const parts = (/** @type {Seen} */ c) => g.w.sections.filter((x, k) => { const a = E.sectionStart(g.w, k) * spb; return a < c.to && a + bars(x) * spb > c.from; }).length;
+      for (const c of next) if ('list' in c && meets(c.from, c.to) && parts(c) > 1 && (c.list.some(q => !spans(q.pat)) || c.list.length > 1 && look(c).mended)) mark(c.from, c.to);
     }
     for (let k = 0; k < g.w.sections.length; ++k) {
       const { w } = g, began = E.sectionStart(w, k) * spb, long = bars(w.sections[k]) * spb, end = began + long, now = patOf(w, k, t), tr = w.tracks[t];
