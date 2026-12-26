@@ -40,6 +40,35 @@ To make an LFO move a control:
 
 You can also start at the control. Click it with the right button of the mouse, or hold your finger on it, and choose an LFO under **Moved by**.
 
+### Dragging an LFO onto a control
+
+The four LFOs of the chosen sound are always in the bar that has **Clip**, **Devices** and **Mixer**. Each shows its wave as it runs, and the number on its corner says how many controls it moves. On a phone the button **LFO** at the end of the bar opens them.
+
+1. Drag an LFO from the bar. On a phone, press **LFO**, hold your finger on one until it lifts, and then drag it.
+   Every control that it can move has a broken line round it. The others are dimmed.
+2. Hold it over a control.
+   The name of the control appears beside the pointer.
+3. Let go.
+   The LFO moves the control, and a bubble opens with **How far**.
+4. Drag **How far** to what sounds right, and click anywhere else.
+
+Undo takes back the route and its amount together. Drag the LFO there again to change the amount later.
+
+- **The handle of a picture** stands for two controls, such as the brightness and the edge of a filter. Go a little to the side for one, and a little down for the other. Both names are shown.
+- **The wave cube** has two or three ways to go. The part of the cube that you are over says which.
+- **A control that is not on the page**: rest on a tab, and it opens while you still hold the LFO. At the edge of a list, the list moves on.
+- **Another track**: an LFO belongs to its own sound. Over a control of another track you are offered the LFO of that track in its place.
+
+**More** has the envelopes, **How hard**, **Mod wheel**, **Pressure** and **Chance**, which are dragged in the same way. Click an LFO in the bar to open its settings.
+
+With the keyboard, move to an LFO and press Enter. Tab goes through the controls that it can move, Enter puts it on one, and Escape lets it go.
+
+### What the marks show
+
+A blue line on the edge of a control shows how far it can be taken, and a blue mark shows where it is now. The setting that you made stays where it was. While a note sounds, the marks follow its sound. When nothing sounds the LFOs run on, so that you can see what you set, and they rest after half a minute.
+
+A group, the master and the return of a shared effect cannot be moved in this way. Use [automation](automation.md) for those.
+
 ## LFOs along the song
 
 The curve in the head of a track shows its LFOs. They stand under the track on the bars of the song, and the three dots of each open its controls.
@@ -291,7 +320,9 @@ Table: Commands for modulation
 
 ## Notes
 
-- A setting keeps its own value while a route moves the sound. A blue line on its top edge shows how far the route takes it.
+- A setting keeps its own value while a route moves the sound.
+- The marks of a drum pad go by a clock of the page, so they can be ahead of or behind the drum that you hear.
+- If your computer is set to show less movement, nothing runs. Each blue line has a still mark at its far end.
 - On a drum track, each pad has LFOs and routes of its own.
 - In SPL, **How hard** is `VELOCITY`, and **Chance** is `RANDOM`.
 

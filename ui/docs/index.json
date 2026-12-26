@@ -1478,8 +1478,8 @@
     "sub": 1
    },
    {
-    "id": "adding-a-wave",
-    "text": "Adding a wave"
+    "id": "adding-an-lfo",
+    "text": "Adding an LFO"
    },
    {
     "id": "pattern-lanes",
@@ -2218,7 +2218,7 @@
  {
   "name": "modulation",
   "title": "Modulation",
-  "about": "Modulation makes one part of a sound move another: a slow wave that opens a filter, or a hard key press that makes a note brighter. A route joins a source to a destination, with an amount from −100 to 100%.",
+  "about": "Modulation makes one part of a sound move another: an LFO that opens a filter, or a hard key press that makes a note brighter. A route joins a source to a destination, with an amount from −100 to 100%.",
   "part": "modeler",
   "group": "Modeler",
   "number": "3.3",
@@ -2233,8 +2233,22 @@
     "text": "Sources, routes and destinations"
    },
    {
-    "id": "the-waves-of-a-track",
-    "text": "The waves of a track"
+    "id": "the-lfos-of-a-sound",
+    "text": "The LFOs of a sound"
+   },
+   {
+    "id": "dragging-an-lfo-onto-a-control",
+    "text": "Dragging an LFO onto a control",
+    "sub": 1
+   },
+   {
+    "id": "what-the-marks-show",
+    "text": "What the marks show",
+    "sub": 1
+   },
+   {
+    "id": "lfos-along-the-song",
+    "text": "LFOs along the song"
    },
    {
     "id": "joining-a-source-to-a-control",
@@ -2249,8 +2263,8 @@
     "text": "In SPL"
    },
    {
-    "id": "a-wave-that-repeats",
-    "text": "A wave that repeats",
+    "id": "an-lfo-in-a-script",
+    "text": "An LFO in a script",
     "sub": 1
    },
    {
@@ -21312,7 +21326,7 @@
   "group": "Commands",
   "number": "7.142",
   "path": "ref/cmd-voice",
-  "cells": 83,
+  "cells": 84,
   "heads": [
    {
     "id": "voice-aim",
@@ -21393,6 +21407,10 @@
    {
     "id": "voice-len",
     "text": "voice.len"
+   },
+   {
+    "id": "voice-mixed",
+    "text": "voice.mixed"
    },
    {
     "id": "voice-nasal",

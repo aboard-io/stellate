@@ -6153,3 +6153,31 @@ right-all = Select all
 right-open = Open in a new tab
 right-link = Copy the link
 right-comment = Comment on something here
+
+# What moves a sound, in the bar of Clip, Devices and Mixer: chips that are dragged onto controls (ui/mod-bar.js, ui/mod-drag.js)
+mod-lfo = LFO
+mod-more = More
+mod-chips = LFOs, envelopes and more to move a control
+mod-chip =
+    { $source } of { $name }, { $count ->
+        [0] moves nothing yet
+        [one] moves one control
+       *[other] moves { $count } controls
+    }
+mod-chip-title = { $source } of { $name }. Drag it onto a control to move that, or press it for its settings
+mod-chip-keys = Enter picks it up, Space opens its settings
+mod-none-here = A recording has no LFOs
+mod-move-of = To move { $name }
+mod-how = Hold one and drag it onto a control. Press it for its settings.
+mod-picked-up = { $source } is picked up. Tab goes to what it can move, Enter puts it there, Escape lets it go.
+mod-let-go = Let go of, and nothing is changed
+mod-already = { $name }, moved by { $amount } already
+mod-cannot = { $name } cannot be moved this way
+mod-of-another = { $name }: this is on { $track }
+mod-moves = { $source } moves { $name }
+mod-how-far = How far
+mod-settings = Settings of { $source }
+mod-belongs = { $source } is part of { $track }, and can only move { $track }. This control is on { $other }.
+mod-use-own = Use { $source } of { $track }
+mod-which-way = Which of the two?
+mod-full = This sound has all the routes it can have

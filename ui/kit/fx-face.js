@@ -61,8 +61,7 @@ const same = (sheet, x, p) => Object.entries(p.values).every(([k, v]) => Math.ro
   && sheet.params.every(q => q.k in p.values || q.k === sheet.listen || Math.round(x.p[q.k] ?? q.def) === q.def);
 
 // ================================================================== what moves a setting (its routes: mod.*)
-const SOURCES = [[2, 'moving-src-wave-1', 0], [3, 'moving-src-wave-2', 1], [12, 'moving-src-wave-3', 2], [13, 'moving-src-wave-4', 3], [1, 'moving-src-free-envelope'], [9, 'moving-src-loudness-envelope'], [5, 'moving-src-how-hard'], [6, 'moving-src-which-key'], [7, 'moving-src-mod-wheel'], [8, 'moving-src-chance']];
-const sourceName = src => { const s = SOURCES.find(q => q[0] === src); return s ? msg(s[1]) : String(M().MOD_SRCS[src]); };
+const MV = () => root.S88Movers, sourceName = src => MV().name(src);
 function movers(host) {
   const at = host.at, tr = at.t != null && host.song().tracks[at.t];
   const why = at.g != null ? 'fxface-cannot-move-group' : at.pad != null ? 'fxface-cannot-move-pad' : tr && tr.mode === 4 ? 'fxface-cannot-move-audio' : '';
@@ -71,9 +70,9 @@ function movers(host) {
   const go = (id, args, merge) => root.S88C.exec(id, args, { at: { track: at.t, pad: tr && tr.mode === 3 ? root.S88State.U.pad : null }, ...(merge && { merge }) });
   /** where the routes can take it, low and high. A wave goes both ways, the rest one way */
   const reach = (k, v) => { const l = routes(k); if (!l.length) return null; let lo = v, hi = v; const patch = tr.mode === 3 ? tr.kit[root.S88State.U.pad] : tr.patch;
-    for (const [r] of l) { const s = SOURCES.find(q => q[0] === r.src), wave = s && s[2] != null, a = Math.abs(r.amt) * (wave ? ((patch.lfo || [])[s[2]]?.depth ?? 100) / 100 : 1), both = wave ? !(patch.lfo || [])[s[2]]?.uni : r.src === 8 || r.src === 6; if (both || r.amt > 0) hi += a; if (both || r.amt < 0) lo -= a; } return [clamp(lo, 0, 100), clamp(hi, 0, 100)]; };
+    const far = A().reachOf(patch, dest(k).id); lo += far.lo * 100; hi += far.hi * 100; return [clamp(lo, 0, 100), clamp(hi, 0, 100)]; };
   return { why, dest, routes, reach,
-    add: (k, src) => { const s = SOURCES.find(q => q[0] === src), patch = tr.mode === 3 ? tr.kit[root.S88State.U.pad] : tr.patch; return go('mod.wire', { src, dst: dest(k).id, amt: 25, ...(s[2] != null && !(patch.lfo || [])[s[2]] && { lfo: {} }) }); },
+    add: (k, src) => MV().wire({ id: dest(k).id, t: at.t, pad: tr.mode === 3 ? root.S88State.U.pad : -1 }, src),
     amount: (i, value, merge) => go('mod.amt', { k: i, value }, merge), off: i => go('mod.remove', { k: i }) };
 }
 
@@ -104,7 +103,7 @@ function control(ctx, k, big) {
     items.push('-', { head: msg('fxface-move-this') });
     if (mv.why) items.push(h('p', { class: 'ff-tip' }, msg(mv.why)));
     else if (k !== 'mix' && !mv.dest(k)) items.push(h('p', { class: 'ff-tip' }, msg('fxface-cannot-move')));
-    else for (const [src] of SOURCES) { const has = list.find(([r]) => r.src === src); items.push({ label: sourceName(src), on: !!has, note: has ? has[0].amt + '%' : null, go: () => { if (has) mover(under, has[1]); else { mv.add(k, src); host.paint(); const now = mv.routes(k).find(([r]) => r.src === src); if (now) mover(under, now[1]); } } }); }
+    else for (const src of MV().ALL) { const has = list.find(([r]) => r.src === src); items.push({ label: sourceName(src), on: !!has, note: has ? has[0].amt + '%' : null, go: () => { if (has) mover(under, has[1]); else { mv.add(k, src); host.paint(); const now = mv.routes(k).find(([r]) => r.src === src); if (now) mover(under, now[1]); } } }); }
     P().menu(under, items, { label: name });
   }
   /** one source: how far it reaches, and the way to take it off */
@@ -112,8 +111,8 @@ function control(ctx, k, big) {
     const mv = ctx.moves, r = (mv.routes(k).find(([, n]) => n === i) || [])[0]; if (!r) return;
     const out = h('output', null, r.amt + '%'), s = P().slider({ id: 'move.' + id, label: msg('fxface-reach'), value: r.amt, min: -100, max: 100, def: 25, color: '#1c1e21', format: v => Math.round(v) + '%', set: (v, m) => { out.textContent = Math.round(v) + '%'; mv.amount(i, Math.round(v), m); ctx.refresh(); }, done: host.paint });
     P().menu(under, [h('div', { class: 'ff-mover' }, h('b', null, msg('fxface-moves', { source: sourceName(r.src), name })), h('label', null, h('span', null, msg('fxface-reach')), out), s), '-', host.sound && { label: msg('fxface-go-to', { source: sourceName(r.src) }), go: () => {
-      const wave = SOURCES.find(q => q[0] === r.src)?.[2], moves = root.S88Surface?.page.g.moves;
-      if (wave != null && moves?.hands && host.song().tracks[host.at.t]?.patch?.lfo?.[wave])
+      const wave = MV().lfo(r.src), moves = root.S88Surface?.page.g.moves;
+      if (wave >= 0 && moves?.hands && host.song().tracks[host.at.t]?.patch?.lfo?.[wave])
         return P().menu(under, [{ head: sourceName(r.src) }, h('div', { class: 'mvpop' }, moves.hands(host.at.t, wave))], { label: sourceName(r.src) });
       close(); host.sound(r.src);
     } }, { label: msg('fxface-take-it-off'), bad: true, go: () => { mv.off(i); host.paint(); ctx.refresh(); } }], { label: msg('fxface-move-this') });

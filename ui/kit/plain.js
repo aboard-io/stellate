@@ -87,7 +87,7 @@ function valued(e, o, show) {
  *    mid                 it fills from the middle, or from this value: pan, gain, tuning
  *    format, parse       the value in words, and words as a value (what is typed)
  *    marks               [value, ...] or [[value, name], ...]: places it catches on as it is dragged
- *    moves               [{by, name}]: what moves it, by how much of its length either way: drawn as a span along the edge
+ *    ofSong              its number as the song has it, as a value of this bar, where the two are not the same: a level, a time
  *    meter               it has a level to show behind it: set --m, 0 to 1
  *    up, thin, bare      standing; low, for a row in a list; with no words, where the page says them beside it
  *    icon, color         a small picture (an element), and the colour of its kind
@@ -100,7 +100,7 @@ function range(o) {
   const mid = o.mid === true ? 0.5 : typeof o.mid === 'number' ? place(o.mid) : 0, rest = o.def == null ? null : place(o.def);
   const marks = (o.marks || []).map(m => Array.isArray(m) ? m : [m, '']), at = (f, more) => ({ style: { '--r': f.toFixed(4) }, ...more });
   const e = h('div', { class: ['rg', o.thin && 'thin', o.bare && 'bare', o.disabled && 'off'].filter(Boolean).join(' '), title: o.about || o.label },
-    h('span', { class: 'rg-way' }, o.meter && h('em'), h('i'), (o.moves || []).map(m => h('s', { title: m.name, style: { '--by': Math.min(1, Math.abs(m.by)) } })),
+    h('span', { class: 'rg-way' }, o.meter && h('em'), h('i'),
       marks.map(m => h('q', at(place(m[0]), { title: m[1] || null }))), rest != null && rest > 0.01 && rest < 0.99 && h('q', at(rest, { class: 'def', title: root.S88L10n ? root.S88L10n.t('control-usual') : null })), h('u')),
     o.icon && h('span', { class: 'rg-pic' }, o.icon), h('b', null, o.label), h('output'));
   if (o.color) e.style.setProperty('--c', o.color);
@@ -113,6 +113,8 @@ function range(o) {
   // (a press on the number that turns nothing asks for one: a finger has no Enter to press)
   const pressed = ({ x, y }) => { const r = out.getBoundingClientRect(), room = 8; if (!r.width || x < r.left - room || x > r.right + room || y < r.top - room || y > r.bottom + room) return false; e.typed(); return true; };
   valued(e, { ...o, place, pressed, at: (ev, from) => { const f = along(ev, from); return f === place(from.v) ? from.v : caught(f, ev); } }, (f, text, live) => { e.share = f; e.classList.toggle('home', rest != null && Math.abs(f - rest) < 0.025); e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
+  /** where a number of the song stands along it (ui/mod-live.js) */
+  e.shareOf = v => place(clamp(o.ofSong ? o.ofSong(v) : v, lo, hi));
   /** a share of its length, as a hand on a picture of it gives it (strip, below) */
   e.turn = (f, id) => e.put(value(clamp(f, 0, 1)), id, true); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
   e.typed = first => {
@@ -143,6 +145,8 @@ function strip(o) {
   const shares = () => Object.fromEntries(Object.entries(o.parts).map(([k, p]) => [k, p.share]));
   const dots = o.handles.map(q => {
     const mine = [q.x && o.parts[q.x[0]], q.y && o.parts[q.y]].filter(Boolean), d = h('i', { role: 'slider', tabindex: 0, 'aria-label': q.label, title: q.label }); d.dataset.song = mine[0].dataset.song || mine[0].dataset.k || '';
+    // (up and down it is another setting: what is dropped on it asks which)
+    if (q.x && mine[1]) d.dataset.songY = mine[1].dataset.song || mine[1].dataset.k || '';
     // (its number is that of the first setting it moves, and its words are those of both)
     d.told = () => {
       for (const a of ['aria-valuemin', 'aria-valuemax', 'aria-valuenow']) d.setAttribute(a, mine[0].getAttribute(a));
@@ -178,6 +182,24 @@ function strip(o) {
   }
   // (what a song line, a controller or another page sets is seen here too)
   let due = 0; for (const p of kids) p.shown = live => { if (!live && !due) due = requestAnimationFrame(() => { due = 0; draw(); }); };
+  /** WHAT MOVES IT, SEEN (ui/mod-live.js). NOW: the shares as they are at this moment, drawn as a second line with a second dot for each
+   *  handle that is moved. FAR: {key: [low, high]}, how far each can be taken, drawn as a line through the handle. No NOW: none of it */
+  let ghost = null;
+  e.ghost = (now, far) => {
+    if (!now) { if (ghost) for (const q of [ghost.line, ghost.far, ...ghost.dots.map(z => z[0])]) q.remove(); ghost = null; return; }
+    if (!ghost) {
+      const own = dots.filter(([, q]) => far[q.x?.[0]] || far[q.y]).map(([, q]) => [h('u', { class: 'now' }), q]);
+      ghost = { line: document.createElementNS(NS, 'path'), far: document.createElementNS(NS, 'path'), dots: own };
+      ghost.line.setAttribute('class', 'now'); ghost.far.setAttribute('class', 'far'); svg.append(ghost.far, ghost.line);
+      way.append(...own.map(z => z[0]));
+    }
+    const f = shares(), all = { ...f, ...now }, at = ([x, y]) => n(x * 100) + ' ' + n(100 - y * 100);
+    ghost.line.setAttribute('d', o.path(all).map((q, i) => (i ? 'L' : 'M') + at(q)).join(''));
+    for (const [d, q] of ghost.dots) { const [x, y] = q.at(all); d.style.left = n(x * 100) + '%'; d.style.bottom = n(y * 100) + '%'; }
+    const ways = ghost.dots.flatMap(([, q]) => [q.x?.[0], q.y].filter(k => far[k]).map(k => far[k].map(v => at(q.at({ ...f, [k]: v })))));
+    ghost.far.setAttribute('d', ways.map(([a, b]) => 'M' + a + 'L' + b).join(''));
+  };
+  e.parts = o.parts;
   /** so many whole lines high */
   e.redraw = draw; e.rise = n => { e.style.setProperty('--rise', n); e.classList.toggle('tall', n > 2); return e; };
   draw(); return e;

@@ -1274,7 +1274,9 @@ async function start() {
   };
   W.S88SurfaceFeedback(g);
   top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
+  g.movers = W.S88ModBar(g);
   dock = W.S88DawDock(g, dockPage);
+  W.S88ModLive.start(g);
   g.onMap = mapped;
   // (beside the song there is nothing to leave for by zooming out)
   W.S88Pinch.leaves(mapped);

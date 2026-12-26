@@ -1,0 +1,110 @@
+// WHAT MOVES A SOUND, ALWAYS AT HAND: the four LFOs of the chosen sound (of the chosen drum, in a kit) as chips in the bar of Clip, Devices
+// and Mixer (ui/daw-dock.js), each with its own wave running in it and how many things it moves. Beside them a chip that has the other
+// movers: the envelopes, how hard, which key, the mod wheel, pressure and chance. On a phone there is one chip, which has them all.
+// A chip is dragged onto what it is to move (ui/mod-drag.js); a press opens its settings. The chips are made once and told of changes:
+// their waves (ui/mod-live.js) go on through every other view.
+// Defines window.S88ModBar: a function of the page's helpers (g), which gives { bar(), paint() }
+(function () {
+'use strict';
+const W = window, M = W.S88, V = W.S88Movers, L = W.S88ModLive, P = W.S88Plain, msg = W.S88L10n.t, { h, icon } = P;
+const WIDE = 36, HIGH = 18, POINTS = 36;
+const NS = 'http://www.w3.org/2000/svg';
+/** the small pictures of what is no wave */
+const SIGNS = { 1: 'M2 15L9 3l5 6h12l8 6', 9: 'M2 15L6 3l8 5h12l8 7', 5: 'M18 2v11M12 8l6 6 6-6M8 17h20', 6: 'M4 3h28v12H4zM13 15V9M23 15V9', 7: 'M13 2h10v14H13zM13 7h10M13 11h10', 15: 'M18 1v6M14 4l4 4 4-4M6 12c6 5 18 5 24 0', 8: 'M8 3h12v12H8zM12 7h.01M16 11h.01M24 6h6M24 12h6' };
+
+W.S88ModBar = g => {
+const { U } = g, D = W.S88ModDrag(g), chips = new Set();
+/** whose the chips are: the chosen track, and its chosen drum */
+const whose = () => { const tr = M.song.tracks[U.t]; return { t: U.t, pad: tr?.mode === 3 ? Math.min(U.pad, (tr.kit || []).length - 1) : -1, tr }; };
+const line = pts => pts.map((v, i) => (i ? 'L' : 'M') + (1 + i / (pts.length - 1) * (WIDE - 2)).toFixed(1) + ' ' + (HIGH / 2 - v * (HIGH / 2 - 2)).toFixed(1)).join('');
+/** an LFO's wave, one turn of it, as far up and down as it goes */
+function wave(l) {
+  const far = (l.depth ?? 100) / 100;
+  return line(M.lfoPicture(l, 1, POINTS).map(v => (l.uni ? (v + 1) / 2 : v) * far));
+}
+
+// ======================================================================= one chip
+function chip(src) {
+  const i = V.lfo(src), svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle');
+  svg.setAttribute('viewBox', `0 0 ${WIDE} ${HIGH}`); svg.setAttribute('aria-hidden', 'true');
+  dot.setAttribute('r', '3');
+  svg.append(path);
+  if (i >= 0) svg.append(dot); else path.setAttribute('d', SIGNS[src] || '');
+  const name = h('span'), count = h('small', { 'aria-hidden': 'true' });
+  const e = h('button', { type: 'button', class: 'mvchip' + (i >= 0 ? ' lfo' : ''), 'data-held': '', 'data-k': 'mover.' + src, 'aria-description': msg('mod-chip-keys') }, svg, name, count);
+  const open = () => { const { t, pad } = whose(); P.closeMenu(); D.settingsOf(t, pad, src); };
+  const off = () => e.getAttribute('aria-disabled') === 'true';
+  D.grab(e, src, open);
+  e.addEventListener('keydown', ev => { if (ev.key !== 'Enter' || off()) return; ev.preventDefault(); ev.stopPropagation(); if (!ev.repeat) D.pick(document.querySelector(`.mvbar [data-k="mover.${src}"]`) || e, src); });
+  // (what a hand presses is heard as it goes up; this is Space, and a screen reader)
+  e.addEventListener('click', ev => { if (!ev.detail && !off()) open(); });
+  e.addEventListener('contextmenu', ev => { ev.preventDefault(); ev.stopPropagation(); if (!off()) open(); });
+  let key = '', drawn = '';
+  const me = { e, src, show() {
+    const { t, pad, tr } = whose(), p = V.sound({ t, pad }), l = p?.lfo?.[i] || M.DEFAULTS.lfo, none = !p || tr.mode === 4;
+    const n = none ? 0 : (p.mod || []).filter(r => r && r.src === src && r.amt && M.destId(r.dst) !== 'OFF').length;
+    const now = [W.S88L10n.lang(), t, pad, tr?.name, n, none, i >= 0 && JSON.stringify(l)].join('|');
+    if (now === key) return;
+    key = now;
+    name.replaceChildren(...(i >= 0 ? [h('i', null, msg('mod-lfo') + ' '), String(i + 1)] : [V.name(src)]));
+    count.textContent = n || '';
+    e.classList.toggle('idle', !n);
+    e.setAttribute('aria-disabled', String(none));
+    const of = pad >= 0 ? g.nice(M.song.tracks[t].kit[pad].name || '') : g.nice(tr?.name || '');
+    e.setAttribute('aria-label', msg('mod-chip', { source: V.name(src), name: of, count: n }));
+    e.title = none ? msg('mod-none-here') : msg('mod-chip-title', { source: V.name(src), name: of });
+    if (i >= 0) { path.setAttribute('d', wave(l)); drawn = ''; L.wake(); }
+  } };
+  if (i >= 0) L.each(e, now => {
+    const { t, pad } = whose(), l = V.sound({ t, pad })?.lfo?.[i] || M.DEFAULTS.lfo;
+    if (now == null) { dot.setAttribute('transform', 'translate(-9 0)'); return; }
+    const x = L.lfo(t, pad, i, now), at = Math.floor(x.phase * 32);
+    // (a random one has no shape of its own: what it has thrown is what is drawn)
+    if (L.RANDOM.has(l.shape) && at !== drawn) { drawn = at; let v = 0; path.setAttribute('d', line(Array.from(x.past, q => (v = Number.isNaN(q) ? v : q)))); }
+    dot.setAttribute('transform', `translate(${(1 + x.phase * (WIDE - 2)).toFixed(1)} ${(HIGH / 2 - x.value * (HIGH / 2 - 2)).toFixed(1)})`);
+  });
+  chips.add(me);
+  me.show();
+  return e;
+}
+/** the others, or on a phone all of them, in a sheet that they are taken up from */
+function sheet(at, all) {
+  const { t, pad, tr } = whose(), of = pad >= 0 ? tr.kit[pad].name : tr.name;
+  const box = h('div', { class: 'mvsheet mvbar' }, h('h4', null, msg('mod-move-of', { name: g.nice(of || '') })),
+    all && h('div', { class: 'mvset' }, V.LFOS.map(chip)), h('div', { class: 'mvset' }, V.OTHERS.map(chip)), h('p', null, msg('mod-how')));
+  P.menu(at, [box], { label: msg('mod-chips') });
+}
+
+// ======================================================================= the bar
+function bar() {
+  const more = h('button', { type: 'button', class: 'mvchip more', 'data-k': 'movers.more', 'aria-haspopup': 'menu', onclick: e => sheet(e.currentTarget, false) }, icon('plus', 14), h('span'));
+  // (a phone has one, with the wave of the first LFO that moves something)
+  const one = h('button', { type: 'button', class: 'mvchip one', 'data-k': 'movers.all', 'aria-haspopup': 'menu', onclick: e => sheet(e.currentTarget, true) }, h('span'));
+  const mini = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle');
+  mini.setAttribute('viewBox', `0 0 ${WIDE} ${HIGH}`); mini.setAttribute('aria-hidden', 'true'); dot.setAttribute('r', '3'); mini.append(path, dot); one.prepend(mini);
+  const first = () => { const { t, pad } = whose(), p = V.sound({ t, pad }), i = V.LFOS.findIndex(src => (p?.mod || []).some(r => r && r.src === src && r.amt)); return { t, pad, i: Math.max(0, i), l: p?.lfo?.[Math.max(0, i)] || M.DEFAULTS.lfo }; };
+  let key = '';
+  L.each(one, now => {
+    if (now == null) { dot.setAttribute('transform', 'translate(-9 0)'); return; }
+    const { t, pad, i } = first(), x = L.lfo(t, pad, i, now);
+    dot.setAttribute('transform', `translate(${(1 + x.phase * (WIDE - 2)).toFixed(1)} ${(HIGH / 2 - x.value * (HIGH / 2 - 2)).toFixed(1)})`);
+  });
+  chips.add({ e: one, show() {
+    const { t, pad, i, l } = first(), now = [W.S88L10n.lang(), t, pad, i, JSON.stringify(l)].join('|');
+    if (now === key) return;
+    key = now;
+    path.setAttribute('d', wave(l));
+    one.lastChild.textContent = msg('mod-lfo');
+    more.lastChild.textContent = msg('mod-more');
+    for (const e of [one, more]) { e.setAttribute('aria-label', msg('mod-chips')); e.title = msg('mod-chips'); }
+  } });
+  const el = h('div', { class: 'mvbar', role: 'group' }, V.LFOS.map(chip), more, one);
+  for (const c of chips) c.show();
+  return el;
+}
+return {
+  bar, drag: D,
+  paint() { for (const c of chips) if (c.e.isConnected) c.show(); else chips.delete(c); },
+};
+};
+})();

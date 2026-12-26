@@ -38,7 +38,7 @@ const short = t => String(t).replace(/ percent$/, '%').replace(/^-/, '\u2212').r
 
 /** a setting as the one bar (ui/kit/plain.js), in the colour and with the picture of what it does to the sound. What is compared side by
  *  side stands: a sound's times, an EQ's bands. o.shape 'fader' or 'slider', or o.up, says otherwise */
-const range = (o, l) => P.range({ ...o, up: o.up ?? l.shape === 'fader', color: l.hue, moves: o.moves || root.S88App?.movedAt?.(o.song || o.id), format: v => short(read(o)(v)),
+const range = (o, l) => P.range({ ...o, up: o.up ?? l.shape === 'fader', color: l.hue, format: v => short(read(o)(v)),
   icon: l.icon !== 'dial' && h('span', { html: `<svg width="16" height="16">${glyph(l.icon, 16, 0, 0, l.hue, 2.2)}</svg>` }) });
 /** one of many the same: partials, steps. n of all: its place in the row, which gives its shade */
 const bar = (o, n, all) => { const e = P.range({ ...o, up: true, color: `color-mix(in srgb, ${HUES.tone} ${100 - n / Math.max(1, all - 1) * 100}%, ${HUES.time})` }); e.classList.add('many'); return e; };
@@ -60,7 +60,7 @@ const cubes = new Set(), CB = () => root.S88Cube, lit = new Map();
 function nodes(set) { const old = lit.get(set.name); if (old && old.of === set.frames) return old.list; const d = set.dims || [set.frames.length, 1, 1], pick = n => n < 2 ? [0.5] : Array.from({ length: Math.min(5, n) }, (_, i, m = Math.min(5, n)) => i / (m - 1)), list = [];
   for (const z of pick(d[2] || 1)) for (const y of pick(d[1] || 1)) for (const x of pick(d[0])) { const i = Math.round(x * (d[0] - 1)), j = (d[1] || 1) > 1 ? Math.round(y * (d[1] - 1)) : 0, k = (d[2] || 1) > 1 ? Math.round(z * (d[2] - 1)) : 0, f = set.frames[Math.min(set.frames.length - 1, i + d[0] * (j + (d[1] || 1) * k))] || [0]; list.push([x, y, z, Array.from({ length: 25 }, (_, q) => f[Math.floor(q / 25 * f.length)] || 0)]); }
   lit.set(set.name, { of: set.frames, list }); return list; }
-/** o: {id, label, color, set (a wave set, or none), point: [x, y, z], lo, hi, wave(point, phase), live() -> [x, y, z] or null, set3([x, y, z], dragId), done, still} */
+/** o: {id, label, color, set (a wave set, or none), point: [x, y, z], lo, hi, wave(point, phase), live() -> [x, y, z] or null, far() -> how far each way is taken: [[lo, hi] or null, ...], set3([x, y, z], dragId), done, still} */
 function cube(o) {
   const lo = o.lo ?? 0, hi = o.hi ?? 127, to = v => (v - lo) / (hi - lo), back = v => Math.round(lo + v * (hi - lo)), dims = o.set ? o.set.dims || [8, 1, 1] : [2, 2, 2], hasY = (dims[1] || 1) > 1, hasZ = (dims[2] || 1) > 1, c = o.color || HUES.move;
   let v = o.point.map(to), seen = null, trail = [], G = null, painted = '';
@@ -74,6 +74,9 @@ function cube(o) {
     for (const [x, y, z, f] of list) { if (!under && z > at[2] + 1e-6) { sheet(); under = true; } const s = P(x, y, z), near = Math.max(0, 1 - Math.hypot((x - at[0]) * 1.2, hasY ? (y - at[1]) * 1.2 : 0, hasZ ? (z - at[2]) * 1.6 : 0)), k = 0.8 + near * 0.75; g.strokeStyle = mix(near > 0.5 ? 70 : 88, '#1c1e21'); g.globalAlpha = 0.5 + near * 0.5; g.lineWidth = Math.max(0.7, S.sz / 100 * (1.5 + near * 1.7)); g.beginPath(); f.forEach((a, i) => g.lineTo(s[0] + (i / 24 - 0.5) * 2.3 * r * k, s[1] - a * r * 0.62 * k)); g.stroke(); g.globalAlpha = 1; }
     if (!under) sheet();
     if (trail.length > 1) { g.strokeStyle = c; g.lineWidth = 2; g.globalAlpha = 0.55; g.beginPath(); trail.forEach(q => { const s = P(q[0], hasY ? q[1] : 0.5, hasZ ? q[2] : 0.5); g.lineTo(s[0], s[1]); }); g.stroke(); g.globalAlpha = 1; }
+    // (how far what moves it can take it, a line each way, through where the hand put it)
+    const home = [v[0], hasY ? v[1] : 0.5, hasZ ? v[2] : 0.5], far = !o.still && o.far?.();
+    (far || []).forEach((q, i) => { if (!q) return; g.strokeStyle = '#0b7fc4'; g.lineWidth = 3; line(...q.map(x => home.map((a, k) => (k === i ? clamp(to(x), 0, 1) : a)))); });
     const m = P(...at), f0 = P(at[0], at[1], 0), R = Math.max(3.5, S.sz * 0.062); g.setLineDash([2, 3]); g.strokeStyle = '#1c1e21'; g.lineWidth = 1; g.beginPath(); g.moveTo(m[0], m[1]); g.lineTo(f0[0], f0[1]); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(24,30,34,.28)'; g.beginPath(); g.ellipse(f0[0], f0[1], R * 0.9, R * 0.45, 0, 0, 7); g.fill();
     const ball = g.createRadialGradient(m[0] - R * 0.35, m[1] - R * 0.4, R * 0.1, m[0], m[1], R); ball.addColorStop(0, '#fff'); ball.addColorStop(0.35, mix(62)); ball.addColorStop(1, mix(80, '#000')); g.fillStyle = ball; g.beginPath(); g.arc(m[0], m[1], R, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, R * 0.2); g.stroke();
     if (seen && !o.still) { const s = P(v[0], hasY ? v[1] : 0.5, hasZ ? v[2] : 0.5); g.strokeStyle = '#1c1e21'; g.lineWidth = 1.5; g.beginPath(); g.arc(s[0], s[1], R * 0.8, 0, 7); g.stroke(); }

@@ -1,6 +1,7 @@
 // THE HEAD OF THE DOCK UNDER THE SONG: Clip, Devices and Mixer, always the same three in the same place, then whose they are, and at the
 // right the whole window and Close. On a phone the same head is under the bar, with the song and the browser as tabs too
-// (ui/surface-places.js has the shells). Defines window.S88DawDock: a function of the page's helpers (g) and of what the page does.
+// (ui/surface-places.js has the shells). Between them are the LFOs of the chosen sound (ui/mod-bar.js), the same ones in every tab.
+// Defines window.S88DawDock: a function of the page's helpers (g) and of what the page does.
 (function () {
 'use strict';
 const W = window, msg = W.S88L10n.t, { h, icon } = W.S88Plain, SI = W.S88SynthIcons;
@@ -33,11 +34,15 @@ function go(tab) {
   page.open(tab === 'clip' ? 'notes' : tab === 'devices' ? 'sound' : 'mix');
 }
 function draw(el) {
-  const tab = now(), phone = page.isPhone(), it = whose(tab), whole = page.isWhole();
+  const tab = now(), phone = page.isPhone(), it = whose(tab || !phone && 'devices'), whole = page.isWhole();
   const key = [W.S88L10n.lang(), tab, tab === 'mixer' && g.MX?.says(), phone, whole, JSON.stringify(it)].join('|');
   if (el.dataset.is === key) return;
   const had = el.contains(document.activeElement) && document.activeElement.dataset.k;
   el.dataset.is = key;
+  // (what moves a sound is always there, and stays as it is while what is round it is made again: ui/mod-bar.js)
+  let movers = el.querySelector('.mvbar');
+  if (!movers) el.append(movers = g.movers.bar());
+  for (const e of [...el.children]) if (e !== movers) e.remove();
   const list = [phone && ['tracks', msg('dock-tracks')], ['clip', msg('track-clip')], ['devices', msg('dock-devices')], ['mixer', msg('dock-mixer')], phone && ['browser', msg('bar-browser')]].filter(Boolean);
   const tabs = h('div', { class: 'dktabs', role: 'tablist', 'aria-label': phone ? msg('app-view') : msg('dock-name'), onkeydown: e => {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], all = [...e.currentTarget.children];
@@ -46,8 +51,8 @@ function draw(el) {
     all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus();
   } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, onclick: () => go(id) }, name)));
   const tool = (k, label, sign, go, on) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-pressed': on == null ? null : String(on), onclick: go }, icon(sign, 18));
-  el.replaceChildren(tabs, ...(phone ? [] : [
-    it ? h('span', { class: 'dkof', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 16)), h('b', null, it.name)) : '',
+  movers.before(tabs, phone ? '' : it ? h('span', { class: 'dkof', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 16)), h('b', null, it.name)) : h('span', { class: 'dkof' }));
+  movers.after(...(phone ? [] : [
     h('span', { class: 'sp' }),
     tab === 'mixer' && g.MX ? h('span', { class: 'dktools' }, g.MX.tools()) : '',
     tab ? tool('dock.whole', whole ? msg('dock-smaller') : msg('dock-whole'), 'whole', page.whole, whole) : '',
@@ -69,7 +74,7 @@ return {
     draw(el);
     return { show: () => draw(el), resize: () => draw(el), close: () => bars.delete(el) };
   },
-  paint() { for (const el of bars) draw(el); },
+  paint() { for (const el of bars) draw(el); g.movers.paint(); },
 };
 };
 W.S88DawDock.OF = OF;
