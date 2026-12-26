@@ -16,7 +16,7 @@ const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { 
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
 
 /** how wide the heads are, how high the ruler is, and the room after the last bar */
-const SMALL = 640, HEAD = { big: 296, small: 133 }, RULER = 66, AFTER = 52;
+const SMALL = 640, HEAD = { big: 304, small: 133 }, RULER = 66, AFTER = 52;
 const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big;
 /** a shared effect, a group and the master have no colour of their own */
 const INK = '#555a60';
@@ -59,10 +59,12 @@ function toggleLoop() { if (loop.on) C.exec('transport.loopOff'); else C.exec('t
 const key = (cls, k, inside, label, on, go, more) => h('button', { type: 'button', class: 'hb ' + cls, 'data-k': k, 'aria-label': label, title: label,
   'aria-pressed': on == null ? null : String(!!on), onclick: go, ...more }, inside);
 /** left, right or the middle. It goes out from its middle, so it is not taken for the volume */
+const short = v => { const n = Math.round(v); return !n ? msg('mixer-centre') : msg(n < 0 ? 'mixer-left' : 'mixer-right', { value: Math.abs(n) }); };
 function place(id, name, path, value) {
   const e = slider({ id, label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, value: value || 0, color: INK, about: msg('track-pan'),
-    format: g.panText, set: g.set(path, 'PAN'), done: paint });
+    format: g.panText, short, set: g.set(path, 'PAN'), done: paint });
   e.classList.add('pan');
+  e.title = msg('track-pan');
   return e;
 }
 const volume = (id, name, path, value, c, def = 80) => slider({ id, label: msg('track-volume-of', { name }), max: 100, def: toUp(def), value: toUp(value ?? def), color: c, about: msg('track-volume'),

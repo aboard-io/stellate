@@ -47,6 +47,13 @@ try {
     assert.equal(await p.locator('.head[data-t] ' + what).count(), await song(p, 's.tracks.length'), 'every head has ' + what);
   }
   assert.equal(await p.locator('.head[data-bus=master]').count(), 1);
+  // the faders stand in one column, down to the master, and one says how loud it is while the hand is on it
+  assert.equal(await p.evaluate(() => new Set([...document.querySelectorAll('.head > .pl-sl:not(.pan)')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.width].map(Math.round).join(); })).size), 1);
+  const loud = () => p.evaluate(() => { const e = document.querySelector('[data-k=lv1]'); return [getComputedStyle(e, '::after').opacity, e.getAttribute('aria-valuetext')]; });
+  assert.equal((await loud())[0], '0');
+  await k(p, 'lv1').hover();
+  assert.equal((await loud())[0], '1'); assert.match((await loud())[1], /dB/);
+  assert.match(await k(p, 'pn1').getAttribute('data-short'), /^(C|\d+[LR])$/);
   assert.equal(await tab(p), '', 'the dock is closed where only the song is asked for');
 
   // ---- play and stop, by the button and by the space bar; back to the start

@@ -118,7 +118,7 @@
 .head2::before { content: ""; position: absolute; left: -5px; top: 0; border: 6px solid transparent; border-top: 8px solid var(--pl-hot); border-bottom: 0 }
 
 /* ---- a head: the track's sign and name, its keys, how loud it is and where */
-.arr .head { position: relative; box-sizing: border-box; flex: none; height: var(--rh); display: grid; grid-template: 24px 22px / 32px auto minmax(0, 1fr) 60px 6px; align-content: center; align-items: center; gap: 2px 8px;
+.arr .head { position: relative; box-sizing: border-box; flex: none; height: var(--rh); display: grid; grid-template: 24px 22px / 32px auto minmax(0, 1fr) 44px 6px; align-content: center; align-items: center; gap: 2px 7px;
   padding-block: 0; padding-inline: 12px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line); cursor: pointer }
 .arr .head::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; background: var(--c) }
 .arr .head.on { background: var(--tint) }
@@ -133,6 +133,15 @@
 .arr .bus .keys { min-width: 78px }
 .arr .head > .pl-sl { grid-area: 2 / 3 / 3 / 4 }
 .arr .head > .pl-sl.pan { grid-area: 2 / 4 / 3 / 5 }
+/* (how loud is said over the end of its fader, while the hand or the keyboard is there; where, always, over its line) */
+.arr .head > .pl-sl:not(.pan)::after { content: attr(aria-valuetext); position: absolute; z-index: 1; inset-inline-end: 0; bottom: calc(100% + 3px); padding: 0 5px; border-radius: 5px; background: var(--pl-ink); color: #fff;
+  font: 600 11px/18px "Avenir Next", system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; pointer-events: none }
+.arr .head > .pl-sl:not(.pan):is(:hover, :focus-visible, :active, .turning)::after { opacity: 1 }
+.pl .arr .head > .pl-sl.pan { min-width: 0; width: 44px }
+.arr .head > .pl-sl.pan::before { content: attr(data-short); position: absolute; inset-inline: 0; top: -1px; text-align: center; font: 600 11px/13px "Avenir Next", system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--pl-soft); white-space: nowrap }
+.arr .head > .pl-sl.pan i { top: 17px; height: 3px }
+.arr .head > .pl-sl.pan i::after { top: -2px; height: 7px }
+.arr .head > .pl-sl.pan u { top: 13px; width: 4px; height: 11px; margin-inline-start: -2px; border-radius: 2px; background: var(--pl-ink); box-shadow: none }
 .arr .head > .lvl { grid-area: 1 / 5 / 3 / 6; align-self: stretch }
 .head.off .tile { filter: grayscale(1); opacity: .55 } .head.off .name { color: #6c7277 }
 /* the small keys of a head and of a strip in the mixer: M, S and the dot */
