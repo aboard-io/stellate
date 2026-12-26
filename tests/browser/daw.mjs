@@ -34,9 +34,13 @@ try {
   await drag(await put(2, 14), await put(9, 14)); assert.deepEqual(await mine(), [[2, 8]], 'the pencil draws a length'); await tool('5', 'roll.scissors'); await p.mouse.click(...await put(5.5, 14)); await settle(); assert.deepEqual(await mine(), [[2, 4], [6, 4]]); await tool('6', 'roll.glue'); await p.mouse.click(...await put(3, 14)); await settle(); assert.deepEqual(await mine(), [[2, 8]]);
   await tool('1', 'roll.select'); await p.keyboard.down('Alt'); await drag(await put(4, 14), await put(4, 17)); await p.keyboard.up('Alt'); assert.deepEqual(await mine(), [[2, 8], [2, 8]], 'Alt copies'); { const c = (await pat()).find(n => n.id === 0 && n.s === 2), key = await ev(() => document.querySelectorAll('.nekey')[17].getAttribute('aria-label')); assert.deepEqual([c.n, key], [79, 'G5'], 'a copy lands in the row under the pointer'); } await k('snap').selectOption('Off'); await settle(); await drag(await put(4, 17), await put(4.4, 17)); assert((await pat()).some(n => n.o > 20), 'off the grid'); await k('snap').selectOption('Step'); await settle(); await tool('2', 'roll.draw');
   for (let i = 0; i < 40 && await ev(() => window.S88Doc.canUndo()); ++i) await undo(); await same('every tool on the notes, undone'); assert.deepEqual(await ev(() => window.S88C.argErrors), []); }
-  // a knob: one drag is one step
-  await k('tr4').click(); await settle(); await tab('sound'); await settle(); await k('tracks.4.patch.cut').first().scrollIntoViewIfNeeded(); await settle(); const kn = await k('tracks.4.patch.cut').first().boundingBox(); await p.mouse.move(kn.x + 40, kn.y + 40); await p.mouse.down(); await p.mouse.move(kn.x + 40, kn.y + 90, { steps: 12 }); await p.mouse.up(); await settle();
-  assert.notEqual(await ev(() => window.S88.song.tracks[4].patch.cut), JSON.parse(start).tracks[4].patch.cut); await undo(); await same('a knob turned is one step');
+  // the filter is one point on its curve, for its brightness and its edge: one drag is one step
+  await k('tr4').click(); await settle(); await tab('sound'); await settle();
+  const point = p.locator('[role=slider][data-song="tracks.4.patch.cut"]').first();
+  await point.scrollIntoViewIfNeeded(); await settle();
+  const kn = await point.boundingBox(), kx = kn.x + kn.width / 2, ky = kn.y + kn.height / 2;
+  await p.mouse.move(kx, ky); await p.mouse.down(); await p.mouse.move(kx - 40, ky, { steps: 12 }); await p.mouse.up(); await settle();
+  assert.notEqual(await ev(() => window.S88.song.tracks[4].patch.cut), JSON.parse(start).tracks[4].patch.cut); await undo(); await same('a setting dragged is one step');
   // a sound from the list
   await k('sound').click(); await p.locator('.finder input[type=search]').first().fill('marimba'); await p.locator('.finder .row').filter({ hasText: /marimba/i }).first().click(); await p.locator('.finder [data-k=use]').first().click(); await settle(); assert.match(await ev(() => window.S88.song.tracks[4].patch.name), /marimba/i); await undo(); await same('a sound chosen is one step');
   // a part, copied to vary: the first stays as it was
@@ -53,8 +57,11 @@ try {
       const l = [...c.children].map(e => e.getBoundingClientRect());
       return l.some((p, i) => l.some((q, j) => j < i && on(p, q)));
     });
-    return { sideways: !B.classList.contains('rows'), height: Math.round(r.height), over,
-      columns: cards.every(q => near(starts, q.left) && near(ends, q.right)),
+    // (in a window the cards go in rows: each begins a row, or is a gap after the one before it)
+    const rows = B.classList.contains('rows'), first = r.left + parseFloat(style.paddingLeft);
+    const after = (q, i) => Math.abs(q.left - first) < 1.5 || i > 0 && Math.abs(q.left - cards[i - 1].right - gap) < 1.5;
+    return { sideways: !rows, height: Math.round(r.height), over,
+      columns: rows ? cards.every(after) : cards.every(q => near(starts, q.left) && near(ends, q.right)),
       end: Math.round(Math.max(...cards.map(q => q.right)) + B.scrollLeft - r.right + parseFloat(style.paddingRight)),
       word: /\b(false|undefined|NaN)\b/.test(B.innerText) };
   };
@@ -64,7 +71,7 @@ try {
       await p.evaluate(t => { window.S88Daw.ui.t = t; }, t); await tab(name); await settle(); await settle();
       const seen = await ev(grid);
       if (seen.sideways) heights.add(seen.height);
-      assert(seen.columns, name + ' on the columns'); assert(seen.end >= -2, name + ' fills the width: ' + seen.end);
+      assert(seen.columns, name + ' on the columns'); assert(!seen.sideways || seen.end >= -2, name + ' fills the width: ' + seen.end);
       assert(!seen.over, name + ': no control on another'); assert(!seen.word, name + ': every word is one');
     }
     assert.equal(heights.size, 1, 'one height');
