@@ -20,9 +20,10 @@
 .fh-line.hot { font-weight: 600; color: #a8240a; }
 .fh-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fh-tray { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 12px; background: #2b2f34; }
-.fh .fh-bit { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; min-height: var(--tap); padding: 6px 0; border-radius: 6px; background: #3a4047; color: #fff; font-size: 14px; font-weight: 600; line-height: 16px; text-align: center; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.fh .fh-bit { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; min-height: var(--tap); padding: 6px 3px; border-radius: 6px; background: #3a4047; color: #fff; font-size: 13px; font-weight: 600; line-height: 16px; text-align: center; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .fh .fh-bit:hover { background: #49515a; } .fh .fh-bit:active { cursor: grabbing; }
-.fh-bit canvas { width: 54px; height: 54px; pointer-events: none; }
+.fh-bit canvas { width: 54px; height: 54px; max-width: 100%; object-fit: contain; pointer-events: none; }
+@media (max-width: 480px) { .fh .fh-bit { font-size: 12px; } .cl-fourthhand .fh .fh-bit { font-size: 13px; } }
 .fh-card { padding: 12px; border-radius: 12px; background: #f3f4f3; min-width: 0; box-sizing: border-box; }
 .fh-card h3 { margin: 0; font-size: 16px; line-height: 24px; }
 .fh-card > h3 { margin-bottom: 6px; }
