@@ -18,7 +18,7 @@ Table: The controls of the Library
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **Find anything** | Text | Empty | Shows what has these words in its name, its kind or its description. |
+| **Search sounds, effects, songs** | Text | Empty | Shows what has these words in its name, its kind or its description. |
 | A shelf | 12 shelves | None | Shows one kind of thing. The number is how many there are. |
 | Arrow, **Library** and the names after it | Button | None | Go back one step, to the shelves or to a group. |
 | The line under the list | Height | Half | Gives more room to the list or to the thing under it. |
@@ -118,7 +118,7 @@ To find sounds like something in the song:
 
 On a drum track, the list has whole kits. For one drum, choose its pad, and click **Sounds like this** on the card with its name. On a track of recordings, the button is on the card of each recording. **Replace** puts the new one in its place, with the same start and level.
 
-To find sounds like a file, drop a sound file on the Library. You can also click the two waves beside **Find anything**, and choose **A sound file**. The list opens. The file is not put in the song.
+To find sounds like a file, drop a sound file on the Library. You can also click the two waves beside **Search sounds, effects, songs**, and choose **A sound file**. The list opens. The file is not put in the song.
 
 Table: The list of sounds like one
 

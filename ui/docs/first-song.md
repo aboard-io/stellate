@@ -95,7 +95,7 @@ To choose another sound for the bass:
 1. Click the three dots on the head of the track Bass.
 2. Choose **Change the sound…**.
    The Library opens at the left, at the sounds.
-3. Click the field **Find anything**, and type `fat saw`.
+3. Click the field **Search sounds, effects, songs**, and type `fat saw`.
 4. Click **Fat saw bass**.
    The sound plays, and what you can do with it appears under the list.
 5. Click **Use on**, which has the name of the track after it.
