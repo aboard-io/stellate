@@ -189,7 +189,7 @@ Table: What moves a note in time
 | Setting | Moves | Set by |
 | --- | --- | --- |
 | `o` of a note | One note, by hundredths of a step, -100 to 100 | `note.add`, `sel.field` |
-| Swing | Every second step of all tracks, later. At 50 nothing moves, and at 75 it is a quarter of a step. A song whose `swingDiv` is 8 swings every second eighth note in place of that. | [`song.swing`](ref/cmd-song.md#song-swing) |
+| Swing | How much of each pair of steps the first one takes, in percent, on all tracks. 50 is even, 66 the long and short of a triplet, and at 75 the second step is half a step late. A song whose `swingDiv` is 8 swings pairs of eighth notes, and the sixteenths between go with them. | [`song.swing`](ref/cmd-song.md#song-swing) |
 | Groove | A whole track, by up to half a sixteenth. Below 0 it is earlier. | [`track.groove`](ref/cmd-track.md#track-groove) |
 | Human | Each note of a track, by a small amount that differs from note to note | [`track.human`](ref/cmd-track.md#track-human) |
 

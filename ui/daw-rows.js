@@ -26,7 +26,15 @@ function curve(o) {
     if (o.at && pts.length) { const m = Math.min(400, Math.ceil(o.w / 4)); d = 'M' + Array.from({ length: m + 1 }, (_, i) => `${(i / m * o.w).toFixed(1)} ${Y(o.at(pts, i / m * n)).toFixed(1)}`).join('L'); }
     pic.innerHTML = `<svg width="${o.w}" height="${o.h}" aria-hidden="true"><path d="${d}L${o.w} ${o.h}L0 ${o.h}Z" fill="${o.color}" opacity=".16"></path><path d="${d}" fill="none" stroke="${o.color}" stroke-width="2.500" stroke-linejoin="round" ${pts.length ? '' : 'stroke-dasharray="4 5" opacity=".6"'}></path></svg>`; };
   const where = i => { const p = pts[i], e = dots[i]; e.style.left = X(p.bar) + 'px'; e.style.top = Y(p.val) + 'px'; e.setAttribute('aria-label', msg('rows-bar', { label: o.label, bar: +(p.bar + 1).toFixed(2), value: o.text(p.val) })); };
-  const put = (i, b, v, id) => { const p = pts[i], lo = i ? pts[i - 1].bar + step : 0, hi = i < pts.length - 1 ? pts[i + 1].bar - step : n; p.bar = clamp(Math.round(b / step) * step, Math.min(lo, hi), Math.max(lo, hi)); p.val = clamp(v, 0, 1); where(i); line(); o.set(pts.map(q => ({ ...q })), id); };
+  // two points at one bar are a step in the line (where o.steps): each goes up and down alone, and along with the other
+  const pair = i => o.steps ? [i - 1, i + 1].find(q => pts[q]?.bar === pts[i].bar) ?? i : i;
+  const put = (i, b, v, id) => {
+    const p = pts[i], j = pair(i), from = pts[Math.min(i, j) - 1], to = pts[Math.max(i, j) + 1];
+    // (no nearer to a neighbour than a step, but where it is nearer already it may stay)
+    const lo = from ? Math.min(p.bar, from.bar + step) : 0, hi = to ? Math.max(p.bar, to.bar - step) : n;
+    if (Math.abs(b - p.bar) >= step / 2) pts[j].bar = p.bar = clamp(Math.round(b / step) * step, lo, hi);
+    p.val = clamp(v, 0, 1); where(i); if (j !== i) where(j); line(); o.set(pts.map(q => ({ ...q })), id);
+  };
   const drop = i => { if (pts.length <= (o.min || 0)) return; pts.splice(i, 1); o.set(pts.map(q => ({ ...q })), 'drop' + performance.now()); o.done(); };
   const hold = (ev, i) => {
     ev.preventDefault();
@@ -128,11 +136,11 @@ const TEMPO_TO = window.S88L10n.table(() => ({
   LATE: msg('rows-tempo_to-moves-late'),
   EARLY: msg('rows-tempo_to-moves-early')
 }));
-function tempoMenu(el) { const t = S().tempo || [], sw = S().swell || 0; menu(el, [...t.slice(0, -1).flatMap((p, index) => [{ head: msg('rows-after-bar', { value: ((p.bar || 0) + 1) }) }, ...Object.keys(TEMPO_TO).map(to => ({ label: TEMPO_TO[to], on: (p.to || 'LINE') === to, go: () => act('tempo.shape', { index, to }) }))]),
+function tempoMenu(el) { const t = S().tempo || [], sw = S().swell || 0; menu(el, [...t.slice(0, -1).flatMap((p, index) => t[index + 1].bar === p.bar ? [] : [{ head: msg('rows-after-bar', { value: ((p.bar || 0) + 1) }) }, ...Object.keys(TEMPO_TO).map(to => ({ label: TEMPO_TO[to], on: (p.to || 'LINE') === to, go: () => act('tempo.shape', { index, to }) }))]),
   { head: msg('rows-each-bar') }, ...[[0, msg('rows-steady')], [6, msg('rows-starts-faster')], [-6, msg('rows-starts-slower')]].map(([value, label]) => ({ label, on: Math.sign(sw) === Math.sign(value), go: () => act('song.swell', { value }) }))], { label: msg('rows-tempo') }); }
 function tempoRow(W) {
-  const s = S(), t = s.tempo || [], all = t.map(p => p.bpm).concat(s.bpm), lo = Math.max(30, Math.min(...all) - 20), hi = Math.min(290, Math.max(...all) + 20);
-  return { id: 'tempo', h: 46, head: h('div', { class: 'rh sub' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, label: msg('rows-tempo'), points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Units.bpm(lo + v * (hi - lo)), set: (p, id) => act('tempo.points', { points: p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })) }, id), done: paint }) };
+  const s = S(), t = s.tempo || [], all = t.map(p => p.bpm).concat(s.bpm), lo = Math.max(20, Math.min(...all) - 20), hi = Math.min(300, Math.max(...all) + 20);
+  return { id: 'tempo', h: 46, head: h('div', { class: 'rh sub' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, steps: true, label: msg('rows-tempo'), points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Units.bpm(lo + v * (hi - lo)), set: (p, id) => act('tempo.points', { points: p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })) }, id), done: paint }) };
 }
 
 // ======================================================================= a sound's own changes over the song

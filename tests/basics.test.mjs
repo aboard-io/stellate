@@ -144,6 +144,25 @@ let grpPeak = 0;
 for (let i = 0; i < grpLive.length; ++i) grpPeak = Math.max(grpPeak,Math.abs(grpLive[i] - grpFrozen[i]));
 assert.equal(grpPeak,0);
 
+// A track with a clock of its own is part way through its pattern as a
+// section begins. Frozen, its mixer lanes are too.
+const free = A.INIT.song();
+free.scenes.push({ ...structuredClone(free.scenes[0]), id:'again' });
+free.sections = [{ scene:free.scenes[0].id, bars:1 },{ scene:'again', bars:1 }];
+free.mix = { ...M.MIX_DEFAULTS(), monoBass:0 };
+Object.assign(free.tracks[2],{ clock:'FREE' });
+free.tracks[2].patterns[0] = { name:'A', len:12, notes:[{ s:0,n:60,l:12,v:100 }],
+  lanes:[{ dst:'LEVEL', on:1, play:'LOOP', vals:Array.from({ length:12 },(_,k) => k < 6 ? 110 : 20) }] };
+D.load(free);
+const freeLive = new Float32Array(await render(M.song));
+const freePcm = await render(A.printSource(M.song,2),2);
+assert.ok(await C.exec('track.freeze',{ t:2 }));
+const freeFrozen = new Float32Array(await render(M.song,undefined,
+  [{ id:1, rate, name:'Print', bpm:120, pcm:Buffer.from(freePcm).toString('base64') }]));
+let freePeak = 0;
+for (let i = 0; i < freeLive.length; ++i) freePeak = Math.max(freePeak,Math.abs(freeLive[i] - freeFrozen[i]));
+assert.ok(freeLive.some(x => Math.abs(x) > .01) && freePeak < 1e-4,'a FREE track frozen is as it was: ' + freePeak);
+
 // Seeded 36-phrase tempo guesser benchmark at 15 ms and 30 ms human unevenness.
 function seeded(seed) {
   return () => {

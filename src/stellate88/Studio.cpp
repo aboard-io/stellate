@@ -637,7 +637,8 @@ void Studio::applyRecord(const RecordEvent& e) {
         if (cardIn("GM")) gmProgram(e.t, e.n == 10 ? 128 : e.prog, false);
         return;
     }
-    const std::array<int, 4> key { e.t, e.pat, e.s, e.n };
+    const std::array<int, 4> place { e.t, e.pat, e.s, e.n };
+    const std::array<int, 5> key { e.t, e.pat, e.s, e.n, e.src };
     if (e.dim >= 0) { if ((gestures.size() < 256 || gestures.count(key)) && e.dim < XD_COUNT) gestures[key][size_t(e.dim)].push_back({ e.at, e.x }); return; } // (written when its note ends)
     if (e.on) gestures.erase(key); // (its first values come after it)
     Json* tracks = doc.find("tracks");
@@ -647,14 +648,28 @@ void Studio::applyRecord(const RecordEvent& e) {
     Json* notes = pats->at(size_t(e.pat)).find("notes");
     if (notes == nullptr) notes = &pats->at(size_t(e.pat)).set("notes", Json::array());
     auto& items = notes->items();
+    const auto here = [&](const Json& n) { return n["s"].integer(-1) == e.s && n["n"].integer(-1) == e.n; };
     if (e.on) {
-        items.erase(std::remove_if(items.begin(), items.end(), [&](const Json& n) { return n["s"].integer(-1) == e.s && n["n"].integer(-1) == e.n; }), items.end());
+        // a new note takes the place of what was written there, but not of one another finger holds down now: it goes beside that
+        if (fingers.size() > 256) fingers.clear();
+        auto& at = fingers[place];
+        if (std::none_of(at.begin(), at.end(), [&](const auto& f) { return f.second && f.first != e.src; })) {
+            items.erase(std::remove_if(items.begin(), items.end(), here), items.end());
+            at.clear();
+        }
+        at.push_back({ e.src, true });
         Json n = Json::object();
         n.set("s", e.s); n.set("n", e.n); n.set("l", 1); n.set("v", e.v); n.set("p", 100); n.set("c", 0); n.set("r", 1); n.set("o", e.o);
         items.push_back(std::move(n));
     } else {
+        // (the note of this finger: they are in the order they went down)
+        size_t mine = 0;
+        if (const auto f = fingers.find(place); f != fingers.end()) {
+            const auto me = std::find(f->second.begin(), f->second.end(), std::pair<int, bool>(e.src, true));
+            if (me != f->second.end()) { mine = size_t(me - f->second.begin()); me->second = false; }
+        }
         for (auto& n : items)
-            if (n["s"].integer(-1) == e.s && n["n"].integer(-1) == e.n) {
+            if (here(n) && mine-- == 0) {
                 n.set("l", e.l);
                 if (e.rv != 64 || n.find("rv") != nullptr) n.set("rv", e.rv); // (its release velocity, 64 when absent: section 57.7)
                 if (const auto g = gestures.find(key); g != gestures.end()) { const Json x = noteExprJson(g->second.data()); if (!x.isNull()) n.set("x", x); }

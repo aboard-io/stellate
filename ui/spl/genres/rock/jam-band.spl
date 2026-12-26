@@ -1,7 +1,7 @@
 # JAM BAND
 let genre = {
   name: "JAM BAND", from: "ROCK", year: 1972, place: "San Francisco", tempo: [96, 124],
-  feel: {swing: 60, on: 8},
+  feel: {swing: 57, on: 16},
   key: "G", tune_scale: "mixolydian",
   harmony: {
     voicing: "dominant", follow: "semitone",

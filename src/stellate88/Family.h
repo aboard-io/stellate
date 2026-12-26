@@ -16,14 +16,15 @@ inline double familySize(int note, double lo, double hi) {
     return over == 0 ? 1.0 : s88m::pow(2.0, over / 12);
 }
 // a model worked out at its own rate, its samples given at the engine's: K of the engine's to one of its own (a line
-// between them), or the mean of N of its own to one of the engine's
+// between them), or the mean of N of its own to one of the engine's; or both, a short instrument at a high rate
 template <class S, class Core> inline float tickAt(S& s, Core core) {
-    if (s.K <= 1) {
+    const auto next = [&] {
         float o = core();
         for (int i = 1; i < s.N; ++i) o += core();
         return o / float(s.N);
-    }
-    if (s.sub == 0) { s.o0 = s.o1; s.o1 = core(); }
+    };
+    if (s.K <= 1) return next();
+    if (s.sub == 0) { s.o0 = s.o1; s.o1 = next(); }
     const float f = float(s.sub + 1) / float(s.K);
     s.sub = s.sub + 1 >= s.K ? 0 : s.sub + 1;
     return s.o0 + (s.o1 - s.o0) * f;

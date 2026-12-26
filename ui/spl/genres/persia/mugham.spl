@@ -9,7 +9,7 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   form: {
-    even: true,
+    wait: [2, 0], even: true,
     sections: [{role: "verse", name: "Bardasht", bars: 8, with: ["chords", "bass", "counter"]}, {role: "verse", name: "Maye", bars: 8, with: ["chords", "bass", "lead"]}, {role: "verse", name: "Reng", bars: 8, with: ["drums", "chords", "bass", "counter"], tempo: 170, lead: ["counter", "chords"]}, {role: "bridge", name: "Shikaste", bars: 8, with: ["drums", "chords", "bass", "lead"], tempo: 104}, {role: "verse", name: "Kamancha", bars: 4, with: ["counter", "bass"], lead: "counter"}, {role: "chorus", name: "Zil", bars: 8, with: ["chords", "bass", "lead", "counter"], tempo: 112, key: "fourth up"}, {role: "verse", name: "Ayag", bars: 8, with: ["chords", "bass", "lead", "counter"], tempo: [92, 66]}],
   },
   dials: {

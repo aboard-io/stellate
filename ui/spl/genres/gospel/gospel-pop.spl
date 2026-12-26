@@ -2,7 +2,7 @@
 # and a vamp at the end where the key keeps going up.
 let genre = {
   name: "GOSPEL POP", from: "GOSPEL", year: 1985, place: "New York", tempo: [100, 114],
-  feel: {swing: 55, loose: false},
+  feel: {swing: 55, on: 16, loose: false},
   key: ["D", "C", "F"], tune_scale: "penta major",
   harmony: {
     voicing: "ninths",

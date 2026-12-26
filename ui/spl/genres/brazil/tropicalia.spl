@@ -9,7 +9,7 @@ let genre = {
     chorus: [[4, 1, {chord: 2, as: "7"}, 5, 4, 1, 7, 1], [1, 7, 4, 5]], bridge: [{chord: 3, as: "7"}, 6, {chord: 2, as: "7"}, 5],
   },
   form: {
-    even: false,
+    into: "steps", even: false,
     sections: [
       {role: "verse", name: "Overture", bars: 4, with: ["texture", "drums", "percussion"]},
       {role: "verse", name: "Baiao", bars: 14, with: ["drums", "percussion", "bass", "chords", "lead"]},

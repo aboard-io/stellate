@@ -1,7 +1,7 @@
 # AOR
 let genre = {
   name: "AOR", from: "SOFT ROCK", year: 1982, place: "Los Angeles", tempo: [84, 128],
-  feel: {swing: 55},
+  feel: {swing: 52},
   key: "D",
   harmony: {
     verse: [[1, 1, 6, 6, 4, 4, 5, 5], [1, 5, 4, 4, 1, 5, 4, 4]],

@@ -4,7 +4,7 @@ let genre = {
   name: "CANDOMBE", group: "AFRO-URUGUAYAN",
   about: "Listen for the wood first. When the drums come in the pattern goes quiet, and everybody is still playing to it",
   year: 1956, place: "Montevideo", dated: "common", tempo: [112, 128],
-  feel: {swing: 54, loose: true},
+  feel: {swing: 52, loose: true},
   key: ["A", "D", "G"], scale: "minor", tune_scale: "minor",
   theory: {rhythm: "rhythm/uruguay/candombe", player: "percussion"},
   harmony: {
@@ -13,7 +13,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Madera", bars: 4, with: ["percussion"]}, {role: "verse", name: "Drums enter", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "percussion", "lead"]}, {role: "chorus", name: "Comparsa", bars: 16, with: ["drums", "percussion", "lead", "voice", "counter"]}, {role: "verse", name: "Repique calls", bars: 8, with: ["drums", "percussion"], tempo: [106, 112]}, {role: "verse", name: "Song", bars: 8, with: ["drums", "percussion", "lead"], tempo: 112}, {role: "chorus", name: "Comparsa", bars: 16, with: ["drums", "percussion", "lead", "voice", "counter"], tempo: [112, 120]}, {role: "verse", name: "Madera", bars: 4, with: ["percussion"]}],
+    sections: [{role: "verse", name: "Madera", bars: 4, with: ["percussion"]}, {role: "verse", name: "Drums enter", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "percussion", "lead"]}, {role: "chorus", name: "Comparsa", bars: 16, with: ["drums", "percussion", "lead", "voice", "counter"]}, {role: "verse", name: "Repique calls", bars: 8, with: ["drums", "percussion"], tempo: [106, 112]}, {role: "verse", name: "Song", bars: 8, with: ["drums", "percussion", "lead"], tempo: 112}, {role: "chorus", name: "Comparsa", bars: 16, with: ["drums", "percussion", "lead", "voice", "counter"], tempo: [112, 120]}, {role: "verse", name: "Madera", tempo: 120, bars: 4, with: ["percussion"]}],
   },
   turns: [2, 2],
   timeline: {follow: 60},

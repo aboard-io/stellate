@@ -58,15 +58,15 @@ function mountMap(box, app) {
       out.push(...q.ops);
       more = q.live;
     }
-    for (const q of now) if (q.live) more = lively(q, shown, win, unit, api.draw.measure, out) || more;
+    for (const how of /** @type {const} */ (['live', 'ruler'])) for (const q of now) if (q[how]) more = lively(q, how, shown, win, unit, api.draw.measure, out) || more;
     if (more) requestAnimationFrame(() => map.wake());
     return now.length ? out.concat(overlaid(now, { shown, win, unit: api.model.unit * app.look.scale, look: app.look, way,
       measure: api.draw.measure, sign: app.signOf })) : [];
   };
 
   /** what a plug-in draws over the map at each frame. After a fault it draws no more
-   * @param {any} q @param {any[]} shown @param {any} win @param {number} unit @param {any} measure @param {any[]} out */
-  function lively(q, shown, win, unit, measure, out) {
+   * @param {any} q @param {'live' | 'ruler'} how @param {any[]} shown @param {any} win @param {number} unit @param {any} measure @param {any[]} out */
+  function lively(q, how, shown, win, unit, measure, out) {
     const by = new Map(shown.map(s => [s.id, s])), w = win.w / unit, h = win.h / unit;
     let more = false;
     try {
@@ -74,12 +74,12 @@ function mountMap(box, app) {
         const s = by.get(id);
         return s ? { x: s.x / unit, y: s.y / unit, w: s.w / unit, h: s.h / unit } : null;
       };
-      const d = drawing(pen => { more = !!q.live(pen, { of, w, h }); }, null, w, h, { measure, look: app.look, budget: 2000,
+      const d = drawing(pen => { more = !!q[how](pen, { of, w, h }); }, null, w, h, { measure, look: app.look, budget: 2000,
         paint: name => app.look.names[q.whose + ':' + name] || app.look.names[name] || name });
-      if (d.marks.length) out.push(placed(d, { x: 0, y: 0, unit, id: q.whose + ' live' }));
+      if (d.marks.length) out.push(Object.assign(placed(d, { x: 0, y: 0, unit, id: `${q.whose} ${how}` }), how === 'ruler' && { top: true }));
     } catch (e) {
-      q.live = null;
-      app.blame('overlay.throws', q.whose + ' live', e, '');
+      q[how] = null;
+      app.blame('overlay.throws', `${q.whose} ${how}`, e, '');
     }
     return more;
   }

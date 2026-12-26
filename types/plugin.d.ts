@@ -114,6 +114,8 @@ export interface Head {
   opens?: boolean;
   /** a press makes this much of the box fill the width of the window, from x and so wide, and the next press shows all again */
   fills?: readonly [x: number, w: number];
+  /** whether its row or column is the one that is at work: its name then stands on a tint of its color. Asked at each frame */
+  on?: () => boolean;
   /** a color beside the name, such as that of its row */
   color?: string;
 }
@@ -136,6 +138,8 @@ export interface Overlay<S = any> {
   joins?(ctx: Context<S>): readonly Join[];
   /** drawn over the map at each frame, in px of the window at type 1. `true` asks for the next frame too. Keep it small */
   live?(pen: Pen, at: LiveAt): boolean | void;
+  /** the same, and also over the names of rows and columns that are held at the edge of the window: a ruler along the top */
+  ruler?(pen: Pen, at: LiveAt): boolean | void;
 }
 export interface Join {
   from: string;
