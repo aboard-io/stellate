@@ -343,5 +343,19 @@ function track(o) {
   return { pause() { me.key = ''; }, see, close: () => me.end() };
 }
 
-root.S88FxPictures = { track, view, draw, ready, kindOf, snapped };
+/** the picture alone, in W by H px and without words, as SVG text for an image. o: as for view(), with song() and get(). '' for one that
+ *  has none, and while it is still measured. Then changed() is called when it is there */
+function image(o, w, h, changed) {
+  const r = read(o);
+  if (!r) return '';
+  const key = keyOf(r.u), d = kept.get(key) || known(r.u);
+  if (d) return d.kind === 'none' ? '' : draw(d, w, h, { bare: true }).html || '';
+  if ([...views].some(v => v.waits && v.key === key)) return '';
+  const me = { key, waits: true, el: { isConnected: true }, show() { views.delete(me); changed(); } };
+  views.add(me);
+  dataFor(r.u, key);
+  if (!start) ready().then(() => { if (views.has(me) && known(r.u)) me.show(); });
+  return '';
+}
+root.S88FxPictures = { image, track, view, draw, ready, kindOf, snapped };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2265,6 +2265,11 @@ studio-places = Places
 studio-room = Room
 # The full-size pages for one task, such as the score or the recording.
 studio-rooms = Rooms
+surface-stage-clips = Clips
+surface-parts = Parts
+surface-channel = Channel
+surface-group = Group
+surface-search-library = Search
 studio-track = Track
 surface-this-did-not-open = This did not open: { $error }
 

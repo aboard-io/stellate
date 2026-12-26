@@ -1,0 +1,89 @@
+// THE PLAN OF THE PROGRAM: which place is beside which, for the Map and for the Song view (docs/SHELLS.md). It is the one source
+// of that, so the two cannot drift apart. Across, a track goes as its sound flows: its name, its clips on the bars, its sound, its
+// effects, its channel, and then what all tracks share: the shared effects and the master. Down come the song, the studios, the
+// library and the manual. Nothing here goes by size. Numbers in, numbers out: no page. Defines window.S88SurfacePlan.
+(function (root) {
+'use strict';
+
+/** what a sound goes through, in this order, from left to right */
+/** (the names are in ui/locales) */
+const STAGES = ['song', 'sound', 'effects', 'mix', 'shared', 'master'];
+/** the stages that each track has for itself. The others stand once, as high as all the tracks */
+const OWN = ['song', 'sound', 'effects', 'mix'];
+/** what the program is made of, from the top down */
+const BANDS = ['song', 'studios', 'library', 'manual'];
+/** a song with fewer tracks than this has rows as high as one with so many, so the first tracks move little as a song grows */
+const LEAST_ROWS = 6;
+
+/** How wide each stage is on the map, as shares of it, and how high each band is. In a window that is higher than it is wide
+ * the order is the same: the names and the bars take more, and a stage is as wide as its sign */
+const MAP = {
+  wide: { across: { names: 10, song: 46, sound: 10, effects: 14, mix: 7, shared: 7, master: 6 },
+    down: { song: 68, studios: 13, library: 9.5, manual: 9.5 } },
+  tall: { across: { names: 17, song: 43, sound: 8, effects: 8, mix: 8, shared: 8, master: 8 },
+    down: { song: 56, studios: 17, library: 12.5, manual: 14.5 } },
+};
+const shapeOf = box => box.w >= box.h ? MAP.wide : MAP.tall;
+/** the lanes over the tracks, on the same bars: the parts of the song, its chords, what is done to all of it, and its film */
+const LANES = ['song', 'chords', 'moves', 'video'];
+
+/** The things of a band in a grid, in their order, for N of them: each as near as may be to so many times as wide as it is high.
+ * [x, y, w, h] */
+function grid(n, box, shape = 1.5) {
+  let best = null;
+  for (let rows = 1; rows <= Math.min(n, 12); ++rows) {
+    const across = Math.ceil(n / rows), w = box.w / across, h = box.h / rows, off = Math.abs(Math.log(w / h / shape));
+    if (!best || off < best.off) best = { off, across, w, h };
+  }
+  return Array.from({ length: n }, (_, i) => [box.x + i % best.across * best.w, box.y + Math.floor(i / best.across) * best.h, best.w, best.h]);
+}
+/** one after another along a length, by their shares: { name: [from, long] } */
+function along(shares, long) {
+  const all = Object.values(shares).reduce((a, b) => a + b, 0), out = {};
+  let at = 0;
+  for (const [name, share] of Object.entries(shares)) {
+    out[name] = [at, share / all * long];
+    at += share / all * long;
+  }
+  return out;
+}
+
+/** where the bands are in BOX, from the top down */
+const bands = box => along(shapeOf(box).down, box.h);
+
+/** The song in its band. rows: how many tracks. top: how many rows stand over the tracks (sections, chords ...).
+ * It gives the columns, the row over them with the names of the stages, the rows on the bars, and those of the tracks */
+function song(box, { rows, top = 1, shape = shapeOf(box) }) {
+  const across = along(shape.across, box.w), many = Math.max(LEAST_ROWS, rows);
+  // (a row over the tracks is half as high as a track's, and the names of the stages have one of their own)
+  const each = box.h / (many + (top + 1) * .5), low = each * .5;
+  return { across, stages: [0, low], each,
+    over: Array.from({ length: top }, (_, i) => [low * (i + 1), low]),
+    rows: Array.from({ length: rows }, (_, i) => [low * (top + 1) + each * i, each]),
+    tracks: [low * (top + 1), each * many] };
+}
+/** what is in a track's row: its notes, with what moves it under them on the same bars, and then its stages. box: the row */
+function track(box, across, moved = false) {
+  const x = name => across[name][0], w = name => across[name][1], high = moved ? box.h * .7 : box.h;
+  return {
+    names: { x: x('names'), y: 0, w: w('names'), h: box.h },
+    notes: { x: x('song'), y: 0, w: w('song'), h: high },
+    lines: { x: x('song'), y: high, w: w('song'), h: box.h - high },
+    ...Object.fromEntries(['sound', 'effects', 'mix'].map(name => [name, { x: x(name), y: 0, w: w(name), h: box.h }])),
+  };
+}
+
+/** How wide the columns of the Song view are, in px. The bars have what is left, and scroll in that by themselves, so that every
+ * other stage stays in sight. Where there is no room for all of them, one looks at the bars or at the stages (sides) */
+const SONG = { names: 200, sound: 104, effects: 156, mix: 84, shared: 100, master: 72 };
+const SMALL = { names: 104, sound: 62, effects: 86, mix: 40, shared: 52, master: 46 };
+/** the least that the bars are any use in */ const LEAST_BARS = 420;
+/** what is seen of the stages beside the bars, where they do not fit */ const EDGE = 34;
+function columns(width) {
+  const { names, ...stages } = width < 640 ? SMALL : SONG, sum = Object.values(stages).reduce((a, b) => a + b, 0);
+  const fits = width - names - sum >= LEAST_BARS, song = fits ? width - names - sum : width - names - EDGE;
+  return { names, song, ...stages, fits, all: names + song + sum };
+}
+
+root.S88SurfacePlan = { STAGES, OWN, BANDS, LANES, LEAST_ROWS, bands, song, track, columns, grid, along, shapeOf };
+})(typeof window === 'undefined' ? globalThis : window);

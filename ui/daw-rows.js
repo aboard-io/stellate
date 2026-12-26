@@ -42,6 +42,21 @@ function curve(o) {
 
 // ======================================================================= the chords and the transitions
 const HUES = ['#3566bf', '#27855a', '#b8740a', '#7350bd', '#cf5522', '#1b7d90', '#b83e80'], DEG = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+/** every chord along the song: { k: its part, c, at, long } in bars */
+function chordsAlong() {
+  const s = S(), out = [];
+  s.sections.forEach((q, k) => {
+    const id = (sceneAt(k) || {}).prog, list = (s.progs.find(p => p.id === id) || s.progs[0])?.chords || [], len = secBars(q) * 4;
+    if (!list.some(c => c.beats > 0)) return;
+    for (let b = 0, i = 0; b < len; ++i) {
+      const c = list[i % list.length], long = Math.min(c.beats || 4, len - b);
+      out.push({ k, c, at: secStart(k) + b / 4, long: long / 4 });
+      b += long;
+    }
+  });
+  return out;
+}
+const hueOf = c => HUES[Math.max(0, DEG.indexOf(String(c.deg || 'I').replace(/^[b#]+/, '').toUpperCase()))];
 function chordRow(W, ppb) {
   const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: '28px' } });
   // (too narrow for a chord at a time: a block for each run of parts on the same chords, naming as many as fit)
@@ -50,9 +65,12 @@ function chordRow(W, ppb) {
     const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName); let words = ''; for (const n of names) { if ((words + n).length * 7.4 + 14 > w) { words += words ? '\u2026' : ''; break; } words += (words ? '   ' : '') + n; }
     row.append(h('button', { type: 'button', class: 'chd many', 'data-k': 'ch' + k0, 'aria-label': msg('rows-chords-list', { chords: names.join(', ') }), title: names.join('  '), style: { left: secStart(k0) * ppb + 1 + 'px', width: w + 'px' }, onclick: () => go(k0) }, words)); }
     return { id: 'chords', h: 28, head: name(msg('rows-chords')), row }; }
-  s.sections.forEach((x, k) => { const pr = s.progs.find(p => p.id === (sceneAt(k) || {}).prog) || s.progs[0], list = pr ? pr.chords : [], len = secBars(x) * 4; if (!list.length || !list.some(c => c.beats > 0)) return;
-    for (let b = 0, i = 0; b < len; ++i) { const c = list[i % list.length], n = Math.min(c.beats || 4, len - b), w = n / 4 * ppb, nm = chordName(c), hue = HUES[Math.max(0, DEG.indexOf(String(c.deg || 'I').replace(/^[b#]+/, '').toUpperCase()))];
-      row.append(h('button', { type: 'button', class: 'chd', 'aria-label': msg('rows-in', { name: nm, part: secName(k) }), title: nm, tabindex: b ? -1 : 0, style: { left: secStart(k) * ppb + b / 4 * ppb + 1 + 'px', width: Math.max(3, w - 2) + 'px', '--c': hue }, onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, w >= nm.length * 7 + 4 ? nm : '')); b += n; } });
+  for (const { k, c, at, long } of chordsAlong()) {
+    const w = long * ppb, nm = chordName(c), first = at === secStart(k);
+    row.append(h('button', { type: 'button', class: 'chd', 'aria-label': msg('rows-in', { name: nm, part: secName(k) }), title: nm,
+      tabindex: first ? 0 : -1, style: { left: at * ppb + 1 + 'px', width: Math.max(3, w - 2) + 'px', '--c': hueOf(c) },
+      onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, w >= nm.length * 7 + 4 ? nm : ''));
+  }
   return { id: 'chords', h: 28, head: name(msg('rows-chords')), row };
 }
 const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u00bc', '\u00bd', '1', '2', '4'], TR = window.S88L10n.table(() => ([
@@ -261,7 +279,7 @@ function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video
   VE().renderFrame(p, { secs: x => m ? m.at(x * 16) : x * 240 / (S().bpm || 120), selScene: i, selObjId: '', scrubFrac: clamp((V.vid_beat || 0) / beats, 0, 0.9999), syncPlayhead: true, playing: run1, songBar: b, previewTrans: rt.previewTrans && rt.previewTrans.active && performance.now() - rt.previewTrans.startMs < rt.previewTrans.durMs ? Object.assign(rt.previewTrans, { progress: (performance.now() - rt.previewTrans.startMs) / rt.previewTrans.durMs }) : null, lyrics: window.S88Video.lyrics(S(), b), audio: { cv: window.S88NewSchool.clock(S(), b), level: clamp(M.masterMeter || 0, 0, 1), scope: null, bins: null, bpm: S().bpm } }, c, null); }
 
 // ======================================================================= what the page asks for
-const api = { transMenu, curve, stretch, laneRow, sayWhat,
+const api = { chordsAlong, scenes: () => vid === 2 ? project().scenes.map(q => ({ name: nice(q.name), bars: vBars(q) })) : [], hueOf, transMenu, curve, stretch, laneRow, sayWhat,
   own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t),
   run, rest, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn: id => !!on[id],
   /** the rows over the sounds, at this width */

@@ -11,7 +11,7 @@ const $ = q => document.querySelector(q), S = () => M.song, KM = () => W.S88Keym
 const exec = (id, args) => W.S88C.exec(id, args);
 const phone = () => innerWidth / type() < 821;
 
-let g, B, app, data, finder, pictures;
+let g, B, app, data, finder, pictures, drawn;
 let room = null;        // the room that is open: { id, name, own, box, on }
 let world = null;       // the library's map, while it is open: { host, opening, atlas }
 let ready = false, whole = false;
@@ -21,11 +21,24 @@ const views = new Map(); // the places that say where in them one is, by id: { r
 // ======================================================================= the places
 let shape = '', extra = null; // (extra: a studio, a lesson or a chapter that is open, and is not in the list of rooms)
 const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
+/** all there is to go to. Studios, racks and lessons are there once the library is read, and chapters once the manual is */
+function everything() {
+  const rooms = roomList(), shelf = id => B.shelves.find(s => s.id === id)?.families || [], all = (id, name) => {
+    const items = shelf(id).flatMap(f => f.items);
+    return items.length ? [{ id, name, items }] : [];
+  };
+  const groups = [...shelf('studios').map(f => ({ id: f.id.split('.')[1], name: f.name, items: f.items })),
+    ...all('racks', msg('shelves-racks')), ...all('learn', msg('learn-lessons'))];
+  const book = !chapters.size ? [] : (g.book?.parts || []).map(p => ({ id: p.id, title: p.title,
+    chapters: [...p.chapters || [], ...(p.groups || []).flatMap(q => q.chapters)].filter(n => chapters.has(n))
+      .map(n => ({ id: 'manual.' + n, name: chapters.get(n).title })) }));
+  const known = id => groups.some(q => q.items.some(e => e.id === id)) || book.some(p => p.chapters.some(c => c.id === id));
+  if (extra && !rooms.some(r => r.id === extra.id) && !known(extra.id)) rooms.push(extra);
+  return { rooms, groups, book, shelves: B.shelves.map(({ id, name }) => ({ id, name })) };
+}
 /** the tree again, when its places or their names are others */
 function plant() {
-  const rooms = roomList();
-  if (extra && !rooms.some(r => r.id === extra.id)) rooms.push(extra);
-  const next = Places.tree(g, rooms), now = JSON.stringify(next);
+  const next = Places.tree(g, everything()), now = JSON.stringify(next);
   if (now === shape) return;
   shape = now;
   data.set(next);
@@ -42,6 +55,9 @@ function open(id, instead) {
 }
 const close = id => opened().includes(id) && app.run('place.close', { id }).ok;
 
+/** where the last press was, which says where in a lane it was */ let pressed = null;
+addEventListener('pointerdown', e => { pressed = { x: e.clientX }; }, true);
+
 let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
 const covered = () => opened().find(id => !Places.meaning(id) && id !== 'library' && id !== 'song');
@@ -49,11 +65,16 @@ const covered = () => opened().find(id => !Places.meaning(id) && id !== 'library
 function follow() {
   if (!app || busy || covered()) return;
   const { U } = g, at = editing(), want = U.shut ? null : Places.editor(U.tab, U.t);
-  if (want === at) return;
+  if (want === at || !U.shut && shows(at)) return;
   busy = true;
   if (want) open(want, at); else close(at);
   told = editing();
   busy = false;
+}
+/** whether an editor is the one that is asked for, or the part of it that belongs to one channel */
+function shows(id) {
+  const q = Places.meaning(id);
+  return !!q && q.tab === g.U.tab && (q.t == null || q.t === g.U.t);
 }
 /** what a person opened or closed in the shell is told to the editors */
 function heed() {
@@ -65,6 +86,8 @@ function heed() {
     if (q) {
       if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
       U.tab = q.tab;
+      if (q.card) U.open.add(q.card);
+      if (q.tab === 'notes' && pressed && mapped()) U.k = drawn.partAt(at, pressed.x) ?? U.k;
     }
     U.shut = !q;
     g.paint();
@@ -118,14 +141,14 @@ function song(region) {
 }
 
 function work(region, thing) {
-  const { tab } = Places.meaning(thing.id);
+  const { tab, card } = Places.meaning(thing.id);
   if (tab === 'lines') return lines(region, thing);
   const box = pane(region, 'draw'), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
   return body(box, () => {
     // (while it closes, or another takes its place, it is not the one that is chosen)
-    if (Places.editor(g.U.tab, g.U.t) !== thing.id) return;
+    if (!shows(thing.id)) return;
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
-    g.work(tab, box);
+    g.work(tab, box, card);
   }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
 }
 
@@ -262,21 +285,24 @@ function enter(e) {
   const own = ownOf(e.id);
   if (!own && !['learn', 'studios', 'racks'].includes(e.shelf)) return;
   if (own?.key === 'manual' && !chapters.has(e.id.slice(7))) return;
-  const before = room?.id || (world ? 'lib' : null);
+  const before = room?.id || world?.id || null;
   asked = e;
   extra = { id: e.id, name: own?.key === 'manual' ? chapters.get(e.id.slice(7)).title : e.name || own?.name || e.id };
   plant();
   if (small() && !finder.shut) close('library');
   if (!open(e.id, before)) asked = null;
 }
+const mapped = () => !!app && /map/.test(app.shell.effective);
 const small = () => !app || /phone|map/.test(app.shell.effective);
 /** out of the room that is open */
 const leave = () => !!room && close(room.id);
 
 // ---- the library's map, which has addresses of its own: #map/...
 let mapHash = '#map';
-function worldBody(box) {
-  const mine = world = { host: null, atlas: null, opening: null };
+/** the map as a whole, or at one of its shelves: world.sounds */
+function worldBody(box, thing) {
+  if (thing.id !== 'world' && mapHash === '#map') mapHash = '#map/at/' + encodeURIComponent('lib/' + thing.id.slice(6));
+  const mine = world = { id: thing.id, host: null, atlas: null, opening: null };
   const start = () => {
     mine.host = h('main', { id: 'library-map' }, h('p', { role: 'status' }, msg('surface-opening')));
     box.replaceChildren(mine.host);
@@ -290,7 +316,7 @@ function worldBody(box) {
     mine.atlas?.close();
     // (what is chosen on it, also while it is still on the way there)
     finder.follow(mine.atlas?.map?.chosen || mine.atlas?.where().at);
-    if (world === mine) world = null;
+    if (world === mine) { world = null; mapHash = '#map'; }
     bar();
     g.paint();
   } };
@@ -309,13 +335,13 @@ async function loadWorld(mine, hash) {
   } catch (error) {
     if (!host.isConnected) return null;
     console.error(error);
-    close('lib');
+    close(mine.id);
     g.say(msg('surface-this-did-not-open', { error: String(error) }));
     return null;
   }
 }
 /** from the map to the song. It is a step of the browser's history, so Back is the map again */
-function offMap() { if (world && close('lib')) offTheMap = true; }
+function offMap() { if (world && close(world.id)) offTheMap = true; }
 let offTheMap = false;
 /** the library's map, at an address of it */
 function toWorld(hash) {
@@ -324,8 +350,8 @@ function toWorld(hash) {
   mapHash = hash;
   if (location.hash !== hash) history.pushState(null, '', hash);
   // (a map that is on its way out is not the one to go on with)
-  const was = world, stays = was && opened().includes('lib');
-  if (!stays) open('lib', room?.id);
+  const was = world, stays = was && opened().includes(was.id);
+  if (!stays) open('world', room?.id);
   if (was && world === was) world.again();
   return world?.opening || true;
 }
@@ -349,7 +375,7 @@ const button = (key, label, onclick, inside, o = {}) =>
 function bar() {
   if (!barEl || !app) return;
   const s = S(), on = g.playing(), hearing = !!A.reference?.monitor?.on, host = hostNow(), track = s.tracks[g.U.t];
-  const mapped = /map/.test(app.shell.effective), side = !mapped && sideOpen();
+  const onMap = mapped(), side = !onMap && sideOpen();
   const key = [W.S88L10n.lang(), Labels.noteSystem(), on, hearing, A.capture.fresh(), s.name, s.bpm, s.key, s.scale,
     JSON.stringify(s.meter || null), g.U.loop, Doc.canUndo(), Doc.canRedo(), finder.shut, app.shell.effective, side,
     host && host.id + g.U.t + track?.name].join('|');
@@ -362,7 +388,7 @@ function bar() {
   // by the room the bar has at the size of its type, which the window alone does not tell
   const wide = barEl.clientWidth, small = wide < 821, rows = wide < Places.ONE_ROW;
   const left = h('div', null,
-    !mapped && button('side', msg('studio-places'), () => exec('go.side'), icon('menu', 18), { 'aria-pressed': String(side) }),
+    !onMap && button('side', msg('studio-places'), () => exec('go.side'), icon('menu', 18), { 'aria-pressed': String(side) }),
     h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', onclick: e => g.songMenu(e.currentTarget) },
       h('span', null, g.nice(s.name)), icon('down', 15)));
   const middle = h('div', null,
@@ -385,7 +411,7 @@ function bar() {
     h('button', { type: 'button', class: 'pl-b', 'data-k': 'find', title: msg('app-library-tip'), 'aria-label': msg('app-library'),
       'aria-pressed': String(!finder.shut), onclick: () => (finder.shut ? finder.open() : finder.close()) },
       icon('search', 17), h('span', { class: 'hide-s' }, msg('app-library'))),
-    P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], mapped ? 'map' : 'classic', name => exec('go.shell', { name })));
+    P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], onMap ? 'map' : 'classic', name => exec('go.shell', { name })));
   barEl.classList.toggle('tight', wide < 1160);
   barEl.classList.toggle('small', small);
   barEl.classList.toggle('rows', rows);
@@ -522,7 +548,7 @@ addEventListener('hashchange', () => {
 function arrive(hash) {
   if (/^map(\/|$)/.test(hash)) return toWorld('#' + hash);
   if (/^(at|in)\//.test(hash)) return toWorld('#map/' + hash);
-  if (world) close('lib');
+  if (world) close(world.id);
   const to = decodeURIComponent(Where.split(hash).place).replace(/\/in$/, '');
   if (room && shown() !== to) leave();
   return visit(hash);
@@ -576,6 +602,8 @@ function show(to) {
   }
   if (to.song) { if (small() || to.alone) U.shut = true; } else { U.sel = []; U.tab = to.tab; U.shut = false; }
   if (to.more) U.open.add(to.card);
+  // (on the map one thing is gone to where it is. Elsewhere the whole editor opens, at its card)
+  if (to.place && mapped() && app.thing(to.place) && editing() !== to.place) open(to.place, editing());
   follow();
   g.paint();
   if (to.card) requestAnimationFrame(() => requestAnimationFrame(() =>
@@ -588,7 +616,7 @@ function show(to) {
 
 // ---- what the commands go.* move (ui/os/app/shelves.js)
 function back() {
-  if (world) return world.atlas ? world.atlas.back() : close('lib');
+  if (world) return world.atlas ? world.atlas.back() : close(world.id);
   if (leave()) return;
   if (history.state?.fromMap) return history.back();
   if (!finder.shut) return finder.close();
@@ -598,11 +626,12 @@ function back() {
 async function shell(name) {
   offMap();
   leave();
-  // (the map is there to be seen first: what was open grows from it when it is asked for)
+  // (what one works on in the song is what the map is at, and the map is there to be seen first)
+  const from = mapped() ? null : editing();
   if (name === 'map') { g.U.shut = true; follow(); }
   const r = app.run('shell.use', { name: 'stellate/studio:' + name });
   if (r.ok && name === 'classic' && !phone()) { g.U.shut = false; follow(); }
-  if (name === 'map') app.go('all', { now: true });
+  if (name === 'map') { app.go('all', { now: true }); if (from) app.run('choose.set', { id: from }); }
   barKey = '';
   bar();
   return r.ok;
@@ -792,7 +821,7 @@ function repaint() {
     room?.on?.paint?.();
   });
   bar();
-  if (/map/.test(app.shell.effective)) atlasHost?.changed();
+  if (mapped()) atlasHost?.changed();
 }
 // ---- a finger that scrolls holds what it is on. To make that again would let go of it, so a repaint waits until it has come to rest
 let gliding = false, late = false, resting = 0, touching = false;
@@ -828,48 +857,6 @@ function frame() {
   if (fresh !== kept) { kept = fresh; bar(); }
 }
 
-// ---- the pictures on the map: the song, the notes of a track, and the levels
-/** the colour of a track, by the name it has in the plug-in */
-const TRACKS = 8, SHAPES = 58, ink = t => 'track' + t % TRACKS;
-const PICTURES = {
-  /** each part of the song across, each track down, where it plays */
-  arrangement(pen) {
-    const { tracks, sections } = S(), high = pen.h / tracks.length, bars = g.bars();
-    let left = SHAPES;
-    tracks.forEach((tr, t) => {
-      const parts = sections.map((q, k) => g.patAt(k, t) >= 0 && { from: g.secStart(k), to: g.secStart(k) + g.secBars(q) }).filter(Boolean);
-      const spans = [];
-      // (parts that follow each other are one shape)
-      for (const q of tr.mode === 4 ? g.clipSpans(t) : parts) {
-        const last = spans.at(-1);
-        if (last && q.from <= last.to + .01) last.to = Math.max(last.to, q.to); else spans.push({ from: q.from, to: q.to });
-      }
-      for (const q of spans) {
-        if (--left < 0) return;
-        pen.rect(q.from / bars * pen.w, t * high + 1, Math.max(1, (q.to - q.from) / bars * pen.w - 1), Math.max(1, high - 2),
-          { fill: ink(t), corner: Math.min(4, high / 4) });
-      }
-    });
-  },
-  /** the first notes of a track, on it and on its notes */
-  notes(pen, thing) {
-    const t = Number(/^t(\d+)/.exec(thing.id)[1]), tr = S().tracks[t], p = tr?.patterns.find(q => q.notes.length);
-    if (!p) return;
-    const l = p.notes.slice().sort((a, b) => a.s - b.s).slice(0, SHAPES), pitches = l.map(n => n.n), low = Math.min(...pitches);
-    const long = Math.max(...l.map(n => n.s + n.l)), rows = Math.max(8, Math.max(...pitches) - low + 1);
-    const high = pen.h / rows, wide = pen.w / long;
-    for (const n of l) {
-      pen.rect(n.s * wide, pen.h - (n.n - low + 1) * high, Math.max(2, n.l * wide - 1), Math.max(2, Math.min(high - 1, 14)), { fill: ink(t) });
-    }
-  },
-  mix(pen) {
-    const { tracks } = S(), wide = pen.w / tracks.length;
-    tracks.forEach((tr, t) => {
-      const high = pen.h * tr.level / 100;
-      pen.rect(t * wide + wide * .2, pen.h - high, wide * .6, high, { fill: ink(t), corner: 2 });
-    });
-  },
-};
 let atlasHost = null; // (what tells the library that its pictures are others)
 
 /** the studio as a plug-in of Zoom Atlas: its kinds with their bodies, its bar and its shells */
@@ -884,21 +871,40 @@ function newPlugin() {
     ...(mount ? { open: { width: 1000, height: 640, scroll: 'both', least: [280, 120], ...open, mount } } : {}) });
   const editors = Object.fromEntries(Object.entries({ ...Places.OF_TRACK, ...Places.OF_SONG })
     .map(([tab, q]) => [tab, kind(q.name(), q.color, q.sign, work, { height: 404 })]));
-  for (const [name, draw] of Object.entries({ notes: PICTURES.notes, mix: PICTURES.mix })) editors[name].draw = { glance: draw };
+  for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
+  // (on the map a stage is only what is drawn on it)
+  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'moves', 'video', 'mix', 'strip', 'bus', 'group', 'master']) editors[name].color = '#f4f3ee';
+  for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
+    { draw: { glance: draw }, bare: true });
   return {
     name: 'stellate/studio', version: '1.0.0', api: 1, about: 'The studio: the song, its editors, the rooms and the library',
-    tokens: { color: Object.fromEntries(Array.from({ length: TRACKS }, (_, t) => [ink(t), { value: g.color(t), role: 'fill' }])) },
+    tokens: { color: drawn.colors() },
+    layouts: drawn.layouts, overlays: { flow: drawn.flow },
     kinds: {
       ...editors,
       work: { ...kind(msg('studio-places'), '#e6e1d4', 'M4 6h16v13H4zM4 10h16'), is: 'list' },
-      track: { ...kind(msg('studio-track'), '#cfe0f7', 'M9 18V6l10-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0z'), is: 'list', draw: { glance: PICTURES.notes } },
-      arrangement: { ...kind(msg('app-song'), '#ffffff', 'M4 6h9M8 12h12M4 18h7', song), is: 'editor', draw: { glance: PICTURES.arrangement } },
-      room: { ...kind(msg('studio-room'), '#e9e2cb', 'M5 20V5h14v15zM15 12v1', roomBody), is: 'editor' },
+      track: { ...kind(msg('studio-track'), '#cfe0f7', 'M9 18V6l10-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0z'), is: 'list' },
+      whole: { ...kind(msg('app-song'), '#f4f3ee', 'M4 6h9M8 12h12M4 18h7'), is: 'list' },
+      arrangement: { ...kind(msg('app-song'), '#ffffff', 'M4 6h9M8 12h12M4 18h7', song), is: 'editor', draw: { glance: drawn.pictures.arrangement }, bare: true },
+      room: { ...kind(msg('studio-room'), '#e9e2cb', 'M5 20V5h14v15zM15 12v1', roomBody), is: 'editor', draw: { glance: drawn.studio } },
+      studio: { ...kind(msg('studio-room'), '#e9e2cb', 'M5 20V5h14v15zM15 12v1', roomBody), is: 'editor', draw: { glance: drawn.studio } },
+      chapter: { ...kind(msg('surface-chapter'), '#ece6d6', 'M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5', roomBody), is: 'editor' },
+      band: { ...kind(msg('studio-places'), '#efede6', 'M4 6h16v13H4zM4 10h16'), is: 'list' },
+      studios: { ...kind(msg('shelves-studios'), '#e9e2cb', 'M5 20V5h14v15zM15 12v1'), is: 'list', draw: { glance: drawn.studios } },
+      shelf: { ...kind(msg('app-library'), '#dbe6d3', 'M5 4v16M10 4v16M14 5l5 15', worldBody), draw: { glance: drawn.shelf } },
       library: kind(msg('app-library'), '#dbe6d3', 'M5 4v16M10 4v16M14 5l5 15', library, { width: 420, least: [240, 120] }),
       world: kind(msg('studio-library-map'), '#dbe6d3', 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14', worldBody),
     },
-    // (a track shows its notes until its parts are large enough to show something too)
-    rules: [{ kind: 'track', set: { opensAt: 270 } }],
+    // (the song and its tracks are laid out by the plan, at every size)
+    rules: [
+      { kind: 'whole', set: { opensAt: 80, layout: 'stellate/studio:song', edgeWidth: 0, rule: 'none' } },
+      { kind: 'track', set: { opensAt: 80, layout: 'stellate/studio:track', fill: 'ground', edgeWidth: 0, rule: 'none' } },
+      // (each of these has a picture of its own)
+      { kind: ['shelf', 'studios', 'studio', 'work', 'chapter'], set: { sign: null } },
+      { kind: 'band', set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
+      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'group', 'master', 'mix', 'arrangement', 'chords', 'moves', 'video'],
+        set: { edgeWidth: 0, rule: 'none' } },
+    ],
     views: { bar: { name: msg('studio-bar'), mount: barView } },
     start(host) { atlasHost = host; },
   };
@@ -933,6 +939,10 @@ async function start() {
   B = g.browse = W.S88Browse(g);
   const openSong = g.openSong;
   Object.assign(g, {
+    groupName(i) {
+      const n = String(S().groups[i]?.name || '');
+      return !n || /^(SUB|GROUP) \d$/.test(n) ? msg('mixing-group', { index: i + 1 }) : g.nice(n);
+    },
     paint: repaint, tick: 0, trackSaid, enter, leave,
     track: () => S().tracks[g.U.t] || S().tracks[0],
     find: id => finder.open(id, ''),
@@ -951,6 +961,7 @@ async function start() {
   g.moves = W.S88DawMoves(g);
   g.marks = W.S88DawMarks(g);
   pictures = W.S88SurfacePictures;
+  drawn = W.S88SurfaceMap(g, { pictures, changed: () => atlasHost?.changed() });
   g.U.tab = 'sound';
   g.U.shut = phone();
   g.U.docked = true;
@@ -958,7 +969,7 @@ async function start() {
   // (asked for on the map, the way back is to the map)
   A.shelves.alike = what => {
     const from = world && what.id ? () => toWorld('#map/at/' + encodeURIComponent(what.id)) : null;
-    if (world) close('lib');
+    if (world) close(world.id);
     return finder.like(what, from);
   };
   const launch = W.S88Start.prepare(g);
@@ -975,10 +986,12 @@ async function start() {
   KM()?.onChange(({ preset }) => KM().announce(msg('app-shortcut-announcement', { preset })));
   W.S88DawClips.picture.watch(byItself); // (a recording's sound, read in after the song)
   await B.ready();
+  plant();
   finder.paint();
   if (waiting && arrive(waiting)) waiting = '';
   launch.ready();
   await book();
+  plant();
   const last = waiting;
   waiting = '';
   if (last) arrive(last);
@@ -989,7 +1002,7 @@ function make() {
   const Atlas = W.S88AtlasLibrary, box = $('#daw');
   sized();
   box.replaceChildren();
-  const tree = Places.tree(g, roomList());
+  const tree = Places.tree(g, everything());
   shape = JSON.stringify(tree);
   data = Atlas.fromTree(tree);
   app = Atlas.createAtlas(box, {

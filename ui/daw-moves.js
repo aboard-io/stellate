@@ -54,6 +54,31 @@ function trace(c, t, lane, col, x0, U, w, y, ht, bars, thick) {
     if (px < 3) { c.globalAlpha = al * 0.4; c.fillRect(a, l.uni ? mid - amp : mid - amp, b - a, l.uni ? amp : amp * 2); } // (too quick to see from here: how far it goes)
     else { c.beginPath(); const s = Math.min(1.5, Math.max(0.5, px / 24)); for (let x = a; x <= b; x += s) { const v = mid - at((x - x0) / U) * amp; if (x === a) c.moveTo(x, v); else c.lineTo(x, v); } c.stroke(); } }
   c.restore(); }
+/** the same line as numbers, for the map: x, y, x, y ... in W by H px for the whole song, or how far it goes, { band: [top, foot] },
+ *  where it is too quick to see */
+function path(t, lane, w, h) {
+  const bars = g.bars(), Y = v => 1 + (1 - v) * (h - 2), out = [];
+  if (lane.kind === 'line') {
+    const pts = lane.l.points || [];
+    out.push(0, Y(pts[0] ? pts[0].val : .5));
+    pts.forEach((p, i) => {
+      const x = Math.min(1, p.bar / bars) * w;
+      if (i && pts[i - 1].to === 'HOLD') out.push(x, Y(pts[i - 1].val));
+      out.push(x, Y(p.val));
+    });
+    out.push(w, Y(pts.length ? pts.at(-1).val : .5));
+    return out;
+  }
+  const l = S().tracks[t].patch.lfo[lane.i], per = turns(l), amp = (l.depth ?? 100) / 100, at = v => Y(l.uni ? v * amp : .5 + v * amp / 2);
+  if (w / bars / per < 3) return { band: [at(1), at(l.uni ? 0 : -1)] };
+  const from = l.retrig ? starts(t) : [0], step = Math.max(1, w / 900);
+  for (let x = 0, k = 0; x <= w; x += step) {
+    const bar = x / w * bars;
+    while (k + 1 < from.length && from[k + 1] <= bar) k++;
+    out.push(x, at(shape(l, (bar - from[k]) * per)));
+  }
+  return out;
+}
 /** the strip, from far off. Its lines are drawn each frame, and only what is in sight of them: a picture of them kept would be stretched */
 function far(c, it, x, y, iw, ih, w, U) { const l = lanes(it.t); c.fillStyle = `color-mix(in srgb, ${it.c} ${l.length ? 13 : 5}%, ${l.length ? '#fff' : '#e6eaea'})`; c.beginPath(); c.roundRect(x, y, iw, ih, Math.min(ih / 2, 8)); c.fill(); if (ih < 5) return;
   const each = ih / Math.max(1, l.length); l.forEach((ln, i) => trace(c, it.t, ln, it.c, x, U, w, y + i * each + 1, each - 2, g.bars(), Math.min(2, 0.8 + each / 40)));
@@ -135,6 +160,6 @@ function grown(root) {
     const c = sized(cv, w, ht); r.regions(c, ny, nh); c.globalAlpha = 0.5 * e; c.fillStyle = '#fff'; S().sections.forEach((q, k) => { const x = r.x + g.secStart(k) * r.U; if (k && x > 0 && x < w) c.fillRect(x - 1, y1, 2, ht); }); c.globalAlpha = 1; }
   return { el, get HEAD() { return headW(); }, show, hide: () => { if (!el.hidden) { el.hidden = true; it = null; made = ''; body.replaceChildren(); } }, scroll: d => { body.scrollTop += d; } };
 }
-return { lanes, far, grown, row, addWave, hands };
+return { lanes, path, far, grown, row, addWave, hands };
 };
 })();
