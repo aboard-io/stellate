@@ -91,6 +91,8 @@ public:
     bool running = false;                // the song is
     bool silent = false;                 // catching up: movement only, nobody is listening
     int span = STEP;                     // the samples this step is to last: fewer at the end of a round
+    int past = 0;                        // the song came down in the middle of this step: so many of its samples are gone by
+    bool unheard(int at) const { return silent || at < past; } // a blow at that sample is over, and nobody heard it
     int note = -1;                       // the last note struck on the track
     int key = 0; uint32_t scale = 0xAB5; // the song's key and scale, for easy resting places
     uint32_t seed = 1;
@@ -124,6 +126,8 @@ public:
         x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
         return float(x >> 8) * (1.f / 16777216.f);
     }
+    // what dies away comes to an end: not to numbers so small that they never do, and cost ten times as much on the way
+    static void settle(float& x) { if (std::fabs(x) < 1e-7f) x = 0; }
     // -1..1, going smoothly from one of its places to the next
     float drift(uint32_t what, double t) const {
         const double f = std::floor(t);

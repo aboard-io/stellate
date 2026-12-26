@@ -243,11 +243,11 @@ struct Unit::State {
         w.put[i] = i < s.things ? s.put[i] : Put {};
         if (i < s.things) std::copy_n(s.raw[i], MOST_DIALS, raw[i]);
     }
-    void start(int i, bool held = false) {
+    void start(int i, bool held = false, bool goesOn = false) {
         w.self = i;
         if (Thing* t = w.thing[i]) {
             if (!held) t->held(w, false);
-            t->begin(w);
+            if (goesOn) t->seam(w); else t->begin(w);
         }
     }
 
@@ -264,11 +264,11 @@ struct Unit::State {
             loud[i] = 0;
             if (w.thing[i]) w.thing[i]->reset();
         }
-        beginRound(s, r);
+        beginRound(s, r, -1, false);
     }
     // Put the movement back at the start. Let every sound ring on,
     // even when a key is released or struck again on this sample.
-    void beginRound(const Spec& s, long r, int held = -1) {
+    void beginRound(const Spec& s, long r, int held = -1, bool goesOn = true) {
         idle = 0;
         round = r;
         w.now = 0;
@@ -276,7 +276,7 @@ struct Unit::State {
         for (float& x : rolled) x = 0;
         for (Loose& q : w.loose) q.on = 0;
         for (int i = 0; i < s.things; ++i) { stand(s, i); aim(s, i, nullptr, 1); }
-        for (int k = 0; k < s.many; ++k) start(s.order[k], s.order[k] == held);
+        for (int k = 0; k < s.many; ++k) start(s.order[k], s.order[k] == held, goesOn);
         pour(s);
     }
     void pour(const Spec& s) {
@@ -327,8 +327,9 @@ struct Unit::State {
         w.thump = 0; // (what landed on the way here was not heard)
         w.pos16 = start + double(w.now) * STEP * inc;
         w.span = upTo(s, w.pos16, inc);
+        w.past = this->into = int(sample - target * STEP);
         step(s, hands, true);
-        this->into = int(sample - target * STEP);
+        w.past = 0;
         left = std::min(STEP - this->into, upTo(s, pos, inc));
     }
     // samples until the round ends: the next one begins on its own first sample, and cuts the step short

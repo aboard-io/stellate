@@ -82,13 +82,14 @@ public:
     void provision(double rate) override { sr = rate; steel.prepare(MANY * EACH, rate); shell.prepare(rate, 168, 1.115, 26, 4000); reset(); }
     void reset() override { steel.rest(); shell.rest(); steel.count(MANY * EACH); for (float& t : tuned) t = -99; for (Due& q : due) q = {}; ring = -1; loud = thud = 0; lasted = STEP; sounding = false; }
     void begin(World& w) override { b = Body(); b.sweep = w.dial(D::SWEEP); }
+    void seam(World&) override { b.wet = 0; }
 
     void blow(World& w, int tongue, float force, float soft, uint32_t n, int at = 0) {
         force = std::clamp(force, 0.02f, 1.f);
         b.hit[tongue] = std::max(b.hit[tongue], force);
         ++b.blows;
         w.hit(int(noteOf(w, tongue) + 0.5f), force, float(at));
-        if (!w.silent) for (Due& q : due) if (q.at < 0) { q = { at, tongue, force, soft, n * 2654435761u + uint32_t(b.blows) }; return; }
+        if (!w.unheard(at)) for (Due& q : due) if (q.at < 0) { q = { at, tongue, force, soft, n * 2654435761u + uint32_t(b.blows) }; return; }
     }
     void turned(World&, float rev) override { b.belt = rev; }
     float turns() const override { return b.rev; }
@@ -97,8 +98,8 @@ public:
         lasted = w.span;
         const float dt = float(w.span / w.sr), soft = w.dial(D::HARD) * 0.01f;
         for (float& h : b.hit) h *= 1 - std::min(1.f, dt * 5);
-        b.shake *= 1 - std::min(1.f, dt * 8);
-        b.wet *= 1 - dt * 0.03f;
+        b.shake *= 1 - std::min(1.f, dt * 8); World::settle(b.shake);
+        b.wet *= 1 - dt * 0.03f; World::settle(b.wet);
         b.slop = b.wet > 0.002f ? s88m::sin(float(std::fmod(double(w.now) * STEP / w.sr * 1.4, 1.0)) * 6.2831853f) : 0;
         // a finger drawn across them, one after the other
         const float to = w.dial(D::SWEEP);
@@ -110,7 +111,7 @@ public:
         }
         b.sweep = to;
         // the arm on the belt: so many fingers on it, not evenly set
-        b.rev += (b.belt - b.rev) * std::min(1.f, dt * 30);
+        b.rev += (b.belt - b.rev) * std::min(1.f, dt * 30); World::settle(b.rev);
         const double was = b.arm;
         b.arm += double(b.belt) * dt;
         b.belt = 0;
@@ -149,14 +150,15 @@ public:
     void play(World& w, const Sound&, Sound& out, int n) override {
         if (w.into == 0 || ring < 0) shape(w);
         const float level = w.dial(D::LEVEL) * 0.01f, box = w.dial(D::SHELL) * 0.01f, gain = level * level * 0.55f;
+        const float knock = 120 * float(sr / 48000); // (a blow of one sample is as much at any rate)
         float peak = 0;
         for (int x = 0; x < n; ++x) {
             for (Due& q : due) if (q.at >= 0 && q.at <= w.into + x) { strike(q); q.at = -1; }
-            unit::Real none = 0, nothing = 0;
+            unit::Real nothing = 0;
             float v = 0;
-            steel.free(&none, 1);
+            steel.free(nullptr, 0);
             steel.step(&nothing, 1, &v, 1, false);
-            const float air = shell.tick(v * 0.55f + thud * 120);
+            const float air = shell.tick(v * 0.55f + thud * knock);
             thud = 0;
             v = (v * (1 - 0.35f * box) + air * box * 1.1f) * gain;
             peak = std::max(peak, std::fabs(v));

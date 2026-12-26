@@ -443,8 +443,12 @@ Table: What you can do with a peg
 | Drag it up or down | The hammer falls farther and strikes harder, or softer. |
 | Drag it round the wheel | It strikes earlier or later, also between two steps. |
 | Hold **Shift** as you drag | It stops anywhere and is not drawn to a step. |
+| Press **Up** or **Down** in its row | It is raised or lowered. |
+| Press **Shift** and **Left** or **Right** in its row | It moves by a quarter of a step. |
 
-Choose **Patterns** to peg the drums of a kind of music, such as **House** or **Samba**. **From a track** takes the first bar of a drum track. **To a drum track** writes what the hammers strike as notes.
+Choose **Patterns** to peg the drums of a kind of music, such as **House** or **Samba**. **From a track** takes the first bar of a drum track. **To a drum track** writes what the hammers strike as notes. It writes 16 bars at most.
+
+On a phone, choose a wheel before you drag its pegs in the row. With no wheel chosen, a finger that moves over the rows scrolls the page.
 
 ### Wheels and their time
 

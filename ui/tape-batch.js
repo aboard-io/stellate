@@ -96,7 +96,11 @@ function make(gl) {
       let g = groups.get(key); if (!g) groups.set(key, g = { slots: new Map(), ones: new Map(), clear: seen, built: -1 });
       const who = own ? own.one : 0; let one = g.ones.get(who); if (!one) g.ones.set(who, one = { at: g.ones.size, times: new Map() });
       const nth = one.times.get(m) || 0, name = m.number + '.' + nth; one.times.set(m, nth + 1);
-      let part = g.slots.get(name); if (!part) { g.slots.set(name, part = { mesh: m, slot: g.slots.size }); m.in.add(g); }
+      let part = g.slots.get(name);
+      if (!part) { // (of what comes one after another, scratches or drops, room is kept for as many again, so that it is not all built anew for each)
+        m.in.add(g); for (let k = nth; k < (nth < 8 ? nth + 1 : nth * 2); ++k) g.slots.set(m.number + '.' + k, { mesh: m, slot: g.slots.size });
+        part = g.slots.get(name);
+      }
       g.tex = tex; g.age = age; put.push([g, one.at, part.slot, s]);
     }
     let base = 0;

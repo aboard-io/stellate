@@ -74,7 +74,8 @@ than this thing. It is asked for two separate things.
 
 **Movement**: `step(World&)`, once every 16 samples, in the same order everywhere. All that moves is in one plain struct, given
 by `body()` and `bodySize()`, 1024 bytes at most: no pointers, no vectors. The table copies it, puts it back when the song jumps,
-and steps on from there with nobody listening (`w.silent`). `begin()` is how it stands at the start of a round. Movement never
+and steps on from there with nobody listening (`w.silent`). `begin()` is how it stands at the start of a round. When one round follows another as the song plays, `seam()` is called, which is
+`begin()` unless a thing says otherwise: a clockwork does, for a wheel does not know where a round ends. Movement never
 looks at the sound: that is why a jump, a live take and an export come to the same place.
 
 **Turning together**: wheels whose rims touch are one train, and so are two on a belt. The page works out who turns whom

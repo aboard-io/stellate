@@ -12,7 +12,7 @@ namespace tabletop {
 
 class Needleplate : public Thing {
     using D = dials::needleplate;
-    struct Body { double at = 0; float x = 0, y = 0, xWas = 0, yWas = 0, jump = 0, pace = 0; } b;
+    struct Body { double at = 0; float x = 0, y = 0, xWas = 0, yWas = 0, jump = 0, pace = 0; bool fresh = true; } b;
     float s[2][2] = {}, loud = 0;
 
 public:
@@ -20,19 +20,23 @@ public:
     size_t bodySize() const override { return sizeof b; }
     void reset() override { for (auto& q : s) q[0] = q[1] = 0; loud = 0; }
     void begin(World& w) override { b = Body(); place(w); b.xWas = b.x; b.yWas = b.y; }
+    void seam(World&) override {}
     void place(World& w) {
         const double a = b.at / double(w.me().steps()) * 6.283185307179586, times = double(w.dial(D::TIMES)) + 0.0006 * double(w.dial(D::SLIP)) * 1.618;
         const double second = double(w.dial(D::SECOND)) * 0.01, c = std::fmod(a * times, 6.283185307179586), f = std::fmod(a, 6.283185307179586);
         b.x = float((1 - second) * s88m::cos(f) + second * s88m::cos(c));
         b.y = float((1 - second) * s88m::sin(f) + second * s88m::sin(c));
     }
+    // taken out of the others' teeth it stays as it is
+    void drive(World&, double& from, double& to) override { from = to = b.at; }
     void step(World& w) override {
         b.xWas = b.x; b.yWas = b.y;
         const Put& p = w.me();
         const double go = w.rim[w.self].to;
-        b.pace += (float((go - w.rim[w.self].from) * w.sr / w.span) - b.pace) * std::min(1.f, w.dt * 30);
+        b.pace += (float((go - w.rim[w.self].from) * w.sr / w.span) - b.pace) * std::min(1.f, w.dt * 30); World::settle(b.pace);
         b.at = go; (void)p;
         place(w);
+        if (b.fresh) { b.xWas = b.x; b.yWas = b.y; b.fresh = false; } // (begun in the middle of a song it is there already)
         if (b.jump > 1e-4f) { b.x += b.jump * w.drift(3, double(w.now) * 0.006); b.y += b.jump * w.drift(47, double(w.now) * 0.006); b.jump *= 1 - std::min(1.f, w.dt * 9); } else b.jump = 0;
     }
     void knocked(World&, float how) override { b.jump = std::min(0.6f, b.jump + how); }

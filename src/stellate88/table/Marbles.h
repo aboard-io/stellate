@@ -99,6 +99,7 @@ public:
     }
     void reset() override { wood.rest(); box.rest(); wood.count(BARS * SIDES * EACH); for (float& t : tuned) t = -1; for (Due& q : due) q = {}; of = -1; ring = -1; loud = thud = ping[0] = ping[1] = 0; lasted = STEP; sounding = false; }
     void begin(World&) override { b = Body(); }
+    void seam(World&) override {}
     void turned(World&, float rev) override { b.shaft.belt = rev; }
     float turns() const override { return b.shaft.rev; }
     void drive(World& w, double& from, double& to) override { b.shaft.drive(w, from, to); }
@@ -109,7 +110,7 @@ public:
         const int which = m.side * BARS + m.bar;
         b.hit = force; ++b.struck;
         w.hit(int(noteOf(w, m.side, m.bar)), force, float(at));
-        if (!w.silent) for (Due& q : due) if (q.at < 0) { q = { at, which, force, m.n * 91u + uint32_t(m.bar), size(m.which) }; break; }
+        if (!w.unheard(at)) for (Due& q : due) if (q.at < 0) { q = { at, which, force, m.n * 91u + uint32_t(m.bar), size(m.which) }; break; }
         if (++m.bar < BARS) { // (a bar that does not lie level throws it a little higher or lower; over the whole stair it keeps its time)
             const float beat = hop(w), off = beat * std::clamp(0.06f * fault(m.side * BARS + m.bar, 31) + 0.05f * (World::some(m.n * 3u + uint32_t(m.bar)) * 2 - 1), -0.1f, 0.1f);
             m.whole = beat + off - m.off; m.off = off; m.left += m.whole;
@@ -132,8 +133,8 @@ public:
         const float dt = float(w.span / w.sr);
         b.shaft.step(w);
         b.hop = hop(w);
-        b.hit *= 1 - std::min(1.f, dt * 8);
-        b.shake *= 1 - std::min(1.f, dt * 8);
+        b.hit *= 1 - std::min(1.f, dt * 8); World::settle(b.hit);
+        b.shake *= 1 - std::min(1.f, dt * 8); World::settle(b.shake);
         if (w.dial(D::GATE) > 0) pins::pass(w, pins::gearOf(w.dial(D::GEAR)), 0, [&](const pins::Passed& q) {
             const int fork = int(w.dial(D::FORK));
             for (Marble& m : b.m) if (m.bar < 0) {
@@ -152,15 +153,16 @@ public:
         if (w.into == 0 || of < 0) shape(w);
         static constexpr float LOUD[3] = { 0.62f, 0.36f, 0.42f };
         const float level = w.dial(D::LEVEL) * 0.01f, gain = level * level * LOUD[of];
+        const float knock = 60 * float(sr / 48000); // (a blow of one sample is as much at any rate)
         float peak = 0;
         for (int x = 0; x < n; ++x) {
             for (Due& q : due) if (q.at >= 0 && q.at <= w.into + x) { strike(q); q.at = -1; }
-            unit::Real none = 0, nothing = 0;
+            unit::Real nothing = 0;
             float v = 0;
-            wood.free(&none, 1);
+            wood.free(nullptr, 0);
             wood.step(&nothing, 1, &v, 1, false);
             const float a = ping[0] * turnC - ping[1] * turnS; ping[1] = ping[0] * turnS + ping[1] * turnC; ping[0] = a;
-            const float under = box.tick(v * 0.35f + thud * 60);
+            const float under = box.tick(v * 0.35f + thud * knock);
             thud = 0;
             v = (v + 0.55f * under + a) * gain;
             peak = std::max(peak, std::fabs(v));

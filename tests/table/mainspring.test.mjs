@@ -2,7 +2,7 @@
 //   node tests/table/mainspring.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { standard, start, table, peak, rms, T, SR } from './harness.mjs';
+import { standard, start, change, table, peak, rms, T, SR } from './harness.mjs';
 
 standard('mainspring', { note: null, silent: { CLOCK: 100 }, edge: 12 }); // (a tick is an edge: louder ticks have larger ones)
 
@@ -39,4 +39,25 @@ test('a wheel put down near its teeth falls into them, one farther off does not'
 test('ticks are heard, softly, and are not all alike', async () => {
   const e = await start(table(drive({ TICK: 100 })), { bpm: 60 }), b = e.render(2), at = k => Math.max(...b.L.slice(Math.floor(k * SR / 4), Math.floor((k + 0.5) * SR / 4)).map(Math.abs));
   const l = [1, 2, 3, 4, 5, 6].map(at); assert(l.every(v => v > 0.003 && v < 0.5), l.join()); assert(new Set(l.map(v => v.toFixed(5))).size > 4); assert(rms(b) > 0);
+});
+test('two drives in one train hold each other fast; a machine brought to a table is heard by its way out', () => {
+  let s = T.state({ things: [{ slot: 0, kind: 'mainspring', x: 0, y: 0 }, { slot: 1, kind: 'cog', x: 60, y: 0 }, { slot: 2, kind: 'mainspring', x: -60, y: 0 }], mics: [[-60, -60, 40], [60, -60, 40]] }); const r = i => T.rim(T.at(s, i));
+  assert.equal(T.trains(s)[1].sign, -1); s = T.acts.move(s, { slot: 1, x: r(0) + r(1), y: 0 }); assert.equal(T.trains(s)[1].sign, -1, 'taken away from the drive it is not suddenly its own mirror image'); assert.equal(T.trains(s)[1].jam, false);
+  s = T.acts.move(s, { slot: 2, x: r(0) + 2 * r(1) + r(2), y: 0 }); assert(Object.values(T.trains(s)).every(t => t.jam));
+  const t = T.acts.bring(T.state(T.START.find(p => p.id === 'keys') || T.START[0]), { preset: 'drone-clock' }), out = t.things.find(q => q.kind === 'out'), plate = t.things.find(q => q.kind === 'needleplate'); assert(out && t.strings.some(q => q[0] === plate.slot && q[2] === out.slot), 'the plate is led to the way out');
+});
+const slotOf = (s, kind) => s.things.find(t => t.kind === kind).slot, told = (e, i) => e.status().tabletop.things[i].slice(3);
+test('begun in the middle of a song no tick of before is heard', async () => {
+  const s = table(drive({ TICK: 100 })), whole = await start(s, { bpm: 120 }), a = whole.render(5), e = await start(s, { bpm: 120, from: 2 }), b = e.render(1), most = peak({ L: a.L.subarray(4 * SR), R: a.R.subarray(4 * SR) });
+  assert(peak({ L: b.L.subarray(0, 2000), R: b.R.subarray(0, 2000) }) < most * 1.25, `${peak({ L: b.L.subarray(0, 2000), R: b.R.subarray(0, 2000) })} where it is ${most} at the loudest`);
+});
+test('by itself it runs over the end of a round as it ran before, whatever was done to its speed', async () => {
+  const s = q => T.state({ ...table(drive({ CLOCK: 100, SPEED: q })), bars: 1 }), e = await start(s(30), { bpm: 120, bars: 16 }); e.render(1); change(e, s(70)); e.render(0.5); let was = told(e, 0)[0];
+  for (let i = 0; i < 30; ++i) { e.render(0.05); const now = told(e, 0)[0]; assert(now >= was && now - was < 3, `at ${1.55 + i * 0.05} s it goes from ${was} to ${now}`); was = now; }
+});
+test('taken out of the teeth while it turns, a wheel stays where it is', async () => {
+  for (const kind of ['pegwheel', 'singwheel', 'needleplate', 'comb']) {
+    let s = T.acts.add(table(drive({ TICK: 0 })), { kind, x: 40, y: 0 }); const slot = slotOf(s, kind), i = s.things.findIndex(t => t.kind === kind), r = T.rim(T.at(s, slot)) + T.rim(T.at(s, 0)); s = T.acts.move(s, { slot, x: r, y: 0 }); assert.equal(T.trains(s)[slot].root, 0, kind);
+    const e = await start(s, { bpm: 120 }); e.render(2.3); const was = told(e, i)[0]; assert(was > 5, `${kind} turns: ${was}`); change(e, T.acts.move(s, { slot, x: r + 30, y: 25 })); e.render(0.02); const now = told(e, i)[0]; assert(Math.abs(now - was) < 1.5, `${kind}: from ${was} to ${now}`);
+  }
 });

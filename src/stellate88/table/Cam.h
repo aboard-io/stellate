@@ -14,7 +14,7 @@ namespace tabletop {
 
 class Cam : public Thing {
     using D = dials::cam;
-    struct Body { pins::Shaft shaft; float y = 0, v = 0, was = 0, shake = 0; int lands = 0; } b;
+    struct Body { pins::Shaft shaft; float y = 0, v = 0, was = 0, shake = 0; int lands = 0; bool fresh = true; } b;
     struct Due { int at = -1; float force = 0; uint32_t n = 0; } due[2];
     beaten::Body tap;
 
@@ -34,17 +34,19 @@ class Cam : public Thing {
 public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
-    void provision(double rate) override { tap.sr = rate; }
+    void provision(double rate) override { tap.ready(rate); }
     void reset() override { tap.reset(); for (Due& q : due) q = {}; }
     void begin(World& w) override { b = Body(); b.y = b.was = high(int(w.dial(D::SHAPE)), w.dial(D::PLACE) * 0.01); }
+    void seam(World&) override {}
     void turned(World&, float rev) override { b.shaft.belt = rev; }
     float turns() const override { return b.shaft.rev; }
     void drive(World& w, double& from, double& to) override { b.shaft.drive(w, from, to); }
     void step(World& w) override {
         for (Due& q : due) if (q.at >= 0) q.at = 0;
         b.shaft.step(w);
-        b.shake *= 1 - std::min(1.f, w.dt * 8);
+        b.shake *= 1 - std::min(1.f, w.dt * 8); World::settle(b.shake);
         const float dt = float(w.span / w.sr), c = high(int(w.dial(D::SHAPE)), b.shaft.at / double(w.me().steps()) + w.dial(D::PLACE) * 0.01), up = (c - b.was) / dt;
+        if (b.fresh) { b.fresh = false; b.y = b.was = c; b.v = 0; return; } // (begun in the middle of a turn it lies on the cam already)
         b.was = c;
         b.v -= w.dial(D::SPRING) * dt;
         b.y += b.v * dt;
@@ -53,7 +55,7 @@ public:
             if (hard > 0.12f) {
                 ++b.lands;
                 w.hit(77, hard, 0);
-                if (!w.silent) for (Due& q : due) if (q.at < 0) { q = { 0, hard, uint32_t(b.lands) * 73u + uint32_t(w.self) * 7919u + w.seed }; break; }
+                if (!w.unheard(0)) for (Due& q : due) if (q.at < 0) { q = { 0, hard, uint32_t(b.lands) * 73u + uint32_t(w.self) * 7919u + w.seed }; break; }
             }
             b.y = c;
             b.v = std::clamp(up, -60.f, 60.f);

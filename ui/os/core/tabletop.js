@@ -87,7 +87,9 @@ const trains = s => {
         if (!had) { out[b.slot] = { root: first.slot, ratio, sign, by: a.slot, on: teeth || [0, 0], belt: !teeth, jam: false }; all.push(b); } else if (had.sign !== sign || Math.abs(had.ratio - ratio) > 1e-6) jam = true;
       }
     }
+    if (all.filter(t => kind(t.kind).gear.drives).length > 1) jam = true; // (two that each want to turn the other hold one another fast)
     if (jam) for (const t of all) Object.assign(out[t.slot], { jam: true, ratio: 0 });
+    else if (all.length === 1 && !kind(first.kind).gear.drives) out[first.slot].sign = -1; // (alone it stays as it stood beside the drive, and is not suddenly its own mirror image)
   }
   return out;
 };
@@ -252,8 +254,10 @@ const ACTS = {
     if (!things.length) return why('no-preset'); if (s.things.length + things.length > MOST) return why('full');
     const used = new Set(s.things.map((/** @type {any} */ t) => t.slot)), slots = new Map(); let next = 0; for (const t of things) { while (used.has(next)) ++next; used.add(next); slots.set(t.slot, next); }
     const edge = (/** @type {any[]} */ l, /** @type {number} */ way) => Math.max(0, ...l.map(t => way * t.x + Math.max(...sizeOf(t).slice(0, 2)) / 2 + 2)), dx = s.things.some((/** @type {any} */ t) => !plain(t.kind)) ? r1(edge(s.things, 1) + edge(things, -1)) : 0;
+    // what was led to the way out of its own table is led to this one's
+    const ends = new Map(slots); for (const t of more.things) if (plain(t.kind)) { const o = s.things.find((/** @type {any} */ q) => q.kind === t.kind); if (o) ends.set(t.slot, o.slot); }
     return state({ ...s, things: [...s.things, ...things.map((/** @type {any} */ t) => ({ ...t, slot: slots.get(t.slot), x: t.x + dx }))], chosen: slots.get(things[0].slot),
-      strings: [...s.strings, ...more.strings.filter((/** @type {any} */ q) => slots.has(q[0]) && slots.has(q[2])).map((/** @type {any} */ q) => [slots.get(q[0]), q[1], slots.get(q[2]), ...q.slice(3)])] }, loop);
+      strings: [...s.strings, ...more.strings.filter((/** @type {any} */ q) => ends.has(q[0]) && ends.has(q[2]) && (slots.has(q[0]) || slots.has(q[2]))).map((/** @type {any} */ q) => [ends.get(q[0]), q[1], ends.get(q[2]), ...q.slice(3)])] }, loop);
   },
   /** a thing taken off, and its strings with it. What led in is led on, so the sound is not lost */
   take(/** @type {any} */ s, /** @type {any} */ a) {

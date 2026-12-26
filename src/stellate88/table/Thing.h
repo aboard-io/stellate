@@ -71,6 +71,7 @@ public:
     virtual void* body() { return nullptr; }
     virtual size_t bodySize() const { return 0; }
     virtual void begin(World&) {}                    // as it stands before the first step
+    virtual void seam(World& w) { begin(w); }        // a round ends and the next begins while the song plays. What goes round by itself goes on over it
     virtual void step(World&) {}
 
     // ---- the five questions (thing.spl says them in words)

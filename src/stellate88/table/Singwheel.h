@@ -23,6 +23,7 @@ class Singwheel : public Thing {
         float belt = 0, rev = 0, pace = 0, wet = 0, shake = 0;
         float press = 0, was = 0, swift = 0, swiftWas = 0; // how hard the leather leans on them, and how fast it goes by: now and a step ago
         float note = 0, hit = 0;
+        bool fresh = true;
     } b;
     unit::ModeBank bank[2];
     Board wood; // under the strings
@@ -78,7 +79,7 @@ class Singwheel : public Thing {
     }
     // the pull of the leather on it: held while it can be, else slipping. leans: the most it can pull
     static float rub(float gap, float y, float leans, float grip) { // (gap: how much faster the leather is than it, if it were left alone)
-        if (leans <= 0) return 0;
+        if (leans <= 0 || !(y > 0)) return 0; // (so high that it has no mode left)
         const float held = gap / y;
         if (std::fabs(held) <= leans) return held;
         const float far = std::fabs(gap);
@@ -103,6 +104,7 @@ public:
         for (int k = 0; k < 2; ++k) last[k] = slow[k] = hum[k] = sand[k] = 0;
     }
     void begin(World& w) override { b = Body(); b.note = pitch(w); }
+    void seam(World&) override { b.wet = 0; }
 
     void turned(World&, float rev) override { b.belt = rev; }
     float turns() const override { return b.rev; }
@@ -115,8 +117,9 @@ public:
     void step(World& w) override {
         const double count = double(w.me().steps()), from = w.rim[w.self].from, to = w.rim[w.self].to;
         const float dt = float(w.span / w.sr), pace = float((to - from) / double(dt));
-        b.at = to;
-        b.pace += (pace - b.pace) * std::min(1.f, dt * 30);
+        b.at = b.own = to; // (taken out of the others' teeth it stays as it is)
+        if (b.fresh) b.pace = pace;
+        b.pace += (pace - b.pace) * std::min(1.f, dt * 30); World::settle(b.pace);
         b.rev = b.pace / float(count);
         const float whole = w.dial(D::LEATHER) * 0.01f;
         float lean = 1;
@@ -130,17 +133,19 @@ public:
         lean *= 1 + 0.13f * w.drift(11, place) + 0.07f * w.drift(211, place * 3.1);
         b.was = b.press; b.swiftWas = b.swift;
         const float on = w.dial(D::TOUCHES) > 0 ? 1.f : 0.f, soon = std::min(1.f, dt * 90);
-        b.press += (std::max(0.f, lean) * on - b.press) * soon;
+        b.press += (std::max(0.f, lean) * on - b.press) * (b.fresh ? 1 : soon);
         const float fast = std::min(1.7f, std::sqrt(std::fabs(b.pace) / 3.f));
-        b.swift += ((b.pace < 0 ? -fast : fast) - b.swift) * soon;
+        b.swift += ((b.pace < 0 ? -fast : fast) - b.swift) * (b.fresh ? 1 : soon);
+        if (b.fresh) { b.was = b.press; b.swiftWas = b.swift; b.fresh = false; } // (begun in the middle of a song it goes at its speed already)
+        World::settle(b.swift);
         if (b.press < 1e-5f) b.press = 0;
-        b.wet *= 1 - dt * 0.05f;
-        b.shake *= 1 - std::min(1.f, dt * 8);
+        b.wet *= 1 - dt * 0.05f; World::settle(b.wet);
+        b.shake *= 1 - std::min(1.f, dt * 8); World::settle(b.shake);
         const float go = pitch(w);
         b.note += (go - b.note) * std::min(1.f, dt * 14);
         if (std::fabs(go - b.note) < 0.002f) b.note = go;
     }
-    void knocked(World& w, float how) override { b.shake = std::min(1.f, b.shake + how); if (!w.silent) tink = std::max(tink, how); }
+    void knocked(World& w, float how) override { b.shake = std::min(1.f, b.shake + how); if (!w.silent) tink = std::max(tink, how * float(sr / 48000)); }
     void wetted(World&, float grams) override { b.wet = std::min(1.f, b.wet + grams * 0.03f); }
 
     void play(World& w, const Sound&, Sound& out, int n) override {
@@ -160,16 +165,18 @@ public:
         const float most = (of == STRING ? hz * (1.1f + 4.2f * leans) : (of == BAR ? 80.f : of == BOWL ? 62.f : 105.f) * (0.35f + 1.7f * leans * leans + 0.6f * leans)) * (1 + 0.5f * b.wet);
         const float gain = level * level * (of == STRING ? 0.115f : of == BAR ? 0.30f : of == BOWL ? 0.30f : 0.27f);
         const float soft = 1 - s88m::exp(float(-6.2831853 * 900 / sr));
+        // (noise is as strong and as dark at any rate)
+        const float many = float(48000 / sr), hiss = std::sqrt(1 / many) * (1.f / 2147483648.f), k02 = 1 - s88m::pow(0.98f, many), k35 = 1 - s88m::pow(0.65f, many), k05 = 1 - s88m::pow(0.95f, many), k25 = 1 - s88m::pow(0.75f, many);
         float peak = 0;
         for (int x = 0; x < n; ++x) {
             const float f = float(w.into + x) / float(std::max(1, w.span)), press = b.was + (b.press - b.was) * f, swift = b.swiftWas + (b.swift - b.swiftWas) * f;
             float sum = 0;
             // the grain of the leather, a slow rumble that starts them off
             grain = grain * 1664525u + 1013904223u;
-            grit += (float(int32_t(grain)) * (1.f / 2147483648.f) - grit) * 0.02f;
+            grit += (float(int32_t(grain)) * hiss - grit) * k02;
             // and its grit, small sharp catches that set the high modes going, which then ring by themselves
-            const float white = float(int32_t(grain * 48271u + 11)) * (1.f / 2147483648.f);
-            sand[0] += (white - sand[0]) * 0.35f; sand[1] += (sand[0] - sand[1]) * 0.05f;
+            const float white = float(int32_t(grain * 48271u + 11)) * hiss;
+            sand[0] += (white - sand[0]) * k35; sand[1] += (sand[0] - sand[1]) * k05;
             const float catches = (sand[0] - sand[1]) * std::fabs(sand[0]) * press * std::fabs(swift) * (0.4f + leans) * (of == STRING ? 0.f : of == BAR ? 650.f : of == BOWL ? 700.f : 420.f);
             for (int k = 0; k < 2; ++k) {
                 float flow = 0, e = 0, v = 0;
@@ -181,7 +188,7 @@ public:
                 bank[k].step(&e, 1, &v, 1, false);
                 // (and the wall it leans on hears the pull itself, when it jerks and not when it is steady)
                 slow[k] += (e - slow[k]) * soft;
-                hum[k] += (e - slow[k] - hum[k]) * 0.25f;
+                hum[k] += (e - slow[k] - hum[k]) * k25;
                 sum += v + (of == STRING ? 0.f : hum[k] * 0.0015f);
             }
             tink = 0;
@@ -194,10 +201,11 @@ public:
         }
         loud = std::max(peak, loud * (1 - 0.0006f * float(n)));
         if (w.into + n >= w.span) { for (auto& m : bank) m.still(); wood.still(); }
-        sounding = b.press > 0 || loud > 2e-6f;
+        // (what rings is asked and not what is heard: two of them that beat are silent together for a while, and then not)
+        sounding = (b.press > 0 && b.swift != 0) || bank[0].energy() + bank[1].energy() > 1e-11 || loud > 2e-6f;
         if (!sounding) { for (auto& m : bank) m.rest(); wood.rest(); grit = 0; }
     }
-    bool quiet() const override { return !sounding && tink == 0 && (b.press <= 0 || b.swift == 0) ; }
+    bool quiet() const override { return !sounding && tink == 0; }
     // where its rim is and how fast it goes by; how hard it leans on them; water; the shaking
     int tell(float* to) const override { to[0] = float(std::fmod(b.at, 65536.)); to[1] = b.pace; to[2] = b.press * std::min(1.f, std::fabs(b.swift)); to[3] = b.wet; to[4] = b.shake; return 5; }
 };

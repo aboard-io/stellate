@@ -12,6 +12,7 @@ public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void begin(World&) override { b = {}; }
+    void seam(World&) override {}
     void turned(World&, float rev) override { b.belt = rev; }
     float turns() const override { return b.rev; }
     void drive(World& w, double& from, double& to) override { b.drive(w, from, to); }

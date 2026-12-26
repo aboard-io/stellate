@@ -98,7 +98,7 @@ struct Fall { float where = 0, face = 0, back = 0; };
 // little stilled by the hammer's head, and adds to the new or takes from it as they meet; what the one before that left is stilled
 struct Body {
     static constexpr int VOICES = 3;
-    static constexpr int ALL = VOICES + 2; // (and two for what strikes with it)
+    static constexpr int ALL = VOICES * 2; // (and as many for what strikes with it)
     alignas(64) float mem[ALL][struck::MOST_FLOATS] = {};
     const struck::Skin* skin[ALL] = {};
     struck::Play play[ALL];
@@ -107,12 +107,14 @@ struct Body {
     struct More { int after = -1; float force = 0; int voice = 0; } more[6]; // (the boards' second and third meeting; the hammer's own second fall)
     double sr = 48000;
 
+    // off the audio thread: all the skins are worked out at the first call
+    void ready(double rate) { sr = rate; (void)skinOf(objectOf(0)); (void)struck::skinOf(15); }
     void reset() { for (auto& s : skin) s = nullptr; for (More& m : more) m = {}; }
     // force 0..1; semis, ring (0..1, a half as it is) and hard (0..1) from the dials; n: the stroke's own number
     void strike(const Object& o, float force, float semis, float ring, float hard, uint32_t n, const Fall& fall = {}) {
         if (o.gain <= 0) return;
         const auto some = [&](uint32_t k) { uint32_t x = n * 2654435761u + k * 40503u + 7; x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return float(x >> 8) * (2.f / 16777216.f) - 1; };
-        for (int k = 1; k < VOICES; ++k) if (const int was = (next + VOICES - k) % VOICES; skin[was]) struck::choke(mem[was], k > 1 ? 34 : o.skinned ? 7 : 2.5);
+        for (int k = 1; k < VOICES; ++k) for (const int was : { (next + VOICES - k) % VOICES, VOICES + (next + VOICES - k) % VOICES }) if (skin[was]) struck::choke(mem[was], k > 1 ? 34 : o.skinned ? 7 : 2.5);
         for (More& m : more) if (m.voice == next) m.after = -1;
         const struck::Skin& s = skinOf(o);
         struck::Play p;
@@ -128,7 +130,7 @@ struct Body {
         skin[next] = &s; play[next] = p; gain[next] = o.gain;
         struck::start(mem[next], s, p, o.skin == -2 ? 0.62f : 1.f);
         if (o.also >= 0) { // (what strikes sounds too)
-            const int k = VOICES + next % 2;
+            const int k = VOICES + next;
             const struck::Skin& t = struck::skinOf(o.also);
             struck::Play q = p;
             q.tune = s88m::pow(2.f, (o.alsoSemis + 0.6f * some(7)) / 12);

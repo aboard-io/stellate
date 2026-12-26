@@ -47,6 +47,7 @@ public:
         for (int i = 0; i < RINGS; ++i) {
             const float a = 6.2831853f * HZ[i] / float(sr), k = s88m::exp(-1.f / (FALL[i] * float(sr)));
             ring[i] = { 0, 0, s88m::cos(a) * k, s88m::sin(a) * k };
+            if (HZ[i] > 0.45f * float(sr)) ring[i].c = ring[i].s = 0;
         }
         for (Blow& q : due) q = {};
         loud = 0;
@@ -58,6 +59,7 @@ public:
         b.at = w.pos16;
         if (w.dial(D::CLOCK) == 1) b.at = w.running && w.inc16 > 0 ? b.at * double(w.dial(D::SPEED)) / (w.inc16 * w.sr * 15) : 0;
     }
+    void seam(World&) override {}
     // the song's place, or its own: from here on the wheels have it
     void drive(World& w, double& from, double& to) override {
         const int clock = int(w.dial(D::CLOCK));
@@ -74,19 +76,19 @@ public:
     void step(World& w) override {
         const World::Rim r = w.rim[w.self];
         const float rate = float((r.to - r.from) / (w.span / w.sr));
-        b.rev += (rate / w.put[w.self].steps() - b.rev) * std::min(1.f, w.dt * 30);
-        b.pace += (rate - b.pace) * std::min(1.f, w.dt * 30);
-        b.wound += ((std::fabs(rate) > 0.01f ? 1.f : 0.f) - b.wound) * w.dt * 3;
-        b.shake *= 1 - std::min(1.f, w.dt * 9);
+        b.rev += (rate / w.put[w.self].steps() - b.rev) * std::min(1.f, w.dt * 30); World::settle(b.rev);
+        b.pace += (rate - b.pace) * std::min(1.f, w.dt * 30); World::settle(b.pace);
+        b.wound += ((std::fabs(rate) > 0.01f ? 1.f : 0.f) - b.wound) * w.dt * 3; World::settle(b.wound);
+        b.shake *= 1 - std::min(1.f, w.dt * 9); World::settle(b.shake);
         for (Blow& q : due) if (q.at >= 0) q.at = std::max(0, q.at - lasted);
         lasted = w.span;
         const double lo = std::min(r.from, r.to) - 1e-6, hi = std::max(r.from, r.to) - 1e-6, k = std::ceil(lo); // (Pegwheel.h's EDGE)
         if (hi > lo && k < hi) {
             ++b.ticks;
-            const float when = float((k - lo) / (hi - lo)) * float(w.span), how = 0.75f + 0.25f * w.dice(uint32_t(int64_t(k)) * 31u);
+            const float when = float((r.to < r.from ? hi - k : k - lo) / (hi - lo)) * float(w.span), how = 0.75f + 0.25f * w.dice(uint32_t(int64_t(k)) * 31u);
             const bool tock = (int64_t(k) & 1) != 0;
-            put(int(when), how, tock);
-            put(int(when) + int((tock ? 0.0052 : 0.0041) * sr), how * 0.42f, tock);
+            if (!w.unheard(int(when))) put(int(when), how, tock);
+            if (!w.silent) put(int(when) + int((tock ? 0.0052 : 0.0041) * sr), how * 0.42f, tock);
         }
     }
     void put(int at, float how, bool tock) { for (Blow& q : due) if (q.at < 0) { q = { at, how, tock }; return; } }

@@ -91,7 +91,9 @@ function make(room, T) {
   const lookOf = kind => LOOKS[kind] || PLAIN;
   const meshes = kind => made[kind] || (made[kind] = Object.fromEntries(Object.entries(lookOf(kind).shapes(K)).map(([n, s]) => [n, room.mesh(s)])));
   /** a part that only some need, made when it is first asked for: a wheel of so many teeth (look.more(K, name) gives its shape) */
-  const lazy = (kind, name) => { const l = lookOf(kind), s = l.more && l.more(K, name); return (made[kind][name] = s ? room.mesh(s) : null); };
+  const lazy = (kind, name) => { const l = lookOf(kind), s = l.more && l.more(K, name); if (s) asked.set(kind + ' ' + name, { kind, name, at: seen }); return (made[kind][name] = s ? room.mesh(s) : null); };
+  /** and given back when for a while nothing has asked for it: a dial that was drawn over its whole way leaves a wheel for each step */
+  const asked = new Map(), sweep = () => { for (const [k, q] of asked) if (seen - q.at > 240) { made[q.kind][q.name]?.drop(); delete made[q.kind][q.name]; asked.delete(k); } };
   const own = made['.'] = {
     ball: room.mesh(round),
     foot: room.mesh(lathe([[5.2, 0], [5.2, 0.5], [4.7, 0.9], [0.7, 1.2], [0.5, 1.6], [0.001, 1.6]], 40)),
@@ -157,7 +159,7 @@ function make(room, T) {
   // ---- one thing
   const P = { list: null, room: null, spots: null, M: null, meshes: null,
     part(name, material, colour, o = {}) {
-      let m = P.meshes[name]; if (m === undefined) m = lazy(P.own.kind, name); if (!m) return; let M = P.M; const s = o.size;
+      let m = P.meshes[name]; if (m === undefined) m = lazy(P.own.kind, name); if (!m) return; const q = asked.size && asked.get(P.own.kind + ' ' + name); if (q) q.at = seen; let M = P.M; const s = o.size;
       if (o.x || o.y || o.z) M = mul(M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll));
       if (s != null) M = mul(M, Array.isArray(s) ? size(...s) : size(s));
       P.list.push([m, M, MATERIAL[material] ?? 21, Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.white, o.glow || 0, null, P.own, o.how]);
@@ -213,7 +215,7 @@ function make(room, T) {
       return { floor, near };
     },
     solids(X, Z, small) {
-      const list = []; spots = []; state = posed(); if (!state) return list; ++seen; P.list = list; P.spots = spots;
+      const list = []; spots = []; state = posed(); if (!state) return list; if (++seen % 120 === 0) sweep(); P.list = list; P.spots = spots;
       const lift = state.cloth ? 0.16 : 0;
       if (state.cloth) { let b = [1e9, 1e9, -1e9, -1e9]; for (const t of state.things) { const r = T.reach(kindOf(t), t) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]); }
       for (const t of state.things) {

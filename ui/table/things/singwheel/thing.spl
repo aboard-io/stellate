@@ -18,7 +18,7 @@ thing singwheel v1
   gear COUNT 3.6 12 reach 4.5
   solid box 4.2 0 0 8.4 17 15 rim
   solid cylinder 0 0 0 1.8 15
-  price 2
+  price 1.2
   control COUNT "Steps round" choice 8 32 "" "How many steps the wheel has. Two wheels with different counts swell at different times."
   control LEATHER "Leather" linear 5 100 "%" "How much of the rim has leather on it. The rest is bare and slips by without a sound."
   control PRESS "Leans on it" linear 0 100 "%" "How hard the wheel presses. More is louder and rougher."

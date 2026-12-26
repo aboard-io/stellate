@@ -8,11 +8,17 @@ const TOP = 6, HEAD = 9.4, OUT = 8.2, HINGE = 17.4, PIVOT = 12.4, REST = 8, GEAR
 const CLIFF = 0.12, RAMP = 0.8;
 const rise = high => 0.5 + 1.5 * high / 100;                       // cm a peg lifts the nose
 const ring = r => Math.max(1.4, r - 1.35);                         // where the holes are
+/** where a peg stands: a little off its step when the wheel is worn, as src/stellate88/table/Pins.h has it */
+const stands = (t, step) => {
+  const worn = t.v('WORN') / 100, loose = Math.min(1, worn * 8), n = t.rim.steps, back = t.rim.pace < -0.01; if (!loose) return step; let gap = n;
+  for (const [o] of t.pins) if (o < n && o !== step) { const d = (((back ? o - step : step - o) % n) + n) % n; gap = Math.min(gap, d || n); }
+  return step + (worn * worn * 0.24 + loose * 0.05) * t.dice(Math.floor(Math.fround(step) * 100) + 977) - 0.03 * loose * Math.exp(-Math.max(0, gap - 1));
+};
 /** how high the nose is over the ring: up the next peg's ramp, off its cliff, and a small bounce */
 const nose = t => {
-  const n = t.rim.steps, at = t.rim.at * GEARS[t.v('GEAR')], worn = t.v('WORN') / 100, back = t.rim.pace < -0.01; let up = 0;
+  const n = t.rim.steps, at = t.rim.at * GEARS[t.v('GEAR')], back = t.rim.pace < -0.01; let up = 0;
   for (const [step, high] of t.pins) {
-    if (step >= n) continue; const place = step + worn * worn * 0.24 * t.dice(Math.floor(Math.fround(step) * 100) + 977), h = rise(high);
+    if (step >= n) continue; const place = stands(t, step), h = rise(high);
     const to = (((back ? at - place : place - at) % n) + n) % n, past = n - to;
     if (to < RAMP) up = Math.max(up, to > CLIFF ? h * (RAMP - to) / (RAMP - CLIFF) : h * (1 - ((CLIFF - to) / CLIFF) ** 2));
     if (past < 0.45) up = Math.max(up, 0.17 * h * Math.sin(Math.PI * past / 0.45));
@@ -71,7 +77,7 @@ S88TableLook('pegwheel', {
     // the ring: hole 0 is under the nose when the wheel is at nothing, and the others come after it
     P.part('ring' + n, 'wood', 'beech', { turn: plate });
     P.part('hole' + n, 'flat', [0.035, 0.022, 0.014], { turn: plate, glow: 1 }); P.in({ turn: plate, }, () => P.in({}, () => P.part((sign > 0 ? 'beat' : 'beat') + n, 'metal', 'brass')));
-    for (const [step, high] of t.pins) if (step < n) P.part(sign > 0 ? 'pegA' : 'pegB', 'metal', 'blue', { turn: plate - sign * step * T / n, ...peg(plate - sign * step * T / n, ring(r), rise(high)) });
+    for (const [step, high] of t.pins) if (step < n) P.part(sign > 0 ? 'pegA' : 'pegB', 'metal', 'blue', (a => ({ turn: a, ...peg(a, ring(r), rise(high)) }))(plate - sign * stands(t, step) * T / n));
     // the hammer
     const nx = ring(r), long = arm + HINGE - nx, up = on ? nose(t) : 0, a = -Math.asin((PIVOT - REST - (on ? up : 0)) / long), lift = on ? a : a + 0.14;
     P.part('hinge', 'metal', 'brass', { x: arm + HINGE });

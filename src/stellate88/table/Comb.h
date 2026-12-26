@@ -79,6 +79,7 @@ public:
         rings = hard = -1; shiver = loud = tap = 0; lasted = STEP; sounding = false;
     }
     void begin(World&) override { b = Body(); }
+    void seam(World&) override { b.wet = 0; }
     void turned(World&, float rev) override { b.belt = rev; }
     float turns() const override { return b.rev; }
     void drive(World& w, double& from, double& to) override {
@@ -92,12 +93,12 @@ public:
         lasted = w.span;
         const double gear = pins::gearOf(w.dial(D::GEAR));
         const float worn = w.dial(D::WORN) * 0.01f, pace = float((w.rim[w.self].to - w.rim[w.self].from) * w.sr / w.span);
-        b.at = w.rim[w.self].to;
-        b.pace += (pace - b.pace) * std::min(1.f, w.dt * 30);
+        b.at = b.own = w.rim[w.self].to;
+        b.pace += (pace - b.pace) * std::min(1.f, w.dt * 30); World::settle(b.pace);
         b.rev = b.pace * float(gear) / float(w.me().steps());
-        b.hit *= 1 - std::min(1.f, w.dt * 5);
-        b.wet *= 1 - w.dt * 0.08f;
-        b.shake *= 1 - std::min(1.f, w.dt * 8);
+        b.hit *= 1 - std::min(1.f, w.dt * 5); World::settle(b.hit);
+        b.wet *= 1 - w.dt * 0.08f; World::settle(b.wet);
+        b.shake *= 1 - std::min(1.f, w.dt * 8); World::settle(b.shake);
         if (w.dial(D::HAMMER) <= 0) return;
         pins::pass(w, gear, worn, [&](const pins::Passed& q) {
             const int tooth = toothOf(w, q.high);
@@ -105,7 +106,7 @@ public:
             const float force = (beat ? 0.76f : 0.62f) * q.lift * (1 + (0.18f + 0.1f * worn) * q.own(1) + 0.05f * (World::some(q.n) * 2 - 1));
             b.hit = 1; b.tooth = tooth; ++b.blows;
             w.hit(int(noteOf(w, tooth)), force, float(q.at));
-            if (!w.silent) for (Due& d : due) if (d.at < 0) { d = { q.at, tooth, force, q.n, q.peg() }; break; }
+            if (!w.unheard(q.at)) for (Due& d : due) if (d.at < 0) { d = { q.at, tooth, force, q.n, q.peg() }; break; }
         });
     }
     void knocked(World& w, float how) override { b.shake = std::min(1.f, b.shake + how); if (!w.silent) shiver = std::max(shiver, how); }
@@ -116,14 +117,15 @@ public:
         const float level = w.dial(D::LEVEL) * 0.01f, box = w.dial(D::BOX) * 0.01f, gain = level * level * 0.62f;
         const float damp = b.wet > 0.01f ? 1 - 14 * b.wet * float(1 / sr) : 1;
         if (shiver > 0.01f) { for (int k = 0; k < MOST; ++k) steel.p[k * EACH] += shiver * 0.10f * (World::some(uint32_t(w.now) * 7u + uint32_t(k)) * 2 - 1); tap += shiver; shiver = 0; }
+        const float knock = 26 * float(sr / 48000); // (a blow of one sample is as much at any rate)
         float peak = 0;
         for (int x = 0; x < n; ++x) {
             for (Due& q : due) if (q.at >= 0 && q.at <= w.into + x) { pluck(q.tooth, q.force, q.n, q.peg); q.at = -1; }
-            float none = 0, v = 0; const Real0 nothing;
-            steel.free(&none, 1);
+            float v = 0; const Real0 nothing;
+            steel.free(nullptr, 0);
             steel.step(&nothing.is, 1, &v, 1, false);
             if (damp < 1) for (int i = 0; i < steel.n; ++i) { steel.p[i] *= damp; steel.q[i] *= damp; }
-            const float board = wood.tick(v * 0.9f + tap * 26);
+            const float board = wood.tick(v * 0.9f + tap * knock);
             tap = 0;
             v = (v * (1 - 0.72f * box) + board * box * 1.05f) * gain;
             peak = std::max(peak, std::fabs(v));

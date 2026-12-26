@@ -8774,7 +8774,7 @@ tabletop-gesture-tip = Keep a dial’s moves with their places in the song, so t
 tabletop-forget = Forget the moves
 tabletop-forget-tip = Forget the moves that were kept, of one dial or of all.
 tabletop-print = Write its strokes as notes
-tabletop-print-tip = Write what it strikes in one round as notes, on a new track.
+tabletop-print-tip = Write what it strikes in one round as notes, on a new track. Of a long round, the first 16 bars.
 tabletop-printed = { $count ->
     [one] Wrote 1 note on a new track
    *[other] Wrote { $count } notes on a new track
@@ -8799,7 +8799,7 @@ tabletop-patterns = Patterns
 tabletop-learn = From a track
 tabletop-learn-tip = Peg the wheels with the first bar of a drum track.
 tabletop-print-all = To a drum track
-tabletop-print-all-tip = Write what every hammer strikes in one round as notes, on a new drum track.
+tabletop-print-all-tip = Write what every hammer strikes in one round as notes, on a new drum track. Of a long round, the first 16 bars.
 tabletop-drums-track = Clockwork drums
 tabletop-machines = Whole machines
 tabletop-pegs-title = Pegs

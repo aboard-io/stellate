@@ -2,7 +2,7 @@
 //   node tests/table/singwheel.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { standard, start, table, peak, rms, T, SR } from './harness.mjs';
+import { standard, start, change, table, peak, rms, T, SR } from './harness.mjs';
 
 standard('singwheel', { note: null, silent: {} });
 
@@ -34,4 +34,18 @@ test('the drone clock turns, all of it, and what is led through the plate goes f
   const p = T.START.find(q => q.id === 'drone-clock'), s = T.state(p), train = Object.values(T.trains(s)), drive = s.things.find(t => t.kind === 'mainspring').slot; assert(train.every(t => t.root === drive && !t.jam), JSON.stringify(train));
   const a = (await start(s, { bpm: 120, bars: 64 })).render(12); assert(peak(a) < 1, String(peak(a))); const lean = Array.from({ length: 30 }, (_, i) => { const q = part(a, 1 + i / 3, 1.3 + i / 3), l = rms({ L: q.L, R: q.L }), r = rms({ L: q.R, R: q.R }); return (l - r) / (l + r); });
   assert(Math.max(...lean) > 0.1 && Math.min(...lean) < -0.1, lean.map(v => v.toFixed(2)).join(' '));
+});
+/** the same table with a seam every bar and with none: how much of what is heard the seams change, after the second of them */
+const seams = async (s, seconds = 7) => { const go = async bars => (await start(T.state({ ...s, bars }), { bpm: 120, bars: 16 })).render(seconds), a = await go(1), b = await go(16), d = { L: a.L.map((v, i) => v - b.L[i]), R: a.R.map((v, i) => v - b.R[i]) }; return rms(part(d, 1, seconds)) / rms(part(b, 1, seconds)); };
+test('a round ends and nothing of it is heard: the leather is not lifted, the needle does not leap', async () => {
+  for (const SINGS of [0, 2]) { const off = await seams(one({ LEATHER: 100, SINGS })); assert(off < 0.1, `${SINGS}: ${off}`); }
+});
+test('stopped, it rings out, and then the table sleeps', async () => {
+  const e = await start(one({ LEATHER: 100, RING: 0 })); e.render(2); e.call('stop'); const on = e.render(1); assert(peak(on) > 1e-4); e.render(12); let last = null; for (let i = 0; i < 3; ++i) last = e.render(1); assert(peak(last) < 1e-6, String(peak(last)));
+  const none = await start(table([['out', 0, 0]]), { playing: false }); none.render(1); const base = none.render(2).ms, now = e.render(2).ms; assert(now < base * 1.6 + 4, `asleep it costs next to nothing: ${now} ms, a bare table ${base}`);
+});
+test('so high that nothing of it is left, it is silent and does no harm', async () => { const e = await start({ ...one({ OCTAVE: 5, DEGREE: 7 }) }); assert(peak(e.render(2)) < 2); });
+test('rung and then so soft for a while that nothing is heard, it still rings when it is let out again', async () => {
+  const set_ = LEVEL => one({ SINGS: 1, COUNT: 32, LEATHER: 5, RING: 100, LEVEL }), e = await start(set_(74), { bpm: 30, bars: 16 }); e.render(3); const was = rms(e.render(0.2)); change(e, set_(0)); e.render(1.5); assert(peak(e.render(0.1)) < 1e-4); change(e, set_(74)); e.render(0.3);
+  const now = rms(e.render(0.2)); assert(now > was * 0.05, `${was} before, ${now} after`);
 });

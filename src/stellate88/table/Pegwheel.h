@@ -37,16 +37,17 @@ class Pegwheel : public Thing {
         ++b.blows;
         w.hit(o.note, force, float(at));
         if (o.floor > 0) w.knock(o.floor * force);
-        if (w.silent) return;
+        if (w.unheard(at)) return;
         for (Due& q : due) if (q.at < 0) { q = { at, force, n, how }; return; }
     }
 
 public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
-    void provision(double rate) override { sr = rate; body_.sr = rate; }
+    void provision(double rate) override { sr = rate; body_.ready(rate); }
     void reset() override { body_.reset(); for (Due& q : due) q = {}; lasted = STEP; loud = 0; }
     void begin(World&) override { b = Body(); }
+    void seam(World&) override { b.wet = 0; }
 
     void turned(World&, float rev) override { b.belt = rev; }
     void drive(World& w, double& from, double& to) override {
@@ -62,13 +63,13 @@ public:
         const double count = double(p.steps()), gear = pins::gearOf(w.dial(D::GEAR));
         const double f = w.rim[w.self].from * gear, t = w.rim[w.self].to * gear;
         const float worn = w.dial(D::WORN) * 0.01f;
-        b.at = w.rim[w.self].to;
+        b.at = b.own = w.rim[w.self].to; // (taken out of the others' teeth it stays as it is)
         const float rev = float((t - f) / count * w.sr / w.span);
-        b.rev += (rev - b.rev) * std::min(1.f, w.dt * 30);
-        b.pace += (float((w.rim[w.self].to - w.rim[w.self].from) * w.sr / w.span) - b.pace) * std::min(1.f, w.dt * 30);
-        b.hit *= 1 - std::min(1.f, w.dt * 10);
-        b.wet *= 1 - w.dt * 0.05f;
-        b.shake *= 1 - std::min(1.f, w.dt * 8);
+        b.rev += (rev - b.rev) * std::min(1.f, w.dt * 30); World::settle(b.rev);
+        b.pace += (float((w.rim[w.self].to - w.rim[w.self].from) * w.sr / w.span) - b.pace) * std::min(1.f, w.dt * 30); World::settle(b.pace);
+        b.hit *= 1 - std::min(1.f, w.dt * 10); World::settle(b.hit);
+        b.wet *= 1 - w.dt * 0.05f; World::settle(b.wet);
+        b.shake *= 1 - std::min(1.f, w.dt * 8); World::settle(b.shake);
         if (w.dial(D::HAMMER) <= 0) return;
         pins::pass(w, gear, worn, [&](const pins::Passed& q) { fall(w, q.at, std::clamp(q.high * q.lift * (1 + (0.20f + 0.14f * worn) * q.own(1) + 0.08f * (World::some(q.n) * 2 - 1)), 0.03f, 1.f), q.n, { q.own(2), q.own(3), q.own(4) }); });
     }

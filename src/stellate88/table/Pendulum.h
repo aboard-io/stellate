@@ -26,9 +26,10 @@ class Pendulum : public Thing {
 public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
-    void provision(double rate) override { for (auto& q : body_) q.sr = rate; }
+    void provision(double rate) override { for (auto& q : body_) q.ready(rate); }
     void reset() override { for (auto& q : body_) q.reset(); for (Due& q : due) q = {}; lasted = STEP; loud = 0; }
     void begin(World& w) override { b = Body(); b.wide = w.dial(D::SWING) * 0.01f; if (const double s = steps(w); s > 0) b.turn = w.pos16 / s + w.dial(D::LATE) * 0.01; else b.turn = w.dial(D::LATE) * 0.01 + 1e-6; }
+    void seam(World&) override {}
     void step(World& w) override {
         for (Due& q : due) if (q.at >= 0) q.at = std::max(0, q.at - lasted);
         lasted = w.span;
@@ -40,9 +41,9 @@ public:
         if (s > 0) { from = w.pos16 / s + w.dial(D::LATE) * 0.01; to = w.running || w.inc16 > 0 ? (w.pos16 + w.inc16 * w.span) / s + w.dial(D::LATE) * 0.01 : from; }
         else to = was + double(2 * dt / w.dial(D::LENGTH)) * (1 - 0.06 * double(b.wide * b.wide));
         b.turn = to;
-        b.rate += (float((to - from) / dt) - b.rate) * std::min(1.f, dt * 30);
+        b.rate += (float((to - from) / dt) - b.rate) * std::min(1.f, dt * 30); World::settle(b.rate);
         for (float& h : b.hit) h *= 1 - std::min(1.f, dt * 7);
-        b.shake *= 1 - std::min(1.f, dt * 8);
+        b.shake *= 1 - std::min(1.f, dt * 8); World::settle(b.shake);
         const double lo = from - 1e-6, hi = to - 1e-6, k = std::ceil(lo);
         if (!goes || !(hi > lo) || k >= hi || hi - lo > 1) return;
         const int side = int64_t(k) & 1;
@@ -55,7 +56,7 @@ public:
         b.hit[side] = force; ++b.blows;
         w.hit(o.note, force, when);
         w.knock(0.045f * force + o.floor * force);
-        if (!w.silent) for (Due& q : due) if (q.at < 0) { q = { int(when), side, force, n }; break; }
+        if (!w.unheard(int(when))) for (Due& q : due) if (q.at < 0) { q = { int(when), side, force, n }; break; }
     }
     void knocked(World& w, float how) override {
         b.shake = std::min(1.f, b.shake + how);

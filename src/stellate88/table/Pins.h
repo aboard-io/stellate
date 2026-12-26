@@ -27,8 +27,9 @@ struct Shaft {
     }
     void step(const World& w) {
         const World::Rim r = w.rim[w.self];
-        at = r.to;
+        at = own = r.to; // (taken out of the others' teeth it stays as it is)
         pace += (float((r.to - r.from) * w.sr / w.span) - pace) * std::min(1.f, w.dt * 30);
+        World::settle(pace);
         rev = pace / w.me().steps();
     }
     bool still() const { return std::fabs(rev) < 1e-4f && std::fabs(belt) < 1e-6f; }

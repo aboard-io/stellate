@@ -56,6 +56,11 @@ module.exports = (H, assert) => {
       try { await run('print'); } finally { M.call = call; }
       assert.equal(asked[0][0], 'tabletopHits'); const tr = M.song.tracks[n]; assert.deepEqual(tr.patterns[0].notes.map(q => [q.s, q.o || 0, q.n]), [[0, 0, 60], [4, -2, 60], [7, 25, 62]]); assert.deepEqual(window.S88Schema.validate(M.song), []); doc.undo(); assert.equal(M.song.tracks.length, n);
     },
+    async 'tabletop: of a round of sixty-four bars the first sixteen are written down'() {
+      run('use', { t: 1, preset: 'drums' }); run('bars', { value: 64 }); assert.equal(now().bars, 64); const n = M.song.tracks.length, call = M.call; if (n >= A.maxTracks()) return;
+      M.call = async (_what, _spec, slot) => (slot === 1 ? [0, 36, 1, 250, 36, 0.5, 300, 36, 1, 1020, 36, 1] : []); try { await run('printAll'); } finally { M.call = call; }
+      assert.equal(M.song.tracks.length, n + 1, 'a track was made'); assert.equal(M.song.tracks[n].patterns[0].notes.length, 2); assert.deepEqual(window.S88Schema.validate(M.song), []);
+    },
     'tabletop: the tape machine brings the tape with it, once, and nothing stands in its loop'() {
       run('use', { t: 1 }); assert(!M.song.tapeTable); const was = JSON.stringify(M.song); run('add', { kind: 'tape', x: 10, y: 10 }); assert(M.song.tapeTable.things.length > 2); assert(!C.can('tabletop.add', { kind: 'tape' }), 'one to a song');
       doc.undo(); assert.equal(JSON.stringify(M.song), was, 'the machine and its tape are one step'); doc.redo();

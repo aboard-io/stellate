@@ -42,6 +42,7 @@ const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any}
 };
 /** the thing whose hits are to be written down: the one asked for, or the first that has any @param {any} s @param {any} a */
 const printed = (s, a) => s.things.find((/** @type {any} */ x) => T.kind(x.kind).prints && (a.slot == null || x.slot === a.slot));
+const LONGEST = 16; // bars: as many as one pattern holds
 const printNo = (/** @type {any} */ c, /** @type {any} */ a) => {
   const t = trackOf(c.s, a.t); if (t < 0) return NONE();
   if (!printed(read(c.s, t), a)) return msg('tabletop-why-no-hits');
@@ -129,7 +130,7 @@ C.defs('tabletop', [
     label: () => msg('tabletop-print'), tip: () => msg('tabletop-print-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !printNo(c, a), whyNot: printNo,
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
-      const song = M.song, t = trackOf(c.s, a.t), s = read(c.s, t), x = printed(s, a), len = 16 * s.bars;
+      const song = M.song, t = trackOf(c.s, a.t), s = read(c.s, t), x = printed(s, a), len = 16 * Math.min(s.bars, LONGEST);
       return Promise.resolve(M.call('tabletopHits', T.spec(s, c.s), x.slot, 0, len, c.s.bpm, -1)).then((/** @type {any} */ hits) => {
         if (M.song !== song) throw new Error(msg('tabletop-why-changed'));
         const list = notesOf(hits, len);
@@ -162,7 +163,7 @@ C.defs('tabletop', [
     label: () => msg('tabletop-print-all'), tip: () => msg('tabletop-print-all-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wheelOf(c, a.t, hammers) && !printNo(c, a), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wheelOf(c, a.t, hammers) ? msg('tabletop-why-no-pegs') : printNo(c, a)),
     run: async (/** @type {any} */ c, /** @type {any} */ a) => {
-      const song = M.song, s = read(c.s, trackOf(c.s, a.t)), len = 16 * s.bars, spec = T.spec(s, c.s), list = /** @type {any[]} */ ([]);
+      const song = M.song, s = read(c.s, trackOf(c.s, a.t)), len = 16 * Math.min(s.bars, LONGEST), spec = T.spec(s, c.s), list = /** @type {any[]} */ ([]);
       for (const x of s.things.filter(hammers)) { const pad = 'KSCHOTRB'.indexOf(T.WANTS[Math.round(T.meant(T.dial(T.kind(x.kind), 'STRIKES'), T.value(x, 'STRIKES')))][0]); list.push(...notesOf(await M.call('tabletopHits', spec, x.slot, 0, len, c.s.bpm, -1), len, () => pad)); }
       if (M.song !== song) throw new Error(msg('tabletop-why-changed')); if (!list.length) throw new Error(msg('tabletop-why-no-hits'));
       const kit = /** @type {any} */ (window).S88Library?.named(/** @type {any} */ (window).S88L?.presets?.kits || [], 'Room kit, model')?.kit;

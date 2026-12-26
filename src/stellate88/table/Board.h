@@ -22,8 +22,8 @@ struct Board {
         }
     }
     float tick(float pull) {
-        float none = 0, out = 0;
-        bank.free(&none, 1);
+        float out = 0;
+        bank.free(nullptr, 0);
         bank.step(&pull, 1, &out, 1, false);
         return out;
     }

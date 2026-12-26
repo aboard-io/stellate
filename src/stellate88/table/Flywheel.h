@@ -21,6 +21,7 @@ public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void begin(World& w) override { b = Body(); b.hand = w.dial(D::HAND); b.v = w.dial(D::SPEED) / 15; }
+    void seam(World&) override {}
     float turns() const override { return b.v / 14; }
     void drive(World& w, double& from, double& to) override {
         const float dt = float(w.span / w.sr), hand = w.dial(D::HAND), pull = (hand - b.hand) / dt, heavy = w.dial(D::WEIGHT), least = w.dial(D::BRAKE) > 0 ? 0 : w.dial(D::SPEED) / 15;
@@ -45,7 +46,7 @@ public:
         b.at += double(b.v) * dt;
         to = b.at;
     }
-    void step(World& w) override { b.shown += (b.v - b.shown) * std::min(1.f, w.dt * 30); }
+    void step(World& w) override { b.shown += (b.v - b.shown) * std::min(1.f, w.dt * 30); World::settle(b.shown); }
     bool quiet() const override { return b.v <= 0; }
     // where its rim is, and how fast it goes by; the cord; whether the song has hold of it
     int tell(float* to) const override { to[0] = float(std::fmod(b.at, 65536.)); to[1] = b.shown; to[2] = b.hand; to[3] = b.in; return 4; }

@@ -57,7 +57,8 @@
 .pl.tb .tb-who[aria-pressed=true] { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
 .tb-row.up .tb-pegs { opacity: .4; }
 .tb-pegs { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); max-width: calc(min(var(--n), 16) * 45.9px); }
-.pl.tb .tb-pegs button { position: relative; height: 46px; padding: 0; border: 0; background: none; touch-action: pan-x; cursor: pointer; }
+.pl.tb .tb-pegs button { position: relative; height: 46px; padding: 0; border: 0; background: none; touch-action: pan-y; cursor: pointer; }
+.pl.tb .tb-pegs.one .on { touch-action: pan-x; }
 .tb-pegs i { position: absolute; inset: 2px 1.5px; border-radius: 5px; background: #d8cdb8; box-shadow: inset 0 1px 2px rgba(60, 40, 10, .3); overflow: hidden; }
 .tb-pegs .beat i { background: #c3b498; }
 .tb-pegs i::before { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #5a4a34; }
@@ -68,6 +69,7 @@
 @media (max-width: 640px) {
   .tb-row { display: block; } .tb-tools { order: 3; padding: 6px 0 0; } .pl.tb .tb-who { min-height: 44px; } .tb-drums { padding-left: 4px !important; padding-right: 4px !important; } .tb-drums > div { padding-left: 0 !important; padding-right: 0 !important; } .tb-pegs { grid-template-columns: repeat(8, minmax(44px, 1fr)); }
 }
+@media (max-width: 379px) { .tb-pegs { grid-template-columns: repeat(4, minmax(44px, 1fr)); } }
 
 /* the note a comb's pin plucks, in its step */
 .tb-pegs em { position: absolute; inset: auto 0 3px; font-weight: 600; font-size: 11px; line-height: 1; font-style: normal; text-align: center; color: #fff; pointer-events: none; }

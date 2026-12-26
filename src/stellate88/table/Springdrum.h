@@ -43,7 +43,7 @@ class Springdrum : public Thing {
     void flick(World& w, float how, uint32_t n, int when = 0) {
         ++b.flicks; b.hit = std::max(b.hit, how);
         w.hit(47, how, float(when));
-        if (!w.silent) for (Flick& q : due) if (q.at < 0) { q = { when, how, n }; return; }
+        if (!w.unheard(when)) for (Flick& q : due) if (q.at < 0) { q = { when, how, n }; return; }
     }
 
 public:
@@ -63,6 +63,7 @@ public:
         at = where[0] = 0; gone = dull = push = pushed = loud = go = thud = slow = 0; note = -1; length = 0; lasted = STEP; sounding = false;
     }
     void begin(World& w) override { b = Body(); b.pull = w.dial(D::PULL); }
+    void seam(World&) override { b.wet = 0; }
     void turned(World&, float rev) override { b.belt = rev; }
     float turns() const override { return b.rev; }
     void step(World& w) override {
@@ -72,14 +73,14 @@ public:
         b.pull = to;
         if (!w.silent) go = fast; // (pulled, it is dragged at; let go of all at once, it is flicked)
         if (fast < -250) flick(w, std::min(1.f, -fast / 1600), uint32_t(w.now));
-        b.rev += (b.belt - b.rev) * std::min(1.f, dt * 30);
+        b.rev += (b.belt - b.rev) * std::min(1.f, dt * 30); World::settle(b.rev);
         const double was = b.arm;
         b.arm += double(b.belt) * dt;
         b.belt = 0;
         if (std::floor(b.arm) != std::floor(was)) { const uint32_t n = uint32_t(int64_t(std::floor(b.arm))) * 71u + w.seed; flick(w, 0.5f + 0.25f * World::some(n), n); }
-        b.hit *= 1 - std::min(1.f, dt * 3);
-        b.shake *= 1 - std::min(1.f, dt * 5);
-        b.wet *= 1 - dt * 0.05f;
+        b.hit *= 1 - std::min(1.f, dt * 3); World::settle(b.hit);
+        b.shake *= 1 - std::min(1.f, dt * 5); World::settle(b.shake);
+        b.wet *= 1 - dt * 0.05f; World::settle(b.wet);
     }
     void knocked(World& w, float how) override {
         b.shake = std::min(1.f, b.shake + how);
@@ -98,13 +99,14 @@ public:
         const float quick = 1 - s88m::exp(float(-1 / (0.0004 * sr))), gone_ = s88m::exp(float(-1 / (0.0007 * sr)));
         const uint32_t mask = uint32_t(line.size() - 1);
         if (length == 0) length = want;
+        const float once = float(sr / 48000); // (a blow of one sample is as much at any rate)
         float peak = 0;
         for (int x = 0; x < n; ++x) {
             for (Flick& q : due) if (q.at >= 0 && q.at <= w.into + x) { push += q.how * (1 + 0.3f * (World::some(q.n) - 0.5f)); thud += q.how * 0.34f; q.at = -1; }
             // (a finger leaves the wire in a millisecond or so)
             pushed += (push - pushed) * quick; push *= gone_;
-            slow += (go * 0.00005f - slow) * 0.002f;
-            length += (want - length) * 0.0006f;
+            slow += (go * 0.00005f - slow) * 0.002f / once;
+            length += (want - length) * 0.0006f / once;
             const float d = std::clamp(length, 8.f, float(line.size() - 4));
             const uint32_t k = uint32_t(d); const float f = d - float(k);
             float v = line[(at - k) & mask] * (1 - f) + line[(at - k - 1) & mask] * f;
@@ -121,11 +123,11 @@ public:
             gone += (v - gone) * low; // (what does not move at all is not on the wire)
             line[at & mask] = v - gone;
             ++at;
-            unit::Real none = 0, e = (v - gone) * 2600 + thud * 16000;
+            unit::Real e = (v - gone) * 2600 + thud * 16000 * once;
             float head_ = 0;
-            skin.free(&none, 1);
+            skin.free(nullptr, 0);
             skin.step(&e, 1, &head_, 1, false);
-            const float under = shell.tick(head_ * 1.6f + thud * 40);
+            const float under = shell.tick(head_ * 1.6f + thud * 40 * once);
             thud = 0;
             const float y = (head_ * 1.0f + under * 0.7f + (v - gone) * w.dial(D::WIRE) * 0.018f) * gain;
             peak = std::max(peak, std::fabs(y));
