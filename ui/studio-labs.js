@@ -261,26 +261,41 @@ function clearRafAndTimers() {
   runtime.timers = [];
 }
 
-function stopAll() {
-  root.S88Workshop.stop();
+// Switching labs and leaving the frame must release the same subscriptions.
+function stopLabs(keep = '') {
   clearRafAndTimers();
-  if (root.S88DroneLab) root.S88DroneLab.stop();
-  if (root.S88TapeTable) root.S88TapeTable.stop();
-  root.S88AntFarm?.stop();
-  root.S88Aquarium?.stop();
-  root.S88BadTranslator?.stop();
-  root.S88Weather?.stop();
-  root.S88Moth?.stop();
-  root.S88ThirdCopy?.stop();
-  root.S88AdvanceNotice?.stop();
-  if (root.S88PostOffice) root.S88PostOffice.stop();
-  if (root.S88LifeLab) root.S88LifeLab.stop();
-  if (root.S88Stellate85) root.S88Stellate85.stop();
-  if (root.S88WestDistributor) root.S88WestDistributor.stop();
-  if (root.S88ModelD) root.S88ModelD.stop();
-  if (root.S88Synthbook) root.S88Synthbook.stop();
-  if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
-  root.S88ControlsPanel?.stop();
+  const labs = {
+    workshop: root.S88Workshop,
+    'drone': root.S88DroneLab,
+    'tape-table': root.S88TapeTable,
+    'ant-farm': root.S88AntFarm,
+    'stoats': root.S88Stoats,
+    'aquarium': root.S88Aquarium,
+    'bad-translator': root.S88BadTranslator,
+    'handwriting': root.S88Handwriting,
+    'fork': root.S88Fork,
+    'moth': root.S88Moth,
+    'table': root.S88Table,
+    'fourth-hand': root.S88FourthHand,
+    'third-copy': root.S88ThirdCopy,
+    'advance-notice': root.S88AdvanceNotice,
+    'weather': root.S88Weather,
+    'controls': root.S88ControlsPanel,
+    'post-office': root.S88PostOffice,
+    'life': root.S88LifeLab,
+    'stellate-85': root.S88Stellate85,
+    'west-distributor': root.S88WestDistributor,
+    'model-d': root.S88ModelD,
+    'synthbook': root.S88Synthbook,
+    room: root.S88StudioRunner,
+  };
+  for (const [id, lab] of Object.entries(labs)) {
+    if (!lab || id === keep) continue;
+    try {
+      if (id === 'room') lab.stopAll();
+      else lab.stop();
+    } catch (e) { console.error(e); }
+  }
   runtime.solar.playing = false;
   runtime.gravity.playing = runtime.garden.playing = false;
 }
@@ -793,34 +808,13 @@ function mountRacks(container, host) {
     K.h('h3.lab-h', null, msg('studio-labs-racks')), racks, K.bar(open, K.button(msg('studio-labs-use-its-filter'), () => host && host.setTrackFilter && host.setTrackFilter(rack().cut, rack().res, 0, rack().title), { icon: 'lowcut', title: msg('studio-labs-gives-the-chosen-track-this-cutoff') }), K.button(msg('studio-labs-script'), () => host && host.openInIde && host.openInIde(rack().path, rack().title, 'racks'), { icon: 'newdoc', title: msg('studio-labs-opens-the-rack-as-a-script') }), about));
 }
 
+function stopAll() { stopLabs(); }
+
 function mountStudioStage(container, appId, host) {
   if (!container) return;
   const id = appId || 'drone';
   if (runtime.activeApp !== id) {
-    root.S88Workshop.stop();
-    clearRafAndTimers();
-    if (id !== 'drone' && root.S88DroneLab) root.S88DroneLab.stop();
-    if (id !== 'tape-table' && root.S88TapeTable) root.S88TapeTable.stop();
-    if (id !== 'ant-farm') root.S88AntFarm?.stop();
-    if (id !== 'stoats') root.S88Stoats?.stop();
-    if (id !== 'aquarium') root.S88Aquarium?.stop();
-    if (id !== 'bad-translator') root.S88BadTranslator?.stop();
-    if (id !== 'handwriting') root.S88Handwriting?.stop();
-    if (id !== 'fork') root.S88Fork?.stop();
-    if (id !== 'moth') root.S88Moth?.stop();
-    if (id !== 'table') root.S88Table?.stop();
-    if (id !== 'fourth-hand') root.S88FourthHand?.stop();
-    if (id !== 'third-copy') root.S88ThirdCopy?.stop();
-    if (id !== 'advance-notice') root.S88AdvanceNotice?.stop();
-    if (id !== 'weather') root.S88Weather?.stop();
-    if (id !== 'controls') root.S88ControlsPanel?.stop();
-    if (id !== 'post-office' && root.S88PostOffice) root.S88PostOffice.stop();
-    if (id !== 'life' && root.S88LifeLab) root.S88LifeLab.stop();
-    if (id !== 'stellate-85' && root.S88Stellate85) root.S88Stellate85.stop();
-    if (id !== 'west-distributor' && root.S88WestDistributor) root.S88WestDistributor.stop();
-    if (id !== 'model-d' && root.S88ModelD) root.S88ModelD.stop();
-    if (id !== 'synthbook' && root.S88Synthbook) root.S88Synthbook.stop();
-    if (id !== 'room' && root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
+    stopLabs(id);
   } else {
     clearRafAndTimers();
   }

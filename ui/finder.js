@@ -365,7 +365,8 @@ async function like(what, from) {
   previews?.current()?.stop();
   B.stop();
   const it = await nearReady().catch(e => { g.say(msg('surface-this-did-not-open', { error: String(e.message || e) })); return null; });
-  if (!it) return false;
+  // The library can close before Alike's code arrives.
+  if (!it || shut) return false;
   el.classList.add('liking');
   const opened = it.open(what);
   heading();

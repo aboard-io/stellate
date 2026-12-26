@@ -53,23 +53,41 @@ async function open(id, el, up) {
     if (a === 'video') { if (b) up.S88Video.act({ do: 'video_pick', scene: Math.max(0, b - 1) }); g.U.tab = 'video'; g.U.shut = false; }
     page.leave(); g.paint();
   });
+  // Back can arrive while icons, a rack or a lesson are still opening.
+  let gone = false;
+  leaving = () => {
+    if (gone) return;
+    gone = true;
+    for (const q of [root.S88StudioLabs, root.S88RackStudio]) {
+      try { q?.stopAll(); } catch (e) { console.error(e); }
+    }
+  };
+  root.addEventListener('pagehide', leaving, true);
   if (root.S88Icons.ready) await root.S88Icons.ready();
   if (root.S88RackStudio && root.S88RackStudio.ready) await root.S88RackStudio.ready();
+  if (gone) return;
   el.replaceChildren();
   // (sys:eurorack is the rack page itself: every cabinet, and a case to fill)
   if (kind === 'track') await root.S88TrackStudio.mount(el, +name); else if (kind === 'lab') root.S88StudioLabs.mountStudioStage(el, name, host); else if (kind === 'sys') root.S88RackStudio.mount(el, host); else await root.S88StudioRunner.mountRoom(el, host.getActiveRoom(), host);
+  if (gone) return;
   // (the keys are the room's from the start, not after the first click in it, unless something is being typed on the page)
   if (!document.hasFocus() && !up.document.activeElement?.matches('input, textarea, select, [contenteditable]')) root.focus();
-  // (closed, it is told so while it can still act: what it plays stops, and a tape left in the song no longer turns by itself. First, before ui/room.html takes away what it had)
-  leaving = () => { leaving = () => {}; for (const q of [root.S88StudioLabs, root.S88StudioRunner, root.S88RackStudio]) try { if (q && q.stopAll) q.stopAll(); } catch (e) { console.error(e); } try { if (root.S88Synthbook) root.S88Synthbook.stop(); } catch (e) { console.error(e); } };
-  root.addEventListener('pagehide', () => leaving(), true);
   // (a key pressed in here is not heard by the page: undo, Space and Escape are handed on when nothing in the room has used them)
   let over = false; root.addEventListener('keydown', () => { over = !!document.querySelector('dialog[open], .pl-pop, .raw-modal, .raw-deep-menu, .popover-backdrop'); }, true);
   root.addEventListener('keydown', e => {
     const on = e.target.closest ? e.target : document.body; if (e.defaultPrevented || on.closest('textarea, select, [contenteditable], input:not([type=range]):not([type=checkbox]):not([type=radio])')) return;
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); up.S88C.exec(e.shiftKey ? 'edit.redo' : 'edit.undo'); g.paint(); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      // A lesson has its own history, even for a keyboard shortcut.
+      e.preventDefault();
+      root.S88C?.exec(e.shiftKey ? 'edit.redo' : 'edit.undo');
+      g.paint();
+    }
     else if (e.key === 'Escape' && !over) { e.preventDefault(); page.leave(); }
-    else if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !on.matches('button, input, a, summary, [role]')) { e.preventDefault(); g.play(); }
+    else if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !on.matches('button, input, a, summary, [role]')) {
+      e.preventDefault();
+      if (root.S88LessonRoom?.kernel) root.S88C.exec('room.play');
+      else g.play();
+    }
   });
 }
 root.S88RoomHost = { open, leave: () => leaving() };

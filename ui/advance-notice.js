@@ -14,13 +14,14 @@ function stop() {
   cancelAnimationFrame(p.frame);
   p.observer.disconnect();
   p.from.stop();
-  root.S88C.exec('notice.stop');
+  root.S88App.sheets.leave('notice');
   root.S88Plain.closeMenu();
 }
 
-function mount(el, host) {
+async function mount(el, host) {
   if (page && el.contains(page.box)) return;
   stop();
+  const restoring = root.S88App.sheets.enter('notice');
   const { S88: M, S88C: C, S88App: A, S88Plain: P, S88AdvanceNoticeArt: Art } = root;
   const { amount, source, button, write } = root.S88SheetsPanel, { h } = P;
   const X = A.notice, { wall, store } = X;
@@ -221,6 +222,9 @@ function mount(el, host) {
       hits: scene.hits.map((q, k) => k === scene.main && q.long ? { ...q, long: Math.min(room(), early()) } : q) });
   }
   page = { box, observer, from: place, frame: requestAnimationFrame(tick) };
+  const visit = page;
+  await restoring;
+  if (page !== visit) return;
   if (!wall.on && !wall.busy) {
     const t = Math.max(0, host?.selectedTrack?.() ?? C.ctx().t), found = X.struck(M.song, t);
     if (found) put(found);

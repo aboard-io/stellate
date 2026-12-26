@@ -422,8 +422,10 @@ const ownOf = id => id.startsWith('manual.') ? { key: 'manual' } : W.S88Rooms.of
 
 /** a chapter of the manual, with its headings at the side */
 async function chapter(id, box, at) {
-  const c = chapters.get(id.slice(7));
-  await Chapter.ready();
+  const entry = chapters.get(id.slice(7));
+  const [md] = await Promise.all([g.readChapter(entry), Chapter.ready()]);
+  if (!box.isConnected) return {};
+  const c = { ...entry, md };
   const text = h('article', { class: 'words page', html: '<h1>' + Chapter.inline(c.title) + '</h1>' + Chapter.prose(c.md) });
   const heads = [...text.querySelectorAll('h2')].map(p =>
     h('button', { type: 'button', onclick: () => Chapter.show(box, p.dataset.at) }, p.textContent));
@@ -434,13 +436,14 @@ async function chapter(id, box, at) {
     else if (chapters.has(name)) enter({ id: 'manual.' + name, at: to });
   });
   await W.S88Rooms.need('doc-cells-plane.js');
-  W.S88PlaneCells.dress(box, c, g);
+  if (!box.isConnected) return {};
+  const close = W.S88PlaneCells.dress(box, c, g);
   if (at) setTimeout(() => Chapter.show(box, at), 60);
   // (the heading one reads under is where one is)
   const all = [...text.querySelectorAll('h2[data-at]')];
   const now = () => all.findLast(q => q.getBoundingClientRect().top < box.getBoundingClientRect().top + 120);
   W.S88Rooms.stand({ view: () => now()?.dataset.at || '', go: to => Chapter.show(box, to) });
-  return {};
+  return { close };
 }
 
 let asked = null; // what is entered: { id, name, at }
@@ -1037,7 +1040,7 @@ function chaptersOf(q) {
   }
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), has = t => words.every(x => t.toLowerCase().includes(x));
   const one = c => ({ id: 'manual.' + c.name, name: c.title, says: msg('surface-chapter'), icon: 'newdoc', go: () => chapterAt(c.name) });
-  const all = [...chapters.values()].filter(c => c.md);
+  const all = [...chapters.values()];
   if (!manualFor.list) return all.filter(c => has([c.title, c.about || '', ...c.heads.map(y => y.text)].join(' '))).map(one);
   const heads = manualFor.list.filter(x => x.head && x.head !== x.title).map(x => ({
     id: 'manual.' + x.name + '#' + x.at, name: x.head, says: x.title, icon: 'newdoc', go: () => chapterAt(x.name, x.at),
@@ -1050,18 +1053,20 @@ function chapterAt(name, at) {
 }
 const json = f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
 let reading = null;
-/** every chapter, read once: when the song is there, or sooner if the map is asked for */
+// Titles and headings are in the index. Only an open article owns its prose.
 const book = () => reading ||= readBook().catch(e => console.error(e));
 async function readBook() {
-  const texts = new Map(), index = await g.indexReady;
+  const index = await g.indexReady;
   g.readChapter = c => {
     const path = c.path || (/^(lib|cmd|words|ref|index)-|^functions$/.test(c.name) ? 'ref/' : '') + c.name;
-    if (!texts.has(path)) texts.set(path, fetch('docs/' + path + '.md').then(r => r.ok ? r.text() : '').catch(() => ''));
-    return texts.get(path);
+    return fetch('docs/' + path + '.md').then(r => {
+      if (!r.ok) throw new Error(r.statusText);
+      return r.text();
+    });
   };
   if (!index) return;
   g.book = await g.bookReady;
-  await Promise.all(index.map(async c => { const md = await g.readChapter(c); chapters.set(c.name, { ...c, md }); }));
+  for (const c of index) chapters.set(c.name, c);
   finder.paint();
 }
 

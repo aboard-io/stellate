@@ -28,23 +28,35 @@ const LONGEST = 30;         // (seconds of a file that are looked at)
 const clone = x => JSON.parse(JSON.stringify(x));
 const song = () => M.song;
 
-// ---- measuring, in one worker that is kept
+// ---- measuring, in one worker for this visit
 let worker, jobs = 0;
 const waiting = new Map();
+function release(text) {
+  if (worker) {
+    worker.onerror = worker.onmessage = null;
+    worker.terminate();
+    worker = null;
+  }
+  for (const [, no] of waiting.values()) no(new Error(text));
+  waiting.clear();
+}
 function start() {
   worker = new Worker('alike-worker.js');
-  const fail = text => { worker?.terminate(); worker = null; for (const [, no] of waiting.values()) no(new Error(text)); waiting.clear(); };
   worker.onmessage = ({ data }) => {
     const [ok, no] = waiting.get(data.id) || [];
     waiting.delete(data.id);
     if (data.error) no?.(new Error(data.error)); else ok?.(data.heard);
   };
-  worker.onerror = e => fail(e.message || msg('alike-not-measured'));
+  worker.onerror = e => release(e.message || msg('alike-not-measured'));
 }
+// Decoding and fetching the ROMs can finish after the list has closed.
+let active = false;
 async function heard(job, move = []) {
+  if (!active) return null;
   // (the cards of samples that are in change with the song)
   const cards = job.song ? Object.keys(M.cardBytes).sort().join() : '';
   const send = job.song && (!worker || worker.given !== cards), roms = send ? await W.S88Web.exportRoms() : null;
+  if (!active) return null;
   if (!worker) start();
   if (send) worker.given = cards;
   const id = ++jobs;
@@ -73,6 +85,7 @@ const context = () => (speaker ??= new AudioContext());
 async function playPcm({ left, right, rate }, gain) {
   const c = context(), b = c.createBuffer(2, left.length, rate), n = c.createBufferSource(), v = c.createGain();
   await c.resume();
+  if (c !== speaker) return n;
   b.copyToChannel(left, 0); b.copyToChannel(right, 1);
   n.buffer = b; v.gain.value = gain;
   n.connect(v).connect(c.destination);
@@ -341,13 +354,14 @@ async function use() {
 async function open(what, place) {
   const mine = ++turn;
   hush();
-  on = true;
+  active = on = true;
   el.hidden = false;
   el.setAttribute('aria-busy', 'true');
   status.textContent = msg('alike-listening');
   if (!from) list.replaceChildren(h('p', { class: 'nothing' }, msg('alike-listening')));
   try {
     await Promise.all([Alike.ready(), B.ready(), W.S88L.presetsReady('kits')]);
+    if (mine !== turn) return false;
     const next = await source(what);
     if (mine !== turn) return false;
     if (!next.point) throw new Error(msg('alike-silent', { name: next.name }));
@@ -370,7 +384,13 @@ function close() {
   turn++;
   hush();
   on = false;
+  // Rows and their buttons hold the decoded comparison.
+  list.replaceChildren(); steer.replaceChildren(); foot.replaceChildren();
   from = null; rows = []; at = -1;
+  toward = [];
+  active = false;
+  release(msg('alike-not-measured'));
+  speaker?.close(); speaker = null;
   el.hidden = true;
 }
 function key(ev) {

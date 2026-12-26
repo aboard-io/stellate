@@ -13,6 +13,7 @@ window.S88Rooms.made.decks = async (el, g) => {
   const { nice } = g, D = A.dj, deck = k => D.deck(k), act = (id, a) => { if (M.start) M.start(); return C.exec(id, a); };
   if (!index) try { index = (await (await fetch('songs/index.json')).json()).filter(x => x.kind !== 'template' && x.kind !== 'extra'); } catch (e) { index = []; }
   kept = ((await window.S88L.api('listSongs').catch(() => null)) || []).map(x => x.name);
+  if (!el.isConnected) return {};
   if (g.playing()) g.play();
   const waves = [0, 1].map(k => h('canvas', { class: 'dk-wave', 'data-deck': k, 'aria-hidden': 'true', title: msg('decks-drag-it-to-move-the-song') })), sides = [0, 1].map(k => h('section', { class: 'rcard dk-deck', 'aria-label': msg('decks-deck', { value: AB[k] }), style: { '--c': HUE[k] } })), mid = h('section', { class: 'rcard dk-mid', 'aria-label': msg('decks-between-the-decks') });
   const near = h('p', { class: 'dk-near', role: 'status' }), clocks = [0, 1].map(() => h('output')), views = [null, null];
@@ -65,7 +66,8 @@ window.S88Rooms.made.decks = async (el, g) => {
     for (const k of [0, 1]) { wave(k, waves[k]); whole(k); const d = deck(k); clocks[k].textContent = d.state === 'READY' ? msg('decks-bpm-of', { tempo: Units.number(d.tempo, { places: 1 }), time: mmss(d.pos), length: mmss(d.secs) }) : d.state === 'LOADING' ? Units.percent(d.progress * 100) : ''; } const w = words(); if (w !== said) near.textContent = said = w; requestAnimationFrame(tick); };
   // a wave dragged is the record moved by hand: it stands still under the hand, and plays on when let go
   waves.forEach((cv, k) => { cv.onpointerdown = e => { const d = deck(k); if (e.button || d.state !== 'READY') return; const x0 = e.clientX, at0 = d.pos, on = d.playing, beat = 60 / d.bpm; cv.setPointerCapture(e.pointerId); if (on) act('dj.play', { deck: k }); cv.onpointermove = q => { const s = at0 - (q.clientX - x0) / (cv.clientWidth / BEATS) * beat; act('dj.seek', { deck: k, at: clamp((((s % d.secs) + d.secs) % d.secs) / d.secs, 0, 0.9999) }); }; cv.onpointerup = cv.onpointercancel = () => { cv.onpointermove = cv.onpointerup = cv.onpointercancel = null; if (on) act('dj.play', { deck: k }); }; }; });
+  D.reopen();
   if (deck(0).state === 'EMPTY') load(0, 'dj.load', { genre: '' }); draw(); requestAnimationFrame(tick);
-  return { paint: () => draw(), close: () => { alive = false; D.stopAll(); }, keys: e => { if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.pl-pop')) return false; const c = e.key.toLowerCase(), k = c === 'a' ? 0 : c === 'b' ? 1 : e.key === ' ' && !(e.target.closest && e.target.closest('button')) ? (D.xf() > 50 ? 1 : 0) : -1; if (k < 0 || e.repeat) return false; play(k); return true; } };
+  return { paint: () => draw(), close: () => { alive = false; D.release(); }, keys: e => { if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.pl-pop')) return false; const c = e.key.toLowerCase(), k = c === 'a' ? 0 : c === 'b' ? 1 : e.key === ' ' && !(e.target.closest && e.target.closest('button')) ? (D.xf() > 50 ? 1 : 0) : -1; if (k < 0 || e.repeat) return false; play(k); return true; } };
 };
 })();

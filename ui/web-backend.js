@@ -263,7 +263,7 @@ async function boot() {
   });
   window.addEventListener('focus', back);
   B.begin('engine', 'ENGINE');
-  const studio=!!document.body?.dataset?.script; // (the page that runs song scripts: silent unless it is a lesson's, script.html?sound)
+  const studio=!!document.body?.dataset?.script; // (the page that runs song scripts)
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
   const [wasm] = await Promise.all([fetch('s88engine.wasm?v=108', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
     ctx.audioWorklet.addModule('s88engine.js?v=108')]);
@@ -415,13 +415,18 @@ function plug(ac) {
   const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { wasm: wasmBytes } }); // (the input: the microphone, section 44)
   n.connect(ac === ctx ? speakers(ac) : ac.destination);
   let fail = (/** @type {Error} */ _) => {}; const failed = /** @type {Promise<never>} */ (new Promise((_, no) => { fail = no; })); failed.catch(() => {});
-  n.onprocessorerror = () => { fail(new Error('The engine stopped')); if (n === node) revive(); };
-  const ready = /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
+  let started = false;
+  const stopped = (/** @type {Error} */ error) => {
+    fail(error);
+    if (started && n === node) void revive();
+  };
+  n.onprocessorerror = () => stopped(new Error('The engine stopped'));
+  const ready = /** @type {Promise<void>} */ (new Promise(resolve => {
     n.port.onmessage = e => {
       const d = e.data;
       if (d.type === 'result') { const p = pending.get(d.id); if (p) { pending.delete(d.id); p.done(d.data || JSON.parse(d.json)); } return; }
-      if (d.type === 'ready') return resolve();
-      if (d.type === 'error') return reject(new Error(d.message));
+      if (d.type === 'ready') { started = true; return resolve(); }
+      if (d.type === 'error') return stopped(new Error(d.message));
       if (n !== node) { if (d.type === 'tap') n.port.postMessage({ ...d, type: 'tapReturn' }, [d.buf]); return; } // (one not yet heard, or no more)
       if (d.type === 'status') {
         statusAt = performance.now();
@@ -457,8 +462,9 @@ async function revive() {
   try {
     const dead = /** @type {AudioWorkletNode} */ (node), next = plug(ctx); node = next.node;
     drop(dead); renewed();
-    await next.ready;
-    const to = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) => Promise.race([ask(next.node, m, t), next.failed]);
+    await within(30000, next.ready);
+    const to = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) =>
+      within(30000, Promise.race([ask(next.node, m, t), next.failed]));
     await Carry.fill(to, { roms, cards: ownCards() });
     if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); }
     for (const m of again) await to(m);
@@ -466,7 +472,12 @@ async function revive() {
     if (was) await to({ type: 'call', cmd: 'play', args: [] });
     M.revived = (M.revived || 0) + 1;
     if (typeof M.onRevive === 'function') M.onRevive();
-  } catch (e) { console.error('STELLATE 88: the engine could not be restarted', e); }
+  } catch (e) {
+    console.error('STELLATE 88: the engine could not be restarted', e);
+    window.dispatchEvent(new CustomEvent('s88soundfailed', {
+      detail: () => { start(); void revive(); }
+    }));
+  }
   finally { reviving = false; }
 }
 
@@ -826,6 +837,8 @@ function initScopeTap() {
   return scope;
 }
 window.S88Web = {
+  // Count borrowers without handing a test a reference to their nodes.
+  get guestCount() { return guests.size; },
   // a take by its frames (section 44.12): part k of it (65536 frames at most, interleaved) or null; a piece put in
   takePart: async (/** @type {number} */ take, /** @type {number} */ k) => { await (booted || (booted = boot())); return post({ type: 'takePart', take, k }); },
   takePut: async (/** @type {number} */ take, /** @type {any} */ meta, /** @type {Float32Array} */ x) => { await (booted || (booted = boot())); const data = x.slice(); return post({ type: 'takePut', take, meta, data }, [data.buffer]); },
@@ -864,9 +877,10 @@ window.S88Web = {
   // where the caller connects it. status: about 30 a second; failed: once, and the engine is gone.
   // samples(): the sample ROM and the neural cards too (some 40 MB, so only when a song asks for them), once they are in.
   // card(name): a card of samples (M.CARD_BITS) put in
-  /** @param {{ status?: (s: any) => void, failed?: (why: string) => void }} [o] */
+  /** @param {{ signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }} [o] */
   async engine(o = {}) { // (while there is one, the page's audio is not opened again under it)
     await window.S88Web?.ready();
+    o.signal?.throwIfAborted();
     const ac = /** @type {AudioContext} */ (ctx);
     start();
     const [json, rom] = await Promise.all([M.bankIndex('tables.json'), M.tableBytes()]), bytes = rom.slice(0);
@@ -874,7 +888,21 @@ window.S88Web = {
     let id = 0, gone = false;
     /** @type {Map<number, (x: any) => void>} */ const waiting = new Map();
     guests.add(n);
-    const dispose = () => { if (gone) return; gone = true; guests.delete(n); n.onprocessorerror = n.port.onmessage = null; n.port.postMessage({ type: 'dispose' }); n.disconnect(); n.port.close(); for (const f of waiting.values()) f(null); waiting.clear(); };
+    // A removed room cannot run another timer to return its guest.
+    const dispose = () => {
+      if (gone) return;
+      gone = true;
+      o.signal?.removeEventListener('abort', dispose);
+      guests.delete(n);
+      n.onprocessorerror = n.port.onmessage = null;
+      n.port.postMessage({ type: 'dispose' });
+      n.disconnect();
+      n.port.close();
+      for (const f of waiting.values()) f(null);
+      waiting.clear();
+    };
+    o.signal?.addEventListener('abort', dispose, { once: true });
+    if (o.signal?.aborted) { dispose(); o.signal.throwIfAborted(); }
     const fail = (/** @type {string} */ why) => { if (gone) return; dispose(); if (o.failed) o.failed(why); };
     const ask = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) => new Promise(done => { if (gone) return done(null); m.id = ++id; waiting.set(m.id, done); n.port.postMessage(m, t); });
     n.onprocessorerror = () => fail('The engine stopped');
@@ -988,8 +1016,10 @@ window.S88Web = {
   },
 };
 if (!document.body?.dataset?.script) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
-booted = boot();
+// A missing worklet reply must not leave the page loading forever.
+booted = within(30000, boot());
 booted.catch(e => {
+  window.dispatchEvent(new Event('s88soundfailed'));
   console.error('STELLATE 88: the engine could not start:', e);
   const busy = (/** @type {string} */ k) => { const l = B.line(k); return !!l && l.state === 'busy'; };
   const why = String(e && e.message || e), id = busy('engine') ? 'engine' : busy('audio') ? 'audio' : busy('tables') ? 'tables' : busy('samples') ? 'samples' : 'engine';

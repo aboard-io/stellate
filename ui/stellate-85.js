@@ -70,14 +70,16 @@ async function demo(name) {
 
 // ============================================================================ the sound
 const built = () => D.song(S.p, root.S88Edits, S.mode === 'SONG' ? null : S.pat);
+let starting;
 async function engine() {
   if (S.rack) return null; if (S.run) return S.run; if (S.busy) return S.busy;
   const box = S.box;
+  starting = new AbortController();
   return S.busy = (async () => {
     let e = null;
     try {
       const run = { status: null, timer: 0, playing: false };
-      e = await root.S88Web.engine({ status: s => { run.status = s; S.dirty = true; }, failed: () => { if (S.run === run) { S.run = null; say(msg('stellate-85-the-sound-stopped-press-play-to')); buttons(); } } });
+      e = await root.S88Web.engine({ signal: starting.signal, status: s => { run.status = s; S.dirty = true; }, failed: () => { if (S.run === run) { S.run = null; say(msg('stellate-85-the-sound-stopped-press-play-to')); buttons(); } } });
       if (S.box !== box) { e.dispose(); return null; }
       const ac = e.context, gain = ac.createGain(), scope = ac.createAnalyser(); scope.fftSize = 1024; e.node.connect(gain); gain.connect(scope); gain.connect(ac.destination);
       Object.assign(run, { engine: e, gain, ac, scope, wave: new Float32Array(1024) });
@@ -98,7 +100,15 @@ async function play(on = !(S.run && S.run.playing)) {
   clearTimeout(r.timer); r.timer = 0; await r.engine.call('setSong', JSON.stringify(built()));
   r.engine.call('locate', S.mode === 'SONG' ? S.place : 0); r.engine.call('play'); r.playing = true; say(''); buttons();
 }
-function hush() { const r = S.run; S.run = null; if (!r || r.rack) return; clearTimeout(r.timer); r.engine.call('stop'); r.gain.gain.setTargetAtTime(0, r.ac.currentTime, 0.03); setTimeout(() => { r.engine.dispose(); r.gain.disconnect(); }, 200); }
+function hush() {
+  starting?.abort(); starting = null;
+  const r = S.run; S.run = null;
+  if (!r || r.rack) return;
+  // Back removes this frame and its timers, but the worklet lives upstairs.
+  clearTimeout(r.timer);
+  r.engine.dispose();
+  r.gain.disconnect();
+}
 const engineKey = (t, n) => t === DRUMS ? 36 + n : n;
 /** key N of part T, down or up, on the track that is that part in a rack */
 const hand = (t, n, on) => { const M = root.S88, i = S.rack.tracks()[t]; if (i == null) return; if (on && M.start) M.start(); M.call(on ? 'noteOn' : 'noteOff', i, engineKey(t, n), on ? 100 : 64); };
@@ -422,7 +432,13 @@ function stand(container, host) {
   if (!S.p) S.p = D.blank(); listen(true); read(); look(); draw(); S.had = rack.st(); if (root.document.fonts) root.document.fonts.load("12px 'S85 Pixel'").then(() => { S.dirty = true; }, () => {});
 }
 function listen(on) { const f = on ? 'addEventListener' : 'removeEventListener'; root[f]('keydown', keydown, true); root[f]('keyup', keyup, true); root[f]('blur', release); }
-function unmount() { release(); hush(); if (S.hosted) { S.hosted = null; S.p = null; S.seen = ''; } root.cancelAnimationFrame(S.raf); S.raf = 0; S.box = null; S.drag = null; S.rack = null; S.had = null; listen(false); }
+function unmount() {
+  if (S.listening) {
+    const list = doc().listeners, i = list.indexOf(heard);
+    if (i >= 0) list.splice(i, 1);
+    S.listening = false;
+  }
+  release(); hush(); if (S.hosted) { S.hosted = null; S.p = null; S.seen = ''; } root.cancelAnimationFrame(S.raf); S.raf = 0; S.box = null; S.drag = null; S.rack = null; S.had = null; listen(false); }
 return { mount, stop: unmount, runtime: S, script, see: () => { if (S.box && S.rack && S.p) look85(); } };
 }
 root.S88Stellate85 = Object.assign(make(), { DEMOS, make });

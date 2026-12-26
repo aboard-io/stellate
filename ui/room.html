@@ -60,7 +60,11 @@
 (async () => {
   const id = decodeURIComponent(location.hash.slice(1)), up = window.parent !== window && window.parent;
   if (!up || !up.S88Surface) { location.replace('./#' + encodeURIComponent(id) + '/in'); return; }
+  // Do not subscribe to the parent if Back beat the first download.
+  let gone = false;
+  addEventListener('pagehide', () => { gone = true; }, { once: true });
   await up.S88Surface.page.g.X.videoReady(); // (the song's video is the page's too, and it is there before what the page has is taken over)
+  if (gone) return;
   // (what the page has already: the song, its commands, the engine, the lists. A room's own drawing is loaded here)
   const setLanguage = () => {
     document.documentElement.lang = up.S88L10n.lang();
@@ -167,6 +171,7 @@
     DRAWN.push('controls-screen.js', 'controls-panel.js');
   }
   await Promise.all(DRAWN.concat('room-host.js').map(load));
+  if (gone) return;
   await window.S88RoomHost.open(id, document.getElementById('room'), up);
 })().catch(e => { console.error(e); document.getElementById('room').textContent = window.S88L10n?.t('room-open-error', { error: String(e) }) || String(e); });
 </script>
