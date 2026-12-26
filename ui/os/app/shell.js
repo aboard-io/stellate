@@ -174,7 +174,7 @@ C.defs('global', [
     gen: (c, r) => { const k = (L.presets.kits || []).filter(p => p.kit); return k.length ? { kind: 'kit', name: k[Math.floor(r() * k.length)].name } : null; },
     run: (c, a) => {
       const all = a.kind === 'kit' ? (L.presets.kits || []) : (L.presets.patches || []), p = window.S88Library.named(all, a.name); if (!p) return;
-      const name = (a.as || p.name).slice(0, 10); // (as: what the track is called)
+      const name = (a.as || p.name).slice(0, 24); // (as: what the track is called)
       if (a.kind === 'kit') A.addTrack({ name, mode: 3, kit: /** @type {Init[]} */ (p.kit).map((q, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) });
       else { const mono = /^(Bass|Woodwind)$/i.test(String(p.cat)) || /^Lead$/i.test(String(p.group || p.cat)); A.addTrack({ name, mode: mono ? 1 : 0, patch: L.patchFrom(p) }); }
     } },
