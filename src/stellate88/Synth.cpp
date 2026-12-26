@@ -638,7 +638,7 @@ bool Engine::breathGoesOn(const Voice& v, const Patch& P, int flags) const {
     if (v.held) return true;
     if (how->soon > 0 && since(trk[size_t(v.t)].lastStartAt) > double(how->soon)) return false;
     const double gap = since(v.liftedAt);
-    return gap <= wind::GAP && s88m::exp(-4.6 * gap * 1000 / std::max(5.f, o->env.r)) >= wind::LEFT;
+    return gap <= wind::GAP && s88m::exp(-4.6 * gap / wind::breathOut(o->type == OP_BRASS, o->wave, o->env.r)) >= wind::LEFT;
 }
 bool Engine::keeps(const Voice& v, const Patch& P, int snd, int flags) const {
     if (!(P.keep || breathGoesOn(v, P, flags)) || !v.on || v.over || v.fadeStep > 0 || v.snd != snd || v.pad >= 0 || v.layer >= 0) return false;
