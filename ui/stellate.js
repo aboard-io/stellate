@@ -4833,7 +4833,8 @@ function ownPattern(song, si, t) {
   if (tr.patterns.length >= 64) return null;
   let own = sc;
   if (sharedScene) { own = clone(sc); own.id = 's' + (Math.max(0, ...song.scenes.map(x => +String(x.id).slice(1) || 0)) + 1); song.scenes.push(own); sec.scene = own.id; }
-  tr.patterns.push(clone(tr.patterns[p])); own.pats[t] = tr.patterns.length - 1;
+  const q = clone(tr.patterns[p]);
+  tr.patterns.push(root.S88Edits ? root.S88Edits.ownPattern(/** @type {any} */ (song), q) : q); own.pats[t] = tr.patterns.length - 1;
   return tr.patterns[tr.patterns.length - 1];
 }
 B.ownPattern = ownPattern;

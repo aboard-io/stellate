@@ -45,7 +45,7 @@ const fmtSecs = (/** @type {number} */ f, /** @type {number} */ rate) => (f / ra
 // where a new clip goes: after the track's last clip, on the next bar
 const nextAt = (/** @type {CommandCtx} */ c) => { let e = 0; for (const cl of clips(c)) e = Math.max(e, (cl.at || 0) + A.clipSteps(cl, c.s.bpm || 120)); return Math.ceil(e / 16) * 16; };
 /** ops on the track's recordings: the song is made as long as they are @param {CommandCtx} c @param {Op[]} ops @returns {Op[]} */
-const fitted = (c, ops) => window.S88Cells.fitted(c.s, ops);
+const fitted = (c, ops) => window.S88Cells.fitted(c.s, ops, Host.say);
 const place = (/** @type {CommandCtx} */ c, /** @type {number} */ id, /** @type {number | null | undefined} */ at = undefined) => {
   const t = takeOf(id), T = ['tracks', c.t, 'clips'];
   if (!t || clips(c).length >= 256) return [];
@@ -138,7 +138,7 @@ C.defs('audio', [
     gen: (c, r) => clips(c).length ? { k: rnd(r, clips(c).length) } : null, run: (c, a) => { if (st().clip !== a.k) st().sel = null; st().clip = a.k; } },
   { id: 'audio.value', needs: audNeeds, args: { key: 'str' }, label: 'A CLIP SETTING', noIcon: 'a field', when: (c, a) => !!clipOf(c) && !!CLIPF[a.key], tip: (c, a) => (CLIPF[a.key] || [])[5] || '',
     value: { path: (c, a) => ['tracks', c.t, 'clips', st().clip, a.key], step: 1,
-      also: (c, a, v) => fitted(c, [O.set(['tracks', c.t, 'clips', st().clip, a.key], v)]).slice(1) },
+      also: (c, a, v) => { const l = fitted(c, [O.set(['tracks', c.t, 'clips', st().clip, a.key], v)]); return l.length > 0 && l.slice(1); } },
     gen: (c, r) => { const keys = Object.keys(CLIPF), key = keys[rnd(r, keys.length)], f = CLIPF[key]; return clipOf(c) ? { key, value: key === 'gain' ? -6 + rnd(r, 12) : f[1] + rnd(r, Math.min(64, f[2] - f[1] + 1)) * f[4] } : null; } },
   { id: 'audio.select', writes: [], needs: audNeeds, args: { from: 'int', to: 'int' }, label: 'SELECT', icon: 'ruler', when: c => hasTake(c), tip: 'Drag across the waveform to select', gen: (c, r) => { const n = takeFrames(clipOf(c)); if (!n) return null; const a = rnd(r, n); return { from: a, to: Math.min(n, a + 1 + rnd(r, 48000)) }; },
     run: (c, a) => { const n = takeFrames(clipOf(c)), x = clamp(Math.min(a.from, a.to), 0, n), y = clamp(Math.max(a.from, a.to), 0, n); st().sel = y > x ? [x, y] : null; } },

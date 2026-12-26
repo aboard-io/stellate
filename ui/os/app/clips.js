@@ -20,9 +20,11 @@ const by = (/** @type {any} */ a, /** @type {any} */ b) => a.at - b.at || 0;
 /** the track's clips replaced, in their order on the song, and the one in hand after @param {CommandCtx} c @param {any[]} list @param {any} [pick] @param {Op[]} [more] @returns {Op[]} */
 const put = (c, list, pick, more = []) => {
   if (list.length > MOST) { Host.say('A track has ' + MOST + ' clips at most'); return []; }
-  const l = list.slice().sort(by); st().clip = pick ? l.indexOf(pick) : -1; st().sel = null;
+  const l = list.slice().sort(by);
   // (a song is as long as its sections: one put past the end is given some, and they go when it does)
-  return window.S88Cells.fitted(c.s, more.concat([O.set(['tracks', c.t, 'clips'], l)]));
+  const ops = window.S88Cells.fitted(c.s, more.concat([O.set(['tracks', c.t, 'clips'], l)]), Host.say);
+  if (ops.length) { st().clip = pick ? l.indexOf(pick) : -1; st().sel = null; }
+  return ops;
 };
 /** one clip made into another @param {CommandCtx} c @param {CommandArgs} a @param {any} n @returns {Op[]} */
 const change = (c, a, n) => { const l = clips(c).slice(), k = kOf(c, a); if (!n || O.equal(l[k], n)) return []; l[k] = n; return put(c, l, n); };

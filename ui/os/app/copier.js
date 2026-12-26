@@ -168,11 +168,11 @@ async function keep(c, a) {
   const t = a.t ?? room(song, at, steps);
   q.kept = 1;
   turn();
-  if (t >= 0) return window.S88Cells.fitted(song, [O.insert(['tracks', t, 'clips'], (song.tracks[t].clips || []).length, clip)]);
-  const ops = Desk.beside(song, Math.min(q.t, song.tracks.length - 1), msg('copier-track'), clip);
-  if (ops) return ops;
+  const say = window.S88Host.say, ops = t >= 0 ? window.S88Cells.fitted(song, [O.insert(['tracks', t, 'clips'], (song.tracks[t].clips || []).length, clip)], say)
+    : Desk.beside(song, Math.min(q.t, song.tracks.length - 1), msg('copier-track'), clip);
+  if (ops?.length) return ops;
   q.kept = 0;
-  window.S88Host.say(msg('copier-full'));
+  if (!ops) say(msg('copier-full')); // (none: it was said why)
   return false;
 }
 

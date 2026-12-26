@@ -205,13 +205,13 @@ function build(M) {
   // place in srcs, where the notes of the span are not all of it; plays, how often it had played before. on: the clip goes
   // on from the part before; more: into the next. stop, nat and rest are its moved end (the Clip of cells.js)
   const far = int(-1e9, 1e9, 0);
-  S.span = obj({ s: int(0, 255, 0), len: int(1, 256, 1), name: str(16, ''), on: bit(0), more: bit(0), at: far, loop: int(1, 1e6, 16), src: int(0, 255, 0), plays: int(0, 1e9, 0), stop: far, nat: far, rest: far }, { req: ['s', 'len'] });
+  S.span = obj({ s: int(0, 255, 0), len: int(1, 256, 1), name: str(16, ''), on: bit(0), more: bit(0), at: far, loop: int(1, 1e6, 16), src: int(0, 255, 0), plays: int(0, 1e9, 0), stop: far, nat: far, rest: far, of: int(1, 1e9, 1), die: arr(far, 4, 4), mute: arr(far, 0, 512) }, { req: ['s', 'len'] });
   // the music of a clip whole, as a pattern has it. (Where every time round was edited by hand it is as long as all of them)
   const long = (/** @type {any} */ node, /** @type {any} */ more) => obj({ ...node.fields, ...more }, { req: node.req });
   S.source = obj({ len: int(1, 1e6, 16), notes: arr(long(S.note, { s: int(0, 1e6, 0) }), 0, 65536), mangles: arr(S.mangle, 0, 16), lanes: arr(long(S.lane, { vals: arr(int(-1, 127, -1), 0, 1e6) }), 0, 32),
-    subs: arr(S.sub, 0, 8), padSteps: arr(int(0, 256, 0), 0, 16) }, { req: ['len', 'notes'] });
+    subs: arr(S.sub, 0, 8), padSteps: arr(int(0, 256, 0), 0, 16), hand: arr(obj({ at: far, notes: arr({ ...S.note, req: ['n'] }, 0, 4096), lanes: obj({}, { open: true }) }, { req: ['at'] }), 0, 65536) }, { req: ['len', 'notes'] });
   // made: a clip that came from another track put it here (cells.js)
-  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256), made: bit(0), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js)
+  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256), made: bit(0), id: int(1, 1e9, 1), spare: bit(0), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js)
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
   // (lyric: a chant's, a word a note across the whole form, runs to 430 characters (ORGANUM, seed 8735); at 400 the

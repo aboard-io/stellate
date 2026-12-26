@@ -891,7 +891,11 @@ notes = The notes: see [Note](#note)
 mangles = The mangles, in order: see [Mangle](#mangle)
 lanes = The lanes: see [Lane](#lane)
 subs = The sub patterns: see [Sub](#sub)
-spans = The clips inside it, where a clip starts or stops part way through a part of the song. Each has `s`, the step where it starts, its `len` in steps, its `name`, and `on`, 1 when it goes on from the part before
+spans = The clips inside it, where a clip starts or stops part way through a part of the song. `s` and `len` say where each is, in steps, and `name` what it is called. `loop` is the length of its music, `at` the step of the music it starts on, and `src` the place of that music in `srcs`. `on` is 1 when it goes on from the part before, `more` when it goes on in the next. `of` is the `id` of the pattern it was cut from, `stop` the step of the music where its notes are cut, and `nat` and `rest` where it ended and was cut before that end was moved. `die` is where its chances fall: the seed, the track, the pattern and the step of the song its music began on. `mute` lists the pads left out of its notes, each time a step of the music and then a bit for each pad. `plays` is how often a LIFE SUB had played before
+srcs = The music of the clips inside it, where the notes here do not tell all of it. Each is a pattern without a name. Its `hand` has the steps that were changed on one time round only: `at`, a step of the music, and the `notes` and the values of `lanes` that are there instead
+made = 1 when a clip put this pattern here. It goes when no part plays it
+id = A number for the clips cut from this pattern to name it by
+spare = 1 for an empty pattern that only keeps the place of a deleted one, so that the chances of the patterns after it stay as they are
 shaped = What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it
 @@end
 
@@ -996,6 +1000,7 @@ color = The colour of the scene
 lanes = Lanes that belong to the scene: see [Lane](#lane)
 prog = The chord sequence of the scene, by its `id`. Empty is the first one
 picture = The scene's part of the film. The engine does not read it
+made = The `id` of the scene this one was copied from, for a clip. `rest` is a scene where every track rests, after the old end of the song
 @@end
 
 ## Section
@@ -1008,6 +1013,8 @@ pc = The sound that each track changes to at the start. 0 is its own, 1 to 15 th
 transition = What happens at the end: see [Transition](#transition)
 picture = The section's part of the film. The engine does not read it
 entrance = How the section's picture comes in. The engine does not read it
+on = The part was cut from the one before it, for a clip. This is how many bars that one had
+grown = 1 when the part was put after the end of the song for a clip. It goes when the clip does
 @@end
 
 ### Transition

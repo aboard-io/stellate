@@ -237,7 +237,7 @@ C.defs('stoats', [
     when: (/** @type {any} */ c) => !keepNo(c), whyNot: (/** @type {any} */ c) => keepNo(c), gen: (/** @type {any} */ c) => keepNo(c) ? null : {},
     // a drum track of its own, named after the level, with its kit: the next level cannot change what the song plays
     run(/** @type {any} */ c, /** @type {any} */ a) {
-      const s = c.s, at = /** @type {any} */ (place(s)), k = a.scene ?? A.playingScene(), from = s.tracks[at.t], pat = A.clone(from.patterns[at.p]); if (!s.scenes[k]) return [];
+      const s = c.s, at = /** @type {any} */ (place(s)), k = a.scene ?? A.playingScene(), from = s.tracks[at.t], pat = E.ownPattern(s, A.clone(from.patterns[at.p])); if (!s.scenes[k]) return [];
       const was = keptAt(s), t = was < 0 ? s.tracks.length : was, ops = /** @type {any[]} */ ([]), rest = (/** @type {number[]} */ pats) => pats.concat(Array(Math.max(0, t + 1 - pats.length)).fill(-1));
       if (was < 0) { const tr = E.addTrack(s, { name: pat.name, mode: 3, level: from.level, kit: A.clone(from.kit), shuffle: from.shuffle || 0 })[0].items[0]; tr.patterns = [pat]; tr.cur = 0; ops.push(O.insert(['tracks'], t, tr)); }
       else ops.push(O.insert(['tracks', t, 'patterns'], s.tracks[t].patterns.length, pat), O.set(['tracks', t, 'shuffle'], from.shuffle || 0));

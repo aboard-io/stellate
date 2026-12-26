@@ -265,9 +265,19 @@ const remapPatterns = (s, t, map) => {
   s.scenes.forEach((sc, k) => { const v = sc.pats[t]; if (v != null && v >= 0) { const n = map(v); if (n !== v) ops.push(O.set(['scenes', k, 'pats', t], n)); } });
   return ops;
 };
+/** an id that no pattern has, and no clip says it was cut from (cells.js) @param {any} s */
+E.freshId = s => { let n = 0; for (const tr of s.tracks) for (const q of tr.patterns) { n = Math.max(n, q.id || 0); for (const x of q.spans || []) n = Math.max(n, x.of || 0); } return n + 1; };
+/** a pattern that is somebody's own from here on: the clips in it are none of those that it was copied from (cells.js). q: the copy, which is changed @param {any} s @param {any} q */
+E.ownPattern = (s, q) => {
+  let id = E.freshId(s);
+  const to = new Map();
+  delete q.id; delete q.made;
+  for (const x of q.spans || []) { if (!to.has(x.of)) to.set(x.of, id++); x.of = to.get(x.of); }
+  return q;
+};
 E.duplicatePattern = (s, t, p) => {
   const tr = s.tracks[t]; if (tr.patterns.length >= E.PATTERNS_MAX) return [];
-  const q = clone(tr.patterns[p]), root=q.name.slice(0,7)+'+';
+  const q = E.ownPattern(s, clone(tr.patterns[p])), root=q.name.slice(0,7)+'+';
   q.name=root;
   for (let n=2;tr.patterns.some(p=>p.name===q.name);n++) q.name=root+n;
   return remapPatterns(s, t, k => k > p ? k + 1 : k).concat([O.insert(T(t, 'patterns'), p + 1, q), O.set(T(t, 'cur'), p + 1)]);
@@ -435,7 +445,7 @@ E.copyCell = (s, k, t) => {
   const shared = E.sceneSections(s,k).length>1;
   const pi = tr.patterns.length, assign = E.setCell(s, k, t, pi, shared);
   if (!assign.length) return [];
-  const copy = clone(source), names = new Set(tr.patterns.map(p => p.name));
+  const copy = E.ownPattern(s, clone(source)), names = new Set(tr.patterns.map(p => p.name));
   for (let n = 2; ; ++n) {
     const name = source.name.slice(0, 16 - String(n).length - 1) + ' ' + n;
     if (!names.has(name)) { copy.name = name; break; }

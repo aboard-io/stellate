@@ -203,8 +203,9 @@ test('notes in a SUB that choose each other still do after a move', () => {
   s.tracks[0].patterns[0] = { ...M.pattern('L', 16, [note(0, 60), note(4, 64)]), subs: [u] };
   s.tracks[0].patterns[0].notes.forEach((q, i) => Object.assign(q, { id: i + 1, group: 1 }));
   const n = done(s, K.move(s, 0, 4, 5)), pat = n.tracks[0].patterns[E.sceneOf(n, 1).pats[0]];
-  assert.deepEqual(pat.subs.map(x => [x.type, x.s, x.vars[0].groups.length]), [['LINKS', 16, 1], ['LINKS', 32, 1], ['LINKS', 48, 1]]);
-  assert.ok(pat.notes.every(q => q.group === 1));
+  // (what it chose is written: one of the two each time round. The SUB is in the music beside it)
+  assert.deepEqual(pat.notes.map(q => Math.floor(q.s / 16)), [1, 2, 3]);
+  assert.equal(pat.srcs[0].subs[0].type, 'LINKS');
   assert.deepEqual(Z.validate(n), []);
   same(done(n, K.move(n, 0, 5, 4)), s);
 });
