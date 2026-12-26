@@ -5,6 +5,7 @@
   python3 -I tools/listen/spread.py comes            how a note comes on: dB under its loudest, moment by moment, and how far notes differ in it
   python3 -I tools/listen/spread.py partials         long notes: how far each partial goes its own way (a tone stands still when they do not)
                                                      (either: names after it, for those alone)
+  python3 -I tools/listen/spread.py slurs [WAV...]   how one note becomes the next under one bow: how long it takes, and how far the tone falls
   python3 -I tools/listen/spread.py ours DIR...      those two for our own: held-NAME-KEY-*.wav (3 s), rep-NAME-KEY-*.wav (struck every .6 s from .05, held .3)
   python3 -I tools/listen/spread.py file KEY WAV...  the same for our own sound: a WAV with one note played again and again
 Needs numpy and ffmpeg. The recordings are read where they lie and nothing of them is kept."""
@@ -240,6 +241,56 @@ def comes(*only): recorded('comes', only)
 def partials(*only): recorded('partials', only)
 
 
+def line(x, lowest, hop=88):
+    """pitch (keys) and level (dB) every 2 ms: where a wave a period or so long best meets itself, near a slower answer"""
+    n = len(x) // hop - 40; key, level = np.full(n, np.nan), np.full(n, -99.); room = 2048; y = np.r_[np.zeros(room), x, np.zeros(room)]
+    def period(at, wide, a, b, nearest):
+        s = y[at - wide // 2:at - wide // 2 + wide]; r = []
+        for lag in range(a, b):
+            t = y[at - wide // 2 + lag:at - wide // 2 + lag + wide]; r.append((s * t).sum() / np.sqrt((s ** 2).sum() * (t ** 2).sum() + 1e-20))
+        tops = [i for i in range(1, len(r) - 1) if r[i] >= r[i - 1] and r[i] >= r[i + 1]]
+        if not tops: return 0, 0
+        best = max(r[i] for i in tops); i = next((i for i in tops if best > 0 and r[i] >= (best if nearest else .93 * best)), tops[0])
+        bend = r[i - 1] - 2 * r[i] + r[i + 1]; return a + i + (.5 * (r[i - 1] - r[i + 1]) / bend if bend else 0), r[i]
+    for k in range(0, n, 5):
+        at = room + (k + 10) * hop
+        if (y[at - 600:at + 600] ** 2).mean() < 1e-7: continue
+        slow, sure = period(at, 1024, SR // 2600, SR // lowest, False)
+        for j in range(k, min(n, k + 5)) if sure > .75 else ():
+            at = room + (j + 10) * hop; quick, sure = period(at, max(int(2 * slow), 200), max(8, int(slow * .72)), int(slow * 1.4) + 3, True)
+            if sure > .6: key[j] = 69 + 12 * np.log2(SR / quick / 440)
+            level[j] = 10 * np.log10((y[at - 200:at + 200] ** 2).mean() + 1e-12)
+    return key, level
+
+
+def changes(key, level):
+    """from one settled place to the next: (keys, ms from an eighth of the way to seven eighths, dB the tone falls)"""
+    out, i, n = [], 20, len(key); mid = lambda a: np.nanmedian(a) if np.isfinite(a).sum() > .6 * len(a) else np.nan
+    while i < n - 60:
+        a = mid(key[max(0, i - 40):i])
+        if not (abs(key[i] - a) >= .45 and abs(key[i + 2] - a) >= .45): i += 1; continue
+        for w in range(i + 4, min(n - 30, i + 80)):
+            z = key[w:w + 26]; b = mid(z)
+            if abs(b - a) > .7 and np.nanmax(abs(z - b)) < .5: break
+        else: i += 10; continue
+        part = key[i - 12:w + 6]; way = (part - a) / (b - a)
+        first = lambda v: next((k for k in range(len(way)) if np.isfinite(way[k]) and np.all((way[k:k + 3] > v) | ~np.isfinite(way[k:k + 3]))), None)
+        on, there = first(.12), first(.88); falls = np.median(level[max(0, i - 60):i - 10]) - level[i - 12:w + 6].min()
+        if on is not None and there is not None and there >= on and falls < 9 and np.isfinite(part).mean() > .8: out.append((abs(b - a), 2 * (there - on), falls))
+        i = w + 20
+    return out
+
+
+def slurs(*files):
+    print('note to note under one bow        n   ms to change, by quarters   at once (under 16 ms)   the tone falls, dB')
+    sets = [(os.path.basename(f), [load(f)], 55) for f in files] or [(z, [x for _, x in phil(z, 'phrase_.*_arco-legato')], low) for z, low in (('violin', 190), ('viola', 120), ('cello', 60))]
+    for name, takes, low in sets:
+        got = [c for x in takes for c in changes(*line(x, low))]
+        for what, a, b in (('steps', .7, 2.6), ('leaps, 3 to 10 keys', 2.6, 10.5)): # (nearer an octave it may be this ear that slipped)
+            g = np.array([c for c in got if a <= c[0] < b])
+            if len(g): print('%-10s %-20s %3d   %3.0f %3.0f %3.0f   %3d   %4.1f' % (name[:10], what, len(g), *np.percentile(g[:, 1], [25, 50, 75]), (g[:, 1] < 16).sum(), np.median(g[:, 2])), flush=True)
+
+
 def ours(*folders):
     for d in folders:
         on, own = defaultdict(list), defaultdict(list)
@@ -260,5 +311,5 @@ if __name__ == '__main__':
             v = held_one(x[N[0][0]:N[0][1]], f) if len(N) == 1 else None
             if v and len(v[0]) > 55: table('  held', [moves(*v)])
     elif what == 'ours': ours(*sys.argv[2:])
-    elif what in ('strokes', 'phrases', 'held', 'comes', 'partials'): globals()[what](*sys.argv[2:])
+    elif what in ('strokes', 'phrases', 'held', 'comes', 'partials', 'slurs'): globals()[what](*sys.argv[2:])
     else: print(__doc__); sys.exit(1)

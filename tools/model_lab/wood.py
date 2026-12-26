@@ -3,6 +3,7 @@
     wood.py fit PLAY PATCHES.json GAP.pkl   writes the table
     wood.py gap PLAY PATCHES.json GAP.pkl   measures afresh what the recordings have and the bare model lacks
     wood.py tame [VIOLIN [LOW [DB]]]        takes the worst holes and peaks out of one body in the table
+    wood.py keys PLAY PATCHES.json          the violin's wood moved a little, until no key hoots or scrapes beside the next
     wood.py opens VIOLIN RING [DB]          its open strings' ring, times RING, and their level moved by DB
     wood.py match PLAY PATCHES.json DIR     the clips of DIR/wav played by the engine, and how near they come to it
     wood.py score PLAY PATCHES.json         unevenness of the harmonics, their movement under a vibrato, the spectrum's distance
@@ -146,6 +147,34 @@ def tame(name='VIOLIN', low=0, lowUp=2, up=5., down=9., top=3000):
     OUT.write_text(t[:a] + '\n'.join([head] + rows) + '\n' + t[b:])
 
 
+def keys(bin_, P, inst='violin', to=88):
+    """No key hollow beside one that is all wire. A listener who marked every key of the violin, from a scrape to a hoot, followed two
+    numbers: how much of a note is its first partial, and how much of it lies over 2 kHz. Where a mode or a hole of the wood falls on a
+    note's first partials those jump from key to key, and a line sounds like two instruments. The modes' heights move by the least
+    that brings each key's mark to a smooth line through them all. What a long line sounds like, by third octaves, is held."""
+    from scipy.optimize import least_squares
+    name = inst.upper(); t = OUT.read_text(); a = t.index(f'constexpr Mode {name}[]'); b_ = t.index('};', a); head = t[a:t.index('\n', a)]
+    M = np.array([[float(q) for q in m] for m in re.findall(MODE, t[a:b_])]); q = re.search(rf'\{{ {name}, (\d+), \d+, ([\d.e-]+)f', t); n = int(q[1]); patch = P[sk.PRESET[inst]]
+    dens = next(o['dens'] for o in patch['ops'] if o.get('type') == 'PHYS'); amount, gain = dens / 50, float(q[2]); ks = np.arange(sk.LOW[inst], sk.HIGH[inst] + 1); parts, F = [], []
+    for (k, _), x in spectra(bin_, bare(patch), [(int(k), 'mf') for k in ks]).items():
+        h = w.spectrum(x, w.hz(k), at=.3, until=1.6)[0][:30]; f = w.hz(k) * np.arange(1, len(h) + 1); on = f < 9000; e = 10 ** (h[on] / 10); parts.append(e / e.sum()); F.append(f[on])
+    near = 2 ** (np.array([-22, -8, 8, 22]) / 1200); f = np.concatenate(F); at = np.r_[0, np.cumsum([len(e) for e in parts])]; e = np.concatenate(parts); g = np.geomspace(180, 9000, 1200); lb = np.log2(g)
+    w0 = 2 * np.pi * M[:n, 0]; d = w0 / (2 * M[:n, 1]); of = lambda f: 2 * d * w0 / ((2j * np.pi * f[:, None] + d) ** 2 + w0 ** 2); spots = (f[:, None] * near).ravel(); A, T, AG, TG = of(spots), through(spots), of(g), through(g)
+    power = lambda h, A, T: np.abs(1 - amount + amount * gain * (A @ h + T)) ** 2; K = np.exp(-.5 * ((lb[:, None] - lb) / .35) ** 2); K /= K.sum(1)[:, None]
+    edge = np.array([180, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 9100]); third = np.clip(np.searchsorted(edge, f) - 1, 0, len(edge) - 2); often = np.repeat(np.where(ks <= to, 1, .4), np.diff(at))
+    smooth = lambda c: np.polyval(np.polyfit(ks, c, 2), ks)
+    def hear(h):
+        p = e * power(h, A, T).reshape(-1, 4).mean(1); m, loud = [], []
+        for i, j in zip(at[:-1], at[1:]): s = p[i:j].sum(); m.append(.23 * 10 * np.log10(p[i] / p[i + 1:j].sum()) - .163 * 10 * np.log10(p[i:j][f[i:j] > 2000].sum() / s + 1e-6)); loud.append(10 * np.log10(s))
+        return np.array(m), np.array(loud), 10 * np.log10(np.bincount(third, p * often, len(edge) - 1) + 1e-12), 10 * np.log10(power(h, AG, TG) + 1e-9)
+    was = M[:n, 2].copy(); m0, l0, line0, y0 = hear(was); want, level = smooth(m0), smooth(l0)
+    def cost(h): m, l, line, y = hear(h); return np.r_[2 * (m - want), .3 * (l - level), .03 * np.clip(y - y0, -8, 8), .25 * (K[::12] @ (y - y0)), 1.5 * (h - was), np.where(edge[:-1] < 500, 1.3, 2.) * (line - line0)]
+    M[:n, 2] = least_squares(cost, was, max_nfev=25).x; m, l, line, y = hear(M[:n, 2])
+    print(f'{name}: from hoot to scrape about their line {(m0 - want).std():.2f} before, {(m - want).std():.2f} after; loudness {(l0 - level).std():.1f} to {(l - level).std():.1f} dB; half the wood moved under {np.median(np.abs(y - y0)):.1f} dB; a line by thirds, {np.abs(line - line0).max():.1f} at most')
+    rows = ['    ' + ' '.join(mode_text(r) for r in M[i:i + 6]) for i in range(0, len(M), 6)]
+    OUT.write_text(t[:a] + '\n'.join([head] + rows) + '\n' + t[b_:])
+
+
 def opens(name, ring, db=0):
     """The open strings of one body: how long they ring, times `ring`, and their level moved by `db`. Written into the table."""
     t = OUT.read_text(); a = t.index(f'constexpr Mode {name}[]'); b = t.index('};', a); head = t[a:t.index('\n', a)]
@@ -204,4 +233,4 @@ def match(bin_, P, folder, to='build/listen/wood'):
 if __name__ == '__main__':
     if sys.argv[1] == 'opens': sys.exit(opens(*sys.argv[2:5]))
     if sys.argv[1] == 'tame': sys.exit(tame(*sys.argv[2:5]))
-    {'gap': gap, 'fit': fit, 'score': score, 'match': match}[sys.argv[1]](sys.argv[2], json.load(open(sys.argv[3])), *sys.argv[4:])
+    {'gap': gap, 'fit': fit, 'score': score, 'match': match, 'keys': keys}[sys.argv[1]](sys.argv[2], json.load(open(sys.argv[3])), *sys.argv[4:])
