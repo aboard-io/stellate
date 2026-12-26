@@ -93,7 +93,7 @@ To choose a change between two scenes:
 3. Choose **Clock hand**.
 4. Click **More** in the box **Order**.
    The settings of the change are under **How it comes in**.
-5. Turn **Beats** to set how long the change takes.
+5. Drag **Beats** to set how long the change takes.
 6. Click **Show it**.
    The change plays in the picture.
 
@@ -154,7 +154,7 @@ To see the motion between two copies of a scene:
 2. Choose the same scene under Strip A and Strip B.
 3. Click **Difference**.
    What is the same in both is black.
-4. Turn **Slip** of Strip B to 1.
+4. Drag **Slip** of Strip B to 1.
    Only what moves from one frame to the next is left.
 5. Click **Keep clip**.
 
@@ -214,7 +214,7 @@ vid.knob ch=0 j=1 value=second.value
 vid.knob ch=0 j=2 value=third.value
 ```
 
-Change "Generator", and then move the three knobs. Each generator uses them for something else. [`vid.gen`](ref/cmd-video.md#vid-gen) lists the generators.
+Change "Generator", and then move the three controls. Each generator uses them for something else. [`vid.gen`](ref/cmd-video.md#vid-gen) lists the generators.
 
 ### Two layers
 

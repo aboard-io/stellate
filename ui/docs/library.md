@@ -163,7 +163,7 @@ To try a sound on a track:
 4. Follow the boxes to the sound.
 5. Click the sound.
    It plays. A modelled instrument is drawn above its controls. Each layer has its own settings and shape. The filters and colour follow.
-6. Turn a knob.
+6. Drag one of its settings.
    You hear the change. The sound in the Library and the song both stay as they were.
 7. Click **Use on** followed by the name of the track.
    The track gets the sound as you set it. One **Undo** puts the old sound back.

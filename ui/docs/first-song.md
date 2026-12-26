@@ -71,7 +71,7 @@ To make a beat:
 7. Press Space to hear the song.
    Listen for the snare on beats 2 and 4. Space stops it again.
 
-![The finished beat: 1 the name of the track, 2 the tab Notes, 3 the length of the pattern, 4 the kick, 5 the snare, 6 the hats, 7 the three dots of a row](img/first-song-drums.png)
+![The finished beat: 1 the name of the track, 2 the tab Clip, 3 the length of the pattern, 4 the kick, 5 the snare, 6 the hats, 7 the three dots of a row](img/first-song-drums.png)
 
 A click on an empty step adds one hit, and the [eraser](notes.md) takes hits away.
 
@@ -188,7 +188,7 @@ phrase.put t=2 bar=1 bars=4 text="[a3,c4,e4]@12 ~@4 | [f3,a3,c4]@12 ~@4 | [c4,e4
 
 ## Adding controls
 
-A cell can place controls on the page. This one makes a slider for the tempo, a knob for the filter of the bass, and a switch.
+A cell can place controls on the page. This one makes a control for the tempo, another for the filter of the bass, and a switch.
 
 ```spl
 use "widgets"
@@ -233,7 +233,7 @@ To work on this song yourself, click **Use as the song** on the last cell. It ta
 ## Related topics
 
 - [The window](studio-window.md) names every part of the window.
-- [Making changes](making-changes.md) describes knobs, menus and Undo.
+- [Making changes](making-changes.md) describes settings, menus and Undo.
 - [Notes and the note editor](notes.md) describes the tools of the tab **Clip**.
 - [Arranging a song](timeline.md) describes the parts and the form of a song.
 - [SPL](spl.md) starts the language from its first words.

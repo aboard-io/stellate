@@ -108,7 +108,7 @@ So you change the notes on the hands, and the sound on the piano. The printed pi
 To keep a genre with your own settings:
 
 1. Choose a genre that is close to the one you want, in the Compose room.
-2. Press **More**, and turn its dials.
+2. Press **More**, and move its dials.
 3. Type a name under **Your own genre**.
 4. Press **Keep it**.
    The genre is in the group **Yours**, at the top of the groups.

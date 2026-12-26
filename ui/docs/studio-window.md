@@ -94,18 +94,18 @@ Table: The rooms
 | Room | What it is for | Another way to open it |
 | --- | --- | --- |
 | **Finish the mix** | [The loudness and tone](reference.md) of the finished song. | |
-| **Model a recording** | [An instrument](model-recording.md) made from a recording of single notes. | **Model a recording** in the **Devices** tab |
+| **Model a recording** | [An instrument](model-recording.md) made from a recording of single notes. | **Model a recording**, among **All settings** in the **Devices** tab |
 | **Remix**, **Decks** | [Playing live](live.md), with one song or two. | **Remix** and **Decks** in **Perform** |
 | **Video** | [Cutting the video](video.md). | **Edit** in **Video** |
 | **Export** | [Sound, notes and video](exporting.md) as files. | **Export…** in the menu of the song |
 | **Score** | [The notes on staves](score.md). | **More**, then **Score**, in the **Clip** tab |
-| **Neuron** | [The voices of a sound](models.md) and what moves them. | **Shape it** in the **Devices** tab |
+| **Neuron** | [The voices of a sound](models.md) and what moves them. | **Edit sound…** in the menu of the instrument, in the **Devices** tab |
 | **Instrument** | [A modelled instrument](models.md), drawn as it is. | |
 | **Recording** | [A recording](recording.md), at full size. | **Record and edit** on a clip |
 | **Chords** | [Chords](chords.md) for a whole part. | **All the chords** in **Chords** |
 | **Compose** | [A new song](genres.md) from a genre or an idea. | **Write a new song…** in the menu of the song |
 | **Music of the world** | Rhythms, scales and tunings from many places, with lessons. | **More scales…** in the menu of the key |
-| **Tuning** | [Scales and tunings](tunings.md). | **All tunings** in the **Devices** tab |
+| **Tuning** | [Scales and tunings](tunings.md). | **Tuning** in the menu of the instrument, in the **Devices** tab |
 | **Inputs and outputs** | [The connections](recording.md) of the computer. | |
 | **Script** | [A script](spl.md), and the command line. | A script in the Library |
 
@@ -117,7 +117,7 @@ The map shows the whole program on one surface. The song is at the top, from lef
 
 ![The map: 1 the clips on the bars of the song, 2 the sounds, 3 the effects, 4 the channels, 5 the shared effects, 6 the master, 7 the studios, 8 the Library, 9 the manual, 10 goes back to the song and its editors](img/studio-window-overview.png)
 
-As you come nearer, each thing shows more. A clip has its name and then its notes. An effect has its name and then two knobs, and **+** after the last one adds another. A channel has **M**, **S**, its volume, its pan and what it sends to the shared effects.
+As you come nearer, each thing shows more. A clip has its name and then its notes. An effect has its name and then two settings, and **+** after the last one adds another. A channel has **M**, **S**, its volume, its pan and what it sends to the shared effects.
 
 To work on the map:
 
@@ -170,6 +170,6 @@ An address leads to a place and does not hold the song. To send a song, use [a l
 ## Related topics
 
 - [A first song](first-song.md) uses the bar, the editor and the Library.
-- [Making changes](making-changes.md) describes knobs, menus and Undo.
+- [Making changes](making-changes.md) describes settings, menus and Undo.
 - [Keys](ref/ref-keys.md) lists every shortcut.
 - [Every control](ref/ref-controls.md) lists what is on each screen.

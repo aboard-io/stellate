@@ -35,15 +35,15 @@ To put one note in tune on a phone or a computer:
 2. Press **Tune this note**. You can also double-click the note.
 3. To hear less correction, drag **Tune** back a little from 100%.
 
-The sliders change only the chosen notes. Tap a value to type a number,
-or focus the slider and start typing. Return keeps it. Escape cancels it.
+The settings change only the chosen notes. Tap a value to type a number,
+or choose the setting with Tab and start typing. Return keeps it. Escape cancels it.
 
 Tap an empty place on the grid or press Escape to clear the choice.
 Check the count at the top, then press **Tune all notes** to tune the clip.
 
-Table: The sliders
+Table: The settings of a sung note
 
-| Slider | Function |
+| Setting | Function |
 | --- | --- |
 | **Tune** | How near each note is to the right pitch. 0% is as sung. |
 | **Vibrato** | How much of the fast wobble stays. 100% is as sung, and 200% is twice as much. |

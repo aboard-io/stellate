@@ -68,17 +68,19 @@ A part that had no notes on the track gets new ones. A part that has notes keeps
 
 ## Turning a knob from a controller
 
-Any knob, fader or slider of the song can follow a knob on a MIDI controller.
+Almost any setting of the song can follow a knob or a fader on a MIDI controller. Real knobs let you move several settings at once, and without looking.
 
-To teach a knob:
+To teach a setting:
 
-1. Click the knob on the page with the right button of the mouse.
+1. Click the setting on the page with the right button of the mouse.
 2. Choose **Follow a controller**.
-   A yellow line shows the knob that waits.
+   A yellow line shows the setting that waits.
 3. Move a knob on the controller.
-   The knob on the page follows it from then on.
+   The setting on the page follows it from then on.
 
-To teach several, press **More** in the box with the keys in **Perform**, and then **Teach knobs**. Touch a knob on the page, move one on the controller, and go on with the next.
+The same menu then has **Stop following**, with the number of the controller.
+
+To teach several, press **More** in the box with the keys in **Perform**, and then **Teach knobs**. Touch a setting on the page, move a knob on the controller, and go on with the next.
 
 ## Saving the notes as a MIDI file
 
@@ -106,7 +108,7 @@ A zone gives a range of keys to one track. Two zones side by side make a split, 
 To give the low keys to one track and the high keys to another:
 
 1. Click the name of the first track.
-2. Open the tab **Devices**, and move along it to the box **Which keys play it**.
+2. Open the tab **Devices**, press **All settings**, and move along it to the box **Which keys play it**.
 3. Press **Add**.
    A bar for the track covers all the keys.
 4. Click the name of the second track, and press **Add** in the same box.
@@ -182,7 +184,7 @@ end
 
 - Middle C is C4, which is the MIDI note 60.
 - In a MIDI file, the pads of a drum track are the notes 36 and up.
-- **Playing** on the tab **Devices** has **MIDI in** and **MIDI out** under **More**. They choose the channel that a track listens to, and send its notes to another instrument.
+- With **All settings** on, the box **Playing** of the tab **Devices** has **MIDI in** and **MIDI out** under **More**. They choose the channel that a track listens to, and send its notes to another instrument.
 
 ## Related topics
 

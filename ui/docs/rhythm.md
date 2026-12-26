@@ -89,7 +89,7 @@ end
 
 ### Four pads, four counts
 
-Each pad of the kit has its own count here. The first cell makes the knobs. The last knob starts the bell at another place in the same rhythm.
+Each pad of the kit has its own count here. The first cell makes the controls. The last one starts the bell at another place in the same rhythm.
 
 ```spl
 use "widgets"
@@ -100,7 +100,7 @@ let bells = knob("bells", "Bell", 0, 13, 5)
 let spin = knob("spin", "Turn the bell", 0, 15, 3)
 ```
 
-[`onsets`](ref/lib-euclid.md#onsets) gives the steps that have a hit, ready to become notes. Turn a knob while this plays, and listen for the hits that move.
+[`onsets`](ref/lib-euclid.md#onsets) gives the steps that have a hit, ready to become notes. Move a control while this plays, and listen for the hits that move.
 
 ```spl
 use "songs"
