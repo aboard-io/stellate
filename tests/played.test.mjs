@@ -63,6 +63,9 @@ for (const t of [long, over]) { const l = P.play(figure(), c({ sound: 'Grand pia
 
 // in three, the last eighth of a beat is the weak one that lifts; a kept part is as long as it is written
 for (const [N, BT, starts] of [[12, 6, [0, 6]], [18, 6, [0, 6, 12]], [12, 3, [0, 3, 6, 9]]]) { const l = P.strummed([Array.from({ length: BT === 3 ? N : N / 2 }, (_, i) => BT === 3 ? i : 2 * i).flatMap(s => [48, 55, 60, 64].map(n => ({ s, n, l: 2, v: 80, o: 0 })))], c({ N, BT, starts }), 'strummed')[0]; for (const s of starts) { const own = l.filter(x => x.s === s).sort((a, b) => a.n - b.n); assert(own.length === 4 && own.at(-1).o > own[0].o, `${N}: the beat at ${s} is a down stroke`); } }
+// what is written soft beside what is written loud stays beside it: an inner part does not come up to the tune
+const soft = l => l.map(b => b.map(x => ({ ...x, v: x.s % 8 ? 38 : 100 }))), eased = P.play(soft(figure()), c({ sound: 'String quartet, model' }), H({ repeats: 'exact', dynamics: 'wide' })).flat(), of = k => mean(eased.filter(x => (x.s % 8 ? 38 : 100) === k).map(x => x.v)), mean = l => l.reduce((a, b) => a + b, 0) / l.length;
+assert(Math.abs(of(38) - 38) < 5 && Math.abs(of(100) - 100) < 5, 'written soft ' + of(38) + ', written loud ' + of(100));
 ok('what is kept is kept whole: written, sung, interlocking, in time, sequenced, locked, or following another');
 
 // ---- the genres

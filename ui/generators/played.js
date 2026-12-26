@@ -337,7 +337,8 @@ function weight(c, s, where) {
 function shaped(bars, c, how, where) {
   const by = (WIDE[how] || 0) * (FRETTED.test(c.sound) || HARPS.test(c.sound) ? 0.6 : SUNG.test(c.sound || '') ? 0 : 1); if (!by) return bars;   // (a plucked string falls away fast: a soft note among loud ones is soon lost. A singer's voice changes with the velocity and hardly his level, and he takes breath and joins vowels on his own: he is left as he is written)
   for (const s of c.secs) {
-    const four = Math.min(4, s.bars), low = v => v < 58 ? 58 - (58 - v) * 0.45 : v > 106 ? 106 + (v - 106) * 0.5 : v, was = mean(bars.slice(s.start, s.start + s.bars).flatMap(l => (l || []).map(x => x.v)));
+    const four = Math.min(4, s.bars), low = (v, w) => { const least = Math.min(58, w), most = Math.max(106, w); return v < least ? least - (least - v) * 0.45 : v > most ? most + (v - most) * 0.5 : v; },   // (only his own change is held back: what is written soft or loud stays so)
+      was = mean(bars.slice(s.start, s.start + s.bars).flatMap(l => (l || []).map(x => x.v)));
     const wrote = new Map(bars.slice(s.start, s.start + s.bars).flatMap(l => (l || []).map(x => [x, x.v])));
     for (let k = 0; k < s.bars; ++k) for (const x of bars[s.start + k] || []) {
       const t = (k % four + x.s / c.N) / four, hill = Math.sin(Math.PI * Math.min(1, k % 8 < 4 ? t / 1.7 : t / 1.15) ** 1.2) * 2 - 1, second = k % 8 >= 4 ? 2 : -2, on = s.bars > 8 ? 4 * (k / s.bars) - 2 : 0;
@@ -346,7 +347,7 @@ function shaped(bars, c, how, where) {
     if (c.line && !s.inner) spoken(bars, c, s, by);
     // (the player is as loud as he was: what has changed is which notes)
     const l = bars.slice(s.start, s.start + s.bars).flatMap(q => q || []), off = was - mean(l.map(x => x.v)); l.forEach(x => { const w = wrote.get(x); x.v += off; if (w < 64 && x.v < w) x.v = w - (w - x.v) * 0.35; if (!c.drums) x.v = Math.min(x.v, w + (w < 70 ? 8 : 12));   // (what is written soft is soft enough, and stays soft: a phrase grows out of what is under it, not over the top)
-      x.v = clamp(Math.round(low(x.v)), 20, 126); });
+      x.v = clamp(Math.round(low(x.v, w)), Math.min(20, w), 127); });
   }
   return bars;
 }
