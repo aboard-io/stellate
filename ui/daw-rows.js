@@ -7,13 +7,30 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, E = window.S88Edits, AU = window.S88Automation, P = window.S88Plain;
-const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_lanes', VKEY = 's88_daw_video', GREY = '#4d5358';
+const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_lanes_asked', VKEY = 's88_daw_video', GREY = '#4d5358';
 
 window.S88DawRows = g => {
 const { U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, wideOf } = g;
-let on = { chords: true, trans: false, feel: false, tempo: false, video: false }; try { on = { ...on, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { /* (none kept) */ }
+// What the song has is seen: its chords, transitions, tempo changes, the feel that was drawn, its film. What it has not is in the menu
+// Lanes, and stays once it is asked for. One that is put away comes back with another song, or the next time the page is opened, so that
+// nothing of a song ever looks lost
+const HAS = {
+  chords: () => S().progs.length > 0,
+  trans: () => S().sections.some(q => q.transition?.mode),
+  feel: () => !!feel?.base && feel.made !== feel.was,
+  tempo: () => (S().tempo || []).length > 0 || !!S().swell,
+  video: () => !!S().film,
+};
+let asked = new Set(), away = { of: '', rows: new Set() };
+try { asked = new Set(JSON.parse(localStorage.getItem(KEY))); } catch { /* (none kept) */ }
+const put = () => { if (away.of !== songKey()) away = { of: songKey(), rows: new Set() }; return away.rows; };
+const isOn = id => !put().has(id) && (asked.has(id) || HAS[id]());
 let mv = null; const moves = () => mv || (mv = window.S88DawMoves({ ...g, X: api }));
-const show = (id, v = !on[id]) => { on[id] = v; try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) { /* (not kept) */ } paint(); };
+function show(id, v = !isOn(id)) {
+  if (v) { put().delete(id); asked.add(id); } else { asked.delete(id); if (HAS[id]()) put().add(id); }
+  try { localStorage.setItem(KEY, JSON.stringify([...asked])); } catch { /* (not kept) */ }
+  paint();
+}
 const ROWS = [['chords', () => msg('rows-chords')], ['trans', () => msg('rows-transitions')], ['feel', () => msg('rows-feel')], ['tempo', () => msg('rows-tempo')], ['video', () => msg('rows-video')]];
 const name = (words, ...kids) => h('div', { class: 'rh' }, words && h('b', null, words), kids);
 
@@ -102,11 +119,27 @@ const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u0
   [msg('rows-tr-turns'), ['REVERSE', 'BACKSPIN', 'SCRATCH', 'HALF TIME', 'DOUBLE TIME', 'BOUNCE']]
 ]));
 const lenBars = tr => tr.beat != null && tr.beats ? tr.beats / 4 : M.REMIX_BARS[Math.max(0, M.REMIX_LENGTHS.indexOf(tr.length || '1 BAR'))];
+/** how wide words are, in a row's small type */
+let pen = null;
+const wordsWide = text => {
+  pen ||= document.createElement('canvas').getContext('2d');
+  pen.font = '600 12.5px ' + getComputedStyle(document.body).fontFamily;
+  return pen.measureText(text).width;
+};
+/** where a transition's name goes: in its block, before it, before it on two lines, or, with room for neither, only where it is asked for */
+function nameAt(words, block, before) {
+  const wide = wordsWide(words);
+  if (wide + 12 <= block) return '';
+  if (wide + 6 <= before) return 'out';
+  return Math.max(...words.split(' ').map(wordsWide)) * 0.88 + 6 <= before ? 'out two' : 'where';
+}
 function transRow(W, ppb) {
-  const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: '28px' } });
+  // (a finger wants more of a row than a mouse)
+  const high = matchMedia('(pointer: coarse)').matches ? 44 : 28;
+  const s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: high + 'px' } });
   s.sections.forEach((x, k) => { const tr = x.transition, end = (secStart(k) + secBars(x)) * ppb, full = secBars(x) * ppb, w = tr && tr.mode ? clamp(lenBars(tr) * ppb, 26, full) : Math.min(30, full), nm = tr && tr.mode ? nice(tr.mode === 'SPL' ? tr.title || msg('rows-script') : tr.mode) : '';
-    row.append(h('button', { type: 'button', class: 'trn' + (nm ? '' : ' none1'), 'data-k': 'tn' + k, title: nm || msg('rows-add-a-transition'), 'aria-label': nm ? msg('rows-out-of', { name: nm, part: secName(k) }) : msg('rows-add-a-transition-at-the-end', { part: secName(k) }), style: { left: end - w + 1 + 'px', width: w - 2 + 'px' }, onclick: e => transMenu(e.currentTarget, k) }, nm ? h('span', { class: w < nm.length * 7.6 + 12 ? 'out' : '' }, nm) : '+')); });
-  return { id: 'trans', h: 28, head: name(msg('rows-transitions')), row };
+    row.append(h('button', { type: 'button', class: 'trn' + (nm ? '' : ' none1'), 'data-k': 'tn' + k, title: nm || msg('rows-add-a-transition'), 'aria-label': nm ? msg('rows-out-of', { name: nm, part: secName(k) }) : msg('rows-add-a-transition-at-the-end', { part: secName(k) }), style: { left: end - w + 1 + 'px', width: w - 2 + 'px' }, onclick: e => transMenu(e.currentTarget, k) }, nm ? h('span', { class: nameAt(nm, w, full - w) }, nm) : '+')); });
+  return { id: 'trans', h: high, head: name(msg('rows-transitions')), row };
 }
 function transMenu(el, k) {
   const at = ['sections', k, 'transition'], now = () => (S().sections[k] || {}).transition, into = k + 1 < S().sections.length ? secName(k + 1) : '';
@@ -242,6 +275,8 @@ const turned = new Map(), HO = () => window.S88Hosts;
 function knobRun(l, v) { const t = l.target.track | 0, key = String(l.target.param).slice(5), now = performance.now(), was = turned.get(l.id) || {}, still = was.last === v; was.last = v; turned.set(l.id, was); if (!S().tracks[t] || v === was.at || now - (was.when || 0) < 50 || (was.at != null && !still && Math.abs(v - was.at) < HO().LANE_STEP)) return; was.at = v; was.when = now;
   const p = HO().params(S(), t).find(x => x.key === key); if (!p) return; const id = 'host.' + t + '.' + key; if (!hand.has(id)) hand.set(id, [null, p.value, t, key]); window.S88C.exec('track.knob', { t, key, value: HO().fromNorm(p, v) }, { played: true }); }
 function rest() { const all = [...hand.values()]; hand.clear(); sent.clear(); turned.clear(); const ops = all.filter(([p, v]) => p && O.get(S(), p.slice(0, -1)) != null && O.get(S(), p) !== v).map(([p, v]) => O.set(p, v)); if (ops.length) A.editBy(ops, 'LANES AT REST', null, { played: true }); for (const [p, v, t, key] of all) if (!p && S().tracks[t] && v != null) window.S88C.exec('track.knob', { t, key, value: v }, { played: true }); }
+/** what the lanes have moved the song's own settings to, as they play: [place in the song, value] */
+const played = () => sent;
 /** a copy of SONG as it is without what the lanes have moved */
 function rested(song) {
   let s = O.clone(song);
@@ -270,7 +305,7 @@ const keepV = () => { try { localStorage.setItem(VKEY, JSON.stringify({ key: vke
 function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; (async () => { try { for (const f of ['kit/icons.js', 'kit/video-icons.js', 'kit/kit.js', 'video-gpu.js', 'video-fx.js', 'lib/glitch/jpeg.js', 'lib/glitch/motion.js', 'lib/glitch/effects.js', 'lib/glitch/wipes.js', 'video-glitch.js', 'os/app/solid-lib.js', 'kit/video-pictures.js', 'kit/video.js']) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.onload = ok; e.onerror = () => no(new Error(f)); document.body.append(e); });
   let started = false; const chip = () => { const X = window.S88Vse; if (!X || started) return; started = true; X.load().then(() => { if (X.ready()) X.start(30, true); }).catch(() => { started = false; }); }; window.ensureVseStarted = chip; chip();
   VE().plugIn();
-  window.S88Video.host({ ui: V, runtime: rt, project, save: keepV, render: paint, paint: () => {}, playing, song: S, Doc, O, load: chip }); vid = 2; paint(); } catch (e) { vid = 0; on.video = false; say(msg('rows-the-video-did-not-load')); paint(); } })(); } return false; }
+  window.S88Video.host({ ui: V, runtime: rt, project, save: keepV, render: paint, paint: () => {}, playing, song: S, Doc, O, load: chip }); vid = 2; paint(); } catch (e) { vid = 0; asked.delete('video'); put().add('video'); say(msg('rows-the-video-did-not-load')); paint(); } })(); } return false; }
 /** once the video is here: what a lab prints goes in it */
 const videoReady = async () => { for (let i = 0; i < 400 && !needVideo(); ++i) await new Promise(r => setTimeout(r, 50)); };
 const vBars = sc => Math.max(1, sc.bars || 4);
@@ -320,11 +355,11 @@ function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video
 // ======================================================================= what the page asks for
 const api = { chordsAlong, scenes: () => vid === 2 ? project().scenes.map(q => ({ name: nice(q.name), bars: vBars(q) })) : [], hueOf, transMenu, curve, stretch, laneRow, sayWhat,
   own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t),
-  run, rest, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn: id => !!on[id],
+  run, rest, played, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn,
   /** the rows over the sounds, at this width */
-  top: (W, ppb, all) => [(all || on.chords) && S().progs.length && chordRow(W, ppb), (all || on.trans) && transRow(W, ppb), (all || on.feel || null) && feelRow(W), (all || on.tempo || (S().tempo || []).length > 0) && tempoRow(W), (all || on.video) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
+  top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
   under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W))); },
-  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: on[id] ? '\u2713' : '', on: on[id], go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') }, ...more], { label: msg('rows-rows') }) };
+  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: isOn(id) ? '\u2713' : '', on: isOn(id), go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') }, ...more], { label: msg('rows-rows') }) };
 return api;
 };
 })();

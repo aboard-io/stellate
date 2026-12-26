@@ -21,7 +21,7 @@ function draw() {
   const its = g.inHand?.(), idle = its ? { disabled: '' } : {};
   const s = M.song, on = its ? its.playing() : g.playing(), rec = g.recording(), looped = A.barLoop.on(), metro = !!M.transport?.metro, view = page.view(), side = page.side.on();
   const hearing = !!A.reference?.monitor?.on, fresh = !!A.capture.fresh(), wide = el.clientWidth;
-  const now = [W.S88L10n.lang(), Labels.noteSystem(), ...tracked(), on, rec, looped, metro, view, side, hearing, fresh, Doc.canUndo(), Doc.canRedo(), wide, its && [its.bpm, its.metre.num, its.metre.den, !!its.canUndo?.()]].join('|');
+  const now = [W.S88L10n.lang(), Labels.noteSystem(), ...tracked(), on, rec, looped, metro, view, side, hearing, fresh, Doc.canUndo(), Doc.canRedo(), wide, its && [its.bpm, its.metre.num, its.metre.den, its.canUndo()]].join('|');
   if (now === drawn) return;
   drawn = now;
   const small = wide < 821, map = view === 'map', step = id => () => { if (C.when(id)) C.exec(id); };
@@ -52,7 +52,7 @@ function draw() {
     !small && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro), ...idle }),
     lcd);
   const right = h('div', null,
-    !small && [button('undo', msg('app-undo'), its ? () => g.undo() : step('edit.undo'), icon('undo'), { 'aria-disabled': String(its ? !its.canUndo?.() : !Doc.canUndo()) }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { 'aria-disabled': String(!!its || !Doc.canRedo()), ...idle }),
+    !small && [button('undo', msg('app-undo'), its ? () => g.undo() : step('edit.undo'), icon('undo'), { 'aria-disabled': String(its ? !its.canUndo() : !Doc.canUndo()) }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { 'aria-disabled': String(!!its || !Doc.canRedo()), ...idle }),
       wide > 940 && h('span', { class: 'lr', title: msg('bar-level'), role: 'img', 'aria-label': msg('bar-level') }, ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m })))],
     P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], map ? 'map' : 'classic', page.go),
     W.S88Feedback.buttons());

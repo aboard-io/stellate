@@ -277,6 +277,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Chorus and width](../effects-rack.md#chorus-and-width), The effects rack
 - [Classic](ref-filters.md#classic), Filters
 - [Clip](../song-format.md#clip), The song format
+- [Clips](ref-keys.md#clips), Keyboard shortcuts
 - [CLOUD](ref-inserts.md#cloud), Insert effects
 - [Colours of a script](../spl-tools.md#colours-of-a-script), Tools
 - [Comb/reson](ref-filters.md#comb-reson), Filters
@@ -1416,6 +1417,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The signs library](lib-signs.md)
 - [The six types](../spl-types.md#the-six-types), Types and values
 - [The song](../studio-window.md#the-song), The window
+- [The song](ref-keys.md#the-song), Keyboard shortcuts
 - [The song as data](../spl-cookbook.md#the-song-as-data), Recipes
 - [THE SONG CHANGES BY ITS COMMANDS, NOT BY =](../spl-errors.md#the-song-changes-by-its-commands-not-by), Error messages
 - [The song format](../song-format.md)

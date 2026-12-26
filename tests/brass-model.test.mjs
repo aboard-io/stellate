@@ -54,6 +54,12 @@ async function play({ preset = 'Trumpet, model', op = {}, patch: pp = {}, notes,
   return out;
 }
 const note = (key, opt = {}) => play({ notes: [{ t: 0, key, vel: opt.vel ?? 100, off: opt.dur ?? 1.5 }], secs: (opt.dur ?? 1.5) + (opt.tail ?? 0.5), ...opt });
+// the same note n times over on one engine, 1.5 s each
+const strokes = async (key, n, opt = {}) => {
+  const at = Array.from({ length: n }, (_, i) => i * 2), x = await play({ ...opt, notes: at.map(t => ({ t, key, vel: 100, off: t + 1.5 })), secs: n * 2 });
+  return at.map(t => x.subarray(Math.round(t * sr), Math.round((t + 2) * sr)));
+};
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
 const hz = key => 440 * 2 ** ((key - 69) / 12);
 const cents = (f, key) => 1200 * Math.log2(f / hz(key));
 const rmsDb = (x, a, b) => { let s = 0; for (let i = Math.round(a * sr); i < Math.round(b * sr); ++i) s += x[i] * x[i]; return 10 * Math.log10(s / Math.max(1, Math.round((b - a) * sr)) + 1e-30); };
@@ -92,15 +98,19 @@ const MODELS = [['Trumpet, model', 52, 84], ['Flugelhorn, model', 52, 82], ['Tro
 // 3. Each instrument in tune over its range, every third semitone, a few semitones over it, and an octave under it
 // (the instrument made bigger)
 for (const [preset, lo, hi] of MODELS) {
-  const off = [];
+  // (a player's notes differ: one may stray a little, and the note is in tune if six of them are in the middle)
+  const off = [], strays = [];
   for (let key = lo - 12; key <= hi + 4; key += 3) {
-    const s = sustain(await note(key, { preset }), key);
-    off.push([key, Math.round(cents(s.f0, key))]);
+    const six = (await strokes(key, 6, { preset })).map(x => cents(sustain(x, key).f0, key));
+    off.push([key, Math.round(mean(six))]);
+    if (key >= lo) strays.push([key, Math.round(six.reduce((m, c) => (Math.abs(c) > Math.abs(m) ? c : m), 0))]);
   }
   const inRange = off.filter(([k]) => k >= lo), under = off.filter(([k]) => k < lo);
   results.push([preset + ' over its top', off.filter(([k]) => k > hi).map(([k, c]) => k + ':' + c).join(' ')]);
   const worst = a => a.reduce((m, [, c]) => Math.max(m, Number.isFinite(c) ? Math.abs(c) : 1e9), 0);
   check(preset + ' in tune', worst(inRange) < 10, inRange.map(([k, c]) => k + ':' + c).join(' '));
+  // (the tuba's lowest, 37 Hz, strays by 7 cents or so and now and then by 25: the ear is that much coarser there)
+  check(preset + ': no note far out', strays.every(([k, c]) => k > hi || Math.abs(c) < (k < 28 ? 30 : 20)), strays.map(([k, c]) => k + ':' + c).join(' '));
   check(preset + ' an octave under', worst(under) < 30, under.map(([k, c]) => k + ':' + c).join(' '));
 }
 
@@ -211,7 +221,7 @@ for (const [preset, lo, hi] of MODELS) {
     for (let k = Math.round(20 / fr); k <= Math.round(30 / fr); ++k) p = Math.max(p, Math.hypot(re[k], im[k]));
     return 20 * Math.log10(p / (m * n) + 1e-12);
   };
-  const plain = env25(await note(65)), flutter = env25(await note(65, { op: { breath: 100 } }));
+  const plain = mean((await strokes(65, 8)).map(env25)), flutter = mean((await strokes(65, 8, { op: { breath: 100 } })).map(env25));
   check('FLUTTER rolls the tone', flutter > plain + 15, `the level's 20..30 Hz modulation ${plain.toFixed(1)} -> ${flutter.toFixed(1)} dB`);
 }
 

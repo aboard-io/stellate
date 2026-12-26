@@ -62,7 +62,20 @@ function open(id, instead) {
   if (!r.ok) console.warn(id + ': ' + r.why);
   return r.ok;
 }
-const close = id => opened().includes(id) && app.run('place.close', { id }).ok;
+function close(id) {
+  if (!opened().includes(id)) return false;
+  const held = !mapped() && partOf(document.activeElement) === 'dock', { ok } = app.run('place.close', { id });
+  // (the keyboard goes back to the song, and not to what was opened last, which may be the search of the browser)
+  if (held && !editing()) atSong();
+  return ok;
+}
+/** the keyboard is at a thing of the page, or, when that is gone, at the song */
+function atSong(at) {
+  const to = at?.isConnected && at !== document.body ? at : $('.za-f[data-place="song"] .za-in');
+  if (!to) return;
+  if (to.tabIndex < 0) to.tabIndex = -1;
+  to.focus({ preventScroll: true });
+}
 
 /** where the last press was, which says where in a lane it was */ let pressed = null;
 for (const e of ['pointerdown', 'pointerup']) addEventListener(e, v => { pointed = v.clientX; pressed = { x: v.clientX, when: performance.now() }; }, true);
@@ -160,6 +173,13 @@ function heed() {
 }
 
 // ======================================================================= the bodies
+/** what was made again has the clocks, the meters and the playhead as they are now, before it is on the screen. Once for all of it */
+let unseen = false;
+function seen() {
+  if (unseen) return;
+  unseen = true;
+  queueMicrotask(() => { unseen = false; g.seen(); });
+}
 /** a body that is drawn again after each change to the song, but not while it is covered */
 function body(box, draw, more = {}) {
   let rests = false, late = false;
@@ -168,6 +188,7 @@ function body(box, draw, more = {}) {
       if (rests || !box.clientWidth) { late = true; return; }
       late = false;
       draw();
+      seen();
       if (goals.has(more.id)) queueMicrotask(() => land(more.id));
     },
     resize() { g.keep(self.paint); },
@@ -499,6 +520,7 @@ function useRoom() {
 function bar() {
   if (!app || !top) return;
   top.draw();
+  seen();
   dock.paint();
   $('h1.where').textContent = g.nice(S().name);
   document.title = msg('surface-page-title', { song: g.nice(S().name) });
@@ -887,19 +909,48 @@ addEventListener('drop', async e => {
 });
 
 // ======================================================================= the keys
+/** M or S of what is chosen: a track, a group or a return, by its own button, so that it says and does the same */
+function pressHead(what) {
+  const { U } = g, id = U.bus;
+  if (!id) { const on = !g.track()[what]; g.act('track.' + what, { t: U.t }); KM().announce(msg(on ? 'keys-' + what + '-on' : 'keys-' + what + '-off', { name: g.nice(g.track().name) })); return; }
+  if (what === 'mute' && id.startsWith('group')) g.act('group.mute', { g: +id.slice(5) });
+}
+/** the browser comes and goes beside the song, and the keyboard stays where it is: / is the key that searches */
+function browser() {
+  const at = document.activeElement, on = !sideOpen();
+  sideTurn(on);
+  if (on) atSong(at);
+}
+/** the mixer comes and goes: under the song, or WHOLE, over the window and back */
+function mixer(whole) {
+  const on = !g.U.shut && g.U.tab === 'mix', all = isWhole();
+  if (!whole) { if (on) dockPage.close(); else { if (all) shell('classic'); dockPage.open('mix'); } return; }
+  if (!on) dockPage.open('mix');
+  if (!(on && !all) || !all) shell(on && all ? 'classic' : 'tall');
+}
+const CONTROL = 'button, a, summary, [role=button], [role=slider], [role=tab], [role=treeitem], [role=option], [role=switch], [role=checkbox], [role=radio]';
 document.addEventListener('keydown', e => {
   if (!ready || e.defaultPrevented || e.target.closest('.pl-pop')) return;
   const stop = f => { e.preventDefault(); f?.(); };
   if (e.key === 'Escape' && $('.pl-pop')) return stop(closeMenu);
   if (room?.on?.keys?.(e)) return stop();
-  if (e.target.closest('input, select, textarea')) return;
+  if (KM().inField(e)) return;
   const act = KM()?.match(e);
   if (act === 'view.find' || e.key === '/' && !e.metaKey && !e.ctrlKey) return stop(() => finder.open('', ''));
   if (room) { if (act === 'view.back') stop(leave); return; }
   const say = (f, words) => stop(() => { f(); KM().announce(msg(words)); }), own = KM()?.preset() === 'stellate';
   if (act === 'library.alike') stop(() => finder.likeThis());
   else if (act === 'transport.loop') say(() => { g.TR.toggleLoop(); bar(); }, 'bar-loop');
-  else if (act === 'transport.rewind') say(() => g.goBar(0), 'app-back-to-start');
+  // (Enter and Space press what the keyboard has gone to. After a press of the mouse on it they are the song's again)
+  else if (e.key === 'Enter' && (mapped() || KM().reached(e.target.closest?.(CONTROL)))) return;
+  else if (act === 'transport.rewind' || e.key === 'Home' && !e.target.closest?.('[role=slider], [role=tab], [role=treeitem], [role=option]')) say(() => g.goBar(0), 'app-back-to-start');
+  else if (act === 'transport.record') stop(() => g.record());
+  else if (act === 'track.mute' || act === 'track.solo') stop(() => pressHead(act.slice(6)));
+  else if (act === 'view.browser') stop(browser);
+  else if (act === 'song.keep') stop(() => W.S88DawFiles.keepIt(g));
+  else if (act === 'view.mixer' || act === 'view.mixerWhole') { if (!mapped()) stop(() => mixer(act === 'view.mixerWhole' && !small())); }
+  else if (act === 'track.lanes') { if (!mapped() && !g.U.bus) stop(() => g.TR.lanes()); }
+  else if (act === 'clip.split') { const c = !mapped() && g.TR.hand.chosen(); if (c) stop(() => g.TR.hand.split(c)); }
   else if (act === 'view.back') stop(back);
   else if (own) return;
   else if (act === 'view.toggleMap') stop(() => exec('go.shell', { name: /map/.test(app.shell.name) ? 'classic' : 'map' }));
