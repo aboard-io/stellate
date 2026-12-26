@@ -501,6 +501,8 @@ function keep(f) {
 /** The song moves its own settings while it plays, many times a second. Only the controls that show those are told, and an open
  * effect: nothing is made again, and there is nothing new to save */
 function heardMove(ops) {
+  // (another pattern in the hand is not a setting: what shows it is made again)
+  if (ops.some(o => o.op !== 'set' || typeof o.value !== 'number' || o.path.at(-1) === 'cur')) { paint(); Face.follow(); return; }
   for (const { op, path, value } of ops) if (op === 'set' && typeof value === 'number') {
     const at = CSS.escape(path.join('.')), loud = /^(tracks|groups)\.\d+\.level$|^master$/.test(path.join('.'));
     for (const e of document.querySelectorAll(`[data-k="${at}"], [data-song="${at}"]`)) if (e.sees) e.sees(loud ? window.S88DawTracks.toUp(value) : value);

@@ -178,7 +178,7 @@ interface S88DocApi {
   /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
   rules: ((was: Song | null, is: Song, ops?: Op[]) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
-  listeners: ((why: string, applied: Op[], recorded: Op[]) => void)[];
+  listeners: ((why: string, applied: Op[], recorded: Op[], more?: { played?: boolean }) => void)[];
   rules: ((was: any, is: any) => any)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
   load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean }): boolean;
