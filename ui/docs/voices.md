@@ -62,9 +62,11 @@ To give a section its words:
 
 1. Click the tab **Devices** of the track. The box **Lyrics** lists every section of the song, in order.
 2. Click a section.
-3. Type the words. They go on the notes as you type, from the first note of that section.
+3. Type the words.
+   They go on the notes as you type, from the first note of that section.
 4. Press Return to go to the next section that has notes.
 5. Click **Play** in the bar.
+   Each note takes one syllable.
 
 The program divides long words into syllables. To divide a word yourself, type a hyphen in it, as in `mor-ning`.
 
@@ -78,9 +80,13 @@ To put in a whole lyric at once, click **Whole lyric**. Leave an empty line betw
 
 The tab **Clip** of a track that sings has a line **Words** under the notes.
 
+To type words under the notes:
+
 1. Click the line under a note.
-2. Type a syllable. A space goes on to the next note, and a hyphen goes on with the same word.
-3. Press Return to finish.
+2. Type a syllable.
+3. Press the space bar to go on to the next note, or type a hyphen to go on with the same word.
+   The next note is marked, and its word can be typed.
+4. Press Return to finish.
 
 The arrow keys and Tab also go from note to note. A word stays with its note: when you move, add or delete a note, the other words stay where they are.
 
