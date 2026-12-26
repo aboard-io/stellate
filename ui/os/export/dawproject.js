@@ -7,6 +7,7 @@
 const getZip = () => root.S88Zip || (typeof require === 'function' ? require('./zip.js') : null);
 const getRing = () => root.S88Ring || (typeof require === 'function' ? require('./ring.js') : null);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const bpmIn = b => (root.S88 || require('../../model.js')).bpmIn(b); // (as slow and as fast as a tempo goes: ui/model.js)
 const r4 = x => Math.round(x * 1e4) / 1e4;
 const r6 = x => Math.round(x * 1e6) / 1e6;
 const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3];
@@ -122,7 +123,7 @@ function toXml(song, opts = {}) {
   const meter = song.meter && typeof song.meter === 'object' ? song.meter : { num: 4, den: 4 };
   const num = clamp(Math.round(meter.num) || 4, 1, 32);
   const den = [1, 2, 4, 8, 16].includes(Math.round(meter.den)) ? Math.round(meter.den) : 4;
-  const bpm = clamp(+(song.bpm || 120), 20, 300);
+  const bpm = bpmIn(song.bpm);
   const beatsPerBar = 4;   // (a bar of the arrangement is sixteen steps in every metre, as the notes and the tempo count it)
   const allSecs = song.sections || [];
   const totalBars = allSecs.reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0);
@@ -381,7 +382,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
   const trans = child(proj, 'Transport');
   const tp = trans ? child(trans, 'Tempo') : null;
   const ts = trans ? child(trans, 'TimeSignature') : null;
-  const bpm = clamp(attrNum(tp, 'value', 120), 20, 300);
+  const bpm = bpmIn(attrNum(tp, 'value', 120));
   const num = clamp(Math.round(attrNum(ts, 'numerator', 4)), 1, 32);
   const denRaw = Math.round(attrNum(ts, 'denominator', 4));
   const den = [1, 2, 4, 8, 16].includes(denRaw) ? denRaw : 4;
@@ -392,7 +393,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
   const ta = rootLanes ? child(rootLanes, 'TempoAutomation') : null;
   const tempos = kids(ta, 'RealPoint').map(p => ({
     bar: r4(attrNum(p, 'time', 0) / beatsPerBar),
-    bpm: clamp(attrNum(p, 'value', bpm), 20, 300),
+    bpm: bpmIn(attrNum(p, 'value', bpm)),
     to: p.attrs.interpolation === 'linear' ? 'LINE' : 'HOLD',
   })).sort((a, b) => a.bar - b.bar);
 

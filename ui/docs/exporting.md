@@ -108,6 +108,7 @@ Table: The choices for the notes
 | **As they are written** | The notes of the patterns, without chance, swing or [transforms](mangles.md). |
 
 The pads of a drum track are the notes 36 and up in the MIDI file. Tracks of recordings have no notes, so they are not in it.
+The format has no tempo under 3.58 beats a minute. For a slower song, one beat is written as 4 or 8 quarter notes at a faster tempo, so the notes last as long as in the song. The export says so.
 
 ## Exporting a video
 
@@ -173,7 +174,7 @@ The function works for a line of single notes, in order of time.
 - An export uses the song as it is when you click **Export**. A later change is not in the file.
 - A solo counts, as it does when you play the song. Turn it off before you export.
 - The room says when the song was too loud. Lower the level of the song in **Mix**, or choose 32-bit.
-- A WAV file or a `.zip` file can have 4 GB at most.
+- A WAV file or a `.zip` file can have 4 GB at most. The Export room says how long the chosen bars last, and refuses a length that does not fit.
 
 ## Related topics
 

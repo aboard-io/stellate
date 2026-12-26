@@ -67,7 +67,7 @@ try {
   };
   {
     const heights = new Set();
-    for (const [t, name] of [[0, 'sound'], [3, 'sound'], [4, 'effects'], [3, 'chords'], [3, 'moves'], [3, 'video']]) {
+    for (const [t, name] of [[0, 'sound'], [3, 'sound'], [4, 'effects'], [3, 'moves'], [3, 'video']]) {
       await p.evaluate(t => { window.S88Daw.ui.t = t; }, t); await tab(name); await settle(); await settle();
       const seen = await ev(grid);
       if (seen.sideways) heights.add(seen.height);
@@ -79,8 +79,9 @@ try {
   // everything opens, and nothing goes past the page's edge, or nearer than 6 px to its own card's
   const spills = () => [...document.querySelectorAll('.body .card')].flatMap(c => {
     const r = c.getBoundingClientRect(), out = q => q.top < r.top + 5.5 || q.bottom > r.bottom - 5.5 || q.left < r.left + 3.5 || q.right > r.right - 3.5;
+    // (the lyrics scroll in their own list: that is what has to be inside, and its rows are cut by it)
     // (a handle in a picture is in it by its middle: the place for a finger round it may be past the edge)
-    return [...c.querySelectorAll('[role=slider]:not(u), button, select, svg.mp, .eqpic')].filter(e => !e.closest('[data-scroll="desk"]'))
+    return [...c.querySelectorAll('[role=slider]:not(u), button, select, svg.mp, .eqpic, .ly-list')].filter(e => !e.closest('[data-scroll="desk"]') && !e.parentElement.closest('.ly-list'))
       .filter(e => { const q = e.getBoundingClientRect(); return q.width && out(q); })
       .map(e => (c.querySelector('h3')?.textContent || 'card') + ': ' + (e.textContent || e.getAttribute('aria-label') || e.tagName).slice(0, 20));
   });

@@ -34,6 +34,14 @@
     [
      "Escape",
      "Closes what is on top: a menu, a room, the Library or the editor. On the map with nothing open, it goes one step out."
+    ],
+    [
+     "F6, Shift-F6",
+     "Goes to the next part of the window, or the one before: the bar, the Browser, the song, and the editor under it."
+    ],
+    [
+     "Tab, Shift-Tab",
+     "Goes to the next button or setting, or the one before."
     ]
    ]
   },
@@ -80,6 +88,14 @@
     [
      "Command or Control-S",
      "Keeps a copy of the song under Songs, Yours."
+    ],
+    [
+     "Left, Right on the numbers of the bars",
+     "Go one bar back or forward. Page Up and Page Down go four bars, and Home and End go to the first and the last."
+    ],
+    [
+     "Enter on the name of a track",
+     "Chooses the track. Once more opens its devices."
     ]
    ]
   },
@@ -98,6 +114,10 @@
     [
      "Left, Right",
      "Move them along the bars. With Alt, a copy is moved."
+    ],
+    [
+     "Shift-Left, Shift-Right",
+     "Make the clip shorter or longer. With Alt, its start moves instead of its end."
     ],
     [
      "Up, Down",
@@ -216,6 +236,22 @@
      "Choose a tool: Pointer, Pencil, Brush, Eraser, Scissors, Glue, Loudness. Drums have no Scissors and no Glue."
     ],
     [
+     "Arrows, with no note chosen",
+     "Go from place to place in the grid. With Shift, a beat or an octave at a time."
+    ],
+    [
+     "Enter",
+     "Writes a note at that place, or chooses the one that is there. On drums it writes a hit, or takes it away."
+    ],
+    [
+     "[ and ]",
+     "Make the chosen note shorter or longer."
+    ],
+    [
+     "Escape",
+     "Lets go of the chosen notes, and the arrows go from place to place again."
+    ],
+    [
      "Left, Right",
      "Move the chosen notes by one step."
     ],
@@ -246,10 +282,6 @@
     [
      "Command or Control-D",
      "Puts in a copy after them."
-    ],
-    [
-     "Escape",
-     "Chooses no notes."
     ],
     [
      "Command or Control while you drag",
@@ -284,8 +316,8 @@
    ]
   },
   {
-   "title": "The Chords room",
-   "about": "These keys work on a chord.",
+   "title": "Chords",
+   "about": "These keys work on a chord, in the row over the song and in the editor Chords.",
    "keys": [
     [
      "Left, Right",
@@ -296,8 +328,28 @@
      "Move the chord."
     ],
     [
+     "Shift-Left, Shift-Right",
+     "Make the chord shorter or longer by one beat."
+    ],
+    [
+     "Up, Down",
+     "Turn the chord to its next inversion."
+    ],
+    [
+     "Cmd-D or Ctrl-D",
+     "Copies the chord."
+    ],
+    [
+     "+",
+     "Opens the chords that could come next."
+    ],
+    [
      "Delete",
      "Takes the chord out."
+    ],
+    [
+     "Enter",
+     "Plays the chord. In the row over the song, it opens the editor too."
     ],
     [
      "Up, Down on a voice",

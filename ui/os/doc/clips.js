@@ -117,7 +117,7 @@ function straighten(c, grid, amount, T, C) {
 }
 /** a take whose tempo is known, on the song: its first downbeat on the nearest bar */
 function fit(c, bpm, down, T, C) {
-  const n = tidy({ ...c, lock: 1, bpm: clamp(bpm, 20, 300), marks: [] }), g = geo(n, T, C), d = (down - g.from) / g.fps;
+  const n = tidy({ ...c, lock: 1, bpm: (root.S88 || require('../../model.js')).bpmIn(bpm), marks: [] }), g = geo(n, T, C), d = (down - g.from) / g.fps;
   let bar = Math.max(0, Math.round((c.at + d) / 16) * 16); while (bar - d < -0.12) bar += 16;
   const early = Math.max(0, d - bar); // (a hair before the bar line of bar 1: that much of its start is left out, not a whole bar's wait)
   return early ? { ...n, at: 0, from: Math.round(g.from + early * g.fps), len: Math.max(1, Math.round(g.len - early * g.fps)) } : { ...n, at: bar - d };

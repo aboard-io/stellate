@@ -181,7 +181,7 @@
   {
    "part": "Tempo",
    "name": "Its tempo",
-   "range": "20 to 300 bpm",
+   "range": "1 to 1000 bpm",
    "about": "Sets the tempo that the clip was played at."
   },
   {

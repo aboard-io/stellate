@@ -968,7 +968,7 @@ bool Studio::gmProgram(int t, int p, bool publishNow) {
 bool Studio::startResample(int track, int bars) {
     if (rsActive) return false;
     const double bpm = eng->status().bpm > 0 ? eng->status().bpm : doc["bpm"].num(120);
-    const size_t cap = size_t(eng->sampleRate() * 60 / bpm / 4 * 16 * std::clamp(bars, 1, 16));
+    const size_t cap = size_t(beatFits(eng->sampleRate() * 60 / bpm / 4 * 16 * std::clamp(bars, 1, 16), eng->sampleRate() * 192)); // (16 bars at 20 BPM; at 1 BPM they are an hour)
     if (!heap::fits(2 * cap * sizeof(float), cap * sizeof(float))) return lack("work", "a sample as long as that"); // (it, and the sample made of it)
     rsBuf = std::make_unique<std::vector<float>>(cap);
     rsActive = true;
@@ -1202,7 +1202,7 @@ bool Studio::loopBuffers(int k, double secs) {
     // (a loop that is to be so many steps long is known before it is recorded; a little over, for a tempo that moves)
     const Json& r = doc["loss"][size_t(k)];
     const int set = r["on"].integer(0) ? r["length"].integer(16) : 0, steps = set > 0 ? set : r["inputSteps"].integer(0);
-    const double known = steps > 0 ? steps * 15 / std::max(20.0, doc["bpm"].num(120)) * 1.1 : 0;
+    const double known = steps > 0 ? steps * 15 / bpmIn(doc["bpm"].num(120)) * 1.1 : 0;
     const auto lend = [&] {
         Command c { Command::Loop, k, LOOP_BUFFERS };
         c.pcm = reinterpret_cast<int16_t*>(loopMem[size_t(k)].get());
@@ -1361,7 +1361,7 @@ void Studio::syncLoops(bool saving) {
         failedLoopVer[k] = 0;
         Media m;
         m.name = "LOOP " + std::to_string(k + 1);
-        m.bpm = std::clamp(steps / 4 * 60 / (double(x.size() / 2) / sr), 20.0, 300.0);
+        m.bpm = bpmIn(steps / 4 * 60 / (double(x.size() / 2) / sr));
         m.take = std::move(take);
         loopVer[k] = l.ver;
         if (old != nullptr) { m.id = loopMedia[k]; med.put(std::move(m)); }
@@ -1498,7 +1498,7 @@ int Studio::keepLoop(int k, int t, int bar) {
     double steps = 0;
     if (!eng->loopCopy(k, x, steps, true) || steps <= 0) return -1;
     const size_t frames = x.size() / 2;
-    const double sr = eng->sampleRate(), bpm = std::clamp(steps / 4 * 60 / (double(frames) / sr), 20.0, 300.0); // (the tempo its bars were played at)
+    const double sr = eng->sampleRate(), bpm = bpmIn(steps / 4 * 60 / (double(frames) / sr)); // (the tempo its bars were played at)
     const int id = addTake(long(frames) * 8 > takeRoom() ? nullptr : makeTake(x.data(), frames, 2, sr), "LOOP " + std::to_string(k + 1), bpm);
     if (id < 0) return -1;
     if (doc["tracks"][size_t(t)]["clips"].size() >= 256) return -1;

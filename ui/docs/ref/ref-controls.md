@@ -312,15 +312,12 @@ Table: Sound. Colour
 | **Crush** | 0 to 100 | Lowers the sample rate further. |
 | **Drift** | 0 to 100 | Lets the voices drift apart in pitch. |
 
-Table: Sound. Envelope
+Table: Sound. Envelopes
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Which envelope** | One for each voice | Chooses the envelope that you draw. |
-| **The drawing** | Points | Shows the envelope. Drag a point. The left and right arrows choose one, and with Shift they change its time. |
-| **Attack, decay, hold** | ON, OFF | Keeps the shape to four stages. |
-| **Pluck** | Button | Puts in a ready shape. Swell, Long tail, Pulse, Bounce and Stairs are others. |
-| **Draw it in points** | Button | Changes the four stages into points that you can add to. |
+| **The drawing** | Points | Shows one envelope on its line. Drag a point. |
+| **The kind, such as ADSR** | ADSR, DAHDSR, AD, Curved, Loop, MSEG | Opens the window of the envelope, to choose another kind or draw one. |
 
 Table: Sound. What moves what
 
@@ -813,41 +810,6 @@ Table: Effects. Channel
 | **Volume** | Silent to the loudest, in dB | Sets how loud the track is. It is the same setting as on the head of the track. |
 | **Pan** | 100 left to 100 right | Puts the track to the left or to the right. |
 | **A send** | 0 to 100 | Sends some of the track to a shared effect, which has its name here. |
-
-## Chords
-
-This tab holds the chords of the chosen part. The notes of the song follow them.
-
-Open it at `#chords`.
-
-Table: Chords. The chords
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **A chord** | Menu | Plays the chord, and opens its menu. |
-| **Its length** | 1 to 16 beats | Sets how long the chord lasts. |
-| **Remove** | Button | Takes the chord out. |
-
-Table: Chords. Next
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Next** | Button | Adds a chord that often follows. Edim is one in D dorian. |
-
-Table: Chords. Where they play
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Make every sound follow** | Button | Makes every track follow the chords. |
-| **Different chords** | Button | Gives this part chords of its own, when other parts share them. |
-
-Table: Chords. Rooms
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **All the chords** | Button | Opens the Chords room with this part. |
-| **Tuning** | Button | Opens the Tuning room. |
-| **Music of the world** | Button | Opens the room of scales, rhythms and chords from many places. |
 
 ## Mixer
 
@@ -1348,7 +1310,7 @@ Table: The Recording room. Tempo
 | --- | --- | --- |
 | **Speed** | Keeps to the song, Its own | Lets the clip follow the tempo of the song, or keep its own. |
 | **Find its tempo** | Button | Listens to the clip, and puts its first beat on a bar. |
-| **Its tempo** | 20 to 300 bpm | Sets the tempo that the clip was played at. |
+| **Its tempo** | 1 to 1000 bpm | Sets the tempo that the clip was played at. |
 
 Table: The Recording room. Tempo, What it is
 
@@ -1366,56 +1328,79 @@ Table: The Recording room. Tempo, Straighten
 | **How far** | 1 to 100 | Sets how far they move. |
 | **Straighten** | Button | Moves the hits of the clip on to the grid. |
 
-## The Chords room
+## The chord editor
 
-Holds the chords of one part: their order, their length, their notes and what fits them.
+Holds the chords of one part: their order, their length, their notes, and what could come next.
 
 Open it at [`#room:harmony/in`](#room:harmony/in).
 
-Table: The Chords room
+Table: The chord editor
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **Part** | Each part of the song | Chooses the part. |
 | **Key** | 12 choices | Sets the key of the song. |
 | **Scale** | 16 choices | Sets the scale of the song. |
-| **Hear them round** | ON, OFF | Plays the chords again and again. |
+| **Loop chords** | ON, OFF | Plays the chords again and again. |
+| **Smooth bass** | Button | Chooses inversions that help the bass move in smaller steps. |
+| **Notes** | ON, OFF | Shows the notes of each chord, and where they go. |
 | **Known progressions** | Menu | Puts in a progression that many songs use. |
+| **More about chords** | Menu | Opens the tuning, and the music of the world. |
 | **Different chords** | Button | Gives this part chords of its own, when other parts share them. |
 
-Table: The Chords room. Chords along the part
+Table: The chord editor. Chords along the part
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **A chord** | Drag | Chooses the chord. Drag it to move it, and drag its right edge for its length. |
-| **Length** | 1 to 16 beats | Sets how long the chord lasts. |
+| **A chord** | Drag | Chooses the chord. Drag it along to move it, and up or down to turn it. |
+| **Length** | 1 to 64 beats | Sets how long the chord lasts. |
+| **Invert up** | Button | Goes to the next inversion up. |
+| **Invert down** | Button | Goes to the next inversion down. |
+| **Add a chord** | Menu | Adds a chord after the last one. |
 
-Table: The Chords room. The notes of each chord
+Table: The chord editor. The notes of each chord
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **A voice** | C1 to C7 | Moves one note of the chord. Drag it up or down. |
 
-Table: The Chords room. Chords that fit
+Table: The chord editor. This chord
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Pressing a chord** | Hears it, Changes the chord, Adds it after | Sets what a press does in this box. |
-| **A chord that fits** | Button | Hears the chord or puts it in. Those that fit best come first. |
+| **Move earlier** | Button | Puts the chord before the one in front of it. |
+| **Move later** | Button | Puts the chord after the next one. |
+| **Copy** | Button | Puts the same chord in again after it. |
+| **Remove** | Button | Takes the chord out. |
+| **A beat shorter** | Button | Takes a beat off the chord. |
+| **Length** | 1 to 16 beats | Sets how long the chord lasts. |
+| **A beat longer** | Button | Adds a beat to the chord. |
+| **Inversion** | 3 or 4 choices | Chooses the note of the chord that is lowest. |
 
-Table: The Chords room. This chord
+Table: The chord editor. What could come next
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Pressing a chord** | Add after, Change, Only hear it | Sets what a press on a chord does here and in the pictures. |
+| **A chord offered** | Button | Adds the chord, or puts it in the place of the chosen one. |
+| **Hear the move** | Button | Plays the move to that chord. The song does not change. |
+
+Table: The chord editor. Kind of chord
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **Kind** | 18 choices | Chooses the kind of the chord. |
-| **Inversion** | Root, 1st, 2nd, 3rd | Chooses the note of the chord that is lowest. |
 | **Bass note** | 13 choices | Puts another note under the chord. |
 | **Held bass** | 13 choices | Holds one bass note under the chords that follow. |
 | **Root below** | ON, OFF | Adds the root one octave lower. |
-| **Repeat it** | Button | Puts the same chord in again after it. |
-| **Remove** | Button | Takes the chord out. |
 
-Table: The Chords room. How each sound follows
+Table: The chord editor. Chords that fit
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **A chord that fits** | Button | Hears the chord or puts it in. Those that fit best come first. |
+
+Table: The chord editor. How each sound follows
 
 | Control | Range | Function |
 | --- | --- | --- |

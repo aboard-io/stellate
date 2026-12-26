@@ -1,5 +1,6 @@
 #include "Remix.h"
 #include "Mangles.h"
+#include "Tempo.h"
 #include <algorithm>
 #include <cmath>
 #include "Maths.h"
@@ -145,6 +146,8 @@ void Remix::startChunk(double start16, int k, double s16) {
         ch.len16 = len;
         ch.curve16 = len;
     }
+    ch.curve16 *= quick;
+    ch.turn16 = beatFits(ch.curve16, 2 * (double(ring_->buf[0].size()) / s16 - 1)); // (it falls half of it behind)
     // the mode's own set-up
     const uint32_t seed = first == RM_AUTO || ch.sequence ? hash32(opts.seed, uint32_t(k)) : opts.seed;
     if (ch.mode == RM_SHUFFLE) {
@@ -162,8 +165,8 @@ void Remix::startChunk(double start16, int k, double s16) {
     if (ch.mode == RM_CHOPPER) chopG = -1;
     if (ch.mode == RM_SPLICER) splBar = -1;
     if (ch.mode == RM_PICKUP) { // the 1/16 before the last bar line at or before the start (at a bar line: the one just played)
-        const double bar = std::floor(start16 / 16 + 1e-9) * 16;
-        ch.read = ch.anchor - (start16 - bar + 1) * s16;
+        const double at = start16 * quick, bar = std::floor(at / 16 + 1e-9) * 16;
+        ch.read = ch.anchor - (at - bar + 1) * s16;
         pickLp[0] = pickLp[1] = 0;
     }
     // the modes that go over the same bar for as long as they run: it stays in the ring
@@ -358,15 +361,15 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
     if (ring_ == nullptr || ring_->buf[0].empty()) return;
     auto &buf = ring_->buf, &echo = ring_->echo;
     const auto N = int64_t(buf[0].size());
-    const double inc = std::max(1e-9, clk.inc16), s16 = 1 / inc;
+    const double inc = std::max(1e-9, clk.inc16), sixteenth = 1 / inc;
     const auto EN = echo[0].size();
-    const double echoD = std::min(3 * s16, double(EN) - 4);
+    const double echoD = beatFits(3 * sixteenth, double(EN) - 4), wantQuick = 34 * sixteenth / beatFits(34 * sixteenth, double(N)); // (two bars and a little: the furthest a mode looks back)
     for (int i = 0; i < n; ++i) {
         const double pos = clk.pos16 + i * inc;
         // commands, resolved on the grid
         if (pendingStart) {
             pendingStart = false;
-            const double lead = pendingOpts.score().steps[0].op == RM_SPLICER ? 16 : 0; // SPLICER: the bar it records, then the length
+            const double lead = pendingOpts.score().steps[0].op == RM_SPLICER ? 16 / wantQuick : 0; // SPLICER: the bar it records, then the length
             if (pendingOpts.quant == RQ_END) {
                 // a transition: the length before the scene's end, up to it (less left: from now). Pressed while one
                 // runs, nothing (it is already the way into the next scene); while one is armed, armed afresh.
@@ -408,12 +411,12 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
             wEnd = wTotal + 1;
         }
         ++wTotal;
-        if ((state == 1 || restart) && pos >= startAt - 1e-9) { state = 2; restart = false; chunkIdx = 0; startChunk(startAt, 0, s16); }
+        if ((state == 1 || restart) && pos >= startAt - 1e-9) { state = 2; restart = false; chunkIdx = 0; quick = wantQuick; startChunk(startAt, 0, sixteenth / quick); }
         // (a transition fades out over the 3 ms before the scene's end, so the next scene's first sample is its own)
         if (state == 2 && pos >= endAt - (trans ? inc / fadeStep : 0) - 1e-9) state = 3;
-        if (state == 2 && pos - ch.start16 >= ch.len16 - 1e-9) startChunk(ch.start16 + ch.len16, ++chunkIdx, s16);
+        if (state == 2 && pos - ch.start16 >= ch.len16 - 1e-9) startChunk(ch.start16 + ch.len16, ++chunkIdx, sixteenth / quick);
         const bool on = state == 2 || state == 3;
-        const double e16 = on ? pos - ch.start16 : 0;
+        const double r16 = on ? pos - ch.start16 : 0, e16 = r16 * quick, s16 = sixteenth / quick; // (r16: the song's own sixteenths)
         // the echo line is always fed, so a throw has the bars before it in flight
         float ey[2];
         const bool throwing = on && ch.mode == RM_ECHOOUT;
@@ -426,7 +429,7 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
             const float y = echo[c][a] + (echo[c][b] - echo[c][a]) * fr;
             echoLp[c] += (y - echoLp[c]) * 0.35f;
             ey[c] = echoLp[c];
-            echo[c][ew] = (!throwing || e16 < 1 ? in[i] : 0.f) + (throwing ? ey[c] * 0.62f : 0.f);
+            echo[c][ew] = (!throwing || r16 < 1 ? in[i] : 0.f) + (throwing ? ey[c] * 0.62f : 0.f);
         }
         if (++ew >= EN) ew = 0;
         if (!on) { st.state = state; continue; }
@@ -437,7 +440,7 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
         case RM_DRY: break;
         case RM_REST: wet[0] = wet[1] = 0; break;
         case RM_GATE: {
-            const int step = int(std::floor(e16)) & 15;
+            const int step = int(std::floor(r16)) & 15;
             const float tg = (gateBits >> step) & 1 ? 1.f : 0.f;
             gateEnv += (tg - gateEnv) * 0.03f;
             wet[0] *= gateEnv; wet[1] *= gateEnv;
@@ -489,11 +492,15 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
         }
         default: {
             float seam;
+            const bool turns = ch.mode == RM_SLOWDOWN || ch.mode == RM_SPEEDUP;
+            const double before = turns && !opts.hold ? ch.curve16 - ch.turn16 : 0;
+            if (e16 < before) { ch.read = double(wTotal - 1); break; } // (longer than the ring: only the last of it turns)
+            const double xt = turns ? std::clamp((e16 - before) / ch.turn16, 0.0, 1.0) : x;
             const double p = where(e16, s16, seam);
             wet[0] = ring(0, p) * seam;
             wet[1] = ring(1, p) * seam;
-            if (ch.mode == RM_SLOWDOWN) ch.read += slowCurve(x, opts.curve);
-            if (ch.mode == RM_SPEEDUP) ch.read += fastCurve(x, opts.curve);
+            if (ch.mode == RM_SLOWDOWN) ch.read += slowCurve(xt, opts.curve);
+            if (ch.mode == RM_SPEEDUP) ch.read += fastCurve(xt, opts.curve);
             break;
         }
         }
@@ -501,9 +508,9 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
         // here would leak the original beat between two successive rests.
         if (ch.sequence) {
             const double edge = std::min(ch.len16 * 0.25, sr * inc * 0.0015);
-            double distance = chunkIdx ? e16 : edge;
+            double distance = chunkIdx ? r16 : edge;
             if (opts.hold || ch.start16 + ch.len16 < endAt - 1e-9)
-                distance = std::min(distance, ch.len16 - e16);
+                distance = std::min(distance, ch.len16 - r16);
             const float gain = float(std::clamp(distance / edge, 0.0, 1.0));
             wet[0] *= gain;
             wet[1] *= gain;

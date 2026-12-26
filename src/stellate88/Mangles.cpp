@@ -1,11 +1,13 @@
 #include "Mangles.h"
 #include <map>
+#include <set>
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include "Maths.h"
+#include "Mix.h"
 #include "MangleProgs.h"
 
 namespace s88 {
@@ -1286,6 +1288,111 @@ void ruleBits(const Pattern& P, int sub, int v, uint32_t seed, uint32_t who, lon
 }
 } // namespace
 
+namespace {
+// ====================================================================== a turned chord
+// C/E: the chord asks for a note other than its root at the bottom (an inversion, a slash bass, a held bass), and what
+// follows it plays that. A bass plays it wherever it would have played the root. A track that plays whole chords goes
+// to the chord's nearest notes, and puts the asked one lowest itself when no bass plays under it. A chord with its root
+// at the bottom never comes here, so it plays note for note as it always has. Nothing is kept: it is worked out when
+// such a bar is built, on the stack.
+// The note at the bottom, as chordVoicing has it: a held bass is under everything, then the root doubled below, then the
+// lowest of the notes placed by hand, or the inversion's.
+int lowestOf(const Chord& ch) {
+    if (ch.pedal >= 0) return pmod(ch.pedal, 12);
+    if (ch.addBass) return pmod(ch.root, 12);
+    return pmod(ch.nv > 0 ? ch.root + *std::min_element(ch.voicing, ch.voicing + ch.nv) : ch.bass, 12);
+}
+inline bool turned(const Chord& ch) { return ch.n > 0 && lowestOf(ch) != pmod(ch.root, 12); }
+
+// How a track has its notes from the chords with these mangles: not at all; moved with them; or spelt out by a
+// PROGRESSION, which plays the lowest note as it is written already
+enum Hears { HEARS_NOT, HEARS_MOVED, HEARS_SPELT };
+Hears hears(const Track& tr, const std::vector<MangleDef>* mangles) {
+    if (tr.mode > MODE_MONO) return HEARS_NOT;
+    bool own = false, moved = false; // (a mangle that reads the chords stands in for the track's own following)
+    if (mangles != nullptr)
+        for (const MangleDef& m : *mangles) {
+            if (!m.on) continue;
+            if (m.type == MG_PROGRESSION) return HEARS_SPELT;
+            if (m.type == MG_FOLLOW) own = moved = true;
+            if (m.type == MG_THEME) { own = true; moved = moved || int(m.p[1]) != 2; }
+        }
+    return (own ? moved : tr.follow != FOLLOW_OFF) ? HEARS_MOVED : HEARS_NOT;
+}
+
+// Who has the low notes of a scene, among the tracks that hear its chords. bass: a bass plays (Mix.h's role: said by
+// the song, or read from the name and the notes). low: with no bass, the lowest of the others, a lead only if there is
+// nothing else, a singer never. Muting is the mixer's and changes no notes.
+struct Low { bool bass = false; int low = -1; };
+Low lowIn(const Song& s, int scene) {
+    Low r;
+    double least = 1e9;
+    for (int i = 0; i < s.nTracks; ++i) {
+        const Track& tr = s.tracks[size_t(i)];
+        const int p = scene >= 0 && scene < int(s.scenes.size()) ? s.scenes[size_t(scene)].pats[i] : 0;
+        if (p < 0 || p >= int(tr.patterns.size()) || tr.roleNow == ROLE_VOICE) continue;
+        const Pattern& P = tr.patterns[size_t(p)];
+        if (hears(tr, &P.mangles) == HEARS_NOT) continue;
+        double sum = 0, n = 0; // the middle of what is written, or of where its generator plays
+        for (const NoteEv& e : P.notes) { sum += e.n; ++n; }
+        for (const MangleDef& m : P.mangles) if (m.on && (m.type == MG_THEME || m.type == MG_PROGRESSION)) { sum += m.p[m.type == MG_THEME ? 0 : 2]; ++n; }
+        if (n == 0) continue;
+        r.bass = r.bass || tr.roleNow == ROLE_BASS;
+        const double at = sum / n + (tr.roleNow == ROLE_LEAD ? 128 : 0);
+        if (at < least) { least = at; r.low = i; }
+    }
+    return r;
+}
+
+// The notes v of a whole chord (n, from the lowest up) as the turned chord has them. Each goes to the nearest place
+// above the one before: a note of the chord, or where it is when that is a colour (a tone away from the chord's notes,
+// as a ninth is). lowest: the first is the note asked for.
+void turnChord(const Chord& ch, bool lowest, const int* v, int n, int* to) {
+    auto tone = [&](int m) { for (int k = 0; k < ch.n; ++k) if (pmod(m - ch.root - ch.tones[k], 12) == 0) return true; return false; };
+    int k = 0, under = -1;
+    if (lowest) { to[0] = clampNote(v[0] + near6(lowestOf(ch) - v[0])); under = to[0]; k = 1; }
+    for (; k < n; ++k) {
+        const int m = v[k];
+        const bool colour = !tone(m - 1) && !tone(m + 1);
+        to[k] = m;
+        for (int d = 0; d < 36; ++d) {
+            const int down = m - d, up = m + d;
+            if (down > under && (tone(down) || (d == 0 && colour))) { to[k] = down; break; }
+            if (up > under && tone(up)) { to[k] = up; break; }
+        }
+        to[k] = clampNote(to[k]);
+        under = std::max(under, to[k]);
+    }
+}
+
+// The bar's notes (after the track has followed; in order of time) under the turned chords. root: which of them are the
+// chord's root, or stand where the riff has its home's.
+void playTurned(const MangleCtx& c, const bool* root, NoteList& io) {
+    const Low who = lowIn(*c.song, c.scene);
+    const bool bass = c.track->roleNow == ROLE_BASS, lowest = bass || !who.bass;
+    auto beat = [&](int i) { return &chordAtStep(c, io.e[i].t); };
+    for (int i = 0, end = 0; i < io.n; i = end) {
+        const Chord* ch = beat(i);
+        // what is struck together (a strum, too): each pitch once, from the lowest up
+        int v[16], to[16], n = 0;
+        for (end = i; end < io.n && io.e[end].t - io.e[i].t < 0.45f && sameChord(*beat(end), *ch); ++end) {
+            int at = 0;
+            while (at < n && v[at] < io.e[end].n) ++at;
+            if ((at < n && v[at] == io.e[end].n) || n == 16) continue;
+            for (int k = n++; k > at; --k) v[k] = v[k - 1];
+            v[at] = io.e[end].n;
+        }
+        if (!turned(*ch)) continue;
+        if (n >= 3) {
+            turnChord(*ch, lowest, v, n, to);
+            for (int j = i; j < end; ++j) for (int k = 0; k < n; ++k) if (io.e[j].n == v[k]) { io.e[j].n = int16_t(to[k]); break; }
+        } else if (bass || (!who.bass && who.low == c.t)) {
+            for (int j = i; j < end; ++j) if (root[j]) io.e[j].n = int16_t(clampNote(io.e[j].n + near6(lowestOf(*ch) - io.e[j].n)));
+        }
+    }
+}
+} // namespace
+
 void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& out, NoteList& carryOut, NoteList& scratch, NoteList* preFollow) {
     out.clear();
     carryOut.clear();
@@ -1385,13 +1492,19 @@ void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& 
     if (preFollow != nullptr) { preFollow->n = out.n; std::copy(out.e, out.e + out.n, preFollow->e); }
     // the track follows the chords: after the mangles, each note from the home chord to the chord under it (at its beat);
     // not on drums, and not when the pattern's own mangles already read the chord track (FOLLOW, PROGRESSION, THEME)
-    if (c.track->follow != FOLLOW_OFF && c.mode != MODE_DRUMS && c.song != nullptr) {
-        bool own = false;
-        if (c.mangles != nullptr)
-            for (const auto& m : *c.mangles) own = own || (m.on && (m.type == MG_FOLLOW || m.type == MG_PROGRESSION || m.type == MG_THEME));
-        if (!own)
-            for (int i = 0; i < out.n; ++i) out.e[i].n = int16_t(clampNote(followTrack(*c.song, out.e[i].n, chordAtStep(c, out.e[i].t), c.home, c.track->follow)));
+    if (c.mode == MODE_DRUMS || c.song == nullptr) return;
+    const bool turns = hears(*c.track, c.mangles) == HEARS_MOVED && (turned(c.beat[0]) || turned(c.beat[1]) || turned(c.beat[2]) || turned(c.beat[3]));
+    bool own = false, root[NoteList::cap];
+    if (c.mangles != nullptr)
+        for (const auto& m : *c.mangles) own = own || (m.on && (m.type == MG_FOLLOW || m.type == MG_PROGRESSION || m.type == MG_THEME));
+    for (int i = 0; i < out.n; ++i) {
+        MNote& x = out.e[i];
+        const Chord& ch = chordAtStep(c, x.t);
+        const int was = x.n;
+        if (!own && c.track->follow != FOLLOW_OFF) x.n = int16_t(clampNote(followTrack(*c.song, x.n, ch, c.home, c.track->follow)));
+        root[i] = pmod(x.n - ch.root, 12) == 0 || (!own && pmod(was - c.home.root, 12) == 0);
     }
+    if (turns) playTurned(c, root, out);
 }
 
 void layerBar(const MangleCtx& c, const OpLayer& L, const NoteList& in, bool plays, const NoteList& carry, NoteList& out, NoteList& carryNext, NoteList& scratch) {
@@ -1447,7 +1560,7 @@ void arpTick(const MangleDef& m, const int* held, const int* heldVel, int nheld,
 }
 
 
-Json adoptFollow(const Json& in) {
+Json adoptFollow(const Json& in, bool each) {
     Json j = in;
     const std::unique_ptr<Song> kept(new Song(songFromJson(in))); // (a big thing for a small stack)
     const Song& s = *kept;
@@ -1459,6 +1572,7 @@ Json adoptFollow(const Json& in) {
         if (tr.mode == MODE_DRUMS) { tj.set("follow", "OFF"); continue; }
         // what each written note must be, for every place its pattern plays (section, pass); one answer or none
         std::map<std::pair<int, int>, int> want; // (pattern, note index) -> written
+        std::set<int> loose; // the patterns with no one answer (a riff heard over two chords, a mangle's)
         bool ok = true;
         const double D = DIV_STEPS[std::clamp(tr.div, 0, 4)];
         for (size_t si = 0; si < s.sections.size() && ok; ++si) {
@@ -1467,22 +1581,25 @@ Json adoptFollow(const Json& in) {
             const int p = s.scenes[size_t(scene)].pats[t];
             if (p < 0 || p >= int(tr.patterns.size())) continue;
             const Pattern& P = tr.patterns[size_t(p)];
-            if (P.len <= 0) { ok = false; break; }
-            if (!P.mangles.empty() || !P.subs.empty()) { ok = false; break; } // (through mangles it cannot be undone; a SUB's other variants are not rewritten)
+            if (loose.count(p)) continue;
+            // (through mangles it cannot be undone; a SUB's other variants are not rewritten)
+            if (P.len <= 0 || !P.mangles.empty() || !P.subs.empty()) { loose.insert(p); ok = each; continue; }
             const Chord home = homeChord(s, scene);
             const long steps = long(std::lround(double(s.sections[si].bars * s.sections[si].repeat) * 16 / D));
-            for (long k = 0; k < steps && ok; ++k)
-                for (size_t ni = 0; ni < P.notes.size() && ok; ++ni) {
+            bool one = true;
+            for (long k = 0; k < steps && one; ++k)
+                for (size_t ni = 0; ni < P.notes.size() && one; ++ni) {
                     const NoteEv& e = P.notes[ni];
                     if (e.s != int(k % P.len)) continue;
                     const long bars = long(std::floor(double(k) * D / 16 + 1e-9));
                     const double beat = double(bars) * 4 + std::floor(std::fmod(double(k) * D, 16) / 4 + 1e-6);
                     const int w = unfollowTrack(s, e.n, chordAt(s, scene, beat), home, FOLLOW_DEGREE);
-                    if (w < 0) { ok = false; break; }
+                    if (w < 0) { one = false; break; }
                     auto it = want.find({ p, int(ni) });
                     if (it == want.end()) want[{ p, int(ni) }] = w;
-                    else if (it->second != w) ok = false;
+                    else if (it->second != w) one = false;
                 }
+            if (!one) { loose.insert(p); ok = each; }
         }
         Json* pats = tj.find("patterns");
         // (the reader's patterns one for one with the JSON's, or the indexes would slip: a pattern it dropped or made)
@@ -1491,7 +1608,7 @@ Json adoptFollow(const Json& in) {
             ok = (*pats)[p]["notes"].size() == tr.patterns[p].notes.size(); // (a note the reader dropped: the indexes would slip)
         if (!ok || pats == nullptr) { tj.set("follow", "OFF"); continue; }
         for (const auto& kv : want) {
-            if (size_t(kv.first.first) >= pats->size()) continue;
+            if (size_t(kv.first.first) >= pats->size() || loose.count(kv.first.first)) continue;
             Json& pj = pats->at(size_t(kv.first.first));
             Json* notes = pj.find("notes");
             if (notes == nullptr || size_t(kv.first.second) >= notes->size()) continue;
@@ -1500,6 +1617,7 @@ Json adoptFollow(const Json& in) {
             if (nj.isArray()) nj.at(1) = Json(kv.second); else nj.set("n", kv.second);
         }
         tj.set("follow", "DEGREE");
+        if (!loose.empty()) tj.set("moved", int(loose.size())); // (for who asked: a song keeps no such thing)
     }
     if (Json* progs = j.find("progs")) // the home each is written against, kept when the chords are edited
         for (auto& q : progs->items()) if (q.isObject() && !q["home"].isObject() && q["chords"].size() > 0 && q["chords"][0].isObject()) q.set("home", q["chords"][0]);

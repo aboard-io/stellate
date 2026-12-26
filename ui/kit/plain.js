@@ -26,6 +26,7 @@ const ICONS = {
   back: 'M6 5v14M19 5l-9 7 9 7z', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2', redo: 'M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2',
   power: 'M12 3v9M7.200 6.600a7.500 7.500 0 1 0 9.600 0', left: 'M20 12H5M11 6l-6 6 6 6', right: 'M4 12h15M13 6l6 6-6 6', over: 'M12 20V5M6 11l6-6 6 6', under: 'M12 4v15M6 13l6 6 6-6',
   down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', loop: 'M4 12a6 6 0 0 1 6-6h9M16 3l3 3-3 3M20 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3',
+  play: 'M8 5l11 7-11 7z', copy: 'M9 9h11v11H9zM5 15V4h11',
   fwd: 'M9 6l6 6-6 6', back1: 'M15 6l-6 6 6 6', close: 'M6 6l12 12M18 6L6 18', more: 'M5 12h.01M12 12h.01M19 12h.01', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
   curve: 'M3 17c5 0 5-10 10-10s4 6 8 6', rows: 'M4 6h16M4 12h16M4 18h9', side: 'M4 5h16v14H4zM9.500 5v14', dock: 'M4 5h16v14H4zM4 14h16', whole: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', metro: 'M9 4h6l4 16H5zM12 15l6-9',
   mixer: 'M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4', zoomout: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6', zoomin: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6M11 8v6',
@@ -37,19 +38,19 @@ const icon = (name, size = 18, w = 2.2) => { const d = ICONS[name] || ICONS.keys
 
 /** what the arrows, Home, End and a double click do, for anything with a value */
 function valued(e, o, show) {
-  const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), snap = v => clamp(Math.round(v / step) * step, lo, hi);
+  const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), snap = (v, by = step) => clamp(+(Math.round(v / by) * by).toFixed(6), lo, hi);
   let v = clamp(o.value ?? lo, lo, hi);
   const text = () => o.format ? o.format(v) : root.S88L10n ? root.S88L10n.number(Math.round(v)) : String(Math.round(v));
   const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); if (o.short) e.dataset.short = o.short(v); show(o.place ? o.place(v) : (v - lo) / (hi - lo || 1), text(), live); };
   // (a value between two steps stays as it is until it is turned)
-  const put = (n, id, live) => { if (n !== v) n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
+  const put = (n, id, live, by) => { if (n !== v) n = snap(n, by); if (n !== v) { v = n; paint(live); o.set(v, id); } };
   e.put = put;
   e.sees = (n, live) => { v = clamp(n, lo, hi); paint(live); }; // (turned by something else: a picture's handle)
   e.setAttribute('role', 'slider'); e.setAttribute('aria-label', o.label); e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', hi);
   e.tabIndex = o.disabled ? -1 : 0; if (o.disabled) e.setAttribute('aria-disabled', 'true'); if (o.id) e.dataset.k = o.id; if (o.song) e.dataset.song = o.song; // (song: where its number is in the song, when its id is not that)
   e.addEventListener('keydown', ev => {
-    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key], big = Math.max(step, (hi - lo) / 100);
-    if (d && !o.disabled) { ev.preventDefault(); ev.stopPropagation(); put(v + d * big, 'key:' + o.id); }
+    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key], big = o.arrow || Math.max(step, (hi - lo) / 100);
+    if (d && !o.disabled) { ev.preventDefault(); ev.stopPropagation(); put(v + d * (o.fine && (ev.shiftKey || ev.altKey) ? o.fine : big), 'key:' + o.id, false, o.fine); }
     else if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); put(ev.key === 'Home' ? lo : hi, 'key:' + o.id); }
   });
   /** puts it back where it is made to stand; null when it has no such place */
@@ -60,7 +61,7 @@ function valued(e, o, show) {
     if (o.disabled || ev.button) return;
     ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); try { e.setPointerCapture(ev.pointerId); } catch { /* (it is up already) */ }
     const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, far = q => Math.hypot(q.clientX - from.x, q.clientY - from.y) > 4;
-    let moved = false; const move = q => { moved = moved || far(q); put(o.at(q, from, lo, hi), id, true); };
+    let moved = false; const move = q => { moved = moved || far(q); put(o.at(q, from, lo, hi), id, true, o.fine && q.shiftKey ? o.fine : step); };
     const up = () => { root.S88Plain.dragging = false; paint(false); if (moved || v !== from.v || !o.pressed?.(from)) o.done && o.done(); };
     // (a second finger takes it back: ui/kit/hold.js. A page with no song has nothing to take back)
     if (root.S88Hold && root.S88Doc?.provisional) { if (!root.S88Hold.start(ev, { move, end: up, cancel() { v = from.v; moved = true; up(); } })) return; }
@@ -84,24 +85,27 @@ function valued(e, o, show) {
  *    label, about        what it is called; a line on what it does
  *    value, def          where it stands, and where a double click puts it (a notch marks the place)
  *    min, max, step      how far it goes, and by how much
+ *    arrow, fine         how much an arrow moves it, when that is no hundredth of the way; and with Shift or Alt, which a drag with Shift
+ *                        goes by too, and a number typed to a tenth of
  *    curve               {to(share), from(value)}: where a value stands along the bar, when that is not even: hertz, seconds, decibels
  *    mid                 it fills from the middle, or from this value: pan, gain, tuning
  *    format, parse       the value in words, and words as a value (what is typed)
  *    marks               [value, ...] or [[value, name], ...]: places it catches on as it is dragged
- *    moves               [{by, name}]: what moves it, by how much of its length either way: drawn as a span along the edge
+ *    ofSong              its number as the song has it, as a value of this bar, where the two are not the same: a level, a time
  *    meter               it has a level to show behind it: set --m, 0 to 1
  *    up, thin, bare      standing; low, for a row in a list; with no words, where the page says them beside it
  *    icon, color         a small picture (an element), and the colour of its kind
  *    set(v, gesture), done()
  *  Drag it; hold Shift for a fifth of the speed; the arrows, Page Up and Down, Home and End; a number typed on it, or Enter, or a press
- *  on its number, to type one; a double click puts it back. e.sees(v) shows a value that something else has set; e.typed() asks for one */
+ *  on its number, to type one; a double click puts it back, or where it has no such
+ *  place asks for a number. e.sees(v) shows a value that something else has set; e.typed() asks for one */
 function range(o) {
   const lo = o.min ?? 0, hi = o.max ?? 100, C = o.curve, span = hi - lo || 1; let up = !!o.up;
   const place = C ? v => clamp(C.from(v), 0, 1) : v => clamp((v - lo) / span, 0, 1), value = C ? C.to : f => lo + f * span;
   const mid = o.mid === true ? 0.5 : typeof o.mid === 'number' ? place(o.mid) : 0, rest = o.def == null ? null : place(o.def);
   const marks = (o.marks || []).map(m => Array.isArray(m) ? m : [m, '']), at = (f, more) => ({ style: { '--r': f.toFixed(4) }, ...more });
   const e = h('div', { class: ['rg', o.thin && 'thin', o.bare && 'bare', o.disabled && 'off'].filter(Boolean).join(' '), title: o.about || o.label },
-    h('span', { class: 'rg-way' }, o.meter && h('em'), h('i'), (o.moves || []).map(m => h('s', { title: m.name, style: { '--by': Math.min(1, Math.abs(m.by)) } })),
+    h('span', { class: 'rg-way' }, o.meter && h('em'), h('i'),
       marks.map(m => h('q', at(place(m[0]), { title: m[1] || null }))), rest != null && rest > 0.01 && rest < 0.99 && h('q', at(rest, { class: 'def', title: root.S88L10n ? root.S88L10n.t('control-usual') : null })), h('u')),
     o.icon && h('span', { class: 'rg-pic' }, o.icon), h('b', null, o.label), h('output'));
   if (o.color) e.style.setProperty('--c', o.color);
@@ -114,16 +118,19 @@ function range(o) {
   // (a press on the number that turns nothing asks for one: a finger has no Enter to press)
   const pressed = ({ x, y }) => { const r = out.getBoundingClientRect(), room = 8; if (!r.width || x < r.left - room || x > r.right + room || y < r.top - room || y > r.bottom + room) return false; e.typed(); return true; };
   valued(e, { ...o, place, pressed, at: (ev, from) => { const f = along(ev, from); return f === place(from.v) ? from.v : caught(f, ev); } }, (f, text, live) => { e.share = f; e.classList.toggle('home', rest != null && Math.abs(f - rest) < 0.025); e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
+  /** where a number of the song stands along it (ui/mod-live.js) */
+  e.shareOf = v => place(clamp(o.ofSong ? o.ofSong(v) : v, lo, hi));
   /** a share of its length, as a hand on a picture of it gives it (strip, below) */
   e.turn = (f, id, live = true) => e.put(value(clamp(f, 0, 1)), id, live); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
   e.typed = first => {
     if (o.disabled || e.querySelector('input')) return;
     const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }), was = first == null ? box.value : null; let over = false;
-    const end = keep => { if (over) return; over = true; const n = !keep || box.value === was ? NaN : o.parse ? o.parse(box.value) : root.S88Typed.read(o, box.value, e.dataset.now || ''); root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags)); o.done && o.done(); } };
+    const end = keep => { if (over) return; over = true; const n = !keep || box.value === was ? NaN : o.parse ? o.parse(box.value) : root.S88Typed.read(o, box.value, e.dataset.now || ''); root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags), false, o.fine && o.fine / 10); o.done && o.done(); } };
     for (const k of ['pointerdown', 'dblclick']) box.addEventListener(k, ev => ev.stopPropagation());
     box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { end(ev.key === 'Enter'); e.focus({ preventScroll: true }); } });
     box.addEventListener('blur', () => end(true)); e.append(box); root.S88Plain.typing = box; box.focus(); if (first == null) box.select(); else box.setSelectionRange(first.length, first.length);
   };
+  if (!e.back && !o.disabled) e.addEventListener('dblclick', () => e.typed());
   e.addEventListener('keydown', ev => { if (ev.target !== e || ev.metaKey || ev.ctrlKey || ev.altKey) return; const digit = /^[0-9.,-]$/.test(ev.key); if (digit || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); e.typed(digit ? ev.key : null); } });
   return e;
 }
@@ -144,6 +151,8 @@ function strip(o) {
   const shares = () => Object.fromEntries(Object.entries(o.parts).map(([k, p]) => [k, p.share]));
   const dots = o.handles.map(q => {
     const mine = [q.x && o.parts[q.x[0]], q.y && o.parts[q.y]].filter(Boolean), d = h('i', { role: 'slider', tabindex: 0, 'aria-label': q.label, title: q.label }); d.dataset.song = mine[0].dataset.song || mine[0].dataset.k || '';
+    // (up and down it is another setting: what is dropped on it asks which)
+    if (q.x && mine[1]) d.dataset.songY = mine[1].dataset.song || mine[1].dataset.k || '';
     // Restore focus to the handle after a redraw, not to its first slider.
     if (d.dataset.song) d.dataset.k = 'shape.' + d.dataset.song;
     // (its number is that of the first setting it moves, and its words are those of both)
@@ -185,6 +194,24 @@ function strip(o) {
     if (!due && !e.classList.contains('turning'))
       due = requestAnimationFrame(() => { due = 0; draw(); });
   };
+  /** WHAT MOVES IT, SEEN (ui/mod-live.js). NOW: the shares as they are at this moment, drawn as a second line with a second dot for each
+   *  handle that is moved. FAR: {key: [low, high]}, how far each can be taken, drawn as a line through the handle. No NOW: none of it */
+  let ghost = null;
+  e.ghost = (now, far) => {
+    if (!now) { if (ghost) for (const q of [ghost.line, ghost.far, ...ghost.dots.map(z => z[0])]) q.remove(); ghost = null; return; }
+    if (!ghost) {
+      const own = dots.filter(([, q]) => far[q.x?.[0]] || far[q.y]).map(([, q]) => [h('u', { class: 'now' }), q]);
+      ghost = { line: document.createElementNS(NS, 'path'), far: document.createElementNS(NS, 'path'), dots: own };
+      ghost.line.setAttribute('class', 'now'); ghost.far.setAttribute('class', 'far'); svg.append(ghost.far, ghost.line);
+      way.append(...own.map(z => z[0]));
+    }
+    const f = shares(), all = { ...f, ...now }, at = ([x, y]) => n(x * 100) + ' ' + n(100 - y * 100);
+    ghost.line.setAttribute('d', o.path(all).map((q, i) => (i ? 'L' : 'M') + at(q)).join(''));
+    for (const [d, q] of ghost.dots) { const [x, y] = q.at(all); d.style.left = n(x * 100) + '%'; d.style.bottom = n(y * 100) + '%'; }
+    const ways = ghost.dots.flatMap(([, q]) => [q.x?.[0], q.y].filter(k => far[k]).map(k => far[k].map(v => at(q.at({ ...f, [k]: v })))));
+    ghost.far.setAttribute('d', ways.map(([a, b]) => 'M' + a + 'L' + b).join(''));
+  };
+  e.parts = o.parts;
   /** so many whole lines high */
   e.redraw = draw; e.rise = n => { e.style.setProperty('--rise', n); e.classList.toggle('tall', n > 2); return e; };
   draw(); return e;
@@ -196,12 +223,13 @@ const knob = o => range(o), slider = o => range({ thin: true, bare: true, ...o }
 const choice = (label, items, now, pick) => h('div', { class: 'pl-seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === now), 'data-k': label + ':' + v, onclick: () => pick(v) }, t)));
 
 /** WHAT A MODULE CAN HAVE DONE TO IT, always in sight and in the same order: on or off, earlier, later, taken out. o: { id, name, on,
- *  power(), earlier(), later(), remove(), first, last, down: the modules lie under each other } */
+ *  power(), earlier(), later(), copy(), remove(), first, last, down: the modules lie under each other } */
 const tools = o => {
   const one = (what, sign, label, go, more) => go && h('button', { type: 'button', class: 'pl-b pl-q pl-tool', 'data-k': o.id + '.' + what, 'aria-label': label, title: label, onclick: go, ...more }, icon(sign, 16));
   return [one('on', 'power', msg('fxface-switch', { name: o.name }), o.power, { class: 'pl-b pl-q pl-tool power', 'aria-pressed': String(!!o.on) }),
     one('earlier', o.down ? 'over' : 'left', msg('kit-move-earlier', { name: o.name }), o.earlier, { disabled: !!o.first }),
     one('later', o.down ? 'under' : 'right', msg('kit-move-later', { name: o.name }), o.later, { disabled: !!o.last }),
+    one('copy', 'copy', msg('kit-copy', { name: o.name }), o.copy),
     one('remove', 'close', msg('fxface-remove', { name: o.name }), o.remove)].filter(Boolean);
 };
 
@@ -243,14 +271,29 @@ function menu(at, items, o = {}) {
   box.style.left = clamp(r.left, 8, innerWidth - b.width - 8) + 'px';
   box.style.top = (r.bottom + b.height + 8 < innerHeight || r.top < b.height ? clamp(r.bottom + 5, 8, Math.max(8, innerHeight - b.height - 8)) : r.top - b.height - 5) + 'px';
   const away = ev => { if (!box.contains(ev.target) && !ev.target.closest?.('.fb, .fb-layer')) { dismissed.add(ev); closeMenu(); } }; // (a comment can be about what is in the menu: ui/feedback.js)
+  // (what it was asked from may have been drawn again meanwhile)
+  const back = () => (at.isConnected === false ? at.dataset?.k && document.querySelector(`[data-k="${CSS.escape(at.dataset.k)}"]`) : at)?.focus?.({ preventScroll: true });
   const key = ev => {
-    if (ev.key === 'Escape') { ev.stopPropagation(); closeMenu(); /* (what it was asked from may have been drawn again meanwhile) */ (at.isConnected ? at : at.dataset?.k && document.querySelector(`[data-k="${at.dataset.k}"]`))?.focus?.(); return; }
-    const all = [...box.querySelectorAll('button')], d = { ArrowDown: 1, ArrowUp: -1 }[ev.key];
-    if (d) { ev.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); }
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeMenu(); return; }
+    const on = document.activeElement, items = [...box.querySelectorAll('button:not(:disabled)')], step = { ArrowDown: 1, ArrowUp: -1 }[ev.key], go = e => { ev.preventDefault(); ev.stopPropagation(); e?.focus(); };
+    if (ev.key === 'Tab') { // (round and round: the page behind is not where it leads)
+      const all = [...box.querySelectorAll('button, input, select, a[href], [tabindex="0"]')].filter(e => !e.disabled && e.tabIndex >= 0 && e.getClientRects().length);
+      return go(all[(all.indexOf(on) + (ev.shiftKey ? -1 : 1) + all.length) % all.length]);
+    }
+    if (on.matches('select') || !items.length) return;
+    if (step) return go(items[items.includes(on) ? (items.indexOf(on) + step + items.length) % items.length : step > 0 ? 0 : items.length - 1]);
+    if (!items.includes(on)) return;
+    if (ev.key === 'Home' || ev.key === 'End') return go(items.at(ev.key === 'Home' ? 0 : -1));
+    // (a letter goes to the next one that begins with it)
+    if (/^[\p{L}\p{N}]$/u.test(ev.key) && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      const i = items.indexOf(on), begins = e => e.textContent.trim().toLowerCase().startsWith(ev.key.toLowerCase());
+      go([...items.slice(i + 1), ...items.slice(0, i + 1)].find(begins));
+    }
   };
   // (closed again before this runs, it must not listen: it would shut every menu after it)
   setTimeout(() => { if (box.isConnected) document.addEventListener('pointerdown', away, true); }); box.addEventListener('keydown', key);
-  shut = () => { shut = null; document.removeEventListener('pointerdown', away, true); box.remove(); };
+  // (the keyboard was in it: it goes back to what the menu is of, before what was chosen is done)
+  shut = () => { const held = box.contains(document.activeElement); shut = null; document.removeEventListener('pointerdown', away, true); box.remove(); if (held) back(); };
   const first = box.querySelector('input, [aria-checked=true], button'); if (first) first.focus({ preventScroll: false });
   return box;
 }

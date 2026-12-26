@@ -7,62 +7,23 @@
     "part": "css=[data-in=room]",
     "pad": 0,
     "marks": [
-      [
-        322,
-        126
-      ],
-      [
-        464,
-        126
-      ],
-      [
-        528,
-        126
-      ],
-      [
-        682,
-        126
-      ],
-      [
-        1322,
-        126
-      ],
-      [
-        331,
-        184
-      ],
-      [
-        666,
-        200
-      ],
-      [
-        331,
-        260
-      ],
-      [
-        496,
-        434
-      ],
-      [
-        322,
-        484
-      ],
-      [
-        668,
-        484
-      ],
-      [
-        1098,
-        484
-      ],
-      [
-        1412,
-        484
-      ]
+      "css=.r-harmony [data-k=h-part]",
+      "css=.r-harmony [data-k=h-key]",
+      "css=.r-harmony [data-k=h-scale]",
+      "css=.r-harmony [data-k=h-loop]",
+      "css=.r-harmony [data-k=h-smooth]",
+      "css=.r-harmony [data-k=h-notes]",
+      "css=.r-harmony [data-k=known]",
+      "css=.r-harmony [data-k=ch0]",
+      "css=.r-harmony [data-k=h-add]",
+      "css=.r-harmony .h-hand",
+      "css=.r-harmony .h-next .pl-seg",
+      "css=.r-harmony .h-card",
+      "css=.r-harmony .h-fitting"
     ],
     "size": [
-      1740,
-      942
+      1440,
+      1240
     ]
   }
 }

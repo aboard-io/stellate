@@ -7,6 +7,7 @@
 
 const FF = {};
 const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+const bpmIn = b => (root.S88 || require('../../model.js')).bpmIn(b); // (as slow and as fast as a tempo goes: ui/model.js)
 const finite = (v, def = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : def);
 
 FF.TIME_BASES = ['SECONDS', 'BEATS', 'SMPTE'];
@@ -17,12 +18,12 @@ FF.SMPTE_RATES = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60];
 
 // ======================================================================= Tempo integration
 function sortedTempo(song) {
-  const base = clamp(finite(song && song.bpm, 120), 20, 300);
+  const base = bpmIn(finite(song && song.bpm, 120));
   const pts = song && Array.isArray(song.tempo) ? song.tempo : [];
   if (!pts.length) return { base, pts: [] };
   const clean = pts
     .filter(p => p && typeof p.bar === 'number' && typeof p.bpm === 'number')
-    .map(p => ({ bar: Math.max(0, p.bar), bpm: clamp(p.bpm, 20, 300), to: p.to || 'HOLD' }))
+    .map(p => ({ bar: Math.max(0, p.bar), bpm: bpmIn(p.bpm), to: p.to || 'HOLD' }))
     .sort((a, b) => a.bar - b.bar);
   return { base, pts: clean };
 }

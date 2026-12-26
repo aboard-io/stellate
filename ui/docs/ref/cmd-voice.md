@@ -259,7 +259,7 @@ voice.cons value=60
 ```
 
 ```result
-song.tracks[6].patch.ops[0].cons: was 100, now 60
+song.tracks[6].patch.ops[0].cons: was 50, now 60
 ```
 
 See also: [`voice.diction`](cmd-voice.md#voice-diction), [`voice.breath`](cmd-voice.md#voice-breath).
@@ -346,7 +346,7 @@ voice.engine value=1
 ```
 
 ```result
-song.tracks[6].patch.ops[0].engine: was 5, now 1
+song.tracks[6].patch.ops[0].engine: was 6, now 1
 ```
 
 See also: [`voice.singerEngine`](cmd-voice.md#voice-singerengine), [`voice.style`](cmd-voice.md#voice-style), [Voices and lyrics](../voices.md).
@@ -1832,7 +1832,7 @@ voice.ring value=50
 ```
 
 ```result
-song.tracks[6].patch.ops[0].singRing: was 15, now 50
+song.tracks[6].patch.ops[0].singRing: was 100, now 50
 ```
 
 See also: [`voice.effort`](cmd-voice.md#voice-effort), [`voice.style`](cmd-voice.md#voice-style).
@@ -2145,7 +2145,13 @@ op.kind k=0 type="VOICE"
 voice.sung t=6 as="FOLK"
 ```
 
-The song does not change.
+```result
+song.tracks[6].patch.filter: was 1, now 0
+song.tracks[6].patch.speech.vib: was 30, now 0
+song.tracks[6].patch.speech.glide: was 35, now 0
+song.tracks[6].patch.ops[0].style: removed
+and 1 more changes
+```
 
 See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.phrasing`](cmd-voice.md#voice-phrasing).
 
@@ -2200,10 +2206,7 @@ op.kind k=0 type="VOICE"
 voice.type value=2
 ```
 
-```result
-song.tracks[6].patch.ops[0].voiceType: was 1, now 2
-song.tracks[6].patch.ops[0].voice: added a map
-```
+The song does not change.
 
 See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.style`](cmd-voice.md#voice-style), [`voice.own.len`](cmd-voice.md#voice-own-len), [`preset.load`](cmd-sound.md#preset-load).
 
@@ -2258,7 +2261,7 @@ voice.vibDelay value=600
 ```
 
 ```result
-song.tracks[6].patch.ops[0].vibDelay: was 250, now 600
+song.tracks[6].patch.ops[0].vibDelay: was 500, now 600
 ```
 
 See also: [`voice.vib`](cmd-voice.md#voice-vib), [`voice.vibRate`](cmd-voice.md#voice-vibrate).

@@ -25,7 +25,9 @@ effect "SPL ECHO"
   line echoR = 2
   state darkL = 0
   state darkR = 0
-  let secs = (1 + floor(TIME * 15.99)) * 15 / bpm
+  # A time too long for the line halves until it fits, and stays in step.
+  let whole = (1 + floor(TIME * 15.99)) * 15 / bpm
+  let secs = whole * exp2(0 - max(0, ceil(log2(whole / 2) - 0.000001)))
   let c = 1 - exp(-6.2831853 * (200 + 8000 * TONE) / sr)
   let backL = tap(echoL, secs)
   let backR = tap(echoR, secs)

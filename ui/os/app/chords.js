@@ -123,6 +123,8 @@ const libAt = (/** @type {Song} */ s, /** @type {number} */ i) => { const x = A.
 // selected polyphonic track, then another audible polyphonic track.
 let releaseChord = /** @type {null | (()=>void)} */ (null);
 const hear = (/** @type {ChordLike} */ ch, /** @type {Song} */ s) => A.hearNotes(H.spell(ch,s,60), s);
+/** chord I of a sequence, as it lies after the others there */
+const hearIn = (/** @type {ChordLike[]} */ chs, /** @type {number} */ i, /** @type {Song} */ s) => { const v = H.voiced(chs, s)[i]; if (v && v.notes.length) A.hearNotes(v.notes, s); };
 // notes heard for a moment on the track chosen (or the first that sounds): a chord edited, a note on VOICES pressed
 A.hearNotes = (notes, s) => {
   const audible=(/** @type {Track} */ tr)=>(tr.level??80)>0 && !A.trackListen(s,tr).silent &&
@@ -222,7 +224,7 @@ const slotAt = (chs, b) => { const T = seqBeats(chs); if (!T || !chs.length) ret
   for (let i = 0, at = 0; i < chs.length; i++) { const l = Math.max(0.25, +(chs[i].beats || 4)); if (x < l) return { i, end: lap + at + l }; x -= l; at += l; }
   return { i: chs.length - 1, end: lap + T }; };
 // the loop's clock: beats since it started at the song's tempo (a tempo change starts a new stretch at the beat reached)
-const loopBeats = () => { const bpm = Math.max(20, (M.song && M.song.bpm) || 120), t = nowMs();
+const loopBeats = () => { const bpm = (M.song && M.song.bpm) || 120, t = nowMs();
   if (bpm !== LOOP.bpm) { LOOP.b0 += (t - LOOP.t0) * LOOP.bpm / 60000; LOOP.t0 = t; LOOP.bpm = bpm; }
   return LOOP.b0 + (t - LOOP.t0) * bpm / 60000; };
 // the keys: three partials, a quick strike that settles and fades, a short release when the chord changes
@@ -234,7 +236,7 @@ const keysSound = (/** @type {number} */ id) => {
     if (id !== LOOP.gen || !LOOP.on) return null;
     const s = /** @type {Song} */ (M.song), pr = loopProg();
     if (!pr || !pr.chords.length) { A.chordLoop.stop(); return null; }
-    const chs = pr.chords, per = Math.max(20, s.bpm || 120) / 60 / LOOP_RATE, L2 = new Float32Array(size);
+    const chs = pr.chords, per = (s.bpm || 120) / 60 / LOOP_RATE, L2 = new Float32Array(size);
     for (let k = 0; k < size; k++, beat += per) {
       if (beat >= end) { // the next chord: what sounds now lets go, but a pedal held on
         const at = slotAt(chs, beat), v = H.voiced(chs, s)[at.i]; end = at.end;
@@ -259,7 +261,7 @@ const keysSound = (/** @type {number} */ id) => {
 A.chordLoop = {
   start(p) {
     if (!M.song || !PS(M.song)[p] || !PS(M.song)[p].chords.length) return false;
-    LOOP.gen++; Object.assign(LOOP, { on: true, p, id: PS(M.song)[p].id, t0: nowMs(), b0: 0, bpm: Math.max(20, M.song.bpm || 120) });
+    LOOP.gen++; Object.assign(LOOP, { on: true, p, id: PS(M.song)[p].id, t0: nowMs(), b0: 0, bpm: M.bpmIn(M.song.bpm) });
     LOOP.audio = !!(L.streamTest && L.streamTest(keysSound(LOOP.gen), LOOP_RATE));
     return true;
   },
@@ -298,6 +300,14 @@ const hasPedal = (/** @type {Chord[]} */ chs) => chs.some(ch => !!ch.pedal);
 const setProg = (/** @type {CommandCtx} */ c, /** @type {number} */ p, /** @type {Chord[]} */ chords) => { U.chords.sel = Math.min(U.chords.sel, chords.length - 1); return sync(c.s, [O.set(CP(p), chords)]); };
 const progHas = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length > 0;
 const progWhy = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => PS(c.s)[a.p] ? 'The sequence has no chords yet' : 'No such sequence';
+// the inversion next to this one, D up or down (null: there is none that way). A chord with a bass or notes of its own goes from
+// where its lowest note lies among them
+const nextTurn = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => {
+  const list = PS(s)[a.p].chords, all = window.S88ChordWhy.inversions(list, s, a.i), at = all.findIndex(v => v.on), d = a.d < 0 ? -1 : 1;
+  if (at >= 0) return all[at + d] || null;
+  const low = H.voiced(list, s)[a.i].tones[0];
+  return (d > 0 ? all.find(v => v.low > low) : all.filter(v => v.low < low).pop()) || null;
+};
 // a chord sent whole (prog.chords, SPL): its fields checked and kept in range, null when it is not a chord
 /** @param {any} x @returns {Chord | null} */
 const chordIn = x => {
@@ -366,17 +376,23 @@ C.defs('global', [
   // the page's two views: SEQUENCE (the circle of fifths, the sequence drawn on it, and the table of its chords) and
   // VOICES (each chord's notes, dragged to voice it, and how the voices move)
   { id: 'chord.select', args: { i: 'int', p: 'int' }, label: 'A CHORD', icon: 'chord', requires: ['chords.chord'], tip: (c, a) => okChord(c, a) ? 'Edit ' + H.name(PS(c.s)[a.p].chords[a.i], c.s) : '', gen: chordArgs,
-    run: (c, a) => { U.chords.p = a.p; U.chords.sel = a.i; hear(PS(c.s)[a.p].chords[a.i], c.s); } },
+    run: (c, a) => { U.chords.p = a.p; U.chords.sel = a.i; hearIn(PS(c.s)[a.p].chords, a.i, c.s); } },
   { id: 'chord.deg', get: (c, a) => { const ch = (PS(c.s)[a.p].chords[a.i] || {}); return ch.root ? 7 : Math.max(0, H.DEGREES.indexOf(String(ch.deg || 'I').replace(/^[b#]/, '').toUpperCase())); }, opts: () => H.DEGREES.concat(['ROOT']), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'DEGREE', noIcon: 'a choice', requires: ['chords.chord'], tip: 'The chord\'s degree in the song\'s key, or a fixed ROOT', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 8) }) : null; },
     run: (c, a) => a.value >= 7 ? setChord(c, a, { root: H.rootNames(c.s)[H.rootPc(PS(c.s)[a.p].chords[a.i], c.s)], deg: '' }) : setChord(c, a, { deg: H.DEGREES[a.value], root: '' }) },
   { id: 'chord.root', get: (c, a) => H.rootPc(PS(c.s)[a.p].chords[a.i] || {}, c.s), opts: (c,a) => H.rootNames(c.s,PS(c.s)[a.p]?.chords[a.i]?.root), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'ROOT', noIcon: 'a choice', requires: ['chords.chord'], tip: 'A fixed root note (it does not follow the key)', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 12) }) : null; }, run: (c, a) => setChord(c, a, { root: H.rootNames(c.s,PS(c.s)[a.p].chords[a.i].root)[a.value], deg: '' }) },
   { id: 'chord.q', get: (c, a) => Math.max(0, H.QUALS.indexOf((PS(c.s)[a.p].chords[a.i] || {}).q)), opts: () => H.QUALS, args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'QUALITY', noIcon: 'a choice', requires: ['chords.chord'], tip: 'The chord\'s quality: major, minor, sevenths, suspended ...', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, H.QUALS.length) }) : null; }, run: (c, a) => setChord(c, a, { q: H.QUALS[a.value] }) },
   { id: 'chord.inv', get: (c, a) => ((PS(c.s)[a.p].chords[a.i] || {}).inv || 0) | 0, opts: () => ['ROOT POS', '1ST INV', '2ND INV', '3RD INV'], args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'INVERSION', noIcon: 'a choice', requires: ['chords.chord'], tip: 'Which tone is lowest: root position, first, second, third inversion', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 4) }) : null; }, run: (c, a) => setChord(c, a, { inv: clamp(a.value | 0, 0, 3), voicing: '' }) }, // (notes dragged on VOICES would hide it)
+  // one step through the inversions there are, in the order of the lowest note as it sounds here (S88ChordWhy), and no further
+  // than the last. A slash bass and notes of its own give way: they would hide it
+  { id: 'chord.invert', args: { d: 'int', i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: (c, a) => a.d < 0 ? 'INVERT DOWN' : 'INVERT UP', icon: 'chord', requires: ['chords.chord'], when: (c, a) => okChord(c, a) && !!nextTurn(c.s, a),
+    whyNot: 'There is no inversion further that way', tip: (c, a) => { const v = okChord(c, a) ? nextTurn(c.s, a) : null; return v ? 'Turn it to ' + v.name : 'Turn the chord so that another of its notes is the lowest'; },
+    gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { d: r() < 0.5 ? -1 : 1 }) : null; },
+    run: (c, a) => { const v = nextTurn(c.s, a); return v ? setChord(c, a, { inv: v.inv, voicing: '', bass: '' }) : []; } },
   { id: 'chord.bass', get: (c, a) => { const b = (PS(c.s)[a.p].chords[a.i] || {}).bass; return b ? H.rootPc({root:b},c.s) : -1; }, opts: (c,a) => /** @type {{ label: string, tip?: string, value: number }[]} */ ([{ label: '—', tip: 'No bass note', value: -1 }]).concat(H.rootNames(c.s,PS(c.s)[a.p]?.chords[a.i]?.bass).map((n, k) => ({ label: n, value: k }))), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'BASS NOTE', noIcon: 'a choice', requires: ['chords.chord'], tip: 'A bass note under the chord (a slash chord), or none', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 13) - 1 }) : null; }, run: (c, a) => setChord(c, a, { bass: a.value >= 0 ? H.rootNames(c.s,PS(c.s)[a.p].chords[a.i].bass)[a.value] : '' }) },
   { id: 'chord.beats', args: { beats: 'int?', i: 'int', p: 'int', value: 'int?' }, get: (c, a) => ((PS(c.s)[a.p].chords[a.i] || {}).beats || 0) | 0, range: { min: 1, max: 64, step: 1, def: 4 }, writes: ['progs', 'prog'], label: 'CHORD LENGTH', noIcon: 'a drag', requires: ['chords.chord'], tip: 'How many beats the chord lasts', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { beats: 1 + rnd(r, 16) }) : null; },
     run: (c, a) => { const b = clamp(Math.round(a.value != null ? a.value : a.beats), 1, 64); return PS(c.s)[a.p].chords[a.i].beats === b ? [] : sync(c.s, [O.set(CP(a.p, a.i).concat('beats'), b)]); } },
   { id: 'chord.add', args: { i: 'int', p: 'int', chord: 'obj?' }, label: 'ADD A CHORD', icon: 'plus', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length < 512 && (a.i == null || (a.i >= -1 && a.i < PS(c.s)[a.p].chords.length)) /* (not past the sequence's end: one shortened since, by a band path) */, tip: 'Add a chord after this one', gen: (c, r) => { const x = progArgs(c, r); return Object.assign(x, { i: PS(c.s)[x.p].chords.length - 1 }); },
-    run: (c, a) => { const chs = PS(c.s)[a.p].chords, prev = chs[a.i], ch = a.chord || (prev ? H.suggest(prev, c.s)[0] : { deg: 'I', q: H.diatonic('I', c.s), inv: 0, beats: 4 }), at = (a.i == null ? chs.length - 1 : a.i) + 1; U.chords.p = a.p; U.chords.sel = at; hear(ch, c.s);
+    run: (c, a) => { const chs = PS(c.s)[a.p].chords, prev = chs[a.i], ch = a.chord || (prev ? H.suggest(prev, c.s)[0] : { deg: 'I', q: H.diatonic('I', c.s), inv: 0, beats: 4 }), at = (a.i == null ? chs.length - 1 : a.i) + 1; U.chords.p = a.p; U.chords.sel = at; hearIn([...chs.slice(0, at), ch, ...chs.slice(at)], at, c.s);
       if (hasPedal(chs)) { const add = /** @type {Chord} */ (Object.assign({}, ch)); delete add.pedal; return setProg(c, a.p, keepPedals(chs, (cs, rs) => { cs.splice(at, 0, add); rs.splice(at, 0, at > 0 && rs[at - 1] && rs[at] === rs[at - 1] ? rs[at - 1] : null); return [cs, rs]; })); } // (put inside a pedal, it holds under the new chord too)
       return sync(c.s, [O.insert(CP(a.p), at, ch)]); } },
   { id: 'chord.suggest', args: { chord: 'obj', i: 'int', p: 'int' }, label: 'WHAT COMES NEXT', icon: 'star', when: (c, a) => okChord(c, a) && !!a.chord, tip: (c, a) => a.chord ? 'Add ' + H.name(a.chord, c.s) + ' after this one' : '', gen: (c, r) => { const x = chordArgs(c, r); if (!x) return null; const sg = H.suggest(PS(c.s)[x.p].chords[x.i], c.s); return Object.assign(x, { chord: sg[rnd(r, sg.length)] }); },
@@ -398,6 +414,8 @@ C.defs('global', [
       if (was.pedal) ch.pedal = O.clone(was.pedal); if (was.addBass) ch.addBass = 1; return putChord(c, a, ch); } },
   // ---- the harmony cube (docs/CUBE.md part two, step 3): walk the lattice from a chord, a sequence from a path, the
   // song's frame moved (a key change). The sequences stay the truth: the cube is a way to see and edit them.
+  { id: 'prog.smooth', args: { p: 'int' }, writes: ['progs', 'prog'], label: 'SMOOTH BASS', icon: 'chord', when: (c, a) => progHas(c, a), whyNot: progWhy, tip: 'Choose inversions that help the bass move in smaller steps', gen: progArgs,
+    run: (c, a) => { const was = PS(c.s)[a.p].chords, now = window.S88ChordWhy.smooth(was, c.s); return now.some((x, i) => x !== was[i]) ? setProg(c, a.p, now) : []; } },
   { id: 'chord.walk', args: { i: 'int', move: 'str', p: 'int' }, label: (c, a) => WALKS[a.move] || 'WALK THE LATTICE', icon: 'chord', when: (c, a) => okChord(c, a) && H.MOVES.includes(a.move) && PS(c.s)[a.p].chords.length < 512,
     whyNot: (c, a) => okChord(c, a) && !H.MOVES.includes(a.move) ? 'A move is P, L, R, UP or DOWN' : '',
     tip: (c, a) => { if (!okChord(c, a) || !H.MOVES.includes(a.move)) return 'One step on the lattice from this chord, added after it'; const ch = PS(c.s)[a.p].chords[a.i], to = H.walk(ch, c.s, a.move); return 'Add ' + H.name(to, c.s) + ' after ' + H.name(ch, c.s) + (a.move === 'UP' || a.move === 'DOWN' ? ': a fifth ' + a.move.toLowerCase() + ', one note kept' : ': two notes kept'); },
@@ -422,7 +440,7 @@ C.defs('global', [
     whyNot: (c, a) => PS(c.s)[a.p] ? 'Move the point first: the triads it passed are the chords' : 'No such sequence',
     tip: 'The triads the point passed, each held as long as the point stayed',
     gen: (c, r) => ({ p: rnd(r, PS(c.s).length), places: Array.from({ length: 2 + rnd(r, 5) }, (_, i) => ({ x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: i * 500 })) }),
-    run: (c, a) => { const beatMs = 60000 / Math.max(20, c.s.bpm || 120), pl = /** @type {{ x: number, y: number, z: number, t: number }[]} */ (a.places);
+    run: (c, a) => { const beatMs = 60000 / (c.s.bpm || 120), pl = /** @type {{ x: number, y: number, z: number, t: number }[]} */ (a.places);
       /** @type {{ at: number[], t: number }[]} */ const runs = [];
       for (const q of pl) { const at = H.pointPlace([+q.x || 0, +q.y || 0, +q.z || 0]), last = runs[runs.length - 1]; if (!last || last.at.join() !== at.join()) runs.push({ at, t: +q.t || 0 }); }
       /** @type {HarmonyPlace[]} */ const path = runs.slice(0, 64).map((e, i, l) => ({ at: e.at, beats: i < l.length - 1 ? clamp(Math.round((l[i + 1].t - e.t) / beatMs), 1, 16) : 4 }));
@@ -431,7 +449,7 @@ C.defs('global', [
     whyNot: (c, a) => !PS(c.s)[a.p] || !PS(c.s)[a.p].chords.length ? 'A sequence with chords' : 'The library holds ' + M.LIB_PATHS + ' paths',
     tip: 'The sequence as a path in the library, each chord a place, for any cube',
     gen: progArgs,
-    run: (c, a) => { const pr = PS(c.s)[a.p], all = c.s.paths || [], beatMs = 60000 / Math.max(20, c.s.bpm || 120), path = H.pathOf(pr.chords, c.s);
+    run: (c, a) => { const pr = PS(c.s)[a.p], all = c.s.paths || [], beatMs = 60000 / (c.s.bpm || 120), path = H.pathOf(pr.chords, c.s);
       const places = path.slice(0, M.PATH_MAX).map((e, i, l) => { const q = H.placePoint(e.at); return M.place({ x: Math.min(127, q[0]), y: q[1], z: q[2], time: Math.round((i ? l[i - 1].beats : l[l.length - 1].beats) * beatMs), smooth: 0 }); });
       let name = String(pr.name || 'CHORDS').toUpperCase().slice(0, 12), k = 1; while (all.some(q => q.name === name)) name = String(pr.name || 'CHORDS').toUpperCase().slice(0, 12) + ' ' + ++k;
       Host.say(name + ' is in the library: drag it onto a cube'); return [O.set(['paths'], all.concat([M.libPath({ name, col: all.length % 8, places, loop: 0 })]))]; } },
@@ -439,7 +457,7 @@ C.defs('global', [
     whyNot: (c, a) => PS(c.s)[a.p] ? 'No such path in the library' : 'No such sequence',
     tip: (c, a) => 'The chords from ' + (((c.s.paths || [])[a.i] || {}).name || 'a path') + ': each place the nearest triad, its time the beats',
     gen: (c, r) => (c.s.paths || []).length ? { p: rnd(r, PS(c.s).length), i: rnd(r, (c.s.paths || []).length) } : null,
-    run: (c, a) => { const pl = /** @type {LibPath} */ ((c.s.paths || [])[a.i]).places || [], beatMs = 60000 / Math.max(20, c.s.bpm || 120);
+    run: (c, a) => { const pl = /** @type {LibPath} */ ((c.s.paths || [])[a.i]).places || [], beatMs = 60000 / (c.s.bpm || 120);
       /** @type {HarmonyPlace[]} */ const path = [];
       pl.forEach((q, i) => { const at = H.pointPlace([q.x, q.y, q.z]), nx = pl[i + 1] || (pl.length > 1 ? pl[0] : null), beats = clamp(Math.round((nx ? +(nx.time || 0) : 4 * beatMs) / beatMs), 1, 16);
         const prev = path[path.length - 1]; if (prev && prev.at.join() === at.join()) prev.beats = Math.min(64, prev.beats + beats); else path.push({ at, beats }); });

@@ -15,13 +15,14 @@ const split = (/** @type {string} */ at) => { const m = /^tracks\.(\d+)\.(.+)$/.
 /** the most of each part of an envelope that one control of the page reaches: milliseconds, and for the hold how loud */
 const REACH = /** @type {Record<string, number>} */ ({ a: 5000, d: 8000, s: 100, r: 8000 });
 /** the envelopes of the layers of a sound that are heard, as one setting: attack, decay, hold or release. Each layer moves by as
- *  much as the first does. value: 0..1. read(u): what a place on it is. ops(u): all of them put there */
+ *  much as the first does. value: 0..1. read(u): what a place on it is, and place(v) where a time or a level is. ops(u): all of them put there */
 A.layersShape = (/** @type {number} */ t, /** @type {string} */ f) => {
   const patch = S().tracks[t]?.patch, loud = f === 's', most = REACH[f];
   const heard = (patch?.ops || []).flatMap((/** @type {Any} */ o, /** @type {number} */ k) => o.type !== 'OFF' && o.level > 0 ? [k] : []);
   const was = (/** @type {number} */ k) => patch.ops[k].env[f], first = heard.length ? was(heard[0]) : 0;
   const read = (/** @type {number} */ u) => Math.round((loud ? u : u ** 3) * most);
-  return { heard, value: loud ? first / most : Math.cbrt(first / most), read,
+  const place = (/** @type {number} */ v) => (loud ? v / most : Math.cbrt(v / most));
+  return { heard, value: place(first), read, place,
     ops: (/** @type {number} */ u) => heard.map((/** @type {number} */ k) => {
       const n = read(u), to = loud ? was(k) + n - first : first > 0 ? was(k) * n / first : n;
       return O.set(['tracks', t, 'patch', 'ops', k, 'env', f], Math.max(0, Math.min(loud ? 100 : 10000, Math.round(to))));

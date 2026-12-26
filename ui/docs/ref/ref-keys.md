@@ -20,6 +20,8 @@ Table: Anywhere
 | Command or Control-Shift-Z | Makes the change again after you take it back. |
 | / | Opens the Library. |
 | Escape | Closes what is on top: a menu, a room, the Library or the editor. On the map with nothing open, it goes one step out. |
+| F6, Shift-F6 | Goes to the next part of the window, or the one before: the bar, the Browser, the song, and the editor under it. |
+| Tab, Shift-Tab | Goes to the next button or setting, or the one before. |
 
 ## The song
 
@@ -39,6 +41,8 @@ Table: The song
 | X | Opens the mixer under the song, or closes it. |
 | Shift-X | Gives the mixer the whole window, or brings the song back. |
 | Command or Control-S | Keeps a copy of the song under Songs, Yours. |
+| Left, Right on the numbers of the bars | Go one bar back or forward. Page Up and Page Down go four bars, and Home and End go to the first and the last. |
+| Enter on the name of a track | Chooses the track. Once more opens its devices. |
 
 ## Clips
 
@@ -51,6 +55,7 @@ Table: Clips
 | Shift and a click | Chooses one more clip, or one less. |
 | Command or Control-A | Chooses all the clips. |
 | Left, Right | Move them along the bars. With Alt, a copy is moved. |
+| Shift-Left, Shift-Right | Make the clip shorter or longer. With Alt, its start moves instead of its end. |
 | Up, Down | Move them to the next track. With Alt, a copy is moved. |
 | Command or Control-C, X, V | Copy, cut and paste. A paste goes to the playhead, on the chosen track. |
 | Command or Control-D | Puts the same again right after them. |
@@ -110,6 +115,10 @@ Table: Notes
 | Key | What it does |
 | --- | --- |
 | 1 to 7 | Choose a tool: Pointer, Pencil, Brush, Eraser, Scissors, Glue, Loudness. Drums have no Scissors and no Glue. |
+| Arrows, with no note chosen | Go from place to place in the grid. With Shift, a beat or an octave at a time. |
+| Enter | Writes a note at that place, or chooses the one that is there. On drums it writes a hit, or takes it away. |
+| [ and ] | Make the chosen note shorter or longer. |
+| Escape | Lets go of the chosen notes, and the arrows go from place to place again. |
 | Left, Right | Move the chosen notes by one step. |
 | Shift-Left, Shift-Right | Move them by one bar. |
 | Up, Down | Move them by one semitone, or by one row of drums. |
@@ -118,7 +127,6 @@ Table: Notes
 | Command or Control-A | Chooses every note. |
 | Command or Control-C, X, V | Copies, cuts and pastes them. |
 | Command or Control-D | Puts in a copy after them. |
-| Escape | Chooses no notes. |
 | Command or Control while you drag | Changes the Pointer into the Pencil, and the Pencil into the Pointer. |
 | Alt while you drag | Drags a copy. |
 
@@ -135,17 +143,22 @@ Table: Playing from the keys
 | Z, X | Move the keys one octave down or up. |
 | `Q` to `I`, `A` to `K` | Play the pads, on a drum track. |
 
-## The Chords room
+## Chords
 
-These keys work on a chord.
+These keys work on a chord, in the row over the song and in the editor Chords.
 
-Table: The Chords room
+Table: Chords
 
 | Key | What it does |
 | --- | --- |
 | Left, Right | Choose the chord before or after. |
 | Alt-Left, Alt-Right | Move the chord. |
+| Shift-Left, Shift-Right | Make the chord shorter or longer by one beat. |
+| Up, Down | Turn the chord to its next inversion. |
+| Cmd-D or Ctrl-D | Copies the chord. |
+| + | Opens the chords that could come next. |
 | Delete | Takes the chord out. |
+| Enter | Plays the chord. In the row over the song, it opens the editor too. |
 | Up, Down on a voice | Move that note of the chord by one semitone, and with Shift by one octave. |
 | Arrows on an edge | Make the chord shorter or longer by one beat. |
 

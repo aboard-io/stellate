@@ -87,7 +87,7 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | `meter` mastering and extended sends, daw-freeform.js:155, :204, :229–241 | Segmented stem | Loudness, peak and routing | Owner, Mix | F3 D. Publish numeric values and routes to the map without mounting the meter loop. |
 | `playing` and `pad` settings, surface-map.js:64–69, daw.js:252 | Offset ticks and hit square | Groove, pad tuning and shape | Form, play settings or pad | F1 C. Suppress hits on approach and isolate pad effects. |
 | `sound` and `operator`, surface-map.js:71–74, daw.js:227 | Cone and cycle | Patch, layers and pitch | Page and Form | F3 C. The surrogate wave at surface-map.js:21 is synthetic. Show actual parameters until measured. |
-| Voice settings, lyrics and language, daw-voice.js:13–39 | Voice mark | Tuning and syllable count | Owner, Sound | F1. Textarea draft can disappear. Keep draft and language with track. |
+| Lyrics by section, language, and more than one note at a time, daw-lyrics.js | Voice mark | What each section has too few or too many of | Owner, Sound | |
 | `filter`, `shape`, `colour`, surface-map.js:75–77 | Slope, peak, clipped crest | Cutoff, envelope stages, drive and grit | Form each | F1 C. Use labelled settings for illustrative curves and remove live knobs. |
 | `modulation` and drawn envelopes, daw-moving.js:28–32, :73 | Paired arrows | Destinations and range | Page, draw or type | F2. Popup sized in vh. Put the curve in flow. |
 | `effect` and chain order, surface-map.js:105–108, daw.js:287, daw-mixing.js:91–103 | Family glyph | Response, order and bypass | Form, edit or remove | F1 C. Show order as data. Gate reorder and removal. |
@@ -106,7 +106,7 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | Room registry, lazy load and door buttons, rooms.js:11–35 | Door | Subject and availability | Owner, route | F2. Prefix routes bypass kind lookup. Resolve to the same id as the map before mounting. |
 | Frame host, room-host.js:41–52 | Tool mark | Session summary | Owner, one frame | F2. Keys cross the frame but there is no shared gesture boundary. Route Escape after menus and pass start-edge state to host. |
 | `compose` genre, draft and idea grid, room-compose.js:69–86, :140 | Sprouting bars | Draft form and idea | Page, compose | F3 R. Project draft before generating or playing. |
-| `harmony` chord options and drag, room-harmony.js:20, :43–62 | Chord wheel | Active chord and neighbours | Desk, audition and edit | F2 R. Current chord index lives in mount. Keep it by progression. |
+| `harmony` chords along time, reasons and pictures: room-harmony.js, room-harmony-maps.js, chord-flow.js (with daw-rows.js) | Chord wheel | Active chord and neighbours | Dock, desk and phone, audition and edit | F2 R. The chosen chord is U.chords, so the row and the editor agree. |
 | `tuning` interval editor, room-tuning.js:20, :57 | Offset ladder | Scope and deviations | Page, edit scale | F1. Typed input is local. Persist pending steps before resize or exit. |
 | `score` engraving and writing, room-score.js:48, :68, :94 | Staff | Measures and voices | Grid, read and edit | F3 R. Supply staff geometry without mounting writer. Keep observer cleanup. |
 | `remix` launches parts, room-remix.js:8, daw.js:177–186 | Launch matrix | Queued and playing cells | Desk, launch and take | F2. Uses window dimensions. Size cells against container and retain launch state in engine. |

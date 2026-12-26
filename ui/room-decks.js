@@ -6,7 +6,7 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, icon, menu } = P, knob = window.S88Controls.control;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), HUE = ['#cf5522', '#1b7d90'], AB = 'AB', BEATS = 16; // (beats across the window)
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), HUE = ['#c64e1c', '#1b7d90'], AB = 'AB', BEATS = 16; // (beats across the window)
 let index = null, kept = [];
 window.S88Rooms.made.decks = async (el, g) => {
   await window.S88Rooms.need('room-decks.css');

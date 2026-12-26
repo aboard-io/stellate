@@ -1,5 +1,6 @@
 #include "MixConst.h"
 #include "Reverb.h"
+#include "Tempo.h"
 #include "FxMath.h"
 #include <algorithm>
 #include <cmath>
@@ -313,8 +314,8 @@ void Echo::set(int t, const float* np, int sync, int div, double bpm) {
     if (t != type) reset();
     type = t;
     for (int i = 0; i < 4; ++i) p[i] = np[i];
-    const double secs = sync ? 60.0 / bpm * ECHO_SYNC_BEATS[std::clamp(div, 0, numEchoSync - 1)] : 0.06 + p[0] * 0.9;
-    target = std::min(secs * sr, double(dl[0].buf.size()) - 8 - sr * 0.02);
+    const double most = double(dl[0].buf.size()) - 8 - sr * 0.02;
+    target = sync ? beatFits(60.0 / bpm * ECHO_SYNC_BEATS[std::clamp(div, 0, numEchoSync - 1)] * sr, most) : std::min((0.06 + p[0] * 0.9) * sr, most);
     hp.highpass(type == FX_TAPE ? 90 : 45, 0.6, sr);
     bumpG = 0;
     switch (type) {

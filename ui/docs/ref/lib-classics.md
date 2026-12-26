@@ -28,9 +28,9 @@ Table: Functions of classics
 | [`orrery`](#orrery) | Makes ORRERY, a synthesizer of twelve voices whose settings can move one another. |
 | [`chords`](#chords) | Writes chords in a short form. |
 | [`acid`](#acid) | Writes a line of notes from a string, one word for each step. |
-| [`drone_lab`](#drone-lab) | The drone room, whole: PROGRAM is one of its own, cab55 to begin with. |
-| [`fourth_hand`](#fourth-hand) | The Fourth Hand, whole: START is one of its own, tune, beat or three. |
-| [`eighty_five`](#eighty-five) | The STELLATE 85, whole: PIECE is one of its own (library s85). |
+| [`drone_lab`](#drone-lab) | Makes the whole Drone Lab in a rack. |
+| [`fourth_hand`](#fourth-hand) | Makes the whole Fourth Hand in a rack. |
+| [`eighty_five`](#eighty-five) | Makes the whole STELLATE 85 in a rack. |
 
 ## classic
 
@@ -604,15 +604,33 @@ See also: [`silverfish`](lib-classics.md#silverfish), [`note.add`](cmd-pattern.m
 drone_lab(r, program, at)
 ```
 
-The drone room, whole: PROGRAM is one of its own, cab55 to begin with. It sounds as long as a key is down, and its tail after. AT: {x, y, z, feedback, drive, space, level}, each from -1 to 1, added to what the room is set to.
+Makes the whole Drone Lab in a rack. It sounds as long as a key is down, and its tail comes after.
 
 Table: Parameters of drone_lab
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `r` | map | The rack that `rack` or `eurorack` returned. |
-| `program` |  |  |
-| `at` |  |  |
+| `program` | string | The program that it starts with, by its short name, such as `"cab55"`, `"tanpura"` or `"bowls"`. |
+| `at` | map | What is added to the settings of the program: `x`, `y`, `z`, `feedback`, `drive`, `space` and `level`, each from -1 to 1. An empty map leaves them as they are. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+```spl alone
+use "classics"
+track.select t=2
+drone_lab(rack("DRONE LAB"), "cab55", {space: 0.4})
+```
+
+```result
+song.tracks[2].mode: was 0, now 1
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+and 6 more changes
+```
+
+See also: [`fourth_hand`](lib-classics.md#fourth-hand), [`eighty_five`](lib-classics.md#eighty-five).
 
 ## fourth_hand
 
@@ -620,15 +638,33 @@ Table: Parameters of drone_lab
 fourth_hand(r, start, at)
 ```
 
-The Fourth Hand, whole: START is one of its own, tune, beat or three. It plays with the song, with no note held; a key plucks a tongue. AT: {crank, wood, level}, each from -1 to 1.
+Makes the whole Fourth Hand in a rack. It plays with the song, with no note held, and a key plucks a tongue.
 
 Table: Parameters of fourth_hand
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `r` | map | The rack that `rack` or `eurorack` returned. |
-| `start` |  |  |
-| `at` |  |  |
+| `start` | string | The mechanism that it starts with: `"tune"`, `"beat"` or `"three"`. |
+| `at` | map | What is added to the settings: `crank`, `wood` and `level`, each from -1 to 1. An empty map leaves them as they are. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+```spl alone
+use "classics"
+track.select t=2
+fourth_hand(rack("FOURTH HAND"), "beat", {wood: 0.5})
+```
+
+```result
+song.tracks[2].mode: was 0, now 1
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+and 6 more changes
+```
+
+See also: [`drone_lab`](lib-classics.md#drone-lab), [`eighty_five`](lib-classics.md#eighty-five).
 
 ## eighty_five
 
@@ -636,16 +672,37 @@ Table: Parameters of fourth_hand
 eighty_five(r, piece, part, at)
 ```
 
-The STELLATE 85, whole: PIECE is one of its own (library s85). It plays with the song, at the song's tempo; the keys play PART: CHIP, FM, SPEECH, DRUMS, or ALL, the three that have notes. AT: {level}, from -1 to 1.
+Makes the whole STELLATE 85 in a rack. It plays its piece with the song, at the tempo of the song.
 
 Table: Parameters of eighty_five
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `r` | map | The rack that `rack` or `eurorack` returned. |
-| `piece` |  |  |
-| `part` | string | The name of the new node inside the module. |
-| `at` |  |  |
+| `piece` | map | The piece to play, made with `piece85` of the library s85. |
+| `part` | string | What the keys play: `"CHIP"`, `"FM"`, `"SPEECH"`, `"DRUMS"`, or `"ALL"` for the three that have notes. |
+| `at` | map | What is added to the settings: `level`, from -1 to 1. An empty map leaves it as it is. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+```spl alone
+use "classics"
+use "s85"
+let sounds = [sound85("LEAD", 11), sound85("BASS", 14), sound85("ROBOT", 13), sound85("PLAIN KIT", 13)]
+let bar = pattern85(16, notes85(2, "a4 c5 e5@2"), notes85(2, "a2 a3 a2 a3"), [], hits85(16, "K.h.S.h."))
+track.select t=1
+eighty_five(rack("STELLATE 85"), piece85("ONE BAR", 120, sounds, [bar], [0]), "CHIP", {})
+```
+
+```result
+song.tracks[1].mode: was 1, now 0
+song.tracks[1].patch.filter: was 1, now 0
+song.tracks[1].patch.ops[0].env.a: was 2, now 1
+song.tracks[1].patch.ops[0].env.s: was 80, now 100
+and 6 more changes
+```
+
+See also: [`piece85`](lib-s85.md#piece85), [`drone_lab`](lib-classics.md#drone-lab).
 
 ## Related topics
 

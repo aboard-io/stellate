@@ -843,7 +843,7 @@ Table: The controls of the screens
 
 | Control | Screen | Range | Function |
 | --- | --- | --- | --- |
-| **BPM** | All | 40 to 240 | Sets the tempo of the piece. |
+| **BPM** | All | 1 to 1000 | Sets the tempo of the piece. |
 | Volume | **SONG** | 0 to 15 | Sets how loud the track is. |
 | **MUTE** | **SONG** | ON, OFF | Silences the track. |
 | Menu beside the place | **SONG** | A to P | Chooses the pattern that the selected place plays, an empty one, or a copy. |

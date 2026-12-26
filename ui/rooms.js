@@ -26,7 +26,7 @@ const LIST = {
   neuron: { get name() { return msg('rooms-neuron'); }, files: ['room-neuron.js'] },
   face: { get name() { return msg('rooms-face'); }, files: ['room-face.js'] },
   recording: { get name() { return msg('rooms-recording'); }, files: ['room-recording.js'] },
-  harmony: { get name() { return msg('rooms-harmony'); }, files: ['room-harmony.js'] },
+  harmony: { get name() { return msg('rooms-harmony'); }, files: ['room-harmony-maps.js', 'room-harmony.js'] },
   compose: { get name() { return msg('rooms-compose'); }, files: ['room-compose.js'] },
   theory: { get name() { return msg('theory-title'); }, files: ['theory-ring.css', 'theory-ring.js', 'room-theory.js'] },
   tuning: { get name() { return msg('rooms-tuning'); }, files: ['room-tuning.js'] },
@@ -45,7 +45,6 @@ async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need
 // the ways in from the drawer: a button in the tab a room belongs to
 const doors = {
   sound: [['model', () => msg('mfr-title')]],
-  chords: [['harmony', () => msg('rooms-all-chords')], ['tuning', () => msg('rooms-tuning')], ['theory', () => msg('theory-title')]],
   ...(root.S88.hosting ? { mix: [['io', () => msg('rooms-io')]] } : {})
 };
 for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.enter ? [{ id: 'doors', name: msg('rooms-closer'), sections: [{ fits: true, body: () => root.S88Plain.h('div', { class: 'doors' }, l.map(([key, words]) => root.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => g.enter('room:' + key) }, words()))) }] }] : []));

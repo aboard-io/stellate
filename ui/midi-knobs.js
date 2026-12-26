@@ -30,23 +30,18 @@ function heard(st, d1, d2) {
   }
   return false;
 }
-const LFOS = [2, 3, 12, 13], OTHERS = [1, 9, 5, 6, 7, 15, 8]; // (places in M.MOD_SRCS: envelopes, how it is played, chance)
-/** everything that can move the control at AT, each ticked where it does. Chosen, it starts to move it, or lets it go */
+/** everything that can move the control at AT (ui/mod-table.js), each ticked where it does. Chosen, it starts to move it, or lets it go */
 function movers(at) {
-  const to = at && A.destAt(at, g.U.pad), tr = to && M.song.tracks[to.t], line = at && g.X.laneFor(at);
+  const V = window.S88Movers, to = at && V.at(at, g.U), line = at && g.X.laneFor(at);
   const drawn = line && { label: msg('midi-knobs-its-line'), on: line.on, go: line.go };
-  if (!to || /^LFO/.test(to.id)) return drawn ? ['-', { head: msg('midi-knobs-moved-by') }, drawn] : [];
-  const own = { at: { track: to.t, pad: to.pad >= 0 ? to.pad : null } }, p = to.pad >= 0 ? tr.kit[to.pad] : tr.patch, u = A.modLo.unitOf({ dst: to.id });
+  if (!to) return drawn ? ['-', { head: msg('midi-knobs-moved-by') }, drawn] : [];
   const mover = src => {
-    const k = (p.mod || []).findIndex(r => r && r.src === src && M.destId(r.dst) === to.id && r.amt), lfo = LFOS.indexOf(src);
-    const label = lfo >= 0 ? msg('moving-wave', { index: lfo + 1 }) : window.S88Moving.source(M.MOD_SRCS[src]);
-    return { label, on: k >= 0, go: () => {
-      if (k >= 0) C.exec('mod.remove', { k }, own);
-      else C.exec('mod.wire', { src: M.MOD_SRCS[src], dst: to.id, amt: u.unit === 'ct' ? u.unshow(10) : 25, ...(lfo >= 0 ? { lfo: {} } : {}) }, own);
-      g.paint();
-    } };
+    const has = V.route(to, src);
+    return { label: V.name(src), on: !!has, go: () => { if (has) V.off(to, has.k); else V.wire(to, src); g.paint(); } };
   };
-  return ['-', { head: msg('midi-knobs-moved-by') }, ...LFOS.map(mover), ...OTHERS.map(mover), drawn];
+  // (an LFO does not move its own speed or amount)
+  const own = V.LFOS.findIndex((_, i) => to.id.startsWith('LFO ' + (i + 1)));
+  return ['-', { head: msg('midi-knobs-moved-by') }, ...V.ALL.filter(src => own < 0 || V.lfo(src) !== own).map(mover), drawn];
 }
 function dress(page) {
   g = page; M.onMidiIn = heard;

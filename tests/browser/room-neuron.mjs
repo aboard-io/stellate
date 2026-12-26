@@ -31,7 +31,7 @@ try {
   }
 
   // what moves what: two things chosen
-  await k('addroute').click(); await press('How hard you play').click(); await press('Bright').click(); now = await tr();
+  await k('addroute').click(); await press('How hard you play').click(); await press('Cutoff').click(); now = await tr();
   assert.ok(now.patch.mod.some(r => r.src === 5 && r.amt), 'joined'); assert.equal(await room.locator('.nv-sheet').count(), 0); await undo();
   await k('addroute').click(); await press('Voice 1').click(); await press('Bends').click(); assert.deepEqual((await tr()).patch.n9Mat, [[0, 1, 1, 40]]); await undo();
 

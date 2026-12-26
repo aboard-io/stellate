@@ -127,12 +127,14 @@ E.whyNotInto = (s, t, to, set) => {
 /** track t plays track to's instrument, or its own (-1) @param {Song} s @param {number} t @param {number} to @returns {Op[]} */
 E.playInto = (s, t, to) => to < 0 ? ((s.tracks[t]?.playsInto ?? -1) < 0 ? [] : [O.set(T(t, 'playsInto'), undefined)])
   : E.whyNotInto(s, t, to) || s.tracks[t].playsInto === to ? [] : [O.set(T(t, 'playsInto'), to)];
-// they follow the track they name; one whose track is removed plays its own sound again
+// What names a track by its place: the one it plays into, the one whose words it sings, the one whose echo or hum it is.
+// They follow the track they name; one whose track is removed plays, or sings, for itself again
+const NAMES = /** @type {('playsInto' | 'wordsFrom' | 'voiceOf')[]} */ (['playsInto', 'wordsFrom', 'voiceOf']);
 /** @param {Song} s @param {(t: number) => number} map @returns {Op[]} */
-const remapInto = (s, map) => s.tracks.flatMap((x, t) => {
-  const to = x.playsInto ?? -1; if (to < 0 || map(t) < 0) return [];
-  const n = map(to); return n === to ? [] : [O.set(T(t, 'playsInto'), n < 0 ? undefined : n)];
-});
+const remapInto = (s, map) => s.tracks.flatMap((x, t) => NAMES.flatMap(key => {
+  const to = x[key] ?? -1; if (to < 0 || map(t) < 0) return [];
+  const n = map(to); return n === to ? [] : [O.set(T(t, key), n < 0 ? undefined : n)];
+}));
 E.removeTrack = (s, i) => {
   if (s.tracks.length <= 1 || !s.tracks[i]) return [];
   /** @param {number} t */
@@ -166,7 +168,9 @@ function copyDesigns(s, copy) {
 }
 E.duplicateTrack = (s, i) => {
   if (s.tracks.length >= (M().MAX_TRACKS || 16) || !s.tracks[i]) return [];
-  const c = clone(s.tracks[i]); if (/** @type {number} */ (c.playsInto) > i) c.playsInto = /** @type {number} */ (c.playsInto) + 1;
+  const c = clone(s.tracks[i]);
+  for (const key of NAMES) if (/** @type {number} */ (c[key]) > i) c[key] = /** @type {number} */ (c[key]) + 1;
+  delete c.voiceOf; // (a copy of an echo is a track like any other)
   const designs = copyDesigns(s, c);
   if (!designs) return [];
   c.name = (c.name.slice(0, 22) + ' 2'); c.midiCh = Math.min(16, s.tracks.length + 1);
@@ -361,16 +365,29 @@ E.replacePattern = (s, t, p, q) => {
 /** @param {number} t @param {number} p */
 const NP = (t, p) => T(t, 'patterns', p, 'notes');
 E.addNotes = (s, t, p, notes) => notes.length ? [O.splice(NP(t, p), s.tracks[t].patterns[p].notes.length, 0, notes.map(n => M().note(n)))] : [];
-E.removeNotes = (s, t, p, idxs) => [...new Set(idxs)].sort((a, b) => b - a).map(i => O.remove(NP(t, p), i));
+// (a chord sings the word on its top note: a note that goes leaves its word to those that stay, so no word is lost or moves on)
+E.removeNotes = (s, t, p, idxs) => {
+  const gone = new Set(idxs), ns = s.tracks[t].patterns[p].notes, at = (/** @type {Note} */ n) => n.s + (n.o || 0) / 100;
+  const heirs = /** @type {Set<number>} */ (new Set()), words = [...gone].filter(i => ns[i]?.w || ns[i]?.ph).sort((a, b) => ns[b].n - ns[a].n).flatMap(i => {
+    const stay = ns.flatMap((n, k) => !gone.has(k) && !heirs.has(k) && !n.w && !n.ph && Math.abs(at(n) - at(ns[i])) < 1e-6 ? [k] : []);
+    if (!stay.length) return [];
+    const heir = stay.reduce((a, b) => ns[b].n > ns[a].n ? b : a);
+    heirs.add(heir);
+    return E.setNote(s, t, p, heir, { w: ns[i].w || undefined, ph: ns[i].ph || undefined });
+  });
+  return words.concat([...gone].sort((a, b) => b - a).map(i => O.remove(NP(t, p), i)));
+};
 E.setNote = (s, t, p, i, fields) => Object.entries(fields).filter(([k, v]) => /** @type {Record<string, any>} */ (s.tracks[t].patterns[p].notes[i])[k] !== v).map(([k, v]) => O.set(NP(t, p).concat(i, k), v));
 E.setNotes = (s, t, p, idxs, fn) => idxs.flatMap(i => E.setNote(s, t, p, i, fn(s.tracks[t].patterns[p].notes[i], i)));
+/** a note cut off another goes on with its vowel: the word is said once @template {Partial<Note>} N @param {N} n */
+E.unsaid = n => { if (n.w !== '_') { delete n.w; delete n.ph; } return n; };
 // split each note into n repeats; join runs of the same pitch that touch into one note
 E.splitNotes = (s, t, p, idxs, n = 2) => {
   const ns = s.tracks[t].patterns[p].notes;
   /** @type {Note[]} */ const add = [];
   const len = (/** @type {Note} */ nt) => nt.l != null ? nt.l : 1;
   const ops = E.setNotes(s, t, p, idxs.filter(i => len(ns[i]) >= 2), nt => ({ l: Math.max(1, Math.floor(len(nt) / n)) }));
-  idxs.forEach(i => { const nt = ns[i], l = len(nt); if (l < 2) return; const each = Math.max(1, Math.floor(l / n)); for (let k = 1; k < n; ++k) add.push(Object.assign({}, nt, { s: nt.s + k * each, l: k === n - 1 ? l - each * (n - 1) : each })); });
+  idxs.forEach(i => { const nt = ns[i], l = len(nt); if (l < 2) return; const each = Math.max(1, Math.floor(l / n)); for (let k = 1; k < n; ++k) add.push(E.unsaid(Object.assign({}, nt, { s: nt.s + k * each, l: k === n - 1 ? l - each * (n - 1) : each }))); });
   return ops.concat(add.length ? [O.splice(NP(t, p), ns.length, 0, add.map(x => M().note(x)))] : []);
 };
 E.joinNotes = (s, t, p, idxs) => {

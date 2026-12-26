@@ -36,7 +36,9 @@ effect "PING-PONG"
 
   # Leave room for the slight wander of both playback heads.
   let limit = floor(3.1 * sr) - 4 - 0.02 * sr
-  let delay = glide(min(60 / bpm * beats * sr, limit), 0.0005)
+  # A time too long for the lines halves until it fits, and stays in step.
+  let whole = 60 / bpm * beats * sr
+  let delay = glide(whole * exp2(0 - max(0, ceil(log2(whole / limit)))), 0.0005)
   let slow = phaseStep(0.3 / sr)
   let fast = phaseStep(6.3 / sr)
   let faster = phaseStep(9.7 / sr)

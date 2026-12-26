@@ -576,7 +576,7 @@ song.bpm: was 99, now 155
 song.swing: was 61, now 50
 song.swingDiv: was 8, now 16
 song.tracks length: was 8, now 7
-and 45 more changes
+and 43 more changes
 ```
 
 See also: [`band.slider`](cmd-band.md#band-slider), [`band.sliderCommit`](cmd-band.md#band-slidercommit).

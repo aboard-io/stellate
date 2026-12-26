@@ -2,9 +2,17 @@
 // a sixteenth's length up to it; the place at a time is its inverse. Both depend on the place alone, never on the blocks
 // the song is played in. Made when a song is read (it allocates); read by the audio thread (it does not).
 #pragma once
+#include <algorithm>
 #include <vector>
 
 namespace s88 {
+
+// the tempo of a song, a host, a clip: beats a minute (the page's M.BPM_MIN and M.BPM_MAX are the same two)
+constexpr double BPM_MIN = 1, BPM_MAX = 1000;
+inline double bpmIn(double b) { return b >= BPM_MIN ? std::min(b, BPM_MAX) : BPM_MIN; } // (not a number: the slowest)
+// A time asked for in beats, in an effect whose memory is shorter: it halves until it fits, so it stays in step with the beat
+constexpr double LONG_BAR = 12.5; // seconds: what waits for a bar line (a locate, another song) does not wait for a bar longer than this (under 20 BPM)
+inline double beatFits(double time, double most) { while (time > most && most > 0) time /= 2; return time; }
 
 enum TempoTo { TEMPO_STEP = -1, TEMPO_HOLD, TEMPO_LINE, TEMPO_LATE, TEMPO_EARLY, TEMPO_TO_COUNT }; // STEP: an older map's point
 extern const char* const TEMPO_TO_NAMES[TEMPO_TO_COUNT]; // "HOLD" .. "EARLY"

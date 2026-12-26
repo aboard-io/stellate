@@ -37,7 +37,7 @@ const name = (words, ...kids) => h('div', { class: 'rh' }, words && h('b', null,
 // ======================================================================= a line with points, along the bars
 /** o: {w, h, color, label, points: [{bar, val}], text(val), step, set(points, dragId), done(), min: the fewest points} */
 function curve(o) {
-  const n = bars(), el = h('div', { class: 'curve', style: { width: o.w + 'px', height: o.h + 'px', '--c': o.color } }), pic = h('span'), X = b => b / n * o.w, Y = v => 7 + (1 - v) * (o.h - 14), step = o.step || (o.w / n < 18 ? 1 : 0.25);
+  const n = bars(), el = h('div', { class: 'curve', style: { width: o.w + 'px', height: o.h + 'px', '--c': o.color } }), pic = h('span'), X = b => b / n * o.w, Y = v => 7 + (1 - clamp(v, 0, 1)) * (o.h - 14), step = o.step || (o.w / n < 18 ? 1 : 0.25);
   let pts = o.points.map(p => ({ ...p })).sort((a, b) => a.bar - b.bar), dots = []; el.append(pic);
   const line = () => { const a = pts.length ? pts : [{ bar: 0, val: 0.5 }]; let d = `M0 ${Y(a[0].val)}` + a.map((p, i) => (i && a[i - 1].to === 'HOLD' ? `L${X(p.bar).toFixed(1)} ${Y(a[i - 1].val).toFixed(1)}` : '') + `L${X(p.bar).toFixed(1)} ${Y(p.val).toFixed(1)}`).join('') + `L${o.w} ${Y(a[a.length - 1].val)}`;
     if (o.at && pts.length) { const m = Math.min(400, Math.ceil(o.w / 4)); d = 'M' + Array.from({ length: m + 1 }, (_, i) => `${(i / m * o.w).toFixed(1)} ${Y(o.at(pts, i / m * n)).toFixed(1)}`).join('L'); }
@@ -50,7 +50,7 @@ function curve(o) {
     // (no nearer to a neighbour than a step, but where it is nearer already it may stay)
     const lo = from ? Math.min(p.bar, from.bar + step) : 0, hi = to ? Math.max(p.bar, to.bar - step) : n;
     if (Math.abs(b - p.bar) >= step / 2) pts[j].bar = p.bar = clamp(Math.round(b / step) * step, lo, hi);
-    p.val = clamp(v, 0, 1); where(i); if (j !== i) where(j); line(); o.set(pts.map(q => ({ ...q })), id);
+    p.val = o.past ? v : clamp(v, 0, 1); where(i); if (j !== i) where(j); line(); o.set(pts.map(q => ({ ...q })), id);
   };
   const drop = i => { if (pts.length <= (o.min || 0)) return; pts.splice(i, 1); o.set(pts.map(q => ({ ...q })), 'drop' + performance.now()); o.done(); };
   const hold = (ev, i) => {
@@ -62,13 +62,15 @@ function curve(o) {
     const move = q => {
       if (!moved && Math.hypot(q.clientX - x0, q.clientY - y0) < 3) return;
       moved = true;
-      put(i, (q.clientX - r.left) / r.width * n, 1 - ((q.clientY - r.top) * o.h / r.height - 7) / (o.h - 14), id);
-      tip.textContent = o.text(pts[i].val);
+      const v = 1 - ((q.clientY - r.top) * o.h / r.height - 7) / (o.h - 14);
+      put(i, (q.clientX - r.left) / r.width * n, o.past && (v < 0 || v > 1) ? o.past(v, o.h - 14) : v, id);
+      tip.textContent = o.text(pts[i].val); low();
     };
+    const low = () => tip.classList.toggle('under', !!o.past && Y(pts[i].val) < 22); // (a point at the top: its number under it, not behind the bars)
     const end = () => { tip.remove(); o.done(); };
     if (!window.S88Hold.start(ev, { move, end, cancel: end })) return;
     e.append(tip);
-    tip.textContent = o.text(pts[i].val);
+    tip.textContent = o.text(pts[i].val); low();
   };
   const dot = i => { const e = h('button', { type: 'button', class: 'dotp', 'data-k': o.label + i, title: msg('rows-drag-to-move-press-twice-to', { value: o.text(pts[i].val) }), onpointerdown: ev => { if (!ev.button) hold(ev, dots.indexOf(e)); }, ondblclick: ev => { ev.stopPropagation(); drop(dots.indexOf(e)); },
     onkeydown: ev => { const k = dots.indexOf(e), d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, 0.02], ArrowDown: [0, -0.02] }[ev.key]; if (d) { ev.preventDefault(); P.dragging = true; put(k, pts[k].bar + d[0], pts[k].val + d[1], 'keys' + o.label + k); P.dragging = false; } else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); drop(k); } }, onblur: () => {} }); return e; };
@@ -81,35 +83,67 @@ function curve(o) {
 
 // ======================================================================= the chords and the transitions
 const HUES = ['#3566bf', '#27855a', '#b8740a', '#7350bd', '#cf5522', '#1b7d90', '#b83e80'], DEG = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-/** every chord along the song: { k: its part, c, at, long } in bars */
+const F = window.S88ChordFlow(g);
+/** every chord along the song: { k: its part, i: which of the part's chords, n: which along it (they may go round), c, at, long } in bars, and whether the part ends before it does (cut) */
 function chordsAlong() {
   const s = S(), out = [];
   s.sections.forEach((q, k) => {
     const id = (sceneAt(k) || {}).prog, list = (s.progs.find(p => p.id === id) || s.progs[0])?.chords || [], len = secBars(q) * 4;
     if (!list.some(c => c.beats > 0)) return;
-    for (let b = 0, i = 0; b < len; ++i) {
-      const c = list[i % list.length], long = Math.min(c.beats || 4, len - b);
-      out.push({ k, c, at: secStart(k) + b / 4, long: long / 4 });
+    for (let b = 0, n = 0; b < len; ++n) {
+      const c = list[n % list.length], long = Math.min(c.beats || 4, len - b);
+      out.push({ k, i: n % list.length, n, c, at: secStart(k) + b / 4, long: long / 4, cut: long < (c.beats || 4) });
       b += long;
     }
   });
   return out;
 }
 const hueOf = c => HUES[Math.max(0, DEG.indexOf(String(c.deg || 'I').replace(/^[b#]+/, '').toUpperCase()))];
-function chordRow(W, ppb) {
-  const high = pressHigh(), s = S(), row = h('div', { class: 'xrow', style: { width: W + 'px', height: high + 'px' } });
-  // (too narrow for a chord at a time: a block for each run of parts on the same chords, naming as many as fit)
-  const beats = s.progs.flatMap(p => p.chords.map(c => c.beats || 4)), one = Math.min(...beats, 4) / 4 * ppb;
-  if (one < 26) { const go = k => { U.k = k; U.tab = 'chords'; U.shut = false; paint(); }; for (let k = 0; k < s.sections.length;) { const id = (sceneAt(k) || {}).prog, k0 = k; let b = 0; while (k < s.sections.length && (sceneAt(k) || {}).prog === id) b += secBars(s.sections[k++]);
-    const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName), words = window.S88MusicLabels.wholeIn(names, x => wideOf(x, 13) + 14 <= w);
-    row.append(h('button', { type: 'button', class: 'chd many', 'data-k': 'ch' + k0, 'aria-label': msg('rows-chords-list', { chords: names.join(', ') }), title: names.join('  '), style: { left: secStart(k0) * ppb + 1 + 'px', width: w + 'px' }, onclick: () => go(k0) }, words)); }
-    return { id: 'chords', h: high, head: name(msg('rows-chords')), row }; }
-  for (const { k, c, at, long } of chordsAlong()) {
-    const w = long * ppb, nm = chordName(c), first = at === secStart(k);
-    row.append(h('button', { type: 'button', class: 'chd', 'aria-label': msg('rows-in', { name: nm, part: secName(k) }), title: nm,
-      tabindex: first ? 0 : -1, style: { left: at * ppb + 1 + 'px', width: Math.max(3, w - 2) + 'px', '--c': hueOf(c) },
-      onclick: () => { hearChord(c); U.k = k; U.tab = 'chords'; U.shut = false; paint(); } }, wideOf(nm, 13) + 8 <= w ? nm : ''));
+/** the chord editor under the song, at this chord */
+const openChord = (k, i) => { U.tab = 'chords'; U.shut = false; F.pick(k, i); };
+/** Too narrow for a chord at a time: a block for each run of parts on the same chords, naming as many as fit. A press on it opens the
+ *  editor at the chord that lies under the hand */
+function chordRuns(row, ppb) {
+  const s = S(), idOf = k => (sceneAt(k) || {}).prog;
+  for (let k = 0; k < s.sections.length;) {
+    const id = idOf(k), k0 = k; let b = 0;
+    while (k < s.sections.length && idOf(k) === id) b += secBars(s.sections[k++]);
+    const pr = s.progs.find(p => p.id === id) || s.progs[0], w = b * ppb - 2, names = pr.chords.map(chordName);
+    const press = ev => {
+      const bar = ev.detail ? secStart(k0) + (ev.clientX - ev.currentTarget.getBoundingClientRect().left) / ppb : secStart(k0), hit = chordsAlong().find(x => bar >= x.at && bar < x.at + x.long);
+      openChord(hit ? hit.k : k0, hit ? hit.i : 0);
+    };
+    row.append(h('button', { type: 'button', class: 'chd many', 'data-k': 'ch' + k0, 'aria-label': msg('rows-chords-list', { chords: names.join(', ') }), title: names.join('  '),
+      style: { left: secStart(k0) * ppb + 1 + 'px', width: w + 'px' }, onclick: press }, window.S88MusicLabels.wholeIn(names, x => wideOf(x, 13) + 14 <= w)));
   }
+}
+/** One chord on its bars. A hand moves it along or turns it, its right edge says how long it lasts, and it has its own way out; the
+ *  right button, or a finger that rests, has all of it in words (ui/chord-flow.js) */
+function chordBlock(x, ppb, redraw) {
+  const { k, i, n, c, at, long, cut } = x, w = long * ppb - 2, of = F.of(k), on = k === U.k && U.tab === 'chords' && !U.shut && F.at(of) === i && n < of.list.length;
+  const full = chordName(c), name = [full, chordName({ ...c, inv: 0, bass: undefined })].find(q => wideOf(q, 13) + 9 <= w) || '', key = 'ch' + k + '.' + n, grips = w >= (coarse() ? 72 : 36), out = w >= wideOf(name, 13) + 9 + (coarse() ? 60 : 36), turn = F.turnOf(of, i);
+  let hold = { far: false };
+  const view = { wide: () => ppb / 4, beat: px => { const r = document.querySelector('.xrow.chords').getBoundingClientRect(), lap = Math.floor(n / of.list.length) * of.total; return (px - r.left) / ppb * 4 - secStart(k) * 4 - lap; }, redraw, tell: true };
+  const main = h('button', { type: 'button', class: 'chd-n', 'data-k': key, 'aria-label': msg('rows-in', { name: full, part: secName(k) }) + (turn ? '. ' + turn.brief : ''), 'aria-pressed': String(on), title: [full, turn && turn.brief, cut && msg('chords-cut', { part: secName(k) })].filter(Boolean).join(', '), tabindex: on || (n === 0 && !(k === U.k && F.at(of))) ? 0 : -1,
+    onclick: () => { if (!hold.far) openChord(k, i); } }, name);
+  window.S88Hold.over(main, ev => { hold = F.body(ev, k, i, view); });
+  window.S88Hold.rests(main, () => F.actions(main, k, i, () => openChord(k, i)));
+  const go = to => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-k="ch${k}.${n - i + to}"]`)?.focus({ preventScroll: true })));
+  main.addEventListener('keydown', ev => F.keys(ev, k, i, { enter: () => openChord(k, i), focus: go, tell: true }));
+  const el = h('div', { class: 'chd' + (on ? ' on' : '') + (cut ? ' cut' : ''), style: { left: at * ppb + 1 + 'px', width: Math.max(3, w) + 'px', '--c': hueOf(c) } }, main);
+  if (!grips) return el;
+  const label = msg('fxface-remove', { name: full }), edge = h('span', { class: 'chd-e', title: msg('harmony-edge'), 'aria-hidden': 'true' });
+  window.S88Hold.over(edge, ev => { ev.preventDefault(); F.edge(ev, k, i, view); });
+  if (out) el.append(h('button', { type: 'button', class: 'chd-x', tabindex: -1, 'aria-label': label, title: label, onclick: () => { F.remove(k, i); F.tell(F.of(k)); } }, icon('close', 12)));
+  el.append(edge);
+  return el;
+}
+function chordRow(W, ppb) {
+  const high = pressHigh(), row = h('div', { class: 'xrow chords', style: { width: W + 'px', height: high + 'px' } });
+  const one = Math.min(...S().progs.flatMap(p => p.chords.map(c => c.beats || 4)), 4) / 4 * ppb;
+  // (drawn again in place while a hand is on it: the page waits until it is let go)
+  const draw = () => { row.replaceChildren(); if (one < 26) chordRuns(row, ppb); else for (const x of chordsAlong()) row.append(chordBlock(x, ppb, () => { const now = document.querySelector('.xrow.chords'); if (now === row) draw(); })); };
+  draw();
   return { id: 'chords', h: high, head: name(msg('rows-chords')), row };
 }
 const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u00bc', '\u00bd', '1', '2', '4'], TR = window.S88L10n.table(() => ([
@@ -120,7 +154,7 @@ const LEN = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'], LEN_SAY = ['\u0
 ]));
 const lenBars = tr => tr.beat != null && tr.beats ? tr.beats / 4 : M.REMIX_BARS[Math.max(0, M.REMIX_LENGTHS.indexOf(tr.length || '1 BAR'))];
 /** a row of things to press: a finger wants more of it than a mouse */
-const pressHigh = () => matchMedia('(pointer: coarse)').matches ? 44 : 28;
+const coarse = () => matchMedia('(pointer: coarse)').matches, pressHigh = () => coarse() ? 44 : 28;
 /** how wide words are, in a row's small type */
 let pen = null;
 const wordsWide = text => {
@@ -172,9 +206,16 @@ const TEMPO_TO = window.S88L10n.table(() => ({
 }));
 function tempoMenu(el) { const t = S().tempo || [], sw = S().swell || 0; menu(el, [...t.slice(0, -1).flatMap((p, index) => t[index + 1].bar === p.bar ? [] : [{ head: msg('rows-after-bar', { value: ((p.bar || 0) + 1) }) }, ...Object.keys(TEMPO_TO).map(to => ({ label: TEMPO_TO[to], on: (p.to || 'LINE') === to, go: () => act('tempo.shape', { index, to }) }))]),
   { head: msg('rows-each-bar') }, ...[[0, msg('rows-steady')], [6, msg('rows-starts-faster')], [-6, msg('rows-starts-slower')]].map(([value, label]) => ({ label, on: Math.sign(sw) === Math.sign(value), go: () => act('song.swell', { value }) }))], { label: msg('rows-tempo') }); }
+/** the tempos that a picture of them reaches over: what the points need, and a little more */
+function tempoSpan() {
+  const all = (S().tempo || []).map(p => p.bpm).concat(S().bpm), least = Math.min(...all), most = Math.max(...all), room = Math.max(4, most * 0.15);
+  return [Math.max(M.BPM_MIN, least - room), Math.min(M.BPM_MAX, most + room)];
+}
 function tempoRow(W) {
-  const s = S(), t = s.tempo || [], all = t.map(p => p.bpm).concat(s.bpm), lo = Math.max(20, Math.min(...all) - 20), hi = Math.min(300, Math.max(...all) + 20);
-  return { id: 'tempo', h: 46, head: h('div', { class: 'rh' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, steps: true, label: msg('rows-tempo'), points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Units.bpm(lo + v * (hi - lo)), set: (p, id) => act('tempo.points', { points: p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })) }, id), done: paint }) };
+  const t = S().tempo || [], [lo, hi] = tempoSpan(), near = b => M.bpmIn(b < 10 ? Math.round(b * 10) / 10 : Math.round(b)), at = v => lo + v * (hi - lo);
+  // (above the line's top and below its foot a point goes on: an octave of tempo every 40 px)
+  const past = (v, h) => (M.bpmIn(v > 1 ? hi * 2 ** ((v - 1) * h / 40) : lo * 2 ** (v * h / 40)) - lo) / (hi - lo);
+  return { id: 'tempo', h: 46, head: h('div', { class: 'rh' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, steps: true, label: msg('rows-tempo'), past, points: t.map(p => { const val = (p.bpm - lo) / (hi - lo); return { ...p, val, was: val }; }), text: v => Units.bpm(t.find(p => Math.abs(p.bpm - at(v)) < 1e-6)?.bpm ?? near(at(v))), set: (p, id) => act('tempo.points', { points: p.map(({ val, was, ...q }) => ({ to: 'LINE', ...q, bpm: val === was ? q.bpm : near(at(val)) })) }, id), done: paint }) };
 }
 
 // ======================================================================= a sound's own changes over the song
@@ -487,7 +528,7 @@ function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video
 /** the feel that is drawn, if one is, and the tempo with its changes, as lines: [{ bar, val: 0 to 1, to }] */
 const feelLine = () => HAS.feel() ? { points: feel.curves[U.feel || 'energy'] || [] } : null;
 const tempoLine = () => {
-  const { tempo, bpm } = S(), t = tempo || [], all = t.map(p => p.bpm).concat(bpm), lo = Math.min(...all) - 20, hi = Math.max(...all) + 20;
+  const { tempo, bpm } = S(), t = tempo || [], [lo, hi] = tempoSpan();
   return { name: Units.bpm(bpm), points: t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) };
 };
 const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? project().scenes.map(q => ({ name: nice(q.name), bars: vBars(q) })) : [], hueOf, transMenu, curve, stretch, laneRow, sayWhat, sayLane, laneKey,

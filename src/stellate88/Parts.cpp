@@ -79,7 +79,7 @@ template <class F> void Engine::eachPart(Song& S, F f) {
         double longest = std::max(REMIX_LEN16[std::clamp(S.remix.length, 0, numRemixLen - 1)], remixAsked), slowest = S.bpm;
         for (const Section& s : S.sections) longest = std::max(longest, s.tBeats ? s.tBeats * 4. : REMIX_LEN16[std::clamp(s.tLen, 0, numRemixLen - 1)]);
         for (const auto& t : S.tempo) slowest = std::min(slowest, t.second);
-        if (!ONE_THREAD && syncToHost.load(std::memory_order_relaxed)) slowest = 20; // (a host's tempo is not the song's to say)
+        if (!ONE_THREAD && syncToHost.load(std::memory_order_relaxed)) slowest = BPM_MIN; // (a host's tempo is not the song's to say)
         const int least = int(Remix::frames(longest, slowest * 0.95, sr)), had = remixRing.kind();
         f(remixRing, S.noRing ? 0 : had >= least && had <= 2 * least ? had : least, [&] { return made<RemixRing>(size_t(least), Remix::echoFrames(slowest * 0.95, sr)); });
     }

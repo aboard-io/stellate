@@ -232,9 +232,9 @@ X.toSong = (score, o) => {
 
   // ---- the tempo: on a sixteenth, 256 of them at most, the smallest changes dropped first
   const tempo = /** @type {{bar:number, bpm:number, to:string}[]} */ ([]); // (HOLD: the engine then has it to the sixteenth, and not to the bar)
-  let odd = 0; for (const x of score.tempos) { const bpm = r2(clamp(x.bpm, 20, 300)); if (Math.abs(bpm - x.bpm) > 0.01) ++odd; const p = { bar: x.t < 1e-6 ? 0 : Math.round(x.t * 4 + pad) / 16, bpm, to: 'HOLD' }; if (p.bar * 16 >= total) continue; const l = tempo[tempo.length - 1]; if (l && l.bar === p.bar) tempo.pop(); const m = tempo[tempo.length - 1]; if (!m || m.bpm !== p.bpm) tempo.push(p); }
+  let odd = 0; for (const x of score.tempos) { const bpm = r2((root.S88 || require('../../model.js')).bpmIn(x.bpm)); if (Math.abs(bpm - x.bpm) > 0.01) ++odd; const p = { bar: x.t < 1e-6 ? 0 : Math.round(x.t * 4 + pad) / 16, bpm, to: 'HOLD' }; if (p.bar * 16 >= total) continue; const l = tempo[tempo.length - 1]; if (l && l.bar === p.bar) tempo.pop(); const m = tempo[tempo.length - 1]; if (!m || m.bpm !== p.bpm) tempo.push(p); }
   const had = tempo.length; while (tempo.length > 256) { let k = 1, d = Infinity; for (let i = 1; i < tempo.length; ++i) { const e = Math.abs(tempo[i].bpm / tempo[i - 1].bpm - 1) * ((tempo[i + 1] || { bar: total / 16 }).bar - tempo[i].bar); if (e < d) { d = e; k = i; } } tempo.splice(k, 1); }
-  if (had > 256) left.push('The tempo changes ' + had + ' times. A song has room for 256: the smallest are left out'); if (odd) left.push(many(odd, 'tempo') + ' brought to between 20 and 300 BPM');
+  if (had > 256) left.push('The tempo changes ' + had + ' times. A song has room for 256: the smallest are left out'); if (odd) left.push(many(odd, 'tempo') + ' brought to between ' + root.S88.BPM_MIN + ' and ' + root.S88.BPM_MAX + ' BPM');
   const bpm = tempo.length && tempo[0].bar === 0 ? tempo[0].bpm : 120, k0 = score.keys[0], own = k0 ? X.keyOf(k0.fifths, k0.minor, k0.mode) : X.findKey(parts); if (!k0 && !into) left.push('The file names no key. ' + ['C', 'C sharp', 'D', 'E flat', 'E', 'F', 'F sharp', 'G', 'A flat', 'A', 'B flat', 'B'][own.key] + ' ' + own.scale.toLowerCase() + ' is a guess from its notes');
 
   /** what the score player goes by, for a page and not a performance: up to where the song ends */

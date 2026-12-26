@@ -78,7 +78,18 @@ body.pl { background: var(--pl-ground) }
 .say.alone button { pointer-events: auto }
 
 .xrow { position: relative }
-.pl .chd { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: color-mix(in srgb, var(--c) 20%, #fff); color: color-mix(in srgb, var(--c) 55%, #000); font-size: 12px; font-weight: 600; padding: 0; overflow: hidden; white-space: nowrap; border-inline-start: 3px solid var(--c) } .pl .chd:hover { background: color-mix(in srgb, var(--c) 38%, #fff) }
+.pl .chd { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: color-mix(in srgb, var(--c) 20%, #fff); color: color-mix(in srgb, var(--c) 55%, #000); font-size: 12px; font-weight: 600; padding: 0; overflow: hidden; white-space: nowrap; border-inline-start: 3px solid var(--c) }
+.pl .chd:hover { background: color-mix(in srgb, var(--c) 38%, #fff) }
+.pl .chd.on { background: var(--c); color: #fff }
+.pl .chd-n { position: absolute; inset: 0; padding: 0; color: inherit; font: inherit; text-align: center; user-select: none; -webkit-user-select: none }
+/* (the part ends before this chord does) */
+.pl .chd.cut { border-inline-end: 3px solid #b3260a }
+/* (its way out and its edge are there when a hand is on it, and stay on the one that is chosen) */
+.pl .chd-x { position: absolute; right: 9px; top: 0; bottom: 0; width: 18px; padding: 0; display: grid; place-items: center; color: inherit; opacity: 0 }
+.chd-e { position: absolute; right: 0; top: 0; bottom: 0; width: 9px; cursor: ew-resize; opacity: 0; background: linear-gradient(currentColor, currentColor) center / 2px 60% no-repeat }
+.chd:is(:hover, .on, :focus-within) :is(.chd-x, .chd-e) { opacity: .8 }
+.pl .chd-x:hover { opacity: 1; background: rgba(255, 255, 255, .3) }
+@media (pointer: coarse) { .pl .chd:not(.on) :is(.chd-x, .chd-e) { display: none } .pl .chd-x { right: 24px; width: 36px } .chd-e { width: 24px } }
 .pl .trn { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: linear-gradient(90deg, #aab1b2, var(--pl-ink)); color: #fff; font-size: 12px; font-weight: 600; padding: 0 6px; text-align: end; white-space: nowrap; display: flex; justify-content: flex-end; align-items: center } .trn span { overflow: visible; } .pl .trn .out { position: absolute; right: calc(100% + 5px); color: var(--pl-ink) } .trn .out.two { white-space: normal; overflow-wrap: normal; word-break: normal; width: min-content; font-size: 12px; line-height: 1 }
 .pl .chd.many { background: #f7f8f8; border-inline-start: 0; color: var(--pl-soft); text-align: start; padding: 0 6px; white-space: pre } .pl .chd.many:hover { background: #fff; color: var(--pl-ink) }
 
@@ -87,7 +98,7 @@ body.pl { background: var(--pl-ground) }
 .pl .trn.none1 { background: none; color: #6d7378; opacity: .5; justify-content: flex-end; padding-inline-end: 3px } .xrow:hover .trn.none1 { opacity: 1 } @media (hover: none) { .pl .trn.none1 { opacity: 1 } }
 .pl .trn.none1:hover, .pl .trn.none1:focus-visible { background: rgba(28,30,33,.12); color: var(--pl-ink) }
 .grip { position: absolute; z-index: 4; top: 40px; width: 12px; height: 24px; cursor: ew-resize; touch-action: none } .grip::after { content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: #9aa1a3; opacity: 0 } .grip:hover::after, .grip.hot::after, .ruler:hover .grip::after, .vid:hover .grip::after { opacity: 1 } .grip.hot::after { top: -4px; bottom: -4px; background: var(--pl-hot) }
-.tip { position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); background: var(--pl-ink); color: #fff; border-radius: 6px; padding: 2px 6px; font: 600 14px/1.4 "Avenir Next", system-ui, sans-serif; white-space: nowrap; pointer-events: none; z-index: 9 } .ruler .tip { bottom: auto; top: calc(100% + 3px) }
+.tip { position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); background: var(--pl-ink); color: #fff; border-radius: 6px; padding: 2px 6px; font: 600 14px/1.4 "Avenir Next", system-ui, sans-serif; white-space: nowrap; pointer-events: none; z-index: 9 } .tip.under { bottom: auto; top: calc(100% + 5px) } .ruler .tip { bottom: auto; top: calc(100% + 3px) }
 .curve { position: relative; background: #f7f8f8; border-radius: 6px; cursor: crosshair; box-shadow: 0 0 0 2px #eceeee inset } .curve > span svg { position: absolute; left: 0; top: 0 }
 .pl .dotp { position: absolute; width: 24px; height: 24px; margin-block: -12px 0; margin-inline: -12px 0; border-radius: 50%; cursor: grab; touch-action: none; z-index: 1 } .dotp::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2.5px var(--c), 0 1px 4px rgba(0,0,0,.3) }
 /* (Movement's lines are stretched while the bars are zoomed; their points and their ink are not) */
@@ -116,6 +127,10 @@ body.pl { background: var(--pl-ground) }
 .nemid { flex: 1; min-height: 0; display: flex; gap: 12px } .nei { position: relative; display: grid; grid-template-columns: var(--kw) max-content; width: max-content; min-width: 100% } .neg { position: relative } .ne canvas { position: absolute } .ner { position: sticky; top: 0; z-index: 2 }
 .nel { position: sticky; bottom: 0; z-index: 2; touch-action: none; cursor: ns-resize } .nec { position: sticky; left: 0; top: 0; z-index: 4; background: #eceeee; border-inline-end: 1px solid #c3c9c9 }
 .nelh { top: auto; bottom: 0; background: #f7f8f8; border-top: 1px solid #d0d5d5; padding: 6px 12px; font-size: 12px; line-height: 1.3; overflow: hidden } .nelh b, .nelh small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .nelh small { color: var(--pl-soft) } .roll.ne[style*="54px"] .nelh { padding: 6px 3px; font-size: 12px }
+/* the words under the notes (ui/daw-words.js): over the loudness, whichever of the rows is seen */
+.new { position: sticky; bottom: var(--low); z-index: 2; cursor: text; touch-action: pan-x pan-y } .newh { top: auto; bottom: var(--low); background: #fff; border-top: 1px solid #c3c9c9; display: flex }
+.pl .newh .pl-b { flex: 1; min-width: 0; min-height: 0; height: 100%; padding: 0 6px !important; justify-content: flex-start; font-size: 14px }
+.pl .nword { position: absolute; top: 0; height: 100%; box-sizing: border-box; border: 0; border-radius: 3px; padding: 0 5px; font-weight: 600; background: #fff; box-shadow: inset 0 0 0 2px var(--pl-ink); outline: none } @media (pointer: coarse) { .pl .nword { font-size: 16px } }
 .neh { position: sticky; left: 0; z-index: 3; background: #fff; border-inline-end: 1px solid #c3c9c9 } .nerow { height: var(--rh); display: flex; align-items: center; border-bottom: 1px solid #eceeee; box-sizing: border-box } .nerow.on { background: color-mix(in srgb, var(--c) 18%, #fff) }
 .nen:has(svg) { display: flex; align-items: center; gap: 6px } .nen svg { flex: none } .nen span { min-width: 0; overflow: hidden; text-overflow: ellipsis }
 .pl .nen { flex: 1; min-width: 0; height: 100%; padding-block: 0; padding-inline: 12px 2px; text-align: start; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .roll.two .nen { white-space: normal; line-height: 1.15; overflow-wrap: anywhere } .pl .nem { width: 24px; height: 100%; padding: 0; opacity: .55 } .pl .nem:hover, .pl .nem:focus-visible { opacity: 1 }

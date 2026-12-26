@@ -196,7 +196,7 @@ A.laneShapeChoices = SHAPES.map((label,i)=>({
  // (the tests read the curve the screen draws)
 // THE NOTE EDITOR'S ZOOM: how many pixels a step and a row are, for notes and for drums. 0: as fits (A.rollFit is what that comes to,
 // said by the page that draws it: ui/daw-notes.js)
-const ZOOM = /** @type {{ x: [number, number], y: [number, number] }} */ ({ x: [3, 240], y: [7, 90] }); A.rollFit = { x: 14, y: 15, least: 3 };
+const ZOOM = /** @type {{ x: [number, number], y: [number, number] }} */ ({ x: [1, 240], y: [7, 90] }); A.rollFit = { x: 14, y: 15, least: 3 };
 const zoomKept = (/** @type {CommandCtx} */ c) => c.tr.mode === 4 ? U.roll.zoom.sung ||= { x: 0, y: 0 } : U.roll.zoom[c.drum ? 'drum' : 'notes'], zoomAxes = (/** @type {{ axis?: string }} */ a) => /** @type {('x' | 'y')[]} */ (a.axis === 'both' ? ['x', 'y'] : a.axis === 'x' || a.axis === 'y' ? [a.axis] : []);
 const zoomTo = (/** @type {CommandCtx} */ c, /** @type {{ to?: number, d?: number }} */ a, /** @type {'x' | 'y'} */ k) => { if (a.to != null) return a.to > 0 ? clamp(a.to, ...ZOOM[k]) : 0; const was = zoomKept(c)[k] || A.rollFit[k]; return clamp(was * Math.pow(1.3, a.d || 0), k === 'x' ? Math.max(ZOOM.x[0], Math.min(was, A.rollFit.least)) : ZOOM.y[0], ZOOM[k][1]); };
 const LP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'lanes']);
@@ -437,6 +437,9 @@ C.defs('notes', [
     gen: (c, r) => { const s = rnd(r, c.pat.len), n = c.drum ? rnd(r, M.padsOf(c.tr)) : 36 + rnd(r, 48); return { notes: [{ s, n, l: 1 + rnd(r, 4) }], mono: c.mono }; },
     run: (c, a) => { const ops = a.mono ? E.removeNotes(c.s, c.t, c.p, c.pat.notes.map((q, i) => q.s === a.notes[0].s ? i : -1).filter(i => i >= 0)) : []; const d0 = ops.length ? O.applyAll(c.s, ops) : c.s;
       const add = E.addNotes(d0, c.t, c.p, a.notes.map((/** @type {Note} */ n) => newNote(n.s, n.n, noteFields(n)))), syl = sylsOf(a.words);
+      // (one note at a time: the note drawn takes the word of the one it is drawn over)
+      const word = a.mono && c.pat.notes.find(q => q.s === a.notes[0].s && (q.w || q.ph)), first = /** @type {any} */ (add[0])?.items?.[0];
+      if (word && first && !first.w && !first.ph) for (const k of /** @type {const} */ (['w', 'ph'])) if (word[k]) first[k] = word[k];
       if (!syl.length) return ops.concat(add);
       // (the onsets the syllables reach: a note past the last keeps its own word)
       const n0 = d0.tracks[c.t].patterns[c.p].notes.length, d1 = O.applyAll(d0, add), tr = d1.tracks[c.t], pat = tr.patterns[c.p];
@@ -455,7 +458,7 @@ C.defs('notes', [
   { id: 'notes.put', args: { notes: 'list' }, writes: ['tracks.*.patterns'], label: 'WRITE THE NOTES', icon: 'pencil', tip: 'These notes in place of all the pattern has', whyNot: 'Give each note as {s, n}', when: (c, a) => Array.isArray(a.notes) && a.notes.every((/** @type {any} */ n) => !!n && n.s >= 0 && n.s < 256 && n.n >= 0 && n.n <= 127), gen: (c, r) => ({ notes: c.pat.notes.filter(() => r() < 0.8).map(n => Object.assign({}, n)) }),
     run: (c, a) => { const ns = a.notes.map((/** @type {Note} */ n) => newNote(n.s, n.n, noteFields(n))); return O.equal(ns, c.pat.notes) ? [] : A.selectAfterEdit(c, [O.set(['tracks', c.t, 'patterns', c.p, 'notes'], ns)], []); } },
   { id: 'note.split', args: { i: 'int', at: 'num' }, writes: ['tracks.*.patterns'], label: 'CUT A NOTE', icon: 'noteSplit', tip: 'Cut the note in two at a step', whyNot: 'Cut inside a note, on a step', when: (c, a) => { const n = c.pat.notes[a.i], at = Math.round(a.at); return !c.drum && !!n && at > n.s && at < n.s + NL(n); }, gen: (c, r) => { const i = c.drum ? -1 : c.pat.notes.findIndex(n => NL(n) > 1); return i < 0 ? null : { i, at: c.pat.notes[i].s + 1 }; },
-    run: (c, a) => { const n = c.pat.notes[a.i], at = Math.round(a.at); return E.setNote(c.s, c.t, c.p, a.i, { l: at - n.s }).concat(E.addNotes(c.s, c.t, c.p, [/** @type {Note} */ (Object.assign({}, n, { s: at, l: n.s + NL(n) - at, id: 0, lines: [] }))])); } },
+    run: (c, a) => { const n = c.pat.notes[a.i], at = Math.round(a.at); return E.setNote(c.s, c.t, c.p, a.i, { l: at - n.s }).concat(E.addNotes(c.s, c.t, c.p, [E.unsaid(/** @type {Note} */ (Object.assign({}, n, { s: at, l: n.s + NL(n) - at, id: 0, lines: [] })))])); } },
   { id: 'note.join', args: { i: 'int' }, writes: ['tracks.*.patterns'], label: 'JOIN TO THE NEXT', icon: 'noteJoin', tip: 'Join the note to the next one at its pitch', whyNot: 'No later note at this pitch to join', when: (c, a) => !c.drum && nextSame(c, a.i) >= 0, gen: c => { const i = c.drum ? -1 : c.pat.notes.findIndex((_, k) => nextSame(c, k) >= 0); return i < 0 ? null : { i }; },
     run: (c, a) => { const j = nextSame(c, a.i), n = c.pat.notes[a.i], q = c.pat.notes[j]; return A.selectAfterEdit(c, E.setNote(c.s, c.t, c.p, a.i, { l: Math.max(NL(n), q.s + NL(q) - n.s) }).concat(E.removeNotes(c.s, c.t, c.p, [j])), [a.i - (j < a.i ? 1 : 0)]); } },
   { id: 'sel.set', args: { add: 'bool?', idxs: 'list' }, label: 'SELECT NOTES', icon: 'noteSelect', tip: 'Select these notes', gen: (c, r) => ({ idxs: c.pat.notes.map((_, i) => i).filter(() => r() < 0.4), add: r() < 0.3 }),

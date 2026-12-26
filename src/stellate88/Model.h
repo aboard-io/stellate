@@ -1234,7 +1234,9 @@ int unfollowTrack(const Song& s, int n, const Chord& ch, const Chord& home, int 
 // Song version 3: every pitched track that can follows the chords: its notes written against each scene's home chord
 // (the inverse of what sounds), follow DEGREE; a track whose notes cannot (a pattern heard under chords that would need
 // it written two ways, or with mangles) stays OFF. What plays is the same, note for note.
-Json adoptFollow(const Json& v3);
+// each: a track follows if only some of its patterns can be so written; the others keep their notes, the chords move
+// them, and the track's "moved" says how many
+Json adoptFollow(const Json& v3, bool each = false);
 Patch patchFromJson(const Json& j);
 // the voices an operator sounds (its unison, doubled by CHORUS; 1 for those that have none: a VOICE's singers are its own,
 // PLUCK, DRUM, a noise, a kind's model that takes none: section 57.2)

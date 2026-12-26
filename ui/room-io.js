@@ -9,7 +9,7 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, P = window.S88Plain, { h } = P, S = () => M.song;
-const PAL = ['#b8740a', '#cf5522', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '#b83e80', '#a93a38'];
+const PAL = ['#a66808', '#c64e1c', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '#b83e80', '#a93a38'];
 
 const getIo = () => {
   const s = S();

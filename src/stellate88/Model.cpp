@@ -1758,7 +1758,7 @@ void clipsFromJson(Track& tr, const Json& cj) {
         k.fadeOut = std::max(0L, long(c["fadeOut"].num(0)));
         k.gain = clampf(float(c["gain"].num(0)), -60, 24);
         k.lock = c["lock"].integer(1) ? 1 : 0;
-        k.bpm = std::clamp(c["bpm"].num(120), 20.0, 300.0);
+        k.bpm = bpmIn(c["bpm"].num(120));
         k.mute = c["mute"].integer(0) ? 1 : 0;
         if (c["sung"]["v"].integer(0)==1 && c["sung"]["notes"].isArray())
             k.sung=std::make_shared<Json>(c["sung"]);
@@ -2203,7 +2203,7 @@ Song songFromJson(const Json& j0) {
     const Json& j = current ? j0 : migrated;
     s.name = j["name"].str("SONG");
     if (j["micro"].isArray()) for (const Json& m : j["micro"].items()) { if (s.micro.size() < 256) { s.micro.emplace_back(); s.notes.emplace_back(); s.waves.emplace_back(); s.waveSet.emplace_back(); s.waveGain.emplace_back(); s.waveJuice.emplace_back(); readDesign(s, s.micro.size() - 1, m); } }
-    s.bpm = std::clamp(j["bpm"].num(120), 20.0, 300.0);
+    s.bpm = bpmIn(j["bpm"].num(120));
     s.swing = std::clamp(j["swing"].num(50), 50.0, 75.0);
     s.swingDiv = j["swingDiv"].integer(16) == 8 ? 8 : 16;
     s.key = ((j["key"].integer(0) % 12) + 12) % 12;
@@ -2436,7 +2436,7 @@ Song songFromJson(const Json& j0) {
     if (j["io"].isObject()) s.io = ioMatrixFromJson(j["io"]);
     else s.io.ensureDefaults();
     for (const auto& tm : j["tempo"].items())
-        if (tm.isObject()) s.tempo.emplace_back(std::max(0, tm["bar"].integer(0)), std::clamp(tm["bpm"].num(s.bpm), 20.0, 300.0));
+        if (tm.isObject()) s.tempo.emplace_back(std::max(0, tm["bar"].integer(0)), bpmIn(tm["bpm"].num(s.bpm)));
     std::stable_sort(s.tempo.begin(), s.tempo.end(), [](const auto& a, const auto& b) { return a.first < b.first; }); // (two at one bar are a step, in their order)
     if (const Json& p = j["play"]; p.isObject()) {
         s.play.on = true;
@@ -2465,7 +2465,7 @@ Song songFromJson(const Json& j0) {
             if (!tm.isObject()) continue;
             TempoPoint p;
             p.at = int(std::lround(std::clamp(tm["bar"].num(0), 0.0, 9999.0) * 16));
-            p.bpm = std::clamp(tm["bpm"].num(s.bpm), 20.0, 300.0);
+            p.bpm = bpmIn(tm["bpm"].num(s.bpm));
             const std::string to = tm["to"].str("");
             shaped = shaped || p.at % 16 != 0; // (inside a bar: only the curve can be there)
             for (int k = 0; k < TEMPO_TO_COUNT; ++k) if (to == TEMPO_TO_NAMES[k]) { p.to = k; shaped = true; }

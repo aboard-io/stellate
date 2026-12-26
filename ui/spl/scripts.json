@@ -2670,6 +2670,13 @@
    "icon": "studioDnb"
   },
   {
+   "id": "drone-lab",
+   "name": "DRONE LAB",
+   "path": "spl/racks/drone-lab.spl",
+   "about": "Four voices in a ring of feedback, with twelve slow wheels that turn everything.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "east-coast",
    "name": "EAST COAST CABINET",
    "path": "spl/racks/east-coast.spl",
@@ -2919,6 +2926,13 @@
    "name": "FIELD CASE",
    "path": "spl/racks/field-case.spl",
    "about": "As it stands, no cord in it: three oscillators, the filter and a little spring.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fourth-hand",
+   "name": "FOURTH HAND",
+   "path": "spl/racks/fourth-hand.spl",
+   "about": "A going watch that plays: two pin wheels, a steel comb that gives, and a hammer over a drum.",
    "icon": "T_OSC"
   },
   {
@@ -3864,6 +3878,13 @@
    "name": "SILVERFISH",
    "path": "spl/racks/silverfish.spl",
    "about": "The silver bass machine: one oscillator, a diode filter, and accents that climb.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "stellate-85",
+   "name": "STELLATE 85",
+   "path": "spl/racks/stellate-85.spl",
+   "about": "The 8-bit studio, whole: a chip, FM, a voice that says what you type, and drums, with a piece of its own that plays along.",
    "icon": "T_OSC"
   },
   {

@@ -10,9 +10,12 @@ interface S88AppApi {
   /** the destination a control bound to this command moves, or null */
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
   /** the setting at this place in the song, as a route names it (pad: the drum whose routes they are, or -1), or null */
-  destAt(at: string, drum?: number): { id: string; t: number; pad: number } | null; // (mod.js)
-  /** what moves the setting at this place in the song, and by how much of its length */
-  movedAt(at: string): { by: number; name: string }[]; // (mod.js)
+  destAt(at: string, drum?: number, track?: number): { id: string; t: number; pad: number } | null; // (mod.js)
+  /** the same for each way of a wave cube */
+  cubeDests(at: string): { axis: string; id: string; t: number; pad: number }[]; // (mod.js)
+  /** where a route takes a setting, and the routes to one with how far they take it */
+  movedTo(id: string, base: number, x: number): number; // (mod.js)
+  reachOf(p: any, id: string): { routes: import('../os/core/schema.js').Route[]; lo: number; hi: number }; // (mod.js)
   /** a destination as a person reads it */
   destLabel(id: string, t?: number | null, short?: boolean): string; // (mod.js)
   modLo: {
@@ -120,7 +123,7 @@ interface S88AppApi {
   budget(): BudgetNow; // (budget.js)
   mpe: { lower: number; upper: number; bend: number; masterBend: number }; // (mpe.js)
   knobAt(at: string): { name: string; value: number; ops(u: number): any[] } | null; // (midi-knobs.js)
-  layersShape(t: number, f: string): { heard: number[]; value: number; read(u: number): number; ops(u: number): any[] };
+  layersShape(t: number, f: string): { heard: number[]; value: number; read(u: number): number; place(v: number): number; ops(u: number): any[] };
   knobsLearned(): { cc: number; at: string }[];
   midiKnob(cc: number, v: number): boolean;
   keptSong(name: string): Promise<any>; // (dj.js)
@@ -228,9 +231,9 @@ type AudioClipField = [string, number, number, number, number, string];
 interface AudioTool { op: string; icon: string; sel?: boolean; tip: string | (() => string) }
 /** a path through the vowel square (a VOICE operator's morph): from a point, through points 0..127 a side */
 interface VoicePath { on: number; from: { x: number; y: number; z: number }; stages: { x?: number; y?: number; z?: number; time: number; sync: number }[]; loop: number }
-/** a song as the engine's adoptFollow gives it back (shell.js): each track's follow and notes ([s, n, ...] or a note), the sequences' home chords */
+/** a song as the engine's adoptFollow gives it back (shell.js): each track's follow and notes ([s, n, ...] or a note), how many of its patterns the chords will move, the sequences' home chords */
 interface AdoptedSong {
-  tracks?: ({ follow?: string; patterns?: { notes?: (Note | number[] | null)[] }[] } | null)[];
+  tracks?: ({ follow?: string; moved?: number; patterns?: { notes?: (Note | number[] | null)[] }[] } | null)[];
   progs?: ({ home?: Chord | null } | null)[];
 }
 /** a PERFORM control (A.PERF): k its perform id (M.paramIndex's key), the lane it writes (M.LANES' id), a short name;
@@ -272,6 +275,7 @@ interface WordInfo {
 interface WordSyl { w: string; ph?: string; word?: string }
 /** a word's sounds (W.pron): as sung here, where from, the dictionary's others, its rules */
 interface WordPron { word: string; ph: string; src: string; alts: string[]; rules: string }
+interface WordLine { text: string; left: string; notes: number; over: number; silent: boolean }
 /** WORDS, the lyrics over the notes (A.W: os/app/words.js) */
 interface WordsApi {
   LANGS: string[]; LANG_NAMES: string[]; SRC: Record<string, string>;
@@ -281,6 +285,12 @@ interface WordsApi {
   split(text: string, lang: string): WordSyl[]; splitNow(text: string, lang: string): Promise<WordSyl[]>;
   pron(word: string, lang: string): WordPron;
   onsets(pat: Pattern, only?: number[] | null): number[][]; lineText(pat: Pattern, groups: number[][]): string;
+  /** syllables as text; a pattern's words: over, the notes past the last word; left, the words past the last note */
+  join(toks: string[]): string; line(pat: Pattern): WordLine; sections(s: Song, t: number): (WordLine & { k: number; p: number })[];
+  /** the sections that play pattern p; a lyric as verses */
+  sharing(s: Song, t: number, p: number): number[]; verses(text: string): string[];
+  /** (os/app/singers.js) the choices; the one a track has; the most notes at once on it; the track of its echo or hum, or -1; the notes an echo has no room for */
+  HOWS: string[]; how(tr: Track): string; chords(tr: Track): number; second(s: Song, t: number): number; echoLoses(tr: Track): number;
   write(c: CommandCtx, idxs: number[], syl: (Partial<WordSyl> | null | undefined)[]): Op[]; retype(c: CommandCtx, i: number, value: unknown): Op[];
   target(c: CommandCtx, i: number): number; labels(c: CommandCtx): WordLabel[]; shows(tr: Track | null | undefined): boolean;
   menuItems(c: CommandCtx): MenuItem[]; pronItems(c: CommandCtx, word: string, x: Partial<WordInfo>): MenuItem[];

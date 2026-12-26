@@ -45,7 +45,7 @@ foreach(f json song loaders commands net)
 endforeach()
 
 # the engine's tests, sanitized
-foreach(t s88test s88sound s88playback s88arrange s88voice s88eq)
+foreach(t s88test s88sound s88playback s88arrange s88voice s88eq s88bpm)
   add_executable(${t} tests/${t}.cpp)
   target_link_libraries(${t} PRIVATE s88_engine_san)
   target_compile_definitions(${t} PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_TESTS_DIR="${CMAKE_SOURCE_DIR}/tests" S88_CPU_SCALE=12)
@@ -64,4 +64,6 @@ target_compile_options(fuzz_vse PRIVATE -fsanitize=fuzzer)
 target_link_options(fuzz_vse PRIVATE -fsanitize=fuzzer)
 add_test(NAME fuzz_vse_smoke
   COMMAND ${CMAKE_COMMAND} -E env ASAN_OPTIONS=detect_leaks=0:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
-    $<TARGET_FILE:fuzz_vse> -runs=2000 -seed=1 -max_len=4096 ${CMAKE_SOURCE_DIR}/tests/fuzz/regressions/vse)
+    $<TARGET_FILE:fuzz_vse> -runs=2000 -seed=1 -max_len=4096
+      ${CMAKE_BINARY_DIR}/fuzz_new_vse ${CMAKE_SOURCE_DIR}/tests/fuzz/regressions/vse) # (new finds go to the scratch folder, not into the source)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/fuzz_new_vse)

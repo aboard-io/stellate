@@ -131,7 +131,7 @@ function beginner() {
   };
 
   // ---- what several lessons ask for
-  const tempo = n => async () => { await bar('tempo-menu', 'Tempo…'); await choose('Type a tempo'); assert.ok(says.includes(String(n))); await page.keyboard.type(String(n)); await press('Save', page.locator('.pl-pop').getByRole('button', { name: 'Save' })); };
+  const tempo = n => async () => { await bar('tempo-menu', 'Tempo…'); await go(page.locator('.tempos .rg output').first()); assert.ok(says.includes(String(n))); await page.keyboard.type(String(n)); await page.keyboard.press('Enter'); await page.keyboard.press('Escape'); };
   const sound = (name, on, find = name) => async () => {
     if (PHONE) { await go(k('instrument.menu')); assert.match(says, /Replace/); await go(page.locator('.pl-pop').getByText('Replace instrument…', { exact: true })); await go(page.locator('.finder input:visible').first()); }
     else await press('Replace', page.locator('.draw [data-k=sound]'));
@@ -239,9 +239,9 @@ function beginner() {
       ['Accent another', async () => { await press('Accent', k('lane:accent')); await upUnder(1); }, '[data-k="lane:accent"]'],
       ['Sweep the filter', async () => {
         const knob = page.locator('.draw .rg-strip i[data-song="tracks.1.patch.cut"]'); assert.match(await knob.getAttribute('aria-label'), /Bright/);
-        await go(k('play')); await rest(600); await spot(knob, 'Bright'); // (the devices are drawn again as the song starts)
+        await go(k('play')); await rest(600); await spot(knob, 'Cutoff'); // (the devices are drawn again as the song starts)
         const b = await knob.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-        assert.match(says, /which is Bright/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);
+        assert.match(says, /which is Cutoff/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);
       }, '.draw .rg-strip i[data-song="tracks.1.patch.cut"]'],
       ['A second part', parts(1), add],
       ['Change the bass there', async () => { await different(); await tap([15], low + 3); }, '[data-k=different]'], // (More is still open)

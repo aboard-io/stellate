@@ -131,7 +131,7 @@ long Studio::tableFrames(double& steps, double& speed) const {
     steps = 0;
     speed = std::clamp(j["speed"].num(19.05), 2., 80.);
     if (j["lock"].str("BARS") != "FREE") {
-        const double sixteenth = 15 / std::clamp(doc["bpm"].num(120), 20., 400.);
+        const double sixteenth = 15 / bpmIn(doc["bpm"].num(120));
         steps = 16 * std::clamp(j["bars"].num(4), 0.25, 8192.);
         while (steps * sixteenth > tapeSecsMost && steps > 16) steps = std::max(16., std::floor(steps / 32) * 16); // (no longer than the tape there is)
         secs = steps * sixteenth;
@@ -149,7 +149,7 @@ long Studio::tableLength(TapeReel& r, double& steps) const {
     steps = 0;
     if (j["lock"].str("BARS") != "FREE") {
         if (r.wholeSteps <= 0) { // (made by the clock: it is the bars it is nearest to)
-            const double bar = 240 / std::clamp(doc["bpm"].num(120), 20., 400.) * sr;
+            const double bar = 240 / bpmIn(doc["bpm"].num(120)) * sr;
             r.wholeSteps = 16 * std::max(1., std::round(double(r.whole) / bar));
         }
         steps = 16 * std::clamp(j["bars"].num(r.wholeSteps / 16), 0.25, 8192.);

@@ -17,7 +17,7 @@ B.SECS = [2, 600];
 // length, at most twenty minutes; silence: its secs)
 B.LENS = ['SECONDS', 'BARS', 'SONG'];
 B.msOf = (b, song) => {
-  const secs = Host.clamp(b.secs | 0, B.SECS[0], B.SECS[1]) * 1000, bar = 4 * 60000 / Math.max(20, (song && song.bpm) || 120);
+  const secs = Host.clamp(b.secs | 0, B.SECS[0], B.SECS[1]) * 1000, bar = 4 * 60000 / ((song && song.bpm) || 120);
   if (b.len === 'BARS' && b.music !== 'SILENCE') return Host.clamp(b.bars | 0, 1, 128) * bar;
   if (b.len === 'SONG' && b.music !== 'SILENCE' && song) { const E = window.S88Edits, n = E && typeof E.songBars === 'function' && song.sections ? E.songBars(song) : 0; const map = n ? M.tempoMap(song) : null; return n ? Math.min(20 * 60000, map ? map.secs * 1000 : n * bar) : secs; }
   return secs;

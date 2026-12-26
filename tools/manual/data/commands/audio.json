@@ -482,7 +482,7 @@
     "hits": "The attacks of the recording, as frames. They are kept for `clip.straighten`."
    },
    "ranges": {
-    "bpm": "20 to 300"
+    "bpm": "1 to 1000"
    },
    "units": {
     "bpm": "BPM",
@@ -559,7 +559,7 @@
     "set": "The settings: `name`, `gain` in dB, `pitch` in semitones, `loops`, `fadeIn` and `fadeOut` in frames, `curve` of the fades, `mode` of the warp, `grain`, `flux`, `lock` and `bpm`, `mute`, `rev`, `col` for the colour, and `hits`."
    },
    "ranges": {
-    "set": "gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 20 to 300, col 0 to 7"
+    "set": "gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 1 to 1000, col 0 to 7"
    },
    "needs": "a clip that is not a part of a comp",
    "changes": "the clip",

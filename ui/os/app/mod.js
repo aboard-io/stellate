@@ -226,31 +226,83 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (VIDKEY[cmd]) id = 'VID ' + ((a.ch != null ? a.ch | 0 : ((window.S88App.vidSel && window.S88App.vidSel()) | 0)) + 1) + ' ' + VIDKEY[cmd]; // (the picture's: MODULATE from VID's controls, Paul's "same idea")
   return id && M.destOf(id) ? { id, t } : null;
 };
-/** the setting at a place in the song, as a route names it: a sound's, a drum's of a kit, an effect's, the track's own. null: no route
- *  can move it. pad: the drum whose routes they are, or -1
- *  @type {(at: string) => {id: string, t: number, pad: number} | null} */
-A.destAt = (at, drum = U.pad) => {
-  const m = /^tracks\.(\d+)\.(.+)$/.exec(String(at || '')), t = m ? +m[1] : -1, tr = m && M.song?.tracks[t];
-  if (!m || !tr || tr.mode === 4) return null;
-  const kit = /^kit\.(\d+)\.(.+)$/.exec(m[2]), own = kit ? 'patch.' + kit[2] : m[2], pad = kit ? +kit[1] : tr.mode === 3 ? drum : -1;
-  if (pad >= 0 && !tr.kit?.[pad]) return null;
+/** the settings of a track, and of a drum's own strip, as a route names them @type {Record<string, string>} */
+const OF_TRACK = { level: 'LEVEL', pan: 'PAN', width: 'TRACK WIDTH' };
+const OF_EQ = /** @type {Record<string, string>} */ ({ low: 'EQ LOW', mid: 'EQ MID', midF: 'EQ MID FREQ', high: 'EQ HIGH' });
+/** the name a route has for the setting OWN of the sound P of track TR, or nothing. A setting that the engine would not move as things
+ *  stand (an EQ that is off) has none
+ *  @type {(own: string, p: any, tr: any, t: number) => string | undefined | false} */
+const routeName = (own, p, tr, t) => {
   /** @type {(re: RegExp) => string[]} */
-  const has = re => { const q = re.exec(own); return q ? q.slice(1) : []; };
-  const [op, opKey] = has(/^patch\.ops\.(\d)\.(\w+)$/), [env, step] = has(/^patch\.ops\.(\d)\.env\.([adsr])$/), [lfo, what] = has(/^patch\.lfo\.(\d)\.(\w+)$/);
-  const [key] = has(/^patch\.(\w+)$/), [slot, k] = has(/^inserts\.(\d+)\.p\.(\d+)$/), [mix] = has(/^inserts\.(\d+)\.mix$/), [send] = has(/^sends\.(\d)$/);
-  const [free] = has(/^patch\.menv\.([adsr])$/);
-  const id = free ? 'MOD ENV ' + free.toUpperCase()
-    : opKey ? OPKEY[opKey] && `OP ${OPN[+op]} ${OPKEY[opKey]}` : step ? `OP ${OPN[+env]} ENV ${step.toUpperCase()}`
-    : what ? LFOKEY[what] && `LFO ${+lfo + 1} ${LFOKEY[what]}` : key ? PATCHKEY[key] : k ? `INSERT ${+slot + 1} P${+k + 1}` : mix ? `INSERT ${+mix + 1} MIX`
-    : send ? 'SEND ' + 'ABC'[+send] : { level: 'LEVEL', pan: 'PAN', width: 'TRACK WIDTH' }[own];
+  const has = re => re.exec(own)?.slice(1) || [];
+  const [op, opKey] = has(/^patch\.ops\.(\d)\.(\w+)$/), [env, step] = has(/^patch\.ops\.(\d)\.env\.([adsr])$/), [free] = has(/^patch\.menv\.([adsr])$/);
+  if (opKey === 'coarse') return p?.ops?.[op]?.type === 'SAMPLE' && `OP ${OPN[+op]} COARSE`;
+  if (opKey) return OPKEY[opKey] && `OP ${OPN[+op]} ${OPKEY[opKey]}`;
+  if (step) return `OP ${OPN[+env]} ENV ${step.toUpperCase()}`;
+  if (free) return `MOD ENV ${free.toUpperCase()}`;
+  const [lfo, what] = has(/^patch\.lfo\.(\d)\.(\w+)$/), [key] = has(/^patch\.(\w+)$/), [knob] = has(/^patch\.rack\.(\d+)$/), [front] = has(/^host:(.+)$/);
+  if (what) return what === 'pos' ? M.LFO_SHAPES[p?.lfo?.[lfo]?.shape] === 'CUBE' && `LFO ${+lfo + 1} SHAPE` : LFOKEY[what] && `LFO ${+lfo + 1} ${LFOKEY[what]}`;
+  if (key) return PATCHKEY[key];
+  if (knob) return `RACK ${+knob + 1}`;
+  if (front) {
+    const H = /** @type {any} */ (window).S88Hosts, x = H?.at(M.song, t)?.kind === 'rack' && H.knob(M.song, t, front);
+    return !!x && x.slot >= 0 && `RACK ${x.slot + 1}`;
+  }
+  const [slot, k] = has(/^inserts\.(\d+)\.p\.(\d+)$/), [mix] = has(/^inserts\.(\d+)\.mix$/), [send] = has(/^sends\.(\d)$/), [eq] = has(/^eq\.(\w+)$/);
+  if (k) return `INSERT ${+slot + 1} P${+k + 1}`;
+  if (mix) return `INSERT ${+mix + 1} MIX`;
+  if (send) return +send < 3 && `SEND ${'ABC'[+send]}`;
+  if (eq) return !!tr.eq && tr.eq.on !== 0 && OF_EQ[eq];
+  return OF_TRACK[own];
+};
+/** the setting at a place in the song, as a route names it: a sound's, a drum's of a kit, an effect's, the track's own, a shared effect's.
+ *  null: no route can move it. pad: the drum whose routes they are, or -1. DRUM and TRACK: whose routes, where the place does not say
+ *  @type {(at: string, drum?: number, track?: number) => {id: string, t: number, pad: number} | null} */
+A.destAt = (at, drum = U.pad, track = U.track) => {
+  const place = String(at || ''), m = /^tracks\.(\d+)\.(.+)$/.exec(place), shared = /^fx\.([0-2])\.p\.([0-3])$/.exec(place);
+  // (the envelope of all the layers at once, which the page has one knob for: a sound's, or a drum's length)
+  const all = m && /^env:([adsr])$/.exec(m[2])?.[1] || (place === 'pad.len' ? 'd' : '');
+  const t = m ? +m[1] : shared || all ? track : -1, tr = M.song?.tracks[t];
+  if (!tr || tr.mode === 4) return null;
+  const kit = m && /^kit\.(\d+)\.(.+)$/.exec(m[2]), pad = kit ? +kit[1] : tr.mode === 3 ? drum : -1, p = pad >= 0 ? tr.kit?.[pad] : tr.patch;
+  if (!p) return null;
+  const [, strip, send] = kit && /^strip\.(?:(level|pan)|sends\.([0-2]))$/.exec(kit[2]) || [];
+  const id = all ? 'AMP ENV ' + all.toUpperCase() : shared ? `FX ${'ABC'[+shared[1]]} P${+shared[2] + 1}`
+    : strip || send ? `PAD ${pad + 1} ${strip ? strip.toUpperCase() : 'SEND ' + 'ABC'[+send]}`
+    : m && routeName(kit ? 'patch.' + kit[2] : m[2], p, tr, t);
   return id && M.destOf(id) ? { id, t, pad } : null;
 };
-/** what moves the setting at a place in the song, for its control to show: [{by: -1..1 of its length, name}]
- *  @type {(at: string) => {by: number, name: string}[]} */
-A.movedAt = at => {
-  const to = A.destAt(at), tr = to && M.song.tracks[to.t], p = tr && (to.pad >= 0 ? tr.kit?.[to.pad] : tr.patch), id = to?.id;
-  if (!p?.mod?.length) return [];
-  return p.mod.filter((/** @type {any} */ r) => r && r.amt && r.src > 0 && dstId(r) === id).map((/** @type {any} */ r) => ({ by: r.amt / 100, name: String(r.src) }));
+/** the ways of a wave cube, each a setting of its own: [{ axis, id, t, pad }]. AT: the layer's place, or its cube's
+ *  @type {(at: string) => {axis: string, id: string, t: number, pad: number}[]} */
+A.cubeDests = at => {
+  const of = String(at).replace(/\.cube$/, ''), op = /** @type {any} */ (O.get(M.song, of.split('.'))), dims = M.TABLE_ROM?.find((/** @type {any} */ q) => q.name === op?.table)?.dims || [8, 1, 1];
+  return ['pos', 'posY', 'posZ'].flatMap((k, i) => {
+    const to = (dims[i] || 1) > 1 ? A.destAt(of + '.' + k) : null;
+    return to ? [{ axis: AXES3[i], ...to }] : [];
+  });
+};
+/** where a route takes a setting that stands at BASE, as the engine does (Dests.cpp, destMove). X: the sum of what its sources say, 1 a
+ *  route at its full amount @type {(id: string, base: number, x: number) => number} */
+A.movedTo = (id, base, x) => {
+  const d = M.destOf(id);
+  if (!d || !x) return base;
+  if (/^OP . LEVEL$/.test(id)) return base * Math.max(0, 1 + 2 * x);
+  if (d.curve === 'log') return Math.max(1, base) * 2 ** (x * 8);
+  return base + x * (d.max - d.min) * (d.min < 0 ? .5 : 1);
+};
+/** the routes that move ID in the sound P, and how far they can take it together, down and up. A wave goes both ways, unless it only
+ *  goes up. So do Chance, the key and a bend; the rest go one way
+ *  @type {(p: any, id: string) => {routes: Route[], lo: number, hi: number}} */
+A.reachOf = (p, id) => {
+  const routes = (p?.mod || []).filter((/** @type {any} */ r) => r && r.amt && r.src > 0 && dstId(r) === id);
+  let lo = 0, hi = 0;
+  for (const r of routes) {
+    const i = LFO_SRC.indexOf(r.src), l = i >= 0 ? p.lfo?.[i] || {} : null, far = r.amt / 100 * (l ? (l.depth ?? 100) / 100 : 1);
+    const both = l ? !l.uni : /^(RANDOM|KEY|BEND|GLOBAL LFO|LANE)$/.test(M.MOD_SRCS[r.src]);
+    if (both || far < 0) lo -= Math.abs(far);
+    if (both || far > 0) hi += Math.abs(far);
+  }
+  return { routes, lo, hi };
 };
 /** @type {Record<string, string>} */
 const KEY_OF_DEST = Object.fromEntries(Object.entries(OPKEY).map(([k, v]) => [v, k]));

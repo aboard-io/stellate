@@ -139,7 +139,7 @@ uint64_t readFrom(const Song& s, const Track& t, const Op& o) {
 std::vector<singer::Reading> readTrack(const Song& s, const Track& t, const Op& o) {
     std::vector<singer::Reading> her;
     her.resize(t.words.size() * size_t(HER_TAKES));
-    const double step = DIV_STEPS[t.div] * 15 / std::max(20.0, double(s.bpm));
+    const double step = DIV_STEPS[t.div] * 15 / std::max(BPM_MIN, double(s.bpm));
     for (const Pattern& p : t.patterns) {
         const std::vector<double> begins = phraseSteps(s, int(&t - s.tracks.data()), int(&p - t.patterns.data()));
         double before = 0;                          // the step of the note before
@@ -273,7 +273,7 @@ void Engine::provisionSingers(Song& s) {
         auto& read = singers->read[size_t(t)];
         if (wanted->phrasing <= 0 || tr.words.empty()) read = {};
         else if (const uint64_t key = readFrom(s, tr, *wanted); key != read.key) {
-            read = { key, std::max(20.0, double(s.bpm)), std::make_shared<const std::vector<singer::Reading>>(readTrack(s, tr, *wanted)) };
+            read = { key, std::max(BPM_MIN, double(s.bpm)), std::make_shared<const std::vector<singer::Reading>>(readTrack(s, tr, *wanted)) };
             singers->readings.fetch_add(1, std::memory_order_relaxed);
         }
         tr.her = read.her; tr.herBpm = read.bpm;

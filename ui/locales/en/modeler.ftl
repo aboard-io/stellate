@@ -49,7 +49,6 @@ neuron-a-wave-and-what-it-moves = A wave, and what it moves
 neuron-a-recording = Recording
 neuron-across-to-its-second-sound-up = Across to its second sound, up its body
 neuron-add = Add
-neuron-add-a-point = Add a point
 neuron-add-a-voice-and-blend-the = Add a voice, and blend the two here
 neuron-add-path = Path
 neuron-add-this-place = Add this place
@@ -66,7 +65,6 @@ neuron-another-sound = Another sound
 # A voice is one of up to four sounds that make up a sound. Nobody sings.
 neuron-another-voice = Another voice
 neuron-another-walk = Another walk
-neuron-as-points-each-with-its-own = As points, each with its own time and level
 neuron-attack = Attack
 neuron-blend = Blend
 neuron-blend-of-the-voices = Blend of the voices
@@ -90,10 +88,6 @@ neuron-copies-apart = Copies apart
 neuron-count-places = { $count ->
     [one] { $count } place
    *[other] { $count } places
-    }
-neuron-count-points = { $count ->
-    [one] { $count } point
-   *[other] { $count } points
     }
 neuron-decay = Decay
 neuron-does-this-to = Does this to
@@ -125,7 +119,7 @@ neuron-goes-round = Goes round
 neuron-has-its-own-face = This sound is { $name }, which has a face of its own
 neuron-hear-it = Hear it
 neuron-high-notes-are-brighter = High notes are brighter
-neuron-hold = Hold
+neuron-hold = Sustain
 neuron-how-it-plays = How it plays
 neuron-how-much-of-it-is-let = How much of it is let through by
 neuron-how-much-of-the-top-you = How much of the top you hear
@@ -138,7 +132,6 @@ neuron-keep-it-as = Keep it as
 neuron-key-let-go = Key let go
 neuron-layers = Layers
 neuron-level = Level
-neuron-long-tail = Long tail
 neuron-loudness = Loudness
 neuron-morph = Morph
 neuron-movement = Movement
@@ -169,8 +162,6 @@ neuron-path-across = Path { $index } along { $axis }
 neuron-place = Place
 neuron-place-in = Place in { $name }
 neuron-place-number = Place { $index }
-neuron-points = Points
-neuron-ready-shapes = Ready shapes
 neuron-recipes = Recipes
 neuron-release = Release
 neuron-route = { $mode ->
@@ -204,7 +195,6 @@ neuron-sweep = Sweep
 neuron-take-away = Take away: { $label }
 neuron-take-it-away = Take it away
 neuron-take-it-out = Take it out
-neuron-take-one-away = Take one away
 neuron-take-the-last = Take the last
 neuron-take-the-path-away = Take the path away
 neuron-take-voice-out = Take voice { $index } out

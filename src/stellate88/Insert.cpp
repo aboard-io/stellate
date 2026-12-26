@@ -1090,7 +1090,7 @@ void InsertProc::chopper(const InsertSlot& s, float* L, float* R, int n, const C
                 r.mode = 1;
                 if (hash01(hash32(h, 1)) * 100 < s.p[2]) r.mode = 2;
                 else if (hash01(hash32(h, 2)) * 100 < s.p[3]) r.mode = 3;
-                r.len = std::min(sliceSamples, double(N) / 2);
+                r.len = beatFits(sliceSamples, double(N) / 2);
                 r.start = double(w) - r.len * (1 + double(hash32(h, 3) % 2)); // the slice before (or the one before that)
             }
             rd[0] = r;

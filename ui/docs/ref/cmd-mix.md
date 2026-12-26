@@ -80,7 +80,7 @@ Table: Arguments of fx.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number or string | No |  |  |  |
+| `value` | whole number or string | No |  |  | The effect, by its name such as `"HALL"` or by its number in the list of effects. It starts with its own usual settings. Without it, the new place is empty. |
 
 Needs: fewer than eight shared effects in the song.
 

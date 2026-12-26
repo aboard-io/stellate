@@ -20,7 +20,7 @@ Table: The settings of a drum
 | --- | --- | --- |
 | **Level** | 0 to 100 | Sets the level of the drum in the kit. |
 | **Tune** | C0 to C6 | Sets the note that the drum plays. |
-| **Bright** | 0 to 127 | Opens and closes the filter of the drum. |
+| **Cutoff** | 0 to 127 | Opens and closes the filter of the drum. |
 | **Length** | 0 ms to 8 s | Sets how long the drum rings. |
 | **Drive** | 0 to 127 | Pushes the drum harder into its filter. |
 | **Grit** | 0 to 127 | Adds a rough edge. |

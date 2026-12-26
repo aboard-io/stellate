@@ -8,7 +8,7 @@ type Init = Record<string, any> | null | undefined;
 
 /** an envelope: attack ms, decay ms, sustain %, release ms */
 /** an envelope: A D S R, or with pts an MSEG (section 64): [ms, level, curve] each, sus/ls/le point numbers, loop, inv */
-interface Env { a: number; d: number; s: number; r: number; pts?: number[][]; sus?: number; ls?: number; le?: number; loop?: string; inv?: number }
+interface Env { a: number; d: number; s: number; r: number; pts?: number[][]; sus?: number; ls?: number; le?: number; loop?: string; inv?: number; beats?: number }
 /** an operator (M.op); its type's fields as the engine reads them */
 /** a voice's values (the engine's VoiceTypeInfo; an operator's own "voice", or a factory voice of M.VOICES) */
 interface VoiceValues {
@@ -278,7 +278,7 @@ interface S88Model {
   /** an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or one that does not compile) */
   insertCost(song: { micro?: MicroProg[] } | null | undefined, x: { type?: string; prog?: number; mode?: number } | null | undefined): number;
   dspLoad(song: { groups?: any[]; micro?: MicroProg[]; fx?: ({ type?: string } | null)[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
-  FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; RATE_SYNC: string[];
+  FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; heldTime(type: string, name: string, bpm: number, p?: number[]): string; RATE_SYNC: string[];
   FIR_PRESETS: number[][];
   FIR_MODES: string[];
   firTaps(x: { mode?: number, fir?: number[] } | null | undefined): number[];
@@ -423,6 +423,10 @@ interface S88Model {
   // LFO shapes
   lfoShapeAt(shape: number, p: number, L?: Partial<Lfo> | null): number;
   TEMPO_TO: string[];
+  BPM_MIN: number;
+  BPM_MAX: number;
+  /** a tempo brought into what a song may have; no number: 120 */
+  bpmIn(bpm: any): number;
   /** the breaths of a score's players: [[step, how many sixteenths late]] */
   breathsOf(song: { play?: { amount?: number; phrases?: number[] } | null }, cells: number): number[][];
   tempoMap(song: { play?: { amount?: number; phrases?: number[] } | null; bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[]; swell?: number; sections?: { bars?: number; repeat?: number }[] }): TempoMap | null;

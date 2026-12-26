@@ -48,7 +48,7 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
     case MIX_BITS: S.mix.bits = std::clamp(int(std::lround(x)), 4, 16); break;
     case MIX_DITHER: S.mix.dither = x != 0.f ? 1 : 0; break;
     case MIX_MASTER: S.master = clampf(x, 0.f, 127.f); break;
-    case MIX_BPM: S.bpm = clampf(x, 20.f, 300.f); break;
+    case MIX_BPM: S.bpm = bpmIn(double(x)); break;
     case MIX_SWING: S.swing = clampf(x, 50.f, 75.f); break;
     case MIX_TRK_LEVEL:
         if (b >= 0 && b < numTracks) { S.tracks[size_t(b)].level = clampf(x, 0.f, 200.f); S.tracks[size_t(b)].baseLevel = S.tracks[size_t(b)].level; }
@@ -1965,7 +1965,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             const double sps = s16(), into = pos16 - std::floor(pos16 / 16 + 1e-9) * 16;
             TempoClock w;
             const double left = warpClock(w) ? w.sample((std::floor(pos16 / 16 + 1e-9) + 1) * 16) - warpHere(w) : (16 - into) * sps; // (the bar's samples to go)
-            if (into < 1e-9 || left <= 1) { if (adopt(waiting, mode == 1)) waiting = nullptr; } // (at the edge, or within a sample of it)
+            if (16 * sps > LONG_BAR * sr) { if (adopt(waiting, false)) waiting = nullptr; } // (a bar of minutes: here and now)
+            else if (into < 1e-9 || left <= 1) { if (adopt(waiting, mode == 1)) waiting = nullptr; } // (at the edge, or within a sample of it)
             else {
                 const int k = int(std::floor(left)); // (the first part ends within a sample of the edge: its notes not yet due)
                 if (k > 0 && k < n) {
@@ -2009,7 +2010,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     // ---- an AUDIO take counted in before the song's first bar (section 44): beats of clicks alone, then the song plays
     if (ar.state == 1 && !playing && ar.countLeft > 0) {
         const double own = S.curve.on() ? 15 / S.curve.length(0) * (S.curve.perBpm() ? S.bpm : 1) : S.bpm, outside = outsideBpm();
-        const double beat = sr * 60.0 / std::max(20.0, outside > 0 ? outside : own);
+        const double beat = sr * 60.0 / std::max(BPM_MIN, outside > 0 ? outside : own);
         const double b0 = ar.countPos / beat;
         ar.countPos += n;
         const double b1 = ar.countPos / beat;
@@ -2035,7 +2036,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (bpmHold > 0 && (sync || std::fabs(S.bpm - bpmHold) < 1e-6)) bpmHold = 0; // (THE LOOPER's tempo: the song has it now)
     if (bpmHold > 0) { bpm = bpmGoal = bpmHold; bpmRate = 0; }
     else if (bends != nullptr && !bends->perBpm()) { bpmGoal = bpm; bpmRate = 0; } // (the curve's: warpBlock, below)
-    else if (sync || mapped || (!playing && !warpTail)) { bpm = sync ? std::clamp(host.bpm, 20.0, 400.0) : mapped ? S.bpmAt(S.loop[0] + int(std::floor(std::fmod(pos16, loopLen16) / 16 + 1e-9))) : S.bpm; bpmGoal = bpm; bpmRate = 0; }
+    else if (sync || mapped || (!playing && !warpTail)) { bpm = sync ? bpmIn(host.bpm) : mapped ? S.bpmAt(S.loop[0] + int(std::floor(std::fmod(pos16, loopLen16) / 16 + 1e-9))) : S.bpm; bpmGoal = bpm; bpmRate = 0; }
     else {
         double& b = bends != nullptr ? bpmBase : bpm; // (a swell leans on it)
         if (S.bpm != bpmGoal) { bpmGoal = S.bpm; bpmRate = std::fabs(bpmGoal - b) / (BPM_GLIDE_S * sr); }
@@ -2122,7 +2123,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             if (warpOn) {
                 now = pend[i].pos < p1 + 0.05;
                 if (now) { off = warpFrame(pend[i].pos); if ((pend[i].type & 7) == ev::OFF) off = std::max(off - 2, warpFrame(pend[i].from) + 1); now = off < n; }
-            } else off = int(std::floor((pend[i].pos - p0) * sps));
+            } else off = int(std::min(1e9, std::floor((pend[i].pos - p0) * sps))); // (at 1 BPM a long note ends hours from here)
             if (now) {
                 const Pending& e = pend[i];
                 due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, e.seq, e.x, e.before, e.from, e.own, e.upVel, e.hers, e.place };

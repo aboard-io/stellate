@@ -123,7 +123,7 @@ void Engine::locate(int bar) {
     startBar = bar;
     if (!playing) { if (mode != 1) { mode = 1; sceneModeAt = -1; } return; }
     songBar = bar;
-    songAt = (std::floor(pos16 / 16 + 1e-9) + 1) * 16;
+    songAt = 16 * s16() > LONG_BAR * sr ? pos16 : (std::floor(pos16 / 16 + 1e-9) + 1) * 16; // (a bar of minutes: there and then)
     sceneModeAt = -1; // (a scene launched over the song waiting for the bar: the locate is the later word)
 }
 
