@@ -44,14 +44,13 @@ const clear = (/** @type {any} */ b, /** @type {any[]} */ set, /** @type {any} *
 /** @param {any} t @param {string} id @param {number} s @param {any} [path] */
 const free = (t, id, s, path = Path.solve(t)) => clear(Path.body(path, item(t, id), s), others(t, [id], path), path);
 
-/** @param {any} t @param {number} steps the loop's length @param {any} [path] @param {boolean} [open] nothing is in the way (a hill) */
-function keep(t, steps, path, open = false) {
+/** @param {any} t @param {number} steps the loop's length @param {any} [path] */
+function keep(t, steps, path) {
   const kids = new Map(), off = /** @type {string[]} */ ([]); for (const id of ids(t)) { const x = item(t, id); if (x.after && placed(x) && item(t, x.after) && x.after !== id && !Path.free(item(t, x.after))) kids.set(x.after, [...(kids.get(x.after) || []), id]); }
   if (!kids.size) return { table: t, off };
   t = { ...t, heads: t.heads.slice(), things: t.things.slice() }; const set = (/** @type {string} */ id, /** @type {number} */ at) => { const l = id[0] === 'h' ? t.heads : t.things, k = +id.slice(1); if (Math.abs(l[k].at - at) > 1.5e-10) l[k] = { ...l[k], at }; };
   for (const lead of ids(t)) { const x = item(t, lead); if (!kids.has(lead) || (x.after && item(t, x.after) && kids.get(x.after)?.includes(lead))) continue; // (from the one that is kept by none)
     /** @type {{id: string, d: number}[]} */ const all = []; const go = (/** @type {string} */ id, /** @type {number} */ d) => { for (const q of kids.get(id) || []) { const g = item(t, q).gap || 0; if (Math.abs(g) >= steps - 1e-6 || all.some(e => e.id === q)) { off.push(q); continue; } all.push({ id: q, d: d + g / steps }); go(q, d + g / steps); } }; go(lead, 0); if (!all.length) continue;
-    if (open) { for (const e of all) set(e.id, one(x.at + e.d)); continue; }
     path = path || Path.solve(t); const moves = placed(x), team = moves ? [{ id: lead, d: 0 }, ...all] : all, out = others(t, team.map(e => e.id), path);
     const fits = (/** @type {number} */ s, /** @type {{id: string, d: number}[]} */ list, /** @type {any[]} */ set_) => { const down = /** @type {any[]} */ ([]); for (const e of list) { const b = Path.body(path, item(t, e.id), one(s + e.d)); if (!down.every(o => Path.between(o, b) >= 0) || !clear(b, set_, path)) return false; down.push(b); } return true; };
     let s = /** @type {number | null} */ (fits(x.at, team, out) ? x.at : null); // (all of them along the tape together, as little as will do)

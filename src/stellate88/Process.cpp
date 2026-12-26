@@ -422,7 +422,7 @@ void Engine::playTable(int n) {
     float* l = tableOut.data();
     float* rr = l + maxBlock;
     std::fill_n(l, n, 0.f); std::fill_n(rr, n, 0.f);
-    if (!table.active() && !r.set.walk && !r.set.night.on) return; // (the rabbits walk with no tape on it too)
+    if (!table.active()) return;
     table.play(tapeCtx(playing, lossStart, lossSps, n, sr, pdcTotal.load(std::memory_order_relaxed), sampleClock, tableOn ? &tapeWind : nullptr), r.set, l, rr);
 }
 void Engine::sendTable(int n, float* const* sl, float* const* sr2) {

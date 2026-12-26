@@ -173,7 +173,7 @@ Each row covers the renderer that a person enters. A different library script or
 | Film, glitch and videotape, studio-labs.js:14–15, :20, :888 | Reels, torn edge and cassette | Strip, frozen block or frame | Desk, manipulate | F3 T. Publish last still and offsets. |
 | Workshop and graphical sound, studio-labs.js:17, :19, :883 | Splice and pen trace | Cuts or drawn score | Desk, edit marks | F3 T. Read the working copy as paths. |
 | Chord harp, studio-labs.js:18, kit/labs.css:76 | String fan | Held chord | Desk, sweep | F2 T. Replace viewport height with container height. Show voicing only. |
-| `tape` table and mountain, studio-labs.js:21–22, :888–889, tape-studio.js:172–186 | Threaded reels and hill | Loop path or carrier positions | Desk, arrange tape | F3 T. Project paths from scene state without starting animation. |
+| `tape` table, studio-labs.js:21–22, :888–889, tape-studio.js:172–186 | Threaded reels | Loop path or carrier positions | Desk, arrange tape | F3 T. Project paths from scene state without starting animation. |
 | Chip studio, synth book and two sketch panels, studio-labs.js:23–26, :890–893, kit/sketch-paper.js:181, :346 | Chip, book and circuit outlines | Registers, page or patch | Desk, instrument | F3 T. Publish patch and page. Keep drawn lettering inside. |
 | Visuals and solar, studio-labs.js:498, :596 | Frame and rings | Last image and orbital positions | Desk, steer | F3 T. Use current still and freeze motion on request. |
 | Life experiment, studio-labs.js:896 | Cell cluster | Board and rule | Grid, seed | F3 T. Reuse the Life projection above. |
