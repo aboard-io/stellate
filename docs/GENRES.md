@@ -216,6 +216,7 @@ The first word is for the first time a part comes back, the second for the next 
 | `chords` | `room` is quiet under a busy tune. `higher` turns each chord over. `counter` is a slow line against the tune. `replies`. Where it has the tune, `passing`, `divisions` and `runs` |
 | `drums` | `lifts` ends each eight bars without the kick, and with a roll |
 | `rhythm` `texture` `counter` `voice` `drone` | Another of the ways that player knows, as in `plays`. Or `passing`, `divisions` and `runs`, where it has a tune of its own |
+| `last` | What the lead does the last time of all that its tune comes back, by the words of `lead` |
 | `harmony` | `relative`: home and the fourth give way to the chord a third below. `descends`: the last four bars step down from home to the fifth. `closes`: the last four bars go home by fifths, sixth, second, fifth, home |
 | `turn` | `true`: the bar before a part comes back leads there, by the chord a fifth above |
 

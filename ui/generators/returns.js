@@ -3,6 +3,7 @@
 // the bass walks where it stood, the tune is broken into quicker notes, the chords leave room. A genre says what its players do:
 //   returns: {lead: ["divisions", "runs"], bass: "walks", chords: "room", counter: "sixths"}
 // one word for the first time a part comes back, the next for the second. The last word is for every time after that.
+// `last` is what the lead does the last time of all, whatever number that is.
 // What is played is worked out from what was written, by rules a player would know. Nothing here throws dice.
 //   again(bars, secs, tune)   which stretches of a part are an earlier stretch over again, and for which time
 //   play(bars, returns, c)   the four's bars, changed where they come back
@@ -248,9 +249,10 @@ function reply(c, bars, s, m) {
 function play(bars, returns, c) {
   const was = bars.map(l => l.map(b => (b || []).map(x => ({ ...x })))), told = [];
   for (const m of [0, 2, 1, 3]) {
-    const words = returns[SEATS[m]]; if (!words) continue;
-    for (const s of again(was[m], c.secs, m === 3)) {
-      const way = wordFor(words, s.nth); if (!way) continue;
+    const words = returns[SEATS[m]], last = m === 3 && returns.last; if (!words && !last) continue;
+    const back = again(was[m], c.secs, m === 3);
+    for (const s of back) {
+      const way = last && s === back.at(-1) ? wordFor(last, 1) : wordFor(words, s.nth); if (!way) continue;
       for (const q of [0, 1, 2, 3]) for (const b of inside(s)) bars[q][b] = (bars[q][b] || []).map(x => ({ ...x }));   // (bars may be shared)
       DO[SEATS[m]][way](c, bars, s, m); told.push({ seat: SEATS[m], from: s.from, bars: s.n, way });
     }

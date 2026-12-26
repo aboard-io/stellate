@@ -28,6 +28,7 @@ for (const [m, seat] of seats.entries()) for (const way of Object.keys(R.WAYS[se
 }
 { const c = place(), own = four()[3], tune = R.beside(own, ['plain', 'runs'], c, 3, null); assert.deepEqual(tune.slice(0, 16), own.slice(0, 16)); assert.ok(tune.slice(16, 24).flat().length > own.slice(16, 24).flat().length);
   const chords = four()[2]; assert.deepEqual(R.beside(chords, 'runs', c, 2, null), chords, 'chords are not a tune'); }
+{ const a = four(); R.play(a, { last: 'runs' }, place()); assert.deepEqual(a[3].slice(0, 16), four()[3].slice(0, 16)); assert.notDeepEqual(a[3].slice(16, 24), four()[3].slice(16, 24)); }
 ok('every way of the four is in key, in range and in its bar, the same each time, and only where the part comes back');
 
 const h = H(), was = H(); R.harmonised(h, secs, { harmony: ['relative'], turn: true }); assert.deepEqual(h.slice(0, 7), was.slice(0, 7)); assert.deepEqual([h[10].r, h[14].r], [1, 1]);

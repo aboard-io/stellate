@@ -260,6 +260,7 @@ const Returns = root.S88Returns || require('./generators/returns.js'), AS_WAS = 
 const comeBack = words => v => { const l = [].concat(v); return l.length < 1 || l.length > 4 ? 'needs 1 to 4 words, one for each time' : l.map(w => w === AS_WAS ? '' : word(words)(w)).find(Boolean) || ''; };
 const returning = (who, words, about) => F('returns.' + who, comeBack(words), r => { const l = r.returns?.[who]?.map(w => w || AS_WAS); return l?.length === 1 ? l[0] : l; }, (r, v) => { (r.returns ||= {})[who] = [].concat(v).map(w => (w === AS_WAS ? '' : w.toLowerCase())); }, about, { ...words, [AS_WAS]: 'As it was' });
 for (const who of ['lead', 'bass', 'chords', 'drums']) returning(who, Returns.WAYS[who], 'What it does when it comes back: a word for the first time, another for the second');
+returning('last', Returns.WAYS.lead, 'What the lead does the last time its tune comes back');
 returning('harmony', Returns.WAYS.harmony, 'Other chords where the same ones come back. Not over a drone');
 F('returns.turn', flag, r => r.returns?.turn, (r, v) => { if (v) (r.returns ||= {}).turn = true; }, 'The bar before a part comes back leads there, by the chord a fifth above');
 for (const [who, role] of Object.entries(EXTRAS)) if (role !== 'DRUMS') returning(who, { ...Company.WAYS[role], ...Returns.TUNE }, 'What it does when what it played comes back: another of its ways, or its tune changed');
