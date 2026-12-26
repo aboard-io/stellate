@@ -41,7 +41,7 @@ const moreButton = (id, of) => h('button', { type: 'button', class: 'pl-b pl-q g
 const edges = new WeakMap();
 /** wraps: a window as high as the page has its modules in rows, each as wide as the window, and goes down rather than to the side */
 function lay(body, mods, { wraps = false } = {}) {
-  mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), all0 = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (W < 40) return;
+  mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), all0 = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (!(W >= 40)) return; /* (nor is what is off the page, which has no width at all) */
   const phone = W < 640, rows = wraps && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, N = phone ? 4 : Math.max(8, Math.round((W + GAP) / PITCH)), pitch = (W + GAP) / N, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / 84), 2, 5), px = u => u * pitch - GAP;
   const all = mods.map(m => { if (m.el) return { m, w: m.w, cur: 0, shown: [] };
     const is = open(m.id), first = m.sections[0], list = (first.list || []).filter(Boolean), most = m.most || MOST; let show = list, cut = false;
