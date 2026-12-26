@@ -348,7 +348,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     draw();
     note();
   };
-  window.S88Pinch.on(roll, { by: nearer, can: f => !off && (f > 1 || sw() > A.rollFit.least * 1.01 || rows.length * RH > roll.clientHeight - TOP - LOUD + 1) });
+  window.S88Pinch.on(roll, { by: nearer, can: f => !off && (f > 1 || sw() > A.rollFit.least * 1.01 || RH > 7.1 && rows.length * RH > roll.clientHeight - TOP - LOUD + 1) });
   // (what is dragged by a finger does not scroll as well)
   roll.addEventListener('touchmove', ev => { if (ev.cancelable && off) ev.preventDefault(); }, { passive: false });
 

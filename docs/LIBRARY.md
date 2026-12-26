@@ -628,6 +628,9 @@ interface Layout {
   /** 'keep': where a box is means something, as in a table or on a scale. Each stays where it was put, to the last px, and is never
    * gathered with others however small it is. The layout has the whole box, and leaves the room for names itself (`heads`) */
   small?: 'gather' | 'keep';
+  /** for the layout of everything, where it keeps: how many windows high all of it is, 1 or more. It is then as wide as the
+   * window from the start, and one goes down it as down a page. Without this all of it is in the window at once */
+  tall?(things: readonly Thing[]): number;
   /** the names of rows and columns, for a layout that keeps. They stay in sight at the edge of the window while what they
    * are of is in sight. `of` is the thing they are in */
   heads?(things: readonly Thing[], box: Size, of: Thing | null): readonly Head[];

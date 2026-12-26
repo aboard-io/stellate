@@ -159,7 +159,7 @@ function song(region) {
   return body(box, draw, { id: 'song', view: Where.song(g, box, draw), atEdge: edgeOf(box), close: stop });
 }
 /** two fingers that come together make the bars narrower, and leave the place only when they are at their narrowest */
-const edgeOf = box => way => way !== 'zoom' ? 'both' : g.U.zoom > bars.whole(box) + 1e-6 ? 'middle' : 'start';
+const edgeOf = box => way => way !== 'zoom' ? 'both' : g.U.zoom > bars.whole(box) + 1e-6 && !W.S88Pinch.over ? 'middle' : 'start';
 
 function work(region, thing) {
   const { tab, card } = Places.meaning(thing.id);
@@ -257,6 +257,7 @@ function roomBody(box, thing) {
   const el = own
     ? h('div', { class: 'nroom r-' + own.key, tabindex: -1, 'data-focus': '' }, h('p', { class: 'rwait', role: 'status' }, msg('surface-opening')))
     : h('iframe', { title: thing.name, allow: 'autoplay; microphone; midi', src: 'room.html#' + id });
+  if (!own) W.S88Pinch.through(el);
   mine.box = h('section', { class: 'room', 'aria-label': thing.name }, el);
   box.append(mine.box);
   document.body.classList.add('roomed');

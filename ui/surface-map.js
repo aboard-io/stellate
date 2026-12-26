@@ -22,6 +22,7 @@ const layouts = {
   /** the song, the studios, the library and the manual, from the top down */
   bands: {
     name: 'Bands', small: 'keep', fits: l => l.some(t => t.id === 'whole'),
+    tall: () => Plan.windows(plan(), rowsNow(), Plan.LANES.length),
     place(l, box) {
       const at = Plan.bands(box, plan(), rowsNow(), Plan.LANES.length), gap = Math.min(box.w, box.h) * .008;
       const of = { whole: 'song', rooms: 'studios', library: 'library', manual: 'manual' };
@@ -53,7 +54,8 @@ const layouts = {
         if (t.id === 'master') return inset({ x: col[0], y: at.tracks[0], w: col[1], h: at.tracks[1] }, gap * 2, gap);
         // (a line goes by at the foot of the shared effects, from the tracks to the master, and down the gap at their left)
         const [x, w] = across.shared, high = at.tracks[1] * .94 / shared.length, i = shared.indexOf(t);
-        return inset({ x: x + w * .2, y: at.tracks[0] + high * i, w: w * .74, h: high }, 0, gap);
+        const [left, wide] = plan().head ? [.13, .83] : [.2, .74];
+        return inset({ x: x + w * left, y: at.tracks[0] + high * i, w: w * wide, h: high }, 0, gap);
       });
     },
     heads(l, box) {
@@ -70,14 +72,20 @@ const layouts = {
       ];
     },
   },
-  /** the studios, the library and the manual: the name where the tracks have theirs, and what is in it in a grid beside that */
+  /** the studios, the library and the manual: the name where the tracks have theirs, and what is in it in a grid beside that.
+   * On a phone that is upright the name is over it, and it has the whole width */
   band: {
     name: 'Band', small: 'keep', fits: () => false,
     place(l, box, of) {
-      const x = Plan.along(shape(), box.w).song[0], gap = Math.min(3, box.h * .02);
-      return Plan.grid(l.length, { x, y: 0, w: box.w - x, h: box.h }, plan().grid?.[{ rooms: 'studios' }[of?.id] || of?.id]).map(([x, y, w, h]) => inset({ x, y, w, h }, box.w * .001, gap));
+      const p = plan(), x = p.head ? 0 : Plan.along(p.across, box.w).song[0], y = headOf(box, of), gap = Math.min(3, box.w * .008);
+      return Plan.grid(l.length, { x, y, w: box.w - x, h: box.h - y }, p.grid?.[bandOf(of)])
+        .map(([x, y, w, h]) => inset({ x, y, w, h }, p.head ? gap : box.w * .001, gap));
     },
-    heads: (l, box, of) => [{ name: of?.name || '', at: [0, 0, Plan.along(shape(), box.w).names[1], box.h], side: 'left' }],
+    heads(l, box, of) {
+      const name = of?.name || '';
+      return plan().head ? [{ name, at: [0, 0, box.w, headOf(box, of)], side: 'top' }]
+        : [{ name, at: [0, 0, Plan.along(shape(), box.w).names[1], box.h], side: 'left' }];
+    },
   },
   /** a track: its notes over what moves it, its sound, its effects and its channel. The shares are those of the whole song */
   track: {
@@ -101,6 +109,9 @@ function turned() {
   whole = now;
   return true;
 }
+const bandOf = of => ({ rooms: 'studios' })[of?.id] || of?.id;
+/** how much of a band its name has over it */
+const headOf = (box, of) => (plan().head || 0) / plan().down[bandOf(of)] * box.h;
 const plan = () => Plan.shapeOf(whole ||= { w: innerWidth, h: innerHeight }), shape = () => plan().across;
 /** a song that nobody has written anything in yet has a row more, for what to do first */
 const rowsNow = () => S().tracks.length + (g.isEmpty() ? 1 : 0);
@@ -207,18 +218,39 @@ function effectPicture(x, color, send) {
   });
   return '';
 }
+/** The plain mark of an effect, for where its picture is too small to read: one for each kind of picture that there is
+ * (ui/kit/fx-measure.js): echoes fall, a room dies away, a filter bends, and so on */
+const MARKS = {
+  taps: 'M4 3v18M12 9v12M20 15v6', decay: 'M3 4v17h18c-10-2-16-7-18-17z', response: 'M2 8h8c6 0 6 11 12 12',
+  transfer: 'M3 20c9 0 9-16 18-16', level: 'M3 21L12 9l9-3', cycle: 'M2 12c3-11 7-11 10 0s7 11 10 0',
+  drift: 'M2 8c4-7 6 7 10 0s6 7 10 0M2 18c4-7 6 7 10 0s6 7 10 0', pitch: 'M3 20h6v-8h6V4h6', field: 'M12 21L3 5M12 21l9-16M12 21V3',
+  hits: 'M4 4v16M9.500 9v6M15 4v16M20.500 9v6', harmonics: 'M3 3v18M9 8v13M15 13v8M21 17v4', notes: 'M3 18h6v-6h6V6h6',
+  snap: 'M3 18h6v-6h6V6h6', dip: 'M2 5h5l5 15 5-15h5', loudness: 'M3 12h2M8 7v10M12 3v18M16 7v10M19 12h2',
+};
+const marked = new Map();
+function mark(x, color, send) {
+  const kind = W.S88FxMeasure.kindOf({ ...x, send }), key = kind + color;
+  if (!marked.has(key)) marked.set(key, image(`<path d="${MARKS[kind] || MARKS.hits}" fill="${kind === 'decay' ? color : 'none'}" stroke="${color}"
+    stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"></path>`, 72, 72, '', '', '0 0 24 24'));
+  return marked.get(key);
+}
+/** its picture is drawn from this width on */
+const READS = 38;
 /** an effect as a card: its picture, and its name in one line or two under it, where they go in whole */
-function card(pen, x, color, box, { send = false, plate = true } = {}) {
+function card(pen, x, color, box, { send = false, plate = true, named = false } = {}) {
   const { x: x0, y, w, h } = box;
   if (plate) pen.rect(x0, y, w, h, { fill: x.on === 0 || x.on === false ? 'lane' : 'plate', corner: Math.min(6, h / 6) });
   const name = g.nice(x.type), look = { size: 'note', weight: 'opens', ink: 'dark' }, one = pen.measure(name, look) <= w - 6;
   const words = name.split(/(?<=[\s-])/), two = !one && words.length > 1 && words.every(q => pen.measure(q, look) <= w - 6);
-  const rows = h >= 40 && (one || two) ? one ? 1 : 2 : 0, foot = rows * 14 + (rows ? 2 : 0);
+  // (named: it is a place of its own on the map, so it has its name, if not all of it)
+  const rows = h >= 40 && (one || two || named) ? two ? 2 : 1 : 0, foot = rows * 14 + (rows ? 2 : 0);
   const src = effectPicture(x, color, send), room = h - foot - 4, wide = Math.min(w - 4, room * 150 / 90), top = (room - wide * .6) / 2;
-  if (src && room > 8) pen.image(src, x0 + (w - wide) / 2, y + 2 + top, wide, wide * .6, name);
+  const small = Math.min(wide < READS ? w - 2 : 0, 22, h - 4);
+  if (small >= 5) pen.image(mark(x, color, send), x0 + (w - small) / 2, y + (h - foot - small) / 2, small, small, name);
+  else if (src && room > 8) pen.image(src, x0 + (w - wide) / 2, y + 2 + top, wide, wide * .6, name);
   // (too low for both: the name alone, where it is whole)
   else if (one && !rows && h >= 14) pen.text(name, x0 + 3, y + (h - 13) / 2, look);
-  if (rows) pen.wrap(name, x0 + 3, src ? y + 2 + top + wide * .6 + 2 : y + (h - foot) / 2, w - 6, rows, look);
+  if (rows) pen.wrap(name, x0 + 3, small >= 5 ? y + (h - foot + small) / 2 + 2 : src ? y + 2 + top + wide * .6 + 2 : y + (h - foot) / 2, w - 6, rows, look);
 }
 
 const pictured = {
@@ -361,7 +393,7 @@ const pictured = {
     const group = thing.id.startsWith('group'), i = Number(thing.id.match(/\d+/)[0]);
     const x = group ? { type: thing.name } : S().fx[i];
     if (!x) return;
-    if (!group) return card(pen, x, '#555a60', { x: 0, y: 0, w: pen.w, h: pen.h }, { send: true });
+    if (!group) return card(pen, x, '#555a60', { x: 0, y: 0, w: pen.w, h: pen.h }, { send: true, named: true });
     pen.rect(0, 0, pen.w, pen.h, { fill: 'plate', corner: 6 });
     if (pen.h > 15) pen.wrap(thing.name, 4, 4, pen.w - 8, 2, { size: 'note', weight: 'opens', ink: 'dark' });
   },

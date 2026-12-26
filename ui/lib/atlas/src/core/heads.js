@@ -35,6 +35,8 @@ function headsAt(heads, f, d, win, top, U) {
     // (what is held at the left covers what is under it, so a name at the top stands beside that)
     const edge = q.side === 'left' || !left0 || f.x + left0 >= held ? 0 : held, from = c ? c.x : r.x;
     if (!left && from + 1 >= f.x + left0 && r.x < edge) { r.w -= edge - r.x; r.x = edge; }
+    // (what stands over the names at the left stays over them)
+    else if (!left && r.x < 0 && from + 1 < f.x + left0) { r.w = Math.max(held, r.x + r.w); r.x = 0; }
     if (r.w <= 0 || r.h <= 0 || r.x > win.w || r.y > win.h || r.x + r.w < 0 || r.y + r.h < top) continue;
     out.push({ ...r, name: q.name, side: q.side, id: q.id ?? null, color: q.color || '', stuck, opens: !!q.opens, end: q.align === 'end', column: c || null });
   }
