@@ -57,7 +57,7 @@ struct Ev { double t; int note; bool on; int flags; };
 // the singers' periods, as the period tap gives them (Speech.h): which choir, which singer, the period's F0, the pitch
 // control's, ms since the voice began
 struct Per { const void* ch; int s; double hz, ctl, ms; };
-struct Out { std::vector<float> mono; uint32_t glides = 0; std::vector<Per> per; };
+struct Out { std::vector<float> mono; uint32_t glides = 0; int moving = 0; std::vector<Per> per; }; // (moving: the most cents a key is from its note 40 ms after the notes at .5 s)
 std::vector<Per>* tapTo = nullptr;
 void tapFn(void*, const PeriodInfo& p) { if (tapTo != nullptr) tapTo->push_back({ p.choir, p.singer, p.hz, p.ctlHz, p.ageMs }); }
 // what the singer is tuned to do (spec 21): a held note's mean alone, its drift over 0.6 s (cents: a singer wanders
@@ -96,6 +96,15 @@ Out play(const Json& patch, int mode, const std::vector<Ev>& ev, double secs, in
         const double t = double(b) * BLOCK / SR;
         while (k < ev.size() && ev[k].t <= t) { if (ev[k].on) e.noteOn(0, ev[k].note, 100, ev[k].flags); else e.noteOff(0, ev[k].note); ++k; }
         e.process(L.data(), R.data(), nullptr, BLOCK);
+        if (b == int(0.54 * SR / BLOCK)) {
+            bool all = true;
+            for (const Ev& x : ev) if (x.on && x.t == 0.5) {
+                const double at = e.pitchNow(0, x.note);
+                all &= at >= 0;
+                o.moving = std::max(o.moving, int(std::lround(100 * std::fabs(at - x.note))));
+            }
+            if (!all) o.moving = 0; // (one pipe, a ney's: of a chord it has the last note, and that is a line)
+        }
         for (int i = 0; i < BLOCK; ++i) o.mono.push_back(0.5f * (L[size_t(i)] + R[size_t(i)]));
     }
     o.glides = e.glides(0);
@@ -210,6 +219,9 @@ int main(int argc, char** argv) {
             const auto pad = play(p, 0, { { 0, n - 12, true, 0 }, { 0, n - 5, true, 0 }, { 0.1, n, true, 0 }, { 0.3, n, false, 0 }, { 0.5, n + 4, true, 0 }, { 0.7, n + 4, false, 0 },
                                           { 0.9, n - 10, true, 0 }, { 0.9, n - 3, true, 0 }, { 0.95, n - 12, false, 0 }, { 0.95, n - 5, false, 0 }, { 1.2, n - 10, false, 0 }, { 1.2, n - 3, false, 0 } }, 1.3);
             check(pad.glides == 0, name + ": LEGATO on POLY: a held chord doesn't make the line glide, nor the next chord (" + std::to_string(pad.glides) + ")");
+            // a line's last note held a hair into the next chord: the chord is struck, not slid to, whichever of its notes comes first
+            const auto into = play(p, 0, { { 0, n, true, 0 }, { 0.5, n - 7, true, 0 }, { 0.5, n - 3, true, 0 }, { 0.55, n, false, 0 }, { 1.0, n - 7, false, 0 }, { 1.0, n - 3, false, 0 } }, 1.0);
+            check(into.moving == 0, name + ": LEGATO on POLY: a line held into a chord does not slide to it (" + std::to_string(into.moving) + " cents off, 40 ms in)");
             // a line alone on a POLY track, legato: it glides, as on MONO
             const auto ln = play(p, 0, { { 0, n, true, 0 }, { 0.5, n + 4, true, 0 }, { 0.55, n, false, 0 }, { 1.0, n + 4, false, 0 } }, 1.1);
             check(ln.glides == 1, name + ": LEGATO on POLY: a line played legato glides (" + std::to_string(ln.glides) + ")");

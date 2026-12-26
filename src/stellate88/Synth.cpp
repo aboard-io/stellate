@@ -356,7 +356,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     }
     v.chip = ChipState(); // ---- CHIP (section 63): its macros from the top, tick 0 on this sample
     if (P.chip.on) chipNoteOn(v.chip);
-    if (v.pitch != v.pitchTarget) ++rt.glides;
+    if (v.pitch != v.pitchTarget) { ++rt.glides; rt.slid = vi; rt.slidAt = sampleClock + uint64_t(std::max(0, blockPos)); }
     v.move = {};
     if (!drum && !layer) moveHand(v, P, v.pitch, true);
     if (!drum && !layer) {
@@ -733,7 +733,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     if (v.drv.nchord > 1) { v.drv.chord[0] = note; v.drv.chordOwn[0] = v.own; v.drv.chordBy[0] = int8_t(v.by); v.drv.nchord = 1; } // (gone on to another key: the chord it was cycling through is over)
     const double was = v.pitch;
     if (!glide || v.glideMs <= 0) v.pitch = v.pitchTarget;
-    else if (v.pitch != v.pitchTarget) ++rt.glides;
+    else if (v.pitch != v.pitchTarget) { ++rt.glides; rt.slid = int(&v - &voices[0]) - v.t * numVoices; rt.slidAt = at; }
     if (v.layer < 0) moveHand(v, P, v.pitch != v.pitchTarget ? was : v.pitchTarget, false);
     exprStart(v, true);
     v.vel = float(vel) / 127.f;
