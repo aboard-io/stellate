@@ -11,6 +11,9 @@ const missing = process.argv.includes('--missing'), want = new RegExp(process.ar
 const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 860 } }), first = await room(ctx, 'room:script');
 /** the rooms that open: [name of the photograph, id on the page] */
 const list = await first.page.evaluate(() => { const B = window.S88Surface.page.g.browse, S = window.S88Shelf; return B.shelves.flatMap(s => s.families).flatMap(f => f.items).filter(e => e.src && e.src.uid && S.pictured(e.src)).map(e => [S.thumb(e.src), e.id]); });
+// (the page's own rooms, which the map shows)
+list.push(...await first.page.evaluate(() => Object.entries(window.S88Rooms.LIST).filter(([, r]) => !r.lessons)
+  .map(([key]) => ['room-' + key, 'room:' + key])));
 const todo = list.filter(([n]) => want.test(n) && !(missing && existsSync(out + n + '.webp'))), n = todo.length; let bytes = 0;
 const one = async () => {
   let p = null; for (let x; (x = todo.shift());) try {
