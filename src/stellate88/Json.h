@@ -57,7 +57,7 @@ public:
 
     // objects
     const Json& operator[](const std::string& key) const;
-    const Json& operator[](const char* key) const { return (*this)[std::string(key)]; }
+    const Json& operator[](const char* key) const;
     bool has(const std::string& key) const;
     Json& set(const std::string& key, Json v); // adds or replaces, returns the stored value
     Json* find(const std::string& key);

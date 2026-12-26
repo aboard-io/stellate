@@ -2716,28 +2716,29 @@ void paramToSong(Song& s, int i, float v) {
     else if (i < numPerformTargets) s.tracks[size_t(i - P_MUTE)].mute = v >= 0.5f || !trackOpen(s.limits, i - P_MUTE) ? 1 : 0;
 }
 
-float paramFromJson(const Json& song, int i) {
-    char id[32], nm[32];
-    const ParamInfo info = paramInfo(i, id, nm);
+float paramFromJson(const Json& song, int i) { // (the status asks for every one, thirty times a second: nothing is made here)
     const TrackParamAt at = trackParamAt(i);
+    static const float midF = EqSettings {}.midF;
+    const auto eqDef = [](int k) { return k == EP_MIDF ? midF : 64.f; }; // (as paramInfo's)
     if (at.t >= 0 && !at.eq) {
         const Json& t = song["tracks"][size_t(at.t)];
         const int k = at.k;
+        const float def = TP_DEF[k];
         switch (k) {
-        case TP_LEVEL: return float(t["level"].num(info.def));
-        case TP_PAN: return float(t["pan"].num(info.def));
-        case TP_CUTOFF: return float(t["patch"]["cut"].num(info.def));
-        case TP_RES: return float(t["patch"]["res"].num(info.def));
-        case TP_DRIVE: return float(t["patch"]["drive"].num(info.def));
-        case TP_ENV: return float(t["patch"]["fenv"].num(info.def));
-        case TP_DECAY: return float(t["decay"].num(info.def));
-        case TP_AGE: return float(t["patch"]["age"].num(info.def));
+        case TP_LEVEL: return float(t["level"].num(def));
+        case TP_PAN: return float(t["pan"].num(def));
+        case TP_CUTOFF: return float(t["patch"]["cut"].num(def));
+        case TP_RES: return float(t["patch"]["res"].num(def));
+        case TP_DRIVE: return float(t["patch"]["drive"].num(def));
+        case TP_ENV: return float(t["patch"]["fenv"].num(def));
+        case TP_DECAY: return float(t["decay"].num(def));
+        case TP_AGE: return float(t["patch"]["age"].num(def));
         default: return float(t["sends"][size_t(k - TP_SENDA)].num(0));
         }
     }
     if (at.t >= 0 && at.eq) {
         static const char* const KEYS[EP_COUNT] = { "low", "mid", "midF", "high" };
-        return float(song["tracks"][size_t(at.t)]["eq"][KEYS[at.k]].num(info.def));
+        return float(song["tracks"][size_t(at.t)]["eq"][KEYS[at.k]].num(eqDef(at.k)));
     }
     if (i == P_MASTER) return float(song["master"].num(85));
     if (i < P_STUTTER) return float(song["fx"][size_t(i - P_RETURN)]["ret"].num(0));
@@ -2753,7 +2754,7 @@ float paramFromJson(const Json& song, int i) {
     }
     if (i >= P_MEQ && i < numLegacyParams) {
         static const char* const KEYS[EP_COUNT] = { "low", "mid", "midF", "high" };
-        return float(song["mix"]["eq"][KEYS[i - P_MEQ]].num(info.def));
+        return float(song["mix"]["eq"][KEYS[i - P_MEQ]].num(eqDef(i - P_MEQ)));
     }
     if (i >= P_EXTRA_RETURN && i < P_GROUP_VCA) return float(song["fx"][size_t(legacyFx + (i - P_EXTRA_RETURN))]["ret"].num(0));
     if (i >= P_GROUP_VCA && i < numParams) return float(song["groups"][size_t(i - P_GROUP_VCA)]["vca"].num(100));
