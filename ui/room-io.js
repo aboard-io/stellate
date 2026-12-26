@@ -302,7 +302,8 @@ window.S88Rooms.made.io = async (el, g) => {
         busEditor('out', msg('io-output-cue-buses-up-to-32'), io.outputBuses),
 
         // ---- Track Routing Matrix
-        // (on a phone each track is a block, and each cell says its column: data-of, ui/room-io.css)
+        // (on a phone each track is a block, and each cell says its column: data-of, ui/room-io.css. The lines of the
+        //  headphones say their own name, so no column says it over them)
         h('section', { class: 'rcard io-wide', 'aria-label': msg('io-track-routing-matrix') },
           h('h3', null, msg('io-track-routing-arm-monitoring-headphone-cues')),
           h('div', { class: 'io-table-wrap' },
@@ -313,8 +314,8 @@ window.S88Rooms.made.io = async (el, g) => {
                 h('th', null, msg('io-output-bus')),
                 h('th', null, msg('io-arm')),
                 h('th', null, msg('io-monitor')),
-                h('th', null, msg('io-cue-a')),
-                h('th', null, msg('io-cue-b')))),
+                h('th', null, h('span', { class: 'io-said' }, msg('io-cue-a'))),
+                h('th', null, h('span', { class: 'io-said' }, msg('io-cue-b'))))),
               h('tbody', null, (s.tracks || []).map((tr, t) => {
                 const cues = Array.isArray(tr.cueSend) ? tr.cueSend : [0, 0];
                 const inSel = h('select', { class: 'pl-pick', 'aria-label': msg('io-input-bus-2', { name: tr.name }), onchange: e => g.act('io.track.inputBus', { t, value: +e.target.value }) },
@@ -326,7 +327,7 @@ window.S88Rooms.made.io = async (el, g) => {
                   ['OFF', 'AUTO', 'IN'].map(m => h('option', { value: m, selected: (tr.monitor || 'AUTO') === m }, m)));
                 const cueControl = ci => {
                   const letter = ci === 0 ? 'A' : 'B', cue = window.S88Controls.control({
-                    id: 'io-cue-' + t + letter, k: 'send', icon: 'dial', label: letter, value: Math.round((cues[ci] || 0) * 100), def: 0, format: v => Units.percent(v),
+                    id: 'io-cue-' + t + letter, k: 'send', icon: 'dial', label: ci === 0 ? msg('io-cue-a') : msg('io-cue-b'), value: Math.round((cues[ci] || 0) * 100), def: 0, format: v => Units.percent(v),
                     set: v => g.act('io.track.cueSend', { t, cue: ci, value: v / 100 }, 'cue' + t + ci),
                   });
                   cue.setAttribute('aria-label', msg('io-cue', { name: tr.name, letter }));
@@ -336,10 +337,10 @@ window.S88Rooms.made.io = async (el, g) => {
                   h('td', null, h('span', { class: 'io-tname' }, h('i', { class: 'io-dot', style: { background: PAL[t % PAL.length] } }), g.nice(tr.name))),
                   h('td', { 'data-of': msg('io-input-bus') }, inSel),
                   h('td', { 'data-of': msg('io-output-bus') }, outS),
-                  h('td', { 'data-of': msg('io-arm') }, h('button', { type: 'button', class: 'pl-b io-arm' + (tr.arm ? ' on' : ''), 'data-k': 'arm-' + t, 'aria-pressed': String(!!tr.arm), onclick: () => { g.act('io.track.arm', { t }); paint(); } }, tr.arm ? msg('io-arm-2') : msg('io-arm'))),
+                  h('td', { class: 'io-rec' }, h('button', { type: 'button', class: 'pl-b io-arm' + (tr.arm ? ' on' : ''), 'data-k': 'arm-' + t, 'aria-pressed': String(!!tr.arm), onclick: () => { g.act('io.track.arm', { t }); paint(); } }, tr.arm ? msg('io-arm-2') : msg('io-arm'))),
                   h('td', { 'data-of': msg('io-monitor') }, monSel),
-                  h('td', { 'data-of': msg('io-cue-a') }, cueControl(0)),
-                  h('td', { 'data-of': msg('io-cue-b') }, cueControl(1)));
+                  h('td', null, cueControl(0)),
+                  h('td', null, cueControl(1)));
               }))))),
 
         // ---- MIDI Routing, Clock & MPE
