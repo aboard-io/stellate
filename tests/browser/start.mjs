@@ -119,10 +119,10 @@ try {
   await phone.getByText('Start a house track',{exact:true}).click();
   await phone.locator('.r-compose').waitFor();
   const shared=await browser.newPage();
-  await visit(shared,site+'#map');
+  await visit(shared,site+'#map/at/lib');
   assert.equal(await shared.locator(start).count(),0);
   await returnTo(shared);
-  assert.ok(await shared.evaluate(()=>S88Surface.mapped));
+  assert.ok(await shared.evaluate(()=>/:map$/.test(S88Surface.app.shell.effective)));
   assert.deepEqual(errors,[]);
   console.log('Learn, Compose, lesson resume, editor, phone and map OK');
 } finally {await browser.close();}

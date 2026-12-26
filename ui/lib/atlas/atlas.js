@@ -8,6 +8,8 @@ import * as GL from './gl.js';
 import * as A from './math.js';
 import * as Model from './model.js';
 const REST = 180;
+/** what is drawn over the map, under the held names of its rows and columns, but for what is to be on top @param {any[]} list @param {any[]} over @param {number} names */
+const under = (list, over, names) => over.length ? [...list.slice(0, names), ...over.filter(q => !q.top), ...list.slice(names), ...over.filter(q => q.top)] : list;
 /** @typedef {import('./index').View} View */
 /** @param {HTMLElement} el @param {{ source: any, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, mount?: (n: any, box: HTMLElement, map: any) => { close?: () => void, scale?: () => boolean } | void, words?: Record<string, string>, top?: number, foot?: () => number, address?: boolean | ((hash: string) => void), plain?: boolean, draw?: (canvas: HTMLCanvasElement, o: any) => any, layer?: string,
  *   moved?: (m: any) => void, ground?: string, icon?: (like: string) => string, look?: any, likes?: any[], commands?: any[], only?: (source: any, found: any) => any, told?: (words: string) => void, hosted?: boolean, history?: { readonly canUndo: boolean, undo(): void }, looks?: (now: any, failed: boolean) => void, over?: (shown: any[], size: { w: number, h: number }, map: any, list: any[]) => any[] }} o
@@ -44,7 +46,7 @@ function create(el, o) {
 
   // ---- a frame
   function frame(/** @type {number} */ now) {
-    asked = false; if (shut) return; const t0 = performance.now(), s = size(), f = m.tick(Math.max(now, m.now), s); if (f.list) { const l = o.over ? f.list.concat(o.over(m.scene.shown, s, api, f.list)) : f.list; wear(m.scene.look); draw.draw(l, s.w, s.h, m.scene.look.colors.ground); stats.ops = l.length; drawn = l; }
+    asked = false; if (shut) return; const t0 = performance.now(), s = size(), f = m.tick(Math.max(now, m.now), s); if (f.list) { const l = o.over ? under(f.list, o.over(m.scene.shown, s, api, f.list), m.scene.names) : f.list; wear(m.scene.look); draw.draw(l, s.w, s.h, m.scene.look.colors.ground); stats.ops = l.length; drawn = l; }
     stats.holes += m.holes; m.holes = 0; ++stats.frames; stats.work.push(performance.now() - t0); if (stats.work.length > 4000) stats.work.shift();
     if (m.ready && !begun) { begun = true; if (o.layer) run('see.layer', { name: o.layer }); if (start) goTo(start, true); el.dispatchEvent(new CustomEvent('atlas-ready')); wake(); }
     if (f.more) wake(); else if (due) { due = false; address(); } // (written when it rests: before that, what is under the eye has not been drawn)
@@ -88,8 +90,8 @@ function create(el, o) {
         // A chunk can arrive between samples. Keep the scale relative to
         // the start, but carry the point from the most recent midpoint.
         const z = A.clamp(two.z * two.f, m.floor, 1e13);
-        run('eye.look', A.pinch(m.view, point(two.prevA), point(two.prevB),
-          point(a), point(b), z, z));
+        const to = A.pinch(m.view, point(two.prevA), point(two.prevB), point(a), point(b), z, z);
+        run('eye.look', C.guided(m, to, (a.x + b.x) / 2, (a.y + b.y) / 2));
       }
       two.prevA = a;
       two.prevB = b;

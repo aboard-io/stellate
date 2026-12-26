@@ -81,6 +81,9 @@ async function record() { const { U, act, play, playing, say, paint } = G;
   for (let i = 0; i < 40 && !inHand(); ++i) { if (S().tracks[x].cur !== p) A.editBy([O.set(['tracks', x, 'cur'], p)], 'PATTERN IN HAND', null, { played: true }); await new Promise(r => setTimeout(r, 25)); }
   if (playing()) play(); U.loop = true; play(); C.exec('transport.rec'); if (!recording()) say(msg('playing-it-can-t-record-here')); paint(); }
 
+/** for the bar's Record (ui/daw-tracks.js) */
+window.S88DawRecord = { on: recording, notes(g) { G = g; return record(); } };
+
 // ======================================================================= the loops
 const WORD = window.S88L10n.table(() => ({
   EMPTY: msg('playing-word-empty'),

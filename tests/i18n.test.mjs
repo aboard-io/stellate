@@ -117,16 +117,16 @@ for (const [w, l] of [['さくら', 'JA'], ['안녕', 'KO'], ['corazón', 'ES'],
 console.log('ok   multilingual G2P (JA, KO, ES, FR, DE, IT, PT, IPA) verified against PhonemeStream.h');
 
 // ------------------------------------------------------------------ 7. Keymap presets & overrides
-assert.deepEqual(Keymaps.PRESET_NAMES, ['stellate', 'logic', 'ableton']);
+assert.deepEqual(Keymaps.PRESET_NAMES, ['stellate', 'pencil', 'classic']);
 Keymaps.setPreset('stellate');
 assert.equal(Keymaps.match({ key: ' ', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }), 'transport.toggle');
 assert.equal(Keymaps.match({ key: '/', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }), 'view.find');
 
-Keymaps.setPreset('logic');
+Keymaps.setPreset('pencil');
 assert.equal(Keymaps.match({ key: 'c', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }), 'transport.loop');
 assert.equal(Keymaps.match({ key: 'x', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }), 'drawer.toggle');
 
-Keymaps.setPreset('ableton');
+Keymaps.setPreset('classic');
 assert.equal(Keymaps.match({ key: 'Tab', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }), 'view.toggleMap');
 assert.equal(Keymaps.match({ key: 'l', metaKey: true, ctrlKey: false, shiftKey: false, altKey: false }), 'transport.loop');
 assert.equal(Keymaps.match({ key: 'F9', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }), 'transport.record');
@@ -135,6 +135,6 @@ Keymaps.override('transport.loop', 'ctrl+shift+k');
 assert.equal(Keymaps.match({ key: 'k', metaKey: false, ctrlKey: true, shiftKey: true, altKey: false }), 'transport.loop');
 Keymaps.clearOverrides();
 Keymaps.setPreset('stellate');
-console.log('ok   S88Keymaps (stellate, logic, ableton) & overrides');
+console.log('ok   S88Keymaps (stellate, pencil, classic) & overrides');
 
 console.log('i18n.test: all passed');
