@@ -4,7 +4,7 @@ Stellate 88, December 2026
 
 A browser keeps a little sound ready. If the computer is busy for longer than that lasts, there is a gap. The page used to ask for the smallest buffer always, which is right for a hand on a keyboard and wrong for a song playing while other programs work.
 
-`ui/sound-buffer.js` chooses. The IN AND OUT page has the choice, and says how many gaps there have been.
+`ui/sound-buffer.js` chooses. The I/O Patchbay has the choice, under Buffer, and says how many gaps there have been.
 
 | Choice | Asks for |
 | --- | --- |

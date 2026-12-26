@@ -215,7 +215,7 @@ window.S88Rooms.made.io = async (el, g) => {
     }, st.buffers.map(b => h('option', { value: b, selected: io.bufferSize === b }, msg('io-spl', { value: b }))));
     // (a browser takes no number of samples: it is asked for a small buffer or a large one, ui/sound-buffer.js)
     const web = window.S88Web && window.S88Web.soundBuffer ? window.S88Web.soundBuffer() : null, playing = () => !!(M.status && M.status.transport && M.status.transport.playing);
-    const webSel = web && h('select', { 'aria-label': msg('io-buffer-size'), onchange: e => { web.choose(e.target.value, playing()); paint(); } },
+    const webSel = web && h('select', { class: 'pl-pick', 'aria-label': msg('io-buffer-size'), onchange: e => { web.choose(e.target.value, playing()); paint(); } },
       [['AUTO', msg('io-buffer-auto')], ['LIVE', msg('io-buffer-live')], ['SONGS', msg('io-buffer-songs')]].map(([value, label]) => h('option', { value, selected: web.choice === value }, label)));
     const gapsNote = web && web.told.gaps > 0 ? h('p', null, msg('io-buffer-gaps', { gaps: web.told.gaps })) : null;
 
