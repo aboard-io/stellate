@@ -119,7 +119,8 @@ function handAt(e) {
   return gone ? mapped() ? 'map' : 'song' : hand;
 }
 // (a press or a key of a person's. The page moves the keyboard about by itself too)
-for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu') hand = at; }, true);
+let byKey = false; // (the last thing a person did was a key, and not a press)
+for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { byKey = kind === 'keydown'; const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu') hand = at; }, true);
 // A part that opens takes the keyboard itself, before anything in it is chosen. Tab goes on from there to the first thing in it, and
 // back from there to what is before it: the plane would begin again at the top of the page
 const STOPS = 'a[href], button, input, select, textarea, summary, iframe, [tabindex]';
@@ -154,7 +155,7 @@ function follow() {
   if (want && before !== U.tab && !mapped()) hand = ABOVE.includes(U.tab) ? 'window' : 'dock';
   told = editing();
   busy = false;
-  if (want && U.tab === 'notes') toNotes();
+  if (want && U.tab === 'notes' && byKey) toNotes();
 }
 /** notes opened from the keyboard are written at once: it goes to their grid, and not to the top of the editor, a hundred stops before */
 function toNotes(tries = 20) {
