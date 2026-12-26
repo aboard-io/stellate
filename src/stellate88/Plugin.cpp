@@ -5,6 +5,7 @@
 // MIDI, the playhead, outputs), the window, files and dialogs, and decoding audio files.
 #include "Files.h"
 #include "Studio.h"
+#include "SingerNet.h"
 #include "Pdc.h"
 #include "../host/PluginHostManager.h"
 #include "libMTSClient.h" // MTS-ESP (third_party/mts-esp, 0BSD): the DAW's tuning, 2b.4
@@ -166,6 +167,9 @@ public:
         studio.loadLibrary(resourceString("samples.json"), static_cast<const uint8_t*>(wav.getData()), wav.getSize());
         readResource("tables.wav", tables);
         studio.loadTables(resourceString("tables.json"), static_cast<const uint8_t*>(tables.getData()), tables.getSize());
+        // THE SINGER's card: without it SUNG has her songs
+        juce::MemoryBlock her;
+        if (readResource("cards/singer.bin", her)) studio.loadSinger(static_cast<const uint8_t*>(her.getData()), her.getSize());
         // a card's files (THE GM CARD, section 58: cards/gm.json, cards/gm.bin), read when it is put in
         studio.readAsset = [](const std::string& path, std::vector<uint8_t>& out) {
             juce::MemoryBlock b;

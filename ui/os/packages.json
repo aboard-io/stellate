@@ -8,6 +8,9 @@
    "exports": [
     "S88",
     "S88Boot",
+    "S88SoundBuffer",
+    "S88SoundCarry",
+    "S88Rehearsal",
     "S88MidiIO",
     "S88Web"
    ],
@@ -15,6 +18,9 @@
    "files": [
     "model.js",
     "midi-io.js",
+    "sound-buffer.js",
+    "sound-carry.js",
+    "rehearsal.js",
     "web-backend.js",
     "bridge.js"
    ],
@@ -92,6 +98,7 @@
     "S88Schema",
     "S88Settings",
     "S88Edits",
+    "S88CellMusic",
     "S88Cells",
     "S88Recordings",
     "S88Clips",
@@ -102,6 +109,8 @@
     "S88GmTable",
     "S88Score",
     "S88MidiFile",
+    "S88ScoreMarks",
+    "S88ScoreFollow",
     "S88MusicXml"
    ],
    "uses": [
@@ -118,6 +127,7 @@
     "schema.js",
     "settings.js",
     "edits.js",
+    "cell-music.js",
     "cells.js",
     "recordings.js",
     "clips.js",
@@ -128,6 +138,8 @@
     "gm-table.js",
     "note-score.js",
     "midi-file.js",
+    "score-marks.js",
+    "score-follow.js",
     "musicxml.js"
    ]
   },

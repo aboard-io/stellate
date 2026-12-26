@@ -214,7 +214,7 @@ int Engine::screenNote(int t, int n) const {
 
 void Engine::runCommand(const Command& c) {
     switch (c.type) {
-    case Command::Play: if (!playing) { play(); playUntil = c.a > 0 ? pos16 + c.a : 0; } break;
+    case Command::Play: if (!playing) { play(); playUntil = c.a > 0 ? pos16 + c.a : 0; sungIn = false; if (c.b != 0 && playing) singOn(); } break;
     case Command::Stop: stop(); break;
     case Command::NoteOn: noteOn(c.a, c.b, c.c); break;
     case Command::NoteOff: noteOff(c.a, c.b, c.c); break;
@@ -300,6 +300,7 @@ void Engine::runCommand(const Command& c) {
     case Command::SetMonitor: monitorMono = (c.a & 1) != 0; break;
     case Command::SetMix:
         if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
+        if (cur != nullptr && c.a == MIX_SWING && playing) singAgain();
         break;
     case Command::InsertListen:
         if (c.c == 1) groupIns[c.a][c.b].listen(c.d);
@@ -664,6 +665,22 @@ bool Engine::warpClock(TempoClock& w) const {
 double Engine::warpHere(const TempoClock& w) const {
     const double x = w.sample(pos16), r = std::round(x);
     return std::fabs(x - r) < 1e-5 ? r : x;
+}
+
+// (a key struck at the head of a block asks for the place before warpBlock has seated it)
+void Engine::warpAgain() {
+    if (!warpOn) return;
+    TempoClock w;
+    if (warpClock(w)) { warp = w; warpX = warpHere(w); }
+    else warpOff();
+}
+
+// off the curve: the tempo glides from where it was to the song's
+void Engine::warpOff() {
+    warpOn = false;
+    warp = {};
+    bpmGoal = bpm; bpmRate = 0;
+    warpTail = !playing;
 }
 
 void Engine::warpBlock(int n) {
@@ -1035,9 +1052,20 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         l->run(d, nullptr, n, kd);
         return d;
     };
+    const auto quiet = [&](int t) { // (muted, or left out by a solo)
+        const Track& tr = S.tracks[size_t(t)];
+        const TrackRt& rt = trk[size_t(t)];
+        const int og = S.outOf(tr);
+        if (hands[t] != 0) { // (PLAYS INTO: each hand's MUTE and SOLO are its notes'; the strip is shut when no hand plays)
+            for (int h = 0; h < S.nTracks; ++h) if (((hands[t] >> h) & 1) && !handMuted(h)) return false;
+            return true;
+        }
+        return (rt.muteHold >= 0 ? rt.muteHold != 0 : tr.mute != 0) || (anySolo && !tr.solo && !(og > 0 && S.groups[size_t(og - 1)].solo));
+    };
     auto keyOf = [&](const InsertSlot& s, const float* L, const float* R, PdcSlot* kl = nullptr, int kd = 0) -> const float* {
         if (!insertKeyed(s.type)) return nullptr;
         int kt, kp;
+        if (keyTap(s, kt, kp) && s.type == INS_SURGICAL && kp < 0 && quiet(kt) && trackSings(S.tracks[size_t(kt)], trk[size_t(kt)].snd)) return silence.data(); // (room is made for a voice that is heard)
         if (keyTap(s, kt, kp)) return keyLate(keyTapBuf(kt, kp), kl, std::max(0, kd - S.tracks[size_t(kt)].netLate), 0);
         if (s.keyHp <= 0) return nullptr;
         for (int i = 0; i < n; ++i) ownKey[size_t(i)] = (L[i] + R[i]) * 0.5f;
@@ -1089,10 +1117,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         aL[t] = &trackBuf[size_t(t * 2 * maxBlock)];
         aR[t] = aL[t] + maxBlock;
         const int og = S.outOf(tr);
-        if (hands[t] != 0) { // (PLAYS INTO: each hand's MUTE and SOLO are its notes'; the strip is shut when no hand plays)
-            aMuted[t] = true;
-            for (int h = 0; h < S.nTracks; ++h) if (((hands[t] >> h) & 1) && !handMuted(h)) aMuted[t] = false;
-        } else aMuted[t] = (rt.muteHold >= 0 ? rt.muteHold != 0 : tr.mute != 0) || (anySolo && !tr.solo && !(og > 0 && S.groups[size_t(og - 1)].solo));
+        aMuted[t] = quiet(t);
         // ---- a DRUMS track's split pads (section 35): each through its insert, EQ, level, pan and sends into the track
         if (tr.mode == MODE_DRUMS) {
             const std::vector<Patch>& kit = tr.kitOf(rt.snd);
@@ -1784,6 +1809,39 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     prof.acc.master += profNowMs() - tp;
 }
 
+// What falls at one moment on an instrument that has a player (both hands of a piano): the keys let go, then the chord from the bottom up. As taken, the order
+// hangs on the size of the blocks before, and a hand would find its fingers otherwise in each.
+void Engine::inOrder(Due* d, int n) {
+    // (by the sound the note plays, which may have a player where the track's own has none)
+    const auto ours = [&](const Due& e) {
+        if (e.layer >= 0 || ((e.type & 7) != ev::ON && (e.type & 7) != ev::OFF)) return false;
+        const Track& tr = cur->song.tracks[size_t(playsOn[e.t])];
+        return tr.sound(tr.soundOk(e.pat > 0 ? e.pat - 1 : trk[size_t(playsOn[e.t])].snd)).player > 0;
+    };
+    const auto rank = [&](int i) { const Due& e = d[i]; return (int(playsOn[e.t]) << 15) + ((e.type & 7) == ev::ON ? 1 << 14 : 0) + (e.note << 7) + e.t; };
+    for (int a = 0, b; a < n; a = b) {
+        for (b = a + 1; b < n && d[b].pos == d[a].pos;) ++b;
+        int m = 0;
+        for (int i = a; b - a > 1 && i < b; ++i) if (ours(d[i])) dueSlots[m] = dueOrder[m] = uint16_t(i), ++m;
+        if (m < 2) continue;
+        // each instrument keeps the places its notes have, and fills them in its order
+        std::sort(dueSlots, dueSlots + m, [&](int i, int j) { const int p = playsOn[d[i].t], q = playsOn[d[j].t]; return p != q ? p < q : i < j; });
+        std::sort(dueOrder, dueOrder + m, [&](int i, int j) { const int p = rank(i), q = rank(j); return p != q ? p < q : i < j; });
+        for (int i = 0; i < m; ++i) dueFrom[dueSlots[i]] = dueOrder[i];
+        const auto put = [&](int at, const Due& e) { const int off = d[at].off; d[at] = e; d[at].off = off; };
+        for (int i = 0; i < m; ++i) {
+            const int first = dueSlots[i];
+            if (dueFrom[first] == first) continue;
+            const Due held = d[first];
+            for (int at = first;;) {
+                const int from = dueFrom[at]; dueFrom[at] = uint16_t(at);
+                if (from == first) { put(at, held); break; }
+                put(at, d[from]); at = from;
+            }
+        }
+    }
+}
+
 void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n, const MidiEvent* midi, int numMidi) {
     const isd::FlushDenormals ftz; // denormals are zero on the audio thread, whatever the host set
     // MIDI out (section 60): the whole block's events, collected through its pieces, each at its frame in the whole
@@ -1871,7 +1929,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
 
     // ---- an AUDIO take counted in before the song's first bar (section 44): beats of clicks alone, then the song plays
     if (ar.state == 1 && !playing && ar.countLeft > 0) {
-        const double beat = sr * 60.0 / std::max(20.0, S.curve.on() && !(host.valid && syncToHost.load(std::memory_order_relaxed)) ? 15 / S.curve.length(0) : S.bpm);
+        const double own = S.curve.on() ? 15 / S.curve.length(0) * (S.curve.perBpm() ? S.bpm : 1) : S.bpm, outside = outsideBpm();
+        const double beat = sr * 60.0 / std::max(20.0, outside > 0 ? outside : own);
         const double b0 = ar.countPos / beat;
         ar.countPos += n;
         const double b1 = ar.countPos / beat;
@@ -1892,7 +1951,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     constexpr double BPM_GLIDE_S = 2.0;
     const TempoMap* bends = sync || !playing || bpmHold > 0 ? nullptr : mode == 1 && S.curve.on() ? &S.curve : S.lilt.on() ? &S.lilt : nullptr;
     const bool mapped = mode == 1 && playing && !S.tempo.empty() && bends == nullptr;
-    if (warpOn && bends == nullptr) { bpmGoal = bpm; bpmRate = 0; warpTail = !playing; } // (off the curve: it glides to the song's tempo)
+    tempoSteps = mapped && !sync && bpmHold <= 0;
+    if (warpOn && bends == nullptr) warpOff();
     if (bpmHold > 0 && (sync || std::fabs(S.bpm - bpmHold) < 1e-6)) bpmHold = 0; // (THE LOOPER's tempo: the song has it now)
     if (bpmHold > 0) { bpm = bpmGoal = bpmHold; bpmRate = 0; }
     else if (bends != nullptr && !bends->perBpm()) { bpmGoal = bpm; bpmRate = 0; } // (the curve's: warpBlock, below)
@@ -1915,6 +1975,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (songAt >= 0 && (!playing || follow_)) songAt = -1; // (the host's clock leads: no locate of ours)
     if (songAt >= 0 && pos16 >= songAt - 1e-9) songHandover();
     warpBlock(n);
+    singersHeed();
 
     std::fill_n(bridgeBuf.data(), S.nTracks * maxBlock, 0.f);
     std::fill_n(woodBuf.data(), S.nTracks * numOps * maxBlock, 0.f);
@@ -1970,7 +2031,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     arpTicks(n);
     int nd = 0;
     if (playing) {
-        nFf = freeForm.collectMidi(S, ffSec0, ffSec1, ffBeat0, ffBeat1, n, ffMidiBuf.data(), int(ffMidiBuf.size()));
+        nFf = freeForm.collectMidi(S, ffSec0, ffSec1, ffBeat0, ffBeat1, n, ffMidiBuf.data(), int(ffMidiBuf.size()), outsideBpm());
         sequence(p1);
         // beats: the metronome, and an armed resample starts on a bar
         for (; barNext * 4 < p1 && numPending < maxPending; barNext += 1) schedule(barNext * 4, ev::BEAT, 0, rtmod(long(barNext), 4) == 0 ? 1 : 0, 0);
@@ -1985,7 +2046,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             } else off = int(std::floor((pend[i].pos - p0) * sps));
             if (now) {
                 const Pending& e = pend[i];
-                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, e.seq, e.x, e.before, e.from, e.own, e.upVel };
+                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, e.seq, e.x, e.before, e.from, e.own, e.upVel, e.hers, e.place };
                 ++nd;
                 pend[i] = pend[--numPending];
             } else ++i;
@@ -1994,6 +2055,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         // standard library sorts them alike (std::sort leaves ties where it likes: libc++ and libstdc++ parted above 16 events)
         if (warpOn) std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.off != b.off ? a.off < b.off : a.pos != b.pos ? a.pos < b.pos : a.seq < b.seq; });
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
+        inOrder(due, nd);
     }
 
     int pos = 0, di = 0, mj = 0, fi = 0;
@@ -2019,7 +2081,11 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             if (fe.track >= 0 && fe.track < numTracks) {
                 TrackRt& frt = trk[size_t(fe.track)];
                 switch (fe.kind) {
-                case FreeMidiEvent::NoteOn: striking.own = fe.own; noteOn(fe.track, fe.note, fe.value, 0, -1, -2, -1, -1); striking = {}; break;
+                case FreeMidiEvent::NoteOn: // (a clip's note is written, and has a place and a length as a pattern's has)
+                    striking.own = fe.own; frt.nextPos = std::max(0., fe.at); frt.nextLen = -fe.len;
+                    noteOn(fe.track, fe.note, fe.value, 0, -1, -2, -1, -1);
+                    striking = {}; frt.nextPos = -1; frt.nextLen = 0;
+                    break;
                 case FreeMidiEvent::NoteOff: noteOff(fe.track, fe.note, fe.value, fe.own); break;
                 case FreeMidiEvent::Bend: frt.bend = fe.bend; break;
                 case FreeMidiEvent::Cc:
@@ -2050,20 +2116,20 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         TrackRt& rt = trk[size_t(std::clamp(int(e.t), 0, numTracks - 1))];
         switch (type) {
         case ev::ON:
-            striking = { e.own, e.from, e.upVel, true };
+            striking = { e.own, e.from, e.upVel, true, 0, e.hers };
             rt.nextX = e.x;
             if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
             else {
-                rt.nextLen = e.len; rt.nextPos = e.pos;
+                rt.nextLen = e.len; rt.nextPos = std::max(0., e.from); rt.nextPlace = e.place;
                 noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
-                rt.nextLen = 0; rt.nextPos = -1;
+                rt.nextLen = 0; rt.nextPos = -1; rt.nextPlace = -1;
             }
             rt.nextX = -1;
             striking = {};
             break;
         case ev::OFF: // (vel: its release velocity)
             if (e.layer >= 0) { noteOffLayer(e.t, e.layer, e.note, e.vel, e.own); break; }
-            rt.nextPos = e.pos; // (a finger lifted off a written note is a gesture too: back to the note under it)
+            rt.nextPos = std::max(0., e.pos + double(e.len)); // (where its end is written. A finger lifted off a written note is a gesture too: back to the note under it)
             noteOff(e.t, e.note, e.vel, e.own);
             rt.nextPos = -1;
             break;
@@ -2092,6 +2158,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     }
     else free16 += n / sps;
     expectedPos = p1;
+    cameTo = playing ? p1 : -1;
 
     tapFrames = notesOnly ? 0 : n;
     if (!notesOnly) mix(mainL, mainR, trackOuts, n);

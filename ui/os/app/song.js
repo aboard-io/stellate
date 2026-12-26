@@ -14,15 +14,15 @@ const wholeSong = (/** @type {HistoryEntry | undefined} */ e) => !!(e && e.ops &
 A.undo = () => {
   if (Doc.refuseEdit?.()) return null;
   if (wholeSong(Doc.history[Doc.history.length - 1]) && M.replaceSoon) M.replaceSoon();
-  const l = Doc.undo();
-  Host.say(l ? 'Undone: ' + l : 'Nothing to undo');
+  const any = Doc.canUndo(), l = Doc.undo();
+  if (l || !any) Host.say(l ? 'Undone: ' + l : 'Nothing to undo'); // (it says itself why one is not undone)
   return l;
 };
 A.redo = () => {
   if (Doc.refuseEdit?.()) return null;
   if (wholeSong(Doc.future[Doc.future.length - 1]) && M.replaceSoon) M.replaceSoon();
-  const l = Doc.redo();
-  Host.say(l ? 'Redone: ' + l : 'Nothing to redo');
+  const any = Doc.canRedo(), l = Doc.redo();
+  if (l || !any) Host.say(l ? 'Redone: ' + l : 'Nothing to redo');
   return l;
 };
 
@@ -50,8 +50,9 @@ A.fxSlotOps = (s, k, slot) => JSON.stringify(slot) !== JSON.stringify(/** @type 
 // ======================================================================= inserts: up to three a track (or the one)
 // track.inserts (0..3, in series, each {type, p, steps, mix, on}) when the engine has it; else track.insert alone.
 // the ops that make a track's inserts fn(list): written as inserts, and the first also as insert (the engine reads it)
-A.insertOps = (t, fn) => {
-  const tr = M.song.tracks[t], list = fn(A.inserts(tr).map(x => Object.assign({}, x))).slice(0, 3);
+// s: the song they are in (the one that is open, if none is given)
+A.insertOps = (t, fn, s = M.song) => {
+  const tr = s.tracks[t], list = fn(A.inserts(tr).map(x => Object.assign({}, x))).slice(0, 3);
   const first = list.find(x => x.on !== 0) || A.INIT.insert(), plain = Object.assign({}, first); delete plain.on;
   const ops = [O.set(['tracks', t, 'inserts'], list)];
   if ('insert' in tr && !O.equal(plain, tr.insert)) ops.push(O.set(['tracks', t, 'insert'], Object.assign({ mode: 0 }, plain)));
@@ -77,6 +78,8 @@ C.defs('global', [
   // the song's own values, up top
   { id: 'song.bpm', args: {}, label: 'TEMPO', short: 'BPM', noIcon: 'a number', tip: 'Tempo in beats per minute', value: { path: () => ['bpm'], def: 120 }, gen: (c, r) => ({ value: 40 + Math.floor(r() * 200) }) },
   { id: 'song.swell', args: {}, label: 'SWELL', short: 'SWELL', noIcon: 'a number', tip: 'Each bar breathes: above 0 its first half goes faster and its second slower, below 0 the other way. The bar is as long as it was', value: { path: () => ['swell'], fmt: v => v + '%' }, gen: (c, r) => ({ value: Math.floor(r() * 101) - 50 }) },
+  { id: 'song.player', args: {}, label: 'SCORE PLAYER', short: 'PLAYER', noIcon: 'a number', tip: 'How much the players shape a score: the tune in front, phrases that rise and fall and end, long notes that live. 0 plays exactly what is written',
+    when: c => !!c.s.play, whyNot: 'This song is not from a score', value: { path: () => ['play', 'amount'], def: 50, fmt: v => v + '%' }, gen: (c, r) => ({ value: Math.floor(r() * 101) }) },
   { id: 'song.meter', args: { den: 'int?', num: 'int?', groups: 'list?', unmetered: 'int?', cycleName: 'str?', step: 'int?' }, label: 'TIME SIGNATURE', noIcon: 'its label is the time', short: c => meterLabel(meterOf(c.s)), tip: 'How many beats a bar has, what note a beat is, optional cyclic groupings, or unmetered free pulse',
     when: (c, a) => (a.num != null || a.den != null || a.groups != null || a.unmetered != null || a.cycleName != null)
       && (a.num == null || (a.num >= 1 && a.num <= 32))

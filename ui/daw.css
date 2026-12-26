@@ -168,6 +168,7 @@ body.pl { background: var(--pl-ground) }
 .g-list { display: flex; flex-direction: column; gap: 8px; justify-content: center } .g-list.words { justify-content: flex-start } .g-list p { margin: 0; color: var(--pl-soft); font-size: 13px } .g-list > .pl-b { flex: none; width: 100% } .g-list > .pl-seg { flex: none } .pl .g-list > .pl-b { white-space: normal; line-height: 1.15; min-width: 0 } .pl .g-list > [data-k=desk] { gap: 4px; padding: 0 4px !important; font-size: 13px } .g-read { overflow: auto; font-size: 13px }
 /* the words of a singer: as much of them as there is room for */
 .pl textarea.words { flex: 1 1 74px; min-height: 74px; height: auto; box-sizing: border-box; padding: 9px 12px; line-height: 1.4; resize: none }
+.v-her { margin: 0; font-size: 13px; color: var(--pl-soft) } .v-her .pl-b { margin-left: 8px }
 .v-whole { justify-content: flex-start; overflow: auto; padding: 1px 2px 3px }
 .pl .phone > .sound.g-el { height: auto !important; min-height: 190px }
 .v-whole label { display: flex !important; flex-direction: column-reverse; gap: 4px !important; width: 100% !important; min-width: 0; max-width: none; font-size: 13px }

@@ -84,6 +84,7 @@ markers = The markers on the song, each with a name and a time
 io = The inputs, outputs, headphone mixes and MIDI ports of the song, and its low latency mode
 tempo = The points of the tempo curve: see [Tempo point](#tempo-point)
 swell = Leans the time inside every bar, in percent. The bar keeps its length
+play = How players bring a printed score to life: `amount` in percent, where the `phrases` end, which track has the `tune` from where on, and the swells written on held notes, in `loud`. Places are in sixteenths from the start
 labs = What the labs of the Studio are set to, by the name of the lab: see [Lab commands](ref/cmd-labs.md). The engine does not read it
 scenes = The scenes: see [Scene](#scene)
 sections = The arrangement, in order: see [Section](#section)
@@ -733,7 +734,7 @@ posY = The second main control, or the second axis of a wave set
 posZ = The third main control, or the third axis of a wave set
 live = Works the wave set out as it plays, from the design that made it
 voice = The singer's own voice, when it is not one of the types: see [Voice](#voice)
-engine = How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG
+engine = How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER
 seng = The engine of each singer. -1 uses `engine`
 glottis = The source of the voice: 0 PULSE, 1 WAVE
 len{0, or 13 to 19} = The length of the throat, in centimetres. 0 is the length of the type
@@ -765,6 +766,8 @@ shape = Effort and vibrato together
 vsq = How far the vowels go to the place of `pos` and `posY`
 singCoarse = Transposes the singer, in semitones
 singFine = Tunes the singer, in cents
+phrasing = How much SINGER phrases as a person does
+phraseAs = As whom SINGER phrases: 0 a concert singer, 1 a folk singer, 2 patter, 3 a popular singer
 mangles = Mangles of the operator's own notes: see [Mangle](#mangle)
 sync = The operator that restarts this one: 0 none, 1 to 4 are A to D
 ring = The operator that rings this one: 0 none, 1 to 4 are A to D
@@ -890,7 +893,11 @@ notes = The notes: see [Note](#note)
 mangles = The mangles, in order: see [Mangle](#mangle)
 lanes = The lanes: see [Lane](#lane)
 subs = The sub patterns: see [Sub](#sub)
-spans = The clips inside it, where a clip starts or stops part way through a part of the song. Each has `s`, the step where it starts, its `len` in steps, its `name`, and `on`, 1 when it goes on from the part before
+spans = The clips inside it, where a clip starts or stops part way through a part of the song. `s` and `len` say where each is, in steps, and `name` what it is called. `loop` is the length of its music, `at` the step of the music it starts on, and `src` the place of that music in `srcs`. `on` is 1 when it goes on from the part before, `more` when it goes on in the next. `of` is the `id` of the pattern it was cut from, `stop` the step of the music where its notes are cut, and `nat` and `rest` where it ended and was cut before that end was moved. `die` is where its chances fall: the seed, the track, the pattern and the step of the song its music began on. `mute` lists the pads left out of its notes, each time a step of the music and then a bit for each pad. `plays` is how often a LIFE SUB had played before
+srcs = The music of the clips inside it, where the notes here do not tell all of it. Each is a pattern without a name. Its `hand` has the steps that were changed on one time round only: `at`, a step of the music, and the `notes` and the values of `lanes` that are there instead
+made = 1 when a clip put this pattern here. It goes when no part plays it
+id = A number for the clips cut from this pattern to name it by
+spare = 1 for an empty pattern that only keeps the place of a deleted one, so that the chances of the patterns after it stay as they are
 shaped = What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it
 @@end
 
@@ -912,6 +919,7 @@ ph = The sounds of the syllable, in ARPAbet
 cl = How long before the beat the consonants start, in milliseconds. -1 is as long as they are
 rv = The release velocity
 f = A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none
+j = On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on
 x = What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time
 id = In a sub: the name that lines from this note use. 0 is none
 lines = In a sub: the lines that end on this note. Each has `from`, the `id` of the note that decides, `when` (PLAYS or RESTS) and `then` (PLAY or STOP)
@@ -994,6 +1002,7 @@ color = The colour of the scene
 lanes = Lanes that belong to the scene: see [Lane](#lane)
 prog = The chord sequence of the scene, by its `id`. Empty is the first one
 picture = The scene's part of the film. The engine does not read it
+made = The `id` of the scene this one was copied from, for a clip. `rest` is a scene where every track rests, after the old end of the song
 @@end
 
 ## Section
@@ -1006,6 +1015,8 @@ pc = The sound that each track changes to at the start. 0 is its own, 1 to 15 th
 transition = What happens at the end: see [Transition](#transition)
 picture = The section's part of the film. The engine does not read it
 entrance = How the section's picture comes in. The engine does not read it
+on = The part was cut from the one before it, for a clip. This is how many bars that one had
+grown = 1 when the part was put after the end of the song for a clip. It goes when the clip does
 @@end
 
 ### Transition

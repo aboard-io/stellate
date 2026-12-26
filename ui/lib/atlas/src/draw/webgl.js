@@ -221,14 +221,15 @@ function webgl(canvas, g, o) {
   }
   /** @param {Extract<Mark, { op: 'image' }>} q */
   function image(q) {
-    const p = pics.get(q.src);
+    let { src } = q, p = pics.get(src);
+    if (!p.ok && q.until) p = pics.get(src = q.until);
     if (!p.ok || q.w <= 0 || q.h <= 0) return;
     const [x, y, bw, bh] = whole({ x: left + q.x * unit, y: top + q.y * unit, w: q.w * unit, h: q.h * unit }, p.img);
     const W = Math.round(bw * dpr), H = Math.round(bh * dpr), long = Math.max(W, H);
     if (x > w || y > h || x + bw < 0 || y + bh < 0) return;
     try {
       if (long <= SIGN) {
-        const e = W && H ? type.picture(q.src, p.img, W, H) : null;
+        const e = W && H ? type.picture(src, p.img, W, H) : null;
         if (e) put(x, y, bw, bh, e.at, e.size, KIND.colored << 12 | e.page << 15, q.a * share);
         return;
       }

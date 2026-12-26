@@ -1,0 +1,151 @@
+// THE SINGER's life (SingerLife.h)
+#include "SingerLife.h"
+
+namespace s88 {
+namespace singer {
+namespace {
+constexpr double PI = 3.14159265358979323846;
+constexpr double KEEPS[] = { 0.12, 1.0, 0.4, 0.35, 0.35 }; // s: how long each is remembered: a quick
+                                                // stray, a slow one, a level, a vibrato's rate and its depth
+constexpr double FLICKERS = 0.008;              // s: and a harmonic's own level
+constexpr double PHRASE = 0.15;                 // s: a rest as long as this ends a phrase
+constexpr double ENDS = 1.3;                    // s: how far from a phrase's end she may begin to tire
+constexpr float SETTLES = 0.2f;                 // of a change, each frame: an end that is only now known is no step
+// the levels that say which vowel a frame is, 200 Hz to 5 kHz, and how one sound's part in it passes into the next's
+struct Ruler {
+    static constexpr int SOON = Life::SOON;
+    int from = 0, to = 0;
+    std::array<float, 2 * SOON + 1> blur {};
+    Ruler() {
+        while (levelHz(from) <= 200) ++from;
+        for (to = from; levelHz(to) < 5000;) ++to;
+        double all = 0;
+        for (int i = -SOON; i <= SOON; ++i) all += s88m::exp(-i * i / 8.0);
+        for (int i = -SOON; i <= SOON; ++i) blur[size_t(i + SOON)] = float(s88m::exp(-i * i / 8.0) / all);
+    }
+};
+const Ruler& ruler() { static const Ruler r; return r; }
+} // namespace
+void prepareLife() { ruler(); }
+
+void Life::reset(uint32_t s) {
+    seed = s;
+    level = airy = 0;
+    begins = 0;
+    vibrato = Swing();
+    opened = false;
+    for (int w = 0; w < STRAYS; ++w) walk[size_t(w)] = chanceOf(seed, uint32_t(w), 6);
+    flick.fill(0);
+}
+
+void Life::next(const Card& c, int frame, const Vibrato& v) {
+    for (int w = 0; w < STRAYS; ++w) {
+        const float keep = float(s88m::exp(-HOP / KEEPS[w]));
+        walk[size_t(w)] = keep * walk[size_t(w)] + std::sqrt(1 - keep * keep) * chanceOf(seed, uint32_t(w), uint32_t(frame + 7));
+    }
+    vibrato.turns += HOP * double(v.rate) * (1 + double(walk[3] * c.life.rate));
+    vibrato.turns -= std::floor(vibrato.turns);
+    vibrato.strays += HOP * double(walk[3] * c.life.rate);
+    vibrato.wider = double(walk[4] * c.life.depth);
+    vibrato.depth = double(v.depth) * std::max(0.0, 1 + double(walk[4] * c.life.depth));
+    vibrato.grows = double(c.life.grows);
+    vibrato.grown = double(c.life.grown);
+}
+
+// Height.__call__ of tools/sing/learned/height.py
+void Life::climbs(const Card& c, const float* env, int sound, Frame& f) {
+    std::array<float, KEYS> now {};
+    if (isNasal(sound)) now[size_t(SHAPES + sound - M)] = 1;
+    else if (isVowel(sound) || isNear(sound)) {
+        const Ruler& r = ruler();
+        double mean = 0, far[SHAPES], least = 1e9, all = 0;
+        for (int i = r.from; i < r.to; ++i) mean += double(env[i]) / (r.to - r.from);
+        for (int v = 0; v < SHAPES; ++v) {
+            far[v] = 0;
+            for (int i = r.from; i < r.to; ++i) {
+                const double d = double(env[i]) - mean - double(c.high.shapes[size_t(v * BINS + i)]);
+                far[v] += d * d / (r.to - r.from);
+            }
+            least = std::min(least, far[v]);
+        }
+        for (double& x : far) all += x = s88m::exp((least - x) / (2 * double(c.high.alike) * double(c.high.alike)));
+        for (int v = 0; v < SHAPES; ++v) now[size_t(v)] = float(far[v] / all);
+    }
+    if (!opened) { shares.fill(now); opened = true; }
+    std::copy(shares.begin() + 1, shares.end(), shares.begin());
+    shares.back() = now;
+    const double up = std::max(0.0, std::min(STEPS - 1.0, 6 * s88m::log2(double(f.hz / c.high.from))));
+    if (up <= 0 || c.high.much <= 0) return;
+    const int k = std::min(int(up), STEPS - 2);
+    const float w = float(up - k);
+    for (int s = 0; s < KEYS; ++s) {
+        float share = 0;
+        for (int i = 0; i < WIDE; ++i) share += ruler().blur[size_t(i)] * shares[size_t(i)][size_t(s)];
+        if (share < 1e-5f) continue;
+        share *= c.high.much;
+        const float* low = &c.high.table[size_t((s * STEPS + k) * BINS)];
+        for (int i = 0; i < BINS; ++i) f.env[i] += share * (low[i] + w * (low[BINS + i] - low[i]));
+    }
+}
+
+// A breath, as noise in each band. The mouth is already set for what comes next, so it has the colour of her H before that
+// vowel. A quick one is snatched, and loudest at its end; a long one fills slowly and eases off; and no two are alike
+void Life::inhales(const Card& c, const Planner& plan, int near, double t, double start, double end, double loud, Frame& f) const {
+    int vowel = AH;
+    for (int i = near; i < plan.size(); ++i) {
+        const Phone& p = plan.phone(i);
+        if (p.part == NUCLEUS && p.t0 >= end - 0.03) { if (isVowel(p.sound)) vowel = p.sound; break; }
+    }
+    const uint32_t which = uint32_t(std::nearbyint(start / HOP));
+    const double late = std::max(0.8, std::min(2.2, 1.9 - 1.6 * (end - start) + 0.25 * double(chanceOf(seed, 90, which))));
+    const double round = 1.7 + 0.29 * std::max(-1.7, std::min(1.7, double(chanceOf(seed, 91, which))));
+    const double s = s88m::pow(std::max(0.0, s88m::sin(PI * s88m::pow((t - start) / (end - start), late))), round);
+    const float level = float(10 * s88m::log10(s + 1e-6) + loud);
+    for (int i = 0; i < BANDS; ++i) f.noise[i] = std::max(f.noise[i], c.intake[size_t((vowel - AA) * BANDS + i)] + level);
+}
+
+void Life::breathe(const Card& c, const Planner& plan, int near, int frame, bool rested, Frame& f) {
+    const Card::Life& l = c.life;
+    const double t = frame * HOP;
+    const Phone& here = plan.phone(near);
+    const auto rests = [](const Phone& p) { return p.sound == PAU && p.t1 - p.t0 >= PHRASE; };
+    float down = 0, breath = 0;
+    const bool phrased = plan.phrased(t); // (the phrasing has all of this, and says how loud each breath is)
+    if (phrased) {
+        down = float(plan.loudAt(t, &vibrato));
+        breath = float(plan.airyAt(t));
+        if (rests(here)) begins = here.t1;
+        if (const Planner::Intake* in = plan.intakeAt(t)) inhales(c, plan, near, t, in->start, in->end, in->loud, f);
+        level = down; airy = breath;
+    } else if (rests(here)) {
+        begins = here.t1;
+        // a breath, on the way to the next phrase
+        const double lasts = std::min(here.t1 - here.t0 - 0.02, double(l.inhale)), at = (t - (here.t1 - lasts)) / lasts;
+        if (rested && here.t1 < NEVER && here.t1 - here.t0 >= double(l.rest) && at > 0 && at < 1)
+            inhales(c, plan, near, t, here.t1 - lasts, here.t1, double(l.taken), f);
+    } else {
+        down = -l.dip * float(s88m::exp(-std::max(0.0, t - begins) / 0.4));
+        for (int i = near + 1; i < plan.size(); ++i) {
+            const Phone& p = plan.phone(i);
+            if (!rests(p)) continue;
+            const double long_ = p.t0 - begins, over = std::min(0.6 * long_, ENDS), left = std::max(0.0, p.t0 - t);
+            const double tired = over > 0 ? std::max(0.0, 1 - left / over) : 0;
+            down -= l.spent * float(tired * tired * std::min(1.0, long_ / 3));
+            breath = l.airy * float(s88m::exp(-left / 0.25));
+            break;
+        }
+    }
+    level += (down - level) * SETTLES;
+    airy += (breath - airy) * SETTLES;
+    const float now = level + (phrased ? 0 : walk[2] * l.sway);
+    const float keep = float(s88m::exp(-HOP / FLICKERS)), fresh = std::sqrt(1 - keep * keep);
+    // softer is duller too: the top changes about twice as much as the bottom
+    for (int i = 0; i < BINS; ++i) {
+        flick[size_t(i)] = keep * flick[size_t(i)] + fresh * chanceOf(seed, uint32_t(STRAYS + i), uint32_t(frame + 7));
+        f.env[i] += now * (0.7f + 0.7f * float(i) / (BINS - 1)) + flick[size_t(i)] * l.flicker[i];
+    }
+    if (!rests(here)) for (int i = 0; i < BANDS; ++i) f.noise[i] += now + airy * f.voiced;
+}
+
+} // namespace singer
+} // namespace s88

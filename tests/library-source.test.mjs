@@ -210,6 +210,12 @@ for (const d of docs) if (d.heads.length) {
   assert.deepEqual(ids(id), d.heads.map(h => id + '#' + h.id));
 }
 for (const family of ids('lib/genres')) for (const group of ids(family)) {
+  // One alone is there itself, and an address of the folder it once had leads to where it is.
+  if (catalog.get(group)[1] !== 'folder') {
+    assert.equal(src.place(family + '/' + (src.entry(group).src.raw.tradition || 'NONE')), family);
+    continue;
+  }
+  assert(ids(group).length > 1, group);
   const styles = ids(group).map(id => src.entry(id).src.raw);
   assert.equal(new Set(styles.map(s => s.tradition)).size, 1);
   const years = styles.map(s => s.year);

@@ -196,7 +196,7 @@ pattern.len value=64
 sing(line([[0, 67, 3], [4, 67, 3], [8, 72, 6], [16, 71, 3], [20, 69, 3], [24, 64, 6], [32, 69, 3], [36, 69, 3], [40, 72, 3], [44, 74, 3], [48, 74, 12]], 100), "leave the porch light on for me I am al- most home")
 ```
 
-A voice is heard best when the other tracks leave room for it. See [Mixing](mixing.md) for level and EQ.
+A voice is heard best when the other tracks leave room for it. [`mix.voiceRoom`](ref/cmd-mix.md#mix-voiceroom) lowers the chords a little where words are told apart, only while the voice sings. See [Mixing](mixing.md) for level and EQ.
 
 ## In SPL
 
@@ -207,8 +207,9 @@ Table: Commands for one voice
 | Command | Range | Function |
 | --- | --- | --- |
 | [`voice.type`](ref/cmd-voice.md#voice-type) | | Chooses the singer. |
-| [`voice.engine`](ref/cmd-voice.md#voice-engine) | 0 to 5 | Chooses the engine: 0 KLATT, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG. |
+| [`voice.engine`](ref/cmd-voice.md#voice-engine) | 0 to 6 | Chooses the engine: 0 KLATT, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER. |
 | [`voice.style`](ref/cmd-voice.md#voice-style) | | Chooses the way of singing, or speech. |
+| [`voice.phrasing`](ref/cmd-voice.md#voice-phrasing) | 0 to 100 | Sets how much SINGER phrases as a person does. At 0 she keeps to the notes. |
 | [`voice.vib`](ref/cmd-voice.md#voice-vib) | 0 to 100 | Sets the depth of the vibrato. |
 | [`voice.breath`](ref/cmd-voice.md#voice-breath) | 0 to 100 | Adds air to the tone. |
 | [`voice.vowel`](ref/cmd-voice.md#voice-vowel) | −100 to 100 | Moves every vowel between EE and OO. |

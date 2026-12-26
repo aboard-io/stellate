@@ -46,7 +46,7 @@ function meaning(id) {
 const FIRST = [['world.sounds', 'surface-first-sound'], ['world.genres', 'surface-first-genre'], ['rooms.lessons', 'surface-first-lesson']];
 
 /** Everything there is, in the order of the plan (ui/surface-plan.js): the song as its sound flows, then the studios, the library and the
- * manual. rooms: [{ id, name }] a page of its own each. groups: { id, name, items } of studios, racks and lessons. book: the parts
+ * manual. rooms: [{ id, name }] a page of its own each. groups: { id, name, items, families } of studios, racks and lessons. book: the parts
  * of the manual, { id, title, chapters: [{ id, name }] }. shelves: those of the library */
 function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }) {
   const s = song(), leaf = (id, q, kind, name = q.name()) => ({ id, name, kind });
@@ -60,9 +60,9 @@ function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }
   ];
   const over = ['chords', 'moves', 'video', 'mix'].map(tab => leaf(tab, OF_SONG[tab], tab));
   const folder = (id, name, children, kind = 'work', more) => ({ id, name, kind, children, ...more });
-  /** studios of a kind, racks or lessons. first: those whose pictures stand for it */
-  const roomsOf = ({ id, name, items, first = items.slice(0, 40) }) => folder('rooms.' + id, name,
-    items.map(e => ({ id: e.id, name: e.name, kind: 'studio' })), 'studios', { data: { first: first.map(e => e.id) } });
+  /** studios of a kind, racks or lessons. first: those whose pictures stand for it. families: there are so many that they stand in these */
+  const roomsOf = ({ id, name, items, first = items.slice(0, 40), families }) => folder('rooms.' + id, name,
+    families ? families.map(roomsOf) : items.map(e => ({ id: e.id, name: e.name, kind: 'studio' })), 'studios', { data: { first: first.map(e => e.id) } });
   return { id: 'all', name: msg('app-everything'), kind: 'work', children: [
     { id: 'whole', name: g.nice(s.name), kind: 'whole', children: [
       { id: 'song', name: msg('app-song'), kind: 'arrangement' }, ...over, ...tracks,
@@ -148,8 +148,8 @@ const phone = {
   routes: [...WINDOWS, { to: 'main' }],
   narrow: [],
 };
-/** what has a screen to itself on the map, without the places beside it as tabs */
-const ALONE = ['room', 'shelf', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
+/** what has a screen to itself on the map, without the places beside it as tabs: there are hundreds of racks beside a rack */
+const ALONE = ['room', 'studio', 'chapter', 'shelf', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
 const map = {
   name: 'map',
   about: 'Everything on one map to zoom. What is opened grows from where it is.',

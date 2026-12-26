@@ -491,7 +491,9 @@ B.vocalStyleFor = g => {
   if (!CAST || !CAST.voices || !g) return null;
   const name = g.voice && CAST.voices[g.voice] ? g.voice : B.isChant(g) ? 'CHANT' : (CAST.singerStyles || {})[B.tagOf(g)] || 'LEAD';
   const v = CAST.voices[name] || CAST.voices.LEAD;
-  return v ? Object.assign({ style: CAST.voices[name] ? name : 'LEAD' }, clone(v)) : null;
+  if (!v) return null;
+  const hers = !!(g.flags || []).includes('HERS') || (v.op?.voiceType ?? 1) === 2 || v.op?.voiceType === 3; // (an alto or a soprano, or a genre that says so)
+  return Object.assign({ style: CAST.voices[name] ? name : 'LEAD', hers }, clone(v));
 };
 // the sounds a style casts: a solo singer (Lead singer, sung) or a choir; a whisper, a robot, a vocoder or a formant bass is
 // the genre's own choice of instrument and stays as it is
@@ -546,13 +548,20 @@ function castVoice(P, v, m, snd) {
     if (!lead) delete op.voiceType; // (a choir behind the singer keeps its own voices unless the style says)
     Object.assign(o, op, lead && !choir ? v.solo || {} : v.backing ? (({ range, ...b }) => b)(v.backing) : {});
     if (!keys.length && lead && !choir && v.legacy) Object.assign(o, v.legacy);
+    if (o.engine === 6 && 'style' in v) o.phraseAs = B.phrasingOf(/** @type {string} */ (v.style));
     if (keys.length && v.sing) for (const k of Object.keys(v.sing)) if (keys.includes(k)) o[k] = v.sing[k];
   });
   if (v.speech) P.speech = Object.assign({ rate: 100, size: 100, vib: 30, glide: 35 }, P.speech || {}, lead ? v.speech : { vib: v.speech.vib == null ? (P.speech || {}).vib : v.speech.vib });
   if (lead && v.patch) Object.assign(P, v.patch);
+  // (SUNG may be THE SINGER now: she is one woman, and sings what one woman sang. A choir and a man keep the old voice)
+  const M = (typeof window !== 'undefined' && window.S88) || S88;
+  if (lead && !CAST_CHOIR.test(snd || '') && v.hers && M && M.sungIsHer && M.giveHer && M.sungIsHer()) M.giveHer(P, B.phrasingOf(/** @type {string} */ (v.style)));
   return true;
 }
 B.castVoice = castVoice;
+// THE SINGER's phrasing (docs/SINGER.md, How singers phrase): a vocal style's, as its place in PHRASINGS (the engine's order)
+B.PHRASINGS = ['SONG', 'FOLK', 'PATTER', 'POPULAR'];
+B.phrasingOf = voice => { const at = B.PHRASINGS.indexOf((CAST && CAST.phrasing && CAST.phrasing[voice || '']) || ''); return at < 0 ? 1 : at; };
 // the member's cast on its track (after the producer: the style's vibrato and breath are the singer's own)
 /** @param {BandSong} song @param {number} t @param {number} m @param {BandGenre} g @param {BandGx} gx */
 function castTrack(song, t, m, g, gx) {
@@ -2151,6 +2160,8 @@ function dress(song, t, m, g, gx, o, sound) {
     const [ins, ia, imix, cho, dly, rev, lfo, amt, sync, pan] = col;
     if (['SOFT', 'HARD', 'FUZZ', 'FOLD'].includes(ins)) tr.inserts = [{ type: 'DRIVE', p: [clamp(ins === 'SOFT' ? ia >> 1 : ia, 0, 100), 55, ins === 'FUZZ' ? 80 : 40, m === 0 ? 40 : 70], steps: 0xFFFF, mix: clamp(imix, 0, 100), on: 1 }];
     else if (ins === 'CRUSH') tr.inserts = [{ type: 'CRUSHER', p: [clamp(ia, 0, 100), 50, 30, 60], steps: 0xFFFF, mix: clamp(imix, 0, 100), on: 1 }];
+    // (who sings words has a touch of it at most: at a guitar's strength the words go, heard blind, from nine in ten to two)
+    if (tr.lyric && (tr.patch?.ops || []).some(op => op.type === 'VOICE' && (op.engine || 0) >= 5)) for (const x of tr.inserts) { x.p[0] = Math.min(x.p[0], 25); x.mix = Math.min(x.mix ?? 100, 25); }
     tr.sends = [clamp(Math.round(rev * 0.9), 0, 60), clamp(dly, 0, 60), clamp(cho + (['PHASR', 'FLANG', 'CHOR'].includes(ins) ? 25 : 0), 0, 70)];
     tr.pan = clamp(pan | 0, -100, 100);
     if (tr.patch && m && lfo !== 'NONE' && tr.patch.lfo && tr.patch.mod) {
@@ -4508,7 +4519,7 @@ function matchMixLanes(before, after) {
       used.add(i);
       return i;
     });
-    for (const p of tr.patterns || []) for (const l of p.lanes || []) {
+    for (const p of tr.patterns || []) for (const l of [p, .../** @type {any} */ (p).srcs || []].flatMap(q => q.lanes || [])) {
       const slot = /^INSERT ([123]) (.+)$/.exec(l.dst);
       if (slot) {
         const i = to[Number(slot[1]) - 1];
@@ -4833,7 +4844,8 @@ function ownPattern(song, si, t) {
   if (tr.patterns.length >= 64) return null;
   let own = sc;
   if (sharedScene) { own = clone(sc); own.id = 's' + (Math.max(0, ...song.scenes.map(x => +String(x.id).slice(1) || 0)) + 1); song.scenes.push(own); sec.scene = own.id; }
-  tr.patterns.push(clone(tr.patterns[p])); own.pats[t] = tr.patterns.length - 1;
+  const q = clone(tr.patterns[p]);
+  tr.patterns.push(root.S88Edits ? root.S88Edits.ownPattern(/** @type {any} */ (song), q) : q); own.pats[t] = tr.patterns.length - 1;
   return tr.patterns[tr.patterns.length - 1];
 }
 B.ownPattern = ownPattern;
@@ -4951,39 +4963,42 @@ B.fillOnCall = fillOnCall;
 // (verse 2 and 3 on the loops of one pattern). A hyphen joins a word's syllables over notes ("mor-ning").
 /** @type {Record<string, Record<string, BandLyricText>>} */
 const LYRICS = {
-  rock: { EN: { verse: ['streetlights burn along the line we drove all night', 'the engine hums a song we used to know', 'nobody waits for us beyond the bend', 'we keep the wheels in motion, we keep the faith'],
-    chorus: ['run, run, the night is ours, run until the morning comes'], bridge: ['hold on, hold on, the road is long'] } },
-  metal: { EN: { verse: ['iron sky and burning ground, the hammer falls without a sound', 'cold steel rising from the deep, the oath we swore we will not keep', 'through the fire the army marches on'],
-    chorus: ['rise up, rise up, the storm is here, no more fear'], bridge: ['into the dark we ride'] } },
-  punk: { EN: { verse: ['no time no money nowhere to go, standing on the corner in the rain and snow', 'they tell us wait they tell us pray, we tear it down and walk away'],
+  rock: { EN: { verse: ['street-lights burn a-long the line we drove all night', 'the en-gine hums a song we used to know', 'no-bod-y waits for us be-yond the bend', 'we keep the wheels in mo-tion, we keep the faith'],
+    chorus: ['run, run, the night is ours, run un-til the morn-ing comes'], bridge: ['hold on, hold on, the road is long'] } },
+  metal: { EN: { verse: ['i-ron sky and burn-ing ground, the ham-mer falls with-out a sound', 'cold steel ris-ing from the deep, the oath we swore we will not keep', 'through the fire the ar-my marches on'],
+    chorus: ['rise up, rise up, the storm is here, no more fear'], bridge: ['in-to the dark we ride'] } },
+  punk: { EN: { verse: ['no time no mon-ey no-where to go, stand-ing on the cor-ner in the rain and snow', 'they tell us wait they tell us pray, we tear it down and walk a-way'],
     chorus: ['hey hey we will not stay, hey hey we go our way'], bridge: ['one two three four'] } },
-  pop: { EN: { verse: ['your voice across the radio, a summer that we used to know', 'we wrote our names along the shore, i never wanted something more', 'the city lights are coming on, i hear the echo of our song'],
-    chorus: ['oh oh you light me up, oh oh i cannot get enough'], bridge: ['and if the night should fall apart, i hold the pieces of your heart'] } },
-  dance: { EN: { verse: ['lights go low, bodies move, feel the floor, feel the groove', 'hands up high, here we go, all night long, never slow'],
-    chorus: ['dance, dance, lose your mind, leave the world behind'], bridge: ['up, up, higher, higher'] } },
-  soul: { EN: { verse: ['baby when the morning breaks, i will be there by your side', 'every little thing you do, keeps on turning me to you', 'sweet love, carry me home tonight'],
+  pop: { EN: { verse: ['your voice a-cross the ra-di-o, a sum-mer that we used to know', 'we wrote our names a-long the shore, i nev-er want-ed some-thing more', 'the cit-y lights are com-ing on, i hear the ech-o of our song'],
+    chorus: ['oh oh you light me up, oh oh i can-not get e-nough'], bridge: ['and if the night should fall a-part, i hold the piec-es of your heart'] } },
+  dance: { EN: { verse: ['lights go low, bod-ies move, feel the floor, feel the groove', 'hands up high, here we go, all night long, nev-er slow'],
+    chorus: ['dance, dance, lose your mind, leave the world be-hind'], bridge: ['up, up, high-er, high-er'] } },
+  soul: { EN: { verse: ['ba-by when the morn-ing breaks, i will be there by your side', 'ev-ery little thing you do, keeps on turn-ing me to you', 'sweet love, car-ry me home to-night'],
     chorus: ['oh my love, my love, you are the one, my sun'], bridge: ['hold me now, hold me close'] } },
-  gospel: { EN: { verse: ['lift your voice up to the light, morning comes after the night', 'walk with me down by the river, lay your burden down'],
-    chorus: ['glory, glory, we are going home, glory, glory'], bridge: ['higher, higher, take me higher'] } },
-  blues: { EN: { verse: ['woke up this morning, the rain was on my door', 'my baby left me, she do not love me no more', 'got a long road walking, got the blues inside my shoes'],
-    chorus: ['lord i got the blues, i got the low down blues'], bridge: ['tell me why, tell me why'] } },
-  jazz: { EN: { verse: ['blue lights and a quiet street, the night is playing slow', 'you and me and a melody, the only thing we know'],
-    chorus: ['moon-light, and the city sings, so-ft and low'], bridge: ['maybe tonight, maybe tonight'] } },
-  folk: { EN: { verse: ['come all you sailors young and bold, i sing of the sea and the winter cold', 'we left the harbour at break of day, the wind was blowing the old north way', 'my father built a house of stone, beside the hill where the wheat has grown'],
-    chorus: ['heave away, haul away, we are bound for home today'], bridge: ['far away, far away'] } },
-  latin: { EN: { verse: ['under the moon the music plays, dancing on through summer days', 'come with me to the square tonight, everybody shining bright'],
-    chorus: ['baila, baila, all night long, baila to the song'], bridge: ['move your feet, feel the heat'] } },
-  reggae: { EN: { verse: ['sun come up on the hillside, children playing by the sea', 'one heart beating in the rhythm, one love coming to set us free'],
-    chorus: ['rise up, people, rise up, let the music play'], bridge: ['easy now, easy now'] } },
-  rap: { EN: { verse: ['came up from the bottom with the beat inside my chest, every single day i put the pressure to the test',
-    'pen on the paper and the city in my head, writing every word like it is something that i said', 'from the corner to the stage, turning every page, never gonna fade, every move is made'],
-    chorus: ['we up, we up, never coming down, we up'], bridge: ['say it loud, say it proud'] } },
+  gospel: { EN: { verse: ['lift your voice up to the light, morn-ing comes af-ter the night', 'walk with me down by the riv-er, lay your bur-den down'],
+    chorus: ['glo-ry, glo-ry, we are go-ing home, glo-ry, glo-ry'], bridge: ['high-er, high-er, take me high-er'] } },
+  // (a verse is a line, the same line again, and a third that rhymes)
+  blues: { EN: { verse: ['woke up this morn-ing, the rain was on my door, woke up this morn-ing, the rain was on my door, my ba-by left me, don\'t love me no more',
+    'got a long road walk-ing, got the blues in-side my shoes, got a long road walk-ing, got the blues in-side my shoes, that sun go-ing down, bring no-bod-y good news',
+    'hear that train a-com-ing, com-ing down the line, hear that train a-com-ing, com-ing down the line, took a-way my ba-by, left the blues be-hind'],
+    chorus: ['lord i got the blues, i got the low down blues'], bridge: ['tell me why, ba-by, you had to go a-way, tell me why, ba-by, you had to go a-way, been sit-ting here cry-ing, since the break of day'] } },
+  jazz: { EN: { verse: ['blue lights and a qui-et street, the night is play-ing slow', 'you and me and a mel-o-dy, the on-ly thing we know'],
+    chorus: ['moon-light, and the cit-y sings, soft and low', 'stay with me, till the last train goes, nice and slow'], bridge: ['may-be to-night, may-be to-night'] } },
+  folk: { EN: { verse: ['come all you sail-ors young and bold, i sing of the sea and the win-ter cold', 'we left the har-bour at break of day, the wind was blow-ing the old north way', 'my fa-ther built a house of stone, be-side the hill where the wheat has grown'],
+    chorus: ['heave a-way, haul a-way, we are bound for home to-day'], bridge: ['far a-way, far a-way'] } },
+  latin: { EN: { verse: ['un-der the moon the mu-sic plays, danc-ing on through sum-mer days', 'come with me to the square to-night, ev-ery-bod-y shin-ing bright'],
+    chorus: ['bai-la, bai-la, all night long, bai-la to the song'], bridge: ['move your feet, feel the heat'] } },
+  reggae: { EN: { verse: ['sun come up on the hill-side, chil-dren play-ing by the sea', 'one heart beat-ing in the rhy-thm, one love com-ing to set us free'],
+    chorus: ['rise up, peo-ple, rise up, let the mu-sic play'], bridge: ['eas-y now, eas-y now'] } },
+  rap: { EN: { verse: ['came up from the bot-tom with the beat in-side my chest, ev-ery sin-gle day i put the pres-sure to the test',
+    'pen on the pa-per and the cit-y in my head, writ-ing ev-ery word like it is some-thing that i said', 'from the cor-ner to the stage, turn-ing ev-ery page, nev-er gon-na fade, ev-ery move is made'],
+    chorus: ['we up, we up, nev-er com-ing down, we up'], bridge: ['say it loud, say it proud'] } },
   dream: { EN: { verse: ['slow-ly drift-ing, sleep-ing sea', 'ech-oes call-ing, wait for me', 'soft-er now the light de-scends'],
     chorus: ['float a-way, float a-way'], bridge: ['ooh, ooh'] } },
-  world: { EN: { verse: ['over the mountain the wind is singing, over the valley the bells are ringing', 'carry the water and carry the song, the road is old and the night is long'],
-    chorus: ['sing, sing, the morning comes, sing'], bridge: ['ah ah ah'] } },
-  sacred: { LA: { verse: ['lux in tenebris lucet', 'et tenebrae eam non comprehenderunt', 'gloria in excelsis deo'], chorus: ['alleluia alleluia'], bridge: ['sanctus sanctus'] } },
-  early: { EN: { verse: ['sing of the gods and the river, sing of the field and the vine', 'the lyre is strung and the fire is burning'], chorus: ['ah ah ah ah'], bridge: ['oh oh'] } },
+  world: { EN: { verse: ['o-ver the moun-tain, the wind is sing-ing, o-ver the val-ley, the bells are ring-ing', 'car-ry the wa-ter, and car-ry the song, the road is old and the night is long'],
+    chorus: ['sing, sing, the morn-ing comes, sing'], bridge: ['ah ah ah'] } },
+  sacred: { LA: { verse: ['lux in te-ne-bris lu-cet', 'et te-ne-brae e-am non com-pre-hen-de-runt', 'glo-ri-a in ex-cel-sis de-o'], chorus: ['al-le-lu-ia al-le-lu-ia'], bridge: ['sanc-tus sanc-tus'] } },
+  early: { EN: { verse: ['sing of the gods and the riv-er, sing of the field and the vine', 'the lyre is strung and the fire is burn-ing'], chorus: ['ah ah ah ah'], bridge: ['oh oh'] } },
   japan: { JA: { verse: ['yo-ru no ma-chi ni hi-ka-ri ga fu-ru', 'ki-mi no ko-e ga ki-ko-e-ru', 'a-o-i so-ra o mi-a-ge-te'], chorus: ['ha-shi-re ha-shi-re a-shi-ta e'], bridge: ['ra ra ra'] } },
 };
 B.LYRICS = LYRICS;
@@ -4998,38 +5013,115 @@ B.lyricBankOf = g => { const st = styleOfG(g), key = JAPAN.test(idiom(g)) ? 'jap
 /** @param {string | null | undefined} text */
 const sylls = text => String(text || '').toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z' \-]/g, ' ').split(/\s+/).filter(Boolean).flatMap(w => { const p = w.split('-').filter(Boolean); return p.map((x, i) => i + 1 < p.length ? x + '-' : x); });
 B.syllables = sylls;
-// the words onto the singer's notes (a track that sings): each section its stream (the verses in turn, the chorus the same
-// each time, the bridge), a pattern its own where two sections sing it differently, its loops a SUB of the lines after
-/** @param {BandSong} out @param {number} t @param {BandUnits} units @param {{ lang: string, text: BandLyricText }} bank @param {string | null} custom @param {boolean} [chop] @returns {number} */
-function singWords(out, t, units, bank, custom, chop = false) {
+// THE WORDS ON THE NOTES, as a singer would lay them. A line of the text (up to its comma) begins where a phrase of the
+// tune does, after a rest. What is over goes on in the next phrase, whole words at a time. With more notes than
+// syllables, some syllables have two notes or more; with a syllable or two too many, a long note is said twice. No
+// syllable comes so soon after another that it could not be said.
+const SAYS = 0.19, QUICK = 0.13;   // s from a syllable to the next: as fast as one goes on, and as fast as two may come
+/** the notes that begin together (a grace and its note), first to last @param {BandPatternNote[]} notes @returns {BandPatternNote[][]} */
+function startsOf(notes) {
+  const when = (/** @type {BandPatternNote} */ n) => n.s + (n.o || 0) / 100, at = /** @type {Map<number, BandPatternNote[]>} */ (new Map());
+  for (const n of notes) at.set(n.s, (at.get(n.s) || []).concat([n]));
+  return [...at.keys()].sort((a, b) => a - b).map(s => /** @type {BandPatternNote[]} */ (at.get(s)).sort((a, b) => when(a) - when(b)));
+}
+/** One pass of a pattern: its notes with their words, taken from the lines. q: { lines, i: the line, at: its syllable }.
+ * @param {BandPatternNote[]} notes @param {{ lines: string[][], i: number, at: number }} q @param {number} step seconds @returns {BandPatternNote[]} */
+function layLines(notes, q, step) {
+  const out = notes.map(n => { const c = Object.assign({}, n); delete c.w; return c; }), all = startsOf(out), phrases = /** @type {BandPatternNote[][][]} */ ([]);
+  const endOf = (/** @type {BandPatternNote[]} */ k) => Math.max(...k.map(n => n.s + n.l));
+  let end = -9;
+  for (const k of all) {   // (a note or two are no phrase, unless the rest is a long one)
+    const rest = k[0].s - end, before = phrases[phrases.length - 1];
+    if (!before || rest >= (before.length < 3 ? 4 : 1.5)) phrases.push([k]); else before.push(k);
+    end = Math.max(k[0].s + 1, endOf(k));
+  }
+  // (one note at the end, after a short rest, ends the line before it: it has no line of its own to begin)
+  const tail = phrases[phrases.length - 1], line = phrases[phrases.length - 2];
+  if (line && tail.length === 1 && tail[0][0].s - Math.max(...line.map(endOf)) < 4) { line.push(...tail); phrases.pop(); }
+  for (const ph of phrases) {
+    // where a syllable can be said
+    let slots = /** @type {BandPatternNote[][]} */ ([]), last = -99, hurried = 0;
+    for (const k of ph) {
+      const gap = (k[0].s - last) * step;
+      if (gap < QUICK || (gap < SAYS && hurried >= 2)) { if (slots.length < 2 || endOf(k) - k[0].s < 3) continue; slots.pop(); hurried = 0; }   // (a long note has its word, and the short one before it goes without)
+      else hurried = gap < SAYS ? hurried + 1 : 0;
+      slots.push(k); last = k[0].s;
+    }
+    // the lines this phrase has room for
+    const say = /** @type {string[]} */ ([]);
+    for (;;) {
+      if (q.at >= q.lines[q.i].length) { q.i = (q.i + 1) % q.lines.length; q.at = 0; }
+      const rest = q.lines[q.i].slice(q.at), room = slots.length - say.length;
+      if (say.length && rest.length > room) break;
+      // a syllable or two too many: a long note is said twice, the last one last
+      for (let over = rest.length - room; !say.length && over > 0 && over <= 2; --over) {
+        const long = slots.map((k, i) => ({ k: k[k.length - 1], i })).filter(x => (x.k.l >> 1) * step >= QUICK && (x.k.l - (x.k.l >> 1)) * step >= SAYS && (x.i + 1 < slots.length || x.k.l >= 8)).sort((a, b) => b.k.l - a.k.l || a.i - b.i)[0];
+        if (!long) break;
+        const half = long.k.l >> 1, second = Object.assign({}, long.k, { s: long.k.s + long.k.l - half, l: half, o: 0 });
+        long.k.l -= half; out.push(second); slots.splice(long.i + 1, 0, [second]);
+      }
+      let n = Math.min(rest.length, slots.length - say.length);
+      if (n < rest.length) while (n > 1 && rest[n - 1].endsWith('-')) --n;   // (no word is cut in two by a breath)
+      say.push(...rest.slice(0, n)); q.at += n;
+      if (n < rest.length || slots.length - say.length < 2) break;
+    }
+    // more notes than syllables: the first note and the longest have them
+    if (say.length < slots.length) {
+      const long = (/** @type {number} */ i) => (i + 1 < slots.length ? slots[i + 1][0].s : slots[i][0].s + 8) - slots[i][0].s + (slots[i][0].s % 4 ? 0 : 0.5);
+      const kept = new Set([0, ...slots.map((_, i) => i).slice(1).sort((a, b) => long(b) - long(a) || a - b).slice(0, say.length - 1)]);
+      slots = slots.filter((_, i) => kept.has(i));
+    }
+    slots.forEach((k, i) => { k[0].w = say[i]; });
+  }
+  return out.sort((a, b) => a.s - b.s || a.n - b.n);
+}
+/** One who sings with the lead has the lead's words where they sing together; one who answers or throws the line back has its
+ * own words, from the same lines. @param {BandPatternNote[]} notes @param {BandPatternNote[]} lead @param {{ lines: string[][], i: number, at: number }} q @param {number} step @returns {BandPatternNote[]} */
+function layWith(notes, lead, q, step) {
+  const out = notes.map(n => { const c = Object.assign({}, n); delete c.w; return c; }), ks = startsOf(out), said = new Map(startsOf(lead).map(k => [k[0].s, k[0].w]));
+  if (ks.filter(k => said.has(k[0].s)).length < ks.length * 0.6) return layLines(notes, q, step);
+  for (const k of ks) k[0].w = said.get(k[0].s);
+  // (the lead says a word inside a long note: so do they)
+  for (const [s, w] of said) if (w && !out.some(n => n.s === s)) for (const n of out.filter(x => x.s < s && x.s + x.l > s)) { out.push(Object.assign({}, n, { s, l: n.s + n.l - s, o: 0, w })); n.l = s - n.s; }
+  for (const n of out) if (!n.w) delete n.w;
+  return out.sort((a, b) => a.s - b.s || a.n - b.n);
+}
+// the words onto the singer's notes (a track that sings): each section its text (the verses in turn, the chorus the same
+// each time, the bridge), a pattern its own where two sections sing it differently, its loops a SUB of the lines after.
+// chop, rap: a word a note, whatever the phrases. laid: what each section's passes became; after: the lead's, for one who
+// sings behind it
+/** @param {BandSong} out @param {number} t @param {BandUnits} units @param {{ lang: string, text: BandLyricText }} bank @param {string | null} custom @param {boolean} [chop] @param {boolean} [rap]
+ * @param {BandPatternNote[][][]} [laid] @param {BandPatternNote[][][] | null} [after] @returns {number} */
+function singWords(out, t, units, bank, custom, chop = false, rap = false, laid = [], after = null) {
   const tr = out.tracks[t]; if (!tr) return 0;
-  const txt = bank.text, streams = /** @type {Record<string, string[]>} */ ({}), sungBy = /** @type {Map<number, string>} */ (new Map()); let verses = 0, notesSung = 0, lastSi = -1, offset = 0, cur = /** @type {string[]} */ (/** @type {unknown} */ (null));   // (a section's first unit sets it)
+  const txt = bank.text, sungBy = /** @type {Map<number, string>} */ (new Map()), plain = /** @type {Map<number, { notes: BandPatternNote[], subs: any }>} */ (new Map()), step = 15 / (out.bpm || 120);
+  let verses = 0, notesSung = 0, lastSi = -1, q = { lines: [['ah']], i: 0, at: 0 };   // (a section's first unit sets it)
   /** @param {string} role */
   const kindOf = role => ['CHORUS', 'DROP', 'HEAD', 'TAG', 'OUTRO'].includes(role) ? 'chorus' : role === 'BRIDGE' ? 'bridge' : 'verse';
-  /** @param {'verse' | 'chorus' | 'bridge'} kind @param {number} n */
-  const streamOf = (kind, n) => { const k = kind + n; if (!streams[k]) streams[k] = sylls(custom || (kind === 'verse' ? txt.verse[n % txt.verse.length] + ' ' + txt.verse[(n + 1) % txt.verse.length] : (txt[kind] || txt.chorus).join(' '))); return streams[k]; };
+  /** @param {'verse' | 'chorus' | 'bridge'} kind @param {number} n @returns {string[][]} */
+  const linesOf = (kind, n) => { const l = String(custom || (kind === 'verse' ? txt.verse[n % txt.verse.length] + ', ' + txt.verse[(n + 1) % txt.verse.length] : (txt[kind] || txt.chorus).join(', '))).split(/[,.;:!?\n]+/).map(sylls).filter(x => x.length); return l.length ? l : [['ah']]; };
+  /** a word a note @param {BandPatternNote[]} notes @returns {BandPatternNote[]} */
+  const each = notes => {
+    const cur = q.lines.flat(), res = notes.map(n => { const c = Object.assign({}, n); delete c.w; return c; }), ks = startsOf(res);
+    ks.forEach((k, j) => { const a = j && chop ? ks[j - 1][0] : null, b = k[0], again = !!a && a.n === b.n && a.l <= 2 && b.l <= 2 && a.s + a.l === b.s; b.w = cur[(again ? q.at - 1 : q.at++) % cur.length]; });   // (a syllable cut and said over)
+    return res;
+  };
   out.sections.forEach((x, i) => {
     const u = units.secs[i]; if (!u) return;
-    const sc = out.scenes.find(q => q.id === x.scene), p = sc ? sc.pats[t] : -1; if (p < 0) return;
-    if (u.si !== lastSi) { const kind = kindOf(u.role); if (kind === 'verse' && u.role === 'VERSE') verses++; cur = streamOf(kind, kind === 'verse' ? Math.max(0, verses - 1) : 0); offset = 0; lastSi = u.si; }
+    const sc = out.scenes.find(k => k.id === x.scene), p = sc ? sc.pats[t] : -1; if (p < 0) return;
+    if (u.si !== lastSi) { const kind = kindOf(u.role); if (kind === 'verse' && u.role === 'VERSE') verses++; q = { lines: linesOf(kind, kind === 'verse' ? Math.max(0, verses - 1) : 0), i: 0, at: 0 }; lastSi = u.si; }
     let pat = out.tracks[t].patterns[p];
-    const loops = Math.max(1, Math.round(u.bars * /** @type {number} */ (units.BN) / pat.len));
-    const onsets = [...new Set(pat.notes.map(n => n.s))].sort((a, b) => a - b);
-    if (!onsets.length) return;
-    const at = (/** @type {number} */ s) => /** @type {BandPatternNote} */ (pat.notes.find(n => n.s === s)), again = onsets.map((s, j) => { const a = j && chop ? at(onsets[j - 1]) : null, b = at(s); return !!a && a.n === b.n && a.l <= 2 && b.l <= 2 && a.s + a.l === b.s; });   // (a syllable cut and said over)
-    const words = /** @type {string[][]} */ ([]); for (let k = 0; k < Math.min(16, loops); ++k) words.push(onsets.map((_, j) => cur[(again[j] ? offset - 1 : offset++) % cur.length]));
-    if (loops > 16) offset += onsets.length * (loops - 16);
-    const sig = JSON.stringify(words);
+    const loops = Math.max(1, Math.round(u.bars * /** @type {number} */ (units.BN) / pat.len)), was = plain.get(p) || { notes: clone(pat.notes), subs: clone(pat.subs || []) };
+    if (!was.notes.length) return;
+    const passes = /** @type {BandPatternNote[][]} */ ([]); for (let k = 0; k < Math.min(16, loops); ++k) { const lead = after?.[i]?.[k]; passes.push(lead ? layWith(was.notes, lead, q, step) : (chop || rap) && !after ? each(was.notes) : layLines(was.notes, q, step)); }
+    laid[i] = passes;
+    const sig = JSON.stringify(passes);
     if (sungBy.has(p) && sungBy.get(p) !== sig) { const own = ownPattern(out, i, t); if (!own) return; pat = own; }
-    const pi = out.tracks[t].patterns.indexOf(pat); sungBy.set(pi, sig);
-    /** @param {BandPatternNote[]} notes @param {string[]} ws */
-    const put = (notes, ws) => { const top = /** @type {Record<number, number>} */ ({}); notes.forEach(n => { if (top[n.s] == null || n.n > notes[top[n.s]].n) top[n.s] = notes.indexOf(n); }); notes.forEach((n, j) => { delete n.w; if (top[n.s] === j) { n.w = ws[onsets.indexOf(n.s)]; notesSung++; } }); };
-    put(pat.notes, words[0]);
-    if (words.length > 1 && !(pat.subs || []).length) {
-      const lo = Math.min(...pat.notes.map(n => n.n)), hi = Math.max(...pat.notes.map(n => n.n));
-      /** @param {string[]} ws */
-      const mk = ws => { const ns = pat.notes.map(n => { const c = Object.assign({}, n); delete c.w; return c; }); put(ns, ws); return ns.map(c => Object.assign(c, { n: c.n - lo })); };
-      pat.subs = [{ s: 0, len: pat.len, lo, hi, sel: 0, vars: words.map((ws, k) => ({ rep: k + 1 === words.length ? clamp(loops - words.length + 1, 1, 16) : 1, notes: k ? mk(ws) : [] })) }];
+    const pi = out.tracks[t].patterns.indexOf(pat); sungBy.set(pi, sig); plain.set(pi, was);
+    pat.notes = passes[0]; notesSung += passes.flat().filter(n => n.w).length;
+    if (!was.subs.length) {
+      const every = passes.flat().map(n => n.n), lo = Math.min(...every), hi = Math.max(...every);
+      pat.subs = passes.length < 2 ? was.subs : [{ s: 0, len: pat.len, lo, hi, sel: 0, vars: passes.map((ns, k) => ({ rep: k + 1 === passes.length ? clamp(loops - passes.length + 1, 1, 16) : 1, notes: k ? ns.map(n => Object.assign({}, n, { n: n.n - lo })) : [] })) }];
     }
   });
   tr.lang = bank.lang; delete tr.lyric; tr.lyric = '';
@@ -5072,7 +5164,9 @@ function wordsOfBuild(out, g, gx, units, o) {
   const t = [3, 2].map(m => members[m]).find(x => x >= 0 && sings(x));
   if (t == null) return;
   const bank = B.lyricBankOf(g);
-  const n = singWords(out, t, units, bank, o && o.lyric ? String(o.lyric) : null, !!g.chop);
+  const own = o && o.lyric ? String(o.lyric) : null, laid = /** @type {BandPatternNote[][][]} */ ([]), n = singWords(out, t, units, bank, own, !!g.chop, !!gx.rap, laid);
+  // whoever sings behind the singer sings of the same thing (one who has only OOH and AH keeps them)
+  out.tracks.forEach((tr, i) => { if (i !== t && sings(i) && castable(tr.sound) && !/^((ooh?|a+h|mm+|la|men)( |$))+$/.test(tr.lyric || '')) singWords(out, i, units, bank, own, false, false, [], laid); });
   out.band.sung = { track: t, bank: o && o.lyric ? 'COMPOSE' : bank.key, lang: bank.lang, notes: n, rap: !!gx.rap };
 }
 
@@ -5255,7 +5349,10 @@ B.modeShift = (song, to) => {
   const a = colourOf(from), b = colourOf(to), da = degreesOf(from), db = degreesOf(to), key = song.key | 0;
   song.scale = to;
   const move = B.modeNote(key, from, to);
-  if (JSON.stringify(a) !== JSON.stringify(b)) (song.tracks || []).forEach(tr => { if (tr.mode === 3) return; (tr.patterns || []).forEach(p => (p.notes || []).forEach(n => { n.n = move(n.n); })); });
+  // (every variant of a SUB, and the music a clip has beside its notes: ui/os/doc/cells.js)
+  /** @param {any} p @returns {any[]} */
+  const all = p => [...(p.notes || []), ...(p.subs || []).flatMap((/** @type {any} */ u) => (u.vars || []).flatMap((/** @type {any} */ v) => v.notes || [])), ...(p.srcs || []).flatMap(all)];
+  if (JSON.stringify(a) !== JSON.stringify(b)) (song.tracks || []).forEach(tr => { if (tr.mode !== 3) (tr.patterns || []).forEach(p => all(p).forEach(n => { n.n = move(n.n); })); });
   // the chords keep their numerals (their functions); one whose quality was its degree's own takes the new one
   /** @param {number[]} st @param {number} d @param {string} q */
   const own = (st, d, q) => { const c = chordOf(st, 'PLAIN', d, false, 4).q, s7 = chordOf(st, 'SEVENS', d, false, 4).q; return q === c ? 'T' : q === s7 ? 'S' : null; };

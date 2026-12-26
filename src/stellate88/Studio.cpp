@@ -1,4 +1,5 @@
 #include "Studio.h"
+#include "SingerNet.h"
 #include "Words.h"
 #include "Mangles.h"
 #include <algorithm>
@@ -326,6 +327,7 @@ bool Studio::setValues(const Json& edits) {
         s.tracks[size_t(t)].inserts[size_t(k)].tabletop = tabletop::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["tabletop"].str());
     }
     if (!patchesFromJson(s, doc, tracks) || !designsFromJson(s, doc, designs, sets) || !patternsFromJson(s, doc, drawn)) { publish(); return true; }
+    pluckStrings(s); // (when both the sounds and the notes are read)
     if (onParamFromSong) // the host parameters a patch holds (CUTOFF, RES, DRIVE, ENV, AGE)
         for (int t : tracks)
             for (int k = 0; k < TP_COUNT; ++k) {
@@ -726,6 +728,13 @@ int Studio::loadCard(const std::string& name, const std::string& json, const uin
     }
     samplesChanged();
     return n;
+}
+
+bool Studio::loadSinger(const uint8_t* data, size_t size) {
+    if (!singer::loadCard(data, size)) return false;
+    eng->prepareSingers();
+    samplesChanged();
+    return true;
 }
 
 bool Studio::dropCard(const std::string& name) {

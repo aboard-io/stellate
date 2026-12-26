@@ -74,6 +74,11 @@ voice-play-this-sound-from-every-key = Play this sound from every key, then drag
 voice-plays = Plays
 voice-shape-drum = Shape this drum
 voice-shape-it = Edit sound
+# The Singer is the name of one sound: a woman who sings the words. More than one of her is another, older voice.
+voice-singer-choir = The Singer sings alone. With more than one, an older voice sings.
+voice-singer-load = Try again
+voice-singer-loading = The Singer is loading. Until then an older voice sings.
+voice-singer-missing = The Singer did not load, so an older voice sings.
 # The language of the singer, independent of the interface language.
 voice-singing-lang = Singing language
 voice-softest = Softest

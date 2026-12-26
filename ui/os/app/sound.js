@@ -104,7 +104,7 @@ const PF = {
   hammerNoise: ['HAMMER', 0, 100, 0, C.fmt.pct, 'Short wash after a piano strike. Raise Board and Strings to hear it'],
   sympathy: ['STRINGS', 0, 100, 0, C.fmt.pct, 'Open strings ring together when a key or the sustain pedal lifts the dampers'],
   handling: ['CONTACT NOISE', 0, 100, 50, C.fmt.pct, 'Player texture from fretted string movement, bow friction and reed key changes'],
-  player: ['PLAYER', 0, 100, 0, C.fmt.pct, 'How the preceding gesture changes touch, bow direction and breath. Zero follows the written controls alone.'],
+  player: ['PLAYER', 0, 100, 0, C.fmt.pct, 'How much of a player there is: strokes that differ, breath and bow that lean and tire, a chord that lands finger by finger. 50 is natural, 100 loose. Zero follows the written controls alone.'],
   slop: ['CARDS', 0, 100, 15, null, 'How much each voice differs from the others. 0 is exact'],
 };
 /** the voice settings that are one of a few: their choices @type {Record<string, () => any[]>} */
@@ -119,7 +119,7 @@ const withKind = (/** @type {Operator} */ op, /** @type {string} */ ty) => {
   if (ty === 'DRUM' && o.env) { o.env.a = 0; o.env.s = 0; }
   if (ty === 'PLUCK' || ty === 'DRUM') o.wave = Math.min(o.wave || 0, ty === 'PLUCK' ? 3 : 11);
   if (M.KINDS[ty]) { if (op.type !== ty) Object.assign(o, M.opTypeDefaults(ty)); o.wave = Math.min(o.wave || 0, M.KINDS[ty].models.length - 1); o.unison = 1; delete o.chorus; } // (spec 57: a kind starts at its own knobs; its wave is its model; one voice)
-  if (ty === 'VOICE' && op.type !== 'VOICE' && M.SING_DEFAULTS) { o.engine = M.SING_DEFAULTS.engine; o.breath = M.SING_BREATH; delete o.seng; } // (a new singer sings the default, SUNG, at BREATH's middle: docs/VOICE.md 6.1)
+  if (ty === 'VOICE' && op.type !== 'VOICE' && M.SING_DEFAULTS) { o.engine = M.SING_DEFAULTS.engine; o.breath = M.SING_BREATH; delete o.seng; if (M.sungIsHer()) Object.assign(o, M.SINGER_DEFAULTS); } // (a new singer sings the default, SUNG, at BREATH's middle: docs/VOICE.md 6.1)
   if (ty === 'OFF') delete o.mangles; // (a chain on a silent operator plays nothing: it goes with the sound)
   return o;
 };

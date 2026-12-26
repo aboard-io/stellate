@@ -1,6 +1,8 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "SingerPhrase.h"
+#include "ScorePlayer.h"
 #include "BowedModels.h"
 #include "Tracks.h"
 #include "SongLimits.h"
@@ -334,6 +336,9 @@ struct Op {
     // "singCoarse", "singFine"), not SAMPLE's coarse and the oscillators' fine: an operator made a VOICE keeps those, and an
     // older song's singer must sing where it did
     float singCoarse = 0, singFine = 0;
+    // THE SINGER's phrasing (SingerPhrase.h): how much, 0..100, and as whom: 0 SONG, 1 FOLK, 2 PATTER, 3 POPULAR
+    float phrasing = 80;
+    int phraseAs = 1;
     // STYLE (JSON "style", Speech.h SingStyle): how the singer sings, CLASSICAL, POP or one of POP's sub-styles
     // (docs/VOICE-POP.md); missing, an older song's singer sings CLASSICAL, as the first fits had it
     int vstyle = 0;
@@ -366,6 +371,13 @@ struct Op {
     int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
     int out = 0;          // 0 = parent track strip, 1..numGroups = split directly to Submix Chip SUB 1–4
 };
+inline bool isSinger(const Op& o) { return o.type == OP_VOICE && o.engine == 6; } // (THE SINGER, SE_SINGER: SingerTrack.cpp)
+// The operator THE SINGER's one line sings: the first that asks for her and for nobody beside her. Any other (a choir, a
+// second SINGER in the patch) is SUNG's
+template <class P> const Op* singerOf(const P& p) {
+    for (const Op& o : p.ops) if (isSinger(o) && o.choir <= 1 && o.seng[0] < 0) return &o;
+    return nullptr;
+}
 inline bool isSingingOp(const Op& o) { return o.type == OP_VOICE || (o.type == OP_BUILT && o.builtVoxMask != 0); }
 // what a new operator of a type starts with, over Op's defaults (pos, wave and so on)
 void applyTypeDefaults(Op& o, int type);
@@ -590,8 +602,9 @@ constexpr int maxOpMangles = 2, maxLayers = numOps;
 // g slide, a accent; u the syllable it sings (an index into Track::words, set when the song is read), lead how many ms
 // before the beat its consonants start (-1: as long as they are)
 // flam (JSON "f"): struck twice, a light stroke on the step and the note itself so many ms after it, at any tempo
+// j: how a bow joins it to the note before, and whether it is plucked or muted (ScorePlayer.h Join)
 // rv: its release velocity (JSON "rv", 0..127; 64 as a keyboard without one sends: section 57.3)
-struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; int16_t rule = -1; float flam = 0; }; // (x: its curves, Track::exprs; rule: its place in SubRules::notes when a SUB chooses if it plays, that SUB's index times 1024 added)
+struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0, j = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; int16_t rule = -1; float flam = 0; }; // (x: its curves, Track::exprs; rule: its place in SubRules::notes when a SUB chooses if it plays, that SUB's index times 1024 added)
 
 // speech (Phonemes.cpp): a segment is one Klatt target. kind: V vowel, G the glide of a diphthong, S semivowel,
 // N nasal, F fricative, C stop closure, B burst, A aspiration, P pause
@@ -790,6 +803,12 @@ struct Track {
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own
     int into = -1;            // PLAYS INTO: the track whose instrument its notes play (songFromJson checks it); -1: its own
+    // THE SINGER: how she phrases each of `words`, HER_TAKES times over, and the tempo that was read at. (The engine keeps
+    // it from song to song, and works it out again when what it comes from has changed)
+    std::shared_ptr<const std::vector<singer::Reading>> her;
+    double herBpm = 120;
+    uint64_t herNotes = 0;    // all that a note is given to a singer with: another, and what she has heard of is given again
+    int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY
     int word = 0;
@@ -848,9 +867,24 @@ struct Track {
     struct Sound { std::string name; Patch patch; std::vector<Patch> kit; Base base[1 + maxPads]; std::vector<OpLayer> layers; };
     std::vector<Sound> sounds; // sounds 1..n
     static constexpr int maxSounds = 15;
-    int soundOk(int p) const { return p > 0 && p <= int(sounds.size()) ? p : 0; }
-    const Patch& sound(int p) const { p = soundOk(p); return p ? sounds[size_t(p - 1)].patch : patch; }
-    Patch& sound(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].patch : patch; }
+    // PLUCKED + p: sound p as its strings are plucked, where a note asks for pizz. (pluckStrings). A sound of anything but bowed
+    // strings has no such, and plays as it is
+    static constexpr int PLUCKED = maxSounds + 1;
+    struct Plucks {
+        std::vector<Patch> made;              // of the sounds that can be plucked, and those alone
+        std::array<int8_t, PLUCKED> at = none(); // which of them is sound p's; -1 none
+        bool ready = false;                   // made of the sounds the track has now
+        static std::array<int8_t, PLUCKED> none() { std::array<int8_t, PLUCKED> a; a.fill(-1); return a; }
+    } plucks;
+    bool pizz = false; // a note of its patterns is marked pizz.
+    int soundOk(int p) const {
+        const int own = p >= PLUCKED ? p - PLUCKED : p;
+        if (own < 0 || own > int(sounds.size())) return 0;
+        return p >= PLUCKED && plucks.at[size_t(own)] < 0 ? own : p;
+    }
+    static int bowed(int p) { return p >= PLUCKED ? p - PLUCKED : p; } // the sound a plucked one was made of
+    const Patch& sound(int p) const { p = soundOk(p); return p >= PLUCKED ? plucks.made[size_t(plucks.at[size_t(p - PLUCKED)])] : p ? sounds[size_t(p - 1)].patch : patch; }
+    Patch& sound(int p) { return const_cast<Patch&>(static_cast<const Track*>(this)->sound(p)); }
     // which pad a note plays: the one rule (ui/model.js M.padOf and M.padOfKey are the same two lines).
     //   A pattern's note (and noteOn's) is a pad number from 0, and wraps at the kit's length: pad = note mod pads().
     //   A key (the screen's, MIDI's) counts from C1, 36: pad = (key - 36) mod pads(). So key 36 is pad 1 of any kit, and
@@ -858,13 +892,13 @@ struct Track {
     int pads() const { return std::clamp(int(kit.size()), minPads, maxPads); }
     int padOf(int note) const { const int n = pads(); return ((note % n) + n) % n; }
     int padOfKey(int key, int first = 36) const { return padOf(key - first); }
-    const std::vector<Patch>& kitOf(int p) const { p = soundOk(p); return p ? sounds[size_t(p - 1)].kit : kit; }
-    std::vector<Patch>& kitOf(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].kit : kit; }
-    Base* basesOf(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].base : base; }
+    const std::vector<Patch>& kitOf(int p) const { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].kit : kit; }
+    std::vector<Patch>& kitOf(int p) { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].kit : kit; }
+    Base* basesOf(int p) { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].base : base; }
     // the layers of the patch (sound p's), its operators with a MANGLE chain: none on a drum track or in a patch without one
     std::vector<OpLayer> layers;
-    const std::vector<OpLayer>& layersOf(int p) const { p = soundOk(p); return p ? sounds[size_t(p - 1)].layers : layers; }
-    std::vector<OpLayer>& layersOf(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].layers : layers; }
+    const std::vector<OpLayer>& layersOf(int p) const { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].layers : layers; }
+    std::vector<OpLayer>& layersOf(int p) { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].layers : layers; }
     bool hasLayers() const { if (!layers.empty()) return true; for (const auto& g : sounds) if (!g.layers.empty()) return true; return false; }
     float baseGlide = 0;
     float baseLevel = 80, basePan = 0, baseSends[numFx] = {}, baseDecay = 50; // as written: a lane's value is shifted by a perform move away from these
@@ -1115,6 +1149,8 @@ struct Song {
     // the tempo curve (Tempo.h): curve, the points with the swell over them (SONG mode); lilt, the swell alone at the
     // song's tempo (no points, or a scene looping). Neither: the steady clock, and an older stepped map's `tempo`
     TempoMap curve, lilt;
+    int singers = 0;          // the tracks THE SINGER sings (SingerTrack.cpp)
+    ScorePlay play;              // the score player (ScorePlayer.h)
     double bpmAt(int bar) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= bar) b = t.second; else break; } return b; }
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
     std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)
@@ -1143,6 +1179,7 @@ bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, 
 bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool fx, bool progs);
 // those tracks' patterns read again: a note drawn, moved or taken out. False: read it all
 bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
+void pluckStrings(Song& s); // after either: the plucked sounds the notes ask for
 // an insert slot and a strip EQ as the song writes them (a track's inserts[k], its eq)
 void insertSlotFromJson(const Json& j, InsertSlot& is);
 void eqFromJson(const Json& j, EqSettings& q);

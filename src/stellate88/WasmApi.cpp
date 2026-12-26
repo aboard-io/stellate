@@ -1,6 +1,7 @@
 // The engine as a C API for WebAssembly (wasm/build.sh): the browser runs the same Studio and Engine as the plugin,
 // in an AudioWorklet (ui/worklet.js). Commands are Studio::call's, as JSON text: s88_call("setSong", "[\"{...}\"]")
 // returns the result as JSON text. No JUCE, no threads: calls and audio run on the worklet's thread in turn.
+#include "SingerNet.h"
 #include "Studio.h"
 #include "PlayerNet.h"
 #include <cstdint>
@@ -69,6 +70,7 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
     if (size >= 20 && (std::memcmp(bytes, "S88PNET1", 8) == 0 || std::memcmp(bytes, "S88PNET2", 8) == 0 || std::memcmp(bytes, "S88VOX4", 7) == 0)) {
         return s88::pnet::registry().loadCard(bytes, size_t(size)) ? 1 : 0;
     }
+    if (s88::singer::Card::is(bytes, size_t(size))) return studio->loadSinger(bytes, size_t(size)) ? 1 : 0; // (THE SINGER's)
     return studio->loadCard(nm, json != nullptr ? json : "{}", bytes, size_t(size));
 }
 

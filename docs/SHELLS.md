@@ -24,7 +24,7 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 | Video | `video` | the scenes |
 | Rooms | `room:KEY` | what `ui/rooms.js` mounts |
 | Library | `library` | the finder |
-| Map of the library | `lib` | `ui/surface-atlas.js`; its addresses are `#map/...` |
+| A shelf, a folder or a thing of the library | `world.sounds`, `lib/...` | places of the Map, read by `ui/surface-atlas.js`; their addresses are `#map/at/...` and, open, `#map/in/...` |
 
 ## Where each goes
 
@@ -36,8 +36,7 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 | Notes, instrument, effects, movement | the part under the song, with the four as tabs | a screen, with the four as tabs | grown from its own place |
 | Chords, mix, perform, video | the same part, with the four as tabs | a screen | grown from its own place |
 | A room | over the song and the part under it; the bar stays | a screen | grown from its own place |
-| Library | the side, in the place of the list | a screen | a screen |
-| Map of the library | over the song and the part under it | a screen | a screen |
+| Library | the side, in the place of the list | a screen | its shelves are on the map, under the studios |
 | Song menu, key menu, shell | a menu | a menu | a menu |
 | A question | a dialog | a dialog | a dialog |
 
@@ -47,6 +46,33 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 - A narrow window folds the side first, and then becomes Phone. When it is wide again, Classic comes back.
 - A body is mounted once. A change of shell moves its box and does not make it again, so the caret, the scroll
   and the undo stay, and the sound goes on.
+
+## The plan
+
+The Map is one surface, and everything on it has one place. `ui/surface-plan.js` works the places out, and nothing else may.
+
+**The rule: the top level and the song are placed by the flow of sound, never by size.** A thing does not move because it, or
+what stands beside it, has grown, has other contents or is used more often. No treemap, no packing and no sorting by size is
+used for them. Whoever has learnt where Effects is finds it there in every song.
+
+| Across, as the sound flows | Down, by kind |
+| --- | --- |
+| Clips, Sound, Effects, Mix, Returns, Master | the rows of the whole song (Parts, Chords, Perform, Video), then a straight row for each track, then Studios, Library and Manual |
+
+- All clips are on one ruler of bars. The automation of a track is under its notes, on the same bars.
+- A track is one row from its clips to its channel. The lines to Returns and Master are the sends and the outputs of the song.
+- Zoom changes how much of a thing is shown, and not where it is. Its order: a shape, a name, its contents, its controls, itself.
+- The names of the rows and of the stages stay at the edges when their things are partly out of sight.
+- A name is written whole or by the one rule for short names (`S88MusicLabels.nameIn`), for all of a kind alike. An effect that
+  has no room for its name has only its picture, and so have the others.
+- What can be turned where it is stands in `ui/surface-near.js`: a channel's mute, solo, volume, pan and sends, two settings of
+  an effect, the master's fader. One finger on a control is the control's; with a second one it is a pinch.
+- The four parts of a track are tabs beside each other when one is open. A studio, a rack or a chapter has the window to itself, with
+  its name and its cross: what is beside it is on the map (`ALONE` in `ui/surface-places.js`).
+- A press opens a thing where it is. A pinch, the cross or Escape goes back out, to the same view.
+- On a phone the order is the same, across and down. The columns are narrower, and Studios, Library and Manual wrap.
+- While the song plays the map draws the line of time, the clips that sound and the levels, and makes nothing again. A map that is
+  not seen draws nothing.
 
 ## An address says where you are
 
@@ -85,21 +111,17 @@ Done, in this order:
 2. The plug-in: the tree, the kinds with their bodies, the bar and the shells.
 3. The song, the note editor and the drums, instrument, effects, movement, chords, mix, perform and video in all three shells.
 4. The rooms, the studios, the manual and the library as places in them.
-5. What they replace, taken out: the plane of cards (`surface-map.js`, its lock and its zoom), the drawer, and `daw.html`.
+5. What they replace, taken out: the plane of cards (its lock and its zoom), the drawer, and `daw.html`.
+6. The map of the library joined the one map. Its shelves are folders there, and a thing opens in its place.
+7. How the sound flows is the plan of the Map, and the first controls of a channel and an effect are in them there.
 
 Left, in this order:
 
-1. **The map of the library joins the one tree.** It is still a map of its own (`ui/surface-atlas.js`, on the older parts in
-   `ui/lib/atlas`) inside a place, with one row of tools under the place's heading. A chapter that is pressed there opens as a
-   place of its own. Its shelves should be places under **Library**, so that there is one map.
-2. **The library's lists** (`ui/finder.js`, `ui/library-view.js`) become a view of the same tree, for the same reason.
-3. **Large type is laid out again.** At 200% and 400% an editor is now drawn larger, by at most as much as a window 320 points
+1. **The library's lists** (`ui/finder.js`, `ui/library-view.js`) become a view of the same tree, so that there is one list of what there is.
+2. **Large type is laid out again.** At 200% and 400% an editor is now drawn larger, by at most as much as a window 320 points
    wide allows, which is 1.2 on a phone. That is not enough for low vision. Its parts should wrap and stack instead.
-4. **The library beside the song has a splitter**, a small one, moved by hand and by keyboard.
-5. **How the sound flows**, which the plane showed from notes to master, as a view of a track. Where each sound goes is in Mix.
-6. **Bodies near by on the map.** A place on the map is a picture until it is opened. The first controls of an instrument could
-   be there, as they were on the cards.
-7. **The menus of the bar** (song, key, tempo, export) become the library's menus.
-8. **The rooms in a frame** (`ui/room.html`) lose their frame, one studio at a time.
-9. **Two editors at once** on a wide window: the second beside the first, by a drag of its tab.
-10. **The manual** tells of the places: each chapter says where a thing is in the list, the editor or the Library.
+3. **The library beside the song has a splitter**, a small one, moved by hand and by keyboard.
+4. **The menus of the bar** (song, key, tempo, export) become the library's menus.
+5. **The rooms in a frame** (`ui/room.html`) lose their frame, one studio at a time.
+6. **Two editors at once** on a wide window: the second beside the first, by a drag of its tab.
+7. **The manual** tells of the places: each chapter says where a thing is in the list, the editor or the Library.

@@ -31,7 +31,7 @@ For someone who would sooner hit things, open `#studio:dub-cartridge/in` and pre
 
 ## 5. How it is made (two minutes)
 
-Switch to **Map** (`#map`) to browse the whole library on one zooming plane, or open **Scripts** (`#room:script/in`) and open an effect such as Echo to read and edit the SPL that runs on the chip. Every sound, genre, room, and manual chapter has an address to send.
+Switch to **Map** (`#map`) to see the song from its clips to the master, with the studios, the library and the manual under it, on one surface that you zoom, or open **Scripts** (`#room:script/in`) and open an effect such as Echo to read and edit the SPL that runs on the chip. Every sound, genre, room, and manual chapter has an address to send.
 
 ## 6. A phone (one minute)
 

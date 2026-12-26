@@ -1335,12 +1335,16 @@ M.io = {
       if (hidden()) pause();
       else if (w.engineId < 0) start().catch(console.error);
     };
+    // (another engine is heard, a larger buffer's or one made again after a failure: it is asked in turn)
+    const again = () => { ++generation; watchersByEngine.delete(w.engineId); w.engineId = -1; start().catch(console.error); };
+    if (web) web.addEventListener('s88renewed', again);
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', visibility);
     visibility();
     return () => {
       if (w.stopped) return;
       w.stopped = true;
       watchersByLocal.delete(localId);
+      if (web && web.removeEventListener) web.removeEventListener('s88renewed', again);
       if (typeof document !== 'undefined') document.removeEventListener?.('visibilitychange', visibility);
       pause();
       syncStaleTimer();
@@ -1365,6 +1369,8 @@ M.ready = (async () => {
   if (juce) B.done('audio', 'THE HOST' + (settings.sampleRate > 0 ? ', ' + (settings.sampleRate | 0) + ' HZ' : ''), { rate: settings.sampleRate | 0 });
   // the sound chips answered (the engine's settings): how many ISD-88s it holds, the DSP-88's effects, the MXA-88
   B.note('isd', 'ISD-88 x' + (settings.maxTracks || M.MAX_TRACKS), (M.OPTYPES.length - 1) + ' OPERATOR KINDS');
+  // (a browser loads THE SINGER's card itself, and says how it went: web-backend.js)
+  if (juce || native) call('singer').then(r => { if (r && r.card === false) M.herCard = { state: 'missing', why: '' }; }, () => {});
   B.note('dsp', 'EFFECTS', (M.FX_TYPES.length - 1) + ' EFFECTS, ' + (M.INSERT_TYPES.length - 1) + ' INSERTS');
   B.note('mxa', 'MXA-88', 'MIX AND MASTER');
   T.mode = settings.mode; T.rec = settings.rec; T.metro = settings.metro; T.quant = settings.quant;

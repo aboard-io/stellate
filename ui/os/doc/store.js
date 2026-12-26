@@ -17,7 +17,7 @@ Doc.history = history; Doc.future = future;
 Doc.errors = []; // ops refused, for the tests and the status line
 Doc.listeners = [];
 // What must hold of a part of the song whoever changed it (nothing on the Tape Table stands in anything else): each rule is
-// given the song before (null: a song just loaded) and after, and says nothing, the ops that put it right, or {no: why not}
+// given the song before (null: a song just loaded), after, and the ops between, and says nothing, the ops that put it right, or {no: why not}
 Doc.rules = []; Doc.onRefused = null; // (who says why not)
 Doc.log = null; // set by the tests: every dispatch {label, ops, source}
 // A listener can associate transient screen state with a recorded operation.
@@ -49,6 +49,7 @@ Doc.checkpoint = () => {
   };
 };
 
+let shared = false; // (somebody else has changed this song: see clear)
 // a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
   let s = S.migrate(song);
@@ -61,7 +62,7 @@ Doc.load = (song, o = {}) => {
   for (const f of Doc.rules) { const more = f(null, s); if (Array.isArray(more)) for (const op of more) if (!S.checkOp(s, op).length) s = O.apply(s, O.clone(op)); }
   M.song = s; shadow = O.clone(s);
   if (!o.keepHistory) { history.length = 0; future.length = 0; }
-  ++Doc.loads;
+  ++Doc.loads; shared = false;
   changed('load'); return true;
 };
 Doc.ensure = () => { if (!shadow && M.song) { M.song = S.migrate(M.song); shadow = O.clone(M.song); } };
@@ -79,7 +80,7 @@ Doc.dispatch = (ops, o = {}) => {
     try { d = O.apply(d, O.clone(op)); } catch (e) { return refuse(o, op, [/** @type {Error} */ (e).message]); }
   }
   if (o.source !== 'engine') for (const f of Doc.rules) {
-    const more = f(M.song, d); if (!more) continue;
+    const more = f(M.song, d, ops); if (!more) continue;
     if (!Array.isArray(more)) { if (Doc.onRefused) Doc.onRefused(more.no); return false; }
     for (const op of more) { const errs = S.checkOp(d, op); if (errs.length) return refuse(o, op, errs); d = O.apply(d, O.clone(op)); }
     ops = ops.concat(more);
@@ -96,6 +97,7 @@ Doc.dispatch = (ops, o = {}) => {
     future.length = 0;
     if (o.source === 'engine') for (const l of played) l.push({ label: o.label || 'ENGINE', ops: recorded });
   }
+  if (/** @type {any} */ (o.source) === 'remote') shared = true;
   if (Doc.log) Doc.log.push({ label: o.label, ops, source: o.source || 'user' });
   changed(o.source || 'user', ops, recorded, { played: !!o.played });
   return true;
@@ -188,11 +190,20 @@ Doc.provisional = () => {
     },
   };
 };
+// Playing together (app/jam.js), a step may have written the whole of a pattern that somebody else has changed since: to undo
+// it would take their notes away. There and back again must be the song as it is now. If it is not, the step stays as it is
+/** @param {Op[]} there @param {Op[]} back */
+function clear(there, back) {
+  if (!shared) return true;
+  try { if (O.equal(O.applyAll(O.applyAll(M.song, there), back), M.song)) return true; } catch { /* its place is not there any more */ }
+  Doc.onRefused?.('Somebody else has changed this since. It stays as it is');
+  return false;
+}
 Doc.undo = () => {
   if (Doc.refuseEdit?.()) return null;
   Doc.sync();
   const e = history.pop();
-  if (!e) return null;
+  if (!e || !clear(e.inv, e.ops)) return null;
   replay(e.inv);
   future.push(e);
   changed('undo', e.inv, e.ops);
@@ -202,7 +213,7 @@ Doc.redo = () => {
   if (Doc.refuseEdit?.()) return null;
   Doc.sync();
   const e = future.pop();
-  if (!e) return null;
+  if (!e || !clear(e.ops, e.inv)) return null;
   replay(e.ops);
   history.push(e);
   changed('redo', e.ops);
