@@ -18,6 +18,7 @@ struct BowHand {
     float vel = 0, up = 0, load = 0, heat = 0, env = 0;
     float hz = 0;                  // (a cuica's thumb, Cuica.cpp: the pitch it was left at)
     bool taken = false;            // (the note that is starting has taken it up)
+    float stop = 0;                // where the left hand stands, semitones over the nut and one more (0: not yet known)
     static constexpr double LIFTED = .03; // seconds off the string that still count as one stroke
     bool moving(int m, uint64_t now, double sr) const { return model == m && now >= when && double(now - when) < LIFTED * sr && up > .25f; }
 };
