@@ -332,19 +332,34 @@ double Engine::swung(double at) const {
     return pair + (u < half ? u * lng / half : lng + (u - half) * (2 * half - lng) / half);
 }
 
-double Engine::stepPos(int t, long k) const { // swing, groove and offsets, in sixteenths
-    const Song& S = cur->song;
-    const Track& tr = S.tracks[size_t(t)];
-    const double D = DIV_STEPS[tr.div], local16 = double(k) * D;
-    double at = trk[size_t(t)].origin + local16;
-    const double r = std::round(local16);
-    if (std::fabs(local16 - r) < 1e-6) {
-        const long ri = long(r);
-        at += swung(r) - r;
-        if (rtmod(ri, 2) == 1) at += tr.shuffle / 100 * 0.5; // (the track's own)
-    }
-    at += tr.groove / 100 * 0.5; // the track played early (negative) or late
-    return at;
+// on a third of a beat of four, or of one sixteenth: a triplet, which has its long and short already
+static bool onThird(double at) { const double f = at - std::floor(at); return std::fabs(f - 1 / 3.0) < 0.006 || std::fabs(f - 2 / 3.0) < 0.006; }
+static bool triplet(double D) { return std::fabs(D * 4 - std::round(D * 4)) > 1e-6; }
+
+// Where a written place falls, in sixteenths from its track's start: the song's swing, and the track's own shuffle, which holds
+// back every second sixteenth. One rule for a note's start, its end and the lanes, and no place overtakes another. A triplet
+// is played as it is written
+bool Engine::even(const Track& tr) const { return (cur->song.swing == 50 && tr.shuffle == 0) || triplet(DIV_STEPS[tr.div]); }
+double Engine::swayed(const Track& tr, double at) const {
+    const double u = at - std::floor(at / 2 + 1e-9) * 2;
+    return swung(at) + tr.shuffle / 100 * 0.5 * (u < 1 ? u : 2 - u);
+}
+double Engine::place(const Track& tr, double at) const { return even(tr) || onThird(at) ? at : swayed(tr, at); }
+
+// the other way: what was written, for it to fall here (a note played live, as it is recorded)
+double Engine::writtenAt(int t, double pos) const {
+    const Track& tr = cur->song.tracks[size_t(t)];
+    const double at = pos - trk[size_t(t)].origin - tr.groove / 100 * 0.5;
+    if (even(tr)) return at;
+    double lo = std::floor(at / 4) * 4, hi = lo + 4; // (a beat's ends stay where they are)
+    for (int i = 0; i < 48; ++i) { const double mid = (lo + hi) / 2; (swayed(tr, mid) <= at ? lo : hi) = mid; }
+    return hi;
+}
+
+double Engine::stepPos(int t, long k) const { // swing, shuffle and groove, in sixteenths
+    const Track& tr = cur->song.tracks[size_t(t)];
+    const double local16 = double(k) * DIV_STEPS[tr.div], at = trk[size_t(t)].origin;
+    return at + (even(tr) ? local16 : place(tr, local16)) + tr.groove / 100 * 0.5; // (groove: the track early, negative, or late)
 }
 
 void Engine::schedule(double pos, uint8_t type, int t, int note, int vel, int flags) {
@@ -531,11 +546,15 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
     {
         const long ks = k0 + std::clamp(long(std::lround(x.t)), 0L, long(K)) ;
         const double off = double(x.t) - double(ks - k0), written = double(k0) * D + double(x.t) * D;
-        double at = stepPos(t, ks) + off * D;
-        // (a beat written in three, on a third of it, has its long and short already: swung eighths leave it where it is)
-        if (S.swingDiv == 8 && std::fabs(std::fabs(off * D) - 0.33) < 0.006) at += written - swung(double(ks) * D) - off * D;
-        // (its end swings as the next note's start does, so what was written to last until then does)
-        const double lasts = S.swing == 50 ? double(x.len) * D : swung(written + double(x.len) * D) - swung(written);
+        const bool level = even(tr);
+        double at = level ? stepPos(t, ks) + off * D : rt.origin + place(tr, written) + tr.groove / 100 * 0.5;
+        // its end falls where a note written there would, so what was written to last until the next does. (An end on a third is
+        // a triplet's only when its start stayed where it was written: a swung note's end sways with it)
+        double lasts = double(x.len) * D;
+        if (!level) {
+            const double from = place(tr, written), end = written + lasts;
+            lasts = std::max(0.0, (std::fabs(from - written) < 1e-6 ? place(tr, end) : swayed(tr, end)) - from);
+        }
         const double start = at;
         int vel = x.v;
         humanizeNote(S, t, k0, lay < 0 ? i : i + 4096 * (lay + 1), D, tr.human, at, vel); // (a layer's own dice)
@@ -589,36 +608,14 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
             schedule(at - early - before16(at - early, ins.patch.drv.hr / ins.patch.drv.tickHz(bpmNear(at))), ev::HR, t, x.n, 0);
             if (numPending > b0) pend[numPending - 1].layer = int8_t(lay);
         }
+        const uint32_t own = nextStroke(); // (its key down and its key up are one stroke's)
         const int before = numPending;
         schedule(at - early, ev::ON, t, x.n, vel, fl); // (a render shows the note on its step)
-        if (numPending > before) { Pending& e = pend[numPending - 1]; e.from = start; e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = singing ? float(lasts) : 0.f; }
+        if (numPending > before) { Pending& e = pend[numPending - 1]; e.from = start; e.own = own; e.upVel = uint8_t(std::clamp(int(x.rv), 0, 127)); e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = singing ? float(lasts) : 0.f; }
         if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
-        if (!drum && x.len > 0) { const int b2 = numPending; schedule(at + lasts - (warpOn ? 0 : 2 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) { pend[numPending - 1].layer = int8_t(lay); pend[numPending - 1].from = start; } }
+        if (!drum && x.len > 0) { const int b2 = numPending; // (never before its key is down, however short: on a curve the block sees to that)
+            schedule(warpOn ? at + lasts : std::max(at + lasts - 2 / s16(), at - early + 1.5 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) { pend[numPending - 1].layer = int8_t(lay); pend[numPending - 1].from = at - early; pend[numPending - 1].own = own; } }
     }
-}
-
-// A key struck again is let go first. A player's looseness (or a consonant sung early) can bring a stroke in before the end of
-// the one before it on that key, and that end would stop the new stroke. So the end is taken now: from the events of this
-// block still to come (next, count of them) or from those after it. Only the track's own, on the same layer, and of a note
-// written earlier: two written at one place are one stroke of two, and end when they are told
-void Engine::endBefore(const Due& on, Due* next, int count) {
-    if (on.from < 0) return;
-    if (!sharesKeys(playsOn[on.t], on.layer)) { // (a MONO instrument has its own stack of keys, and so has one player blowing. A section is its players')
-        const int in = playsOn[on.t];
-        int held = 0;
-        for (int i = 0; i < numVoices; ++i) { const Voice& v = voices[size_t(in * numVoices + i)]; held += v.on && v.held && v.layer < 0; }
-        if (cur->song.tracks[size_t(in)].mode != MODE_POLY || held < 2) return;
-    }
-    const auto same = [&](const auto& e, int type) { return (e.type & 7) == type && e.t == on.t && e.layer == on.layer && e.note == on.note; };
-    const auto waits = [&](double from) { // (not yet struck itself: its end stays, or it would never end)
-        for (int i = 0; i < count; ++i) if (same(next[i], ev::ON) && next[i].from == from) return true;
-        for (int i = 0; i < numPending; ++i) if (same(pend[i], ev::ON) && pend[i].from == from) return true;
-        return false;
-    };
-    const auto ends = [&](const auto& e) { return same(e, ev::OFF) && e.from >= 0 && e.from < on.from - 1e-6 && !waits(e.from); };
-    const auto end = [&](int vel) { if (on.layer >= 0) noteOffLayer(on.t, on.layer, on.note, vel); else noteOff(on.t, on.note, vel); };
-    for (int i = 0; i < count; ++i) if (ends(next[i])) { end(next[i].vel); next[i].type = ev::DONE; }
-    for (int i = 0; i < numPending;) if (ends(pend[i])) { end(pend[i].vel); pend[i] = pend[--numPending]; } else ++i;
 }
 
 // a step: the pattern's lanes take their values there (a lane's -1 holds its last); the rest go; a lane on DECAY

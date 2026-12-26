@@ -1899,7 +1899,7 @@ function writeMember(song, K, form, t, bars, which, namePre, opt = {}) {
     if (opt.sub && !whole && per > 1 && round === 1) { const q = subOf(chunk, BN, !!opt.drum); if (q) { sub = q.sub; per = 1; } }
     const len = per * BN, notes = /** @type {BandPatternNote[]} */ ([]);
     for (let k = 0; k < per; ++k) chunk[k].forEach(x => {
-      const n = /** @type {BandPatternNote} */ ({ s: k * BN + x.s, n: x.n, l: opt.rings ? x.l : Math.max(1, Math.min(x.l, len - k * BN - x.s)), v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 });
+      const n = /** @type {BandPatternNote} */ ({ s: k * BN + x.s, n: x.n, l: opt.rings || x.l < 1 ? x.l : Math.max(1, Math.min(x.l, len - k * BN - x.s)), v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 });
       if (x.g) n.g = 1; if (x.a) n.a = 1;
       notes.push(n);
     });
@@ -3704,6 +3704,8 @@ const beatOf = K => K.meter === '128' ? 3 : 4;
 const rings = sound => /guitar|bass|banjo|mandolin|oud|lute|sitar|koto|harp|pluck|twelve|dulcimer|kalimba|shamisen|ukulele|steel|pizzicato|clav/i.test(sound) && !/bowed|bassoon|bass (section|clarinet)/i.test(sound);
 /** what is fingerpicked on open wood and rings; an electric guitar's length is the writer's, a drone's and a melody's too */
 const PICKED = /\b(nylon|steel) guitar, model|twelve-string|\b(lute|harp|theorbo|sitar|ukulele|charango|cavaquinho|bouzouki|dulcimer|koto|guzheng|qanun)\b|ringing nylon/i, FREE = /\b(harp|dulcimer|koto|guzheng|qanun)\b/i;
+/** what a hand strums and can stop on the neck, and a style that has it do so: samba, funk, disco, a skank */
+const NECK = /guitar|banjo|mandolin|ukulele|cavaquinho|charango|cuatro|jarana/i, chops = (/** @type {string} */ sound, /** @type {any} */ comping, /** @type {number} */ N) => !!comping && NECK.test(sound) && !/bass|steel guitar/i.test(sound) && generators().comping.params(comping, N).held <= 50;
 /** a broken or strummed chord on such an instrument, left to ring as its strings do. Where the bass is the same instrument it is
  * the player's thumb, on the same strings. A style that holds its notes for less of their time is a hand that stops them, and
  * is left alone. Says whether there is a thumb, and
@@ -3764,7 +3766,7 @@ function raise(out, units, form) {
 const handed88 = (g, K, form, H, o) => {
   const pcs = (/** @type {number} */ b, /** @type {number} */ s) => { const h = H[b]; return !h ? [] : h.split && s >= K.BN / 2 && h.pc2 ? h.pc2 : h.pc; }, root = (/** @type {number} */ b, /** @type {number} */ s) => mod((pcs(b, s)[0] || 0) + K.key, 12);
   return { N: K.BN, BT: K.BT, starts: B.pulse(K.meter).starts, secs: form.secs, key: K.key, ms: (K.meter === '128' ? 20000 : 15000) / o.bpm, chord: (/** @type {number} */ b, /** @type {number} */ s) => pcs(b, s).map(n => mod(n + K.key, 12)), root,
-    scale: (/** @type {BandSection} */ s) => s.gx.subj, drums: !o.m, kit: !o.m && B.drumSet(g), keep: (g.flags || []).includes('CYCLE'), always: g.always, never: g.never, ...o };
+    fine: K.BT === 4 && g.feel?.div === 8 && g.feel.swing > 52 ? 2 : 1, scale: (/** @type {BandSection} */ s) => s.gx.subj, drums: !o.m, kit: !o.m && B.drumSet(g), keep: (g.flags || []).includes('CYCLE'), always: g.always, never: g.never, ...o };
 };
 /** a part that keeps to what is written because of how the players share the time @param {BandGenre} g @param {number} m */
 const keeps88 = (g, m) => !!g.loops?.[m] || (g.practice === 'INTERLOCK' && m > 1) || (g.practice === 'HETEROPHONY' && m === 2) || (g.practice === 'DRONE' && m === 1);
@@ -3853,7 +3855,9 @@ B.build = (song, o) => {
   };
   const strings = ch || !res.bars[2] ? null : across(res.bars[2], 'chords', B.soundFor(g, 2).replace('PATCH:', ''), !!g.mutes?.[2]);
   if (strings?.how === 'strummed') Hands.voiced(res.bars[2], strings.c);
+  if (!ch && !g.mutes?.[2] && res.bars[2] && chops(B.soundFor(g, 2), g.comping, K.BN)) E.choked(res.bars[2], K.BN);
   const ringing = ch ? null : letRing(g, [res.bars[1], res.bars[2]], K.BN, chordAt);
+  if (ringing) for (const m of [1, 2]) if (res.bars[m]) Hands.oneKey(res.bars[m], K.BN);
   const out = B.initSong(0);
   out.tables = [];
   const T = g.theory, onTuning = T?.tuning && shelf88().get(T.tuning), tuned = g.tuning || (onTuning ? world88().tuning(onTuning) : null) || scales88().tuning(g.subj) || scales88().tuning(g.mode);   // (a scale with steps between the keys brings its own)
@@ -3938,6 +3942,8 @@ B.build = (song, o) => {
     // whatever the chords' player does)
     const breaks = listens ? (way === 'arpeggio' ? { style: 'arpeggio' } : undefined) : pg.comping;
     const held = m !== 2 || player.mute ? null : letRing({ ...pg, comping: breaks || undefined, bassline: undefined, mutes: undefined }, [[], music.bars[2]], K.BN, chordAt);
+    if (m === 2 && !player.mute && chops(player.sound || B.soundFor(g, 2), breaks, K.BN)) E.choked(music.bars[2], K.BN);
+    if (held) Hands.oneKey(music.bars[2], K.BN);
     if (hand) Hands.strummed(music.bars[2], hand.c, hand.how);
     const cued = units.secs.some(s => s.parts?.[player.name] != null);
     const t = newTrack(out, { name: player.name }), tr = out.tracks[t];
@@ -3965,8 +3971,8 @@ B.build = (song, o) => {
   out.swing = clamp(50 + Math.round(gx.swing / 4), 50, 75); out.swingDiv = gx.walk || g.plan === 'HEAD' || g.plan === 'BLUES' || g.meter === '128' ? 8 : 16;
   if (gx.feel && !ch) { out.swing = gx.feel.swing; out.swingDiv = gx.feel.div; }   // (the style's swing, section 28)
   // long and short eighths come nearer to even as they get faster (Friberg and Sundstrom, 2002): a hundredth for every ten beats
-  // a minute that the seed took the song from the middle of the genre's own tempo
-  if (out.swingDiv === 8 && out.swing > 54) out.swing = clamp(out.swing - Math.round((out.bpm - g.bpm) / 10), 53, 70);
+  // a minute that the seed took the song from the middle of the genre's own tempo. A swing someone asked for is left as it is
+  if (out.swingDiv === 8 && out.swing > 54 && o.swing == null) out.swing = clamp(out.swing - Math.round((out.bpm - g.bpm) / 10), 53, 75);
   // One swing for the whole band (Paul, 2026-12-14: "The swingy drums on Hot Swing 1 are just all over the place"). The
   // lanes and the ride write a swung off-beat as the beat's last sixteenth, a dotted figure. Where the song swings its
   // eighths the engine moves the third sixteenth and leaves the last alone, so the kit sat at three quarters of the

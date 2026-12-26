@@ -103,6 +103,21 @@ for (const file of songs) {
   console.log(`ok   synthetic free-form + 16-pad + automation + master -> .als (${res.tracks} tr, ${res.clips} clips, ${res.sound.devices} devices, ${res.sound.envelopes} envs)`);
 }
 
+// In three-four the clips, the tempo and the notes keep one clock; and a string rings over the end of its section
+{
+  const waltz = { name: 'WALTZ', bpm: 100, meter: { num: 3, den: 4 }, tempo: [{ bar: 0, bpm: 100, to: 'HOLD' }, { bar: 3, bpm: 150, to: 'HOLD' }],
+    tracks: [{ name: 'GTR', mode: 0, level: 80, pan: 0, patch: { ops: [{ type: 'GUITAR' }] }, patterns: [{ name: 'A', len: 48, notes: [{ s: 0, n: 52, l: 4, v: 90 }, { s: 44, n: 40, l: 8, v: 90 }] }] }],
+    scenes: [{ id: 's1', name: 'ONE', pats: [0] }, { id: 's2', name: 'REST', pats: [-1] }], sections: [{ scene: 's1', bars: 3 }, { scene: 's1', bars: 3 }, { scene: 's2', bars: 3 }, { scene: 's1', bars: 3 }] };
+  const res = await S88ToAls.exportAls(waltz, { donors }), views = S88Als.paceView(res.score.boxes);
+  assert.deepEqual(res.score.tempoSegs, [{ at: 0, bpm: 100 }, { at: 12, bpm: 150 }]);
+  assert.deepEqual(views.map(v => [v.beat0, v.beats].map(x => Math.round(x * 1e3) / 1e3)), [[0, 12], [12, 12], [36, 12]], 'a section begins where its tempo does, after a silent one too');
+  const arrangement = [...res.xml.matchAll(/<ArrangerAutomation>\s*<Events>([\s\S]*?)<\/Events>/g)].map(m => m[1]).find(x => x.includes('<MidiClip '));
+  const clips = [...arrangement.matchAll(/<CurrentStart Value="([^"]*)" \/>\s*<CurrentEnd Value="([^"]*)"/g)].map(m => [+m[1], +m[2]]);
+  assert.deepEqual(clips, [[0, 25], [36, 48]], 'joined where it rings, drawn out before a rest, cut at the end of the song');
+  assert.deepEqual([...arrangement.matchAll(/<MidiNoteEvent Time="([^"]*)" Duration="([^"]*)"/g)].map(m => [m[1], m[2]].map(x => Math.round(x * 1e3) / 1e3)), [[11, 2], [23, 2], [0, 1], [12, 1], [11, 1], [0, 1]]);
+  console.log('ok   three-four keeps one clock, and a string rings over a section\'s end');
+}
+
 // Ableton Move (.abl) smoke test + invariant checks
 {
   const donor = await S88Move.donorJson();

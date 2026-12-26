@@ -7,9 +7,9 @@
 
 namespace s88 {
 
-void Engine::pushLive(uint64_t at, uint8_t type, int t, int note, int vel, int flags, int lay) {
+void Engine::pushLive(uint64_t at, uint8_t type, int t, int note, int vel, int flags, int lay, uint32_t own) {
     if (numLive >= maxLive) return;
-    liveQ[numLive++] = { at, type, int8_t(t), uint8_t(std::clamp(note, 0, 127)), uint8_t(std::clamp(vel, 0, 127)), uint8_t(flags), int8_t(lay) };
+    liveQ[numLive++] = { at, type, int8_t(t), uint8_t(std::clamp(note, 0, 127)), uint8_t(std::clamp(vel, 0, 127)), uint8_t(flags), int8_t(lay), own };
 }
 
 void Engine::testFill(int spare) { while (numLive < maxLive - spare) pushLive(sampleClock + uint64_t(3600 * sr), ev::OFF, 0, 0, 0, 0); }
@@ -88,10 +88,11 @@ void Engine::emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at
         const uint64_t on = at + uint64_t(std::max(0.0, double(x.t) * stepSamples));
         if (key >= 0 && !drum && x.n != key && x.n >= 0 && x.n < 128) trk[size_t(t)].kx[x.n] = trk[size_t(t)].kx[key]; // (the key's expression, on every note made of it)
         const int fl = x.flags & (MNote::G | MNote::A);
-        if (on <= now) { if (lay < 0) noteOn(t, x.n, x.v, fl); else noteOnLayer(t, lay, x.n, x.v, fl); }
-        else pushLive(on, ev::ON, t, x.n, x.v, fl, lay);
+        const uint32_t own = x.len >= 0 ? nextStroke() : HAND; // (one with an end of its own, or one the key holds)
+        if (on <= now) { striking.own = own; if (lay < 0) noteOn(t, x.n, x.v, fl); else noteOnLayer(t, lay, x.n, x.v, fl); striking = {}; }
+        else pushLive(on, ev::ON, t, x.n, x.v, fl, lay, own);
         if (drum) continue;
-        if (x.len >= 0) pushLive(on + uint64_t(std::max(1.0, double(x.len) * stepSamples - 2)), ev::OFF, t, x.n, 0, 0, lay);
+        if (x.len >= 0) pushLive(on + uint64_t(std::max(1.0, double(x.len) * stepSamples - 2)), ev::OFF, t, x.n, 0, 0, lay, own);
         else if (key >= 0 && L.nouts[key] < 12) L.outs[key][L.nouts[key]++] = { x.n, on };
     }
 }
@@ -248,7 +249,7 @@ int Engine::liveNoteOn(int t, int n, int vel) {
     TrackRt& rt = trk[size_t(t)];
     const Track& tr = cur->song.tracks[size_t(t)];
     const Pattern& p = tr.patterns[size_t(std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1))];
-    const double raw = (pos16 - rt.origin) / DIV_STEPS[tr.div], q = quant / 100.0;
+    const double raw = writtenAt(t, pos16) / DIV_STEPS[tr.div], q = quant / 100.0; // (as it would be written, to be heard here)
     const double near = std::round(raw), at = raw + (near - raw) * q;
     const int s = rtmod(long(std::round(at)), p.loopSteps(tr.padOf(n)));
     const int off = int(std::lround((at - std::round(at)) * 100));
@@ -258,6 +259,7 @@ int Engine::liveNoteOn(int t, int n, int vel) {
     records.push(e);
     rt.recHeld[n] = true;
     rt.recAt[n] = raw;
+    rt.recHeard[n] = pos16;
     rt.recS[n] = s;
     rt.recPat[n] = rt.cur;
     rt.recN[n] = nn;
@@ -276,7 +278,7 @@ void Engine::recordOff(int t, int n, int rvel) {
     rt.recHeld[n] = false;
     const Track& tr = cur->song.tracks[size_t(t)];
     const int pat = std::clamp(rt.recPat[n], 0, int(tr.patterns.size()) - 1);
-    const double now = (pos16 - rt.origin) / DIV_STEPS[tr.div];
+    const double now = writtenAt(t, pos16) / DIV_STEPS[tr.div];
     RecordEvent e;
     e.on = false; e.t = t; e.pat = pat; e.s = rt.recS[n]; e.n = rt.recN[n];
     e.l = std::clamp(int(std::lround(now - rt.recAt[n])), 1, tr.patterns[size_t(pat)].len);

@@ -302,7 +302,7 @@ function toAlsScore(song, opts = {}) {
 
   for (const w of windows) {
     const bars = Math.max(1, w.bBar - w.aBar);
-    const beats = bars * 4 * (num / den);
+    const beats = bars * 4;   // (a bar of the arrangement is sixteen steps in every metre: the metre is how it is written down)
     // Per-box tempo for tempo curve support
     let secBpm = baseBpm;
     if (tempoMap) {
@@ -352,6 +352,7 @@ function toAlsScore(song, opts = {}) {
               midi,
               beat: r4(((absStep - winStartStep) / 4) * k),
               dur: r4(Math.max(0.02, Math.min(durSteps, winEndStep - absStep) / 4) * k),
+              ...(durSteps > winEndStep - absStep + 1e-6 ? { rings: r4(Math.min(durSteps, toBar * 16 - absStep) / 4 * k) } : {}),   // (over the end of the section: the arrangement's)
               vel,
             });
           }
@@ -435,7 +436,7 @@ function toAlsScore(song, opts = {}) {
       if (!mapped) continue;
       const pts = [];
       for (let q = 0; q <= Math.round(beats); q++) {
-        const val = evalLanePoints(lane, w.aBar + q / (4 * num / den));
+        const val = evalLanePoints(lane, w.aBar + q / 4);
         if (val == null) continue;
         const scaled = mapped === 'cutoff' ? 20 * Math.pow(1000, val) : mapped === 'pan' ? val * 2 - 1 : val;
         pts.push([q, r4(scaled)]);
@@ -445,8 +446,8 @@ function toAlsScore(song, opts = {}) {
         const tm = trackMeta[lane.target.track];
         if (tm && !tm.skip) {
           const kind = mapped === 'level' ? 'fader' : mapped === 'pan' ? 'pan' : mapped === 'send.del' ? 'del' : mapped === 'send.rev' ? 'rev' : mapped;
-          const mappedPts = kind === 'fader' ? pts.map(([b, v]) => [r4(b / (4 * num / den)), r4((v - 0.8) * 12)])
-            : (kind === 'cutoff' ? pts : pts.map(([b, v]) => [r4(b / (4 * num / den)), v]));
+          const mappedPts = kind === 'fader' ? pts.map(([b, v]) => [r4(b / 4), r4((v - 0.8) * 12)])
+            : (kind === 'cutoff' ? pts : pts.map(([b, v]) => [r4(b / 4), v]));
           addCellLane(tm.key, kind, mappedPts);
         }
       } else if (mapped === 'cutoff' || mapped === 'level') {
@@ -462,6 +463,7 @@ function toAlsScore(song, opts = {}) {
         secname: w.secname || undefined,
         beat0: beatCursor,
         beats: beats * k,
+        at: (w.aBar - fromBar) * 4,   // (where it is, by the tempo map; a section with nothing in it has no box)
         len: bars,
         k,
         lanes,

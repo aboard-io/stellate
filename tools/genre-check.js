@@ -55,9 +55,8 @@ function pitches(G, B, w) { const r = G.make(Object.assign(JSON.parse(JSON.strin
 // ---- what a script asks for and the song does not have
 const SEATS = ['drums', 'bass', 'chords', 'lead'], half = 0.5;
 const seatOf = (song, seat) => (song.band.added || []).find(x => x.seat === seat)?.track ?? -1;   // (the track a seat plays on)
-/** how long a note counts in the tune: a slur is held a step into the next note, and that step is the next one's; a breath of a
- * step before the next note is its own */
-const length = (l, n) => { const next = Math.min(...l.filter(x => x.s > n.s).map(x => x.s - n.s)); return next <= n.l + 1 ? next : n.l; };
+/** how long a note counts in the tune: a slur is held a step into the next note, and that step is the next one's */
+const length = (l, n) => Math.min(n.l, ...l.filter(x => x.s > n.s).map(x => x.s - n.s));
 /** every player, section and setting of the script that came to nothing: ['the counter is silent'] */
 function unheard(B, G, name, seeds = SEEDS) {
   const g = B.genre(name), lost = new Map(), asked = new Set(['drums', 'bass', 'chords', 'lead']);

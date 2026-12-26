@@ -307,6 +307,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.on = true;
     v.by = rt.nextBy >= 0 ? rt.nextBy : t;
     v.pedalWaiting = v.laneCaught = v.posted = false;
+    owned(v, striking);
     v.held = !drum;
     v.released = false;
     v.note = note;
@@ -337,7 +338,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     for (int k = 0; k < 4; ++k) v.lfoAmt[k] = P0.lfo[size_t(k)].depth / 100; // (its depth: 1 unless set, section 31)
     const Patch& P = v.gen ? primeVoice(v, P0, t) : P0;
     v.nstack = 1;
-    v.stack[0] = note;
+    v.stack[0] = note; v.stackOwn[0] = v.own;
     // (the key's pitch, as a fractional note: the track's tuning, the song's, or the DAW's, 2b.4)
     v.pitchTarget = keyPitch(t, note);
     v.glideMs = glideTime(P, flags); // a slide without a glide time slides as an acid line does
@@ -345,7 +346,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.drv = DrvState(); // ---- the music driver (section 24): its tables from the top, tick 0 on this sample
     if (P.drv.on) {
         v.drv.on = true;
-        v.drv.chord[0] = note;
+        v.drv.chord[0] = note; v.drv.chordOwn[0] = v.own;
         v.drv.nchord = 1;
         v.drv.cut0 = P.cut;
     }
@@ -617,8 +618,11 @@ static void wordInto(Engine::Voice& v, const Seg* carried, int nCarried, const W
 }
 
 int Engine::keyOf(const Voice& v, const Patch& P) {
-    int k = v.stack[std::max(0, v.nstack - 1)];
-    if (P.priority != KP_LAST) for (int j = 0; j < v.nstack; ++j) k = P.priority == KP_LOW ? std::min(k, v.stack[j]) : std::max(k, v.stack[j]);
+    return v.stack[keyAt(v, P)];
+}
+int Engine::keyAt(const Voice& v, const Patch& P) {
+    int k = std::max(0, v.nstack - 1);
+    if (P.priority != KP_LAST) for (int j = 0; j < v.nstack; ++j) if (P.priority == KP_LOW ? v.stack[j] < v.stack[k] : v.stack[j] > v.stack[k]) k = j;
     return k;
 }
 bool Engine::keeps(const Voice& v, const Patch& P, int snd) const {
@@ -645,6 +649,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
         v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held || flows,v.gesture.hand>=0);
     v.note = note;
     v.posted = false;
+    owned(v, striking);
     v.pitchTarget = keyPitch(v.t, note);
     v.glideMs = glideTime(P, flags);
     if (!glide || v.glideMs <= 0) v.pitch = v.pitchTarget;
@@ -657,8 +662,8 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     // the note let go would be "still held" under this one, its note-off already past: this note's off would fall
     // back to it and the voice would sound on through rests and into the next section (a MONO slide over a bar line)
     if (!v.held) v.nstack = 0;
-    if (v.nstack < 16) v.stack[v.nstack++] = note;
-    else { std::memmove(v.stack, v.stack + 1, sizeof(int) * 15); v.stack[15] = note; }
+    if (v.nstack >= 16) { std::memmove(v.stack, v.stack + 1, sizeof(int) * 15); std::memmove(v.stackOwn, v.stackOwn + 1, sizeof(uint32_t) * 15); v.nstack = 15; }
+    v.stackOwn[v.nstack] = v.own; v.stack[v.nstack++] = note;
     v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glide; v.struck = false; ++v.played;
     rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
     v.accAmt = v.accent ? P.accent / 100 * (1 + 0.3f * (rt.accRun - 1)) : 0.f;

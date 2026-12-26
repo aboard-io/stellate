@@ -34,6 +34,23 @@ const ok = s => console.log('ok   ' + s), C = [0, 4, 7], F = [0, 5, 9];
   assert.deepEqual(way(3).slice(0, 5), [[0, 0.56], [2, 0.58], [4, 0.55], [5, 0.56], [8, 0.96]], 'left where the turn starts');
   ok('a new speed is stepped to or led into');
 }
+{ // a chop on a guitar's neck: the strong strokes ring into the next, the hand stops the soft ones between, and picked strings are left alone
+  const chord = (s, v, l = 1) => [60, 64].map(n => ({ s, n, l, v })), bars = [[...chord(0, 100), ...chord(1, 60), ...chord(2, 90), ...chord(3, 60), ...chord(6, 60), ...chord(7, 60)], [...chord(0, 60), { s: 4, n: 70, l: 1, v: 50 }, { s: 5, n: 70, l: 1, v: 50 }, ...chord(6, 60, 2)]];
+  E.choked(bars, 8); assert.deepEqual(bars.map(b => b.map(x => x.l)), [[1, 1, .5, .5, 1, 1, .5, .5, .5, .5, .5, .5], [.5, .5, 1, 1, 2, 2]]);
+  const lens = (name, part) => { const s = B.build(null, { genre: name, seed: 7 }), t = s.tracks.find(t => t.name === part); return new Set(t.patterns.flatMap(p => [...p.notes, ...(p.subs || []).flatMap(u => u.vars.flatMap(v => v.notes))]).map(x => x.l)); };
+  for (const [g, part] of [['SAMBA', 'CAVAQUINHO'], ['SAMBA', 'GUITAR'], ['CHORO', 'CAVAQUINHO'], ['FUNK', 'CHANK GUITAR'], ['DISCO', 'GUITAR']]) { const l = lens(g, part); assert.ok(l.has(0.5) && l.has(1), g + ' ' + part + ' ' + [...l]); }
+  for (const [g, part] of [['HUAYNO', 'CHARANGO'], ['SKIFFLE', 'GUITAR'], ['BLUEGRASS', 'GUITAR']]) assert.ok(!lens(g, part).has(0.5), g + ' strums and lets it ring');
+  ok('a chop is stopped by the hand, a strum rings');
+}
+{ // sung syllables have time to be said: the quickest part of a dhrupad gathers, and no step of the song is under 0.21 s
+  const s = B.build(null, { genre: 'DHRUPAD', seed: 7 }), top = Math.max(...s.tempo.map(p => p.bpm)); assert.ok(60 / top / 4 >= 0.21, 'a step lasts ' + (60 / top / 4).toFixed(3));
+}
+{ // a swing someone asks for is the swing they get, however fast the song
+  const swing = o => B.build(null, { genre: 'DELTA BLUES', seed: 7, ...o }).swing;
+  assert.equal(swing({ swing: 100, bpm: 104 }), 75); assert.equal(swing({ swing: 100, bpm: 180 }), 75); assert.equal(swing({ swing: 40, bpm: 60 }), 60);
+  assert.ok(swing({ bpm: 180 }) < swing({ bpm: 80 }), 'the genre\'s own comes nearer to even as it gets faster');
+  ok('a swing asked for is left as it is');
+}
 { // Gong kebyar's slow part stays slow, and the drums bring the speed back in its last bar, louder as they go
   const s = B.build(null, { genre: 'GONG KEBYAR', seed: 7 }), f = s.band.form.find(x => /PENGAWAK/.test(x.label)), end = f.start + f.bars, slow = s.tempo.filter(p => p.bar >= f.start && p.bar < end).map(p => p.bpm);
   const drums = B.flatten(s, s.tracks.findIndex(t => t.name === 'DRUMS')), loud = l => l.reduce((n, x) => n + x.v, 0) / l.length;

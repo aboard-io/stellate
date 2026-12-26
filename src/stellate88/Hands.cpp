@@ -19,6 +19,8 @@ namespace s88 {
 
 namespace {
 constexpr int PEDAL[3] = { LD_SUSTAIN, LD_SOSTENUTO, LD_SOFT };
+// a track's marks on a key (TrackRt::keys): its sequence's, its hand's, or both
+constexpr uint64_t bitOf(int s, uint32_t own) { return (own == Engine::HAND ? 0ull : 1ull << s) | (own == Engine::HAND || own == Engine::ANYONE ? 1ull << (s + 32) : 0ull); }
 }
 
 int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, int lead) {
@@ -35,7 +37,7 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
 }
 
 bool Engine::heldByHand(int t, int note) const {
-    for (int i = 0; i < numVoices; ++i) { const Voice& v = voices[size_t(t * numVoices + i)]; if (v.on && v.held && !v.posted && v.note == note) return true; }
+    for (int i = 0; i < numVoices; ++i) { const Voice& v = voices[size_t(t * numVoices + i)]; if (v.on && v.held && v.own == HAND && !v.posted && v.note == note) return true; }
     return false;
 }
 
@@ -56,12 +58,12 @@ void Engine::postOn(int t, int note, int vel) {
 
 void Engine::postOff(int t, int note) {
     const int in = playsOn[t];
-    if (sharesKeys(in, -1) && heldByHand(in, note)) lift(in, note, 64, true); else noteOff(t, note);
+    if (sharesKeys(in, -1) && heldByHand(in, note)) lift(in, note, 64, HAND, false, true); else noteOff(t, note);
 }
 
-void Engine::noteOff(int t, int note, int rvel) {
+void Engine::noteOff(int t, int note, int rvel, uint32_t own) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
-    if (shared(t)) handOff(t, -1, note, rvel); else lift(t, note, rvel);
+    if (shared(t)) handOff(t, -1, note, rvel, own); else lift(t, note, rvel, own);
 }
 
 int Engine::noteOnLayer(int t, int j, int note, int vel, int flags, int snd, int u, int ut, int lead) {
@@ -69,9 +71,9 @@ int Engine::noteOnLayer(int t, int j, int note, int vel, int flags, int snd, int
     return shared(t) ? handOn(t, j, note, vel, flags, snd, u, ut, lead) : pressLayer(t, j, note, vel, flags, snd, u, ut, lead);
 }
 
-void Engine::noteOffLayer(int t, int j, int note, int rvel) {
+void Engine::noteOffLayer(int t, int j, int note, int rvel, uint32_t own) {
     if (cur == nullptr || t < 0 || t >= numTracks || j < 0 || j >= maxLayers) return;
-    if (shared(t)) handOff(t, j, note, rvel); else liftLayer(t, j, note, rvel);
+    if (shared(t)) handOff(t, j, note, rvel, own); else liftLayer(t, j, note, rvel, own);
 }
 
 bool Engine::handMuted(int t) const {
@@ -102,16 +104,17 @@ int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u,
         if (u >= 0 && ut < 0) ut = s;
     }
     if (tr.mode != MODE_DRUMS) {
-        uint32_t& held = rt.keys[lay + 1][key];
+        uint64_t& held = rt.keys[lay + 1][key];
         uint64_t& at = rt.struckAt[lay + 1][key];
         uint8_t& hard = rt.struckVel[lay + 1][key];
-        const uint32_t mine = 1u << s;
+        const uint64_t mine = bitOf(s, striking.own);
+        if (striking.own != HAND) trk[size_t(s)].stroke[lay + 1][key] = striking.own;
         const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
-        if ((held & ~mine) != 0 && sharesKeys(t, lay)) {
+        if ((held & ~bitOf(s, ANYONE)) != 0 && sharesKeys(t, lay)) {
             if (now - at > uint64_t(0.03 * sr)) { if (lay < 0) lift(t, note, 64); else liftLayer(t, lay, note, 64); }
             else if (vel <= int(hard)) { held |= mine; if (s != t) { rt.nextX = -1; rt.nextLen = 0; } return -1; }
             else { // the two at once, this one harder: it is the note, and the other never sounded
-                if (lay < 0) outNoteOff(t, note, 64);
+                if (lay < 0) outNoteOff(t, note, 64, ANYONE);
                 for (int i = 0; i < numVoices; ++i) { Voice& v = voiceAt(t, lay < 0 ? i : numVoices + i); if (v.on && v.held && v.note == note && v.layer == lay) release(v, true); }
             }
         }
@@ -124,21 +127,32 @@ int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u,
     return vi;
 }
 
-void Engine::handOff(int s, int lay, int note, int rvel) {
-    const int t = playsOn[s];
-    uint32_t& held = trk[size_t(t)].keys[lay + 1][note & 127];
-    const uint32_t mine = 1u << s;
-    const bool had = (held & mine) != 0;
+void Engine::handOff(int s, int lay, int note, int rvel, uint32_t own) {
+    const int t = playsOn[s], key = note & 127;
+    const auto up = [&](bool left) { if (lay < 0) lift(t, note, rvel, own, left); else liftLayer(t, lay, note, rvel, own, left); };
+    // the end of a stroke this track has struck over since: its own voice, if one still sounds, and the key is as it was
+    if (own != HAND && own != ANYONE && trk[size_t(s)].stroke[lay + 1][key] != own) { up(false); return; }
+    uint64_t& held = trk[size_t(t)].keys[lay + 1][key];
+    const uint64_t mine = bitOf(s, own);
+    const bool had = (held & mine) != 0, others = (held & ~bitOf(s, ANYONE)) != 0;
     held &= ~mine;
-    // another track holds the key: it stays down (a MONO instrument takes this one off its stack, if it was on it)
-    if (held != 0 && (!had || sharesKeys(t, lay))) return;
-    if (lay < 0) lift(t, note, rvel); else liftLayer(t, lay, note, rvel);
+    // another track holds the key: it stays down until the last lets go (a MONO instrument takes this one off its stack, if
+    // it was on it)
+    if (others && (!had || sharesKeys(t, lay))) {
+        for (int i = 0; i < numVoices; ++i) {
+            Voice& v = voiceAt(t, lay < 0 ? i : numVoices + i);
+            if (v.on && v.held && v.layer == lay && v.note == note && (own == ANYONE ? v.by == s : v.own == own)) v.left = true;
+        }
+        return;
+    }
+    if (held == 0 && had && lay < 0) outNoteOff(t, note, rvel, ANYONE);
+    up(held == 0);
 }
 
 void Engine::letGo(int t) {
     const TrackRt& in = trk[size_t(playsOn[t])];
     for (int j = 0; j <= maxLayers; ++j)
-        for (int n = 0; n < 128; ++n) if ((in.keys[j][n] >> t) & 1) handOff(t, j - 1, n, 64);
+        for (int n = 0; n < 128; ++n) if (in.keys[j][n] & bitOf(t, ANYONE)) handOff(t, j - 1, n, 64);
 }
 
 // the tracks muted or left out by a solo since the last look: their keys come up, and their pedals
@@ -201,7 +215,7 @@ void Engine::link(const Song& S) {
         TrackRt& rt = trk[size_t(t)];
         if (hands[t] == 0) std::memset(rt.keys, 0, sizeof rt.keys);
         else if (was[t] == 0) // (what the instrument's own track holds now)
-            for (int i = 0; i < 2 * numVoices; ++i) { const Voice& v = voiceAt(t, i); if (v.on && v.held && v.note >= 0 && v.note < 128) rt.keys[v.layer + 1][v.note] |= 1u << t; }
+            for (int i = 0; i < 2 * numVoices; ++i) { const Voice& v = voiceAt(t, i); if (v.on && v.held && v.note >= 0 && v.note < 128) { rt.keys[v.layer + 1][v.note] |= bitOf(t, v.own); if (v.own != HAND) rt.stroke[v.layer + 1][v.note] = v.own; } }
         rt.quiet = false;
         for (int d = 0; d < 3; ++d) rt.hand[d] = rt.lane[PEDAL[d]];
     }

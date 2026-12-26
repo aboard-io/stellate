@@ -344,7 +344,7 @@ async function loadExportFiles(...files) {
 const rangeBars = o => { const r = rangeOf(M.song, Object.assign({}, DEFAULTS, o || {})); if (r.error) throw new Error(r.error); return { from: r.from, to: r.to }; };
 async function exportAls(o = {}, io = {}) {
   const rb = rangeBars(o);
-  await loadExportFiles('os/export/donor.js', 'os/export/drumrack.js', 'os/export/fxrack.js', 'os/export/fxrack2.js', 'os/export/masterrack.js', 'os/export/live-devices.js', 'os/export/als.js', 'os/export/s88-to-als.js');
+  await loadExportFiles('os/export/donor.js', 'os/export/drumrack.js', 'os/export/fxrack.js', 'os/export/fxrack2.js', 'os/export/masterrack.js', 'os/export/live-devices.js', 'os/export/ring.js', 'os/export/als.js', 'os/export/s88-to-als.js');
   const res = await root.S88ToAls.exportAls(M.song, { from: rb.from, to: rb.to, all: true });
   const blob = new Blob([res.bytes], { type: 'application/octet-stream' });
   if (!io.keep) save(blob, res.name);
@@ -352,7 +352,7 @@ async function exportAls(o = {}, io = {}) {
 }
 async function exportDawProject(o = {}, io = {}) {
   const rb = rangeBars(o);
-  await loadExportFiles('os/export/zip.js', 'os/export/dawproject.js');
+  await loadExportFiles('os/export/zip.js', 'os/export/ring.js', 'os/export/dawproject.js');
   const res = await root.S88DawProject.exportProject(M.song, { from: rb.from, to: rb.to });
   const blob = new Blob([res.bytes], { type: 'application/vnd.bitwig.dawproject' });
   if (!io.keep) save(blob, res.name);

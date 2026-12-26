@@ -36,7 +36,7 @@ const KINDS = {
   'hip-hop': K({ all: 'close', drums: 'exact', bass: 'exact' }, { all: 'gentle', drums: 'level' }, 'backbeat', 'none'), trap: K({ all: 'close', drums: 'exact', bass: 'exact' }, FLAT, 'even', 'none'), chill: K({ all: 'close', drums: 'exact' }, 'gentle', 'backbeat', 'leaves'),
   dub: K({ all: 'close' }, 'gentle', 'offbeat', 'leaves'), ambient: K('close', 'shaped', 'even', 'none'),
   reggae: K({ ...BAND, chords: 'close' }, 'gentle', 'offbeat', 'answers'),
-  funk: K(BAND, 'shaped', 'first', 'answers'), soul: K(BAND, 'shaped', 'backbeat', 'answers'), gospel: K(BAND, 'wide', 'backbeat', 'answers'), blues: K({ ...BAND, chords: 'free', lead: 'exact', voice: 'exact', counter: 'exact' }, 'wide', 'backbeat', 'answers'),
+  funk: K(BAND, 'shaped', 'first', 'answers'), soul: K(BAND, 'shaped', 'backbeat', 'answers'), gospel: K(BAND, 'wide', 'backbeat', 'answers'), blues: K({ ...BAND, lead: 'exact', voice: 'exact', counter: 'exact' }, 'wide', 'backbeat', 'answers'),
   // (blues: a line, the same line again, and an answer to it: the second is the first)
   jazz: K({ ...BAND, chords: 'free' }, 'shaped', 'swing', 'answers'), vintage: K(BAND, 'shaped', 'swing', 'answers'),
   pop: K(BAND, 'shaped', 'backbeat', 'leaves'), rock: K(BAND, 'shaped', 'backbeat', 'leaves'), 'hard-rock': K({ ...BAND, chords: 'close' }, 'gentle', 'backbeat', 'leaves'), punk: K({ ...BAND, chords: 'close' }, 'gentle', 'backbeat', 'none'),
@@ -75,6 +75,8 @@ const copy = (x, o) => Object.assign({}, x, o), sorted = l => l.sort((a, b) => a
 /** a bar's strokes: [{s, notes: low to high}] */
 const strokes = l => { const m = new Map(); for (const x of l) { if (!m.has(x.s)) m.set(x.s, []); m.get(x.s).push(x); } return [...m].sort((a, b) => a[0] - b[0]).map(([s, notes]) => ({ s, notes: notes.sort((a, b) => a.n - b.n) })); };
 const loud = h => Math.max(...h.notes.map(x => x.v));
+/** one key sounds once at a time: a note stops where the same one is struck again */
+const oneKey = (bars, N) => { const next = new Map(); for (let b = bars.length - 1; b >= 0; --b) for (const x of [...(bars[b] || [])].sort((p, q) => q.s - p.s)) { const t = b * N + x.s, was = next.get(x.n); if (was !== undefined && was > t && t + x.l > was) x.l = was - t; if (was === undefined || was > t) next.set(x.n, t); } return bars; };
 /** the strokes before a new one stop where it starts */
 const cut = (l, s) => l.forEach(x => { if (x.s < s && x.s + x.l > s) x.l = s - x.s; });
 const onScale = (c, n) => c.now.includes(mod(n - c.key, 12));
@@ -123,7 +125,7 @@ function before(c, hits, from = 0, by = half(c)) { const taken = new Set(hits.ma
 const CHORDS = {
   chords: [[], [
     // a ghost: the hand passes the strings on its way to the next stroke
-    (row, { c }) => { if (c.how === 'section') return null; const H = strokes(row), p = before(c, H, 0, c.BT === 4 && c.N / H.length <= 4 ? 1 : half(c)); if (!p) return null; const from = H.filter(h => h.s < p[0]).pop(); if (!from) return null; strike(row, from.notes[0], p[0], 1, from.notes.slice(-2).map(x => x.n), loud(from) - 20); return row; },
+    (row, { c }) => { if (c.how === 'section') return null; const H = strokes(row), p = before(c, H, 0, c.BT === 4 && c.N / H.length <= 4 ? c.fine : half(c)); if (!p) return null; const from = H.filter(h => h.s < p[0]).pop(); if (!from) return null; strike(row, from.notes[0], p[0], 1, from.notes.slice(-2).map(x => x.n), loud(from) - 20); return row; },
     // a stroke only brushed: the hand goes on, for a stroke left out is a hole in the time
     (row, { c }) => { const H = strokes(row), w = H.length > 3 && weakest(c, H.slice(1)); if (!w) return null; w.notes.forEach(x => { x.v = Math.max(1, x.v - 12); }); return row; },
     // the same chord in another position, from the middle of the bar
@@ -147,7 +149,7 @@ const CHORDS = {
   line: [[], [
     (row, { c, b }) => { const w = weakest(c, strokes(row).filter(h => h.s >= c.N / 2)); if (!w) return null; const x = w.notes[0]; x.n = chordal(c, x.n, b, x.s, true); return row; },
     (row, { c }) => { const H = strokes(row), w = H.length > 4 && weakest(c, H.slice(1)); if (!w) return null; w.notes[0].v = Math.max(1, w.notes[0].v - 10); return row; },
-    (row, { c }) => { const H = strokes(row), p = before(c, H, 0, 1); if (!p) return null; const from = H.filter(h => h.s < p[0]).pop(); if (!from) return null; strike(row, from.notes[0], p[0], 1, [from.notes[0].n], from.notes[0].v - 24); return row; },
+    (row, { c }) => { const H = strokes(row), p = before(c, H, 0, c.fine); if (!p) return null; const from = H.filter(h => h.s < p[0]).pop(); if (!from) return null; strike(row, from.notes[0], p[0], 1, [from.notes[0].n], from.notes[0].v - 24); return row; },
   ], [
     // the last notes the other way round
     (row, { c }) => { const l = strokes(row).filter(h => h.s >= c.N / 2).map(h => h.notes[0]); if (l.length < 3 || new Set(l.map(x => x.n)).size < 2) return null; const ns = l.map(x => x.n).reverse(); l.forEach((x, i) => { x.n = ns[i]; }); return row; },
@@ -159,7 +161,7 @@ const CHORDS = {
       const kept = row.filter(x => x.s < at); ns.forEach((n, i) => strike(kept, was.notes[0], at + i * half(c), half(c), [n], was.notes[0].v + 4 * i)); return kept; },
   ]],
   bass: [[], [
-    (row, { c }) => { const H = strokes(row); if (H.length < 2) return null; const p = before(c, H, 0, c.BT === 4 ? 1 : half(c)); if (!p) return null; strike(row, p[1].notes[0], p[0], 1, [p[1].notes[0].n], loud(p[1]) - 28); return row; },
+    (row, { c }) => { const H = strokes(row); if (H.length < 2) return null; const p = before(c, H, 0, c.BT === 4 ? c.fine : half(c)); if (!p) return null; strike(row, p[1].notes[0], p[0], 1, [p[1].notes[0].n], loud(p[1]) - 28); return row; },
     (row, { c }) => { const H = strokes(row), w = H.length > 3 && weakest(c, H.slice(1)); if (!w) return null; const was = H[H.indexOf(w) - 1].notes[0]; was.l = Math.max(was.l, w.s + w.notes[0].l - was.s); return row.filter(x => x.s !== w.s); },
     (row, { c }) => { const H = strokes(row), h = H.length > 1 && H.at(-1); if (!h) return null; const x = h.notes[0], room = c.N - x.s; if (room < 2 || x.l >= room) return null; x.l = room; return row; },
   ], [
@@ -177,13 +179,13 @@ const CHORDS = {
 /** the lanes of a bar, the softest first */
 const lanesOf = row => [...new Set(row.map(x => x.n))].map(n => [n, mean(row.filter(x => x.n === n).map(x => x.v))]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
 const allowed = (c, n, s) => !c.never?.['KSCHOTRB'[n]]?.includes(s), open = (c, row, by) => { const taken = new Set(row.map(x => x.s)); return Array.from({ length: c.N }, (_, s) => s).filter(s => s % by === 0 && s && !taken.has(s)); };
-const put = (c, row, s, n, v) => { if (!allowed(c, n, s) || row.some(x => x.s === s && x.n === n)) return false; row.push({ s, n, l: 1, v: clamp(Math.round(v), 1, 126), p: 100, c: 0, r: 1, o: row.find(x => x.s === s)?.o || 0 }); return true; };
+const put = (c, row, s, n, v) => { if (s % c.fine || !allowed(c, n, s) || row.some(x => x.s === s && x.n === n)) return false; row.push({ s, n, l: 1, v: clamp(Math.round(v), 1, 126), p: 100, c: 0, r: 1, o: row.find(x => x.s === s)?.o || 0 }); return true; };
 /** the drums a hand adds a soft stroke on: any but a kick, a crash's cymbal or a bell */
 const lightly = (c, row) => lanesOf(row).filter(n => c.kit ? n === 1 || n === 3 : ![4, 7].includes(n));
 const HITS = { drums: [[], [
-    (row, { c, k }) => { const by = c.N / (c.BT === 3 ? 1 : 1) >= 8 ? 1 : 1, free = open(c, row, by), l = lightly(c, row); if (!free.length || !l.length) return null; const s = free[(k * 7 + free.length - 1) % free.length]; return put(c, row, s, l[0], (c.kit ? 30 : 44) + k % 3 * 3) ? row : null; },
+    (row, { c, k }) => { const free = open(c, row, c.fine), l = lightly(c, row); if (!free.length || !l.length) return null; const s = free[(k * 7 + free.length - 1) % free.length]; return put(c, row, s, l[0], (c.kit ? 30 : 44) + k % 3 * 3) ? row : null; },
     (row, { c, k }) => { if (c.keep) return null; const weak = row.filter(x => x.s && !isBeat(c, x.s) && (c.kit ? x.n === 3 : ![0, 7].includes(x.n)) && !c.always?.['KSCHOTRB'[x.n]]?.includes(x.s)).sort((a, b) => a.v - b.v); if (weak.length < 2) return null; const x = weak[k % Math.min(3, weak.length)]; return row.filter(y => y !== x); },
-    (row, { c, k }) => { const l = lightly(c, row), free = open(c, row, 1).filter(s => row.some(x => x.s === s + 1)); if (!l.length || !free.length) return null; return put(c, row, free[k % free.length], l[Math.min(1, l.length - 1)], c.kit ? 32 : 50) ? row : null; },
+    (row, { c, k }) => { const l = lightly(c, row), free = open(c, row, c.fine).filter(s => row.some(x => x.s === s + c.fine)); if (!l.length || !free.length) return null; return put(c, row, free[k % free.length], l[Math.min(1, l.length - 1)], c.kit ? 32 : 50) ? row : null; },
   ], [
     // a stroke answered by two light ones
     (row, { c, k }) => { const l = lightly(c, row), at = c.starts.at(-1) + (c.BT > 3 ? 1 : 0); if (!l.length) return null; const a = put(c, row, at + 1, l[0], c.kit ? 34 : 54), b = put(c, row, Math.min(c.N - 1, at + 2), l[Math.min(1, l.length - 1)], c.kit ? 38 : 62); return a || b ? row : null; },
@@ -329,7 +331,7 @@ function spoken(bars, c, s, by) {
       if (e.x.l >= c.BT && next) v += 4;
       all.forEach(x => { x.v += by * v; });
       // the tongue and the bow: a step is tied to the one before it, a leap and a note said again are struck
-      if (c.slurs && next && next.t - e.t - e.x.l <= 0 && next.t - e.t >= 1 && !e.more.length) {
+      if (c.slurs && next && next.t - e.t - e.x.l <= 0 && next.t - e.t >= 1 && !e.more.length && !next.more.length) {
         const by = Math.abs(next.x.n - e.x.n), pair = e.x.s % c.BT === 0 && e.x.l < c.BT || e.x.l >= c.BT && i % 4 === 1;   // (two and two: the one on the beat, and the one after it)
         if (by && by <= 4 && pair) e.x.l = next.t - e.t + 1; else if (c.blown && e.x.l > 2 && by > 4) e.x.l -= 1;
       }
@@ -383,22 +385,24 @@ function strummedBars(bars, c, how) {
     if (gone.size) bars[b] = row.filter(x => !gone.has(x));
     sorted(bars[b]);
   });
-  return restore(bars, level);
+  return oneKey(restore(bars, level), c.N);
 }
 
 /** what a player does with what is written, all but the strings: the repeats, the room, the loudness. The bars themselves are
  * changed and given back. H: hands(), c as above with {sound, line, fixed: not a note of it may change, tune, reply, ms} */
 function play(bars, c, H) {
+  c.fine ||= 1;   // (the smallest step it is played in: 2 where the eighths swing, which has no sixteenths)
   const tone = c.sound || '', blown = BLOWN.test(tone);
   Object.assign(c, { blown, slurs: !c.line || c.poly || /sung$|spoken/.test(tone) ? '' : TIES.test(tone) ? 'pairs' : FRETTED.test(tone) && !/mandolin/i.test(tone) || /\b(oud|sitar)\b/i.test(tone) ? 'pairs' : '' });
   // (a section reads its part: no player of it adds a stroke or an answer of his own)
   const desk = H.strums === 'section', how = c.fixed ? 0 : desk && !c.line ? Math.min(1, HOW[H.repeats] || 0) : HOW[H.repeats] || 0; c.how = H.strums; if (desk || H.strums === 'strummed') c.reply = false;   // (nor does a strumming hand stop to pick a reply)
   if (c.line && how) retold(bars, c, how);
   if (!c.line && how) { again(bars, c, how); room(bars, c, H.room); }
-  return shaped(bars, c, H.dynamics, H.accents);
+  shaped(bars, c, H.dynamics, H.accents);
+  return c.drums ? bars : oneKey(bars, c.N);
 }
 
-const Played = { REPEATS, DYNAMICS, ACCENTS, STRUMS, ROOM, KINDS, hands, play, voiced, strummed: strummedBars, handOf: strummed, due };
+const Played = { REPEATS, DYNAMICS, ACCENTS, STRUMS, ROOM, KINDS, hands, play, voiced, strummed: strummedBars, oneKey, handOf: strummed, due };
 root.S88Played = Played;
 if (typeof module !== 'undefined' && module.exports) module.exports = Played;
 })(typeof window !== 'undefined' ? window : globalThis);

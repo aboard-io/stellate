@@ -135,4 +135,22 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
   console.log(`ok   river.json -> .dawproject -> song (${imp.song.tracks.length} tracks, ${imp.report.notes} notes, ${exp.bytes.length} B zip)`);
 }
 
+// 4. The tempo's slopes to their ends, whole song or part of it; and strings that ring over a section's end
+const ringing = { name: 'RINGS', bpm: 100, tempo: [{ bar: 0, bpm: 100, to: 'LINE' }, { bar: 4, bpm: 140, to: 'HOLD' }],
+  tracks: [{ name: 'GTR', mode: 0, div: 1, patterns: [{ name: 'A', len: 32, notes: [{ s: 28, n: 40, l: 8, v: 90 }, { s: 24, n: 45, l: 20, v: 90 }] }, { name: 'B', len: 32, notes: [{ s: 6, n: 45, l: 2, v: 90 }, { s: 30, n: 47, l: 8, v: 90 }] }] }],
+  scenes: [{ id: 's1', name: 'ONE', pats: [0] }, { id: 's2', name: 'TWO', pats: [1] }, { id: 's3', name: 'REST', pats: [-1] }] };
+{
+  const of = (song, o) => { const x = S88DawProject.toXml(song, o).projectXml, get = (re) => [...x.matchAll(re)].map(m => m.slice(1).map(Number)); return { tempo: get(/<RealPoint time="([^"]*)" value="([^"]*)"/g), clips: get(/<Clip time="([^"]*)" duration="([^"]*)"/g), notes: get(/<Note time="([^"]*)" duration="([^"]*)" channel="0" key="([^"]*)"/g) }; };
+  const song = { ...ringing, sections: [{ scene: 's1', bars: 2 }, { scene: 's2', bars: 2 }] };
+  const whole = of(song), part = of(song, { from: 1, to: 3 });
+  assert.deepEqual(whole.tempo, [[0, 100], [16, 140]], 'the slope has its far end'); assert.deepEqual(part.tempo, [[0, 110], [8, 130]], 'and a part of it both of its own');
+  assert.deepEqual(whole.clips, [[0, 16]], 'one clip, for a string rings from the first section into the second');
+  assert.deepEqual(whole.notes, [[7, 2, 40], [6, 3.5, 45], [9.5, 0.5, 45], [15.5, 0.5, 47]], 'it rings as long as it was written to, or until its key is struck again, or to the end');
+  const rest = of({ ...ringing, sections: [{ scene: 's2', bars: 2 }, { scene: 's3', bars: 2 }] });
+  assert.deepEqual(rest.clips, [[0, 10]], 'before a rest the clip is drawn out'); assert.deepEqual(rest.notes.at(-1), [7.5, 2, 47]);
+  const imp = await S88DawProject.importProject((await S88DawProject.exportProject(song)).bytes);
+  assert.deepEqual(imp.song.sections.map(s => s.bars), [2, 2], 'and it comes back as two sections'); assert.deepEqual(imp.song.tracks[0].patterns[0].notes.map(x => [x.s, x.n, x.l]), [[24, 45, 14], [28, 40, 8]]);
+  console.log('ok   a slope goes to its end, and a string rings over a section\'s');
+}
+
 console.log('dawproject: all checks passed');

@@ -36,13 +36,19 @@ bool Engine::outNoteOn(int t, int note, int vel) {
     outEmit(port, blockPos, uint8_t(0x90 | ch), uint8_t(key), uint8_t(std::clamp(vel, 1, 127)), 3);
     outHeld[t][key] = uint8_t(port);
     outHeldCh[t][key] = uint8_t(ch);
+    if (striking.own == HAND) outHand[t][key] = true; else outStroke[t][key] = striking.own;
     return tr.midiLocal;
 }
 
-void Engine::outNoteOff(int t, int note, int rvel) {
+void Engine::outNoteOff(int t, int note, int rvel, uint32_t own) {
     const Track& tr = cur->song.tracks[size_t(t)];
     const int key = tr.mode == MODE_DRUMS ? 36 + tr.padOf(note) : std::clamp(note, 0, 127);
     if (!outHeld[t][key]) return;
+    if (own == ANYONE) { outHand[t][key] = false; outStroke[t][key] = HAND; }
+    else if (own == HAND) outHand[t][key] = false;
+    else if (outStroke[t][key] == own) outStroke[t][key] = HAND;
+    else return; // (the end of a stroke that has been struck over)
+    if (outHand[t][key] || outStroke[t][key] != HAND) return; // (the other still has it down)
     outEmit(outHeld[t][key], blockPos, uint8_t(0x80 | outHeldCh[t][key]), uint8_t(key), uint8_t(std::clamp(rvel, 0, 127)), 3);
     outHeld[t][key] = 0;
 }
@@ -52,7 +58,7 @@ void Engine::outNotesOff() {
         for (ThruKey& tk : src) { for (int i = 0; i < tk.n; ++i) outEmit(tk.port[i], blockPos, uint8_t(0x80 | tk.ch[i]), tk.note[i], 64, 3); tk.n = 0; }
     for (int t = 0; t < numTracks; ++t)
         for (int k = 0; k < 128; ++k)
-            if (outHeld[t][k]) { outEmit(outHeld[t][k], blockPos, uint8_t(0x80 | outHeldCh[t][k]), uint8_t(k), 64, 3); outHeld[t][k] = 0; }
+            if (outHeld[t][k]) { outEmit(outHeld[t][k], blockPos, uint8_t(0x80 | outHeldCh[t][k]), uint8_t(k), 64, 3); outHeld[t][k] = 0; outHand[t][k] = false; outStroke[t][k] = HAND; }
 }
 
 void Engine::outControls(int t) {

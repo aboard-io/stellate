@@ -882,16 +882,18 @@ function paceView(boxes) {
   let tb = boxes.length ? boxes[0].beat0 : 0;
   return boxes.map((box) => {
     const k = paced && box.k > 0 ? box.k : 1;
+    if (box.at != null) tb = box.at;
     const v = { box, k, paced,
-                beat0: paced ? tb : box.beat0,
+                beat0: paced || box.at != null ? tb : box.beat0,
                 beats: paced ? box.beats / k : box.beats,
                 notes: (ns) => (k === 1 ? ns
-                  : ns.map((n) => ({ ...n, beat: n.beat / k, dur: n.dur / k }))) };
+                  : ns.map((n) => ({ ...n, beat: n.beat / k, dur: n.dur / k, ...(n.rings ? { rings: n.rings / k } : {}) }))) };
     tb += box.beats / k;
     return v;
   });
 }
 
+const ringOf = () => root.S88Ring || (typeof require === 'function' ? require('./ring.js') : null);
 function alsFromScore(donorXml, score, opts = {}) {
   const all = !!opts.all;
   // the drum-rack track XML, when the caller has one to give (export/drumrack.js)
@@ -939,7 +941,7 @@ function alsFromScore(donorXml, score, opts = {}) {
   const next = () => nextId++;
   let trackId = 900;                                  // clones sit above the donor's 12..18
   let clipId = 1;
-  const views = paceView(boxes);
+  const views = paceView(boxes), songEnd = views.reduce((m, v) => Math.max(m, v.beat0 + v.beats), 0);
 
   /* THE COLUMN IS NAMED FOR WHAT IT DOES. Paul: "the column should be named
      'drums'". It used to read "v0 crunch_guitar" — the seat number and the
@@ -1085,12 +1087,15 @@ function alsFromScore(donorXml, score, opts = {}) {
       const session = midiClip(tpl, { name: clipName, beats: v.beats, time: 0,
                                       notes: laneNotes, id: clipId++, sig, color });
       t = putSessionClip(t, bi, session);
-      arrangement.push(midiClip(tpl, { name: clipName, beats: v.beats,
-                                       time: v.beat0, notes: laneNotes,
-                                       id: clipId++, arrangement: true, sig, color }));
+      arrangement.push({ name: clipName, at: v.beat0, len: v.beats, id: clipId++,
+                         notes: laneNotes.map((n) => ({ ...n, at: v.beat0 + n.beat, dur: n.rings || n.dur, key: Math.round(n.midi) })) });
       notes.push(clipName + ": " + lane.notes.length + " notes over " + v.beats + " beats");
     });
-    t = putArrangementClips(t, arrangement);
+    // (a string that rings over a section's end rings on: ring.js. A scene's own clip ends with the scene)
+    const rings = arrangement.some((c) => c.notes.some((n) => n.rings));
+    const whole = rings ? ringOf().on(arrangement, songEnd) : arrangement;
+    t = putArrangementClips(t, whole.map((c) => midiClip(tpl, { name: c.name, beats: c.len, time: c.at, id: c.id,
+      notes: c.notes.map((n) => ({ ...n, beat: rings ? n.at - c.at : n.beat })), arrangement: true, sig, color })));
 
     /* ---- P3a: THE CHAIR'S TONE ONTO THE DONOR INSTRUMENT ---------------
        Paul, 2026-08-31, of the round before this one: "you're choosing
