@@ -8,6 +8,7 @@
 // Real-time guarantees: zero heap allocation after prepare(), bounded work per sample,
 // deterministic PRNG, finite clamping against blow-ups.
 #pragma once
+#include "Frames.h"
 #include "Maths.h"
 #include "PlayerNet.h"
 #include "PortNet.h"
@@ -389,7 +390,7 @@ inline PhysBridge& physBridge() { static PhysBridge b; return b; }
 
 // Decoupled PCM Sample Bank & Submix Audio Tap bridges (zero audio-thread allocs)
 struct PcmView {
-    const float* data = nullptr;
+    FrameRef data;
     int len = 0;
     double rate = 32000;
     int root = 60;

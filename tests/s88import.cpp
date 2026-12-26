@@ -60,14 +60,14 @@ int main() {
         const auto high = tone(30000, 96000, 0.5, 0.5); // (would fold to 18 kHz)
         for (size_t i = 0; i < x.size(); ++i) x[i] += high[i];
         const Sample& s = bk.samples[size_t(bk.addSample(x.data(), x.size(), 96000, "HI"))];
-        const double low = at(*s.data, 1000, 48000, 4000, 9600), fold = at(*s.data, 18000, 48000, 4000, 9600);
+        const double low = at(s.data->floats(), 1000, 48000, 4000, 9600), fold = at(s.data->floats(), 18000, 48000, 4000, 9600);
         std::printf("     96 kHz: what folds back %.1f dB below\n", 20 * std::log10(low / std::max(fold, 1e-9)));
         check(s.rate == 48000 && s.length() == x.size() / 2 && fold < low * 1e-3, "96 kHz: brought down to 48, nothing folded back");
         auto top = tone(18000, 96000, 0.5, 0.5);
         const auto one = tone(1000, 96000, 0.5, 0.5);
         for (size_t i = 0; i < top.size(); ++i) top[i] += one[i];
         const Sample& t = bk.samples[size_t(bk.addSample(top.data(), top.size(), 96000, "TOP"))];
-        check(std::fabs(20 * std::log10(at(*t.data, 18000, 48000, 4000, 9600) / at(*t.data, 1000, 48000, 4000, 9600))) < 0.1, "and 18 kHz is still there, as loud as 1");
+        check(std::fabs(20 * std::log10(at(t.data->floats(), 18000, 48000, 4000, 9600) / at(t.data->floats(), 1000, 48000, 4000, 9600))) < 0.1, "and 18 kHz is still there, as loud as 1");
         bk.addSample(x.data(), x.size(), 0, "ZERO"); bk.addSample(x.data(), x.size(), std::nan(""), "NAN"); bk.addSample(x.data(), 0, 96000, "NONE");
         check(bk.samples.back().length() == 0, "a rate that makes no sense, or no sound, does no harm");
     }

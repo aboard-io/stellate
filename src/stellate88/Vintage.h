@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <memory>
 #include <vector>
+#include "Frames.h"
 #include "Sinc.h"
 
 namespace s88 {
@@ -36,7 +37,7 @@ enum Codec { CODEC_NONE, CODEC_BLOCK, CODEC_ADPCM, CODEC_MULAW, CODEC_LINEAR8, C
 constexpr float maxXfadeMs = 1000;
 
 // the frame k of a sample that ends at end, the loop's start read after its end (-1: silence past it), the start before 0
-inline float tap(const float* d, long k, size_t end, int loop) {
+inline float tap(FrameRef d, long k, size_t end, int loop) {
     if (k < 0) return d[0];
     if (size_t(k) >= end) {
         if (loop >= 0 && size_t(loop) < end) k = loop + long((size_t(k) - end) % (end - size_t(loop)));
@@ -50,7 +51,7 @@ inline float tap(const float* d, long k, size_t end, int loop) {
 const std::array<std::array<int16_t, 4>, 256>& gaussTable();
 
 // SINC: a frame read at p by a sound read `step` frames a sample: 32 taps, cut lower the faster it is read
-inline float readSinc(const float* d, double p, double step, size_t end, int loop) {
+inline float readSinc(FrameRef d, double p, double step, size_t end, int loop) {
     const SincTab& T = sincTab();
     const long i = long(p), k0 = i - SincTab::half + 1;
     const float x = float(p - double(i)) * float(SincTab::phases);
@@ -58,26 +59,42 @@ inline float readSinc(const float* d, double p, double step, size_t end, int loo
     const float g = x - float(ph);
     const auto& bank = T.w[SincTab::bankOf(step)];
     const float *a = bank[ph], *b = bank[ph + 1];
-    float edge[SincTab::taps];
-    const float* q = d + k0;
-    if (k0 < 0 || size_t(k0 + SincTab::taps) > end) { // (near an end, or a loop's)
-        for (int k = 0; k < SincTab::taps; ++k) edge[k] = k0 + k < 0 ? 0.f : tap(d, k0 + k, end, loop);
-        q = edge;
-    }
+    float q[SincTab::taps];
+    if (k0 < 0 || size_t(k0 + SincTab::taps) > end) // (near an end, or a loop's)
+        for (int k = 0; k < SincTab::taps; ++k) q[k] = k0 + k < 0 ? 0.f : tap(d, k0 + k, end, loop);
+    else d.run<SincTab::taps>(size_t(k0), q);
     float s[4] = {};
     for (int k = 0; k < SincTab::taps; k += 4) for (int c = 0; c < 4; ++c) s[c] += q[k + c] * (a[k + c] + (b[k + c] - a[k + c]) * g);
     return (s[0] + s[1]) + (s[2] + s[3]);
 }
 
-// a frame read at p by INTERP mode (NONE, LINEAR, GAUSS; CUBIC is VoiceDsp.h's hermite, unchanged)
-inline float read(int mode, const float* d, double p, size_t end, int loop) {
+// the four frames around p, i - 1 to i + 2: side by side where they are, or round the loop and past the ends
+inline void around(FrameRef d, long i, size_t end, int loop, float* x) {
+    if (i >= 1 && size_t(i + 2) < end) d.run<4>(size_t(i - 1), x);
+    else for (int k = 0; k < 4; ++k) x[k] = tap(d, i - 1 + k, end, loop);
+}
+
+// CUBIC: VoiceDsp.h's hermite, on frames as they are kept
+inline float cubic(FrameRef d, double p, size_t end, int loop) {
+    const size_t i = size_t(p);
+    const float f = float(p - double(i));
+    float x[4];
+    around(d, long(i), end, loop, x);
+    const float xm = x[0], x0 = x[1], x1 = x[2], x2 = x[3];
+    const float c1 = 0.5f * (x1 - xm), c2 = xm - 2.5f * x0 + 2 * x1 - 0.5f * x2, c3 = 0.5f * (x2 - xm) + 1.5f * (x0 - x1);
+    return ((c3 * f + c2) * f + c1) * f + x0;
+}
+
+// a frame read at p by INTERP mode (NONE, LINEAR, GAUSS)
+inline float read(int mode, FrameRef d, double p, size_t end, int loop) {
     const long i = long(p);
     if (mode == INTERP_NONE) return tap(d, i, end, loop); // drop-sample: the frame under the read point, held
     const float f = float(p - double(i));
     if (mode == INTERP_LINEAR) { const float a = tap(d, i, end, loop); return a + (tap(d, i + 1, end, loop) - a) * f; }
     const auto& w = gaussTable()[size_t(std::min(255, std::max(0, int(f * 256))))];
-    return (float(w[0]) * tap(d, i - 1, end, loop) + float(w[1]) * tap(d, i, end, loop) + float(w[2]) * tap(d, i + 1, end, loop) +
-            float(w[3]) * tap(d, i + 2, end, loop)) * (1.f / 2048);
+    float x[4];
+    around(d, i, end, loop, x);
+    return (float(w[0]) * x[0] + float(w[1]) * x[1] + float(w[2]) * x[2] + float(w[3]) * x[3]) * (1.f / 2048);
 }
 
 // ---- the codecs: 16-bit frames in and out
@@ -96,7 +113,7 @@ extern const int16_t ADPCM_STEPS[89];
 uint8_t mulawEncode(float x);
 float mulawDecode(uint8_t b);
 // a sample's data through a codec and back
-std::vector<float> roundTrip(const std::vector<float>& d, int codec);
+Frames roundTrip(const Frames& d, int codec);
 
 // XFADE: the last n frames before the loop's end faded (equal power: cos and sin) into the n before its start, so the
 // frame before the end is the frame before the start and the turn round is seamless. n is held to the frames there are

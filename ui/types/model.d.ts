@@ -119,9 +119,11 @@ interface DspLoad { load: number; cap: number; bypassed: number; fits: boolean[]
 
 /** a sample of the library (samples.json, with its audio) */
 interface Sample {
-  name: string; group: string; vel: number; rr: number; cat: string; data: Float32Array; rate: number; root: number;
+  name: string; group: string; vel: number; rr: number; cat: string; /** null: not read yet (M.sampleData) */ data: Float32Array | null; rate: number; root: number;
   loop: any; slices: number[] | null; user?: boolean; offset?: number; len?: number; [k: string]: any;
 }
+/** a bank's list, its WAV, and where the data in that is */
+interface BankFile { json: string; blob: Blob; at: number; bytes: number }
 /** a sample as samples.json lists it: where its audio is in samples.wav */
 interface SampleMeta { name: string; group: string; vel: number; rr: number; cat: string; rate: number; root: number; loop: any; offset: number; len: number; [k: string]: any }
 /** a wavetable set: frames of 256 points on a lattice of dims [nx, ny, nz] */
@@ -353,10 +355,13 @@ interface S88Model {
 
   // samples and wavetables
   samples: Sample[];
-  _libraryBytes?: Promise<{ buf: ArrayBuffer; wav: boolean }>;
   bankIndex(file: 'samples.json'|'tables.json', base?: string): Promise<string>;
-  libraryBytes(base?: string): Promise<{ buf: ArrayBuffer; wav: boolean }>;
-  wavFloats(buf: ArrayBuffer): Float32Array;
+  /** samples.wav or tables.wav, as the browser keeps it */
+  bank(name: 'samples' | 'tables', base?: string): Promise<BankFile>;
+  /** a sample whose frames are read when they are asked for */
+  recording(meta: { len: number; [k: string]: any }, read: () => Promise<Float32Array>): Sample;
+  /** its floats, read if they have to be */
+  sampleData(s: Sample): Promise<Float32Array | null>;
   loadLibrary(base?: string): Promise<void>;
   libraryLoaded?: boolean;
   sampleIndex(name: string): number;
@@ -365,7 +370,6 @@ interface S88Model {
   chop(si: number, how: string | number, bpm?: number, n?: number): number[] | Promise<number[]>;
   tables: Float32Array[];
   TABLE_ROM: TableSet[];
-  tableBytes(base?: string): Promise<ArrayBuffer>;
   loadTables(base?: string): Promise<void>;
   decodeFrame(b: string): Float32Array;
   tableDims(dims: unknown, frames: number): number[];

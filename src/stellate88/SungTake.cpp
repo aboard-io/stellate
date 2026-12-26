@@ -297,7 +297,7 @@ long SungStore::bytes() const {
 
 void SungStore::resolve(Clip& clip, const Media& m, int slot) {
     auto edits = sungEdits(*clip.sung, m.frames());
-    if (edits.empty()) return;
+    if (edits.empty() || !m.take->here()) return; // (with the page still: the song is made ready again when it is here)
     Entry& e = entries[slot];
     if (e.original != m.take) {
         e = {};

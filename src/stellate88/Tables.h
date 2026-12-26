@@ -39,6 +39,16 @@ struct WaveSet {
     std::shared_ptr<Pending> pending;
     void ensure() const;               // (from resolveTables, off the audio thread; once)
     bool ready() const { return mips != nullptr; }
+    // (Pieces.h) where its frames are in tables.wav's data, in bytes, when they were left there: they are asked for when a
+    // song uses the set, let go once its mips are made, and the mips when no song has it. -1: they came with the rest
+    long place = -1;
+    size_t storedBytes() const { return size_t(frames) * size_t(pts) * 2; }
+    mutable uint32_t used = 0;         // the turn (songTurn) a song last asked for it
+    bool lacks() const;                // its frames are elsewhere: until they come it is silent
+    // its frames come, and its waves let go, where the set is (what reads it holds its place): between two blocks only, on the thread
+    // that makes them, as a browser's engine is. The app's and the plug-ins' sets have all their frames and do neither
+    void come(std::vector<int16_t>&& pcm) const;
+    void go() const;
 
     // (a long frame's small levels at least 256 points: a few strong harmonics, read linearly, fold back 60 dB down)
     int size(int l) const { return std::max(pts > points ? 256 : 64, (8 * h0) >> l); }
@@ -120,8 +130,10 @@ struct TableRom {
     std::vector<WaveSet> sets;
     const WaveSet* find(const std::string& name) const;
 };
+// (no WAV but a size: that many bytes of data are elsewhere, and this is the list alone, Pieces.h)
 std::shared_ptr<const TableRom> loadTableRom(const std::string& json, const uint8_t* wav, size_t size);
 std::shared_ptr<const TableRom> builtinTableRom();
+uint32_t songTurn(bool next = false); // a number for each song made ready for the engine, to tell what was used lately
 
 // A drawn set from the song: frames are base64 strings of 256 signed bytes (or arrays of numbers), dims as above.
 WaveSet waveSetFromJson(const Json& j);
@@ -130,6 +142,7 @@ WaveSet waveSetFromJson(const Json& j);
 // (resolveTables) the set is kept here under a mark of what is in it, and the mark is what the config says. Off the audio thread
 std::string keepSet(const WaveSet& w);
 std::shared_ptr<const WaveSet> keptSet(const std::string& mark); // or null
+void dropKept(); // those that no unit has had for ten seconds, let go
 
 // The old 24 raw tables (8 saw, 8 square, 8 drawn), for the LFO's DRAWN shape.
 const float* table(int i);

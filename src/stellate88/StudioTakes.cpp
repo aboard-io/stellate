@@ -7,7 +7,7 @@ namespace s88 {
 
 long Studio::takeRoom() const {
     long used = sung.bytes();
-    for (const auto& kv : med.items) if (kv.second.take) used += kv.second.bytes();
+    for (const auto& kv : med.items) if (kv.second.take && !away(kv.first)) used += kv.second.bytes();
     for (const auto& kv : takesOpen) if (kv.second.second) used += (kv.second.second->frames() / Take::partFrames + 1) * Take::partFrames * kv.second.second->frameBytes();
     return std::max(0L, takeBytesMost - used);
 }
@@ -40,6 +40,7 @@ void Studio::sungNow(bool now) {
 
 int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
     if (id < 0 || (x == nullptr && frames > 0)) return -1;
+    if (meta["away"].integer(0)) return takeAway(id, meta);
     if (sung.defer && meta.has("ticket")) {
         if (sung.accept(meta["ticket"].integer(0),meta["part"].integer(-1),x,frames)) publish();
         return id;

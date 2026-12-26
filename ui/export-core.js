@@ -158,18 +158,18 @@ function noteFiles(job, evs = [], rate = 48000) {
 }
 
 // ======================================================================= the engine
-/** @param {(o:any)=>Promise<any>} factory s88engine.js's @param {{wasm:ArrayBuffer, lib?:{json:string, buf:ArrayBuffer}, tables?:{json:string, buf:ArrayBuffer}, cards?:{name:string, json?:string, buf:ArrayBuffer}[]}} roms @param {number} rate */
+/** a file of sounds: its list, and its bytes or a Blob of them (at, bytes: where the data in it is, if that is known)
+ * @typedef {{json?:string, buf?:ArrayBuffer, blob?:Blob, at?:number, bytes?:number}} RomFile */
+/** @param {any} factory s88engine.js's @param {{wasm:ArrayBuffer, lib?:RomFile, tables?:RomFile, cards?:(RomFile & {name:string})[]}} roms @param {number} rate */
 async function openEngine(factory, roms, rate) {
   const m = await factory({ wasmBinary: roms.wasm, print() {}, printErr() {} });
   const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory for the song'); m.stringToUTF8(s, p, n); return p; };
-  const bytes = (/** @type {ArrayBuffer} */ b) => { const u = new Uint8Array(b), p = m._malloc(Math.max(1, u.length)); if (!p) throw new Error('no memory for the sounds'); m.HEAPU8.set(u, p); return p; };
   m._s88_init(rate, BLOCK);
-  for (const [fn, r] of [[m._s88_load_library, roms.lib], [m._s88_load_tables, roms.tables]]) if (r) { const j = str(r.json), p = bytes(r.buf); fn(j, p, r.buf.byteLength); m._free(j); m._free(p); }
-  for (const c of roms.cards || []) { const n = str(c.name), j = str(c.json || '{}'), p = bytes(c.buf); m._s88_load_card(n, j, p, c.buf.byteLength); m._free(n); m._free(j); m._free(p); }
+  const P = factory.pieces(m), read = P.open(roms); // (the files stay with whoever has them: the engine takes what the song reads)
   let stems = 0;
   return {
     rate,
-    call: (/** @type {string} */ cmd, /** @type {any[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } },
+    call: (/** @type {string} */ cmd, /** @type {any[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(P.run(read, () => m.UTF8ToString(m._s88_call(a, b)))); } finally { m._free(a); m._free(b); } },
     takePart(/** @type {any} */ { id, data, meta }) {
       const j = str(JSON.stringify(meta)), p = m._malloc(data.byteLength);
       try {

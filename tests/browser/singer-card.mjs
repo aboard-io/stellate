@@ -7,7 +7,7 @@ import { whole } from './room.mjs';
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } }), errors = [];
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' }), errors = [];
   page.on('pageerror', e => errors.push(String(e.stack)));
   let gone = true;
   let his = 0;
@@ -15,7 +15,7 @@ try {
   await page.route('**/cards/singer.bin', r => gone ? r.fulfill({ status: 404, body: '' }) : r.continue());
   await page.goto(home());
   await whole(page);
-  await page.waitForFunction(() => S88.herCard && S88.herCard.state !== 'loading', null, { timeout: 60000 });
+  assert.equal(await page.evaluate(async () => { await S88Web.banks(); return S88.herCard; }), undefined, 'no song has her: her card is not fetched');
 
   // a track of hers, its sound open
   await page.evaluate(async () => {
@@ -30,7 +30,8 @@ try {
   await page.evaluate(() => { const g = S88Surface.page.g; g.U.t = 0; g.U.tab = 'sound'; g.U.shut = false; g.paint(); });
   const line = page.locator('[data-k="vocal.her"]').first();
   await line.waitFor({ timeout: 30000 });
-  assert.match(await line.innerText(), /did not load/);
+  await page.waitForFunction(() => S88.herCard?.state === 'missing', null, { timeout: 30000 }); // (the song asked for it just now)
+  await line.filter({ hasText: /did not load/ }).waitFor({ timeout: 10000 });
   assert.equal((await page.evaluate(() => S88.call('singer'))).card, false);
 
   gone = false;

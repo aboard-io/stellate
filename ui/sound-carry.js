@@ -49,7 +49,7 @@ X.journal = () => {
 };
 
 /** @typedef {(msg: any, transfer?: Transferable[]) => Promise<any>} Ask one engine's answers */
-/** @param {Ask} to @param {{roms: any, cards: {name: string, json: string, bytes: Uint8Array | ArrayBuffer}[], from?: Ask, still?: () => void}} o
+/** @param {Ask} to @param {{roms: any, cards: {name: string, json: string, blob: Blob}[], from?: Ask, still?: () => void}} o
  *  (still: throws when it is no use going on) */
 X.fill = async (to, { roms, cards, from, still = () => {} }) => {
   const put = async (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) => {
@@ -57,11 +57,11 @@ X.fill = async (to, { roms, cards, from, still = () => {} }) => {
     if (r === false || r === -1 || (r && r.error)) throw new Error((r && r.error) || (m.cmd || m.type) + ' was refused');
     return r;
   };
-  const whole = (/** @type {any} */ m, /** @type {any} */ b) => { const bytes = new Uint8Array(b).slice().buffer; return put({ ...m, bytes }, [bytes]); };
-  if (roms.lib) await whole({ type: 'library', json: roms.lib.json }, roms.lib.buf);
-  if (roms.tables) await whole({ type: 'tables', json: roms.tables.json }, roms.tables.buf);
-  for (const c of roms.pnet || []) await whole({ type: 'card', name: c.name, json: '{}' }, c.buf);
-  for (const c of cards) await whole({ type: 'card', name: c.name, json: c.json }, c.bytes);
+  // (the files stay where they are, and the engine says what it wants of them; the small cards go whole)
+  if (roms.lib) await put({ type: 'library', json: roms.lib.json, bytes: roms.lib.bytes });
+  if (roms.tables) await put({ type: 'tables', json: roms.tables.json, bytes: roms.tables.bytes });
+  for (const c of roms.pnet || []) { const bytes = c.buf.slice(0); await put({ type: 'card', name: c.name, json: '{}', bytes }, [bytes]); }
+  for (const c of cards) await put({ type: 'card', name: c.name, json: c.json, bytes: c.blob.size });
   if (!from) return;
   const call = (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ({ type: 'call', cmd, args });
   // (samples recorded into the song's own memory have no way out whole: that engine stays)
@@ -69,7 +69,8 @@ X.fill = async (to, { roms, cards, from, still = () => {} }) => {
   if (own.some((/** @type {any} */ x) => /^(userSamples|longSamples)$/.test(x.kind))) throw new Error('It holds samples of its own');
   for (const m of (await from(call('audioList'))) || []) {
     const meta = { name: m.name, bpm: m.bpm || 0, rate: m.rate, ...(m.pack ? { pack: 1 } : {}) };
-    if (m.kind === 'CUBE') await put(call('audioPut', m.id, { kind: m.kind, name: m.name, pts: m.pts, dims: m.dims }, await from(call('audioPcm', m.id))));
+    if (m.away) await put({ type: 'takePut', take: m.id, meta: { ...meta, frames: m.frames, away: 1 }, data: new Float32Array(0) }); // (the page has it)
+    else if (m.kind === 'CUBE') await put(call('audioPut', m.id, { kind: m.kind, name: m.name, pts: m.pts, dims: m.dims }, await from(call('audioPcm', m.id))));
     else for (let k = 0; k * PART < m.frames; ++k) {
       const data = await from({ type: 'takePart', take: m.id, k }); if (!data) throw new Error('A recording could not be read');
       await put({ type: 'takePut', take: m.id, meta: { ...meta, more: +!!k, open: +((k + 1) * PART < m.frames) }, data }, [data.buffer]);
@@ -78,6 +79,7 @@ X.fill = async (to, { roms, cards, from, still = () => {} }) => {
   await put(call('audioNext', await from(call('audioNext'))));
   const song = await from(call('getSong')), text = typeof song === 'string' ? song : JSON.stringify(song);
   await put(call('setSong', text));
+  await put({ type: 'settled' }); // (and the sounds it reads are in)
 };
 root.S88SoundCarry = X;
 if (typeof module !== 'undefined') module.exports = X;

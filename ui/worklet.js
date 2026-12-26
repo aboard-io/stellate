@@ -4,8 +4,11 @@
 // from a plain static server and inside a claude.ai artifact).
 //   main -> worklet: {type: 'call', id, cmd, args}  {type: 'library' | 'tables', id, json, bytes}  {type: 'midi', status, d1, d2}
 //                    {type: 'card', id, name, json, bytes}: a card of samples put in (no bytes: taken out; THE GM CARD, section 58)
+//                    (bytes, in these three: the file's, or the number of them alone, and then the engine says what it wants of it)
+//                    {type: 'pieces', list: [[id, bytes or null], ...]}: what it wanted  {type: 'settled', id}: answered when it lacks none
 //                    {type: 'clock', on?, msgs?: [[status, d1, d2, frame]]}: MIDI clock in (section 60; on: it leads)
 //   worklet -> main: {type: 'ready'}  {type: 'result', id, json}
+//                    {type: 'need', list: [[id, file, at, bytes], ...]}: pieces of the files the song reads (src/stellate88/Pieces.h)
 //                    {type: 'status', json, wall, behind}: about 30 a second; the wall's clock here, and the least the sound was
 //                    behind it since the last, both in seconds (ui/sound-buffer.js counts the gaps from them)
 //                    {type: 'heard', tracks}: a rehearsal's (ui/rehearsal.js), in place of the status: the tracks that have sounded
@@ -23,6 +26,9 @@ const perf = globalThis.performance;
 globalThis.__s88now = perf && typeof perf.now === 'function' ? () => perf.now() : Date.now;
 const CLOCK = realClock ? 'performance.now' : 'Date.now (1 ms)';
 if (typeof globalThis.performance === 'undefined') globalThis.performance = /** @type {any} */ ({ now: () => (typeof currentTime === 'number' ? currentTime : 0) * 1000 });
+// PLAY waits for the sounds that are on their way, and what is said to the transport after it waits behind it. Notes played by hand
+// and the knobs do not wait. Two seconds at most: then it plays with what it has
+const STARTS = /^(play|launchScene|settled)$/, AFTER = /^(stop|locate|transport|queuePattern)$/, WAITS = 2;
 class S88Processor extends AudioWorkletProcessor {
   /** @param {{ processorOptions: { wasm: ArrayBuffer, rehearsal?: Rehearsal } }} options */
   constructor(options) {
@@ -31,6 +37,12 @@ class S88Processor extends AudioWorkletProcessor {
     this.m = null;
     /** @type {any[]} */
     this.waiting = [];
+    /** @type {EnginePieces | null} */
+    this.pieces = null;
+    this.due = /** @type {Set<number>} */ (new Set()); // (the pieces asked for)
+    this.held = /** @type {any[]} */ ([]); // (a PLAY that waits for them, and what came after it)
+    this.again = /** @type {any[]} */ ([]); // (the commands that read them, to be given again)
+    this.until = 0; // (and the time they wait to)
     this.disposed = false;
     this.frames = 0;
     this.ticks = 0;
@@ -59,16 +71,17 @@ class S88Processor extends AudioWorkletProcessor {
     /** @type {ArrayBuffer[]} */
     this.tapTransfer = [];
     this.port.onmessage = e => {
-      if(e.data.type==='dispose'){this.disposed=true;this.waiting=[];this.m=null;this.port.close();return;}
-      if(this.m)this.handle(e.data);
+      if(e.data.type==='dispose'){this.disposed=true;this.waiting=this.held=this.again=[];this.m=this.pieces=null;this.port.close();return;}
+      if(this.m)this.take(e.data);
       else this.waiting.push(e.data);
     };
     globalThis.S88Engine({ wasmBinary: options.processorOptions.wasm, print() {}, printErr() {} }).then(m => {
       if(this.disposed)return;
       this.m = m;
       m._s88_init(sampleRate, 128);
+      if (globalThis.S88Engine.pieces) this.pieces = globalThis.S88Engine.pieces(m);
       this.port.postMessage({ type: 'ready', sampleRate });
-      for (const d of this.waiting) this.handle(d);
+      for (const d of this.waiting) this.take(d);
       this.waiting = [];
     }, err => this.port.postMessage({ type: 'error', message: String(err) }));
   }
@@ -96,7 +109,38 @@ class S88Processor extends AudioWorkletProcessor {
     return now - R.from <= R.ms;
   }
 
-  /** a message from the page, once the engine is there @param {any} d */
+  /** a message from the page, once the engine is there: now, or when the sounds have come @param {any} d */
+  take(d) {
+    if (d.type === 'pieces') return this.come(d.list);
+    const what = d.type === 'call' ? d.cmd : d.type;
+    if (this.due.size && STARTS.test(what) || this.held.length && AFTER.test(what)) { this.held.push(d); return; }
+    this.handle(d);
+    this.want();
+  }
+
+  /** what the engine lacks, asked for */
+  want() {
+    const list = this.pieces && !this.rehearsal ? this.pieces.need() : [];
+    if (!list.length) return;
+    if (!this.due.size) this.until = currentTime + WAITS;
+    for (const [id] of list) this.due.add(id);
+    this.port.postMessage({ type: 'need', list });
+  }
+
+  /** the pieces that have come, put in (null: one that cannot), and then what waited for them @param {[number, ArrayBuffer | null][]} list */
+  come(list) {
+    const P = /** @type {EnginePieces} */ (this.pieces);
+    for (const [id, b] of list) { P.put(id, b && new Uint8Array(b)); this.due.delete(id); }
+    P.done();
+    this.want();
+    if (!this.due.size) this.goOn();
+  }
+  goOn() {
+    const held = [...this.again, ...this.held]; this.again = []; this.held = []; this.due.clear();
+    for (const d of held) this.take(d);
+  }
+
+  /** @param {any} d */
   handle(d) {
     const m = /** @type {S88EngineModule} */ (this.m);
     if (d.type === 'call') {
@@ -106,6 +150,10 @@ class S88Processor extends AudioWorkletProcessor {
       const c0 = globalThis.__s88now();
       try { json = m.UTF8ToString(m._s88_call(a, b)); } catch (e) { json = JSON.stringify({ error: d.cmd + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       m._free(a); m._free(b);
+      if (this.pieces && this.pieces.lacked() && (d.tries = (d.tries || 0) + 1) < 3) { // (it reads a sound that is not here: given again when that is)
+        this.want();
+        if (this.due.size) { this.again.push(d); return; }
+      }
       { const ms = globalThis.__s88now() - c0; if (ms > (this.js.slow ? this.js.slow.ms : 0)) this.js.slow = { cmd: d.cmd, ms: Math.round(ms) }; } // (a call answered between blocks holds the sound up: the slowest since the last cpu call, by name)
       if (d.cmd === 'cpu') { // (the worklet's own part: its whole process(), the clock, the engine's heap)
         try { const r = JSON.parse(json); r.worklet = this.js; r.clock = CLOCK; r.heap = m.HEAPF32.buffer.byteLength; r.block = 128; json = JSON.stringify(r); } catch (e) { /* the engine's answer as it was */ }
@@ -117,27 +165,33 @@ class S88Processor extends AudioWorkletProcessor {
       // start-up line BUSY for ever)
       let json;
       try {
-        const bytes = new Uint8Array(d.bytes), j = this.str(d.json), p = m._malloc(Math.max(1, bytes.length));
-        if (!p) throw new Error('no memory for ' + (bytes.length >> 20) + ' MB');
-        m.HEAPU8.set(bytes, p);
-        const ok = (d.type === 'library' ? m._s88_load_library : m._s88_load_tables)(j, p, bytes.length);
-        m._free(j); m._free(p);
-        json = ok ? 'true' : 'false';
+        if (typeof d.bytes === 'number') json = String(/** @type {EnginePieces} */ (this.pieces).list(d.type, d.json, d.bytes));
+        else {
+          const bytes = new Uint8Array(d.bytes), j = this.str(d.json), p = m._malloc(Math.max(1, bytes.length));
+          if (!p) throw new Error('no memory for ' + (bytes.length >> 20) + ' MB');
+          m.HEAPU8.set(bytes, p);
+          const ok = (d.type === 'library' ? m._s88_load_library : m._s88_load_tables)(j, p, bytes.length);
+          m._free(j); m._free(p);
+          json = ok ? 'true' : 'false';
+        }
       } catch (e) { json = JSON.stringify({ error: d.type + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       this.port.postMessage({ type: 'result', id: d.id, json });
     } else if (d.type === 'card') { // (answers the card's own line of the cards' list, as the engine's `card` call does)
       let json;
       try {
-        const bytes = new Uint8Array(d.bytes || new ArrayBuffer(0)), nm = this.str(d.name || 'GM'), j = this.str(d.json || '{}'), p = bytes.length ? m._malloc(bytes.length) : 0;
-        if (bytes.length && !p) throw new Error('no memory for ' + (bytes.length >> 20) + ' MB');
-        if (p) m.HEAPU8.set(bytes, p);
-        const took = m._s88_load_card(nm, j, p, bytes.length); // (a card the engine refuses is not in, whatever its name)
+        const alone = typeof d.bytes === 'number', size = alone ? d.bytes : d.bytes ? d.bytes.byteLength : 0;
+        const nm = this.str(d.name || 'GM'), j = this.str(d.json || '{}'), p = size && !alone ? m._malloc(size) : 0;
+        if (size && !alone && !p) throw new Error('no memory for ' + (size >> 20) + ' MB');
+        if (p) m.HEAPU8.set(new Uint8Array(d.bytes), p);
+        const took = m._s88_load_card(nm, j, p, size); // (a card the engine refuses is not in, whatever its name)
         m._free(nm); m._free(j); if (p) m._free(p);
         const a = this.str('cards'), b = this.str('[]'), all = JSON.parse(m.UTF8ToString(m._s88_call(a, b)));
         m._free(a); m._free(b);
         json = JSON.stringify(all[d.name] || { in: !!took });
       } catch (e) { json = JSON.stringify({ error: 'card: ' + String(e && /** @type {any} */ (e).message || e) }); }
       this.port.postMessage({ type: 'result', id: d.id, json });
+    } else if (d.type === 'settled') {
+      this.port.postMessage({ type: 'result', id: d.id, json: 'true' });
     } else if (d.type === 'takePart') { // (a part of a take's frames out, 44.12; none: null)
       const p = m._s88_take_part(d.take | 0, d.k | 0) >> 2, x = p ? m.HEAPF32.slice(p, p + m._s88_take_part_frames(d.take | 0, d.k | 0) * 2) : null;
       this.port.postMessage({ type: 'result', id: d.id, json: 'null', data: x }, x ? [x.buffer] : []);
@@ -255,12 +309,14 @@ class S88Processor extends AudioWorkletProcessor {
     this.frames += n;
     if (this.frames >= sampleRate / 30) { // the status, as the plugin's editor sends it; the tape's picture every so often
       this.frames = 0;
+      if (this.due.size && currentTime > this.until) this.goOn(); // (the page did not bring them)
       const json = m.UTF8ToString(m._s88_status(++this.ticks % 8 === 0 ? 1 : 0)), R = this.rehearsal;
       if (R) { // (nobody looks at it: only which tracks have sounded)
         const before = R.heard.size; JSON.parse(json).meters.forEach((/** @type {number} */ x, /** @type {number} */ t) => { if (x > 0) R.heard.add(t); });
         if (R.heard.size > before) this.port.postMessage({ type: 'heard', tracks: [...R.heard] });
         return true;
       }
+      this.want(); // (a song that the engine makes itself, as the loops and the scenes do)
       this.port.postMessage({ type: 'status', json, wall: t0 / 1000, behind: this.behind });
       this.behind = Infinity;
       if (this.clockOn && this.clock) { const c = this.clock.state(currentFrame / sampleRate); this.port.postMessage({ type: 'clockin', lock: c.lock, bpm: c.bpm, playing: c.playing }); }

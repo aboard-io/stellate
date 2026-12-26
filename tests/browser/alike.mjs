@@ -149,7 +149,7 @@ async function visit(width) {
   assert.equal(await song(), was);
 
   // ---- a file dropped on the library, and picked
-  const snare = await p.evaluate(async () => { await window.S88Web?.exportRoms?.(); const s = window.S88.samples.find(x => (x.group || x.name) === 'STD SNARE'); return s.data?.length ? { rate: s.rate, data: [...s.data] } : null; });
+  const snare = await p.evaluate(async () => { await window.S88Web?.exportRoms?.(); const s = window.S88.samples.find(x => (x.group || x.name) === 'STD SNARE'); const data = await window.S88.sampleData(s); return data?.length ? { rate: s.rate, data: [...data] } : null; });
   assert(snare, 'the drum is here');
   const [chooser] = await Promise.all([p.waitForEvent('filechooser'), (async () => {
     await press('.finder .where-in > button:not(.closer)');

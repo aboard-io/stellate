@@ -4,7 +4,7 @@
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
-const M = root.S88, PART = 65536, FILE_MOST = 300 << 20;
+const M = root.S88, PART = 65536, FILE_MOST = 300 << 20, LONG = 4 * PART; // (LONG: past this many frames a take stays here, and the engine has a few seconds of it at a time)
 const web = () => root.S88Web && root.S88Web.takePart ? root.S88Web : null;
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
 const bytes = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; ++i) u[i] = t.charCodeAt(i); return u; };
@@ -67,7 +67,12 @@ async function keepOne(id) {
   await read(id, async (x, at) => { await tx('readwrite', (_, p) => p.put(t.pack ? Int16Array.from(x, v => Math.max(-32767, Math.min(32767, Math.round(v * 32768)))) : x.slice(), [id, at / PART])); });
   const rec = { id, name: t.name, bpm: t.bpm, rate: t.rate, ...(t.pack ? { pack: 1 } : {}), frames: t.frames, made: Date.now() };
   await tx('readwrite', k => k.put(rec)); kept.add(id); if (known) known.set(id, rec);
+  if (await away(rec)) await M.refreshTakes();
 }
+/** a long take that is kept here: the engine is told of it, and asks for the parts it plays (docs/ARCHITECTURE.md, Long recordings) */
+const away = async r => web() && r.frames > LONG ? await web().takePut(r.id, { name: r.name, bpm: r.bpm, rate: r.rate, frames: r.frames, away: 1, ...(r.pack ? { pack: 1 } : {}) }, new Float32Array(0)) === r.id : false;
+/** a part of a kept take as it is stored: Float32Array, or Int16Array for one in 16 bits */
+const stored = (id, k) => tx('readonly', (_, p) => p.get([id, k]));
 const shipped = id => root.S88Recordings && root.S88Recordings.of(id);
 /** any sound file's bytes as the browser decodes them, interleaved in stereo, or null */
 async function decoded(buf, rate) {
@@ -83,14 +88,41 @@ async function fromProgram(r) {
 const coming = new Map(); // (asked for twice at once, it is read once)
 // Read a kept take for comparison without importing it into the engine.
 async function localPart(id, k) {
-  const x = await tx('readonly', (_, p) => p.get([id, k]));
+  const x = await stored(id, k);
   if (!x) throw new Error('a part of the recording is missing');
   return x instanceof Int16Array ? Float32Array.from(x, v => v / 32768) : x;
 }
 async function bring(id) {
   const own = shipped(id); if (own) { if (!coming.has(id)) coming.set(id, fromProgram(own).finally(() => coming.delete(id))); return coming.get(id); }
   const r = known && known.get(id); if (!r) return false;
+  if (await away(r)) return true;
   return await put(id, { name: r.name, bpm: r.bpm, rate: r.rate, ...(r.pack ? { pack: 1 } : {}) }, r.frames, k => localPart(id, k)) === id;
+}
+// ---- a take that is not in the engine, read here instead
+const drawn = new Map(); // id -> its lowest and highest in every 256 frames, made once
+async function outline(id, frames) {
+  const out = new Float32Array(Math.ceil(frames / 256) * 2);
+  for (let k = 0; k * PART < frames; ++k) { const x = await localPart(id, k); for (let i = 0; i < x.length; ++i) { const at = ((k * PART + (i >> 1)) >> 8) * 2, v = x[i]; if (v < out[at]) out[at] = v; else if (v > out[at + 1]) out[at + 1] = v; } }
+  return out;
+}
+/** as the engine's audioPeaks: a column's lowest and highest, cols of them between two frames */
+async function peaks(id, frames, from, to, cols) {
+  const N = frames, f0 = Math.min(N, Math.max(0, Math.trunc(from || 0))), f1 = Math.min(N, Math.max(f0, Math.trunc(to ?? N))), n = Math.min(4096, Math.max(1, cols || 256)), out = [];
+  const near = (f1 - f0) / n < 256, parts = new Map(); let all = null;
+  if (near) for (let k = f0 >> 16; k * PART < f1; ++k) parts.set(k, await localPart(id, k));
+  else { if (!drawn.has(id)) { const p = outline(id, N); drawn.set(id, p); p.catch(() => drawn.delete(id)); } all = await drawn.get(id); }
+  for (let c = 0; c < n; ++c) {
+    const a = f0 + Math.floor((f1 - f0) * c / n), b = Math.min(N, Math.max(a + 1, f0 + Math.floor((f1 - f0) * (c + 1) / n))); let lo = 0, hi = 0;
+    if (near) for (let f = a; f < b; ++f) { const x = parts.get(f >> 16), i = (f & 65535) * 2; lo = Math.min(lo, x[i], x[i + 1]); hi = Math.max(hi, x[i], x[i + 1]); }
+    else for (let k = a >> 8; k <= (b - 1) >> 8; ++k) { lo = Math.min(lo, all[k * 2]); hi = Math.max(hi, all[k * 2 + 1]); }
+    out.push(lo, hi);
+  }
+  return out;
+}
+/** as M.audioOut gives one */
+async function carried(t) {
+  const pcm = []; for (let k = 0; k * PART < t.frames; ++k) { const x = await stored(t.id, k); if (!x) throw new Error('a part of the recording is missing'); pcm.push(b64(new Uint8Array(x.buffer, x.byteOffset, x.byteLength))); }
+  return { id: t.id, kind: t.kind, name: t.name, bpm: t.bpm || 0, rate: t.rate, ...(t.pack ? { pack: 1, bits: 16 } : {}), pcm };
 }
 /** the song's takes there: those the engine lacks from storage, those storage lacks into it */
 let going = null, again = false;
@@ -151,10 +183,11 @@ async function fromFile(f) {
 }
 
 if (M) {
-  const out = M.audioOut; if (out) M.audioOut = async ids => { await have(ids); return out(ids); }; // (a file, an export and a deck are given them too)
+  const out = M.audioOut; if (out) M.audioOut = async ids => { await have(ids); const l = []; for (const id of ids) { const t = info(id); l.push(...(t && t.away ? [await carried(t)] : await out([id]))); } return l; }; // (a file, an export and a deck are given them too)
+  const near = M.audioPeaks; if (near) M.audioPeaks = async (id, from, to, cols) => { const t = info(id); return t && t.away ? peaks(id, t.frames, from, to, cols) : near(id, from, to, cols); };
   const was = M.onTakes; M.onTakes = () => { if (was) was(); sync(); };
   first = Promise.resolve(M.ready).then(async () => { await listKept(); await M.call('audioNext', 1000000 + Math.floor(Math.random() * 0x3F000000)); await M.refreshTakes(); }).catch(() => {}); // (ids of this visit's own: another tab's takes keep theirs)
   if (root.S88Doc) root.S88Doc.listeners.push(() => { for (const id of idsOf(M.song)) if (!info(id) || !kept.has(id) && !shipped(id)) { sync(); return; } });
 }
-root.S88Takes = { ready: () => first, read, localPart, whole, heard, inside, put, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
+root.S88Takes = { ready: () => first, read, localPart, stored, whole, heard, inside, put, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
 })(window);

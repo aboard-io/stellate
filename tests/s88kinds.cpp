@@ -374,7 +374,7 @@ int main(int argc, char** argv) {
                 z ^= z << 13; z ^= z >> 17; z ^= z << 5;
                 (*pcm)[i] = float(0.3 * std::sin(2 * M_PI * f0 * t) + 0.5 * std::sin(2 * M_PI * f0 * 2.2 * t) + 0.2 * std::exp(-3 * t) * std::sin(2 * M_PI * f0 * 3.2 * t) + noise * (double(z >> 8) / double(1 << 23) - 1));
             }
-            sm.data = pcm;
+            sm.data = std::make_shared<Frames>(*pcm);
             Resynth r;
             kind::analyseResynth(sm, r);
             return r;

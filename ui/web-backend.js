@@ -118,9 +118,10 @@ function post(msg, transfer) {
   else if (cmd === 'editSong' && (args[0] || []).some((/** @type {any} */ e) => e[0][2] !== 'patterns')) rehearseNew(); // (a song opened may come so, by its parts)
   else if (cmd === 'setValues' && SOUNDS.test(JSON.stringify(args[0].map((/** @type {any} */ e) => e[0])))) { clearTimeout(soon); soon = setTimeout(rehearseNew, 500); } // (a knob, once it rests)
   if (msg.type === 'takePut' || /^(setSong|replaceSong|setValues|editSong|audioPut)$/.test(cmd)) sungJobs(owner);
-  if (/^(setSong|replaceSong|setValues|editSong)$/.test(cmd)) setTimeout(manWanted); // (the page's song has the change by then)
   return result;
 }
+/** a take's part k from the engine, or from the page's storage if the engine does not have that part now @param {number} take @param {number} k */
+const takePart = async (take, k) => await post({ type: 'takePart', take, k }) || ((M.takes || []).some(t => t.id === take && /** @type {any} */ (t).away) ? /** @type {any} */ (window).S88Takes.localPart(take, k) : null);
 const sungJobs = (/** @type {AudioWorkletNode} */ owner) => ask(owner, { type: 'call', cmd: 'sungJobs', args: [] }).then(jobs => {
   for (const job of jobs || []) void sungWork(job, owner);
 });
@@ -224,7 +225,7 @@ function renewed() {
   for (const fn of listeners.s88renewed || []) fn('');
 }
 /** the cards of samples put in since the start (THE GM CARD) */
-const ownCards = () => Object.entries(M.cardBytes || {}).filter(([, c]) => c && c.json).map(([name, c]) => ({ name, json: c.json, bytes: c.bytes }));
+const ownCards = () => Object.entries(M.cardBytes || {}).filter(([, c]) => c && c.json).map(([name, c]) => ({ name, json: c.json, blob: c.blob }));
 async function boot() {
   B.begin('audio', 'AUDIO OUT');
   let store = null; try { store = window.localStorage; } catch (e) { /* not allowed here */ }
@@ -265,7 +266,7 @@ async function boot() {
   window.addEventListener('focus', back);
   B.begin('engine', 'ENGINE');
   const studio=!!document.body?.dataset?.script; // (the page that runs song scripts)
-  const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
+  if (!studio) M.bank('tables').catch(() => {}); // (on its way early)
   const [wasm] = await Promise.all([fetch('s88engine.wasm?v=108', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
     ctx.audioWorklet.addModule('s88engine.js?v=108')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
@@ -298,75 +299,90 @@ async function boot() {
   const example = new URLSearchParams(location.search).get('demo') === 'river';
   const initial = example ? await fetch('songs/river.json').then(r => r.ok ? r.text() : null).catch(() => null) : null;
   await post({ type: 'call', cmd: 'setSong', args: [initial || JSON.stringify(M.initSong(4))] });
-  banked = loadBanks(tables).then(() => { if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); } });
+  banked = loadBanks().then(() => { if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); } });
   banked.catch(e => { const tbl = B.line('tables'), id = tbl && tbl.state === 'busy' ? 'tables' : 'samples';
     B.fail(id, 'The sound banks could not be read: ' + String(e && e.message || e), 'Sounds made from samples and wavetables will be silent. Reload to try again.'); });
 }
 /** the ROMs in the engine (after boot: they stream in behind it) @type {Promise<void> | null} */
 let banked = null;
 
-/** @param {Promise<ArrayBuffer>|null} tables */
-async function loadBanks(tables) {
-  const B=window.S88Boot;
-  // the library: the same bytes model.js shows the samples from (the line is done when both have them)
-  B.begin('samples', 'SAMPLE ROM');
-  const [json, lib] = await Promise.all([M.bankIndex('samples.json').catch(() => '[]'), M.libraryBytes().catch(() => ({ buf: new ArrayBuffer(0) }))]);
-  const why = (/** @type {{ error?: string } | boolean | null} */ r) => (r && typeof r === 'object' && r.error) || undefined; // (the answer, parsed: post's)
-  roms.lib = { json, buf: lib.buf };
-  const bytes = lib.buf.slice(0);
-  const lr = await post({ type: 'library', json, bytes }, [bytes]);
-  if (why(lr)) throw new Error(why(lr));
-  B.done('samples');
-  // the wavetable ROM
-  B.begin('tables', 'WAVETABLE ROM');
-  const [tj, tw] = await Promise.all([M.bankIndex('tables.json').catch(() => '{}'), tables || M.tableBytes()]);
-  roms.tables = { json: tj, buf: tw };
-  const transfer = tw.slice(0);
-  const tr = await post({ type: 'tables', json: tj, bytes: transfer }, [transfer]);
-  if (why(tr)) throw new Error(why(tr));
-  B.done('tables');
-  // the PlayerNet 100 Hz int8 neural controller ROM cards (core + 16 per-family GM Neural-DDSP cards; non-fatal if absent)
-  const pnetCards = ['vox-ml', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm']
-    .concat(Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i));
-  roms.pnet = (roms.pnet || []).filter(c => c.name === 'singer-man'); // (a song may have asked for him already)
-  await Promise.all([loadSinger(), ...pnetCards.map(async name => {
+// The engine is given the banks' lists, and says what the song reads of the files (src/stellate88/Pieces.h). They stay here, as
+// the browser keeps them (M.bank): a piece is read out of one when an engine wants it
+async function loadBanks() {
+  const B=window.S88Boot; let bad = null;
+  for (const [type, id, name] of /** @type {const} */ ([['library', 'samples', 'SAMPLE ROM'], ['tables', 'tables', 'WAVETABLE ROM']])) {
+    B.begin(id, name);
+    try {
+      const file = await M.bank(id), r = await post({ type, json: file.json, bytes: file.bytes });
+      if (r && typeof r === 'object' && r.error) throw new Error(r.error);
+      roms[type === 'library' ? 'lib' : 'tables'] = file;
+      B.done(id);
+    } catch (e) { bad = bad || e; if (id === 'tables') throw bad; } // (without the one the other is still of use)
+  }
+  // the small neural controllers, given whole (non-fatal if absent). The three nets of megabytes come when a song has them
+  const small = ['player-brass', 'player-wind', 'player-bow', 'ddsp-gm'].concat(Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i));
+  roms.pnet = [];
+  await Promise.all(small.map(async name => {
     try {
       const r = await fetch('cards/' + name + '.bin', { cache: 'no-cache' });
       if (!r.ok) return;
       const buf = await r.arrayBuffer();
       if (buf.byteLength < 8) return;
-      if (roms.pnet) roms.pnet.push({ name, buf });
+      roms.pnet?.push({ name, buf });
       const copy = buf.slice(0);
       await post({ type: 'card', name, json: '{}', bytes: copy }, [copy]);
     } catch (e) { /* optional neural ROM card */ }
-  })]);
+  }));
+  if (bad) throw bad;
 }
 
-/** THE SINGER's card, or the man's, fetched and put in the engine. Without it SUNG sings the notes, so the page says so
- * (ui/daw-voice.js) and offers this again. True when it is in @param {'woman' | 'man'} [who] */
-async function loadSinger(who = 'woman') {
-  const name = who === 'man' ? 'singer-man' : 'singer', file = `cards/${name}.bin`;
-  const say = (/** @type {'loading' | 'in' | 'missing'} */ state, why = '') => { M[who === 'man' ? 'hisCard' : 'herCard'] = { state, why }; if (M.onSingerCard) M.onSingerCard(state); };
-  say('loading');
-  try {
-    const r = await fetch(file, { cache: 'no-cache' });
-    if (!r.ok) throw new Error(file + ': ' + r.status);
-    const buf = await r.arrayBuffer(), copy = buf.slice(0);
-    const got = await post({ type: 'card', name, json: '{}', bytes: copy }, [copy]);
-    if (!got || got.in !== true) throw new Error((got && got.error) || 'the engine refused ' + file);
-    roms.pnet = [...(roms.pnet || []).filter(c => c.name !== name), { name, buf }];
-    say('in');
-    return true;
-  } catch (e) {
-    say('missing', String(e && /** @type {any} */ (e).message || e));
-    console.warn('THE SINGER: ' + (/** @type {any} */ (e).message || e));
-    return false;
-  }
+/** the nets that sing and speak (cards/singer.bin, singer-man.bin, vox-ml.bin), each fetched once, by the first song that has it
+ *  @type {Map<string, Promise<Blob>>} */
+const nets = new Map();
+/** what the page says of a SINGER's card: without it SUNG sings the notes, so it says so, and offers it again (ui/daw-voice.js)
+ *  @param {string} file @param {'loading' | 'in' | 'missing'} state */
+function singerCard(file, state, why = '') {
+  const who = /singer(-man)?\.bin$/.exec(file); if (!who) return;
+  M[who[1] ? 'hisCard' : 'herCard'] = { state, why }; if (M.onSingerCard) M.onSingerCard(state);
 }
-/** the man's card, once: most songs do not have him, so it is fetched when one does @type {Promise<boolean> | null} */
-let man = null;
-const bringMan = () => man || (man = loadSinger('man'));
-const manWanted = () => { if (!man && (M.song?.tracks || []).some(tr => M.hasMan(tr))) void bringMan(); };
+/** @param {string} file */
+function net(file) {
+  let p = nets.get(file); if (p) return p;
+  singerCard(file, 'loading');
+  p = fetch(file, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return r.blob(); });
+  nets.set(file, p);
+  p.catch(e => { nets.delete(file); singerCard(file, 'missing', String(e && e.message || e)); console.warn('STELLATE 88: ' + (e.message || e)); });
+  return p;
+}
+/** THE SINGER's card, or the man's, tried again. True when the engine may have it @param {'woman' | 'man'} [who] */
+async function loadSinger(who = 'woman') {
+  const name = who === 'man' ? 'singer-man' : 'singer';
+  try { const b = await net(`cards/${name}.bin`); await post({ type: 'card', name, json: '{}', bytes: b.size }); return true; } catch (e) { return false; }
+}
+/** the cards' files that an engine here has been given the list of @type {Map<string, Blob>} */
+const cardFiles = new Map();
+/** a piece of a file, as an engine asked for it @param {string} file @param {number} at @param {number} bytes */
+async function piece(file, at, bytes) {
+  if (file.startsWith('take/')) { // (a part of a long recording, as ui/takes.js keeps it: a part is 65536 frames)
+    const x = await /** @type {any} */ (window).S88Takes.stored(+file.slice(5), at);
+    return x.byteLength === x.buffer.byteLength ? x.buffer : x.slice().buffer;
+  }
+  if (file.startsWith('cards/')) return (await net(file)).arrayBuffer();
+  const card = cardFiles.get(file), f = card ? { at: 0, blob: card } : await M.bank(/** @type {'samples' | 'tables'} */ (file));
+  return f.blob.slice(f.at + at, f.at + at + bytes).arrayBuffer();
+}
+/** what an engine lacks, sent to it (null: it cannot be had) @param {MessagePort} port @param {[number, string, number, number][]} list */
+async function give(port, list) {
+  // (the banks' at once; a net when it has come over the network, and a recording's part when it is read)
+  const alone = list.filter(x => /^(cards|take)\//.test(x[1])), rest = list.filter(x => !alone.includes(x));
+  await Promise.all([rest, ...alone.map(x => [x])].map(async l => {
+    if (!l.length) return;
+    const got = await Promise.all(l.map(([id, ...what]) => piece(...what).then(b => /** @type {const} */ ([id, b]), () => /** @type {const} */ ([id, null]))));
+    port.postMessage({ type: 'pieces', list: got }, /** @type {ArrayBuffer[]} */ (got.map(x => x[1]).filter(Boolean)));
+    l.forEach(([, file], k) => { if (got[k][1] !== null) singerCard(file, 'in'); }); // (whatever the engine is asked from here on, it has the card)
+  }));
+  if (node && port === node.port && list.some(x => x[1].startsWith('take/')) && /"sung":/.test(JSON.stringify(M.song?.tracks.map((/** @type {any} */ t) => t.clips)))) void sungJobs(node); // (a sung clip waited for all of its take)
+}
 
 // LISTEN ON (docs/CONSOLES.md): a radio, a car, a club between the engine and the speakers, from ui/presets/speakers.json:
 // filters, and one channel where that place has one. Only what is heard here: an export comes from the engine
@@ -409,7 +425,7 @@ function compare(/** @type {()=>void} */ reset) {
 // the worklet's node, made (at the start, and again after a failure), its messages wired; resolves once its engine runs
 /** @type {ArrayBuffer | null} */
 let wasmBytes = null;
-/** @type {{ lib?: { json: string, buf: ArrayBuffer }, tables?: { json: string, buf: ArrayBuffer }, pnet?: { name: string, json?: string, buf: ArrayBuffer }[] }} */
+/** @type {{ lib?: BankFile, tables?: BankFile, pnet?: { name: string, buf: ArrayBuffer }[] }} */
 const roms = {};
 /** @param {AudioContext} ac @returns {{ node: AudioWorkletNode, ready: Promise<void>, failed: Promise<never> }} */
 function plug(ac) {
@@ -428,6 +444,7 @@ function plug(ac) {
       if (d.type === 'result') { const p = pending.get(d.id); if (p) { pending.delete(d.id); p.done(d.data || JSON.parse(d.json)); } return; }
       if (d.type === 'ready') { started = true; return resolve(); }
       if (d.type === 'error') return stopped(new Error(d.message));
+      if (d.type === 'need') return void give(n.port, d.list);
       if (n !== node) { if (d.type === 'tap') n.port.postMessage({ ...d, type: 'tapReturn' }, [d.buf]); return; } // (one not yet heard, or no more)
       if (n === bare) return;
       if (d.type === 'status') {
@@ -583,15 +600,16 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       return post({ type: 'call', cmd: 'importPcm', args: [toBase64(mono), buf.sampleRate, name || 'SAMPLE'] });
     },
     // a card of samples (THE GM CARD, section 58): its files fetched here (the plugin and the native machine read them
-    // themselves) and handed to the engine; the screen keeps the bytes too, for its pictures of the samples (M.cardBytes)
+    // themselves) and handed to the engine; the page keeps the file, for the engines and its pictures of the samples (M.cardBytes)
     async card(/** @type {string} */ name, /** @type {unknown} */ on) {
       const nm = String(name || 'GM'), file = 'cards/' + nm.toLowerCase();
-      if (on === 0 || on === false) { delete M.cardBytes[nm]; return post({ type: 'card', name: nm, json: '{}', bytes: new ArrayBuffer(0) }); }
+      if (on === 0 || on === false) { delete M.cardBytes[nm]; return post({ type: 'card', name: nm, json: '{}', bytes: 0 }); }
       try {
-        const [json, bytes] = await Promise.all([fetch(file + '.json').then(r => { if (!r.ok) throw new Error(file + '.json: ' + r.status); return r.text(); }),
-          fetch(file + '.bin').then(r => { if (!r.ok) throw new Error(file + '.bin: ' + r.status); return r.arrayBuffer(); })]);
-        M.cardBytes[nm] = { json, bytes: new Uint8Array(bytes), samples: (JSON.parse(json).samples || []).filter((/** @type {{ len: number }} */ z) => z.len > 0) };
-        return post({ type: 'card', name: nm, json, bytes: bytes.slice(0) });
+        const [json, blob] = await Promise.all([fetch(file + '.json').then(r => { if (!r.ok) throw new Error(file + '.json: ' + r.status); return r.text(); }),
+          fetch(file + '.bin').then(r => { if (!r.ok) throw new Error(file + '.bin: ' + r.status); return r.blob(); })]);
+        cardFiles.set(nm, blob);
+        M.cardBytes[nm] = { json, blob, samples: (JSON.parse(json).samples || []).filter((/** @type {{ len: number }} */ z) => z.len > 0) };
+        return post({ type: 'card', name: nm, json, bytes: blob.size });
       } catch (e) { return { error: String(e && /** @type {any} */ (e).message || e) }; }
     },
     // the AUDIO track (section 44): a file the engine does not read itself (WAV and AIFF it does) decoded here, as the
@@ -715,7 +733,7 @@ function sungWork(/** @type {any} */ job, /** @type {AudioWorkletNode | null} */
     if (!m) throw new Error('Missing recording');
     try {
       for (let k = 0; k * 65536 < m.frames; ++k) {
-        const x = await post({ type: 'takePart', take, k });
+        const x = await takePart(take, k);
         const meta = { rate: m.rate, more: +!!k, open: +((k + 1) * 65536 < m.frames) };
         if (!x || await ask('sungPart', [meta], x) !== 1) throw new Error('Could not read recording');
       }
@@ -785,34 +803,28 @@ async function call(cmd, ...args) {
 // recorded samples or audio clips), run a block at a time by whoever asked: it plays no sound, and its samples and status are read as it goes.
 //   offline(rate) -> Promise<{rate, call(cmd, ...args) -> answer, process(n) -> [left, right] (n at most 128; views,
 //                            good until the next call), status() -> the status, free()}>
-/** @type {Promise<[ArrayBuffer,string,ArrayBuffer,string,ArrayBuffer]> | null} */
-let offRoms = null;
-/** what an export's own engine needs (ui/export-worker.js): the program, the ROMs, the cards in use; the bytes are shared, not copied */
+/** what an export's own engine needs (ui/export-worker.js): the program, the ROMs, the cards in use; the files are shared, not copied */
 async function exportRoms() {
-  await (booted || (booted = boot())); // (until then there is nothing to wait for, and THE SINGER's card would be left out)
+  await (booted || (booted = boot()));
   if (banked) await banked.catch(() => {});
-  if (man) await man;
   const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
-  return { wasm: wasmBytes || await need('s88engine.wasm?v=108'), lib: roms.lib, tables: roms.tables,
-    cards: [...(roms.pnet || []), ...Object.entries(M.cardBytes || {}).filter(([, c]) => c && c.json).map(([name, c]) => ({ name, json: c.json, buf: c.bytes.slice().buffer }))] };
+  // (a net that no song here has had is fetched by the worker, if its song has it)
+  const had = await Promise.all([...nets].map(async ([f, p]) => { const blob = await p.catch(() => null); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
+  return { wasm: wasmBytes || await need('s88engine.wasm?v=108'), lib: roms.lib, tables: roms.tables, cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
 }
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
   if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=108'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
-  const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); });
-  const roms = await (offRoms || (offRoms = Promise.all([
-    wasmBytes || get('s88engine.wasm?v=108'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
-    M.bankIndex('tables.json'), M.tableBytes()
-  ]))).catch(e => { offRoms = null; throw e; });
-  const m = await G.S88Engine({ wasmBinary: roms[0].slice(0), print() {}, printErr() {} });
+  // (its calls answer at once, so the files are in hand while there is one: the page's own thread cannot wait for a piece)
+  const r = await exportRoms(), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
+  const [lib, tables] = await Promise.all([r.lib || M.bank('samples'), r.tables || M.bank('tables')].map(async f => inHand(await f)));
+  const m = await G.S88Engine({ wasmBinary: r.wasm.slice(0), print() {}, printErr() {} });
   const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, 128);
-  const rom = (/** @type {(j: number, p: number, n: number) => unknown} */ fn, /** @type {string} */ json, /** @type {ArrayBuffer} */ wav) => { const u = new Uint8Array(wav), j = str(json), p = m._malloc(Math.max(1, u.length)); if (!p) throw new Error('no memory for the ROMs'); m.HEAPU8.set(u, p); fn(j, p, u.length); m._free(j); m._free(p); };
-  rom(m._s88_load_library, roms[1], roms[2]); rom(m._s88_load_tables, roms[3], roms[4]);
-  for (const c of (await exportRoms()).cards) { const name = str(c.name); rom((j, p, n) => m._s88_load_card(name, j, p, n), c.json || '{}', c.buf); m._free(name); }
+  const P = G.S88Engine.pieces(m), read = P.open({ lib, tables, cards: await Promise.all(r.cards.map(inHand)) });
   return {
     rate,
-    call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } },
+    call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(P.run(read, () => m.UTF8ToString(m._s88_call(a, b)))); } finally { m._free(a); m._free(b); } },
     process: (/** @type {number} */ n) => { m._s88_process(n); const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2; return [m.HEAPF32.subarray(l, l + n), m.HEAPF32.subarray(r, r + n)]; },
     status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))),
     free: () => {},
@@ -864,7 +876,7 @@ window.S88Web = {
   // Count borrowers without handing a test a reference to their nodes.
   get guestCount() { return guests.size; },
   // a take by its frames (section 44.12): part k of it (65536 frames at most, interleaved) or null; a piece put in
-  takePart: async (/** @type {number} */ take, /** @type {number} */ k) => { await (booted || (booted = boot())); return post({ type: 'takePart', take, k }); },
+  takePart: async (/** @type {number} */ take, /** @type {number} */ k) => { await (booted || (booted = boot())); return takePart(take, k); },
   takePut: async (/** @type {number} */ take, /** @type {any} */ meta, /** @type {Float32Array} */ x) => { await (booted || (booted = boot())); const data = x.slice(); return post({ type: 'takePut', take, meta, data }, [data.buffer]); },
   // Keep preview transport, patch state and automation out of the project.
   /** @param {string} json @param {(steps:number)=>void} position @param {()=>void} ended */
@@ -899,7 +911,7 @@ window.S88Web = {
   },
   // An engine of its own beside the project's, wavetables and all, for a lab that plays (the Drone Lab). Its sound goes
   // where the caller connects it. status: about 30 a second; failed: once, and the engine is gone.
-  // samples(): the sample ROM and the neural cards too (some 40 MB, so only when a song asks for them), once they are in.
+  // samples(): the sample ROM and the neural cards too, once they are in.
   // card(name): a card of samples (M.CARD_BITS) put in
   /** @param {{ signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }} [o] */
   async engine(o = {}) { // (while there is one, the page's audio is not opened again under it)
@@ -907,7 +919,7 @@ window.S88Web = {
     o.signal?.throwIfAborted();
     const ac = /** @type {AudioContext} */ (ctx);
     start();
-    const [json, rom] = await Promise.all([M.bankIndex('tables.json'), M.tableBytes()]), bytes = rom.slice(0);
+    const waves = await M.bank('tables');
     const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm: wasmBytes } });
     let id = 0, gone = false;
     /** @type {Map<number, (x: any) => void>} */ const waiting = new Map();
@@ -933,25 +945,24 @@ window.S88Web = {
     n.port.onmessage = ({ data }) => {
       if (data.type === 'error') fail(data.message);
       else if (data.type === 'result') { const f = waiting.get(data.id); waiting.delete(data.id); if (f) f(JSON.parse(data.json)); }
+      else if (data.type === 'need') void give(n.port, data.list);
       else if (data.type === 'status' && o.status) o.status(JSON.parse(data.json));
     };
-    ask({ type: 'tables', json, bytes }, [bytes]);
+    ask({ type: 'tables', json: waves.json, bytes: waves.bytes });
     const samples = async () => {
       await window.S88Web?.banks?.();
-      if (roms.lib) { const b = roms.lib.buf.slice(0); await ask({ type: 'library', json: roms.lib.json, bytes: b }, [b]); }
+      if (roms.lib) await ask({ type: 'library', json: roms.lib.json, bytes: roms.lib.bytes });
       for (const c of roms.pnet || []) { const b = c.buf.slice(0); await ask({ type: 'card', name: c.name, json: '{}', bytes: b }, [b]); }
-    };
-    const singerMan = async () => {
-      await bringMan();
-      const c = roms.pnet?.find(x => x.name === 'singer-man'), b = c?.buf.slice(0);
-      if (b) await ask({ type: 'card', name: 'singer-man', json: '{}', bytes: b }, [b]);
     };
     // (a card of samples that a song asks for by its bit in song.machine: this engine does not have the project's)
     const card = async (/** @type {string} */ name) => {
-      const file = 'cards/' + name.toLowerCase(), had = M.cardBytes[name];
-      const [text, b] = had ? [had.json, had.bytes.slice().buffer] : await Promise.all([fetch(file + '.json').then(r => r.text()), fetch(file + '.bin').then(r => r.arrayBuffer())]);
-      await ask({ type: 'card', name, json: text, bytes: b }, [b]);
+      const file = 'cards/' + name.toLowerCase();
+      const c = M.cardBytes[name] || await Promise.all([fetch(file + '.json').then(r => r.text()), fetch(file + '.bin').then(r => r.blob())]).then(([json, blob]) => ({ json, blob, samples: [] }));
+      cardFiles.set(name, c.blob);
+      await ask({ type: 'card', name, json: c.json, bytes: c.blob.size });
     };
+    // (his net is asked for by the song that has him, like any piece: here it is fetched before that song plays)
+    const singerMan = async () => { await net('cards/singer-man.bin').catch(() => null); };
     return { samples, card, singerMan, node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
   },
   masterScope(){
@@ -1000,7 +1011,7 @@ window.S88Web = {
   output: () => node, // (what plays the song, to look at)
   revive, // (the engine's node made again, as after a failure: what onprocessorerror runs; the tests run it by hand)
   async loadStudioBanks() {
-    await Promise.all([M.loadLibrary(),loadBanks(null)]);
+    await Promise.all([M.loadLibrary(),loadBanks()]);
   },
   ready: () => booted || (booted = boot()),
   banks: async () => { await (booted || (booted = boot())); await banked; }, // (the ROMs in the engine: the bridge waits on them before it reads the engine's samples)

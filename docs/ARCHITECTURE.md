@@ -168,7 +168,7 @@ Run `node tests/vse88.test.mjs` to compare the two implementations in WebAssembl
 
 For the installed web app, `node tools/build.mjs web` makes a copy of `ui` for a site of its own. It writes the build's version into every address and into the service worker, `sw.js`. The worker keeps every file the app needs, so the app works with no connection. The build also joins each page's scripts and styles, and packs the data it starts with, so a page makes about 20 requests instead of hundreds; the worker's files come in a few packs too ([web-bundle.mjs](../tools/targets/web-bundle.mjs)). `ui` itself stays in separate files and needs no build. A page's scripts must stay in the list the page names, for the build to find them.
 
-The engine and the screen share one download of the wavetables. The worklet gets a copy, so the original stays readable.
+The engine and the screen share one download of the wavetables, which the page keeps as a file.
 
 `?studio=acid`, `?studio=pulse` and `?studio=loss` open those studios. The copy also has small pages at two old addresses, `acid.html` and `machine.html`, that lead to the same places.
 
@@ -182,6 +182,33 @@ These tests serve `dist/web`, so make it first:
 | `node tests/browser/run.mjs pwa-recovery` | A phone that still has the first Acid release gets the current one, and its draft |
 
 The first Acid releases registered a bare `sw.js` that served one saved page for every address, so they cannot say that they are out of date. A visit to `acid.html` or `?refresh=acid` on such a phone reopens that window in the current page. Its other tabs are left alone. The current worker registers as `sw.js?editor=1`.
+
+## Sounds a piece at a time
+
+The engine has a fixed memory of 64 MB, so it does not hold the banks. The page keeps `samples.wav`, `tables.wav` and the cards as files (Blobs), and gives an engine their lists alone. When a song is made ready, the engine says which pieces it lacks (`s88_need`), the page sends them, and what no song reads is given back ([Pieces.h](../src/stellate88/Pieces.h), [StudioPieces.cpp](../src/stellate88/StudioPieces.cpp), [post.js](../wasm/post.js)). PLAY waits for them, two seconds at most. A sound that is asked for while the song plays comes in when its piece does. The program and the plug-ins read from their own files, by the same lists.
+
+### Long recordings
+
+A minute of a take is 22 MB. So a take longer than 262,144 frames (5.5 seconds) stays in the page's storage once it is kept there, and the engine has a few seconds of it at a time, about 4 MB for a clip that plays ([StudioStreams.cpp](../src/stellate88/StudioStreams.cpp), [takes.js](../ui/takes.js)).
+
+A take is stored in parts of 65,536 frames, the same in the engine and in IndexedDB. The page puts a long one in as its length alone (`takePut` with `away: 1`). Each part is then a piece like any other, in the file `take/<id>`. A part that is not there is silent.
+
+| What happens | Which parts are in the engine |
+| --- | --- |
+| The song is open | the first 0.75 seconds of each clip, all the time, and 3 seconds from where PLAY would start |
+| It plays | the next 3 seconds of every clip, worked out along the song: its loop, its scenes and the clip's own loops are followed round |
+| It is sent to another bar | 3 seconds from that bar, as soon as it is asked for. PLAY waits for them. While the song plays, it goes there at the next bar line |
+| A clip is reversed | the same, from the end back |
+| A clip is stretched or straightened | the same, through the clip's own map, with a margin for the stretch's windows |
+| A part was last wanted 2 seconds ago | it is let go |
+
+Some things read a take from end to end, so it is brought in whole: a clip whose singing is changed, a loop of the looper, the Tape Table's tape and the free clips. An edit, a hash or a cube made from a take asks for all of it first, and it is let go afterwards. The picture of a take, a song's file and an export read the page's storage instead.
+
+If the page is late, that stretch of the clip is silent, and the take comes in where it should be by then. Nothing is played late or out of time. The edge is not faded, so it can click. A part that storage cannot read is asked for again each second.
+
+A take that is still being recorded is whole in the engine until it is kept. The recordings that come with the program are whole too. The plug-ins and the Mac app do not use this: their takes are in their own memory.
+
+`node tests/streams.test.mjs` plays each kind of clip both ways and compares every sample.
 
 ## Kinds of sound
 

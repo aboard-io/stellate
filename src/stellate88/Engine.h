@@ -781,6 +781,9 @@ private:
     // ---- the AUDIO track (section 44): its clips over a span; the song's place (sixteenths from its first bar) at a
     // transport position (in a scene's loop: under the first section that plays it), and where that place next jumps
     void renderClips(int t, int i0, int i1);
+public:
+    void clipsAhead(double secs, int bar, const struct ClipPlan& next, std::vector<struct TakeSpan>& out) const; // (StudioStreams.cpp)
+private:
     double songSteps(int t, double p16, double& wrap) const;
     const float* inL = nullptr; const float* inR = nullptr;
     const float* inputKey = nullptr; // optional mono key from an effect host
