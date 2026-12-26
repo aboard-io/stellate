@@ -899,15 +899,15 @@ inline bool soloBlown(const Patch& P) {
     for (const auto& o : P.ops) { if (o.type == OP_OFF) continue; ++on; if (o.type == OP_WIND || o.type == OP_BRASS) ++blown; }
     return on == 1 && blown == 1;
 }
-// A patch that is one guitar (a GUITAR and nothing else, or two of one model: a twelve-string's courses): its first operator's
+// A patch that is one guitar (a GUITAR and nothing else, or two of one model: a twelve-string's courses. Three or four are a stack of voices, not a hand's strings): its first operator's
 // index, else -1. A guitar's strings are
 // each one voice: a note on a string still sounding stops it, or (held, near) slurs on it (Engine.cpp noteOn)
 inline int soloPlucked(const Patch& P) {
-    int at = -1;
+    int at = -1, on = 0;
     for (int k = 0; k < int(P.ops.size()); ++k) {
         const auto& o = P.ops[size_t(k)];
         if (o.type == OP_OFF) continue;
-        if (o.type != OP_GUITAR || (at >= 0 && o.wave != P.ops[size_t(at)].wave)) return -1;
+        if (++on > 2 || o.type != OP_GUITAR || (at >= 0 && o.wave != P.ops[size_t(at)].wave)) return -1;
         if (at < 0) at = k;
     }
     return at;
