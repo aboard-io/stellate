@@ -261,6 +261,11 @@ void control(Mem m, const Ctl& c, bool first) {
     if (contra) fc *= 1 + .44 * std::clamp((d - 12) / 4., 0., 1.);
     // (the top of the second register and the altissimo sound near the cutoff: their own resonance must still come
     // back, so the end there is taken to reflect up to a little over the note, as the short tube's few holes do)
+    // each fingering of a clarinet opens holes of its own, so each note has a colour of its own: the holes' cutoff moves up
+    // and down a little from key to key, the same each time. (All alike, it was synthetic. The spread is fitted to the
+    // recorded clarinet's, note to note; which note is the brighter is a guess: docs/WIND.md 20)
+    static constexpr float COLOUR[19] = { .1f, -.6f, .7f, -.2f, .9f, -.9f, .3f, .8f, -.7f, .2f, -.4f, 1.f, -.8f, .5f, -.1f, -1.f, .6f, -.5f, .9f };
+    if (S.cyl) fc *= s88m::pow(2.0, .45 * double(COLOUR[((c.note - int(horn.low)) % 19 + 19) % 19]));
     if (fc < 1.5 * hz) fc = 1.5 * hz;
     // ---- the player
     const float vel0 = row == 10 || uilleann ? .7f + .1f * clip(c.vel, 0, 1) : clip(c.vel, 0, 1); // (a bag blows alike, however the fingers fall)
@@ -294,6 +299,10 @@ void control(Mem m, const Ctl& c, bool first) {
     // speaks. In step, the reed stopped beating under BREATH 65 and the note was louder, duller and sharp)
     const float knee = float(FITP("bknee", .6)), hush = !S.paired && !S.cyl && B < knee ? knee * float(s88m::pow(double(B / knee), FITP("bexp", .35))) * clip(B * 12 - .9f, 0, 1) : B;
     S.gamT = 0.75f * hush / kR * float((high ? std::max(1.16, fGamS) : fGamS) * s88m::pow(double(share), fGamV));
+    if (S.cyl && vel < .8f) { // (a soft clarinet is blown so near its threshold that the reed no longer beats: nearly a sine, the third
+        const float soft = 1 - vel / .8f; // partial 20 dB down. Ours beat on at any touch. The twelfths speak less readily, so are eased less)
+        S.gamT *= 1 - (mode == 1 ? .25f : .1f) * soft * soft;
+    }
     S.nzT = clip(o.breath / 100, 0, 1);
     S.grT = c.growl >= 0 ? c.growl : clip(o.snap / 100, 0, 1);
     S.trT = clip(c.posZ + 0.05f * bend, 0, 1);
@@ -363,7 +372,14 @@ void control(Mem m, const Ctl& c, bool first) {
         S.lead = float(FITP("slead", .4)); S.leadK = float(s88m::exp(-1 / (.09 * rt))); S.leadW = float(hz / sr);
     }
     // ---- the reed (its constants from the lip as it is now, set again each block)
-    const float e = clip(S.emb, 0, 1);
+    // (a clarinet's lip is never quite still: its loudness and pitch stay put, but its brightness wanders. Three slow swings, begun
+    // where this breath's dice put them, sized to the recorded clarinet's)
+    float lip = 0;
+    if (S.cyl) {
+        const float a = float(S.t), from = float(S.seed % 997) * .0063f;
+        lip = .021f * (s88m::sin(5.3f * a + from) + .8f * s88m::sin(9.7f * a + 2 * from) + .6f * s88m::sin(17.f * a + 3 * from));
+    }
+    const float e = clip(S.emb + lip, 0, 1);
     const float hE = float(s88m::pow(2.0, 0.5 - 2.0 * e)); // the lip's rest opening: 1.4 loose .. 1 .. 0.35 tight
     // a bite: the lip itself presses the reed toward the lay, its tip opening closes and at the end the reed chokes
     const float bite = e < 0.7f ? 0 : (e - 0.7f) / 0.3f;
