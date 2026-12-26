@@ -339,16 +339,19 @@ async function loadBanks() {
 /** the nets that sing and speak (cards/singer.bin, singer-man.bin, vox-ml.bin), each fetched once, by the first song that has it
  *  @type {Map<string, Promise<Blob>>} */
 const nets = new Map();
+/** what the page says of a SINGER's card: without it SUNG sings the notes, so it says so, and offers it again (ui/daw-voice.js)
+ *  @param {string} file @param {'loading' | 'in' | 'missing'} state */
+function singerCard(file, state, why = '') {
+  const who = /singer(-man)?\.bin$/.exec(file); if (!who) return;
+  M[who[1] ? 'hisCard' : 'herCard'] = { state, why }; if (M.onSingerCard) M.onSingerCard(state);
+}
 /** @param {string} file */
 function net(file) {
   let p = nets.get(file); if (p) return p;
-  const who = /singer(-man)?\.bin$/.exec(file);
-  // (without a SINGER's card SUNG sings the notes, so the page says so, and offers it again: ui/daw-voice.js)
-  const say = (/** @type {'loading' | 'in' | 'missing'} */ state, why = '') => { if (!who) return; M[who[1] ? 'hisCard' : 'herCard'] = { state, why }; if (M.onSingerCard) M.onSingerCard(state); };
-  say('loading');
+  singerCard(file, 'loading');
   p = fetch(file, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return r.blob(); });
   nets.set(file, p);
-  p.then(() => say('in'), e => { nets.delete(file); say('missing', String(e && e.message || e)); console.warn('STELLATE 88: ' + (e.message || e)); });
+  p.catch(e => { nets.delete(file); singerCard(file, 'missing', String(e && e.message || e)); console.warn('STELLATE 88: ' + (e.message || e)); });
   return p;
 }
 /** THE SINGER's card, or the man's, tried again. True when the engine may have it @param {'woman' | 'man'} [who] */
@@ -376,6 +379,7 @@ async function give(port, list) {
     if (!l.length) return;
     const got = await Promise.all(l.map(([id, ...what]) => piece(...what).then(b => /** @type {const} */ ([id, b]), () => /** @type {const} */ ([id, null]))));
     port.postMessage({ type: 'pieces', list: got }, /** @type {ArrayBuffer[]} */ (got.map(x => x[1]).filter(Boolean)));
+    l.forEach(([, file], k) => { if (got[k][1] !== null) singerCard(file, 'in'); }); // (whatever the engine is asked from here on, it has the card)
   }));
   if (node && port === node.port && list.some(x => x[1].startsWith('take/')) && /"sung":/.test(JSON.stringify(M.song?.tracks.map((/** @type {any} */ t) => t.clips)))) void sungJobs(node); // (a sung clip waited for all of its take)
 }
