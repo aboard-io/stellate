@@ -223,6 +223,21 @@
     "voice.vibDelay"
    ]
   },
+  "voice.phrasing": {
+   "about": "Sets how much the engine SINGER phrases as a person does. She comes early and late, slides, swells, and breathes. The genre of the song says in which way.",
+   "args": {
+    "value": "The amount. At 0 she keeps to the notes."
+   },
+   "units": {
+    "value": "%"
+   },
+   "needs": "a VOICE operator",
+   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.engine value=6\nvoice.phrasing value=50",
+   "see": [
+    "voice.engine",
+    "voice.vib"
+   ]
+  },
   "voice.vibDelay": {
    "about": "Sets how long a note takes to reach its full vibrato.",
    "args": {

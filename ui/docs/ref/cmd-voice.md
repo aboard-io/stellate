@@ -70,6 +70,7 @@ Table: Commands on this page
 | [`voice.pathClear`](#voice-pathclear) | Removes every point of the path and turns it off. |
 | [`voice.pathLoop`](#voice-pathloop) | Sets what happens at the end of the path of the vowel. |
 | [`voice.pathOn`](#voice-pathon) | Turns the path of the vowel on or off. |
+| [`voice.phrasing`](#voice-phrasing) | Sets how much the engine SINGER phrases as a person does. |
 | [`voice.pull`](#voice-pull) | Sets how far every vowel moves toward the point in the vowel square. |
 | [`voice.rate`](#voice-rate) | Sets how fast the words go by. |
 | [`voice.rd`](#voice-rd) | Sets how the vocal folds close, from pressed to breathy. |
@@ -1661,6 +1662,35 @@ song.tracks[6].patch.ops[0].morph.on: was 1, now 0
 ```
 
 See also: [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.pathClear`](cmd-voice.md#voice-pathclear).
+
+## voice.phrasing
+
+```text
+voice.phrasing value=NUMBER
+```
+
+Sets how much the engine SINGER phrases as a person does. She comes early and late, slides, swells, and breathes. The genre of the song says in which way.
+
+Table: Arguments of voice.phrasing
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 % | 80 | The amount. At 0 she keeps to the notes. |
+
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.engine value=6
+voice.phrasing value=50
+```
+
+```result
+song.tracks[6].patch.ops[0].phrasing: was 80, now 50
+```
+
+See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.vib`](cmd-voice.md#voice-vib).
 
 ## voice.pull
 

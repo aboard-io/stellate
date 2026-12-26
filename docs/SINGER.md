@@ -205,6 +205,19 @@ Still weak:
 - A note before a breath sounds cut short.
 - "Row" has a pinched, buzzing start. That is the voice.
 
+### In the engine
+
+`SingerPhrase` reads a whole song, and the planner sings what it read. It is the same as `phrase.py` on ten cases: times to
+0.00002 s, tune to 0.002 of a semitone, level and breath to 0.02 dB. The chance is the same too: every draw belongs
+to its note (`Dice`), so one more sound does not change all that follow. After a change to `phrase.py` or
+`habits.json`, run
+
+    python -I tools/sing/phrasing/to_engine.py            # SingerHabits.inc, and what the test compares with
+    build/engine/s88singer phrase
+
+What differs: Python's slow wandering of pitch and vibrato is `SingerLife`'s here, with the same sizes. How it is used is in
+[Phrasing](#phrasing).
+
 ### Doing it again
 
 `gather.py` takes a recording to rows, `words.py` and `fast_words.py` place the sounds of known words, and `pool.py`
@@ -219,6 +232,7 @@ She is the seventh engine of a VOICE operator, SINGER (6), beside SUNG. The file
 
 | File | What it does |
 |---|---|
+| `SingerPhrase` | How a singer phrases a whole song, read before it plays |
 | `SingerPlan` | Words and notes to the plan of `tools/sing/plan`, a syllable at a time |
 | `SingerNet` | The card, and the net that makes 5 ms frames |
 | `SingerLife` | What `learned/life.py` adds: small strays, the ends of phrases, breaths taken |
@@ -227,17 +241,31 @@ She is the seventh engine of a VOICE operator, SINGER (6), beside SUNG. The file
 | `SingerTrack` | Her place on a track: which notes, which words, how loud, where |
 
 **One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. The
-patch's filter and envelope do not reach her. From a chord she takes the highest note. A choir, a mangle's layer, and an
-engine without her card sing with SUNG.
+patch's filter and envelope do not reach her. From a chord she takes the highest note. A choir, a mangle's layer, SAY IT, a
+second SINGER in one patch, and an engine without her card sing with SUNG.
 
 **Time.** A song schedules her track 1.7 s ahead, so she knows the next words, and how long each note is. Her
 consonants are early and her vowel is on the beat. A frame takes twelve pieces of work, spread evenly over its 5 ms, on
 the audio thread. Nothing is made there: no memory, no locks. The clock is samples, so a song, a live set and an export
 are the same, in blocks of any size. The rate changes only the last step.
 
-- A change of words or notes reaches her up to 1.7 s late. The controls below act at once.
-- A change of tempo moves what she was given, so she stays on the beat (`Line::paced`).
-- Another pattern, asked for as the first plays, does take over on its bar: what she was given after it is unsung.
+**A song's notes are kept by their place in the song**, and the plan is made from them. Whatever moves them throws away what
+is planned and has not begun, and it is planned again. One idea serves them all:
+
+- A tempo, or a curve of it: she stays on the beat.
+- Another pattern, a section, a mute, another song: it takes over on its bar, and what she was given after it is unsung.
+- Stop, a seek, playing again: everything goes, and the same place is sung the same.
+- A key played by hand while the song plays: she sings it, then goes on with the song.
+
+A change of words or notes reaches her up to 1.7 s late. The controls below act at once, but for PHRASING, which needs
+the next notes.
+
+**Several singers** share the work of catching up. In WebAssembly, in blocks of 128 (2.67 ms), four who begin together took
+4.5 ms in the worst block; now 1.4 to 1.6 ms, and 0.55 on average.
+
+**The card** is read once for all engines, under a lock, and refused if a number in it cannot be. When it does not come, the page
+says so beside the words, and can fetch it again (`loadSinger`). A film, a deck, karaoke and an export use the same card.
+The engine's `singer` command says whether it is in, and which tracks are hers.
 
 **By hand** nothing is known ahead, and she does this:
 
@@ -247,6 +275,7 @@ are the same, in blocks of any size. The rate changes only the last step.
 - Each key takes the next syllable of the words. On `-`, or on a second key while one is down with no word to sing,
   the vowel moves to the new pitch at once.
 - No breath is taken, and she does not grow softer to a phrase's end, for the end is not known.
+- All notes off, and all sound off, let go of every key.
 
 **Her range.** She was recorded speaking, and is at home from G3 to E5. If less than 80 % of a track's notes are there,
 the whole track is moved by the octaves that suit it best. Set `COARSE` and the tune goes where it is put.
@@ -259,10 +288,41 @@ the whole track is moved by the octaves that suit it best. Set `COARSE` and the 
 | Effort | `effort` | 50 | Softer and darker, or louder and brighter: her own way, learned |
 | Air | `singRing` | 0 | The top over 7.5 kHz. She has none; this is `widen`'s guess |
 | Consonants ahead | `cons` | 50 | How long consonants take before the beat: 0 the least, 100 twice as long |
-| Vibrato | `speech.vib` | 0 | 100 is 50 cents either way. `vibRate`, and `vibDelay` to when it is whole |
+| Phrasing | `phrasing` | 80 | How much she sings as a person does. 0 keeps to the notes |
+| Vibrato | `speech.vib` | 0 | 100 is 50 cents either way. `vibRate`, and `vibDelay` to when it is whole. Over 0, it takes the place of phrasing's own |
 | Move, tune | `singCoarse`, `singFine` | 0 | Steps and cents |
 
-Velocity makes her louder, by `vel`. `BEND` bends her. The other settings of a VOICE do nothing here.
+Velocity makes her louder, by `vel`. `BEND` bends her. A note's own lead (`cl`) begins its consonants that much earlier. The
+other settings of a VOICE do nothing here.
+
+### Phrasing
+
+One control, `PHRASING` (SPL `voice.phrasing`). The way is the genre's: `cast.json` gives each vocal style one of SONG,
+FOLK, PATTER and POPULAR, and choosing SINGER takes the song's (`phraseAs`, 0 to 3; FOLK where nothing says).
+
+- **A written song** is read when it is set, off the audio thread: phrases, breaths, which words lean, which come again. Each
+  pattern is a song of its own, read four times over, so a loop is not sung twice the same.
+- **Patter** gets half of what is asked, so 0.4 at rest: more did not sound better. Where the usual word goes by in under
+  0.22 s, she sings patter whatever the genre.
+- **By hand** she has what can be known as a key goes down: the slide to it, the scoop, when the vibrato starts, louder for a
+  higher note than the last ones, softer for the same syllable again.
+- A track that sings another track's words sings them unphrased.
+
+### With a band
+
+Heard alone her words are told apart: 97 % of them. In a band it was half. So the mixer makes room (`mix.voiceRoom`,
+`ui/os/app/mix.js`): on each part with chords or a tune, a SURGICAL EQ keyed by her track goes down 4 dB at 2.5 kHz and
+3 dB at 800 Hz while she sings, and only then. She gets 3 dB at 2.2 kHz and 1.5 dB of level. A written song with words
+gets it after SMART MIX, for any solo voice.
+
+| New River, the words written down by blind listeners | Right | Clear, out of 10 |
+| --- | --- | --- |
+| As it was | 49 % | 3.8 |
+| The two bells | 68 % | 4.5 |
+| The bells, her EQ and her level | 82 % | 6.7 |
+| Her alone | 97 % | 8.8 |
+
+Six hearings each, of one song. `node tools/listen/ears.mjs words` counts them.
 
 **What was measured** (25 December 2026, an M-series Mac with much else running):
 
@@ -275,7 +335,8 @@ Velocity makes her louder, by `vel`. `BEND` bends her. The other settings of a V
 - A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.85 MB; all of them share 4.4 MB.
 - The card is 2.1 MB to fetch. Her noises are made once, in 20 ms, off the audio thread.
 
-`build/engine/s88singer` checks the first four (`cost` measures). `node tests/singer.test.mjs` plays her in a track.
+`build/engine/s88singer` checks the first four and the phrasing (`cost` measures). `node tests/singer.test.mjs` plays her in a
+track, and `node tests/singer-play.test.mjs` does to her what people do: stops, jumps, tempos, other songs, keys.
 `node tools/sing/engine/hear.mjs` writes a phrase or a song, as the engine sings it.
 
 ## A new voice

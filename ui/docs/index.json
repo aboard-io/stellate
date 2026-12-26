@@ -17080,7 +17080,7 @@
   "group": "Commands",
   "number": "7.121",
   "path": "ref/cmd-mix",
-  "cells": 50,
+  "cells": 51,
   "heads": [
    {
     "id": "fx-add",
@@ -17281,6 +17281,10 @@
    {
     "id": "mix-tape",
     "text": "mix.tape"
+   },
+   {
+    "id": "mix-voiceroom",
+    "text": "mix.voiceRoom"
    },
    {
     "id": "mix-wander",
@@ -21144,7 +21148,7 @@
   "group": "Commands",
   "number": "7.142",
   "path": "ref/cmd-voice",
-  "cells": 81,
+  "cells": 82,
   "heads": [
    {
     "id": "voice-aim",
@@ -21369,6 +21373,10 @@
    {
     "id": "voice-pathon",
     "text": "voice.pathOn"
+   },
+   {
+    "id": "voice-phrasing",
+    "text": "voice.phrasing"
    },
    {
     "id": "voice-pull",
