@@ -1,0 +1,4 @@
+{"about": "Long notes, with vibrato asked for: does a held vowel live, and stay one person", "tempo": 60,
+ "vibrato": {"rate": 5.5, "depth": 35, "delay": 0.5}, "notes": [
+ ["A3", 3, "snow"], ["C4", 1, "on"], ["D4", 1, "the"], ["E4", 3, "moon"], ["r", 1],
+ ["G4", 2, "no"], ["E4", 1, "-"], ["D4", 1, "sound"], ["C4", 1, "at"], ["A3", 4, "all"]]}

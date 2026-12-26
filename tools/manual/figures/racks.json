@@ -38,5 +38,26 @@
         822
       ]
     ]
+  },
+  "racks-whole": {
+    "address": "#rack:model-d/in",
+    "do": [
+      "wait:2500",
+      "frame:on",
+      "eval:(async () => { const RS = window.S88RackStudio; window.S88App.U.track = RS.state.track; await window.S88C.exec('rack.module', { def: RS.state.data.modules.find(d => d.title === 'CABINET 901 LFO') }); return 1; })()",
+      "wait:3500"
+    ],
+    "part": [
+      300,
+      150,
+      1140,
+      740
+    ],
+    "pad": 0,
+    "marks": [
+      "css=.wh-face",
+      "css=.wh-plate",
+      "css=.rc-at:not(.is-whole)"
+    ]
   }
 }

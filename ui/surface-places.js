@@ -46,7 +46,7 @@ function meaning(id) {
 const FIRST = [['world.sounds', 'surface-first-sound'], ['world.genres', 'surface-first-genre'], ['rooms.lessons', 'surface-first-lesson']];
 
 /** Everything there is, in the order of the plan (ui/surface-plan.js): the song as its sound flows, then the studios, the library and the
- * manual. rooms: [{ id, name }] a page of its own each. groups: { id, name, items } of studios, racks and lessons. book: the parts
+ * manual. rooms: [{ id, name }] a page of its own each. groups: { id, name, items, families } of studios, racks and lessons. book: the parts
  * of the manual, { id, title, chapters: [{ id, name }] }. shelves: those of the library */
 function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }) {
   const s = song(), leaf = (id, q, kind, name = q.name()) => ({ id, name, kind });
@@ -60,13 +60,13 @@ function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }
   ];
   const over = ['chords', 'moves', 'video', 'mix'].map(tab => leaf(tab, OF_SONG[tab], tab));
   const folder = (id, name, children, kind = 'work', more) => ({ id, name, kind, children, ...more });
-  /** studios of a kind, racks or lessons. first: those whose pictures stand for it */
-  const roomsOf = ({ id, name, items, first = items.slice(0, 40) }) => folder('rooms.' + id, name,
-    items.map(e => ({ id: e.id, name: e.name, kind: 'studio' })), 'studios', { data: { first: first.map(e => e.id) } });
+  /** studios of a kind, racks or lessons. first: those whose pictures stand for it. families: there are so many that they stand in these */
+  const roomsOf = ({ id, name, items, first = items.slice(0, 40), families }) => folder('rooms.' + id, name,
+    families ? families.map(roomsOf) : items.map(e => ({ id: e.id, name: e.name, kind: 'studio' })), 'studios', { data: { first: first.map(e => e.id) } });
   return { id: 'all', name: msg('app-everything'), kind: 'work', children: [
     { id: 'whole', name: g.nice(s.name), kind: 'whole', children: [
       { id: 'song', name: msg('app-song'), kind: 'arrangement' }, ...over, ...tracks,
-      ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first' })) : []), ...shared,
+      ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first', data: { door: true } })) : []), ...shared,
       leaf('master', OF_MIX.master, 'master'),
     ] },
     folder('rooms', msg('shelves-studios'), [folder('rooms.own', msg('studio-rooms'), rooms.map(r => ({ ...r, kind: 'room' })), 'studios', { data: { first: rooms.map(r => r.id) } }),
@@ -125,7 +125,7 @@ const TO_SIDE = { kind: 'library', to: 'side' }, TO_SONG = { id: 'song', to: 'ma
 const classic = {
   name: 'classic',
   about: 'The browser at the left, the song as tracks, and under it the dock: a clip, the devices of a track, or the mixer.',
-  area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [264, '*'], rows: [HIGH, '*', TABS, 372],
+  area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [248, '*'], rows: [HIGH, '*', TABS, 372],
   regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, dock: DOCK, work: { opened: true, drag: true, head: false } },
   layers: { room: { over: ['main', 'dock', 'work'], size: 'all' } },
   routes: [TO_SIDE, ...WINDOWS, TO_SONG, { to: 'work' }],
@@ -148,8 +148,8 @@ const phone = {
   routes: [...WINDOWS, { to: 'main' }],
   narrow: [],
 };
-/** what has a screen to itself on the map, without the places beside it as tabs */
-const ALONE = ['room', 'shelf', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
+/** what has a screen to itself on the map, without the places beside it as tabs: there are hundreds of racks beside a rack */
+const ALONE = ['room', 'studio', 'chapter', 'shelf', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
 const map = {
   name: 'map',
   about: 'Everything on one map to zoom. What is opened grows from where it is.',

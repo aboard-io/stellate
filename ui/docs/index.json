@@ -460,7 +460,7 @@
  {
   "name": "studio-window",
   "title": "The window",
-  "about": "The window has a bar at the top, a list of places at the left and the song beside it. The editor for what you choose opens under the song. A second view, the map, shows the same places as boxes on one surface.",
+  "about": "The window has a bar at the top, a list of places at the left and the song beside it. The editor for what you choose opens under the song. A second view, the map, shows all of it on one surface that you zoom.",
   "part": "studio",
   "group": "The Window",
   "number": "2.1",
@@ -2708,6 +2708,15 @@
    {
     "id": "adding-and-removing-modules",
     "text": "Adding and removing modules"
+   },
+   {
+    "id": "whole-instruments",
+    "text": "Whole instruments"
+   },
+   {
+    "id": "taking-an-instrument-apart",
+    "text": "Taking an instrument apart",
+    "sub": 1
    },
    {
     "id": "sending-parts-of-a-rack-to-the-mixer",
@@ -14280,7 +14289,7 @@
   "group": "Commands",
   "number": "7.109",
   "path": "ref/cmd-design",
-  "cells": 50,
+  "cells": 51,
   "heads": [
    {
     "id": "design-add",
@@ -14489,6 +14498,10 @@
    {
     "id": "design-use",
     "text": "design.use"
+   },
+   {
+    "id": "design-whole",
+    "text": "design.whole"
    },
    {
     "id": "design-wire",
@@ -17080,7 +17093,7 @@
   "group": "Commands",
   "number": "7.121",
   "path": "ref/cmd-mix",
-  "cells": 50,
+  "cells": 51,
   "heads": [
    {
     "id": "fx-add",
@@ -17281,6 +17294,10 @@
    {
     "id": "mix-tape",
     "text": "mix.tape"
+   },
+   {
+    "id": "mix-voiceroom",
+    "text": "mix.voiceRoom"
    },
    {
     "id": "mix-wander",
@@ -19516,7 +19533,7 @@
   "group": "Commands",
   "number": "7.135",
   "path": "ref/cmd-tabletop",
-  "cells": 23,
+  "cells": 33,
   "heads": [
    {
     "id": "tabletop-add",
@@ -19525,6 +19542,10 @@
    {
     "id": "tabletop-bars",
     "text": "tabletop.bars"
+   },
+   {
+    "id": "tabletop-bring",
+    "text": "tabletop.bring"
    },
    {
     "id": "tabletop-choose",
@@ -19547,6 +19568,10 @@
     "text": "tabletop.gesture"
    },
    {
+    "id": "tabletop-learn",
+    "text": "tabletop.learn"
+   },
+   {
     "id": "tabletop-level",
     "text": "tabletop.level"
    },
@@ -19567,6 +19592,22 @@
     "text": "tabletop.off"
    },
    {
+    "id": "tabletop-pattern",
+    "text": "tabletop.pattern"
+   },
+   {
+    "id": "tabletop-pegs",
+    "text": "tabletop.pegs"
+   },
+   {
+    "id": "tabletop-pin",
+    "text": "tabletop.pin"
+   },
+   {
+    "id": "tabletop-pins",
+    "text": "tabletop.pins"
+   },
+   {
     "id": "tabletop-place",
     "text": "tabletop.place"
    },
@@ -19583,8 +19624,20 @@
     "text": "tabletop.print"
    },
    {
+    "id": "tabletop-printall",
+    "text": "tabletop.printAll"
+   },
+   {
     "id": "tabletop-set",
     "text": "tabletop.set"
+   },
+   {
+    "id": "tabletop-shift",
+    "text": "tabletop.shift"
+   },
+   {
+    "id": "tabletop-slide",
+    "text": "tabletop.slide"
    },
    {
     "id": "tabletop-string",
@@ -19601,6 +19654,10 @@
    {
     "id": "tabletop-turn",
     "text": "tabletop.turn"
+   },
+   {
+    "id": "tabletop-unpin",
+    "text": "tabletop.unpin"
    },
    {
     "id": "tabletop-untie",
@@ -21180,7 +21237,7 @@
   "group": "Commands",
   "number": "7.142",
   "path": "ref/cmd-voice",
-  "cells": 81,
+  "cells": 83,
   "heads": [
    {
     "id": "voice-aim",
@@ -21407,6 +21464,10 @@
     "text": "voice.pathOn"
    },
    {
+    "id": "voice-phrasing",
+    "text": "voice.phrasing"
+   },
+   {
     "id": "voice-pull",
     "text": "voice.pull"
    },
@@ -21461,6 +21522,10 @@
    {
     "id": "voice-style",
     "text": "voice.style"
+   },
+   {
+    "id": "voice-sung",
+    "text": "voice.sung"
    },
    {
     "id": "voice-tongue",
@@ -22371,7 +22436,7 @@
   "part": "play",
   "group": "Play",
   "number": "8.1",
-  "cells": 4,
+  "cells": 5,
   "heads": [
    {
     "id": "purpose",
@@ -22475,6 +22540,30 @@
     "sub": 1
    },
    {
+    "id": "the-table",
+    "text": "The Table"
+   },
+   {
+    "id": "the-clockwork-drum-machine",
+    "text": "The clockwork drum machine",
+    "sub": 1
+   },
+   {
+    "id": "wheels-and-their-time",
+    "text": "Wheels and their time",
+    "sub": 1
+   },
+   {
+    "id": "the-drone-clock",
+    "text": "The drone clock",
+    "sub": 1
+   },
+   {
+    "id": "build-a-machine",
+    "text": "Build a machine",
+    "sub": 1
+   },
+   {
     "id": "the-post-office",
     "text": "The post office"
    },
@@ -22547,7 +22636,7 @@
  {
   "name": "library",
   "title": "The Library",
-  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and a map shows the same things as boxes. You can look at a thing, hear it and use it.",
+  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and the map shows the same things as boxes. You can look at a thing, hear it and use it.",
   "part": "shared",
   "group": "The System",
   "number": "9.1",
@@ -22570,8 +22659,8 @@
     "text": "Finding sounds like one"
    },
    {
-    "id": "the-map-of-the-library",
-    "text": "The map of the library"
+    "id": "the-library-on-the-map",
+    "text": "The Library on the map"
    },
    {
     "id": "hearing-a-song-before-you-open-it",

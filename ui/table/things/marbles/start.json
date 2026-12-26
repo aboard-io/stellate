@@ -1,0 +1,14 @@
+{
+  "id": "marble-works", "name": "Marble works", "from": "KEYS", "machine": true,
+  "things": [
+    {"slot":0,"kind":"mainspring","x":0,"y":0,"turn":0,"set":{"BEAT":0,"TICK":0}},
+    {"slot":1,"kind":"marbles","x":14.9,"y":0,"turn":0,"set":{"HOPS":66.7,"FORK":100,"LEFT":33.3,"RIGHT":66.7,"OCTAVE":50,"MADE":0,"RING":70,"LEVEL":100},"pins":[[0,69],[6,44],[11,56]]},
+    {"slot":2,"kind":"pegwheel","x":0,"y":14.9,"turn":90,"set":{"COUNT":44.8,"STRIKES":0,"LEVEL":52},"pins":[[0,86],[7,40],[10,70]]},
+    {"slot":3,"kind":"cam","x":-14.9,"y":0,"turn":180,"set":{"COUNT":33.3,"SHAPE":25,"PLACE":75,"THROW":90,"SPRING":92.9,"LEVEL":0}},
+    {"slot":4,"kind":"springdrum","x":-58.2,"y":0,"turn":180,"set":{"PULL":10,"GRIP":30,"LENGTH":54.3,"NOTE":50,"WIRE":30,"FEELS":20,"LEVEL":69}},
+    {"slot":5,"kind":"tongues","x":-40,"y":34,"turn":0,"set":{"TUNED":50,"OCTAVE":33.3,"RING":55,"HARD":45,"ARMS":0,"LEVEL":58}},
+    {"slot":6,"kind":"cog","x":0,"y":-10.3,"turn":0,"set":{"COUNT":11.1}},
+    {"slot":7,"kind":"marbles","x":0,"y":-33.2,"turn":270,"set":{"COUNT":100,"HOPS":66.7,"FORK":100,"LEFT":0,"RIGHT":33.3,"OCTAVE":75,"MADE":50,"RING":45,"LEVEL":58},"pins":[[4,44],[20,69]]}
+  ],
+  "strings": [[2,0,5,0,100,1]], "mics": [[-40,-70,60],[30,-70,60]], "bars": 16, "level": 100
+}

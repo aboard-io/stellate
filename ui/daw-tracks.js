@@ -16,7 +16,7 @@ const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { 
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
 
 /** how wide the heads are, how high the ruler is, and the room after the last bar */
-const SMALL = 640, HEAD = { big: 296, small: 133 }, RULER = 66, AFTER = 52;
+const SMALL = 640, HEAD = { big: 304, small: 133 }, RULER = 66, AFTER = 52;
 const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big;
 /** a shared effect, a group and the master have no colour of their own */
 const INK = '#555a60';
@@ -59,10 +59,12 @@ function toggleLoop() { if (loop.on) C.exec('transport.loopOff'); else C.exec('t
 const key = (cls, k, inside, label, on, go, more) => h('button', { type: 'button', class: 'hb ' + cls, 'data-k': k, 'aria-label': label, title: label,
   'aria-pressed': on == null ? null : String(!!on), onclick: go, ...more }, inside);
 /** left, right or the middle. It goes out from its middle, so it is not taken for the volume */
+const short = v => { const n = Math.round(v); return !n ? msg('mixer-centre') : msg(n < 0 ? 'mixer-left' : 'mixer-right', { value: Math.abs(n) }); };
 function place(id, name, path, value) {
   const e = slider({ id, label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, value: value || 0, color: INK, about: msg('track-pan'),
-    format: g.panText, set: g.set(path, 'PAN'), done: paint });
+    format: g.panText, short, set: g.set(path, 'PAN'), done: paint });
   e.classList.add('pan');
+  e.title = msg('track-pan');
   return e;
 }
 const volume = (id, name, path, value, c, def = 80) => slider({ id, label: msg('track-volume-of', { name }), max: 100, def: toUp(def), value: toUp(value ?? def), color: c, about: msg('track-volume'),
@@ -292,15 +294,18 @@ function parts(ppb, began) {
 
 // ======================================================================= the clips
 /** one track's clips along the song: each with its name and its notes, and a faint line where its pattern begins again */
-function draw(cv, t, wide, ppb, rh, began) {
-  const s = S(), tr = s.tracks[t], c = g.sized(cv, wide, rh), col = color(t), spb = g.perBar(tr);
+/** from, long: what of the song is in the picture, in px */
+function draw(cv, t, from, long, ppb, rh) {
+  const s = S(), tr = s.tracks[t], c = g.sized(cv, long, rh), end = from + long, col = color(t), spb = g.perBar(tr);
+  cv.style.left = from + 'px';
+  c.translate(-from, 0);
   c.fillStyle = '#e9e7e0';
-  c.fillRect(0, 0, wide, rh - 1);
+  c.fillRect(from, 0, long, rh - 1);
   // (every other four bars are a little darker. A line for each four bars, for each bar, and for the beats once there is room)
   c.fillStyle = 'rgba(28,30,33,.035)';
-  for (let x = 4 * ppb; x < wide; x += 8 * ppb) c.fillRect(Math.round(x), 0, Math.round(4 * ppb), rh - 1);
+  for (let x = (Math.max(0, Math.floor(from / ppb / 8 - 1)) * 8 + 4) * ppb; x < end; x += 8 * ppb) c.fillRect(Math.round(x), 0, Math.round(4 * ppb), rh - 1);
   const by = ppb >= 176 ? 16 : ppb >= 48 ? 4 : ppb >= 8 ? 1 : 0.25;
-  for (let i = 0; i / by * ppb < wide; ++i) {
+  for (let i = Math.max(0, Math.floor(from / ppb * by)); i / by * ppb < end; ++i) {
     c.fillStyle = `rgba(28,30,33,${i % (4 * by) === 0 ? .22 : i % by === 0 ? .12 : i % (by / 4) === 0 ? .07 : .04})`;
     c.fillRect(Math.round(i / by * ppb), 0, 1, rh - 1);
   }
@@ -310,6 +315,8 @@ function draw(cv, t, wide, ppb, rh, began) {
     // (one clip after itself is one shape, with its name once)
     const plain = l => l && l.list.length === 1 && !l.list[0].phase, meets = (a, b) => plain(a) && plain(b) && a.to === b.from && a.list[0].p === b.list[0].p && a.list[0].k !== b.list[0].k;
     const more = meets(all[n - 1], q), on = meets(q, all[n + 1]), x = q.from * px, w = (q.to - q.from) * px - (on ? 0 : 1), top = 2, high = rh - 5, bar = 16, name = nice(q.list[0].name);
+    if (more && names.length) names.at(-1).long += w; else names.push({ name, x: x + 6, y: top + bar / 2 + 0.5, long: w });
+    if (x > end || x + w < from) return;
     c.save();
     c.globalAlpha = alpha;
     c.beginPath(); c.roundRect(x, top, w, high, [more ? 0 : 5, on ? 0 : 5, on ? 0 : 5, more ? 0 : 5]); c.clip();
@@ -317,13 +324,12 @@ function draw(cv, t, wide, ppb, rh, began) {
     c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(x, top, w, bar);
     c.fillStyle = 'rgba(255,255,255,.5)';
     if (more) c.fillRect(Math.round(x), top + bar, 1, high);
-    if (more && names.length) names.at(-1).long += w; else names.push({ name, x: x + 6, y: top + bar / 2 + 0.5, long: w });
     for (const d of q.list) {
       const at = d.from * px, wide1 = (d.to - d.from) * px, len = d.pat.len * px, plays = d.from * px - d.phase * px;
       c.save();
       c.beginPath(); c.rect(at, top, wide1, high); c.clip();
       c.fillStyle = 'rgba(255,255,255,.25)';
-      if (len >= 6 && !d.pat.spans) for (let r = plays + len; r < at + wide1 - 2; r += len) if (r > at + 1) c.fillRect(Math.round(r), top + bar, 1, high);
+      if (len >= 6 && !d.pat.spans) for (let r = plays + len; r < Math.min(end, at + wide1 - 2); r += len) if (r > at + 1) c.fillRect(Math.round(r), top + bar, 1, high);
       g.drawNotes(c, tr, d.pat, plays + 1, wide1 + d.phase * px, top + bar + 3, high - bar - 6, d.to - d.from + d.phase, 'rgba(255,255,255,.95)');
       c.restore();
     }
@@ -356,6 +362,8 @@ const touch = () => matchMedia('(pointer: coarse)').matches;
 
 // ======================================================================= all of it
 const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['daw-keys-strings-voices-synths', 0], ['folder-recordings', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
+/** px: what is drawn at each side of what is seen */
+const BESIDE = 600;
 /** the song in BOX, which it goes by. What it is made of, for the page to put in the box */
 function arrange(box) {
   const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 70 : 58, began = g.starts();
@@ -373,13 +381,24 @@ function arrange(box) {
   const right = h('div', { class: 'lane', style: { width: wide + AFTER + 'px' } }, ruler(wide, ppb, began, box));
   const put = x => { x.head.style.height = x.h + 'px'; left.append(x.head); right.append(x.row); };
   g.X.top(wide, ppb).forEach(put);
+  // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
+  const pictures = [], seen = { from: 0, to: 0 }, room = box.clientWidth;
+  const show = at => {
+    Object.assign(seen, wide <= room + 2 * BESIDE ? { from: 0, to: wide } : { from: Math.round(clamp(at - BESIDE, 0, wide - room)), to: Math.round(Math.min(wide, at + room + BESIDE)) });
+    pictures.forEach((cv, t) => draw(cv, t, seen.from, seen.to - seen.from, ppb, rh));
+  };
+  const scrolled = e => {
+    const el = e.currentTarget, at = el.scrollLeft;
+    g.holdName(el);
+    if (at < seen.from || at + room - headWide(box) > seen.to && seen.to < wide) show(at);
+  };
   s.tracks.forEach((_, t) => {
     const row = h('div', { class: 'track', 'data-t': t }), cv = h('canvas');
     row.append(cv);
     if (g.marks.has(t)) g.marks.clips(row, t, ppb, rh); else row.append(...cells(t, ppb, began));
     left.append(head(t, small));
     right.append(row);
-    draw(cv, t, wide, ppb, rh, began);
+    pictures.push(cv);
     if (!shown.has(t)) return;
     g.X.under(t, wide).forEach(put);
     put({ h: 36, row: h('div', { class: 'xrow', style: { height: '36px' } }), head: h('div', { class: 'rh sub' },
@@ -387,9 +406,10 @@ function arrange(box) {
   });
   put({ h: 52, row: h('div', { class: 'xrow', style: { height: '52px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
     'aria-haspopup': 'menu', disabled: s.tracks.length >= A.maxTracks(), onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
-  for (const q of buses(small)) { left.append(q); right.append(h('div', { class: 'track bus' })); }
+  for (const q of buses(small)) { left.append(q); right.append(h('div', { class: 'track bus', 'data-row': q.dataset.bus })); }
   right.append(h('div', { class: 'head2' }));
-  return [h('div', { class: 'surface', 'data-bars': '', onscroll: e => g.holdName(e.currentTarget) },
+  show(U.from * ppb);
+  return [h('div', { class: 'surface', 'data-bars': '', onscroll: scrolled },
     h('div', { class: 'arr' + (small ? ' small' : ''), style: { '--rh': rh + 'px', '--heads': headWide(box) + 'px' } }, left, right))];
 }
 

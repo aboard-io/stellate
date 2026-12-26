@@ -43,7 +43,8 @@ try {
   }
 
   await p.getByText('Show me',{exact:true}).click();
-  await p.locator('.draw').getByRole('button',{name:'Beat',exact:true}).first().click();
+  await p.locator('.draw [data-k=rowmenu0]').click();
+  await p.getByRole('menuitem',{name:'Fill every beat',exact:true}).click();
   await p.getByText('Give it a bass',{exact:true}).waitFor();
   await returnTo(p);
   await p.getByText('Give it a bass',{exact:true}).waitFor();
@@ -79,7 +80,7 @@ try {
   assert.equal(await card.locator('h3').innerText(),'Choose the strings');
   await variant('String quartet, model');
   await card.getByText('One long note',{exact:true}).waitFor();
-  await p.locator('[data-k=find]').first().click();
+  await p.locator('.bar [data-k=side]').click();
   await menu();
   await pick('Start with a few notes');
   await p.locator('.w-idea').waitFor();

@@ -364,3 +364,6 @@
 .wd-sheet.is-powered .wd-meter-needle {
   stroke: #c82e18;
 }
+
+.wd-svg [tabindex]:focus { outline: none; }
+.wd-svg [tabindex]:focus-visible { outline: 2.5px solid #1d6bff; outline-offset: 2px; }

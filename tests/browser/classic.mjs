@@ -47,6 +47,13 @@ try {
     assert.equal(await p.locator('.head[data-t] ' + what).count(), await song(p, 's.tracks.length'), 'every head has ' + what);
   }
   assert.equal(await p.locator('.head[data-bus=master]').count(), 1);
+  // the faders stand in one column, down to the master, and one says how loud it is while the hand is on it
+  assert.equal(await p.evaluate(() => new Set([...document.querySelectorAll('.head > .pl-sl:not(.pan)')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.width].map(Math.round).join(); })).size), 1);
+  const loud = () => p.evaluate(() => { const e = document.querySelector('[data-k=lv1]'); return [getComputedStyle(e, '::after').opacity, e.getAttribute('aria-valuetext')]; });
+  assert.equal((await loud())[0], '0');
+  await k(p, 'lv1').hover();
+  assert.equal((await loud())[0], '1'); assert.match((await loud())[1], /dB/);
+  assert.match(await k(p, 'pn1').getAttribute('data-short'), /^(C|\d+[LR])$/);
   assert.equal(await tab(p), '', 'the dock is closed where only the song is asked for');
 
   // ---- play and stop, by the button and by the space bar; back to the start
@@ -88,7 +95,7 @@ try {
   await pressed(p, 'c1.1');
   await k(p, 'c1.1').dblclick();
   await tabIs(p, 'clip');
-  assert.match(await p.locator('.dkof').innerText(), /Bass/);
+  assert.match(await p.locator('.dkof').innerText(), /^Bass · \S/, 'one name: whose, and which');
 
   // ---- the hand moves it along the bars, copies it with Alt, makes it shorter by its end, and puts it on another track
   await k(p, 'dock.shut').click();
@@ -138,6 +145,88 @@ try {
   await p.waitForTimeout(400);
   assert.ok(Math.abs(await top() - (was - 60)) < 3, 'and it is so again');
 
+  // ---- a key is for where the hand is: in the dock, the mixer or the browser none of them changes the clip chosen in the song
+  await k(p, 'c1.1').click();
+  await pressed(p, 'c1.1');
+  const kept = () => song(p, 'JSON.stringify([s.tracks.map(t => t.patterns), s.scenes, s.sections])');
+  const KEYS = ['Delete', 'Backspace', 'ArrowRight', 'ArrowLeft', 'ControlOrMeta+x', 'ControlOrMeta+d'];
+  const harmless = async (where, press) => {
+    const was = await kept();
+    await press();
+    for (const key of KEYS) await p.keyboard.press(key);
+    await p.waitForTimeout(60);
+    assert.equal(await kept(), was, where + ': the clip is left alone');
+  };
+  await k(p, 'dock.devices').click();
+  await harmless('Devices', () => p.locator('.dv .dvhead, .dv [data-card] header').first().click({ position: { x: 4, y: 4 } }));
+  await k(p, 'dock.mixer').click();
+  await harmless('Mixer', () => p.locator('.mxst .foot').nth(1).click());
+  if (!await p.locator('.finder').isVisible()) await k(p, 'side').click();
+  await harmless('Browser', () => p.locator('.finder button').first().focus());
+  // (and back on the song they are the clip's again)
+  await k(p, 'c1.1').click();
+  await p.keyboard.press('Delete');
+  await p.waitForFunction(() => S88Cells.clips(S88.song, 1)[0].from !== 64);
+  await p.waitForFunction(() => document.querySelector('[data-k=undo]').getAttribute('aria-disabled') === 'false');
+  await p.keyboard.press('ControlOrMeta+z');
+
+  // ---- one clip of a part is given a name, and the clip beside it keeps its own
+  await k(p, 'c1.1').click();
+  await p.evaluate(() => { const at = S88Cells.clips(S88.song, 1)[0].from / 16; S88C.exec('cell.split', { t: 1, at: at + 2 }); });
+  await p.waitForTimeout(150);
+  const named = () => p.evaluate(() => S88Cells.of(S88.song, 1).slice(0, 2).map(c => c.name)), first = await named();
+  await p.mouse.click(...await at(1, 4), { button: 'right' });
+  await p.getByRole('menuitem', { name: /^Rename/ }).click();
+  await p.locator('.pl-pop input').fill('Walk');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(150);
+  assert.deepEqual(await named(), ['Walk', first[1]], 'only the clip that was named');
+  await p.keyboard.press('ControlOrMeta+z');
+  await p.keyboard.press('ControlOrMeta+z');
+
+  // ---- a clip moved by a key keeps the keyboard, and so does Undo at its end
+  await k(p, 'c1.1').focus();
+  await p.keyboard.press('Enter');
+  await k(p, 'c1.1').click();
+  await p.keyboard.press('Alt+ArrowRight');
+  await p.waitForTimeout(150);
+  assert.ok(await p.evaluate(() => document.activeElement?.matches('.cell.full[aria-pressed=true]')), 'the clip still has the keyboard');
+  await k(p, 'undo').focus();
+  for (let i = 0; i < 80 && await k(p, 'undo').getAttribute('aria-disabled') === 'false'; ++i) await p.keyboard.press('Enter');
+  assert.equal(await p.evaluate(() => document.activeElement?.dataset.k), 'undo', 'nothing left to undo, and the keyboard is still there');
+
+  // ---- a group that is chosen and then gone leaves no page behind that cannot be drawn
+  await p.evaluate(() => { S88C.exec('group.add', { name: 'Band' }); });
+  await p.waitForTimeout(150);
+  await k(p, 'hdgroup0').click().catch(() => p.locator('.head[data-bus=group0]').click());
+  await k(p, 'dock.devices').click();
+  await p.waitForTimeout(100);
+  await k(p, 'undo').click();
+  await p.waitForTimeout(200);
+  assert.equal(await U(p, 'bus'), null);
+  assert.deepEqual(errors, [], 'the song is drawn without the group');
+
+  // ---- a long song close up: every picture is no wider than a browser draws, and is there wherever one scrolls
+  await p.evaluate(() => { const s = structuredClone(S88.song); for (const x of s.sections) x.repeat = 8; S88Doc.load(s); S88App.nav.open('song'); });
+  await p.waitForTimeout(200);
+  for (let i = 0; i < 12; ++i) await p.evaluate(() => S88C.exec('song.zoom', { by: 1.5 }));
+  await p.evaluate(() => { const b = document.querySelector('.surface'); b.scrollLeft = b.scrollWidth * 0.6; });
+  await p.waitForTimeout(250);
+  const cover = await p.evaluate(() => { const box = document.querySelector('.surface').getBoundingClientRect(), cv = document.querySelector('.track[data-t] canvas'), r = cv.getBoundingClientRect(); return { px: cv.width, all: document.querySelector('.track[data-t]').offsetWidth, left: r.left <= box.left + 330, right: r.right >= box.right - 60 }; });
+  assert.ok(cover.px < 8192 && cover.left && cover.right, 'the clips in sight are drawn: ' + JSON.stringify(cover));
+
+  // ---- the dock's edge falls between two tracks, wherever a hand puts it
+  await p.evaluate(() => { S88Surface.visit('t1.sound'); document.querySelector('.surface').scrollTop = 0; });
+  const cut = () => p.evaluate(() => { const s = document.querySelector('.surface'), end = s.getBoundingClientRect().bottom; return [...s.querySelectorAll('.head')].filter(e => { const r = e.getBoundingClientRect(); return r.top < end - 1 && r.bottom > end + 1; }).length; });
+  await p.waitForTimeout(400);
+  assert.equal(await cut(), 0, 'no track is cut by the dock');
+  for (const by of [-70, 45]) {
+    const r = await p.locator('.za-grip.tall').boundingBox(), y = r.y + r.height / 2;
+    await p.mouse.move(r.x + 400, y); await p.mouse.down(); await p.mouse.move(r.x + 400, y + by, { steps: 4 }); await p.mouse.up();
+    await p.waitForTimeout(400);
+    assert.equal(await cut(), 0, 'nor after its edge was dragged by ' + by);
+  }
+
   // ---- the browser is put away and comes back
   const browserOn = () => p.evaluate(() => !!document.querySelector('.finder')?.offsetWidth);
   const seen = await browserOn();
@@ -145,6 +234,47 @@ try {
   await p.waitForTimeout(200);
   assert.equal(await browserOn(), !seen);
   await p.context().close();
+
+  // ---- a finger that scrolls the page over a fader, a knob or an effect changes nothing. Across, or after a rest, it turns it
+  const f = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, '#mix'), cdp = await f.context().newCDPSession(f);
+  const finger = async (from, to, rest = 0) => {
+    const send = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    await send('touchStart', ...from);
+    if (rest) await f.waitForTimeout(rest);
+    for (let i = 1; i <= 8; ++i) { await send('touchMove', from[0] + (to[0] - from[0]) * i / 8, from[1] + (to[1] - from[1]) * i / 8); await f.waitForTimeout(16); }
+    await send('touchEnd');
+    await f.waitForTimeout(200);
+  };
+  const whole = () => song(f, 'JSON.stringify([s.tracks, s.groups, s.fx, s.master])');
+  for (const [place, what] of [['mix', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] .mp-grab .mp-ring']]) {
+    await f.evaluate(x => { S88Surface.visit(x); }, place);
+    await f.waitForTimeout(700);
+    const spots = await f.evaluate(q => [...document.querySelectorAll(q)].map(e => e.getBoundingClientRect()).filter(r => r.width && r.top > 200 && r.bottom < 780).slice(0, 4).map(r => [r.left + r.width / 2, r.top + r.height / 2]), what);
+    assert.ok(spots.length, place + ' has controls in sight');
+    for (const [x, y] of spots) {
+      const was = await whole();
+      for (const by of [-160, 90]) await finger([x, y], [x, y + by]);
+      assert.equal(await whole(), was, `${place}: a finger that goes up and down the page turns nothing, at ${Math.round(x)}, ${Math.round(y)}`);
+      await f.evaluate(() => { for (const e of document.querySelectorAll('[data-in=main] *')) if (e.scrollTop) e.scrollTop = 0; });
+      await f.waitForTimeout(80);
+    }
+  }
+  { const at = await f.evaluate(() => { const r = [...document.querySelectorAll('[data-in=main] :is(.pl-knob, .pc-fd, .pc-sl)')].map(e => e.getBoundingClientRect()).find(r => r.width && r.top > 200 && r.bottom < 780); return [r.left + r.width / 2, r.top + r.height / 2]; }), was = await whole();
+    await finger(at, [at[0] + 6, at[1] + 60], 400);
+    assert.notEqual(await whole(), was, 'after a rest on it the finger has the knob'); }
+  { await f.evaluate(() => { for (const e of document.querySelectorAll('[data-in=main] *')) if (e.scrollTop) e.scrollTop = 0; });
+    const at = await f.evaluate(() => { const r = document.querySelector('[data-in=main] .mp-grab .mp-ring').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }), was = await whole();
+    await finger(at, [at[0] + 50, at[1]]);
+    assert.notEqual(await whole(), was, 'a finger that goes across moves what is played, in the picture of the instrument'); }
+  // ---- on a phone the clip and the devices say whose they are, and Fit has the clip in the window from end to end
+  await f.evaluate(() => { S88Surface.visit('t1.notes'); });
+  await f.waitForTimeout(500);
+  assert.match(await f.locator('.dkline').innerText(), /^Bass · \S/);
+  await k(f, 'zoomfit').click();
+  await f.waitForTimeout(200);
+  assert.ok(await f.evaluate(() => { const r = document.querySelector('.roll'); return r.scrollWidth <= r.clientWidth + 1; }), 'the whole clip is in sight');
+  assert.equal(await k(f, 'zoomfit').getAttribute('aria-disabled'), 'true');
+  await f.context().close();
 
   assert.deepEqual(errors, [], 'no errors in the page');
   console.log('classic: ok');

@@ -5,8 +5,10 @@ import { chromium, home } from './site.mjs';
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errors = [];
 const page = async (width, height, at = '#song', more = {}) => {
   const p = await b.newPage({ viewport: { width, height }, ...more });
-  p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
-  p.on('console', m => /^atlas/.test(m.text()) && errors.push(m.text()));
+  // (said at once, with the page and where it was: what comes only now and then is not to be looked for twice)
+  const wrong = what => { const said = `${width}x${height} ${p.url().split('/').pop()}: ${what}`; errors.push(said); console.error(said); };
+  p.on('pageerror', e => wrong(String(e.stack).slice(0, 1200)));
+  p.on('console', m => /^atlas/.test(m.text()) && wrong(m.text()));
   await p.goto(home() + at);
   await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   return p;
@@ -102,6 +104,8 @@ try {
   await command(p, 'go.place', { id: 'room:score/in' });
   await isOpen(p, 'room:score');
   await until(p, () => location.hash === '#room:score/in' && document.querySelector('.room .r-score'));
+  // (the browser says that it has gone back a moment before it says to where. What is painted in between must not undo it)
+  await p.evaluate(() => addEventListener('popstate', () => window.S88Surface.finder.open(window.S88Surface.finder.at), { once: true }));
   await p.goBack();
   await until(p, () => !window.S88Surface.room);
   assert.deepEqual((await state(p)).open, ['t2.notes']);

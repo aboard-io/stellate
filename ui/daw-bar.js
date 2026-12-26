@@ -48,7 +48,7 @@ function draw() {
     !small && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro) }),
     lcd);
   const right = h('div', null,
-    !small && [button('undo', msg('app-undo'), step('edit.undo'), icon('undo'), { disabled: !Doc.canUndo() }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { disabled: !Doc.canRedo() }),
+    !small && [button('undo', msg('app-undo'), step('edit.undo'), icon('undo'), { 'aria-disabled': String(!Doc.canUndo()) }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { 'aria-disabled': String(!Doc.canRedo()) }),
       wide > 940 && h('span', { class: 'lr', title: msg('bar-level'), role: 'img', 'aria-label': msg('bar-level') }, ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m })))],
     P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], map ? 'map' : 'classic', page.go),
     W.S88Feedback.buttons());

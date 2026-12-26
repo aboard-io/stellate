@@ -1,0 +1,10 @@
+{
+  "id": "music-boxes", "name": "Three music boxes", "from": "KEYS", "machine": true,
+  "things": [
+    {"slot":0,"kind":"mainspring","x":0,"y":0,"turn":0,"set":{"CLOCK":0,"BEAT":18,"TICK":18}},
+    {"slot":1,"kind":"comb","x":14.9,"y":0,"turn":0,"set":{"COUNT":20,"DEGREE":0,"OCTAVE":75,"TEETH":50,"RING":58,"HARD":40,"BOX":60,"LEVEL":74},"pins":[[0,25],[3,45],[4,55],[6,75],[7,65],[8,45],[10,25],[11,35],[14,45]]},
+    {"slot":2,"kind":"comb","x":-7.2,"y":10.3,"turn":125,"set":{"COUNT":0,"DEGREE":0,"OCTAVE":50,"TEETH":30,"RING":62,"HARD":30,"BOX":75,"WORN":20,"LEVEL":70},"pins":[[0,6],[2,56],[5,31],[7,56],[9,69]]},
+    {"slot":3,"kind":"comb","x":-13.8,"y":-19.7,"turn":235,"set":{"COUNT":100,"DEGREE":0,"OCTAVE":25,"TEETH":30,"RING":48,"HARD":25,"BOX":95,"LEVEL":82},"pins":[[0,6],[8,56],[14,69],[16,44],[24,56],[29,19]]}
+  ],
+  "strings": [], "mics": [[-20, -52, 46], [20, -52, 46]], "bars": 8, "level": 80
+}

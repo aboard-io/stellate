@@ -192,8 +192,8 @@ function resolve({ shells, tree, state, size }) {
     /** @type {Box[]} */ const boxes = [];
     /** @type {{ x: number, y: number, w: number, h: number, z: number, close: string }[]} */ const shades = [];
     const title = (/** @type {string} */ p) => tree.thing(p)?.name || p;
-    /** (a folder among them, with no body of its own, is nothing to turn to) @param {string} id */
-    const opens = id => { const t = tree.thing(id); return !t.count || !!tree.open(t); };
+    /** (a folder among them, with no body of its own, is nothing to turn to, nor is a door, which leads elsewhere: data.door) @param {string} id */
+    const opens = id => { const t = tree.thing(id); return !t.data?.door && (!t.count || !!tree.open(t)); };
     /** the parts of one thing, as tabs over the part that is open @param {string} p */
     const beside = p => {
       const of = tree.up(p), l = of === null ? [] : tree.kids(of).filter(k => k === p || tree.thing(k) && opens(k));

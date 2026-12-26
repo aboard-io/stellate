@@ -38,7 +38,7 @@ function valued(e, o, show) {
   const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), snap = v => clamp(Math.round(v / step) * step, lo, hi);
   let v = clamp(o.value ?? lo, lo, hi);
   const text = () => o.format ? o.format(v) : root.S88L10n ? root.S88L10n.number(Math.round(v)) : String(Math.round(v));
-  const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); show((v - lo) / (hi - lo || 1), text(), live); };
+  const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); if (o.short) e.dataset.short = o.short(v); show((v - lo) / (hi - lo || 1), text(), live); };
   const put = (n, id, live) => { n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
   e.sees = (n, live) => { v = clamp(n, lo, hi); paint(live); }; // (turned by something else: a picture's handle)
   e.setAttribute('role', 'slider'); e.setAttribute('aria-label', o.label); e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', hi);
@@ -50,9 +50,9 @@ function valued(e, o, show) {
   });
   if (o.def != null) e.addEventListener('dblclick', () => { put(o.def, 'def' + (++drags)); o.done && o.done(); });
   /** a drag: at(event, start) gives the value for where the pointer is */
-  e.addEventListener('pointerdown', ev => {
+  const begin = ev => {
     if (o.disabled || ev.button) return;
-    ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); e.setPointerCapture(ev.pointerId);
+    ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); try { e.setPointerCapture(ev.pointerId); } catch { /* (it is up already) */ }
     const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, move = q => put(o.at(q, from, lo, hi), id, true);
     const up = () => { root.S88Plain.dragging = false; paint(false); o.done && o.done(); };
     // (a second finger takes it back: ui/kit/hold.js. A page with no song has nothing to take back)
@@ -63,7 +63,10 @@ function valued(e, o, show) {
     }
     root.S88Plain.dragging = true; paint(true);
     if (o.jump) put(o.at(ev, from, lo, hi), id, true);
-  });
+  };
+  // (a finger that scrolls the page over a control does not turn it: ui/kit/hold.js)
+  const tap = ev => { if (o.disabled) return; e.focus({ preventScroll: true }); if (o.jump) { put(o.at(ev, { x: ev.clientX, y: ev.clientY, v }, lo, hi), 'tap' + (++drags)); o.done && o.done(); } };
+  if (root.S88Hold?.over) root.S88Hold.over(e, begin, tap); else e.addEventListener('pointerdown', begin);
   paint(false);
   return e;
 }

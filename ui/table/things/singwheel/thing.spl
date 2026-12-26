@@ -1,0 +1,66 @@
+# A wheel with leather on part of its rim, and two things that sing when it rubs them (src/stellate88/table/Singwheel.h).
+# @title Singing wheel
+# @about Leather on the wheel's rim rubs two glasses, bars, strings or bowls, and they sing while it goes by.
+thing singwheel v1
+  knob COUNT = 16.7
+  knob LEATHER = 58
+  knob PRESS = 50
+  knob SINGS = 0
+  knob DEGREE = 0
+  knob OCTAVE = 50
+  knob APART = 14
+  knob RING = 50
+  knob LEVEL = 74
+  knob TOUCHES = 100
+  native singwheel
+  stands 30 17 15
+  weighs 1700
+  gear COUNT 3.6 12 reach 4.5
+  solid box 4.2 0 0 8.4 17 15 rim
+  solid cylinder 0 0 0 1.8 15
+  price 1.2
+  control COUNT "Steps round" choice 8 32 "" "How many steps the wheel has. Two wheels with different counts swell at different times."
+  control LEATHER "Leather" linear 5 100 "%" "How much of the rim has leather on it. The rest is bare and slips by without a sound."
+  control PRESS "Leans on it" linear 0 100 "%" "How hard the wheel presses. More is louder and rougher."
+  control SINGS "Sings" choice 0 3 "" "What it rubs."
+  mark SINGS 0 "Glasses"
+  mark SINGS 33.3 "Bars"
+  mark SINGS 66.7 "Strings"
+  mark SINGS 100 "Bowls"
+  control DEGREE "Note" choice 1 7 "" "Which note of the song's scale."
+  mark DEGREE 0 "1"
+  mark DEGREE 16.7 "2"
+  mark DEGREE 33.3 "3"
+  mark DEGREE 50 "4"
+  mark DEGREE 66.7 "5"
+  mark DEGREE 83.3 "6"
+  mark DEGREE 100 "7"
+  control OCTAVE "Octave" choice 1 5 "" "How high."
+  mark OCTAVE 0 "1"
+  mark OCTAVE 25 "2"
+  mark OCTAVE 50 "3"
+  mark OCTAVE 75 "4"
+  mark OCTAVE 100 "5"
+  control APART "Apart" linear 0 4 "beats/s" "How far the two are out of tune with each other. They beat that often."
+  control RING "Rings" linear 0 100 "%" "How long they ring once the leather has gone by."
+  control LEVEL "Loud" linear 0 100 "%" "How loud it is on the table."
+  switch TOUCHES "Against the wheel" "Move them off, and the wheel turns without a sound."
+  main LEVEL
+  group "Wheel" COUNT LEATHER PRESS
+  group "Rubbed" SINGS DEGREE OCTAVE APART RING
+  group "Sound" LEVEL TOUCHES
+  out "What sings"
+  belt 0 0 13 1.6
+  handle LEVEL up
+  handle APART across
+  preset "Two glasses" SINGS 0 DEGREE 0 OCTAVE 75 LEATHER 58 APART 14 RING 50
+  preset "Bronze bars" SINGS 33.3 OCTAVE 50 LEATHER 40 APART 20 RING 70
+  preset "Two strings" SINGS 66.7 OCTAVE 25 LEATHER 100 APART 10 PRESS 50
+  preset "Bowls" SINGS 100 OCTAVE 25 LEATHER 50 APART 25 RING 80
+  preset "Never lets go" SINGS 66.7 OCTAVE 0 LEATHER 100 PRESS 90 APART 30
+  preset "One touch a turn" SINGS 100 OCTAVE 50 LEATHER 8 RING 100 APART 45
+  when knocked "What stands at the wheel rings a little."
+  when blown "Nothing."
+  when wet "Wet leather grips better, so it sings sooner and louder until it is dry."
+  when tied "A belt between two wheels makes them turn as often as each other, whatever their counts."
+  when alone "It stands still until something turns it."

@@ -37,16 +37,18 @@ function instrument(t) {
     const first = { ...all[0], ...own, title: null };
     return wide ? [first, ...all.slice(1)] : [first, ...sings, ...drum ? [all.find(q => q.id === 'pad' + t), g.padEffect(t, U.pad)] : []];
   }
-  const face = model ? model.sections[0].body : cube ? cube.sections[0].body : () => h('div', { class: 'dvface', style: { '--c': color(t) } }, icon(sound.id, 44), h('span', null, sound.name));
-  const card = { ...own, id: 'device' + t, most: 9, cls: 'inst', sections: [{ body: face, w: model ? [3, 4, 6] : cube ? [3, 3, 4] : [2, 2, 2], list: wide ? [] : main(all) }] };
-  return wide ? [card, ...all.filter(q => q !== cube && q.id !== 'instrument')] : [card, ...sings];
+  // (a singer's picture is the words that are sung)
+  const words = !model && !cube && !wide && sings[0], sung = () => h('div', { class: 'dvsung' }, h('h4', null, words.name), words.sections[0].body());
+  const face = model ? model.sections[0].body : cube ? cube.sections[0].body : words ? sung : () => h('div', { class: 'dvface', style: { '--c': color(t) } }, icon(sound.id, 44), h('span', null, sound.name));
+  const card = { ...own, id: 'device' + t, most: 9, cls: 'inst', sections: [{ body: face, fits: !model && !cube, w: model ? [3, 4, 6] : cube || words ? [3, 3, 4] : [1, 1, 1], list: wide ? [] : main(all) }] };
+  return wide ? [card, ...all.filter(q => q !== cube && q.id !== 'instrument')] : [card, ...sings.filter(q => q !== words)];
 }
 
 // ======================================================================= the effects
 /** a place for another effect. slot: that of the effect it goes before, or null for the last */
 function plus(at, slot, full) {
   const k = slot == null ? 'addfx' : 'addfx.' + slot;
-  return { fixed: true, w: [1, 1, 1], el: h('div', { class: 'dvplus' }, full ? null : h('button', { type: 'button', class: 'pl-b', 'data-k': k, 'aria-haspopup': 'menu', 'aria-label': msg('districts-add-effect'), title: msg('districts-add-effect'),
+  return { fixed: true, px: 38, w: [1, 1, 1], el: h('div', { class: 'dvplus' }, full ? null : h('button', { type: 'button', class: 'pl-b', 'data-k': k, 'aria-haspopup': 'menu', 'aria-label': msg('districts-add-effect'), title: msg('districts-add-effect'),
     onclick: e => g.effectMenu(e.currentTarget, at, slot == null ? undefined : (name, group) => {
       const merge = 'fx+' + performance.now(), list = () => (at.t != null ? S().tracks[at.t] : S().groups[at.g]).inserts, to = A.insertFree(list());
       if (g.addEffect(at, name, group, merge) && to !== slot) act('insert.move', { ...at, slot: to, to: slot }, merge);
@@ -57,14 +59,14 @@ function plus(at, slot, full) {
 function effectMenu(el, at, list, i) {
   const { x, slot } = list[i], on = x.on !== 0, move = d => act('insert.move', { ...at, slot, to: list[i + d].slot });
   menu(el, [{ label: on ? msg('mixer-turn-off') : msg('mixer-turn-on'), go: () => act('insert.bypass', { ...at, slot }) },
-    at.t != null && { label: msg('dev-earlier'), off: !i, go: () => move(-1) }, at.t != null && { label: msg('dev-later'), off: i === list.length - 1, go: () => move(1) },
+    { label: msg('dev-earlier'), off: !i, go: () => move(-1) }, { label: msg('dev-later'), off: i === list.length - 1, go: () => move(1) },
     '-', { label: msg('app-remove'), bad: true, go: () => act('insert.remove', { ...at, slot }) }].filter(Boolean), { label: g.fxName(x) });
 }
 function effects(at, inserts) {
   const list = (inserts || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x)), full = list.length >= M.MAX_INSERTS;
   return list.flatMap((q, i) => {
     const card = g.fxCard({ ...at, slot: q.slot }, q.x, el => effectMenu(el, at, list, i));
-    if (at.t != null) card.moves = { list, i };
+    card.moves = { list, i };
     return [plus(at, q.slot, full), card];
   }).concat(plus(at, null, full));
 }
@@ -97,12 +99,13 @@ function cards() {
 
 /** an effect taken by its name goes with the hand, and is put before or after the ones it passes */
 function drag(box, at) {
+  if (box.classList.contains('phone')) return; // (there they lie one under another, and the menu of each moves it)
   const all = [...box.querySelectorAll('[data-slot]')];
-  if (all.length < 2 || at.t == null) return;
+  if (all.length < 2) return;
   all.forEach((e, i) => {
     const grip = e.querySelector('header, .fst-top');
     grip?.classList.add('dvgrip');
-    grip?.addEventListener('pointerdown', ev => {
+    if (grip) W.S88Hold.over(grip, ev => {
       if (ev.button || ev.target.closest('button:not(.fst-name), select')) return;
       const x0 = ev.clientX, mid = all.map(q => { const r = q.getBoundingClientRect(); return r.left + r.width / 2; });
       let to = i, moved = false;

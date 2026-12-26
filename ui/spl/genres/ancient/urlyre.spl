@@ -44,7 +44,7 @@ let reading = {
     "Singing over it, at a burial",
   ],
   tempo: [62, 84], meter: ["4/4"], scale: ["lydian"], chords: "none",
-  has: ["tanpura", "harp", "alto"], lacks: ["chords", "drum kit"],
+  has: ["buzzing lyre", "harp", "alto"], lacks: ["chords", "drum kit"],
   rhythm: "A two-bar figure round and round, the second lyre in the gaps of the first. No drum.",
   melody: "Ours: a narrow lament, much of it on one note, that falls at each line's end.",
   harmony: "None that is known. The strings stay on their few notes.",
@@ -60,7 +60,7 @@ let reading = {
   own: ["That tuning tablets of later centuries describe seven plain steps, one tuning of which is close to this scale"],
   cannot: [
     "No tune of that time is known: all the notes are ours",
-    "The great lyre is a tanpura, whose strings buzz against the bridge in the same way. The second is a harp",
+    "The great lyre is a synth made to buzz as gut does against its bridge. The second is a harp",
     "No Sumerian words",
   ],
 }

@@ -167,6 +167,20 @@ interface TempoMap { secs: number; at(step: number): number; step(secs: number):
 
 /** ui/model.js: window.S88 */
 interface S88Model {
+  /** who SUNG is: 5 the old voice, 6 THE SINGER */
+  SUNG: number;
+  /** a new song's voices are hers */
+  sungIsHer(): boolean;
+  /** a sound's VOICE operators sung by her; as: whose way of phrasing (band.PHRASINGS) */
+  giveHer(patch: any, as?: number, his?: boolean): any;
+  /** a tenor's throat or a longer one: the man sings it */
+  singsLow(o: { voiceType?: number }): boolean;
+  /** the operator THE SINGER sings, of a patch's */
+  singerOf(patch: any): any;
+  /** who sings a track */
+  singerOn(tr: any): '' | 'man' | 'woman';
+  /** is a part his, by its voice type and its notes? */
+  isHis(voiceType: number | undefined, notes: number[]): boolean;
   clamp(v: number, a: number, b: number): number;
   bytesText(n: number): string;
   MEMORY: Record<'rom' | 'ram' | 'vram' | 'vse', { at: number; size: number }> & { readonly sampleRom: number; readonly sampleRam: number };
@@ -327,6 +341,7 @@ interface S88Model {
   OP_TYPE_DEFAULTS: Record<string, Record<string, number | number[]>>;
   opTypeDefaults(type: string): Record<string, number | number[]>;
   SING_DEFAULTS: Record<string, number>;
+  SINGER_DEFAULTS: Record<string, number>;
   op(o?: Init): Operator;
   patch(o?: Init): Patch;
   routeUnit(dst: string | number): RouteUnit;

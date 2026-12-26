@@ -131,11 +131,11 @@ class S88Processor extends AudioWorkletProcessor {
         const bytes = new Uint8Array(d.bytes || new ArrayBuffer(0)), nm = this.str(d.name || 'GM'), j = this.str(d.json || '{}'), p = bytes.length ? m._malloc(bytes.length) : 0;
         if (bytes.length && !p) throw new Error('no memory for ' + (bytes.length >> 20) + ' MB');
         if (p) m.HEAPU8.set(bytes, p);
-        m._s88_load_card(nm, j, p, bytes.length);
+        const took = m._s88_load_card(nm, j, p, bytes.length); // (a card the engine refuses is not in, whatever its name)
         m._free(nm); m._free(j); if (p) m._free(p);
         const a = this.str('cards'), b = this.str('[]'), all = JSON.parse(m.UTF8ToString(m._s88_call(a, b)));
         m._free(a); m._free(b);
-        json = JSON.stringify(all[d.name] || { in: false });
+        json = JSON.stringify(all[d.name] || { in: !!took });
       } catch (e) { json = JSON.stringify({ error: 'card: ' + String(e && /** @type {any} */ (e).message || e) }); }
       this.port.postMessage({ type: 'result', id: d.id, json });
     } else if (d.type === 'takePart') { // (a part of a take's frames out, 44.12; none: null)

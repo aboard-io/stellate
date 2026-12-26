@@ -56,7 +56,7 @@ function catalog(options, pictures, own = {}) {
   function picture(e) {
     if (!e) return '';
     if (images.has(e.id)) return images.get(e.id);
-    if (e.shelf === 'studios' && W.S88Shelf.pictured(e.src))
+    if (['studios', 'racks'].includes(e.shelf) && W.S88Shelf.pictured(e.src))
       return 'kit/shelf/' + W.S88Shelf.thumb(e.src) + '.webp';
     const p = patchOf(e);
     return p ? wave(e, p) : '';

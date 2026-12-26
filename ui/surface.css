@@ -14,6 +14,11 @@ body { background: #f4f3ee }
 #daw .rtools { flex: none } .pl #daw .rtools .pl-b { min-height: 44px }
 /* (what is open on the library's map has a heading of its own) */
 
+/* A window over the song (Perform, Video, a room, a studio): its name at the left and one Close at the right, on a phone as on a desk */
+#daw .za-f:is([data-place=moves], [data-place=video], [data-in=room]) > .za-h.small { padding-inline-start: 12px }
+#daw .za-f:is([data-place=moves], [data-place=video], [data-in=room]) > .za-h.small > [data-key=close] { order: 9 }
+#daw .za-f:is([data-place=moves], [data-place=video], [data-in=room]) > .za-h.small > [data-key=close] > * { visibility: hidden }
+#daw .za-f:is([data-place=moves], [data-place=video], [data-in=room]) > .za-h.small > [data-key=close] { background: linear-gradient(45deg, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) center/18px 18px no-repeat, linear-gradient(-45deg, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) center/18px 18px no-repeat }
 /* what an editor is drawn in, at the size of the reader's type (ui/surface.js) */
 #daw .pane { position: absolute; left: 0; top: 0; width: 100%; height: 100%; font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
 .grown #daw .pane { width: calc(100% / var(--grown)); height: calc(100% / var(--grown)); transform: scale(var(--grown)); transform-origin: 0 0 }
@@ -81,8 +86,8 @@ body { background: #f4f3ee }
   background: #fff; touch-action: auto; overflow: hidden;
   --sheet: #fff; --paper: #f3f5f5; --soft: #dfe3e3; --ink: var(--pl-ink); --facts: var(--pl-soft); --edge: #9aa1a5; --focus: #1d5bff }
 .finder [hidden] { display: none !important }
-.finder .top { flex: none; display: flex; gap: 6px; padding-block: 10px 8px; padding-inline: 12px 8px }
-.finder .top .pl-in { flex: 1; min-width: 0; font-size: 1rem; min-height: 36px; height: auto }
+.finder .top { flex: none; display: flex; gap: 6px; padding-block: 10px 8px; padding-inline: 12px }
+.finder .top .pl-in { flex: 1; min-width: 0; font-size: .875rem; min-height: 36px; height: auto }
 .pl .finder .likes { flex: none; justify-content: flex-start; gap: 10px; margin: 0 4px 4px; padding: 0 8px !important; min-height: 32px; font-weight: 600 !important }
 .finder .where-in { flex: none; order: -1; display: flex; align-items: flex-start; padding: 6px 8px 0; max-height: 25%; overflow: auto }
 .finder .way { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; padding-top: 3px }
@@ -100,11 +105,11 @@ body { background: #f4f3ee }
 .finder .found h3 small { font-weight: 500; font-size: inherit }
 .finder .more { padding: 8px 12px; color: var(--pl-soft); font-weight: 600; cursor: pointer }
 .finder .row { box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px;
-  min-height: max(36px, 2.25rem); padding: 5px 12px; cursor: pointer; overflow-wrap: anywhere }
+  min-height: max(34px, 2.125rem); padding: 4px 12px; cursor: pointer; overflow-wrap: anywhere }
 .finder .row .ic { display: grid; place-items: center; width: 24px }
-.finder .row b { display: block; font-weight: 600 }
+.finder .row b { display: block; font-size: .875rem; font-weight: 600 }
 .finder .row em { display: block; font-style: normal; font-size: .8125rem; color: var(--pl-soft) }
-.finder .row small { max-width: 8.5em; font-size: .8125rem; text-align: end; color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.finder .row small { max-width: 8.5em; font-size: .75rem; text-align: end; color: var(--pl-soft); font-variant-numeric: tabular-nums }
 .finder .row.playing .ic { color: var(--pl-hot) }
 @media (hover: hover) { .finder :is(.row, .more):hover { background: #eef1f1 } }
 .finder .row[aria-selected=true], .finder .row[aria-selected=true]:hover { background: var(--pl-ink); color: #fff; font-weight: 500 }
@@ -116,7 +121,7 @@ body { background: #f4f3ee }
 @media (pointer: coarse) {
   .finder .row { min-height: 44px }
   .pl .finder :is(.pl-b, .way .pl-b) { min-height: 44px; min-width: 44px }
-  .finder .top .pl-in { min-height: 44px }
+  .finder .top .pl-in { min-height: 44px; font-size: 1rem }
   .finder .way { padding-top: 0 }
 }
 /* the sounds like one (ui/alike-page.js), over the lists */
@@ -229,7 +234,7 @@ body { background: #f4f3ee }
 
 .s88-start .start-head b:focus {outline:none}
 @media(max-width:530px) {
-  .s88-start .start-head {display:grid; grid-template-columns:1fr auto; gap:0; padding-bottom:6px}
+  .s88-start .start-head {display:grid; grid-template-columns:1fr auto; gap:8px 0; padding-bottom:8px}
   .s88-start .start-head div {display:contents}
   .s88-start .start-head div > button:last-of-type {grid-column:2;grid-row:2;max-width:42vw}
   .s88-start .start-head .fb {grid-column:2;grid-row:1;justify-self:end}
@@ -258,7 +263,13 @@ body { background: #f4f3ee }
 .near-row { display: flex; align-items: center; gap: 4px; min-height: 26px; width: 100%; max-width: 420px; margin-inline: auto }
 .near-row > span { flex: none; width: 58px; overflow: hidden; white-space: nowrap; font-size: 12px; font-weight: 600 }
 .near-row .pl-sl { flex: 1; min-width: 0 }
-.near-card.fx, .near-card.bus { display: flex; justify-content: center; align-items: end; gap: 2px; padding: 2px 0; background: #fbfbf9; border-radius: 0 0 6px 6px }
+.near-card.fx, .near-card.bus { display: flex; justify-content: center; align-items: end; gap: 2px; padding: 2px 0 }
+.pl .near-add, .near.pl .near-add { width: 100%; height: 100%; display: grid; place-items: center; pointer-events: auto; border-radius: 8px; background: #fbfbf9; color: var(--pl-soft); box-shadow: 0 0 0 1px #d8dcda }
+.near.pl .near-add:hover { color: var(--pl-ink) }
+.near-card.strip .lvl { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 4px }
+.near-card.strip .lvl::after { clip-path: inset(0 calc(100% - var(--m, 0) * 100%) 0 0); background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
+.near-card.strip .lvl::before { inset-block: 0; right: auto; left: calc(var(--p, 0) * 100% - 1px); width: 2px; height: auto }
+.near-card.master .lvl { width: 8px; margin-inline-start: 6px }
 .near-card.master { display: flex; justify-content: center; padding: 16px 0; background: #fbfbf9; border-radius: 6px }
 @media (pointer: coarse) {
   .near-row { min-height: 44px }

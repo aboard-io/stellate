@@ -64,7 +64,68 @@ for (const kind of ['pointerup', 'pointercancel']) W.addEventListener(kind, (/**
   if (kind === 'pointerup') for (const f of free) f();
 }, ON);
 
+// ---- a control that a finger may also only be passing over, on its way to scroll what is around it. The finger has it when it goes
+// where nothing scrolls, or when it has rested on it for a moment; until then nothing is changed. A mouse and a pen have it at once
+const RESTS = 220, SURE = 5; // (ms, and px)
+/** the press that something is being asked about already @type {Event | null} */ let last = null;
+/** the ways in which something around a thing can be scrolled @param {HTMLElement} el */
+function scrolls(el) {
+  const ways = { x: false, y: false };
+  for (let e = el.parentElement; e; e = e.parentElement) {
+    const x = e.scrollWidth > e.clientWidth + 1, y = e.scrollHeight > e.clientHeight + 1;
+    if (!x && !y) continue;
+    const css = getComputedStyle(e);
+    if (x && /auto|scroll/.test(css.overflowX)) ways.x = true;
+    if (y && /auto|scroll/.test(css.overflowY)) ways.y = true;
+  }
+  return ways;
+}
+/**
+ * @param {HTMLElement} el @param {(e: any) => void} begin what a press starts. For a finger it is called when the finger has the control, with where it is then
+ * @param {(e: PointerEvent) => void} [tap] a finger that came down and went up again
+ */
+function over(el, begin, tap) {
+  /** @type {{ e: PointerEvent, ways: { x: boolean, y: boolean }, timer: number } | null} */ let asks = null;
+  let has = false;
+  const forget = () => { if (asks) W.clearTimeout(asks.timer); asks = null; };
+  /** @param {number} clientX @param {number} clientY */
+  const take = (clientX, clientY) => {
+    if (!asks) return;
+    const { pointerId, target } = asks.e;
+    forget();
+    if (several || down.size > 1 || !el.isConnected) return;
+    has = true;
+    begin({ pointerId, pointerType: 'touch', button: 0, clientX, clientY, shiftKey: false, target, preventDefault() {}, stopPropagation() {} });
+  };
+  el.style.setProperty('touch-action', 'pan-x pan-y');
+  el.addEventListener('pointerdown', e => {
+    has = false;
+    forget();
+    if (e.pointerType !== 'touch') return begin(e);
+    // (of two that stand in one another the inner one is asked)
+    if (e.button || !e.isPrimary || last === e) return;
+    last = e;
+    const ways = scrolls(el), { clientX, clientY } = e;
+    asks = { e, ways, timer: W.setTimeout(() => take(clientX, clientY), RESTS) };
+    if (!ways.x && !ways.y) take(clientX, clientY);
+  });
+  el.addEventListener('touchmove', e => {
+    if (has) { if (e.cancelable) e.preventDefault(); return; }
+    if (!asks) return;
+    if (e.touches.length > 1) return forget();
+    const { clientX, clientY } = e.touches[0], x = Math.abs(clientX - asks.e.clientX), y = Math.abs(clientY - asks.e.clientY);
+    if (Math.max(x, y) < SURE) return;
+    if (asks.ways[x > y ? 'x' : 'y']) return forget();
+    if (e.cancelable) e.preventDefault();
+    // (from where it came down: what it holds stays under it)
+    take(asks.e.clientX, asks.e.clientY);
+  }, { passive: false });
+  el.addEventListener('pointerup', e => { if (asks) { forget(); tap?.(e); } has = false; });
+  el.addEventListener('pointercancel', () => { forget(); has = false; });
+}
+
 W.S88Hold = {
+  over,
   start, finish, cancel,
   /** more fingers than one are down, or were until just now */
   get several() { return several || down.size > 1; },

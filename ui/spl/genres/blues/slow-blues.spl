@@ -31,7 +31,7 @@ let genre = {
     sound: "Electric guitar, model", pan: -10, reverb: 24,
     effect: {type: "warm", amount: 35, mix: 60},
   },
-  lead: {phrases: "vary", level: 2, reverb: 30},
+  lead: {hers: false, phrases: "vary", level: 2, reverb: 30},
   bassline: {style: "twelve eight"},
   comping: {style: "sparse"},
   melody: {style: "blues", notes: [4, 9], rests: 38},

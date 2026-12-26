@@ -4324,6 +4324,11 @@
     "design.use": [
       "value"
     ],
+    "design.whole": [
+      "id",
+      "fx",
+      "value"
+    ],
     "design.wire": [
       "from",
       "out",
@@ -4331,6 +4336,7 @@
       "in",
       "add",
       "cord",
+      "normal",
       "value"
     ],
     "disk.delete": [
@@ -6066,6 +6072,9 @@
     "mix.summingDrive": [
       "value"
     ],
+    "mix.voiceRoom": [
+      "value"
+    ],
     "mix.wander": [
       "seed",
       "value"
@@ -7329,6 +7338,10 @@
       "seed",
       "value"
     ],
+    "rack.apart": [
+      "name",
+      "value"
+    ],
     "rack.aux": [
       "k",
       "to",
@@ -7348,6 +7361,12 @@
     ],
     "rack.effect": [
       "t",
+      "value"
+    ],
+    "rack.face": [
+      "name",
+      "set",
+      "quick",
       "value"
     ],
     "rack.flat": [],
@@ -7398,6 +7417,11 @@
     ],
     "rack.patch": [
       "entry",
+      "value"
+    ],
+    "rack.program": [
+      "name",
+      "id",
       "value"
     ],
     "rack.remove": [
@@ -8648,12 +8672,27 @@
     "table.use": [
       "value"
     ],
+    "tabletop.learn": [
+      "track",
+      "bar",
+      "t",
+      "value"
+    ],
     "tabletop.off": [
+      "t",
+      "value"
+    ],
+    "tabletop.pattern": [
+      "name",
       "t",
       "value"
     ],
     "tabletop.print": [
       "slot",
+      "t",
+      "value"
+    ],
+    "tabletop.printAll": [
       "t",
       "value"
     ],
@@ -9689,6 +9728,12 @@
     ],
     "voice.style": [
       "k",
+      "value"
+    ],
+    "voice.sung": [
+      "t",
+      "as",
+      "most",
       "value"
     ],
     "voice.type": [

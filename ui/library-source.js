@@ -160,6 +160,8 @@ function genres(f, title, msg) {
     const traditions = group(styles, e => e.src.raw.tradition);
     return Array.from(traditions, ([key, entries]) => {
       entries.sort((a, b) => a.src.raw.year - b.src.raw.year || byName(a, b));
+      // (one alone needs no folder around it)
+      if (entries.length === 1) return genre(entries[0], msg);
       return folder(id + '/' + key, key || title(f.name),
         () => entries.map(e => genre(e, msg)), entries.length, entries[0].icon);
     });
@@ -181,7 +183,7 @@ function manual(docs, book) {
   const parts = group(docs.filter(d => d.title?.trim()), d => d.part);
   return book.parts.filter(p => parts.has(p.id)).map(p =>
     folder('lib/manual/@' + p.id, p.title, () => parts.get(p.id).map(documentNode),
-      parts.get(p.id).length, 'studyCode'));
+      parts.get(p.id).length, 'newdoc'));
 }
 
 function media(list, type, name) {
@@ -205,7 +207,7 @@ function shelves(options, msg) {
     const base = 'lib/' + key;
     const kids = () => (first ? first() : []).concat(families.map(f =>
       family(base, f.id, folders.title(f.name), f.items.filter(named))));
-    const icon = key === 'manual' ? 'studyCode' : browse.shelves.find(s => s.id === key)?.icon;
+    const icon = key === 'manual' ? 'newdoc' : browse.shelves.find(s => s.id === key)?.icon;
     const total = families.reduce((n, f) => n + f.items.filter(named).length, 0);
     list.push(folder(base, folders.shelf(key).name, kids, total, icon));
     return list.at(-1);
@@ -512,7 +514,9 @@ function create(options) {
     if (isSong(id) || id === 'lib') return id;
     if (id.startsWith('lib/')) {
       try { return find(id).id; } catch { /* It may have moved to another shelf. */ }
-      return placeOf(id.split('/').slice(2).join('/'));
+      const now = placeOf(id.split('/').slice(2).join('/')), up = id.slice(0, id.lastIndexOf('/'));
+      // (a folder that is no more: what it was in)
+      return now || (up.includes('/@') ? place(up) : now);
     }
     if (id.startsWith('manual.')) return 'lib/manual/' + id.slice(7);
     if (/^sounds\/[a-z]+$/.test(id)) return 'lib/sounds/@' + id.slice(7);
@@ -601,7 +605,7 @@ function create(options) {
     icon(id) {
       const { icon, entry, doc, file } = find(id);
       if (icon || entry?.icon) return icon || entry.icon;
-      return id.startsWith('lib/commands') ? 'grid16' : doc ? 'studyCode' : file ? 'pVid' : 'pSong';
+      return id.startsWith('lib/commands') ? 'grid16' : doc ? 'newdoc' : file ? 'pVid' : 'pSong';
     },
     picture(id, rev) {
       if (isSong(id)) return '';

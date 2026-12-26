@@ -76,13 +76,28 @@ function score(check, s, seen) { let have = 0, need = 0, say = ''; const add = r
 
 // ================================================================ WHERE THINGS ARE
 const key = k => '[data-k="' + k + '"]', named = (sel, text) => [...doc.querySelectorAll(sel)].filter(e => (e.querySelector('span') || e).textContent.trim() === text || e.textContent.trim() === text), mineAt = n => { const m = T && T.p && mine(T.p.seen)[n - 1]; return m ? film().indexOf(m) : -1; };
+/** what the bar at the top has, or the menu of the song where the bar is a phone's and has no room for it */
+const top = k => { const l = [...doc.querySelectorAll('.bar ' + key(k))]; return l.length ? l : [...doc.querySelectorAll('.bar ' + key('song'))]; };
+/** the notes on the screen are those of more than one part */
+const shared = () => { const { k, t } = g.U, p = patOf(song(), k + 1, t + 1); return !!p && song().sections.some((x, i) => i !== k && patOf(song(), i + 1, t + 1) === p); };
+/** a sound in the browser by its name, and once it is chosen the button that puts it on the track */
+const found = name => {
+  const rows = [...doc.querySelectorAll('.finder .row')].filter(e => e.querySelector('b')?.textContent === name && there(e));
+  return rows.some(e => e.getAttribute('aria-selected') === 'true') ? [...doc.querySelectorAll('.finder ' + key('use')), ...rows] : rows;
+};
 /** a place by its name: the selector it is at, or the elements */
 const PLACES = {
-  transition: n => key('tn' + (n - 1)),
-  play: () => '.bar ' + key('play'), start: () => '.bar [aria-label="Back to the start"]', tempo: () => '.bar [title=Tempo]', key: () => '.bar [title="Key and scale"]', library: () => '.bar ' + key('find'),
-  part: n => key('sec' + (n - 1)), sound: () => key('sound'), kind: name => [...doc.querySelectorAll('.finder .row')].filter(e => e.textContent.includes(name)), pick: name => [...doc.querySelectorAll('.finder .row')].filter(e => [...e.querySelectorAll('span')].some(x => x.firstChild && x.firstChild.nodeType === 3 && x.firstChild.textContent === name)),
-  notes: () => key('roll'), drum: n => key('row' + (n - 1)), less: () => key('more') + '[aria-expanded=true]', more: () => key('more') + '[aria-expanded=false]', transforms: () => key('More for these notes:transforms'), lane: k => key('lane:' + k), under: () => ['.neshape', '.nelane', key('shape'), key('loud')].map(s => doc.querySelector(s)).filter(Boolean).slice(0, 1),
-  cut: () => ['[data-k$=".patch.cut"]', '[aria-label^="Bright"]'].flatMap(s => [...doc.querySelectorAll(s)]), only: () => named('button', 'Make this one different'), balance: () => named('button', 'Balance it for me'), tab: k => { const P = root.S88SurfacePlaces, q = P.OF_TRACK[k] || P.OF_SONG[k]; return q ? named('[role=tab]', q.name()) : []; },
+  play: () => '.bar ' + key('play'), start: () => g.playing() || g.where() < 0.01 ? [] : top('start'), // (there already: nothing to press)
+  tempo: () => top('tempo-menu'), key: () => top('key-menu'), metre: () => top('metre-menu'), library: () => '.bar ' + key('side') + ', ' + key('dock.browser'),
+  part: n => key('sec' + (n - 1)), end: n => key('grip' + (n - 1)), 'add part': () => key('addsec'), transition: n => key('tn' + (n - 1)),
+  tab: k => key('dock.' + k), sound: () => { const l = [...doc.querySelectorAll('.draw ' + key('sound'))]; return l.length ? l : '.draw ' + key('instrument.menu'); }, // (a phone has it in the menu)
+  pick: found, cut: () => '.draw [data-k$=".patch.cut"]',
+  notes: () => key('roll'), drum: n => key('row' + (n - 1)), fill: n => key('rowmenu' + (n - 1)), under: () => key('loud'),
+  // (a phone has these two in More)
+  double: () => key(doc.querySelector(key('double')) ? 'double' : 'more'), only: () => shared() && !doc.querySelector(key('different')) ? key('more') : key('different'),
+  more: () => key('more') + '[aria-expanded=false]', less: () => key('more') + '[aria-expanded=true]', transforms: () => key('More for these notes:transforms'),
+  lane: k => doc.querySelector(key('lane:' + k) + '[aria-pressed=true]') ? key('loud') : key('lane:' + k), // (its button, then the lane it opens)
+  console: () => key('mx.menu') + ', ' + key('mx.console'), balance: () => named('button', msg('daw-balance-it-for-me')),
   'new scene': () => named('button', 'Add'), 'copy scene': () => named('button', 'Copy').slice(0, 1), shapes: () => key('vid.shelf'), circle: () => '[data-k^="vid.picCIRCLE"]', place: () => key('vid.pad'), scene: n => key('vs' + mineAt(n)) + ', ' + key('vid.sc' + mineAt(n)), change: () => named('b, span', 'Comes in by').map(e => e.nextElementSibling).filter(Boolean).slice(0, 1), bars: n => (root.S88Video && root.S88Video.at()[1] - 1 === mineAt(1) ? key('Scene length:' + n) : []),
   thing: () => { const o = T && T.p && mine(T.p.seen).map(thingOf).filter(Boolean).pop(); return o ? key('vt' + o.id) : []; },
 };
@@ -91,8 +106,15 @@ const place = f => { const m = /^([^:]+)(?::(.*))?$/.exec(f); return m && PLACES
 function shown(el) { if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); let l = Math.max(0, r.left), t = Math.max(0, r.top), R = Math.min(root.innerWidth, r.right), B = Math.min(root.innerHeight, r.bottom); for (let e = el.parentElement; e && e !== doc.body; e = e.parentElement) if (getComputedStyle(e).overflow !== 'visible') { const q = e.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return R - l > 4 && B - t > 4 ? { left: l, top: t, right: R, bottom: B } : null; }
 /** on the screen, and nothing lies over it but this card */
 function there(el) { const r = shown(el); if (!r) return false; const top = doc.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!top && (el === top || el.contains(top) || top.contains(el) || !!top.closest('.tcard')); }
-/** into view, moving only what is meant to scroll: the page itself stays where it is */
-function bring(el) { for (let e = el.parentElement; e && e !== doc.body; e = e.parentElement) { const c = getComputedStyle(e), r = el.getBoundingClientRect(), q = e.getBoundingClientRect(); if (/auto|scroll/.test(c.overflowX) && e.scrollWidth > e.clientWidth && (r.left < q.left || r.right > q.right)) e.scrollLeft += (r.left + r.right - q.left - q.right) / 2; if (/auto|scroll/.test(c.overflowY) && e.scrollHeight > e.clientHeight && r.height < q.height && (r.top < q.top || r.bottom > q.bottom)) e.scrollTop += (r.top + r.bottom - q.top - q.bottom) / 2; } }
+/** into view, moving only what is meant to scroll: the page itself stays where it is. On a phone the card is over the foot of the page, so what is brought comes to rest above it */
+function bring(el) {
+  const card = C && C.el.getBoundingClientRect(), over = q => !!card && card.left <= q.left + 20 && card.right >= q.right - 20 && card.top > q.top + 80 ? Math.min(q.bottom, card.top) : q.bottom;
+  for (let e = el.parentElement; e && e !== doc.body; e = e.parentElement) {
+    const c = getComputedStyle(e), r = el.getBoundingClientRect(), q = e.getBoundingClientRect(), foot = over(q);
+    if (/auto|scroll/.test(c.overflowX) && e.scrollWidth > e.clientWidth && r.width < q.width && (r.left < q.left || r.right > q.right)) e.scrollLeft += (r.left + r.right - q.left - q.right) / 2;
+    if (/auto|scroll/.test(c.overflowY) && e.scrollHeight > e.clientHeight && r.height < q.height && (r.top < q.top || r.bottom > foot)) e.scrollTop += (r.top + r.bottom - q.top - foot) / 2;
+  }
+}
 const all = f => { const p = place(f), got = p ? p[0](p[1]) : []; return (typeof got === 'string' ? [...doc.querySelectorAll(got)] : got).filter(e => e.offsetWidth && !e.closest('.za-f.rest')); }; // (what is covered is still in the page)
 /** the furthest of the step's places that is on the screen: the first is where to begin, the last the thing itself */
 function target(st) { const l = [].concat(st.focus || []); for (let i = l.length - 1; i >= 0; i--) for (const el of all(l[i])) if (there(el)) return el; return null; }
@@ -107,6 +129,8 @@ async function where() {
   U.k = Math.max(0, k);
   U.t = Math.max(0, t);
   U.sel = [];
+  // (on a phone the browser, once open, stays over what is visited)
+  if (doc.querySelector(key('dock.browser') + '[aria-selected=true]')) doc.querySelector(key('dock.tracks')).click();
   page.visit({ notes: 't' + U.t + '.p' + U.k, sound: 't' + U.t + '.sound', part: 'part' + (U.k + 1) }[what] || what);
   await wait(() => [].concat(st.focus || []).some(f => all(f).length));
   if (T !== was || T.phase !== 'step' || step() !== st) return;

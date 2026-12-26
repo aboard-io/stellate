@@ -19,6 +19,9 @@ const views = new Map(); // the places that say where in them one is, by id: { r
 
 // ======================================================================= the places
 let shape = '', extra = null; // (extra: a studio, a lesson or a chapter that is open, and is not in the list of rooms)
+/** the rooms of the song in the order they are wanted in: to play it, to write it, its sounds, and to finish it; and a picture of each */
+const ROOM_ICONS = { moves: 'hand', remix: 'grid16', decks: 'clipSpin', compose: 'pencil', harmony: 'chord', score: 'mCOURSE', theory: 'vidGlobe', tuning: 'studioWest',
+  recording: 'singer', model: 'studioCabinet', face: 'synth:OSC', neuron: 'cube16', reference: 'pMix', video: 'vidWaves', export: 'studioTape', io: 'mixRoute', script: 'studyCode' };
 const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
 /** all there is to go to. Studios, racks and lessons are there once the library is read, and chapters once the manual is */
 function everything() {
@@ -27,7 +30,7 @@ function everything() {
     // (the first of each family has its picture for all of them)
     const first = shelf(id).map(f => f.items[0]).filter(Boolean);
     if (id === 'racks') g.photographed = new Set(first.map(e => e.id));
-    return items.length ? [{ id, name, items, ...(id === 'racks' ? { first } : {}) }] : [];
+    return items.length ? [{ id, name, items, ...(id === 'racks' ? { first, families: shelf(id) } : {}) }] : [];
   };
   const groups = [...shelf('studios').map(f => ({ id: f.id.split('.')[1], name: f.name, items: f.items })), ...all('racks', msg('shelves-racks'))];
   const [lessons] = all('learn', msg('learn-lessons'));
@@ -70,6 +73,28 @@ addEventListener('touchmove', e => { if (e.touches.length === 2) pointed = (e.to
 /** the editors that lie over the song and the dock, and what the dock was at before */
 const ABOVE = ['moves', 'video'];
 let under = null;
+// ---- where the hand is: what the keys are for. Every one that listens to a key for the clips, the notes or an instrument asks here
+let hand = 'song';
+/** the part of the page a thing is in: song, dock, browser, window (over the song), room, map; menu, or bar; '' is none */
+function partOf(el) {
+  if (el?.closest?.('.pl-pop')) return 'menu';
+  if (el?.closest?.('.finder')) return 'browser';
+  const f = el?.closest?.('.za-f');
+  if (!f) return '';
+  const { place, in: at } = f.dataset;
+  if (at === 'bar') return 'bar';
+  if (!place) return at === 'dock' ? 'dock' : 'map';
+  return place === 'song' ? 'song' : place === 'library' ? 'browser' : ABOVE.includes(place) ? 'window' : Places.meaning(place) ? 'dock' : 'room';
+}
+/** (a menu and the bar are not where one works: the hand comes back from them to where it was) */
+function handAt(e) {
+  const at = partOf(e.target);
+  if (at && at !== 'bar') return at;
+  const gone = { dock: g.U.shut, browser: finder.shut, window: !ABOVE.includes(editing()), room: !room, map: !mapped() }[hand];
+  return gone ? mapped() ? 'map' : 'song' : hand;
+}
+// (a press or a key of a person's. The page moves the keyboard about by itself too)
+for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu') hand = at; }, true);
 let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
 const covered = () => opened().find(id => !Places.meaning(id) && id !== 'library' && id !== 'song');
@@ -86,6 +111,8 @@ function follow() {
   const before = Places.meaning(at)?.tab;
   if (ABOVE.includes(U.tab) && !U.shut && !ABOVE.includes(before)) under = { tab: before || 'sound', shut: !before };
   if (want) open(want, at); else close(at);
+  // (an editor that is opened, and not only shown for another track, is what one works in next)
+  if (want && before !== U.tab && !mapped()) hand = ABOVE.includes(U.tab) ? 'window' : 'dock';
   told = editing();
   busy = false;
 }
@@ -107,7 +134,8 @@ function heed() {
     if (!q && ABOVE.includes(gone) && under) {
       const was = under;
       under = null;
-      if (!was.shut) { Object.assign(U, was); return void requestAnimationFrame(g.paint); }
+      Object.assign(U, was);
+      if (!was.shut) return void requestAnimationFrame(g.paint);
     }
     if (busOf(at)) { U.bus = at; U.tab = 'sound'; } else if (q) {
       if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
@@ -173,6 +201,7 @@ function song(region) {
     box.replaceChildren(...g.arrange(box));
     surface().scrollLeft = g.U.from * g.barWide(box);
     g.holdName(surface());
+    wholeRows(surface());
   };
   const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
   box.addEventListener('scroll', e => {
@@ -189,10 +218,15 @@ const edgeOf = box => way => way !== 'zoom' ? 'both' : g.U.zoom > bars.whole(box
 function work(region, thing) {
   const { tab, card } = Places.meaning(thing.id);
   if (tab === 'lines') return lines(region, thing);
-  const box = pane(region, 'draw'), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
+  const box = pane(region, 'draw'), over = h('div', { class: 'over-draw' }), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
+  region.append(over);
   return body(box, () => {
     // (while it closes, or another takes its place, it is not the one that is chosen)
     if (!shows(thing.id)) return;
+    // (on a phone, whose they are is over them. At a desk the head of the dock says it)
+    const said = !mapped() && dock?.said();
+    over.replaceChildren(...(said ? [said] : []));
+    region.classList.toggle('named', !!said);
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
     if (mapped() || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
@@ -270,7 +304,7 @@ function first(box, thing) {
 
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
-  const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null,
+  const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null, from: g.U.t,
     // (what is done with all of the room is beside its name)
     tools: h('span', { class: 'rtools' }) };
   asked = null;
@@ -298,6 +332,17 @@ function roomBody(box, thing) {
     close() {
       mine.gone = true;
       mine.on?.close?.();
+      if (!own) el.contentWindow?.S88RoomHost?.leave();
+      // (a rack that was only looked at goes from the song again, with its track)
+      if (Doc.lookDone()) {
+        A.U.track = g.U.t = Math.min(mine.from, S().tracks.length - 1);
+        // (nothing of it rings on, for the next thing in its place to show)
+        if (!g.playing()) M.allOff();
+      }
+      // (it may be closed before it is all there, and its track is taken already)
+      if (!mine.on && mine.before != null) mine.took = { was: mine.before, now: g.U.t };
+      giveBack(mine);
+      mine.left = g.U.t;
       if (room === mine) { room = null; W.S88Rooms.opened(''); }
       if (extra?.id === id) extra = null;
       document.body.classList.toggle('roomed', !!room);
@@ -307,6 +352,8 @@ function roomBody(box, thing) {
     },
   };
 }
+/** the track that was chosen before a room took one of its own */
+function giveBack({ took }) { if (took && g.U.t === took.now && took.was < S().tracks.length) A.U.track = g.U.t = took.was; }
 async function fill(mine, el, e) {
   // (a room goes by its size, so it is made once it has one)
   await new Promise(requestAnimationFrame);
@@ -316,9 +363,17 @@ async function fill(mine, el, e) {
   else {
     el.replaceChildren();
     W.S88Rooms.under(app.thing(mine.id)?.name || '');
-    on = await W.S88Rooms.mount(mine.id, el, g);
+    // (a room for recordings, say, takes a track that has one. That is the room's choice, and not the hand's: see close)
+    const was = mine.before = g.U.t;
+    try { on = await W.S88Rooms.mount(mine.id, el, g); }
+    // (also when it did not open, or was closed meanwhile)
+    finally {
+      if (!mine.gone || g.U.t !== mine.left) mine.took = { was, now: g.U.t };
+      if (mine.gone) giveBack(mine);
+    }
   }
-  if (mine.gone) return void on.close?.();
+  // (closed while it was being made)
+  if (mine.gone) { on.close?.(); return g.paint(); }
   mine.on = on;
   if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
   on.paint?.();
@@ -400,15 +455,30 @@ function toWorld(hash) {
   offMap();
   if (!mapped()) shell('map');
   const eye = Where.camera(at);
-  const go = id => {
-    if (eye) app.goTo(`#/at/${encodeURIComponent(id)}?eye=${eye.x},${eye.y},${eye.wide * innerWidth}`);
-    else if (way === 'in' && id.startsWith('lib/')) open(id, entryOpen()); else app.go(id);
+  const go = async id => {
+    await travel(id);
+    // (it sets out in the next frame or the one after)
+    const frame = () => new Promise(requestAnimationFrame), map = [...app.stage.frames.values()].find(f => f.view === 'map')?.body?.map;
+    await frame();
+    do await frame(); while (map?.model.moving);
   };
-  if (has(to.id)) return go(to.id), true;
+  const travel = id => {
+    if (eye) return app.goTo(`#/at/${encodeURIComponent(id)}?eye=${eye.x},${eye.y},${eye.wide * innerWidth}`);
+    return way === 'in' && id.startsWith('lib/') ? open(id, entryOpen()) : app.go(id);
+  };
+  /** the address stays as it was given until one is there */
+  const hold = on => {
+    const mine = sought = on.catch(() => false).finally(() => { if (sought === mine) { sought = null; address(); } });
+    return mine;
+  };
+  if (has(to.id)) { hold(go(to.id)); return true; }
   // (an address may be older than the folder that the thing is in now)
-  const mine = sought = data.ready().then(from => { const id = from.place(to.id); if (id && sought === mine) go(id); return !!id; })
-    .catch(() => false).finally(() => { if (sought === mine) { sought = null; address(); } });
-  return mine;
+  const known = hold(data.ready().then(async from => {
+    const id = from.place(to.id);
+    if (id && sought === known) await go(id);
+    return !!id;
+  }));
+  return known;
 }
 
 // ======================================================================= the bar
@@ -429,9 +499,15 @@ function bar() {
   dock.paint();
   $('h1.where').textContent = g.nice(S().name);
   document.title = msg('surface-page-title', { song: g.nice(S().name) });
-  const host = hostNow(), track = S().tracks[g.U.t], now = host && track ? [host.id, g.U.t, track.name, W.S88L10n.lang()].join('|') : '';
+  const host = hostNow(), track = S().tracks[g.U.t], looked = !!room && Doc.looked();
+  const now = looked ? 'look|' + W.S88L10n.lang() : host && track ? [host.id, g.U.t, track.name, W.S88L10n.lang()].join('|') : '';
   if (!room?.tools || room.tools.dataset.is === now) return;
   room.tools.dataset.is = now;
+  // (a rack is in the song only while it is open, until something in it is changed, or it is used)
+  if (looked) {
+    return void room.tools.replaceChildren(h('button', { type: 'button', class: 'pl-b', 'data-k': 'uselook',
+      title: msg('surface-it-stays-in-the-song'), onclick: () => Doc.keep() }, msg('browse-use')));
+  }
   room.tools.replaceChildren(...(now ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'putstudio',
     title: msg('surface-it-becomes-the-instrument-of-this'), onclick: useRoom }, msg('app-use-on', { name: g.nice(track.name) }))] : []));
 }
@@ -446,20 +522,37 @@ function sideTurn(on) {
   if (sideOpen() === on) return;
   if (!small()) keepView({ side: on });
   if (!on) return finder.close();
-  const over = room?.id;
+  const over = small() ? '' : windowed();
   if (finder.shut) finder.open(null); else app.run('place.open', { id: 'library' });
-  // (a room that is open stays the one that is at: a window is only seen while it is)
-  if (over && !small()) app.run('place.open', { id: over });
+  if (over) app.run('place.open', { id: over });
 }
+/** the window that lies over the song: a room, a studio, or Perform or Video. It is only seen while it is the one in front, so what is
+ *  put beside it gives the front back */
+const windowed = () => covered() || (ABOVE.includes(editing()) ? editing() : '');
 /** the browser as it was left, or, in a wide window that has not had it yet, open */
 function besides() {
-  if (finder.shut && !small() && !room && (keptView.side ?? innerWidth >= MANY)) finder.appear();
+  if (!finder.shut || small() || !(keptView.side ?? innerWidth >= MANY)) return;
+  const over = windowed();
+  finder.appear();
+  if (over) app.run('place.open', { id: over });
 }
 /** the sizes that a hand gave the browser and the dock, as their grips have them */
 for (const e of ['pointerup', 'keyup']) addEventListener(e, v => {
   const grip = v.target.closest?.('.za-grip');
-  if (grip) setTimeout(() => { if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); }, 80);
+  if (grip) setTimeout(() => { if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); if (grip.grip.region === 'work') wholeRows($('#daw [data-in=main] .surface')); }, 80);
 }, true);
+/** the dock begins where a row of the song ends, so that its edge cuts no track in two: the end that is nearest to where a hand put it */
+function wholeRows(surface) {
+  const grip = /** @type {any} */ ($('.za-grip.tall'))?.grip, bar = $('#daw [data-in=bar]'), head = $('#daw [data-in=dock]');
+  if (!app || !surface || app.shell.effective !== 'stellate/studio:classic' || g.U.shut || !bar || !head || $('.za-grip.tall:active')) return;
+  const type = grip?.type || 1, all = innerHeight - bar.offsetHeight - head.offsetHeight, asked = (keptView.sizes?.work ?? 372) * type, room = all - asked;
+  const top = surface.getBoundingClientRect().top, ends = [...surface.querySelectorAll('.arr .head')].map(e => e.getBoundingClientRect().bottom - top + surface.scrollTop), may = ends.filter(e => all - e <= innerHeight * 0.48);
+  // (a song that ends above it has nothing to cut, and the shells give a part 48 of the window's 100 at most)
+  if (!may.length || ends.at(-1) <= room) return;
+  const end = may.reduce((a, b) => Math.abs(b - room) < Math.abs(a - room) ? b : a), px = Math.round((all - end) / type);
+  if (px < 160 || Math.abs(px - (grip?.px ?? asked / type)) < 1) return;
+  requestAnimationFrame(() => { if (app.shell.effective === 'stellate/studio:classic') app.run('shell.size', { shell: 'stellate/studio:classic', region: 'work', px }); });
+}
 function putSizes() {
   for (const name of ['classic', 'tall']) for (const [region, px] of Object.entries(keptView.sizes || {})) {
     if (region === 'side' || name === 'classic') app.run('shell.size', { shell: 'stellate/studio:' + name, region, px });
@@ -485,7 +578,7 @@ const dockPage = {
 // ======================================================================= the address
 let pushed = false, unwinding = false, still = false;
 let waiting = ''; // an address whose place is in what is still being read
-let sought = null; // one in the library, on the map, that is gone to as soon as the library is read
+let sought = null; // one on the map that is still being gone to, or whose library is still being read
 /** the room that is open as it is now: a rack, say, has a menu to another rack. That is a place too, if the library has it */
 function shown() {
   const now = W.S88Rooms.shows();
@@ -517,7 +610,7 @@ const heldPlace = () => { try { return decodeURIComponent(Where.split(location.h
 const ofLibrary = (way, id) => 'map/' + way + '/' + encodeURIComponent(id);
 /** the address of what is in front. A room is a step of the browser's history, so Back leaves it */
 function address() {
-  if (still || waiting || sought || !ready) return;
+  if (still || waiting || sought || arriving || !ready) return;
   const inside = covered(), now = here(), { place } = now, hash = '#' + Where.join(now);
   // (where one is in it is written when that has come to rest)
   if (heldPlace() === decodeURIComponent(place)) { if (inside) pushed ||= !!history.state?.room; return; }
@@ -577,7 +670,7 @@ const cardAt = () => !finder.shut && finder.chosen?.id || '';
 let arriving = 0;
 addEventListener('popstate', () => {
   clearTimeout(arriving);
-  arriving = setTimeout(() => { arriving = 0; }, 1000);
+  arriving = setTimeout(() => { arriving = 0; address(); }, 1000);
 });
 addEventListener('hashchange', () => {
   clearTimeout(arriving);
@@ -612,6 +705,8 @@ function visit(address) {
     return opened().includes(id);
   }
   if (id.startsWith('manual.')) { if (!chapters.has(id.slice(7))) return false; enter(id); return true; }
+  // (a room has no page of its own in the library: its name is the room)
+  if (W.S88Rooms.of(id) && !mapped()) { look(); enter({ id, view: at }); return true; }
   // (only the map has a camera, so that is what an address with one is of)
   const eye = Where.camera(at);
   if (eye) {
@@ -624,7 +719,8 @@ function visit(address) {
   if (to) {
     const part = to.tab === 'notes' && at ? g.notesView().part(at) : null;
     if (part != null) to.k = part;
-    look(to.song ? { song: at } : { [Places.editor(to.tab, to.t ?? g.U.t)]: at, song: decodeURIComponent(q.song) });
+    const own = busOf(to.place) || (mapped() && to.place && app.thing(to.place) ? to.place : Places.editor(to.tab, to.t ?? g.U.t));
+    look(to.song ? { song: at } : { [own]: at, song: decodeURIComponent(q.song) });
     show(to);
     return true;
   }
@@ -837,11 +933,11 @@ function chaptersOf(q) {
     }).catch(() => {});
   }
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), has = t => words.every(x => t.toLowerCase().includes(x));
-  const one = c => ({ id: 'manual.' + c.name, name: c.title, says: msg('surface-chapter'), icon: 'studyCode', go: () => chapterAt(c.name) });
+  const one = c => ({ id: 'manual.' + c.name, name: c.title, says: msg('surface-chapter'), icon: 'newdoc', go: () => chapterAt(c.name) });
   const all = [...chapters.values()].filter(c => c.md);
   if (!manualFor.list) return all.filter(c => has([c.title, c.about || '', ...c.heads.map(y => y.text)].join(' '))).map(one);
   const heads = manualFor.list.filter(x => x.head && x.head !== x.title).map(x => ({
-    id: 'manual.' + x.name + '#' + x.at, name: x.head, says: x.title, icon: 'studyCode', go: () => chapterAt(x.name, x.at),
+    id: 'manual.' + x.name + '#' + x.at, name: x.head, says: x.title, icon: 'newdoc', go: () => chapterAt(x.name, x.at),
   }));
   return [...all.filter(c => has(c.title)).map(one), ...heads];
 }
@@ -979,8 +1075,15 @@ function newPlugin() {
 /** the library beside the song, or over it */
 const finderPage = () => ({
   pictures, chapters: chaptersOf, enter,
-  own: q => places(q).map(p => ({ ...p, says: p.of, icon: '', go: () => visit(p.id) })),
+  // (what is of the library or the manual is found on its own shelf)
+  own: q => places(q).filter(p => !B.get(p.id) && !/^manual\b/.test(p.id)).map(p => ({ ...p, says: p.of, icon: '', go: () => visit(p.id) })),
   dirty() { bar(); address(); },
+  /** the rooms that the song has, as the list of studios shows them */
+  rooms() {
+    const all = [{ id: 'moves', name: msg('tabs-perform') }, ...roomList().map(r => r.id === 'room:video' ? { ...r, id: 'video' } : r)];
+    const order = Object.keys(ROOM_ICONS), key = r => r.id.replace('room:', ''), at = r => (order.indexOf(key(r)) + 1) || order.length + 1;
+    return all.sort((a, b) => at(a) - at(b)).map(r => ({ ...r, icon: ROOM_ICONS[key(r)] || 'studioOsc', go: () => visit(r.id) }));
+  },
   /** it was opened or closed */
   room() {
     if (!app) return;
@@ -1016,7 +1119,7 @@ async function start() {
     isEmpty: () => S().tracks.every(tr => !tr.clips?.length && tr.patterns.every(p => !p.notes.length)),
     paint: repaint, tick: 0, trackSaid, enter, leave,
     track: () => S().tracks[g.U.t] || S().tracks[0],
-    find: id => finder.open(id, ''),
+    find: id => finder.open(id, ''), handAt,
     openClip: id => visit(id),
     /** the map is what one is on: a song that comes is shown whole on it, with nothing open */
     onMap: () => mapped(),

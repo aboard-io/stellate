@@ -63,7 +63,7 @@ function drawer(cx, o) {
       if (q.op === 'rect') { rect(q); ++rects; }
       else if (q.op === 'text') { text(q); glyphs += q.text.length; }
       else if (q.op === 'image') {
-        const img = o.picture?.(q.src);
+        const img = o.picture?.(q.src) || q.until && o.picture?.(q.until);
         cx.imageSmoothingQuality = 'high';
         if (img && q.w > 0 && q.h > 0) cx.drawImage(img, ...whole(q, img));
       } else if (q.op === 'drawing') {

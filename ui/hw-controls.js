@@ -239,7 +239,8 @@ function bindControl(el, onChange, read) {
   };
 
   let tapAt = -1e9;
-  el.addEventListener('pointerdown', ev => {
+  /** what a press starts. It gives back what ends it */
+  const press = ev => {
     if (ev.button !== 0 || off() || ev.target.closest?.('.hw-entry') || el.classList.contains('is-dragging')) return;
     ev.preventDefault();
     ev.stopPropagation();
@@ -275,7 +276,8 @@ function bindControl(el, onChange, read) {
       at();
     };
     const onUp = up => {
-      if (up.pointerId !== ev.pointerId) return;
+      // (a finger was lent to the part of the picture it came down on, and what that part loses is not lost to the control)
+      if (up.pointerId !== ev.pointerId || up.type === 'lostpointercapture' && up.target !== el) return;
       el.classList.remove('is-dragging');
       if (typeof lock === 'function') lock();
       for (const [type, fn] of ends) el.removeEventListener(type, fn);
@@ -289,7 +291,10 @@ function bindControl(el, onChange, read) {
     };
     const ends = [['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp], ['lostpointercapture', onUp]];
     for (const [type, fn] of ends) el.addEventListener(type, fn);
-  });
+    return onUp;
+  };
+  // (a finger that scrolls the page over a control does not turn it: ui/kit/hold.js)
+  if (root.S88Hold?.over) root.S88Hold.over(el, press, ev => press(ev)?.(ev)); else el.addEventListener('pointerdown', press);
 
   let turned = 0;
   el.addEventListener('wheel', ev => {

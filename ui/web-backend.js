@@ -117,6 +117,7 @@ function post(msg, transfer) {
   else if (cmd === 'editSong' && (args[0] || []).some((/** @type {any} */ e) => e[0][2] !== 'patterns')) rehearseNew(); // (a song opened may come so, by its parts)
   else if (cmd === 'setValues' && SOUNDS.test(JSON.stringify(args[0].map((/** @type {any} */ e) => e[0])))) { clearTimeout(soon); soon = setTimeout(rehearseNew, 500); } // (a knob, once it rests)
   if (msg.type === 'takePut' || /^(setSong|replaceSong|setValues|editSong|audioPut)$/.test(cmd)) sungJobs(owner);
+  if (/^(setSong|replaceSong|setValues|editSong)$/.test(cmd)) setTimeout(manWanted); // (the page's song has the change by then)
   return result;
 }
 const sungJobs = (/** @type {AudioWorkletNode} */ owner) => ask(owner, { type: 'call', cmd: 'sungJobs', args: [] }).then(jobs => {
@@ -163,7 +164,7 @@ function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = bu
 }
 const programs = async (/** @type {BaseAudioContext} */ ac) => {
   await ac.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
-  await ac.audioWorklet.addModule('worklet.js?12'); // (a changed file needs a new tag: tools/cache_tags.mjs)
+  await ac.audioWorklet.addModule('worklet.js?14'); // (a changed file needs a new tag: tools/cache_tags.mjs)
 };
 // The sound opened again with another buffer. A new engine is made beside the one that is heard and given all it holds; only then,
 // and only if nothing has sounded or been asked for meanwhile, is it the one that is heard. If anything goes wrong the old one goes on.
@@ -322,24 +323,48 @@ async function loadBanks(tables) {
   const tr = await post({ type: 'tables', json: tj, bytes: transfer }, [transfer]);
   if (why(tr)) throw new Error(why(tr));
   B.done('tables');
-  // PlayerNet 100 Hz int8 neural controller ROM cards (core + 16 per-family GM Neural-DDSP cards; non-fatal if absent)
+  // the PlayerNet 100 Hz int8 neural controller ROM cards (core + 16 per-family GM Neural-DDSP cards; non-fatal if absent)
   const pnetCards = ['vox-ml', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm']
     .concat(Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i));
-  /** @type {{ name: string, buf: ArrayBuffer }[]} */
-  const pnetLoaded = [];
-  roms.pnet = pnetLoaded;
-  await Promise.all(pnetCards.map(async name => {
+  roms.pnet = (roms.pnet || []).filter(c => c.name === 'singer-man'); // (a song may have asked for him already)
+  await Promise.all([loadSinger(), ...pnetCards.map(async name => {
     try {
       const r = await fetch('cards/' + name + '.bin', { cache: 'no-cache' });
       if (!r.ok) return;
       const buf = await r.arrayBuffer();
       if (buf.byteLength < 8) return;
-      pnetLoaded.push({ name, buf });
+      if (roms.pnet) roms.pnet.push({ name, buf });
       const copy = buf.slice(0);
       await post({ type: 'card', name, json: '{}', bytes: copy }, [copy]);
     } catch (e) { /* optional neural ROM card */ }
-  }));
+  })]);
 }
+
+/** THE SINGER's card, or the man's, fetched and put in the engine. Without it SUNG sings the notes, so the page says so
+ * (ui/daw-voice.js) and offers this again. True when it is in @param {'woman' | 'man'} [who] */
+async function loadSinger(who = 'woman') {
+  const name = who === 'man' ? 'singer-man' : 'singer', file = `cards/${name}.bin`;
+  const say = (/** @type {'loading' | 'in' | 'missing'} */ state, why = '') => { M[who === 'man' ? 'hisCard' : 'herCard'] = { state, why }; if (M.onSingerCard) M.onSingerCard(state); };
+  say('loading');
+  try {
+    const r = await fetch(file, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(file + ': ' + r.status);
+    const buf = await r.arrayBuffer(), copy = buf.slice(0);
+    const got = await post({ type: 'card', name, json: '{}', bytes: copy }, [copy]);
+    if (!got || got.in !== true) throw new Error((got && got.error) || 'the engine refused ' + file);
+    roms.pnet = [...(roms.pnet || []).filter(c => c.name !== name), { name, buf }];
+    say('in');
+    return true;
+  } catch (e) {
+    say('missing', String(e && /** @type {any} */ (e).message || e));
+    console.warn('THE SINGER: ' + (/** @type {any} */ (e).message || e));
+    return false;
+  }
+}
+/** the man's card, once: most songs do not have him, so it is fetched when one does @type {Promise<boolean> | null} */
+let man = null;
+const bringMan = () => man || (man = loadSinger('man'));
+const manWanted = () => { if (!man && (M.song?.tracks || []).some(tr => M.singerOn(tr) === 'man')) void bringMan(); };
 
 // LISTEN ON (docs/CONSOLES.md): a radio, a car, a club between the engine and the speakers, from ui/presets/speakers.json:
 // filters, and one channel where that place has one. Only what is heard here: an export comes from the engine
@@ -382,7 +407,7 @@ function compare(/** @type {()=>void} */ reset) {
 // the worklet's node, made (at the start, and again after a failure), its messages wired; resolves once its engine runs
 /** @type {ArrayBuffer | null} */
 let wasmBytes = null;
-/** @type {{ lib?: { json: string, buf: ArrayBuffer }, tables?: { json: string, buf: ArrayBuffer }, pnet?: { name: string, buf: ArrayBuffer }[] }} */
+/** @type {{ lib?: { json: string, buf: ArrayBuffer }, tables?: { json: string, buf: ArrayBuffer }, pnet?: { name: string, json?: string, buf: ArrayBuffer }[] }} */
 const roms = {};
 /** @param {AudioContext} ac @returns {{ node: AudioWorkletNode, ready: Promise<void>, failed: Promise<never> }} */
 function plug(ac) {
@@ -720,15 +745,17 @@ async function call(cmd, ...args) {
 }
 
 // ------------------------------------------------------------------ a third engine, off line (RENDER KARAOKE, 43.30)
-// The same engine on the page's own thread, with the ROMs (as compute.js's: not a song's recorded samples or audio
-// clips), run a block at a time by whoever asked: it plays no sound, and its samples and status are read as it goes.
+// The same engine on the page's own thread, with the ROMs and the cards in use, THE SINGER's too (not a song's
+// recorded samples or audio clips), run a block at a time by whoever asked: it plays no sound, and its samples and status are read as it goes.
 //   offline(rate) -> Promise<{rate, call(cmd, ...args) -> answer, process(n) -> [left, right] (n at most 128; views,
 //                            good until the next call), status() -> the status, free()}>
 /** @type {Promise<[ArrayBuffer,string,ArrayBuffer,string,ArrayBuffer]> | null} */
 let offRoms = null;
 /** what an export's own engine needs (ui/export-worker.js): the program, the ROMs, the cards in use; the bytes are shared, not copied */
 async function exportRoms() {
+  await (booted || (booted = boot())); // (until then there is nothing to wait for, and THE SINGER's card would be left out)
   if (banked) await banked.catch(() => {});
+  if (man) await man;
   const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
   return { wasm: wasmBytes || await need('s88engine.wasm?v=107'), lib: roms.lib, tables: roms.tables,
     cards: [...(roms.pnet || []), ...Object.entries(M.cardBytes || {}).filter(([, c]) => c && c.json).map(([name, c]) => ({ name, json: c.json, buf: c.bytes.slice().buffer }))] };
@@ -746,6 +773,7 @@ async function offline(/** @type {number} */ rate) {
   m._s88_init(rate, 128);
   const rom = (/** @type {(j: number, p: number, n: number) => unknown} */ fn, /** @type {string} */ json, /** @type {ArrayBuffer} */ wav) => { const u = new Uint8Array(wav), j = str(json), p = m._malloc(Math.max(1, u.length)); if (!p) throw new Error('no memory for the ROMs'); m.HEAPU8.set(u, p); fn(j, p, u.length); m._free(j); m._free(p); };
   rom(m._s88_load_library, roms[1], roms[2]); rom(m._s88_load_tables, roms[3], roms[4]);
+  for (const c of (await exportRoms()).cards) { const name = str(c.name); rom((j, p, n) => m._s88_load_card(name, j, p, n), c.json || '{}', c.buf); m._free(name); }
   return {
     rate,
     call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } },
@@ -860,13 +888,18 @@ window.S88Web = {
       if (roms.lib) { const b = roms.lib.buf.slice(0); await ask({ type: 'library', json: roms.lib.json, bytes: b }, [b]); }
       for (const c of roms.pnet || []) { const b = c.buf.slice(0); await ask({ type: 'card', name: c.name, json: '{}', bytes: b }, [b]); }
     };
+    const singerMan = async () => {
+      await bringMan();
+      const c = roms.pnet?.find(x => x.name === 'singer-man'), b = c?.buf.slice(0);
+      if (b) await ask({ type: 'card', name: 'singer-man', json: '{}', bytes: b }, [b]);
+    };
     // (a card of samples that a song asks for by its bit in song.machine: this engine does not have the project's)
     const card = async (/** @type {string} */ name) => {
       const file = 'cards/' + name.toLowerCase(), had = M.cardBytes[name];
       const [text, b] = had ? [had.json, had.bytes.slice().buffer] : await Promise.all([fetch(file + '.json').then(r => r.text()), fetch(file + '.bin').then(r => r.arrayBuffer())]);
       await ask({ type: 'card', name, json: text, bytes: b }, [b]);
     };
-    return { samples, card, node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
+    return { samples, card, singerMan, node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
   },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
@@ -903,7 +936,7 @@ window.S88Web = {
       sampleRate: ctx.sampleRate || 48000,
     };
   },
-  offline, exportRoms, compare,
+  offline, exportRoms, loadSinger, compare,
   budgetRaw: null, // (the memory budget as the screen last read it: os/app/budget.js puts it in; the engine calls up to no screen)
   call,
   addEventListener: (name, fn) => { (listeners[name] || (listeners[name] = new Set())).add(fn); },

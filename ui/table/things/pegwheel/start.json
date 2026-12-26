@@ -1,0 +1,13 @@
+{
+  "id": "crossing", "name": "Five wheels that cross", "from": "KEYS", "machine": true,
+  "things": [
+    {"slot":0,"kind":"mainspring","x":0,"y":0,"turn":0,"set":{"CLOCK":0,"BEAT":14,"TICK":26}},
+    {"slot":1,"kind":"pegwheel","x":-14.9,"y":0,"turn":180,"set":{"COUNT":44.8,"WORN":12,"STRIKES":0,"LEVEL":84},"pins":[[0,95],[7,62],[10,80]]},
+    {"slot":2,"kind":"pegwheel","x":8.6,"y":0,"turn":0,"set":{"COUNT":6.9,"WORN":12,"STRIKES":66.7,"TUNE":41.7,"RING":58,"LEVEL":60},"pins":[[0,76],[3,38]]},
+    {"slot":3,"kind":"pegwheel","x":-14.9,"y":-13.2,"turn":210,"set":{"COUNT":13.8,"WORN":12,"STRIKES":41.7,"TUNE":62.5,"LEVEL":76},"pins":[[0,70],[2,40],[5,60]]},
+    {"slot":4,"kind":"pegwheel","x":11.7,"y":-11.6,"turn":330,"set":{"COUNT":44.8,"WORN":30,"STRIKES":16.7,"LEVEL":76},"pins":[[4,84],[12,90]]},
+    {"slot":5,"kind":"pegwheel","x":-14.9,"y":13.8,"turn":150,"set":{"COUNT":17.2,"WORN":25,"STRIKES":83.3,"LEVEL":74},"pins":[[0,40],[1,22],[2,68],[3,26],[4,36],[5,20],[6,70],[7,34]]},
+    {"slot":6,"kind":"pegwheel","x":11.1,"y":9.4,"turn":30,"set":{"COUNT":31,"WORN":12,"STRIKES":50,"LEVEL":72},"pins":[[0,66],[3,46],[8,60]]}
+  ],
+  "strings": [], "mics": [[-20, -44, 50], [20, -44, 50]], "bars": 16, "level": 66
+}

@@ -125,6 +125,7 @@ patch(env.out, vca.cv)
 patch(vca.out, jack(g, 0))
 patch(jack(left, 0), jack(g, 1))
 patch(jack(g, 0), r.out)
+design.whole id="mellotron"
 play(r, 600)
 patch.value key="gain" value=0.00
 pattern.len value=16

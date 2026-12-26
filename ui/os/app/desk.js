@@ -47,7 +47,7 @@ A.insOps = (s, a, fn) => {
   if (a.g != null) return groupOps(s, a.g, x => { x.inserts = fn((x.inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q))).slice(0, 3); });
   const t = /** @type {number} */ (a.t); // (a pad's or a track's)
   if (a.pad != null) return padOps(s, t, a.pad, st => { st.insert = fn(A.insList(s, a).map(q => Object.assign({}, q)))[0] || null; });
-  return A.insertOps(t, fn);
+  return A.insertOps(t, fn, s);
 };
 /** a group's name as it was made (none given): SUB n, or an older song's GROUP n @param {string} name @param {number} g */
 A.plainBus = (name, g) => name === 'SUB ' + (g + 1) || name === 'GROUP ' + (g + 1);

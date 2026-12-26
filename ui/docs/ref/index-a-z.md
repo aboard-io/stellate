@@ -182,6 +182,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [BREAK OUTSIDE A LOOP](../spl-errors.md#break-outside-a-loop), Error messages
 - [Bringing in a sound file](../recording.md#bringing-in-a-sound-file), Recording audio
 - [Broken heads](../studios.md#broken-heads), Studios and rooms
+- [Build a machine](../studios.md#build-a-machine), Studios and rooms
 - [Build on it](../libraries.md#build-on-it), Writing a library
 - [Build your own](../cubes.md#build-your-own), Cubes
 - [Building a library](../libraries.md#building-a-library), Writing a library
@@ -1211,6 +1212,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Tags](../libraries.md#tags), Writing a library
 - [Taking a lesson of another kind](../theory.md#taking-a-lesson-of-another-kind), Music of the world
 - [Taking a rhythm lesson](../theory.md#taking-a-rhythm-lesson), Music of the world
+- [Taking an instrument apart](../racks.md#taking-an-instrument-apart), Modular racks
 - [Taking scores apart](../scores.md)
 - [TANK](ref-inserts.md#tank), Insert effects
 - [Tape](../aging.md#tape), Ageing and loss
@@ -1246,6 +1248,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Chords room](ref-keys.md#the-chords-room), Keyboard shortcuts
 - [The classics library](lib-classics.md)
 - [The clock shop](../clocks.md)
+- [The clockwork drum machine](../studios.md#the-clockwork-drum-machine), Studios and rooms
 - [The command line](../repl.md)
 - [The Compose room](../genres.md#the-compose-room), Genres and the composer
 - [The Compose room: from a genre](ref-controls.md#the-compose-room-from-a-genre), Controls
@@ -1266,6 +1269,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Decks room](ref-keys.md#the-decks-room), Keyboard shortcuts
 - [The dials](../genres.md#the-dials), Genres and the composer
 - [The driver](../chips.md#the-driver), Chip sounds and the music driver
+- [The drone clock](../studios.md#the-drone-clock), Studios and rooms
 - [The Drone Lab in a script](../studios.md#the-drone-lab-in-a-script), Studios and rooms
 - [The dsp library](lib-dsp.md)
 - [The east library](lib-east.md)
@@ -1330,6 +1334,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Library](../library.md)
 - [The Library](ref-controls.md#the-library), Controls
 - [The Library](ref-keys.md#the-library), Keyboard shortcuts
+- [The Library on the map](../library.md#the-library-on-the-map), The Library
 - [The Library window](../library.md#the-library-window), The Library
 - [The line and its answers](../repl.md#the-line-and-its-answers), The command line
 - [The line library](lib-line.md)
@@ -1340,7 +1345,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The mangles library](lib-mangles.md)
 - [The map](../studio-window.md#the-map), The window
 - [The map](ref-keys.md#the-map), Keyboard shortcuts
-- [The map of the library](../library.md#the-map-of-the-library), The Library
 - [The matrix library](lib-matrix.md)
 - [The matrix-control library](lib-matrix-control.md)
 - [The matrix-sound library](lib-matrix-sound.md)
@@ -1428,6 +1432,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The studios library](lib-studios.md)
 - [The tab Sound](../sound.md#the-tab-sound), The sound of a track
 - [The tab Sound of a drum track](../drum-kits.md#the-tab-sound-of-a-drum-track), Drum kits
+- [The Table](../studios.md#the-table), Studios and rooms
 - [The tempo menu](ref-controls.md#the-tempo-menu), Controls
 - [The theory library](lib-theory.md)
 - [The theory-tables library](lib-theory-tables.md)
@@ -1597,6 +1602,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [What the browser keeps](../setting-up.md#what-the-browser-keeps), Setting up
 - [What works](../access.md#what-works), Using STELLATE by keyboard
 - [What you need](../setting-up.md#what-you-need), Setting up
+- [Wheels and their time](../studios.md#wheels-and-their-time), Studios and rooms
 - [When a command is refused](../commands.md#when-a-command-is-refused), Commands and the console
 - [When a script fails](../spl-evaluation.md#when-a-script-fails), How a script runs
 - [When the sound clicks](../memory.md#when-the-sound-clicks), Memory and the budget
@@ -1613,6 +1619,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Where the song is kept](../files.md#where-the-song-is-kept), Songs and files
 - [Which reader takes which form](../spl-notation.md#which-reader-takes-which-form), Notation in strings
 - [While](../spl-statements.md#while), Statements
+- [Whole instruments](../racks.md#whole-instruments), Modular racks
 - [WIDER](ref-inserts.md#wider), Insert effects
 - [Wider and narrower bars](../timeline.md#wider-and-narrower-bars), Arranging a song
 - [WILD](ref-operators.md#wild), Operators

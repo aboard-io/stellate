@@ -121,7 +121,7 @@ await test('cards', async () => {
   const p = await open('mix');
   await still(p);
   assert.equal(await hash(p), '#mix');
-  await p.evaluate(() => { document.querySelector('.draw .mxall').scrollLeft = 600; });
+  await p.evaluate(() => { document.querySelector('.draw .mxall').scrollLeft = 110; });
   const said = await becomes(p, /^#mix@\w+$/, 'the card in view'), q = await open(said, 390, 844);
   await still(q);
   const seen = await q.evaluate(id => {
@@ -199,6 +199,8 @@ await test('there and back', async () => {
   const p = await open('');
   await p.evaluate(() => S88Surface.page.enter('rack:west-208'));
   await frame(p).locator('.rk-page').waitFor();
+  // (one rack is made at a time: while the first is, another is not begun)
+  await p.waitForFunction(() => { const R = document.querySelector('#daw iframe').contentWindow.S88RackStudio; return R?.state.rack === 'west-208' && !R.state.busy; });
   await ROOMS.rack.move(p);
   await becomes(p, ROOMS.rack.says, 'the case');
   await go(p, 'rack:west-208/in');

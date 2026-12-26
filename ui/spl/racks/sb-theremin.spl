@@ -49,6 +49,7 @@ patch(jack(warm, 0), jack(g, 0))
 patch(jack(g, 0), vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
+design.whole id="theremin"
 play(r, 700)
 track.mode v=1
 patch.value key="glide" value=90
