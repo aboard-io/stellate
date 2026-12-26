@@ -395,11 +395,14 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         for (int t = 0; t < cur->song.nTracks && t < numTracks; ++t) if (trk[size_t(t)].origin <= edge + 1e-6) o = std::max(o, trk[size_t(t)].origin);
         if (o > -1e299) bar = long(std::lround((edge - o) / 16));
     }
+    // (an edit is the same song still, and a note played while it is made goes on. Another song is another take)
+    const bool another = cur != nullptr && (cur->song.name != p->song.name || cur->song.seed != p->song.seed);
     // retired only now: the message thread may delete it at once, so nothing above may read it after this
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
     Song& S = cur->song;
     link(S);
+    if (another && !playing) endTake();
     for (int i = 0; i < numParams; ++i) if (paramSet[i]) paramToSong(S, i, params[i]);
     for (int i = 0; i < numPerformTargets; ++i) if (ramps[i].on) paramToSong(S, i, paramOut[i].load(std::memory_order_relaxed));
     for (int t = 0; t < numTracks; ++t) {
@@ -510,6 +513,7 @@ void Engine::seedStreams(uint32_t songSeed) {
     for (int t = 0; t < numTracks; ++t) seeds[size_t(t)] = t == 0 ? base : hash32(base, uint32_t(t), 0x5EEDu) | 1u;
 }
 
+uint32_t Engine::throwOf(Voice& v) { return v.over ? v.ownDice = v.ownDice * 1664525u + 1013904223u : rnd(v.t); }
 uint32_t Engine::rnd(int t) {
     uint32_t& seed = seeds[size_t(t)];
     seed ^= seed << 13;
@@ -615,7 +619,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         // without starting the envelopes again; ALWAYS glides from any sounding note, LEGATO only between held ones, SLIDE
         // only into notes marked g
         Voice& v = vs[solo];
-        const bool overlap = v.on && v.held, sounding = v.on;
+        const bool overlap = v.on && v.held, sounding = v.on && !v.over;
         bool legato = false, glide = false;
         switch (P.glideMode) {
         case GM_LEGATO: legato = overlap; glide = overlap; break;
@@ -690,7 +694,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
             }
             for (int i = 0; i < numVoices; ++i) {
                 Voice& w = vs[i];
-                if (!w.on || w.fadeStep > 0 || w.snd != pg || w.pad >= 0 || w.ops[gk].done || w.ops[gk].kind.opType != OP_GUITAR) continue; // (another sound's memory has no string to read)
+                if (!w.on || w.over || w.fadeStep > 0 || w.snd != pg || w.pad >= 0 || w.ops[gk].done || w.ops[gk].kind.opType != OP_GUITAR) continue; // (another sound's memory has no string to read)
                 int ws = -1, wf = 0;
                 guitar::lastPlace(w.ops[gk].pl.buf, ws, wf);
                 if (ws != pl.string) continue;
@@ -710,7 +714,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     if (tr.mode == MODE_POLY && !paraOn(tr) && bowedOnly(P)) {
         for (int i = 0; i < numVoices; ++i) {
             Voice& w = vs[i];
-            if (!w.on || !w.released || w.fadeStep > 0 || w.snd != pg || w.pad >= 0 || w.gesture.slot < 0) continue;
+            if (!w.on || w.over || !w.released || w.fadeStep > 0 || w.snd != pg || w.pad >= 0 || w.gesture.slot < 0) continue;
             bool same = true;
             for (int k = 0; k < numOps && same; ++k) {
                 const Op& o = P.ops[size_t(k)];
@@ -719,7 +723,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
             if (!same) continue;
             retarget(w, note, vel, P, flags, slide);
             TrackRt& rt0 = trk[size_t(t)];
-            w.age = ++ageCount; rt0.newestAge = w.age; rt0.lastVoice = i; rt0.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
+            w.age = ++ageCount; rt0.newestAge = w.age; w.number = ++noteCount; rt0.lastVoice = i; rt0.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
             return i;
         }
     }
