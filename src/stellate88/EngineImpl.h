@@ -296,6 +296,7 @@ struct Engine::TrackRt : LiveRt {
     uint64_t movedAt = 0;
     bool moved = false;      // (it has moved, in this take)
     float moveSince = 0;     // (and the seconds between it and the one before: a chord's strings all go by it)
+    float nextPlace = -1;    // and its place in the score, on the pass it was written in; -1 as nextPos has it
     double nextPos = -1;     // the place in the song of the note starting now, sixteenths (-1 a live note): its gestures' dice go by it
     std::vector<wood::State> wood;  // a body for each bowed operator (Wood.h), made with the engine
     float woodPan = 0;

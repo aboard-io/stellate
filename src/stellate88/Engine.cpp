@@ -404,6 +404,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     // retired only now: the message thread may delete it at once, so nothing above may read it after this
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
+    warpAgain(); // (before a note let go below asks where it is: the old song's map may be gone)
     Song& S = cur->song;
     if (held) for (int t = 0; t < numTracks; ++t) {
         const int m = S.tracks[size_t(t)].mode;
@@ -437,7 +438,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
             }
         rt.padSeen = pm;
     }
-    if (bar >= 0) rebaseAt(edge, bar);
+    if (bar >= 0) { rebaseAt(edge, bar); warpAgain(); }
     return true;
 }
 
@@ -548,8 +549,9 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode == MODE_AUDIO) return -1; // (an AUDIO track plays its clips, no notes: section 44)
     TrackRt& rtp = trk[size_t(t)];
-    if (snd >= 0) rtp.snd = Track::bowed(tr.soundOk(snd)); // (a scheduled note's sound: what live notes play from now on, with the bow)
-    const int pg = tr.soundOk(snd >= 0 ? snd : rtp.snd);
+    if (snd >= 0) rtp.snd = tr.soundOk(snd); // (a scheduled note's sound: what live notes play from now on)
+    // (pizz.: that sound plucked, by the instrument it is played on, which may be another track's)
+    const int pg = tr.soundOk(rtp.snd + (flags & NOTE_PLUCKED ? Track::PLUCKED : 0));
     // a pad muted live never triggers: it neither sounds nor chokes its group (a drum machine's mute; the sequence, the mangles
     // and the SUBs go on as ever, Sequencer.cpp drops the scene's and the lanes' muted pads before they get here)
     if (tr.mode == MODE_DRUMS && (livePadMask(tr) >> tr.padOf(note)) & 1) return -1;
@@ -642,7 +644,8 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         }
         // (the same key again, on an instrument that is tongued, is another note: slurred to itself it was one long one)
         const bool tongued = overlap && v.snd == pg && breathGoesOn(v, P, 0), again = tongued && note == v.note;
-        const bool strike = !legato || again || (P.again && !(slide && P.glideMode == GM_SLIDE));
+        // (and a string plucked is plucked for every note)
+        const bool strike = !legato || again || pg >= Track::PLUCKED || (P.again && !(slide && P.glideMode == GM_SLIDE));
         if (!strike && v.snd == pg) {
             retarget(v, note, vel, P, flags, glide);
             return solo;

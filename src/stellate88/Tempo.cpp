@@ -155,13 +155,19 @@ double TempoMap::length(double p) const {
 }
 
 double TempoMap::steady(double a, double b) const {
-    if (swell != 0 || unit || !breaths.empty() || segs.empty()) return 0;
+    if (swell != 0 || !on() || b <= a) return 0;
+    const double L = double(cells);
     double one = 0;
-    for (const Seg& s : segs) {
-        if (s.end <= a + 1e-9 || s.at >= b - 1e-9) continue;
-        if (s.to > TEMPO_HOLD && s.b1 != s.b0) return 0;
-        if (one != 0 && s.b0 != one) return 0;
-        one = s.b0;
+    for (double pass = std::floor(a / L); pass * L < b; ++pass) { // (each pass of the song it reaches into)
+        const double from = std::max(0.0, a - pass * L), to = std::min(L, b - pass * L);
+        for (const Breath& w : breaths) if (w.at + AFTER > from && w.at - BEFORE < to) return 0;
+        if (unit) { one = 1; continue; }
+        for (const Seg& s : segs) {
+            if (s.end <= from - first + 1e-9 || s.at >= to - first - 1e-9) continue;
+            if (s.to > TEMPO_HOLD && s.b1 != s.b0) return 0;
+            if (one != 0 && s.b0 != one) return 0;
+            one = s.b0;
+        }
     }
     return one;
 }

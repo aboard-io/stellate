@@ -666,6 +666,22 @@ double Engine::warpHere(const TempoClock& w) const {
     return std::fabs(x - r) < 1e-5 ? r : x;
 }
 
+// (a key struck at the head of a block asks for the place before warpBlock has seated it)
+void Engine::warpAgain() {
+    if (!warpOn) return;
+    TempoClock w;
+    if (warpClock(w)) { warp = w; warpX = warpHere(w); }
+    else warpOff();
+}
+
+// off the curve: the tempo glides from where it was to the song's
+void Engine::warpOff() {
+    warpOn = false;
+    warp = {};
+    bpmGoal = bpm; bpmRate = 0;
+    warpTail = !playing;
+}
+
 void Engine::warpBlock(int n) {
     TempoClock w;
     if (!warpClock(w)) { warpOn = false; return; }
@@ -1904,7 +1920,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
 
     // ---- an AUDIO take counted in before the song's first bar (section 44): beats of clicks alone, then the song plays
     if (ar.state == 1 && !playing && ar.countLeft > 0) {
-        const double beat = sr * 60.0 / std::max(20.0, S.curve.on() && !(host.valid && syncToHost.load(std::memory_order_relaxed)) ? 15 / S.curve.length(0) : S.bpm);
+        const double own = S.curve.on() ? 15 / S.curve.length(0) * (S.curve.perBpm() ? S.bpm : 1) : S.bpm, outside = outsideBpm();
+        const double beat = sr * 60.0 / std::max(20.0, outside > 0 ? outside : own);
         const double b0 = ar.countPos / beat;
         ar.countPos += n;
         const double b1 = ar.countPos / beat;
@@ -1925,7 +1942,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     constexpr double BPM_GLIDE_S = 2.0;
     const TempoMap* bends = sync || !playing || bpmHold > 0 ? nullptr : mode == 1 && S.curve.on() ? &S.curve : S.lilt.on() ? &S.lilt : nullptr;
     const bool mapped = mode == 1 && playing && !S.tempo.empty() && bends == nullptr;
-    if (warpOn && bends == nullptr) { bpmGoal = bpm; bpmRate = 0; warpTail = !playing; } // (off the curve: it glides to the song's tempo)
+    if (warpOn && bends == nullptr) warpOff();
     if (bpmHold > 0 && (sync || std::fabs(S.bpm - bpmHold) < 1e-6)) bpmHold = 0; // (THE LOOPER's tempo: the song has it now)
     if (bpmHold > 0) { bpm = bpmGoal = bpmHold; bpmRate = 0; }
     else if (bends != nullptr && !bends->perBpm()) { bpmGoal = bpm; bpmRate = 0; } // (the curve's: warpBlock, below)
@@ -2003,7 +2020,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     arpTicks(n);
     int nd = 0;
     if (playing) {
-        nFf = freeForm.collectMidi(S, ffSec0, ffSec1, ffBeat0, ffBeat1, n, ffMidiBuf.data(), int(ffMidiBuf.size()));
+        nFf = freeForm.collectMidi(S, ffSec0, ffSec1, ffBeat0, ffBeat1, n, ffMidiBuf.data(), int(ffMidiBuf.size()), outsideBpm());
         sequence(p1);
         // beats: the metronome, and an armed resample starts on a bar
         for (; barNext * 4 < p1 && numPending < maxPending; barNext += 1) schedule(barNext * 4, ev::BEAT, 0, rtmod(long(barNext), 4) == 0 ? 1 : 0, 0);
@@ -2018,7 +2035,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             } else off = int(std::floor((pend[i].pos - p0) * sps));
             if (now) {
                 const Pending& e = pend[i];
-                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, e.seq, e.x, e.before, e.from, e.own, e.upVel };
+                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, e.seq, e.x, e.before, e.from, e.own, e.upVel, e.place };
                 ++nd;
                 pend[i] = pend[--numPending];
             } else ++i;
@@ -2092,9 +2109,9 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             rt.nextX = e.x;
             if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
             else {
-                rt.nextLen = e.len; rt.nextPos = std::max(0., e.from);
+                rt.nextLen = e.len; rt.nextPos = std::max(0., e.from); rt.nextPlace = e.place;
                 noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
-                rt.nextLen = 0; rt.nextPos = -1;
+                rt.nextLen = 0; rt.nextPos = -1; rt.nextPlace = -1;
             }
             rt.nextX = -1;
             striking = {};

@@ -43,7 +43,7 @@ Throw Engine::throwFor(int t, int flags) const {
     const TrackRt& rt = trk[size_t(t)];
     const float rate = float(std::max(1.0, rt.nextPos >= 0 && playing ? bpmNear(rt.nextPos) : double(bpm)) / 15);
     return { hash32(cur->song.seed, uint32_t(t), 0, 0x70C4u) | 1u, std::fabs(rt.nextLen) / rate, rate, rt.nextPos >= 0 ? rt.nextPos + wentBack : -1,
-        rt.nextPos >= 0 ? leaning(t, scorePlace(rt.nextPos, true)) : 0.f, uint8_t(flags >> NOTE_JOIN & 3), std::min(1.f, scoring()) };
+        rt.nextPos >= 0 ? leaning(t, rt.nextPlace >= 0 ? double(rt.nextPlace) : scorePlace(rt.nextPos)) : 0.f, uint8_t(flags >> NOTE_JOIN & 3), std::min(1.f, scoring()) };
 }
 // By the place the song has come to; with the song stopped, by the clock. No key has a say in it
 const Chest& Engine::windOf(int t, uint64_t now) {
@@ -55,9 +55,10 @@ const Chest& Engine::windOf(int t, uint64_t now) {
 // what the score asks of a held note at a place in the song, in decibels (ScorePlayer.h)
 float Engine::leaning(int t, double pos) const { return cur->song.play.on && playing && mode == 1 ? cur->song.play.push(t, pos) : 0.f; }
 float Engine::scoring() const { return cur->song.play.on && playing && mode == 1 ? cur->song.play.amount : 0.f; }
-double Engine::scorePlace(double pos, bool starts) const {
-    const double L = double(cur->song.loop[1] - cur->song.loop[0]) * 16;
-    return std::max(0.0, pos - std::floor((pos + (starts ? .5 : 1e-9)) / L) * L);
+double Engine::scorePlace(double pos) const {
+    // (a pass begins where the tracks' own does: a song that took another's place part way began before the transport did)
+    const double L = double(cur->song.loop[1] - cur->song.loop[0]) * 16, from = pos - trk[0].origin;
+    return std::max(0.0, from - std::floor(from / L + 1e-12) * L);
 }
 
 // Transfer differences from the unedited A profile, preserving its tuning,
@@ -410,7 +411,7 @@ RackLook* Engine::looksAt(const Voice& v, int op) const {
 
 void Engine::hears(kind::Ctl& c, const Voice& v) const {
     c.voice = v.pad >= 0 ? v.pad : v.layer >= 0 ? 0 : v.slot;
-    c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played; c.muted = v.muted;
+    c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played; c.muted = v.muted; c.stays = v.snd >= Track::PLUCKED;
 }
 
 // One player has one pair of drums: an operator of one sound (every pad of a kit that has its tabla there), or of one MANGLE

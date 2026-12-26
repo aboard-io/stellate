@@ -276,7 +276,7 @@ void Engine::play() {
     pos16 = mode == 1 ? double(startBar) * 16 : 0;
     if (mode == 0) sceneOrigin = 0; // the scene looping starts with the transport
     freeForm.reset();
-    if (pos16 > 0) freeForm.seek(FreeFormEngine::beatsToSeconds(cur->song, pos16 / 4.0), pos16 / 4.0);
+    if (pos16 > 0) freeForm.seek(FreeFormEngine::beatsToSeconds(cur->song, pos16 / 4.0, outsideBpm()), pos16 / 4.0);
     relocate(pos16);
     for (auto& rt : trk) if (rt.queued >= 0) rt.queuedAt = 0;
     if (sceneModeAt >= 0) sceneModeAt = 0;
@@ -326,7 +326,7 @@ void Engine::relocate(double pos) {
         FreeMidiEvent dummy[64];
         (void)freeForm.flushActiveNotes(dummy, 64);
     }
-    freeForm.seek(FreeFormEngine::beatsToSeconds(S, pos / 4.0), pos / 4.0);
+    freeForm.seek(FreeFormEngine::beatsToSeconds(S, pos / 4.0, outsideBpm()), pos / 4.0);
     numPending = 0;
     const double loopLen = double(S.loop[1] - S.loop[0]) * 16;
     const double nextBar = std::floor(pos / 16 + 1e-9) * 16 + (std::fmod(pos, 16) > 1e-9 ? 16 : 0);
@@ -604,7 +604,10 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         humanizeNote(S, t, k0, lay < 0 ? i : i + 4096 * (lay + 1), D, tr.human, at, vel); // (a layer's own dice)
         double end = at + lasts;
         // the score player (ScorePlayer.h): each plays as loud as its part asks. (Their time together is the song's: Tempo.h)
-        if (S.play.on && mode == 1 && !drum) vel = std::clamp(int(std::lround(float(vel) + S.play.lean(t, scorePlace(at, true)))), 1, 127);
+        // By its place in the pass it is written in: a hand may bring a song's first note a little before the song
+        const double pass = double(S.loop[1] - S.loop[0]) * 16;
+        const float scored = S.play.on && mode == 1 ? float(std::clamp(start - rt.origin, 0.0, std::max(0.0, pass - 1e-3))) : -1;
+        if (scored >= 0 && !drum) vel = std::clamp(int(std::lround(float(vel) + S.play.lean(t, scored))), 1, 127);
         // a chord's fingers do not land as one (Touch.h). The lowest leads, and each note lasts as long as it was written to
         if (lay < 0 && !drum && !singing && ins.mode == MODE_POLY && !(x.flags & MNote::G) && !sp.drv.on && sp.player > 0) {
             const double fingers = double(std::min(1.5f, .02f * sp.player) * fingersOf(sp)) * bpmNear(at) / 15;
@@ -669,13 +672,11 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         const uint32_t own = nextStroke(); // (its key down and its key up are one stroke's)
         const int before = numPending;
         schedule(at - early, ev::ON, t, x.n, vel, fl); // (a render shows the note on its step)
-        if (numPending > before) { Pending& e = pend[numPending - 1]; e.from = start; e.own = own; e.upVel = uint8_t(std::clamp(int(x.rv), 0, 127)); e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = float(lasts) * (singing ? 1.f : -1.f); }
-        // (pizz.: the sound's plucked one)
-        const int as = lay < 0 && (x.j & HAND_PLUCKED) ? Track::PLUCKED + ins.soundOk(snd >= 0 ? snd : trk[size_t(playsOn[t])].snd) : snd;
-        if (as >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(as + 1);
+        if (numPending > before) { Pending& e = pend[numPending - 1]; e.from = start; e.place = scored; e.own = own; e.upVel = uint8_t(std::clamp(int(x.rv), 0, 127)); e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = float(lasts) * (singing ? 1.f : -1.f); }
+        if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
         // (a pad has no key up of its own, but the gear it plays has)
         if (!drum || ins.midiPort > 0) { const int b2 = numPending; // (never before its key is down, however short: on a curve the block sees to that)
-            schedule(warpOn ? end : std::max(end - 2 / s16(), at - early + 1.5 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) { pend[numPending - 1].layer = int8_t(lay); pend[numPending - 1].from = at - early; pend[numPending - 1].len = float(start + lasts - pend[numPending - 1].pos); pend[numPending - 1].own = own; pend[numPending - 1].pat = int16_t(as + 1); } }
+            schedule(warpOn ? end : std::max(end - 2 / s16(), at - early + 1.5 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) { pend[numPending - 1].layer = int8_t(lay); pend[numPending - 1].from = at - early; pend[numPending - 1].len = float(start + lasts - pend[numPending - 1].pos); pend[numPending - 1].own = own; pend[numPending - 1].pat = int16_t(snd + 1); } }
     }
 }
 

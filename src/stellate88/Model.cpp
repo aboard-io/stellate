@@ -1654,6 +1654,7 @@ void readKit(std::vector<Patch>& kit, const Patch& patch, const Json& kj, int pa
     kit.resize(size_t(pads));
 }
 void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale, int slots) { // slots: song.limits', 0 free
+    tr.plucks = {}; // (made again: pluckStrings)
     tr.patch = patchFromJson(tj["patch"]);
     // the kit's length: its longest kit's (its own, its sounds'), so a note plays the same pad whichever of them sounds
     int pads = std::clamp(int(tj["kit"].size()), minPads, maxPads);
@@ -1760,6 +1761,7 @@ bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, 
 // a track that plays into another has no instrument of its own: nothing is made for it, and nothing of it runs. The song
 // keeps its sound, for when it plays its own again
 void noInstrument(Track& tr, int pads) { // pads: the kit's it plays, so that a mute, a loop and a note reach each of them
+    tr.plucks = {};
     tr.patch = Patch {};
     tr.sounds.clear();
     tr.layers.clear();
@@ -1816,24 +1818,28 @@ static Patch pluckedOf(const Patch& from) {
     P.cost = patchCost(P);
     return P;
 }
-// the plucked sounds of the tracks that need them: where a note is marked pizz., on the track or on one that plays into it
-static void pluckStrings(Song& s) {
+static bool asksPizz(const Track& tr) {
+    for (const Pattern& p : tr.patterns) for (const NoteEv& n : p.notes) if (n.j & HAND_PLUCKED) return true;
+    return false;
+}
+// The plucked sounds of the tracks that need them: where a note is marked pizz., on the track or on one that plays into it.
+// Those that stand are left alone, for in the browser an edit is read on the audio thread.
+void pluckStrings(Song& s) {
     for (int t = 0; t < s.nTracks; ++t) {
         Track& tr = s.tracks[size_t(t)];
-        tr.plucks.clear();
-        bool asked = false;
-        for (int from = 0; from < s.nTracks && !asked; ++from) {
-            if (from != t && s.tracks[size_t(from)].into != t) continue;
-            for (const Pattern& p : s.tracks[size_t(from)].patterns) for (const NoteEv& n : p.notes) asked = asked || (n.j & HAND_PLUCKED);
-        }
-        if (!asked || tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) continue;
-        bool any = false;
+        bool asked = tr.pizz;
+        for (int from = 0; from < s.nTracks; ++from) asked = asked || (s.tracks[size_t(from)].into == t && s.tracks[size_t(from)].pizz);
+        asked = asked && tr.mode != MODE_DRUMS && tr.mode != MODE_AUDIO;
+        if (asked == tr.plucks.ready) continue;
+        tr.plucks = {};
+        if (!asked) continue;
+        tr.plucks.ready = true;
         for (int g = 0; g <= int(tr.sounds.size()); ++g) {
             const Patch& P = g ? tr.sounds[size_t(g - 1)].patch : tr.patch;
-            tr.plucks.push_back(strung(P) ? pluckedOf(P) : P);
-            any = any || strung(P);
+            if (!strung(P)) continue;
+            tr.plucks.at[size_t(g)] = int8_t(tr.plucks.made.size());
+            tr.plucks.made.push_back(pluckedOf(P));
         }
-        if (!any) tr.plucks.clear();
     }
 }
 
@@ -1851,7 +1857,6 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
     }
     for (int t = 0; t < s.nTracks; ++t) if (const int to = s.tracks[size_t(t)].into; to >= 0) noInstrument(s.tracks[size_t(t)], s.tracks[size_t(to)].pads()); // (after them all: a kit may have grown)
     reaches(s);
-    pluckStrings(s);
     return true;
 }
 
@@ -1884,6 +1889,7 @@ bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) 
         if (pj.size() != tr.patterns.size()) return false;
         tr.patterns.clear(); tr.exprs.clear();
         for (const auto& p : pj.items()) tr.patterns.push_back(patternFrom(p, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs));
+        tr.pizz = asksPizz(tr);
         flowLyric(tr, s, t); prepareWords(tr, s);
         tr.roleNow = inferRole(tr);
         resolveDests(tr);
@@ -1947,6 +1953,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.padSolo = inum(tj, "padSolo", 0) & 0xFFFF;
     for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs)); }
     if (tr.patterns.empty()) { Pattern p; p.name = "A"; tr.patterns.push_back(p); }
+    tr.pizz = asksPizz(tr);
     tr.cur = std::clamp(inum(tj, "cur", 0), 0, int(tr.patterns.size()) - 1);
     tr.div = std::clamp(inum(tj, "div", 1), 0, 4);
     tr.groove = num(tj, "groove", 0);

@@ -334,7 +334,7 @@ void lossOf(Plucked& s, int i, const Ctl& c) {
     const double low = double(g.ring) * s88m::exp2((double(g.at) - c.note) / double(g.half)) * s88m::exp2((50 - double(c.op->damp)) / 25);
     for (int k = 0; k < MODES; ++k) {
         double t60 = low / (1 + c.hz * (k + 1) / double(g.dull)) + .03;
-        if (s.let) t60 = std::min(t60, std::max(.22, .22 / 260 * double(c.op->env.r))); // (a long RELEASE: the finger stays)
+        if (s.let) t60 = std::min(t60, c.stays ? 1.27 : .22);
         s.dec[i][k] = float(s88m::exp(-6.9078 / (t60 * c.sr)));
     }
 }

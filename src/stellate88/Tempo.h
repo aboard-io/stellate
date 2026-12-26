@@ -31,7 +31,7 @@ public:
     double at(double place) const;        // the time of a place (any: the map repeats each period)
     double place(double time) const;      // the place at a time
     double length(double place) const;    // a sixteenth's length there
-    double steady(double a, double b) const; // the one tempo from a to b (0: it bends or steps there)
+    double steady(double a, double b) const; // the one tempo from a to b (0: it bends, steps or breathes there)
 
 private:
     struct Seg { double at, end, b0, b1; int to; };

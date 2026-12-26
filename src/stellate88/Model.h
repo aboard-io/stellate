@@ -850,15 +850,23 @@ struct Track {
     struct Sound { std::string name; Patch patch; std::vector<Patch> kit; Base base[1 + maxPads]; std::vector<OpLayer> layers; };
     std::vector<Sound> sounds; // sounds 1..n
     static constexpr int maxSounds = 15;
-    // PLUCKED + p: sound p with its strings plucked, made where a note asks for pizz. (pluckStrings); plucks: of sound 0, 1..n
-    static constexpr int PLUCKED = 16;
-    std::vector<Patch> plucks;
+    // PLUCKED + p: sound p as its strings are plucked, where a note asks for pizz. (pluckStrings). A sound of anything but bowed
+    // strings has no such, and plays as it is
+    static constexpr int PLUCKED = maxSounds + 1;
+    struct Plucks {
+        std::vector<Patch> made;              // of the sounds that can be plucked, and those alone
+        std::array<int8_t, PLUCKED> at = none(); // which of them is sound p's; -1 none
+        bool ready = false;                   // made of the sounds the track has now
+        static std::array<int8_t, PLUCKED> none() { std::array<int8_t, PLUCKED> a; a.fill(-1); return a; }
+    } plucks;
+    bool pizz = false; // a note of its patterns is marked pizz.
     int soundOk(int p) const {
-        if (p >= PLUCKED) return soundOk(p - PLUCKED) + (plucks.size() == sounds.size() + 1 ? PLUCKED : 0);
-        return p > 0 && p <= int(sounds.size()) ? p : 0;
+        const int own = p >= PLUCKED ? p - PLUCKED : p;
+        if (own < 0 || own > int(sounds.size())) return 0;
+        return p >= PLUCKED && plucks.at[size_t(own)] < 0 ? own : p;
     }
-    static int bowed(int p) { return p & (PLUCKED - 1); } // the sound a plucked one was made of
-    const Patch& sound(int p) const { p = soundOk(p); return p >= PLUCKED ? plucks[size_t(p - PLUCKED)] : p ? sounds[size_t(p - 1)].patch : patch; }
+    static int bowed(int p) { return p >= PLUCKED ? p - PLUCKED : p; } // the sound a plucked one was made of
+    const Patch& sound(int p) const { p = soundOk(p); return p >= PLUCKED ? plucks.made[size_t(plucks.at[size_t(p - PLUCKED)])] : p ? sounds[size_t(p - 1)].patch : patch; }
     Patch& sound(int p) { return const_cast<Patch&>(static_cast<const Track*>(this)->sound(p)); }
     // which pad a note plays: the one rule (ui/model.js M.padOf and M.padOfKey are the same two lines).
     //   A pattern's note (and noteOn's) is a pad number from 0, and wraps at the kit's length: pad = note mod pads().
@@ -1153,6 +1161,7 @@ bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, 
 bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool fx, bool progs);
 // those tracks' patterns read again: a note drawn, moved or taken out. False: read it all
 bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
+void pluckStrings(Song& s); // after either: the plucked sounds the notes ask for
 // an insert slot and a strip EQ as the song writes them (a track's inserts[k], its eq)
 void insertSlotFromJson(const Json& j, InsertSlot& is);
 void eqFromJson(const Json& j, EqSettings& q);

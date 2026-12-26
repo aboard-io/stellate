@@ -101,8 +101,9 @@ public:
     static double warpSrcToDst(const std::vector<FreeWarpPt>& pts, double src);
     static double warpDstToSrc(const std::vector<FreeWarpPt>& pts, double dst);
     static float fadeGain(double t, double dur, double fadeIn, double fadeOut, int curve);
-    static double secondsToBeats(const Song& s, double sec);
-    static double beatsToSeconds(const Song& s, double beats);
+    // (outside: another clock's tempo, which the song keeps instead of its own; 0 none)
+    static double secondsToBeats(const Song& s, double sec, double outside = 0);
+    static double beatsToSeconds(const Song& s, double beats, double outside = 0);
     static std::string formatSmpte(double sec, double fps);
 
     void reset();
@@ -118,7 +119,7 @@ public:
     // Collect sample-accurate MIDI events for all free-form MIDI tracks across [sec0, sec1) / [beat0, beat1).
     // Returns number of events written (<= maxOut). Never allocates.
     int collectMidi(const Song& s, double sec0, double sec1, double beat0, double beat1,
-                    int blockFrames, FreeMidiEvent* out, int maxOut);
+                    int blockFrames, FreeMidiEvent* out, int maxOut, double outside = 0);
 
     // Pop any still-held notes when stopping or seeking so no notes hang.
     // Returns number of NoteOff events written (<= maxOut). Never allocates.
