@@ -42,11 +42,15 @@ interface BandChant { kind: BandChantKind; way?: string; lines?: string[] }
 /** a rhythm of the theory shelf as a genre's player has it: its strokes in steps, and its drums, each on a lane of his kit */
 interface BandCycle { id: string; name: string; by: string; meter: any; steps: number; hits: { s: number, n: number, v: number, o: number }[]; kit: { lane: number, name: string, from: string, by: number }[] }
 /** a genre (ui/genres.json), with what the arranger lays over it (B.genre, section 28) */
+/** by player, and `last` (the lead's last time), `harmony` (other chords) and `turn` (a bar that leads back) */
+type BandReturns = { turn?: boolean } & { [player: string]: string[] | boolean | undefined };
 interface BandGenre {
   motion?: { m: number; type: string; low: number; high: number }[];
   tradition?: string; score?: string; tuning?: Tuning; practice?: string;
   /** how its players play (ui/generators/played.js), one word for all of them or one for each seat */
   played?: Partial<Record<'repeats' | 'dynamics' | 'accents' | 'strums' | 'room', string | Record<string, string>>>;
+  /** what a part does when it comes back (ui/generators/returns.js): a word for the first time, the next for the second */
+  returns?: BandReturns;
   /** how its tunes are made: the melody engine's parameters (melody.js); seed: the tune's own dice */
   melody?: { style?: string; seed?: number; [parameter: string]: unknown };
   /** the other generators' parameters: the bass line, how chords are struck, the drummer, a rapper's flow */
@@ -425,6 +429,8 @@ type BandMembersWanted = (number | string | boolean | null)[] | null | undefined
 interface BandTakes { melody?: number; bassline?: number; comping?: number; beat?: number; flow?: number }
 /** build's choices */
 interface BandBuildOpts {
+  /** what comes back differently, over the genre's own */
+  returns?: BandReturns;
   curve?: string | number[];
   /** the genre's own settings, over the genre: what the Studio's composers let you change */
   palette?: string; key?: number; mode?: BandModeName; chord?: BandGenre['chord']; plan?: BandGenre['plan']; swing?: number; cycleRot?: number; bpm?: number;

@@ -15,6 +15,7 @@ let genre = {
     thirds: none, layers: 40, dropouts: 15, octaves: 0, strum: none, pushes: none, fills: none,
     stomp: 0, pocket: 55, swells: none, space: 50,
   },
+  returns: {lead: ["plain", "divisions", "octaves"], bass: ["plain", "climbs"], chords: ["plain", "higher", "plain"], harmony: "descends"},
   drums: {
     snare: [],
     clap: [{at: 4, hard: true}, {at: 7, chance: 12}, {at: 12, hard: true}, {at: 15, chance: 20}],

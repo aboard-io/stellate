@@ -15,6 +15,7 @@ let genre = {
     trills: none, turns: 10, runs: 10, varies: 20, broken: none, swells: 25, echoes: 15,
     contrast: 45, touch: none,
   },
+  returns: {last: "runs"},
   drums: {kit: "Hand drum kit, sampled", reverb: 12},
   bass: {sound: "Bassoon, model", player: "BASSOONS", pan: 6, reverb: 30},
   chords: {

@@ -16,6 +16,7 @@ let genre = {
   dials: {
     trills: 18, graces: 14, hands: 12, lilt: 15, slows: 15, echoes: 25, contrast: 30, touch: 44,
   },
+  returns: {lead: "passing", bass: "moves", chords: ["room", "plain"]},
   drums: {plays: false, cycle: true},
   bass: {sound: "Cello, model", player: "CELLO", level: 2, pan: 10, reverb: 24},
   chords: {

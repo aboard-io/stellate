@@ -61,6 +61,7 @@ let genre = {
 | `timeline` | The pattern a bell or claves keep to: `{steps: [0, 3, 6, 10, 12], follow: 60}`. `follow` is how far the others are drawn to it |
 | `dials` | [How it is played](#dials) |
 | `played` | What a hand does with what is written: `{repeats: {chords: "varied", bass: "exact"}, dynamics: "shaped"}`. [How](#how-a-hand-plays-it) |
+| `returns` | What a part does when it comes back: `{lead: ["divisions", "runs"], bass: "walks", turn: true}`. [How](#how-a-part-comes-back) |
 | `drums` | Each drum's steps, 0 to 15, with a chance where it is not every bar. `always` and `never` are rules. `then` gives up to three more bars, `steady` leaves out the small fill every fourth bar, and `cycle` plays it as it is written, with no fill or crash |
 | `bass` `chords` `lead` | Each player's sound, line, level and effects, and `octave`, up or down from where the sound lies |
 | `percussion` `drone` `rhythm` `texture` `counter` `voice` | Players beside the four. `plays` says how: `counter: {sound: "Cello, model", plays: "counter"}`. `player` is their name on the track. `percussion` may have `steps` of its own, over up to sixteen `bars`. Each has `level`, `pan`, `echo` and `reverb` |
@@ -198,6 +199,31 @@ One place decides which parts are kept: `kept` in `ui/generators/played.js`. It 
 
 A written pattern for a hand drum keeps every stroke, and may gain light ones between. A strumming hand keeps going: a stroke may be lighter, never missing. What it strikes together is on strings of its own, and each string stops when it is struck again. With `block` the chord strikes all at once, and the playback does not spread it either. A section of players (strings, brass, reeds) reads its part, so it adds nothing but another inversion or a longer chord.
 
+### How a part comes back
+
+`played` changes a figure that goes round inside a section. `returns` changes a whole part when it is played again:
+
+```spl part
+returns: {lead: ["divisions", "runs"], bass: ["walks", "moves"], chords: "room", turn: true}
+```
+
+The first word is for the first time a part comes back, the second for the next time, up to four. The last word is for every time after that. `"plain"` is a time as it was, so `["plain", "runs"]` waits.
+
+| Player | Words |
+| --- | --- |
+| `lead` | `passing` fills the long steps in the middle of each phrase, and leaves its start and its cadence. `divisions` fills those of the whole second half. `runs` breaks the whole tune into quick even notes. `octaves` `higher` `lower` |
+| `bass` | `leads` walks by step in the last bar of each four. `walks` steps into each new chord. `moves` goes through the chord as well. `climbs` goes up through the chord in the last bar of each four, in its own rhythm. `replies` says the end of the tune again. `tune` has the tune |
+| `chords` | `room` is quiet under a busy tune. `higher` turns each chord over. `counter` is a slow line against the tune. `replies`. Where it has the tune, `passing`, `divisions` and `runs` |
+| `drums` | `lifts` ends each eight bars without the kick, and with a roll |
+| `rhythm` `texture` `counter` `voice` `drone` | Another of the ways that player knows, as in `plays`. Or `passing`, `divisions` and `runs`, where it has a tune of its own |
+| `last` | What the lead does the last time of all that its tune comes back, by the words of `lead`. `runs` suits a slow tune, under 3 notes a second. A quicker one was heard as crowded |
+| `harmony` | `relative`: home and the fourth give way to the chord a third below. `descends`: the last four bars step down from home to the fifth. `closes`: the last four bars go home by fifths, sixth, second, fifth, home |
+| `turn` | `true`: the bar before a part comes back leads there, by the chord a fifth above |
+
+A part has come back when most of its notes, or of its rhythm, are those of an earlier stretch of eight bars, whatever the section is called. A section of sixteen bars is two stretches, so a loop changes after eight. An introduction, a break, a solo and an ending are left alone.
+
+Nothing here is thrown by dice. Each word is a rule (`ui/generators/returns.js`), and the same song comes out the same. The notes stay in the key and inside the instrument. `harmony` and `turn` do nothing in a genre on one chord. Leave `returns` out where the music repeats on purpose: a gong cycle, a bell pattern, a drone. A genre made `from` another does not take its `returns`: they have not been heard there.
+
 ### Inside the instrument
 
 A player beside the four plays where the seat lies, a drone low and a voice high, and never past the ends of the instrument (`B.RANGES`). `octave` moves the seat, not the instrument. One model of a saron stands for every size, so there an octave is the next size. `tests/genre-ranges.test.mjs` builds every genre to check.
@@ -225,6 +251,7 @@ node tests/genre-dials.test.mjs
 node tests/genre-review.test.mjs
 node tests/genre-effects.test.mjs
 node tests/played.test.mjs
+node tests/returns.test.mjs
 ```
 
 These take a few seconds. They check that the data matches the scripts, that every genre makes a sound song, that meters fit, and that effects fit the chip. They cannot tell whether it is any good.
