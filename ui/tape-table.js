@@ -275,7 +275,10 @@ function build(el, host, w) {
   canvas.addEventListener('pointerleave', () => room && room.hover(''));
   canvas.addEventListener('contextmenu', ev => ev.preventDefault());
   canvas.addEventListener('dblclick', ev => { const xy = at(ev), got = room && table() && room.pick(xy[0], xy[1], 12); if (!room) return; if (got) room.go(got.all); else room.zoom(xy[0], xy[1], ev.shiftKey ? 1 / 2.5 : 2.5); });
-  canvas.addEventListener('wheel', ev => { if (!room) return; ev.preventDefault(); const xy = at(ev), by = ev.deltaY * (ev.deltaMode === 1 ? 30 : ev.deltaMode === 2 ? 400 : 1); room.zoom(xy[0], xy[1], Math.exp(-clamp(by * (ev.ctrlKey ? 0.012 : 0.0028), -0.9, 0.9))); }, { passive: false });
+  // (as far off as it goes, a pinch outward is what is around it's: it leaves for the map)
+  const leaves = outward => outward && !!room?.farthest;
+  canvas.addEventListener('touchmove', ev => { if (!leaves(true)) ev.stopPropagation(); }, { passive: true });
+  canvas.addEventListener('wheel', ev => { if (!room || (ev.ctrlKey || ev.metaKey) && leaves(ev.deltaY > 0)) return; ev.preventDefault(); const xy = at(ev), by = ev.deltaY * (ev.deltaMode === 1 ? 30 : ev.deltaMode === 2 ? 400 : 1); room.zoom(xy[0], xy[1], Math.exp(-clamp(by * (ev.ctrlKey ? 0.012 : 0.0028), -0.9, 0.9))); }, { passive: false });
   const nudge = () => Math.max(0.5, Math.round(room.state.view.d / 200 * 2) / 2); // (centimetres an arrow moves: more from farther off)
   canvas.addEventListener('keydown', ev => {
     const t = table(); if (!t || ev.metaKey || ev.ctrlKey || ev.altKey) return; const l = all(), i = l.indexOf(sel), k = +sel.slice(1), big = ev.shiftKey ? 5 : 1, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; let did = true;

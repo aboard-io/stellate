@@ -256,6 +256,18 @@ function heads(n, o, list, bars) {
   // (the names of the columns are of one size: the largest that all of them go in with, down to the least)
   const tops = n.heads.filter(q => q.side === 'top' && !q.color);
   const even = Math.max(11 * U, Math.min(15 * U, ...tops.map(q => q.h * 0.62), ...tops.map(q => roomOf(q) / type.wide(q.name, 700))));
+  /** the rows of one kind too: a name goes in on one line, or on two where its row is high enough */
+  const rows = (/** @type {boolean} */ colored) => {
+    const l = n.heads.filter(q => q.side === 'left' && !!q.color === colored);
+    let z = Math.max(11 * U, Math.min((colored ? 16 : 13) * U, ...l.map(q => q.h * 0.55)));
+    const goes = (/** @type {HeadAt} */ q) => {
+      const room = roomOf(q), wide = (/** @type {string} */ t) => type.wide(t, 700) * z;
+      return wide(q.name) <= room || q.h > 2.6 * z && wide(q.name) < 1.7 * room && q.name.split(' ').every(w => wide(w) <= room);
+    };
+    while (z > 11 * U && !l.every(goes)) z = Math.max(11 * U, z - U);
+    return z;
+  };
+  const sizes = { top: even, colored: rows(true), plain: rows(false) };
   for (const q of n.heads) {
     const own = q.id || id, key = `${id} head ${q.side} ${q.name}`;
     // (what is held covers what goes by under it)
@@ -264,17 +276,19 @@ function heads(n, o, list, bars) {
     bars.push(/** @type {any} */ ({ id: own, x: q.x, y: q.y, w: q.w, h: q.h, column: q.column, opens: q.opens }));
     // (the name is in the middle of what is in sight of a row)
     const y0 = Math.max(q.y, 0), y1 = Math.min(q.y + q.h, o.win.h), high = y1 - y0;
-    if (high < 11 * U) continue;
+    if (high < 2 * U) continue;
     const mark = q.color && q.w > 40 * U ? 11 * U : 0, pad = Math.min(6 * U, q.w * 0.06), room = roomOf(q);
     if (mark) list.push({ op: 'rect', x: q.x + pad, y: y0 + Math.min(4 * U, high * .15), w: 4 * U,
       h: high - 2 * Math.min(4 * U, high * .15), r: 2 * U, color: q.color, a, id: key + ' color' });
-    let size = q.side === 'top' ? even : Math.max(11 * U, Math.min((q.color ? 16 : 13) * U, high * 0.55)), lines = [q.name];
+    const size = sizes[q.side === 'top' ? 'top' : q.color ? 'colored' : 'plain'];
+    let lines = [q.name];
     const wide = (/** @type {number} */ z) => type.wide(q.name, 700) * z;
-    while (size > 11 * U && wide(size) > room) size = Math.max(11 * U, size - U);
-    if (wide(size) > room && high > 27 * U) lines = wrap(type, q.name, size, room, 2, 700);
+    if (wide(size) > room && q.h > 2.45 * size) lines = wrap(type, q.name, size, room, 2, 700);
     if (lines.length === 1 && wide(size) > room) lines = [cut(type, q.name, size, room, 700)];
     if (!lines.length || !lines[0]) continue;
-    const y = y0 + high / 2 - (lines.length - 1) * 0.6 * size + 0.35 * size;
+    // (a row that is leaving takes its name with it over the edge, at its size)
+    const need = lines.length * 1.2 * size, middle = high >= need ? y0 + high / 2 : q.y < y0 ? y1 - need / 2 : y0 + need / 2;
+    const y = middle - (lines.length - 1) * 0.6 * size + 0.35 * size;
     const from = (/** @type {string} */ t) => q.end ? q.x + q.w - pad - type.wide(t, 700) * size : q.x + pad + mark;
     lines.forEach((text, i) => list.push({ op: 'text', x: from(text), y: y + i * 1.2 * size, size, weight: 700,
       color: look.pageInk, a, text, most: room + 1, id: own, role: 'heading' }));

@@ -14,18 +14,23 @@ const BANDS = ['song', 'studios', 'library', 'manual'];
 /** The shares of the bands are those of a song with so many tracks. One with fewer has a lower band, and what is under it comes up */
 const LEAST_ROWS = 6;
 
-/** How wide each stage is on the map, as shares of it, and how high each band is. In a window that is higher than it is wide
- * the order is the same: the names and the bars take more, and a stage is as wide as its name. grid: how many things stand side by
- * side in each band under the song, where that is not left to their shape */
+/** How wide each stage is on the map, as shares of it, and how high each band is.
+ * grid: how many things stand side by side in each band under the song, where that is not left to their shape.
+ * lane: the least height of a row over the tracks, as a share of the song's, so that its name can be read however many tracks
+ * there are */
 const MAP = {
   wide: { across: { names: 10, song: 46, sound: 10, effects: 14, mix: 7, shared: 7, master: 6 },
     down: { song: 68, studios: 13, library: 9.5, manual: 9.5 }, lane: .026 },
-  tall: { across: { names: 16, song: 30, sound: 10.6, effects: 12, mix: 7, shared: 12, master: 12.4 },
-    down: { song: 56, studios: 16, library: 9, manual: 19 }, grid: { studios: 2, library: 3, manual: 2 }, lane: .026 },
 };
-// (lane: the least height of a row over the tracks, as a share of the song's, so that its name can be read however many tracks there are)
-/** a low window, such as a phone on its side: the bands under the song have two rows each, so that names go in whole */
-MAP.low = { across: MAP.wide.across, down: { song: 58, studios: 14, library: 13, manual: 15 }, grid: { studios: 5, library: 4, manual: 6 }, lane: .07 };
+/** A phone has the same order, and all of it is higher than the window: one goes down it as down a page. So here the bands are
+ * parts of a hundred of the window, a row of tracks (each) is as high as a thumb however many there are, and the names of the
+ * bands stand over what is in them (head), which has the whole width. Upright, the names and the bars take more of it, and a
+ * stage is as wide as its name */
+MAP.tall = { across: { names: 16, song: 23, sound: 11, effects: 11.2, mix: 6.6, shared: 20, master: 12.2 },
+  down: { studios: 44, library: 27, manual: 32 }, grid: { studios: 4, library: 4, manual: 4 }, lane: 3.4, each: 6.6, head: 4 };
+/** on its side, the names of the bands are at their left as in a wide window */
+MAP.low = { across: MAP.wide.across, down: { studios: 66, library: 26, manual: 40 }, grid: { studios: 5, library: 8, manual: 6 },
+  lane: 7, each: 13 };
 /** which plan a window has, by its size in px */
 const shapeOf = box => box.w < box.h ? MAP.tall : box.h < 480 ? MAP.low : MAP.wide;
 /** the lanes over the tracks, on the same bars: the parts of the song, its chords, what is done to all of it, and its film */
@@ -56,17 +61,23 @@ function along(shares, long) {
 }
 
 /** Where the bands are in BOX, from the top down, for a song with so many rows of tracks, and TOP rows over them */
-function bands(box, { down }, rows, top) {
+function bands(box, shape, rows, top) { return along(shares(shape, rows, top), box.h); }
+function shares({ down, lane, each }, rows, top) {
   const over = (top + 1) * .5;
-  return along({ ...down, song: down.song * Math.min(1, (rows + over) / (LEAST_ROWS + over)) }, box.h);
+  return { song: each ? lane * (top + 1) + each * Math.max(1, rows) : down.song * Math.min(1, (rows + over) / (LEAST_ROWS + over)),
+    studios: down.studios, library: down.library, manual: down.manual };
 }
+/** how many windows high all of it is */
+const windows = (shape, rows, top) => shape.each ? Object.values(shares(shape, rows, top)).reduce((a, b) => a + b, 0) / 100 : 1;
 
 /** The song in its band. rows: how many tracks. top: how many rows stand over the tracks (sections, chords ...).
  * It gives the columns, the row over them with the names of the stages, the rows on the bars, and those of the tracks */
 function song(box, { rows, top = 1, shape }) {
   const across = along(shape.across, box.w), many = Math.max(1, rows);
   // (a row over the tracks is half as high as a track's, and the names of the stages have one of their own)
-  const low = Math.max(box.h / (many * 2 + top + 1), box.h * (shape.lane || 0)), each = (box.h - low * (top + 1)) / many;
+  const low = shape.each ? box.h * shape.lane / (shape.lane * (top + 1) + shape.each * many)
+    : Math.max(box.h / (many * 2 + top + 1), box.h * shape.lane);
+  const each = (box.h - low * (top + 1)) / many;
   return { across, stages: [0, low], each,
     over: Array.from({ length: top }, (_, i) => [low * (i + 1), low]),
     rows: Array.from({ length: rows }, (_, i) => [low * (top + 1) + each * i, each]),
@@ -95,5 +106,5 @@ function columns(width) {
   return { names, song, ...stages, fits, all: names + song + sum };
 }
 
-root.S88SurfacePlan = { STAGES, OWN, BANDS, LANES, LEAST_ROWS, bands, song, track, columns, grid, along, shapeOf };
+root.S88SurfacePlan = { STAGES, OWN, BANDS, LANES, LEAST_ROWS, bands, windows, song, track, columns, grid, along, shapeOf };
 })(typeof window === 'undefined' ? globalThis : window);

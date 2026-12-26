@@ -44,7 +44,8 @@ function create(o) {
     const all = A.hold({ x: 0, y: 0, w: 1, h: tall() }, size, { share: 0.96, insets: { top, bottom: o.foot ? o.foot() : 0 } });
     const z = size.w * 0.96;
     // A short phone: as wide as it will go, from the top, and the rest is a scroll away. A narrow column is no use to anyone
-    if (size.w >= size.h * 0.8 || all.z >= z) return all;
+    // (and so is a map that is made higher than its window)
+    if (all.z >= z || size.w >= size.h * 0.8 && !(/** @type {any} */ (space.peek(rootId()))?.c.tall)) return all;
     return { z, x: -(size.w - z) / 2 / z, y: -(top + size.w * 0.02) / z };
   }
   /** a map of fixed places, each with a name of its own */

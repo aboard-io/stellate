@@ -4,7 +4,13 @@
 (function (W) {
 'use strict';
 const REST = 220;    // ms without a turn of the wheel: that gesture is over
+const BIG = 0.3;     // so much further in one go is no longer about the size of things: the hand wants to leave
 const STEADY = 0.12; // two fingers that only move the page also drift apart a little: under this they change no size
+
+/** what a hand does over the edge of an editor: the rest of that gesture is what is around it's (the map leaves by it) */
+let over = false;
+// (nobody around may want it: then the browser would make the whole page smaller)
+W.addEventListener('wheel', e => { if (over && (e.ctrlKey || e.metaKey) && !e.defaultPrevented) e.preventDefault(); }, { passive: false });
 
 /** how many times nearer a turn of the wheel goes. A pinch goes with the fingers. A wheel's notch, 100 or so, is a quarter */
 const turned = (/** @type {WheelEvent} */ e) => {
@@ -17,7 +23,8 @@ const turned = (/** @type {WheelEvent} */ e) => {
  * @param {{ by: (times: number, x: number, y: number, x0: number, y0: number) => void, can: (times: number) => boolean }} o
  * by: so many times larger, what was at x0, y0 of the window now at x, y: once a picture, however often the hand is heard. It is
  * 1 where two fingers only move the page. can: whether it goes any further that way. A gesture that begins where it does not is
- * left to what is around it, so pinching on when all is seen leaves for the map
+ * left to what is around it, so pinching on when all is seen leaves for the map. So is the rest of one that comes to the end, or
+ * that has gone further by a great deal
  */
 function on(el, o) {
   /** @type {{ times: number, x: number, y: number, x0: number, y0: number } | null} what the hand has done since the last picture */
@@ -37,14 +44,18 @@ function on(el, o) {
     frame ||= W.requestAnimationFrame(draw);
   };
 
-  let ours = false, rest = 0;
+  let ours = false, rest = 0, gone = 1;
   const wheel = (/** @type {WheelEvent} */ e) => {
     if (e.defaultPrevented || !e.ctrlKey && !e.metaKey || !e.deltaY) return;
     const times = turned(e);
-    if (!ours && !o.can(times)) return;
-    ours = true;
+    const can = o.can(times);
+    if (!ours && !can) return;
     clearTimeout(rest);
-    rest = W.setTimeout(() => { ours = false; }, REST);
+    rest = W.setTimeout(() => { ours = over = false; gone = 1; }, REST);
+    ours = true;
+    gone *= times;
+    over = times < 1 && (over || !can || gone < BIG);
+    if (over) return;
     e.preventDefault();
     e.stopPropagation();
     // (the pointer moved between two turns is no hand that moves the page)
@@ -52,7 +63,7 @@ function on(el, o) {
     add(times, e.clientX, e.clientY);
   };
 
-  /** @type {{ far: number, x: number, y: number, live: boolean, on: EventTarget[] } | null} */
+  /** @type {{ far: number, x: number, y: number, live: boolean, gone: number, on: EventTarget[] } | null} */
   let two = null;
   /** the fingers that came down in here, each with what it came down on: one in here and one in another editor zoom neither */
   let own = new Map();
@@ -64,6 +75,11 @@ function on(el, o) {
     if (e.cancelable) e.preventDefault();
     const { x, y } = middle(e.touches), far = apart(e.touches), was = two;
     let times = far / was.far;
+    if (was.live && times < 1) {
+      was.gone *= times;
+      if (!o.can(times) || was.gone < BIG * 1.5) { was.live = false; over = true; }
+    }
+    if (over) return;
     if (!was.live && (Math.abs(times - 1) < STEADY || !o.can(times))) times = 1;
     else { was.live = true; was.far = far; }
     add(times, x, y, was.x, was.y);
@@ -75,6 +91,7 @@ function on(el, o) {
       for (const k of ['touchend', 'touchcancel']) t.removeEventListener(k, end);
     }
     two = null;
+    over = false;
     draw();
   };
   // (a finger is told of only to what it went down on, and that may be drawn again: so that is what is listened to)
@@ -85,7 +102,7 @@ function on(el, o) {
     const mine = all.filter(t => here.includes(t.identifier) || own.get(t.identifier) === t.target);
     own = new Map(mine.map(t => [t.identifier, t.target]));
     if (all.length !== 2 || own.size !== 2) return;
-    two = { far: apart(e.touches), ...middle(e.touches), live: false, on: [...new Set(all.map(t => t.target))] };
+    two = { far: apart(e.touches), ...middle(e.touches), live: false, gone: 1, on: [...new Set(all.map(t => t.target))] };
     for (const t of two.on) {
       t.addEventListener('touchmove', /** @type {any} */ (move), { passive: false });
       for (const k of ['touchend', 'touchcancel']) t.addEventListener(k, end);
@@ -137,5 +154,34 @@ function keys(el, o) {
   W.document.addEventListener('keydown', down);
   return () => W.document.removeEventListener('keydown', down);
 }
-W.S88Pinch = { on, keys, turned };
+/**
+ * What a hand does in a page of its own (a studio in a frame) and that page has no use for is heard here, on the frame, as the
+ * wheel with Ctrl, so that one leaves a studio as one leaves an editor
+ * @param {HTMLIFrameElement} frame
+ */
+function through(frame) {
+  const tell = (/** @type {number} */ deltaY, /** @type {number} */ x, /** @type {number} */ y) => {
+    const r = frame.getBoundingClientRect(), k = r.width / frame.clientWidth || 1;
+    frame.dispatchEvent(new WheelEvent('wheel', { deltaY, ctrlKey: true, clientX: r.left + x * k, clientY: r.top + y * k, bubbles: true, cancelable: true }));
+  };
+  frame.addEventListener('load', () => {
+    const page = /** @type {any} */ (frame.contentWindow),
+      apart = (/** @type {TouchList} */ t) => Math.max(20, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY));
+    let far = 0;
+    page.addEventListener('wheel', (/** @type {WheelEvent} */ e) => {
+      if (!e.ctrlKey && !e.metaKey || e.defaultPrevented && !page.S88Pinch?.over) return;
+      e.preventDefault();
+      tell(e.deltaY * (e.deltaMode ? 33 : 1), e.clientX, e.clientY);
+    }, { passive: false });
+    page.addEventListener('touchstart', (/** @type {TouchEvent} */ e) => { far = e.touches.length === 2 ? apart(e.touches) : 0; });
+    page.addEventListener('touchmove', (/** @type {TouchEvent} */ e) => {
+      if (!far || e.touches.length !== 2) return;
+      if (e.cancelable) e.preventDefault();
+      const now = apart(e.touches);
+      if (now !== far) tell(-Math.log(now / far) * 100, e.touches[0].clientX, e.touches[0].clientY);
+      far = now;
+    }, { passive: false });
+  });
+}
+W.S88Pinch = { on, keys, through, turned, /** a hand is past the edge of what it is in, and goes on */ get over() { return over; } };
 })(/** @type {any} */ (window));
