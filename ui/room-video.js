@@ -1299,7 +1299,7 @@
       const names = [msg('video-room-row-bars'), msg('video-room-row-scenes'), ...LAYERS];
       return Math.ceil(Math.max(...names.map(name => ink.measureText(name).width))) + 24;
     };
-    const tall = () => (PHONE.matches ? 44 : 46);
+    const LANE = 48;
     const X = bar => labelWidth + bar * st.wide;
     const seek = (bar, reveal = true) => {
       st.bar = clamp(bar, 0, all() - 1e-3);
@@ -1388,9 +1388,9 @@
         } else {
           d = snapped(w.at + beat);
           if (Math.abs(q.clientX - x0) < 4) d = w.at;
-          down = clamp(o.layer + Math.round((q.clientY - y0) / tall()), 0, 3) - o.layer;
+          down = clamp(o.layer + Math.round((q.clientY - y0) / LANE), 0, 3) - o.layer;
           b.style.left = X(starts()[i] + moveTo(o, i, d) / 4) + 'px';
-          b.style.transform = 'translateY(' + down * tall() + 'px)';
+          b.style.transform = 'translateY(' + down * LANE + 'px)';
         }
       };
       const off = () => {
@@ -1446,7 +1446,7 @@
           style: {
             left: X(x0 + w.at / 4) + 'px',
             width: Math.max(6, wide) + 'px',
-            top: o.layer * tall() + 'px',
+            top: o.layer * LANE + 'px',
           },
           onpointerdown: e => grab(e, i, o, ''),
           onclick: e => {
@@ -1562,7 +1562,7 @@
         'div',
         {
           class: 'v-rows',
-          style: { height: tall() * 4 + 'px', '--bar': st.wide + 'px' },
+          style: { height: LANE * 4 + 'px', '--bar': st.wide + 'px' },
           onpointerdown: e => {
             if (e.button || e.target !== rows) return;
             typed();
@@ -1576,7 +1576,7 @@
           },
         },
         LAYERS.map((name, k) =>
-          h('b', { class: 'v-name', style: { top: k * tall() + 'px', height: tall() + 'px' } }, name)
+          h('b', { class: 'v-name', style: { top: k * LANE + 'px', height: LANE + 'px' } }, name)
         ),
         p.scenes.map((sc, i) => sc.objects.filter(o => within(o, i)).map(o => block(o, i, l[i])))
       );

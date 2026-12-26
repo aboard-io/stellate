@@ -1,11 +1,11 @@
 /* A room in the page (ui/rooms.js): its frame, and what every room shares. A room's own rules start with .r-KEY */
-.nroom { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px 20px 20px; box-sizing: border-box; overscroll-behavior: contain; outline: none }
+.nroom { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px 18px 18px; box-sizing: border-box; overscroll-behavior: contain; outline: none }
 .nroom > * { flex: none } .nroom > .fill { flex: 1 1 0; min-height: 0 }
-.nroom .rbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 40px } .nroom .rbar:empty { display: none } .nroom .rbar h2 { margin-block: 0; margin-inline: 0 6px; font-size: 22px } .nroom .rbar .sp { flex: 1 }
-.nroom .rcard { background: #fff; border-radius: 12px; padding: 14px; min-width: 0; box-shadow: 0 1px 3px rgba(24, 30, 34, .16) } .nroom .rcard > h3 { margin: 0 0 8px; font-size: 16px }
-.nroom .rwait, .nroom .rnone { margin: 40px auto; max-width: 420px; text-align: center; color: var(--pl-soft); font-size: 15px }
-@media (max-width: 820px) { .nroom { padding: 10px 10px 16px } }
-.r-remix { overflow: hidden } .r-remix .r-parts { display: flex; flex-direction: column; min-height: 0 } .r-remix .r-parts .surface { flex: 1; min-height: 0; overflow: auto } .r-remix .r-moves { height: 232px; position: relative }
+.nroom .rbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 42px } .nroom .rbar:empty { display: none } .nroom .rbar h2 { margin-block: 0; margin-inline: 0 6px; font-size: 24px } .nroom .rbar .sp { flex: 1 }
+.nroom .rcard { background: #fff; border-radius: 12px; padding: 12px; min-width: 0; box-shadow: 0 1px 3px rgba(24, 30, 34, .16) } .nroom .rcard > h3 { margin: 0 0 6px; font-size: 18px }
+.nroom .rwait, .nroom .rnone { margin: 42px auto; max-width: 420px; text-align: center; color: var(--pl-soft); font-size: 15px }
+@media (max-width: 820px) { .nroom { padding: 12px 12px 18px } .nroom .rbar { gap: 6px } }
+.r-remix { overflow: hidden } .r-remix .r-parts { display: flex; flex-direction: column; min-height: 0 } .r-remix .r-parts .surface { flex: 1; min-height: 0; overflow: auto } .r-remix .r-moves { height: 234px; position: relative }
 /* (on a phone on its side there is no height for both: the parts at their own height, the moves under them, and the room is scrolled) */
 @media (max-height: 559px) { .r-remix { overflow: auto } .r-remix .r-parts, .r-remix .r-parts .surface { flex: none; height: auto } .r-remix .r-moves { height: auto } }
 
