@@ -4,6 +4,7 @@
 // link is none, and the song plays as it did without it; a link taken away while it plays leaves nothing hanging.
 #include "../src/stellate88/SmartMix.h"
 #include "../src/stellate88/Studio.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -127,6 +128,95 @@ int main() {
         check(h5 == 1 && m.held(0) == 1, "a MONO instrument goes to the new key and back to the one held");
         m.run(6);
         check(m.held(0) == 0, "and stops with it");
+        // the left hand is muted while both hold one key of it: its own finger comes off, and not the other's
+        const auto mono = [](const std::string& more) { return song(track("R", TONE, note(0, 60, 6), "", "", 1) + "," + track("L", TONE, note(2, 60, 20), INTO + more)); };
+        Rig q(mono(""));
+        q.play(4);
+        check(q.held(1) == 1, "the left hand is on it too");
+        q.studio.setSong(mono(",\"mute\":1"));
+        q.run(1);
+        check(q.held(0) == 1, "MUTE on one hand of a MONO instrument leaves the other's key down");
+        q.run(3);
+        check(q.held(0) == 0, "and when that comes up nothing is left of the muted one's");
+    }
+    { // a key struck again just as it ends, by a player who is loose with the time: every stroke is heard for as long as it was written
+        const std::string LOOSE = ",\"human\":60";
+        std::string strokes, quick;
+        for (int k = 0; k < 32; k += 4) strokes += (k ? "," : "") + note(k, 60, 4);
+        for (int k = 0; k < 32; ++k) quick += (k ? "," : "") + note(k, 60, 1);
+        auto holds = [&](const std::string& tracks, int voices, double from = 2, double every = 4) { // held at the middle of each stroke, two passes of the song
+            Rig r(song(tracks));
+            r.play(from);
+            int lost = 0;
+            for (double k = from; k < 64; k += every) { lost += r.held(0) != voices; r.run(every); }
+            r.studio.command({ Command::Stop });
+            r.run(1);
+            return lost + (r.held(0) != 0 ? 100 : 0);
+        };
+        const std::string idle = track("L", TONE, "", INTO);
+        check(holds(track("R", TONE, strokes, LOOSE) + "," + idle, 1) == 0, "a stroke is not stopped by the end of the one before it");
+        check(holds(track("R", TONE, quick, ",\"human\":25") + "," + idle, 1, 0.6, 3) == 0, "nor sixteenths, many a start and end in one block");
+        const std::string WAVE = "{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":0,\"d\":10,\"s\":100,\"r\":30}";
+        const std::string LAYERS = "{\"name\":\"T\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[" + WAVE + ",\"mangles\":[{\"type\":\"STRUM\",\"on\":1,\"p\":{\"time\":0,\"dir\":0}}]}," + WAVE + "}]}"; // (its first wave on voices of its own)
+        check(holds(track("R", LAYERS, strokes, LOOSE) + "," + idle, 2) == 0, "nor a layer's, each by its own");
+        check(holds(track("R", TONE, strokes, LOOSE) + "," + track("L", TONE, strokes, INTO + LOOSE), 1) == 0, "nor when two hands play it");
+        check(holds(track("R", TONE, note(0, 60, 32)) + "," + track("L", TONE, strokes, INTO + LOOSE), 1) == 0, "one hand's strokes leave the key the other holds down");
+        check(holds(track("R", TONE, strokes, LOOSE, "", 1) + "," + idle, 1) == 0, "a MONO instrument as before");
+        Rig two(song(track("R", TONE, note(0, 60, 8) + "," + note(0, 60, 8), LOOSE) + "," + idle));
+        two.play(4);
+        check(two.held(0) == 2, "two written at one place are both held");
+        // under the pedal the strings of the stroke before ring on, and the new one is heard
+        Rig wet(song(track("R", piano(0), strokes, LOOSE, PEDAL) + "," + idle));
+        wet.play(32);
+        double least = 1e9;
+        for (int k = 4; k < 32; k += 4) least = std::min(least, energy(wet.mix, k + 0.2, k + 1.2) / energy(wet.mix, k - 1.2, k - 0.2));
+        std::printf("     a stroke beside the ringing before it: %.3g at least\n", least);
+        check(least > 1.1, "with the pedal down every stroke sounds");
+        // a key held on the keyboard over the pattern's strokes of it: let go, nothing hangs
+        Rig live(song(track("R", TONE, strokes, LOOSE) + "," + idle));
+        live.play(1); live.run(9, { midi(0x90, 60, 100) }); live.run(1, { midi(0x80, 60, 64) });
+        live.run(18.5); // (a stroke lasts to the next: 28 to 32 are down, and then the pattern begins again)
+        check(live.held(0) == 1, "a live key over the pattern's own leaves only the pattern's");
+        live.run(4.5); live.studio.command({ Command::Stop }); live.run(1);
+        check(live.held(0) == 0, "a live key over the pattern's own does not hang");
+    }
+    { // whose key it is: an end lets go its own stroke and no other
+        const std::string idle = track("L", TONE, "", INTO, "", 0, 2);
+        const auto keys = [](Rig& r) { std::string s; const Status st = r.e().status(); std::vector<int> all; for (int i = 0; i < 2 * numVoices; ++i) if (st.heldNotes[0][i]) all.push_back(st.heldNotes[0][i] - 1); std::sort(all.begin(), all.end()); for (int k : all) s += (s.empty() ? "" : " ") + std::to_string(k); return s; };
+        const auto at = [&](Rig& r, double steps, const std::string& want, const std::string& what, const std::vector<MidiEvent>& m = {}) { r.run(steps, m); const std::string got = keys(r); check(got == want, what + " (held: " + got + ")"); };
+        for (const std::string& other : { idle, track("X", TONE, "", "", "", 0, 2) }) {
+            Rig r(song(track("R", TONE, note(0, 60, 4.5) + "," + note(4, 60, 4) + "," + note(16, 60, 2)) + "," + other));
+            const std::string how = other == idle ? ", an instrument two play" : "";
+            r.play(2);
+            at(r, 1, "60 60", "a hand's key beside the pattern's" + how, { midi(0x90, 60, 100) });
+            at(r, 2.8, "60 60", "the pattern strikes it again: the hand's stays" + how);
+            at(r, 4, "60", "the pattern lets go: the hand's stays" + how);
+            at(r, 7, "60 60", "and beside the next" + how);
+            at(r, 0.5, "60", "the hand lets go: the pattern's stays" + how, { midi(0x80, 60, 64) });
+            at(r, 1.5, "", "and ends when it was written to" + how);
+        }
+        // two horns, one of them tonguing: the other holds its note
+        const std::string HORN = "{\"name\":\"H\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[{\"type\":\"BRASS\",\"wave\":0,\"level\":100,\"env\":{\"a\":0,\"d\":10,\"s\":100,\"r\":30}}]}";
+        Rig horns(song(track("R", HORN, note(0, 60, 4.5) + "," + note(0, 64, 12) + "," + note(4, 60, 4)) + "," + idle));
+        horns.play(2);
+        at(horns, 0, "60 64", "two horns");
+        at(horns, 4, "60 64", "one struck again: the other still holds");
+        at(horns, 4, "64", "and holds on after it");
+        // a track that plays early: its first note is written before the song starts
+        Rig early(song(track("R", TONE, note(0, 60, 5) + "," + note(4, 60, 4), ",\"groove\":-20") + "," + idle));
+        early.play(6);
+        at(early, 0, "60", "a stroke before the start does not end the one after it");
+        at(early, 32, "60", "nor in the next pass");
+        // a song that takes over at the bar: a note it never let sound has an end still to come
+        Rig joined(song(track("R", TONE, note(15, 60, 2) + "," + note(16, 60, 4)) + "," + idle));
+        joined.studio.setTransport(1, 0, 0, -1);
+        joined.play(15.5);
+        bool read = false;
+        joined.studio.replaceSong(Json::parse(song(track("R", TONE, note(16, 60, 10)) + "," + idle), &read));
+        joined.studio.idle();
+        joined.run(6);
+        at(joined, 0, "60", "the last song's ends are not the new one's");
+        at(joined, 6, "", "whose own come when they should");
     }
     { // the left hand's pedal holds the right hand's note
         Rig r(song(track("R", piano(0), note(0, 60, 2)) + "," + track("L", TONE, "", INTO, PEDAL)));

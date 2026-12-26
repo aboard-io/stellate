@@ -27,7 +27,7 @@ function compose(m, c) {
   const T = Bassline.params(m, c.N), r0 = dice(c.seed + ' bass'), spread = 0.6 + 0.8 * r0(), C = { offbeat: clamp(T.offbeat * spread, 0, 100), full: r0(), change: T.change }, wayV = pick(r0, some(T.by, 'figure')), wayB = pick(r0, some(T.by, 'figure')), chorus = pick(r0, some(T.chorus, 'same')), word = pick(r0, some(T.phrases, 'aaab'));
   const fresh = c.kind === 'bridge' || c.kind === 'solo' || (c.kind === 'chorus' && chorus === 'new'), name = fresh ? 'bass ' + c.kind : 'bass verse', way = c.kind === 'solo' && T.solo ? pick(dice(c.seed + ' bass solo'), some(T.solo)) : fresh ? wayB : wayV, r = dice(c.seed + ' ' + name + ' notes');
   if (way === 'pedal') return Array.from({ length: 4 }, () => [{ at: 0, len: c.N, deg: 0 }]);
-  const beats = Array.from({ length: c.N / c.BT }, (_, i) => i * c.BT), cell = way === 'walk' ? { a: beats, b: beats, c: beats, d: beats } : cells(T, C, c, name);
+  const beats = Array.from({ length: c.N / c.BT }, (_, i) => i * c.BT), cell = way === 'walk' ? { a: beats, b: beats, c: beats, d: beats } : cells(T, C, { ...c, steady: m?.change === 0 }, name);   // (a genre that says `change: 0` means the rhythm as written)
   if (way === 'walk') for (const k in cell) if (r() * 100 < T.offbeat) { const b = one(r, beats); cell[k] = [...new Set([...beats, b + Math.max(1, c.BT >> 1)])].sort((x, y) => x - y); }
   if (c.kind === 'chorus' && chorus === 'busier') for (const k in cell) cell[k] = thick(r, cell[k], c, 0.35); if (c.kind === 'chorus' && chorus === 'simpler') for (const k in cell) cell[k] = thin(cell[k], c, 4);
   // with the kick: a note near one of its steps goes onto it

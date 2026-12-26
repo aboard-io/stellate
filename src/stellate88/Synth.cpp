@@ -307,6 +307,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.on = true;
     v.by = rt.nextBy >= 0 ? rt.nextBy : t;
     v.pedalWaiting = v.laneCaught = v.posted = false;
+    owned(v, striking);
     v.held = !drum;
     v.released = false;
     v.note = note;
@@ -327,8 +328,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,note,uint8_t(flags>>NOTE_JOIN&3)), // (a line on a bow: one stroke, whatever string)
             std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}),throwFor(t,flags));
     v.gesture.neck=neck;
-    v.age = ++ageCount; v.number = ++noteCount; v.over = false;
-    rt.newestAge = v.age; ++rt.starts;
+    struckNow(v); v.over = false;
     exprStart(v, false);
     v.gen = tr.nGenV > 0; // (a general voice destination: its own copy of the patch, from its first control block)
     v.genStarted = false;
@@ -337,7 +337,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     for (int k = 0; k < 4; ++k) v.lfoAmt[k] = P0.lfo[size_t(k)].depth / 100; // (its depth: 1 unless set, section 31)
     const Patch& P = v.gen ? primeVoice(v, P0, t) : P0;
     v.nstack = 1;
-    v.stack[0] = note;
+    v.stack[0] = note; v.stackOwn[0] = v.own; v.stackBy[0] = int8_t(v.by);
     // (the key's pitch, as a fractional note: the track's tuning, the song's, or the DAW's, 2b.4)
     v.pitchTarget = keyPitch(t, note);
     v.glideMs = glideTime(P, flags); // a slide without a glide time slides as an acid line does
@@ -345,7 +345,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.drv = DrvState(); // ---- the music driver (section 24): its tables from the top, tick 0 on this sample
     if (P.drv.on) {
         v.drv.on = true;
-        v.drv.chord[0] = note;
+        v.drv.chord[0] = note; v.drv.chordOwn[0] = v.own;
         v.drv.nchord = 1;
         v.drv.cut0 = P.cut;
     }
@@ -421,8 +421,8 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         s.vary = 1;
         s.gain = 1;
         s.nlp = 0;
-        if (o.type == OP_TABLE && o.gen == GEN_NOISE) { oscStart(s, o, v.number * 4 + uint64_t(i)); } // (a meta cube's noise: seeded from the note)
-        if (o.type == OP_OSC) { if (o.wave >= W_LIB0) oscStart(s, o, v.number * 4 + uint64_t(i)); else for (uint8_t& f : s.sflip) f = 0; } // (section 31: seeded from the note, no dice; SUB from the note's start)
+        if (o.type == OP_TABLE && o.gen == GEN_NOISE) { oscStart(s, o, uint64_t(v.seed) * 4 + uint64_t(i)); } // (a meta cube's noise: seeded from the note)
+        if (o.type == OP_OSC) { if (o.wave >= W_LIB0) oscStart(s, o, uint64_t(v.seed) * 4 + uint64_t(i)); else for (uint8_t& f : s.sflip) f = 0; } // (section 31: seeded from the note, no dice; SUB from the note's start)
         switch (program) {
         case Kernel::PCM: {
             int& rr = rt.rr[std::max(0, v.pad) & (maxPads - 1)][i];
@@ -619,8 +619,11 @@ static void wordInto(Engine::Voice& v, const Seg* carried, int nCarried, const W
 }
 
 int Engine::keyOf(const Voice& v, const Patch& P) {
-    int k = v.stack[std::max(0, v.nstack - 1)];
-    if (P.priority != KP_LAST) for (int j = 0; j < v.nstack; ++j) k = P.priority == KP_LOW ? std::min(k, v.stack[j]) : std::max(k, v.stack[j]);
+    return v.stack[keyAt(v, P)];
+}
+int Engine::keyAt(const Voice& v, const Patch& P) {
+    int k = std::max(0, v.nstack - 1);
+    if (P.priority != KP_LAST) for (int j = 0; j < v.nstack; ++j) if (P.priority == KP_LOW ? v.stack[j] < v.stack[k] : v.stack[j] > v.stack[k]) k = j;
     return k;
 }
 // Whether a blown instrument's player goes on with the breath of the last note: it was let go only just now, there is air left in
@@ -642,13 +645,21 @@ bool Engine::keeps(const Voice& v, const Patch& P, int snd, int flags) const {
     for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) return true;
     return false;
 }
+// A voice is struck: the newest on its track, with dice of its own. They come from the track and how many notes it has struck
+// since PLAY, so a song plays the same each time, at any block size, and whatever the other tracks do.
+void Engine::struckNow(Voice& v) {
+    TrackRt& rt = trk[size_t(v.t)];
+    v.age = rt.newestAge = ++ageCount;
+    v.seed = hash32(uint32_t(v.t) + 1, ++rt.starts, 0xD1CEu) | 1u;
+}
+
 // the glide, the keys and the marks are a slur's; the envelopes begin again from where they are
 void Engine::strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags, bool glide) {
     retarget(v, note, vel, P, flags, glide);
     v.struck = true; v.fresh = true; v.mst = 1;
     for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) v.ops[i].st = 1;
     TrackRt& rt = trk[size_t(v.t)];
-    v.age = ++ageCount; rt.newestAge = v.age; v.number = ++noteCount;
+    struckNow(v);
     rt.lastVoice = int(&v - &voices[0]) - v.t * numVoices; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
 }
 
@@ -695,6 +706,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
         v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held || flows,v.gesture.hand>=0,throwFor(v.t,flags));
     v.note = note;
     v.posted = false;
+    owned(v, striking);
     v.pitchTarget = keyPitch(v.t, note);
     v.glideMs = glideTime(P, flags);
     const double was = v.pitch;
@@ -709,8 +721,8 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     // the note let go would be "still held" under this one, its note-off already past: this note's off would fall
     // back to it and the voice would sound on through rests and into the next section (a MONO slide over a bar line)
     if (!v.held) v.nstack = 0;
-    if (v.nstack < 16) v.stack[v.nstack++] = note;
-    else { std::memmove(v.stack, v.stack + 1, sizeof(int) * 15); v.stack[15] = note; }
+    if (v.nstack >= 16) { std::memmove(v.stack, v.stack + 1, sizeof(int) * 15); std::memmove(v.stackOwn, v.stackOwn + 1, sizeof(uint32_t) * 15); std::memmove(v.stackBy, v.stackBy + 1, 15); v.nstack = 15; }
+    v.stackOwn[v.nstack] = v.own; v.stackBy[v.nstack] = int8_t(v.by); v.stack[v.nstack++] = note;
     v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glide; v.struck = false; ++v.played;
     rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
     v.accAmt = v.accent ? P.accent / 100 * (1 + 0.3f * (rt.accRun - 1)) : 0.f;

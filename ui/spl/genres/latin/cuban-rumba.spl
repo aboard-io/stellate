@@ -14,7 +14,7 @@ let genre = {
       {role: "chorus", name: "Montuno", bars: 24, with: ["percussion", "drums", "lead", "voice", "counter"], tempo: [104, 112]},
       {role: "verse", name: "Quinto", bars: 8, with: ["percussion", "drums"], tempo: [112, 114]},
       {role: "chorus", name: "Montuno", bars: 16, with: ["percussion", "drums", "lead", "voice", "counter"], tempo: [114, 118]},
-      {role: "outro", name: "Cierre", bars: 2, with: ["percussion", "drums"]},
+      {role: "outro", name: "Cierre", tempo: 118, bars: 2, with: ["percussion", "drums"]},
     ],
   },
   turns: [2, 2],

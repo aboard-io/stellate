@@ -9,6 +9,7 @@
 // them and plays them on the step clock; the other generators and DEVELOP let them pass.
 #pragma once
 #include "Model.h"
+#include <cmath>
 #include <cstdint>
 #include <string>
 
@@ -65,8 +66,11 @@ struct MNote {
     uint8_t rv = 64;            // its release velocity (section 57.3)
     int16_t x = -1;             // its curves (Track::exprs)
     uint8_t j = 0;              // how a bow joins it (ScorePlayer.h Join)
-    enum : uint8_t { G = 1, A = 2, FILL = 4, NOFILL = 8 };
+    enum : uint8_t { G = 1, A = 2, FILL = 4, NOFILL = 8, SWAY = 16 }; // (SWAY: one of a roll, which is played with the swing wherever in its step it falls)
 };
+// a place on a third of a beat of four, or of one sixteenth: a triplet's, written so, which has its long and short already
+inline bool onThird(double at) { const double f = at - std::floor(at); return std::fabs(f - 1 / 3.0) < 0.006 || std::fabs(f - 2 / 3.0) < 0.006; }
+
 struct NoteList {
     static constexpr int cap = 384;
     MNote e[cap];

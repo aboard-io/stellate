@@ -10,7 +10,7 @@ let genre = {
     bridge: [4, 4, 1, 1, 2, 2, 5, 5],
   },
   form: {
-    energy: [10, 25, 50, 75, 100, 90], even: false,
+    into: none, energy: [10, 25, 50, 75, 100, 90], even: false,
     sections: [{role: "verse", name: "Almost speech", bars: 8, with: ["lead", "texture", "bass"]}, {role: "bridge", name: "He remembers", bars: 8, with: ["lead", "bass", "chords", "counter"], tempo: 106}, {role: "verse", name: "It climbs", bars: 8, tempo: [96, 112], with: ["lead", "bass", "chords", "rhythm", "counter"]}, {role: "chorus", name: "The cry", bars: 8, tempo: [92, 80]}, {role: "chorus", name: "Without him", bars: 8, tempo: [90, 66], with: ["bass", "chords", "rhythm", "counter", "percussion", "voice"]}],
   },
   practice: "flexible",

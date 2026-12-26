@@ -111,6 +111,43 @@ int main() {
         r.out.erase(r.out.begin(), r.out.begin() + long(s) - BL);
         check(has(r.out, 60) && !has(r.out, 72), "a bend sent before a note is there as it starts");
     }
+    { // one key under two fingers, each on its own channel
+        Rig r(song(sine));
+        r.zone(1, 15);
+        r.send({ on(2, 60), on(3, 60) });
+        r.send({ bend(2, 5) });
+        r.run(100);
+        check(has(r.out, 65) && has(r.out, 60), "one key on two channels: only the one that bends moves");
+        r.send({ off(2, 60) });
+        r.run(400);
+        check(has(r.out, 60) && !has(r.out, 65), "and the one let go stops, the other sounds on");
+        r.send({ off(3, 60) });
+        r.run(400);
+        check(!has(r.out, 60) && r.st.engine().status().heldNotes[0][0] == 0, "until it is let go too");
+        // recorded: each its own start and length
+        Rig t(song(sine, "", ""));
+        t.zone(1, 15);
+        t.st.setTransport(0, 1, 0, 100);
+        t.st.command({ Command::Play });
+        std::vector<std::pair<int, int>> ends;
+        const auto play = [&](int blocks, const Midi& m) { // (the screen is not asked, which would take the notes itself)
+            for (int i = 0; i < blocks; ++i) t.st.engine().process(t.L.data(), t.R.data(), nullptr, BL, m.data(), i == 0 ? int(m.size()) : 0);
+            RecordEvent e;
+            while (t.st.engine().popRecord(e)) if (e.dim < 0 && e.prog < 0 && !e.on) ends.push_back({ e.s, e.l });
+        };
+        const int two = 12000 / BL;
+        play(two, {}); play(two, { on(2, 60) }); play(two, { on(3, 60) }); play(2 * two, { off(2, 60) }); play(2, { off(3, 60) });
+        check(ends.size() == 2 && ends[0] == std::pair<int, int>(2, 4) && ends[1] == std::pair<int, int>(4, 6), "and they are recorded as two notes" + [&] { std::string l; for (const auto& x : ends) l += " " + std::to_string(x.first) + "+" + std::to_string(x.second); return l; }());
+    }
+    { // the pedal under both: each finger's note is let go once
+        Rig r(song(sine));
+        r.zone(1, 15);
+        r.send({ cc(1, 64, 127), on(2, 60), on(3, 60) }); r.run(4);
+        r.send({ off(2, 60), off(3, 60) }); r.run(4);
+        check(r.st.engine().status().heldNotes[0][0] == 61, "the pedal holds the key");
+        r.send({ cc(1, 64, 0) }); r.run(4);
+        check(r.st.engine().status().heldNotes[0][0] == 0, "and lets go of both");
+    }
     {
         Rig r(song(sine));
         r.zone(1, 15);

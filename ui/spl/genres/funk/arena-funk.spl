@@ -2,7 +2,7 @@
 # row, and a refrain with arms up.
 let genre = {
   name: "ARENA FUNK", from: "FUNK ROCK", place: "Minneapolis", tempo: [108, 122],
-  feel: {swing: 54},
+  feel: {swing: 52},
   key: ["A", "D", "E"], scale: "mixolydian", tune_scale: "major",
   harmony: {
     follow: "degree", verse: [[1, 1, 4, 1], [1, 1, 7, 4]], chorus: [[4, 1, 5, 1], [1, 5, 6, 4]],

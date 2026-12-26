@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "bridge", name: "Introduction", bars: 8, with: ["chords", "voice", "lead"], tempo: 62}, {role: "verse", name: "First waltz", bars: 16, with: ["bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Second waltz", bars: 16}, {role: "bridge", name: "Minor waltz", bars: 16, with: ["bass", "chords", "lead", "rhythm", "counter"]}, {role: "chorus", name: "Second waltz", bars: 16}, {role: "verse", name: "First waltz", bars: 16, tempo: [98, 112]}],
+    sections: [{role: "bridge", name: "Introduction", bars: 8, with: ["chords", "voice", "lead"], tempo: 62}, {role: "verse", name: "First waltz", into: "steps", bars: 16, with: ["bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Second waltz", bars: 16}, {role: "bridge", name: "Minor waltz", bars: 16, with: ["bass", "chords", "lead", "rhythm", "counter"]}, {role: "chorus", name: "Second waltz", bars: 16}, {role: "verse", name: "First waltz", into: "steps", bars: 16, tempo: [98, 112]}],
     key_change: -1,
   },
   dials: {graces: 10, slides: 8, lilt: 35, rubato: 14, swells: 22, contrast: 20},

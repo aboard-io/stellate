@@ -459,7 +459,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.note = v.note;
     c.vel = v.vel;
     hears(c, v);
-    c.seed = uint32_t(v.number * 2654435761u + 1);
+    c.seed = v.seed;
     c.pos = pos;
     c.posY = posY;
     c.posZ = posZ;

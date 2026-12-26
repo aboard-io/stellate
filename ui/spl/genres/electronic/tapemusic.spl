@@ -8,7 +8,7 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
   },
   form: {
-    even: true,
+    into: "steps", even: true,
     sections: [{role: "verse", name: "Whistle", bars: 4, with: ["lead"]}, {role: "verse", name: "Railway", bars: 12, with: ["bass", "percussion", "lead"]}, {role: "verse", name: "Cut", bars: 2, with: ["texture"], tempo: 70}, {role: "verse", name: "Spinning tops", bars: 10, with: ["texture", "voice"]}, {role: "verse", name: "Piano strings", bars: 12, with: ["chords", "counter"], tempo: 84}, {role: "verse", name: "Voices", bars: 8, with: ["voice", "counter"], tempo: 112}, {role: "chorus", name: "All the discs", bars: 12}, {role: "verse", name: "Whistle", bars: 4, with: ["lead"], tempo: 80}],
   },
   dials: {leaps: 40, dropouts: 20, contrast: 60, space: 55, echo: 35, wear: 55},

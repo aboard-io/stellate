@@ -129,8 +129,8 @@ function near(/** @type {any} */ song, /** @type {any} */ level, /** @type {numb
 // ---------------------------------------------------------------- when it is heard
 /** how late a step sounds, in sixteenths: the song's swing, the track's shuffle and its feel (Sequencer.cpp, stepPos) */
 function late(/** @type {any} */ song, /** @type {any} */ tr, /** @type {number} */ step) {
-  const D = M._internal.DIV_STEPS[tr.div ?? 1] || 1, at = step * D, r = Math.round(at), sw = ((song.swing ?? 50) - 50) / 50, odd = ((r % 2) + 2) % 2; let x = (tr.groove || 0) / 200;
-  if (Math.abs(at - r) < 1e-6) { if ((song.swingDiv ?? 16) === 16 && odd) x += sw * 0.5; if (song.swingDiv === 8 && ((r % 4) + 4) % 4 === 2) x += sw; if (odd) x += (tr.shuffle || 0) / 200; }
+  const D = M._internal.DIV_STEPS[tr.div ?? 1] || 1, at = step * D, r = Math.round(at), half = song.swingDiv === 8 ? 2 : 1, u = ((r % (2 * half)) + 2 * half) % (2 * half), lng = 2 * half * (song.swing ?? 50) / 100, odd = ((r % 2) + 2) % 2; let x = (tr.groove || 0) / 200;
+  if (Math.abs(at - r) < 1e-6) { x += u < half ? u * lng / half - u : lng + (u - half) * (2 * half - lng) / half - u; if (odd) x += (tr.shuffle || 0) / 200; }
   return x;
 }
 /** does a note that comes by chance, or one time in two, sound this time? What the engine asks (Mangles.cpp, buildBar), so the mole

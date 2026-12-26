@@ -9,7 +9,7 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
   },
   form: {
-    sections: [{role: "verse", name: "Alap", bars: 4, with: ["drone", "chords"], tempo: 70}, {role: "head", name: "Theme", bars: 8}, {role: "head", name: "Theme", bars: 8}, {role: "verse", name: "Sitar", bars: 8, with: ["drums", "drone", "bass", "chords"]}, {role: "solo", name: "Alto", bars: 16, with: ["drums", "drone", "bass", "lead"]}, {role: "break", name: "Tabla", bars: 4, with: ["drums", "drone"]}, {role: "head", name: "Trading", bars: 8, tempo: [104, 120]}, {role: "tag", name: "Three times", bars: 3}],
+    sections: [{role: "verse", name: "Alap", bars: 4, with: ["drone", "chords"], tempo: 70}, {role: "head", name: "Theme", into: "steps", bars: 8}, {role: "head", name: "Theme", into: "steps", bars: 8}, {role: "verse", name: "Sitar", bars: 8, with: ["drums", "drone", "bass", "chords"]}, {role: "solo", name: "Alto", bars: 16, with: ["drums", "drone", "bass", "lead"]}, {role: "break", name: "Tabla", bars: 4, with: ["drums", "drone"]}, {role: "head", name: "Trading", bars: 8, tempo: [104, 120]}, {role: "tag", name: "Three times", tempo: 120, bars: 3}],
   },
   practice: "heterophony",
   dials: {

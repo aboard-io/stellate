@@ -2,7 +2,7 @@
 # from church.
 let genre = {
   name: "SOUL", group: "SOUL", year: 1959, place: "Memphis", dated: "common", tempo: [92, 122],
-  feel: {swing: 55, loose: true},
+  feel: {swing: 53, loose: true},
   harmony: {
     voicing: "sevenths", verse: [[1, 6, 4, 5], [1, 1, 4, 4], [2, 5, 1, 1]],
     chorus: [[1, 5, 6, 4], [1, 4, 1, 5]], bridge: [4, 4, 5, 5], held: true, lean: true,

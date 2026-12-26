@@ -258,12 +258,12 @@ size_t Engine::feedUmp(const uint32_t* words, size_t wordCount) {
                     for (int i = 0; i < r.n; ++i) {
                         const int t = r.t[i];
                         const int kn = r.note[i];
-                        keyExpr(t, kn, dim, v);
+                        keyExpr(c, t, kn, dim, v);
                         if (dim == XD_PRESS) {
                             trk[size_t(playsOn[t])].polyPressure[kn & 127] = v / 127.0f;
                         }
                         for (Voice& voice : voices) {
-                            if (voice.t == t && (voice.pad >= 0 ? voice.pad : voice.note) == kn && voice.x.mode == VoiceExpr::NONE) {
+                            if (voice.t == t && (voice.pad >= 0 ? voice.pad : voice.note) == kn && voice.x.src == c && voice.x.mode == VoiceExpr::NONE) {
                                 voice.x.mode = VoiceExpr::LIVE;
                             }
                         }
@@ -296,7 +296,7 @@ size_t Engine::feedUmp(const uint32_t* words, size_t wordCount) {
                             const float semis = ump::pitchBend32ToSemitones(msg.data32, mpe.range[c]);
                             for (int k = 0; k < 128; ++k) {
                                 const KeyRoute& r = keyRoutes[c][k];
-                                for (int i = 0; i < r.n; ++i) keyExpr(r.t[i], r.note[i], XD_BEND, semis);
+                                for (int i = 0; i < r.n; ++i) keyExpr(c, r.t[i], r.note[i], XD_BEND, semis);
                             }
                         } else {
                             int targets[numTracks];
@@ -311,7 +311,7 @@ size_t Engine::feedUmp(const uint32_t* words, size_t wordCount) {
                         if (mpe.member(c)) {
                             for (int k = 0; k < 128; ++k) {
                                 const KeyRoute& r = keyRoutes[c][k];
-                                for (int i = 0; i < r.n; ++i) keyExpr(r.t[i], r.note[i], XD_PRESS, p01 * 127.0f);
+                                for (int i = 0; i < r.n; ++i) keyExpr(c, r.t[i], r.note[i], XD_PRESS, p01 * 127.0f);
                             }
                         } else {
                             int targets[numTracks];
@@ -326,7 +326,7 @@ size_t Engine::feedUmp(const uint32_t* words, size_t wordCount) {
                             const float s = ump::unipolar32ToMidi127Centered(msg.data32);
                             for (int k = 0; k < 128; ++k) {
                                 const KeyRoute& r = keyRoutes[c][k];
-                                for (int i = 0; i < r.n; ++i) keyExpr(r.t[i], r.note[i], XD_SLIDE, s);
+                                for (int i = 0; i < r.n; ++i) keyExpr(c, r.t[i], r.note[i], XD_SLIDE, s);
                             }
                         } else {
                             const uint8_t d2 = uint8_t(msg.data32 >> 25);
@@ -376,7 +376,7 @@ bool Engine::mpeMessage(int ch, int type, int d1, int d2) {
         mpe.ch[ch][dim] = v;
         for (int k = 0; k < 128; ++k) {
             const KeyRoute& r = keyRoutes[ch][k];
-            for (int i = 0; i < r.n; ++i) keyExpr(r.t[i], r.note[i], dim, v);
+            for (int i = 0; i < r.n; ++i) keyExpr(ch, r.t[i], r.note[i], dim, v);
         }
         return true;
     }
@@ -385,27 +385,30 @@ bool Engine::mpeMessage(int ch, int type, int d1, int d2) {
 }
 
 // a key's own value: to the note it plays and to those the mangles made of it, and into the recording
-void Engine::keyExpr(int t, int note, int dim, float v) {
+void Engine::keyExpr(int src, int t, int note, int dim, float v) {
     TrackRt& rt = trk[size_t(t)];
-    auto set = [&](int n) { for (TrackRt* r : { &rt, &trk[size_t(playsOn[t])] }) { KeyExpr& k = r->kx[n & 127]; k.on = true; k.v[dim] = v; } };
+    auto set = [&](int n) { for (TrackRt* r : { &rt, &trk[size_t(playsOn[t])] }) { KeyExpr& k = r->kx[src][n & 127]; k.on = true; k.v[dim] = v; } };
     set(note);
-    for (int q = 0; q < rt.nouts[note]; ++q) set(rt.outs[note][q].n);
-    for (auto& R : rt.lay) for (int q = 0; q < R.live.nouts[note]; ++q) set(R.live.outs[note][q].n);
+    const uint32_t own = keyStroke(src, note);
+    auto made = [&](const LiveRt& L) { for (int q = 0; q < L.nouts[note]; ++q) if (L.outs[note][q].own == own) set(L.outs[note][q].n); };
+    made(rt);
+    for (const auto& R : rt.lay) made(R.live);
     if (dim == XD_PRESS) outPolyPressure(playsOn[t], note, int(v));
-    recordExpr(t, note, dim, v, false);
+    recordExpr(src, t, note, dim, v, false);
 }
 
 // a note being recorded: its value now, where it has moved enough to matter (the message thread thins the rest)
-void Engine::recordExpr(int t, int note, int dim, float v, bool first) {
+void Engine::recordExpr(int src, int t, int note, int dim, float v, bool first) {
     TrackRt& rt = trk[size_t(t)];
-    if (!rt.recHeld[note] || cur == nullptr) return;
-    const double at = first ? 0 : (pos16 - rt.origin) / DIV_STEPS[cur->song.tracks[size_t(t)].div] - rt.recAt[note];
-    float& last = rt.recX[note][dim];
+    TrackRt::Rec* r = rt.recOf(keyStroke(src, note));
+    if (r == nullptr || cur == nullptr) return;
+    const double at = first ? 0 : (pos16 - r->heard) / DIV_STEPS[cur->song.tracks[size_t(t)].div]; // (a curve runs by the clock from the note's start, exprStep, whatever the swing)
+    float& last = r->x[dim];
     if (at < 0 || at > double(NoteExpr::maxT) || (!first && std::fabs(v - last) < (dim == XD_BEND ? 0.01f : 1.f))) return;
     if (records.room() < 1024) return; // (a gesture never takes the place of a note-off)
     last = v;
     RecordEvent e;
-    e.t = t; e.pat = rt.recPat[note]; e.s = rt.recS[note]; e.n = rt.recN[note];
+    e.t = t; e.pat = r->pat; e.s = r->s; e.n = r->n;
     e.dim = dim; e.x = v; e.at = float(at);
     records.push(e);
 }
@@ -417,10 +420,11 @@ void Engine::exprStart(Voice& v, bool legato) {
     VoiceExpr& x = v.x;
     const VoiceExpr was = x;
     x = VoiceExpr();
+    x.src = striking.src;
     if (rt.nextBy >= 0) v.by = rt.nextBy;
     const auto& all = cur->song.tracks[size_t(v.by)].exprs; // (a note's curves are its own track's)
     if (rt.nextX >= 0 && size_t(rt.nextX) < all.size()) { x.mode = VoiceExpr::CURVE; *v.xc = all[size_t(rt.nextX)]; }
-    else if (rt.nextU == -2 && rt.kx[(v.pad >= 0 ? v.pad : v.note) & 127].on) x.mode = VoiceExpr::LIVE;
+    else if (rt.nextU == -2 && rt.kx[x.src][(v.pad >= 0 ? v.pad : v.note) & 127].on) x.mode = VoiceExpr::LIVE;
     if (legato && was.mode != VoiceExpr::NONE && x.mode != VoiceExpr::NONE) std::copy(was.now, was.now + XD_COUNT, x.now);
     else { x.fresh = true; exprStep(v, 0); }
 }
@@ -433,7 +437,7 @@ void Engine::exprStep(Voice& v, int n) {
     if (x.mode == VoiceExpr::CURVE) {
         for (int d = 0; d < XD_COUNT; ++d) to[d] = v.xc->at(d, x.t, x.seg[d]);
         x.t += float(n / (s16() * DIV_STEPS[cur->song.tracks[size_t(v.by)].div]));
-    } else std::copy(rt.kx[(v.pad >= 0 ? v.pad : v.note) & 127].v, rt.kx[(v.pad >= 0 ? v.pad : v.note) & 127].v + XD_COUNT, to);
+    } else { const KeyExpr& k = rt.kx[x.src][(v.pad >= 0 ? v.pad : v.note) & 127]; std::copy(k.v, k.v + XD_COUNT, to); }
     const float g = x.fresh ? 1.f : float(1 - s88m::exp(-double(n) / (0.004 * sr)));
     x.fresh = false;
     for (int d = 0; d < XD_COUNT; ++d) x.now[d] += (to[d] - x.now[d]) * g;

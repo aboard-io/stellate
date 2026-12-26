@@ -2,7 +2,7 @@
 # that rocks on two chords. The timbales alternate a five-stroke bar with a plain one.
 let genre = {
   name: "DANZON", from: "HABANERA", year: 1879, place: "Matanzas", tempo: [72, 84],
-  feel: {swing: 54},
+  feel: {swing: 52},
   key: ["C", "F", "G"], scale: "major", tune_scale: "major",
   harmony: {
     verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 6, 2, 5, 2, 5, 1, 1]],

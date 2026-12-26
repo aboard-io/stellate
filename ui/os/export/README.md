@@ -10,6 +10,7 @@ Lazy-loaded DAW interchange serializers and donors (skipped at page boot by `ui/
 | `S88AlsFxRack2` | `fxrack2.js` | Embedded Phaser/Amp/Cabinet donor chains (`Answers2.als`, gzip + base64). |
 | `S88AlsMasterRack` | `masterrack.js` | Embedded Saturator/GlueCompressor/Limiter master chain (`Answers.als`, gzip + base64). |
 | `S88LiveDevices` | `live-devices.js` | Parameter grammar and device mapping for Live 12 instruments, effects, master chain, and automation envelopes. |
+| `S88Ring` | `ring.js` | A string that rings over the end of its section, kept whole in the exported arrangement. |
 | `S88Als` | `als.js` | Pure XML donor-splicing engine that builds valid Live 12 `.als` sets. |
 | `S88ToAls` | `s88-to-als.js` | Adapter from Stellate 88's `M.song` (including Free-Form clips, 16-pad kits, tempo curves, automation, inserts, sends, and master mix) to `S88Als`. |
 | `S88MoveDonor` | `move-donor.js` | Embedded Ableton Move `Song.abl` donor (schema 1.8.2, gzip + base64). |
