@@ -92,3 +92,15 @@ for (const [sound, n] of /** @type {[string, number][]} */ ([['Violin, model', 5
   assert.ok(level(x, 1.9, 0.15) - level(x, 3.6, 0.2) < 6, 'a hand on the keys holds its note');
   say('a hand on the keys has the bow');
 }
+{ // an edit while it stands: a note made pizz., and then its sound changed, as the page sends them
+  const s = song([[[0, 45, 7], [8, 45, 7]]]), path = ['tracks', 0, 'patterns'];
+  const made = JSON.parse(JSON.stringify(s)); made.tracks[0].patterns[0].notes[0].j = PLUCKED; made.tracks[0].patch = named('Cello, model');
+  const e = await offline(RATE); e.call('setSong', JSON.stringify(s));
+  assert.ok(e.call('editSong', [[path, made.tracks[0].patterns], [['tracks', 0, 'patch'], made.tracks[0].patch]]) !== false, 'the edit is taken');
+  const go = f => { f.call('transport', { mode: 'SONG' }); f.call('play'); const x = new Float32Array(4 * RATE); for (let i = 0; i + 128 <= x.length; i += 128) x.set(f.process(128)[0], i); return x; };
+  const f = await offline(RATE); f.call('setSong', JSON.stringify(made));
+  const x = go(e), y = go(f);
+  assert.ok(falls(x, 0) > 12 && falls(x, 2) < 6, `plucked, then bowed: ${falls(x, 0)}, ${falls(x, 2)}`);
+  assert.ok(Math.abs(level(x, 0, 0.5) - level(y, 0, 0.5)) < 1, 'as one read again');
+  say('an edit plucks a note, and changes what is plucked');
+}
