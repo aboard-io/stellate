@@ -706,12 +706,43 @@
   ]
  },
  {
+  "name": "feedback",
+  "title": "Commenting on the page",
+  "about": "A comment is a note to the makers of STELLATE about something on the page. Every screen has a Feedback button at the top right, and a comment knows which knob, button or picture it is about.",
+  "part": "studio",
+  "group": "The Window",
+  "number": "2.5",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "writing-a-comment",
+    "text": "Writing a comment"
+   },
+   {
+    "id": "reading-the-answers",
+    "text": "Reading the answers"
+   },
+   {
+    "id": "where-comments-are-kept",
+    "text": "Where comments are kept"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "notes",
   "title": "Notes and the note editor",
   "about": "A pattern is a list of notes that a track plays. The tab Notes, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.5",
+  "number": "2.6",
   "cells": 9,
   "heads": [
    {
@@ -804,7 +835,7 @@
   "about": "A meter says how many beats a bar has. A Euclidean rhythm spreads a number of hits over a number of steps as evenly as it can. This page draws a beat, sets the meter and the swing of a song, and makes rhythms from numbers.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.6",
+  "number": "2.7",
   "cells": 8,
   "heads": [
    {
@@ -863,7 +894,7 @@
   "about": "The score is the song written on staves, with a staff for each track. The program engraves it from the patterns, so it always shows the notes that you wrote. You can also write a part as text in ABC notation, which is a format that many music programs read.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.7",
+  "number": "2.8",
   "cells": 2,
   "heads": [
    {
@@ -902,7 +933,7 @@
   "about": "A score in the Library is a song made from a printed piece. A script can read its notes, change them and play the result. This page takes tunes by Bach, Chopin and Grieg and shows what holds them together.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.8",
+  "number": "2.9",
   "cells": 15,
   "heads": [
    {
@@ -968,7 +999,7 @@
   "about": "A mangle changes the notes of a pattern while it plays. A transform lane does the same from drawn values, a cell at a time. Both leave the notes that you wrote as they are.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.9",
+  "number": "2.10",
   "cells": 14,
   "heads": [
    {
@@ -1045,7 +1076,7 @@
   "about": "A tuning sets the exact pitch of each key. A scale chooses which keys belong to the song. The two are separate settings, and you can change either one while a song plays.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.10",
+  "number": "2.11",
   "cells": 6,
   "heads": [
    {
@@ -1103,7 +1134,7 @@
   "about": "Music of the world is a room with rhythms, scales and tunings from many countries, and with lessons on how they work. You can hear each one, read how musicians use it, and put it in your song.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.11",
+  "number": "2.12",
   "cells": 1,
   "heads": [
    {
@@ -1207,7 +1238,7 @@
   "about": "A track of recordings plays recorded sound in place of notes. A take is one recording, and a clip is a place on the bars where the track plays a take, or a part of it. The Recording room records takes and edits clips.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.12",
+  "number": "2.13",
   "cells": 1,
   "heads": [
    {
@@ -1262,7 +1293,7 @@
   "about": "The program can find the notes in a recording of one voice, and show them on the grid of the note editor. You can then move each note, put it in tune, or change when it starts. The recording itself never changes.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.13",
+  "number": "2.14",
   "cells": 1,
   "heads": [
    {
@@ -1305,7 +1336,7 @@
   "about": "MIDI is a standard way to send and to write down notes, controls and tempo, so that musical programs and instruments can exchange them. STELLATE plays from a MIDI keyboard, follows the knobs of a controller, and reads and writes MIDI files.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.14",
+  "number": "2.15",
   "cells": 2,
   "heads": [
    {
@@ -1364,7 +1395,7 @@
   "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. The editor Perform holds the tools for it. To open it, click Perform under Whole song in the list of places.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.15",
+  "number": "2.16",
   "cells": 4,
   "heads": [
    {
@@ -1421,7 +1452,7 @@
   "about": "Automation is a control that moves by itself while the song plays. A line moves a control along the whole song. A pattern lane belongs to one pattern and repeats with it.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.16",
+  "number": "2.17",
   "cells": 8,
   "heads": [
    {
@@ -1460,7 +1491,7 @@
   "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The editor Mix holds the whole mix, from left to right in the order of the sound.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.17",
+  "number": "2.18",
   "cells": 12,
   "heads": [
    {
@@ -1532,7 +1563,7 @@
   "about": "An insert is an effect that the whole sound of one track goes through. A track, a group and a drum pad each have places for inserts, which work one after another. The tab Effects, in the editor under the song, holds the ones of the chosen track.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.18",
+  "number": "2.19",
   "cells": 36,
   "heads": [
    {
@@ -1635,7 +1666,7 @@
   "about": "Pump turns a sound down and lets it come back, on every beat or whenever another track hits. It makes room for a kick, or makes a held chord breathe with the song.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.19",
+  "number": "2.20",
   "cells": 1,
   "heads": [
    {
@@ -1678,7 +1709,7 @@
   "about": "Drive pushes a sound into a limit, so that its loud parts bend. Bending adds harmonics, which are new sounds above each note. A little makes a voice warm, and a lot makes a guitar growl.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.20",
+  "number": "2.21",
   "cells": 0,
   "heads": [
    {
@@ -1709,7 +1740,7 @@
   "about": "Pitch fix listens to one voice and moves each note to the nearest note of a scale. It can do this so gently that nobody notices, or so hard that the voice sounds like a robot.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.21",
+  "number": "2.22",
   "cells": 0,
   "heads": [
    {
@@ -1744,7 +1775,7 @@
   "about": "Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An effect on a track adds one fault, and a loop can copy its recording again and again.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.22",
+  "number": "2.23",
   "cells": 13,
   "heads": [
    {
@@ -1814,7 +1845,7 @@
   "about": "A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.23",
+  "number": "2.24",
   "cells": 8,
   "heads": [
    {
@@ -1863,7 +1894,7 @@
   "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.24",
+  "number": "2.25",
   "cells": 11,
   "heads": [
    {
@@ -1952,7 +1983,7 @@
   "about": "Choose Mix, then Finish in Whole song. The page measures the sound after the master. Its address is #room:reference/in.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.25",
+  "number": "2.26",
   "cells": 0,
   "heads": [
    {
@@ -1983,7 +2014,7 @@
   "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.26",
+  "number": "2.27",
   "cells": 1,
   "heads": [
    {
@@ -20983,6 +21014,38 @@
   "path": "ref/cmd-view",
   "cells": 10,
   "heads": [
+   {
+    "id": "feedback-add",
+    "text": "feedback.add"
+   },
+   {
+    "id": "feedback-choose",
+    "text": "feedback.choose"
+   },
+   {
+    "id": "feedback-close",
+    "text": "feedback.close"
+   },
+   {
+    "id": "feedback-delete",
+    "text": "feedback.delete"
+   },
+   {
+    "id": "feedback-edit",
+    "text": "feedback.edit"
+   },
+   {
+    "id": "feedback-list",
+    "text": "feedback.list"
+   },
+   {
+    "id": "feedback-notes",
+    "text": "feedback.notes"
+   },
+   {
+    "id": "feedback-reopen",
+    "text": "feedback.reopen"
+   },
    {
     "id": "go-all",
     "text": "go.all"

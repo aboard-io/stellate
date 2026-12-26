@@ -291,6 +291,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Commands that ask](../spl-commands.md#commands-that-ask), Commands in a script
 - [Commands that take time](../spl-commands.md#commands-that-take-time), Commands in a script
 - [Commands that work on the selection](../spl-commands.md#commands-that-work-on-the-selection), Commands in a script
+- [Commenting on the page](../feedback.md)
 - [Comments](../spl-lexical.md#comments), Lexical structure
 - [Comments in scripts](../spl-style.md#comments-in-scripts), Script style
 - [Comments that belong to a block](../spl-blocks.md#comments-that-belong-to-a-block), Blocks and other programs
@@ -991,6 +992,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Reading an entry](../commands.md#reading-an-entry), Commands and the console
 - [Reading an example](../theory.md#reading-an-example), Music of the world
 - [Reading and changing a script](../library.md#reading-and-changing-a-script), The Library
+- [Reading the answers](../feedback.md#reading-the-answers), Commenting on the page
 - [Reading the manual by keyboard](../access.md#reading-the-manual-by-keyboard), Using STELLATE by keyboard
 - [Reading the picture](../drive.md#reading-the-picture), Drive
 - [Reading the picture](../effects-rack.md#reading-the-picture), The effects rack
@@ -1605,6 +1607,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Where a block may stand](../spl-blocks.md#where-a-block-may-stand), Blocks and other programs
 - [Where a comma may stand](../spl-lexical.md#where-a-comma-may-stand), Lexical structure
 - [Where a script can make controls](../panels.md#where-a-script-can-make-controls), Panels and controls
+- [Where comments are kept](../feedback.md#where-comments-are-kept), Commenting on the page
 - [Where files go](../libraries.md#where-files-go), Writing a library
 - [Where libraries are kept](../spl-modules.md#where-libraries-are-kept), Modules
 - [Where tests stand](../spl-tests.md#where-tests-stand), Tests
@@ -1639,6 +1642,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Write summer](../tree.md#write-summer), A tree in four seasons
 - [Write the filter as a lane](../acid.md#write-the-filter-as-a-lane), An acid line
 - [Write two voices](../play-return.md#write-two-voices), Follow along: The return
+- [Writing a comment](../feedback.md#writing-a-comment), Commenting on the page
 - [Writing a document](../documents.md#writing-a-document), How these documents work
 - [Writing a genre in SPL](../genres.md#writing-a-genre-in-spl), Genres and the composer
 - [Writing a library](../libraries.md)
