@@ -142,25 +142,99 @@ in `build/`. A whole song takes the listener about a minute.
 What may be given to the listener: our own sound, and only four kinds of recording the owner named. They are Library of Congress solo records from before 1926, the
 Irish Melodies, the LibriVox carols of 2011 and the Lehrer albums. None is in the repository.
 
-## Stage two, a plan
+## Stage two, steps 1 to 4
 
-It waits for the owner's word. The songs are those with no voice or with the new woman singer. Each step has a check that can fail.
-The costs are in listenings. Three pairs of whole songs make one listening, of six to eight minutes.
+Done on 26 December 2026 with 46 of 60 listenings, two of them stopped half way. The question is always the genre as it is against the genre
+with one thing changed, whole songs, both orders. Songs that go round on purpose are said to be so (`suits: 'loop'` in a pair).
 
-1. **Set apart.** Build the songs again on the merged engine. Choose 8 genres to work on and 16 never to tune, among them the genres marked Good.
-   *Check:* 8 songs built twice are the same, and 6 pairs of one take against itself come back "same". Cost: 2.
-2. **One change at a time, with what the engine has.** `jobs turned` has the takes ready: `varies` at 90, `dropouts` at 50, `answers` at 90, and no
-   section a third time, in 8 genres. *Check:* a change stays only if it wins in both orders in at least 6 of 8 genres and loses in none. Cost: 22.
-3. **Sections that come back changed.** This is the first new ability, because the listener asks for it most and `varies` at 90 moves only 1 to 16 notes in 100 in the twelve genres tried.
-   The second time, the tune, the bass or the players differ, by the genre's own habits. *Check:* as in step 2, and "repeats too much" is named less often. Cost: 6 to 12.
-4. **Harmony that goes somewhere**, only in genres whose harmony moves: other changes in the second part, and a cadence at its end. *Check:* as in step 2, and drones and one-chord
-   genres give the same songs as before. Cost: 6 to 12.
+**In short.** Turning up what the engine already had made songs worse. Changing what comes back works in some genres and not in others, so it is no setting
+for all. After trying each on songs it was not made for, **four genres keep a change: TANGO, MINUET, HOUSE and SWING.** The first two are
+plain. The other two are slight. Four genres were tried and put back. The check of step 3 (6 genres of 8, none lost) was not met.
+
+### Step 1: set apart
+
+- Worked on: JIG, TANGO, RAGTIME, SWING, MINUET, SYNTHWAVE, HOUSE, SURF. None has a singer.
+- Never to tune: RAGA, OTTOMAN, SIZHU, GAMELAN, GONG KEBYAR, SAMBA, TARAB, DELTA BLUES, which the owner marked Good, and CONCERT, TECHNO, CHORO, POST-ROCK,
+  KLEZMER, LO-FI, TRANCE, WALTZ. They have not been heard in stage two. SAMBA, TARAB and DELTA BLUES are sung: see which singer they have before step 6.
+- Three songs built twice are the same to the byte.
+- One take against itself: "same" in 5 of 6. House got a winner, at 5 out of 10 for sureness. So a single answer with a sureness of 5 or less is worth little.
+- The order no longer leans. The second one played won 50 of the first 95 answers that chose one.
+
+### Step 2: with what the engine has
+
+| Change | Won | Lost | Not heard |
+| --- | --- | --- | --- |
+| `varies` at 90 | 1 | 4 | 3 |
+| `dropouts` at 50 | 1 | 5 | 2 |
+| `answers` at 90 | 0 | 6 | 2 |
+| No section a third time | 1 | 3 | 4 |
+
+One order each. A change with three losses cannot pass, so the rest was not heard and the test stopped there. None stays. `varies` gave wrong
+notes in a known tune. `dropouts` and `answers` pulled out the accompaniment, which is half the tune in a rag or a dance.
+
+**Where `varies` stops.** At 90 it moves 55 in 100 of the lead's notes and 6 in 100 of all the notes with a pitch (middle values of 540 genres, one song each). Three limits do it:
+
+1. It touches only the lead's seat, which has 12 in 100 of the notes. The players beside the four are never touched, nor a tune that a section gives to another player.
+2. It touches only what comes back, and only off the strong beats: 61 in 100 of the lead.
+3. It moves each note one step of the scale. The rhythm, the harmony, the bass and the players stay.
+
+It does what it says. It cannot make a section come back changed, and turning it further only makes the tune less like itself.
+
+### Step 3: sections that come back changed
+
+A new field, `returns`, says what each player does when a part is played again: [GENRES.md](GENRES.md#how-a-part-comes-back). Each way is a
+rule, worked out from the notes that were there (`ui/generators/returns.js`). No dice. The words for each genre came from its own reading: divisions on the repeat of a
+minuet, the bandoneons' runs in the last part of a tango, the last chorus of a swing band.
+
+The first try won 5 of 8 in one order. The second won 7 of 8, then 3 of 8 with the order turned. Six of the eight were then brought to win in both orders. **That was on one
+song each, which had been worked on.** So each was heard again on other songs of the same genre:
+
+| Genre | What it does now | On the song worked on | On other songs |
+| --- | --- | --- | --- |
+| TANGO | The lead runs in quick notes the last time. The bass walks into each new phrase | not heard | **4 won, 0 lost** (two songs) |
+| MINUET | Passing notes in the tune, a bass that moves, thinner chords at the first repeat | 2 won, 0 lost | **2 won, 0 lost** |
+| SWING | The last time, the lead in octaves | 1 won, 1 the same | 2 won, 0 lost, at a sureness of 4 and 6 |
+| HOUSE | From the second time: the bass climbs in each fourth bar, the lead fills in, other chords | 2 won, 0 lost | 1 won, 1 the same |
+| JIG | nothing | 2 won, 0 lost | 2 won, 3 lost, 1 the same, with two later versions |
+| SYNTHWAVE | nothing | 2 won, 0 lost | 2 won, 2 lost. With runs the last time, split on both songs |
+| RAGTIME | nothing | 2 won, 0 lost | 1 won, 3 lost. Octaves near the end lost on one song and were not heard on another |
+| SURF | nothing | 3 won, 2 lost, in three versions. Octaves the last time lost both | Octaves the last time lost both |
+
+What the listener said, over and over:
+
+- **Save it.** One bold change, the last time, beats small ones everywhere. TANGO with runs in each refrain lost 0 to 2 on a second song. With runs only at the end it won 4 to 0.
+- **Add where there is room.** The minuet had room. A busy tune with a walking bass under it is called crowded: jig, ragtime.
+- **Do not take the ground away.** Fewer chords in the rag, and bars without a kick in house, lost at a sureness of 9.
+- **Leave a known tune alone.** Swapping notes inside the jig's tune was heard as wrong notes. That way is gone from the code.
+
+"Repeats too much" was named 66 times in 82 for the songs as they were, and 56 times for the changed ones. In the versions kept it is 11 against 8, of 16. It is still the first complaint.
+
+### Step 4: harmony that goes somewhere
+
+`returns` can also give the second time other chords (`harmony`) and lead into it (`turn`). Alone, one order in 8 genres: 1 won, 3 lost, 4 "I hear the same". Changed once and heard in
+four genres in both orders: HOUSE won both, at a sureness of 6. TANGO, MINUET and SWING were split. In SYNTHWAVE it won alone, then lost 0 to 2 joined to the
+rest. **The check is not met.** Only HOUSE keeps it, joined to its other changes.
+
+A reason may be that these eight have chords enough, or that a listener does not mark a chord a third away as another chord. It did hear every chord that fought a written tune.
+
+Songs on one chord are as they were: `harmony` and `turn` do nothing there, and a test holds RAGA and DHRUPAD to it. Of all 540 genres, one song each, only the four that keep a change differ from
+before this stage. A genre made `from` one of them does not take its `returns`.
+
+### How far to trust this
+
+- Eight genres, at most four songs of each, one listener. A run of 2 to 0 comes one time in four by chance. TANGO's 4 to 0 and MINUET's 4 to 0 are the only firm ones.
+- Many versions were tried, so the ones that won on the song worked on had been picked for it. That is why only other songs count.
+- Loudness was matched. In the four kept, length, brightness, players and notes a second moved by less than 3 in 100. MINUET's loudness ranges wider, by a sixth on one song and a tenth on the other,
+  so part of its win may be that.
+- No second listener yet, and Paul has not heard any of it.
+
+## What is left of stage two
+
+It waits for a word. 14 listenings are left of 60.
+
 5. **Learn again**, from the differences inside each pair and not from marks across genres. *Check:* it foretells the pairs of a genre left out at least
-   70 times in 100. Until it does, it chooses nothing. Cost: 0.
-6. **The genres set apart.** Before against now, 16 genres in both orders. *Check:* more won than lost, and none marked Good loses. Cost: 11.
-7. **Paul listens** to six pairs, before and now, with every changed genre he marked Good. His word decides. Cost: 0.
-
-Steps 3 to 7 are one round, about 25 to 35 listenings with the second listener's, and three to four hours. Steps 1 and 2 come once and cost 24.
-
-**Against tricks.** Takes are at one loudness. If notes a second, brightness, the number of players or the length moves by more than a tenth, a win is
-marked doubtful and heard again with that put right. (In step 2 `dropouts` and the shorter form change these on purpose.) A second listener hears 8 of the pairs each round.
+   70 times in 100. Until it does, it chooses nothing. Cost: 0. There are about 130 answers so far on 8 genres, so expect little.
+6. **The genres set apart.** As planned this was before against now, 16 genres in both orders. But nothing has changed in them, so there is nothing to hear yet. First choose, by the
+   rule "save it for the last time, where there is room", which of them should say `returns`. Leave out the eight marked Good unless Paul asks. *Check:* more won than
+   lost, and none marked Good loses. Cost: 6 for eight genres.
+7. **Paul listens** to TANGO, MINUET, SWING and HOUSE, before and now. His word decides. Cost: 0.
