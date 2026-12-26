@@ -12,7 +12,7 @@ const at = () => { const a = H().at(M().song, T); return a && a.kind === 'studio
 function write(state, label, merge = 'drag') { const text = JSON.stringify(state), a = at(); if (!a || text === JSON.stringify(a.host.state)) return; wrote = text; up.S88C.exec('instrument.state', { t: T, state: root.parent.structuredClone(state) }, { label, merge: merge ? 'host ' + T + ' ' + merge : undefined }); clearTimeout(seal); seal = setTimeout(() => Doc().seal && Doc().seal(), 600); }
 const faces = {
   drone: el => root.S88DroneLab.mount(el, { hosted: { t: T, state: () => clone(at().host.state), status: () => { const st = M().status, i = H().partOf(T, 0); return st && i >= 0 ? { meters: st.meters, drone: st.drone && st.drone[i] } : null; } } }),
-  fourth: el => root.S88FourthHand.mount(el, { hosted: { t: T, now: () => { const st = M().status, i = H().partOf(T, 0); return (st && i >= 0 && st.fourth && st.fourth[i]) || null; } } }),
+  fourth: el => root.S88FourthHand.mount(el, { hosted: { t: T, now: () => { const st = M().status, i = H().partOf(T, 0); return (st && i >= 0 && st.fourth && st.fourth[i]) || null; }, touch: (arbor, turn, far) => { const i = H().partOf(T, 0); if (i >= 0) M().call('fourthTouch', i, 0, arbor, turn, far); } } }),
   s85: el => root.S88Stellate85.mount(el, { stopPlayback: () => M().call('stop'), hosted: { state: () => at().host.state.piece, changed: (p, label, merge) => write({ ...clone(at().host.state), piece: p }, label, merge || '') } }),
   frame: el => framed(el),
 };

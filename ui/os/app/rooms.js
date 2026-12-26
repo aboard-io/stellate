@@ -94,7 +94,7 @@ function teachSong(band) {
     s.tracks.forEach((t, ti) => {
       const p = sc.pats[ti], ex = p != null && p >= 0 ? t.patterns[p] : null;
       examples[k].push(ex ? JSON.parse(JSON.stringify(ex)) : null);
-      if (!ex) { pats[k].push(-1); return; }
+      if (!ex || !(ex.notes || []).length) { pats[k].push(-1); return; } // (a part the band rests in this section is not asked of you)
       const mine = /** @type {Pattern} */ (Object.assign(JSON.parse(JSON.stringify(ex)), { name: k, notes: [], mangles: [], lanes: [] }));
       delete mine.subs;
       pats[k].push(tracks[ti].patterns.push(mine) - 1);
@@ -395,14 +395,23 @@ const laneOf = (/** @type {string} */ name) => /KICK/.test(name) ? 'K' : /SNARE/
   /TOM/.test(name) ? 'T' : /RIM/.test(name) ? 'R' : /RIDE|BELL|COW/.test(name) ? 'B' : '';
 /** where a genre's lane or theme plays in its first bar @param {unknown} line @param {number} bar */
 const placesOf = (line, bar) => [...String(line || '').slice(0, bar)].map((c, i) => c !== '.' && c !== '-' ? i : -1).filter(i => i >= 0);
-/** @param {string} k @param {number} part @returns {{ ok: boolean, says: string[] }} */
+/** Only what the band itself keeps in this section is asked of you: a break with no kick wants none.
+ * @param {string} k @param {number} part @returns {{ ok: boolean, says: string[] }} */
 function fit(k, part) {
   const g = genreOf(U.room.genre), m = mineOf(k, part);
   if (!g || !m.pat) return { ok: false, says: ['NOTHING TO WRITE HERE'] };
-  const bar = g.pulse.steps, notes = /** @type {Note[]} */ (m.pat.notes || []), says = /** @type {string[]} */ ([]);
-  let ok = true;
+  const band = m.ex?.notes?.length ? m.ex : null, most = band ? band.notes.length : Infinity;
+  const kept = band ? rulesOf(g, part, band, most).rules : null, mine = rulesOf(g, part, m.pat, most);
+  const rules = mine.rules.filter((_, i) => !kept || kept[i].good);
+  return { ok: rules.every(x => x.good), says: [...rules.map(x => (x.good ? '✓ ' : '· ') + x.text), ...mine.also] };
+}
+/** a pattern against the genre's rules, always the same rules in the same order; MOST is the notes the band has here
+ * @param {any} g @param {number} part @param {Pattern} pat @param {number} most */
+function rulesOf(g, part, pat, most) {
+  const bar = g.pulse.steps, notes = /** @type {Note[]} */ (pat.notes || []), also = /** @type {string[]} */ ([]);
+  const rules = /** @type {{ good: boolean, text: string }[]} */ ([]);
   /** @param {boolean} good @param {string} text */
-  const rule = (good, text) => { says.push((good ? '✓ ' : '· ') + text); if (!good) ok = false; };
+  const rule = (good, text) => { rules.push({ good, text }); };
   if (part === 0) {
     const kit = /** @type {{ name?: string }[]} */ (M.song.tracks[0].kit || []), mine = /** @type {Record<string, Set<number>>} */ ({});
     for (const q of notes) { const l = laneOf(String((kit[q.n] || {}).name || '').toUpperCase()); if (l) (mine[l] = mine[l] || new Set()).add(q.s % bar); }
@@ -410,31 +419,39 @@ function fit(k, part) {
     const kh = K.filter(i => mine.K && mine.K.has(i)).length, bh = back.filter(i => (mine.S && mine.S.has(i)) || (mine.C && mine.C.has(i))).length;
     if (K.length) rule(kh >= Math.ceil(K.length * 0.75), 'KICKS WHERE ' + g.name + ' PUTS THEM: ' + kh + ' OF ' + K.length);
     if (back.length) rule(bh >= Math.ceil(back.length / 2), 'THE BACKBEAT: ' + bh + ' OF ' + back.length);
-    rule(notes.length >= 3, notes.length + ' HITS');
-    return { ok, says };
+    rule(notes.length >= Math.min(3, most), notes.length + ' HITS');
+    return { rules, also };
   }
   const scale = scaleOf(g, part), key = M.song.key | 0;
   const inn = notes.filter(q => scale.includes((((q.n - key) % 12) + 12) % 12)).length, frac = notes.length ? inn / notes.length : 0;
   if (part === 1) {
-    const want = Math.max(2, Math.ceil(placesOf((g.themes || [])[0], bar).length * 0.75)); // (near what the genre plays: three of its four)
+    const want = Math.min(most, Math.max(2, Math.ceil(placesOf((g.themes || [])[0], bar).length * 0.75))); // (near what the genre plays: three of its four)
     rule(notes.length >= want, notes.length + ' NOTES (' + want + ' OR MORE)');
     rule(notes.length > 0 && frac >= 0.8, 'IN THE SCALE: ' + inn + ' OF ' + notes.length);
     rule(notes.length > 0 && Math.min(...notes.map(q => q.n)) < 52, 'DOWN LOW, WHERE A BASS SITS');
     const K = placesOf((g.drums || {}).K, bar), withK = notes.filter(q => K.includes(q.s % bar)).length;
-    if (K.length && notes.length) says.push('  ' + withK + ' WITH THE KICK');
+    if (K.length && notes.length) also.push('  ' + withK + ' WITH THE KICK');
   } else if (part === 2) {
-    rule(notes.length >= 2, notes.length + ' NOTES');
+    rule(notes.length >= Math.min(2, most), notes.length + ' NOTES');
     rule(notes.length > 0 && frac >= 0.7, 'IN THE SCALE: ' + inn + ' OF ' + notes.length);
     if (g.keys === 'STAB') { const at = new Map(); for (const q of notes) at.set(q.s, (at.get(q.s) || 0) + 1); rule([...at.values()].some(v => v >= 2), 'CHORDS: NOTES STACKED ON ONE STEP'); }
   } else {
-    const len = m.pat.len || bar, used = notes.reduce((a, q) => a + (q.l || 1), 0), span = notes.length ? Math.max(...notes.map(q => q.n)) - Math.min(...notes.map(q => q.n)) : 0;
+    const len = pat.len || bar, used = notes.reduce((a, q) => a + (q.l || 1), 0), span = notes.length ? Math.max(...notes.map(q => q.n)) - Math.min(...notes.map(q => q.n)) : 0;
     rule(notes.length >= 4, notes.length + ' NOTES (4 OR MORE)');
     rule(notes.length > 0 && frac >= 0.8, 'IN THE SCALE: ' + inn + ' OF ' + notes.length);
     rule(used <= len * 0.85, 'ROOM TO BREATHE');
     rule(span <= 24, 'WITHIN TWO OCTAVES');
   }
-  return { ok, says };
+  return { rules, also };
 }
+/** what the band does in the first bar of a section, for the words that ask you to write it: whether the kick and the
+ * backbeat play, and how many notes the bass has, on which keys @param {string} k */
+const bandDoes = k => {
+  const g = genreOf(U.room.genre), ex = examples[k] || [], bar = g ? g.pulse.steps : 16, kit = /** @type {{ name?: string }[]} */ (M.song.tracks[0].kit || []);
+  const first = (/** @type {number} */ t) => ((ex[t] && ex[t].notes) || []).filter((/** @type {Note} */ q) => q.s < bar).sort((/** @type {Note} */ a, /** @type {Note} */ b) => a.s - b.s);
+  const lanes = first(0).map((/** @type {Note} */ q) => laneOf(String((kit[q.n] || {}).name || '').toUpperCase())), bass = first(1);
+  return { kick: lanes.includes('K'), back: lanes.includes('S') || lanes.includes('C'), bass: bass.length, keys: [...new Set(bass.map((/** @type {Note} */ q) => NOTE_WORDS[q.n % 12]))] };
+};
 A.roomFit = () => { const s = A.roomStep(); return s && s.section && s.part != null ? fit(s.section, s.part) : null; };
 
 // ---- listening (the ear surface): a question played, a choice picked. Each question picks a choice, a line of it
@@ -496,19 +513,25 @@ A.roomPad = () => {
   const st = A.roomStep(), g = genreOf(U.room.genre); if (!st || !st.section || st.part == null || !g) return null;
   const part = st.part | 0, m = mineOf(st.section, part); if (!m.pat) return null;
   const bar = g.pulse.steps, beat = g.pulse.beat, notes = /** @type {Note[]} */ (m.pat.notes || []);
+  const theirs = /** @type {Note[]} */ ((m.ex && m.ex.notes) || []);
   if (part === 0) {
     const kit = /** @type {{ name?: string }[]} */ (M.song.tracks[0].kit || []), rows = [];
     for (const ln of Object.keys(g.drums || {})) {
       const n = kit.findIndex(q => laneOf(String(q.name || '').toUpperCase()) === ln);
-      if (n >= 0) rows.push({ label: LANE_WORDS[ln] || ln, n, root: ln === 'K', ref: String(g.drums[ln]) });
+      if (n >= 0) rows.push({ label: LANE_WORDS[ln] || ln, n, root: ln === 'K', ref: !theirs.length || theirs.some(q => laneOf(String((kit[q.n] || {}).name || '').toUpperCase()) === ln) ? String(g.drums[ln]) : '' }); // (a drum the band leaves out here is not marked)
     }
     return { drum: true, steps: Math.min(bar, m.pat.len || bar), beat, rows, notes };
   }
-  const scale = scaleOf(g, part), key = M.song.key | 0, base = [0, 36, 48, 60][part] + key % 12;
+  // the rows start on the home note, in the octave that holds most of what is played (a bass from E1 up to D#2)
+  const scale = scaleOf(g, part), key = M.song.key | 0, home = [0, 36, 48, 60][part] + key % 12, low = part === 1 && home > 39 ? home - 12 : home;
   const count = part === 3 ? 10 : 8, rows = [], theme = String((g.themes || [])[part - 1] || '').slice(0, bar);
+  const top = Math.floor((count - 1) / scale.length) * 12 + scale[(count - 1) % scale.length], bar1 = theirs.filter(q => q.s < bar);
+  const seen = (/** @type {number} */ b) => [...notes.filter(q => q.s < bar), ...bar1].filter(q => q.n >= b && q.n <= b + top).length;
+  const base = [low - 12, low + 12].reduce((b, x) => part !== 1 && seen(x) > seen(b) ? x : b, low);
   for (let i = 0; i < count; ++i) {
     const n = base + Math.floor(i / scale.length) * 12 + scale[i % scale.length];
-    const ref = [...theme].map(c => /[1-9]/.test(c) && Number(c) - 1 === i ? 'x' : '.').join(''); // (where the genre's own line plays this degree)
+    // (where the band plays this note in the section's first bar, or, with no band, where the genre's line has this degree)
+    const ref = bar1.length ? Array.from({ length: bar }, (_, s) => bar1.some(q => q.s === s && q.n === n) ? 'x' : '.').join('') : [...theme].map(c => /[1-9]/.test(c) && Number(c) - 1 === i ? 'x' : '.').join('');
     rows.push({ label: NOTE_WORDS[n % 12] + (Math.floor(n / 12) - 1), n, root: i % scale.length === 0, ref });
   }
   rows.reverse(); // (high notes on top)
@@ -720,16 +743,25 @@ async function act(x) {
     }
     return;
   }
+  if (x.do === 'voices') { A.roomDispatch([window.S88Ops.set(['tracks', U.room.track, 'mode'], 0)]); return; }
+  if (x.do === 'line') { // (a whole line put in, in the place of yours while it is shown)
+    const t = U.room.track, line = /** @type {number[][]} */ (/** @type {any} */ (x).notes || []);
+    if (U.track !== t) A.selectTrack(t);
+    if (U.room.phase === 'show') U.room.said = 'The room\'s own line. Listen.';
+    A.roomDispatch([window.S88Ops.set(['tracks', t, 'patterns', A.patternIndex(t), 'notes'],
+      line.map(([s, n, l, how]) => Object.assign({ s, n, l: l || 1, v: how & 2 ? 127 : 100 }, how & 1 ? { g: 1 } : {}, how & 2 ? { a: 1 } : {})))]);
+    return;
+  }
   if (x.do === 'step' || x.do === 'slide' || x.do === 'accent') {
     if (U.track !== U.room.track) A.selectTrack(U.room.track);
     const s = x.s | 0, p = A.roomPattern(), has = !!p && p.notes.some((/** @type {Note} */ q) => q.s === s);
     if (x.do === 'step') {
       if (x.n) A.roomExec('step.pitch', { s, n: x.n | 0 });
       else if (has) A.roomExec('step.gate', { s });
-    } else if (x.do === 'slide') {
-      A.roomExec('step.slide', { s });
+    } else if (x.do === 'slide') { // (one that is there already stays: showing never takes away)
+      if (!p?.notes.some((/** @type {Note} */ q) => q.s === s && q.g)) A.roomExec('step.slide', { s });
     } else {
-      A.roomExec('step.accent', { s });
+      if (!p?.notes.some((/** @type {Note} */ q) => q.s === s && q.a)) A.roomExec('step.accent', { s });
       const on = A.roomPattern().notes.find((/** @type {Note} */ q) => q.s === s);
       if (on) A.roomExec('step.velocity', { s, v: on.a ? 127 : 92 });
     }
@@ -737,6 +769,7 @@ async function act(x) {
   }
   if (x.do === 'hit') {
     if (U.track !== 0) A.selectTrack(0);
+    if (M.song.tracks[0].patterns[A.patternIndex(0)].notes.some((/** @type {Note} */ q) => q.n === (x.n | 0) && q.s === (x.s | 0))) return;
     A.roomExec('drum.hit', { pad: x.n | 0, s: x.s | 0 });
     return;
   }
@@ -900,7 +933,9 @@ function flowTick() {
   U.room.done[k] = true;
   U.room.praise = String(st.recap || '');
   Host.say('GOOD: ' + String(st.goal).toUpperCase());
-  if (spec.surface === 'counterpoint' || heardIt) { U.room.won = 1; if (!bandBack) save(); return; } // (to hear round and round, as long as you like: nothing moves until NEXT)
+  // (what you have already does what this step asks: it waits for NEXT, or nobody would have read what it was)
+  const already = !U.room.touches && !U.room.keys;
+  if (spec.surface === 'counterpoint' || heardIt || already) { U.room.won = 1; if (!bandBack) save(); return; } // (to hear round and round, as long as you like: nothing moves until NEXT)
   if (k >= spec.lesson.length - 1) { U.room.finished = 1; save(); return; }
   goStep(k + 1); // (not awaited: a rack room's step is set at once)
 }
@@ -947,7 +982,7 @@ function startLoop() {
   const s = A.roomStep(), f = s && s.section ? formOf(s.section) : null;
   if (f) { A.roomExec('section.launch', { k: Math.max(0, f.k) }); return; }
   if (U.track !== U.room.track && A.selectTrack) A.selectTrack(U.room.track);
-  if (spec && spec.surface === 'band' && !(A.roomGenre() || {}).study) return A.roomFull();
+  if (spec && (spec.surface === 'mix' || (spec.surface === 'band' && !(A.roomGenre() || {}).study))) return A.roomFull(); // (a fader is learned on parts that are playing: a song's first bars may have no drums)
   playPassage(U.room.lesson ? s?.show?.find(x => x.do === 'play') : undefined);
 }
 
@@ -1133,7 +1168,7 @@ async function install(id, fresh, src, genre, room, prev) {
     } else if (room.surface === 'band') {
       const band = await A.bandMake(U.room.genre, U.band.seed, true);
       A.setSong(JSON.stringify(teachSong(band)), null, { label: 'THE ' + U.room.genre + ' TO WRITE' });
-      room = await A.readRoom(src, U.room.genre, form.map(f => ({ name: f.name, lead: f.lead, parts: f.pats.slice(0, 4).map((p, t) => p >= 0 ? t : -1).filter(t => t >= 0) }))); // (the lesson, written now that the song's sections are known)
+      room = await A.readRoom(src, U.room.genre, form.map(f => ({ name: f.name, lead: f.lead, parts: f.pats.slice(0, 4).map((p, t) => p >= 0 ? t : -1).filter(t => t >= 0), band: bandDoes(f.name) }))); // (the lesson, written now that the song's sections are known)
       Object.assign(U.room, { track: room.track || 0, prog: -1 });
       for (const x of room.start || []) await act(x);
     } else if (A.roomKinds[room.surface]) { await A.roomKinds[room.surface].open(room); Object.assign(U.room, { prog: -1 }); for (const x of room.start || []) await act(x);

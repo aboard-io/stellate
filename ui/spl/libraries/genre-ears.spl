@@ -94,6 +94,6 @@ def listen_room(g)
     [another(), listen(5000)],
     "Tap along with the lead. Press ANOTHER for a new song from the same rules, and tap again.",
     ran("room.another"),
-    "Listen for the same instruments in a different phrase. Which sound helped you recognize the style?"))
+    "Listen for the same instruments in a different phrase. Which sound helped you recognise the style?"))
   return {title: name, surface: "band", genre: name, track: 0, listen: true, lesson: lesson}
 end

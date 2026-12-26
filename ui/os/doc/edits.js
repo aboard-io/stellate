@@ -135,11 +135,46 @@ const remapInto = (s, map) => s.tracks.flatMap((x, t) => NAMES.flatMap(key => {
   const to = x[key] ?? -1; if (to < 0 || map(t) < 0) return [];
   const n = map(to); return n === to ? [] : [O.set(T(t, key), n < 0 ? undefined : n)];
 }));
+/** The settings that follow a MIDI controller name a place: those in the list at PREFIX go with what stands there, and with what is gone
+ * @param {Path} path @param {any} knobs @param {string} prefix @param {(n: number) => number} map its new place in the list, or -1 @returns {Op[]} */
+E.followKnobs = (path, knobs, prefix, map) => {
+  const next = /** @type {Record<string, string>} */ ({}); let ch = false;
+  for (const [cc, at] of Object.entries(knobs || {})) {
+    const m = String(at).startsWith(prefix + '.') && /^(\d+)(.*)$/.exec(String(at).slice(prefix.length + 1)), n = m ? map(+m[1]) : 0;
+    if (!m || n === +m[1]) next[cc] = /** @type {string} */ (at); else { ch = true; if (n >= 0) next[cc] = `${prefix}.${n}${m[2]}`; }
+  }
+  return ch ? [O.set(path, next)] : [];
+};
+// what else names a track by its place, in the song and in its tracks' sounds: each follows it. Of a track removed it is what it is
+// when nobody has chosen one (its own words, the whole mix, the master); a list of tracks, or a voice's ear for another, is without it
+/** @param {any} s @param {(t: number) => number} map @returns {Op[]} */
+const remapNames = (s, map) => {
+  /** @type {Op[]} */ const ops = [];
+  const one = (/** @type {Path} */ path) => { const t = O.get(s, path); if (!(t >= 0)) return; const n = map(t); if (n !== t) ops.push(O.set(path, n)); };
+  const list = (/** @type {Path} */ path, /** @type {(x: any) => any} */ f) => { const l = O.get(s, path); if (!Array.isArray(l)) return; const n = l.map(f).filter(x => x !== null); if (!O.equal(n, l)) ops.push(O.set(path, n)); };
+  const heard = (/** @type {Path} */ path) => list(path.concat('n9Input'), x => (map(x[0]) < 0 ? null : [map(x[0]), ...x.slice(1)]));
+  const sound = (/** @type {any} */ x, /** @type {Path} */ path) => { if (x?.patch) heard(path.concat('patch')); (x?.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => p && heard(path.concat('kit', k))); };
+  s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
+    if (map(t) < 0) return;
+    one(T(t, 'band', 'layer', 'of')); sound(tr, T(t));
+    (tr.sounds || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => sound(x, T(t, 'sounds', k)));
+    // (a machine of a rack is a sound, and may have others of its own)
+    for (const id in tr.units || {}) { sound(tr.units[id], T(t, 'units', id)); (tr.units[id].sounds || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => sound(x, T(t, 'units', id, 'sounds', k))); }
+  });
+  one(['remix', 'target']); one(['tapeTable', 'from']); one(['video', 'kara', 't']);
+  (s.video?.motion || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => x && one(['video', 'motion', k, 'track']));
+  (s.loops || []).forEach((/** @type {any} */ _, /** @type {number} */ k) => one(['loops', k, 'track']));
+  // the band that wrote it: who plays each part, who came later, and the layers over a part
+  list(['band', 'members'], x => (x >= 0 ? map(x) : x));
+  list(['band', 'added'], x => (map(x.track) < 0 ? null : { ...x, track: map(x.track) }));
+  list(['band', 'layers'], x => (map(x.track) < 0 || map(x.of) < 0 ? null : { ...x, track: map(x.track), of: map(x.of) }));
+  return ops;
+};
 E.removeTrack = (s, i) => {
   if (s.tracks.length <= 1 || !s.tracks[i]) return [];
   /** @param {number} t */
   const map = t => t === i ? -1 : t > i ? t - 1 : t;
-  return remapKeys(s, map).concat(remapInto(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
+  return remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
 };
 // A copied voice must have a private program and table, even for layered racks.
 /** @param {any} s @param {any} copy @returns {Op[] | null} */
@@ -168,8 +203,10 @@ function copyDesigns(s, copy) {
 }
 E.duplicateTrack = (s, i) => {
   if (s.tracks.length >= (M().MAX_TRACKS || 16) || !s.tracks[i]) return [];
-  const c = clone(s.tracks[i]);
-  for (const key of NAMES) if (/** @type {number} */ (c[key]) > i) c[key] = /** @type {number} */ (c[key]) + 1;
+  /** @param {number} t */
+  const map = t => t > i ? t + 1 : t;
+  // (the tracks' names for each other first: the copy is of the track as it is after that)
+  const names = remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map)), c = clone(O.applyAll(s, names).tracks[i]);
   delete c.voiceOf; // (a copy of an echo is a track like any other)
   const designs = copyDesigns(s, c);
   if (!designs) return [];
@@ -180,8 +217,6 @@ E.duplicateTrack = (s, i) => {
     const v = x.pc.slice(); v.splice(i + 1, 0, x.pc[i]); return O.set(['sections', k, 'pc'], v);
   }).filter(x => x !== null);
   const zones = Array.isArray(s.zones) && s.zones.some(x => x.t > i) ? [O.set(['zones'], s.zones.map(x => x.t > i ? Object.assign({}, x, { t: x.t + 1 }) : x))] : []; // (the KEY ZONES follow their tracks)
-  /** @param {number} t */
-  const map = t => t > i ? t + 1 : t;
   const scenes = s.scenes.map((sc, k) => {
     const v = sc.pats.slice();
     v.splice(i + 1, 0, sc.pats[i] ?? -1);
@@ -193,14 +228,14 @@ E.duplicateTrack = (s, i) => {
     v.splice(i + 1, 0, sc.padMute[i] | 0);
     return [O.set(['scenes', k, 'padMute'], v.slice(0, s.tracks.length + 1))];
   });
-  return remapKeys(s, map).concat(designs, remapInto(s, map), zones,
+  return names.concat(designs, zones,
     [O.insert(['tracks'], i + 1, c)], scenes, pcs, mutes);
 };
 E.moveTrack = (s, from, to) => {
   const n = s.tracks.length; if (from === to || from < 0 || to < 0 || from >= n || to >= n) return [];
   /** @param {number} t */
   const map = t => { if (t === from) return to; if (from < to && t > from && t <= to) return t - 1; if (from > to && t >= to && t < from) return t + 1; return t; };
-  return remapKeys(s, map).concat(remapInto(s, map), [O.move(['tracks'], from, 1, to)], remapScenes(s, map));
+  return remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map), [O.move(['tracks'], from, 1, to)], remapScenes(s, map));
 };
 
 // ======================================================================= track sounds (docs/STELLATE88.md 22)
@@ -226,6 +261,8 @@ E.addSound = (s, t) => {
 };
 // sound p to the front, so SOUND edits it: it and the track's own sound change places, and the sound changes with
 // them (what plays where stays the same: the song's start, which plays sound 0, now asks for p)
+// (one that waited may say less than one in front must: what is missing is filled in)
+const whole = (/** @type {any} */ p) => M()?.patch ? M().patch(clone(p)) : clone(p);
 E.editSound = (s, t, p) => {
   const tr = s.tracks[t], snds = (tr && tr.sounds) || [];
   if (!snds[p - 1]) return [];
@@ -234,8 +271,8 @@ E.editSound = (s, t, p) => {
   if (tr.mode === 3) { own.kit = clone(tr.kit || []); if (tr.patch) own.patch = clone(tr.patch); } else own.patch = clone(tr.patch);
   const next = snds.slice(); next[p - 1] = own;
   const ops = [O.set(T(t, 'sounds'), next)];
-  if (g.patch) ops.push(O.set(T(t, 'patch'), clone(g.patch)));
-  if (tr.mode === 3 && g.kit) ops.push(O.set(T(t, 'kit'), clone(g.kit)));
+  if (g.patch) ops.push(O.set(T(t, 'patch'), whole(g.patch)));
+  if (tr.mode === 3 && g.kit) ops.push(O.set(T(t, 'kit'), g.kit.map(whole)));
   const first = (s.sections || []).findIndex(x => Array.isArray(x.pc) && x.pc[t] >= 0);
   return ops.concat(pcOps(s, t, (now, k) => now === p ? 0 : now === 0 ? p : (k === 0 && first !== 0 ? p : now)));
 };

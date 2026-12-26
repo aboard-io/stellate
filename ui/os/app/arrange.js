@@ -468,11 +468,11 @@ C.defs('arrange', [
     gen: (c, r) => { const x = secArgs(c, r); if (!x) return null; const t = rnd(r, c.s.tracks.length); return Object.assign(x, { t, p: rnd(r, c.s.tracks[t].patterns.length + 1) - 1, alone: r() < 0.3 }); },
     run: (c, a) => E.setCell(c.s, a.k, a.t, a.p, !!a.alone) },
   // ---- the clips of a track wherever they are on the bars, in bars from 0 (ui/os/doc/cells.js): at is a bar the clip plays in
-  ...CLIPS.map(({ id, args, label, icon, tip, can, make, ask }) => ({ id, args: { t: 'int', at: 'num', ...args }, label, icon, tip, writes: ['tracks.*.patterns', 'scenes', 'sections'],
+  ...CLIPS.map(({ id, args, label, icon, tip, can, make, ask }) => ({ id, args: { t: 'int', at: 'num', ...args }, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'scenes', 'sections', 'curScene'],
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (c.s.tracks[a.t] ? can(c.s, a) : '') || 'Choose a clip first',
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const t = rnd(r, c.s.tracks.length), l = K.of(c.s, t); if (!l.length) return null; const x = l[rnd(r, l.length)], spb = K.steps(c.s.tracks[t]); return { t, at: x.from / spb, ...ask(r, x.from / spb, x.to / spb) }; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
-  ...SEVERAL.map(({ id, args, label, icon, tip, can, make }) => ({ id, args, label, icon, tip, writes: ['tracks.*.patterns', 'scenes', 'sections'],
+  ...SEVERAL.map(({ id, args, label, icon, tip, can, make }) => ({ id, args, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'scenes', 'sections', 'curScene'],
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (!args.list || isList(a.list)) && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => args.list && !isList(a.list) ? 'Give the clips as a list, each its track and a bar it plays in' : can(c.s, a),
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = c.s.tracks.flatMap((tr, t) => K.of(c.s, t).map((/** @type {any} */ x) => [t, x.from / K.steps(tr)])).filter(() => r() < .3); return l.length && args.list ? { list: l, ...(args.by && { by: rnd(r, 5) }) } : null; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),

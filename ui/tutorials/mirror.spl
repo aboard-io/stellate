@@ -4,11 +4,12 @@ let tutorial = {
   title: "One picture",
   order: 50,
   about: "Make a scene with one shape on the left, and a second scene that answers it from the right. How long should the answer wait?",
-  finish: "One shape and its reflection make a small film. Press Play to see the video go round with the song.",
+  finish: "One shape and its reflection make a small film. Press Play, and see whether the changes fall on ONE.",
   song: "yours",
   steps: [
     {
       goal: "A new scene",
+      why: "A film cuts the way music does: in bars. A picture that changes on the first beat of a bar feels meant.",
       ask: "Press Show me to open Video, then press Add, beside Copy. The scenes that are there already can stay.",
       at: "video", focus: ["new scene"],
       check: {scenes: 1},
@@ -16,6 +17,7 @@ let tutorial = {
     },
     {
       goal: "One shape",
+      why: "In a small piece one idea is enough. A simple shape is easy to remember, so we notice when it comes back.",
       ask: "Scroll down to Pictures. Change Loops to Shapes, then press Circle.",
       at: "video", focus: ["shapes", "circle"],
       check: {things: 1},
@@ -23,6 +25,7 @@ let tutorial = {
     },
     {
       goal: "Put it on the left",
+      why: "The empty half matters as much as the circle. It is a rest: a place where an answer can go.",
       ask: "Under Where it is, drag the circle to the left half, about a quarter of the way in.",
       at: "video", focus: ["place"],
       check: {side: "left"},
@@ -30,6 +33,7 @@ let tutorial = {
     },
     {
       goal: "Copy the scene",
+      why: "An answer should share something with the question. So copy first, then change one thing.",
       ask: "Press Copy, beside Add, to get another scene like it.",
       at: "video", focus: ["copy scene"],
       check: {scenes: 2},
@@ -37,6 +41,7 @@ let tutorial = {
     },
     {
       goal: "Reflect it",
+      why: "In music this is a tune turned upside down: the same distances, the other way. The eye knows it at once.",
       ask: "Under In this scene, press Circle. Then, under Where it is, drag it as far from the right side as the first is from the left.",
       at: "video", focus: ["thing", "place"],
       check: {mirror: true},
@@ -44,13 +49,15 @@ let tutorial = {
     },
     {
       goal: "Change how one becomes the other",
+      why: "The join has a sound, even when it is silent. A cut is a drum hit, and a fade is a held note.",
       ask: "Still in the copy, press the menu beside Comes in by and choose something else.",
       at: "video", focus: ["change"],
       check: {change: true},
-      recap: "A cut surprises, a fade joins, and a wipe pushes one picture out with the next.",
+      recap: "A cut surprises, a fade joins, and a wipe uncovers the next picture from one side. Whichever you choose, it lands on the bar.",
     },
     {
       goal: "Answer sooner",
+      why: "Bars come in twos and fours, and the ear counts them. Change sooner than it expects and the picture wakes up.",
       ask: "In Order, press the first of your two scenes. Then press 2, beside Bars.",
       at: "video", focus: ["scene:1", "bars:2"],
       check: {scene_bars: 2},

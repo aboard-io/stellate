@@ -15233,16 +15233,28 @@
  {
   "name": "cmd-fourth",
   "title": "Fourth Hand commands",
-  "about": "The Fourth Hand is a watch that plays. Pins on two wheels lift steel tongues on one comb, and the comb gives. These commands build it and run it.",
+  "about": "The Fourth Hand is a clockwork that plays. A weight turns gears, and what the gears carry plucks steel combs and throws hammers. These commands build it and run it.",
   "part": "library",
   "group": "Commands",
   "number": "7.112",
   "path": "ref/cmd-fourth",
-  "cells": 9,
+  "cells": 19,
   "heads": [
+   {
+    "id": "fourth-add",
+    "text": "fourth.add"
+   },
    {
     "id": "fourth-bare",
     "text": "fourth.bare"
+   },
+   {
+    "id": "fourth-chain",
+    "text": "fourth.chain"
+   },
+   {
+    "id": "fourth-choose",
+    "text": "fourth.choose"
    },
    {
     "id": "fourth-clear",
@@ -15261,6 +15273,10 @@
     "text": "fourth.pin"
    },
    {
+    "id": "fourth-place",
+    "text": "fourth.place"
+   },
+   {
     "id": "fourth-play",
     "text": "fourth.play"
    },
@@ -15273,16 +15289,40 @@
     "text": "fourth.put"
    },
    {
+    "id": "fourth-restep",
+    "text": "fourth.restep"
+   },
+   {
     "id": "fourth-set",
     "text": "fourth.set"
+   },
+   {
+    "id": "fourth-sound",
+    "text": "fourth.sound"
+   },
+   {
+    "id": "fourth-stairs",
+    "text": "fourth.stairs"
+   },
+   {
+    "id": "fourth-step",
+    "text": "fourth.step"
    },
    {
     "id": "fourth-stop",
     "text": "fourth.stop"
    },
    {
+    "id": "fourth-take",
+    "text": "fourth.take"
+   },
+   {
     "id": "fourth-unpin",
     "text": "fourth.unpin"
+   },
+   {
+    "id": "fourth-unstep",
+    "text": "fourth.unstep"
    },
    {
     "id": "fourth-use",

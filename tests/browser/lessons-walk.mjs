@@ -100,9 +100,10 @@ function beginner() {
   const square = (step, row) => page.evaluate(([step, row]) => {
     const { U, patAt } = S88Surface.page.g, tr = S88.song.tracks[U.t], long = tr.patterns[patAt(U.k, U.t)].len;
     const box = q => document.querySelector(q).getBoundingClientRect(), r = box('[data-k=roll]'), all = box('.roll'), card = box('.tcard');
-    // (a kit has eight rows. The keys go from C7 down to C1)
-    const y = tr.mode === 3 ? (row - 0.5) / 8 : (96 - row + 0.5) / 73, foot = Math.min(all.bottom, box('[data-k=loud]').top, innerHeight);
-    return { x: r.left + r.width * (step - 0.5) / long, y: r.top + r.height * y, left: box('.neh').right, clear: Math.min(14, r.width / long / 2 - 1), right: Math.min(all.right, innerWidth), top: all.top + 24, bottom: card.left < all.left + 40 ? Math.min(foot, card.top) : foot };
+    // (a kit has eight rows. The keys go down to a C, a lower one where lower notes are written)
+    const keys = document.querySelectorAll('.nekey'), low = keys.length && 12 * (+keys[keys.length - 1].getAttribute('aria-label').slice(1) + 1);
+    const y = tr.mode === 3 ? (row - 0.5) / 8 : (low + keys.length - row - 0.5) / keys.length, foot = Math.min(all.bottom, box('[data-k=loud]').top, innerHeight);
+    return { x: r.left + r.width * (step - 0.5) / long, y: r.top + r.height * y, left: box('.neh').right, clear: Math.min(14, r.width / long / 2 - 1), right: Math.min(all.right, innerWidth), top: all.top + 24, bottom: card.left < all.right - 40 && card.right > all.left + 40 && card.top > all.top + 60 ? Math.min(foot, card.top) : foot };
   }, [step, row]);
   /** the point of a square, brought into sight with the wheel */
   async function at(step, row) {
@@ -110,7 +111,8 @@ function beginner() {
       const q = await square(step, row);
       const dx = q.x < q.left + q.clear ? q.x - q.left - 40 : q.x > q.right - 8 ? q.x - q.right + 40 : 0, dy = q.y < q.top + 4 ? q.y - q.top - 30 : q.y > q.bottom - 6 ? q.y - q.bottom + 30 : 0;
       if (!dx && !dy) return [q.x, q.y];
-      await scroll((q.left + q.right) / 2, (q.top + q.bottom) / 2, dx, dy, Math.min(180, q.bottom - q.top - 30));
+      // (sideways in the first row in sight: a finger on a note that is chosen would move the note)
+      if (PHONE && dx) await scroll((q.left + q.right) / 2, q.top + 10, dx, 0); else await scroll(PHONE ? q.right - 6 : (q.left + q.right) / 2, (q.top + q.bottom) / 2, dx, dy, Math.min(180, q.bottom - q.top - 30));
     }
     return assert.fail(`square ${step} of row ${row} cannot be reached`);
   }
@@ -122,7 +124,7 @@ function beginner() {
   const different = async () => {
     if (PHONE && !await k('different').isVisible()) await go(k('more'));
     await press('Make this one different', k('different'));
-    if (PHONE) await go(k('more'));
+    if (PHONE) { await go(k('more')); await go(page.locator('.tcard [data-k=tshow]')); await rest(300); } // (the notes may be out of sight once More is shut)
   };
   const row = async (name, item) => {
     const i = await page.evaluate(n => [...document.querySelectorAll('[data-k]')].filter(e => /^row\d+$/.test(e.dataset.k)).find(e => e.textContent.includes(n)).dataset.k.slice(3), name);
@@ -154,9 +156,8 @@ function beginner() {
   const button = name => () => go(page.locator('.tcard [data-k=tdo]').getByText(name, { exact: true }));
   /** heard for as long as the step asks. After each part a press on the bars goes to the next one, so that none need be heard to its end */
   const hear = (...next) => async () => {
-    if (await page.evaluate(() => S88Surface.page.g.where() > 0.01)) { await ringed(PHONE ? '[data-k=song]' : '[data-k=start]'); await bar('start', 'Back to the start'); }
-    await ringed('.bar [data-k=play]');
-    await go(k('play'));
+    if (/Back to the start/.test(says) && await page.evaluate(() => S88Surface.page.g.playing() || S88Surface.page.g.where() > 0.01)) await bar('start', 'Back to the start');
+    if (!await page.evaluate(() => S88Surface.page.g.playing())) { await ringed('.bar [data-k=play]'); await go(k('play')); }
     for (const [i, b] of next.entries()) {
       await page.waitForFunction(n => document.querySelector('.tcard .tfar').textContent.startsWith(n + ' of '), i + 1, { timeout: 12000 });
       const all = await page.evaluate(() => S88.song.sections.reduce((n, x) => n + x.bars, 0)), nums = await page.locator('.nums').boundingBox();
@@ -171,7 +172,7 @@ function beginner() {
     await drag([b.x + b.width * from, y], [b.x + b.width * to, y]);
   };
 
-  const low = 36;
+  const low = 33; // (A1, home in A minor)
 
   // ---- the lessons. Each step: its goal, what is pressed, and what the ring is round once Show me is pressed (hear looks for itself)
   const beats = [1, 5, 9, 13], eight = [...beats, 17, 21, 25, 29], notes = '[data-k=roll]';
@@ -186,7 +187,7 @@ function beginner() {
     ['Leave a gap', async () => { await different(); await row('kick', 'Clear the row'); }, only],
     ['Build a snare roll', () => tap([...beats, 17, 19, 21, 23, 25, 26, 27, 28], 2), '[data-k=row1]'],
     ['Bring in the high end', async () => { await different(); assert.match(await k('row4').innerText(), /Club open/); await tap([3, 7, 11, 15, 19, 23, 27, 31], 5); }, only],
-    ['Give the drop a bass line', async () => { await different(); await tap(eight.slice(1), s => s % 8 === 1 ? low : low + 3); }, only],
+    ['Give the drop a bass line', async () => { await different(); await tap([7, 11, 15, 19, 23, 27, 31], s => s === 15 ? 36 : s > 23 ? 31 : low); }, only],
     ['Feel the drop', hear(3, 5)],
   ];
   const LESSONS = {
@@ -209,32 +210,33 @@ function beginner() {
       }, '[data-k=tn1]'],
       ['Give the kick a backbeat', () => tap([5, 13, 21, 29], 3), '[data-k=row2]'],
       ['Choose a sound for the impact', sound('Rave chord stab', 'Keys'), replace],
-      ['Save it for the drop', async () => { await different(); await tap([1], 60); }, only],
+      ['Save it for the drop', async () => { await different(); await tap([1], 57); }, only],
       ['Let the drop run', button('Give the drop 4 bars'), '[data-k=sec2]'],
       ['Hear the difference', hear(3, 5)],
     ],
     return: [
-      ['One note at the start', () => tap([1], 62), notes],
-      ['A second voice, lower', () => tap([8], low), notes],
+      ['One note at the start', () => hold(1, 16, 64), notes],
+      ['A second voice, lower', () => hold(9, 16, 57), notes],
+      ['Let it go round', hear()],
       ['A shorter part', shorter, '[data-k=grip0]'],
       ['Three parts', parts(2), add],
-      ['The first voice rests', async () => { await different(); await tap([1], 62); await press('Remove'); }, only],
+      ['The first voice rests', async () => { await different(); await tap([2], 64); await press('Remove'); }, only],
       ['Listen for the return', hear(3, 5)],
-      ['A different ending', async () => { await different(); await tap([13], 64); }, only],
+      ['A different ending', async () => { await different(); await tap([13], 60); }, only],
       ['Hear the whole form', hear(3, 5)],
     ],
     acid: [
       ['Set the tempo', tempo(124), bpm],
       ['Choose the drums', sound('Club kit', 'Drums'), replace],
       ['Four on the floor', () => tap(beats, 1), '[data-k=row0]'],
+      ['Let it go round', hear()],
       ['A clap on two and four', () => tap([5, 13], 3), '[data-k=row2]'],
       ['Hats in between', () => tap([3, 7, 11, 15], 4), '[data-k=row3]'],
-      ['Listen to the beat', hear()],
       ['Choose the bass', sound('Acid bass', 'Bass'), replace],
-      ['Write a bass line', () => tap([1, 4, 7, 8, 11, 13], s => s === 8 ? low + 3 : low), notes],
+      ['Write a bass line', () => tap([1, 3, 8, 11, 16, 7, 4, 12, 14], s => ({ 4: 45, 7: 36, 12: 45, 14: 43, 16: 31 }[s] || low)), notes],
       ['Slide one note', async () => {
         await open('⋯ over the notes', k('more'));
-        await press('Transforms', k('More for these notes:transforms')); await press('Slide', k('lane:glide')); await upUnder(8);
+        await press('Transforms', k('More for these notes:transforms')); await press('Slide', k('lane:glide')); await upUnder(12);
       }, '[data-k=more]'],
       ['Accent another', async () => { await press('Accent', k('lane:accent')); await upUnder(1); }, '[data-k="lane:accent"]'],
       ['Sweep the filter', async () => {
@@ -244,7 +246,7 @@ function beginner() {
         assert.match(says, /which is Cutoff/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);
       }, '.draw .rg-strip i[data-song="tracks.1.patch.cut"]'],
       ['A second part', parts(1), add],
-      ['Change the bass there', async () => { await different(); await tap([15], low + 3); }, '[data-k=different]'], // (More is still open)
+      ['Change the bass there', async () => { await different(); await tap([15], 40); }, '[data-k=different]'], // (More is still open)
       ['Balance the mix', balance, PHONE ? '[data-k="mx.console"]' : '[data-k="mx.menu"]'],
       ['Listen across the change', hear(9)],
     ],
@@ -252,15 +254,16 @@ function beginner() {
       ['Set the tempo', tempo(132), bpm],
       ['Choose the drums', sound('Room kit, model', 'Drums'), replace],
       ['The kick', () => tap([1, 9, 11], 1), '[data-k=row0]'],
+      ['Let it go round', hear()],
       ['The backbeat', () => tap([5, 13], 2), '[data-k=row1]'],
       ['Keep time with the hat', () => tap([1, 3, 5, 7, 9, 11, 13, 15], 4), '[data-k=row3]'],
-      ['Listen to the drums', hear()],
-      ['Choose the guitar', sound('Electric guitar, model', 'Keys'), replace],
-      ['A power chord', async () => { await tap([1], 48); await tap([1], 55); }, notes],
+      ['Choose the guitar', sound('Distortion guitar, model', 'Keys'), replace],
+      ['A power chord', async () => { await hold(1, 4, 40); await hold(1, 4, 47); }, notes],
+      ['Make it a riff', async () => { for (const [s, n] of [[9, 43], [9, 50], [11, 45], [11, 52]]) await tap([s], n); }, notes],
       ['Choose the bass', sound('Picked bass, model', 'Bass'), replace],
-      ['A steady bass', () => tap([1, 3, 5, 7, 9, 11, 13, 15], low), notes],
+      ['A steady bass', () => tap([1, 3, 5, 7, 9, 11, 13, 15], s => s < 9 ? 28 : s === 9 ? 31 : 33), notes],
       ['A second part', parts(1), add],
-      ['Hold the guitar back', async () => { await different(); for (const n of [48, 55]) { await tap([1], n); await press('Remove'); } }, only],
+      ['Hold the guitar back', button('Clear them for me'), only],
       ['Balance the mix', balance, PHONE ? '[data-k="mx.console"]' : '[data-k="mx.menu"]'],
       ['Listen for the entrance', hear(9)],
     ],
@@ -269,21 +272,17 @@ function beginner() {
       ['Set the tempo', tempo(96), bpm],
       ['G major', async () => { await bar('key-menu', 'Key and scale…'); await choose('G'); await away(); }, PHONE ? '[data-k=song]' : '[data-k=key-menu]'],
       ['Choose the harpsichord', sound('Harpsichord, model', 'Keys', 'Harpsichord'), replace],
-      ['A bar of three', button('Make them 3 beats long'), '[data-k="dock.clip"]'],
-      ['One, two, three', () => tap([1, 5, 9], s => s === 5 ? 62 : 67), notes],
-      ['Choose the strings', sound('String quartet, model', 'Lead', 'String quartet'), replace],
-      ['One long note', async () => { await button('Make them 3 beats long')(); await rest(1500); await hold(1, 12, 62); }, notes],
+      ['The first bar', () => tap([1, 5, 9], s => ({ 1: 67, 5: 71, 9: 74 }[s])), notes],
+      ['Let it go round', hear()],
+      ['Finish the question', async () => { await tap([13, 17, 21, 25, 29, 33, 37], s => ({ 13: 74, 17: 72, 21: 69, 25: 67, 29: 71, 33: 67, 37: 66 }[s])); await hold(41, 48, 69); }, notes],
       ['Choose the cello', sound('Cello, model', 'Bass', 'Cello'), replace],
-      ['The bass walks', async () => { await button('Make them 3 beats long')(); await rest(1500); for (const s of [1, 5, 9]) await hold(s, s + 3, low + 7); }, notes],
-      ['Four bars of dance', button('Fit four dance bars'), '[data-k=sec0]'],
+      ['The bass walks down', async () => { for (const [i, n] of [43, 42, 40, 38].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
+      ['Choose the strings', sound('String quartet, model', 'Lead', 'String quartet'), replace],
+      ['The middle holds still', async () => { for (const [i, n] of [62, 62, 59, 62].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
       ['A second part', parts(1), add],
-      ['Answer the first tune', async () => { await different(); await pull([1, 67], [1, 71]); await pull([5, 62], [5, 64]); }, only],
-      ['Give the answer an ending', async () => {
-        await open('⋯ over the notes', k('more'));
-        for (let i = 0; i < 2; ++i) await press('Double', k('double'));
-        await go(k('more'));
-        await tap([43], 66);
-      }, '[data-k=more]'],
+      ['Answer the tune', async () => { await different(); for (const [s, a, b] of [[13, 74, 76], [17, 72, 74], [21, 69, 72], [41, 69, 67]]) await pull([s, a], [s, b]); }, only],
+      ['Take the cello home', async () => { await different(); for (const [s, a, b] of [[14, 42, 40], [26, 40, 38], [38, 38, 43]]) await pull([s, a], [s, b]); }, only],
+      ['Take the strings home', async () => { await different(); for (const [s, a, b] of [[14, 62, 60], [26, 59, 60], [38, 62, 59]]) await pull([s, a], [s, b]); }, only],
       ['Listen in three', hear(4)],
     ],
     mirror: [
@@ -347,7 +346,7 @@ function beginner() {
       const at = id + ' ' + (i + 1) + ', ' + goal;
       try {
         await page.locator('.tcard h3', { hasText: goal }).waitFor({ timeout: 15000 });
-        says = await page.locator('.tcard .tbody > p:not(.got)').first().innerText();
+        says = await page.locator('.tcard .tbody > p.ask').first().innerText();
         await go(page.locator('.tcard [data-k=tshow]'));
         await rest(300);
         if (process.env.SHOTS) { await rest(900); await page.screenshot({ path: `${process.env.SHOTS}/${id}-${i + 1}${PHONE ? '-phone' : ''}.png` }); }
@@ -358,9 +357,8 @@ function beginner() {
         }, null, { timeout: 3000 }).catch(() => assert.fail('the card lies over what the ring is round'));
         await act();
         await page.waitForFunction(n => { const { at, phase } = window.S88TutorialCard.now; return at > n || phase === 'end'; }, i, { timeout: 20000 })
-          .catch(async () => assert.fail('it did not see that it was done: ' + await page.locator('.tcard .tfar').innerText()));
-        if (await page.evaluate(() => S88Surface.page.g.playing())) await go(k(PHONE ? 'play' : 'stop'));
-      } catch (e) { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/failed.png` }); throw new Error(at + ': ' + e.message, { cause: e }); }
+          .catch(async () => assert.fail('it did not see that it was done: ' + await page.locator('.tcard .tfar').innerText() + ' ' + await page.evaluate(() => { const { U, patAt } = S88Surface.page.g; return S88.song.tracks[U.t].patterns[patAt(U.k, U.t)].notes.map(n => n.s + 1 + ':' + n.n + '/' + n.l).join(' '); })));
+      } catch (e) { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/failed-${id}${PHONE ? "-phone" : ""}.png` }); throw new Error(at + ': ' + e.message, { cause: e }); }
     }
     await page.getByText('That is the end', { exact: true }).waitFor();
     console.log('ok   ' + id);

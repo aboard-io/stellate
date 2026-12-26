@@ -73,6 +73,14 @@ def accenton(s)
   return {do: "accent", s: s}
 end
 
+# A whole line in the place of the one there: [step, note, length, 1 to slide into it, 2 to accent it, 3 for both]
+def line(notes)
+  return {do: "line", notes: notes}
+end
+# The room's track plays several notes at once, each ringing to its end: a piano, not a bass
+def voices()
+  return {do: "voices"}
+end
 # The pattern has at least N slides
 def slides(n)
   return {slides: n}
@@ -506,6 +514,11 @@ def step(goal, show, ask, check, recap)
   return {goal: goal, show: show, ask: ask, check: check, recap: recap}
 end
 
+# why you are asked, before you do it, in terms of what is heard: because("Low notes blur.", step(...))
+def because(why, s)
+  s.why = why
+  return s
+end
 # a step that has you write PART of SECTION on its grid: SHOW ME plays the band's own, the rules kept counted as you go
 def writestep(section, part, goal, ask, recap)
   return {goal: goal, show: [write(section, part), listen(4000)], ask: ask, check: fits(section, part), recap: recap,

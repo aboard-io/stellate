@@ -93,7 +93,8 @@ a semitone. Another state is the same drone going on: an effect put in under a s
 It counts as a heavy effect, of which a track runs four.
 
 Its face is the machine of its own page (`ui/drone-machine.js`), one for each module. What moves on it is what the unit says of itself:
-`Unit::says`, one frame for all the units of a track (`TAP_UNITS`, `M.watch(place, 'units')`).
+`Unit::says`, one frame for all the units of a track (`TAP_UNITS`, `M.watch(place, 'units')`). The other way, a finger on what moves goes to the
+unit by its module's name: `Unit::hear`, `S88RackLabFace.hold(...).hand`. It is not kept in the song.
 
 The Fourth Hand's unit (`src/stellate88/UnitFourth.cpp`) plays by itself. While the song runs and the track has a pattern to play at
 that place, its wheels stand where the song is, with no key down (`Decl::self`, `SongClock::part`), so a stop, a jump and a rest are

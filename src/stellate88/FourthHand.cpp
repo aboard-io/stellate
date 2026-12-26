@@ -1,10 +1,11 @@
-// THE FOURTH HAND (docs/FOURTH-HAND.md): the machine in an insert. The movement is worked out a piece at a time ahead of
-// the sound, and each thing that happens is heard on its own sample.
+// THE FOURTH HAND (docs/FOURTH-HAND.md): the machine in an insert. The movement goes a step at a time just ahead of the sound,
+// and each thing that happens is heard on its own sample.
 #include "FourthHand.h"
 #include "FxPack.h"
 #include "Insert.h"
 #include "Json.h"
 #include "fourth/Steel.h"
+#include "fourth/Train.h"
 
 namespace s88 {
 namespace fourth {
@@ -14,58 +15,147 @@ static std::atomic<uint32_t> serials { 0 };
 std::shared_ptr<const Spec> read(const std::string& text) {
     bool ok = false;
     const Json all = Json::parse(text, &ok), none = Json::object(), &j = ok && all.isObject() ? all : none;
-    const auto n = [](const Json& o, const char* key, double rest, double lo, double hi) {
-        const double v = o[key].num(rest);
-        return std::isfinite(v) ? std::clamp(v, lo, hi) : rest;
+    const auto real = [](const Json& v, double rest, double lo, double hi) {
+        const double x = v.num(rest);
+        return std::isfinite(x) ? std::clamp(x, lo, hi) : rest;
     };
+    const auto n = [&](const Json& o, const char* key, double rest, double lo, double hi) { return real(o[key], rest, lo, hi); };
+    const auto list = [](const Json& o) -> Json::Array { return o.isArray() ? o.items() : Json::Array {}; };
+    const auto turn = [](double v) { v -= std::floor(v); return v < 1 ? float(v) : 0.f; };
     auto s = std::make_shared<Spec>();
     s->serial = ++serials;
     Works& w = s->works;
-    for (int q = 0; q < WHEELS; ++q) {
-        const Json& from = j["wheels"][q];
-        Wheel& g = w.wheel[q];
-        g.teeth = int(n(from, "teeth", 16, 5, 32));
-        g.start = float(n(from, "start", 0, 0, 1));
-        for (const Json& p : from["pins"].isArray() ? from["pins"].items() : Json::Array {}) {
-            if (g.pins >= PINS) break;
-            if (!p.isObject()) continue;
-            Pin& to = g.pin[g.pins++]; // (one for each in the song, so its place in the list is its place here)
-            const double turn = n(p, "turn", 0, -1e6, 1e6);
-            to.turn = float(turn - std::floor(turn));
-            to.high = float(n(p, "high", 0.2, 0.04, 0.4));
-            to.lane = p["drum"].num(0) != 0 ? DRUM : int(n(p, "tongue", 12, 0, TONGUES - 1));
-        }
+    // the arbors, each by the gears on it; what else it carries weighs too
+    w.arbors = 0;
+    for (const Json& a : list(j["arbors"])) {
+        if (w.arbors == ARBORS) break;
+        double g = 0;
+        for (const Json& t : list(a)) g += gearWeighs(int(real(t, 16, 6, 96)));
+        w.weighs[w.arbors++] = float(std::max(g, gearWeighs(8)));
     }
-    const Json &comb = j["comb"], &drive = j["drive"], &hammer = j["hammer"];
+    if (!w.arbors) { w.arbors = 1; w.weighs[0] = float(gearWeighs(16)); }
+    const auto arbor = [&](const Json& v) { const int a = int(real(v, -1, -1, ARBORS)); return a < w.arbors ? a : -1; };
+    const auto more = [&](int a, double g) { if (a >= 0) w.weighs[a] += float(g); };
+    bool driven[ARBORS] = { true };
+    for (const Json& q : list(j["links"])) {
+        if (w.links == ARBORS || !q.isArray()) continue;
+        const std::string kind = q[size_t(0)].str("");
+        Link l;
+        l.a = int8_t(arbor(q[size_t(1)]));
+        l.to = int8_t(arbor(q[size_t(kind == "adder" ? 3 : 2)]));
+        if (kind == "adder") {
+            l.kind = ADDER;
+            l.b = int8_t(arbor(q[size_t(2)]));
+            l.ka = float(real(q[size_t(4)], 0.5, -1, 1));
+            l.kb = float(real(q[size_t(5)], 0.5, -1, 1));
+            if (l.b >= l.to) l.b = -1;
+        } else if (kind == "cross") {
+            l.kind = CROSS;
+            l.slots = uint8_t(real(q[size_t(3)], 4, 3, 8));
+            l.when = turn(real(q[size_t(4)], 0, -8, 8));
+        } else {
+            l.kind = kind == "chain" ? CHAIN : TEETH;
+            l.ra = float(real(q[size_t(3)], 8, 3, 48));
+            l.rb = float(real(q[size_t(4)], 8, 3, 48));
+        }
+        if (l.a < 0 || l.to < 0 || l.a >= l.to || driven[l.to]) continue; // (what drives comes before what is driven, and is one)
+        driven[l.to] = true;
+        w.link[w.links++] = l;
+    }
+    for (const Json& d : list(j["discs"])) {
+        if (s->discs == DISCS) break;
+        const int q = s->discs++;
+        Disc& to = w.disc[q];
+        to.arbor = arbor(d["arbor"]);
+        more(to.arbor, 0.004);
+        const Json::Array notes = list(d["notes"]);
+        for (int i = 0; i < TONGUES; ++i) s->note[q][i] = float(size_t(i) < notes.size() ? real(notes[size_t(i)], 60 + i, 0, 135) : 60 + i);
+        for (const Json& p : list(d["pins"])) {
+            if (to.pins == PINS) break;
+            if (!p.isArray()) continue;
+            Pin& pin = to.pin[to.pins];
+            pin.id = int16_t(to.pins++);
+            pin.turn = turn(real(p[size_t(0)], 0, -1e6, 1e6));
+            pin.high = float(real(p[size_t(1)], 0.2, 0.04, 0.4));
+            pin.lane = int16_t(real(p[size_t(2)], 12, 0, TONGUES - 1));
+        }
+        std::sort(to.pin, to.pin + to.pins, [](const Pin& a, const Pin& b) { return a.turn != b.turn ? a.turn < b.turn : a.id < b.id; });
+    }
+    if (!s->discs) { s->discs = 1; for (int i = 0; i < TONGUES; ++i) s->note[0][i] = float(60 + i); }
+    int cams = 0;
+    for (const Json& c : list(j["cams"])) {
+        if (cams == CAMS) break;
+        Cam& to = w.cam[cams];
+        auto& on = s->anvil[cams++];
+        to.arbor = arbor(c["arbor"]);
+        more(to.arbor, 0.004);
+        to.spring = float(n(c, "spring", 100, 0, 150) / 100);
+        for (const Json& p : list(c["falls"])) {
+            if (to.falls == FALLS) break;
+            Fall& f = to.fall[to.falls];
+            f.id = int16_t(to.falls++);
+            f.turn = turn(real(p[size_t(0)], 0, -1e6, 1e6));
+            f.high = float(real(p[size_t(1)], 0.2, 0.04, 0.4));
+        }
+        std::sort(to.fall, to.fall + to.falls, [](const Fall& a, const Fall& b) { return a.turn != b.turn ? a.turn < b.turn : a.id < b.id; });
+        const std::string what = c["what"].str("");
+        on.what = what == "bell" ? Spec::BELL : what == "block" ? Spec::BLOCK : Spec::SKIN;
+        on.hz = float(n(c, "hz", 62, 30, 4000));
+        on.pad = float(n(c, "pad", 20, 0, 100) / 100);
+    }
+    const Json &snail = j["snail"], &comb = j["comb"], &drive = j["drive"];
+    if (snail.isObject()) {
+        w.snail.arbor = arbor(snail["arbor"]);
+        more(w.snail.arbor, 0.004);
+        w.snail.start = turn(n(snail, "start", 0, -8, 8));
+        for (const Json& v : list(snail["stairs"])) if (w.snail.stairs < STAIRS) w.snail.stair[w.snail.stairs++] = int8_t(real(v, 0, -12, 12));
+    }
     w.gap = n(comb, "gap", 0.04, 0, 0.3);
     w.stiff = n(comb, "stiff", 2, 0.5, 20);
     w.clamped = comb["held"].num(0) != 0;
-    w.direct = drive["direct"].num(0) != 0;
-    w.fly = 30 * s88m::pow(6. / 30, n(drive, "fly", 50, 0, 100) / 100); // (heavier is slower: 30 to 6 rad/s)
+    const double heavy = n(drive, "fly", 50, 0, 100) / 100;
+    w.fly = 30 * s88m::pow(6. / 30, heavy); // (heavier is slower: 30 to 6 rad/s)
+    w.wheel = 0.0005 * s88m::pow(40., heavy);
     w.late = beatError(n(drive, "error", 0, 0, 190));
-    w.spring = STOCK_SPRING * n(hammer, "spring", 100, 0, 150) / 100;
-    s->low = int(n(j, "low", 60, 24, 84));
+    w.pull = n(drive, "weight", 1.6, 0.2, 4);
+    w.plan();
     s->felt = float(n(j, "felt", 0, 0, 100) / 100);
     s->board = float(n(j, "board", 50, 0, 100) / 100);
-    s->skin = float(n(hammer, "skin", 62, 42, 220));
-    s->pad = float(n(hammer, "pad", 20, 0, 100) / 100);
     s->level = float(n(j, "level", 80, 0, 100) / 80);
     return s;
 }
 
+// one train and another: only their pins, steps and settings may differ, and the wheels can go on turning
+static bool alike(const Works& a, const Works& b) {
+    if (a.arbors != b.arbors || a.links != b.links || a.snail.arbor != b.snail.arbor) return false;
+    for (int i = 0; i < a.links; ++i) {
+        const Link &x = a.link[i], &y = b.link[i];
+        if (x.kind != y.kind || x.a != y.a || x.b != y.b || x.to != y.to || x.slots != y.slots || x.ra != y.ra || x.rb != y.rb || x.when != y.when || x.ka != y.ka || x.kb != y.kb) return false;
+    }
+    for (int q = 0; q < DISCS; ++q) if (a.disc[q].arbor != b.disc[q].arbor) return false;
+    for (int c = 0; c < CAMS; ++c) if (a.cam[c].arbor != b.cam[c].arbor) return false;
+    return true;
+}
+
 struct Unit::State {
+    static constexpr int FILM = 32;      // frames kept for the picture: two releases of them
     double sr = 48000;
     uint32_t serial = 0;                 // the last Spec that was looked at
-    Works works;                         // the movement the pieces are of
-    Piece piece[2];                      // the one that is heard, and the one before it (for the picture)
-    int now = 0, next = 0;
-    double expect = -1, pos = 0, open = 0;
-    bool ran = false, gate = false, fresh = true, lost = true; // lost: the pieces were not kept up while nothing was heard
-    float keys[TONGUES] = {}, felt = -1, hz = -1, pad = -1; // what the steel and the skin were made for
+    Works works;                         // the movement that goes, the song's own copy
+    Train train;
+    Frame film[FILM];
+    Event past[Report::EVENTS];          // what was heard last
+    int pasts = 0;
+    double expect = -1, pos = 0, open = 0, roam = 0;
+    bool ran = false, gate = false, fresh = true, lost = true, begun = false; // lost: the train was not kept up while nobody was at the crank
+    Hand hand;                           // a finger: where it is, and (goal) where it goes
+    double goal = 0, held = 0;
+    float key[DISCS][TONGUES] = {}, felt = -1; // what the steel and the anvils were made for
+    int combs = 0;
+    struct Anvil { int what = -1; float hz = -1, pad = -1; Skin skin; Struck struck; } anvil[CAMS];
     float lastBoard = 0, stop = 0.99f, fall = 0.9997f, lend = SYMPATHY;
-    Tongue steel[WHEELS][TONGUES];
+    Tongue steel[DISCS][TONGUES];
     Board board;
-    Skin skin;
     float level = 1, wood = 0.5f, sum = 0;
     int idle = 0;
     Unit::Hit hit[Unit::HITS];           // this block's, for a rack's cords
@@ -76,22 +166,24 @@ struct Unit::State {
         sr = to;
         for (auto& row : steel) for (Tongue& t : row) t = Tongue {};
         board = Board {};
-        skin = Skin {};
-        felt = hz = pad = -1;
+        for (Anvil& a : anvil) a = Anvil {};
+        felt = -1;
         halt();
     }
     void halt() {
         hush();
-        ran = gate = false;
+        ran = gate = begun = false;
         fresh = lost = true;
         open = 0;
         expect = -1;
         idle = 0;
         sum = 0;
+        pasts = 0;
+        hand.arbor = -1;
     }
     void hush() {
         for (auto& row : steel) for (Tongue& t : row) t.still();
-        skin.still();
+        for (Anvil& a : anvil) { a.skin.still(); a.struck.still(); }
         for (Mode& m : board.mode) m.re = m.im = 0;
         lastBoard = 0;
     }
@@ -104,36 +196,48 @@ struct Unit::State {
             fall = s88m::exp(float(-1 / (0.0694 * sr)));
             fresh = false;
         }
-        bool other = s.felt != felt;
-        for (int i = 0; i < TONGUES; ++i) {
-            const int note = std::min(127, s.low + i);
-            const float key = c.tune && std::isfinite(c.tune[note]) ? c.tune[note] : float(note);
-            other |= key != keys[i];
-            keys[i] = key;
+        bool other = s.felt != felt || s.discs != combs;
+        for (int q = 0; q < s.discs; ++q) for (int i = 0; i < TONGUES; ++i) {
+            const float note = s.note[q][i];
+            const int near = std::clamp(int(std::floor(note + 0.5f)), 0, 127);
+            const float k = c.tune && std::isfinite(c.tune[near]) ? c.tune[near] + (note - float(near)) : note;
+            other |= k != key[q][i];
+            key[q][i] = k;
         }
         if (other) {
             felt = s.felt;
-            for (int q = 0; q < WHEELS; ++q) for (int i = 0; i < TONGUES; ++i) {
+            combs = s.discs;
+            for (int q = 0; q < combs; ++q) for (int i = 0; i < TONGUES; ++i) {
                 Tongue& t = steel[q][i];
-                // (two rows cut from one plate are never quite alike)
-                t.make(440 * s88m::exp2((keys[i] - 69 + (q ? 0.022f : 0)) / 12), 1 - float(i) / (TONGUES - 1), s.felt, sr);
-                const float side = std::clamp((float(i) / (TONGUES - 1) - 0.5f) * 0.5f + (q ? 0.16f : -0.16f), -0.6f, 0.6f);
+                // (two combs cut from one plate are never quite alike)
+                t.make(440 * s88m::exp2((key[q][i] - 69 + 0.022f * float(q)) / 12), 1 - float(i) / (TONGUES - 1), s.felt, sr);
+                constexpr float SIDE[DISCS] = { -0.16f, 0.16f, -0.32f, 0.32f };
+                const float side = std::clamp((float(i) / (TONGUES - 1) - 0.5f) * 0.5f + SIDE[q], -0.6f, 0.6f);
                 t.left = std::sqrt(0.5f * (1 - side));
                 t.right = std::sqrt(0.5f * (1 + side));
             }
             lend = lends();
         }
-        if (s.skin != hz || s.pad != pad) skin.make(hz = s.skin, pad = s.pad, sr);
+        for (int k = 0; k < CAMS; ++k) {
+            Anvil& a = anvil[k];
+            const auto& to = s.anvil[k];
+            if (a.what == to.what && a.hz == to.hz && a.pad == to.pad) continue;
+            if (a.what != to.what) { a.skin.still(); a.struck.still(); }
+            a.what = to.what; a.hz = to.hz; a.pad = to.pad;
+            if (to.what == Spec::SKIN) a.skin.make(to.hz, to.pad, sr);
+            else if (to.what == Spec::BELL) a.struck.bell(to.hz, to.pad, sr);
+            else a.struck.block(to.hz, to.pad, sr);
+        }
     }
     // What the board may lend the tongues. Each gives it back many times over if it is on their note, and in a tuning with
     // many tongues on one note they would keep each other going for ever: half of what that takes is the most
     float lends() const {
         const float own = SYMPATHY * float(48000 / sr);
         float worst = 0;
-        for (const auto& row : steel) for (const Tongue& t : row) {
+        for (int a = 0; a < combs; ++a) for (const Tongue& t : steel[a]) {
             if (!t.used) continue;
             float all = 0;
-            for (const auto& others : steel) for (const Tongue& o : others) {
+            for (int b = 0; b < combs; ++b) for (const Tongue& o : steel[b]) {
                 if (!o.used) continue;
                 const float off = TURN * (o.mode[0].hz - t.mode[0].hz) / float(sr), dies = 6.9077553f / (o.mode[0].ring * float(sr));
                 all += 0.5f / std::sqrt(off * off + dies * dies);
@@ -144,41 +248,42 @@ struct Unit::State {
     }
 
     // ---- its movement
-    static long pieceAt(double pos) { return long(std::floor(pos / PIECE)); }
-    // these works, or others: then what was worked out is no use
+    // the train goes on to just before a place
+    void go(double to) {
+        while (double(train.at) / STEPS < to) {
+            if (train.at % EVERY == 0) train.frame(works, film[size_t(train.at / EVERY) & (FILM - 1)]);
+            if (hand.arbor >= 0) hand.to += (goal - hand.to) * 0.03;
+            train.step(works, hand);
+        }
+    }
+    // it begins some releases before a place from an even turn, and has forgotten that when it is there
+    void begin(double p) {
+        const long here = long(std::floor(p * STEPS));
+        train.begin(works, here - Train::warm(works) * STEPS);
+        begun = true;
+        if (hand.arbor >= works.arbors) hand.arbor = -1;
+    }
+    void hold() { if (hand.arbor >= 0) { hand.to = goal = held = train.angle[hand.arbor]; } } // (the finger has it where it is now)
+    // these works, or others. The same train goes on turning; another begins where the song is
     bool changed(const Spec& s) {
         if (s.serial == serial) return false;
         serial = s.serial;
-        if (s.works == works) return false;
+        const bool same = alike(works, s.works);
         works = s.works;
+        if (same && begun) { train.find(works); return false; }
         return true;
     }
-    void have(long number) {
-        if (piece[now].number != number) now ^= 1;
-        Train::solve(works, number, piece[now]);
-        next = 0;
-    }
-    // at a place in the piece it has: what is before it has been. Which tongues have a pin on them is found again
-    void find(double p) {
-        for (auto& row : steel) for (Tongue& t : row) t.held = false;
-        const Piece& o = piece[now];
-        for (next = 0; next < o.events && o.event[next].at < p - 1e-9; ++next) {
-            const Event& v = o.event[next];
-            if (v.lane != DRUM && gate) steel[v.wheel][v.lane].held = v.kind == TOUCH;
-        }
-    }
 
-    // The song is somewhere else. What would still ring there is made to: each pluck of the last eight pieces, as far
-    // on in its ringing as it would be. What a tongue lends its neighbours through the board is left out
+    // The song is somewhere else. What would still ring there is made to. The last releases are gone through as they were; of those
+    // before them only what each pin does alone, as far on in its ringing as it would be
+    static constexpr int BEFORE = 28;
     void jump(double p, double inc) {
         hush();
         constexpr double NEVER = -1e300;
-        double at[WHEELS][TONGUES], drumAt = NEVER; // (samples from here)
+        double at[DISCS][TONGUES], blow[CAMS]; // (samples from here)
         for (auto& row : at) std::fill(row, row + TONGUES, NEVER);
+        std::fill(blow, blow + CAMS, NEVER);
         const auto sample = [&](double when) { return std::ceil((when - p) / inc - 1e-5); };
-        // (a pin that stands on the first beat may let go a hair before it: it is heard now, not lost)
-        Event hair[8];
-        int hairs = 0;
         const auto on = [&](int q, int i, double to) {
             Tongue& t = steel[q][i];
             const double n = at[q][i] == NEVER ? 0 : std::max(0., to - at[q][i]);
@@ -191,41 +296,80 @@ struct Unit::State {
             }
             at[q][i] = to;
         };
-        // (the first beat's hammer may fall in the piece before the song)
-        const long here = pieceAt(p), first = here < 0 ? here : std::max(-1L, here - 8);
-        Train::pieces(works, first, here, [&](long) -> Piece& { return piece[now ^= 1]; }, [&](const Piece& o) {
-            for (int e = 0; e < o.events; ++e) {
-                const Event& v = o.event[e];
-                if (v.at >= p) break;
-                if (before(v)) continue;
-                if (v.meant >= p - 1e-6 && (v.kind == PLUCK || v.kind == STRIKE)) {
-                    if (hairs < 8) hair[hairs++] = v;
-                    continue;
-                }
-                if (v.lane == DRUM) {
-                    if (v.kind != STRIKE && v.kind != RATTLE) continue;
-                    if (drumAt != NEVER) skin.skip(sample(v.at) - drumAt);
-                    drumAt = sample(v.at);
-                } else on(v.wheel, v.lane, sample(v.at));
-                act(v);
+        const auto struck = [&](int c, double to) {
+            if (blow[c] != NEVER) { anvil[c].skin.skip(to - blow[c]); anvil[c].struck.skip(std::max(0., to - blow[c]), sr); }
+            blow[c] = to;
+        };
+        const auto was = [&](const Event& v) {
+            if (v.at >= p || before(v)) return;
+            if (v.lane == DRUM) { if (v.kind == STRIKE || v.kind == RATTLE) { struck(v.wheel, sample(v.at)); act(v, 0); } }
+            else { on(v.wheel, v.lane, sample(v.at)); act(v, 0); }
+        };
+        begin(p);
+        // (what is long past, pin by pin)
+        const double near = double(train.at) / STEPS;
+        for (int q = 0; q < DISCS; ++q) {
+            const Disc& d = works.disc[q];
+            if (d.arbor < 0 || works.rate[d.arbor] <= 0 || !works.even[d.arbor]) continue;
+            const double turns = works.rate[d.arbor] / 16;
+            for (long pass = long(std::floor((near - BEFORE) * turns)); double(pass) <= near * turns; ++pass) for (int i = 0; i < d.pins; ++i) {
+                Event v;
+                v.meant = v.at = (double(pass) + d.pin[i].turn) / turns;
+                if (v.at < near - BEFORE || v.at >= near) continue;
+                v.lane = d.pin[i].lane;
+                v.wheel = uint8_t(q);
+                v.kind = PLUCK;
+                v.how = float((d.pin[i].high - works.gap) * works.stiff / (1 + works.stiff));
+                if (v.how > HEARD) was(v);
             }
-        });
-        for (int q = 0; q < WHEELS; ++q) for (int i = 0; i < TONGUES; ++i) on(q, i, 0);
-        if (drumAt != NEVER) skin.skip(-drumAt);
-        next = 0;
-        while (next < piece[now].events && piece[now].event[next].at < p) ++next;
-        acts = 0;
-        for (int k = 0; k < hairs; ++k) act(hair[k]);
+        }
+        // (and what is not, as it was)
+        Event hair[8];
+        int hairs = 0;
+        while (double(train.at) / STEPS < p) {
+            go(std::min(p, double(train.at) / STEPS + 0.05));
+            for (int k = 0; k < train.events; ++k) {
+                const Event& v = train.event[k];
+                // (a pin that stands on the first beat may let go a hair before it: it is heard now, not lost)
+                if (v.at < p && v.meant >= p - 1e-6 && (v.kind == PLUCK || v.kind == STRIKE)) { if (hairs < 8) hair[hairs++] = v; }
+                else was(v);
+            }
+            int gone = 0;
+            while (gone < train.events && train.event[gone].at < p) ++gone;
+            train.heard(gone);
+        }
+        for (int q = 0; q < combs; ++q) for (int i = 0; i < TONGUES; ++i) on(q, i, 0);
+        for (int c = 0; c < CAMS; ++c) struck(c, 0);
+        for (int k = 0; k < hairs; ++k) { acts = 0; act(hair[k], 0); }
         acts = -1;
+        hold();
+    }
+    // the same, with nothing made to ring: only who has which tongue
+    void rejoin(double p) {
+        begin(p);
+        go(p);
+        for (auto& row : steel) for (Tongue& t : row) t.held = false;
+        int gone = 0;
+        for (; gone < train.events && train.event[gone].at < p; ++gone) { const Event& v = train.event[gone]; if (v.lane != DRUM) steel[v.wheel][v.lane].held = v.kind == TOUCH; }
+        train.heard(gone);
+        hold();
     }
     static bool before(const Event& v) { return v.meant < -1e-6; } // (the song had not begun)
-    void act(const Event& v) {
-        if (acts >= 0 && hits < Unit::HITS && (v.kind == PLUCK || v.kind == STRIKE)) hit[hits++] = { acts, v.lane, v.how };
-        if (v.kind == STRIKE || v.kind == RATTLE) {
-            skin.strike(v.how, uint32_t(int64_t(std::floor(v.meant * 977)) + v.pin));
+    void act(const Event& v, int) {
+        const bool blow = v.kind == STRIKE || v.kind == RATTLE;
+        if (acts >= 0) {
+            if (hits < Unit::HITS && (v.kind == PLUCK || v.kind == STRIKE)) hit[hits++] = { acts, blow, blow ? 0.f : key[v.wheel][v.lane], v.how };
+            if (v.kind != TOUCH && v.kind != LIFTED) {
+                if (pasts == Report::EVENTS) { std::copy(past + 1, past + Report::EVENTS, past); --pasts; }
+                past[pasts++] = v;
+            }
+        }
+        if (blow) {
+            Anvil& a = anvil[v.wheel];
+            if (a.what == Spec::SKIN) a.skin.strike(v.how, v.dice); else a.struck.strike(v.how, v.dice);
             return;
         }
-        if (v.lane == DRUM) return;
+        if (v.lane < 0 || v.lane >= TONGUES) return;
         Tongue& t = steel[v.wheel][v.lane];
         if (v.kind == TOUCH) t.touch();
         else if (v.kind == PLUCK) t.pluck(v.how);
@@ -240,14 +384,14 @@ struct Unit::State {
             level += (s.level - level) * glide;
             wood += (s.board - wood) * glide;
             const float shaken = lastBoard * lend;
-            float l = 0, r = 0, force = 0;
-            for (auto& row : steel) for (Tongue& t : row) {
+            float l = 0, r = 0, force = 0, d = 0;
+            for (int q = 0; q < combs; ++q) for (Tongue& t : steel[q]) {
                 const float v = t.run(shaken, stop);
                 force += v;
                 l += v * t.left;
                 r += v * t.right;
             }
-            const float d = skin.run();
+            for (int c = 0; c < CAMS; ++c) if (works.cam[c].arbor >= 0) d += anvil[c].what == Spec::SKIN ? anvil[c].skin.run() : anvil[c].struck.run();
             lastBoard = board.run(force + d * STAND);
             const float b = lastBoard * wood * 2.4f + d, near = 1.25f - 0.75f * wood;
             l = (l * near + b) * 0.42f * level;
@@ -260,17 +404,16 @@ struct Unit::State {
         if (bad) { hush(); sum = 0; }
     }
     // what has died away is let go of; and whether there is anything left to hear
-    bool asleep(const Spec& s, int n) {
-        for (auto& row : steel) for (Tongue& t : row) t.rest();
+    bool asleep(const Spec& s, int n, bool goes) {
+        for (int q = 0; q < combs; ++q) for (Tongue& t : steel[q]) t.rest();
         board.rest();
-        skin.rest();
+        for (Anvil& a : anvil) { a.skin.rest(); a.struck.rest(); }
         if (sum < 1e-9f) sum = 0;
         if (std::fabs(s.level - level) < 1e-7f) level = s.level;
         if (std::fabs(s.board - wood) < 1e-7f) wood = s.board;
-        idle = sum < 1e-6f && !(ran && gate) ? std::min(idle + n, 1 << 28) : 0;
+        idle = sum < 1e-6f && !goes ? std::min(idle + n, 1 << 28) : 0;
         return idle > int(sr * 0.2);
     }
-
     void run(const Spec& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c) {
         take(s, c);
         hits = 0;
@@ -297,33 +440,41 @@ struct Unit::State {
             if (on == 0) gate = true;
             open = down ? 0.3 : off < n ? 0 : (off - n) * clk.inc16;
         }
-        const bool turns = runs && (gate || on < n);
-        if (runs) {
-            const bool jumped = !ran || std::fabs(clk.pos16 - expect) > 0.01, other = changed(s);
-            // (nobody at the crank: nothing need be worked out, and what is ringing may ring)
-            if (!turns) lost = true;
-            else if (jumped && gate) jump(clk.pos16, clk.inc16);
-            else if (jumped || lost || other) { have(pieceAt(clk.pos16)); find(clk.pos16); }
-            else if (piece[now].number != pieceAt(clk.pos16)) have(pieceAt(clk.pos16));
-            if (turns) lost = false;
-            expect = clk.pos16 + clk.inc16 * n;
+        const bool turns = runs && (gate || on < n), other = changed(s);
+        // By hand, with the song still or nobody at the crank: the clock goes at its own pace, and its escapement lets nothing go
+        const bool loose = !turns && (hand.arbor >= 0 || (begun && train.moves(works)));
+        const double inc = turns ? clk.inc16 : 1 / (SECONDS * sr);
+        double p = turns ? clk.pos16 : roam;
+        if (turns) {
+            const bool jumped = !ran || std::fabs(clk.pos16 - expect) > 0.01;
+            if (jumped && gate) jump(p, inc);
+            else if (jumped || lost || other || !begun || train.frozen) rejoin(p);
+            train.frozen = lost = false;
+        } else {
+            lost = true;
+            if (!begun || (other && loose)) { train.begin(works, 0); std::fill(train.speed, train.speed + ARBORS, 0.); begun = true; train.frozen = true; hold(); }
+            train.frozen = true;
+            p = roam = std::max(roam, double(train.at - 1) / STEPS);
+            if (roam > double(train.at) / STEPS + 0.01) p = roam = double(train.at) / STEPS;
         }
         if (!runs && ran) free();
         ran = runs;
-        pos = clk.pos16;
-        if (asleep(s, n) && struck == 0 && !turns) { std::fill_n(L, n, 0.f); std::fill_n(R, n, 0.f); return; }
+        expect = clk.pos16 + clk.inc16 * n;
+        pos = p;
+        const bool goes = turns || loose;
+        if (asleep(s, n, goes) && struck == 0 && !goes) { std::fill_n(L, n, 0.f); std::fill_n(R, n, 0.f); return; }
+        if (goes) go(p + inc * n);
         // the sample something happens on, or the end of the block and more
-        const auto when = [&](double at) { return int(std::clamp(std::ceil((at - clk.pos16) / clk.inc16 - 1e-5), -1., double(n) + 1)); };
+        const auto when = [&](double at) { return int(std::clamp(std::ceil((at - p) / inc - 1e-5), -1., double(n) + 1)); };
         for (int i = 0; i < n;) {
             int to = n;
             for (int k = 0; k < struck; ++k) { // by hand
                 const auto& q = c.struck->now[k];
                 const int at = q.at - c.struckFrom;
                 if (at == i && q.note >= CRANK) {
-                    int lane = q.note - s.low;
-                    while (lane < 0) lane += 12;
-                    while (lane >= TONGUES) lane -= 12;
-                    steel[0][lane].pluck(0.05f + 0.28f * (std::isfinite(c.velocity) ? std::clamp(c.velocity, 0.f, 1.f) : 0.5f));
+                    int comb = 0, lane = 0;
+                    nearest(s, q.note, comb, lane);
+                    steel[comb][lane].pluck(0.05f + 0.28f * (std::isfinite(c.velocity) ? std::clamp(c.velocity, 0.f, 1.f) : 0.5f));
                 } else if (at > i) to = std::min(to, at);
             }
             if (turns) {
@@ -331,34 +482,46 @@ struct Unit::State {
                 if (i == on) gate = true;
                 if (on > i) to = std::min(to, on);
                 if (off > i) to = std::min(to, off);
-                if (when(double(piece[now].number + 1) * PIECE) <= i) have(piece[now].number + 1);
-                const Piece& p = piece[now];
-                for (; next < p.events; ++next) {
-                    const int at = when(p.event[next].at);
+            }
+            if (goes) {
+                int gone = 0;
+                for (; gone < train.events; ++gone) {
+                    const Event& v = train.event[gone];
+                    const int at = when(v.at);
                     if (at > i) { to = std::min(to, at); break; }
                     acts = i;
-                    if (gate && !before(p.event[next])) act(p.event[next]);
+                    if ((loose || gate) && !(turns && before(v))) act(v, 0);
                     acts = -1;
                 }
-                const int end = when(double(p.number + 1) * PIECE);
-                if (end > i) to = std::min(to, end);
+                train.heard(gone);
             }
             sound(s, L + i, R + i, to - i);
             i = to;
         }
         if (off == n) { gate = false; free(); }
-        pos = clk.pos16 + clk.inc16 * n;
+        if (goes) pos = p + inc * n;
+        if (loose) roam = pos;
+    }
+    // the tongue that is on a key, or the same key an octave or more away
+    void nearest(const Spec& s, int note, int& comb, int& lane) const {
+        for (int octave = 0; octave < 11; ++octave) for (int way = 0; way < (octave ? 2 : 1); ++way) {
+            const int want = note + (way ? -12 : 12) * octave;
+            for (int q = 0; q < s.discs; ++q) for (int i = 0; i < TONGUES; ++i) if (int(std::floor(s.note[q][i] + 0.5f)) == want) { comb = q; lane = i; return; }
+        }
+        comb = 0;
+        lane = note % TONGUES;
     }
     void free() { for (auto& row : steel) for (Tongue& t : row) t.held = false; }
     static int until(double sixteenths, double inc) { return int(std::min(1e9, std::ceil(std::max(0., sixteenths) / inc - 1e-5))); }
     static constexpr int CRANK = 12, NONE = 2000000000;
-    static constexpr float STAND = 0.5f; // how much of the drum the board is given: it stands on it
+    static constexpr float STAND = 0.5f; // how much of a drum or a bell the board is given: it stands on it
     // what the board lends each tongue back, unless the tuning makes that too much
     static constexpr float SYMPATHY = 0.00001f;
 };
 
 Unit::Unit() = default;
 Unit::~Unit() { delete state.exchange(nullptr); }
+size_t Unit::bytes() { return sizeof(State); }
 void Unit::provision(const Spec&, double sr) {
     if (state.load(std::memory_order_acquire)) return;
     State* t = new State();
@@ -377,7 +540,15 @@ void Unit::reset() {
 }
 bool Unit::asleep() const {
     const State* t = state.load(std::memory_order_acquire);
-    return !t || (t->idle > int(t->sr * 0.2) && !(t->ran && t->gate));
+    return !t || (t->idle > int(t->sr * 0.2) && !(t->ran && t->gate) && t->hand.arbor < 0);
+}
+void Unit::touch(bool down, int arbor, float turn, float far) {
+    State* t = state.load(std::memory_order_acquire);
+    if (!t) return;
+    if (!down || arbor < 0 || arbor >= ARBORS) { t->hand.arbor = -1; return; }
+    if (t->hand.arbor != arbor) { t->hand.arbor = arbor; t->hand.to = t->goal = t->held = t->begun ? t->train.angle[arbor] : 0; t->idle = 0; }
+    t->hand.far = std::isfinite(far) ? std::clamp(double(far), 4., 40.) : 8;
+    if (std::isfinite(turn)) t->goal = t->held + std::clamp(double(turn), -1000., 1000.);
 }
 int Unit::hits(Hit* out) const {
     const State* t = state.load(std::memory_order_acquire);
@@ -387,42 +558,38 @@ int Unit::hits(Hit* out) const {
 }
 void Unit::report(Report& r) const {
     const State* t = state.load(std::memory_order_acquire);
-    r.on = t != nullptr && !t->fresh;
+    r.on = t != nullptr && !t->fresh && t->begun;
     if (!r.on) return;
     r.turning = t->ran && t->gate;
     r.pos16 = t->pos;
     r.out = t->sum;
-    r.drum = std::sqrt(t->skin.power());
-    for (int q = 0; q < WHEELS; ++q) for (int i = 0; i < TONGUES; ++i) r.ring[q * TONGUES + i] = std::sqrt(t->steel[q][i].power());
-    r.frames = r.events = 0;
-    if (!r.turning) return;
-    const Piece &is = t->piece[t->now], &was = t->piece[t->now ^ 1];
-    const bool two = was.number == is.number - 1;
-    const long last = long(std::floor(t->pos * SEEN / PIECE)), first = last - Report::FRAMES + 1;
-    r.from16 = double(first) * PIECE / SEEN;
-    for (long k = first; k <= last; ++k) {
-        const long in = k - is.number * SEEN;
-        const Frame none, &f = in >= 0 ? is.frame[std::min(long(SEEN), in)] : two && in >= -SEEN ? was.frame[in + SEEN] : none;
-        r.frame[r.frames++] = f;
-    }
-    const auto add = [&](const Event& e) {
-        if (e.kind == TOUCH || e.kind == LIFTED || State::before(e)) return;
-        if (r.events == Report::EVENTS) { std::copy(r.event + 1, r.event + Report::EVENTS, r.event); --r.events; }
-        r.event[r.events++] = e;
-    };
-    if (two) for (int k = 0; k < was.events; ++k) add(was.event[k]);
-    for (int k = 0; k < t->next && k < is.events; ++k) add(is.event[k]);
+    r.arbors = t->works.arbors;
+    r.owed = t->train.frozen ? 0 : float(t->train.behind(t->works) / PI_);
+    r.stalled = r.turning && r.owed > 1.2f && t->train.speed[0] < 0.5 && t->hand.arbor < 0;
+    std::copy(t->train.load, t->train.load + ARBORS, r.load);
+    for (int c = 0; c < CAMS; ++c) r.struck[c] = std::sqrt(t->anvil[c].what == Spec::SKIN ? t->anvil[c].skin.power() : t->anvil[c].struck.power());
+    for (int q = 0; q < DISCS; ++q) for (int i = 0; i < TONGUES; ++i) r.ring[q][i] = uint8_t(std::min(255.f, 512 * std::sqrt(t->steel[q][i].power())));
+    // (as far as the sound has come: the movement is a block ahead of it)
+    const long newest = (t->train.at - 1) / EVERY, last = std::min(newest, long(std::floor(t->pos * SEEN))), first = last - Report::FRAMES + 1;
+    r.frames = 0;
+    r.from16 = double(first) / SEEN;
+    for (long k = first; k <= last; ++k) r.frame[r.frames++] = t->film[size_t(k) & (State::FILM - 1)];
+    r.events = t->pasts;
+    std::copy(t->past, t->past + t->pasts, r.event);
 }
 
 std::vector<Event> happens(const Spec& s, double from16, double to16) {
     std::vector<Event> out;
-    const auto p = std::make_unique<Piece>();
-    for (long k = long(std::floor(from16 / PIECE)); double(k * PIECE) < to16 && out.size() < 40000; ++k) {
-        Train::solve(s.works, k, *p);
-        for (int i = 0; i < p->events; ++i) {
-            const Event& e = p->event[i];
-            if (e.at >= from16 && e.at < to16) out.push_back(e);
-        }
+    const auto t = std::make_unique<Train>();
+    const Hand none;
+    t->begin(s.works, long(std::floor(from16 * STEPS)) - Train::warm(s.works) * STEPS);
+    while (double(t->at) / STEPS < to16 + 0.5 && out.size() < 40000) {
+        t->step(s.works, none);
+        if (t->events < Train::QUEUE / 2 && t->at % STEPS) continue;
+        // (one that falls between two steps may yet be told: the last few wait)
+        int n = 0;
+        for (; n < t->events && t->event[n].at < double(t->at - 1) / STEPS; ++n) if (t->event[n].at >= from16 && t->event[n].at < to16) out.push_back(t->event[n]);
+        t->heard(n);
     }
     return out;
 }

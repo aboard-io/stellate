@@ -203,34 +203,51 @@ A track runs four heavy effects at once, and Drone Lab and Fourth Hand each coun
 
 ### Fourth Hand
 
-Fourth Hand is a watch that plays. Two wheels of pins turn with the song. The pins lift the tongues of a steel comb, and a hammer over a drum. It needs no notes: it plays wherever its track has a pattern, and stops when the song stops.
+Fourth Hand is a clockwork that plays. A weight pulls a train of gears, and what the gears carry makes the music: discs of pins pluck steel combs, and cams throw hammers at a drum, a bell or a block. It needs no notes. It turns wherever its track has a pattern, and stops when the song stops.
 
-![Fourth Hand: 1 where it starts from, 2 the clamp and the drive, 3 the two wheels, 4 the comb, 5 the drum and its hammer, 6 the flywheel, 7 the beat, 8 the pins of one wheel in a line](img/racks-fourth.png)
+![Fourth Hand: 1 the programs, 2 the scale of the combs, 3 the clamp, 4 the tray of parts, 5 the balance, whose stud sets the swing, 6 the first wheel, with the flywheel behind it, 7 the weight, 8 a disc of pins and its comb, 9 a hammer, 10 the part you opened, 11 one turn of that part](img/racks-fourth.png)
 
-To change what it plays:
+One tooth of the first wheel goes by in each sixteenth, so the number of teeth is the length of the loop. A disc with 16 teeth comes round once a bar in 4/4. One with 12 comes round in three beats, so the two play three against four, and meet again after three bars.
+
+To build a rhythm:
 
 1. Open **Fourth Hand** from the group **Whole instruments** in the Library.
 2. Click **Play**.
-   The wheels turn, and a red line goes across the strip at the bottom.
-3. Drag a pin in the strip at the bottom. Up is a higher note, and right is later.
-4. Click an empty place in the strip to put a pin in.
-5. Click **Right wheel** to see the pins of the other wheel.
+   The weight goes down and the wheels turn.
+3. Drag a **Pin disc** from the tray to the edge of a wheel.
+   The teeth meet, and the disc turns. It comes with four pins that play a chord.
+4. Drag **Teeth** to change how long its loop is.
+5. Click an empty place in the strip at the bottom to put a pin in. Up is a higher note, and right is later.
+6. Drag a **Hammer** to another wheel for a beat under it.
 
-To remove a pin, click it, and click **Take out**.
+Whatever is blue can be dragged: the cap in the middle of a part, the pins, the weight, the flywheel, and the stud that sets the swing. Drop a part on the middle of another to put both on one shaft.
 
-What is blue can be dragged. The comb gives a little each time it is lifted, so a low pin beside a high one can miss. Its dot in the strip is then an open ring. Click **Clamp the comb** to hold the comb still.
+Table: What is in the tray
+
+| Part | What it is for |
+| --- | --- |
+| **Gear** | Reaches a place further away. It does not change the length of the loops beyond it, because a tooth is still a sixteenth. Two gears on one shaft do: the second turns with the first, whatever its teeth. |
+| **Pin disc** | Plays notes on its own steel comb. |
+| **Hammer** | Strikes a drum, a bell or a block. |
+| **Step wheel** | Stands still, then moves on by one step in each turn, so what it drives changes in jumps and not all the time. |
+| **Chord cam** | Moves every comb to other notes at each stair, so the same pins play the next chord. |
+| **Adder** | Turns by half of one wheel and half of another. Two nearly equal speeds make a pattern that drifts away from its neighbour and comes back. |
+
+Hold a brass wheel to brake the music, and let go to hear it catch up with the song. A deep step on a cam is heavy to lift, and slows the train before each blow. Too much load stops it. The gears that carry the load turn red, and a line names the part that is stuck: use a heavier **Weight**, or a shallower step.
+
+A comb gives a little each time it is lifted, so a low pin beside a high one can miss. Click **Clamp the comb** to hold it still.
 
 Table: The jacks of Fourth Hand
 
 | Jack | Function |
 | --- | --- |
 | **CRANK** | With a cable here, the wheels turn only while the signal is high. |
-| **PITCH**, **GATE** | Plucks a tongue by hand. So does a key. |
+| **PITCH**, **GATE** | Plucks a tine by hand. So does a key. |
 | **WOOD**, **LEVEL** | More or less of the sounding board, and the loudness. |
-| **PLUCK**, **TONGUE** | A gate each time a tongue is plucked, and the pitch of that tongue. Use them to play another module. |
-| **BLOW** | A gate each time the hammer strikes the drum. |
+| **PLUCK**, **TONGUE** | A gate each time a tine is plucked, and its pitch. Use them to play another module. |
+| **BLOW** | A gate each time a hammer strikes. |
 
-To see every setting, with the felt, the drum's pitch and each pin as numbers, click **More**, then **All settings**.
+To see every setting, with each pin and step as numbers, click **More**, then **All settings**.
 
 ### Stellate 85
 

@@ -1939,21 +1939,27 @@ std::string Studio::statusJson(bool withTape) const {
         o += "],\"place\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.place[k], 3); }
         o += "],\"hz\":"; list(d.hz, drone::VOICES); o += ",\"node\":"; list(d.node, drone::NODES); o += ",\"insert\":"; list(d.insert, drone::INSERTS); o += ",\"out\":"; num(d.out); o += ",\"moved\":"; num(d.moved); o += ",\"blend\":"; num(d.blend); o += ",\"tick\":"; num(d.tick); o += ",\"open\":"; list(d.open, drone::VOICES); o += ",\"turns\":"; list(d.turns, drone::VOICES); o += '}';
     }
-    o += "],\"fourth\":["; // [t]: the Fourth Hand there, or null: { pos, on, from, frames [turned, shaft, comb, hammer ...],
-    // events [at, meant, how, wheel, pin, lane, kind ...], ring [each tongue], drum, out }
+    o += "],\"fourth\":["; // [t]: the Fourth Hand there, or null: { pos, on, from, owed, stalled, load [each arbor], frames [[each arbor's turn, 65536ths] ...],
+    // parts [comb, shaft, slid, hammers ... a frame], events [at, meant, how, wheel, pin, lane, kind ...], ring [each comb], struck, out }
     for (int t = 0; t < nt; ++t) {
         if (t) o += ',';
         const fourth::Report& d = s.fourth[t];
         if (!d.on) { o += "null"; continue; }
         bool first = true;
         const auto add = [&](double v) { if (!first) o += ','; first = false; num(v); };
-        o += "{\"pos\":"; num(d.pos16); o += ",\"on\":"; num(d.turning); o += ",\"from\":"; num(d.from16);
-        o += ",\"drum\":"; num(d.drum); o += ",\"out\":"; num(d.out); o += ",\"frames\":[";
-        for (int k = 0; k < d.frames; ++k) { const fourth::Frame& f = d.frame[k]; add(f.turned); add(f.shaft); add(f.comb); add(f.hammer); }
+        o += "{\"pos\":"; num(d.pos16); o += ",\"on\":"; num(d.turning); o += ",\"from\":"; num(d.from16); o += ",\"owed\":"; num(d.owed); o += ",\"stalled\":"; num(d.stalled);
+        o += ",\"out\":"; num(d.out); o += ",\"load\":[";
+        for (int k = 0; k < d.arbors; ++k) add(d.load[k]);
+        o += "],\"frames\":["; first = true;
+        for (int k = 0; k < d.frames; ++k) for (int i = 0; i < d.arbors; ++i) add(d.frame[k].turn[i]);
+        o += "],\"parts\":["; first = true;
+        for (int k = 0; k < d.frames; ++k) { const fourth::Frame& f = d.frame[k]; add(f.comb); add(f.shaft); add(f.slid); for (int16_t h : f.hammer) add(h); }
         o += "],\"events\":["; first = true;
         for (int k = 0; k < d.events; ++k) { const fourth::Event& e = d.event[k]; add(e.at); add(e.meant); add(e.how); add(e.wheel); add(e.pin); add(e.lane); add(e.kind); }
         o += "],\"ring\":["; first = true;
-        for (float v : d.ring) add(v);
+        for (const auto& row : d.ring) for (uint8_t v : row) add(v);
+        o += "],\"struck\":["; first = true;
+        for (float v : d.struck) add(v);
         o += "]}";
     }
     o += "],\"tabletop\":"; // THE TABLE (docs/TABLE.md): { t, things: [slot -> [loud, windX, windY, what it tells...]], loose: [[from, x, y, z, r, rolled]], out, thump, pos }

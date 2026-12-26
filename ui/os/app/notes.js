@@ -451,7 +451,7 @@ C.defs('notes', [
     run:(c,a)=>{ if (drawChoices[a.value] && (!c.mono || !a.value)) { U.roll.chord=a.value; U.roll.tool=0; } } },
   { id: 'track.snap', place: 'tracks.@track.snap', toggles: true, args: {}, label: 'SNAP TO SCALE', icon: 'scale', on: c => !!c.tr.snap, tip: 'Keep drawn notes in the scale', gen: () => ({}), run: c => [O.set(['tracks', c.t, 'snap'], c.tr.snap ? 0 : 1)] },
   { id: 'notes.transpose', args: { d: 'int' }, writes: ['tracks.*.patterns'], whyNot: 'Drum hits do not transpose', label: 'TRANSPOSE', icon: (c, a) => a.d < 0 ? 'noteLower' : 'noteRaise', tip: (c, a) => 'Transpose ' + (hasSel(c) ? 'the selected notes' : 'every note') + (a.d < 0 ? ' down' : ' up') + ' a semitone', requires: ['!drum'], gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }),
-    run: (c, a) => { const idx = hasSel(c) ? sel(c) : c.pat.notes.map((_, i) => i); return E.setNotes(c.s, c.t, c.p, idx, nt => ({ n: clamp(nt.n + a.d, 0, 127) })); } },
+    run: (c, a) => { const idx = hasSel(c) ? sel(c) : c.pat.notes.map((_, i) => i); if (!idx.length) Host.say('This pattern has no notes'); return E.setNotes(c.s, c.t, c.p, idx, nt => ({ n: clamp(nt.n + a.d, 0, 127) })); } },
   // (a note keeps what it is given: slide, accent, its words; WORDS writes the syllables onto the notes added as
   // words.set does, one an onset, so a sung line is one command)
   { id: 'note.add', args: { mono: 'bool?', notes: 'list', words: 'str|list?' }, label: 'DRAW A NOTE', icon: 'pencil', tip: 'Draw a note (or a chord)',

@@ -231,6 +231,7 @@ void TrackNets::watched(const List& l, int t, bool on) {
     looked = on;
     for (int i = 0; i < most; ++i) if (Shared* s = sounding(l, t, i)) s->run.watched(on);
 }
+void TrackNets::hear(const List& l, int t, uint32_t mark, const float* in, int n) { for (int i = 0; i < most; ++i) if (Shared* s = sounding(l, t, i)) s->run.hear(mark, in, n); }
 int TrackNets::says(const List& l, int t, float* out, int room) const {
     int n = 0;
     for (int i = 0; i < most; ++i) if (const Shared* s = sounding(l, t, i)) n += s->run.says(out + n, room - n);

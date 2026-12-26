@@ -16,7 +16,7 @@ was built, measured and left out.
 | FIELD CASE | ARP 2600 | a unit in a rack, on a MONO track, with cords | built |
 | ORRERY | Oberheim Matrix-12 | a unit in a rack, twelve voices | built |
 | DRONE LAB | our own drone room ([DRONE](DRONE.md)) | a unit in a rack, one for its track | built |
-| FOURTH HAND | our own going watch ([FOURTH HAND](FOURTH-HAND.md)) | a unit in a rack, one for its track, turned by the song | built |
+| FOURTH HAND | our own clockwork ([FOURTH HAND](FOURTH-HAND.md)) | a unit in a rack, one for its track, turned by the song | built |
 | WAVE CUBE | our own wave cubes ([CUBE](CUBE.md)) | a unit in a rack, as many voices as the track has | built |
 
 The makers' names are in this document only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
@@ -294,13 +294,14 @@ cords of a rack ([RACKS](RACKS.md), A lab is a unit with a state). Its waves are
 | CPU, one drone, any number of keys | 4.1% of a core, 6.0% in the browser's engine (as a track's instrument 3.1% and 4.4%) |
 | CPU, two drones in one rack | 6.5% of a core, 9.4% in the browser's engine |
 
-**FOURTH HAND.** Our own going watch as a unit (`src/stellate88/UnitFourth.cpp`): the instrument an insert plays, turned by the song's own place.
+**FOURTH HAND.** Our own clockwork as a unit (`src/stellate88/UnitFourth.cpp`): the instrument an insert plays, turned by the song's own place, with
+a finger on its wheels as on its own page (`fourthTouch`, by the module's name).
 
 | Measured (`tests/rack-fourth-whole.test.mjs`) | Here |
 | --- | --- |
-| Against the same watch as a track's instrument, over the start and two jumps | loudness within 1 dB, correlation over 0.97 |
-| CPU, one watch, the song running | 2.3% of a core, 3.6% in the browser's engine (as a track's instrument 1.9% and 2.9%) |
-| CPU, two in one rack | 3.2% of a core, 5.0% in the browser's engine. The slowest block of a hundred takes 0.25 ms of 2.7 |
+| Against the same one as a track's instrument, over the start and two jumps | loudness within 1 dB, correlation over 0.97 |
+| CPU, as a track's instrument, the song running, in the browser's engine | 2.5% of a core, 0.65 of it for what is on the plate |
+| The block in which the song jumps, its train turned ten sixteenths to catch the place | 0.2 ms of 2.7 |
 
 **STELLATE 85** (docs/STELLATE-85.md; `UnitEighty.cpp`, `lab-s85.js`): no classic, and the last of the instruments with a page of their own to stand in a rack.
 
