@@ -138,7 +138,7 @@ To add a part, and to take the bass out of the first:
 
 **Rename…** in the menu of a part gives it another name, such as Chorus.
 
-The browser keeps the song after each change. To have a copy that stays, choose **Keep a copy** in the menu of the song: see [Songs and files](files.md).
+The browser keeps the song after each change. To have it among your songs, choose **Save** in the menu of the song: see [Songs and files](files.md).
 
 ## Making a beat in SPL
 

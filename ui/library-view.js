@@ -140,7 +140,7 @@ function catalog(options, pictures, own = {}) {
 //   open(node, entry)      go into a studio, a lesson or a chapter
 //   done({ whole, track }) something was put in the song, or (whole) the song is another one
 //   draw(node, box)        a picture of its own, for what it draws better
-//   keep()                 keeps a copy of the song before another one takes its place
+//   keep()                 saves the song before another one takes its place
 //   like(entry)            the sounds that are like it
 //   corner(node, entry)    small buttons of its own, at the end of the line of the name
 // and for each preview, how: { auto: 'press' | 'hear', focus }.
@@ -220,7 +220,7 @@ function previews(host) {
       const ok = add || draft?.changed ? await draft.put(track, add)
         : await P.perform(now, true, {
           exec, active: () => active() && song() === before,
-          // (one step of undo brings the last song back; the Map keeps a copy of it as well)
+          // (one step of undo brings the last song back; the Map saves it as well)
           keep: () => host.keep?.()
         });
       if (ok === false || !active()) return;
