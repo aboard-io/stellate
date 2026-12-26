@@ -54,7 +54,7 @@ W.S88SurfaceFeedback = g => {
   }
   W.S88Feedback.use({
     screen, around, there, song, go, say: g.say,
-    openSong: src => g.openSong(W.S88SongSpl.build(src)),
+    openSong: src => { if (g.openSong(W.S88SongSpl.build(src))) g.leave(); },
   });
   W.S88App.feedback = W.S88Feedback; // (for the commands: ui/os/app/feedback.js)
 };
