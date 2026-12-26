@@ -271,6 +271,7 @@ interface WordInfo {
 interface WordSyl { w: string; ph?: string; word?: string }
 /** a word's sounds (W.pron): as sung here, where from, the dictionary's others, its rules */
 interface WordPron { word: string; ph: string; src: string; alts: string[]; rules: string }
+interface WordLine { text: string; left: string; notes: number; over: number; silent: boolean }
 /** WORDS, the lyrics over the notes (A.W: os/app/words.js) */
 interface WordsApi {
   LANGS: string[]; LANG_NAMES: string[]; SRC: Record<string, string>;
@@ -280,6 +281,12 @@ interface WordsApi {
   split(text: string, lang: string): WordSyl[]; splitNow(text: string, lang: string): Promise<WordSyl[]>;
   pron(word: string, lang: string): WordPron;
   onsets(pat: Pattern, only?: number[] | null): number[][]; lineText(pat: Pattern, groups: number[][]): string;
+  /** syllables as text; a pattern's words: over, the notes past the last word; left, the words past the last note */
+  join(toks: string[]): string; line(pat: Pattern): WordLine; sections(s: Song, t: number): (WordLine & { k: number; p: number })[];
+  /** the sections that play pattern p; a lyric as verses */
+  sharing(s: Song, t: number, p: number): number[]; verses(text: string): string[];
+  /** (os/app/singers.js) the choices; the one a track has; the most notes at once on it; the track of its echo or hum, or -1; the notes an echo has no room for */
+  HOWS: string[]; how(tr: Track): string; chords(tr: Track): number; second(s: Song, t: number): number; echoLoses(tr: Track): number;
   write(c: CommandCtx, idxs: number[], syl: (Partial<WordSyl> | null | undefined)[]): Op[]; retype(c: CommandCtx, i: number, value: unknown): Op[];
   target(c: CommandCtx, i: number): number; labels(c: CommandCtx): WordLabel[]; shows(tr: Track | null | undefined): boolean;
   menuItems(c: CommandCtx): MenuItem[]; pronItems(c: CommandCtx, word: string, x: Partial<WordInfo>): MenuItem[];

@@ -125,7 +125,7 @@ async function itemPut(t, i) {
   return s => {
     const tr = s.tracks[t], sound = w.host ? { patch: tr.patch, host: w.host } : add && tr.mode === 4 && (tr.clips || []).length ? { clips: tr.clips.concat([{ ...w.clips[0], at: endOf(s, tr.clips) }]) } : w;
     if (!sound.patch) delete sound.patch;
-    return { sound, ...(gm ? { card: true } : {}), ...(i.kind === 'voices' ? { lyric: 'la ah oh ee' } : {}) };
+    return { sound, ...(gm ? { card: true } : {}) };
   };
 }
 /** library item I for track T as the edits that put it there, for a song that is not the open one (the library's hearing song, ui/browse.js) */

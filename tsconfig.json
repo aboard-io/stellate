@@ -72,6 +72,7 @@
     "ui/os/app/arrange.js",
     "ui/os/app/song.js",
     "ui/os/app/words.js",
+    "ui/os/app/singers.js",
     "ui/os/app/mod.js",
     "ui/os/app/driver.js",
     "ui/os/app/chip.js",

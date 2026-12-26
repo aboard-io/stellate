@@ -94,13 +94,18 @@ W.onsets = (pat, only) => {
   const idx = only ? only.filter(i => pat.notes[i]) : pat.notes.map((_, i) => i);
   return S.onsets(idx.map(i => pat.notes[i])).map((/** @type {number[]} */ g) => g.map(k => idx[k]));
 };
-// the words on a line of notes as text to retype ("hal-le-lu-jah love - me")
+// syllables as text to retype ("hal-le-lu-jah love - me"): one that ends in a hyphen goes on into the next
+W.join = toks => toks.reduce((s, t, k) => {
+  const prev = k ? toks[k - 1] : '', on = prev.length > 1 && prev.endsWith('-') && prev[0] !== '/';
+  return s + (!k || on ? '' : ' ') + t;
+}, '');
+/** what each onset sings, '-' where it has no word @type {(pat: Pattern, groups: number[][]) => string[]} */
+const tokens = (pat, groups) => groups.map(g => g.map(i => W.text(pat.notes[i])).find(Boolean) || '-');
+// the words on a line of notes
 W.lineText = (pat, groups) => {
-  const toks = groups.map(g => { const n = pat.notes[g.find(i => W.text(pat.notes[i])) != null ? /** @type {number} */ (g.find(i => W.text(pat.notes[i]))) : g[0]]; return W.text(n) || '-'; });
+  const toks = tokens(pat, groups);
   while (toks.length && toks[toks.length - 1] === '-') toks.pop();
-  let s = '';
-  toks.forEach((t, k) => { const prev = k ? toks[k - 1] : ''; s += !k ? t : (prev.length > 1 && prev.endsWith('-') && prev[0] !== '/' ? '' : ' ') + t; });
-  return s;
+  return W.join(toks);
 };
 // a syllable as note fields (empty ones go)
 /** @type {(y: Partial<WordSyl> | null | undefined) => Partial<Note>} */
@@ -128,6 +133,48 @@ W.retype = (c, i, value) => {
   const pre = ownWords(c, []), d0 = pre.length ? O.applyAll(c.s, pre) : c.s;
   return pre.concat(E.setNotes(d0, c.t, c.p, [i], () => fields(y)));
 };
+// ======================================================================= the words of a section (docs/STELLATE88.md 21)
+// They are on its pattern's notes and nowhere else, and start at its first note. Notes past the last word hold its vowel, or are
+// silent; words past the last note are kept in the pattern (wordsLeft). So sections that share a pattern share its words.
+/** a pattern's onsets that are heard: those before its end @param {Pattern} pat */
+const heard = pat => W.onsets(pat, pat.notes.flatMap((n, i) => n.s < pat.len ? [i] : []));
+W.line = pat => {
+  const groups = heard(pat), toks = tokens(pat, groups), all = toks.length;
+  let n = all;
+  while (n && /^[-_]$/.test(toks[n - 1])) n--;
+  const left = pat.wordsLeft || '';
+  return { text: W.join(toks.slice(0, n).concat(left ? [left] : [])), left, notes: all, over: n ? all - n : 0,
+    silent: n < all && toks[n] === '_' };
+};
+W.sections = (s, t) => s.sections.map((x, k) => {
+  const p = E.sceneOf(s, k)?.pats[t] ?? -1, pat = s.tracks[t].patterns[p];
+  return { k, p: pat ? p : -1, ...(pat ? W.line(pat) : { text: '', left: '', notes: 0, over: 0, silent: false }) };
+});
+W.sharing = (s, t, p) => s.sections.flatMap((_, k) => p >= 0 && E.sceneOf(s, k)?.pats[t] === p ? [k] : []);
+/** syllables onto pattern p from its first note @type {(c: CommandCtx, p: number, syl: Partial<WordSyl>[], silent?: boolean) => Op[]} */
+const lay = (c, p, syl, silent) => {
+  const T = ['tracks', c.t], pat = c.tr.patterns[p], groups = heard(pat), left = syl.slice(groups.length);
+  const all = groups.map((_, k) => syl[k] || (silent && syl.length ? { w: '_' } : null));
+  const ops = W.write({ ...c, p, pat }, groups.flat(), all), over = W.join(left.map(W.text)).slice(0, 2000);
+  if ((pat.wordsLeft || '') !== over) ops.push(O.set([...T, 'patterns', p, 'wordsLeft'], over || undefined));
+  // (words of the track itself would go on over the patterns that have none)
+  if (c.tr.lyric) ops.push(O.set([...T, 'lyric'], ''), O.set([...T, 'word'], 0));
+  return ops;
+};
+/** several patterns' words, one after another @type {(c: CommandCtx, list: [number, Partial<WordSyl>[]][]) => Op[]} */
+const layAll = (c, list) => {
+  /** @type {Op[]} */ const ops = [];
+  let s = c.s;
+  for (const [p, syl] of list) { const o = lay({ ...c, s, tr: s.tracks[c.t] }, p, syl); ops.push(...o); s = O.applyAll(s, o); }
+  return ops;
+};
+// a lyric as verses: apart by an empty line, or else a line each. A line in [brackets] is a heading, and is not sung
+W.verses = text => {
+  const plain = String(text).slice(0, 8000).replace(/\r/g, '').replace(/^[ \t]*\[[^\]\n]*\][ \t]*$/gm, '').trim();
+  return plain.split(/\n[ \t]*\n/.test(plain) ? /\n(?:[ \t]*\n)+/ : /\n/).map(v => v.replace(/\s+/g, ' ').trim()).filter(Boolean);
+};
+/** the patterns of track t that have notes, in the order the song first plays them @param {Song} s @param {number} t */
+const inOrder = (s, t) => [...new Set(W.sections(s, t).map(x => x.p))].filter(p => p >= 0 && s.tracks[t].patterns[p].notes.length);
 const ARPA = /^\s*\/?\s*([A-Za-z]{1,2}[012]?\s*)+\/?\s*$/;
 // ======================================================================= the commands
 const hasNote = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.pat.notes[a.i];
@@ -139,17 +186,27 @@ C.defs('notes', [
   { id: 'words.set', args: { idxs: 'list', syl: 'list' }, label: 'WRITE THE WORDS', icon: 'pencil', when: (c, a) => !c.drum && Array.isArray(a.idxs) && a.idxs.length > 0 && a.idxs.every(i => !!c.pat.notes[i]) && Array.isArray(a.syl),
     tip: 'Put the syllables typed onto the notes, one a note', gen: (c, r) => c.pat.notes.length ? { idxs: c.pat.notes.map((_, i) => i).filter(() => r() < 0.7).concat([0]), syl: ['la', 'lu-', 'ly', '-', '_', 'oh'].slice(rnd(r, 3)).map(w => ({ w })) } : null,
     run: (c, a) => W.write(c, a.idxs, a.syl) },
-  // a whole lyric, over every pattern of the track in the order the song plays them, so a later scene goes on where the one before
-  // stopped; it starts again when it runs out. syl: its syllables where the caller has them from the engine
-  { id: 'words.flow', args: { syl: 'list?', text: 'str' }, writes: ['tracks'], label: 'WORDS OVER THE SONG', icon: 'pVoice', requires: ['!drum'], tip: 'A lyric over every pattern of this track, in the order the song plays them. No text takes the words away',
-    gen: (c, r) => ({ text: ['la lu- ly oh', 'river run', ''][rnd(r, 3)] }),
-    run: (c, a) => { const text = String(a.text).trim().slice(0, 2000), syl = !text ? [] : a.syl && a.syl.length ? a.syl : W.split(text, W.lang(c.tr)), ops = [O.set(['tracks', c.t, 'lyric'], text), O.set(['tracks', c.t, 'word'], 0)];
-      const order = [...new Set(c.s.sections.map(x => E.sceneOf(c.s, c.s.sections.indexOf(x))?.pats[c.t] ?? -1).concat(c.tr.cur || 0, c.tr.patterns.map((_, i) => i)))].filter(p => !!c.tr.patterns[p]);
-      let d = O.applyAll(c.s, ops), at = 0;
-      for (const p of order) { const tr = d.tracks[c.t], pat = tr.patterns[p], idxs = pat.notes.map((_, i) => i), n = W.onsets(pat).length; if (!n) continue;
-        const o = W.write({ ...c, s: d, tr, p, pat }, idxs, Array.from({ length: n }, (_, k) => syl.length ? syl[(at + k) % syl.length] : null)); at += n; ops.push(...o); d = O.applyAll(d, o); }
-      return ops; } },
-  { id: 'track.lyric', args: {}, label: 'LYRIC', noIcon: 'text', requires: ['!drum'], tip: 'The words a singing track takes, one a note, where its notes have none of their own', value: { path: c => ['tracks', c.t, 'lyric'] }, gen: (c, r) => ({ value: ['la lu ly', 'oh river', ''][rnd(r, 3)] }) },
+  { id: 'words.section', args: { k: 'int', silent: 'bool?', syl: 'list?', text: 'str' }, writes: ['tracks'], label: 'WORDS OF A SECTION', icon: 'pVoice',
+    tip: 'The words of a section, from its first note on. Sections with the same notes sing the same words',
+    when: (c, a) => !c.drum && (W.sections(c.s, c.t)[a.k]?.notes || 0) > 0,
+    whyNot: (c, a) => c.drum ? 'Drum hits sing no words' : c.s.sections[a.k] ? 'This track has no notes in that section' : 'There is no such section',
+    gen: (c, r) => { const l = c.drum ? [] : W.sections(c.s, c.t).filter(x => x.notes); return l.length ? { k: l[rnd(r, l.length)].k, text: ['la lu- ly oh', 'river run', ''][rnd(r, 3)], silent: r() < 0.3 } : null; },
+    run: (c, a) => {
+      const x = W.sections(c.s, c.t)[a.k], text = String(a.text).trim().slice(0, 2000);
+      return lay(c, x.p, !text ? [] : a.syl?.length ? a.syl : W.split(text, W.lang(c.tr)), a.silent ?? x.silent);
+    } },
+  // syl: the syllables of each verse, where the caller has them from the engine
+  { id: 'words.flow', args: { syl: 'list?', text: 'str' }, writes: ['tracks'], label: 'A WHOLE LYRIC', icon: 'pVoice', requires: ['!drum'],
+    tip: 'A whole lyric, a verse a section, each from its first note on. An empty line goes between verses. No text takes the words away',
+    when: c => !c.drum && inOrder(c.s, c.t).length > 0, whyNot: c => c.drum ? 'Drum hits sing no words' : 'This track has no notes in the song',
+    gen: (c, r) => ({ text: ['la lu- ly oh', 'river run\nriver stay', ''][rnd(r, 3)] }),
+    run: (c, a) => {
+      const verses = W.verses(a.text), at = inOrder(c.s, c.t), syl = verses.map((v, i) => a.syl?.[i]?.length ? a.syl[i] : W.split(v, W.lang(c.tr)));
+      if (!verses.length) return layAll(c, at.map(p => [p, []]));
+      // (more verses than sections: the last has them left over)
+      return layAll(c, at.slice(0, syl.length).map((p, i, l) => [p, i < l.length - 1 ? syl[i] : syl.slice(i).flat()]));
+    } },
+  { id: 'track.lyric', args: {}, label: 'LYRIC', noIcon: 'text', requires: ['!drum'], tip: 'Words for playing by hand, one a note. The words of a song are on its notes: words.section', value: { path: c => ['tracks', c.t, 'lyric'] }, gen: (c, r) => ({ value: ['la lu ly', 'oh river', ''][rnd(r, 3)] }) },
   { id: 'track.word', args: {}, label: 'NEXT WORD', noIcon: 'a number', requires: ['!drum'], tip: 'Which word of the lyric is sung next. 0 is the first', value: { path: c => ['tracks', c.t, 'word'] }, gen: (c, r) => ({ value: rnd(r, 8) }) },
   { id: 'note.word', args: { i: 'int' }, label: 'RETYPE THE SYLLABLE', icon: 'rename', requires: ['!drum', 'words.note'], tip: 'Retype what this note sings, or its sounds in slashes',
     prompt: { title: 'THE SYLLABLE', text: 'What this note sings. A hyphen after it goes on into the next note. Sounds go in slashes like /HH AY1/', value: (c, a) => W.text(c.pat.notes[a.i]), max: 64, upper: false },

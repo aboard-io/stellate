@@ -1094,7 +1094,7 @@
    ]
   },
   "track.lyric": {
-   "about": "Sets the words that a singing track takes, one for each note, where its notes have none of their own.",
+   "about": "Sets the words that a singing track takes when it is played by hand, one for each note. The words of a song are on its notes: see `words.section`.",
    "args": {
     "value": "The words, in small letters, apart by spaces."
    },

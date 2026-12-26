@@ -56,7 +56,7 @@ interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; 
 interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
-interface Pattern { /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
+interface Pattern { /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; /** words with no note to sing them (os/app/words.js) */ wordsLeft?: string; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
 /** the music of a clip, as a pattern keeps it beside its notes. hand: steps that were changed on one time round only (os/doc/cell-music.js) */
 interface ClipMusic extends Omit<Pattern, 'name' | 'spans' | 'srcs' | 'mangles' | 'lanes' | 'made' | 'id' | 'spare'> { mangles?: Mangle[]; lanes?: Lane[]; hand?: { at: number; notes?: Omit<Note, 's'>[]; lanes?: Record<string, number> }[] }
 /** a clip in a pattern that was written for one part, and where it is in its own music (os/doc/cells.js) */
@@ -86,10 +86,15 @@ interface Track {
   insert?: any; inserts?: any[]; decay?: number; dac?: string; tuning?: any; para?: string; paraTrig?: string; place?: Partial<PlaceSettings>; role?: string; sounds?: Sound[];
   /** the track whose instrument its notes play (-1 or none: its own) */
   playsInto?: number;
-  lang?: string; wordsFrom?: number; eq?: any; out?: number; vca?: number; free?: number; freeKind?: string; timeBase?: string; fps?: number; freeClips?: any[]; sendPre?: number[]; phase?: number; vid?: number; clips?: any[]; clock?: any;
+  lang?: string; wordsFrom?: number;
+  /** more than one note at a time on a track that sings, and the track whose echo or hum this one is (os/app/singers.js) */
+  manyVoices?: ManyVoices; voiceOf?: number;
+  eq?: any; out?: number; vca?: number; free?: number; freeKind?: string; timeBase?: string; fps?: number; freeClips?: any[]; sendPre?: number[]; phase?: number; vid?: number; clips?: any[]; clock?: any;
   /** the inputs and outputs, and the plug-ins the track keeps (os/app/host-io-commands.js) */
   arm?: number; monitor?: string; inputBus?: number; outputBus?: number; cueSend?: number[]; extPlugins?: any[];
 }
+/** beats: how much later an echo is; was: the singer's own settings, to go back to */
+interface ManyVoices { how: 'TOGETHER' | 'DOUBLE' | 'ECHO' | 'TOP' | 'HUM'; beats?: number; apart?: string; hum?: string; was?: { choir: number; harmony: number; mixed: number } | null }
 interface Scene { /** the scene it is a copy of, made for a clip (os/doc/cells.js) */ made?: string; id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string; /** its picture in the film (os/app/film.js) */ picture?: any }
 interface Section { /** cut from the one before it, which had so many bars; put after the end, for a clip (os/doc/cells.js) */ on?: number; grown?: number; transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[]; /** its own picture, and the change it comes in with (os/app/film.js) */ picture?: any; entrance?: any }
 /** a chord of a sequence. As the composer voices it (each optional): voicing, the notes in semitones from the root
@@ -288,7 +293,7 @@ interface S88EditsApi {
   removeNotes(s: Song, t: number, p: number, idxs: number[]): Op[];
   setNote(s: Song, t: number, p: number, i: number, fields: Partial<Note>): Op[];
   setNotes(s: Song, t: number, p: number, idxs: number[], fn: (n: Note, i: number) => Partial<Note>): Op[];
-  splitNotes(s: Song, t: number, p: number, idxs: number[], n?: number): Op[];
+  unsaid<N extends Partial<Note>>(n: N): N; splitNotes(s: Song, t: number, p: number, idxs: number[], n?: number): Op[];
   joinNotes(s: Song, t: number, p: number, idxs: number[]): Op[];
   // scenes and sections
   sceneOf(s: Song, k: number): Scene | undefined;
