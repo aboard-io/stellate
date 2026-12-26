@@ -48,6 +48,13 @@ inline const Tonguing* tonguingOf(bool brass, int wave) {
     }
 }
 
+// how long a player's breath lasts once a note is let go, seconds, from the release as written, ms (to a hundredth of it). Over a
+// reed three times as long: the lips close on it, and do most of the note's ending
+inline double breathOut(bool brass, int wave, float r) {
+    const bool reed = !brass && (wave < 10 || wave == 16 || wave == 17 || wave == 25);
+    return (reed ? 3 : 1) * double(r < 5 ? 5 : r) / 1000;
+}
+
 // one note of a run: how much of a run it is, how strong a place it has, and what the tongue does. The dice are the player's
 struct Touch {
     float run = 0;                       // 0 a note on its own .. 1 as quick as they come
