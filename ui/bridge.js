@@ -1335,12 +1335,16 @@ M.io = {
       if (hidden()) pause();
       else if (w.engineId < 0) start().catch(console.error);
     };
+    // (another engine is heard, a larger buffer's or one made again after a failure: it is asked in turn)
+    const again = () => { ++generation; watchersByEngine.delete(w.engineId); w.engineId = -1; start().catch(console.error); };
+    if (web) web.addEventListener('s88renewed', again);
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', visibility);
     visibility();
     return () => {
       if (w.stopped) return;
       w.stopped = true;
       watchersByLocal.delete(localId);
+      if (web && web.removeEventListener) web.removeEventListener('s88renewed', again);
       if (typeof document !== 'undefined') document.removeEventListener?.('visibilitychange', visibility);
       pause();
       syncStaleTimer();

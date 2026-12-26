@@ -1,0 +1,133 @@
+// WHAT CAN BE TURNED ON THE MAP ITSELF (docs/SHELLS.md, "The plan"): near enough for a finger, a channel has its mute, solo, volume,
+// pan and sends in it, an effect the two settings that one reaches for first, and the master its fader. Where the channel is out of
+// sight, a track has its mute, solo and volume under its name. They are the controls of the rest of the page, and what they change
+// goes the same way. Nearer still, or by a press beside them, the thing itself opens. Defines window.S88SurfaceNear(g).
+(function (W) {
+'use strict';
+const M = W.S88, P = W.S88Plain, msg = W.S88L10n.t, { h } = P, S = () => M.song, busy = x => !!x && x.type !== 'OFF';
+/** how high the names of the stages are that are held along the top */ const TOP = 26;
+const coarse = W.matchMedia('(pointer: coarse)');
+/** a row of controls, in px: a finger needs more than a mouse */ const rowOf = () => coarse.matches ? 44 : 26;
+/** two knobs side by side, with their names */ const KNOBS = { w: 156, h: 88 };
+
+W.S88SurfaceNear = g => {
+const { mute, solo, volume, place } = g.TR, { fader } = P, { toLevel, toUp, dbText, INK } = W.S88DawTracks;
+const nameOf = t => g.nice(S().tracks[t].name);
+/** the settings of an effect that matter most, by the look that the control of each has: large ones first */
+const SIZES = 'LMS';
+const chief = l => [...l].sort((a, b) => SIZES.indexOf(W.S88Controls.look(a).size) - SIZES.indexOf(W.S88Controls.look(b).size)).slice(0, 2);
+
+// ======================================================================= what there is, and how much room it needs
+/** how much of the foot of an effect's card its knobs take, of a card so large. The picture has the rest */
+const footOf = (w, h) => w >= KNOBS.w && h >= KNOBS.h + 56 ? KNOBS.h : 0;
+/** an effect of a track, or a shared one */
+function knobs(at, x) {
+  const color = at.t == null ? INK : g.color(at.t), o = { size: 'S', color };
+  if (at.fx != null) return g.sharedKnobs(at.fx, o).filter(e => e.matches('[role=slider]')).slice(0, 2);
+  const { params = [], mix } = M.INSERT_TYPES.find(q => q.name === x.type) || {}, path = ['tracks', at.t, 'inserts', at.slot];
+  const all = params.map((q, j) => ({ ...q, j, k: q.id })).filter(q => !q.list && M.insertUses(x, q.id));
+  const l = chief(all).map(q => g.paramKnob([...path, 'p', q.j], q, o));
+  return l.length > 1 ? l : [...l, g.K(msg('daw-amount'), [...path, 'mix'], { ...o, def: mix ?? 100 })];
+}
+const row = (name, control, cls = '') => h('div', { class: 'near-row' + cls }, name && h('span', { 'aria-hidden': 'true' }, name), control);
+/** A channel: as many rows as there is room for, and all of the sends or none. narrow: the volume has a row of its own, as on a
+ * phone, where a channel is higher than it is wide */
+function strip(t, n, narrow) {
+  const tr = S().tracks[t], name = nameOf(t), path = ['tracks', t], sends = sendsOf();
+  const keys = [mute(t, name, tr), solo(t, name, tr)], loud = volume('near.lv' + t, name, [...path, 'level'], tr.level, g.color(t));
+  return [
+    h('div', { class: 'near-row' + (narrow ? ' both' : '') }, keys, !narrow && loud), narrow && row('', loud),
+    n > 1 && row(msg('track-pan'), place('near.pn' + t, name, [...path, 'pan'], tr.pan), narrow ? ' over' : ''),
+    ...(n > 2 ? sends : []).map(([f, i]) => row(g.nice(f.type), P.slider({ id: `near.send${t}.${i}`, label: msg('mixer-send-of', { name, to: g.nice(f.type) }),
+      value: tr.sends?.[i] || 0, def: 0, max: 100, color: INK, set: g.set([...path, 'sends', i], 'SEND'), done: g.paint }))),
+  ];
+}
+const sendsOf = () => S().fx.map((f, i) => [f, i]).filter(([f]) => busy(f));
+const narrow = (w, high) => high > w && w < 2 * rowOf() + 76;
+function rowsIn(w, high) {
+  const R = rowOf(), n = Math.floor((high - 6) / R), all = 2 + sendsOf().length;
+  if (narrow(w, high)) return w < (coarse.matches ? 92 : 66) ? 0 : Math.max(0, Math.min(n - 1, 2));
+  return w < 2 * R + 76 || n < 1 ? 0 : n >= all ? all : Math.min(n, 2);
+}
+const head = t => {
+  const tr = S().tracks[t], name = nameOf(t);
+  return [h('div', { class: 'near-row' }, mute(t, name, tr), solo(t, name, tr)), h('div', { class: 'near-row' }, volume('near.lv' + t, name, ['tracks', t, 'level'], tr.level, g.color(t)))];
+};
+const master = () => [fader({ id: 'near.master', label: msg('daw-master'), value: toUp(S().master), def: toUp(80), max: 100, color: INK,
+  format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'MASTER')(toLevel(up), drag), done: g.paint })];
+
+/** the cards that are near enough now: [name, the box, what is in it, whether it stands with the names at the left] */
+function cards(at, edge) {
+  const out = [], seen = q => q && q.x < at.w && q.y < at.h && q.x + q.w > edge && q.y + q.h > TOP;
+  S().tracks.forEach((tr, t) => {
+    const channel = at.of(`t${t}.strip`), n = seen(channel) ? rowsIn(channel.w, channel.h) : 0;
+    if (n) {
+      const slim = narrow(channel.w, channel.h);
+      out.push([`strip${t}.${n}${slim ? '.slim' : ''}`, channel, () => strip(t, n, slim)]);
+    }
+    // (its name stands in the middle of what is seen of it, and they stand under that)
+    const lane = at.of('t' + t), R = rowOf(), top = lane && Math.max(0, lane.y), high = lane ? Math.min(at.h, lane.y + lane.h) - top : 0, middle = top + high / 2;
+    if (!n && edge >= 2 * R + 16 && high / 2 >= 2 * R + 16) out.push(['head' + t,
+      { x: Math.max(0, lane.x) + 14, y: middle + 12, w: edge - 22, h: 2 * R }, () => head(t), true]);
+    const chain = at.of(`t${t}.effects`);
+    if (!seen(chain)) return;
+    const { w, gap } = W.S88SurfacePlan.slots(chain.w), foot = footOf(w, chain.h);
+    if (foot) (tr.inserts || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x)).slice(0, M.MAX_INSERTS).forEach(({ x, slot }, i) => {
+      const q = { x: chain.x + i * (w + gap), y: chain.y + chain.h - foot, w, h: foot };
+      if (seen(q)) out.push([`fx${t}.${slot}`, q, () => knobs({ t, slot }, x)]);
+    });
+  });
+  S().fx.forEach((f, i) => {
+    const q = at.of('bus' + i), foot = seen(q) && busy(f) ? footOf(q.w, q.h) : 0;
+    if (foot) out.push(['bus' + i, { ...q, y: q.y + q.h - foot, h: foot }, () => knobs({ fx: i }, f)]);
+  });
+  const whole = at.of('master');
+  if (seen(whole) && whole.w >= 96 && whole.h >= 220) out.push(['master', whole, master]);
+  return out;
+}
+
+// ======================================================================= put where they are
+/** @type {Map<string, { el: HTMLElement, made: number, w: number, h: number }>} */ const now = new Map();
+let things = null, names = null, home = null;
+/** BOX: over the map. edge: where the names at the left end that are held there. True: there is more to make */
+function put(box, at, edge) {
+  if (home !== box) {
+    home = box;
+    now.clear();
+    box.replaceChildren(things = h('div', { class: 'near pl' }), names = h('div', { class: 'near pl' }));
+  }
+  things.style.clipPath = `inset(${TOP}px 0 0 ${Math.max(0, edge)}px)`;
+  names.style.clipPath = `inset(${TOP}px 0 0 0)`;
+  const list = cards(at, edge), ids = new Set(list.map(q => q[0]));
+  for (const [id, { el }] of now) if (!ids.has(id) && !(P.dragging && el.contains(document.activeElement))) { el.remove(); now.delete(id); }
+  let late = false;
+  const until = performance.now() + 4;
+  for (const [id, q, make, held] of list) {
+    let one = now.get(id);
+    // (what a hand is on stays as it is. A song that has changed has other values, and they are made anew, a few in a frame)
+    if (!one || one.made !== g.tick && !P.dragging) {
+      if (late) return true;
+      const el = one?.el || h('div', { class: 'near-card ' + id.replace(/[\d.].*$/, ''), role: 'group', 'aria-label': labelOf(id) });
+      const focus = el.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+      el.replaceChildren(...make().filter(Boolean));
+      if (focus) [...el.querySelectorAll('[data-k]')].find(e => e.dataset.k === focus)?.focus({ preventScroll: true });
+      if (!one) (held ? names : things).append(el);
+      late = performance.now() > until;
+      now.set(id, one = { el, w: one?.w || 0, h: one?.h || 0, made: g.tick });
+    }
+    const { style } = one.el;
+    style.transform = `translate(${q.x}px, ${q.y}px)`;
+    if (one.w !== q.w) style.width = (one.w = q.w) + 'px';
+    if (one.h !== q.h) style.height = (one.h = q.h) + 'px';
+  }
+  return false;
+}
+function labelOf(id) {
+  const [, kind, n, slot] = /^([a-z]+)(\d*)\.?(\d*)/.exec(id);
+  if (kind === 'master') return msg('daw-master');
+  if (kind === 'bus') return g.nice(S().fx[n].type);
+  return kind === 'fx' ? nameOf(n) + ', ' + g.nice(S().tracks[n].inserts[slot].type) : nameOf(n);
+}
+return { put, footOf };
+};
+})(window);

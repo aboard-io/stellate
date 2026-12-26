@@ -1,4 +1,5 @@
 #include "Struck.h"
+#include "Touch.h"
 #include "Maths.h"
 #include <algorithm>
 #include <cmath>
@@ -80,10 +81,12 @@ void blow(Hit& h, const Skin& s, const Play& p, double force, int from = 0, int 
         for (float& g : h.push) g *= left;
         h.hand = 0; h.handStep = float(1000 / (ms * p.sr));
     }
+    touch::Dice own(p.hit + 104729u * uint32_t(h.blows)); // (this blow's own, by the player: Touch.h)
     for (int j = from; j < std::min(s.nMode, from + count); ++j) {
         double g = 0; for (int i = 0; i < s.nStroke; ++i) g += w[i] * s.g[i][j];
         const double f = s.hz[j]; // (the blow's spectrum against the mf one's the sizes were measured at)
         g *= amp * std::sqrt((1 + (f / fm) * (f / fm)) / (1 + (f / fc) * (f / fc))) * (1 + .05 * dice(h));
+        if (p.loose > 0) g *= s88m::pow(10., double(p.loose) * own.throw_() / 20);
         if (s.vary > 0) g *= s88m::pow(10., s.vary * double(bell(h)) / 20);
         if (s.ph[j] != 0) { h.zr[j] += float(g * s88m::sin(s.ph[j])); h.zi[j] -= float(g * s88m::cos(s.ph[j])); }
         else if (ms > 0) h.push[j] += float(-g); else h.zi[j] += float(-g); // (let go from rest: a sine, from nothing)

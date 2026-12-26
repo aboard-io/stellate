@@ -115,16 +115,32 @@ function found() {
     const says = x => id && x.family && x.family !== x.says ? families.title(x.family) : x.says;
     const rows = items.slice(0, n).map(x =>
       option({ ...x, on: isChosen(x) }, () => x.go && !/^manual\./.test(x.id) ? x.go() : press(x), says(x)));
-    if (items.length > n) {
-      const rest = h('div', { role: 'option', tabindex: -1, class: 'more', 'aria-selected': 'false' },
-        msg('app-all', { n: items.length }));
-      rest.onclick = () => { more = name; draw(); options()[0]?.focus(); };
-      rows.push(rest);
-    }
+    if (items.length > n) rows.push(restOf(name, items.length));
     const head = 'found-' + k;
     return h('div', { role: 'group', 'aria-labelledby': head },
       h('h3', { id: head }, name, h('small', {}, items.length)), rows);
   });
+}
+// The studios are one list, with the rooms of the song first: a press goes into one, so each is two presses from the song
+const HALLS = ROOT + '/studios', LONG = 24; // (LONG: a group with more than that shows its first few, and All)
+const halls = () => !words && !chosen && node === HALLS;
+function hallList() {
+  const kinds = B.shelves.find(s => s.id === 'studios')?.families || [];
+  const all = [{ name: msg('studio-rooms'), items: page.rooms() }, ...kinds.map(f => ({ name: families.title(f.name), items: f.items }))];
+  // (the many lessons come after what one goes to play with)
+  all.sort((a, b) => (a.items.length > LONG) - (b.items.length > LONG));
+  return all.filter(x => x.items.length).map(({ name, items }, k) => {
+    const some = items.length > LONG && more !== name ? items.slice(0, FEW) : items;
+    const rows = some.map(x => option({ ...x, says: '' }, () => x.go ? x.go() : page.open(null, x)));
+    if (some !== items) rows.push(restOf(name, items.length));
+    return h('div', { role: 'group', 'aria-labelledby': 'hall-' + k }, h('h3', { id: 'hall-' + k }, name, h('small', {}, items.length)), rows);
+  });
+}
+/** the rest of a group that shows its first few */
+function restOf(name, n) {
+  const rest = h('div', { role: 'option', tabindex: -1, class: 'more', 'aria-selected': 'false' }, msg('app-all', { n }));
+  rest.onclick = () => { more = name; draw(); options()[0]?.focus({ preventScroll: true }); };
+  return rest;
 }
 const isChosen = x => chosen ? chosen.id === x.id : /^manual\./.test(x.id) && node === 'lib/manual/' + x.id.slice(7);
 const options = () => [...list.querySelectorAll('[role=option]')];
@@ -160,14 +176,14 @@ for (const kind of ['pointercancel', 'dragend']) addEventListener(kind, lifted, 
 function draw(first) {
   if (shut) return;
   if (held(redraw)) return;
-  const on = !!words || !view;
+  const on = !!words || !view || halls();
   const had = list.contains(document.activeElement) && document.activeElement.dataset.id;
   const at = first ? 0 : list.scrollTop;
   if (!words) { g.found = null; status.textContent = ''; }
   list.hidden = !on;
   list.setAttribute('aria-busy', String(!view && node !== ROOT));
-  list.replaceChildren(...(words ? found() : on && node === ROOT ? shelves() : []));
-  el.classList.toggle('searching', !!words);
+  list.replaceChildren(...(words ? found() : halls() ? hallList() : on && node === ROOT ? shelves() : []));
+  el.classList.toggle('searching', !!words || halls());
   const rows = options(), here = rows.find(r => r.getAttribute('aria-selected') === 'true') || rows[0];
   if (here) here.tabIndex = 0;
   list.scrollTop = at;
@@ -281,7 +297,7 @@ const columns = () => ({
     auto = '';
     return current;
   },
-  moved() { heading(); mark(); }
+  moved() { if (halls() === list.hidden) draw(); heading(); mark(); }
 });
 
 // A thing far down is reached by the chunks on the way to it, one after another.

@@ -14,8 +14,10 @@ type Op = SetOp | SpliceOp | MoveOp;
 interface Note {
   s: number; n: number; l?: number; v?: number; p?: number; c?: number; r?: number; o?: number; g?: number; a?: number;
   id?: number; lines?: SubLine[]; group?: number; place?: number;
-  w?: string; ph?: string; cl?: number; rv?: number; f?: number; x?: { b?: number[]; p?: number[]; y?: number[] };
+  w?: string; ph?: string; cl?: number; rv?: number; f?: number; j?: number; x?: { b?: number[]; p?: number[]; y?: number[] };
 }
+/** the score player (docs/SCORE-PLAYER.md), in steps from the song's start: phrases' beginnings, [step, track] who has the tune, and by track [step, velocity, ...] the printed swells */
+interface ScorePlay { amount?: number; phrases?: number[]; tune?: number[][]; loud?: number[][] }
 interface Mangle { type: string; on?: number; p?: Record<string, any>; prog?: number }
 interface Lane { handles?:number[]; steps?:number; tail?:number[]; dst: string; vals: number[]; play?: string; on?: number; shape?: string; intensity?: number }
 interface SubLine { from: number; when: 'PLAYS' | 'RESTS'; then: 'PLAY' | 'STOP' }
@@ -114,7 +116,7 @@ interface SongData {
   /** the film: its own strip of scenes, or following the music (os/app/film.js) */
   film?: any;
   v?: number; name?: string; id?: string; bpm?: number; swing?: number; swingDiv?: number; key?: number; scale?: string; tuning?: any;
-  master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number; to?: string }[]; swell?: number; meter?: { num: number; den: number; groups?: number[]; unmetered?: number; cycleName?: string; step?: number; turned?: number } | null;
+  master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number; to?: string }[]; swell?: number; play?: ScorePlay | null; meter?: { num: number; den: number; groups?: number[]; unmetered?: number; cycleName?: string; step?: number; turned?: number } | null;
   theory?: {
     rhythm: string; scale: string; tuning: string; guide?: string; example?: string; own?: WorldThing[];
   } | null;
@@ -170,15 +172,15 @@ interface FoldReport { name: string; how: string; into: string; sound?: number }
 /** an undo step (store.js): the ops, and the ops that undo them */
 interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean }
 /** how a dispatch is remembered (store.js) */
-interface DispatchOpts { label?: string; history?: boolean; source?: 'user' | 'engine'; merge?: string | null }
+interface DispatchOpts { label?: string; history?: boolean; played?: boolean; source?: 'user' | 'engine'; merge?: string | null }
 /** ui/os/doc/store.js: window.S88Doc */
 interface S88DocApi {
   checkpoint(): () => void;
   refuseEdit?: () => boolean;
   /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
-  rules: ((was: Song | null, is: Song) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
+  rules: ((was: Song | null, is: Song, ops?: Op[]) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
-  listeners: ((why: string, applied: Op[], recorded: Op[]) => void)[];
+  listeners: ((why: string, applied: Op[], recorded: Op[], more?: { played?: boolean }) => void)[];
   rules: ((was: any, is: any) => any)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
   load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean }): boolean;

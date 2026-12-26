@@ -15,6 +15,7 @@ function mountMap(box, app) {
   const el = h('div', { class: 'za-map', 'data-key': 'map' }), legend = h('div', { class: 'za-legend', hidden: true });
   el.setAttribute('aria-description', app.words('mapHelp'));
   box.append(legend, el);
+  /** the controls in things, each plug-in's in a box of its own @type {Map<string, HTMLElement>} */ const uses = new Map();
   /** what the map does because the state says so is not told back */ let led = false;
   /** what it was last sent to open */ let sent = '';
   /** what was chosen when it last went by that */ let was = /** @type {string | null} */ (null);
@@ -59,21 +60,50 @@ function mountMap(box, app) {
       more = q.live;
     }
     for (const how of /** @type {const} */ (['live', 'ruler'])) for (const q of now) if (q[how]) more = lively(q, how, shown, win, unit, api.draw.measure, out) || more;
+    more = used(now, shown, win, unit) || more;
     if (more) requestAnimationFrame(() => map.wake());
     return now.length ? out.concat(overlaid(now, { shown, win, unit: api.model.unit * app.look.scale, look: app.look, way,
       measure: api.draw.measure, sign: app.signOf })) : [];
   };
 
+  /** the controls that plug-ins have in things, put where those are now. While something opens there are none
+   * @param {any[]} now @param {any[]} shown @param {any} win @param {number} unit */
+  function used(now, shown, win, unit) {
+    let more = false;
+    // (what a plug-in says is made anew when the things change, and its controls stay)
+    const mine = new Map(now.filter(q => q.controls).map((q, i) => [q.whose + ' ' + i, q]));
+    for (const [name, e] of uses) if (!mine.has(name)) { e.remove(); uses.delete(name); }
+    for (const [name, q] of mine) {
+      let e = uses.get(name);
+      if (!e) uses.set(name, e = el.appendChild(h('div', { class: 'atlas-uses' })));
+      e.hidden = !['free', 'approach'].includes(map?.lock.state ?? '');
+      if (e.hidden) continue;
+      e.style.zoom = String(unit);
+      try {
+        more = !!q.controls(e, placesOf(shown, win, unit)) || more;
+      } catch (x) {
+        q.controls = null;
+        app.blame('overlay.throws', `${q.whose} controls`, x, '');
+      }
+    }
+    return more;
+  }
+  /** where things are in px of the window at type 1 @param {any[]} shown @param {any} win @param {number} unit */
+  function placesOf(shown, win, unit) {
+    const by = new Map(shown.map(s => [s.id, s]));
+    const of = (/** @type {string} */ id) => {
+      const s = by.get(id);
+      return s ? { x: s.x / unit, y: s.y / unit, w: s.w / unit, h: s.h / unit } : null;
+    };
+    return { of, w: win.w / unit, h: win.h / unit };
+  }
+
   /** what a plug-in draws over the map at each frame. After a fault it draws no more
    * @param {any} q @param {'live' | 'ruler'} how @param {any[]} shown @param {any} win @param {number} unit @param {any} measure @param {any[]} out */
   function lively(q, how, shown, win, unit, measure, out) {
-    const by = new Map(shown.map(s => [s.id, s])), w = win.w / unit, h = win.h / unit;
+    const { of, w, h } = placesOf(shown, win, unit);
     let more = false;
     try {
-      const of = (/** @type {string} */ id) => {
-        const s = by.get(id);
-        return s ? { x: s.x / unit, y: s.y / unit, w: s.w / unit, h: s.h / unit } : null;
-      };
       const d = drawing(pen => { more = !!q[how](pen, { of, w, h }); }, null, w, h, { measure, look: app.look, budget: 2000,
         paint: name => app.look.names[q.whose + ':' + name] || app.look.names[name] || name });
       if (d.marks.length) out.push(Object.assign(placed(d, { x: 0, y: 0, unit, id: `${q.whose} ${how}` }), how === 'ruler' && { top: true }));
@@ -191,6 +221,7 @@ function mountMap(box, app) {
     },
     /** things have come, or are elsewhere now */ news() { ways.clear(); if (app.overlays().length) map.wake(); },
     /** what is drawn or said on things is another */ again() { faces.clear(); ways.clear(); map.wake(); },
+    /** something else is in front of it, or it is seen again */ rest() { map.rest(true); }, wake() { map.rest(false); },
     close() { map.close(); el.remove(); legend.remove(); },
   };
 }

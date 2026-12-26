@@ -43,6 +43,8 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - `alone(src)`: true for a script that only puts a song. `plain(song)`: a song to compare.
 - **`S88GmTable`**: the single General MIDI table (programs 0..127 and drum kit 128): which sound plays each (`model`, `synth`, or `network`), its measured loudness trim and reason, and `patch(p, opts)`.
 - **`S88Score`**: notes from or for another program, as one plain score: `toSong(score, {patches, kits, into})`, `fromSong(song, {from, to})`, the General MIDI sounds and drums.
+- **`S88ScoreMarks`**: what the signs in a score ask for, and what the score player goes by (docs/SCORE-PLAYER.md).
+- **`S88ScoreFollow`**: a score's phrases, tune, swells and tempo go with its sections and tracks, whatever moves them.
 - **`S88MidiFile`**: that score as a Standard MIDI File: `read(bytes, name)`, `write(score)`, `split(score)`.
 - **`S88MusicXml`**: that score as MusicXML: `open(bytes, name)` (an .mxl too), `read(text)`, `write(score)`.
 
@@ -62,6 +64,8 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - `gm-table.js`
 - `note-score.js`
 - `midi-file.js`
+- `score-marks.js`
+- `score-follow.js`
 - `musicxml.js`
 
 Uses: engine (its tables) and music. The kernel calls up to no page: where a page's logic is needed, it offers a hook.

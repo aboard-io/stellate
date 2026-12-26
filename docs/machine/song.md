@@ -366,9 +366,11 @@ The commands are `chord.add`, `chord.deg`, `chord.q`, `chord.beats`, `chord.sugg
 | LATE | moves little at first and most at the end |
 | EARLY | moves most at first |
 
-The song's own `bpm` plays before the first point. The last point's holds to the end. A point with no `to` is an older song's and steps.
+The song's own `bpm` plays before the first point. The last point's holds to the end. A point with no `to` is an older song's and steps. If any point stands inside a bar, all of them are kept to the sixteenth.
 
 `swell`, -50 to 50, leans the time inside every bar. A sixteenth at place x of the bar lasts `1 - swell/100 * sin(2πx)` of its usual length. The bar as a whole takes as long as before.
+
+A score's players wait together at the ends of phrases ([the score player](../SCORE-PLAYER.md)). Those waits are in the curve too.
 
 The time of a place is the sum of the lengths before it, so every note, note end and clock tick falls on the same sample whatever the host's block size, and each pass of the song is the same. The curve belongs to the arrangement. A looped scene plays at the song's `bpm` and keeps the swell. A tempo from the host or from a MIDI clock wins over both. A song longer than 16384 bars keeps the steady clock.
 

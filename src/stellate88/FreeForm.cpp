@@ -196,10 +196,11 @@ float FreeFormEngine::fadeGain(double t, double dur, double fadeIn, double fadeO
     return g;
 }
 
-double FreeFormEngine::secondsToBeats(const Song& s, double sec) {
+double FreeFormEngine::secondsToBeats(const Song& s, double sec, double outside) {
     if (sec <= 0.0) return 0.0;
+    if (outside > 0) return sec * outside / 60;
     if (s.curve.on()) {
-        return s.curve.place(sec) / 4.0;
+        return s.curve.place(s.curve.perBpm() ? sec * s.bpm : sec) / 4.0;
     }
     if (!s.tempo.empty()) {
         double rem = sec;
@@ -229,10 +230,11 @@ double FreeFormEngine::secondsToBeats(const Song& s, double sec) {
     return sec * std::clamp(s.bpm, 20.0, 300.0) / 60.0;
 }
 
-double FreeFormEngine::beatsToSeconds(const Song& s, double beats) {
+double FreeFormEngine::beatsToSeconds(const Song& s, double beats, double outside) {
     if (beats <= 0.0) return 0.0;
+    if (outside > 0) return beats * 60 / outside;
     if (s.curve.on()) {
-        return s.curve.at(beats * 4.0);
+        return s.curve.at(beats * 4.0) / (s.curve.perBpm() ? s.bpm : 1);
     }
     if (!s.tempo.empty()) {
         double rem = beats;
@@ -317,7 +319,7 @@ int FreeFormEngine::flushActiveNotes(FreeMidiEvent* out, int maxOut) {
 }
 
 int FreeFormEngine::collectMidi(const Song& s, double sec0, double sec1, double beat0, double beat1,
-                                int blockFrames, FreeMidiEvent* out, int maxOut) {
+                                int blockFrames, FreeMidiEvent* out, int maxOut, double outside) {
     int count = 0;
     if (!out || maxOut <= 0 || blockFrames <= 0) return 0;
 
@@ -388,8 +390,10 @@ int FreeFormEngine::collectMidi(const Song& s, double sec0, double sec1, double 
                             e.chan = n.chan;
                             strokes = (strokes + 1) % 0x3FFFFFFFu;
                             e.own = STROKE + strokes;
+                            const auto place = [&](double x) { return (useBeats ? x : secondsToBeats(s, x, outside)) * 4; };
+                            e.at = place(onT); e.len = float(place(offT) - e.at);
                             out[count++] = e;
-                            *a = { t, uint8_t(e.note), 1, useBeats, n.chan, offT, e.own };
+                            *a = { t, uint8_t(e.note), 1, useBeats, n.chan, onT, offT, e.own };
                         }
                     }
                 }
@@ -424,6 +428,7 @@ int FreeFormEngine::collectMidi(const Song& s, double sec0, double sec1, double 
         e.value = 64;
         e.chan = a.chan;
         e.own = a.own;
+        e.brief = a.start >= t0 && eventOffset(a.start, t0, t1, blockFrames) == e.offset;
         out[count++] = e;
         a = ActiveNote {};
     }
@@ -431,7 +436,11 @@ int FreeFormEngine::collectMidi(const Song& s, double sec0, double sec1, double 
     if (count > 1) {
         std::sort(out, out + count, [](const FreeMidiEvent& a, const FreeMidiEvent& b) {
             if (a.offset != b.offset) return a.offset < b.offset;
-            return int(a.kind) < int(b.kind);
+            // the keys let go first (not one that is struck on this very sample), then a bend and the controllers, then the chord from the bottom up
+            static constexpr int RANK[] = { 3, 0, 2, 1 };
+            const auto rank = [](const FreeMidiEvent& e) { return e.kind == FreeMidiEvent::NoteOff && e.brief ? 4 : RANK[e.kind]; };
+            if (rank(a) != rank(b)) return rank(a) < rank(b);
+            return a.track != b.track ? a.track < b.track : a.note != b.note ? a.note < b.note : a.own < b.own;
         });
     }
     return count;

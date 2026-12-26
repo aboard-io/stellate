@@ -12,6 +12,7 @@ let genre = {
   form: {
     sections: [{role: "intro", name: "Organ", bars: 2}, {role: "verse", name: "First lines", bars: 4}, {role: "verse", name: "Sung again", bars: 4}, {role: "chorus", name: "The answer", bars: 8}, {role: "verse", name: "First lines", bars: 4, with: ["bass", "lead", "counter", "voice"]}, {role: "verse", name: "Sung again", bars: 4, with: ["bass", "lead", "counter", "voice"]}, {role: "chorus", name: "The answer", bars: 8, tempo: [98, 82]}],
   },
+  played: {repeats: "exact", dynamics: "shaped", room: "none"},
   dials: {
     melisma: none, imitation: none, pauses: 40, slows: 25, accents: 10, touch: 74,
   },

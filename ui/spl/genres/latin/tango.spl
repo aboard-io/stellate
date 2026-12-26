@@ -13,6 +13,7 @@ let genre = {
     sections: [{role: "verse", name: "First part", bars: 16, with: ["bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Second part", bars: 16, with: ["bass", "chords", "voice", "counter"]}, {role: "verse", name: "First part", bars: 8, with: ["bass", "chords", "counter"]}, {role: "bridge", name: "Trio", bars: 16, with: ["bass", "chords", "voice", "texture"]}, {role: "chorus", name: "Second part", bars: 16, with: ["bass", "chords", "lead", "voice", "texture"]}, {role: "verse", name: "Variation", bars: 8, with: ["bass", "chords", "lead", "counter", "voice"]}, {role: "outro", name: "Chan-chan", bars: 1, with: ["bass", "chords", "lead"]}],
   },
   practice: "flexible",
+  played: {repeats: "varied", dynamics: "wide", accents: "first", room: "answers"},
   dials: {
     melisma: none, slides: 16, pauses: 12, slows: 15, accents: 45, contrast: 40, touch: 36,
   },

@@ -71,6 +71,7 @@ struct PluckState {
 };
 
 struct OpState {
+    float ring = 0;             // ms a string rings on after its bow has gone, if that is longer than RELEASE
     double ph[8] = {}, sp[8] = {}, prev[8] = {};
     double sm[8] = {}; // hard sync in unison: where each copy's own master is in its cycle
     float env = 0;
@@ -197,6 +198,7 @@ struct Engine::Voice {
     bool pedalWaiting = false, laneCaught = false;
     uint64_t graceAt = 0; // a sung MONO note let go: released at this sample unless a next note joins it legato
     bool accent = false, slid = false, struck = true; // (slid, struck, played: Kinds.h, Ctl)
+    bool muted = false; // written con sord. (Engine::NOTE_MUTED)
     uint32_t played = 0;
     float accAmt = 0;  // the accent's sweep, built up by accents in a row
     uint32_t rs = 12345;
@@ -294,6 +296,7 @@ struct Engine::TrackRt : LiveRt {
     uint64_t movedAt = 0;
     bool moved = false;      // (it has moved, in this take)
     float moveSince = 0;     // (and the seconds between it and the one before: a chord's strings all go by it)
+    float nextPlace = -1;    // and its place in the score, on the pass it was written in; -1 as nextPos has it
     double nextPos = -1;     // the place in the song of the note starting now, sixteenths (-1 a live note): its gestures' dice go by it
     std::vector<wood::State> wood;  // a body for each bowed operator (Wood.h), made with the engine
     float woodPan = 0;

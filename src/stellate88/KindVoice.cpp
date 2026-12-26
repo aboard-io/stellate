@@ -2,6 +2,7 @@
 // control block. The model's memory is the operator's string (OpState::pl.buf), its state OpState::kind.
 #include "EngineImpl.h"
 #include "Tables.h"
+#include "Hand.h"
 
 namespace s88 {
 
@@ -37,6 +38,29 @@ kind::Lfo* Engine::kindLfo(const OpState& s, const Op& o, const Voice& v) {
     return k >= 0 && k < numOps ? &trk[size_t(v.t)].fmLfo[k] : nullptr;
 }
 
+// this track's dice (Touch.h), from the song's seed; and the note's place in the song and its length, as written
+Throw Engine::throwFor(int t, int flags) const {
+    const TrackRt& rt = trk[size_t(t)];
+    const float rate = float(std::max(1.0, rt.nextPos >= 0 && playing ? bpmNear(rt.nextPos) : double(bpm)) / 15);
+    return { hash32(cur->song.seed, uint32_t(t), 0, 0x70C4u) | 1u, std::fabs(rt.nextLen) / rate, rate, rt.nextPos >= 0 ? rt.nextPos + wentBack : -1,
+        rt.nextPos >= 0 ? leaning(t, rt.nextPlace >= 0 ? double(rt.nextPlace) : scorePlace(rt.nextPos)) : 0.f, uint8_t(flags >> NOTE_JOIN & 3), std::min(1.f, scoring()) };
+}
+// By the place the song has come to; with the song stopped, by the clock. No key has a say in it
+const Chest& Engine::windOf(int t, uint64_t now) {
+    const bool sync = host.valid && syncToHost.load(std::memory_order_relaxed);
+    const float rate = float(std::max(1.0, double(bpm)) / 15), settled = sync ? rate : float(std::max(1.0, double(cur->song.bpm)) / 15);
+    const double at = playing ? beatAt(now) * 4 + wentBack : double(int64_t(now - cardOrigin)) / sr * double(settled);
+    return trk[size_t(t)].performer.bellows(hash32(cur->song.seed, uint32_t(t), 0, 0xBE11u) | 1u, at, rate, settled, now);
+}
+// what the score asks of a held note at a place in the song, in decibels (ScorePlayer.h)
+float Engine::leaning(int t, double pos) const { return cur->song.play.on && playing && mode == 1 ? cur->song.play.push(t, pos) : 0.f; }
+float Engine::scoring() const { return cur->song.play.on && playing && mode == 1 ? cur->song.play.amount : 0.f; }
+double Engine::scorePlace(double pos) const {
+    // (a pass begins where the tracks' own does: a song that took another's place part way began before the transport did)
+    const double L = double(cur->song.loop[1] - cur->song.loop[0]) * 16, from = pos - trk[0].origin;
+    return std::max(0.0, from - std::floor(from / L + 1e-12) * L);
+}
+
 // Transfer differences from the unedited A profile, preserving its tuning,
 // player and native defaults. Per-note gestures are applied afterwards.
 static void qualities(kind::Ctl& c,const Op& o,const material::Settings& p) {
@@ -64,15 +88,161 @@ static void qualities(kind::Ctl& c,const Op& o,const material::Settings& p) {
 // A held breath is never still. tools/model_lab/unsteady.py on 400 recorded notes: the level drifts .2 to .4 dB under 3 Hz
 // and trembles .1 dB over it, the pitch 1 to 1.8 cents and .5. Two slow noises off the note's seed and the clock.
 using bow::restless;
-static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g,
+// How each family's strokes differ (Touch.h). Measured where there were recordings (docs/PLAYER.md): the guitars, the basses, the
+// pianos, the pans and the drums; the rest are the nearest of those.
+static const touch::Ways* waysOf(const Op& o) {
+    using touch::Ways;
+    static constexpr Ways PIANO_ { .050f, .10f, .055f, 1.5f, -.035f, -.05f, .02f, .016f, 0 };
+    static constexpr Ways KEYS { .050f, .075f, .06f, 1.6f, -.035f, -.03f, 0, .014f, 0 };
+    static constexpr Ways BELLS { .024f, .050f, .04f, 1.8f, -.035f, -.03f, 0, .014f, .13f };       // (a celesta: a keyboard on bars)
+    static constexpr Ways QUILLS { .020f, .06f, .02f, 1.3f, 0, 0, 0, .014f, 0 };            // (a jack plucks as it plucks)
+    static constexpr Ways WORKS { .012f, .02f, .01f, .7f, 0, 0, 0, 0, .10f };               // (a music box: a pin has no arm)
+    static constexpr Ways MALLETS { .044f, .080f, .16f, 2.1f, -.045f, -.07f, .12f, .010f, .22f };
+    static constexpr Ways PANS { .012f, .055f, .10f, 2.1f, -.035f, -.06f, .10f, .010f, .14f };
+    static constexpr Ways THUMBS { .055f, .10f, .08f, 1.8f, -.05f, .05f, .05f, .010f, .08f };
+    static constexpr Ways PICKS { .042f, .08f, .050f, 1.2f, -.060f, .10f, .03f, 0, 0 };
+    static constexpr Ways SKINS { .060f, .10f, .055f, 1.6f, -.070f, -.08f, .05f, 0, 0 };
+    if (o.type == OP_PIANO) return &PIANO_;
+    if (o.type == OP_GUITAR) return o.wave == 22 ? nullptr : &PICKS;                          // (the guqin has a player of its own)
+    if (o.type == OP_STRUCK) return o.wave == 4 ? &QUILLS : o.wave == 13 ? &WORKS : o.wave == 14 ? &THUMBS : o.wave == 15 ? &PANS : o.wave == 10 ? &BELLS : o.wave >= 6 && o.wave <= 12 ? &MALLETS : &KEYS;
+    if (o.type == OP_PHYS && ((o.wave >= 16 && o.wave <= 31 && o.wave != 18 && o.wave != 19 && o.wave != material::ModelIndex) || (o.wave >= kind::PHYS_AGOGO && o.wave < kind::PHYS_FIDDLES))) return &SKINS;
+    if (o.type == OP_HAND) return o.wave == kind::HAND_SARON || o.wave == kind::HAND_KENONG ? &PANS : o.wave >= kind::HAND_SURDO && o.wave <= kind::HAND_KENDANG && o.wave != kind::HAND_TABLA ? &SKINS : nullptr;
+    return nullptr;
+}
+static constexpr float REEDS_FINGERS = .028f;
+float Engine::fingersOf(const Patch& P) {
+    float most = 0;
+    for (const Op& o : P.ops) {
+        const touch::Ways* w = waysOf(o);
+        most = std::max(most, w ? w->fingers : o.type == OP_PHYS && kind::freeReed(o.wave) ? REEDS_FINGERS : 0.f);
+    }
+    return most;
+}
+static bool bagged(const Op& o) { return o.type == OP_WIND && (o.wave == 16 || o.wave == 18 || o.wave == 25); }             // (a bag has no breath of its own)
+static bool piped(const Op& o) { return o.type == OP_WIND && (o.wave >= 10 && o.wave <= 24 && o.wave != 17); } // (flutes: a thin breath whispers instead of singing softly, so they lean the other way)
+static float surely(const Op& o, float vel) { return std::clamp((vel - (piped(o) ? .42f : .2f)) * 2.5f, 0.f, 1.f); }        // (near its softest a pipe stops speaking: the breath only leans up)
+static bool onBow(const Op& o) { return o.type == OP_PHYS && (kind::bowedOf(o.wave) >= 0 || kind::sectionOf(o.wave)); }
+// How much harder than written a stroke is, in velocity, for a natural player.
+// (half of what the weak hand lacks the strong one has over, so the part is as loud as it was)
+static float harder(const Op& o, const touch::Stroke& s, float vel) {
+    const float off = (s.weak ? 1.f : 0.f) - .35f;
+    if (const touch::Ways* w = waysOf(o)) return (.45f + .7f * vel) * (w->force * s.force + w->weakForce * off);
+    if (o.type == OP_WIND || o.type == OP_BRASS) {
+        if (bagged(o)) return 0;
+        const float d = (.12f + 1.05f * vel) * ((piped(o) ? .040f : .055f) * s.force - .025f * off);
+        return d < 0 ? d * surely(o, vel) : d;
+    }
+    if (o.type == OP_PHYS && kind::freeReed(o.wave)) return (.4f + .7f * vel) * (.075f * s.force - .03f * off);
+    // (many bows are steadier than one, and what stands out in a section is the accent that is written)
+    return onBow(o) ? (.4f + .7f * vel) * (.05f * s.force - .025f * off) * (kind::sectionOf(o.wave) ? .5f : 1.f) : 0.f;
+}
+static float strike(const Op& o, const touch::Stroke& s, float vel, float k) { return kind::clip(vel + k * harder(o, s, vel), .02f, 1); }
+// The same stroke for other gear. The player is asked on a copy of him: his own turn comes as the voice starts
+int Engine::struckAs(int t, int note, int vel, const Patch& P, int pg, int flags) const {
+    if (P.player <= 0) return vel;
+    const Op* most = nullptr; // (the operator heard most)
+    for (const Op& o : P.ops) if ((waysOf(o) || o.type == OP_WIND || o.type == OP_BRASS || (o.type == OP_PHYS && (kind::freeReed(o.wave) || onBow(o)))) && (!most || o.level > most->level)) most = &o;
+    if (!most) return vel;
+    Performer p = trk[size_t(t)].performer;
+    const auto g = p.press(sampleClock + uint64_t(std::max(0, blockPos)), sr, pg, 31, note, float(vel) / 127, false, false, throwFor(t, flags));
+    return std::clamp(int(std::lround(127 * strike(*most, g.hit, float(vel) / 127, P.player * .01f * (onBow(*most) ? 1.f : 2.f)))), 1, 127);
+}
+static void struckBy(kind::Ctl& c, const Op& o, const touch::Stroke& s) {
+    const touch::Ways* w = waysOf(o);
+    if (!w) return;
+    const float k = c.touch, weak = s.weak ? 1.f : 0.f;
+    c.vel = strike(o, s, c.vel, k);
+    c.pos = kind::clip(c.pos + k * (w->hard * s.hard + w->weakHard * weak), 0, 1);
+    c.posY = kind::clip(c.posY + k * (w->place * s.place + w->weakPlace * weak), 0, 1);
+    c.loose = k * w->loose * (1 + .8f * s.wet);
+    c.pairs = std::min(.3f, k * w->pairs);
+    c.wet = std::min(1.f, k) * s.wet;
+}
+static bool hasBellows(const Op& o) { return o.type == OP_PHYS && kind::freeReed(o.wave) && o.wave != 14 && o.wave != kind::PHYS_MELODICA && o.wave != kind::PHYS_MOUTH_ORGANS + 1; }
+static float dB(float x) { return s88m::exp(.1151293f * x); }
+// Between two notes (a slide, a bend, a tube changing length) nothing holds the sound as a settled note does: the pressure eases
+// and the tone darkens by up to 2 dB, back as it arrives.
+static float between(const kind::Ctl& c) {
+    if (c.hz <= 0) return 0;
+    const float off = std::fabs(12 * s88m::log2(float(c.hz) / 440) + 69 - float(c.note));
+    return off > 12 ? 0.f : -2.f * std::clamp((off - .35f) * .8f, 0.f, 1.f);
+}
+// winds and brass: the tongue, stroke by stroke, and the breath
+static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float time) {
+    const float k = c.touch, weak = s.weak ? 1.f : 0.f;
+    const touch::Held h = touch::held(s, time);
+    const bool brass = o.type == OP_BRASS, pipe = piped(o);
+    if (bagged(o)) return;
+    float push = h.push + between(c) + c.lean;
+    const float sure = surely(o, c.vel);
+    if (push < 0) push *= sure;
+    c.vel = strike(o, s, c.vel, k);
+    // (a trombone and a horn are held steadier than a trumpet and a tuba, as measured)
+    c.air *= dB(k * push * (!brass ? .85f : o.wave == 2 ? .55f : o.wave == 3 ? .45f : o.wave == 4 ? .9f : .75f));
+    if (pipe) c.vel = kind::clip(c.vel * dB(k * .7f * push), .02f, 1); // (a jet's loudness is more in its width than in its speed, which is the pitch)
+    // How hard the lips and the reed are held is the player's too: the tone opens and shuts by as much as the loudness does, or more
+    // (measured: .5 to 1 dB over the third partial for each dB; a flute and a clarinet move it freely), and each tonguing sets it anew.
+    static constexpr float OPEN[10] = { 1.f, 1.f, 1.f, 1.f, .6f, .6f, .6f, .6f, 1.3f, 1.3f };
+    const float in = std::clamp((time - .06f) * 5, 0.f, 1.f), much = brass ? 1.7f : pipe ? .9f : OPEN[std::min(o.wave, 9)];
+    c.tilt = k * (much * push + 1.6f * s.hard * sure - (s.weak ? .4f * sure : 0.f)
+        + in * (1.4f * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)) + .5f * bow::restless(s.dice ^ 0x6c1u, 4.6 * double(time))));
+    if (brass ? o.wave != 3 && o.wave != 4 : o.wave < 4) { // (a saxophone's jaw, a trumpeter's hand, once the note is settled; the trumpets' own LFO has the pitch)
+        const float shake = k * touch::shake(s, time, 14, brass ? 5.4f : 5.1f);
+        if (!brass || o.wave == 2) c.hz *= s88m::exp2(shake * (brass ? .7f : 1.f) / 1200);
+        c.tilt += .09f * shake; c.air *= dB(.04f * shake);
+    }
+    c.hz *= s88m::exp2(k * h.cents / 1200);
+    if (!pipe) c.posY = kind::clip(c.posY + k * .012f * s.place, 0, 1);
+    const float firm = pipe ? sure : 1.f;
+    c.loose = k * s.hard * firm; c.wet = weak * firm; // (the tongue: harder or softer than the last)
+    touch::Dice d(s.dice ^ 0x3C6EF372u);
+    c.shakeWait = .25f + std::min(1.f, k) * (.5f * d.uni() - .08f); c.shakeRate = 1 + .10f * k * bow::restless(s.dice ^ 0x1f3u, .8 * double(time)); c.shakeDeep = 1 + std::min(1.f, k) * (.9f * d.uni() - .5f);
+}
+// free reeds: a bellows for all of them, or one breath
+static void reedsBy(kind::Ctl& c, const Op& o, const touch::Bellows& b, const touch::Stroke& s, float time) {
+    const float k = c.touch;
+    float push, cents;
+    if (!hasBellows(o)) { const touch::Held h = touch::held(s, time); push = h.push + c.lean; cents = h.cents; }
+    else {
+        const touch::Held h = touch::held(s, time);
+        push = (o.wave == 13 ? 1.f : .45f) * b.push + .45f * h.push + c.lean; cents = (b.in ? -.8f : .8f) - .5f * push; // (a reed blown harder is a little flat)
+    }
+    c.pos = kind::clip(c.pos * dB(k * .8f * push), 0, 1);
+    c.vel = strike(o, s, c.vel, k);
+    c.hz *= s88m::exp2(k * cents / 1200);
+    c.tilt = k * (.7f * push + 1.1f * s.hard);
+    c.loose = k;
+}
+// bows: the arm and the hand on it
+static void bowedBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float time) {
+    const float k = c.touch;
+    touch::Held h = touch::held(s, time);
+    h.push += between(c) + c.lean;
+    c.vel = strike(o, s, c.vel, k);
+    c.posY = kind::clip(c.posY + k * (.05f * s.place - .012f * h.push), 0, 1);
+    if (!kind::sectionOf(o.wave)) c.bowMotion *= dB(k * .35f * h.push);
+    c.pos = kind::clip(c.pos * dB(k * .5f * h.push), 0, 1);
+    c.loose = k; c.wet = s.weak ? 1.f : 0.f;
+    c.tilt = k * (.6f * h.push + 1.3f * s.hard - (s.weak ? .4f : 0.f) + 1.1f * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)));
+    c.tilt += 2.5f * c.sings; // (the tune is played nearer the bridge)
+    const int which = kind::bowedOf(o.wave);
+    c.air = dB(k * .6f * h.push);
+    if (c.scored > 0) c.loud = dB(.5f * c.lean + c.scored * (which >= 0 && which < 4 ? bow::even(which, c.note) : 0.f));
+}
+static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& wind,const Gesture& g,
                     const Patch& patch,const float* lanes) {
     if (o.type==OP_BUILT) c.lanes=lanes;
     if (patch.player<=0 || g.slot<0 || c.drum) return;
     const float amount=patch.player*.01f;
+    // (the bowed family's presets stand at 100, the rest at 50: each its natural player)
+    c.touch=g.hit.on ? amount*(onBow(o)?1.f:2.f) : 0.f;
+    c.dice=g.hit.dice;
     c.handling=amount*patch.handling*.02f;
     const float time=c.now>g.start ? float((double(c.now-g.start))/c.sr) : 0;
     c.player=amount;
+    c.lifts=kind::clip(2*amount,0,1)*g.scored;
     c.previous=g.previous;
+    c.brisk=g.brisk();
     c.connection=amount*g.connection;
     const float dt=p.seconds(c.now,c.sr);
     const float movement=g.previous<0 ? 0.f : kind::clip(float(std::abs(c.note-g.previous))/9.f,0,1);
@@ -82,6 +252,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
     const auto fittedOnset=[&](int model){
         return attack*(onsetProfile(model,c.vel,time)-1);
     };
+    if (c.touch>0) struckBy(c,o,g.hit);
     if (o.type==OP_PIANO) {
         const float high=kind::clip((float(c.note-60))/24.f,0,1);
         c.pos=kind::clip(c.pos+.035f*touch-.105f*amount*high+.066f*c.handling*high*(.4f+.6f*c.vel),0,1);
@@ -95,7 +266,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
     } else if (const int bowed=o.type==OP_PHYS ? kind::bowedOf(o.wave) : -1; bowed>=0) {
         c.posY=kind::clip(c.posY+.026f*touch,0,1);
         c.pos=kind::clip(c.pos*(1+.21f*fittedOnset(kind::bowedLike(bowed))+.035f*touch-.075f*c.shift),0,1);
-        const auto h=bow::hold(kind::bowedLike(bowed),c.note,c.vel,c.seed,c.clock,time,amount);
+        const auto h=bow::hold(kind::bowedLike(bowed),c.note,c.vel,c.seed,c.clock,time,amount,c.sings);
         c.bowMotion=h.speed;
         c.hz*=h.pitch;
     }
@@ -107,7 +278,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
         const float edge=std::min(path-float(pass),1-(path-float(pass)));
         const float steady=kind::bowedOf(o.wave)>=0 ? c.bowMotion : 1.f;
         c.bowMotion=steady*g.stroke*(pass%2 ? -1.f:1.f)*
-            (1-amount*(1-kind::clip(edge*45,0,1)));
+            (1-amount*(1-kind::clip(edge*45*(1+3.5f*g.brisk()),0,1)));
     }
     if (o.type==OP_BUILT || o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_PHYS) {
         const float onset=std::max(0.f,1-time*22);
@@ -147,13 +318,16 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
             if(lanes[LD_BOW_SPEED]<0)c.bowMotion*=1+.18f*fittedOnset(2);
             c.vel=kind::clip(c.vel*(1+.045f*touch),0,1);
         }
+        if (c.touch>0 && (o.type==OP_WIND || o.type==OP_BRASS)) blownBy(c,o,g.hit,time);
         if (o.type==OP_WIND || o.type==OP_BRASS) {
             c.pos*=c.air;
             if (!paired) c.posY=kind::clip(c.posY+touch*.009f-c.shift*onset*.024f,0,1);
-            if (!paired || g.connection>0)
-                c.tongue=kind::clip(o.cons*.01f*(1-(paired?.18f:.58f)*c.connection)+(paired?0.f:.04f*touch),0,1);
+            if (!paired || g.connection>0 || c.touch>0)
+                c.tongue=kind::clip(o.cons*.01f*(1-(paired?.18f:.58f)*c.connection)+(paired?0.f:.04f*touch)+(paired?.6f:1.f)*(.10f*c.loose-.06f*std::min(1.5f,c.touch)*c.wet),0,1);
         } else if (o.type==OP_PHYS && ((o.wave>=13 && o.wave<=15) || o.wave==kind::PHYS_MELODICA)) c.pos*=o.wave==14||o.wave==kind::PHYS_MELODICA?c.air:c.supply;
+        if (c.touch>0 && o.type==OP_PHYS && kind::freeReed(o.wave)) reedsBy(c,o,wind,g.hit,time);
     }
+    if (c.touch>0 && onBow(o)) bowedBy(c,o,g.hit,time);
 }
 static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
     if (o.type == OP_PIANO || o.type == OP_GUITAR || o.type == OP_STRUCK || (o.type==OP_PHYS && kind::bowedOf(o.wave)>=0))
@@ -237,7 +411,7 @@ RackLook* Engine::looksAt(const Voice& v, int op) const {
 
 void Engine::hears(kind::Ctl& c, const Voice& v) const {
     c.voice = v.pad >= 0 ? v.pad : v.layer >= 0 ? 0 : v.slot;
-    c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played;
+    c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played; c.muted = v.muted; c.stays = v.snd >= Track::PLUCKED;
 }
 
 // One player has one pair of drums: an operator of one sound (every pad of a kit that has its tabla there), or of one MANGLE
@@ -291,12 +465,17 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
-        perform(c,o,rt.performer,v.gesture,patchOf(v),rt.lane);
+        if (!v.over && v.gesture.slot>=0 && !c.drum && scoring()>0) {
+            c.sings=cur->song.play.sings(v.t,scorePlace(4*c.beat)); c.scored=scoring();
+        }
+        perform(c,o,rt.performer,hasBellows(o)&&patchOf(v).player>0&&v.gesture.slot>=0?windOf(v.t,now):Chest{},v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
     }
     spread(c, o, unisonOf(o), 0);
     if (o.type == OP_HAND) c.laid = drumsOf(v, int(&s - v.ops), now);
     if (v.layer < 0 && !c.drum && c.track >= 0) { c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops]; c.hand->taken = false; }
+    s.kind.open = false;
+    s.kind.shelf(c, true);
     kind::noteOn(s.kind, s.pl.buf, c);
     // (the bow was moving already: the note is as loud as the one it left)
     if(c.hand!=nullptr && c.hand->taken && !o.env.m.n)s.env=std::max(s.env,c.hand->env);
@@ -337,13 +516,18 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
-        perform(c,o,v.over ? rt.before : rt.performer,v.gesture,patchOf(v),rt.lane);
+        if (!v.over && v.gesture.slot>=0 && !c.drum && scoring()>0) {
+            c.sings=cur->song.play.sings(v.t,scorePlace(4*c.beat)); c.scored=scoring();
+        }
+        if (!v.over && v.gesture.slot>=0 && c.held && !c.drum && !(o.type == OP_PHYS && kind::pluckedSection(o.wave))) c.lean=std::clamp(leaning(v.t,scorePlace(4*c.beat))-v.gesture.lean,-9.f,9.f);
+        perform(c,o,v.over ? rt.before : rt.performer,hasBellows(o)&&patchOf(v).player>0&&v.gesture.slot>=0?windOf(v.t,now):Chest{},v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
     }
     spread(c, o, nu, det);
     // (a note that was taken away and is fading, or that a take which is over left ringing, is no longer in anyone's hands: it left
     // a cuica's thumb where it had been)
     if (v.layer < 0 && !c.drum && c.track >= 0 && v.fadeStep <= 0 && !v.over) c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops];
+    s.kind.shelf(c);
     kind::control(s.kind, s.pl.buf, c);
 }
 

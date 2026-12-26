@@ -674,6 +674,10 @@ interface Overlay<S = any> {
   live?(pen: Pen, at: LiveAt): boolean | void;
   /** the same, and also over the names of rows and columns that are held at the edge of the window: a ruler along the top */
   ruler?(pen: Pen, at: LiveAt): boolean | void;
+  /** controls that can be used in things where they are, without opening them. `box` is empty at first, lies over the map and is
+   * the plug-in's own; what it puts there it places at each frame, by the same px. A finger on one of them is its own, and with a
+   * second finger the map is zoomed. It is hidden while something opens. `true` asks for the next frame too */
+  controls?(box: HTMLElement, at: LiveAt): boolean | void;
 }
 interface Mark {
   /** the id of a thing */

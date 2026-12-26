@@ -62,7 +62,7 @@ const CLIPS = [
   { id: 'cell.clear', args: {}, label: 'REMOVE CLIP', icon: 'trash', tip: 'Take a clip off the song. The track rests there, and its notes are kept',
     make: (s, a) => K.clear(s, a.t, a.at), ask: () => ({}) },
   { id: 'cell.paste', args: {}, label: 'PASTE CLIP', icon: 'dup', tip: 'The clip that was copied, put down at a bar of a track',
-    make: (s, a) => K.paste(s, a.t, a.at, A.clipKept), ask: () => ({}) },
+    make: (s, a) => A.clipKept?.clip ? { why: 'A recording was copied. Paste it on a track of recordings' } : K.paste(s, a.t, a.at, A.clipKept), ask: () => ({}) },
 ];
 const stepsPerBar = (div = 1) => 16 / (M._internal.DIV_STEPS[div] || 1);
 // Draw only the visible window. Hidden steps remain in the pattern for later resizing.
