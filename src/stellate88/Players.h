@@ -39,7 +39,9 @@ struct Players {
             w.r1 = (.25f + .20f * dice.uni()) * t16; w.r2 = (.61f + .35f * dice.uni()) * t16; w.rv = (4.6f + 1.2f * dice.uni()) * t16;
             w.vib = (.08f + .10f * dice.uni()) * ms; // (4 to 9 cents)
             w.p1 = dice.uni(); w.p2 = dice.uni(); w.pv = dice.uni();
-            const auto ap = [&](double f) { const double t = s88m::tan(PI * f / sr); return float((t - 1) / (t + 1)); };
+            // (a big low horn is worked out at a few thousand samples a second: past half of them the tangent turns over, and the
+            // all-pass runs away)
+            const auto ap = [&](double f) { const double t = s88m::tan(PI * std::min(f, .45 * sr) / sr); return float((t - 1) / (t + 1)); };
             w.a = ap(300 + 900 * double(dice.uni())); w.a2 = ap(1600 + 3200 * double(dice.uni()));
             w.dark = float(1 - s88m::exp(-2 * PI * (5000 + 5000 * double(dice.uni())) / sr));
             w.at = w.base + drift(w, 0);

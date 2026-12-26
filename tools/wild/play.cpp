@@ -113,8 +113,9 @@ int main(int argc, char** argv) {
         st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
         st.setSong(read(argv[2]));
         st.setTransport(1, 0, 0, 100);
-        st.command({ Command::Play });
         std::vector<float> l(256), r(256), L, R;
+        st.engine().process(l.data(), r.data(), nullptr, 256); // (stopped, it takes the song's tempo at once; begun playing, it glided there from 120)
+        st.command({ Command::Play });
         double e = 0, p = 0;
         int bad = 0;
         const auto t0 = std::chrono::steady_clock::now();
