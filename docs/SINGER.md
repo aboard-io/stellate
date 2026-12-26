@@ -362,9 +362,12 @@ the drums weaker.
 
 A genre composed for her or for him is mixed by its notes, and opens and plays at once. SMART MIX hears 50 seconds of it behind
 the music, in a worker: 8 to 16 s of a desktop's time, longer on a busy one. Then the levels settle (`listenBehind` in
-`ui/os/app/band.js`). They wait for a rest between two of the singer's phrases, a fader moved by hand stays where it is, and the
-loudness, which was 8 dB low in COUNTRY, comes up by half a decibel a second. One undo takes back the song and its levels. A song
-from a script has its levels in the script.
+`ui/os/app/band.js`). They wait for a rest between two of the singer's phrases, a fader moved by hand stays where it is, and
+loudness still wanted comes up by half a decibel a second. One undo takes back the song and its levels. A song from a script has
+its levels in the script.
+
+Both mixes aim at one loudness and one balance, the genre's console's ([CONSOLES.md](CONSOLES.md)), and the first starts her 5 dB
+over all that is played under her. That is the middle of what the second finds.
 
 **What was measured** (25 December 2026, an M-series Mac with much else running):
 

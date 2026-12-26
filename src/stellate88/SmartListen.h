@@ -28,6 +28,7 @@ Heard listen(Studio& st, const Json& doc, double most = 72, double enough = 24, 
 
 // SMART MIX with ears: listen, set everything, listen once more and put right what the EQ, the compressors and the
 // limiter moved. Between the two, parts lost under others are let through (SmartClear.h; opts.clear 0: not). {ops, report} as smartMix's, with report.heard. Two listens, never more
+// (opts.set 0: one listen and no ops, only what was heard: {tracks, master, dry} in LUFS)
 Json smartMixHeard(Studio& st, const Json& doc, const Json& opts);
 
 // a song's JSON with SMART MIX's ops done to it
