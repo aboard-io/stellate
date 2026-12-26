@@ -327,6 +327,7 @@ interface S88Model {
   OP_TYPE_DEFAULTS: Record<string, Record<string, number | number[]>>;
   opTypeDefaults(type: string): Record<string, number | number[]>;
   SING_DEFAULTS: Record<string, number>;
+  SINGER_DEFAULTS: Record<string, number>;
   op(o?: Init): Operator;
   patch(o?: Init): Patch;
   routeUnit(dst: string | number): RouteUnit;
