@@ -213,8 +213,8 @@ push(presets, patch({
   patch: {
     filter: 0, slop: 6, player: 50, width: 70,
     ops: [
-      {type: "BRASS", wave: 0, level: 64, fine: -8, pan: -32, pos: 102, posY: 64, posZ: 0, damp: 50, breath: 0, snap: 0, cons: 72, sub: 100, env: {a: 28, d: 400, s: 100, r: 130}},
-      {type: "BRASS", wave: 2, level: 88, fine: -4, pan: 32, pos: 102, posY: 62, posZ: 15, damp: 50, breath: 0, snap: 0, cons: 62, sub: 66, env: {a: 34, d: 400, s: 100, r: 150}},
+      {type: "BRASS", wave: 0, level: 64, fine: 0, pan: -32, pos: 102, posY: 64, posZ: 0, damp: 50, breath: 0, snap: 0, cons: 72, sub: 100, env: {a: 28, d: 400, s: 100, r: 130}},
+      {type: "BRASS", wave: 2, level: 88, fine: 3, pan: 32, pos: 102, posY: 62, posZ: 15, damp: 50, breath: 0, snap: 0, cons: 62, sub: 66, env: {a: 34, d: 400, s: 100, r: 150}},
       {type: "OFF"},
       {type: "OFF"},
     ],
