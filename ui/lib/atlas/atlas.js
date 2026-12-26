@@ -90,8 +90,8 @@ function create(el, o) {
         // A chunk can arrive between samples. Keep the scale relative to
         // the start, but carry the point from the most recent midpoint.
         const z = A.clamp(two.z * two.f, m.floor, 1e13);
-        run('eye.look', A.pinch(m.view, point(two.prevA), point(two.prevB),
-          point(a), point(b), z, z));
+        const to = A.pinch(m.view, point(two.prevA), point(two.prevB), point(a), point(b), z, z);
+        run('eye.look', C.guided(m, to, (a.x + b.x) / 2, (a.y + b.y) / 2));
       }
       two.prevA = a;
       two.prevB = b;

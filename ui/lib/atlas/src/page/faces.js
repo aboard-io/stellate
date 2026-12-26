@@ -32,7 +32,9 @@ function createFaces(app, wake) {
     const [level] = LEVELS[at], how = k.draw[level], was = kept.get(t.id);
     const near = was && !was.stale && was.thing === t && was.look === look && was.how === how && was.measure === measure && was.on === on;
     const loose = k.bare ? 8 : 16;
-    if (near && Math.abs(was.d.w - w) <= was.d.w / loose && Math.abs(was.d.h - h) <= was.d.h / loose) return was.d;
+    // (what is all picture fills its place, so it is made again as soon as its sides are to each other as they were not)
+    const same = !k.bare || near && Math.abs(was.d.h * w / was.d.w - h) < 1.5;
+    if (near && same && Math.abs(was.d.w - w) <= was.d.w / loose && Math.abs(was.d.h - h) <= was.d.h / loose) return was.d;
     const now = Math.floor(performance.now() / 12);
     if (now !== frame) { frame = now; spent = 0; }
     // (what shows nothing yet goes before what only has to be better)
@@ -73,7 +75,8 @@ function createFaces(app, wake) {
       const draw = (/** @type {any} */ { x, y, w, h, unit, a, measure, on }) => {
         const d = w > 0 && h > 0 ? made(t, w / unit, h / unit, measure, on) : null;
         if (!d) kept.delete(id);
-        const scale = d ? Math.min(w / unit / d.w, h / unit / d.h) : 1;
+        // (one that is all picture is as wide as its place: what is along it stays under what is over it)
+        const across = d ? w / unit / d.w : 1, scale = !d || app.kindAs(t).kind.bare ? across : Math.min(across, h / unit / d.h);
         return d ? [placed(d, { x: x + (w - d.w * unit * scale) / 2, y, unit: unit * scale, a, id: id + ' drawing' })] : [];
       };
       // (with things in it, it is only drawn as long as it is closed)

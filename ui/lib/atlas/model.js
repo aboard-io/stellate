@@ -47,6 +47,10 @@ function create(o) {
     if (size.w >= size.h * 0.8 || all.z >= z) return all;
     return { z, x: -(size.w - z) / 2 / z, y: -(top + size.w * 0.02) / z };
   }
+  /** a map of fixed places, each with a name of its own */
+  const keeps = () => !!(/** @type {any} */ (space.peek(rootId()))?.c.keeps);
+  /** how far off one can go. All of such a map is its end: farther off there is nothing more to see */
+  const least = () => home().z * (keeps() ? 1 : 0.6);
   const box = () => ({ x: 0, y: top, w: size.w, h: Math.max(1, size.h - top) });
   const unit = () => (o.unit || 1) * set.type;
   const camera = (/** @type {View} */ view) => A.camera(view, space, unit());
@@ -148,14 +152,25 @@ function create(o) {
     if (![n.x, n.y, n.z].every(Number.isFinite)) return;
     v = { x: n.x, y: n.y, z: A.clamp(n.z, floor, 1e13) };
     // Constrain a drag, but never move the target of a pinch to a margin.
-    if (!n.mapPoint) keep();
+    if (!n.mapPoint || keeps()) keep();
     woke();
   }
   /** What there is fills the window: past an edge of the map there is only as much as shows that it is the edge. (A map that could be pushed nearly away left
    * people in a blank window) @param {View} n @returns {View} */
   function within(n) {
+    if (keeps()) return inside(n);
     const W = size.w / n.z, H = (size.h - top) / n.z, y0 = -top / n.z, e = ends(), low = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ s) => Math.min(a, b - s) - EDGE * s;
     return { z: n.z, x: A.clamp(n.x, low(e.x, e.x1, W), Math.max(e.x, e.x1 - W) + EDGE * W), y: y0 + A.clamp(n.y - y0, low(e.y, e.y1, H), Math.max(e.y, e.y1 - H) + EDGE * H) };
+  }
+  /** the same on a map of fixed places. Its margins are the share of the window that they have when all of it is seen, so that
+   * going out ends in that view, wherever one comes from @param {View} n @returns {View} */
+  function inside(n) {
+    const h = home(), e = ends(), sides = (/** @type {number} */ at, /** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ at0, /** @type {number} */ all, /** @type {number} */ seen) => {
+      const low = from - (from - at0) / all * seen, high = to + Math.max(.02, (at0 + all - to) / all) * seen - seen;
+      return A.clamp(at, low, Math.max(low, high));
+    };
+    const W = size.w / n.z, H = (size.h - top) / n.z, y0 = top / n.z, hy = h.y + top / h.z;
+    return { z: n.z, x: sides(n.x, e.x, e.x1, h.x, size.w / h.z, W), y: sides(n.y + y0, e.y, e.y1, hy, (size.h - top) / h.z, H) - y0 };
   }
   /** where the things on the map begin and end: its own margin, close to, is as wide as a window */
   function ends() {
@@ -337,7 +352,7 @@ function create(o) {
       if (goal && goal.path) for (const k of goal.path) wants.add(k); const s0 = space, s = scene.build(v, size, dt, { layer: set.layer, chosen, found: found || lit && lit.ids, under: found ? foundUnder : lit ? lit.under : null, calm: set.calm, still: still(), end: way ? way.to : null, unit: (o.unit || 1) * set.type, ground: set.ground, look: set.ground === 'paper' ? wears : undefined, soon: wants, like: set.like, from: turning && turning.from, turn: turning ? (turning.t0 < 0 ? 0 : (now - turning.t0) / TURN_MS) : 1 }); if (turning && s0.peek(rootId())) { if (turning.t0 < 0) turning.t0 = now; else if (now - turning.t0 >= TURN_MS) turning = null; more = true; } wants.clear(); list = s.list; if (chosen && chosen.includes(' more ') && !scene.of(chosen)) chosen = null; more = more || s.busy || going() || !!goal; if (ready && s.holes) ++holes;
       if (after && !way && !goal) { if (known(after.id)) { const id = after.id; after = null; asText(id); more = true; } else if (++after.n > 120) { after = null; say('It cannot be seen here to be opened'); } else more = true; }
     }
-    if (!ready && space.peek(rootId())) { ready = true; floor = home().z * 0.6; v = home(); more = true; moved(); }
+    if (!ready && space.peek(rootId())) { ready = true; floor = least(); v = home(); more = true; moved(); }
     return { list, more: more || !!way || !!slide };
   }
   /** @type {Set<string>} */ const wants = new /** @type {any} */ (globalThis).Set();
@@ -349,7 +364,7 @@ function create(o) {
     size = { w, h };
     upend();
     if (!ready) return;
-    floor = home().z * 0.6;
+    floor = least();
     if (L || was.w <= 1) return;
     way = null;
     if (homeward) { v = home(); return; }
@@ -390,7 +405,7 @@ function create(o) {
     if (q.fly && !still()) for (const s of scene.shown) if (s.kind !== 'bundle') from.set(s.id, { x: s.x, y: s.y, w: s.w, h: s.h });
     next = null; stop(); drop();
     if (whole) { space.close(); space = whole.space; whole = null; }
-    space.close(); space = q.space; scene = q.scene; chosen = null; floor = home().z * 0.6; v = home();
+    space.close(); space = q.space; scene = q.scene; chosen = null; floor = least(); v = home();
     turning = from.size ? { from, t0: -1 } : null;
     if (aim) go(aim, { now: !q.fly, lock: opens });
     if (set.calm === 'only' && lit) swap();
@@ -443,7 +458,7 @@ function create(o) {
 
   const m = {
     // what a command may do (commands.js). Nothing here is for a host to call but run and tick
-    fly, go, stop, look, send, change, refreshActivity, say, home, beside, trade, frameOf, worldOf, placeOf,
+    fly, go, stop, look, send, change, refreshActivity, say, home, beside, trade, frameOf, worldOf, placeOf, within,
     isLocked, going, box, still,
     /** another look. The place is kept @param {any} l */
     dress(l) { wears = l; woke(); },
@@ -455,7 +470,7 @@ function create(o) {
     get view() { return camera(v); },
     get size() { return size; },
     get top() { return top; },
-    get floor() { return floor; },
+    get floor() { return floor; }, get keeps() { return keeps(); },
     get unit() { return unit(); },
     get now() { return now; },
     get chosen() { return chosen; },

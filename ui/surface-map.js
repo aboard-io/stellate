@@ -177,22 +177,23 @@ function next() {
   if (some) changed();
   if (due.size) making = setTimeout(next, 4);
 }
-/** a modelled instrument as it stands in the room, or the sign of the machine that a sound is made with: { src, name, wide } */
+/** a modelled instrument as it stands in the room, or the sign of the machine that a sound is made with: { src, name, wide, sign }.
+ * sign: that of every sound, all of one size, for where there is no room for the instrument itself */
 const sounds = new WeakMap();
 function soundPicture(t) {
   const tr = S().tracks[t], key = tr.mode === 3 ? tr.kit : tr.patch || tr, is = W.S88SynthIcons.of(tr), had = key && sounds.get(key);
   if (had?.id === is.id) return had;
   // (its sign, until it is drawn)
   if (key && !had) later(key, () => { sounds.set(key, soundOf(tr, is)); return true; });
-  return had || { id: is.id, name: is.name, wide: 1, src: '' };
+  return had || { id: is.id, name: is.name, wide: 1, src: '', sign: '' };
 }
 function soundOf(tr, is) {
   const model = tr.mode < 3 && (tr.patch.ops || []).filter(o => busy(o) && o.level > 0)
     .map(o => W.S88LibraryPreview?.instrument(o, tr.patch, pictures) || pictures.modelPic(o, tr.patch)).find(Boolean);
   const drawn = model ? model.querySelector('svg') : null;
+  const sign = image(W.S88Plain.icon(is.id, 24).innerHTML.replaceAll('currentColor', '#1c1e21'), 96, 96, '', '', '0 0 24 24');
   return { id: is.id, name: is.name, wide: drawn ? 360 / 210 : 1, src: drawn
-    ? image(drawn.innerHTML, 360, 210, rulesOf('model-pictures.css', '.mp'), 'mp')
-    : image(W.S88Plain.icon(is.id, 24).innerHTML.replaceAll('currentColor', '#1c1e21'), 96, 96, '', '', '0 0 24 24') };
+    ? image(drawn.innerHTML, 360, 210, rulesOf('model-pictures.css', '.mp'), 'mp') : sign, sign };
 }
 /** what an effect does, as its face in the list has it. '' while it is still measured */
 const doing = new WeakMap();
@@ -311,18 +312,21 @@ const pictured = {
     });
   },
   sound(pen, thing) {
-    const t = trackOf(thing.id), { src, name, wide } = soundPicture(t), look = { size: 'text', weight: 'opens', ink: 'dark' };
+    const t = trackOf(thing.id), { src, name, wide, sign } = soundPicture(t), look = { size: 'text', weight: 'opens', ink: 'dark' };
     pen.rect(0, 0, pen.w, pen.h, { fill: 'plate', corner: Math.min(6, pen.h / 6) });
-    const under = pen.h >= 74 && pen.w < pen.h * 3, room = under ? pen.h - 22 : pen.h - 6;
-    const w = Math.min(pen.w - 8, room * wide, under ? pen.w : pen.w * .4), h = w / wide, fits = q => pen.measure(q, look) <= q0;
-    const q0 = under ? pen.w - 10 : pen.w - w - 14;
+    // (near enough: its name at the top of the card, whole, and the instrument itself in the rest)
+    if (pen.h >= 74 && pen.w < pen.h * 4) {
+      const rows = pen.measure(name, look) > pen.w - 16 ? 2 : 1, top = 6 + rows * 16 + 4, w = Math.min(pen.w - 16, (pen.h - top - 8) * wide);
+      pen.wrap(name, 8, 6, pen.w - 16, rows, look);
+      pen.image(src, (pen.w - w) / 2, top + (pen.h - top - 8 - w / wide) / 2, w, w / wide, name);
+      return;
+    }
+    const w = Math.min(pen.w - 8, pen.h - 6, pen.w * .4, 40), room = pen.w - w - 14, fits = q => pen.measure(q, look) <= room;
     // (a name that does not fit whole is left to a nearer look)
-    const one = fits(name), two = !one && !under && pen.h >= 34 && name.includes(' ') && name.split(' ').every(fits);
-    const words = pen.h >= 12.5 && (one || two), x = under || !words ? (pen.w - w) / 2 : 4;
-    pen.image(src, x, under ? 3 + (room - h) / 2 : (pen.h - h) / 2, w, h, name);
-    if (!words) return;
-    if (under) pen.text(name, 5, pen.h - 19, { ...look, most: q0, align: 'center' });
-    else pen.wrap(name, w + 9, (pen.h - (two ? 32 : 16)) / 2, q0, two ? 2 : 1, look);
+    const one = fits(name), two = !one && pen.h >= 34 && name.includes(' ') && name.split(' ').every(fits);
+    const words = pen.h >= 12.5 && (one || two);
+    pen.image(sign, words ? 4 : (pen.w - w) / 2, (pen.h - w) / 2, w, w, name);
+    if (words) pen.wrap(name, w + 9, (pen.h - (two ? 32 : 16)) / 2, room, two ? 2 : 1, look);
   },
   effects(pen, thing) {
     const t = trackOf(thing.id), l = (S().tracks[t].inserts || []).filter(busy), gap = Math.min(4, pen.w * .02);

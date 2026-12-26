@@ -97,11 +97,63 @@ try {
   await until(p, () => !S88Surface.finder.shut && /^lib\/genres/.test(S88Surface.finder.node));
   await p.close();
 
+  // ---- the wheel over what lies between two things: the nearest thing comes to the hand, and no gap fills the window
+  const w = await map(1440, 900), whole = await w.evaluate(() => plane().view.z);
+  const wheel = async (x, y, n, by) => {
+    await w.mouse.move(x, y);
+    for (let i = 0; i < n; ++i) { await w.mouse.wheel(0, by); await w.waitForTimeout(20); }
+    await w.waitForTimeout(400);
+  };
+  const seam = await places(w), between = seam['t1.sound'].x - (seam['t1.notes'].x + seam['t1.notes'].w);
+  assert(between < 6, 'the clips reach to Sound: ' + between);
+  const at = [seam['t1.sound'].x - between / 2, seam['t2.notes'].y + 60 - 1];
+  await wheel(...at, 4, -120);
+  const nearer = await places(w);
+  // (what a picture is cut at is its own edge: the last bars were lost once, and left a wide gap)
+  const cut = await w.evaluate(() => {
+    const m = plane(), d = m.drawn.find(o => o.id === 't1.notes drawing'), q = m.scene.of('t1.notes');
+    return [d.w * d.unit, q.w];
+  });
+  near(cut[0], cut[1], 'the clips are drawn to their end');
+  const covers = q => Math.max(0, Math.min(1440, q.x + q.w) - Math.max(0, q.x)) * Math.max(0, Math.min(840, q.y + q.h) - Math.max(0, q.y));
+  const things = l => Object.entries(l).filter(([id]) => /^(t\d+\.|bus|group|master|chords|song)/.test(id)).reduce((n, [, q]) => n + covers(q), 0) / 1440 / 840;
+  assert(things(nearer) > .4, 'things fill the window: ' + things(nearer));
+
+  // ---- every sound's name at one place in its card, whole, over its picture
+  const names = await w.evaluate(() => plane().drawn.filter(o => o.op === 'drawing' && /\.sound drawing$/.test(o.id)).map(o => {
+    const text = o.marks.find(q => q.op === 'text'), pic = o.marks.find(q => q.op === 'image');
+    return { x: text.x, y: text.y, whole: !/…|\.\.\.$/.test(text.text), under: pic.y >= text.y && pic.y + pic.h <= o.h + .5 };
+  }));
+  assert(names.length > 2 && names.every(q => q.x === names[0].x && q.y === names[0].y && q.whole && q.under), JSON.stringify(names));
+
+  // ---- the address of a place on the map comes back to that place, and opens nothing
+  await until(w, () => /@/.test(location.hash));
+  await w.waitForTimeout(400);
+  const eye = await w.evaluate(() => plane().view), again = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await again.goto(w.url());
+  await until(again, () => window.S88Surface?.whole && /map/.test(window.S88Surface.app.shell.effective));
+  await again.evaluate(() => { window.plane = () => [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map; });
+  await until(again, z => Math.abs(plane().view.z / z - 1) < .01, eye.z);
+  await again.waitForTimeout(500);
+  const came = await again.evaluate(() => ({ ...plane().view, front: S88Surface.app.state.front }));
+  assert.equal(came.front, null);
+  for (const k of 'xy') assert(Math.abs(came[k] - eye[k]) * eye.z < 8, 'the same place: ' + k);
+  await again.close();
+
+  // ---- out as far as it goes is all of it, as it was on opening
+  await wheel(300, 300, 16, 120);
+  near(await w.evaluate(() => plane().view.z), whole, 'no farther off than all of it');
+  near((await places(w)).whole.x, seam.whole.x, 'and in its place');
+  near((await places(w)).whole.y, seam.whole.y, 'and in its place');
+  await w.close();
+
   // ---- a phone: the same order, every name whole
   const q = await map(390, 844, { hasTouch: true, isMobile: true });
   inOrder(await places(q), tracks);
   const said = await q.evaluate(() => plane().drawn.filter(o => o.op === 'text' && o.role === 'heading').map(o => o.text));
   for (const name of ['Clips', 'Sound', 'Effects', 'Mix', 'Shared', 'Master', 'Studios', 'Library']) assert(said.includes(name), name + ' is whole: ' + said);
+  const signs = await q.evaluate(() => plane().drawn.filter(o => o.op === 'drawing' && /\.sound drawing$/.test(o.id)).map(o => o.marks.find(m => m.op === 'image')).map(m => [m.w, m.h]));
+  assert(signs.length === tracks && signs.every(([w, h]) => w === h && Math.abs(w - signs[0][0]) < .5), 'the signs of the sounds are of one size: ' + signs);
   await q.close();
   assert.deepEqual(errors, []);
   console.log('ok   map-plan');

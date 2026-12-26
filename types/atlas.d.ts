@@ -88,6 +88,8 @@ export interface Atlas {
   /** the first picture is there */
   readonly ready: Promise<void>;
   toSVG(): string;
+  /** what its kind draws on an item, as SVG of this size in px, for use outside the map. '' when its kind draws nothing */
+  picture(id: string, w: number, h: number): string;
   toText(cols: number, rows: number): string;
   /** gives the element back as it was */
   destroy(): void;

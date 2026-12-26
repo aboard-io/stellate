@@ -17,18 +17,38 @@ function zoom(/** @type {any} */ m, /** @type {number} */ factor) {
   zoomAbout(m, A.clamp(b.z * factor, m.floor, 1e13), x, y);
 }
 
+/** What one zooms to is something that is there. On a map of fixed places, where the hand is over what lies between things, the
+ * nearest one comes a little nearer to it with each step in, so that no gap ever grows to fill the window
+ * @param {any} m @param {any} to the view that the zoom would give @param {number} x @param {number} y */
+function guided(m, to, x, y) {
+  const from = m.view, by = to.z / from.z;
+  if (!m.keeps) return to;
+  if (!(by > 1)) return m.within(to);
+  const { shown } = m.scene, ups = new Set(shown.map((/** @type {any} */ s) => s.up));
+  let dx = 0, dy = 0, best = Infinity;
+  for (const s of shown) {
+    if (ups.has(s.id) || s.a === 0) continue;
+    const mx = Math.min(24, s.w / 3), my = Math.min(24, s.h / 3);
+    const ax = A.clamp(x, s.x + mx, s.x + s.w - mx) - x, ay = A.clamp(y, s.y + my, s.y + s.h - my) - y, off = Math.hypot(ax, ay);
+    if (off < best) { best = off; dx = ax; dy = ay; }
+  }
+  if (!best || best === Infinity) return m.within(to);
+  const part = by - 1 / by;
+  return m.within({ z: to.z, x: to.x + dx * part / to.z, y: to.y + dy * part / to.z });
+}
+
 /** Re-anchor each frame against the current layout. The wheel can change
  * direction or move to another box before the first notch has finished.
  * @param {any} m @param {number} z @param {number} x @param {number} y */
 function zoomAbout(m, z, x, y) {
-  const start = m.view, to = A.zoomTo(start, z, x, y);
+  const start = m.view, to = guided(m, A.zoomTo(start, z, x, y), x, y);
   m.stop();
   if (m.still()) { m.look(to); return; }
   m.zooming({
     ms: 150, to,
     at(/** @type {number} */ t) {
       const p = 1 - (1 - t) ** 3;
-      return A.zoomTo(m.view, start.z * Math.pow(z / start.z, p), x, y);
+      return guided(m, A.zoomTo(m.view, start.z * Math.pow(z / start.z, p), x, y), x, y);
     }
   });
 }
@@ -56,7 +76,7 @@ function along(/** @type {any} */ m, /** @type {number} */ way) { const l = m.be
   { id: 'eye.home', touch: 'more', keys: '0 / Home', doc: 'Shows the whole space, closing what is open', when: m => m.ready || 'the map is not here yet', does(m) { m.choose(null); m.change({ one: false, follow: null }); if (m.lock.state !== 'free' && m.lock.state !== 'approach') { m.away(); m.send({ type: 'close' }); } else m.fly(m.home()); return 'All of it'; } },
   { id: 'eye.closer', touch: 'pinch', keys: '+ / =', doc: 'Zooms in on the middle', when: here, does(m) { zoom(m, 1.6); } },
   { id: 'eye.farther', touch: 'pinch', keys: '-', doc: 'Zooms out from the middle', when: here, does(m) { zoom(m, 1 / 1.6); } },
-  { id: 'eye.zoom', touch: 'pinch', doc: 'Zooms by a factor about a point of the window, at once: a pinch, a trackpad', input: obj({ factor: num({ exclusiveMinimum: 0, maximum: 1000 }), x: num(), y: num() }, ['factor', 'x', 'y']), when: here, does(m, a) { m.stop(); m.look(A.zoomTo(m.view, A.clamp(m.view.z * a.factor, m.floor, 1e13), a.x, a.y)); } },
+  { id: 'eye.zoom', touch: 'pinch', doc: 'Zooms by a factor about a point of the window, at once: a pinch, a trackpad', input: obj({ factor: num({ exclusiveMinimum: 0, maximum: 1000 }), x: num(), y: num() }, ['factor', 'x', 'y']), when: here, does(m, a) { m.stop(); m.look(guided(m, A.zoomTo(m.view, A.clamp(m.view.z * a.factor, m.floor, 1e13), a.x, a.y), a.x, a.y)); } },
   { id: 'eye.notch', touch: 'gesture', doc: 'Zooms by notches of a wheel about a point, in 150 ms',
     input: obj({ n: { type: 'integer', minimum: -20, maximum: 20 }, x: num(), y: num() },
       ['n', 'x', 'y']), when: here,
@@ -144,4 +164,4 @@ const keyOf = e => (e.ctrlKey || e.metaKey ? 'Mod+' : '') + (e.altKey ? 'Alt+' :
 const byKey = (list, key) => { for (const c of list.values()) if (c.keys && c.keys.split(' / ').includes(key)) return c; return null; };
 /** as tools for an agent @param {Map<string, Command>} list */
 const tools = list => [...list.values()].map(c => ({ name: c.id.replace(/\./g, '_'), description: c.doc, inputSchema: c.input || obj({}) }));
-export { LIST, all, wrong, made, keyOf, byKey, tools, TYPE };
+export { guided, LIST, all, wrong, made, keyOf, byKey, tools, TYPE };
