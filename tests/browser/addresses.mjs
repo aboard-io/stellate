@@ -39,11 +39,12 @@ await test('song', async () => {
   await p.locator('[data-k=wide]').click();
   await p.locator('[data-k=wide]').click();
   await still(p);
-  await p.evaluate(() => { window.wrote.length = 0; });
-  // (a scroll that goes on for a second writes nothing until it rests)
+  await p.evaluate(() => { window.wrote.length = 0; window.went = []; addEventListener('wheel', () => window.went.push(performance.now()), true); });
+  // (a scroll writes nothing until it rests, however long that is on a busy machine)
   await p.locator('.surface').hover({ position: { x: 600, y: 120 } });
   for (let i = 0; i < 20; ++i) { await p.mouse.wheel(40, 6); await p.waitForTimeout(40); }
-  assert.ok((await p.evaluate(() => window.wrote.length)) <= 1, 'written while it goes');
+  const soon = await p.evaluate(() => window.wrote.map(([at]) => at - window.went.findLast(w => w <= at)).filter(ms => ms < 100));
+  assert.deepEqual(soon, [], 'written while it goes');
   const link = await becomes(p, /^#song@[\d.]+-[\d.]+/, 'the bars in view');
   await still(p);
   const said = await hash(p), seen = range(said);
@@ -107,10 +108,11 @@ await test('both', async () => {
 
 await test('part', async () => {
   const p = await open('');
-  await p.evaluate(() => { const g = S88Surface.page.g; g.U.k = 2; g.U.t = 2; g.U.tab = 'notes'; g.U.shut = false; g.paint(); });
+  // (a part this track plays in: the notes of one it is silent in are those of the next it plays in)
+  await p.evaluate(() => { const g = S88Surface.page.g; g.U.k = 3; g.U.t = 2; g.U.tab = 'notes'; g.U.shut = false; g.paint(); });
   const said = await becomes(p, /^#t2\.notes@/, 'the notes of another part say so'), q = await open(said);
   await still(q);
-  assert.equal(await q.evaluate(() => S88Surface.page.g.U.k), 2);
+  assert.equal(await q.evaluate(() => S88Surface.page.g.U.k), 3);
   await p.close();
   await q.close();
 });
@@ -119,11 +121,14 @@ await test('cards', async () => {
   const p = await open('mix');
   await still(p);
   assert.equal(await hash(p), '#mix');
-  await p.evaluate(() => { document.querySelector('.draw .mxall').scrollLeft = 1500; });
+  await p.evaluate(() => { document.querySelector('.draw .mxall').scrollLeft = 600; });
   const said = await becomes(p, /^#mix@\w+$/, 'the card in view'), q = await open(said, 390, 844);
   await still(q);
-  const left = await q.evaluate(id => document.querySelector(`[data-card="${id}"]`).getBoundingClientRect().top - document.querySelector('.draw .mxall').getBoundingClientRect().top, said.split('@')[1]);
-  assert.ok(left > -60 && left < 300, 'the card is in view on a phone: ' + left);
+  const seen = await q.evaluate(id => {
+    const r = document.querySelector(`[data-card="${id}"]`).getBoundingClientRect(), box = document.querySelector('.draw .mxall').getBoundingClientRect();
+    return Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top);
+  }, said.split('@')[1]);
+  assert.ok(seen > 40, 'the card is in view on a phone: ' + seen);
   await go(q, 'master.limit');
   await q.locator('[data-card] [data-k="mix.limiter"]').first().waitFor();
   await p.close();

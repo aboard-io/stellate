@@ -271,7 +271,8 @@ async function check(viewport) {
     await p.mouse.down();
     await p.mouse.move(500, to.y, { steps: 4 });
     await p.mouse.move(to.x, to.y, { steps: 4 });
-    await p.mouse.move(to.x + 2, to.y); // (over the same thing twice, as a hand is)
+    // (over the same thing, never quite still, as a hand is)
+    for (let i = 0; i < 30 && !await p.locator('.dropmark').count(); ++i) { await p.mouse.move(to.x + i % 3, to.y); await p.waitForTimeout(100); }
     await p.locator('.dropmark').waitFor();
     await shot('drag');
     await p.mouse.up();
