@@ -1,112 +1,107 @@
 {
- "models-instrument": {
-  "address": "#song",
-  "size": [
-   1700,
-   900
-  ],
-  "do": [
-   "track:3",
-   "click:Sound",
-   "wait:500",
-   "eval:[...document.querySelectorAll('.dock button')].find(b=>/Change the sound/.test(b.innerText)).click()",
-   "wait:700",
-   "click:css=input[placeholder=\"Find a sound\"]",
-   "type:nylon",
-   "wait:500",
-   "click:Nylon guitar, model",
-   "wait:900",
-   "click:Done",
-   "wait:600",
-   "eval:(()=>{[...document.querySelectorAll('.dock button')].find(b=>b.innerText.trim()=='Cardioid').scrollIntoView({block:'nearest',inline:'center'});for(const q of ['html','body','#daw','.dock']){const b=document.querySelector(q);if(b)b.scrollTop=0}})()",
-   "wait:500",
-   "drag:467,732:-40,60",
-   "wait:900"
-  ],
-  "part": [
-   276,
-   560,
-   1120,
-   340
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    500,
-    690
-   ],
-   [
-    448,
-    792
-   ],
-   [
-    660,
-    672
-   ],
-   [
-    932,
-    592
-   ],
-   [
-    956,
-    686
-   ],
-   [
-    1010,
-    740
-   ],
-   [
-    1190,
-    592
-   ]
-  ]
- },
- "models-neuron": {
-  "address": "#song",
-  "do": [
-   "track:5",
-   "click:Sound",
-   "wait:600",
-   "click:drawer=Shape it",
-   "wait:1500"
-  ],
-  "marks": [
-   [
-    340,
-    100
-   ],
-   [
-    250,
-    196
-   ],
-   [
-    290,
-    340
-   ],
-   [
-    720,
-    154
-   ],
-   [
-    1064,
-    186
-   ],
-   [
-    1340,
-    154
-   ],
-   [
-    140,
-    554
-   ],
-   [
-    790,
-    554
-   ],
-   [
-    1230,
-    554
-   ]
-  ]
- }
+  "models-instrument": {
+    "address": "#t2.sound",
+    "size": [
+      1700,
+      900
+    ],
+    "do": [
+      "wait:700",
+      "click:400,850",
+      "wait:800",
+      "type:nylon",
+      "wait:900",
+      "click:Nylon guitar, model",
+      "wait:900",
+      "click:Use on Keys",
+      "wait:1500",
+      "wait:4500",
+      "click:Put up two microphones",
+      "wait:5500"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        847,
+        742
+      ],
+      [
+        847,
+        702
+      ],
+      [
+        983,
+        594
+      ],
+      [
+        1360,
+        558
+      ],
+      [
+        1154,
+        594
+      ],
+      [
+        1154,
+        676
+      ],
+      [
+        1416,
+        549
+      ]
+    ]
+  },
+  "models-neuron": {
+    "address": "#t4.sound",
+    "do": [
+      "wait:700",
+      "click:editor=Shape it",
+      "wait:1500"
+    ],
+    "marks": [
+      [
+        482,
+        124
+      ],
+      [
+        333,
+        218
+      ],
+      [
+        535,
+        368
+      ],
+      [
+        792,
+        174
+      ],
+      [
+        1336,
+        182
+      ],
+      [
+        1448,
+        174
+      ],
+      [
+        322,
+        574
+      ],
+      [
+        978,
+        574
+      ],
+      [
+        1354,
+        574
+      ]
+    ],
+    "size": [
+      1740,
+      942
+    ],
+    "part": "css=[data-in=room]",
+    "pad": 0
+  }
 }

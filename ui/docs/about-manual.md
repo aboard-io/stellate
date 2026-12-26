@@ -41,7 +41,7 @@ Table: How the text is set
 
 A **Note** adds a fact that is good to know. A **Tip** gives a shorter way. A **Warning** comes before a step that can lose work.
 
-The name of an item that asks for more ends in three dots on the screen, such as "Rename…". This manual leaves the dots out.
+The name of an item that asks for more ends in three dots on the screen, such as **Rename…**.
 
 Table: Words with one meaning in every chapter
 
@@ -49,11 +49,12 @@ Table: Words with one meaning in every chapter
 | --- | --- |
 | Click | Press and let go with a mouse, or tap with a finger. |
 | Drag | Press, move and let go. |
-| The map | The surface that holds the song, the library and this manual. [The window](studio-window.md#the-map) describes it. |
+| The list of places | The list at the left, with the song, the tracks and the rooms. [The window](studio-window.md#the-list-of-places) describes it. |
+| The map | The same places as boxes on one surface. The button **Map** shows it. |
 | The bar | The row of buttons at the top of the window. |
-| The drawer | The panel at the foot of the window, with its tabs. |
-| A room | A screen that fills the window for one kind of work. |
-| The finder | The list that **Library** opens. |
+| The editor | The area under the song, with its tabs. On a phone it fills the screen. |
+| A room | A screen for one kind of work, in the place of the song. |
+| The Library | The list that **Library** opens, with everything that you can put in a song. |
 | A studio | One of the [small instruments](studios.md) of the Library. |
 | A part | A stretch of the song with a name, such as Verse. SPL calls it a section. |
 | A step | A sixteenth note, one quarter of a beat in 4/4. |
@@ -62,20 +63,20 @@ Tracks, bars and parts are counted from 1 on the screen and on the command line.
 
 ## Opening the manual
 
-The manual is a shelf of the finder and an area of the map. The chapters are in the order of the parts.
+The manual is a shelf of the Library. The chapters are in the order of the parts.
 
 To open a chapter:
 
 1. Click **Library** in the bar, or press the key /.
-   The finder opens.
+   The Library opens.
 2. Click **Manual**.
    The parts of the manual appear.
 3. Click a part.
 4. Click a chapter in it.
-   The page fills the window beside the finder.
+   The chapter opens beside the Library, in the place of the song.
 5. Turn the wheel, or drag with two fingers, to read on.
 
-Click **Close** in the bar or press Escape to leave the manual. The song can play while you read.
+Click the cross at the top right or press Escape to leave the manual. The song can play while you read.
 
 ## Finding a subject
 
@@ -87,7 +88,7 @@ To find a chapter:
 3. Click a chapter.
    The chapter opens.
 
-[The index](ref/index-a-z.md) lists the subjects of the manual in the order of the alphabet. The shelf **Commands** in the finder has every command of SPL.
+[The index](ref/index-a-z.md) lists the subjects of the manual in the order of the alphabet. The shelf **Commands** in the Library has every command of SPL.
 
 ## Playing the examples
 

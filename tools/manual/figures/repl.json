@@ -1,9 +1,50 @@
 {
- "repl-line": {
-  "address": "#room:script/in",
-  "do": ["wait:1000", "click:css=input[placeholder^=\"One line\"]", "type:in b s 3", "key:Enter", "wait:400", "type:= c2 eb2 g2 bb2", "key:Enter", "wait:500", "type:euclid", "wait:500"],
-  "part": [0, 660, 1440, 240],
-  "pad": 0,
-  "marks": [[700, 712], [690, 808], [66, 874], [700, 850], [1378, 876]]
- }
+  "repl-line": {
+    "address": "#room:script/in",
+    "do": [
+      "wait:1000",
+      "click:css=input[placeholder^=\"One line\"]",
+      "type:in b s 3",
+      "key:Enter",
+      "wait:400",
+      "type:= c2 eb2 g2 bb2",
+      "key:Enter",
+      "wait:500",
+      "type:euclid",
+      "wait:500"
+    ],
+    "pad": 0,
+    "marks": [
+      [
+        332,
+        722
+      ],
+      [
+        332,
+        835
+      ],
+      [
+        332,
+        876
+      ],
+      [
+        414,
+        866
+      ],
+      [
+        1640,
+        866
+      ]
+    ],
+    "size": [
+      1740,
+      942
+    ],
+    "part": [
+      300,
+      705,
+      1440,
+      237
+    ]
+  }
 }

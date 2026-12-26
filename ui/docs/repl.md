@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-The command line is a field at the foot of the Script room, where you type a line and press Return to change the song. It has short commands for notes, sounds, tracks and sections. It is also called the REPL, which stands for read, evaluate, print and loop.
+The command line is a field under the script in [the Script room](#room:script/in), where you type a line and press Return to change the song. It has short commands for notes, sounds, tracks and sections. It is also called the REPL, which stands for read, evaluate, print and loop.
 
 ## Purpose
 
@@ -12,7 +12,7 @@ To see and move notes with the mouse, use [the tab Notes](notes.md). To write a 
 
 ## The line and its answers
 
-The [Script room](#room:script/in) has a script above and the command line under it. To open it, choose a script on the shelf **Scripts** of the finder and click **Open**. **New script** in its menu **More** gives an empty script.
+The [Script room](#room:script/in) has a script above and the command line under it. To open it, choose a script on the shelf **Scripts** of the Library and click **Open**. **New script** in its menu **More** gives an empty script.
 
 ![The foot of the Script room: 1 the answers, 2 the words that fit, 3 the current place, 4 the line, 5 runs the line](img/repl-line.png)
 
@@ -40,7 +40,7 @@ Table: The keys of the line
 
 To run a command:
 
-1. Click the line at the foot of the Script room.
+1. Click the line for commands in the Script room.
 2. Type `bpm 112`.
 3. Press Return.
    The answer appears over the line, and the tempo in the bar changes.

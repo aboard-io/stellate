@@ -12,7 +12,7 @@ All sizes are in pixels. The screen is 320 across and 200 down.
 
 ## The pictures in the Library
 
-The Library has pictures that are ready to use: patterns, loops, titles, wipes and optical toys. Each one is made by a script. They are on the shelf **Pictures** of the finder, and in the area **Pictures** of the [map](studio-window.md).
+The Library has pictures that are ready to use: patterns, loops, titles, wipes and optical toys. Each one is made by a script. They are on the shelf **Pictures** of the Library, and in the area **Pictures** of the [map](studio-window.md).
 
 To put a picture of the Library in the video:
 
@@ -24,7 +24,7 @@ To put a picture of the Library in the video:
 5. Click **Add to this scene**.
    It is in a scene of the video.
 
-The tab **Video** has the same pictures under **Moving patterns**. [Video](video.md#adding-a-picture-and-words) explains how to place one.
+**Video** has the same pictures under **Moving patterns**. [Video](video.md#adding-a-picture-and-words) explains how to place one.
 
 ## Drawing shapes that move
 

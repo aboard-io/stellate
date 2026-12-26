@@ -1,94 +1,92 @@
 {
- "video-tab": {
-  "address": "#song",
-  "size": [
-   3300,
-   900
-  ],
-  "do": [
-   "click:Video",
-   "wait:900",
-   "click:drawer=Add something",
-   "wait:300",
-   "click:Shapes",
-   "wait:300",
-   "click:Star",
-   "wait:1500"
-  ],
-  "pad": 0,
-  "part": [
-   0,
-   560,
-   1570,
-   340
-  ],
-  "marks": [
-   [
-    40,
-    610
-   ],
-   [
-    740,
-    590
-   ],
-   [
-    860,
-    686
-   ],
-   [
-    1060,
-    590
-   ],
-   [
-    1280,
-    590
-   ]
-  ]
- },
- "video-place": {
-  "address": "#song",
-  "size": [
-   3300,
-   900
-  ],
-  "do": [
-   "click:Video",
-   "wait:900",
-   "click:drawer=Add something",
-   "wait:300",
-   "click:Shapes",
-   "wait:300",
-   "click:Star",
-   "wait:1500"
-  ],
-  "pad": 0,
-  "part": [
-   1550,
-   560,
-   1750,
-   340
-  ],
-  "marks": [
-   [
-    1660,
-    590
-   ],
-   [
-    2040,
-    590
-   ],
-   [
-    2320,
-    590
-   ],
-   [
-    2610,
-    590
-   ],
-   [
-    2945,
-    590
-   ]
-  ]
- }
+  "video-tab": {
+    "address": "#video",
+    "size": [
+      3300,
+      900
+    ],
+    "do": [
+      "wait:900",
+      "click:editor=Add something",
+      "wait:300",
+      "click:Shapes",
+      "wait:300",
+      "click:Star",
+      "wait:1500"
+    ],
+    "pad": 0,
+    "part": [
+      300,
+      496,
+      1500,
+      404
+    ],
+    "marks": [
+      [
+        321,
+        548
+      ],
+      [
+        876,
+        548
+      ],
+      [
+        997,
+        661
+      ],
+      [
+        1153,
+        548
+      ],
+      [
+        1430,
+        548
+      ]
+    ]
+  },
+  "video-place": {
+    "address": "#video",
+    "size": [
+      3300,
+      900
+    ],
+    "do": [
+      "wait:900",
+      "click:editor=Add something",
+      "wait:300",
+      "click:Shapes",
+      "wait:300",
+      "click:Star",
+      "wait:1500"
+    ],
+    "pad": 0,
+    "part": [
+      1790,
+      496,
+      1510,
+      404
+    ],
+    "marks": [
+      [
+        1800,
+        548
+      ],
+      [
+        2261,
+        548
+      ],
+      [
+        2612,
+        558
+      ],
+      [
+        2816,
+        548
+      ],
+      [
+        3186,
+        548
+      ]
+    ]
+  }
 }

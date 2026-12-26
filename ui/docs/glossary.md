@@ -56,19 +56,17 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Destination | The control that a modulation source moves. [Destinations](ref/ref-destinations.md) |
 | Detune | To set a sound a little above or below its pitch. |
 | Distortion | A change to the shape of a wave that adds new harmonics. [Effects](effects-rack.md#distortion) |
-| Map | The view that holds the song, the Library and this manual on one surface that you zoom. [The window](studio-window.md#the-map) |
-| Drawer | The panel at the foot of the window, with a tab for each kind of work. [The window](studio-window.md#the-drawer) |
 | Driver | A program that plays chip sounds from tables of values. [Chips](chips.md#the-driver) |
 | Dry | The sound without the effect. The opposite is wet. |
 | Ducking | Lowering one sound while another plays. [Mixing](mixing.md#lowering-one-track-when-another-plays) |
 | Duty cycle | The part of its period for which a pulse wave is high. It changes the tone. |
+| Editor | The area under the song, with a tab for each kind of work. On a phone it fills the screen. [The window](studio-window.md#the-editor) |
 | Envelope | The course of a level or another value during a note. [The sound of a track](sound.md#shaping-a-note-with-an-envelope) |
 | Equaliser, EQ | A set of filters that raise or lower parts of the sound. [Mixing](mixing.md#using-the-equaliser) |
 | Euclidean rhythm | A number of hits spread as evenly as possible over a number of steps. [Rhythm](rhythm.md#making-a-euclidean-rhythm) |
 | Fader | The control that sets the level of a track. |
 | Feedback | Sending the output of an effect or an operator back into it. |
 | Filter | A part of a sound that removes some frequencies and keeps others. [Filters](filters.md) |
-| Finder | The list of everything in the Library, which the key / opens. [The Library](library.md#the-finder) |
 | Flanger | An effect that adds a very short moving delay, which makes a sweeping sound. |
 | FM | Frequency modulation: one wave moves the pitch of another so fast that the tone changes. [The sound of a track](sound.md#one-wave-that-bends-another) |
 | Formant | A peak in the sound of a voice that makes a vowel. [Filters](filters.md#vowel-filters) |
@@ -98,9 +96,9 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Lane | A row under a pattern or a track that holds changing values. [Automation](automation.md) |
 | Latency | The time between an action and its sound. |
 | Level | How loud a sound is. |
-| LFO | Low-frequency oscillator: a slow wave that moves a control. [Modulation](modulation.md#the-oscillator-window) |
+| LFO | Low-frequency oscillator: a slow wave that moves a control. [Modulation](modulation.md#the-waves-of-a-track) |
 | Library | A file of functions that a script can load with `use`. [Modules](spl-modules.md) |
-| Library, the | Everything that comes with STELLATE, on the map and in the finder. [The Library](library.md) |
+| Library, the | Everything that comes with STELLATE, in one list and on a map of its own. [The Library](library.md) |
 | Limiter | An effect that holds a sound below a level. [Mixing](mixing.md#finishing-on-the-master) |
 | List | Values in order, in square brackets. [Types](spl-types.md) |
 | Loop | Music that repeats, or a part of a script that repeats. |
@@ -113,7 +111,6 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | --- | --- |
 | Major | A scale or a chord whose third is four semitones above its root. |
 | Mangle | A small program that changes the notes of a pattern as they play. The written notes stay as they are. [Mangles](mangles.md) |
-| Map | Values with names, in braces. [Types](spl-types.md) |
 | Master | The last part of the mixer, through which every sound goes. [Mixing](mixing.md#finishing-on-the-master) |
 | Meter | The number of beats in a bar, such as 4/4. Also a display of a level. [Rhythm](rhythm.md) |
 | MIDI | A standard for sending notes and controls between instruments. [MIDI](midi.md) |
@@ -143,7 +140,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Pan | The place of a sound between left and right. |
 | Partial | One sine wave in a sound. [The sound of a track](sound.md#a-tone-from-partials) |
 | Path | A line through a cube that the sound follows. |
-| Pattern | A piece of music on one track, which a section can play. [The page of the song](timeline.md#patterns-scenes-and-sections) |
+| Pattern | A piece of music on one track, which a section can play. [Arranging a song](timeline.md#patterns-scenes-and-sections) |
 | Phase | The place in its cycle where a wave is. |
 | Phrase | A musical sentence. In a script, notes written as text. [Notation in scripts](spl-notation.md#phrases) |
 | Pitch | How high or low a note is. |
@@ -162,7 +159,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Rest | A silence of a known length. |
 | Reverb | An effect that adds the sound of a space. [Effects](effects-rack.md#reverb) |
 | Ring modulation | Multiplying two sounds, which gives the sums and differences of their frequencies. |
-| Room | A screen that fills the window for one kind of work, such as Export or Score. [The window](studio-window.md#rooms) |
+| Room | A screen for one kind of work, in the place of the song, such as Export or Score. [The window](studio-window.md#rooms) |
 | Root | The note on which a chord or a scale is built. |
 | Route | A connection from a modulation source to a control, with an amount. [Modulation](modulation.md#sources-routes-and-destinations) |
 
@@ -173,10 +170,10 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Sample | A short recording that plays as an instrument. Also one of the numbers that make up a digital sound. [Samples](samples.md) |
 | Sample rate | The number of samples in a second. |
 | Scale | The notes that a piece uses, in order of pitch. [Scales](ref/ref-scales.md) |
-| Scene | One pattern for each track, played together. For video, a picture that moves with the song. [The page of the song](timeline.md#patterns-scenes-and-sections) |
+| Scene | One pattern for each track, played together. For video, a picture that moves with the song. [Arranging a song](timeline.md#patterns-scenes-and-sections) |
 | Score | Music written on staves. [The score](score.md) |
 | Script | A text of commands and functions in SPL. [The SPL language](spl.md) |
-| Section | A named stretch of a song that plays a scene for some bars. The screen calls it a part. [The page of the song](timeline.md#patterns-scenes-and-sections) |
+| Section | A named stretch of a song that plays a scene for some bars. The screen calls it a part. [Arranging a song](timeline.md#patterns-scenes-and-sections) |
 | Seed | A number that fixes the results of chance, so that they are the same each time. [Music that writes itself](generative.md#chance-and-seeds) |
 | Semitone | The smallest interval on a piano, a twelfth of an octave. |
 | Send | A control that gives a part of the sound to a shared effect. [Mixing](mixing.md#sharing-an-effect-between-tracks) |
@@ -196,10 +193,10 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Take | One recording of a part. [Recording](recording.md) |
 | Tempo | The speed of the music, in beats a minute. |
 | Timbre | The colour of a sound: what makes two instruments different at one pitch. |
-| Timeline | The song from left to right in time, with its parts and tracks. [The page of the song](timeline.md) |
+| Timeline | The song from left to right in time, with its parts and tracks. [Arranging a song](timeline.md) |
 | Track | One part of a song, with its sound and its patterns. [Tracks](tracks.md) |
 | Transient | The short, loud start of a sound. |
-| Transition | A change from one section or picture to the next. [The page of the song](timeline.md#adding-a-transition) |
+| Transition | A change from one section or picture to the next. [Arranging a song](timeline.md#adding-a-transition) |
 | Transpose | To move notes up or down by one interval. |
 | Tremolo | A regular change of level. |
 | Tuning | The pitches that the notes have. [Tunings](tunings.md) |
@@ -230,4 +227,4 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Harmony | Notes that sound together, and the way in which chords follow each other. [Chords](chords.md) |
 | Hertz, Hz | Vibrations in a second. |
 | High-pass filter | A filter that removes the low sounds. [Filters](filters.md) |
-| Part | A section of the song. On the shelf Parts of the Library, something that a sound is built from. [The page of the song](timeline.md) |
+| Part | A section of the song. On the shelf Parts of the Library, something that a sound is built from. [Arranging a song](timeline.md) |

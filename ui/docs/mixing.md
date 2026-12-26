@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab **Mix** in the drawer holds the whole mix, from left to right in the order of the sound.
+Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The editor **Mix** holds the whole mix, from left to right in the order of the sound.
 
 ## Purpose
 
@@ -22,13 +22,15 @@ The sound of a track goes through these stages in this order:
 
 The whole song adds the groups and the shared effects. Then it goes through a desk, an equaliser, a compressor, tape and a limiter to the speakers.
 
-To see that path, press **Everything** in the bar. The tracks run from left to right through **Sound** and **Effects** to **Shared** and **Master**. Each stage is a card that you can zoom into.
+The editor **Mix** follows that path from left to right: the tracks, the groups, the shared effects and the whole song. The effects of one track have [a tab of their own](effects-rack.md).
 
-## The tab Mix
+## The editor Mix
 
-![The tab Mix, opened at the groups: 1 the level of a track, 2 its place, 3 its equaliser, gate and compressor, 4 mute and solo, 5 a track in the box Where it goes, 6 a group, 7 the button for a new group, 8 the strip of the group](img/mixing-final.png)
+To open the mix, click **Mix** under **Whole song** in the list of places. It opens under the song.
 
-The tab has these boxes, and it scrolls to the side:
+![The mix, opened at the groups: 1 the level of a track, 2 its place, 3 its equaliser, gate and compressor, 4 mute and solo, 5 a track in the box Where it goes, 6 a group, 7 the button for a new group, 8 the strip of the group](img/mixing-final.png)
+
+It has these boxes, and it scrolls to the side:
 
 - **Console** holds the sound of a mixing desk for every channel.
 - A strip for each track holds its level, its place, **EQ**, **Gate**, **Comp**, **M** and **S**. A click on the name of the track opens its effects.
@@ -43,7 +45,7 @@ The tab has these boxes, and it scrolls to the side:
 
 To balance a song:
 
-1. Open the tab **Mix**.
+1. Click **Mix** under **Whole song** in the list of places.
 2. Click **Balance it for me** in the box **Whole song**.
    The page listens to the song, without a sound, for 10 to 20 seconds. You can go on working. The levels and equalisers of the tracks change, and so does the level of the song.
 3. Press Space to play the song.
@@ -53,7 +55,7 @@ To balance a song:
 
 The balance comes from how loud each track really is. A singer is put in front, and a lead when nobody sings. One **Undo** brings the old levels back.
 
-The level is on the head of the track as well, so you can balance a song without the drawer.
+The level is on the head of the track as well, so you can balance a song without opening the mix.
 
 > **Tip:** Keep the kick drum and the bass in the middle. Low notes give little sense of direction, and small speakers play them better when both sides agree.
 
@@ -63,7 +65,7 @@ A console is a way of mixing that belongs to a kind of record: a concert hall, a
 
 To choose a console:
 
-1. Open the tab **Mix**.
+1. Click **Mix** under **Whole song** in the list of places.
 2. Click **No console** in the box **Console**.
    A list opens, with the place and the years of each.
 3. Choose one while the song plays.
@@ -88,7 +90,7 @@ Table: Bands of the equaliser
 
 To make room for the bass in another track:
 
-1. Click the head of the other track.
+1. Click the name of the other track.
 2. Open the tab **Effects**.
 3. Turn **Low cut** up, to about 100 Hz.
    The curve falls at its left end.
@@ -106,11 +108,11 @@ The song has three shared effects that every track can use. A send is a copy of 
 
 To put two tracks in one room:
 
-1. Open the tab **Mix**.
-2. Click the arrow at the head of the third shared effect.
+1. Click **Mix** under **Whole song** in the list of places.
+2. Click the arrow in the box of the third shared effect, near the right end.
    A list of the effects opens.
 3. Choose **Hall**.
-4. Click the head of the first track.
+4. Click the name of the first track.
 5. Open the tab **Sound**.
 6. Turn up **Hall** in the box **Level**.
 7. Do the same for the second track.
@@ -126,7 +128,7 @@ A group, which other programs call a bus, adds several tracks together. It gives
 
 To group two tracks:
 
-1. Open the tab **Mix**.
+1. Click **Mix** under **Whole song** in the list of places.
 2. Drag the name of the first track, in the box **Where it goes**, onto **New group**.
    A strip for the group appears after the box, and a line joins the track to it.
 3. Drag the name of the second track onto the name of the group.
@@ -147,7 +149,7 @@ A piano has one set of strings, one soundboard and one pedal, whichever hand pla
 
 To play the left hand on the piano of the right hand:
 
-1. Open the tab **Mix**.
+1. Click **Mix** under **Whole song** in the list of places.
 2. Click the name of the left hand's track in the box **Where it goes**.
 3. Choose the instrument of the other track, under **It plays**.
    An arrow joins the two names.
@@ -172,17 +174,19 @@ A side chain is a second input of a compressor. The compressor then turns its ow
 
 To make the drums push a pad down:
 
-1. Click the head of the pad.
+1. Click the name of the pad track.
 2. Open the tab **Effects**.
 3. Click **Add an effect**.
 4. Choose **Compressor** in the list, under **Level**.
    Its box appears, and a box before it shows the chain with the menu **Ducked by**.
 5. Choose the drums in the menu **Ducked by**.
    You can choose the whole kit or one drum.
-6. Raise **Ratio** and lower **Threshold** in the box of the compressor.
+6. Click the name of the compressor in its box.
+   It opens, with all its knobs.
+7. Raise **Ratio** and lower **Threshold**.
    The pad drops each time the drums play.
 
-The box **Where it goes** of the tab **Mix** shows the link as a dotted line from the drums to the pad.
+The box **Where it goes** of **Mix** shows the link as a dotted line from the drums to the pad.
 
 ## Finishing on the master
 
@@ -190,21 +194,22 @@ Choose **Finish** in **Whole song** to [measure loudness and compare a recording
 
 The box **Whole song** holds the last stage. **Master** in it sets the desk, the tape, the compressor and the level in one choice, for a kind of record: a single of 1965, a cassette, a streaming service. **Listen on** plays the song as a phone, a car or a club would. It changes what you hear, and not the song.
 
-**More** opens the equaliser, the compressor, **Glue**, **Desk drive** and **Tape**. The folder **Master** on the page has a card for each stage, with the rest of the controls:
+**More** opens the equaliser, the compressor, **Glue**, **Desk drive** and **Tape**. It also has these controls, under **Out**:
 
-- **Desk** holds **Trim**, the level into the compressor and the limiter.
+- **Trim** sets the level into the limiter.
+- **Width** makes the whole song wider or narrower, and **Mono bass** keeps the low notes in the middle.
 - **Limiter** keeps the peaks below **Ceiling**, −1 dB unless you change it.
-- **Out** holds the level after everything, the bit depth, and **Dither**. Dither is a very soft noise that hides the steps of a low bit depth.
+- **Bits** sets the bit depth. **Dither** adds a very soft noise that hides the steps of a low bit depth.
 
 To make a song louder:
 
-1. Press **Everything** in the bar.
-2. Zoom into the card **Desk**, the first one under **Master**.
+1. Click **Mix** under **Whole song** in the list of places.
+2. Click **More** in the box **Whole song**, at the right end.
 3. Play the loudest part of the song.
 4. Turn **Trim** up by 1 dB at a time.
    The song becomes louder, and its peaks become flatter.
 5. Turn **Trim** down again when the kick drum loses its attack.
-6. Turn **Glue** up a little, on the card **Glue**, if the parts seem apart from each other.
+6. Turn **Glue** up a little, under **Desk**, if the parts seem apart from each other.
 
 ## In SPL
 

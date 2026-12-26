@@ -34,9 +34,9 @@ The program works out one bar at a time. A mangle that uses chance draws the sam
 
 To add a mangle to a pattern:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Click a part of the song in which the track has notes.
-3. Click the tab **Notes** in the drawer.
+3. Click the tab **Notes**.
 4. Click **More**.
 5. Click **As it plays**.
 6. Click **Add a rule**.
@@ -53,7 +53,7 @@ The [command line](repl.md) has every mangle, also those that the menu does not 
 
 To add a mangle by typing:
 
-1. Click the line at the foot of the [Script room](#room:script/in).
+1. Click the line for commands of the [Script room](#room:script/in).
 2. Type `in b s 3` for the bass track in section 3, and press Return.
 3. Type `mangle acid seed 7 density 80`, and press Return.
    The answer shows the number of the mangle and all of its settings.
@@ -104,9 +104,9 @@ The lanes for pitch do not work on drums. [Controls](ref/ref-controls.md) lists 
 
 To raise one beat by an octave:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Click a part of the song in which the track has notes.
-3. Click the tab **Notes** in the drawer.
+3. Click the tab **Notes**.
 4. Click **More**.
 5. Click **Transforms**.
 6. Click **Octave**.

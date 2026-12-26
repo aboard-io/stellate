@@ -1,7 +1,37 @@
 {
- "spl-tools-script": {
-  "address": "#spl:mangles/humanize/in",
-  "do": ["wait:1200", "eval:(()=>{const s=document.querySelector('.room select');s.value=1;s.dispatchEvent(new Event('change',{bubbles:true}))})()", "wait:300", "click:Run on the song", "wait:6000"],
-  "marks": [[44, 78], [152, 78], [1050, 78], [1158, 78], [1290, 78], [1000, 400], [1240, 154], [700, 850]]
- }
+  "spl-tools-script": {
+    "address": "#spl:mangles/humanize/in",
+    "do": [
+      "wait:1200",
+      "eval:(()=>{const s=document.querySelector('[data-in=room] select');s.value=1;s.dispatchEvent(new Event('change',{bubbles:true}))})()",
+      "wait:300",
+      "click:Run on the song",
+      "wait:6000"
+    ],
+    "marks": [
+      [
+        314,
+        120
+      ],
+      "css=[data-in=room] select",
+      "Listen",
+      "Run on the song",
+      "Keep as yours",
+      [
+        380,
+        190
+      ],
+      [
+        1400,
+        170
+      ],
+      "css=[data-in=room] input"
+    ],
+    "size": [
+      1740,
+      942
+    ],
+    "part": "css=[data-in=room]",
+    "pad": 0
+  }
 }

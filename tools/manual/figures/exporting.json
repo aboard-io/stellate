@@ -1,33 +1,35 @@
 {
- "exporting-window": {
-  "address": "#room:export/in",
-  "do": [
-   "click:The notes",
-   "wait:900"
-  ],
-  "marks": [
-   "The song",
-   [
-    210,
-    600
-   ],
-   "From bar",
-   "16-bit",
-   "44.1 kHz",
-   "Cut",
-   [
-    486,
-    925
-   ],
-   [
-    744,
-    751
-   ],
-   "css=.ex-start"
-  ],
-  "size": [
-   1440,
-   1000
-  ]
- }
+  "exporting-window": {
+    "address": "#room:export/in",
+    "do": [
+      "click:The notes",
+      "wait:900"
+    ],
+    "marks": [
+      "The song",
+      [
+        498,
+        795
+      ],
+      "From bar",
+      "16-bit",
+      "44.1 kHz",
+      "Cut",
+      [
+        786,
+        1187
+      ],
+      [
+        1044,
+        966
+      ],
+      "css=.ex-start"
+    ],
+    "size": [
+      1740,
+      1350
+    ],
+    "part": "css=[data-in=room]",
+    "pad": 0
+  }
 }

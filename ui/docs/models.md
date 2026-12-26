@@ -35,16 +35,16 @@ The name of a preset says after a comma how it is made. *Model* is a model that 
 
 To put a model on a track:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Click the tab **Sound**.
 3. Click **Change the sound** on the coloured card.
-   A list opens with the families of sounds, such as **Guitar** and **Mallets**.
-4. Click a family, or type a word in **Find a sound**.
+   The Library opens at the sounds, in groups named after the way they are made.
+4. Click **Modelled instruments**, or type a word in **Find anything**.
 5. Click a sound, for example **Nylon guitar, model**.
-   The track plays one note of it.
-6. Click **Done**.
+   It plays.
+6. Click **Use on**, which has the name of the track after it.
 
-The [map](studio-window.md) has the same sounds in folders named after the way they are made. **Modelled instruments** has the pianos, strings, winds and struck instruments, and **Built from parts** has the rest.
+**Modelled instruments** has the pianos, strings, winds and struck instruments, and **Built from parts** has the rest.
 
 Table: Where the shouts, machines and patches are
 
@@ -627,7 +627,7 @@ Flute and strings, built is a stream of air on a pipe, with three strings at its
 - Several notes of CROWD, ANSWER or a SHOUT of twelve people take more of the processor than their slots say.
 - The shouts and crowds were compared with recordings. The birds, machines, ice and insects follow published physics, and were compared with none.
 - The mandolin, koto and dulcimer were matched to a few short recordings. The oud, pan pipes, shakuhachi, melodica and tonewheel organ were matched to none, so they are the least exact.
-- General MIDI sounds (the Library's GM list, MIDI and MusicXML import, and [`sound.builtGm`](ref/cmd-sound.md#sound-builtgm)) all read one table ([`gm-table`](ref/lib-gm-table.md)). Programs whose physical model beat the Neural-DDSP network on held-out notes and passed the full-range playability checks play our own model; electronic synth programs play ordinary oscillator, FM and wavetable patches; the remaining programs stay on the Neural-DDSP network.
+- General MIDI sounds (the Library's GM list, MIDI and MusicXML import, and [`sound.builtGm`](ref/cmd-sound.md#sound-builtgm)) all read one table ([`gm-table`](ref/lib-gm-table.md)). A program plays the physical model where that model did better than the neural network in tests on notes that neither had learned. Electronic programs play oscillator, FM and wavetable sounds. The others play the neural network.
 
 ## Related topics
 

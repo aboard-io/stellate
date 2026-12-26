@@ -6,17 +6,17 @@ Video is the picture that goes with a song. It is made of scenes, which play one
 
 ## Purpose
 
-Use the tab **Video** to give each part of a song a picture: words, shapes, solids, photographs, clips and moving patterns. The video is saved with the song, and [exported](exporting.md#exporting-a-video) with its sound as a file. Every song starts with a video that fits its parts, so you can change that one or make another.
+Use the editor **Video** to give each part of a song a picture: words, shapes, solids, photographs, clips and moving patterns. The video is saved with the song, and [exported](exporting.md#exporting-a-video) with its sound as a file. Every song starts with a video that fits its parts, so you can change that one or make another.
 
-## The tab Video
+## The editor Video
 
-The tab **Video** of the drawer has the picture and a row of boxes. Drag the row to the side, or scroll it, to see all of them.
+To open the editor **Video**, click **Video** under **Whole song** in the list of places. It has the picture and a row of boxes. Drag the row to the side, or scroll it, to see all of them.
 
-![The left half of the tab Video: 1 the picture, 2 the chosen scene, 3 how it comes in, 4 what is in it, 5 the chosen thing](img/video-tab.png)
+![The left half of the editor Video: 1 the picture, 2 the chosen scene, 3 how it comes in, 4 what is in it, 5 the chosen thing](img/video-tab.png)
 
-![The right half of the tab Video: 1 all scenes in order, 2 the place of the chosen thing, 3 the start or the end of the scene, 4 the layers, 5 pictures to choose from](img/video-place.png)
+![The right half of the editor Video: 1 all scenes in order, 2 the place of the chosen thing, 3 the start or the end of the scene, 4 the layers, 5 pictures to choose from](img/video-place.png)
 
-Table: The boxes of the tab Video
+Table: The boxes of the editor Video
 
 | Box | Function |
 | --- | --- |
@@ -29,7 +29,7 @@ Table: The boxes of the tab Video
 | **Front to back** | Shows the four layers, and which thing covers which. |
 | **Pictures** | Shows everything that you can add. |
 
-The scenes can also stand under the tracks. [The row **Video**](timeline.md) has a block for each scene, as long as its bars. Drag its right edge to change its length.
+The scenes can also stand over the tracks. [The row **Video**](timeline.md) has a block for each scene, as long as its bars. Drag its right edge to change its length.
 
 After the last scene, the first plays again. **Write another video** makes new scenes for the whole song, and Undo brings the old ones back.
 
@@ -37,7 +37,7 @@ After the last scene, the first plays again. **Write another video** makes new s
 
 To add a scene:
 
-1. Click the tab **Video**.
+1. Click **Video** under **Whole song** in the list of places.
 2. Click the scene in **Order** that the new one comes after.
 3. Click **Add**.
    A scene of four bars appears, and it is the chosen one.
@@ -131,13 +131,13 @@ To watch the video with the song:
 1. Click the start button in the bar.
 2. Click **Play**.
    The scenes follow the song.
-3. Double-click the picture in the tab **Video**.
+3. Double-click the picture in **Video**.
    It fills the screen, and the song goes on.
 4. Press Escape to go back.
 
 ## Film and tape
 
-Four studios make pictures and sound for a video. They are on the shelf **Studios** of the finder. Each one prints a loop into a scene with **Keep clip**. A print is 64 frames, and it is as long as the scene.
+Four studios make pictures and sound for a video. They are on the shelf **Studios** of the Library. Each one prints a loop into a scene with **Keep clip**. A print is 64 frames, and it is as long as the scene.
 
 Table: The studios for pictures
 

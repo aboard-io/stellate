@@ -18,7 +18,7 @@ On a drum track, the tab **Notes** has a row for each drum and a cell for each s
 
 To draw a beat:
 
-1. Click the head of the drum track.
+1. Click the name of the drum track.
 2. Click the name of a part of the song.
 3. Click the tab **Notes**.
 4. Click a cell to put a hit in.
@@ -43,7 +43,7 @@ To spread hits over a row:
 To write one by command:
 
 1. Open the [Script room](#room:script/in).
-2. Type `in b s 3` in the line at the foot, to work on the bass track in part 3.
+2. Type `in b s 3` in the line for commands, to work on the bass track in part 3.
 3. Press Return.
 4. Type `euclid 5 16`, and press Return.
    The answer shows the rhythm as a row of X and full stops. It replaces the notes of the pattern.

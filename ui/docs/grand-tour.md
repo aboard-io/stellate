@@ -265,7 +265,7 @@ To work on the piece yourself:
 
 ## Related topics
 
-- [The page of the song](timeline.md) describes how to change the sections by hand.
+- [Arranging a song](timeline.md) describes how to change the sections by hand.
 - [Mixing](mixing.md) describes levels, equalizers and the final mix.
 - [SPL](spl.md) explains the language from the start.
 - [SPL cookbook](spl-cookbook.md) holds short scripts for common tasks.

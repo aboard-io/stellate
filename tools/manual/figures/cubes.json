@@ -1,89 +1,86 @@
 {
- "cubes-tab": {
-  "address": "#song",
-  "size": [
-   3000,
-   900
-  ],
-  "do": [
-   "track:3",
-   "click:Sound",
-   "wait:800",
-   "eval:document.querySelector('[aria-label=\"More of Wave cube 1\"]').click()",
-   "wait:1200"
-  ],
-  "part": [
-   640,
-   504,
-   2000,
-   396
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    748,
-    660
-   ],
-   [
-    930,
-    870
-   ],
-   [
-    1090,
-    592
-   ],
-   [
-    2100,
-    626
-   ],
-   [
-    2262,
-    730
-   ],
-   [
-    2262,
-    816
-   ],
-   [
-    2420,
-    592
-   ]
-  ]
- },
- "cubes-neuron": {
-  "address": "#song",
-  "do": [
-   "track:3",
-   "click:Sound",
-   "wait:600",
-   "click:drawer=Shape it",
-   "wait:1500"
-  ],
-  "marks": [
-   [
-    250,
-    196
-   ],
-   [
-    420,
-    300
-   ],
-   [
-    900,
-    200
-   ],
-   [
-    1160,
-    184
-   ],
-   [
-    180,
-    554
-   ],
-   [
-    1250,
-    554
-   ]
-  ]
- }
+  "cubes-tab": {
+    "address": "#t2.sound",
+    "size": [
+      3000,
+      900
+    ],
+    "do": [
+      "wait:900",
+      "eval:document.querySelector('[aria-label=\"More of Wave cube 1\"]').click()",
+      "wait:1200"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        780,
+        682
+      ],
+      [
+        712,
+        826
+      ],
+      [
+        968,
+        553
+      ],
+      [
+        2367,
+        610
+      ],
+      [
+        2367,
+        705
+      ],
+      [
+        2367,
+        797
+      ],
+      [
+        2618,
+        563
+      ]
+    ]
+  },
+  "cubes-neuron": {
+    "address": "#t2.sound",
+    "do": [
+      "wait:700",
+      "click:editor=Shape it",
+      "wait:1500"
+    ],
+    "marks": [
+      [
+        333,
+        218
+      ],
+      [
+        535,
+        368
+      ],
+      [
+        950,
+        236
+      ],
+      [
+        1430,
+        182
+      ],
+      [
+        322,
+        574
+      ],
+      [
+        1354,
+        574
+      ]
+    ],
+    "size": [
+      1740,
+      942
+    ],
+    "part": "css=[data-in=room]",
+    "pad": 0
+  }
 }

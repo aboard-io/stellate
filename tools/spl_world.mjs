@@ -95,7 +95,7 @@ ${list.filter(x => NEEDS[W.sort(x)]).map(line).join(',\n')}
 ];
 const AT = new Map(LIST.map(x => [x.id, x]));
 const API = { list: LIST, get: (/** @type {string | undefined} */ id) => AT.get(String(id || '')) || null };
-root.S88Shelf = API;
+root.S88TheoryShelf = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 `; }

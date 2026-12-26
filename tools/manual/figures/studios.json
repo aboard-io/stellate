@@ -1,103 +1,200 @@
 {
- "studios-acid-line": {
-  "address": "#studio:acid-line/in",
-  "do": [
-   "wait:2500",
-   "frame:on",
-   "click:Kick, step 1",
-   "wait:500"
-  ],
-  "marks": [
-   [
-    110,
-    72
-   ],
-   [
-    14,
-    158
-   ],
-   [
-    14,
-    215
-   ],
-   [
-    14,
-    262
-   ],
-   [
-    64,
-    312
-   ],
-   [
-    1125,
-    235
-   ],
-   [
-    500,
-    570
-   ],
-   "Keep as my song"
-  ]
- },
- "studios-lesson": {
-  "address": "#course:bass/in",
-  "do": [
-   "wait:1500"
-  ],
-  "marks": [
-   [
-    124,
-    82
-   ],
-   [
-    14,
-    142
-   ],
-   "Hear the example",
-   "Hear mine",
-   [
-    345,
-    250
-   ],
-   [
-    388,
-    425
-   ]
-  ]
- },
- "studios-drone": {
-  "address": "#lab:drone/in",
-  "do": [
-   "wait:2500",
-   "frame:on"
-  ],
-  "marks": [
-   "PLAY DRONE",
-   "KEEP IN SONG",
-   "css=.dl-prog",
-   "css=.lab-piano",
-   "css=.dl-pic:nth-child(1)",
-   "css=.dl-lfo:nth-child(1)",
-   "css=[data-key=tuning]",
-   "css=.dl-voice"
-  ]
- },
- "studios-85": {
-  "address": "#lab:stellate-85/in",
-  "do": [
-   "wait:2500",
-   "frame:on"
-  ],
-  "marks": [
-   "PLAY",
-   "SONG",
-   "Place 2, pattern B",
-   "CHIP volume",
-   "Edit FM in place 2, pattern B",
-   [
-    212,
-    560
-   ]
-  ]
- }
+  "studios-acid-line": {
+    "address": "#studio:acid-line/in",
+    "do": [
+      "wait:2500",
+      "frame:on",
+      "click:Kick, step 1",
+      "wait:500"
+    ],
+    "marks": [
+      [
+        408,
+        130
+      ],
+      [
+        321,
+        192
+      ],
+      [
+        321,
+        262
+      ],
+      [
+        321,
+        396
+      ],
+      [
+        368,
+        465
+      ],
+      [
+        1124,
+        396
+      ],
+      [
+        654,
+        756
+      ],
+      [
+        1284,
+        122
+      ]
+    ]
+  },
+  "studios-lesson": {
+    "address": "#course:bass/in",
+    "do": [
+      "wait:1500"
+    ],
+    "marks": [
+      [
+        442,
+        126
+      ],
+      [
+        324,
+        178
+      ],
+      "Hear the example",
+      "Hear mine",
+      [
+        695,
+        305
+      ],
+      [
+        692,
+        460
+      ]
+    ],
+    "size": [
+      1740,
+      942
+    ],
+    "part": "css=[data-in=room]",
+    "pad": 0
+  },
+  "studios-drone": {
+    "address": "#lab:drone/in",
+    "do": [
+      "wait:2500",
+      "frame:on"
+    ],
+    "marks": [
+      [
+        321,
+        124
+      ],
+      [
+        446,
+        124
+      ],
+      [
+        321,
+        193
+      ],
+      [
+        671,
+        193
+      ],
+      [
+        321,
+        392
+      ],
+      [
+        372,
+        678
+      ],
+      "css=[data-key=tuning]",
+      "css=.dl-voice"
+    ],
+    "size": [
+      1440,
+      1300
+    ]
+  },
+  "studios-85": {
+    "address": "#lab:stellate-85/in",
+    "do": [
+      "wait:2500",
+      "frame:on"
+    ],
+    "marks": [
+      [
+        367,
+        192
+      ],
+      [
+        447,
+        192
+      ],
+      [
+        565,
+        275
+      ],
+      [
+        367,
+        345
+      ],
+      [
+        617,
+        373
+      ],
+      [
+        565,
+        313
+      ]
+    ]
+  },
+  "studios-drone-pulse": {
+    "address": "#lab:drone/in",
+    "do": [
+      "wait:1500",
+      "frame:on",
+      "click:css=.dl-clock [data-v=wheel]",
+      "wait:400",
+      "eval:document.querySelector('.dl-pulse').scrollIntoView({block:'center'})",
+      "click:css=[data-key=\"peg0.0\"]",
+      "wait:300",
+      "click:css=[data-key=\"peg1.4\"]",
+      "wait:500"
+    ],
+    "part": [
+      310,
+      246,
+      1120,
+      532
+    ],
+    "pad": 0,
+    "marks": [
+      [
+        335,
+        315
+      ],
+      [
+        592,
+        315
+      ],
+      [
+        697,
+        299
+      ],
+      [
+        435,
+        420
+      ],
+      [
+        833,
+        405
+      ],
+      [
+        891,
+        405
+      ],
+      [
+        332,
+        440
+      ]
+    ]
+  }
 }

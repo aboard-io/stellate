@@ -1006,7 +1006,7 @@ song.sections length: was 1, now 4
 song.scenes length: was 1, now 4
 ```
 
-See also: [`play.storyMood`](cmd-transport.md#play-storymood), [The page of the song](../timeline.md).
+See also: [`play.storyMood`](cmd-transport.md#play-storymood), [Arranging a song](../timeline.md).
 
 ## play.storyMood
 

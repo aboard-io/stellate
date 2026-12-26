@@ -46,6 +46,6 @@ Table: section transitions
 
 ## Related topics
 
-- [The page of the song](../timeline.md)
+- [Arranging a song](../timeline.md)
 - [Playing live](../live.md)
 - [Ageing and loss](../aging.md)

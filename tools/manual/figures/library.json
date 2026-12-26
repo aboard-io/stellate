@@ -1,56 +1,117 @@
 {
- "library-window": {
-  "address": "#song",
-  "do": [
-   "track:2",
-   "key:/",
-   "type:acid",
-   "wait:800",
-   "click:css=.found [aria-label^='Squelch acid bass']",
-   "wait:900"
-  ],
-  "part": [
-   0,
-   0,
-   900,
-   900
-  ],
-  "pad": 0,
-  "marks": [
-   "css=.finder input",
-   [
-    12,
-    170
-   ],
-   "css=.map-actions",
-   "Stop",
-   "Use on Bass",
-   "Show it on the map"
-  ]
- },
- "library-source": {
-  "address": "#room:script/in",
-  "do": [
-   "wait:600",
-   "click:css=.room input",
-   "type:ls",
-   "key:Enter",
-   "wait:700"
-  ],
-  "marks": [
-   "css=.room select",
-   "Listen",
-   "Run on the song",
-   "Keep as yours",
-   [
-    60,
-    230
-   ],
-   [
-    40,
-    740
-   ],
-   "css=.room input"
-  ]
- }
+  "library-window": {
+    "address": "#t1.sound",
+    "do": [
+      "wait:500",
+      "key:/",
+      "type:acid",
+      "wait:900",
+      "click:css=.found [aria-label^='Squelch acid bass']",
+      "wait:900"
+    ],
+    "pad": 0,
+    "marks": [
+      [
+        12,
+        118
+      ],
+      [
+        252,
+        118
+      ],
+      [
+        12,
+        174
+      ],
+      [
+        12,
+        548
+      ],
+      [
+        12,
+        597
+      ],
+      [
+        96,
+        597
+      ],
+      [
+        204,
+        558
+      ]
+    ],
+    "part": [
+      0,
+      0,
+      900,
+      900
+    ]
+  },
+  "library-source": {
+    "address": "#room:script/in",
+    "do": [
+      "wait:900",
+      "click:css=[data-in=room] input",
+      "type:ls",
+      "key:Enter",
+      "wait:700"
+    ],
+    "marks": [
+      "css=[data-in=room] select",
+      "Listen",
+      "Run on the song",
+      "Keep as yours",
+      [
+        380,
+        190
+      ],
+      [
+        325,
+        725
+      ],
+      "css=[data-in=room] input"
+    ],
+    "size": [
+      1440,
+      900
+    ],
+    "part": "css=[data-in=room]",
+    "pad": 0
+  },
+  "library-map": {
+    "address": "#map",
+    "do": [
+      "wait:1500"
+    ],
+    "marks": [
+      [
+        314,
+        114
+      ],
+      [
+        1001,
+        114
+      ],
+      [
+        1132,
+        114
+      ],
+      [
+        1347,
+        114
+      ],
+      [
+        337,
+        232
+      ],
+      [
+        553,
+        232
+      ],
+      [
+        1408,
+        68
+      ]
+    ]
+  }
 }

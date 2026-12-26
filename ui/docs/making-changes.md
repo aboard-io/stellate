@@ -34,11 +34,11 @@ A square with a point in it sets two values at once. Drag the point, or move it 
 
 ## More and Less
 
-A box in the drawer holds the few controls that matter most. **More** in its corner opens the rest beside them, and **Less** closes them again. What you set under **More** still works when the box is closed.
+A box in an editor holds the few controls that matter most. **More** in its corner opens the rest beside them, and **Less** closes them again. What you set under **More** still works when the box is closed.
 
 ## Menus
 
-A button with a small arrow opens a menu, or a list to choose from. A name that ends in three dots, such as **Rename**, asks for something more.
+A button with a small arrow opens a menu, or a list to choose from. A name that ends in three dots, such as **Rename…**, asks for something more.
 
 To use a menu:
 
@@ -49,7 +49,7 @@ To use a menu:
 
 Escape closes a menu and changes nothing. A click outside it does the same.
 
-The button with three dots in the drawer has the menu of the chosen track. A click with the right button of the mouse opens the same menu on the head of the track.
+The three dots on the head of a track open the menu of that track. A click with the right button of the mouse on the head opens the same menu. A block of notes has a menu too, under the right button.
 
 ## Fields
 
@@ -57,26 +57,26 @@ A field takes text. While you type in it, keys such as Space and Delete work on 
 
 To rename a track:
 
-1. Click the head of the track.
-2. Click the button with three dots in the drawer.
-3. Choose **Rename**.
+1. Click the three dots on the head of the track.
+2. Choose **Rename…**.
    A field with the name appears.
-4. Type the new name.
-5. Press Return.
+3. Type the new name.
+4. Press Return.
    The head shows the new name.
 
 ## Choosing what to change
 
-The drawer and the keyboard work on what you chose last.
+The editor under the song and the keyboard work on what you chose last.
 
 Table: What can be chosen
 
 | Thing | How to choose it | What you can then do |
 | --- | --- | --- |
-| Track | Click its head. | Change its sound, notes and effects in the drawer. |
+| Track | Click its name. | Change its notes, sound, effects and movement in the editor. |
 | Part | Click its name over the tracks. | See its notes and chords. Click it again for its menu. |
+| A track in one part | Click its block of notes. | Change those notes. |
 | Notes | Drag a box round them with the pointer tool. | Move, copy and remove them. |
-| A thing in the finder | Click it. | Hear it or use it: its buttons are beside its name, under the list. |
+| A thing in the Library | Click it. | Hear it or use it: its buttons are beside its name, under the list. |
 
 > **Note:** Delete and Backspace remove the selected notes in the **Notes** tab. They do not remove a part or a track.
 
@@ -86,7 +86,7 @@ Table: What a drag does
 
 | Drag | Effect |
 | --- | --- |
-| An empty place | Moves the page. |
+| The edge between the song and the editor | Gives more room to one or the other. |
 | The right edge of a part | Changes its length, a bar at a time. |
 | A note | Moves it in time and in pitch. |
 | The right edge of a note | Changes its length. |
@@ -100,7 +100,7 @@ Every change to the song can be undone, also a song that you opened in place of 
 To take back a change:
 
 1. Press Command-Z (Control-Z on Windows and Linux), or click **Undo** in the bar.
-   The change is gone, and a line at the foot says which one it was.
+   The change is gone, and a message says which one it was.
 2. Press it again for the change before that.
 3. Press Command-Shift-Z to make a change again.
 
@@ -111,7 +111,7 @@ Table: What Undo does not take back
 | Thing | Instead |
 | --- | --- |
 | Changes from before the page was loaded again | Open a copy that you kept. The list of changes starts anew with the page. |
-| The place where you look | Click **Song** in the bar. |
+| The place where you are | Click **Song** in the list of places. |
 | The place of the play line | Click **Back to the start**. |
 
 ## Copying

@@ -192,7 +192,7 @@ function arrange(box) {
       onclick: e => tr.mode === 4 ? pickTrack(t) : full ? pickCell(k, t) : addHere(e.currentTarget, k, t), oncontextmenu: e => { if (!full) return; e.preventDefault(); const el = e.currentTarget; menu(el, [{ label: msg('daw-leave-it-out-here'), go: () => act('cell.set', { k, t, p: -1, alone: S().sections.filter(y => y.scene === x.scene).length > 1 }) }, { label: msg('daw-make-this-one-different'), go: () => { if (act('cell.copyNotes', { k, t })) pickCell(k, t); } }]); } }, full ? '' : '+')); });
     left.append(headEl(t, true, LENT.trackSaid(t))); right.append(row); drawRow(cv, t, W); under[t].forEach(put);
   });
-  left.append(h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add', disabled: n >= A.maxTracks(), onclick: e => menu(e.currentTarget, [{ label: msg('daw-drums'), go: () => addTrack(3) }, { label: msg('daw-bass'), go: () => addTrack(1) }, { label: msg('daw-keys-strings-voices-synths'), go: () => addTrack(0) }], { label: msg('districts-add-sound') }) }, icon('plus', 16), msg('districts-add-sound'))));
+  left.append(h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add', disabled: n >= A.maxTracks(), onclick: e => menu(e.currentTarget, TRACK_KINDS.map(([name, mode]) => ({ label: msg(name), go: () => addTrack(mode) })), { label: msg('districts-add-sound') }) }, icon('plus', 16), msg('districts-add-sound'))));
   right.append(h('div', { class: 'rowend' }), h('div', { class: 'head2' }));
   return h('div', { class: 'surface' }, h('div', { class: 'arr' + (phone ? ' small' : ''), style: { '--rh': rh + 'px' } }, left, right));
 }
@@ -211,6 +211,8 @@ function drawRow(cv, t, W) {
     for (let j = k; j < e; ++j) { const a = secStart(j) * ppb, b = secBars(s.sections[j]); if (j > k) { c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(a, 4, 1, rh); } drawNotes(c, tr, pat, a + 5, b * ppb - 9, 10, rh - 21, b * spb, 'rgba(255,255,255,.95)'); }
     c.restore(); k = e; }
 }
+/** what a new row can be: its name in the menu, and what it is made as */
+const TRACK_KINDS = [['daw-drums', 3], ['daw-bass', 1], ['daw-keys-strings-voices-synths', 0], ['folder-recordings', 4]];
 const addTrack = mode => { if (mode === 4) { const n = S().tracks.length; if (act('track.add', { mode: 4 }) && S().tracks.length > n) { pickTrack(n); if (LENT.enter) LENT.enter('room:recording'); } return; } const s = S(), n = s.tracks.length, name = { 3: 'DRUMS', 1: 'BASS', 0: 'KEYS' }[mode], pre = { 3: ['kit', 'Room kit, sampled'], 1: ['patch', 'Sub bass'], 0: ['patch', 'Grand piano, sampled'] }[mode];
   if (act('track.addPreset', { kind: pre[0], name: pre[1], as: name }) && S().tracks.length > n) { pickTrack(n); U.toSounds(n); } };
 

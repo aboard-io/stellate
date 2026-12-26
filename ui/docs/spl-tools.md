@@ -45,7 +45,7 @@ Table: The menu More of the Script room
 | --- | --- |
 | **New script** | Opens an empty script. |
 | The names of your scripts | Open them. |
-| **From the library** | Opens the finder at the shelf **Scripts**. |
+| **From the library** | Opens the Library at the shelf **Scripts**. |
 | **This song, as a script** | Writes the open song as a script. Running it makes the song again. |
 | **Open a file**, **Save to a file** | Read and write a file with the text. |
 | **Put it back as it came** | Takes out your changes to a script of the Library. |

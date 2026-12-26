@@ -130,6 +130,7 @@ export async function open({ size = [1440, 900], scale = 1, fresh = false } = {}
     const x = await find(t);
     await x.evaluate(e => {
       e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (window !== window.top) return; // a studio in its frame is a page of its own, and scrolls
       for (const q of ['html', 'body', '#daw']) { const b = document.querySelector(q); if (b) b.scrollLeft = b.scrollTop = 0; }
     });
     await page.waitForTimeout(60);
