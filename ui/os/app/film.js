@@ -131,7 +131,7 @@ C.defs('vid', [
       }
       if (name != null && !link) n.name = String(name).slice(0, 28);
       const ops = Object.keys(set).length || !link ? put(c, a, n) : [];
-      return name != null && link ? ops.concat(O.set(['scenes', E.sceneIndex(c.s, c.s.sections[a.i].scene), 'name'], String(name).slice(0, 16))) : ops;
+      return name != null && link ? ops.concat(O.set(['scenes', E.sceneIndex(c.s, c.s.sections[a.i].scene), 'name'], String(name).slice(0, 24))) : ops;
     } },
   { ...base, id: 'film.change', args: { ...base.args, set: 'obj' }, writes: ['film', 'sections.*.entrance'], label: 'HOW IT COMES IN', short: 'CHANGE', noIcon: 'its picture', when: (c, a) => has(c, a) && only(a.set, CHANGE) && wipeSet(a.set.set), whyNot: (c, a) => !has(c, a) ? WHY : only(a.set, CHANGE) ? 'A wipe\'s own settings (set) are numbers and words, by name' : 'A change has ' + CHANGE.join(', '), tip: 'The change a scene comes in with: its kind (mode), the beats it takes, its soft edge, its line (border, bcol), its angle, whether it goes backward (rev), and a glitch wipe\'s own settings (set)', gen: (c, r) => ({ i: 0, set: { mode: r() < 0.5 ? 'CROSSFADE' : 'CUT', beats: 1 + Math.floor(r() * 4) } }),
     run: (c, a) => { const x = shotAt(c.s, a), sec = linked(c.s) && c.s.sections[a.i], n = changed((sec && sec.entrance) || x.trans || plain(a.i).trans, a.set); return sec ? [O.set(['sections', a.i, 'entrance'], n)] : put(c, a, { ...copy(x), trans: n }); } },

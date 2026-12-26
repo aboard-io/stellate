@@ -314,7 +314,7 @@
    "args": {
     "kind": "`\"kit\"` for a drum kit, or `\"patch\"` for a sound.",
     "name": "The name of the preset, in capitals as the library shows it.",
-    "as": "The name of the track, up to 10 letters. Without it, the name of the preset."
+    "as": "The name of the track, up to 24 letters. Without it, the name of the preset."
    },
    "ranges": {
     "kind": "kit, patch"
@@ -676,7 +676,7 @@
   "track.rename": {
    "about": "Renames a track.",
    "args": {
-    "value": "The new name. Only the first 10 characters are kept."
+    "value": "The new name. Only the first 24 characters are kept."
    },
    "example": "track.rename t=2 value=\"EPIANO\"",
    "see": [

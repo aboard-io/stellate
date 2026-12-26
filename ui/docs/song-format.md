@@ -888,7 +888,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `padSteps` | list, 0 to 16 of 0 to 256 | empty | The length of each pad's own cycle, on a drum track. 0 is the length of the pattern |
-| `name` | text, up to 16 characters | required | The name of the pattern |
+| `name` | text, up to 24 characters | required | The name of the pattern |
 | `len` | whole number, 1 to 256 | required | The length, in steps |
 | `notes` | list, 0 to 4096 objects | required | The notes: see [Note](#note) |
 | `mangles` | list, 0 to 16 objects | empty | The mangles, in order: see [Mangle](#mangle) |
@@ -998,7 +998,7 @@ A scene says which pattern each track plays. The arrangement is a list of sectio
 | --- | --- | --- | --- |
 | `picture` | any, or `null` | none | The scene's part of the film. The engine does not read it |
 | `id` | text, up to 16 characters | required | The identifier that sections use |
-| `name` | text, up to 16 characters | `SCENE` | The name of the scene |
+| `name` | text, up to 24 characters | `SCENE` | The name of the scene |
 | `pats` | list, 0 to 32 of -1 to 63 | required | The pattern of each track. -1 rests |
 | `padMute` | list, 0 to 32 of 0 to 65535 | empty | The muted pads of each track, one bit for each pad |
 | `color` | text, up to 12 characters | empty | The colour of the scene |

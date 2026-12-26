@@ -40,7 +40,7 @@ A.labTrack = (/** @type {number | null | undefined} */ t, prefer = 0) => { const
 /** a lab's notes as a new pattern on track t, the one it plays, as ops; more: { subs } */
 A.labNotes = (/** @type {number} */ t, /** @type {string} */ name, /** @type {any[]} */ notes, /** @type {number} */ len, more = {}) => {
   const tr = window.S88.song.tracks[t], k = tr.patterns.length; if (k >= 64) { window.S88Host.say('A track holds 64 patterns at most'); return []; }
-  const pat = Object.assign({}, window.S88Edits.newPattern(name.slice(0, 12), Math.max(16, Math.ceil(len / 16) * 16)), Store.clone(more), { notes: notes.map(n => Object.assign({ p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 }, n)) });
+  const pat = Object.assign({}, window.S88Edits.newPattern(name.slice(0, 24), Math.max(16, Math.ceil(len / 16) * 16)), Store.clone(more), { notes: notes.map(n => Object.assign({ p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 }, n)) });
   return [O.insert(['tracks', t, 'patterns'], k, pat), O.set(['tracks', t, 'cur'], k)];
 };
 })();

@@ -545,7 +545,7 @@ const askEq = () => askEngine({ profile: A.smartOpts(M.song).profile, levels: 0,
 const askMix = async (/** @type {boolean} */ inserts) => {
   const lean = A.smartOpts(M.song), aim = await A.consoleAim();
   if (!aim) return askEngine({ ...lean, listen: 1, ...(inserts ? {} : { inserts: 0 }) });
-  const first = M.song.tracks.some(t => !t.mixWas && !t.mute) ? await A.consoleAgain() : [], song = O.applyAll(JSON.parse(JSON.stringify(M.song)), first);
+  const first = M.song.tracks.some((/** @type {any} */ t) => !t.mixWas && !t.mute) ? await A.consoleAgain() : [], song = O.applyAll(JSON.parse(JSON.stringify(M.song)), first);
   const r = await askEngine({ ...lean, ...aim, ...(A.reference?.target == null ? {} : { target: A.reference.target }), song: JSON.stringify(song), listen: 1 });
   return r && Array.isArray(r.ops) ? { ...r, ops: first.concat(r.report?.heard ? r.ops : []) } : r;
 };
