@@ -200,6 +200,7 @@ const ZOOM = /** @type {{ x: [number, number], y: [number, number] }} */ ({ x: [
 const zoomKept = (/** @type {CommandCtx} */ c) => c.tr.mode === 4 ? U.roll.zoom.sung ||= { x: 0, y: 0 } : U.roll.zoom[c.drum ? 'drum' : 'notes'], zoomAxes = (/** @type {{ axis?: string }} */ a) => /** @type {('x' | 'y')[]} */ (a.axis === 'both' ? ['x', 'y'] : a.axis === 'x' || a.axis === 'y' ? [a.axis] : []);
 const zoomTo = (/** @type {CommandCtx} */ c, /** @type {{ to?: number, d?: number }} */ a, /** @type {'x' | 'y'} */ k) => { if (a.to != null) return a.to > 0 ? clamp(a.to, ...ZOOM[k]) : 0; const was = zoomKept(c)[k] || A.rollFit[k]; return clamp(was * Math.pow(1.3, a.d || 0), k === 'x' ? Math.max(ZOOM.x[0], Math.min(was, A.rollFit.least)) : ZOOM.y[0], ZOOM[k][1]); };
 const LP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'lanes']);
+window.S88Doc.rules.push(E.sameMangles);
 const MP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'mangles']);
 const S3 = window.S88Schema;
 // what a lane can move: the perform parameters and sound targets, and each mangle's parameters
@@ -383,7 +384,9 @@ C.defs('notes', [
   { id: 'pattern.name', args: {}, label: 'PATTERN NAME', noIcon: 'text', tip: 'Rename the pattern', value: { path: c => ['tracks', c.t, 'patterns', c.p, 'name'] }, gen: (c, r) => ({ value: 'P' + rnd(r, 99) }) },
   { id: 'pattern.len', args: {}, label: 'STEPS', short: 'STEPS', noIcon: 'a number', tip: 'Pattern length in steps', value: { path: c => ['tracks', c.t, 'patterns', c.p, 'len'], also: (c, a, v) => E.setPatternLength(c.s, c.t, c.p, v).slice(1) }, gen: (c, r) => ({ value: 1 + rnd(r, 64) }) },
   { id: 'pattern.double', args: {}, writes: ['tracks.*.patterns'], label: 'DOUBLE', short: 'DOUBLE', icon: 'noteRepeat', whyNot: 'A pattern holds 256 steps at most', when: c => c.pat.len <= 128, tip: 'Make the pattern twice as long, with its notes again in the second half', gen: () => ({}),
-    run: c => { const ops = E.setPatternLength(c.s, c.t, c.p, c.pat.len * 2), d = O.applyAll(c.s, ops); return ops.concat(E.addNotes(d, c.t, c.p, c.pat.notes.filter(n => n.s < c.pat.len).map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + c.pat.len, id: 0, lines: [] }))))); } },
+    run: c => { const ops = E.setPatternLength(c.s, c.t, c.p, c.pat.len * 2), d = O.applyAll(c.s, ops), l = /** @type {any} */ (c.pat).spans;
+      if (l) ops.push(O.set(['tracks', c.t, 'patterns', c.p, 'spans'], l.concat(l.map((/** @type {any} */ q) => ({ ...q, s: q.s + c.pat.len }))))); // (the clips in it, twice too)
+      return ops.concat(E.addNotes(d, c.t, c.p, c.pat.notes.filter(n => n.s < c.pat.len).map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + c.pat.len, id: 0, lines: [] }))))); } },
   // a track's feel (the engine's humanize and groove, Mangles.cpp humanizeNote): HUMAN drifts each note's time and
   // velocity a little, the same on every play; GROOVE plays the whole track late (+) or early (-), half a step at most
   { id: 'track.human', args: {}, label: 'HUMAN', short: 'HUMAN', noIcon: 'a number', tip: 'How loosely the track plays: each note a little off in time and level',

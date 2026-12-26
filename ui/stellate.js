@@ -4508,7 +4508,7 @@ function matchMixLanes(before, after) {
       used.add(i);
       return i;
     });
-    for (const p of tr.patterns || []) for (const l of p.lanes || []) {
+    for (const p of tr.patterns || []) for (const l of [p, .../** @type {any} */ (p).srcs || []].flatMap(q => q.lanes || [])) {
       const slot = /^INSERT ([123]) (.+)$/.exec(l.dst);
       if (slot) {
         const i = to[Number(slot[1]) - 1];
@@ -5255,7 +5255,10 @@ B.modeShift = (song, to) => {
   const a = colourOf(from), b = colourOf(to), da = degreesOf(from), db = degreesOf(to), key = song.key | 0;
   song.scale = to;
   const move = B.modeNote(key, from, to);
-  if (JSON.stringify(a) !== JSON.stringify(b)) (song.tracks || []).forEach(tr => { if (tr.mode === 3) return; (tr.patterns || []).forEach(p => (p.notes || []).forEach(n => { n.n = move(n.n); })); });
+  // (every variant of a SUB, and the music a clip has beside its notes: ui/os/doc/cells.js)
+  /** @param {any} p @returns {any[]} */
+  const all = p => [...(p.notes || []), ...(p.subs || []).flatMap((/** @type {any} */ u) => (u.vars || []).flatMap((/** @type {any} */ v) => v.notes || [])), ...(p.srcs || []).flatMap(all)];
+  if (JSON.stringify(a) !== JSON.stringify(b)) (song.tracks || []).forEach(tr => { if (tr.mode !== 3) (tr.patterns || []).forEach(p => all(p).forEach(n => { n.n = move(n.n); })); });
   // the chords keep their numerals (their functions); one whose quality was its degree's own takes the new one
   /** @param {number[]} st @param {number} d @param {string} q */
   const own = (st, d, q) => { const c = chordOf(st, 'PLAIN', d, false, 4).q, s7 = chordOf(st, 'SEVENS', d, false, 4).q; return q === c ? 'T' : q === s7 ? 'S' : null; };

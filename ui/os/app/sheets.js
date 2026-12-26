@@ -125,7 +125,7 @@ function beside(song, t, name, clip) {
   const from = song.tracks[t], same = {};
   for (const k of ['level', 'pan', 'sends', 'sendPre', 'out', 'vca']) if (from[k] !== undefined) same[k] = from[k];
   const ops = E.addTrack(song, { patch: M.patch({ filter: 0 }), ...same, mode: 4, name, mute: 0, clips: [clip] });
-  return ops.length ? ops.concat(E.moveTrack(O.applyAll(song, ops), song.tracks.length, t + 1)) : null;
+  return ops.length ? root.S88Cells.fitted(song, ops.concat(E.moveTrack(O.applyAll(song, ops), song.tracks.length, t + 1))) : null;
 }
 
 // ------------------------------------------------------------ the work

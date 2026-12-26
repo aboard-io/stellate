@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const Host = window.S88Host;
-const M = window.S88, D = window.S88D, L = window.S88L, A = window.S88App, C = window.S88C, O = window.S88Ops, Doc = window.S88Doc, U = window.S88State.U;
+const M = window.S88, D = window.S88D, L = window.S88L, A = window.S88App, C = window.S88C, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, U = window.S88State.U;
 const clamp = Host.clamp;
 /** @type {Record<string, string>} */
 const SHORT = { 'TRANCE GATE': 'GATE', CHOPPER: 'CHOP', FILTER: 'FILT', DRIVE: 'DRIV', CRUSHER: 'CRSH', AUTOPAN: 'PAN', COMPRESSOR: 'COMP', TRANSIENT: 'TRNS', 'NOISE GATE': 'NGATE', OFF: 'OFF' };
@@ -165,11 +165,11 @@ function remapRefs(s, t, map0) {
   // a reference renumbered past the last slot (a stale lane or route on a slot the track no longer fills, pushed along by
   // an insert put in before it) has no destination to address: it goes, as one on a removed insert does
   const map = (/** @type {number} */ n) => { const nn = map0(n); return nn > MAX_INS ? 0 : nn; };
-  tr.patterns.forEach((p, pi) => { let ch = false;
+  tr.patterns.forEach((pat, pi) => E.musics(pat).forEach(({ at, q: p }) => { let ch = false;
     /** @type {Lane[]} */
     const l2 = [];
-    (p.lanes || []).forEach(l => { const m = INS_RE.exec(l.dst || ''); if (!m) { l2.push(l); return; } const nn = map(+m[1]); if (!nn) { ch = true; gone.lanes++; return; } if (nn !== +m[1]) { ch = true; l2.push(Object.assign({}, l, { dst: 'INSERT ' + nn + ' ' + m[2] })); } else l2.push(l); });
-    if (ch) ops.push(O.set(['tracks', t, 'patterns', pi, 'lanes'], l2)); });
+    (p.lanes || []).forEach((/** @type {Lane} */ l) => { const m = INS_RE.exec(l.dst || ''); if (!m) { l2.push(l); return; } const nn = map(+m[1]); if (!nn) { ch = true; if (!at.length) gone.lanes++; return; } if (nn !== +m[1]) { ch = true; l2.push(Object.assign({}, l, { dst: 'INSERT ' + nn + ' ' + m[2] })); } else l2.push(l); });
+    if (ch) ops.push(O.set(['tracks', t, 'patterns', pi, ...at, 'lanes'], l2)); }));
   const pp = /** @type {Path[]} */ (tr.mode === 3 ? (tr.kit || []).map((k, i) => ['kit', i]) : [['patch']]);
   for (const path of pp) { const P = O.get(tr, path); if (!P || !Array.isArray(P.mod)) continue; let ch = false;
     const mod2 = P.mod.map((/** @type {Route} */ r) => { const m = INS_RE.exec(typeof r.dst === 'string' ? r.dst : ''); if (!m) return r; const nn = map(+m[1]); if (nn === +m[1]) return r; ch = true; if (!nn) { gone.routes.push(Object.assign({}, r, { part: m[2] })); return { src: 0, dst: 'OFF', amt: 0 }; } return Object.assign({}, r, { dst: 'INSERT ' + nn + ' ' + m[2] }); });

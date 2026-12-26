@@ -247,6 +247,9 @@ interface S88EditsApi {
   duplicatePattern(s: Song, t: number, p: number): Op[];
   deletePattern(s: Song, t: number, p: number): Op[];
   setPatternLength(s: Song, t: number, p: number, len: number): Op[];
+  musics(pat: Pattern): { at: Path; q: any }[];
+  anew(pat: any): any;
+  sameMangles(was: Song | null, is: Song): Op[] | null;
   clearPattern(s: Song, t: number, p: number): Op[];
   replacePattern(s: Song, t: number, p: number, q: { notes: Note[]; len?: number; subs?: Sub[]; padSteps?: number[] }): Op[];
   // notes

@@ -18,9 +18,9 @@ const O = root.S88Ops || require('./ops.js'), E = root.S88Edits || require('./ed
 const TYPES = root.S88SubTypes || require('./sub-types.js');
 const M = () => root.S88;
 /** @typedef {{ len: number, notes: any[], subs?: any[], lanes?: any[], mangles?: any[], padSteps?: number[] }} Music a pattern, its name aside */
-/** @typedef {{ from: number, to: number, pat: any, p: number, k: number, i: number, name: string, phase: number, go: number, at: number, loop: number, plays: number, free: boolean,
+/** @typedef {{ from: number, to: number, pat: any, p: number, k: number, i: number, span: number, name: string, phase: number, go: number, at: number, loop: number, plays: number, free: boolean,
  *   on?: number, more?: number, src?: number, stop?: number, nat?: number, rest?: number }} Piece what a part has of a clip. pat: the pattern the part plays, p its place, go the
- * step of it that plays first (phase: that, inside the pattern). at, loop: the same in the clip's music. on: it goes on from the part before; more: into the next */
+ * step of it that plays first (phase: that, inside the pattern). at, loop: the same in the clip's music. span: which of the pattern's spans it is, -1 the whole pattern. on: it goes on from the part before; more: into the next */
 /** @typedef {{ from: number, to: number, list: Piece[] }} Seen a clip as the song has it */
 /** @typedef {{ from: number, to: number, src: Music, at: number, plays: number, name: string, p: number, stop?: number, nat?: number, rest?: number, mended?: boolean }} Clip a clip with its
  * music. plays: how often the music had played before its step 0 (a LIFE SUB goes on from there). stop: the step of the music where a note still sounding is cut; none: it
@@ -51,11 +51,11 @@ function inPart(s, t, k) {
   const tr = s.tracks[t], spb = steps(tr), began = E.sectionStart(s, k) * spb, long = bars(s.sections[k]) * spb, pat = tr.patterns[p], l = spans(pat);
   // (a track that runs FREE counts its patterns from the start of the song)
   const go = freely(s, t) ? began : 0, all = [], base = { pat, p, k, free: go !== 0 };
-  if (!l) return [{ ...base, i: 0, from: began, to: began + long, go, at: go, phase: mod(go, pat.len), loop: pat.len, name: pat.name, plays: lives(pat) ? E.playsBefore(s, t, k) : 0 }];
-  for (let o = go - mod(go, pat.len); o < go + long; o += pat.len) for (const q of l) {
+  if (!l) return [{ ...base, i: 0, span: -1, from: began, to: began + long, go, at: go, phase: mod(go, pat.len), loop: pat.len, name: pat.name, plays: lives(pat) ? E.playsBefore(s, t, k) : 0 }];
+  for (let o = go - mod(go, pat.len); o < go + long; o += pat.len) for (const [span, q] of l.entries()) {
     const end = o + Math.min(pat.len, q.s + q.len), a = Math.max(go, o + q.s), b = Math.min(go + long, end);
     if (a >= b) continue;
-    all.push({ ...base, i: all.length, from: began + a - go, to: began + b - go, go: a, phase: mod(a, pat.len), at: (q.at ?? q.s) + a - o - q.s, loop: q.loop || pat.len, name: q.name || pat.name, plays: q.plays || 0,
+    all.push({ ...base, i: all.length, span, from: began + a - go, to: began + b - go, go: a, phase: mod(a, pat.len), at: (q.at ?? q.s) + a - o - q.s, loop: q.loop || pat.len, name: q.name || pat.name, plays: q.plays || 0,
       ...q.on && a === o + q.s ? { on: 1 } : {}, ...q.more && b === end ? { more: 1 } : {}, ...q.src != null ? { src: q.src } : {}, ...q.stop != null ? { stop: q.stop } : {}, ...q.nat != null ? { nat: q.nat, rest: q.rest } : {} });
   }
   return all;
@@ -528,6 +528,16 @@ function around(s, list) {
   tidy(g, []);
   return g.ops;
 }
+/** ops that put or change recordings, and the ops that make the song as long as they need @param {Song} s @param {Op[]} ops @returns {Op[]} */
+function fitted(s, ops) {
+  const n = O.applyAll(s, ops), all = (/** @type {Song} */ x) => x.tracks.flatMap(tr => /** @type {any[]} */ (tr.mode === 4 && tr.clips || [])), was = new Set(all(s).map(c => JSON.stringify(c)));
+  return ops.concat(around(n, all(n).filter(c => !was.has(JSON.stringify(c)))));
+}
+/** the notes of a clip as they are played, those too that its SUBs make: at, the step of the track where one starts, counted from
+ * the start of the song; note: the note; sub: which SUB of its pattern made it, -1 none; time: on which time round of the
+ * pattern. For a picture of a clip: ask again only when the song has changed @param {Song} s @param {number} t @param {Seen} c */
+const notes = (s, t, c) => c.list.flatMap(q => heard(s, t, music(q.pat), q.go, q.go + q.to - q.from, spans(q.pat) ? 0 : q.plays)
+  .map(h => ({ at: h.x - q.go + q.from, note: h.q, sub: h.u, time: h.n }))).sort((a, b) => a.at - b.at || a.note.n - b.note.n);
 
 // ======================================================================= the edits
 const step = (/** @type {number} */ v) => Math.round(v);
@@ -590,12 +600,12 @@ function clear(/** @type {Song} */ s, /** @type {number} */ t, /** @type {number
   const { all, c } = pick(s, t, where);
   return c ? write(s, [{ t, was: all, next: all.filter(q => q !== c) }], true) : PICK;
 }
-/** a clip as it can be kept and put down later, on another song too */
+/** a clip as it can be kept and put down later, on another song too. (What is copied of a recording is a `clip`: daw-hands.js) */
 function kept(/** @type {Song} */ s, /** @type {number} */ t, /** @type {number} */ where) {
   const { c } = pick(s, t, where);
   if (!c) return null;
   const q = known(s, t, c);
-  return O.clone({ long: c.to - c.from, clip: { ...q, src: music(q.src), p: -1 }, drum: s.tracks[t].mode === 3, steps: steps(s.tracks[t]) });
+  return O.clone({ long: c.to - c.from, notes: { ...q, src: music(q.src), p: -1 }, drum: s.tracks[t].mode === 3, steps: steps(s.tracks[t]) });
 }
 function paste(/** @type {Song} */ s, /** @type {number} */ t, /** @type {number} */ where, /** @type {any} */ q) {
   const tr = s.tracks[t];
@@ -603,8 +613,8 @@ function paste(/** @type {Song} */ s, /** @type {number} */ t, /** @type {number
   const why = wrong(tr, q.drum, q.steps), from = Math.max(0, step(where * steps(tr)));
   if (why) return { why };
   const was = clips(s, t);
-  return write(s, [{ t, was, next: [...cleared(s, t, was, from, from + q.long), { ...q.clip, from, to: from + q.long }] }]);
+  return write(s, [{ t, was, next: [...cleared(s, t, was, from, from + q.long), { ...q.notes, from, to: from + q.long }] }]);
 }
-root.S88Cells = { of, clips, at, inPart, spans, steps, move, trim, split, clear, kept, paste, around };
+root.S88Cells = { of, clips, at, inPart, spans, steps, move, trim, split, clear, kept, paste, around, fitted, notes };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Cells;
 })(typeof window !== 'undefined' ? window : globalThis);

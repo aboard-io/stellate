@@ -168,7 +168,7 @@ async function keep(c, a) {
   const t = a.t ?? room(song, at, steps);
   q.kept = 1;
   turn();
-  if (t >= 0) return [O.insert(['tracks', t, 'clips'], (song.tracks[t].clips || []).length, clip)];
+  if (t >= 0) return window.S88Cells.fitted(song, [O.insert(['tracks', t, 'clips'], (song.tracks[t].clips || []).length, clip)]);
   const ops = Desk.beside(song, Math.min(q.t, song.tracks.length - 1), msg('copier-track'), clip);
   if (ops) return ops;
   q.kept = 0;
