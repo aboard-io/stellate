@@ -29,12 +29,17 @@ const fingers = async p => {
   };
 };
 /** a song that has an undone step, so that a gesture that spoils redo is found out */
-const withRedo = p => p.evaluate(() => {
-  const { S88C: C, S88: M, S88Doc: Doc, S88Ops: O } = window;
-  window.S88Surface.page.g.edit([O.set(['bpm'], M.song.bpm + 7)], 'FASTER');
-  C.exec('edit.undo');
-  return Doc.canRedo();
-});
+const withRedo = async p => {
+  const can = await p.evaluate(() => {
+    const { S88C: C, S88: M, S88Doc: Doc, S88Ops: O } = window;
+    window.S88Surface.page.g.edit([O.set(['bpm'], M.song.bpm + 7)], 'FASTER');
+    C.exec('edit.undo');
+    return Doc.canRedo();
+  });
+  // (the page is drawn again after it)
+  await p.waitForTimeout(300);
+  return can;
+};
 const state = p => p.evaluate(() => {
   const { S88Doc: Doc, S88: M, S88Plain: P } = window;
   const ids = window.seen ||= new Map(), id = e => ids.get(e) || (ids.set(e, ids.size + 1), ids.size);
@@ -236,7 +241,6 @@ part('between', async () => {
   const { note } = await notesAt(p, 1), hand = await fingers(p);
   assert.ok(note, 'there is a note');
   await withRedo(p);
-  await p.waitForTimeout(300);
   const was = await state(p), s = await p.locator('.surface').boundingBox(), from = [s.x + 600, s.y + 120];
   const zoom = () => p.evaluate(() => window.S88Surface.page.g.U.zoom), z = await zoom();
   const size = () => p.evaluate(() => document.querySelector('.roll.ne [data-k=roll]').offsetWidth), w = await size();
