@@ -229,3 +229,14 @@ S88_API int s88_tap_pack(int id) {
 }
 S88_API const uint8_t* s88_tap_data() { return tapBuf.data(); }
 S88_API const char* s88_tap_error() { return tapErr.c_str(); }
+#ifdef __EMSCRIPTEN__
+// What the module's memory holds, in bytes, for a test and a meter: 0 all it has ever needed (its own data and stack, and
+// the heap to its highest point), 1 what is in use now of the heap, 2 its own data and stack
+#include <malloc.h>
+#include <unistd.h>
+extern "C" char __heap_base;
+S88_API double s88_heap(int which) {
+    const double own = double(reinterpret_cast<uintptr_t>(&__heap_base));
+    return which == 0 ? double(reinterpret_cast<uintptr_t>(sbrk(0))) : which == 1 ? double(mallinfo().uordblks) : own;
+}
+#endif
