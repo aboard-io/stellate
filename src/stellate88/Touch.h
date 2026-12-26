@@ -134,7 +134,7 @@ struct Ways {
     float fingers = 0;                     // seconds over which a chord's fingers land
     float pairs = 0;                       // how much of each partial is its slightly split twin
     float under = 0;                       // how far under what is written the arm aims, in spreads: where a harder stroke gains more than a softer
-                                           // one loses, so that the strokes together are as loud as they are written
+                                           // one loses, so that the strokes together are as loud as they are written (under nought: where it gains less)
 };
 
 // A breath, a bow or a bellows on one held note, t seconds in.

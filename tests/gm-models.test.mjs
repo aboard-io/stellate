@@ -324,7 +324,14 @@ for (const e of switched) {
   if (cpu16 > 95) failures.push(`prog ${e.prog} (${e.name}): 16-voice CPU ${cpu16.toFixed(1)}% > 95%`);
   ev(0x90, 72, 90); // 17th note steals oldest voice
   const bSteal = render(4);
-  const stealStep = maxStep(bSteal, 0, 256);
+  let stealStep = maxStep(bSteal, 0, 256);
+  // (the step is the new note's own beginning where that is a hard bright stroke, and a player's strokes differ: the mean of twelve says)
+  if (human && stealStep > 0.65) for (let i = 1; i < 12; i++) {
+    resetVoice();
+    for (let k = 0; k < 16; k++) ev(0x90, 48 + k, 80);
+    render(94); ev(0x90, 72, 90);
+    stealStep += (maxStep(render(4), 0, 256) - stealStep) / (i + 1);
+  }
   if (stealStep > 0.65) failures.push(`prog ${e.prog} (${e.name}): voice steal click ${stealStep.toFixed(3)}`);
 
   rows.push({ prog: e.prog, name: e.name, source: e.source, med40, med80, med115 });

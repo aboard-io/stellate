@@ -92,12 +92,12 @@ using bow::restless;
 // pianos, the pans and the drums; the rest are the nearest of those.
 static const touch::Ways* waysOf(const Op& o) {
     using touch::Ways;
-    static constexpr Ways PIANO_ { .050f, .10f, .055f, 1.5f, -.035f, -.05f, .02f, .016f, 0 };
-    static constexpr Ways KEYS { .050f, .075f, .06f, 1.6f, -.035f, -.03f, 0, .014f, 0 };
+    static constexpr Ways PIANO_ { .050f, .10f, .055f, 1.5f, -.035f, -.05f, .02f, .016f, 0, -.09f };
+    static constexpr Ways KEYS { .050f, .075f, .06f, 1.6f, -.035f, -.03f, 0, .014f, 0, -.13f };
     static constexpr Ways BELLS { .024f, .050f, .04f, 1.8f, -.035f, -.03f, 0, .014f, .13f };       // (a celesta: a keyboard on bars)
     static constexpr Ways QUILLS { .020f, .06f, .02f, 1.3f, 0, 0, 0, .014f, 0 };            // (a jack plucks as it plucks)
     static constexpr Ways WORKS { .012f, .02f, .01f, .7f, 0, 0, 0, 0, .10f };               // (a music box: a pin has no arm)
-    static constexpr Ways MALLETS { .044f, .080f, .16f, 2.1f, -.045f, -.07f, .12f, .010f, .22f };
+    static constexpr Ways MALLETS { .044f, .080f, .16f, 2.1f, -.045f, -.07f, .12f, .010f, .22f, -.07f };
     static constexpr Ways PANS { .012f, .055f, .10f, 2.1f, -.035f, -.06f, .10f, .010f, .14f };
     static constexpr Ways THUMBS { .055f, .10f, .08f, 1.8f, -.05f, .05f, .05f, .010f, .08f };
     static constexpr Ways PICKS { .042f, .08f, .050f, 1.2f, -.060f, .10f, .03f, 0, 0 };
