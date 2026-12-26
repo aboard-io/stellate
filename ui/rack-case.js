@@ -200,7 +200,7 @@ function drag(ev, { move, drop, tap }) {
 function dragModule(ev, b) {
   const name = b.dataset.rkTitle, g = P.rackNow().graph, m = K().places(g).list.find(q => q.name === name), card = b.closest('.rc-at'), r = card.getBoundingClientRect(), s = r.width / card.offsetWidth, off = (ev.clientX - r.left) / s; if (!m) return; let spot = null;
   drag(ev, { move: e => { card.style.transform = `translate(${(e.clientX - ev.clientX) / s}px,${(e.clientY - ev.clientY) / s}px)`; card.classList.add('is-held'); spot = spotAt(e, m.hp, off); mark(spot && spot.row < g.case.rows ? spot : null, m.hp); },
-    drop: () => { if (!spot || spot.row >= g.case.rows) { P.draw(); return; } put(name, spot.row, spot.x); }, tap: () => { P.state.sel = P.state.sel === name ? '' : name; P.draw(); } });
+    drop: () => { if (!spot || spot.row >= g.case.rows) { P.draw(); return; } put(name, spot.row, spot.x); }, tap: () => { P.state.sel = P.state.sel === name ? '' : name; P.draw(); P.spent(); } });
 }
 const put = (name, row, x) => { if (!P.edit('MOVE ' + name, 'rack.move', { name, row, x }, `${name} at row ${row + 1}, HP ${x + 1}`)) { P.say(msg('rack-case-row-full',{row:row+1,name}), true); P.draw(); } };
 /** a module from the drawer: tapped, it goes where there is room; dragged, where it is let go */

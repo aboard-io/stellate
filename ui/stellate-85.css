@@ -79,12 +79,23 @@
 .s5-dir b { font-weight: 400; }
 .s5-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 700px) {
-  .s5 { border-width: 8px; padding: 8px; gap: 10px; font-size: 14px; }
-  .s5 button, .s5 select, .s5 input[type=text], .s5 input[type=number] { min-height: 40px; font-size: 14px; }
-  .s5 .s5-menu { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .s5 .s5-menu button { padding: 4px 2px; min-width: 0; } .s5 .s5-play { grid-column: span 2; }
-  .s5-song { grid-template-columns: 118px minmax(0, 1fr); } .s5-head .s5-meter { width: 40px; }
-  .s5 .s5-pads, .s5-digits { grid-template-columns: repeat(2, minmax(0, 1fr)); } .s5 .s5-pads { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .s5 .s5-dir button { padding: 6px 8px; }
+  .s5:not(.s5-set) { border-width: 8px; padding: 8px; gap: 10px; font-size: 14px; }
+  .s5:not(.s5-set) button, .s5:not(.s5-set) select, .s5:not(.s5-set) input[type=text], .s5:not(.s5-set) input[type=number] { min-height: 44px; font-size: 14px; }
+  .s5:not(.s5-set) button { min-width: 44px; } .s5:not(.s5-set) .s5-keys button { min-width: 0; }
+  .s5:not(.s5-set) .s5-menu { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .s5:not(.s5-set) .s5-menu button { padding: 4px 2px; min-width: 0; } .s5:not(.s5-set) .s5-play { grid-column: span 2; }
+  .s5:not(.s5-set) .s5-song { grid-template-columns: 118px minmax(0, 1fr); } .s5:not(.s5-set) .s5-head .s5-meter { width: 40px; }
+  .s5:not(.s5-set) .s5-pads, .s5:not(.s5-set) .s5-digits { grid-template-columns: repeat(2, minmax(0, 1fr)); } .s5:not(.s5-set) .s5-pads { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .s5:not(.s5-set) .s5-dir button { padding: 6px 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .s5-say::after { animation: none; } }
+/* in a rack (ui/kit/classics/eightyfive.js): the page is the panel, one size whatever the screen, and what a finger takes is 52 px, 44 where a phone has it near */
+.cl-eightyfive > .s5-in, .cl-eightyfive > .s5-still { position: absolute; inset: 0; width: 1000px; height: 880px; }
+.s5-set { position: absolute; inset: 0; max-width: none; border-width: 14px; padding: 12px; gap: 10px; border-radius: 6px; overflow: hidden; }
+.s5-set.s5 button, .s5-set.s5 select, .s5-set.s5 input[type=text], .s5-set .s5-head button { min-height: 52px; } .s5-set.s5 button { min-width: 52px; }
+.s5-set .s5-title { flex-wrap: nowrap; height: 24px; } .s5-set .s5-menu button { flex: 1 1 0; }
+.s5-set .s5-heads { padding-top: 56px; } .s5-set .s5-heads, .s5-set .s5-col { grid-auto-rows: 139px; } .s5-set .s5-col { grid-template-rows: 52px; }
+.s5-set .s5-lanes { scrollbar-width: thin; } .s5-set input[type=range] { height: 52px; } .s5-set .s5-head input { height: 52px !important; }
+.s5-set .s5-digits { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 56px 20px; margin-top: 20px; } .s5-set .s5-code { width: 124px; }
+.s5-set .s5-keys button { min-width: 0; min-height: 0; } .s5-set .s5-pads button { min-height: 72px; } .s5-set .s5-keys { height: 100px; margin-top: auto; } .s5-set .s5-pads { height: auto; }
+.s5-set .s5-dir button { min-height: 52px; } .s5-set .s5-lab select { min-width: 0; }

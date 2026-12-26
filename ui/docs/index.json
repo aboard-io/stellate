@@ -2714,6 +2714,26 @@
     "text": "Whole instruments"
    },
    {
+    "id": "wave-cube",
+    "text": "Wave Cube",
+    "sub": 1
+   },
+   {
+    "id": "drone-lab",
+    "text": "Drone Lab",
+    "sub": 1
+   },
+   {
+    "id": "fourth-hand",
+    "text": "Fourth Hand",
+    "sub": 1
+   },
+   {
+    "id": "stellate-85",
+    "text": "Stellate 85",
+    "sub": 1
+   },
+   {
     "id": "drum-machines",
     "text": "Drum machines",
     "sub": 1
@@ -6550,12 +6570,12 @@
  {
   "name": "lib-classics",
   "title": "The classics library",
-  "about": "The classics library holds four whole instruments, each a single module in a rack: a silver bass machine, two keyboards and a semi-modular synthesizer. It also has two short ways to write their notes.",
+  "about": "The classics library holds whole instruments, each a single module in a rack: a silver bass machine, three keyboards, a semi-modular synthesizer and a cube of waves. It also has two short ways to write their notes.",
   "part": "library",
   "group": "Libraries",
   "number": "7.11",
   "path": "ref/lib-classics",
-  "cells": 11,
+  "cells": 12,
   "heads": [
    {
     "id": "classic",
@@ -6582,6 +6602,10 @@
     "text": "fieldcase"
    },
    {
+    "id": "wave-cube",
+    "text": "wave_cube"
+   },
+   {
     "id": "orrery-movers",
     "text": "orrery_movers"
    },
@@ -6600,6 +6624,18 @@
    {
     "id": "acid",
     "text": "acid"
+   },
+   {
+    "id": "drone-lab",
+    "text": "drone_lab"
+   },
+   {
+    "id": "fourth-hand",
+    "text": "fourth_hand"
+   },
+   {
+    "id": "eighty-five",
+    "text": "eighty_five"
    },
    {
     "id": "related-topics",

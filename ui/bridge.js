@@ -1158,7 +1158,7 @@ M.io = {
 {
   const TAP_MAX = 8;
   const TAP_FULL = 'At most eight taps can be watched at once.';
-  const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3, pitch: 4, drone: 5, voices: 6, wave: 7, rack: 8 };
+  const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3, pitch: 4, drone: 5, voices: 6, wave: 7, rack: 8, units: 9 };
   // What an instrument says of itself: every reading is whole and takes the place of the last. drone: { lfo: where each of the 12 is
   // in its cycle for each of the 4 voices, 0..1, bands: the peak through each of the 13 }. voices: { slots: [note or -1, 1 while its
   // key is down, level] for each. wave: { wave: the newest 1024 points, 12000 a second, the oldest first }
@@ -1208,6 +1208,7 @@ M.io = {
     if (kind === 6) { const buf = new Float32Array(96).fill(-1); return { buf, payload: { at: 0, live: false, slots: buf } }; }
     if (kind === 7) { const buf = new Float32Array(1024); return { buf, payload: { at: 0, live: false, wave: buf } }; }
     if (kind === 8) { const buf = new Float32Array(2 + 3 * 128); return { buf, payload: { at: 0, live: false, frame: buf } }; }
+    if (kind === 9) { const buf = new Float32Array(1000); return { buf, payload: { at: 0, live: false, frame: buf, count: 0 } }; }
     const pool = Array.from({ length: 2048 }, () => ({ at: 0, level: 0 }));
     return { pool, payload: { at: 0, live: false, hits: /** @type {{ at: number, level: number }[]} */ ([]) } };
   };
@@ -1272,8 +1273,8 @@ M.io = {
         }
         pay.heard = w.state.heardViews[n];
         pay.given = w.state.givenViews[n];
-      } else if (kind === 5 || kind === 6 || kind === 8) {
-        const n = Math.min(count, w.state.buf.length);
+      } else if (kind === 5 || kind === 6 || kind === 8 || kind === 9) {
+        const n = Math.min(count, w.state.buf.length); if (kind === 9) pay.count = n;
         for (let i = 0; i < n; ++i) w.state.buf[i] = dv.getFloat32(pOff + i * 4, true);
       } else if (kind === 7) { // (what is new comes in at the end)
         const buf = w.state.buf, n = Math.min(count, buf.length), from = count - n;

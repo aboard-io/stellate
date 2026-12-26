@@ -373,6 +373,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [DRIVE](ref-effects.md#drive), Send effects
 - [DRIVE](ref-inserts.md#drive), Insert effects
 - [DRIVER](ref-destinations.md#driver), Modulation destinations
+- [Drone Lab](../racks.md#drone-lab), Modular racks
 - [Drone Lab](../studios.md#drone-lab), Studios and rooms
 - [Dropping a file on the window](../files.md#dropping-a-file-on-the-window), Songs and files
 - [DRUM](ref-operators.md#drum), Operators
@@ -510,6 +511,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [FORMAT WANTS A STRING AND A MAP](../spl-errors.md#format-wants-a-string-and-a-map), Error messages
 - [Four pads, four counts](../rhythm.md#four-pads-four-counts), Rhythm from numbers
 - [Four voices](../chips.md#four-voices), Chip sounds and the music driver
+- [Fourth Hand](../racks.md#fourth-hand), Modular racks
 - [Fourth Hand commands](cmd-fourth.md)
 - [free](ref-articulations.md#free), Articulations
 - [Freezing a track](../tracks.md#freezing-a-track), Tracks
@@ -1178,6 +1180,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [States and lines of a copy](../effects.md#states-and-lines-of-a-copy), The effect block
 - [Steep](ref-filters.md#steep), Filters
 - [Steep filters](../filters.md#steep-filters), Filters
+- [Stellate 85](../racks.md#stellate-85), Modular racks
 - [Stellate 85](../studios.md#stellate-85), Studios and rooms
 - [STELLATE on a phone](../phone.md)
 - [Step N checks nothing](../spl-errors.md#step-n-checks-nothing), Error messages
@@ -1580,6 +1583,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [WANTED X](../spl-errors.md#wanted-x), Error messages
 - [Warming a sound](../drive.md#warming-a-sound), Drive
 - [Watching the film](../video.md#watching-the-film), Video
+- [Wave Cube](../racks.md#wave-cube), Modular racks
 - [Wave sets](ref-wavetables.md)
 - [Wavetable](../song-format.md#wavetable), The song format
 - [Wavetable commands](cmd-table.md)
