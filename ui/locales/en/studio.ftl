@@ -6143,6 +6143,7 @@ track-pan = Pan
 track-pan-of = Pan of { $name }
 track-played-drums = Show only the drums that play
 track-press-to-go-there = Press or drag to go to a bar
+track-where-it-plays = Where the song is
 track-return = Return
 track-silent = Silent
 track-volume = Volume

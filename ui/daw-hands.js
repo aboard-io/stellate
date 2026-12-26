@@ -266,6 +266,15 @@ function keys(e) {
   if (k === 'backspace' || k === 'delete') { remove(c); return true; }
   if (k === 'enter' && e.target.matches?.('.cell, .clip4') && W.S88Keymaps.reached(e.target)) { TR().openClip(c); return true; }
   const side = { arrowleft: -1, arrowright: 1 }[k], up = { arrowup: -1, arrowdown: 1 }[k];
+  // (Shift: its end goes, as the loop's does; with Alt too, its start)
+  if (side && e.shiftKey) {
+    const by = side * unit(), least = Math.min(unit(), c.to - c.from);
+    const from = clamp(grid(c.from, c) + by, 0, c.to - least), to = Math.max(c.from + least, grid(c.to, c) + by);
+    if (e.altKey ? from !== c.from : to !== c.to) {
+      if (e.altKey ? trim(c, from, null) : trim(c, null, to)) { const now = chosen(); if (now) W.S88Keymaps.announce(msg('hands-bar', { at: placeText(now.from) }) + ', ' + longText(now.to - now.from)); }
+    }
+    return true;
+  }
   if (side) { const to = Math.max(0, grid(c.from) + side * unit()); if (to !== c.from) move(c, to, c.t, e.altKey); return true; }
   if (up) {
     // (to the next track that can have it)
