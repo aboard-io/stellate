@@ -19,7 +19,7 @@ from scipy.signal import resample_poly
 import data
 import where
 from net import BANDS, BINS, MANNERS, MOVES, Critic, Net
-from phones import BURSTING
+from phones import BURSTING, stop_places
 from sheet import told
 from vocoder import read_wav
 from vocoder.torch_render import render_torch
@@ -47,22 +47,25 @@ def batch_of(sheets, rng, movement=None, stretch=True):
         row.update(real=more['whole'] and len(more['env']) >= FRAMES, name=one['name'])
         rows.append(row)
     out = {k: to(np.stack([r[k] for r in rows])) for k in
-           ('env', 'noise', 'voiced', 'f0', 'numbers', 'moves', 'manner')}
+           ('env', 'noise', 'voiced', 'f0', 'numbers', 'moves', 'manner', 'care')}
     out['names'] = to(np.stack([r['names'] for r in rows]), torch.long)
     out['rows'] = rows
     return out
 
 
 def frame_loss(env, noise, voice, b, trust=None):
-    """How far the frames are from hers. Quiet parts matter less; the envelope matters only where there is voice."""
-    trust = 1 if trust is None else trust[:, None, None]
+    """How far the frames are from hers. Quiet parts matter less; the envelope matters only where there is voice.
+    A stop is a few frames in a hundred, and a word is lost with it: its frames count for more (data.care)."""
+    trust = b['care'][..., None] * (1 if trust is None else trust[:, None, None])
     on = b['voiced'][..., None]
     loud = torch.sigmoid((b['env'] + 62) / 6) * 0.9 + 0.1
     e = ((env - b['env']).abs() * on * loud * WEIGHT * trust).sum() / (on.sum() * BINS + 1)
     audible = torch.sigmoid((torch.maximum(b['noise'], noise.detach()) + 72) / 5) * 0.9 + 0.1
-    n = ((noise - b['noise']).abs() * audible * HISS * trust).mean()
+    audible = torch.maximum(audible, (b['care'][..., None] > 1).float())       # a silence before a burst is heard
+    deaf = lambda x: x.clamp(min=-85)                                         # under this nobody hears
+    n = ((deaf(noise) - deaf(b['noise'])).abs() * audible * HISS * trust).mean()
     step = lambda x: x[:, 2:] - x[:, :-2]
-    move = ((step(env) - step(b['env'])).abs() * on[:, 2:] * on[:, :-2] * loud[:, 2:] * WEIGHT * trust).mean()
+    move = ((step(env) - step(b['env'])).abs() * on[:, 2:] * on[:, :-2] * loud[:, 2:] * WEIGHT * trust[:, 1:-1]).mean()
     v = F.binary_cross_entropy_with_logits(voice, b['voiced'])
     return e / 6 + n / 8 + move / 6 + v, (e.item(), n.item(), v.item())
 
@@ -285,21 +288,21 @@ def second(net, sheets, movement, steps, save):
 
 
 def bursts(sheets):
-    """How long before its end a stop bursts, by what it is and what comes next; None where most do not."""
+    """How long before its end a stop bursts, for each place a stop can stand, and how often she lets it burst."""
     found = {}
     for one in sheets.values():
         if one['held']:
             continue
-        rows = one['phones']
-        for p, q in zip(rows, rows[1:]):
+        rows = [None, *one['phones']]
+        for o, p, q in zip(rows, rows[1:], rows[2:]):
             if p['ph'] in BURSTING:
-                kind = 'vowel' if q['part'] == 'nucleus' else 'rest' if q['ph'] == 'PAU' else 'other'
-                for key in (f"{p['ph']} {kind} {int(p['stress'] > 0)}", f"{p['ph']} {kind}"):
+                for key in stop_places(o, p, q):
                     found.setdefault(key, []).append(None if p['burst'] is None else p['t1'] - p['burst'])
     out = {}
     for key, times in found.items():
         real = [t for t in times if t is not None]
-        out[key] = float(np.median(real)) if len(real) >= 0.5 * len(times) and len(times) > 5 else None
+        if len(real) >= 6:
+            out[key] = [float(np.median(real)), len(real) / len(times)]
     return out
 
 

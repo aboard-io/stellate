@@ -14,12 +14,13 @@ import torch
 import where
 from data import Movement, wander
 from net import Net
-from phones import BURSTING, NASALS, VOWELS
+from phones import BURSTING, NASALS, VOWELS, stop_places
 from sheet import HOP, places, told
 from vocoder import render, save, write_wav
 from vocoder.analyse import widen
 from vocoder.grid import EDGES, FLOOR, GRID
 
+SHUT = 0.025                 # s: the shortest closure that is heard as one
 LOUD = -16.0                 # dB rms of a phrase's loud half
 
 
@@ -69,18 +70,22 @@ class Singer:
         self.net.eval()
 
     def timed(self, phones):
-        """The plan's sounds, with each stop's burst put where she puts it."""
+        """The plan's sounds, with each stop's burst put where she puts it.
+
+        In speech she lets half her stops go by unburst. A song's words need theirs: every stop bursts unless
+        another stop or a nasal shuts the mouth after it, and there she decides."""
         out = []
-        for i, p in enumerate(phones):
+        rest = dict(ph='PAU', part='none')
+        for before, p, after in zip([None, *phones], phones, [*phones[1:], rest]):
             p = dict(p, stress=int(p['stress'] > 0))
-            after = phones[i + 1] if i + 1 < len(phones) else dict(ph='PAU', part='none')
             if p['ph'] in BURSTING:
-                kind = 'vowel' if after['part'] == 'nucleus' else 'rest' if after['ph'] == 'PAU' else 'other'
-                before = self.bursts.get(f"{p['ph']} {kind} {p['stress']}") or self.bursts.get(f"{p['ph']} {kind}")
+                places = stop_places(before, p, after)
+                late, often = next(self.bursts[k] for k in places if k in self.bursts)
                 long = p['t1'] - p['t0']
-                # a stop has to be shut before it can burst: a third of it at the least
-                p['burst'] = None if before is None else \
-                    max(1, round((p['t1'] - min(before, 0.66 * long)) / HOP)) * HOP
+                # the mouth has to be shut before it can burst: 25 ms, or half of a short stop
+                late = max(min(late, long - min(SHUT, 0.5 * long)), 2 * HOP)
+                stays = ' shut' in places[0] and often < 0.5
+                p['burst'] = None if stays else round((p['t1'] - late) / HOP) * HOP
             out.append(p)
         return out
 

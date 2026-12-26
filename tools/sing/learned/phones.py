@@ -20,3 +20,14 @@ def is_vowel(ph):
 def rings(ph):
     """Voiced, with an open enough mouth to sing on."""
     return ph in VOWELS or ph in NASALS or ph in NEAR
+
+
+def stop_places(before, stop, after):
+    """The names of the place a stop stands in, the most exact first. `before` may be None."""
+    near = after['ph'] in NEAR and stop['part'] == 'onset'
+    kind = 'vowel' if after['part'] == 'nucleus' else 'rest' if after['ph'] == 'PAU' else 'near' if near else \
+        'shut' if after['ph'] in BURSTING + NASALS else 'other'
+    ph, stress = stop['ph'], int(stop['stress'] > 0)
+    hissed = ' hissed' if before and before['ph'] == 'S' and stop['part'] == 'onset' else ''
+    return [f"{ph} {stop['part']} {kind} {stress}{hissed}", f"{ph} {stop['part']} {kind}{hissed}",
+            f"{ph} {kind}", ph]
