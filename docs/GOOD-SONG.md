@@ -142,20 +142,20 @@ in `build/`. A whole song takes the listener about a minute.
 What may be given to the listener: our own sound, and only four kinds of recording the owner named. They are Library of Congress solo records from before 1926, the
 Irish Melodies, the LibriVox carols of 2011 and the Lehrer albums. None is in the repository.
 
-## Stage two, steps 1 to 4
+## Stage two, steps 1 to 4 and 6
 
 Done on 26 December 2026 with 46 of 60 listenings, two of them stopped half way. The question is always the genre as it is against the genre
 with one thing changed, whole songs, both orders. Songs that go round on purpose are said to be so (`suits: 'loop'` in a pair).
 
 **In short.** Turning up what the engine already had made songs worse. Changing what comes back works in some genres and not in others, so it is no setting
 for all. After trying each on songs it was not made for, **four genres keep a change: TANGO, MINUET, HOUSE and SWING.** The first two are
-plain. The other two are slight. Four genres were tried and put back. The check of step 3 (6 genres of 8, none lost) was not met.
+plain. The other two are slight. Step 6 added VARIATIONS, which is likely. Four genres were tried and put back, and ten more in step 6. The check of step 3 (6 genres of 8, none lost) was not met.
 
 ### Step 1: set apart
 
 - Worked on: JIG, TANGO, RAGTIME, SWING, MINUET, SYNTHWAVE, HOUSE, SURF. None has a singer.
 - Never to tune: RAGA, OTTOMAN, SIZHU, GAMELAN, GONG KEBYAR, SAMBA, TARAB, DELTA BLUES, which the owner marked Good, and CONCERT, TECHNO, CHORO, POST-ROCK,
-  KLEZMER, LO-FI, TRANCE, WALTZ. They have not been heard in stage two. SAMBA, TARAB and DELTA BLUES are sung: see which singer they have before step 6.
+  KLEZMER, LO-FI, TRANCE, WALTZ. Only WALTZ has been heard since, in step 6. SAMBA, TARAB and DELTA BLUES are sung: see which singer they have before step 6.
 - Three songs built twice are the same to the byte.
 - One take against itself: "same" in 5 of 6. House got a winner, at 5 out of 10 for sureness. So a single answer with a sureness of 5 or less is worth little.
 - The order no longer leans. The second one played won 50 of the first 95 answers that chose one.
@@ -218,7 +218,7 @@ rest. **The check is not met.** Only HOUSE keeps it, joined to its other changes
 A reason may be that these eight have chords enough, or that a listener does not mark a chord a third away as another chord. It did hear every chord that fought a written tune.
 
 Songs on one chord are as they were: `harmony` and `turn` do nothing there, and a test holds RAGA and DHRUPAD to it. Of all 540 genres, one song each, only the four that keep a change differ from
-before this stage. A genre made `from` one of them does not take its `returns`.
+before this step. A genre made `from` one of them does not take its `returns`.
 
 ### How far to trust this
 
@@ -228,13 +228,51 @@ before this stage. A genre made `from` one of them does not take its `returns`.
   so part of its win may be that.
 - No second listener yet, and Paul has not heard any of it.
 
-## What is left of stage two
+### Step 6: other genres
 
-It waits for a word. 14 listenings are left of 60.
+On 26 December 2026, with 10 more listenings (one gave no answer), so 56 of 60. The song worked on is seed 7 and was only read. What was heard is seed 23, and seed 31 for those that did well.
+The one change is TANGO's: the lead in quick notes the last time (`last: "runs"`). The new notes go to instruments the owner has accepted. No singer.
+
+**It mostly fails.** Of the first eight genres none holds. Of three more, chosen by what the first eight taught, one holds: **VARIATIONS**.
+
+| Genre | First song | Second song | Now |
+| --- | --- | --- | --- |
+| VARIATIONS | 2 won, 0 lost | 1 won, the turned order not heard | **kept** |
+| STRING QT | 3 won, 0 lost | 0 won, 2 lost, sure 9 | as it was |
+| WALTZ | 2 won, 1 lost | 1 won, 1 lost | as it was |
+| MARCH | 1 won, turned order not heard | 0 won, 1 lost | as it was |
+| CLASSICAL | 1 won, 2 lost | 0 won, 2 lost | as it was |
+| POLKA (its bass leads too), TSABA-TSABA, GALLIARD, CONTRADANZA, PIANO SONATA, CAPE JAZZ | 0 won, 1 lost each | not heard | as they were |
+
+A genre that lost its first answer could not pass, so it was not heard again. In all 11 answers for the change and 15 against. VARIATIONS is one that passed out of eleven tried, and a run of three comes one time in eight by chance: call it likely, not firm.
+Its tune is written out, so its songs differ in key and pace and hardly in the tune.
+
+**What the numbers show.** Count how many notes a second the tune starts in the bars that are to be changed. All songs heard with runs the last time, this step and the ones before:
+
+| The tune before the change | Won | Lost |
+| --- | --- | --- |
+| Under 3 notes a second (TANGO, VARIATIONS, WALTZ, SYNTHWAVE, MARCH, CAPE JAZZ, one STRING QT) | 16 | 6 |
+| 3 or more (the rest, and the other STRING QT) | 1 | 11 |
+
+So a slow tune is needed and is not enough. The line was drawn after most of these were heard. Songs under it that were heard later went 5 to 3. It is a reason not to try runs on a quick tune, no more.
+
+**What the listener said.** "Crowded" was named in 19 of 26 answers for the changed songs and in 1 for the songs as they were. "Repeats too much" went from 22 to 19. The change trades one fault for another.
+
+### What rules alone cannot do
+
+1. **Know which rests are the tune.** "The trick of the tune is the space between the long accented notes and the little tumbling answers", it said of TSABA-TSABA, and much the same of WALTZ, MARCH and CONTRADANZA. A rule sees an empty beat and fills it.
+   Someone has to say of each tune which rests and which long notes are its own.
+2. **Arrange the last time as a whole.** In the quartet the run "keeps barging across the other voices' entries". When one player runs, another should stop, and that is one decision for the whole band. `returns` changes each player by itself.
+3. **Have a second idea.** In six of the eleven genres it complained that the bass or the chords go on with one figure too long. In WALTZ, CLASSICAL and VARIATIONS it asked for one repeat fewer. Leaving a section out
+   was tried in step 2 and lost, so it is not the length: something new has to stand there.
+
+All three are writing. The next thing to try is a last strain **written out in the genre's script**, with its own tune, its own figure for the accompaniment and its own rests, for one
+genre at a time, two or three versions of it, and the listener to choose. TSABA-TSABA and POLKA are good places to begin: a plain tune, and a clear complaint. The printed scores in `ui/spl/scores` can show what composers change the last time.
+
+## What is left
+
+4 listenings are left of 60. The turned order of VARIATIONS on its second song is the first to spend one on.
 
 5. **Learn again**, from the differences inside each pair and not from marks across genres. *Check:* it foretells the pairs of a genre left out at least
-   70 times in 100. Until it does, it chooses nothing. Cost: 0. There are about 130 answers so far on 8 genres, so expect little.
-6. **The genres set apart.** As planned this was before against now, 16 genres in both orders. But nothing has changed in them, so there is nothing to hear yet. First choose, by the
-   rule "save it for the last time, where there is room", which of them should say `returns`. Leave out the eight marked Good unless Paul asks. *Check:* more won than
-   lost, and none marked Good loses. Cost: 6 for eight genres.
-7. **Paul listens** to TANGO, MINUET, SWING and HOUSE, before and now. His word decides. Cost: 0.
+   70 times in 100. Until it does, it chooses nothing. Cost: 0. There are about 150 answers now on 19 genres, so expect little.
+7. **Paul listens** to TANGO, MINUET and HOUSE, before and now. His word decides. Cost: 0.
