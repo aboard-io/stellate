@@ -44,7 +44,7 @@ const STYLES = ['CLASSICAL', 'POP', 'INTIMATE', 'BELT', 'SOUL', 'ROCK', 'TUNED',
 const herStyle = (/** @type {CommandCtx} */ c) => { const B = /** @type {any} */ (M.band), cast = /** @type {any} */ ((c.s && c.s.band) || {}).cast; return B && B.phrasingOf ? B.phrasingOf(cast && cast.voice) : 1; };
 // SINGER is one woman or one man, as VOICE says: chosen, they start as they were recorded, whatever the singer before was set to
 /** @param {CommandCtx} c @param {CommandArgs} a @returns {Op[]} */
-const asSinger = (c, a) => [O.set(opPath(c, a).concat('phraseAs'), herStyle(c))].concat(Object.entries(M.SINGER_DEFAULTS).filter(([k]) => k !== 'engine' && k !== 'voiceType').map(([k, x]) => O.set(opPath(c, a).concat(k), x)), [O.set(PP(c).concat('speech', 'vib'), 0)]);
+const asSinger = (c, a) => [O.set(opPath(c, a).concat('phraseAs'), herStyle(c))].concat(Object.entries(M.singerRest(M.singsLow(vo(c, a) || {}))).filter(([k]) => k !== 'engine' && k !== 'voiceType').map(([k, x]) => O.set(opPath(c, a).concat(k), x)), [O.set(PP(c).concat('speech', 'vib'), 0)]);
 const typeLen = (/** @type {Partial<Operator> | null | undefined} */ o) => M.VOICE_LEN[o && o.voiceType != null ? o.voiceType : 1];
 const cm = (/** @type {number} */ v) => (+v).toFixed(1), hz = (/** @type {number} */ v) => (+v).toFixed(1) + 'Hz', dec2 = (/** @type {number} */ v) => (+v).toFixed(2);
 // the singer's and the choir's numbers: id, key, label, short, tip, fmt, step

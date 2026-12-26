@@ -40,6 +40,7 @@ module.exports = (H, assert) => {
     const patch = () => ({ ops: [{ type: 'VOICE', engine: 5, voiceType: 0 }], speech: {} });
     assert.strictEqual(M.giveHer(patch(), 1, true).ops[0].voiceType, 0, 'a bass stays one');
     assert.strictEqual(M.giveHer(patch(), 1).ops[0].voiceType, 2);
+    assert.deepStrictEqual([false, true].map(his => M.giveHer(patch(), 1, his).ops[0].singRing), [100, 0], 'she has her breath over 7.5 kHz');
   };
   T['voice phrasing: the switch is one for each singer'] = async () => {
     const was = M.SUNG, C = window.S88C, sung = async genre => {

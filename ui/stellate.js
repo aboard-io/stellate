@@ -545,7 +545,20 @@ const registerOf = (/** @type {BandGenre} */ g, /** @type {number} */ m) => {
   const v = B.vocalStyleFor(g);
   if (!v || v.keep) return own;
   const r = CAST_CHOIR.test(snd) ? (v.backing && v.backing.range) || null : v.range;
+  if (r && singsHimself(g)) { const by = g.down ?? toHim(g, r).down; return [Math.max(r[0], RANGE[3][0]) - by, r[1] - by]; }
   return r ? r.slice() : own;
+};
+/** How far a tune comes down to the man, and the key that puts the song in. His voice is open from D2 to about F3, and squeezed
+ * higher (docs/SINGER.md, "The man"). So the song is taken to him as a band takes one to its singer: the same tune, all of
+ * it lower, with its middle a little under C3, and the key moved as little as that allows.
+ * @param {BandGenre} g @param {number[]} r where the style's tunes lie @param {boolean} [kept] the key was asked for, and stays
+ * @returns {{ down: number, key: number }} */
+const toHim = (g, r, kept) => {
+  const over = (Math.max(r[0], RANGE[3][0]) + r[1]) / 2 - 47;
+  if (kept) return { down: 12 * Math.round((over + 2) / 12), key: g.key };
+  const down = [0, 1, 2, 3, 4].map(n => Math.ceil(over) + n), far = (/** @type {number} */ n) => Math.abs(mod(n + 6, 12) - 6);
+  const least = down.reduce((a, b) => far(b) < far(a) ? b : a);
+  return { down: least, key: mod(g.key - least, 12) };
 };
 // the singing voice's controls the engine has (section 21: model.js M.SING_DEFAULTS), [] before they land
 const singKeys = () => { const M = (typeof window !== 'undefined' && window.S88) || S88; return M && M.SING_DEFAULTS ? Object.keys(M.SING_DEFAULTS) : []; };
@@ -575,6 +588,11 @@ function castVoice(P, v, m, snd) {
   return true;
 }
 B.castVoice = castVoice;
+/** whether the lead is the man of THE SINGERs, who slides and leans as he sings, and needs none of it written @param {BandGenre} g */
+const singsHimself = g => {
+  const snd = B.soundFor(g, 3), M = (typeof window !== 'undefined' && window.S88) || S88;
+  return CAST_SOLO.test(snd) && B.vocalStyleFor(g, snd)?.by === 'man' && !!M?.sungIsNew?.(true);
+};
 // THE SINGER's phrasing (docs/SINGER.md, How singers phrase): a vocal style's, as its place in PHRASINGS (the engine's order)
 B.PHRASINGS = ['SONG', 'FOLK', 'PATTER', 'POPULAR'];
 B.phrasingOf = voice => { const at = B.PHRASINGS.indexOf((CAST && CAST.phrasing && CAST.phrasing[voice || '']) || ''); return at < 0 ? 1 : at; };
@@ -1630,7 +1648,7 @@ function composer(K, form, H, seed) {
     const key = m + '/' + si; let t = tunesMade.get(key);
     if (!t) {
       const M = melody88(), scale = subjOf(gx, m), L = scale.length, T = M.params(gx.tune, BN), [lo, top] = B.castRange(gx.g, m), hi = m === 3 && !B.HIGH.has(B.soundFor(gx.g, 3)) ? Math.min(top, 84) : top;
-      let a = -21, z = 21; while (a < 21 && degNote(gx, m, a) < Math.max(lo, RANGE[m][0])) ++a; while (z > a && degNote(gx, m, z) > Math.min(hi, RANGE[m][1])) --z;
+      let a = -21, z = 21; while (a < 21 && degNote(gx, m, a) < (m === 3 && gx.g.down ? lo : Math.max(lo, RANGE[m][0]))) ++a; while (z > a && degNote(gx, m, z) > Math.min(hi, RANGE[m][1])) --z;
       const [r0, r1] = T.range.map((/** @type {number} */ d) => M.inScale(d, scale)), fit = (/** @type {number} */ o) => Math.min(r1 + o * L, z) - Math.max(r0 + o * L, a) - Math.abs(o) * 0.1, oct = [0, 1, -1, 2, -2].reduce((x, y) => fit(y) > fit(x) ? y : x, 0);
       const kind = (/** @type {string} */ c) => c === 'CHORUS' || c === 'DROP' ? 'chorus' : c === 'BRIDGE' ? 'bridge' : c === 'SOLO' ? 'solo' : 'verse';
       t = { oct, bars: M.compose(gx.tune, { seed: gx.tune?.seed ?? seed, kind: kind(s.role), nth: s.role === 'SOLO' ? m + '.' + (s.solo || 0) : s.nth || 0, bars: s.bars, N: BN, BT, starts: accents, scale, lim: [a - oct * L, z - oct * L], free: !!gx.blue || stationary(gx),
@@ -3819,6 +3837,8 @@ B.build = (song, o) => {
   if (typeof o.curve==="string" && CURVES.includes(o.curve)) g.curve = o.curve;
   const palette = o.palette || 'classic';
   if (o.key != null && Number.isFinite(Number(o.key))) g.key = ((Math.round(Number(o.key)) % 12) + 12) % 12;
+  const his = singsHimself(g) && !B.isChant(g) && B.vocalStyleFor(g);
+  if (his && !his.keep && his.range) Object.assign(g, toHim(g, his.range, o.key != null));
   if (o.mode && MODES[o.mode]) { g.mode = o.mode; g.subj = o.mode; delete g.scale; }
   if (o.chord && ['PLAIN', 'SEVENS', 'NINE', 'JAZZ', 'DOM7'].includes(o.chord)) g.chord = o.chord;
   if (o.plan && ['SONG', 'DANCE', 'ARC', 'HEAD', 'BLUES', 'DUB'].includes(o.plan)) { g.plan = o.plan; delete g.form; }
@@ -3855,7 +3875,7 @@ B.build = (song, o) => {
   if (!ch) crashOnPad(res.bars[0], g);
   const lift = ch ? null : liftOf(gx, form, seed);
   // the genre's dials (genre-dials.js): how these players play what they wrote, before the key change and the patterns
-  const dials = Object.assign({}, g.dials, o.dials), turning = dials88();
+  const turning = dials88(), dials = Object.assign({}, singsHimself(g) ? turning.unfingered(g.dials) : g.dials, o.dials);
   /** @param {BandNote[][][]} bars @param {(m: number) => number[]} range */
   const dialled = (bars, range) => ({ bars, H, secs: form.secs, total: form.total, key: K.key, BN: K.BN, BT: K.BT, free: K.free, six: ['68', '98', '38'].includes(g.meter), scale: ch ? gx.mode : gx.subj, seed, range, sung: !!ch, last: K.BN - (B.pulse(K.meter).starts.at(-1) || 0), always: g.always, never: g.never, strokes: strokesOf(g), wait: g.wait });
   /** a player's range, and no lead above C6 but the high ones, the key change to come counted @param {BandGenre} g @returns {(m: number) => number[]} */

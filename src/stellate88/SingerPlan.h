@@ -74,6 +74,9 @@ struct Habits {
     Burst burst[8][2][PLACES][3][2];
     Burst place[8][PLACES], any[8];
     float differs = 0;                      // how much a consonant's length differs from one time to the next, as a share
+    // 0: from note to note as slowly as singers were measured to go; 1: as quickly as a voice can. Over 0 no phrase is
+    // begun from under its note either
+    float steps = 0;
 };
 
 // A vibrato as it is at one moment, from who sings (SingerLife.h): cycles turned, cents, and how it begins

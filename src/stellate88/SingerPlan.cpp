@@ -32,6 +32,8 @@ int soundOf(int ph) {
     return -1;
 }
 double takes(double a, double b) { return 0.025 + 0.030 * std::min(1.0, std::fabs(b - a) / 12); }
+// a measured slide, brought so much of the way to that
+double quicker(double lasts, double a, double b, double steps) { return steps > 0 ? lasts + steps * (takes(a, b) - lasts) : lasts; }
 double clip(double x) { return std::min(1.0, std::max(0.0, x)); }
 } // namespace
 
@@ -311,7 +313,7 @@ void Planner::carry(double start, double end, float midi, const Syllable* more) 
         if (nWaves > 0) waves[size_t(nWaves - 1)].end = start;
         if (midi != latest) {
             Chance c = chanceFor(r.song, K_WAY, r.note);
-            const double lasts = wayTakes(styleOf(r.style), midi - latest, c, r.strength);
+            const double lasts = quicker(wayTakes(styleOf(r.style), midi - latest, c, r.strength), latest, midi, habits->steps);
             go(start - lasts / 2, start + lasts / 2, midi);
         }
         line.read.goesOn = r.goesOn;
@@ -500,7 +502,7 @@ void Planner::bend(const Syllable& s, bool joined, double first) {
     static const double EARLY[] = { 0.0, 0.005, 0.03, 0.06, 0.08 };
     const double strength = double(s.read.strength), hidden = s.start - coreEnds;
     Chance c = chanceFor(s.read.song, K_WAY, s.read.note);
-    const double lasts = wayTakes(styleOf(s.read.style), double(s.midi) - double(latest), c, strength);
+    const double lasts = quicker(wayTakes(styleOf(s.read.style), double(s.midi) - double(latest), c, strength), latest, s.midi, habits->steps);
     double end = s.start;
     if (hidden > 0.02) end -= std::min(draw(c, EARLY), 0.7 * hidden) * strength;
     else end += 0.3 * lasts * strength;
@@ -512,7 +514,7 @@ void Planner::reach(const Syllable& s, double first) {
     const double strength = double(s.read.strength);
     bool stress = false;
     for (int i = 0; i < s.nCore; ++i) stress = stress || s.core[size_t(i)].stress > 0;
-    if (!stress || s.read.lasts < 0.3) return;
+    if (!stress || s.read.lasts < 0.3 || habits->steps > 0) return;
     Chance c = chanceFor(s.read.song, K_SCOOP, s.read.note);
     if (c.even() >= h.scoops * strength) return;
     const double under = draw(c, h.scoopUnder, 0.1, 0.6) * (0.4 + 0.5 * strength), lasts = draw(c, h.scoopLasts, 0.4, 0.9);

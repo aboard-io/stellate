@@ -134,6 +134,7 @@ bool Card::load(const uint8_t* data, size_t size) {
     high.from = few2[0]; high.alike = few2[1]; high.much = few2[2];
     r.floats(high.shapes, SHAPES * BINS); r.floats(high.table, KEYS * high.steps * BINS);
     habits.differs = life.consonant;
+    habits.steps = few[7];
     return r.ok && r.p == r.end && sane();
 }
 // A card that was damaged, or made wrong, is refused here: nothing later looks at a number twice
@@ -145,7 +146,7 @@ bool Card::sane() const {
     const auto each = [&](const std::vector<float>& v, float most) { return all(v.data(), v.size(), -most, most); };
     const auto one = [&](float x, float low, float high) { return all(&x, 1, low, high); };
     const auto layer = [&](const pnet::RowMat& m, const std::vector<float>& b) { return each(m.scale, 1e3f) && each(b, 1e4f); };
-    bool ok = one(much, 0, 4) && one(slow, 0, 4) && one(gain, -40, 40) && one(lowest, 4, 12) && one(highest, 4, 12) && one(most, 0, 60) && highest > lowest + 0.1f;
+    bool ok = one(much, 0, 4) && one(slow, 0, 4) && one(gain, -40, 40) && one(lowest, 4, 12) && one(highest, 4, 12) && one(most, 0, 60) && one(habits.steps, 0, 1) && highest > lowest + 0.1f;
     ok = ok && each(sound, 1e3f) && each(stress, 1e3f) && each(part, 1e3f) && layer(begin, beginB) && layer(turn, turnB) && layer(out, outB);
     for (int b = 0; b < BLOCKS; ++b) ok = ok && layer(hear[b], hearB[b]) && layer(say[b], sayB[b]);
     ok = ok && each(envMean, 300) && each(envSpread, 300) && each(noiseMean, 300) && each(noiseSpread, 300);

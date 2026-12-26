@@ -171,6 +171,7 @@ interface S88Model {
   SUNG: { woman: number, man: number };
   /** is a woman's part of a new song THE SINGER's, or, with his, a man's? */
   sungIsNew(his?: boolean): boolean;
+  singerRest(his?: boolean): Record<string, number>;
   /** a sound's VOICE operators sung by her; as: whose way of phrasing (band.PHRASINGS) */
   giveHer(patch: any, as?: number, his?: boolean): any;
   /** a tenor's throat or a longer one: the man sings it */

@@ -76,7 +76,7 @@ void Life::climbs(const Card& c, const float* env, int sound, Frame& f) {
     shares.back() = now;
     const int steps = c.high.steps;
     const double up = std::max(0.0, std::min(steps - 1.0, 6 * s88m::log2(double(f.hz / c.high.from))));
-    if (up <= 0 || c.high.much <= 0) return;
+    if (c.high.much <= 0) return;
     const int k = std::min(int(up), steps - 2);
     const float w = float(up - k);
     for (int s = 0; s < KEYS; ++s) {

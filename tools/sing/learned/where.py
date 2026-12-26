@@ -16,9 +16,10 @@ sys.path.insert(0, str(HERE.parent))   # for `import vocoder`
 # `voice` holds all the pitches of a speaker's voice, Hz, and `speaks` nearly all; `gain` brings the recordings to
 # slt's loudness, dB; `creaks` is the share of its vowels that a sentence may have without a voice (men's voices give
 # way at the ends of sentences, and the net learns no envelope there); `down` is how many semitones lower the phrases
-# are sung; `own` is how far the broad colour of a vowel may stay from that of trained singers, dB.
-WOMAN = dict(creaks=0.2, kind='women', height=262.0, steps=9, down=0, tone=220.0, own=8.0)
-MAN = dict(creaks=0.35, kind='men', height=131.0, steps=10, down=12, tone=110.0, own=8.0)
+# are sung; `own` is how far the broad colour of a vowel may stay from that of trained singers, dB; `quick` is how much
+# quicker than measured the voice goes from note to note: the engine's alone (Habits::steps in SingerPlan.h).
+WOMAN = dict(creaks=0.2, kind='women', height=262.0, steps=9, down=0, tone=220.0, own=8.0, quick=0.0)
+MAN = dict(creaks=0.35, kind='men', height=131.0, steps=10, down=12, tone=110.0, own=8.0, quick=0.8)
 PEOPLE = dict(slt=dict(WOMAN, voice=(90, 400), speaks=(150, 260), gain=0.0),
               bdl=dict(MAN, voice=(60, 300), speaks=(95, 180), gain=2.8),
               rms=dict(MAN, voice=(50, 260), speaks=(72, 148), gain=4.2))

@@ -1,6 +1,7 @@
 // THE SINGER (docs/SINGER.md, "In the engine") against tools/sing, her other half in Python.
 //   s88singer plan     its plans of the phrases are the ones in tools/sing/phrases
 //   s88singer phrase   phrased, they are what tools/sing/phrasing makes of them (tests/fixtures/singer/phrased.json)
+//   s88singer quick    a voice that steps quickly from note to note does, and does not scoop
 //   s88singer frames   its net and its voicing give Python's frames (tests/fixtures/singer, by tools/sing/engine/card.py)
 //   s88singer sound    its harmonics are Python's, sample by sample, and its noise is as loud, at other rates too
 //   s88singer line     a line sung as in a song is the same in blocks of any size, and by hand it is never late
@@ -262,6 +263,67 @@ std::vector<Frame> sing(const std::string& name, const Card& c, int count) {
     }
     return out;
 }
+// the table for how a vowel changes with pitch reaches the notes under its first row as well
+void under() {
+    static Card c = *card(MAN);
+    c.high.much = 1;
+    std::fill(c.high.table.begin(), c.high.table.end(), 0.f);
+    for (int s = 0; s < KEYS; ++s) std::fill_n(c.high.table.begin() + s * c.high.steps * BINS, int(BINS), 3.f);
+    Life life;
+    life.reset(1);
+    const std::vector<float> env(size_t(BINS), -30.f);
+    Frame f;
+    for (int j = 0; j < 40; ++j) {
+        f = Frame();
+        std::copy(env.begin(), env.end(), f.env);
+        f.hz = c.high.from / 2;
+        life.climbs(c, env.data(), AH, f);
+    }
+    check(std::fabs(f.env[BINS / 2] - env[0] - 3) < 0.01, "a note under the table is changed as its lowest one is");
+}
+// forty short tunes: how long they are on their way from note to note, s, and how far under its first note any begins
+struct Moves { double between = 0, under = 0; };
+Moves movesOf(float steps) {
+    static const double TUNE[] = { 50, 57, 53, 60, 55, 50 };
+    Habits h;
+    habitsFrom("tools/sing/plan/lengths.json", h);
+    h.steps = steps;
+    const std::vector<SungOut> sung = singLine(std::vector<SungIn>(std::size(TUNE), { "come", "" }), LANG_EN);
+    Moves out;
+    for (uint32_t song = 1; song <= 40; ++song) {
+        std::vector<Heard> notes(std::size(TUNE));
+        std::vector<Syllable> line(notes.size());
+        for (size_t i = 0; i < notes.size(); ++i) {
+            syllableOf(sung[i].ev, line[i]);
+            notes[i].start = 1 + 0.4 * double(i); notes[i].end = notes[i].start + 0.4; notes[i].midi = TUNE[i];
+            notes[i].word = sung[i].word; notes[i].said = &line[i];
+        }
+        const std::vector<Reading> read = readSong(notes, h, 1, 1, 1, song, true);
+        Planner p;
+        p.reset();
+        p.set(&h, 1, Vibrato());
+        for (size_t i = 0; i < notes.size(); ++i) {
+            Syllable& s = line[i];
+            s.read = read[i]; s.late = read[i].late; s.midi = float(notes[i].midi); s.note = int(i);
+            s.start = notes[i].start + s.late; s.end = notes[i].end;
+            p.push(s);
+        }
+        p.finish();
+        for (double t = 1.06; t < 1.2; t += HOP) out.under = std::max(out.under, TUNE[0] - p.pitchAt(t));
+        for (double t = 1.2; t < 3.4; t += HOP) {
+            double near = 100;
+            for (double n : TUNE) near = std::min(near, std::fabs(p.pitchAt(t) - n));
+            out.between += near > 0.5 ? HOP : 0;
+        }
+    }
+    return out;
+}
+void quick() {
+    const Moves slow = movesOf(0), fast = movesOf(1);
+    std::printf("from note to note: %.2f s of 40 tunes, quick %.2f s; a first note from %.2f under, quick %.2f\n", slow.between, fast.between, slow.under, fast.under);
+    check(fast.between < 0.7 * slow.between, "a voice with quick steps is less long between its notes");
+    check(slow.under > 0.5 && fast.under < 0.3, "and begins no phrase from under its note");
+}
 bool openCard(Who who) {
     const std::string name = who == MAN ? "ui/cards/singer-man.bin" : "ui/cards/singer.bin";
     std::ifstream f(name, std::ios::binary);
@@ -495,11 +557,13 @@ int main(int argc, char** argv) {
     const std::string what = argc > 1 ? argv[1] : "";
     if (what.empty() || what == "plan") plans();
     if (what.empty() || what == "phrase") phrased();
-    if (what != "plan" && what != "phrase" && openCard(WOMAN) && openCard(MAN)) {
+    if (what.empty() || what == "quick") quick();
+    if (what != "plan" && what != "phrase" && what != "quick" && openCard(WOMAN) && openCard(MAN)) {
         for (Who who : { WOMAN, MAN }) {
             if (what.empty() || what == "frames") frames(who);
             if (what.empty() || what == "sound") sounds(who);
         }
+        if (what.empty() || what == "frames") under();
         if (what.empty() || what == "line") lines(); glides();
         if (what == "cost") cost();
         if (what == "wav" && argc > 3) wav(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 48000);

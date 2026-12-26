@@ -28,7 +28,7 @@ void Engine::SingersGone::operator()(Singers* s) const { delete s; }
 std::unique_ptr<Engine::Singers, Engine::SingersGone> Engine::makeSingers() { return std::unique_ptr<Singers, SingersGone>(new Singers()); }
 
 namespace {
-constexpr struct { int lowest, highest; } HOME[singer::SINGERS] = { { 55, 76 }, { 43, 64 } }; // where a tune should lie: G3 to E5, G2 to E4
+constexpr struct { int lowest, highest; } HOME[singer::SINGERS] = { { 55, 76 }, { 38, 56 } }; // where a tune should lie: G3 to E5, D2 to G#3
 // what brings her as loud as the engine's other singers, before the card's own gain
 constexpr float LEVEL = 1.5f;
 

@@ -241,9 +241,22 @@ She is the seventh engine of a VOICE operator, SINGER (6), beside SUNG. The file
 | `SingerTrack` | Her place on a track: which notes, which words, how loud, where |
 
 **There is a man too.** Everything here is true of him. He has a card of his own, `ui/cards/singer-man.bin`, and his tunes lie from
-G2 to E4 where hers lie from G3 to E5. The voice type says who sings: a tenor's throat or a longer one is his (`singsLow` in
+D2 to G#3 where hers lie from G3 to E5. The voice type says who sings: a tenor's throat or a longer one is his (`singsLow` in
 `Model.h` and in `ui/model.js`). His card is read when a song first has him in it: most do not, and it is as big as
 hers. A track has one singer; the first of its sounds that asks says who.
+
+**The man's key.** From about F3 up he is pinched, and the higher the more: nothing tried on the voice itself mended that
+(vibrato, effort, a darker or a brighter card, the colour of trained men). So a genre's song is written in his key, as a
+band moves one for its singer (`toHim` in `ui/stellate.js`). The whole tune comes down until its middle is a little under
+C3, and of the five nearest places the one that moves the key least is taken. In the 203 genres he leads, his highest note is
+then A#3, and the bass and the chords stay in their own ranges. If the key was asked for it stays, and the tune
+comes down by octaves. The owner heard three keys in three songs and chose the lowest, against the blind listener, who
+liked the first.
+
+What a finger puts into a step (`FINGERS` in `ui/genre-dials.js`: trills, graces, turns, rolls, slides, bends, tremolo) is not
+written into his tunes, unless a script turns that dial: he slides and leans by himself, and with both he was on no pitch at all. For the same reason
+his card says that he steps quickly from note to note inside a word (`quick`), and does not begin a phrase from under its
+first note. Hers says neither.
 
 **One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. The
 patch's filter and envelope do not reach her. From a chord she takes the highest note. A choir, a mangle's layer, SAY IT, a
@@ -298,7 +311,7 @@ the whole track is moved by the octaves that suit it best. Set `COARSE` and the 
 |---|---|---|---|
 | Breath | `breath` | 50 | 12 dB less or more noise in the voice |
 | Effort | `effort` | 50 | Softer and darker, or louder and brighter: her own way, learned |
-| Air | `singRing` | 0 | The top over 7.5 kHz. She has none; this is `widen`'s guess |
+| Air | `singRing` | 100, his 0 | The top over 7.5 kHz, which the recordings do not have. At 100 there is as much as just under it. With none she loses her breath: the owner heard it at once |
 | Consonants ahead | `cons` | 50 | How long consonants take before the beat: 0 the least, 100 twice as long |
 | Phrasing | `phrasing` | 80 | How much she sings as a person does. 0 keeps to the notes |
 | Vibrato | `speech.vib` | 0 | 100 is 50 cents either way. `vibRate`, and `vibDelay` to when it is whole. Over 0, it takes the place of phrasing's own |
@@ -459,9 +472,10 @@ bits lose, and writes again what the test compares with. Nothing in C++ changes 
 ## The switch
 
 `M.SUNG` in `ui/model.js` says who SUNG is, for a woman's part and for a man's: 5 the old voice, 6 THE SINGER. She has been switched on
-since 26 December 2026, when the owner had heard her in songs. He is still 5, until his voice is right.
+since 26 December 2026, when the owner had heard her in songs. He followed the same day,
+in the lowest of three keys the owner heard.
 
-With her at 6, these are hers:
+These are hers:
 
 - a new VOICE;
 - the genres where one woman sings (120 of them). An alto or a soprano is hers, and so is a tenor whose range lies mostly over E4
@@ -471,7 +485,7 @@ With her at 6, these are hers:
   the genres do.) What only she needs there (the key, the levels, room in
   the band) stands under `if`, so with 5 those songs are what they were.
 
-A tenor or a bass is his, and would be sung by him with 6 in his place (203 genres). A genre may say who it is, in `lead`: `hers: true` is a
+A tenor or a bass is his (203 genres). A genre may say who it is, in `lead`: `hers: true` is a
 woman though the style is a man's (DELTA BLUES), `his: true` a man though the style is a woman's (MBUBE, BOY BAND, SLOW JAM).
 
 To switch: that line, then `node tools/make_songs.js`, which writes the two songs again. A song already saved keeps the voice
