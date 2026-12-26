@@ -245,7 +245,7 @@ void Engine::play() {
     }
     for (auto& rt : trk) { // the performance's memory across notes, fresh: no glide from the last take's last note
         rt.lastPitch = -1; rt.lastStartAt = 0; rt.lastVoice = -1; rt.accRun = 0; rt.lastAccentAge = 0;
-        rt.moves = 0; rt.movedAt = 0; rt.starts = 0;
+        rt.moves = 0; rt.movedAt = 0; rt.starts = 0; rt.performer.arm = {};
         rt.haveVowel = false; rt.nSung = 0; rt.word = 0; rt.songWord = -1;
         for (double& f : rt.lastFollow) f = -1;
         for (auto& r : rt.rr) for (int& x : r) x = 0;

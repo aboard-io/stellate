@@ -693,6 +693,7 @@ private:
     };
     void voiceFlush(Voice& v);
     ExprValues expression(const Voice& v) const; // (Expr.h)
+    struct Throw throwFor(int track) const; // (Touch.h)
     void tell(kind::Ctl& c, const Op& o, const Voice& v) const;
     void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
     void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed);

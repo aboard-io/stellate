@@ -321,11 +321,11 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     // during a held note without inventing a second note-on.
     if (!drum && !layer && (P0.player>0 || std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){
         return o.type==OP_PIANO || o.type==OP_GUITAR || o.type==OP_STRUCK || o.type==OP_PHYS ||
-               o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_BUILT;
+               o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_BUILT || o.type==OP_HAND;
     })))
         v.gesture = rt.performer.press(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,vi,note,v.vel,
             bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,note), // (a line on a bow: one stroke, whatever string)
-            std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}));
+            std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}),throwFor(t));
     v.gesture.neck=neck;
     v.age = ++ageCount;
     rt.newestAge = v.age; ++rt.starts;
@@ -668,7 +668,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     const bool stroke = !v.held && bowedOnly(P); // (a bow back on a string that rings)
     const bool flows = stroke && rt.performer.flows(at, sr, v.snd, note);
     if (v.gesture.slot>=0)
-        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held || flows,v.gesture.hand>=0);
+        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held || flows,v.gesture.hand>=0,throwFor(v.t));
     v.note = note;
     v.posted = false;
     v.pitchTarget = keyPitch(v.t, note);

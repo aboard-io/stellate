@@ -83,6 +83,12 @@ struct Ctl {
     bool fed = false;            // the algorithm feeds the operator another that sounds (SPECTRA's CROSS takes it as its tone)
     int n = 0, note = 60, wave = 0;
     float pos = 0, posY = 0, posZ = 0; // the operator's X, Y and Z with what moves them, 0..1
+    // the player's touch on this stroke (Touch.h), all of it nothing at PLAYER 0: dB by which each partial is its own; how much of
+    // it is a split twin; how much the thing struck was still moving; seconds a chord's finger comes late; the dice it is thrown with
+    float loose = 0, pairs = 0, wet = 0, late = 0; uint32_t dice = 1;
+    float shakeWait = .25f, shakeRate = 1, shakeDeep = 1; // (a model's own vibrato: when, how fast, how deep)
+    float tilt = 0;                    // the tone opened (dB over the third partial or so) by the mouth or the arm
+    float touch = 0;                   // PLAYER as the touch reads it: 1 is a natural player, 0 none
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
     bool held = true;                  // the key is down
     bool drum = false;                 // one-shot drum pad voice (MODE_DRUMS): decays to 0 and frees slot when quiet
@@ -154,6 +160,17 @@ struct State {
     int model = -1;
     Tick tick = nullptr;
     int nu = 1; // the copies sounding (57.2): one in st, or two to eight in the operator's memory, a state each
+    // the player's mouth or arm on the tone (Touch.h): what is over about the third partial, more or less of it. Not there at PLAYER 0
+    bool open = false;
+    float low = 0, more = 0, moreTo = 0, split = 0, near_ = 0;
+    void shelf(const Ctl& c) {
+        if (c.touch <= 0 || c.tilt == 0) { if (!open) return; moreTo = 0; return; }
+        moreTo = float(s88m::exp(.1151293 * std::clamp(double(c.tilt), -9., 7.))) - 1;
+        split = 1 - float(s88m::exp(-6.2831853 * std::min(2.6 * c.hz, .3 * c.sr) / c.sr));
+        near_ = 1 - float(s88m::exp(-1 / (.006 * c.sr)));
+        if (!open) { open = true; low = 0; more = moreTo; }
+    }
+    float opened(float x) { low += split * (x - low); more += near_ * (moreTo - more); return x + more * (x - low); }
 };
 // a copy's memory: the operator's own (and st) for one; else its state at u's place in the memory, and no memory of its own
 // where copy u of a unison of n starts in its cycle, when it is not by the dice: places found so that the sum starts as

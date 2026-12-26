@@ -869,7 +869,7 @@ void Engine::lift(int t, int note, int rvel, bool posted) {
                 if (note == v.note) {
                     v.note = keyOf(v, patchOf(v));
                     if (v.gesture.slot>=0)
-                        v.gesture=trk[size_t(t)].performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,i,v.note,v.vel,true,v.gesture.hand>=0);
+                        v.gesture=trk[size_t(t)].performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,i,v.note,v.vel,true,v.gesture.hand>=0,throwFor(t));
                     v.pitchTarget = keyPitch(v.t, v.note);
                     if (patchOf(v).glideMode == GM_SLIDE) v.pitch = v.pitchTarget;
                     if (v.layer < 0) moveHand(v, patchOf(v), v.pitch, false);

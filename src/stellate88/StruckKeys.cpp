@@ -4,6 +4,7 @@
 #include "StruckKeys.h"
 #include "Maths.h"
 #include "Model.h"
+#include "Touch.h"
 #include <algorithm>
 #include <cmath>
 
@@ -44,6 +45,7 @@ struct Voice {
     float bent, feed, was, off0, rise, riseBy, firm;
     bool plain; // struck, or heard by a pickup: no turning by the board
     kind::Rng rng;
+    int wait;    // samples until the hammer lands: a chord's fingers do not come down as one (Touch.h)
     bool held, over;
 };
 static_assert(sizeof(Voice) <= sizeof(float) * kind::memLen, "a note fits the operator's memory");
@@ -147,6 +149,10 @@ void start(Mem m, const Ctl& c, int model) {
     v.y = 0;
     v.light = std::max(0.f, L(LIGHT));
     v.n = 0;
+    v.wait = int(double(c.late) * c.sr);
+    // the touch (Touch.h): each partial a little its own at every blow, more so if the thing still moved when it was struck
+    touch::Dice dice(c.dice);
+    const auto own = [&](int i) { return c.loose <= 0 ? 1. : db(double(c.loose) * (i ? 1 : .35) * dice.throw_()) * (1 + .3 * double(c.wet) * dice.bi()); };
     // the modes
     if (v.shape != STRING) {
         const int modes = std::clamp(int(s.modes), 1, NMODE);
@@ -159,7 +165,14 @@ void start(Mem m, const Ctl& c, int model) {
             // (moved along the bar, a mode's reach follows its shape; every blow lands a little elsewhere)
             const double shape = i ? 1 + 0.75 * place * (i % 2 ? -1 : 1) / (1 + 0.15 * i) : 1 - 0.25 * place * place;
             const double jit = 1 + 0.045 * std::min(3, i) * v.rng.bi();
-            add(v, f0 * r, t, db(g), std::max(0.05, shape) * jit);
+            const double reach = std::max(0.05, shape) * jit * own(i);
+            if (c.pairs > 0) { // (nothing real is quite round or quite straight: each shape is two, a hair apart, and they beat)
+                const double twin = double(c.pairs) * (1 + .5 * scatter(model, nk, 500 + i)), apart = std::min(.0016 * f0 * r, .25 + .5 * std::fabs(double(scatter(model, nk, 520 + i))) + .22 * i);
+                add(v, f0 * r, t, db(g) * (1 - twin), reach);
+                add(v, f0 * r + apart * (scatter(model, nk, 540 + i) > 0 ? 1 : -1), t * .88, db(g) * twin, reach);
+                continue;
+            }
+            add(v, f0 * r, t, db(g), reach);
         }
     } else {
         const double B = std::max(0.f, L(STIFF)) * s88m::pow(4., double(zed));
@@ -183,7 +196,7 @@ void start(Mem m, const Ctl& c, int model) {
                 const double f = base * k * std::sqrt(1 + B * k * k);
                 if (f > std::min(0.45 * c.sr, 17000.)) break;
                 const double kh = f / 1000, sig = (L0 + L1 * kh + L2 * kh * kh);
-                const double comb = s88m::sin(k * PI * x0), wx = k * PI * wide / 2;
+                const double comb = s88m::sin(k * PI * x0) * own(k - 1), wx = k * PI * wide / 2;
                 const double blunt = wx > 1e-4 ? s88m::sin(wx) / wx : 1;
                 double g = db(boardDb(s, f) + vary * scatter(model, nk + 200 * choir, k)) * share;
                 if (ear > 0) g *= s88m::sin(k * PI * ear);
@@ -317,6 +330,7 @@ inline void blow(Voice& v) {
 
 float tick(Mem m, float pm) {
     Voice& v = voiceOf(m);
+    if (v.wait > 0) { --v.wait; return 0; }
     float hit = v.freed;
     v.freed = 0;
     if (v.touching) {
