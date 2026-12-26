@@ -31,5 +31,11 @@
     "dropped": [
       "raw jump30msDb.p99 alone: overlapped expressive real songs (up to 5.51 dB); replaced by spikeRatio = p99/med with 2.5 dB floor"
     ]
+  },
+  "stops": {
+    "closedMin": {"P": 35, "B": 30, "K": 30, "G": 30, "T": 15, "D": 18},
+    "burstMin": 11,
+    "loudMin": -35,
+    "from": "VocalSet m3 and f7 row (recorded): all pass but her T of stream, which she does not sing; about one in ten of the speaker's 180 sentences is under them for P B K G. In running speech half her D's and a quarter of her T's are taps, and fail."
   }
 }

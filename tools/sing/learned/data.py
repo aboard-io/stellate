@@ -6,7 +6,7 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.signal import lfilter
 
 import where
-from phones import GLIDING, NASALS
+from phones import BURSTING, GLIDING, NASALS
 from sheet import HOP, told
 
 KEPT = ('env', 'noise', 'voiced', 'f0')
@@ -74,7 +74,7 @@ def target_name(p):
 
 
 def targets(sheets, slow_ways):
-    """For each sound that can be held, one real moment of hers: the most usual of her longest and least breathy.
+    """For each sound that can be held, one real moment of hers: the most usual of her longest.
 
     It is a single moment and not a mean, for a mean of many mouths is nobody's mouth. The slow manner of that
     moment is taken off, and a sentence puts its own back on."""
@@ -93,9 +93,6 @@ def targets(sheets, slow_ways):
     for name, rows in found.items():
         rows.sort(key=lambda r: -r[0])
         x = np.stack([r[1] for r in rows[:max(16, len(rows) // 4)]])
-        # the half with the least breath: one breathy moment would make every such note breathy
-        power = lambda y: np.log10(np.sum(10 ** (y / 10), 1))
-        x = x[np.argsort(power(x[:, 64:80]) - power(x[:, :50]))[:(len(x) + 1) // 2]]
         e = x[:, :50]
         far = np.abs(e[:, None] - e).mean(2)
         out[name] = x[np.median(far, 1).argmin()].astype('f4')
@@ -153,6 +150,18 @@ def stretched(one, movement, rng, chance=0.35):
     return dict(out, phones=phones, whole=late == 0)
 
 
+def care(phones, frames):
+    """How much each frame counts: a stop's three times, and the frames about its burst five times."""
+    out = np.ones(frames, 'f4')
+    for p in phones:
+        if p['ph'] in BURSTING:
+            out[round(p['t0'] / HOP):round(p['t1'] / HOP)] = 3
+            if p.get('burst') is not None:
+                j = round(p['burst'] / HOP)
+                out[max(j - 2, 0):j + 3] = 5
+    return out
+
+
 def piece(one, frames, rng):
     """A cut of so many frames, with what the net is told of it. Short sentences are filled out with their end."""
     names, numbers = told(one['phones'], len(one['env']))
@@ -160,4 +169,4 @@ def piece(one, frames, rng):
     a = int(rng.integers(0, max(n - frames, 0) + 1))
     at = np.minimum(np.arange(a, a + frames), n - 1)
     out = {k: one[k][at] for k in (*KEPT, 'moves', 'manner')}
-    return dict(out, names=names[at], numbers=numbers[at], start=a)
+    return dict(out, care=care(one['phones'], n)[at], names=names[at], numbers=numbers[at], start=a)

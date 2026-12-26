@@ -182,6 +182,11 @@ def edges(x, rate, phones, voiced):
             if len(near):
                 at = near[np.abs(near - b).argmin()]
                 p['t1'] = after['t0'] = at / 1000
+        if after and p['ph'] in ('S', 'SH', 'F', 'TH', 'Z') and after['ph'] in BURSTING:
+            # the hiss stops here, so here the mouth has shut
+            at, fall = step_up(-hiss, max(a + 20, b - 45), min(int(after['t1'] * 1000) - 25, b + 30), 6, 6)
+            if at is not None and fall > 8:
+                p['t1'] = after['t0'] = (at + 2) / 1000
     for i, p in enumerate(phones):
         if p['ph'] not in BURSTING:
             continue
