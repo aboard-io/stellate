@@ -29,7 +29,7 @@ let tutorial = {
     },
     {
       goal: "Three parts",
-      ask: "Press + at the end of the strip. Do it twice. The copies play the same notes until you change one.",
+      ask: "Press + at the end of the strip. Do it twice. Verse 2 and Verse 3 play the same notes until you change one.",
       at: "part 1", focus: ["add part"],
       check: {parts: 3},
       recap: "Three parts, still only two notes. A change to a pattern they share is heard in all three.",

@@ -95,7 +95,7 @@ These read the video scenes added since the tutorial began: `scenes: 1` (how man
 | The strip of parts | `part:N`, `end:N` (its right end, which is dragged), `add part`, `transition:N` |
 | The tabs below | `tab:clip`, `tab:devices`, `tab:mixer` |
 | A sound | `sound` (Replace), `pick:NAME` (in the list, and then the button that uses it), `cut` (the Bright knob) |
-| The notes | `notes`, `drum:ROW`, `fill:ROW` (the menu beside its name), `under` (the loudness strip), `only` (Make this one different), `double`, `more`, `less`, `transforms`, `lane:glide` (its button, and then the lane) |
+| The notes | `notes`, `drum:ROW`, `fill:ROW` (the menu beside its name), `under` (the velocity strip), `only` (Make this one different), `double`, `more`, `less`, `transforms`, `lane:glide` (its button, and then the lane) |
 | The mixer | `console`, `balance` |
 | The video | `new scene`, `copy scene`, `scene:N`, `shapes`, `circle`, `thing`, `place`, `change`, `bars:N` |
 

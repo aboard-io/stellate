@@ -886,13 +886,6 @@
    ]
   },
   {
-   "id": "03b6807285",
-   "text": "Press + at the end of the strip. Do it twice. The copies play the same notes until you change one.",
-   "at": [
-    "tutorials/return:32 map:ask"
-   ]
-  },
-  {
    "id": "03b8668f04",
    "text": "WEST 261 COMPLEX",
    "at": [
@@ -1066,6 +1059,13 @@
    "text": "Listen for the whole string section playing one line, with no chords under it, and for the single instruments that answer in the gaps",
    "at": [
     "genres/firqa:6 map:about"
+   ]
+  },
+  {
+   "id": "043ae5985d",
+   "text": "Stop. Press Show me. Tap the kick name on the left. Velocity, below the grid, is how hard each note is struck. Drag across all eight kicks there, at about half height. Leave the master volume alone.",
+   "at": [
+    "tutorials/bigger:18 map:ask"
    ]
   },
   {
@@ -5523,6 +5523,13 @@
    "max": 180
   },
   {
+   "id": "15cadf7141",
+   "text": "Press Show me, then Make this one different. Hold two of the harpsichord's notes, one after the other, and drag them up or down to new light rows. Keep their timing. Try ending on G.",
+   "at": [
+    "tutorials/minuet:99 map:ask"
+   ]
+  },
+  {
    "id": "15ccb289ff",
    "text": "Staircase",
    "at": [
@@ -7026,6 +7033,13 @@
    ],
    "vars": [
     "track"
+   ]
+  },
+  {
+   "id": "1c64307991",
+   "text": "Press the button below. For each note, hold down a square and drag across four. Start on steps 1, 5 and 9, just like the harpsichord.",
+   "at": [
+    "tutorials/minuet:76 map:ask"
    ]
   },
   {
@@ -10504,13 +10518,6 @@
    ]
   },
   {
-   "id": "2950e6bf82",
-   "text": "Still in the second scene, press the menu beside Comes in by and choose something else.",
-   "at": [
-    "tutorials/mirror:47 map:ask"
-   ]
-  },
-  {
    "id": "29556d67c6",
    "text": "HOLD 2, CLOCK 1, CLOCK 2.",
    "at": [
@@ -10620,6 +10627,13 @@
    "text": "Give it its place",
    "at": [
     "studios/colour-layers:14 placing_octave(goal)"
+   ]
+  },
+  {
+   "id": "29c8515cd1",
+   "text": "Press Show me to open the clip of Bass. Hold down the first square of a low row, then drag right until the note lasts a beat.",
+   "at": [
+    "tutorials/drop:18 map:ask"
    ]
   },
   {
@@ -10775,6 +10789,15 @@
    "text": "Press the pad when the second voice should begin: at the start of bar 3.",
    "at": [
     "studios/voices-round:16 entering(ask)"
+   ]
+  },
+  {
+   "id": "2a36d47145",
+   "text": "Press + at the end of the strip above Chords. It adds Verse 2, a copy of Verse.",
+   "at": [
+    "tutorials/acid:88 map:ask",
+    "tutorials/minuet:92 map:ask",
+    "tutorials/rock:81 map:ask"
    ]
   },
   {
@@ -11277,13 +11300,6 @@
    "text": "It wrote down one thing only: which note came after which. That is what the arrows are.",
    "at": [
     "studios/chance-listener:11 counting(recap)"
-   ]
-  },
-  {
-   "id": "2c2d02d010",
-   "text": "Stop playback. Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars. The buttons over the notes change only the pattern.",
-   "at": [
-    "tutorials/drop:31 map:ask"
    ]
   },
   {
@@ -14066,13 +14082,6 @@
    "text": "Hold the guitar back",
    "at": [
     "tutorials/rock:87 map:goal"
-   ]
-  },
-  {
-   "id": "3624f545ac",
-   "text": "Press Show me. Press Double twice to fill four bars. In the last bar, add a shorter note between two beats. Listen for how it leads into the ending.",
-   "at": [
-    "tutorials/minuet:106 map:ask"
    ]
   },
   {
@@ -19892,6 +19901,13 @@
    "at": [
     "pictures/tv-ident:10 field(label)",
     "pictures/tv-lower-third:12 field(label)"
+   ]
+  },
+  {
+   "id": "4cc1138bb8",
+   "text": "Press + at the end of the strip. It adds Verse 2, a copy with the same notes. Press it again for Verse 3.",
+   "at": [
+    "tutorials/drop:37 map:ask"
    ]
   },
   {
@@ -28505,6 +28521,13 @@
    ]
   },
   {
+   "id": "6c82e46bbd",
+   "text": "Stop playback. Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars. Length, over the notes, changes only the pattern.",
+   "at": [
+    "tutorials/drop:31 map:ask"
+   ]
+  },
+  {
    "id": "6c8d7ffdd3",
    "text": "WEST CABINET: ",
    "at": [
@@ -29058,13 +29081,6 @@
    "text": "Bossed gongs resting on cords.",
    "at": [
     "presets/kinds:920 hand_op(about)"
-   ]
-  },
-  {
-   "id": "6eba4eca13",
-   "text": "Press the button below. Drag from the first square to the last square on the same row.",
-   "at": [
-    "tutorials/minuet:61 map:ask"
    ]
   },
   {
@@ -32460,6 +32476,13 @@
    ]
   },
   {
+   "id": "7ba11c3ed4",
+   "text": "Press the button below. Hold down the first square of a row, then drag to the last square.",
+   "at": [
+    "tutorials/minuet:61 map:ask"
+   ]
+  },
+  {
    "id": "7ba252d27f",
    "text": "EURO DRUM88",
    "at": [
@@ -33087,13 +33110,6 @@
    ]
   },
   {
-   "id": "7dcab3a57b",
-   "text": "Press + at the end of the strip. It adds a copy of the last part, with the same notes. Press it again, so that you have three parts.",
-   "at": [
-    "tutorials/drop:37 map:ask"
-   ]
-  },
-  {
    "id": "7dcabe23ba",
    "text": "Under each bar hangs a gourd with a small hole. A thin film over the hole hums, and it was once taken from a spider's nest.",
    "at": [
@@ -33700,13 +33716,6 @@
     "studios/acid-line:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "8008e1441b",
-   "text": "Press Show me to open the clip of Bass. Start a low note in the first square. Drag right to hold it for a beat.",
-   "at": [
-    "tutorials/drop:18 map:ask"
-   ]
   },
   {
    "id": "801323a189",
@@ -34762,13 +34771,6 @@
    ]
   },
   {
-   "id": "8467925e71",
-   "text": "Press More (on a phone, ⋯), then Transforms, then Slide. Draw a bar up in the lane under the notes. It slides the notes of that beat.",
-   "at": [
-    "tutorials/acid:67 map:ask"
-   ]
-  },
-  {
    "id": "846b559f0c",
    "text": "Three bands lock into the station mark. Let the last colour land before the call letters appear.",
    "at": [
@@ -35305,6 +35307,13 @@
    "text": "A sixteen-line hall, long and smooth.",
    "at": [
     "presets/inserts:44 map:about"
+   ]
+  },
+  {
+   "id": "8660d630cb",
+   "text": "Still in the copy, press the menu beside Comes in by and choose something else.",
+   "at": [
+    "tutorials/mirror:47 map:ask"
    ]
   },
   {
@@ -36259,13 +36268,6 @@
    "text": "Jacks in: IN 1, BY 1, IN 2, BY 2. Out: OUT 1, OUT 2. Knobs: DEPTH 1, DEPTH 2.",
    "at": [
     "libraries/hundred:141 @module about"
-   ]
-  },
-  {
-   "id": "8a3ec2f4c7",
-   "text": "Stop. Press Show me. Tap the kick name on the left. In the Loudness strip below the grid, drag across all eight kicks at about half height. Leave the master volume alone.",
-   "at": [
-    "tutorials/bigger:18 map:ask"
    ]
   },
   {
@@ -40187,6 +40189,13 @@
    "max": 40
   },
   {
+   "id": "97828c913a",
+   "text": "Press + at the end of the strip. Do it twice. Verse 2 and Verse 3 play the same notes until you change one.",
+   "at": [
+    "tutorials/return:32 map:ask"
+   ]
+  },
+  {
    "id": "978853789f",
    "text": "Go back to Tintal, and change four strokes.",
    "at": [
@@ -40704,15 +40713,6 @@
    "text": "The 285 frequency shifter and balanced modulator. The shifter moves every partial of IN by SHIFT Hz, up at UP and",
    "at": [
     "libraries/west200-shapers:100 @module about"
-   ]
-  },
-  {
-   "id": "996fcbffb3",
-   "text": "Press + at the end of the strip above Chords. It adds a copy of Verse.",
-   "at": [
-    "tutorials/acid:88 map:ask",
-    "tutorials/minuet:92 map:ask",
-    "tutorials/rock:81 map:ask"
    ]
   },
   {
@@ -47850,13 +47850,6 @@
    "max": 180
   },
   {
-   "id": "b51484e5da",
-   "text": "Press Show me to open the devices of the bass. While the song plays, turn Bright a long way down and back up.",
-   "at": [
-    "tutorials/acid:81 map:ask"
-   ]
-  },
-  {
    "id": "b51e6c6e5a",
    "text": "A frequency shift fed back on itself, rising for ever.",
    "at": [
@@ -48168,6 +48161,13 @@
    "text": "compare",
    "at": [
     "libraries/studio:76 map:goal"
+   ]
+  },
+  {
+   "id": "b64eb49c1f",
+   "text": "Press ⋯ over the notes, then Transforms, then Slide. Draw a bar up in the lane under the notes. It slides the notes of that beat.",
+   "at": [
+    "tutorials/acid:67 map:ask"
    ]
   },
   {
@@ -51616,6 +51616,13 @@
    ]
   },
   {
+   "id": "c2eb73a7cc",
+   "text": "Press Show me to open the devices of the bass. While the song plays, hold Bright and turn it a long way down and back up.",
+   "at": [
+    "tutorials/acid:81 map:ask"
+   ]
+  },
+  {
    "id": "c2f20fbf72",
    "text": "The tune is the same, and yet D is no longer home. The ear takes its bearings from the note that stays.",
    "at": [
@@ -53471,6 +53478,13 @@
    "text": "An octave under",
    "at": [
     "studios/words-overtone:15 comparing(goal)"
+   ]
+  },
+  {
+   "id": "ca0d579844",
+   "text": "Press Show me. Press ⋯ over the notes, then Double twice, to fill four bars. In the last bar, add a shorter note between two beats. Listen for how it leads into the ending.",
+   "at": [
+    "tutorials/minuet:106 map:ask"
    ]
   },
   {
@@ -58620,13 +58634,6 @@
     "racks/matrix-cabinet-stepper:5 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "dca36178df",
-   "text": "Press the button below. Drag across four squares for each note. Start on steps 1, 5 and 9, just like the harpsichord.",
-   "at": [
-    "tutorials/minuet:76 map:ask"
-   ]
   },
   {
    "id": "dca8d8b54b",
@@ -65153,13 +65160,6 @@
     "theory/khamaj:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "f56e9dd8c3",
-   "text": "Press Show me, then Make this one different. Drag two harpsichord notes up or down to new light rows. Keep their timing. Try ending on G.",
-   "at": [
-    "tutorials/minuet:99 map:ask"
-   ]
   },
   {
    "id": "f5724d574b",

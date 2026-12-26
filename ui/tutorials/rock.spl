@@ -78,7 +78,7 @@ let tutorial = {
     },
     {
       goal: "A second part",
-      ask: "Press + at the end of the strip above Chords. It adds a copy of Verse.",
+      ask: "Press + at the end of the strip above Chords. It adds Verse 2, a copy of Verse.",
       at: "part 1", focus: ["add part"],
       check: {parts: 2},
       recap: "Now one of them can be the opening.",

@@ -420,14 +420,14 @@ tree-add-microphone = Add microphone
 # Design
 tree-add-node = Add node
 
+# Arrange > Section
+tree-add-part = Add part
+
 # Track
 tree-add-preset = Add preset
 
 # Picture > Film
 tree-add-scene = Add scene
-
-# Arrange > Section
-tree-add-section = Add section
 
 # Studios > Rhythm lesson
 tree-add-to-my-song = Add to my song
@@ -7800,6 +7800,9 @@ tree-remove-the-lane = Remove the lane
 # Track > Sound > Layer > Morph
 tree-remove-the-leg = Remove the leg
 
+# Arrange > Section
+tree-remove-the-part = Remove the part
+
 # Track > Sound > Path
 tree-remove-the-path = Remove the path
 
@@ -7808,9 +7811,6 @@ tree-remove-the-point = Remove the point
 
 # Track > Sound > Route
 tree-remove-the-route = Remove the route
-
-# Arrange > Section
-tree-remove-the-section = Remove the section
 
 # Picture > Motion
 tree-remove-the-shape = Remove the shape
