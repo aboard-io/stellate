@@ -63,15 +63,16 @@ const drone = make('drone', {
     return { lfo, cube, place, hz, open, turns, node, insert, out, moved, blend, tick, bands: next(L.BANDS) };
   },
 });
-const F = () => root.S88Fourth, SEEN = 25, FRAMES = 20, EVENTS = 12, STEEL = 50; // (src/stellate88/FourthHand.h)
+const F = () => root.S88Fourth, SEEN = 16, HAMMERS = 4, STEEL = 25; // (src/stellate88/fourth/Works.h)
 const fourth = make('fourth', {
   fresh: (/** @type {string} */ program) => F().start(program),
   heard: (/** @type {any} */ s) => ({ fourth: F().spec(s) }),
   menu: (/** @type {any} */ s) => [{ key: 'use', say: 'fourth-do-use', value: s.preset, choices: F().START.map((/** @type {any} */ p) => [p.id, p.name]) }],
   /** in the order of UnitFourth.cpp, says(), as a track's engine tells it (Studio.cpp, "fourth"); null while nobody turns it */
   told: (/** @type {ArrayLike<number>} */ f) => {
-    if (!f || !f[0]) return null; const [, on, first, more, frames, events] = Array.prototype.slice.call(f, 0, 6), from = first / SEEN, at = 6 + FRAMES * 4, end = at + EVENTS * 7;
-    return { on: on === 1, pos: from + more, from, frames: Array.prototype.slice.call(f, 6, 6 + frames * 4), events: Array.prototype.slice.call(f, at, at + events * 7).map((v, i) => (i % 7 < 2 ? from + v : v)), ring: Array.prototype.slice.call(f, end, end + STEEL), drum: f[end + STEEL], out: f[end + STEEL + 1] };
+    if (!f || !f.length) return null; const [on, turning, first, more, frames, events, arbors, combs, owed, stalled, out] = Array.prototype.slice.call(f, 0, 11), from = first / SEEN;
+    let i = 11; const next = (/** @type {number} */ n) => Array.prototype.slice.call(f, i, i += n), load = next(arbors), film = range(frames, () => [next(arbors), next(3 + HAMMERS)]);
+    return { on: on === 1, turning: turning === 1, pos: from + more, from, owed, stalled: stalled === 1, out, load, frames: film.flatMap((/** @type {any} */ x) => x[0]), parts: film.flatMap((/** @type {any} */ x) => x[1]), events: next(events * 7).map((/** @type {number} */ v, /** @type {number} */ k) => (k % 7 < 2 ? from + v : v)), ring: next(combs * STEEL), struck: next(HAMMERS) };
   },
 });
 const E = () => root.S88Lab85, FOUR = 4, WAVE = 64; // (src/stellate88/UnitEighty.cpp)

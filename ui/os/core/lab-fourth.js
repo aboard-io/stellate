@@ -38,14 +38,14 @@ const START = [
       disc(5, 24, by(2, 75), 60, [[0, 7, .2], [2, 9, .11], [4, 11, .16], [6, 14, .13], [8, 11, .1], [10, 9, .12], [12, 16, .2], [14, 14, .11], [16, 11, .13], [18, 9, .1], [20, 14, .15], [22, 11, .1]]),
       { id: 6, kind: 'cross', teeth: 16, slots: 4, out: 16, when: .9375, to: 105, ...by(3, 81) }, { id: 7, kind: 'snail', teeth: 24, stairs: [0, -2, -4, -3], ...on(6) },
       { id: 8, kind: 'cam', teeth: 32, what: 'bell', hz: 784, pad: 30, to: 60, falls: falls(32, [[4, .1], [26, .16]]), ...by(3, 33) }],
-    scale: 'MAJOR', comb: { stiff: 4 }, drive: { fly: 55 }, felt: 6, level: 60 }) },
+    scale: 'MAJOR', comb: { stiff: 4 }, drive: { fly: 55 }, felt: 6, level: 62 }) },
   { id: 'tune', get name() { return msg('fourth-start-tune'); }, make: () => ({
     parts: [
       gear(2, 24, by(1, 42)),
       disc(3, 32, by(2, 90), 60, [[0, 16, .34], [0, 12, .13], [4, 21, .26], [8, 19, .3], [8, 12, .12], [14, 16, .14], [16, 14, .32], [16, 9, .13], [20, 16, .22], [24, 12, .3], [28, 9, .2]]),
       gear(4, 36, by(2, 12)),
       disc(5, 16, by(4, 60), 60, [[0, 4, .3], [2, 7, .12], [4, 9, .2], [6, 7, .12], [8, 5, .28], [10, 9, .12], [12, 12, .2], [14, 9, .12]])],
-    drive: { fly: 60 }, level: 51 }) },
+    drive: { fly: 60 }, level: 47 }) },
   { id: 'three', get name() { return msg('fourth-start-three'); }, make: () => ({
     parts: [
       gear(2, 24, by(1, 42)),
@@ -187,7 +187,6 @@ const acts = {
   },
   // (what hung on it stands where it stood, and nothing turns it)
   take: (s, a) => { const p = find(s, a.part), P = plate(s); if (!p) return msg('fourth-why-no-part'); for (const q of s.parts) { if (q.by === p.id || q.on === p.id) { const v = P.parts.get(q.id); delete q.by; delete q.on; delete q.at; q.x = round(v.x, 100); q.y = round(v.y, 100); } if (q.chain === p.id) delete q.chain; } s.parts.splice(s.parts.indexOf(p), 1); },
-  clear: s => { if (!s.parts.length) return msg('fourth-why-clear'); s.parts = []; },
   chain: (s, a) => { const p = wheelOf(s, a, 'adder'); if (!p) return msg('fourth-why-no-part'); if (a.from == null) { delete p.chain; return; } if (a.from !== 1 && !find(s, a.from)) return msg('fourth-why-no-part'); if (Plate.under(s, p.id).includes(a.from)) return msg('fourth-why-round'); p.chain = a.from; },
   sound: (s, a) => { const p = wheelOf(s, a, 'cam'); if (!p) return msg('fourth-why-no-part'); if (!SOUNDS.includes(a.value)) return msg('fourth-why-kind'); if (p.what !== a.value) { p.what = a.value; p.hz = { drum: 62, bell: 523, block: 620 }[/** @type {'drum'} */ (a.value)]; } },
   stairs: (s, a) => { const p = wheelOf(s, a, 'snail'), l = String(a.value).trim().split(/[\s,]+/).map(Number); if (!p) return msg('fourth-why-no-part'); if (l.length < 2 || l.length > STAIRS || l.some(v => !Number.isFinite(v))) return msg('fourth-why-stairs', { most: STAIRS }); p.stairs = l.map(v => Math.round(clamp(v, -12, 12, 0))); },
@@ -250,6 +249,6 @@ const bars = (/** @type {any} */ s) => {
   return n / d / 16;
 };
 const gcd = (/** @type {number} */ a, /** @type {number} */ b) => { while (b) [a, b] = [b, a % b]; return a || 1; };
-root.S88Fourth = { ID, TONGUES, PINS, FALLS, STAIRS, TEETH, HIGH, KINDS, SOUNDS, START, SET, OWN, start, read, find, part: fresh, plate, notes, scales, setting, spec, track, song, told, keep, held, bars, speaks, turned, swing, noteName, inWay, crank: CRANK };
+root.S88Fourth = { ID, settings, TONGUES, PINS, FALLS, STAIRS, TEETH, HIGH, KINDS, SOUNDS, START, SET, OWN, start, read, find, part: fresh, plate, notes, scales, setting, spec, track, song, told, keep, held, bars, speaks, turned, swing, noteName, inWay, crank: CRANK };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Fourth;
 })(typeof window !== 'undefined' ? window : globalThis);

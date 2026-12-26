@@ -51,7 +51,7 @@ function plate(s, but) {
       const to = rad(p.to || 0), n = p.slots, when = p.when; v.ox = v.x + Math.cos(to) * ARM; v.oy = v.y + Math.sin(to) * ARM; v.top = v.z + 2;
       v.out = arbor({ x: v.ox, y: v.oy, dir: -own.dir, rate: own.rate && times(own.rate, 1, n), even: false, cross: { a: v.arbor, n, when, zero: star(-when, n) } });
       links.push({ kind: 'cross', a: v.arbor, to: v.out, slots: n, when, part: id, x: (v.x + v.ox) / 2, y: (v.y + v.oy) / 2, z: v.top }); arbors[v.out].teeth.push(p.out);
-      v.rim = { x: v.ox, y: v.oy, r: p.out / 2, z: v.z + 1, turn: 0, teeth: p.out, arbor: v.out }; shape(v, { what: 'gear', x: v.ox, y: v.oy, z: v.z + 1, r: p.out / 2 }); shape(v, { what: 'disc', x: v.x, y: v.y, z: v.top, r: 5 }); shape(v, { what: 'disc', x: v.ox, y: v.oy, z: v.top, r: ARM * Math.cos(Math.PI / n) });
+      v.rim = { x: v.ox, y: v.oy, r: p.out / 2, z: v.z + 1, turn: 0, teeth: p.out, arbor: v.out }; shape(v, { what: 'gear', x: v.ox, y: v.oy, z: v.z + 1, r: p.out / 2 }); shape(v, { what: 'disc', x: v.x, y: v.y, z: v.top, r: ARM * Math.sin(Math.PI / n) + 1.2 }); shape(v, { what: 'star', x: v.ox, y: v.oy, z: v.top, r: ARM * Math.cos(Math.PI / n) });
     } else if (p.kind === 'adder') {
       const b = p.chain != null ? make(p.chain) : null, up = b && arbors[b.out]; v.top = v.z + 3;
       v.second = b ? arbor({ x: v.x, y: v.y, dir: up.dir, rate: up.rate && times(up.rate, 16, p.teeth2), even: up.even }) : null; if (b) { arbors[v.second].teeth.push(p.teeth2); links.push({ kind: 'chain', a: b.out, to: v.second, ra: 8, rb: p.teeth2 / 2, from: b.id, part: id, x: b.ox ?? b.x, y: b.oy ?? b.y, x2: v.x, y2: v.y, z: v.z + 1 }); }
@@ -117,17 +117,18 @@ function fit(s, p, x, y, ease = 6) {
   for (let k = 0; k < 80; ++k) for (let a = 0; a < (k ? 12 : 1); ++a) { const q = { ...kept, x: +(x + Math.cos(a / 12 * TAU) * k * 1.5).toFixed(2), y: +(y + Math.sin(a / 12 * TAU) * k * 1.5).toFixed(2) }; for (const to of swings(p)) { const t = to == null ? q : { ...q, to }; if (!room(placed(s, t), p.id)) return { how: 'free', near: k, part: t }; } if (k > 14 && !(k % 3 === 0)) break; }
   return null;
 }
+/** how far round a snail's lever stands from its first stair at the start of the song, in turns. On a cross, the step just before the first beat has been made */
+const stood = (/** @type {any} */ P, /** @type {any} */ v) => { const c = P.arbors[v.arbor].cross; return v.p.start + (c ? c.zero + (c.when ? 1 / c.n : 0) : 0); };
 /** what the engine is told: arbors, links, and what each arbor carries (src/stellate88/FourthHand.h, read) @param {any} s @param {(p: any) => number[]} notes a comb's keys */
 function spec(s, notes) {
   const P = plate(s), of = (/** @type {string} */ k) => P.order.filter((/** @type {any} */ v) => v.kind === k), snail = of('snail')[0], q = (/** @type {number} */ v) => +v.toFixed(7);
-  const fromCross = (/** @type {any} */ v) => { const c = P.arbors[v.arbor].cross; return c ? c.zero : 0; };
   return {
     arbors: P.arbors.map((/** @type {any} */ a) => a.teeth), links: P.links.map((/** @type {any} */ l) => (l.kind === 'cross' ? ['cross', l.a, l.to, l.slots, q(l.when)] : l.kind === 'adder' ? ['adder', l.a, l.b ?? -1, l.to, l.ka, l.kb] : [l.kind, l.a, l.to, l.ra, l.rb])),
     discs: of('pins').map((/** @type {any} */ v) => ({ arbor: v.arbor, notes: notes(v.p), pins: v.p.pins.map((/** @type {any} */ p) => [q(mod(p.turn - v.p.start, 1)), p.high, p.tongue]) })),
     cams: of('cam').map((/** @type {any} */ v) => ({ arbor: v.arbor, what: v.p.what, hz: v.p.hz, pad: v.p.pad, spring: v.p.spring, falls: v.p.falls.map((/** @type {any} */ f) => [q(mod(f.turn - v.p.start, 1)), f.high]) })),
-    ...(snail ? { snail: { arbor: snail.arbor, start: q(mod(snail.p.start + fromCross(snail), 1)), stairs: snail.p.stairs } } : {}),
+    ...(snail ? { snail: { arbor: snail.arbor, start: q(mod(stood(P, snail), 1)), stairs: snail.p.stairs } } : {}),
   };
 }
-root.S88FourthPlate = { SIZE, FIRST, FIXED, LIMIT, DISC, CAM, SOUNDER, REACH, ARM, plate, turns, round, fit, room, under, clash, star, spec, over, mod };
+root.S88FourthPlate = { SIZE, FIRST, FIXED, LIMIT, DISC, CAM, SOUNDER, REACH, ARM, plate, turns, round, fit, room, under, clash, star, stood, spec, over, mod };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88FourthPlate;
 })(typeof window !== 'undefined' ? window : globalThis);

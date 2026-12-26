@@ -193,6 +193,15 @@ static void movement() {
         for (long k = 0; k < 256L * STEPS; ++k) { x.step(w, NONE_); x.heard(x.events); over = std::max(over, x.energy(w) - had - x.worked); }
         check(over < 1e-3 * std::max(1., x.worked), "energy kept is never more than the weight gave, over by", over);
     }
+    // 4b: trains that go up in speed as far as they can, down, and a cross of three before one: nothing shakes itself to pieces
+    for (const std::string& t : { arbors({ 16, 64, 8, 64, 8 }) + "}", arbors({ 16, 8, 64, 8, 64, 8, 64 }) + "}", arbors({ 16, 64, 8, 64, 8, 64, 8 }) + ",\"drive\":{\"weight\":4}}",
+             std::string(R"({"arbors":[[16],[8],[8],[8],[8]],"links":[["teeth",0,1,8,4],["cross",1,2,3,0.5],["teeth",2,3,4,4],["cross",3,4,8,0]]})") }) {
+        const auto s = read(t); const Works& w = s->works;
+        Train x; x.begin(w, 0); double most = 0, rate = 0; const double had = x.energy(w); double over = 0;
+        for (int i = 0; i < w.arbors; ++i) rate = std::max(rate, w.rate[i]);
+        for (long k = 0; k < 128L * STEPS; ++k) { x.step(w, NONE_); x.heard(x.events); over = std::max(over, x.energy(w) - had - x.worked); for (int i = 0; i < w.arbors; ++i) most = std::max(most, std::fabs(x.speed[i]) * SECONDS * 16 / ROUND); }
+        check(std::isfinite(most) && most < 40 * std::max(1., rate) && over < 0.05 * std::max(1., x.worked), "a steep train keeps its head: its quickest arbor, times the first's pace", most);
+    }
     // 5: a finger. It brakes, the load is felt, and let go it is in time again; pushed with the song still, all of it turns
     {
         const auto s = with(); const Works& w = s->works;

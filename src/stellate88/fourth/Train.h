@@ -29,7 +29,7 @@ constexpr int EVERY = STEPS / SEEN;      // the movement is kept for the picture
 constexpr double FIRST = 8;              // the first wheel: 16 teeth of module 1, so a tooth a release is pi mm of its rim
 constexpr double PACE = PI_ / SECONDS;   // mm/s of that rim, in time
 constexpr double PLAY = 0.05;            // mm between the teeth of a mesh, with one flank touching
-constexpr double STIFF = 40, SOFT = 0.02, WASTE = 0.015; // a tooth's spring, its loss, and what a mesh rubs away
+constexpr double STIFF = 40, SOFT = 0.01, WASTE = 0.015; // a tooth's spring, its loss, and what a mesh rubs away
 constexpr double SPRING = 3;             // the escapement's: force for each mm the first wheel is behind
 constexpr double HOLD = 2.5;             // it holds back with no more than this: past it the clutch on its arbor slips
 constexpr double AIR = 3e-4;             // the fly: force by the square of the first wheel's speed
@@ -88,11 +88,13 @@ inline void Works::plan() {
         const double q = l.kind == CROSS ? s88m::sin(PI_ / l.slots) : 0, arm = 8;
         const double all = l.kind == ADDER ? gives(l.a, arm * l.ka) + gives(l.b, arm * l.kb) + gives(l.to, arm) : l.kind == CROSS ? gives(l.a, arm * q / (1 - q)) + gives(l.to, arm) : gives(l.a, l.ra) + gives(l.to, l.rb);
         l.stiff = std::min(STIFF, 0.35 / (DT * DT * std::max(1e-9, all)));
+        l.soft = std::min(SOFT, 0.2 / (DT * std::max(1e-9, all)));
     }
     whole = wheel;
     rubs = AIR * PACE * PACE;
     for (int i = 0; i < arbors; ++i) { whole += weighs[i] * rate[i] * rate[i] / (FIRST * FIRST); rubs += RUB * std::fabs(rate[i]) / FIRST; }
-    loss = 2 * 0.9 * std::sqrt(SPRING * whole);
+    // (what the first arbor has by itself is less than all of it, where the train goes up in speed: a step may not more than stop it)
+    loss = std::min(2 * 0.9 * std::sqrt(SPRING * whole), 0.6 * (wheel + weighs[0] / (FIRST * FIRST)) / DT);
     // the shaft's jumps, through a spring and a flywheel, till they are the same each time round
     const double own = fly * fly, drag = 2 * 0.9 * fly;
     const int most = 4 + int(std::ceil(12 / (0.9 * fly * 2 * SECONDS)));
@@ -229,8 +231,8 @@ public:
         else {
             const double back = behind(w, &fast, &gains);
             force = std::clamp(w.whole * gains + w.rubs + SPRING * back + w.loss * (fast - speed[0] * FIRST), -HOLD, w.pull); // (what an empty train takes, and more as it falls behind)
-            // (what it has let go is a tooth of sixteen: a whole turn behind is none)
-            if (back > 16 * PI_) --lost; else if (back < -8 * PI_) ++lost;
+            // (what it has let go is a tooth of sixteen: a whole turn behind is none. What stands with all the weight on it goes on standing so)
+            if (back > 16 * PI_ + w.pull / SPRING) --lost; else if (back < -8 * PI_) ++lost;
         }
         const double first = speed[0] * FIRST;
         turns[0] += (force - AIR * first * std::fabs(first)) * FIRST;
@@ -246,7 +248,7 @@ public:
             const Link& l = w.link[i];
             double d, v;
             const double slope = away(l, d, v);
-            double push = l.stiff * d + SOFT * v;
+            double push = l.stiff * d + l.soft * v;
             if (l.kind == TEETH) push = d > 0 ? std::max(0., push) : d < 0 ? std::min(0., push) : 0;
             if (l.kind == ADDER) {
                 turns[l.to] += push * ARM;
