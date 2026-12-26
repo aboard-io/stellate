@@ -172,29 +172,43 @@ static float between(const kind::Ctl& c) {
     return off > 12 ? 0.f : -2.f * std::clamp((off - .35f) * .8f, 0.f, 1.f);
 }
 // winds and brass: the tongue, stroke by stroke, and the breath
+// How a horn is held. LEANS: how far the breath's push goes, OPENS: dB the tone opens for each of its dB, WANDERS: and how far it
+// goes of itself; GIVEN: how much louder a horn is for each dB its tone opens, which is taken off again: the colour is meant. The
+// cornett is as it was heard and approved
+static constexpr float LEANS[6] = { .65f, .65f, .5f, .45f, .6f, .75f }, OPENS[6] = { 3.6f, 3.4f, 4.f, 3.4f, 3.6f, 1.7f }, WANDERS[6] = { 6, 5, 6, 3.5f, 7, 1.4f };
+static constexpr float GIVEN[6] = { .4f, .4f, .4f, .3f, .25f, 0 };
 static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float time) {
     const float k = c.touch, weak = s.turn;
     const touch::Held h = touch::held(s, time);
-    const bool brass = o.type == OP_BRASS, pipe = piped(o);
+    const bool brass = o.type == OP_BRASS, pipe = piped(o), loose = brass && o.wave != 5;
+    const int horn = std::clamp(o.wave, 0, 5);
     if (bagged(o)) return;
     float push = h.push + between(c) + c.lean;
     const float sure = surely(o, c.vel);
     push *= push < 0 ? sure : leaning(o, c.vel);
     c.vel = strike(o, s, c.vel, k);
-    // (a trombone and a horn are held steadier than a trumpet and a tuba, as measured)
-    c.air *= dB(k * push * (!brass ? .85f : o.wave == 2 ? .55f : o.wave == 3 ? .45f : o.wave == 4 ? .9f : .75f));
+    // (a brass player's breath is steadier than a reed's, and the tone is what wanders: below)
+    c.air *= dB(k * push * (brass ? LEANS[horn] : .85f));
     if (pipe) c.vel = kind::clip(c.vel * dB(k * .7f * push), .02f, 1); // (a jet's loudness is more in its width than in its speed, which is the pitch)
     // How hard the lips and the reed are held is the player's too: the tone opens and shuts by as much as the loudness does, or more
     // (measured: .5 to 1 dB over the third partial for each dB; a flute and a clarinet move it freely), and each tonguing sets it anew.
     static constexpr float OPEN[10] = { 1.f, 1.f, 1.f, 1.f, .6f, .6f, .6f, .6f, 1.3f, 1.3f };
-    const float in = std::clamp((time - .06f) * 5, 0.f, 1.f), much = brass ? 1.7f : pipe ? .9f : OPEN[std::min(o.wave, 9)];
-    c.tilt = k * (much * push + 1.6f * s.hard * sure - .4f * weak * sure
-        + in * (1.4f * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)) + .5f * bow::restless(s.dice ^ 0x6c1u, 4.6 * double(time))));
+    const float in = std::clamp((time - .06f) * 5, 0.f, 1.f), much = brass ? OPENS[horn] : pipe ? .9f : OPEN[std::min(o.wave, 9)];
+    float colour = in * ((brass ? WANDERS[horn] : 1.4f) * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)) + (loose ? .9f : .5f) * bow::restless(s.dice ^ 0x6c1u, 4.6 * double(time)));
+    if (loose) {
+        // No two tongued notes of one pitch are blown alike: recorded (tools/listen/spread.py repeats), each is 1.5 to 2.6 dB brighter
+        // or duller than its neighbours, about as loud, and 9 to 13 cents off them, of which half is kept here. The ear puts a long one right
+        const float settles = .4f + .6f * float(s88m::exp(-4 * double(time)));
+        colour += (horn == 3 ? 2.8f : 4.2f) * settles * touch::Dice(s.dice ^ 0x4e1du).throw_();
+        c.hz *= s88m::exp2(std::min(1.f, k) * 4.5f * settles * std::clamp(touch::Dice(s.dice ^ 0x7ab3u).throw_(), -2.f, 2.f) / 1200);
+        c.loud = dB(-k * (GIVEN[horn] * (colour + much * push) + (horn < 2 ? .5f : 0.f)));
+    }
+    c.tilt = k * (much * push + 1.6f * s.hard * sure - .4f * weak * sure + colour);
     if (brass && o.wave >= 2 && o.wave <= 4 && time < .1f) c.tilt += 2 * k * (1 - time / .1f) * touch::Dice(s.dice ^ 0x1f7u).throw_();
     if (brass ? o.wave != 3 && o.wave != 4 : o.wave < 4) { // (a saxophone's jaw, a trumpeter's hand, once the note is settled; the trumpets' own LFO has the pitch)
         const float shake = k * touch::shake(s, time, 14, brass ? 5.4f : 5.1f);
-        if (!brass || o.wave == 2) c.hz *= s88m::exp2(shake * (brass ? .7f : 1.f) / 1200);
-        c.tilt += .09f * shake; c.air *= dB(.04f * shake);
+        if (!brass || o.wave == 2) c.hz *= s88m::exp2(shake * (brass ? .25f : 1.f) / 1200);
+        c.tilt += .09f * shake; c.air *= dB((loose ? .01f : .04f) * shake); // (a brass player's shake is the lips', and hardly a loudness: more is a wah-wah)
     }
     c.hz *= s88m::exp2(k * h.cents / 1200);
     if (!pipe) c.posY = kind::clip(c.posY + k * .012f * s.place, 0, 1);

@@ -1387,7 +1387,7 @@ Four reeds clicked by ear (clarinet, alto sax, oboe, bassoon) where the cornett,
 
 ## 21. How a trombone's, a horn's and a tuba's notes start and end
 
-`python3 -I tools/listen/spread.py starts` and `ends` measure the recordings, and our own when given a folder. The starts and the ends follow PLAYER, and at 0 are the old ones to the last bit. The trumpets and the cornett were heard and approved as they are, and take none of it.
+`python3 -I tools/listen/spread.py starts` and `ends` measure the recordings, and our own when given a folder. The starts and the ends follow PLAYER, and at 0 are the old ones to the last bit. The trumpets and the cornett were heard and approved as they are, and take none of it. (How a horn is held, and how one note differs from the next, is in [PLAYER.md](PLAYER.md).)
 
 **The end.** As the breath left the lips, each of our notes fell 15 to 35 cents: the same rubbery bend on every one. Recorded players hold the pitch, or let it rise. Now the bore shortens a little as the note is let go (`ENDS`). Cents moved, 60 ms after the note is 3 dB down:
 

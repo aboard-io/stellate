@@ -193,7 +193,7 @@ struct Brass {
     Biquad bodyPk;
     float hallLp = 0, vibPh = 0, driftPh = 0, dynNl = 1;
     float life = 1, lifeD = 0, swell = 1, swellD = 0; // (the slow parts now, and their steps a sample)
-    uint32_t slowN = 0;
+    uint32_t slowN = 0, own = 0; float alive = 0, vibRate = 1, vibDeep = 1, sway[3] = { 1, 1, 1 }; double vibWait = .22; // (the player's: Touch.h)
     Rng rng;
     Biquad airBp, leakLp;
     radiation::Radiator radi; // (what the bell sends to the listener, by frequency)
@@ -396,6 +396,13 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.rise = c.touch > 0 ? std::min(own.latest, std::min(1.5f, c.touch) * (own.later + own.apart * ::s88::touch::Dice(c.dice ^ 0x71c3u).throw_())) : 0.f;
         S.eA *= float(s88m::exp2(double(S.rise - before)));
     }
+    // How a player holds the note (PLAYER). A trumpet's vibrato waits, and has a depth and a pace of its own each time; a trombone, a
+    // horn and a tuba in an orchestra are held almost straight
+    static constexpr float SHAKES[6] = { .7f, .7f, .35f, .3f, .3f, .7f };
+    if (S.own == 0) S.own = c.dice | 1;
+    const float loose = model == CORNETT ? 0.f : c.touch; // (the cornett is as it was heard and approved)
+    S.alive = std::min(1.5f, loose);
+    S.vibWait = loose > 0 ? double(c.shakeWait) : .22; S.vibRate = loose > 0 ? c.shakeRate : 1.f; S.vibDeep = 1 + std::min(1.f, loose) * (c.shakeDeep * SHAKES[S.model] - 1);
     wind::Touch touch;
     if (light || (slur && model == CORNETT)) {
         touch = wind::touchOf(c, *how, S.tn, S.seed, S.notes + 1);
@@ -684,6 +691,7 @@ void start(Mem m, const Ctl& c, int model) {
     // (the state starts zeroed, not constructed: what is not set a block is set here)
     S.mute = -1;
     for (float& d : S.nlD) d = float(NLD);
+    for (float& s : S.sway) s = 1;
     control(m, c, true, model);
     S.section.start(1 + int(clip(c.op->sub / 100, 0, 1) * Players::MOST + .5f), S.rng, S.fs, HALL.mask);
 }
@@ -695,13 +703,15 @@ void startU(Mem m, const Ctl& c) { start(m, c, 4); }
 void startC(Mem m, const Ctl& c) { start(m, c, CORNETT); }
 void block(Mem m, const Ctl& c) { Brass& S = state<Brass>(m); control(m, c, false, S.model); }
 
+// how far the lips tremble, by the horn (a long bore gives way to them more than a short one), and the breath, as shares of themselves
+constexpr float LIPS[6] = { .011f, .011f, .014f, .0055f, .0055f, .014f }, MOUTH[2] = { .004f, .015f }, SWAYS[6] = { 1.2f, 1.2f, .8f, .5f, .7f, 1 };
 // the slow parts at 16 samples from now, and the steps that reach them
 void slow(Brass& S) {
     const float d16 = 16 * S.T;
-    S.vibPh += 5.15f * d16; if (S.vibPh >= 1.f) S.vibPh -= 1.f;
+    S.vibPh += 5.15f * S.vibRate * d16; if (S.vibPh >= 1.f) S.vibPh -= 1.f;
     S.driftPh += 0.68f * d16; if (S.driftPh >= 1.f) S.driftPh -= 1.f;
-    const float vibEnv = S.tn > 0.22 ? float(std::min(1.0, (S.tn - 0.22) * 2.2)) : 0.f;
-    const float life = 1.f + 0.0018f * s88m::sin(2 * float(PI) * S.driftPh)
+    const float vibEnv = S.tn > S.vibWait ? S.vibDeep * float(std::min(1.0, (S.tn - S.vibWait) * 2.2)) : 0.f;
+    float life = 1.f + 0.0018f * s88m::sin(2 * float(PI) * S.driftPh)
                      + 0.0042f * vibEnv * s88m::sin(2 * float(PI) * S.vibPh);
     // (no tongue, TONGUE under 50: the breath alone starts the note, building over a tenth of a second)
     const float breathed = S.tongue < 0.5f ? 1 - 2 * S.tongue : 0.f;
@@ -709,8 +719,18 @@ void slow(Brass& S) {
         const float bloom = 1.f - (0.14f + 0.8f * breathed) * float(s88m::exp(-t / (0.036 + 0.03 * breathed)));
         return bloom * (1 + S.accent * float(s88m::exp(-t / 0.05)));
     };
-    if (S.slowN == 1) { S.life = life; S.swell = swellAt(S.t - S.bloomAt); }
-    S.lifeD = (life - S.life) / 16; S.swellD = (swellAt(S.t - S.bloomAt + double(d16)) - S.swell) / 16;
+    // Lips are flesh: held as still as a player can, they tremble by half a cent to a cent from 8 to 40 times a second, and the
+    // breath behind them a little. Without it a held note is an electric buzz (tools/listen/spread.py tremble; docs/PLAYER.md)
+    float breath = 1;
+    if (S.alive > 0) {
+        const auto wander = [&](uint32_t salt, double rate) { return ::s88::bow::restless(S.own ^ salt, rate * S.t); };
+        life *= 1 + S.alive * LIPS[S.model] * (wander(0x1a7u, 24) + wander(0x2b3u, 63));
+        // (the bell sways, so what the walls send back comes and goes, and each partial wanders its own way)
+        if ((S.slowN & 48) == 0) for (int i = 0; i < 3; ++i) S.sway[i] = 1 + S.alive * (1.5f * wander(0x5e3u + 77 * i, .9) + SWAYS[S.model] * (1.3f * wander(0x61fu + 77 * i, 5.3) + wander(0x683u + 77 * i, 17)));
+        breath += S.alive * (MOUTH[0] * wander(0x3c9u, 6.5) + MOUTH[1] * wander(0x4d1u, 27));
+    }
+    if (S.slowN == 1) { S.life = life; S.swell = swellAt(S.t - S.bloomAt) * breath; }
+    S.lifeD = (life - S.life) / 16; S.swellD = (swellAt(S.t - S.bloomAt + double(d16)) * breath - S.swell) / 16;
 }
 
 // one sample at the model's rate
@@ -873,7 +893,7 @@ float core(Brass& S, float* b, float pmod) {
         const float r0 = rd(b, HALL, S.w, t0);
         const float r1 = rd(b, HALL, S.w, t1);
         const float r2 = rd(b, HALL, S.w, t2);
-        const float refl = 0.42f * r0 - 0.31f * r1 + 0.24f * r2;
+        const float refl = 0.42f * S.sway[0] * r0 - 0.31f * S.sway[1] * r1 + 0.24f * S.sway[2] * r2;
         S.hallLp += (refl - S.hallLp) * 0.34f; // warm wood/hall damping
         wr(b, HALL, S.w, snap0(out + S.hallLp * 0.24f));
         out = out * (1 - 0.12f * S.hall) + S.hallLp * 0.26f * S.hall;

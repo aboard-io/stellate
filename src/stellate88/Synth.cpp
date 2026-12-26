@@ -916,11 +916,13 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     ol[0] = ol[1] = ol[2] = ol[3] = 1;
     float amp = 0;
     for (int k = 0; k < 4; ++k) if (A.out[k]) amp = std::max(amp, v.ops[k].env);
-    float lv0 = lfoValue(P.lfo[0], v.lfoAdd[0], v.lfoPh, v.lfoHold, 0, v.lfoT, dt, bpm, throwOf(v), v.mLfo[0], v.lfoPosAdd[0]);
+    const bool horn = P.player > 0 && P.ops[0].type == OP_BRASS && P.ops[0].wave != 5 && v.gesture.slot >= 0 && v.gesture.hit.on;
+    const touch::Lipped lipped = horn ? touch::lipped(v.gesture.hit, P.ops[0].wave, P.player * .02f) : touch::Lipped {};
+    float lv0 = lfoValue(P.lfo[0], horn ? v.lfoAdd[0] + lipped.rate : v.lfoAdd[0], v.lfoPh, v.lfoHold, 0, v.lfoT, dt, bpm, throwOf(v), v.mLfo[0], v.lfoPosAdd[0]);
     float lv1 = lfoValue(P.lfo[1], v.lfoAdd[1], v.lfoPh, v.lfoHold, 1, v.lfoT, dt, bpm, throwOf(v), v.mLfo[1], v.lfoPosAdd[1]);
     float lv2 = P.lfoUsed[2] ? lfoValue(P.lfo[2], v.lfoAdd[2], v.lfoPh + 2, v.lfoHold + 4, 0, v.lfoT, dt, bpm, throwOf(v), v.mLfo[2], v.lfoPosAdd[2]) : 0.f;
     float lv3 = P.lfoUsed[3] ? lfoValue(P.lfo[3], v.lfoAdd[3], v.lfoPh + 2, v.lfoHold + 4, 1, v.lfoT, dt, bpm, throwOf(v), v.mLfo[3], v.lfoPosAdd[3]) : 0.f;
-    lv0 *= v.lfoAmt[0]; lv1 *= v.lfoAmt[1]; lv2 *= v.lfoAmt[2]; lv3 *= v.lfoAmt[3]; // (LFO n AMOUNT, from the last block; its depth, section 31)
+    lv0 *= horn ? v.lfoAmt[0] - lipped.less * P.lfo[0].depth / 100 : v.lfoAmt[0]; lv1 *= v.lfoAmt[1]; lv2 *= v.lfoAmt[2]; lv3 *= v.lfoAmt[3]; // (LFO n AMOUNT, from the last block; its depth, section 31)
     float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(v.note - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
                               lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel };
     exprSources(v, src); // PRESSURE, SLIDE, BEND
