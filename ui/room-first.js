@@ -108,7 +108,7 @@ root.S88First = function (el,g,reading) {
       style.triple?filled(d.a.accents):filled(d.a.hits),d.b && filled(d.b.melody) && JSON.stringify(d.b.melody)!==JSON.stringify(d.a.melody),true][i];
     const order = i < 7 || !d.b ? [0] : d.returnA ? [0,1,0] : [0,1];
     // (what plays goes on round and round while it is changed, and into the next step)
-    const change = f => { history.push(structuredClone(d)); f(); error = ''; save(); draw(); follow(); };
+    const change = f => { lent?.wrote(); history.push(structuredClone(d)); f(); error = ''; save(); draw(); follow(); };
     const follow = () => { if (playing) player.change(current(playing === 'all' ? '' : playing)); };
     const move = delta => { stop(); d.at += delta; history = []; save(); draw(); stage.scrollTop = 0; };
     hearIt = () => hear(playing === 'all' ? '' : playing);

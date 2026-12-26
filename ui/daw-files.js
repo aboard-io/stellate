@@ -147,7 +147,10 @@ const items = (g, el) => {
     { label: msg('song-menu-shortcuts'), note: km ? keymaps[km.preset()]() : keymaps.stellate(), go: keymapMenu },
   ], { label: msg('song-menu-settings') });
   // (what the bar of a phone has no room for)
-  const playing = small ? [
+  const its = g.inHand?.();
+  const playing = small && its ? [
+    { label: msg('app-undo'), off: !its.canUndo(), go: () => g.undo() },
+    '-'] : small ? [
     ...A.capture.fresh() ? [{ label: msg('keep-playing') + '…', go: () => window.S88Performance.keep(g, el) }] : [],
     { label: msg('app-tempo') + '…', note: msg('app-bpm', { n: Math.round(M.song.bpm) }), go: () => g.tempoMenu(el) },
     { label: msg('meter-title') + '…', note: (M.song.meter?.num || 4) + '/' + (M.song.meter?.den || 4), go: () => g.meterMenu(el) },
@@ -181,5 +184,5 @@ const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g
 addEventListener('dragover', e => { const d = e.dataTransfer, g = page(); if (e.defaultPrevented) return unmark(); if (!d || ![...d.types].includes('Files')) return; e.preventDefault(); if (!g || !soundHeld(d)) return unmark(); d.dropEffect = 'copy'; show(g, e); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) unmark(); });
 addEventListener('drop', e => { const g = page(), d = e.dataTransfer, files = d ? [...d.files] : []; unmark(); if (!files.length || e.defaultPrevented || !g) return; e.preventDefault(); take(g, files, files.some(isSound) ? placeAt(g, e.clientX, e.clientY) : null); });
-window.S88DawFiles = { isSound, items, save, open, land, placeAt, link };
+window.S88DawFiles = { isSound, items, save, keepIt, open, land, placeAt, link };
 })();

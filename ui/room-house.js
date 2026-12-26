@@ -36,7 +36,7 @@ root.S88HousePage = function (el, g, { draft, keep, leave }) {
   const stop = () => { ++turn; on = ''; player.stop(); draw(); };
   /** what is playing goes on with the draft as it is now */
   const refresh = () => { if (on) { if ((on === 'song') !== whole()) play(); else player.change(build()); } };
-  const set = (next, start = true) => { history.push(copy(d)); if (history.length > 60) history.shift(); d = next; keep(d); draw(); if (on) refresh(); else if (start) play(); };
+  const set = (next, start = true) => { lent?.wrote(); history.push(copy(d)); if (history.length > 60) history.shift(); d = next; keep(d); draw(); if (on) refresh(); else if (start) play(); };
   const takeBack = () => { d = history.pop(); keep(d); draw(); refresh(); };
   const go = n => { d = { ...d, at: n }; history.length = 0; half = 0; keep(d); draw(); el.scrollTop = 0; page.scrollTop = 0; refresh(); };
 

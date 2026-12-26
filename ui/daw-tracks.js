@@ -61,13 +61,13 @@ const key = (cls, k, inside, label, on, go, more) => h('button', { type: 'button
 /** left, right or the middle. It goes out from its middle, so it is not taken for the volume */
 const short = v => { const n = Math.round(v); return !n ? msg('mixer-centre') : msg(n < 0 ? 'mixer-left' : 'mixer-right', { value: Math.abs(n) }); };
 function place(id, name, path, value) {
-  const e = slider({ id, label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, value: value || 0, color: INK, about: msg('track-pan'),
+  const e = slider({ id, song: path.join('.'), label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, value: value || 0, color: INK, about: msg('track-pan'),
     format: g.panText, short, set: g.set(path, 'PAN'), done: paint });
   e.classList.add('pan');
   e.title = msg('track-pan');
   return e;
 }
-const volume = (id, name, path, value, c, def = 80) => slider({ id, label: msg('track-volume-of', { name }), max: 100, def: toUp(def), value: toUp(value ?? def), color: c, about: msg('track-volume'),
+const volume = (id, name, path, value, c, def = 80) => slider({ id, song: path.join('.'), label: msg('track-volume-of', { name }), max: 100, def: toUp(def), value: toUp(value ?? def), color: c, about: msg('track-volume'),
   format: up => dbText(toLevel(up)), set: (up, drag) => g.set(path, 'VOLUME')(toLevel(up), drag), done: paint });
 const meter = at => h('i', { class: 'lvl', 'data-m': at, 'aria-hidden': 'true' });
 /** every head is made here, with the same things in the same places */
@@ -446,9 +446,21 @@ function frame() {
     if (loud >= 1) e.classList.add('over');
     heights.set(e, { v, top, at: v >= was.top ? now : was.at });
   }
+  if (on && !W.S88Plain.dragging) follow();
+}
+/** The faders and the pans go where their lines go. It is only seen: what a hand set is in the song, and is shown again when it stops */
+const gone = new WeakMap();
+function follow() {
+  for (const [at, value] of g.X.played()) for (const e of document.querySelectorAll(`[data-k="${at}"], [data-song="${at}"]`)) {
+    if (!e.sees || gone.get(e) === value) continue;
+    gone.set(e, value);
+    e.sees(/^(tracks|groups)\.\d+\.level$|^master$/.test(at) ? toUp(value) : value);
+  }
 }
 Object.assign(g, { record, recording });
-return { hand, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
+/** a line of movement under the chosen track, or away again */
+const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
+return { hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
 };
 Object.assign(W.S88DawTracks, { toLevel, toUp, dbText, meterOf, headWide, INK });
 })();
