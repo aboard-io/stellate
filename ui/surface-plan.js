@@ -94,17 +94,11 @@ function track(box, across, moved = false) {
   };
 }
 
-/** How wide the columns of the Song view are, in px. The bars have what is left, and scroll in that by themselves, so that every
- * other stage stays in sight. Where there is no room for all of them, one looks at the bars or at the stages (sides) */
-const SONG = { names: 200, sound: 104, effects: 156, mix: 84, shared: 100, master: 72 };
-const SMALL = { names: 104, sound: 62, effects: 86, mix: 40, shared: 52, master: 46 };
-/** the least that the bars are any use in */ const LEAST_BARS = 420;
-/** what is seen of the stages beside the bars, where they do not fit */ const EDGE = 34;
-function columns(width) {
-  const { names, ...stages } = width < 640 ? SMALL : SONG, sum = Object.values(stages).reduce((a, b) => a + b, 0);
-  const fits = width - names - sum >= LEAST_BARS, song = fits ? width - names - sum : width - names - EDGE;
-  return { names, song, ...stages, fits, all: names + song + sum };
+/** the places of the effects of a track, in a box so wide: each has its own, whether the next one is there or not */
+function slots(width, most = 3) {
+  const gap = Math.min(4, width * .02);
+  return { gap, w: (width - gap * (most - 1)) / most };
 }
 
-root.S88SurfacePlan = { STAGES, OWN, BANDS, LANES, LEAST_ROWS, bands, windows, song, track, columns, grid, along, shapeOf };
+root.S88SurfacePlan = { STAGES, OWN, BANDS, LANES, LEAST_ROWS, bands, windows, song, track, slots, grid, along, shapeOf };
 })(typeof window === 'undefined' ? globalThis : window);

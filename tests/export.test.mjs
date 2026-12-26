@@ -8,7 +8,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInThisContext } from 'node:vm';
 const ui = f => new URL('../ui/' + f, import.meta.url), read = f => readFileSync(ui(f)), require = createRequire(import.meta.url);
-for (const f of ['os/doc/gm-table.js', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/score-marks.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(read(f).toString());
+// (the worker's own list, so that a file it forgets is missed here too)
+const loaded = [...read('export-worker.js').toString().match(/importScripts\(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]).filter(f => !f.startsWith('s88engine'));
+if (loaded.length < 4) throw new Error('no list of files found in export-worker.js');
+for (const f of loaded) runInThisContext(read(f).toString());
 const X = globalThis.S88Export, built = process.env.ENGINE, factory = require(built ? join(built, 's88engine.js') : '../ui/s88engine.js'); // (ENGINE=folder: a test build)
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };

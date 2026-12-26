@@ -58,11 +58,11 @@ function over(tree, g, pictures) {
     return { path: ['all', 'library', ...path], at: (await kids(path.at(-1))).findIndex(q => q.id === at) };
   }
   const isEntry = id => id.startsWith('lib/');
-  /** the picture of a thing, as an address that can be drawn. '' when it has none */
+  /** the picture of a thing: an address, or the drawing itself as { svg }. '' when it has none */
   async function picture(id) {
     const from = await ready(), url = from.picture(id) || (await from.content(id))?.data?.url || '';
     if (!url.startsWith('data:image/svg')) return url;
-    return URL.createObjectURL(new Blob([decodeURIComponent(url.slice(url.indexOf(',') + 1))], { type: 'image/svg+xml' }));
+    return { svg: decodeURIComponent(url.slice(url.indexOf(',') + 1)) };
   }
   /** the things of the library with these words in them, with the address of each */
   async function find(words) {

@@ -405,6 +405,24 @@ module.exports = (H, assert) => {
     } finally { H0.say = say; Doc.errors.length = 0; H.errors.length = 0; Doc.load(original); }
   };
 
+  T['insert.move: the effects of a group change places as those of a track do, and it is one step to undo'] = async () => {
+    const original = V.clone(M.song), types = () => M.song.groups[0].inserts.map(x => x.type);
+    try {
+      await C.exec('song.init', {}, { confirmed: true });
+      C.exec('group.add');
+      for (const type of ['COMPRESSOR', 'DRIVE', 'FILTER']) C.exec('insert.add', { g: 0, type });
+      assert.deepStrictEqual(types(), ['COMPRESSOR', 'DRIVE', 'FILTER']);
+      const steps = Doc.history.length;
+      assert.ok(C.when('insert.move', { g: 0, slot: 2, to: 0 }), 'it can');
+      C.exec('insert.move', { g: 0, slot: 2, to: 0 });
+      assert.deepStrictEqual(types(), ['FILTER', 'COMPRESSOR', 'DRIVE']);
+      assert.strictEqual(Doc.history.length, steps + 1);
+      Doc.undo();
+      assert.deepStrictEqual(types(), ['COMPRESSOR', 'DRIVE', 'FILTER']);
+      assert.ok(!C.when('insert.move', { g: 0, slot: 0, to: 3 }), 'not past the last');
+    } finally { Doc.load(original); }
+  };
+
   T['song.edit: a page\'s change to the song is made by the command that has it, and by song.edit when none has'] = async () => {
     const A = window.S88App, M0 = window.S88, original = V.clone(M.song), ran = f => { const n = C.ran.length ? C.ran[C.ran.length - 1] : null; f(); const out = []; for (let i = C.ran.length - 1; i >= 0 && C.ran[i] !== n; --i) out.unshift(C.ran[i].id); return out; };
     try {
