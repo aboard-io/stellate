@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { runInThisContext } from 'node:vm';
 const ui = f => new URL('../ui/' + f, import.meta.url), read = f => readFileSync(ui(f)), require = createRequire(import.meta.url);
 // (the worker's own list, so that a file it forgets is missed here too)
-const loaded = [...read('export-worker.js').toString().match(/importScripts\(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]).filter(f => !f.startsWith('s88engine'));
+const loaded = [...read('export-worker.js').toString().matchAll(/importScripts\(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)]).map(m => m[1]).filter(f => !f.startsWith('s88engine'));
 if (loaded.length < 4) throw new Error('no list of files found in export-worker.js');
 for (const f of loaded) runInThisContext(read(f).toString());
 const X = globalThis.S88Export, built = process.env.ENGINE, factory = require(built ? join(built, 's88engine.js') : '../ui/s88engine.js'); // (ENGINE=folder: a test build)

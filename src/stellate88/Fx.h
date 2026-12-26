@@ -1,6 +1,7 @@
 // DSP-88: the three effect slots every track sends to (the master is Master.h).
 // Native equivalents of the WebAudio graphs in engine.js's buildFx(). All memory is
-// allocated in prepare(); process() does not allocate.
+// allocated in prepare(); process() does not allocate. The engine makes a slot for the one program its song has there
+// (only): a hall has no echo's three seconds of line.
 #pragma once
 #include "Shaper.h"
 #include "Model.h"
@@ -30,6 +31,7 @@ struct DelayLine {
     size_t w = 0;
     void init(size_t n) { buf.assign(n + 4, 0.f); w = 0; }
     void clear() { std::fill(buf.begin(), buf.end(), 0.f); }
+    void free() { std::vector<float>().swap(buf); w = 0; }
     void push(float x) { buf[w] = x; if (++w == buf.size()) w = 0; }
     float at(size_t d) const { // d whole samples ago (1 .. size - 2), 1 = the last sample pushed
         const size_t n = buf.size();
@@ -57,7 +59,9 @@ class FxSlotProc {
 public:
     FxSlotProc();
     ~FxSlotProc();
-    void prepare(double sr);
+    static constexpr int ALL = -1;
+    void prepare(double sr, int only = ALL); // only: the one program it will run (another passes nothing)
+    int madeFor() const { return only; }
     // called every block; cheap when nothing changed
     void set(const FxSlot& slot, double bpm);
     void setClock(double pos16, double inc16) { clkPos = pos16; clkInc = inc16; } // musical time, for synced rates
@@ -87,11 +91,12 @@ private:
     std::unique_ptr<Rotary> rotary;
     std::unique_ptr<Space> dim;
     std::unique_ptr<Resonator> reso;
+    bool has(int type) const; // it was made with what the program needs
     float raw[4] = { 50, 50, 50, 50 };
     const FxCtx* ctx = nullptr;
 
     double sr = 48000;
-    int type = FX_OFF;
+    int type = FX_OFF, only = ALL;
     float p[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
     double bpm = 120;
     int sync = 0, div = 0;

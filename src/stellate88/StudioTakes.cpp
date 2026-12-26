@@ -5,12 +5,13 @@
 
 namespace s88 {
 
-long Studio::takeRoom() const {
+long Studio::takesUsed() const {
     long used = sung.bytes();
     for (const auto& kv : med.items) if (kv.second.take && !away(kv.first)) used += kv.second.bytes();
     for (const auto& kv : takesOpen) if (kv.second.second) used += (kv.second.second->frames() / Take::partFrames + 1) * Take::partFrames * kv.second.second->frameBytes();
-    return std::max(0L, takeBytesMost - used);
+    return used;
 }
+long Studio::takeRoom() const { return std::max(0L, std::min(takeBytesMost - takesUsed(), long(std::min(heap::room(), size_t(1) << 30)))); }
 
 int Studio::addTake(TakePtr take, const std::string& name, double bpm) {
     if (!take || take->n < 1) return -1;
@@ -24,9 +25,11 @@ int Studio::addTake(TakePtr take, const std::string& name, double bpm) {
 }
 
 int Studio::importAudioPcm(const float* x, size_t frames, int ch, double rate, const std::string& name) { // (at the file's own rate)
-    if (frames == 0 || !(rate >= 1000) || double(frames) > rate * takeSecsMost || double(frames) * 8 > double(takeRoom())) return -1;
+    if (frames == 0 || !(rate >= 1000) || double(frames) > rate * takeSecsMost || double(frames) * 8 > double(takeRoom())) { if (frames > 0) lack("take", name); return -1; }
     const size_t dot = name.find_last_of('.');
-    return addTake(makeTake(x, frames, ch, rate), dot != std::string::npos && dot > 0 ? name.substr(0, dot) : name);
+    TakePtr take = makeTake(x, frames, ch, rate);
+    if (!take) lack("take", name);
+    return addTake(std::move(take), dot != std::string::npos && dot > 0 ? name.substr(0, dot) : name);
 }
 
 void Studio::sungMade(int ticket, const SungStore::Sound& made) {
@@ -62,7 +65,7 @@ int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
     TakeWriter& w = *it->second.second;
     bool ok = w.frames() + long(frames) <= long(w.rate()) * (takeSecsMost + 4) && long(frames) * 8 <= takeRoom();
     ok = ok && w.add(x, long(frames));
-    if (!ok || (!open && w.frames() < 1)) { takesOpen.erase(it); return -1; }
+    if (!ok || (!open && w.frames() < 1)) { if (!ok) lack("take", it->second.first.name); takesOpen.erase(it); return -1; }
     if (open) return id;
     Media m = it->second.first;
     m.take = w.done();

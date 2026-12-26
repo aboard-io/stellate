@@ -28,7 +28,7 @@ set(S88_MICRO_SOURCES
 # The STELLATE 88 engine's sources (plain C++17: the plugin, the tests, WebAssembly and the fuzzers build them)
 set(S88_ENGINE_SOURCES
   src/stellate88/FreeForm.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
-  src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Studio.cpp
+  src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Parts.cpp src/stellate88/Heap.cpp src/stellate88/Reckon.cpp src/stellate88/Studio.cpp
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
@@ -53,6 +53,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/HandKind.cpp src/stellate88/HandBl
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cpp src/stellate88/Machine.cpp src/stellate88/Strange.cpp
     src/stellate88/Outdoors.cpp src/stellate88/Indoors.cpp src/stellate88/Tutti.cpp) # WILD (docs/WILD.md; its units are found below)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/SingerPhrase.cpp src/stellate88/SingerPlan.cpp src/stellate88/SingerNet.cpp src/stellate88/SingerSound.cpp src/stellate88/SingerLife.cpp src/stellate88/SingerLine.cpp src/stellate88/SingerTrack.cpp) # THE SINGER (docs/SINGER.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Room.cpp) # the voices, and what they borrow while they sound (Lender.h)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/NetKind.cpp src/stellate88/NetInsert.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
 # its units: a new model is one file, Unit*.cpp, with S88_UNIT(name) in it. The list is read from the files as they are built
@@ -313,6 +314,9 @@ add_test(NAME s88moth COMMAND s88moth WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88notice tests/s88notice.cpp)
 target_link_libraries(s88notice PRIVATE s88_engine)
 add_test(NAME s88notice COMMAND s88notice WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+add_executable(s88room tests/s88room.cpp)
+target_link_libraries(s88room PRIVATE s88_engine)
+add_test(NAME s88room COMMAND s88room WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (what a thing is reckoned to take, and what is refused)
 add_executable(s88aquarium tests/s88aquarium.cpp)
 target_link_libraries(s88aquarium PRIVATE s88_engine)
 add_test(NAME s88aquarium COMMAND s88aquarium WORKING_DIRECTORY ${CMAKE_BINARY_DIR})

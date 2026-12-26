@@ -1706,7 +1706,8 @@ void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale
     // the kit's length: its longest kit's (its own, its sounds'), so a note plays the same pad whichever of them sounds
     int pads = std::clamp(int(tj["kit"].size()), minPads, maxPads);
     if (tr.mode == MODE_DRUMS) for (const auto& pj : tj["sounds"].items()) if (pj["kit"].isArray()) pads = std::clamp(int(pj["kit"].size()), pads, maxPads);
-    readKit(tr.kit, tr.patch, tj["kit"], pads);
+    if (tr.mode == MODE_DRUMS) readKit(tr.kit, tr.patch, tj["kit"], pads);
+    else std::vector<Patch>().swap(tr.kit); // (a song may keep one from when the track was drums: it is read when it is again)
     // sounds (section 22): a patch, or on a drum track a kit (its patch the first pad's, as a kit preset's)
     tr.sounds.clear();
     for (const auto& pj : tj["sounds"].items()) {
@@ -1731,7 +1732,7 @@ void trackBases(Track& tr) {
     tr.baseLevel = tr.level; tr.basePan = tr.pan; tr.baseDecay = tr.decay;
     for (int k = 0; k < numFx; ++k) tr.baseSends[k] = tr.sends[k];
     for (int g = 0; g <= int(tr.sounds.size()); ++g)
-        for (int k = 0; k <= tr.pads(); ++k) {
+        for (int k = 0; k <= tr.kitPads(); ++k) {
             const Patch& P = k == 0 ? tr.sound(g) : tr.kitOf(g)[size_t(k - 1)];
             Track::Base& b = tr.basesOf(g)[k];
             for (int o = 0; o < numOps; ++o) { b.d[o] = P.ops[size_t(o)].env.d; b.r[o] = P.ops[size_t(o)].env.r; }
@@ -1812,7 +1813,8 @@ void noInstrument(Track& tr, int pads) { // pads: the kit's it plays, so that a 
     tr.patch = Patch {};
     tr.sounds.clear();
     tr.layers.clear();
-    readKit(tr.kit, tr.patch, Json(), pads);
+    if (tr.mode == MODE_DRUMS) readKit(tr.kit, tr.patch, Json(), pads);
+    else std::vector<Patch>().swap(tr.kit);
     trackBases(tr);
     resolveDests(tr);
 }
@@ -1821,7 +1823,7 @@ void noInstrument(Track& tr, int pads) { // pads: the kit's it plays, so that a 
 // play its own, so no loop can be made; a link that cannot be is left out and the track plays its own sound
 void linkTracks(Song& s) {
     int want[numTracks];
-    for (int t = 0; t < numTracks; ++t) { want[t] = s.tracks[size_t(t)].into; s.tracks[size_t(t)].into = -1; }
+    for (int t = 0; t < s.nTracks; ++t) { want[t] = s.tracks[size_t(t)].into; s.tracks[size_t(t)].into = -1; }
     for (int t = 0; t < s.nTracks; ++t) {
         const int to = want[t];
         if (to < 0 || to == t || to >= s.nTracks || want[to] >= 0 || !trackOpen(s.limits, to)) continue;
@@ -2186,6 +2188,11 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
     return true;
 }
 
+Track& Tracks::rest() {
+    static Track none = [] { Track t; t.patterns.resize(1); return t; }();
+    return none;
+}
+
 Song songFromJson(const Json& j0) {
     Song s;
     // version 2 as 3; more tracks than the engine has folded (section 22). A current song needs neither, and is read where it is:
@@ -2202,7 +2209,8 @@ Song songFromJson(const Json& j0) {
     s.key = ((j["key"].integer(0) % 12) + 12) % 12;
     s.scale = j["scale"].str("MAJOR");
     s.nTracks = std::clamp(int(j["tracks"].size()), 1, numTracks);
-    for (int t = 0; t < numTracks; ++t) readTrack(s, j, t);
+    s.tracks.size(s.nTracks);
+    for (int t = 0; t < s.nTracks; ++t) readTrack(s, j, t);
     readFx(s, j);
     s.lossActive = false;
     s.lossDry = std::clamp(float(j["lossDry"].num(100)), 0.f, 100.f) * .01f;
@@ -2334,7 +2342,7 @@ Song songFromJson(const Json& j0) {
         const int a = int(v[0].integer(-1)), b = int(v[1].integer(-1));
         if (a >= 0 && b - a >= 8) s.sampleLoops[kv.first] = { a, b };
     }
-    for (int t = 0; t < numTracks; ++t) { Track& tr = s.tracks[size_t(t)]; flowLyric(tr, s, t); prepareWords(tr, s); }
+    for (int t = 0; t < s.nTracks; ++t) { Track& tr = s.tracks[size_t(t)]; flowLyric(tr, s, t); prepareWords(tr, s); }
     const Json& pf = j["perform"];
     if (pf.isObject()) {
         const std::string sm = pf["smooth"].str("STEP");
@@ -2423,7 +2431,7 @@ Song songFromJson(const Json& j0) {
         s.machine.led = j["machine"]["led"].integer(0) ? 1 : 0; // (section 68: the LED low-pass on the output; missing, off)
         s.limits = limitsFromJson(j["limits"]);
         if (s.limits.converter >= 0) s.machine.dac = s.limits.converter;
-        for (int t = 0; t < numTracks; ++t) if (!trackOpen(s.limits, t)) { s.tracks[size_t(t)].mute = 1; s.tracks[size_t(t)].solo = 0; }
+        for (int t = 0; t < s.nTracks; ++t) if (!trackOpen(s.limits, t)) { s.tracks[size_t(t)].mute = 1; s.tracks[size_t(t)].solo = 0; }
     }
     if (j["io"].isObject()) s.io = ioMatrixFromJson(j["io"]);
     else s.io.ensureDefaults();
@@ -2479,7 +2487,7 @@ Song songFromJson(const Json& j0) {
         std::array<float, 128> songTune {};
         const bool songOn = tuningTable(j["tuning"], s.key, songTune);
         if (songOn) { s.tune = songTune; s.retuned = true; }
-        for (int t = 0; t < numTracks; ++t) {
+        for (int t = 0; t < s.nTracks; ++t) {
             Track& tr = s.tracks[size_t(t)];
             const Json& tt = j["tracks"][size_t(t)]["tuning"];
             if (tr.mode == 3) continue;
@@ -2498,7 +2506,7 @@ void applyDecay(Track& t) { applyDecayValue(t, t.decay); }
 void applyDecayValue(Track& t, float decay) {
     const float mul = s88m::pow(2.f, (clampf(decay, 0, 100) - 50) / 25);
     for (int g = 0; g <= int(t.sounds.size()); ++g)
-    for (int k = 0; k <= t.pads(); ++k) {
+    for (int k = 0; k <= t.kitPads(); ++k) {
         Patch& P = k == 0 ? t.sound(g) : t.kitOf(g)[size_t(k - 1)];
         const Track::Base& b = t.basesOf(g)[k];
         // shorter: the decay and release scale down and the sustain comes down with them (or a held or drum
@@ -2663,6 +2671,7 @@ float paramFromSong(const Song& s, int i) {
 void paramToSong(Song& s, int i, float v) {
     if (i < 0) return;
     const TrackParamAt at = trackParamAt(i);
+    if (at.t >= int(s.tracks.size())) return;
     if (at.t >= 0 && !at.eq) {
         Track& t = s.tracks[size_t(at.t)];
         switch (at.k) {

@@ -519,7 +519,7 @@ bool ownsEnvelope(int opType) {
     const Def* d = defOf(opType);
     return d != nullptr && d->nModels > 0 && d->models[0].done != nullptr;
 }
-bool finished(State& s, float* buf, int opType) {
+bool finished(Play& s, float* buf, int opType) {
     const Def* d = defOf(opType);
     if (d == nullptr || s.opType != opType || s.tick == nullptr || s.model < 0 || s.model >= d->nModels || d->models[s.model].done == nullptr) return true;
     return d->models[s.model].done({ buf, s.st });
@@ -536,7 +536,7 @@ Ctl copyCtl(const Ctl& c, int u) {
 }
 } // namespace
 
-void noteOn(State& s, float* buf, const Ctl& c) {
+void noteOn(Play& s, float* buf, const Ctl& c) {
     const Def* d = defOf(c.op->type);
     s.tick = nullptr;
     s.opType = -1;
@@ -546,7 +546,7 @@ void noteOn(State& s, float* buf, const Ctl& c) {
     s.opType = c.op->type;
     s.model = c.wave < 0 ? 0 : c.wave >= d->nModels ? d->nModels - 1 : c.wave;
     std::memset(buf, 0, sizeof(float) * memLen);
-    std::memset(s.st, 0, sizeof s.st);
+    std::memset(s.st, 0, stateBytes);
     const Model& m = d->models[s.model];
     s.nu = copiesOf(m, c);
     if (s.nu == 1) m.start({ buf, s.st }, c);
@@ -554,7 +554,7 @@ void noteOn(State& s, float* buf, const Ctl& c) {
     s.tick = m.tick;
 }
 
-void control(State& s, float* buf, const Ctl& c) {
+void control(Play& s, float* buf, const Ctl& c) {
     const Def* d = defOf(c.op->type);
     if (d == nullptr) { s.opType = -1; s.model = -1; s.tick = nullptr; return; }
     const int want = c.wave < 0 ? 0 : c.wave >= d->nModels ? d->nModels - 1 : c.wave;

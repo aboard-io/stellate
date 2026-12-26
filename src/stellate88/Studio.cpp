@@ -40,11 +40,15 @@ void Studio::prepare(double sampleRate, int maxBlock) {
 }
 
 void Studio::publish(bool atBar) {
-    if (!doc.isObject()) return;
+    if (!doc.isObject() || !editFits()) return;
     auto s = std::make_unique<Snapshot>();
     s->atBar = atBar;
+    last.reset();
     s->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(doc)))); // (a big thing for a small stack)
+    const size_t before = heap::used();
     last = std::make_unique<Song>(s->song);
+    songBytes = heap::used() - before;
+    heap::keep(2 * songBytes);
     s->bank = bnk;
     const std::set<int> out = unloaded();
     addCubes(s->song, out); // (14.9: the song's cubes, before the operators look their tables up)
@@ -53,8 +57,85 @@ void Studio::publish(bool atBar) {
     streamsOf(s->song);
     noteCardsUsed(s->song);
     bringTheMan(s->song);
+    handOver(std::move(s));
+}
+
+void Studio::handOver(std::unique_ptr<Snapshot> s) {
+    for (int k = 0; k < numLoops; ++k) if (loopMem[size_t(k)] && s->song.loss[k].on) loopBuffers(k); // (a copy put on a loop that is there)
+    const bool first = eng->current() == nullptr && eng->alone();
     eng->setSnapshot(std::move(s));
     eng->collectGarbage();
+    // (a new engine's first song, an export's say: nothing goes, so what it lacks is there from its first note)
+    if (first && ONE_THREAD && eng->leftAll() > 0 && heap::raise(eng->leftAll())) publish();
+}
+
+// ---------------------------------------------------------------- the memory there is (Heap.h)
+std::vector<LeftOut> Studio::leftOut() const {
+    std::vector<LeftOut> all = lacks;
+    if (growing()) { all.erase(std::remove_if(all.begin(), all.end(), [](const LeftOut& l) { return l.kind == "edit"; }), all.end()); return all; }
+    for (const LeftOut& l : eng->leftOut()) if (std::find(all.begin(), all.end(), l) == all.end()) all.push_back(l);
+    for (const auto& r : pieces.refused) all.push_back({ "sound", r.name, "" });
+    return all;
+}
+
+bool Studio::lack(const char* kind, const std::string& what, const std::string& where) {
+    const LeftOut l { kind, what, where };
+    if (std::find(lacks.begin(), lacks.end(), l) == lacks.end()) lacks.push_back(l);
+    if (lacks.size() > 16) lacks.erase(lacks.begin());
+    return false;
+}
+
+// Is there room to read the song again, and hand a copy over? (heap::keep holds it.) If not, what plays goes on as it was
+bool Studio::editFits() {
+    if (songBytes == 0 || heap::spare(2 * songBytes)) { lacksNo("edit"); return true; }
+    eng->collectGarbage();
+    letGo();
+    if (heap::spare(2 * songBytes)) { lacksNo("edit"); return true; }
+    return lack("edit");
+}
+
+// A song that is opened is read while the one before it plays on: its document (twice as long as it is read), then the song
+// made of it and a copy
+bool Studio::songFits(const SongNeed& n) {
+    const size_t all = n.doc + std::max(n.doc + n.reading(), 2 * n.song), piece = n.piece();
+    return makeRoom(all, piece) || lack("song");
+}
+
+bool Studio::makeRoom(size_t bytes, size_t piece) {
+    if (heap::spare(bytes, piece)) return true;
+    eng->collectGarbage();
+    letGo();
+    return heap::spare(bytes, piece) || heap::more(bytes, piece);
+}
+
+size_t Studio::leftAll() const {
+    size_t n = eng->leftAll();
+    for (const LeftOut& l : lacks) if (l.kind == "edit") n += 2 * songBytes;
+    for (const auto& r : pieces.refused) n += r.need;
+    return n;
+}
+bool Studio::growing() const { return tries > 0 && heap::canGrow() && leftAll() > 0; }
+
+// (idle) What was left out, asked for again. As soon as the song before is gone with all it had, all of it: if it does not fit
+// even then, this song needs more memory than there is, and gets it (Heap.h). At the top, once a second, when some of it could
+// be had: an effect was taken off, say. Not for ever: a song may want more than there is however often it asks
+void Studio::askAgain() {
+    if (tries <= 0) return;
+    if (const size_t all = leftAll(); all > 0 && heap::canGrow() && eng->alone()) {
+        letGo();
+        if (!heap::fits(all)) heap::raise(all);
+        --tries;
+        pieces.refused.clear();
+        publish();
+        return;
+    }
+    if (ticks % 30 != 0) return;
+    bool some = eng->leftFits() || (std::any_of(lacks.begin(), lacks.end(), [](const LeftOut& l) { return l.kind == "edit"; }) && heap::spare(2 * songBytes));
+    for (const auto& r : pieces.refused) some = some || heap::fits(r.need, r.need);
+    if (!some) return;
+    --tries;
+    pieces.refused.clear();
+    publish();
 }
 
 // The man's card is read when a song first has him in it (most have not). The browser has no reader: the page brings it
@@ -302,7 +383,8 @@ bool Studio::setValues(const Json& edits) {
         }
         return true;
     }
-    if (tapeOnly && last != nullptr) { // (a hand on the table: only the table is read)
+    tries = 4;
+    if (tapeOnly && last != nullptr && editFits()) { // (a hand on the table: only the table is read)
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
         tapeFromJson(*last, doc["tapeTable"]);
         auto snap = std::make_unique<Snapshot>();
@@ -311,11 +393,10 @@ bool Studio::setValues(const Json& edits) {
         lookUp(*snap);
         resolveAudio(snap->song, med, &warpPools, &sung, takeRoom());
         noteCardsUsed(snap->song);
-        eng->setSnapshot(std::move(snap));
-        eng->collectGarbage();
+        handOver(std::move(snap));
         return true;
     }
-    if (!patchOnly || last == nullptr) { // the whole song again, as setSong
+    if (!patchOnly || last == nullptr || !editFits()) { // the whole song again, as setSong
         Json before = doc;
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
         Json edited = std::move(doc);
@@ -357,8 +438,7 @@ bool Studio::setValues(const Json& edits) {
     for (int t = 0; t < snap->song.nTracks; ++t) clips = clips || !snap->song.tracks[size_t(t)].clips.empty();
     if (clips) resolveAudio(snap->song, med, &warpPools, &sung, takeRoom()); // (*last has the clips, not their takes)
     noteCardsUsed(snap->song);
-    eng->setSnapshot(std::move(snap));
-    eng->collectGarbage();
+    handOver(std::move(snap));
     return true;
 }
 
@@ -419,6 +499,8 @@ bool Studio::editSong(const Json& edits) {
         } else if (item(*in, last_) && e.size() > 1) in->at(size_t(last_.num(0))) = e[size_t(1)];
     }
     if (!any) return true;
+    tries = 4;
+    if (!editFits()) return true; // (it is in the song, and is heard when there is room)
     for (size_t i = 0; i < was.size(); ++i) if (const float v = paramFromJson(doc, int(i)); std::fabs(v - was[i]) > 1e-4f) onParamFromSong(int(i), v);
     // the parts that changed read alone. (Under a host, whose hand on a parameter is in the document only, all of it is)
     std::unique_ptr<Song> part; // (a big thing for a small stack)
@@ -431,8 +513,7 @@ bool Studio::editSong(const Json& edits) {
         lookUp(*snap);
         resolveAudio(snap->song, med, &warpPools, &sung, takeRoom());
         noteCardsUsed(snap->song);
-        eng->setSnapshot(std::move(snap));
-        eng->collectGarbage();
+        handOver(std::move(snap));
         return true;
     }
     publish();
@@ -440,22 +521,42 @@ bool Studio::editSong(const Json& edits) {
 }
 
 bool Studio::setSong(const std::string& json) {
+    if (!songFits(songNeed(json))) return false;
     bool ok = false;
     Json j = Json::parse(json, &ok);
     if (!ok || !j.isObject()) return false;
     return setSong(std::move(j));
 }
 
-bool Studio::setSong(Json j) {
-    if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
-    // a version 1 song is read as one (songFromJson migrates it each time); the screen migrates its copy (M.loadSong)
-    const Json old = std::move(doc);
-    doc = std::move(j);
+// The document is J from here; what is left of the one before is what the new one's loops and tape table are compared
+// with (the two whole, with the songs made of them, were the most memory that opening a song took)
+Json Studio::change(Json j) {
     if (onParamFromSong)
         for (int i = 0; i < numParams; ++i) {
-            const float v = paramFromJson(doc, i);
-            if (!old.isObject() || std::fabs(v - paramFromJson(old, i)) > 1e-4f) onParamFromSong(i, v);
+            const float v = paramFromJson(j, i);
+            if (!doc.isObject() || std::fabs(v - paramFromJson(doc, i)) > 1e-4f) onParamFromSong(i, v);
         }
+    Json old = Json::object();
+    for (const char* k : { "loops", "tapeTable" }) if (Json* was = doc.find(k)) old.set(k, std::move(*was));
+    doc = std::move(j);
+    return old;
+}
+
+// Another song, or this one whole again: is there room for it? Then what the last one lacked is forgotten
+bool Studio::opened(const Json& j) {
+    const SongNeed n = songNeed(j);
+    if (!songFits({ 0, 0, n.song })) return false;
+    lacks.clear(); pieces.refused.clear();
+    songBytes = 0;
+    tries = 4;
+    return true;
+}
+
+bool Studio::setSong(Json j) {
+    if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
+    if (!opened(j)) return false;
+    // a version 1 song is read as one (songFromJson migrates it each time); the screen migrates its copy (M.loadSong)
+    const Json old = change(std::move(j));
     publish();
     if (sung.failed) return false;
     loopsFromSong(old);
@@ -465,13 +566,8 @@ bool Studio::setSong(Json j) {
 
 bool Studio::replaceSong(Json j) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
-    const Json old = std::move(doc);
-    doc = std::move(j);
-    if (onParamFromSong)
-        for (int i = 0; i < numParams; ++i) {
-            const float v = paramFromJson(doc, i);
-            if (!old.isObject() || std::fabs(v - paramFromJson(old, i)) > 1e-4f) onParamFromSong(i, v);
-        }
+    if (!opened(j)) return false;
+    const Json old = change(std::move(j));
     publish(true);
     loopsFromSong(old);
     tableFromSong(old);
@@ -772,6 +868,8 @@ void Studio::writeNote(const RecordEvent& e, Json& pattern) {
 void Studio::idle() {
     eng->collectGarbage();
     ++ticks;
+    if (ticks % 30 == 0) heap::tidy();
+    askAgain();
     dropKept();
     if (songs.size() > 1) letGo(); // (a song that has gone since may have been the last with its waves)
     // perform ramps: their values into the song and back to the host's controls
@@ -898,6 +996,7 @@ bool Studio::startResample(int track, int bars) {
     if (rsActive) return false;
     const double bpm = eng->status().bpm > 0 ? eng->status().bpm : doc["bpm"].num(120);
     const size_t cap = size_t(beatFits(eng->sampleRate() * 60 / bpm / 4 * 16 * std::clamp(bars, 1, 16), eng->sampleRate() * 192)); // (16 bars at 20 BPM; at 1 BPM they are an hour)
+    if (!heap::more(2 * cap * sizeof(float), cap * sizeof(float))) return lack("work", "a sample as long as that"); // (it, and the sample made of it)
     rsBuf = std::make_unique<std::vector<float>>(cap);
     rsActive = true;
     Command c { Command::StartResample, std::clamp(track, -1, numTracks - 1) };
@@ -1009,7 +1108,7 @@ MemoryTally Studio::memory() const {
 
 // ---------------------------------------------------------------- the AUDIO track (section 44)
 size_t Studio::sampleRoom(double rate) const {
-    return std::min(ramRoom(), size_t(rate * double(sampleSecsFree)));
+    return std::min({ ramRoom(), size_t(rate * double(sampleSecsFree)), heap::room() / 4 }); // (16 bits a frame, and the same again while it is made)
 }
 
 long Studio::cubeRoom() const { return memory().room(MEM_RAM); }
@@ -1033,6 +1132,8 @@ int Studio::importAudio(const uint8_t* file, size_t n, const std::string& name) 
     std::vector<float> x;
     int ch = 0;
     double rate = 0;
+    const bool wav = n > 4 && (std::memcmp(file, "RIFF", 4) == 0 || std::memcmp(file, "FORM", 4) == 0);
+    if (!heap::more(n * (wav ? 4 : 24), n * (wav ? 2 : 12))) { lack("take", name); return -1; } // (as floats, twice: an MP3 is a twelfth of that)
     if (!decodeAudioFile(file, n, x, ch, rate)) return -1;
     return importAudioPcm(x.data(), x.size() / size_t(ch), ch, rate, name);
 }
@@ -1115,22 +1216,96 @@ void Studio::addClip(int t, const Json& clip) {
 bool Studio::loopAct(int k, const std::string& act) {
     const int a = loopActIndex(act.c_str());
     if (k < 0 || k >= numLoops || a < 0) return false;
-    if (a == LA_REC || a == LA_CYCLE) loopBuffers(k); // (its buffers, the first time it records)
+    if ((a == LA_REC || a == LA_CYCLE) && !loopBuffers(k)) return false; // (its buffers, the first time it records)
     eng->command({ Command::Loop, k, a });
     return true;
 }
 
-bool Studio::loopBuffers(int k) {
+// What a loop leaves free: the song is still to be edited, and an effect put on, while it plays
+constexpr size_t loopLeaves = 8 * heap::MB;
+
+bool Studio::loopBuffers(int k, double secs) {
     if (k < 0 || k >= numLoops) return false;
-    if (loopMem[size_t(k)]) return true;
-    const long cap = long(eng->sampleRate() * loopSecs);
-    const size_t words = Looper::bytes(cap) / 8 + 1;
-    loopMem[size_t(k)].reset(new uint64_t[words]());
-    Command c { Command::Loop, k, LOOP_BUFFERS };
-    c.pcm = reinterpret_cast<int16_t*>(loopMem[size_t(k)].get());
-    c.cap = size_t(cap);
-    eng->command(c);
+    // (a loop that is to be so many steps long is known before it is recorded; a little over, for a tempo that moves)
+    const Json& r = doc["loss"][size_t(k)];
+    const int set = r["on"].integer(0) ? r["length"].integer(16) : 0, steps = set > 0 ? set : r["inputSteps"].integer(0);
+    const double known = steps > 0 ? steps * 15 / bpmIn(doc["bpm"].num(120)) * 1.1 : 0;
+    const auto lend = [&] {
+        Command c { Command::Loop, k, LOOP_BUFFERS };
+        c.pcm = reinterpret_cast<int16_t*>(loopMem[size_t(k)].get());
+        c.cap = size_t(loopCap[k]);
+        eng->command(c);
+    };
+    if (loopGoing[k]) { // (it was on its way back: the looper has it again)
+        loopGoing[k] = false;
+        lend();
+        if (lossMem[size_t(k)]) lendPages(k);
+    }
+    if (!loopMem[size_t(k)]) {
+        // (as long a loop as there is room for: half a minute, or less. secs: one that is to be put back is so long)
+        // (a known one: with room for its eight layers of UNDO, which DOUBLE can have instead)
+        double most = ONE_THREAD && known > 0 && secs == 0 ? std::min(double(loopSecs), known * loopUndoLayers) : loopSecs;
+        const double least = std::max(secs, std::min(4.0, most));
+        size_t words = 0;
+        long cap = 0;
+        for (const double whole = most;; most *= 0.66) {
+            const bool small = most < least; // (not even the shortest: the memory is made larger, and it is a whole one again)
+            if (small) most = whole;
+            cap = long(eng->sampleRate() * most);
+            words = Looper::plainBytes(cap) / 8 + 1;
+            if (small) { if (heap::more(words * 8 + loopLeaves, words * 8)) break; return lack("loop"); }
+            if (heap::fits(words * 8 + (secs > 0 ? 0 : loopLeaves), words * 8)) break;
+        }
+        loopMem[size_t(k)].reset(new uint64_t[words]());
+        loopCap[k] = cap;
+        lend();
+        lacksNo("loop");
+    }
+    if (doc["loss"][size_t(k)]["on"].integer(0) && !lossMem[size_t(k)]) {
+        lossPages(k, long((secs > 0 ? secs : known) * eng->sampleRate()));
+    }
     return true;
+}
+
+// The pages a copy of loop k is made on (LOSS), 2 1/2 times the memory of the loop: for LEN frames, or, when nobody knows
+// yet how long the loop will be, for as long a one as half of what is free has room for. A loop that turns out longer has
+// them made at its length when it closes (syncLoops), and its copy starts the next time round.
+void Studio::lossPages(int k, long len) {
+    const size_t i = size_t(k);
+    long cap = loopCap[k];
+    if (len > 0 && ONE_THREAD) cap = std::min(cap, len + 64);
+    for (size_t words = 0;; cap = long(double(cap) * 0.66)) {
+        if (len == 0 && cap < long(eng->sampleRate())) return; // (when it closes, at its length)
+        if (cap < len && heap::more(Looper::pageBytes(len + 64) + 8, Looper::pageBytes(len + 64) + 8)) cap = len + 64;
+        if (cap < len) { lack("work", "a copy of loop " + std::to_string(k + 1)); return; } // (the loop itself plays)
+        words = Looper::pageBytes(cap) / 8 + 1;
+        if (!heap::fits(len > 0 ? words * 8 : words * 16 + loopLeaves, words * 8)) continue;
+        lossOld[i] = std::move(lossMem[i]); // (what is being written on, until the looper has the new ones: kept to the next time)
+        lossMem[i].reset(new uint64_t[words]());
+        break;
+    }
+    lossCap[k] = cap;
+    lendPages(k);
+}
+void Studio::lendPages(int k) {
+    Command c { Command::Loop, k, LOOP_PAGES };
+    c.pcm = reinterpret_cast<int16_t*>(lossMem[size_t(k)].get());
+    c.cap = size_t(lossCap[k]);
+    eng->command(c);
+}
+
+// A loop that was cleared gives its memory back, a moment later: asked for first, and freed when the looper says it has
+// let go (it has not, if the loop began again meanwhile).
+void Studio::loopRest(int k, const LoopStatus& l) {
+    const size_t i = size_t(k);
+    if (loopGoing[k]) {
+        if (!l.ready) { loopMem[i].reset(); lossMem[i].reset(); loopCap[k] = lossCap[k] = lossShort[k] = 0; loopGoing[k] = false; }
+        else if (l.state != LP_EMPTY) loopGoing[k] = false;
+        return;
+    }
+    if (!loopMem[i] || !l.ready || l.state != LP_EMPTY || l.pend >= 0 || l.canUndo || l.canRedo) return;
+    loopGoing[k] = true;
+    eng->command({ Command::Loop, k, LOOP_BUFFERS });
 }
 
 // ---- (61.5) the loops saved with the song. A loop whose frames settled (playing or stopped, no UNDO swapping) since
@@ -1194,6 +1369,9 @@ void Studio::syncLoops(bool saving) {
     const double sr = eng->sampleRate();
     for (int k = 0; k < numLoops; ++k) {
         const LoopStatus& l = st.loops[k];
+        lossOld[size_t(k)].reset();
+        loopRest(k, l);
+        if ((l.state == LP_PLAY || l.state == LP_STOP) && l.frames > lossCap[k] && l.frames != lossShort[k] && doc["loss"][size_t(k)]["on"].integer(0)) { lossShort[k] = l.frames; lossPages(k, l.frames); }
         if (std::any_of(loopLoading.begin(), loopLoading.end(), [&](const LoopLoad& ld) { return ld.k == k; })) continue; // (one going in)
         if (l.ver == loopVer[k]) { syncPasses(k, l, saving); continue; }
         if (l.ver == failedLoopVer[k] && !saving && l.state != LP_EMPTY) continue;
@@ -1298,7 +1476,7 @@ void Studio::loopsFromSong(const Json& old) {
             ld.at = std::make_unique<float[]>(1);
             ld.at[0] = float(e["at"].num(0));
             if (ld.pcm->size() < 4) continue;
-            loopBuffers(k);
+            if (!loopBuffers(k, double(ld.pcm->size() / 2) / sr)) continue;
             Command c { Command::Loop, k, LOOP_LOAD };
             c.pcm = ld.pcm->data();
             c.cap = ld.pcm->size() / 2;
@@ -1404,6 +1582,7 @@ bool Studio::startCube(int t, const std::string& name) {
     Json mix = Json::object(); mix.set("glue", 0); mix.set("tape", 0); mix.set("limiter", 0); mix.set("monoBass", 0); s.set("mix", mix);
     if (doc["tables"].isArray()) s.set("tables", doc["tables"]);
     if (doc["cubes"].isArray()) s.set("cubes", doc["cubes"]);
+    if (!heap::more(8 * heap::MB, heap::MB)) return lack("work", "a cube of this track");
     auto job = std::make_unique<CubeJob>();
     job->e = std::make_unique<Engine>();
     job->e->prepare(cubeRate, 256);
@@ -1633,7 +1812,7 @@ Json Studio::budgetJson() const {
         if (out.count(id)) { Json g = Json::object(); g.set("id", id); g.set("name", md->name); g.set("bytes", double(md->bytes())); gone.push(std::move(g)); }
     }
     r.set("items", items);
-    { Json tk = Json::object(); const double room = double(takeRoom()); tk.set("used", double(takeBytesMost) - room); tk.set("room", room); r.set("takes", tk); } // (the takes: a room of their own, 44.12)
+    { Json tk = Json::object(); const double room = double(takeRoom()); tk.set("used", double(takesUsed())); tk.set("room", room); r.set("takes", tk); } // (the takes: a room of their own, 44.12)
     r.set("unloaded", gone);
     // the ROM cards (section 41) in their slots: each its own memory; used when a sound of the song reads it (noteCardsUsed)
     const std::set<std::string>& used = cardsUsed;
@@ -1713,7 +1892,14 @@ std::string Studio::statusJson(bool withTape) const {
     for (int t = 0; t < nt; ++t) { if (t) o += ','; num(double(s.stolen[t])); }
     o += "],\"sound\":[";
     for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.snd[t]); }
-    o += "],\"transport\":{\"playing\":";
+    o += ']';
+    if (const size_t n = heap::grown(); n > 0) o += ",\"grown\":" + std::to_string(n / heap::MB); // (the song needed more memory than the engine begins with)
+    if (const auto left = leftOut(); !left.empty()) { // (no memory for these: the song plays without them)
+        Json all = Json::array();
+        for (const LeftOut& l : left) { Json j = Json::object(); j.set("kind", l.kind); j.set("what", l.what); j.set("where", l.where); j.set("say", say(l)); all.push(std::move(j)); }
+        o += ",\"left\":" + all.dump();
+    }
+    o += ",\"transport\":{\"playing\":";
     o += s.playing ? "true" : "false";
     o += ",\"posSteps\":"; num(s.posSteps);
     o += ",\"bar\":"; num(s.bar);

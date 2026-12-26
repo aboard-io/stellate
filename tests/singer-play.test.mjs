@@ -274,7 +274,7 @@ const tests = {
   },
   async 'a card with numbers that cannot be is refused'() {
     const good = readFileSync(new URL('../ui/cards/singer.bin', import.meta.url));
-    const load = (e, bytes) => { const p = e.m._malloc(bytes.length), n = e.m._malloc(8); e.m.stringToUTF8('singer', n, 8); e.m.HEAPU8.set(bytes, p); return e.m._s88_load_card(n, 0, p, bytes.length); };
+    const load = (e, bytes) => { const p = e.m._malloc(bytes.length), n = e.m._malloc(8); e.m.stringToUTF8('singer', n, 8); assert.ok(p, 'there is room for the file'); e.m.HEAPU8.set(bytes, p); const took = e.m._s88_load_card(n, 0, p, bytes.length); e.m._free(p); e.m._free(n); return took; };
     const e = await start({ cards: [] }), v = new DataView(good.buffer, good.byteOffset);
     const bad = (at, x) => { const b = Uint8Array.from(good), d = new DataView(b.buffer); d.setFloat32(at, x, true); return b; };
     const floats = 8 + 32 + 14, end = good.length;                       // (the marks, the shape, the blocks' reaches)

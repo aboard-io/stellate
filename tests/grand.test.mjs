@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import presetLibrary from '../ui/library.js';
+import { banks } from './banks.mjs';
 const { named } = presetLibrary;
 
 const engine = createRequire(import.meta.url)('../ui/s88engine.js');
 const read = file => readFileSync(new URL('../ui/' + file, import.meta.url));
-const wasmBinary = read('s88engine.wasm'), samples = read('samples.wav'), block = 128;
+const wasmBinary = read('s88engine.wasm'), block = 128;
 const patches = JSON.parse(read('presets/patches.json'));
 async function piano() {
   const m = await engine({ wasmBinary });
@@ -22,10 +23,7 @@ async function piano() {
     m._s88_call(a, b);
     m._free(a); m._free(b);
   }
-  const data = m._malloc(samples.length), info = str(read('samples.json').toString());
-  m.HEAPU8.set(samples, data);
-  m._s88_load_library(info, data, samples.length);
-  m._free(data); m._free(info);
+  banks(m, engine, ['samples']);
   return { m, call };
 }
 const { m, call } = await piano();

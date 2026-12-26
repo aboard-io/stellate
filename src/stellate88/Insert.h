@@ -73,6 +73,9 @@ constexpr float GATE_HYST_DB = 3, GATE_HOLD_MS = 15;
 int microLatency(const mc::Prog& p, const float* knobs, double sr);
 int insertLatency(const InsertSlot& s, const Song& song, double sr); // (sr: a LIMITER's look-ahead, in samples)
 bool insertCanLate(const InsertSlot& s, const Song& song, double sr); // late now, or a program that may be as a knob turns
+int insertMostLate(const InsertSlot& s, const Song& song, double sr); // the latest it can be, wherever its knobs go
+// what an insert's processor is made for: another kind is another processor (0: none, the slot is empty)
+int insertKind(const InsertSlot& s, const Song& song, double sr);
 
 class InsertProc {
 public:
@@ -82,6 +85,8 @@ public:
     ~InsertProc(); // (Insert.cpp)
     void letGo() {
         delete spare.exchange(nullptr);
+        delete hostSpent.exchange(nullptr);
+        delete linesStore.exchange(nullptr);
         delete ringStore.exchange(nullptr);
         delete ringSpent;
         delete aqStore.exchange(nullptr);
@@ -106,14 +111,16 @@ public:
     void prepare(double sr, bool withRing = true, bool lazyRing = false, bool lazyPack = false);
     void provisionRing(int insType);
     void provisionPack(int insType);
+    static bool packed(int insType);                             // it runs on the pack
+    bool madeFor(const InsertSlot& s, const Song& song) const;   // all that the slot asks for is made already
     // ctx: the song as it plays, for the effects pack (its key and chord, the track's note, the VOCODER's key), or nullptr.
     // key (section 35): the mono signal a COMPRESSOR or NOISE GATE listens to (another track, a pad, or the track's own
     // when the slot high-passes its key), or nullptr: the track itself as ever. The key's high-pass (s.keyHp) is run here.
     void process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* tapSink = nullptr);
     void reset();
     // A send slot's program as an insert (HALL .. PHASER) runs on a FxSlotProc of its own, with the send's delay memory:
-    // made when a song first asks for one, off the audio thread (Engine::setSnapshot calls this), and taken up by
-    // process() (until then the insert passes the track dry). Once made it stays.
+    // made for that one program, off the audio thread (Engine::setSnapshot calls this), and taken up by
+    // process() (until then the insert passes the track dry).
     void provision(int insType);
     // a USER insert (section 49): its program's machine made off the audio thread (Engine::setSnapshot), when the
     // song's program for it is new or changed, and taken up by process(); the one it replaces handed back and freed
@@ -185,6 +192,7 @@ public:
     bool waiting() const { return fxl::isLib(type) && libs[type - INS_HALL16] && libs[type - INS_HALL16]->waiting(); }
     // (INS_TEST_DELAY: its line, made off the audio thread, Engine::setSnapshot; the type passes dry until it is there)
     void provisionTest(int insType) { if (insType == INS_TEST_DELAY) testLine.make(2); }
+    void provisionLines(int insType); // (a DOUBLER's take, MULTIMODE's combs; provisionPack hands them here)
     bool fading() const { return type != INS_OFF && wet > 1e-4f; }
     float reduction() const { return type == INS_COMPRESSOR ? -cGr * wet : type == INS_NGATE ? -20 * s88m::log10(std::max(1e-5f, gGain)) * wet : 0.f; } // dB, >= 0
 
@@ -213,10 +221,11 @@ private:
     bool mmFresh = true;
     // CONVOLVER (49.6): P1 PRE-DELAY, P2 DECAY, P3 LOW CUT, P4 HIGH CUT; the wet through its impulse, its MIX the slot's
     void convolver(const InsertSlot& s, float* L, float* R, int n, float target, float wk);
-    struct ConvSet { mc::Convolver cv; std::vector<float> pre; int pw = 0; Biquad lo, hi; float loHz = -1, hiHz = -1; double decay = -1; };
+    struct ConvSet { mc::InsertConvolver cv; std::vector<float> pre; int pw = 0; Biquad lo, hi; float loHz = -1, hiHz = -1; double decay = -1; };
     std::unique_ptr<ConvSet> cvs;
     std::atomic<ConvSet*> cvNew { nullptr }, cvOld { nullptr };
     uint64_t cvKey = 0;
+    uint64_t convKey(const InsertSlot& s) const;
     std::unique_ptr<mc::Machine> mcm;
     std::atomic<NetInsert*> net { nullptr }; // (a rack or a patch as the effect: made the first time one is asked for, then kept)
     std::atomic<drone::Unit*> droneU { nullptr }; // (the Drone Lab: likewise)
@@ -225,8 +234,9 @@ private:
     std::atomic<mc::Machine*> mcNew { nullptr }, mcOld { nullptr };
     uint64_t mcHash = 0; // (provisionMicro's: the program last made)
     std::unique_ptr<FxSlotProc> host;
-    std::atomic<FxSlotProc*> spare { nullptr };
+    std::atomic<FxSlotProc*> spare { nullptr }, hostSpent { nullptr };
     std::atomic<bool> hosted { false };
+    int hostFor = 0; // (provision's: the program it was last made for)
     float tw[2][256] = {};
     int lat = 0;
     PdcSlot testLine, userDry, bypassLine;
@@ -294,7 +304,12 @@ private:
     float fzEnv = 0, fzTl[2] = {}, fzTh[2] = {};
     float fzLast[4] = { -1, -1, -1, -1 };
     // DOUBLER: the second take, a line of the track (mono) read 10..45 ms late and wandering; its tone; its wander's state
-    DelayLine dbl;
+    // (its line, and the two a MULTIMODE's combs run on: made for these two alone)
+    struct Lines { DelayLine dbl; std::vector<float> comb; explicit Lines(double sr); };
+    std::unique_ptr<Lines> lines;
+    std::atomic<Lines*> linesStore { nullptr };
+    bool linesAsked = false; // (the thread that makes them)
+    void takeLines();
     Biquad dblLp;
     double dblPh[2] = { 0, 0.37 }, dblDrift = 0, dblDriftT = 0, dblNow = -1;
     uint32_t dblRs = 0x2545F491u;

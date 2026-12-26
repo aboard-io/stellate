@@ -56,6 +56,7 @@ struct Pool {
     double sr = 48000;
     int slots = 0;
     Slot slot[maxVoices];
+    size_t each = 0; // (bytes, once one is made)
     std::atomic<int> n { 0 }; // voices made (the message thread makes them, then says so)
     std::atomic<uint64_t> used { 0 };
     uint64_t seenUsed = 0;                                   // (the message thread's: when it last saw a note play it)
@@ -73,7 +74,10 @@ struct Pool {
 struct Registry {
     std::vector<std::shared_ptr<Pool>> pools;
     // every BUILT operator of the song given its pool (made, or grown to the voices the song may ask of it)
-    void provision(Song& s, double sr);
+    void provision(Song& s, double sr, uint64_t clock); // (clock: the samples made so far)
+    std::vector<int> silent; bool fewer = false; // (there was no memory left: the tracks that have no voice, and whether some have fewer)
+    size_t lacked = 0;                           // (and what all of those voices would take)
+    bool others(uint64_t clock); // are there pools still that no song has? (one that is quiet is let go)
 };
 
 } // namespace built

@@ -3,13 +3,14 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
+import {take} from './banks.mjs';
 const require = createRequire(import.meta.url), K = require('../ui/os/doc/clips.js'), A = require('../ui/clip-analysis.js');
 await import('../ui/export-core.js');
 const X = globalThis.S88Export, wasm = readFileSync(new URL('../ui/s88engine.wasm', import.meta.url)), RATE = 48000, ok = t => console.log('ok   ' + t);
 const engine = async () => X.openEngine(require('../ui/s88engine.js'), { wasm: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) }, RATE);
 const eng = await engine(), rates = new Map(), datas = new Map();
 const b64 = f => Buffer.from(f.buffer, f.byteOffset, f.byteLength).toString('base64');
-const put = (data, rate) => { const id = eng.call('audioPut', 0, { rate, name: 'T' }, b64(data)); assert.ok(id > 0); rates.set(id, rate); datas.set(id, data); return id; };
+const put = (data, rate) => { const id = take(eng, data, { rate, name: 'T' }); assert.ok(id > 0); rates.set(id, rate); datas.set(id, data); return id; };
 const T = { rate: id => rates.get(id), len: id => datas.get(id).length / 2 };
 const songOf = (clips, bpm = 120) => ({ v: 4, name: 'A', bpm, swing: 50, key: 0, scale: 'MINOR', master: 100, seed: 1, mix: { limiter: 0, consoleOn: 0, gain: 0 }, tracks: [{ name: 'VOX', mode: 4, level: 100, pan: 0, patterns: [{ name: 'A', len: 16, notes: [] }], clips }], scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 32 }], fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] });
 /** the track's own sound, left, before the master, over its gain */

@@ -58,6 +58,20 @@ const say = said => {
   clearTimeout(sayTimer);
   sayTimer = setTimeout(() => e.remove(), Math.max(4000, String(s).length * 70));
 };
+// what the engine has no memory for, and plays without (M.onLeft): each said once, until nothing is left out
+const LEFT = { effect: 'left-effect', send: 'left-send', instrument: 'left-instrument', notes: 'left-notes', transitions: 'left-transitions', delays: 'left-delays', sound: 'left-sound', take: 'left-take', loop: 'left-loop', work: 'left-work', song: 'left-song', edit: 'left-edit' };
+const toldLeft = /** @type {Set<string>} */ (new Set());
+M.onLeft = (list, now = false) => {
+  if (!list.length) return void toldLeft.clear();
+  const key = x => [x.kind, x.what, x.where].join('/'), fresh = list.filter(x => now || !toldLeft.has(key(x)));
+  if (!now) for (const x of fresh) toldLeft.add(key(x));
+  if (!fresh.length) return;
+  const words = fresh.slice(0, 2).map(x => msg(LEFT[x.kind] || 'left-work', { what: x.what, where: x.where }));
+  if (fresh.length > 2) words.push(msg('left-more', { n: fresh.length - 2 }));
+  say(words.join(' '));
+};
+// (the song needed more memory than an engine begins with, and has it)
+M.onGrown = mb => say(msg('memory-grown', { mb }));
 /** a change to the song: by the command that makes it (A.editBy, ui/os/app/shell.js) */
 const edit = (ops, label, merge) => { const n = Doc.errors.length, ok = A.editBy(ops, label, merge); if (!ok && Doc.errors.length > n) say(msg('daw-that-can-t-be-done-here')); return ok; };
 /** a command, by its name. True when it changed the song */

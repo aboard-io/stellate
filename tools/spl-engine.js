@@ -12,6 +12,7 @@ module.exports = async function offline(rate) {
   const text = (/** @type {string} */ s) => {
     const n = m.lengthBytesUTF8(s) + 1,
       p = m._malloc(n);
+    if (!p) throw new Error('no memory');
     m.stringToUTF8(s, p, n);
     return p;
   };

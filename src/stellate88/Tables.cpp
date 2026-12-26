@@ -1,4 +1,5 @@
 #include "Tables.h"
+#include "Heap.h"
 #include "Json.h"
 #include "S88Fft.h"
 #include <algorithm>
@@ -168,6 +169,7 @@ void buildMips(const WaveSet& w, const std::vector<std::vector<float>>& frames) 
         }
         for (int l = top[size_t(f)]; l < L; ++l) total += size_t(w.size(l));
     }
+    if (!heap::fits((total + size_t(F) * WaveSet::points + 1024) * sizeof(float), total * sizeof(float))) return w.go();
     auto mips = std::make_shared<std::vector<float>>(total, 0.f);
     auto loff = std::make_shared<std::vector<uint32_t>>(size_t(F) * size_t(L), 0u);
     auto rw = std::make_shared<std::vector<float>>(size_t(F) * WaveSet::points, 0.f);
@@ -242,6 +244,11 @@ const std::shared_ptr<const std::vector<float>>& silence() {
 }
 } // namespace
 
+size_t WaveSet::madeBytes() const {
+    size_t n = points;
+    for (int l = 0; l < nlev; ++l) n += size_t(size(l));
+    return size_t(frames) * n * sizeof(float) / (pts > points ? 4 : 1);
+}
 bool WaveSet::lacks() const { return place >= 0 && (!mips || mips == silence()); }
 void WaveSet::go() const {
     static const auto start = std::make_shared<const std::vector<uint32_t>>(size_t(maxCardFrames) * 11, 0u); // (every level at its beginning)
@@ -255,18 +262,20 @@ void WaveSet::come(std::vector<int16_t>&& pcm) const {
     const uint32_t was = used;
     ensure();
     used = was; // (a song asked for it, not this)
+    if (lacks()) std::vector<int16_t>().swap(pending->pcm);
 }
 
 void WaveSet::ensure() const {
     used = songTurn();
-    if (!pending || mips) return;
+    if (!pending || (mips && (mips != silence() || pending->pcm.empty()))) return; // (silent with its frames here: there was no memory for its waves)
     const std::lock_guard<std::mutex> hold(pending->mutex);
-    if (mips) return;
-    if (pending->pcm.empty()) return go();
+    if (mips && (mips != silence() || pending->pcm.empty())) return;
+    if (pending->pcm.empty() || !heap::fits(size_t(frames) * size_t(pts + 32) * sizeof(float))) return go();
     std::vector<std::vector<float>> fr(static_cast<size_t>(frames), std::vector<float>(static_cast<size_t>(pts)));
     for (int f = 0; f < frames; ++f)
         for (int i = 0; i < pts; ++i) fr[size_t(f)][size_t(i)] = float(pending->pcm[size_t(f) * size_t(pts) + size_t(i)]) / 32768.f;
     if (place >= 0) std::vector<int16_t>().swap(pending->pcm); // (they can be asked for again)
+    loff = nullptr;
     buildMips(*this, fr);
 }
 

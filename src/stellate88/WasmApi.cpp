@@ -38,6 +38,7 @@ std::vector<float> stems;      // (an export's: s88_stems)
 // Make the engine at the audio's rate, for blocks of up to block frames
 S88_API void s88_init(double sampleRate, int block) {
     maxBlock = block > 0 ? block : 128;
+    s88::heap::begin();
     if (!studio) studio = std::make_unique<s88::Studio>();
     studio->prepare(sampleRate, maxBlock);
     outL.assign(size_t(maxBlock), 0.f);
@@ -52,14 +53,18 @@ S88_API void s88_init(double sampleRate, int block) {
 
 // The sample library: samples.json's text and samples.wav's bytes, both in the heap. This, the wavetables and a card of
 // samples may be given their list alone: no bytes, and the size of the file's data. s88_need then says what is wanted of it
+// Whole, they are copied: 0, and what was there stays, if there is no room for that
+static bool bankFits(const uint8_t* bytes, int size) { return bytes == nullptr || size <= 0 || s88::heap::fits(size_t(size) + size_t(size) / 16, size_t(size)); }
 S88_API int s88_load_library(const char* json, const uint8_t* bytes, int size) {
     if (!studio) studio = std::make_unique<s88::Studio>();
+    if (!bankFits(bytes, size)) return 0;
     return studio->loadLibrary(json != nullptr ? json : "[]", bytes, size_t(size > 0 ? size : 0)) ? 1 : 0;
 }
 
 // The wavetable ROM: tables.json's text and tables.wav's bytes
 S88_API int s88_load_tables(const char* json, const uint8_t* bytes, int size) {
     if (!studio) studio = std::make_unique<s88::Studio>();
+    if (!bankFits(bytes, size)) return 0;
     return studio->loadTables(json != nullptr ? json : "{}", bytes, size_t(size > 0 ? size : 0)) ? 1 : 0;
 }
 
@@ -69,6 +74,7 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
     if (!studio) studio = std::make_unique<s88::Studio>();
     const std::string nm = name != nullptr ? name : "";
     if (size <= 0) { studio->dropCard(nm); return 0; }
+    if (!bankFits(bytes, size)) return 0;
     if (bytes == nullptr && studio->netAgain(nm)) return 1;
     if (bytes == nullptr) return studio->loadCard(nm, json != nullptr ? json : "{}", nullptr, size_t(size)); // (its list alone: Pieces.h)
     if (size >= 20 && (std::memcmp(bytes, "S88PNET1", 8) == 0 || std::memcmp(bytes, "S88PNET2", 8) == 0 || std::memcmp(bytes, "S88VOX4", 7) == 0)) {
@@ -82,6 +88,14 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
 S88_API const char* s88_call(const char* cmd, const char* argsJson) {
     if (!studio) { result = "null"; return result.c_str(); }
     bool ok = false;
+    if (const size_t n = argsJson ? std::strlen(argsJson) : 0; n > 100000) { // (a song, or a sound in letters: read only if there is room for it)
+        const s88::SongNeed need = s88::songNeed(argsJson, n);
+        if (!studio->makeRoom(need.doc + std::max(need.doc + need.reading(), 2 * need.song), need.piece())) { // (as Studio::songFits: said once, for all of it)
+            const s88::LeftOut l { cmd && (!std::strcmp(cmd, "setSong") || !std::strcmp(cmd, "replaceSong")) ? "song" : "edit", "", "" };
+            result = "{\"error\":\"" + s88::say(l) + "\"}";
+            return result.c_str();
+        }
+    }
     s88::Json args = s88::Json::parse(argsJson != nullptr ? argsJson : "[]", &ok);
     if (!ok || !args.isArray()) args = s88::Json::array();
     // Only the main browser worklet delegates its fixed takes. Export,
@@ -111,7 +125,10 @@ S88_API const char* s88_call(const char* cmd, const char* argsJson) {
     bool handled = false;
     studio->lacked = false;
     const s88::Json r = studio->call(cmd != nullptr ? cmd : "", args, handled);
+    result.clear();
+    result.shrink_to_fit(); // (the answer before: megabytes, sometimes)
     result = handled ? r.dump() : "null";
+    if (handled && !r.isNull() && result == "null") result = "{\"error\":\"" + s88::say({ "work", "an answer as long as that", "" }) + "\"}"; // (there was no room to write it)
     return result.c_str();
 }
 
@@ -250,12 +267,16 @@ S88_API const uint8_t* s88_tap_data() { return tapBuf.data(); }
 S88_API const char* s88_tap_error() { return tapErr.c_str(); }
 #ifdef __EMSCRIPTEN__
 // What the module's memory holds, in bytes, for a test and a meter: 0 all it has ever needed (its own data and stack, and
-// the heap to its highest point), 1 what is in use now of the heap, 2 its own data and stack
+// the heap to its highest point), 1 what is in use now of the heap, 2 its own data and stack, 3 the memory there is
 #include <malloc.h>
 #include <unistd.h>
 extern "C" char __heap_base;
+// the most the memory may ever be, in bytes (Heap.h; before s88_init). And room asked for, for a text that did not fit: 1, there is now
+S88_API void s88_heap_top(double most) { s88::heap::top(size_t(std::max(0.0, most))); }
+S88_API int s88_heap_ask(int bytes) { return studio && bytes > 0 && studio->makeRoom(size_t(bytes), size_t(bytes)) ? 1 : 0; }
 S88_API double s88_heap(int which) {
     const double own = double(reinterpret_cast<uintptr_t>(&__heap_base));
+    if (which == 3) return double(s88::heap::size());
     return which == 0 ? double(reinterpret_cast<uintptr_t>(sbrk(0))) : which == 1 ? double(mallinfo().uordblks) : own;
 }
 #endif

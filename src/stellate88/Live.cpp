@@ -46,11 +46,11 @@ const MangleDef& Engine::liveStage(int t, int lay, int i, MangleCtx& c) const {
 
 LiveRt& Engine::liveRt(int t, int lay) {
     TrackRt& rt = trk[size_t(t)];
-    return lay < 0 ? static_cast<LiveRt&>(rt) : rt.lay[lay].live;
+    return lay < 0 || !rt.layers ? static_cast<LiveRt&>(rt) : rt.layers->at[size_t(lay)].live;
 }
 
 void Engine::clearLayersLive(int t) {
-    for (auto& R : trk[size_t(t)].lay) R.live.clear();
+    for (auto& R : trk[size_t(t)].lays()) R.live.clear();
 }
 
 void Engine::liveCtx(int t, MangleCtx& c) const {
@@ -87,7 +87,7 @@ void Engine::emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at
     for (int i = 0; i < list.n; ++i) {
         const MNote& x = list.e[i];
         const uint64_t on = at + uint64_t(std::max(0.0, double(x.t) * stepSamples));
-        if (key >= 0 && !drum && x.n != key && x.n >= 0 && x.n < 128) trk[size_t(t)].kx[src][x.n] = trk[size_t(t)].kx[src][key]; // (the key's expression, on every note made of it)
+        if (key >= 0 && !drum && x.n != key && x.n >= 0 && x.n < 128) { const KeyExpr k = keyExprs.get(t, src, key); keyExprs.put(t, src, x.n) = k; } // (the key's expression, on every note made of it)
         const int fl = x.flags & (MNote::G | MNote::A);
         // a key down has room for its key up, or it is not struck: when that comes there may be none
         const bool ends = x.len >= 0, later = on > now;
@@ -103,7 +103,7 @@ void Engine::emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at
         else pushLive(on, ev::ON, t, x.n, x.v, fl, lay, own, src);
         if (drum) continue;
         if (ends) pushLive(on + uint64_t(std::max(1.0, double(x.len) * stepSamples - 2)), ev::OFF, t, x.n, 0, 0, lay, own);
-        else if (out != nullptr) *out = { x.n, on, own };
+        else if (out != nullptr) *out = { on, own, x.n };
     }
 }
 
@@ -129,7 +129,7 @@ void Engine::liveInTo(int t, int lay, int note, int vel, uint64_t at, int src) {
         int q = 0;
         while (q < L.nouts[note] && L.outs[note][q].own != own) ++q;
         if (q == 12) return; // (no place to keep it by)
-        L.outs[note][q] = { int16_t(note), at, own }; L.nouts[note] = uint8_t(std::max(int(L.nouts[note]), q + 1));
+        L.outs[note][q] = { at, own, int16_t(note) }; L.nouts[note] = uint8_t(std::max(int(L.nouts[note]), q + 1));
         striking = { .own = own, .src = uint8_t(src) };
         if (lay < 0) noteOn(t, note, vel, fl); else noteOnLayer(t, lay, note, vel, fl);
         striking = {};
@@ -229,7 +229,7 @@ void Engine::arpTicks(int n) {
     const double c0 = clock16(), sps = s16(), c1 = c0 + n / sps;
     for (int t = 0; t < S.nTracks; ++t) {
         arpTicksOf(t, -1, c0, c1);
-        for (int j = 0; j < maxLayers; ++j) if (trk[size_t(t)].lay[j].live.arpStage >= 0) arpTicksOf(t, j, c0, c1);
+        { int j = 0; for (auto& R : trk[size_t(t)].lays()) { if (R.live.arpStage >= 0) arpTicksOf(t, j, c0, c1); ++j; } }
     }
 }
 
@@ -262,10 +262,10 @@ void Engine::clearLive() {
     for (auto& src : keyRoutes) for (auto& r : src) r.n = 0; // (every key let go)
     for (auto& rt : trk) {
         bool held = rt.nheld > 0;
-        for (auto& R : rt.lay) held = held || R.live.nheld > 0;
+        for (auto& R : rt.lays()) held = held || R.live.nheld > 0;
         if (held) rt.barDirty = true;
         rt.LiveRt::clear();
-        for (auto& R : rt.lay) R.live.clear();
+        for (auto& R : rt.lays()) R.live.clear();
     }
 }
 
@@ -370,10 +370,11 @@ void Engine::keyDown(int src, int key, int vel, int fallback) {
         TrackRt& rt = trk[size_t(r.t[i])];
         const int n = r.note[i];
         rt.sustained[n] &= ~(1u << src);
-        rt.kx[src][n].on = rs_ != src;
-        std::copy(mpe.ch[src], mpe.ch[src] + XD_COUNT, rt.kx[src][n].v); // (what its channel said before it: the note starts there)
+        KeyExpr& own = keyExprs.put(r.t[i], src, n);
+        own.on = rs_ != src;
+        std::copy(mpe.ch[src], mpe.ch[src] + XD_COUNT, own.v); // (what its channel said before it: the note starts there)
         liveNoteOn(r.t[i], n, vel, src); // (recording: into each track it plays, section 59)
-        if (rs_ != src) for (int d = 0; d < XD_COUNT; ++d) recordExpr(src, r.t[i], n, d, rt.kx[src][n].v[d], true);
+        if (rs_ != src) for (int d = 0; d < XD_COUNT; ++d) recordExpr(src, r.t[i], n, d, mpe.ch[src][d], true);
     }
 }
 

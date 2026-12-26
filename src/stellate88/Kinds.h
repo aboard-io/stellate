@@ -11,6 +11,7 @@
 #include "BowPlayer.h"
 #include "Expr.h"
 #include "Net.h"
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 
@@ -187,8 +188,8 @@ struct Def {
 // an operator type's kind, or null for the first nine (OSC .. DRUM)
 const Def* defOf(int opType);
 // the operator's state for its kind: the model the note started as, and its sample function this block
-struct State {
-    alignas(16) unsigned char st[stateBytes];
+struct Play {
+    unsigned char* st = nullptr; // the model's own state, stateBytes (16-byte aligned)
     int opType = -1;
     int model = -1;
     Tick tick = nullptr;
@@ -214,6 +215,12 @@ struct State {
     }
     float opened(float x) { low += split * (x - low); more += near_ * (moreTo - more); loud += near_ * (loudTo - loud); return loud * (x + more * (x - low)); }
 };
+struct State : Play { // (with a state of its own, for a model run alone: a voice's operator borrows one, EngineImpl.h)
+    alignas(16) unsigned char own[stateBytes] = {};
+    State() { st = own; }
+    State(const State& o) : Play(o) { std::copy(o.own, o.own + stateBytes, own); st = own; }
+    State& operator=(const State& o) { Play::operator=(o); std::copy(o.own, o.own + stateBytes, own); st = own; return *this; }
+};
 // a copy's memory: the operator's own (and st) for one; else its state at u's place in the memory, and no memory of its own
 // where copy u of a unison of n starts in its cycle, when it is not by the dice: places found so that the sum starts as
 // loud as it goes on, at the note and its harmonics (evenly spread they cancel, all together they shout)
@@ -223,17 +230,17 @@ inline double apart(int n, int u) {
                                  { 0, .579f, .264f, .235f, .014f, .025f, .897f, .372f } };
     return double(AT[n < 1 ? 1 : n > 8 ? 8 : n][u & 7]);
 }
-inline Mem copyMem(State& s, float* buf, int u) { return s.nu > 1 ? Mem { nullptr, buf + u * int(stateBytes / sizeof(float)) } : Mem { buf, s.st }; }
-inline float tickCopy(State& s, float* buf, int u, float pm) { return s.tick(copyMem(s, buf, u), pm); }
-float tickBuilt(State& s, float* buf, float pm, float exc); // OP_BUILT tick with simultaneous FM/PM + physical excitation
+inline Mem copyMem(Play& s, float* buf, int u) { return s.nu > 1 ? Mem { nullptr, buf + u * int(stateBytes / sizeof(float)) } : Mem { buf, s.st }; }
+inline float tickCopy(Play& s, float* buf, int u, float pm) { return s.tick(copyMem(s, buf, u), pm); }
+float tickBuilt(Play& s, float* buf, float pm, float exc); // OP_BUILT tick with simultaneous FM/PM + physical excitation
 static_assert(8 * stateBytes <= memLen * int(sizeof(float)), "eight copies' states fit the operator's memory");
 // the model an operator of this type and wave plays takes unison
 bool takesUnison(int opType, int wave);
 // an operator of this type shapes its own loudness (section 70: FM6, FM4); and, playing, its note has died away
 bool ownsEnvelope(int opType);
-bool finished(State& s, float* buf, int opType);
-void noteOn(State& s, float* buf, const Ctl& c);  // the note's start: the memory zeroed, the model's start
-void control(State& s, float* buf, const Ctl& c); // a control block (a model changed under a held note starts again)
+bool finished(Play& s, float* buf, int opType);
+void noteOn(Play& s, float* buf, const Ctl& c);  // the note's start: the memory zeroed, the model's start
+void control(Play& s, float* buf, const Ctl& c); // a control block (a model changed under a held note starts again)
 // the table as the screen's (the lines of ui/model.js M.KINDS, one a kind)
 const char* jsTable();
 

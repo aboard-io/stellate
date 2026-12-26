@@ -28,6 +28,7 @@ struct AirSettings {
 class TapeAir {
 public:
     void prepare(double sr, int maxBlock);    // (off the audio thread)
+    void lend(float* line) { ring = line; }   // `room` floats of silence, or none: then it is still air
     // on: false, and it dies away in a moment. in: what the heads hear, n of each. The microphones, after it: L, R
     void run(int n, const AirSettings& s, bool on, const float* inL, const float* inR);
     bool busy() const { return power > 0; }   // something is in the air still
@@ -38,7 +39,10 @@ public:
 
 private:
     static constexpr int bits = 17, size = 1 << bits, mask = size - 1; // 2.7 s at 48 kHz: 900 m
-    std::vector<float> ring; // each speaker's last `size` samples
+public:
+    static constexpr size_t room = size_t(size) * airSpeakers;
+private:
+    float* ring = nullptr; // each speaker's last `size` samples
     uint32_t at = 0;
     double sr = 48000, wind = 0;
     float sway[8] = {}; // how the air moves, kept from one block to the next

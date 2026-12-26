@@ -1,6 +1,7 @@
 #include "Insert.h"
 #include "Taps.h"
 #include "PostOffice.h"
+#include "Net.h"
 #include "NetInsert.h"
 #include "Drone.h"
 #include "Tabletop.h"
@@ -43,14 +44,17 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     } else {
         aquarium.reset();
     }
-    dbl.init(size_t(sr * 0.08));
+    lines.reset();
+    delete linesStore.exchange(nullptr);
+    if (!lazyPack || linesAsked) { lines.reset(new Lines(sr)); mmf.xf.lend(lines->comb.data()); }
+    else mmf.xf.lend(nullptr);
     // (the pack's programs: at once, or, lazy, at the new rate if a song has asked for them already)
     delete packStore.exchange(nullptr);
     if (!lazyPack || packAsked.load(std::memory_order_acquire)) { if (!pks) pks.reset(new PackSet()); pks->prepare(sr, ring); }
     else pks.reset();
-    if (host) host->prepare(sr);
+    if (host) host->prepare(sr, hostFor);
     if (fourth::Unit* u = fourthU.load(std::memory_order_acquire)) u->prepare(sr);
-    if (FxSlotProc* sp = spare.load()) sp->prepare(sr);
+    if (FxSlotProc* sp = spare.load()) sp->prepare(sr, hostFor);
     if (mcm) mcm->prepare(sr);
     if (mc::Machine* m = mcNew.load()) m->prepare(sr);
     for (int i = 0; i < fxl::COUNT; ++i) { if (libs[i]) libs[i]->prepare(sr); if (fxl::Fx* f = libNew[i].load()) f->prepare(sr); }
@@ -81,18 +85,57 @@ void InsertProc::provisionRing(int t) {
     delete ringStore.exchange(r, std::memory_order_acq_rel);
 }
 
+// the effects that run on the pack: past HARMONIZER, all but those that have a program of their own
+bool InsertProc::packed(int t) {
+    switch (t) {
+    case INS_USER: case INS_CONVOLVER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER: case INS_AQUARIUM: case INS_MOTH: case INS_PITCHFIX: case INS_SURGICAL:
+    case INS_MULTIMODE: case INS_TEST_DELAY: return false;
+    case INS_SHOEBOX: return true;
+    default: return t >= INS_HARMONIZER && !fxl::isLib(t) && insertSendFx(t) == FX_OFF;
+    }
+}
+
+// Is what the slot asks for made already? (Reckon.h: then it takes nothing more.) An effect's settings are not in it, only
+// what makes it another: a program, an impulse, a rack's cables, how early a shadow is
+bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
+    if (s.type == INS_CONVOLVER) return cvKey == convKey(s);
+    if (s.type == INS_NOTICE) return noticeMade != nullptr && noticeMade->madeFor() == notice::lead(s.p[notice::EARLY], song.bpm, sr);
+    if (s.type != INS_USER) return true;
+    if (s.drone) return droneU.load(std::memory_order_acquire) != nullptr;
+    if (s.tabletop) return tabletopU.load(std::memory_order_acquire) != nullptr;
+    if (s.fourth) return fourthU.load(std::memory_order_acquire) != nullptr;
+    if (s.net) { const NetInsert* k_ = net.load(std::memory_order_acquire); const graph::Checked c = graph::check(*s.net); return !c.ok || (k_ != nullptr && k_->madeFor() == c.prog->key); }
+    if (s.prog < 0 || s.prog >= int(song.micro.size())) return true;
+    const mc::Prog& p = song.micro[size_t(s.prog)];
+    return !p.ok || p.hash == mcHash;
+}
+
 // the pack's programs, for a lazy insert, the first time a song asks for one (or a doomed one, or AUTO-TALENT, or
 // SHOEBOX's swell): made, prepared and reset here, off the audio thread, and taken up by process()
 void InsertProc::provisionPack(int t) {
     if (t == INS_MOTH || t == INS_PITCHFIX || t == INS_SURGICAL) { provisionRing(t); return; } // pad strips too
-    if (t == INS_WEATHER || t == INS_AQUARIUM) return;
+    if (t == INS_DOUBLER || t == INS_MULTIMODE) { provisionLines(t); return; }
     if (fxl::isLib(t)) { provisionLib(t); return; }
-    if (!packLazy || t < INS_HARMONIZER || (insertSendFx(t) != FX_OFF && t != INS_SHOEBOX)) return;
+    if (!packLazy || !packed(t)) return;
     if (packAsked.exchange(true, std::memory_order_acq_rel)) return;
     auto* q = new PackSet();
     q->prepare(sr, ring);
     q->reset();
     delete packStore.exchange(q, std::memory_order_acq_rel);
+}
+
+InsertProc::Lines::Lines(double sr) : comb(size_t(2 * isd::XFilter::LINE), 0.f) { dbl.init(size_t(sr * 0.08)); }
+
+void InsertProc::provisionLines(int t) {
+    if ((t != INS_DOUBLER && t != INS_MULTIMODE) || !packLazy || linesAsked) return;
+    linesAsked = true;
+    delete linesStore.exchange(new Lines(sr), std::memory_order_acq_rel);
+}
+
+void InsertProc::takeLines() {
+    if (lines) return;
+    lines.reset(linesStore.exchange(nullptr, std::memory_order_acq_rel));
+    if (lines) mmf.xf.lend(lines->comb.data());
 }
 
 void InsertProc::provisionLib(int t) {
@@ -111,7 +154,7 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
         if (!noticeMade) { noticeMade = new AdvanceNotice(sr); noticeMade->provision(s, song.bpm); noticeStore.store(noticeMade); }
         else noticeMade->provision(s, song.bpm);
     }
-    if (insertCanLate(s, song, sr)) bypassLine.make(2);
+    if (insertCanLate(s, song, sr)) bypassLine.make(2, s.type == INS_USER && s.net ? std::max(8191, insertMostLate(s, song, sr)) : insertMostLate(s, song, sr));
     if (s.type == INS_USER && s.drone) {
         drone::Unit* k_ = droneU.load(std::memory_order_acquire); if (k_ == nullptr) k_ = new drone::Unit();
         k_->provision(*s.drone, sr); droneU.store(k_, std::memory_order_release); return;
@@ -134,7 +177,7 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     if (s.type != INS_USER || s.prog < 0 || s.prog >= int(song.micro.size())) return;
     const mc::Prog& p = song.micro[size_t(s.prog)];
     if (!p.ok || p.hash == mcHash) return;
-    if (p.latency > 0 || p.late.k >= 0 || p.late.lo > 0 || p.late.samples > 0) userDry.make(2);
+    if (p.latency > 0 || p.late.k >= 0 || p.late.lo > 0 || p.late.samples > 0) userDry.make(2, s.net ? PDC_CAP - 1 : insertMostLate(s, song, sr));
     mcHash = p.hash;
     delete mcOld.exchange(nullptr, std::memory_order_acq_rel); // (the one the audio thread let go of)
     auto* m = new mc::Machine();
@@ -143,10 +186,13 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     delete mcNew.exchange(m, std::memory_order_acq_rel); // (one made before and not yet taken up: never seen, freed)
 }
 
+uint64_t InsertProc::convKey(const InsertSlot& s) const {
+    return (uint64_t(s.mode) + 1) * 1469598103934665603ull ^ (s.mode >= CONV_SAMPLE ? uint64_t(reinterpret_cast<uintptr_t>(s.irData.get())) + uint64_t(s.irRate) : 0) ^ uint64_t(sr);
+}
 void InsertProc::provisionConv(const InsertSlot& s) {
     if (s.type != INS_CONVOLVER) return;
     const bool own = s.mode >= CONV_SAMPLE;
-    const uint64_t key = (uint64_t(s.mode) + 1) * 1469598103934665603ull ^ (own ? uint64_t(reinterpret_cast<uintptr_t>(s.irData.get())) + uint64_t(s.irRate) : 0) ^ uint64_t(sr);
+    const uint64_t key = convKey(s);
     if (key == cvKey) return;
     cvKey = key;
     std::vector<std::vector<float>> ir;
@@ -161,11 +207,13 @@ void InsertProc::provisionConv(const InsertSlot& s) {
 }
 
 void InsertProc::provision(int t) {
-    if (insertSendFx(t) == FX_OFF || hosted.load(std::memory_order_acquire) || spare.load(std::memory_order_acquire)) return;
+    const int want = insertSendFx(t);
+    if (want == FX_OFF || want == hostFor) return;
+    delete hostSpent.exchange(nullptr, std::memory_order_acq_rel); // (the one the audio thread let go of)
+    hostFor = want;
     auto* f = new FxSlotProc();
-    f->prepare(sr);
-    FxSlotProc* none = nullptr;
-    if (!spare.compare_exchange_strong(none, f)) delete f;
+    f->prepare(sr, want);
+    delete spare.exchange(f, std::memory_order_acq_rel);
 }
 
 void InsertProc::reset() {
@@ -215,7 +263,7 @@ void InsertProc::reset() {
     fzEnv = 0;
     fzTl[0] = fzTl[1] = fzTh[0] = fzTh[1] = 0;
     for (float& f : fzLast) f = -1;
-    dbl.clear();
+    if (lines) lines->dbl.clear();
     dblPh[0] = 0; dblPh[1] = 0.37; dblDrift = 0; dblDriftT = 0; dblNow = -1; dblRs = 0x2545F491u; dblLast = -1;
     tone.reset();
     hold[0] = hold[1] = 0;
@@ -261,6 +309,25 @@ int insertLatency(const InsertSlot& s, const Song& song, double sr) {
     if (s.type == INS_USER) return s.prog >= 0 && s.prog < int(song.micro.size()) ? microLatency(song.micro[size_t(s.prog)], s.p, sr) : 0;
     if (s.type == INS_LIMITER) return fxl::limiterLook(s.p[3], sr); // (section 71: LOOK, its look-ahead)
     return bendLatency(s, sr); // (every other native type: see Insert.h)
+}
+int insertMostLate(const InsertSlot& s, const Song& song, double sr) {
+    int most = insertLatency(s, song, sr);
+    if (s.type == INS_PITCHFIX) for (int r = 0; r < 4; ++r) most = std::max(most, intone::Fix::delay(sr, float(r)));
+    if (s.type == INS_LIMITER) most = std::max(fxl::limiterLook(0, sr), fxl::limiterLook(100, sr));
+    if (s.type == INS_USER && !s.net && s.prog >= 0 && s.prog < int(song.micro.size())) {
+        float least[16] = {}, full[16];
+        std::fill_n(full, 16, 100.f);
+        const mc::Prog& p = song.micro[size_t(s.prog)];
+        most = std::max(microLatency(p, least, sr), microLatency(p, full, sr));
+    }
+    return std::max(most, 8); // (a curve's few samples, once it has a MIX or a DRIVE)
+}
+int insertKind(const InsertSlot& s, const Song& song, double sr) {
+    if (s.type == INS_OFF) return 0;
+    // (a USER insert is any of five things, and a rack in one needs a longer line the later it is)
+    const int which = s.type != INS_USER ? 0 : s.drone ? 1 : s.tabletop ? 2 : s.fourth ? 3 : s.net ? 4 : 5;
+    const int late = which == 4 ? PdcLine::room(std::max(8191, insertMostLate(s, song, sr))) : 0;
+    return s.type | which << 8 | late << 12;
 }
 bool insertCanLate(const InsertSlot& s, const Song& song, double sr) {
     if (insertLatency(s, song, sr) > 0) return true;
@@ -770,6 +837,9 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         // speed wandering as a second tape machine's would (two slow wows and a seeded drift: DEPTH, up to about 15
         // cents), a little duller (TONE); the original towards one side and the double towards the other (SPREAD), each
         // equal-power. MIX brings the double in: at 0 the track is as it was.
+        takeLines();
+        if (!lines) break; // (not made yet: dry)
+        DelayLine& dbl = lines->dbl;
         const uint32_t sd = seed;
         if (dblLast < 0) { dblRs = sd | 1u; dblLast = 0; }
         float tonePrev = -1, oc = 0, os = 1, dc = 1, ds = 1;
@@ -832,10 +902,12 @@ void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Cloc
     }
     const int fxT = insertSendFx(type);
     if (!pks && (fxT == FX_OFF || type == INS_SHOEBOX)) return; // (the pack's programs not made yet: dry)
-    if (fxT != FX_OFF && !host) {
-        if (FxSlotProc* sp = spare.exchange(nullptr, std::memory_order_acq_rel)) { host.reset(sp); host->reset(); hosted.store(true, std::memory_order_release); }
-        else return; // (not made yet: dry)
-    }
+    if (fxT != FX_OFF && hostSpent.load(std::memory_order_acquire) == nullptr)
+        if (FxSlotProc* sp = spare.exchange(nullptr, std::memory_order_acq_rel)) {
+            hostSpent.store(host.release(), std::memory_order_release);
+            host.reset(sp); host->reset(); hosted.store(true, std::memory_order_release);
+        }
+    if (fxT != FX_OFF && !host) return; // (not made yet: dry)
     float g = 1;
     if (fxT != FX_OFF) {
         FxSlot fs;
@@ -1133,9 +1205,10 @@ struct InsertNative final : mc::Native {
         s.type = t;
         s.mode = mode;
         for (int q = 0; q < std::max(16, insertKnobs(t)); ++q) s.p[q] = insertUnset(t, q);
-        ip.prepare(rate, true, false, false);
+        ip.prepare(rate, true, true, true); // (what its own type runs on, and no more)
         ip.provision(t);
         ip.provisionRing(t);
+        ip.provisionPack(t);
         ip.provisionConv(s);
         ip.provisionLib(t);
     }
@@ -1192,6 +1265,7 @@ void InsertProc::convolver(const InsertSlot& s, float* L, float* R, int n, float
 // MULTIMODE (section 50): P1 CUTOFF (20 Hz .. 20 kHz, as an octave scale), P2 RESONANCE, P3 SHAPE, P4 DRIVE (into the
 // filter, tanh, its level given back); its mode the type
 void InsertProc::multimode(const InsertSlot& s, float* L, float* R, int n, float target, float wk) {
+    takeLines();
     const int m = std::clamp(s.mode + 1, 1, isd::FILTER_COUNT - 1);
     const float* p = s.p;
     const double fc = std::min(20 * s88m::pow(2.0, double(clampf(p[0], 0, 100)) / 100 * 9.97), sr * 0.45);

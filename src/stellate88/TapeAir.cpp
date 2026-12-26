@@ -19,7 +19,6 @@ float soft(float x) { return x / std::sqrt(1 + x * x); }
 void TapeAir::prepare(double rate, int block) {
     sr = rate;
     for (auto* v : { &L, &R, &hearL, &hearR }) v->assign(size_t(std::max(1, block)), 0.f);
-    ring.assign(size_t(size) * airSpeakers, 0.f);
     hg = float(s88m::tan(PI2 / 2 * 150 / sr)); { const float k = 1.3f; ha = 1 / (1 + hg * (hg + k)); hb = k; }
     for (int s = 0; s < airSpeakers; ++s) { pg[s] = float(s88m::tan(PI2 / 2 * RES[s] / sr)); pb[s] = 0.55f; pa[s] = 1 / (1 + pg[s] * (pg[s] + pb[s])); }
     at = 0; wind = 0; power = 0; std::fill(std::begin(sway), std::end(sway), 0.f);
@@ -55,14 +54,14 @@ float TapeAir::read(int s, double d) const { // (four points, as a head reads)
     const double x = double(at & mask) + size - d;
     const long i = long(x);
     const float t = float(x - double(i));
-    const float* r = ring.data() + size_t(s) * size;
+    const float* r = ring + size_t(s) * size;
     const float a = r[(i - 1) & mask], b = r[i & mask], c = r[(i + 1) & mask], e = r[(i + 2) & mask];
     return b + 0.5f * t * (c - a + t * (2 * a - 5 * b + 4 * c - e + t * (3 * (b - c) + e - a)));
 }
 
 void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const float* inR) {
     n = std::min(n, int(L.size()));
-    on = on && s.any();
+    on = on && s.any() && ring != nullptr;
     if (!on && power <= 0) { for (auto* v : { &L, &R, &hearL, &hearR }) std::fill_n(v->data(), n, 0.f); for (auto& v : speaker) v = 0; for (auto& v : mic) v = 0; return; }
     // ---- where everything stands
     const auto toward = [](const AirSpeaker& q, V3 d, double l) { // (a box on a stand: loudest to its front)
@@ -127,7 +126,7 @@ void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const 
         const float x = (inL[i] + inR[i]) * 0.6f + all * amp + 1e-18f;
         for (int a = 0; a < airSpeakers; ++a) {
             Voice& v = V[a];
-            float* out = ring.data() + size_t(a) * size + (at & mask);
+            float* out = ring + size_t(a) * size + (at & mask);
             v.level += ((s.speakers[a].on ? gainOf(s.speakers[a].level) : 0) - v.level) * lp;
             if (v.level < 1e-6f) { *out = 0; v.level = 0; continue; }
             // (three state-variable filters, trapezoidal: its low end, its own note, its top)
@@ -151,7 +150,7 @@ void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const 
     }
     for (int k = 0; k < count; ++k) if (list[k].p->want <= 0 && list[k].p->g < 1e-5f) { list[k].p->on = false; list[k].p->g = 0; }
     if (power <= 0) { // (quiet: nothing is left for the next time)
-        std::fill(ring.begin(), ring.end(), 0.f);
+        std::fill_n(ring, room, 0.f);
         for (auto& a : P) for (auto& p : a) p = Path {};
         for (auto& v : V) { v = Voice {}; cone(v); }
         for (auto& e : E) e = Ear {};

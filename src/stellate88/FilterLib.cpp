@@ -163,7 +163,7 @@ void XFilter::reset() {
     std::memset(q, 0, sizeof q);
     ph = 0;
     light = 0;
-    if (lineUsed) { std::memset(line, 0, sizeof line); lineUsed = false; }
+    if (lineUsed) lend(line);
     w = 0;
 }
 
@@ -174,7 +174,7 @@ void XFilter::flush() {
 
 void XFilter::split() {
     for (int i = 0; i < 16; ++i) st[1][i] = st[0][i];
-    if (lineUsed) std::memcpy(line[1], line[0], sizeof line[0]);
+    if (lineUsed) std::memcpy(line + LINE, line, sizeof(float) * LINE);
 }
 
 // the coefficients both channels share, from the control values: once a sample while they glide, else once a block
@@ -521,12 +521,13 @@ float XFilter::run(int ch, float x) {
         return v * 0.5f;
     }
     case FILTER_COMBP: case FILTER_COMBN: case FILTER_FLANGE: {
+        if (line == nullptr) return x;
         lineUsed = true;
         float rp = float(w) - c[3];
         if (rp < 0) rp += float(LINE);
         const int i0 = int(rp), i1 = (i0 + 1) & (LINE - 1);
         const float f = rp - float(i0);
-        float* L = line[ch];
+        float* L = line + ch * LINE;
         const float d = L[i0] + (L[i1] - L[i0]) * f;
         float v, out;
         if (type == FILTER_FLANGE) {

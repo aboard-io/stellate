@@ -46,6 +46,8 @@ Run generations(const Song& song, const std::vector<int16_t>& dry, int count, in
         procs[k].provisionRing(r.inserts[size_t(k)].type);
         procs[k].provisionPack(r.inserts[size_t(k)].type);
     }
+    InsertProc* chained[maxInserts];
+    for (int k = 0; k < maxInserts; ++k) chained[k] = &procs[k];
     LossInserts chain;
     chain.make(block);
     Looper::Ctx c;
@@ -65,7 +67,7 @@ Run generations(const Song& song, const std::vector<int16_t>& dry, int count, in
         c.n = int(std::min<long>(block, long(count + 1) * FRAMES + 2 - done));
         chain.attach(lp.memory(0), r.nInserts > 0);
         lp.process(c, nullptr, nullptr, ol, orr);
-        chain.run(lp.memory(0), l, r.inserts.data(), r.nInserts, procs, song, ctx, SR, 7);
+        chain.run(lp.memory(0), l, r.inserts.data(), r.nInserts, chained, song, ctx, SR, 7);
         c.p0 += c.n / c.sps;
         done += c.n;
         // a generation is read once the next pass has given back what the inserts still held (two blocks on)

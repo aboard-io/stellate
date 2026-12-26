@@ -12,6 +12,7 @@
 // latest up to IDLE bytes of it, so that an undo or a sound tried and put back is there at once; the rest is let go.
 // The app and the plug-ins read the whole files, as they always did (Sample::at and WaveSet::place are -1), and all this is idle.
 #pragma once
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -40,7 +41,12 @@ struct Pieces {
     // the nets that sing and speak, megabytes each, that most songs have no use for
     struct Net { const char* file; uint32_t used; bool in, refused; } nets[3] = {
         { "cards/singer.bin", 0, false, false }, { "cards/singer-man.bin", 0, false, false }, { "cards/vox-ml.bin", 0, false, false } };
-    void want(const std::string& file, size_t at, size_t bytes) {
+    // what there was no memory for: not asked for again until there may be (Studio::idle)
+    struct Refused { std::string file; size_t at, bytes, need; std::string name; uint32_t turn; };
+    std::vector<Refused> refused;
+    bool isRefused(const std::string& file, size_t at, uint32_t turn = 0) { for (auto& r : refused) if (r.at == at && r.file == file) { r.turn = std::max(r.turn, turn); return true; } return false; }
+    void want(const std::string& file, size_t at, size_t bytes, uint32_t turn = 0) {
+        if (isRefused(file, at, turn)) return;
         for (const Piece& p : out) if (p.at == at && p.bytes == bytes && p.file == file) return;
         out.emplace_back(); out.back().id = ++ids; out.back().file = file; out.back().at = at; out.back().bytes = bytes;
     }

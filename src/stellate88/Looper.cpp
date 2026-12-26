@@ -24,14 +24,25 @@ inline bool bit(const uint64_t* b, long f) { return ((b[f >> 6] >> (f & 63)) & 1
 inline void setBit(uint64_t* b, long f) { b[f >> 6] |= uint64_t(1) << (f & 63); }
 } // namespace
 
-void Looper::setBuffers(int k, void* mem, long cap) {
-    if (!ok(k) || mem == nullptr || cap <= 0) return;
+void Looper::setPages(int k, void* mem, long frames) {
+    if (ok(k) && mem != nullptr && L[k].cap > 0) L[k].memory.attach(static_cast<int16_t*>(mem), std::min(frames, L[k].cap));
+}
+
+void Looper::setBuffers(int k, void* mem, long cap, bool pages) {
+    if (!ok(k)) return;
     Loop& l = L[k];
+    if (mem == nullptr) { // (given back: not if it has begun again meanwhile)
+        if (l.state != LP_EMPTY || l.pend >= 0 || l.canUndo || l.canRedo) return;
+        l.buf = l.undo = nullptr; l.touched = nullptr; l.cap = 0;
+        l.memory.attach(nullptr, 0);
+        return;
+    }
+    if (cap <= 0) return;
     l.buf = static_cast<int16_t*>(mem);
     l.undo = l.buf + 2 * cap;
     l.touched = reinterpret_cast<uint64_t*>(l.buf + 4 * cap);
     l.cap = cap;
-    l.memory.attach(reinterpret_cast<int16_t*>(l.touched + loopUndoLayers * l.words()), cap);
+    l.memory.attach(pages ? reinterpret_cast<int16_t*>(l.touched + loopUndoLayers * l.words()) : nullptr, cap);
     l.state = LP_EMPTY; l.pend = -1; l.len = 0; l.steps = 0; l.job = -1;
     l.rev = l.free = l.oneBar = l.waitStart = false;
     resetUndo(l, false);

@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { resolve } from 'node:path';
 import { splRead } from '../tools/spl_files.mjs';
+import { take } from './banks.mjs';
 const require = createRequire(import.meta.url), at = f => new URL('../ui/' + f, import.meta.url), ok = t => console.log('ok   ' + t);
 const page = vm.createContext({ console }); page.window = page;
 for (const f of ['micro.js', 'micro-frame.js', 'spl.js', 'spl-bands.js', 'spl-effect.js']) vm.runInContext(readFileSync(at('os/core/' + f), 'utf8'), page);
@@ -23,7 +24,7 @@ const P = more => sheet.params.map(q => { const v = more[q.id]; if (v == null) r
 const real = (key, p) => page.S88Spl.controlNumber(id[key], p[id[key].k] / 100);
 const NOTES = { '2 bars': 8, '1 bar': 4, '1/2': 2, '1/4 dot': 1.5, '1/4': 1, '1/8 dot': 0.75, '1/4 trip': 2 / 3, '1/8': 0.5, '1/8 trip': 1 / 3, '1/16': 0.25, '1/32': 0.125 };
 
-const put = f => { const n = RATE * 40, x = new Float32Array(n * 2); for (let i = 0; i < n; ++i) x[i * 2] = x[i * 2 + 1] = f(i / RATE, i); const m = eng.call('audioPut', 0, { rate: RATE, name: 'T' }, Buffer.from(x.buffer).toString('base64')); assert.ok(m > 0); return m; };
+const put = f => { const n = RATE * 12, x = new Float32Array(n * 2); for (let i = 0; i < n; ++i) x[i * 2] = x[i * 2 + 1] = f(i / RATE, i); const m = take(eng, x, { rate: RATE, name: 'T' }); assert.ok(m > 0); return m; };
 const level = put(() => 0.5), tone = put(t => 0.4 * Math.sin(2 * Math.PI * 55 * t) + 0.1 * Math.sin(2 * Math.PI * 3000 * t));
 const TIMES = [0.5, 0.93, 1.4, 1.55, 2.2, 3.1], kick = put(t => { let v = 0; for (const h of TIMES) if (t >= h) v += 0.8 * Math.exp(-(t - h) / 0.09) * Math.sin(2 * Math.PI * 55 * (t - h)); return v; });
 /** the song: an audio track with the insert, and one more it can hear */

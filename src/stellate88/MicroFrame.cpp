@@ -223,7 +223,7 @@ std::vector<float> sampleImpulse(const float* x, size_t n, double rate, double s
 }
 
 // ---------------------------------------------------------------- the convolver
-void Convolver::build(const std::vector<std::vector<float>>& ir, int channels, const std::vector<int>& sizes, const std::vector<int>& until) {
+template <class Store> void ConvolverOf<Store>::build(const std::vector<std::vector<float>>& ir, int channels, const std::vector<int>& sizes, const std::vector<int>& until) {
     ch = std::max(1, channels);
     irCh = std::max(1, int(ir.size()));
     len = ir.empty() ? 0 : int(ir[0].size());
@@ -242,7 +242,7 @@ void Convolver::build(const std::vector<std::vector<float>>& ir, int channels, c
         L.K = (end - start + L.P - 1) / L.P;
         const int P = L.P, nb = P + 1;
         L.fft.init(2 * P);
-        L.H.assign(size_t(irCh * L.K * nb * 2), 0.0);
+        L.H.assign(size_t(irCh * L.K * nb * 2), Store(0));
         L.wr.assign(size_t(2 * P), 0.0); L.wi.assign(size_t(2 * P), 0.0);
         L.ar.assign(size_t(nb), 0.0); L.ai.assign(size_t(nb), 0.0); L.br.assign(size_t(nb), 0.0); L.bi.assign(size_t(nb), 0.0);
         for (int c = 0; c < irCh; ++c)
@@ -250,34 +250,34 @@ void Convolver::build(const std::vector<std::vector<float>>& ir, int channels, c
                 std::fill(L.wr.begin(), L.wr.end(), 0.0); std::fill(L.wi.begin(), L.wi.end(), 0.0);
                 for (int j = 0; j < P; ++j) { const int at = start + k * P + j; if (at < end) L.wr[size_t(j)] = ir[size_t(c)][size_t(at)]; }
                 L.fft.run(L.wr.data(), L.wi.data(), false);
-                double* h = &L.H[size_t(((c * L.K + k) * nb) * 2)];
-                for (int b = 0; b < nb; ++b) { h[2 * b] = L.wr[size_t(b)]; h[2 * b + 1] = L.wi[size_t(b)]; }
+                Store* h = &L.H[size_t(((c * L.K + k) * nb) * 2)];
+                for (int b = 0; b < nb; ++b) { h[2 * b] = Store(L.wr[size_t(b)]); h[2 * b + 1] = Store(L.wi[size_t(b)]); }
             }
-        L.X.assign(size_t(ch * L.K * nb * 2), 0.0);
-        L.in.assign(size_t(ch * 2 * P), 0.0);
+        L.X.assign(size_t(ch * L.K * nb * 2), Store(0));
+        L.in.assign(size_t(ch * 2 * P), Store(0));
         L.gain.assign(size_t(L.K), 1.0);
         ringNeed = std::max(ringNeed, L.O + 2 * P);
         lv.push_back(std::move(L));
         start = end;
     }
     R = pow2Above(std::max(ringNeed, 64));
-    ring.assign(size_t(ch * R), 0.0);
+    ring.assign(size_t(ch * R), Store(0));
     reset();
 }
 
-void Convolver::reset() {
+template <class Store> void ConvolverOf<Store>::reset() {
     std::fill(hist.begin(), hist.end(), 0.0);
-    std::fill(ring.begin(), ring.end(), 0.0);
-    for (Level& L : lv) { std::fill(L.X.begin(), L.X.end(), 0.0); std::fill(L.in.begin(), L.in.end(), 0.0); L.at = 0; L.fill = 0; }
+    std::fill(ring.begin(), ring.end(), Store(0));
+    for (Level& L : lv) { std::fill(L.X.begin(), L.X.end(), Store(0)); std::fill(L.in.begin(), L.in.end(), Store(0)); L.at = 0; L.fill = 0; }
     hp = 0; t = 0;
 }
 
-void Convolver::setDecay(double perSample) {
+template <class Store> void ConvolverOf<Store>::setDecay(double perSample) {
     for (Level& L : lv)
         for (int k = 0; k < L.K; ++k) L.gain[size_t(k)] = perSample > 0 ? exp2D(-perSample * double(L.O + k * L.P) * LOG2E) : 1.0;
 }
 
-double Convolver::macsPerSample() const {
+template <class Store> double ConvolverOf<Store>::macsPerSample() const {
     double w = CONV_HEAD * irCh;
     for (const Level& L : lv) {
         int lg = 0;
@@ -287,7 +287,7 @@ double Convolver::macsPerSample() const {
     return w;
 }
 
-void Convolver::tick(const double* x, double* y) {
+template <class Store> void ConvolverOf<Store>::tick(const double* x, double* y) {
     hp = (hp + CONV_HEAD - 1) & (CONV_HEAD - 1);
     const size_t rt = size_t(t & long(R - 1));
     for (int c = 0; c < ch; ++c) {
@@ -297,32 +297,32 @@ void Convolver::tick(const double* x, double* y) {
         const double* w = hs + hp;
         double a0 = 0, a1 = 0, a2 = 0, a3 = 0; // (four sums, in this order: the core's are the same)
         for (int j = 0; j < CONV_HEAD; j += 4) { a0 += h[j] * w[j]; a1 += h[j + 1] * w[j + 1]; a2 += h[j + 2] * w[j + 2]; a3 += h[j + 3] * w[j + 3]; }
-        double& rv = ring[size_t(c * R) + rt];
+        Store& rv = ring[size_t(c * R) + rt];
         y[c] = (a0 + a1) + (a2 + a3) + rv;
         rv = 0;
     }
     for (Level& L : lv) {
         const int P = L.P, nb = P + 1, M = 2 * P;
-        for (int c = 0; c < ch; ++c) L.in[size_t(c * M + P + L.fill)] = x[c];
+        for (int c = 0; c < ch; ++c) L.in[size_t(c * M + P + L.fill)] = Store(x[c]);
         if (++L.fill < P) continue;
         L.fill = 0;
         const long blockStart = t + 1 - P;
         // one FFT for both sides: left the real part, right the imaginary; their spectra parted after
-        double* in0 = &L.in[0];
-        double* in1 = ch > 1 ? &L.in[size_t(M)] : nullptr;
+        const Store* in0 = &L.in[0];
+        const Store* in1 = ch > 1 ? &L.in[size_t(M)] : nullptr;
         for (int j = 0; j < M; ++j) { L.wr[size_t(j)] = in0[j]; L.wi[size_t(j)] = in1 ? in1[j] : 0; }
         L.fft.run(L.wr.data(), L.wi.data(), false);
         for (int c = 0; c < ch; ++c) {
-            double* xs = &L.X[size_t(((c * L.K + L.at) * nb) * 2)];
+            Store* xs = &L.X[size_t(((c * L.K + L.at) * nb) * 2)];
             for (int k = 0; k < nb; ++k) {
                 const int mk = k == 0 ? 0 : M - k;
                 const double zr = L.wr[size_t(k)], zi = L.wi[size_t(k)], mr = L.wr[size_t(mk)], mi = L.wi[size_t(mk)];
-                if (ch == 1) { xs[2 * k] = zr; xs[2 * k + 1] = zi; }
-                else if (c == 0) { xs[2 * k] = (zr + mr) * 0.5; xs[2 * k + 1] = (zi - mi) * 0.5; }
-                else { xs[2 * k] = (zi + mi) * 0.5; xs[2 * k + 1] = (mr - zr) * 0.5; }
+                if (ch == 1) { xs[2 * k] = Store(zr); xs[2 * k + 1] = Store(zi); }
+                else if (c == 0) { xs[2 * k] = Store((zr + mr) * 0.5); xs[2 * k + 1] = Store((zi - mi) * 0.5); }
+                else { xs[2 * k] = Store((zi + mi) * 0.5); xs[2 * k + 1] = Store((mr - zr) * 0.5); }
             }
         }
-        for (int c = 0; c < ch; ++c) { double* in = &L.in[size_t(c * M)]; for (int j = 0; j < P; ++j) in[j] = in[j + P]; }
+        for (int c = 0; c < ch; ++c) { Store* in = &L.in[size_t(c * M)]; for (int j = 0; j < P; ++j) in[j] = in[j + P]; }
         // each side's sum of products, then both back in one inverse FFT (left real, right imaginary)
         for (int c = 0; c < ch; ++c) {
             double* ar = c == 0 ? L.ar.data() : L.br.data();
@@ -332,11 +332,11 @@ void Convolver::tick(const double* x, double* y) {
             for (int k = 0; k < L.K; ++k) {
                 int slot = L.at - k;
                 if (slot < 0) slot += L.K;
-                const double* xk = &L.X[size_t(((c * L.K + slot) * nb) * 2)];
-                const double* hk = &L.H[size_t(((hc * L.K + k) * nb) * 2)];
+                const Store* xk = &L.X[size_t(((c * L.K + slot) * nb) * 2)];
+                const Store* hk = &L.H[size_t(((hc * L.K + k) * nb) * 2)];
                 const double g = L.gain[size_t(k)];
                 for (int b = 0; b < nb; ++b) {
-                    const double pr = xk[2 * b] * hk[2 * b] - xk[2 * b + 1] * hk[2 * b + 1], pi = xk[2 * b] * hk[2 * b + 1] + xk[2 * b + 1] * hk[2 * b];
+                    const double xr = xk[2 * b], xi = xk[2 * b + 1], hr = hk[2 * b], hi = hk[2 * b + 1], pr = xr * hr - xi * hi, pi = xr * hi + xi * hr;
                     ar[b] += pr * g; ai[b] += pi * g;
                 }
             }
@@ -349,12 +349,36 @@ void Convolver::tick(const double* x, double* y) {
         const double sc = 1.0 / double(M);
         for (int c = 0; c < ch; ++c) {
             const double* v = c == 0 ? L.wr.data() : L.wi.data();
-            double* rg = &ring[size_t(c * R)];
-            for (int j = 0; j < P; ++j) rg[size_t((blockStart + L.O + j) & long(R - 1))] += v[P + j] * sc;
+            Store* rg = &ring[size_t(c * R)];
+            for (int j = 0; j < P; ++j) rg[size_t((blockStart + L.O + j) & long(R - 1))] = Store(rg[size_t((blockStart + L.O + j) & long(R - 1))] + v[P + j] * sc);
         }
         L.at = L.at + 1 == L.K ? 0 : L.at + 1;
     }
     ++t;
+}
+
+template class ConvolverOf<double>;
+template class ConvolverOf<float>;
+
+size_t insertConvolverBytes(long len, int irCh, int ch, size_t& piece) {
+    size_t all = 4096, ring = 64;
+    piece = 0;
+    const auto add = [&](size_t n) { all += n + 16; piece = std::max(piece, n); };
+    long start = CONV_HEAD;
+    const auto &sizes = convolverSizes(), &until = convolverUntil();
+    for (size_t i = 0; i < sizes.size() && start < len; ++i) {
+        const long P = sizes[i], end = i + 1 < sizes.size() ? std::min(long(until[i]), len) : len;
+        if (end <= start) continue;
+        const size_t K = size_t((end - start + P - 1) / P), bins = K * size_t(P + 1) * 2;
+        add(size_t(irCh) * bins * sizeof(float)); // (the impulse's spectra)
+        add(size_t(ch) * bins * sizeof(float));   // (and the sound's)
+        add(size_t(ch * 2 * P) * sizeof(float));
+        all += size_t(P) * (4 + 4 + 2) * sizeof(double) + size_t(2 * P) * sizeof(int) + 256;
+        ring = std::max(ring, size_t(start + 2 * P));
+        start = end;
+    }
+    add(size_t(ch) * size_t(pow2Above(int(ring))) * sizeof(float));
+    return all;
 }
 
 // ---------------------------------------------------------------- the program's frames and convolutions

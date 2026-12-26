@@ -25,6 +25,7 @@ void tapeFromJson(Song& s, const Json& j) {
     s.table = TapeRoute {};
     if (!j.isObject()) return;
     TapeRoute& r = s.table;
+    r.here = true;
     TableSettings& t = r.set;
     t.on = j["on"].integer(1) != 0;
     t.run = j["run"].integer(1) != 0;
@@ -184,9 +185,12 @@ int Studio::tableAct(const std::string& act, double x) {
     double steps = 0, speed = 0;
     const long n = tableFrames(steps, speed);
     // (its memory comes as it records; asked for once now, so a device that has not got it says so before the first note)
-    const size_t all = size_t(n) * 4 + size_t(n / tapeCell) * sizeof(TapeCell) + (size_t(16) << 20);
+    // (what heads write on it and what a loss head hears are two more of it at the most, and there are the parts kept ready.
+    // A long one is not asked for all of that: it goes blank from where there is no more)
+    const size_t more = std::min(size_t(n) * 8 + (size_t(TapeReel::spares) << (TapeReel::partBits + 2)), 16 * heap::MB);
+    const size_t all = size_t(n) * 4 + size_t(n / tapeCell) * sizeof(TapeCell) + more;
     if (double(n) * 4 > double(takeRoom())) return -1;
-    { void* volatile p = std::malloc(all); if (!p) return -1; std::free(p); }
+    if (!heap::more(all, size_t(1) << 18)) { lack("work", "a tape as long as that"); return -1; }
     std::unique_ptr<TapeReel> r(TapeReel::make(n, false));
     if (!r || !r->supply()) return -1;
     r->steps = r->wholeSteps = steps;

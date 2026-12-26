@@ -16,8 +16,8 @@ static void check(bool ok, const char* what) { std::printf("%s %s\n", ok ? "  ok
 static double db(double v) { return 20 * std::log10(std::max(v, 1e-12)); }
 
 struct Rig {
-    TapeAir a; AirSettings s; std::vector<float> L, R; long made = 0; int block = 128;
-    Rig() { a.prepare(SR, 4096); }
+    TapeAir a; AirSettings s; std::vector<float> L, R, line; long made = 0; int block = 128;
+    Rig() : line(TapeAir::room) { a.prepare(SR, 4096); a.lend(line.data()); }
     void speaker(int k, double x, double y, double z = 0, float turn = 0, float level = 0.5f) { s.speakers[k].on = true; s.speakers[k].x = float(x); s.speakers[k].y = float(y); s.speakers[k].z = float(z); s.speakers[k].turn = turn; s.speakers[k].level = level; }
     void mic(int k, double x, double y, double z = 0, float level = 0.5f) { s.mics[k].on = true; s.mics[k].x = float(x); s.mics[k].y = float(y); s.mics[k].z = float(z); s.mics[k].level = level; }
     void run(double secs, const std::function<float(long)>& in = nullptr, bool on = true) {

@@ -290,6 +290,8 @@ int main(int argc, char** argv) {
     {
         auto run = [&](const RemixOpts& o, double secs, const std::function<float(long)>& src) {
             Remix r;
+            RemixRing ring(size_t(20 * SR), size_t(1.2 * SR));
+            r.lend(&ring);
             r.prepare(SR);
             Clock clk;
             clk.inc16 = 1 / (SR * 60 / 120 / 4); // 120 bpm

@@ -130,6 +130,7 @@ const sungJobs = (/** @type {AudioWorkletNode} */ owner) => ask(owner, { type: '
 const SOUNDS = /"(patch|kit|sounds|inserts|fx)"/, PLAY_WAITS = 400; // (ms, the most a Play waits for the sounds to be struck)
 const safari = /^((?!chrome|chromium|android|crios|fxios).)*safari/i.test(navigator.userAgent);
 const phone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches || (/** @type {any} */ (navigator).deviceMemory || 8) < 4;
+const MEMORY = phone ? 128 : 256; // (MB, the most an engine may take for a large song: it begins with 64, src/stellate88/Heap.h)
 const playing = () => !!(M.status && M.status.transport && M.status.transport.playing);
 /** @type {any} */
 let rehearsal = null, soon = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined), plays = 0;
@@ -137,7 +138,7 @@ let rehearsal = null, soon = /** @type {ReturnType<typeof setTimeout> | undefine
 async function stage({ seconds, ms, strikes }) {
   const rate = /** @type {AudioContext} */ (ctx).sampleRate, ac = new OfflineAudioContext(2, rate * seconds, rate);
   await ac.audioWorklet.addModule('s88engine.js?v=108'); await programs(ac);
-  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm: wasmBytes, rehearsal: { ms, strikes } } });
+  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm: wasmBytes, memory: MEMORY, rehearsal: { ms, strikes } } });
   n.connect(ac.destination);
   return { node: n, render: () => ac.startRendering() };
 }
@@ -450,7 +451,7 @@ const refused = (what, why) => log.warn('the engine refused ' + what, new Error(
 /** @param {AudioContext} ac @returns {{ node: AudioWorkletNode, ready: Promise<void>, failed: Promise<never> }} */
 function plug(ac) {
   const over = canTapSab() ? new Int32Array(new SharedArrayBuffer(8)) : null;
-  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { wasm: wasmBytes, over: over?.buffer } }); // (the input: the microphone, section 44)
+  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { wasm: wasmBytes, memory: MEMORY, turns: true, over: over?.buffer } }); // (the input: the microphone, section 44)
   if (over) flags.set(n, over);
   n.connect(ac === ctx ? speakers(ac) : ac.destination);
   let fail = (/** @type {Error} */ _) => {}; const failed = /** @type {Promise<never>} */ (new Promise((_, no) => { fail = no; })); failed.catch(() => {});
@@ -466,6 +467,7 @@ function plug(ac) {
       if (d.type === 'result') { const p = pending.get(d.id); if (p) { pending.delete(d.id); const r = d.data || JSON.parse(d.json); if (r?.error && Object.keys(r).length === 1) refused(p.what, r.error); p.done(r); } return; }
       if (d.type === 'ready') { started = true; return resolve(); }
       if (d.type === 'error') return stopped(new Error(d.message));
+      if (d.type === 'turn') return n.port.postMessage(d); // (its chores, between two blocks: ui/worklet.js)
       if (d.type === 'need') return void give(n.port, d.list);
       if (n !== node) { if (d.type === 'tap') n.port.postMessage({ ...d, type: 'tapReturn' }, [d.buf]); return; } // (one not yet heard, or no more)
       if (n === bare) return;
@@ -841,7 +843,7 @@ async function offline(/** @type {number} */ rate) {
   const r = await exportRoms(), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
   const [lib, tables] = await Promise.all([r.lib || M.bank('samples'), r.tables || M.bank('tables')].map(async f => inHand(await f)));
   const m = await G.S88Engine({ wasmBinary: r.wasm.slice(0), print() {}, printErr() {} });
-  const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+  const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, 128);
   const P = G.S88Engine.pieces(m), read = P.open({ lib, tables, cards: await Promise.all(r.cards.map(inHand)) });
   return {
@@ -904,7 +906,7 @@ window.S88Web = {
   /** @param {string} json @param {(steps:number)=>void} position @param {()=>void} ended */
   previewSong(json,position,ended){
     if(!ctx||!wasmBytes)throw new Error('Audio is still starting');
-    const n=new AudioWorkletNode(ctx,'s88',{numberOfInputs:0,outputChannelCount:[2],processorOptions:{wasm:wasmBytes}});
+    const n=new AudioWorkletNode(ctx,'s88',{numberOfInputs:0,outputChannelCount:[2],processorOptions:{wasm:wasmBytes,memory:MEMORY}});
     let playing=false;
     n.onprocessorerror=ended;
     n.port.onmessage=({data})=>{
@@ -942,7 +944,7 @@ window.S88Web = {
     const ac = /** @type {AudioContext} */ (ctx);
     start();
     const waves = await M.bank('tables');
-    const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm: wasmBytes } });
+    const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm: wasmBytes, memory: MEMORY } });
     let id = 0, gone = false;
     /** @type {Map<number, (x: any) => void>} */ const waiting = new Map();
     guests.add(n);

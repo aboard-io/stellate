@@ -766,6 +766,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         c.d = (target + 1) | hold << 8 | pick("slice", REMIX_SLICES, numRemixSlice, 0) << 12 | pick("curve", REMIX_CURVES, numRemixCurve, 1) << 16
               | amount << 20 | pick("edit", REMIX_EDITS, numRemixEdit, 0) << 27;
         c.u = uint32_t((o.has("seed") ? o["seed"] : r["seed"]).integer(1));
+        if (c.b > r["length"].integer(-1) && eng->remixLonger(REMIX_LEN16[c.b])) publish(); // (longer than any the song has, perhaps: its ring is made first)
         command(c);
         return true;
     }
@@ -855,7 +856,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         m.run(inL.data(), inR.data(), outL.data(), outR.data(), int(n), k, tr ? a[13][0].num(120) : 120, tr ? a[13][1].num(0) : 0, tr ? a[13][2].num(0) : 0);
         Json r = Json::array(), l = Json::array(), rr = Json::array();
         for (size_t i = 0; i < n; ++i) { l.push(Json(double(outL[i]))); rr.push(Json(double(outR[i]))); }
-        r.push(l); r.push(rr);
+        r.push(std::move(l)); r.push(std::move(rr));
         return r;
     }
     if (cmd == "tapWatch") { // (placeKind, index, slot, kind) -> { id, error }

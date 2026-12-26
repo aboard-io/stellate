@@ -46,6 +46,35 @@ struct VoiceExpr {
     float now[XD_COUNT] = { 0, 0, SLIDE_REST }; // glided over 4 ms; kept as they are once the note is let go
 };
 struct KeyExpr { bool on = false; float v[XD_COUNT] = { 0, 0, SLIDE_REST }; };
+// every key's own values that a hand has said something about lately, by its track, its channel and its note: one table
+// for the instrument, as few keys are ever down together. A key not in it is at rest. (A key takes the place of the one
+// in its row longest untouched.)
+class KeyExprs {
+public:
+    const KeyExpr& get(int t, int src, int n) const { const Place* p = find(id(t, src, n)); return p != nullptr ? p->k : rest; }
+    KeyExpr& put(int t, int src, int n) {
+        const int32_t who = id(t, src, n);
+        Place* p = const_cast<Place*>(find(who));
+        if (p == nullptr) {
+            Place* row = at + rowOf(who);
+            p = row;
+            for (int i = 1; i < WAYS; ++i) if (row[i].when < p->when) p = &row[i];
+            p->who = who;
+            p->k = KeyExpr();
+        }
+        p->when = ++clock;
+        return p->k;
+    }
+private:
+    static constexpr int ROWS = 64, WAYS = 6;
+    struct Place { int32_t who = -1; uint32_t when = 0; KeyExpr k; };
+    static int32_t id(int t, int src, int n) { return (t * 17 + src) * 128 + (n & 127); }
+    static size_t rowOf(int32_t who) { return size_t((uint32_t(who) * 2654435769u) >> 26) * size_t(WAYS); }
+    const Place* find(int32_t who) const { const Place* row = at + rowOf(who); for (int i = 0; i < WAYS; ++i) if (row[i].who == who) return &row[i]; return nullptr; }
+    Place at[ROWS * WAYS];
+    uint32_t clock = 0;
+    KeyExpr rest;
+};
 
 // the zones, and what each channel last said (the audio thread's)
 struct MpeState {

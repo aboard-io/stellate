@@ -43,6 +43,7 @@ struct WaveSet {
     // song uses the set, let go once its mips are made, and the mips when no song has it. -1: they came with the rest
     long place = -1;
     size_t storedBytes() const { return size_t(frames) * size_t(pts) * 2; }
+    size_t madeBytes() const; // and its waves, at most (a long frame's are some of that: Heap.h is asked again when it is known)
     mutable uint32_t used = 0;         // the turn (songTurn) a song last asked for it
     bool lacks() const;                // its frames are elsewhere: until they come it is silent
     // its frames come, and its waves let go, where the set is (what reads it holds its place): between two blocks only, on the thread

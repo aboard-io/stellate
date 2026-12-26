@@ -71,6 +71,7 @@ struct Program {
     int nums = 0, cost = 0;    // cost: slots of the pool a voice takes
     bool anyShared = false, anyOwn = false, anySelf = false; // anySelf: one of them plays by itself (Decl::self)
     int heavy = 0;             // how many heavy effects it has (UnitFx.h)
+    size_t voiceBytes = 0, sharedBytes = 0; // what a voice's units take, and the instrument's (Reckon.h; 0: nobody has counted)
     std::string key;           // two patches with one key have one Program
     unit::In input(int slot, int in) const;
 };

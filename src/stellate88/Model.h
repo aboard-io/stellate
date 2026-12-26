@@ -899,6 +899,7 @@ struct Track {
     //   A key (the screen's, MIDI's) counts from C1, 36: pad = (key - 36) mod pads(). So key 36 is pad 1 of any kit, and
     //   of a kit of 16, 44 is pad 9 and 51 pad 16; of a kit of 8, 44 is pad 1 again. (A KEY ZONE counts from its LOW key.)
     int pads() const { return std::clamp(int(kit.size()), minPads, maxPads); }
+    int kitPads() const { return kit.empty() ? 0 : pads(); } // (only a DRUMS track has a kit)
     int padOf(int note) const { const int n = pads(); return ((note % n) + n) % n; }
     int padOfKey(int key, int first = 36) const { return padOf(key - first); }
     const std::vector<Patch>& kitOf(int p) const { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].kit : kit; }
@@ -1099,9 +1100,29 @@ struct LossRoute {
     int nInserts = 0;
 };
 
+// A song's tracks: as many as it has, and no more (a Track is 20 KB, and a song is copied more than once as it is read).
+// Past them every slot reads as one track at rest that nobody writes.
+class Tracks {
+public:
+    Track& operator[](size_t i) { return i < at.size() ? at[i] : rest(); }
+    const Track& operator[](size_t i) const { return i < at.size() ? at[i] : rest(); }
+    size_t size() const { return at.size(); }
+    void size(int n) { at.resize(size_t(n)); }
+    Track* data() { return at.data(); }
+    const Track* data() const { return at.data(); }
+    Track* begin() { return at.data(); }
+    Track* end() { return at.data() + at.size(); }
+    const Track* begin() const { return at.data(); }
+    const Track* end() const { return at.data() + at.size(); }
+private:
+    static Track& rest();
+    std::vector<Track> at;
+};
+
 // ---- THE TAPE TABLE (docs/TAPE-TABLE.md): what its record heads hear (a track after its fader, -1 the mix, -2 nothing)
 // and what it sends to the effects
 struct TapeRoute {
+    bool here = false; // the song has a table (else nothing is made for one)
     TableSettings set;
     int from = -1;
     float sends[numFx] = {};
@@ -1124,7 +1145,7 @@ struct Song {
     int swingDiv = 16, key = 0;
     std::string scale = "MAJOR";
     std::array<float, 128> tune {}; bool retuned = false; // the song's tuning (song.tuning, 2b.4), each key a fractional note; for the sends' effects
-    std::array<Track, numTracks> tracks; // slots; the song has nTracks of them
+    Tracks tracks; // the song's nTracks
     int nTracks = 8;
     int loop[2] = { 0, 1 }; // the song's bars: 0 to the sections' end
     std::array<FxSlot, numFx> fx;
@@ -1159,6 +1180,7 @@ struct Song {
     // song's tempo (no points, or a scene looping). Neither: the steady clock, and an older stepped map's `tempo`
     TempoMap curve, lilt;
     int singers = 0;          // the tracks THE SINGER sings (SingerTrack.cpp)
+    bool noRing = false, noDelays = false; // (no memory for the transitions' ring, or the delays that line the tracks up: Parts.cpp)
     ScorePlay play;              // the score player (ScorePlayer.h)
     double bpmAt(int bar) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= bar) b = t.second; else break; } return b; }
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets

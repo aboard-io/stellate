@@ -30,6 +30,7 @@ public:
 
     // the song
     bool setSong(const std::string& json); // from the screen or a saved state
+    Json change(Json song); // (Studio.cpp)
     bool setSong(Json song);
     // the whole song replaced while it plays (COMPOSE's MIX IN, and its UNDO): the engine takes it at the next bar, the
     // arrangement's place kept (past the new song's end: its top); stopped, as setSong (docs/STELLATE88.md 34)
@@ -93,6 +94,7 @@ public:
     // ---- the budget's memory (section 22), tallied in one place: ROM holds the library and the table sets; RAM the
     // samples made on the machine (2 bytes a frame), the song's drawn tables (256 bytes a frame) and its cubes
     MemoryTally memory() const;
+    std::vector<LeftOut> leftOut() const; // what there is no memory for (Reckon.h): the song plays without it
     size_t ramRoom() const { return size_t(memory().room(MEM_RAM) / 2); } // sample frames that still fit
     // the frames a new sample kept at this rate may take: what RAM has, at most ten minutes
     size_t sampleRoom(double rate = 32000) const;
@@ -121,6 +123,7 @@ public:
     void sungMade(int ticket, const SungStore::Sound& made); // a fixed take from another thread, put in the song
     void sungNow(bool now); // now: each edit is finished before it returns, and what was waiting is finished here
     long takeRoom() const; // bytes free for them
+    long takesUsed() const; // and what they have
     int mediaVersion() const { return mediaVer; }
     // ---- THE LOOPER (section 60): loop k told what to do (a LoopAct's name); its buffers made the first time it records
     // (loopSecs of stereo at the engine's rate, its undo beside it). KEEP: loop k as a take, a clip on AUDIO track t at
@@ -203,6 +206,24 @@ private:
     bool partRoom(Piece& p);
     bool partCame(Piece& p, bool lost);
     void lookUp(Snapshot& s);
+    Need pieceNeed(const Piece& p) const;
+    void refusePiece(const Piece& p, const Need& need);
+    // ---- the memory there is (Heap.h)
+    std::vector<LeftOut> lacks;    // what was asked for and refused here (the engine has its own list)
+    bool lack(const char* kind, const std::string& what = "", const std::string& where = ""); // said once; false
+    void lacksNo(const char* kind) { lacks.erase(std::remove_if(lacks.begin(), lacks.end(), [&](const LeftOut& l) { return l.kind == kind; }), lacks.end()); }
+    size_t songBytes = 0;          // what one copy of the song takes: an edit makes two
+    bool editFits();
+    bool songFits(const SongNeed& n);
+    bool opened(const Json& song);
+    void handOver(std::unique_ptr<Snapshot> s); // to the engine; what it has no more use for, given back
+    int tries = 0;                 // how often what was left out is still asked for again (idle), since a person changed the song
+    void askAgain();
+    size_t leftAll() const;        // what all that was left out takes together
+    bool growing() const;          // the memory can be made larger yet, and will be: nothing is said to be left out until it was
+public:
+    bool makeRoom(size_t bytes, size_t piece); // for a text that comes in: what no song has any use for goes, and then the memory is made larger
+private:
     void letGo();
     uint32_t lastTurn = 0;                               // the last song made ready
     std::vector<std::weak_ptr<const uint32_t>> songs;    // and those made ready that are still held
@@ -238,7 +259,12 @@ private:
     void takeOnTrack(int id, int t, int in, double bpm); // (a recorded take, as a clip)
     int mediaVer = 0;
     void takeRecorded(); // (idle: a finished take onto its track as a clip)
-    std::unique_ptr<uint64_t[]> loopMem[numLoops]; // (THE LOOPER's buffers: Looper::bytes each, made once)
+    std::unique_ptr<uint64_t[]> loopMem[numLoops], lossMem[numLoops], lossOld[numLoops]; // (THE LOOPER's buffers: Looper::plainBytes, and pageBytes; each made once)
+    long loopCap[numLoops] = {}, lossCap[numLoops] = {}, lossShort[numLoops] = {}; // (in frames; lossShort: the length its pages were last too short for)
+    void lossPages(int k, long len);
+    void lendPages(int k);
+    bool loopGoing[numLoops] = {}; // (a cleared loop's memory is on its way back)
+    void loopRest(int k, const LoopStatus& l);
     int loopMedia[numLoops] = {};          // (61.5) each loop's take in the media store (0: none), as the song has it
     unsigned failedLoopVer[numLoops] = {}; // avoid retrying an oversized take every idle tick
     unsigned loopVer[numLoops] = {};       // the loop's version that take holds
@@ -267,7 +293,7 @@ private:
     struct LoopLoad { unsigned seq = 0; int k = 0; std::unique_ptr<std::vector<int16_t>> pcm; std::unique_ptr<float[]> at; std::unique_ptr<LossRecall> recall; };
     std::vector<LoopLoad> loopLoading;     // saved loops handed to the engine, freed once it has copied them
     unsigned loopLoadSeq = 0;
-    bool loopBuffers(int k);               // loop k's buffers, made the first time
+    bool loopBuffers(int k, double secs = 0); // loop k's buffers, made the first time, and its copy's when the song has one on it
     void loopsFromSong(const Json& old);   // song.loops (setSong): a loop the engine does not have, back; one taken out, gone
     struct CubeJob;
     std::unique_ptr<CubeJob> cubeJob;

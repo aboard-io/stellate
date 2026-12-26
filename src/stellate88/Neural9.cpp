@@ -37,6 +37,10 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     const float fm = blk.fm, drive = blk.drive, vlev = blk.vlev, bits = blk.bits, hr = blk.hr;
     const double dacInc = blk.dacInc;
     const int crush = blk.crush, filt = blk.filt, filt2 = blk.filt2;
+    for (int k = 0; k < 2; ++k) { // (a comb's lines, the first time the note needs them)
+        auto& f = k ? v.flt2 : v.flt;
+        if (isd::XFilter::combs(k ? filt2 : filt) && f.xf.line == nullptr && engine.lent->mems.take(v.combs[k], v.on)) f.xf.lend(v.combs[k]->buf);
+    }
     if (filt) v.flt.set(filt, blk.fc, blk.rr, engine.sr, blk.grit, blk.ramp, blk.shape);
     if (filt2) v.flt2.set(filt2, blk.fc2, blk.rr2, engine.sr, blk.grit, blk.ramp, blk.shape2);
     if (crush) v.crushLp.set(engine.sr / (2.0 * (crush + 1)), engine.sr); // the crush's anti-alias filter, at its Nyquist
@@ -66,10 +70,11 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     const bool n9MatAny = P.n9MatAny;
     const float n9EnvK = float(1.0 - s88m::exp(-1.0 / (0.004 * engine.sr)));
     for (int k=0;k<4;++k) {
-        auto& mic=v.ops[k].capture;
+        auto& mic=v.ops[k].mic;
         const auto type=P.ops[k].type;
-        if ((P.micPair || mic.ready) && Capture::supports(type))
-            mic.prepare(P,type,P.ops[k].wave,v.note,float(engine.sr));
+        if (!Capture::supports(type) || !(P.micPair || (mic && mic->ready))) continue;
+        if (!mic && engine.lent->mics.take(mic,v.on)) mic->ready=false;
+        if (mic) mic->prepare(P,type,P.ops[k].wave,v.note,float(engine.sr));
     }
     // (RackOuts.h) the AUX OUTs of the rack this voice plays that go to a GROUP: a bit each, and the voice's part of their buses
     const int auxGo = engine.currentVoiceOut() == nullptr && v.pad < 0 ? engine.auxRoute[v.t] : 0;
@@ -356,13 +361,13 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 float ol = 0.f, or_ = 0.f;
                 if (isSingingOp(o)) { const float pp = opPan[k]; if (ring) { sumL *= ringIn; sumR *= ringIn; } ol = sumL * lv2 * (1 - pp); or_ = sumR * lv2 * (1 + pp); }
                 else if (nu > 1) { ol = sumL * blk.uni[k] * lv2; or_ = sumR * blk.uni[k] * lv2; }
-                else if (s.capture.ready && Capture::supports(o.type)) {
+                else if (s.mic && s.mic->ready && Capture::supports(o.type)) {
                     const bool grand=o.type==OP_PIANO;
                     const float action=grand && s.kind.tick && !ring && !n9MatAny
                         ? piano::actionTap(s.pl.buf)*rsign : 0.f;
                     if (grand && P.micPair && !o.out && !engine.currentVoiceOut())
                         engine.bridgeBuf[size_t(v.t*engine.maxBlock+i+j)] += outm*vlev*.3f*(v.fadeStep>0?v.fade:1.f);
-                    s.capture.tick(mono,action,grand,ol,or_);
+                    s.mic->tick(mono,action,grand,ol,or_);
                     ol*=lv2*(1-opPan[k]); or_*=lv2*(1+opPan[k]);
                 }
                 else {
