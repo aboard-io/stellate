@@ -50,7 +50,7 @@ Table: Words with one meaning in every chapter
 | Click | Press and let go with a mouse, or tap with a finger. |
 | Drag | Press, move and let go. |
 | The list of places | The list at the left, with the song, the tracks and the rooms. [The window](studio-window.md#the-list-of-places) describes it. |
-| The map | The same places as boxes on one surface. The button **Map** shows it. |
+| The map | The song, the studios, the Library and this manual on one surface that you zoom. The button **Map** shows it. |
 | The bar | The row of buttons at the top of the window. |
 | The editor | The area under the song, with its tabs. On a phone it fills the screen. |
 | A room | A screen for one kind of work, in the place of the song. |

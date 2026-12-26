@@ -188,6 +188,17 @@ function addressed(key, kept, svg) {
   return url;
 }
 
+/** A picture as large as it is shown, so that it is sharp near by: [its address, one that is there until that is loaded].
+ * at: each size that it has been made in. make(size) gives the SVG for that */
+function sharp(at, sizes, wide, make) {
+  const size = sizes.find(q => wide <= q * 1.15) || sizes.at(-1);
+  const near = [...at.keys()].filter(q => q !== size).sort((a, b) => Math.abs(a - size) - Math.abs(b - size))[0];
+  return [addressed(size, at, () => make(size)), near && at.get(near)];
+}
+const FINE = devicePixelRatio > 1 ? 2 : 1;
+/** the same lines in a picture so many times as large */
+const bolder = (css, by) => css.replace(/(stroke-width|stroke-dasharray):\s*([\d. ]+)/g, (_, name, l) =>
+  name + ': ' + l.trim().split(/\s+/).map(n => n * by).join(' '));
 /** Pictures are made between the frames of the map, one at a time, so none of them holds a frame up. make: true when it is there */
 const due = new Map();
 let making = 0;
@@ -209,42 +220,50 @@ function next() {
   if (some) changed();
   if (due.size) making = setTimeout(next, 4);
 }
-/** a modelled instrument as it stands in the room, or the sign of the machine that a sound is made with: { src, name, wide, sign }.
+/** a modelled instrument as it stands in the room, or the sign of the machine that a sound is made with: { src(wide), name, wide, sign }.
  * sign: that of every sound, all of one size, for where there is no room for the instrument itself */
-const sounds = new WeakMap(), stood = new WeakMap(), machines = new Map();
-const signOf = id => addressed(id, machines, () => image(
-  W.S88Plain.icon(id, 24).innerHTML.replaceAll('currentColor', '#1c1e21'), 96, 96, '', '', '0 0 24 24'));
+const sounds = new WeakMap(), machines = new Map();
+const signOf = (id, wide = 0) => {
+  if (!machines.has(id)) machines.set(id, new Map());
+  return sharp(machines.get(id), [96, 384], wide * FINE, size =>
+    image(W.S88Plain.icon(id, 24).innerHTML.replaceAll('currentColor', '#1c1e21'), size, size, '', '', '0 0 24 24'));
+};
 function soundPicture(t) {
   const tr = S().tracks[t], key = tr.mode === 3 ? tr.kit : tr.patch || tr, is = W.S88SynthIcons.of(tr), had = key && sounds.get(key);
   if (had?.id === is.id) {
-    const sign = signOf(is.id);
-    return { ...had, sign, src: had.svg ? addressed(key, stood, () => had.svg) : sign };
+    const [sign] = signOf(is.id);
+    const src = wide => (had.drawn ? sharp(had.at, [360, 720, 1440], wide * FINE, size => had.drawn(size / 360)) : signOf(is.id, wide));
+    return { ...had, sign, src };
   }
   // (its sign, until it is drawn)
   if (key) later(key, () => { sounds.set(key, soundOf(tr, is)); return true; });
-  return { id: is.id, name: is.name, wide: 1, src: '', sign: '' };
+  return { id: is.id, name: is.name, wide: 1, src: () => [''], sign: '' };
 }
 function soundOf(tr, is) {
   const model = tr.mode < 3 && (tr.patch.ops || []).filter(o => busy(o) && o.level > 0)
     .map(o => W.S88LibraryPreview?.instrument(o, tr.patch, pictures) || pictures.modelPic(o, tr.patch)).find(Boolean);
   const drawn = model ? model.querySelector('svg') : null;
   return { id: is.id, name: is.name, wide: drawn ? 360 / 210 : 1,
-    svg: drawn ? image(drawn.innerHTML, 360, 210, rulesOf('model-pictures.css', '.mp'), 'mp') : '' };
+    at: new Map(), drawn: drawn && (by => image(drawn.innerHTML, 360 * by, 210 * by, bolder(rulesOf('model-pictures.css', '.mp'), by),
+      'mp', '0 0 360 210')) };
 }
-/** what an effect does, as its face in the list has it. '' while it is still measured */
+/** what an effect does, as its face in the list has it, so wide. null while it is still measured */
 const doing = new WeakMap();
 const asked = new WeakMap();
 /** the pictures of all of these are there, or have been waited for long enough: until then each has its mark */
 const shownAll = l => l.every(([x, color, send]) => effectPicture(x, color, send) || performance.now() - asked.get(x) > 4000);
-function effectPicture(x, color, send) {
+function effectPicture(x, color, send, wide = 0) {
   if (!asked.has(x)) asked.set(x, performance.now());
-  if (doing.has(x)) return addressed(x, doing);
+  const draw = w => W.S88FxPictures.image({ song: S, get: () => x, send }, w, w * .6, changed);
+  const make = w => image(draw(w), w * FINE, w * .6 * FINE, rulesOf('daw.css', '.fxp') + `.fxp { --c: ${color} }`, 'fxp', `0 0 ${w} ${w * .6}`);
+  const at = doing.get(x);
+  if (at) return sharp(at, [150, 300, 600], wide, make);
   later(x, () => {
-    const text = W.S88FxPictures.image({ song: S, get: () => x, send }, 150, 90, changed);
-    if (text) addressed(x, doing, () => image(text, 150, 90, rulesOf('daw.css', '.fxp') + `.fxp { --c: ${color} }`, 'fxp'));
-    return !!text;
+    const there = !!draw(150);
+    if (there) doing.set(x, new Map());
+    return there;
   });
-  return '';
+  return null;
 }
 /** The plain mark of an effect, for where its picture is too small to read: one for each kind of picture that there is
  * (ui/kit/fx-measure.js): echoes fall, a room dies away, a filter bends, and so on */
@@ -290,11 +309,14 @@ function card(pen, x, color, box, { send = false, plate = true } = {}) {
   const one = all.every(fits), two = !one && h >= 56 && all.every(q => fits(q) || q.split(/(?<=[\s-])/).length > 1);
   // (one of them cannot have its whole name: then the pictures are alone, and all have their names a little nearer)
   const rows = h >= 40 && (one || two) ? two ? 2 : 1 : 0, foot = rows * 14 + (rows ? 2 : 0);
-  const src = shownAll(kind) && effectPicture(x, color, send), room = h - foot - 4, wide = Math.min(w - 4, room * 150 / 90), top = (room - wide * .6) / 2;
+  const room = h - foot - 4, wide = Math.min(w - 4, room * 150 / 90), top = (room - wide * .6) / 2;
+  const src = shownAll(kind) && effectPicture(x, color, send, wide);
   const small = src && wide >= READS ? 0 : Math.min(w - 2, 22, h - 4);
   if (small >= 5) pen.image(mark(x, color, send), x0 + (w - small) / 2, y + (h - foot - small) / 2, small, small, name);
-  else if (src) pen.image(src, x0 + (w - wide) / 2, y + 2 + top, wide, wide * .6, name);
-  if (rows) pen.wrap(name, x0 + 3, small >= 5 ? y + (h - foot + small) / 2 + 2 : y + 4 + top + wide * .6, w - 6, rows, look);
+  else if (src) pen.image(src[0], x0 + (w - wide) / 2, y + 2 + top, wide, wide * .6, name, src[1]);
+  // (it begins where its picture does, if there is room for it there)
+  const from = small < 5 && fits(name) && pen.measure(name, look) <= (w + wide) / 2 - 3 ? Math.max(3, (w - wide) / 2) : 3;
+  if (rows) pen.wrap(name, x0 + from, small >= 5 ? y + (h - foot + small) / 2 + 2 : y + 4 + top + wide * .6, w - 3 - from, rows, look);
 }
 
 /** The clips of all of the tracks have their names in one way. It is found once for a width, for each row asks for it */
@@ -417,7 +439,8 @@ const pictured = {
     if (pen.h >= 74 && pen.w < pen.h * 4) {
       const rows = pen.measure(name, look) > pen.w - 16 ? 2 : 1, top = 6 + rows * 16 + 4, w = Math.min(pen.w - 16, (pen.h - top - 8) * wide);
       pen.wrap(name, 8, 6, pen.w - 16, rows, look);
-      pen.image(src, (pen.w - w) / 2, top + (pen.h - top - 8 - w / wide) / 2, w, w / wide, name);
+      const [now, until] = src(w);
+      pen.image(now, (pen.w - w) / 2, top + (pen.h - top - 8 - w / wide) / 2, w, w / wide, name, until);
       return;
     }
     const w = Math.min(pen.w - 8, pen.h - 6, pen.w * .4, 40), room = pen.w - w - 12;
@@ -577,11 +600,13 @@ const flow = {
     names(pen, at);
     hand(pen, at);
     if (!g.playing()) return false;
+    sounding(pen, at);
+    const loud = W.S88DawTracks.meterOf;
     S().tracks.forEach((_, t) => {
-      const q = at.of(`t${t}.strip`), v = loud(M.meters[t]);
+      const q = at.of(`t${t}.strip`), v = loud(M.meters[t] || 0);
       if (q && v > .01 && q.h > 8) pen.rect(q.x + 6, q.y + q.h - 4, (q.w - 12) * v, 2.5, { fill: v > .97 ? 'now' : 'lit', corner: 1 });
     });
-    const q = at.of('master'), v = loud(M.masterMeter);
+    const q = at.of('master'), v = loud(M.masterMeter || 0);
     if (q && v > .01) pen.rect(q.x + q.w - 6, q.y + q.h - 8 - (q.h - 16) * v, 3, (q.h - 16) * v, { fill: v > .97 ? 'now' : 'lit', corner: 1 });
     return true;
   },
@@ -604,6 +629,17 @@ function hand(pen, at) {
   if (!notes) return;
   const X = b => notes.x + b / g.bars() * notes.w, x = Math.max(X(clip.from), edge), w = X(clip.to) - x - 1;
   if (w > 2 && notes.h > 5) pen.rect(x, notes.y, w, notes.h, { edge: 'dark', width: 2, corner: Math.min(5, notes.h / 5) });
+}
+/** the clip of each track that plays now has a line of light around it */
+function sounding(pen, at) {
+  const now = g.where(), edge = edgeOf(at);
+  S().tracks.forEach((_, t) => {
+    const q = at.of(`t${t}.notes`), c = q && q.y < at.h && q.y + q.h > 0 && clips(t).l.find(c => now >= c.from && now < c.to);
+    if (!c || c.empty || q.h < 10) return;
+    const X = b => q.x + b / g.bars() * q.w, x = Math.max(X(c.from), edge) + 1.5, w = X(c.to) - x - 2.5, y = q.y + 1.5, h = q.h - 3;
+    if (w < 3) return;
+    pen.rect(x, y, w, h, { edge: 'note', width: 1.5, corner: Math.min(4, h / 5, w / 3) });
+  });
 }
 /** The bars of the song over its clips, held at the top as the names of the stages are: their numbers, as many as can be read, a
  * line for each beat or bar when they are near, the loop that is on, and where the song is */
@@ -650,8 +686,6 @@ function names(pen, at) {
     });
   });
 }
-/** a level as a share of a fader's length, as the mixer shows it */
-const loud = v => Math.max(0, Math.min(1, 1 + Math.log10(Math.max(v || 0, 1e-4)) / 2.4));
 /** the bar of the song that is at X of the window in the lane of a track, or null */
 function barAt(id, x) {
   const q = lanes(id);

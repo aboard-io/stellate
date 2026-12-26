@@ -660,3 +660,43 @@ licensed under the Creative Commons Attribution 4.0 International licence (https
 Its strokes were, in the record's words, "recorded from the professional tabla players"; it does not name them. Changes:
 some fifty takes of each stroke were brought to one pitch, and the frequencies, losses, sizes and spread of their modes
 and noise were measured. Only those numbers ship; no recording does. Fetched 2026-12-15.
+
+15. THE SINGER (ui/cards/singer.bin): a voice learned from CMU ARCTIC
+
+Her voice was learned from the recordings of one speaker, US English female "slt", of the CMU ARCTIC speech databases
+(John Kominek and Alan W Black, Language Technologies Institute, Carnegie Mellon University).
+  http://www.festvox.org/cmu_arctic/
+No recording is in this program. The card holds a small network's weights and a few measurements made from them
+(tools/sing), so it is a modification of that work and is marked as one here. The notice that comes with the recordings:
+
+This voice is free for use for any purpose (commercial or otherwise)
+subject to the pretty light restrictions detailed below.
+
+############################################################################
+###                                                                       ##
+###                     Carnegie Mellon University                        ##
+###                         Copyright (c) 2003                            ##
+###                        All Rights Reserved.                           ##
+###                                                                       ##
+###  Permission to use, copy, modify,  and licence this software and its  ##
+###  documentation for any purpose, is hereby granted without fee,        ##
+###  subject to the following conditions:                                 ##
+###   1. The code must retain the above copyright notice, this list of    ##
+###      conditions and the following disclaimer.                         ##
+###   2. Any modifications must be clearly marked as such.                ##
+###   3. Original authors' names are not deleted.                         ##
+###                                                                       ##
+###  THE AUTHORS OF THIS WORK DISCLAIM ALL WARRANTIES WITH REGARD TO      ##
+###  THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY   ##
+###  AND FITNESS, IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY         ##
+###  SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES            ##
+###  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN   ##
+###  AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,          ##
+###  ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF       ##
+###  THIS SOFTWARE.                                                       ##
+###                                                                       ##
+############################################################################
+###                                                                       ##
+###  See http://www.festvox.org/cmu_arctic/ for more details              ##
+###                                                                       ##
+############################################################################

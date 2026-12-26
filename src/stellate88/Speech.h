@@ -31,7 +31,7 @@ struct Bp { // a two-pole band-pass with unity gain at its centre
     float run(float x) { const float y = g * (x - x2) + b * y1 + c * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }
 };
 
-enum SingEngine { SE_KLATT, SE_TUBE, SE_FOF, SE_CUBE, SE_VOX_ML, SE_SUNG, SE_COUNT };
+enum SingEngine { SE_KLATT, SE_TUBE, SE_FOF, SE_CUBE, SE_VOX_ML, SE_SUNG, SE_SINGER, SE_COUNT };
 // STYLE (docs/VOICE-POP.md): how the same singer uses the voice. CLASSICAL is the fit to the classical singers
 // (docs/VOICE-MEASURED.md), POP the fit to the pop a cappellas, the rest POP's sub-styles. The character voices ignore it
 enum SingStyle { SS_CLASSICAL, SS_POP, SS_INTIMATE, SS_BELT, SS_SOUL, SS_ROCK, SS_TUNED, SS_COUNTRY, SS_FLAT, SS_SPOKEN, SS_COUNT };

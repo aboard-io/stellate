@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9177,
+ "count": 9178,
  "strings": [
   {
    "id": "001698d357",
@@ -1189,7 +1189,7 @@
    "id": "050ac389c8",
    "text": "A voice turning through its vowels, with an echo.",
    "at": [
-    "presets/voice:44 map:about"
+    "presets/voice:56 map:about"
    ]
   },
   {
@@ -2144,7 +2144,7 @@
    "id": "08ce9a1307",
    "text": "Tenors and basses in unison, as in plainchant.",
    "at": [
-    "presets/voice:381 map:about"
+    "presets/voice:393 map:about"
    ]
   },
   {
@@ -4884,7 +4884,7 @@
    "id": "1323c16f90",
    "text": "Reads the words on one flat note.",
    "at": [
-    "presets/voice:494 map:about"
+    "presets/voice:506 map:about"
    ]
   },
   {
@@ -7135,7 +7135,7 @@
    "text": "A choir's spectrum laid over a saw.",
    "at": [
     "presets/kinds:136 map:about",
-    "presets/voice:330 map:about"
+    "presets/voice:342 map:about"
    ]
   },
   {
@@ -12977,7 +12977,7 @@
    "id": "32025f38c4",
    "text": "NEW RIVER: ",
    "at": [
-    "songs/new-river:281 say"
+    "songs/new-river:289 say"
    ]
   },
   {
@@ -13373,7 +13373,7 @@
    "id": "3376fc8f35",
    "text": "A choir in open harmony, spread across the room.",
    "at": [
-    "presets/voice:261 map:about"
+    "presets/voice:273 map:about"
    ]
   },
   {
@@ -13526,7 +13526,7 @@
    "id": "340151b5af",
    "text": "Three bass singers together; type the words.",
    "at": [
-    "presets/voice:277 map:about"
+    "presets/voice:289 map:about"
    ]
   },
   {
@@ -15885,7 +15885,7 @@
    "id": "3c472472d5",
    "text": "Eight singers on aah, each a little off the others; men low on the keyboard, women high.",
    "at": [
-    "presets/voice:243 map:about"
+    "presets/voice:255 map:about"
    ]
   },
   {
@@ -16426,7 +16426,7 @@
    "id": "3e7ce00666",
    "text": "A choir on ooh as a cube of waves, dark and round.",
    "at": [
-    "presets/voice:109 map:about"
+    "presets/voice:121 map:about"
    ]
   },
   {
@@ -17975,7 +17975,7 @@
    "id": "44e64c406c",
    "text": "A voice squeezed through a speech coder, buzzing.",
    "at": [
-    "presets/voice:460 map:about"
+    "presets/voice:472 map:about"
    ]
   },
   {
@@ -23508,7 +23508,7 @@
    "id": "5ab17a0ec9",
    "text": "A recorded choir on aah and ooh.",
    "at": [
-    "presets/voice:293 map:about"
+    "presets/voice:305 map:about"
    ]
   },
   {
@@ -24338,7 +24338,7 @@
    "id": "5d7c24d6f1",
    "text": "Several synthesised singers on one vowel.",
    "at": [
-    "presets/voice:313 map:about"
+    "presets/voice:325 map:about"
    ]
   },
   {
@@ -24460,7 +24460,7 @@
    "id": "5de671d341",
    "text": "A recorded choir cut into small grains and scattered.",
    "at": [
-    "presets/voice:165 map:about"
+    "presets/voice:177 map:about"
    ]
   },
   {
@@ -24612,7 +24612,7 @@
    "id": "5e9f4ef143",
    "text": "Low men's voices, slow in and slow out, for one held line.",
    "at": [
-    "presets/voice:348 map:about"
+    "presets/voice:360 map:about"
    ]
   },
   {
@@ -24633,7 +24633,7 @@
    "id": "5eaa9dba0f",
    "text": "A recorded choir taken apart into sine waves and put together again.",
    "at": [
-    "presets/voice:132 map:about"
+    "presets/voice:144 map:about"
    ]
   },
   {
@@ -26023,7 +26023,7 @@
    "id": "6355badd82",
    "text": "A held low voice over a recorded church organ.",
    "at": [
-    "presets/voice:364 map:about"
+    "presets/voice:376 map:about"
    ]
   },
   {
@@ -26143,7 +26143,7 @@
    "id": "63f5d31a64",
    "text": "A choir on aah as a cube of waves.",
    "at": [
-    "presets/voice:86 map:about"
+    "presets/voice:98 map:about"
    ]
   },
   {
@@ -28390,7 +28390,7 @@
    "id": "6c0500ff04",
    "text": "One soprano; type the words.",
    "at": [
-    "presets/voice:33 map:about"
+    "presets/voice:45 map:about"
    ]
   },
   {
@@ -31156,7 +31156,7 @@
    "id": "765c269bf7",
    "text": "A vowel from trains of short pulses, near an old speech chip.",
    "at": [
-    "presets/voice:74 map:about"
+    "presets/voice:86 map:about"
    ]
   },
   {
@@ -31737,7 +31737,7 @@
    "id": "78adfe2435",
    "text": "Two basses for the slow second line of organum.",
    "at": [
-    "presets/voice:398 map:about"
+    "presets/voice:410 map:about"
    ]
   },
   {
@@ -32948,7 +32948,7 @@
    "id": "7d61609f0d",
    "text": "Three altos in harmony; type the words.",
    "at": [
-    "presets/voice:193 map:about"
+    "presets/voice:205 map:about"
    ]
   },
   {
@@ -33733,7 +33733,7 @@
    "id": "801512fff0",
    "text": "RIVER ROAD: ",
    "at": [
-    "songs/band-river-road:37 say"
+    "songs/band-river-road:56 say"
    ]
   },
   {
@@ -34693,6 +34693,13 @@
    "text": "Cut it",
    "at": [
     "studios/tape:32 tapestep(goal)"
+   ]
+  },
+  {
+   "id": "83f8fa4cad",
+   "text": "One woman, learned from a real voice; type the words.",
+   "at": [
+    "presets/voice:23 map:about"
    ]
   },
   {
@@ -38912,7 +38919,7 @@
    "id": "934809ab6a",
    "text": "One alto; type the words.",
    "at": [
-    "presets/voice:22 map:about"
+    "presets/voice:34 map:about"
    ]
   },
   {
@@ -40948,7 +40955,7 @@
    "id": "9a54f180f7",
    "text": "Two tenors, the second in harmony; type the words.",
    "at": [
-    "presets/voice:182 map:about"
+    "presets/voice:194 map:about"
    ]
   },
   {
@@ -41006,7 +41013,7 @@
    "id": "9a9070dd18",
    "text": "A choir that adds a fifth to every note; type the words.",
    "at": [
-    "presets/voice:226 map:about"
+    "presets/voice:238 map:about"
    ]
   },
   {
@@ -41581,7 +41588,7 @@
    "at": [
     "songs/acid-jam:133 say",
     "songs/acid-line:145 say",
-    "songs/band-river-road:37 say",
+    "songs/band-river-road:56 say",
     "songs/fifty-hertz:199 say",
     "songs/fugue-stellate:64 say",
     "songs/fugue:172 say",
@@ -41852,7 +41859,7 @@
    "id": "9e3acbb77d",
    "text": "Four sopranos in harmony over a recorded choir; type the words.",
    "at": [
-    "presets/voice:209 map:about"
+    "presets/voice:221 map:about"
    ]
   },
   {
@@ -42530,7 +42537,7 @@
    "id": "a0c3914ac4",
    "text": "Reads the words in a thin, synthetic voice.",
    "at": [
-    "presets/voice:483 map:about"
+    "presets/voice:495 map:about"
    ]
   },
   {
@@ -43419,7 +43426,7 @@
    "id": "a421a2c043",
    "text": "One man's voice, free and close, before the others answer.",
    "at": [
-    "presets/voice:409 map:about"
+    "presets/voice:421 map:about"
    ]
   },
   {
@@ -48248,7 +48255,7 @@
    "id": "b68095324a",
    "text": "One moment of a recorded choir held still.",
    "at": [
-    "presets/voice:148 map:about"
+    "presets/voice:160 map:about"
    ]
   },
   {
@@ -49477,7 +49484,7 @@
    "id": "bafdd692a6",
    "text": "Words on breath alone, with no pitch.",
    "at": [
-    "presets/voice:434 map:about"
+    "presets/voice:446 map:about"
    ]
   },
   {
@@ -52400,7 +52407,7 @@
    "id": "c625c6b2ec",
    "text": "Four singers on ooh, close and soft.",
    "at": [
-    "presets/voice:252 map:about"
+    "presets/voice:264 map:about"
    ]
   },
   {
@@ -55555,7 +55562,7 @@
    "id": "d1e6349dc6",
    "text": "Reads the typed words in a deep plain voice.",
    "at": [
-    "presets/voice:472 map:about"
+    "presets/voice:484 map:about"
    ]
   },
   {
@@ -56856,7 +56863,7 @@
    "at": [
     "songs/channel-88:280 say",
     "songs/karaoke-mall:301 say",
-    "songs/new-river:281 say",
+    "songs/new-river:289 say",
     "songs/quarterly-results:207 say"
    ]
   },
@@ -58313,7 +58320,7 @@
    "id": "dbd68b8f8a",
    "text": "A soprano's vowel made from bursts of sine, held as long as the key.",
    "at": [
-    "presets/voice:62 map:about"
+    "presets/voice:74 map:about"
    ]
   },
   {
@@ -60309,7 +60316,7 @@
    "id": "e35530949a",
    "text": " TRACKS",
    "at": [
-    "songs/new-river:281 say",
+    "songs/new-river:289 say",
     "studios/grain-study:28 say",
     "studios/oscillator-study:42 say",
     "studios/tape-study:28 say"
@@ -61353,7 +61360,7 @@
    "id": "e7107c31a9",
    "text": "Voices in harmony on a flat, buzzing pitch.",
    "at": [
-    "presets/voice:423 map:about"
+    "presets/voice:435 map:about"
    ]
   },
   {
@@ -65748,7 +65755,7 @@
    "id": "f81d0eef99",
    "text": "Words carried by a saw instead of a throat.",
    "at": [
-    "presets/voice:445 map:about"
+    "presets/voice:457 map:about"
    ]
   },
   {

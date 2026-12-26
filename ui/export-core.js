@@ -309,7 +309,7 @@ async function render(eng, job, io = {}) {
   };
   const auto = job.auto || [], tail = Math.max(0, job.tail == null ? 10 : job.tail), most = stopAt + Math.round(tail * rate), t0 = Date.now();
   let ai = 0, done = 0, lastStatus = 0, stopped = false, end = stopAt;
-  eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16); // (this much and no more: the next pass's first note may be early)
+  eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16, job.from > 0); // (this much and no more: the next pass's first note may be early)
   const chores = async () => {
     if (done - lastStatus < rate / 30) return true;
     lastStatus = done; if (eng.idle) eng.idle(); else eng.status(); // (the engine's chores, as often as the page has them done)
@@ -353,7 +353,7 @@ async function render(eng, job, io = {}) {
       eng.call('stop');
       eng.call('setSong', JSON.stringify(soloSong));
       for (let i = 0; i < Math.round(rate * 0.15); i += BLOCK) eng.process(BLOCK);
-      eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16); // (this much and no more: the next pass's first note may be early)
+      eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16, job.from > 0); // (this much and no more: the next pass's first note may be early)
       let sd = 0, sStop = false, sSkip = late, sQuiet = 0, sai = 0;
       const bufL = new Float32Array(SIZE), bufR = new Float32Array(SIZE); let bn = 0;
       while (true) {
@@ -377,6 +377,9 @@ async function render(eng, job, io = {}) {
   }
   const notes = job.midi || job.musicxml ? noteFiles(job, evs, rate) : { files: [], left: [] };
   if (io.progress) io.progress(1);
+  // (without her card SUNG sings her notes: the file says what it is)
+  const her = eng.call('singer');
+  if (her && !her.card && (her.tracks || []).length) notes.left.push('The Singer did not load, so another voice sings ' + her.tracks.map((/** @type {number} */ t) => (song.tracks[t] || {}).name || 'Track ' + (t + 1)).join(', '));
   return { name, files, stems, notes: notes.files, left: notes.left, midi: job.midi ? notes.files[0].bytes : null, seconds: end / rate, took: (Date.now() - t0) / 1000, rate, format: job.format, late, pdc };
 }
 

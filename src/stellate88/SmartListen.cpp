@@ -310,14 +310,26 @@ Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
         r.set("ops", all);
     }
     // then for longer, with everything in: the faders exactly, and the trim. That is all
-    const Heard second = listen(st, song, opts["most"].num(72), opts["enough"].num(24));
+    // (and who sings words is heard band by band again, among the others as they are now)
+    const Words say = Words::of(*songOf(song));
+    const int her = say.her;
+    const Heard second = listen(st, song, opts["most"].num(72), opts["enough"].num(24), her >= 0 ? &sight : nullptr);
     Json h2 = second.json();
     { // (into a compressor and a limiter a decibel in is less than one out: two listens are two points on that curve)
         const double g0 = doc["mix"]["gain"].num(0), g1 = song["mix"]["gain"].num(0), in = (second.dry + g1) - (first.dry + g0), out = second.master - first.master;
         h2.set("slope", std::fabs(in) > 1.5 ? std::clamp(out / in, 0.4, 1.0) : 1.0);
     }
     Json o2 = opts; o2.set("heard", h2); o2.set("eq", 0); o2.set("inserts", 0); o2.set("raise", raise);
-    const Json r2 = mixOf(song, o2);
+    Json r2 = mixOf(song, o2);
+    double told = 0, tells = 0, up = 0;
+    if (her >= 0) {
+        std::vector<double> moved;
+        for (const Json& x : r2["report"]["tracks"].items()) moved.push_back(x["moved"].num(0));
+        told = say.clear(sight, {}); up = say.move(sight, moved); tells = say.clear(sight, moved, up);
+        Json w = Json::object();
+        w.set("t", her); w.set("db", up); o2.set("words", w);
+        r2 = mixOf(song, o2);
+    }
     // one list: a path set twice keeps its last value; the report's before from the first, its after from the second
     Json ops = Json::array();
     for (const Json& a : r["ops"].items()) {
@@ -345,6 +357,11 @@ Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
     Json m = r2["report"]["master"];
     m.set("before", rep["master"]["before"]); m.set("gainBefore", rep["master"]["gainBefore"]);
     rep.set("master", m);
+    if (her >= 0) {
+        Json w = Json::object();
+        w.set("t", her); w.set("byRole", std::round(told * 1000) / 1000); w.set("after", std::round(tells * 1000) / 1000); w.set("up", std::round(up * 10) / 10);
+        rep.set("words", w);
+    }
     Json h = Json::object();
     h.set("seconds", first.seconds + second.seconds);
     rep.set("heard", h);

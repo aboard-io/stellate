@@ -276,6 +276,14 @@ vid.kara
 vid.karaFrom value=7
 vid.pulse value=1
 
+# ---- the words, by whoever SUNG is now (ui/model.js). The Singer's are followed only if the band makes room for them
+voice.sung t=6 as="FOLK"
+if song.tracks[6].patch.ops[0].engine == 6
+  track.role t=4 value="PAD"
+  track.role t=5 value="LEAD"
+  mix.voiceRoom
+end
+
 section.select k=0
 track.select t=0
 say "NEW RIVER: " + len(song.sections) + " SECTIONS, " + len(song.tracks) + " TRACKS"
