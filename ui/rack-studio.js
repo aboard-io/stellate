@@ -552,6 +552,12 @@ function matrixKept(el, now, rack, rows, mods, sides, metal) {
   bindPage(el, fresh); if (fresh.some(n => n.querySelector('.rk-jack')) || box.querySelector('.rk-cable')) hang();
   LP().watch(el, { graph: now.graph, track: state.track, lamps: state.lamps, tell: lightKeys }); MX().lines(); return true;
 }
+/** how near a whole instrument has to come for a finger: until its smallest control but the keys is 44 px */
+function nearFor(unit) {
+  const now = unit.getBoundingClientRect().width / unit.offsetWidth || 1;
+  const small = [...unit.querySelectorAll('[data-rk-node], [data-sb-knob], [data-sb-slider], [data-rk-jack]')].map(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) / now; }).filter(Boolean);
+  return Math.min(1.8, Math.max(1.15, 44 / Math.min(44, ...small)));
+}
 /** a control moved by hand no longer shows what its module was made from */
 const stale = c => { const m = c && c.closest('.mx-mod'); if (m) m._was = null; };
 /** the page has no height of its own but in an instrument's window: what is left of the Studio's */
@@ -995,7 +1001,7 @@ function bindPage(el, only) {
     else if (k) startKey(ev, k);
   });
   el.addEventListener('click', ev => {
-    const far = ev.target.closest('.is-far .wh-unit'); if (far) { state.el._rkZoom.about(1.15, ev.clientX, ev.clientY); return; } // (a finger comes nearer to where it touched)
+    const far = ev.target.closest('.is-far .wh-unit'); if (far) { state.el._rkZoom.about(nearFor(far), ev.clientX, ev.clientY); return; } // (a finger comes nearer to where it touched)
     if (ev.detail === 0) { // (Enter or Space: a click with no pointer)
       const j = ev.target.closest('[data-rk-jack]'), t = ev.target.closest('[data-rk-title]'), k = ev.target.closest(KEY);
       if (j) { byKey(j); return; }
