@@ -70,7 +70,7 @@
 .rg-way q { quotes: none; position: absolute; bottom: 0; left: calc(var(--r) * 100%); width: 1px; height: var(--mod); background: color-mix(in srgb, var(--c) 45%, #999) }
 /* (where a double click puts it: a hollow diamond on the rail) */
 .rg-way q.def { box-sizing: border-box; bottom: calc(var(--mod) * .25); width: var(--mod); height: var(--mod); margin-inline-start: calc(var(--mod) * -.5); border: 1.5px solid #41474d; background: #fff; transform: rotate(45deg) scale(.82) } :is(.rg.home, .rg.thin) q.def { display: none }
-.rg-way s { position: absolute; top: 0; height: calc(var(--mod) * .5); left: calc((var(--n) - var(--by)) * 100%); width: calc(var(--by) * 200%); background: #0b7fc4; border-radius: 2px }
+.rg-way s { position: absolute; top: 0; height: calc(var(--mod) * .5); background: #0b7fc4; border-radius: 2px }
 .rg-way em { position: absolute; inset: 0; background: color-mix(in srgb, var(--c) 38%, transparent); transform: scaleX(var(--m, 0)); transform-origin: left }
 .rg b { position: relative; flex: 1; min-width: 0; padding-inline-start: calc(var(--mod) * 2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-weight: 500 }
 .rg output { position: relative; flex: none; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
@@ -87,7 +87,7 @@
 .rg.up i { inset: auto 0 calc(min(var(--n), var(--mid)) * 100%) 0; width: auto; height: calc(max(var(--n) - var(--mid), var(--mid) - var(--n)) * 100%); background: linear-gradient(var(--c), var(--c)) right / var(--rail) 100% no-repeat, color-mix(in srgb, var(--c) 15%, transparent) }
 .rg.up u { left: auto; right: 0; bottom: clamp(calc(var(--mod) * .5), calc(var(--n) * 100% - var(--mod) * .25), calc(100% - var(--mod))); width: calc(var(--mod) * 1.5); height: calc(var(--mod) * .5); border-radius: 1px 0 0 1px }
 .rg.up q { left: auto; right: 0; bottom: calc(var(--r) * 100%); width: var(--mod); height: 1px } .rg.up q.def { right: calc(var(--mod) * .25); height: var(--mod); margin: 0 0 calc(var(--mod) * -.5) }
-.rg.up s { top: auto; left: 0; bottom: calc((var(--n) - var(--by)) * 100%); width: calc(var(--mod) * .5); height: calc(var(--by) * 200%) }
+.rg.up s { top: auto; left: 0; width: calc(var(--mod) * .5) }
 .rg.up em { transform: scaleY(var(--m, 0)); transform-origin: bottom }
 .rg.up.turning::after, .rg.up:focus-visible::after, .rg-strip.turning > output { content: attr(data-now); position: absolute; z-index: 5; bottom: calc(100% + var(--mod)); padding: var(--mod) calc(var(--mod) * 1.5); border-radius: var(--round); background: #1c1e21; color: #fff; font: inherit; font-weight: 700; white-space: nowrap; pointer-events: none }
 .rg.up:is(.turning, :focus-visible)::after { left: 50%; transform: translateX(-50%) }

@@ -2288,6 +2288,16 @@
     "text": "The LFOs of a sound"
    },
    {
+    "id": "dragging-an-lfo-onto-a-control",
+    "text": "Dragging an LFO onto a control",
+    "sub": 1
+   },
+   {
+    "id": "what-the-marks-show",
+    "text": "What the marks show",
+    "sub": 1
+   },
+   {
     "id": "lfos-along-the-song",
     "text": "LFOs along the song"
    },

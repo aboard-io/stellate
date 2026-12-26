@@ -103,6 +103,8 @@ for (const [shell, width, height] of [['classic', 1280, 800], ['phone', 390, 844
     await watch('close', () => page.evaluate(() => { S88Surface.page.g.U.shut = true; S88Surface.page.g.paint(); }));
     await watch('the library', () => page.evaluate(() => S88Surface.finder.open('', '')));
     await watch('the library shut', () => page.evaluate(() => S88Surface.finder.close()));
+    // (its files are fetched the first time it is opened, and the page is empty for as long as that takes)
+    await page.evaluate(() => S88Rooms.need('room-harmony.js', 'room-harmony.css'));
     await watch('a room', () => page.evaluate(() => S88Surface.page.enter('room:harmony')));
     await watch('out of the room', () => page.evaluate(() => S88Surface.page.leave()));
   }

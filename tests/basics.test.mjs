@@ -107,6 +107,7 @@ assert.ok(samples.subarray(2 * rate * 2 + 12000).some(x => Math.abs(x) > .001));
 // Only the original event belongs in the track's capture buffer.
 require('../ui/kit/typed.js');
 require('../ui/kit/plain.js');
+require('../ui/mod-table.js');
 require('../ui/midi-knobs.js');
 D.load(A.INIT.song());
 const studio = M.hosts.defs().find(d => d.build && d.fresh && d.id !== 'rack');

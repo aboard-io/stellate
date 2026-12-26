@@ -88,7 +88,7 @@
       "tests/faces-measured.test.mjs", "tests/commands/pump.js", "tests/commands/surgical-eq.js", "tests/commands/voice-room.js",
       "tests/browser/fx-face.mjs", "tests/browser/fake-taps.mjs",
       "tools/make_fx_pictures.mjs", "tests/browser/fx-face-more.mjs", "tests/walnut-face.test.mjs",
-      "ui/daw.*", "ui/controls-*", "tests/browser/controls.mjs", "ui/midi-knobs.js", "ui/right-click.js",
+      "ui/daw.*", "ui/controls-*", "tests/browser/controls.mjs", "ui/midi-knobs.js", "ui/mod-*", "ui/right-click.js",
       "ui/track-studio.js", "tests/browser/midi-studios.mjs", "ui/daw-*", "ui/surface.*",
       "ui/surface-*", "docs/SURFACE.md", "docs/MOVE.md", "ui/browse.js",
       "ui/home.js", "ui/kept-song.js", "tools/serve.mjs", "ui/feedback*", "tools/feedback/**", "tests/feedback*", "ui/note-files.*",

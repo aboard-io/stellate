@@ -360,6 +360,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [DOUBLER](ref-inserts.md#doubler), Insert effects
 - [Drag through one](../cubes.md#drag-through-one), Cubes
 - [Dragging](../making-changes.md#dragging), Making changes
+- [Dragging an LFO onto a control](../modulation.md#dragging-an-lfo-onto-a-control), Modulation
 - [Draw one mark](../play-mirror.md#draw-one-mark), Follow along: One picture
 - [Draw the clocks](../clocks.md#draw-the-clocks), The clock shop
 - [Draw the reflection later](../play-mirror.md#draw-the-reflection-later), Follow along: One picture
@@ -1622,6 +1623,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [What moves a patch](../models.md#what-moves-a-patch), Models of instruments
 - [What Stoats reads](../spl-games.md#what-stoats-reads), The game block
 - [What the browser keeps](../setting-up.md#what-the-browser-keeps), Setting up
+- [What the marks show](../modulation.md#what-the-marks-show), Modulation
 - [What works](../access.md#what-works), Using STELLATE by keyboard
 - [What you need](../setting-up.md#what-you-need), Setting up
 - [Wheels and their time](../studios.md#wheels-and-their-time), Studios and rooms

@@ -281,6 +281,8 @@ function view(o) {
   function place() {
     const x = g.x0 + placeX(t) * (g.x1 - g.x0), y = g.y1 - clamp((t.y.v - t.y.min) / span(t.y), 0, 1) * (g.y1 - g.y0);
     dot.style.left = f1(clamp(x, 12, w - 12)) + 'px'; dot.style.top = f1(clamp(y, 12, ht - 12)) + 'px'; el.toggleAttribute('data-low', y < 44);
+    // (the two settings it stands for, for what is dropped on it)
+    dot.dataset.song = o.id + '.p.' + t.x.k; dot.dataset.songY = o.id + '.p.' + t.y.k;
     const n = named(t.x) + ', ' + named(t.y); if (n === text) return; text = n; out.textContent = n;
     for (const [k, v] of Object.entries({ 'aria-label': nice(t.u.type) + ': ' + nice(t.x.name) + ' across, ' + nice(t.y.name) + ' up', 'aria-valuemin': t.x.min, 'aria-valuemax': t.x.max, 'aria-valuenow': t.x.v, 'aria-valuetext': n })) dot.setAttribute(k, String(v));
   }

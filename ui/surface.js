@@ -429,8 +429,9 @@ function unlook(room) {
 /** the track that was chosen before a room took one of its own */
 function giveBack({ took }) { if (took && g.U.t === took.now && took.was < S().tracks.length) A.U.track = g.U.t = took.was; }
 async function fill(mine, el, e) {
-  // (a room goes by its size, so it is made once it has one)
-  await new Promise(requestAnimationFrame);
+  // (a room goes by its size, so it is made once it has one: at once where it can be, or an empty page would be seen between)
+  await null;
+  if (!el.clientWidth) await new Promise(requestAnimationFrame);
   if (mine.gone) return;
   let on;
   if (mine.own.key === 'manual') on = await chapter(mine.id, el, e.at || e.view);
@@ -1315,7 +1316,9 @@ async function start() {
   };
   W.S88SurfaceFeedback(g);
   top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
+  g.movers = W.S88ModBar(g);
   dock = W.S88DawDock(g, dockPage);
+  W.S88ModLive.start(g);
   g.onMap = mapped;
   // (beside the song there is nothing to leave for by zooming out)
   W.S88Pinch.leaves(mapped);
