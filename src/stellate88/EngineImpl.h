@@ -270,6 +270,7 @@ struct Engine::TrackRt : LiveRt {
     std::vector<wood::State> wood;  // a body for each bowed operator (Wood.h), made with the engine
     float woodPan = 0;
     bow::BowHand bowHand[numOps];   // the bow between notes (BowPlayer.h)
+    kind::Laid laid[numOps];        // the hands on a pair of drums (HandKind.cpp)
     Soundboard board;
     strings::Body stringBody;
     PianoField piano; // (a PIANO patch's other strings, its pedal's sound and its near field: docs/PIANO.md 9.9)

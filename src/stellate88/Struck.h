@@ -28,10 +28,16 @@ struct Skin {
     double grains = 0;               // loose things (seeds, jingles): how many meet a second at mf (0: one blow)
     double gain = 1;
     double contact = 0;              // ms a hand or a padded beater is on the skin, at a middling HARD (0: gone at once, or already in the recording)
+    // a player is not a machine: what differs between two strokes of one name, measured (tools/pluck/tabla.py)
+    double ph[NMODE] = {};           // where in its swing each mode starts, radians (0: from rest, a sine)
+    double wander = 0;               // how far a blow lands from its PLACE (0..1, one deviation)
+    double vary = 0, varyLoss = 0, varyCents = 0; // one deviation of each mode's size (dB), of the whole's losses (dB) and pitch
+    double top = 0;                  // Hz, four poles: over it a small drum gives nothing (0: all of it)
+    double glideMs = 0;              // the glide's own fall (0: with the sound)
 };
 struct Play {
     double sr = 48000, tune = 1;     // (tune: the pitch over the recording's)
-    float vel = .8f, hard = .5f, place = .5f, press = 0, damp = .5f, noise = .5f, roll = 0;
+    float vel = .8f, hard = .5f, place = .5f, press = 0, damp = .5f, noise = .5f, roll = 0, choke = 0; // (choke: 1/s more on every mode, a finger laid on what rings)
     bool held = true; uint32_t seed = 1;
 };
 void start(float* mem, const Skin& s, const Play& p, float force = 1); // (mem: kind::memLen floats)
@@ -41,6 +47,7 @@ bool done(const float* mem);
 // another blow on what is ringing: a ridge under a stick, a bell thrown against the next. force: times the stroke's own. from and
 // count: these modes alone, and the noise only with the first of them (a shaken thing is many small ones)
 void again(float* mem, const Skin& s, const Play& p, float force, int from = 0, int count = NMODE);
+constexpr int MOST_FLOATS = 664; // what one never takes more of (the floor under a tap shoe lies between its blows and its room)
 int floats();                    // how much of mem one takes: several strike side by side (HandKind.cpp)
 // the instruments: PHYS's hand drums from its wave 16, the kit's from id 31, and the rest (StruckTables.h)
 const Skin& skinOf(int which);

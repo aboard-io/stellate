@@ -275,6 +275,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
         articulate(c,o,rt.lane);
     }
     spread(c, o, unisonOf(o), 0);
+    if (v.layer < 0 && c.track >= 0) c.laid = &trk[size_t(v.t)].laid[c.drum ? 0 : &s - v.ops];
     if (v.layer < 0 && !c.drum && c.track >= 0) { c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops]; c.hand->taken = false; }
     kind::noteOn(s.kind, s.pl.buf, c);
     // (the bow was moving already: the note is as loud as the one it left)
@@ -319,6 +320,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
         articulate(c,o,rt.lane);
     }
     spread(c, o, nu, det);
+    if (v.layer < 0 && c.track >= 0) c.laid = &trk[size_t(v.t)].laid[c.drum ? 0 : &s - v.ops];
     if (v.layer < 0 && !c.drum && c.track >= 0) c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops];
     kind::control(s.kind, s.pl.buf, c);
 }

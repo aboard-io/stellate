@@ -16,13 +16,14 @@ constexpr int MOST = 4;                    // blows at once
 constexpr int KEYS = 12;
 enum Way { STRIKES, SCRAPES, SHAKES };
 struct Hands {
-    struct One { const struck::Skin* skin; struck::Play play; double tune; float gain, bend, bendMs; int wait; bool on; } one[MOST];
+    struct One { const struck::Skin* skin; struck::Play play; double tune; float gain, bend, bendMs; int wait; bool on, told; double was; } one[MOST];
     int count, wave, stroke;
     double bent, sr;                       // the bend so far 0..1
     Way way;
     float speed, length, place, gone, next, lean; // a scrape: ridges a second, s it lasts (0: while held), s gone, s to the next ridge
     uint32_t dice;
     bool held;
+    Laid own;                              // (heard alone: its own blows still touch what rings)
 };
 static_assert(sizeof(Hands) <= stateBytes, "HAND fits an operator's state");
 
@@ -66,6 +67,29 @@ Touch touchOf(const Hands& h, const Hands::One& o, const Kit& k, const Ctl& c, c
 int blows(const Stroke& s) { int n = 0; while (n < 4 && s.blow[n].skin > 0) ++n; return n; }
 const Blow& blowOf(const Hands& h, int i) { return kitOf(h.wave).strokes[h.stroke].blow[i]; }
 
+// The tabla is two skins that go on moving: a stroke is laid over what still rings, and its fingers take away what they touch. How
+// much, 1/s on every mode of that drum (a tap with the flat hand dies at 25 to 40 itself; a ring finger rests through na and tin)
+struct Finger { int drum; float loss; };
+Finger fingerOf(int skin) {
+    switch (skin) {
+        case TABLA_NA: case TABLA_TIN: return { 0, 12 };
+        case TABLA_TUN: return { 0, 6 };
+        case TABLA_TE: case TABLA_RE: case TABLA_TA: return { 0, 26 };
+        case TABLA_GE: return { 1, 10 };
+        case TABLA_KE: return { 1, 34 };
+        default: return { -1, 0 };
+    }
+}
+void lay(Hands& h, const Ctl& c) {
+    Laid& l = c.laid ? *c.laid : h.own;
+    for (int i = 0; i < h.count; ++i) {
+        auto& o = h.one[i]; if (!o.on) continue;
+        const Finger f = fingerOf(blowOf(h, i).skin); if (f.drum < 0) continue;
+        if (!o.told) { o.told = true; l.on[f.drum] += double(f.loss); o.was = l.on[f.drum]; }
+        o.play.choke = float(std::max(0., l.on[f.drum] - o.was)); // (a hundredth of a second is nothing to a finger: told a block late)
+    }
+}
+
 void setOne(Hands& h, int i, const Ctl& c) {
     auto& o = h.one[i]; const Kit& k = kitOf(h.wave);
     o.play.sr = c.sr; o.play.vel = c.vel; o.play.held = c.held;
@@ -84,6 +108,10 @@ void startStrikes(Hands& h, const Ctl& c, const Stroke& s) {
         o.skin = &struck::skinOf(b.skin); o.play.seed = c.seed + uint32_t(i) * 7919u;
         o.tune = s88m::pow(2., b.semis / 12); o.gain = s88m::pow(10.f, b.db / 20);
         o.bend = s.bend; o.bendMs = s.bendMs; o.wait = int(b.ms * .001 * c.sr) + 1;
+        if (h.wave == HAND_TABLA) { // (two hands are never quite together, nor one tap as loud as the last: 1 dB, 3 ms)
+            o.gain *= s88m::pow(10.f, (roll(h.dice) + roll(h.dice) + roll(h.dice)) / 20);
+            if (i > 0) o.wait += int(.003 * c.sr * double(std::fabs(roll(h.dice))));
+        }
     }
 }
 // ridges under a stick, or bells on a strap: one struck thing, met again and again
@@ -110,6 +138,7 @@ void block(Mem m, const Ctl& c) {
     h.held = (c.held || c.drum) && !(c.drum && h.way == SHAKES && h.gone > .4f); h.speed = c.posY;
     const Stroke& s = kitOf(h.wave).strokes[h.stroke];
     if (s.bend != 0) h.bent += (1 - h.bent) * std::min(1.f, dt * 1000 / s.bendMs);
+    if (h.wave == HAND_TABLA) lay(h, c);
     for (int i = 0; i < h.count; ++i) {
         setOne(h, i, c);
         if (h.one[i].on) struck::control(memOf(m, i), *h.one[i].skin, h.one[i].play);

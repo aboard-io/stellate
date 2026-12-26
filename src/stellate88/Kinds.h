@@ -69,6 +69,9 @@ struct Lfo {
 };
 
 // what a model is told: at the note's start (n 0) and once a control block (n its samples)
+// fingers laid on a pair of drums since the song began, 1/s of loss, drum by drum: a stroke adds its own, and what rang before it
+// takes the difference (HandKind.cpp's tabla)
+struct Laid { double on[2] = {}; };
 struct Ctl {
     const material::Settings* material = nullptr;
     const float* lanes = nullptr;
@@ -113,6 +116,7 @@ struct Ctl {
     const float* side = nullptr;
     RackLook* look = nullptr;          // what a rack's lamps ask of this voice (RackLook.h), or null
     uint64_t now = 0;
+    Laid* laid = nullptr;              // the track's hands on a pair of drums; null: a stroke heard alone
     bow::BowHand* hand = nullptr;      // the track's bow (BowPlayer.h), for the bowed strings; null: a string played alone
 };
 using Start = void (*)(Mem, const Ctl&);

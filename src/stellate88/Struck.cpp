@@ -19,7 +19,7 @@ struct Hit {
     float zr[NMODE], zi[NMODE], pr[NMODE], pi[NMODE], turn[NMODE];
     float b0[NBAND], a1[NBAND], a2[NBAND], s1[NBAND], s2[NBAND], amp[NBAND], up[NBAND], upMul[NBAND], ef[NBAND], es[NBAND], mf[NBAND], ms[NBAND];
     float out[CHUNK], in[CHUNK]; // (in: what pushed the head while the last chunk sounded)
-    float gl, glF, glS, mulF, mulS, tuned, lossed, swing, swingK, top, wire, follow;
+    float gl, glF, glS, mulF, mulS, tuned, lossed, choked, off, slack, place, fade, lpK, lp[2][2], swing, swingK, top, wire, follow;
     float grain, grainMul, grainRate, grainAmp;
     float push[NMODE], hand, handStep; // the blow still being given: each mode's whole, how much of it is given (0..1), and a sample's share
     double sr;
@@ -30,8 +30,10 @@ struct Hit {
     int nM, at, blows;
     bool over;
 };
-static_assert(sizeof(Hit) <= sizeof(float) * kind::memLen, "a hit fits an operator's memory");
+static_assert(sizeof(Hit) <= sizeof(float) * MOST_FLOATS, "a hit is no larger than those who keep it beside other things were told");
 Hit& hitOf(float* m) { return *reinterpret_cast<Hit*>(m); }
+float dice(Hit& h);
+float bell(Hit& h) { return (dice(h) + dice(h) + dice(h)); } // (a bell of deviation 1)
 float dice(Hit& h) { h.nz ^= h.nz << 13; h.nz ^= h.nz >> 17; h.nz ^= h.nz << 5; return float(int32_t(h.nz)) * (1.f / 2147483648.f); }
 
 // what turns with the pitch and what falls with the damping
@@ -41,12 +43,12 @@ void tune(Hit& h, const Skin& s, const Play& p) {
     h.nM = 0;
     for (int j = 0; j < s.nMode; ++j) {
         const double f = s.hz[j] * h.tuned;
-        const double w = 2 * PI * f / p.sr, r = f < .45 * p.sr ? s88m::exp(-s.loss[j] * lossMul / p.sr) : 0;
+        const double w = 2 * PI * f / p.sr, r = f < .45 * p.sr ? s88m::exp(-(s.loss[j] * lossMul + double(h.choked)) / p.sr) : 0;
         h.pr[j] = float(r * s88m::cos(w)); h.pi[j] = float(r * s88m::sin(w)); h.turn[j] = float(w);
     }
     h.nM = (s.nMode + 7) & ~7;
     for (int b = 0; b < NBAND; ++b) {
-        h.mf[b] = float(s88m::exp(-s.fast[b] * lossMul / p.sr)); h.ms[b] = float(s88m::exp(-s.slow[b] * lossMul / p.sr));
+        h.mf[b] = float(s88m::exp(-(s.fast[b] * lossMul + double(h.choked)) / p.sr)); h.ms[b] = float(s88m::exp(-(s.slow[b] * lossMul + double(h.choked)) / p.sr));
     }
 }
 void stroke(const Skin& s, float place, double (&w)[NSTROKE]) { // between the strokes the instrument was fitted at
@@ -67,7 +69,7 @@ double interp(const double (&a)[3], double u) { return u < 1 ? a[0] + (a[1] - a[
 // how much of a blow is given at x of its time: a push that begins and ends at nothing (a raised cosine, summed)
 double given(double x) { return x >= 1 ? 1 : x <= 0 ? 0 : x - s88m::sin(2 * PI * x) / (2 * PI); }
 void blow(Hit& h, const Skin& s, const Play& p, double force, int from = 0, int count = NMODE) {
-    double w[NSTROKE]; stroke(s, p.place, w);
+    double w[NSTROKE]; stroke(s, p.place + h.place, w);
     const double v = std::clamp(double(p.vel), .02, 1.) * 127, u = v < 80 ? (v - 33) / 47 : 1 + (v - 80) / 32;
     const double amp = s.gain * s88m::pow(10., interp(s.lev, u) / 20) * force;
     const double lfc[3] = { s88m::log(s.fc[0]), s88m::log(s.fc[1]), s88m::log(s.fc[2]) };
@@ -83,15 +85,19 @@ void blow(Hit& h, const Skin& s, const Play& p, double force, int from = 0, int 
         double g = 0; for (int i = 0; i < s.nStroke; ++i) g += w[i] * s.g[i][j];
         const double f = s.hz[j]; // (the blow's spectrum against the mf one's the sizes were measured at)
         g *= amp * std::sqrt((1 + (f / fm) * (f / fm)) / (1 + (f / fc) * (f / fc))) * (1 + .05 * dice(h));
-        if (ms > 0) h.push[j] += float(-g); else h.zi[j] += float(-g); // (let go from rest: a sine, from nothing)
+        if (s.vary > 0) g *= s88m::pow(10., s.vary * double(bell(h)) / 20);
+        if (s.ph[j] != 0) { h.zr[j] += float(g * s88m::sin(s.ph[j])); h.zi[j] -= float(g * s88m::cos(s.ph[j])); }
+        else if (ms > 0) h.push[j] += float(-g); else h.zi[j] += float(-g); // (let go from rest: a sine, from nothing)
         e += g * g;
     }
     h.top = std::max(h.top, float(std::sqrt(e)));
     if (s.glide > 0) {
-        const double size = s88m::pow(10., interp(s.lev, u) / 10) * force * force, g0 = std::min(s.glide * size, 400.) / 1200 * .693147;
+        const double size = s88m::pow(10., interp(s.lev, u) / 10) * force * force;
+        // (a hand's heel bends the skin as far for a soft stroke as for a hard one, very nearly, and never twice the same)
+        const double cents = s.glideMs > 0 ? s.glide * s88m::pow(size, .2) * std::clamp(1 + .2 * double(bell(h)), .4, 1.6) : s.glide * size, g0 = std::min(cents, 400.) / 1200 * .693147;
         h.glF = std::max(h.glF, float(.8 * g0)); h.glS = std::max(h.glS, float(.2 * g0));
     }
-    const double more = s.tilt * (u - 1);
+    const double more = s.tilt * (u - 1), nail = s.vary > 0 ? s.vary * double(bell(h)) : 0; // (how much of the nail: the bands together, and each a little)
     double loud = 0;
     for (int b = 0; b < NBAND; ++b) {
         double a = 0; for (int i = 0; i < s.nStroke; ++i) if (s.band[i][b] > -150) a += w[i] * s88m::pow(10., s.band[i][b] / 20);
@@ -99,6 +105,7 @@ void blow(Hit& h, const Skin& s, const Play& p, double force, int from = 0, int 
         const double f = 125 * s88m::pow(2., .5 * b), oct = .5 * b - 3; // (about 1 kHz)
         a *= amp * std::sqrt((1 + (f / fm) * (f / fm)) / (1 + (f / fc) * (f / fc))) * s88m::pow(10., more * std::max(oct, 0.) / 20);
         a *= s88m::pow(4., (p.noise - .5) * 2);
+        if (s.vary > 0) a *= s88m::pow(10., (nail + s.vary * double(bell(h))) / 20);
         const double was = h.amp[b] * (h.ef[b] + h.es[b]) * (1 - h.up[b]), slow = s88m::pow(10., s.slowDb[b] / 20) / (1 + s88m::pow(10., s.slowDb[b] / 20));
         const double sum = std::sqrt(a * a + was * was);
         h.amp[b] = float(sum); h.ef[b] = float(1 - slow); h.es[b] = float(slow);
@@ -193,6 +200,13 @@ void render(Hit& h) {
         y += h.nM ? head : 50 * h.in[t]; // (a shaker has no modes to push: the gourd moves as it is moved, faintly)
         h.out[t] = std::isfinite(y) ? kind::clip(y, -4, 4) : 0.f;
     }
+    if (h.lpK > 0) for (int k = 0; k < 2; ++k) {
+        const float K = h.lpK, q = K * (k ? .765367f : 1.847759f), d = 1 / (1 + q + K * K), g = K * K * d, a1 = 2 * (K * K - 1) * d, a2 = (1 - q + K * K) * d;
+        float a = h.lp[k][0], b = h.lp[k][1];
+        for (float& y : h.out) { const float x = g * y, o = x + a; a = 2 * x - a1 * o + b; b = x - a2 * o; y = o; }
+        h.lp[k][0] = kind::snap0(a); h.lp[k][1] = kind::snap0(b);
+    }
+    if (h.fade < 1) for (float& y : h.out) { h.fade = std::min(1.f, h.fade + float(4000 / h.sr)); y *= h.fade; } // (a quarter of a millisecond: modes that start in mid swing do not click)
     for (int i = 0; i < n; ++i) { // (what dies away dies to nothing: a denormal is slow in a browser)
         const int b = live[i];
         h.up[b] = kind::snap0(h.up[b]); h.ef[b] = kind::snap0(h.ef[b]); h.es[b] = kind::snap0(h.es[b]); h.s1[b] = kind::snap0(h.s1[b]); h.s2[b] = kind::snap0(h.s2[b]);
@@ -210,7 +224,11 @@ void start(float* mem, const Skin& s, const Play& p, float force) {
     std::memset(mem, 0, sizeof(Hit));
     h.sr = p.sr; h.p = p; h.skin = &s; h.nz = (p.seed ? p.seed : 1u) * 2654435761u | 1u;
     for (int i = 0; i < 4; ++i) (void)dice(h);
-    h.tuned = float(tunedOf(p)); h.lossed = float(lossOf(s, p));
+    h.off = 1; h.slack = 1; h.choked = p.choke;
+    if (s.wander > 0) h.place = float(s.wander) * bell(h);
+    if (s.varyCents > 0) h.off = float(s88m::pow(2., s.varyCents * double(bell(h)) / 1200));
+    if (s.varyLoss > 0) h.slack = float(s88m::pow(10., s.varyLoss * double(bell(h)) / 20));
+    h.tuned = float(tunedOf(p)) * h.off; h.lossed = float(lossOf(s, p)) * h.slack;
     for (int b = 0; b < NBAND; ++b) {
         const double f = 125 * s88m::pow(2., .5 * b), w = 2 * PI * std::min(f, .42 * p.sr) / p.sr, al = s88m::sin(w) / (2 * 2.87), a0 = 1 + al;
         // (white noise of unit variance through it leaves al / (1 + al) of its power, whatever the rate: scaled so the band holds the power of a sine of its level)
@@ -223,16 +241,19 @@ void start(float* mem, const Skin& s, const Play& p, float force) {
     double fall = 0, size = 0; for (int j = 0; j < s.nMode; ++j) { const double g = s.g[std::min(1, s.nStroke - 1)][j]; fall += g * g * s.loss[j]; size += g * g; }
     fall = size > 0 ? fall / size : 10;
     h.mulF = float(s88m::exp(-2 * std::max(fall, 4.) * 1.6 * CHUNK / p.sr)); h.mulS = float(s88m::exp(-2 * std::max(fall, 4.) * .5 * CHUNK / p.sr));
+    if (s.glideMs > 0) h.mulF = h.mulS = float(s88m::exp(-1000. * CHUNK / (s.glideMs * p.sr)));
     h.wire = float(s.wire); h.swingK = float(1 - s88m::exp(-1 / (.012 * p.sr))); h.follow = 1;
     if (s.grains > 0) { h.grainRate = float(s.grains / p.sr); h.grainMul = float(s88m::exp(-1 / (.0011 * p.sr))); h.grainAmp = .8f; }
+    if (s.top > 0 && s.top < .45 * p.sr) h.lpK = float(s88m::sin(PI * s.top / p.sr) / s88m::cos(PI * s.top / p.sr));
+    h.fade = 1; for (double a : s.ph) if (a != 0) h.fade = 0;
     blow(h, s, p, double(force));
     h.gl = 0; h.at = CHUNK;
 }
 void control(float* mem, const Skin& s, const Play& p) {
     Hit& h = hitOf(mem);
     h.p = p; h.skin = &s;
-    const float t = float(tunedOf(p)), l = float(lossOf(s, p));
-    if (std::fabs(t - h.tuned) > 1e-6f * t || std::fabs(l - h.lossed) > 1e-4f * l) { h.tuned = t; h.lossed = l; h.gl = 0; tune(h, s, p); }
+    const float t = float(tunedOf(p)) * h.off, l = float(lossOf(s, p)) * h.slack;
+    if (std::fabs(t - h.tuned) > 1e-6f * t || std::fabs(l - h.lossed) > 1e-4f * l || p.choke != h.choked) { h.tuned = t; h.lossed = l; h.choked = p.choke; h.gl = 0; tune(h, s, p); }
 }
 float tick(float* mem, float push) {
     Hit& h = hitOf(mem); if (h.over) return 0;
@@ -257,7 +278,8 @@ void read(int which, const char* path) {
     const struct { const char* name; double* at; int n; } D[] = {
         { "key", &p.key, 1 }, { "hz", p.hz, NMODE }, { "loss", p.loss, NMODE }, { "g", &p.g[0][0], NMODE * NSTROKE }, { "dead", p.dead, NSTROKE }, { "band", &p.band[0][0], NBAND * NSTROKE },
         { "rise", p.rise, NBAND }, { "fast", p.fast, NBAND }, { "slow", p.slow, NBAND }, { "slowDb", p.slowDb, NBAND }, { "fc", p.fc, 3 }, { "lev", p.lev, 3 },
-        { "tilt", &p.tilt, 1 }, { "glide", &p.glide, 1 }, { "wire", &p.wire, 1 }, { "grains", &p.grains, 1 }, { "gain", &p.gain, 1 }, { "contact", &p.contact, 1 } };
+        { "tilt", &p.tilt, 1 }, { "glide", &p.glide, 1 }, { "wire", &p.wire, 1 }, { "grains", &p.grains, 1 }, { "gain", &p.gain, 1 }, { "contact", &p.contact, 1 },
+        { "ph", p.ph, NMODE }, { "wander", &p.wander, 1 }, { "vary", &p.vary, 1 }, { "varyLoss", &p.varyLoss, 1 }, { "varyCents", &p.varyCents, 1 }, { "top", &p.top, 1 }, { "glideMs", &p.glideMs, 1 } };
     while (std::fscanf(f, "%63s %d", name, &n) == 2) {
         std::vector<double> v(size_t(n), 0.0);
         for (double& x : v) if (std::fscanf(f, "%lf", &x) != 1) std::exit(1);

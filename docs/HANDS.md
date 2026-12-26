@@ -32,16 +32,18 @@ Everything struck but the claps, the snaps and the shoes is a `Skin` of `Struck.
 
 | From recordings (`tools/pluck/drumfit.py`) | Against what |
 | --- | --- |
-| Tabla: na, tin, tun, te, ti, ta, ge, ke | 650 strokes of one pair of drums |
+| Tabla: na, tin, tun, te, ti, ta, ge, ke | 650 strokes, some thirteen names, of several pairs of drums |
 | The guiro's body, and how a stick crosses the ridges | two taps, twelve scrapes |
 | Sleigh bells | four strokes of the strap |
 | The kenong | a bossed gong at three touches |
 
 The other drums, the washboard, the saron and the great gong are worked out in `tools/pluck/handmade.py`, since there is no recording of one here: Bessel's shapes for a plain head, whole-number families for a loaded one (Raman, 1934), a bar's ratios for the saron, and a boss that holds the gong's lowest shape apart from its twin, so that the two beat (the ombak). What is guessed there is the noise of the blow and most of the losses.
 
-- **A hand is soft.** On the pakhawaj, the mridangam and the kendang it pushes the skin for one to three milliseconds (`contact`). A mode quicker than that hardly hears the push, and the drum starts to move instead of ticking. A recording has this in it already, so its skins have none (the tabla's na, ge and ke have 0.4 ms, which brings them to their recordings).
+- **A hand is soft.** On the pakhawaj, the mridangam and the kendang it pushes the skin for one to three milliseconds (`contact`). A mode quicker than that hardly hears the push, and the drum starts to move instead of ticking. A recording has this in it already, so its skins have none.
 - **A log answers.** A small loudspeaker plays nothing under 150 Hz, where a bass stroke has its first note. What is heard there is the skin's higher shapes and the wood and air of the shell, 170 to 650 Hz, and those three drums have them. Judge a drum through a high-pass at 150 Hz as well: half of the energy in the first five milliseconds is a click, whatever is under it.
-- **The tabla's quick taps** (te, re, tirakita) are a skin of their own, `tabla_tap`: whole-number partials that are gone in 40 ms. The recorded shut strokes have modes 30 to 50 Hz apart, which is rough at a run's speed. A little of them is left in te and re.
+- **The tabla is a player and two drums.** `tools/pluck/tabla.py` finds the modes of a stroke in some fifty recordings of it at once: a drum owns its modes, a stroke their sizes. Each stroke is a skin of its own (`tabla_na`, `tabla_te` and so on). It keeps where in its swing each mode starts (`ph`) and what the recordings say of the spread from one stroke to the next: PLACE runs along the way the fifty differ most, and a blow lands somewhere along it (`wander`). What is left of the spread is chance (`vary`, `varyLoss`, `varyCents`). No two strokes are the same.
+- **A skin goes on moving.** A stroke is laid over what still rings. Its fingers take away what they touch: a flat hand (te, re, ke) stops its own drum quickly, na and tin rest a finger on it, tun hardly does. The other drum rings on. How fast each does it is a guess (`fingerOf` in `HandKind.cpp`).
+- **Likeness.** `tools/pluck/likeness.py` compares our strokes with the real ones of the same name, and the real ones with each other.
 
 ### Claps, snaps and tap shoes
 
