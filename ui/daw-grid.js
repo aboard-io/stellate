@@ -39,9 +39,10 @@ const moreButton = (id, of) => h('button', { type: 'button', class: 'pl-b pl-q g
  *  first where it has cells to spare. most: columns of controls when closed */
 /** what says that a body has more at its sides, as it was laid out last */
 const edges = new WeakMap();
-function lay(body, mods) {
-  mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), H = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (W < 40) return;
-  const phone = W < 640, N = phone ? 4 : Math.max(8, Math.round((W + GAP) / PITCH)), pitch = (W + GAP) / N, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / 84), 2, 5), px = u => u * pitch - GAP;
+/** wraps: a window as high as the page has its modules in rows, each as wide as the window, and goes down rather than to the side */
+function lay(body, mods, { wraps = false } = {}) {
+  mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), all0 = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (W < 40) return;
+  const phone = W < 640, rows = wraps && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, N = phone ? 4 : Math.max(8, Math.round((W + GAP) / PITCH)), pitch = (W + GAP) / N, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / 84), 2, 5), px = u => u * pitch - GAP;
   const all = mods.map(m => { if (m.el) return { m, w: m.w, cur: 0, shown: [] };
     const is = open(m.id), first = m.sections[0], list = (first.list || []).filter(Boolean), most = m.most || MOST; let show = list, cut = false;
     if (!is && list.length && columns(list, R) > most) { const keep = m.last ? list.slice(-m.last) : [], rest = m.last ? list.slice(0, -m.last) : list; let n = rest.length; while (n > 1 && columns(rest.slice(0, n).concat(keep), R) > most) n--; show = rest.slice(0, n).concat(keep); cut = true; }
@@ -49,13 +50,15 @@ function lay(body, mods) {
     return { m, is, shown, can: cut || is || !!m.more || m.sections.length > 1 }; });
   // what is drawn starts at its least and is given the room there is, a column at a time, to the one that has least of what it wants
   const flex = all.flatMap(a => a.m.el ? [Object.assign(a, { b: a.w })] : a.shown.filter(s => s.b[0])); flex.forEach(f => { f.cur = f.b[0] + (f.over || 0); });
-  const units = a => a.m.el ? a.cur : a.shown.reduce((n, s) => n + s.cols + (s.b[0] ? s.cur : 0), 0), total = () => all.reduce((n, a) => n + units(a), 0);
-  if (!phone) { const want = () => flex.filter(f => f.cur < f.b[1]).sort((a, b) => a.cur / a.b[1] - b.cur / b.b[1])[0], grow = () => flex.filter(f => f.cur < f.b[2]).sort((a, b) => a.cur / a.b[1] - b.cur / b.b[1])[0];
+  const units = a => a.m.el ? a.cur : a.shown.reduce((n, s) => n + s.cols + (s.b[0] ? s.cur : 0), 0), sum = l => l.reduce((n, a) => n + units(a), 0);
+  const wanted = a => units(a) + flex.filter(f => f === a || a.shown.includes(f)).reduce((n, f) => n + Math.max(0, f.b[1] - f.cur), 0);
+  const lines = rows ? all.reduce((l, a) => { const last = l.at(-1); if (last && !last.some(q => q.m.whole) && !a.m.whole && last.reduce((n, q) => n + wanted(q), 0) + wanted(a) <= N) last.push(a); else l.push([a]); return l; }, []) : [all];
+  if (!phone) for (const all of lines) { const flex = all.flatMap(a => a.m.el ? [a] : a.shown.filter(s => s.b[0])), total = () => sum(all), want = () => flex.filter(f => f.cur < f.b[1]).sort((a, b) => a.cur / a.b[1] - b.cur / b.b[1])[0], grow = () => flex.filter(f => f.cur < f.b[2]).sort((a, b) => a.cur / a.b[1] - b.cur / b.b[1])[0];
     if (total() > N) flex.forEach(f => { f.cur = Math.max(f.cur, f.b[1]); }); for (let f = 0; total() < N && (f = want() || grow());) f.cur++;
     for (let i = 0; total() < N && all.length; ++i) { const a = all[all.length - 1 - i % all.length]; if (a.m.fixed) continue; if (a.m.el) a.cur++; else { const s = a.shown[a.shown.length - 1]; if (s.b[0]) s.cur++; else s.cols++; } } }
   // cells that are left in a module's first section take its extras, while they add no row
   if (!phone) for (const a of all) if (!a.is) for (const e of a.m.extra || []) { const s = a.shown[0], l = s.l.concat(e); if (e && !s.b[0] && place(l, s.cols, R)) s.l = l; }
-  body.classList.add('grid-lay'); body.classList.toggle('phone', phone); body.style.setProperty('--g-r', R); body.style.gridTemplateColumns = phone ? `repeat(${N}, minmax(0, 1fr))` : `repeat(${total()}, ${(pitch - GAP).toFixed(3)}px)`;
+  body.classList.add('grid-lay'); body.classList.toggle('phone', phone); body.classList.toggle('rows', rows); if (rows) body.style.setProperty('--g-h', H + 'px'); body.style.setProperty('--g-r', R); body.style.gridTemplateColumns = phone || rows ? `repeat(${N}, minmax(0, 1fr))` : `repeat(${sum(all)}, ${(pitch - GAP).toFixed(3)}px)`;
   body.dataset.cols = String(N); body.dataset.rows = String(R);
   const cells = (l, n) => { const at = place(l, Math.max(1, n), R, phone) || place(l, Math.max(1, n), R, true); return h('div', { class: 'g-cells', style: { 'grid-template-columns': `repeat(${Math.max(1, n)}, minmax(0, 1fr))`, 'grid-template-rows': phone ? `repeat(${at.rows}, 92px)` : `repeat(${Math.max(R, at.rows)}, minmax(0, 1fr))` } }, l.map((e, i) => { const [c, r, w, d] = at[i]; e.style.gridArea = `${r + 1} / ${c + 1} / span ${d} / span ${w}`; return e; })); };
   const draw = (b, w, ht) => typeof b === 'function' ? b(Math.max(40, w), Math.max(40, ht)) : b, put = [];
