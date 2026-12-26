@@ -17,7 +17,7 @@ let genre = {
     key_change: -1,
   },
   practice: "heterophony",
-  played: {repeats: "exact", dynamics: "gentle", room: "none"},
+  played: {repeats: "exact", dynamics: "level", strums: "block", room: "none"},
   dials: {varies: 10, slows: 20, accents: 10, touch: 60, space: 65},
   drums: {
     tom: [{at: 0, hard: true}, 8],

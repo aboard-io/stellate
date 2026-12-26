@@ -6,6 +6,7 @@ let genre = {
   year: 1501, place: "Gwalior", dated: "stellate", tempo: [54, 66], meter: "5+2+3+4/8",
   feel: {swing: 51},
   key: ["C", "A#", "B"], scale: "bhairav", tune_scale: "bhairav",
+  played: {repeats: "exact", dynamics: "level", strums: "block", room: "none"},
   form: {
     energy: "rise",
     sections: [{role: "verse", name: "Alap", bars: 6, with: ["bass", "lead"], tempo: [78, 104]}, {role: "bridge", name: "Jor", bars: 4, with: ["bass", "lead"], tempo: [104, 118]}, {role: "chorus", name: "Jhala, nomtom", bars: 4, with: ["bass", "lead"], tempo: [118, 126]}, {role: "verse", name: "Sthayi", bars: 4, with: ["bass", "lead", "drums"], tempo: [110, 112], into: "steps"}, {role: "bridge", name: "Antara", bars: 4, with: ["bass", "lead", "drums"], tempo: [112, 114]}, {role: "verse", name: "Sthayi", bars: 4, with: ["bass", "lead", "drums"], tempo: [114, 118]}, {role: "chorus", name: "Layakari", bars: 4, with: ["bass", "lead", "drums"], tempo: [118, 130]}, {role: "verse", name: "Sthayi", bars: 4, with: ["bass", "lead", "drums"], tempo: [130, 96]}],

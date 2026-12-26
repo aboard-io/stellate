@@ -177,6 +177,7 @@ A tune does it by the phrase. The second time, it ends on another note of the ch
 | The tune of a raga, a maqam, a dastgah or a court piece | Its phrases have rules of their own, and a changed ending may be a wrong one |
 | A blues tune | It is a line, the same line again, and an answer: the second is the first |
 | A drone: a tanpura, sympathetic strings, any player in the `drone` seat | It is there to be the same |
+| GAMELAN, GONG KEBYAR, DHRUPAD, SIZHU, TARAB, OTTOMAN, SON CUBANO, whole | Marked good as they were, and a blind listener heard no gain in a change. Their `played` line says exact, level, block and none, which leaves every note alone |
 | Any bell, clave, gong, clap, shaker or `timeline` | The others find their place by it |
 | Gagaku and yayue | The part is fixed, and handed down |
 | Chorales, fugues, motets, serial music, studies | Every note is the composer's. Only the loudness is the player's |
