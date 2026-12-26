@@ -11,7 +11,8 @@
 
 namespace s88 {
 
-#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+// (S88_ONE_THREAD: the same, natively, for a test under an address checker)
+#if (defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)) || defined(S88_ONE_THREAD)
 constexpr bool ONE_THREAD = true;
 #else
 constexpr bool ONE_THREAD = false;

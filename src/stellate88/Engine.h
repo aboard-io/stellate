@@ -1071,6 +1071,7 @@ private:
     // ---- the parts made for the song (Part.h, Engine.cpp): every slot's visited with what the song has there
     template <class F> void eachPart(Song& S, F f);
     void makeParts(Song& S, bool atOnce);
+    void lendLines();                  // (Parts.cpp)
     void takeParts();                  // (the audio thread) the newest song is the one playing: its parts in, the last one's out
     template <class T> bool take(Part<T>& p, bool hold = false);
     bool takeLines();

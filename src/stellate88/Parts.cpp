@@ -117,6 +117,7 @@ template <class F> void Engine::eachPart(Song& S, F f) {
 // plays meanwhile (Part.h), then what it needs is made: opening one song after another, only one's parts are held.
 void Engine::makeParts(Song& S, bool atOnce) {
     eachPart(S, [&](auto& p, int kind, auto&&) { if (p.kind() != 0 && p.kind() != kind) p.drop(atOnce); });
+    if (atOnce) lendLines(); // (what was freed just now is let go of)
     eachPart(S, [&](auto& p, int kind, auto&& make) { if (p.kind() != kind) p.put(kind, make()); });
     // what each insert's effect runs on: made with it, or later in place when the slot asks for more (a program edited)
     const auto fill = [&](Part<InsertProc>& p, InsertSlot& s, bool pad) {
@@ -155,6 +156,17 @@ template <class T> bool Engine::take(Part<T>& p, bool hold) {
     return true;
 }
 
+// What runs on a part's memory is told where it is now, or that it has none: whenever parts are taken up or freed
+void Engine::lendLines() {
+    for (int t = 0; t < numTracks; ++t) {
+        auto& pa = trk[size_t(t)].para;
+        float* const combs = paraLines[t] ? paraLines[t]->data() : nullptr;
+        if (pa.flt.xf.line != combs) { pa.flt.xf.lend(combs); pa.flt2.xf.lend(combs ? combs + 2 * isd::XFilter::LINE : nullptr); }
+    }
+    table.lend(tableSplice ? tableSplice->data() : nullptr, tableAir ? tableAir->data() : nullptr);
+    if (!remixRing) remixer.lend(nullptr);
+}
+
 // The audio thread, each block until all is done: with the newest song playing, its parts in and the last one's out.
 void Engine::takeParts() {
     if (cur == nullptr || partsDone == cur->serial || cur->serial != newest.load(std::memory_order_acquire)) return;
@@ -173,17 +185,14 @@ void Engine::takeParts() {
         all &= take(trk[size_t(t)].layers);
         all &= take(trk[size_t(t)].piano);
         all &= take(trk[size_t(t)].board);
-        auto& pa = trk[size_t(t)].para;
-        float* const combs = paraLines[t] ? paraLines[t]->data() : nullptr;
-        if (pa.flt.xf.line != combs) { pa.flt.xf.lend(combs); pa.flt2.xf.lend(combs ? combs + 2 * isd::XFilter::LINE : nullptr); }
     }
     for (int g = 0; g < numGroups; ++g) for (int k = 0; k < maxInserts; ++k) insert(groupIns[g][k], g < S.nGroups && k < S.groups[size_t(g)].nInserts);
     for (auto& l : lossIns) for (auto& p : l) insert(p, false);
     for (auto& f : fx) all &= take(f);
     all &= take(tableSplice, tableSplice.leaving() && table.active());
     all &= take(tableAir, tableAir.leaving() && table.airBusy());
-    table.lend(tableSplice ? tableSplice->data() : nullptr, tableAir ? tableAir->data() : nullptr);
-    if (remixRing.due() && spent.room() > 0) { remixer.lend(remixRing.coming()); all &= take(remixRing); }
+    if (remixRing.due() && spent.room() > 0) { remixer.lend(remixRing.coming()); all &= take(remixRing); } // (while the one before is there to copy from)
+    lendLines();
     all &= takeLines();
     if (all) partsDone = cur->serial;
 }
