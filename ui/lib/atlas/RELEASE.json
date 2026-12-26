@@ -1,6 +1,6 @@
 {
  "version": "1.0.0-rc.1",
- "commit": "8004b7442e7b869d49e474e1696be15de71c5875",
+ "commit": "345857e3c2d0a61e5a9c189b6466ccaa9c413dd4",
  "files": {
   "docs/LIBRARY.md": "12239cdb533e8377",
   "docs/ZUI-DESIGN.md": "10b1fcf102dfe615",
@@ -185,7 +185,7 @@
   "ui/lib/atlas/access.css": "eb7e89af9af910aa",
   "ui/lib/atlas/access.js": "9d2e5c0b5596fc6d",
   "ui/lib/atlas/atlas.css": "c2ddb73eecea7eb0",
-  "ui/lib/atlas/atlas.js": "acf0b366cf1ff066",
+  "ui/lib/atlas/atlas.js": "447843f9a2d8b568",
   "ui/lib/atlas/bridge.js": "9f6c64376afb9333",
   "ui/lib/atlas/columns-view.css": "fa59ad391aa61b1e",
   "ui/lib/atlas/columns-view.js": "1cb0edaee8efbd50",

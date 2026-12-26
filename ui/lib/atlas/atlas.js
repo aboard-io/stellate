@@ -23,8 +23,8 @@ function create(el, o) {
   el.classList.add('atlas'); cv.className = 'atlas-cv'; cv.setAttribute('aria-hidden', 'true'); box.className = 'atlas-lock'; box.hidden = true; say.className = 'atlas-say'; say.setAttribute('role', 'status'); hint.className = 'atlas-hint'; hint.hidden = true; el.tabIndex = 0; el.setAttribute('role', 'application'); el.setAttribute('aria-label', words.map); el.append(cv, box, hint, say);
   const draw = (o.draw || GL.create)(cv, { woke: () => wake(), measured: () => m.forget(), plain: o.plain, look: o.look && { paints: o.look.names, type: o.look.type } }), stats = { frames: 0, work: /** @type {number[]} */ ([]), holes: 0, ops: 0 };
   let asked = false, next = 0, shut = false, begun = false, due = false, drawn = /** @type {any[]} */ ([]), start = /** @type {any} */ (null); /** what is mounted in the lock @type {any} */ let mounted = null;
-  /** nobody sees the map: nothing is drawn, and a frame that was asked for meanwhile comes when it is seen again */ let resting = false, owed = false, letGo = 0;
-  const wake = () => { if (resting) { owed = true; return; } if (!asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
+  /** nobody sees the map: it arrives where it is going, then nothing is drawn, and a frame that was asked for meanwhile comes when it is seen again */ let resting = false, owed = false, letGo = 0;
+  const wake = () => { if (resting && !m.moving) { owed = true; return; } if (!asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
   const m = Model.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, ground: o.ground, icon: o.icon, look: o.look, likes: o.likes, commands: o.commands, only: o.only, history: o.history, looks: o.looks, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
     lock: { begin(/** @type {any} */ L) { unmount(); box.replaceChildren(); el.classList.remove('locked'); el.classList.add('locking'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.n.name); put(L.a); }, move: put, arrive, swap(/** @type {any} */ L) { unmount(); box.setAttribute('aria-label', L.n.name); arrive(L); }, leave() { unmount(); box.replaceChildren(); box.style.transition = ''; hint.hidden = true; el.classList.remove('locked'); el.classList.add('locking'); if (!o.hosted) el.focus({ preventScroll: true }); }, land() { unmount(); box.hidden = true; box.replaceChildren(); hint.hidden = true; el.classList.remove('locking', 'locked'); }, pull, edge: () => !(mounted && mounted.scale) || mounted.scale() } });
   /** what the canvas has now @type {any} */ let worn = o.look;
@@ -224,7 +224,7 @@ function create(el, o) {
       resting = on;
       clearTimeout(letGo);
       if (on) {
-        if (asked) { cancelAnimationFrame(next); asked = false; owed = true; }
+        if (asked && !m.moving) { cancelAnimationFrame(next); asked = false; owed = true; }
         letGo = +setTimeout(() => { draw.rest?.(); owed = true; }, LONG);
       } else if (owed) { owed = false; wake(); }
     },
