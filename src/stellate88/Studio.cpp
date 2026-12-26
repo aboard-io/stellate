@@ -61,6 +61,7 @@ void Studio::publish(bool atBar) {
 }
 
 void Studio::handOver(std::unique_ptr<Snapshot> s) {
+    for (int k = 0; k < numLoops; ++k) if (loopMem[size_t(k)] && s->song.loss[k].on) loopBuffers(k); // (a copy put on a loop that is there)
     eng->setSnapshot(std::move(s));
     eng->collectGarbage();
 }
@@ -1193,17 +1194,35 @@ bool Studio::loopAct(int k, const std::string& act) {
     return true;
 }
 
-bool Studio::loopBuffers(int k) {
+bool Studio::loopBuffers(int k, double secs) {
     if (k < 0 || k >= numLoops) return false;
-    if (loopMem[size_t(k)]) return true;
-    const long cap = long(eng->sampleRate() * loopSecs);
-    const size_t words = Looper::bytes(cap) / 8 + 1;
-    if (!heap::fits(words * 8, words * 8)) return lack("loop");
-    loopMem[size_t(k)].reset(new uint64_t[words]());
-    Command c { Command::Loop, k, LOOP_BUFFERS };
-    c.pcm = reinterpret_cast<int16_t*>(loopMem[size_t(k)].get());
-    c.cap = size_t(cap);
-    eng->command(c);
+    if (!loopMem[size_t(k)]) {
+        // (as long a loop as there is room for: half a minute, or less. secs: one that is to be put back is so long)
+        double most = loopSecs;
+        size_t words = 0;
+        long cap = 0;
+        for (;; most *= 0.66) {
+            if (most < std::max(4.0, secs)) return lack("loop");
+            cap = long(eng->sampleRate() * most);
+            words = Looper::plainBytes(cap) / 8 + 1;
+            if (heap::fits(words * 8, words * 8)) break;
+        }
+        loopMem[size_t(k)].reset(new uint64_t[words]());
+        loopCap[k] = cap;
+        Command c { Command::Loop, k, LOOP_BUFFERS };
+        c.pcm = reinterpret_cast<int16_t*>(loopMem[size_t(k)].get());
+        c.cap = size_t(cap);
+        eng->command(c);
+        lacksNo("loop");
+    }
+    if (doc["loss"][size_t(k)]["on"].integer(0) && !lossMem[size_t(k)]) { // (a copy of it is made: LOSS)
+        const size_t words = Looper::pageBytes(loopCap[k]) / 8 + 1;
+        if (!heap::fits(words * 8, words * 8)) { lack("work", "a copy of loop " + std::to_string(k + 1)); return true; } // (the loop itself plays)
+        lossMem[size_t(k)].reset(new uint64_t[words]());
+        Command c { Command::Loop, k, LOOP_PAGES };
+        c.pcm = reinterpret_cast<int16_t*>(lossMem[size_t(k)].get());
+        eng->command(c);
+    }
     return true;
 }
 
@@ -1372,7 +1391,7 @@ void Studio::loopsFromSong(const Json& old) {
             ld.at = std::make_unique<float[]>(1);
             ld.at[0] = float(e["at"].num(0));
             if (ld.pcm->size() < 4) continue;
-            if (!loopBuffers(k)) continue;
+            if (!loopBuffers(k, double(ld.pcm->size() / 2) / sr)) continue;
             Command c { Command::Loop, k, LOOP_LOAD };
             c.pcm = ld.pcm->data();
             c.cap = ld.pcm->size() / 2;

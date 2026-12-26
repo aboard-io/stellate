@@ -253,7 +253,8 @@ private:
     void takeOnTrack(int id, int t, int in, double bpm); // (a recorded take, as a clip)
     int mediaVer = 0;
     void takeRecorded(); // (idle: a finished take onto its track as a clip)
-    std::unique_ptr<uint64_t[]> loopMem[numLoops]; // (THE LOOPER's buffers: Looper::bytes each, made once)
+    std::unique_ptr<uint64_t[]> loopMem[numLoops], lossMem[numLoops]; // (THE LOOPER's buffers: Looper::plainBytes, and pageBytes; each made once)
+    long loopCap[numLoops] = {};
     int loopMedia[numLoops] = {};          // (61.5) each loop's take in the media store (0: none), as the song has it
     unsigned failedLoopVer[numLoops] = {}; // avoid retrying an oversized take every idle tick
     unsigned loopVer[numLoops] = {};       // the loop's version that take holds
@@ -282,7 +283,7 @@ private:
     struct LoopLoad { unsigned seq = 0; int k = 0; std::unique_ptr<std::vector<int16_t>> pcm; std::unique_ptr<float[]> at; std::unique_ptr<LossRecall> recall; };
     std::vector<LoopLoad> loopLoading;     // saved loops handed to the engine, freed once it has copied them
     unsigned loopLoadSeq = 0;
-    bool loopBuffers(int k);               // loop k's buffers, made the first time
+    bool loopBuffers(int k, double secs = 0); // loop k's buffers, made the first time, and its copy's when the song has one on it
     void loopsFromSong(const Json& old);   // song.loops (setSong): a loop the engine does not have, back; one taken out, gone
     struct CubeJob;
     std::unique_ptr<CubeJob> cubeJob;

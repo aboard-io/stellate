@@ -78,9 +78,13 @@ public:
         size_t words() const { return size_t(cap) / 64 + 1; }
     };
     // the bytes loop k's buffers take for cap frames (one block: the loop, its undo, each layer's touched frames' bits, first pass and two copy pages)
-    static size_t bytes(long cap) { return size_t(cap) * 20 + size_t(loopUndoLayers) * (size_t(cap) / 64 + 1) * 8; }
-    // its buffers: mem of bytes(cap), 8-byte aligned (the studio's, made before)
-    void setBuffers(int k, void* mem, long cap);
+    static size_t bytes(long cap) { return plainBytes(cap) + pageBytes(cap); }
+    static size_t plainBytes(long cap) { return size_t(cap) * 8 + size_t(loopUndoLayers) * (size_t(cap) / 64 + 1) * 8; } // the loop and its undo alone
+    static size_t pageBytes(long cap) { return size_t(cap) * 12; } // and what a LOSS copy writes on, 2 1/2 times that: for a loop that has one
+    // its buffers: mem of bytes(cap), 8-byte aligned (the studio's, made before); pages false: of plainBytes, and the
+    // copy's pages are given by themselves when a song first puts a copy on the loop (setPages, pageBytes)
+    void setBuffers(int k, void* mem, long cap, bool pages = true);
+    void setPages(int k, void* mem);
     // the engine's clock for this block
     struct Ctx {
         bool playing = false; // the transport
