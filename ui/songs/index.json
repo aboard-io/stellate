@@ -264,10 +264,10 @@
   "name": "RIVER ROAD",
   "kind": "band",
   "about": "The band's DREAM POP from a lyric of RIVER's, its transitions suggested by ARRANGE, sung as karaoke over a starfield.",
-  "bpm": 96,
-  "bars": 70,
-  "length": "2:55",
-  "tracks": 5
+  "bpm": 101,
+  "bars": 64,
+  "length": "2:32",
+  "tracks": 8
  },
  {
   "file": "general-midi.json",
