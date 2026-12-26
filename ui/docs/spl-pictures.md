@@ -4,7 +4,7 @@
 
 A picture program is a script that draws on the video of a song. It uses one of two methods: shapes that move from place to place, or a formula that gives each pixel its colour. The picture runs from the clock of the song, thirty frames a second.
 
-This chapter gives the rules, the nodes and the settings. [Pictures](pictures.md) shows the methods step by step, and [Video](video.md) covers the tab **Video** of the drawer.
+This chapter gives the rules, the nodes and the settings. [Pictures](pictures.md) shows the methods step by step, and [Video](video.md) covers the editor **Video**.
 
 ## The screen and the layers
 

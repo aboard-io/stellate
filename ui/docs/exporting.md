@@ -172,7 +172,7 @@ The function works for a line of single notes, in order of time.
 
 - An export uses the song as it is when you click **Export**. A later change is not in the file.
 - A solo counts, as it does when you play the song. Turn it off before you export.
-- The room says when the song was too loud. Lower the level of the song in the tab **Mix**, or choose 32-bit.
+- The room says when the song was too loud. Lower the level of the song in **Mix**, or choose 32-bit.
 - A WAV file or a `.zip` file can have 4 GB at most.
 
 ## Related topics

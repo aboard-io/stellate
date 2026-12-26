@@ -1,105 +1,95 @@
 {
- "notes-editor": {
-  "address": "#song",
-  "do": [
-   "track:2",
-   "click:Verse, part 3",
-   "click:Notes",
-   "wait:300",
-   "click:drawer=Pencil",
-   "click:1000,769",
-   "wait:400"
-  ],
-  "part": [
-   0,
-   500,
-   1440,
-   400
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    300,
-    586
-   ],
-   [
-    880,
-    560
-   ],
-   [
-    1020,
-    560
-   ],
-   [
-    1166,
-    560
-   ],
-   [
-    1392,
-    560
-   ],
-   [
-    60,
-    700
-   ],
-   [
-    960,
-    748
-   ],
-   [
-    62,
-    842
-   ],
-   [
-    1240,
-    626
-   ]
-  ]
- },
- "notes-sub": {
-  "address": "#song",
-  "do": [
-   "track:6",
-   "click:Verse 2",
-   "click:Notes",
-   "wait:200",
-   "click:More",
-   "click:Subs",
-   "click:Draw a box",
-   "wait:200",
-   "drag:200,660:250,150",
-   "wait:400",
-   "click:Add an empty version",
-   "wait:3500"
-  ],
-  "part": [
-   0,
-   500,
-   1440,
-   400
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    330,
-    660
-   ],
-   [
-    440,
-    810
-   ],
-   [
-    890,
-    790
-   ],
-   [
-    1176,
-    688
-   ],
-   [
-    1344,
-    738
-   ]
-  ]
- }
+  "notes-editor": {
+    "address": "#t1.notes@17-20",
+    "do": [
+      "wait:900",
+      "click:805,748",
+      "wait:600"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        321,
+        550
+      ],
+      [
+        688,
+        550
+      ],
+      [
+        830,
+        550
+      ],
+      [
+        1068,
+        550
+      ],
+      [
+        1342,
+        550
+      ],
+      [
+        321,
+        696
+      ],
+      [
+        770,
+        746
+      ],
+      [
+        321,
+        831
+      ],
+      [
+        1199,
+        645
+      ]
+    ]
+  },
+  "notes-sub": {
+    "address": "#t5.notes",
+    "do": [
+      "click:Verse 2",
+      "wait:700",
+      "click:editor=More",
+      "wait:400",
+      "click:Subs",
+      "wait:400",
+      "click:Draw a box",
+      "wait:300",
+      "drag:380,650:200,60",
+      "wait:800",
+      "click:editor=Add an empty version",
+      "wait:5000"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        375,
+        649
+      ],
+      [
+        618,
+        718
+      ],
+      [
+        1376,
+        739
+      ],
+      [
+        1636,
+        678
+      ],
+      [
+        1895,
+        678
+      ]
+    ],
+    "size": [
+      2000,
+      900
+    ]
+  }
 }

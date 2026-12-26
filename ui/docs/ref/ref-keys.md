@@ -18,28 +18,29 @@ Table: Anywhere
 | Space | Plays the song, or stops it. |
 | Command or Control-Z | Takes back the last change. |
 | Command or Control-Shift-Z | Makes the change again after you take it back. |
-| / | Opens the finder. |
-| Escape | Closes what is on top: a menu, the finder or a room. With none of them open, it goes one step out. |
+| / | Opens the Library. |
+| Escape | Closes what is on top: a menu, a room, the Library or the editor. On the map with nothing open, it goes one step out. |
 
-## The plane
+## The map
 
-These keys move you over the plane.
+These keys move you over the map of the studio. Press Tab until the map has the ring, or click an empty place on it.
 
-Table: The plane
+Table: The map
 
 | Key | What it does |
 | --- | --- |
-| 0 | Shows everything. |
+| Arrows | Go from one place to the next. |
+| Enter | Goes to the place, or opens it. |
 | + or = | Goes nearer. |
 | - | Goes further. |
-| Arrows | Go from one card to the next. |
-| F or Enter | Goes up to the card in hand until it fills the window, and back. |
+| 0 | Shows everything. |
+| Escape | Closes what is open, or goes one step out. |
 
-## The finder
+## The Library
 
-These keys work while the finder is open.
+These keys work while the Library is open.
 
-Table: The finder
+Table: The Library
 
 | Key | What it does |
 | --- | --- |
@@ -47,7 +48,7 @@ Table: The finder
 | Right, Left | Go into a group, and out of it. |
 | Enter | Chooses the first thing that was found, goes into a group, or does the first thing that the chosen one is for. |
 | / | Goes to the field. |
-| Escape | Clears the words, then goes back a step at a time, then closes the finder. |
+| Escape | Clears the words, then goes back a step at a time, then closes the Library. |
 
 ## A knob or a slider
 

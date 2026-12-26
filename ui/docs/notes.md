@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-A pattern is a list of notes that a track plays. The tab **Notes** in the drawer is the note editor. There you draw a pattern, move its notes and set how each one is played.
+A pattern is a list of notes that a track plays. The tab **Notes**, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.
 
 ## Purpose
 
@@ -18,12 +18,12 @@ Time runs from left to right in steps. A step is a sixteenth note, so a bar of 4
 
 To open a pattern:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Click the name of a part of the song.
 3. Click the tab **Notes**.
    The notes of the track in that part appear. When it has none, press **Add notes here**.
 
-You can also click the notes on the page of the song, or go near them: they become an editor in their place.
+A click on a block of notes in the song does all three steps at once.
 
 On a drum track, each row is a pad of the kit, and a cell is lit where there is a hit. [Drawing a beat](rhythm.md#drawing-a-beat) has the steps.
 

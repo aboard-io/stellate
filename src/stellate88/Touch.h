@@ -72,7 +72,8 @@ struct Arm {
         }
         Stroke s = last; // (each finger is a little its own)
         s.force += .45f * d.throw_(); s.hard += .4f * d.throw_(); s.place += .4f * d.throw_();
-        s.late = chord ? .15f + .85f * d.uni() : 0.f;
+        const float after = .15f + .85f * d.uni();
+        s.late = chord ? after : 0.f;
         s.on = true; s.dice = d.s; s.length = length; s.wet = 0; s.carry = 0;
         uint64_t& was = struck[size_t(key & 127)];
         if (was && now + 1 > was) { const float ago = float(double(now + 1 - was) / sr); s.wet = 1 / (1 + 9 * ago * ago); }
@@ -138,7 +139,8 @@ inline Bellows bellows(uint32_t seed, double at, float length) {
     h.in = k & 1;
     h.push = 1.7f * (1 - 2.2f * (u - .4f) * (u - .4f)) - .9f + .8f * bow::restless(seed ^ 0x77u, 2.3 * x) + (h.in ? -.35f : .35f);
     const float dip = std::clamp(1 - edge / .07f, 0.f, 1.f);
-    h.push -= 9.f * dip * dip * (3 - 2 * dip);
+    const float out = dip * dip * (3 - 2 * dip);
+    h.push = h.push * (1 - out) - 9.f * out;
     return h;
 }
 

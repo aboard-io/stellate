@@ -1,92 +1,76 @@
 {
- "modulation-lfo": {
-  "address": "#t1.move",
-  "do": [
-   "wait:700",
-   "click:123,117",
-   "wait:300",
-   "click:Place",
-   "wait:700",
-   "eval:(()=>{const s=document.querySelector('.mv select[aria-label=\"In time\"]');s.selectedIndex=[...s.options].findIndex(o=>/^1 bar$/i.test(o.text));s.dispatchEvent(new Event('change',{bubbles:true}));return s.selectedIndex+' '+[...s.options].map(o=>o.text).join()})()",
-   "wait:3500"
-  ],
-  "part": [
-   0,
-   66,
-   1440,
-   312
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    118,
-    136
-   ],
-   [
-    64,
-    166
-   ],
-   [
-    92,
-    222
-   ],
-   [
-    202,
-    222
-   ],
-   [
-    84,
-    282
-   ],
-   [
-    500,
-    170
-   ]
-  ]
- },
- "modulation-routes": {
-  "address": "#song",
-  "do": [
-   "track:2",
-   "click:Sound",
-   "wait:300",
-   "eval:document.querySelector('.dock .body').scrollLeft=99999",
-   "wait:300",
-   "click:drawer=Add",
-   "wait:300",
-   "click:Filter",
-   "wait:300",
-   "click:Cutoff",
-   "wait:500"
-  ],
-  "part": [
-   104,
-   560,
-   490,
-   200
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    562,
-    576
-   ],
-   [
-    180,
-    650
-   ],
-   [
-    340,
-    650
-   ],
-   [
-    452,
-    612
-   ],
-   [
-    564,
-    630
-   ]
-  ]
- }
+  "modulation-lfo": {
+    "address": "#t1.lines",
+    "do": [
+      "wait:700",
+      "click:editor=Wave",
+      "click:Place",
+      "wait:900",
+      "eval:(()=>{const s=document.querySelector('[data-in=work] select[aria-label=\"In time\"]');s.selectedIndex=[...s.options].findIndex(o=>/^1 bar$/i.test(o.text));s.dispatchEvent(new Event('change',{bubbles:true}))})()",
+      "wait:1500"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      "editor=Wave",
+      [
+        312,
+        636
+      ],
+      [
+        312,
+        676
+      ],
+      [
+        424,
+        676
+      ],
+      [
+        318,
+        735
+      ],
+      [
+        550,
+        640
+      ]
+    ]
+  },
+  "modulation-routes": {
+    "address": "#t1.sound",
+    "do": [
+      "wait:700",
+      "eval:document.querySelector('[data-in=work] [role=group][aria-label^=\"What moves what\"]').scrollIntoView({inline:'center'})",
+      "wait:400",
+      "click:css=[data-in=work] [role=group][aria-label^=\"What moves what\"] button#2",
+      "wait:400",
+      "click:Filter",
+      "wait:400",
+      "click:Cutoff",
+      "wait:900"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        1066,
+        556
+      ],
+      [
+        691,
+        592
+      ],
+      [
+        843,
+        592
+      ],
+      [
+        967,
+        592
+      ],
+      [
+        1106,
+        592
+      ]
+    ]
+  }
 }

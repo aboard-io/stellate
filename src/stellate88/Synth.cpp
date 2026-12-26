@@ -771,6 +771,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
 void Engine::release(Voice& v, bool fast) {
     if (v.gesture.slot>=0 && v.held)
         trk[size_t(v.t)].performer.lift(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot);
+    if (fast) handsOff(v);
     v.pedalWaiting = v.laneCaught = false;
     v.graceAt = 0;
     if (v.chip.on) chipRelease(v.chip, patchOf(v).chip); // (section 63: the macros go past their release points)

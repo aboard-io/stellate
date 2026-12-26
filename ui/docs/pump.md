@@ -14,7 +14,7 @@ A [compressor that another track ducks](mixing.md) does a similar job, but the l
 
 To make a sound dip for the kick:
 
-1. Click the head of the track that has to dip, such as the bass.
+1. Click the name of the track that has to dip, such as the bass.
 2. Open the tab **Effects**.
 3. Click **Make room for…**.
    A menu shows the other tracks.

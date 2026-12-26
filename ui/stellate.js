@@ -52,7 +52,7 @@ const SCALE_NAME = { ION: 'MAJOR', DOR: 'DORIAN', PHR: 'PHRYGIAN', LYD: 'LYDIAN'
   HIJAZ: 'HIJAZ', SHUR: 'SHUR', HOMAYUN: 'HOMAYUN', CHAHARGAH: 'CHAHARGAH', PELOG: 'PELOG' };
 // the scales with names of their own, and those a genre writes out (generators/scales.js): learnt as the genres come in
 const scales88 = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return W.S88Scales || require('./generators/scales.js'); };
-const shelf88 = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return W.S88Shelf || require('./generators/shelf.js'); };
+const shelf88 = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return W.S88TheoryShelf || require('./generators/shelf.js'); };
 const world88 = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return /** @type {S88WorldApi} */ (W.S88World || require('./os/music/world.js')); };
 /** @type {Record<string, string>} */
 const STAND = {};
@@ -1305,7 +1305,7 @@ B.SIZES = new Set(['Saron, model', 'Kenong, model', 'Guqin, model']);
 B.REACH = {
   'Viola, model': [48, 84], 'Viola section, model': [48, 84], 'Violin section, model': [55, 91], 'Cello section, model': [36, 76],
   'Bass section, model': [28, 55], 'Fiddle, model': [55, 88], 'Mandolin, model': [55, 88], 'Twelve-string, model': [40, 84],
-  'Ukulele, model': [60, 88], 'Dulcimer, model': [48, 88], 'Tanpura, synth': [36, 60], 'Harmonica, model': [60, 93],
+  'Ukulele, model': [60, 88], 'Dulcimer, model': [48, 88], 'Tanpura, synth': [36, 60], 'Buzzing lyre, synth': [36, 64], 'Harmonica, model': [60, 93],
   'Soprano sax, model': [56, 87], 'Growl tenor sax, model': [44, 75], 'Funk alto sax, model': [49, 80],
   'Muted trumpet, model': [54, 82], 'Flugelhorn, model': [52, 82], 'Piccolo, model': [74, 102], 'Bassoon, model': [34, 74],
   'Bass clarinet, model': [34, 75], 'Contrabassoon, model': [22, 55], 'Bandoneon, model': [48, 88],

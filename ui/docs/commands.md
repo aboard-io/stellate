@@ -168,7 +168,7 @@ A greater depth makes the chord waver more. [A report on the song](spl-song.md#a
 
 ### By a script that does it
 
-The scripts of the program use the same commands. The [Script room](spl-tools.md#the-script-room) shows them. The shelf **Commands** of the finder lists all the commands. In a terminal, `node tools/spl.js --commands` prints the names of all commands, and a word after it chooses those that have the word in them.
+The scripts of the program use the same commands. The [Script room](spl-tools.md#the-script-room) shows them. The shelf **Commands** of the Library lists all the commands. In a terminal, `node tools/spl.js --commands` prints the names of all commands, and a word after it chooses those that have the word in them.
 
 ## Reading an entry
 

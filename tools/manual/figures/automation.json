@@ -1,53 +1,37 @@
 {
- "automation-lanes": {
-  "address": "#t1.move",
-  "do": [
-   "wait:700",
-   "click:46,117",
-   "wait:300",
-   "click:48,261",
-   "wait:700",
-   "click:830,170",
-   "wait:300",
-   "drag:244,260:0,90",
-   "wait:3500"
-  ],
-  "part": [
-   0,
-   66,
-   1440,
-   312
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    40,
-    136
-   ],
-   [
-    118,
-    136
-   ],
-   [
-    64,
-    166
-   ],
-   [
-    110,
-    200
-   ],
-   [
-    192,
-    166
-   ],
-   [
-    842,
-    158
-   ],
-   [
-    404,
-    78
-   ]
-  ]
- }
+  "automation-lanes": {
+    "address": "#t1.lines",
+    "do": [
+      "wait:700",
+      "click:editor=Line",
+      "click:Bright",
+      "wait:700",
+      "click:editor=Shape",
+      "click:Rises",
+      "wait:900"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      "editor=Line",
+      "editor=Wave",
+      [
+        312,
+        636
+      ],
+      "editor=Shape",
+      [
+        506,
+        640
+      ],
+      [
+        545,
+        794
+      ],
+      [
+        545,
+        550
+      ]
+    ]
+  }
 }

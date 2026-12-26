@@ -1,105 +1,103 @@
 {
- "recording-clip": {
-  "address": "#room:recording/in",
-  "do": [
-   "wait:900",
-   "click:460,400",
-   "wait:300"
-  ],
-  "part": [
-   0,
-   68,
-   1440,
-   832
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    208,
-    82
-   ],
-   [
-    968,
-    82
-   ],
-   [
-    1162,
-    82
-   ],
-   [
-    260,
-    160
-   ],
-   [
-    436,
-    320
-   ],
-   [
-    30,
-    700
-   ],
-   [
-    588,
-    650
-   ],
-   [
-    870,
-    650
-   ],
-   [
-    1152,
-    650
-   ]
-  ]
- },
- "recording-comp": {
-  "address": "#room:recording/in",
-  "do": [
-   "wait:900",
-   "click:820,400",
-   "eval:(()=>{const s=[...document.querySelectorAll('.nroom select')];const f=(e,t)=>{e.value=[...e.options].find(o=>o.text===t).value;e.dispatchEvent(new Event('change',{bubbles:true}))};f(s.find(x=>[...x.options].some(o=>/Fake Audio Input 1/.test(o.text))),'Fake Audio Input 1');f(s.find(x=>[...x.options].some(o=>/Round 2 bars/.test(o.text))),'Round 2 bars');return 1})()",
-   "wait:500",
-   "click:70,778",
-   "wait:15500",
-   "click:70,778",
-   "wait:1200",
-   "drag:300,360:420,0",
-   "wait:300",
-   "click:900,410",
-   "wait:300"
-  ],
-  "part": [
-   0,
-   68,
-   1440,
-   832
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    600,
-    160
-   ],
-   [
-    1190,
-    342
-   ],
-   [
-    800,
-    410
-   ],
-   [
-    868,
-    718
-   ],
-   [
-    714,
-    800
-   ],
-   [
-    1244,
-    718
-   ]
-  ]
- }
+  "recording-clip": {
+    "address": "#room:recording/in",
+    "do": [
+      "wait:900",
+      "click:760,442",
+      "wait:300"
+    ],
+    "part": "css=[data-in=room]",
+    "pad": 0,
+    "marks": [
+      [
+        396,
+        126
+      ],
+      [
+        1250,
+        126
+      ],
+      [
+        1450,
+        126
+      ],
+      [
+        322,
+        190
+      ],
+      [
+        738,
+        202
+      ],
+      [
+        334,
+        784
+      ],
+      [
+        886,
+        688
+      ],
+      [
+        1166,
+        688
+      ],
+      [
+        1448,
+        688
+      ]
+    ],
+    "size": [
+      1740,
+      942
+    ]
+  },
+  "recording-comp": {
+    "address": "#room:recording/in",
+    "do": [
+      "wait:900",
+      "click:1120,442",
+      "eval:(()=>{const s=[...document.querySelectorAll('[data-in=room] select')];const f=(e,t)=>{e.value=[...e.options].find(o=>o.text===t).value;e.dispatchEvent(new Event('change',{bubbles:true}))};f(s.find(x=>[...x.options].some(o=>/Fake Audio Input 1/.test(o.text))),'Fake Audio Input 1');f(s.find(x=>[...x.options].some(o=>/Round 2 bars/.test(o.text))),'Round 2 bars');return 1})()",
+      "wait:500",
+      "click:370,820",
+      "wait:15500",
+      "click:370,820",
+      "wait:1200",
+      "drag:600,402:420,0",
+      "wait:300",
+      "click:1200,452",
+      "wait:300"
+    ],
+    "part": "css=[data-in=room]",
+    "pad": 0,
+    "marks": [
+      [
+        532,
+        202
+      ],
+      [
+        532,
+        480
+      ],
+      [
+        653,
+        380
+      ],
+      [
+        1166,
+        760
+      ],
+      [
+        1008,
+        830
+      ],
+      [
+        1542,
+        762
+      ]
+    ],
+    "size": [
+      1740,
+      942
+    ]
+  }
 }

@@ -1,47 +1,39 @@
 {
- "live-looper": {
-  "address": "#song",
-  "do": [
-   "track:3",
-   "click:Perform",
-   "wait:300",
-   "eval:document.querySelector('.dock .body').scrollLeft=99999",
-   "wait:300",
-   "key:Space",
-   "wait:500",
-   "click:Loop 1",
-   "wait:6500",
-   "eval:document.querySelector('.dock .body').scrollLeft=99999",
-   "wait:400"
-  ],
-  "part": [
-   866,
-   556,
-   574,
-   344
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    884,
-    680
-   ],
-   [
-    1240,
-    700
-   ],
-   [
-    1240,
-    754
-   ],
-   [
-    1240,
-    794
-   ],
-   [
-    1348,
-    590
-   ]
-  ]
- }
+  "live-looper": {
+    "address": "#moves",
+    "do": [
+      "wait:500",
+      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=99999;return e&&e.className})()",
+      "key:Space",
+      "wait:500",
+      "click:Loop 1",
+      "wait:6500",
+      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=99999;return e&&e.className})()",
+      "wait:400"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        888,
+        666
+      ],
+      [
+        1240,
+        690
+      ],
+      [
+        1240,
+        728
+      ],
+      [
+        1240,
+        768
+      ],
+      [
+        1350,
+        562
+      ]
+    ]
+  }
 }

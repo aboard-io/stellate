@@ -21,12 +21,12 @@ To open a rack and play it:
 4. Click a rack, for example **Acid case** in **Eurorack**.
 5. Click **Open**.
    The rack opens on a new track of the song.
-6. Click a key of the keyboard at the foot.
+6. Click a key of the keyboard under the rack.
    You hear the rack. **Hold** keeps a key down until you play another.
 
-**Close** in the bar goes back to the song, and the track stays there. Its notes are in the tab **Notes**, as for any other track. Undo takes the track out.
+The cross at the top right goes back to the song, and the track stays there. Its notes are in the tab **Notes**, as for any other track. Undo takes the track out.
 
-![A rack in its case: 1 the kinds of rack, 2 the patch, 3 the track that it plays, 4 opens the modules, 5 shows the cables, 6 the size of the picture, 7 an output, 8 an input, 9 the keyboard](img/racks-page.png)
+![A rack in its case: 1 the patch, 2 the track that it plays, 3 opens the modules, 4 sets the case, 5 the size of the picture, 6 an output, 7 an input, 8 the keyboard](img/racks-page.png)
 
 Table: The bar of a rack
 
@@ -47,7 +47,7 @@ Table: The bar of a rack
 | **Juice** | Adds what a real rack does to a sound: drive, a fuller bass and oscillators that drift. |
 | **Start again** | Puts the patch back as it came. |
 
-On a phone, everything after **Modules** is in **More**. While a module is chosen, the bar has the buttons that move it or take it out.
+A rack in the style of the West Coast, such as West 208, opens its modules in a list with pictures. On a phone, everything after **Modules** is in **More**. While a module is chosen, the bar has the buttons that move it or take it out.
 
 A rack with one fixed panel has fewer of these buttons.
 
@@ -83,20 +83,20 @@ The colours of the cables say what they carry: red for sound, yellow for a contr
 
 To add a module to a case:
 
-1. Click **MODULES**.
+1. Click **Modules**.
    A list of modules opens at the right.
 2. Click a kind, such as **Filters**, or write a word in **Find a module**.
 3. Click a module.
    It goes into the first free place in the case, with no cables.
-4. Click **MODULES** again to close the list.
+4. Click **Modules** again to close the list.
 
 To move a module or to take it out:
 
 1. Click the name at the top of the module.
    Buttons for this module appear in the bar.
-2. Click an arrow to move it, or **TAKE OUT** to remove it.
+2. Click an arrow to move it, or **Take out** to remove it.
 
-**UNDO** brings a module back with its cables.
+**Undo** brings a module back with its cables.
 
 A module takes room, power and work. Under each row, **HP** is the width that is used, and the other numbers are the depth and the current. The bar **Voice** at the right shows how much of one voice the rack uses. A module that does not fit is not added, and the line over the rack says why.
 
@@ -111,8 +111,8 @@ To give each drum of a rack its own group:
 2. Choose **New group** beside **Out 1** in the bar of the rack.
 3. Choose **New group** beside **Out 2**.
 4. Choose **New group** beside **Out 3**.
-5. Click **Close**.
-6. Click the tab **Mix** in the drawer.
+5. Click the cross at the top right.
+6. Click **Mix** under **Whole song** in the list of places.
    There are three new strips, one for each drum.
 
 An output set to **Main** plays with the rest of the rack. All of them start there. The bar shows only the outputs with a cable.
@@ -125,7 +125,7 @@ Every effect can stand in a rack as a module, with a knob for each of its settin
 
 To put an effect in a rack:
 
-1. Click **MODULES** in the bar of the rack.
+1. Click **Modules** in the bar of the rack.
 2. Click **Effects**.
    The effects appear by kind, such as **Space**, **Echo** and **Drive**.
 3. Click an effect.

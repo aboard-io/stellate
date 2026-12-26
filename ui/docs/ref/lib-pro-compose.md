@@ -240,4 +240,4 @@ say _build_chord_base(1, 16, 9, none)
 
 - [Genres and the composer](../genres.md)
 - [Notes and the note editor](../notes.md)
-- [The page of the song](../timeline.md)
+- [Arranging a song](../timeline.md)

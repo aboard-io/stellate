@@ -1,53 +1,49 @@
 {
- "rhythm-meter": {
-  "address": "#song",
-  "do": [
-   "track:1",
-   "click:Verse",
-   "click:Notes",
-   "wait:300",
-   "click:drawer=Open hat",
-   "click:More",
-   "wait:300",
-   "eval:(()=>{let e=[...document.querySelectorAll('.dock [role=slider]')].find(e=>/Hits/.test(e.getAttribute('aria-label')));while((e=e.parentElement)&&!(e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX)));e.scrollLeft=9999;e.scrollLeft-=262;return e.className})()",
-   "wait:400"
-  ],
-  "part": [
-   0,
-   500,
-   1440,
-   400
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    208,
-    560
-   ],
-   [
-    12,
-    734
-   ],
-   [
-    106,
-    734
-   ],
-   [
-    420,
-    718
-   ],
-   [
-    104,
-    836
-   ],
-   [
-    1150,
-    680
-   ],
-   [
-    1150,
-    752
-   ]
-  ]
- }
+  "rhythm-meter": {
+    "address": "#t0.notes",
+    "do": [
+      "click:Verse",
+      "wait:600",
+      "click:editor=More",
+      "wait:700",
+      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>/Hits, spread/.test(x.textContent)&&x.scrollWidth>x.clientWidth+30&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=230})()",
+      "wait:500"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        321,
+        550
+      ],
+      [
+        330,
+        622
+      ],
+      [
+        422,
+        622
+      ],
+      [
+        451,
+        622
+      ],
+      [
+        321,
+        831
+      ],
+      [
+        1590,
+        728
+      ],
+      [
+        1590,
+        758
+      ]
+    ],
+    "size": [
+      2000,
+      900
+    ]
+  }
 }

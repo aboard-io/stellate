@@ -659,6 +659,54 @@ export-which-bars = Which bars
 export-whole-song = The whole song
 export-written-as = Written as
 
+## Feedback
+## Comments that the user writes about the page itself, and the answers to them. A thing is a part of the page: a button, a knob, a drawing.
+
+# The icon on every screen, and the name of all of this.
+feedback = Feedback
+# A musical note in the note editor. name is its pitch, such as C4, or a drum.
+feedback-a-note = Note { $name }
+feedback-about = Comment on { $name }
+# act is what the button does, such as Edit. name is the thing the comment is about.
+feedback-act = { $act }: { $name }
+feedback-answered = Answered
+feedback-choose = Press what it is about
+feedback-choosing = Choose what to comment on
+feedback-closed = Closed: { $count }
+feedback-copied = Copied
+feedback-copy-all = Copy all
+feedback-delete = Delete
+feedback-deleted = Deleted
+# Comments that were typed but not sent.
+feedback-drafts = Not sent yet
+feedback-edit = Edit
+# The first page a new user sees.
+feedback-front = Front page
+feedback-here = On this screen
+feedback-in-browser = These comments are kept in this browser.
+feedback-kept = Kept in this browser
+# name is the name of a control, such as Bright.
+feedback-knob = { $name } knob
+feedback-list = Comments
+feedback-list-said = { $answered ->
+    [0] Comments: { $open } open
+   *[other] Comments: { $open } open, { $answered } answered
+    }
+# The bar of buttons goes from the top of the page to the bottom, or back, to uncover what is under it.
+feedback-move = Move this bar
+feedback-new = New
+feedback-open-song = Open its song
+# A drawing or a 3D scene that has no name of its own.
+feedback-picture = Picture
+feedback-placeholder = What should change?
+feedback-put-back = Put back
+feedback-reopen = Open again
+feedback-save-file = Save as a file
+feedback-send = Send
+feedback-sent = Sent
+feedback-slider = { $name } slider
+feedback-whole = This whole screen
+
 ## Files
 
 files-cannot-read = Stellate can’t read { $files }

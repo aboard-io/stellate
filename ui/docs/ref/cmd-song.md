@@ -1157,7 +1157,7 @@ Call once on each beat. The second call sets the tempo and the next calls steady
 
 This command has no example here. The time between calls sets the tempo.
 
-See also: [`song.bpm`](cmd-song.md#song-bpm), [The page of the song](../timeline.md).
+See also: [`song.bpm`](cmd-song.md#song-bpm), [Arranging a song](../timeline.md).
 
 ## song.tuning
 

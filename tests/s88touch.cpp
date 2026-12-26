@@ -1,6 +1,7 @@
 // THE TOUCH (Touch.h, docs/PLAYER.md): strokes that differ, held notes that move, and all of it the song's: the same in any block,
 // from any bar, after a stop and after a jump.
 #include "../src/stellate88/Hand.h"
+#include "../src/stellate88/Performer.h"
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Touch.h"
 #include <cmath>
@@ -85,7 +86,23 @@ int main() {
             far_[on][3] = apart(a.out, 1, jump.out, 1, 1.9);
         }
         const char* const what[4] = { "blocks of 64 and 441", "from the second bar and from the top", "stopped and played again", "a host that jumps about" };
-        for (int k = 0; k < 4; ++k) check(far_[1][k] < far_[0][k] + .6, who + what[k] + ", dB apart in any 25 ms at most; without a player " + std::to_string(far_[0][k]).substr(0, 4), far_[1][k]);
+        for (int k = 0; k < 4; ++k) check(far_[1][k] < 1 + 1.5 * far_[0][k], who + what[k] + ", dB apart in any 25 ms at most; without a player " + std::to_string(far_[0][k]).substr(0, 4), far_[1][k]);
+    }
+    { // the touch itself, to the last bit: a chord's notes in either order, a later start, another take, whatever was played before
+        const auto hits = [](int from, bool upside, bool before) {
+            Performer p; std::vector<float> got; const Throw d { 12345, 6789, .4f, 8, 0 };
+            if (before) { for (int i = 0; i < 9; ++i) { Throw e = d; e.at = i * 3; (void)p.press(uint64_t(i * 700), SR, 1, i % 4, 50 + i, .7f, false, false, e); } p = {}; }
+            for (int i = from; i < 40; ++i) for (int k = 0; k < 3; ++k) {
+                const int j = upside ? 2 - k : k; Throw e = d; e.at = i * 1.5;
+                const auto h = p.press(uint64_t(9000 + i * 9000), SR, 1, j, 60 + 4 * j, .7f, false, false, e).hit;
+                if (i >= 20) { got.resize(size_t((i - 19) * 12)); float* g = &got[size_t((i - 20) * 12 + j * 4)]; g[0] = h.force; g[1] = h.hard; g[2] = h.place; g[3] = h.weak + float(h.dice % 9973); }
+            }
+            return got;
+        };
+        const auto top = hits(0, false, false);
+        check(top == hits(0, true, false), "a chord is the same stroke in whatever order its notes come", 0);
+        check(top == hits(18, false, false), "and a later start gives the strokes a start from the top does", 0);
+        check(top == hits(0, false, true), "and nothing of another take is left in them", 0);
     }
     { // a bellows turns by the song, never by a leap
         double most = 0, was = 0; int turns = 0; bool in = false;

@@ -1,47 +1,41 @@
 {
- "mangles-transforms": {
-  "address": "#song",
-  "size": [
-   1700,
-   900
-  ],
-  "do": [
-   "track:2",
-   "click:Verse, part 3",
-   "click:Notes",
-   "click:drawer=More",
-   "wait:400",
-   "click:Transforms",
-   "wait:700",
-   "click:drawer=Octave",
-   "wait:600",
-   "drag:220,844:0,-14",
-   "wait:600"
-  ],
-  "part": [
-   0,
-   504,
-   1700,
-   396
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    60,
-    850
-   ],
-   [
-    330,
-    700
-   ],
-   [
-    1450,
-    680
-   ],
-   [
-    1640,
-    680
-   ]
-  ]
- }
+  "mangles-transforms": {
+    "address": "#t1.notes",
+    "size": [
+      2000,
+      900
+    ],
+    "do": [
+      "click:Verse, part 3",
+      "wait:600",
+      "click:editor=More",
+      "wait:400",
+      "click:Transforms",
+      "wait:700",
+      "click:editor=Octave",
+      "wait:700",
+      "drag:470,844:0,-24",
+      "wait:600"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        320,
+        804
+      ],
+      [
+        740,
+        678
+      ],
+      [
+        1302,
+        646
+      ],
+      [
+        1818,
+        646
+      ]
+    ]
+  }
 }

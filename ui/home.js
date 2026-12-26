@@ -166,7 +166,7 @@ function show() {
   dialog = h('dialog',{class:'s88-start','aria-label':msg('start-learn-or-compose'),onkeydown:e=>e.stopPropagation(),
     oncancel:e=>{e.preventDefault();go();}},
     h('div',{class:'start-inner'},
-      h('header',{class:'start-head'},h('b',{tabindex:'-1',autofocus:true},'STELLATE ',h('em',null,'88')),h('div',null,button(msg('start-open-the-example'),'example'),button(root.S88Daw.hasDraft || root.S88Doc.canUndo() ? msg('start-back-to', { name: g.nice(root.S88.song.name) }) : msg('start-open-the-editor')))),
+      h('header',{class:'start-head'},h('b',{tabindex:'-1',autofocus:true},'STELLATE ',h('em',null,'88')),h('div',null,button(msg('start-open-the-example'),'example'),button(root.S88Daw.hasDraft || root.S88Doc.canUndo() ? msg('start-back-to', { name: g.nice(root.S88.song.name) }) : msg('start-open-the-editor')), root.S88Feedback.buttons())),
       h('nav',{class:'start-switch','aria-label':msg('start-choose-a-path')},[['Learn',msg('start-learn')],['Compose',msg('start-compose')]].map(([path,label]) =>
         h('button',{type:'button','data-path':path,onclick:()=>switchTo(path)},label,path==='Compose' && h('small',null,msg('start-count-genres', { count }))))),
       h('main',null,
@@ -199,5 +199,7 @@ function show() {
   switchTo('Learn');
   document.body.append(dialog); dialog.showModal();
 }
-root.S88Start = {prepare,show,example};
+root.S88Start = {prepare,show,example,
+  get open() { return !!dialog?.open; },
+  hide() { dialog?.dispatchEvent(new Event('cancel', { cancelable: true })); }};
 })(window);

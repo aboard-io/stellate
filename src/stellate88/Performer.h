@@ -189,7 +189,7 @@ struct Performer {
         g.touch=g.hit.on ? touch::Dice(g.hit.dice^0x7F4Au).bi() : float(h>>24)/127.5f-1;
         if (!chord) {
             if(fresh){intensity=vel;pace=0;}
-            const float quick=std::max(0.f,1-float((double(now-attack))/sr)/.5f);
+            const float quick=fresh ? 0.f : std::max(0.f,1-float((double(now-attack))/sr)/.5f);
             // Follow accents and changes in pace without changing event times.
             accent=fresh?0.f:std::clamp(1.6f*(vel-intensity)+.35f*(quick-pace),-1.f,1.f);
             intensity+=.26f*(vel-intensity);

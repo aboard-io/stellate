@@ -43,7 +43,7 @@ let genre = {
     player: "TABLA", level: -7,
   },
   drone: {
-    sound: "Tanpura, synth", plays: "drone and fifth", player: "TANPURA", level: 5,
+    sound: "Tanpura, synth", plays: "drone and fifth", player: "TANPURA", level: -1,
   },
   counter: {sound: "Sitar, model", plays: "varied", player: "SITAR", level: -11},
 }
