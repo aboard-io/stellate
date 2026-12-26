@@ -78,4 +78,32 @@ for (const [id, name] of [['bucket', 'Time'], ['worn-tape', 'Wow']]) {
     }
   }
 }
+// Auto-repeat on a grip is a single gesture, ending at keyup or lost focus.
+{
+  const events = {}, history = [];
+  let v = 0;
+  const node = () => ({
+    append() {}, setAttribute() {}, insertBefore() {}, querySelector() {}, querySelectorAll: () => [],
+    getScreenCTM: () => null, classList: { add() {} },
+    addEventListener(type, fn) { events[type] = fn; },
+  });
+  const window = { S88L10n: { t: k => k }, S88Doc: {
+    mark: () => history.length, gather: mark => history.splice(mark, history.length - mark, v),
+  } };
+  runInNewContext(readFileSync('ui/hw-controls.js', 'utf8'), {
+    window, document: { createElementNS: node }, ResizeObserver: class { observe() {} }, clearTimeout() {}, setTimeout() {},
+  });
+  window.S88HwControls.plotGrip(node(), {
+    id: 'lfo1', name: 'Rate', point: () => [axis(0, 1), 0], read: () => [v],
+    write: x => { v = x; history.push(x); }, text: () => String(v),
+  });
+  const key = 'ArrowRight';
+  for (const end of ['keyup', 'blur']) {
+    for (const repeat of [false, true, true]) events.keydown({ key, repeat, preventDefault() {}, stopPropagation() {} });
+    events[end]({ key });
+  }
+  assert.equal(history.length, 2);
+  near(history[0], .03);
+  near(history[1], .06);
+}
 console.log('Plot scales, contours, clock and reels passed');

@@ -111,6 +111,6 @@ root.S88HousePage = function (el, g, { draft, keep, leave }) {
   function close() { if (closed) return; closed = true; cancelAnimationFrame(clock); wide.removeEventListener('change', draw); player.stop(); player.end(); page.remove(); }
   const wide = matchMedia('(max-width: 820px)'); wide.addEventListener('change', draw);
   draw(); follow();
-  return { paint() {}, close };
+  return { paint() {}, close, go: n => { if (n >= 0 && n < d.at) go(n); } };
 };
 })(window);

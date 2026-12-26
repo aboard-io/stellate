@@ -4,9 +4,11 @@
 //   travel: from one state to another, held, back, to a third; and the weight
 //   pulse: its pegs, wheels of other sizes, swing
 //   wild: settings and lines thrown at random, changed under the note: finite, limited, never stuck, nothing allocated
-//   build/s88drone [sound | lines | orbits | travel | pulse | wild SEEDS]
+//   build/s88drone [sound | lines | orbits | travel | pulse | live | wheels | dampers | bar | wild SEEDS]
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Drone.h"
+#include "../src/stellate88/FxPack.h"
+#include "../src/stellate88/Insert.h"
 #include <atomic>
 #include <cmath>
 #include <cstdio>
@@ -199,6 +201,232 @@ void pulses() {
     check(apart(play(one(sharp + "[100,0,60,0]"), 3, 64), play(one(sharp + "[100,0,60,0]"), 3, 100), 0) < 1e-4, "the same whatever the block");
     Rig g(state("\"pulse\":{\"div\":9}", "{\"ratio\":4,\"level\":70,\"cube\":\"SAW\",\"shut\":100}")); g.key(true); g.run(4); const double n = g.st.engine().status().drone[0].tick; check(n > 0.4, "and in the song's time: " + n2(n) + " ticks in 4 s");
 }
+// Direct clock input, including jumps that split a control interval. Read the actual
+// phase and audio from Unit, with a reference in whole sixteenths independent of it.
+struct WheelRig {
+    drone::Unit u;
+    std::shared_ptr<const drone::Spec> s;
+    Clock clk;
+    FxCtx ctx;
+    float knobs[8] = {50,50,50,50,50,50,50,50};
+    explicit WheelRig(const std::string& data, double sr = SR) : s(drone::resolve(*drone::read(data), nullptr)) {
+        u.provision(*s, sr);
+        clk = {0, 8 / sr, 120, sr, true};
+        ctx.held = true; ctx.note = 45;
+    }
+    void set(const std::string& data) {
+        s = drone::resolve(*drone::read(data), nullptr);
+        u.provision(*s, SR);
+    }
+    drone::Report run(int frames, int block = 512, std::vector<float>* audio = nullptr) {
+        const double start = clk.pos16;
+        for (int i = 0; i < frames; i += block) {
+            float l[512] = {}, r[512] = {};
+            const int n = std::min(block, frames - i);
+            clk.pos16 = start + i * clk.inc16;
+            guarded = true; u.process(*s, knobs, l, r, n, clk, ctx); guarded = false;
+            if (audio) audio->insert(audio->end(), l, l + n);
+        }
+        clk.pos16 = start + frames * clk.inc16;
+        drone::Report out; u.report(out); return out;
+    }
+};
+void liveWheels() {
+    const long before = allocations;
+    const std::string ringing = R"({"level":80,"shut":100,"fall":100,"pegs":[100,100]})";
+    const std::string timed = R"("pulse":{"div":9},"lfos":[{"wheel":1}])";
+    {
+        WheelRig g(state(timed, ringing));
+        // Integrate the tempo over each host buffer, including its fractional acceleration.
+        const double dt = 512 / SR;
+        drone::Report r;
+        for (int i = 0; i < 55; ++i) {
+            g.clk.bpm = 120 + 2.5 * i * dt;
+            g.clk.inc16 = g.clk.bpm / (15 * SR);
+            r = g.run(512);
+            g.clk.pos16 += 1.25 * dt * dt / 15;
+        }
+        check(r.open[0] > .98 && std::fabs(r.tick - g.clk.pos16 / 4) < .004, "tempo ramp keeps time and strikes the second peg");
+    }
+    for (const auto* part : {R"("pulse":{"follower":1})", R"("pulse":{"bar":1})", R"("lfos":[{"wheel":1}])"}) {
+        WheelRig g(state("", ringing));
+        g.clk.pos16 = 37;
+        auto a = g.run(4800);
+        g.set(state(part, ringing));
+        auto b = g.run(64);
+        check(a.open[0] > .95 && b.open[0] > .95 && std::fabs(b.tick - a.tick) < .01, std::string("ringing through ") + part);
+    }
+    {
+        WheelRig g(state(R"("weight":1,"lfos":[{"wheel":1}])", ringing));
+        g.run(4800);
+        g.set(state(R"("weight":1)", ringing));
+        check(g.run(128, 64).open[0] > .95, "releasing a weighted wheel keeps the damper open");
+    }
+    {
+        WheelRig g(state(timed, ringing));
+        g.clk.pos16 = 401.2;
+        auto a = g.run(64);
+        g.set(state(R"("pulse":{"div":9},"lfos":[{"wheel":1,"over":3,"under":4}])", ringing));
+        auto b = g.run(24000);
+        check(std::fabs(std::remainder(b.lfo[0][0] - a.lfo[0][0] - 3./32, 1.)) < 1e-6, "a new ratio turns from the sounding phase");
+        g.set(state(R"("weight":1,"pulse":{"div":9},"lfos":[{"wheel":1,"over":3,"under":4}])", R"({"holes":7})"));
+        check(std::fabs(std::remainder(g.run(64).lfo[0][0] - b.lfo[0][0], 1.)) < .001, "changing the hole count keeps phase");
+    }
+    {
+        WheelRig g(state(R"("pulse":{"div":9,"swing":80})"));
+        auto a = g.run(24000);
+        g.set(state(R"("pulse":{"div":9,"swing":80},"lfos":[{"wheel":1}])"));
+        auto b = g.run(64);
+        check(std::fabs(std::remainder(b.lfo[0][0] - a.lfo[0][0], 1.)) < .001, "taking hold of a swinging wheel keeps phase");
+    }
+    {
+        WheelRig g(state(R"("pulse":{"div":9},"lfos":[{"wheel":1,"under":7}])", R"({"holes":7})"));
+        g.clk.pos16 = 49 * 4;
+        check(g.run(64).lfo[0][0] == 0, "seven turns of seven teeth reach the exact cycle boundary");
+    }
+    {
+        WheelRig g(state(R"("lfos":[{"wheel":1}])"));
+        g.clk.bpm = 0;
+        g.clk.pos16 = 4;
+        auto a = g.run(64);
+        check(std::isfinite(a.tick) && std::isfinite(a.lfo[0][0]), "free wheel tolerates a missing tempo");
+    }
+    const auto eighths = state(R"("pulse":{"div":6},"lfos":[{"wheel":1}])");
+    for (bool travel : {false, true}) {
+        WheelRig g(state(timed));
+        g.clk.pos16 = 64;
+        auto a = g.run(64);
+        g.set(travel ? moving(state(timed), eighths, .2) : eighths);
+        double biggest = 0;
+        for (int i = 0; i < 375; ++i) {
+            auto b = g.run(64);
+            biggest = std::max(biggest, std::fabs(double(b.tick - a.tick)));
+            a = b;
+        }
+        check(biggest < .006 && std::fabs(g.run(12032).tick - a.tick - 1) < .005, travel ? "Travel changes division continuously" : "live division keeps the count");
+    }
+    {
+        WheelRig g(state(timed + R"(,"routes":[{"lfo":2,"to":"pulse.rate","amt":100}])"));
+        check(g.run(24001).tick == 1, "a stored free tempo route leaves the timed pulse alone");
+    }
+    {
+        const auto bar = R"("pulse":{"bar":100,"div":9})";
+        WheelRig g(state(bar, ringing + R"(,{"shut":100,"pegs":[0]})"));
+        auto a = g.run(19200);
+        g.set(state(bar, R"({"shut":0,"fall":100},{"shut":100,"pegs":[0]})"));
+        float drop = 0;
+        const float start = a.open[1];
+        for (int i = 0; i < 750; ++i) {
+            auto b = g.run(64);
+            drop = std::max(drop, a.open[1] - b.open[1]);
+            a = b;
+        }
+        check(start > .2 && drop < .003 && a.open[1] < .01, "below two voices the bar settles without a step");
+    }
+    {
+        const auto voice = R"({"level":70,"shut":100,"fall":0,"pegs":[0,100]})";
+        WheelRig g(state(timed, voice));
+        auto a = g.run(28800);
+        g.set(state(R"("pulse":{"div":9,"swing":80},"lfos":[{"wheel":1}])", voice));
+        float peakOpen = 0;
+        for (int i = 0; i < 100; ++i) peakOpen = std::max(peakOpen, g.run(64).open[0]);
+        check(a.open[0] < .02 && peakOpen < .02, "raising swing past a struck peg never repeats it");
+    }
+    check(allocations == before, "no audio allocations during wheel edits");
+}
+void wheels() {
+    const std::string data = state(R"("pulse":{"div":9},"lfos":[{"wheel":2,"over":5,"under":7,"shape":2},{"wheel":1,"over":3,"under":4,"shape":6}],"routes":[{"lfo":1,"to":"v1.level","amt":35}])",
+                                   R"({"level":70,"holes":3},{"holes":4})");
+    const long before = allocations;
+    WheelRig a(data);
+    auto error = [](const char* what, double actual, double want) {
+        const double d = std::fabs(std::remainder(actual - want, 1.));
+        std::printf("%s phase error %.17g turns\n", what, d);
+        check(d < 3e-8, what);
+    };
+    // At 120 bpm exactly 96 million samples lead to the first sample of bar 1001.
+    auto r = a.run(96000001);
+    error("1000 bars", r.lfo[0][0], 2./7);
+    check(r.tick == 4000, "4000 teeth");
+    a.clk.pos16 = 52;
+    r = a.run(1);
+    error("seek", r.lfo[0][0], 9./28);
+    check(r.tick == 13, "seek within a control block relocates both clocks");
+    a.clk.pos16 = 112;
+    check(a.run(1).lfo[0][0] == 0, "five turns against seven meet exactly");
+    a.clk.pos16 = 52;
+    auto loop = a.run(1);
+    check(loop.lfo[0][0] == r.lfo[0][0] && loop.lfo[1][1] == r.lfo[1][1], "loop, including the random cycle");
+    for (double sr : {44100., 48000., 96000.}) {
+        WheelRig b(data, sr), c(data, sr);
+        std::vector<float> x, y;
+        const int frames = int(sr) * 2 + 1;
+        auto p = b.run(frames, 64, &x), q = c.run(frames, 137, &y);
+        std::printf("%.0f Hz ", sr);
+        error("64 vs 137", p.lfo[0][0], q.lfo[0][0]);
+        check(x == y && peak(x) > .01, "same audio at both block sizes");
+    }
+    // The clock of an audition runs even with transport stopped. A four-hole
+    // wheel at 300 teeth/minute makes exactly 5 turns in 4 s.
+    const auto freePulse = state(R"("pulse":{"rate":100},"lfos":[{"wheel":1,"over":5,"under":7,"phase":90}])", R"({"level":70,"holes":4})");
+    WheelRig free(freePulse);
+    free.clk.running = false;
+    const auto live = free.run(192001, 123);
+    error("free pulse", live.lfo[0][0], 23./28);
+    free.clk.running = true;
+    free.clk.pos16 = 32;
+    check(free.run(1).lfo[0][0] == live.lfo[0][0], "a free pulse located at the same elapsed time");
+    WheelRig swing(state(R"("pulse":{"div":9,"swing":50},"lfos":[{"wheel":1}])"));
+    swing.clk.pos16 = 5;
+    check(swing.run(1).lfo[0][0] == .125f, "the late tooth is at one eighth");
+    auto bad = drone::read(R"({"lfos":[{"wheel":1e90,"over":-2,"under":1000},{"wheel":null,"over":"NaN","under":0}]})");
+    check(bad->lfo[0].gear.wheel == 4 && bad->lfo[0].gear.over == 1 && bad->lfo[0].gear.under == 8 && bad->lfo[1].gear.wheel == 0 && bad->lfo[1].gear.under == 1, "bad ties in range");
+    check(allocations == before, "no audio allocations");
+}
+void dampers() {
+    auto data = [](int mass, int soft) {
+        return state("\"pulse\":{\"div\":9,\"soft\":" + std::to_string(soft) + ",\"follower\":" + std::to_string(mass) + "}",
+                     R"({"level":80,"shut":100,"fall":0,"pegs":[80]},{"level":40,"shut":100,"fall":0,"pegs":[15]})");
+    };
+    const long before = allocations;
+    for (double sr : {44100.,48000.,96000.}) {
+        WheelRig fast(data(100,12), sr), light(data(10,12), sr), soft(data(100,60), sr);
+        const int n = int(.12 * sr);
+        auto a = fast.run(n), b = light.run(n), c = soft.run(n);
+        check(a.open[0] > .9 && b.open[0] < .06 && c.open[0] < .8, "a heavy damper flies off the steep face at " + n2(sr));
+        check(std::fabs(a.open[1] - b.open[1]) < 1e-6 && a.open[1] < .02, "a low peg is traced");
+        check(fast.run(n).open[0] < .02, "it lands and the damper shuts");
+    }
+    WheelRig a(data(100,12)), b(data(100,12));
+    std::vector<float> x, y;
+    a.run(72000,64,&x); b.run(72000,101,&y);
+    check(x == y && peak(x) > .01 && peak(x) <= 1, "finite damper sound independent of host blocks");
+    check(allocations == before, "no audio allocations");
+}
+void damperBar() {
+    auto data = [](int bar, int high = 100, int mass = 0) {
+        return state("\"pulse\":{\"div\":9,\"bar\":" + std::to_string(bar) + ",\"follower\":" + std::to_string(mass) + "}",
+                     "{\"level\":0,\"shut\":100,\"fall\":100,\"pegs\":[" + std::to_string(high) + "]}," +
+                     R"({"level":80,"shut":100,"fall":100,"pegs":[40]})");
+    };
+    const long before = allocations;
+    for (double sr : {44100.,48000.,96000.}) {
+        WheelRig up(data(100), sr), down(data(-100), sr), free(data(0), sr), low(data(100,0), sr);
+        auto early = up.run(int(.01 * sr));
+        const int frames = int(sr * .4);
+        auto a = up.run(frames - int(.01 * sr)), b = down.run(frames), c = free.run(frames), d = low.run(frames);
+        check(early.open[1] < .41 && a.open[1] > d.open[1] + .1 && d.open[1] > c.open[1] && b.open[1] < c.open[1] - .2,
+              "a slow lift or closing from the common mounting at " + n2(sr));
+        up.clk.pos16 = 17;
+        check(up.run(1).open[1] == 0, "seek between pegs puts the bar at rest");
+    }
+    WheelRig a(data(100,100,80)), b(data(100,100,80)), c(data(-100,100,80));
+    std::vector<float> x, y, z;
+    a.run(48000,64,&x); b.run(48000,137,&y); c.run(48000,137,&z);
+    check(x == y && peak(x) <= 1 && apart(x,z,0) > .005, "both mechanisms sound, independent of host blocks");
+    check(allocations == before, "no audio allocations");
+    check(play(state("")) == play(state(R"("pulse":{"bar":0,"follower":0},"lfos":[{"wheel":0,"over":5,"under":7}])")), "at rest, bit identical");
+}
 uint32_t rs = 1; uint32_t rnd() { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 int below(int n) { return int(rnd() % uint32_t(n)); }
 std::string wildState() {
@@ -244,6 +472,10 @@ int main(int argc, char** argv) {
     if (w.empty() || w == "orbits") orbits();
     if (w.empty() || w == "travel") travels();
     if (w.empty() || w == "pulse") pulses();
+    if (w.empty() || w == "live") liveWheels();
+    if (w == "wheels") wheels(); // the long drift check is explicit
+    if (w.empty() || w == "dampers" || w == "followers") dampers();
+    if (w.empty() || w == "bar") damperBar();
     if (w.empty() || w == "wild") wild(argc > 2 ? std::atoi(argv[2]) : 40);
     std::printf("%d failures\n", failures); return failures != 0;
 }

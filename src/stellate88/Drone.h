@@ -55,7 +55,7 @@ enum { L_RATE, L_DEPTH, L_PHASE, L_X, L_Y, L_Z, L_COUNT };
 enum { O_DRIVE = BANDS, O_SPACE, O_LEVEL, O_FEED, O_TIME, O_BACK, O_TONE, O_ECHO, O_SPEED, O_DOPPLER, O_COUNT }; // (from O_TIME: the delay's time, feedback, tone and mix; then the orbits')
 constexpr int I_COUNT = KNOBS + 1; // (its knobs, then its mix)
 constexpr int AT_V = 0, AT_F = AT_V + VOICES * V_COUNT, AT_L = AT_F + MODULES * F_COUNT, AT_O = AT_L + LFOS * L_COUNT, AT_I = AT_O + O_COUNT,
-              AT_TIE = AT_I + INSERTS * I_COUNT, AT_WIRE = AT_TIE + NODES * NODES, AT_HEARD = AT_WIRE + SOURCES * SINKS, AT_SPREAD = AT_HEARD + VOICES, AT_PEG = AT_SPREAD + 1, AT_U = AT_PEG + VOICES * HOLES, COUNT = AT_U + 3; // (AT_HEARD: 1 a voice that is not muted; AT_SPREAD: turns, voice to voice; AT_PEG: each voice's pegs; AT_U: the pulse's rate, softness and swing)
+              AT_TIE = AT_I + INSERTS * I_COUNT, AT_WIRE = AT_TIE + NODES * NODES, AT_HEARD = AT_WIRE + SOURCES * SINKS, AT_SPREAD = AT_HEARD + VOICES, AT_PEG = AT_SPREAD + 1, AT_U = AT_PEG + VOICES * HOLES, AT_FOLLOWER = AT_U + 3, AT_BAR = AT_U + 4, COUNT = AT_U + 5; // (AT_HEARD: 1 a voice that is not muted; AT_SPREAD: turns, voice to voice; AT_PEG: each voice's pegs; AT_U: the pulse's rate, softness, swing, damper weight and shared damper bar)
 inline int tieAt(int from, int to) { return AT_TIE + from * NODES + to; }
 inline int wireAt(int from, int to) { return AT_WIRE + from * SINKS + to; }
 void range(int at, float& lo, float& hi); // a control's own units, at 0 and at 1 (a ratio's is its place in the tuning)
@@ -63,13 +63,21 @@ void range(int at, float& lo, float& hi); // a control's own units, at 0 and at 
 int place(const std::string& name);
 
 struct Route { int lfo = 0, to = 0; float amt = 0; };
-struct Lfo { int shape = 0, div = 0; std::string table; const WaveSet* set = nullptr; };
+// Zero releases the wheel. Keep whole cycles for random shapes, even on a seek.
+struct Gear {
+    int wheel = 0, over = 1, under = 1;
+    bool operator==(const Gear& o) const {
+        return wheel == o.wheel && (!wheel || over * o.under == under * o.over);
+    }
+};
+struct Lfo { Gear gear; int shape = 0, div = 0; std::string table; const WaveSet* set = nullptr; };
 struct Insert { int type = 0, mode = 0; bool on = true, used = false; int steps = 0, gear = 0; }; // (steps: a bit for each knob that is a list; gear: in the first tray, the voice it belongs to, whose place it goes on to)
 struct Spec {
     std::array<float, COUNT> value {};      // each control, 0..1
     std::array<bool, VOICES> orbit {}, back {}, still {}; // each voice: in orbit, not panned; the other way round; held where it is on its way
     int render = 1;                         // the orbits: PLACE_PHONES or PLACE_SPEAKERS
     std::array<int, VOICES> holes {};       // each voice's pulse: how many ticks round its wheel, each with a peg or not
+    bool movement = false; // a wheel tie or moving dampers need the transport position
     int pulseDiv = 0;                       // a tick in the song's time: 0 free
     int echoDiv = 0;                        // the delay's time in the song's: 0 free
     std::array<std::string, VOICES> cube;

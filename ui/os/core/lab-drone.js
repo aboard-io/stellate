@@ -25,7 +25,7 @@ function setting(s, id) {
   if (id === 'root') return choice(['root'], 'NOTE', D.NOTES, count(12)); if (id === 'oct') return { path: ['oct'], name: 'OCTAVE', lo: 0, hi: 5, step: 1, int: true, def: 2, show: String };
   if (id === 'glide') return { path: ['glide'], name: 'GLIDE', lo: 0, hi: 240, step: 1, def: 30, show: D.span, read: D.reads.time(0, 240, (/** @type {number} */ t) => t) };
   if (id === 'spread') return { path: ['spread'], name: 'LFO PHASE, VOICE TO VOICE', lo: 0, hi: 180, step: 5, def: 0, show: (/** @type {number} */ v) => Math.round(v) + '°' };
-  if (id === 'delay.div' || id === 'pulse.div') { const n = D.DELAY_DIVS + 1; return choice(id.split('.'), id === 'delay.div' ? 'DELAY IN TIME' : 'PULSE IN TIME', DIVS(n), count(n)); }
+  if (id === 'delay.div' || id === 'pulse.div') { const n = id === 'pulse.div' ? M().LFO_DIVS.length : D.DELAY_DIVS + 1; return choice(id.split('.'), id === 'delay.div' ? 'DELAY IN TIME' : 'PULSE IN TIME', DIVS(n), count(n)); }
   if (id === 'orbit.for') return choice(['orbit', 'for'], 'HEARD ON', ['PHONES', 'SPEAKERS']);
   const m = /^(v|f|lfo|i|arrange)(\d*)\.(\w+)$/.exec(id), n = m ? +m[2] - 1 : -1;
   if (m && m[1] === 'arrange') { const k = +m[3] - 1; return k >= 0 && k < 4 ? { path: ['arrange', k], name: 'WHEEL ' + m[3] + ' STANDS', lo: -3600, hi: 3600, step: 1, def: 0, show: (/** @type {number} */ v) => Math.round(v) + '°' } : null; }
@@ -33,19 +33,27 @@ function setting(s, id) {
   if (m && m[1] === 'f' && s.modules[n] && m[3] === 'kind') return choice(['modules', n, 'kind'], 'FEEDBACK ' + (n + 1) + ' KIND', D.MODULE_KINDS.map((/** @type {any} */ k) => k[0]));
   if (m && m[1] === 'lfo' && s.lfos[n]) {
     if (m[3] === 'shape') { const L = M().LFO_SHAPES, on = count(L.length).filter(i => i !== 8 && i !== 11); return choice(['lfos', n, 'shape'], 'LFO ' + (n + 1) + ' SHAPE', on.map(i => L[i]), on); } // (STEPS and DRAWN want a drawing: the drone has none)
-    if (m[3] === 'div') return choice(['lfos', n, 'div'], 'LFO ' + (n + 1) + ' IN TIME', DIVS(99), count(M().LFO_DIVS.length)); if (m[3] === 'table') return choice(['lfos', n, 'table'], 'LFO ' + (n + 1) + ' WAVES', ['LFO SHAPES', ...D.CUBES]);
+    const key = m[3], name = 'LFO ' + (n + 1) + ' ';
+    if (key === 'div') return { ...choice(['lfos', n, key], name + 'IN TIME', DIVS(99), count(M().LFO_DIVS.length)), also: () => [[['lfos', n, 'wheel'], 0]] };
+    if (key === 'wheel' || key === 'over' || key === 'under') {
+      const wheel = key === 'wheel';
+      return { path: ['lfos', n, key], name: name + key.toUpperCase(), lo: wheel ? 0 : 1, hi: wheel ? D.VOICES : D.GEAR, step: 1, int: true, def: wheel ? 0 : 1, show: String,
+        also: (/** @type {any} */ _s, /** @type {number} */ v) => wheel && v ? [[['lfos', n, 'div'], 0]] : [] };
+    }
+    if (m[3] === 'table') return choice(['lfos', n, 'table'], 'LFO ' + (n + 1) + ' WAVES', ['LFO SHAPES', ...D.CUBES]);
   }
   if (m && m[1] === 'i') { const i = s.inserts.findIndex((/** @type {any} */ x) => x.id === n + 1), x = s.inserts[i], t = x && M().INSERT_TYPES.find((/** @type {any} */ q) => q.name === x.type); if (!t) return null;
     if (m[3] === 'on') return Object.assign(flag(['inserts', i, 'on'], x.type), { def: 1 }); if (m[3] === 'mode') return Array.isArray(t.modes) ? choice(['inserts', i, 'mode'], x.type + ' KIND', t.modes, count(t.modes.length)) : null; }
   const c = D.control(s, id), path = c && where(s, id); if (!c || !path) return null;
   /** @type {any} */ const x = { path, name: c.name, lo: c.lo, hi: c.hi, step: c.step, def: c.def, show: c.show, read: c.read, int: /\.(ratio|holes)$/.test(id) || !!c.list };
   // (a time set by hand is not in the song's time any more; a voice with no peg left sounds on)
-  if (/^(delay\.time|pulse\.rate|lfo\d+\.rate)$/.test(id)) { const div = path.slice(0, -1).concat('div'); x.also = (/** @type {any} */ q) => (Store.at(q, div) ? [[div, 0]] : []); }
+  if (/^(delay\.time|pulse\.rate)$/.test(id)) { const div = path.slice(0, -1).concat('div'); x.also = (/** @type {any} */ q) => (Store.at(q, div) ? [[div, 0]] : []); }
+  if (m && m[1] === 'lfo' && m[3] === 'rate') x.also = () => [[['lfos', n, 'div'], 0], [['lfos', n, 'wheel'], 0]];
   return x;
 }
 const VOICE = ['ratio', 'fine', 'level', 'pan', 'noise', 'color', 'cube', 'x', 'y', 'z', 'size', 'stretch', 'turn', 'tilt', 'period', 'start', 'holes', 'fall', ...Object.keys(FLAGS), ...range(D.HOLES, i => 'peg' + (i + 1)), 'shut'];
-const FIXED = ['root', 'oct', 'glide', 'weight', 'travel.time', 'drive', 'space', 'level', 'feed', 'spread', ...['time', 'div', 'feedback', 'tone', 'mix'].map(k => 'delay.' + k), ...['rate', 'div', 'soft', 'swing'].map(k => 'pulse.' + k), ...['speed', 'doppler', 'for'].map(k => 'orbit.' + k),
-  ...range(D.BANDS.length, i => 'bank.' + (i + 1)), ...range(4, i => 'arrange.' + (i + 1)), ...range(4, i => VOICE.map(k => 'v' + (i + 1) + '.' + k)).flat(), ...range(8, i => ['kind', 'tune', 'tone', 'level'].map(k => 'f' + (i + 1) + '.' + k)).flat(), ...range(12, i => ['shape', 'rate', 'div', 'depth', 'phase', 'table', 'x', 'y', 'z'].map(k => 'lfo' + (i + 1) + '.' + k)).flat()];
+const FIXED = ['root', 'oct', 'glide', 'weight', 'travel.time', 'drive', 'space', 'level', 'feed', 'spread', ...['time', 'div', 'feedback', 'tone', 'mix'].map(k => 'delay.' + k), ...['rate', 'div', 'soft', 'swing', 'follower', 'bar'].map(k => 'pulse.' + k), ...['speed', 'doppler', 'for'].map(k => 'orbit.' + k),
+  ...range(D.BANDS.length, i => 'bank.' + (i + 1)), ...range(4, i => 'arrange.' + (i + 1)), ...range(4, i => VOICE.map(k => 'v' + (i + 1) + '.' + k)).flat(), ...range(8, i => ['kind', 'tune', 'tone', 'level'].map(k => 'f' + (i + 1) + '.' + k)).flat(), ...range(12, i => ['shape', 'rate', 'div', 'wheel', 'over', 'under', 'depth', 'phase', 'table', 'x', 'y', 'z'].map(k => 'lfo' + (i + 1) + '.' + k)).flat()];
 /** every setting there is now: the voices', and those of the effects and the lines @param {any} s */
 const keys = s => FIXED.concat(s.inserts.flatMap((/** @type {any} */ x) => ['on', 'mode', 'mix', ...x.p.map((/** @type {any} */ _, /** @type {number} */ k) => 'p' + (k + 1))].map(k => 'i' + x.id + '.' + k)), s.ties.map((/** @type {any} */ t) => t.from + '>' + t.to), s.wires.map((/** @type {any} */ w) => w.from + ':' + w.to));
 

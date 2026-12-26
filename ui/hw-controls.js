@@ -469,6 +469,15 @@ function plotGrip(svg, { id, name, point, read, write, text, sweep = false, boun
     place();
     show();
   }
+  // A held arrow can edit several settings (both sides of a ratio).
+  // Keep its undo boundary through repeats, even if focus leaves the grip.
+  let keys = null;
+  const finishKeys = () => {
+    if (keys) root.S88Doc?.gather?.(keys.mark);
+    keys = null;
+  };
+  g.addEventListener('keyup', e => { if (keys?.key === e.key) finishKeys(); });
+  g.addEventListener('blur', finishKeys);
   g.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const by = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
@@ -478,9 +487,11 @@ function plotGrip(svg, { id, name, point, read, write, text, sweep = false, boun
     const v = read(), i = v.length > 1 && /^(ArrowUp|ArrowDown)$/.test(e.key) ? 1 : 0;
     const unit = Array.isArray(step) ? step[i] : step;
     v[i] = by ? clamp(v[i] + by * unit * (e.shiftKey ? .1 : 1), 0, 1) : +(e.key === 'End');
-    const mark = root.S88Doc?.mark?.();
+    if (!e.repeat || keys?.key !== e.key) {
+      finishKeys();
+      keys = { key: e.key, mark: root.S88Doc?.mark?.() };
+    }
     change(v, true);
-    root.S88Doc?.gather?.(mark);
   });
   g.addEventListener('pointerdown', e => {
     if (sweep) return;

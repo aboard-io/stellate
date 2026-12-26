@@ -143,3 +143,61 @@ test('the pulse: pegs, their damper, and a move between two rhythms', () => {
   D.peg(v, 0); v.holes = 40; const t = D.state(s); assert.equal(t.voices[0].holes, 16); assert.deepEqual(D.state(t), t); near(D.ticks(D.rateFor(120)), 120, 1e-6, 'the tempo'); const c = D.control(t, 'pulse.rate'); c.set(c.read('90', '')); near(D.ticks(t.pulse.rate), 90, 0.01, 'typed');
   D.control(t, 'v2.peg4').set(70); assert.equal(t.voices[1].pegs[3], 70); const a = D.plain(D.state(t)), b = D.plain(D.state(t)); b.voices[1].pegs[3] = 10; near(D.between(a, b, 0.5).voices[1].pegs[3], 40, 1, 'half way');
 });
+
+test('wheel ties survive commands, stops and the engine file', () => {
+  for (const f of ['os/core/lab-store.js', 'os/core/lab-drone.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
+  const store = ctx.S88LabStore, lab = store.get('drone');
+  let s = plain({ lfos: [{ div: 9 }] });
+  const set = (key, value) => {
+    const control = 'lfo1.' + key;
+    assert.ok(lab.keys(s).includes(control));
+    s = store.change('drone', s, key === 'div' ? 'choose' : 'set', { control, value }).state;
+  };
+  const tie = () => { const l = s.lfos[0]; return [l.div, l.wheel, l.over, l.under]; };
+  assert.deepEqual(tie(), [9, 0, 1, 1]);
+  set('wheel', 2); set('over', 5); set('under', 7);
+  assert.deepEqual(tie(), [0, 2, 5, 7]);
+  const longest = M.LFO_DIVS.length - 1;
+  s = store.change('drone', s, 'choose', { control: 'pulse.div', value: M.LFO_DIVS[longest] }).state;
+  assert.equal(D.pulse(s.pulse).div, longest);
+  assert.equal(D.lfoTime(s.lfos[0]), 'Wheel 2 × 5/7');
+  assert.equal(D.lfoSecs(s.lfos[0], 120, { ...s, pulse: { div: 9 } }), 5.6);
+  s = store.change('drone', s, 'set', { control: 'pulse.follower', value: 150 }).state;
+  assert.equal(s.pulse.follower, 100);
+  s = store.change('drone', s, 'set', { control: 'pulse.bar', value: -140 }).state;
+  assert.equal(s.pulse.bar, -100);
+  assert.equal(D.pulse({bar: NaN, follower: Infinity}).bar, 0);
+  assert.equal(D.pulse({bar: NaN, follower: Infinity}).follower, 0);
+  D.store(s, 'A'); set('div', '1/4'); assert.deepEqual(tie(), [9, 0, 5, 7]);
+  set('wheel', 9); assert.equal(tie()[1], 4); set('rate', 44); assert.deepEqual(tie(), [0, 0, 5, 7]);
+  D.go(s, 'A'); s = D.state(JSON.parse(D.spec(s)));
+  assert.deepEqual(tie(), [0, 2, 5, 7]); assert.equal(s.travel.from.lfos[0].wheel, 0);
+  assert.equal(s.pulse.follower, 100);
+  assert.equal(s.pulse.bar, -100);
+  assert.ok(D.gears.every((g, i, a) => !i || g.over / g.under > a[i-1].over / a[i-1].under));
+  s = plain({ lfos: [{ wheel: NaN, over: Infinity, under: -3, div: 999 }] });
+  assert.deepEqual(tie(), [M.LFO_DIVS.length - 1, 0, 1, 1]);
+});
+
+test('timed and wheel rates keep removable routes until freed', () => {
+  const s = plain({ pulse: { div: 9 }, lfos: [{}, { wheel: 1 }, { div: 9 }] });
+  for (const to of ['lfo2.rate', 'lfo3.rate', 'pulse.rate']) {
+    D.connect(s, 1, to);
+    assert.ok(D.ratePaused(s, to));
+    assert.ok(D.route(D.state(s), 1, to));
+    D.unroute(s, 1, to);
+    assert.equal(D.route(s, 1, to), null);
+  }
+  s.lfos[1].wheel = s.lfos[2].div = s.pulse.div = 0;
+  for (const to of ['lfo2.rate', 'lfo3.rate', 'pulse.rate', 'lfo2.depth']) assert.equal(D.ratePaused(s, to), false);
+});
+
+test('the track exposes both damper controls', () => {
+  const host = H.get('drone'), s = plain({});
+  for (const [key, value] of [['pulse.follower', 80], ['pulse.bar', -75]]) {
+    host.set(s, key, value);
+    const param = host.params(s).find(p => p.key === key);
+    assert.match(param.name, /damper/i);
+    assert.equal(param.value, value);
+  }
+});

@@ -26,13 +26,42 @@ D.MODULE_KINDS = [['STRING', 'Rings at its pitch, like a string'], ['HOWL', 'Whi
 
 // ---------------------------------------------------------------- the LFOs
 // a shape (M.LFO_SHAPES; CUBE reads a wave set where x, y, z stand), a free rate (0 is 50 s a cycle, 10.58 an octave, down to
-// D.SLOWEST) or a division of the bar, depth, phase in degrees. Each voice hears an LFO `spread` degrees after the one before
+// D.SLOWEST), a division of the bar or a wheel and ratio, depth, phase in degrees. Each voice hears an LFO `spread` degrees after the one before
 D.SLOWEST = -48; D.FASTEST = 127; D.RANDOM = [6, 7, 12]; // (SAMPLE & HOLD, SMOOTH RANDOM, GLIDE S&H)
 D.rateAt = secs => clamp(-Math.log2(0.02 * secs) * 127 / 12, D.SLOWEST, D.FASTEST); D.rateOf = secs => Math.round(D.rateAt(secs) * 10) / 10;
-D.lfoSecs = (l, bpm = 120) => l.div ? M()._internal.LFO_DIV_BEATS[l.div] * 60 / bpm : 1 / (0.02 * Math.pow(2, l.rate / 127 * 12));
-D.lfoTime = (l, bpm) => { if (l.div) return M().LFO_DIVS[l.div]; const t = D.lfoSecs(l, bpm); return t >= 90 ? (t / 60).toFixed(1) + ' min' : t >= 10 ? Math.round(t) + ' s' : t > 1 ? t.toFixed(1) + ' s' : (1 / t).toFixed(1 / t < 10 ? 1 : 0) + ' Hz'; };
+D.lfoSecs = (l, bpm = 120, s) => {
+  if (l.wheel) {
+    if (!s) return null;
+    const tick = s.pulse.div ? M()._internal.LFO_DIV_BEATS[s.pulse.div] * 60 / bpm : 60 / D.ticks(s.pulse.rate);
+    return tick * s.voices[l.wheel - 1].holes * l.under / l.over;
+  }
+  return l.div ? M()._internal.LFO_DIV_BEATS[l.div] * 60 / bpm : 1 / (0.02 * Math.pow(2, l.rate / 127 * 12));
+};
+D.lfoTime = (l, bpm) => { if (l.wheel) return msg('drone-lab-wheel', { index: l.wheel }) + ' × ' + l.over + '/' + l.under; if (l.div) return M().LFO_DIVS[l.div]; const t = D.lfoSecs(l, bpm); return t >= 90 ? (t / 60).toFixed(1) + ' min' : t >= 10 ? Math.round(t) + ' s' : t > 1 ? t.toFixed(1) + ' s' : (1 / t).toFixed(1 / t < 10 ? 1 : 0) + ' Hz'; };
 const START = [[0, 30], [1, 45], [7, 20], [0, 60], [7, 8], [0, 4], [1, 12], [6, 3], [9, 24], [2, 16], [0, 0.2], [7, 2]];
-D.lfo = o => Object.assign({ shape: 0, rate: 20, div: 0, depth: 100, phase: 0, table: 'ANALOG CUBE', x: 0, y: 0, z: 0 }, o);
+// A wheel turns once per circuit of its holes. The grip visits each distinct ratio once, slowest first.
+D.GEAR = 8;
+D.gears = [];
+for (let over = 1; over <= D.GEAR; ++over) for (let under = 1; under <= D.GEAR; ++under)
+  if (!D.gears.some(g => g.over * under === g.under * over)) D.gears.push({ over, under });
+D.gears.sort((a, b) => a.over * b.under - b.over * a.under);
+D.lfo = o => {
+  const l = { shape: 0, rate: 20, div: 0, depth: 100, phase: 0, table: 'ANALOG CUBE', x: 0, y: 0, z: 0, wheel: 0, over: 1, under: 1 };
+  for (const k of Object.keys(LFO)) if (Number.isFinite(o?.[k])) l[k] = clamp(o[k], LFO[k][1], LFO[k][2]);
+  const whole = (k, lo, hi) => Number.isFinite(o?.[k]) ? clamp(Math.round(o[k]), lo, hi) : lo;
+  l.shape = whole('shape', 0, M().LFO_SHAPES.length - 1);
+  if (typeof o?.table === 'string') l.table = o.table;
+  l.wheel = whole('wheel', 0, D.VOICES);
+  l.div = l.wheel ? 0 : whole('div', 0, M().LFO_DIVS.length - 1);
+  l.over = whole('over', 1, D.GEAR);
+  l.under = whole('under', 1, D.GEAR);
+  return l;
+};
+D.tooth = (beat, swing) => {
+  const whole = Math.floor(beat);
+  return whole % 2 && beat - whole < swing / 200 ? whole - 1 : whole;
+};
+D.tied = (s, k) => s.lfos.flatMap((l, i) => l.wheel === k + 1 ? [i + 1] : []);
 // a voice's way round your head, when `orbit` is on (its pan is not heard then): an ellipse with the head at a focus. size 0..100
 // (its long half, 0.5 to 6 m), stretch 0..95 (its eccentricity), turn (where its far end lies, 0 ahead, 90 to the right), tilt,
 // period 0..100 (a turn in half a second to five minutes), start (degrees from the near end), back (the other way round)
@@ -47,8 +76,11 @@ D.orbits = o => { const d = { for: o && o.for === 'SPEAKERS' ? 'SPEAKERS' : 'PHO
 // its wheel on by one of its `holes`, 1 to 16. A peg there, 0..100, opens it; it falls shut again, `shut` how far, `fall` how slowly
 D.HOLES = 16; const PEGS = o => Array.from({ length: D.HOLES }, (_, i) => clamp(Number.isFinite(o && o[i]) ? o[i] : o || i ? 0 : 100, 0, 100));
 D.ticks = v => 5 * Math.pow(60, v / 100); D.rateFor = n => clamp(100 * Math.log(n / 5) / Math.log(60), 0, 100);
-D.pulse = o => { const d = { rate: 60, div: 0, soft: 12, swing: 0 }; for (const k in d) if (o && Number.isFinite(o[k])) d[k] = clamp(o[k], 0, k === 'div' ? D.DELAY_DIVS : 100); d.div = Math.round(d.div); return d; };
-D.voice = (o, i = 0) => { const v = voice(o, i); v.pegs = PEGS(v.pegs); v.holes = clamp(Math.round(v.holes), 1, D.HOLES); return v; };
+D.pulse = o => { const d = { rate: 60, div: 0, soft: 12, swing: 0, follower: 0, bar: 0 }; for (const k in d) if (o && Number.isFinite(o[k])) d[k] = clamp(o[k], k === 'bar' ? -100 : 0, k === 'div' ? M().LFO_DIVS.length - 1 : 100); d.div = Math.round(d.div); return d; };
+D.voice = (o, i = 0) => { const v = voice(o, i);
+  v.shut = Number.isFinite(v.shut) ? clamp(v.shut, 0, 100) : 0;
+  v.fall = Number.isFinite(v.fall) ? clamp(v.fall, 0, 100) : 45;
+  v.pegs = PEGS(v.pegs); v.holes = Number.isFinite(v.holes) ? clamp(Math.round(v.holes), 1, D.HOLES) : 8; return v; };
 /** a peg put in, taken out, or set to a height. The first lowers the damper; without any the voice sounds on */
 D.peg = (v, i, high) => { if (v.shut < 1) { v.pegs = v.pegs.map(() => 0); v.shut = 100; } v.pegs[i] = high == null ? (v.pegs[i] > 0 ? 0 : 100) : clamp(Math.round(high), 0, 100); if (!v.pegs.slice(0, v.holes).some(q => q > 0)) v.shut = 0; };
 const voice = (o, i = 0) => Object.assign({}, ORBIT[i], { still: 0, shut: 0, fall: 45, holes: 8, pegs: null, mute: 0, solo: 0, ratio: 4, fine: 0, level: 80, pan: 0, noise: 0, color: 1, cube: 'ANALOG CUBE', x: 40, y: 40, z: 20 }, o);
@@ -92,7 +124,9 @@ const VOICE = { ratio: ['RATIO', 0, null, 1], fine: ['FINE', -50, 50, 0.5, v => 
   size: ['ORBIT SIZE', 0, 100, 1, v => D.metres(v).toFixed(1) + ' m', 42, measured(LENGTH, 0.5, 6, D.sizeOf)], stretch: ['ORBIT STRETCH', 0, 95, 1, pct, 45], turn: ['ORBIT FAR END', 0, 360, 5, v => Math.round(v) + '°', 0], tilt: ['ORBIT TILT', -90, 90, 5, v => Math.round(v) + '°', 0],
   period: ['ORBIT TIME', 0, 100, 1, v => { const t = D.turnSecs(v); return t < 10 ? t.toFixed(1) + ' s' : t < 100 ? Math.round(t) + ' s' : (t / 60).toFixed(1) + ' min'; }, 58, measured(TIME, 0.5, 300, D.periodOf)], start: ['ORBIT START', 0, 360, 5, v => Math.round(v) + '°', 0],
   shut: ['DAMPER', 0, 100, 1, pct, 0], fall: ['FALL', 0, 100, 1, v => { const t = 0.02 * Math.pow(300, v / 100); return t < 1 ? Math.round(t * 1000) + ' ms' : t.toFixed(1) + ' s'; }, 45, measured(TIME, 0.02, 6, t => 100 * Math.log(t / 0.02) / Math.log(300))], holes: ['HOLES', 1, 16, 1, v => String(Math.round(v)), 8] };
-const PULSE = { rate: ['TEMPO', 0, 100, 0.5, v => (D.ticks(v) < 20 ? D.ticks(v).toFixed(1) : Math.round(D.ticks(v))) + ' /min', 60, text => { const p = parse(text); return p && p.n > 0 ? D.rateFor(/^s/i.test(p.unit) ? 60 / p.n : p.n) : null; }], soft: ['SOFT', 0, 100, 1, pct, 12], swing: ['SWING', 0, 100, 1, pct, 0] };
+const PULSE = { rate: ['TEMPO', 0, 100, 0.5, v => (D.ticks(v) < 20 ? D.ticks(v).toFixed(1) : Math.round(D.ticks(v))) + ' /min', 60, text => { const p = parse(text); return p && p.n > 0 ? D.rateFor(/^s/i.test(p.unit) ? 60 / p.n : p.n) : null; }], soft: ['SOFT', 0, 100, 1, pct, 12], swing: ['SWING', 0, 100, 1, pct, 0],
+  follower: [msg('drone-lab-damper-weight'), 0, 100, 1, pct, 0],
+  bar: [msg('drone-lab-damper-bar'), -100, 100, 1, v => (v > 0 ? '+' : '') + pct(v), 0] };
 const ORBITS = { speed: ['SPEED', 0, 100, 1, v => { const x = Math.pow(2, (v - 50) / 12.5); return '×' + (x < 1 ? x.toFixed(2) : x.toFixed(1)); }, 50, text => { const p = parse(text); return p && p.n > 0 ? 50 + 12.5 * Math.log2(p.n) : null; }], doppler: ['DOPPLER', 0, 300, 5, pct, 100] };
 const MODULE = { tune: ['TUNE', -36, 36, 1, st, 0, semis], tone: ['TONE', 0, 100, 1, pct, 60], level: ['LEVEL', 0, 100, 1, pct, 50] };
 const LFO = { rate: ['RATE', D.SLOWEST, D.FASTEST, 1, v => D.lfoTime({ rate: v }), 20, measured(TIME, 1 / (0.02 * Math.pow(2, 12)), 1 / (0.02 * Math.pow(2, D.SLOWEST / 127 * 12)), D.rateAt)], depth: ['DEPTH', 0, 100, 1, pct, 100], phase: ['PHASE', 0, 360, 5, v => Math.round(v) + '°', 0], x: ['CUBE X', 0, 127, 1, v => pct(v / 1.27), 0, plain(1.27)], y: ['CUBE Y', 0, 127, 1, v => pct(v / 1.27), 0, plain(1.27)], z: ['CUBE Z', 0, 127, 1, v => pct(v / 1.27), 0, plain(1.27)] };
@@ -129,10 +163,18 @@ D.control = (s, id) => {
 // ---------------------------------------------------------------- the patch: one line of each kind between two ends
 const upsert = (list, same, make) => { let x = list.find(same); if (!x) list.push(x = make()); return x; };
 const less = (s, key, keep) => { s[key] = s[key].filter(keep); };
+// Keep rate routes while another clock is in use, so they can be removed or resumed.
+D.ratePaused = (s, to) => {
+  if (to === 'pulse.rate') return !!s.pulse.div;
+  const m = /^lfo(\d+)\.rate$/.exec(to), l = m && s.lfos[+m[1] - 1];
+  return !!(l && (l.div || l.wheel));
+};
 D.route = (s, lfo, to) => s.routes.find(r => r.lfo === lfo && r.to === to) || null;
 D.routes = (s, to) => s.routes.filter(r => r.to === to);
 /** LFO n (1..12) onto a control. Null when it cannot go there */
-D.connect = (s, lfo, to, amt) => { const w = /^(\w+):(\w+)$/.exec(to); if (w && !D.control(s, to)) { const own = D.wires(s).find(x => x.own && x.from === w[1] && x.to === w[2]); if (own) D.wire(s, w[1], w[2], own.amt); else if (w[2] === 'out') D.mix(s, w[1], 0); }
+D.connect = (s, lfo, to, amt) => {
+  if (!Number.isInteger(lfo) || lfo < 1 || lfo > D.LFOS || typeof to !== 'string' || (amt != null && !Number.isFinite(amt))) return null;
+  const w = /^(\w+):(\w+)$/.exec(to); if (w && !D.control(s, to)) { const own = D.wires(s).find(x => x.own && x.from === w[1] && x.to === w[2]); if (own) D.wire(s, w[1], w[2], own.amt); else if (w[2] === 'out') D.mix(s, w[1], 0); }
   if (!D.control(s, to) || to === 'weight' || /\.holes$/.test(to) || to.startsWith('travel.') || to.startsWith('lfo' + lfo + '.') || (s.routes.length >= 256 && !D.route(s, lfo, to))) return null; const r = upsert(s.routes, q => q.lfo === lfo && q.to === to, () => ({ lfo, to, amt: 30 })); if (amt != null) r.amt = clamp(amt, -100, 100); return r; };
 D.unroute = (s, lfo, to) => less(s, 'routes', r => r.lfo !== lfo || r.to !== to);
 D.NODES = ['v1', 'v2', 'v3', 'v4', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'];
@@ -214,12 +256,12 @@ D.stay = (s, x = 1) => { if (!s.travel) return false; become(s, D.here(s, x)); s
 D.between = (a, b, x) => {
   const e = x * x * (3 - 2 * x), near = e < 0.5 ? a : b, s = clone(near), r = v => Math.round(v * 1000) / 1000, mix = (p, q) => r(p + (q - p) * e), each = (to, p, q, keys) => { for (const k of keys) to[k] = mix(p[k], q[k]); };
   const round = (p, q) => r((((p + ((((q - p) % 360) + 540) % 360 - 180) * e) % 360) + 360) % 360), loud = (p, q) => r(100 * Math.pow(Math.pow(p / 100, 1.5) * (1 - e) + Math.pow(q / 100, 1.5) * e, 2 / 3));
-  each(s, a, b, ['drive', 'space', 'level', 'feed', 'spread', 'glide']); s.bank = a.bank.map((v, i) => mix(v, b.bank[i])); each(s.delay, a.delay, b.delay, ['feedback', 'tone', 'mix'].concat(a.delay.div || b.delay.div ? [] : ['time'])); each(s.orbit, a.orbit, b.orbit, ['speed', 'doppler']); each(s.pulse, a.pulse, b.pulse, ['soft', 'swing'].concat(a.pulse.div || b.pulse.div ? [] : ['rate']));
+  each(s, a, b, ['drive', 'space', 'level', 'feed', 'spread', 'glide']); s.bank = a.bank.map((v, i) => mix(v, b.bank[i])); each(s.delay, a.delay, b.delay, ['feedback', 'tone', 'mix'].concat(a.delay.div || b.delay.div ? [] : ['time'])); each(s.orbit, a.orbit, b.orbit, ['speed', 'doppler']); each(s.pulse, a.pulse, b.pulse, ['soft', 'swing', 'follower', 'bar'].concat(a.pulse.div || b.pulse.div ? [] : ['rate']));
   const root_ = Math.round(D.root(a) + (D.root(b) - D.root(a)) * e); s.root = root_ % 12; s.oct = Math.floor(root_ / 12) - 1;
   s.voices.forEach((v, k) => { const p = a.voices[k], q = b.voices[k]; if (p.holes === q.holes) v.pegs = p.pegs.map((h, i) => mix(h, q.pegs[i])); each(v, p, q, ['level', 'pan', 'noise', 'color', 'shut', 'fall'].concat(p.cube === q.cube ? ['x', 'y', 'z'] : [])); if (p.orbit === q.orbit && p.back === q.back) { each(v, p, q, ['size', 'stretch', 'tilt', 'period']); v.turn = round(p.turn, q.turn); v.start = round(p.start, q.start); }
     const pitch = (o, w) => Math.log2(D.ratio(o, w)[1]) + w.fine / 1200, at = pitch(a, p) + (pitch(b, q) - pitch(a, p)) * e; v.ratio = T.nearest(D.tuning(s), Math.pow(2, at)); v.fine = clamp(r(1200 * (at - Math.log2(D.ratio(s, v)[1]))), -50, 50); });
   s.modules.forEach((m, k) => each(m, a.modules[k], b.modules[k], a.modules[k].kind === b.modules[k].kind ? ['tune', 'tone', 'level'] : ['level']));
-  s.lfos.forEach((l, k) => { const p = a.lfos[k], q = b.lfos[k]; l.depth = mix(p.depth, q.depth); if (p.shape === q.shape && p.div === q.div && p.table === q.table) { each(l, p, q, ['rate', 'x', 'y', 'z']); l.phase = round(p.phase, q.phase); } });
+  s.lfos.forEach((l, k) => { const p = a.lfos[k], q = b.lfos[k]; l.depth = mix(p.depth, q.depth); if (p.shape === q.shape && p.div === q.div && p.wheel === q.wheel && (!p.wheel || (p.over * q.under === q.over * p.under)) && p.table === q.table) { each(l, p, q, ['rate', 'x', 'y', 'z']); l.phase = round(p.phase, q.phase); } });
   const lists = x => (M().INSERT_TYPES.find(t => t.name === x.type) || { params: [] }).params; let alike = a.inserts.length === b.inserts.length;
   s.inserts.forEach(i => { const p = a.inserts.find(q => q.id === i.id), q = b.inserts.find(o => o.id === i.id); if (!p || !q || p.type !== q.type || p.mode !== q.mode || p.on !== q.on) { alike = false; return; } i.mix = mix(p.mix, q.mix); lists(i).forEach((d, k) => { if (!d.list) i.p[k] = mix(p.p[k], q.p[k]); }); });
   const union = (p, q, same, amt) => { const out = p.map(l => ({ ...l, amt: amt(l.amt, (q.find(o => same(l, o)) || { amt: 0 }).amt) })); for (const l of q) if (!p.some(o => same(l, o))) out.push({ ...l, amt: amt(0, l.amt) }); return out; }, line = (l, o) => l.from === o.from && l.to === o.to;
