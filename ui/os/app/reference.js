@@ -145,5 +145,5 @@ C.defs('mix', [
   monitor('loop', 'Loop reference', 'Listen between two times in seconds, or follow the song.',
     { from: 'num?', to: 'num?' }),
   monitor('clear', 'Remove reference', 'Return to Mine and release the recording.', {})
-]);
+].map((/** @type {any} */ c) => ({ ...c, gen: () => null }))); // (a room to listen in, and renders of the whole song: no random walk)
 })();

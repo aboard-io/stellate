@@ -38,6 +38,7 @@
 #include "Model.h"
 #include "Samples.h"
 #include "Taps.h"
+#include "VoicePool.h"
 #include "RackLook.h"
 #include <atomic>
 #include <cstdint>
@@ -848,17 +849,22 @@ private:
     Fifo<RecordEvent, 4096> records;
 
     // runtime
-    std::vector<Voice> voices; // numTracks * numVoices, then as many for the MANGLE operators' layers (voiceAt)
+    VoicePool<Voice> voices; // numTracks * numVoices, then as many for the MANGLE operators' layers (voiceAt), made as songs ask
+    void makeVoices(int run); // a track's own (t), or its layers' (numTracks + t)
+    void makeRoomFor(const Song& s);
+    static size_t placeOf(const Voice& v); // its index in voices
+    mc::Machine* liveMachine(size_t place); // that voice's own, if its track plays a design live
     std::vector<std::unique_ptr<Choir>> choirOwned; // lazily allocated Choir objects owned here (Voice keeps raw Choir*)
     std::vector<std::unique_ptr<Seg[]>> segsOwned;  // lazily allocated Seg[384] arrays owned here (Voice keeps raw Seg*)
     static constexpr int numGhosts = 2; // per track: stolen voices fading out
     std::vector<Voice> ghosts;
-    std::vector<std::unique_ptr<mc::Machine>> liveM; // (52, LIVE) a machine for each voice slot (voices, index for index), made here
+    struct LiveRoom;
+    LagSlot<LiveRoom> liveRooms[2 * numTracks]; // (52, LIVE) a machine for each voice of a run whose patches play a design live
     std::vector<std::unique_ptr<VoiceBlock>> vblocks; // control blocks worked out ahead (VoiceSimd.cpp), the last for the reference          // numTracks * numGhosts
     std::vector<TrackRt> trk;
     float guitarWas[4096] = {}; // a guitar string as it stood when it was plucked again (Engine.cpp noteOn)
-    std::vector<NoteExpr> voiceExprs; // each voice's note's curves (Mpe.h)
-    std::vector<std::unique_ptr<Patch>> voicePatches; // each voice's moved copy of its patch (Dests.h)
+    std::vector<std::unique_ptr<NoteExpr[]>> voiceExprs; // each voice's note's curves (Mpe.h), a run at a time
+    std::vector<std::unique_ptr<Patch[]>> voicePatches; // each voice's moved copy of its patch (Dests.h), the same
     uint64_t ageCount = 0;  // (one more with every note: which is the newer. It only goes up)
     uint32_t seeds[numTracks] = {}; // rnd(t)'s streams, each from the track's number (Engine())
     double bpm = 120;
@@ -1010,6 +1016,7 @@ private:
         explicit Near(Engine& of) : e(of) {}
         const float* sound(int track, int pad, int side) const override;
         void strike(int track, int pad, int at, bool down) override;
+        void held(int track, uint64_t* keys) const override;
     } near { *this };
     bool anyLent = false, anyStruck = false; // (of the song: with none, nothing here is done)
     bool lends(int t) const { return anyLent && (cur->song.tracks[size_t(t)].lent || cur->song.tracks[size_t(t)].joins >= 0); }

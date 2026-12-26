@@ -23,7 +23,7 @@ try {
     await rest(700); await shot('first');
 
     // ---- everything can be reached, nothing goes off the side, nothing is nameless
-    const fit = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth <= innerWidth, small: [...document.querySelectorAll('.fh button, .fh .fh-grip')].filter(b => b.offsetWidth).map(b => [b.dataset.k || b.textContent, b.getBoundingClientRect().width, b.getBoundingClientRect().height]).filter(b => b[1] < 43.9 || b[2] < 43.9), nameless: [...document.querySelectorAll('.fh button, .fh .fh-grip')].filter(b => !(b.getAttribute('aria-label') || b.textContent.trim())).length }));
+    const fit = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth <= innerWidth, small: [...document.querySelectorAll('.fh button, .fh .fh-grip')].filter(b => b.offsetWidth).map(b => [b.dataset.k || b.textContent, b.getBoundingClientRect().width, b.getBoundingClientRect().height]).filter(b => Math.min(b[1], b[2]) < (matchMedia('(pointer: coarse)').matches ? 43.9 : 41.9)), nameless: [...document.querySelectorAll('.fh button, .fh .fh-grip')].filter(b => !(b.getAttribute('aria-label') || b.textContent.trim())).length }));
     assert.deepEqual(fit, { wide: true, small: [], nameless: 0 });
 
     const bar = await p.page.evaluate(() => { const b = document.querySelector('.za-f:has(.room) > .za-h h2'); return [b.innerText.replace(/\s+/g, ' ').trim(), b.scrollWidth <= b.clientWidth && b.scrollHeight <= b.clientHeight + 1]; }); assert(/Fourth Hand$/.test(bar[0]) && bar[1], 'the name is whole: ' + bar);

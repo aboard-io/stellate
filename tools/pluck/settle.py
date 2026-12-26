@@ -3,7 +3,7 @@ microphone gain): the strokes brought within 3 dB of each other, the dynamics to
 elsewhere in the machine (14 dB under mf to 6 over), and the level at a velocity of .8 set to the voice it replaces."""
 import os, copy, numpy as np, lab, drumfit as d
 AT = dict(jazzkick=-11.1, roomkick=-10.3, jazzsnare=-13.5, roomsnare=-11.9, jazztom=-8.1, floortom=-8., sidestick=-14.8, closedhat=-26., openhat=-14.3, ride=-19.2, crash=-17.8,
-          conga=-17., bongo=-18., dayan=-18.3, bayan=-17.4, djembe=-16., frame=-16., shaker=-26., tambourine=-22., timpani=-14., darbuka=-16., cajon=-15., claves=-21., woodblock=-19., cowbell=-18., triangle=-21., agogo=-19., taiko=-5., tom=-12.,
+          conga=-17., bongo=-18., dayan=-18.3, bayan=-17.4, djembe=-16., frame=-16., shaker=-19., tambourine=-22., timpani=-14., darbuka=-16., cajon=-15., claves=-21., woodblock=-19., cowbell=-18., triangle=-21., agogo=-19., taiko=-5., tom=-12.,
           guiro=-29., sleighbell=-17., kettle=-16.,
           surdo=-9., timbale=-15., dagga=-11., tilli=-16., pakhawaj_r=-16.5, pakhawaj_l=-15.3, mridangam_r=-19.8, mridangam_l=-16.8,
           kendang_big=-20.2, kendang_small=-23., washboard=-31., saron=-16., gong=-13., tabla_na=-17.4, tabla_tin=-21., tabla_tun=-18.5, tabla_te=-18.6, tabla_re=-21.8, tabla_ta=-19.5, tabla_ge=-17.3, tabla_ke=-18.)

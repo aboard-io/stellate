@@ -68,6 +68,8 @@ struct Unit::State {
     Skin skin;
     float level = 1, wood = 0.5f, sum = 0;
     int idle = 0;
+    Unit::Hit hit[Unit::HITS];           // this block's, for a rack's cords
+    int hits = 0, acts = -1;             // acts: the sample that act() is at, or -1, where it goes over what has been
 
     // ---- its settings
     void rate(double to) {
@@ -212,10 +214,13 @@ struct Unit::State {
         if (drumAt != NEVER) skin.skip(-drumAt);
         next = 0;
         while (next < piece[now].events && piece[now].event[next].at < p) ++next;
+        acts = 0;
         for (int k = 0; k < hairs; ++k) act(hair[k]);
+        acts = -1;
     }
     static bool before(const Event& v) { return v.meant < -1e-6; } // (the song had not begun)
     void act(const Event& v) {
+        if (acts >= 0 && hits < Unit::HITS && (v.kind == PLUCK || v.kind == STRIKE)) hit[hits++] = { acts, v.lane, v.how };
         if (v.kind == STRIKE || v.kind == RATTLE) {
             skin.strike(v.how, uint32_t(int64_t(std::floor(v.meant * 977)) + v.pin));
             return;
@@ -268,6 +273,7 @@ struct Unit::State {
 
     void run(const Spec& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c) {
         take(s, c);
+        hits = 0;
         const bool runs = clk.running && clk.inc16 > 0;
         const int struck = c.struck ? c.struck->n : 0;
         // The crank: a note under 12, held. It stays through the gap between one note and the next. `on` is the sample it
@@ -330,7 +336,9 @@ struct Unit::State {
                 for (; next < p.events; ++next) {
                     const int at = when(p.event[next].at);
                     if (at > i) { to = std::min(to, at); break; }
+                    acts = i;
                     if (gate && !before(p.event[next])) act(p.event[next]);
+                    acts = -1;
                 }
                 const int end = when(double(p.number + 1) * PIECE);
                 if (end > i) to = std::min(to, end);
@@ -366,6 +374,16 @@ void Unit::process(const Spec& s, float* L, float* R, int n, const Clock& clk, c
 }
 void Unit::reset() {
     if (State* t = state.load(std::memory_order_acquire)) t->halt();
+}
+bool Unit::asleep() const {
+    const State* t = state.load(std::memory_order_acquire);
+    return !t || (t->idle > int(t->sr * 0.2) && !(t->ran && t->gate));
+}
+int Unit::hits(Hit* out) const {
+    const State* t = state.load(std::memory_order_acquire);
+    if (!t) return 0;
+    std::copy(t->hit, t->hit + t->hits, out);
+    return t->hits;
 }
 void Unit::report(Report& r) const {
     const State* t = state.load(std::memory_order_acquire);

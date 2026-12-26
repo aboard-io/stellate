@@ -20,7 +20,7 @@ let genre = {
     sound: "Tenor duet, sung", player: "TENORS", level: -7, pan: -10, reverb: 26,
   },
   lead: {
-    sound: "Lead singer, sung", player: "LEADER", phrases: "hold", sings: "GOSPEL", pan: 4,
+    his: true, sound: "Lead singer, sung", player: "LEADER", phrases: "hold", sings: "GOSPEL", pan: 4,
     reverb: 26,
   },
   bassline: {

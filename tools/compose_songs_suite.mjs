@@ -122,7 +122,10 @@ function makeSongSkeleton(B, opts) {
   return s;
 }
 
-function makePat(id, name, len, notes) {
+/** A clip's id is a number, and no two in a song have the same one. */
+let clips = 0;
+
+function makePat(name, len, notes) {
   const clean = (notes || [])
     .filter(n => n && Number.isFinite(n.s) && Number.isFinite(n.n))
     .map(n => ({
@@ -131,7 +134,7 @@ function makePat(id, name, len, notes) {
       l: Math.max(1, Math.min(len - Math.max(0, Math.min(len - 1, Math.round(n.s))), Math.round(n.l || 1))),
       v: Math.max(1, Math.min(127, Math.round(n.v || 96))),
     }));
-  return { id, name: name.slice(0, 24), len, notes: clean, lanes: [] };
+  return { id: ++clips, name: name.slice(0, 24), len, notes: clean, lanes: [] };
 }
 
 function parseChords(Ch, text, keyPc) {
@@ -329,18 +332,18 @@ export async function composeAllSongs(env = createCompositionEnv()) {
       s.progs.push({ id: `p${i + 1}`, name: i === 0 ? 'A' : 'B', chords: parseChords(Ch, pt, spec.key) });
     });
     const scaleObj = spec.scale;
-    spec.drums.forEach((notes, i) => s.tracks[0].patterns.push(makePat(`d${i}`, `DRUM ${i + 1}`, 16, notes)));
+    spec.drums.forEach((notes, i) => s.tracks[0].patterns.push(makePat(`DRUM ${i + 1}`, 16, notes)));
     spec.phrases.bass.forEach((txt, i) => {
       const r = Ph.read(txt, { key: spec.key, scale: scaleObj });
-      s.tracks[1].patterns.push(makePat(`b${i}`, `BASS ${i + 1}`, 16, r.notes));
+      s.tracks[1].patterns.push(makePat(`BASS ${i + 1}`, 16, r.notes));
     });
     spec.phrases.keys.forEach((txt, i) => {
       const r = Ph.read(txt, { key: spec.key, scale: scaleObj });
-      s.tracks[2].patterns.push(makePat(`k${i}`, `KEYS ${i + 1}`, 16, r.notes));
+      s.tracks[2].patterns.push(makePat(`KEYS ${i + 1}`, 16, r.notes));
     });
     spec.phrases.lead.forEach((txt, i) => {
       const r = Ph.read(txt, { key: spec.key, scale: scaleObj });
-      s.tracks[3].patterns.push(makePat(`l${i}`, `LEAD ${i + 1}`, 16, r.notes));
+      s.tracks[3].patterns.push(makePat(`LEAD ${i + 1}`, 16, r.notes));
     });
     spec.sections.forEach(([secName, bars, pi], si) => {
       const scId = `sc${si + 1}`;
@@ -417,7 +420,7 @@ export async function composeAllSongs(env = createCompositionEnv()) {
     const seed = makeSongSkeleton(B, { title: spec.title, bpm: 120, key: 0, scale: 'MAJOR' });
     seed.progs.push({ id: 'p1', name: 'MAIN', chords: parseChords(Ch, 'C Am F G', 0) });
     for (let t = 0; t < 4; t++) {
-      seed.tracks[t].patterns.push(makePat(`rp${t}`, `PAT ${t + 1}`, 16, [{ s: 0, n: t === 0 ? 36 : 48 + t * 7, l: 2, v: 90 }]));
+      seed.tracks[t].patterns.push(makePat(`PAT ${t + 1}`, 16, [{ s: 0, n: t === 0 ? 36 : 48 + t * 7, l: 2, v: 90 }]));
     }
     seed.scenes.push({ id: 'sc1', name: 'VERSE', prog: 'p1', pats: [0, 0, 0, 0] });
     seed.scenes.push({ id: 'sc2', name: 'CHORUS', prog: 'p1', pats: [0, 0, 0, 0] });
@@ -507,7 +510,7 @@ export async function composeAllSongs(env = createCompositionEnv()) {
           const [st, nn, ll, vv] = ln.split(',').map(Number);
           return { s: st, n: nn, l: ll, v: vv };
         }).filter(n => Number.isFinite(n.s + n.n + n.l + n.v));
-        s.tracks[ri].patterns.push(makePat(`m${si}_${ri}`, `${sec.name} ${role}`.toUpperCase(), patLen, notes));
+        s.tracks[ri].patterns.push(makePat(`${sec.name} ${role}`.toUpperCase(), patLen, notes));
         pats.push(si);
         previewLayers.push({ role, notes });
       }

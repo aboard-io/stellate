@@ -28,18 +28,19 @@ A destination is a control of the sound or the mix. A sound has up to 32 routes,
 
 ## The waves of a track
 
-The tab **Movement** of a track shows its waves. They stand on the bars of the song, with their controls at the left.
+The curve in the head of a track shows its waves. They stand under the track on the bars of the song, and the three dots of each open its controls.
 
-![A wave on the place of a sound: 1 adds a wave, 2 what the wave moves, 3 its shape, 4 its length in time with the song, 5 its amount, 6 the wave on the bars](img/modulation-lfo.png)
+![A wave on the brightness of a sound: 1 shows what moves the track, 2 what the wave moves, 3 the wave on the bars, 4 its shape, its length in time with the song and its amount](img/modulation-lfo.png)
 
 To make a filter open and close once in each bar:
 
 1. Click the name of the track.
-2. Click the tab **Movement**.
-3. Click **Wave**.
+2. Click the curve in the head of the track, or press A.
+3. Choose **A wave that keeps it moving…**.
+   When the track has a line or a wave already, this is in the menu of **Add automation** under it.
 4. Choose **Bright**.
-   A wave appears under the notes of the track.
-5. Choose 1 bar in the menu **In time**.
+   A wave appears under the track.
+5. Click the three dots of the wave, and choose 1 bar under **In time**.
    The wave now takes one bar.
 6. Turn **Amount** to set the size of the wave.
 7. Press the play button.
@@ -53,13 +54,13 @@ The three dots of the wave open its other controls. They set where in the wave a
 
 ## Joining a source to a control
 
-The box **What moves what**, on the tab **Sound**, lists every route of a sound: what moves it, the control that moves, and how far.
+The box **What moves what**, on the tab **Devices**, lists every route of a sound: what moves it, the control that moves, and how far.
 
 ![The box What moves what: 1 adds a route, 2 what moves the control, 3 the control that moves, 4 how far, 5 removes the route](img/modulation-routes.png)
 
 To make loud notes brighter:
 
-1. Open the tab **Sound** of the track.
+1. Open the tab **Devices** of the track.
 2. Move along the editor to the box **What moves what**.
 3. Press **Add**.
    A menu shows the parts of the sound.
@@ -77,7 +78,7 @@ An envelope is a shape that runs once for each note. Every voice of a sound has 
 
 To make a plucked sound:
 
-1. Open the tab **Sound** of the track.
+1. Open the tab **Devices** of the track.
 2. Drag **Attack** down in the box **Shape**.
    The note starts at once.
 3. Drag **Hold** down to 0.

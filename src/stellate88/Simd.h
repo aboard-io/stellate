@@ -64,6 +64,8 @@ template <class T> inline four<T> operator-(four<T> a) S88_LANES(four<T>, -a.v[i
 template <class T> inline four<T>& operator+=(four<T>& a, four<T> b) { return a = a + b; }
 template <class T> inline m4 operator<(four<T> a, double b) S88_LANES(m4, a.v[i] < T(b))
 template <class T> inline m4 operator>(four<T> a, double b) S88_LANES(m4, a.v[i] > T(b))
+template <class T> inline m4 operator<(four<T> a, four<T> b) S88_LANES(m4, a.v[i] < b.v[i])
+template <class T> inline m4 operator>(four<T> a, four<T> b) S88_LANES(m4, a.v[i] > b.v[i])
 template <class T> inline four<T> sel(m4 m, four<T> a, four<T> b) S88_LANES(four<T>, m.v[i] ? a.v[i] : b.v[i])
 template <class T> inline four<T> abs(four<T> a) S88_LANES(four<T>, std::fabs(a.v[i]))
 template <class T> inline four<T> sqrt(four<T> a) S88_LANES(four<T>, std::sqrt(a.v[i]))

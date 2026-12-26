@@ -412,6 +412,7 @@ Table: Arguments of cell.pasteAll
 Needs: clips that `cell.copyAll` kept. Changes: the patterns of the tracks, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own.
 
 ```spl alone
+cell.copyAll list=[[5,0]]
 cell.pasteAll t=5 at=4
 ```
 

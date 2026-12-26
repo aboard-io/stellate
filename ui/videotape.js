@@ -60,14 +60,14 @@ function mount({ h, engine, table: there, say, open }) {
   let st = page.now(); if (!Store.raw('videotape')) st.scene = Math.min(scenes.length, (root.S88SplHome?.ui.vid_sel_scene || 0) + 1); // (the scene in hand; the song is told when something is chosen)
   const put = (key, el) => { st[key] = +el.value; page.push(st); };
   const input = h('select', { 'aria-label': 'Video source', class: 'p-field', onchange: e => put('scene', e.target) }, scenes.map((s, i) => h('option', { value: i + 1 }, (i + 1) + ' · ' + s.name)));
-  const mix = h('input', { type: 'range', min: 0, max: 100, 'aria-label': 'Mix A to B', oninput: e => put('mix', e.target) });
+  const mix = root.S88Plain.range({ label: 'Mix A to B', value: st.mix, def: 50, mid: true, set: v => put('mix', { value: v }) });
   const readouts = ['a','b'].map(k => h('select', { 'aria-label': 'Head ' + k.toUpperCase(), class: 'p-field', onchange: e => put(k, e.target) }, [1,2,3,4].map(i => h('option', { value: i }, 'Head ' + i))));
-  const show = () => { input.value = Math.min(scenes.length, st.scene); mix.value = st.mix; readouts[0].value = st.a; readouts[1].value = st.b; };
+  const show = () => { input.value = Math.min(scenes.length, st.scene); mix.sees(st.mix); readouts[0].value = st.a; readouts[1].value = st.b; };
   show();
   const d = drawer(scenes, tape), outs = d.outs, keepButton = h('button', { type: 'button', class: 'p-btn', onclick: keep }, 'Keep clip');
   const status = h('output', { 'aria-live':'polite' }, 'Record a loop to start');
   const el = h('div', { class:'vt-lab', hidden:!open }, outs.map((c,i) => h('div', { class:'vt-crt' }, c,
-    h('div', null, ['A','B','Mix'][i], readouts[i] || mix))),
+    h('div', null, ['A','B'][i], readouts[i] || mix))),
     h('div', { class:'vt-patch' }, h('b', null, 'Videotape'), input, keepButton, status));
   let active = true, pending = false, stamp = -Infinity, last = -Infinity, map = null, busy = false, state = '';
   async function keep() {

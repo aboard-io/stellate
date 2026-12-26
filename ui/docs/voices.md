@@ -12,7 +12,7 @@ Use a voice for a lead line with words, for a choir that holds vowels, or for sp
 
 ## The box Voice
 
-The tab **Sound** of a track that sings has a box **Voice**. It shows the level and the tuning, and **More** opens the mouth, the breath and the singers.
+The tab **Devices** of a track that sings has a box **Voice**. It shows the level and the tuning, and **More** opens the mouth, the breath and the singers.
 
 ![The box of a voice with More open: 1 the mouth, 2 how clear the words are, 3 the number of singers, 4 the singer, 5 the model of the voice, 6 the throat, 7 the vibrato, 8 the style of singing, 9 how close the singers are](img/voices-box.png)
 
@@ -36,6 +36,7 @@ Table: The voice models
 
 | Model | Function |
 | --- | --- |
+| **Singer** | Sings the words as one woman or one man, learned from real voices. An alto or a soprano is the woman, a tenor or a bass the man. A new voice is the woman. |
 | **Learned** | Makes the voice with a neural network. |
 | **Sung** | Uses values that were measured from recorded singers. |
 | **Resonator** | Puts a buzz through a set of filters. |
@@ -50,12 +51,12 @@ The words of a track are given with a command, on the line of the Script room. T
 To make a track that sings:
 
 1. [Add a track](tracks.md#adding-and-removing-a-track).
-2. Click **Change the sound** in the tab **Sound**.
+2. Click **Change the sound** in the tab **Devices**.
 3. Click **Voice** in the list of families.
 4. Click a singer.
    You hear a note.
 5. Click **Done**.
-6. Draw the notes of the melody in [the tab Notes](notes.md).
+6. Draw the notes of the melody in [the tab Clip](notes.md).
 
 To give the track its words:
 
@@ -72,7 +73,7 @@ You can also divide a word yourself: end a syllable with a hyphen, and the word 
 
 To choose another singer:
 
-1. Click the tab **Sound** of the track.
+1. Click the tab **Devices** of the track.
 2. Click **More** in the box **Voice**.
 3. Choose a name beside **Singer**.
 4. Turn **Singers** up to 2, 3 or 4 for more voices on each note.

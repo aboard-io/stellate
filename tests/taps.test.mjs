@@ -363,6 +363,7 @@ async function testJuceBridgeAndNativePacket() {
           calls.push(d.params);
           let res = true;
           if (cmd === 'settings') res = { mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000, songVersion: 4 };
+          else if (cmd === 'getPageSong') res = Buffer.from('null').toString('base64');
           else if (cmd === 'getSong') res = Buffer.from(JSON.stringify({ version: 4, bpm: 120, nTracks: 2, tracks: [{ id: 0, cur: 0, patterns: [{}], inserts: [] }], fx: [] })).toString('base64');
           else if (cmd === 'getSamples') res = [];
           else if (cmd === 'tapWatch') res = { id: nextTapId++ };

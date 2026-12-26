@@ -185,7 +185,9 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** the grid, and what stands beside it: a chosen note's settings, or More. They cut the grid short, and never change its
    * scale, so that no note moves under the pointer */
   const field = h('div', { class: 'nemid' }, roll);
-  const measure = (px, py) => { const room = roll.clientHeight - TOP - LOUD, wide0 = roll.clientWidth + field.clientWidth - roll.offsetWidth - KW, touch = matchMedia('(pointer: coarse)').matches, fitX = Math.max(wide0 / grid, (drum ? 22 : 14) * (touch ? 1.8 : 1)), fitY = sung ? sung.rowH(room, rows) : drum ? clamp(Math.floor(room / rows.length), touch ? 38 : 28, touch ? 46 : 40) : touch ? 26 : 15; // (a finger needs more room than a pointer)
+  const measure = (px, py) => { const room = roll.clientHeight - TOP - LOUD, wide0 = roll.clientWidth + field.clientWidth - roll.offsetWidth - KW, touch = matchMedia('(pointer: coarse)').matches;
+    // (a finger wants wide steps, but a whole bar is seen at first: its beats are what one reads it by)
+    const step = Math.min((drum ? 22 : 14) * (touch ? 1.8 : 1), wide0 / spb), fitX = Math.max(wide0 / grid, step), fitY = sung ? sung.rowH(room, rows) : drum ? clamp(Math.floor(room / rows.length), touch ? 38 : 28, touch ? 46 : 40) : touch ? 26 : 15; // (a finger needs more room than a pointer)
     A.rollFit = { x: fitX, y: fitY, least: wide0 / grid };
     W = Math.max(wide0, grid * (px || fitX)); RH = py || fitY; roll.style.setProperty('--rh', RH + 'px'); roll.classList.toggle('big', RH >= 19); roll.classList.toggle('two', RH >= 34); cv.style.width = ruler.style.width = loud.style.width = W + 'px'; cv.style.height = rows.length * RH + 'px'; };
   const zoomed = () => { const z = R().zoom[sung ? 'sung' : drum ? 'drum' : 'notes'] || {}; return [z.x, z.y]; }, keyNow = sung ? sung.key : [k, t, pi].join('.');
@@ -384,7 +386,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // ---- the toolbar, and what is chosen
   const T = TOOLS.map((x, i) => [...x, i + 1]).filter(x => sung ? SUNG[x[0]] : x[drum ? 4 : 3]), now = T.find(x => x[2] === tool()) || T[sung ? 0 : 1], help = x => sung ? SUNG[x[0]]() : x[drum ? 4 : 3](), grids = [[spb, msg('notes-bar')], [cyc ? cyc.one : beatSteps, msg('notes-beat')], [(cyc ? cyc.one : beatSteps) / 2, msg('notes-half-beat')], [1, msg('notes-step')], [0, msg('notes-off')]].filter(([v], i, l) => (v >= 1 || !v) && l.findIndex(z => z[0] === v) === i);
   // (on a phone what is wanted less often is in More, and the notes have the room)
-  const narrow = matchMedia('(max-width: 820px)').matches && !sung;
+  // (in a narrow window, and in a low one, the tools have as few rows as they can, and what is wanted less often is in More)
+  const narrow = matchMedia('(max-width: 820px), (max-height: 559px)').matches && !sung;
   const uses = sung ? 0 : S().sections.filter((_, q) => patAt(q, t) === pi).length, writes = tr.mode === 0 && now[0] === 'Pencil';
   const folds = [[0, msg('notes-all')], !drum && [1, msg('notes-in-key')], [3, msg('notes-in-use')]].filter(Boolean);
   const rowsPick = () => h('label', { class: 'nerows' }, msg('notes-rows'), h('select', { class: 'pl-pick', 'data-k': 'fold',

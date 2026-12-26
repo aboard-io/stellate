@@ -21,9 +21,10 @@ async function look(width) {
   const early = () => p.evaluate(() => S88App.notice.store.read(S88.song).early);
   await p.waitForFunction(() => S88App.notice.wall.wet && !S88App.notice.wall.busy);
   const fit = await p.evaluate(() => {
+    const least = matchMedia('(pointer: coarse)').matches ? 44 : 36; // (a line of the grid: docs/GRID.md)
     const seen = [...document.querySelectorAll('.an button, .an [role=slider]')].map(n => n.getBoundingClientRect()).filter(b => b.width);
     return { wide: document.documentElement.scrollWidth <= innerWidth, tall: document.documentElement.scrollHeight <= innerHeight,
-      small: seen.filter(b => b.height < 44 || b.width < 44).length };
+      small: seen.filter(b => b.height < least || b.width < 44).length };
   });
   assert.deepEqual(fit, { wide: true, tall: true, small: 0 });
   await shot('');

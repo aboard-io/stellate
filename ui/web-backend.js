@@ -133,7 +133,7 @@ let rehearsal = null, soon = /** @type {ReturnType<typeof setTimeout> | undefine
 /** an engine of its own on an offline context @param {{ seconds: number, ms: number, strikes: [number, number][] }} o */
 async function stage({ seconds, ms, strikes }) {
   const rate = /** @type {AudioContext} */ (ctx).sampleRate, ac = new OfflineAudioContext(2, rate * seconds, rate);
-  await ac.audioWorklet.addModule('s88engine.js?v=107'); await programs(ac);
+  await ac.audioWorklet.addModule('s88engine.js?v=108'); await programs(ac);
   const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm: wasmBytes, rehearsal: { ms, strikes } } });
   n.connect(ac.destination);
   return { node: n, render: () => ac.startRendering() };
@@ -186,7 +186,7 @@ async function reopenSound(hint) {
   /** @type {AudioWorkletNode | null} */ let made = null;
   const prepare = async () => {
     await within(WAKES, woken, 'It did not start');
-    await ac.audioWorklet.addModule('s88engine.js?v=107'); await programs(ac); still();
+    await ac.audioWorklet.addModule('s88engine.js?v=108'); await programs(ac); still();
     const sink = /** @type {any} */ (old).sinkId;
     if (sink && typeof (/** @type {any} */ (ac).setSinkId) === 'function') await /** @type {any} */ (ac).setSinkId(sink);
     const next = plug(ac); made = next.node;
@@ -229,8 +229,9 @@ async function boot() {
   let store = null; try { store = window.localStorage; } catch (e) { /* not allowed here */ }
   buffer = window.S88SoundBuffer && !document.body?.dataset?.script ? window.S88SoundBuffer.create({ store, reopen: reopenSound, changed: () => { const M = /** @type {any} */ (window).S88; if (M && M.onSoundBuffer) M.onSoundBuffer(); } }) : null;
   const ac = ctx = openSound(); // (ac: the same, while it starts)
-  if (window.S88Rehearsal && typeof OfflineAudioContext !== 'undefined' && !document.body?.dataset?.script)
-    rehearsal = window.S88Rehearsal.create({ stage, small: phone, may: () => !!wasmBytes && !(phone && playing()), told: (/** @type {any} */ x) => { /** @type {any} */ (M).rehearsed = x; } });
+  // (not on a phone: it is a second engine, 270 MB in Safari, and a page past what a phone allows is closed. docs/SOUND-BUFFER.md)
+  if (window.S88Rehearsal && typeof OfflineAudioContext !== 'undefined' && !phone && !document.body?.dataset?.script)
+    rehearsal = window.S88Rehearsal.create({ stage, small: phone, may: () => !!wasmBytes, told: (/** @type {any} */ x) => { /** @type {any} */ (M).rehearsed = x; } });
   // iPhone and iPad (Safari 17+): play through the ring/silent switch, as a music app does (the default 'auto' is
   // muted by it, as a web page's beeps are)
   try { const nav = /** @type {Navigator & { audioSession?: { type: string } }} */ (navigator); if (nav.audioSession) nav.audioSession.type = 'playback'; } catch (e) { /* older Safari */ }
@@ -264,8 +265,8 @@ async function boot() {
   B.begin('engine', 'ENGINE');
   const studio=!!document.body?.dataset?.script; // (the page that runs song scripts: silent unless it is a lesson's, script.html?sound)
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
-  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=107', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
-    ctx.audioWorklet.addModule('s88engine.js?v=107')]);
+  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=108', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
+    ctx.audioWorklet.addModule('s88engine.js?v=108')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   await programs(ctx);
   wasmBytes = wasm;
@@ -757,15 +758,15 @@ async function exportRoms() {
   if (banked) await banked.catch(() => {});
   if (man) await man;
   const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
-  return { wasm: wasmBytes || await need('s88engine.wasm?v=107'), lib: roms.lib, tables: roms.tables,
+  return { wasm: wasmBytes || await need('s88engine.wasm?v=108'), lib: roms.lib, tables: roms.tables,
     cards: [...(roms.pnet || []), ...Object.entries(M.cardBytes || {}).filter(([, c]) => c && c.json).map(([name, c]) => ({ name, json: c.json, buf: c.bytes.slice().buffer }))] };
 }
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=107'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=108'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); });
   const roms = await (offRoms || (offRoms = Promise.all([
-    wasmBytes || get('s88engine.wasm?v=107'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
+    wasmBytes || get('s88engine.wasm?v=108'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
     M.bankIndex('tables.json'), M.tableBytes()
   ]))).catch(e => { offRoms = null; throw e; });
   const m = await G.S88Engine({ wasmBinary: roms[0].slice(0), print() {}, printErr() {} });

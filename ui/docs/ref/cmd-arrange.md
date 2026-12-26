@@ -777,7 +777,7 @@ Table: Arguments of scene.rename
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `i` | whole number | Yes |  |  | The scene, counted from 0. |
-| `value` | string | Yes |  |  | The name, up to 10 characters. |
+| `value` | string | Yes |  |  | The name, up to 24 characters. |
 
 ```spl alone
 scene.rename i=0 value="VERSE"
@@ -802,7 +802,7 @@ Table: Arguments of section.add
 | `at` | whole number | No |  |  | The place in the song, counted from 0, where the new section goes. Without it, after the section last used. |
 | `bars` | whole number | No | 1 to 256 |  | How many bars. The default is 4. |
 | `blank` | true or false | No |  |  | `true` makes the section with every track at rest, and the chords of the section before it. |
-| `name` | string | No |  |  | The name of its scene, up to 16 letters. |
+| `name` | string | No |  |  | The name of its scene, up to 24 letters. |
 
 ```spl alone
 section.add
@@ -1039,7 +1039,7 @@ Table: Arguments of section.own
 | `tracks` | list | No |  |  | The tracks that get patterns of their own, counted from 0. Without it, the tracks that play a pattern in the section. |
 | `patterns` | list | No |  |  | The pattern for each of those tracks, as a map with its `notes`. Without it, copies of the section's patterns. |
 | `here` | true or false | No |  |  | `true` makes this section itself the one with patterns of its own, in place of a new section after it. |
-| `name` | string | No |  |  | The name of the new scene, up to 16 letters. Without it, a copy name. |
+| `name` | string | No |  |  | The name of the new scene, up to 24 letters. Without it, a copy name. |
 | `bars` | whole number | No | 1 to 256 |  | How many bars the new section has. Without it, the bars of this one. |
 
 Needs: a section, with room for a scene and for a pattern on each track. Changes: the sections, the scenes and the patterns of the tracks.

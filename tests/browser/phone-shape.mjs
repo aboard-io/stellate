@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch(), errors = [];
-for (const [width, height, bar] of [[402, 812, 56], [390, 844, 56], [874, 402, 56], [756, 402, 56], [667, 375, 56]]) {
+for (const [width, height, bar] of [[402, 812, 60], [390, 844, 60], [874, 402, 60], [756, 402, 60], [667, 375, 60]]) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true }), of = `${width} by ${height}`;
   page.on('pageerror', e => errors.push(`${of}: ${e.message}`));
   await page.goto(home('#song'));

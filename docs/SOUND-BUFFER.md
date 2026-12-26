@@ -36,7 +36,7 @@ Every sound is struck once at the start, then the song is played.
 | | Sound | At most |
 | --- | --- | --- |
 | A computer | 12 seconds | 6 seconds of work |
-| A phone, or little memory | 1.5 seconds | 1.5 seconds of work, and none while a song plays |
+| A phone, or little memory | none: it is a second engine, and a phone closes a page that takes too much memory | none |
 
 - A Play waits for the striking, 0.4 seconds at most. A hand's notes never wait.
 - It ends by its own clock, and whatever goes wrong its engine is let go and the song is played without one.

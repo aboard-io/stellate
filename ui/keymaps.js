@@ -19,6 +19,7 @@ const PRESETS = {
     'track.lanes': 'a',
     'clip.split': 'cmd+e',
     'song.keep': 'cmd+s',
+    'song.saveAs': 'cmd+shift+s',
     'view.browser': 'b',
     'view.mixer': 'x',
     'view.mixerWhole': 'shift+x',
@@ -45,6 +46,7 @@ const PRESETS = {
     'track.lanes': 'a',
     'clip.split': 'cmd+e',
     'song.keep': 'cmd+s',
+    'song.saveAs': 'cmd+shift+s',
     'view.browser': 'b',
     'view.mixer': 'x',
     'view.mixerWhole': 'shift+x',
@@ -71,6 +73,7 @@ const PRESETS = {
     'track.lanes': 'a',
     'clip.split': 'cmd+e',
     'song.keep': 'cmd+s',
+    'song.saveAs': 'cmd+shift+s',
     'view.browser': 'b',
     'view.mixer': 'x',
     'view.mixerWhole': 'shift+x',
@@ -217,6 +220,30 @@ const pressed = new Set();
 if (typeof document !== 'undefined') {
   addEventListener('pointerdown', e => { const on = e.target.closest?.('button, [role], a, summary'); if (on) pressed.add(on.dataset.k || on); }, true);
   addEventListener('keydown', e => { if (/^(Tab|Arrow|F6$)/.test(e.key)) pressed.clear(); }, true);
+
+  // A button is pressed when the finger, the mouse or Space comes up again. The page can be made again in between (the song has just
+  // stopped, a level has come in), and the browser then presses nothing: the button that went down is gone. The one in its place is
+  // pressed instead. Not after a drag, and not when going down has already done something
+  const BUTTON = 'button[data-k], summary[data-k], a[data-k], [role][data-k]';
+  /** @type {{ el: HTMLElement, by: any, x: number, y: number } | null} */
+  let down = null;
+  const goes = (e, el) => { down = el ? { el, by: e, x: e.clientX, y: e.clientY } : null; };
+  /** what stands now where the button that went down was */
+  const instead = at => { const was = down; down = null; return was && !was.el.isConnected && !was.by.defaultPrevented && at?.dataset.k === was.el.dataset.k && !at.disabled ? was : null; };
+  addEventListener('pointerdown', e => goes(e, e.isPrimary && !e.button && e.target.closest?.(BUTTON)), true);
+  addEventListener('pointercancel', () => { down = null; }, true);
+  addEventListener('blur', e => { if (e.target === root) down = null; }, true);
+  addEventListener('pointerup', e => {
+    if (!down || down.by.pointerId !== e.pointerId) return;
+    const at = /** @type {any} */ (document.elementFromPoint(e.clientX, e.clientY))?.closest(BUTTON), was = instead(at);
+    if (was && Math.hypot(e.clientX - was.x, e.clientY - was.y) < 6) at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: root, detail: 1, clientX: e.clientX, clientY: e.clientY }));
+  }, true);
+  addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat) goes(e, e.target.closest?.(BUTTON)); }, true);
+  addEventListener('keyup', e => {
+    if (e.key !== ' ' || !down || down.by.key !== ' ') return;
+    const at = /** @type {any} */ (document.activeElement)?.closest(BUTTON);
+    if (instead(at)) { e.preventDefault(); at.click(); }
+  }, true);
 }
 /** Whether the keyboard has gone to this control, so that Space and Return press it. One that was pressed with the pointer has them only
  *  after the keyboard has moved: a person who has muted a track with the mouse, and presses Space, wants the song to play. (The browser

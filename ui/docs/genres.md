@@ -20,7 +20,7 @@ The Library has 516 genres in 17 groups, from **House and techno** to **Screen**
 
 To write a song in a genre:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Genres**, or type a word such as `ragtime` in the field.
    The genres that fit appear, each with its group.
 3. Click a genre.

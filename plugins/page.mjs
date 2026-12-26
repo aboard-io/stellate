@@ -19,22 +19,46 @@ const PARTS = { css: ['room.css', 'hw-controls.css', 'kit/kit.css', 'kit/parts.c
 const parts = () => fs.readdirSync(path.join(UI, 'kit/parts')).map(f => 'kit/parts/' + f);
 const rack = e => ({ css: [...PARTS.css, 'rack-studio.css', 'rack-matrix.css', 'rack-case.css', 'rack-cube.css', 'rack-whole.css', 'kit/hundred-panel.css', 'kit/rack.css'],
   js: [...SONG, 'os/core/defs.js', 'os/core/micro.js', 'os/core/net-units.js', 'os/core/racks.js', 'os/core/rack-passes.js', 'os/core/rack-fx.js', 'os/core/rack-net.js', 'os/core/rack-whole.js', 'os/core/rack-tracks.js', 'os/core/rack-cube.js', 'os/core/rack-matrix.js', 'os/core/rack-case.js', 'os/core/drum-machines.js', 'os/core/hosts.js', '@song.js', 'os/app/modular.js',
-    ...PARTS.js, 'kit/picker.js', 'kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/classic-drums.js', ...(e.id === 'hundred' ? [] : ['kit/classics/' + e.id.replace('-', '') + '.js']), 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js', 'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js', '@rack.js'],
+    ...PARTS.js, 'kit/picker.js', 'kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-drums.js', ...(e.id === 'hundred' ? [] : ['kit/classics/' + e.id.replace('-', '') + '.js']), 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js', 'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js', '@rack.js'],
   data: () => { const d = JSON.parse(read('spl/racks.json')); return { 'spl/racks.json': JSON.stringify({ ...d, racks: d.racks.filter(r => e.racks.includes(r.id) || r.id.startsWith(e.rackPrefix)), modules: [], libs: {} }) }; }, files: parts() });
 const PAGES = {
   west: () => ({ css: ['room.css', 'west-distributor.css'], js: ['kit/true-lamps.js', 'kit/sketch-paper.js', 'west-distributor-dsp.js', 'os/core/lab-store.js', 'os/core/lab-west.js', 'west-distributor.js', '@west.js'] }),
-  drone: () => ({ css: ['room.css', 'kit/kit.css', 'kit/parts.css', 'hw-controls.css', 'kit/labs.css'], js: [...SONG, 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/parts.js', 'kit/cube.js', 'hw-controls.js', 'scope-engine.js', 'kit/labs.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'], files: parts() }),
+  drone: () => ({ css: ['room.css', 'kit/kit.css', 'kit/parts.css', 'hw-controls.css', 'kit/labs.css', 'drone-machine.css'], js: [...SONG, 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/parts.js', 'kit/cube.js', 'hw-controls.js', 'scope-engine.js', 'kit/labs.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'], files: parts() }),
   model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),
   rack, drums: e => ({ ...rack({ ...e, racks: [], rackPrefix: '-' }), js: rack(e).js.filter(f => !/classics\//.test(f)).flatMap(f => (f === 'kit/classic-drums.js' ? [f, 'kit/classics/' + e.id.replace('-machine', '') + '.js'] : [f])) }),
   effect: e => e.face ? {
-    css: ['kit/fx-face.css'],
+    css: ['kit/fx-face.css', 'kit/fx-pictures.css'],
     js: ['kit/fx-shapes.js', 'kit/fx-pictures.js', 'kit/fx-face.js', '@surgical.js']
   } : { css: [], js: ['@effect.js'] },
 };
+
+// Every page is asked, as it is made, whether what its scripts call is there: a file left out of the lists above, or a member that the app's
+// scripts now ask of a stand-in (plugins/ui/song.js), draws an empty window and says nothing. A script that looks first (`X && X.f()`,
+// `X?.f()`) may do without. A whole file is missed only in a rack's page and a drum machine's, which are most of the app; the others are small,
+// and their scripts have halves that only the app comes to. SPARE is what is called on ways that no plug-in takes: other instruments' faces, a mixer's EQ, a song given whole to an engine.
+const SPARE = { 'os/core/hosts.js': ['S88.editsBetween', 'S88.songForEngine', 'S88SongSpl', 'S88Spl'], 'rack-whole.js': ['S88WestLab', 'S88Sheet', 'S88SynthbookLab', 'S88WestDistributor'],
+  'kit/controls.js': ['S88Cube', 'S88.eqDb', 'S88.eqCurve'], 'rack-studio.js': ['S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88.call', 'S88.insertUses', 'S88.mediaPuts', 'S88.songForEngine'] };
+const bare = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
+function wants(js) {
+  const files = new Map([...LANG, ...js].map(f => [f, bare(read(f))])), made = new Map(), all = [...files.values()].join('\n'), bad = new Set(), word = (w, t) => w === 'push' || new RegExp('(?<![.\\w$])' + w + '\\b').test(t);
+  for (const t of files.values()) for (const m of t.matchAll(/\b\w+\.(S88\w*)\s*=(?!=)/g)) made.set(m[1], (made.get(m[1]) || '') + t);
+  for (const [f, t] of files) {
+    const names = new Map(); for (const m of t.matchAll(/\b(\w+) = (\(\) => )?root\.(S88\w*)(?=[,;])/g)) { const by = m[1] + (m[2] ? '\\(\\)' : ''); names.set(by, names.has(by) && names.get(by) !== m[3] ? '' : m[3]); } /* (two things by one letter: not told apart) */ for (const m of t.matchAll(/\broot\.(S88\w*)/g)) names.set('root\\.' + m[1], m[1]);
+    for (const [by, name] of names) if (name) for (const m of t.matchAll(new RegExp('(?<![.\\w$])' + by + '\\.(\\w+)\\(', 'g'))) {
+      const it = name + '.' + m[1], looks = more => new RegExp('(?<![.\\w$])' + by + more + '(\\?\\.| && | \\?|\\))').test(t); if (looks('\\.' + m[1]) || (SPARE[f] || []).some(s => s === name || s === it)) continue;
+      if (!made.has(name)) { if (js.includes('@song.js') && !looks('')) bad.add(`${f} calls ${it}, and no file of the page makes ${name}`); } else if (!word(m[1], made.get(name)) && !new RegExp('\\.' + m[1] + '\\s*=(?!=)').test(all)) bad.add(`${f} calls ${it}, which is not there`);
+    }
+  }
+  return [...bad];
+}
+let short = 0;
 for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const p = PAGES[e.kind](e), dir = path.join(out, e.id, 'page'), about = fs.readFileSync(path.join(out, e.id, 'plugin.json'), 'utf8');
   const css = [...p.css, ...PLAIN.css], js = ['@moves.js', ...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', '').replaceAll('/', '__');
   const later = js.indexOf('os/app/modular.js'); if (later >= 0) { js.splice(later, 1); js.splice(js.indexOf('@song.js') + 1, 0, 'os/app/modular.js'); }
+  // (a script with a sheet of its own name is drawn by it)
+  const sheets = js.map(f => f.replace(/\.js$/, '.css')).filter(f => !css.includes(f) && f !== 'kit/picker.css' /* (nothing is picked in a plug-in's window) */ && fs.existsSync(f.startsWith('@') ? path.join(HERE, 'ui', f.slice(1)) : path.join(UI, f))).map(f => `${f} is not among its sheets`);
+  for (const w of [...wants(js), ...sheets]) { ++short; console.error(e.id + ': ' + w); }
   for (const f of css) files.set(flat(f), read(f));
   const scripts = js.map(f => '// ' + f + '\n' + read(f)).join('\n;\n'), talk = LANG.map(read);
   files.set('page.js', `window.S88Catalog=${JSON.stringify({ en: { ...english, words: true } })};window.S88Words={en:[${JSON.stringify(said(talk.slice(2) + scripts + (e.face ? [...words.keys()].filter(k => k.startsWith('fxface-')).map(k => JSON.stringify(k)).join(' ') : '')))}]};\n${talk.join('\n;\n')}\n;\nwindow.S88Plugin=${about.trim()};window.S88PluginFiles=${JSON.stringify({ ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': read('kit/iconsvg.js') } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]', 'tables.wav': '' } : {}), ...(p.data ? p.data() : {}) })};\n` + scripts);
@@ -44,3 +68,4 @@ for (const e of catalog.plugins) {
   let size = 0; for (const [f, d] of files) { const to = path.join(dir, f), b = Buffer.from(d); size += b.length; if (!fs.existsSync(to) || !fs.readFileSync(to).equals(b)) fs.writeFileSync(to, b); }
   console.log(e.id.padEnd(18), String(files.size).padStart(3), 'files', String(Math.round(size / 1024)).padStart(5), 'KB');
 }
+if (short) process.exit(1);

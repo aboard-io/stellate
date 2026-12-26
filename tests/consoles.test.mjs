@@ -14,11 +14,17 @@ assert(P.wrong({ name: 'x', parts: [{ for: ['LEAD'], wet: { barn: -9 } }] }).len
   const G = read('genres.json').genres, named = Ks.flatMap(k => k.genres || []), fams = Ks.flatMap(k => k.families || []); for (const g of G) assert(P.forGenre(Ks, g), g.name + ' has no console');
   for (const g of G.filter(g => g.console)) assert(Ks.some(k => k.name === g.console), g.name + ' names ' + g.console); assert.equal(new Set(named).size, named.length); assert.equal(new Set(fams).size, fams.length);
   for (const n of named) assert(G.some(g => g.name === n), n); for (const f of fams) assert(G.some(g => g.family === f), f);
+  for (const f of Ks.flatMap(k => k.folders || [])) assert(G.some(g => g.folder === f), f); assert.equal(P.forGenre(Ks, G.find(g => g.name === 'FUGUE')).name, 'Chamber');
   for (const K of Ks) { assert(['reported', 'partly', 'guess'].includes(K.basis), K.name); for (const p of K.parts) if (p.mic) assert(mics.some(m => m.name === p.mic[0]), p.mic[0]); if (K.hall && K.hall.heard) assert(mics.some(m => m.name === K.hall.heard)); } }
 { // a microphone's extra bass when close: published figures for the two patterns, and none for one that hears all round
   for (const [lean, m, db] of [[1, .05, 20.8], [1, .3, 6.3], [.5, .15, 6.3], [.5, .3, 2.6], [0, .05, 0]]) assert(Math.abs(P.near(lean, m) - db) < .15, lean + ' at ' + m); }
 { // a seat twice as far is about 6 dB softer direct, and hears more of the room
   const h = Ks.find(k => k.hall).hall, near = P.seat(h, [0, 5]), far = P.seat(h, [0, 10.5]); assert(near.db - far.db > 4 && near.db - far.db < 7); assert(far.wet > near.wet + 3); assert(P.seat(h, [-4, 3.5]).pan < -50); }
+
+{ // a new singer with words has 8 dB less of the hall than her seat gives; humming, or the old voice, has all of it
+  const K = Ks.find(k => k.name === 'Chamber'), wet = (engine, w) => { const s = clone(M.song), t = s.tracks[3]; t.mode = 0; t.sounds = []; t.patch = M.patch({ name: 'Lead singer, sung', ops: [M.op({ type: 'VOICE', engine })] });
+    t.patterns[0].notes = [{ s: 0, n: 64, l: 4, v: 100, ...(w && { w }) }]; return P.plan(s, s, K, 100, null, null, { mics }).ops.find(o => o.path.join() === 'tracks,3,sends').value[0]; };
+  assert(Math.abs(20 * Math.log10(wet(6, 'song') / wet(6)) + 8) < .3); assert.equal(wet(5, 'song'), wet(6)); }
 
 const start = plain(M.song);
 for (const K of Ks) {

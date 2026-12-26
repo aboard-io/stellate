@@ -32,13 +32,15 @@ const roles = () => ((last.rep && last.rep.tracks) || []).reduce((/** @type {str
 A.mixChanges = () => { if (!A.consoleNow()) return null; const c = P.changes(M.song, roles()), h = (/** @type {any} */ (M.song).console.habit) || {}; return c && Object.keys(c).some(k => Math.abs(c[k].level - ((h[k] || {}).level || 0)) >= 1 || Math.abs(c[k].room - ((h[k] || {}).room || 0)) >= 1.5) ? c : null; };
 const ready = () => Promise.all(['consoles', 'mics', 'masters', 'habits'].map(k => L.presetsReady(k)));
 const more = (/** @type {any} */ s, /** @type {any} */ o = {}) => ({ mics: A.mics(), era: 'era' in o ? o.era : A.eraNow(s), habit: 'habit' in o ? o.habit : (s.console && s.console.habit) || null });
-/** the loudness a song is made for, in LUFS: its master's by era, or its console's; none, and undefined */
-A.loudnessAim = (/** @type {any} */ s = M.song) => { const K = A.consoleNow(s); return (A.eraNow(s)?.master || {}).loudness ?? (K && K.master ? K.master.loudness : undefined); };
-/** where its console puts each part, in dB against each other @returns {Promise<number[] | undefined>} */
-A.placesOf = async (/** @type {any} */ s = M.song) => {
-  const K = A.consoleNow(s); if (!K) return undefined;
+/** What SMART MIX's ears aim a song with a console at, so that they and the console never pull against each other: the
+ * loudness of its master (its era's, or its console's), and where the console puts each part, in dB against each other. The
+ * tone and the tools of every part are the console's too, and what is within 2 dB of right is left alone. No console: null @returns {Promise<{ target?: number, places: number[], near: number, eq: 0, inserts: 0 } | null>} */
+A.consoleAim = async (/** @type {any} */ s = M.song) => {
+  const K = A.consoleNow(s); if (!K) return null;
   await ready(); const under = clone(P.before(s)), rep = await reportOn(under);
-  return P.plan(under, under, K, 100, rep, heard, more(s)).rows.map((/** @type {any} */ r) => r.want);
+  const places = P.plan(under, under, K, s.console.amount ?? 100, rep, heard, more(s)).rows.map((/** @type {any} */ r) => r.place);
+  const target = (A.eraNow(s)?.master || {}).loudness ?? K.master?.loudness;
+  return { ...(target == null ? {} : { target }), places, near: 2, eq: 0, inserts: 0 };
 };
 /** a song through a console, for a song not on the screen yet (BUILD) */
 A.throughConsole = async (/** @type {any} */ song, /** @type {string} */ name, amount = 100) => { await ready(); const K = A.consoleNamed(name); if (!K) return song; const rep = await reportOn(song); return window.S88Ops.applyAll(song, P.plan(song, song, K, amount, rep, heard, more(song, { habit: A.habit() })).ops); };
@@ -50,6 +52,8 @@ A.consoleReady = async () => { const s = clone(P.before(M.song)); await reportOn
 A.consoleSays = () => { const K = A.consoleNow(); if (!K) return null; const s = P.before(M.song), p = P.plan(s, s, K, 100, last.rep, heard, more(M.song)); return { ...K, amount: /** @type {any} */ (M.song).console.amount, rows: p.rows, whole: p.whole }; };
 /** the song mixed again from what was under its console: K none keeps its microphones and its era @returns {Promise<Op[]>} */
 const put = async (/** @type {any} */ K, /** @type {number} */ amount, /** @type {any} */ o = {}, /** @type {any} */ now = M.song) => { await ready(); const under = P.before(now), song = clone(under), x = more(now, o), rep = await reportOn(song); const p = P.plan(now, under, K || P.BARE, K ? amount : 100, rep, heard, K ? x : { ...x, habit: null }); if (K) Host.say(K.name + ': ' + p.whole.slice(0, 2).join(', ')); return p.ops; };
+/** the song's console, put on what has come since (a part added) @returns {Promise<Op[]>} */
+A.consoleAgain = async () => (A.consoleNow() ? put(A.consoleNow(), amountNow()) : []);
 const amountNow = () => (/** @type {any} */ (M.song).console || {}).amount ?? 100, any = (/** @type {any[]} */ l, /** @type {() => number} */ r) => l.length ? { value: l[Math.floor(r() * l.length)].name } : null;
 /** what the song is being heard on (never part of the song, or of what is exported) */
 A.listening = '';

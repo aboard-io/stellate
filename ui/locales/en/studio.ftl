@@ -203,6 +203,12 @@ control-level = Level
 control-modulation = Modulation
 control-more = More
 control-options = Options
+control-envelope = Envelope
+control-eq-curve = Curve
+control-filter = Filter
+# The mark on a control where a double click puts it back
+control-usual = The usual value
+control-wave = Wave
 control-pitch = Pitch
 # How much room is around the sound: echo, reverb.
 control-space = Space
@@ -545,8 +551,8 @@ daw-your-remix-is-the-arrangement-now = Your remix is the arrangement now. Undo 
 
 ## Districts
 
-districts-add-effect = Add an effect
-districts-add-part = Add a part
+districts-add-effect = Add effect
+districts-add-part = Add part
 districts-add-sound = Add track
 districts-movement = Automation
 
@@ -690,7 +696,7 @@ feedback-here = On this screen
 feedback-in-browser = These comments are kept in this browser.
 feedback-kept = Kept in this browser
 # name is the name of a control, such as Bright.
-feedback-knob = { $name } knob
+feedback-knob = { $name }
 feedback-list = Comments
 feedback-list-said = { $answered ->
     [0] Comments: { $open } open
@@ -728,10 +734,9 @@ files-dropped-on-pads = { $count ->
    *[other] { $files } are on { $pads }
     }
 files-dropped-on-sound = { $name } plays { $files }
-files-is-kept-under-songs-yours = { $name } is kept, under Songs, Yours
+files-is-saved-under-songs-yours = Saved { $name }, under Songs, Yours
 files-is-on = { $name } is on { $track }
 files-is-open-undo-brings-the-last = { $name } is open. Undo brings the last one back
-files-it-couldn-t-be-kept = It couldn’t be kept: { $error }
 files-it-couldn-t-be-saved = It couldn’t be saved: { $error }
 files-link-copied = { $audio ->
         [yes] The link is copied. It contains the song without its recordings.
@@ -927,6 +932,7 @@ folder-recording = Recording
 folder-recordings = Recordings
 folder-rhythm = Rhythm
 folder-rock = Rock
+folder-rooms = Rooms
 folder-sampled = Sampled
 # Music for films and games.
 folder-screen = Screen
@@ -1170,6 +1176,13 @@ io-browser-audio = Sound through the browser
 io-browser-audio-backend = Sound through the browser
 io-buffer = Buffer
 io-buffer-size = Buffer size
+io-buffer-auto = Automatic
+io-buffer-live = Small, for playing live
+io-buffer-songs = Large, for listening
+io-buffer-gaps = { $gaps ->
+        [one] { $gaps } gap in the sound
+       *[other] { $gaps } gaps in the sound
+    } since the page opened
 # A bus routes one or more audio channels to a shared destination.
 io-bus-name = { $dir ->
         [in] New input bus name
@@ -1212,9 +1225,8 @@ io-khz = { $value } { -khz }
 io-limit = Limit
 io-loopback-unavailable = Nothing came back
 io-low-latency-mode-limit-in-milliseconds = The longest delay while you play, in milliseconds
-io-low-latency-ms = Quick, { $value } { -ms }
-io-low-latency-off = Quick while you play: off
-io-low-latency-on = Quick while you play: on
+io-low-latency-ms = Low delay, { $value } { -ms }
+io-low-latency = Low delay
 io-main = Main
 io-measuring = Measuring…
 io-midi-inputs-outputs-clock-mpe = MIDI inputs and outputs
@@ -1411,6 +1423,8 @@ moves-starts-at = Starts at
 moves-the-wave-on = The wave on { $name }
 moves-two-waves = Two waves
 moves-up-and-back = Up and back
+# A wave of a sound can also move a layer of the video. setting: such as zoom.
+moves-video = Video { $index }, { $setting }
 moves-wave = Wave
 moves-which-cube = Cube
 moves-with-each-note = New with each note
@@ -1708,6 +1722,7 @@ parts-reduction = What its gate and compressor take off now
 parts-release = Release
 parts-s = S
 parts-put-up-two-microphones = Put up two microphones
+parts-take-the-microphones-down = Take the microphones down
 parts-solo-button = Solo { $value }
 parts-takes-away-everything-over-it = Takes away everything over it
 parts-takes-away-everything-under-it = Takes away everything under it
@@ -1958,7 +1973,7 @@ room-opening = Opening…
 ## Rooms
 
 rooms-all-chords = All the chords
-rooms-closer = Closer
+rooms-closer = Rooms
 rooms-compose = Compose
 rooms-decks = Decks
 rooms-export = Export
@@ -2186,8 +2201,9 @@ song-menu-earlier-none = No earlier copies yet
 song-menu-earlier-note = kept as you work
 song-menu-export = Export…
 song-menu-export-note = sound, notes, video
-song-menu-keep-copy = Keep a copy
-song-menu-keep-copy-note = in this browser
+song-menu-save = Save
+song-menu-save-note = in this browser
+song-menu-save-as = Save as…
 song-menu-keymap-classic = Classic
 song-menu-keymap-pencil = Pencil
 song-menu-keymap-stellate = { -short-brand }
@@ -2698,7 +2714,7 @@ video-film-drop-again = Drop the file in again
 video-room-across = Across
 # Opens the shelf of footage on a phone.
 video-room-add = Add
-video-room-add-an-effect = Add an effect
+video-room-add-an-effect = Add effect
 video-room-add-footage = Add footage
 video-room-add-footage-help = Bring in a film from this device
 # Puts a picture or film of the shelf on the time line.
@@ -3859,8 +3875,6 @@ post-office-make = Make a mistake
 post-office-make-help = Have something go wrong now, by hand
 # A setting and what it is set to, as Round: 1 bar.
 post-office-setting = { $name }: { $value }
-# A slider and where it is, as Again 50%.
-post-office-amount = { $name } { $value }
 # The track whose notes are posted, as On: Bass.
 post-office-on = On
 post-office-on-help = The track whose notes are posted
@@ -4234,7 +4248,7 @@ sound-workshops-solo = Solo
 
 optical-labs-choose-wipe-mode-and-two-consecutive = Choose wipe mode and two consecutive scenes.
 optical-labs-draw-on-the-picture-a-scratch = Draw on the picture. A scratch returns with its frame.
-optical-labs-frame-of = Frame { $index } / { $count }
+optical-labs-frame-of = { $index } / { $count }
 optical-labs-frames-over = { $count } frames over { $time }
 optical-labs-keep-clip = Keep clip
 # $name is a scene of the video.
@@ -4440,10 +4454,14 @@ midi-knobs-follow-another-controller = Follow another controller
 # A controller is one knob of a keyboard, known by its number, $index.
 midi-knobs-follows = { $knob } follows controller { $index }
 midi-knobs-follows-nothing = { $knob } follows nothing now
+# Opens the settings that a small drawing (an envelope, a filter) is made of
+midi-knobs-lay-out-its-settings = Lay out its settings
 midi-knobs-midi = MIDI
 midi-knobs-no-longer-teaching-knobs = No longer teaching knobs
+midi-knobs-put-it-back = Put it back
 # A controller is one knob of a keyboard, known by its number, $index.
 midi-knobs-stop-following = Stop following controller { $index }
+midi-knobs-type-a-value = Type a value
 midi-knobs-will-follow = Move a knob on your controller: { $knob } will follow it
 
 ## Kinds of sound
@@ -4539,7 +4557,6 @@ weather-step-8 = 1/8
 weather-step-16 = 1/16
 weather-mix-help = Blend the weather with the original track.
 weather-time = { $count } s
-weather-amount = { $name } { $value }
 weather-more = More
 weather-presets = Presets
 weather-pier = End of the pier
@@ -4652,7 +4669,6 @@ aquarium-bubbles-help = Bring up bright pieces of the attack that rise in pitch 
 aquarium-hunger-help = Let big fish catch more of their neighbours. At zero everybody gets home.
 aquarium-water-help = Leave a longer wash of sound behind the fish.
 aquarium-mix-help = Add the tank to the original track. At zero the track passes through unchanged.
-aquarium-amount = { $name } { $value }
 aquarium-more = More
 aquarium-presets = Presets
 aquarium-shallows = Shallows
@@ -4796,7 +4812,6 @@ fork-tine = Tine { $number }
 fork-tine-help = How long this tine is. A shorter one sounds higher
 fork-millimetres = { $value } mm
 fork-seconds = { $value } s
-fork-setting = { $name }: { $value }
 fork-ring = Rings
 fork-ring-help = How long the fork rings. The long tines ring longest
 fork-hard = Tap
@@ -4936,7 +4951,6 @@ hand-dots-2 = 1/8 triplets
 hand-dots-3 = 1/16
 hand-dots-4 = 1/16 triplets
 hand-dots-5 = 1/32
-hand-setting = { $name }: { $value }
 hand-presets = Presets
 hand-preset-chalk = A word on slate
 hand-preset-shaker = Pencil shaker
@@ -5006,7 +5020,6 @@ moth-appetite-help = Turn up the depth and frequency of the bites.
 moth-fray-help = Pull out more stitches along the edge of each hole.
 moth-mending-help = Turn up to close the holes sooner.
 moth-mix-help = Scale the movement and the cuts together. At zero the track passes unchanged.
-moth-amount = { $name } { $value }
 moth-more = More
 moth-presets = Presets
 moth-brushed = Brushed wool
@@ -6019,12 +6032,12 @@ dock-tracks = Tracks
 # Whose clip it is, and what it is called: Singer · Verse 1
 dock-two = { $of } · { $name }
 dock-whole = Fill the window
-mixer-add-group = Add a group
+mixer-add-group = Add group
 mixer-all-channels = All channels
 mixer-more = More for the mixer
 mixer-output = Output
 mixer-open-channel = { $name }, open its channel
-mixer-add-effect-to = Add an effect to { $name }
+mixer-add-effect-to = Add effect to { $name }
 # A clip of the song, taken along by the mouse or a finger: the bar it comes to, and its beat (5.3)
 hands-bar = Bar { $at }
 keys-mute-on = { $name } is muted
@@ -6070,6 +6083,8 @@ track-add = Add track
 track-add-automation = Add automation
 track-arm = Record on { $name }
 track-automation-of = Automation of { $name }
+# what: the settings that move, such as Pan, Bright.
+track-automation-moving = Automation of { $name }: { $what }
 track-cannot-record = { $name } can't be recorded on
 track-clip = Clip
 track-clips-of = Clips of { $name }

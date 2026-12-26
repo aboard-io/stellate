@@ -229,7 +229,7 @@ push(presets, patch({
     ],
     lfo: [{shape: 0, rate: 88, delay: 450, depth: 0}],
     mod: [
-      {src: 2, dst: "PITCH", amt: 1.35},
+      {src: 2, dst: "PITCH", amt: 1.25},
       {src: 5, dst: "CUTOFF", amt: 22},
       {src: 7, dst: "LFO 1 AMOUNT", amt: 82},
     ],

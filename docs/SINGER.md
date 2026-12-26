@@ -360,14 +360,15 @@ soft in the five songs below. So SMART MIX, when it listens, sets her by how muc
 Blind, QAWWALI was better so in all eight hearings. In NEW RIVER, whose levels nobody had set, it was even: the words are easier,
 the drums weaker.
 
-A genre composed for her or for him is mixed by its notes, and opens and plays at once. SMART MIX hears 50 seconds of it behind
+A new song is mixed by its notes, and opens and plays at once. SMART MIX hears 50 seconds of it behind
 the music, in a worker: 8 to 16 s of a desktop's time, longer on a busy one. Then the levels settle (`listenBehind` in
 `ui/os/app/band.js`). They wait for a rest between two of the singer's phrases, a fader moved by hand stays where it is, and
 loudness still wanted comes up by half a decibel a second. One undo takes back the song and its levels. A song from a script has
 its levels in the script.
 
-Both mixes aim at one loudness and one balance, the genre's console's ([CONSOLES.md](CONSOLES.md)), and the first starts her 5 dB
-over all that is played under her. That is the middle of what the second finds.
+Both mixes aim at one loudness and one balance, the genre's console's ([CONSOLES.md](CONSOLES.md)). The first starts her where
+the second has found her in other songs of the genre (`heard.json`, `genres`): from 2 dB over the band to 9. **SMART MIX** pressed by
+hand aims at the same, so on a new song that has settled it finds nothing to do.
 
 **What was measured** (25 December 2026, an M-series Mac with much else running):
 
@@ -422,6 +423,19 @@ What stood in her way was mostly not her:
   keeps off sung words (`clearOfWords` in `ui/os/app/arrange.js`), whoever sings them.
 - **The key.** RIVER ROAD is a fourth lower for her. Its longest notes are still the hardest to follow.
 
+- **A hall on her.** Ten more bands were heard (LUNDU, REBETIKO, CARNATIC, PEKING OPERA, SAMBA, LUTE SONG, MENTO, NORTENO, JUJU,
+  BEIRUT TARAB). Where she or he had a plate or a tape echo, 9 words in 10 came through. In the six with a hall or a room, 3 in
+  10. With 8 dB less of it, 6 in 10, and the listeners liked it as well or better: 5 for, 2 against, 17 the same. So the
+  consoles that seat players in a hall give a singer of words 8 dB less of it (`WORDS_DRY` in `ui/consoles.js`). LUTE SONG
+  (2 in 10) and SAMBA's low lines (1 in 10) are still hard to follow.
+
+What was tried, and is not in:
+
+- **A tune made easier to sing**: fewer wide leaps, by what 32 sung scores in the repertoire do. With slower syllables and
+  breaths too it lost, 8 to 14. With the pitches alone it won in six genres, 11 to 7, and was even in five others, 2 to 3 with
+  11 the same. The words were no clearer in any of the three.
+- **Her in his place**, where a tune lies high for him: 10 to 10, and the words no clearer.
+
 A QAWWALI has a party of men behind the lead. They are SUNG: see "What duets and choirs still need".
 
 ## A new voice
@@ -444,27 +458,33 @@ bits lose, and writes again what the test compares with. Nothing in C++ changes 
 
 ## The switch
 
-`M.SUNG` in `ui/model.js` says who SUNG is: 5 the old voice, 6 THE SINGERS. It stays 5 until the owner has heard them in a song.
-With 6, these are hers or his:
+`M.SUNG` in `ui/model.js` says who SUNG is, for a woman's part and for a man's: 5 the old voice, 6 THE SINGER. She has been switched on
+since 26 December 2026, when the owner had heard her in songs. He is still 5, until his voice is right.
 
-- a new VOICE: hers;
-- the genres that one person sings: 225 are his and 98 hers. A tenor or a bass is his, an alto or a soprano hers. A tenor whose range
-  lies mostly over E4 (FALSETTO) is hers, and so is a genre that says `hers: true` in `lead` (DELTA BLUES);
-- the songs whose scripts say `voice.sung`: NEW RIVER and RIVER ROAD, both hers. (It goes by the voice type and the notes, as
+With her at 6, these are hers:
+
+- a new VOICE;
+- the genres where one woman sings (120 of them). An alto or a soprano is hers, and so is a tenor whose range lies mostly over E4
+  (FALSETTO);
+- a lead or a second voice whose sound is "Alto, sung" or "Soprano, sung", whatever register the genre's style is written for;
+- the songs whose scripts say `voice.sung`: NEW RIVER and RIVER ROAD. (It goes by the voice type and the notes, as
   the genres do.) What only she needs there (the key, the levels, room in
   the band) stands under `if`, so with 5 those songs are what they were.
 
-To switch: that line, then `node tools/make_songs.js`, which writes the two songs again. No other song changes. A song already
-saved keeps the voice it has.
+A tenor or a bass is his, and would be sung by him with 6 in his place (203 genres). A genre may say who it is, in `lead`: `hers: true` is a
+woman though the style is a man's (DELTA BLUES), `his: true` a man though the style is a woman's (MBUBE, BOY BAND, SLOW JAM).
 
-59 genres keep the old voice, and 13 choirs. They speak or rap, chant together, or growl and creak, which neither singer has learned.
+To switch: that line, then `node tools/make_songs.js`, which writes the two songs again. A song already saved keeps the voice
+it has.
 
-Not theirs yet, whatever the switch says. `node tools/sing/engine/uses.mjs` lists them.
+The presets "Alto, sung" and "Soprano, sung" are hers whatever the switch says: the old alto and the old soprano are gone, and so is
+"Woman, sung", which was the same as these. "Man, sung" is his.
 
-1. Presets, in `ui/spl/presets/patches/voice.spl`: "Alto, sung" and "Soprano, sung" could be hers, and
-   "Cantor, sung" his. The rest are choirs.
-2. The four parts of `choir` and `hymn`.
-3. Docs that tell of SUNG: `VOICE.md`, `VOICE-POP.md`, `ui/docs/voices.md`, `docs/machine/singing-and-samples.md`.
+What still has the old voice (`node tools/sing/engine/uses.mjs` lists it):
+
+1. The men, and their presets "Lead singer, sung" and "Cantor, sung".
+2. 59 genres that speak or rap, growl or creak, which neither singer has learned, and every choir.
+3. The four parts of `choir` and `hymn`, and the printed scores in `ui/spl/scores` that have a voice.
 
 ### What duets and choirs still need
 

@@ -1,37 +1,28 @@
 {
   "automation-lanes": {
-    "address": "#t1.lines",
+    "address": "#song",
     "do": [
-      "wait:700",
-      "click:editor=Line",
+      "wait:600",
+      "click:css=[data-k=\"tr1.lanes\"]",
       "click:Bright",
-      "wait:700",
-      "click:editor=Shape",
-      "click:Rises",
-      "wait:900"
+      "wait:500",
+      "click:css=.rh.sub button",
+      "click:A rise",
+      "wait:700"
     ],
-    "part": "css=[data-in=work]",
+    "part": [
+      0,
+      56,
+      1200,
+      400
+    ],
     "pad": 0,
     "marks": [
-      "editor=Line",
-      "editor=Wave",
-      [
-        312,
-        636
-      ],
-      "editor=Shape",
-      [
-        462,
-        636
-      ],
-      [
-        503,
-        786
-      ],
-      [
-        588,
-        550
-      ]
+      "css=[data-k=\"tr1.lanes\"]",
+      "css=[data-k=\"tr1.addlane\"]",
+      "css=.rh.sub b",
+      "css=.rh.sub button",
+      "css=.dotp"
     ]
   }
 }

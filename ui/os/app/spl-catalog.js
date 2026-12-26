@@ -654,6 +654,7 @@ window.S88App.splFiles = {
     "cabinet-55-sequence",
     "cabinet-55-sync",
     "dnb-rig",
+    "drone-lab",
     "east",
     "east-coast",
     "eurorack",
@@ -690,6 +691,7 @@ window.S88App.splFiles = {
     "field-case-thud",
     "field-case-turns",
     "field-case-weather",
+    "fourth-hand",
     "hundred",
     "hundred-beacon",
     "hundred-crossing",
@@ -825,6 +827,7 @@ window.S88App.splFiles = {
     "silverfish-scream",
     "silverfish-square",
     "silverfish-whistle",
+    "stellate-85",
     "walnut",
     "walnut-banner",
     "walnut-barrel",
@@ -865,6 +868,12 @@ window.S88App.splFiles = {
     "walnut-whistle",
     "walnut-wind",
     "walnut-zap",
+    "wave-cube",
+    "wave-cube-bells",
+    "wave-cube-glass",
+    "wave-cube-grand",
+    "wave-cube-organ",
+    "wave-cube-steps",
     "west",
     "west-200",
     "west-208",
@@ -3138,7 +3147,7 @@ window.S88App.splLibraries = {
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
-  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"fieldcase":["r","at","cords"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"]},"fields":{},"uses":["racks"]},
+  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"],"drone_lab":["r","program","at"],"fourth_hand":["r","start","at"],"eighty_five":["r","piece","part","at"]},"fields":{},"uses":["racks"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-cube": {"funcs":{"cubed":["r","name"],"cubemix":["r","name"],"touch":["r","name"],"trackin":["r","name"],"slotsin":["r","name"]},"fields":{},"uses":["euro"]},
@@ -4287,6 +4296,11 @@ window.S88App.splMetadata = {
     "title": "DnB rig",
     "about": "A break kit, a sub, a reese of two detuned saws and a stab, at 172."
   },
+  "racks/drone-lab": {
+    "icon": "T_OSC",
+    "title": "Drone Lab",
+    "about": "Four voices in a ring of feedback, with twelve slow wheels that turn everything."
+  },
   "racks/east-coast": {
     "icon": "studioEast",
     "title": "East Coast cabinet",
@@ -4466,6 +4480,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Field Case",
     "about": "As it stands, no cord in it: three oscillators, the filter and a little spring."
+  },
+  "racks/fourth-hand": {
+    "icon": "T_OSC",
+    "title": "Fourth Hand",
+    "about": "A going watch that plays: two pin wheels, a steel comb that gives, and a hammer over a drum."
   },
   "racks/hundred-beacon": {
     "icon": "studioWest",
@@ -5142,6 +5161,11 @@ window.S88App.splMetadata = {
     "title": "Silverfish",
     "about": "The silver bass machine: one oscillator, a diode filter, and accents that climb."
   },
+  "racks/stellate-85": {
+    "icon": "T_OSC",
+    "title": "STELLATE 85",
+    "about": "The 8-bit studio, whole: a chip, FM, a voice that says what you type, and drums, with a piece of its own that plays along."
+  },
   "racks/walnut-banner": {
     "icon": "T_OSC",
     "title": "Walnut Banner",
@@ -5341,6 +5365,36 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Walnut",
     "about": "Three oscillators at once into a ladder: the wooden machine's own bass."
+  },
+  "racks/wave-cube-bells": {
+    "icon": "T_OSC",
+    "title": "Wave Cube Bells",
+    "about": "Struck bright, and falling to a hum."
+  },
+  "racks/wave-cube-glass": {
+    "icon": "T_OSC",
+    "title": "Wave Cube Glass",
+    "about": "A soft choir of plain waves, opening as it is held."
+  },
+  "racks/wave-cube-grand": {
+    "icon": "T_OSC",
+    "title": "Wave Cube Grand",
+    "about": "A piano as it was recorded: the key goes across, the touch goes up, and time goes through."
+  },
+  "racks/wave-cube-organ": {
+    "icon": "T_OSC",
+    "title": "Wave Cube Organ",
+    "about": "Drawbars that wander a little, once in eight beats."
+  },
+  "racks/wave-cube-steps": {
+    "icon": "T_OSC",
+    "title": "Wave Cube Steps",
+    "about": "One wave after another with nothing between them, a new way every bar."
+  },
+  "racks/wave-cube": {
+    "icon": "T_OSC",
+    "title": "Wave Cube",
+    "about": "Vowels in three directions, and a point that goes slowly round among them."
   },
   "racks/west-200": {
     "icon": "studioWest",

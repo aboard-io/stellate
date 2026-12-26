@@ -64,8 +64,16 @@ deletes, and Command or Control with C, V, A, Z copies, pastes, picks all and un
 The piece is saved in the open song as `s85` and shares its undo. KEEP IN SONG adds the four tracks to that song with the
 pattern shown, at the song's tempo; it needs four free tracks. OPEN AS A NEW SONG makes a song of the whole piece.
 
+## In a rack
+
+It stands in a rack whole, as a module with jacks (docs/RACKS.md, Whole instruments; `ui/spl/racks/stellate-85.spl`, or the module list).
+Its four parts then take four of the song's 32 tracks, out of sight, and the piece is in the module, so two in one rack are two. PLAY is the
+song's, and so is the tempo: the piece goes round with the song, stops with it and jumps with it. The keys play the part chosen under
+FILE, KEYS PLAY. WITH THE SONG chooses the whole piece, or a pattern of it for each pattern of the track. A script sets it with
+`eighty_five(r, piece, part, at)`, and changes it with `rack.face` and the acts `chip`, `fm`, `speech`, `drums`, `notes` and `piece`.
+
 ## The files
 
-`ui/stellate-85-voices.js` is the sound and the piece, `ui/stellate-85.js` and `.css` the page. No engine part was added.
+`ui/stellate-85-voices.js` is the sound and the piece, `ui/stellate-85.js` and `.css` the page. The engine has a part for it only in a rack (`src/stellate88/UnitEighty.cpp`); `ui/os/core/lab-s85.js` is its state there.
 The five demos are SPL, in `ui/spl/stellate-85/`, written with the words in `ui/spl/libraries/s85.spl`: LAUNCH WINDOW,
-FOUR TRACKS (it speaks), PAPER ROBOT (it sings), STAIRCASE and NIGHT RADIO. The test is `tests/browser/stellate-85.mjs`.
+FOUR TRACKS (it speaks), PAPER ROBOT (it sings), STAIRCASE and NIGHT RADIO. The tests are `tests/browser/stellate-85.mjs`, `tests/rack-85-whole.test.mjs` and `tests/browser/rack-85-whole.mjs`.

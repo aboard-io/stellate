@@ -11,6 +11,7 @@ const $ = q => document.querySelector(q), S = () => M.song, KM = () => W.S88Keym
 const exec = (id, args) => W.S88C.exec(id, args);
 const phone = () => innerWidth / type() < 821;
 
+let inView = ''; // (the track that was last brought into view: chosenInView)
 let g, B, app, data, finder, pictures, drawn, bars, top, dock;
 let room = null;        // the room that is open: { id, name, own, box, on }
 let ready = false, whole = false;
@@ -64,7 +65,9 @@ function open(id, instead) {
 }
 function close(id) {
   if (!opened().includes(id)) return false;
-  const held = !mapped() && partOf(document.activeElement) === 'dock', { ok } = app.run('place.close', { id });
+  const held = !mapped() && partOf(document.activeElement) === 'dock', over = id === 'library' && windowed(), { ok } = app.run('place.close', { id });
+  // (the browser may have been opened from the dock, and that is not brought out over the room that was opened since)
+  if (over && app.state.front !== over) app.run('place.front', { id: over });
   // (the keyboard goes back to the song, and not to what was opened last, which may be the search of the browser)
   if (held && !editing()) atSong();
   return ok;
@@ -223,6 +226,7 @@ function song(region) {
     surface().scrollLeft = g.U.from * g.barWide(box);
     g.holdName(surface());
     wholeRows(surface());
+    chosenInView(surface());
   };
   const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
   box.addEventListener('scroll', e => {
@@ -249,7 +253,8 @@ function work(region, thing) {
     over.replaceChildren(...(said ? [said] : []));
     region.classList.toggle('named', !!said);
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
-    if (mapped() || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
+    // (a phone has one mixer, on the Map as in the song)
+    if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
   }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
 }
@@ -317,11 +322,21 @@ function library(box) {
   return { resize: () => finder.fit(), close: () => finder.el.remove() };
 }
 
+/** a row of the song's, such as its tempo, is shown in the song and opened there */
+function row(box, thing) {
+  requestAnimationFrame(() => { close(thing.id); g.X.show(thing.id, true); open('song'); });
+  return { close() {} };
+}
+
 /** the first thing to do in an empty song is in the library, and one is taken to where that is */
 function first(box, thing) {
   requestAnimationFrame(() => { close(thing.id); app.go(Places.FIRST[Number(thing.id.slice(5))][0]); });
   return { close() {} };
 }
+
+/** What cannot be seen is not heard: a room, or a thing of the library, is closed when something else is opened in its place. What
+ *  stands beside it, as the browser does, takes nothing of its place */
+function notSeen(box, id) { setTimeout(() => { if (box.closest('.za-f.rest')) close(id); }); }
 
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
@@ -350,15 +365,16 @@ function roomBody(box, thing) {
   bar();
   return {
     tools: mine.tools,
+    rest: () => notSeen(box, id),
     close() {
       mine.gone = true;
       mine.on?.close?.();
       if (!own) el.contentWindow?.S88RoomHost?.leave();
       // (notes just played into a rack that is only looked at keep it, and may be on their way still)
-      if (g.recording() && Doc.looked()) {
-        const { look } = Doc.standing();
-        M.recorded().catch(console.error).then(() => { if (Doc.standing().look === look) unlook(); });
-      } else unlook();
+      // (however often it takes its look again until then, it is this room that is closed)
+      const looked = Doc.room();
+      if (M.unheard() && Doc.looked()) M.recorded().catch(console.error).then(() => unlook(looked));
+      else unlook(looked);
       // (it may be closed before it is all there, and its track is taken already)
       if (!mine.on && mine.before != null) mine.took = { was: mine.before, now: g.U.t };
       giveBack(mine);
@@ -373,8 +389,8 @@ function roomBody(box, thing) {
   };
 }
 /** a rack that was only looked at goes from the song again, with its track. Nothing of it rings on */
-function unlook() {
-  if (Doc.lookDone() && !g.playing()) M.allOff();
+function unlook(room) {
+  if (Doc.lookDone(room) && !g.playing()) M.allOff();
 }
 /** the track that was chosen before a room took one of its own */
 function giveBack({ took }) { if (took && g.U.t === took.now && took.was < S().tracks.length) A.U.track = g.U.t = took.was; }
@@ -454,7 +470,7 @@ const leave = () => !!room && close(room.id);
 const entryOpen = () => opened().find(id => id.startsWith('lib/')) || null;
 /** what is open of the library is closed */
 function offMap() { const id = entryOpen(); if (id) close(id); }
-const entryBody = (box, thing) => W.S88LibraryMap.body(box, thing, {
+const entryBody = (box, thing) => ({ rest: () => notSeen(box, thing.id), ...W.S88LibraryMap.body(box, thing, {
   g, data, pictures, type, pressed: performance.now() - (pressed?.when || -1e4) < 700,
   open: (n, entry) => enter(entry),
   like: entry => finder.like({ id: entry.id }, () => toWorld('#map/in/' + encodeURIComponent(thing.id))),
@@ -465,7 +481,7 @@ const entryBody = (box, thing) => W.S88LibraryMap.body(box, thing, {
     if (track != null) g.U.t = track;
     app.go(track == null ? 'all' : `t${track}.sound`);
   },
-});
+}) });
 /** to a place of the library's own, by its address */
 function toWorld(hash) {
   const [, way, id] = /^#map\/(?:(at|in)\/)?(.*)$/.exec(hash), q = Where.split(id), at = decodeURIComponent(q.at);
@@ -482,7 +498,7 @@ function toWorld(hash) {
   const go = async id => {
     await travel(id);
     // (it sets out in the next frame or the one after)
-    const frame = () => new Promise(requestAnimationFrame), map = [...app.stage.frames.values()].find(f => f.view === 'map')?.body?.map;
+    const frame = () => new Promise(requestAnimationFrame), map = theMap();
     await frame();
     do await frame(); while (map?.model.moving);
   };
@@ -562,8 +578,8 @@ function sideTurn(on) {
   if (finder.shut) finder.open(null); else app.run('place.open', { id: 'library' });
   if (over) app.run('place.open', { id: over });
 }
-/** the window that lies over the song: a room, a studio, or Perform or Video. It is only seen while it is the one in front, so what is
- *  put beside it gives the front back */
+/** the window that lies over the song: a room, a studio, or Perform or Video. What is put beside it gives the front back, so that
+ *  Escape is still the window's */
 const windowed = () => covered() || (ABOVE.includes(editing()) ? editing() : '');
 /** the browser as it was left, or, in a wide window that has not had it yet, open */
 function besides() {
@@ -588,6 +604,20 @@ function wholeRows(surface) {
   const end = may.reduce((a, b) => Math.abs(b - room) < Math.abs(a - room) ? b : a), px = Math.round((all - end) / type);
   if (px < 160 || Math.abs(px - (grip?.px ?? asked / type)) < 1) return;
   requestAnimationFrame(() => { if (app.shell.effective === 'stellate/studio:classic') app.run('shell.size', { shell: 'stellate/studio:classic', region: 'work', px }); });
+}
+/** the dock opens over the lower tracks, and the mixer can choose one that is out of sight: the track that is chosen comes into view */
+function chosenInView(/** @type {HTMLElement} */ surface) {
+  const now = g.U.t + (g.U.shut ? '' : ' with the dock'), was = inView;
+  inView = now;
+  if (!was || was === now || small() || mapped()) return;
+  // (once the dock has the size it comes to rest at)
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const seen = $('#daw [data-in=main] .surface') || surface, head = seen.querySelector(`.arr .head[data-t="${g.U.t}"]`), top = seen.querySelector('.rowtop');
+    if (!head || !top || inView !== now) return;
+    const at = head.getBoundingClientRect(), over = top.getBoundingClientRect().bottom - at.top, under = at.bottom - seen.getBoundingClientRect().top - seen.clientHeight;
+    if (over > 1) seen.scrollTop = head === seen.querySelector('.arr .head') ? 0 : seen.scrollTop - over; // (the first, with the lanes over it)
+    else if (under > 1) seen.scrollTop += under;
+  }));
 }
 function putSizes() {
   for (const name of ['classic', 'tall']) for (const [region, px] of Object.entries(keptView.sizes || {})) {
@@ -755,6 +785,7 @@ function visit(address) {
   if (to) {
     // (this is the Song view, from wherever one comes: the map has an address of its own)
     if (to.song && mapped()) shell('classic');
+    if (to.row) g.X.show(to.row, true);
     const part = to.tab === 'notes' && at ? g.notesView().part(at) : null;
     if (part != null) to.k = part;
     const own = busOf(to.place) || (mapped() && to.place && app.thing(to.place) ? to.place : Places.editor(to.tab, to.t ?? g.U.t));
@@ -840,6 +871,10 @@ const places = q => {
   })(JSON.parse(shape), '');
   return out;
 };
+/** the map itself, when the window has one */
+const theMap = () => [...app.stage.frames.values()].find(f => f.view === 'map')?.body?.map;
+/** how near the map is: how many windows wide all of it would be. The song's own page is always 1 */
+const across = () => { const map = mapped() && theMap(); return map ? Math.round(100 * map.view.z / map.el.clientWidth) / 100 : 1; };
 A.nav = {
   song() { offMap(); leave(); if (/map/.test(app.shell.name)) shell('classic'); },
   library(shelf) { finder.open(shelf, ''); },
@@ -858,8 +893,8 @@ A.nav = {
   },
   bars: by => bars.zoom(by),
   zoom(by) {
-    const key = [...app.keys].find(([, n]) => n === (by > 1 ? 'map.nearer' : 'map.further'));
-    return key && $('.za-map')?.dispatchEvent(new KeyboardEvent('keydown', { key: key[0], bubbles: true }));
+    const map = mapped() && theMap(), r = map && map.el.getBoundingClientRect();
+    return !!map && map.run('eye.zoom', { factor: by, x: r.width / 2, y: r.height / 2 }) !== false;
   },
   found: (count, names) => count ? msg('library-found', { count, names }) : msg('app-nothing-found'),
   /** (on the map the library is there too) */
@@ -868,7 +903,7 @@ A.nav = {
     // (the library beside the song is not where one is)
     const beside = !mapped() && !small(), is = id => beside && id === 'library' ? null : id;
     const id = room?.id || is(app.state.front) || editing() || is(app.chosen) || 'song';
-    return { view: app.shell.effective.replace(/^.*:/, ''), at: id, name: app.thing(id)?.name || '', open: !!room || mapped() && !!app.state.front, zoom: 1 };
+    return { view: app.shell.effective.replace(/^.*:/, ''), at: id, name: app.thing(id)?.name || '', open: !!room || mapped() && !!app.state.front, zoom: across() };
   },
 };
 
@@ -948,6 +983,7 @@ document.addEventListener('keydown', e => {
   else if (act === 'track.mute' || act === 'track.solo') stop(() => pressHead(act.slice(6)));
   else if (act === 'view.browser') stop(browser);
   else if (act === 'song.keep') stop(() => W.S88DawFiles.keepIt(g));
+  else if (act === 'song.saveAs') stop(() => W.S88DawFiles.saveAs(g, $('.bar [data-k=song]')));
   else if (act === 'view.mixer' || act === 'view.mixerWhole') { if (!mapped()) stop(() => mixer(act === 'view.mixerWhole' && !small())); }
   else if (act === 'track.lanes') { if (!mapped() && !g.U.bus) stop(() => g.TR.lanes()); }
   else if (act === 'clip.split') { const c = !mapped() && g.TR.hand.chosen(); if (c) stop(() => g.TR.hand.split(c)); }
@@ -1017,8 +1053,7 @@ let reading = null;
 /** every chapter, read once: when the song is there, or sooner if the map is asked for */
 const book = () => reading ||= readBook().catch(e => console.error(e));
 async function readBook() {
-  const index = await json('docs/index.json'), texts = new Map();
-  g.index = index;
+  const texts = new Map(), index = await g.indexReady;
   g.readChapter = c => {
     const path = c.path || (/^(lib|cmd|words|ref|index)-|^functions$/.test(c.name) ? 'ref/' : '') + c.name;
     if (!texts.has(path)) texts.set(path, fetch('docs/' + path + '.md').then(r => r.ok ? r.text() : '').catch(() => ''));
@@ -1034,6 +1069,8 @@ async function readBook() {
 function repaint() {
   finder?.refresh();
   if (P.dragging || !app) return;
+  // (a number that is being typed stays until it is written)
+  if (P.typing?.isConnected) return P.typing.addEventListener('typed', repaint, { once: true });
   // (what two fingers came down on stays there until they are up, or the page would no longer hear them)
   if (gliding || W.S88Hold.several && touching) { late = true; return; }
   g.tick++;
@@ -1098,11 +1135,15 @@ function newPlugin() {
     ...(mount ? { open: { width: 1000, height: 640, scroll: 'both', least: [280, 120], ...open, mount } } : {}) });
   const editors = Object.fromEntries(Object.entries({ ...Places.OF_TRACK, ...Places.OF_SONG })
     .map(([tab, q]) => [tab, kind(q.name(), q.color, q.sign, work, { height: 404 })]));
+  for (const [name, q] of Object.entries(Places.ROWS)) editors[name] = kind(q.name(), q.color, q.sign, row);
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
   // (on the map a stage is only what is drawn on it)
-  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'moves', 'video', 'mix', 'strip', 'bus', 'group', 'master']) editors[name].color = '#f4f3ee';
+  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'group', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
     { draw: { glance: draw }, bare: true });
+  // (Perform is a page of the song's, and stands among the rooms)
+  Object.assign(editors.moves, { color: '#e9e2cb', sign: 'M5 20V5h14v15zM15 12v1' });
+  editors.moves.draw = { glance: pen => drawn.sign(pen, ROOM_ICONS.moves) };
   return {
     name: 'stellate/studio', version: '1.0.0', api: 1, about: 'The studio: the song, its editors, the rooms and the library',
     tokens: { color: drawn.colors() },
@@ -1131,7 +1172,7 @@ function newPlugin() {
       // (each of these has a picture of its own)
       { kind: ['shelf', 'folder', 'entry', 'studios', 'studio', 'work', 'chapter'], set: { sign: null } },
       { kind: ['band', 'library'], set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
-      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'group', 'master', 'mix', 'arrangement', 'chords', 'moves', 'video', 'first'],
+      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'group', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
         set: { edgeWidth: 0, rule: 'none' } },
     ],
     views: { bar: { name: msg('studio-bar'), mount: box => top.view(box) }, dock: { name: msg('dock-name'), mount: box => dock.view(box) } },
@@ -1165,7 +1206,12 @@ const finderPage = () => ({
     const [name, at] = n.id.slice('lib/manual/'.length).split('#');
     chapterAt(name, at);
   },
-  done(gone) { if (gone && small()) finder.close(); },
+  /** (another song has the place of the room that was over the last one) */
+  done(gone) {
+    if (!gone) return;
+    leave();
+    if (small()) finder.close();
+  },
   drag: held,
 });
 
@@ -1205,6 +1251,7 @@ async function start() {
   });
   g.U.toSounds = g.toSounds;
   g.bookReady = json('docs/book.json');
+  g.indexReady = json('docs/index.json').then(l => g.index = l);
   W.S88MidiKnobs.dress(g);
   g.moves = W.S88DawMoves(g);
   g.marks = W.S88DawMarks(g);
@@ -1273,12 +1320,15 @@ function make() {
     history: { get canUndo() { return Doc.canUndo(); }, get canRedo() { return Doc.canRedo(); }, undo: () => exec('edit.undo'), redo: () => exec('edit.redo') },
   });
   for (const e of ['place', 'open', 'close']) app.on(e, soon);
-  app.on('shell', () => { top.again(); requestAnimationFrame(bar); });
+  app.on('shell', () => { narrowed(); top.again(); requestAnimationFrame(bar); });
   app.on('fault', f => console.error('atlas', f));
 }
 /** what the library says of itself, in the language of the page */
-const words = () => Object.fromEntries(Object.keys(Places.shells())
-  .map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-song')]));
+const words = () => ({
+  ...Object.fromEntries(Object.keys(Places.shells()).map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-song')])),
+  // (what is behind a room, when its cross is read out: "Back to the song")
+  get all() { return mapped() ? 'everything' : msg('export-file-song'); },
+});
 let size = '';
 function sized() {
   const { style, classList } = document.documentElement;
@@ -1296,13 +1346,17 @@ addEventListener('resize', () => {
   app.update({ use: [plugin(true)], type: type() });
 });
 let reshaping = 0, narrow = null;
-/** the map is made for the shape of the window. (A keyboard that comes up on a phone is no other shape) */
-function reshape() {
-  // (the browser that stood beside the song does not lie over it when the window is made narrow, and comes back with the room for it)
+/** The browser that stood beside the song does not lie over it when the window is made narrow, and comes back with the room for it.
+ *  (At once, before a room that it lies over is closed) */
+function narrowed() {
+  if (narrow === null) return;
   const was = narrow;
   narrow = /phone/.test(app.shell.effective);
-  if (narrow && was === false && !finder.shut) finder.close();
+  if (narrow && !was && !finder.shut) finder.close();
   if (!narrow && was) besides();
+}
+/** the map is made for the shape of the window. (A keyboard that comes up on a phone is no other shape) */
+function reshape() {
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || !drawn.turned()) return;
   data = W.S88LibraryMap.over(JSON.parse(shape), g, pictures);
   app.update({ data });

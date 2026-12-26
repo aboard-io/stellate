@@ -332,6 +332,8 @@ Json smartMixHeard(Studio& st, const Json& doc, const Json& opts) {
     if (her >= 0) {
         std::vector<double> moved;
         for (const Json& x : r2["report"]["tracks"].items()) moved.push_back(x["moved"].num(0));
+        const Json& hers = r2["report"]["tracks"][size_t(her)]; // (from her place, whether or not she was near enough to it to be left)
+        if (hers["target"].isNumber() && hers["loudness"].isNumber()) moved[size_t(her)] = hers["target"].num() - hers["loudness"].num();
         told = say.clear(sight, {}); up = say.move(sight, moved); tells = say.clear(sight, moved, up);
         Json w = Json::object();
         w.set("t", her); w.set("db", up); o2.set("words", w);

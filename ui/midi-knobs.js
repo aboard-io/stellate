@@ -32,8 +32,8 @@ function heard(st, d1, d2) {
 }
 function dress(page) {
   g = page; M.onMidiIn = heard;
-  addEventListener('contextmenu', e => { const k = slider(e.target); if (!k) return; const at = placeOf(k); if (!at) return; e.preventDefault(); e.stopPropagation(); const cc = ccOf(at);
-    P.menu(k, [{ head: nameOf(at) }, { label: cc < 0 ? msg('midi-knobs-follow-a-controller') : msg('midi-knobs-follow-another-controller'), note: 'MIDI', go: () => ask(at) }, cc >= 0 && { label: msg('midi-knobs-stop-following',{index:cc}), go: () => { C.exec('midi.learn', { at, cc: -1 }); g.say(msg('midi-knobs-follows-nothing',{knob:nameOf(at)})); g.paint(); } }], { label: msg('midi-knobs-midi') }); }, true);
+  addEventListener('contextmenu', e => { const k = slider(e.target); if (!k || e.target.closest('input')) return; const at = placeOf(k), own = [k.typed && !k.ariaDisabled && { label: msg('midi-knobs-type-a-value'), note: k.dataset.now, go: () => k.typed() }, k.back && { label: msg('midi-knobs-put-it-back'), go: () => k.back() }, k.open && { label: msg('midi-knobs-lay-out-its-settings'), go: () => k.open() }].filter(Boolean); if (!at && !own.length) return; e.preventDefault(); e.stopPropagation(); const cc = at ? ccOf(at) : -1;
+    P.menu(k, [{ head: at ? nameOf(at) : k.getAttribute('aria-label') }, ...own, at && own.length && '-', at && { label: cc < 0 ? msg('midi-knobs-follow-a-controller') : msg('midi-knobs-follow-another-controller'), note: 'MIDI', go: () => ask(at) }, cc >= 0 && { label: msg('midi-knobs-stop-following',{index:cc}), go: () => { C.exec('midi.learn', { at, cc: -1 }); g.say(msg('midi-knobs-follows-nothing',{knob:nameOf(at)})); g.paint(); } }], { label: msg('midi-knobs-midi') }); }, true);
   addEventListener('pointerdown', e => { if (!going || e.button) return; const k = slider(e.target), at = k && placeOf(k); if (at) ask(at); }, true);
   addEventListener('keydown', e => { if (e.key !== 'Escape' || !wait && !going) return; e.preventDefault(); e.stopPropagation(); teach(false); g.say(msg('midi-knobs-no-longer-teaching-knobs')); g.paint(); }, true);
 }

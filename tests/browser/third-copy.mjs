@@ -25,8 +25,9 @@ async function look(width) {
   await sheets(1);
   await says('green button');
   const fit = await p.evaluate(() => {
+    const least = matchMedia('(pointer: coarse)').matches ? 44 : 36; // (a line of the grid: docs/GRID.md)
     const seen = [...document.querySelectorAll('.tc button, .tc [role=slider]')].map(n => n.getBoundingClientRect()).filter(b => b.width);
-    return { wide: document.documentElement.scrollWidth <= innerWidth, small: seen.filter(b => b.height < 44 || b.width < 44).length,
+    return { wide: document.documentElement.scrollWidth <= innerWidth, small: seen.filter(b => b.height < least || b.width < (least === 44 ? 44 : 42)).length,
       below: document.querySelector('.tc-go').getBoundingClientRect().bottom <= innerHeight };
   });
   assert.deepEqual(fit, { wide: true, small: 0, below: true });

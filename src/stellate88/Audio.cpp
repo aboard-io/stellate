@@ -215,11 +215,15 @@ inline float cubic(float y0, float y1, float y2, float y3, float f) {
 
 std::set<int> mediaOfSong(const Json& song) {
     std::set<int> ids;
-    for (const auto& t : song["tracks"].items()) {
+    const auto takes = [&ids](const Json& t) {
         if (t["mode"].integer(0) == MODE_AUDIO)
             for (const auto& c : t["clips"].items()) if (c["media"].isNumber()) ids.insert(int(c["media"].integer(-1)));
         if (t["freeClips"].isArray())
             for (const auto& c : t["freeClips"].items()) if (c["media"].isNumber() && c["media"].integer(-1) > 0) ids.insert(int(c["media"].integer(-1)));
+    };
+    for (const auto& t : song["tracks"].items()) {
+        takes(t);
+        if (t["kindWas"].isObject()) takes(t["kindWas"]["AUDIO"]); // (the recordings it had, in the page's own song: Studio::pageSong)
     }
     for (const auto& c : song["cubes"].items()) if (c["media"].isNumber()) ids.insert(int(c["media"].integer(-1))); // (14.9)
     for (const auto& l : song["loops"].items())

@@ -1,64 +1,64 @@
 /* Comments on the page (ui/feedback.js): the icon, the line round a thing, the sheet to write in, and the list. Its controls are
    kit/plain.css. A layer is a popover, so it is over all else, a dialog too. */
 .fb { display: inline-flex; flex: none; gap: 2px }
-.pl .fb .pl-b { min-width: 44px; min-height: 44px; padding: 0 !important }
-.pl .fb .pl-b + .pl-b { position: relative; min-width: 32px; font-variant-numeric: tabular-nums }
+.pl .fb .pl-b { min-width: var(--tap); min-height: var(--tap); padding: 0 !important }
+.pl .fb .pl-b + .pl-b { position: relative; min-width: 30px; font-variant-numeric: tabular-nums }
 /* (an answer is there: a dot as well as the words in its name) */
-.fb .told::after { content: ""; position: absolute; top: 5px; inset-inline-end: 4px; width: 8px; height: 8px; border-radius: 50%; background: #27855a }
+.fb .told::after { content: ""; position: absolute; top: 5px; inset-inline-end: 4px; width: 6px; height: 6px; border-radius: 50%; background: #27855a }
 .fb-layer { position: fixed; z-index: 2147483000; inset: auto; margin: 0; padding: 0; border: 0; box-sizing: border-box; overflow: visible;
   color: var(--pl-ink); font: 500 14px/1.4 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
 .fb-layer * { box-sizing: border-box }
 .fb-layer[hidden] { display: none }
 .fb-glass { inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; background: none; cursor: crosshair; touch-action: none }
-.fb-ring { pointer-events: none; background: none; max-width: none; max-height: none; border-radius: 9px;
+.fb-ring { pointer-events: none; background: none; max-width: none; max-height: none; border-radius: 6px;
   box-shadow: 0 0 0 3px var(--pl-ink), 0 0 0 5px #fff, inset 0 0 0 2px #fff }
-.fb-ring b { position: absolute; inset-inline-start: 0; top: 5px; width: max-content; max-width: min(320px, 92vw); padding: 3px 9px; border-radius: 8px;
-  background: var(--pl-ink); color: #fff; font-size: 13px; font-weight: 600 }
-.fb-ring i { position: absolute; width: 14px; height: 14px; margin: -7px; border: 3px solid #fff; border-radius: 50%; background: var(--pl-ink) }
+.fb-ring b { position: absolute; inset-inline-start: 0; top: 5px; width: max-content; max-width: min(320px, 92vw); padding: 3px 12px; border-radius: 6px;
+  background: var(--pl-ink); color: #fff; font-size: 14px; font-weight: 600 }
+.fb-ring i { position: absolute; width: 12px; height: 12px; margin: -6px; border: 3px solid #fff; border-radius: 50%; background: var(--pl-ink) }
 .fb-ring i[hidden] { display: none }
 .fb-ring b[hidden] { display: none }
 .fb-ring b.over { top: auto; bottom: calc(100% + 7px) }
 .fb-ring b.under { top: calc(100% + 7px) }
 
-.fb-strip, .fb-panel, .fb-sheet { background: var(--pl-face); border-radius: 14px; box-shadow: 0 16px 50px rgba(24,30,34,.34) }
-.fb-strip { top: var(--fb-top, 8px); inset-inline-end: 8px; width: max-content; max-width: calc(100vw - 16px); padding: 8px;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px }
+.fb-strip, .fb-panel, .fb-sheet { background: var(--pl-face); border-radius: 12px; box-shadow: 0 16px 50px rgba(24,30,34,.34) }
+.fb-strip { top: var(--fb-top, 8px); inset-inline-end: 8px; width: max-content; max-width: calc(100vw - 18px); padding: 6px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px }
 .fb-strip.low { top: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)) }
 .fb-strip.low [data-k=feedback-move] svg { transform: scaleY(-1) }
 .fb-strip p { margin: 0 6px; font-weight: 600; max-width: 300px; overflow-wrap: anywhere }
 .fb-strip div { display: flex; flex-wrap: wrap; gap: 6px; flex: none; max-width: 100% }
-.pl .fb-layer .pl-b { min-height: 44px; min-width: 44px }
+.pl .fb-layer .pl-b { min-height: var(--tap); min-width: var(--tap) }
 
-.fb-sheet { width: 340px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; padding: 8px 12px 12px }
-.fb-sheet.foot { left: 0; right: 0; width: 100%; max-width: none; border-radius: 14px 14px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) }
-.fb-layer header { display: flex; align-items: center; gap: 8px; min-height: 44px }
-.fb-layer h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.25; font-weight: 700; letter-spacing: 0; overflow-wrap: anywhere; outline: none }
-.fb-sheet textarea { display: block; width: 100%; min-height: 96px; margin: 4px 0 10px; padding: 9px 11px; border: 0; border-radius: var(--pl-r); resize: vertical;
-  background: #eceeee; box-shadow: var(--pl-sunk); color: inherit; font-family: inherit; font-size: 16px; line-height: 1.4; user-select: text; -webkit-user-select: text }
+.fb-sheet { width: 342px; max-width: calc(100vw - 18px); max-height: calc(100vh - 18px); overflow: auto; padding: 6px 12px 12px }
+.fb-sheet.foot { left: 0; right: 0; width: 100%; max-width: none; border-radius: 12px 12px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) }
+.fb-layer header { display: flex; align-items: center; gap: 6px; min-height: var(--tap) }
+.fb-layer h2 { flex: 1; min-width: 0; margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: 0; overflow-wrap: anywhere; outline: none }
+.fb-sheet textarea { display: block; width: 100%; min-height: 96px; margin: 3px 0 12px; padding: 12px 12px; border: 0; border-radius: var(--pl-r); resize: vertical;
+  background: #eceeee; box-shadow: var(--pl-sunk); color: inherit; font-family: inherit; font-size: 18px; line-height: 1.4; user-select: text; -webkit-user-select: text }
 .fb-sheet footer { display: flex; align-items: center; justify-content: space-between; gap: 12px }
-.fb-layer small { color: var(--pl-soft); font-size: 13px; font-weight: 500 }
+.fb-layer small { color: var(--pl-soft); font-size: 14px; font-weight: 500 }
 .pl .fb-layer .pl-go { background: var(--pl-ink); color: #fff }
 .pl .fb-layer .pl-go:hover { background: #33373c }
 
-.fb-panel { top: var(--fb-top, 8px); inset-inline-end: 8px; width: 400px; max-width: calc(100vw - 16px); max-height: calc(100vh - var(--fb-top, 8px) - 8px);
-  max-height: calc(100dvh - var(--fb-top, 8px) - 8px); padding: 8px 12px; display: flex; flex-direction: column; overflow: hidden }
+.fb-panel { top: var(--fb-top, 8px); inset-inline-end: 8px; width: 402px; max-width: calc(100vw - 18px); max-height: calc(100vh - var(--fb-top, 6px) - 6px);
+  max-height: calc(100dvh - var(--fb-top, 6px) - 6px); padding: 6px 12px; display: flex; flex-direction: column; overflow: hidden }
 .fb-list { overflow: auto; min-height: 0; margin: 0 -6px; padding: 0 6px 6px }
-.fb-list h3, .fb-list summary { margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--pl-soft) }
-.fb-list summary { min-height: 44px; display: flex; align-items: center; margin: 4px 0 0; cursor: pointer }
+.fb-list h3, .fb-list summary { margin: 12px 0 3px; font-size: 14px; font-weight: 600; color: var(--pl-soft) }
+.fb-list summary { min-height: var(--tap); display: flex; align-items: center; margin: 3px 0 0; cursor: pointer }
 .fb-list ul { list-style: none; margin: 0; padding: 0 }
 .fb-list li { border-top: 1px solid var(--pl-line); padding: 6px 0 }
 .fb-list li.gone { display: flex; align-items: center; justify-content: space-between; color: var(--pl-soft) }
-.pl .fb-go { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 6px; border-radius: 9px; text-align: start }
+.pl .fb-go { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 6px; border-radius: 6px; text-align: start }
 .pl .fb-go:hover { background: #eceeee }
 .fb-go span { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text }
-.fb-list blockquote { margin: 4px 6px; padding: 7px 10px; border-radius: 9px; background: #e3f1e9; white-space: pre-wrap; overflow-wrap: anywhere }
+.fb-list blockquote { margin: 3px 6px; padding: 6px 12px; border-radius: 6px; background: #e3f1e9; white-space: pre-wrap; overflow-wrap: anywhere }
 .fb-list blockquote small { display: block; margin-top: 3px }
 .fb-acts { display: flex; flex-wrap: wrap }
-.fb-list footer { border-top: 1px solid var(--pl-line); margin-top: 10px; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 8px }
-.fb-list footer p { flex: 1 0 100%; margin: 4px 0 0; color: var(--pl-soft) }
+.fb-list footer { border-top: 1px solid var(--pl-line); margin-top: 12px; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px }
+.fb-list footer p { flex: 1 0 100%; margin: 3px 0 0; color: var(--pl-soft) }
 /* over a dialog, where the bar has it */
 .fb-alone { top: calc(8px + env(safe-area-inset-top, 0px)); inset-inline-end: 8px; background: none }
 @media (prefers-contrast: more) { .fb-strip, .fb-panel, .fb-sheet { outline: 2px solid var(--pl-ink) } }
 @media (forced-colors: active) { .fb-ring { outline: 4px solid Highlight } .fb-strip, .fb-panel, .fb-sheet { border: 2px solid } }
 /* (the count takes its room from the time and the tempo) */
-#daw .bar.small:has(.fb .pl-b + .pl-b) .lcd > * { padding-inline: 5px !important }
+#daw .bar.small:has(.fb .pl-b + .pl-b) .lcd > * { padding-inline: 6px !important }

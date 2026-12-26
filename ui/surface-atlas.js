@@ -108,7 +108,7 @@ function body(box, thing, { g, data, pictures, pressed, open, like, done, type }
   data.ready().then(source => {
     if (closed) return;
     const previews = W.S88LibraryView.previews({ g, source, pictures,
-      look: () => ({ type: type(), ground: 'paper' }), keep: () => W.S88L.saveSongCopy(),
+      look: () => ({ type: type(), ground: 'paper' }), keep: () => W.S88L.saveSong(),
       edit: ops => previews.current()?.change(ops), open, like, done });
     // (one that is pressed is heard at once; one that a hand has zoomed into is only shown)
     made = previews.mount(n, box, { auto: pressed ? 'press' : '', focus: true });

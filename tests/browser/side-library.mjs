@@ -87,6 +87,15 @@ for (const what of ['paint', 'renew', 'frame']) {
   assert(await p.evaluate(() => window.shelf.shut), 'the second Escape closes the library');
   await p.close();
 }
+// Two quick presses of a studio or a chapter that was found open it, though its preview has moved the row from under the pointer.
+for (const id of ['studio:acid', 'manual.acid']) {
+  const p = await atFirst();
+  await p.locator('.finder input[type=search]').fill('acid line');
+  await p.locator(`.finder [data-id="${id}"]`).dblclick();
+  await p.waitForFunction(at => location.hash === `#${at}/in` && document.querySelectorAll('.room').length === 1, id, { timeout: 10000 })
+    .catch(async () => assert.fail(id + ' is not open, but ' + await p.evaluate(() => location.hash)));
+  await p.close();
+}
 // Two quick presses use the thing that is pressed, not the one before it. What is closed at once is not heard.
 {
   const p = await atFirst();

@@ -30,7 +30,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1, hasTouch: width === 390, reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
     const errors = [], sent = [];
     page.on('pageerror', e => errors.push(e.message));
-    page.on('request', r => { if (r.method() !== 'GET') sent.push(r.url()); });
+    page.on('request', r => { if (!/^(GET|HEAD)$/.test(r.method())) sent.push(r.url()); });
     // what the speakers get, and how many workers are alive
     await page.addInitScript(spoken => {
       Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => {
@@ -52,7 +52,8 @@ try {
       };
       /** the first eight harmonics of A2 at the speakers, dB against the strongest */
       window.harmonics = () => { const a = taps[taps.length - 1], all = taps.map(t => { const f = new Float32Array(t.frequencyBinCount); t.getFloatFrequencyData(f); return f; }), hz = a.context.sampleRate / a.fftSize; const l = Array.from({ length: 8 }, (_, h) => Math.max(...all.flatMap(f => [-1, 0, 1].map(d => f[Math.round(110 * (h + 1) / hz) + d])))), top = Math.max(...l); return l.map(v => v - top); };
-      window.speakers = () => Math.max(...taps.map(a => { const d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return 10 * Math.log10(d.reduce((s, v) => s + v * v, 1e-12) / d.length); }));
+      // (a context that has been closed is silent, and its meter keeps the last thing it saw)
+      window.speakers = () => Math.max(-120, ...taps.filter(a => a.context.state !== 'closed').map(a => { const d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return 10 * Math.log10(d.reduce((s, v) => s + v * v, 1e-12) / d.length); }));
     }, spoken);
     await page.goto(there ? there + '#room:model/in' : home('#room:model/in'));
     await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });

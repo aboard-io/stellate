@@ -22,7 +22,7 @@ let genre = {
     sound: "Dulcimer, model", player: "TAMBAL MIC", level: 2, pan: -24, reverb: 14,
   },
   lead: {
-    sound: "Violin, model", player: "PRIMAS", phrases: "pairs", level: 3, pan: 14, reverb: 16,
+    his: true, sound: "Violin, model", player: "PRIMAS", phrases: "pairs", level: 3, pan: 14, reverb: 16,
   },
   bassline: {style: "two beat"},
   comping: {style: "polka"},

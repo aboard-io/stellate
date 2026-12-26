@@ -52,7 +52,7 @@ try {
   ok('the dip is drawn by hand and by keys: ' + all.map(q => q[0]).join(', '));
 
   // a number typed, and the way back
-  await key(id(0) + '.p.0').focus(); await p.keyboard.press('Enter'); await p.locator('.ff-type input').fill('42'); await p.keyboard.press('Enter'); await rest(); assert.equal((await song(0)).p[0], 42);
+  await key(id(0) + '.p.0').focus(); await p.keyboard.press('Enter'); await p.locator('.rg input').fill('42'); await p.keyboard.press('Enter'); await rest(); assert.equal((await song(0)).p[0], 42);
   await key(id(0) + '.p.0').dblclick(); await rest(500); assert.equal((await song(0)).p[0], 70, 'twice goes back to its start'); assert.equal(await p.locator('.ff-type').count(), 0, 'and asks for no number');
   ok('a number is typed, and a double click goes back');
 
@@ -64,7 +64,7 @@ try {
   await key(id(0) + '.key').selectOption({ index: 0 });
   await p.locator('.ff-wider').click();
   await key(id(0) + '.mix').focus(); await p.keyboard.press('Enter');
-  await p.locator('.ff-type input').fill('37'); await p.keyboard.press('Enter'); await rest();
+  await p.locator('.rg input').fill('37'); await p.keyboard.press('Enter'); await rest();
   await p.locator('.ff-wider').click();
   assert.deepEqual(await song(0), original);
   await key(id(0) + '.a').click(); await rest();
@@ -82,7 +82,7 @@ try {
   // something moves it
   await key(id(0) + '.preset').click(); await p.getByRole('menuitemradio', { name: 'Four on the floor' }).click(); await key(id(0) + '.p.0.menu').click(); await d.shot('move-this'); const src = p.locator('[role^=menuitem]').filter({ hasText: /^LFO 1|Wave 1/i }).first();
   const label = (await src.textContent()).trim(); await src.click(); await rest(300); await d.shot('mover'); await p.keyboard.press('Escape'); await rest();
-  assert.equal(await p.locator('.ff .ff-reach').count(), 1, 'its reach round the knob'); assert(await p.locator('.ff-pic .fs-ghost, .ff-pic .fs-reach').count() >= 1, 'and in the picture'); assert.equal(await p.locator('.ff-by button').first().textContent(), label); await tidy(p, 'moved'); await d.shot('moved');
+  assert.equal(await p.locator('.ff .ff-reach').count(), 1, 'its reach along the bar'); assert(await p.locator('.ff-pic .fs-ghost, .ff-pic .fs-reach').count() >= 1, 'and in the picture'); assert.equal(await p.locator('.ff-by button').first().textContent(), label); await tidy(p, 'moved'); await d.shot('moved');
   await p.locator('.ff-by button').first().click(); await p.getByText('Take it off').click(); await rest(); assert.equal(await p.locator('.ff .ff-reach').count(), 0); ok(label + ' moves the depth, is named there, and is taken off there');
 
   // off, more, listen, close
@@ -119,14 +119,14 @@ try {
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   await p.locator('.ff-close').click(); await rest();
   // (what is drawn stops asking when it goes)
-  await p.evaluate(() => { const g = window.S88Surface.page.g; g.U.tab = 'sound'; g.paint(); }); await rest(600); assert.equal(await p.evaluate(() => window.fakeTaps.watches.size), 0, 'nothing is watched when nothing is seen'); ok('it follows the engine, says Test for a stand-in, and stops when it is not seen');
+  await p.evaluate(() => { const g = window.S88Surface.page.g; g.U.tab = 'notes'; g.paint(); }); await rest(600); assert.equal(await p.evaluate(() => window.fakeTaps.watches.size), 0, 'nothing is watched when nothing is seen'); ok('it follows the engine, says Test for a stand-in, and stops when it is not seen');
 
   // The shortcut promises a particular drum, not the filtered kit.
   await p.evaluate(() => {
     const g = S88Surface.page.g; g.U.tab = 'effects';
     S88C.exec('insert.remove', { t: g.U.t, slot: 0 }); g.paint();
   });
-  await p.locator('[data-k=makeroom]').first().click();
+  await p.locator('.dv [data-k^=addfx]').last().click(); await p.locator('.pl-pop').getByRole('menuitem', { name: /^Make room/ }).click();
   await p.getByText('its kick').first().click(); await rest();
   const room = await song(1); assert.ok(room.keyPad >= 0, JSON.stringify(room));
   await d.shot('kick');

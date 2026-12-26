@@ -12,6 +12,6 @@
 .crs-grid polyline { fill: none; stroke-width: 2; pointer-events: none; } .crs-grid circle { stroke: none; pointer-events: none; }
 polyline.is-way { stroke: #4c9b6b; stroke-dasharray: 4 3; } circle.is-way { fill: #4c9b6b; } polyline.is-hot { stroke: var(--ink); } circle.is-hot { fill: var(--ink); } polyline.is-back { stroke: #b4530f; } circle.is-back { fill: #b4530f; }
 .crs-over { fill: none; stroke: var(--mut); pointer-events: none; } .crs-cur { fill: none; stroke: var(--blue); stroke-width: 3; pointer-events: none; }
-.crs-foot { font: 600 13px var(--sans); text-anchor: middle; fill: #1a6b3f; } .crs-foot.is-warn { fill: #8a4b00; } .crs-foot.is-bad { fill: #a3190c; }
-.crs-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 400 12px var(--sans); } .crs-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.crs-legend i { width: 14px; height: 10px; border-radius: 3px; background: #1f5fae; } .crs-legend i.is-given { background: #a9b1b4; } .crs-legend i.is-good { background: #e3f3e8; box-shadow: 0 0 0 1px #4c9b6b; }
+.crs-foot { font: 600 14px var(--sans); text-anchor: middle; fill: #1a6b3f; } .crs-foot.is-warn { fill: #8a4b00; } .crs-foot.is-bad { fill: #a3190c; }
+.crs-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12px var(--sans); } .crs-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.crs-legend i { width: 14px; height: 12px; border-radius: 3px; background: #1f5fae; } .crs-legend i.is-given { background: #a9b1b4; } .crs-legend i.is-good { background: #e3f3e8; box-shadow: 0 0 0 1px #4c9b6b; }

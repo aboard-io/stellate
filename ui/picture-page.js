@@ -34,7 +34,7 @@ function mount(stage, what) {
   if (now && now.id === what.id && stage.contains(now.el)) return;
   close();
   const k = root.S88LabKit, cv = h('canvas.pic-screen', { width: 320, height: 200, role: 'img', 'aria-label': msg('picture-page-made-by',{name:what.title || what.id}) }), say = h('p.lr-say', { role: 'status' }, msg('picture-page-drawing-it'));
-  const at = h('input.pic-at', { type: 'range', min: 0, max: STEPS - 1, step: 1, value: 0, 'aria-label': msg('picture-page-where-in-the-picture'), oninput: () => { n.step = +at.value; n.going = false; bar(); } });
+  const at = root.S88Plain.range({ label: msg('picture-page-where-in-the-picture'), thin: true, bare: true, max: STEPS - 1, step: 1, set: (/** @type {number} */ v) => { n.step = v; n.going = false; bar(); } }); at.classList.add('pic-at');
   const play = k.button(msg('picture-page-pause'), () => { n.going = !n.going; bar(); }, { icon: 'stop', main: true });
   const pick = k.seg('Shown on', UNDER, 'CUBE', (/** @type {string} */ v) => { if (n.made) Object.assign(n, dress(n.made, v)); }), under = k.group(msg('picture-page-shown-on'), pick); under.hidden = true;
   const el = h('section.pic', { 'aria-label': what.title || what.id }, cv, h('div.pic-bar', null, play, at, under), say);
@@ -44,7 +44,7 @@ function mount(stage, what) {
   let last = performance.now(), busy = false;
   const frame = (/** @type {number} */ t) => {
     if (now !== n) return; n.raf = requestAnimationFrame(frame); if (!el.isConnected) return close();
-    if (n.going && n.song) { n.step = (n.step + (t - last) / 1000 * BPM / 15) % STEPS; at.value = String(Math.floor(n.step)); } last = t;
+    if (n.going && n.song) { n.step = (n.step + (t - last) / 1000 * BPM / 15) % STEPS; at.sees(Math.floor(n.step)); } last = t;
     if (!n.song || busy) return; busy = true;
     root.S88Songs.picture(n.song, n.step).then((/** @type {any} */ f) => {
       if (!f || now !== n) return; if (cv.width !== f.w) cv.width = f.w; if (cv.height !== f.h) cv.height = f.h;

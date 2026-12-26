@@ -182,15 +182,17 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     return s;
 }
 
-std::shared_ptr<const Spec> resolve(const Spec& was, const TableRom* rom) {
+std::shared_ptr<const Spec> resolve(const Spec& was, const std::function<const WaveSet*(const std::string&)>& find) {
     auto s = std::make_shared<Spec>(was); s->serial = ++serials;
-    if (was.from) s->from = resolve(*was.from, rom);
-    if (rom == nullptr || rom->sets.empty()) rom = builtinTableRom().get(); // (kept for good)
-    auto find = [&](const std::string& name) { const WaveSet* w = rom->find(name); if (w == nullptr) w = &rom->sets[0]; w->ensure(); return w; };
+    if (was.from) { Spec from = *was.from; from.rom = was.rom; s->from = resolve(from, find); }
     for (int k = 0; k < VOICES; ++k) s->set[size_t(k)] = find(s->cube[size_t(k)]);
     for (Lfo& l : s->lfo) l.set = l.shape == LFO_CUBE ? find(l.table) : nullptr;
-    s->rom = rom;
     return s;
+}
+std::shared_ptr<const Spec> resolve(const Spec& was, const TableRom* rom) {
+    if (rom == nullptr || rom->sets.empty()) rom = builtinTableRom().get(); // (kept for good)
+    Spec s = was; s.rom = rom;
+    return resolve(s, [rom](const std::string& name) { const WaveSet* w = rom->find(name); if (w == nullptr) w = &rom->sets[0]; w->ensure(); return w; });
 }
 
 // ---------------------------------------------------------------------------- the sound
@@ -922,7 +924,7 @@ struct Unit::State {
         }
         along = glide > 0.02f ? std::min(1.0, along + double(dt) / double(glide)) : 1; if (x >= 1) noteRes = 0;
         noteNow = from + (to - from) * along * along * (3 - 2 * along) + noteRes * double(rest);
-        const double root = 440 * s88m::pow(2.0, noteNow);
+        const double root = 440 * s88m::pow(2.0, noteNow + double(c.bend) / 12);
         env0 = amp; amp += ((gate ? 1.f : 0.f) - amp) * (1 - s88m::exp(-dt / (gate ? 0.3f : 0.4f))); if (!gate && amp < 1e-5f) amp = 0; env1 = amp;
 
         // the pulse: 5 to 300 ticks a minute; every other one late, by up to half a tick
@@ -1065,6 +1067,7 @@ void Unit::report(Report& r) const {
 void Unit::look(bool on) const {
     if (State* t = state.load(std::memory_order_acquire)) for (auto& p : t->made) if (Side* d = p.load(std::memory_order_acquire)) if (d->looked != on) { d->looked = on; std::memset(d->peakBand, 0, sizeof d->peakBand); }
 }
+bool Unit::asleep() const { const State* t = state.load(std::memory_order_acquire); return t == nullptr || t->asleep; }
 bool Unit::watched(float* out) const {
     State* t = state.load(std::memory_order_acquire); if (t == nullptr || t->asleep) return false;
     Side& d = *t->made[t->two && t->w < 0.5f ? 1 - t->at : t->at].load(std::memory_order_acquire);

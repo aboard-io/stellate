@@ -89,7 +89,7 @@ try {
     assert((await settings())[i] < v);
   }
   await key('p.70').press('Enter');
-  const input = p.locator('.ff-type input');
+  const input = p.locator('.rg input');
   await input.fill('7.325k');
   await input.press('Enter');
   assert(Math.abs(20 * 900 ** ((await settings())[70] / 100) - 7325) < .1);

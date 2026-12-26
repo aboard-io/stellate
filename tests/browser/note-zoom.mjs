@@ -34,10 +34,23 @@ try {
     const box = await roll.boundingBox(), x = box.x + box.width * 0.6, y = box.y + box.height * 0.5;
     assert(box.height > 300, why + 'room to work in: ' + box.height);
 
+    // at first one whole bar is seen, beside the keys or the names of the drums, which stay when the rest goes along
+    const layout = () => roll.evaluate(r => {
+      const heads = r.querySelector('.neh').getBoundingClientRect(), grid = r.querySelector('[data-k=roll]');
+      return { heads: heads.left - r.getBoundingClientRect().left, room: r.clientWidth - heads.width, bar: grid.offsetWidth };
+    });
+    const bars = await p.evaluate(t => {
+      const g = window.S88Surface.page.g;
+      return window.S88.song.tracks[t].patterns[g.patAt(g.U.k, t)].len / 16;
+    }, track);
+    const first = await layout();
+    assert(bars > 1 && Math.abs(first.bar / bars - first.room) < 2, why + 'one bar in the width there is: ' + JSON.stringify([first, bars]));
+
     // one finger goes along and down
     const was = await notes(), a = await see();
     await move([[x, y]], [[x - 190, y]], 12);
     const b = await see();
+    assert.equal((await layout()).heads, first.heads, why + 'the names stay at the side');
     // (it goes as far as the finger, or to the end of what there is)
     assert(b.left >= Math.min(a.left + 100, a.end - 1) && b.left > a.left, why + 'one finger goes along: ' + [a.left, b.left, a.end]);
     if (track) {
@@ -90,7 +103,13 @@ try {
     if (await p.locator('.draw [data-k="Zoom in"]').isVisible()) {
       await p.locator('.draw [data-k="Zoom in"]').tap();
       await p.waitForTimeout(300);
-      assert((await see()).size[0] > a.size[0] * 1.2, why + 'the buttons change the size');
+      const near = (await see()).size[0];
+      assert(near > a.size[0] * 1.2, why + 'the buttons change the size');
+      await p.evaluate(() => window.S88App.nav.open('mix'));
+      await p.waitForTimeout(300);
+      await p.evaluate(at => window.S88App.nav.open(at), `t${track}.p3`);
+      await p.waitForTimeout(500);
+      assert.equal((await see()).size[0], near, why + 'the size is as it was left');
       await p.locator('.draw [data-k=zoomfit]').tap();
       await p.waitForTimeout(300);
       // (Fit: the clip from end to end, which is less than a finger has at first, with its rows as high as they were)

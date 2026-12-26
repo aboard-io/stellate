@@ -13,7 +13,7 @@ try {
   await press('ports2.contact'); assert.deepEqual((await net()).joints,[['bow.hair','string.contact','hold']]);
   // its kind and its amount are written in the joint
   await p.locator('.kn-side [data-k="Kindspring"]').click(); assert.equal((await net()).joints[0][2],'spring');
-  await p.locator('.kn-side .kp-set input').press('ArrowLeft'); assert.equal((await net()).joints[0][3].amount,.99);
+  await p.locator('.kn-side .kp-amt').press('ArrowLeft'); assert.equal((await net()).joints[0][3].amount,.99);
   // a cable to an input that is not on the box yet: it asks which
   await press('outnote.slide','ins2.+'); await p.locator('.kn-side select[aria-label="Which input"]').selectOption('tune'); await p.locator('.kn-side [data-k="join"]').click();
   assert.deepEqual((await net()).cables.at(-1),['note.slide','string.tune',.3]); assert.equal(await p.locator('.kn-map [data-k="ins2.tune"]').count(),1);
@@ -27,7 +27,9 @@ try {
   await p.locator('.kn-bar [data-k="cube"]').click(); let n=await net(); assert.equal(n.cube.length,2); assert.equal(n.slots,undefined);
   await p.locator('.kn-side select[aria-label="Unit in hand"]').selectOption('s0'); await p.locator('.kn-side [data-k="del"]').click(); n=await net(); assert.deepEqual(n.cube.map(c=>c.slots.length),[4,3]);
   await p.locator('.kn-pad').click({position:{x:48,y:10}}); assert(Math.abs((await net()).place[0]-.5)<.03); await p.locator('.kn-axes select').selectOption('note.slide'); assert.deepEqual((await net()).paths,[['note.slide','x',1]]);
-  await p.setViewportSize({width:390,height:844}); assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.kn *')].filter(x=>x.getBoundingClientRect().right>391&&x.checkVisibility()&&!x.closest('svg')).length),0);
+  await p.setViewportSize({width:390,height:844});
+  // (it is laid out again after the window has changed: what is past the edge then stays there)
+  await p.waitForFunction(()=>![...document.querySelectorAll('.kn *')].some(x=>x.getBoundingClientRect().right>391&&x.checkVisibility()&&!x.closest('svg')));
   assert.deepEqual(errors,[]);
   console.log('ok: the patch editor: joints, cables, inputs, units, a cube, at 390 px too');
 } finally { await b.close(); }

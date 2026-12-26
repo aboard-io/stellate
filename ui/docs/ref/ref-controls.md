@@ -45,7 +45,8 @@ Table: The song menu
 | **Open…** | Button | Opens the Library at Songs, with yours first. |
 | **Open a file…** | Button | Opens a file from your computer. [Files](../files.md) lists the kinds. |
 | **Open a default song** | Button | Opens River, the song that comes with STELLATE. |
-| **Keep a copy** | Button | Keeps the song in this browser, under its name. |
+| **Save** | Button | Saves the song in this browser, under Songs, Yours, in place of what was saved before. |
+| **Save as…** | Button | Saves the song under another name. What was saved before stays as it was. |
 | **Earlier copies…** | Button | Lists the copies that STELLATE kept as you worked. Choose one to go back to it. |
 | **Rename…** | Button | Changes the name of the song. |
 | **Export…** | Button | Opens the Export room, for sound, notes and video. |
@@ -563,7 +564,7 @@ Table: Sound, for recordings. Each clip
 | **Silent** | ON, OFF | Silences the clip and leaves it in its place. |
 | **Sounds like this** | Button | Lists the recordings of the Library that are nearest to this one. |
 
-Table: Sound, for recordings. Closer
+Table: Sound, for recordings. Rooms
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -769,7 +770,7 @@ Table: Effects. The order
 | --- | --- | --- |
 | **An effect** | Button | Shows one effect in the chain. Drag it, or use the arrows, to change the order. |
 | **Ducked by** | 17 choices | Lets another track turn this effect up, as a kick does with a bass. |
-| **Add an effect** | Menu | Puts an effect at the end of the chain. [Effects](ref-effects.md) lists them. |
+| **Add effect** | Menu | Puts an effect at the end of the chain. [Effects](ref-effects.md) lists them. |
 | **Make room for…** | Menu | Makes this track dip when another track hits. |
 
 Table: Effects. EQ
@@ -827,7 +828,7 @@ Table: Chords. Where they play
 | **Make every sound follow** | Button | Makes every track follow the chords. |
 | **Different chords** | Button | Gives this part chords of its own, when other parts share them. |
 
-Table: Chords. Closer
+Table: Chords. Rooms
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -881,7 +882,7 @@ Table: Mix. Whole song
 | Control | Range | Function |
 | --- | --- | --- |
 | **Song level** | 0 to 100 | Sets how loud the song is. |
-| **Balance it for me** | Button | Sets every level and tone from what each sound plays. |
+| **Balance levels** | Button | Sets every level and tone from what each sound plays. |
 | **EQ** | ON, OFF | Turns the equalizer of the whole song on and off. |
 | **Compressor** | ON, OFF | Turns the compressor of the whole song on and off. |
 | **Master** | Menu | Chooses how the song is finished. |

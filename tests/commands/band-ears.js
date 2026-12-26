@@ -8,7 +8,7 @@ module.exports = (H, assert) => {
    * @param {(o: { heard: (ops: Op[], report?: object) => Promise<void>, asked: { signal: AbortSignal }[] }) => Promise<void>} f */
   const composed = async f => {
     const was = M.SUNG, asked = [];
-    M.SUNG = M.SINGER_DEFAULTS.engine;
+    M.SUNG = { woman: 6, man: 6 };
     H.replyOverride = cmd => cmd === 'smartMix' ? { ops: [], report: { tracks: [] } } : undefined;
     M.smartListen = (opts, signal) => new Promise(ok => { asked.push({ opts, signal, ok }); });
     try {
@@ -65,6 +65,15 @@ module.exports = (H, assert) => {
     M.stop(); H.frames(1);
     H.wait(1000); await H.tick(2);
     assert.strictEqual(gain(), 4, 'and the rest at once when nobody listens');
+  });
+  T['band ears: SMART MIX by hand aims where the new song\'s own mix did'] = () => composed(async ({ asked, heard }) => {
+    M.stop(); await heard([]);
+    const before = levels(), { target, places, near, eq, inserts } = asked[0].opts;
+    assert.strictEqual(places.length, M.song.tracks.length);
+    await C.exec('mix.smart');
+    const sent = H.calls.findLast(([cmd, o]) => cmd === 'smartMix' && o.listen)[1];
+    assert.deepStrictEqual([sent.target, sent.places, sent.near, sent.eq, sent.inserts], [target, places, near, eq, inserts]);
+    assert.deepStrictEqual(levels(), before, 'nothing could listen, and it was as its console has it');
   });
   T['band ears: another song, and what was heard of the first is dropped'] = () => composed(async ({ asked, heard }) => {
     M.stop();

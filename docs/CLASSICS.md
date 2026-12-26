@@ -2,7 +2,7 @@
 
 [Stellate](README.md) · [the cabinets](RACKS.md) · [studios as instruments](STUDIO-INSTRUMENTS.md) · [the modeller](MODELLER-GUIDE.md)
 
-Seven whole instruments, each after a machine everyone knows. The sounds are studied from the machines. The faces of WALNUT, QUINTET
+Seven whole instruments, each after a machine everyone knows, and one that is our own. The sounds are studied from the machines. The faces of WALNUT, QUINTET
 and ORRERY are their own. This page is the survey and the plan, and then the record of what
 was built, measured and left out.
 
@@ -15,6 +15,9 @@ was built, measured and left out.
 | QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | built |
 | FIELD CASE | ARP 2600 | a unit in a rack, on a MONO track, with cords | built |
 | ORRERY | Oberheim Matrix-12 | a unit in a rack, twelve voices | built |
+| DRONE LAB | our own drone room ([DRONE](DRONE.md)) | a unit in a rack, one for its track | built |
+| FOURTH HAND | our own going watch ([FOURTH HAND](FOURTH-HAND.md)) | a unit in a rack, one for its track, turned by the song | built |
+| WAVE CUBE | our own wave cubes ([CUBE](CUBE.md)) | a unit in a rack, as many voices as the track has | built |
 
 The makers' names are in this document only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
 operator already uses for its two families.
@@ -263,6 +266,49 @@ In a script: `orrery(rack("X"), {cutoff: 400}, [["lfo1", "width1", 0.5]])`. Fort
 No figure was found for the old machine's cutoff in Hz, its lag and decay times, or how far a full route moves anything but pitch.
 Those were chosen. Its movers were set a hundred times a second; here it is every 16 samples. FM may run an oscillator backwards, which
 the old one's could not, so that a deep bell stays in tune.
+
+**WAVE CUBE.** Not after a machine: the TABLE operator's reading as a unit (`src/stellate88/UnitCube.cpp`), so that it stands in a
+rack. A set of waves in up to three directions, and one point in it that is heard, blended from the eight waves round it. X, Y and Z
+take cords a sample at a time. The key moves the point across, a harder strike moves it up, a fall from the strike moves it in depth,
+and WANDER takes it round a closed way by the song's beat, so a song sounds the same each time. Its panel has the same cube as a
+layer's page (`ui/kit/controls.js`), under the same hand, and the ball in it is where the newest note is, read from the unit's
+outputs `at_x`, `at_y` and `at_z` as a lamp is.
+
+A unit knows no song. The names of waves are looked up where an operator's are (`resolveTables`): the set found is kept under a mark
+of what is in it (`keepSet`, `Tables.h`), and the mark goes in the unit's config as `at`. A patch without a wave cube is left as it is.
+
+| Measured (`tests/rack-cube-whole.test.mjs`) | Here |
+| --- | --- |
+| Its first 24 partials against a TABLE operator at the same point, four sets | within 3% of the whole |
+| Another set under a held note | no gap, and no jump over 1.6 times the wave's own |
+| CPU, one cube, four voices | 4.8% of a core, 7.1% in the browser's engine (QUINTET at four voices 8.3% and 11.4%) |
+| CPU, three cubes in one rack, four voices of each | 7.0% of a core, 10.2% in the browser's engine |
+
+**DRONE LAB.** Our own drone room as a unit (`src/stellate88/UnitDrone.cpp`): the instrument an insert plays, driven by the notes and the
+cords of a rack ([RACKS](RACKS.md), A lab is a unit with a state). Its waves are found as a wave cube's are, by their marks.
+
+| Measured (`tests/rack-drone-whole.test.mjs`) | Here |
+| --- | --- |
+| Against the same program as a track's instrument, two programs | loudness within 1 dB, each octave within 3 dB on the average |
+| An effect put in under a held note | no gap, and no jump over 1.6 times the sound's own |
+| CPU, one drone, any number of keys | 4.1% of a core, 6.0% in the browser's engine (as a track's instrument 3.1% and 4.4%) |
+| CPU, two drones in one rack | 6.5% of a core, 9.4% in the browser's engine |
+
+**FOURTH HAND.** Our own going watch as a unit (`src/stellate88/UnitFourth.cpp`): the instrument an insert plays, turned by the song's own place.
+
+| Measured (`tests/rack-fourth-whole.test.mjs`) | Here |
+| --- | --- |
+| Against the same watch as a track's instrument, over the start and two jumps | loudness within 1 dB, correlation over 0.97 |
+| CPU, one watch, the song running | 2.3% of a core, 3.6% in the browser's engine (as a track's instrument 1.9% and 2.9%) |
+| CPU, two in one rack | 3.2% of a core, 5.0% in the browser's engine. The slowest block of a hundred takes 0.25 ms of 2.7 |
+
+**STELLATE 85** (docs/STELLATE-85.md; `UnitEighty.cpp`, `lab-s85.js`): no classic, and the last of the instruments with a page of their own to stand in a rack.
+
+| Measured (`tests/rack-85-whole.test.mjs`) | Here |
+| --- | --- |
+| Loudness of each part, against the same part as a track of the song | within 0.5 dB |
+| CPU, one, the song running | 5.2% of a core, 7.8% in the browser's engine (as four tracks of the song 3.9% and 5.9%); 2.0% while the song stands |
+| CPU, two in one rack | 8.9% of a core, 13.1% in the browser's engine |
 
 ## Panels
 

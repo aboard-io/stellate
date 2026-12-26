@@ -8,6 +8,7 @@ const U = window.S88State.U;
 const C = window.S88C;
 const O = window.S88Ops;
 const E = window.S88Edits;
+const Doc = window.S88Doc;
 const clamp = Host.clamp;
 const A = window.S88App;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
@@ -77,7 +78,16 @@ C.def({ id: 'track.eqOn', place: 'tracks.$t.eq.on', toggles: true, args: { t: 'i
   tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + "'s EQ on or off", gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }),
   run: (c, a) => { const eq = c.s.tracks[a.t].eq; return eq ? [O.set(['tracks', a.t, 'eq', 'on'], eq.on === 0 ? 1 : 0)] : [O.set(['tracks', a.t, 'eq'], Object.assign({}, EQ_DEF, { on: 0 }))]; } });
 /** a scene going round, from the next bar, or at once when stopped. Straight to the engine (light): no step of undo @param {number} i */
-const round = i => { const on = A.playing(); if (M.start) M.start(); M.launchScene(i); if (!on) M.play(); if (M.transport) M.transport.mode = 'PATTERN'; A.followEngine(); };
+const round = i => {
+  const on = A.playing(), inHand = E.sceneNow(M.song, i).filter(o => !on || o.path[0] === 'curScene');
+  // (M.launchScene writes these into the song itself, and what is written there is taken for a change somebody made)
+  if (inHand.length) Doc.dispatch(inHand, { label: 'SCENE', history: false, played: true });
+  if (M.start) M.start();
+  M.launchScene(i);
+  if (!on) M.play();
+  if (M.transport) M.transport.mode = 'PATTERN';
+  A.followEngine();
+};
 C.defs('arrange', [
   { id: 'perform.clearLane', args: { k: 'str', t: 'int' }, whyNot: 'No lane moves this control in this pattern', label: 'CLEAR THIS LANE', icon: 'del', when: (c, a) => laneIdx(c, a.t, a.k) >= 0,
     tip: (c, a) => { const pat = curPat(c, a.t) || /** @type {Partial<Pattern>} */ ({}); return 'Clear the ' + (laneOf(a.k) || 'control') + ' lane in ' + pat.name + ' and stop it'; },
@@ -103,8 +113,8 @@ C.defs('arrange', [
   { id: 'scene.launch', args: { i: 'int', light: 'bool?' }, label: 'LAUNCH A SCENE', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], tip: (c, a) => { const sc = c.s.scenes[a.i]; return sc ? 'Launch scene ' + sc.name : ''; },
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null, run: (c, a) => { if (a.light) return round(a.i); A.transport({ type: 'LAUNCH_SCENE', i: a.i }); Host.say('Scene ' + c.s.scenes[a.i].name); } },
   { id: 'scene.now', args: { i: 'int' }, label: 'A SCENE IN HAND', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], whyNot: 'No such scene', tip: 'Put the patterns of a scene on the tracks without playing it', gen: (c, r) => ({ i: rnd(r, c.s.scenes.length) }), run: (c, a) => E.sceneNow(c.s, a.i) },
-  { id: 'scene.rename', place: 'scenes.$i.name', args: { i: 'int' }, label: 'RENAME A SCENE', icon: 'rename', when: (c, a) => !!c.s.scenes[a.i], tip: 'Rename this scene', prompt: { title: 'RENAME SCENE', text: "The scene's name:", value: (c, a) => /** @type {string} */ (c.s.scenes[a.i].name), max: 10 },
-    gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length), value: 'S' + rnd(r, 99) } : null, run: (c, a) => [O.set(['scenes', a.i, 'name'], String(a.value).slice(0, 10))] },
+  { id: 'scene.rename', place: 'scenes.$i.name', args: { i: 'int' }, label: 'RENAME A SCENE', icon: 'rename', when: (c, a) => !!c.s.scenes[a.i], tip: 'Rename this scene', prompt: { title: 'RENAME SCENE', text: "The scene's name:", value: (c, a) => /** @type {string} */ (c.s.scenes[a.i].name), max: 24 },
+    gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length), value: 'S' + rnd(r, 99) } : null, run: (c, a) => [O.set(['scenes', a.i, 'name'], String(a.value).trim().slice(0, 24))] },
   { id: 'scene.delete', args: { i: 'int' }, whyNot: 'A song keeps at least one scene', label: 'DELETE A SCENE', icon: 'trash', when: (c, a) => !!c.s.scenes[a.i] && c.s.scenes.length > 1, tip: 'Delete this scene', gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null, run: (c, a) => E.deleteScene(c.s, a.i) },
 ]);
 })();

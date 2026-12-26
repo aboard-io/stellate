@@ -87,7 +87,8 @@ function jackIn(m, j) {
   return `<i class="${x.cls} is-${what}"${x.style ? ` style="${x.style}"` : ''}></i>`;
 }
 function plugs(host, list) {
-  for (const i of host.querySelectorAll('.pt-jack.has-plug')) PT().plug(i, '');
+  const on = new Set(list.map(([b]) => b.querySelector('.pt-jack')));
+  for (const i of host.querySelectorAll('.pt-jack.has-plug')) if (!on.has(i)) PT().plug(i, '');
   for (const [b, colour] of list) { const i = b.querySelector('.pt-jack'); if (i) PT().plug(i, i.classList.contains('is-banana') ? 'stack' : 'round', colour); }
 }
 

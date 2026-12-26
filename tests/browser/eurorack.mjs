@@ -39,7 +39,9 @@ try {
   { const struck=()=>p.evaluate(()=>window.struck); await p.evaluate(()=>{ window.struck=0; const on=S88.noteOn; S88.noteOn=(...a)=>{ ++window.struck; return on(...a); }; });
     await p.click('[data-rk-act="hold"]'); await p.locator('[data-rk-key="57"]').first().click(); const held=await struck(); assert(held>0,'the key is heard'); const x0=(await place('LADDER')).x;
     await p.locator('[data-rk-title="LADDER"]').focus(); await p.keyboard.press('ArrowRight'); assert.equal((await place('LADDER')).x,x0+1); assert.equal(await struck(),held,'moved, and not struck again'); await p.keyboard.press('ArrowLeft');
-    await cord(jack('OSCILLATOR','SAW'),jack('VCA','IN 1')); assert(await struck()>held,'another patch is struck'); await undo(); await p.click('[data-rk-act="hold"]'); }
+    await cord(jack('OSCILLATOR','SAW'),jack('VCA','IN 1')); assert(await struck()>held,'another patch is struck');
+    // (an undo makes again only the panels it changes: the case and the others are the elements they were)
+    await p.evaluate(()=>{ window.were=[...document.querySelectorAll('.rk-case, .rc-at')]; }); await undo(); const gone=await p.evaluate(()=>window.were.map(e=>e.isConnected)); assert(gone[0]&&gone.filter(x=>!x).length<=2,'kept '+gone); await p.click('[data-rk-act="hold"]'); }
   // a place with no room says so
   n=await steps(); await p.locator('[data-rk-title="LADDER"]').focus(); await p.keyboard.press('ArrowUp'); assert.equal(await steps(),n);
 

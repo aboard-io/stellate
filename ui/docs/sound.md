@@ -6,13 +6,13 @@ The sound of a track is four operators, a filter, and envelopes that shape each 
 
 ## Purpose
 
-This chapter covers the parts that every sound has. It describes the tab **Sound** of a track, then the four operators and how they are joined. On the screen an operator is called a layer.
+This chapter covers the parts that every sound has. It describes the tab **Devices** of a track, then the four operators and how they are joined. On the screen an operator is called a layer.
 
 To pick a finished sound, see [Choosing a sound](tracks.md#choosing-a-sound). The filter, the models, the voices, the recordings and the cubes have [chapters of their own](#related-topics).
 
 ## The tab Sound
 
-To see the sound of a track, click the name of the track, and then the tab **Sound**. It opens under the song. The boxes stand in the order in which the sound goes through them.
+To see the sound of a track, click the name of the track, and then the tab **Devices**. It opens under the song, with the instrument, the effects and the channel from left to right. **All settings** on the instrument shows every box of the sound, in the order in which the sound goes through them.
 
 ![The first boxes of the tab Sound: 1 the sound and its kind, 2 opens its voices, 3 keeps it as yours, 4 the place in a wave cube, 5 a layer, 6 the rest of its controls, 7 how it plays, 8 the filter](img/sound-tab.png)
 
@@ -77,7 +77,7 @@ An envelope has four stages. The attack is the rise to full level, the decay is 
 To shape the envelope of the first layer:
 
 1. Click the name of the track.
-2. Click the tab **Sound**.
+2. Click the tab **Devices**.
 3. Drag **Attack** up in the box **Shape** for a slower start.
    The time stands over the slider.
 4. Drag **Decay** and **Hold** to set the fall and the level after it.
@@ -152,7 +152,7 @@ The algorithm is the menu **Joined as**, and the kind of an operator is the menu
 
 To build a sound from operators:
 
-1. Click the tab **Sound** of the track.
+1. Click the tab **Devices** of the track.
 2. Click **More** in the box **Playing**.
 3. Choose **Two pairs** beside **Joined as**.
 4. Click **More** in the box of the first layer.

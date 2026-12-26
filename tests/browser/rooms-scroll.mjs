@@ -11,8 +11,8 @@ const VALUE = e => (e.matches('[aria-valuenow]') ? e : e.querySelector('[aria-va
 // what is taken hold of in each: [css, how the finger goes]
 const ROOMS = {
   'lab:drone': { slider: '.hw-slider', dial: '.hw-knob', more: ['.dl-cube-3d', '.dl-amt', '.dl-lfo-face', '.dl-out', '.dl-node', '.dl-tint-x', '.dl-ruler'] },
-  'lab:table': { dial: '.pl-knob', async open(p) { await p.locator('.tb [data-k="first"]').first().click(); await p.waitForTimeout(700); await p.evaluate(() => { S88C.exec('tabletop.use', { t: S88App.tabletopTrack(), preset: 'drums' }); S88Table.page.choose('g1', true); }); await p.waitForTimeout(700); } },
-  'room:compose': { slider: '.pc-sl' },
+  'lab:table': { dial: '.rg', async open(p) { await p.locator('.tb [data-k="first"]').first().click(); await p.waitForTimeout(700); await p.evaluate(() => { S88C.exec('tabletop.use', { t: S88App.tabletopTrack(), preset: 'drums' }); S88Table.page.choose('g1', true); }); await p.waitForTimeout(700); } },
+  'room:compose': { slider: '.rg' },
 };
 try {
   for (const [id, { slider, dial, more = [], open }] of Object.entries(ROOMS)) {
@@ -38,7 +38,7 @@ try {
       if (Math.abs(await top() - was[0]) < 40) faults.push(`${id}: ${css} holds the page`); if (await value() !== was[1] || await song() !== was[2]) faults.push(`${id}: ${css} was changed by a finger that went by`); await p.waitForTimeout(900); // (the page has come to rest)
       if (css !== slider && css !== dial) continue;
       for (const [how, ways, rests] of [['sideways first', [[14, 0, 3], [30, -26]], 0], ['after a rest', [[0, -34]], 420]]) {
-        if (css === '.pc-sl' && rests) ways[0] = [34, -4]; const c = await middle(), before = [await top(), await value()]; await finger(c, ways, rests);
+        if (css === '.rg' && rests) ways[0] = [34, -4]; const c = await middle(), before = [await top(), await value()]; await finger(c, ways, rests);
         if (await value() === before[1]) faults.push(`${id}: ${css} is not turned, ${how}`); if (Math.abs(await top() - before[0]) > 2) faults.push(`${id}: the page went away under ${css}, ${how}`);
       }
     }

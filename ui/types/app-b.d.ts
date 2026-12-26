@@ -9,6 +9,8 @@ interface S88AppApi {
   W: WordsApi; // (words.js)
   /** the destination a control bound to this command moves, or null */
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
+  /** what moves the setting at this place in the song, and by how much of its length */
+  movedAt(at: string): { by: number; name: string }[]; // (mod.js)
   /** a destination as a person reads it */
   destLabel(id: string, t?: number | null, short?: boolean): string; // (mod.js)
   modLo: {
@@ -405,10 +407,10 @@ interface S88AppApi {
   consoles(): any[];
   consoleNamed(name: string): any;
   consoleNow(s?: any): any;
-  /** the loudness a song is made for, in LUFS */
-  loudnessAim(s?: any): number | undefined;
-  /** where its console puts each part, in dB against each other */
-  placesOf(s?: any): Promise<number[] | undefined>;
+  /** what SMART MIX's ears aim a song with a console at: its loudness, and each part's place */
+  consoleAim(s?: any): Promise<{ target?: number; places: number[]; near: number; eq: 0; inserts: 0 } | null>;
+  /** the song's console, put on what has come since */
+  consoleAgain(): Promise<Op[]>;
   consoleAt(amount: number): Op[];
   consoleReady(): Promise<void>;
   consoleSays(): any;

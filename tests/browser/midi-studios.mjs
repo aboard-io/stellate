@@ -9,7 +9,7 @@ try {
   await p.goto(home('')); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 }); await settle(900);
   await ev(() => { const g = window.S88Surface.page.g; g.U.t = window.S88.song.tracks.findIndex(t => t.mode < 2); g.U.tab = 'sound'; g.paint(); }); await settle(700);
   // taught from its own menu, moved, and taken off again
-  const t = await ev(() => window.S88Surface.page.g.U.t), knob = p.locator(`[role=slider][data-k="tracks.${t}.patch.cut"]`).first(); await knob.waitFor();
+  const t = await ev(() => window.S88Surface.page.g.U.t), knob = p.locator(`.rg-strip i[data-song="tracks.${t}.patch.cut"]`).first(); await knob.waitFor();
   await knob.click({ button: 'right' }); await p.getByRole('menuitem', { name: /Follow a controller/ }).click(); await settle(); assert(await p.locator('.teaching').count(), 'the knob waits');
   await cc(21, 64); await settle(); assert.deepEqual((await track()).knobs, { 21: 'patch.cut' }); await cc(21, 127); await settle(); const hi = (await track()).cut; await cc(21, 0); await settle(); const lo = (await track()).cut; assert(hi > lo + 60, 'it moves: ' + [lo, hi]);
   assert.equal(await knob.getAttribute('aria-valuenow'), String(lo), 'and the knob on the page moves with it');

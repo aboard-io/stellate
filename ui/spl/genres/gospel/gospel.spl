@@ -38,7 +38,7 @@ let genre = {
     sound: "Tonewheel organ, model", player: "ORGAN", chorus: 20, reverb: 24,
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
-  lead: {player: "SOLOIST", level: 4, reverb: 30, moves: none},
+  lead: {his: false, player: "SOLOIST", level: 4, reverb: 30, moves: none},
   bassline: {style: "walk"},
   comping: {style: "pads"},
   melody: {style: "gospel", rests: 38},
