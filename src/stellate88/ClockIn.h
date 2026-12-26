@@ -31,15 +31,15 @@ public:
 
     void message(int st, int d1, int d2, double t) {
         if (st == 0xF8) tick(t);
-        else if (st == 0xFA) { base = 0; pending = 1; run = false; }
-        else if (st == 0xFB) { pending = 2; run = false; }
+        else if (st == 0xFA) { fell = -1; base = 0; pending = 1; run = false; }
+        else if (st == 0xFB) { fell = -1; pending = 2; run = false; }
         else if (st == 0xFC) stop(t);
         else if (st == 0xF2) spp(((d2 & 127) << 7) | (d1 & 127));
     }
     // the engine's clock at time t (a block's start): the place moves on from the last call at the tempo given then
     Clock advance(double t) {
         Clock c;
-        if (run && lastT >= 0 && t - lastT > lost()) { stop(lastT + period); lock = false; }
+        if (run && lastT >= 0 && t - lastT > lost()) { const int n = count; stop(lastT + period); fell = n; lock = false; }
         if (!run) { posT = t; c.valid = period > 0; c.playing = false; c.bpm = period > 0 ? bpm() : 120; c.pos = pos; return c; }
         if (posT >= 0 && t > posT) pos += (t - posT) * rate;
         posT = t;
@@ -63,10 +63,11 @@ private:
     int pending = 0;   // 1 start, 2 continue: playing from the next tick
     double base = 0;   // the song position the count starts from (sixteenths)
     int count = 0;     // ticks since it started
+    int fell = -1;     // the ticks counted when the clock was thought gone (-1: it was not)
     double lastT = -1, period = 0, jitter = 0, before = 0; // (before: the gap between the last two ticks)
     double pos = 0, posT = -1, rate = 0;
 
-    void stop(double t) { if (run) pos = place(t); run = false; pending = 0; }
+    void stop(double t) { fell = -1; if (run) pos = place(t); run = false; pending = 0; }
     void spp(int beats) { base = beats; if (!run) pos = beats; else count = -1; }
     void tick(double t) {
         const double gap = lastT >= 0 ? t - lastT : 0;
@@ -74,6 +75,7 @@ private:
             const bool slow = gap < SLOWEST && before > LOST && std::fabs(gap - before) < 0.3 * gap;
             nts = 0; lock = false;
             if (slow) { ts[0] = lastT - before; ts[1] = lastT; nts = 2; }
+            if (slow && fell >= 0 && pending == 0) { count = fell + 1; run = true; fell = -1; } // (it was only slow: it goes on)
         }
         before = gap;
         if (nts == WINDOW + 1) { std::copy(ts + 1, ts + nts, ts); --nts; }
