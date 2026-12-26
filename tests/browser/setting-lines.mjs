@@ -1,5 +1,5 @@
 // The lines of an editor and of its shapes say what they are, and each does what the others do: an effect made in a studio has
-// its settings by their names.
+// its settings by their names, and the attack of a sound follows a controller, as any setting may.
 import assert from 'node:assert/strict';
 import {chromium,home} from './site.mjs';
 const browser = await chromium.launch();
@@ -21,6 +21,25 @@ try {
   assert.equal(await line('P1').count(),0);
   await line('Wow').press('ArrowUp');
   assert.deepEqual(await p.evaluate(()=>S88.song.tracks[0].inserts[2].p),[45,26,30,55]);
+
+  // ---- one corner for the attack of several layers
+  await go('t1.sound');
+  const attack = p.locator('.pane.draw .rg-strip').getByRole('slider',{name:'Attack',exact:true});
+  await attack.click({button:'right'});
+  await p.getByRole('menuitem',{name:/^Follow a controller/}).waitFor();
+  await p.keyboard.press('Escape');
+  const layers = () => p.evaluate(()=>S88App.layersShape(1,'a').heard.map(k=>S88.song.tracks[1].patch.ops[k].env.a));
+  assert.ok((await layers()).length>1);
+  await p.evaluate(()=>S88Doc.dispatch(S88App.layersShape(1,'a').heard.map((k,i)=>
+    S88Ops.set(['tracks',1,'patch','ops',k,'env','a'],100*(i+1)))));
+  const before = await layers();
+  await p.evaluate(()=>{
+    S88C.exec('midi.learn',{at:'tracks.1.env:a',cc:20});
+    S88App.midiKnob(20,64);
+  });
+  const after = await layers(), times = after[0]/before[0];
+  assert.equal(after[0],Math.round((64/127)**3*5000));
+  before.forEach((ms,i)=>assert.ok(Math.abs(after[i]-ms*times)<=1,'the layers keep their proportions'));
 
   assert.deepEqual(errors,[]);
   console.log('setting lines OK');
