@@ -125,7 +125,7 @@ function mount(el, host) {
   const line = h('p', { class: 'an-line', 'aria-hidden': 'true' });
   const box = h('section', { class: 'pl an', 'aria-label': msg('notice-title') }, P.defs(),
     h('div', { class: 'an-top' }, place, presets, play), h('div', { class: 'an-frame' }, yard, line), heard,
-    h('div', { class: 'an-set' }, Object.values(sliders)), h('div', { class: 'an-end' }, print, live), account, speech);
+    h('div', { class: 'rg-lines an-set' }, Object.values(sliders)), h('div', { class: 'an-end' }, print, live), account, speech);
   el.replaceChildren(box);
 
   const observer = new ResizeObserver(([entry]) => {

@@ -23,13 +23,14 @@ try {
     const t = Number(await p.locator('.aq').getAttribute('data-track'));
     assert.match(await part('track').textContent(), /On: ./);
     const fit = await p.evaluate(() => {
+      const least = matchMedia('(pointer: coarse)').matches ? 44 : 36; // (a line of the grid: docs/GRID.md)
       const c = document.querySelector('.aq canvas'), r = c.getBoundingClientRect();
       const controls = [...document.querySelectorAll('.aq [data-k]')]
         .map(node => node.getBoundingClientRect()).filter(box => box.width);
       return [controls.length, document.documentElement.scrollWidth <= innerWidth,
         document.documentElement.scrollHeight <= innerHeight, r.height > .7 * innerHeight,
         c.width <= 2 * r.width + 1,
-        controls.every(b => b.height >= 44 && b.width >= 44 && b.bottom <= r.top)];
+        controls.every(b => b.height >= least && b.width >= 44 && b.bottom <= r.top)];
     });
     assert.deepEqual(fit, [phone ? 4 : 8, true, true, true, true, true]);
     await shot('');

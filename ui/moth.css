@@ -7,29 +7,8 @@
   padding: 8px;
   background: var(--pl-ground);
 }
-.mt [hidden], .mt [data-k=more], .mt-bar > span:empty { display: none }
-.mt-bar, .mt-extra {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.mt .pl-b, .mt .pl-pop > button { min-width: 44px; min-height: 44px }
-.mt [data-k=track] span { max-width: 13em; overflow: hidden; text-overflow: ellipsis }
-.mt .pl-sl {
-  --c: #514c60;
-  width: 116px;
-  height: auto;
-  min-height: 44px;
-  padding: 2px 0 22px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-.mt .pl-sl i { top: auto; bottom: 10px }
-.mt .pl-sl u { top: auto; bottom: 4px }
-.mt .pl-sl span { pointer-events: none }
+.mt [hidden], .mt > span:empty { display: none }
+.mt .rg { --c: #514c60 }
 .mt-read {
   position: absolute;
   width: 1px;
@@ -39,12 +18,6 @@
 }
 @media (max-width: 1100px) {
   .mt { gap: 6px; padding: 6px }
-  .mt-bar, .mt-extra { width: 100%; gap: 7px }
-  .mt .pl-sl { flex: 1 0 70px; max-width: 144px; font-size: 13px }
-  .mt .pl-b { padding: 0 8px !important; gap: 3px }
-  .mt [data-k=more] { display: inline-flex }
-  .mt-extra { display: none }
-  .mt-extra.open { display: flex }
 }
 .mt-lamp {
   flex: 1 1 0;

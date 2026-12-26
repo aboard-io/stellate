@@ -17,15 +17,17 @@ const ran = p => p.evaluate(() => window.S88C.ran.filter(c => c.id.startsWith('p
 const history = p => p.evaluate(() => window.S88Doc.history.length);
 const office = p => p.evaluate(() => { const at = window.S88App.postOffice(window.S88.song); return window.S88App.inserts(window.S88.song.tracks[at.t])[at.slot]; });
 
-async function fits(p, fraction) {
-  assert.deepEqual(await p.evaluate(fraction => {
+/** LONG: with the settings open the page may be longer than a phone */
+async function fits(p, fraction, long = false) {
+  assert.deepEqual(await p.evaluate(([fraction, long]) => {
+    const least = matchMedia('(pointer: coarse)').matches ? 44 : 36; // (a line of the grid: docs/GRID.md)
     const stage = document.querySelector('.po canvas').getBoundingClientRect(), root = document.documentElement;
     const bad = [...document.querySelectorAll('.po .pl-b, .po .rg, .po .pl-pop button')].filter(b => {
       const r = b.getBoundingClientRect();
-      return r.width && (r.width < 44 || r.height < 44 || r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight || (b.closest('.rbar') && r.bottom > stage.top));
+      return r.width && (r.width < 44 || r.height < least || r.left < 0 || r.right > innerWidth + 0.5 || (!long && r.bottom > innerHeight) || (b.closest('.rbar') && r.bottom > stage.top));
     });
-    return [root.scrollWidth <= innerWidth, root.scrollHeight <= innerHeight, stage.height / innerHeight > fraction ? 'tall' : stage.height / innerHeight, bad.map(b => b.textContent)];
-  }, fraction), [true, true, 'tall', []]);
+    return [root.scrollWidth <= innerWidth, long || root.scrollHeight <= innerHeight, stage.height / innerHeight > fraction ? 'tall' : stage.height / innerHeight, bad.map(b => b.textContent)];
+  }, [fraction, long]), [true, true, 'tall', []]);
 }
 
 try {
@@ -75,8 +77,8 @@ try {
   const mistakes = part(p, 'mistakes'), was = (await office(p)).p[5]; await mistakes.focus(); await p.page.keyboard.press('ArrowRight');
   assert.notEqual((await office(p)).p[5], was); assert.equal(await history(p), opened + 1);
   assert.ok(!await part(p, 'round').isVisible(), 'the rest is behind one button');
-  await part(p, 'more').tap(); await fits(p, 0.25); await shot(p, 'phone-settings');
-  await part(p, 'may3').tap(); assert.equal((await office(p)).p[10], 0, 'no snail'); await p.waitForFunction(() => document.querySelector('[data-k=may3]').getAttribute('aria-pressed') === 'false');
+  await part(p, 'more').tap(); await fits(p, 0.25, true); await shot(p, 'phone-settings');
+  await part(p, 'may3').tap(); assert.equal((await office(p)).p[10], 0, 'no snail'); await p.waitForFunction(() => document.querySelector('[data-k=may3]').getAttribute('aria-checked') === 'false');
   await part(p, 'start').tap(); await p.getByRole('menuitem', { name: 'Plain eighths' }).tap(); await p.waitForFunction(() => { const at = window.S88App.postOffice(window.S88.song); return window.S88App.inserts(window.S88.song.tracks[at.t])[at.slot].p[1] === 0; });
   assert.equal((await office(p)).p[5], 0, 'and no mistakes'); assert.equal(await history(p), opened + 3);
   await part(p, 'round').tap(); await p.getByRole('menuitemradio', { name: /^2 bars/ }).tap(); assert.equal((await office(p)).p[0], 2);

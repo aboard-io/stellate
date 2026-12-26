@@ -28,12 +28,9 @@
 .an-heard { grid-area: heard; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-self: start }
 .an .an-heard .pl-b { padding: 0 6px !important }
 .an .an-heard .pl-b[aria-pressed=true] { background: var(--plum); color: #fff; box-shadow: 0 2px 5px rgba(20,10,30,.6) inset }
-.an-set { grid-area: set; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 22px }
-.an .pl-sl { --c: var(--plum); height: 48px }
-.an .pl-sl i { top: auto; bottom: 10px; background: linear-gradient(90deg, var(--c) var(--v), #c09a8c var(--v)) }
-.an .pl-sl u { top: auto; bottom: 4px }
-.an .pl-sl span { display: block; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.an .pl-sl.moved span::after { content: " ~" }
+.an-set { grid-area: set; justify-self: end }
+.an .rg { --c: var(--plum) }
+.an .rg.moved b::after { content: " ~" }
 .an-end { grid-area: end; display: flex; gap: 8px }
 .an-end > * { flex: 1 1 auto }
 .an .an-print { background: linear-gradient(#e8683c, #cf4a22); color: #fff; font-weight: 700 }
@@ -48,5 +45,4 @@
   .an [data-k=play] { min-width: 54px }
   .an-heard { align-self: stretch }
   .an-frame { flex: 1 1 330px; min-height: 300px }
-  .an-set { grid-template-columns: 1fr 1fr; gap: 4px 16px }
 }

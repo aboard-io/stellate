@@ -107,23 +107,9 @@
 }
 .hw .hw-tools button[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b; box-shadow: 0 1px 4px rgba(0,0,0,.4) }
 .hw-tools svg { width: 54px; height: 27px; margin: 0 auto }
-.hw .hw-tray .pl-sl {
-  --c: #ffcf7d;
-  width: 128px;
-  height: auto;
-  min-height: 54px;
-  padding: 6px 0 24px;
-  text-align: center;
-  font: 600 13px/1.3 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-.hw .hw-tray .pl-sl i { top: auto; bottom: 14px; background: linear-gradient(90deg, var(--c) var(--v), rgba(20,9,2,.5) var(--v)) }
-.hw .hw-tray .pl-sl u { top: auto; bottom: 5px; width: 22px; height: 22px; margin-inline-start: -11px }
-.hw .hw-tray .pl-sl span { pointer-events: none }
-.hw .hw-tray [data-k=angle] { width: 152px }
-.hw-extra { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px }
-.hw-pick { display: grid; gap: 1px; font: 600 12px/1.2 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif }
-.hw .hw-pick select { color: #1c1e21 }
+.hw-extra { max-width: calc(var(--cell) * 18 - var(--mod)) }
+.hw .rg { --c: #a8650f }
+.hw .hw-tray > .rg { flex: 0 1 var(--six); width: auto }
 .hw .hw-tray :focus-visible { outline-color: #ffe2ae }
 .hw [data-k=more] { display: none }
 @media (max-width: 1000px), (max-height: 620px) {
@@ -140,12 +126,12 @@
     background: rgba(74,46,24,.97);
     box-shadow: 0 -6px 18px rgba(0,0,0,.4);
   }
-  .hw-extra.open { display: flex }
-  .hw .hw-extra .pl-sl { width: calc(50% - 14px); max-width: 220px }
+  .hw-extra { max-width: none }
+  .hw-extra.open { display: block; width: 100% }
 }
 @media (max-width: 480px) {
   .hw-bar { gap: 6px; padding: 6px }
-  .hw .hw-tray [data-k=angle] { flex: 1 1 130px }
+  .hw .hw-tray > .rg { flex: 1 1 130px }
   .hw .hw-tools button { width: 56px }
 }
 @media (prefers-reduced-motion: reduce) { .hw-ink { transition: none } }

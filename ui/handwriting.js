@@ -178,13 +178,12 @@ function mount(el, host) {
   const U = root.S88Units, N = v => root.S88L10n.number(v, { maximumFractionDigits: 2 });
   const sliders = {};
   function slider(key, label, about, format, step = 1) {
-    const { low, high } = hand.controls[hand.at(key)], text = h('span', { 'aria-hidden': 'true' });
-    const s = P.slider({ id: key, label, about, format, min: low, max: high, step,
+    const { low, high } = hand.controls[hand.at(key)];
+    const s = P.range({ id: key, label, about, format, min: low, max: high, step,
       def: hand.settings(null)[key], set: (v, drag) => { M.start?.(); set(key, v, key + drag); } });
     s.setAttribute('aria-description', about);
     s.title = about;
-    s.append(text);
-    s.shows = v => { s.sees(v); write(text, msg('hand-setting', { name: label, value: format(v) })); };
+    s.shows = v => s.sees(v);
     return sliders[key] = s;
   }
   const picks = {};
@@ -193,11 +192,11 @@ function mount(el, host) {
       onchange: () => { set(key, Number(box.value)); go(going); } }, options.map(([v, text]) => h('option', { value: v }, text)));
     box.shows = v => { box.value = v; };
     picks[key] = box;
-    return h('label', { class: 'hw-pick' }, label, box);
+    return h('label', null, h('b', null, label), box);
   }
   const DOTS = [msg('hand-dots-0'), msg('hand-dots-1'), msg('hand-dots-2'), msg('hand-dots-3'), msg('hand-dots-4'), msg('hand-dots-5')];
   const angle = slider('angle', msg('hand-angle'), msg('hand-angle-help'), v => U.degrees(v));
-  const extra = h('div', { class: 'hw-extra', id: 'hw-extra' },
+  const extra = h('div', { class: 'rg-lines hw-extra', id: 'hw-extra' },
     pick('board', msg('hand-on'), SURFACES.map((s, i) => [i, s])),
     pick('dots', msg('hand-dots'), DOTS.map((s, i) => [i, s]), msg('hand-dots-help')),
     pick('beats', msg('hand-beats'), Array.from({ length: 32 }, (_, i) => [i + 1, msg('hand-beats-value', { beats: i + 1 })])),

@@ -50,7 +50,7 @@
   background: linear-gradient(#e4ddcd, var(--putty));
   box-shadow: 0 1px 0 #fff inset, 0 10px 22px rgba(0,0,0,.35);
 }
-.tc-lcd { flex: none; display: flex; gap: 12px; align-items: center; height: 96px; box-sizing: border-box; padding: 10px 12px; border-radius: 6px; background: linear-gradient(#a9b99a, #b9c8a8); color: #1d2a1c; box-shadow: 0 2px 5px rgba(0,0,0,.45) inset; font: 600 14px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace }
+.tc-lcd { flex: none; display: flex; gap: 12px; align-items: center; height: 88px; box-sizing: border-box; padding: 10px 12px; border-radius: 6px; background: linear-gradient(#a9b99a, #b9c8a8); color: #1d2a1c; box-shadow: 0 2px 5px rgba(0,0,0,.45) inset; font: 600 14px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace }
 .tc-lcd > span { min-width: 0 }
 .tc-count { min-width: 1.1em; text-align: center; font-size: 46px; line-height: 1; font-variant-numeric: tabular-nums }
 .tc-lcd small { display: block; margin-top: 4px; font-size: 12px; opacity: .8 }
@@ -66,13 +66,9 @@
 .tc-row { flex: none; display: flex; gap: 8px }
 .tc-row > * { flex: 1 1 auto }
 .tc .tc-row [data-k=more] { display: none }
-.tc-flap { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; align-content: start }
-.tc-flap [data-k=presets] { grid-column: 1 / -1 }
-.tc .pl-sl { --c: #0d7440; height: 48px }
-.tc .pl-sl i { top: auto; bottom: 10px; background: linear-gradient(90deg, var(--c) var(--v), #aaa28f var(--v)) }
-.tc .pl-sl u { top: auto; bottom: 4px }
-.tc .pl-sl span { display: block; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.tc .pl-sl.moved span::after { content: " ~" }
+.tc-flap { flex: none }
+.tc .rg { --c: #0d7440 }
+.tc .rg.moved b::after { content: " ~" }
 
 .tc-out { grid-area: tray; display: flex; align-items: center; gap: 8px; padding-inline-end: 10px; min-width: 0; border-radius: 6px 6px 14px 14px; background: linear-gradient(#8a8272, #a79f8d 14%, #b8b09e); box-shadow: 0 3px 6px rgba(0,0,0,.4) inset }
 .tc-tray { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; gap: 14px; min-height: 104px; overflow: auto hidden; padding: 8px 18px 6px }
@@ -102,6 +98,9 @@
   .tc-tray { min-height: 90px; padding-inline: 12px 4px }
   .tc-panel { order: 4 }
   .tc .tc-row [data-k=more] { display: inline-flex }
+  .tc-row { flex-wrap: wrap }
+  .tc .tc-row [data-k=presets] { flex-basis: 100% }
+  .tc:not(.opened) .tc-row [data-k=presets] { display: none }
   .tc-flap { display: none }
-  .tc-flap.open { display: grid }
+  .tc-flap.open { display: block }
 }
