@@ -14,7 +14,7 @@ const root = /** @type {any} */ (typeof window !== 'undefined' ? window : global
 const R = () => root.S88Racks, P = () => root.S88RackPasses, N = () => root.S88RackNet, MC = () => root.S88Micro;
 const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 /** @typedef {{ name: string, port?: string, into?: string, by?: number, how?: 'add' | 'oct' | 'times' }} WholeJack */
-/** @typedef {{ id: string, title: string, rack: string, unit?: string, page?: string, w: number, h: number, rows: number, own?: boolean, jacks: WholeJack[], outs: [string, string][] }} Whole */
+/** @typedef {{ id: string, title: string, rack: string, unit?: string, page?: string, lab?: string, w: number, h: number, rows: number, own?: boolean, jacks: WholeJack[], outs: [string, string][] }} Whole */
 
 const LEVEL = /** @type {WholeJack} */ ({ name: 'LEVEL', into: 'out', how: 'times' });
 const cut = (/** @type {string} */ into, name = 'CUTOFF') => /** @type {WholeJack} */ ({ name, into, how: 'oct' }), add = (/** @type {string} */ name, /** @type {string} */ into, by = 1) => /** @type {WholeJack} */ ({ name, into, by, how: 'add' });
@@ -44,7 +44,10 @@ const ALL = [
   drawn('ondes', 'Ondes', 'sb-ondes', [add('TOUCH', 'touche.press/v'), cut('timbre.cut/b')]),
   drawn('theremin', 'Theremin', 'sb-theremin', [add('VIBRATO', 'vibrato.depth/amt', .12), add('TONE', 'valve.warm/x')]),
   drawn('sampler', 'Light-Pen Sampler', 'sb-sampler', [cut('converter.clock/hz', 'CLOCK'), cut('lpf.cut/b')]),
+  { id: 'west', title: 'West Distributor', rack: 'west-distributor', page: 'west-distributor', lab: 'west', w: 1160, h: 772, rows: 2, jacks: [LEVEL], outs: [] },
 ];
+/** what knows the face of W: the controls it has (faceOf) and what they turn (turned) @param {Whole} w */
+const lab = w => (w.lab === 'west' ? root.S88WestLab : root.S88SynthbookLab);
 const get = (/** @type {unknown} */ id) => ALL.find(w => w.id === id) || null;
 /** the whole instrument a MODEL node is, or null: a patch's own word first, else its unit's @param {any} n */
 const kind = n => (n && n.type === 'MODEL' ? n.whole ? get(n.whole) : ALL.find(w => w.unit === n.unit) || null : null);
@@ -140,6 +143,7 @@ const wrap = (x, id, fx = []) => {
   const { moves, instrument, case: _c, ...flat } = g, mod = String(x.name).toUpperCase().slice(0, 16).trim(), head = id + SEP;
   const own = fx.map(type => root.S88.insert({ type }));
   const n = /** @type {any} */ ({ id: id + '.model', type: 'MODEL', mod, x: 200, y: 60, p: {}, unit: 'rack', whole: id, inner: flat, gain: +e.gain.toPrecision(6), ...(own.length ? { fx: own } : {}) });
+  if (w.lab && lab(w)) { lab(w).ship(n); n.inner = R().retire(n.inner); }
   const next = /** @type {any} */ ({ knobs: g.knobs, defaults: g.defaults, juice: 0, nodes: [{ id: 'in', type: 'IN', x: 30, y: 150 }, n], wires: [], ...(moves && moves.length ? { moves: moves.map((/** @type {any} */ m) => ({ ...m, node: head + m.node })) } : {}), ...(instrument ? { instrument } : {}) });
   plate(next, n, w); const wide = !!e.wave.wide || own.length > 0; // (its effects are in stereo)
   for (const [p, label] of wide ? [['sound', 'OUT L'], ['other', 'OUT R']] : [['sound', 'OUT']]) next.nodes.push({ id: id + '.o_' + p, type: 'MODEL OUT', mod, x: 200, y: 90, p: {}, port: p, jout: { out: label } });
@@ -223,5 +227,5 @@ const adopt = g => {
   }
   return g;
 };
-root.S88Wholes = { ALL, SEP, adopt, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, wrap, join, apart, program, size, cased };
+root.S88Wholes = { ALL, SEP, adopt, lab, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, wrap, join, apart, program, size, cased };
 })();

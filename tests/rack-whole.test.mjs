@@ -12,7 +12,10 @@ const put = async id => { await init(3); await mountRack(W.get(id).rack, 1); awa
 const number = (g, v, to) => { g.nodes.push({ id: 'one', type: 'NUMBER', mod: 'ONE', x: 0, y: 0, jout: { v: 'OUT' }, p: { v } }); R.wire(g, MC.NODES, { from: 'one', out: 0, to, in: 0 }); };
 const edit = change => { const g = clone(graph()); change(g); const e = R.editOps(M.song, R.rackAt(M.song, 1), g); assert.equal(e.error, ''); assert(Doc.dispatch(e.ops, { label: 'E' }) !== false); };
 /** the same synth as it was before it could stand whole in a rack: its rack of parts on a track, with its effects on that */
-const before = async id => { await init(3); const b = await R.run(file(W.get(id).rack).replace(/^design\.whole(.*)$/m, (_, q) => ((/fx=(\[.*\])/.exec(q) || [])[1] ? JSON.parse(/fx=(\[.*\])/.exec(q)[1]) : []).map(x => 'insert.add t=1 type="' + x + '"').join('\n')), { lib }); assert(b.ok, b.error); Doc.dispatch(R.mountOps(M.song, 1, b.built[0]), { label: 'R' }); await C.exec('track.select', { t: 1 }); };
+const before = async id => { await init(3); const b = await R.run(file(W.get(id).rack).replace(/^design\.whole(.*)$/m, (_, q) => ((/fx=(\[.*\])/.exec(q) || [])[1] ? JSON.parse(/fx=(\[.*\])/.exec(q)[1]) : []).map(x => 'insert.add t=' + (/^track\.select t=(\d)/m.exec(file(W.get(id).rack)) || [0, 1])[1] + ' type="' + x + '"').join('\n')), { lib }); assert(b.ok, b.error); let x = b.built[0]; const L = window.S88WestLab, s = window.S88LabStore.get('west').fresh();
+  // (the West Distributor's page has always put it on a track set as its drawing is: S88RackPlayer's build, and west.keep)
+  if (id === 'west') { let g = clone(x.graph); L.dial(g, s); g = R.retire(g); x = { ...x, graph: g, entry: R.entry(g, L.RACK, x.about, x.entry.gain), name: L.RACK }; assert(!L.unit(g)); }
+  Doc.dispatch(R.mountOps(M.song, 1, x), { label: 'R' }); if (id === 'west') Doc.dispatch(L.tank(M.song, 1, s), { label: 'R' }); await C.exec('track.select', { t: 1 }); };
 const away = (a, b) => { let d = 0, n = 0; for (let i = 0; i < a.l.length; ++i) { d += (a.l[i] - b.l[i]) ** 2 + (a.r[i] - b.r[i]) ** 2; n += a.l[i] ** 2 + a.r[i] ** 2; } return 10 * Math.log10(d / n + 1e-20); };
 const catalog = JSON.parse(readFileSync(new URL('../ui/spl/racks.json', import.meta.url), 'utf8')), OUTPUT = catalog.modules.find(m => m.title === 'EURO OUTPUT');
 const net = () => JSON.parse(Hosts.expand(M.song).tracks[1].patch.ops[0].net || '{"slots":[],"cables":[]}'), outsOf = name => R.rackOf(graph()).modules.find(m => m.name === name).jacks.filter(j => j.dir === 'out');
@@ -90,6 +93,17 @@ test('the controls of a drawn face turn what they turn, once, and one Undo puts 
     assert.notEqual(C.exec('rack.face', { name: x.name, set: { [k]: .95 } }), false, A.rackError); assert.equal(window.S88SynthbookLab.faceOf(W.list(graph())[0])[k], .95); assert(!same(a, await heard()), id + ' ' + k + ' is heard');
     await C.exec('edit.undo', {}); assert.deepEqual(clone(graph()), was); assert(same(a, await heard()));
   }
+});
+
+test('the West Distributor: its face is what it sounds like, its leads are its own, and its lab and it are one', async () => {
+  const L = window.S88WestLab, x = () => W.list(graph())[0], turn = set => C.exec('rack.face', { name: x().name, set }); await put('west'); const a = await heard(), was = clone(graph()), s = L.faceOf(x());
+  assert.deepEqual(s, window.S88LabStore.get('west').fresh()); const inner = id => x().node.inner.nodes.find(n => n.id === id).p;
+  for (const [set, id, name, value] of [[{ level1: .2 }, 'distributor.level1', 'amt', .2], [{ 'compass1.x': 0, 'compass1.y': 1 }, 'dial1.from', 'v', .25], [{ 'pin3.c': .55 }, 'distributor.pin3C', 'b', .55]]) { assert.notEqual(turn(set), false, A.rackError); assert(Math.abs(inner(id)[name] - value) < 1e-6, id); assert(!same(a, await heard()), id + ' is heard'); await C.exec('edit.undo', {}); assert.deepEqual(clone(graph()), was); }
+  assert.notEqual(turn({ 'lead2.c': 'mix4.1' }), false, A.rackError); assert.equal(L.toName(L.faceOf(x()).leads.find(l => L.fromName(l) === '2c')), 'mix4.1'); assert(x().node.inner.wires.some(w => w.from === 'dial2.vC' && w.to === 'mixer.open4')); assert.equal(turn({ 'lead2.c': '9z' }), false); assert.equal(turn({ nothing: 1 }), false);
+  assert.notEqual(turn({ spring: .9 }), false); assert.equal(x().node.fx[0].mix, 63); assert.equal(M.song.tracks[1].inserts.filter(q => q && q.type !== 'OFF').length, 0, 'its tank is its own');
+  await C.exec('rack.param', { node: W.find(graph(), 'distributor.level2'), name: 'amt', value: .11, even: true }); assert.equal(L.faceOf(x()).distLevel[1], .11, 'turned at the part, the face shows it');
+  assert.equal(L.track(), 1); await C.exec('west.set', { control: 'level3', value: .33 }); assert.equal(inner('distributor.level3').amt, .33); assert.equal(inner('distributor.level2').amt, .11, 'and nothing else moves');
+  await put('west'); edit(g => number(g, .5, jackOf(x(), 'LEVEL').node)); const half = await heard(); assert(Math.abs(rms(half.l) / rms(a.l) - .5) < .03, 'LEVEL ' + rms(half.l) / rms(a.l));
 });
 
 test('another program of an instrument in a case: what stands beside it and what is patched stay', async () => {

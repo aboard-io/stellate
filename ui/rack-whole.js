@@ -1,25 +1,27 @@
 // THE FACE OF A WHOLE INSTRUMENT IN A RACK (docs/RACKS.md, Whole instruments). What it is, its engine and its jacks are
 // ui/os/core/rack-whole.js. Here it is drawn: its own panel, the very one it has alone (ui/kit/classic-panel.js for a model's,
-// ui/synthbook-sheet.js for a drawing of the Synth Book), as large as its rows are high, and beside it one narrow plate with its name and
+// ui/synthbook-sheet.js for a drawing of the Synth Book, ui/west-distributor.js for that one), as large as its rows are high, and beside it one narrow plate with its name and
 // its jacks, which is the same for all of them. Alone in a rack it is its own panel and nothing else.
-//   of(graph, rack)         its instruments, each { name, whole, node, module, spec or page }
+//   of(graph, rack)         its instruments, each { name, whole, node, module, spec, page or west, keys: its own keyboard }
 //   html(face, o)           one in a case; own(face, o) the panel by itself. O is what the rack page gives: { jack, dial, reading, track, rack, title, lamps, sel, look }
 //   bind(el, faces, hand)   every panel under the hand: HAND is { track, turn(name, set, grip, held), done(), note(n, velocity), off(), say(text) }
 //   build(whole, lib)       the rack it ships as, built, and its face: for a picture of it
 (function (root) {
 'use strict';
-const W = () => root.S88Wholes, CL = () => root.S88Classics, SH = () => root.S88Sheet, LB = () => root.S88SynthbookLab, PT = () => root.S88Parts, T = () => root.S88True, R = () => root.S88Racks;
+const W = () => root.S88Wholes, CL = () => root.S88Classics, SH = () => root.S88Sheet, LB = () => root.S88SynthbookLab, PT = () => root.S88Parts, T = () => root.S88True, R = () => root.S88Racks, WD = () => root.S88WestDistributor;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), f = v => String(Math.round(v * 100) / 100);
 
 const of = (g, rack) => W().list(g).flatMap(x => {
-  const module = rack.modules.find(m => m.name === x.name), page = x.whole.page && LB().pageOf(x.whole.page), spec = page ? null : CL().defs[x.whole.unit]; if (!module || !page && !spec) return [];
-  return [{ name: x.name, whole: x.whole, node: x.node, unit: x.whole.id, module, spec, page, graph: g }];
+  const module = rack.modules.find(m => m.name === x.name), west = x.whole.lab === 'west', page = !west && x.whole.page ? LB().pageOf(x.whole.page) : null, spec = x.whole.page ? null : CL().defs[x.whole.unit]; if (!module || !west && !page && !spec) return [];
+  return [{ name: x.name, whole: x.whole, node: x.node, unit: x.whole.id, module, spec, page, west, keys: page ? page.spec.keys : spec && (spec.keys || (spec.line || {}).pegs), graph: g }];
 });
 /** the only thing in a rack that has no case: { …face }, or null */
 const alone = (g, rack) => { const l = g.matrix || g.case ? [] : of(g, rack); return l.length === 1 && !rack.modules.some(m => m.name !== l[0].name && m.name !== 'KEYS' && m.name !== 'OUT') ? l[0] : null; };
 const plain = { chapter: '', year: '', subtitle: '', badge: '' }; // (a panel has its name on it, and not the page's notes)
 /** its own panel, at its own size */
-const own = (face, o) => face.page
+const own = (face, o) => face.west
+  ? `<section class="wh-sheet" data-rk-module="${esc(face.name)}" data-wh-west="${esc(face.name)}" aria-label="${esc(face.name)}" style="width:${face.whole.w}px;height:${face.whole.h}px"><div class="wd-sheet">${WD().picture(root.S88WestLab.faceOf(face))}</div></section>`
+  : face.page
   ? `<section class="wh-sheet sb-sheet" data-rk-module="${esc(face.name)}" data-wh-page="${esc(face.name)}" aria-label="${esc(face.name)}" style="width:${face.whole.w}px;height:${face.whole.h}px">${SH().svg(face.page, SH().stateOf(face.page, LB().faceOf(face)), plain)}</section>`
   : CL().html(face, { ...o, rack: face.node.program || o.rack });
 
@@ -62,6 +64,10 @@ let ends = [];
 function stop() { for (const end of ends.splice(0)) end(); if (!live) return; root.cancelAnimationFrame(live.frame); live.level.stop(); live.wave.stop(); live = null; }
 function bind(el, faces, hand) {
   stop(); CL().bind(el, faces.filter(q => q.spec), hand.track); const list = [];
+  for (const q of faces) if (q.west) {
+    const box = el.querySelector(`[data-wh-west="${root.CSS.escape(q.name)}"]`); if (!box) continue;
+    ends.push(WD().make({ state: root.S88WestLab.faceOf(q), track: hand.track, turn: (set, grip, held) => hand.turn(q.name, set, grip, held), done: hand.done, note: hand.note, off: hand.off, say: hand.say }).face(box));
+  }
   for (const q of faces) if (q.page) {
     const box = el.querySelector(`[data-wh-page="${root.CSS.escape(q.name)}"]`), svg = box && box.querySelector('.sb-svg'); if (!svg) continue;
     const st = SH().stateOf(q.page, LB().faceOf(q)); let held = null;

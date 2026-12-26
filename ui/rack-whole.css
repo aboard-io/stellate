@@ -16,8 +16,10 @@
 /* (a drawing fills its panel to the edge) */
 .sb-sheet.wh-sheet { max-width: none; margin: 0; border-radius: 0; box-shadow: none; }
 .wh-sheet .sb-svg { height: 100%; }
+.wh-sheet .wd-sheet { max-width: none; height: 100%; border-radius: 0; }
 /* too small for a finger: a touch comes nearer, and a drag looks along the case */
 .is-far .wh-unit { cursor: zoom-in; }
 .is-far .wh-unit * { pointer-events: none; }
 /* the case's own numbers, all together at its foot */
 .rc-feet { margin-top: 9px; }
+.wh-face:has([data-wh-west]) { background: #cdc6b7; }

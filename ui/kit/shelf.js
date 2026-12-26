@@ -52,7 +52,7 @@ const SCORE = new Map(SCORES.map(x => [x.f, x]));
 const TRADITION = new Map(SHELVES.flatMap(([name, list]) => list.split(',').map(t => /** @type {[string, string]} */ ([t, name]))));
 
 /** the racks that are one instrument each, with its own face (os/core/rack-whole.js) */
-const WHOLE = /^(sb-.+|field-case|model-d|quintet|orrery|silverfish)$/;
+const WHOLE = /^(sb-.+|field-case|model-d|quintet|orrery|silverfish|west-distributor)$/;
 
 /** the one place a thing has: { node, head } (head: a heading inside that place). node 'more': nobody has given it one */
 function place(it) {

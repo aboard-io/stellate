@@ -55,18 +55,23 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | CZ-101 | BRIGHT, RING, LEVEL | OUT |
 | PPG Wave | WAVE, CUTOFF, RESO, LEVEL | OUT |
 | Prophet VS | CUTOFF, RESO, LEVEL | OUT |
-| K5, String Ensemble | LEVEL | OUT |
-| Juno-60 | PWM, CUTOFF, RESO, LEVEL | OUT |
+| K5 | LEVEL | OUT |
+| String Ensemble | LEVEL | OUT L, OUT R |
+| Juno-60 | PWM, CUTOFF, RESO, LEVEL | OUT L, OUT R |
 | System 55 | CUTOFF, REGEN, LEVEL | OUT |
 | VCS3 | CUTOFF, RESO, ACROSS, UP, LEVEL | OUT |
-| Tonewheel Organ | CLICK, LEVEL | OUT |
+| Tonewheel Organ | CLICK, LEVEL | OUT L, OUT R |
 | Mellotron | TONE, LEVEL | OUT |
-| Radiophonic Bench | RING, SHIFT, LEVEL | OUT |
-| Ondes Martenot | TOUCH, CUTOFF, LEVEL | OUT |
+| Radiophonic Bench | RING, SHIFT, LEVEL | OUT L, OUT R |
+| Ondes Martenot | TOUCH, CUTOFF, LEVEL | OUT L, OUT R |
 | Theremin | VIBRATO, TONE, LEVEL | OUT |
 | Light-Pen Sampler | CLOCK, CUTOFF, LEVEL | OUT |
+| West Distributor | LEVEL. Its own leads are inside it, on its drawing | OUT L, OUT R |
 
-A stereo patch gets OUT L and OUT R. The fifteen drawn ones are mono today.
+A stereo patch, or one with an effect of its own, gets OUT L and OUT R.
+
+What turns a drawn face is a lab (`S88Wholes.lab`): `S88SynthbookLab` for a page of the Synth Book, `S88WestLab` for the West
+Distributor (`rack.face {name, set: {level1: .4, 'lead2.c': 'mix4.1'}}`). Each has `faceOf`, which reads the parts back, and `turned`.
 
 PITCH is in octaves, on top of the note. The engine has it and GATE for any unit in a slot: `SLOT.pitch` and `SLOT.gate`
 (`src/stellate88/Graph.cpp`), read at every sample. A jack inside a patch is spliced in only while it has a cable, so an empty one
@@ -93,7 +98,7 @@ height of its rows, with one plate of jacks at its right (Field Case has only it
 | Command | Does |
 | --- | --- |
 | `rack.module {def: {whole: 'dx7'}}` | puts an instrument in the rack |
-| `design.whole id="dx7"` | in a rack file: what the script has built is that instrument, one module (`ui/spl/racks/sb-dx7.spl`) |
+| `design.whole id="dx7"` | in a rack file: what the script has built is that instrument, one module (`ui/spl/racks/sb-dx7.spl`). `fx=["BBD"]`: the effects that are its own |
 | `rack.face {name, set}` | turns the controls of a drawn page |
 | `rack.program {name, id}` | another program of the instrument. What stands beside it stays |
 | `rack.apart {name}` | a patch opened to its modules. Cords in its jacks come out |
