@@ -125,7 +125,7 @@ for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { con
 const STOPS = 'a[href], button, input, select, textarea, summary, iframe, [tabindex]';
 const firstIn = el => [...el.querySelectorAll(STOPS)].find(q => q.tabIndex >= 0 && !q.disabled && q.getClientRects().length && !q.closest('[inert], [aria-hidden=true]') && getComputedStyle(q).visibility !== 'hidden');
 addEventListener('keydown', e => {
-  if (e.key !== 'Tab' || e.altKey || e.metaKey || e.ctrlKey || !e.isTrusted || !e.target.matches?.('.za-in') || e.target.tabIndex >= 0) return;
+  if (e.key !== 'Tab' || e.altKey || e.metaKey || e.ctrlKey || !e.isTrusted || !e.target.matches?.('.za-in, .nroom, .ff') || e.target.tabIndex >= 0) return;
   const to = /** @type {HTMLElement | undefined} */ (firstIn(e.target));
   if (!to) return;
   e.preventDefault();

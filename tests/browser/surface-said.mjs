@@ -67,6 +67,12 @@ try {
     await run('room.open', { name: 'dj-decks' });
     await p.waitForFunction(() => document.body.classList.contains('roomed'));
     await p.waitForFunction(() => document.querySelector('.surface').closest('[inert], .rest'));
+    // The room has the keyboard, and Tab goes to the first thing in it, not to the top of the page.
+    if (width > 820) {
+      await p.waitForFunction(() => document.activeElement.matches('.nroom') && document.activeElement.querySelector('button'));
+      await p.keyboard.press('Tab');
+      assert.ok(await p.evaluate(() => document.activeElement.matches('.room .nroom *')));
+    }
     await run('go.arrange');
     await p.waitForFunction(() => !document.body.classList.contains('roomed') && document.querySelector('.surface, .draw').checkVisibility());
     await p.close();
