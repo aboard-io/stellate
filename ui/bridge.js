@@ -614,7 +614,8 @@ async function fetchNow(why) {
   const known = sent && sentOf, base = known ? sentOf : M.song ? { song: M.song, whos: M.whos?.() } : null;
   const was = known ? JSON.stringify(sent, withGrooves) : base && M.songForEngine(base.song);
   const json = await call('getSong');
-  if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision || M.standing?.().song !== of) return;
+  // (with no song here yet there is no other document it could be for: M.standing itself may have come only since it was asked)
+  if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision || (M.song && M.standing?.().song !== of)) return;
   if (!json || json === 'null') return; // (it has none yet)
   if (!M.onEngineSong || !M.song) { loadSong(json); M.onSongChanged && M.onSongChanged(M.song); return; }
   const got = typeof json === 'string' ? JSON.parse(json) : json;
