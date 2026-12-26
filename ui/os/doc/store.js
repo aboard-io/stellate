@@ -235,8 +235,10 @@ Doc.dispatch = (ops, o = {}) => {
 // what belongs to a step already made, and was not ready then (the levels of a song that plays): no step of its own, so
 // that step's undo and redo have it too
 Doc.settle = (ops, step) => {
+  /** @type {Op[]} */ let back = [];
+  try { back = O.invertAll(M.song, ops); } catch { /* refused below */ }
   if (!Doc.dispatch(ops, { label: step?.label, history: false, settles: true })) return false;
-  if (step && history.includes(step)) step.ops = step.ops.concat(O.clone(ops));
+  if (step && history.includes(step)) { step.ops = step.ops.concat(O.clone(ops)); step.inv = O.clone(back).concat(step.inv); }
   return true;
 };
 /** @param {DispatchOpts} o @param {Op} op @param {string[]} errs @returns {false} */

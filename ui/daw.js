@@ -705,7 +705,7 @@ async function openPage() {
   else if (!old && !hosted && new URLSearchParams(location.search).get('demo') !== 'river') put(blank());
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon });
-  N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });
+  N = window.S88DawNotes({ U, nice, color, act, play, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });
   X = window.S88DawRows({ U, wideOf, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, padsOf, K });
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded, more) => { if (more?.played) return heardMove(ops); if (more?.look) { paint(); return Face.follow(); } if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); Face.follow(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
   if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(() => X.plain(), 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));

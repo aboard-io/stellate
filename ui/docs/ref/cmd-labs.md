@@ -32,6 +32,14 @@ Table: Commands on this page
 | --- | --- |
 | [`ants.keep`](#ants-keep) | Writes the plan into a pattern, in place of the notes that were there. |
 | [`ants.plan`](#ants-plan) | Chooses the plan of the Ant Farm, or asks for the next one. |
+| [`chalk.change`](#chalk-change) | Moves, stretches, turns over or copies marks. |
+| [`chalk.draw`](#chalk-draw) | Adds marks to the sheet of a track. |
+| [`chalk.new`](#chalk-new) | Adds a track to draw on, with a sound, a colour and a lock of its own. |
+| [`chalk.remove`](#chalk-remove) | Takes whole marks off the sheet. |
+| [`chalk.rub`](#chalk-rub) | Rubs out what is under a path. |
+| [`chalk.save`](#chalk-save) | Writes the drawing as notes in clips of its track. |
+| [`chalk.set`](#chalk-set) | Says how a chalk plays a line, and hides or shows its sheet. |
+| [`chalk.straighten`](#chalk-straighten) | Eases marks to the lines and the grid. |
 | [`chordHarp.choose`](#chordharp-choose) | Gives one control of the Chord Harp one of its kinds. |
 | [`chordHarp.clear`](#chordharp-clear) | Takes the Chord Harp out of the song. |
 | [`chordHarp.erase`](#chordharp-erase) | Clears the take. |
@@ -263,6 +271,241 @@ song.labs: added {"ants":{"seed":7,"preset":"tea"}}
 ```
 
 See also: [`ants.keep`](cmd-labs.md#ants-keep).
+
+## chalk.change
+
+```text
+chalk.change [list=LIST] [by=NUMBER] [up=NUMBER] [wide=NUMBER] [flip=TRUE] [back=TRUE] [copy=TRUE] [t=WHOLE]
+```
+
+Moves, stretches, turns over or copies marks. They go to the lines of the place they come to.
+
+Table: Arguments of chalk.change
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `list` | list | No |  |  | The marks, by their numbers from 0. Without it, all of them. |
+| `by` | number | No |  |  | How far to move them in time, in sixteenths. |
+| `up` | number | No |  |  | How far to move them up, in cents. |
+| `wide` | number | No |  |  | How many times as long they become. |
+| `flip` | true or false | No |  |  | `true` turns them upside down. |
+| `back` | true or false | No |  |  | `true` plays them from the end. |
+| `copy` | true or false | No |  |  | `true` leaves the marks and changes a copy. |
+| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+
+Needs: a drawing on the track. Changes: the drawing of the track.
+
+```spl alone
+chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
+chalk.change by=32 up=500 copy=true
+```
+
+```result
+song.tracks[0].chalk.strokes length: was 1, now 2
+```
+
+See also: [`chalk.straighten`](cmd-labs.md#chalk-straighten).
+
+## chalk.draw
+
+```text
+chalk.draw strokes=LIST [t=WHOLE]
+```
+
+Adds marks to the sheet of a track. The lock and the chords say which notes they are.
+
+Table: Arguments of chalk.draw
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `strokes` | list | Yes |  |  | A list of marks. In each, `k` is 0 for a line, 1 for dots, 2 for shade and 3 for a scribble, and `m` is a flat list, three numbers for a point: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (6000 is C4, and on drums 100 is one line of the kit), and how hard, 1 to 127. |
+| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+
+Changes: the drawing of the track.
+
+```spl alone
+chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
+```
+
+```result
+song.tracks[0].chalk: added a map
+```
+
+See also: [`chalk.save`](cmd-labs.md#chalk-save), [`chalk.rub`](cmd-labs.md#chalk-rub).
+
+## chalk.new
+
+```text
+chalk.new kind=TEXT [name=TEXT] [lock=TEXT]
+```
+
+Adds a track to draw on, with a sound, a colour and a lock of its own. It plays nowhere until it is saved to the grid.
+
+Table: Arguments of chalk.new
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `kind` | string | Yes |  |  | `melody`, `voice`, `flute`, `keys`, `bells`, `chords`, `bass` or `drums`. |
+| `name` | string | No |  |  | The name of the track. Without it, the name of the chalk. |
+| `lock` | string | No |  |  | The lines that its marks are drawn to, as `track.lock` has them in `to`. |
+
+Needs: room for a track. Changes: the tracks and the scenes.
+
+```spl alone
+chalk.new kind="melody" lock="chord"
+```
+
+```result
+song.tracks length: was 8, now 9
+song.scenes[0].pats length: was 8, now 9
+```
+
+See also: [`track.lock`](cmd-track.md#track-lock), [`chalk.draw`](cmd-labs.md#chalk-draw).
+
+## chalk.remove
+
+```text
+chalk.remove [list=LIST] [t=WHOLE]
+```
+
+Takes whole marks off the sheet.
+
+Table: Arguments of chalk.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `list` | list | No |  |  | The marks, by their numbers from 0. Without it, all of them. |
+| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+
+Needs: a drawing on the track. Changes: the drawing of the track.
+
+```spl alone
+chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
+chalk.remove list=[0]
+```
+
+```result
+song.tracks[0].chalk.strokes length: was 1, now 0
+```
+
+See also: [`chalk.rub`](cmd-labs.md#chalk-rub).
+
+## chalk.rub
+
+```text
+chalk.rub path=LIST wide=NUMBER high=NUMBER [t=WHOLE]
+```
+
+Rubs out what is under a path. What is left on either side stays.
+
+Table: Arguments of chalk.rub
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `path` | list | Yes |  |  | A list of points, each `[sixteenth, cents]`. |
+| `wide` | number | Yes |  |  | How far it reaches to each side, in sixteenths. |
+| `high` | number | Yes |  |  | How far it reaches up and down, in cents. |
+| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+
+Needs: a drawing on the track. Changes: the drawing of the track.
+
+```spl alone
+chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
+chalk.rub path=[[7, 6600], [9, 6700]] wide=0.5 high=300
+```
+
+```result
+song.tracks[0].chalk.strokes length: was 1, now 2
+```
+
+See also: [`chalk.remove`](cmd-labs.md#chalk-remove).
+
+## chalk.save
+
+```text
+chalk.save [t=WHOLE]
+```
+
+Writes the drawing as notes in clips of its track. The drawing stays, and saving again replaces only the notes that came from it.
+
+Table: Arguments of chalk.save
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, every track with a drawing. |
+
+Needs: a drawing that is not saved yet. Changes: the clips of the track.
+
+```spl alone
+chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
+chalk.save
+```
+
+```result
+song.tracks[0].patterns length: was 1, now 2
+song.tracks[0].chalk.put length: was 0, now 2
+song.tracks[0].chalk.sum: was 0, now 528043444
+song.scenes[0].pats[0]: was 0, now 1
+```
+
+See also: [`chalk.draw`](cmd-labs.md#chalk-draw).
+
+## chalk.set
+
+```text
+chalk.set [how=TEXT] [hide=TRUE] [t=WHOLE]
+```
+
+Says how a chalk plays a line, and hides or shows its sheet.
+
+Table: Arguments of chalk.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `how` | string | No |  |  | `slide` bends one note along the line, as on a violin. `keys` strikes a note for each line of the paper it crosses, as on a piano. |
+| `hide` | true or false | No |  |  | `true` hides the sheet. The track is still heard. |
+| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+
+Changes: the drawing of the track.
+
+```spl alone
+chalk.set how="keys"
+```
+
+```result
+song.tracks[0].chalk: added {"how":"keys","hide":0,"strokes":[],"put":[],"sum":0}
+```
+
+See also: [`chalk.draw`](cmd-labs.md#chalk-draw).
+
+## chalk.straighten
+
+```text
+chalk.straighten value=NUMBER [list=LIST] [t=WHOLE]
+```
+
+Eases marks to the lines and the grid. Loudness, vibrato and glides stay as they were drawn, and 0 gives the drawing back.
+
+Table: Arguments of chalk.straighten
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes |  |  | How far, 0 to 100. |
+| `list` | list | No |  |  | The marks, by their numbers from 0. Without it, all of them. |
+| `t` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
+
+Needs: a drawing on the track. Changes: the drawing of the track.
+
+```spl alone
+chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
+chalk.straighten value=60
+```
+
+```result
+song.tracks[0].chalk.strokes[0].q: added 60
+```
+
+See also: [`track.lock`](cmd-track.md#track-lock).
 
 ## chordHarp.choose
 

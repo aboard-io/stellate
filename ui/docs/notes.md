@@ -52,10 +52,22 @@ To draw a note:
 To change a note:
 
 1. Drag the middle of the note to another step or another key.
-   The note moves by the grid that **Snap** shows.
+   The note moves by the grid that **Snap** shows, and goes to the nearest of the **Lines**.
 2. Drag the right end of the note to change its length.
 3. Press Delete to remove it.
    **Undo** in the bar brings it back.
+
+## Staying in the key, or on the chords
+
+**Lines** says which rows a note may be on. New notes, painted notes and notes you move all go to the nearest one, and those rows are tinted.
+
+- The song's own key is there from the start, so a quick sketch has no wrong notes in it.
+- **Chords** gives only the notes of the chord that is playing. The rows change where the harmony does, so a tune drawn over them fits.
+- **Pure ratios**, and scales from around the world, have notes that lie between two keys. The note is written on a key and bent to its place.
+- **Every key** lets you put a note anywhere: use it for a passing note.
+
+Notes that are there already stay where they are. To see only the rows you can use, choose **On the lines** under **View**.
+It is the same lock that the [Handwriting](studios.md#handwriting) sheet draws on.
 
 ## Changing several notes at once
 

@@ -1,0 +1,366 @@
+// What is drawn on the sheet of the Handwriting room (docs/HANDWRITING.md), and the notes it is. A track has a drawing of its
+// own, song.tracks[t].chalk, and a lock (lock.js) whose lines its marks are drawn to. The notes are worked out from the marks,
+// the lock, the chords and the tempo, every time, by read(): the page draws what it gives, the engine plays it and Save writes
+// it, so the three cannot differ. Pure: no engine, no drawing. Defines window.S88Chalk.
+//   chalk   { how: 'slide' | 'keys', hide, strokes, put: [bar, bars, ...], sum }     put, sum: where it was saved, and what
+//   stroke  { k: 0 line, 1 dots, 2 shade, 3 scribble; m: [x, y, p, ...]; q: how far it is straightened, 0..100 }
+//           x in 1/32 of a sixteenth from the start of the song; y in cents (6000 is C4), and on drums in 1/100 of a line of
+//           the kit, counted from its first pad; p how hard, 1..127
+(function (root) {
+'use strict';
+const O = root.S88Ops || require('./ops.js'), K = root.S88Lock || require('./lock.js');
+const Cells = () => root.S88Cells || require('./cells.js'), Music = () => root.S88CellMusic || require('./cell-music.js');
+const M = () => root.S88;
+const FINE = 32, KINDS = ['line', 'dots', 'shade', 'scribble'], MOST = 1200, POINTS = 12000, LONG = 400, FAR = 1 << 20;
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x)), mix = (a, b, f) => a + (b - a) * f;
+const INK = { how: 'slide', hide: 0, strokes: [], put: [], sum: 0 };
+const of = tr => ({ ...INK, ...tr?.chalk });
+const drawn = s => s.tracks.flatMap((tr, t) => (tr.chalk ? [t] : []));
+
+// ======================================================================= the hand
+/** the points as [x in sixteenths, y, p] */
+const points = q => { const l = []; for (let i = 0; i < q.m.length; i += 3) l.push([q.m[i] / FINE, q.m[i + 1], q.m[i + 2]]); return l; };
+const flat = l => l.flatMap(([x, y, p]) => [clamp(Math.round(x * FINE), 0, FAR), clamp(Math.round(y), 0, 12800), clamp(Math.round(p), 1, 127)]);
+/** as few points as draw the same line. size: how much of x, y and p is nothing */
+function thin(l, size) {
+  if (l.length < 3) return l;
+  const keep = new Uint8Array(l.length), todo = [[0, l.length - 1]];
+  keep[0] = keep[l.length - 1] = 1;
+  while (todo.length) {
+    const [a, b] = todo.pop(), A = l[a], B = l[b], d = size.map((u, j) => (u ? (B[j] - A[j]) / u : 0)), all = d.reduce((x, v) => x + v * v, 0);
+    let far = 0, at = -1;
+    for (let i = a + 1; i < b; ++i) {
+      const e = size.map((u, j) => (u ? (l[i][j] - A[j]) / u : 0)), f = all ? clamp(e.reduce((x, v, j) => x + v * d[j], 0) / all, 0, 1) : 0;
+      const off = e.reduce((x, v, j) => x + (v - f * d[j]) ** 2, 0);
+      if (off > far) { far = off; at = i; }
+    }
+    if (far > 1) { keep[at] = 1; todo.push([a, at], [at, b]); }
+  }
+  return l.filter((_, i) => keep[i]);
+}
+/** a list of points thinned until there are no more than MANY */
+function fewer(l, size, many) { let out = thin(l, size); for (let k = 2; out.length > many; k *= 1.7) out = thin(l, size.map(u => u * k)); return out; }
+/** a mark as it is kept, from what a hand did: [[x, y, p], ...] in sixteenths, cents and 1..127 */
+const stroke = (k, l) => ({ k, m: flat(fewer(l, [1 / 24, 4, 5], LONG)) });
+/** time only goes on: the points of a line as a tune reads them. A loop's way back is not in it */
+function onward(l) { const out = [l[0]]; for (const q of l) if (q[0] > out.at(-1)[0] + 1e-4) out.push(q); return out; }
+function sampler(l) {
+  let i = 0;
+  return x => {
+    while (i > 0 && l[i][0] > x) --i;
+    while (i < l.length - 2 && l[i + 1][0] <= x) ++i;
+    const a = l[i], b = l[i + 1] || a, f = b[0] > a[0] ? clamp((x - a[0]) / (b[0] - a[0]), 0, 1) : 0;
+    return [x, mix(a[1], b[1], f), mix(a[2], b[2], f)];
+  };
+}
+/** where the hand turns back, up and down or from side to side: places in the list, with both its ends */
+function turns(l) {
+  const by = j => {
+    const v = l.map(q => q[j]), least = Math.max(j ? 30 : .06, (Math.max(...v) - Math.min(...v)) * .16), out = [0];
+    let top = 0, low = 0, way = 0;
+    v.forEach((x, i) => {
+      if (x > v[top]) top = i;
+      if (x < v[low]) low = i;
+      if (way <= 0 && x - v[low] > least) { if (way) out.push(low); way = 1; top = i; }
+      else if (way >= 0 && v[top] - x > least) { if (way) out.push(top); way = -1; low = i; }
+    });
+    if (l.length > 1) out.push(l.length - 1);
+    return out;
+  };
+  const up = by(1), side = by(0);
+  return side.length > up.length + 1 ? { side: true, at: side } : { side: false, at: up };
+}
+
+// ======================================================================= what a mark is, as notes
+/** what a mark is read against */
+function paper(s, t) {
+  const tr = s.tracks[t], ink = of(tr), drum = tr.mode === 3;
+  return { s, t, tr, drum, how: ink.how, lock: K.of(tr), rows: drum ? M().padsOf(tr) : 0, slow: s.bpm / 60 }; // (slow: a quarter of a second, in sixteenths)
+}
+/** the lock as a mark has it: straightened, it is nearer to its lines and its grid than the rest of the sheet */
+const lockOf = (P, q) => (q.q ? { ...P.lock, pull: Math.max(P.lock.pull, q.q), time: Math.max(P.lock.time, q.q) } : P.lock);
+/** the lines at a step, asked for along a mark */
+function ruled(P, k, from, to) {
+  const l = K.spans(P.s, P.tr, k, Math.min(from, to) - 8, Math.max(from, to) + 8);
+  let i = 0;
+  return at => { while (i > 0 && at < l[i].from) --i; while (i < l.length - 1 && at >= l[i].to - 1e-6) ++i; return l[i] || { lines: [], id: '' }; };
+}
+const vel = p => clamp(Math.round(p), 1, 127);
+/** loudness along a note beside its own: 1 is as it was struck. null: it hardly changes */
+function swell(list, start, v) {
+  const l = list.map(([x, p]) => [x - start, clamp((Math.max(1, p) / v) ** 1.4, .04, 2)]);
+  return l.every(q => Math.abs(q[1] - 1) < .1) ? null : fewer(l, [.25, .04], 60);
+}
+/** a dot, or each of a row of them */
+function dot(P, k, at, y, p, long) {
+  const on = Math.max(0, K.quantise(at, k.grid, k.time));
+  if (P.drum) return { at: on, len: 1, pad: clamp(Math.floor(y / 100), 0, P.rows - 1), v: vel(p) };
+  const lines = K.linesAt(P.s, P.tr, k, on);
+  return { at: on, len: long, c: tone(P, k, lines, y), v: vel(p) };
+}
+/** a pitch that is struck: a key's own on a chalk of keys, else drawn to the lines */
+function tone(P, k, lines, y) {
+  if (!lines.length) return P.how === 'keys' ? Math.round(y / 100) * 100 : y;
+  const c = lines[K.nearest(lines, y)].c, off = clamp(y - c, -60, 60) * (1 - k.pull / 100);
+  return P.how === 'keys' ? c : c + off;
+}
+/** hits in even time along a line */
+function row(P, k, l, each) {
+  const f = sampler(l), out = [];
+  for (let x = l[0][0], i = 0; x <= l.at(-1)[0] + each * .2 && i < 2048; x += each, ++i) { const [, y, p] = f(Math.min(x, l.at(-1)[0])); out.push(dot(P, k, x, y, p, each * .8)); }
+  // (two that the grid brought to one place are one)
+  return out.filter((q, i) => !i || q.at - out[i - 1].at > .02 || q.pad !== out[i - 1].pad);
+}
+function rolled(P, k, l, T) {
+  const n = T.at.length, xs = l.map(q => q[0]), a = Math.min(...xs), b = Math.max(...xs), from = Math.max(0, K.quantise(a, k.grid, k.time));
+  const to = Math.max(from + .25, K.quantise(b, k.grid, k.time)), even = i => mix(from, to, i / Math.max(1, n - (T.side ? 0 : 1)));
+  const hits = T.at.map((j, i) => {
+    const own = T.side ? even(i) : from + (l[j][0] - a) * (to - from) / Math.max(1e-6, b - a);
+    return { at: mix(own, even(i), k.time / 100), y: l[j][1], p: l[j][2] };
+  }).slice(0, T.side ? -1 : undefined);
+  hits.sort((x, y) => x.at - y.at);
+  const gap = i => Math.max(.12, (hits[i + 1]?.at ?? hits[i].at + (to - from) / Math.max(1, hits.length - 1)) - hits[i].at);
+  const flatK = { ...k, time: 0 };
+  // (a roll on one pad stays on it, however high the hand goes; one that takes in three lines goes from pad to pad)
+  const ys = hits.map(h => h.y), one = P.drum && Math.max(...ys) - Math.min(...ys) < 230, middle = ys.reduce((x, y) => x + y, 0) / ys.length;
+  return hits.map((h, i) => dot(P, flatK, h.at, one ? middle : h.y, h.p * (P.drum && i % 2 ? .86 : 1), gap(i) * .95));
+}
+/** a roll no faster than two sticks go: 25 in a second. A scribble can be as thick as it likes, and a buzz of nearer strokes is a motor.
+ *  The last one is always there, for a roll goes to somewhere */
+function hands(P, l) {
+  const least = .04 * P.slow * 4, out = [];
+  l.forEach((z, i) => {
+    const last = out.at(-1);
+    if (!last || z.at - last.at >= least - 1e-6) out.push({ ...z }); else if (i === l.length - 1) { if (out.length > 1) out.pop(); out.push({ ...z }); } else last.v = Math.max(last.v, z.v);
+  });
+  out.forEach((z, i) => { if (out[i + 1] && z.pad == null) z.len = Math.max(z.len, (out[i + 1].at - z.at) * .95); });
+  return out;
+}
+/** a line: where it is drawn to, point by point, and the notes it is */
+function line(P, k, q, l) {
+  const x0 = l[0][0], x1 = l.at(-1)[0], keys = P.how === 'keys';
+  const from = Math.max(0, keys ? x0 : K.quantise(x0, k.grid, k.time)), to = keys ? x1 : Math.max(from + Math.min(.5, x1 - x0), K.quantise(x1, k.grid, k.time));
+  const n = clamp(Math.ceil((x1 - x0) * 8), 8, 1600), dx = (x1 - x0) / n, f = sampler(l), raw = Array.from({ length: n + 1 }, (_, i) => f(x0 + i * dx));
+  if (k.to === 'free' && q.q) raw.forEach((z, i) => { z[1] = mix(z[1], mix(l[0][1], l.at(-1)[1], i / n), q.q / 100); });
+  // the slow line under the quick tremble of the hand: what is drawn to the paper is the slow one, and the tremble rides on it
+  const sums = [0]; for (const z of raw) sums.push(sums.at(-1) + z[1]);
+  const half = Math.round(P.slow / 2 / dx), slow = raw.map((_, i) => { const h = Math.min(half, i, n - i); return (sums[i + h + 1] - sums[i - h]) / (2 * h + 1); });
+  const lines = ruled(P, k, from, to), path = [], h = Math.max(1, Math.round(1 / dx));
+  raw.forEach(([, y, p], i) => {
+    const at = mix(from, to, i / n), rise = slow[Math.min(n, i + h)] - slow[Math.max(0, i - h)], here = K.going(lines(at).lines, Math.abs(rise) > 30 ? Math.sign(rise) : 0);
+    // (where the hand is on its way to another note the slow line is ahead of it, and what is over is no tremble: a tug the wrong way)
+    const shake = y - slow[i], going1 = Math.abs(slow[Math.min(n, i + half)] - slow[Math.max(0, i - half)]), calm = clamp((140 - Math.abs(shake)) / 80, 0, 1) * clamp((100 - going1) / 60, 0, 1);
+    path.push([at, calm * (K.pull(here, slow[i], k.pull) + shake) + (1 - calm) * K.pull(here, y, k.pull), p]);
+  });
+  if (!keys) {
+    const v = vel(path.reduce((x, z) => x + z[2], 0) / path.length), at = path[0][0], thinned = fewer(path.map(z => [z[0], z[1]]), [.06, 4], 100);
+    return { path, notes: [{ at, len: Math.max(.25, to - from), c: path[0][1], bend: thinned.map(z => [z[0] - at, z[1]]), gain: swell(path.map(z => [z[0], z[2]]), at, v), v }] };
+  }
+  // keys: a new note where the hand is well into the next line, so that one that trembles between two does not chatter
+  const own = k.to === 'free' ? { ...k, to: 'semi' } : k, keysAt = ruled(P, own, x0, x1), found = [];
+  let cur = null, id = null;
+  raw.forEach(([x, , p], i) => {
+    const span = keysAt(x), y = slow[i], rise = slow[Math.min(n, i + h)] - slow[Math.max(0, i - h)], here = K.going(span.lines, Math.abs(rise) > 30 ? Math.sign(rise) : 0);
+    if (!here.length) return;
+    let c = here[K.nearest(here, y)].c;
+    if (cur != null && c !== cur && (span.id === id || here.some(z => z.c === cur)) && Math.abs(y - c) + Math.abs(c - cur) * .2 > Math.abs(y - cur)) c = cur;
+    if (c !== cur) { const last = found.at(-1); if (last && x - last.x < .2) found.pop(); found.push({ x, y, p }); } else { const z = found.at(-1); z.p = Math.max(z.p, p); if (x - z.x < 1) z.y = y; }
+    cur = c; id = span.id;
+  });
+  const notes = [];
+  for (const [i, z] of found.entries()) {
+    const at = Math.max(0, K.quantise(z.x, k.grid, k.time)), c = tone(P, own, K.linesAt(P.s, P.tr, own, at + .02), z.y), last = notes.at(-1);
+    if (last && at - last.at < .05) { last.c = c; continue; }
+    if (last) last.len = Math.max(.1, at - last.at);
+    notes.push({ at, len: 0, c, v: vel(z.p) });
+    if (i === found.length - 1) notes.at(-1).len = 0;
+  }
+  const end = notes.at(-1); if (end) end.len = Math.max(.5, K.quantise(x1, k.grid, k.time) - end.at);
+  return { path, notes: notes.filter((z, i) => !i || z.c !== notes[i - 1].c || z.at - notes[i - 1].at > .05) };
+}
+/** a chord held under the broad side: three lines of the paper, round the hand */
+function shade(P, k, l) {
+  const x0 = l[0][0], x1 = l.at(-1)[0], from = Math.max(0, K.quantise(x0, k.grid, k.time)), to = Math.max(from + .5, K.quantise(x1, k.grid, k.time));
+  const own = k.to === 'free' ? { ...k, to: 'key' } : k, lines = ruled(P, own, from, to), n = clamp(Math.ceil((x1 - x0) * 4), 2, 2048), f = sampler(l), apart = own.to === 'chord' ? 1 : own.to === 'semi' || own.steps?.length > 12 ? 4 : 2;
+  const held = new Map(), done = [], bands = [], loud = [];
+  let mid = null, id = null;
+  for (let i = 0; i <= n; ++i) {
+    const at = mix(from, to, i / n), [, y, p] = f(mix(x0, x1, i / n)), span = lines(at), here = span.lines;
+    loud.push([at, p]);
+    if (!here.length) continue;
+    let j = K.nearest(here, y);
+    if (mid != null && span.id === id && j !== mid && Math.abs(y - here[j].c) + Math.abs(here[j].c - here[mid].c) * .2 > Math.abs(y - here[mid].c)) j = mid;
+    j = clamp(j, Math.min(apart, here.length - 1), Math.max(0, here.length - 1 - apart));
+    if (j !== mid || span.id !== id) {
+      const now = [...new Set([j - apart, j, j + apart].filter(z => here[z]).map(z => here[z].c))];
+      for (const [c, z] of held) if (!now.includes(c)) { z.len = at - z.at; held.delete(c); done.push(z); }
+      for (const c of now) if (!held.has(c)) held.set(c, { at, len: 0, c });
+      if (bands.length) bands.at(-1).to = at;
+      bands.push({ from: at, to, cs: now });
+      mid = j; id = span.id;
+    }
+  }
+  for (const z of held.values()) { z.len = to - z.at; done.push(z); }
+  const notes = done.filter(z => z.len > .2).map(z => {
+    const l1 = loud.filter(q => q[0] >= z.at - .01 && q[0] <= z.at + z.len + .01), v = vel(l1.reduce((x, q) => x + q[1], 0) / Math.max(1, l1.length));
+    return { ...z, v: vel(v * .86), gain: swell(l1, z.at, v) };
+  });
+  return { bands, loud, notes };
+}
+/** a mark: { notes, path | bands | dots }. notes: { at, len (sixteenths), c (cents) or pad, v, bend: [[t, cents], ...], gain: [[t, 0..2], ...] } */
+function read(P, q) {
+  const all = points(q), k = lockOf(P, q), l = onward(all), wide = l.at(-1)[0] - l[0][0], ys = all.map(z => z[1]), high = Math.max(...ys) - Math.min(...ys);
+  const small = wide < (P.drum ? .7 : .3) && (P.drum || high < 60 || all.length < 2);
+  const roll = q.k === 3 || P.drum && q.k < 2 ? turns(all) : null, rolls = roll && (q.k === 3 ? roll.at.length > 2 : roll.at.length > 4);
+  if (rolls) { const notes = rolled(P, k, all, roll); return { notes: hands(P, notes), path: carried(P, all, notes, roll), roll: true }; }
+  if (small || l.length < 2 && q.k !== 3) { const p = Math.max(...all.map(z => z[2])), y = P.drum ? (Math.max(...ys) + Math.min(...ys)) / 2 : all[0][1]; const one = dot(P, k, all[0][0], y, p, q.k === 2 ? 4 : 1); return { notes: [one], dots: [one] }; }
+  if (P.drum) { const notes = row(P, k, l, q.k === 2 ? k.grid / 2 : k.grid); return { notes, dots: notes, path: l }; }
+  if (q.k === 1) { const notes = row(P, k, l, k.grid); return { notes, dots: notes }; }
+  if (q.k === 2) return shade(P, k, l);
+  return line(P, k, q, l);
+}
+/** a scribble as it was drawn, carried to where its turns are heard */
+function carried(P, all, notes, T) {
+  if (T.side || notes.length !== T.at.length) return all;
+  const out = [];
+  for (let i = 0; i < T.at.length - 1; ++i) {
+    const a = T.at[i], b = T.at[i + 1], A = notes[i], B = notes[i + 1], ya = P.drum ? all[a][1] : A.c, yb = P.drum ? all[b][1] : B.c, w = all[b][0] - all[a][0];
+    for (let j = a; j < b + (i === T.at.length - 2 ? 1 : 0); ++j) {
+      const f = Math.abs(w) > 1e-6 ? clamp((all[j][0] - all[a][0]) / w, 0, 1) : (j - a) / Math.max(1, b - a), g = (j - a) / Math.max(1, b - a);
+      out.push([mix(A.at, B.at, f), all[j][1] + mix(ya - all[a][1], yb - all[b][1], g), all[j][2]]);
+    }
+  }
+  return out;
+}
+// (a mark, a list of chords and a tuning are never changed, always made again: what was read of the same ones stands)
+const reads = new WeakMap(), each = new WeakMap();
+/** every mark of a track, read: [{ q, i, ...read }] */
+function all(s, t) {
+  const tr = s.tracks[t], ink = of(tr), key = [tr.lock, ink.how, tr.mode, tr.kit?.length, tr.snap, tr.tuning, s.tuning, s.bpm, s.key, s.scale, s.sections, s.scenes, s.progs], was = reads.get(ink.strokes);
+  if (was && was.key.every((x, i) => x === key[i])) return was.list;
+  const P = paper(s, t);
+  const list = ink.strokes.map((q, i) => { let r = each.get(q); if (!r || !r.key.every((x, j) => x === key[j])) each.set(q, r = { key, is: read(P, q) }); return { q, i, ...r.is }; });
+  reads.set(ink.strokes, { key, list });
+  return list;
+}
+/** the notes of a track's drawing, in order */
+const notes = (s, t) => all(s, t).flatMap(r => r.notes).sort((a, b) => a.at - b.at);
+
+// ======================================================================= the notes, in the song
+const LOUD = 'VOICE VOLUME', SLIDE = () => M().MOD_SRCS.indexOf('SLIDE');
+const divOf = tr => M()._internal.DIV_STEPS[tr.div ?? 1];
+/** the step a note is written on, of all the song's: the nearest, for the engine moves a note no more than half a step from its own.
+ *  So a hit a moment before a bar is the bar's first, and early */
+const due = (s, tr, z) => clamp(Math.round(z.at / divOf(tr)), 0, Math.round(root.S88Edits.songBars(s) * 16 / divOf(tr)) - 1);
+/** a note as a pattern keeps it: from the pattern's first step, in the track's own steps. Its curves are what was drawn */
+function kept(s, tr, z, start) {
+  const div = divOf(tr), step = due(s, tr, z) - Math.round(start / div), o = clamp(Math.round(((z.at - start) / div - step) * 100), -50, 50);
+  const base = { s: step, o, l: clamp(Math.round(z.len / div * 1000) / 1000, .05, 256), v: z.v, ink: 1 };
+  if (z.pad != null) return M().note({ ...base, n: z.pad, l: 1 });
+  const w = K.write(s, tr, z.at + .01, z.c); if (!w) return null;
+  const x = {}, t = v => Math.round(clamp(v / div, 0, 1000) * 1000) / 1000, r2 = v => Math.round(v * 1000) / 1000;
+  if (z.bend) { const b = z.bend.map(([d, c]) => [t(d), r2(clamp((c - z.c + w.off) / 100, -96, 96))]); if (b.some(q => Math.abs(q[1]) > .02)) x.b = b.flat(); }
+  else if (Math.abs(w.off) > 2) x.b = [0, r2(w.off / 100)];
+  // (SLIDE is a note's own, and the sound's volume listens to it: 0 is silence, 64 as struck, 127 twice that)
+  if (z.gain && tr.patch) x.y = z.gain.flatMap(([d, g]) => [t(d), Math.round(clamp(64 + 63 * (g - 1), 0, 127))]);
+  return M().note({ ...base, n: w.n, ...Object.keys(x).length ? { x } : {} });
+}
+/** the sound listens to SLIDE as loudness: ops, none when it does or need not */
+function listens(s, t) {
+  const p = s.tracks[t].patch, mod = p?.mod || [];
+  if (!p || mod.some(r => r.src === SLIDE() && r.dst === LOUD)) return [];
+  const i = mod.findIndex(r => !r.src || r.dst === 'OFF'), route = { src: SLIDE(), dst: LOUD, amt: 100, via: 0 };
+  if (i < 0 && mod.length >= (M().MAX_ROUTES || 32)) return [];
+  return [O.set(['tracks', t, 'patch', 'mod'], i < 0 ? [...mod, route] : mod.map((r, j) => (j === i ? route : r)))];
+}
+/** a number for some notes: another number, other notes */
+function sum(list) { let h = 2166136261; const text = JSON.stringify(list); for (let i = 0; i < text.length; ++i) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return h >>> 1; }
+/** the drawing is in the grid as it is now */
+const saved = (s, t) => { const c = of(s.tracks[t]), l = notes(s, t); return c.put.length ? c.sum === sum(l) : !l.length; };
+/** what a track plays in some bars but the notes that were drawn, with its lanes: what the drawing is put beside */
+function beside(s, t, from, to) {
+  const tr = s.tracks[t], spb = Cells().steps(tr), a = from * spb, b = to * spb, out = [], lanes = new Map();
+  let mangles = [], most = 0;
+  for (const c of Cells().clips(s, t)) {
+    if (c.to <= a || c.from >= b) continue;
+    for (const h of Cells().notes(s, t, c)) if (!h.quiet && h.at >= a && h.at < b && !h.note.ink) out.push({ ...Music().bare(h.note), s: h.at - a });
+    const q = Cells().kept(s, t, c.from / spb), lo = Math.max(a, c.from), hi = Math.min(b, c.to), at = q.notes.at - c.from;
+    if (hi - lo > most) { most = hi - lo; mangles = q.notes.src.mangles || []; }
+    for (const { l, key, vals } of Music().lanesOf(q.notes.src, at + lo, at + hi)) {
+      const row1 = lanes.get(key) || Music().unlaned(l, Array(b - a).fill(-1));
+      vals.forEach((v, i) => { row1.vals[lo - a + i] = v; });
+      lanes.set(key, row1);
+    }
+  }
+  return { notes: out, lanes: [...lanes.values()], mangles };
+}
+/** the drawing of a track written in its clips: { ops, bars: [from, to] } or { why } */
+function write(s, t) {
+  const tr = s.tracks[t], ink = of(tr), drawnAll = notes(s, t), list = drawnAll.filter(z => z.at < root.S88Edits.songBars(s) * 16 - 1e-6), bars = new Set(), spb = Cells().steps(tr);
+  for (let i = 0; i < ink.put.length; i += 2) for (let b = 0; b < ink.put[i + 1]; ++b) bars.add(ink.put[i] + b);
+  const now = new Set();
+  const first = z => Math.floor(due(s, tr, z) / spb);
+  for (const z of list) for (let b = first(z); b < Math.max(first(z) + 1, Math.ceil((z.at + z.len - .3) / 16)); ++b) { bars.add(b); now.add(b); }
+  const group = set => { const l = []; for (const b of [...set].sort((x, y) => x - y)) { const q = l.at(-1); if (q && q[0] + q[1] === b && q[1] < Math.floor(256 / spb)) q[1]++; else l.push([b, 1]); } return l; };
+  let w = s; const ops = [], add = l => { ops.push(...l); w = O.applyAll(w, l); };
+  for (const [from, n] of group(bars)) {
+    const rest = beside(w, t, from, from + n), mine = list.filter(z => first(z) >= from && first(z) < from + n).map(z => kept(s, tr, z, from * 16)).filter(Boolean).filter(q => q.s < n * spb);
+    const src = { len: n * spb, notes: [...rest.notes, ...mine].sort((a, b) => a.s - b.s || a.n - b.n), mangles: rest.mangles, lanes: rest.lanes };
+    if (src.notes.length > 4096) return { why: 'full' };
+    const r = Cells().paste(w, t, from, { long: n * spb, drum: tr.mode === 3, steps: spb, notes: { from: 0, to: n * spb, src, at: 0, plays: 0, die: [1, t, 0, 0], name: String(tr.name).slice(0, 16) } }, true);
+    if ('why' in r) return { why: r.why };
+    add(r.ops);
+  }
+  if (list.some(z => z.gain)) add(listens(w, t));
+  add([O.set(['tracks', t, 'chalk'], { ...ink, put: group(now).flat(), sum: sum(drawnAll) })]);
+  const at = [...now];
+  return { ops, bars: at.length ? [Math.min(...at), Math.max(...at) + 1] : null };
+}
+/** does a clip of a track (its first sixteenth, its end) have notes that were drawn, and is the drawing still there? */
+const inked = (s, t, from, to) => { const spb = Cells().steps(s.tracks[t]) / 16; return !!of(s.tracks[t]).strokes.length && Cells().clips(s, t).some(c => c.from < to * spb && c.to > from * spb && Cells().notes(s, t, c).some(h => h.note.ink)); };
+/** the song as it would be with every drawing in the grid: what the engine plays while the sheet is open */
+const played = s => drawn(s).reduce((w, t) => { if (saved(w, t)) return w; const r = write(w, t); return 'why' in r ? w : O.applyAll(w, r.ops); }, s);
+
+// ======================================================================= what is done to marks
+const box = l => { const x = [], y = []; for (const q of l) for (let i = 0; i < q.m.length; i += 3) { x.push(q.m[i]); y.push(q.m[i + 1]); } return { x0: Math.min(...x), x1: Math.max(...x), y0: Math.min(...y), y1: Math.max(...y) }; };
+const every = (q, f) => ({ ...q, m: q.m.map((v, i) => (i % 3 === 2 ? v : i % 3 ? clamp(Math.round(f(q.m[i - 1], v)[1]), 0, 12800) : clamp(Math.round(f(v, q.m[i + 1])[0]), 0, FAR))) });
+/** marks moved (by: sixteenths, up: cents), stretched in time (wide), turned over (flip: upside down; back: end first) */
+function change(l, { by = 0, up = 0, wide = 1, flip = false, back = false } = {}) {
+  const b = box(l), d = by * FINE;
+  return l.map(q => {
+    const n = every(q, (x, y) => [b.x0 + ((back ? b.x1 - x : x - b.x0)) * wide + d, (flip ? b.y0 + b.y1 - y : y) + up]);
+    if (back) { const p = []; for (let i = n.m.length - 3; i >= 0; i -= 3) p.push(n.m[i], n.m[i + 1], n.m[i + 2]); n.m = p; }
+    return n;
+  });
+}
+/** a rubber drawn along PATH ([[x, y], ...], sixteenths and cents), RX and RY wide each way: the marks that are left. What
+ * is cut in two is two marks. seen: where the marks are seen, so that what is rubbed is what is under the hand */
+function rub(list, path, rx, ry, seen) {
+  const near = (x, y) => path.some(([a, b], i) => { const [c, d] = path[i + 1] || [a, b], ux = (c - a) / rx, uy = (d - b) / ry, vx = (x - a) / rx, vy = (y - b) / ry, uu = ux * ux + uy * uy, f = uu ? clamp((ux * vx + uy * vy) / uu, 0, 1) : 0; return (vx - f * ux) ** 2 + (vy - f * uy) ** 2 < 1; });
+  const out = [];
+  list.forEach((q, i) => {
+    const l = points(q), at = seen?.[i], off = at || (() => [0, 0]);
+    const hit = (x, y) => { const [dx, dy] = off(x, y); return near(x + dx, y + dy); };
+    if (l.length < 2) { if (!hit(l[0][0], l[0][1])) out.push(q); return; }
+    const dense = [];
+    for (let j = 0; j < l.length - 1; ++j) { const [a, b] = [l[j], l[j + 1]], n = clamp(Math.ceil(Math.max(Math.abs(b[0] - a[0]) / rx, Math.abs(b[1] - a[1]) / ry) * 4), 1, 400); for (let u = 0; u < n; ++u) dense.push(a.map((v, z) => mix(v, b[z], u / n))); }
+    dense.push(l.at(-1));
+    const gone = dense.map(z => hit(z[0], z[1]));
+    if (!gone.some(Boolean)) { out.push(q); return; }
+    let run = [];
+    const end = () => { if (run.length > 1 && (run.at(-1)[0] - run[0][0] > .2 || q.k === 3)) out.push({ ...q, m: stroke(q.k, run).m }); run = []; };
+    dense.forEach((z, j) => { if (gone[j]) end(); else run.push(z); });
+    end();
+  });
+  return out;
+}
+/** why a list is no list of marks; '' it is */
+function wrong(l) {
+  if (!Array.isArray(l)) return 'bad';
+  for (const q of l) if (!q || !Number.isInteger(q.k) || q.k < 0 || q.k > 3 || !Array.isArray(q.m) || !q.m.length || q.m.length % 3 || q.m.length > LONG * 3 || !q.m.every((v, i) => Number.isInteger(v) && v >= (i % 3 === 2 ? 1 : 0) && v <= [FAR, 12800, 127][i % 3]) || (q.q != null && !(q.q >= 0 && q.q <= 100))) return 'bad';
+  return l.length > MOST || l.reduce((n, q) => n + q.m.length / 3, 0) > POINTS ? 'full' : '';
+}
+
+root.S88Chalk = { FINE, KINDS, MOST, POINTS, of, drawn, points, stroke, turns, paper, read, all, notes, kept, saved, inked, write, played, box, change, rub, wrong };
+if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Chalk;
+})(typeof window !== 'undefined' ? window : globalThis);

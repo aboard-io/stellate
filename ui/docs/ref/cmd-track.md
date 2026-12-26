@@ -71,6 +71,7 @@ Table: Commands on this page
 | [`track.knobs`](#track-knobs) | Sets several knobs of the instrument of a track in one step, when the instrument is a studio or a rack. |
 | [`track.lang`](#track-lang) | Sets the language of the words that the selected track sings. |
 | [`track.level`](#track-level) | Sets the fader of a track. |
+| [`track.lock`](#track-lock) | Chooses the lines that notes are drawn to on a track, in the note editor and on the sheet of the Handwriting room. |
 | [`track.lyric`](#track-lyric) | Sets the words that a singing track takes when it is played by hand, one for each note. |
 | [`track.mic`](#track-mic) | Chooses the microphone that a track is heard through. |
 | [`track.midiCh`](#track-midich) | Sets the MIDI channel that plays a track. |
@@ -1620,6 +1621,35 @@ song.tracks[2].level: was 80, now 65
 ```
 
 See also: [`track.pan`](cmd-track.md#track-pan), [`track.mute`](cmd-track.md#track-mute), [`group.level`](cmd-track.md#group-level), [Mixing](../mixing.md).
+
+## track.lock
+
+```text
+track.lock [to=TEXT] [pull=NUMBER] [grid=NUMBER] [time=NUMBER] [t=WHOLE]
+```
+
+Chooses the lines that notes are drawn to on a track, in the note editor and on the sheet of the Handwriting room.
+
+Table: Arguments of track.lock
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `to` | string | No |  |  | `key` (the scale of the song), `chord` (the chord of the moment), `semi` (every key), `free` (no lines), or the id of a scale or tuning from [Music of the world](../theory.md), such as `scale/java/pelog-nem`. |
+| `pull` | number | No |  |  | How strongly pitch goes to the lines, 0 to 100. |
+| `grid` | number | No |  |  | The grid for time, in sixteenths, 0.25 to 16. |
+| `time` | number | No |  |  | How strongly the starts of marks go to the grid, 0 to 100. |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+
+```spl alone
+track.select t=2
+track.lock to="chord" pull=80
+```
+
+```result
+song.tracks[2].lock: added {"to":"chord","pull":80,"grid":1,"time":0}
+```
+
+See also: [`track.snap`](cmd-track.md#track-snap), [`song.scale`](cmd-song.md#song-scale), [`chalk.draw`](cmd-labs.md#chalk-draw).
 
 ## track.lyric
 

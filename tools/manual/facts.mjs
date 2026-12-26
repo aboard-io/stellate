@@ -42,7 +42,7 @@ export const COMMAND_PAGES = [
   ['fourth', 'Fourth Hand commands', ['fourth']],
   ['insert', 'Insert commands', ['insert', 'post', 'weather', 'aquarium', 'moth', 'notice']],
   ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'tapeTable', 'loss', 'dj']],
-  ['labs', 'Lab commands', ['copier', 'drone', 'west', 'videotape', 'filmLab', 'glitchLab', 'newSchool', 'synthbook', 'radiophonic', 'chordHarp', 'graphical', 'life', 'ants', 'hand', 'fork', 'stoats', 'game', 'mishear', 'controls']],
+  ['labs', 'Lab commands', ['copier', 'drone', 'west', 'videotape', 'filmLab', 'glitchLab', 'newSchool', 'synthbook', 'radiophonic', 'chordHarp', 'graphical', 'life', 'ants', 'hand', 'chalk', 'fork', 'stoats', 'game', 'mishear', 'controls']],
   ['band', 'Band and composer commands', ['band']],
   ['design', 'Design commands', ['design']],
   ['design-genre', 'Genre design commands', ['design.genre']],

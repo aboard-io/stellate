@@ -310,6 +310,8 @@ dynamics = How far apart the loud and soft notes are: 100 as written, 0 all alik
 shuffle = Plays every second sixteenth late. 100 is half a sixteenth. The song's swing comes on top
 clock = RESET starts the pattern again with each section. FREE runs on
 snap = Keeps written notes in the scale
+lock = The lines that notes are drawn to: see [Lock](#lock)
+chalk = What is drawn on the track's sheet in the Handwriting room: see [Chalk](#chalk)
 midiCh = The MIDI channel that plays the track. 0 is every channel
 midiPort = The port that the notes go out on: 0 off, 1 to 4 are A to D
 midiOutCh = The channel that the notes go out on
@@ -380,6 +382,41 @@ el = The height, in degrees. 90 is overhead
 dist = The distance, in metres
 doppler = Bends the pitch as the track moves
 air = Dulls the sound with distance
+@@end
+
+### Lock
+
+The lines that notes are drawn to in the note editor and on the sheet. The engine does not read it: the notes are written where they sound.
+
+@@ tracks.[].lock
+to = `key`, `chord`, `semi`, `free`, or the id of a scale or tuning
+pull = How strongly pitch goes to the lines
+grid = The grid for time, in sixteenths
+time = How strongly the starts of marks go to the grid
+name = The name of the scale or tuning
+steps = The steps of the scale or tuning, in cents above the key. They are kept here, so the song needs no list of scales
+period = Where the steps begin again, in cents. 1200 is an octave
+names = The names of the steps
+up = The steps used on the way up, from 1. Empty is all
+down = The steps used on the way down, from 1. Empty is all
+@@end
+
+### Chalk
+
+What a hand drew. The notes are worked out from it, the lock, the chords and the tempo, and **Save to grid** writes them in clips. The engine does not read it.
+
+@@ tracks.[].chalk
+how = `slide` bends one note along a line, `keys` strikes a note for each line of the paper
+hide = 1 hides the sheet
+strokes = The marks: see below
+put = Where it was saved: a bar, how many bars, and so on in pairs
+sum = A number made from the notes that were saved, to know when the drawing has changed since
+@@end
+
+@@ tracks.[].chalk.strokes.[]
+k = What drew it: 0 line, 1 dots, 2 shade, 3 scribble
+m = Its points, three numbers for each: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (on drums 100 is a line of the kit), and how hard, 1 to 127
+q = How far it is straightened, 0 to 100
 @@end
 
 ### More than one voice
@@ -937,6 +974,7 @@ w = The syllable that the note sings. `hal-` goes on in the next note, `-` holds
 ph = The sounds of the syllable, in ARPAbet
 cl = How long before the beat the consonants start, in milliseconds. -1 is as long as they are
 rv = The release velocity
+ink = 1 when the note came from the track's sheet, so that saving the sheet again replaces it
 f = A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none
 j = On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on
 x = What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time

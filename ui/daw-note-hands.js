@@ -1,0 +1,210 @@
+// WHAT A HAND DOES IN THE GRID (ui/daw-notes.js draws it and hands the presses on). The table is in the manual (ui/docs/notes.md) and
+// is kept here in one place, for notes and for drums, for a pointer and for a finger:
+//   a note is a note whichever tool is in hand (Select, Pencil, Brush): a press chooses it, a drag moves it, a drag on its right
+//   edge makes it longer, a double press takes it out. Shift keeps a drag straight, Alt leaves the note and moves a copy, Cmd is
+//   off the grid
+//   on the empty grid the tool says what happens: Select draws a box, Pencil writes one note as long as it is dragged, Brush a run
+//   of them along the row. The Eraser takes out all it touches, and moves nothing
+// While the hand is at it nothing is written: what it will be is worked out here and drawn, and what a note passes over on its way is
+// left alone. Let go, it is one command, so one step of Undo; a second finger, and it has never been. Defines window.S88DawNoteHands.
+(function () {
+'use strict';
+const M = window.S88, E = window.S88Edits, MAC = /Mac|iP(hone|ad|od)/.test(navigator.platform || '');
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), round2 = v => Math.round(v * 100) / 100;
+const at = E.noteStart, FAR = 4, TWICE = 400; // (px before a press is a drag; ms between two presses that are a double press)
+/** which tool a number is: roll.tool */
+const TOOL = { PENCIL: 0, SELECT: 1, BRUSH: 3, ERASER: 4, SCISSORS: 5, GLUE: 6, LOUD: 7 };
+const own = e => !!(e.metaKey || e.ctrlKey && !MAC);
+/** a pointer's shape, drawn: where it points is x, y */
+const cursor = (path, x, y, or) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${path}" stroke="#fff" stroke-width="5"/><path d="${path}" stroke="#1c1e21" stroke-width="2"/></svg>`)}") ${x} ${y}, ${or}`;
+const SHAPES = {
+  [TOOL.PENCIL]: cursor('M3 21l1.500-5L16.500 4l3.500 3.500L8 19.500zM14 6.500l3.500 3.500', 3, 23, 'crosshair'),
+  [TOOL.BRUSH]: cursor('M20 4l-9.500 9.500M8 12.500l3.500 3.500M8.500 13c-3 0-3.500 2.500-3.500 4 0 1.500-1 2.500-2 3 4 .8 8.500 0 8.500-4.500', 4, 22, 'crosshair'),
+  [TOOL.ERASER]: cursor('M4 15L14 5l6 6-9 9H8zM9 10l6 6', 7, 21, 'cell'),
+  [TOOL.SCISSORS]: cursor('M7 3.500l10 13M17 3.500l-10 13M6 16a2.500 2.500 0 1 0 .1 0zM18 16a2.500 2.500 0 1 0 .1 0z', 13, 4, 'col-resize'),
+  [TOOL.GLUE]: cursor('M2.500 9h7v6h-7zM14.500 9h7v6h-7zM9.500 12h5', 13, 13, 'cell'), [TOOL.LOUD]: 'ns-resize', [TOOL.SELECT]: 'default',
+};
+
+window.S88DawNoteHands = g => {
+const { U } = g;
+/** the last press that was only a press, for the second of two */ let tap = null;
+/** x: the open editor (ui/daw-notes.js) */
+return x => {
+  const { cv, drum, tr } = x, mono = tr.mode === 1 || tr.mode === 2, notes = () => x.pat().notes, wide = n => drum ? 1 : n.l;
+  /** what is drawn in place of the pattern while a hand is at it: { notes, on, out } */ let shown = null;
+  /** where the pointer is, and what a press there would do */ let ghost = null;
+  const place = p => { const s = clamp(Math.round(p), 0, x.grid - 1); return { s, o: clamp(Math.round((p - s) * 100), -100, 100) }; };
+  const cell = s => { const k = x.snap() || 1; return round2(Math.floor(s / k + 1e-6) * k); };
+  /** NEXT as it will be when the rule has seen it, with the notes ON chosen */
+  const seen = (next, on) => {
+    const { cut, gone } = E.overlaps(notes(), next, tr.mode), l = next.slice(), had = new Set(on), out = new Set(gone), idx = new Set();
+    for (const [i, len] of cut) l[i] = { ...l[i], l: len };
+    const left = l.filter((_, i) => { if (out.has(i)) return false; return true; });
+    let k = 0; l.forEach((_, i) => { if (out.has(i)) return; if (had.has(i)) idx.add(k); ++k; });
+    shown = { notes: left, on: idx, out: new Set() };
+  };
+  const fresh = (s, n, l, like = {}) => ({ v: 100, p: 100, r: 1, c: 0, g: 0, a: 0, ...like, ...place(s), n, l });
+  /** the keys a hand asks for at a step, drawn to the track's lock (ui/os/app/lock.js): [{ n, x }], each once. With the grid let go (own) the lock is too */
+  const locked = (s, ns, free) => (free ? ns.map(n => ({ n })) : ns.map(n => x.lock(s, n)).filter((q, i, l) => l.findIndex(z => z.n === q.n) === i));
+  /** a note that is there, at another key: the few cents that a lock gave it are the old key's */
+  const rekeyed = (f, q) => { const { b, ...rest } = f.x || {}, held = b && b.length > 2 ? { b } : q.x || {}, all = { ...rest, ...held }; return { n: q.n, ...(f.x || q.x ? { x: all } : {}) }; };
+  /** the last so many notes are chosen: those just written */
+  const chooseLast = k => { const all = notes().length; x.run('sel.set', { idxs: Array.from({ length: k }, (_, i) => all - k + i) }); };
+  const add = (list, label) => x.run('note.add', { notes: list.map(({ s, o, n, l, v, p, c, r, g: slide, a, rv, f, j, w, ph, cl, x: curves }) => ({ s, o, n, l, v, p, c, r, g: slide, a, rv, f, j, w, ph, cl, ...(curves ? { x: curves } : {}) })) }, null, label);
+  /** is this the second press of two, in the same place? */
+  const twice = (kind, s, n) => {
+    const now = performance.now(), is = !!tap && tap.kind === kind && now - tap.when < TWICE && tap.key === x.key && Math.abs(tap.s - s) < 0.01 && tap.n === n;
+    tap = is ? null : { kind, when: now, key: x.key, s, n };
+    return is;
+  };
+
+  // ---- the edge of a note: just inside it, and, of one that is chosen, just outside too
+  const edge = (w, touch) => {
+    if (drum) return -1;
+    const l = notes(), out = touch ? 16 : 6, sel = x.sel();
+    for (const i of sel) { const n = l[i]; if (!n || x.rowOf(n.n) !== x.rowOf(w.n)) continue; const end = x.x(at(n) + n.l), long = n.l * x.sw(), d = w.X - end; if (d <= out && d > -Math.min(touch ? 16 : 9, long / 3)) return i; }
+    if (touch) return -1;
+    const i = x.hit(w), n = l[i];
+    return i >= 0 && (at(n) + n.l) * x.sw() - w.X < Math.min(8, n.l * x.sw() / 3) ? i : -1;
+  };
+
+  // ---- a note
+  function onNote(ev, w, i, long) {
+    const base = notes(), n0 = base[i], had = x.sel().includes(i), shift = ev.shiftKey, group = had ? x.sel().slice() : shift ? x.sel().concat(i) : [i];
+    if (!had && !shift) x.run('sel.set', { idxs: [i] });
+    if (!long) x.hear(n0.n, n0.v);
+    const first = group.map(k => base[k]), r0 = x.rowOf(n0.n), rows = first.map(f => x.rowOf(f.n));
+    const early = Math.min(...first.map(at)), late = Math.min(...first.map(f => x.len(f.n) - 1 - f.s)), up = Math.min(...rows), low = Math.max(...rows);
+    let going = false, straight = '', last = n0.n, done = null;
+    x.drag(ev, e => {
+      const p = x.where(e), dx = p.X - w.X, dy = p.Y - w.Y, k = own(e) ? 0 : x.snap();
+      if (!going && Math.hypot(dx, dy) < FAR) return;
+      if (!going) { going = true; if (!had && shift) x.run('sel.set', { idxs: group }); }
+      if (long) {
+        const end = at(n0) + n0.l, to = k ? Math.max(at(n0) + Math.min(k, 1), Math.round(p.s / k) * k) : p.s, least = k ? Math.min(k, 1) : 0.1, dl = (p.s > x.grid - 0.01 ? x.grid : to) - end;
+        const by = new Map(group.map((q, j) => [q, clamp(round2(first[j].l + dl), Math.min(least, first[j].l), Math.max(0.1, x.grid - at(first[j])))]));
+        done = () => { x.run('notes.set', { to: group.map(q => [q, { l: by.get(q) }]) }, null, 'NOTE LENGTH'); U.len = by.get(i); };
+        return seen(base.map((n, q) => by.has(q) ? { ...n, l: by.get(q) } : n), group);
+      }
+      straight = e.shiftKey ? straight || (Math.abs(dx) >= Math.abs(dy) ? 'along' : 'up') : '';
+      const raw = straight === 'up' ? 0 : p.s - w.s, ds = clamp(k ? Math.round(raw / k) * k : round2(raw), -early, Math.max(0, late));
+      const r1 = straight === 'along' ? r0 : clamp(r0 + x.rowOf(p.n) - x.rowOf(w.n), r0 - up, x.rows.length - 1 - (low - r0)), by = x.rows[r1] - x.rows[r0];
+      const to = (n, s) => drum ? { n: x.rows[x.rowOf(n) + r1 - r0] } : by && !own(e) ? x.lock(s, n + by) : { n: n + by }, now0 = to(n0.n, at(n0) + ds).n;
+      const moved = first.map(f => ({ ...f, ...(Number.isInteger(ds) ? { s: f.s + ds } : place(at(f) + ds)), ...(by ? rekeyed(f, to(f.n, at(f) + ds)) : {}) }));
+      if (now0 !== last) { last = now0; x.hear(last, n0.v); if (drum) U.pad = x.rows[r1]; }
+      if (e.altKey) {
+        done = () => { add(moved, 'COPY NOTES'); chooseLast(moved.length); };
+        return seen(base.concat(moved), moved.map((_, j) => base.length + j));
+      }
+      done = ds || by ? () => x.run('notes.set', { to: group.map((q, j) => [q, { s: moved[j].s, o: moved[j].o || 0, n: moved[j].n, ...('x' in moved[j] ? { x: moved[j].x } : {}) }]) }, null, 'MOVE NOTES') : null;
+      const now = new Map(group.map((q, j) => [q, moved[j]]));
+      seen(base.map((n, q) => now.get(q) || n), group);
+    }, () => {
+      shown = null;
+      if (going) { tap = null; done?.(); return; }
+      if (shift) { x.run('sel.toggle', { i }); return; }
+      if (twice('note', at(n0), n0.n)) { x.run('notes.erase', { idxs: [i] }); return; }
+      if (had && group.length > 1) x.run('sel.set', { idxs: [i] });
+    });
+  }
+
+  // ---- the empty grid
+  function box(ev) {
+    const w = x.where(ev), was = ev.shiftKey ? x.sel().slice() : [];
+    x.lasso(ev, was, () => {
+      if (x.tool() !== TOOL.SELECT || own(ev) || !twice('empty', cell(w.s), w.n)) return false;
+      write(cell(w.s), w.n, x.pitches(w.n)); return true;
+    });
+  }
+  const usual = () => drum ? 1 : Math.max(U.len || Math.max(2, x.snap()), 0.1);
+  function write(s, n, ns = [n]) {
+    if (s >= x.len(n)) return;
+    const l = round2(Math.min(usual(), x.len(n) - s)), list = locked(s, ns).map(q => fresh(s, q.n, l, q.x && { x: q.x }));
+    if (add(list) === false) return;
+    chooseLast(list.length); list.forEach(q => x.hear(q.n));
+  }
+  function pencil(ev, w) {
+    const s = cell(w.s), { n } = w; if (s >= x.len(n)) return;
+    const base = notes(), ns = drum || mono ? [n] : x.pitches(n), keys = drum ? [{ n }] : locked(s, ns), room = x.len(n) - s;
+    let l = round2(Math.min(usual(), room)), drawn = false;
+    const make = () => { const list = keys.map(q => fresh(s, q.n, l, q.x && { x: q.x })); seen(base.concat(list), list.map((_, j) => base.length + j)); return list; };
+    let list = make(); if (drum) U.pad = n;
+    keys.forEach(q => x.hear(q.n));
+    x.drag(ev, e => {
+      if (drum) return;
+      const p = x.where(e), k = own(e) ? 0 : x.snap() || 0.25;
+      if (!drawn && Math.abs(p.X - w.X) < FAR + 1) return;
+      drawn = true;
+      const to = p.s > x.grid - 0.01 ? x.grid : k ? (Math.floor(p.s / k + 1e-6) + 1) * k : p.s;
+      l = clamp(round2(to - s), k || 0.1, room); list = make();
+    }, () => { shown = null; if (add(list) === false) return; chooseLast(list.length); if (!drum) U.len = l; tap = { kind: 'born', when: performance.now(), key: x.key, s, n }; });
+  }
+  function brush(ev, w) {
+    const base = notes(), k = x.snap() || 1, laid = new Map(), free = (s, n) => s < x.len(n) && !base.some(q => q.n === n && (drum ? Math.abs(at(q) - s) < 0.13 : s >= at(q) - 0.005 && s < at(q) + q.l - 0.005));
+    let last = { s: cell(w.s), n: w.n };
+    const row = w.n; if (drum) U.pad = row;
+    const dab = (s, n0) => { const [{ n, x: cents }] = drum ? [{ n: n0 }] : locked(s, [n0]), key = s + ':' + n; if (laid.has(key) || !free(s, n) || !drum && [...laid.values()].some(q => q.n === n && Math.abs(at(q) - s) < k - 0.01)) return; laid.set(key, fresh(s, n, drum ? 1 : round2(Math.min(k, x.len(n) - s)), cents && { x: cents })); };
+    const make = () => { const list = [...laid.values()]; seen(base.concat(list), []); };
+    dab(last.s, row); x.hear(row); make();
+    x.drag(ev, e => {
+      const p = x.where(e), s1 = cell(p.s), n1 = e.shiftKey ? p.n : row, many = Math.round(Math.abs(s1 - last.s) / k), a = x.rowOf(last.n), b = x.rowOf(n1);
+      for (let j = 1; j <= many; ++j) dab(round2(last.s + (s1 - last.s) * j / many), x.rows[Math.round(a + (b - a) * j / many)]);
+      if (!many && n1 !== last.n) dab(s1, n1);
+      if (n1 !== last.n) x.hear(n1);
+      last = { s: s1, n: n1 }; make();
+    }, () => { shown = null; const list = [...laid.values()]; if (!list.length) return; x.run('sel.set', { idxs: [] }); add(list, 'PAINT NOTES'); });
+  }
+  function eraser(ev) {
+    const out = new Set(); let last = x.where(ev);
+    const rub = to => {
+      const many = Math.max(1, Math.ceil(Math.hypot(to.X - last.X, to.Y - last.Y) / 5));
+      for (let j = 0; j <= many; ++j) { const X = last.X + (to.X - last.X) * j / many, Y = last.Y + (to.Y - last.Y) * j / many; for (const i of x.under(X, Y)) out.add(i); }
+      last = to; shown = { notes: notes(), on: new Set(), out };
+    };
+    rub(last);
+    x.drag(ev, e => rub(x.where(e)), () => { shown = null; if (out.size) x.run('notes.erase', { idxs: [...out] }); });
+  }
+
+  /** a press. True: the hand has it */
+  function down(ev, w, i, touch) {
+    const z = x.tool(), box1 = own(ev) && i < 0; ghost = null;
+    if (z === TOOL.ERASER) return eraser(ev);
+    if (box1) return box(ev);
+    if (z === TOOL.SCISSORS) { if (i >= 0) x.run('note.split', { i, at: cutAt(w) }); return; }
+    if (z === TOOL.GLUE) { if (i >= 0) x.run('note.join', { i }); return; }
+    if (z === TOOL.LOUD) return i >= 0 ? x.louder(ev, i) : box(ev);
+    const end = edge(w, touch);
+    if (end >= 0) return onNote(ev, w, end, true);
+    if (i >= 0) { if (drum) U.pad = w.n; return onNote(ev, w, i, false); }
+    if (z === TOOL.PENCIL) return pencil(ev, w);
+    if (z === TOOL.BRUSH) return brush(ev, w);
+    return box(ev);
+  }
+  const cutAt = w => { const k = x.snap() || 1; return Math.round(w.s / k) * k; };
+
+  /** the pointer goes over the grid: its shape, and the ghost of what a press will write. True: it is to be drawn again */
+  function over(ev) {
+    const w = x.where(ev), z = x.tool(), i = x.hit(w), any = ![TOOL.ERASER, TOOL.SCISSORS, TOOL.GLUE, TOOL.LOUD].includes(z), was = JSON.stringify(ghost);
+    const end = any ? edge(w) : -1, empty = i < 0 && end < 0;
+    cv.style.cursor = end >= 0 ? 'ew-resize' : i >= 0 && any ? ev.altKey ? 'copy' : 'move' : own(ev) ? 'crosshair' : SHAPES[z] || 'default';
+    ghost = null;
+    if (empty && !own(ev) && (z === TOOL.PENCIL || z === TOOL.BRUSH)) {
+      const s = cell(w.s), l = z === TOOL.BRUSH ? drum ? 1 : x.snap() || 1 : usual();
+      if (s < x.len(w.n)) ghost = { notes: (z === TOOL.PENCIL && !drum && !mono ? x.pitches(w.n, true) : [w.n]).map(n => (drum ? n : locked(s, [n])[0].n)).map(n => ({ s, n, l: Math.min(l, x.len(n) - s) })), run: z === TOOL.BRUSH };
+    } else if (z === TOOL.SCISSORS && i >= 0 && !drum) { const q = notes()[i], c = cutAt(w); if (c > at(q) && c < at(q) + q.l) ghost = { cut: c, n: q.n }; }
+    else if (z === TOOL.ERASER && i >= 0) ghost = { out: i };
+    return JSON.stringify(ghost) !== was;
+  }
+  return {
+    down, over, edge, write, TOOL,
+    /** what is drawn now: the pattern's notes, or what they will be */
+    /** what a menu's choice would make of it (ui/daw-note-menu.js), or null */
+    preview(l) { shown = l && { on: new Set(), ...l }; },
+    now: () => shown || { notes: notes(), on: new Set(x.sel()), out: new Set(ghost?.out == null ? [] : [ghost.out]) },
+    get ghost() { return shown ? null : ghost; }, get busy() { return !!shown; },
+    away() { const had = !!ghost; ghost = null; return had; }, quit() { shown = null; ghost = null; tap = null; },
+  };
+};
+};
+window.S88DawNoteHands.TOOL = TOOL;
+})();

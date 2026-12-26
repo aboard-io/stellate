@@ -4,6 +4,7 @@
 //   Keys           the chosen sound's keys, or a drum kit's pads, for a finger, a mouse, or the computer's letters. The letters
 //                  play only while the lamp Play from the keys is lit, so they never fight the page's own. What is played can
 //                  be recorded into the chosen part, which goes round while it is
+//                  The note editor has the same keys in its own bar (ui/daw-note-record.js), so what is said here is said once
 //   Loops          four loops of sound: what the chosen sound plays, or the microphone. Press one to record, again to play it,
 //                  again to play over it
 // What is held is kept here, not in what is drawn, so a note still ends when the page is painted under the hand.
@@ -13,7 +14,7 @@ const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops, P = window.S88Plain, { h, icon } = P, knob = window.S88Controls.control, S = () => M.song;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), LETTERS = 'awsedftgyhujkolp', DRUMS = 'qwertyuiasdfghjk', NAMES = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'];
-const K = { type: false, touch: 100, oct: {}, src: 'sound', bars: 1 }, held = new Map(); // (held: what holds it, a letter or a finger: { t, n })
+const K = { type: false, touch: 100, oct: {}, src: 'sound', bars: 1, count: 1 }, held = new Map(); // (held: what holds it, a letter or a finger: { t, n })
 let G = null; // (the page's helpers, as last given)
 
 document.head.append(h('style', null, `
@@ -40,12 +41,22 @@ const letGo = () => { for (const id of [...held.keys()]) up(id); };
 /** the C the letters start from: near where the sound plays, until it is moved */
 const base = t => K.oct[t] ?? clamp(Math.floor((G.homeNote(S().tracks[t]) - 4) / 12) * 12, 12, 84);
 const shift = d => { const t = G.U.t; letGo(); K.oct[t] = clamp(base(t) + 12 * d, 0, 96); G.paint(); };
-const typing = on => { K.type = on; if (!on) letGo(); };
+const louder = by => { K.touch = clamp(K.touch + by, 1, 127); G.paint(); };
+let turned = -1e9; // (when they were switched on: the page shows it a moment after)
+const typing = on => { K.type = on; turned = performance.now(); if (!on) letGo(); };
 // the letters: taken before the page's own keys, and only while the lamp is lit and on the page
 window.addEventListener('keydown', e => {
-  if (!K.type || e.metaKey || e.ctrlKey || e.altKey || !G) return; const lamp = document.querySelector('[data-k=playkeys]'); if (!lamp || document.body.classList.contains('roomed') || document.querySelector('.pl-pop') || G.handAt?.(e) === 'browser') return letGo();
-  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return; const c = e.key.toLowerCase(), t = G.U.t, i = (drum(t) ? DRUMS : LETTERS).indexOf(c); if (c.length !== 1 || i < 0 && !(!drum(t) && (c === 'z' || c === 'x'))) return;
-  e.preventDefault(); e.stopPropagation(); if (e.repeat) return; if (i < 0) return shift(c === 'z' ? -1 : 1); if (drum(t) && i >= Math.min(16, (S().tracks[t].kit || []).length)) return; down('key' + e.code, t, drum(t) ? i : base(t) + i, K.touch);
+  if (!K.type || e.metaKey || e.ctrlKey || e.altKey || !G) return; if (!document.querySelector('[data-letters]') && performance.now() - turned > 500 || document.body.classList.contains('roomed') || document.querySelector('.pl-pop') || G.handAt?.(e) === 'browser') return letGo();
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  const c = e.key.toLowerCase(), t = G.U.t, i = (drum(t) ? DRUMS : LETTERS).indexOf(c);
+  if (!/^[a-z]$/.test(c)) return;
+  // (every letter is the keyboard's while it is on: one that plays nothing runs nothing else either)
+  e.preventDefault(); e.stopPropagation();
+  if (c === 'c' || c === 'v') return louder(c === 'c' ? -10 : 10);
+  if (e.repeat) return;
+  if (i < 0) { if (!drum(t) && (c === 'z' || c === 'x')) shift(c === 'z' ? -1 : 1); return; }
+  if (drum(t) && i >= Math.min(16, (S().tracks[t].kit || []).length)) return;
+  down('key' + e.code, t, drum(t) ? i : base(t) + i, K.touch);
 }, true);
 window.addEventListener('keyup', e => up('key' + e.code), true); window.addEventListener('blur', letGo);
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { if (held.has('p' + e.pointerId) || fingers.has(e.pointerId)) { fingers.delete(e.pointerId); up('p' + e.pointerId); if (!fingers.size) P.dragging = false; } }, true);
@@ -97,6 +108,7 @@ function emptyFor(k, t, cur) {
 }
 /** the part goes round, with what is played written into it. The page's own repeat is put on, so its button says so too */
 async function record() { const { U, act, play, playing, say, paint } = G;
+  if (counting) return stopCount();
   if (recording()) { C.exec('transport.rec'); return paint(); }
   const was = S().tracks[U.t].cur;
   if (G.patAt(U.k, U.t) < 0) emptyFor(U.k, U.t, was);
@@ -110,14 +122,75 @@ async function record() { const { U, act, play, playing, say, paint } = G;
   if (playing()) play();
   for (let i = 0; i < 80 && playing(); ++i) await new Promise(r => setTimeout(r, 25));
   U.loop = true;
+  if (K.count && !await countIn(x)) return paint();
+  const ahead = early.filter(q => performance.now() - q.when < 220); // (a hand that comes in just before the first beat means the first beat)
   play();
   C.exec('transport.rec');
+  if (recording()) for (const q of ahead) first(q, x, p);
   if (!recording()) say(msg('playing-it-can-t-record-here'));
   paint();
 }
 
-/** for the bar's Record (ui/daw-tracks.js) */
-window.S88DawRecord = { on: recording, notes(g) { G = g; return record(); } };
+// ---- the bars that are counted before it: a click on every beat, and its number on the page. It is the page's own click, as nothing plays yet
+let counting = null, early = [], ac = null;
+function click(high) {
+  if (!window.AudioContext) return;
+  ac ||= new AudioContext();
+  ac.resume();
+  const o = ac.createOscillator(), v = ac.createGain(), now = ac.currentTime;
+  o.frequency.value = high ? 1760 : 1175;
+  v.gain.setValueAtTime(0.22, now);
+  v.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+  o.connect(v).connect(ac.destination);
+  o.start();
+  o.stop(now + 0.06);
+}
+/** true when all of it has been counted, false when Record was pressed again meanwhile */
+function countIn(t) {
+  const m = S().meter || { num: 4, den: 4 }, beats = m.num || 4, all = K.count * beats, each = 60000 / (S().bpm || 120) * 4 / (m.den || 4), t0 = performance.now() + 30;
+  early = [];
+  return new Promise(done => {
+    counting = { t, left: all, beat: 0, timer: 0, done };
+    const beat = k => {
+      if (k === all) { counting = null; told(); return done(true); }
+      Object.assign(counting, { left: Math.ceil((all - k) / beats), beat: k % beats + 1 });
+      click(k % beats === 0);
+      told();
+      counting.timer = setTimeout(beat, t0 + (k + 1) * each - performance.now(), k + 1);
+    };
+    counting.timer = setTimeout(beat, 30, 0);
+    G.paint();
+  });
+}
+const told = () => { for (const e of document.querySelectorAll('[data-count]')) e.textContent = counting?.beat ? String(counting.beat) : ''; };
+function stopCount() { const { timer, done } = counting; clearTimeout(timer); counting = null; told(); done(false); G.U.loop = false; G.paint(); }
+/** a note that began just before the first beat is written on it, as long as it is held */
+function first(q, t, p) {
+  const tr = S().tracks[t], began = performance.now(), n = tr.mode === 3 ? M.padOfKey(tr, q.key) : q.key;
+  q.gone = () => {
+    const pat = S().tracks[t]?.patterns[p], long = (performance.now() - began) / (60000 / S().bpm) * G.perBar(tr) / 4;
+    if (!pat || n < 0) return;
+    C.exec('note.add', { notes: [{ s: 0, n, l: tr.mode === 3 ? 1 : clamp(Math.round(long), 1, pat.len), v: q.v }] });
+  };
+  if (q.up) q.gone();
+}
+/** all that is played by hand, on a MIDI keyboard, the screen or the letters: (key, loudness or 0) */ const ears = [];
+const heardKey = M.playedKey;
+M.playedKey = (t, key, v, ...more) => {
+  heardKey?.(t, key, v, ...more);
+  if (mute) return;
+  if (v && counting) early.push({ key, v, when: performance.now() });
+  if (!v) for (const q of early) if (q.key === key && !q.up) { q.up = true; q.gone?.(); }
+  for (const f of ears) f(key, v);
+};
+let mute = false;
+/** those who want to know that Record was pressed */ const starts = [];
+
+/** for the bar's Record (ui/daw-tracks.js), and for the note editor's own keys (ui/daw-note-record.js) */
+window.S88DawRecord = { on: () => recording() || !!counting, notes(g) { G = g; if (!recording() && !counting) for (const f of starts) f(); return record(); }, began(f) { starts.push(f); },
+  use(g) { G = g; }, K, typing, shift, base, letGo, counting: () => counting, told, listen(f) { ears.push(f); },
+  /** what is only sounded, and not played by a hand */ aside(f) { mute = true; try { return f(); } finally { mute = false; } },
+  keys: (t, W, c) => drum(t) ? pads(t, W, c) : piano(t, W, c) };
 
 // ======================================================================= the loops
 const WORD = window.S88L10n.table(() => ({
@@ -161,7 +234,7 @@ const PIC = { remix: () => { const c = ['#b8740a', '#cf5522', '#27855a', '#1b7d9
 window.S88Daw.plug('moves', g => {
   G = g; const { U, nice, color, act } = g, t = U.t, tr = S().tracks[t], name = nice(tr.name), c = color(t), rec = recording(), list = [], lamp = g.Z.lamp;
   if (g.enter) { const door = (id, title, words, to) => h('button', { type: 'button', class: 'py-room', 'data-k': 'door' + id, onclick: () => { letGo(); g.enter(to || 'room:' + id); } }, h('span', { style: { display: 'contents' }, html: PIC[id]() }), h('span', null, h('b', null, title), words)); list.push({ id: 'live', name: msg('playing-play-it-live'), sections: [{ w: [3, 3, 4], body: () => h('div', { class: 'py-rooms' }, door('remix', msg('rooms-remix'), msg('playing-start-the-song-s-parts-by')), door('decks', msg('rooms-decks'), msg('playing-two-songs-and-a-fader-between')), door('tape', msg('playing-tape-room'), msg('playing-tape-room-about'), 'lab:tape-table')) }] }); }
-  if (plays(t)) { const letters = lamp(msg('playing-play-from-the-keys'), K.type, g.Z.LIGHT.in, { 'data-k': 'playkeys', title: msg('playing-keyboard-hint', { name, mode: drum(t) ? 'drums' : 'notes' }), onclick: () => { typing(!K.type); g.paint(); } });
+  if (plays(t)) { const letters = lamp(msg('playing-play-from-the-keys'), K.type, g.Z.LIGHT.in, { 'data-k': 'playkeys', 'data-letters': '', title: msg('playing-keyboard-hint', { name, mode: drum(t) ? 'drums' : 'notes' }), onclick: () => { typing(!K.type); g.paint(); } });
     const step = (d, w, ic) => h('button', { type: 'button', class: 'pl-b', 'aria-label': w, onclick: () => shift(d) }, icon(ic, 13)), oct = !drum(t) && h('span', { class: 'py-oct' }, step(-1, msg('playing-control-an-octave-down'), 'back1'), window.S88MusicLabels.noteName(base(t), true), step(1, msg('playing-control-an-octave-up'), 'fwd'));
     list.push({ id: 'keys', name, acts: [oct, letters], actsW: oct ? 236 : 146, sections: [{ w: [5, 7, 9], body: W => drum(t) ? pads(t, W, c) : piano(t, W, c) }],
       more: () => [{ name: msg('playing-how-it-plays'), list: [knob({ id: 'pyt', label: msg('playing-letters-loudness'), min: 1, max: 127, def: 100, value: K.touch, hue: 'level', shape: 'cap', color: c, set: v => { K.touch = Math.round(v); }, done: g.paint }),
