@@ -91,11 +91,11 @@ fi
 OBJS=""; for n in $SRCS; do OBJS="$OBJS $OBJ/$n.o"; done
 OBJS="$OBJS $(ls $OBJ/musl/*.o | tr '\n' ' ') $OBJ/pocketfft.o $OBJ/yyjson.o"
 # (nothing compiled and the module newer than every object, post.js and this script: nothing to link)
-if [ -z "$STALE" ] && [ -f "${OUT_BASE}.wasm" ] && [ -z "$(find $OBJ/*.o wasm/post.js wasm/build.sh -newer "${OUT_BASE}.wasm" 2>/dev/null)" ]; then
+if [ -z "$STALE" ] && [ -f "${OUT_BASE}.wasm" ] && [ -z "$(find $OBJ/*.o wasm/post.js wasm/started.js wasm/build.sh -newer "${OUT_BASE}.wasm" 2>/dev/null)" ]; then
   echo "up to date"; ls -l "${OUT_BASE}.js" "${OUT_BASE}.wasm"; exit 0
 fi
 $EMCC $CFLAGS -fexceptions -fwasm-exceptions $OBJS \
-  --extern-post-js wasm/post.js -o "${OUT_BASE}.js" \
+  --post-js wasm/started.js --extern-post-js wasm/post.js -o "${OUT_BASE}.js" \
   -sMODULARIZE=1 -sEXPORT_NAME=S88Engine -sENVIRONMENT=web,worker,node $THREAD_FLAGS \
   -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=2MB \
   -sFILESYSTEM=0 -sINCOMING_MODULE_JS_API=wasmBinary,locateFile,print,printErr \
