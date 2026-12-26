@@ -5,7 +5,7 @@
 (function (W) {
 'use strict';
 const down = new Set(); // the fingers on the glass, by pointer
-/** @type {{ id: number, move?: (e: PointerEvent) => void, end?: (e: PointerEvent) => void, cancel?: () => void, song: any } | null} */
+/** @type {{ id: number, move?: (e: PointerEvent) => void, end?: (e: PointerEvent) => void, cancel?: () => void, mark: any, song: any } | null} */
 let now = null;
 let several = false, clearing = 0;
 const free = new Set();
@@ -19,15 +19,16 @@ const free = new Set();
 function start(e, o = {}) {
   if (several || down.size > 1) return null;
   cancel();
-  now = { id: e.pointerId, song: W.S88Doc.provisional(), ...o };
+  now = { id: e.pointerId, mark: W.S88Doc.mark(), song: W.S88Doc.provisional(), ...o };
   if (!o.waits) W.S88Plain.dragging = true;
   return now;
 }
-/** let go of: what it did is one with the song now */
+/** let go of: what it did is one with the song now, and one step */
 function finish(/** @type {any} */ e) {
   const was = now;
   if (!was) return;
   now = null;
+  W.S88Doc.gather(was.mark);
   was.song.keep();
   W.S88Plain.dragging = false;
   was.end?.(e);
