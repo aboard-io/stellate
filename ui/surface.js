@@ -485,7 +485,7 @@ function toWorld(hash) {
   const go = async id => {
     await travel(id);
     // (it sets out in the next frame or the one after)
-    const frame = () => new Promise(requestAnimationFrame), map = [...app.stage.frames.values()].find(f => f.view === 'map')?.body?.map;
+    const frame = () => new Promise(requestAnimationFrame), map = theMap();
     await frame();
     do await frame(); while (map?.model.moving);
   };
@@ -857,6 +857,10 @@ const places = q => {
   })(JSON.parse(shape), '');
   return out;
 };
+/** the map itself, when the window has one */
+const theMap = () => [...app.stage.frames.values()].find(f => f.view === 'map')?.body?.map;
+/** how near the map is: how many windows wide all of it would be. The song's own page is always 1 */
+const across = () => { const map = mapped() && theMap(); return map ? Math.round(100 * map.view.z / map.el.clientWidth) / 100 : 1; };
 A.nav = {
   song() { offMap(); leave(); if (/map/.test(app.shell.name)) shell('classic'); },
   library(shelf) { finder.open(shelf, ''); },
@@ -875,8 +879,8 @@ A.nav = {
   },
   bars: by => bars.zoom(by),
   zoom(by) {
-    const key = [...app.keys].find(([, n]) => n === (by > 1 ? 'map.nearer' : 'map.further'));
-    return key && $('.za-map')?.dispatchEvent(new KeyboardEvent('keydown', { key: key[0], bubbles: true }));
+    const map = mapped() && theMap(), r = map && map.el.getBoundingClientRect();
+    return !!map && map.run('eye.zoom', { factor: by, x: r.width / 2, y: r.height / 2 }) !== false;
   },
   found: (count, names) => count ? msg('library-found', { count, names }) : msg('app-nothing-found'),
   /** (on the map the library is there too) */
@@ -885,7 +889,7 @@ A.nav = {
     // (the library beside the song is not where one is)
     const beside = !mapped() && !small(), is = id => beside && id === 'library' ? null : id;
     const id = room?.id || is(app.state.front) || editing() || is(app.chosen) || 'song';
-    return { view: app.shell.effective.replace(/^.*:/, ''), at: id, name: app.thing(id)?.name || '', open: !!room || mapped() && !!app.state.front, zoom: 1 };
+    return { view: app.shell.effective.replace(/^.*:/, ''), at: id, name: app.thing(id)?.name || '', open: !!room || mapped() && !!app.state.front, zoom: across() };
   },
 };
 
@@ -1294,8 +1298,11 @@ function make() {
   app.on('fault', f => console.error('atlas', f));
 }
 /** what the library says of itself, in the language of the page */
-const words = () => Object.fromEntries(Object.keys(Places.shells())
-  .map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-song')]));
+const words = () => ({
+  ...Object.fromEntries(Object.keys(Places.shells()).map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-song')])),
+  // (what is behind a room, when its cross is read out: "Back to the song")
+  get all() { return mapped() ? 'everything' : msg('export-file-song'); },
+});
 let size = '';
 function sized() {
   const { style, classList } = document.documentElement;

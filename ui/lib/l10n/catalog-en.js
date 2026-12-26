@@ -5462,6 +5462,7 @@ parts-reduction = What its gate and compressor take off now
 parts-release = Release
 parts-s = S
 parts-put-up-two-microphones = Put up two microphones
+parts-take-the-microphones-down = Take the microphones down
 parts-solo-button = Solo { $value }
 parts-takes-away-everything-over-it = Takes away everything over it
 parts-takes-away-everything-under-it = Takes away everything under it

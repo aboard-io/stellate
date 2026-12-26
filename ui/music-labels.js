@@ -258,7 +258,7 @@ function nameIn(name, fits) {
   const [, words, number] = /** @type {RegExpMatchArray} */ (text.match(/^(.*?)\s*(\d*)$/)), all = words.split(/\s+/), first = [...(all[0] || '')][0] || '';
   // (how a word begins: Ch, Br, V, and Out, Int. With no number one letter says too little: Gui, Bui)
   const begins = words.match(/^[^aeiouy\d\s]+(?=[aeiouy])/i)?.[0] || words.match(/^[aeiouy][a-z]{1,2}/i)?.[0] || first;
-  const shorter = number ? [begins.slice(0, 3) + ' ' + number, first + number] : [...all.slice(0, -1).map((_, i) => all.slice(0, all.length - 1 - i).join(' ')), begins.length > 1 ? begins.slice(0, 3) : [...(all[0] || '')].slice(0, 3).join(''), begins.slice(0, 3), first];
+  const shorter = number ? [begins.slice(0, 3) + ' ' + number, first + number, first] : [...all.slice(0, -1).map((_, i) => all.slice(0, all.length - 1 - i).join(' ')), begins.length > 1 ? begins.slice(0, 3) : [...(all[0] || '')].slice(0, 3).join(''), begins.slice(0, 3), first];
   return shorter.find(q => q && fits(q)) || '';
 }
 /** as many whole things of a list as there is room for, one after another: chords, which mean something else when they are cut */

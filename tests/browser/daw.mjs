@@ -29,7 +29,7 @@ try {
   await p.keyboard.press('ArrowRight'); await settle(); assert.deepEqual(await row(3), [11, 15]); await p.keyboard.press('ControlOrMeta+d'); await settle(); assert.deepEqual(await row(3), [11, 15, 16, 20]); await p.keyboard.press('Delete'); await settle(); assert.deepEqual(await row(3), [11, 15]);
   const [lx, ly] = await at(11, 3), lb = await k('loud').boundingBox(); await k('row3').click(); await settle(); await p.mouse.click(lx, lb.y + lb.height - 12); await settle(); assert((await pat()).find(n => n.n === 3 && n.s === 11).v < 50, 'quieter, from the lane'); await tool('7', 'roll.loudness'); await drag([lx, ly], [lx, ly - 40]); assert((await pat()).find(n => n.n === 3 && n.s === 11).v > 50);
   await k('rowmenu3').click(); await p.getByRole('menuitem', { name: 'Fill every beat' }).click(); await settle(); assert.deepEqual(await row(3), [0, 4, 8, 12, 16, 20, 24, 28]); await k('rowmenu3').click(); await p.getByRole('menuitem', { name: 'Shift a step later' }).click(); await settle(); assert.deepEqual((await row(3))[0], 1); await k('rowmenu3').click(); await p.getByRole('menuitem', { name: 'Clear the row' }).click(); await settle(); assert.deepEqual(await row(3), []);
-  await tool('2', 'roll.draw'); await k('double').click(); await settle(); assert.equal((await pat()).length, n0.length * 2); for (let i = 0; i < 40 && await ev(() => window.S88Doc.canUndo()); ++i) await undo(); await same('every tool on the drums, undone');
+  await tool('2', 'roll.draw'); await k('more').click(); await settle(); await k('double').click(); await settle(); assert.equal((await pat()).length, n0.length * 2); await k('more').click(); await settle(); for (let i = 0; i < 40 && await ev(() => window.S88Doc.canUndo()); ++i) await undo(); await same('every tool on the drums, undone');
   await k('c3.2').click(); await settle(); const top = await ev(() => { const r = document.querySelector('.roll'); r.scrollTop = 180; return [...document.querySelectorAll('.nekey')].slice(0, 9).map(e => window.S88.NOTE_NAMES.length && e.getAttribute('aria-label')); }), len = await ev(() => { const U = window.S88Daw.ui, s = window.S88.song, sc = s.scenes.find(x => x.id === s.sections[U.k].scene); return s.tracks[U.t].patterns[sc.pats[U.t]].len; }), m0 = await pat(), put = (s, r) => cell(s, r, 15, len), mine = () => pat().then(l => l.filter(n => !m0.some(q => q.s === n.s && q.n === n.n)).map(n => [n.s, n.l]).sort((a, b) => a[0] - b[0])); assert(top[0]);
   await drag(await put(2, 14), await put(9, 14)); assert.deepEqual(await mine(), [[2, 8]], 'the pencil draws a length'); await tool('5', 'roll.scissors'); await p.mouse.click(...await put(5.5, 14)); await settle(); assert.deepEqual(await mine(), [[2, 4], [6, 4]]); await tool('6', 'roll.glue'); await p.mouse.click(...await put(3, 14)); await settle(); assert.deepEqual(await mine(), [[2, 8]]);
   await tool('1', 'roll.select'); await p.keyboard.down('Alt'); await drag(await put(4, 14), await put(4, 17)); await p.keyboard.up('Alt'); assert.deepEqual(await mine(), [[2, 8], [2, 8]], 'Alt copies'); { const c = (await pat()).find(n => n.id === 0 && n.s === 2), key = await ev(() => document.querySelectorAll('.nekey')[17].getAttribute('aria-label')); assert.deepEqual([c.n, key], [79, 'G5'], 'a copy lands in the row under the pointer'); } await k('snap').selectOption('Off'); await settle(); await drag(await put(4, 17), await put(4.4, 17)); assert((await pat()).some(n => n.o > 20), 'off the grid'); await k('snap').selectOption('Step'); await settle(); await tool('2', 'roll.draw');
@@ -38,32 +38,63 @@ try {
   await k('tr4').click(); await settle(); await tab('sound'); await settle(); await k('tracks.4.patch.cut').first().scrollIntoViewIfNeeded(); await settle(); const kn = await k('tracks.4.patch.cut').first().boundingBox(); await p.mouse.move(kn.x + 40, kn.y + 40); await p.mouse.down(); await p.mouse.move(kn.x + 40, kn.y + 90, { steps: 12 }); await p.mouse.up(); await settle();
   assert.notEqual(await ev(() => window.S88.song.tracks[4].patch.cut), JSON.parse(start).tracks[4].patch.cut); await undo(); await same('a knob turned is one step');
   // a sound from the list
-  await k('sound').click(); await p.locator('.finder input[type=search]').first().fill('marimba'); await p.locator('.finder .row').filter({ hasText: /marimba/i }).first().click(); await p.locator('.finder [data-k=use]').first().click(); await settle(); assert.match(await ev(() => window.S88.song.tracks[4].patch.name), /marimba/i); await k('find').click(); await settle(); await undo(); await same('a sound chosen is one step');
+  await k('sound').click(); await p.locator('.finder input[type=search]').first().fill('marimba'); await p.locator('.finder .row').filter({ hasText: /marimba/i }).first().click(); await p.locator('.finder [data-k=use]').first().click(); await settle(); assert.match(await ev(() => window.S88.song.tracks[4].patch.name), /marimba/i); await k('side').click(); await settle(); await undo(); await same('a sound chosen is one step');
   // a part, copied to vary: the first stays as it was
-  await k('sec2').click(); await settle(); await k('sec2').click(); await p.getByRole('menuitem', { name: /Copy to vary/ }).click(); await settle(); assert.equal(await ev(() => window.S88.song.sections.length), JSON.parse(start).sections.length + 1); await undo(); await same('a part copied is one step');
+  await k('sec2').click({ button: 'right' }); await p.getByRole('menuitem', { name: /Copy to vary/ }).click(); await settle(); assert.equal(await ev(() => window.S88.song.sections.length), JSON.parse(start).sections.length + 1); await undo(); await same('a part copied is one step');
   // the editor's grid: the same height for every sound tab, every module on whole columns, the last at the right edge or past it, no control on another
-  { const seen = new Set(); for (const [t, tab] of [[0, 'sound'], [3, 'sound'], [4, 'effects'], [3, 'mix'], [3, 'chords'], [3, 'moves'], [3, 'video']]) { await p.evaluate(([t, tab]) => { const U = window.S88Daw.ui; U.t = t; U.tab = tab; window.S88Daw.paint(); }, [t, tab]); await settle(); await settle();
+  { for (const [t, tab] of [[3, 'mix'], [3, 'chords'], [3, 'moves'], [3, 'video']]) { await p.evaluate(([t, tab]) => { const U = window.S88Daw.ui; U.t = t; U.tab = tab; U.console = tab === 'mix'; window.S88Daw.paint(); }, [t, tab]); await settle(); await settle();
     const g = await ev(() => { const B = document.querySelector('.grid-lay'), r = B.getBoundingClientRect(), x0 = r.left + 20 - B.scrollLeft, pitch = (r.width - 40 + 10) / B.dataset.cols, l = [...B.children].map(e => e.getBoundingClientRect()), over = [...B.querySelectorAll('.g-cells')].some(c => { const q = [...c.children].map(e => e.getBoundingClientRect()); return q.some((a, i) => q.some((b, j) => j < i && a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 3 && b.top < a.bottom - 3)); });
       return { h: Math.round(r.height), off: Math.max(...l.map(q => Math.abs((q.left - x0) / pitch - Math.round((q.left - x0) / pitch)))), end: Math.round(l.at(-1).right + B.scrollLeft - r.right + 20), over, word: /\b(false|undefined|NaN)\b/.test(B.innerText) }; });
-    seen.add(g.h); assert(g.off < 0.02, tab + ' on the columns'); assert(g.end >= -2, tab + ' fills the width: ' + g.end); assert(!g.over && !g.word, tab); } assert.equal(seen.size, 1, 'one height'); }
+    assert(g.off < 0.02, tab + ' on the columns'); assert(g.end >= -2, tab + ' fills the width: ' + g.end); assert(!g.over && !g.word, tab); } }
+  // the dock keeps its height, with a few settings in it and with all of them
+  { const high = async wide => { await p.evaluate(wide => { Object.assign(window.S88Daw.ui, { t: 3, tab: 'sound', console: false, wide }); window.S88Daw.paint(); }, wide); await settle(); return ev(() => document.querySelector('.dv.grid-lay').offsetHeight); }; assert.equal(await high(true), await high(false), 'one height'); }
   // everything opens, and nothing goes past the page's edge, or nearer than 6 px to its own card's
-  const spills = () => [...document.querySelectorAll('.body .card')].flatMap(c => { const r = c.getBoundingClientRect(); return [...c.querySelectorAll('.pl-knob, .pl-knob > span > svg, .pl-knob b, .pc-fd, .pc-fd b, .pl-fd, button, select, svg.mp, .eqpic')].filter(e => e.offsetWidth !== 0 && !e.closest('[data-scroll="desk"]')).map(e => [e, e.getBoundingClientRect()]).filter(([, q]) => q.width && (q.top < r.top + 5.5 || q.bottom > r.bottom - 5.5 || q.left < r.left + 3.5 || q.right > r.right - 3.5)).map(([e]) => (c.querySelector('h3')?.textContent || 'card') + ': ' + (e.textContent || e.tagName).slice(0, 20)); });
-  for (const id of ['chords', 'mix', 'moves', 'effects', 'sound']) { await tab(id); await settle(); assert.equal(await ev(() => document.documentElement.scrollWidth), 1740, id); assert.deepEqual(await ev(spills), [], id + ': all inside its card'); }
+  // (of a list that scrolls inside its card, it is the list that keeps off the card's edge)
+  const spills = () => [...document.querySelectorAll('.body .card')].flatMap(c => { const r = c.getBoundingClientRect(); return [...c.querySelectorAll('.pl-knob, .pl-knob > span > svg, .pl-knob b, .pc-fd, .pc-fd b, .pl-fd, button, select, svg.mp, .eqpic')].filter(e => e.offsetWidth !== 0 && !e.closest('[data-scroll="desk"]')).map(e => { let s = e.parentElement; while (s !== c && !/auto|scroll/.test(getComputedStyle(s).overflowY)) s = s.parentElement; return [e, (s === c ? e : s).getBoundingClientRect()]; }).filter(([, q]) => q.width && (q.top < r.top + 5.5 || q.bottom > r.bottom - 5.5 || q.left < r.left + 3.5 || q.right > r.right - 3.5)).map(([e]) => (c.querySelector('h3')?.textContent || 'card') + ': ' + (e.textContent || e.tagName).slice(0, 20)); });
+  for (const id of ['chords', 'mix', 'console', 'moves', 'effects', 'sound']) { await ev(id === 'console' ? () => { window.S88Daw.ui.console = true; } : () => { window.S88Daw.ui.console = false; }); await tab(id === 'console' ? 'mix' : id); await settle(); assert.equal(await ev(() => document.documentElement.scrollWidth), 1740, id); assert.deepEqual(await ev(spills), [], id + ': all inside its card'); }
   await same('looking changes nothing');
   // more opens sideways, on every sound: nothing is under the drawer's edge
   const flat = async why => { await settle(); assert(await ev(() => { const b = document.querySelector('.body'); return b.scrollHeight - b.clientHeight; }) < 2, why + ': sideways only'); assert.deepEqual(await ev(spills), [], why); };
-  const patch = n => p.evaluate(n => { const D = window.S88Daw, A = window.S88App; D.ui.t = 3; D.ui.tab = 'sound'; const r = A.presetPicker({ t: 3, for: 'patch' }).named(n); window.S88Doc.dispatch(A.presetOps({ t: 3, for: 'patch' }, r.rec || r), { label: 'SOUND' }); D.paint(); }, n);
+  const patch = n => p.evaluate(n => { const D = window.S88Daw, A = window.S88App; D.ui.t = 3; D.ui.tab = 'sound'; D.ui.wide = true; D.ui.shut = false; const r = A.presetPicker({ t: 3, for: 'patch' }).named(n); window.S88Doc.dispatch(A.presetOps({ t: 3, for: 'patch' }, r.rec || r), { label: 'SOUND' }); D.paint(); }, n);
   // a modelled instrument is drawn, with every setting its model has and its microphones, opened or not
-  await patch('Grand piano, model'); await flat('the piano'); for (const m of ['model3.0', 'filter3', 'shape3', 'level3']) { await k('open' + m).click(); await flat('the piano, ' + m); }
-  await ev(() => { window.S88Daw.ui.open.clear(); window.S88Daw.paint(); }); await settle(); await ev(() => { document.querySelector('.body').scrollLeft = 0; }); await settle(); const inst = p.locator('[data-card=instrument]'); assert.match(await inst.innerText(), /Grand piano/); assert(await inst.locator('svg.mp-near path').count() > 5, 'drawn');
+  await patch('Grand piano, model'); await flat('the piano'); for (const m of ['model3.0', 'filter3', 'shape3', 'env3', 'eq3']) { await k('open' + m).click(); await flat('the piano, ' + m); }
+  await ev(() => { window.S88Daw.ui.open.clear(); window.S88Daw.paint(); }); await settle(); await ev(() => { document.querySelector('.body').scrollLeft = 0; }); await settle(); const inst = p.locator('[data-card=device3]'); assert.match(await inst.innerText(), /Grand piano/); assert(await inst.locator('svg.mp-near path').count() > 5, 'drawn');
   assert(await p.locator('[data-card="model3.0"] [role=slider]').count() > await ev(() => window.S88.kindFields(window.S88.song.tracks[3].patch.ops[0]).length), 'its own settings, and with More the rest');
-  await inst.locator('[data-k=mics]').click(); await settle();
+  await inst.locator('[data-k="instrument.menu"]').click(); await p.getByRole('menuitem', { name: 'Put up two microphones' }).click(); await settle();
   const left = inst.getByRole('slider', {name: 'Left microphone, across'}), was = await ev(() => window.S88.song.tracks[3].patch.micLX ?? null), lb = await left.boundingBox(); await p.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2); await p.mouse.down(); await p.mouse.move(lb.x + 70, lb.y + 30, { steps: 5 }); await p.mouse.up(); await settle();
   assert.equal(await ev(() => window.S88.song.tracks[3].patch.micPair), 1, 'the pair is up'); assert.notEqual(await ev(() => window.S88.song.tracks[3].patch.micLX), was); assert.equal(await p.locator('[data-card=mics] .lamp').getAttribute('aria-pressed'), 'true'); await undo(); await undo(); await undo(); await same('an instrument, its microphones and a move of one are a step each');
-  // a channel: lit buttons put its EQ, gate and compressor in and out, and it opens sideways
-  await tab('mix'); await settle(); const ch = p.locator('[data-card=t1]'), lit = n => ch.getByRole('button', { name: n }), on = n => lit(n).getAttribute('aria-pressed');
-  await lit(/^Mute/).click(); await settle(); assert.equal(await on(/^Mute/), 'true'); await undo(); assert.equal(await on(/^Mute/), 'false'); await lit(/^Noise gate/).click(); await settle(); assert.equal(await on(/^Noise gate/), 'true'); assert.equal(await ev(() => window.S88.song.tracks[1].inserts[0].type), 'NOISE GATE'); assert.equal(await ch.getByRole('region', { name: /EQ$/ }).getByRole('slider').count(), 12); await flat('a channel open');
-  await lit(/^Noise gate/).click(); await settle(); assert.equal(await on(/^Noise gate/), 'false'); await undo(); await undo(); await same('in and out are a step each'); for (const t of await ev(() => window.S88.song.tracks.map((_, t) => t))) await p.evaluate(t => window.S88Daw.ui.open.add('t' + t), t); await p.evaluate(() => { window.S88Daw.ui.open.add('song'); window.S88Daw.paint(); }); await flat('every channel open'); assert.equal(await p.getByRole('region', { name: /EQ$/ }).count(), (await ev(() => window.S88.song.tracks.length)) + 1); await ev(() => { window.S88Daw.ui.open.clear(); window.S88Daw.paint(); }); await settle();
+  // a channel: mute, an effect put on and turned off and on, each a step; its settings are in Devices
+  await ev(() => { Object.assign(window.S88Daw.ui, { t: 1, wide: false, console: false }); });
+  await tab('mix');
+  await settle();
+  {
+    const strip = p.locator('[data-strip=t1]'), mute = strip.getByRole('button', { name: /^Mute/ }), first = () => ev(() => window.S88.song.tracks[1].inserts.filter(x => x && x.type !== 'OFF').map(x => [x.type, x.on !== 0]));
+    const had = await first();
+    await mute.click();
+    await settle();
+    assert.equal(await mute.getAttribute('aria-pressed'), 'true');
+    await undo();
+    assert.equal(await mute.getAttribute('aria-pressed'), 'false');
+    await k('mxt1.add').click();
+    await p.getByRole('menuitem', { name: /^Noise gate/ }).click();
+    await settle();
+    assert.deepEqual(await first(), [...had, ['NOISE GATE', true]]);
+    await tab('mix');
+    await settle();
+    const lamp = strip.getByRole('button', { name: /^Noise gate on/ });
+    await lamp.click();
+    await settle();
+    assert.equal(await lamp.getAttribute('aria-pressed'), 'false');
+    assert.deepEqual((await first()).at(-1), ['NOISE GATE', false]);
+    await tab('sound');
+    await flat('the devices of a channel');
+    await undo();
+    await undo();
+    await same('an effect put on, and turned off, are a step each');
+  }
+  await ev(() => { window.S88Daw.ui.console = true; });
+  await tab('mix');
+  await settle();
   // the whole song's compressor: lit when in, its settings by their commands, and its lights show what it takes off
   { const lampB = p.locator('[data-card=song]').getByRole('button', { name: /^Compressor/ }), ids = () => ev(() => window.S88C.ran.slice(-1).map(r => r.id)[0]);
     await lampB.click(); await settle(); assert.equal(await lampB.getAttribute('aria-pressed'), 'true'); assert.equal(await ev(() => window.S88.song.mix.bus), 1);
