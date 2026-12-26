@@ -11,6 +11,8 @@
 namespace s88 {
 
 size_t jsonValues(std::string_view text); // how many values and names a text of JSON has, or more
+// the letters of it that go to one, rounded down so the reader's first block does for them all (JsonRatio.h)
+inline unsigned jsonRatio(size_t text, size_t values) { return unsigned(text / (values + 4) > 1 ? text / (values + 4) : 1); }
 
 class Json {
 public:

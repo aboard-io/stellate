@@ -339,7 +339,7 @@ size_t jsonValues(std::string_view text) {
 
 Json Json::parse(std::string_view text, bool* ok) {
 #ifdef __EMSCRIPTEN__
-    s88_json_ratio = text.size() < 4096 ? 6 : unsigned(std::max(size_t(1), text.size() / (jsonValues(text) + 4)));
+    s88_json_ratio = text.size() < 4096 ? 6 : jsonRatio(text.size(), jsonValues(text));
 #endif
     yyjson_read_err err {};
     // YYJSON_READ_NOFLAG is strict RFC 8259: trailing junk, comments, NaN and Inf are refused.
