@@ -31,6 +31,15 @@ test('wheels that touch go opposite ways and as far, a belt joins turns, and a r
   const q = T.trains({ ...s, things: s.things.map(o => (o.slot === 3 ? { ...o, set: { COUNT: T.asked(T.dial(T.kind('pegwheel'), 'COUNT'), 16) } } : o)) }); assert.equal(q[3].ratio, 2, 'a belt makes it turn as often, so a rim twice as long goes twice as far');
   const ring = T.trains({ things: [0, 1, 2].map(i => ({ slot: i, kind: 'mainspring', x: Math.cos(i * 2.0944) * 2 * r(10) / Math.sqrt(3), y: Math.sin(i * 2.0944) * 2 * r(10) / Math.sqrt(3), turn: 0, set: {} })), strings: [] }); assert([0, 1, 2].every(i => ring[i].jam && ring[i].ratio === 0));
 });
+test('a wheel taken out of a train stands as it stood, however far from the drive, and goes the drive\'s way when it is back', () => {
+  const r = n => n * 3.6 / (2 * Math.PI), row = [r(10) + r(8), r(10) + 3 * r(8), r(10) + 5 * r(8)], s = table([['mainspring', 0, 0], ...row.map(x => ['cog', x, 0, {}])]), sign = q => q.things.map(t => T.trains(q)[t.slot].sign);
+  assert.deepEqual(sign(s), [1, -1, 1, -1]);
+  for (const slot of [1, 2, 3]) { const out = T.acts.move(s, { slot, x: row[slot - 1], y: 70 }); assert.equal(T.trains(out)[slot].root, slot, 'it is by itself'); assert.equal(sign(out)[slot], sign(s)[slot], 'wheel ' + slot);
+    assert.deepEqual(T.state(JSON.parse(JSON.stringify(out))), out, 'a song keeps it'); assert.equal(sign(T.acts.move(out, { slot, x: row[slot - 1] + 30, y: 80 }))[slot], sign(s)[slot], 'moved on');
+    const back = T.acts.move(out, { slot, x: row[slot - 1], y: 0.4 }); assert.deepEqual(sign(back), sign(s), 'back in the teeth'); assert(back.things.every(t => t.side == null)); }
+  // with the drive or the wheel between gone, the rest stand as they stood
+  assert.deepEqual(sign(T.acts.take(s, { slot: 0 })), [-1, 1, -1]); assert.deepEqual(sign(T.acts.take(s, { slot: 1 })), [1, 1, -1]);
+});
 test('a wheel put down near its teeth falls into them, one farther off does not', () => {
   const s = table(drive()), near = T.acts.add(s, { kind: 'pegwheel', x: 16, y: 0.4 }), far = T.acts.add(s, { kind: 'pegwheel', x: 34, y: 0 });
   assert.equal(T.trains(near)[1].root, 0); assert.equal(T.trains(far)[1].root, 1);

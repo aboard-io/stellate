@@ -79,7 +79,8 @@ and steps on from there with nobody listening (`w.silent`). `begin()` is how it 
 looks at the sound: that is why a jump, a live take and an export come to the same place.
 
 **Turning together**: wheels whose rims touch are one train, and so are two on a belt. The page works out who turns whom
-(`S88Tabletop.trains`) and tells the engine. `drive(w, from, to)` is asked of the wheel that turns a train, before any `step`: where
+(`S88Tabletop.trains`) and tells the engine. Only a drive says which way round a wheel goes: one taken out of its train stands as it stood
+(`sided`, which keeps a `side` with it until a drive has it again). `drive(w, from, to)` is asked of the wheel that turns a train, before any `step`: where
 is your rim, in steps, before and after these samples. Then `w.rim[w.self]` has the same for every wheel, to the sample. A step
 of a rim is a sixteenth wherever it is, so a wheel of 16 goes round in a bar and one of 5 crosses it. A ring of wheels that
 would each have to turn both ways is jammed: its rims stand still. `w.span` is how many samples the step has.

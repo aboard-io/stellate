@@ -89,9 +89,19 @@ const trains = s => {
     }
     if (all.filter(t => kind(t.kind).gear.drives).length > 1) jam = true; // (two that each want to turn the other hold one another fast)
     if (jam) for (const t of all) Object.assign(out[t.slot], { jam: true, ratio: 0 });
-    else if (all.length === 1 && !kind(first.kind).gear.drives) out[first.slot].sign = -1; // (alone it stays as it stood beside the drive, and is not suddenly its own mirror image)
+    if (!all.some(t => kind(t.kind).gear.drives)) { // (what no drive turns stands the way round it last did: `sided`)
+      const way = first.side || (all.length === 1 ? -1 : 1); if (way !== out[first.slot].sign) for (const t of all) out[t.slot].sign *= -1;
+    }
   }
   return out;
+};
+/** a table after something was done to it, whose wheels stand the way round they did: one taken out of a train is not suddenly its
+ *  own mirror image. Only a drive says which way a wheel goes; the first of those without one keeps what is to be kept
+ *  @param {any} was @param {any} now */
+const sided = (was, now) => {
+  if (!was.things.some((/** @type {any} */ t) => t.side || kind(t.kind).gear)) return now;
+  const bare = { ...now, things: now.things.map((/** @type {any} */ t) => { if (!t.side) return t; const { side, ...rest } = t; void side; return rest; }) }, before = trains(was), after = trains(bare);
+  return { ...bare, things: bare.things.map((/** @type {any} */ t) => { const a = after[t.slot], b = at(was, t.slot)?.kind === t.kind && before[t.slot]; return !b || a.root !== t.slot || kind(t.kind).gear.drives || a.sign === b.sign ? t : { ...t, side: b.sign }; }) };
 };
 /** a wheel put down close to others: the place where its teeth are in theirs, or where it is @param {any} s @param {any} t @param {any[]} loop */
 const meshed = (s, t, loop) => {
@@ -175,7 +185,7 @@ const state = (s, loop) => {
   }).map((/** @type {any} */ t) => {
     const k = kind(t.kind), set = /** @type {Record<string, number>} */ ({});
     for (const d of k.dials) if (t.set && t.set[d.id] != null) set[d.id] = clamp(num(t.set[d.id], d.rest), 0, 100);
-    return { slot: t.slot | 0, kind: t.kind, x: r1(clamp(num(t.x, 0), -FAR, FAR)), y: r1(clamp(num(t.y, 0), -FAR, FAR)), turn: facing(k.id, t.turn), set, ...(k.pins ? { pins: pegs(t.pins || k.pegs || [0, 4, 8, 12].map(q => [q, 80])) } : {}) };
+    return { slot: t.slot | 0, kind: t.kind, x: r1(clamp(num(t.x, 0), -FAR, FAR)), y: r1(clamp(num(t.y, 0), -FAR, FAR)), turn: facing(k.id, t.turn), set, ...(k.gear && Math.abs(t.side) === 1 ? { side: t.side } : {}), ...(k.pins ? { pins: pegs(t.pins || k.pegs || [0, 4, 8, 12].map(q => [q, 80])) } : {}) };
   });
   const at = (/** @type {number} */ slot) => things.find((/** @type {any} */ t) => t.slot === slot);
   const seen = new Set();
@@ -392,6 +402,8 @@ const spec = (s, song) => {
   return JSON.stringify({ things: s.things.map((/** @type {any} */ t) => { const on = leans(s, t); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio], ...(on && on.slot >= 0 ? { push: [on.slot, on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed,
     hands: mains.map((/** @type {any} */ t, /** @type {number} */ i) => [i, t.slot, kind(t.kind).main]), gestures: s.gestures || [], key: song ? song.key | 0 : 0, scale: scale ? scale.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF });
 };
+for (const [name, act] of Object.entries(ACTS)) /** @type {any} */ (ACTS)[name] = (/** @type {any} */ s, /** @type {any[]} */ ...more) => { const next = /** @type {any} */ (act)(s, ...more); return typeof next === 'string' || !next?.things ? next : sided(s, next); };
+
 /** the insert that is the table @param {any} s @param {any} [song] */
 const insert = (s, song) => { const M = root.S88; return Object.assign(M.insert({ type: 'USER' }), { p: Array(16).fill(50), mix: 100, on: 1, prog: -1, tabletop: spec(s, song) }); };
 /** what it all costs, in hundredths of one core @param {any} s */
@@ -413,5 +425,5 @@ if (H) H.define({ id: 'tabletop', v: VERSION, title: 'THE TABLE', about: msg('ta
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, noteAt, arm, solidsOf, sizeOf, trains, pegs, WANTS, fits, plain, acts: ACTS, fresh, spec, insert, price, clone };
+root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, noteAt, arm, solidsOf, sizeOf, trains, sided, pegs, WANTS, fits, plain, acts: ACTS, fresh, spec, insert, price, clone };
 })();
