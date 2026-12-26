@@ -3,6 +3,8 @@
 // voices that have stopped give theirs back, then the fades, then the quietest voice sounding: a note is never refused for
 // want of a string while an older one could stop, and nothing here allocates.
 #include "EngineImpl.h"
+#include "Glottis.h"
+#include "OscLib.h"
 #include "Neural9.h"
 
 namespace s88 {
@@ -71,7 +73,27 @@ Engine::Room Engine::roomFor(const Song& s) const {
     return r;
 }
 
+// the oscillator library's waves the song has (OscLib.h): its operators', and those a driver's WAVE table steps to
+void Engine::needWaves(const Song& s) {
+    const auto patch = [](const Patch& p) {
+        bool osc = false;
+        for (const Op& o : p.ops) if (o.type == OP_OSC) { osc = true; oscLib().need(o.wave); }
+        if (osc && p.drv.on && p.drv.tab[DT_WAVE].n > 0) for (const DrvRow& w : p.drv.tab[DT_WAVE].rows) oscLib().need(oscWave(w.v));
+    };
+    const auto sound = [&](const Patch& p, const std::vector<Patch>& kit, const std::vector<OpLayer>& layers) {
+        patch(p);
+        for (const Patch& q : kit) patch(q);
+        for (const OpLayer& l : layers) patch(l.patch);
+    };
+    for (int t = 0; t < std::min(numTracks, s.nTracks); ++t) {
+        const Track& tr = s.tracks[size_t(t)];
+        sound(tr.patch, tr.kit, tr.layers);
+        for (const auto& g : tr.sounds) sound(g.patch, g.kit, g.layers);
+    }
+}
+
 void Engine::provide(const Room& r) {
+    if (r.choirs > 0) sing::pulseTables(); // (a singer's glottal tables, made here and never on the audio thread)
     voices.room(r.voices);
     lent->mems.room(r.mems);
     lent->mics.room(r.mics);

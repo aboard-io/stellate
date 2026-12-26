@@ -1705,7 +1705,8 @@ void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale
     // the kit's length: its longest kit's (its own, its sounds'), so a note plays the same pad whichever of them sounds
     int pads = std::clamp(int(tj["kit"].size()), minPads, maxPads);
     if (tr.mode == MODE_DRUMS) for (const auto& pj : tj["sounds"].items()) if (pj["kit"].isArray()) pads = std::clamp(int(pj["kit"].size()), pads, maxPads);
-    readKit(tr.kit, tr.patch, tj["kit"], pads);
+    if (tr.mode == MODE_DRUMS) readKit(tr.kit, tr.patch, tj["kit"], pads);
+    else std::vector<Patch>().swap(tr.kit); // (a song may keep one from when the track was drums: it is read when it is again)
     // sounds (section 22): a patch, or on a drum track a kit (its patch the first pad's, as a kit preset's)
     tr.sounds.clear();
     for (const auto& pj : tj["sounds"].items()) {
@@ -1730,7 +1731,7 @@ void trackBases(Track& tr) {
     tr.baseLevel = tr.level; tr.basePan = tr.pan; tr.baseDecay = tr.decay;
     for (int k = 0; k < numFx; ++k) tr.baseSends[k] = tr.sends[k];
     for (int g = 0; g <= int(tr.sounds.size()); ++g)
-        for (int k = 0; k <= tr.pads(); ++k) {
+        for (int k = 0; k <= tr.kitPads(); ++k) {
             const Patch& P = k == 0 ? tr.sound(g) : tr.kitOf(g)[size_t(k - 1)];
             Track::Base& b = tr.basesOf(g)[k];
             for (int o = 0; o < numOps; ++o) { b.d[o] = P.ops[size_t(o)].env.d; b.r[o] = P.ops[size_t(o)].env.r; }
@@ -1811,7 +1812,8 @@ void noInstrument(Track& tr, int pads) { // pads: the kit's it plays, so that a 
     tr.patch = Patch {};
     tr.sounds.clear();
     tr.layers.clear();
-    readKit(tr.kit, tr.patch, Json(), pads);
+    if (tr.mode == MODE_DRUMS) readKit(tr.kit, tr.patch, Json(), pads);
+    else std::vector<Patch>().swap(tr.kit);
     trackBases(tr);
     resolveDests(tr);
 }
@@ -2497,7 +2499,7 @@ void applyDecay(Track& t) { applyDecayValue(t, t.decay); }
 void applyDecayValue(Track& t, float decay) {
     const float mul = s88m::pow(2.f, (clampf(decay, 0, 100) - 50) / 25);
     for (int g = 0; g <= int(t.sounds.size()); ++g)
-    for (int k = 0; k <= t.pads(); ++k) {
+    for (int k = 0; k <= t.kitPads(); ++k) {
         Patch& P = k == 0 ? t.sound(g) : t.kitOf(g)[size_t(k - 1)];
         const Track::Base& b = t.basesOf(g)[k];
         // shorter: the decay and release scale down and the sustain comes down with them (or a held or drum

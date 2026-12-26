@@ -25,6 +25,7 @@ void tapeFromJson(Song& s, const Json& j) {
     s.table = TapeRoute {};
     if (!j.isObject()) return;
     TapeRoute& r = s.table;
+    r.here = true;
     TableSettings& t = r.set;
     t.on = j["on"].integer(1) != 0;
     t.run = j["run"].integer(1) != 0;

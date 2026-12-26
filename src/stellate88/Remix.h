@@ -1,5 +1,5 @@
 // DSP-88 TRANSITION (docs/STELLATE88.md section 12; the code keeps its old name, REMIX): the master's (or one track's)
-// performance remixer, replacing the old STUTTER. It keeps a rolling 20 s of its source. Pressed (quant END), it is
+// performance remixer, replacing the old STUTTER. It keeps a rolling few bars of its source (RemixRing). Pressed (quant END), it is
 // a transition: it arms for the end of the scene playing (`endAt16`, the engine's Engine::sceneEnd16), starts
 // `length` (1/4 bar .. 8 bars) before it and runs until it, fading out over the 3 ms before it so the next scene
 // starts clean; with less than the length left it starts at once. Held (or with a grid `quant`) it starts on the next
@@ -25,7 +25,7 @@
 //   SPLICER      the first bar recorded as it plays, cut into eighths (slice 1/8) or sixteenths on the grid (each cut
 //                moved onto a transient within 3 ms of it), then played back rearranged the bar after: an `edit` from
 //                REMIX_EDITS, or RANDOM by seed (a new edit each bar). Held, each bar plays the bar before it spliced.
-// Memory is allocated in prepare(); process() does not allocate.
+// The rings are lent (Engine::eachPart); process() does not allocate.
 #pragma once
 #include "Insert.h"
 #include "TxProgram.h"
@@ -73,9 +73,20 @@ struct RemixStatus {
     double startIn = 0, left = 0; // sixteenths until it starts (armed), until it ends (running, not held)
 };
 
+// What a remix plays from: the source's last bars, and the echo's line. As long as the song wants at its slowest
+// tempo (Remix::frames).
+struct RemixRing {
+    explicit RemixRing(size_t frames, size_t echoFrames) { for (auto& b : buf) b.assign(frames, 0.f); for (auto& e : echo) e.assign(echoFrames, 0.f); }
+    std::vector<float> buf[2], echo[2];
+};
+
 class Remix {
 public:
     void prepare(double sr);
+    static size_t frames(double longest16, double slowestBpm, double sr);
+    static size_t echoFrames(double slowestBpm, double sr);
+    void lend(RemixRing* to); // (the audio thread) what the one before had is carried over; none: the source as it is
+    const RemixRing* lent() const { return ring_; }
     void leaveSection(); // discard a scheduled transition when the playhead jumps
     void trigger(const RemixOpts& o); // quant END: a transition to endAt16; else starts at the next grid point (or now, NOW)
     void release();                   // a held remix ends at the next grid point
@@ -95,8 +106,9 @@ private:
     double where(double e16, double s16, float& seam) const; // the read position of the reading modes
     float ring(int c, double pos) const; // absolute sample position, Hermite
     double sr = 48000;
-    std::vector<float> buf[2];
-    int64_t wTotal = 0;
+    RemixRing* ring_ = nullptr;
+    int64_t wTotal = 0, wEnd = 0; // the source's frames so far; the last one in the ring, and one
+    double keep = 1e300;          // where what the chunk reads over and over begins: the ring is not written over it
     RemixOpts opts, pendingOpts;
     int state = 0;
     double startAt = 0, endAt = 1e300, runLen16 = 16;
@@ -113,7 +125,6 @@ private:
     float svf[2][2] = {}; // ic1, ic2 per channel (BUILD's high-pass, FILTER DROP's low-pass)
     float fa1 = 0, fa2 = 0, fa3 = 0, fk = 1;
     int coefN = 0;
-    std::vector<float> echo[2];
     size_t ew = 0;
     float echoLp[2] = {};
     float pickLp[2] = {}; // PICKUP's darkening

@@ -25,12 +25,12 @@ struct Rig {
     TapeTable t;
     TableSettings s;
     std::vector<std::unique_ptr<TapeReel>> reels;
-    std::vector<float> L, R;
+    std::vector<float> L, R, splice, air;
     double at = 0, sps = 6000;
     bool playing = true;
     int block = 128;
     long made = 0;
-    Rig() { t.prepare(SR, 4096); s.on = true; s.hiss = 0; s.heads[0] = { TH_PLAY, 0, 1, 0 }; }
+    Rig() : splice(TapeTable::spliceRoom), air(TapeAir::room) { t.prepare(SR, 4096); t.lend(splice.data(), air.data()); s.on = true; s.hiss = 0; s.heads[0] = { TH_PLAY, 0, 1, 0 }; }
     TapeReel* reel(long n, double steps) { reels.emplace_back(TapeReel::make(n)); reels.back()->steps = reels.back()->wholeSteps = steps; reels.back()->speed = s.speed; return reels.back().get(); }
     void run(long n, const std::function<void(long, float&, float&)>& in = nullptr) {
         std::vector<float> a(4096), b(4096);

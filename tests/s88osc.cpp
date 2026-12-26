@@ -136,7 +136,7 @@ int main() {
     }
     // ---------------------------------------------------------------- the library's tables
     {
-        const OscLib& L = oscLib();
+        OscLib& L = oscLib();
         bool ok = true;
         for (int w = W_LIB0; w <= W_LIB1; ++w) {
             if (L.count[w] < 1) ok = false;

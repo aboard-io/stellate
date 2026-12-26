@@ -1528,12 +1528,12 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (tr.vca >= 1 && tr.vca <= S.nGroups) {
             level = clampf(level * (S.groups[size_t(tr.vca - 1)].vca / 100.0f), 0.f, 200.f);
         }
-        if (tr.place.render != PLACE_OFF) { // PLACE (section 67): the track put around the listener, before its width and pan
+        if (tr.place.render != PLACE_OFF && places[t]) { // PLACE (section 67): the track put around the listener, before its width and pan
             const PlaceSettings& pl = tr.place;
             const float az = tr.genT ? tmove(t, dPlace, pl.az) : pl.az, el = tr.genT ? tmove(t, dPlace + 1, pl.el) : pl.el;
             const float dist = tr.genT ? tmove(t, dPlace + 2, pl.dist) : pl.dist;
-            places[t].process(pl.render, az, el, dist, pl.doppler != 0, pl.air != 0, L, R, n);
-        } else if (!places[t].fresh) places[t].reset();
+            places[t]->process(pl.render, az, el, dist, pl.doppler != 0, pl.air != 0, L, R, n);
+        }
         const float width = tr.genT ? tmove(t, dWidth, tr.width) : tr.width;
         if (width != 100 || strips[t].widening()) strips[t].width(L, R, width, n, sr); // (100: as it is, untouched)
         const int og = S.outOf(tr); // (section 35: into a GROUP, or the master)
@@ -2256,7 +2256,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     // capture: the tape, and a resample of the master or one track
     if (!tape.empty()) {
         for (int i = 0; i < n; ++i) {
-            tape[tapePos] = (mainL[i] + mainR[i]) * 0.5f;
+            tape[tapePos] = int16_t(std::lrintf(clampf((mainL[i] + mainR[i]) * 0.5f, -1, 1) * 32767));
             if (++tapePos == tape.size()) tapePos = 0;
         }
         tapeWrite.store(tapePos, std::memory_order_release);
@@ -2393,7 +2393,7 @@ void Engine::readTape(double secsBack, double secsLen, std::vector<float>& out) 
     const size_t total = tape.size(), have = tapeLen.load(std::memory_order_acquire), w = tapeWrite.load(std::memory_order_acquire);
     const size_t n = std::min(size_t(std::max(0.0, secsLen) * sr), have), back = std::min(size_t(std::max(0.0, secsBack) * sr), have);
     out.resize(n);
-    for (size_t i = 0; i < n; ++i) out[i] = tape[(w + total - back + i) % total];
+    for (size_t i = 0; i < n; ++i) out[i] = tape[(w + total - back + i) % total] / 32767.f;
 }
 
 void Engine::tapeEnvelope(float* out, int cols) const { // peaks of the tape, oldest first, for drawing
@@ -2403,7 +2403,7 @@ void Engine::tapeEnvelope(float* out, int cols) const { // peaks of the tape, ol
     for (int c = 0; c < cols; ++c) {
         float pk = 0;
         const size_t s0 = w + size_t(c) * per;
-        for (size_t i = 0; i < per; i += 64) pk = std::max(pk, std::fabs(tape[(s0 + i) % total]));
+        for (size_t i = 0; i < per; i += 64) pk = std::max(pk, std::abs(int(tape[(s0 + i) % total])) / 32767.f);
         out[c] = pk;
     }
 }

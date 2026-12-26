@@ -230,8 +230,6 @@ void TapeTable::prepare(double rate_, int block) {
         }
         for (int n = 0; n <= R; ++n) kern[k][n] = float(kern[k][n] / sum);
     }
-    ring.assign(size_t(pre) * 2, 0.f);
-    lap.assign(size_t(TapeReel::spliceMost) * 2, 0.f);
     fbL.assign(size_t(maxBlock), 0.f);
     fbR.assign(size_t(maxBlock), 0.f);
     none.assign(size_t(maxBlock), 0.f);
@@ -828,7 +826,7 @@ void TapeTable::breathe(const Ctx& c, const TableSettings& s, bool on, float* ou
 void TapeTable::record(const Ctx& c, const TableSettings& s, const float* inL, const float* inR) {
     if (passed) { // (the input is still listened to: the next take's splice)
         passed = false;
-        for (int i = 0; i < c.n; ++i, ++ringAt) { ring[size_t((ringAt % pre) * 2)] = inL ? inL[i] : 0.f; ring[size_t((ringAt % pre) * 2 + 1)] = inR ? inR[i] : inL ? inL[i] : 0.f; }
+        if (ring) for (int i = 0; i < c.n; ++i, ++ringAt) { ring[size_t((ringAt % pre) * 2)] = inL ? inL[i] : 0.f; ring[size_t((ringAt % pre) * 2 + 1)] = inR ? inR[i] : inL ? inL[i] : 0.f; }
         return;
     }
     put(c, s, inL, inR);
@@ -1117,7 +1115,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
 }
 
 void TapeTable::put(const Ctx& c, const TableSettings& s, const float* inL, const float* inR) {
-    if (!s.on && !active()) return; // (with no tape on it, it still listens: a take's splice is made of what came before)
+    if (ring == nullptr || (!s.on && !active())) return; // (with no tape on it, it still listens: a take's splice is made of what came before)
     float ip = 0;
     const int lead = first(s);
     const float lp5 = 1 - s88m::exp(-1.f / float(0.005 * sr));
@@ -1137,7 +1135,7 @@ void TapeTable::put(const Ctx& c, const TableSettings& s, const float* inL, cons
                 int16_t*& page = T.take[size_t(recPlace >> TapeReel::partBits)];
                 if (!page || (recPlace & TapeReel::mask) == 0) { page = T.part(true); T.sealed[size_t(recPlace >> TapeReel::partBits)] = 0; } // (none: no more memory, and it is blank from here)
                 if (recLeft <= cutN) { // the end runs on into what came before the start
-                    const float* b = lap.data() + 2 * (cutN - recLeft);
+                    const float* b = lap + 2 * (cutN - recLeft);
                     const double keep = 1 - 1 / (0.1 * sr);
                     cutAb = cutAb * keep + x[0] * b[0] + x[1] * b[1];
                     cutAa = cutAa * keep + x[0] * x[0] + x[1] * x[1];

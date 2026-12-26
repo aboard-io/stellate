@@ -5,6 +5,7 @@
 #include <cmath>
 #include <complex>
 #include <cstdint>
+#include <mutex>
 #include "Maths.h"
 
 namespace s88 {
@@ -87,39 +88,44 @@ int framesOf(int w) {
     }
 }
 
-OscLib build() {
-    OscLib L;
-    int total = 0;
-    for (int w = W_LIB0; w <= W_LIB1; ++w) { L.first[w] = total; L.count[w] = framesOf(w); total += L.count[w]; }
-    L.data.assign(size_t(total) * OscLib::perFrame, 0.f);
-    std::vector<std::complex<double>> a(NB);
-    const FftPlan fwdPlan(NB);
-    std::vector<FftPlan> invPlans(OscLib::levels);
-    for (int l = 0; l < OscLib::levels; ++l) invPlans[size_t(l)].init(OscLib::size(l));
-    for (int w = W_LIB0; w <= W_LIB1; ++w)
-        for (int i = 0; i < L.count[w]; ++i) {
-            for (int j = 0; j < NB; ++j) a[size_t(j)] = shapeAt(w, i, double(j) / NB);
-            fwdPlan.run(a, false, false);
-            float* out = L.data.data() + size_t(L.first[w] + i) * OscLib::perFrame;
-            double peak = 0;
-            for (int l = 0; l < OscLib::levels; ++l) {
-                const int n = OscLib::size(l), H = std::min(OscLib::H0 >> l, n / 2 - 1);
-                std::vector<std::complex<double>> b(static_cast<size_t>(n));
-                for (int h = 1; h <= H; ++h) { b[size_t(h)] = a[size_t(h)] / double(NB); b[size_t(n - h)] = a[size_t(NB - h)] / double(NB); }
-                invPlans[size_t(l)].run(b, true, false);
-                float* t = out + OscLib::offset(l);
-                for (int j = 0; j < n; ++j) t[j] = float(b[size_t(j)].real());
-                if (l == 0) for (int j = 0; j < n; ++j) peak = std::max(peak, std::fabs(b[size_t(j)].real()));
-            }
-            const float g = peak > 0 ? float(1 / peak) : 1.f; // (every level at the scale of the whole cycle)
-            for (int j = 0; j < OscLib::perFrame; ++j) out[j] *= g;
-        }
-    return L;
-}
 } // namespace
 
-const OscLib& oscLib() {
-    static const OscLib L = build();
+OscLib::OscLib() { for (int w = W_LIB0; w <= W_LIB1; ++w) count[w] = framesOf(w); }
+
+void OscLib::need(int w) {
+    if (w < W_LIB0 || w > W_LIB1 || rows[w].load(std::memory_order_acquire) != nullptr) return;
+    static std::mutex one; // (two engines may open songs at once; both play from this library)
+    const std::lock_guard<std::mutex> only(one);
+    static std::unique_ptr<float[]> kept[W_COUNT];
+    if (kept[w]) return;
+    std::unique_ptr<float[]> made(new float[size_t(count[w]) * perFrame]());
+    std::vector<std::complex<double>> a(NB);
+    const FftPlan fwdPlan(NB);
+    std::vector<FftPlan> invPlans(levels);
+    for (int l = 0; l < levels; ++l) invPlans[size_t(l)].init(size(l));
+    for (int i = 0; i < count[w]; ++i) {
+        for (int j = 0; j < NB; ++j) a[size_t(j)] = shapeAt(w, i, double(j) / NB);
+        fwdPlan.run(a, false, false);
+        float* out = made.get() + size_t(i) * perFrame;
+        double peak = 0;
+        for (int l = 0; l < levels; ++l) {
+            const int n = size(l), H = std::min(H0 >> l, n / 2 - 1);
+            std::vector<std::complex<double>> b(static_cast<size_t>(n));
+            for (int h = 1; h <= H; ++h) { b[size_t(h)] = a[size_t(h)] / double(NB); b[size_t(n - h)] = a[size_t(NB - h)] / double(NB); }
+            invPlans[size_t(l)].run(b, true, false);
+            float* t = out + offset(l);
+            for (int j = 0; j < n; ++j) t[j] = float(b[size_t(j)].real());
+            if (l == 0) for (int j = 0; j < n; ++j) peak = std::max(peak, std::fabs(b[size_t(j)].real()));
+        }
+        const float g = peak > 0 ? float(1 / peak) : 1.f; // (every level at the scale of the whole cycle)
+        for (int j = 0; j < perFrame; ++j) out[j] *= g;
+    }
+    rows[w].store(made.get(), std::memory_order_release);
+    kept[w] = std::move(made);
+}
+
+OscLib& oscLib() {
+    static OscLib L;
     return L;
 }
 

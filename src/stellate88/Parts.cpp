@@ -42,6 +42,7 @@ template <class F> void Engine::eachPart(Song& S, F f) {
             insert(p < minPads ? padIns[t][p] : more->at[p - minPads].ins, drums ? padKind(tr, p, S, sr) : 0, false);
         }
         f(paraLines[t], here && paraOn(tr) ? 1 : 0, [&] { return made<std::vector<float>>(size_t(4 * isd::XFilter::LINE), 0.f); });
+        f(places[t], here && tr.place.render != PLACE_OFF ? 1 : 0, [&] { auto p = made<Spatial>(); p->prepare(sr); return p; });
         // what its sounds have beside their voices: MANGLE operators' layers, a grand's other strings, a sounding board
         int layers = 0;
         bool grand = false, board = false;
@@ -67,6 +68,18 @@ template <class F> void Engine::eachPart(Song& S, F f) {
             insert(groupIns[g][k], g < S.nGroups && k < S.groups[size_t(g)].nInserts ? slotKind(S.groups[size_t(g)].inserts[size_t(k)]) : 0, true);
     for (int l = 0; l < numLoops; ++l)
         for (int k = 0; k < maxInserts; ++k) insert(lossIns[l][k], k < S.loss[l].nInserts ? slotKind(S.loss[l].inserts[size_t(k)]) : 0, true);
+    // THE TAPE TABLE's lines, while the song has one or a tape is on it still; its air's, with speakers round it
+    using Line = std::vector<float>;
+    f(tableSplice, S.table.here || table.holds.load() || table.waits.load() ? 1 : 0, [&] { return made<Line>(TapeTable::spliceRoom, 0.f); });
+    f(tableAir, S.table.here && S.table.set.air.any() ? 1 : 0, [&] { return made<Line>(TapeAir::room, 0.f); });
+    { // a TRANSITION's ring: kept while it is long enough, and no more than twice what is wanted
+        double longest = REMIX_LEN16[std::clamp(S.remix.length, 0, numRemixLen - 1)], slowest = S.bpm;
+        for (const Section& s : S.sections) longest = std::max(longest, s.tBeats ? s.tBeats * 4. : REMIX_LEN16[std::clamp(s.tLen, 0, numRemixLen - 1)]);
+        for (const auto& t : S.tempo) slowest = std::min(slowest, t.second);
+        if (!ONE_THREAD && syncToHost.load(std::memory_order_relaxed)) slowest = 20; // (a host's tempo is not the song's to say)
+        const int least = int(Remix::frames(longest, slowest * 0.95, sr)), had = remixRing.kind();
+        f(remixRing, had >= least && had <= 2 * least ? had : least, [&] { return made<RemixRing>(size_t(least), Remix::echoFrames(slowest * 0.95, sr)); });
+    }
 #ifndef S88_MOVE_SILVERFISH // (the fixed bank has no sends)
     for (int k = 0; k < numFx; ++k) {
         const int type = S.fx[size_t(k)].type;
@@ -156,6 +169,7 @@ void Engine::takeParts() {
         if (PadMore* m = padMore[t].get()) for (auto& l : m->at) insert(l.ins, false);
         all &= take(rackOuts[t]);
         all &= take(paraLines[t]);
+        all &= take(places[t]);
         all &= take(trk[size_t(t)].layers);
         all &= take(trk[size_t(t)].piano);
         all &= take(trk[size_t(t)].board);
@@ -166,6 +180,10 @@ void Engine::takeParts() {
     for (int g = 0; g < numGroups; ++g) for (int k = 0; k < maxInserts; ++k) insert(groupIns[g][k], g < S.nGroups && k < S.groups[size_t(g)].nInserts);
     for (auto& l : lossIns) for (auto& p : l) insert(p, false);
     for (auto& f : fx) all &= take(f);
+    all &= take(tableSplice, tableSplice.leaving() && table.active());
+    all &= take(tableAir, tableAir.leaving() && table.airBusy());
+    table.lend(tableSplice ? tableSplice->data() : nullptr, tableAir ? tableAir->data() : nullptr);
+    if (remixRing.due() && spent.room() > 0) { remixer.lend(remixRing.coming()); all &= take(remixRing); }
     all &= takeLines();
     if (all) partsDone = cur->serial;
 }
@@ -208,6 +226,7 @@ void Engine::readyParts() {
     for (int t = 0; t < numTracks; ++t) {
         padMore[t].each([&](PadMore& m) { readyPads(m, t); for (auto& l : m.at) ins(l.ins, false); });
         rackOuts[t].each([&](RackOuts& a) { readyOuts(a, t); });
+        places[t].each([&](Spatial& p) { p.prepare(sr); });
         trk[size_t(t)].piano.each([&](PianoField& p) { p.prepare(sr); });
         trk[size_t(t)].board.each([&](Soundboard& b) { b.prepare(sr); });
         for (auto& p : pdcAux[t]) clear(p);
@@ -215,6 +234,8 @@ void Engine::readyParts() {
         for (auto& p : pdcPad[t]) clear(p);
         clear(pdcTrack[t]);
     }
+    tableSplice.each([](auto& l) { std::fill(l.begin(), l.end(), 0.f); });
+    tableAir.each([](auto& l) { std::fill(l.begin(), l.end(), 0.f); });
     for (auto& f : fx) f.each([&](FxSlotProc& x) { x.prepare(sr, x.madeFor()); });
     for (auto& p : pdcGroup) clear(p);
     for (auto& r : pdcGroupSend) for (auto& p : r) clear(p);

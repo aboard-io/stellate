@@ -157,6 +157,12 @@ public:
         const TapeWind* wind = nullptr; // a Table has it standing on it: the air there, and the knocks
     };
     void prepare(double sr, int maxBlock); // (off the audio thread)
+    // what it listens into, spliceRoom floats, and its air's, TapeAir::room: made only for a song that has a table, and
+    // for one with speakers round it. With none lent it records nothing and its air is still
+    static constexpr size_t spliceRoom = size_t(TapeReel::spliceMost) * 4;
+    void lend(float* splice, float* airLine) { ring = splice; lap = splice ? splice + size_t(pre) * 2 : nullptr; air.lend(airLine); }
+    const float* lentSplice() const { return ring; }
+    bool airBusy() const { return air.busy(); }
     // RECORD, LOAD and ARM hand a reel over; the one before is done with once current() is the new one
     void act(int a, TapeReel* r = nullptr, double x = 0); // x: LATER's laps; how far a hand pulls the tape (ROCK), cm along the path
     void play(const Ctx& c, const TableSettings& s, float* outL, float* outR); // added in
@@ -205,7 +211,8 @@ private:
     static constexpr long behind = 48;
     static constexpr int hurry = 256; // LATER: frames of tape a sample, when no head writes; else `blocks` of it a block
     static constexpr int blocks = 8;
-    std::vector<float> ring, lap, fbL, fbR; // the input's last `pre` frames, those before a capture; the table's own sound this block
+    float *ring = nullptr, *lap = nullptr;
+    std::vector<float> fbL, fbR; // ring, lap: the input's last `pre` frames, those before a capture; the table's own sound this block
     uint32_t ringAt = 0;
     std::vector<double> stood[tapeHeads]; // where each head stood at each sample
     double stoodWas[tapeHeads] = {};

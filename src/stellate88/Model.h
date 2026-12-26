@@ -896,6 +896,7 @@ struct Track {
     //   A key (the screen's, MIDI's) counts from C1, 36: pad = (key - 36) mod pads(). So key 36 is pad 1 of any kit, and
     //   of a kit of 16, 44 is pad 9 and 51 pad 16; of a kit of 8, 44 is pad 1 again. (A KEY ZONE counts from its LOW key.)
     int pads() const { return std::clamp(int(kit.size()), minPads, maxPads); }
+    int kitPads() const { return kit.empty() ? 0 : pads(); } // (only a DRUMS track has a kit)
     int padOf(int note) const { const int n = pads(); return ((note % n) + n) % n; }
     int padOfKey(int key, int first = 36) const { return padOf(key - first); }
     const std::vector<Patch>& kitOf(int p) const { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].kit : kit; }
@@ -1099,6 +1100,7 @@ struct LossRoute {
 // ---- THE TAPE TABLE (docs/TAPE-TABLE.md): what its record heads hear (a track after its fader, -1 the mix, -2 nothing)
 // and what it sends to the effects
 struct TapeRoute {
+    bool here = false; // the song has a table (else nothing is made for one)
     TableSettings set;
     int from = -1;
     float sends[numFx] = {};

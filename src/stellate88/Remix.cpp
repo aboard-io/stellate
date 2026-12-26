@@ -38,15 +38,32 @@ inline double fastCurve(double x, int curve) { return curve == 0 ? x : 1 - slowC
 
 void Remix::prepare(double rate) {
     sr = rate;
-    for (auto& b : buf) b.assign(size_t(sr * 20), 0.f);
-    for (auto& e : echo) e.assign(size_t(sr * 1.2), 0.f);
-    wTotal = 0;
+    if (ring_) { for (auto& b : ring_->buf) std::fill(b.begin(), b.end(), 0.f); for (auto& e : ring_->echo) std::fill(e.begin(), e.end(), 0.f); }
+    wTotal = wEnd = 0;
+    keep = 1e300;
     ew = 0;
     state = 0;
     pendingStart = pendingRelease = pendingStop = false;
     g = 0;
     fadeStep = 1 / std::max(1.0, sr * 0.003);
     st = RemixStatus();
+}
+
+// SPLICER reads two bars back, the most of them all but one: a SLOWDOWN falls half its length behind. 20 s at most
+size_t Remix::frames(double longest16, double slowestBpm, double sr) {
+    return size_t(sr * std::min(20., std::max(35., longest16 / 2 + 3) * 15 / std::max(1., slowestBpm)));
+}
+size_t Remix::echoFrames(double slowestBpm, double sr) { return size_t(sr * std::min(1.2, 3 * 15 / std::max(1., slowestBpm) + 0.001)); }
+
+void Remix::lend(RemixRing* to) {
+    if (to && ring_) { // (each frame to its place in the new one, the newest last)
+        const auto N = int64_t(ring_->buf[0].size()), M = int64_t(to->buf[0].size());
+        for (int64_t k = std::max<int64_t>(0, wEnd - std::min(N, M)); k < wEnd; ++k) for (int c = 0; c < 2; ++c) to->buf[c][size_t(k % M)] = ring_->buf[c][size_t(k % N)];
+        const size_t E = ring_->echo[0].size(), F = to->echo[0].size(), n = std::min(E, F);
+        for (size_t i = 1; i <= n; ++i) for (int c = 0; c < 2; ++c) to->echo[c][F - i] = ring_->echo[c][(ew + E - i) % E];
+    }
+    ew = 0;
+    ring_ = to;
 }
 
 void Remix::leaveSection() {
@@ -79,12 +96,12 @@ void Remix::release() { if (active()) pendingRelease = true; }
 void Remix::stop() { if (active()) { pendingStop = true; pendingStart = false; } }
 
 float Remix::ring(int c, double p) const {
-    const auto N = int64_t(buf[0].size());
-    p = std::clamp(p, double(wTotal - N + 4), double(wTotal - 3));
+    const auto N = int64_t(ring_->buf[0].size());
+    p = std::clamp(p, double(wEnd - N + 4), double(wEnd - 3));
     const double fl = std::floor(p);
     const auto i = int64_t(fl);
     const float f = float(p - fl);
-    const float* b = buf[c].data();
+    const float* b = ring_->buf[c].data();
     auto at = [&](int64_t k) { return b[((k % N) + N) % N]; };
     const float xm = at(i - 1), x0 = at(i), x1 = at(i + 1), x2 = at(i + 2);
     const float c1 = 0.5f * (x1 - xm), c2 = xm - 2.5f * x0 + 2 * x1 - 0.5f * x2, c3 = 0.5f * (x2 - xm) + 1.5f * (x0 - x1);
@@ -149,6 +166,15 @@ void Remix::startChunk(double start16, int k, double s16) {
         ch.read = ch.anchor - (start16 - bar + 1) * s16;
         pickLp[0] = pickLp[1] = 0;
     }
+    // the modes that go over the same bar for as long as they run: it stays in the ring
+    switch (ch.mode) {
+    case RM_STUTTER: case RM_BUILD: keep = ch.anchor - 4 * s16; break;
+    case RM_REVERSE: case RM_SHUFFLE: keep = ch.anchor - 16 * s16; break;
+    case RM_SCRATCH: keep = ch.anchor - 6 * s16; break;
+    case RM_SLOWDOWN: case RM_SPEEDUP: case RM_PICKUP: keep = ch.read; break;
+    default: keep = 1e300;
+    }
+    keep -= 4;
 }
 
 double Remix::where(double e16, double s16, float& seam) const {
@@ -266,6 +292,7 @@ void Remix::spliceBar(int bar, double barStart, double s16) {
     splN = opts.slice == 2 ? 8 : 16;
     const double W = 16.0 / splN * s16;
     // the cuts: on the grid, each moved onto a transient within 3 ms (the sharpest rise of 16-sample blocks)
+    const auto& buf = ring_->buf;
     const auto N = int64_t(buf[0].size());
     auto mag = [&](int64_t k) { const auto w = ((k % N) + N) % N; return std::fabs(buf[0][size_t(w)]) + std::fabs(buf[1][size_t(w)]); };
     const int B = 16, nb = std::max(1, int(std::min(sr * 0.003, W / 4) / B));
@@ -328,7 +355,8 @@ float Remix::splicer(int c, double e16, double s16, float dry) const {
 }
 
 void Remix::process(float* L, float* R, int n, const Clock& clk) {
-    if (buf[0].empty()) return;
+    if (ring_ == nullptr || ring_->buf[0].empty()) return;
+    auto &buf = ring_->buf, &echo = ring_->echo;
     const auto N = int64_t(buf[0].size());
     const double inc = std::max(1e-9, clk.inc16), s16 = 1 / inc;
     const auto EN = echo[0].size();
@@ -373,8 +401,12 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
         if (pendingStop) { pendingStop = false; endAt = pos; restart = false; if (state == 1) state = 0; }
         // the source into the ring
         const int64_t wi = wTotal % N;
-        buf[0][size_t(wi)] = L[i];
-        buf[1][size_t(wi)] = R[i];
+        if (state < 2) keep = 1e300;
+        if (double(wTotal) - keep < double(N - 8)) { // (else what is being repeated would be written over)
+            buf[0][size_t(wi)] = L[i];
+            buf[1][size_t(wi)] = R[i];
+            wEnd = wTotal + 1;
+        }
         ++wTotal;
         if ((state == 1 || restart) && pos >= startAt - 1e-9) { state = 2; restart = false; chunkIdx = 0; startChunk(startAt, 0, s16); }
         // (a transition fades out over the 3 ms before the scene's end, so the next scene's first sample is its own)

@@ -858,6 +858,7 @@ private:
     Room roomFor(const Song& s) const;
     Room roomNow; // (the message thread's: what the song handed over last needs)
     void provide(const Room& r); // so many of each, at least
+    static void needWaves(const Song& s);
     void reclaim(const Room& r); // and no more, but for those in use
     bool seat(int place);        // a voice at this place, made ready if there is none (false: there are no more)
     void letGo(Voice& v);        // everything it has borrowed, back
@@ -940,7 +941,7 @@ private:
     consoleColor::Ramp consoleRamp;
     std::vector<float> consoleControl;
     TrackStrip strips[numTracks];
-    Spatial places[numTracks]; // PLACE (section 67): each track's place around the listener
+    Part<Spatial> places[numTracks]; // PLACE (section 67): a track's place around the listener, if it is put in one
     LedFilter led;             // the output's LED low-pass (section 68)
     OutputLimit outLimit;      // the output at song.limits' rate and bits
     // ---- the MXA-88 desk (section 35)
@@ -990,6 +991,8 @@ private:
     bool renderSinger(int t, int i0, int i1);
     const Word* sungWord(int t);      // the syllable a note sings (Synth.cpp)
     Part<RackOuts> rackOuts[numTracks];
+    Part<std::vector<float>> tableSplice, tableAir; // THE TAPE TABLE's, for a song that has one (TapeTable::lend)
+    Part<RemixRing> remixRing;                      // what a TRANSITION plays from, as long as the song's tempo asks
     Part<std::vector<float>> paraLines[numTracks]; // a PARAPHONIC track's two shared filters': what their combs run on
     int auxRoute[numTracks] = {};
     // (the song may have changed since the block began: a GROUP it still has, 1.., or 0)
@@ -1132,7 +1135,7 @@ private:
     std::atomic<bool> paramDirty[numPerformTargets];
 
     // capture
-    std::vector<float> tape;
+    std::vector<int16_t> tape; // (what was just heard, in 16 bits as a sample is kept: TAPE)
     size_t tapePos = 0;
     std::atomic<size_t> tapeWrite { 0 }, tapeLen { 0 };
     struct Resample { int state = 0; int track = -1; float* buf = nullptr; size_t cap = 0, len = 0; } rs;

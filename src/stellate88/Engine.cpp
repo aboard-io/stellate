@@ -25,7 +25,7 @@ Engine::Engine() : lent(std::make_unique<Lenders>()), ghosts(size_t(numTracks * 
         for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; v.t = t; v.ghost = true; }
     for (int t = 0; t < numTracks; ++t) { ladders[t] = isd::Ladder::make(t); ladders8[t] = isd::Ladder::make8(t); }
 #ifndef S88_MOVE_SILVERFISH
-    (void)oscLib(); // (section 31: the library's cycles are made now, not on the first note)
+    (void)oscLib();
 #endif
     for (int i = 0; i < numPerformTargets; ++i) { paramOut[i] = 0; paramDirty[i] = false; }
     seedStreams(1);
@@ -101,7 +101,6 @@ std::shared_ptr<ExternalHostSlot> Engine::externalInstrumentSlot(int t) const {
 
 void Engine::prepare(double rate, int block) {
     sr = rate;
-    sing::pulseTables(); // the singing voice's glottal tables, built here rather than on the audio thread
     maxBlock = std::max(16, block);
     bridgeBuf.assign(size_t(numTracks * maxBlock), 0.f);
     woodBuf.assign(size_t(numTracks * numOps * maxBlock), 0.f);
@@ -118,7 +117,6 @@ void Engine::prepare(double rate, int block) {
     fxOut.assign(size_t(numFx * 2 * maxBlock), 0.f);
     recMono.assign(size_t(maxBlock), 0.f);
     for (auto& e : eqs) e.prepare(sr);
-    for (auto& p : places) p.prepare(sr); // (PLACE, section 67)
     outLimit.prepare(sr);
     led.prepare(sr);                       // (the LED low-pass, section 68)
     for (int t = 0; t < numTracks; ++t) { convs[t].prepare(sr, &ladders[t], t); convMode[t] = -1; }
@@ -166,7 +164,7 @@ void Engine::prepare(double rate, int block) {
     tapBank.prepare(sr, maxBlock);
 #ifndef S88_MOVE_SILVERFISH
     constexpr double TAPE_SECS = 30;
-    tape.assign(size_t(sr * TAPE_SECS), 0.f);
+    tape.assign(size_t(sr * TAPE_SECS), int16_t(0));
 #endif
     tapePos = 0;
     tapeWrite = 0;
@@ -204,7 +202,7 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     if (s) builtPools.provision(s->song, sr);
     if (s) netPools.provision(s->song, sr); // (Net.h)
     if (s) provisionSingers(s->song);       // (SingerTrack.cpp)
-    if (s) { roomNow = roomFor(s->song); provide(roomNow); } // (what its voices will borrow: Room.cpp)
+    if (s) { roomNow = roomFor(s->song); provide(roomNow); needWaves(s->song); } // (what its voices will borrow: Room.cpp)
     delete pending.exchange(s.release());
 }
 
@@ -244,6 +242,7 @@ void Engine::collectGarbage() {
     Spent old;
     while (spent.pop(old)) old.end(old.part); // (Part.h)
     reclaim(roomNow);
+    oscLib().needAsked();
 }
 
 void Engine::swapIn() {
@@ -1030,7 +1029,7 @@ void Engine::healAll() {
     hushInserts();
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
-        eqs[t].reset(); strips[t].reset(); places[t].reset(); convs[t].reset();
+        eqs[t].reset(); strips[t].reset(); if (places[t]) places[t]->reset(); convs[t].reset();
         for (int p = 0; p < padsMade(t); ++p) { padEq(t, p).reset(); padStrip(t, p).reset(); }
     }
     for (auto& e : groupEqs) e.reset();
