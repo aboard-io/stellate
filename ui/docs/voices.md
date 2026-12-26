@@ -68,11 +68,11 @@ To give a section its words:
 
 The program divides long words into syllables. To divide a word yourself, type a hyphen in it, as in `mor-ning`.
 
-When there are fewer syllables than notes, the box says how many notes are over. **Hold** goes on with the last vowel, and **Silent** leaves those notes out. When there are more, the words with no note are kept and shown as **Left over**. Add notes, and click **Put them on the new notes**.
+When there are fewer syllables than notes, the box says how many notes are over. **Hold** goes on with the last vowel, and **Silent** leaves those notes out. When there are more, the words with no note are kept, and the box shows them. Add notes, and click **Put them on the new notes**.
 
-Two sections that play the same notes sing the same words, and the box says so. **Words of its own** makes a copy of the notes for one section, so that its words can differ.
+Two sections that play the same notes sing the same words, and the box says so. **Give it words of its own** makes a copy of the notes for one section, so that its words can differ.
 
-To put in a whole lyric at once, click **Whole lyric…**. Leave an empty line between verses. Each verse goes to the next section with notes of its own.
+To put in a whole lyric at once, click **Whole lyric**. Leave an empty line between verses, and click **Apply**. Each verse goes to the next section that has notes. A section that repeats needs its words once.
 
 ### Typing under the notes
 
@@ -84,11 +84,11 @@ The tab **Clip** of a track that sings has a line **Words** under the notes.
 
 The arrow keys and Tab also go from note to note. A word stays with its note: when you move, add or delete a note, the other words stay where they are.
 
-## More than one note at a time
+## More than one voice
 
-The box **More than one note at a time** chooses what a voice does with a chord, or adds a second voice.
+The box **More than one voice** chooses what a voice does with a chord, or adds a second voice.
 
-Table: More than one note at a time
+Table: More than one voice
 
 | Choice | Function |
 | --- | --- |

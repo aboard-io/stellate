@@ -75,7 +75,7 @@ say song.tracks[6].patterns[0].notes[0].w
 ```
 
 ```result
-none
+oh
 ```
 
 See also: [`words.section`](cmd-words.md#words-section), [`words.set`](cmd-words.md#words-set).
@@ -261,6 +261,18 @@ Table: Arguments of words.voices
 Needs: a singer on the track. Changes: the field `manyVoices` of the track, the number of its singers, the chance of its lower notes, and the track of the echo or hum.
 
 Errors: `words.voices REFUSED` on a track that follows another, and when an echo or a hum needs a track and the song is full.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+note.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 62, l: 2}] words="oh ri-"
+words.voices how="ECHO" beats=2
+say song.tracks[7].name
+```
+
+```result
+VOICE ECHO
+```
 
 See also: [`words.track`](cmd-words.md#words-track), [`voice.singers`](cmd-voice.md#voice-singers).
 

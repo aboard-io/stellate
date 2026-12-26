@@ -92,14 +92,16 @@ voice-section-at = { $name }, bar { $bar }
 # Beside the name of a section: the bar it starts at.
 voice-bar = Bar { $bar }
 voice-no-words = No words yet
+# Several sections of one name, one after another: the bars they start at.
+voice-bars = Bars { $bars }
 voice-no-notes-here = No notes here
 voice-add-notes = Add notes
 # Why one section shows the words of another: both play the same notes.
 voice-same-as = Same as { $name }
 # Syllables that no note is left to sing.
 voice-words-left = { $count ->
-    [one] { $count } left over
-   *[other] { $count } left over
+    [one] { $count } syllable left over
+   *[other] { $count } syllables left over
 }
 # Musical notes after the last word, which go on with its vowel.
 voice-notes-hold = { $count ->
@@ -130,32 +132,32 @@ voice-the-rest = { $count ->
 voice-hold = Hold
 voice-silent = Silent
 # In front of the words that no note is left to sing.
-voice-left-over = Left over:
+voice-left-over = No note for:
 voice-put-on-notes = Put them on the new notes
-# names: sections of the song, such as "Verse, bar 9 and Verse 2, bar 45".
-voice-same-notes = The same notes and words as { $names }.
-voice-own-words = Words of its own
+# Over the box for the words. names: sections of the song, such as "Verse, bar 9 and Verse 2, bar 45".
+voice-same-notes = Also sung in { $names }. What you type changes there too.
+voice-own-words = Give it words of its own
 voice-own-words-about = Makes a copy of the notes for this section, so that its words can differ
 voice-own-words-now = { $name } has notes and words of its own now.
 voice-show-notes = Show the notes
-voice-whole-lyric = Whole lyric…
-voice-whole-lyric-about = A verse for each section, with an empty line between. Each starts at the first note of its section.
+voice-whole-lyric = Whole lyric
+voice-whole-lyric-about = A verse for each section that has notes, with an empty line between. A section that repeats sings the same words, so write it once.
 voice-whole-lyric-example = First verse goes here
     
     Then the chorus
 voice-cancel = Cancel
-voice-put-in = Put in
+voice-put-in = Apply
 voice-verses-put = { $count ->
     [one] { $count } verse is in its section.
    *[other] { $count } verses are in their sections.
 }
 # name: the track whose echo or hum this track is.
-voice-follows = This track follows { $name }. Its notes and words are made from the notes and words there.
+voice-follows = This track follows { $name }. Edit the notes and words there, and it changes too.
 voice-go-to = Go to { $name }
 
-## More than one note at a time, on a track that sings
+## More than one voice on a track that sings
 
-voice-more-than-one = More than one note at a time
+voice-more-than-one = More than one voice
 voice-how-together = Together
 voice-how-double = Double
 voice-how-echo = Echo
@@ -199,3 +201,6 @@ voice-word-tip = A space or a hyphen goes on to the next note
 voice-type-word = Type its word
 voice-no-more-notes = There are no more notes to sing
 voice-draw-first = Draw some notes first, then type their words
+# Inside a note that is hollow, since it is not heard: a second track hums it, or nothing does.
+voice-note-hums = hums
+voice-note-silent = silent

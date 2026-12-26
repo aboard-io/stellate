@@ -92,10 +92,13 @@ function sheet() {
     tell(x);
     return h('li', { class: on ? 'on' : '' }, head, more);
   };
-  const silent = x => h('li', { class: 'ly-rest' }, h('span', { class: 'ly-name' }, h('b', null, secName(x.k)), h('small', null, msg('voice-bar', { bar: secStart(x.k) + 1 }))),
+  /** sections without notes: those of one name that follow each other are one line */
+  const alike = x => all.slice(x.k).findIndex(q => q.notes || secName(q.k) !== secName(x.k)), begins = x => !x.k || all[x.k - 1].notes || secName(x.k - 1) !== secName(x.k);
+  const bars = x => { const n = alike(x), l = all.slice(x.k, n < 0 ? undefined : x.k + n).map(q => secStart(q.k) + 1); return l.length > 1 ? msg('voice-bars', { bars: l.join(', ') }) : msg('voice-bar', { bar: l[0] }); };
+  const silent = x => h('li', { class: 'ly-rest' }, h('span', { class: 'ly-name' }, h('b', null, secName(x.k)), h('small', null, bars(x))),
     h('span', { class: 'ly-words bare' }, msg('voice-no-notes-here')),
     button('vocal.notes.' + x.k, msg('voice-add-notes'), e => x.p >= 0 ? notes(x.k) : g.addHere(e.currentTarget, x.k, t), { class: 'pl-b pl-q' }));
-  return h('ol', { class: 'ly-list', 'data-scroll': 'lyrics' + t }, all.map(x => x.notes ? row(x) : silent(x)));
+  return h('ol', { class: 'ly-list', 'data-scroll': 'lyrics' + t }, all.map(x => x.notes ? row(x) : begins(x) && silent(x)));
 }
 const notes = k => { g.U.k = k; g.U.t = t; g.U.tab = 'notes'; g.paint(); };
 
@@ -121,7 +124,7 @@ function editor(x, same, told, leave) {
   ].filter(Boolean));
   const own = same.length > 0 && h('div', { class: 'ly-same' }, line(msg('voice-same-notes', { names: listed(same) })),
     button('vocal.own', msg('voice-own-words'), () => { if (act('cell.copyNotes', { k: x.k, t, open: false })) { g.say(msg('voice-own-words-now', { name: name(x.k) })); g.paint(); } }, { title: msg('voice-own-words-about'), disabled: !C.can('cell.copyNotes', { k: x.k, t, open: false }) }));
-  const e = h('div', { class: 'ly-open' }, area, state, own, button('vocal.show', msg('voice-show-notes'), () => notes(x.k), { class: 'pl-b pl-q' }));
+  const e = h('div', { class: 'ly-open' }, own, area, state, button('vocal.show', msg('voice-show-notes'), () => notes(x.k), { class: 'pl-b pl-q' }));
   e.tell = tell;
   return e;
 }
@@ -183,7 +186,7 @@ const voices = () => {
   const now = W.how(tr);
   const pick = how => { if (!C.can('words.voices', { how })) return g.say(C.whyNot('words.voices', { how })); act('words.voices', { how }); g.paint(); };
   const second = () => { const at = t + 1; if (!act('words.track')) return; g.U.t = A.U.track = at; g.paint(); };
-  return { id: 'lyrics.voices' + t, first: 1, name: msg('voice-more-than-one'), cls: 'lyr', sections: [{ w: [3, 4, 4], fits: true, body: () => h('div', { class: 'ly-many' },
+  return { id: 'lyrics.voices' + t, first: 1, name: msg('voice-more-than-one'), cls: 'lyr', sections: [{ w: [3, 3, 4], fits: true, body: () => h('div', { class: 'ly-many' },
     h('div', { class: 'ly-hows', role: 'radiogroup', 'aria-label': msg('voice-more-than-one') }, W.HOWS.map(how => h('button', { type: 'button', role: 'radio', class: 'pl-b', 'data-k': 'vocal.how.' + how, 'aria-checked': String(how === now), 'aria-pressed': String(how === now), onclick: () => pick(how) }, HOWS[how]()))),
     h('div', { class: 'ly-about' }, about(now), h('div', { class: 'ly-two' }, line(msg('voice-two-tracks')), button('vocal.second', msg('voice-make-second'), second)))) }] };
 };
