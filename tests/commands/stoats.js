@@ -5,11 +5,15 @@ module.exports = (H, assert) => {
   const same = (a, b, m) => assert.equal(JSON.stringify(a), JSON.stringify(b), m);
   const dice = seed => () => (seed = Math.imul(seed ^ seed >>> 15, 0x2C1B3C6D) + 0x6D2B79F5 | 0, (seed >>> 0) / 4294967296);
   const drums = () => M.song.tracks.findIndex(t => t.mode === 3);
+  // the book of patterns, as the room reads it
+  const fs = require('node:fs'), path = require('node:path'), at = path.join(__dirname, '../../ui/stoats'), index = JSON.parse(fs.readFileSync(path.join(at, 'index.json'), 'utf8'));
+  const families = index.families.map(id => JSON.parse(fs.readFileSync(path.join(at, id + '.json'), 'utf8')));
+  const learn = () => St.learn(JSON.stringify({ kits: index.kits, families }));
   const act = (id, a) => { const r = C.act(id, a); assert(r !== false && !r?.error, id + ' ' + JSON.stringify(a) + ' ' + C.whyNot?.(id, a)); };
   return {
     'stoats: every level can be played, and starts unfinished'() {
       const g = St.game(null); assert(g.levels.length >= 12);
-      for (const l of g.levels) {
+      for (const l of g.levels.filter(l => !l.book)) {
         for (const [who, row] of Object.entries({ ...l.goal })) { assert(g.actors.some(a => a.id === who)); const cells = G.row(g, row); assert.equal(G.text(g, cells), row, l.id + ' ' + who); }
         const lens = Object.values(l.goal).map(r => G.row(g, r)); assert(lens.every(c => c.length === 16 || c.at(-1)?.tile === 'burrow'), l.id);
         act('stoats.level', { id: l.id }); const { t, p } = St.place();
@@ -22,7 +26,7 @@ module.exports = (H, assert) => {
     },
     'stoats: a level and a beat are each other, both ways'() {
       const g = St.game(null);
-      for (const l of g.levels) {
+      for (const l of g.levels.filter(l => !l.book)) {
         act('stoats.level', { id: l.id, again: true }); const { t, p } = St.place(), tr = M.song.tracks[t], rows = St.startOf(l);
         const v = St.view(M.song, t, p);
         for (const [who, row] of Object.entries(rows)) assert.equal(St.text(v.lines.find(q => q.pad === St.padOf(tr, who))), row, l.id + ' ' + who);
@@ -67,6 +71,40 @@ module.exports = (H, assert) => {
       act('stoats.level', { id: 'clave' }); act('stoats.keep', {}); const k = A.playingScene(), t = M.song.tracks.findIndex(x => x.name === 'SON CLAVE'), was = JSON.stringify(M.song.tracks[t]);
       M.song.scenes.forEach((sc, i) => { assert.equal(sc.pats[t], i === k ? 0 : -1); assert.equal(sc.pats[St.place().t], -1); });
       act('stoats.level', { id: 'halftime' }); assert.equal(JSON.stringify(M.song.tracks[t]), was);
+    },
+    'stoats: every pattern of the book opens bare, with its drums in their places, and can be built'() {
+      const n = learn(), g = St.game(null), book = g.levels.filter(l => l.book); assert.equal(n, book.length); assert(n >= 200, n + ' patterns');
+      assert.equal(new Set(g.levels.map(l => l.name.slice(0, 16))).size, g.levels.length, 'two patterns would share a place in the song');
+      for (const l of book) {
+        act('stoats.level', { id: l.id }); const { t, p } = St.place(), tr = M.song.tracks[t], pat = tr.patterns[p];
+        assert.equal(pat.notes.length, 0, l.id); assert.equal(tr.shuffle || 0, 0, l.id); assert.equal(tr.div ?? 1, l.div, l.id); assert.equal(pat.len, l.len, l.id);
+        assert(l.len % l.bar === 0 && l.len / l.bar <= 2, l.id + ' ' + l.len + ' in bars of ' + l.bar); assert.equal(l.groups.reduce((a, b) => a + b), l.bar, l.id);
+        const near = St.near(M.song, l, t, p); assert.equal(near.right, 0); assert(near.of > 1 && !near.done, l.id);
+        for (const [who, row] of Object.entries(l.goal)) { assert(St.padOf(tr, who) >= 0 && St.who(tr, St.padOf(tr, who)) === who, l.id + ' ' + who); act('stoats.row', { t, p, pad: St.padOf(tr, who), row }); }
+        if (l.set.shuffle) act('stoats.shuffle', { t, value: l.set.shuffle });
+        const done = St.near(M.song, l, t, p); assert(done.done, l.id + ' cannot be built ' + JSON.stringify(done));
+        assert.equal(S.validate(M.song).length, 0, l.id);
+      }
+      const { t } = St.place(); assert(M.song.tracks[t].patterns.length <= window.S88Edits.PATTERNS_MAX);
+    },
+    'stoats: a pattern left bare gives up its place, and one that is begun is kept'() {
+      learn(); act('stoats.level', { id: 'backbeat' }); const t = St.place().t, n = () => M.song.tracks[t].patterns.length, was = n();
+      act('stoats.level', { id: 'hh-boom-bap' }); act('stoats.level', { id: 'hh-sleepy' }); assert.equal(n(), was + 1);
+      act('stoats.put', { ...St.place(), cells: [[0, 0, 'x']] }); act('stoats.level', { id: 'hh-boom-bap' }); assert.equal(n(), was + 2);
+      act('stoats.level', { id: 'hh-sleepy' }); assert.equal(M.song.tracks[t].patterns[St.place().p].notes.length, 1);
+    },
+    'stoats: a pattern is heard whole, one drum at a time, slowly, and then there is silence'() {
+      learn(); act('stoats.level', { id: 'odd-seven', again: true }); const l = St.level(), { t, p } = St.place(), was = JSON.stringify(M.song), hear = how => { St.listen(true, true, how); return M.previewPattern(M.song); };
+      const twice = hear({ rounds: 2 }), pat = twice.tracks[t].patterns[p], one = St.beat(M.song.tracks[t], l.goal).notes;
+      assert.equal(pat.len, l.len * 3); assert.equal(pat.notes.length, one.length * 2); assert(pat.notes.every(q => q.s < l.len * 2)); same([twice.meter, twice.bpm], [l.meter, l.set.tempo]);
+      const kick = hear({ rounds: 2, only: 'maud', slow: true }); assert(kick.tracks[t].patterns[p].notes.every(q => q.n === 0) && kick.tracks[t].patterns[p].notes.length > 0); assert.equal(kick.bpm, Math.round(l.set.tempo * 0.6));
+      St.listen(true, false); assert.equal(M.previewPattern(M.song).tracks[t].patterns[p].notes.length, 0); St.listen(false); assert.equal(JSON.stringify(M.song), was);
+    },
+    'stoats: a pattern put in the song keeps its steps, its swing and its kit'() {
+      learn(); act('stoats.level', { id: 'shuffle-boogie', again: true }); const { t, p } = St.place(), l = St.level();
+      for (const [who, row] of Object.entries(l.goal)) act('stoats.row', { t, p, pad: St.padOf(M.song.tracks[t], who), row });
+      act('stoats.keep', {}); const k = M.song.tracks.find(x => x.name === l.name.slice(0, 16)); assert.equal(k.div, 3); assert.equal(k.patterns[0].len, l.len); assert.equal(k.patterns[0].notes.length, M.song.tracks[t].patterns[p].notes.length);
+      act('stoats.level', { id: 'backbeat' }); assert.equal(M.song.tracks[t].div, 1); assert.equal(k.div, 3);
     },
     async 'stoats: a mole comes up exactly when the engine plays the note'() {
       act('stoats.level', { id: 'maybe', again: true }); const { t, p } = St.place(), l = St.level();

@@ -8865,20 +8865,13 @@ stoats-about = A drum sequencer. Stoats walk through the bar, and what they meet
 stoats-opening = The stoats are getting their boots on.
 stoats-no-picture = The hill could not be drawn here. Plain has all of the notes.
 stoats-more = More
-stoats-hear = What you hear
-stoats-yours = Yours
-stoats-goal = The pattern
-stoats-goal-now = This is how the pattern goes. Choose Yours to go back to your own.
-stoats-goal-only = This is the pattern as it should be. Choose Yours to change yours.
 stoats-plain = Plain table
 stoats-shuffle-word = Shuffle
 stoats-shuffle-value = { $value } %
 stoats-add = Send out another stoat
 stoats-row-name = { $drum }: { $who }
 stoats-again = Start this level again
-stoats-keep-word = Keep it
 stoats-kept = Kept. { $name } has a track of its own in the song now.
-stoats-next = Next level
 stoats-hint = Hint
 stoats-part = Part
 stoats-own = Your own beat
@@ -8886,11 +8879,9 @@ stoats-own-on = Your beat: { $track }
 stoats-own-about = Your own drums. Tap the path in front of a stoat to give it something to hit.
 stoats-add-drums = Add a drum track
 stoats-none = This song has no drum track yet. Add one from the menu above, or open a level.
-stoats-levels = Levels
-stoats-finished = finished
 stoats-hand = What you put down
 stoats-tool-hit = Hit
-stoats-tool-hit-tip = Put down a hit, or take one away
+stoats-tool-hit-tip = Press a step for a hit, again for loud, soft and nothing
 stoats-tool-loud = Loud
 stoats-tool-loud-tip = A louder hit: an accent
 stoats-tool-soft = Soft
@@ -8911,10 +8902,6 @@ stoats-percent = { $chance } %
 stoats-empty = Nothing
 stoats-place = bar { $bar }, beat { $beat }, step { $step }
 stoats-cell = { $drum }, { $place }: { $what }
-stoats-grid = { $drums ->
-    [one] One path
-   *[other] { $drums } paths
-  }. The arrow keys move, Space puts down or takes away, 1 to 6 choose what
 stoats-past = The path of { $drum } ends before that.
 stoats-kept-too = Also has { $things }
 stoats-also-sometimes = a condition on when it plays
@@ -8922,28 +8909,7 @@ stoats-also-flam = a flam
 stoats-also-word = a word
 stoats-also-line = a movement of its own
 stoats-also-two = another note in the same place
-stoats-right = { $right } of { $of } right
-stoats-missing = { $count } missing
-stoats-other = { $count ->
-    [one] 1 the wrong size
-   *[other] { $count } the wrong size
-  }
-stoats-extra = { $count } extra
-stoats-paths = { $count ->
-    [one] 1 path the wrong length
-   *[other] { $count } paths the wrong length
-  }
-stoats-more-shuffle = needs more shuffle
-stoats-less-shuffle = needs less shuffle
 stoats-done = All { $of } right. That is the pattern.
-stoats-more-shuffle-hint = The notes are right, but they march too straight. Turn up Shuffle, under More.
-stoats-less-shuffle-hint = The notes are right, but they limp too much. Turn down Shuffle, under More.
-stoats-hint-missing-row = Something is missing on the { $drum } path.
-stoats-hint-missing = { $drum } wants a hit at { $place }.
-stoats-hint-extra-row = There is one too many on the { $drum } path.
-stoats-hint-extra = { $drum } has one too many at { $place }.
-stoats-hint-other = { $drum }, { $place }: make it { $size }.
-stoats-hint-path = The path of { $drum } should be { $steps } steps long.
 stoats-who-maud = Maud
 stoats-who-orrin = Orrin
 stoats-who-alder = Mrs Alder
@@ -8992,6 +8958,179 @@ stoats-drum-bram = Bell
 stoats-drum-otto = Tom
 stoats-tempo = It goes at { $tempo } beats a minute.
 stoats-resting = This track rests in the part of the song that is playing. The stoats are waiting.
+stoats-do = What to do
+stoats-listen = Listen
+stoats-listen-tip = Hear the pattern again, twice round
+stoats-hush = Stop
+stoats-hush-tip = Stop
+stoats-alone = One drum
+stoats-alone-tip = Hear one drum of the pattern alone
+stoats-alone-all = All of them
+stoats-slow = Slowly
+stoats-slow-tip = Hear everything at three fifths of its tempo
+stoats-mine = Mine
+stoats-mine-tip = Hear what you have built, round and round
+stoats-hint-tip = Ask what to listen for next. Ask again for a plainer answer
+stoats-show = Show me
+stoats-show-tip = See the pattern for a moment, all of it or one drum
+stoats-show-all = All of the drums
+stoats-look = Have a good look. It goes away again.
+stoats-looked = Now you. What you heard and what you saw are the same thing.
+stoats-listening = Listen. It goes round twice.
+stoats-listening-one = Just the { $drum }.
+stoats-hear-one = Hear the { $drum }
+stoats-found = { $found } of { $of } found
+stoats-only-looking = This is the pattern, for a moment. Yours comes back by itself.
+stoats-path-done = { $drum }, all there
+stoats-swing-word = Swing
+stoats-swing-value = { $value } %
+stoats-steps-touch = Tap a step for a hit, again for loud, soft and nothing. Hold it for a roll.
+stoats-steps-mouse = Click a step for a hit, again for loud, soft and nothing. { $key }-click it for a roll.
+stoats-grid-keys = { $drums ->
+    [one] One path
+   *[other] { $drums } paths
+  }. The arrow keys move. Space goes round hit, loud, soft and nothing. R makes a roll. 1 to 6 choose a tool
+stoats-at-on = on { $beat }
+stoats-at-after = just after { $beat }
+stoats-at-half = halfway between { $beat } and { $next }
+stoats-at-before = just before { $next }
+stoats-at-step = at step { $step } of beat { $beat }
+stoats-at-bar = { $place } in bar { $bar }
+stoats-by-beat = right on one of the beats
+stoats-by-after = somewhere after { $beat }
+stoats-coach-pulse = Tap your foot with it first: { $beats } beats in a bar. Then hear the { $drum } alone and find it under your foot.
+stoats-coach-count = The { $drum } plays { $count ->
+    [one] once
+    [2] twice
+   *[other] { $count } times
+  }. The first time is { $by }.
+stoats-coach-put = Put a { $drum } { $at }.
+stoats-coach-kick = Now the { $drum }. What does it do between the strokes you have? Hear it alone and nod with it.
+stoats-coach-snare = Now find where the { $drum } falls. Does it land with your foot, or in between?
+stoats-coach-hat = Now the { $drum }. Is it even all the way along, or does it leave gaps?
+stoats-coach-open = Now the { $drum }. It rings on, so it is easy to hear and easy to put a little late.
+stoats-coach-line = Now the { $drum }. The others arrange themselves round this line. Sing it before you build it.
+stoats-coach-tom = Now the { $drum }. Does it answer the others, or talk over them?
+stoats-coach-more = The { $drum } has { $left ->
+    [one] one more stroke
+   *[other] { $left } more strokes
+  } to find. Hear it alone against your foot.
+stoats-coach-near = Listen for a { $drum } { $by }.
+stoats-coach-ghosts = The strong strokes are there. Now listen underneath them: the { $drum } whispers as well.
+stoats-coach-ghost-near = There is a very quiet { $drum } { $by }.
+stoats-coach-put-soft = Put a soft { $drum } { $at }.
+stoats-coach-one = You have a { $drum } on the 1. This rhythm leaves the { $drum } out there, and that hole is what makes it.
+stoats-coach-take = Take away the { $drum } { $at }.
+stoats-coach-early = One { $drum } is a little early. Hear it alone and wait for it.
+stoats-coach-early-at = The { $drum } { $at } comes too soon.
+stoats-coach-late = One { $drum } is a little late. Hear it alone and catch it.
+stoats-coach-late-at = The { $drum } { $at } comes after its moment.
+stoats-coach-move = Move the { $drum } { $at }. It belongs { $to }.
+stoats-coach-other = One stroke is at the right moment on the wrong drum. Listen for high and low.
+stoats-coach-other-at = Something does sound { $at }, but it is not the { $drum }.
+stoats-coach-other-is = What sounds { $at } is the { $other }.
+stoats-coach-extra = The { $drum } is busier than it should be. Hear it alone and count.
+stoats-coach-silent = There is no { $drum } in this one. It is a good idea for another beat.
+stoats-coach-extra-near = One { $drum } too many: listen for a gap { $by }.
+stoats-coach-soft = Every { $drum } is in its place, but one of them is only a whisper. Which?
+stoats-coach-soft-near = A whisper of the { $drum } is { $by }.
+stoats-coach-soft-at = Make the { $drum } { $at } soft.
+stoats-coach-firm = One { $drum } is too shy.
+stoats-coach-firm-near = The shy { $drum } is { $by }.
+stoats-coach-firm-at = The { $drum } { $at } is not a soft one. Make it a hit.
+stoats-coach-roll = One stroke of the { $drum } is really several, very close together.
+stoats-coach-roll-near = The { $drum } stutters { $by }.
+stoats-coach-roll-at = The { $drum } { $at } is a roll of { $count }. Hold the step to make one.
+stoats-coach-single = One of the rolls on the { $drum } is really a single stroke.
+stoats-coach-single-at = The { $drum } { $at } is one stroke and not a roll.
+stoats-coach-chance = One { $drum } does not come every time. Hear it alone for a while.
+stoats-coach-chance-near = The { $drum } that cannot be relied on is { $by }.
+stoats-coach-chance-at = The { $drum } { $at } comes { $chance } % of the time. Maybe does that.
+stoats-coach-length = The { $drum } comes round sooner than the others do. Hear it alone and count until it repeats.
+stoats-coach-length-at = The path of the { $drum } is { $steps } steps long. Put a burrow after them.
+stoats-coach-swing = Every stroke is in its place, but the pattern limps and yours marches. Turn up Swing until they walk alike.
+stoats-coach-swing-more = Play Listen and then Mine. The strokes between the beats have to come later.
+stoats-coach-straight = Every stroke is in its place, but yours limps more than the pattern does. Turn Swing down.
+stoats-coach-swing-at = Set Swing to about { $value } %.
+stoats-coach-accent = That is the pattern. A few strokes lean harder than the rest, if you want to go further. Listen to the { $drum }.
+stoats-coach-accent-near = The { $drum } leans on a stroke { $by }.
+stoats-coach-accent-at = Make the { $drum } { $at } loud.
+stoats-coach-plain = That is the pattern. One { $drum } leans harder than it should, if you care to look for it.
+stoats-coach-plain-at = The { $drum } { $at } is an ordinary hit.
+stoats-coach-right = Yes: the { $drum } { $at } is right.
+stoats-coach-right-more = Your { $drum } { $at } is right. { $left ->
+    [one] There is one more, { $by }.
+   *[other] There are { $left } more, the next { $by }.
+  }
+stoats-coach-row = That is all of the { $drum }. Now the { $next }.
+stoats-coach-row-last = That is all of the { $drum }.
+stoats-coach-weight = There is a { $drum } { $at }, yes. Listen again to how it is struck: hard, softly, or more than once?
+stoats-coach-near-early = Nearly. Your { $drum } { $at } is a little early.
+stoats-coach-near-late = Nearly. Your { $drum } { $at } is a little late.
+stoats-coach-backbeat = A { $drum } { $at } is a good backbeat, and half the world’s songs have it. This rhythm puts it somewhere else.
+stoats-coach-not-here = It could well go there, but this one has no { $drum } { $at }.
+stoats-coach-floor = Four on the floor: that is a good beat, and people would dance. This one leaves some of those kicks out.
+stoats-coach-known = That is a good beat, and it has a name: { $name }. The one you are after is a little different. Listen again.
+stoats-coach-known-one = That is a good beat, and it has a name: { $name }. The one you are after leaves the 1 empty.
+stoats-built-ear = You built it by ear.
+stoats-built-hints = You built it.
+stoats-built-look = You built it. Try it by ear one day.
+stoats-learned = What is new in it: { $adds }.
+stoats-next-is = Next: { $name }
+stoats-like = One like this
+stoats-in-song = Put it in the song
+stoats-kept-at = { $name } has a track of its own in the song now. You learned it at { $tempo } beats a minute, and the song goes at { $song }.
+stoats-about-this = About this pattern
+stoats-about-first = What to listen for
+stoats-about-why = Why it moves people
+stoats-about-from = It comes from
+stoats-about-to = It leads to
+stoats-about-like = Much like it
+stoats-book = Patterns
+stoats-book-tip = Choose another pattern
+stoats-book-about = Listen to a pattern, then build it by ear.
+stoats-book-search = Search { $count } patterns
+stoats-book-shut = Back to the hill
+stoats-book-wait = Fetching the book of patterns.
+stoats-book-lost = The book of patterns could not be read. Your own beat still works.
+stoats-book-again = Try again
+stoats-book-path = The path
+stoats-book-path-about = Every pattern in one line, from the easiest. Each adds one thing to what came before.
+stoats-book-next = Start here
+stoats-book-on = Go on from here
+stoats-book-done = { $done } of { $of } built
+stoats-book-none = Nothing in the book is like that. Take away a word or a filter.
+stoats-book-clear = Clear
+stoats-book-found = { $count ->
+    [one] One pattern
+   *[other] { $count } patterns
+  }
+stoats-book-all = All families
+stoats-filter-tempo = Tempo
+stoats-filter-metre = Metre
+stoats-filter-level = Difficulty
+stoats-filter-any = Any
+stoats-time-slow = Slow, under 85
+stoats-time-walk = Walking, 85 to 109
+stoats-time-dance = Dancing, 110 to 134
+stoats-time-fast = Fast, from 135
+stoats-metre-four = In four
+stoats-metre-three = In three
+stoats-metre-six = In six and twelve
+stoats-metre-odd = Fives, sevens and others
+stoats-hard-1 = 1, first steps
+stoats-hard-2 = 2, easy
+stoats-hard-3 = 3, some practice
+stoats-hard-4 = 4, tricky
+stoats-hard-5 = 5, for sharp ears
+stoats-hard = Difficulty { $level } of 5
+stoats-bpm = { $tempo } a minute
+stoats-grade-ear = Built by ear
+stoats-grade-hints = Built with hints
+stoats-grade-look = Built after a look
+stoats-swung = swung
+stoats-mend = Beats to mend
+stoats-mend-about = In each of these something is missing or wrong. Find it.
 ref-title = Finish the mix
 ref-door = Finish
 ref-refresh = Read meters

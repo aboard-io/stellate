@@ -627,15 +627,17 @@ function besides() {
   if (over) app.run('place.open', { id: over });
 }
 /** the sizes that a hand gave the browser and the dock, as their grips have them */
+let sizing = 0; // (a hand has just let go of a grip, and its size is not kept yet: nothing is moved back meanwhile)
 for (const e of ['pointerup', 'keyup']) addEventListener(e, v => {
   const grip = v.target.closest?.('.za-grip');
-  if (grip) setTimeout(() => { if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); if (grip.grip.region === 'work') wholeRows($('#daw [data-in=main] .surface')); }, 80);
+  if (grip) sizing++;
+  if (grip) setTimeout(() => { sizing--; if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); if (grip.grip.region === 'work') wholeRows($('#daw [data-in=main] .surface')); }, 80);
 }, true);
 /** the dock begins where a row of the song ends, so that its edge cuts no track in two: the end that is nearest to where a hand put it.
  *  It is worked out from the sizes the shell was asked for, not from those on the screen: in a low window the shell makes the bar and
  *  the dock's head lower as the dock grows, and an answer that is made of its own result is never the same twice */
 function wholeRows(surface) {
-  if (!app || !surface || app.shell.effective !== 'stellate/studio:classic' || g.U.shut || $('.za-grip.tall:active')) return;
+  if (!app || !surface || app.shell.effective !== 'stellate/studio:classic' || g.U.shut || sizing || $('.za-grip.tall:active')) return;
   const grip = /** @type {any} */ ($('.za-grip.tall'))?.grip, big = grip?.type || 1;
   const [bar, , head, usual] = Places.shells({ type: big, grown: grown() }).classic.rows;
   const fixed = (bar + head) * big, all = innerHeight - fixed;
