@@ -763,6 +763,7 @@ files-this-song-won-t-go-in = This song won’t go in a link: { $error }
 ## Finder
 
 alike-find = Find sounds like…
+alike-find-like = Find sounds like { $name }
 alike-sounds-like-this = Sounds like this
 alike-kits-like-this = Kits like this
 alike-sounds-like = Sounds like { $name }
@@ -814,7 +815,7 @@ browse-not-in-a-clip = { $name } is not a recording. Only a recording can take t
 finder-is-gone = { $value } is gone
 finder-search =
     .aria-label = Find
-    .placeholder = Find anything
+    .placeholder = Search sounds, effects, songs
 finder-throw-away = Throw { $name } away
 finder-throw-away-for-good = Throw { $name } away for good?
 finder-show-on-map = Show it on the map

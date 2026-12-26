@@ -19,7 +19,7 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
   page.on('pageerror', e => errors.push(of + ': ' + String(e.stack || e.message).slice(0, 400)));
   await page.goto(home('#song')); await whole(page);
   await page.evaluate(() => { window.S88Surface.page.g.TR.choose(2); });
-  const studios = page.locator('[data-id="lib/studios"]'), list = page.locator('.finder .found');
+  const studios = page.locator('.finder .found [data-id="lib/studios"]'), list = page.locator('.finder .found');
   const browser = async () => { if (phone) await page.locator('[data-k="dock.browser"]').click(); };
   await browser(); await studios.click();
   await list.locator('[role=option]').first().waitFor();
@@ -63,7 +63,7 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
   // ---- the racks are one list too, and a row opens its rack
   await browser();
   await page.locator('.finder .where-in > button').first().click();
-  await page.locator('.finder [data-id="lib/racks"]:visible').first().click();
+  await page.locator('.finder .found [data-id="lib/racks"]').click();
   for (const id of ['rack:orrery', 'rack:model-d', 'sys:eurorack']) {
     if (id !== 'rack:orrery') await browser();
     const all = await page.evaluate(() => window.S88Surface.page.g.browse.shelves.find(s => s.id === 'racks').families.flatMap(f => f.items).length);

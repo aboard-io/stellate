@@ -905,11 +905,11 @@ function chaptersOf(q) {
     }).catch(() => {});
   }
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), has = t => words.every(x => t.toLowerCase().includes(x));
-  const one = c => ({ id: 'manual.' + c.name, name: c.title, says: msg('surface-chapter'), icon: 'studyCode', go: () => chapterAt(c.name) });
+  const one = c => ({ id: 'manual.' + c.name, name: c.title, says: msg('surface-chapter'), icon: 'newdoc', go: () => chapterAt(c.name) });
   const all = [...chapters.values()].filter(c => c.md);
   if (!manualFor.list) return all.filter(c => has([c.title, c.about || '', ...c.heads.map(y => y.text)].join(' '))).map(one);
   const heads = manualFor.list.filter(x => x.head && x.head !== x.title).map(x => ({
-    id: 'manual.' + x.name + '#' + x.at, name: x.head, says: x.title, icon: 'studyCode', go: () => chapterAt(x.name, x.at),
+    id: 'manual.' + x.name + '#' + x.at, name: x.head, says: x.title, icon: 'newdoc', go: () => chapterAt(x.name, x.at),
   }));
   return [...all.filter(c => has(c.title)).map(one), ...heads];
 }
@@ -1047,7 +1047,8 @@ function newPlugin() {
 /** the library beside the song, or over it */
 const finderPage = () => ({
   pictures, chapters: chaptersOf, enter,
-  own: q => places(q).map(p => ({ ...p, says: p.of, icon: '', go: () => visit(p.id) })),
+  // (what is of the library or the manual is found on its own shelf)
+  own: q => places(q).filter(p => !B.get(p.id) && !/^manual\b/.test(p.id)).map(p => ({ ...p, says: p.of, icon: '', go: () => visit(p.id) })),
   dirty() { bar(); address(); },
   /** the rooms that the song has, as the list of studios shows them */
   rooms() {
