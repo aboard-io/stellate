@@ -220,7 +220,7 @@ double Words::clear(const Sight& s, const std::vector<double>& moved, double mor
     return all > 0 ? told / all : 1;
 }
 double Words::move(const Sight& s, const std::vector<double>& moved) const {
-    double lo = -15, hi = 15;
+    double lo = -WORDS_DOWN, hi = 15;
     for (int i = 0; i < 9; ++i) { const double mid = (lo + hi) / 2; (clear(s, moved, mid) < WORDS_CLEAR ? lo : hi) = mid; }
     return (lo + hi) / 2;
 }
