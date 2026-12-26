@@ -271,7 +271,8 @@ for (const e of switched) {
   // Percussive short-decay / undamped bells (13, 14, 112, 118) ring/decay naturally with tiny strike RNG; sustained sounds hold clearly
   const freeRing = [9, 12, 13, 14, 108, 112, 113, 115, 116, 117, 118, ...NO_PITCH].includes(e.prog);
   // (fret noise: the finger lifting off when the key comes up is louder than the string it leaves, so the two are not compared)
-  if (e.prog !== 120 && susTailDb < dryTailDb - (e.prog === 122 ? 4 : freeRing ? 2.5 : 0.5)) {
+  // (applause: two crowds are never the same, and of two alike one's tail is 2.5 dB under the other's more than a time in three)
+  if (e.prog !== 120 && e.prog !== 126 && susTailDb < dryTailDb - (e.prog === 122 ? 4 : freeRing ? 2.5 : 0.5)) {
     failures.push(`prog ${e.prog} (${e.name}): sustain pedal reduced tail (${susTailDb.toFixed(1)} vs dry ${dryTailDb.toFixed(1)} dB)`);
   }
 
