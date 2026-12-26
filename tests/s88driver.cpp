@@ -187,6 +187,44 @@ int main() {
         bool cyc = true;
         for (int k = 0; k < 6; ++k) { const double fq = freqOf(z, size_t(k * 1920 + 300), size_t(k * 1920 + 1700)); cyc = cyc && std::fabs(fq / want[k % 3] - 1) < 0.01; }
         check(cyc && voices == 1, "a chord struck together folds into one voice that cycles through it (" + std::to_string(voices) + " voice)");
+        { // on a MONO track: its first key let go is nothing to come back to
+            Rig f(song(patch(SINE, fold), 1));
+            f.run(480);
+            const auto heard = [&](double hz) { std::vector<float> x; f.run(4800, &x); int n = 0; for (size_t i = 0; i + 480 <= x.size(); i += 480) n += std::fabs(freqOf(x, i, i + 480) / hz - 1) < 0.01; return n; };
+            f.e().noteOn(0, 60, 100); f.e().noteOn(0, 64, 100);
+            f.run(9600);
+            f.e().noteOff(0, 60, 64);
+            f.run(2400);
+            f.e().noteOn(0, 67, 100);
+            f.run(2400);
+            const int g = heard(391.995);
+            f.e().noteOff(0, 67, 64);
+            f.run(2400);
+            const int e = heard(329.628);
+            f.e().noteOff(0, 64, 64);
+            f.run(4800);
+            check(g > 8 && e > 8 && f.e().status().heldNotes[0][0] == 0, "MONO: C and E, C let go, G over it and let go: back to E, and nothing is left when that comes up (" + std::to_string(g) + ", " + std::to_string(e) + ", key " + std::to_string(f.e().status().heldNotes[0][0]) + ")");
+        }
+        // the key that started it is let go first: the others go on without it
+        for (const bool first : { true, false }) {
+            Rig f(song(patch(SINE, fold)));
+            f.run(480);
+            for (int n : { 60, 64, 67 }) f.e().noteOn(0, n, 100);
+            f.run(9600);
+            f.e().noteOff(0, first ? 60 : 64, 64);
+            std::vector<float> left;
+            f.run(48000, &left);
+            const Status st = f.e().status();
+            int c = 0, e = 0, g = 0; // (how many of its stretches of 10 ms are at each)
+            for (size_t i = 0; i + 480 <= left.size(); i += 480) {
+                const double hz = freqOf(left, i, i + 480);
+                c += std::fabs(hz / 261.626 - 1) < 0.01; e += std::fabs(hz / 329.628 - 1) < 0.01; g += std::fabs(hz / 391.995 - 1) < 0.01;
+            }
+            check(st.heldNotes[0][0] != 0 && g > 30 && (first ? e : c) > 30 && (first ? c : e) == 0, std::string(first ? "the first" : "the second") + " key of it let go: the other two go on at their pitches (" + std::to_string(c) + ", " + std::to_string(e) + ", " + std::to_string(g) + ")");
+            for (int n : { 60, 64, 67 }) f.e().noteOff(0, n, 64);
+            f.run(4800);
+            check(f.e().status().heldNotes[0][0] == 0, "and it ends with the last of them");
+        }
     }
     // ---------------------------------------------------------------- the STELLATE 84's AND-ed waves
     {

@@ -2079,7 +2079,7 @@ Song songFromJson(const Json& j0) {
     s.name = j["name"].str("SONG");
     if (j["micro"].isArray()) for (const Json& m : j["micro"].items()) { if (s.micro.size() < 256) { s.micro.emplace_back(); s.notes.emplace_back(); s.waves.emplace_back(); s.waveSet.emplace_back(); s.waveGain.emplace_back(); s.waveJuice.emplace_back(); readDesign(s, s.micro.size() - 1, m); } }
     s.bpm = std::clamp(j["bpm"].num(120), 20.0, 300.0);
-    s.swing = std::clamp(j["swing"].num(50), 0.0, 100.0);
+    s.swing = std::clamp(j["swing"].num(50), 50.0, 75.0);
     s.swingDiv = j["swingDiv"].integer(16) == 8 ? 8 : 16;
     s.key = ((j["key"].integer(0) % 12) + 12) % 12;
     s.scale = j["scale"].str("MAJOR");
@@ -2311,7 +2311,7 @@ Song songFromJson(const Json& j0) {
     else s.io.ensureDefaults();
     for (const auto& tm : j["tempo"].items())
         if (tm.isObject()) s.tempo.emplace_back(std::max(0, tm["bar"].integer(0)), std::clamp(tm["bpm"].num(s.bpm), 20.0, 300.0));
-    std::sort(s.tempo.begin(), s.tempo.end());
+    std::stable_sort(s.tempo.begin(), s.tempo.end(), [](const auto& a, const auto& b) { return a.first < b.first; }); // (two at one bar are a step, in their order)
     {
         const double swell = std::clamp(j["swell"].num(0), -50.0, 50.0);
         std::vector<TempoPoint> pts;

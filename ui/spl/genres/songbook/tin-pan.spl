@@ -12,7 +12,7 @@ let genre = {
     lean: true,
   },
   form: {
-    sections: [{role: "verse", name: "Shop door", bars: 4, with: ["bass", "chords", "rhythm"]}, {role: "chorus", name: "Verse", bars: 8, with: ["chords", "lead"], tempo: [74, 80]}, {role: "verse", name: "Chorus: A", bars: 8}, {role: "verse", name: "A again", bars: 8}, {role: "bridge", name: "Middle eight", bars: 8}, {role: "verse", name: "A", bars: 8}, {role: "verse", name: "Piano: A", bars: 8, with: ["bass", "chords", "rhythm", "counter", "percussion"]}, {role: "bridge", name: "Middle eight", bars: 8}, {role: "verse", name: "A", bars: 8, tempo: [100, 88]}],
+    sections: [{role: "verse", name: "Shop door", bars: 4, with: ["bass", "chords", "rhythm"]}, {role: "chorus", name: "Verse", bars: 8, with: ["chords", "lead"], tempo: [74, 80]}, {role: "verse", name: "Chorus: A", into: "steps", bars: 8}, {role: "verse", name: "A again", bars: 8}, {role: "bridge", name: "Middle eight", bars: 8}, {role: "verse", name: "A", bars: 8}, {role: "verse", name: "Piano: A", bars: 8, with: ["bass", "chords", "rhythm", "counter", "percussion"]}, {role: "bridge", name: "Middle eight", bars: 8}, {role: "verse", name: "A", bars: 8, tempo: [100, 88]}],
   },
   dials: {
     graces: none, turns: 12, runs: 20, thirds: none, answers: 15, pushes: 22, cross: 10,

@@ -86,10 +86,12 @@ struct FreeMidiEvent {
     int value = 0;     // velocity or CC value
     int chan = 0;
     float bend = 0.0f;
+    uint32_t own = 0; // whose note: an end lets go the start with its number (Engine::Stroke)
 };
 
 class FreeFormEngine {
 public:
+    static constexpr uint32_t STROKE = 0xC0000000u; // the first of its notes' numbers
     static constexpr size_t maxActiveNotes = 256;
 
     // Pure math helpers
@@ -134,9 +136,13 @@ private:
         int track = -1;
         uint8_t note = 0;
         uint8_t active = 0;
+        bool beats = false; // (what its end is counted in)
+        int chan = 0;
+        double end = 0;
+        uint32_t own = 0;
     };
-    void markActive(int t, int note);
-    void clearActive(int t, int note);
+    ActiveNote* freeNote();
+    uint32_t strokes = 0;
 
     double playSec = 0.0;
     double playBeats = 0.0;

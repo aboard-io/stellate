@@ -290,28 +290,9 @@ void FreeFormEngine::seek(double sec, double beats) {
     playBeats = std::max(0.0, beats);
 }
 
-void FreeFormEngine::markActive(int t, int note) {
-    for (auto& a : active) {
-        if (a.active && a.track == t && a.note == uint8_t(note)) return;
-    }
-    for (auto& a : active) {
-        if (!a.active) {
-            a.track = t;
-            a.note = uint8_t(note);
-            a.active = 1;
-            return;
-        }
-    }
-}
-
-void FreeFormEngine::clearActive(int t, int note) {
-    for (auto& a : active) {
-        if (a.active && a.track == t && a.note == uint8_t(note)) {
-            a.active = 0;
-            a.track = -1;
-            return;
-        }
-    }
+FreeFormEngine::ActiveNote* FreeFormEngine::freeNote() {
+    for (auto& a : active) if (!a.active) return &a;
+    return nullptr;
 }
 
 int FreeFormEngine::flushActiveNotes(FreeMidiEvent* out, int maxOut) {
@@ -325,6 +306,7 @@ int FreeFormEngine::flushActiveNotes(FreeMidiEvent* out, int maxOut) {
             e.track = a.track;
             e.note = a.note;
             e.value = 64;
+            e.own = a.own;
             out[count++] = e;
         }
         a.active = 0;
@@ -395,7 +377,8 @@ int FreeFormEngine::collectMidi(const Song& s, double sec0, double sec1, double 
                             out[count++] = b;
                             if (t < 32) trackBend[size_t(t)] = b.bend;
                         }
-                        if (count < maxOut) {
+                        // (no place to remember its end by: it does not start)
+                        if (ActiveNote* a = count < maxOut ? freeNote() : nullptr) {
                             FreeMidiEvent e;
                             e.offset = off;
                             e.kind = FreeMidiEvent::NoteOn;
@@ -403,20 +386,11 @@ int FreeFormEngine::collectMidi(const Song& s, double sec0, double sec1, double 
                             e.note = std::clamp(n.pitch, 0, 127);
                             e.value = std::clamp(n.vel, 1, 127);
                             e.chan = n.chan;
+                            strokes = (strokes + 1) % 0x3FFFFFFFu;
+                            e.own = STROKE + strokes;
                             out[count++] = e;
-                            markActive(t, e.note);
+                            *a = { t, uint8_t(e.note), 1, useBeats, n.chan, offT, e.own };
                         }
-                    }
-                    if (inSpan(offT, t0, t1) && count < maxOut) {
-                        FreeMidiEvent e;
-                        e.offset = eventOffset(offT, t0, t1, blockFrames);
-                        e.kind = FreeMidiEvent::NoteOff;
-                        e.track = t;
-                        e.note = std::clamp(n.pitch, 0, 127);
-                        e.value = 64;
-                        e.chan = n.chan;
-                        out[count++] = e;
-                        clearActive(t, e.note);
                     }
                 }
 
@@ -436,6 +410,22 @@ int FreeFormEngine::collectMidi(const Song& s, double sec0, double sec1, double 
                 }
             }
         }
+    }
+
+    // the ends, each by the note it was started for: whatever has become of its clip since, and of others on its key
+    for (auto& a : active) {
+        const double t0 = a.beats ? beat0 : sec0, t1 = a.beats ? beat1 : sec1;
+        if (!a.active || a.end >= t1 || t1 <= t0 || count >= maxOut) continue;
+        FreeMidiEvent e;
+        e.offset = eventOffset(std::max(a.end, t0), t0, t1, blockFrames);
+        e.kind = FreeMidiEvent::NoteOff;
+        e.track = a.track;
+        e.note = a.note;
+        e.value = 64;
+        e.chan = a.chan;
+        e.own = a.own;
+        out[count++] = e;
+        a = ActiveNote {};
     }
 
     if (count > 1) {

@@ -4,7 +4,7 @@
 let genre = {
   name: "COLOGNE", from: "TAPEMUSIC", year: 1956, place: "Cologne", tempo: [80, 100], key: "C",
   form: {
-    sections: [{role: "verse", name: "Points", bars: 8, with: ["lead"]}, {role: "verse", name: "Mixtures", bars: 8, with: ["chords", "lead"], tempo: 76}, {role: "verse", name: "Silence, noise", bars: 4, with: ["counter"]}, {role: "verse", name: "Groups", bars: 12, with: ["chords", "bass", "counter"], tempo: 128}, {role: "verse", name: "Slow tones", bars: 8, with: ["bass", "voice"], tempo: 60}, {role: "chorus", name: "Contacts", bars: 12}, {role: "verse", name: "The voice", bars: 8, with: ["voice", "chords"], tempo: 88}],
+    into: "steps", sections: [{role: "verse", name: "Points", bars: 8, with: ["lead"]}, {role: "verse", name: "Mixtures", bars: 8, with: ["chords", "lead"], tempo: 76}, {role: "verse", name: "Silence, noise", bars: 4, with: ["counter"]}, {role: "verse", name: "Groups", bars: 12, with: ["chords", "bass", "counter"], tempo: 128}, {role: "verse", name: "Slow tones", bars: 8, with: ["bass", "voice"], tempo: 60}, {role: "chorus", name: "Contacts", bars: 12}, {role: "verse", name: "The voice", bars: 8, with: ["voice", "chords"], tempo: 88}],
   },
   dials: {
     leaps: 75, room: 35, dropouts: none, pauses: 30, contrast: 70, touch: 50, space: 72,

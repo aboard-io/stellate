@@ -8,7 +8,7 @@ let genre = {
   key: ["D", "G", "C"], scale: "hijaz", tune_scale: "hijaz",
   harmony: {held: false, settle: true, lean: true},
   form: {
-    energy: "arc",
+    wait: 2, energy: "arc",
     sections: [{role: "verse", name: "Home", bars: 8, with: ["lead"]}, {role: "verse", name: "Home, again", bars: 8, with: ["bass", "lead", "drone"]}, {role: "bridge", name: "The fourth", bars: 8, tempo: 106, with: ["bass", "lead", "drone"], key: "fourth up", scale: "nahawand"}, {role: "chorus", name: "The top", bars: 8, tempo: 112, with: ["bass", "lead", "drone"], key: "fourth up", scale: "nahawand"}, {role: "chorus", name: "Running", bars: 4, with: ["lead", "drone"], tempo: [116, 124]}, {role: "verse", name: "The way down", bars: 8, tempo: [96, 70], with: ["bass", "lead", "drone"]}],
   },
   practice: "flexible",

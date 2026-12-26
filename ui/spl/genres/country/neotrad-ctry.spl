@@ -2,7 +2,7 @@
 # couples on the floor know every step.
 let genre = {
   name: "NEOTRAD CTRY", from: "COUNTRY", year: 1990, tempo: [116, 130],
-  feel: {swing: 58, on: 8},
+  feel: {swing: 64, on: 8},
   key: ["G", "A", "D"], tune_scale: "major",
   harmony: {
     verse: [1, 1, 4, 4, 5, 5, 1, 1],

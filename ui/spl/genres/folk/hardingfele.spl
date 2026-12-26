@@ -10,7 +10,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Tuning up", bars: 4, with: ["bass", "drone"], tempo: 70}, {role: "verse", name: "First vek", bars: 16, with: ["lead", "bass", "drone", "percussion"]}, {role: "chorus", name: "High vek", bars: 16, with: ["lead", "bass", "drone", "percussion", "counter"]}, {role: "bridge", name: "Low vek", bars: 8, with: ["lead", "bass", "drone", "percussion"]}, {role: "chorus", name: "High vek", bars: 16, with: ["lead", "bass", "drone", "percussion", "counter"], tempo: [100, 92]}],
+    sections: [{role: "verse", name: "Tuning up", bars: 4, with: ["bass", "drone"], tempo: 70}, {role: "verse", name: "First vek", into: "steps", bars: 16, with: ["lead", "bass", "drone", "percussion"]}, {role: "chorus", name: "High vek", bars: 16, with: ["lead", "bass", "drone", "percussion", "counter"]}, {role: "bridge", name: "Low vek", bars: 8, with: ["lead", "bass", "drone", "percussion"]}, {role: "chorus", name: "High vek", bars: 16, with: ["lead", "bass", "drone", "percussion", "counter"], tempo: [100, 92]}],
     key_change: -1,
   },
   dials: {trills: 6, graces: 26, turns: 12, varies: 20, touch: 62},

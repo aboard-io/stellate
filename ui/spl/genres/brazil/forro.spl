@@ -2,7 +2,7 @@
 # the switch cracks behind it, the triangle opens on every off-beat, and the tune has a raised fourth and a low seventh.
 let genre = {
   name: "FORRO", group: "BRAZILIAN", year: 1949, place: "Recife", tempo: [96, 112], meter: "2/4",
-  feel: {swing: 55, loose: true},
+  feel: {swing: 53, loose: true},
   key: ["C", "G", "D"], scale: "mixolydian", tune_scale: [0, 2, 4, 6, 7, 9, 10],
   harmony: {
     verse: [[1, 1, 4, 1, 1, 7, 1, 1], [1, 1, 1, 1, 7, 7, 1, 1]], chorus: [[1, 7, 4, 1], [4, 1, 7, 1]],
@@ -19,7 +19,7 @@ let genre = {
       {role: "chorus", name: "Refrain", bars: 16, with: ["drums", "percussion", "chords", "bass", "lead", "voice"]},
       {role: "break", name: "Zabumba", bars: 4, with: ["drums", "percussion"]},
       {role: "chorus", name: "Arrasta-pe", bars: 16, tempo: [118, 124]},
-      {role: "outro", name: "Stop", bars: 2, with: ["drums", "percussion", "chords", "bass"]},
+      {role: "outro", name: "Stop", tempo: 124, bars: 2, with: ["drums", "percussion", "chords", "bass"]},
     ],
   },
   dials: {graces: 14, slides: 12, busy: 55, stomp: 10, lilt: 12, accents: 25, varies: 18},

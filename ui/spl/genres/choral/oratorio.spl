@@ -11,7 +11,7 @@ let genre = {
     bridge: [6, 2, 6, {chord: 3, as: "major"}, 4, 1, {chord: 2, as: "7"}, 5],
   },
   form: {
-    sections: [{role: "chorus", name: "Sinfony", bars: 4, with: ["bass", "chords", "texture"]}, {role: "verse", name: "The tenor tells", bars: 8, tempo: 66, with: ["bass", "chords", "voice"]}, {role: "chorus", name: "The choir", bars: 8, with: ["bass", "chords", "lead", "counter", "texture"]}, {role: "verse", name: "The tenor tells", bars: 8, tempo: 66, with: ["bass", "chords", "voice", "texture"]}, {role: "bridge", name: "Voice by voice", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "All rejoice", bars: 16}, {role: "outro", name: "Amen", bars: 4, tempo: [58, 46], with: ["drums", "bass", "chords", "counter", "rhythm", "drone"]}],
+    into: "steps", sections: [{role: "chorus", name: "Sinfony", bars: 4, with: ["bass", "chords", "texture"]}, {role: "verse", name: "The tenor tells", bars: 8, tempo: 66, with: ["bass", "chords", "voice"]}, {role: "chorus", name: "The choir", bars: 8, with: ["bass", "chords", "lead", "counter", "texture"]}, {role: "verse", name: "The tenor tells", bars: 8, tempo: 66, with: ["bass", "chords", "voice", "texture"]}, {role: "bridge", name: "Voice by voice", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "All rejoice", bars: 16}, {role: "outro", name: "Amen", bars: 4, tempo: [58, 46], with: ["drums", "bass", "chords", "counter", "rhythm", "drone"]}],
   },
   dials: {
     trills: 10, graces: none, runs: none, varies: none, imitation: 35, accents: 25, echoes: 25,
