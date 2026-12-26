@@ -88,7 +88,7 @@ function laid(source, o = {}) {
   }
   /** @param {string} id @param {AbortSignal} [signal] @returns {Promise<Chunk>} */
   async function chunk(id, signal) {
-    const aspect = await shapeOf(id, signal), part = rangeOf(id) || { id, from: 0, to: /** @type {number | null} */ (null) };
+    const shape = await shapeOf(id, signal), part = rangeOf(id) || { id, from: 0, to: /** @type {number | null} */ (null) };
     const knownTotal = data.total(part.id);
     const preEnd = part.to === null ? knownTotal : knownTotal === null ? part.to : Math.min(part.to, knownTotal);
     const preRanges = preEnd !== null && preEnd - part.from > MOST ? rangesOf({ ...part, to: preEnd }) : null;
@@ -96,13 +96,17 @@ function laid(source, o = {}) {
     signal?.throwIfAborted();
     const total = first ? first.total : knownTotal;
     const end = part.to === null ? total : total === null ? part.to : Math.min(part.to, total);
-    const ranges = preRanges || rangesOf({ ...part, to: end }), whole = { x: 0, y: 0, w: 1, h: 1 / aspect }, box = within(whole);
+    const ranges = preRanges || rangesOf({ ...part, to: end });
     const things = ranges ? ranges.map(rangeThing)
       : o.size ? /** @type {import('../../../../../types/data.js').Range} */ (first).things.map(t => { const s = weightOf(t); return s === t.size ? t : { ...t, size: s }; })
         : /** @type {import('../../../../../types/data.js').Range} */ (first).things;
     const layout = ranges ? all.rows || OWN.rows : choose(all, things, o.layout?.(data.thing(part.id)));
-    const quads = things.length ? layout.place(things, { w: box.w, h: box.h }) : [];
-    const own = data.thing(part.id), name = rangeOf(id) ? named(part) : own?.name ?? id;
+    // (where things keep their places, the layout has all of it)
+    const keeps = layout.small === 'keep', high = keeps && id === source.root ? Math.max(1, layout.tall?.(things) || 1) : 1;
+    const aspect = shape / high, whole = { x: 0, y: 0, w: 1, h: 1 / aspect };
+    const box = keeps ? whole : within(whole);
+    const own = data.thing(part.id), quads = things.length ? layout.place(things, { w: box.w, h: box.h }, own) : [];
+    const name = rangeOf(id) ? named(part) : own?.name ?? id;
     /** @type {string[]} */ const other = [];
     things.forEach((t, i) => {
       const shape = quads[i][2] / quads[i][3], was = shapes.get(t.id);
@@ -110,10 +114,19 @@ function laid(source, o = {}) {
       if (was !== undefined && Math.abs(was / shape - 1) > 1e-9 && made.has(t.id)) other.push(t.id);
     });
     keepMade(id, things.map(t => t.id));
-    const c = asChunk(id, name, own, things, quads, box, aspect, total);
+    const plain = asChunk(id, name, own, things, quads, box, aspect, total);
+    const c = keeps ? kept(plain, layout.heads?.(things, { w: box.w, h: box.h }, own) || [], aspect, high > 1) : plain;
     // (what is in a box that has another shape now is laid again)
     if (other.length) queueMicrotask(() => say(other));
     return c;
+  }
+  /** the same chunk with places that are kept, and the names of its rows and columns @param {Chunk} c
+   * @param {readonly import('../../../../../types/plugin.js').Head[]} heads @param {number} aspect @param {boolean} tall higher than the window @returns {Chunk} */
+  function kept(c, heads, aspect, tall) {
+    const { rev, ...rest } = c, more = c.more.map((m, i) => i ? m | 4 : m);
+    const l = heads.map(q => ({ ...q, at: [q.at[0], q.at[1] * aspect, q.at[2], q.at[3] * aspect] }));
+    const next = { ...rest, more, keeps: true, heads: l, ...(tall ? { tall } : {}) };
+    return { ...next, rev: hash(rev + JSON.stringify(l) + (tall ? 'tall' : '')) };
   }
   const named = (/** @type {Part} */ p) => p.to === null ? `${number(p.from + 1)} –` : `${number(p.from + 1)} – ${number(p.to)}`;
   /** @param {Part} p @returns {Thing} */
@@ -125,7 +138,8 @@ function laid(source, o = {}) {
   function asChunk(id, name, own, things, quads, box, aspect, total) {
     const kinds = [...new Set([own ? kindOf(own) : '', ...things.map(kindOf)])];
     const paints = things.map(color), colors = [...new Set([own ? color(own) : COLOR, ...paints])];
-    const has = (/** @type {Thing} */ t) => (t.count ? 1 : 0) | ((source.content || o.reads?.(t)) && !t.count ? 2 : 0);
+    const keeping = (/** @type {Thing} */ t) => { const n = o.layout?.(t); return !!n && all[n]?.small === 'keep'; };
+    const has = (/** @type {Thing} */ t) => (t.count ? 1 : 0) | (t.count && keeping(t) ? 16 : 0) | ((source.content || o.reads?.(t)) && !t.count ? 2 : 0);
     const round = (/** @type {number} */ x) => Math.round(x * 1e9) / 1e9;
     /** @type {Omit<Chunk, 'rev'>} */ const c = { v: 1, id, aspect, ids: [id, ...things.map(t => t.id)],
       up: [-1, ...things.map(() => 0)], names: [name, ...things.map(t => t.name)],

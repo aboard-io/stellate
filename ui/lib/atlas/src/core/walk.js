@@ -4,6 +4,7 @@
 // that is picture.js. No page in it. MIT
 import * as A from '../../math.js';
 import { brood } from './gather.js';
+import { headsAt, unheld } from './heads.js';
 import { headOf, heldAt, heldDepth, roomFor } from './held.js';
 import { cut, label, padOf, stepBelow, suffix, wrap } from './label.js';
 import { PARTS, STATE, lookOf, signOf, sortOf } from './look.js';
@@ -29,7 +30,7 @@ import { PARTS, STATE, lookOf, signOf, sortOf } from './look.js';
  * @typedef {{ id: string, name: string, title: string, kind: string, c: any, i: number, s: Rect, d: Rect, depth: number,
  *   open: number, a: number, inside: number, top: number, over: string, label: Label | null | false,
  *   look: import('./look.js').Row, sign: string, head: ReturnType<typeof headOf>, held: import('./held.js').Held, face: any,
- *   text: boolean, has: boolean, laid: boolean, lost: number, names: string[], chosen: boolean, chain: boolean }} Seen */
+ *   row: boolean, named: boolean, heads: import('./heads.js').HeadAt[], text: boolean, has: boolean, laid: boolean, lost: number, names: string[], chosen: boolean, chain: boolean }} Seen */
 /** @typedef {{ id: string, d: Rect, look: import('./look.js').Row, a: number, top: number, label: Label, chosen: boolean }} SeenBundle */
 /** One thing to draw. A `box` comes before what is in it and its `head` after, for a held heading lies over that
  * @typedef {{ do: 'box', n: Seen } | { do: 'head', n: Seen } | { do: 'bundle', n: SeenBundle }} Step */
@@ -75,9 +76,11 @@ function meet(p, o, asking) {
   const s = old && !p.chain.length ? A.between(old, p.s, A.smooth(q.turn || 0)) : p.s;
   if (!A.inSight(s, win) || s.w < 1) return null;
   const split = !!(c.more[i] & 1) && i > 0;
+  /** what is in it has places that are kept: it needs no height for a heading, so a long row opens too */
+  const keeps = !!(c.more[i] & 16);
   const near = A.isNear(s, win, false, split || h.kids[i].length ? far * 0.75 : far)
-    && (!depth || A.head(s) >= 12.5 * U)
-    && (depth < 2 || PARTS[kind] || !signOf(o, h, i, depth) || A.extent(s) >= 2.6 * far || A.cover(s, win) > 0.6);
+    && (!depth || keeps || A.head(s) >= 12.5 * U)
+    && (depth < 2 || keeps || PARTS[kind] || !signOf(o, h, i, depth) || A.extent(s) >= 2.6 * far || A.cover(s, win) > 0.6);
   const like = c.like && c.likes ? c.likes[c.like[i]] : '', alike = !q.like || like === q.like;
   const mine = q.found ? p.found || q.found.has(id) : alike || !like;
   const holds = !mine && !!q.under && q.under[id] > 0 && (alike || !like);
@@ -86,7 +89,7 @@ function meet(p, o, asking) {
   const closing = !asking && !q.still && (o.was.open.get(id) || 0) > 0.5;
   const got = split && (near || closing) && space.get(id, (asking ? 0 : 10) + A.cost(s, win));
   const own = got || h, at = got ? 0 : i, kids = /** @type {number[]} */ (own.kids[at]), has = kids.length > 0;
-  return { id, name: c.names[i], kind, like, s, split, near, closing, mine, holds, own, at, kids, has,
+  return { id, name: c.names[i], kind, like, s, split, near, keeps: !!own.c.keeps && at === 0 && has, closing, mine, holds, own, at, kids, has,
     inner: has ? A.inner(own, at, s, depth, U, { h, i }) : null, found: mine && !!q.found };
 }
 
@@ -125,7 +128,8 @@ function enter(p, o, rows, out) {
   // ---- how open it is
   const gap = p.set && !p.set.label.mark ? p.set.gap : 0;
   const d = { x: s.x + gap / 2, y: s.y + gap / 2, w: s.w - gap, h: s.h - gap };
-  const head = headOf(s, { depth, has, band: inner?.band || 0, gap }, U), text = !!(c.more[i] & 2);
+  const head = m.keeps || c.more[i] & 16 ? { roof: 0, bar: 0, step: 21, tiny: false }
+    : headOf(s, { depth, has, band: inner?.band || 0, gap }, U), text = !!(c.more[i] & 2);
   const face = depth ? o.space.source.face?.(id, d, o.win, q.chosen) : null;
   // (what is drawn on a closed thing only gives way to what is in it)
   const stands = face && !(has && face.closed);
@@ -159,12 +163,16 @@ function enter(p, o, rows, out) {
     sign: signOf(o, p.h, i, depth), look: lookOf(o.look, { color: c.colors[c.color[i]], kind: m.kind, holds: has || m.split, open, depth,
       layer: layer ? layer[i] : -1, heat: o.heat && o.heat.get(id) || 0, state: stateOf(id, m, o),
       of: field => fieldOf(c, i, field, o.space.source.thing) }),
-    held: heldAt({ s, d, head, depth, plain: m.kind === 'record' }, o.win, p.top, rows, U) });
+    row: !!(c.more[i] & 16), named: !!c.heads?.some((/** @type {any} */ q) => q.id === id && q.side === 'left' && q.at[0] >= c.rects[4 * i] - 1e-6), held: m.keeps || c.more[i] & 16 || face?.bare ? unheld(d, p.top, U)
+      : heldAt({ s, d, head, depth, plain: m.kind === 'record' }, o.win, p.top, rows, U),
+    heads: m.keeps && inner ? headsAt(m.own.c.heads || [], inner, d, o.win, p.top, U) : [] });
   n.label = labelOf(n, p.set ? p.set.label : null, o);
+  if (n.face?.bare && n.label) n.label = { lines: [], size: 11 * U, weight: 500, mark: true };
   out.steps.push({ do: 'box', n });
   if (n.label === false || open <= 0) return;
   if (inside && inner && n.inside > 0.01 && !n.held.gone) {
-    const { held } = n, top = held.pin ? Math.max(p.top, held.y + held.h) : p.top;
+    const { held } = n, over1 = Math.max(p.top, ...n.heads.filter(q => q.side === 'top' && q.stuck).map(q => q.y + q.h));
+    const top = held.pin ? Math.max(p.top, held.y + held.h) : over1;
     for (const b of inside.bundles) {
       const on = { x: inner.x + b.x * inner.w, y: inner.y + b.y * inner.h, w: b.w * inner.w, h: b.h * inner.h };
       bundleIn(b, { s: on, top, gap: inside.gap, found: m.found, chunk: m.own.c }, n, o, out);

@@ -223,6 +223,10 @@ count-beats = { $count ->
     [one] { $count } beat
    *[other] { $count } beats
     }
+count-sixteenths = { $count ->
+    [one] { $count } sixteenth
+   *[other] { $count } sixteenths
+    }
 # Hits of a drum.
 count-hits = { $count ->
     [one] { $count } hit
@@ -253,7 +257,7 @@ daw-amount = Amount
 daw-an-effect-on = An effect on { $name }
 daw-as-it-is = As it is
 daw-attack = Attack
-daw-balance-it-for-me = Balance it for me
+daw-balance-it-for-me = Balance levels
 daw-balanced-undo-brings-your-levels-back = Balanced. Undo brings your levels back
 daw-bars = { $value ->
         [one] { $part }, one bar
@@ -270,8 +274,8 @@ daw-can-be-changed-alone = can be changed alone
 daw-change = Change { $name }
 daw-change-over-the-song = Change over the song…
 daw-change-the-kit = Change the kit
-daw-change-the-sound = Change the sound
-daw-change-the-sound-item = Change the sound…
+daw-change-the-sound = Replace instrument
+daw-change-the-sound-item = Replace instrument…
 daw-chord = Chord
 daw-chord-major = Major
 daw-chord-minor = Minor
@@ -455,7 +459,7 @@ daw-perform-shuffle = Shuffle
 daw-perform-shuffle-about = mixes up the beats
 daw-perform-stutter = Stutter
 daw-perform-stutter-about = repeats a slice
-daw-place = Place
+daw-place = Pan
 daw-place-in = Place in { $name }
 daw-place-in-the-waves = Place in the waves
 daw-plain-sound = Plain
@@ -533,7 +537,7 @@ daw-what-they-move = What they move
 daw-where-they-play = Where they play
 daw-which-model = Which model
 daw-whole-kit = Whole kit
-daw-whole-song = Whole song
+daw-whole-song = Master
 daw-wider = Wider
 daw-width = Width
 daw-writing-a-song = Writing a { $name } song…
@@ -543,8 +547,8 @@ daw-your-remix-is-the-arrangement-now = Your remix is the arrangement now. Undo 
 
 districts-add-effect = Add an effect
 districts-add-part = Add a part
-districts-add-sound = Add a sound
-districts-movement = Movement
+districts-add-sound = Add track
+districts-movement = Automation
 districts-shared = Shared
 
 ## Export
@@ -896,7 +900,7 @@ folder-experiments = Experiments
 folder-modelled-instruments = Modelled instruments
 folder-modulation = Modulation
 # Commands for settings that change over time.
-folder-movement = Movement
+folder-movement = Automation
 folder-music-theory-lessons = Music theory lessons
 folder-neural-cubes = Neural cubes
 # Pieces a neural sound is built from.
@@ -1323,7 +1327,7 @@ mixer-order-hint = { $count ->
        *[other] { $name }, { $index } of { $count }. The left and right arrows move it
     }
 mixer-order-of-the-shared-effects = Order of the shared effects
-mixer-place = Place
+mixer-place = Pan
 mixer-rename = Rename…
 mixer-rename-or-remove-it = Rename or remove it
 mixer-s = S
@@ -1331,7 +1335,7 @@ mixer-s-instrument = { $name }’s instrument
 mixer-sent-to = Sent to
 # Solo means listen to this track alone. $name is the track name.
 mixer-solo-button = Solo { $name }
-mixer-the-whole-song = The whole song
+mixer-the-whole-song = Master
 # Ducking lowers the track when another source plays.
 mixer-track-routing = { $route ->
         [instrument] { $track } plays { $destination }’s instrument
@@ -1344,12 +1348,12 @@ mixer-vca = All levels { $value }
 mixer-what-it-listens-for = What it listens for
 mixer-where-goes = Where { $name } goes
 mixer-where-it-goes = Where it goes
-mixer-whole-song = Whole song
+mixer-whole-song = Master
 
 ## Mixing
 
 # This effect goes down while another sound plays. What follows is a menu of sounds.
-mixing-ducked-by = Ducked by
+mixing-ducked-by = Sidechain
 mixing-group = Group { $index }
 mixing-high = High
 mixing-its-sounds-go-to-the-song = its sounds go to the song
@@ -1377,7 +1381,7 @@ moves-can-drive = Drive
 moves-can-edge = Edge
 moves-can-loudness = Loudness
 moves-can-pitch = Pitch
-moves-can-place = Place
+moves-can-place = Pan
 moves-can-pulse-width = Pulse width
 moves-can-through-the-cube-x = Through the cube, X
 moves-can-through-the-cube-y = Through the cube, Y
@@ -1646,7 +1650,7 @@ parts-cardioid = Cardioid
 parts-ceiling = Ceiling
 parts-ceiling-about = No peak goes over this
 parts-compressor = Compressor
-parts-compressor-short = Comp
+parts-compressor-short = Compressor
 parts-compressor-the-whole-song = Compressor, the whole song
 parts-desk = Desk
 parts-desk-drive = Desk drive
@@ -1664,25 +1668,25 @@ parts-gate = Gate
 # A gentle press on the whole song, so its parts hold together.
 parts-glue = Glue
 parts-high = High
-parts-high-at = High at
+parts-high-at = High freq
 parts-high-cut = High cut
 parts-how-hard-it-presses = How hard it presses
 parts-how-narrow-the-middle-band-is = How narrow the middle band is
 parts-how-narrow-the-upper-band-is = How narrow the upper band is
 parts-it-takes-no-notice-of-what = It takes no notice of what is under this
 parts-its-effects = Its effects
-parts-its-focus = Its focus
+parts-its-focus = Q
 parts-level = { $value } level
 parts-level-added-after-it = Level added after it
 parts-limiter = Limiter
 parts-low = Low
-parts-low-at = Low at
+parts-low-at = Low freq
 parts-low-cut = Low cut
 parts-m = M
 parts-make-up = Make up
 parts-microphones = Microphones
 parts-middle = Middle
-parts-middle-at = Middle at
+parts-middle-at = Mid freq
 parts-middle-below = Mono below
 parts-middle-below-about = Everything under this is in the middle
 parts-mute-button = Mute { $value }
@@ -1692,7 +1696,7 @@ parts-on = On
 parts-out = Out
 parts-pickup = Pickup
 # Pan positions this sound between the left and right speakers.
-parts-place = Place
+parts-place = Pan
 parts-presses-the-whole-song-together-4 = Presses the whole song together, 4 { -db } at most
 parts-ratio = Ratio
 # How hard a compressor presses: 4 to 1.
@@ -2087,7 +2091,7 @@ rows-what-length = Length
 rows-what-level = Level
 rows-what-low = Low
 rows-what-middle = Middle
-rows-what-place = Place
+rows-what-place = Pan
 rows-what-to-add = What to add
 rows-write-another-video = Write another video
 
@@ -2141,7 +2145,7 @@ score-write-it-in = Write it in
 
 settings-filter = Filter
 # Where the point stands between four sounds.
-settings-place = Place
+settings-place = Pan
 
 ## Shelves
 
@@ -2181,8 +2185,8 @@ song-menu-export = Export…
 song-menu-export-note = sound, notes, video
 song-menu-keep-copy = Keep a copy
 song-menu-keep-copy-note = in this browser
-song-menu-keymap-ableton = Ableton
-song-menu-keymap-logic = Logic
+song-menu-keymap-classic = Classic
+song-menu-keymap-pencil = Pencil
 song-menu-keymap-stellate = { -short-brand }
 song-menu-language = Language…
 # The heading of the menu. song-menu-language, with three dots, opens it.
@@ -2203,6 +2207,7 @@ song-menu-rename = Rename…
 song-menu-reset-shortcuts = Reset custom shortcuts
 song-menu-save-disk = Save as a disk
 song-menu-save-disk-note = a picture with the song in it
+song-menu-settings = Settings
 song-menu-shortcuts = Shortcuts…
 song-menu-shortcuts-title = Shortcuts
 song-menu-write-new-song = Write a new song…
@@ -2313,12 +2318,19 @@ surface-page-title = { $song }, a song in { -brand }
 # The bar across the top of the page, as a name for people who cannot see it.
 studio-bar = Song and playing
 # The map of all the sounds, songs, studios and lessons there are.
-studio-library-map = Map of the library
 # The list, at the side of the page, of the song, its tracks and the rooms.
 studio-places = Places
 studio-room = Room
 # The full-size pages for one task, such as the score or the recording.
 studio-rooms = Rooms
+surface-stage-clips = Clips
+surface-parts = Parts
+surface-channel = Channel
+surface-group = Group
+surface-first = First step
+surface-first-sound = Add a sound
+surface-first-genre = Choose a genre
+surface-first-lesson = Open a lesson
 studio-track = Track
 surface-this-did-not-open = This did not open: { $error }
 
@@ -5939,3 +5951,98 @@ fourth-group-wheels = Wheels
 fourth-group-drive = Drive
 fourth-pins-left = Pins in the left wheel
 fourth-pins-right = Pins in the right wheel
+
+# The song as tracks: the bar, the dock and the heads (ui/daw-bar.js, ui/daw-dock.js, ui/daw-tracks.js)
+bar-bpm = BPM
+bar-browser = Browser
+bar-hide-browser = Hide the browser
+bar-level = Level of the whole song
+bar-loop = Loop
+bar-metronome = Metronome
+bar-playing = Playing and recording
+bar-show-browser = Show the browser
+bar-song-menu = { $name }, song menu
+bar-stop-recording = Stop recording
+bar-time = Time
+dock-close = Close
+dock-devices = Devices
+dock-mixer = Mixer
+dock-name = Clip, Devices and Mixer
+dock-open = Open
+dock-smaller = Under the song
+dock-tracks = Tracks
+dock-whole = Fill the window
+mixer-add-group = Add a group
+mixer-all-channels = All channels
+mixer-more = More for the mixer
+mixer-output = Output
+mixer-open-channel = { $name }, open its channel
+mixer-add-effect-to = Add an effect to { $name }
+# A clip of the song, taken along by the mouse or a finger: the bar it comes to, and its beat (5.3)
+hands-bar = Bar { $at }
+hands-copy = Copy
+hands-cut = Cut
+hands-double = Duplicate
+hands-other-kind = This clip goes on a track of its own kind
+hands-paste = Paste
+hands-playhead-inside = Put the playhead inside the clip first
+hands-recording-stays = A recording stays on its own track
+hands-split = Split at the playhead
+# Between left and right, in a narrow column of the mixer
+mixer-centre = C
+mixer-left = { $value }L
+mixer-right = { $value }R
+mixer-console-about = The console and its room, where each track goes, and the groups
+mixer-goes-to-short = Goes to { $to }
+mixer-low-cut-of-key = Sidechain low cut
+mixer-out-of = Output of { $name }: { $to }
+mixer-return-of = Return of { $name }
+mixer-send-of = Send of { $name } to { $to }
+mixer-show-effects = Show the effects of every strip
+mixer-show-sends = Show the sends of every strip
+mixer-turn-off = Turn off
+mixer-turn-on = Turn on
+dev-all = All settings
+dev-all-of = All the settings of { $name }
+dev-earlier = Move earlier
+dev-edit-sound = Edit sound…
+dev-later = Move later
+dev-replace = Replace
+dev-replace-instrument = Replace instrument
+dev-save-preset = Save preset
+dev-send = To { $to }
+track-add = Add track
+track-add-automation = Add automation
+track-arm = Record on { $name }
+track-automation-of = Automation of { $name }
+track-cannot-record = { $name } can't be recorded on
+track-clip = Clip
+track-clips-of = Clips of { $name }
+track-lanes = Lanes
+track-lanes-over = Lanes over the tracks
+track-loop-about = Press to turn the loop on or off. Drag it, or its ends, to other bars
+track-loop-clip = Loop it
+track-loop-said = Loop, bars { $from } to { $to }
+track-new-clip = New clip
+track-open-clip = Open
+track-pan = Pan
+track-pan-of = Pan of { $name }
+track-press-to-go-there = Press or drag to go to a bar
+track-return = Return
+track-silent = Silent
+track-volume = Volume
+track-volume-of = Volume of { $name }
+
+## Snap
+
+# What a clip falls on when it is moved, over the tracks: "Snap" stands before it
+snap-auto = Adaptive
+snap-auto-about = Goes by the zoom
+snap-bar = Bar
+snap-half = Half a bar
+snap-beat = Beat
+snap-eighth = 1/8
+snap-sixteenth = 1/16
+snap-off = Off
+snap-of = Snap: { $to }
+snap-fit-about = Show the whole song

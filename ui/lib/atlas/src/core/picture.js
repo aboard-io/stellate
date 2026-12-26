@@ -9,6 +9,7 @@ import { pageOf } from './page.js';
 /** @typedef {import('../../index').Op} Op */
 /** @typedef {import('./gather.js').Label} Label */
 /** @typedef {import('./walk.js').Seen} Seen */
+/** @typedef {import('./heads.js').HeadAt} HeadAt */
 /** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
 /** @typedef {import('./page.js').Setting & { top: number,
  *   icon: ((like: string) => string) | undefined }} Setting */
@@ -16,14 +17,31 @@ import { pageOf } from './page.js';
  * @typedef {{ d: Rect, top: number, color: string, note: string, sign: string, a: number, id: string }} On */
 
 /** @param {import('./walk.js').Step[]} steps @param {Setting} o
- * @returns {{ list: Op[], bars: (Rect & { id: string })[] }} */
+ * @returns {{ list: Op[], bars: (Rect & { id: string })[], names: number }} names: from here on it is the held names of rows and
+ *   columns, which lie over all the rest */
 function picture(steps, o) {
   /** @type {Op[]} */ const list = [];
+  /** @type {Op[]} */ const last = [];
   /** @type {(Rect & { id: string })[]} */ const bars = [];
+  /** a row that is chosen, whose name is drawn over it @type {Seen | null} */ let framed = null;
   for (const { do: what, n } of steps) {
-    if (what === 'box') box(n, o, list);
+    if (what === 'box') {
+      box(n, o, list);
+      if (n.chosen && n.named) framed = n;
+    }
     else if (what === 'head') {
-      if (!n.laid && !n.held.gone && n.inside > 0.01) page(n, o, list);
+      if (!n.laid && !n.held.gone && n.inside > 0.01 && !n.face?.bare) page(n, o, list);
+      // (a row has its frame over what is in it, which comes to its edges)
+      if (n.chosen && n.row && !n.named && !n.heads.length) list.push(chosen(n.d, n.id, n.look, o));
+      if (n.heads.length) {
+        heads(n, o, last, bars);
+        if (framed) {
+          // (its name may be held a little left of it)
+          const { d, id, look } = framed, x = Math.min(d.x, ...n.heads.filter(q => q.id === id).map(q => q.x));
+          last.push(chosen({ ...d, x, w: d.x + d.w - x }, id, look, o));
+          framed = null;
+        }
+      }
       heading(n, o, list, bars);
     } else {
       list.push({ op: 'rect', ...n.d, r: round(n.d, n.look.corner, o.type.unit), color: n.look.now, a: n.a, id: n.id });
@@ -31,7 +49,8 @@ function picture(steps, o) {
       list.push(...named(n.label, { ...n, color: n.look.ink, note: n.look.note, sign: n.look.sign }, o));
     }
   }
-  return { list, bars };
+  const names = list.length;
+  return { list: list.concat(last), bars, names };
 }
 /** The corner of a box: never more than a tenth of it @param {Rect} d @param {number} corner @param {number} U */
 const round = (d, corner, U) => Math.min(corner * U, 0.1 * Math.min(d.w, d.h));
@@ -59,7 +78,8 @@ function box(n, o, list) {
   // (all but 1 of it lies on the box and not in it: there it would touch the heading)
   if (n.depth > 0 && look.lineWidth) list.push({ op: 'rect', x: d.x, y: d.y - (look.lineWidth - 1) * U,
     w: d.w, h: look.lineWidth * U, r: 0, color: look.line, a, id: id + ' line' });
-  if (n.chosen) list.push(chosen(d, id, look, o));
+  const frame = () => n.chosen && !n.named && !(n.heads.length && open > 0) && !(n.row && open > 0) && list.push(chosen(d, id, look, o));
+  if (!n.face?.bare) frame();
   if (label === false) return;
 
   // a media file shows what it is on its face, under its name, and that same picture grows with it as it opens
@@ -72,7 +92,12 @@ function box(n, o, list) {
       a: a * (1 - A.underOf(open)), src, id: id + ' picture' });
   }
   const color = look.ink;
-  if (n.face && !(n.face.closed && open > 0.5)) {
+  if (n.face?.bare) {
+    const more = n.face.closed ? a * (1 - A.underOf(open)) : a;
+    if (more > 0.01) list.push(...n.face({ ...d, unit: U, ink: color, measure: type.wide, a: more, on: look.fill }));
+    // (its picture comes to its edges, so its frame is over that)
+    frame();
+  } else if (n.face && !(n.face.closed && open > 0.5)) {
     const p = padOf(d.w, U), roof = d.y + n.head.bar * A.smooth(open);
     const under = label ? firstLine(label, d, n.top, U) + (label.lines.length - .7) * label.size * 1.2 : d.y;
     const y = Math.max(under, roof) + 3 * U;
@@ -222,6 +247,56 @@ function saying(said, at, put, { type }) {
 }
 
 // ---- An open thing
+/** the names of its rows and columns, over what is in it @param {Seen} n @param {Setting} o @param {Op[]} list
+ * @param {(Rect & { id: string })[]} bars */
+function heads(n, o, list, bars) {
+  const { type } = o, U = type.unit, { look, id } = n, a = n.inside;
+  if (a < 0.01) return;
+  const roomOf = (/** @type {HeadAt} */ q) => q.w - 2 * Math.min(6 * U, q.w * 0.06) - (q.color && q.w > 40 * U ? 11 * U : 0);
+  // (the names of the columns are of one size: the largest that all of them go in with, down to the least)
+  const tops = n.heads.filter(q => q.side === 'top' && !q.color);
+  const even = Math.max(11 * U, Math.min(15 * U, ...tops.map(q => q.h * 0.62), ...tops.map(q => roomOf(q) / type.wide(q.name, 700))));
+  /** the rows of one kind too: a name goes in on one line, or on two where its row is high enough */
+  const rows = (/** @type {boolean} */ colored) => {
+    const l = n.heads.filter(q => q.side === 'left' && !!q.color === colored);
+    let z = Math.max(11 * U, Math.min((colored ? 16 : 13) * U, ...l.map(q => q.h * 0.55)));
+    const goes = (/** @type {HeadAt} */ q) => {
+      const room = roomOf(q), wide = (/** @type {string} */ t) => type.wide(t, 700) * z;
+      return wide(q.name) <= room || q.h > 2.6 * z && wide(q.name) < 1.7 * room && q.name.split(' ').every(w => wide(w) <= room);
+    };
+    while (z > 11 * U && !l.every(goes)) z = Math.max(11 * U, z - U);
+    return z;
+  };
+  const sizes = { top: even, colored: rows(true), plain: rows(false) };
+  for (const q of n.heads) {
+    const own = q.id || id, key = `${id} head ${q.side} ${q.name}`;
+    // (what is held covers what goes by under it)
+    if (q.stuck || q.side === 'left') list.push({ op: 'rect', x: q.x, y: q.y, w: q.w, h: q.h, r: Math.min(6 * U, q.h / 4),
+      color: look.paper, a, id: key });
+    bars.push(/** @type {any} */ ({ id: own, x: q.x, y: q.y, w: q.w, h: q.h, column: q.column, opens: q.opens }));
+    // (the name is in the middle of what is in sight of a row)
+    const y0 = Math.max(q.y, 0), y1 = Math.min(q.y + q.h, o.win.h), high = y1 - y0;
+    if (high < 2 * U) continue;
+    const mark = q.color && q.w > 40 * U ? 11 * U : 0, pad = Math.min(6 * U, q.w * 0.06), room = roomOf(q);
+    if (mark) list.push({ op: 'rect', x: q.x + pad, y: y0 + Math.min(4 * U, high * .15), w: 4 * U,
+      h: high - 2 * Math.min(4 * U, high * .15), r: 2 * U, color: q.color, a, id: key + ' color' });
+    const size = sizes[q.side === 'top' ? 'top' : q.color ? 'colored' : 'plain'];
+    let lines = [q.name];
+    const wide = (/** @type {number} */ z) => type.wide(q.name, 700) * z;
+    if (wide(size) > room && q.h > 2.45 * size) lines = wrap(type, q.name, size, room, 2, 700);
+    if (lines.length === 1 && wide(size) > room) lines = [cut(type, q.name, size, room, 700)];
+    if (!lines.length || !lines[0]) continue;
+    // (a row that is leaving takes its name with it over the edge, at its size)
+    const need = lines.length * 1.2 * size, middle = high >= need ? y0 + high / 2 : q.y < y0 ? y1 - need / 2 : y0 + need / 2;
+    const y = middle - (lines.length - 1) * 0.6 * size + 0.35 * size;
+    const from = (/** @type {string} */ t) => q.end ? q.x + q.w - pad - type.wide(t, 700) * size : q.x + pad + mark;
+    lines.forEach((text, i) => list.push({ op: 'text', x: from(text), y: y + i * 1.2 * size, size, weight: 700,
+      color: look.pageInk, a, text, most: room + 1, id: own, role: 'heading' }));
+  }
+  if (!n.chosen) return;
+  const x = Math.min(n.d.x, ...n.heads.filter(q => q.side === 'left').map(q => q.x));
+  list.push(chosen({ ...n.d, x, w: n.d.x + n.d.w - x }, id, look, o));
+}
 /** what it is or says, when there are no things in it to show @param {Seen} n @param {Setting} o @param {Op[]} list */
 function page(n, o, list) {
   const { d, head: { bar }, inside: a, id, name, held } = n, U = o.type.unit, src = pictureOf(n, o);

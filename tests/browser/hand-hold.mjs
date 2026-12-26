@@ -121,7 +121,7 @@ const notesAt = async (p, tool) => {
     const pat = window.S88.song.tracks[g.U.t].patterns[g.patAt(g.U.k, g.U.t)], names = [...r.querySelectorAll('.neh > *')];
     const R = r.getBoundingClientRect(), Q = q.getBoundingClientRect(), len = Math.max(pat.len, ...(pat.lens || [])), row = Q.height / names.length;
     const at = (s, j) => [Q.left + s * Q.width / len, Q.top + (j + 0.5) * row];
-    const inside = ([x, y]) => x > R.left + 130 && x < R.right - 30 && y > R.top + 40 && y < R.bottom - 100;
+    const inside = ([x, y]) => x > R.left + 130 && x < R.right - 30 && y > R.top + 40 && y < R.bottom - 70;
     const rows = names.map(e => e.getAttribute('aria-label')), out = { note: null, empty: null };
     for (const n of [...pat.notes].sort((a, b) => b.l - a.l)) {
       const spot = at(n.s + n.l / 2, rows.indexOf(window.S88.noteName(n.n)));

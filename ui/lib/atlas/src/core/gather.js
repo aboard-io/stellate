@@ -193,7 +193,9 @@ function brood(type, own, at, whole, o) {
   const U = type.unit, c = own.c, r = c.rects, kids = own.kids[at];
   const area = r[4 * at + 2] * whole.w * r[4 * at + 3] * whole.h;
   const gap = A.clamp(0.009 * Math.sqrt(area), 2 * U, 10 * U);
-  const box = kids.map(k => ({ k, w: r[4 * k + 2] * whole.w - gap, h: r[4 * k + 3] * whole.h - gap,
+  // (what a layout keeps in its place has its own room round it)
+  const less = (/** @type {number} */ k) => c.more[k] & 4 ? 0 : gap;
+  const box = kids.map(k => ({ k, w: r[4 * k + 2] * whole.w - less(k), h: r[4 * k + 3] * whole.h - less(k),
     name: c.names[k], sign: o.sign(k) }));
   const sum = box.reduce((a, b) => a + Math.max(0, b.w) * Math.max(0, b.h), 0), mid = middle(box, sum);
   const heads = Math.min(stepUnder(0.8 * A.head({ w: mid, h: mid * 1.3 }), U), 21, o.most);

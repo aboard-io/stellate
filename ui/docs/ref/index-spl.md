@@ -276,11 +276,18 @@ This index lists every function, library function, command and block word of SPL
 - [carrying](lib-hear.md#carrying), The hear library
 - [carrying](lib-signs.md#carrying), The signs library
 - [ceil](functions.md#ceil), Built-in functions
+- [cell.clear](cmd-pattern.md#cell-clear), Pattern and note commands
+- [cell.copy](cmd-pattern.md#cell-copy), Pattern and note commands
 - [cell.copyNotes](cmd-pattern.md#cell-copynotes), Pattern and note commands
 - [cell.editNotes](cmd-pattern.md#cell-editnotes), Pattern and note commands
+- [cell.move](cmd-pattern.md#cell-move), Pattern and note commands
 - [cell.newNotes](cmd-pattern.md#cell-newnotes), Pattern and note commands
 - [cell.pad](cmd-pattern.md#cell-pad), Pattern and note commands
+- [cell.paste](cmd-pattern.md#cell-paste), Pattern and note commands
+- [cell.repeat](cmd-pattern.md#cell-repeat), Pattern and note commands
 - [cell.set](cmd-pattern.md#cell-set), Pattern and note commands
+- [cell.split](cmd-pattern.md#cell-split), Pattern and note commands
+- [cell.trim](cmd-pattern.md#cell-trim), Pattern and note commands
 - [cello](lib-euro-units.md#cello), The euro-units library
 - [chain](lib-instrument.md#chain), The instrument library
 - [chain](lib-presets.md#chain), The presets library

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // No network, sound, timers or browser. Also exercise the page's actual three classic scripts.
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -233,4 +234,18 @@ console.log('l10n: English patterns, web view, language changes, Intl and source
   const button = "const button = (id, label) => h('button', { 'data-k': id }, label); button('keep', 'Keep it now')";
   assert.ok(!scan('moth.js', button).found.some(x => x.text === 'keep'));
   assert.ok(scan('moth.js', "const button = label => h('button', {}, label); button('Keep')").found.some(x => x.text === 'Keep'));
+}
+
+// A name in less and less room: whole, then shorter, then none, and never with dots.
+{
+  const { nameIn, wholeIn } = createRequire(import.meta.url)('../ui/music-labels.js'), room = n => x => x.length <= n;
+  const down = name => [20, 7, 4, 2, 1, 0].map(n => nameIn(name, room(n)));
+  assert.deepEqual(down('Chorus 1'), ['Chorus 1', 'Ch 1', 'Ch 1', 'C1', '', '']);
+  assert.deepEqual(down('Verse 12'), ['Verse 12', 'V 12', 'V 12', '', '', '']);
+  assert.deepEqual(down('Outro'), ['Outro', 'Outro', 'Out', 'O', 'O', '']);
+  assert.deepEqual(down('Without drums'), ['Without drums', 'Without', 'W', 'W', 'W', '']);
+  assert.equal(nameIn('サビ 2', room(3)), 'サ 2');
+  assert.equal(nameIn('', room(3)), '');
+  assert.equal(wholeIn(['E7', 'C#m7', 'A7'], room(10)), 'E7   C#m7');
+  assert.equal(wholeIn(['C#m7'], room(3)), '');
 }

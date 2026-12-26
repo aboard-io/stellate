@@ -56,7 +56,7 @@ interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; 
 interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
-interface Pattern { padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[] }
+interface Pattern { padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: { s: number; len: number; name?: string; on?: number }[] }
 interface Sound { name: string; patch?: any; kit?: any[] | null }
 interface LossRoute {
   slit?:number; contrast?:number; filmRate?:number; weave?:number; grain?:number; dust?:number;
@@ -357,6 +357,8 @@ declare var S88Limits: S88LimitsApi;
 declare var S88Names: S88NamesApi;
 declare var S88Schema: S88SchemaApi;
 declare var S88Edits: S88EditsApi;
+/** ui/os/doc/cells.js: the clips of a track where they are on the bars */
+declare var S88Cells: any;
 /** ui/os/doc/clips.js: the arithmetic of audio clips, from clips to clips */
 declare var S88Recordings: { list: any[], of(id: number): any, named(name: string): any };
 declare var S88Clips: Record<string, (...a: any[]) => any>;
