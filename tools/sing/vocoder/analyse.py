@@ -10,7 +10,9 @@ from functools import lru_cache
 import numpy as np
 
 from . import pitch
-from .grid import BANDS, BINS, EDGES, FLOOR, GRID, HIGH, HOP, WIDTHS, band_gains, place
+from .grid import BANDS, BINS, EDGES, FLOOR, GRID, HIGH, HOP, RATE, WIDTHS, band_gains, place
+from .pitch import runs
+from .render import render
 
 PERIODS = 4          # a harmonic's window, in periods of the voice
 SHORTEST = 0.0125    # s: and no shorter, or the frames would miss what lies between them
@@ -108,14 +110,18 @@ def attacks(x, rate, voiced):
     return sorted(found)
 
 
-def noise_powers(rest, rate, f0, voiced, cuts):
+def noise_powers(rest, rate, f0, voiced, sudden):
     """(frames, BANDS): the power of what is left, in each band.
 
-    The sound is cut at each burst and the pieces are measured apart. A burst is then wholly in the frame it
-    begins in and not at all in the frame before."""
+    The sound is cut at each burst, and where the voice starts and stops, and the pieces are measured apart. A burst
+    is then wholly in the frame it begins in and not at all in the frame before, and a hiss does not reach into the
+    vowel beside it."""
     frames = len(f0)
     out = np.full((frames, BANDS), 1e-12)
-    ends = [0, *cuts, len(rest)]
+    edges = [int((j - 0.5) * HOP * rate) for run in runs(voiced) for j in run if 0 < j < frames]
+    # a burst just by the voice's edge is cut once
+    edges = [e for e in edges if all(abs(e - s) > 0.006 * rate for s in sudden)]
+    ends = [0, *sorted([*sudden, *edges]), len(rest)]
     for a, b in zip(ends, ends[1:]):
         first = 0 if a == 0 else int(round(a / rate / HOP))
         last = frames if b == len(rest) else int(round(b / rate / HOP))
@@ -140,7 +146,7 @@ def noise_powers(rest, rate, f0, voiced, cuts):
                 w = 0.5 + 0.5 * np.cos(np.pi * (np.arange(lo, hi) - c) / half)
                 if w.sum() > 0.02 * half:
                     out[j, q] = (w @ power[q, lo:hi]) / w.sum()
-        if a and first and first + 1 < last:
+        if a in sudden and first and first + 1 < last:
             end = int(round((first + 1) * HOP * rate)) - a
             out[first] = opening(power[:, :end].sum(1) / (HOP * rate), out[first - 1], out[first + 1])
     return out
@@ -237,9 +243,69 @@ def analyse(x, rate, low=65.0, high=1100.0):
     shares = np.interp(np.log(f0), *share_table())
     powers = np.where(voiced[:, None] & (powers > 1e-12), powers / shares[:, None], powers)
     clean = without_noise(sizes, lets, f0, powers, rate)
-    frames = {'env': envelope(clean, f0, voiced, rate), 'voiced': voiced.astype(float), 'hop': HOP,
-              'noise': np.maximum(10 * np.log10(powers), FLOOR)}
+    frames = {'env': envelope(clean, f0, voiced, rate), 'voiced': voiced.astype(float), 'hop': HOP}
+    powers = without_movement(x, rate, frames, f0, powers)
+    frames['noise'] = np.maximum(10 * np.log10(powers), FLOOR)
     return frames, f0
+
+
+def unlike(x, rate, f0):
+    """What of x is not the same half a period either side: nothing for a voice that holds still, and twice the
+    power of any noise."""
+    # read between the samples of a sound four times as fast, or the reading itself would be a noise
+    finer = 4
+    spec = np.fft.rfft(x)
+    n = len(x) * finer
+    wide = np.fft.irfft(np.append(spec, np.zeros(n // 2 + 1 - len(spec))), n) * finer
+    at = np.arange(len(x))
+    half = rate / np.interp(at / rate / HOP, np.arange(len(f0)), f0) / 2
+    read = lambda t: np.interp(t * finer, np.arange(n), wide)
+    return read(at + half) - read(at - half)
+
+
+def moving_means(x, rate, f0, voiced):
+    """(frames, BANDS): the power of x in each band, over two periods or 12 ms."""
+    n = len(x) + int(0.05 * rate)
+    n += n % 2
+    power = np.fft.irfft(np.fft.rfft(x, n) * band_gains(np.fft.rfftfreq(n, 1 / rate)), n)[:, :len(x)] ** 2
+    out = np.full((len(f0), BANDS), 1e-12)
+    for j in np.flatnonzero(voiced):
+        half = int(max(0.012, 2 / f0[j]) * rate / 2)
+        c = int(round(j * HOP * rate))
+        lo, hi = max(c - half, 0), min(c + half, len(x))
+        w = 0.5 + 0.5 * np.cos(np.pi * (np.arange(lo, hi) - c) / half)
+        out[j] = power[:, lo:hi] @ w / max(w.sum(), 1e-9) + 1e-12
+    return out
+
+
+def without_movement(x, rate, frames, f0, powers):
+    """The noise of voiced frames, less what is not noise.
+
+    What the harmonics leave holds breath, and also the voice's own movement: it grows, fades and turns within a
+    window. Made again as breath, that is a voice with grit on it, most of all where a vowel starts or stops. So the
+    voice is rendered with no noise at all, and only what the recording has over that, from one period to the next,
+    is called noise."""
+    voiced = frames['voiced'] > 0.5
+    if not voiced.any():
+        return powers
+    bare = render({**frames, 'noise': np.full_like(powers, FLOOR)}, f0)
+    bare = at_rate(bare, rate, len(x))
+    own = moving_means(unlike(x, rate, f0), rate, f0, voiced)
+    voices = moving_means(unlike(bare, rate, f0), rate, f0, voiced)
+    # a noise in a band narrower than the pitch is not doubled by the taking away: near a harmonic it all but goes
+    turns = 2 * np.pi * EDGES / f0[:, None]
+    doubled = 1 - np.diff(np.sin(turns)) / np.diff(turns)
+    left = np.maximum((own - voices) / 2 / np.maximum(doubled, 0.3), 0.03 * powers)
+    return np.where(voiced[:, None], np.minimum(left, powers), powers)
+
+
+def at_rate(x, rate, count):
+    """48 kHz sound at another rate, `count` samples of it."""
+    from math import gcd
+    from scipy.signal import resample_poly
+    g = gcd(rate, RATE)
+    y = resample_poly(x, rate // g, RATE // g)
+    return np.pad(y, (0, max(0, count - len(y))))[:count]
 
 
 def widen(frames, rate):
