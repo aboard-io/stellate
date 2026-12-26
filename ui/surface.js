@@ -317,6 +317,12 @@ function library(box) {
   return { resize: () => finder.fit(), close: () => finder.el.remove() };
 }
 
+/** a row of the song's, such as its tempo, is shown in the song and opened there */
+function row(box, thing) {
+  requestAnimationFrame(() => { close(thing.id); g.X.show(thing.id, true); open('song'); });
+  return { close() {} };
+}
+
 /** the first thing to do in an empty song is in the library, and one is taken to where that is */
 function first(box, thing) {
   requestAnimationFrame(() => { close(thing.id); app.go(Places.FIRST[Number(thing.id.slice(5))][0]); });
@@ -755,6 +761,7 @@ function visit(address) {
   if (to) {
     // (this is the Song view, from wherever one comes: the map has an address of its own)
     if (to.song && mapped()) shell('classic');
+    if (to.row) g.X.show(to.row, true);
     const part = to.tab === 'notes' && at ? g.notesView().part(at) : null;
     if (part != null) to.k = part;
     const own = busOf(to.place) || (mapped() && to.place && app.thing(to.place) ? to.place : Places.editor(to.tab, to.t ?? g.U.t));
@@ -1098,11 +1105,15 @@ function newPlugin() {
     ...(mount ? { open: { width: 1000, height: 640, scroll: 'both', least: [280, 120], ...open, mount } } : {}) });
   const editors = Object.fromEntries(Object.entries({ ...Places.OF_TRACK, ...Places.OF_SONG })
     .map(([tab, q]) => [tab, kind(q.name(), q.color, q.sign, work, { height: 404 })]));
+  for (const [name, q] of Object.entries(Places.ROWS)) editors[name] = kind(q.name(), q.color, q.sign, row);
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
   // (on the map a stage is only what is drawn on it)
-  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'moves', 'video', 'mix', 'strip', 'bus', 'group', 'master']) editors[name].color = '#f4f3ee';
+  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'group', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
     { draw: { glance: draw }, bare: true });
+  // (Perform is a page of the song's, and stands among the rooms)
+  Object.assign(editors.moves, { color: '#e9e2cb', sign: 'M5 20V5h14v15zM15 12v1' });
+  editors.moves.draw = { glance: pen => drawn.sign(pen, ROOM_ICONS.moves) };
   return {
     name: 'stellate/studio', version: '1.0.0', api: 1, about: 'The studio: the song, its editors, the rooms and the library',
     tokens: { color: drawn.colors() },
@@ -1131,7 +1142,7 @@ function newPlugin() {
       // (each of these has a picture of its own)
       { kind: ['shelf', 'folder', 'entry', 'studios', 'studio', 'work', 'chapter'], set: { sign: null } },
       { kind: ['band', 'library'], set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
-      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'group', 'master', 'mix', 'arrangement', 'chords', 'moves', 'video', 'first'],
+      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'group', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
         set: { edgeWidth: 0, rule: 'none' } },
     ],
     views: { bar: { name: msg('studio-bar'), mount: box => top.view(box) }, dock: { name: msg('dock-name'), mount: box => dock.view(box) } },
