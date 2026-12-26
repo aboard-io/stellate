@@ -188,9 +188,10 @@ try {
   await p.waitForFunction(() => document.querySelector('.surface')?.offsetWidth);
 
   // ---- the dock is as high as a hand left it, also in the next visit
+  await p.waitForTimeout(500); // (it has come back to its height)
   const top = () => p.evaluate(() => document.querySelector('.dockhead').getBoundingClientRect().top), was = await top();
   await drag(p, [900, was], [900, was - 60]);
-  assert.ok(Math.abs(await top() - (was - 60)) < 3, 'the dock is made higher by its edge');
+  await p.waitForFunction(y => Math.abs(document.querySelector('.dockhead').getBoundingClientRect().top - y) < 3, was - 60, { timeout: 5000 }).catch(async () => assert.fail(`the dock is made higher by its edge: ${was} -> ${await top()}`));
   await p.reload();
   await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   await p.evaluate(() => { S88Surface.visit('mix'); });
@@ -460,7 +461,11 @@ try {
   assert.equal(await cells(3), three);
   await q.mouse.click(...await bar(q, '.track[data-t="3"]', 2));
   await q.waitForTimeout(400);
-  assert.equal(await tab(q), '', 'where nothing is, nothing opens');
+  assert.equal(await tab(q), '', 'where nothing is, a clip is made and the dock stays shut');
+  assert.notEqual(await cells(3), three);
+  await q.keyboard.press('Escape');
+  await q.keyboard.press('ControlOrMeta+z');
+  assert.equal(await cells(3), three);
   await q.locator('.track[data-t="3"] .cell.full').first().dblclick();
   await tabIs(q, 'clip');
   await until(() => document.querySelector('.roll') && S88Surface.page.g.U.t === 3);
