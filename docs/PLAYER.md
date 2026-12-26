@@ -60,16 +60,16 @@ How far it goes was read off recordings with `tools/listen/spread.py`. Median di
 | Grand piano | the upright's | 0, 0, 0 | 1.2, 2.1, 2.6 |
 | Electric guitar | .7, 2.0, 2.4 | .2, .8, 1.2 | 1.7, 3.4, 4.3 |
 | Finger bass | .9, 2.7, 2.5 | .3, .7, 1.0 | 1.6, 2.5, 3.1 |
-| Steel pan | .8, 3.2, 3.3 | .1, .6, .3 | @SP |
+| Steel pan | .8, 3.2, 3.3 | .1, .6, .3 | 1.4, 1.2, 1.7 |
 | Hand drums | 1.4, 3.5, 3.0 | .1, .4, .3 | 1.7, 3.1, 2.5 |
 
 And how far a held note of three seconds moves, slowly, from its softest to its loudest, in dB:
 
 | Level, tone | Real | Before | Now |
 | --- | --- | --- | --- |
-| Trumpet | 3.5, 6.2 | .6, .2 | 4.5, 1.0 |
-| Trombone | 2.5, 2.1 | .6, .3 | 5.0, 1.8 |
-| French horn | 1.5, 3.3 | .6, .3 | 4.1, 2.1 |
+| Trumpet | 3.5, 6.2 | .6, .2 | 4.0, .8 |
+| Trombone | 2.5, 2.1 | .6, .3 | 3.6, 1.5 |
+| French horn | 1.5, 3.3 | .6, .3 | 2.8, 1.5 |
 | Tuba | 4.4, 3.1 | .9, .8 | 4.0, .9 |
 | Flute | 3.8, 7.8 | .7, .9 | 2.4, 2.9 |
 | Clarinet | 2.8, 10 | .5, .5 | 1.8, 2.1 |
