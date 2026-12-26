@@ -122,7 +122,7 @@
 .head2::before { content: ""; position: absolute; left: -5px; top: 0; border: 6px solid transparent; border-top: 8px solid var(--pl-hot); border-bottom: 0 }
 
 /* ---- a head: the track's sign and name, its keys, how loud it is and where */
-.arr .head { position: relative; box-sizing: border-box; flex: none; height: var(--rh); display: grid; grid-template: 24px 22px / 32px auto minmax(0, 1fr) 46px 6px; align-content: center; align-items: center; gap: 3px 12px;
+.arr .head { position: relative; box-sizing: border-box; flex: none; height: var(--rh); display: grid; grid-template: 24px 24px / 30px auto minmax(0, 1fr) 48px 6px; align-content: center; align-items: center; gap: 3px 12px;
   padding-block: 0; padding-inline: 12px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line); cursor: pointer }
 .arr .head::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; background: var(--c) }
 .arr .head.on { background: var(--tint) }
@@ -134,7 +134,7 @@
 .arr .tools { grid-area: 1 / 4 / 2 / 5; display: flex; justify-content: flex-end; gap: 2px }
 .arr .keys { grid-area: 2 / 2 / 3 / 3; display: flex; gap: 3px }
 .arr .keys small { font-size: 12px; color: var(--pl-soft) }
-.arr .bus .keys { min-width: 84px }
+.arr .bus .keys { min-width: 78px }
 .arr .head > .rg { grid-area: 2 / 3 / 3 / 4 }
 .arr .head > .rg.pan { grid-area: 2 / 4 / 3 / 5 }
 /* (how loud is said over the end of its fader, while the hand or the keyboard is there; where, always, over its line) */
