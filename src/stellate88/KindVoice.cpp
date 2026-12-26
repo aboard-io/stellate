@@ -95,7 +95,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
     } else if (const int bowed=o.type==OP_PHYS ? kind::bowedOf(o.wave) : -1; bowed>=0) {
         c.posY=kind::clip(c.posY+.026f*touch,0,1);
         c.pos=kind::clip(c.pos*(1+.21f*fittedOnset(kind::bowedLike(bowed))+.035f*touch-.075f*c.shift),0,1);
-        const auto h=bow::hold(kind::bowedLike(bowed),c.note,c.vel,c.seed,double(c.now)/c.sr,time,amount);
+        const auto h=bow::hold(kind::bowedLike(bowed),c.note,c.vel,c.seed,c.clock,time,amount);
         c.bowMotion=h.speed;
         c.hz*=h.pitch;
     }
@@ -129,7 +129,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
             c.air*=1+depth*fittedOnset(o.type==OP_BRASS?6:paired?5:4);
         }
         if(o.type==OP_WIND || o.type==OP_BRASS){
-            const double t=double(c.now)/c.sr;
+            const double t=c.clock;
             const float hold=amount*kind::clip((time-.05f)*5,0,1);
             const float reach=o.type==OP_BRASS ? .034f : .060f;
             c.air*=1+hold*reach*(restless(c.seed,1.7*t)+.8f*restless(c.seed^0x5bd1u,9*t));
@@ -162,7 +162,7 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
         if (lanes[LD_CONTACT]>=0) c.posY=lanes[LD_CONTACT]/127.f;
         if (lanes[LD_HARDNESS]>=0) c.pos=lanes[LD_HARDNESS]/127.f;
         if (lanes[LD_VIBRATO]>0 && c.n)
-            c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*double(c.now)/c.sr));
+            c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*c.clock));
     }
     if (o.type == OP_PIANO) c.soft = std::max(c.soft, lanes[LD_SOFT]/127.f);
     if (o.type == OP_PHYS && ((o.wave >= 9 && o.wave <= kind::PHYS_MELODICA && o.wave != material::ModelIndex) || kind::bowedOf(o.wave) >= 0 || kind::freeReed(o.wave))) {
@@ -175,7 +175,7 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
             c.posY = read(LD_CONTACT,c.posY);
             c.posZ = read(LD_BOW_SPEED,c.posZ);
             if (lanes[LD_VIBRATO]>0)
-                c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*double(c.now)/c.sr));
+                c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*c.clock));
         } else if (kind::freeReed(o.wave)) {
             c.pos = read(LD_BREATH,c.pos);
             c.posY = read(LD_GAP,c.posY);
@@ -199,7 +199,7 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
     if (o.type == OP_BRASS && o.wave == 2 && lanes[LD_SLIDE] >= 0 && c.n)
         c.hz *= s88m::exp2((lanes[LD_SLIDE]-64.0)/128.0);
     if (lanes[LD_VIBRATO] > 0)
-        c.posY = kind::clip(c.posY + .12f*lanes[LD_VIBRATO]/127.f*float(s88m::sin(33.3*double(c.now)/c.sr)),0,1);
+        c.posY = kind::clip(c.posY + .12f*lanes[LD_VIBRATO]/127.f*float(s88m::sin(33.3*c.clock)),0,1);
 }
 
 // the note's finger (Expr.h): bend, pressure, slide and lift, the channel's and the note's own together (Mpe.cpp)
@@ -236,14 +236,29 @@ RackLook* Engine::looksAt(const Voice& v, int op) const {
 }
 
 void Engine::hears(kind::Ctl& c, const Voice& v) const {
-    c.voice = v.pad >= 0 ? v.pad : v.layer >= 0 ? 0 : std::clamp(int(&v - &voices[0]) - v.t * numVoices, 0, numVoices - 1);
+    c.voice = v.pad >= 0 ? v.pad : v.layer >= 0 ? 0 : v.slot;
     c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played;
+}
+
+// One player has one pair of drums: an operator of one sound (every pad of a kit that has its tabla there), or of one MANGLE
+// layer of it. A track keeps eight pairs; the one longest unused gives way.
+kind::Laid* Engine::drumsOf(const Voice& v, int op, uint64_t now) {
+    if (v.t < 0 || v.t >= numTracks) return nullptr;
+    const int key = (v.snd * (maxLayers + 1) + v.layer + 1) * numOps + op;
+    kind::Laid* at = nullptr;
+    for (auto& l : trk[size_t(v.t)].laid) {
+        if (l.key == key) { at = &l; break; }
+        if (at == nullptr || l.used < at->used) at = &l;
+    }
+    if (at->key != key) { at->clear(); at->key = key; }
+    at->used = now + 1;
+    return at;
 }
 
 void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now) {
     kind::Ctl c;
     c.lfo = kindLfo(s, o, v);
-    c.now = now;
+    c.now = now; c.clock = double(int64_t(now - cardOrigin)) / sr;
     tell(c, o, v);
     if (o.type==OP_PHYS && o.wave==material::ModelIndex) {
         c.material=&patchOf(v).body;
@@ -261,6 +276,11 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.vel = vel;
     hears(c, v);
     c.seed = seed;
+    if (v.t >= 0 && v.t < numTracks) {
+        // (two operators, or two pads, struck by one note are two players: alike they would add up as one twice as loud)
+        const uint32_t which = uint32_t(&s - v.ops) + 4 * uint32_t(v.pad + 1);
+        c.who = diceAt(v.t, trk[size_t(v.t)].starts, 0x6E57u + uint32_t(note) + 128 * which) | 1u;
+    }
     c.soft = v.t >= 0 && v.t < numTracks ? trk[size_t(v.t)].soft : 0.f; // (THE PEDALS: the soft pedal as the note starts)
     c.pos = kind::clip(o.pos / 127, 0, 1);
     c.posY = kind::clip(o.posY / 127, 0, 1);
@@ -275,6 +295,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
         articulate(c,o,rt.lane);
     }
     spread(c, o, unisonOf(o), 0);
+    if (o.type == OP_HAND) c.laid = drumsOf(v, int(&s - v.ops), now);
     if (v.layer < 0 && !c.drum && c.track >= 0) { c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops]; c.hand->taken = false; }
     kind::noteOn(s.kind, s.pl.buf, c);
     // (the bow was moving already: the note is as loud as the one it left)
@@ -284,7 +305,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
 void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed) {
     kind::Ctl c;
     c.lfo = kindLfo(s, o, v);
-    c.now = now;
+    c.now = now; c.clock = double(int64_t(now - cardOrigin)) / sr;
     tell(c, o, v);
     if (o.type==OP_PHYS && o.wave==material::ModelIndex) {
         c.material=&patchOf(v).body;
@@ -300,10 +321,11 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.running = playing;
     c.root = cur->song.key;
     c.n = n;
+    c.way = v.pitch - v.pitchTarget;
     c.note = v.note;
     c.vel = v.vel;
     hears(c, v);
-    c.seed = uint32_t(v.age * 2654435761u + 1);
+    c.seed = uint32_t(v.number * 2654435761u + 1);
     c.pos = pos;
     c.posY = posY;
     c.posZ = posZ;
@@ -315,11 +337,13 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
-        perform(c,o,rt.performer,v.gesture,patchOf(v),rt.lane);
+        perform(c,o,v.over ? rt.before : rt.performer,v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
     }
     spread(c, o, nu, det);
-    if (v.layer < 0 && !c.drum && c.track >= 0) c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops];
+    // (a note that was taken away and is fading, or that a take which is over left ringing, is no longer in anyone's hands: it left
+    // a cuica's thumb where it had been)
+    if (v.layer < 0 && !c.drum && c.track >= 0 && v.fadeStep <= 0 && !v.over) c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops];
     kind::control(s.kind, s.pl.buf, c);
 }
 

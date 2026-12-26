@@ -1,8 +1,8 @@
-# The page of the song
+# Arranging a song
 
 <!-- guide -->
 
-The page of the song is what you see when STELLATE opens. Time runs from left to right in bars. Each row holds one kind of thing, such as the parts, the chords or the notes of a track.
+The song is what you see when STELLATE opens. Time runs from left to right in bars. Each row holds one kind of thing, such as the parts, the chords or the notes of a track.
 
 ## Purpose
 
@@ -22,7 +22,7 @@ A song has up to 512 sections and 64 scenes. A section lasts from 1 to 64 bars.
 
 ## The rows
 
-![The song: 1 the parts, 2 the chords, 3 the transitions, 4 the feel, 5 the tempo, 6 the video, 7 the head of a track, 8 the notes of a track](img/timeline-rows.png)
+![The song: 1 the menu Rows, 2 the parts, 3 the chords, 4 the transitions, 5 the feel, 6 the tempo, 7 the video, 8 the head of a track, 9 the notes of a track](img/timeline-rows.png)
 
 Table: The rows of the song, from top to bottom
 
@@ -36,14 +36,28 @@ Table: The rows of the song, from top to bottom
 | **Video** | Holds [the scenes of the video](video.md). |
 | Tracks | Holds one row for each track, with its notes or its recordings. |
 
-A thin strip under the notes of a track shows [what moves its sound](automation.md) during the song.
+At first only the parts, the chords, the transitions and the tracks are shown.
+
+To show or hide a row:
+
+1. Click **Rows** at the left of the parts.
+   A menu opens. A tick stands beside each row that is shown.
+2. Choose **Chords**, **Transitions**, **Feel**, **Tempo**, **Video** or **Waves, under each sound**.
+
+The same menu can draw [a line of changes](automation.md) for the chosen track or for the level of the whole song.
+
+## Wider and narrower bars
+
+A song fits the width of the window. To see the notes better, make the bars wider with the button **+** beside **Rows**, and narrower with **−**. When the song is wider than the window, two fingers on a trackpad move it sideways. The names of the tracks stay in view.
+
+A phone has no room for these two buttons. There a finger moves the song sideways.
 
 ## Moving and repeating
 
 To hear one part again and again:
 
 1. Click the name of the part over the tracks.
-   The name turns dark, and the drawer shows the notes of that part.
+   The name turns dark. If an editor is open under the song, it goes to that part.
 2. Click **Repeat this part** in the bar.
 3. Click **Play**.
    The part plays, and starts again when it ends.
@@ -54,18 +68,19 @@ To hear one part again and again:
 
 ## The menu of a part
 
-To open the menu of a part, click its name, and click it again.
+To open the menu of a part, click its name, and click it again. The first click chooses the part.
 
 Table: The menu of a part
 
 | Item | Function |
 | --- | --- |
 | **1 bar** to **16 bars** | Sets the length. |
-| **Rename** | Changes the name. |
+| **Rename…** | Changes the name. |
 | **Repeat it** | Puts the same part in again after this one. A change to one changes both. |
 | **Copy to vary** | Puts in a copy after this one that you can change alone. |
+| **Transition…** | Opens the transitions at the end of the part. |
 | **Move earlier**, **Move later** | Move the part one place. |
-| **Chords** | Opens the chords of the part in the drawer. |
+| **Chords…** | Opens the chords of the part in the editor under the song. |
 | **Remove** | Takes the part out of the song. |
 
 ## Building the form of a song
@@ -78,8 +93,9 @@ To change the length of a part by a number of bars that the menu does not have:
 
 To add a part at the end:
 
-1. Move the page to the right, to the end of the parts.
-2. Click **Add a part**.
+1. Go to the end of the row of parts, at the right.
+2. Click the plus after the last part.
+   Its tip says **Add a part**.
    A copy of the last part appears after it.
 
 To repeat a part with other notes:
@@ -88,12 +104,27 @@ To repeat a part with other notes:
 2. Choose **Copy to vary**.
    A copy appears after it. Both still play the same notes.
 3. Open the menu of the copy, choose **Rename** and type a name.
-4. Click the head of the track that is to change.
-5. Click the tab **Notes**.
-6. Click **Make this one different**.
+4. Click the block of the track under the name of the copy with the right button.
+5. Choose **Make this one different**.
    The track now has notes of its own in this part, and the first part keeps the original.
 
-A track can be silent in a part. The **Notes** tab then says that the track does not play there, and **Add notes here** gives it an empty pattern.
+## Silence in a part
+
+A track does not have to play in every part. Where it is silent, its row is empty.
+
+To take a track out of a part:
+
+1. Click the block of the track in that part with the right button.
+2. Choose **Leave it out here**.
+   The place in the row becomes empty. The notes stay on the track.
+
+To bring it in again:
+
+1. Click the empty place.
+   A menu lists the patterns of the track, with the number of notes in each.
+2. Choose a pattern, or **New, empty** to write another one.
+
+On a touch screen, press and hold the block to open its menu. In the **Notes** tab, **Make this one different** and **Add notes here** do the same work.
 
 ## Adding a transition
 
@@ -101,27 +132,29 @@ A transition changes the sound of the whole mix during the last bars of a part. 
 
 To add a transition:
 
-1. Go near the row **Transitions** until its buttons appear.
-2. Click the button at the end of a part.
+1. Find the end of the part in the row **Transitions**.
+2. Click the plus there.
    A menu opens, with the transitions in groups such as **Rises** and **Falls away**.
 3. Choose one, for example **Filter drop**.
    A block with its name appears before the next part, and the song plays so that you hear it.
-4. Choose its length at the foot of the menu, from a quarter of a bar to 4 bars.
-5. Press Escape to close the menu.
+4. Choose its length beside **Bars**, from a quarter of a bar to 4 bars.
+5. Drag **Amount** to make it weaker or stronger.
+6. Press Escape to close the menu.
 
-Click the block to open its menu again. The same menu removes it. [Section transitions](ref/ref-transitions.md) says what each one does.
+Click the block to open its menu again. **Hear it** plays it once more, and **Remove** takes it out. [Section transitions](ref/ref-transitions.md) says what each one does.
 
 ## Changing the tempo during a song
 
 To slow down or speed up:
 
-1. Go near the row **Tempo**.
+1. Click **Rows**, and choose **Tempo**.
+   The row appears over the tracks.
 2. Click the row at the bar where the tempo changes, higher for faster.
    A point appears, with its tempo.
 3. Drag the point up or down.
 4. Click it twice to remove it.
 
-The button at the head of the row chooses how the tempo moves inside each bar: **Steady**, **Starts faster** or **Starts slower**.
+The three dots at the head of the row choose how the tempo moves inside each bar: **Steady**, **Starts faster** or **Starts slower**.
 
 ## Changing the tempo and the swing of the whole song
 
@@ -154,7 +187,7 @@ Table: The menu of the tempo
 
 ## Changing the feel along the song
 
-The row under the transitions draws one line over the song. The button at its head chooses the line.
+The row **Feel** draws one line over the song. To show it, choose **Feel** in the menu **Rows**. The name at its head, such as **Energy**, opens a menu that chooses the line.
 
 Table: The lines of the feel
 
@@ -169,11 +202,13 @@ Table: The lines of the feel
 
 To make a song grow towards its end:
 
-1. Go near the row.
+1. Click the name at the head of the row, and choose **Energy**.
 2. Click the row to add a point.
 3. Drag the point up or down.
    The line bends.
 4. Double-click a point to remove it.
+
+The same menu draws whole shapes for you, such as **Slow build** and **Build and drop**, under **Shape them all**. **As written** makes the lines flat again.
 
 ## In SPL
 
@@ -263,7 +298,7 @@ Table: Commands for sections
 
 ## Related topics
 
-- [The window](studio-window.md) describes how to move over the song.
+- [The window](studio-window.md) describes the places of the window.
 - [Tracks](tracks.md) describes the head of a track and its menu.
 - [Automation](automation.md) moves a control along the song.
 - [Section transitions](ref/ref-transitions.md) lists every transition.

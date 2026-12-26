@@ -83,7 +83,7 @@ const ok = s => console.log('ok   ' + s), C = [0, 4, 7], F = [0, 5, 9];
   const speed = (name, label) => { const s = B.build(null, { genre: name, seed: 7 }); let b = 0; const l = []; for (const x of s.sections) { const n = s.scenes.find(q => q.id === x.scene).name; if (n.startsWith(label)) l.push([b, b + x.bars]); b += x.bars; }
     const read = (at, after) => { let i = -1; s.tempo.forEach((p, k) => { if (after ? p.bar <= at : p.bar < at) i = k; }); const p = s.tempo[Math.max(0, i)], q = s.tempo[i + 1]; return q && q.bar > p.bar ? p.bpm + (q.bpm - p.bpm) * (at - p.bar) / (q.bar - p.bar) : p.bpm; };
     return [read(l[0][0], true), read(l[l.length - 1][1] - 1, false)]; };
-  for (const [name, label] of [['SON CUBANO', 'MONTUNO'], ['DHRUPAD', 'JHALA'], ['RAGA', 'JHALA'], ['SIZHU', 'VERY QUICK'], ['OTTOMAN', 'FOURTH']]) { const [a, z] = speed(name, label); assert.ok(z > a, name + ' gathers in its ' + label + ': ' + a + ' to ' + z); }
+  for (const [name, label] of [['SON CUBANO', 'MONTUNO'], ['DHRUPAD', 'JOR'], ['RAGA', 'JHALA'], ['SIZHU', 'VERY QUICK'], ['OTTOMAN', 'FOURTH']]) { const [a, z] = speed(name, label); assert.ok(z > a, name + ' gathers in its ' + label + ': ' + a + ' to ' + z); }
   const s = B.build(null, { genre: 'DELTA BLUES', seed: 7 }), hands = s.tracks.filter(t => /THUMB|GUITAR/.test(t.name));
   assert.ok(hands.some(t => t.patterns.some(p => p.notes.some(x => x.s + x.l > p.len))), 'strings ring over the end of a pattern');
   // (over the whole song, where a pattern follows itself or another, and as they are placed, a hair early or late)

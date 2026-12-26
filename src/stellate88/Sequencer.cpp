@@ -228,22 +228,46 @@ void Engine::launchScene(int i, const int8_t* pats, int setMask, int mutesBefore
     sceneAt = at;
 }
 
-void Engine::play() {
-    if (playing || cur == nullptr) return;
-    playing = true;
-    if (warpTail) { warpTail = false; bpm = bpmGoal = bpmBase = cur->song.bpm; bpmRate = 0; }
+// The take is over: PLAY, STOP, a jump, a host's loop, another song. What the transport let go rings out, and belongs to it: no note
+// that begins goes on with its breath, slides from it, or is plucked on its string. The players put their hands back where they
+// start: a first note comes from nowhere. (Not a track where a key is still down: somebody is playing it across the join.)
+void Engine::endTake() {
+    for (auto& v : voices) if (v.on && !v.held) v.over = true;
+    for (int t = 0; t < numTracks; ++t) {
+        TrackRt& rt = trk[size_t(t)];
+        rt.lastPitch = -1; rt.lastStartAt = 0; rt.lastVoice = -1; rt.accRun = 0; rt.lastAccentAge = 0;
+        rt.moved = false; rt.movedAt = 0; rt.moveSince = 0;
+        const auto mine = voices.begin() + t * numVoices;
+        if (std::any_of(mine, mine + numVoices, [](const Voice& v) { return v.on && v.held; })) continue;
+        if (rt.performer.sound >= 0) rt.before = rt.performer; // (what still rings is as it was let go)
+        rt.performer = {};
+        for (auto& h : rt.bowHand) h = {};
+    }
+}
+
+// a performance begins, by PLAY or by a host's: the dice, the clocks and what the players remember are as they are at every start
+void Engine::freshTake() {
     seedStreams(cur->song.seed); // a song replays the same each time
     cardOrigin = sampleClock;
     for (auto& f : fx) f.restart(); // (the send effects' oscillators too)
     for (bool& h : insHush) h = false; // (the designs heard again)
     groupHush = false;
     for (auto& v : voices) if (!v.on) v.age = 0; // (and its notes find the voices in the same order as the first time)
-    for (auto& rt : trk) { // the performance's memory across notes, fresh: no glide from the last take's last note
-        rt.lastPitch = -1; rt.lastStartAt = 0; rt.lastVoice = -1; rt.accRun = 0; rt.lastAccentAge = 0;
+    noteCount = 0;
+    endTake();
+    for (auto& rt : trk) { // and what is counted since PLAY
+        rt.moves = 0; rt.starts = 0;
         rt.haveVowel = false; rt.nSung = 0; rt.word = 0; rt.songWord = -1;
         for (double& f : rt.lastFollow) f = -1;
         for (auto& r : rt.rr) for (int& x : r) x = 0;
     }
+}
+
+void Engine::play() {
+    if (playing || cur == nullptr) return;
+    playing = true;
+    if (warpTail) { warpTail = false; bpm = bpmGoal = bpmBase = cur->song.bpm; bpmRate = 0; }
+    freshTake();
     if (mode == 1) enterLocatedBar();
     else queuedPreview = {};
     pos16 = mode == 1 ? double(startBar) * 16 : 0;
@@ -263,6 +287,7 @@ void Engine::stop() {
     if (!playing) return;
     playing = false;
     allOffSoft();
+    endTake();
     freeForm.reset();
     numPending = 0;
     for (auto& rt : trk) {
@@ -290,6 +315,7 @@ void Engine::relocate(double pos) {
     warpSeat = true; // (a place given: on a curve, the whole sample playing up to it reaches)
     const Song& S = cur->song;
     if (numPending > 0 || pos != 0) allOffSoft();
+    endTake();
     {
         FreeMidiEvent dummy[64];
         (void)freeForm.flushActiveNotes(dummy, 64);
@@ -558,8 +584,8 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         // a triplet's only when its start stayed where it was written: a swung note's end sways with it)
         double lasts = double(x.len) * D;
         if (!level) {
-            const double from = sways ? swayed(tr, written) : place(tr, written), end = written + lasts;
-            lasts = std::max(0.0, (!sways && std::fabs(from - written) < 1e-6 ? place(tr, end) : swayed(tr, end)) - from);
+            const double starts = sways ? swayed(tr, written) : place(tr, written), end = written + lasts;
+            lasts = std::max(0.0, (!sways && std::fabs(starts - written) < 1e-6 ? place(tr, end) : swayed(tr, end)) - starts);
         }
         if (rt.looking && at < rt.lookFrom - 1e-9) return; // (it had sounded before the jump)
         if (numPending + 3 > maxPending) return; // (its key down and its key up, or neither)
@@ -619,7 +645,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         const uint32_t own = nextStroke(); // (its key down and its key up are one stroke's)
         const int before = numPending;
         schedule(at - early, ev::ON, t, x.n, vel, fl); // (a render shows the note on its step)
-        if (numPending > before) { Pending& e = pend[numPending - 1]; e.from = start; e.own = own; e.upVel = uint8_t(std::clamp(int(x.rv), 0, 127)); e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = singing ? float(lasts) : 0.f; }
+        if (numPending > before) { Pending& e = pend[numPending - 1]; e.from = start; e.own = own; e.upVel = uint8_t(std::clamp(int(x.rv), 0, 127)); e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = float(lasts) * (singing ? 1.f : -1.f); }
         if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
         // (a pad has no key up of its own, but the gear it plays has)
         if (!drum || ins.midiPort > 0) { const int b2 = numPending; // (never before its key is down, however short: on a curve the block sees to that)

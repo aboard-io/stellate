@@ -44,14 +44,14 @@ To play the grid:
 1. Click **Library** in the bar.
 2. Type `lifelab` in the field, and click the studio.
    The grid opens.
-3. Click **PLAY GRID**.
+3. Click **Play grid**.
 4. Click cells in the grid to make them or to take them away.
    The picture goes on from there.
 5. Click another moving picture under **Rule**.
-6. Click **KEEP AS SUB**.
+6. Click **Keep as sub**.
    A pattern with [a SUB of cells](notes.md#growing-notes-in-a-sub) is on a track, and it goes on changing as the song plays.
 
-**KEEP NOTES** makes a pattern of the one picture that shows. **GROW** makes the next picture by hand. With **EVERY TIME ROUND** off, one picture repeats until you do.
+**Keep notes** makes a pattern of the one picture that shows. **Grow** makes the next picture by hand. With **Every time round** off, one picture repeats until you do.
 
 The tab **Notes** has the same cells, inside a pattern of your own. See [Growing notes in a SUB](notes.md#growing-notes-in-a-sub).
 

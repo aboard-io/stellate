@@ -1,58 +1,98 @@
 {
- "effects-rack-inserts": {
-  "address": "#song",
-  "do": [
-   "track:4",
-   "click:Effects",
-   "click:drawer=Add an effect",
-   "click:Drive",
-   "wait:500",
-   "click:drawer=Add an effect",
-   "click:Compressor",
-   "wait:600",
-   "eval:document.querySelector('.dock .body').scrollLeft=658",
-   "wait:900"
-  ],
-  "part": [
-   0,
-   504,
-   1440,
-   396
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    24,
-    574
-   ],
-   [
-    112,
-    672
-   ],
-   [
-    254,
-    756
-   ],
-   [
-    492,
-    574
-   ],
-   [
-    492,
-    614
-   ],
-   [
-    545,
-    760
-   ],
-   [
-    866,
-    574
-   ],
-   [
-    912,
-    574
-   ]
-  ]
- }
+  "effects-rack-inserts": {
+    "address": "#t3.effects",
+    "do": [
+      "wait:500",
+      "click:editor=Add an effect",
+      "click:Drive",
+      "wait:600",
+      "click:editor=Add an effect",
+      "click:Compressor",
+      "wait:700",
+      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=658;return e&&e.className})()",
+      "key:Space",
+      "wait:4000"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        333,
+        684
+      ],
+      [
+        417,
+        668
+      ],
+      [
+        556,
+        764
+      ],
+      [
+        785,
+        550
+      ],
+      [
+        801,
+        658
+      ],
+      [
+        797,
+        846
+      ],
+      [
+        948,
+        566
+      ],
+      [
+        1024,
+        552
+      ]
+    ]
+  },
+  "effects-rack-face": {
+    "marks": [
+      [
+        316,
+        562
+      ],
+      [
+        450,
+        562
+      ],
+      [
+        366,
+        612
+      ],
+      [
+        531,
+        698
+      ],
+      [
+        996,
+        660
+      ],
+      [
+        1228,
+        562
+      ],
+      [
+        1300,
+        562
+      ]
+    ],
+    "address": "#t3.effects",
+    "do": [
+      "wait:500",
+      "click:editor=Add an effect",
+      "click:Drive",
+      "wait:800",
+      "click:Open Drive",
+      "wait:800",
+      "key:Space",
+      "wait:4000"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0
+  }
 }

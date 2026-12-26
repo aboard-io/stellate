@@ -43,6 +43,7 @@ function mount(host, options, pictures) {
     told: message => reads?.announce({ message }),
     moved: () => requestAnimationFrame(update)
   });
+  el.feedbackAt = (x, y) => map.scene.at(x, y)?.name; // (a comment about what is on the map: ui/feedback-names.js)
   const views = [
     ['map', msg('app-map'), 'vidGlobe'],
     ['tree', msg('library-outline'), 'noteRowsAll'],

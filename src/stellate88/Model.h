@@ -842,7 +842,7 @@ struct Track {
     EqSettings eq, baseEq; // the strip EQ (14.1; missing: flat), and as written (a lane is shifted by a perform move from it)
     int follow = 1;   // how the notes follow the chords (FOLLOW_NAMES): written against the scene's home chord, moved as it changes
     // as parsed, for the macros (DECAY scales the envelopes; DRIVE and ENV on a drum track move every pad)
-    struct Base { float d[4] = {}, r[4] = {}, s[4] = {}, py[4] = {}, md = 300, mr = 300, drive = 0, fenv = 0, cut = 110, res = 10; }; // (py: an FM6 or FM4 operator's TIME, which DECAY moves)
+    struct Base { float d[4] = {}, r[4] = {}, s[4] = {}, py[4] = {}, damp[4] = {}, md = 300, mr = 300, drive = 0, fenv = 0, cut = 110, res = 10; }; // (py: an FM6 or FM4 operator's TIME, and damp: a plucked string's ring, which DECAY moves)
     Base base[1 + maxPads]; // the patch, then the pads
     // sounds (section 22): other sounds the track switches to at a section's sound change; sound 0 is patch/kit
     struct Sound { std::string name; Patch patch; std::vector<Patch> kit; Base base[1 + maxPads]; std::vector<OpLayer> layers; };
@@ -899,8 +899,13 @@ inline bool soloBlown(const Patch& P) {
     for (const auto& o : P.ops) { if (o.type == OP_OFF) continue; ++on; if (o.type == OP_WIND || o.type == OP_BRASS) ++blown; }
     return on == 1 && blown == 1;
 }
-// A patch that is one guitar (a GUITAR and nothing else, or two of one model: a twelve-string's courses. Three or four are a stack of voices, not a hand's strings): its first operator's
-// index, else -1. A guitar's strings are
+// that instrument's operator, or null
+inline const Op* blownOf(const Patch& P) {
+    if (soloBlown(P)) for (const auto& o : P.ops) if (o.type != OP_OFF) return &o;
+    return nullptr;
+}
+// A patch that is one guitar (a GUITAR and nothing else, or two of one model: a twelve-string's courses. Three or four are a
+// stack of voices, not a hand's strings): its first operator's index, else -1. A guitar's strings are
 // each one voice: a note on a string still sounding stops it, or (held, near) slurs on it (Engine.cpp noteOn)
 inline int soloPlucked(const Patch& P) {
     int at = -1, on = 0;

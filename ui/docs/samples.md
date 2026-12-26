@@ -18,11 +18,11 @@ To play a sampled instrument:
 
 1. Click the head of a melodic track.
 2. Click **Change the sound** on the tab **Sound**.
-   The Library opens on the sounds.
-3. Type `cello, sampled`.
+   The Library opens at the sounds.
+3. Type `cello, sampled` in the field **Find anything**.
 4. Click **Cello, sampled**.
-   It plays. A card shows what you can do with it.
-5. Click the button on the card that puts it on the track.
+   It plays, and what you can do with it appears under the list.
+5. Click **Use on**, which has the name of the track after it.
    The track plays with the new sound, and the box **Recording** is on the tab **Sound**.
 
 In the console, `preset Cello, sampled` does the same for the active track. [The preset library](ref/lib-presets.md) lists every name.
@@ -46,7 +46,7 @@ Table: Some controls of the box
 
 To take the attack off a sampled sound:
 
-1. Click the head of the track.
+1. Click the name of the track.
 2. Press **More** on the box **Recording**.
 3. Drag **Start at** to 10%.
    The track sounds. The note starts inside the recording, without its attack.

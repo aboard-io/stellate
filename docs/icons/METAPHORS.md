@@ -120,6 +120,7 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `del` | a red cross to remove an item |
 | `trash` | a lidded bin to delete the selection |
 | `dup` | two sheets with matching lines to make a copy |
+| `chat` | a speech bubble with two lines in it, for a comment |
 | `undo` | a left arrow to undo the last change |
 | `redo` | a right arrow to restore an undone change |
 | `init` | a broom, standing on its bristles: sweep it back to plain |

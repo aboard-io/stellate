@@ -1,0 +1,79 @@
+// A folder of pages served on this machine, with the keeper of comments (store.mjs) at /feedback:
+//   node tools/feedback/serve.mjs PORT DIR        PORT 0 takes any that is free
+//   HOST=0.0.0.0 node tools/feedback/serve.mjs 8100 ui     for a phone on the same network
+// Many requests at once, parts of a file, 304 for what has not changed, gzip for text, and the two headers that the engine's
+// shared memory needs.
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createGzip } from 'node:zlib';
+import { keeper } from './store.mjs';
+
+const TYPES = {
+  html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml',
+  md: 'text/plain', txt: 'text/plain', spl: 'text/plain', ftl: 'text/plain', webmanifest: 'application/manifest+json', wasm: 'application/wasm',
+  png: 'image/png', jpg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', wav: 'audio/wav', m4a: 'audio/mp4', mp3: 'audio/mpeg',
+  mid: 'audio/midi', mp4: 'video/mp4', woff2: 'font/woff2',
+};
+const HEAD = {
+  'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Resource-Policy': 'same-origin',
+  'Cache-Control': 'no-cache',
+};
+const TEXT = /^text\/|json|svg|wasm/;
+
+/** the part of a file that a Range asks for: [from, to], null for all of it, false when there is no such part */
+function part(range, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range || '');
+  if (!m || !m[1] && !m[2]) return null;
+  const from = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2])), to = m[1] && m[2] ? Math.min(size - 1, Number(m[2])) : size - 1;
+  return from <= to && from < size ? [from, to] : false;
+}
+
+/** @param {string} dir @param {{ dir?: string }} [o] dir: where comments are kept, if not where STELLATE_FEEDBACK says */
+export function server(dir, o = {}) {
+  const root = fs.realpathSync(dir), feedback = keeper({ root, dir: o.dir });
+  return http.createServer({ keepAliveTimeout: 65000 }, async (q, r) => {
+    if (await feedback(q, r)) return;
+    const no = (code, text) => { r.writeHead(code, { ...HEAD, 'Content-Type': 'text/plain' }); r.end(text); };
+    if (q.method !== 'GET' && q.method !== 'HEAD') return no(405, 'GET');
+    let file, stat;
+    try { file = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); } catch { return no(400, 'That is no address'); }
+    if (file !== root && !file.startsWith(root + path.sep)) return no(403, 'That is not served');
+    try {
+      stat = await fs.promises.stat(file);
+      if (stat.isDirectory()) { file = path.join(file, 'index.html'); stat = await fs.promises.stat(file); }
+    } catch { return no(404, 'Not found'); }
+    if (!stat.isFile()) return no(404, 'Not found');
+    send(q, r, file, stat);
+  });
+}
+function send(q, r, file, stat) {
+  const kind = TYPES[path.extname(file).slice(1).toLowerCase()] || 'application/octet-stream', text = TEXT.test(kind);
+  const tag = `"${stat.size.toString(36)}-${Math.floor(stat.mtimeMs).toString(36)}"`;
+  const head = { ...HEAD, 'Content-Type': kind.startsWith('text/') ? kind + '; charset=utf-8' : kind, ETag: tag, 'Accept-Ranges': 'bytes' };
+  if (text) head.Vary = 'Accept-Encoding';
+  if (q.headers['if-none-match'] === tag) { r.writeHead(304, head); return r.end(); }
+  const some = part(q.headers.range, stat.size);
+  if (some === false) { r.writeHead(416, { ...head, 'Content-Range': 'bytes */' + stat.size }); return r.end(); }
+  const zip = !some && text && stat.size > 1000 && /\bgzip\b/.test(q.headers['accept-encoding'] || '');
+  const [from, to] = some || [0, stat.size - 1];
+  if (some) head['Content-Range'] = `bytes ${from}-${to}/${stat.size}`;
+  if (zip) head['Content-Encoding'] = 'gzip'; else head['Content-Length'] = to - from + 1;
+  r.writeHead(some ? 206 : 200, head);
+  if (q.method === 'HEAD' || !stat.size) return r.end();
+  const read = fs.createReadStream(file, { start: from, end: to });
+  read.on('error', () => r.destroy());
+  r.on('close', () => read.destroy());
+  if (zip) read.pipe(createGzip({ level: 5 })).pipe(r); else read.pipe(r);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+  const [, , port, dir] = process.argv;
+  if (!dir || !/^\d+$/.test(port)) { console.error('node tools/feedback/serve.mjs PORT DIR'); process.exit(2); }
+  const s = server(dir);
+  s.on('error', error => { console.error(error.message); process.exit(1); });
+  s.listen({ port: Number(port), host: process.env.HOST || '127.0.0.1', backlog: 1024 }, () => {
+    console.log(`serving ${fs.realpathSync(dir)} at http://localhost:${/** @type {any} */ (s.address()).port}/`);
+  });
+}

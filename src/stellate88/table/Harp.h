@@ -195,8 +195,8 @@ public:
             for (int i = 0; i < MOST; ++i)
                 sum += b.there[i] * answer[i].tick(hears * air[k]);
             const float reply = float(sum * (0.75 / MOST));
-            out.l[0][k] = held(out.l[0][k] + reply);
-            out.r[0][k] = held(out.r[0][k] + reply);
+            out.l[0][k] = softTop(out.l[0][k] + reply);
+            out.r[0][k] = softTop(out.r[0][k] + reply);
         }
     }
 private:
@@ -399,7 +399,7 @@ private:
         if (std::fabs(to - q.is) < 2e-5f && std::fabs(q.v) < 1e-3f) { q.is = to; q.v = 0; }
     }
     static float snap(float v) { return v < 1e-15f && v > -1e-15f ? 0.f : v; }
-    static float held(float v) { const float a = std::fabs(v); return a < 0.8f ? v : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), v); }
+    static float softTop(float v) { const float a = std::fabs(v); return a < 0.8f ? v : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), v); }
     static float lose(Loss& q, float x) { q.y = snap(x + q.dull * (q.y - x)); return q.gain * q.y; }
     float read(const float* m, const Tap& t) const {
         const size_t k = at - size_t(t.i), z = size - 1;

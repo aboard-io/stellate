@@ -90,6 +90,7 @@ struct Sax {
     float y = 1, y1 = 1, om2 = 0, qh = 0, zeta = 0, yRest = 1, lam = 0, inv = 0;
     float tau = 0, tauT = 0, tauK = 0, stopR = 0; // the tongue on the reed, 1 pressed .. 0 away; its rate as it stops a note
     double tHold = 0;
+    float tauOff = 0; uint32_t played = 0, notes = 0, seed = 1; // (OneBreath.h; the engine's count of notes, and this breath's)
     // the bore: the lines' delays (samples) and their targets
     double dS = 8, dST = 8, dB = 64, dBT = 64;
     int dA = 8, dAT = 8;
@@ -177,6 +178,9 @@ void control(Mem m, const Ctl& c, bool first) {
     const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
     tongueGesture(S, c.tongue, first, rt);
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; } // (held again by a slide: on as a slur)
+    const wind::Tonguing* how = wind::tonguingOf(false, o.wave);
+    const bool light = !first && c.struck && c.played != S.played && how != nullptr; // (tongued again on one breath)
+    S.played = c.played;
     // (a tongued player, TONGUE 50 and over (Bore.h STOP_TG), stops the note with the tongue: it comes onto the reed over its travel, 25 ms, so the flow falls
     // and the bore rings down; pressed on in 4 ms, as it was, the reed slammed and clicked: docs/WIND.md 10.0)
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.025 * rt)); }
@@ -289,7 +293,7 @@ void control(Mem m, const Ctl& c, bool first) {
     }
     if (first) {
         S.vel = vel;
-        S.tongue = TG;
+        S.tongue = TG; S.seed = c.gesture();
         // (the lip opens as the breath builds: recorded, .15 to .35 s at pp, .02 to .05 s from mf up, the clarinet's the slower)
         S.swell = S.cyl ? .85f : S.paired ? .6f : .75f;
         S.swellK = float(s88m::exp(-1 / ((S.cyl ? .026 : S.paired ? (mi > 1 ? .014 : .009) : .012) * (1 + (S.cyl || S.paired ? 9 : 20) * double((1 - vel) * (1 - vel))) * rt)));
@@ -311,6 +315,19 @@ void control(Mem m, const Ctl& c, bool first) {
         S.tc = 0;
         S.tn = 0;
         S.fixes = 0;
+    } else if (light) {
+        // the tip of the tongue on the reed: it stops for a moment, on breath that stays up behind it, and is let go. The lip
+        // keeps its hold and the reed its opening; only the register is found again, as in a slur
+        wind::Touch u = wind::touchOf(c, *how, S.tn, S.seed, ++S.notes);
+        const float own = std::max(1 - S.env, 1 - u.run);
+        u.shut += (.97f - u.shut) * .4f * own; u.off *= 1 + own;
+        if (mode < fromMode) { u.shut *= .45f; u.hold *= .6f; } // (down over the break the bore starts again by itself: a tongue on top of that chokes the note)
+        const bool moved = c.note != S.note;
+        S.note = c.note; S.vel = vel; S.tongue = TG; S.fixes = 0; S.crack = 0; S.tn = 0;
+        touchBreath(S, u, rt);
+        S.accent = (.12f + .2f * u.weight) * vel;
+        if (mode < fromMode) S.tc = -float(FITP("tcd", S.paired ? .018 : .012));
+        S.lead = std::max(S.lead, moved ? .4f : .25f); S.leadK = float(s88m::exp(-1 / (.07 * rt))); S.leadW = float(hz / sr);
     } else if (c.note != S.note) { // (a slur: the fingers move, the tongue stays put)
         S.note = c.note; S.vel = vel; S.fixes = 0; S.crack = 0; S.tn = 0;
         S.accent = .4f; // (a push of breath under the fingers' move: with none, a slurred note more often stays in the way of moving it came from)
@@ -452,7 +469,7 @@ float core(Sax& S, float* b, float pm) {
     S.dB += (S.dBT - S.dB) * double(S.kLen);
     if (S.dA != S.dAT) S.dA += S.dAT > S.dA ? 1 : -1;
     // ---- the tongue: on the reed at the note's start, away after the breath has built behind it
-    if (!S.stopped && S.t > S.tHold) S.tauT = 0;
+    tongueAway(S);
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
     // ---- the mouth: the breath (an accent on a struck note), the hum in the throat, less the tract's answer to the flow
     const float accent = S.accent * float(s88m::exp(-S.tn / 0.07));

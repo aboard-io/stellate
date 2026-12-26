@@ -2,13 +2,13 @@
 
 <!-- guide -->
 
-A studio is a small instrument or desk with a screen of its own. It opens from the finder or from the map. Some studios hold a lesson in steps, and most of them work on a song of their own, which you can keep.
+A studio is a small instrument or desk with a screen of its own. It opens from the Library. Some studios hold a lesson in steps, and most of them work on a song of their own, which you can keep.
 
 ## Purpose
 
 Use a studio to work on one thing, such as a bass line, a break or a set of chords, with only the controls for it. Use one with a lesson to learn something by doing it.
 
-To write a whole song, use [the page of the song](timeline.md). For courses on bass, chords, harmony and the ear, see [Lessons](#lessons).
+To write a whole song, use [the song and its parts](timeline.md). For courses on bass, chords, harmony and the ear, see [Lessons](#lessons).
 
 ## The kinds of studio
 
@@ -44,11 +44,11 @@ To open a studio:
 3. Click a group, for example **Beats and lines**.
 4. Click Acid Line.
 5. Click **Open**.
-   The studio fills the window, with its first step.
+   The studio opens over the song, with its first step.
 
-To leave, click **Close** in the bar, or press Escape. Your own song has not changed.
+To leave, click the cross at the top right, or press Escape. Your own song has not changed.
 
-On the map, a studio stands in the area **Studios** and works where it is.
+On [the map of the library](library.md#the-map-of-the-library), the studios stand in the box **Studios**.
 
 ## Doing a lesson
 
@@ -71,7 +71,7 @@ To make the song of a studio your open song:
 
 1. Click **Keep as my song** in the studio.
    The song of the studio replaces the open song.
-2. Click **Close** in the bar if the studio is still there.
+2. Click the cross at the top right if the studio is still there.
    The song shows what you made, as tracks and parts.
 
 > **Note:** Undo in the bar brings back the song that was open before.
@@ -84,9 +84,9 @@ A studio can be the instrument of a track in your song. The track keeps its note
 
 To put a studio on a track:
 
-1. Click the head of a track.
+1. Click the name of a track.
 2. Open the studio.
-   The bar shows **Use on** and the name of the track. A studio that cannot be an instrument has no such button.
+   **Use on** and the name of the track stand beside its cross. A studio that cannot be an instrument has no such button.
 3. Click **Use on**.
    The studio becomes the instrument of the track, with what you have made in it.
 
@@ -100,14 +100,14 @@ Table: The shelf Learn
 
 | Group | What it has |
 | --- | --- |
-| Lessons | Bass, Chords, Counterpoint, Song form, Drums, Ear training, Harmony and the Circle of fifths. |
+| Lessons | Write my first song, Bass, Chords, Counterpoint, Song form, Drums, Ear training, Harmony, the Circle of fifths, and pieces for the piano. |
 | Follow along | Pieces that grow step by step, such as Acid house and Minuet. |
 
 ![A lesson on bass lines: 1 the lessons of the course, 2 what to write, 3 plays an example, 4 plays what you wrote, 5 the grid, 6 the note that each chord is named after](img/studios-lesson.png)
 
 To do a lesson on bass:
 
-1. Open the finder, and click **Learn**.
+1. Open the Library, and click **Learn**.
 2. Click **Lessons**.
 3. Click **Bass**.
 4. Click **Start**.
@@ -127,83 +127,125 @@ To make a drone and put it in a song:
 
 1. Open Drone Lab from **Things to play with**.
    The lab opens, silent.
-2. Click the program, and click one of the pictures, such as **GLASS CATHEDRAL**.
-3. Click **PLAY DRONE**.
+2. Click the program, and click one of the pictures, such as **Glass cathedral**.
+3. Click **Play drone**.
 4. Click a key under **Note**.
-   All four voices slide to the new note. **GLIDE** sets how long this takes.
-5. Drag LFO **6** onto **RATIO** of a voice.
+   All four voices slide to the new note. **Glide** sets how long this takes.
+5. Drag LFO **6** onto **Ratio** of a voice.
    Every control that takes an LFO has a dashed line round it while you drag.
-6. Click **KEEP IN SONG**.
+6. Click **Keep in song**.
    One track is added to the open song, with the Drone Lab as its instrument.
 
 You can also click two things to join them. Click the number of an LFO, then click a control. **Esc** lets go. With the keyboard, press **Enter** on each of the two.
 
-The drone is kept in the open song, so it comes back with the song. **Undo** in the bar takes back each change, and the choice of a program too. To keep a sound, click the program, type a name and click **SAVE THIS SOUND**. Your sounds stand first in the list, and in the sound picker of a track. They are kept in this browser.
+The drone is kept in the open song, so it comes back with the song. **Undo** in the bar takes back each change, and the choice of a program too. To keep a sound, click the program, type a name and click **Save this sound**. Your sounds stand first in the list, and in the sound picker of a track. They are kept in this browser.
 
 ### LFOs
 
-An LFO is a slow wave that moves a control. Any LFO can move any number of controls, and also the lines and the other LFOs. Under a control, a small label shows the number of its LFO and the amount. Drag the label up or down to change the amount. Click it for a slider and **TAKE AWAY**.
+An LFO is a slow wave that moves a control. Any LFO can move any number of controls, and also the lines and the other LFOs. Under a control, a small label shows the number of its LFO and the amount. Drag the label up or down to change the amount. Click it for a slider and **Take away**.
 
 To choose the shape of an LFO, hold it. A cube of waves opens. Drag in the cube to choose a wave.
 
+### The pulse and its wheels
+
+Each voice has a wheel with holes. A peg in a hole opens the voice for a moment as the wheel turns, so a drone can have a rhythm. The box **Pulse** shows the four wheels as rows, one circle for each hole.
+
+![The pulse of Drone Lab: 1 the speed of the pulse, 2 the weight of the dampers, 3 the damper bar, 4 a peg in a hole of the first wheel, 5 the number of holes, 6 how far the damper closes the voice, 7 an LFO that turns with this wheel](img/studios-drone-pulse.png)
+
+To make two voices breathe in turn:
+
+1. Click the first circle of the row Wheel 1.
+   The voice is now quiet, and opens each time the peg passes.
+2. Click the fifth circle of the row Wheel 2.
+   The second voice opens half a turn later.
+3. Turn **Tempo** to set how fast the wheels turn.
+4. Turn **Fall** up on both wheels for a slower close.
+
+Table: The controls of the pulse
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Tempo**, **In time** | A speed, or the tempo of the song | Sets how fast the wheels turn. |
+| **Swing** | 0 to 100% | Delays every second hole. |
+| **Soft** | 0 to 100% | Gives the pegs a gentler slope. |
+| **Holes** | A number of holes | Sets the length of one turn. Wheels of different lengths drift apart and meet again. |
+| **Damper** | 0 to 100% | Sets how much the voice is held back between the pegs. |
+| **Fall** | A time | Sets how long the voice takes to close after a peg. |
+| **Damper weight** | 0 to 100% | Makes the dampers heavy. A heavy damper can fly off a steep peg and land late. |
+| **Damper bar** | −100 to 100% | Joins the dampers. To the left, a peg closes them all. To the right, it lifts them all. |
+
+**Damper weight** and **Damper bar** appear when there are dampers for them to work on.
+
+An LFO can turn with a wheel, so that its movement and the rhythm stay together. To make five waves in seven turns:
+
+1. Click an LFO in the row **LFOs**.
+2. Click **On a wheel**.
+   The knob **Rate** gives way to three lists.
+3. Choose the wheel in the first list.
+4. Choose 5 under **LFO cycles**.
+5. Choose 7 under **Wheel turns**.
+   The line beside them says how long one turn and one wave take.
+
+The number of the LFO now stands beside the name of its wheel.
+
 ### Orbits
 
-A voice can go round your head. Click its number under **ORBITS**, or **ALL IN ORBIT**. The picture shows you from above, with your nose at the top. Each voice follows its own ellipse, fast when it is near you and slow when it is far. The part of the ellipse that is below your ears has a dashed line.
+A voice can go round your head. Click its number under **Orbits**, or **All in orbit**. The picture shows you from above, with your nose at the top. Each voice follows its own ellipse, fast when it is near you and slow when it is far. The part of the ellipse that is below your ears has a dashed line.
 
 Drag the number of a voice to move it along its ellipse. Drag the square at the far end to change the size and the direction. Drag the other square to make the ellipse rounder or narrower. The arrow keys do the same. An LFO can move all the controls.
 
-Use headphones. For speakers, click **SPEAKERS**. The program **PLANETS** is a good start.
+Use headphones. For speakers, click **Speakers**. The program **Planets** is a good start.
 
 ### Feedback
 
 The four voices and eight modules stand in a circle. A line takes the sound of one into another. Drag from one to another, or click one and then the other. Click the same one two times to feed it into itself.
 
-A line into a voice bends the wave of the voice. A line into a module sends the sound through it. When lines make a loop, the sound goes round and starts to ring by itself. It cannot become too loud: each module gives back no more than it takes. **FEEDBACK** turns all the lines up or down together.
+A line into a voice bends the wave of the voice. A line into a module sends the sound through it. When lines make a loop, the sound goes round and starts to ring by itself. It cannot become too loud: each module gives back no more than it takes. **Feedback** turns all the lines up or down together.
 
 ### Inserts
 
-Each voice goes through its own effects first, and is then put in its place: its level, and its pan or its orbit. After that come the filter bank, the effects for all, the delay, SPACE, DRIVE and LEVEL. **+ INSERT** puts in an effect. The same effect can be there more than once.
+Each voice goes through its own effects first, and is then put in its place: its level, and its pan or its orbit. After that come the filter bank, the effects for all, the delay, **Space**, **Drive** and **Level**. **+ Insert** puts in an effect. The same effect can be there more than once.
 
-Drag from a voice, or from **OUT** of an insert, to another insert to draw a line. A dashed line is where the sound goes when you draw nothing. The final mix has a fader for everything that can go straight out.
+Drag from a voice, or from **Out** of an insert, to another insert to draw a line. A dashed line is where the sound goes when you draw nothing. The final mix has a fader for everything that can go straight out.
 
 ### Tuning
 
-To type a value, click a knob and type what its readout would show: `3/2` in **RATIO**, `90 s`, `10 min` or `0.5 Hz` for an LFO, `L30` in **PAN**. A number alone is in the unit the readout shows.
+To type a value, click a knob and type what its readout would show: `3/2` in **Ratio**, `90 s`, `10 min` or `0.5 Hz` for an LFO, `L30` in **Pan**. A number alone is in the unit the readout shows.
 
-The tuning is the list of pitches that **RATIO** can choose. There are 23, from whole-number ratios to scales from around the world. Each has examples to click under it. Drag the number of a voice along the ruler to move its pitch.
+The tuning is the list of pitches that **Ratio** can choose. There are 23, from whole-number ratios to scales from around the world. Each has examples to click under it. Drag the number of a voice along the ruler to move its pitch.
 
 Table: The controls of Drone Lab
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **PLAY DRONE**, **STOP DRONE** | Button | Stopped | Starts and stops the drone. |
-| **KEEP IN SONG** | Button | None | Adds the drone to the open song as a track. |
-| Program | 39 programs | **CABINET 55** | Sets all the controls at once. |
+| **Play drone**, **Stop drone** | Button | Stopped | Starts and stops the drone. |
+| **Keep in song** | Button | None | Adds the drone to the open song as a track. |
+| Program | 39 programs | **Cabinet 55** | Sets all the controls at once. |
 | Note | 12 keys | D | Sets the note that all the voices are tuned from. |
 | Octave | 1 to 4 | 2 | Sets the octave of that note. |
-| **GLIDE** | 0 to 4 minutes | 30 s | Sets how long the drone takes to reach a new note. |
-| **WEIGHT** | At once to 1 hour | **AT ONCE** | Sets how long any other change takes. |
-| **DRIVE** | 0 to 100% | The program | Adds distortion. |
-| **DELAY**, **TIME** | 20 ms to 6 s | The program | Sets how long after the sound its echo comes. |
-| **DELAY**, **IN TIME** | ON, OFF | OFF | Sets the time in beats of the song. |
-| **DELAY**, **FEEDBACK** | 0 to 100% | The program | Sets how much of the echo is repeated. |
-| **DELAY**, **TONE** | 0 to 100% | The program | Sets how bright the echo is. |
-| **DELAY**, **MIX** | 0 to 100% | The program | Sets how loud the echo is. At 100% only the echo is heard. |
-| **SPACE** | 0 to 100% | The program | Adds reverberation. |
-| **LEVEL** | 0 to 100% | The program | Sets the level of the drone. |
+| **Glide** | 0 to 4 minutes | 30 s | Sets how long the drone takes to reach a new note. |
+| **Weight** | At once to 1 hour | **At once** | Sets how long any other change takes. |
+| **Drive** | 0 to 100% | The program | Adds distortion. |
+| **Delay**, **Time** | 20 ms to 6 s | The program | Sets how long after the sound its echo comes. |
+| **Delay**, **In time** | ON, OFF | OFF | Sets the time in beats of the song. |
+| **Delay**, **Feedback** | 0 to 100% | The program | Sets how much of the echo is repeated. |
+| **Delay**, **Tone** | 0 to 100% | The program | Sets how bright the echo is. |
+| **Delay**, **Mix** | 0 to 100% | The program | Sets how loud the echo is. At 100% only the echo is heard. |
+| **Space** | 0 to 100% | The program | Adds reverberation. |
+| **Level** | 0 to 100% | The program | Sets the level of the drone. |
 
-**PANEL** and **MACHINE** show the same sound in two ways. On the machine a wheel is a voice: pull its rim for the pitch, and tap a hole to set a peg. The voice sounds as each peg passes. The seismograph above the wheels holds the wave of the wheel that its rod stands on. Pull its line, or its three weights, to change the wave. Slide the rod to choose another wheel. Pull the pendulum down for a slower pulse. Each wheel has a tube of its own that runs into the room, and one tube comes out with all four voices in it. Tap a **+** to fit an effect: one on a wheel's tube changes that voice only. Pull an end of an effect for more of it, carry it to another tube, or lift it out to remove it. Drag a voice in the round room to place it, and let go while it moves to send it round. The switches turn a voice on or play it alone, the lever puts it left or right, and the milled wheel tunes it by a few cents. The hopper lets grit into its sound: pull up for more noise, across for a higher one. The notebook keeps four sounds: tap an empty page to keep the sound, tap a kept one to go there. The hourglass is how long that takes, and the pencil draws over a page. A dashed outline shows where a slow change is headed.
+**Panel** and **Machine** show the same sound in two ways. On the machine a wheel is a voice: pull its rim for the pitch, and tap a hole to set a peg. The voice sounds as each peg passes. The seismograph above the wheels holds the wave of the wheel that its rod stands on. Pull its line, or its three weights, to change the wave. Slide the rod to choose another wheel. Pull the pendulum down for a slower pulse. Each wheel has a tube of its own that runs into the room, and one tube comes out with all four voices in it. Tap a **+** to fit an effect: one on a wheel's tube changes that voice only. Pull an end of an effect for more of it, carry it to another tube, or lift it out to remove it. Drag a voice in the round room to place it, and let go while it moves to send it round. The switches turn a voice on or play it alone, the lever puts it left or right, and the milled wheel tunes it by a few cents. The hopper lets grit into its sound: pull up for more noise, across for a higher one. The notebook keeps four sounds: tap an empty page to keep the sound, tap a kept one to go there. The hourglass is how long that takes, and the pencil draws over a page. A dashed outline shows where a slow change is headed.
 
-Table: The controls of TRAVEL, which moves slowly from one sound to another
+Table: The controls of **Travel**, which moves slowly from one sound to another
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **STORE** | Button | None | Keeps the sound as it is now as A, B, C or D. |
+| **Store** | Button | None | Keeps the sound as it is now as A, B, C or D. |
 | **A**, **B**, **C**, **D** | Button | Empty | Starts a move to that sound, from the sound you hear now. |
-| **TIME** | 1 second to 4 hours | 60 s | Sets how long the next move takes. |
-| **HOLD**, **GO ON** | Button | None | Stops the move where it is, and starts it again. |
-| **GO BACK** | Button | None | Returns to where the move began, in the time it took to come. |
-| **STAY HERE** | Button | None | Ends the move and keeps the sound as it is now. |
+| **Time** | 1 second to 4 hours | 60 s | Sets how long the next move takes. |
+| **Hold**, **GO ON** | Button | None | Stops the move where it is, and starts it again. |
+| **Go back** | Button | None | Returns to where the move began, in the time it took to come. |
+| **Stay here** | Button | None | Ends the move and keeps the sound as it is now. |
 
 In a song, the move begins when the note begins.
 
@@ -211,52 +253,53 @@ Table: The controls of one LFO
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **RATE** | 19 minutes to 82 Hz | The program | Sets the speed. |
-| **IN TIME** | ON, OFF | OFF | Sets the speed in beats of the song. |
-| **DEPTH** | 0 to 100% | 100% | Sets how far the LFO moves everything it is joined to. |
-| **PHASE** | 0 to 360° | 0° | Sets where in the wave the LFO starts. |
-| **VOICE TO VOICE** | 0 to 180° | 0° | Sets how far each voice hears the LFOs behind the voice before it. |
+| **Free**, **In time**, **On a wheel** | Three choices | The program | Lets the LFO run alone, with the beats of the song, or with one of the four wheels. |
+| **Rate** | 19 minutes to 82 Hz | The program | Sets the speed of an LFO that runs free, or its length in beats when it is in time. |
+| **LFO cycles**, **Wheel turns** | 1 to 8 | 1 | Set how many times an LFO on a wheel goes round while the wheel turns so many times. |
+| **Depth** | 0 to 100% | 100% | Sets how far the LFO moves everything it is joined to. |
+| **Phase** | 0 to 360° | 0° | Sets where in the wave the LFO starts. |
+| **Voice to voice** | 0 to 180° | 0° | Sets how far each voice hears the LFOs behind the voice before it. |
 
 Table: The controls of one voice
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **MUTE**, **SOLO** | ON, OFF | OFF | Silences the voice, or all the others. |
+| **Mute**, **Solo** | ON, OFF | OFF | Silences the voice, or all the others. |
 | Waves | 8 cubes | The program | Chooses the family of waves. |
 | Cube, **X**, **Y**, **Z** | Three directions | The program | Chooses the wave by the place of a point. |
-| **RATIO** | The tuning | The program | Sets the pitch as a step of the tuning. |
-| **FINE** | −50 to 50 cents | The program | Tunes the voice a little, which sets how fast it beats. With Shift it moves by 0.01 cent. |
-| **LEVEL** | 0 to 100% | The program | Sets how loud the voice is. |
-| **PAN** | L100 to R100 | The program | Places the voice from left to right. |
-| **NOISE** | 0 to 100% | The program | Adds noise to the voice. |
-| **NOISE COLOUR** | Brown to violet | Pink | Sets how dark or bright the noise is. |
+| **Ratio** | The tuning | The program | Sets the pitch as a step of the tuning. |
+| **Fine** | −50 to 50 cents | The program | Tunes the voice a little, which sets how fast it beats. With Shift it moves by 0.01 cent. |
+| **Level** | 0 to 100% | The program | Sets how loud the voice is. |
+| **Pan** | L100 to R100 | The program | Places the voice from left to right. |
+| **Noise** | 0 to 100% | The program | Adds noise to the voice. |
+| **Noise colour** | Brown to violet | Pink | Sets how dark or bright the noise is. |
 
 Table: The controls of the orbits
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **IN ORBIT**, **STILL** | Two states | The program | Sends the voice round your head, or leaves it where **PAN** puts it. |
+| **In orbit**, **Still** | Two states | The program | Sends the voice round your head, or leaves it where **Pan** puts it. |
 | **↻**, **↺** | Two directions | The program | Sets which way round the voice goes. |
-| **ONE TURN** | 0.5 s to 5 minutes | The program | Sets how long the voice takes to go round. |
-| **SIZE** | 0.5 to 6 m | The program | Sets how large the ellipse is. |
-| **STRETCH** | 0 to 95% | The program | Sets how long and narrow the ellipse is. At 0% it is a circle. |
-| **FAR END** | 0 to 360° | The program | Sets where the far end is. 0° is in front of you and 90° is to the right. |
-| **TILT** | −90 to 90° | The program | Leans the ellipse, so that the voice goes above and below you. |
-| **HEADPHONES**, **SPEAKERS** | Two choices | **HEADPHONES** | Sets what you listen with. |
-| **SPEED** | ×0.06 to ×16 | ×1 | Sets the speed of all the orbits together. |
-| **DOPPLER** | 0 to 300% | 100% | Sets how much the pitch rises as a voice comes near and falls as it goes. |
+| **One turn** | 0.5 s to 5 minutes | The program | Sets how long the voice takes to go round. |
+| **Size** | 0.5 to 6 m | The program | Sets how large the ellipse is. |
+| **Stretch** | 0 to 95% | The program | Sets how long and narrow the ellipse is. At 0% it is a circle. |
+| **Far end** | 0 to 360° | The program | Sets where the far end is. 0° is in front of you and 90° is to the right. |
+| **Tilt** | −90 to 90° | The program | Leans the ellipse, so that the voice goes above and below you. |
+| **Headphones**, **Speakers** | Two choices | **Headphones** | Sets what you listen with. |
+| **Speed** | ×0.06 to ×16 | ×1 | Sets the speed of all the orbits together. |
+| **Doppler** | 0 to 300% | 100% | Sets how much the pitch rises as a voice comes near and falls as it goes. |
 
 Table: The feedback modules
 
 | Module | What it does |
 | --- | --- |
-| **STRING** | Rings at a note, like a string. |
-| **HOWL** | A filter that whistles at a note. |
-| **ECHO** | Repeats the sound later. |
-| **FOLD** | Bends the wave back on itself. |
-| **SHIFT** | Moves every partial by the same number of hertz. |
-| **RING** | Multiplies the sound by a tone. |
-| **BREATH** | Lets the sound swell and fall. |
+| **String** | Rings at a note, like a string. |
+| **Howl** | A filter that whistles at a note. |
+| **Echo** | Repeats the sound later. |
+| **Fold** | Bends the wave back on itself. |
+| **Shift** | Moves every partial by the same number of hertz. |
+| **Ring** | Multiplies the sound by a tone. |
+| **Breath** | Lets the sound swell and fall. |
 
 ### The Drone Lab in a script
 
@@ -525,12 +568,13 @@ time along the bottom, low notes below and high ones above. What is loud is blac
 To make a third copy:
 
 1. Choose a track and a bar. The original lies on the glass.
-2. Press the green button. The copy is laid on the glass and plays. Press it twice more.
-   Each copy is of the one before, so quiet things go white, loud things go solid, and they stay that way.
-3. Press **141 %** and copy again. A4 becomes A3, which is 1.41 times as long and a tritone higher.
-   It is slower and higher at once. A tape has to choose.
+2. Press the green button three times.
+   Each copy is laid on the glass and plays. Each copy is of the one before, so quiet things go white, loud things go solid, and they stay that way.
+3. Press **141 %** and copy again.
+   A4 becomes A3, which is 1.41 times as long and a tritone higher. It is slower and higher at once. A tape has to choose.
 4. Turn the sheet by an edge. Its high notes leave first.
-5. Tap an older sheet to go back to it. **Keep** puts the sheet on the glass into the song as a clip.
+5. Tap an older sheet to go back to it.
+   **Keep** puts the sheet on the glass into the song as a clip.
 
 **Three sizes at once** copies a small, an equal and a large sheet under one lamp: a canon, each voice in its own time.
 
@@ -544,7 +588,7 @@ Copying is worked out before you hear it and costs the song nothing afterwards. 
 
 [Advance Notice](#lab:advance-notice) is a drummer in a yard with the sun low behind him. His shadow goes first.
 
-When music is squeezed into a small file, a sharp hit leaves a faint wash just before itself, a mistake that listeners are not meant to notice. Here it is all you get, as long as you like.
+When music is squeezed into a small file, a sharp hit leaves a faint wash before itself, a mistake that listeners are not meant to notice. Here it is all you get, as long as you like.
 
 To send a shadow ahead:
 
@@ -729,7 +773,7 @@ The piece is saved in the open song. The program has no filter, echo or automati
 
 ## Writing a studio
 
-A studio is a script that sets the name `room` to a map. A map with the surface `sdk` makes a desk. The scripts of the studios that come with STELLATE can be read in the finder, under **Scripts**.
+A studio is a script that sets the name `room` to a map. A map with the surface `sdk` makes a desk. The scripts of the studios that come with STELLATE can be read in the Library, under **Scripts**.
 
 Each studio works on a surface that suits its subject.
 

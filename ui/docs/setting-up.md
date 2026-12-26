@@ -111,7 +111,7 @@ To prepare a computer for use with no network:
 4. Reload the page.
    STELLATE opens. If the browser shows an error instead, turn the network on and wait longer.
 
-When a new version is ready, a line at the foot says "A newer Stellate is ready. Reload to use it". Reload the page to use the new version. The open song is kept.
+When a new version is ready, a message says "A newer Stellate is ready. Reload to use it". Reload the page to use the new version. The open song is kept.
 
 ## Related topics
 

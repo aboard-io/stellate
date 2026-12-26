@@ -33,7 +33,7 @@ Table: The ready tunings
 
 To change the tuning of the song:
 
-1. Open the [Tuning room](#room:tuning/in), or press **Tuning** on the tab **Chords**.
+1. Open the [Tuning room](#room:tuning/in), or press **Tuning** in **Chords**.
 2. Click **Just**.
    The steps move away from the marks of the piano.
 3. Click a step to hear it.

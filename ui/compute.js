@@ -5,7 +5,7 @@
 //   main -> worker: {type: 'init', rate}  {type: 'call', id, cmd, args}
 //   worker -> main: {type: 'ready'}  {type: 'error', message}  {type: 'result', id, json}
 'use strict';
-importScripts('s88engine.js?v=106');
+importScripts('s88engine.js?v=107');
 /** @type {S88EngineModule} */
 let m; // (set by init; a call waits on ready first)
 const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
@@ -33,7 +33,7 @@ self.onmessage = async e => {
   const d = e.data || {};
   if (d.type === 'init') {
     ready = (async () => {
-      const wasm = await get('s88engine.wasm?v=106').then(r => r.arrayBuffer());
+      const wasm = await get('s88engine.wasm?v=107').then(r => r.arrayBuffer());
       m = await self.S88Engine({ wasmBinary: wasm, print() {}, printErr() {} });
       m._s88_init(d.rate || 48000, 128);
     })();

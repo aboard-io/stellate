@@ -896,6 +896,7 @@ void Engine::healVoices(int t) { // the track's voices and what follows them, st
     rt.piano.reset();
     rt.stringBody = {};
     rt.performer = {};
+    for (auto& l : rt.laid) l.clear();
     rt.dcX[0] = rt.dcX[1] = rt.dcY[0] = rt.dcY[1] = 0;
     convs[t].reset();
     if (RackOuts* a = rackOuts[t].get()) a->silence();
@@ -1906,7 +1907,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (bends == nullptr || !bends->perBpm()) bpmBase = bpm;
     if (follow_) {
         queuedPreview = arrivingPreview = {};
-        if (!playing) { playing = true; pos16 = host.pos16; relocate(pos16); }
+        if (!playing) { playing = true; freshTake(); pos16 = host.pos16; relocate(pos16); }
         else if (!hostWasPlaying || std::fabs(host.pos16 - expectedPos) > 0.05) { pos16 = host.pos16; relocate(pos16); } // a loop or a jump
         else pos16 = host.pos16;
     } else if (hostWasPlaying && sync) stop(); // the host stopped
@@ -2052,11 +2053,20 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             striking = { e.own, e.from, e.upVel, true };
             rt.nextX = e.x;
             if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
-            else { trk[size_t(e.t)].nextLen = e.len; noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead); trk[size_t(e.t)].nextLen = 0; }
+            else {
+                rt.nextLen = e.len; rt.nextPos = e.pos;
+                noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
+                rt.nextLen = 0; rt.nextPos = -1;
+            }
             rt.nextX = -1;
             striking = {};
             break;
-        case ev::OFF: if (e.layer >= 0) noteOffLayer(e.t, e.layer, e.note, e.vel, e.own); else noteOff(e.t, e.note, e.vel, e.own); break; // (vel: its release velocity)
+        case ev::OFF: // (vel: its release velocity)
+            if (e.layer >= 0) { noteOffLayer(e.t, e.layer, e.note, e.vel, e.own); break; }
+            rt.nextPos = e.pos; // (a finger lifted off a written note is a gesture too: back to the note under it)
+            noteOff(e.t, e.note, e.vel, e.own);
+            rt.nextPos = -1;
+            break;
         case ev::HR: hardRestart(e.t, e.layer); break;
         case ev::STEP:
             rt.playStep = e.pat >= 0 ? e.local : -1;

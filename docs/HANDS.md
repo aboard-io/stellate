@@ -32,12 +32,21 @@ Everything struck but the claps, the snaps and the shoes is a `Skin` of `Struck.
 
 | From recordings (`tools/pluck/drumfit.py`) | Against what |
 | --- | --- |
-| Tabla: na, tin, tun, te, ti, ta, ge, ke | 650 strokes of one pair of drums |
+| Tabla: na, tin, tun, te, ti, ta, ge, ke | 650 strokes under thirteen names: Subodh Deolekar's [Tabla strokes dataset](https://zenodo.org/records/4327350), CC BY 4.0 |
 | The guiro's body, and how a stick crosses the ridges | two taps, twelve scrapes |
 | Sleigh bells | four strokes of the strap |
 | The kenong | a bossed gong at three touches |
 
+The tabla's recordings are the "Tabla strokes dataset" (Subodh Deolekar, 2020, doi 10.5281/zenodo.4327350), under the Creative Commons Attribution 4.0 licence. Its record says that professional players were recorded, on a set tuned to C#; the pitch moves a little from take to take, and `tabla.py` brings the takes together before it measures them. Only numbers are kept, and `ui/CREDITS.txt` has the full credit. The recordings, and the copies that the tools decode (`fit-cache/pluck`), stay in `~/dev/stellate-ref`.
+
 The other drums, the washboard, the saron and the great gong are worked out in `tools/pluck/handmade.py`, since there is no recording of one here: Bessel's shapes for a plain head, whole-number families for a loaded one (Raman, 1934), a bar's ratios for the saron, and a boss that holds the gong's lowest shape apart from its twin, so that the two beat (the ombak). What is guessed there is the noise of the blow and most of the losses.
+
+- **A hand is soft.** On the pakhawaj, the mridangam and the kendang it pushes the skin for one to three milliseconds (`contact`). A mode quicker than that hardly hears the push, and the drum starts to move instead of ticking. A recording has this in it already, so its skins have none.
+- **A log answers.** A small loudspeaker plays nothing under 150 Hz, where a bass stroke has its first note. What is heard there is the skin's higher shapes and the wood and air of the shell, 170 to 650 Hz, and those three drums have them. Judge a drum through a high-pass at 150 Hz as well: half of the energy in the first five milliseconds is a click, whatever is under it.
+- **The tabla is a player and two drums.** `tools/pluck/tabla.py` finds the modes of a stroke in some fifty recordings of it at once: a drum owns its modes, a stroke their sizes. Each stroke is a skin of its own (`tabla_na`, `tabla_te` and so on). It keeps where in its swing each mode starts (`ph`) and what the recordings say of the spread from one stroke to the next: PLACE runs along the way the fifty differ most, and a blow lands somewhere along it (`wander`). What is left of the spread is chance (`vary`, `varyLoss`, `varyCents`). No two strokes are the same.
+- **A skin goes on moving.** A stroke is laid over what still rings. Its fingers take away what they touch: a flat hand (te, re, ke) stops its own drum quickly, na and tin rest a finger on it, tun hardly does. The other drum rings on. How fast each does it is a guess (`fingerOf` in `HandKind.cpp`).
+- **One player has one pair of drums.** A pair is one operator of one sound: every pad of a kit, or every key. Another sound, or a MANGLE layer, is another pair (`drumsOf` in `KindVoice.cpp`). A stroke is written down with its sample as its note starts (`Laid` in `Kinds.h`), and what rings gives way at that sample, whatever the size of the block. The strokes of a held roll (SNAP) are written down in the same way, a third of a millisecond before they fall. A voice that is taken away strikes no more. `tests/s88tabla.cpp` checks all of this.
+- **Likeness.** `tools/pluck/likeness.py` compares our strokes with the real ones of the same name, and the real ones with each other.
 
 ### Claps, snaps and tap shoes
 
@@ -53,7 +62,7 @@ Up to six people clap (PEOPLE), each with other hands and another place between 
 Three things are new in the engine:
 
 - **A scrape** (`ridge`): a stick over some sixty ridges, each a small blow on the same body. The gaps, their unevenness and the swell of the arm were measured on the twelve scrapes.
-- **A cuica** (`Cuica.cpp`): the wet cloth holds the stick and lets it go, as a bow does a string, on a drumhead that moves only in the shapes that move at its middle. The thumb leans until what is heard is the key.
+- **A cuica** (`Cuica.cpp`): the wet cloth holds the stick and lets it go, as a bow does a string, on a drumhead that moves only in the shapes that move at its middle. The thumb leans until what is heard is the key. It never holds still: it slides from one note of a call to the next, into the first from under or over, and bobs as the arm turns, which is the laugh. A long note is several rubs, out and back.
 - **A jaw harp** (`JawHarp.cpp`): the tongue shuts a narrow gap twice a swing, and the mouth is a sharp resonance on one of the overtones.
 
 ## To hear and check it

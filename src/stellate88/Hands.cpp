@@ -14,6 +14,7 @@
 //   the link      One step, never a chain, so never a loop (linkTracks in Model.cpp, which leaves out what cannot be)
 #include "EngineImpl.h"
 #include <algorithm>
+#include <bitset>
 
 namespace s88 {
 
@@ -100,6 +101,20 @@ bool Engine::sharesKeys(int t, int lay) const {
     return lay >= 0 || (tr.mode == MODE_POLY && !soloBlown(tr.sound(trk[size_t(t)].snd)));
 }
 
+// one blown instrument with a chord on it is a player a note (press): a key is one of them, and not a place in one's stack
+bool Engine::playersOn(int t) const {
+    const Track& tr = cur->song.tracks[size_t(t)];
+    int held = 0;
+    for (int i = 0; i < numVoices; ++i) { const Voice& v = voices[size_t(t * numVoices + i)]; held += v.on && v.held && v.pad < 0; }
+    return held > 1 && tr.mode == MODE_POLY && soloBlown(tr.sound(trk[size_t(t)].snd));
+}
+// how many times a key is down on a track's voices
+int Engine::timesDown(int t, int note) const {
+    int n = 0;
+    for (int i = 0; i < numVoices; ++i) { const Voice& v = voices[size_t(t * numVoices + i)]; if (v.on && v.held) n += int(std::count(v.stack, v.stack + v.nstack, note)); }
+    return n;
+}
+
 int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u, int ut, int lead) {
     const Song& S = cur->song;
     if (!trackOpen(S.limits, s) || handMuted(s)) return -1;
@@ -110,7 +125,7 @@ int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u,
         const TrackRt& me = trk[size_t(s)];
         // (the sound the instrument's track is on here, though it may be resting)
         snd = playing ? soundAt(t, long(std::floor((pos16 - rt.origin) / DIV_STEPS[tr.div] + 1e-6))) : -1;
-        rt.nextX = me.nextX; rt.nextLen = me.nextLen;
+        rt.nextX = me.nextX; rt.nextLen = me.nextLen; rt.nextPos = me.nextPos;
         rt.kx[striking.src][key] = me.kx[striking.src][key];
         if (u >= 0 && ut < 0) ut = s;
     }
@@ -121,9 +136,9 @@ int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u,
         const uint64_t mine = bitOf(s, striking.own);
         if (!byHand(striking.own)) trk[size_t(s)].stroke[lay + 1][key] = striking.own;
         const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
-        if ((held & ~bitOf(s, ANYONE)) != 0 && sharesKeys(t, lay)) {
+        if ((held & ~bitOf(s, ANYONE)) != 0 && (sharesKeys(t, lay) || playersOn(t))) {
             if (now - at > uint64_t(0.03 * sr)) { if (lay < 0) lift(t, note, 64); else liftLayer(t, lay, note, 64); }
-            else if (vel <= int(hard)) { held |= mine; if (s != t) { rt.nextX = -1; rt.nextLen = 0; } return -1; }
+            else if (vel <= int(hard)) { held |= mine; if (s != t) { rt.nextX = -1; rt.nextLen = 0; rt.nextPos = -1; } return -1; }
             else { // the two at once, this one harder: it is the note, and the other never sounded
                 if (lay < 0) outNoteOff(t, note, 64, ANYONE);
                 for (int i = 0; i < numVoices; ++i) { Voice& v = voiceAt(t, lay < 0 ? i : numVoices + i); if (v.on && v.held && v.note == note && v.layer == lay) release(v, true); }
@@ -134,7 +149,7 @@ int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u,
     rt.nextBy = s;
     const int vi = lay < 0 ? press(t, note, vel, flags, snd, u, ut, lead) : pressLayer(t, lay, note, vel, flags, snd, u, ut, lead);
     rt.nextBy = -1;
-    if (s != t) { rt.nextX = -1; rt.nextLen = 0; }
+    if (s != t) { rt.nextX = -1; rt.nextLen = 0; rt.nextPos = -1; }
     return vi;
 }
 
@@ -149,8 +164,8 @@ void Engine::handOff(int s, int lay, int note, int rvel, uint32_t own) {
     const bool had = (held & mine) != 0, others = (held & ~bitOf(s, ANYONE)) != 0;
     if (!byHand(own) || !othersKey(s, lay, note, own)) held &= ~mine; // (another channel's finger is on it too)
     // another track holds the key: it stays down until the last lets go (a MONO instrument takes this one off its stack, if
-    // it was on it)
-    if (others && (!had || sharesKeys(t, lay))) {
+    // it was on it; and of two players on a wind, struck as one, there is one to stop)
+    if (others && (!had || sharesKeys(t, lay) || timesDown(t, note) <= int(std::bitset<64>(held).count()))) {
         for (int i = 0; i < numVoices; ++i) {
             Voice& v = voiceAt(t, lay < 0 ? i : numVoices + i);
             if (v.on && v.held && v.layer == lay && v.note == note && (own == ANYONE ? v.by == s : v.own == own)) v.left = true;
@@ -158,7 +173,10 @@ void Engine::handOff(int s, int lay, int note, int rvel, uint32_t own) {
         return;
     }
     if (held == 0 && had && lay < 0) outNoteOff(t, note, rvel, ANYONE);
+    TrackRt& in = trk[size_t(t)];
+    if (s != t) in.nextPos = trk[size_t(s)].nextPos;
     up(held == 0);
+    if (s != t) in.nextPos = -1;
 }
 
 void Engine::letGo(int t) {

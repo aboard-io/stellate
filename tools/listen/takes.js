@@ -1,0 +1,110 @@
+// Takes to be judged by ear: every genre as a band, and every modelled instrument alone in a song that uses it, so that each
+// is heard as it is really played. Mono, 24 kHz, 16 bits; the list of them beside, as takes.json. Nothing here goes into git.
+//   node tools/listen/takes.js bands [NAME,NAME]      forty seconds of each genre, from its fullest section
+//   node tools/listen/takes.js players ['SOUND; SOUND'] fourteen seconds of each model, the rest of its band silent
+// With either: --out FOLDER (build/listen/takes), --secs N, --seed 7, --jobs 6 (processes at once).
+'use strict';
+const fs = require('fs'), path = require('path'), { fork } = require('child_process');
+const offline = require('../spl-engine.js');
+const RATE = 48000, BLOCK = 128, OUT_RATE = 24000;
+const argv = process.argv.slice(2), kind = argv[0], names = argv[1] && !argv[1].startsWith('--') ? argv[1].split(kind === 'bands' ? ',' : ';') : null;
+const opt = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
+const out = path.resolve(opt('out', 'build/listen/takes')), seed = +opt('seed', 7), secs = +opt('secs', kind === 'bands' ? 40 : 14);
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** the song from about a place on (0 to 1), whole sections only */
+function from(song, place) {
+  const all = song.sections.reduce((n, s) => n + s.bars, 0), want = Math.floor(place * all + 1e-6);
+  let bar = 0;
+  while (song.sections.length > 1 && bar < want) bar += song.sections.shift().bars;
+  if (song.tempo && bar) {
+    const was = song.tempo.filter(p => p.bar <= bar).at(-1) || song.tempo[0];
+    song.tempo = [{ ...was, bar: 0 }, ...song.tempo.filter(p => p.bar > bar).map(p => ({ ...p, bar: p.bar - bar }))];
+  }
+  song.tracks.forEach((t, i) => { t.midiCh = i + 1; });
+  return song;
+}
+
+async function play(song, seconds) {
+  const e = await offline(RATE), half = [];
+  e.call('setSong', JSON.stringify(song)); e.call('transport', { mode: 'SONG' }); e.call('play');
+  let last = 0;
+  for (let i = 0; i < seconds * RATE / BLOCK; ++i) {
+    const [l, r] = e.process(BLOCK);
+    for (let k = 0; k < BLOCK; k += 2) { // (two samples to one, with a gentle filter: enough for a listener)
+      const a = (l[k] + r[k]) / 2, b = (l[k + 1] + r[k + 1]) / 2; half.push(last / 4 + a / 2 + b / 4); last = b;
+    }
+  }
+  e.free();
+  return half;
+}
+
+function wav(file, x) {
+  let sum = 0, top = 1e-9;
+  for (const v of x) { sum += v * v; top = Math.max(top, Math.abs(v)); }
+  const rms = Math.sqrt(sum / x.length), gain = Math.min(0.1 / (rms || 1), 0.9 / top), b = Buffer.alloc(44 + x.length * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + x.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(OUT_RATE, 24); b.writeUInt32LE(OUT_RATE * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(x.length * 2, 40);
+  x.forEach((v, i) => b.writeInt16LE(Math.round(v * gain * 32767), 44 + i * 2));
+  fs.writeFileSync(file, b);
+  return { rms, top };
+}
+
+/** how many notes each track has in each section: [{ at: 0 to 1, notes: [a track's, ...] }] */
+function sections(B, s) {
+  const flat = s.tracks.map((_, i) => B.flatten(s, i)), all = s.band.bars, rows = []; let bar = 0;
+  for (const f of s.band.form) {
+    rows.push({ at: bar / all, bars: f.bars, notes: flat.map(t => { let n = 0; for (let b = bar; b < bar + f.bars; ++b) n += (t[b] || []).length; return n; }) });
+    bar += f.bars;
+  }
+  return rows;
+}
+
+async function band() { return (await import('../genre_songs.mjs')).band(); }
+
+async function plan() {
+  const B = await band(), genres = Object.keys(JSON.parse(fs.readFileSync('ui/genres.json', 'utf8')).genres), jobs = [], best = {};
+  const list = genres.map(g => (isNaN(g) ? g : JSON.parse(fs.readFileSync('ui/genres.json', 'utf8')).genres[g].name));
+  for (const genre of kind === 'bands' && names ? names.map(n => n.toUpperCase()) : list) {
+    let s; try { s = B.build(null, { genre, seed }); } catch (e) { console.error(genre + ': ' + e.message); continue; }
+    const rows = sections(B, s);
+    if (kind === 'bands') {
+      const busy = r => r.notes.filter(n => n).length, most = Math.max(...rows.map(busy)), at = (rows.slice(1).find(r => busy(r) === most) || rows.find(r => busy(r) === most)).at;
+      jobs.push({ id: 'band-' + slug(genre), kind: 'band', genre, at, sounds: s.tracks.map(t => t.name + ': ' + t.sound) });
+      continue;
+    }
+    s.tracks.forEach((t, i) => {
+      const sound = String(t.sound); if (!/, model\b/.test(sound) || (names && !names.some(n => n.trim() === sound))) return;
+      for (const r of rows) {
+        const rate = r.notes[i] / r.bars, score = Math.min(rate, 12) + (r.bars >= 4 ? 2 : 0);
+        if (r.notes[i] >= 6 && (!best[sound] || score > best[sound].score)) best[sound] = { id: 'solo-' + slug(sound), kind: 'solo', sound, genre, track: i, at: r.at, score };
+      }
+    });
+  }
+  return kind === 'bands' ? jobs : Object.values(best);
+}
+
+async function work(jobs) {
+  const B = await band();
+  for (const j of jobs) {
+    const song = from(B.build(null, { genre: j.genre, seed }), j.at);
+    if (j.kind === 'solo') song.tracks.forEach((t, i) => { t.mute = i === j.track ? 0 : 1; });
+    let x = await play(song, secs + (j.kind === 'solo' ? 12 : 0));
+    if (j.kind === 'solo') { const at = Math.max(0, x.findIndex(v => Math.abs(v) > 1e-3) - 2400); x = x.slice(at, at + secs * OUT_RATE); } // (from its first note on)
+    j.file = path.join(out, j.id + '.wav'); Object.assign(j, wav(j.file, x));
+    process.send(j);
+  }
+}
+
+(async () => {
+  if (process.send) { process.on('message', async jobs => { await work(jobs); process.exit(0); }); return; }
+  fs.mkdirSync(out, { recursive: true });
+  const jobs = await plan(), n = +opt('jobs', 6), done = [];
+  await Promise.all(Array.from({ length: n }, (_, k) => new Promise(ok => {
+    const mine = jobs.filter((_, i) => i % n === k), c = fork(__filename, argv);
+    c.on('message', j => { done.push(j); if (done.length % 20 === 0) console.log(done.length + ' of ' + jobs.length); }); c.on('exit', ok); c.send(mine);
+  })));
+  done.sort((a, b) => (a.id < b.id ? -1 : 1));
+  const file = path.join(out, kind + '.json'); fs.writeFileSync(file, JSON.stringify(done, null, 1));
+  console.log(done.length + ' takes of ' + jobs.length + ' in ' + file + '; silent: ' + (done.filter(j => j.rms < 1e-4).map(j => j.id).join(', ') || 'none'));
+})();

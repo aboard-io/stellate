@@ -1,56 +1,54 @@
 {
- "mixing-final": {
-  "address": "#song",
-  "do": [
-   "track:2",
-   "click:Mix",
-   "eval:document.querySelector('.dock .body').scrollLeft=1700",
-   "click:drawer=Bass goes to the whole song",
-   "click:A new group",
-   "wait:400",
-   "eval:document.querySelector('.dock .body').scrollLeft=1700",
-   "wait:400"
-  ],
-  "part": [
-   0,
-   504,
-   1440,
-   396
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    42,
-    770
-   ],
-   [
-    118,
-    618
-   ],
-   [
-    96,
-    742
-   ],
-   [
-    96,
-    838
-   ],
-   [
-    211,
-    620
-   ],
-   [
-    368,
-    662
-   ],
-   [
-    368,
-    803
-   ],
-   [
-    672,
-    570
-   ]
-  ]
- }
+  "mixing-final": {
+    "address": "#mix",
+    "do": [
+      "wait:700",
+      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=1700;return e&&e.className})()",
+      "click:editor=Bass goes to the whole song",
+      "click:A new group",
+      "wait:600",
+      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=1700;return e&&e.className})()",
+      "wait:500"
+    ],
+    "part": "css=[data-in=work]",
+    "pad": 0,
+    "marks": [
+      [
+        345,
+        596
+      ],
+      [
+        426,
+        596
+      ],
+      [
+        407,
+        737
+      ],
+      [
+        407,
+        834
+      ],
+      [
+        521,
+        630
+      ],
+      [
+        680,
+        650
+      ],
+      [
+        680,
+        792
+      ],
+      [
+        979,
+        550
+      ]
+    ],
+    "size": [
+      1740,
+      900
+    ]
+  }
 }

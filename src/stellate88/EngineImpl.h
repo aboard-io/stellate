@@ -15,10 +15,12 @@
 #include "Speech.h"
 #include "VoiceCard.h"
 #include "Performer.h"
+#include "SlideHand.h"
 #include "Soundboard.h"
 #include "PianoField.h"
 #include "Path.h"
 #include "Kinds.h"
+#include "OneBreath.h"
 #include "Mseg.h"
 #include <cmath>
 #include <cstring>
@@ -159,6 +161,8 @@ struct Engine::Voice {
     int t = 0, pad = -1;
     int by = 0;  // the track whose note it plays: t, or one that plays into t (Hands.cpp)
     int snd = 0; // the track's sound the note started on (section 22)
+    int slot = 0;       // its place among its track's voices, the layers' after them; a ghost has that of the voice it was
+    bool ghost = false; // (a copy, fading out: Engine::steal)
     int layer = -1; // a MANGLE operator's layer it plays (Track::layersOf(snd)[layer].patch); -1 the track's own sound
     float menv = 0;
     int mst = 0;
@@ -173,7 +177,13 @@ struct Engine::Voice {
     float rnd = 0, panOff = 0;
     double pitch = 60, pitchTarget = 60; // in semitones (MIDI note numbers); glides in pitch, acid style
     float glideMs = 0;
+    hand::Move move; // (its hand on the way there, for an instrument whose player slides: SlideHand.h)
     bool held = false, fresh = false;
+    uint64_t liftedAt = 0; // (the sample its key came up on)
+    bool over = false;     // the transport let it go: it rings out, and no note that begins takes it up (Engine::endTake)
+    uint32_t ownDice = 1;  // (what it throws from then on)
+    uint64_t number = 0;   // which note of the take it is, in the order they sound: its own small drift is drawn off it. (Not `own`, which says who may
+                           // let it go: a key struck again under the pedal is the same finger's, and another note)
     // Live slots bypass Machine::retune. Start at the patch and glide subsequent edits.
     float rackNow[12] = {}, rackGoal[12] = {};
     int rackLeft[12] = {};
@@ -277,10 +287,18 @@ struct Engine::TrackRt : LiveRt {
     bool quiet = false;             // its notes were muted at the last block
     int nextBy = -1;                // the track whose note is starting
     StruckNotes struck;             // (for a POST OFFICE: this block's notes at their samples)
-    Performer performer;
+    Performer performer, before; // (before: as the last take left it, for the notes of that take still ringing out)
+    // the hand that slides (SlideHand.h): its moves since PLAY, the sample the last began on, and that one's dice
+    uint32_t moves = 0, moveSeed = 1;
+    uint32_t starts = 0; // (and the notes it has started since PLAY: Kinds.h gesture)
+    uint64_t movedAt = 0;
+    bool moved = false;      // (it has moved, in this take)
+    float moveSince = 0;     // (and the seconds between it and the one before: a chord's strings all go by it)
+    double nextPos = -1;     // the place in the song of the note starting now, sixteenths (-1 a live note): its gestures' dice go by it
     std::vector<wood::State> wood;  // a body for each bowed operator (Wood.h), made with the engine
     float woodPan = 0;
     bow::BowHand bowHand[numOps];   // the bow between notes (BowPlayer.h)
+    kind::Laid laid[8];             // the pairs of drums in use (HandKind.cpp; Engine::drumsOf)
     Soundboard board;
     strings::Body stringBody;
     PianoField piano; // (a PIANO patch's other strings, its pedal's sound and its near field: docs/PIANO.md 9.9)
@@ -317,7 +335,7 @@ struct Engine::TrackRt : LiveRt {
     float decayApplied = -1;      // the DECAY a lane last put into the envelopes (-1: the song's own)
     int word = 0, songWord = -1;  // a live note sings the pattern's syllables in turn: where it is
     int16_t nextU = -2, nextLead = -1; int8_t nextUt = -1; // the syllable the note starting now sings (noteOn)
-    float nextLen = 0; // (a sung note's written length, sixteenths, for its singer's vibrato and gestures; 0 a live note)
+    float nextLen = 0; // (the note's written length, sixteenths, for its player's gestures; under 0 where nothing is sung; 0 a live note)
     struct SungAt { double pos = 0, end = 0; int16_t u = -1; int8_t rank = 0; }; // (rank: its place in its chord, from the top)
     SungAt sungAt[64];            // its last sung notes, as scheduled (a choir part singing these words takes them by time)
     int nSung = 0;
