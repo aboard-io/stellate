@@ -50,9 +50,9 @@ function valued(e, o, show) {
   });
   if (o.def != null) e.addEventListener('dblclick', () => { put(o.def, 'def' + (++drags)); o.done && o.done(); });
   /** a drag: at(event, start) gives the value for where the pointer is */
-  e.addEventListener('pointerdown', ev => {
+  const begin = ev => {
     if (o.disabled || ev.button) return;
-    ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); e.setPointerCapture(ev.pointerId);
+    ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); try { e.setPointerCapture(ev.pointerId); } catch { /* (it is up already) */ }
     const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, move = q => put(o.at(q, from, lo, hi), id, true);
     const up = () => { root.S88Plain.dragging = false; paint(false); o.done && o.done(); };
     // (a second finger takes it back: ui/kit/hold.js. A page with no song has nothing to take back)
@@ -63,7 +63,10 @@ function valued(e, o, show) {
     }
     root.S88Plain.dragging = true; paint(true);
     if (o.jump) put(o.at(ev, from, lo, hi), id, true);
-  });
+  };
+  // (a finger that scrolls the page over a control does not turn it: ui/kit/hold.js)
+  const tap = ev => { if (o.disabled) return; e.focus({ preventScroll: true }); if (o.jump) { put(o.at(ev, { x: ev.clientX, y: ev.clientY, v }, lo, hi), 'tap' + (++drags)); o.done && o.done(); } };
+  if (root.S88Hold?.over) root.S88Hold.over(e, begin, tap); else e.addEventListener('pointerdown', begin);
   paint(false);
   return e;
 }

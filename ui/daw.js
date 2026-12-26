@@ -64,7 +64,9 @@ const secName = k => nice(((sceneAt(k) || {}).name || msg('daw-unnamed-part')).r
 const cur = () => S().tracks[U.t], curPat = () => patAt(U.k, U.t);
 const padsOf = tr => (tr.kit || []).map((p, i) => nice(p && p.name && p.name !== 'INIT' ? p.name : msg('daw-pad-number', { index: i + 1 })));
 /** every colour and state is worked out from the song, so a choice that no longer exists moves to one that does */
-const mend = () => { U.t = clamp(U.t, 0, S().tracks.length - 1); U.k = clamp(U.k, 0, Math.max(0, S().sections.length - 1)); U.pad = clamp(U.pad, 0, Math.max(0, (cur().kit || []).length - 1)); };
+/** whether a group, a shared effect or the master is there (U.bus) */
+const hasBus = id => { const n = Number(id.replace(/\D/g, '')); return id === 'master' || (id.startsWith('group') ? !!S().groups?.[n] : !!S().fx?.[n] && S().fx[n].type !== 'OFF'); };
+const mend = () => { if (U.bus && !hasBus(U.bus)) U.bus = null; if (U.mark && !S().tracks[U.mark.t]) U.mark = null; U.t = clamp(U.t, 0, S().tracks.length - 1); U.k = clamp(U.k, 0, Math.max(0, S().sections.length - 1)); U.pad = clamp(U.pad, 0, Math.max(0, (cur().kit || []).length - 1)); };
 
 // ======================================================================= playing
 const playing = () => !!A.playing();
@@ -118,7 +120,7 @@ const keyMenu = el => menu(el, [{ head: msg('app-key') }, h('div', { style: { di
 const exportMenu = el => menu(el, [{ label: msg('daw-the-whole-song'), note: 'WAV', go: () => exportSong({ mix: true, format: '24' }) }, { label: msg('daw-each-sound-on-its-own'), note: msg('daw-export-wavs'), go: () => exportSong({ mix: false, stems: true, format: '24' }) }, { label: msg('daw-the-notes'), note: 'MIDI', go: () => exportSong({ mix: false, midi: 'written' }) }], { label: msg('daw-export') });
 const exportSong = async o => { try { say(msg('daw-making-the-file')); const r = await window.S88ExportPage.ask(o, { progress: p => { const e = $('.say'); if (e) { clearTimeout(sayTimer); e.textContent = msg('daw-making-the-file-progress', { done: Units.percent(p * 100) }); } } }); say(r.error ? r.line : r.name ? msg('daw-saved', { name: r.name }) : r.line); } catch (e) { say(msg('daw-it-couldn-t-be-exported', { error: e.message })); } };
 /** a song opened. False when it was refused: it has been said why, and the song that was here stays */
-const open = (song, name) => { if (playing()) C.exec('transport.stop'); if (!A.setSong(song, name, { label: 'OPEN' })) { paint(); return false; } Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0 }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
+const open = (song, name) => { if (playing()) C.exec('transport.stop'); if (!A.setSong(song, name, { label: 'OPEN' })) { paint(); return false; } Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); Object.assign(TR.loop, { from: 0, to: 0, on: false }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
 /** back to bar 1, once the engine has stopped */
 const home = () => { if (playing()) return; at = from = 0; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
 const songMenu = el => menu(el, window.S88DawFiles.items(LENT, el), { label: msg('daw-song') });
@@ -258,7 +260,7 @@ function work(tab, box, only = '') {
   const color1 = color(U.t), body = h('div', { class: 'body' + (tab === 'notes' ? ' stack' : ''), 'data-scroll': tab, style: { '--c': color1, '--tint': tint(color1) } });
   box.replaceChildren(body);
   if (tab === 'notes') N.notes(body);
-  else D.lay(body, withPlugs(({ sound, effects, chords, mix, moves, video: X.videoMods })[tab](), tab).filter(q => !only || q.id === only));
+  else D.lay(body, withPlugs(({ sound, effects, chords, mix, moves, video: X.videoMods })[tab](), tab).filter(q => !only || q.id === only), { wraps: tab === 'moves' || tab === 'video' });
 }
 /** modules another file adds to a tab (ui/daw-mixing.js and its like): plug('mix', (g) => [modules]). They come after the tab's own, in the order they are plugged */
 const PLUGS = {}, plug = (tab, fn) => { (PLUGS[tab] = PLUGS[tab] || []).push(fn); }, plugged = tab => (PLUGS[tab] || []).flatMap(f => f(LENT) || []).filter(Boolean); let LENT = null;
@@ -486,7 +488,7 @@ const MOVES = window.S88L10n.table(() => [
 ]);
 /** moves held while the song plays */
 function moves() {
-  return [{ w: [6, 8, 99], tall: true, el: h('div', { class: 'moves' }, MOVES.map(([m, n, about], i) => { let on = false; const b = h('button', { type: 'button', class: 'move', 'data-k': 'mv' + i, 'aria-label': msg('daw-hold-it-while-the-song-plays', { value: n, about }) }, n, h('small', null, about));
+  return [{ w: [6, 8, 99], tall: true, whole: true, el: h('div', { class: 'moves' }, MOVES.map(([m, n, about], i) => { let on = false; const b = h('button', { type: 'button', class: 'move', 'data-k': 'mv' + i, 'aria-label': msg('daw-hold-it-while-the-song-plays', { value: n, about }) }, n, h('small', null, about));
     const go = () => { if (on) return; if (!playing()) { say(msg('daw-play-the-song-then-hold-a')); return; } on = true; b.classList.add('on'); if (M.flush) M.flush(); M.remix(m, { hold: 1, target: U.only ? U.t : -1 }); }, end = () => { if (!on) return; on = false; b.classList.remove('on'); M.remixStop(); };
     b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); go(); }); b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } }); b.addEventListener('keyup', end); b.addEventListener('blur', end); return b; })) },
     { id: 'moveson', name: msg('daw-what-they-move'), sections: [{ w: [3, 3, 3], body: h('div', { class: 'g-list words' }, choice(msg('daw-moves-on'), [[false, msg('daw-everything')], [true, nice(cur().name)]], !!U.only, v => { U.only = v; paint(); }), h('p', null, msg('daw-hold-a-move-while-the-song'))) }] }];
@@ -497,9 +499,13 @@ function moves() {
 function keep(f) {
   // (the drawer lies under an open room, and can hold a thing of the same name: each is found again where it was)
   const place = e => (e.closest('.room') ? 'room ' : ''), name = e => place(e) + (e.dataset.scroll || 'work' + U.view), all = () => [...document.querySelectorAll('.surface, [data-scroll]')], on = document.activeElement;
+  const mine = !!on?.matches?.('.cell.full, .clip4') && on.getAttribute('aria-pressed') === 'true';
   const k = on && on.dataset ? on.dataset.k : null, where = k && place(on), sc = all().map(e => [name(e), e.scrollLeft, e.scrollTop]);
   f();
   for (const e of all()) { const w = sc.find(x => x[0] === name(e)); if (w) { if (e.dataset.bars == null) e.scrollLeft = w[1]; e.scrollTop = w[2]; } }
+  // (a clip that a key moved has another place, and so another name: the one that is chosen keeps the keyboard)
+  const clip = '.cell.full[aria-pressed=true], .clip4[aria-pressed=true]', now = mine && document.activeElement !== on && document.querySelector(clip);
+  if (now) return now.focus({ preventScroll: true });
   if (k && document.activeElement !== on) { const e = [...document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`)].find(q => place(q) === where); if (e) e.focus({ preventScroll: true }); }
 }
 let due = 0;
@@ -548,10 +554,11 @@ const keys = e => { if (e.target.closest('input, select, textarea') || e.default
     if (!e.repeat) C.exec('song.tapTempo');
     return e.preventDefault();
   }
-  // (the keys are the notes' while the keyboard is in them, or some are chosen; else they are the clips' on the song)
+  // (the keys are the clips' while the hand is on the song, and the notes' while it is in them: ui/surface.js says where it is)
   const onSong = U.docked && !LENT.onMap?.();
-  if (onSong && !(U.tab === 'notes' && !U.shut && (U.sel.length || e.target.closest('.dock'))) && TR.hand.keys(e)) return e.preventDefault();
-  if (U.docked && N.keys(e)) return e.preventDefault(); const kmAct = KM() ? KM().match(e) : null; if (kmAct === 'transport.toggle' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); return; } if (kmAct === 'edit.undo') { e.preventDefault(); undo('edit.undo'); return; } if (kmAct === 'edit.redo') { e.preventDefault(); undo('edit.redo'); return; } const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(e.shiftKey ? 'edit.redo' : 'edit.undo'); } };
+  const hand = LENT.handAt?.(e) || 'song';
+  if (onSong && hand === 'song' && TR.hand.keys(e)) return e.preventDefault();
+  if (U.docked && (!onSong || hand === 'dock') && N.keys(e)) return e.preventDefault(); const kmAct = KM() ? KM().match(e) : null; if (kmAct === 'transport.toggle' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); return; } if (kmAct === 'edit.undo') { e.preventDefault(); undo('edit.undo'); return; } if (kmAct === 'edit.redo') { e.preventDefault(); undo('edit.redo'); return; } const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(e.shiftKey ? 'edit.redo' : 'edit.undo'); } };
 
 async function openPage() {
   await Promise.all([Lib.ready(), L.presetsReady && (typeof L.presetsReady === 'function' ? L.presetsReady() : L.presetsReady)].filter(Boolean)); L.loadPresets('patches'); L.loadPresets('kits');

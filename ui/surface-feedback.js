@@ -21,7 +21,8 @@ W.S88SurfaceFeedback = g => {
     if (!region) return '';
     const { in: place } = region.dataset;
     if (place === 'bar') return '';
-    if (place === 'side' || place === 'main') return region.getAttribute('aria-label') || '';
+    // (an editor is a track's, also where it fills a phone)
+    if ((place === 'side' || place === 'main') && Places.meaning(region.dataset.place)?.t == null) return region.getAttribute('aria-label') || '';
     return screen().name.split(', ')[0];
   }
   /** the thing at a point of the Studio's own map, which the shell knows */
