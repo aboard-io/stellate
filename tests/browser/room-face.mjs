@@ -11,8 +11,8 @@ try {
   const use = id => ev(async id => { const g = window.S88Surface.page.g; g.U.t = 2; g.U.tab = 'sound'; await g.browse.ready(); await g.browse.use(g.browse.get(id), 2); g.paint(); }, id);
 
   // the drawer: its keys, and the way in
-  await use('patches:grand-piano-model'); let was = await song(); await p.locator('[data-k=zoneadd]').click(); const end = p.locator('[data-k=zone0hi]'); await end.focus(); await p.keyboard.press('ArrowLeft'); assert.deepEqual(await ev(() => window.S88.song.zones), [{ t: 2, lo: 0, hi: 126 }]); await undo(); await undo(); assert.ok(await song() === was, 'undone');
-  await p.locator('[data-k=face]').click(); await room.waitFor(); await p.waitForFunction(() => document.querySelectorAll('.r-face svg.mp .mp-grab').length > 0);
+  await use('patches:grand-piano-model'); let was = await song(); await p.locator('[data-k=all]').click(); await p.locator('[data-k=zoneadd]').click(); const end = p.locator('[data-k=zone0hi]'); await end.focus(); await p.keyboard.press('ArrowLeft'); assert.deepEqual(await ev(() => window.S88.song.zones), [{ t: 2, lo: 0, hi: 126 }]); await undo(); await undo(); assert.ok(await song() === was, 'undone');
+  await p.locator('[data-k="instrument.menu"]').click(); await p.getByRole('menuitem', { name: /^Open / }).first().click(); await room.waitFor(); await p.waitForFunction(() => document.querySelectorAll('.r-face svg.mp .mp-grab').length > 0);
 
   // a modelled instrument: the pair of microphones
   await p.waitForTimeout(700); await room.getByRole('button', { name: 'Put up two microphones' }).click(); assert.equal(await ev(() => window.S88.song.tracks[2].patch.micPair), 1); await undo(); assert.ok(await song() === was, 'undone');

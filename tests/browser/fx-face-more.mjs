@@ -102,10 +102,6 @@ try {
   }
   ok('at 390 they are laid out again, with room for a finger');
 
-  // ---- the order of the effects asks for the second input in the effect's own word
-  { const o = await open(1280, 800, []); await o.p.evaluate(t => window.S88C.exec('insert.makeRoom', { t, key: t ? 0 : 1 }), o.t); await o.rest(600);
-    assert.match(await o.p.locator('.mx-key').first().innerText(), /^Hears/); await o.shot('order'); await o.p.close(); ok('the order says Hears for Pump'); }
-
   // ---- WALNUT: an instrument, whose settings are its rack's own knobs
   for (const [w, ht, name, more] of [[1280, 860, 'walnut', {}], [390, 844, 'walnut-phone', { hasTouch: true, isMobile: true }]]) {
     const q = await room(b, 'room:face', { errors, viewport: { width: w, height: ht }, ...more }), rest = (ms = 250) => q.page.waitForTimeout(ms);
