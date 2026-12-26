@@ -31,8 +31,8 @@ def render_torch(env, hiss, voiced, f0, seed=1, start=0, pulse=None):
     """env (batch, frames, 64), hiss (batch, frames, 20), voiced and f0 (batch, frames): (batch, samples).
 
     Gradients go to all four. Memory grows with batch x frames x (11000 / the lowest f0): train on pieces of a
-    second or two. `start` moves the noise along, so that a net does not learn one noise by heart. `pulse` is the frames' own,
-    (depth, lag), if they have one."""
+    second or two. `start` moves the noise along, so that a net does not learn one noise by heart. `pulse` is the
+    frames' own, (depth, lag), if they have one."""
     matrix, depth = tables(env.device, env.dtype)
     lag = torch.full_like(depth, LAG)
     if pulse is not None:

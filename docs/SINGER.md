@@ -37,8 +37,8 @@ its replacement, built from nothing. Three designs were made apart and agreed on
 
 ### The plan, exactly
 
-- `phones` follow each other with no gap, from 0 to the end. `t0` of a nucleus is its beat (a second vowel in the
-  same note comes after it). `stress` is 0, 1 or 2, a consonant having its syllable's. **AH with stress 0 is the
+- `phones` follow each other with no gap, from 0 to the end. `t0` of a nucleus is its beat, give or take 25 ms (a
+  second vowel in the same note comes after it). `stress` is 0, 1 or 2, a consonant having its syllable's. **AH with stress 0 is the
   weak vowel of "the"** (the speaker's labels call it AX), ER with stress 0 likewise.
 - `note` counts the notes from 0, and `word` is the word's text. A rest is PAU, with note -1, no word and part
   `none`. A PAU of 40 ms parts two of the same vowel sung one after the other.
@@ -48,6 +48,11 @@ its replacement, built from nothing. Three designs were made apart and agreed on
 - `f0` has a value for each frame, silence too, and one more at the end. `beats` has one time for each note.
 - Beside these: `notes` (each note's MIDI number), `crowded` (notes whose consonants cannot all fit) and `guessed`
   (words that are not in the dictionary, whose sounds the letter rules made up).
+- `breaths`: [start, end] in seconds of each breath taken, in a rest between notes longer than 0.2 s.
+- A singer never does a thing twice the same, so the plan does not (`plan/life.py`, measured from twenty singers):
+  vowels stray from their beats, consonants differ in length, held notes wander by about 8 cents, and each cycle of a
+  vibrato has its own rate and depth. The chance in it starts from the words and notes, so one phrase always makes one
+  plan. `plan(..., life=False)` is exact. `beats` are the written ones. The wander is in `f0`: a voice adds none.
 
 `tools/sing/phrases` has six phrases (`row.json`) and their plans (`row.plan.json`).
 
