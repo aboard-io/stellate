@@ -99,7 +99,7 @@ const faceOf = (/** @type {any} */ x) => {
   const p = pageOf(x.whole.page), out = read({ page: p.id }).sheets[p.id], had = { ...(x.node.sheet || {}) }, seen = new Set();
   for (const w of wiresOf(p)) if (!OUTSIDE.test(w.place) && !seen.has(w.control)) {
     const i = w.place.lastIndexOf('/'), n = x.node.inner.nodes.find((/** @type {any} */ q) => q.id === w.place.slice(0, i)), name = w.place.slice(i + 1), T = n && root.S88Micro.NODES[n.type].params.find((/** @type {any[]} */ q) => q[0] === name); if (!T) continue;
-    seen.add(w.control); const v = unbend(n.p && n.p[name] != null ? +n.p[name] : +T[1], w), flag = (controls(p.id).get(w.control) || {}).flag; if (!(had[w.control] != null && Math.abs(bend(had[w.control], w) - bend(v, w)) < 1e-4 * Math.abs(w.hi - w.lo))) had[w.control] = flag ? Math.round(v) : +v.toFixed(4);
+    seen.add(w.control); const v = unbend(n.p && n.p[name] != null ? +n.p[name] : +T[1], w), flag = (controls(p.id).get(w.control) || {}).flag; const stands = (/** @type {number} */ q) => Math.max(+T[2], Math.min(+T[3], bend(q, w))); /* (a part has its own ends, and a control may go past them) */ if (!(had[w.control] != null && Math.abs(stands(had[w.control]) - stands(v)) < 1e-4 * Math.abs(w.hi - w.lo))) had[w.control] = flag ? Math.round(v) : +v.toFixed(4);
   }
   return Object.assign(out, had);
 };
@@ -116,9 +116,13 @@ const turnOps = (/** @type {any} */ p, /** @type {any} */ a, /** @type {any} */ 
 /** the controls SET of a face in a rack turned (rack.face): the ops */
 const turned = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ _at, /** @type {any} */ x, /** @type {any} */ set, /** @type {boolean} */ quick) => {
   const p = pageOf(x.whole.page), a = faceOf(x), b = { ...a }, all = controls(p.id);
-  for (const [k, v] of Object.entries(set || {})) { const c = all.get(k); if (!c) return { error: p.title + ' has no ' + k, ops: [] }; const n = num(v, c.def); b[k] = c.flag ? Math.round(n) : n; }
+  for (const [k, v] of Object.entries(set || {})) { if (k === 'as' && v === 'drawn') { Object.assign(b, read({ page: p.id }).sheets[p.id]); continue; } const c = all.get(k); if (!c) return { error: p.title + ' has no ' + k, ops: [] }; const n = num(v, c.def); b[k] = c.flag ? Math.round(n) : n; }
   return turnOps(p, a, b, song, t, x.name, quick);
 };
+/** what its page has beside the drawing, for its menu in a rack (os/core/rack-whole.js, menu): the controls as drawn, and its tune @param {any} x */
+const menu = x => { const p = pageOf(x.whole.page); return [{ key: 'as', say: 'rack-whole-as-drawn', set: 'drawn' }, ...(p.notes || list(p.riff).length ? [{ key: '', say: p.notes ? 'rack-whole-steps' : 'rack-whole-riff', run: 'rack.tune' }] : [])]; };
+/** the tune of the face of X, as notes: its steps or its riff, or null @param {any} x */
+const tuneAt = x => { const p = pageOf(x.whole.page); return p && (p.notes || list(p.riff).length) ? tuneOf(p, faceOf(x)) : null; };
 // ---------------------------------------------------------------- its sound
 const st = () => Store.state('synthbook'), page = () => pageOf(st().page), nameOf = (/** @type {any} */ p) => p.title.slice(0, 24), sheet = (/** @type {any} */ s, /** @type {any} */ p) => s.sheets[p.id] || read({ page: p.id }).sheets[p.id];
 const rack = () => { const p = page(); return { path: p.rackPath, name: nameOf(p) }; };
@@ -169,5 +173,5 @@ const solo = (song = root.S88 && root.S88.song) => {
   Object.assign(s, { bpm: r.bpm, micro: song.micro, tables: song.tables, fx: song.fx, master: song.master }); s.tracks[0] = Object.assign(tr, { mute: 0, solo: 0, cur: 0, group: s.tracks[0].group, patterns: [{ ...s.tracks[0].patterns[0], len: r.len, notes: r.notes.map(full) }] }); return s;
 };
 Store.define({ id: 'synthbook', title: 'SYNTHBOOK', fresh: () => read(null), read, setting, keys: (/** @type {any} */ s) => ['riff', ...controls(s.page).keys()], acts, follow, rest: (/** @type {any} */ was, /** @type {any} */ is) => (was.page === is.page ? [] : [['open', { value: is.page }]]) });
-root.S88SynthbookLab = { PAGES, rack, kit: () => !!page().kit, dial: (/** @type {any} */ g) => { const p = page(); return dial(g, places(p, sheet(st(), p))); }, track, pageAt, round, drone, tune, tuneOf, bpmOf, sheetOf: (/** @type {any} */ p) => read({ page: p.id }).sheets[p.id], set: dial, solo, mount, follow, controls, wiresOf, places, faceOf, turned, pageOf };
+root.S88SynthbookLab = { PAGES, rack, kit: () => !!page().kit, dial: (/** @type {any} */ g) => { const p = page(); return dial(g, places(p, sheet(st(), p))); }, track, pageAt, round, drone, tune, tuneOf, bpmOf, sheetOf: (/** @type {any} */ p) => read({ page: p.id }).sheets[p.id], set: dial, solo, mount, follow, controls, wiresOf, places, faceOf, turned, menu, tuneAt, pageOf };
 })(typeof window !== 'undefined' ? window : globalThis);

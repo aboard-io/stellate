@@ -87,7 +87,9 @@ would each have to turn both ways is jammed: its rims stand still. `w.span` is h
 
 `Pins.h` has what every wheel with pins or teeth does: `pins::Shaft` turns with the train, with a belt or by itself, and `pins::pass` says
 which pins went by in this step, how high they are, how late and how far apart. `Board.h` is a small box of wood or a steel shell for
-things to stand on. `w.degree(d, octave)` is a note of the song's scale, and `w.hertz(note)` how fast it goes.
+things to stand on. `Played.h` strikes and plucks the engine's own measured
+instruments, a marimba's bars or a mandolin's strings, and `Press.h` is a soft blow on a bank of modes, which takes a few thousandths of a second.
+`w.degree(d, octave)` is a note of the song's scale, and `w.hertz(note)` how fast it goes.
 
 **Sound**: `play(World&, in, out, n)`, 1 to 16 samples. It may read the body, and keeps what it likes: delay lines, filters. Give
 memory out in `provision(rate)`, never in `play`. `w.into` is how far into the step you are, so movement can be drawn smoothly

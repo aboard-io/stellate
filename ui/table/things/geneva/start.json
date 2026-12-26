@@ -1,0 +1,38 @@
+{
+ "id": "bass-wheel",
+ "name": "Bass wheel",
+ "from": "KEYS",
+ "machine": true,
+ "things": [
+  { "slot": 0, "kind": "mainspring", "x": 0, "y": 0, "turn": 0, "set": { "BEAT": 16, "TICK": 0 }
+  },
+  { "slot": 1, "kind": "geneva", "x": 14.9, "y": 0, "turn": 0, "set": { "COUNT": 38.5, "OCTAVE": 0, "MADE": 0, "HARD": 40, "RING": 55, "ONE": 0, "TWO": 0, "THREE": 42.9, "FOUR": 0, "FIVE": 71.4, "SIX": 57.1, "LEVEL": 80 }, "pins": [ [ 0, 92 ], [ 3, 48 ], [ 6, 72 ], [ 10, 60 ], [ 14, 42 ] ]
+  },
+  { "slot": 2, "kind": "pegwheel", "x": -14.9, "y": 0, "turn": 180, "set": { "COUNT": 44.8, "STRIKES": 0, "LEVEL": 68, "WORN": 8 }, "pins": [ [ 0, 95 ], [ 7, 46 ], [ 8, 84 ], [ 11, 40 ] ]
+  },
+  { "slot": 3, "kind": "pegwheel", "x": 0, "y": 14.9, "turn": 120, "set": { "COUNT": 44.8, "STRIKES": 8.3, "RING": 40, "HARD": 30, "LEVEL": 66, "WORN": 8 }, "pins": [ [ 4, 84 ], [ 12, 88 ], [ 15, 24 ] ]
+  },
+  { "slot": 4, "kind": "pegwheel", "x": 0, "y": -14.9, "turn": 200, "set": { "COUNT": 44.8, "STRIKES": 50, "LEVEL": 92, "HARD": 35, "WORN": 14 }, "pins": [ [ 2, 54 ], [ 5, 32 ], [ 10, 60 ], [ 13, 40 ] ]
+  },
+  { "slot": 5, "kind": "cam", "x": 0, "y": -42.4, "turn": 270, "set": { "COUNT": 100, "SHAPE": 0, "THROW": 77.5, "LEVEL": 0 }
+  },
+  { "slot": 6, "kind": "quills", "x": 0, "y": -81.8, "turn": 0, "set": { "DOWN": 12, "GEAR": 57.1, "QUILLS": 63.6, "FIRST": 62.5, "SECOND": 12.5, "OCTAVE": 0, "HARD": 18, "PLACE": 60, "LEVEL": 64 }
+  },
+  { "slot": 7, "kind": "vibraphone", "x": -58, "y": 44, "turn": 90, "set": { "MOTOR": 0, "GEAR": 85.7, "BARREL": 80, "STROKES": 28.6, "TUNED": 50, "DEGREE": 0, "OCTAVE": 50, "HARD": 35, "RING": 45, "LEVEL": 95 }
+  }
+ ],
+ "strings": [
+  [ 5, 0, 6, 0, 100, 1
+  ],
+  [ 3, 0, 7, 0, 100, 1
+  ]
+ ],
+ "mics": [
+  [ -40, -120, 60
+  ],
+  [ 44, -120, 60
+  ]
+ ],
+ "bars": 16,
+ "level": 80
+}

@@ -1,0 +1,93 @@
+# Six aluminium bars over tubes, and a shaft of vanes that a belt turns (src/stellate88/table/Vibraphone.h).
+# @title Vibraphone
+# @about Six bars ring over six tubes. A shaft of vanes turns in the tubes, and opens and shuts them all at once.
+thing vibraphone v1
+  knob MOTOR = 30
+  knob SHAFT = 50
+  knob GEAR = 71.4
+  knob BARREL = 0
+  knob STROKES = 42.9
+  knob SWEEP = 0
+  knob TUNED = 50
+  knob DEGREE = 0
+  knob OCTAVE = 50
+  knob HARD = 40
+  knob RING = 50
+  knob LEVEL = 80
+  native vibraphone
+  stands 38 48 80
+  weighs 9000
+  solid box 0 0 66 37.5 38 14.2
+  solid box 0 0 5 6.4 34 61
+  solid box 0 19.6 66 6 4 7
+  solid box -17.2 0 0 2 30 66
+  solid box 17.2 0 0 2 30 66
+  solid cylinder 21.6 0 60 2.8 14
+  price 1.6
+  control MOTOR "Motor" linear 0 8 "turns/s" "How fast the shaft turns. A belt goes before it. At 0, and with no belt, the wind turns the vanes."
+  control SHAFT "The shaft" linear -50 50 "%" "Turn the vanes by hand. A quarter of a turn from open they are shut."
+  control GEAR "Vanes turn" choice 0 7 "" "How often the vanes go round in one turn of the belt."
+  mark GEAR 0 "¼"
+  mark GEAR 14.3 "½"
+  mark GEAR 28.6 "1"
+  mark GEAR 42.9 "2"
+  mark GEAR 57.1 "3"
+  mark GEAR 71.4 "4"
+  mark GEAR 85.7 "6"
+  mark GEAR 100 "8"
+  control BARREL "Mallets" choice 0 5 "" "What a barrel on the belt lets the mallets play."
+  mark BARREL 0 "None"
+  mark BARREL 20 "Up"
+  mark BARREL 40 "Up, down"
+  mark BARREL 60 "Thirds"
+  mark BARREL 80 "In pairs"
+  mark BARREL 100 "All"
+  control STROKES "Strokes a turn" choice 1 8 "" "How many strokes the barrel has in one turn of the belt."
+  mark STROKES 0 "1"
+  mark STROKES 14.3 "2"
+  mark STROKES 28.6 "3"
+  mark STROKES 42.9 "4"
+  mark STROKES 57.1 "5"
+  mark STROKES 71.4 "6"
+  mark STROKES 85.7 "7"
+  mark STROKES 100 "8"
+  control SWEEP "Across them" linear 0 100 "%" "Draw a mallet over the bars, one after the other."
+  control TUNED "Tuned to" choice 0 2 "" "Which notes the six are, in the scale of the song."
+  mark TUNED 0 "The scale"
+  mark TUNED 50 "Five notes"
+  mark TUNED 100 "A chord"
+  control DEGREE "Lowest note" choice 1 7 "" "The note of the song's scale that the longest bar has."
+  mark DEGREE 0 "1"
+  mark DEGREE 16.7 "2"
+  mark DEGREE 33.3 "3"
+  mark DEGREE 50 "4"
+  mark DEGREE 66.7 "5"
+  mark DEGREE 83.3 "6"
+  mark DEGREE 100 "7"
+  control OCTAVE "Octave" choice 3 5 "" "How high."
+  mark OCTAVE 0 "3"
+  mark OCTAVE 50 "4"
+  mark OCTAVE 100 "5"
+  control HARD "Mallets are" linear 0 100 "%" "From wool to hard rubber."
+  control RING "Rings" linear 0 100 "%" "How long a bar rings."
+  control LEVEL "Loud" linear 0 100 "%" "How loud it is on the table."
+  main MOTOR
+  group "Vanes" MOTOR SHAFT GEAR
+  group "Mallets" SWEEP BARREL STROKES
+  group "Notes" TUNED DEGREE OCTAVE
+  group "Sound" HARD RING LEVEL
+  out "The bars"
+  prints
+  belt 21.6 0 72 1.6
+  handle MOTOR up
+  handle SHAFT across
+  preset "Slow vanes" MOTOR 20 OCTAVE 50 TUNED 50 HARD 40 RING 55
+  preset "Quick vanes" MOTOR 42.5 OCTAVE 50 TUNED 0 HARD 55 RING 50
+  preset "On a belt" MOTOR 0 GEAR 71.4 BARREL 60 STROKES 100 TUNED 100 OCTAVE 50
+  preset "Held open" MOTOR 0 OCTAVE 0 TUNED 100 HARD 30 RING 70
+  preset "Wind in the tubes" MOTOR 0 OCTAVE 50 TUNED 50 HARD 35 RING 80
+  when knocked "A bar rings a little."
+  when blown "With no motor and no belt the wind turns the vanes."
+  when wet "The bars ring shorter, and a little flat, until they are dry."
+  when tied "A belt turns its vanes, and the barrel that lets the mallets fall."
+  when alone "The motor hums round without a sound until a bar is struck."

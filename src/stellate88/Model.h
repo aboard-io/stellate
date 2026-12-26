@@ -842,6 +842,11 @@ struct Track {
     // MIDI out (section 60): the port its notes go to (0 none, 1..4: A..D), on a channel; LOCAL off, it sounds no voice
     int midiPort = 0, midiOutCh = 1;
     bool midiLocal = true;
+    // a rack's drum machine, or any other whole track in a rack (docs/RACKS.md, Whole instruments; os/core/hosts.js makes these):
+    // whose track its sound joins, before that one's inserts (-1: it has a strip of its own); whether a rack's TRACK unit takes
+    // its sound (it goes nowhere else then), and which pads' by themselves; whether a cord strikes its pads
+    int joins = -1, lentPads = 0;
+    bool lent = false, struck = false, hears = false; // hears: its rack has such a unit, so it plays after them
     bool console = false; // CHIP (63.1): on the CONSOLE bus, its chip voices mixed with the other tracks' there
     int dac = -1; // the track's own converter (DAC_*), or -1: the song's (machine.dac)
     int para = PARA_OFF, paraTrig = PT_ANY; // PARAPHONIC (section 65): a POLY track's voicing, its trigger

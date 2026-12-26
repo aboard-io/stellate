@@ -358,6 +358,7 @@ inputBus = The input that the track records, in the list of `io`. Kept, and not 
 outputBus = The output that the track plays to, in the list of `io`. Kept, and not used yet
 cueSend = How much goes to each headphone mix. Kept, and not used yet
 extPlugins = The plug-ins on the track. Kept, and not heard yet
+units{object: a machine's id to its own `mode`, `kit`, `patch` and other fields of a track} = The drum machines in the track's rack that the keys of the track do not play. [Drum machines](racks.md#drum-machines)
 @@end
 
 ### Track sound
@@ -899,6 +900,7 @@ made = 1 when a clip put this pattern here. It goes when no part plays it
 id = A number for the clips cut from this pattern to name it by
 spare = 1 for an empty pattern that only keeps the place of a deleted one, so that the chances of the patterns after it stay as they are
 shaped = What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it
+units{object: a machine's id to its own `notes`, `lanes` and other fields of a pattern} = What the drum machines in the track's rack play in this pattern.
 @@end
 
 ## Note

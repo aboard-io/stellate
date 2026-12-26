@@ -45,10 +45,10 @@ window.S88Rooms.made.face = async (el, g) => {
   }
   async function panel(kind) {
     const T = t(), a = at(T), id = kind + T + ':' + (kind === 'studio' ? a.id : a.design ?? a.name); top.className = 'fc-panel'; if (mounted === id && top.firstChild) return; stop(); mounted = id; top.replaceChildren(h('p', { class: 'rnone', role: 'status', style: { color: '#f4f1ea' } }, msg('face-getting-its-panel')));
-    try { if (kind !== 'studio') await panels(); if (kind === 'rack') await window.S88RackStudio.ready(); } catch (e) { failed = e.message; } if (gone || mounted !== id) return;
+    try { if (kind !== 'studio') await panels(); if (kind !== 'studio') await window.S88RackStudio.ready(); } catch (e) { failed = e.message; } if (gone || mounted !== id) return;
     if (failed) { top.replaceChildren(h('p', { class: 'rnone', style: { color: '#f4f1ea' } }, msg('face-its-panel-did-not-load-its'))); return; }
     if (kind === 'studio') { top.replaceChildren(h('iframe', { class: 'fc-in fc-studio', title: g.nice(a.name), allow: 'autoplay; microphone; midi', src: 'room.html#track:' + T })); return; }
-    const box = h('div', { class: 'fc-in' }); top.replaceChildren(box); if (kind !== 'rack') { leave = window.S88ClassicDrums.mount(box, T); return; }
+    const box = h('div', { class: 'fc-in' }); top.replaceChildren(box);
     window.S88RackStudio.mountTrack(box, T, { changed: () => { if (!gone) strip(); } });
     leave = () => window.S88RackStudio.leave(box);
   }

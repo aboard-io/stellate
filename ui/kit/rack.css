@@ -16,7 +16,7 @@
 .rkb-lbl { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; min-width: 0; flex: 0 1 auto; }
 .rkb-track .pl-pick { max-width: 170px; min-width: 0; text-overflow: ellipsis; }
 .rkb-zoom { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
-.rkb-sel { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.rkb-sel { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
 .rkb-sel-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; max-width: 150px; font-weight: 700; }
 .rkb-sel [aria-disabled=true] { opacity: .35; cursor: default; }
 .rkb-bad { color: var(--pl-hot); }
@@ -37,7 +37,9 @@
 .rkb-head:has(.rkb.is-phone) .rkb-pop .pl-seg button { min-height: 44px; min-width: 44px; }
 .rkb.is-phone.is-sel { gap: 4px; padding: 6px; }
 .rkb.is-phone.is-sel .rkb-sel { width: 100%; gap: 4px; }
-.rkb.is-phone.is-sel .rkb-sel-name { flex: 1 1 0; max-width: none; }
+.rkb-sel .pl-b, .rkb-sel .rkb-lbl { flex: none; }
+.rkb.is-phone .rkb-sel .rkb-word { display: inline; }
+.rkb.is-phone.is-sel .rkb-sel-name { flex: 1 1 120px; max-width: none; }
 .rkb.is-phone.is-sel .pl-seg { padding: 2px; flex: none; }
 .rkb.is-phone.is-sel .pl-seg button { padding: 0; min-width: 44px; min-height: 44px; }
 .rkb.is-phone.is-sel .pl-b { padding: 0 8px !important; }

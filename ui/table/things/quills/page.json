@@ -1,0 +1,102 @@
+{
+  "id": "table/quills",
+  "sentence": "A wheel of quills keeps two notes going on strings that cannot hold one.",
+  "chain": {
+    "makes": "Two pairs of steel strings",
+    "shapes": "Quills on a wheel: how far down, how fast, and where along the string",
+    "stands": "On its back on a board, hinged at the belt"
+  },
+  "play": {
+    "how": "Drag down to let the wheel into the strings, and up to lift it off. Drag sideways to slide it along. Switch the keys on, and it plays what you hold.",
+    "range": [
+      55,
+      79
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        8
+      ],
+      [
+        0,
+        67,
+        8
+      ],
+      [
+        8,
+        62,
+        8
+      ],
+      [
+        8,
+        69,
+        8
+      ]
+    ]
+  },
+  "question": "When is it one note, and when is it many?",
+  "defines": [
+    {
+      "what": "Many quills",
+      "listen": "It goes on like a bowed note with a grain in it.",
+      "remove": {
+        "set": "QUILLS",
+        "to": 1
+      },
+      "then": "You can count the plucks.",
+      "measure": {
+        "of": "how many strokes there are in a minute",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Let down half way",
+      "listen": "The long quills are louder than the short ones.",
+      "remove": {
+        "set": "DOWN",
+        "to": 100
+      },
+      "then": "They all bite, and it is loud and even.",
+      "measure": {
+        "of": "how loud it is",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Soft quills",
+      "listen": "Each pluck begins round.",
+      "remove": {
+        "set": "HARD",
+        "to": 100
+      },
+      "then": "Horn, and it rattles a little.",
+      "measure": {
+        "of": "brightness of the first tenth of a second",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Hollow",
+      "why": "Over the middle of the strings, where half of the overtones are missing."
+    },
+    {
+      "name": "Slow enough to count",
+      "why": "No two quills are as long, so it limps, and always in the same way."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/singwheel",
+      "why": "A wheel that rubs where this one plucks."
+    },
+    {
+      "id": "table/cam",
+      "why": "Set its rod on Let down, and it swells in time."
+    }
+  ],
+  "history": "A mandolin player does this with the wrist. In the 1920s there were machines for players who would rather not.",
+  "care": "Cut new quills when it goes quiet."
+}
