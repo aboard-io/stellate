@@ -228,17 +228,17 @@ bool ended(Mem m) {
     for (int i = 0; i < h.count; ++i) if (h.one[i].on ? !struck::done(memOf(m, i)) || (h.wave == HAND_TABLA && rolling(h, i)) : !h.one[i].off) return false;
     return true;
 }
-bool isTabla(const State& s, int opType) { return opType == OP_HAND && s.opType == OP_HAND && s.model == HAND_TABLA; }
+bool isTabla(const Play& s, int opType) { return opType == OP_HAND && s.opType == OP_HAND && s.model == HAND_TABLA; }
 } // namespace
 
 void Laid::clear() { for (One& o : of) o.drum = -1; last = used = 0; key = -1; } // (notes goes on: a number is one note's for good)
-void handsOff(State& s, float* buf, int opType, uint64_t now) {
+void handsOff(Play& s, float* buf, int opType, uint64_t now) {
     if (!isTabla(s, opType)) return;
     Hands& h = state<Hands>(Mem { buf, s.st });
     for (int i = 0; i < h.count; ++i) h.one[i].off = true;
     if (shares(h)) h.pair->takeBack(h.who, now);
 }
-bool handsRoll(const State& s, int opType) {
+bool handsRoll(const Play& s, int opType) {
     if (!isTabla(s, opType)) return false;
     const Hands& h = *reinterpret_cast<const Hands*>(s.st);
     for (int i = 0; i < h.count; ++i) if (h.one[i].play.roll > 0 && !h.one[i].off) return true;

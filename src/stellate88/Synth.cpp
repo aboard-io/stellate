@@ -335,7 +335,18 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     if (strokeLog != nullptr && strokeLog->size() < strokeLog->capacity()) strokeLog->push_back({ sampleClock + uint64_t(std::max(0, blockPos)), t, note, v.gesture.hit });
     struckNow(v); v.over = false;
     exprStart(v, false);
-    v.gen = tr.nGenV > 0; // (a general voice destination: its own copy of the patch, from its first control block)
+    // (what the note before borrowed and this one has no use for goes back; what it needs is taken as it comes to it)
+    v.flt.xf.lend(nullptr); v.flt2.xf.lend(nullptr);
+    for (auto& c : v.combs) lent->mems.give(c);
+    for (int k = 0; k < numOps; ++k) {
+        OpState& s = v.ops[k];
+        const Kernel kernel = n9::program(P0.ops[size_t(k)].type);
+        if (kernel != Kernel::String && kernel != Kernel::Model && kernel != Kernel::Graph) lent->mems.give(s.mem);
+        s.hold();
+        if (s.mic != nullptr) s.mic->ready = false;
+        if (!isSingingOp(P0.ops[size_t(k)])) lent->choirs.give(v.choirs[k]);
+    }
+    v.gen = tr.nGenV > 0 && lend(lent->moveds, v.mp, v.on); // (a general voice destination: its own copy of the patch, from its first control block)
     v.genStarted = false;
     v.genInit = false;
     v.mpBase = nullptr;
@@ -422,7 +433,6 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         s.mg = MsegRt();
         s.done = program == Kernel::Silent;
         s.o1 = s.o2 = 0;
-        s.capture.ready = false;
         s.fast = false;
         s.drift = srand(t) * ageAmt * 35;
         const int copies = unisonOf(o);
@@ -483,8 +493,9 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             s.mst = 1;
             break;
         case Kernel::String: { // the string, excited: a burst of noise one period long, shaped by the excitation
+            if (!lendMem(v, s)) { s.done = true; s.st = 0; break; }
             PluckState& pl = s.pl;
-            std::fill(std::begin(pl.buf), std::end(pl.buf), 0.f);
+            std::fill_n(pl.buf, pluckLen, 0.f);
             s.kind.opType = s.kind.model = -1; s.kind.tick = nullptr; // (the string takes the memory a model had here: that model starts again before it reads it)
             pl.w = 0;
             pl.x1 = pl.apX = pl.apY = pl.dc = pl.dcY = 0;
@@ -522,6 +533,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         case Kernel::Drum: s.dr.start(rnd(t), double(sampleClock + uint64_t(std::max(0, blockPos))) / sr); break;
         case Kernel::Choir: if (voiceOp < 0) voiceOp = i; s.mt = 0; break; // (mt: the vowel square's path, from the note)
         case Kernel::Model: case Kernel::Graph:
+            if (!lendMem(v, s)) { s.done = true; s.st = 0; break; }
             v.circuit = offTrue ^ uint32_t(i) * 2654435761u;
             kindStart(s, o, v, note, v.vel, rnd(t), sampleClock + uint64_t(std::max(0, blockPos)));
             if (o.builtVoxMask != 0) { if (voiceOp < 0) voiceOp = i; s.mt = 0; }
@@ -531,7 +543,11 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     }
     { // (52, LIVE) the first LIVE operator takes this voice's machine, its design bound afresh; the others play their print
         const size_t vix = placeOf(v);
-        mc::Machine* mine = liveMachine(vix); // (made with the song, setSnapshot)
+        int want = -1;
+        for (const Op& o : P.ops) if (want < 0 && o.liveProg >= 0 && size_t(o.liveProg) < cur->song.waves.size()) want = o.liveProg;
+        if (want < 0) lent->racks.give(v.rack);
+        else lend(lent->racks, v.rack, v.on, [&](const mc::Machine& m) { return m.has(cur->song.waves[size_t(want)]); }); // (one that played it last has it decoded)
+        mc::Machine* mine = v.rack;
         bool taken = false;
         for (int i = 0; i < numOps; ++i) {
             OpState& s = v.ops[i];
@@ -578,23 +594,31 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.spOn = false;
     v.graceAt = 0;
     v.choirOp = voiceOp;
-    for (int i = 0; i < numOps; ++i)
-        if (isSingingOp(P.ops[size_t(i)]) && v.choirs[i]) {
+    for (int i = 0; i < numOps; ++i) { // (THE SINGER's own line sings what is hers)
+        const Op& o = P.ops[size_t(i)];
+        if (!isSingingOp(o) || hers(v, P, o)) { lent->choirs.give(v.choirs[i]); lent->voxes.give(v.vox[i]); lent->throats.give(v.throats[i]); }
+        else if (lend(lent->choirs, v.choirs[i], v.on)) {
             v.choirs[i]->~Choir();
             new (v.choirs[i]) Choir();
         }
+    }
+    if (voiceOp < 0 || sayAll) lent->words.give(v.word);
+    if (voiceOp < 0 || !sayAll) lent->lyrics.give(v.lyric);
+    v.segs = nullptr;
+    if (voiceOp >= 0 && sayAll && lend(lent->lyrics, v.lyric, v.on)) { v.segs = v.lyric->s; v.maxSegs = allSegs; }
+    if (voiceOp >= 0 && !sayAll && lend(lent->words, v.word, v.on)) { v.segs = v.word->s; v.maxSegs = maxSegs; }
     if (voiceOp >= 0 && v.segs) {
         v.nsegs = 0;
         const char* word = "ah";
         const Word* sw = nullptr; // (the syllable sung: its stress and its word, for SPOKEN's tune)
         if (sayAll) {
-            for (const auto& g : tr.allSegs) if (v.nsegs < maxSegs) v.segs[v.nsegs++] = g;
+            for (const auto& g : tr.allSegs) if (v.nsegs < v.maxSegs) v.segs[v.nsegs++] = g;
             word = tr.words.empty() ? "ah" : tr.words[0].word.c_str();
         } else {
             const Word* wd = sungWord(t);
             sw = wd;
             if (wd != nullptr && !wd->segs.empty()) {
-                for (const auto& g : wd->segs) if (v.nsegs < maxSegs) v.segs[v.nsegs++] = g;
+                for (const auto& g : wd->segs) if (v.nsegs < v.maxSegs) v.segs[v.nsegs++] = g;
                 word = wd->word.c_str();
                 if (wd->kind == 0) leadInto(v, rt.nextLead, P.speech.rate);
             } else if (rt.haveVowel) { v.segs[v.nsegs++] = rt.lastVowel; word = "-"; } // the vowel before, on a new voice
@@ -615,7 +639,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, (flags & NOTE_PHRASE) != 0, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
             cs.seed = rnd(t);
             if (sw != nullptr) { cs.stress = sw->stress; cs.content = !functionWord(sw->whole.empty() ? sw->word : sw->whole); }
-            v.choirs[i]->start(v.segs, v.nsegs, v.hold, v.released, cs, sr);
+            sing(v, i, v.released, cs);
         }
         v.spOn = true;
         std::snprintf(st.speechWord, sizeof st.speechWord, "%s", word);
@@ -624,14 +648,27 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     }
 }
 
+// operator k's choir starts on the voice's word, with what its engines need besides
+void Engine::sing(Voice& v, int k, bool released, const ChoirSetup& cs) {
+    Choir& c = *v.choirs[k];
+    c.lent = true;
+    if (Choir::needsVox(cs)) lend(lent->voxes, v.vox[k], v.on);
+    if (Choir::needsTube(cs)) lend(lent->throats, v.throats[k], v.on);
+    c.vox = v.vox[k]; c.throat = v.throats[k];
+    c.desk = nullptr;
+    if (c.vox != nullptr) lent->desks.take(c.desk, v.on);
+    c.start(v.segs, v.nsegs, v.hold, released, cs, sr);
+    lent->desks.give(c.desk);
+}
+
 // The segments a note sings: carried (the last word's closing consonants, sung legato into this one), then the word.
 // hold: the last vowel (held for the note's length), else a sound that can be held.
 static void wordInto(Engine::Voice& v, const Seg* carried, int nCarried, const Word* wd) {
     if (!v.segs) { v.nsegs = 0; v.hold = -1; return; }
     v.nsegs = 0;
-    for (int j = 0; j < nCarried && v.nsegs < eng::maxSegs; ++j) v.segs[v.nsegs++] = carried[j];
-    if (wd != nullptr) for (const auto& g : wd->segs) if (v.nsegs < eng::maxSegs) v.segs[v.nsegs++] = g;
-    if (v.nsegs == nCarried && v.nsegs < eng::maxSegs) phoneme("AH", v.segs[v.nsegs++]);
+    for (int j = 0; j < nCarried && v.nsegs < v.maxSegs; ++j) v.segs[v.nsegs++] = carried[j];
+    if (wd != nullptr) for (const auto& g : wd->segs) if (v.nsegs < v.maxSegs) v.segs[v.nsegs++] = g;
+    if (v.nsegs == nCarried && v.nsegs < v.maxSegs) phoneme("AH", v.segs[v.nsegs++]);
     v.hold = -1;
     for (int j = nCarried; j < v.nsegs; ++j) if (v.segs[j].kind == 'V') v.hold = j;
     if (v.hold < 0) for (int j = nCarried; j < v.nsegs; ++j) if (v.segs[j].kind == 'G' || v.segs[j].kind == 'S' || v.segs[j].kind == 'N') v.hold = j;
@@ -780,8 +817,8 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
                 const Seg held = v.hold >= 0 && v.hold < v.nsegs ? v.segs[v.hold] : rt.lastVowel;
                 v.nsegs = 0;
                 v.segs[v.nsegs++] = held;
-                if (wd != nullptr) for (const auto& g : wd->segs) if (g.kind != 'V' && g.kind != 'G' && v.nsegs < eng::maxSegs) v.segs[v.nsegs++] = g;
-                for (int j = 0; j < nc && v.nsegs < eng::maxSegs; ++j) v.segs[v.nsegs++] = carried[j];
+                if (wd != nullptr) for (const auto& g : wd->segs) if (g.kind != 'V' && g.kind != 'G' && v.nsegs < v.maxSegs) v.segs[v.nsegs++] = g;
+                for (int j = 0; j < nc && v.nsegs < v.maxSegs; ++j) v.segs[v.nsegs++] = carried[j];
                 v.hold = 0;
             } else {
                 wordInto(v, carried, nc, wd);
@@ -795,7 +832,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
                 choirSetup(cs, o, P, note, cur->song, float(vel) / 127.f, false, std::max(rt.nextLen, 0.f) * 15 / std::max(1.f, float(bpm)) * 1000);
                 cs.seed = rnd(v.t);
                 if (wd != nullptr && !melisma) { cs.stress = wd->stress; cs.content = !functionWord(wd->whole.empty() ? wd->word : wd->whole); }
-                v.choirs[vo]->start(v.segs, v.nsegs, v.hold, false, cs, sr);
+                sing(v, vo, false, cs);
             }
             std::snprintf(st.speechWord, sizeof st.speechWord, "%s", wd != nullptr ? wd->word.c_str() : "-");
             st.speechT = v.t;
@@ -1517,7 +1554,11 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             break;
         }
         case Kernel::String: {
-            if (s.kind.opType != -1) { s.pl = PluckState(); s.kind.opType = s.kind.model = -1; s.kind.tick = nullptr; } // (the sound changed under the note: what a model left here is no string)
+            if (s.mem == nullptr) { // (the sound changed under the note, to a string)
+                if (!lent->mems.take(s.mem, v.on)) { s.done = true; b.program[k] = Kernel::Silent; break; }
+                s.hold(); s.kind.opType = 0;
+            }
+            if (s.kind.opType != -1) { s.pl = PluckState(); s.pl.buf = s.mem->buf; std::fill_n(s.pl.buf, pluckLen, 0.f); s.kind.opType = s.kind.model = -1; s.kind.tick = nullptr; } // (the sound changed under the note: what a model left here is no string)
             const double hz = std::max(sr / (pluckLen - 4), opHz[k]);
             const double per = sr / hz;
             const float bright = clampf((o.pos + tpos) / 127, 0, 1);
@@ -1560,6 +1601,10 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             break;
         }
         case Kernel::VocalGraph: case Kernel::Graph: case Kernel::Model: {
+            if (s.mem == nullptr) { // (the same, to a model: it starts there)
+                if (!lent->mems.take(s.mem, v.on)) { s.done = true; b.program[k] = Kernel::Silent; break; }
+                s.hold();
+            }
             const Algo A_ = algoOf(P); // (SPECTRA's CROSS: another operator that sounds goes into this one)
             bool fed = false;
             if (o.type == OP_SPECTRA && !A_.ring[k]) for (int m = 0; m < A_.numMods[k]; ++m) fed |= P.ops[size_t(A_.mods[k][m])].type != OP_OFF;

@@ -423,7 +423,7 @@ void Engine::exprStart(Voice& v, bool legato) {
     x.src = striking.src;
     if (rt.nextBy >= 0) v.by = rt.nextBy;
     const auto& all = cur->song.tracks[size_t(v.by)].exprs; // (a note's curves are its own track's)
-    if (rt.nextX >= 0 && size_t(rt.nextX) < all.size()) { x.mode = VoiceExpr::CURVE; *v.xc = all[size_t(rt.nextX)]; }
+    if (rt.nextX >= 0 && size_t(rt.nextX) < all.size() && lend(lent->curves, v.xc, v.on)) { x.mode = VoiceExpr::CURVE; *v.xc = all[size_t(rt.nextX)]; }
     else if (rt.nextU == -2 && rt.kx[x.src][(v.pad >= 0 ? v.pad : v.note) & 127].on) x.mode = VoiceExpr::LIVE;
     if (legato && was.mode != VoiceExpr::NONE && x.mode != VoiceExpr::NONE) std::copy(was.now, was.now + XD_COUNT, x.now);
     else { x.fresh = true; exprStep(v, 0); }

@@ -849,22 +849,27 @@ private:
     Fifo<RecordEvent, 4096> records;
 
     // runtime
-    VoicePool<Voice> voices; // numTracks * numVoices, then as many for the MANGLE operators' layers (voiceAt), made as songs ask
-    void makeVoices(int run); // a track's own (t), or its layers' (numTracks + t)
-    void makeRoomFor(const Song& s);
+    VoicePool<Voice> voices; // numTracks * numVoices places, then as many for the MANGLE operators' layers (voiceAt)
     static size_t placeOf(const Voice& v); // its index in voices
-    mc::Machine* liveMachine(size_t place); // that voice's own, if its track plays a design live
-    std::vector<std::unique_ptr<Choir>> choirOwned; // lazily allocated Choir objects owned here (Voice keeps raw Choir*)
-    std::vector<std::unique_ptr<Seg[]>> segsOwned;  // lazily allocated Seg[384] arrays owned here (Voice keeps raw Seg*)
+    // what a voice borrows while it sounds (Lender.h; Room.cpp: how many of each a song has made for it)
+    struct Room { int voices = 0, mems = 0, mics = 0, moveds = 0, curves = 0, racks = 0, choirs = 0, voxes = 0, throats = 0, words = 0, lyrics = 0; const Patch* moved = nullptr; };
+    Room roomFor(const Song& s) const;
+    Room roomNow; // (the message thread's: what the song handed over last needs)
+    void provide(const Room& r); // so many of each, at least
+    void reclaim(const Room& r); // and no more, but for those in use
+    bool seat(int place);        // a voice at this place, made ready if there is none (false: there are no more)
+    void letGo(Voice& v);        // everything it has borrowed, back
+    void voicesUp(bool any);     // fours of voices at rest go back to the pool: those of the song before, or any
+    void tidy();
+    bool lendMem(Voice& v, struct OpState& s); // a string's or a model's memory for an operator as its note starts: if none is free, the quietest voice's
+    void sing(Voice& v, int k, bool released, const struct ChoirSetup& cs);
+    struct Lenders;              // (EngineImpl.h)
+    std::unique_ptr<Lenders> lent;
     static constexpr int numGhosts = 2; // per track: stolen voices fading out
     std::vector<Voice> ghosts;
-    struct LiveRoom;
-    LagSlot<LiveRoom> liveRooms[2 * numTracks]; // (52, LIVE) a machine for each voice of a run whose patches play a design live
     std::vector<std::unique_ptr<VoiceBlock>> vblocks; // control blocks worked out ahead (VoiceSimd.cpp), the last for the reference          // numTracks * numGhosts
     std::vector<TrackRt> trk;
     float guitarWas[4096] = {}; // a guitar string as it stood when it was plucked again (Engine.cpp noteOn)
-    std::vector<std::unique_ptr<NoteExpr[]>> voiceExprs; // each voice's note's curves (Mpe.h), a run at a time
-    std::vector<std::unique_ptr<Patch[]>> voicePatches; // each voice's moved copy of its patch (Dests.h), the same
     uint64_t ageCount = 0;  // (one more with every note: which is the newer. It only goes up)
     uint32_t seeds[numTracks] = {}; // rnd(t)'s streams, each from the track's number (Engine())
     double bpm = 120;

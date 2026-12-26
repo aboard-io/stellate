@@ -14,7 +14,9 @@
 #include "PlayerNet.h"
 #include "Sung.h"
 #include "Tube.h"
+#include <algorithm>
 #include <cstdint>
+#include <memory>
 
 namespace s88 {
 
@@ -152,12 +154,11 @@ struct Singer {
     double lagTarget = 0;
     bool isDouble = false;
     // VOX-ML: 100 Hz PlayerNet coarticulation state & lightweight Neural-DDSP voice
-    pnet::Runner pnetRunner;
-    pnet::Vox4Runner vox4Runner;
+    struct Net { pnet::Runner pnetRunner; pnet::Vox4Runner vox4Runner; pnet::DdspVoice ddsp; };
+    Net* net = nullptr; // (its choir's: Choir::Vox)
     int vox4Idx = 0;
     double vox4T = 0;
     float vox4AmpSm = 0, vox4ApSm = 0.25f, vox4VuvSm = 0;
-    pnet::DdspVoice ddsp;
     float pnetMicroSt = 0;
     bool pnetPrimed = false;
     // SUNG (Sung.h, docs/VOICE.md 2): the harmonics off the measured envelope and the pulsed breath
@@ -232,6 +233,23 @@ extern const CopyDrive* copyDrive;
 class Choir {
 public:
     static constexpr int maxSingers = 4;
+    // what only VOX-ML needs, and is 20 times the rest: its networks, and the phrase it has read (v4). An engine lends it, and
+    // the TUBE, to the choirs that sing with them (lent); a choir of its own (a test's, a tool's) makes them when it starts
+    static constexpr int MAX_VOX4_PH = 256;
+    struct Vox4Phone { int segStart = 0, segEnd = 0; float durMs = 70.f; bool isPause = false, isVoiced = false, isStop = false; float burst = 1.f; };
+    struct Vox {
+        Singer::Net one[maxSingers];
+        Vox4Phone ph[MAX_VOX4_PH];
+        int segToPh[1024] = {};
+        float proj[MAX_VOX4_PH * pnet::VOX5_PROJ_MAX] = {};
+    };
+    struct Desk { float a[MAX_VOX4_PH * pnet::VOX4_ENC_MAX], b[MAX_VOX4_PH * pnet::VOX4_ENC_MAX]; }; // (where a phrase is read, for as long as start() takes)
+    bool lent = false;
+    Vox* vox = nullptr;
+    Desk* desk = nullptr;
+    Tube* throat = nullptr;
+    static bool needsVox(const ChoirSetup& s) { return std::any_of(s.engines, s.engines + maxSingers, [](int e) { return e == SE_VOX_ML; }); }
+    static bool needsTube(const ChoirSetup& s) { return std::any_of(s.engines, s.engines + maxSingers, [](int e) { return e == SE_TUBE; }); }
     void start(const Seg* segs, int n, int hold, bool released, const ChoirSetup& s, double sr);
     void release(); // (a character with a tail fades its held vowel out first)
     // every control block: the frame clock, the pitch, then the filters for this block
@@ -249,7 +267,7 @@ public:
     int singers() const { return n; }
     int segIndex() const { return sg[0].idx; }
     static float lenOfType(int voiceType); // the tract length (cm) an old voice type has
-    const tube::Core<Tube::V>& tubeCore() const { return tube.core; } // (for the tests)
+    const tube::Core<Tube::V>& tubeCore() const { return throat->core; } // (for the tests)
 
 private:
     ChoirFrame eval(const Singer& s, int idx, double t, float shift) const;
@@ -318,17 +336,11 @@ private:
     double tubeRate = 0;
     float tubeLpK = 1;
     float tSrc[4] = {}, tFlow[4] = {}, tAsp[4] = {}, tFric[4] = {}, tNoise[4] = {}, tAv[4] = {}, tRing[4] = {};
-    Tube tube;
-    // VOX-ML v4 phrase encoder state (allocated once inside lazily-owned Choir; zero audio-thread heap alloc)
-    static constexpr int MAX_VOX4_PH = 256;
-    struct Vox4Phone { int segStart = 0, segEnd = 0; float durMs = 70.f; bool isPause = false, isVoiced = false, isStop = false; float burst = 1.f; };
-    Vox4Phone vox4Ph[MAX_VOX4_PH];
-    int vox4SegToPh[1024] = {};
+    std::unique_ptr<Vox> ownVox;
+    std::unique_ptr<Desk> ownDesk;
+    std::unique_ptr<Tube> ownThroat;
     int vox4Count = 0;
     int vox4Spk = 0;
-    float vox4Proj[MAX_VOX4_PH * pnet::VOX5_PROJ_MAX] = {};
-    float vox4ScratchA[MAX_VOX4_PH * pnet::VOX4_ENC_MAX] = {};
-    float vox4ScratchB[MAX_VOX4_PH * pnet::VOX4_ENC_MAX] = {};
     Singer sg[maxSingers];
 };
 

@@ -1992,6 +1992,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     struct TapScope { TapBank& tb; ~TapScope() { tb.endBlock(); } } tapScope { tapBank };
     lookBegin();
     blockPos = 0;
+    tidy(); // (Room.cpp)
     // (before the commands: a key struck by hand comes as one, and is of this block)
     for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
     Command c;

@@ -156,11 +156,12 @@ struct XFilter {
     double ph = 0;     // RING 24's carrier
     float light = 0;   // LPG: the vactrol's light (0..1)
     float st[2][16] = {}; // the states, per channel
-    float line[2][LINE];  // the comb types' lines (zeroed when one first runs)
+    float* line = nullptr; // the comb types' lines, one channel after the other (2 * LINE, zero): lent by who has the filter
     int w = 0;
     bool lineUsed = false;
     bool ticks = false; // the type has state that moves every sample (tickState)
-    XFilter() { std::memset(line, 0, sizeof line); }
+    static bool combs(int type) { return type == FILTER_COMBP || type == FILTER_COMBN || type == FILTER_FLANGE; } // (these need lines: without them they let the sound through)
+    void lend(float* two) { line = two; lineUsed = false; if (two != nullptr) std::memset(two, 0, sizeof(float) * 2 * LINE); }
 
     // fc Hz, r 0..1, s 0..1; ramp: the samples to glide over (0: jump, at a note's start)
     void set(int m, double fc, double r, double s, double rate, int ramp);

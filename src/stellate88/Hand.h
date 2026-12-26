@@ -23,10 +23,10 @@ extern const Model HANDS_JAW;   // JawHarp.cpp
 
 // a voice taken away, or let go at once: it strikes no more, and what it had still to strike touches nothing (the tabla). now: the
 // sample it is of, as Ctl::now
-void handsOff(State& s, float* buf, int opType, uint64_t now);
+void handsOff(Play& s, float* buf, int opType, uint64_t now);
 // the instrument plays strokes of its own accord (a held tabla's roll): its track's voices are rendered a chunk at a time, for each
 // says a chunk ahead what it will strike
-bool handsRoll(const State& s, int opType);
+bool handsRoll(const Play& s, int opType);
 
 // the strokes an instrument has, and what its player calls each (the manual and the tests read them); null past the last
 const char* handStroke(int model, int stroke);

@@ -1,44 +1,103 @@
 #pragma once
-// The engine's voices, a run of numVoices for each track: its own, and after every track's own, its MANGLE layers'.
-// A run is made the first time a song has that track (or a layer on it), by Engine::setSnapshot, off the audio
-// thread, and is kept. What was never made reads as one voice that rests, so a song pays only for what it has.
+// The engine's voices: numVoices places for each track, and after every track's own, as many for its MANGLE layers'.
+// A place is only a number until a note takes it. The voices themselves are few, made off the audio thread in fours
+// (room), and a four is seated at a track's places the first time a note there needs one (seat): the notes take the lowest place that
+// is free, so a track has as many as it has ever sounded at once. A place with no voice reads as one that rests.
 #include "Model.h"
+#include <algorithm>
 #include <atomic>
 #include <memory>
-#include <vector>
 
 namespace s88 {
 template <class V> class VoicePool {
 public:
-    VoicePool() : runs(size_t(2 * numTracks)), rest(std::make_unique<V>()) {}
-    ~VoicePool() { for (auto& r : runs) delete[] r.load(); }
+    static constexpr int four = 4, places = 2 * numTracks * numVoices, seats = places / four, MOST = 64; // (256 voices)
+    VoicePool() : rest(std::make_unique<V>()) {}
+    ~VoicePool() { for (auto& f : fours) delete f.v; }
     VoicePool(const VoicePool&) = delete;
     VoicePool& operator=(const VoicePool&) = delete;
 
-    bool made(int run) const { return at(size_t(run)) != nullptr; }
-    void put(int run, std::unique_ptr<V[]> voices) { runs[size_t(run)].store(voices.release(), std::memory_order_release); }
+    // the message thread: so many fours at least, or no more than so many but for those that are seated
+    void room(int want) {
+        for (auto& f : fours) {
+            if (n >= std::min(want, MOST)) return;
+            if (f.state.load(std::memory_order_acquire) != NONE) continue;
+            f.v = new Four();
+            ++n;
+            f.state.store(FREE, std::memory_order_release); // (made whole before the audio thread sees it)
+        }
+    }
+    void trim(int want) {
+        for (auto& f : fours) {
+            uint8_t is = FREE;
+            if (n <= want || !f.state.compare_exchange_strong(is, OURS, std::memory_order_acq_rel)) continue;
+            delete f.v;
+            f.v = nullptr;
+            --n;
+            f.state.store(NONE, std::memory_order_release);
+        }
+    }
+    int made() const { return n; }
 
-    // (the voices of one run stand side by side: &pool[t * numVoices] is a track's, once it is made)
-    size_t size() const { return runs.size() * size_t(numVoices); }
-    V& operator[](size_t i) { V* r = at(i / size_t(numVoices)); return r ? r[i % size_t(numVoices)] : *rest; }
-    const V& operator[](size_t i) const { const V* r = at(i / size_t(numVoices)); return r ? r[i % size_t(numVoices)] : *rest; }
+    // the audio thread: a voice at this place (false: there are no more). fresh(voice, place) readies each of a new four
+    template <class F> bool seat(int place, F fresh) {
+        if (at(place / four) != nullptr) return true;
+        for (auto& f : fours) {
+            uint8_t is = FREE;
+            if (f.state.load(std::memory_order_acquire) != FREE || !f.state.compare_exchange_strong(is, SEATED, std::memory_order_acq_rel)) continue;
+            f.at = place / four; f.leaving = false;
+            for (int i = 0; i < four; ++i) { f.v->v[i] = V(); fresh(f.v->v[i], f.at * four + i); }
+            seat_[f.at].store(f.v, std::memory_order_release);
+            return true;
+        }
+        return false;
+    }
+    // another song: those here now get up as they fall silent (up() sends them off, gone(voice) first; any: whether they were told to leave or not)
+    void leave() { for (auto& f : fours) f.leaving = true; }
+    bool leaves() const { for (auto& f : fours) if (f.leaving && f.state.load(std::memory_order_acquire) == SEATED) return true; return false; }
+    template <class F> void up(bool any, F gone) {
+        for (auto& f : fours) {
+            if (!(any || f.leaving) || f.state.load(std::memory_order_acquire) != SEATED) continue;
+            bool on = false;
+            for (const V& v : f.v->v) on = on || v.on;
+            if (on) continue;
+            for (V& v : f.v->v) gone(v);
+            seat_[f.at].store(nullptr, std::memory_order_release);
+            f.leaving = false;
+            f.state.store(FREE, std::memory_order_release);
+        }
+    }
 
-    // every voice there is, in order
+    // a track's places, one after another (they are not side by side in memory)
+    struct Run { VoicePool& pool; int first; V& operator[](int i) const { return pool[size_t(first + i)]; } };
+    Run run(int t) { return { *this, t * numVoices }; }
+
+    size_t size() const { return size_t(places); }
+    V& operator[](size_t i) { Four* f = at(int(i) / four); return f ? f->v[i % four] : *rest; }
+    const V& operator[](size_t i) const { const Four* f = at(int(i) / four); return f ? f->v[i % four] : *rest; }
+
+    // every voice there is, in the order of the places
     template <class P, class T> struct Walk {
-        P* pool; size_t i;
-        void skip() { while (i < pool->size() && pool->at(i / size_t(numVoices)) == nullptr) i += size_t(numVoices); }
-        T& operator*() const { return (*pool)[i]; }
-        Walk& operator++() { if (++i % size_t(numVoices) == 0) skip(); return *this; }
+        P* pool; int i;
+        void skip() { while (i < places && pool->at(i / four) == nullptr) i += four; }
+        T& operator*() const { return (*pool)[size_t(i)]; }
+        Walk& operator++() { if (++i % four == 0) skip(); return *this; }
         bool operator!=(const Walk& o) const { return i != o.i; }
+        int place() const { return i; }
     };
     Walk<VoicePool, V> begin() { Walk<VoicePool, V> w { this, 0 }; w.skip(); return w; }
-    Walk<VoicePool, V> end() { return { this, size() }; }
+    Walk<VoicePool, V> end() { return { this, places }; }
     Walk<const VoicePool, const V> begin() const { Walk<const VoicePool, const V> w { this, 0 }; w.skip(); return w; }
-    Walk<const VoicePool, const V> end() const { return { this, size() }; }
+    Walk<const VoicePool, const V> end() const { return { this, places }; }
 
 private:
-    V* at(size_t run) const { return runs[run].load(std::memory_order_acquire); }
-    std::vector<std::atomic<V*>> runs;
+    enum : uint8_t { NONE, FREE, SEATED, OURS }; // (ours: the message thread is freeing it)
+    struct Four { V v[four]; };
+    struct Kept { std::atomic<uint8_t> state { NONE }; Four* v = nullptr; int at = 0; bool leaving = false; };
+    Four* at(int s) const { return seat_[s].load(std::memory_order_acquire); }
+    Kept fours[MOST];
+    std::atomic<Four*> seat_[seats] = {};
     std::unique_ptr<V> rest;
+    int n = 0;
 };
 } // namespace s88

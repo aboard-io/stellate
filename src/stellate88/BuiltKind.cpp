@@ -545,7 +545,7 @@ bool done(Mem m) {
 }
 } // namespace
 
-float tickBuilt(State& s, float* buf, float pm, float exc) {
+float tickBuilt(Play& s, float* buf, float pm, float exc) {
     return tickImpl({ buf, s.st }, pm, exc);
 }
 

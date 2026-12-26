@@ -471,18 +471,22 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
         for (int i = 0; i < n; ++i) onset[i] -= lo;
     }
     const float baseLen = su.len >= 13 ? su.len : ti.len;
+    if (!lent && vox == nullptr && needsVox(su)) { ownVox = std::make_unique<Vox>(); vox = ownVox.get(); ownDesk = std::make_unique<Desk>(); desk = ownDesk.get(); }
+    if (!lent && throat == nullptr && needsTube(su)) { ownThroat = std::make_unique<Tube>(); throat = ownThroat.get(); }
+    // (a singer whose engine has nothing left to lend it sings as SUNG)
+    const auto engineOf = [&](int i) { const int e = std::clamp(su.engines[i], 0, SE_COUNT - 1); return (e == SE_VOX_ML && vox == nullptr) || (e == SE_TUBE && throat == nullptr) ? int(SE_SUNG) : e; };
     // TUBE: the singers that sing through it (a legato word keeps each singer's engine)
     anyTube = false;
     bool anyVoxMl = false;
     for (int i = 0; i < n; ++i) {
-        const int eng = legato ? sg[i].engine : std::clamp(su.engines[i], 0, SE_COUNT - 1);
+        const int eng = legato ? sg[i].engine : engineOf(i);
         anyTube = anyTube || eng == SE_TUBE;
         anyVoxMl = anyVoxMl || eng == SE_VOX_ML;
     }
     // VOX-ML v4: encode the full logical phoneme sequence ONCE (non-causal dilated Conv1D + learned durations)
     vox4Count = 0;
     const pnet::Vox4Model& v4 = pnet::registry().vox4;
-    if (anyVoxMl && v4.loaded && nsegs > 0) {
+    if (anyVoxMl && vox != nullptr && desk != nullptr && v4.loaded && nsegs > 0) {
         // Map Stellate voice types -> 5 CMU Arctic speakers: 0(BASS)->2(rms), 1(TENOR)->0(bdl), 2(ALTO)->3(clb), 3(SOPRANO)->1(slt)
         static const int TYPE_TO_SPK[4] = { 2, 0, 3, 1 };
         vox4Spk = (type >= 0 && type < 4) ? std::min(TYPE_TO_SPK[type], std::max(0, v4.nSpk - 1)) : 0;
@@ -495,11 +499,11 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
                 vp.segStart = i;
                 vp.segEnd = i;
                 vp.isPause = (segs[i].kind == 'P' || std::strcmp(segs[i].ph[0] ? segs[i].ph : segs[i].k, "_") == 0);
-                vox4Ph[pCount++] = vp;
+                vox->ph[pCount++] = vp;
             }
             const int curP = std::max(0, pCount - 1);
-            vox4Ph[curP].segEnd = i;
-            vox4SegToPh[i] = curP;
+            vox->ph[curP].segEnd = i;
+            vox->segToPh[i] = curP;
         }
         vox4Count = pCount;
         if (vox4Count > 0) {
@@ -507,12 +511,12 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
             float durOut[MAX_VOX4_PH] = {};
             const int PD = v4.pDim;
             for (int p = 0; p < vox4Count; ++p) {
-                const Seg& head = segs[vox4Ph[p].segStart];
+                const Seg& head = segs[vox->ph[p].segStart];
                 const char* code = head.ph[0] ? head.ph : head.k;
                 float* row = pFeat + size_t(p) * size_t(PD);
                 fillArtCode(code, head.kind, row);
-                vox4Ph[p].isPause = (row[11] > 0.5f);
-                vox4Ph[p].isVoiced = (row[9] > 0.5f);
+                vox->ph[p].isPause = (row[11] > 0.5f);
+                vox->ph[p].isVoiced = (row[9] > 0.5f);
                 if (PD >= 20) {
                     row[12] = head.stress > 0 ? 1.f : 0.f;
                     row[13] = (head.pflags & 4) ? 1.f : 0.f; // wordStart
@@ -528,9 +532,9 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
             if (v4.version == 5) {
                 // where each phoneme is in its phrase (between pauses) and its word, as train_vox_v5.py's phrase_place has it
                 for (int a = 0; a < vox4Count;) {
-                    if (vox4Ph[a].isPause) { ++a; continue; }
+                    if (vox->ph[a].isPause) { ++a; continue; }
                     int z = a;
-                    while (z < vox4Count && !vox4Ph[z].isPause) ++z;
+                    while (z < vox4Count && !vox->ph[z].isPause) ++z;
                     auto at = [&](int p, int k) -> float& { return pFeat[size_t(p) * size_t(PD) + size_t(k)]; };
                     int words = 0, lastStress = -1;
                     for (int p = a; p < z; ++p) { if (p == a || at(p, 13) > 0.5f) ++words; if (at(p, 12) > 0.5f) lastStress = p; }
@@ -552,16 +556,16 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
                     a = z;
                 }
                 float burst[MAX_VOX4_PH] = {};
-                v4.encode5(pFeat, vox4Count, vox4ScratchA, vox4ScratchB, vox4Proj, durOut, burst);
-                for (int p = 0; p < vox4Count; ++p) { vox4Ph[p].isStop = pFeat[size_t(p) * size_t(PD) + 4] > 0.5f; vox4Ph[p].burst = burst[p]; }
-            } else v4.encodePhrase(pFeat, vox4Count, vox4ScratchA, vox4ScratchB, vox4Proj, durOut);
+                v4.encode5(pFeat, vox4Count, desk->a, desk->b, vox->proj, durOut, burst);
+                for (int p = 0; p < vox4Count; ++p) { vox->ph[p].isStop = pFeat[size_t(p) * size_t(PD) + 4] > 0.5f; vox->ph[p].burst = burst[p]; }
+            } else v4.encodePhrase(pFeat, vox4Count, desk->a, desk->b, vox->proj, durOut);
             for (int p = 0; p < vox4Count; ++p) {
-                vox4Ph[p].durMs = vox4Ph[p].isPause ? std::clamp(durOut[p], 40.f, 220.f) : std::clamp(durOut[p], 22.f, 360.f);
+                vox->ph[p].durMs = vox->ph[p].isPause ? std::clamp(durOut[p], 40.f, 220.f) : std::clamp(durOut[p], 22.f, 360.f);
             }
         }
     }
     airA = float(1 - s88m::exp(-2 * PI * AIR_HZ / sr));
-    if (anyTube && tubeRate != sr) { tube.prepare(sr); tubeRate = sr; tubeLpK = float(1 - s88m::exp(-2 * PI * 4000 / sr)); }
+    if (anyTube && tubeRate != sr) { throat->prepare(sr); tubeRate = sr; tubeLpK = float(1 - s88m::exp(-2 * PI * 4000 / sr)); }
     for (int i = 0; i < maxSingers; ++i) {
         Singer& g = sg[i];
         const Singer keep = g;
@@ -581,18 +585,19 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
         g.vibPh = float(i) * 1.7f;
         { uint32_t r = su.seed * 2654435761u + uint32_t(i) * 40503u + uint32_t(notesSung) * 69069u + 7u; g.sungLvPh = float(PI) * (1 + rnd(r)); }
         g.flPh = float(i) * 0.731f;
-        g.engine = std::clamp(su.engines[i], 0, SE_COUNT - 1);
+        g.engine = engineOf(i);
         // SE_CUBE holds 5-vowel sung wavetables and ignores spoken mode; route spoken/flat speech cleanly
         if (spoken && g.engine == SE_CUBE) g.engine = ti.buzz ? SE_KLATT : SE_SUNG;
-        g.ddsp.prepare(sr);
-        g.pnetRunner.reset();
-        g.vox4Runner.reset();
+        g.net = vox != nullptr ? &vox->one[i] : nullptr;
+        if (g.net != nullptr && !legato) { *g.net = Singer::Net(); g.net->ddsp.prepare(sr); }
         g.vox4Idx = 0; g.vox4T = 0; g.vox4AmpSm = 0; g.vox4ApSm = 0.25f; g.vox4VuvSm = 0;
         if (g.engine == SE_SUNG && !legato) g.sung.prepare(sr, g.rng ^ 0x5D588B65u);
         g.wait = legato ? 0 : onset[i] + inhaleLen;
         g.rng = su.seed * 2654435761u + uint32_t(i) * 40503u + 1;
-        g.ddsp.rng = g.rng ^ 0x58812345u;
-        g.ddsp.ph = (double(g.rng & 0xFFFFu) / 65536.0) * (2.0 * PI);
+        if (g.net != nullptr && !legato) {
+            g.net->ddsp.rng = g.rng ^ 0x58812345u;
+            g.net->ddsp.ph = (double(g.rng & 0xFFFFu) / 65536.0) * (2.0 * PI);
+        }
         // SPREAD: a singer comes in a little off the pitch and corrects it (0..30 cents, gone in about a quarter second)
         uint32_t r2 = g.rng ^ 0x9E3779B9u ^ (uint32_t(su.note) * 0x85EBCA6Bu) ^ (uint32_t(segs[0].f1 + segs[0].f2) * 0xC2B2AE35u); // (the note's own too, and its word's: a first note differs with its key and its vowel)
         g.spread0 = n > 1 || su.spread > 0 ? gauss(r2) * su.spread / 100 * 0.3f : 0;
@@ -672,7 +677,7 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
             for (int k = 0; k < 5; ++k) g.fof[k] = keep.fof[k];
             for (int k = 0; k < 3; ++k) g.fn[k] = keep.fn[k];
             g.wh = keep.wh; g.engine = keep.engine;
-            g.pnetRunner = keep.pnetRunner; g.vox4Runner = keep.vox4Runner; g.ddsp = keep.ddsp; g.pnetMicroSt = keep.pnetMicroSt; g.pnetPrimed = keep.pnetPrimed;
+            g.pnetMicroSt = keep.pnetMicroSt; g.pnetPrimed = keep.pnetPrimed;
             g.vox4AmpSm = keep.vox4AmpSm; g.vox4ApSm = keep.vox4ApSm; g.vox4VuvSm = keep.vox4VuvSm;
             g.sung = keep.sung; // (SUNG: the same breath, its harmonics gliding on)
             g.lastTarget = keep.lastTarget; g.haveTarget = keep.haveTarget; g.prepLeft = keep.prepLeft; g.prepBy = keep.prepBy;
@@ -707,8 +712,8 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
         shapeFrame(g, g.now, 0);
         coeffs(g, g.now);
         if (anyTube) {
-            if (i < n && g.engine == SE_TUBE) { if (!legato) tube.core.resetLane(i); tubeShape(i, g.now); }
-            else tube.shape(i, nullptr, 0, 0, 0, false);
+            if (i < n && g.engine == SE_TUBE) { if (!legato) throat->core.resetLane(i); tubeShape(i, g.now); }
+            else throat->shape(i, nullptr, 0, 0, 0, false);
         }
         if (!legato) period(g), g.ph = 0; // (its first real period starts when it does: control())
     }
@@ -863,22 +868,22 @@ void Choir::advance(Singer& s, double ms) {
     if (spoken && hold < 0 && s.engine == SE_VOX_ML && pnet::registry().vox4.loaded && vox4Count > 0) {
         s.vox4T += ms;
         while (s.vox4Idx < vox4Count) {
-            const float dms = std::max(18.f, vox4Ph[s.vox4Idx].durMs);
+            const float dms = std::max(18.f, vox->ph[s.vox4Idx].durMs);
             if (s.vox4T < double(dms)) {
-                s.idx = vox4Ph[s.vox4Idx].segStart;
+                s.idx = vox->ph[s.vox4Idx].segStart;
                 return;
             }
             s.vox4T -= double(dms);
             if (s.vox4Idx + 1 >= vox4Count) {
                 s.vox4Idx = vox4Count - 1;
-                s.idx = vox4Ph[s.vox4Idx].segEnd;
+                s.idx = vox->ph[s.vox4Idx].segEnd;
                 s.vox4T = double(dms);
                 s.done = true;
                 return;
             }
             s.vox4Idx++;
-            s.idx = vox4Ph[s.vox4Idx].segStart;
-            if (vox4Ph[s.vox4Idx].isPause) spkAge = 0;
+            s.idx = vox->ph[s.vox4Idx].segStart;
+            if (vox->ph[s.vox4Idx].isPause) spkAge = 0;
         }
         return;
     }
@@ -1088,7 +1093,7 @@ void Choir::tubeShape(int i, const ChoirFrame& F) {
     float a[tract::NS];
     areaOf(F, a);
     const float velum = F.velum + c.nasal / 100 * 0.25f;
-    tube.shape(i, a, LEN_REF / s.scale, velum, F.abd + (unvoiced ? 0.2f : 0.f), true);
+    throat->shape(i, a, LEN_REF / s.scale, velum, F.abd + (unvoiced ? 0.2f : 0.f), true);
 }
 
 void Choir::coeffs(Singer& s, const ChoirFrame& F) {
@@ -1882,7 +1887,7 @@ void Choir::run(float in, float& L, float& R) {
     }
     if (anyTube) {
         float y[4];
-        tube.run(tSrc, tFlow, tAsp, tFric, tNoise, y);
+        throat->run(tSrc, tFlow, tAsp, tFric, tNoise, y);
         for (int i = 0; i < n; ++i) {
             Singer& s = sg[i];
             if (s.engine != SE_TUBE || s.wait > 0) continue;
@@ -1931,10 +1936,10 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         float pProg = prog, lenMs_ = 0;
         if (spoken && hold < 0) {
             pIdx = std::clamp(s.vox4Idx, 0, vox4Count - 1);
-            pProg = clampf(float(s.vox4T / std::max(18.0, double(vox4Ph[pIdx].durMs))), 0.f, 1.f);
+            pProg = clampf(float(s.vox4T / std::max(18.0, double(vox->ph[pIdx].durMs))), 0.f, 1.f);
         } else {
-            pIdx = std::clamp(vox4SegToPh[std::clamp(s.idx, 0, std::min(nsegs - 1, 1023))], 0, vox4Count - 1);
-            const Vox4Phone& vp = vox4Ph[pIdx];
+            pIdx = std::clamp(vox->segToPh[std::clamp(s.idx, 0, std::min(nsegs - 1, 1023))], 0, vox4Count - 1);
+            const Vox4Phone& vp = vox->ph[pIdx];
             float tot = 0, bef = 0;
             for (int k = vp.segStart; k <= vp.segEnd && k < nsegs; ++k) {
                 if (k < s.idx) bef += segs[k].dur;
@@ -1943,10 +1948,10 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
             pProg = clampf((bef + float(s.t)) / std::max(1.f, tot), 0.f, 1.f);
             lenMs_ = tot;
         }
-        const Vox4Phone& vp = vox4Ph[pIdx];
+        const Vox4Phone& vp = vox->ph[pIdx];
         const int PD = v4.projDim;
         float x[pnet::VOX5_IN_MAX] = {}; // (the wider of the two versions')
-        std::memcpy(x, vox4Proj + size_t(pIdx) * size_t(PD), size_t(PD) * sizeof(float));
+        std::memcpy(x, vox->proj + size_t(pIdx) * size_t(PD), size_t(PD) * sizeof(float));
         constexpr double PI_D = 3.14159265358979323846;
         x[PD + 0] = pProg;
         x[PD + 1] = float(s88m::sin(PI_D * double(pProg)));
@@ -1964,15 +1969,15 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
                 x[PD + 8] = clampf(ms / 40.f, -1.f, 1.f);
                 x[PD + 9] = ms >= 0 ? float(s88m::exp(-double(ms) / 12.0)) : 0.f;
             }
-            const float own = v4.spkF0[std::clamp(vox4Spk, 0, std::max(0, v4.nSpk - 1))], said = v4.stepPitch(s.vox4Runner, x);
+            const float own = v4.spkF0[std::clamp(vox4Spk, 0, std::max(0, v4.nSpk - 1))], said = v4.stepPitch(s.net->vox4Runner, x);
             // the pitch it speaks at is its own; sung, the note's, within the speaker's range as it was learned
             const float st = spoken && hold < 0 ? said : clampf(12.f * float(s88m::log2(std::max(30.0, double(s.hz)) / double(own))), -9.f, 9.f);
             x[PD + 10] = st / 6.f;
             x[PD + 11] = float(s88m::log2(double(own) / 150.0)) + st / 12.f;
-            v4.step5(s.vox4Runner, x);
-            s.vox4Runner.y[v4.nHBands + v4.nNBands + 2] = said;
-        } else v4.stepFrame(s.vox4Runner, x);
-        const float* y = s.vox4Runner.y;
+            v4.step5(s.net->vox4Runner, x);
+            s.net->vox4Runner.y[v4.nHBands + v4.nNBands + 2] = said;
+        } else v4.stepFrame(s.net->vox4Runner, x);
+        const float* y = s.net->vox4Runner.y;
         const int NH = v4.nHBands, NN = v4.nNBands;
         const float rawAmp = clampf(y[NH + NN], 0.f, 1.2f);
         const float rawAp = clampf(y[NH + NN + 1], 0.f, 1.f);
@@ -2042,7 +2047,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         }
         s.f1 = F.f[0];
         s.f2 = F.f[1];
-        s.ddsp.setFrame(dp, snapNow);
+        s.net->ddsp.setFrame(dp, snapNow);
         return;
     }
 
@@ -2073,8 +2078,8 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         x[46] = x[12 + 5];  // cur is fricative
         x[47] = x[12 + 0];  // cur is vowel
 
-        s.pnetRunner.step(*model, x);
-        const float* y = s.pnetRunner.y;
+        s.net->pnetRunner.step(*model, x);
+        const float* y = s.net->pnetRunner.y;
 
         dp.useBands = true;
         dp.purePhase = true;
@@ -2130,7 +2135,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         }
         s.f1 = F.f[0];
         s.f2 = F.f[1];
-        s.ddsp.setFrame(dp, snapNow);
+        s.net->ddsp.setFrame(dp, snapNow);
         return;
     } else if (model != nullptr && model->inDim >= 42 && model->outDim >= 28) {
         // Real-speech-aligned VOX-ML v2 (CMU Arctic bdl: 3-phoneme articulatory context window, 100 Hz linear readout)
@@ -2150,8 +2155,8 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         x[40] = (spoken && hold < 0) ? 0.f : clampf(float(s88m::log2(std::max(40.0, double(s.hz)) / double(VOX_REAL_MEDIAN_F0))), -1.5f, 1.5f);
         x[41] = (x[12 + 9] > 0.5f) ? 1.f : 0.f;
 
-        s.pnetRunner.stepLinear(*model, x);
-        const float* y = s.pnetRunner.y;
+        s.net->pnetRunner.stepLinear(*model, x);
+        const float* y = s.net->pnetRunner.y;
 
         dp.useBands = true;
         dp.purePhase = true;
@@ -2202,7 +2207,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         }
         s.f1 = F.f[0];
         s.f2 = F.f[1];
-        s.ddsp.setFrame(dp, snapNow);
+        s.net->ddsp.setFrame(dp, snapNow);
         return;
     } else if (model != nullptr && model->inDim >= 12 && model->outDim >= 28) {
         // Real-audio VocalSet-trained VOX-ML v2 (16 Bark harmonic bands + 8 Bark breath bands)
@@ -2211,8 +2216,8 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
             F.av, std::max(F.af, s.burst), F.ah,
             isCons ? 1.f : 0.f, prog, (midi - 48.f) / 36.f, 0.5f * vel + 0.5f * eff, enun, leg
         };
-        s.pnetRunner.step(*model, x);
-        const float* y = s.pnetRunner.y;
+        s.net->pnetRunner.step(*model, x);
+        const float* y = s.net->pnetRunner.y;
         dp.useBands = true;
         const bool isStopClose = (sgN.kind == 'C' && F.av < 0.12f);
         const bool isFric = (sgN.kind == 'F');
@@ -2268,8 +2273,8 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
             F.av, std::max(F.af, s.burst), F.ah,
             isCons ? 1.f : 0.f, prog, (midi - 48.f) / 36.f, vel, enun, leg
         };
-        s.pnetRunner.step(*model, x);
-        const float* y = s.pnetRunner.y;
+        s.net->pnetRunner.step(*model, x);
+        const float* y = s.net->pnetRunner.y;
         const float nnMix = 0.72f;
         dp.f[0] = lerpf(F.f[0], y[0] * s.scale, nnMix);
         dp.f[1] = lerpf(F.f[1], y[1] * s.scale, nnMix);
@@ -2314,13 +2319,13 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
     if (s.to.ap1 > 0 && s.burst <= 0.01f) { s.fp1 = s.to.fp1; s.bp1 = s.to.bp1; s.fp2 = s.to.fp2; s.bp2 = s.to.bp2; }
     if (s.fp1 > 0) s.p1.set(s.fp1, std::max(100.f, s.bp1), sr);
     if (s.fp2 > 0) s.p2.set(s.fp2, std::max(100.f, s.bp2), sr);
-    s.ddsp.setFrame(dp, snapNow);
+    s.net->ddsp.setFrame(dp, snapNow);
 }
 
 float Choir::voxMlRun(Singer& s, float /*src*/, float flow, float aspN, float av, float ah, float af, float ab, float k) {
     if (pnet::registry().vox4.loaded) {
         // voxMlRun runs before ~4x downstream gain attenuation, so keep normal speech linear up to 3.1!
-        float x = s.ddsp.tick(-1.f) * levelK * 1.25f;
+        float x = s.net->ddsp.tick(-1.f) * levelK * 1.25f;
         const float ax = std::fabs(x);
         if (ax > 3.1f) {
             const float excess = ax - 3.1f;
@@ -2334,11 +2339,11 @@ float Choir::voxMlRun(Singer& s, float /*src*/, float flow, float aspN, float av
     if (realSpeech) {
         // Real-speech VOX-ML v2 already models the full harmonic+noise envelope, plosives, fricatives & dynamics.
         // Do NOT double-multiply s.amp, pump AGC, or layer synthetic Klatt bursts on top!
-        return s.ddsp.tick(-1.f) * levelK * 1.35f;
+        return s.net->ddsp.tick(-1.f) * levelK * 1.35f;
     }
     // Drive DDSP v2 with Choir's real glottal opening flow (for authentic glottal-pulsed aspiration)
     // and Choir's real per-cycle shimmer/growl/effort amplitude (s.amp)
-    float out = s.ddsp.tick(clampf(flow, 0.f, 1.f)) * clampf(s.amp, 0.08f, 1.8f);
+    float out = s.net->ddsp.tick(clampf(flow, 0.f, 1.f)) * clampf(s.amp, 0.08f, 1.8f);
     // Warm laryngeal aspiration & H-breath from Choir's glottal-gated noise source
     const float breathG = clampf(ah * 0.28f + s.aspE * 0.18f, 0.f, 0.52f);
     if (breathG > 1e-4f) out += aspN * breathG * 0.14f;

@@ -2,6 +2,7 @@
 // voices). Internal: nothing outside the engine includes this.
 #pragma once
 #include "Juice.h"
+#include "Lender.h"
 #include "Antialias.h"
 #include "Capture.h"
 #include "StringBody.h"
@@ -31,7 +32,7 @@ namespace s88 {
 
 namespace eng {
 constexpr int CTL = 16;            // control rate: envelopes, LFOs and routes run every 16 samples
-constexpr int maxSegs = 384;       // phoneme segments a voice can hold (a whole lyric for SAY)
+constexpr int maxSegs = 64, allSegs = 384; // phoneme segments a voice can hold: a word's, a whole lyric's (SAY)
 constexpr int pluckLen = 4096;     // the longest string (12 Hz at 48 kHz)
 
 struct SineTable {
@@ -64,8 +65,15 @@ struct Memo {
     double exp(double a) { if (a != x) { x = a; y = s88m::exp(a); } return y; }
 };
 
-struct PluckState {
+// what an operator borrows while its note sounds, if it plays a string or a model (Lender.h, Engine::mems): the string, which is
+// a model's memory, and the model's own state. A comb filter keeps its two lines in the string's place
+struct OpMem {
     alignas(16) float buf[eng::pluckLen]; // (a kind's unison keeps its copies' states here: 57.2)
+    alignas(16) unsigned char st[kind::stateBytes];
+};
+static_assert(eng::pluckLen >= 2 * isd::XFilter::LINE, "a comb filter's lines fit a string's place");
+struct PluckState {
+    float* buf = nullptr; // (OpState::mem's; none: it has borrowed nothing)
     int w = 0;
     float x1 = 0, apX = 0, apY = 0, dc = 0, dcY = 0;
 };
@@ -109,6 +117,8 @@ struct OpState {
     int tmip = 0;
     bool tOn = false;
     const void* tws = nullptr; // (the table tpt and tmip were on: another table's are not crossfaded from)
+    OpMem* mem = nullptr; // what it has borrowed: pl.buf and kind.st are in it
+    void hold() { pl.buf = mem != nullptr ? mem->buf : nullptr; kind.st = mem != nullptr ? mem->st : nullptr; if (mem == nullptr) { kind.opType = kind.model = -1; kind.tick = nullptr; } }
     PluckState pl;
     DrumState dr;
     isd::Halfband2x hb[8];          // FM feedback runs at twice the rate; this brings it down, per unison voice
@@ -123,8 +133,8 @@ struct OpState {
     float vsign = 1;
     double sph[8][6] = {};
     uint8_t sflip[8] = {};
-    eng::Capture capture;
-    kind::State kind; // (section 57) the kinds past DRUM: the model's own state; its memory is pl.buf
+    eng::Capture* mic = nullptr; // its pair of microphones, borrowed (Engine::mics)
+    kind::Play kind; // (section 57) the kinds past DRUM: the model playing; its memory is pl.buf
 };
 
 // ---- the music driver (section 24): where a voice is in its patch's tick tables. Ticks count from the note's start
@@ -151,6 +161,10 @@ struct DrvState {
 };
 // how long a note's glide takes (ms; 0 none): the patch's, a slide's 60 ms, or a driver's portamento (a tick at a time)
 inline float glideTime(const Patch& P, int flags) { return P.glide > 0 ? P.glide : (flags & Engine::NOTE_SLIDE) ? 60.f : P.drv.porta > 0 ? 1.f : 0.f; }
+
+// a piece for a voice that is starting: if none is free, what the voices that have stopped still hold is called in
+template <class L, class T, class F> bool lend(L& from, T*& at, const bool& on, F like) { return from.take(at, on, like) || (from.sweep(), from.take(at, on, like)); }
+template <class L, class T> bool lend(L& from, T*& at, const bool& on) { return lend(from, at, on, [](const T&) { return true; }); }
 
 struct Engine::Voice {
     Gesture gesture;
@@ -218,11 +232,18 @@ struct Engine::Voice {
     float lad[2][4] = {};    // the 24 dB ladder, per channel
     // speech
     bool spOn = false, released = false, spDone = false;
-    Seg* segs = nullptr; // lazily owned by Engine::segsOwned (saves ~18 MB & keeps Voice trivially copyable!)
+    struct Word { Seg s[eng::maxSegs]; };  // a word's, with what is carried into it
+    struct Lyric { Seg s[eng::allSegs]; }; // and a whole lyric's (SAY)
+    Word* word = nullptr;   // (one of the two is borrowed)
+    Lyric* lyric = nullptr;
+    Choir::Vox* vox[numOps] = {}; // (and what its choirs need besides: Speech.h)
+    Tube* throats[numOps] = {};
+    Seg* segs = nullptr;    // (whichever it is)
+    int maxSegs = 0;        // (its room)
     int nsegs = 0, hold = -1;
     // each VOICE operator a section of the choir (spec 21): its own singers, under its own controls (COARSE, ENGINE,
     // the voice type...), choirs[k] the operator k's; choirOp the first VOICE operator (the screen's singer, the word)
-    Choir* choirs[numOps] = {}; // lazily owned by Engine::choirOwned (saves ~389 MB & keeps Voice trivially copyable!)
+    Choir* choirs[numOps] = {}; // (borrowed: Engine::choirs)
     int choirOp = -1;
     Choir* choir() { return choirs[choirOp < 0 ? 0 : choirOp]; }
     double res[24] = {};
@@ -233,6 +254,7 @@ struct Engine::Voice {
     // (Filter.h, Antialias.h, VoiceCard.h): the ZDF filter, the drive's ADAA shaper per channel, the crush's
     // anti-alias filter, this slot's tolerances, and the fade of a voice that was stolen (Engine::steal)
     isd::Filter flt, flt2; // (flt2: the second, after the drive)
+    OpMem* combs[2] = {};  // (what a comb type of each borrows for its lines)
     isd::Adaa1Tanh sat[2];
     float push = 1, lift = 1; // the gain into the drive and out of it, at the end of the last control block
     float curve = 0; // how much of the drive's curve is in, at the end of the last control block (VoiceBlock::curve)
@@ -244,14 +266,30 @@ struct Engine::Voice {
     // patch (mp, copied from mpBase), each moved destination glided (x: the routes' sum, l: a lane's value; two lags)
     bool gen = false, genStarted = false, genInit = false;
     VoiceExpr x;              // its note's own BEND, PRESSURE and SLIDE (Mpe.h)
-    NoteExpr* xc = nullptr;   // (Engine::voiceExprs owns them)
-    Patch* mp = nullptr; // (Engine::voicePatches owns them)
+    NoteExpr* xc = nullptr;   // (borrowed: Engine::curves)
+    Patch* mp = nullptr;      // (borrowed: Engine::moveds)
+    mc::Machine* rack = nullptr; // (borrowed, 52, LIVE: Engine::racks)
     const Patch* mpBase = nullptr;
     float gxM[Track::maxGen] = {}, gxN[Track::maxGen] = {}, glM[Track::maxGen] = {}, glN[Track::maxGen] = {};
     float lfoAmt[4] = { 1, 1, 1, 1 };
     DrvState drv; // ---- the music driver (section 24)
     ChipState chip; // ---- CHIP (section 63): its macros and chip voices
     Memo mMenv, mNote, mFc, mFc2, mLfo[4]; // the control block's repeated maths // left and right have differed this note (until then the chain after the operators runs once)
+};
+
+// what the sounding voices borrow (Lender.h), the machine's all together. The numbers are the most there can be
+struct Engine::Lenders {
+    Lender<OpMem, 192> mems;         // an operator's string or model, or a comb filter's lines
+    Lender<eng::Capture, 160> mics;   // its pair of microphones
+    Lender<Patch, 96> moveds;        // a voice's own copy of its patch, where a route or a lane moves it (Dests.h)
+    Lender<NoteExpr, 64> curves;     // its note's own curves (Mpe.h)
+    Lender<mc::Machine, 32> racks;   // (52, LIVE) a machine for a design it plays live
+    Lender<Choir, 64> choirs;        // a singing operator's singers
+    Lender<Choir::Vox, 16> voxes;    // (and for VOX-ML its networks, for TUBE the throat)
+    Lender<Choir::Desk, 1> desks;    // (where a phrase is read)
+    Lender<Tube, 32> throats;
+    Lender<Voice::Word, 64> words;   // and what they sing
+    Lender<Voice::Lyric, 4> lyrics;
 };
 
 // notes played live through a chain of mangles (Live.cpp): the track's own (its TrackRt) and each MANGLE operator's layer
