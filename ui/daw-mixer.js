@@ -13,7 +13,7 @@ const KEPT = 's88_mixer';
 let rows = {};
 try { rows = JSON.parse(localStorage.getItem(KEPT)) || {}; } catch { /* (none kept) */ }
 /** px: a row of an effect or a send, what is always there, and the least a fader has */
-const ROW = 24, TALL = 44, REST = 178, LEAST = 78;
+const ROW = 24, TALL = 45, REST = 180, LEAST = 72;
 /** where a fader's numbers are */
 const MARKS = [0, -6, -12, -24, -48];
 

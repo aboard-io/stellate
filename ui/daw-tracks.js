@@ -16,7 +16,7 @@ const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { 
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
 
 /** how wide the heads are, how high the ruler is, and the room after the last bar */
-const MORE = 22, SMALL = 640, HEAD = { big: 304, small: 133 }, RULER = { big: 66, small: 87 }, AFTER = 52;
+const MORE = 24, SMALL = 640, HEAD = { big: 300, small: 138 }, RULER = { big: 66, small: 90 }, AFTER = 54;
 const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big, rulerHigh = box => box.clientWidth < SMALL ? RULER.small : RULER.big;
 /** a shared effect, a group and the master have no colour of their own */
 const INK = '#555a60';
@@ -382,7 +382,7 @@ const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['daw-keys-st
 const BESIDE = 600;
 /** the song in BOX, which it goes by. What it is made of, for the page to put in the box */
 function arrange(box) {
-  const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 70 : 58, began = g.starts();
+  const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 72 : 60, began = g.starts();
   const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6;
   const quick = (k, label, sign, go, off, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-disabled': off == null ? null : String(!!off), onclick: go, ...more }, icon(sign, 18));
   const drop = (k, label, words, go) => h('button', { type: 'button', class: 'pl-b pl-q drop', 'data-k': k, 'aria-label': label, title: label, 'aria-haspopup': 'menu', onclick: go }, words, icon('down', 13));
@@ -428,7 +428,7 @@ function arrange(box) {
     put({ h: 36, row: h('div', { class: 'xrow', style: { height: '36px' } }), head: h('div', { class: 'rh sub' },
       h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `tr${t}.addlane`, onclick: e => g.X.laneMenu(e.currentTarget, t) }, icon('plus', 14), msg('track-add-automation'))) });
   });
-  put({ h: 52, row: h('div', { class: 'xrow', style: { height: '52px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
+  put({ h: 54, row: h('div', { class: 'xrow', style: { height: '54px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
     'aria-haspopup': 'menu', disabled: s.tracks.length >= A.maxTracks(), onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
   for (const q of buses(small)) { const cv = h('canvas', { 'aria-hidden': 'true' }); papers.push(cv); left.append(q); right.append(h('div', { class: 'track bus', 'data-row': q.dataset.bus }, cv)); }
   right.append(h('div', { class: 'head2' }));

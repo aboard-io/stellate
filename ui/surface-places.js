@@ -122,7 +122,7 @@ function address(id) {
 const BAR = { view: 'stellate/studio:bar', head: false };
 /** under this width there is one place at a time */ const PHONE = 821;
 /** and in a window lower than this, such as a phone on its side, however wide it is */ const LOW = 560;
-/** the bar that plays, and the head of the dock, or the tabs of a phone */ const HIGH = 56, TABS = 44;
+/** the bar that plays, and the head of the dock, or the tabs of a phone */ const HIGH = 60, TABS = 42;
 /** beside the song is the browser, and nothing else */
 const SIDE = { opened: true, folds: true, drag: true, head: false };
 /** the dock's head: its three tabs, and whose things are in it (ui/daw-dock.js) */
@@ -133,7 +133,7 @@ const TO_SIDE = { kind: 'library', to: 'side' }, TO_SONG = { id: 'song', to: 'ma
 const classic = {
   name: 'classic',
   about: 'The browser at the left, the song as tracks, and under it the dock: a clip, the devices of a track, or the mixer.',
-  area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [248, '*'], rows: [HIGH, '*', TABS, 372],
+  area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [252, '*'], rows: [HIGH, '*', TABS, 372],
   regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, dock: DOCK, work: { opened: true, drag: true, head: false } },
   layers: { room: { over: ['main', 'dock', 'work'], size: 'all' } },
   routes: [TO_SIDE, ...WINDOWS, TO_SONG, { to: 'work' }],
@@ -150,7 +150,7 @@ const tall = {
 const phone = {
   name: 'phone',
   about: 'One place at a time, by the tabs under the bar.',
-  area: ['bar', 'dock', 'main'], columns: ['*'], rows: [HIGH, TABS + 4, '*'],
+  area: ['bar', 'dock', 'main'], columns: ['*'], rows: [HIGH, TABS + 6, '*'],
   regions: { bar: BAR, dock: DOCK, main: { shows: 'song', head: false } },
   layers: { room: { over: ['dock', 'main'], size: 'all', from: 'end' } },
   routes: [...WINDOWS, { to: 'main' }],

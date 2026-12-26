@@ -39,7 +39,7 @@
    between them, a module each, are its width; a standing one is the same on its side. A unit and its gap are a cell, and anything bigger is
    whole cells, so every edge meets its neighbour's. In a line the first cell has what it is (its picture, a switch, an arrow) and its name
    starts on the second. Under a finger the module grows and nothing changes in proportion */
-:root { --mod: 6px; --unit: calc(var(--mod) * 6); --cell: calc(var(--mod) * 7); --six: calc(var(--cell) * 6 - var(--mod)); --said: 14px } @media (pointer: coarse) { :root { --mod: 7.5px; --said: 15px } }
+:root { --mod: 6px; --unit: calc(var(--mod) * 6); --cell: calc(var(--mod) * 7); --six: calc(var(--cell) * 6 - var(--mod)); --said: 14px; --tap: 42px } @media (pointer: coarse) { :root { --mod: 7.5px; --said: 15px; --tap: 45px } }
 .pl-in { height: 38px; border: 0; border-radius: var(--pl-r); background: #eceeee; padding: 0 12px; box-shadow: var(--pl-sunk); width: 100% }
 .pl-pick { appearance: none; -webkit-appearance: none; height: 34px; border: 0; border-radius: 9px; padding-block: 0; padding-inline: 11px 28px; font-weight: 600 !important; box-shadow: var(--pl-lift); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231c1e21' stroke-width='2'/%3E%3C/svg%3E") right 10px center/12px no-repeat, linear-gradient(#fff, #eceeee) }
 @media (pointer: coarse) { .pl-b, .pl .pl-seg button, .pl .pl-pop > button { min-height: 44px } }
