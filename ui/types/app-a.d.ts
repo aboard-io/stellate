@@ -473,7 +473,9 @@ interface SmartReportView { rows: SmartRow[]; master: unknown; notes: unknown }
 /** what SMART MIX did: its ops, its report; stub: the stand-in's (levels only) */
 interface SmartMixResult { ops: Op[]; report: SmartRow[] | EngineSmartReport; stub?: boolean }
 /** a route that went with its insert: which of the insert's settings it moved (part) */
-type GoneRoute = Route & { part?: string };
+type GoneRoute = Route & { part?: string; pad?: number };
+/** what addressed an insert that left its track: lanes by the pattern they were in, routes by the drum, controllers by their number */
+type InsertRefs = { lanes: { pattern: number; part: string; lane: Lane }[]; routes: GoneRoute[]; knobs: { cc: string; part: string }[] };
 /** an insert's setting bound for a control (mixLo.ib) */
 type InsertBinding = Pick<CommandBinding, 'cmd' | 'args' | 'set' | 'tip' | 'dest'> & { get: () => number };
 /** MIX's parts the drawing reads (A.mixLo) */

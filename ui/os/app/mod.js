@@ -140,7 +140,7 @@ C.defs('mod', [
     tip: (c, a) => 'Add a route to ' + (GROUPS()[a.g] ? GROUPS()[a.g].name : ''), gen: (c, r) => ({ g: rnd(r, GROUPS().length) }),
     run: (c, a) => {
       const k = freeSlot(c), mod = patchOf(c).mod || [], P = PP(c).concat('mod');
-      const r = { src: 2, dst: groupDests(a.g)[0] || 'OFF', amt: 0 };
+      const r = { src: 2, dst: groupDests(a.g)[0] || 'OFF', amt: 0, via: 0 };
       return k < mod.length ? [O.set(P.concat(k), r)] : [O.insert(P, k, r)];
     } },
   // a route from a script (the SPL library cube's drive): a source to a destination by an amount; the route already
@@ -168,7 +168,7 @@ C.defs('mod', [
     run: (c, a) => { const list = (patchOf(c).lfo || []).slice(), was = list[a.k]; while (list.length <= a.k) list.push(M.lfo({ div: LFO_DIV })); const next = Object.assign({}, list[a.k], O.clone(a.lfo)); if (O.equal(was, next)) return []; if (was) return [O.set(PP(c).concat('lfo', a.k), next)]; list[a.k] = next; return [O.set(PP(c).concat('lfo'), list)]; } },
   { id: 'mod.remove', args: { k: 'int' }, label: 'REMOVE THE ROUTE', icon: 'trash', when: (c, a) => assigned((patchOf(c).mod || [])[a.k]), tip: (c, a) => 'Remove route ' + (a.k + 1),
     gen: (c, r) => { const mod = patchOf(c).mod || []; const ks = mod.map((m, k) => assigned(m) ? k : -1).filter(k => k >= 0); return { k: ks.length ? ks[rnd(r, ks.length)] : 0 }; },
-    run: (c, a) => [O.set(PP(c).concat('mod', a.k), { src: 0, dst: 'OFF', amt: 0 })] },
+    run: (c, a) => [O.set(PP(c).concat('mod', a.k), { src: 0, dst: 'OFF', amt: 0, via: 0 })] },
 ]);
 
 
@@ -286,7 +286,7 @@ C.defs('global', [
       const p = /** @type {Patch} */ (patchOfT(t)), mod = p.mod || [], used = new Set(mod.filter(assigned).map(m => m.src)), src = a.src != null && M.MOD_SRCS[a.src] ? a.src : LFO_SRCS.find(x => !used.has(x)) || 2; // (a source dragged onto a control: that one)
       const k = mod.findIndex(m => !assigned(m)), at = k >= 0 ? k : mod.length; if (at >= NR()) { Host.say('All ' + NR() + ' routes are in use'); return []; }
       const u = unitOf({ dst: a.dst }), amt = u.unit === 'ct' ? u.unshow(10) : 25; // (a pitch: 10 cents, a modest vibrato)
-      const r = { src, dst: a.dst, amt }, P = PPt(t).concat('mod');
+      const r = { src, dst: a.dst, amt, via: 0 }, P = PPt(t).concat('mod');
       Host.say(M.MOD_SRCS[src] + ' now moves ' + A.destLabel(a.dst, t) + ', route ' + (at + 1));
       if (!a.stay) Host.go('mod'); // (dragged: stay where the control is)
       return at < mod.length ? [O.set(P.concat(at), r)] : [O.insert(P, at, r)];

@@ -41,7 +41,7 @@ A.INIT = {
   track: i => { const t = M.newTrack(i, { patch: D.initPatch() }); delete /** @type {Track & { mangles?: unknown }} */ (t).mangles; t.inserts = []; delete t.insert; t.patterns = [E.newPattern('A', 16)]; return t; },
   pattern: (name, len) => E.newPattern(name || 'A', len || 16),
   patch: () => D.initPatch(),
-  kit: () => Array.from({ length: 8 }, (_, k) => Object.assign(D.initPatch(), { name: 'PAD ' + (k + 1), note: 36 + k })),
+  kit: () => Array.from({ length: 8 }, (_, k) => M.patch(Object.assign(D.initPatch(), { name: 'PAD ' + (k + 1), note: 36 + k }))), // (whole, as a song read from a file has it)
   op: () => D.initOp(),
   fx: () => ({ type: 'OFF', p: [50, 50, 50, 50], ret: 70, sync: 0 }),
   insert: () => ({ type: 'OFF', p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100 }),

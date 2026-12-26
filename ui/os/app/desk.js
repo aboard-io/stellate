@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const Host = window.S88Host;
-const M = window.S88, D = window.S88D, L = window.S88L, A = window.S88App, C = window.S88C, O = window.S88Ops, Doc = window.S88Doc, U = window.S88State.U;
+const M = window.S88, D = window.S88D, L = window.S88L, A = window.S88App, C = window.S88C, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, U = window.S88State.U;
 const clamp = Host.clamp;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 /** @type {<T>(o: T) => T} */
@@ -269,6 +269,12 @@ const groupChoices = (/** @type {any[]} */ gs) => gs.map(g => /** @type {string}
 // (a number past the new one makes each group up to it)
 /** @type {(c: any, a: any) => Op[]} */
 const newGroup = (c, a) => { const gs = groups(c.s).slice(), to = Math.min(a.value, M.MAX_GROUPS); if (!(to > gs.length)) return []; while (gs.length < to) gs.push(M.GROUP_DEFAULTS(gs.length)); return [O.set(['groups'], gs)]; };
+/** what moves a group's settings goes with the group, or away with it: the song's automation, and the controllers it follows
+ * @param {any} s @param {(g: number) => number} map @returns {Op[]} */
+const groupsWent = (s, map) => {
+  const was = s.automation || [], now = was.flatMap((/** @type {any} */ l) => { if (l.target?.module !== 'bus') return [l]; const k = l.target.k | 0, n = map(k); return n === k ? [l] : n < 0 ? [] : [{ ...l, target: { ...l.target, k: n } }]; });
+  return (O.equal(was, now) ? [] : [O.set(['automation'], now)]).concat(E.followKnobs(['midiKnobs'], s.midiKnobs, 'groups', map));
+};
 // ---- buses made whole
 /** @param {string} name @param {number} level @param {string} type @param {number[]} p @param {number} mix @param {number} send to effect A @returns {Group} */
 const busOf = (name, level, type, p, mix, send) => Object.assign(M.GROUP_DEFAULTS(0), { name, level, sends: [send, 0, 0], inserts: [M.insert({ type, p, mix })] });
@@ -303,12 +309,12 @@ C.defs('mix', [
   { id: 'group.add', args: {}, writes: ['groups'], label: 'ADD A GROUP', short: 'GROUP', icon: 'plus', when: c => groups(c.s).length < (M.MAX_GROUPS || 2), whyNot: () => M.MAX_GROUPS + ' groups at most',
     tip: 'Add a group bus: send tracks to it, give it inserts, EQ, a level and sends', gen: () => ({}),
     run: c => { const n = groups(c.s).length; return [O.set(['groups'], groups(c.s).concat([M.GROUP_DEFAULTS(n)]))]; } },
-  { id: 'group.remove', args: { g: 'int' }, writes: ['tracks', 'groups'], label: 'REMOVE THE GROUP', icon: 'trash', requires: ['desk.group'], tip: (c, a) => 'Remove ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + ' and send its tracks to the master', gen: groupGen, needs: groupNeeds,
+  { id: 'group.remove', args: { g: 'int' }, writes: ['tracks', 'groups', 'automation', 'midiKnobs'], label: 'REMOVE THE GROUP', icon: 'trash', requires: ['desk.group'], tip: (c, a) => 'Remove ' + ((groupOf(c.s, a.g) || {}).name || 'the group') + ' and send its tracks to the master', gen: groupGen, needs: groupNeeds,
     run: (c, a) => { if (U.mix.sel && U.mix.sel.g != null) U.mix.sel = null;
       const left = (/** @type {number} */ o) => o === a.g + 1 ? 0 : o > a.g + 1 ? o - 1 : o; // (what went to it goes nowhere now, and the groups after it move down)
       return c.s.tracks.flatMap((tr, t) => [...(left(tr.out || 0) !== (tr.out || 0) ? [O.set(['tracks', t, 'out'], left(tr.out || 0))] : []), ...(left(tr.vca || 0) !== (tr.vca || 0) ? [O.set(['tracks', t, 'vca'], left(tr.vca || 0))] : []), ...(auxOf(tr).some(o => left(o) !== o) ? [O.set(['tracks', t, 'auxOut'], auxOf(tr).map(left))] : [])])
         .concat(opOuts(c.s).filter(([, o]) => left(o) !== o).map(([path, o]) => O.set(path, left(o))),
-          [O.set(['groups'], groups(c.s).filter((_, i) => i !== a.g).map(g => (g.out ? Object.assign({}, g, { out: left(g.out) }) : g)))]); } },
+          [O.set(['groups'], groups(c.s).filter((_, i) => i !== a.g).map(g => (g.out ? Object.assign({}, g, { out: left(g.out) }) : g)))], groupsWent(c.s, i => (i === a.g ? -1 : i > a.g ? i - 1 : i))); } },
   // a bus into a later one (none goes back: there are no circles), and what its feedback is held to
   { id: 'group.out', place: 'groups.$g.out', args: { g: 'int', value: 'int' }, writes: ['groups.*.out'], label: 'GROUP OUTPUT', short: 'OUT', icon: 'mixRoute', when: (c, a) => okGroup(c, a) && (!a.value || (a.value > a.g + 1 && a.value <= groups(c.s).length)), whyNot: (c, a) => okGroup(c, a) ? 'A group plays into the master or a group after it' : 'No such group',
     tip: (c, a) => ((groupOf(c.s, a.g) || {}).name || 'The group') + ' goes to ' + outName(c.s, (groupOf(c.s, a.g) || {}).out || 0), get: (c, a) => (groupOf(c.s, a.g) || {}).out || 0,

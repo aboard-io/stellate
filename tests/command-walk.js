@@ -34,7 +34,7 @@ module.exports = H => {
     const group = (/** @type {string} */ at, /** @type {any} */ g) => { if (g > 0) say(at, 'group', (s.groups || [])[g - 1]); };
     const chain = (/** @type {string} */ at, /** @type {any[]} */ l) => (l || []).forEach((x, k) => {
       if (!x || x.type === 'OFF') return;
-      if (x.key >= 0) { track(`${at}.${k}.key`, x.key); const kit = s.tracks[x.key]?.mode === 3 && s.tracks[x.key].kit; if (x.keyPad >= 0 && s.tracks[x.key]) say(`${at}.${k}.keyPad`, 'pad', kit && kit[x.keyPad]); }
+      if (x.key >= 0) { track(`${at}.${k}.key`, x.key); const kit = s.tracks[x.key]?.kit; /* (a kit is kept while its track is of another kind, and so is what listens to its drums) */ if (x.keyPad >= 0 && s.tracks[x.key]) say(`${at}.${k}.keyPad`, 'pad', kit && kit[x.keyPad]); }
       if (x.type === 'USER') design(`${at}.${k}.prog`, x.prog);
       if (x.type === 'POST OFFICE' && x.p?.[6] >= 1) track(`${at}.${k}.nextDoor`, x.p[6] - 1);
     });
@@ -70,7 +70,7 @@ module.exports = H => {
     Object.entries(s.midiKnobs || {}).forEach(([cc, p]) => place(`midiKnobs.${cc}`, s, /** @type {any} */ (p)));
     (s.automation || []).forEach((/** @type {any} */ l) => { const q = l.target || {}, at = `automation.${l.id}`;
       if (q.module === 'bus') say(at, 'group', (s.groups || [])[q.k | 0]);
-      else if (!q.module && q.track != null) { track(at, q.track); const tr = s.tracks[q.track]; if (tr && q.pad >= 0) say(at, 'pad', tr.mode === 3 && (tr.kit || [])[q.pad]); if (tr && String(q.param).startsWith('host:')) say(at, 'knob', G.S88Hosts.knob(s, q.track, q.param.slice(5))); } });
+      else if (!q.module && q.track != null) { track(at, q.track); const tr = s.tracks[q.track]; if (tr && q.pad >= 0) say(at, 'pad', (tr.kit || [])[q.pad]); if (tr && String(q.param).startsWith('host:')) say(at, 'knob', G.S88Hosts.knob(s, q.track, q.param.slice(5))); } });
     return out;
   };
   /** what points at nothing @param {any} s @returns {string[]} */
@@ -162,7 +162,7 @@ module.exports = H => {
     try { got = C.exec(id, O.clone(args), { confirmed: true, ...(step.merge ? { merge: step.merge } : {}) });
       if (got && typeof got.then === 'function') { let done = false; got.then((/** @type {any} */ x) => { got = x; done = true; }, (/** @type {any} */ e) => { H.errors.push('REJECTED ' + (e && e.stack || e)); done = true; }); await H.until(() => done, 3000, 6000); }
     } catch (e) { throw new Fault(id + ' throws', String(e && /** @type {any} */ (e).stack || e).slice(0, 500)); }
-    Doc.sync(); heard(id);
+    Doc.sync(); if (M.transport?.playing) M.stop(); heard(id); // (a song that plays is changed by its own lanes)
     if (text(before) !== was) throw new Fault(id + ' writes in the song', where(JSON.parse(was), before));
     if (!can && !same(before, M.song)) throw new Fault(id + ' cannot, and does', where(before, M.song));
     if (same(before, M.song)) { if (can && got !== false && Host.said.length === said && o.silent) o.silent(step); return can; }
@@ -182,7 +182,7 @@ module.exports = H => {
   const check = (/** @type {string} */ id, /** @type {string[] | null} */ was, /** @type {any} */ before) => {
     const s = M.song, bad = S.validate(s);
     if (bad.length) throw new Fault(id + ' leaves the song invalid', bad.slice(0, 3).join('; '));
-    if (was) { const now = loose(s).filter(x => !was.includes(x)); if (now.length) throw new Fault(id + ' leaves ' + now[0], [...new Set(now)].slice(0, 4).join('; ')); }
+    if (was) { const now = loose(s).filter(x => !was.includes(x) && !(/^(lane|mod|lfo)\./.test(id) && / insert$/.test(x))); /* (a lane may be made for a slot before there is an insert in it) */ if (now.length) throw new Fault(id + ' leaves ' + now[0], [...new Set(now)].slice(0, 4).join('; ')); }
     if (before) carried(id, before, s);
     const again = S.migrate(JSON.parse(text(s)));
     if (!same(again, s)) throw new Fault(id + ' is not saved whole', where(s, again));
@@ -195,7 +195,7 @@ module.exports = H => {
     const tally = (/** @type {any} */ s) => { const n = /** @type {Record<string, number>} */ ({}); for (const x of aims(s)) if (x.to) { const k = `${x.at.replace(/\.\d+/g, '')} ${x.kind} ${key(x.to)}`; n[k] = (n[k] || 0) + 1; } return n; };
     const a = tally(before), b = tally(after);
     if (id !== 'track.dup' && id !== 'pattern.dup') { for (const k in b) if (b[k] > (a[k] || 0)) throw new Fault(id + ' turns ' + k.split(' ').slice(0, 2).join(' ') + ' to another', k); }
-    if (/dup$|move$/.test(id)) for (const k in a) if ((b[k] || 0) < a[k]) throw new Fault(id + ' loses ' + k.split(' ').slice(0, 2).join(' '), k);
+    if (/\.(dup|move)$/.test(id)) for (const k in a) if ((b[k] || 0) < a[k]) throw new Fault(id + ' loses ' + k.split(' ').slice(0, 2).join(' '), k);
   };
 
   // ===================================================================== the walk
