@@ -23276,10 +23276,6 @@
     "text": "Effects"
    },
    {
-    "id": "chords",
-    "text": "Chords"
-   },
-   {
     "id": "mixer",
     "text": "Mixer"
    },
@@ -23948,8 +23944,8 @@
     "text": "Playing from the keys"
    },
    {
-    "id": "the-chords-room",
-    "text": "The Chords room"
+    "id": "chords",
+    "text": "Chords"
    },
    {
     "id": "the-score-room",

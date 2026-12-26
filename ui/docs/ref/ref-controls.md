@@ -814,41 +814,6 @@ Table: Effects. Channel
 | **Pan** | 100 left to 100 right | Puts the track to the left or to the right. |
 | **A send** | 0 to 100 | Sends some of the track to a shared effect, which has its name here. |
 
-## Chords
-
-This tab holds the chords of the chosen part. The notes of the song follow them.
-
-Open it at `#chords`.
-
-Table: Chords. The chords
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **A chord** | Menu | Plays the chord, and opens its menu. |
-| **Its length** | 1 to 16 beats | Sets how long the chord lasts. |
-| **Remove** | Button | Takes the chord out. |
-
-Table: Chords. Next
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Next** | Button | Adds a chord that often follows. Edim is one in D dorian. |
-
-Table: Chords. Where they play
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Make every sound follow** | Button | Makes every track follow the chords. |
-| **Different chords** | Button | Gives this part chords of its own, when other parts share them. |
-
-Table: Chords. Rooms
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **All the chords** | Button | Opens the Chords room with this part. |
-| **Tuning** | Button | Opens the Tuning room. |
-| **Music of the world** | Button | Opens the room of scales, rhythms and chords from many places. |
-
 ## Mixer
 
 The tab **Mixer** has a strip for each track, then the groups, the shared effects and the master. **Effects** and **Sends** at the top show more of each strip.

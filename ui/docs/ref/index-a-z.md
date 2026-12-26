@@ -269,7 +269,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Chord qualities](ref-chords.md)
 - [Chord sequence](../song-format.md#chord-sequence), The song format
 - [Chord symbols](../spl-notation.md#chord-symbols), Notation in strings
-- [Chords](ref-controls.md#chords), Controls
+- [Chords](ref-keys.md#chords), Keyboard shortcuts
 - [Chords and tuning](../limits.md#chords-and-tuning), Limits
 - [Chords and voices](../chords.md)
 - [Chords from symbols](../spl-cookbook.md#chords-from-symbols), Recipes
@@ -1257,7 +1257,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The cells of this chapter](../filters.md#the-cells-of-this-chapter), Filters
 - [The changes library](lib-changes.md)
 - [The chord editor](ref-controls.md#the-chord-editor), Controls
-- [The Chords room](ref-keys.md#the-chords-room), Keyboard shortcuts
 - [The classics library](lib-classics.md)
 - [The clock shop](../clocks.md)
 - [The clockwork drum machine](../studios.md#the-clockwork-drum-machine), Studios and rooms
