@@ -1235,9 +1235,9 @@ M.SINGER_DEFAULTS = { engine: 6, voiceType: 2, choir: 1, harmony: 0, breath: 50,
 // longer one is his (singsLow in src/stellate88/Model.h is the same)
 M.singsLow = o => (M.VOICE_LEN[o.voiceType ?? 1] || 17.5) >= 16;
 /** the operator THE SINGER sings, of a patch's (Model.h, singerOf): not a choir's @returns {any} */
-M.singerOf = patch => (patch?.ops || []).find(o => o?.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine && (o.choir ?? 1) <= 1 && !((o.seng?.[0] ?? -1) >= 0));
+M.singerOf = patch => (patch?.ops || []).find((/** @type {any} */ o) => o?.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine && (o.choir ?? 1) <= 1 && !((o.seng?.[0] ?? -1) >= 0));
 /** who sings a track: 'woman', 'man' or '' */
-M.singerOn = tr => { const o = M.singerOf(tr?.patch) || (tr?.sounds || []).map(s => M.singerOf(s?.patch)).find(Boolean); return !o ? '' : M.singsLow(o) ? 'man' : 'woman'; };
+M.singerOn = tr => { const o = M.singerOf(tr?.patch) || (tr?.sounds || []).map((/** @type {any} */ s) => M.singerOf(s?.patch)).find(Boolean); return !o ? '' : M.singsLow(o) ? 'man' : 'woman'; };
 /** is a part his, by its voice type and its notes? A tenor's or a bass's is, unless most of it lies outside G2 to E4, where
  * his tunes lie: then it is hers @param {number | undefined} voiceType @param {number[]} notes */
 M.isHis = (voiceType, notes) => M.singsLow({ voiceType }) && notes.filter(n => n >= 43 && n <= 64).length * 2 >= notes.length;

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9180,
+ "count": 9179,
  "strings": [
   {
    "id": "001698d357",
@@ -217,13 +217,6 @@
    "text": "A strong wow from a bent record.",
    "at": [
     "presets/inserts:898 map:about"
-   ]
-  },
-  {
-   "id": "00d82f80df",
-   "text": "Give the third section four bars. The groove will play twice before the song comes back around.",
-   "at": [
-    "tutorials/bigger:62 map:ask"
    ]
   },
   {
@@ -662,13 +655,6 @@
    ]
   },
   {
-   "id": "0296a90729",
-   "text": "Press Show me to open Notes for Drums. The top row is the kick. Under A hit every, press Beat. Each beat now starts with a kick.",
-   "at": [
-    "tutorials/drop:11 map:ask"
-   ]
-  },
-  {
    "id": "0297b7775f",
    "text": "Each tile opens from its own centre. Change columns to 8 for five rows of eight squares.",
    "at": [
@@ -698,6 +684,13 @@
     "studios/melody-rest:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "02c859c86b",
+   "text": "Press the tempo at the top. Choose Type a tempo, write 132 and press Save.",
+   "at": [
+    "tutorials/rock:11 map:ask"
+   ]
   },
   {
    "id": "02c9a9cd3c",
@@ -850,14 +843,6 @@
    ]
   },
   {
-   "id": "03663755ad",
-   "text": "Press the part Verse on the ruler and choose Copy to vary.",
-   "at": [
-    "tutorials/acid:88 map:ask",
-    "tutorials/rock:81 map:ask"
-   ]
-  },
-  {
    "id": "038806e2ea",
    "text": "A chaotic system run fast: a storm with a low note inside.",
    "at": [
@@ -898,6 +883,13 @@
    "text": "A noisy tone falling for three seconds: play it after a drop.",
    "at": [
     "presets/texture:345 map:about"
+   ]
+  },
+  {
+   "id": "03b6807285",
+   "text": "Press + at the end of the strip. Do it twice. The copies play the same notes until you change one.",
+   "at": [
+    "tutorials/return:32 map:ask"
    ]
   },
   {
@@ -1088,6 +1080,13 @@
    "text": "VCO DECAY",
    "at": [
     "libraries/euro-voices:213 fallen(label)"
+   ]
+  },
+  {
+   "id": "0461549669",
+   "text": "The main ruler counts 16 steps per block. Three blocks fit four bars of 3/4 in the clip.",
+   "at": [
+    "tutorials/minuet:88 map:recap"
    ]
   },
   {
@@ -1351,6 +1350,14 @@
    "text": "A long note tells the listener which word matters.",
    "at": [
     "studios/words-stress:13 changing(recap)"
+   ]
+  },
+  {
+   "id": "05be6f89fc",
+   "text": "Open Mixer, then Console: it is under ⋯, or below the tracks on a phone. Under Master, press Balance levels.",
+   "at": [
+    "tutorials/acid:102 map:ask",
+    "tutorials/rock:95 map:ask"
    ]
   },
   {
@@ -1892,13 +1899,6 @@
    "text": "The ranat of Thailand is tuned near to this: seven steps of about 171 cents, with no half step anywhere.",
    "at": [
     "studios/pitch-sevens:11 ringing_bars(recap)"
-   ]
-  },
-  {
-   "id": "07d03b092d",
-   "text": "Press the tempo at the top and set it to 132.",
-   "at": [
-    "tutorials/rock:11 map:ask"
    ]
   },
   {
@@ -2772,6 +2772,13 @@
    ]
   },
   {
+   "id": "0b78522f18",
+   "text": "Press Show me for Keys in part 3, then Make this one different. Write one more note in the last beat of the first bar.",
+   "at": [
+    "tutorials/return:53 map:ask"
+   ]
+  },
+  {
    "id": "0b7d57d1f1",
    "text": "Clap along with the rim. The pattern takes two bars to repeat.",
    "at": [
@@ -3169,13 +3176,6 @@
    ]
   },
   {
-   "id": "0ce5485b6a",
-   "text": "Press Show me. Open the colored Keys tile, search for Rave chord stab, choose it and press Done. A stab is a short, sharp chord.",
-   "at": [
-    "tutorials/bigger:48 map:ask"
-   ]
-  },
-  {
    "id": "0ce991d8ac",
    "text": "Change the tune on the picture and the lengths of the rhythm. Three changes or more.",
    "at": [
@@ -3195,6 +3195,13 @@
    "text": "OF",
    "at": [
     "libraries/euro-sequence:147 pot(label)"
+   ]
+  },
+  {
+   "id": "0cf8324f7f",
+   "text": "Press Show me to open the clip of the bass. Write at least six notes on two or more rows. Start two of them on squares side by side.",
+   "at": [
+    "tutorials/acid:60 map:ask"
    ]
   },
   {
@@ -3331,6 +3338,13 @@
    "text": "Jacks in: PULSE IN. Out: OUT. Knobs: ATTACK, SUSTAIN, DECAY.",
    "at": [
     "libraries/west200-control:93 @module about"
+   ]
+  },
+  {
+   "id": "0d6e4cf576",
+   "text": "Press Show me to open the clip of the drums. In the top row, the kick, press the first step of each beat: 1, 5, 9 and 13.",
+   "at": [
+    "tutorials/acid:25 map:ask"
    ]
   },
   {
@@ -5470,13 +5484,6 @@
    "max": 180
   },
   {
-   "id": "157d845d25",
-   "text": "Press 110 bpm at the top. Drag the tempo slider to 96 beats per minute.",
-   "at": [
-    "tutorials/minuet:18 map:ask"
-   ]
-  },
-  {
    "id": "159c30d169",
    "text": "Numbers for the notes of the scale, with dots and lines",
    "at": [
@@ -6694,13 +6701,6 @@
    ]
   },
   {
-   "id": "1ae28c1408",
-   "text": "Open Notes for the bass. On a C, write a note on every other step of the first bar: eight notes, two to a beat.",
-   "at": [
-    "tutorials/rock:74 map:ask"
-   ]
-  },
-  {
    "id": "1ae4bd3d70",
    "text": "Gut stopped by the fingernails over a skin, with three dozen strings beneath that ring on.",
    "at": [
@@ -6793,13 +6793,6 @@
    "text": "stop",
    "at": [
     "studios/chance-cards:17 reaching(play)"
-   ]
-  },
-  {
-   "id": "1b48dd000a",
-   "text": "This track plays one note at a time (MONO), which is what lets one note slide into the next.",
-   "at": [
-    "tutorials/acid:56 map:recap"
    ]
   },
   {
@@ -7329,6 +7322,13 @@
    ]
   },
   {
+   "id": "1d6998fd05",
+   "text": "Use the button below to fit four repeats of your dance into the first part.",
+   "at": [
+    "tutorials/minuet:84 map:ask"
+   ]
+  },
+  {
    "id": "1d699ceb1d",
    "text": "Ten sawtooths on one key, spread right across the room.",
    "at": [
@@ -7398,6 +7398,13 @@
    "text": "A solid body, clean through its pickup, with no amplifier.",
    "at": [
     "presets/guitar:316 map:about"
+   ]
+  },
+  {
+   "id": "1d945eee7a",
+   "text": "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Rave chord stab, choose it and press Use on Keys. A stab is a short, sharp chord.",
+   "at": [
+    "tutorials/bigger:48 map:ask"
    ]
   },
   {
@@ -8280,13 +8287,6 @@
    ]
   },
   {
-   "id": "20eb7ab7e4",
-   "text": "Open Video and press Add, in the scene. The scenes that are there already can stay.",
-   "at": [
-    "tutorials/mirror:12 map:ask"
-   ]
-  },
-  {
    "id": "20ed40ab21",
    "text": "A verse, then the chorus",
    "at": [
@@ -8638,13 +8638,6 @@
    "text": "The roughest place",
    "at": [
     "studios/sound-rough:15 measuring(goal)"
-   ]
-  },
-  {
-   "id": "22243ff8f5",
-   "text": "Open Sound for Keys and press the name of its sound. Search for Electric guitar, model, then Done.",
-   "at": [
-    "tutorials/rock:53 map:ask"
    ]
   },
   {
@@ -9924,6 +9917,13 @@
    ]
   },
   {
+   "id": "26cab8d742",
+   "text": "Press Show me for Drums in the middle part. Press Make this one different. Press ⋯ beside the kick and choose Clear the row.",
+   "at": [
+    "tutorials/drop:50 map:ask"
+   ]
+  },
+  {
    "id": "26d5459125",
    "text": "Metallic",
    "at": [
@@ -10525,6 +10525,13 @@
    ]
   },
   {
+   "id": "2950e6bf82",
+   "text": "Still in the second scene, press the menu beside Comes in by and choose something else.",
+   "at": [
+    "tutorials/mirror:47 map:ask"
+   ]
+  },
+  {
    "id": "29556d67c6",
    "text": "HOLD 2, CLOCK 1, CLOCK 2.",
    "at": [
@@ -10649,6 +10656,13 @@
    "text": "EURO RATCHET",
    "at": [
     "libraries/euro-tools:293 @module"
+   ]
+  },
+  {
+   "id": "29cccf6bbf",
+   "text": "Under In this scene, press Circle. Then, under Where it is, drag it as far from the right side as the first is from the left.",
+   "at": [
+    "tutorials/mirror:40 map:ask"
    ]
   },
   {
@@ -10829,6 +10843,13 @@
    "max": 180
   },
   {
+   "id": "2a4597807b",
+   "text": "Press the tempo at the top. Choose Type a tempo, write 96 and press Save.",
+   "at": [
+    "tutorials/minuet:18 map:ask"
+   ]
+  },
+  {
    "id": "2a46c87e0d",
    "text": "Press NEW BED and listen to the same tune over other chords, then NEXT.",
    "at": [
@@ -10856,6 +10877,13 @@
     "racks/walnut-piston:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "2a7abd026c",
+   "text": "This track plays one note at a time, which is what lets one note slide into the next.",
+   "at": [
+    "tutorials/acid:56 map:recap"
+   ]
   },
   {
    "id": "2a84e5c662",
@@ -11266,6 +11294,13 @@
    ]
   },
   {
+   "id": "2c2d02d010",
+   "text": "Stop playback. Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars. The buttons over the notes change only the pattern.",
+   "at": [
+    "tutorials/drop:31 map:ask"
+   ]
+  },
+  {
    "id": "2c2d2b559e",
    "text": "The modelled grand with hard hammers.",
    "at": [
@@ -11307,6 +11342,13 @@
    "text": "Add episode 1 and the refrain once more.",
    "at": [
     "studios/form-rondo:15 ordering(ask)"
+   ]
+  },
+  {
+   "id": "2c578f1c91",
+   "text": "Press Show me to open Video, then press Add, beside Copy. The scenes that are there already can stay.",
+   "at": [
+    "tutorials/mirror:12 map:ask"
    ]
   },
   {
@@ -11774,6 +11816,13 @@
    "text": "Wider noise",
    "at": [
     "studios/sound-masking:13 setting(goal)"
+   ]
+  },
+  {
+   "id": "2dfdee8257",
+   "text": "Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars.",
+   "at": [
+    "tutorials/return:25 map:ask"
    ]
   },
   {
@@ -12311,13 +12360,6 @@
     "transitions/ratchet:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "2fef9bc9e9",
-   "text": "Section 2 has a pattern of its own now. Section 1 still plays the first.",
-   "at": [
-    "tutorials/acid:98 map:recap"
-   ]
   },
   {
    "id": "2ff2945281",
@@ -13215,6 +13257,13 @@
    ]
   },
   {
+   "id": "3313f8c924",
+   "text": "Press Show me to open the devices of Keys. Press Replace and search for Electric guitar, model. Choose it and press Use on Keys.",
+   "at": [
+    "tutorials/rock:53 map:ask"
+   ]
+  },
+  {
    "id": "331ee533f4",
    "text": "Fat supersaw analog, FM punch.",
    "at": [
@@ -13405,13 +13454,6 @@
    "text": "The kick drum is the lungs.",
    "at": [
     "presets/wild:113 sound(about)"
-   ]
-  },
-  {
-   "id": "33bbb86ba2",
-   "text": "Open Notes for Keys and press any row inside the first beat. That writes a note.",
-   "at": [
-    "tutorials/return:11 map:ask"
    ]
   },
   {
@@ -15231,13 +15273,6 @@
    ]
   },
   {
-   "id": "3a412b6c39",
-   "text": "In part 1, open the notes of the guitar and press Make this one different, so part 2 keeps its chord. Then choose its notes and press Remove.",
-   "at": [
-    "tutorials/rock:88 map:ask"
-   ]
-  },
-  {
    "id": "3a4829d960",
    "text": "Two steel drums and their bell. C low, D sharp high, C sharp and E on the rim too, F the shell, F sharp the bell.",
    "at": [
@@ -15823,6 +15858,13 @@
     "studios/chords-leading:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "3c2a4192c5",
+   "text": "Choose Accent, beside Slide, and draw a bar up under a different beat.",
+   "at": [
+    "tutorials/acid:74 map:ask"
+   ]
   },
   {
    "id": "3c345dc0de",
@@ -16736,17 +16778,17 @@
    ]
   },
   {
-   "id": "4024430fba",
-   "text": "Press Add Dropify below. To use it in any song, open the section before the drop and choose Transition, then Dropify under Rises.",
-   "at": [
-    "tutorials/bigger:25 map:ask"
-   ]
-  },
-  {
    "id": "4030c37d16",
    "text": "Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir",
    "at": [
     "libraries/universal-gm:519 control(tip)"
+   ]
+  },
+  {
+   "id": "403353e81d",
+   "text": "Press Show me to open the clip of Keys. Press any row inside the first beat. That writes a note.",
+   "at": [
+    "tutorials/return:11 map:ask"
    ]
   },
   {
@@ -16819,6 +16861,13 @@
    "text": "Hold a note and listen to a single steady pitch.",
    "at": [
     "voices/sine:1 header"
+   ]
+  },
+  {
+   "id": "408fba4204",
+   "text": "Press Show me, then Replace. Search for String quartet and choose String quartet, model. Press Use on Lead.",
+   "at": [
+    "tutorials/minuet:54 map:ask"
    ]
   },
   {
@@ -17207,6 +17256,13 @@
    ]
   },
   {
+   "id": "42126ac326",
+   "text": "Press the tempo at the top. Choose Type a tempo, write 124 and press Save.",
+   "at": [
+    "tutorials/acid:11 map:ask"
+   ]
+  },
+  {
    "id": "42146c0c68",
    "text": "One string",
    "at": [
@@ -17254,6 +17310,13 @@
     "pictures/80-tunnel:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "42500436b2",
+   "text": "Press Show me for Bass in the middle part. Press Make this one different (on a phone it is under ⋯). Press the bass note, then Remove.",
+   "at": [
+    "tutorials/drop:43 map:ask"
+   ]
   },
   {
    "id": "42597b393a",
@@ -18638,13 +18701,6 @@
    "max": 180
   },
   {
-   "id": "47b040861b",
-   "text": "Press Show me to open Notes for Bass. Start a low note in the first square. Drag right to hold it for a beat.",
-   "at": [
-    "tutorials/drop:18 map:ask"
-   ]
-  },
-  {
    "id": "47b2151f70",
    "text": "A pipe with three strings at its mouth.",
    "at": [
@@ -19294,6 +19350,13 @@
    ]
   },
   {
+   "id": "4a87680a32",
+   "text": "Press Show me to open the devices of Bass. Press Replace and search for Picked bass, model. Choose it and press Use on Bass.",
+   "at": [
+    "tutorials/rock:67 map:ask"
+   ]
+  },
+  {
    "id": "4a8a54fe9a",
    "text": "Towers",
    "at": [
@@ -19926,13 +19989,6 @@
    ]
   },
   {
-   "id": "4d1a010492",
-   "text": "Press Show me, then the colored sound tile for Keys. Search for Harpsichord and choose Harpsichord, model. Press Done.",
-   "at": [
-    "tutorials/minuet:32 map:ask"
-   ]
-  },
-  {
    "id": "4d1cd7bf6b",
    "text": "A fourth note on top, which can lean or can rest",
    "at": [
@@ -20522,13 +20578,6 @@
    "text": "280 Hz: twice 440, less 600. It is called a difference tone, or a combination tone.",
    "at": [
     "studios/sound-difference:17 matching(recap)"
-   ]
-  },
-  {
-   "id": "4fa005a75b",
-   "text": "In Order, press the first of your two scenes. Then make it 2 bars long.",
-   "at": [
-    "tutorials/mirror:54 map:ask"
    ]
   },
   {
@@ -21640,13 +21689,6 @@
    ]
   },
   {
-   "id": "536f42f953",
-   "text": "Press Less to put the transforms away. In part 2, open the notes of the bass and press Make this one different. Then add a note or take one out.",
-   "at": [
-    "tutorials/acid:95 map:ask"
-   ]
-  },
-  {
    "id": "537cc2b5e5",
    "text": "Quintet Frost",
    "at": [
@@ -22225,13 +22267,6 @@
    "text": "Tap a section to edit it or cue it for the next bar.",
    "at": [
     "studios/acid:37 map:hints"
-   ]
-  },
-  {
-   "id": "556d448018",
-   "text": "Press Show me, then the colored sound tile for Lead. Search for String quartet and choose String quartet, model. Press Done.",
-   "at": [
-    "tutorials/minuet:54 map:ask"
    ]
   },
   {
@@ -23427,13 +23462,6 @@
    "max": 180
   },
   {
-   "id": "5a7970fb57",
-   "text": "Open Drums in the middle part. Press Make this one different. On the kick row, press Clear under A hit every.",
-   "at": [
-    "tutorials/drop:50 map:ask"
-   ]
-  },
-  {
    "id": "5a7c269061",
    "text": "In a textbook of that time each of these had to resolve. Debussy and others let them float by, as colours.",
    "at": [
@@ -24038,13 +24066,6 @@
     "racks/eurorack-swarm:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "5c84c61847",
-   "text": "Along in Pictures, change Loops to Shapes, then press Circle.",
-   "at": [
-    "tutorials/mirror:19 map:ask"
-   ]
   },
   {
    "id": "5c8ed1e354",
@@ -25389,6 +25410,13 @@
    ]
   },
   {
+   "id": "6148b740c6",
+   "text": "Give the third part four bars. The groove will play twice before the song comes back around.",
+   "at": [
+    "tutorials/bigger:62 map:ask"
+   ]
+  },
+  {
    "id": "616595fd13",
    "text": "WEST COAST: ",
    "at": [
@@ -25896,6 +25924,13 @@
     "loss/disc:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6317d01574",
+   "text": "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Harpsichord and choose Harpsichord, model. Press Use on Keys.",
+   "at": [
+    "tutorials/minuet:32 map:ask"
+   ]
   },
   {
    "id": "631af36503",
@@ -26698,6 +26733,13 @@
    "text": "Turn the second player upside down.",
    "at": [
     "studios/chance-round:15 reaching(ask)"
+   ]
+  },
+  {
+   "id": "65e71773ad",
+   "text": "Press Show me for the guitar in part 1. Press Make this one different (on a phone it is under ⋯), so part 2 keeps its chord. Then press each note, and Remove.",
+   "at": [
+    "tutorials/rock:88 map:ask"
    ]
   },
   {
@@ -28626,13 +28668,6 @@
    "max": 180
   },
   {
-   "id": "6d4de6f429",
-   "text": "Choose Accent, beside Slide, and draw a bar up under a different note.",
-   "at": [
-    "tutorials/acid:74 map:ask"
-   ]
-  },
-  {
    "id": "6d50f30f8e",
    "text": "ORRERY",
    "at": [
@@ -30249,6 +30284,13 @@
    ]
   },
   {
+   "id": "72d72e818a",
+   "text": "Press Show me, then Make this one different. Keep the first bass note. Add a low note at the start of each remaining beat, on two rows or more. Scroll right for the last one.",
+   "at": [
+    "tutorials/drop:71 map:ask"
+   ]
+  },
+  {
    "id": "72d884d122",
    "text": "Twin shells, snappy HP noise.",
    "at": [
@@ -30341,6 +30383,13 @@
    "max": 180
   },
   {
+   "id": "7345b1ff10",
+   "text": "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Club kit. Choose it and press Use on Drums.",
+   "at": [
+    "tutorials/acid:18 map:ask"
+   ]
+  },
+  {
    "id": "7356f1fee0",
    "text": "Put the player where you want. Change two things.",
    "at": [
@@ -30418,6 +30467,13 @@
     "theory/rumba-clave-3-2:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "7389e53123",
+   "text": "Press Show me to open the clip of Drums. The top row is the kick. Press ⋯ beside its name and choose Fill every beat. Each beat now starts with a kick.",
+   "at": [
+    "tutorials/drop:11 map:ask"
+   ]
   },
   {
    "id": "738d631f44",
@@ -30582,6 +30638,13 @@
    ]
   },
   {
+   "id": "743fc15240",
+   "text": "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Room kit, model. Choose it and press Use on Drums.",
+   "at": [
+    "tutorials/rock:18 map:ask"
+   ]
+  },
+  {
    "id": "74421bebf6",
    "text": "Move a point through a cube of waves, then of chords and of drums",
    "at": [
@@ -30604,13 +30667,6 @@
     "studios/melody-phrase:9 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "74677ccd75",
-   "text": "Open Notes for Drums. In the top row, the kick, press the first step of each beat: 1, 5, 9 and 13.",
-   "at": [
-    "tutorials/acid:25 map:ask"
-   ]
   },
   {
    "id": "746dbd9ed4",
@@ -30867,13 +30923,6 @@
    "max": 180
   },
   {
-   "id": "7562be389e",
-   "text": "In part 3, open the notes of Keys and press Make this one different. Write one more note in the last beat of the first bar.",
-   "at": [
-    "tutorials/return:53 map:ask"
-   ]
-  },
-  {
    "id": "757a32aefa",
    "text": "One arrow out of each note, so nothing is left to chance. It can only repeat you.",
    "at": [
@@ -30892,13 +30941,6 @@
    "text": "Synth bass filter cutoff",
    "at": [
     "libraries/gm-bank:508 control(tip)"
-   ]
-  },
-  {
-   "id": "75880a8198",
-   "text": "Stop. Press Show me. Tap the kick name on the left. In the Loud strip below the grid, drag across all eight kicks at about half height. Leave the master volume alone.",
-   "at": [
-    "tutorials/bigger:18 map:ask"
    ]
   },
   {
@@ -31094,13 +31136,6 @@
    "text": "Make another",
    "at": [
     "libraries/genre-ears:93 step(goal)"
-   ]
-  },
-  {
-   "id": "764fa9b3f4",
-   "text": "Press the part again and choose Copy to vary. Do it twice. The copies play the same notes until you change one.",
-   "at": [
-    "tutorials/return:32 map:ask"
    ]
   },
   {
@@ -31944,6 +31979,13 @@
    "max": 180
   },
   {
+   "id": "796a223467",
+   "text": "Press Show me for the bass in part 2, then Make this one different. Add a note or take one out.",
+   "at": [
+    "tutorials/acid:95 map:ask"
+   ]
+  },
+  {
    "id": "7973f8facd",
    "text": "Diag R",
    "at": [
@@ -32436,13 +32478,6 @@
    "text": "EURO DRUM88",
    "at": [
     "libraries/euro-voices:184 @module"
-   ]
-  },
-  {
-   "id": "7ba7dc1e0e",
-   "text": "Open Notes for the guitar. On the first step, write a C, and a G seven rows above it.",
-   "at": [
-    "tutorials/rock:60 map:ask"
    ]
   },
   {
@@ -33066,6 +33101,13 @@
    ]
   },
   {
+   "id": "7dcab3a57b",
+   "text": "Press + at the end of the strip. It adds a copy of the last part, with the same notes. Press it again, so that you have three parts.",
+   "at": [
+    "tutorials/drop:37 map:ask"
+   ]
+  },
+  {
    "id": "7dcabe23ba",
    "text": "Under each bar hangs a gourd with a small hole. A thin film over the hole hums, and it was once taken from a spider's nest.",
    "at": [
@@ -33301,13 +33343,6 @@
    "text": "Six fits into twelve, so all gaps are alike. You can no longer hear where the ring begins.",
    "at": [
     "studios/chance-even:16 reaching(recap)"
-   ]
-  },
-  {
-   "id": "7e94e6188c",
-   "text": "Open Sound for Bass and press the name of its sound. Search for Picked bass, model, then Done.",
-   "at": [
-    "tutorials/rock:67 map:ask"
    ]
   },
   {
@@ -33681,6 +33716,13 @@
    "max": 40
   },
   {
+   "id": "8008e1441b",
+   "text": "Press Show me to open the clip of Bass. Start a low note in the first square. Drag right to hold it for a beat.",
+   "at": [
+    "tutorials/drop:18 map:ask"
+   ]
+  },
+  {
    "id": "801323a189",
    "text": "Four waves at once from one oscillator. TUNE is times the key; KEYS off runs it at RATE. V/OCT and FM move its pitch in",
    "at": [
@@ -33901,13 +33943,6 @@
     "wipes/13-blinds:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "80e1fb291d",
-   "text": "Open Sound for Bass and press the name of its sound. Under Bass, choose Acid bass, then Done.",
-   "at": [
-    "tutorials/acid:53 map:ask"
-   ]
   },
   {
    "id": "80efa35ba9",
@@ -34734,6 +34769,13 @@
    ]
   },
   {
+   "id": "8467925e71",
+   "text": "Press More (on a phone, ⋯), then Transforms, then Slide. Draw a bar up in the lane under the notes. It slides the notes of that beat.",
+   "at": [
+    "tutorials/acid:67 map:ask"
+   ]
+  },
+  {
    "id": "846b559f0c",
    "text": "Three bands lock into the station mark. Let the last colour land before the call letters appear.",
    "at": [
@@ -34971,13 +35013,6 @@
    "text": "A CUBE OF WAVES",
    "at": [
     "lessons/cube:6 lesson(title)"
-   ]
-  },
-  {
-   "id": "8556c1ff85",
-   "text": "Open Sound for Drums and press Change the kit. Search for Room kit, model, then Done.",
-   "at": [
-    "tutorials/rock:18 map:ask"
    ]
   },
   {
@@ -35728,13 +35763,6 @@
    ]
   },
   {
-   "id": "88409f0534",
-   "text": "Open Bass in the middle part. Press Make this one different. Select the bass note and press Remove until the middle is empty.",
-   "at": [
-    "tutorials/drop:43 map:ask"
-   ]
-  },
-  {
    "id": "88442b32f7",
    "text": "Hear one chart on three instruments.",
    "at": [
@@ -36246,6 +36274,13 @@
    "text": "Jacks in: IN 1, BY 1, IN 2, BY 2. Out: OUT 1, OUT 2. Knobs: DEPTH 1, DEPTH 2.",
    "at": [
     "libraries/hundred:141 @module about"
+   ]
+  },
+  {
+   "id": "8a3ec2f4c7",
+   "text": "Stop. Press Show me. Tap the kick name on the left. In the Loudness strip below the grid, drag across all eight kicks at about half height. Leave the master volume alone.",
+   "at": [
+    "tutorials/bigger:18 map:ask"
    ]
   },
   {
@@ -37158,6 +37193,13 @@
    ]
   },
   {
+   "id": "8d2b3a776a",
+   "text": "Press Copy, beside Add, to get another scene like it.",
+   "at": [
+    "tutorials/mirror:33 map:ask"
+   ]
+  },
+  {
    "id": "8d368804e5",
    "text": "Three pulses, then again. Tap its loud first note.",
    "at": [
@@ -37723,13 +37765,6 @@
     "racks/quintet-octaves:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "8f4c08b108",
-   "text": "In the new scene, press the circle in the list. Drag it as far from the right side as the first is from the left.",
-   "at": [
-    "tutorials/mirror:40 map:ask"
-   ]
   },
   {
    "id": "8f4ccd7710",
@@ -39024,6 +39059,13 @@
    ]
   },
   {
+   "id": "93f285f74e",
+   "text": "Press Add Dropify below. In any song, choose Transitions under Lanes and press + at the end of the part before the drop. Dropify is under Rises.",
+   "at": [
+    "tutorials/bigger:25 map:ask"
+   ]
+  },
+  {
    "id": "93f8827c10",
    "text": "In the bass",
    "at": [
@@ -40039,13 +40081,6 @@
    ]
   },
   {
-   "id": "96fb841e7c",
-   "text": "Open Sound for Drums and press Change the kit. Under Electronic kit, choose Club kit, then Done.",
-   "at": [
-    "tutorials/acid:18 map:ask"
-   ]
-  },
-  {
    "id": "96ff546c30",
    "text": "A fourth above the bass sounds unsettled in this exercise.",
    "at": [
@@ -40680,6 +40715,22 @@
    ]
   },
   {
+   "id": "996fcbffb3",
+   "text": "Press + at the end of the strip above Chords. It adds a copy of Verse.",
+   "at": [
+    "tutorials/acid:88 map:ask",
+    "tutorials/minuet:92 map:ask",
+    "tutorials/rock:81 map:ask"
+   ]
+  },
+  {
+   "id": "9972862f5a",
+   "text": "Bright is how much of the top gets through. Playing it by hand is the sound of acid house.",
+   "at": [
+    "tutorials/acid:84 map:recap"
+   ]
+  },
+  {
    "id": "9976498bc5",
    "text": "KICK",
    "at": [
@@ -41029,13 +41080,6 @@
    "at": [
     "instruments/bowed-bar:12 control(tip)",
     "instruments/bowed-plate:7 knob(tip)"
-   ]
-  },
-  {
-   "id": "9accc0d614",
-   "text": "Press Copy, in the scene, to get another like it.",
-   "at": [
-    "tutorials/mirror:33 map:ask"
    ]
   },
   {
@@ -41662,13 +41706,6 @@
     "effects/pitch-fix:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "9d7f9ad322",
-   "text": "Set the song to 3/4. Count ONE, two, three. Each bar in Notes now has three beats, with four squares per beat.",
-   "at": [
-    "tutorials/minuet:11 map:ask"
-   ]
   },
   {
    "id": "9d80af9930",
@@ -43598,13 +43635,6 @@
    ]
   },
   {
-   "id": "a511e6367b",
-   "text": "CUT is how much of the top gets through. Playing it by hand is the sound of acid house.",
-   "at": [
-    "tutorials/acid:84 map:recap"
-   ]
-  },
-  {
    "id": "a515b191c1",
    "text": "It still wanders, but it comes back. That is what a home note does in a tune.",
    "at": [
@@ -44392,14 +44422,6 @@
    ]
   },
   {
-   "id": "a7eb572520",
-   "text": "Open Mix. At its far end, under Whole song, press Balance it for me.",
-   "at": [
-    "tutorials/acid:102 map:ask",
-    "tutorials/rock:95 map:ask"
-   ]
-  },
-  {
    "id": "a7f39d19b1",
    "text": "Play 2-3 on the rim. Hit two and three first, then one, the and of two, and four. Add two or more tom hits per bar.",
    "at": [
@@ -45061,13 +45083,6 @@
    "text": "The roll speeds up. The last beat of silence makes room for the impact.",
    "at": [
     "tutorials/drop:60 map:recap"
-   ]
-  },
-  {
-   "id": "aa695b2248",
-   "text": "Press Verse in the black strip above Drums and choose Copy to vary.",
-   "at": [
-    "tutorials/minuet:92 map:ask"
    ]
   },
   {
@@ -46096,6 +46111,13 @@
    "max": 40
   },
   {
+   "id": "ae93e8729b",
+   "text": "Listen for the quiet kick, the roll and the gap. The clap and the stab arrive with the bass. Choose Transitions under Lanes, remove Dropify, and use Undo to compare.",
+   "at": [
+    "tutorials/bigger:8 map:finish"
+   ]
+  },
+  {
    "id": "aec3584a8c",
    "text": "Find the place where it feels good, between 10 and 30 thousandths.",
    "at": [
@@ -46279,6 +46301,13 @@
    "text": "G stays plain here, a whole step under home. Much folk song and rock comes home this way, and wants no leading note.",
    "at": [
     "studios/chords-leading:15 filling(recap)"
+   ]
+  },
+  {
+   "id": "af3a70ebf0",
+   "text": "Part 2 has a pattern of its own now. Part 1 still plays the first.",
+   "at": [
+    "tutorials/acid:98 map:recap"
    ]
   },
   {
@@ -47008,13 +47037,6 @@
    "text": "Start somewhere else",
    "at": [
     "studios/pitch-sevens:12 shifting(goal)"
-   ]
-  },
-  {
-   "id": "b20d705857",
-   "text": "Open Sound for the bass. While the song plays, turn Bright a long way down and back up.",
-   "at": [
-    "tutorials/acid:81 map:ask"
    ]
   },
   {
@@ -47774,13 +47796,6 @@
    ]
   },
   {
-   "id": "b4db00e621",
-   "text": "Press Verse in the black strip and choose Copy to vary. Open the first section again and repeat until you have three parts.",
-   "at": [
-    "tutorials/drop:37 map:ask"
-   ]
-  },
-  {
    "id": "b4df91cfe3",
    "text": ", then ",
    "at": [
@@ -47841,6 +47856,13 @@
     "racks/orrery-bronze:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "b51484e5da",
+   "text": "Press Show me to open the devices of the bass. While the song plays, turn Bright a long way down and back up.",
+   "at": [
+    "tutorials/acid:81 map:ask"
+   ]
   },
   {
    "id": "b51e6c6e5a",
@@ -50111,10 +50133,10 @@
    ]
   },
   {
-   "id": "bd3a2f23ef",
-   "text": "Press Show me, then the colored sound tile for Bass. Search for Cello and choose Cello, model. Press Done.",
+   "id": "bd3dc78ac6",
+   "text": "Press Show me to open the devices of Bass. Press Replace and search for Acid bass. Choose it and press Use on Bass.",
    "at": [
-    "tutorials/minuet:69 map:ask"
+    "tutorials/acid:53 map:ask"
    ]
   },
   {
@@ -50964,13 +50986,6 @@
    ]
   },
   {
-   "id": "c08ac47e7a",
-   "text": "Press the tempo at the top and set it to 124.",
-   "at": [
-    "tutorials/acid:11 map:ask"
-   ]
-  },
-  {
    "id": "c0a01a71a3",
    "text": "SHIFT Hz times RANGE (0.01 for a slow sweep, up to 10), moved in octaves by EXP CV and in Hz by LIN CV (100 Hz a",
    "at": [
@@ -51269,13 +51284,6 @@
    ]
   },
   {
-   "id": "c181e9ce5d",
-   "text": "Open Notes for Drums. In the kick row, press steps 1, 9 and 11: beat 1, beat 3 and just after it.",
-   "at": [
-    "tutorials/rock:25 map:ask"
-   ]
-  },
-  {
    "id": "c18efbe27c",
    "text": "Tap the notes of Frère Jacques with the first voice.",
    "at": [
@@ -51309,6 +51317,13 @@
    "text": "Warm flared horn recording, analog weight.",
    "at": [
     "presets/recipes:123 map:about"
+   ]
+  },
+  {
+   "id": "c1c2cb5202",
+   "text": "In Order, press the first of your two scenes. Then press 2, beside Bars.",
+   "at": [
+    "tutorials/mirror:54 map:ask"
    ]
   },
   {
@@ -52951,13 +52966,6 @@
    "max": 180
   },
   {
-   "id": "c81f11aa70",
-   "text": "Listen for the quiet kick, the roll and the gap. The clap and the stab arrive with the bass. Try removing Dropify in Transitions and use Undo to compare.",
-   "at": [
-    "tutorials/bigger:8 map:finish"
-   ]
-  },
-  {
    "id": "c8201ee7b8",
    "text": "frequency through zero (FM INDEX) and its level (AM INDEX). The principal's sine is folded by the timbre section:",
    "at": [
@@ -53846,6 +53854,13 @@
    "max": 40
   },
   {
+   "id": "cb9727aa78",
+   "text": "Press Show me for Keys in part 2. Press Make this one different (on a phone it is under ⋯). Then press the note, and Remove.",
+   "at": [
+    "tutorials/return:39 map:ask"
+   ]
+  },
+  {
    "id": "cb9abb6fe7",
    "text": "The 1004: one oscillator, five waves at once, and a mix of them made in the module, each level from full to full",
    "at": [
@@ -54088,6 +54103,13 @@
    "max": 40
   },
   {
+   "id": "ccb338b39e",
+   "text": "Press Show me to open the clip of the bass. On a C, write a note on every other step of the first bar: eight notes, two to a beat.",
+   "at": [
+    "tutorials/rock:74 map:ask"
+   ]
+  },
+  {
    "id": "ccba18b086",
    "text": "The whole mix",
    "at": [
@@ -54188,13 +54210,6 @@
    "text": "Close, squelch, snap, slide, accent, sweep: that is the acid line. Now a second box to answer it.",
    "at": [
     "studios/acid-line:79 step(recap)"
-   ]
-  },
-  {
-   "id": "cd217c0969",
-   "text": "Use the button below to fit four repeats of your dance into the first section.",
-   "at": [
-    "tutorials/minuet:84 map:ask"
    ]
   },
   {
@@ -54321,13 +54336,6 @@
    ]
   },
   {
-   "id": "cd928f152c",
-   "text": "The main ruler counts 16 steps per block. Three blocks fit four bars of 3/4 in Notes.",
-   "at": [
-    "tutorials/minuet:88 map:recap"
-   ]
-  },
-  {
    "id": "cd9706c8a8",
    "text": "Hold the iso",
    "at": [
@@ -54390,6 +54398,13 @@
    "text": "More rhymes",
    "at": [
     "studios/words-flow:14 choosing(goal)"
+   ]
+  },
+  {
+   "id": "cdda2fc173",
+   "text": "Press Show me to open the clip of the drums. In the kick row, press steps 1, 9 and 11: beat 1, beat 3 and just after it.",
+   "at": [
+    "tutorials/rock:25 map:ask"
    ]
   },
   {
@@ -55008,6 +55023,20 @@
    ]
   },
   {
+   "id": "d001fadd9a",
+   "text": "Press Show me, then Replace. Search for Cello and choose Cello, model. Press Use on Bass.",
+   "at": [
+    "tutorials/minuet:69 map:ask"
+   ]
+  },
+  {
+   "id": "d00d9b172b",
+   "text": "Press Show me to open the clip of the guitar. On the first step, write a C, and a G seven rows above it.",
+   "at": [
+    "tutorials/rock:60 map:ask"
+   ]
+  },
+  {
    "id": "d01195ca55",
    "text": "Hear the complex oscillator",
    "at": [
@@ -55571,13 +55600,6 @@
    "text": "A second voice a fifth up.",
    "at": [
     "presets/fx:215 map:about"
-   ]
-  },
-  {
-   "id": "d1fa945724",
-   "text": "In part 2, open the notes of Keys and press Make this one different. Then choose the note and press Remove.",
-   "at": [
-    "tutorials/return:39 map:ask"
    ]
   },
   {
@@ -56786,13 +56808,6 @@
    ]
   },
   {
-   "id": "d63c3ee529",
-   "text": "Press Show me, then Make this one different. Keep the first bass note. Add a low note at the start of each remaining beat. Use at least two different rows.",
-   "at": [
-    "tutorials/drop:71 map:ask"
-   ]
-  },
-  {
    "id": "d641a02818",
    "text": ": one player for several ",
    "at": [
@@ -56804,6 +56819,13 @@
    "text": "It falls half way between kenong strokes, and stays silent the first time, just after the great gong.",
    "at": [
     "studios/rhythm-colotomy:13 tapping(recap)"
+   ]
+  },
+  {
+   "id": "d667903b89",
+   "text": "Set the song to 3/4. Count ONE, two, three. Each bar in the clip now has three beats, with four squares per beat.",
+   "at": [
+    "tutorials/minuet:11 map:ask"
    ]
   },
   {
@@ -57605,6 +57627,13 @@
    "text": "Narrow the fifths",
    "at": [
     "studios/pitch-comma:14 sizing(goal)"
+   ]
+  },
+  {
+   "id": "d917e2bf9a",
+   "text": "Press Show me for the third part, then Make this one different. Add open hats on row 5, Club open, halfway between kicks. Start in the third square and repeat every four squares.",
+   "at": [
+    "tutorials/drop:64 map:ask"
    ]
   },
   {
@@ -59099,13 +59128,6 @@
    ]
   },
   {
-   "id": "deb36da0e7",
-   "text": "Press Show me for the third part, then Make this one different. Add open hats on row 5 halfway between kicks. Start in the third square and repeat every four squares.",
-   "at": [
-    "tutorials/drop:64 map:ask"
-   ]
-  },
-  {
    "id": "deb5014c5b",
    "text": "Keep the voices in order. Avoid crossing a neighbor or moving past the note your neighbor just sang.",
    "at": [
@@ -60352,6 +60374,13 @@
    ]
   },
   {
+   "id": "e3a36991a1",
+   "text": "Scroll down to Pictures. Change Loops to Shapes, then press Circle.",
+   "at": [
+    "tutorials/mirror:19 map:ask"
+   ]
+  },
+  {
    "id": "e3a756ff46",
    "text": "Short notes with gaps leave room for the kick. Two rows are enough for a line.",
    "at": [
@@ -61527,13 +61556,6 @@
    ]
   },
   {
-   "id": "e7d35554ee",
-   "text": "Open Notes for the bass. Write at least six notes on two or more rows, with two of them side by side.",
-   "at": [
-    "tutorials/acid:60 map:ask"
-   ]
-  },
-  {
    "id": "e7dbd758eb",
    "text": "Beacon",
    "at": [
@@ -61810,13 +61832,6 @@
     "theory/low-and-high-thirds:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "e903ebea18",
-   "text": "Stop playback. Press Verse in the black strip above Drums. Choose 2 bars in that menu. The buttons by Notes change only the pattern.",
-   "at": [
-    "tutorials/drop:31 map:ask"
-   ]
   },
   {
    "id": "e90c20a6c5",
@@ -62860,13 +62875,6 @@
    ]
   },
   {
-   "id": "ec5cf4d1d9",
-   "text": "Still in the second scene, press Comes in by and choose something else.",
-   "at": [
-    "tutorials/mirror:47 map:ask"
-   ]
-  },
-  {
    "id": "ec651e35ff",
    "text": "Read down",
    "at": [
@@ -63162,13 +63170,6 @@
    "text": "Plays the four chords of a great many pop songs.",
    "at": [
     "presets/mangles:89 map:about"
-   ]
-  },
-  {
-   "id": "ed975f927c",
-   "text": "Press More, then Transforms, then Slide. Draw a bar up in the lane under the notes, below one of them.",
-   "at": [
-    "tutorials/acid:67 map:ask"
    ]
   },
   {
@@ -63521,13 +63522,6 @@
    "text": "A compressor with no memory. It squeezes one half of the wave and leaves the other alone.",
    "at": [
     "effects/half-squash:6 about"
-   ]
-  },
-  {
-   "id": "eed23f5771",
-   "text": "Press the part Verse on the ruler, over the song, and choose 2 bars. Dragging its right edge does the same.",
-   "at": [
-    "tutorials/return:25 map:ask"
    ]
   },
   {

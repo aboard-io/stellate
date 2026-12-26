@@ -93,7 +93,10 @@ try {
       assert((await see()).size[0] > a.size[0] * 1.2, why + 'the buttons change the size');
       await p.locator('.draw [data-k=zoomfit]').tap();
       await p.waitForTimeout(300);
-      assert.deepEqual((await see()).size, a.size);
+      // (Fit: the clip from end to end, which is less than a finger has at first, with its rows as high as they were)
+      const fit = await see();
+      assert.equal(fit.end, 0, why + 'Fit has the whole clip in the window');
+      assert(fit.size[0] <= a.size[0] && fit.size[1] === a.size[1], why + JSON.stringify([fit.size, a.size]));
     }
     await context.close();
   }

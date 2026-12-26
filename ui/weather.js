@@ -333,7 +333,8 @@ function mount(el, host) {
     boltSide = 0;
     t = k;
     box.dataset.track = t;
-    if (index() < 0) run('weather.use');
+    // (it is on the track to be seen, and stays there once something in it is changed, or Use is pressed)
+    if (index() < 0) root.S88Doc.look(msg('weather-use'), () => run('weather.use'));
   }
   el.replaceChildren(box);
 

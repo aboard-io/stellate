@@ -1,10 +1,13 @@
 // WHAT A ROOM MAY ASK OF THE PAGE IT IS IN (ui/room.html): a studio, a lab or a rack is mounted with this as its host. The song, its
 // commands and the engine are the page's own (UP), so a room's notes and changes are the song's. Defines S88RoomHost:
 //   await open(id, el, up)     the room ID (studio:acid, lab:drone, rack:acid-box, track:2 the studio on that track) in EL
+//   leave()                    it is about to be closed: once, while it can still act
 (function (root) {
 'use strict';
 const msg = window.S88L10n.t;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = v => JSON.parse(JSON.stringify(v));
+/** a turn of a knob is ended, and what plays stops */
+let leaving = () => {};
 async function open(id, el, up) {
   const M = up.S88, O = up.S88Ops, page = up.S88Surface.page, g = page.g, song = () => M.song, now = () => clamp(g.U.t || 0, 0, song().tracks.length - 1);
   /** a change to the song, through its commands */
@@ -58,7 +61,8 @@ async function open(id, el, up) {
   // (the keys are the room's from the start, not after the first click in it, unless something is being typed on the page)
   if (!document.hasFocus() && !up.document.activeElement?.matches('input, textarea, select, [contenteditable]')) root.focus();
   // (closed, it is told so while it can still act: what it plays stops, and a tape left in the song no longer turns by itself. First, before ui/room.html takes away what it had)
-  root.addEventListener('pagehide', () => { for (const q of [root.S88StudioLabs, root.S88StudioRunner, root.S88RackStudio]) try { if (q && q.stopAll) q.stopAll(); } catch (e) { console.error(e); } try { if (root.S88Synthbook) root.S88Synthbook.stop(); } catch (e) { console.error(e); } }, true);
+  leaving = () => { leaving = () => {}; for (const q of [root.S88StudioLabs, root.S88StudioRunner, root.S88RackStudio]) try { if (q && q.stopAll) q.stopAll(); } catch (e) { console.error(e); } try { if (root.S88Synthbook) root.S88Synthbook.stop(); } catch (e) { console.error(e); } };
+  root.addEventListener('pagehide', () => leaving(), true);
   // (a key pressed in here is not heard by the page: undo, Space and Escape are handed on when nothing in the room has used them)
   let over = false; root.addEventListener('keydown', () => { over = !!document.querySelector('dialog[open], .pl-pop, .raw-modal, .raw-deep-menu, .popover-backdrop'); }, true);
   root.addEventListener('keydown', e => {
@@ -68,5 +72,5 @@ async function open(id, el, up) {
     else if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !on.matches('button, input, a, summary, [role]')) { e.preventDefault(); g.play(); }
   });
 }
-root.S88RoomHost = { open };
+root.S88RoomHost = { open, leave: () => leaving() };
 })(window);
