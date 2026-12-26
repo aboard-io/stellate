@@ -19,7 +19,8 @@
 .pl .pl-b { background: linear-gradient(#fff, #eceeee); box-shadow: var(--pl-lift) }
 .pl .pl-b:hover { background: #fff }
 .pl .pl-b:active, .pl .pl-b[aria-pressed=true] { box-shadow: var(--pl-sunk); background: #e4e7e7 }
-.pl .pl-b:disabled { opacity: .4; cursor: default; box-shadow: none }
+/* (aria-disabled: at its limit, and still where the keyboard is) */
+.pl .pl-b:is(:disabled, [aria-disabled=true]) { opacity: .4; cursor: default; box-shadow: none }
 .pl .pl-q { background: none; box-shadow: none }
 .pl .pl-q:hover { background: rgba(28,30,33,.08) }
 .pl .pl-q[aria-pressed=true] { background: var(--pl-ink); color: #fff; box-shadow: none }
