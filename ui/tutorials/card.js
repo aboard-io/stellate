@@ -88,7 +88,7 @@ const found = name => {
 /** a place by its name: the selector it is at, or the elements */
 const PLACES = {
   play: () => '.bar ' + key('play'), start: () => g.playing() || g.where() < 0.01 ? [] : top('start'), // (there already: nothing to press)
-  tempo: () => top('tempo-menu'), key: () => top('key-menu'), metre: () => top('metre-menu'), library: () => '.bar ' + key('find'),
+  tempo: () => top('tempo-menu'), key: () => top('key-menu'), metre: () => top('metre-menu'), library: () => '.bar ' + key('side') + ', ' + key('dock.browser'),
   part: n => key('sec' + (n - 1)), end: n => key('grip' + (n - 1)), 'add part': () => key('addsec'), transition: n => key('tn' + (n - 1)),
   tab: k => key('dock.' + k), sound: () => { const l = [...doc.querySelectorAll('.draw ' + key('sound'))]; return l.length ? l : '.draw ' + key('instrument.menu'); }, // (a phone has it in the menu)
   pick: found, cut: () => '.draw [data-k$=".patch.cut"]',
@@ -129,6 +129,8 @@ async function where() {
   U.k = Math.max(0, k);
   U.t = Math.max(0, t);
   U.sel = [];
+  // (on a phone the browser, once open, stays over what is visited)
+  if (doc.querySelector(key('dock.browser') + '[aria-selected=true]')) doc.querySelector(key('dock.tracks')).click();
   page.visit({ notes: 't' + U.t + '.p' + U.k, sound: 't' + U.t + '.sound', part: 'part' + (U.k + 1) }[what] || what);
   await wait(() => [].concat(st.focus || []).some(f => all(f).length));
   if (T !== was || T.phase !== 'step' || step() !== st) return;
