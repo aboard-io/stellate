@@ -708,6 +708,11 @@ try {
   await f.evaluate(() => { S88Surface.visit('t1.notes'); });
   await f.waitForTimeout(500);
   assert.match(await f.locator('.dkline').innerText(), /^Bass · \S/);
+  // (a clip of one bar is whole when it opens. A longer one is not)
+  assert.equal(await k(f, 'zoomfit').getAttribute('aria-disabled'), 'true');
+  await f.evaluate(() => { S88Surface.visit('t5.notes'); });
+  await f.waitForTimeout(500);
+  assert.ok(await f.evaluate(() => { const r = document.querySelector('.roll'); return r.scrollWidth > r.clientWidth + 1; }), 'four bars go on past the side');
   await k(f, 'zoomfit').click();
   await f.waitForTimeout(200);
   assert.ok(await f.evaluate(() => { const r = document.querySelector('.roll'); return r.scrollWidth <= r.clientWidth + 1; }), 'the whole clip is in sight');

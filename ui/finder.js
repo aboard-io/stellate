@@ -20,7 +20,6 @@ let shut = true;
 let words = '', from = '', more = ''; // what is searched for, the shelf it was asked in, and the group shown whole
 let node = ROOT, chosen = null;       // the place, by its id in the space; and the thing of the library that it is, if it is one
 let auto = '';                        // what the next preview does by itself: 'hear' or nothing
-let twice = '';                       // what was pressed when it was already chosen
 let view, source, space, previews, current, loading, reaching = 0;
 let seen = '';                        // the place that the preview is of
 // (what the columns ask of a map: its space, and how its words look)
@@ -289,12 +288,8 @@ const columns = () => ({
     inside: name => name, preview: name => name,
     again: name => msg('finder-again', { name }), loading: () => '', failed: () => ''
   },
-  choose(id, how) {
-    twice = '';
-    choose(id, how !== 'path');
-  },
+  choose: (id, how) => choose(id, how !== 'path'),
   again(id) {
-    twice = id;
     if (chosen && B.on !== chosen.id) hearNow();
   },
   open(n) {
@@ -341,7 +336,7 @@ async function reach(id, into) {
   byKeys = false;
   page.dirty();
 }
-const stay = () => { reaching++; twice = ''; };
+const stay = () => { reaching++; };
 
 // ---- the sounds like one, in the place of the lists (ui/alike-page.js). The lists stay as they are under it
 let near, nearing, before = null; // (before: what the way back does)
@@ -455,11 +450,9 @@ function moveTo(id) {
 /** pressed in what was found */
 function press(x) {
   if (isChosen(x)) {
-    twice = x.id;
     if (x.hear && B.on !== x.id) hearNow();
     return;
   }
-  twice = '';
   chosen = B.get(x.id);
   for (const r of options()) {
     const on = r.dataset.id === x.id;
@@ -475,6 +468,8 @@ const here = () => !chosen || source?.place(chosen.id) === seen;
 const hearNow = () => { if (here()) current?.act('hear'); };
 /** what the first button of the preview does, or, before it is here, what it will do */
 const act = () => { if (here()) current?.act(current.first); else auto = 'press'; };
+/** the same, of a thing by the id of its row */
+const actOn = id => { if (source?.place(id) === seen) current?.act(current.first); else auto = 'press'; };
 
 /** the small buttons that only the library beside the song has */
 function corner(n, entry) {
@@ -538,7 +533,7 @@ function open(id, q) {
   more = '';
   if (id != null) {
     chosen = B.get(id);
-    twice = auto = '';
+    auto = '';
     if (view) reach(id, true).catch(() => {});
     // (the way to the first list may be under way: it must not end after this press, and take its place)
     else { node = id || ROOT; reaching++; }
@@ -650,9 +645,23 @@ el.addEventListener('keydown', ev => {
   } else return;
   ev.preventDefault();
 });
-el.addEventListener('dblclick', ev => {
-  const row = ev.target.closest('[role=option]');
-  if (row && twice && twice === row.dataset.id) act();
+// The first press of a thing brings its preview, which may take the row from under the pointer. The second is still that row's, and
+// not what has come there.
+let last = null; // (the row that was pressed: { id, x, y, when, times })
+const rowOf = ev => ev.target.closest?.('[role=option]')?.dataset.id;
+const isSecond = ev => !!last && ev.timeStamp - last.when < 500 && Math.hypot(ev.clientX - last.x, ev.clientY - last.y) < 6;
+const isThing = id => !id.startsWith('lib') || !!current && seen === id;
+for (const kind of ['pointerdown', 'mousedown', 'click']) el.addEventListener(kind, ev => {
+  const id = rowOf(ev), second = isSecond(ev), moved = second && id !== last.id && isThing(last.id);
+  if (moved) { ev.stopPropagation(); ev.preventDefault(); }
+  if (kind !== 'click') return;
+  if (moved || second && id === last.id) last.times = 2;
+  else last = id ? { id, x: ev.clientX, y: ev.clientY, when: ev.timeStamp, times: 1 } : null;
+}, true);
+el.addEventListener('dblclick', () => {
+  const { id, times } = last || {};
+  last = null;
+  if (times === 2 && isThing(id)) actOn(id);
 });
 
 // ---- a thing dragged onto a track
