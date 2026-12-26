@@ -9,7 +9,7 @@ let tutorial = {
   steps: [
     {
       goal: "Set the tempo",
-      why: "At 132 beats a minute you have just under half a second per beat. We’ll fit two quick kicks into beat 3.",
+      why: "At 132 beats a minute there’s just under half a second for beat 3. That puts the two kicks close enough to sound like a quick pair leading into the snare. Slow it down and you’ll hear more space between them.",
       ask: "Press the tempo at the top. Choose Type a tempo, enter 132 and press Save.",
       at: "top", focus: ["tempo"],
       check: {bpm: 132},
@@ -17,7 +17,7 @@ let tutorial = {
     },
     {
       goal: "Choose the drums",
-      why: "We’ll use Room kit, model for the sound of drums in a room. Listen for the short ring after each hit, especially on the snare.",
+      why: "Try Room kit, model for the short ring after each hit. Listen for how that ring fills the space after the snare on beat 2. A drier sound would leave a clearer gap before the next kick.",
       ask: "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Room kit, model. Press it to put it on Drums.",
       at: "sound 1", focus: ["tab:devices", "sound", "pick:Room kit, model"],
       check: {track: 1, sound: "Room kit, model"},
@@ -25,7 +25,7 @@ let tutorial = {
     },
     {
       goal: "Place the kicks",
-      why: "Leave beats 2 and 4 free for the snare in this riff. The extra kick halfway through beat 3 gives you two hits close together before beat 4.",
+      why: "Kicks on 1 and 3 leave 2 and 4 clear for the snare. The extra kick halfway through beat 3 marks the spot for a guitar chord change between beats.",
       ask: "Press Show me to open the drum clip. In the kick row, press steps 1, 9 and 11 for beat 1, beat 3 and the ‘and’ after 3.",
       at: "notes 1 1", focus: ["tab:clip", "drum:1"],
       check: {track: 1, drum: 1, on: [1, 9, 11]},
@@ -60,7 +60,7 @@ let tutorial = {
     },
     {
       goal: "Choose the guitar",
-      why: "Distortion changes the shape of the sound wave. You’ll hear extra frequencies that give the guitar a buzz, especially when several notes play together.",
+      why: "Distortion adds higher tones you can hear as a buzz. That helps you pick out the low guitar chords even when the bass doubles their roots an octave below.",
       ask: "Press Show me to open the devices of Keys. Press Replace and search for Distortion guitar, model. Press it to put it on Keys.",
       at: "sound 3", focus: ["tab:devices", "sound", "pick:Distortion guitar, model"],
       check: {track: 3, sound: "Distortion guitar, model"},
@@ -94,7 +94,7 @@ let tutorial = {
     },
     {
       goal: "A steady bass",
-      why: "The bass can play each chord’s root an octave below the guitar. E1 is the lowest open string on a standard four-string bass. For a lower E you’d need a different tuning or instrument.",
+      why: "Follow the roots an octave below the guitar to reinforce each change, or repeat E1 to hear G and A against a steady E. E1 is the lowest open string on a standard four-string bass, so a lower E needs different tuning or another instrument.",
       ask: "Press Show me to open the bass clip. Write eight notes, one every other step. Use E1 four times, G1 on step 9, then A1 to the end. Or keep all eight on E1.",
       at: "notes 1 2", focus: ["tab:clip", "notes"],
       check: {track: 2, on: [1, 3, 5, 7, 9, 11, 13, 15]},
@@ -103,7 +103,7 @@ let tutorial = {
     },
     {
       goal: "Copy the full band",
-      why: "We’ll keep a copy of the full band for part 2. That lets you try a quieter opening without having to write the riff again.",
+      why: "Save the full band for part 2 so the guitar can make a clear entrance on beat 1. If it plays from the start you’ll hear the whole riff sooner, but less of a change between sections.",
       ask: "Press + at the end of the strip above Chords to add Verse 2.",
       at: "part 1", focus: ["add part"],
       check: {parts: 2},

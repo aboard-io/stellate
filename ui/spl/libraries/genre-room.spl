@@ -413,7 +413,7 @@ end
 # why a part is written when it is, said the first time you write it
 def why_for(p)
   return ["The drum pattern gives you a beat to count against. Listen for which notes in the other parts start between drum hits.",
-    "The bass can outline the chord or hold one note through a change. If there’s a kick, listen for where the two low sounds start together.",
+    "A low note can mark a chord change or stay put while the chord changes above it. If there’s a kick, try starting together for one strong accent or between kicks to hear the two attacks separately.",
     "The keys can cover the melody when both play in the same register. Gaps in the keyboard part let you hear the start of each phrase.",
     "Sing a short phrase to find where you’d take a breath. A rest there helps you hear where the next phrase begins."][p]
 end

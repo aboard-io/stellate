@@ -33,7 +33,7 @@ let tutorial = {
     },
     {
       goal: "Shorten the opening",
-      why: "At two bars you can hear the whole opening pattern once before the break. That makes it quicker to try different endings.",
+      why: "Two bars give you all eight kicks, enough to get used to the pulse before it disappears. A longer opening would let you settle into the beat for several repeats before the break.",
       ask: "Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars. Leave Length above the notes alone.",
       at: "part 1", focus: ["part:1", "end:1"], check: {part: 1, bars: 2},
       recap: "Length above the notes changes the pattern itself. The strip sets how long that pattern plays in the song.",
@@ -47,7 +47,7 @@ let tutorial = {
     },
     {
       goal: "Take out the bass",
-      why: "Take out the sustained A1 first. You’ll still hear a low thump on every beat from the kick.",
+      why: "Listen for what gives beat 1 its weight. Take away the sustained A1 but keep the kick for now, so you can hear how much low sound comes from the drum alone.",
       ask: "Press Show me for Bass in the middle part. Press Make this one different (on a phone it is in the menu of the length). Press the bass note, then Remove.",
       at: "notes 2 2", focus: ["tab:clip", "notes", "only"],
       check: [{part: 1, track: 2, silent: false}, {part: 2, track: 2, silent: true}, {part: 3, track: 2, silent: false}],
@@ -56,7 +56,7 @@ let tutorial = {
     },
     {
       goal: "Clear the kick row",
-      why: "The kick is the last sound left in the break. Clearing its row gives us two empty bars for a snare roll.",
+      why: "If you keep the kick under the snare roll, you can follow the beat all the way through. Take it out for two bars and the return of that low thump will mark the drop.",
       ask: "Press Show me for Drums in the middle part. Press Make this one different. Press ⋯ beside the kick and choose Clear the row.",
       at: "notes 2 1", focus: ["tab:clip", "drum:1", "fill:1", "only"],
       check: [{part: 1, track: 1, drum: 1, silent: false}, {part: 2, track: 1, drum: 1, silent: true}, {part: 3, track: 1, drum: 1, silent: false}],
@@ -65,7 +65,7 @@ let tutorial = {
     },
     {
       goal: "Build a snare roll",
-      why: "The tempo stays fixed as the gaps between snare hits get shorter. We’ll double the rate twice, then stop for a beat.",
+      why: "Double the snare rate twice to give the impression of speeding up while the beat stays steady. After four hits on beat 3, even one empty beat can sound like a long pause.",
       ask: "Press Show me. On the second drum row, put a snare on each beat in bar 1. In bar 2, tap alternate squares from the first for two beats, then all four on beat 3. Leave beat 4 empty.",
       at: "notes 2 1", focus: ["tab:clip", "drum:2"],
       check: {part: 2, track: 1, drum: 2, on: [1, 5, 9, 13, 17, 19, 21, 23, 25, 26, 27, 28], off: [2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15, 16, 18, 20, 22, 24], rest: 4},

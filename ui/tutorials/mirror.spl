@@ -33,7 +33,7 @@ let tutorial = {
     },
     {
       goal: "Copy the scene",
-      why: "Copying keeps the circle the same size and gives it the same travel time in both scenes.",
+      why: "Copy the scene to keep the movement in time with the same number of beats. If you changed its length as well as its direction, you’d have two differences to follow at once.",
       ask: "Press Copy beside Add.",
       at: "video", focus: ["copy scene"],
       check: {scenes: 2},
@@ -41,7 +41,7 @@ let tutorial = {
     },
     {
       goal: "Reflect the movement",
-      why: "The first circle travels right towards the centre. Start the copy the same distance to the right so it travels equally far to the left.",
+      why: "Start the copy just as far from the centre so the movement takes the same number of beats at the same speed. Then the change you see on beat 1 is a reversal of direction.",
       ask: "Under In this scene, press Circle. Under Where it is, drag it as far from the right edge as the first circle is from the left.",
       at: "video", focus: ["thing", "place"],
       check: {mirror: true},
@@ -49,7 +49,7 @@ let tutorial = {
     },
     {
       goal: "Choose a transition",
-      why: "A cut changes the picture all at once. With a fade you can see the change happen over time.",
+      why: "A cut can mark beat 1 as sharply as a drum hit. A fade spreads the change out, which can suit a note held across the bar line.",
       ask: "Still in the copy, press the menu beside Comes in by and choose something else.",
       at: "video", focus: ["change"],
       check: {change: true},

@@ -25,7 +25,7 @@ let room = {
       "Patch a cable from 259 COMPLEX 1 FINAL to 207 MIXER IN 2.",
       patched("259 COMPLEX 1 FINAL", "207 MIXER IN 2"),
       "The 259 has two oscillators. For now you hear the main one playing a sine wave, a tone with just one frequency."),
-    because("A pure sine has no overtones above its basic pitch. Folding the peaks of the wave back on themselves adds higher frequencies.",
+    because("Give the lead a brighter edge so you can pick it out over the bass you’ll add later. A pure sine has no overtones, but folding its peaks back on themselves adds higher frequencies.",
       step("Fold the sine wave",
       [turn("259 COMPLEX 1", "TIMBRE", 0.6), listen(2500)],
       "Turn TIMBRE up past two fifths. Listen for the sine turning hollow and bright.",

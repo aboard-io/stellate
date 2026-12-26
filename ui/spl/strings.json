@@ -32,13 +32,6 @@
    ]
   },
   {
-   "id": "0032e43f45",
-   "text": "One long cello note on beat 1 marks each bar. Start at G2 and go down one scale step per bar until you reach D2.",
-   "at": [
-    "tutorials/minuet:78 map:why"
-   ]
-  },
-  {
    "id": "0047b2771c",
    "text": "Move it one note lower still.",
    "at": [
@@ -385,13 +378,6 @@
    "text": "WEST 248 CURVES",
    "at": [
     "libraries/west200-generators:11 @module"
-   ]
-  },
-  {
-   "id": "018a34e357",
-   "text": "A fill is a short change in the drum pattern that marks the end of a phrase. Here it lasts just one beat.",
-   "at": [
-    "studios/drum-and-bass:154 because(why)"
    ]
   },
   {
@@ -1095,13 +1081,6 @@
    ]
   },
   {
-   "id": "044f0cc63b",
-   "text": "C minor has E♭ in place of E. Listen for that semitone drop in the chord even if your tune has no E of its own.",
-   "at": [
-    "studios/melody:47 because(why)"
-   ]
-  },
-  {
    "id": "04656cea1d",
    "text": "Listen for the first E chord. Can you still pick out the bass an octave below it?",
    "at": [
@@ -1348,6 +1327,13 @@
    "text": "A long note tells the listener which word matters.",
    "at": [
     "studios/words-stress:13 changing(recap)"
+   ]
+  },
+  {
+   "id": "05c7e37b7e",
+   "text": "Follow the roots an octave below the guitar to reinforce each change, or repeat E1 to hear G and A against a steady E. E1 is the lowest open string on a standard four-string bass, so a lower E needs different tuning or another instrument.",
+   "at": [
+    "tutorials/rock:97 map:why"
    ]
   },
   {
@@ -2957,13 +2943,6 @@
    ]
   },
   {
-   "id": "0c164d632c",
-   "text": "RATIO sets how fast the second oscillator runs compared with the first. Changing it moves the extra tones you heard in the last step.",
-   "at": [
-    "studios/west-coast:36 because(why)"
-   ]
-  },
-  {
    "id": "0c1a64af04",
    "text": " and hum the lowest note of each chord.",
    "at": [
@@ -3020,13 +2999,6 @@
    ]
   },
   {
-   "id": "0c3afb1620",
-   "text": "Vibrato is a small repeated change in pitch. Connect the same slow wave to both oscillators so they rise and fall together.",
-   "at": [
-    "studios/east-coast:53 because(why)"
-   ]
-  },
-  {
    "id": "0c3f1833c7",
    "text": "One key runs through a major triad too fast to count.",
    "at": [
@@ -3067,6 +3039,13 @@
    "text": "Resonant phase sweep, analog punch.",
    "at": [
     "presets/recipes:83 map:about"
+   ]
+  },
+  {
+   "id": "0c79506808",
+   "text": "Listen for a pair of quick thumps with the same gap on each beat. Here the records are running at the same tempo but B is a little late. A nudge forwards can bring both kicks together.",
+   "at": [
+    "studios/dj:25 because(why)"
    ]
   },
   {
@@ -3450,6 +3429,13 @@
    ]
   },
   {
+   "id": "0dd00dbcd0",
+   "text": "Try placing an echo halfway between drum hits to fill in the rhythm. A wider gap between the heads gives the tape further to travel at the same speed, so the echo comes later.",
+   "at": [
+    "studios/tape:59 because(why)"
+   ]
+  },
+  {
    "id": "0dd2081e3c",
    "text": "Or keep the comma",
    "at": [
@@ -3559,6 +3545,13 @@
     "theory/three-places:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0e4dde09e0",
+   "text": "One long cello note on beat 1 marks each bar under the quicker tune. You could drop a fourth straight from G2 to D2. Stepping down through F♯2 and E2 instead gives you a bass tune that takes all four bars to reach D2.",
+   "at": [
+    "tutorials/minuet:78 map:why"
+   ]
   },
   {
    "id": "0e52dae702",
@@ -4388,6 +4381,13 @@
    "max": 180
   },
   {
+   "id": "1107c43d1c",
+   "text": "G major gives us two different places to stop. A phrase ending on the D major chord can sound unfinished, so we’ll save a close on G, the tonic, for the second phrase.",
+   "at": [
+    "tutorials/minuet:28 map:why"
+   ]
+  },
+  {
    "id": "11098d0777",
    "text": "Make the high tones as loud as the low ones, to within 1.5 dB.",
    "at": [
@@ -4610,13 +4610,6 @@
    "max": 40
   },
   {
-   "id": "11d36ca25d",
-   "text": "The snare on step 8 comes just one step before the C on step 9. A quick fall in brightness helps separate the bass attacks from the drums around them.",
-   "at": [
-    "studios/breaks-resample:34 because(why)"
-   ]
-  },
-  {
    "id": "11e09260ec",
    "text": "Singers in Cairo, Aleppo and Tunis put the third in different places, and all of them are right.",
    "at": [
@@ -4699,6 +4692,13 @@
    "text": "Your own sonata",
    "at": [
     "studios/form-sonata:17 making_own(goal)"
+   ]
+  },
+  {
+   "id": "123a6aef7f",
+   "text": "Move by one scale step, a tone or a semitone, to make the single leap stand out. Stepping back one row after the leap lets you hear the tune change direction without another big jump.",
+   "at": [
+    "studios/melody:32 because(why)"
    ]
   },
   {
@@ -4826,13 +4826,6 @@
    "text": "Blow the pipe between the notes of the voice.",
    "at": [
     "studios/voices-central-africa:11 singing(ask)"
-   ]
-  },
-  {
-   "id": "12b5ced195",
-   "text": "Tempo sets the speed of the beat. At 124 beats a minute you’ll hear just over two kicks a second once the drums are in.",
-   "at": [
-    "tutorials/acid:12 map:why"
    ]
   },
   {
@@ -5668,6 +5661,13 @@
    "max": 180
   },
   {
+   "id": "1621f4b8d1",
+   "text": "Count four kicks at a time until you can keep tapping without looking. When you add the clap, you’ll be able to tell whether it lands with a kick or slips in between.",
+   "at": [
+    "tutorials/acid:37 map:why"
+   ]
+  },
+  {
    "id": "16265274e0",
    "text": "A drum beat under a sliding acid bass at 128.",
    "at": [
@@ -5743,13 +5743,6 @@
    "text": "({}), \"string\", 0.35)",
    "at": [
     "libraries/parts:258 fail"
-   ]
-  },
-  {
-   "id": "1679a0a488",
-   "text": "The next three bars are empty. Count through the first silent bar to hear where the next note could come in.",
-   "at": [
-    "tutorials/minuet:53 map:why"
    ]
   },
   {
@@ -6299,6 +6292,13 @@
     "wipes/29-rain:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "18adb64c17",
+   "text": "To give a held note a little shimmer, tune the oscillators very slightly apart. That imitates the slow changes in level you can hear when a hammer strikes two or three piano strings tuned almost in unison.",
+   "at": [
+    "studios/piano-pedals:35 because(why)"
+   ]
   },
   {
    "id": "18c56450fd",
@@ -7202,13 +7202,6 @@
    ]
   },
   {
-   "id": "1c3ab8641e",
-   "text": "A sawtooth wave buzzes because it contains many harmonics, tones at whole multiples of the basic frequency. The low-pass filter reduces the ones above its cutoff.",
-   "at": [
-    "studios/east-coast:29 because(why)"
-   ]
-  },
-  {
    "id": "1c487efb06",
    "text": "Make the slide last between 500 and 700 ms.",
    "at": [
@@ -7417,6 +7410,13 @@
    ]
   },
   {
+   "id": "1cf7573bf7",
+   "text": "Let E4 fade over a whole bar so you can hear the cello come in halfway through. Strike E4 again on beat 3 and the fresh piano attack could cover the start of the cello note.",
+   "at": [
+    "tutorials/return:12 map:why"
+   ]
+  },
+  {
    "id": "1d01ca0900",
    "text": " TOOLS ON ",
    "at": [
@@ -7532,6 +7532,13 @@
     "racks/quintet-swarm:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1d7d0cc3cd",
+   "text": "At 132 beats a minute there’s just under half a second for beat 3. That puts the two kicks close enough to sound like a quick pair leading into the snare. Slow it down and you’ll hear more space between them.",
+   "at": [
+    "tutorials/rock:12 map:why"
+   ]
   },
   {
    "id": "1d80e4711f",
@@ -7651,13 +7658,6 @@
    ]
   },
   {
-   "id": "1dd5d3259d",
-   "text": "Listen to the gap after a short note. Slowing the fall of the control voltage keeps the gate open longer and reduces that gap.",
-   "at": [
-    "studios/west-coast:54 because(why)"
-   ]
-  },
-  {
    "id": "1ddff9937c",
    "text": "A metallic edge",
    "at": [
@@ -7701,6 +7701,13 @@
     "racks/eurorack-empty:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1df6fb540e",
+   "text": "Save the third for beat 4 so the return starts just like the opening. C4 gives you a minor third above A3. Raise it a semitone to C♯4 and you’ll hear A major over the same bass.",
+   "at": [
+    "tutorials/return:70 map:why"
+   ]
   },
   {
    "id": "1df78c7237",
@@ -9145,6 +9152,13 @@
    ]
   },
   {
+   "id": "2370006ed0",
+   "text": "Try Room kit, model for the short ring after each hit. Listen for how that ring fills the space after the snare on beat 2. A drier sound would leave a clearer gap before the next kick.",
+   "at": [
+    "tutorials/rock:20 map:why"
+   ]
+  },
+  {
    "id": "2374d14ad3",
    "text": "Diffuser",
    "at": [
@@ -9847,13 +9861,6 @@
    ]
   },
   {
-   "id": "257f395823",
-   "text": "At its original length, Verse repeats the two bars four times. We only need one pass to hear both entries.",
-   "at": [
-    "tutorials/return:38 map:why"
-   ]
-  },
-  {
    "id": "258739589b",
    "text": "The string shakes in two halves, then in three thirds. These notes are its harmonics.",
    "at": [
@@ -10102,6 +10109,13 @@
    "text": "Now it stands a fifth above bassu. The two low voices are the floor of the song.",
    "at": [
     "studios/voices-sardinia:18 shifting(recap)"
+   ]
+  },
+  {
+   "id": "26b00744db",
+   "text": "To hear a pulse even on a held note, tune the two sawtooth waves slightly apart. As they drift in and out of step they reinforce and partly cancel each other, giving a rise and fall in level called beating.",
+   "at": [
+    "studios/drum-and-bass:178 because(why)"
    ]
   },
   {
@@ -10374,6 +10388,13 @@
    "text": "The string loses energy with each vibration. More damping shortens the ring.",
    "at": [
     "lessons/string:19 say"
+   ]
+  },
+  {
+   "id": "27934ff814",
+   "text": "At its original length Verse plays the duet four times. Try just one pass so the next beat 1 brings a change while you can still remember exactly how the piano came in.",
+   "at": [
+    "tutorials/return:38 map:why"
    ]
   },
   {
@@ -11716,13 +11737,6 @@
    ]
   },
   {
-   "id": "2cf93d9468",
-   "text": "Bar 4 brings back the C chord. Try approaching C from B just below it for a semitone rise to the tonic.",
-   "at": [
-    "studios/melody:29 because(why)"
-   ]
-  },
-  {
    "id": "2d02de5f9f",
    "text": "A recorded shehnai, the loud North Indian oboe.",
    "at": [
@@ -12425,6 +12439,13 @@
    ]
   },
   {
+   "id": "2f507bcd93",
+   "text": "For a smooth change of chord, listen for notes you can keep singing while one other note moves. In C major, hold C and E and move G up a tone to A. You’ll hear A minor.",
+   "at": [
+    "studios/cubes:39 because(why)"
+   ]
+  },
+  {
    "id": "2f5c4f93dc",
    "text": "A chain of sevenths: each root a fifth below the last, all the way round to home.",
    "at": [
@@ -12763,6 +12784,13 @@
    "max": 180
   },
   {
+   "id": "302b89b923",
+   "text": "RATIO sets how fast the second oscillator runs compared with the first. As you turn it, listen for a setting where the extra tones blend into one pitch, then one where a separate ring stands out.",
+   "at": [
+    "studios/west-coast:36 because(why)"
+   ]
+  },
+  {
    "id": "303246b234",
    "text": "Two offset shadows split into colour and snap back under the station name.",
    "at": [
@@ -12798,13 +12826,6 @@
    "text": "YOUR PIECE",
    "at": [
     "courses/counterpoint:193 phase(title)"
-   ]
-  },
-  {
-   "id": "30669f30fa",
-   "text": "A pure sine wave has just one frequency. Vary that frequency fast enough and you hear extra tones instead of a wobble.",
-   "at": [
-    "studios/west-coast:30 because(why)"
    ]
   },
   {
@@ -12908,6 +12929,13 @@
    ]
   },
   {
+   "id": "30d6e59543",
+   "text": "Try a little wear for a less steady pitch on the longer notes. Small changes in tape speed give you a slow waver called wow and a quicker flutter. How far can you turn it up before it distracts you from the tune?",
+   "at": [
+    "studios/tape:65 because(why)"
+   ]
+  },
+  {
    "id": "30db81bdb3",
    "text": "Steel bars under plastic mallets, with no tubes. Play it from C5 up.",
    "at": [
@@ -12927,13 +12955,6 @@
    "text": "Press ADD A CHIP, then click three places in the cube.",
    "at": [
     "studios/cubes:51 cubestep(ask)"
-   ]
-  },
-  {
-   "id": "30f9c65f55",
-   "text": "One oscillator varies the frequency of another very rapidly. This is frequency modulation, or FM. You hear extra tones instead of a slow wobble.",
-   "at": [
-    "studios/build-instrument:23 because(why)"
    ]
   },
   {
@@ -13044,6 +13065,13 @@
    "max": 180
   },
   {
+   "id": "314bafeaa4",
+   "text": "Two bars give you all eight kicks, enough to get used to the pulse before it disappears. A longer opening would let you settle into the beat for several repeats before the break.",
+   "at": [
+    "tutorials/drop:36 map:why"
+   ]
+  },
+  {
    "id": "314e94b7ea",
    "text": "Two notes, one pitch",
    "at": [
@@ -13127,6 +13155,13 @@
    ]
   },
   {
+   "id": "31af99301c",
+   "text": "Try vibrato for a gentle rise and fall in pitch over the pulsing you’ve just made. Send the same slow wave to both oscillators so they move together. Bending only one would change the gap between them.",
+   "at": [
+    "studios/east-coast:53 because(why)"
+   ]
+  },
+  {
    "id": "31b91cedec",
    "text": "Listen for the line that sparkles on top: it is two people, each playing where the other rests",
    "at": [
@@ -13183,13 +13218,6 @@
     "theory/kora-sauta:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "31cb0f6491",
-   "text": "A cut changes the picture all at once. With a fade you can see the change happen over time.",
-   "at": [
-    "tutorials/mirror:52 map:why"
-   ]
   },
   {
    "id": "31d0573451",
@@ -13267,6 +13295,13 @@
    "text": "Now tap only once a round, where the hand on the ring is at the top.",
    "at": [
     "studios/rhythm-pulse:12 tapping(ask)"
+   ]
+  },
+  {
+   "id": "3224e4f207",
+   "text": "A cut can mark beat 1 as sharply as a drum hit. A fade spreads the change out, which can suit a note held across the bar line.",
+   "at": [
+    "tutorials/mirror:52 map:why"
    ]
   },
   {
@@ -13673,13 +13708,6 @@
    "text": "Back to Bhupali. Change three notes, and rest on Ga or Sa.",
    "at": [
     "studios/melody-bhupali:16 making(ask)"
-   ]
-  },
-  {
-   "id": "33ae4edb40",
-   "text": "Density means how many hits there are in a bar. Listen for extra hats between the ones you already hear, or for gaps opening up.",
-   "at": [
-    "studios/cubes:44 because(why)"
    ]
   },
   {
@@ -14647,13 +14675,6 @@
    ]
   },
   {
-   "id": "37750fafb2",
-   "text": "Take out the sustained A1 first. You’ll still hear a low thump on every beat from the kick.",
-   "at": [
-    "tutorials/drop:50 map:why"
-   ]
-  },
-  {
    "id": "37792e0dc3",
    "text": "Play C, G and the high C. Then come back through G to C.",
    "at": [
@@ -14967,6 +14988,20 @@
     "theory/a-pair-that-beats:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "3849b9587d",
+   "text": "The C on step 9 sits between snares on 8 and 10. Shorten the bright part of that C so you can hear its attack just after one snare and less of its buzz over the next.",
+   "at": [
+    "studios/breaks-resample:34 because(why)"
+   ]
+  },
+  {
+   "id": "384e9536f9",
+   "text": "Try reversing a drum hit to make a swell leading into a beat. The sharp attack that usually marks the start now comes last, so you can use it to time the end of the swell.",
+   "at": [
+    "studios/tape:29 because(why)"
+   ]
   },
   {
    "id": "3850c701ae",
@@ -16047,13 +16082,6 @@
    "text": "Moving the band up brings out higher harmonics without changing the notes. Listen for a change like the one you hear when you sing different vowels on one pitch.",
    "at": [
     "studios/cabinet:79 because(why)"
-   ]
-  },
-  {
-   "id": "3bc5fe337b",
-   "text": "G, B and D form a G major chord. Playing them one at a time is called an arpeggio.",
-   "at": [
-    "tutorials/minuet:44 map:why"
    ]
   },
   {
@@ -17545,6 +17573,13 @@
    ]
   },
   {
+   "id": "41dc2b851f",
+   "text": "For a high part that moves twice as fast as the original, double the tape speed. Starting from normal speed, that raises the tune an octave and keeps the same note names.",
+   "at": [
+    "studios/tape:23 because(why)"
+   ]
+  },
+  {
    "id": "41e292c665",
    "text": "Listen through the rolling beat, half-time and the return. Press FINISH when you’re ready.",
    "at": [
@@ -18916,13 +18951,6 @@
    ]
   },
   {
-   "id": "4700c0d285",
-   "text": "A pure sine wave has just one frequency. Folding the wave adds higher frequencies so you can hear more than the basic pitch.",
-   "at": [
-    "studios/build-instrument:17 because(why)"
-   ]
-  },
-  {
    "id": "471c99a018",
    "text": "Five of the seven strokes are left. Rumba in Cuba has close relatives of this line.",
    "at": [
@@ -19504,13 +19532,6 @@
    ]
   },
   {
-   "id": "498535c006",
-   "text": "SQUELCH increases resonance, a boost in a narrow band near the filter cutoff. It gives you a distinct ringing sound to follow.",
-   "at": [
-    "studios/breaks-resample:28 because(why)"
-   ]
-  },
-  {
    "id": "49a221583e",
    "text": "A thick bass that takes its time.",
    "at": [
@@ -19828,6 +19849,13 @@
    "text": "A tape machine to bring to a halt.",
    "at": [
     "presets/inserts:853 map:about"
+   ]
+  },
+  {
+   "id": "4b140381af",
+   "text": "Use the volume envelope to give each note a distinct beginning and end. A quick rise can sound like a strike, while a slower one lets the same pitch swell in.",
+   "at": [
+    "studios/cabinet:40 because(why)"
    ]
   },
   {
@@ -20552,6 +20580,13 @@
    ]
   },
   {
+   "id": "4e20bfcf6c",
+   "text": "Distortion adds higher tones you can hear as a buzz. That helps you pick out the low guitar chords even when the bass doubles their roots an octave below.",
+   "at": [
+    "tutorials/rock:63 map:why"
+   ]
+  },
+  {
    "id": "4e225a4ebe",
    "text": "Turns down sharp S sounds.",
    "at": [
@@ -20772,13 +20807,6 @@
    "max": 16
   },
   {
-   "id": "4ed6d576db",
-   "text": "Hold E4 for a whole bar so you can hear how the piano sound changes after the hammer strikes.",
-   "at": [
-    "tutorials/return:12 map:why"
-   ]
-  },
-  {
    "id": "4ed8448d40",
    "text": "Two saws with a quick start: chords, stabs and brassy pads.",
    "at": [
@@ -20868,13 +20896,6 @@
    "text": "Slide brass bore, rich warm flare.",
    "at": [
     "presets/recipes:21 map:about"
-   ]
-  },
-  {
-   "id": "4f4c43fd51",
-   "text": "C over the D bass adds the seventh of a D7 chord. Moving C4 down a semitone to B3 gives you the major third of the final G chord.",
-   "at": [
-    "tutorials/minuet:130 map:why"
    ]
   },
   {
@@ -21463,13 +21484,6 @@
    ]
   },
   {
-   "id": "5148868b2c",
-   "text": "A3 is seven semitones below E4, a perfect fifth. This pair occurs in both A major and A minor.",
-   "at": [
-    "tutorials/return:21 map:why"
-   ]
-  },
-  {
    "id": "5148bb2a2a",
    "text": "Drag the KEYS fader up to well below the lead.",
    "at": [
@@ -21495,13 +21509,6 @@
    "text": "Four beats take just under two seconds. That’s how long your bass pattern will last.",
    "at": [
     "tutorials/acid:16 map:recap"
-   ]
-  },
-  {
-   "id": "515f90430e",
-   "text": "A low-frequency oscillator, or LFO, repeats a slow pattern. LFO 1 moves the filter on the keys. A square wave switches between two settings.",
-   "at": [
-    "studios/cubes:34 because(why)"
    ]
   },
   {
@@ -21836,6 +21843,13 @@
    ]
   },
   {
+   "id": "527f783413",
+   "text": "To hear the filter move even on a single low C, turn up the resonance. It boosts a narrow band around the cutoff, so you can follow the filter by the changing pitch of the ring.",
+   "at": [
+    "studios/acid-line:61 because(why)"
+   ]
+  },
+  {
    "id": "52896e4c22",
    "text": "Three operators with the recorded vibraphone's bar.",
    "at": [
@@ -21958,6 +21972,13 @@
     "racks/orrery-cathedral:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "52ea4de111",
+   "text": "Try a little extra ring on each strike so it sounds more like a bell. A pure sine has just one frequency, but vary it fast enough and you hear extra tones where a slow variation would give you vibrato.",
+   "at": [
+    "studios/west-coast:30 because(why)"
+   ]
   },
   {
    "id": "52f7452864",
@@ -22559,13 +22580,6 @@
    "text": "Two chords lead home. Tap as home arrives.",
    "at": [
     "studios/chords-two-five:11 arriving(ask)"
-   ]
-  },
-  {
-   "id": "54ef9033bf",
-   "text": "At 96 beats a minute you have time to hear the three separate notes in the opening bar.",
-   "at": [
-    "tutorials/minuet:20 map:why"
    ]
   },
   {
@@ -23186,6 +23200,13 @@
    ]
   },
   {
+   "id": "57680cc801",
+   "text": "Try 96 beats a minute so you can sing a note on each beat and still hear all three as one group. At a much slower tempo you may find yourself counting three separate plucks.",
+   "at": [
+    "tutorials/minuet:20 map:why"
+   ]
+  },
+  {
    "id": "578e6dad8d",
    "text": "RANGE",
    "at": [
@@ -23254,13 +23275,6 @@
    "text": "Add your layers to your song.",
    "at": [
     "studios/colour-layers:18 keeping_piece(ask)"
-   ]
-  },
-  {
-   "id": "57dbcb5ad4",
-   "text": "A stab is a short, sharp chord. Listen for it in the middle register between the low bass and the hiss of the hats.",
-   "at": [
-    "tutorials/bigger:54 map:why"
    ]
   },
   {
@@ -23635,6 +23649,13 @@
    ]
   },
   {
+   "id": "591bce64fb",
+   "text": "Four identical kicks can make every beat sound equally strong. Layer a clap over beats 2 and 4 for a backbeat you can follow even when the bass gets busy.",
+   "at": [
+    "studios/acid-line:31 because(why)"
+   ]
+  },
+  {
    "id": "59256b730f",
    "text": "Four more ways out of the case, 1 to 4, each in stereo with a LEVEL. The bar above the rack sends each to a mixer group of its",
    "at": [
@@ -23684,13 +23705,6 @@
     "wipes/23-cross:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "5957861162",
-   "text": "The reese is a second bass sound with a buzz you can follow above the sub. Start on F2, an octave above F1. F, Ab and C make an F minor chord.",
-   "at": [
-    "studios/drum-and-bass:172 because(why)"
-   ]
   },
   {
    "id": "595eb63e72",
@@ -24260,13 +24274,6 @@
    "max": 40
   },
   {
-   "id": "5b78e12c02",
-   "text": "G is the tonic, the note we’ll use to finish the piece. For the first ending we’ll stop on a different chord.",
-   "at": [
-    "tutorials/minuet:28 map:why"
-   ]
-  },
-  {
    "id": "5b7d43cee6",
    "text": "Phrygian",
    "at": [
@@ -24438,6 +24445,13 @@
    "text": "Eighth-note repeats from side to side.",
    "at": [
     "presets/fx:125 map:about"
+   ]
+  },
+  {
+   "id": "5bf8b44528",
+   "text": "A stab is a short, sharp chord. Use the middle register between the bass and the hiss of the hats to mark the first kick. A long chord could still be ringing over the clap on beat 2.",
+   "at": [
+    "tutorials/bigger:54 map:why"
    ]
   },
   {
@@ -24960,6 +24974,13 @@
    ]
   },
   {
+   "id": "5e08afb920",
+   "text": "A slice is a short piece of the break. To vary the backbeat without moving a snare, listen to what comes with it. Slice C adds a hat on beat 2 of this break, while G adds a ride cymbal on beat 4.",
+   "at": [
+    "studios/drum-and-bass:124 because(why)"
+   ]
+  },
+  {
    "id": "5e0930521f",
    "text": "A recorded harpsichord's quill for the attack, a square for the note.",
    "at": [
@@ -25015,6 +25036,13 @@
     "theory/home-and-away:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5e35a138d1",
+   "text": "Try half speed if you’d like more room between drum hits for another part. Each vibration takes twice as long, so the tune drops an octave as the gaps between hits double.",
+   "at": [
+    "studios/tape:17 because(why)"
+   ]
   },
   {
    "id": "5e3d4c8c33",
@@ -25417,6 +25445,13 @@
    "max": 40
   },
   {
+   "id": "5f9d72c608",
+   "text": "If you keep the kick under the snare roll, you can follow the beat all the way through. Take it out for two bars and the return of that low thump will mark the drop.",
+   "at": [
+    "tutorials/drop:59 map:why"
+   ]
+  },
+  {
    "id": "5fac23786e",
    "text": "Count one and two and. Each hat falls on an ‘and’, halfway through the beat.",
    "at": [
@@ -25436,20 +25471,6 @@
    "text": "Listen for the guitar's round, always the same, and for the runs that fall off the top of it each time the singer breathes",
    "at": [
     "genres/mande-guitar:5 map:about"
-   ]
-  },
-  {
-   "id": "5fc16c2421",
-   "text": "The tempo stays fixed as the gaps between snare hits get shorter. We’ll double the rate twice, then stop for a beat.",
-   "at": [
-    "tutorials/drop:68 map:why"
-   ]
-  },
-  {
-   "id": "5fce8d320d",
-   "text": "One oscillator is changing the other’s frequency very quickly. At a ratio of two to one, the extra tones line up with harmonics, whole multiples of the basic pitch.",
-   "at": [
-    "studios/sing-a-line:26 because(why)"
    ]
   },
   {
@@ -25672,13 +25693,6 @@
    ]
   },
   {
-   "id": "60c56e677b",
-   "text": "The tape takes time to get from the recording head to the playback head. A wider gap gives you a longer delay at the same speed.",
-   "at": [
-    "studios/tape:59 because(why)"
-   ]
-  },
-  {
    "id": "60c58d8711",
    "text": "Where the hammer meets the strings, near the end or further in",
    "at": [
@@ -25871,6 +25885,13 @@
    "max": 180
   },
   {
+   "id": "612ef3dcfa",
+   "text": "Try singing the last two notes as F♯ up to G, then as A down to G. Both land on the tonic, but the semitone from F♯ can make the arrival sound more definite than the whole tone from A.",
+   "at": [
+    "tutorials/minuet:112 map:why"
+   ]
+  },
+  {
    "id": "6136589d3c",
    "text": ". Where does it pause?",
    "at": [
@@ -26049,13 +26070,6 @@
    "text": "Add your game to your song.",
    "at": [
     "studios/chance-cards:18 taking(ask)"
-   ]
-  },
-  {
-   "id": "61c86b2057",
-   "text": "Each block lasts two bars. After eight bars of the rolling beat, switch to the more widely spaced snares.",
-   "at": [
-    "studios/drum-and-bass:202 because(why)"
    ]
   },
   {
@@ -26417,13 +26431,6 @@
    "text": "HALF TIME",
    "at": [
     "courses/drums:116 phase(title)"
-   ]
-  },
-  {
-   "id": "62eddec682",
-   "text": "An accent makes the bass louder and opens the filter further. Listen for a brighter start to the note.",
-   "at": [
-    "tutorials/acid:88 map:why"
    ]
   },
   {
@@ -26793,6 +26800,13 @@
     "theory/son-and-montuno:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6479f06170",
+   "text": "Aim for one clear pitch you can sing. One oscillator varies the other’s frequency very rapidly, adding extra tones. At two to one those tones line up with harmonics, whole multiples of the basic frequency, so they can blend into one voice.",
+   "at": [
+    "studios/sing-a-line:26 because(why)"
+   ]
   },
   {
    "id": "647e4d73c5",
@@ -27598,13 +27612,6 @@
    "text": "LIVE MIXER",
    "at": [
     "studios/perform-desk:43 panel_col(title)"
-   ]
-  },
-  {
-   "id": "672acfe0b9",
-   "text": "Resonance boosts a narrow range of frequencies around the cutoff. You’ll hear the pitch of the ring change as the filter opens.",
-   "at": [
-    "studios/acid-line:61 because(why)"
    ]
   },
   {
@@ -29056,10 +29063,24 @@
    ]
   },
   {
+   "id": "6c76b1163d",
+   "text": "Detune the oscillators just enough to hear a pulse on a held note. The waves drift in and out of step, alternately reinforcing and partly cancelling each other. Too wide a gap and you may hear two separate pitches.",
+   "at": [
+    "studios/east-coast:47 because(why)"
+   ]
+  },
+  {
    "id": "6c7b56b1b9",
    "text": "F4 is three octaves above the sub’s F1. Try following those two Fs separately when the chord comes in.",
    "at": [
     "studios/drum-and-bass:195 step(recap)"
+   ]
+  },
+  {
+   "id": "6c86169bbf",
+   "text": "You can change how settled a held note sounds by changing the chord under it. For example, E is the major third of C major and the fifth of A minor, but over F major it adds a major seventh.",
+   "at": [
+    "studios/melody:44 because(why)"
    ]
   },
   {
@@ -29089,13 +29110,6 @@
    "text": "Listen for the sway of a Cuban bass under a tune that could be Egyptian",
    "at": [
     "genres/taarab:5 map:about"
-   ]
-  },
-  {
-   "id": "6ca9ed5ee5",
-   "text": "Small changes in tape speed make the pitch waver. Listen for a slow change called wow and a faster flutter.",
-   "at": [
-    "studios/tape:65 because(why)"
    ]
   },
   {
@@ -29379,13 +29393,6 @@
    ]
   },
   {
-   "id": "6dcaf5b33d",
-   "text": "Distortion changes the shape of the sound wave. You’ll hear extra frequencies that give the guitar a buzz, especially when several notes play together.",
-   "at": [
-    "tutorials/rock:63 map:why"
-   ]
-  },
-  {
    "id": "6dd369beb4",
    "text": "The left edge arrives first. Swap X and WIDTH for Y and HEIGHT to move down.",
    "at": [
@@ -29568,13 +29575,6 @@
    ]
   },
   {
-   "id": "6e6f5bd7f7",
-   "text": "At 132 beats a minute you have just under half a second per beat. We’ll fit two quick kicks into beat 3.",
-   "at": [
-    "tutorials/rock:12 map:why"
-   ]
-  },
-  {
    "id": "6e731cf6d3",
    "text": "Languages where height is part of the word: Yoruba and Cantonese",
    "at": [
@@ -29637,13 +29637,6 @@
    "text": "Transform Song",
    "at": [
     "libraries/pro-compose:14 map:title"
-   ]
-  },
-  {
-   "id": "6eaf4578a8",
-   "text": "Two waves at slightly different pitches drift in and out of step. Sometimes the waves reinforce each other, sometimes they partly cancel.",
-   "at": [
-    "studios/east-coast:47 because(why)"
    ]
   },
   {
@@ -29771,24 +29764,10 @@
    ]
   },
   {
-   "id": "6f1f572fb6",
-   "text": "Keep the opening notes so you can recognise the line. A change near the end affects how you hear the next downbeat, the first beat of the bar.",
-   "at": [
-    "tutorials/acid:112 map:why"
-   ]
-  },
-  {
    "id": "6f24f39357",
    "text": "Composers of motets in France in the 1300s worked like this, Guillaume de Machaut among them. They called the rhythm talea and the tune color. Today we say isorhythm.",
    "at": [
     "studios/chance-lengths:18 taking(recap)"
-   ]
-  },
-  {
-   "id": "6f255612ef",
-   "text": "Resonance boosts the frequencies close to the cutoff. Listen for a whistle that falls in pitch as the filter closes.",
-   "at": [
-    "studios/east-coast:41 because(why)"
    ]
   },
   {
@@ -30260,6 +30239,13 @@
    "text": "Name",
    "at": [
     "pictures/tv-lower-third:10 field(label)"
+   ]
+  },
+  {
+   "id": "70a2b421c5",
+   "text": "A3 sits a perfect fifth below E4, seven semitones. Use that open sound to leave the choice between A major and A minor until the piano returns.",
+   "at": [
+    "tutorials/return:21 map:why"
    ]
   },
   {
@@ -31107,6 +31093,13 @@
    "max": 40
   },
   {
+   "id": "73b2381edb",
+   "text": "Save the highest note for bar 3 so you have two bars to build up to it and time to come down to C. Repeat that high note several times and you may hear a series of accents instead of one peak.",
+   "at": [
+    "studios/melody:35 because(why)"
+   ]
+  },
+  {
    "id": "73ccf312e2",
    "text": "pattern later. REST is every step that has no hit.",
    "at": [
@@ -31413,6 +31406,13 @@
    ]
   },
   {
+   "id": "74fc61e4b8",
+   "text": "A safe first choice on beats 1 and 3 is a lit note, C, E or G. The tune then reinforces the C major chord on the strong beats. A note outside the chord can stand out more there.",
+   "at": [
+    "studios/melody:20 because(why)"
+   ]
+  },
+  {
    "id": "750528d94e",
    "text": "Each time the wave reaches the limit, it turns back. Raise Drive and count the new peaks.",
    "at": [
@@ -31523,6 +31523,13 @@
    ]
   },
   {
+   "id": "758a9b7208",
+   "text": "Hold the sub, the lowest bass part, on F1 to hear one steady pitch under the short hits. Its basic frequency of about 44 Hz can be hard to hear on small speakers. An octave lower, at 22 Hz, is harder still.",
+   "at": [
+    "studios/drum-and-bass:166 because(why)"
+   ]
+  },
+  {
    "id": "758b5a6b7c",
    "text": "Deck seed",
    "at": [
@@ -31557,6 +31564,13 @@
    "text": "Match speed and timing",
    "at": [
     "studios/dj:38 djstep(goal)"
+   ]
+  },
+  {
+   "id": "75ac5a34d3",
+   "text": "Each block lasts two bars. After eight bars of snares on 2 and 4, switch to one on beat 3 to make the music feel slower. Listen for the opposite effect when you bring back the rolling beat.",
+   "at": [
+    "studios/drum-and-bass:202 because(why)"
    ]
   },
   {
@@ -31839,13 +31853,6 @@
    "text": "Loops of equal length keep the same timing relative to each other. Make one slightly longer so its first sound comes a little later each time.",
    "at": [
     "studios/tape:53 because(why)"
-   ]
-  },
-  {
-   "id": "76a056e4cf",
-   "text": "An oscillator tuned an octave below the first runs at half its frequency. You’ll hear a lower version of the same note.",
-   "at": [
-    "studios/cabinet:58 because(why)"
    ]
   },
   {
@@ -32465,13 +32472,6 @@
    "text": "Change two places or more, and come home at the end.",
    "at": [
     "studios/chords-leading:17 making(ask)"
-   ]
-  },
-  {
-   "id": "78f244137a",
-   "text": "Copying keeps the circle the same size and gives it the same travel time in both scenes.",
-   "at": [
-    "tutorials/mirror:36 map:why"
    ]
   },
   {
@@ -33164,6 +33164,13 @@
    ]
   },
   {
+   "id": "7baa753499",
+   "text": "Kicks on 1 and 3 leave 2 and 4 clear for the snare. The extra kick halfway through beat 3 marks the spot for a guitar chord change between beats.",
+   "at": [
+    "tutorials/rock:28 map:why"
+   ]
+  },
+  {
    "id": "7bacb0eadc",
    "text": "Turn SECTION up a little, to about a quarter. Listen to the long note shimmer.",
    "at": [
@@ -33606,6 +33613,13 @@
    "max": 40
   },
   {
+   "id": "7d107214f3",
+   "text": "A fill marks the end of a phrase with a change of rhythm. Save the run of four quick hits for beat 4 of the second bar so you can tell which bar you’re in by ear.",
+   "at": [
+    "studios/drum-and-bass:154 because(why)"
+   ]
+  },
+  {
    "id": "7d196b86e7",
    "text": "Now give the stranger a page with lines.",
    "at": [
@@ -33976,6 +33990,13 @@
    "text": "Be the second piper",
    "at": [
     "studios/voices-answer:16 singing(goal)"
+   ]
+  },
+  {
+   "id": "7e455e578b",
+   "text": "Repeat A1 to keep the root clear. Jump an octave to A2 for a change of register without changing the harmony, or go up three semitones to C2 to bring out the minor third.",
+   "at": [
+    "tutorials/acid:71 map:why"
    ]
   },
   {
@@ -35590,13 +35611,6 @@
    ]
   },
   {
-   "id": "848e5512df",
-   "text": "Three semitones above C is E♭ (D# on the keys), the minor third. G is a perfect fifth above C. A# just below C gives you a whole tone up to the root.",
-   "at": [
-    "studios/acid-line:49 because(why)"
-   ]
-  },
-  {
    "id": "8493d757c3",
    "text": "Tune over a drone: one low note stays while a tune moves above it.",
    "at": [
@@ -35882,6 +35896,13 @@
     "wipes/26-star:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "85a9e817b0",
+   "text": "A short decay leaves gaps that make a rhythm easy to tap. Slow the fall of the control voltage to keep the gate open longer and hear the pitches join up into a more continuous line.",
+   "at": [
+    "studios/west-coast:54 because(why)"
+   ]
   },
   {
    "id": "85aa597977",
@@ -36349,13 +36370,6 @@
    ]
   },
   {
-   "id": "876520a74d",
-   "text": "The bass can play each chord’s root an octave below the guitar. E1 is the lowest open string on a standard four-string bass. For a lower E you’d need a different tuning or instrument.",
-   "at": [
-    "tutorials/rock:97 map:why"
-   ]
-  },
-  {
    "id": "876d7d89a6",
    "text": "Slendro",
    "at": [
@@ -36368,13 +36382,6 @@
    "text": "Three lines",
    "at": [
     "studios/chords-twelve:11 arriving(goal)"
-   ]
-  },
-  {
-   "id": "8776017066",
-   "text": "A second phrase with the same opening lets you compare two different endings.",
-   "at": [
-    "tutorials/minuet:104 map:why"
    ]
   },
   {
@@ -37244,13 +37251,6 @@
    ]
   },
   {
-   "id": "8acb2dbe1f",
-   "text": "We’ll keep a copy of the full band for part 2. That lets you try a quieter opening without having to write the riff again.",
-   "at": [
-    "tutorials/rock:106 map:why"
-   ]
-  },
-  {
    "id": "8ad50fbc39",
    "text": "A sitar player in North India opens like this. Alap has no beat, jor has a pulse, jhala is fast, and gat has the drum.",
    "at": [
@@ -37352,13 +37352,6 @@
     "loss/tape:72 map:tip"
    ],
    "max": 80
-  },
-  {
-   "id": "8b19258663",
-   "text": "The sub is the lowest bass part. The basic pitch of F1 is about 44 Hz, already hard to hear on small speakers. An octave down at 22 Hz you’d need much more bass range.",
-   "at": [
-    "studios/drum-and-bass:166 because(why)"
-   ]
   },
   {
    "id": "8b1a820804",
@@ -37464,6 +37457,13 @@
    "text": "How hard the jet drives the bore beside the reed",
    "at": [
     "instruments/saxoflute:14 control(tip)"
+   ]
+  },
+  {
+   "id": "8b5156b47c",
+   "text": "Double the snare rate twice to give the impression of speeding up while the beat stays steady. After four hits on beat 3, even one empty beat can sound like a long pause.",
+   "at": [
+    "tutorials/drop:68 map:why"
    ]
   },
   {
@@ -38032,19 +38032,19 @@
    ]
   },
   {
+   "id": "8d3f5a79f1",
+   "text": "Start the copy just as far from the centre so the movement takes the same number of beats at the same speed. Then the change you see on beat 1 is a reversal of direction.",
+   "at": [
+    "tutorials/mirror:44 map:why"
+   ]
+  },
+  {
    "id": "8d46c8e21f",
    "text": "Bright brass that scoops up to its note; the wheel makes it growl.",
    "at": [
     "racks/orrery-herald:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "8d500a85fe",
-   "text": "Listen to the kick on its own first. With the loop running you can hear exactly where each new drum fits.",
-   "at": [
-    "tutorials/acid:37 map:why"
-   ]
   },
   {
    "id": "8d5714fc59",
@@ -38914,6 +38914,13 @@
    ]
   },
   {
+   "id": "905e374d5f",
+   "text": "Play G, B and D one at a time and you can hear G major in the tune alone. That’s an arpeggio. Sing G, A, D instead and you lose the B that tells you the chord is major.",
+   "at": [
+    "tutorials/minuet:44 map:why"
+   ]
+  },
+  {
    "id": "9061d080c4",
    "text": "The bass falls a fifth, or climbs a fourth, each time: D, G, C.",
    "at": [
@@ -39137,13 +39144,6 @@
    ]
   },
   {
-   "id": "9139aa8479",
-   "text": "Count one and two and. A hi-hat on each ‘and’ gives you a sound halfway between kicks.",
-   "at": [
-    "tutorials/acid:54 map:why"
-   ]
-  },
-  {
    "id": "91413b6a61",
    "text": "The bass can cover the low end of the kick. Try starting them together on step 1, then give the other kicks a clear start.",
    "at": [
@@ -39287,13 +39287,6 @@
    "text": "This noise is narrow, and you hear the beeps. Widen it until they are gone.",
    "at": [
     "studios/sound-masking:13 setting(ask)"
-   ]
-  },
-  {
-   "id": "91b9c79926",
-   "text": "The kick is the last sound left in the break. Clearing its row gives us two empty bars for a snare roll.",
-   "at": [
-    "tutorials/drop:59 map:why"
    ]
   },
   {
@@ -39665,6 +39658,13 @@
     "racks/orrery-undertow:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "9321486783",
+   "text": "To give the tune more bass without changing the harmony, double it an octave down. The lower oscillator runs at half the frequency of the first, so you hear the same note in two registers.",
+   "at": [
+    "studios/cabinet:58 because(why)"
+   ]
   },
   {
    "id": "9321a79541",
@@ -40198,6 +40198,13 @@
    ]
   },
   {
+   "id": "94872b8392",
+   "text": "A motif is a short pattern of notes and rhythm you can use again. Start with something you can sing in one breath so you can remember it when you try it over the next chord.",
+   "at": [
+    "studios/melody:17 because(why)"
+   ]
+  },
+  {
    "id": "948fe027f0",
    "text": "No sequence ",
    "at": [
@@ -40519,13 +40526,6 @@
    ]
   },
   {
-   "id": "9581c556a8",
-   "text": "A slice is a short section of the break. Some slices include two drums that sound together.",
-   "at": [
-    "studios/drum-and-bass:124 because(why)"
-   ]
-  },
-  {
    "id": "9584dc4967",
    "text": "One tune",
    "at": [
@@ -40677,13 +40677,6 @@
    ]
   },
   {
-   "id": "95f6b85548",
-   "text": "The buzz comes from high harmonics, frequencies at whole multiples of the basic frequency. The low-pass filter reduces the ones above its cutoff.",
-   "at": [
-    "studios/acid-line:55 because(why)"
-   ]
-  },
-  {
    "id": "9601986603",
    "text": "DRIVE",
    "at": [
@@ -40819,13 +40812,6 @@
     "studios/genres:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "9682f94e42",
-   "text": "The attack is the start of a sound. It’s often the loudest part of a drum hit, so that’s a good place to listen for the effect of reversing the tape.",
-   "at": [
-    "studios/tape:29 because(why)"
-   ]
   },
   {
    "id": "968a441ea8",
@@ -41014,6 +41000,13 @@
     "theory/hijaz:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "973aa56fd5",
+   "text": "To pick out the bass without bringing back all that high buzz, try SQUELCH. It boosts a narrow band near the cutoff, giving the bass a ring you can follow between snare hits.",
+   "at": [
+    "studios/breaks-resample:28 because(why)"
+   ]
   },
   {
    "id": "9745ebcdb3",
@@ -41660,6 +41653,13 @@
    ]
   },
   {
+   "id": "9972925a88",
+   "text": "Wrap the X axis if you’d like a sound to keep changing in one direction. You can travel from the last wave back to the first without retracing all the sounds you’ve just heard.",
+   "at": [
+    "studios/cubes:24 because(why)"
+   ]
+  },
+  {
    "id": "9976498bc5",
    "text": "KICK",
    "at": [
@@ -41911,13 +41911,6 @@
    ]
   },
   {
-   "id": "9a74f26f9c",
-   "text": "A motif is a short pattern of notes and rhythm that you can use again. Start with something you can sing in one breath.",
-   "at": [
-    "studios/melody:17 because(why)"
-   ]
-  },
-  {
    "id": "9a7bb9ad37",
    "text": "Raise the drum pitch",
    "at": [
@@ -42062,13 +42055,6 @@
    "at": [
     "presets/models:48 map:about",
     "presets/keys:573 map:about"
-   ]
-  },
-  {
-   "id": "9b13c9437c",
-   "text": "Count through the second bar to hear how long you have before the piano starts again.",
-   "at": [
-    "tutorials/return:30 map:why"
    ]
   },
   {
@@ -42296,13 +42282,6 @@
    ]
   },
   {
-   "id": "9c190a218a",
-   "text": "Cutoff sets the frequency above which the filter reduces the sound. Move it left to hear less of the high buzz. The bass notes stay at the same pitches.",
-   "at": [
-    "tutorials/acid:96 map:why"
-   ]
-  },
-  {
    "id": "9c22c170f4",
    "text": "Tape Delay patch",
    "at": [
@@ -42398,6 +42377,13 @@
    ]
   },
   {
+   "id": "9c95ae04db",
+   "text": "Keep the opening and vary beat 4 so the line stays recognisable. Try adding a bass note with the last hat to emphasise the offbeat, or let the hat play alone for a lighter lead into beat 1.",
+   "at": [
+    "tutorials/acid:112 map:why"
+   ]
+  },
+  {
    "id": "9c988e7046",
    "text": "Slow glassy bowed harmonic swell from FM and resonant filter for GM 93.",
    "at": [
@@ -42474,13 +42460,6 @@
    "text": "Length above the notes changes the pattern itself. The strip sets how long that pattern plays in the song.",
    "at": [
     "tutorials/drop:39 map:recap"
-   ]
-  },
-  {
-   "id": "9d1de74978",
-   "text": "Eight beats give you two bars of four to make the change. Aim for the middle of the crossfader as the second bar begins.",
-   "at": [
-    "studios/dj:49 because(why)"
    ]
   },
   {
@@ -42717,6 +42696,13 @@
    "text": "Change three hits of either hand.",
    "at": [
     "studios/rhythm-three-two:17 making(ask)"
+   ]
+  },
+  {
+   "id": "9deb585268",
+   "text": "RATIO sets how fast the second oscillator runs relative to the first. At twice the speed, the extra tones fit the original harmonic series and can blend into one pitch. Move away from two to find a clang you can hear separately.",
+   "at": [
+    "studios/build-instrument:29 because(why)"
    ]
   },
   {
@@ -43157,6 +43143,13 @@
    "text": "Choose a programmable effect.",
    "at": [
     "libraries/effects:18 fail"
+   ]
+  },
+  {
+   "id": "9fc3b325b4",
+   "text": "For a struck sound, give the note a bright edge you’ll hear even in a short hit. A pure sine wave has just one frequency. Folding adds higher tones that can give you that edge.",
+   "at": [
+    "studios/build-instrument:17 because(why)"
    ]
   },
   {
@@ -43771,6 +43764,13 @@
    ]
   },
   {
+   "id": "a1e25f315d",
+   "text": "Try 124 beats a minute for a steady pulse with room for quick bass notes. Once the drums are in you’ll hear just over two kicks a second, with time for three short bass notes between kicks.",
+   "at": [
+    "tutorials/acid:12 map:why"
+   ]
+  },
+  {
    "id": "a1e34fccec",
    "text": "Tune over a drone",
    "at": [
@@ -43800,13 +43800,6 @@
    ]
   },
   {
-   "id": "a206facabe",
-   "text": "The third is the note that distinguishes these chords. C4 is a minor third above A3. Raise it a semitone to C♯4 for a major third.",
-   "at": [
-    "tutorials/return:70 map:why"
-   ]
-  },
-  {
    "id": "a20795e9b0",
    "text": "A wave in the sound",
    "at": [
@@ -43828,13 +43821,6 @@
    "text": "Plucked acoustic double bass, box.",
    "at": [
     "presets/recipes:17 map:about"
-   ]
-  },
-  {
-   "id": "a2286ecf16",
-   "text": "Dropify repeats shorter and shorter slices of the break. You’ll hear the repeats speed up even if the song tempo stays fixed.",
-   "at": [
-    "tutorials/bigger:27 map:why"
    ]
   },
   {
@@ -44353,13 +44339,6 @@
    ]
   },
   {
-   "id": "a41637564d",
-   "text": "A1 is the root of A minor. A2 is an octave higher, a big jump that keeps the same note name. For the minor third, go up three semitones from A1 to C2.",
-   "at": [
-    "tutorials/acid:71 map:why"
-   ]
-  },
-  {
    "id": "a41c63e66d",
    "text": "A bass voice.",
    "at": [
@@ -44519,13 +44498,6 @@
    "text": "A cane tube with a notch.",
    "at": [
     "presets/kinds:860 map:about"
-   ]
-  },
-  {
-   "id": "a4cf605333",
-   "text": "Keep the first bar so we recognise the tune. Try F♯ just before the final G to hear the semitone rise to the tonic.",
-   "at": [
-    "tutorials/minuet:112 map:why"
    ]
   },
   {
@@ -45132,13 +45104,6 @@
    ]
   },
   {
-   "id": "a6e1e9dde0",
-   "text": "A harmonic is a whole multiple of a note’s fundamental frequency, its basic pitch. Adding the same number of hertz to each frequency usually breaks that relationship.",
-   "at": [
-    "studios/cabinet:100 because(why)"
-   ]
-  },
-  {
    "id": "a6e7263ab6",
    "text": "ACID CASE: ",
    "at": [
@@ -45194,6 +45159,13 @@
    "text": "2000 and 3200, a low pass under 100 and a high pass over 7000 at its ends. Each has a level and an output of its own,",
    "at": [
     "libraries/west200-generators:179 @module about"
+   ]
+  },
+  {
+   "id": "a70a89c029",
+   "text": "Keep counting in threes through the silence to plan the next entry. Sing a note on beat 1 for a clear new start, or wait until beat 2 to put a little break in the tune.",
+   "at": [
+    "tutorials/minuet:53 map:why"
    ]
   },
   {
@@ -45519,6 +45491,13 @@
    ]
   },
   {
+   "id": "a874d8dd67",
+   "text": "Count one and two and. A hat on each ‘and’ gives you a high tick halfway between low kicks. On the beat it would sharpen the start of each kick and leave more space afterwards.",
+   "at": [
+    "tutorials/acid:54 map:why"
+   ]
+  },
+  {
    "id": "a87e645bfe",
    "text": "A steel plate with its top left on.",
    "at": [
@@ -45757,13 +45736,6 @@
    "max": 40
   },
   {
-   "id": "a94873cbc2",
-   "text": "Two chords can share notes. For example, C major becomes A minor if you keep C and E and move G up a tone to A.",
-   "at": [
-    "studios/cubes:39 because(why)"
-   ]
-  },
-  {
    "id": "a948d6d919",
    "text": "The middle pair would take the bells home now. Swap the last pair instead.",
    "at": [
@@ -45986,13 +45958,6 @@
    "text": "The bass still plays with every hat. When part 2 starts, listen for the guitar joining in on just three of those eight hits.",
    "at": [
     "tutorials/rock:119 map:recap"
-   ]
-  },
-  {
-   "id": "aa06ac1aad",
-   "text": "You can change where a sound falls in the phrase without changing its pitch. Try moving a strong hit to the start.",
-   "at": [
-    "studios/tape:41 because(why)"
    ]
   },
   {
@@ -48592,13 +48557,6 @@
    "max": 80
   },
   {
-   "id": "b40a72b98a",
-   "text": "The first circle travels right towards the centre. Start the copy the same distance to the right so it travels equally far to the left.",
-   "at": [
-    "tutorials/mirror:44 map:why"
-   ]
-  },
-  {
    "id": "b410931075",
    "text": "TUNE",
    "at": [
@@ -48813,6 +48771,13 @@
    "text": " is wedged on a string, not played through. Leave it out of the list and write fix(i, ",
    "at": [
     "libraries/parts:258 fail"
+   ]
+  },
+  {
+   "id": "b4b7e1ea3e",
+   "text": "Let the upper notes ring together so you hear the whole C major chord by the time you reach E. A piano’s sustain pedal lifts the dampers to let the strings ring. Here PEDAL imitates that by slowing the fade after release.",
+   "at": [
+    "studios/piano-pedals:41 because(why)"
    ]
   },
   {
@@ -49923,13 +49888,6 @@
    "max": 180
   },
   {
-   "id": "b8bc4fb6ac",
-   "text": "One piano hammer often strikes two or three strings tuned to the same note. A tiny difference in pitch can produce a slow change in volume.",
-   "at": [
-    "studios/piano-pedals:35 because(why)"
-   ]
-  },
-  {
    "id": "b8bc6366fb",
    "text": "White paper is part of the drawing. John Cage thought silence was full of sounds.",
    "at": [
@@ -50951,6 +50909,13 @@
    "max": 40
   },
   {
+   "id": "bc2db06f6f",
+   "text": "Move a strong hit to the start to mark beat 1 more clearly. Put the same hit just before beat 1 and you’ll hear an accent leading into the next bar instead. The pitch stays the same.",
+   "at": [
+    "studios/tape:41 because(why)"
+   ]
+  },
+  {
    "id": "bc3a4adad7",
    "text": "Fm",
    "at": [
@@ -51016,13 +50981,6 @@
    "max": 180
   },
   {
-   "id": "bc6f5203e5",
-   "text": "RATIO sets the speed of the second oscillator relative to the first. At twice the speed, the added tones fit the original harmonic series. Try moving away from that setting.",
-   "at": [
-    "studios/build-instrument:29 because(why)"
-   ]
-  },
-  {
    "id": "bc786ba918",
    "text": "Each note is one step up or down from the last, by a throw.",
    "at": [
@@ -51035,13 +50993,6 @@
    "text": "Ten nylon strings in five pairs on a tiny round-backed box, for strumming at full speed.",
    "at": [
     "presets/guitar:530 map:about"
-   ]
-  },
-  {
-   "id": "bc81ca52eb",
-   "text": "A pure sine has no overtones above its basic pitch. Folding the peaks of the wave back on themselves adds higher frequencies.",
-   "at": [
-    "studios/west-200:28 because(why)"
    ]
   },
   {
@@ -51078,6 +51029,13 @@
    "text": "This glide is a meend. In Bhupali, Pa to Ga is often made with one.",
    "at": [
     "studios/melody-bhupali:13 sliding(recap)"
+   ]
+  },
+  {
+   "id": "bca6ed315e",
+   "text": "Start the buzzing reese on F2 to double the sub an octave up, then try Ab and C to outline F minor. Leave gaps for the snare so you can hear its sharp attack through the buzz.",
+   "at": [
+    "studios/drum-and-bass:172 because(why)"
    ]
   },
   {
@@ -51197,13 +51155,6 @@
    "text": "The 912 envelope follower: the size of a signal, smoothed over RESPONSE ms, as a control (an external voice opening",
    "at": [
     "libraries/cabinet:299 @module about"
-   ]
-  },
-  {
-   "id": "bd1c90f390",
-   "text": "Use your highest note just once so the rise to it is easy to hear. In a four-bar tune, two thirds of the way through is in bar 3.",
-   "at": [
-    "studios/melody:35 because(why)"
    ]
   },
   {
@@ -51952,6 +51903,13 @@
    ]
   },
   {
+   "id": "bfef502023",
+   "text": "More hi-hat hits can make the gaps between kicks sound busier. Fewer give you more room to hear what the keys are playing. Musicians call the number of hits in a given time the density of the rhythm.",
+   "at": [
+    "studios/cubes:44 because(why)"
+   ]
+  },
+  {
    "id": "bff143d56e",
    "text": "Try an odd number of rays. Increase the weight of radius to slow the tips.",
    "at": [
@@ -52150,13 +52108,6 @@
     "panels/transforms:119 button(label)"
    ],
    "max": 14
-  },
-  {
-   "id": "c0ae7ae904",
-   "text": "An envelope sets how a sound changes over time. Use one to raise the volume when you press a key and lower it when you let go.",
-   "at": [
-    "studios/cabinet:40 because(why)"
-   ]
   },
   {
    "id": "c0af1c2c45",
@@ -52384,6 +52335,13 @@
    ]
   },
   {
+   "id": "c161266044",
+   "text": "Give the lead a brighter edge so you can pick it out over the bass you’ll add later. A pure sine has no overtones, but folding its peaks back on themselves adds higher frequencies.",
+   "at": [
+    "studios/west-200:28 because(why)"
+   ]
+  },
+  {
    "id": "c1621afe9f",
    "text": "Cupped hands tone",
    "at": [
@@ -52574,6 +52532,13 @@
    ]
   },
   {
+   "id": "c25b3d6a9b",
+   "text": "Repeat the opening G, B and D so the listener can recognise the phrase straight away. A different ending is easier to pick out when both phrases start alike.",
+   "at": [
+    "tutorials/minuet:104 map:why"
+   ]
+  },
+  {
    "id": "c2679e1914",
    "text": "Cantu a tenore, from Barbagia: one voice with the words, and three with a chord",
    "at": [
@@ -52616,6 +52581,13 @@
    "text": "The recorded nylon guitar darkened over a synthesised string, played as an oud.",
    "at": [
     "presets/guitar:401 map:about"
+   ]
+  },
+  {
+   "id": "c2872e1b4d",
+   "text": "Start with a low hum so you’ll hear the filter open on each attack when you add the envelope. A sawtooth’s buzz comes from harmonics, whole multiples of the basic frequency. The filter softens the ones above its cutoff.",
+   "at": [
+    "studios/east-coast:29 because(why)"
    ]
   },
   {
@@ -52776,6 +52748,13 @@
    ]
   },
   {
+   "id": "c2ff4c10e5",
+   "text": "Try G, a perfect fifth above C, to leave major or minor open. For a clear minor sound, go up three semitones from C to E♭ (D# on the keys). The lower A# gives you a whole tone back up to C.",
+   "at": [
+    "studios/acid-line:49 because(why)"
+   ]
+  },
+  {
    "id": "c3031cbcfb",
    "text": "Nyog cag: two players take every other note of one line.",
    "at": [
@@ -52840,20 +52819,6 @@
    "text": "Listen for the end of each verse: the singer turns his tune back towards the refrain, and the crowd is already breathing in",
    "at": [
     "genres/zajal:5 map:about"
-   ]
-  },
-  {
-   "id": "c343388e65",
-   "text": "Each row is one step of the scale, either a tone or a semitone. A jump of four rows will stand out among those small steps.",
-   "at": [
-    "studios/melody:32 because(why)"
-   ]
-  },
-  {
-   "id": "c35b84c1a2",
-   "text": "Dropify mutes the last eighth of the transition. Across two bars that gives you one full beat of silence.",
-   "at": [
-    "tutorials/bigger:36 map:why"
    ]
   },
   {
@@ -53536,13 +53501,6 @@
    ]
   },
   {
-   "id": "c5e3871116",
-   "text": "A note can have a different role when the chord changes underneath. For example, E is the third of C major and the fifth of A minor.",
-   "at": [
-    "studios/melody:44 because(why)"
-   ]
-  },
-  {
    "id": "c60d65db1a",
    "text": "Make it go down and come back up. Upside down does it in one press.",
    "at": [
@@ -53610,13 +53568,6 @@
    "max": 180
   },
   {
-   "id": "c6414af54f",
-   "text": "This step starts at normal speed again. Double the speed and each pitch rises an octave, so the note names stay the same.",
-   "at": [
-    "studios/tape:23 because(why)"
-   ]
-  },
-  {
    "id": "c646699001",
    "text": "Listen to the plain hum. Every other corner is a step away from it.",
    "at": [
@@ -53666,6 +53617,13 @@
    "at": [
     "studios/sound-streams:15 one_way(label)",
     "studios/sound-streams:18 one_way(label)"
+   ]
+  },
+  {
+   "id": "c674f1716e",
+   "text": "To hear the difference between major and minor, keep the rhythm you know and listen for the third. In a C major chord, lowering E a semitone to E♭ gives you C minor. You can hear that change even if the tune skips E.",
+   "at": [
+    "studios/melody:47 because(why)"
    ]
   },
   {
@@ -54067,6 +54025,13 @@
    ]
   },
   {
+   "id": "c7eb9913cc",
+   "text": "C over the D bass gives you the seventh of D7. Hold C as the bass moves to G and you may still hear tension. Let C4 fall a semitone to B3 to settle on the major third of the G chord.",
+   "at": [
+    "tutorials/minuet:130 map:why"
+   ]
+  },
+  {
    "id": "c7ebe6173b",
    "text": "Walnut Fourths",
    "at": [
@@ -54079,13 +54044,6 @@
    "text": "Each hit sets two strings vibrating. The right string is four cents sharp.",
    "at": [
     "effects/plucked-string:6 about"
-   ]
-  },
-  {
-   "id": "c7ed625679",
-   "text": "Two sawtooth waves at slightly different frequencies take turns reinforcing and cancelling each other. You hear a regular pulse called beating.",
-   "at": [
-    "studios/drum-and-bass:178 because(why)"
    ]
   },
   {
@@ -54152,13 +54110,6 @@
    "text": "HAT",
    "at": [
     "studios/ear:19 drumhit(label)"
-   ]
-  },
-  {
-   "id": "c8306caae5",
-   "text": "The sustain pedal lifts the dampers so strings can keep vibrating after you release the keys. Here PEDAL imitates that by making the sound fade more slowly after release.",
-   "at": [
-    "studios/piano-pedals:41 because(why)"
    ]
   },
   {
@@ -54320,13 +54271,6 @@
     "theory/sofyan:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "c8ced0b8ab",
-   "text": "A wavefolder bends the peaks of a wave back on themselves, adding higher frequencies. BLOOM lets you vary the amount of folding during each note.",
-   "at": [
-    "studios/west-coast:42 because(why)"
-   ]
   },
   {
    "id": "c8d7677e19",
@@ -54885,6 +54829,13 @@
    "max": 180
   },
   {
+   "id": "cad0cb42a2",
+   "text": "Turn down the high buzz to hear how the low notes fit around the kick. The buzz comes from harmonics, whole multiples of the basic frequency, and the low-pass filter softens those above its cutoff.",
+   "at": [
+    "studios/acid-line:55 because(why)"
+   ]
+  },
+  {
    "id": "cadf509174",
    "text": "That order is called 3-2. Swap the bars for 2-3. Listen for the rim against the toms in this kit.",
    "at": [
@@ -55003,13 +54954,6 @@
    ]
   },
   {
-   "id": "cb43f726fe",
-   "text": "We’ll use Room kit, model for the sound of drums in a room. Listen for the short ring after each hit, especially on the snare.",
-   "at": [
-    "tutorials/rock:20 map:why"
-   ]
-  },
-  {
    "id": "cb4aaf18d3",
    "text": "A resistor and a capacitor feed two opposing diodes. Each diode limits one half of the wave.",
    "at": [
@@ -55109,13 +55053,6 @@
    "text": "The 1004: one oscillator, five waves at once, and a mix of them made in the module, each level from full to full",
    "at": [
     "libraries/matrix-sound:8 @module about"
-   ]
-  },
-  {
-   "id": "cba2c7e4b8",
-   "text": "Leave beats 2 and 4 free for the snare in this riff. The extra kick halfway through beat 3 gives you two hits close together before beat 4.",
-   "at": [
-    "tutorials/rock:28 map:why"
    ]
   },
   {
@@ -55354,6 +55291,13 @@
    "max": 40
   },
   {
+   "id": "ccb9809b07",
+   "text": "A quick cut swaps one drum pattern for the other in an instant. Take eight beats to let the listener pick up B’s rhythm while A is still audible. Aim for the middle of the fader as the second bar starts.",
+   "at": [
+    "studios/dj:49 because(why)"
+   ]
+  },
+  {
    "id": "ccbf00b671",
    "text": "Move the flute up into the green field.",
    "at": [
@@ -55571,6 +55515,13 @@
    "text": "One is loud and the others make room.",
    "at": [
     "studios/chance-cards:15 reaching(recap)"
+   ]
+  },
+  {
+   "id": "cd96dcd015",
+   "text": "Hold C longer than the other notes to mark the end of the phrase. Coming up a semitone from B makes the return to C especially clear if you time it with the change from G to C.",
+   "at": [
+    "studios/melody:29 because(why)"
    ]
   },
   {
@@ -56559,6 +56510,13 @@
     "theory/gilak:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d0fe7338dd",
+   "text": "Give a different beat the accent so you can hear two ways of drawing attention to a note. The slide bends the pitch, while the accent raises the volume and opens the filter for a brighter attack.",
+   "at": [
+    "tutorials/acid:88 map:why"
+   ]
   },
   {
    "id": "d10bfe8b22",
@@ -57747,6 +57705,13 @@
    ]
   },
   {
+   "id": "d55f0c98cc",
+   "text": "Save the full band for part 2 so the guitar can make a clear entrance on beat 1. If it plays from the start you’ll hear the whole riff sooner, but less of a change between sections.",
+   "at": [
+    "tutorials/rock:106 map:why"
+   ]
+  },
+  {
    "id": "d561c18528",
    "text": "Cabinet 55 Drone",
    "at": [
@@ -58196,13 +58161,6 @@
    "text": "6-oscillator metallic closed hi-hat.",
    "at": [
     "presets/recipes:45 map:about"
-   ]
-  },
-  {
-   "id": "d6e0e3d4f2",
-   "text": "A clap over every other kick gives the bar a backbeat, the accents on beats two and four.",
-   "at": [
-    "studios/acid-line:31 because(why)"
    ]
   },
   {
@@ -59289,6 +59247,13 @@
    ]
   },
   {
+   "id": "daf305448d",
+   "text": "Leave the first two beats silent to bring the cello to the front without turning it up. On beat 3 you’ll hear the bow stroke on its own where you heard it under the piano before.",
+   "at": [
+    "tutorials/return:54 map:why"
+   ]
+  },
+  {
    "id": "daf4e1ffc6",
    "text": "Another place",
    "at": [
@@ -59462,13 +59427,6 @@
    "max": 180
   },
   {
-   "id": "db851f597e",
-   "text": "The lit rows in bar 1 are C, E and G, the notes of C major. Beat 1 is a strong beat, so the note you put there is easy to hear against the chord.",
-   "at": [
-    "studios/melody:20 because(why)"
-   ]
-  },
-  {
    "id": "db88994611",
    "text": "The blue third is neither minor nor major. Singers and guitarists move about in there all the time.",
    "at": [
@@ -59487,6 +59445,13 @@
    "text": "Retune the string",
    "at": [
     "lessons/string:44 step(title)"
+   ]
+  },
+  {
+   "id": "db9e3c5475",
+   "text": "For a bright attack followed by a softer tone, use BLOOM to vary the folding as the note plays. Folding bends the peaks of the wave back on themselves and can add a high buzz.",
+   "at": [
+    "studios/west-coast:42 because(why)"
    ]
   },
   {
@@ -59729,13 +59694,6 @@
    "text": "Printed dice games for dances sold well in Europe from the 1750s on. One of 1793 has Mozart's name on it, but nobody has shown that it is his. The bars here are our own.",
    "at": [
     "studios/chance-dice:18 taking(recap)"
-   ]
-  },
-  {
-   "id": "dc6813482f",
-   "text": "What happens when you run out of waves on the right? Wrapping joins that end of the X axis to the start.",
-   "at": [
-    "studios/cubes:24 because(why)"
    ]
   },
   {
@@ -60074,13 +60032,6 @@
    "text": "Ethereal wide choir wavetable pad with slow breathy attack for GM 92.",
    "at": [
     "presets/gm-synth:356 map:about"
-   ]
-  },
-  {
-   "id": "dda6c78bc7",
-   "text": "Without E4 on beat 1, you’ll hear two beats of silence before the cello comes in.",
-   "at": [
-    "tutorials/return:54 map:why"
    ]
   },
   {
@@ -60560,6 +60511,13 @@
    ]
   },
   {
+   "id": "df937c6dec",
+   "text": "Copy the scene to keep the movement in time with the same number of beats. If you changed its length as well as its direction, you’d have two differences to follow at once.",
+   "at": [
+    "tutorials/mirror:36 map:why"
+   ]
+  },
+  {
    "id": "df984a6ffa",
    "text": "A short round bass from the older filter, driven.",
    "at": [
@@ -60633,6 +60591,13 @@
     "effects/patch-spectral-freeze:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "dfd5e38c5d",
+   "text": "A low-frequency oscillator, or LFO, repeats a slow pattern. For a sharp accent, try a square wave on LFO 1 so the keys switch abruptly between two filter settings. A rounded wave gives a more gradual swell in brightness.",
+   "at": [
+    "studios/cubes:34 because(why)"
+   ]
   },
   {
    "id": "dfdd7fcf67",
@@ -60929,13 +60894,6 @@
    ]
   },
   {
-   "id": "e0e257da4a",
-   "text": "At two bars you can hear the whole opening pattern once before the break. That makes it quicker to try different endings.",
-   "at": [
-    "tutorials/drop:36 map:why"
-   ]
-  },
-  {
    "id": "e0e4947c44",
    "text": "A SINE SWEPT UP AND DOWN BY A SLOWER ONE: A TEST OSCILLATOR, PLAYED",
    "at": [
@@ -61049,6 +61007,13 @@
    "text": "One of them alone",
    "at": [
     "studios/colour-klang:13 leaving_only(goal)"
+   ]
+  },
+  {
+   "id": "e14c35d25f",
+   "text": "Count through bar 2 to judge the space between phrases. If you repeated bar 1 straight away, you’d get a new entry every two beats. Here there’s a longer wait after the cello starts.",
+   "at": [
+    "tutorials/return:30 map:why"
    ]
   },
   {
@@ -62085,6 +62050,13 @@
    ]
   },
   {
+   "id": "e56eac6a63",
+   "text": "Use the quickening repeats to build up to the drop while you keep counting the same beat. Dropify repeats shorter and shorter slices, so the snare can sound faster without the kick coming back any sooner.",
+   "at": [
+    "tutorials/bigger:27 map:why"
+   ]
+  },
+  {
    "id": "e5730c4de7",
    "text": "Raise a track send to feed this loop.",
    "at": [
@@ -62134,6 +62106,13 @@
    "text": "Choose Shuffle. Each beat is now cut in three, and the middle one is left out.",
    "at": [
     "studios/rhythm-swing:15 changing(ask)"
+   ]
+  },
+  {
+   "id": "e5a4e949a3",
+   "text": "To hear how quickly the filter closes, turn up the resonance. It brings out frequencies near the cutoff, so you can follow a falling whistle even while the oscillator holds one pitch.",
+   "at": [
+    "studios/east-coast:41 because(why)"
    ]
   },
   {
@@ -64136,13 +64115,6 @@
    ]
   },
   {
-   "id": "ec380ee035",
-   "text": "Frequency is the number of vibrations per second. At half speed the same vibrations take twice as long, so every pitch drops an octave.",
-   "at": [
-    "studios/tape:17 because(why)"
-   ]
-  },
-  {
    "id": "ec4467ed3b",
    "text": "One tune, four players",
    "at": [
@@ -64987,6 +64959,13 @@
    ]
   },
   {
+   "id": "efa153e6cb",
+   "text": "Dropify mutes the last eighth of the transition. Across two bars that gives you a whole beat to count in silence, so the first kick stands out against the gap after all those quick repeats.",
+   "at": [
+    "tutorials/bigger:36 map:why"
+   ]
+  },
+  {
    "id": "efa3dd7c25",
    "text": "The thumb",
    "at": [
@@ -65400,6 +65379,13 @@
    ]
   },
   {
+   "id": "f1389e670f",
+   "text": "Listen for what gives beat 1 its weight. Take away the sustained A1 but keep the kick for now, so you can hear how much low sound comes from the drum alone.",
+   "at": [
+    "tutorials/drop:50 map:why"
+   ]
+  },
+  {
    "id": "f13a90f86c",
    "text": "The koto patch stands in for the guqin here",
    "at": [
@@ -65418,6 +65404,13 @@
    "text": "Twelve",
    "at": [
     "studios/pitch-twelve:13 stacking(goal)"
+   ]
+  },
+  {
+   "id": "f15094204f",
+   "text": "To give the tune a metallic ring, shift every frequency up by the same number of hertz. Harmonics are whole multiples of the basic frequency. The shift usually breaks that relationship, so the tones can stand out separately.",
+   "at": [
+    "studios/cabinet:100 because(why)"
    ]
   },
   {
@@ -66941,6 +66934,13 @@
    ]
   },
   {
+   "id": "f700061769",
+   "text": "To build up the sound over several repeats, start with a low cutoff to soften the high buzz. Bring it back up gradually and you’ll hear the same bass line getting brighter without moving a single note.",
+   "at": [
+    "tutorials/acid:96 map:why"
+   ]
+  },
+  {
    "id": "f70040ef9a",
    "text": " has no end to rest on it. Send it through body({}) instead",
    "at": [
@@ -67735,13 +67735,6 @@
    "text": "Octave ↓",
    "at": [
     "libraries/transform-lanes:62 map:title"
-   ]
-  },
-  {
-   "id": "fa0e7eb3a1",
-   "text": "B is a little late. Listen for two quick thumps where you’d expect a single kick.",
-   "at": [
-    "studios/dj:25 because(why)"
    ]
   },
   {
@@ -68854,6 +68847,13 @@
    "text": "Connect the low-pass filter",
    "at": [
     "studios/cabinet:30 step(goal)"
+   ]
+  },
+  {
+   "id": "fdfaf4f6cd",
+   "text": "Try frequency modulation, or FM, for a ring you can hear above or below the pitch you played. One oscillator varies the frequency of another so rapidly that you hear extra tones where a slower change would give you vibrato.",
+   "at": [
+    "studios/build-instrument:23 because(why)"
    ]
   },
   {

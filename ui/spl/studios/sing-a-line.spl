@@ -23,7 +23,7 @@ let room = {
       "Turn MOUTH up past the middle.",
       turned("COMPLEX OSC", "TIMBRE", "above", 1.9),
       "Listen to the first C. The extra buzz comes from changing the shape of the wave while the note stays on C.")),
-    because("One oscillator is changing the other’s frequency very quickly. At a ratio of two to one, the extra tones line up with harmonics, whole multiples of the basic pitch.",
+    because("Aim for one clear pitch you can sing. One oscillator varies the other’s frequency very rapidly, adding extra tones. At two to one those tones line up with harmonics, whole multiples of the basic frequency, so they can blend into one voice.",
       step("Tune the two oscillators",
       [turn("COMPLEX OSC", "MOD RATIO", 2), listen(2500)],
       "Turn RATIO slowly up to about two fifths, until the roughness clears.",

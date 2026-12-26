@@ -9,7 +9,7 @@ let tutorial = {
   steps: [
     {
       goal: "Start with E4",
-      why: "Hold E4 for a whole bar so you can hear how the piano sound changes after the hammer strikes.",
+      why: "Let E4 fade over a whole bar so you can hear the cello come in halfway through. Strike E4 again on beat 3 and the fresh piano attack could cover the start of the cello note.",
       ask: "Press Show me to open the clip of Keys. In the row E4, hold down the first square and drag right to the end of the bar.",
       at: "notes 1 3", focus: ["tab:clip", "notes"],
       check: {track: 3, notes: 1, from: 1, to: 4},
@@ -18,7 +18,7 @@ let tutorial = {
     },
     {
       goal: "Bring in the cello",
-      why: "A3 is seven semitones below E4, a perfect fifth. This pair occurs in both A major and A minor.",
+      why: "A3 sits a perfect fifth below E4, seven semitones. Use that open sound to leave the choice between A major and A minor until the piano returns.",
       ask: "Press Show me for the cello on Lead. On row A3, hold down the first square of beat 3, the ninth square, then drag right to the end of the bar.",
       at: "notes 1 4", focus: ["tab:clip", "notes"],
       check: {track: 4, notes: 1, from: 7, to: 11, below: 3},
@@ -27,7 +27,7 @@ let tutorial = {
     },
     {
       goal: "Hear both bars",
-      why: "Count through the second bar to hear how long you have before the piano starts again.",
+      why: "Count through bar 2 to judge the space between phrases. If you repeated bar 1 straight away, you’d get a new entry every two beats. Here there’s a longer wait after the cello starts.",
       ask: "Press Play and listen for two bars. Leave it playing.",
       at: "part 1", focus: ["play"],
       check: {listen: 2},
@@ -35,7 +35,7 @@ let tutorial = {
     },
     {
       goal: "Shorten the first part",
-      why: "At its original length, Verse repeats the two bars four times. We only need one pass to hear both entries.",
+      why: "At its original length Verse plays the duet four times. Try just one pass so the next beat 1 brings a change while you can still remember exactly how the piano came in.",
       ask: "Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars.",
       at: "part 1", focus: ["part:1", "end:1"],
       check: {part: 1, bars: 2},
@@ -51,7 +51,7 @@ let tutorial = {
     },
     {
       goal: "Leave out the piano",
-      why: "Without E4 on beat 1, you’ll hear two beats of silence before the cello comes in.",
+      why: "Leave the first two beats silent to bring the cello to the front without turning it up. On beat 3 you’ll hear the bow stroke on its own where you heard it under the piano before.",
       ask: "Press Show me for Keys in part 2. Press Make this one different (in the menu of the length on a phone). Press the note, then Remove.",
       at: "notes 2 3", focus: ["tab:clip", "notes", "only"],
       check: [{part: 1, track: 3, silent: false}, {part: 2, track: 3, silent: true}, {part: 2, track: 4, silent: false}],
@@ -67,7 +67,7 @@ let tutorial = {
     },
     {
       goal: "Try major and minor",
-      why: "The third is the note that distinguishes these chords. C4 is a minor third above A3. Raise it a semitone to C♯4 for a major third.",
+      why: "Save the third for beat 4 so the return starts just like the opening. C4 gives you a minor third above A3. Raise it a semitone to C♯4 and you’ll hear A major over the same bass.",
       ask: "Press Show me for Keys in part 3, then Make this one different. Write C4 at the start of beat 4, the thirteenth square. Then try C#4 instead, and keep the one you like.",
       at: "notes 3 3", focus: ["tab:clip", "notes", "only"],
       check: [{part: 3, track: 3, notes: 1, from: 13, to: 16}, {part: 3, track: 3, own: true}],

@@ -9,7 +9,7 @@ let tutorial = {
   steps: [
     {
       goal: "Set the tempo",
-      why: "Tempo sets the speed of the beat. At 124 beats a minute you’ll hear just over two kicks a second once the drums are in.",
+      why: "Try 124 beats a minute for a steady pulse with room for quick bass notes. Once the drums are in you’ll hear just over two kicks a second, with time for three short bass notes between kicks.",
       ask: "Press the tempo at the top. Choose Type a tempo, enter 124 and press Save.",
       at: "top", focus: ["tempo"],
       check: {bpm: 124},
@@ -34,7 +34,7 @@ let tutorial = {
     },
     {
       goal: "Loop the beat",
-      why: "Listen to the kick on its own first. With the loop running you can hear exactly where each new drum fits.",
+      why: "Count four kicks at a time until you can keep tapping without looking. When you add the clap, you’ll be able to tell whether it lands with a kick or slips in between.",
       ask: "Press Play and listen for two bars. Leave it playing while you work.",
       at: "top", focus: ["play"],
       check: {listen: 2},
@@ -51,7 +51,7 @@ let tutorial = {
     },
     {
       goal: "Add offbeat hats",
-      why: "Count one and two and. A hi-hat on each ‘and’ gives you a sound halfway between kicks.",
+      why: "Count one and two and. A hat on each ‘and’ gives you a high tick halfway between low kicks. On the beat it would sharpen the start of each kick and leave more space afterwards.",
       ask: "In the fourth row, press hat steps 3, 7, 11 and 15.",
       at: "notes 1 1", focus: ["tab:clip", "drum:4"],
       check: {track: 1, drum: 4, on: [3, 7, 11, 15]},
@@ -68,7 +68,7 @@ let tutorial = {
     },
     {
       goal: "Write a bass line",
-      why: "A1 is the root of A minor. A2 is an octave higher, a big jump that keeps the same note name. For the minor third, go up three semitones from A1 to C2.",
+      why: "Repeat A1 to keep the root clear. Jump an octave to A2 for a change of register without changing the harmony, or go up three semitones to C2 to bring out the minor third.",
       ask: "Press Show me to open the bass clip. Write at least six notes on two or more rows, mostly on A1. Avoid the kicks after the first. Start two notes on neighbouring steps on different rows.",
       at: "notes 1 2", focus: ["tab:clip", "notes"],
       check: {track: 2, notes: 6, pitches: 2, beside: true, between: 4},
@@ -85,7 +85,7 @@ let tutorial = {
     },
     {
       goal: "Accent another beat",
-      why: "An accent makes the bass louder and opens the filter further. Listen for a brighter start to the note.",
+      why: "Give a different beat the accent so you can hear two ways of drawing attention to a note. The slide bends the pitch, while the accent raises the volume and opens the filter for a brighter attack.",
       ask: "Choose Accent beside Slide and draw a bar upwards under a different beat with bass notes.",
       at: "notes 1 2", focus: ["transforms", "lane:accent"],
       check: {track: 2, accents: 1},
@@ -93,7 +93,7 @@ let tutorial = {
     },
     {
       goal: "Sweep the filter",
-      why: "Cutoff sets the frequency above which the filter reduces the sound. Move it left to hear less of the high buzz. The bass notes stay at the same pitches.",
+      why: "To build up the sound over several repeats, start with a low cutoff to soften the high buzz. Bring it back up gradually and you’ll hear the same bass line getting brighter without moving a single note.",
       ask: "Press Show me to open the devices of Bass. While the song plays, hold the Cutoff point on the Filter and move it a long way left and back.",
       at: "sound 2", focus: ["tab:devices", "cut"],
       check: {track: 2, sweep: 40},
@@ -109,7 +109,7 @@ let tutorial = {
     },
     {
       goal: "Vary the bass ending",
-      why: "Keep the opening notes so you can recognise the line. A change near the end affects how you hear the next downbeat, the first beat of the bar.",
+      why: "Keep the opening and vary beat 4 so the line stays recognisable. Try adding a bass note with the last hat to emphasise the offbeat, or let the hat play alone for a lighter lead into beat 1.",
       ask: "Press Show me for the bass in part 2, then Make this one different. Add or remove a note near the end of the bar.",
       at: "notes 2 2", focus: ["tab:clip", "notes", "only"],
       check: {part: 2, track: 2, own: true},
