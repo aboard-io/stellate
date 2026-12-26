@@ -42,7 +42,7 @@ let genre = {
   comping: {style: "wash"},
   melody: {style: "dub", by: {recite: 2, song: 2}, notes: [3, 6], rests: 40},
   drone: {sound: "Slow FM drone", plays: "drone", player: "HUM", level: -4},
-  voice: {sound: "Man, sung", plays: "own", player: "MURMUR", octave: -1, level: -5},
+  voice: {sound: "Bass clarinet, model", plays: "own", player: "MURMUR", octave: -1, level: -5},
 }
 
 let reading = {

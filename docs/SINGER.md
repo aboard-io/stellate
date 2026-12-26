@@ -278,6 +278,12 @@ His words are laid plainly too (`plainly` in `ui/stellate.js`): one note to a sy
 "of" passed over, and was undecided on soul and folk rock. What it still hears in all of them is a buzzing reed that hardly changes along a
 held note.
 
+**Where he sings.** One list says it: `him` in `ui/cast.json`. `leads` has the genres where he leads: slow, low, and a note to a
+syllable, as outlaw country and qawwali are. In every other genre that would cast him, `withoutHim` (`ui/stellate.js`) gives his part to an
+instrument as the genres are read: `genres` by the genre's name, or else `instead` by its vocal style. In the genres of `hers`, and in
+the chants, women have his part. No group of men sings but qawwali's party (`groups`). A genre of one's own is cast as it was written, and a song may ask
+for "Man, sung" anywhere. To give him a genre back, put its name in `leads`.
+
 **One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. The
 patch's filter and envelope do not reach her. From a chord she takes the highest note. A mangle's layer, SAY IT, a
 second SINGER in one patch, and an engine without her card sing with SUNG.
