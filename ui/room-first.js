@@ -4,8 +4,7 @@
 'use strict';
 const msg = window.S88L10n.t;
 const styles = {
-  house: { get name() { return msg('first-house'); }, bpm: 124, lead: 'Marimba', bass: 'Picked bass', keys: 'Tine piano', kit: 'Club kit',
-    get feel() { return msg('first-a-steady-pulse-with-room-for'); }, get rhythm() { return msg('first-try-the-numbered-beats-for-a'); } },
+  house: { get name() { return msg('first-house'); }, bpm: 124, get feel() { return msg('first-a-steady-pulse-with-room-for'); } }, // (a lesson of its own: ui/room-house.js)
   minuet: { get name() { return msg('first-minuet'); }, bpm: 90, lead: 'Oboe', bass: 'Cello', keys: 'Harpsichord', triple: true,
     get feel() { return msg('first-a-court-dance-with-a-strong'); }, get rhythm() { return msg('first-count-one-two-three-choose-a'); } },
   soul: { get name() { return msg('first-soul'); }, bpm: 82, lead: 'Alto sax', bass: 'Finger bass', keys: 'Tine piano', kit: 'Room kit, model',
@@ -59,18 +58,24 @@ function songFor(g, style, draft, order, mute) {
 }
 root.S88First = function (el,g,reading) {
   const {h} = root.S88Plain, storage = 's88.first.v1', player = root.S88Audition.player();
-  let store = {}, timer, pulse, turn = 0, playing = '', closed = false, error = '', history = [];
+  let store = {}, pulse, turn = 0, playing = '', closed = false, error = '', history = [], house = null;
   try { store = JSON.parse(localStorage.getItem(storage)) || {}; } catch {}
   const save = () => { try { localStorage.setItem(storage, JSON.stringify(store)); } catch { error = msg('first-the-draft-is-not-kept'); } };
-  const stop = () => { ++turn; clearTimeout(timer); clearInterval(pulse); playing = ''; player.stop(); };
+  const stop = () => { ++turn; clearInterval(pulse); playing = ''; player.stop(); };
   const stage = h('div',{class:'first-stage'}); el.append(stage);
   function choose(id) {
     stop(); history = []; store.id = id;
-    if (id) store[id] ||= blank();
+    if (id === 'house') store.house = store.house?.v === 2 ? store.house : null;
+    else if (id) store[id] ||= blank();
     save(); draw();
   }
   function draw() {
     if (closed) return;
+    if (store.id === 'house') {
+      stage.hidden = true;
+      house ||= root.S88HousePage(el, g, { draft: store.house, keep: d => { store.house = d; save(); }, leave: () => { house = null; stage.hidden = false; choose(null); } });
+      return;
+    }
     const id = store.id, style = styles[id], d = store[id];
     if (!style) {
       stage.replaceChildren(h('section',{class:'rcard first-intro'},h('h2',null,msg('first-write-my-first-song')),
@@ -78,7 +83,7 @@ root.S88First = function (el,g,reading) {
         h('div',{class:'first-styles'},Object.entries(styles).map(([key,s])=>
           h('button',{type:'button','data-k':'genre-'+key,onclick:()=>choose(key)},
             h('strong',null,s.name), h('small',null,msg('first-meter', { tempo: s.bpm, meter: (s.triple?'3/4':'4/4') })), h('span',null,s.feel),
-            h('b',null,store[key]?msg('first-continue-step', { value: (store[key].at+1) }):msg('first-start')))))));
+            h('b',null,store[key]&&(key!=='house'||store[key].v===2)?msg('first-continue-step', { value: (store[key].at+1) }):msg('first-start')))))));
       return;
     }
     const count = style.triple ? 6 : 8, split = count-2, i = d.at, b = i === 7, target = b ? d.b : d.a;
@@ -99,38 +104,43 @@ root.S88First = function (el,g,reading) {
       d.a.chords[0]!=null,d.a.chords[split]!=null && d.a.chords[split]!==d.a.chords[0],filled(d.a.bass)>=2,
       style.triple?filled(d.a.accents):filled(d.a.hits),d.b && filled(d.b.melody) && JSON.stringify(d.b.melody)!==JSON.stringify(d.a.melody),true][i];
     const order = i < 7 || !d.b ? [0] : d.returnA ? [0,1,0] : [0,1];
-    const change = f => { stop(); history.push(structuredClone(d)); f(); error = ''; save(); draw(); };
+    // (what plays goes on round and round while it is changed, and into the next step)
+    const change = f => { history.push(structuredClone(d)); f(); error = ''; save(); draw(); follow(); };
+    const follow = () => { if (playing) player.change(current(playing === 'all' ? '' : playing)); };
     const move = delta => { stop(); d.at += delta; history = []; save(); draw(); stage.scrollTop = 0; };
     async function hear(mute = '') {
       const name = mute || 'all', again = playing === name;
       stop(); if (again) return draw();
-      const token = turn, preview = structuredClone(d);
-      // Moving back a step lets the learner hear just the layers studied so far.
-      if (i===0) preview.a.melody = {0:d.a.melody[0]};
-      if (i<3) preview.a.chords = {};
-      if (i===3) delete preview.a.chords[split];
-      if (i<5) preview.a.bass = {};
-      if (i<6) { preview.a.hits = {}; preview.a.accents = {}; }
-      const song = songFor(g,style,preview,order,mute);
+      const token = turn, song = current(mute);
       if (g.playing()) g.play();
       playing = name; error = ''; draw();
       try {
         const ok = await player.play(token,song);
         if (turn !== token) return;
         if (!ok) throw Error();
-        const seconds = i===0 ? 0.95 : song.sections.reduce((sum,s)=>sum+s.bars,0)*240/song.bpm;
         const start = performance.now();
         pulse = setInterval(()=>{
           const tick = Math.floor((performance.now()-start)*song.bpm/30000);
-          const section = order[Math.floor(tick/(style.triple?24:16))];
+          const board = stage.querySelector('.first-grid'), bars = order.length*(style.triple?24:16);
+          const section = order[Math.floor(tick%bars/(style.triple?24:16))];
           for (const row of stage.querySelectorAll('.first-row')) {
-            const active = !b || row===grid.firstChild || (section===0)===(row.firstChild.textContent==='A' && row.children[1].tagName==='SPAN');
+            const active = !b || row===board?.firstChild || (section===0)===(row.firstChild.textContent==='A' && row.children[1].tagName==='SPAN');
             for (const [index,cell] of Array.from(row.children).entries())
               cell.classList.toggle('sounding',active && index===1+tick%count);
           }
         },50);
-        timer = setTimeout(()=>{stop();draw();},seconds*1000);
       } catch { if (token === turn) { stop(); error = msg('first-no-preview'); draw(); } }
+    }
+    /** the song as far as this step has got, without the layer that is taken away */
+    function current(mute) {
+      const preview = structuredClone(d);
+      // Moving back a step lets the learner hear just the layers studied so far.
+      if (i===0) preview.a.melody = {0:d.a.melody[0]};
+      if (i<3) preview.a.chords = {};
+      if (i===3) delete preview.a.chords[split];
+      if (i<5) preview.a.bass = {};
+      if (i<6) { preview.a.hits = {}; preview.a.accents = {}; }
+      return songFor(g,style,preview,order,mute);
     }
     function feedback() {
       if (!ready) return hint;
@@ -164,7 +174,7 @@ root.S88First = function (el,g,reading) {
       return btn;
     };
     if (i === 0) {
-      grid.append(h('div',{class:'first-notes'},range(7).reverse().map(n=>button(letters[n], 'note-'+n,()=>{change(()=>{d.a.melody[0]=n;}); hear();},d.a.melody[0]===n))));
+      grid.append(h('div',{class:'first-notes'},range(7).reverse().map(n=>button(letters[n], 'note-'+n,()=>{change(()=>{d.a.melody[0]=n;}); if (!playing) hear();},d.a.melody[0]===n))));
     } else if (b && !d.b) {
       grid.append(button(msg('first-copy-a-to-b'),'copy',()=>change(()=>{d.b=structuredClone(d.a);})));
     } else if (i === 8) {
@@ -184,7 +194,7 @@ root.S88First = function (el,g,reading) {
         const at = i===3 ? 0 : split;
         if (i===4) grid.append(h('p',null,msg('first-opening-chord', { value: chordName(target.chords[0]) })));
         grid.append(h('div',{class:'first-chords'},range(6).map(n=>button([h('strong',null,chordName(n)),h('small',null,[0,2,4].map(x=>letters[(n+x)%7]).join(' · '))],
-          'chord-'+n,()=>{change(()=>{target.chords[at]=n;});hear();},target.chords[at]===n))));
+          'chord-'+n,()=>{change(()=>{target.chords[at]=n;}); if (!playing) hear();},target.chords[at]===n))));
       } else if (style.triple) grid.append(row(msg('first-accent'),taps.map(j=>button(letters[target.melody[j]]||'–','accent-'+j,()=>change(()=>toggle(target.accents,j,true)),!!target.accents[j],target.melody[j]==null))));
       else {
         grid.append(notesRow(msg('first-tune'),target.melody),notesRow(msg('first-bass'),target.bass));
@@ -217,6 +227,6 @@ root.S88First = function (el,g,reading) {
     if (focus) stage.querySelector('[data-k="'+focus+'"]')?.focus({preventScroll:true});
   }
   draw();
-  return {paint() {},close(){closed=true;stop();player.end();}};
+  return {paint() {},close(){closed=true;stop();player.end();house?.close();}};
 };
 })(window);

@@ -978,3 +978,272 @@ compose-slider-swaps = { $count ->
     }
 compose-slider-arc = Shaped the volume across sections
 compose-slider-pan = Adjusted effects and stereo placement
+
+# ---------------------------------------------------------------- Write a house track (ui/room-house.js, ui/house-ear.js)
+# The layers of the track. Each is also the name of its part in the song.
+house-layer-kick = Kick
+house-layer-clap = Clap
+house-layer-hats = Hats
+house-layer-bass = Bass
+house-layer-chords = Chords
+house-layer-hook = Hook
+house-open-hat = Open hat
+house-closed-hat = Closed hat
+# Before the buttons that silence a layer.
+house-heard = Layers you hear
+house-beats = Beats shown
+house-half-0 = Beats 1 and 2
+house-half-1 = Beats 3 and 4
+# A place in the bar, read aloud. $part is how many quarters of the beat have gone by.
+house-when = { $part ->
+    [0] beat { $beat }
+    [1] just after beat { $beat }
+    [2] halfway after beat { $beat }
+   *[3] just before beat { NUMBER($beat) } ends
+    }
+house-swing = Swing
+house-swing-50 = None
+house-swing-56 = Some
+house-swing-62 = A lot
+house-sound = Sound
+house-height = Height
+house-height-0 = An octave down
+house-height-1 = Here
+house-height-2 = An octave up
+house-bass-round = Round, all bottom
+house-bass-rubber = Rubbery, with an edge
+house-bass-reed = Hard, like a struck bar
+house-chords-organ = House organ
+house-chords-piano = Piano
+house-chords-glass = Glassy organ
+house-hook-pluck = Synth pluck
+house-hook-organ = Organ
+house-hook-bars = Marimba
+house-answer = Bar 2
+house-answer-same = Says it again
+house-answer-home = Ends at home
+house-answer-rest = Leaves a silence
+house-listen = Listen for:
+# Puts the change just suggested into the pattern.
+house-do = Do that
+house-ideas = Start from one of these
+house-from = Play from bar { $bar }
+house-block = { $layer }, the eight bars from bar { $bar }
+house-plan-how = Each column is eight bars. Tap a square to bring a layer in or take it out. Tap a number to hear the song from there.
+
+# How far a note is from A, and what that distance does. They stand beside the note in a narrow column.
+house-iv-root = home
+house-iv-half = half step, rubs
+house-iv-second = 2nd, floats
+house-iv-minor-third = 3rd, dark
+house-iv-third = major 3rd, bright
+house-iv-fourth = 4th, open
+house-iv-tritone = tritone, restless
+house-iv-fifth = 5th, strong
+house-iv-flat-sixth = flat 6th, sad
+house-iv-sixth = 6th, warm
+house-iv-seventh = 7th, cool
+house-iv-major-seventh = major 7th, sweet
+house-iv-octave = home, higher
+
+# ---- 1. The kick
+house-kick-title = The floor
+house-kick-why = House begins with the kick drum, on every beat. It is called four on the floor. The dancer always knows where the next step is, so everything you add later is free to play around it.
+    Look at the gaps. There are three small steps between one kick and the next. The rest of this track lives there.
+house-kick-ear = where your foot goes. If you have to think about it, the beat is not steady enough yet.
+house-kick-none = Put a kick on each of the four beats. It will feel too plain on its own. It should: it is a floor, and nothing is standing on it yet.
+house-kick-gone = { $count ->
+    [one] Beat { $beat } has no kick, so the floor drops away once in every bar. Save that for a big moment. We’ll use it in step 9.
+   *[other] { $count } beats have no kick, starting with beat { $beat }. The dancer has to guess. Save the missing floor for a big moment in step 9.
+    }
+house-kick-busy = { $count ->
+   *[other] { $count } extra kicks. They fill the gaps where the bass is going to play. Keep one at most, near the end of the bar.
+    }
+house-kick-push = The extra kick is a push: it trips you into the next beat. Once a bar is enough.
+house-kick-four = Four even kicks. It is plain on purpose. Now each gap is an invitation.
+house-idea-kick-0 = Four on the floor
+house-idea-kick-0-why = The kick of nearly every house record.
+house-idea-kick-1 = With a push
+house-idea-kick-1-why = One more, just before the bar comes round.
+
+# ---- 2. Clap and open hat
+house-clap-title = Down and up
+house-clap-why = The clap goes on beats 2 and 4. It answers the kick, and turns four equal steps into two pairs: step, clap, step, clap.
+    The open hat goes halfway between the kicks. The kick pushes the body down and the hat lifts it. That lift, more than anything else, is what makes a beat sound like house.
+house-clap-ear = the hat pulling you up off each kick. Switch Hats off in the row above and feel it go flat.
+house-clap-back = Put a clap on beats 2 and 4. Without it every beat feels the same. With it the beats fall into pairs: step and answer.
+house-open-off = { $count ->
+    [0] Now the open hat, halfway between every pair of kicks.
+   *[other] The open hat is halfway in { $count } of the four gaps. Fill the others and the lift never stops.
+    }
+house-open-on = An open hat on the beat hides behind the kick. Move it into the gap, where it has the air to itself.
+house-clap-good = Kick down, hat up, clap on 2 and 4. You could dance to this already.
+house-idea-clap-0 = The classic
+house-idea-clap-0-why = Clap on 2 and 4, a hat in every gap.
+house-idea-clap-1 = With a pickup
+house-idea-clap-1-why = A quiet clap at the end leads back to the start.
+
+# ---- 3. Closed hats and swing
+house-hats-title = The small steps
+house-hats-why = So far everything falls on a beat or halfway between two. The closed hat adds the small steps in between, sixteen to a bar. They do not hit. They shuffle.
+    Swing plays every second small step a little late. A machine that plays them all exactly even sounds stiff. A machine that is slightly late sounds like a person.
+house-hats-ear = your shoulders. Try no swing, then some. The notes are the same, and only the time between them has changed.
+house-hats-none = Add closed hats on the small steps, around the open ones.
+house-hats-straight = These are perfectly even. Try some swing.
+house-hats-swing = The late steps make it roll. Most house sits about here.
+house-hats-far = That is a heavy swing, close to garage. It is a good choice if the bass keeps to few notes.
+house-idea-hats-0 = A steady shuffle
+house-idea-hats-0-why = Every small step the open hat leaves free.
+house-idea-hats-1 = Only the late ones
+house-idea-hats-1-why = Four little pushes, and a lot of swing.
+
+# ---- 4. When the bass plays
+house-time-title = When the bass plays
+house-time-why = Forget which notes for now. Give the bass one note, A, and choose only when it plays. In dance music the rhythm of the bass matters more than its notes.
+    The bass and the kick are both very low. A clap or a hat can sit right on a kick, because it is so much higher. Two low sounds at once fight for the same air, and both lose their punch. So put most of the bass in the gaps: kick, bass, kick, bass. One note on beat 1 is fine if the rest keep clear.
+house-time-ear = one engine made of two parts. If you can’t tell which is which, they are on top of each other.
+house-bass-none = Start with the bass in the middle of each gap.
+house-bass-kick = { $count ->
+    [one] Your bass note lands on a kick. Both are down at the bottom, so they cover each other. Move it into the gap after it.
+   *[other] { $count } of your bass notes land on a kick. Both are down at the bottom, so they cover each other. Move them into the gap after it.
+    }
+house-bass-busy = { $count ->
+   *[other] { $count } bass notes in one bar. Take a few out. The rests are what make people move, because the body fills them in.
+    }
+house-bass-off = The bass answers every kick. It is steady and it works.
+house-bass-sixteenth = Now add one small step, just after a note you have. One uneven place is what makes a steady line catch.
+house-bass-pushed = It leans on the small steps and leaves { $count } of the 16 empty. That is a groove and not a list of notes.
+house-idea-time-0 = Kick, bass, kick, bass
+house-idea-time-0-why = The simplest there is, and hard to beat.
+house-idea-time-1 = Doubled
+house-idea-time-1-why = Two quick notes, then space.
+house-idea-time-2 = In threes
+house-idea-time-2-why = Threes laid over the kick’s fours. It tugs, then comes right.
+
+# ---- 5. Which notes the bass plays
+house-bass-title = Which notes it plays
+house-bass-why = This track is in A minor. A is home, and every other note is heard as a distance from it. The words beside each row say what that distance feels like.
+    Start with home and its octave. The octave is the same A, vibrating twice as fast, so the bass can jump without the harmony changing at all. That jump is the sound of house bass. After it, try the 5th, which agrees with everything, and then the 7th, which is cooler and wants to move.
+    Can you go lower? Try it. This low A shakes the air 55 times a second. An octave down is 27, and most speakers cannot play it.
+house-bass-ear = the first bass note of the bar. If it is A, the ear knows where home is, and the others can go anywhere.
+house-bass-low = An octave down, the low A is 27 vibrations a second. Phones, laptops and most speakers have nothing there, and in a club it sits underneath the kick and blurs it. You will feel less bass, not more.
+house-bass-high = An octave up, the bass has moved in with the chords and left the bottom empty. It can be a good trick for eight bars. Then bring it back down, and people will cheer.
+house-bass-one = One note is honest, and many house records do no more. Now move some of them by an octave. The line starts to bounce and the harmony stays still.
+house-bass-first = The bar begins on { $note }, so the ear takes { $note } for home until A arrives. Start on A, high or low, to anchor the line.
+house-bass-octave = The octave: the line leaps, and the harmony does not move. That’s the bounce.
+house-bass-fifth = E is the 5th. It fits major and minor alike, so it is always safe. Too much of it sounds like a march.
+house-bass-seventh = G is the 7th. It is cooler than the 5th, and it sits just under A, so it pulls you back up to it.
+house-bass-third = C is the 3rd, the note that makes this minor. It tells the whole mood, so use it once and it is remembered.
+house-bass-fourth = D is the 4th. In a minor key it sits easily between C and E. Pass through it on the way up, or rest on it for a darker, open feel.
+house-idea-bass-0 = Octave bounce
+house-idea-bass-0-why = Low, high. The most famous bass line in house.
+house-idea-bass-1 = Down through the chord
+house-idea-bass-1-why = Home, home, octave, 7th, 5th. It tells a small story.
+house-idea-bass-2 = Walk up at the end
+house-idea-bass-2-why = Stays at home, then climbs so that the next bar has to come.
+
+# ---- 6. The first chord
+house-chords-title = One chord, played short
+house-chords-why = A chord is notes stacked by skipping a letter: A, C, E. Keep stacking and you get the 7th, G, then the 9th, B. Each one softens the chord and makes its mood less certain. Plain chords sound like a hymn or a march. House loves 7ths and 9ths.
+    Play it short and off the beat. A long chord is a cushion, but a short one is a drum that happens to have notes. The gaps let the clap and the bass through.
+house-chords-ear = the hands of a piano player bouncing off the keys. If you hear a pad, there are too many.
+house-colour-triad = A minor
+house-colour-triad-is = Three notes. Plain and serious.
+house-colour-seventh = A minor 7
+house-colour-seventh-is = Adds G. Cooler, and less sad.
+house-colour-ninth = A minor 9
+house-colour-ninth-is = Adds B, and leaves the A to the bass. Warm and late at night.
+house-chord-none = Choose the colour of the chord first.
+house-stab-none = Now choose when to play it. Try the places where neither the kick nor the clap is.
+house-stab-on = Every chord falls on a kick, so it feels like marching. Move them off the beat and they start to push.
+house-stab-busy = { $count ->
+   *[other] { $count } chords in a bar. Nothing else can get in. Try four.
+    }
+house-stab-good = Short, off the beat, with air around it. The chords are part of the drums now.
+house-idea-chords-0 = Push and push again
+house-idea-chords-0-why = Halfway after beat 1, then just after beat 2. Then the same again. It never lands on a kick.
+house-idea-chords-1 = Late
+house-idea-chords-1-why = Leaning towards the next beat, with a 9th.
+house-idea-chords-2 = Straight up
+house-idea-chords-2-why = One in every gap, with plain chords. Early Chicago.
+
+# ---- 7. The second chord
+house-second-title = Somewhere to go
+house-second-why = Your loop is two bars long. The second bar can stay on A minor, as many house records do for six minutes, or it can go somewhere and come back.
+    Look at the letters. The trick of good chords is to move as few fingers as possible: keep the notes that both chords share, and move the others by one step. The bass makes the big move, and the hands hardly notice.
+house-second-ear = the moment it comes back to A minor. A good second chord makes you want that.
+house-second-A = Stay on A
+house-second-A-is = No move. The groove does all the work.
+house-second-F = F
+house-second-F-is = Warm and hopeful. The hands barely move.
+house-second-G = G
+house-second-G-is = One step below home. It pushes back up.
+house-second-D = D minor
+house-second-D-is = Darker. The bass climbs to it.
+house-second-E = E minor
+house-second-E-is = Cool and dark. A gentle lean back home.
+# The notes the hands play, and the one the bass plays under them.
+house-over = { $notes } over { $bass }
+house-second-none = Try F first, then each of the others. Listen to at least two times round before you judge.
+house-second-stay = One chord. That is a real choice, and a brave one: now the interest has to come from what you add and take away.
+house-second-moves = { $count ->
+    [0] Nothing is shared with { $chord }: every note moves to { $move }. It is a jolt, and that can be what you want.
+   *[other] { $stay } { $count ->
+        [one] stays
+       *[other] stay
+    } where { $count ->
+        [one] it is
+       *[other] they are
+    }, and the others step to { $move } for { $chord }. The fewer fingers move, the smoother it sounds.
+    }
+house-second-bass = The hands do not move at all. The bass steps from { $was } to { $now }, and the same notes become a different chord. It is the cheapest good trick in harmony.
+# The hands keep all their notes and gain one or more.
+house-second-joins = { $was } stay exactly where they are, and { $added } joins them. The bass makes the only move. That is why it sounds smooth.
+house-second-f = F has A inside it, so it feels like the same room with the light on.
+house-second-g = The bass sits one step under home. The ear expects it to climb back, and it does.
+house-second-d = Both chords are minor. The mood stays, and the ground moves.
+house-second-e = E is the 5th of A, and chords on the 5th lean towards home. This one is minor, so its pull is soft and moody and not urgent.
+
+# ---- 8. The hook
+house-hook-title = The bit they remember
+house-hook-why = The hook is what people sing on the way home. Three or four notes are plenty. Say it, then leave space, so that there is time to want it again.
+    The green rows are notes of the chord, and they always sound at ease. The brown ones rub against it. Rubbing is not wrong. Pass through a brown note quickly and it adds spice, but sit on it and it sounds like a mistake.
+    The second bar answers the first. Say the same thing, or finish it by ending on A, or say nothing.
+house-hook-ear = whether you can hum it after hearing it twice. If you can’t, take notes away.
+house-hook-none = Try two or three notes. Start on E, which is high enough to be heard over the chords.
+house-hook-rub = { $note }, { $when }, sits a half step above { $under } while the chord is there, so the two grind. Move it to { $under }, make it a quick passing note, or keep it if you like the bite.
+house-hook-busy = { $count ->
+   *[other] { $count } notes in a bar. That is a solo. A hook has four or five, and the silence is part of it.
+    }
+house-hook-leap = There is a leap from { $from } to { $to }. People remember leaps. After one, move by small steps.
+house-hook-one = It is one note, over and over. In that case the rhythm is the hook, and it can work very well.
+house-hook-same = Bar 2 repeats bar 1. If the chord changes underneath, the same few notes take on a new colour. If it feels unfinished, let bar 2 end on A.
+house-hook-home = Bar 1 stays open, and bar 2 lands on A. Over A minor that closes the sentence. Over another chord it hangs in the air until bar 1 comes round.
+house-hook-rest = Bar 2 is silent, so the listener finishes it in their head. That’s a strong thing to do.
+house-hook-low = An octave down, the hook is in the same place as the chords, and they hide it. Move it up, or take some chords out.
+house-hook-high = An octave up it cuts through anything, but it gets tiring. Bring it down, and keep the high one for the last chorus.
+house-idea-hook-0 = A question and an answer
+house-idea-hook-0-why = Up and back in bar 1, up to home in bar 2.
+house-idea-hook-1 = Falling
+house-idea-hook-1-why = From home down to the 5th, then a silent bar.
+house-idea-hook-2 = Almost one note
+house-idea-hook-2-why = The rhythm is the tune.
+
+# ---- 9. The arrangement
+house-plan-title = A loop is not a song yet
+house-plan-why = You have six layers, and played together they are the best your track will ever be. So don’t give it away at the start. A house track is a loop with things brought in and taken out, eight bars at a time.
+    It opens on the drums so that a DJ can mix it into the record before. Then something new arrives every eight bars. Near the end the kick and the bass vanish. The floor drops away, everyone waits, and when it comes back it feels twice as big. Nothing got louder. You only took something away first.
+    When you open it in Notes, go one step further. Let the chords grow slowly brighter through the break, and leave one beat of silence just before the kick returns. Inside every eight bars, something should be on its way somewhere.
+house-plan-ear = the moment the kick returns after the break.
+house-plan-empty = Nothing plays in column { $block }. Leave at least a hat, or people will think the song is over.
+house-plan-all = Nearly everything is there from the first bar, so there is nothing left to arrive. Start with the drums.
+house-plan-floor = The floor never drops away and comes back. Take the kick and the bass out for eight bars in the middle. Their return becomes the best moment of the track.
+house-plan-still = Columns { $a } and { $b } are the same. After eight bars people want one change. It can be small: take the clap out, or bring a hat in.
+house-plan-full = There is no moment when all six play. Give them one, after the kick comes back.
+house-plan-good = It builds, it drops away, and it comes back bigger. That is an arrangement.
+
+# ---- 10. The review
+house-review-title = What a producer would tell you
+house-review-why = Here is your track as another musician would hear it: first what might be better, then what already works. Every rule here can be broken. Break one because you like how it sounds, and not because you missed it.
+    When you are happy, open it in Notes. Each layer becomes a part of its own, and you can change every note, sound and level.
+house-review-ear = the whole of it, away from the screen. Walk round the room. Notice where you stop listening.
