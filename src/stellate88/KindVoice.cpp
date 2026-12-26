@@ -276,7 +276,11 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.vel = vel;
     hears(c, v);
     c.seed = seed;
-    if (v.t >= 0 && v.t < numTracks) c.who = diceAt(v.t, trk[size_t(v.t)].starts, 0x6E57u + uint32_t(note)) | 1u;
+    if (v.t >= 0 && v.t < numTracks) {
+        // (two operators, or two pads, struck by one note are two players: alike they would add up as one twice as loud)
+        const uint32_t which = uint32_t(&s - v.ops) + 4 * uint32_t(v.pad + 1);
+        c.who = diceAt(v.t, trk[size_t(v.t)].starts, 0x6E57u + uint32_t(note) + 128 * which) | 1u;
+    }
     c.soft = v.t >= 0 && v.t < numTracks ? trk[size_t(v.t)].soft : 0.f; // (THE PEDALS: the soft pedal as the note starts)
     c.pos = kind::clip(o.pos / 127, 0, 1);
     c.posY = kind::clip(o.posY / 127, 0, 1);

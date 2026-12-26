@@ -181,7 +181,7 @@ void settle(Mem m, Hands& h, const Ctl& c) {
 }
 void begin(Mem m, const Ctl& c) {
     Hands& h = state<Hands>(m); h = {};
-    h.wave = std::clamp(c.wave, 0, int(HAND_TAPS)); h.sr = float(c.sr); h.dice = c.seed * 2654435761u | 1u;
+    h.wave = std::clamp(c.wave, 0, int(HAND_TAPS)); h.sr = float(c.sr); h.dice = c.gesture() * 2654435761u | 1u; // (the player's own throw: Kinds.h)
     for (int i = 0; i < 3; ++i) (void)roll(h.dice);
     const List& l = LISTS[h.wave];
     const int one = int(c.op->cons + .5f);
@@ -208,7 +208,7 @@ void begin(Mem m, const Ctl& c) {
     }
     for (int i = 0; i < h.count; ++i) land(h, hitsOf(m)[i], b[hitsOf(m)[i].blow]);
     h.room.every = std::max(1, int(h.sr / 24000 + .5f));
-    h.foot = {}; h.foot.sr = c.sr; h.foot.vel = h.vel; h.foot.seed = c.seed ^ 0x51ED27u; h.foot.noise = .2f;
+    h.foot = {}; h.foot.sr = c.sr; h.foot.vel = h.vel; h.foot.seed = c.gesture() ^ 0x51ED27u; h.foot.noise = .2f;
     settle(m, h, c);
 }
 void block(Mem m, const Ctl& c) {
