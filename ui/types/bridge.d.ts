@@ -90,6 +90,10 @@ interface S88Model {
   playedKey?(t:number, key:number, velocity:number, zones?:boolean): void;
   playFrozen?(song:Song): Song;
   songForEngine(source?: Song): string;
+  /** the song to save: without what is only looked at or tried (ui/os/doc/store.js) */
+  ownSong?(): Song;
+  /** is something heard that is not the song's own? */
+  heardOnly?(): boolean;
   previewing?: (owner?: string) => boolean;
   stopPreview?: () => void;
   previewPattern?: (song: Song) => Song;

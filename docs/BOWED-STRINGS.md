@@ -10,10 +10,10 @@ The first listener found the strings flat, with no sense of a wooden instrument.
 
 1. **String.** Two delay lines, one each side of the bow. Four-point interpolation keeps the brightness from following the fraction of the length.
 2. **Friction.** The bow holds the string until the push passes the limit. The string then slides, and goes on sliding until no sliding speed balances the push. Hot rosin holds less.
-3. **Force.** The fit sets the force as a share of the most that still lets the string go once a cycle. That limit grows with bow speed and falls with distance from the bridge. The player listens for a second slip in a cycle and leans in, or for a string held fast and lets up. A drawn force lane turns this off.
+3. **Force.** The fit sets the force as a share of the most that still lets the string go once a cycle. That limit grows with bow speed and falls with distance from the bridge. The player listens for a second slip in a cycle and leans in, or for a string held fast and lets up. If the string still slips twice at the heaviest the hand may lean, it leans up to 60% past that until the string comes back to its note. Without this a violin's note stayed thin and scratched for .4 s or more in 1 stroke of 4 played hard, and now does in none of 126. A cello does it less than it did, but still in 1 of 12 at a middling weight. A drawn force lane turns this off.
 4. **Velocity.** Bow speed, force and place all move with velocity. A shelf also lifts the top of the tone. The recordings grow about 3 dB brighter above 1 kHz at each dynamic, and ideal bowed motion does not.
 5. **Body.** Eight or nine fixed filter bands an instrument. They replace the cello's table of twelve corrections a key, and the hand-placed corrections at A3 and B3.
-6. **Hands.** Bow speed and pitch drift. Vibrato at about 5.4 Hz begins after 0.22 seconds. The lowest open string has none.
+6. **Hands.** Bow speed and pitch drift. The vibrato is described below. The lowest open string has none.
 
 ## The wooden body
 
@@ -44,6 +44,25 @@ The spectrum error rises because the modes stand in chance places, not where one
 
     python tools/model_lab/wood.py match build/s88play patches.json ~/dev/stellate-ref/listening/wooden-strings-2026-12-22
     python tools/model_lab/wood.py score build/s88play patches.json
+
+## The high notes
+
+`tools/model_lab/alive.py` measures how a held note lives. This is the violin from D5 to G6, one note at a time, at mf. Half the notes lie between the figures in brackets.
+
+| | TinySOL | Before | Now |
+| --- | --- | --- | --- |
+| Vibrato, half its width, cents | 6.5 (5.5 to 8.1) | 24.6 (23.4 to 25.5) | 15.9 (12.2 to 19.6) |
+| Turns a second | 5.1 | 5.4 | 5.3 |
+| One turn's width against the next, % | 20.5 | 4.5 | 9.4 |
+| Top of the tone over its share as the note begins, dB | 1.3 | 6.5 | 2.7 |
+| Sound between the partials, 0.3 to 1 kHz, dB | -32 | -24 | -24 |
+
+- **Vibrato.** It is there early, grows for most of a second, differs from note to note, and carries on through a slur. At TinySOL's own width the violin lost every hearing in a tune, so it is wider than the recordings.
+- **Slurs.** A finger takes 18 to 50 ms to land, longer the farther it goes. It took 4.
+- **The start of a stroke.** In a score the top of the tone comes with its body, not before it.
+- **Not taken.** A brighter top and less bow noise from F4 up measured nearer the recordings and lost both hearings of a solo line ("a hard, nearly constant reed-like buzz").
+
+A long high note still has too regular a shake and too little bow in it to a listener.
 
 ## The violin and viola by ear
 

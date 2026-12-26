@@ -34,7 +34,7 @@ const under = bank => {
 };
 const pages = {
   /** a hand on a control, by the mouse where the control is drawn; what it must have moved */
-  async drag(p, at, dy = -40) { const e = p.locator(at).first(), b = await e.boundingBox(); assert(b, 'nothing at ' + at); assert(b.y + b.height / 2 < p.viewportSize().height, at + ' is below the window'); const x = b.x + b.width / 2, y = b.y + b.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + dy, {steps: 6}); await p.mouse.up(); },
+  async drag(p, at, up = -40) { const e = p.locator(at).first(), b = await e.boundingBox(); assert(b, 'nothing at ' + at); assert(b.y + b.height / 2 < p.viewportSize().height, at + ' is below the window'); const x = b.x + b.width / 2, y = b.y + b.height / 2, [dx, dy] = b.width > 3 * b.height ? [-up, 0] : [0, up]; /* (a line lies on its side) */ await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx, y + dy, {steps: 6}); await p.mouse.up(); },
 };
 /** where each kind has a control to drag, and a key or a pad to press */
 const CONTROL = {west: '[data-wd-knob="dist:0"]', effect: '.sets [role=slider]', model: '.sets [role=slider]', drums: '.panel [role=slider]', rack: '.panel [role=slider]', drone: '.lab [role=slider]:visible'}, KEY = {west: '[data-wd-plate]', drums: '.pad', drone: '#head .play', model: '.board [data-n]', rack: '[data-rk-key], [data-mx-key], .board [data-n]'};

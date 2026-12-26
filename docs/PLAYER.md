@@ -90,7 +90,7 @@ And how far a held note of three seconds moves, slowly, from its softest to its 
 | Cello | 7, 6, 4, 3 and 11, 9, 6, 4 | 4, 3, 2, 1 | 8, 6, 4, 2 |
 | Double bass | 6, 5, 3, 3 and 12, 9, 6, 4 | 10, 8, 4, 2 | the same |
 
-**A held bow moves along the string**, and the hand is never at one weight, so each harmonic goes its own way. The vibrato starts sooner or later, wider or narrower, and at a speed of its own. How far the harmonics of a held note move, slowly, in dB: the first three, the next four, the eighth to the twelfth.
+**A held bow moves along the string**, and the hand is never at one weight, so each harmonic goes its own way. The vibrato starts sooner or later, wider or narrower, and at a speed of its own. Where a score asks a note to grow or fade, the hand wanders half as much, or one swell in four is lost in it. How far the harmonics of a held note move, slowly, in dB: the first three, the next four, the eighth to the twelfth.
 
 | | Real | Before | Now |
 | --- | --- | --- | --- |
