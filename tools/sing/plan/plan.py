@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from . import words
+from .life import CONSONANT, Chance, off_the_beat
 from .pitch import HOP, curve
 
 LENGTHS = json.loads((Path(__file__).parent / 'lengths.json').read_text())
@@ -15,6 +16,7 @@ SHARE = 0.45         # a vowel keeps this much of its note while its consonants 
 VOWEL = 0.045        # s: and never less than this
 STOP = 0.040         # s: the silence between two of the same vowel, so that the second is a new note
 GAP = 0.030          # s: notes further apart than this have a rest between them
+BREATH, INHALE = 0.20, 0.45     # s: a rest this long has a breath in it, which takes no longer than this
 LEAD, TAIL = 0.10, 0.20                                                 # s: the silence round it all
 
 
@@ -98,14 +100,19 @@ def core(syllable, start, end):
     return out
 
 
-def plan(notes, vibrato=None):
-    """notes: [{midi or name, start, dur (s), text, vibrato (optional)}]. The plan, as in docs/SINGER.md."""
-    notes = [{**n, 'midi': midi(n['midi'])} for n in notes]
+def plan(notes, vibrato=None, life=True):
+    """notes: [{midi or name, start, dur (s), text, vibrato (optional)}]. The plan, as in docs/SINGER.md.
+
+    life: a singer's small departures (life.py). Without it every note is exact."""
+    written = notes = [{**n, 'midi': midi(n['midi'])} for n in notes]
+    chance = Chance(' '.join(f"{n['text']} {n['midi']}" for n in notes)) if life else None
+    if life:
+        notes = off_the_beat(notes, chance)
     sung = words.sing([n['text'] for n in notes])
     parts = syllables(notes, sung)
     first = fit(lengths(parts[0]['onset'], 'onset'), 1e9)[0]
     shift = LEAD + sum(first) - parts[0]['start']
-    phones, crowded, marks, waves = [], [], [], []
+    phones, crowded, marks, waves, breaths = [], [], [], [], []
     now = 0.0
 
     def put(ph, stress, end, note, word, part):
@@ -124,6 +131,9 @@ def plan(notes, vibrato=None):
         start = s['start'] + shift
         rest = after is None or after['start'] - s['end'] > GAP
         coda, onset = between(s, None if rest else after)
+        if life:
+            for r in coda + onset:
+                r[3] = max(r[4], r[3] * (1 + CONSONANT * chance.normal()))
         until = (s['end'] if rest else after['start']) + shift
         whole = until - start
         least = VOWEL * sum(p[2] == 'nucleus' for p in s['core'])
@@ -146,6 +156,9 @@ def plan(notes, vibrato=None):
                 crowded.append(after['notes'][0])
             until = after['start'] + shift
             middle = (now + until - sum(longs)) / 2
+            silence = until - sum(longs) - now
+            if silence > BREATH:
+                breaths.append([round(now + max(0.02, silence - INHALE), 5), round(now + silence, 5)])
             put('PAU', 0, until - sum(longs), -1, '', 'none')
             run(opening, longs, after)
             now = until
@@ -168,7 +181,8 @@ def plan(notes, vibrato=None):
             long = p['t1'] - p['t0']
             p['glide'] = round(p['t1'] - min(GLIDES[p['ph']], 0.5 * long), 5)
     count = int(round(now / HOP)) + 1
-    return {'hop': HOP, 'phones': phones, 'f0': [round(float(f), 3) for f in curve(count, marks, waves)],
-            'beats': [round(n['start'] + shift, 5) for n, s in zip(notes, sung) if s['kind'] != 'breath'],
+    return {'hop': HOP, 'phones': phones, 'f0': [round(float(f), 3) for f in curve(count, marks, waves, chance)],
+            'beats': [round(n['start'] + shift, 5) for n, s in zip(written, sung) if s['kind'] != 'breath'],
+            'breaths': breaths,
             'notes': [n['midi'] for n in notes], 'crowded': crowded,
             'guessed': sorted({s['word'] for s in sung if s['source'] == 'R'})}

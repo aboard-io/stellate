@@ -67,11 +67,11 @@ def planned_pitch(sung, notes, count):
     return curve(count, marks)
 
 
-def planned(notes, key, pace, breaths=()):
+def planned(notes, key, pace, breaths=(), life=False):
     """The phrase in the singer's key and tempo; `breaths` [(note, seconds)] end a note early."""
     short = dict(breaths)
     return plan([{**n, 'start': n['start'] * pace, 'dur': n['dur'] * pace - short.get(i, 0),
-                  'midi': midi(n['midi']) + key} for i, n in enumerate(notes)])
+                  'midi': midi(n['midi']) + key} for i, n in enumerate(notes)], life=life)
 
 
 def place(frames, f0, notes, known):
@@ -93,7 +93,9 @@ def place(frames, f0, notes, known):
         made = planned(notes, key, pace, breaths_in(sung))
         ours = [p['t0'] for p in made['phones'] if p['part'] == 'nucleus']
         begin = float(np.median([v[1] - t for v, t in zip(vowels, ours)]))
-    return settle(align(frames, f0, made, known, begin), made), made, key, pace
+    sung = align(frames, f0, made, known, begin)
+    made = planned(notes, key, pace, breaths_in(sung), life=True)
+    return settle(sung, made), made, key, pace
 
 
 def breaths_in(sung):
