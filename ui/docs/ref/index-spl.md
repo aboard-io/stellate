@@ -3506,6 +3506,7 @@ This index lists every function, library function, command and block word of SPL
 - [voice.leg](cmd-voice.md#voice-leg), Voice commands
 - [voice.legato](cmd-voice.md#voice-legato), Voice commands
 - [voice.len](cmd-voice.md#voice-len), Voice commands
+- [voice.mixed](cmd-voice.md#voice-mixed), Voice commands
 - [voice.nasal](cmd-voice.md#voice-nasal), Voice commands
 - [voice.open](cmd-voice.md#voice-open), Voice commands
 - [voice.overshoot](cmd-voice.md#voice-overshoot), Voice commands
