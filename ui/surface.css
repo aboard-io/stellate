@@ -234,7 +234,7 @@ body { background: #f4f3ee }
 
 .s88-start .start-head b:focus {outline:none}
 @media(max-width:530px) {
-  .s88-start .start-head {display:grid; grid-template-columns:1fr auto; gap:0; padding-bottom:6px}
+  .s88-start .start-head {display:grid; grid-template-columns:1fr auto; gap:8px 0; padding-bottom:8px}
   .s88-start .start-head div {display:contents}
   .s88-start .start-head div > button:last-of-type {grid-column:2;grid-row:2;max-width:42vw}
   .s88-start .start-head .fb {grid-column:2;grid-row:1;justify-self:end}
