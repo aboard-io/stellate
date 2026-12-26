@@ -28,6 +28,8 @@ const liveDesign = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { c
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
 const needTable = c => { const k = U.op | 0; return opOf(c, k) && opOf(c, k).type !== 'TABLE' && opOf(c, k).type !== 'VECTOR' ? ['op.kind', { k, type: 'TABLE' }] : null; };
 A.soundPath = PP;
+/** the type of a sound's filter, or of its second, as its number in the library @param {CommandCtx} c @param {number} [which] */
+const typeNow = (c, which) => { const v = /** @type {any} */ (patchOf(c) || {})[which === 2 ? 'filter2' : 'filter'], n = M.FILTERS.indexOf(v); return n >= 0 ? n : (v ?? (which === 2 ? 0 : 1)) | 0; };
 A.soundOp = opOf;
 // (57.9) a modelled kind's shape: the operator sound an operator was last loaded from (OPERATOR SOUNDS, or KEEP), by
 // the sound it is in and the operator (U.opFrom). Its radar's dotted outline is that sound's shape; none, or one of
@@ -319,6 +321,22 @@ C.defs('sound', [
     value: { choices: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => PF_CHOICES[a.key] ? PF_CHOICES[a.key]() : undefined, fmtOf: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => f(PF, a.key)[4] || undefined,
       path: (c, a) => PP(c).concat(a.key), min: (c, a) => f(PF, a.key)[1], max: (c, a) => f(PF, a.key)[2], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => f(PF, a.key)[3] },
     gen: (c, r) => { const keys = Object.keys(PF), key = keys[rnd(r, keys.length)], [, lo, hi] = PF[key]; return { key, value: lo + rnd(r, Math.min(1000, hi - lo + 1)) }; } },
+  // the type of a sound's filter, or of its second (which: 2). A type starts where it is heard: SHAPE is another thing in each, so it
+  // goes where the type wants it. A filter that was off, or a cutoff so high that only a low-pass passes anything, gets a cutoff, and a
+  // comb or a flange, which is little without RESONANCE, gets some
+  { id: 'filter.type', args: { value: 'int', which: 'int?', cut: 'num?', res: 'num?', shape: 'num?' }, label: 'FILTER TYPE', short: 'TYPE', noIcon: 'a choice', writes: ['tracks'],
+    when: (c, a) => !!patchOf(c) && c.tr.mode !== 4 && (a.value == null || (a.value >= 0 && a.value < D.FILTERS.length)) && (a.which == null || a.which === 1 || a.which === 2),
+    whyNot: 'A track with a sound of its own, and a type from the filter library',
+    tip: (c, a) => a.value > 0 ? D.FILTER_LIB[a.value][4] : a.which === 2 ? 'The second filter, after the drive' : 'Which of the library\'s filters the sound goes through',
+    opts: () => D.filterOpts(), get: (c, a) => typeNow(c, a.which), gen: (c, r) => ({ value: rnd(r, D.FILTERS.length), which: 1 + rnd(r, 2) }),
+    run: (c, a) => { const two = a.which === 2 ? '2' : '', P = PP(c), was = typeNow(c, a.which), start = D.filterStart(a.value), now = /** @type {any} */ (patchOf(c));
+      if (was === a.value) return [];
+      const cut = now['cut' + two] ?? (two ? 127 : 110), lost = !was || (cut > 100 && D.filterFamily(a.value) !== 'low'), ops = [O.set(P.concat('filter' + two), a.value)];
+      if (!a.value) return ops;
+      ops.push(O.set(P.concat('fshape' + two), clamp(a.shape ?? start.shape, 0, 127)));
+      if (a.cut != null || lost) ops.push(O.set(P.concat('cut' + two), clamp(a.cut ?? start.cut, 0, 127)));
+      if (a.res != null || (now['res' + two] ?? 0) < start.res / 3) ops.push(O.set(P.concat('res' + two), clamp(a.res ?? start.res, 0, 127)));
+      return ops; } },
   { id: 'op.morph', args: { k: 'int' }, label: 'AUTOMORPH ON', icon: 'bullseye', when: (c, a) => !!opOf(c, a.k) && opOf(c, a.k).type === 'TABLE', on: (c, a) => morphMode(opOf(c, a.k)) === 2, tip: 'Move through the frames automatically. Set the path on the TABLE page', gen: kArgs,
     run: (c, a) => { const op = opOf(c, a.k), m = Object.assign(D.newMorph(), op.morph || {}), was = morphMode(op) === 2; m.on = was ? 0 : 1; if (!was) m.mode = 'AUTO'; return [O.set(PP(c).concat('ops', a.k, 'morph'), m)]; } },
   { id: 'op.table', args: { k: 'int', value: 'int' }, label: 'THE WAVETABLE SET', noIcon: 'a choice', when: (c, a) => !!opOf(c, a.k) && (opOf(c, a.k).type === 'TABLE' || opOf(c, a.k).type === 'VECTOR'), needs: needTable, tip: 'Wavetable set', gen: (c, r) => { const s = D.tableSets(M.song); return { k: rnd(r, 4), value: rnd(r, s.length) }; },

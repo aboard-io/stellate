@@ -3064,7 +3064,7 @@ end`);
     const prog = /** @type {MicroProg} */ ('prog' in r && r.prog ? r.prog : r), face = 'face' in r ? r.face : null;
     if (!MEASURE[kind]) throw new Error('A picture is taps, response, transfer, cycle, field or harmonics.');
     let v = verified.get(prog); if (!v) { const w = MC.verify(prog); v = { ok: w.ok, cost: w.cost || 0 }; verified.set(prog, v); }
-    const bpm = Math.min(400, Math.max(20, +(o.bpm || 0) || 120)), beats = Math.min(16, Math.max(1, +(o.beats || 0) || 4));
+    const bpm = Math.min(1000, Math.max(1, +(o.bpm || 0) || 120)), beats = Math.min(16, Math.max(1, +(o.beats || 0) || 4));
     const most = v.ok ? Math.max(256, Math.floor(PROBE_WORK / (o.draft ? 4 : 1) / Math.max(16, v.cost))) : 0;
     // (taps: twice the rate, so a tone up to 8 kHz shows, where the whole window still fits the work)
     const sr0 = kind === 'taps' && !o.draft && (beats + 0.25) * 60 * 16000 / bpm <= most ? 16000 : SR_OF[kind];

@@ -296,7 +296,7 @@ export function toSong(e, source, patches) {
     sections.push({ scene: seen.get(k), bars: (b - a) / 16 });
   }
   for (const t of tracks) { if (t.patterns.length > 64) throw new Error(e.id + ': ' + t.patterns.length + ' patterns'); for (const p of t.patterns) delete p.id; }
-  const tempo = []; if (factor) for (const x of sc.tempos) { const p = { bar: r3((x.t * STEP + pad) / 16), bpm: r2(Math.max(20, Math.min(300, x.bpm * factor))), to: 'HOLD' }; if (tempo.length && Math.abs(tempo[tempo.length - 1].bar - p.bar) < 0.01) tempo.pop(); if (!tempo.length || tempo[tempo.length - 1].bpm !== p.bpm) tempo.push(p); }
+  const tempo = []; if (factor) for (const x of sc.tempos) { const p = { bar: r3((x.t * STEP + pad) / 16), bpm: r2(Math.max(1, Math.min(1000, x.bpm * factor))), to: 'HOLD' }; if (tempo.length && Math.abs(tempo[tempo.length - 1].bar - p.bar) < 0.01) tempo.pop(); if (!tempo.length || tempo[tempo.length - 1].bpm !== p.bpm) tempo.push(p); }
   const play = playOf(e, sc, list, pad);
   const data = { name: e.name, bpm: e.bpm, key, scale, id: 'score-' + e.id, meter: sc.meters.length ? { num: sc.meters[0].num, den: sc.meters[0].den } : undefined,
     ...(tempo.length > 1 ? { tempo } : {}), ...(play ? { play } : {}), fx: [{ type: 'OFF', p: [0, 0, 0, 0] }, { type: 'OFF', p: [0, 0, 0, 0] }, { type: 'HALL', p: e.room || [34, 8, 50, 75], ret: 62, sync: 0 }],

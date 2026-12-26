@@ -781,12 +781,13 @@ function follow() {
 
 function tick(ts) {
   if (!runtime.box || !runtime.box.isConnected) { stop(); return; }
+  runtime.raf = root.requestAnimationFrame(tick);
   const dt = runtime.lastTs ? Math.min(0.05, (ts - runtime.lastTs) / 1000) : 0.016;
   runtime.lastTs = ts;
   const D = DSP(), T = root.S88True, st = runtime.state, rt = runtime.rt;
   // (the page's own small sound, where there is no engine, is made from what its dials say, so they go on whether they are seen or not)
   if (!isNative() && !commanded() && st.power) { D.stepControlTick(st, rt, dt); if (runtime.audio) runtime.audio.sync(st, rt); }
-  const secs = runtime.pace.due(ts); if (!secs) { runtime.raf = root.requestAnimationFrame(tick); return; }
+  const secs = runtime.pace.due(ts); if (!secs) return;
   if (hand) st.power = T.sounds(hand.track);
   if (isNative()) {
     if (!runtime.asked) { runtime.asked = true; nativeCall('wdTelemetry').then(raw => {
@@ -799,7 +800,6 @@ function tick(ts) {
   const at = isNative() ? (runtime.told && runtime.told.power ? Number(runtime.told.vu) || 0 : 0) : commanded() ? T.loud(runtime.level.rms()) : runtime.audio && st.power ? runtime.audio.readRms() : 0;
   rt.vu = T.still() ? runtime.needle.at(at) : runtime.needle.to(at, secs);
   paintFrame();
-  runtime.raf = root.requestAnimationFrame(tick);
 }
 
 function bindEvents() {

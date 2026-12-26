@@ -26042,6 +26042,13 @@
    ]
   },
   {
+   "id": "6322309372",
+   "text": "Press Show me to open the devices of the bass. While the song plays, hold the point on the Filter, which is Cutoff, and move it a long way left and back.",
+   "at": [
+    "tutorials/acid:81 map:ask"
+   ]
+  },
+  {
    "id": "6328176147",
    "text": "DSP Building Blocks",
    "at": [
@@ -33575,13 +33582,6 @@
    ]
   },
   {
-   "id": "7f41d66640",
-   "text": "Press Show me to open the devices of the bass. While the song plays, hold the point on the Filter, which is Bright, and move it a long way left and back.",
-   "at": [
-    "tutorials/acid:81 map:ask"
-   ]
-  },
-  {
    "id": "7f46bc9856",
    "text": "Until they meet",
    "at": [
@@ -38984,6 +38984,13 @@
    ]
   },
   {
+   "id": "9335955734",
+   "text": "i7 bVImaj7 VIImaj7 v7",
+   "at": [
+    "songs/river:8 map:text"
+   ]
+  },
+  {
    "id": "9335eebca0",
    "text": "Now Cantonese: the weather is very good today. Tap each syllable.",
    "at": [
@@ -40828,13 +40835,6 @@
    ]
   },
   {
-   "id": "9972862f5a",
-   "text": "Bright is how much of the top gets through. Playing it by hand is the sound of acid house.",
-   "at": [
-    "tutorials/acid:84 map:recap"
-   ]
-  },
-  {
    "id": "9976498bc5",
    "text": "KICK",
    "at": [
@@ -41656,13 +41656,6 @@
    "text": "A tape loop is a few inches joined end to end. Anything said over and over turns into music.",
    "at": [
     "studios/tape:46 tapestep(recap)"
-   ]
-  },
-  {
-   "id": "9d12a7fd83",
-   "text": "i7 VI7 VII7 v7",
-   "at": [
-    "songs/river:8 map:text"
    ]
   },
   {
@@ -51058,6 +51051,13 @@
    "text": "THE HATS' SHAPE",
    "at": [
     "courses/drums:65 phase(title)"
+   ]
+  },
+  {
+   "id": "c07f243ba4",
+   "text": "Cutoff is how much of the top gets through. Playing it by hand is the sound of acid house.",
+   "at": [
+    "tutorials/acid:84 map:recap"
    ]
   },
   {

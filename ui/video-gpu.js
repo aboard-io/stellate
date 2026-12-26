@@ -1222,7 +1222,7 @@ function compileGL(gl, type, src) {
   gl.shaderSource(sh, src);
   gl.compileShader(sh);
   if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-    console.warn('S88VideoGPU GLSL error:', gl.getShaderInfoLog(sh));
+    root.S88Faults.warn('GLSL error', gl.getShaderInfoLog(sh));
     return null;
   }
   return sh;
@@ -1233,7 +1233,7 @@ function linkGL(gl, vs, fs) {
   gl.attachShader(p, fs);
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-    console.warn('S88VideoGPU link error:', gl.getProgramInfoLog(p));
+    root.S88Faults.warn('link error', gl.getProgramInfoLog(p));
     return null;
   }
   return p;
@@ -1645,7 +1645,7 @@ function compilePix(prog, opts) {
     pm = PS.meta(prog);
     key = PS.signature(prog, { output: outMode });
   } catch (e) {
-    console.warn('S88VideoGPU compilePix invalid program:', e);
+    root.S88Faults.warn('compilePix invalid program', e);
     return null;
   }
 
@@ -1668,7 +1668,7 @@ function compilePix(prog, opts) {
       cacheSet(g.pixCache, cacheKey, entry);
       return entry;
     } catch (e) {
-      console.warn('S88VideoGPU WGSL PixProg compile error:', e);
+      root.S88Faults.warn('WGSL PixProg compile error', e);
       return null;
     }
   }
@@ -1699,7 +1699,7 @@ function compilePix(prog, opts) {
       cacheSet(x.pixCache, key, entry, old => { try { gl.deleteProgram(old.program); } catch (_) {} });
       return entry;
     } catch (e) {
-      console.warn('S88VideoGPU GLSL PixProg compile error:', e);
+      root.S88Faults.warn('GLSL PixProg compile error', e);
       return null;
     }
   }
@@ -1865,7 +1865,7 @@ function renderPix(prog, ctx, target) {
       cvs = runPixGL(entry, prog, ctx, tw, th, false, false);
     }
   } catch (e) {
-    console.warn('S88VideoGPU renderPix error:', e);
+    root.S88Faults.warn('renderPix error', e);
     return null;
   }
   if (!cvs) return null;
@@ -1911,7 +1911,7 @@ function renderPixChain(genProg, fxProg, ctx, target) {
       cvs = runPixGL(fxEntry, fxProg, fxCtx, tw, th, false, true);
     }
   } catch (e) {
-    console.warn('S88VideoGPU renderPixChain error:', e);
+    root.S88Faults.warn('renderPixChain error', e);
     return null;
   }
   if (!cvs) return null;

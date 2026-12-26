@@ -6,7 +6,7 @@
 'use strict';
 const STATES = ['open', 'answered', 'closed', 'deleted'];
 /** the longest text, the longest name or address, and the largest song that is kept with a comment */
-const MOST = { text: 20000, name: 4000, song: 200000, path: 24 };
+const MOST = { text: 20000, name: 4000, faults: 12000, song: 200000, path: 24 };
 
 /** a comment as it was sent: { id, time, text, page, screen, thing, build, song ... } */
 const born = e => {
@@ -58,7 +58,7 @@ function clean(e) {
   const t = e.thing || {}, s = e.screen || {}, song = e.song || {};
   const src = typeof song.spl === 'string' && song.spl.length <= MOST.song ? song.spl : undefined;
   return JSON.parse(JSON.stringify({
-    ...head, text: text(e.text, MOST.text), page: text(e.page, MOST.name), build: text(e.build, 100),
+    ...head, text: text(e.text, MOST.text), page: text(e.page, MOST.name), build: text(e.build, 100), faults: text(e.faults, MOST.faults),
     screen: { id: text(s.id, 200), name: text(s.name, 200) },
     thing: {
       name: text(t.name, 300), k: text(t.k, 200), whole: t.whole === true || undefined, by: text(t.by, 20),

@@ -13,6 +13,10 @@ const DEFAULTS = { mix: true, stems: false, stemsThroughMaster: false, bext: fal
 const NONE = 'Choose at least one of mix, stems, MIDI and MusicXML.', WAYS = ['played', 'written'];
 const num = (v, or) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : or);
 const barsOf = sec => (sec.bars || 4) * (sec.repeat || 1);
+/** a length in minutes and seconds, and in hours when it has them */
+const length = s => { s = Math.round(s); const m = Math.floor(s / 60), two = n => String(n).padStart(2, '0'); return m < 60 ? m + ':' + two(s % 60) : Math.floor(m / 60) + ':' + two(m % 60) + ':' + two(s % 60); };
+/** the longest that a WAV file can be at a rate and a depth, in seconds, where these are longer; else null */
+const tooLong = (secs, o) => { const most = Math.floor(4e9 / (o.rate * 2 * ({ 16: 2, 24: 3 }[o.format] || 4))); return secs + (o.tail || 0) > most ? most : null; };
 const songBars = s => (s.sections || []).reduce((a, x) => a + barsOf(x), 0);
 const loopNow = () => { const u = root.S88SplHome && root.S88SplHome.ui; return u && u.loop ? { from: Math.floor(u.loop.start_bar), to: Math.max(Math.floor(u.loop.start_bar) + 1, Math.ceil(u.loop.end_bar)) } : null; };
 
@@ -75,6 +79,8 @@ function plan(source, o, tools = root.S88Automation) {
   const hosted = M.hosts && tools ? M.hosts.automation(source, r.from, r.to, tools.eval) : { song: source, auto: [] };
   const song = JSON.parse(M.songForEngine ? M.songForEngine(hosted.song) : JSON.stringify(hosted.song)), map = M.tempoMap(song), steps = songBars(song) * 16;
   const times = Float64Array.from({ length: steps + 1 }, (_, i) => map ? i === steps ? map.secs : map.at(i) : i * 15 / (song.bpm || 120));
+  const secs = times[r.to * 16] - times[r.from * 16], most = opts.mix || opts.stems ? tooLong(secs, opts) : null;
+  if (most) return { error: 'These bars last ' + length(secs) + '. A WAV file holds ' + length(most) + ' at this rate and depth. Choose fewer bars, or a faster tempo.' };
   const m = song.meter || {}, den = [1, 2, 4, 8, 16].includes(Math.round(m.den)) ? Math.round(m.den) : 4;
   return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, bext: !!opts.bext, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
     mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', split: !!opts.split, meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml) && song.tracks && song.sections ? grown(song) : null, auto: hosted.auto.concat(automation(song, r.from, r.to, tools)).sort((a, b) => a[0] - b[0]) };
@@ -378,5 +384,5 @@ async function exportMove(o = {}, io = {}) {
 // song.export's hands: what it is asked for checked before it starts, and how it ended said when it has. { progress, keep } are run's
 if (root.S88App) root.S88App.exporter = { stop, busy: () => !!busy, plan: o => { const p = busy ? { error: 'An export is already running.' } : check(o); return { error: p.error }; },
   run: o => make(fill(o), io).then(r => ({ ...r, line: r ? r.made.map(says).join('. ') : says(r) }), e => ({ error: e && e.message || String(e), line: 'Not exported. ' + (e && e.message || e) })).then(r => { root.S88Host.say(r.line); return r; }) };
-root.S88ExportPage = { listen, open, close, isOpen, plan, automation, ask, run, stop, says, command, USAGE };
+root.S88ExportPage = { listen, open, close, isOpen, plan, length, tooLong, automation, ask, run, stop, says, command, USAGE };
 })(window);

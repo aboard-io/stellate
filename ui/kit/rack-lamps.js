@@ -57,7 +57,7 @@ function watch(host, { graph, track, lamps, tell }) {
 function ask() {
   const E = M(), at = E && E.song && root.S88Racks.rackAt(E.song, on.track), e = at && E.song.micro[at.design]; if (!e || !e.wave || !e.graph || typeof E.call !== 'function') return;
   if (on.made === e.wave) return; const t = root.performance.now(); if (t - asked < 90) return; asked = t; on.made = e.wave;
-  try { on.plan = Q().plan(e, on.live); } catch (err) { on.plan = null; root.console.error('a rack\'s lamps', err); return; }
+  try { on.plan = Q().plan(e, on.live); } catch (err) { on.plan = null; root.S88Faults.error('a rack\'s lamps', err); return; }
   on.serial = ++serial; const sent = E.call('rackLook', on.serial, on.track, at.op, on.plan.size, on.plan.asks); if (sent && sent.catch) sent.catch(() => {}); // (an older engine)
 }
 let chained = false;

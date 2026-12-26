@@ -26,17 +26,19 @@ export function plain(from, to = path.join(LIB, 'plain.js')) {
     };
     const url = `new URL('${path.relative(path.dirname(to), file).split(path.sep).join('/')}', here).href`;
     const give = (/** @type {string} */ name, /** @type {string} */ of) => { gives.push(`get ${name}() { return ${of}; }`); };
+    // (a line stays the line it was, so that a fault can be told by its place in the module: ui/faults.js)
+    const rest = (/** @type {string} */ was) => '\n'.repeat(was.split('\n').length - 1);
     const code = fs.readFileSync(file, 'utf8')
       .replace(/^import \* as (\w+) from '([^']+)';$/gm, (_, name, rel) => `const ${name} = ${need(rel)};`)
-      .replace(/^import \{([^}]+)\} from '([^']+)';$/gm, (_, list, rel) =>
-        `const { ${names(list).map(([a, b]) => b ? `${a}: ${b}` : a).join(', ')} } = ${need(rel)};`)
+      .replace(/^import \{([^}]+)\} from '([^']+)';$/gm, (was, list, rel) =>
+        `const { ${names(list).map(([a, b]) => b ? `${a}: ${b}` : a).join(', ')} } = ${need(rel)};` + rest(was))
       .replace(/^export \* as (\w+) from '([^']+)';$/gm, (_, name, rel) => { give(name, need(rel)); return ''; })
-      .replace(/^ *export \{([^}]+)\};$/gm, (_, list) => { for (const [a, b] of names(list)) give(b || a, a); return ''; })
+      .replace(/^ *export \{([^}]+)\};$/gm, (was, list) => { for (const [a, b] of names(list)) give(b || a, a); return rest(was); })
       .replace(/^export default /m, () => { give('default', 'whole'); return 'const whole = '; })
       .replaceAll('import.meta.url', () => url);
     const odd = /^ *(import|export)\b.*/m.exec(code) || /\bimport\.meta\b.*/.exec(code);
     if (odd) throw Error(`${path.basename(file)}: this form is not known here: ${odd[0]}`);
-    parts.set(file, `$part.push((() => {\n${code.trimEnd()}\nreturn { ${gives.join(', ')} };\n})());`);
+    parts.set(file, `$part.push((() => { // ${path.relative(path.join(ROOT, 'ui'), file).split(path.sep).join('/')}\n${code.trimEnd()}\nreturn { ${gives.join(', ')} };\n})());`);
   };
   add(path.resolve(from), []);
   return `// Made by tools/atlas/plain.mjs from ${path.basename(from)}. Change that, and not this. MIT

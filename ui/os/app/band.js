@@ -162,7 +162,7 @@ async function listenBehind(opts) {
       gain = A.playing() ? Math.min(full, gain + 0.5) : full;
       Doc.settle([window.S88Ops.set(['mix', 'gain'], gain)], step);
     }
-  } catch (e) { if (!mine.signal.aborted) console.warn('SMART MIX could not listen, so the levels are by the notes:', /** @type {Error} */ (e).message); }
+  } catch (e) { if (!mine.signal.aborted) (window.S88Faults || console).warn('SMART MIX could not listen, so the levels are by the notes', e); }
 }
 Doc.listeners.push((why, ops) => {
   if (why !== 'load' && !ops?.some(o => !o.path.length)) return;

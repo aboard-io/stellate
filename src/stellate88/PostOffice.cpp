@@ -379,10 +379,11 @@ void PostOffice::say(double t) {
 }
 
 void PostOffice::process(const float* p, float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) {
-    const double inc = c.inc16 > 0 ? c.inc16 : c.bpm / 15 / sr;
+    double inc = c.inc16 > 0 ? c.inc16 : c.bpm / 15 / sr, quick = 1;
+    while (inc > 0 && COLS / inc > double(size) - 2 * sr) { inc *= 2; quick *= 2; } // (under 5 BPM the shortest round is longer than the tape: half of it, a quarter)
     sps = 1 / inc;
     // ---- the song's place. A jump (PLAY, a loop) takes the letters with it, put back on the grid
-    const double at = c.pos16, before = hole;
+    const double at = c.pos16 * quick, before = hole;
     hole = holeSteps(p[0]);
     while (hole > 1 && hole * COLS * sps > double(size) - 2 * sr) hole /= 2; // (a round no longer than the tape: 4 BARS from 40 bpm)
     if (fresh) { fresh = false; lastTick = int64_t(std::floor(at + EPS)); quietSince = at; }

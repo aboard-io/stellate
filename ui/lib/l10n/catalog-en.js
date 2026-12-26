@@ -1029,6 +1029,82 @@ controls-keys = Keyboard help
 controls-keys-help = Tab goes from the knobs to the steps and the pads. On a knob, the arrows turn it, Page Up and Page Down turn it ten times as far, and Home and End go to its two ends. On the steps and pads, the arrows move and Enter presses.
 controls-keys-more = [ and ] turn the page. M is the menu, Esc goes back up, W says where you are, and Space plays or stops.
 `,
+`envelope-title = Envelope
+envelope-choose = Kind of envelope: { $now }. Choose another
+envelope-kinds = Kinds
+envelope-starts = Shapes to start from
+envelope-which = Which envelope
+envelope-all-layers = Loudness, all layers
+envelope-loudness = Loudness
+envelope-free = Filter and free
+envelope-free-idle = It moves nothing yet. Turn up Sweep on the filter, or add a route from it.
+envelope-kind-adsr = ADSR
+envelope-about-adsr = Attack, decay, sustain, release
+envelope-kind-dahdsr = DAHDSR
+envelope-about-dahdsr = Waits, then holds its top
+envelope-kind-ad = AD
+envelope-about-ad = A hit: up, then away by itself
+envelope-kind-curve = Curved
+envelope-about-curve = ADSR with each part bent
+envelope-kind-loop = Loop
+envelope-about-loop = Goes round while a key is held
+envelope-kind-drawn = MSEG
+envelope-about-drawn = Drawn, with up to 16 points
+envelope-delay = Delay
+envelope-attack = Attack
+envelope-hold = Hold
+envelope-decay = Decay
+envelope-sustain = Sustain
+envelope-release = Release
+envelope-attack-bend = Attack bend
+envelope-decay-bend = Decay bend
+envelope-beats = { $value } beats
+envelope-point = Point { $index }
+envelope-point-of = Point { $index } of { $count }
+envelope-point-before = The point before
+envelope-point-after = The point after
+envelope-time = Time
+envelope-level = Level
+envelope-bend = Bend
+envelope-bend-of = Bend: { $name }
+envelope-add = Add a point
+envelope-add-here = Add a point here
+envelope-remove = Remove
+envelope-straight = Straighten
+envelope-key-up = Key up
+envelope-wait-here = Wait here
+envelope-loop-from = Loop from here
+envelope-loop-to = Loop to here
+envelope-in-beats = In beats
+envelope-grid = Snap to
+envelope-grid-off = Off
+envelope-upside-down = Upside down
+envelope-loop = Loop
+envelope-loop-none = None
+envelope-loop-repeat = Forwards
+envelope-loop-alternate = Back and forth
+envelope-loop-hold = Once, to the end
+envelope-start-pluck = Pluck
+envelope-start-about-pluck = A string, let go
+envelope-start-swell = Swell
+envelope-start-about-swell = Slow in, slow out
+envelope-start-tail30 = Long tail
+envelope-start-about-tail30 = Half a minute to silence
+envelope-start-pulse = Pulse
+envelope-start-about-pulse = Beats while held
+envelope-start-bounce = Bounce
+envelope-start-about-bounce = A ball, let fall
+envelope-start-clap = Clap
+envelope-start-about-clap = Three hits and a room
+envelope-start-reverse = Reverse
+envelope-start-about-reverse = Grows, then cut off
+envelope-start-sway = Sway
+envelope-start-about-sway = Back and forth, slowly
+envelope-start-duck = Duck
+envelope-start-about-duck = Dips and comes back
+envelope-start-stair = Stairs
+envelope-start-about-stair = Down in steps
+`,
 `fxface-preset = Preset
 fxface-as-it-starts = As it starts
 fxface-compare = Compare two versions
@@ -1152,6 +1228,157 @@ surgical-key = Choose a kick under Hears.
 surgical-wait = Waiting for the other track
 surgical-keys = Arrows adjust. Hold Space to hear this band. Delete flattens it.
 `,
+`shape-box-done = Done
+filter-title = Filter
+filter-choose = Filter type: { $now }. Choose another
+filter-types = Filter types
+filter-chain = The two filters
+filter-place-1 = Filter 1
+filter-place-2 = Filter 2
+filter-between = Between the two
+filter-on = On
+filter-off = Off
+filter-cutoff = Bright
+filter-edge = Edge
+filter-sweep = Sweep
+filter-sweep-about = How far each note's envelope moves the filter
+filter-follow = Follow
+filter-follow-about = High notes are brighter
+filter-push = Push
+filter-push-about = Louder or softer into the drive
+filter-drive = Drive
+filter-amount = Amount
+filter-family-low = Low-pass: takes the top away
+filter-family-high = High-pass: takes the bass away
+filter-family-band = Band-pass: keeps the middle
+filter-family-notch = Notch, peak and tilt
+filter-family-many = Several in one
+filter-family-comb = Comb, phase and resonator
+filter-family-voice = Voice
+filter-family-wild = Wild
+filter-jump-low = Low
+filter-jump-high = High
+filter-jump-band = Band
+filter-jump-notch = Notch
+filter-jump-many = Several
+filter-jump-comb = Comb
+filter-jump-voice = Voice
+filter-jump-wild = Wild
+filter-type-off = Off
+filter-about-off = The sound as it is
+filter-type-low-6 = Low 6
+filter-about-low-6 = A soft tone control
+filter-type-low-12 = Low 12
+filter-about-low-12 = Gentle and open
+filter-type-low-24 = Low 24
+filter-about-low-24 = Steep and round
+filter-type-acid-24 = Acid 24
+filter-about-acid-24 = Squelches on short notes
+filter-type-ladder-24 = Ladder 24
+filter-about-ladder-24 = Warm, every stage distorts
+filter-type-diode-24 = Diode 24
+filter-about-diode-24 = Rubbery, thin at the edge
+filter-type-ota-24 = OTA 24
+filter-about-ota-24 = Smooth, can keep its bass
+filter-type-clip-12 = Clip 12
+filter-about-clip-12 = Its edge is clipped, dirty
+filter-type-scream-12 = Scream 12
+filter-about-scream-12 = Howls when pushed
+filter-type-butter = Butter
+filter-about-butter = Clean and flat, 2 to 8 poles
+filter-type-ripple = Ripple
+filter-about-ripple = Steeper, with a slight wave
+filter-type-elliptic = Elliptic
+filter-about-elliptic = The steepest there is
+filter-type-slope = Slope
+filter-about-slope = Any steepness, 0 to 24 dB
+filter-type-lpg = LPG
+filter-about-lpg = A low-pass gate: a soft knock
+filter-type-led-12 = LED 12
+filter-about-led-12 = Fixed, an old computer's
+filter-type-high = High
+filter-about-high = Gentle, 12 dB
+filter-type-high-24 = High 24
+filter-about-high-24 = Steep and thin
+filter-type-band = Band
+filter-about-band = A wide band, 12 dB
+filter-type-band-24 = Band 24
+filter-about-band-24 = Narrow, like a telephone
+filter-type-dual-12 = Dual 12
+filter-about-dual-12 = A low cut and a high cut
+filter-type-notch = Notch
+filter-about-notch = Takes one place out
+filter-type-peak = Peak
+filter-about-peak = Lifts or dips one place
+filter-type-tilt = Tilt
+filter-about-tilt = Darker or brighter as a whole
+filter-type-pole-mix = Pole mix
+filter-about-pole-mix = Low, band, notch, then high
+filter-type-svf-morph = SVF morph
+filter-about-svf-morph = Low, notch, then high
+filter-type-svf-24 = SVF 24
+filter-about-svf-24 = Low, band, then high, steep
+filter-type-multi-12 = Multi 12
+filter-about-multi-12 = Low, band, then high, rough
+filter-type-chip-12 = Chip 12
+filter-about-chip-12 = Seven mixes, an 8-bit chip's
+filter-type-comb-plus = Comb +
+filter-about-comb-plus = Rings on a note, like a string
+filter-type-comb-minus = Comb −
+filter-about-comb-minus = Rings hollow, like a pipe
+filter-type-flange = Flange
+filter-about-flange = A jet passing over
+filter-type-phaser = Phaser
+filter-about-phaser = 2 to 12 stages, swirling
+filter-type-resonator = Resonator
+filter-about-resonator = String, bar, bell or drum
+filter-type-vowel = Vowel
+filter-about-vowel = Says A E I O U
+filter-type-throat = Throat
+filter-about-throat = Speaks U O I E A, fuller
+filter-type-fold-24 = Fold 24
+filter-about-fold-24 = Folds its own feedback
+filter-type-ring-24 = Ring 24
+filter-about-ring-24 = Metal in its feedback
+filter-type-chaos = Chaos
+filter-about-chaos = Two filters move each other
+filter-type-fm-cut = FM cut
+filter-about-fm-cut = Shaken by its own sound
+filter-type-crush-24 = Crush 24
+filter-about-crush-24 = Rough, few bits inside
+filter-shape-gain = Lift or dip
+filter-shape-tilt = Tilt
+filter-shape-poles = Steepness
+filter-shape-thin = Less bass
+filter-shape-bass = Keep bass
+filter-shape-mode = Mode
+filter-shape-morph = Morph
+filter-shape-clip = Clip
+filter-shape-high = Low cut
+filter-shape-vca = Loudness
+filter-shape-stages = Stages
+filter-shape-slope = Steepness
+filter-shape-vowel = Vowel
+filter-shape-damp = Damping
+filter-shape-mix = Mix
+filter-shape-ratios = Ratios
+filter-shape-ratio = Ratio
+filter-shape-fold = Fold
+filter-shape-depth = Depth
+filter-shape-crush = Crush
+filter-shape-led = LED stage
+filter-shape-ripple = Ripple
+filter-shape-stop = Depth
+filter-shape-scream = Scream
+filter-mix-low = Low
+filter-mix-band = Band
+filter-mix-high = High
+filter-mix-notch = Notch
+filter-mix-low-band = Low + band
+filter-mix-band-high = Band + high
+filter-mix-low-high = Low + high
+filter-mix-all = All
+`,
 `face-all-its-knobs = All its knobs
 face-all-of-it = All of it
 face-choose = Choose
@@ -1182,7 +1409,6 @@ neuron-a-wave-and-what-it-moves = A wave, and what it moves
 neuron-a-recording = Recording
 neuron-across-to-its-second-sound-up = Across to its second sound, up its body
 neuron-add = Add
-neuron-add-a-point = Add a point
 neuron-add-a-voice-and-blend-the = Add a voice, and blend the two here
 neuron-add-path = Path
 neuron-add-this-place = Add this place
@@ -1196,7 +1422,6 @@ neuron-amount = Amount
 neuron-another-sound = Another sound
 neuron-another-voice = Another voice
 neuron-another-walk = Another walk
-neuron-as-points-each-with-its-own = As points, each with its own time and level
 neuron-attack = Attack
 neuron-blend = Blend
 neuron-blend-of-the-voices = Blend of the voices
@@ -1218,10 +1443,6 @@ neuron-copies-apart = Copies apart
 neuron-count-places = { $count ->
     [one] { $count } place
    *[other] { $count } places
-    }
-neuron-count-points = { $count ->
-    [one] { $count } point
-   *[other] { $count } points
     }
 neuron-decay = Decay
 neuron-does-this-to = Does this to
@@ -1251,7 +1472,7 @@ neuron-goes-round = Goes round
 neuron-has-its-own-face = This sound is { $name }, which has a face of its own
 neuron-hear-it = Hear it
 neuron-high-notes-are-brighter = High notes are brighter
-neuron-hold = Hold
+neuron-hold = Sustain
 neuron-how-it-plays = How it plays
 neuron-how-much-of-it-is-let = How much of it is let through by
 neuron-how-much-of-the-top-you = How much of the top you hear
@@ -1263,7 +1484,6 @@ neuron-keep-it-as = Keep it as
 neuron-key-let-go = Key let go
 neuron-layers = Layers
 neuron-level = Level
-neuron-long-tail = Long tail
 neuron-loudness = Loudness
 neuron-morph = Morph
 neuron-movement = Movement
@@ -1292,8 +1512,6 @@ neuron-path-across = Path { $index } along { $axis }
 neuron-place = Place
 neuron-place-in = Place in { $name }
 neuron-place-number = Place { $index }
-neuron-points = Points
-neuron-ready-shapes = Ready shapes
 neuron-recipes = Recipes
 neuron-release = Release
 neuron-route = { $mode ->
@@ -1326,7 +1544,6 @@ neuron-sweep = Sweep
 neuron-take-away = Take away: { $label }
 neuron-take-it-away = Take it away
 neuron-take-it-out = Take it out
-neuron-take-one-away = Take one away
 neuron-take-the-last = Take the last
 neuron-take-the-path-away = Take the path away
 neuron-take-voice-out = Take voice { $index } out
@@ -4113,51 +4330,51 @@ browse-use = Use
 browse-will-not-play = { $name } will not play
 browse-write-a-song = Write a song
 browse-writing-a-song = Writing a song…
-chord-help-amen = IV, going home. Many hymns end so, on the word amen.
-chord-help-away = IV: a step away from home, broad and calm. It often goes on to V.
-chord-help-back-door = Jazz players call this the back door: home, reached from a step below.
-chord-help-blues-five = V, in a blues: the start of the last line. It often steps down to IV on its way home.
-chord-help-blues-four = IV, in a blues: where the second line begins. Its flat seventh is part of the sound.
-chord-help-blues-home = Home, in a blues. Its flat seventh is at rest here.
-chord-help-borrowed = Borrowed from the minor key of the same home. Rock and film music like its lift.
-chord-help-borrowed-four = IV with a low third, borrowed from the minor key. When home comes, that third falls one key.
-chord-help-bright-four = IV, and major though home is minor: the bright sound of the dorian scale. Funk and folk both use it.
-chord-help-bright-two = II with a high third. Bossa nova lets one note of it fall, and it becomes ii.
-chord-help-five-of-three = The middle of a two, five, one. It leans on home, and jazz players colour it freely.
-chord-help-five-soft = It stands where V does, but it is minor: softer, and it hardly pulls.
-chord-help-flat-two = It stands in for V: the same restless pair of notes, and a bass that slides down one key to home.
-chord-help-for-five = It has the restless notes of V7 without its root, and it leans on home in the same way.
-chord-help-four-minor = IV, in a minor key: away from home, and still dark.
-chord-help-home-major = The chord the others are heard from. The music can start here, rest here or end here.
-chord-help-home-minor = The minor chord the others are heard from. The music can start here, rest here or end here.
-chord-help-home-softly = Home, by way of IV: a soft landing, with no pull before it.
-chord-help-inside = All its notes are in the scale, so it sits easily beside its neighbours.
-chord-help-leading = V with a high third: that note lies one key under home, and pulls up to it.
-chord-help-leans = It leans on the chord a fifth below, as V leans on home.
-chord-help-not-home = V, with home expected next. It goes somewhere else, and that is the surprise.
-chord-help-outside = From outside the scale. Listen for the note that does not belong, and where it wants to go.
-chord-help-prepares = ii. In a major key it often gets V ready.
-chord-help-pulls = V. In a major key it leaves home open and pulls you back there.
-chord-help-relative = A major chord that shares two notes with home. The sun comes out, and home has not moved.
-chord-help-seven-below = A step below home, and in this scale it belongs. Folk and rock tunes rock between the two.
-chord-help-sidestep = vi in the place of home. It shares two notes with it, and the music goes on.
-chord-help-six = vi: the minor chord that shares two notes with home.
-chord-help-six-minor = A broad major chord in a minor key. It often climbs to home by way of the chord above it.
-chord-help-slides = The same shape as its neighbour, slid whole. It is a colour here and has nothing to resolve.
-chord-help-slides-hand = The same hand shape, slid along the neck. Rock bands build whole songs of it.
-chord-help-stays = One chord all the way. The bass, the beat and the tune do the moving.
-chord-help-three = iii: between home and V, with two notes of each. It often goes on to vi.
-chord-help-to-four = Home with a flat seventh. In jazz and gospel it leans on to IV.
-chord-help-two = The start of a two, five, one. In jazz it opens the way home.
-chord-help-two-above = One key above home, and in this scale it belongs. It presses down onto home.
-chord-help-two-bright = II with a high third: the raised fourth of the lydian scale, bright and floating.
-chord-help-two-minor = The start of a two, five, one in a minor key. Its low fifth makes it uneasy.
-chord-help-whole-step = A step below home, in minor. It comes home with no sharp pull, as in much folk and rock.
+chord-help-amen = Sing “Amen” with IV on “A” and I on “men” for a gentle finish.
+chord-help-away = If the tune stays on the tonic, you can change from I to IV underneath it.
+chord-help-back-door = For a softer jazz ending, go from ♭VII7 up a tone to I with both roots in the bass.
+chord-help-blues-five = In bar nine of a 12-bar blues, V adds tension before the usual drop to IV and then I.
+chord-help-blues-four = Repeat the first line of a 12-bar blues in bar five. Hear how different it sounds over IV.
+chord-help-blues-home = Even with a flat seventh, I can sound settled in a blues.
+chord-help-borrowed = A chord from the minor key with the same tonic can darken a major tune for a moment.
+chord-help-borrowed-four = For a smooth ending, play IV, iv, I. Start on the third of IV and go down in semitones.
+chord-help-bright-four = The sixth note of the Dorian scale makes IV major. That’s why it sounds so bright against a minor tonic.
+chord-help-bright-two = In bossa nova you’ll often hear II soften to ii as the third drops a semitone.
+chord-help-five-of-three = In a jazz ii–V–I the tension builds on V, the dominant. Listen for the release on I.
+chord-help-five-soft = The third of minor v is a tone below the tonic. That softens the return.
+chord-help-flat-two = ♭II7 shares two notes with V7. In root position you get a semitone slide down to the tonic.
+chord-help-for-five = Even without the root you can hear the tension between the third and seventh of V7.
+chord-help-four-minor = Sing the tonic note over i and iv. It fits both chords.
+chord-help-home-major = The main chord of the key is called the tonic. A phrase can sound complete here.
+chord-help-home-minor = End on the main chord of this minor key. Sing the third to hear what makes the chord minor.
+chord-help-home-softly = Hold the tonic note over IV and I for a gentle ending.
+chord-help-inside = You can use any note of this chord in the tune without leaving the scale.
+chord-help-leading = The third of major V is a semitone below the tonic. That short rise makes a clear ending.
+chord-help-leans = For a clear resolution, follow it with a chord a fifth lower.
+chord-help-not-home = After V you expect the main chord of the key. A different chord keeps the phrase going.
+chord-help-outside = A note outside the scale stands out. See if you can get back into the scale by a semitone.
+chord-help-prepares = Try ii before V to stretch out the ending.
+chord-help-pulls = Stop on the dominant (V). You’ll probably expect to hear I next.
+chord-help-relative = Sing the third of the minor tonic through the change. It becomes the root of the relative major.
+chord-help-seven-below = Alternate this chord with the tonic for a folk or rock riff. Both fit the scale.
+chord-help-sidestep = After V, vi sounds less final than I even though vi shares two notes with I.
+chord-help-six = Keep the root and third of I for a smooth move to minor.
+chord-help-six-minor = Play VI, VII, i in natural minor. With the roots in the bass you’ll hear two whole tones up.
+chord-help-slides = Move every note the same distance up or down. You’ll hear the same chord shape at a new pitch.
+chord-help-slides-hand = Slide the same fingering along the neck to make a riff out of the chord changes.
+chord-help-stays = Repeat the chord to bring out changes in the bass line, rhythm or tune.
+chord-help-three = In major, iii shares two notes with I and two with V. It also leads neatly to vi.
+chord-help-to-four = On the way to major IV, the flat seventh of I can fall a semitone.
+chord-help-two = In jazz, ii often starts a gradual build-up to the tension of V.
+chord-help-two-above = The second note of this scale is a semitone above the tonic. Play it low for extra tension.
+chord-help-two-bright = Major II gets its brightness from the raised fourth of the Lydian scale. It’s the third of II.
+chord-help-two-minor = In a minor ii–V–i, the flat fifth of the first chord can fall a semitone to the root of V.
+chord-help-whole-step = In folk and rock, ♭VII to i gives a softer ending than V to i. The roots are a tone apart.
 chords-add = Add a chord
 chords-add-after = Add a chord after it
 chords-after = After { $chord }
 chords-changed-in = { $count ->
-   *[other] Changed in { $count } parts, which play the same chords: { $parts }
+   *[other] This changes all { $count } parts that share these chords ({ $parts }).
     }
 chords-copy = Copy it
 chords-cut = longer than what is left of { $part }
@@ -4167,190 +4384,190 @@ chords-hear = Hear it
 chords-in = { $chord } in { $part }
 chords-later = Move it later
 chords-longer = A beat longer
-chords-one-is-left = A part keeps one chord at least. Change it, or add another first.
+chords-one-is-left = Each part needs a chord. Edit this one or add another first.
 chords-run-past = { $part } ends after { $bars ->
     [one] { $bars } bar
    *[other] { $bars } bars
     }. The last { $lost ->
-    [one] beat is
-   *[other] { $lost } beats are
-    } not heard in it.
+    [one] beat
+   *[other] { $lost } beats
+    } won’t play.
 chords-shorter = A beat shorter
-chords-turn-down = Turn it down
-chords-turn-up = Turn it up
-chord-why-above-home = Lean on home from above
-chord-why-above-home-says = { $note } lies one key over home, { $home }, and presses down onto it.
-chord-why-again = Let it last
-chord-why-again-says = The same notes again, so the tune has longer over them.
-chord-why-amen = Home by the gentle road
-chord-why-arrives = Come home
-chord-why-arrives-says = { $lead } rises one key to { $home }, and the music can rest.
-chord-why-away = Step away from home
-chord-why-back-door = Home by the back door
-chord-why-blues-five = Start the last line
-chord-why-blues-four = The blues opens out
-chord-why-blues-home = Home, with an edge
+chords-turn-down = Invert down
+chords-turn-up = Invert up
+chord-why-above-home = Down a semitone
+chord-why-above-home-says = From { $note } it’s just a semitone down to { $home }. Hear the tension ease.
+chord-why-again = Room for the melody
+chord-why-again-says = Stay on this chord while the tune moves on.
+chord-why-amen = A hymn ending
+chord-why-arrives = Finish on the tonic
+chord-why-arrives-says = The semitone up from { $lead } to { $home } makes a clear ending.
+chord-why-away = Hold the melody note
+chord-why-back-door = The backdoor ending
+chord-why-blues-five = The last four bars
+chord-why-blues-four = Start the second line
+chord-why-blues-home = The blues tonic
 chord-why-borrowed = Borrow from minor
-chord-why-borrowed-four = Borrow a darker colour
-chord-why-bright-four = Brighten the minor sound
-chord-why-bright-two = Brighten the second
-chord-why-brightens = Brighten one note
-chord-why-brightens-says = { $from } rises one key to { $to }, and the chord turns from minor to major.
+chord-why-borrowed-four = Make IV minor
+chord-why-bright-four = The Dorian sixth
+chord-why-bright-two = Major II to minor ii
+chord-why-brightens = Change to major
+chord-why-brightens-says = To turn minor into major, raise the third one semitone from { $from } to { $to }.
 chord-why-colours = { $count ->
     [one] Add one note
-   *[other] Fill it out
+   *[other] Add several notes
     }
 chord-why-colours-says = { $count ->
-    [one] { $before } stays, and { $note } joins it as a colour.
-   *[other] { $before } stays, and { $note } join it as colours.
+    [one] Keep { $before } and listen for the extra note, { $note }.
+   *[other] Add { $note } for a fuller version of { $before }.
     }
-chord-why-darkens = Darken one note
-chord-why-darkens-says = { $from } falls one key to { $to }, and the chord turns from major to minor.
-chord-why-five-of-three = Lean towards home
-chord-why-five-soft = A softer way home
-chord-why-flat-two = Slide down to home
-chord-why-for-five = Lean towards home
-chord-why-four-minor = Step away, still dark
-chord-why-hangs = Hold back the answer
-chord-why-hangs-says = { $note } hangs where { $to } will be. In { $after } it moves there.
-chord-why-held = Hold the bass still
-chord-why-held-says = { $bass } goes on underneath while the chord over it changes.
-chord-why-home-major = Be at home
-chord-why-home-minor = Be at home
-chord-why-home-softly = A soft landing
+chord-why-darkens = A minor third
+chord-why-darkens-says = The chord turns minor with a drop of just one semitone from { $from } to { $to }.
+chord-why-five-of-three = The V in ii–V–I
+chord-why-five-soft = A quieter return
+chord-why-flat-two = An alternative to V7
+chord-why-for-five = The sound of V7
+chord-why-four-minor = Keep the minor sound
+chord-why-hangs = Delay the change
+chord-why-hangs-says = Play { $note } first. The tension eases on { $to } in { $after }.
+chord-why-held = One bass note
+chord-why-held-says = Keep { $bass } in the bass to hear the change above it more clearly.
+chord-why-home-major = Finish the phrase
+chord-why-home-minor = The minor tonic
+chord-why-home-softly = A softer finish
 chord-why-inside = Stay in the scale
-chord-why-keeps-all = Keep the sound of { $before }
+chord-why-keeps-all = Keep every note of { $before }
 chord-why-keeps-all-says = { $turns ->
-    [minor] All the notes of { $before } are still there. { $note } joins them, and they turn minor.
-    [major] All the notes of { $before } are still there. { $note } joins them, and they turn major.
-   *[other] All the notes of { $before } are still there, and { $note } joins them.
+    [minor] You can sing any note of { $before } through the change. Adding { $note } gives you a minor sound.
+    [major] Add { $note } for a major sound. You can keep every note of { $before }.
+   *[other] Keep { $before } going as you play { $note }. Listen for the fuller sound.
 }
-chord-why-leading = Sharpen the pull home
-chord-why-leans = Lean on the next chord
-chord-why-leans-on = Set it moving
-chord-why-leans-on-says = { $before } stays, and { $note } joins it. Now the chord leans on { $to }.
+chord-why-leading = A stronger ending
+chord-why-leans = Set up another chord
+chord-why-leans-on = Add some tension
+chord-why-leans-on-says = Adding { $note } to { $before } makes { $to } sound like a natural next step.
 chord-why-lets-go = { $count ->
-    [one] Let one note go
-   *[other] Make it plain
+    [one] Drop a note
+   *[other] Thin out the chord
     }
-chord-why-lets-go-says = All its notes were in { $before }. { $count ->
-    [one] { $note } leaves
-   *[other] { $note } leave
-    }, and what is left sounds plainer.
-chord-why-new-note = Bring in a new colour
+chord-why-lets-go-says = Start with { $before }. Leave { $count ->
+    [one] { $note }
+   *[other] { $note }
+    } out for a simpler sound.
+chord-why-new-note = Make the change stand out
 chord-why-new-note-says = { $count ->
-    [one] { $notes } comes from outside the scale. Listen for where it wants to go.
-   *[other] { $notes } come from outside the scale. Listen for where they want to go.
+    [one] Put { $notes } in the tune. It’s the note from outside the scale.
+   *[other] Listen for { $notes } against the tune. They’re all outside the scale.
 }
-chord-why-not-home = Promise home, go elsewhere
-chord-why-not-yet = A surprise instead of home
-chord-why-not-yet-says = { $lead } rises to { $home } as the ear expects, but { $chord } arrives under it.
-chord-why-one-moves = Change one note
-chord-why-one-moves-says = { $notes } are in both chords, so the change is a small one.
-chord-why-one-thread = Change the whole light
-chord-why-one-thread-says = Only { $note } is in both chords. Film music is fond of this jump.
-chord-why-open = Leave it open
-chord-why-open-says = { $note } stands in the place of the third, so the chord is neither major nor minor.
-chord-why-outside = Bring in a new colour
-chord-why-own-pull = Give { $after } a pull
-chord-why-own-pull-says = { $lead } lies one key under { $to }, the root of { $after }, and pulls up to it.
-chord-why-points = Point to { $target }
-chord-why-points-says = { $lead } lies one key under { $to }, so the ear expects { $target }. Go there, or surprise it.
-chord-why-prepares = Get ready to return
-chord-why-pulls = Ask for home
-chord-why-relative = Find some light
-chord-why-restless = Ask for home
-chord-why-restless-says = { $up } wants to rise to { $home }, and { $down } to fall. { $to } lets them both settle.
-chord-why-settles = The wait is over
-chord-why-settles-says = { $from } moves to { $to }, and the chord settles.
-chord-why-seven-below = A step below home
-chord-why-shimmers = Give it a shimmer
-chord-why-shimmers-says = { $before } stays, and { $note } joins it, one key under { $root }: a soft rub.
-chord-why-sidestep = A surprise instead of home
-chord-why-six = Turn towards minor
-chord-why-six-minor = Open out
-chord-why-slid = Slide the whole shape
+chord-why-not-home = Delay the ending
+chord-why-not-yet = An unexpected chord
+chord-why-not-yet-says = { $lead } rises to { $home } as usual. With { $chord } underneath, it sounds less final.
+chord-why-one-moves = Just one change
+chord-why-one-moves-says = Hold { $notes } while you play the note that changes.
+chord-why-one-thread = One note in common
+chord-why-one-thread-says = The chords sound quite different. { $note } is the one note you can hold.
+chord-why-open = Leave out the third
+chord-why-open-says = { $note } replaces the third, the note that usually tells you if a chord is major or minor.
+chord-why-outside = Beyond the scale
+chord-why-own-pull = Set up { $after }
+chord-why-own-pull-says = For a smooth change, go up a semitone from { $lead } to { $to }, the root of { $after }.
+chord-why-points = Try { $target } next
+chord-why-points-says = { $lead } is a semitone below { $to }. Sing that short rise as you go into { $target }.
+chord-why-prepares = A lead-in to V
+chord-why-pulls = Pause on V
+chord-why-relative = The relative major
+chord-why-restless = Opposite directions
+chord-why-restless-says = As { $up } rises to { $home }, let { $down } fall. Hear how the two lines settle on { $to }.
+chord-why-settles = A release of tension
+chord-why-settles-says = Hear the chord settle as { $from } moves to { $to }.
+chord-why-seven-below = A tone below
+chord-why-shimmers = A major seventh
+chord-why-shimmers-says = For a slight clash, add { $note } to { $before } just a semitone below { $root }.
+chord-why-sidestep = Try vi instead of I
+chord-why-six = The relative minor
+chord-why-six-minor = A rising bass line
+chord-why-slid = Shift by a semitone
 chord-why-slid-says = { $way ->
-    [up] Every note rises one key, and the shape stays the same.
-   *[down] Every note falls one key, and the shape stays the same.
+    [up] Move the whole chord up a semitone for a sudden change.
+   *[down] A semitone down gives you the same chord shape a little lower.
 }
-chord-why-slides = Slide the whole shape
-chord-why-slides-hand = Slide the hand
-chord-why-slips = Slip between two chords
-chord-why-slips-says = The bass goes { $from }, { $bass }, { $to }, one key at a time, with an uneasy chord in the middle.
-chord-why-stays = Stay where you are
-chord-why-stretched = Stretch it upwards
-chord-why-stretched-says = Its top note, { $note }, is one key too high, and wants to go on up.
-chord-why-three = Between home and away
-chord-why-to-four = Home starts to move
-chord-why-two = Start the way home
-chord-why-two-above = Press down onto home
-chord-why-two-bright = Float above home
-chord-why-two-minor = Start a dark way home
-chord-why-under = Move only the bass
-chord-why-under-says = The notes of { $before } stay. Only the lowest one changes, from { $from } to { $to }.
-chord-why-waits = Make the answer wait
-chord-why-waits-says = { $note } is left hanging from { $before }. In { $after } it moves to { $to }.
-chord-why-whole-step = Come home from below
-chord-why-widens = Widen the chord
-chord-why-widens-says = { $before } stays, and { $note } joins it: fuller, and more relaxed.
-chord-turn-climbs = The bass climbs
+chord-why-slides = Parallel chords
+chord-why-slides-hand = Move the guitar shape
+chord-why-slips = Fill the gap
+chord-why-slips-says = Follow the bass from { $from } through { $bass } to { $to }. Each step is a semitone.
+chord-why-stays = One chord throughout
+chord-why-stretched = Raise the fifth
+chord-why-stretched-says = The raised fifth, { $note }, adds tension. Try going up a semitone next.
+chord-why-three = Two notes in common
+chord-why-to-four = Set up IV
+chord-why-two = The jazz ii–V–I
+chord-why-two-above = The low second
+chord-why-two-bright = The Lydian fourth
+chord-why-two-minor = Minor ii–V–i
+chord-why-under = Change just the bass
+chord-why-under-says = Move the bass from { $from } to { $to }. Hear how that changes the sound of { $before }.
+chord-why-waits = Carry a note across
+chord-why-waits-says = Hold { $note } from { $before } until it resolves to { $to } in { $after }.
+chord-why-whole-step = Back by a tone
+chord-why-widens = A fuller chord
+chord-why-widens-says = Keep all of { $before }. Play { $note } as well for a fuller sound.
+chord-turn-climbs = Up in steps
 chord-turn-climbs-brief = bass climbs to { $after }
-chord-turn-climbs-says = { $before }, { $bass }, { $after }: the bass goes up a step at a time.
-chord-turn-descends = The bass walks down
+chord-turn-climbs-says = Play { $before }, { $bass }, { $after } as one rising bass line.
+chord-turn-descends = A descending line
 chord-turn-descends-brief = bass walks down to { $after }
-chord-turn-descends-says = { $before }, { $bass }, { $after }: the bass goes down a step at a time.
-chord-turn-early = Get there early
-chord-turn-early-brief = bass stays for { $next }
-chord-turn-early-says = The bass comes to { $bass } now, and stays there for { $next }.
-chord-turn-fifth = Off balance
-chord-turn-fifth-brief = fifth below
-chord-turn-fifth-says = { $bass } is the fifth of { $chord }. It sounds unfinished, as if it were on its way.
-chord-turn-holds = The bass holds still
-chord-turn-holds-brief = bass stays on { $bass }
-chord-turn-holds-says = { $bass } stays underneath all three chords.
-chord-turn-other = Another note below
-chord-turn-other-brief = { $bass } below
-chord-turn-other-says = { $bass } is under { $chord }, and changes what it rests on.
-chord-turn-passes = Walk between the two
-chord-turn-passes-brief = bass walks { $before }, { $bass }, { $after }
-chord-turn-passes-says = The bass walks { $before }, { $bass }, { $after }, and this chord is the step in the middle.
-chord-turn-rocks = Rock over one bass note
-chord-turn-rocks-brief = bass stays on { $bass }
-chord-turn-rocks-says = { $bass } stays underneath while the notes over it step away and come back.
-chord-turn-root = Its own root below
-chord-turn-root-brief = root below
-chord-turn-root-says = { $bass } is the note the chord is built on: the plainest and the firmest.
-chord-turn-seventh = Restless at the bottom
-chord-turn-seventh-brief = seventh below
-chord-turn-seventh-says = { $bass } is the seventh of { $chord }. It usually wants to fall a step.
-chord-turn-seventh-falls = Let the seventh fall
+chord-turn-descends-says = { $bass } fills the gap on the way down from { $before } to { $after }.
+chord-turn-early = Anticipate the bass
+chord-turn-early-brief = same bass for { $next }
+chord-turn-early-says = You hear { $bass } a chord early. Hold it into { $next }.
+chord-turn-fifth = The fifth underneath
+chord-turn-fifth-brief = fifth in bass
+chord-turn-fifth-says = { $bass } is the fifth of { $chord }. Use it in the bass for a less final sound.
+chord-turn-holds = Three chords, one bass
+chord-turn-holds-brief = { $bass } under all three
+chord-turn-holds-says = { $bass } ties all three chords together.
+chord-turn-other = A different bass note
+chord-turn-other-brief = low { $bass }
+chord-turn-other-says = Bring out { $bass } by playing it below { $chord }.
+chord-turn-passes = Join the bass notes
+chord-turn-passes-brief = bass goes { $before }, { $bass }, { $after }
+chord-turn-passes-says = Play { $before }, { $bass }, { $after } in the bass to turn a jump into two steps.
+chord-turn-rocks = Back over the same bass
+chord-turn-rocks-brief = over a held { $bass }
+chord-turn-rocks-says = Hear the upper notes move away and back over a steady { $bass }.
+chord-turn-root = Root position
+chord-turn-root-brief = root in bass
+chord-turn-root-says = { $bass } is the root, the note the chord is named after. Use it for a solid bass.
+chord-turn-seventh = The seventh in the bass
+chord-turn-seventh-brief = seventh in bass
+chord-turn-seventh-says = Try taking { $bass }, the seventh of { $chord }, down a step for a smooth change.
+chord-turn-seventh-falls = Down from the seventh
 chord-turn-seventh-falls-brief = seventh falls to { $after }
-chord-turn-seventh-falls-says = { $bass } is the seventh of { $chord }. It falls a step to { $after }, where you can hear it.
-chord-turn-stays = The bass stays
+chord-turn-seventh-falls-says = The seventh of { $chord } is easy to pick out here. Listen for { $bass } dropping a step to { $after }.
+chord-turn-stays = Keep the previous bass
 chord-turn-stays-brief = bass stays on { $bass }
-chord-turn-stays-says = { $bass } was there already. Only the notes over it change.
-chord-turn-steps-in = Come in by a step
-chord-turn-steps-in-brief = bass steps in from { $before }
+chord-turn-stays-says = The chord changes over the same low { $bass }.
+chord-turn-steps-in = A step into this chord
+chord-turn-steps-in-brief = one step from { $before }
 chord-turn-steps-in-says = { $in ->
-    [up] The bass steps up from { $before } to { $bass }.
-   *[down] The bass steps down from { $before } to { $bass }.
+    [up] Come up one step from { $before } to { $bass }.
+   *[down] From { $before } it’s a short step down to { $bass }.
 }
-chord-turn-steps-on = A step to the next chord
+chord-turn-steps-on = Into the next chord
 chord-turn-steps-on-brief = { $way ->
     [up] bass steps up to { $after }
    *[down] bass steps down to { $after }
 }
 chord-turn-steps-on-says = { $way ->
-    [up] The bass steps up from { $bass } to { $after }.
-   *[down] The bass steps down from { $bass } to { $after }.
+    [up] { $bass } takes you up a step to { $after }.
+   *[down] In the bass, { $after } is one step below { $bass }.
 }
-chord-turn-third = Lighter on its feet
-chord-turn-third-brief = third below
-chord-turn-third-says = { $bass } is the third of { $chord }. Without its root below, the chord sounds less settled.
-chord-turn-waits = Hold back the ending
-chord-turn-waits-brief = bass waits on { $bass }
-chord-turn-waits-says = The bass is on { $bass } already, and two notes over it fall into { $next }.
+chord-turn-third = A lighter sound
+chord-turn-third-brief = third in bass
+chord-turn-third-says = Put { $bass } at the bottom to bring out the third of { $chord }. It sounds lighter than root position.
+chord-turn-waits = Hold the bass
+chord-turn-waits-brief = bass holds { $bass }
+chord-turn-waits-says = Over the same low { $bass }, two notes drop into place for { $next }.
 clip-control-fade-in = Fade in
 clip-control-fade-out = Fade out
 clip-control-level = Level
@@ -4418,7 +4635,7 @@ daw-bars = { $value ->
     }
 daw-bass = Bass
 daw-before-the-effects = Before the effects
-daw-bright = Bright
+daw-bright = Cutoff
 daw-can-be-changed-alone = can be changed alone
 daw-change = Change { $name }
 daw-change-over-the-song = Change over the song…
@@ -4453,7 +4670,7 @@ daw-drive = Drive
 daw-drums = Drums
 daw-duplicate = Duplicate
 daw-each-sound-on-its-own = Each sound on its own
-daw-edge = Edge
+daw-edge = Resonance
 daw-effect-switch = { $effect } on
 daw-effect-switch-on-track = { $effect } on { $track }
 daw-effect-added = Added { $name }
@@ -4474,7 +4691,7 @@ daw-grit = Grit
 daw-hear-this-alone = Hear this alone
 daw-here-is-a-song-it-s = Here is a { $name } song. It’s yours to change
 daw-high-notes-are-brighter = High notes are brighter
-daw-hold = Hold
+daw-hold = Sustain
 daw-hold-a-move-while-the-song = Hold a move while the song plays. Let go and the song carries on in time.
 daw-hold-it-while-the-song-plays = { $value }, { $about }. Hold it while the song plays
 daw-how-far-from-the-grid-it = How far from the grid it strays
@@ -4541,6 +4758,7 @@ daw-no-microphone = No microphone
 daw-no-sound-is-called-that = No sound is called that.
 daw-none = None
 daw-not-in-time = Free
+fx-time-held = { $time } → { $heard }
 daw-nothing-was-recorded = Nothing was recorded
 daw-off = Off
 daw-on = On
@@ -4623,7 +4841,6 @@ daw-start-from-a-style = Start from a style…
 daw-stays-the-same-as-this = stays the same as this
 daw-stop-and-keep-it = Stop and keep it
 daw-sweep = Sweep
-daw-tempo-value = { $bpm } beats a minute
 daw-that-can-t-be-done-here = That can’t be done here
 daw-that-song-did-not-open = That song did not open
 daw-that-sound-isn-t-here = That sound isn’t here
@@ -4751,6 +4968,7 @@ export-summary = { $tail ->
         [stems] { " " }About { $size }, less where a sound is silent.
        *[other] { " " }About { $size }.
     }
+export-too-long = These bars last { $duration }. A WAV file holds { $most } at this rate and depth. Choose fewer bars, or a faster tempo.
 export-the-end = The end
 export-the-export-stopped = The export stopped: { $error }
 export-the-export-was-stopped = The export was stopped
@@ -4772,6 +4990,17 @@ export-what = What
 export-which-bars = Which bars
 export-whole-song = The whole song
 export-written-as = Written as
+fault-command = A fault stopped { $name }. Your song is unchanged.
+fault-command-half = A fault stopped { $name }. Your song may have changed. Use Undo to restore it.
+fault-copied = { $count ->
+    [one] One fault copied.
+   *[other] { $count } faults copied.
+    }
+fault-listed = { $count ->
+    [one] One fault is listed in the Script room.
+   *[other] { $count } faults are listed in the Script room.
+    }
+fault-none = No faults recorded.
 feedback = Feedback
 feedback-a-note = Note { $name }
 feedback-about = Comment on { $name }
@@ -4786,6 +5015,10 @@ feedback-delete = Delete
 feedback-deleted = Deleted
 feedback-drafts = Not sent yet
 feedback-edit = Edit
+feedback-faults = { $count ->
+    [one] Your comment will include the last fault.
+   *[other] Your comment will include the last { $count } faults.
+    }
 feedback-front = Front page
 feedback-here = On this screen
 feedback-in-browser = These comments are kept in this browser.
@@ -5094,7 +5327,11 @@ grid-less-of = Less of { $name }
 grid-more-of = More of { $name }
 harmony-adds-after = Add after { $chord }
 harmony-adds-it = Add it
-harmony-another-bass = Another note below
+harmony-another-bass = Custom bass note
+harmony-as-written = { $count ->
+    [one] { $names } plays as written and ignores the chords.
+   *[other] { $names } play as written and ignore the chords.
+}
 harmony-as-it-is = As it is
 harmony-bass-goes = { $way ->
     [up] bass { $from } up { $far } to { $to }
@@ -5106,10 +5343,10 @@ harmony-beats = { $count ->
     [one] { $chord }, { $numeral }, one beat
    *[other] { $chord }, { $numeral }, { $count } beats
     }
-harmony-best-is = { $chord } leads best.
+harmony-best-is = Try { $chord }.
 harmony-borrowed-from = Borrowed from { $name }
 harmony-changes = Change { $chord }
-harmony-chord-hands = Press to hear it. Drag along to move it, up or down to turn it. The right button has more
+harmony-chord-hands = Press to listen. Drag sideways to move or up and down to invert. Right-click for more.
 harmony-chords = Chords
 harmony-chords-along-the-part = Chords along the part
 harmony-chords-that-fit = Chords that fit
@@ -5119,7 +5356,7 @@ harmony-does-hears-it = Only hear it
 harmony-edge = Drag to make it longer or shorter
 harmony-effect-away = Move on
 harmony-effect-colour = Colour
-harmony-effect-home = Home
+harmony-effect-home = Resolve
 harmony-effect-surprise = Surprise
 harmony-effect-tension = Tension
 harmony-enters = { $count ->
@@ -5132,22 +5369,22 @@ harmony-far = { $by ->
    *[other] { $by } semitones
     }
 harmony-fill-the-window = Fill the window
-harmony-fits = { $long }, as long as { $part }
+harmony-fits = { $long }, same as { $part }
 harmony-follow-as-written = As written
 harmony-follow-by-semitones = By semitones
 harmony-follow-chord-notes = Chord notes
 harmony-follow-in-the-scale = In the scale
 harmony-goes-round = { $whole ->
-    [yes] { $long }, heard { $times } times in { $part }
-   *[no] { $long }, heard over and over in { $part }, and cut off where it ends
+    [yes] { $long }, played { $times } times in { $part }
+   *[no] { $long }, with a partial repeat at the end of { $part }
     }
-harmony-hear-them-round = Hear them round
+harmony-hear-them-round = Loop chords
 harmony-held-bass = Held bass
 harmony-held-under = { $how ->
-    [held] { $note } is held under these chords, so a turn moves only the notes over it.
-   *[root] { $note } is played below the chord, so a turn moves only the notes over it.
+    [held] The bass holds { $note } across these chords. Inversions only change the notes above it.
+   *[root] The root, { $note }, stays in the bass whichever inversion you choose.
     }
-harmony-held-under-the-rest = Held under the rest
+harmony-held-under-the-rest = Hold bass note
 harmony-how-each-sound-follows = How each sound follows
 harmony-how-follows-the-chords = How { $name } follows the chords
 harmony-how-many-beats = { $count ->
@@ -5156,7 +5393,7 @@ harmony-how-many-beats = { $count ->
     }
 harmony-in = In { $value } { $name }
 harmony-in-the-key = { $chord }, in the key
-harmony-instead = What could stand here instead
+harmony-instead = Try a different chord
 harmony-inversion = Inversion
 harmony-key = Key
 harmony-kind = Kind
@@ -5177,7 +5414,7 @@ harmony-kind-of-chord = Kind of chord
 harmony-known-progressions = Known progressions
 harmony-lattice = Lattice
 harmony-lattice-of-fifths-and-thirds = Lattice of fifths and thirds
-harmony-leads-best = leads best
+harmony-leads-best = smoothest
 harmony-length = Length
 harmony-length-of = Length of { $name }
 harmony-lowest-note = Lowest note
@@ -5189,48 +5426,47 @@ harmony-moves = { $way ->
     }
 harmony-none = None
 harmony-notes = Notes
-harmony-notes-about = Show every note of each chord, and where it goes
+harmony-notes-about = Show how each note moves from chord to chord
 harmony-only-changes-now = Only { $part } changes now
-harmony-now-is = { $chord } now.
+harmony-now-is = Now { $chord }.
 harmony-of-the-key = in the key
 harmony-offered = offered next
-harmony-own-bass = { $note } was put below it by hand. Press one of these to have a note of the chord there.
-harmony-own-notes = Its notes were placed by hand. Press one of these to have them placed for you.
+harmony-own-bass = You set the bass to { $note }. Choose an inversion to use a chord note instead.
+harmony-own-notes = You placed these notes by hand. Choose an inversion for automatic placement.
 harmony-part = Part
-harmony-past-the-end = { $part } ends after { $bars }. The last { $lost } are not heard in it.
+harmony-past-the-end = { $part } ends after { $bars }. You won’t hear the last { $lost }.
 harmony-place-for-me = Place the notes for me
 harmony-pressing-a-chord = Pressing a chord
 harmony-root-below = Root below
 harmony-scale = Scale
 harmony-shared = { $count ->
-   *[other] { $count } parts play these chords: { $parts }.
+   *[other] { $count } parts share these chords ({ $parts }).
     }
-harmony-smooth-about = Turn the chords so that the bass moves by the smallest steps
-harmony-smooth-already = The bass moves as little as it can already.
-harmony-smooth-voices = Smooth voices
+harmony-smooth-about = Choose inversions that help the bass move in smaller steps
+harmony-smooth-already = Smooth bass found no changes to make.
+harmony-smooth-voices = Smooth bass
 harmony-smoothed = { $count ->
-    [one] Turned one chord: { $chords }. The bass moves { $now } keys in all, not { $before }.
-   *[other] Turned { $count } chords: { $chords }. The bass moves { $now } keys in all, not { $before }.
+    [one] Changed one chord ({ $chords }). Bass movement went from { $before } to { $now } semitones.
+   *[other] Changed { $count } chords ({ $chords }). Bass movement went from { $before } to { $now } semitones.
     }
 harmony-stay = { $count ->
     [one] { $notes } stays
    *[other] { $notes } stay
     }
 harmony-stop = Stop
-harmony-the-notes-of-each-chord-drag = The notes of each chord. Drag one up or down
+harmony-the-notes-of-each-chord-drag = Drag a note up or down to change its pitch
 harmony-this-chord = This chord
 harmony-this-song-has-no-chords-yet = This song has no chords yet.
 harmony-to-start = To start
 harmony-try = Hear the move to { $chord }
 harmony-turn-and-why = { $turn } · { $why }
 harmony-turn-first = 1st inversion
-harmony-turn-heard = Hear them round plays the lowest note. The sounds of this song follow the chord, and choose their own.
 harmony-turn-root = root position
 harmony-turn-second = 2nd inversion
 harmony-turn-third = 3rd inversion
 harmony-voice-of = Voice { $index } of { $name }
 harmony-what-next = What could come next
-harmony-why-below = { $note } below:
+harmony-why-below = Low { $note }.
 host-error-at-line = Line { $line }: { $error }
 io-active = Active
 io-add-bus = Add bus
@@ -5431,9 +5667,9 @@ moves-add-a-wave = Add an LFO
 moves-all-through-the-song = All through the song
 moves-amount = Amount
 moves-builds-then-drops = Builds, then drops
-moves-can-bright = Bright
+moves-can-bright = Cutoff
 moves-can-drive = Drive
-moves-can-edge = Edge
+moves-can-edge = Resonance
 moves-can-loudness = Loudness
 moves-can-pitch = Pitch
 moves-can-place = Pan
@@ -5471,24 +5707,16 @@ moves-wave = LFO
 moves-which-cube = Cube
 moves-with-each-note = New with each note
 moving-add = Add
-moving-add-one-after = Add one after
 moving-all-of-it = All of it
 moving-begin-again-with = Begin again with
-moving-draw-it-in-points = Draw it in points
-moving-envelope = Envelope
-moving-envelope-left-and-right-choose-a = Envelope. Left and right choose a point; with Shift they
-    change its time, and up and down its level.
+moving-envelope = Envelopes
 moving-fewer = Fewer
-moving-free-envelope = Free envelope
-moving-from-here = From here
 moving-from-to = { $source } to { $target }
 moving-goes-back-to = Goes back to
 moving-goes-on-to-when-let-go = Goes on to, when let go
 moving-going-round = Going round
-moving-hold-here = Hold here
 moving-how-far = How far, { $what }
 moving-how-many-ticks = How many ticks
-moving-it-waits-here-while-the-key = It waits here while the key is down
 moving-kinds-envelopes = Envelopes
 moving-kinds-every-layer = Every layer
 moving-kinds-filter = Filter
@@ -5504,13 +5732,7 @@ moving-kinds-the-rack = The rack
 moving-kinds-the-singer = The singer
 moving-kinds-the-ticks = The ticks
 moving-kinds-the-waves = LFOs
-moving-layer = Layer
-moving-layer-named = { $name } { $index }
 moving-layer-number = Layer { $index }
-moving-loops-again-and-again = Again and again
-moving-loops-no = No
-moving-loops-stay-at-the-end = Stay at the end
-moving-loops-there-and-back = There and back
 moving-more = More…
 moving-more-to-move = More to move
 moving-no-tick = No
@@ -5523,22 +5745,8 @@ moving-nothing-moves-this-sound-by-itself = Nothing moves this sound by itself. 
     hand to move any setting.
 moving-only-as-much-as = Only as much as
 moving-only-as-much-as-for = Only as much as, for { $value }
-moving-point = Point { $index }
-moving-point-at = Point { $index }, { $time }, { $level }
-moving-point-attack = Attack { $time }
-moving-point-decay = Decay { $time }, hold { $level }
-moving-point-release = Release { $time }
-moving-points = Points
 moving-press-to-begin = Press to begin
 moving-remove = Remove { $what }
-moving-shape = Shape
-moving-shapes-attack-decay-hold = Attack, decay, hold
-moving-shapes-bounce = Bounce
-moving-shapes-long-tail = Long tail
-moving-shapes-pluck = Pluck
-moving-shapes-pulse = Pulse
-moving-shapes-stairs = Stairs
-moving-shapes-swell = Swell
 moving-src-a-step-lane = A step lane
 moving-src-chance = Chance
 moving-src-finger-slide = Finger slide
@@ -5568,7 +5776,6 @@ moving-start-pluck = Pluck
 moving-start-pulse-sweep = Pulse sweep
 moving-start-wave-bass = Wave bass
 moving-take-the-ticks-off = Take the ticks off
-moving-the-free-envelope-moves-nothing-until = The free envelope moves nothing until a route uses it.
 moving-tick = Tick { $index }
 moving-tick-by-tick = Tick by tick
 moving-ticks-bend = Bend
@@ -5580,13 +5787,10 @@ moving-ticks-level = Level
 moving-ticks-notes = Notes
 moving-ticks-pulse-width = Pulse width
 moving-ticks-tone-or-noise = Tone or noise
-moving-to-here = To here
-moving-upside-down = Upside down
 moving-wave = LFO { $index }
 moving-what-it-moves = What it moves
 moving-what-moves-it = What moves it
 moving-what-moves-what = What moves what
-moving-which-envelope = Which envelope
 moving-which-ticks = Which ticks
 notes-a-value-for-each-cell-drag = { $name }, a value for each cell. Drag across it to draw
 notes-add-notes-here = Add notes here
@@ -5808,7 +6012,6 @@ plugins-web-mode-plugins-play-frozen-stems = Web mode: plugins play frozen stems
 recording-1-bar = 1 bar
 recording-2-bars = 2 bars
 recording-4-bars = 4 bars
-recording-a-tempo-is-20-to-300 = A tempo is 20 to 300
 recording-add-a-row-for-recordings = Add a row for recordings
 recording-add-file = Add a file
 recording-all = All
@@ -6092,9 +6295,9 @@ rows-video = Video
 rows-video-scene = Video scene { $index }, { $name }
 rows-waves = LFOs
 rows-waves-under-each-sound = LFOs, under each sound
-rows-what-bright = Bright
+rows-what-bright = Cutoff
 rows-what-drive = Drive
-rows-what-edge = Edge
+rows-what-edge = Resonance
 rows-what-high = High
 rows-what-length = Length
 rows-what-level = Level
@@ -8612,8 +8815,9 @@ pitchfix-ease = EASE
 pitchfix-formant = FORMANT
 pitchfix-singing = SINGING NOW
 tap-beats = Tap the beat or press F8
-tap-type = Type a tempo
-tap-range = Enter 20 to 300 beats a minute.
+tap-range = Enter { $min } to { $max } beats a minute.
+tempo-half = Half the tempo
+tempo-twice = Twice the tempo
 tap-learn = Choose a MIDI pad for tempo
 tap-next = Strike the pad once to choose it.
 tap-forget = Stop tapping with the MIDI pad
@@ -8666,20 +8870,13 @@ stoats-about = A drum sequencer. Stoats walk through the bar, and what they meet
 stoats-opening = The stoats are getting their boots on.
 stoats-no-picture = The hill could not be drawn here. Plain has all of the notes.
 stoats-more = More
-stoats-hear = What you hear
-stoats-yours = Yours
-stoats-goal = The pattern
-stoats-goal-now = This is how the pattern goes. Choose Yours to go back to your own.
-stoats-goal-only = This is the pattern as it should be. Choose Yours to change yours.
 stoats-plain = Plain table
 stoats-shuffle-word = Shuffle
 stoats-shuffle-value = { $value } %
 stoats-add = Send out another stoat
 stoats-row-name = { $drum }: { $who }
 stoats-again = Start this level again
-stoats-keep-word = Keep it
 stoats-kept = Kept. { $name } has a track of its own in the song now.
-stoats-next = Next level
 stoats-hint = Hint
 stoats-part = Part
 stoats-own = Your own beat
@@ -8687,11 +8884,9 @@ stoats-own-on = Your beat: { $track }
 stoats-own-about = Your own drums. Tap the path in front of a stoat to give it something to hit.
 stoats-add-drums = Add a drum track
 stoats-none = This song has no drum track yet. Add one from the menu above, or open a level.
-stoats-levels = Levels
-stoats-finished = finished
 stoats-hand = What you put down
 stoats-tool-hit = Hit
-stoats-tool-hit-tip = Put down a hit, or take one away
+stoats-tool-hit-tip = Press a step for a hit, again for loud, soft and nothing
 stoats-tool-loud = Loud
 stoats-tool-loud-tip = A louder hit: an accent
 stoats-tool-soft = Soft
@@ -8712,10 +8907,6 @@ stoats-percent = { $chance } %
 stoats-empty = Nothing
 stoats-place = bar { $bar }, beat { $beat }, step { $step }
 stoats-cell = { $drum }, { $place }: { $what }
-stoats-grid = { $drums ->
-    [one] One path
-   *[other] { $drums } paths
-  }. The arrow keys move, Space puts down or takes away, 1 to 6 choose what
 stoats-past = The path of { $drum } ends before that.
 stoats-kept-too = Also has { $things }
 stoats-also-sometimes = a condition on when it plays
@@ -8723,28 +8914,7 @@ stoats-also-flam = a flam
 stoats-also-word = a word
 stoats-also-line = a movement of its own
 stoats-also-two = another note in the same place
-stoats-right = { $right } of { $of } right
-stoats-missing = { $count } missing
-stoats-other = { $count ->
-    [one] 1 the wrong size
-   *[other] { $count } the wrong size
-  }
-stoats-extra = { $count } extra
-stoats-paths = { $count ->
-    [one] 1 path the wrong length
-   *[other] { $count } paths the wrong length
-  }
-stoats-more-shuffle = needs more shuffle
-stoats-less-shuffle = needs less shuffle
 stoats-done = All { $of } right. That is the pattern.
-stoats-more-shuffle-hint = The notes are right, but they march too straight. Turn up Shuffle, under More.
-stoats-less-shuffle-hint = The notes are right, but they limp too much. Turn down Shuffle, under More.
-stoats-hint-missing-row = Something is missing on the { $drum } path.
-stoats-hint-missing = { $drum } wants a hit at { $place }.
-stoats-hint-extra-row = There is one too many on the { $drum } path.
-stoats-hint-extra = { $drum } has one too many at { $place }.
-stoats-hint-other = { $drum }, { $place }: make it { $size }.
-stoats-hint-path = The path of { $drum } should be { $steps } steps long.
 stoats-who-maud = Maud
 stoats-who-orrin = Orrin
 stoats-who-alder = Mrs Alder
@@ -8793,6 +8963,179 @@ stoats-drum-bram = Bell
 stoats-drum-otto = Tom
 stoats-tempo = It goes at { $tempo } beats a minute.
 stoats-resting = This track rests in the part of the song that is playing. The stoats are waiting.
+stoats-do = What to do
+stoats-listen = Listen
+stoats-listen-tip = Hear the pattern again, twice round
+stoats-hush = Stop
+stoats-hush-tip = Stop
+stoats-alone = One drum
+stoats-alone-tip = Hear one drum of the pattern alone
+stoats-alone-all = All of them
+stoats-slow = Slowly
+stoats-slow-tip = Hear everything at three fifths of its tempo
+stoats-mine = Mine
+stoats-mine-tip = Hear what you have built, round and round
+stoats-hint-tip = Ask what to listen for next. Ask again for a plainer answer
+stoats-show = Show me
+stoats-show-tip = See the pattern for a moment, all of it or one drum
+stoats-show-all = All of the drums
+stoats-look = Have a good look. It goes away again.
+stoats-looked = Now you. What you heard and what you saw are the same thing.
+stoats-listening = Listen. It goes round twice.
+stoats-listening-one = Just the { $drum }.
+stoats-hear-one = Hear the { $drum }
+stoats-found = { $found } of { $of } found
+stoats-only-looking = This is the pattern, for a moment. Yours comes back by itself.
+stoats-path-done = { $drum }, all there
+stoats-swing-word = Swing
+stoats-swing-value = { $value } %
+stoats-steps-touch = Tap a step for a hit, again for loud, soft and nothing. Hold it for a roll.
+stoats-steps-mouse = Click a step for a hit, again for loud, soft and nothing. { $key }-click it for a roll.
+stoats-grid-keys = { $drums ->
+    [one] One path
+   *[other] { $drums } paths
+  }. The arrow keys move. Space goes round hit, loud, soft and nothing. R makes a roll. 1 to 6 choose a tool
+stoats-at-on = on { $beat }
+stoats-at-after = just after { $beat }
+stoats-at-half = halfway between { $beat } and { $next }
+stoats-at-before = just before { $next }
+stoats-at-step = at step { $step } of beat { $beat }
+stoats-at-bar = { $place } in bar { $bar }
+stoats-by-beat = right on one of the beats
+stoats-by-after = somewhere after { $beat }
+stoats-coach-pulse = Tap your foot with it first: { $beats } beats in a bar. Then hear the { $drum } alone and find it under your foot.
+stoats-coach-count = The { $drum } plays { $count ->
+    [one] once
+    [2] twice
+   *[other] { $count } times
+  }. The first time is { $by }.
+stoats-coach-put = Put a { $drum } { $at }.
+stoats-coach-kick = Now the { $drum }. What does it do between the strokes you have? Hear it alone and nod with it.
+stoats-coach-snare = Now find where the { $drum } falls. Does it land with your foot, or in between?
+stoats-coach-hat = Now the { $drum }. Is it even all the way along, or does it leave gaps?
+stoats-coach-open = Now the { $drum }. It rings on, so it is easy to hear and easy to put a little late.
+stoats-coach-line = Now the { $drum }. The others arrange themselves round this line. Sing it before you build it.
+stoats-coach-tom = Now the { $drum }. Does it answer the others, or talk over them?
+stoats-coach-more = The { $drum } has { $left ->
+    [one] one more stroke
+   *[other] { $left } more strokes
+  } to find. Hear it alone against your foot.
+stoats-coach-near = Listen for a { $drum } { $by }.
+stoats-coach-ghosts = The strong strokes are there. Now listen underneath them: the { $drum } whispers as well.
+stoats-coach-ghost-near = There is a very quiet { $drum } { $by }.
+stoats-coach-put-soft = Put a soft { $drum } { $at }.
+stoats-coach-one = You have a { $drum } on the 1. This rhythm leaves the { $drum } out there, and that hole is what makes it.
+stoats-coach-take = Take away the { $drum } { $at }.
+stoats-coach-early = One { $drum } is a little early. Hear it alone and wait for it.
+stoats-coach-early-at = The { $drum } { $at } comes too soon.
+stoats-coach-late = One { $drum } is a little late. Hear it alone and catch it.
+stoats-coach-late-at = The { $drum } { $at } comes after its moment.
+stoats-coach-move = Move the { $drum } { $at }. It belongs { $to }.
+stoats-coach-other = One stroke is at the right moment on the wrong drum. Listen for high and low.
+stoats-coach-other-at = Something does sound { $at }, but it is not the { $drum }.
+stoats-coach-other-is = What sounds { $at } is the { $other }.
+stoats-coach-extra = The { $drum } is busier than it should be. Hear it alone and count.
+stoats-coach-silent = There is no { $drum } in this one. It is a good idea for another beat.
+stoats-coach-extra-near = One { $drum } too many: listen for a gap { $by }.
+stoats-coach-soft = Every { $drum } is in its place, but one of them is only a whisper. Which?
+stoats-coach-soft-near = A whisper of the { $drum } is { $by }.
+stoats-coach-soft-at = Make the { $drum } { $at } soft.
+stoats-coach-firm = One { $drum } is too shy.
+stoats-coach-firm-near = The shy { $drum } is { $by }.
+stoats-coach-firm-at = The { $drum } { $at } is not a soft one. Make it a hit.
+stoats-coach-roll = One stroke of the { $drum } is really several, very close together.
+stoats-coach-roll-near = The { $drum } stutters { $by }.
+stoats-coach-roll-at = The { $drum } { $at } is a roll of { $count }. Hold the step to make one.
+stoats-coach-single = One of the rolls on the { $drum } is really a single stroke.
+stoats-coach-single-at = The { $drum } { $at } is one stroke and not a roll.
+stoats-coach-chance = One { $drum } does not come every time. Hear it alone for a while.
+stoats-coach-chance-near = The { $drum } that cannot be relied on is { $by }.
+stoats-coach-chance-at = The { $drum } { $at } comes { $chance } % of the time. Maybe does that.
+stoats-coach-length = The { $drum } comes round sooner than the others do. Hear it alone and count until it repeats.
+stoats-coach-length-at = The path of the { $drum } is { $steps } steps long. Put a burrow after them.
+stoats-coach-swing = Every stroke is in its place, but the pattern limps and yours marches. Turn up Swing until they walk alike.
+stoats-coach-swing-more = Play Listen and then Mine. The strokes between the beats have to come later.
+stoats-coach-straight = Every stroke is in its place, but yours limps more than the pattern does. Turn Swing down.
+stoats-coach-swing-at = Set Swing to about { $value } %.
+stoats-coach-accent = That is the pattern. A few strokes lean harder than the rest, if you want to go further. Listen to the { $drum }.
+stoats-coach-accent-near = The { $drum } leans on a stroke { $by }.
+stoats-coach-accent-at = Make the { $drum } { $at } loud.
+stoats-coach-plain = That is the pattern. One { $drum } leans harder than it should, if you care to look for it.
+stoats-coach-plain-at = The { $drum } { $at } is an ordinary hit.
+stoats-coach-right = Yes: the { $drum } { $at } is right.
+stoats-coach-right-more = Your { $drum } { $at } is right. { $left ->
+    [one] There is one more, { $by }.
+   *[other] There are { $left } more, the next { $by }.
+  }
+stoats-coach-row = That is all of the { $drum }. Now the { $next }.
+stoats-coach-row-last = That is all of the { $drum }.
+stoats-coach-weight = There is a { $drum } { $at }, yes. Listen again to how it is struck: hard, softly, or more than once?
+stoats-coach-near-early = Nearly. Your { $drum } { $at } is a little early.
+stoats-coach-near-late = Nearly. Your { $drum } { $at } is a little late.
+stoats-coach-backbeat = A { $drum } { $at } is a good backbeat, and half the world’s songs have it. This rhythm puts it somewhere else.
+stoats-coach-not-here = It could well go there, but this one has no { $drum } { $at }.
+stoats-coach-floor = Four on the floor: that is a good beat, and people would dance. This one leaves some of those kicks out.
+stoats-coach-known = That is a good beat, and it has a name: { $name }. The one you are after is a little different. Listen again.
+stoats-coach-known-one = That is a good beat, and it has a name: { $name }. The one you are after leaves the 1 empty.
+stoats-built-ear = You built it by ear.
+stoats-built-hints = You built it.
+stoats-built-look = You built it. Try it by ear one day.
+stoats-learned = What is new in it: { $adds }.
+stoats-next-is = Next: { $name }
+stoats-like = One like this
+stoats-in-song = Put it in the song
+stoats-kept-at = { $name } has a track of its own in the song now. You learned it at { $tempo } beats a minute, and the song goes at { $song }.
+stoats-about-this = About this pattern
+stoats-about-first = What to listen for
+stoats-about-why = Why it moves people
+stoats-about-from = It comes from
+stoats-about-to = It leads to
+stoats-about-like = Much like it
+stoats-book = Patterns
+stoats-book-tip = Choose another pattern
+stoats-book-about = Listen to a pattern, then build it by ear.
+stoats-book-search = Search { $count } patterns
+stoats-book-shut = Back to the hill
+stoats-book-wait = Fetching the book of patterns.
+stoats-book-lost = The book of patterns could not be read. Your own beat still works.
+stoats-book-again = Try again
+stoats-book-path = The path
+stoats-book-path-about = Every pattern in one line, from the easiest. Each adds one thing to what came before.
+stoats-book-next = Start here
+stoats-book-on = Go on from here
+stoats-book-done = { $done } of { $of } built
+stoats-book-none = Nothing in the book is like that. Take away a word or a filter.
+stoats-book-clear = Clear
+stoats-book-found = { $count ->
+    [one] One pattern
+   *[other] { $count } patterns
+  }
+stoats-book-all = All families
+stoats-filter-tempo = Tempo
+stoats-filter-metre = Metre
+stoats-filter-level = Difficulty
+stoats-filter-any = Any
+stoats-time-slow = Slow, under 85
+stoats-time-walk = Walking, 85 to 109
+stoats-time-dance = Dancing, 110 to 134
+stoats-time-fast = Fast, from 135
+stoats-metre-four = In four
+stoats-metre-three = In three
+stoats-metre-six = In six and twelve
+stoats-metre-odd = Fives, sevens and others
+stoats-hard-1 = 1, first steps
+stoats-hard-2 = 2, easy
+stoats-hard-3 = 3, some practice
+stoats-hard-4 = 4, tricky
+stoats-hard-5 = 5, for sharp ears
+stoats-hard = Difficulty { $level } of 5
+stoats-bpm = { $tempo } a minute
+stoats-grade-ear = Built by ear
+stoats-grade-hints = Built with hints
+stoats-grade-look = Built after a look
+stoats-swung = swung
+stoats-mend = Beats to mend
+stoats-mend-about = In each of these something is missing or wrong. Find it.
 ref-title = Finish the mix
 ref-door = Finish
 ref-refresh = Read meters
@@ -9602,6 +9945,12 @@ track-more-drums = { $count ->
        *[other] Show { $count } more drums
     }
 track-new-clip = New clip
+track-new-clip-added = New clip added
+track-edit-its-notes = Edit its notes
+track-leave-it-empty = Leave it empty
+track-paste-instead = Paste here instead
+track-or-use-one = Or use one of these
+track-clip-put = { $clip } is in { $part }
 track-open-clip = Open
 track-open-drum = { $name }: open its notes
 track-pan = Pan
@@ -9704,6 +10053,33 @@ notes-a-note = A note
 notes-a-hit = A hit
 notes-a-chord = A chord
 notes-arp-of = Arpeggio of { $chord }
+mod-lfo = LFO
+mod-lfos = LFOs
+mod-more = More
+mod-chips = LFOs, envelopes and more to move a control
+mod-chip =
+    { $source } of { $name }, { $count ->
+        [0] moves nothing yet
+        [one] moves one control
+       *[other] moves { $count } controls
+    }
+mod-chip-title = { $source } of { $name }. Drag it onto a control to move that, or press it for its settings
+mod-chip-keys = Enter picks it up, Space opens its settings
+mod-none-here = A recording has no LFOs
+mod-move-of = To move { $name }
+mod-how = Hold one and drag it onto a control. Press it for its settings.
+mod-picked-up = { $source } is picked up. Tab goes to what it can move, Enter puts it there, Escape lets it go.
+mod-let-go = Let go of, and nothing is changed
+mod-already = { $name }, moved by { $amount } already
+mod-cannot = { $name } cannot be moved this way
+mod-of-another = { $name }: this is on { $track }
+mod-moves = { $source } moves { $name }
+mod-how-far = How far
+mod-settings = Settings
+mod-belongs = This control is on { $other }. { $source } of { $track } can only move { $track }.
+mod-use-own = Use { $source } of { $track }
+mod-which-way = Which of the two?
+mod-full = This sound has all the routes it can have
 `,
 `tablething-airbed-title = Airbed
 tablething-airbed-about = An air mattress with reeds and horns in its valves. Every note breathes the air of the others.

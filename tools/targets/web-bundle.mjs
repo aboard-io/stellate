@@ -3,6 +3,7 @@
 //   - a page's scripts are joined in the order it loads them, its styles too (bundle-*.js, bundle-*.css, beside the
 //     pages, so an address inside them means what it meant);
 //   - the small data a page asks for as it starts comes in packs (pack-*.bin), which its fetch() answers from;
+//   - what each line of a joined file is in ui/ goes in faults.json, for ui/faults.js to tell a fault by, and in a source map beside it;
 //   - everything is in a few larger packs (offline-*.bin) that the service worker unpacks into its cache.
 // The separate files are in the build as well: what is fetched later, a Worker's scripts, and a browser that cannot
 // unpack (no DecompressionStream) still find them.
@@ -51,6 +52,26 @@ function joinScripts(name, files, read) {
   return parts.map((p, i) => ({ file: 'bundle-' + name + '-' + i + '.js', files: p.files, data: Buffer.from((p.strict ? "'use strict';\n" : '') + p.text.join('\n;\n') + '\n') }));
 }
 
+/** what the lines of a joined script are: [its line, the file, the line there], where each file begins @param {string} text */
+export function linesOf(text) {
+  const rows = /** @type {[number, string, number][]} */ ([]);
+  text.split('\n').forEach((s, i) => { const m = /^(?:\/\* ([\w./-]+\.m?js) \*\/|\$part\.push\(\(\(\) => \{ \/\/ (\S+))$/.exec(s); if (m) rows.push([i + 2, m[1] || m[2], 1]); });
+  return rows;
+}
+/** a source map that says the line and no more: the files themselves are in the build @param {string} file @param {string} text @param {[number, string, number][]} rows */
+function mapOf(file, text, rows) {
+  const DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', sources = [...new Set(rows.map(r => r[1]))];
+  const vlq = (/** @type {number} */ n) => { let v = n < 0 ? -n << 1 | 1 : n << 1, s = ''; do { const d = v & 31; v >>>= 5; s += DIGITS[v ? d | 32 : d]; } while (v); return s; };
+  let at = -1, src = 0, line = 0;
+  const mappings = text.split('\n').map((_, i) => {
+    while (rows[at + 1]?.[0] <= i + 1) ++at;
+    if (at < 0) return '';
+    const s = sources.indexOf(rows[at][1]), l = rows[at][2] - 1 + i + 1 - rows[at][0], one = 'A' + vlq(s - src) + vlq(l - line) + 'A';
+    src = s; line = l; return one;
+  }).join(';');
+  return Buffer.from(JSON.stringify({ version: 3, file, sources, names: [], mappings }));
+}
+
 /** the page's own fetch and script loader, in its head. @BUILD@ becomes the build's version.
  * @param {Record<string, string>} scripts script -> bundle @param {Record<string, string>} data file -> pack */
 const head = (scripts, data) => `<script>
@@ -72,10 +93,15 @@ const head = (scripts, data) => `<script>
 `;
 
 /** the pages rewritten, and what they now load
- * @param {{ files: string[], read: (f: string) => Buffer, core: string[] }} at @returns {Map<string, Buffer>} */
-export function bundle({ files, read, core }) {
+ * maps: with source maps beside the scripts
+ * @param {{ files: string[], read: (f: string) => Buffer, core: string[], maps?: boolean }} at @returns {Map<string, Buffer>} */
+export function bundle({ files, read, core, maps }) {
+  const lines = /** @type {Record<string, [number, string, number][]>} */ ({});
   const out = new Map(), have = new Set(files), scripts = /** @type {Record<string, Record<string, string>>} */ ({});
-  const join = (/** @type {string} */ name, /** @type {string[]} */ list) => { scripts[name] = {}; for (const b of joinScripts(name, list, read)) { out.set(b.file, b.data); for (const f of b.files) scripts[name][f] = b.file; } };
+  const join = (/** @type {string} */ name, /** @type {string[]} */ list) => { scripts[name] = {}; for (const b of joinScripts(name, list, read)) {
+    const text = b.data.toString('utf8'), rows = lines[b.file] = linesOf(text);
+    if (maps) { out.set(b.file + '.map', mapOf(b.file, text, rows)); b.data = Buffer.from(text + '//# sourceMappingURL=' + b.file + '.map\n'); }
+    out.set(b.file, b.data); for (const f of b.files) scripts[name][f] = b.file; } };
   join('core', core);
   for (const [name, wants] of Object.entries(PACKS)) out.set('pack-' + name + '.bin', pack(files.filter(f => wants.test(f)).map(f => [f, read(f)])));
   for (const [page, p] of Object.entries(PAGES)) {
@@ -100,8 +126,13 @@ export function bundle({ files, read, core }) {
     html = html.replace(LOAD, 'const load = src => window.S88Bundle(src, src => new Promise(');
     // (the loader's own end: the first "});" that closes it)
     const at = html.indexOf('window.S88Bundle(src'), end = html.indexOf('});', at); html = html.slice(0, end) + '}));' + html.slice(end + 3);
-    out.set(page, Buffer.from(html.replace('</head>', () => head(mine, data) + '</head>')));
+    html = html.replace('</head>', () => head(mine, data) + '</head>');
+    // (the script of a page itself: its lines are what they were from the end of the head on)
+    const top = (/** @type {string} */ s) => s.slice(0, s.indexOf('</head>')).split('\n').length;
+    lines[page] = [[top(html), page, top(read(page).toString('utf8'))]];
+    out.set(page, Buffer.from(html));
   }
+  out.set('faults.json', Buffer.from(JSON.stringify({ ...JSON.parse(read('faults.json').toString('utf8')), about: undefined, lines })));
   return out;
 }
 

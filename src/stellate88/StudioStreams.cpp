@@ -50,7 +50,7 @@ void clipReach(const Clip& c, double s0, double s1, double secPerStep, std::vect
 // the song handed over last, which the engine may not have taken up yet; bar: a place that it has been sent to, and may not
 // have heard of either (-1: none)
 void Engine::clipsAhead(double secs, int bar, const ClipPlan& next, std::vector<TakeSpan>& out) const {
-    const double secPerStep = 60.0 / (std::max(20.0, bpm) * 4), most = secs / secPerStep * (warpOn ? 2 : 1);
+    const double secPerStep = 60.0 / (std::max(BPM_MIN, bpm) * 4), most = secs / secPerStep * (warpOn ? 2 : 1);
     auto from = [&](double s) {
         const double end = double(next.loop[1]) * 16, back = double(next.loop[0]) * 16;
         double left = most;
@@ -107,7 +107,7 @@ int Studio::takeAway(int id, const Json& meta) {
         const size_t parts = size_t((n + Take::partFrames - 1) >> Take::partBits);
         if (meta["pack"].integer(0)) t->packed.resize(parts); else t->parts.resize(parts);
         Media m;
-        m.id = id; m.name = meta["name"].str("TAKE").substr(0, 40); m.bpm = std::clamp(meta["bpm"].num(0), 0.0, 400.0); m.take = t;
+        m.id = id; m.name = meta["name"].str("TAKE").substr(0, 40); m.bpm = std::clamp(meta["bpm"].num(0), 0.0, BPM_MAX); m.take = t;
         med.put(std::move(m));
         ++mediaVer;
     }

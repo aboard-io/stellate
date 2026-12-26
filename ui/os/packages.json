@@ -302,6 +302,8 @@
     "tape-heads.js",
     "tape-time.js",
     "defs.js",
+    "filter-curves.js",
+    "envelope-kinds.js",
     "transport.js",
     "commands.js",
     "menu.js",

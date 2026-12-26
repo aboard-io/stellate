@@ -22,7 +22,7 @@ function createFaces(app, wake) {
     const at = `${app.kindAs(thing).owner} kinds.${kind}.draw`, first = !told.has(kind + what);
     told.add(kind + what);
     // (a slow one is no fault: it is told of in the console, and goes on)
-    if (what === 'slow') { if (first) console.warn(at + ': ' + /** @type {Error} */ (e).message); return; }
+    if (what === 'slow') { if (first) (globalThis.S88Faults || console).warn(at, e); return; }
     bad.set(kind, (bad.get(kind) || 0) + 1);
     if (first) app.blame('kind.draw', at, e, thing.id);
   }

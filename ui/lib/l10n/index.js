@@ -100,7 +100,7 @@ function bundle(code, isolate = true, numerals = languageOf(code).numerals) {
   });
   for (const resource of resources(words)) {
     // (a message said twice keeps its first words. The rest of the language still works)
-    for (const error of b.addResource(resource)) console.error('l10n ' + code + ': ' + error.message);
+    for (const error of b.addResource(resource)) (globalThis.S88Faults || console).error('the words of ' + code, error);
   }
   return b;
 }
@@ -115,7 +115,7 @@ function load(code) {
       script.src = new URL('catalog-' + code + '.js', here || root.document.baseURI).href;
       script.onload = () => done();
       script.onerror = () => {
-        console.error('l10n ' + code + ' did not load');
+        (globalThis.S88Faults || console).error('the words of ' + code + ' did not load');
         loading.delete(code);
         script.remove();
         done();

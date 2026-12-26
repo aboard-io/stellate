@@ -28,6 +28,14 @@ const one = (path, s, c, o = {}) => CT.tag(one1(path, s, c, o), path[path.length
 function one1(path, s, c, o = {}) {
   const k = path[path.length - 1], now = deep(S(), path), label = o.label || word(k), d = T.how(s, k, o), at = now ?? d.def, put = v => edit([O.set(path, v)], label.toUpperCase());
   if (now === undefined && s.nullable) return null;
+  const FB = window.S88FilterBox, two = /2$/.test(k), sound = /^(filter|fshape)2?$/.test(k) && path.at(-3) !== 'ops';
+  if (sound && /^filter/.test(k)) return window.S88ShapeBox.line({ name: label, ...FB.kind(path.slice(0, -1), k) });
+  // (what bends a filter is another thing in each type, and is nothing in some)
+  if (sound) { const type = deep(S(), path.slice(0, -1))['filter' + (two ? 2 : '')], n = M.FILTERS.indexOf(type) >= 0 ? M.FILTERS.indexOf(type) : type | 0; if (!M.filterUses(n, 'shape')) return null;
+    return K(FB.shapeName(n), path, { max: 127, def: 64, color: c, format: FB.shapeSays(n) }); }
+  // (an envelope of points has its settings in its own window: ui/kit/envelope-box.js)
+  const own = window.S88EnvelopeBox.at(path.slice(0, -1).join('.'));
+  if (own && (k !== 'r' && window.S88EnvelopeBox.drawn(own) || !/^[adsr]$/.test(k))) return null;
   if (d.control === 'chosen') return d.values && typeof d.values[0] !== 'string' ? null : pick(label, d.choices, d.values ? d.values.indexOf(at) : at, i => put(d.values ? d.values[i] : i), path.join('.'));
   if (d.control === 'switched' && s.bool) return h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'data-k': path.join('.'), 'aria-checked': String(!!at), 'aria-label': label, onclick: () => put(at ? 0 : 1) }, h('i')), h('b', null, label));
   if (d.curve) return knob({ id: path.join('.'), k, label, about: o.about, value: T.placeAt(d, at) * 100, color: c, format: v => reads(d)(T.valueAt(d, v / 100)), set: (v, id) => edit([O.set(path, T.valueAt(d, v / 100))], label.toUpperCase(), id), done: g.paint });

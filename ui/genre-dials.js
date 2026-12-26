@@ -136,7 +136,7 @@ D('rubato', 'TIME', 'Phrases that press on and then give the time back', { time(
 /** the last beat of a bar, in bars: in a bar of twos and threes, its last group */
 const lastBeat = c => (c.last || c.BT) / c.BN;
 /** the shape of a pause that adds so many steps to the time: a straight fall over `fall` steps to `to` of the speed, held there
- * for `hold`. All of it falls, where that is enough. A machine goes no slower than 20 beats a minute, so a slow song has less
+ * for `hold`. All of it falls, where that is enough. A pause goes no slower than 20 beats a minute (a song slower than that, than itself), so a slow song has less
  * far to fall and holds its last steps, or starts a little sooner. least: how slow it may go, most: how many steps it may take */
 function drawnOut(adds, span, least, most) {
   const extra = (fall, hold, to) => fall * (Math.log(1 / to) / (1 - to) - 1) + hold * (1 / to - 1);
@@ -155,7 +155,7 @@ D('pauses', 'TIME', 'Phrases that stop and wait on their last beat', { time(c, v
   const wait = waits(c);
   for (const p of some(c, v, phrases(c), phraseKey).filter((_, i, l) => (l.length - 1 - i) % (c.fewer || 1) === 0)) {   // (fewer: one in so many, where a song is too long for them all)
     const end = p.from + p.n, by = wait(Math.ceil(end) - 1) * lastBeat(c) * steps; if (!by) continue;
-    const { fall, hold, to } = drawnOut(by, Math.max(2, Math.round(by)), Math.max(0.2, 20 / speed(end)), p.n * steps / 2);
+    const { fall, hold, to } = drawnOut(by, Math.max(2, Math.round(by)), Math.max(0.2, Math.min(1, 20 / speed(end))), p.n * steps / 2);
     put(end - (fall + hold) / steps, 1); if (hold) put(end - hold / steps, to); put(end, to); if (end < c.total) put(end, 1);
   }
 } });
@@ -241,7 +241,7 @@ function curve(c, l, pace, bpm, steps) {
   }
   const ats = [...new Set(on.flat().map(p => p[0]))].filter(s => s <= c.total * steps).sort((a, b) => a - b), out = [];
   for (const s of ats) {
-    const [into, away] = [false, true].map(after => Math.round(clamp(bpm * on.reduce((x, p) => x * read(p, s, after), 1), 20, 300) * 10) / 10);
+    const [into, away] = [false, true].map(after => Math.round(clamp(bpm * on.reduce((x, p) => x * read(p, s, after), 1), Math.min(20, bpm), root.S88 ? root.S88.BPM_MAX : 1000) * 10) / 10);
     if (s > 0) out.push({ bar: s / 16, bpm: into, to: 'LINE' });
     if (!s || (away !== into && s < c.total * steps)) out.push({ bar: s / 16, bpm: away, to: 'LINE' });
   }

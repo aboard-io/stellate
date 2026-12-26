@@ -35,12 +35,13 @@ try {
   await tool('1', 'roll.select'); await p.keyboard.down('Alt'); await drag(await put(4, 14), await put(4, 17)); await p.keyboard.up('Alt'); assert.deepEqual(await mine(), [[2, 8], [2, 8]], 'Alt copies'); { const c = (await pat()).find(n => n.s === 2 && n.n === 79) || {}, key = await ev(() => document.querySelectorAll('.nekey')[17].getAttribute('aria-label')); assert.deepEqual([c.n, key], [79, 'G5'], 'a copy lands in the row under the pointer'); } await k('snap').selectOption('Off'); await settle(); await drag(await put(4, 17), await put(4.4, 17)); assert((await pat()).some(n => n.o > 20), 'off the grid'); await k('snap').selectOption('Step'); await settle(); await tool('2', 'roll.draw');
   for (let i = 0; i < 40 && await ev(() => window.S88Doc.canUndo()); ++i) await undo(); await same('every tool on the notes, undone'); assert.deepEqual(await ev(() => window.S88C.argErrors), []); }
   // the filter is one point on its curve, for its brightness and its edge: one drag is one step
-  await k('tr4').click(); await settle(); await tab('sound'); await settle();
-  const point = p.locator('[role=slider][data-song="tracks.4.patch.cut"]').first();
+  await k('tr2').click(); await settle(); await tab('sound'); await settle(); // (the Keys: a filter that is off has no point)
+  const point = p.locator('[role=slider][data-song="tracks.2.patch.cut"]').first();
   await point.scrollIntoViewIfNeeded(); await settle();
   const kn = await point.boundingBox(), kx = kn.x + kn.width / 2, ky = kn.y + kn.height / 2;
   await p.mouse.move(kx, ky); await p.mouse.down(); await p.mouse.move(kx - 40, ky, { steps: 12 }); await p.mouse.up(); await settle();
-  assert.notEqual(await ev(() => window.S88.song.tracks[4].patch.cut), JSON.parse(start).tracks[4].patch.cut); await undo(); await same('a setting dragged is one step');
+  assert.notEqual(await ev(() => window.S88.song.tracks[2].patch.cut), JSON.parse(start).tracks[2].patch.cut); await undo(); await same('a setting dragged is one step');
+  await k('tr4').click(); await settle();
   // a sound from the list
   await k('sound').click(); await p.locator('.finder input[type=search]').first().fill('marimba'); await p.locator('.finder .row').filter({ hasText: /marimba/i }).first().click(); await settle(); assert.match(await ev(() => window.S88.song.tracks[4].patch.name), /marimba/i); await undo(); await same('a sound chosen is one step');
   // a part, copied to vary: the first stays as it was

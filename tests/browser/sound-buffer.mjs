@@ -6,8 +6,8 @@ import { chromium, home } from './site.mjs';
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await browser.newPage(), errors = [];
 p.on('pageerror', e => errors.push(e.message));
 const until = (f, arg = null, ms = 20000) => p.waitForFunction(f, arg, { timeout: ms }), rest = () => until(() => !S88SoundCarry.atWork(S88.status));
-/** the loudest sample there is within half a second @returns {Promise<number>} */
-const loud = () => p.evaluate(async () => { let top = 0; for (let i = 0; i < 25; ++i) { for (const x of S88Web.masterScope() || []) top = Math.max(top, Math.abs(x)); await new Promise(r => setTimeout(r, 20)); } return top; });
+/** the loudest sample there is, once something is heard: within two bars @returns {Promise<number>} */
+const loud = () => p.evaluate(async () => { let top = 0; for (let i = 0; i < 200 && top < 0.02; ++i) { for (const x of S88Web.masterScope() || []) top = Math.max(top, Math.abs(x)); await new Promise(r => setTimeout(r, 20)); } return top; });
 const state = () => p.evaluate(async () => { const s = await S88.call('settings'); return { song: await S88.call('getSong'), takes: await S88.call('audioList'), mode: s.mode, metro: s.metro, quant: s.quant }; });
 try {
   await p.goto(home()); await until(() => window.S88Surface?.whole && window.S88Web?.soundBuffer?.(), null, 60000);

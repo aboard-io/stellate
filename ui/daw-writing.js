@@ -235,7 +235,7 @@ async function remake(x, st, label, merge) {
     const notes = plain ? z.notes : (await BR.call('apply_lanes_pattern', z.notes, z.len, z.bars, y.spb, S().key || 0, S().scale || 'MAJOR', chords, y.drum, { lanes: Object.fromEntries(lanes.map(l => [l, vals(z, l)])), grids: Object.fromEntries(lanes.map(l => [l, vals(z, l).length / z.bars])), layers, locked: z.locked, fit_on: z.fit, ops: z.ops })).slice(0, 4096);
     const len = plain ? z.len : Math.min(256, z.bars * y.spb), p = { ...O.clone(y.pat()), notes, len }; if (plain && !z.locked.length && z.bars === clamp(Math.ceil(z.len / y.spb), 1, 16)) delete p.shaped; else { p.shaped = { ...z, out: 0 }; p.shaped.out = mark(p); }
     const was = [U.k, U.t]; y.run('pattern.put', { pattern: p }, job.merge, job.label); const got = y.pat(); if (got.shaped && got.shaped.out !== mark(got)) y.run('pattern.put', { pattern: { ...O.clone(got), shaped: { ...O.clone(got.shaped), out: mark(got) } } }, job.merge, job.label); if (was[0] !== y.k || was[1] !== y.t) [U.k, U.t] = was; } }
-  catch (e) { say(msg('writing-that-transform-could-not-be-made')); console.error(e); }
+  catch (e) { say(msg('writing-that-transform-could-not-be-made')); window.S88Faults.error('', e); }
   finally { busy = false; live.clear(); if (!P.dragging) paint(); }
 }
 let gestures = 0; const gesture = () => 'shape' + (++gestures) + performance.now();

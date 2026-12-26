@@ -27,7 +27,7 @@ P.start = async () => {
   } catch (e) {
     if (engine) engine.dispose();
     if (P.busy === job) { P.busy = null; P.say = root.S88L10n.t('fourth-sound-failed'); }
-    if (root.console) root.console.error(e);
+    (root.S88Faults || console).error('the sound did not start', e);
   }
   tell(); return !!P.run;
 };

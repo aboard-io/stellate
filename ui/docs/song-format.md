@@ -69,7 +69,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `v` | whole number, 1 to 4 | 4 | The version of the format |
 | `name` | text, up to 24 characters | `UNTITLED` | The name of the song |
 | `id` | text, up to 64 characters | empty | An identifier that the program gives the song |
-| `bpm` | number, 20 to 300 | 120 | The tempo, in beats per minute |
+| `bpm` | number, 1 to 1000 | 120 | The tempo, in beats per minute |
 | `swing` | number, 50 to 75 | 50 | How late the off steps fall, in percent. 50 is straight |
 | `swingDiv` | 8, 16 | 16 | The note that swings: 8 for eighths, 16 for sixteenths |
 | `key` | whole number, 0 to 11 | 0 | The key note, where 0 is C and 11 is B |
@@ -136,7 +136,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `bar` | number, 0 to 9999 | 0 | Where the point is, in bars from 0 |
-| `bpm` | number, 20 to 300 | 120 | The tempo at the point |
+| `bpm` | number, 1 to 1000 | 120 | The tempo at the point |
 | `to` | HOLD, LINE, LATE, EARLY | `HOLD` | How the tempo goes to the next point. HOLD stays and then jumps, LINE goes straight there, LATE moves most at the end, EARLY moves most at the start |
 
 ### Perform
@@ -406,7 +406,7 @@ The engine does not read these. The commands that set them write what they mean 
 | `fadeOut` | whole number, 0 to 2,147,483,647 | 0 | The length of the fade out, in frames |
 | `gain` | number, -60 to 24 | 0 | The gain, in decibels |
 | `lock` | 0 or 1 | 1 | Follows the tempo of the song and keeps the pitch |
-| `bpm` | number, 20 to 300 | 120 | The tempo that the clip was recorded at |
+| `bpm` | number, 1 to 1000 | 120 | The tempo that the clip was recorded at |
 | `mute` | 0 or 1 | 0 | Silences the clip |
 | `rev` | 0 or 1 | 0 | Plays the clip backwards |
 | `pitch` | number, -48 to 48 | 0 | Transposes the clip, in semitones. Its length stays the same, except in the mode REPITCH |
@@ -434,7 +434,7 @@ A comp makes one performance out of parts of several takes. The program makes cl
 | `len` | number, 0.02 to 1,048,576 | 16 | Its length in sixteenths |
 | `fade` | number, 0 to 500 | 10 | The length of the crossfade at each join, in milliseconds |
 | `lock` | 0 or 1 | 1 | Keeps the comp on its bars when the tempo changes |
-| `bpm` | number, 20 to 300 | 120 | The tempo at which the takes were recorded |
+| `bpm` | number, 1 to 1000 | 120 | The tempo at which the takes were recorded |
 | `lanes` | list, 1 to 64 objects | required | The takes to choose from |
 | `parts` | list, 1 to 1024 objects | required | The parts that play, in order |
 
@@ -567,6 +567,7 @@ An operator has an amplitude envelope in `env`, and a patch has a modulation env
 | `le` | whole number, -1 to 15 | -1 | The last point of the loop. -1 is none |
 | `loop` | NONE, REPEAT, ALTERNATE, HOLD | `NONE` | How the loop runs. REPEAT goes back at once, ALTERNATE goes back and forth, HOLD runs through and stays on the last point |
 | `inv` | 0 or 1 | 0 | Turns the envelope upside down |
+| `beats` | 0 or 1 | 0 | Makes the times of the points thousandths of a beat instead of milliseconds |
 
 ### LFO
 

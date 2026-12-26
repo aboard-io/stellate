@@ -224,8 +224,9 @@ function write(thing, { back, note, draft } = {}) {
   const go = button('send', note ? msg('app-save') : msg('feedback-send'), () => send(), null, { class: 'pl-b pl-go' });
   const ready = () => { go.disabled = !field.value.trim(); };
   const leave = () => { keep(); shut(); focusBack(back); };
+  const faults = note ? 0 : root.S88Faults?.list.length || 0;
   const el = over(h('section', { class: 'fb-layer fb-sheet', role: 'dialog', 'aria-label': msg('feedback-about', { name: thing.name }) },
-    h('header', null, h('h2', null, thing.name), shutter(leave)), field,
+    h('header', null, h('h2', null, thing.name), shutter(leave)), field, faults > 0 && h('p', { class: 'fb-faults' }, msg('feedback-faults', { count: faults })),
     h('footer', null, h('small', null, screen.name === thing.name ? '' : screen.name), go)), back);
   el.addEventListener('keydown', e => {
     e.stopPropagation();
@@ -248,7 +249,7 @@ function write(thing, { back, note, draft } = {}) {
     const box = b?.[2] ? b : thing.whole ? screenBox() : null;
     if (box) line.at(box, '', pointOf(found, thing)); else line.el.hidden = true;
     const eye = root.visualViewport, foot = eye ? Math.max(0, innerHeight - eye.offsetTop - eye.height) : 0;
-    el.classList.toggle('foot', small());
+    el.classList.toggle('fb-foot', small());
     if (small()) { Object.assign(el.style, { left: '', top: '', bottom: foot + 'px', maxHeight: (eye?.height || innerHeight) - 8 + 'px' }); return; }
     const w = el.offsetWidth, d = el.offsetHeight, [x, y, bw, bh] = box || [innerWidth, 60, 0, 0], gap = 14;
     const beside = x + bw + gap + w < innerWidth ? x + bw + gap : x - gap - w > 0 ? x - gap - w : null;
@@ -275,9 +276,9 @@ for (const n of ['pointerdown', 'keydown']) addEventListener(n, e => { hand = e.
 /** a new comment. The song goes with it, so that what was seen can be opened again */
 function add({ text, thing = wholeScreen(), screen = page.screen(), page: address = page.address?.() || location.href, window: size = [innerWidth, innerHeight], by = 'script' }) {
   let song = null;
-  try { song = page.song(); } catch (error) { console.warn('the song was not kept with the comment:', error); }
+  try { song = page.song(); } catch (error) { root.S88Faults.warn('the song was not kept with the comment', error); }
   const event = Notes.event('add', { id: Notes.id(), text: text.trim(), page: address, screen, thing: { ...thing, window: size, by },
-    build: document.documentElement.dataset.build || '', ...(song ? { song } : {}) });
+    build: document.documentElement.dataset.build || '', ...(root.S88Faults?.list.length ? { faults: root.S88Faults.text() } : {}), ...(song ? { song } : {}) });
   const sent = Keep.send(event);
   sent.then(() => page.say(msg(Keep.keeper ? 'feedback-sent' : 'feedback-kept')));
   return event.id;
@@ -371,7 +372,7 @@ async function visit(n) {
 }
 /** all that is open, as text that can be pasted anywhere */
 const asText = () => Keep.notes.filter(n => n.state === 'open' || n.state === 'answered').map(n =>
-  [`${n.screen?.name}: ${n.thing.name}`, n.text, ...n.answers.map(a => '> ' + a.text), n.page].join('\n')).join('\n\n');
+  [`${n.screen?.name}: ${n.thing.name}`, n.text, ...n.answers.map(a => '> ' + a.text), ...(n.faults ? [n.faults] : []), n.page].join('\n')).join('\n\n');
 async function copy() {
   try { await navigator.clipboard.writeText(asText()); page.say(msg('feedback-copied')); } catch { save(); }
 }

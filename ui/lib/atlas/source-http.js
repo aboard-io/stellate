@@ -880,11 +880,11 @@ function create(urlOrOpts, more) {
         if (Number.isFinite(msg.seq) && msg.seq > lastSeq && !waits) lastSeq = msg.seq;
         // (one who wants all of it, whatever it is called: the direct lines between pages, peer-link.js)
         if (typeof h['*'] === 'function') {
-          try { h['*'](msg); } catch (err) { console.error(err); }
+          try { h['*'](msg); } catch (err) { (globalThis.S88Faults || console).error('', err); }
         }
         const fn = h[msg.type];
         if (typeof fn !== 'function') return;
-        try { fn(msg.data !== undefined ? msg.data : msg); } catch (err) { console.error(err); }
+        try { fn(msg.data !== undefined ? msg.data : msg); } catch (err) { (globalThis.S88Faults || console).error('', err); }
       });
       s.addEventListener('error', () => { if (!everOpened) lost(s); });
       s.addEventListener('close', (/** @type {any} */ e) => lost(s, e && e.reason));

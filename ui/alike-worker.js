@@ -10,6 +10,7 @@
 (function (root) {
 'use strict';
 const inWorker = typeof importScripts === 'function' && typeof document === 'undefined';
+if (inWorker) try { root.importScripts('faults.js'); } catch { /* it works without it */ }
 if (inWorker) root.importScripts('s88engine.js?v=108', 'export-core.js', 'alike-ear.js');
 const Ear = () => root.S88AlikeEar, Export = () => root.S88Export;
 const RATE = 48000, BLOCK = 128, HELD = 1.25, LASTS = 2.75;
@@ -68,6 +69,6 @@ root.onmessage = async ({ data: job }) => {
     const heard = job.fork ? await forFork(job) : job.song ? await play(root.S88Engine, roms, job)
       : Ear().measure(job.left, job.right, job.rate);
     root.postMessage({ id: job.id, heard }, job.fork ? [heard.pcm.buffer] : []);
-  } catch (e) { root.postMessage({ id: job.id, error: String(e && e.message || e) }); }
+  } catch (e) { root.S88Faults?.error('', e); root.postMessage({ id: job.id, error: String(e && e.message || e) }); }
 };
 })(typeof window !== 'undefined' ? window : typeof self !== 'undefined' ? self : globalThis);

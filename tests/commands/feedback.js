@@ -28,5 +28,16 @@ module.exports = (H, assert) => {
       assert.strictEqual(Doc.history.length, steps);
     } finally { delete A.feedback; }
   };
+  T['faults: listed and copied as text, and refused where nothing keeps them'] = async () => {
+    assert.strictEqual(C.exec('faults.list'), false);
+    const list = ['STELLATE  fault in Stoats\nTypeError: x', 'STELLATE  warning in the page\ny'], lines = [];
+    window.S88Faults = { list, text: () => list.join('\n\n'), ready: async () => {}, did() {}, command: () => false };
+    A.consoleList = s => { lines.push(s); return true; };
+    try {
+      assert.strictEqual(C.exec('faults.list').n, 2);
+      assert.deepStrictEqual(lines, [list.join('\n\n')]);
+      assert.deepStrictEqual(await C.exec('faults.copy'), { n: 2, text: list.join('\n\n') });
+    } finally { delete window.S88Faults; delete A.consoleList; }
+  };
   return T;
 };

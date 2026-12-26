@@ -250,7 +250,8 @@ function keysOfSeveral(e, list, cmd, k) {
 /** the keys of the song's clips. true: it was one of them */
 function keys(e) {
   const c = chosen(), cmd = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
-  if (e.target.closest('[role=slider], [role=tablist]')) return false;
+  // (the bars' ruler is a slider that keeps its own keys: ui/daw-tracks.js. The rest are the clips' while it is in hand)
+  if (e.target.closest('[role=slider]:not(.nums), [role=tablist]')) return false;
   const inBar = !!e.target.closest('.bar'), moves = /^arrow/.test(k) || k === 'enter';
   if (inBar && moves) return false; // (there they go from button to button)
   if (cmd && !e.altKey && !e.shiftKey && k === 'v') return !!A.clipKept && (paste(), true);

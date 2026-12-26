@@ -43,8 +43,8 @@ function hire() {
   if (worker || lost) return worker;
   if (typeof Worker === 'undefined' || root.__JUCE__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)
   try { worker = new Worker(HERE + 'fx-measure.js'); } catch (e) { lost = true; return null; }
-  worker.onmessage = ev => { const d = ev.data, b = busy; busy = null; if (b && d.id === b.id) { if (d.error) console.warn('picture ' + b.u.type, d.error); keep(b.key, d.error ? { kind: 'none' } : d.data); } next(); };
-  worker.onerror = e => { console.warn('pictures', e.message); worker = null; lost = true; if (busy) want.set(busy.key, busy.u); busy = null; next(); };
+  worker.onmessage = ev => { const d = ev.data, b = busy; busy = null; if (b && d.id === b.id) { if (d.error) root.S88Faults.warn('the picture of ' + b.u.type, d.error); keep(b.key, d.error ? { kind: 'none' } : d.data); } next(); };
+  worker.onerror = e => { worker = null; lost = true; if (busy) want.set(busy.key, busy.u); busy = null; next(); };
   return worker;
 }
 function keep(key, data) { kept.delete(key); kept.set(key, data); if (kept.size > 300) kept.delete(kept.keys().next().value); for (const v of views) if (v.key === key) v.show(true); else v.passed?.(key, data); }
@@ -188,7 +188,7 @@ function waysOf(u, defs) {
 }
 /** a setting's value as a person reads it: its list's word, its real unit (M.FX_CUBE's scales), else the number */
 function inUnits(u, def, v) {
-  if (def.list) return String(def.list[Math.round(v)] == null ? v : def.list[Math.round(v)]);
+  if (def.list) { const t = String(def.list[Math.round(v)] ?? v); return u.bpm ? M().heldTime(u.type, t, u.bpm, u.p) : t; }
   const q = scaleOf(u, def); if (!q) return String(Math.round(v));
   const r = q.at(v), t = Math.abs(r) >= 100 ? Math.round(r) : Math.round(r * 10) / 10; return q.unit === 'Hz' && r >= 1000 ? f1(r / 1000) + ' kHz' : t + (q.unit === ':1' ? ':1' : q.unit === 'x' ? '×' : ' ' + q.unit);
 }
@@ -266,7 +266,7 @@ function memory(id) {
 function view(o) {
   const { h } = root.S88Plain, nice = o.nice || (s => s), art = h('div', { class: 'fxp-art', 'aria-hidden': 'true' }), out = h('output'), dot = h('u', { role: 'slider', tabindex: 0, 'data-k': 'pic.' + o.id }), el = h('div', { class: 'fxp', style: { '--c': o.color || '#4d5358' } }, art, dot, out);
   let w = 0, ht = 0, g = null, drawn = null, t = null, text = '', nowAt = null, held = null;
-  const named = q => { const s = nice(q.name); return s + ' ' + (q.list ? nice(String(q.list[Math.round(q.v)] ?? '')) : inUnits(t.u, q.def, q.v)); };
+  const named = q => { const s = nice(q.name); return s + ' ' + (q.list ? nice(inUnits(t.u, q.def, q.v)) : inUnits(t.u, q.def, q.v)); };
   let visible = true; // (until it is told that it is not: a new picture is never blank for a moment)
   const io = root.IntersectionObserver && new root.IntersectionObserver(entries => {
     visible = entries[entries.length - 1].isIntersecting;
@@ -281,6 +281,8 @@ function view(o) {
   function place() {
     const x = g.x0 + placeX(t) * (g.x1 - g.x0), y = g.y1 - clamp((t.y.v - t.y.min) / span(t.y), 0, 1) * (g.y1 - g.y0);
     dot.style.left = f1(clamp(x, 12, w - 12)) + 'px'; dot.style.top = f1(clamp(y, 12, ht - 12)) + 'px'; el.toggleAttribute('data-low', y < 44);
+    // (the two settings it stands for, for what is dropped on it)
+    dot.dataset.song = o.id + '.p.' + t.x.k; dot.dataset.songY = o.id + '.p.' + t.y.k;
     const n = named(t.x) + ', ' + named(t.y); if (n === text) return; text = n; out.textContent = n;
     for (const [k, v] of Object.entries({ 'aria-label': nice(t.u.type) + ': ' + nice(t.x.name) + ' across, ' + nice(t.y.name) + ' up', 'aria-valuemin': t.x.min, 'aria-valuemax': t.x.max, 'aria-valuenow': t.x.v, 'aria-valuetext': n })) dot.setAttribute(k, String(v));
   }

@@ -4,6 +4,7 @@
 #include "Shaper.h"
 #include "Antialias.h"
 #include "Insert.h"
+#include "Tempo.h"
 #include "Maths.h"
 #include "TruePeak.h"
 #include <algorithm>
@@ -245,7 +246,7 @@ public:
     }
     void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) override {
         const double beats = DIVS[pick(p[0], numEchoSync)];
-        const double secs = std::min(2.0, beats * 60 / std::max(20.0, c.bpm));
+        const double secs = beatFits(beats * 60 / std::max(BPM_MIN, c.bpm), 2.0);
         const float fbk = u01(p[1]), g = 0.75f * u01(p[2]), mod = u01(p[3]);
         double apSum[2] = { 0, 0 };
         for (int ch = 0; ch < 2; ++ch) for (int k = 0; k < 4; ++k) apSum[ch] += AP_MS[ch][k] * 1e-3 * sr;

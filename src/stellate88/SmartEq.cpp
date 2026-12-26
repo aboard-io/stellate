@@ -297,7 +297,7 @@ void dynPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per) {
     const Song& s = in.s;
     const Json none = Json::object();
     const Json& P = in.profile.isObject() && in.profile["dyn"].isObject() ? in.profile["dyn"] : none;
-    const double beat = 60 / std::max(20.0, s.bpm);
+    const double beat = 60 / std::max(BPM_MIN, s.bpm);
     for (int t = 0; t < s.nTracks; ++t) {
         const Track& tr = s.tracks[size_t(t)];
         const Part& x = in.p.tracks[size_t(t)];

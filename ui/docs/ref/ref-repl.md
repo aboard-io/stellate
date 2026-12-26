@@ -68,7 +68,7 @@ Table: Session commands
 
 | Command | Write | What it does | Example |
 | --- | --- | --- | --- |
-| `bpm` | `bpm <20..300>` | Sets the tempo in beats per minute. | `bpm 122` |
+| `bpm` | `bpm <1..1000>` | Sets the tempo in beats per minute. | `bpm 122` |
 | `tempo` | `tempo <bar> <bpm> [line/hold/late/early] / tempo swell <-50..50> / tempo off` | Sets the tempo at a bar and how it moves on to the next point. `swell` bends the tempo inside every bar, and `off` removes all changes. | `tempo 5 90` |
 | `swing` | `swing <50..75>` | Delays every other step. 50 is straight and 75 is the most. | `swing 58` |
 | `bars` | `bars <1..32>` | Sets the length of the current section in bars. | `bars 8` |

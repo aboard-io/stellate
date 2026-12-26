@@ -4,11 +4,15 @@
 // Defines window.S88.
 (function () {
 'use strict';
+if (typeof window === 'undefined') /** @type {any} */ (globalThis).window = globalThis; // (in node)
 /** @type {S88Model} */
 const M = window.S88 = window.S88 || /** @type {S88Model} */ ({});
 /** @type {(v: number, a: number, b: number) => number} */
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 M.clamp = clamp;
+// the tempo of a song, a clip, a host, in beats a minute: as slow and as fast as it goes (the engine's: src/stellate88/Tempo.h)
+M.BPM_MIN = 1; M.BPM_MAX = 1000;
+M.bpmIn = b => clamp(+b || 120, M.BPM_MIN, M.BPM_MAX);
 M.INSERT_CAPACITY = 100;
 
 // ======================================================================= the start-up log
@@ -602,6 +606,19 @@ M.dspLoad = song => {
 M.FX_SYNC = { ECHO: 'ECHO', 'PING-PONG': 'ECHO', 'TAPE ECHO': 'ECHO', ENSEMBLE: 'RATE', FLANGER: 'RATE', PHASER: 'RATE' };
 M.ECHO_SYNC = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR']; // echo times when synced
 const ECHO_BEATS = [0.25, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2, 4];
+// The longest time each effect's store holds, in seconds at 48 kHz. One in time with the song that is longer halves until
+// it fits, and stays in step (src/stellate88/Tempo.h, beatFits)
+const HOLDS = { 'POST OFFICE': 24, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
+/** what a length of the song comes out as in an effect at a tempo: its own name, or a half, a quarter... of it
+ * @param {string} type @param {string} name of the length: '1/4 DOT' @param {number} bpm @param {number[]} [p] the effect's settings */
+M.heldTime = (type, name, bpm, p) => {
+  const [, over, under, bar, more] = /^(\d+)(?:\/(\d+))?( BARS?)?(.*)$/.exec(name) || [], long = Number(over) / Number(under || 1); // (of a bar of four)
+  let most = HOLDS[/** @type {keyof typeof HOLDS} */ (type)]; if (!most || !long || !under && !bar) return name;
+  if (type === 'PING-PONG II' && !Math.round(p?.[0] || 0)) most /= (1 - 0.8 ** 16) / 0.2; // (a bounce: sixteen, each 0.8 of the one before)
+  const secs = long * (more === ' T' ? 2 / 3 : more === ' DOT' ? 1.5 : 1) * 240 / M.bpmIn(bpm);
+  let n = 1; while (secs / n > most * (1 + 1e-9)) n *= 2;
+  const now = long / n; return n === 1 ? name : now >= 1 ? now + (now > 1 ? ' BARS' : ' BAR') : '1/' + 1 / now + more;
+};
 M.RATE_SYNC = ['4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32']; // synced modulation, inserts
 // DSP-88 inserts: up to M.MAX_INSERTS per track (track.inserts), in series before its level and sends. p: 4 numbers; a
 // param with a list stores the index; on: 0 bypasses one.
@@ -1356,7 +1373,7 @@ async function readRom(base,file) {
         view.setUint16(i,view.getUint16(i,true)+view.getUint16(i-2,true),true);
       if (view.getUint32(0)!==0x52494646 || view.getUint32(4,true)+8!==buf.byteLength) throw Error('Bad bank header');
       return new Blob([buf]);
-    } catch (e) { console.warn('Loading the original '+file,e); }
+    } catch (e) { (window.S88Faults || console).warn('loading the original '+file,e); }
   }
   return (await get(file)).blob();
 }
@@ -1438,7 +1455,7 @@ M.sampleOf = op => typeof op.sample === 'string' ? Math.max(0, M.samples.findInd
 M.chop = (si, how, bpm, n) => {
   const s = M.samples[si]; if (!s || !s.data) return [];
   const d = s.data, out = [0], rate = s.rate || 32000, MAX = 32;
-  if (how === 'GRID') { const g = Math.max(0.25, n || 1) * 15 / Math.max(20, bpm || 120) * rate; for (let p = g; p < d.length - g * 0.25 && out.length < MAX; p += g) out.push(Math.round(p)); }
+  if (how === 'GRID') { const g = Math.max(0.25, n || 1) * 15 / M.bpmIn(bpm) * rate; for (let p = g; p < d.length - g * 0.25 && out.length < MAX; p += g) out.push(Math.round(p)); }
   else if (how === 'AUTO' || how === 'TRANSIENTS') {
     const win = Math.max(1, Math.floor(rate * 0.005)), nw = Math.floor(d.length / win), e = new Float64Array(nw); let peak = 0;
     for (let w = 0; w < nw; ++w) { let a = 0; for (let j = 0; j < win; ++j) a += d[w * win + j] * d[w * win + j]; e[w] = Math.sqrt(a / win); peak = Math.max(peak, e[w]); }
@@ -1891,11 +1908,11 @@ M.breathsOf = (song, cells) => {
   return all.map(([at, late], i) => [at, late * Math.min(8, i ? at - all[i - 1][0] : 8, i + 1 < all.length ? all[i + 1][0] - at : 8) / 8]); // (Tempo.h, APART)
 };
 M.tempoMap = song => {
-  const pts = (song.tempo || []).map(p => ({ at: Math.round(clamp(+(p.bar || 0), 0, 9999) * 16), bpm: clamp(+(p.bpm || 120), 20, 300), to: M.TEMPO_TO.indexOf(p.to || 'HOLD') })).sort((a, b) => a.at - b.at);
+  const pts = (song.tempo || []).map(p => ({ at: Math.round(clamp(+(p.bar || 0), 0, 9999) * 16), bpm: M.bpmIn(p.bpm), to: M.TEMPO_TO.indexOf(p.to || 'HOLD') })).sort((a, b) => a.at - b.at);
   const swell = clamp(+(song.swell || 0), -50, 50) / 100, cells = (song.sections || []).reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0) * 16;
   const breaths = M.breathsOf(song, cells);
   if ((!pts.length && !swell && !breaths.length) || !cells) return null;
-  if (!pts.length || pts[0].at > 0) pts.unshift({ at: 0, bpm: clamp(+(song.bpm || 120), 20, 300), to: 0 });
+  if (!pts.length || pts[0].at > 0) pts.unshift({ at: 0, bpm: M.bpmIn(song.bpm), to: 0 });
   /** @type {(cell: number) => number} */
   const seg = cell => { let k = 0; while (k + 1 < pts.length && pts[k + 1].at <= cell) ++k; return k; };
   /** @type {(k: number, p: number) => number} */
@@ -1943,4 +1960,5 @@ M.tempoMap = song => {
 };
 // internals the sound engine shares
 M._internal = { W_NOISE, W_METAL, W_TABLE, SYNC_BEATS, LFO_DIV_BEATS, DIV_STEPS, ECHO_BEATS, PH, synthSample, lfoValue, vowelArc, lfo, route };
+if (typeof module === 'object' && module.exports) module.exports = M;
 })();

@@ -152,7 +152,7 @@ const SCENES = {
   // low high low, rest: one line or two. tunes: two songs whose notes take turns, the second lifted by GAP
   stream: { v: { gap: 2, ms: 110, other: 0, side: 0, tunes: 0, base: 64 }, make: v => {
     const short = (/** @type {boolean} */ bright) => plain([{ type: 'ADD', partials: (bright ? [12, 0, 16, 0, 18, 0, 16, 0, 12, 0, 8] : [44, 8, 4]).concat(Array(16).fill(0)).slice(0, 16), pos: 64, env: { a: 6, d: 0, s: 100, r: 25 } }]), line = (/** @type {number[][]} */ l, /** @type {number} */ at, /** @type {number} */ up) => l.flatMap(([s, n, k = 1]) => Array.from({ length: k }, (_, i) => note((s + i) * 2 + at, n + up, 0.85)));
-    return { bpm: clamp(15000 / v.ms, 20, 300), len: v.tunes ? 32 : 16, parts: [
+    return { bpm: M.bpmIn(15000 / v.ms), len: v.tunes ? 32 : 16, parts: [
       { name: v.tunes ? 'FIRST TUNE' : 'LOW', keep: true, db: -6, pan: -v.side, patch: short(false), notes: v.tunes ? line(TWINKLE, 0, 0) : [0, 2, 4, 6, 8, 10, 12, 14].map(s => note(s, v.base, 0.85)) },
       { name: v.tunes ? 'SECOND TUNE' : 'HIGH', keep: true, db: -6, pan: v.side, patch: short(!!v.other), notes: v.tunes ? line(JACQUES, 1, v.gap) : [1, 5, 9, 13].map(s => note(s, v.base + v.gap, 0.85)) }] }; } },
   // an example of the shelf, with its own sounds. half: 0 all its notes, 1 those under SPLIT, 2 those from there up

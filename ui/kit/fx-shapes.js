@@ -167,7 +167,7 @@ function view(face) {
   doc.addEventListener('visibilitychange', visibility);
   // each handle is a slider of its own, so a keyboard has one for every setting
   const grips = face.small ? [] : made.handles.map(n => {
-    const q = face.sheet.params[n.k], e = h('div', { class: 'fs-grip', 'data-k': 'pic.' + face.id + '.' + q.id + (n.role.endsWith('.side') ? '.side' : '') });
+    const q = face.sheet.params[n.k], e = h('div', { class: 'fs-grip', 'data-k': 'pic.' + face.id + '.' + q.id + (n.role.endsWith('.side') ? '.side' : ''), 'data-song': face.id + '.p.' + n.k });
     e.append(h('i'));
     P.valued(e, { label: q.label, value: face.p()[n.k], min: 0, max: 100, def: q.def, format: v => face.value(n.k, v),
       set: (v, id) => { face.put(n.k, v, id); show(); }, done: face.done,
@@ -1057,7 +1057,8 @@ function surgicalShape(face) {
     for (let b = 0; b < 8; b++) for (let axis = 0; axis < 3; axis++) {
       const k = 10 * b + axis, q = face.sheet.params[k];
       const e = h('div', { class: 'fs-grip eq-point eq-axis-' + axis, role: 'slider',
-        tabindex: 0, 'data-k': 'pic.' + face.id + '.' + q.id,
+        tabindex: 0, 'data-k': 'pic.' + face.id + '.' + q.id, 'data-song': face.id + '.p.' + k,
+        ...(axis !== 2 && { 'data-song-y': face.id + '.p.' + (k + 1) }),
         'aria-label': q.label, 'aria-valuemin': 0, 'aria-valuemax': 100,
         'aria-description': msg('surgical-keys'),
         'aria-keyshortcuts': 'Space Delete' }, h('i'));

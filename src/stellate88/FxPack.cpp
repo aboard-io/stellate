@@ -613,7 +613,7 @@ void PackInsert::tremolo(const float* p, float* L, float* R, int n, const FxCtx&
         if (sync) ph = (c.pos16 + c.inc16 * i) / (beats * 4) + trPhOff;
         else { trPh += hz / sr; trPh -= std::floor(trPh); ph = trPh; }
         const float w = float(s88m::sin(2 * PI * ph)), ws = s88m::tanh(1.8f * w) / sh;
-        const float rate = sync ? float(1 / (std::max(1e-6, beats) * 60 / std::max(20.0, c.bpm))) : hz;
+        const float rate = sync ? float(1 / (std::max(1e-6, beats) * 60 / std::max(BPM_MIN, c.bpm))) : hz;
         wet += (wt - wet) * wk;
         float* io[2] = { &L[i], &R[i] };
         for (int ch = 0; ch < 2; ++ch) {

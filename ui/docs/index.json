@@ -275,7 +275,7 @@
  {
   "name": "chords",
   "title": "Chords and voices",
-  "about": "A chord is several notes that sound together. A progression is the row of chords under a part of the song, and each chord in it has a length in beats. Tracks can follow the chords as they change.",
+  "about": "Play a C major chord (C, E and G). Keep those notes and play A below them. Hear how that one low note changes the sound to A minor seventh (Am7).",
   "part": "composer",
   "group": "Composer",
   "number": "1.2",
@@ -2174,16 +2174,20 @@
     "text": "Purpose"
    },
    {
-    "id": "the-controls-of-the-filter",
-    "text": "The controls of the filter"
+    "id": "the-filter-on-its-line",
+    "text": "The filter on its line"
+   },
+   {
+    "id": "choosing-a-type",
+    "text": "Choosing a type"
    },
    {
     "id": "the-second-filter",
     "text": "The second filter"
    },
    {
-    "id": "choosing-and-setting-a-filter",
-    "text": "Choosing and setting a filter"
+    "id": "a-filter-on-a-whole-track",
+    "text": "A filter on a whole track"
    },
    {
     "id": "moving-the-cutoff-with-an-envelope",
@@ -2240,12 +2244,51 @@
   ]
  },
  {
+  "name": "envelopes",
+  "title": "Envelopes",
+  "about": "An envelope is a shape that runs once for each note: how the sound rises, where it stays, and how it goes. This chapter describes the kinds of envelope, and how to draw one of your own.",
+  "part": "modeler",
+  "group": "Modeler",
+  "number": "3.3",
+  "cells": 2,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "the-envelopes-of-a-sound",
+    "text": "The envelopes of a sound"
+   },
+   {
+    "id": "choosing-a-kind",
+    "text": "Choosing a kind"
+   },
+   {
+    "id": "drawing-one",
+    "text": "Drawing one"
+   },
+   {
+    "id": "in-spl",
+    "text": "In SPL"
+   },
+   {
+    "id": "limits",
+    "text": "Limits"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "modulation",
   "title": "Modulation",
   "about": "Modulation makes one part of a sound move another: an LFO that opens a filter, or a hard key press that makes a note brighter. A route joins a source to a destination, with an amount from −100 to 100%.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.3",
+  "number": "3.4",
   "cells": 11,
   "heads": [
    {
@@ -2259,6 +2302,16 @@
    {
     "id": "the-lfos-of-a-sound",
     "text": "The LFOs of a sound"
+   },
+   {
+    "id": "dragging-an-lfo-onto-a-control",
+    "text": "Dragging an LFO onto a control",
+    "sub": 1
+   },
+   {
+    "id": "what-the-marks-show",
+    "text": "What the marks show",
+    "sub": 1
    },
    {
     "id": "lfos-along-the-song",
@@ -2322,7 +2375,7 @@
   "about": "A model is an operator that works out how an instrument makes its sound: a string that is struck, a column of air, a drum skin. It has no recording in it. Its controls are parts of the instrument, such as the hammer, the breath or the length of the ring.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.4",
+  "number": "3.5",
   "cells": 25,
   "heads": [
    {
@@ -2418,7 +2471,7 @@
   "about": "Choose a track, open Sound, then choose Model a recording. The page changes a modelled instrument until it sounds like the one you recorded. Its address is #room:model/in.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.5",
+  "number": "3.6",
   "cells": 0,
   "heads": [
    {
@@ -2457,7 +2510,7 @@
   "about": "The Synth Book has a page for each instrument it knows: struck, plucked, bowed and blown ones, voices, and 22 synthesizers. Each page names the three things that make the instrument sound like itself. You can hold any of them away while a tune plays, and hear what they do.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.6",
+  "number": "3.7",
   "cells": 1,
   "heads": [
    {
@@ -2500,7 +2553,7 @@
   "about": "A cube is a set of waves in three directions, X, Y and Z. A point in the cube gives one tone, which is a blend of the waves near it. When the point moves, the tone changes.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.7",
+  "number": "3.8",
   "cells": 11,
   "heads": [
    {
@@ -2567,7 +2620,7 @@
   "about": "A sample is a recording that an operator plays. The key sets how fast it plays, so a higher key gives a higher pitch. A sampled instrument has several recordings, one for each range of keys, which are called zones.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.8",
+  "number": "3.9",
   "cells": 8,
   "heads": [
    {
@@ -2614,7 +2667,7 @@
   "about": "A drum kit is a set of 8 pads on one drum track. Each pad is a whole sound, with its own operators, filter, level and effect. A row of the drum pattern plays one pad.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.9",
+  "number": "3.10",
   "cells": 12,
   "heads": [
    {
@@ -2673,7 +2726,7 @@
   "about": "A chip sound is a plain wave that a list of numbers changes many times a second. The list is called a macro. The driver does the same work from four tables, and it can control any sound.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.10",
+  "number": "3.11",
   "cells": 10,
   "heads": [
    {
@@ -17421,15 +17474,23 @@
   "group": "Commands",
   "number": "7.122",
   "path": "ref/cmd-modulation",
-  "cells": 43,
+  "cells": 46,
   "heads": [
    {
     "id": "env-add",
     "text": "env.add"
    },
    {
+    "id": "env-beats",
+    "text": "env.beats"
+   },
+   {
     "id": "env-invert",
     "text": "env.invert"
+   },
+   {
+    "id": "env-kind",
+    "text": "env.kind"
    },
    {
     "id": "env-le",
@@ -17482,6 +17543,10 @@
    {
     "id": "filter-record",
     "text": "filter.record"
+   },
+   {
+    "id": "filter-type",
+    "text": "filter.type"
    },
    {
     "id": "filter-wander",
@@ -21256,6 +21321,14 @@
   "cells": 10,
   "heads": [
    {
+    "id": "faults-copy",
+    "text": "faults.copy"
+   },
+   {
+    "id": "faults-list",
+    "text": "faults.list"
+   },
+   {
     "id": "feedback-add",
     "text": "feedback.add"
    },
@@ -24876,6 +24949,10 @@
    {
     "id": "a-control-that-does-nothing",
     "text": "A control that does nothing"
+   },
+   {
+    "id": "sending-a-fault",
+    "text": "Sending a fault"
    },
    {
     "id": "related-topics",

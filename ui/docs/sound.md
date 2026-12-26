@@ -83,29 +83,16 @@ To shape the envelope of the first layer:
 3. Press the name **Envelope** in the box **Shape**.
    The settings of the envelope appear under the drawing.
 4. Drag **Attack** to the right for a slower start.
-5. Drag **Decay** and **Hold** to set the fall and the level after it.
+5. Drag **Decay** and **Sustain** to set the fall and the level after it.
 6. Drag **Release** to set how long the sound lasts after the key goes up.
 7. Play a note.
    You hear the new shape.
 
-You can also drag the points of the drawing: the first is the attack, the next the decay and **Hold**, and the last the release. The instrument has the same drawing without **All settings**, with the attack and the release only.
+You can also drag the points of the drawing: the first is the attack, the next the decay and **Sustain**, and the last the release.
 
-The box **Shape** is the envelope of the first layer. In an algorithm where this layer is a modulator, it changes the tone and not the level. The box **Envelope** has the envelopes of the other layers: choose one beside **Which envelope**.
+The box **Shape** moves the envelopes of every layer together. The box **Envelopes** has a line for each layer. In an algorithm where a layer is a modulator, its envelope changes the tone and not the level.
 
-An envelope can also be a line of 2 to 16 points.
-
-To draw an envelope of points:
-
-1. Press **All settings** on the instrument.
-2. Click **More** in the box **Envelope**.
-3. Click **Draw it in points**.
-   The points appear on the line, and their controls stand beside it.
-4. Drag a point up or down to change its level.
-5. Hold Shift and drag a point to the side to change its time.
-6. Click **Add one after** to add a point after the chosen one.
-7. Click **Remove** to take the chosen point out.
-
-**Pluck**, **Swell**, **Pulse** and the other shapes in **More** set the whole line at once. **Hold here** makes the line wait at a point while the key is down.
+Press the kind beside the name, such as **ADSR**, for the other kinds: with a delay and a hold, bent, going round, or drawn with up to 16 points. [Envelopes](envelopes.md) describes them.
 
 The next two cells compare five envelopes on one wave. The menu chooses the envelope.
 

@@ -49,7 +49,7 @@ P.start = async () => {
   } catch (e) {
     if (engine) engine.dispose();
     if (P.busy === job) { P.busy = false; P.say = 'The sound did not start. Press PLAY to try again.'; }
-    if (root.console) root.console.error(e);
+    (root.S88Faults || console).error('the sound did not start', e);
   }
   head(); return !!P.run;
 };

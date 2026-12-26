@@ -90,7 +90,7 @@ public:
     bool active() const { return state != 0 || pendingStart; }
 
 private:
-    struct Chunk { bool sequence = false; int pad = 0; double start16 = 0, len16 = 16, curve16 = 16; int mode = 0; double anchor = 0, read = 0; };
+    struct Chunk { bool sequence = false; int pad = 0; double start16 = 0, len16 = 16, curve16 = 16; int mode = 0; double anchor = 0, read = 0, turn16 = 16; }; // turn16: what of curve16 a SLOWDOWN or SPEEDUP takes
     void startChunk(double start16, int k, double s16);
     double where(double e16, double s16, float& seam) const; // the read position of the reading modes
     float ring(int c, double pos) const; // absolute sample position, Hermite
@@ -105,6 +105,7 @@ private:
     RemixStatus st;
     Chunk ch;
     int chunkIdx = 0, lastAutoMode = -1;
+    double quick = 1; // a bar too long for the ring: the remix goes 2, 4, 8.. times as fast as the song, in step with it (set as it starts)
     double g = 0, fadeStep = 0; // the crossfade into and out of the remix (linear, 3 ms)
     // per mode
     int perm[16] = {};

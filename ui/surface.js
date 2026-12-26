@@ -60,7 +60,7 @@ const editing = () => opened().findLast(id => Places.meaning(id)) || null;
 function open(id, instead) {
   if (instead === id) instead = null;
   const r = app.run('place.open', instead ? { id, instead } : { id });
-  if (!r.ok) console.warn(id + ': ' + r.why);
+  if (!r.ok) W.S88Faults.warn(id + ': ' + r.why);
   return r.ok;
 }
 function close(id) {
@@ -392,7 +392,7 @@ function roomBody(box, thing) {
   box.append(mine.box);
   document.body.classList.add('roomed');
   if (own) fill(mine, el, e).catch(x => {
-    console.error(x);
+    W.S88Faults.error('a room did not open', x);
     el.replaceChildren(h('p', { class: 'rnone' }, msg('surface-this-did-not-open', { error: String(x?.message || x) })));
   });
   else mine.on = {};
@@ -407,7 +407,7 @@ function roomBody(box, thing) {
       // (notes just played into a rack that is only looked at keep it, and may be on their way still)
       // (however often it takes its look again until then, it is this room that is closed)
       const looked = Doc.room();
-      if (M.unheard() && Doc.looked()) M.recorded().catch(console.error).then(() => unlook(looked));
+      if (M.unheard() && Doc.looked()) M.recorded().catch(e => W.S88Faults.error('', e)).then(() => unlook(looked));
       else unlook(looked);
       // (it may be closed before it is all there, and its track is taken already)
       if (!mine.on && mine.before != null) mine.took = { was: mine.before, now: g.U.t };
@@ -429,8 +429,9 @@ function unlook(room) {
 /** the track that was chosen before a room took one of its own */
 function giveBack({ took }) { if (took && g.U.t === took.now && took.was < S().tracks.length) A.U.track = g.U.t = took.was; }
 async function fill(mine, el, e) {
-  // (a room goes by its size, so it is made once it has one)
-  await new Promise(requestAnimationFrame);
+  // (a room goes by its size, so it is made once it has one: at once where it can be, or an empty page would be seen between)
+  await null;
+  if (!el.clientWidth) await new Promise(requestAnimationFrame);
   if (mine.gone) return;
   let on;
   if (mine.own.key === 'manual') on = await chapter(mine.id, el, e.at || e.view);
@@ -626,15 +627,17 @@ function besides() {
   if (over) app.run('place.open', { id: over });
 }
 /** the sizes that a hand gave the browser and the dock, as their grips have them */
+let sizing = 0; // (a hand has just let go of a grip, and its size is not kept yet: nothing is moved back meanwhile)
 for (const e of ['pointerup', 'keyup']) addEventListener(e, v => {
   const grip = v.target.closest?.('.za-grip');
-  if (grip) setTimeout(() => { if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); if (grip.grip.region === 'work') wholeRows($('#daw [data-in=main] .surface')); }, 80);
+  if (grip) sizing++;
+  if (grip) setTimeout(() => { sizing--; if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); if (grip.grip.region === 'work') wholeRows($('#daw [data-in=main] .surface')); }, 80);
 }, true);
 /** the dock begins where a row of the song ends, so that its edge cuts no track in two: the end that is nearest to where a hand put it.
  *  It is worked out from the sizes the shell was asked for, not from those on the screen: in a low window the shell makes the bar and
  *  the dock's head lower as the dock grows, and an answer that is made of its own result is never the same twice */
 function wholeRows(surface) {
-  if (!app || !surface || app.shell.effective !== 'stellate/studio:classic' || g.U.shut || $('.za-grip.tall:active')) return;
+  if (!app || !surface || app.shell.effective !== 'stellate/studio:classic' || g.U.shut || sizing || $('.za-grip.tall:active')) return;
   const grip = /** @type {any} */ ($('.za-grip.tall'))?.grip, big = grip?.type || 1;
   const [bar, , head, usual] = Places.shells({ type: big, grown: grown() }).classic.rows;
   const fixed = (bar + head) * big, all = innerHeight - fixed;
@@ -1095,7 +1098,7 @@ function chapterAt(name, at) {
 const json = f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
 let reading = null;
 // Titles and headings are in the index. Only an open article owns its prose.
-const book = () => reading ||= readBook().catch(e => console.error(e));
+const book = () => reading ||= readBook().catch(e => W.S88Faults.error('the manual\'s contents did not load', e));
 async function readBook() {
   const index = await g.indexReady;
   g.readChapter = c => {
@@ -1315,7 +1318,9 @@ async function start() {
   };
   W.S88SurfaceFeedback(g);
   top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
+  g.movers = W.S88ModBar(g);
   dock = W.S88DawDock(g, dockPage);
+  W.S88ModLive.start(g);
   g.onMap = mapped;
   // (beside the song there is nothing to leave for by zooming out)
   W.S88Pinch.leaves(mapped);
@@ -1367,7 +1372,6 @@ function make() {
   });
   for (const e of ['place', 'open', 'close']) app.on(e, soon);
   app.on('shell', () => { narrowed(); top.again(); requestAnimationFrame(bar); });
-  app.on('fault', f => console.error('atlas', f));
 }
 /** what the library says of itself, in the language of the page */
 const words = () => ({
