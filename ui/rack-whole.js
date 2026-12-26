@@ -110,8 +110,8 @@ function bind(el, faces, hand) {
   const own = () => (T().sounds(hand.track) ? { t: hand.track } : null), L = live = { list, frame: 0, level: T().level(own), wave: T().wave(own), needle: T().needle(), pace: T().pace(el) };
   const run = ts => {
     if (live !== L) return; if (!list[0].svg.isConnected) { stop(); return; }
+    L.frame = root.requestAnimationFrame(run); // (first: a fault in one frame does not stop the rest)
     const secs = L.pace.due(ts); if (secs) { const on = T().sounds(hand.track), loud = T().loud(L.level.rms()), vu = T().still() ? L.needle.at(loud) : L.needle.to(loud, secs), wave = on ? L.wave.samples() : null; for (const q of list) SH().show(q.svg, q.page, q.st, { on, vu, wave, held: q.held(), step: -1 }); }
-    L.frame = root.requestAnimationFrame(run);
   };
   run(0);
 }
