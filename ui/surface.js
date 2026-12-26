@@ -699,6 +699,8 @@ function visit(address) {
   }
   const to = Places.address(id);
   if (to) {
+    // (this is the Song view, from wherever one comes: the map has an address of its own)
+    if (to.song && mapped()) shell('classic');
     const part = to.tab === 'notes' && at ? g.notesView().part(at) : null;
     if (part != null) to.k = part;
     const own = busOf(to.place) || (mapped() && to.place && app.thing(to.place) ? to.place : Places.editor(to.tab, to.t ?? g.U.t));
@@ -1179,7 +1181,9 @@ function make() {
   shape = JSON.stringify(tree);
   data = W.S88LibraryMap.over(tree, g, pictures);
   app = Atlas.createAtlas(box, {
-    data, use: [plugin()], shell: 'stellate/studio:classic', mode: 'light', type: type(), words: words(),
+    data, use: [plugin()], shell: 'stellate/studio:classic', mode: 'light', type: type(),
+    // (a name is there whole, or a sign stands for it)
+    theme: { name: 'stellate', type: { cut: false } }, words: words(),
     // (the program's own keys and its own history)
     keys: { undo: null, redo: null, 'choose.out': null },
     history: { get canUndo() { return Doc.canUndo(); }, get canRedo() { return Doc.canRedo(); }, undo: () => exec('edit.undo'), redo: () => exec('edit.redo') },
