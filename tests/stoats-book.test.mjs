@@ -17,7 +17,7 @@ const test = (name, run) => { try { run(); console.log('ok   ' + name); } catch 
 const DRUMS = ['kick', 'snare', 'clap', 'hat', 'open', 'rim', 'bell', 'tom'];
 test('every file is a family of the book, and every family has a group, a kit, a sky and patterns', () => {
   assert.deepEqual(readdirSync(join(root, 'ui/stoats')).sort(), [...index.families, 'index'].map(f => f + '.json').sort());
-  const art = read('ui/stoats-art.js');
+  const art = read('ui/stoats-land.js');
   for (const f of files) { assert(index.groups.some(g => g.id === f.group), f.id); assert(f.name && f.about && f.kit && f.patterns.length >= 5, f.id); assert(new RegExp(`\\b${f.sky}: \\{`).test(art), f.id + ' has no sky ' + f.sky); }
   for (const kit of Object.values(index.kits)) assert.deepEqual(Object.keys(kit).sort(), [...DRUMS].sort());
 });
