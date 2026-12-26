@@ -29,8 +29,9 @@ if (typeof globalThis.performance === 'undefined') globalThis.performance = /** 
 // PLAY waits for the sounds that are on their way, and what is said to the transport after it waits behind it. Notes played by hand
 // and the knobs do not wait. Two seconds at most: then it plays with what it has
 const STARTS = /^(play|launchScene|settled)$/, AFTER = /^(stop|locate|transport|queuePattern)$/, WAITS = 2;
+const SWEEPS = 16; // (blocks: how long the engine takes to go, 45 ms)
 class S88Processor extends AudioWorkletProcessor {
-  /** @param {{ processorOptions: { wasm: ArrayBuffer, rehearsal?: Rehearsal } }} options */
+  /** @param {{ processorOptions: { wasm: ArrayBuffer, rehearsal?: Rehearsal, over?: SharedArrayBuffer } }} options */
   constructor(options) {
     super();
     /** @type {S88EngineModule | null} */
@@ -47,6 +48,10 @@ class S88Processor extends AudioWorkletProcessor {
     this.frames = 0;
     this.ticks = 0;
     this.behind = Infinity;
+    this.sweeps = 0;
+    this.dust = /** @type {Uint8Array | null} */ (null);
+    /** shared with the page: [the page is going, the engine is let go] */
+    this.over = options.processorOptions.over ? new Int32Array(options.processorOptions.over) : null;
     /** @type {(Rehearsal & { from: number, done: number, heard: Set<number> }) | null} */
     this.rehearsal = options.processorOptions.rehearsal ? { ...options.processorOptions.rehearsal, from: 0, done: 0, heard: new Set() } : null;
     /** @type {WorkletTiming} */
@@ -71,7 +76,7 @@ class S88Processor extends AudioWorkletProcessor {
     /** @type {ArrayBuffer[]} */
     this.tapTransfer = [];
     this.port.onmessage = e => {
-      if(e.data.type==='dispose'){this.disposed=true;this.waiting=this.held=this.again=[];this.m=this.pieces=null;this.port.close();return;}
+      if(e.data.type==='dispose'){this.letGo();if(e.data.sweep)this.sweep(8*SWEEPS);this.port.close();return;}
       if(this.m)this.take(e.data);
       else this.waiting.push(e.data);
     };
@@ -84,6 +89,20 @@ class S88Processor extends AudioWorkletProcessor {
       for (const d of this.waiting) this.take(d);
       this.waiting = [];
     }, err => this.port.postMessage({ type: 'error', message: String(err) }));
+  }
+
+  /** the engine and all its memory let go. Safari keeps the worklet of a page that is gone, with whatever it still holds */
+  letGo() {
+    this.disposed = true;
+    this.waiting = this.held = this.again = [];
+    this.m = this.pieces = null;
+  }
+
+  /** short-lived memory asked for, so that the browser clears up now, while this thread still runs: what is let go is given back only
+   *  then, and never once the thread has ended @param {number} n */
+  sweep(n) {
+    for (let i = 0; i < n; ++i) this.dust = new Uint8Array(4 << 20);
+    this.dust = null;
   }
 
   /** a string in the engine's memory (the caller frees it) @param {string} s */
@@ -245,12 +264,19 @@ class S88Processor extends AudioWorkletProcessor {
 
   /** @param {Float32Array[][]} inputs @param {Float32Array[][]} outputs */
   process(inputs, outputs) {
-    if(this.disposed)return false;
+    if (this.disposed && !(this.over && this.sweeps < SWEEPS && Atomics.load(this.over, 0))) return false;
+    if (this.over && Atomics.load(this.over, 0)) { // (the page is going: ui/web-backend.js waits for this answer)
+      if (!this.sweeps) this.letGo();
+      this.sweep(8);
+      if (++this.sweeps < SWEEPS) return true;
+      this.disposed = true; Atomics.store(this.over, 1, 1);
+      return false;
+    }
     const m = this.m, out = outputs[0];
     if (!m || !out || !out[0]) return true;
     const n = out[0].length, t0 = globalThis.__s88now();
     this.behind = Math.min(this.behind, t0 / 1000 - currentTime);
-    if (this.rehearsal && !this.rehearse(n)) { this.disposed = true; this.m = null; return false; }
+    if (this.rehearsal && !this.rehearse(n)) { this.letGo(); return false; }
     // the microphone, when the page has connected it (section 44: the AUDIO track's recorder); mono is both sides
     const inp = inputs && inputs[0];
     if (m._s88_input) {

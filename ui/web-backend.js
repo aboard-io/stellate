@@ -128,6 +128,7 @@ const sungJobs = (/** @type {AudioWorkletNode} */ owner) => ask(owner, { type: '
 
 // The rehearsal (ui/rehearsal.js): a song's sounds, and a sound changed since, played to nobody first
 const SOUNDS = /"(patch|kit|sounds|inserts|fx)"/, PLAY_WAITS = 400; // (ms, the most a Play waits for the sounds to be struck)
+const safari = /^((?!chrome|chromium|android|crios|fxios).)*safari/i.test(navigator.userAgent);
 const phone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches || (/** @type {any} */ (navigator).deviceMemory || 8) < 4;
 const playing = () => !!(M.status && M.status.transport && M.status.transport.playing);
 /** @type {any} */
@@ -166,7 +167,7 @@ function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = bu
 }
 const programs = async (/** @type {BaseAudioContext} */ ac) => {
   await ac.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
-  await ac.audioWorklet.addModule('worklet.js?15'); // (a changed file needs a new tag: tools/cache_tags.mjs)
+  await ac.audioWorklet.addModule('worklet.js?17'); // (a changed file needs a new tag: tools/cache_tags.mjs)
 };
 // The sound opened again with another buffer. A new engine is made beside the one that is heard and given all it holds; only then,
 // and only if nothing has sounded or been asked for meanwhile, is it the one that is heard. If anything goes wrong the old one goes on.
@@ -212,6 +213,19 @@ async function reopenSound(hint) {
   void sungJobs(/** @type {AudioWorkletNode} */ (/** @type {unknown} */ (made)));
   return true;
 }
+// The page is going for good. Safari keeps a gone page's worklet, and with it an engine of 100 MB and more at every reload, unless the
+// engine is let go first. A message would come too late (it goes by way of this thread), so a flag in shared memory says it, and the
+// page waits for the answer: 16 blocks, about 45 ms, and never longer than PARTING.
+const PARTING = 150; // (ms)
+const flags = /** @type {WeakMap<AudioWorkletNode, Int32Array>} */ (new WeakMap());
+function farewell() {
+  const over = safari && node && flags.get(node);
+  if (!over || !ctx) return;
+  Atomics.store(over, 0, 1);
+  if (ctx.state !== 'running' || unplugged) return;
+  const from = performance.now();
+  while (!Atomics.load(over, 1) && performance.now() - from < PARTING);
+}
 /** a node done with: its questions answered with null, so nothing waits on them for ever @param {AudioWorkletNode} n */
 function drop(n) {
   n.onprocessorerror = n.port.onmessage = null;
@@ -232,7 +246,8 @@ async function boot() {
   buffer = window.S88SoundBuffer && !document.body?.dataset?.script ? window.S88SoundBuffer.create({ store, reopen: reopenSound, changed: () => { const M = /** @type {any} */ (window).S88; if (M && M.onSoundBuffer) M.onSoundBuffer(); } }) : null;
   const ac = ctx = openSound(); // (ac: the same, while it starts)
   // (not on a phone: it is a second engine, 270 MB in Safari, and a page past what a phone allows is closed. docs/SOUND-BUFFER.md)
-  if (window.S88Rehearsal && typeof OfflineAudioContext !== 'undefined' && !phone && !document.body?.dataset?.script)
+  // (nor in Safari on a Mac: it keeps such an engine for as long as the page is open, hundreds of MB for each new sound)
+  if (window.S88Rehearsal && typeof OfflineAudioContext !== 'undefined' && !phone && !safari && !document.body?.dataset?.script)
     rehearsal = window.S88Rehearsal.create({ stage, small: phone, may: () => !!wasmBytes, told: (/** @type {any} */ x) => { /** @type {any} */ (M).rehearsed = x; } });
   // iPhone and iPad (Safari 17+): play through the ring/silent switch, as a music app does (the default 'auto' is
   // muted by it, as a web page's beeps are)
@@ -255,9 +270,18 @@ async function boot() {
   // its clock stopped; a page Safari keeps to come back to (the back button) is put back as it was.
   window.addEventListener('pagehide', e => {
     if (!ctx) return;
+    if (!e.persisted) farewell();
     if (node && !unplugged) { try { node.disconnect(); unplugged = true; } catch (err) { /* not connected */ } }
     if (ctx.state === 'running') { wanted = true; ctx.suspend().catch(() => {}); }
     if (!e.persisted) ctx.close().catch(() => {});
+  });
+  // (with the sound asleep, as before the first press, no block comes to see the flag, but a message is still read: so it is sent a
+  // little sooner. A page that then stays, since what it opened was a file to save, has its engine made again.)
+  window.addEventListener('beforeunload', () => {
+    if (!ctx || ctx.state === 'running' || !node || !safari) return;
+    const asleep = node;
+    asleep.port.postMessage({ type: 'dispose', sweep: true });
+    setTimeout(() => { if (node === asleep) void revive(); }, 1500);
   });
   window.addEventListener('pageshow', e => {
     if (e.persisted && unplugged && node && ctx && ctx.state !== 'closed') { node.connect(speakers(ctx)); unplugged = false; }
@@ -429,7 +453,9 @@ let wasmBytes = null;
 const roms = {};
 /** @param {AudioContext} ac @returns {{ node: AudioWorkletNode, ready: Promise<void>, failed: Promise<never> }} */
 function plug(ac) {
-  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { wasm: wasmBytes } }); // (the input: the microphone, section 44)
+  const over = canTapSab() ? new Int32Array(new SharedArrayBuffer(8)) : null;
+  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { wasm: wasmBytes, over: over?.buffer } }); // (the input: the microphone, section 44)
+  if (over) flags.set(n, over);
   n.connect(ac === ctx ? speakers(ac) : ac.destination);
   let fail = (/** @type {Error} */ _) => {}; const failed = /** @type {Promise<never>} */ (new Promise((_, no) => { fail = no; })); failed.catch(() => {});
   let started = false;
