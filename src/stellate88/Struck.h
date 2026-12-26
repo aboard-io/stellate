@@ -37,13 +37,15 @@ struct Skin {
 };
 struct Play {
     double sr = 48000, tune = 1;     // (tune: the pitch over the recording's)
-    float vel = .8f, hard = .5f, place = .5f, press = 0, damp = .5f, noise = .5f, roll = 0, choke = 0; // (choke: 1/s more on every mode, a finger laid on what rings)
+    float vel = .8f, hard = .5f, place = .5f, press = 0, damp = .5f, noise = .5f, roll = 0;
     bool held = true; uint32_t seed = 1;
 };
 void start(float* mem, const Skin& s, const Play& p, float force = 1); // (mem: kind::memLen floats)
 void control(float* mem, const Skin& s, const Play& p);
 float tick(float* mem, float push = 0); // (push: on the lowest modes, a chunk later)
 bool done(const float* mem);
+void choke(float* mem, double loss); // a finger laid on what rings: so many 1/s more on everything, in all, from the next chunk on
+constexpr int CHUNK = 16;            // the samples one is worked out at a time, from its start
 // another blow on what is ringing: a ridge under a stick, a bell thrown against the next. force: times the stroke's own. from and
 // count: these modes alone, and the noise only with the first of them (a shaken thing is many small ones)
 void again(float* mem, const Skin& s, const Play& p, float force, int from = 0, int count = NMODE);

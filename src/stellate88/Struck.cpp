@@ -6,14 +6,13 @@
 #ifdef GUITAR_FIT
 #include <cstdio>
 #include <cstdlib>
-#include <string>
-#include <vector>
+#include <iterator>
+#include <memory>
 #endif
 
 namespace s88::struck {
 #include "StruckTables.h"
 namespace {
-constexpr int CHUNK = 16;
 constexpr double PI = 3.14159265358979323846;
 struct Hit {
     float zr[NMODE], zi[NMODE], pr[NMODE], pi[NMODE], turn[NMODE];
@@ -224,7 +223,7 @@ void start(float* mem, const Skin& s, const Play& p, float force) {
     std::memset(mem, 0, sizeof(Hit));
     h.sr = p.sr; h.p = p; h.skin = &s; h.nz = (p.seed ? p.seed : 1u) * 2654435761u | 1u;
     for (int i = 0; i < 4; ++i) (void)dice(h);
-    h.off = 1; h.slack = 1; h.choked = p.choke;
+    h.off = 1; h.slack = 1; h.choked = 0;
     if (s.wander > 0) h.place = float(s.wander) * bell(h);
     if (s.varyCents > 0) h.off = float(s88m::pow(2., s.varyCents * double(bell(h)) / 1200));
     if (s.varyLoss > 0) h.slack = float(s88m::pow(10., s.varyLoss * double(bell(h)) / 20));
@@ -253,7 +252,13 @@ void control(float* mem, const Skin& s, const Play& p) {
     Hit& h = hitOf(mem);
     h.p = p; h.skin = &s;
     const float t = float(tunedOf(p)) * h.off, l = float(lossOf(s, p)) * h.slack;
-    if (std::fabs(t - h.tuned) > 1e-6f * t || std::fabs(l - h.lossed) > 1e-4f * l || p.choke != h.choked) { h.tuned = t; h.lossed = l; h.choked = p.choke; h.gl = 0; tune(h, s, p); }
+    if (std::fabs(t - h.tuned) > 1e-6f * t || std::fabs(l - h.lossed) > 1e-4f * l) { h.tuned = t; h.lossed = l; h.gl = 0; tune(h, s, p); }
+}
+void choke(float* mem, double loss) { // (it falls faster and turns as it did: one factor for all of them)
+    Hit& h = hitOf(mem); if (float(loss) == h.choked) return;
+    const float k = float(s88m::exp((double(h.choked) - loss) / h.sr)); h.choked = float(loss);
+    for (int j = 0; j < h.nM; ++j) { h.pr[j] *= k; h.pi[j] *= k; }
+    for (int b = 0; b < NBAND; ++b) { h.mf[b] *= k; h.ms[b] *= k; }
 }
 float tick(float* mem, float push) {
     Hit& h = hitOf(mem); if (h.over) return 0;
@@ -271,24 +276,33 @@ bool done(const float* mem) { return reinterpret_cast<const Hit*>(mem)->over; }
 
 #ifdef GUITAR_FIT
 static Skin kept[128]; static bool have[128];
-void read(int which, const char* path) {
-    Skin& p = kept[which]; p = Skin {}; have[which] = true;
-    FILE* f = std::fopen(path, "r"); if (!f) { std::fprintf(stderr, "no %s\n", path); std::exit(1); }
-    char name[64]; int n;
-    const struct { const char* name; double* at; int n; } D[] = {
-        { "key", &p.key, 1 }, { "hz", p.hz, NMODE }, { "loss", p.loss, NMODE }, { "g", &p.g[0][0], NMODE * NSTROKE }, { "dead", p.dead, NSTROKE }, { "band", &p.band[0][0], NBAND * NSTROKE },
+// a skin's numbers from a file, a field to a line: its name, how many, and they. False (and why) for one that is not a skin; the place
+// keeps what it had
+bool read(int which, const char* path) {
+    const auto no = [&](const char* why, const char* what = "") { std::fprintf(stderr, "%s: %s%s\n", path, why, what); return false; };
+    if (which < 0 || which >= int(std::size(kept))) return no("no such place for a skin");
+    FILE* f = std::fopen(path, "r"); if (!f) return no("no such file");
+    struct Shut { FILE* f; ~Shut() { std::fclose(f); } } shut { f };
+    auto made = std::make_unique<Skin>(); Skin& p = *made;
+    double modes = 0, strokes = 1;
+    struct Field { const char* name; double* at; int n; double* rows[NSTROKE] = {}; }; // (rows: a stroke's own numbers, n of them a stroke)
+    Field D[] = {
+        { "nMode", &modes, 1 }, { "nStroke", &strokes, 1 },
+        { "key", &p.key, 1 }, { "hz", p.hz, NMODE }, { "loss", p.loss, NMODE }, { "g", nullptr, NMODE }, { "dead", p.dead, NSTROKE }, { "band", nullptr, NBAND },
         { "rise", p.rise, NBAND }, { "fast", p.fast, NBAND }, { "slow", p.slow, NBAND }, { "slowDb", p.slowDb, NBAND }, { "fc", p.fc, 3 }, { "lev", p.lev, 3 },
         { "tilt", &p.tilt, 1 }, { "glide", &p.glide, 1 }, { "wire", &p.wire, 1 }, { "grains", &p.grains, 1 }, { "gain", &p.gain, 1 }, { "contact", &p.contact, 1 },
         { "ph", p.ph, NMODE }, { "wander", &p.wander, 1 }, { "vary", &p.vary, 1 }, { "varyLoss", &p.varyLoss, 1 }, { "varyCents", &p.varyCents, 1 }, { "top", &p.top, 1 }, { "glideMs", &p.glideMs, 1 } };
+    for (Field& d : D) if (!d.at) for (int i = 0; i < NSTROKE; ++i) d.rows[i] = !std::strcmp(d.name, "g") ? p.g[i] : p.band[i];
+    char name[64]; int n;
     while (std::fscanf(f, "%63s %d", name, &n) == 2) {
-        std::vector<double> v(size_t(n), 0.0);
-        for (double& x : v) if (std::fscanf(f, "%lf", &x) != 1) std::exit(1);
-        const std::string s = name; bool got = false;
-        if (s == "nMode") { p.nMode = int(v[0]); got = true; } else if (s == "nStroke") { p.nStroke = int(v[0]); got = true; }
-        else for (const auto& d : D) if (s == d.name) { for (int i = 0; i < n && i < d.n; ++i) d.at[i] = v[size_t(i)]; got = true; }
-        if (!got) { std::fprintf(stderr, "%s: no field %s\n", path, name); std::exit(1); }
+        const Field* d = std::find_if(std::begin(D), std::end(D), [&](const Field& x) { return !std::strcmp(name, x.name); });
+        if (d == std::end(D)) return no("no field ", name);
+        if (n < 1 || n > d->n * (d->at ? 1 : NSTROKE)) return no("too many numbers, or none, for ", name);
+        for (int i = 0; i < n; ++i) { double x; if (std::fscanf(f, "%lf", &x) != 1 || !std::isfinite(x)) return no("not a number in ", name); (d->at ? d->at[i] : d->rows[i / d->n][i % d->n]) = x; }
     }
-    std::fclose(f);
+    if (!(modes >= 0 && modes <= NMODE && strokes >= 1 && strokes <= NSTROKE)) return no("more modes or strokes than a skin has");
+    p.nMode = int(modes); p.nStroke = int(strokes); kept[which] = p; have[which] = true;
+    return true;
 }
 const Skin& skinOf(int which) { return which >= 0 && which < 128 && have[which] ? kept[which] : SKINS[std::clamp(which, 0, NSKINS - 1)]; }
 #else

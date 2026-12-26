@@ -158,6 +158,8 @@ struct Engine::Voice {
     int t = 0, pad = -1;
     int by = 0;  // the track whose note it plays: t, or one that plays into t (Hands.cpp)
     int snd = 0; // the track's sound the note started on (section 22)
+    int slot = 0;       // its place among its track's voices, the layers' after them; a ghost has that of the voice it was
+    bool ghost = false; // (a copy, fading out: Engine::steal)
     int layer = -1; // a MANGLE operator's layer it plays (Track::layersOf(snd)[layer].patch); -1 the track's own sound
     float menv = 0;
     int mst = 0;
@@ -270,7 +272,7 @@ struct Engine::TrackRt : LiveRt {
     std::vector<wood::State> wood;  // a body for each bowed operator (Wood.h), made with the engine
     float woodPan = 0;
     bow::BowHand bowHand[numOps];   // the bow between notes (BowPlayer.h)
-    kind::Laid laid[numOps];        // the hands on a pair of drums (HandKind.cpp)
+    kind::Laid laid[8];             // the pairs of drums in use (HandKind.cpp; Engine::drumsOf)
     Soundboard board;
     strings::Body stringBody;
     PianoField piano; // (a PIANO patch's other strings, its pedal's sound and its near field: docs/PIANO.md 9.9)

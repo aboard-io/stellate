@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 #ifdef GUITAR_FIT
-namespace s88::struck { void read(int which, const char* path); }
+namespace s88::struck { bool read(int which, const char* path); }
 #endif
 using namespace s88;
 namespace {
@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
         return 0;
     }
 #ifdef GUITAR_FIT
-    for (int a = 1; a + 2 < argc; ++a) if (!std::strcmp(argv[a], "--skin")) { struck::read(std::atoi(argv[a + 1]), argv[a + 2]); a += 2; }
+    for (int a = 1; a + 2 < argc; ++a) if (!std::strcmp(argv[a], "--skin")) { if (!struck::read(std::atoi(argv[a + 1]), argv[a + 2])) return 1; a += 2; }
     for (int a = 1; a + 2 < argc; ++a) if (!std::strcmp(argv[a], "--prof")) { guitar::fit::read(std::atoi(argv[a + 1]), argv[a + 2]); a += 2; }
 #endif
     char line[1024];

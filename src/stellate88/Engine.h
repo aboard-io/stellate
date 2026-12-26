@@ -45,7 +45,7 @@
 #include <vector>
 
 namespace s88 {
-namespace kind { struct Lfo; struct Ctl; }
+namespace kind { struct Lfo; struct Ctl; struct Laid; }
 struct VoiceBlock;
 class Choir;
 struct LiveRt;
@@ -678,6 +678,8 @@ private:
     void makeRoom(int t, int need, int keep);
     int slotsInUse(int t, int keep) const; // the pool's slots the sounding voices take (but voice keep of track t)
     float audibility(const Voice& v) const;
+    void handsOff(Voice& v); // (a stroke's blows still to come: not from a voice on its way out)
+    kind::Laid* drumsOf(const Voice& v, int op, uint64_t now); // the pair of drums an operator's strokes are laid on (KindVoice.cpp)
     void steal(Voice& v); // a sounding voice about to be reused fades out from a copy (a ghost) over 4 ms
     const Patch& patchOf(const Voice& v) const;      // the voice's patch (its own moved copy when a route or lane moves a general destination)
     const Patch& basePatchOf(const Voice& v) const;  // the song's

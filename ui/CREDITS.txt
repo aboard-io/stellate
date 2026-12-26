@@ -650,3 +650,13 @@ tools/make_factory_clips.mjs and are our own.
 
 - San Francisco (1955 Cinemascope film). CC BY-SA 3.0. Clips: golden gate, city drive
   https://archive.org/details/SanFrancisco1955CinemascopeFilm
+
+14. The tabla: a dataset of its strokes, measured
+-------------------------------------------------
+HAND's TABLA (src/stellate88/StruckTables.h, the skins tabla_na, tabla_tin, tabla_tun, tabla_te, tabla_re, tabla_ta,
+tabla_ge and tabla_ke; tools/pluck/tabla.py) is a model whose numbers were measured from the "Tabla strokes dataset" by
+Subodh Deolekar, published 16 December 2020, https://zenodo.org/records/4327350, https://doi.org/10.5281/zenodo.4327350,
+licensed under the Creative Commons Attribution 4.0 International licence (https://creativecommons.org/licenses/by/4.0/).
+Its strokes were, in the record's words, "recorded from the professional tabla players"; it does not name them. Changes:
+some fifty takes of each stroke were brought to one pitch, and the frequencies, losses, sizes and spread of their modes
+and noise were measured. Only those numbers ship; no recording does. Fetched 2026-12-15.
