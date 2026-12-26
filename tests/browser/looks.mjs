@@ -132,6 +132,18 @@ try {
   assert.deepEqual(await glass(), has);
   await p.evaluate(() => { S88C.exec('edit.undo'); S88C.exec('edit.undo'); });
 
+  // ---- a rack is heard with the song, and that is no change
+  await p.evaluate(() => { location.hash = '#rack:cabinet-15/in'; });
+  await inside(p, 'rack:cabinet-15');
+  await p.evaluate(async () => { await S88.start(); S88C.exec('transport.loop'); });
+  await p.waitForTimeout(1500);
+  await p.locator('.bar [data-k=play]').click(); await p.waitForTimeout(400);
+  await p.locator('.bar [data-k=play]').click(); await p.waitForTimeout(400);
+  await p.evaluate(() => S88C.exec('transport.stop'));
+  assert(await p.evaluate(() => S88Doc.looked()), 'played, it is still only looked at');
+  await close(p);
+  assert.deepEqual([await names(p), await p.evaluate(() => S88Doc.history.length)], [JSON.parse(was.song).tracks.map(t => t.name), was.undo]);
+
   // ---- notes just recorded into a rack are waited for, and keep it
   await p.evaluate(() => { location.hash = '#rack:cabinet-15/in'; });
   await inside(p, 'rack:cabinet-15');
@@ -146,7 +158,7 @@ try {
     await wait(1500); S88C.exec('transport.stop');
     return { notes: S88.song.tracks[t]?.patterns.flatMap(q => q.notes || []).filter(n => n.n === 50).length || 0, undo: S88Doc.history.map(e => e.label), rec, looked };
   });
-  assert(taken.rec && taken.looked, 'it records, and is only looked at');
+  assert(taken.rec && taken.looked, 'it records, and is only looked at: ' + JSON.stringify(taken));
   assert(taken.notes > 0, 'the notes and their rack are in the song: ' + JSON.stringify(taken));
   await p.evaluate(() => { if (S88.transport.rec) S88C.exec('transport.rec'); while (S88Doc.canUndo()) S88C.exec('edit.undo'); });
   assert.equal(await p.evaluate(() => S88.song.tracks.length), JSON.parse(was.song).tracks.length);

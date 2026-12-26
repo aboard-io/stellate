@@ -145,6 +145,8 @@ for (const [what, write] of [
   const cur = M.song.tracks[0].patterns.length - 1, bpm = M.song.bpm + 7;
   Doc.fromEngine([O.set(['tracks', 0, 'cur'], cur)]);
   check(Doc.looked() && Doc.own().tracks[0].cur === cur, 'a pattern that plays keeps no look, and is not lost with it');
+  Doc.dispatch([O.set(['tracks', 0, 'cur'], 0), O.set(['curScene'], 1)], { label: 'SCENE' });
+  check(Doc.looked() && Doc.own().curScene === 1 && Doc.own().tracks[0].cur === 0, 'nor does Play, which takes a scene in hand');
   Doc.dispatch(E.addTrack(Doc.own()), { source: 'remote', history: false });
   Doc.dispatch([O.set(['bpm'], bpm)], { source: 'remote', history: false });
   check(Doc.looked() && isRack(M.song.tracks.at(-1)) && Doc.own().bpm === bpm, 'nor does what somebody else does');

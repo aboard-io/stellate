@@ -108,10 +108,11 @@ Doc.dispatch = (ops, o = {}) => {
   if (ops.some(whole)) ++songs;
   M.song = d; shadow = O.applyAll(/** @type {Song} */ (shadow), O.clone(ops));
   if (taking) taken(ops, inv);
-  const recorded = o.history !== false && !taking ? O.clone(ops) : [];
+  const hand = !!look && ops.every(inHand);
+  const recorded = o.history !== false && !taking && !hand ? O.clone(ops) : [];
   /** @type {Op[] | undefined} */ let others;
   if (taking) others = [];
-  else if (look && !recorded.length) others = o.source === 'engine' || o.played || o.settles ? passing(ops, was) : [];
+  else if (look && !recorded.length) others = hand || o.source === 'engine' || o.played || o.settles ? passing(ops, was) : [];
   if (recorded.length) {
     const top = history[history.length - 1];
     if (o.merge && top && top.merge === o.merge) { top.ops = top.ops.concat(recorded); top.inv = O.clone(inv).concat(top.inv); }
@@ -142,7 +143,8 @@ function refuse(o, op, errs) {
 // A room (a rack, an effect) may need a track and a sound before there is anything to see. What it takes to open is a LOOK: it
 // is in the song, so that it is heard, but it is no step of undo. Opening one is a checkpoint of the whole document:
 //   as long as no command has written the song, closing the room (Doc.lookDone) puts that checkpoint back, as it was;
-//   ANY command that writes the song keeps the look, whatever it wrote, and the two are one step of undo. So does Doc.keep (Use);
+//   ANY command that writes the song keeps the look, whatever it wrote, and the two are one step of undo. (Play writes which
+//   scene is in hand. That is no change of the song.) So does Doc.keep (Use);
 //   undo, redo and what other people do are done to the checkpoint, and then the room that is still open takes its look again;
 //   another document (a song opened, heard or borrowed) ends the look first.
 // So undo and redo never change while there is a look. Doc.own is the song without it: what is saved, sent and exported.
@@ -157,6 +159,8 @@ Doc.here = null; // set by the page: () => (() => void), what is chosen now, and
 Doc.atRest = null; // set by the page: a song without what plays has moved in it
 /** @param {Op} op */
 const whole = op => !op.path.length;
+/** which scene and which patterns are in hand: Play moves them, and a rack may be heard with the song @param {Op} op */
+const inHand = ({ op, path }) => op === 'set' && (path[0] === 'curScene' || path[0] === 'tracks' && path[2] === 'cur' && path.length === 3);
 /** @param {Op[]} ops @param {Op[]} inv */
 const taken = (ops, inv) => {
   const l = /** @type {NonNullable<typeof look>} */ (look);
@@ -208,7 +212,7 @@ function without(work) {
   try { return work(); }
   finally { if (again()) here?.(); }
 }
-/** what the song does by itself (its patterns take turns, a lane moves a setting) keeps no look. It is done to the checkpoint
+/** what the song does as it plays (its patterns take turns, a lane moves a setting) keeps no look. It is done to the checkpoint
  * too, where the look has changed nothing, and that is returned @param {Op[]} ops @param {Song} was the song before them */
 function passing(ops, was) {
   const l = /** @type {NonNullable<typeof look>} */ (look), done = /** @type {Op[]} */ ([]);
