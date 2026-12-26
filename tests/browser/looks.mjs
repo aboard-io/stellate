@@ -1,7 +1,8 @@
 // node tests/browser/looks.mjs
 // A room that needs a track to be seen (a rack, a case, a cabinet, an effect with a glass) is looked at and closed, and the song
 // is as it was: the same tracks, no step of undo, nothing kept. A key played in it is no change. A control turned is: then the
-// track stays, and one undo takes it away.
+// track stays, and one undo takes it away. Undo, another track and notes that are recorded, with a room open: the rule is in
+// ui/os/doc/store.js.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
@@ -96,6 +97,71 @@ try {
   await turn('rack:cabinet-15', '[data-rk-node][data-rk-param]');
   await turn('rack:west-208', '[data-rk-node][data-rk-param]');
   await turn('lab:aquarium', '.aq [data-k=sink]');
+
+  // ---- undo with a rack open is done to the song without it, and the rack is still there
+  await p.evaluate(() => { const g = S88Surface.page.g; window.sent = []; const { select } = S88; S88.select = t => { sent.push(t); return select(t); };
+    g.U.t = 2; S88App.selectTrack(2); S88C.exec('track.level', { t: 1, value: 0.31 }); });
+  const louder = await seen(p);
+  await p.evaluate(() => { location.hash = '#rack:cabinet-15/in'; });
+  await inside(p, 'rack:cabinet-15');
+  await p.evaluate(() => S88C.exec('edit.undo'));
+  await p.waitForTimeout(500);
+  const under = await p.evaluate(() => ({ own: JSON.stringify(S88Doc.own()), looked: S88Doc.looked(), more: S88.song.tracks.length - S88Doc.own().tracks.length }));
+  assert(under.own === was.song && under.looked && under.more === 1, 'undone under a rack');
+  await p.evaluate(() => S88C.exec('edit.redo'));
+  await close(p);
+  same(louder, await seen(p), 'undo and redo with a rack open');
+  assert.deepEqual(await p.evaluate(() => [S88State.U.track, S88Surface.page.g.U.t, sent.at(-1)]), [2, 2, 2], 'the track that was chosen is chosen, for the engine too');
+
+  // ---- a room that turns to another track takes nothing of the last one along
+  await p.evaluate(() => { S88C.exec('aquarium.use', { t: 1 }); });
+  const glass = () => p.evaluate(() => S88.song.tracks.flatMap((t, i) => S88App.inserts(t).some(x => /AQUA/i.test(JSON.stringify(x))) ? [i] : []));
+  const has = await glass();
+  assert.equal(has.length, 1);
+  await p.evaluate(() => { location.hash = '#lab:aquarium/in'; });
+  const tank = await inside(p, 'lab:aquarium');
+  const more = tank.locator('[data-k=more]:visible');
+  if (await more.count()) await more.click();
+  for (const name of [(await names(p))[0], (await names(p))[has[0]]]) {
+    await tank.locator('[data-k=track]').click();
+    await tank.locator('.pl-pop').getByText(name, { exact: true }).first().click();
+  }
+  assert.deepEqual(await glass(), has, 'only the track it is on has one');
+  assert.equal(await p.locator('[data-k=uselook]').count(), 0, 'and there is nothing to keep');
+  await close(p);
+  assert.deepEqual(await glass(), has);
+  await p.evaluate(() => { S88C.exec('edit.undo'); S88C.exec('edit.undo'); });
+
+  // ---- a rack is heard with the song, and that is no change
+  await p.evaluate(() => { location.hash = '#rack:cabinet-15/in'; });
+  await inside(p, 'rack:cabinet-15');
+  await p.evaluate(async () => { await S88.start(); S88C.exec('transport.loop'); });
+  await p.waitForTimeout(1500);
+  await p.locator('.bar [data-k=play]').click(); await p.waitForTimeout(400);
+  await p.locator('.bar [data-k=play]').click(); await p.waitForTimeout(400);
+  await p.evaluate(() => S88C.exec('transport.stop'));
+  assert(await p.evaluate(() => S88Doc.looked()), 'played, it is still only looked at');
+  await close(p);
+  assert.deepEqual([await names(p), await p.evaluate(() => S88Doc.history.length)], [JSON.parse(was.song).tracks.map(t => t.name), was.undo]);
+
+  // ---- notes just recorded into a rack are waited for, and keep it
+  await p.evaluate(() => { location.hash = '#rack:cabinet-15/in'; });
+  await inside(p, 'rack:cabinet-15');
+  const taken = await p.evaluate(async () => {
+    const wait = ms => new Promise(done => setTimeout(done, ms)), t = S88.song.tracks.length - 1;
+    await S88.start(); S88C.exec('transport.loop'); S88C.exec('transport.rec');
+    for (let i = 0; i < 60 && !(S88.transport.rec && S88.transport.playing); ++i) await wait(50);
+    await wait(600);
+    const rec = S88.transport.rec, looked = S88Doc.looked();
+    S88.liveNoteOn(t, 50, 100); await wait(240); S88.liveNoteOff(t, 50); await wait(20);
+    S88Surface.app.run('place.close', { id: 'rack:cabinet-15' });
+    await wait(1500); S88C.exec('transport.stop');
+    return { notes: S88.song.tracks[t]?.patterns.flatMap(q => q.notes || []).filter(n => n.n === 50).length || 0, undo: S88Doc.history.map(e => e.label), rec, looked };
+  });
+  assert(taken.rec && taken.looked, 'it records, and is only looked at: ' + JSON.stringify(taken));
+  assert(taken.notes > 0, 'the notes and their rack are in the song: ' + JSON.stringify(taken));
+  await p.evaluate(() => { if (S88.transport.rec) S88C.exec('transport.rec'); while (S88Doc.canUndo()) S88C.exec('edit.undo'); });
+  assert.equal(await p.evaluate(() => S88.song.tracks.length), JSON.parse(was.song).tracks.length);
 
   // ---- and Use, beside the name of the room
   await p.evaluate(id => { location.hash = `#${id}/in`; }, id);

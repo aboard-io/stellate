@@ -449,7 +449,10 @@ Json smartMix(const Song& s, const Json& doc, const Json& opts) {
     // a drum track named PERC (or a second drum track) takes the PERC target
     int firstDrums = -1;
     for (int t = 0; t < s.nTracks; ++t) if (parts.tracks[size_t(t)].role == ROLE_DRUMS && parts.tracks[size_t(t)].sounds && !hasWord(s.tracks[size_t(t)].name, { "PERC" })) { firstDrums = t; break; }
+    // (opts.places: each part's own, in dB against each other, in place of its role's: a console's, ui/consoles.js)
+    const Json& places = opts["places"];
     auto placeOf = [&](int t) {
+        if (places[size_t(t)].isNumber()) return places[size_t(t)].num();
         const int role = parts.tracks[size_t(t)].role;
         if (role == ROLE_DRUMS && (hasWord(s.tracks[size_t(t)].name, { "PERC" }) || (firstDrums >= 0 && t != firstDrums))) return perc;
         if ((role == ROLE_KEYS || role == ROLE_PAD) && hasWord(s.tracks[size_t(t)].name, { "GUITAR", "GTR" })) return tgt[role] + GUITAR_DB - PLACE_DB[role] - sparse;

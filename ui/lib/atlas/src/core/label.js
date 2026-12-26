@@ -6,8 +6,9 @@ import * as Words from '../draw/words.js';
 /** Six sizes and no others (docs/ZUI-DESIGN.md, Type and spacing) */
 const STEPS = [11, 12, 14, 17, 21, 26];
 /** What words are set with. unit: how large a "pixel" of the rules is. wide: how wide words are at size 1.
- * fits: the labels that were set before, since the same ones are asked for in every frame
- * @typedef {{ unit: number, wide: (text: string, weight: number) => number, fits: Map<string, string[] | null> }} Type */
+ * fits: the labels that were set before, since the same ones are asked for in every frame. whole: names are not cut
+ * @typedef {{ unit: number, wide: (text: string, weight: number) => number, fits: Map<string, string[] | null>,
+ *   whole?: boolean }} Type */
 
 /** @param {(text: string, weight: number) => number} measure @param {number} unit
  * @param {import('./look.js').Look} look its weights and its capitals @returns {Type} */
@@ -23,7 +24,7 @@ function typeOf(measure, unit, look) {
     }
     return w;
   };
-  return { unit, wide, fits: new Map() };
+  return { unit, wide, fits: new Map(), whole: !look.cuts };
 }
 /** a heading as the theme writes it @param {string} text @param {number} weight @param {import('./look.js').Look} look */
 const saidAs = (text, weight, look) => weight >= 700 && look.type.case.heading === 'upper' ? text.toUpperCase() : text;
@@ -41,7 +42,7 @@ const stepUnder = (size, unit) => STEPS.findLast(q => q * unit <= size) ?? STEPS
 /** @param {number} step */
 const stepBelow = step => STEPS[Math.max(0, STEPS.indexOf(step) - 1)];
 /** the room left at the sides of a box @param {number} w @param {number} unit */
-const padOf = (w, unit) => (w < 72 * unit ? 5 : 8) * unit;
+const padOf = (w, unit) => (w < 96 * unit ? 5 : 8) * unit;
 
 /** A size on its way to its step. It gets there in a moment, and is not dragged along by the zoom: the end depends on this
  * view alone @typedef {{ step: number, at: number }} Sized
@@ -51,9 +52,13 @@ function sizeTo(was, step, time) {
   return { step, at: Math.abs(at - step) < 0.05 ? step : at };
 }
 
-/** a name cut to a width, whole or with an ellipsis; '' when three letters do not go in
+/** words cut to a width, whole or with an ellipsis; '' when three letters do not go in
  * @param {Type} type @param {string} text @param {number} size @param {number} most @param {number} weight */
-const cut = (type, text, size, most, weight) => Words.cut(text, t => type.wide(t, weight) * size, most, 3);
+const clip = (type, text, size, most, weight) => Words.cut(text, t => type.wide(t, weight) * size, most, 3);
+/** a name for a width. Where names are not cut (`type.cut: false` in a theme) it is all of it or ''
+ * @param {Type} type @param {string} text @param {number} size @param {number} most @param {number} weight */
+const cut = (type, text, size, most, weight) =>
+  !type.whole ? clip(type, text, size, most, weight) : type.wide(text, weight) * size <= most ? text : '';
 
 /** A way cut at its beginning. Keep the destination at the right end, including in a narrow held row.
  * @param {Type} type @param {string} text @param {number} size @param {number} room @param {number} weight
@@ -61,6 +66,7 @@ const cut = (type, text, size, most, weight) => Words.cut(text, t => type.wide(t
 function suffix(type, text, size, room, weight, last) {
   const fits = (/** @type {string} */ t) => type.wide(t, weight) * size <= room;
   if (fits(text)) return text;
+  if (type.whole) return fits(last) ? last : '';
   const letters = Words.letters(text);
   let lo = 0, hi = letters.length;
   while (lo < hi) {
@@ -95,6 +101,7 @@ function wrap(type, name, size, room, rows, weight) {
     if (word && word.length > end) {
       const last = cut(type, rest, size, room, weight);
       if (last) lines.push(last);
+      else if (type.whole) return [];
       break;
     }
     // Avoid leaving the last letter of a single word on a line alone.
@@ -154,4 +161,4 @@ function howMuch(size, note) {
 /** how many more there are, in the source's own words when it has some @param {any} source @param {number} n */
 const moreText = (source, n) => source.more?.(n) ?? n + ' more';
 
-export { STEPS, typeOf, stepUnder, setIn, stepBelow, padOf, sizeTo, cut, suffix, wrap, label, count, howMuch, moreText };
+export { STEPS, typeOf, stepUnder, setIn, stepBelow, padOf, sizeTo, cut, clip, suffix, wrap, label, count, howMuch, moreText };

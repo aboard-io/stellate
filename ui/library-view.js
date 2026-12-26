@@ -62,15 +62,18 @@ function catalog(options, pictures, own = {}) {
     return p ? wave(e, p) : '';
   }
   // An SVG inside a canvas image cannot inherit the page's model colours.
-  const sheetOfModels = [...document.styleSheets].find(s => s.href?.endsWith('/model-pictures.css'));
+  // (whichever sheet they are in: a build joins them into one)
+  const modelRules = () => [...document.styleSheets].filter(s => s.href)
+    .flatMap(s => [...s.cssRules]).map(r => r.cssText).filter(t => /\.mp\b(?!-)/.test(t)).join('\n');
+  let modelStyle;
   function wave(e, p) {
     const patch = W.S88.patch(structuredClone(p));
     const model = patch.ops.filter(o => o.type !== 'OFF' && o.level > 0)
       .map(o => W.S88LibraryPreview.instrument(o, patch, pictures)).find(Boolean);
     const svg = (model || pictures.wavePic({ patch }, '#3566bf')).firstChild;
-    if (model && sheetOfModels) {
+    if (model) {
       const style = document.createElementNS(svg.namespaceURI, 'style');
-      style.textContent = [...sheetOfModels.cssRules].map(r => r.cssText).join('\n');
+      style.textContent = modelStyle ??= modelRules();
       svg.prepend(style);
     }
     svg.setAttribute('width', '512');

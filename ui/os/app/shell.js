@@ -347,6 +347,7 @@ M.onEngineOps = (ops, label) => {
   return ops.length > 0 && Doc.fromEngine(/** @type {Op[]} */ (ops), label);
 };
 M.onEngineSong = (song, label) => Doc.engineSong(song, label);
+M.standing = Doc.standing;
 M.onSongChanged = () => {};
 
 // ======================================================================= a change to the song, as the command that makes it

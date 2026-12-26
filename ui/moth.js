@@ -264,7 +264,7 @@ function mount(el, host) {
     redraw = true;
     released = false;
     // (it is on the track to be seen, and stays there once something in it is changed, or Use is pressed)
-    if (index() < 0) root.S88Doc.look(msg('moth-use'), () => run('moth.use'));
+    root.S88Doc.look(msg('moth-use'), () => run('moth.use'), () => index() >= 0);
   }
 
   function tick(ms) {
