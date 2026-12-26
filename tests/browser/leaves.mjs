@@ -129,7 +129,7 @@ try {
   await page.evaluate(() => S88Web.banks());
   assert.deepEqual(chapters, [], 'no chapters at startup');
   await page.waitForFunction(() => !S88Web.guestCount && !live.workers);
-  const before = await count();
+  let before = await count();
   // Hold the guest until its room disappears, then let startup finish.
   await page.evaluate(() => {
     const engine = S88Web.engine;
@@ -145,6 +145,9 @@ try {
   await leave();
   await page.evaluate(() => { continueOpening(); delete window.continueOpening; });
   await page.waitForFunction(() => window.finishedOpening);
+  // (the first room brings in what loads once, such as the video kit, which listens from then on)
+  await page.waitForTimeout(3000);
+  before = { ...before, listeners: (await count()).listeners };
   await check('Back while opening', before);
   const rooms = await page.evaluate(() => Object.keys(S88Rooms.LIST)
     .filter(k => k !== 'learn').map(k => 'room:' + k));
@@ -195,12 +198,15 @@ try {
       S88SoundCarry.fill = fill;
       throw Error('interrupted');
     };
-    S88Web.output().dispatchEvent(new Event('processorerror'));
+    S88Web.output().onprocessorerror(new Event('processorerror')); // (not every browser gives a made event to it)
   });
   const retry = page.locator('#sound-failure button');
   await retry.waitFor();
   assert.equal(await retry.count(), 1);
   assert.equal(await retry.textContent(), 'Start the sound again');
+  // (the new engine is empty: its blank song must not take the place of the page's)
+  await page.waitForTimeout(2000);
+  assert.equal(await song(), was, 'the song is kept while the sound is gone');
   const prior = await page.evaluate(() => S88.revived || 0);
   await retry.click();
   await page.waitForFunction(n => S88.revived > n, prior);

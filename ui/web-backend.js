@@ -111,6 +111,7 @@ const ask = (owner, msg, transfer) => new Promise(done => {
 });
 /** the engine that is heard asked @param {Record<string, unknown>} msg @param {Transferable[]} [transfer] @returns {Promise<any>} */
 function post(msg, transfer) {
+  if (node === bare && msg.cmd === 'getSong') return Promise.resolve(null); // (a restart that failed may not take the page's song from it)
   const owner = /** @type {AudioWorkletNode} */ (node), result = ask(owner, msg, transfer);
   const cmd = String(msg.cmd), args = /** @type {any[]} */ (msg.args || []);
   if (/^(setSong|replaceSong)$/.test(cmd)) void rehearsal?.want(String(args[0]));
@@ -428,6 +429,7 @@ function plug(ac) {
       if (d.type === 'ready') { started = true; return resolve(); }
       if (d.type === 'error') return stopped(new Error(d.message));
       if (n !== node) { if (d.type === 'tap') n.port.postMessage({ ...d, type: 'tapReturn' }, [d.buf]); return; } // (one not yet heard, or no more)
+      if (n === bare) return;
       if (d.type === 'status') {
         statusAt = performance.now();
         for (const fn of listeners.s88status) fn(d.json);
@@ -454,19 +456,22 @@ function plug(ac) {
 // same engine: the ROMs and cards put back in, the song sent again whole (the bridge's M.resendSong), and what was said to it since
 // it started; M.onRevive says so on the screen. Its recordings went with it: ui/takes.js has those it kept.
 let reviving = false;
+/** an engine that has not been given the page's song yet: nothing it says about a song is so @type {AudioWorkletNode | null} */
+let bare = null;
 async function revive() {
   if (reviving || !ctx || !wasmBytes) return;
   reviving = true;
   M.stopPreview?.();
   const st = M.status, was = playing(), again = journal.again(st); // (playing: it plays on)
   try {
-    const dead = /** @type {AudioWorkletNode} */ (node), next = plug(ctx); node = next.node;
+    const dead = /** @type {AudioWorkletNode} */ (node), next = plug(ctx); node = bare = next.node;
     drop(dead); renewed();
     await within(30000, next.ready);
     const to = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) =>
       within(30000, Promise.race([ask(next.node, m, t), next.failed]));
     await Carry.fill(to, { roms, cards: ownCards() });
     if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); }
+    bare = null;
     for (const m of again) await to(m);
     if (was && st?.transport.mode === 'SONG') await to({ type: 'call', cmd: 'locate', args: [{ bar: st.transport.bar }] });
     if (was) await to({ type: 'call', cmd: 'play', args: [] });
@@ -652,6 +657,25 @@ let compute = null;
 let computeId = 1;
 /** @type {Map<number, (v: any) => void>} */
 const computePending = new Map(); // (each answer the engine's JSON)
+// It is an engine of its own, as large as the one that is heard, so it goes when it has had nothing to do for a while.
+const COMPUTE_RESTS = 6000;
+let computeUsers = 0, computeRest = 0;
+function computeLeave() {
+  clearTimeout(computeRest);
+  if (computeUsers || computePending.size || !compute) return;
+  computeRest = window.setTimeout(async () => {
+    const was = compute, w = await was;
+    if (computeUsers || computePending.size || compute !== was || !w) return;
+    compute = null;
+    w.terminate();
+  }, COMPUTE_RESTS);
+}
+/** some work with it: it stays until WORK is done @template T @param {(w: Worker | null) => Promise<T>} work */
+async function withCompute(work) {
+  ++computeUsers;
+  clearTimeout(computeRest);
+  try { return await work(await computeEngine()); } finally { --computeUsers; computeLeave(); }
+}
 const computeEngine = () => compute || (compute = new Promise((resolve, reject) => {
   if (typeof Worker === 'undefined') return reject(new Error('no Worker'));
   const w = new Worker('compute.js');
@@ -677,8 +701,7 @@ const computeEngine = () => compute || (compute = new Promise((resolve, reject) 
 // there is never a second copy of a long take on the page's heap.
 let sungQueue = Promise.resolve();
 function sungWork(/** @type {any} */ job, /** @type {AudioWorkletNode | null} */ owner) {
-  const work = sungQueue.then(async () => {
-    const w = await computeEngine();
+  const work = sungQueue.then(() => withCompute(async w => {
     if (!w || node !== owner) throw new Error('Pitch worker unavailable');
     const ask = (/** @type {string} */ cmd, /** @type {any[]} */ args, /** @type {Float32Array} */ data = new Float32Array()) =>
       new Promise((/** @type {(v: any) => void} */ resolve) => {
@@ -710,7 +733,7 @@ function sungWork(/** @type {any} */ job, /** @type {AudioWorkletNode | null} */
     } finally {
       if (compute && await compute === w) await ask('sungFree', []);
     }
-  });
+  }));
   sungQueue = work.then(() => {}, () => {});
   return work.catch(e => {
     if (job.ticket && node === owner) void post({ type: 'call', cmd: 'sungCancel', args: [job.ticket] });
@@ -743,11 +766,12 @@ async function call(cmd, ...args) {
     catch (e) { console.warn('SMART MIX could not listen, so it goes by the notes:', /** @type {any} */ (e)?.message || e); args = [opts, ...args.slice(1)]; }
   }
   if (offThread(cmd, args)) {
-    const w = await computeEngine();
-    if (w) {
-      const r = await new Promise((/** @type {(v: any) => void} */ resolve) => { const id = computeId++; computePending.set(id, resolve); w.postMessage({ type: 'call', id, cmd, args }); });
-      if (!(r && r.error)) return r;
-    }
+    const r = await withCompute(async w => w && new Promise((/** @type {(v: any) => void} */ resolve) => {
+      const id = computeId++;
+      computePending.set(id, resolve);
+      w.postMessage({ type: 'call', id, cmd, args });
+    }));
+    if (r && !r.error) return r;
   }
   if (cmd === 'play' || cmd === 'stop') { // (a Play waits a moment for sounds not made before to be struck: a hand's notes never do)
     const mine = ++plays;
