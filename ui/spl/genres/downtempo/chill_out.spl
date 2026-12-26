@@ -31,7 +31,7 @@ let genre = {
     chorus: 30, reverb: 70,
   },
   lead: {
-    sound: "Pedal steel, model", player: "STEEL GUITAR", level: 5, sings: none, pan: 10, echo: 50,
+    sound: "Pedal steel, model", player: "STEEL GUITAR", level: 9, sings: none, pan: 10, echo: 50,
     reverb: 60,
   },
   bassline: {style: "minimal"},

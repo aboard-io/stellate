@@ -37,7 +37,7 @@ let genre = {
   melody: {style: "smooth soul"},
   percussion: {
     sound: "Clap and tap kit, model", steps: {bell: [{at: 4, hard: true}, {at: 12, hard: true}]},
-    player: "FINGER SNAPS", level: 1,
+    player: "FINGER SNAPS", level: 4,
   },
   counter: {
     sound: "Nylon guitar, model", plays: "answers", player: "NYLON GUITAR", level: 15,
