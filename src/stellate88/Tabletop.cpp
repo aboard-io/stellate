@@ -75,10 +75,22 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             s.raw[i][d] = std::clamp(float(t["set"][p.kind->dials[d].id].num(p.kind->dials[d].rest)), 0.f, 100.f);
             p.dial[d] = meant(p.kind->dials[d], s.raw[i][d]);
         }
+        if (p.kind->gear.pins) for (const Json& q : t["pins"].items()) {
+            if (p.pins >= MOST_PINS) break;
+            const float at = float(q[0].num(-1));
+            if (!(at >= 0 && at < 1000)) continue;
+            p.pin[p.pins][0] = at;
+            p.pin[p.pins++][1] = std::clamp(float(q[1].num(80)), 1.f, 100.f) * 0.01f;
+        }
+        if (p.kind->gear.step > 0) { // [the slot that turns it, how far for one of its steps]
+            p.root = t["train"][0].integer(-1);
+            p.ratio = std::clamp(float(t["train"][1].num(0)), 0.f, 64.f);
+        }
         s.things = std::max(s.things, i + 1);
         if (std::strcmp(p.kind->id, "tape") == 0) s.tape = i;
     }
     const auto there = [&](int i) { return i >= 0 && i < s.things && s.put[i].kind; };
+    for (int i = 0; i < s.things; ++i) if (s.put[i].root >= 0 && (!there(s.put[i].root) || s.put[i].kind->gear.step <= 0)) s.put[i].root = -1;
     for (const Json& t : j["strings"].items()) {
         String q;
         q.from = t[0].integer(-1); q.fromEnd = t[1].integer(0);
@@ -194,7 +206,16 @@ struct Unit::State {
             Air& a = w.air[i];
             a.open = k && k->out && !s.tied[i];
             if (!a.open || first || k != was[i]) a.valid = 0;
-            if (k == was[i] && !first) { w.put[i].kind = k; continue; }
+            if (k == was[i] && !first) {
+                Put& p = w.put[i];
+                p.kind = k;
+                if (k && k->gear.step > 0) {
+                    const Put& q = s.put[i];
+                    p.pins = q.pins; std::copy_n(&q.pin[0][0], 2 * MOST_PINS, &p.pin[0][0]);
+                    p.root = q.root; p.ratio = q.ratio;
+                }
+                continue;
+            }
             was[i] = k;
             for (Loose& q : w.loose) if (q.on && q.from == i) q.on = 0;
             stand(s, i);
@@ -292,10 +313,12 @@ struct Unit::State {
             for (int i = 0; i < s.things; ++i) if (Thing* t = w.thing[i]) if (t->bodySize()) std::memcpy(t->body(), best->body[i], t->bodySize());
         }
         w.silent = true;
+        w.span = STEP;
         while (w.now < target) { w.pos16 = start + double(w.now) * STEP * inc; step(s, hands, true); }
         w.silent = false;
         w.thump = 0; // (what landed on the way here was not heard)
         w.pos16 = start + double(w.now) * STEP * inc;
+        w.span = upTo(s, w.pos16, inc);
         step(s, hands, true);
         this->into = int(sample - target * STEP);
         left = std::min(STEP - this->into, upTo(s, pos, inc));
@@ -338,7 +361,12 @@ struct Unit::State {
             mic[m] = mic[m] + (s.mic[m] - mic[m]) * std::min(1.f, w.dt * 8);
         const float k = std::min(1.f, w.dt * 50);
         for (int i = 0; i < s.things; ++i) if (s.put[i].kind) aim(s, i, hands, k);
-        for (const String& q : s.strings) if (q.belt && w.thing[q.from] && w.thing[q.to]) { w.self = q.to; w.thing[q.to]->turned(w, w.thing[q.from]->turns()); }
+        for (const String& q : s.strings) if (q.belt && w.thing[q.from] && w.thing[q.to]) {
+            if (s.put[q.to].root >= 0 && s.put[q.to].root == s.put[q.from].root) continue; // (one train: that belt is in its ratios)
+            w.self = q.to; w.thing[q.to]->turned(w, w.thing[q.from]->turns());
+        }
+        for (int i = 0; i < s.things; ++i) if (s.put[i].root == i && w.thing[i]) { w.self = i; w.rim[i] = {}; w.thing[i]->drive(w, w.rim[i].from, w.rim[i].to); }
+        for (int i = 0; i < s.things; ++i) if (const int r = s.put[i].root; r != i) w.rim[i] = r < 0 ? World::Rim {} : World::Rim { w.rim[r].from * double(s.put[i].ratio), w.rim[r].to * double(s.put[i].ratio) };
         tellKnocks();
         for (int q = 0; q < s.many; ++q) { const int i = s.order[q]; if (Thing* t = w.thing[i]) { w.self = i; t->step(w); } }
         fall();
@@ -570,6 +598,7 @@ struct Unit::State {
                     }
                     left = upTo(s, pos, clk.inc16);
                 } else w.pos16 += w.inc16 * STEP;
+                w.span = left;
                 if (!asleep() || clk.running) step(s, hands, true);
                 if (asleep() && clk.running && !quiet()) idle = 0;
                 if (!asleep()) for (int k = 0; k < s.things; ++k) if (w.thing[k] && (w.now & 63) == 0) { w.self = k; blown[k] = w.wind({ w.put[k].x, w.put[k].y, w.put[k].kind->h * 0.6f }, k); }

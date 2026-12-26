@@ -11,20 +11,21 @@ const POSES = {
   fan: [-1.4, -0.7, 0, 0.7, 1.4].flatMap(a => [0, 50, 100].map(BLADES => ({ set: { BLADES }, told: [0.3, 0, a] }))),
   ball: [0, 50, 100].map(BAT => ({ set: { BAT } })),
   harp: [0, 100].map(TOUCH => ({ set: { TOUCH } })),
+  pegwheel: [...Array.from({ length: 13 }, (_, i) => ({ set: { STRIKES: i / 12 * 100 } })), { set: { COUNT: 0 } }, { set: { COUNT: 100 } }, { set: { HAMMER: 0 } }],
 };
 const ROPES = { airbed: ['trim'] }; // (a hose, that lies as it is pushed)
 let chance = 7; const dice = () => { chance = (chance * 16807) % 2147483647; return chance / 2147483647; };
 
 for (const k of T.THINGS) for (const pose of [{}, ...(POSES[k.id] || [])]) {
-  const box = [1e9, 1e9, -1e9, -1e9];
+  const box = [1e9, 1e9, -1e9, -1e9], solids = [...T.solidsOf({ kind: k.id, set: pose.set || {} })];
   for (const part of drawn(k.id, pose)) for (const p of part.points) {
     box[0] = Math.min(box[0], p[0]); box[1] = Math.min(box[1], p[2]); box[2] = Math.max(box[2], p[0]); box[3] = Math.max(box[3], p[2]);
     if ((ROPES[k.id] || []).includes(part.name)) continue;
-    const far = Math.min(...k.solids.map(q => outside(q, p)));
+    const far = Math.min(...solids.map(q => outside(q, p)));
     assert(far < 0.7, `${k.id}: its ${part.name} stands ${far.toFixed(1)} cm out of its solids, at ${p.map(v => v.toFixed(1))}. thing.spl, "solid"`);
   }
   // (and it does not keep others off with what is not there)
-  if (!POSES[k.id]) for (const f of Solid.flats({ id: 0, x: 0, y: 0, turn: 0, solids: k.solids })) for (const [x, y] of f.p) assert(x - f.r > box[0] - 1 && y - f.r > box[1] - 1 && x + f.r < box[2] + 1 && y + f.r < box[3] + 1, `${k.id}: a solid of it is larger than it is drawn`);
+  if (!POSES[k.id]) for (const f of Solid.flats({ id: 0, x: 0, y: 0, turn: 0, solids })) for (const [x, y] of f.p) assert(x - f.r > box[0] - 1 && y - f.r > box[1] - 1 && x + f.r < box[2] + 1 && y + f.r < box[3] + 1, `${k.id}: a solid of it is larger than it is drawn`);
 }
 for (const k of T.THINGS) { const w = (Stand.LOOKS[k.id].ends || {}).wheel; if (k.belt) same(k.belt.map(v => Math.round(v)), [w[0], w[2], w[1], w[3]].map(v => Math.round(v)), `${k.id}: a belt goes round where its wheel is drawn`); }
 

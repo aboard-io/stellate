@@ -1,0 +1,35 @@
+{
+  "id": "table/mainspring",
+  "sentence": "A wound spring, let out a tooth at a time.",
+  "chain": {
+    "makes": "A spring in a barrel, held back by an escapement: two pallets that let one tooth by for each sixteenth",
+    "shapes": "Two balls on arms, which fly out as it runs faster and hold it to its speed",
+    "stands": "On its great wheel, whose teeth turn whatever wheel touches them"
+  },
+  "play": {
+    "how": "Stand a peg wheel against its teeth and play the song. Drag across it to turn the train by hand.",
+    "range": [36, 60],
+    "riff": [[0, 36, 4]]
+  },
+  "question": "Are the tick and the tock as far apart as the tock and the next tick?",
+  "defines": [
+    { "what": "Two pallets", "listen": "It says tick, then tock, a little lower.",
+      "remove": { "set": "TICK", "to": 0 }, "then": "Only what the wheels strike is left.",
+      "measure": { "of": "loudness between two strikes", "goes": "down" } },
+    { "what": "It stands level", "listen": "The ticks are even.",
+      "remove": { "set": "BEAT", "to": 67 }, "then": "It limps, and everything it turns swings.",
+      "measure": { "of": "milliseconds from tick to tock, against tock to tick", "goes": "up" } },
+    { "what": "It keeps the song's time", "listen": "The wheel of sixteen comes round on every bar.",
+      "remove": { "set": "CLOCK", "to": 50 }, "then": "It goes at its own speed and drifts from the song.",
+      "measure": { "of": "strikes in a bar", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "By hand", "why": "The song has no say. The train goes as you turn it, and backwards too." },
+    { "name": "Shuffles", "why": "A clock hung crooked. Every wheel that touches it limps together." }
+  ],
+  "relatives": [
+    { "id": "table/pegwheel", "why": "What it is mostly there to turn." }
+  ],
+  "history": "Fly-ball governors hold a machine to one speed by the weight of two balls. They kept millstones even before they kept steam engines.",
+  "care": "Turn it back gently. The pawl gives way before a peg does."
+}

@@ -38,3 +38,25 @@
 .tb .tb-marks .edge i { left: 16px; top: 16px; }
 .tb .tb-marks .edge span { top: 12px; left: 34px; pointer-events: none; }
 .tb .tb-marks .edge.left span { left: auto; right: 34px; }
+
+/* pegs: a row to a wheel, a place to a step, each at least as wide as a thumb */
+.tb-panel .tb-drums { flex: 1 1 100%; }
+.tb .tb-drums > div { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.tb-chips { display: flex; flex-wrap: wrap; gap: 2px 4px; } .pl.tb .tb-chips .tb-who { flex: 0 0 auto; }
+.tb-tools { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; }
+.tb-row { display: flex; align-items: center; gap: 8px; }
+.pl.tb .tb-who { flex: 0 0 112px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; }
+.pl.tb .tb-who[aria-pressed=true] { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+.tb-row.up .tb-pegs { opacity: .4; }
+.tb-pegs { flex: 1 1 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); max-width: calc(var(--n) * 58px); }
+.pl.tb .tb-pegs button { position: relative; height: 46px; padding: 0; border: 0; background: none; touch-action: pan-x; cursor: pointer; }
+.tb-pegs i { position: absolute; inset: 2px 1.5px; border-radius: 5px; background: #d8cdb8; box-shadow: inset 0 1px 2px rgba(60, 40, 10, .3); overflow: hidden; }
+.tb-pegs .beat i { background: #c3b498; }
+.tb-pegs i::before { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #5a4a34; }
+.tb-pegs .on i::before { left: 0; top: auto; bottom: 0; width: 100%; height: var(--h); margin: 0; border-radius: 4px; background: linear-gradient(#5d86ae, #2c4a6b); transform: translateX(var(--o, 0)); }
+.tb-pegs .at i { box-shadow: inset 0 0 0 2px #e8852a; }
+.pl.tb .tb-pegs button:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: -2px; z-index: 1; }
+.tb-pegs button[data-says]::after { content: attr(data-says); position: absolute; left: 50%; top: -38px; transform: translateX(-50%); padding: 5px 11px; border-radius: 9px; background: #17191b; color: #fff; font-weight: 700; z-index: 5; }
+@media (max-width: 640px) {
+  .tb-row { display: block; } .tb-tools { order: 3; padding: 6px 0 0; } .pl.tb .tb-who { min-height: 44px; } .tb-drums { padding-left: 4px !important; padding-right: 4px !important; } .tb-drums > div { padding-left: 0 !important; padding-right: 0 !important; } .tb-pegs { grid-template-columns: repeat(8, minmax(44px, 1fr)); }
+}

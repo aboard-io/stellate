@@ -15,6 +15,14 @@ struct Put {
     const Kind* kind = nullptr;
     float x = 0, y = 0, turn = 0;
     float dial[MOST_DIALS] = {};
+    int pins = 0;                    // its pegs, in the order they stand round it: at which step, and how high (0..1)
+    float pin[MOST_PINS][2] = {};
+    int root = -1;                   // the gear that turns it, -1 for none; how far its rim goes for one step of that one's
+    float ratio = 0;
+
+    float steps() const { const Gear& g = kind->gear; return g.dial < 0 ? g.steps : dial[g.dial]; }
+    float arm() const { return std::max(9.2f, rim()); } // how far out what stands at its rim is: a small wheel has a long arm
+    float rim() const { return steps() * kind->gear.step * 0.15915494f; }
 
     Vec local(Vec p) const {
         const float c = s88m::cos(turn), s = s88m::sin(turn);
@@ -23,13 +31,20 @@ struct Put {
     Contact touch(const Loose& q) const {
         Contact hit;
         const Vec p = local(q.at);
-        for (int i = 0; i < kind->parts; ++i) kind->solids[i].touch(p, q.r, hit);
+        each([&](const Solid& part, float out) { part.touch(p - Vec { out, 0, 0 }, q.r, hit); });
         if (hit.depth > 0) {
             const float c = s88m::cos(turn), s = s88m::sin(turn);
             const Vec n = hit.normal;
             hit.normal = { n.x * c - n.y * s, n.x * s + n.y * c, n.z };
         }
         return hit;
+    }
+    // each of its solids, and how far out along its own x it stands
+    template <class F> void each(F&& f) const {
+        const Gear& g = kind->gear;
+        const float r = g.step > 0 ? rim() : 0;
+        for (int i = 0; i < kind->parts; ++i) f(kind->solids[i], g.rim >> i & 1 ? arm() : 0.f);
+        if (g.step > 0) f(Solid(Solid::CYLINDER, 0, 0, 0, std::max(0.5f, r - 0.15f), g.high), 0.f);
     }
 };
 
@@ -74,6 +89,7 @@ public:
                                          // stopped it goes on by itself: what keeps to bars reads this
     bool running = false;                // the song is
     bool silent = false;                 // catching up: movement only, nobody is listening
+    int span = STEP;                     // the samples this step is to last: fewer at the end of a round
     int note = -1;                       // the last note struck on the track
     int key = 0; uint32_t scale = 0xAB5; // the song's key and scale, for easy resting places
     uint32_t seed = 1;
@@ -86,6 +102,8 @@ public:
 
     // whose turn it is, and in play() how far into the step's 16 samples the sound has got
     int self = 0, into = 0;
+    // how far each gear's rim goes by in this step, in steps: from where to where
+    struct Rim { double from = 0, to = 0; } rim[MOST_THINGS];
     const Put& me() const { return put[self]; }
     float dial(int k) const { return put[self].dial[k]; }
 
@@ -170,10 +188,10 @@ public:
             const Kind* k = put[i].kind;
             if (i == self || !k) continue;
             const Vec p = put[i].local({ x, y, 0 });
-            for (int j = 0; j < k->parts; ++j) {
-                const float h = k->solids[j].roof(p);
+            put[i].each([&](const Solid& part, float out) {
+                const float h = part.roof(p - Vec { out, 0, 0 });
                 if (h > top) { top = h; at = i; }
-            }
+            });
         }
         if (at < 0) return false;
         const int was = self;
@@ -205,7 +223,11 @@ public:
     Air air[MOST_THINGS];
     uint32_t next = 0;
     int samples = 0;
-    Vec source(int i) const { return { put[i].x, put[i].y, put[i].kind->h * 0.6f }; }
+    Vec source(int i) const {
+        const Put& p = put[i];
+        const float out = p.kind->gear.pins ? p.arm() + 8 : 0; // (what a wheel's hammer strikes stands beyond its rim)
+        return { p.x + s88m::cos(p.turn) * out, p.y + s88m::sin(p.turn) * out, p.kind->h * 0.6f };
+    }
     const Reel* reel = nullptr;      // null where the song has no tape, or nobody is listening
     int reelAt = 0;                  // how far into the block this is
     void toTape(Vec wind_, float shake) { if (reel && !silent) reel->wind->put(reel->first + uint64_t(reelAt), wind_.x, wind_.y, shake); }

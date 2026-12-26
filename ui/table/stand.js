@@ -8,9 +8,12 @@
 //                 how: up to three numbers that say how it sounds, never made up (ui/tape-materials.js says what they do)
 //   lift(t)       how far off the floor it hangs, if it does
 //   loose(P, b)   one of its bodies that has got away, at its own middle: b.r, b.rolled. A steel ball if it does not say
+//   more(K, name) a part that depends on how it is set (a wheel of so many teeth), made when draw first asks for it by that name
 // Centimetres; y is up; a thing faces along x as it stands at no turn; angles in radians. t is all there is to draw from:
 //   t.v(DIAL) in its unit, t.at(DIAL) 0..100, t.loud 0..1, t.wind [x, y] in cm a second, t.told[i] what the engine tells of it
 //   (its tell()), t.eased(i) the same without its steps, t.goes(i, j) told[i] in turns, going on at told[j] turns a second, 0..1,
+//   t.rim, for what is a gear: { at (how far its rim has gone, in steps), sign (1 or -1, which way round), steps, r (cm), arm, teeth (the
+//   angle its teeth stand at when `at` is 0), pace, jam }; t.pins [[step, height]]; t.dice(n) the engine's own chance, 0..1
 //   t.secs, t.still (less movement asked for), t.chosen
 // This file also makes the strings, the cloth and the two microphones, and is what the room's picture asks (room.guests,
 // ui/tape-room.js). Defines window.S88TableLook and window.S88TableStand.
@@ -53,7 +56,26 @@ function sheet(f, nu = 16, nv = 8, thick = 0.12) {
   }
   return m;
 }
-const K = { TAU, lathe, box, tube, sheet, join, at, turn, tip, roll, size, mul };
+/** a flat ring or disc with any outline, lying down: out(a) its rim at an angle, inner its hole (0: none), from y0 to y1 */
+function plate(out, inner, y0, y1, n = 96) {
+  const m = shape(), at_ = (r, a, y) => [Math.cos(a) * r, y, Math.sin(a) * r];
+  for (const [y, s] of [[y1, 1], [y0, -1]]) { const b = m.v.length / 8; for (let i = 0; i <= n; ++i) { const a = i / n * TAU, r = out(a); push(m, at_(inner || 0.001, a, y), [0, s, 0], (inner || 0) / r, a / TAU); push(m, at_(r, a, y), [0, s, 0], 1, a / TAU); } for (let i = 0; i < n; ++i) { const k = b + i * 2; m.i.push(k, k + 1, k + 3, k, k + 3, k + 2); } }
+  for (let i = 0; i < n; ++i) { // (every little face its own, so a tooth has edges)
+    const a = i / n * TAU, e = (i + 1) / n * TAU, p = at_(out(a), a, 0), q = at_(out(e), e, 0), d = [q[2] - p[2], 0, p[0] - q[0]], l = Math.hypot(...d) || 1, k = m.v.length / 8, N = d.map(v => v / l); if (N[0] * p[0] + N[2] * p[2] < 0) { N[0] = -N[0]; N[2] = -N[2]; }
+    push(m, [p[0], y0, p[2]], N, 0, 0); push(m, [q[0], y0, q[2]], N, 0, 1); push(m, [p[0], y1, p[2]], N, 1, 0); push(m, [q[0], y1, q[2]], N, 1, 1); m.i.push(k, k + 1, k + 3, k, k + 3, k + 2);
+  }
+  if (inner) { const b = m.v.length / 8; for (let i = 0; i <= n; ++i) { const a = i / n * TAU, N = [-Math.cos(a), 0, -Math.sin(a)]; push(m, at_(inner, a, y0), N, 0, i / n); push(m, at_(inner, a, y1), N, 1, i / n); } for (let i = 0; i < n; ++i) { const k = b + i * 2; m.i.push(k, k + 1, k + 3, k, k + 3, k + 2); } }
+  return m;
+}
+const TEETH = 4; // to a step: every gear on the table has them as close, so any two go together
+/** a toothed wheel of so many steps, r its middle line: a rim with teeth, spokes, a hub */
+function gear(steps, r, y0, y1, spokes = 5) {
+  const n = steps * TEETH, deep = 0.27, tooth = a => { const f = ((a / TAU * n) % 1 + 1) % 1, d = Math.min(f, 1 - f); return r + deep * (d < 0.15 ? 1 : d > 0.36 ? -1 : 1 - (d - 0.15) / 0.105); };
+  const list = [[plate(tooth, r > 4.4 ? r - 1.5 : 0, y0, y1, n * 8)]];
+  if (r > 4.4) { list.push([lathe([[0.7, y0], [1.7, y0], [1.7, y1 + 0.15], [0.7, y1 + 0.15]], 32)]); for (let i = 0; i < spokes; ++i) list.push([box(r - 2.4, (y1 - y0) * 0.8, 0.9, 0.08), mul(turn((i + 0.5) / spokes * TAU), at((r - 2.4) / 2 + 1.3, (y0 + y1) / 2, 0))]); }
+  return join(...list);
+}
+const K = { plate, gear, TEETH, TAU, lathe, box, tube, sheet, join, at, turn, tip, roll, size, mul };
 const MATERIAL = { steel: 1, dark: 3, lamp: 6, flat: 8, marble: 9, ...root.S88TapeMaterials.NUMBER };
 // a few colours, so that all of it is one room's furniture. Orange is not among them: it means sound
 const COLOUR = { white: [1, 1, 1], cream: [0.78, 0.71, 0.56], teal: [0.022, 0.145, 0.15], red: [0.30, 0.022, 0.014], green: [0.07, 0.19, 0.12], blue: [0.07, 0.13, 0.26], black: [0.03, 0.03, 0.034], grey: [0.21, 0.22, 0.23],
@@ -68,6 +90,8 @@ function make(room, T) {
   const CORDS = { kind: 'cords', one: 0 }, LOOSE = { kind: 'loose', one: 0 };
   const lookOf = kind => LOOKS[kind] || PLAIN;
   const meshes = kind => made[kind] || (made[kind] = Object.fromEntries(Object.entries(lookOf(kind).shapes(K)).map(([n, s]) => [n, room.mesh(s)])));
+  /** a part that only some need, made when it is first asked for: a wheel of so many teeth (look.more(K, name) gives its shape) */
+  const lazy = (kind, name) => { const l = lookOf(kind), s = l.more && l.more(K, name); return (made[kind][name] = s ? room.mesh(s) : null); };
   const own = made['.'] = {
     ball: room.mesh(round),
     foot: room.mesh(lathe([[5.2, 0], [5.2, 0.5], [4.7, 0.9], [0.7, 1.2], [0.5, 1.6], [0.001, 1.6]], 40)),
@@ -133,7 +157,7 @@ function make(room, T) {
   // ---- one thing
   const P = { list: null, room: null, spots: null, M: null, meshes: null,
     part(name, material, colour, o = {}) {
-      const m = P.meshes[name]; if (!m) return; let M = P.M; const s = o.size;
+      let m = P.meshes[name]; if (m === undefined) m = lazy(P.own.kind, name); if (!m) return; let M = P.M; const s = o.size;
       if (o.x || o.y || o.z) M = mul(M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll));
       if (s != null) M = mul(M, Array.isArray(s) ? size(...s) : size(s));
       P.list.push([m, M, MATERIAL[material] ?? 21, Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.white, o.glow || 0, null, P.own, o.how]);
@@ -146,18 +170,36 @@ function make(room, T) {
     const e = eases[slot] || (eases[slot] = { v: [], phase: {} }), n = told(slot); if (n) n.forEach((v, i) => { const was = e.v[i]; e.v[i] = was == null || Math.abs(v - was) > 40 && i > 2 ? v : was + (v - was) * Math.min(1, dt * (i ? 14 : v > was ? 24 : 8)); }); else if (e.v[0]) e.v[0] *= Math.exp(-dt * 6);
     return e;
   };
+  // ---- wheels that turn each other: where the first of them is goes for all, so their teeth stay in each other's
+  let trainsOf = null, trainsIs = {}; const rolls = {}, NONE = { root: -1, ratio: 0, sign: 1, by: -1, jam: false };
+  const train = t => { if (trainsOf !== state) { trainsOf = state; trainsIs = T.trains(state); } return trainsIs[t.slot] || NONE; };
+  const roll_ = (slot, dt) => {
+    const e = rolls[slot] || (rolls[slot] = { at: 0, stamp: -1, heard: null }), n = told(slot); if (e.stamp === secs) return e.at; e.stamp = secs; if (!n) return e.at;
+    e.at += (n[4] || 0) * dt; if (heard !== e.heard) { const d = n[3] - e.at; e.at = Math.abs(d) > 1.5 ? n[3] : e.at + d * 0.3; e.heard = heard; } return e.at;
+  };
+  /** how a wheel's teeth stand when its train is at nothing: in the gaps of the wheel that turns it. An angle on the table */
+  const teeth = (t, deep = 0) => {
+    const q = train(t), b = q.by >= 0 && !q.belt && deep < 24 && thing(q.by); if (!b) return 0;
+    const a = Math.atan2(t.y - b.y, t.x - b.x), u = (a - teeth(b, deep + 1)) * TEETH * T.steps(b) / TAU; return a + Math.PI - (0.5 - u) * TAU / (TEETH * T.steps(t));
+  };
+  const rimOf = (t, dt) => { const k = kindOf(t); if (!k.gear) return null; const q = train(t), n = T.steps(t); return { at: q.root < 0 ? 0 : roll_(q.root, dt) * q.ratio, sign: q.sign, jam: q.jam, steps: n, r: T.rim(t), arm: T.arm(t), teeth: teeth(t) - t.turn * Math.PI / 180, pace: (told(q.root)?.[4] || 0) * q.ratio }; };
+  /** the engine's own chance (World::dice): what is worn is drawn as worn */
+  const dice = (slot, n) => { let x = (Math.imul(state.seed, 7919) + Math.imul(slot, 104729) + n) >>> 0; x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15; x = Math.imul(x, 0x846ca68b); x ^= x >>> 16; return ((x >>> 8) & 0xffffff) / 16777216; };
   const given = (t, dt) => {
     const e = ease(t.slot, dt), k = kindOf(t), n = told(t.slot) || [];
     return { v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: n.slice(3), eased: i => e.v[i + 3] || 0,
       goes(i, j) { const rate = e.v[j + 3] || 0, key = i + '.' + j; let p = e.phase[key] || 0; if (e.stamp !== secs || !e.stamps?.[key]) { p += rate * dt; if (n.length && heard !== e.heard?.[key]) { let d = n[i + 3] - p; d -= Math.round(d); if (Math.abs(rate) < 6) p += d * 0.35; (e.heard ||= {})[key] = heard; } p -= Math.floor(p); e.phase[key] = p; (e.stamps ||= {})[key] = 1; e.stamp = secs; } return p; },
-      secs, still, chosen: state.chosen === t.slot };
+      secs, still, chosen: state.chosen === t.slot, rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_) };
   };
   const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
   let spots = [], step = 0.016; const gave = {};
 
+  /** a wheel with something at its rim: the corners of all of it on the table */
+  const footprint = (t, z) => { const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), far = z[0] / 2, r = T.rim(t), w = z[1] / 2; return [[-r, -r], [-r, r], [far, -w * 0.9], [far, w * 0.9]].map(([x, y]) => [t.x + x * c - y * s, t.y + x * s + y * c]); };
+  const beyond = t => { const a = t.turn * Math.PI / 180, d = T.arm(t) + 8.2; return kindOf(t).gear.rim.length ? [3, 7, 11].map(h => [t.x + Math.cos(a) * d, h, t.y + Math.sin(a) * d]) : []; };
   const G = {
     key: '',
-    all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: Math.max(k.size[0], k.size[1]) / 2, h: k.size[2], loud: loud(t.slot) }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
+    all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t), z = T.sizeOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: k.size[2], more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
     /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
     feet(X, Z) {
@@ -172,9 +214,9 @@ function make(room, T) {
     solids(X, Z, small) {
       const list = []; spots = []; state = posed(); if (!state) return list; ++seen; P.list = list; P.spots = spots;
       const lift = state.cloth ? 0.16 : 0;
-      if (state.cloth) { let b = [1e9, 1e9, -1e9, -1e9]; for (const t of state.things) { const r = T.reach(kindOf(t)) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]); }
+      if (state.cloth) { let b = [1e9, 1e9, -1e9, -1e9]; for (const t of state.things) { const r = T.reach(kindOf(t), t) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]); }
       for (const t of state.things) {
-        const k = kindOf(t); const g = given(t, step); if (small(t.x, t.y, Math.max(...k.size) * 0.6, k.size[2] / 2)) continue;
+        const k = kindOf(t); const g = given(t, step); if (small(t.x, t.y, Math.max(...T.sizeOf(t)) * 0.6, k.size[2] / 2)) continue;
         P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot }; P.M = frame(t, X, Z, lift); gave[t.slot] = g; lookOf(t.kind).draw(P, g);
       }
       const hot = l => 0.015 + 0.85 * Math.pow(l, 0.8);
@@ -214,7 +256,16 @@ function make(room, T) {
     near(x, y, reach = 20) { let best = -1, d = reach; for (const c of cords.values()) { if (c.string == null) continue; for (const p of c.pts) { const [a, b, w] = room.at(p); if (w < 0.5) continue; const l = Math.hypot(a - x, b - y); if (l < d) { d = l; best = c.string; } } } return best; },
     /** the middle of string i, for its value to stand by */
     along(i) { for (const c of cords.values()) if (c.string === i) return c.pts[c.pts.length >> 1]; return null; },
-    endAt, loud, size: slot => kindOf(thing(slot)).size, parts: () => Object.values(made).reduce((n, m) => n + Object.keys(m).length, 0),
+    endAt, loud,
+    /** the holes of a wheel of pegs as they are now, turning or not: { n, r, sign, at: [[x, h, y]] by step, spot(step), a (the angle of its step 0) }, or null */
+    holes(slot) {
+      const t = thing(slot); if (!t || !kindOf(t).pins) return null; const q = rimOf(t, 0), k = kindOf(t), d = k.dials.find(o => o.id === 'GEAR'), l = lookOf(t.kind), [r, h] = l.ring(q.r);
+      const a = t.turn * Math.PI / 180 + q.sign * q.at * (d ? l.gears[t.set.GEAR == null ? Math.round(d.rest / 100 * 7) : Math.round(t.set.GEAR / 100 * 7)] : 1) * TAU / q.steps, spot = step => { const w = a - q.sign * step * TAU / q.steps; return [t.x + Math.cos(w) * r, h, t.y + Math.sin(w) * r]; };
+      return { n: q.steps, r, h, sign: q.sign, a, x: t.x, y: t.y, spot, at: Array.from({ length: q.steps }, (_, i) => spot(i)), pace: q.pace };
+    },
+    /** how far a wheel of pegs has turned, in its own steps */
+    step(slot) { const o = this.holes(slot), t = thing(slot); if (!o) return 0; const w = (o.sign * (o.a - t.turn * Math.PI / 180) / TAU * o.n) % o.n; return (w + o.n) % o.n; },
+    size: slot => kindOf(thing(slot)).size, parts: () => Object.values(made).reduce((n, m) => n + Object.keys(m).length, 0),
   };
 }
 root.S88TableLook = look; root.S88TableStand = { make, LOOKS, K, MATERIAL, COLOUR };

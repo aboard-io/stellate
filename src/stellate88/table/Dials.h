@@ -70,6 +70,30 @@ struct harp {
         { "HEARS", LINEAR, 0.f, 100.f, 50.f },
     };
 };
+struct mainspring {
+    enum { CLOCK, SPEED, BEAT, HAND, TICK };
+    static constexpr Dial LIST[] = {
+        { "CLOCK", CHOICE, 0.f, 2.f, 0.f },
+        { "SPEED", LINEAR, 40.f, 240.f, 40.f },
+        { "BEAT", LINEAR, 50.f, 75.f, 0.f },
+        { "HAND", LINEAR, -16.f, 16.f, 50.f },
+        { "TICK", LINEAR, 0.f, 1.f, 34.f },
+    };
+};
+struct pegwheel {
+    enum { COUNT, GEAR, WORN, STRIKES, TUNE, RING, HARD, LEVEL, HAMMER };
+    static constexpr Dial LIST[] = {
+        { "COUNT", CHOICE, 3.f, 32.f, 44.8f },
+        { "GEAR", CHOICE, 0.f, 7.f, 71.4f },
+        { "WORN", LINEAR, 0.f, 100.f, 12.f },
+        { "STRIKES", CHOICE, 0.f, 12.f, 0.f },
+        { "TUNE", LINEAR, -12.f, 12.f, 50.f },
+        { "RING", LINEAR, 0.f, 100.f, 50.f },
+        { "HARD", LINEAR, 0.f, 100.f, 50.f },
+        { "LEVEL", LINEAR, 0.f, 100.f, 78.f },
+        { "HAMMER", SWITCH, 0.f, 1.f, 100.f },
+    };
+};
 struct the_drop {
     enum { HEIGHT, DROP, LANDS, FELT, ROOT, STRINGS, RING, DRY, CRASH };
     static constexpr Dial LIST[] = {

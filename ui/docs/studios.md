@@ -20,7 +20,7 @@ Table: The kinds of studio
 | Desk | Panels, pads and pictures that play your open song. | Dub Cartridge |
 | Loop studio | A drum kit and up to two bass lines, sized for a phone. | Acid, Pulse |
 | Study | A script that makes a small piece with tape and grains. | Tape Study |
-| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [A very long goodnight](#a-very-long-goodnight), [The post office](#the-post-office), [Stellate 85](#stellate-85) |
+| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [The Table](#the-table), [A very long goodnight](#a-very-long-goodnight), [The post office](#the-post-office), [Stellate 85](#stellate-85) |
 
 Table: The groups on the shelf Studios
 
@@ -414,6 +414,63 @@ Use the wheel or two fingers to zoom, and drag the floor to move. The button wit
 Choose **Run on** to hear a later lap without the wait. The tape wears as it would have.
 
 Choose **Hold** to keep the tape as it is now, and **Start again** to put back the recording unworn. The tape is saved with your song, as worn as it is when you save.
+
+## The Table
+
+The Table is a floor with things on it that act on each other. A fan blows on a harp, a piano falls beside a drum, and a wheel turns whatever touches its teeth.
+
+To begin, open The Table and choose what to start from. Choose **Start from** later to put something else there. It takes the place of what the track plays, or plays with it.
+
+Hold a thing low down to move it. Hold it higher up to play it: pull up and down for one setting, sideways for another. Press it to see all its settings under the picture. Draw a line from its round handle to another thing to lead its sound there.
+
+### The clockwork drum machine
+
+Choose **Start from**, then **Clockwork drum machine**. To stand it beside what you have, choose **Add**, then find it under **Whole machines**.
+
+A spring drive stands in the middle. Its teeth turn six wheels, one step for each sixteenth of the song. A peg on a wheel lifts a hammer and lets it drop on a drum, a tin or a block of wood.
+
+To change what it plays:
+
+1. Play the song.
+2. Press a hole in a wheel, or a step in its row under the picture.
+   A peg goes in, and the hammer strikes when it comes round.
+3. Press the peg to take it out.
+
+Table: What you can do with a peg
+
+| Do this | And |
+| --- | --- |
+| Drag it up or down | The hammer falls farther and strikes harder, or softer. |
+| Drag it round the wheel | It strikes earlier or later, also between two steps. |
+| Hold **Shift** as you drag | It stops anywhere and is not drawn to a step. |
+
+Choose **Patterns** to peg the drums of a kind of music, such as **House** or **Samba**. **From a track** takes the first bar of a drum track. **To a drum track** writes what the hammers strike as notes.
+
+### Wheels and their time
+
+Press a wheel to see its settings. Its name is what it strikes.
+
+Table: Settings of a wheel
+
+| Setting | What it does |
+| --- | --- |
+| **Steps round** | How many steps the wheel has. A wheel of five crosses one of sixteen, and they meet again after five bars. |
+| **Turns** | A gear inside. At **½** the pegs come round half as often. |
+| **Worn** | Each peg is late by its own small amount, always the same one. |
+| **Strikes** | What stands under the hammer. |
+| **Hammer down** | Lifts the hammer off, so the wheel turns without a sound. |
+
+Press the spring drive to set the time. **Out of beat** makes every second tick late, and everything it turns swings with it. **By itself** runs at a speed of its own. Under **By hand**, drag **Turn it** to run the train on or back.
+
+Drag the drive low down to move the whole machine. Drag one wheel away and it stops. Put it down near any other tooth and it turns again. Three wheels that all touch each other cannot turn, so they stand still.
+
+In a script:
+
+```spl
+tabletop.use preset="drums"
+tabletop.pattern name="FUNK"
+tabletop.pin slot=1 step=10 high=60
+```
 
 ## A very long goodnight
 

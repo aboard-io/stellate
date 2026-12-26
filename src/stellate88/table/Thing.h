@@ -22,6 +22,7 @@ constexpr int MOST_STRINGS = 48;
 constexpr int MOST_DIALS = 24;    // that one thing has
 constexpr int MOST_ENDS = 4;      // that go in, and as many that come out
 constexpr int MOST_TOLD = 12;     // numbers a thing tells its picture
+constexpr int MOST_PINS = 48;     // pegs in one wheel (tools/table-things.mjs has it too)
 
 struct Vec {
     float x = 0, y = 0, z = 0;
@@ -78,6 +79,8 @@ public:
     virtual void wetted(World&, float) {}            // grams of water
     virtual void turned(World&, float) {}            // through a belt: the turns a second of what is at the other end
     virtual float turns() const { return 0; }        // and its own
+    // a gear that turns all that touch it: how far its rim went by in this step, in steps, from and to. World::rim has it after
+    virtual void drive(World&, double&, double&) {}
     virtual bool meets(World&, Loose&) { return false; } // a loose body reached it: true if it has dealt with that
 
     // ---- played
@@ -88,6 +91,15 @@ public:
     virtual void play(World&, const Sound&, Sound&, int) {}
     virtual bool quiet() const { return true; }      // nothing of it would be heard if nothing came in
     virtual int tell(float*) const { return 0; }     // up to MOST_TOLD numbers for its picture
+};
+
+// a toothed wheel that lies flat about a thing's middle (thing.spl's `gear`). Its rim is so many steps long, a sixteenth of the
+// song to a step, so wheels that touch pass the same step and wheels on one belt turn as often
+struct Gear {
+    float step = 0, high = 0;                        // cm of rim to a step (0: it has no gear), and how high it stands
+    float steps = 0; int dial = -1;                  // how many steps, or the dial that says
+    unsigned rim = 0;                                // which of its solids stand at the rim, wherever that is
+    bool drives = false, pins = false;               // it turns by itself; it has pegs
 };
 
 // what the table's list says of a kind (written by tools/table-things.mjs from every thing.spl)
@@ -101,6 +113,7 @@ struct Kind {
     const Solid* solids;
     int parts;
     Thing* (*make)();                                // null: the table itself is it
+    Gear gear = {};
 };
 
 } // namespace tabletop

@@ -5,6 +5,8 @@
 #include "Ball.h"
 #include "Fan.h"
 #include "Harp.h"
+#include "Mainspring.h"
+#include "Pegwheel.h"
 #include "Tape.h"
 #include "TheDrop.h"
 
@@ -44,8 +46,16 @@ inline const Solid harp_parts[] = {
 inline const Solid in_parts[] = {
     { Solid::BOX, 0.05f, 0.f, 0.f, 13.1f, 12.1f, 20.1f },
 };
+inline const Solid mainspring_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 6.f, 5.1f, 21.f },
+};
 inline const Solid out_parts[] = {
     { Solid::BOX, -0.3f, 0.f, 0.f, 9.8f, 6.5f, 5.8f },
+};
+inline const Solid pegwheel_parts[] = {
+    { Solid::CYLINDER, 8.2f, 0.f, 0.f, 7.4f, 14.f },
+    { Solid::BOX, 17.4f, 0.f, 0.f, 2.4f, 4.f, 13.f },
+    { Solid::BOX, 4.4f, 0.f, 7.5f, 26.4f, 1.f, 5.5f },
 };
 inline const Solid tape_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 10.9f, 14.1f, 7.9f },
@@ -61,7 +71,7 @@ inline const Solid the_drop_parts[] = {
     { Solid::BOX, 52.f, -30.9f, 3.f, 16.f, 84.2f, 840.f },
     { Solid::BOX, 67.25f, -35.75f, 3.f, 14.5f, 69.5f, 840.f },
 };
-constexpr int KINDS = 8;
+constexpr int KINDS = 10;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -73,8 +83,12 @@ inline const Kind KIND[KINDS] = {
       harp_parts, 5, []() -> Thing* { return new Harp(); } },
     { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1,
       in_parts, 1, nullptr },
+    { "mainspring", dials::mainspring::LIST, 5, 13.f, 13.f, 27.f, 1900.f, 0, 1,
+      mainspring_parts, 1, []() -> Thing* { return new Mainspring(); }, { 3.6f, 6.f, 10.f, -1, 0u, true, false } },
     { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0,
       out_parts, 1, nullptr },
+    { "pegwheel", dials::pegwheel::LIST, 9, 36.f, 19.f, 17.f, 1500.f, 0, 1,
+      pegwheel_parts, 3, []() -> Thing* { return new Pegwheel(); }, { 3.6f, 17.f, 0.f, 0, 7u, false, true } },
     { "tape", nullptr, 0, 11.f, 15.f, 7.f, 1500.f, 1, 1,
       tape_parts, 1, []() -> Thing* { return new Tape(); } },
     { "the-drop", dials::the_drop::LIST, 9, 150.f, 148.f, 240.f, 290000.f, 1, 1,

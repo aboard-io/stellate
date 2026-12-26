@@ -58,6 +58,34 @@ const act = (name, args, gen, more = {}) => ({
   when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (Object.keys(args).some(k => !String(args[k]).endsWith('?') && a[k] == null) || !doing(c, name, a).why),
   whyNot: (/** @type {any} */ c, /** @type {any} */ a) => doing(c, name, a).why || '',
   gen, run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = doing(c, name, a); return d.next ? [...strung(c, d.next), O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; }, ...more });
+/** hits as the engine gives them, as notes @param {any} hits @param {number} len @param {(n: number) => number} as */
+const notesOf = (hits, len, as = n => n) => { // (a hit in the last half step is the next round's first)
+  const list = []; for (let i = 0; i + 2 < (hits?.length || 0); i += 3) { const at = hits[i], q = Math.floor(at + 0.5); if (q < len) list.push(M.note({ s: q, o: Math.round((at - q) * 100), n: as(hits[i + 1]), l: 1, v: Math.round(20 + 107 * hits[i + 2]) })); } return list;
+};
+const pegged = (/** @type {any} */ t) => !!T.kind(t.kind).pins, wheelOf = (/** @type {any} */ c, /** @type {any} */ t = undefined) => { const k = trackOf(c.s, t), s = k < 0 ? null : read(c.s, k); return s?.things.find(pegged); };
+const wheels = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c) ? ['tabletop.use', { preset: 'drums' }] : null) };
+/** the program's genres that have a drummer */
+const beats = () => { const all = M.band?.genres() || []; if (kept.of !== all) Object.assign(kept, { of: all, list: all.map((/** @type {any} */ g) => M.band.stellateGenre(g.name)).filter((/** @type {any} */ g) => g && Object.values(g.drums || {}).some(l => /[^.]/.test(String(l)))) }); return kept.list; };
+const kept = /** @type {{ of: any, list: any[] }} */ ({ of: null, list: [] });
+A.tabletopBeats = beats;
+/** act.beat on the table a.t of what LANES are, or why not @param {any} c @param {any} a @param {any} is */
+const beat = (c, a, is) => { const t = trackOf(c.s, a.t); if (t < 0) return { why: NONE() }; if (typeof is === 'string') return { why: is }; const next = T.acts.beat(read(c.s, t), is, loop(c.s)); return typeof next === 'string' ? { why: next } : { t, next }; };
+/** a genre's bar: what is written big is struck hard, and what falls between the beats a little softer */
+const beating = (/** @type {any} */ c, /** @type {any} */ a) => {
+  const g = beats().find((/** @type {any} */ q) => q.name.toLowerCase() === String(a.name || '').toLowerCase()); if (!g) return beat(c, a, msg('tabletop-why-no-beat'));
+  const p = M.band.pulse(g.meter), every = p.starts || [0], high = (/** @type {string} */ ch, /** @type {number} */ i) => clamp_((ch === 'X' || ch === '#' ? 96 : /[go?,]/.test(ch) ? 30 : 74) - (every.includes(i) ? 0 : i % 2 ? 22 : 9));
+  const lanes = Object.fromEntries(Object.entries(g.drums).map(([k, l]) => [k, [...String(l)].slice(0, p.steps).map((ch, i) => (/[.\s-]/.test(ch) ? null : [i, high(ch, i)])).filter(Boolean)]));
+  return beat(c, a, { lanes, count: p.steps, over: p.transport, swing: g.feel?.div === 8 ? 50 : g.feel?.swing || 50 + (g.swing || 0) / 4 });
+};
+const clamp_ = (/** @type {number} */ v) => Math.max(1, Math.min(100, Math.round(v)));
+/** the lane a drum track's pad is, by its name, or by its place in the kit */
+const LANE = /** @type {[RegExp, string][]} */ ([[/KICK|SURDO|BASS|\bBD\b/, 'K'], [/SNARE|CAIXA|\bSD\b/, 'S'], [/CLAP|SNAP/, 'C'], [/OPEN|CRASH/, 'O'], [/HAT|SHAK|MARAC|GANZ/, 'H'], [/TOM|CONGA|BONGO|REPINI/, 'T'], [/RIM|STICK|CLAVE|BLOCK|TAMBORIM/, 'R'], [/BELL|RIDE|COW|AGOGO|TRIANG/, 'B']]);
+const drummed = (/** @type {any} */ c, /** @type {number} */ k) => { const x = c.s.tracks[k]; return x && x.mode === 3 && x.host?.id !== ID && x.patterns?.some((/** @type {any} */ p) => p.notes?.length); };
+const learning = (/** @type {any} */ c, /** @type {any} */ a) => {
+  if (!drummed(c, a.track)) return beat(c, a, msg('tabletop-why-no-drums')); const x = c.s.tracks[a.track], pat = x.patterns.find((/** @type {any} */ p) => p.notes?.length), count = Math.max(3, Math.min(16, pat.len || 16)), from = Math.max(0, a.bar || 0) * count, lanes = /** @type {Record<string, any[]>} */ ({});
+  for (const n of pat.notes) { const i = n.s - from; if (i < 0 || i >= count || n.mute) continue; const name = String(x.kit?.[n.n]?.name || '').toUpperCase(), k = LANE.find(q => q[0].test(name))?.[1] || 'KSCHOTRB'[n.n % 8]; (lanes[k] = lanes[k] || []).push([(i + (n.o || 0) / 100 + count) % count, clamp_((n.v ?? 100) / 1.27)]); }
+  return beat(c, a, { lanes, count });
+};
 const chosen = (/** @type {any} */ c) => ({ slot: slotOf(c, dialed) });
 
 C.defs('tabletop', [
@@ -104,13 +132,42 @@ C.defs('tabletop', [
       const song = M.song, t = trackOf(c.s, a.t), s = read(c.s, t), x = printed(s, a), len = 16 * s.bars;
       return Promise.resolve(M.call('tabletopHits', T.spec(s, c.s), x.slot, 0, len, c.s.bpm, -1)).then((/** @type {any} */ hits) => {
         if (M.song !== song) throw new Error(msg('tabletop-why-changed'));
-        // (a hit in the last half step is the next round's first)
-        const list = []; for (let i = 0; i + 2 < (hits?.length || 0); i += 3) { const at = hits[i], q = Math.floor(at + 0.5); if (q < len) list.push(M.note({ s: q, o: Math.round((at - q) * 100), n: hits[i + 1], l: 1, v: Math.round(20 + 107 * hits[i + 2]) })); }
+        const list = notesOf(hits, len);
         if (!list.length) throw new Error(msg('tabletop-why-no-hits'));
         const title = T.kind(x.kind).title;
         A.addTrack({ name: title.slice(0, 24), mode: 0, patterns: [{ ...E.newPattern('A', len), notes: list }] }, { label: msg('tabletop-print') });
         Host.say(msg('tabletop-printed', { count: list.length })); return { notes: list.length, track: M.song.tracks.length - 1 };
       });
+    } },
+  // ---- the clockwork: whole machines, wheels and their pegs
+  act('bring', { preset: 'str' }, () => ({ preset: 'drums' }), { writes: ['tracks', 'tapeTable'], opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })) }),
+  act('shift', { slot: 'int', x: 'num', y: 'num' }, (c, r) => ({ ...chosen(c), x: Math.round(r() * 80 - 40), y: Math.round(r() * 80 - 40) })),
+  act('pin', { slot: 'int', step: 'num', high: 'num?' }, (c, r) => ({ slot: slotOf(c, pegged), step: Math.floor(r() * 16), high: 40 + Math.floor(r() * 60) }), wheels),
+  act('unpin', { slot: 'int', step: 'num' }, c => { const t = wheelOf(c); return t?.pins.length ? { slot: t.slot, step: t.pins[0][0] } : null; }, wheels),
+  act('slide', { slot: 'int', step: 'num', to: 'num', high: 'num?' }, (c, r) => { const t = wheelOf(c); return t?.pins.length ? { slot: t.slot, step: t.pins[0][0], to: t.pins[0][0] + r() * 0.5 } : null; }, wheels),
+  act('pins', { slot: 'int', list: 'list' }, () => null, { noGen: true }),
+  act('pegs', { wheels: 'any' }, () => null, { noGen: true }),
+  { id: 'tabletop.pattern', args: { name: 'str', t: 'int?' }, writes: ['tracks'], icon, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+    label: () => msg('tabletop-pattern'), tip: () => msg('tabletop-pattern-tip'),
+    opts: () => beats().map((/** @type {any} */ g) => ({ label: g.name, value: g.name })),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.name == null || !beating(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => beating(c, a).why || '',
+    gen: (/** @type {any} */ c, /** @type {any} */ r) => { const l = beats(); return slotOf(c, pegged) != null && l.length ? { name: l[Math.floor(r() * l.length)].name } : null; },
+    run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = beating(c, a); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; } },
+  { id: 'tabletop.learn', args: { track: 'int', bar: 'int?', t: 'int?' }, writes: ['tracks'], icon, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+    label: () => msg('tabletop-learn'), tip: () => msg('tabletop-learn-tip'),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.track == null || !learning(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => learning(c, a).why || '',
+    gen: (/** @type {any} */ c) => { const k = c.s.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ i) => drummed(c, i)); return k >= 0 && slotOf(c, pegged) != null ? { track: k } : null; },
+    run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = learning(c, a); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; } },
+  { id: 'tabletop.printAll', args: { t: 'int?' }, writes: ['tracks'], icon, noGen: true, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+    label: () => msg('tabletop-print-all'), tip: () => msg('tabletop-print-all-tip'),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wheelOf(c, a.t) && !printNo(c, a), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wheelOf(c, a.t) ? msg('tabletop-why-no-pegs') : printNo(c, a)),
+    run: async (/** @type {any} */ c, /** @type {any} */ a) => {
+      const song = M.song, s = read(c.s, trackOf(c.s, a.t)), len = 16 * s.bars, spec = T.spec(s, c.s), list = /** @type {any[]} */ ([]);
+      for (const x of s.things.filter(pegged)) { const pad = 'KSCHOTRB'.indexOf(T.WANTS[Math.round(T.meant(T.dial(T.kind(x.kind), 'STRIKES'), T.value(x, 'STRIKES')))][0]); list.push(...notesOf(await M.call('tabletopHits', spec, x.slot, 0, len, c.s.bpm, -1), len, () => pad)); }
+      if (M.song !== song) throw new Error(msg('tabletop-why-changed')); if (!list.length) throw new Error(msg('tabletop-why-no-hits'));
+      const kit = /** @type {any} */ (window).S88Library?.named(/** @type {any} */ (window).S88L?.presets?.kits || [], 'Room kit, model')?.kit;
+      A.addTrack({ name: msg('tabletop-drums-track').slice(0, 24), mode: 3, ...(kit ? { kit: kit.map((/** @type {any} */ p, /** @type {number} */ k) => M.patch(Object.assign({ note: 36 + k }, A.clone(p)))) } : {}), patterns: [{ ...E.newPattern('A', len), notes: list.sort((p, q) => p.s - q.s || p.n - q.n) }] }, { label: msg('tabletop-print-all') });
+      Host.say(msg('tabletop-printed', { count: list.length })); return { notes: list.length, track: M.song.tracks.length - 1 };
     } },
   act('forget', { slot: 'int?', key: 'str?' }, () => ({})),
 ]);

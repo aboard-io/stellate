@@ -8,31 +8,43 @@ One track of a song can have [the Table](#lab:table). What the track plays goes 
 
 A thing is named by its `slot`, which it keeps for as long as it stands there. In the start called `first`, slot 0 is the way in, 1 the fan and 2 the way out.
 
+Toothed wheels that touch turn each other. The start called `drums` is a drum machine made of such wheels: slot 0 is the spring drive, and each other slot a wheel whose pegs lift one hammer.
+
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
 | [`tabletop.add`](#tabletop-add) | Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one. |
 | [`tabletop.bars`](#tabletop-bars) | Sets how often everything goes back to where it was put. |
+| [`tabletop.bring`](#tabletop-bring) | Stands all the things of a starting table beside what is on the Table already. |
 | [`tabletop.choose`](#tabletop-choose) | Gives the notes of the track to this thing. |
 | [`tabletop.cloth`](#tabletop-cloth) | Lays a cloth on the Table, or takes it off. |
 | [`tabletop.forget`](#tabletop-forget) | Forgets moves that were kept, of one dial, of one thing, or all of them. |
 | [`tabletop.from`](#tabletop-from) | Chooses whether the track's own sound is played into the Table, or only its notes. |
 | [`tabletop.gesture`](#tabletop-gesture) | Keeps the moves of a dial with their places in the song, so that they are made again each time. |
+| [`tabletop.learn`](#tabletop-learn) | Pegs the wheels with one bar of a drum track. |
 | [`tabletop.level`](#tabletop-level) | Sets how loud the whole Table is. |
 | [`tabletop.light`](#tabletop-light) | Sets how bright the lamp over the Table is. |
 | [`tabletop.mic`](#tabletop-mic) | Moves one of the two microphones. |
 | [`tabletop.move`](#tabletop-move) | Moves a thing. |
 | [`tabletop.off`](#tabletop-off) | Takes the Table off its track, with everything on it. |
+| [`tabletop.pattern`](#tabletop-pattern) | Puts the drum pattern of a kind of music on the peg wheels. |
+| [`tabletop.pegs`](#tabletop-pegs) | Sets the pegs of several wheels at once, and how many steps each has. |
+| [`tabletop.pin`](#tabletop-pin) | Puts a peg into a wheel at a step. |
+| [`tabletop.pins`](#tabletop-pins) | Sets all of a wheel's pegs at once. |
 | [`tabletop.place`](#tabletop-place) | Puts many things and microphones where they are to stand, all at once and as one step to undo. |
 | [`tabletop.pour`](#tabletop-pour) | Pours water at one place on the Table at the start of each round. |
 | [`tabletop.preset`](#tabletop-preset) | Sets all the dials of a thing at once. |
 | [`tabletop.print`](#tabletop-print) | Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track. |
+| [`tabletop.printAll`](#tabletop-printall) | Writes what every hammer strikes in one round as notes on a new drum track, each at its own place and as hard as it was struck. |
 | [`tabletop.set`](#tabletop-set) | Sets one dial of a thing. |
+| [`tabletop.shift`](#tabletop-shift) | Moves a toothed wheel and every wheel that turns with it, so the train stays together. |
+| [`tabletop.slide`](#tabletop-slide) | Slides a peg round its wheel, earlier or later. |
 | [`tabletop.string`](#tabletop-string) | Sets how much of the sound a string carries. |
 | [`tabletop.take`](#tabletop-take) | Takes a thing off the Table. |
 | [`tabletop.tie`](#tabletop-tie) | Draws a string that leads the sound of one thing into another, or a belt between two that turn. |
 | [`tabletop.turn`](#tabletop-turn) | Turns a thing where it stands. |
+| [`tabletop.unpin`](#tabletop-unpin) | Takes the peg out of a wheel at a step. |
 | [`tabletop.untie`](#tabletop-untie) | Takes a string or a belt off. |
 | [`tabletop.use`](#tabletop-use) | Puts [the Table](#lab:table) on a track, with a few things on it to start from. |
 
@@ -95,7 +107,36 @@ tabletop.bars value=8
 song.tracks[0].host.state.bars: was 4, now 8
 ```
 
-See also: [`tabletop.add`](cmd-tabletop.md#tabletop-add), [`tabletop.choose`](cmd-tabletop.md#tabletop-choose), [`tabletop.cloth`](cmd-tabletop.md#tabletop-cloth).
+See also: [`tabletop.add`](cmd-tabletop.md#tabletop-add), [`tabletop.bring`](cmd-tabletop.md#tabletop-bring), [`tabletop.choose`](cmd-tabletop.md#tabletop-choose).
+
+## tabletop.bring
+
+```text
+tabletop.bring preset=TEXT [t=WHOLE]
+```
+
+Stands all the things of a starting table beside what is on the Table already. This is how the clockwork drum machine joins other things.
+
+Table: Arguments of tabletop.bring
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `preset` | string | Yes |  |  | The starting table, such as `drums`. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+tabletop.use t=0
+tabletop.bring preset="drums"
+```
+
+```result
+song.tracks[0].host.state.things length: was 3, now 10
+song.tracks[0].host.state.chosen: was 1, now 3
+```
+
+See also: [`tabletop.use`](cmd-tabletop.md#tabletop-use), [`tabletop.shift`](cmd-tabletop.md#tabletop-shift).
 
 ## tabletop.choose
 
@@ -121,7 +162,7 @@ tabletop.choose slot=1
 
 The song does not change.
 
-See also: [`tabletop.add`](cmd-tabletop.md#tabletop-add), [`tabletop.bars`](cmd-tabletop.md#tabletop-bars), [`tabletop.cloth`](cmd-tabletop.md#tabletop-cloth), [`tabletop.forget`](cmd-tabletop.md#tabletop-forget).
+See also: [`tabletop.bars`](cmd-tabletop.md#tabletop-bars), [`tabletop.bring`](cmd-tabletop.md#tabletop-bring), [`tabletop.cloth`](cmd-tabletop.md#tabletop-cloth), [`tabletop.forget`](cmd-tabletop.md#tabletop-forget).
 
 ## tabletop.cloth
 
@@ -149,7 +190,7 @@ tabletop.cloth value=true
 song.tracks[0].host.state.cloth: was 0, now 1
 ```
 
-See also: [`tabletop.bars`](cmd-tabletop.md#tabletop-bars), [`tabletop.choose`](cmd-tabletop.md#tabletop-choose), [`tabletop.forget`](cmd-tabletop.md#tabletop-forget), [`tabletop.from`](cmd-tabletop.md#tabletop-from).
+See also: [`tabletop.bring`](cmd-tabletop.md#tabletop-bring), [`tabletop.choose`](cmd-tabletop.md#tabletop-choose), [`tabletop.forget`](cmd-tabletop.md#tabletop-forget), [`tabletop.from`](cmd-tabletop.md#tabletop-from).
 
 ## tabletop.forget
 
@@ -239,6 +280,43 @@ song.tracks[0].host.state.gestures: added [[1,"SPEED",[0,20,16,80,32,20]]]
 
 See also: [`tabletop.forget`](cmd-tabletop.md#tabletop-forget).
 
+## tabletop.learn
+
+```text
+tabletop.learn track=WHOLE [bar=WHOLE] [t=WHOLE]
+```
+
+Pegs the wheels with one bar of a drum track. How hard and how early each note is comes along.
+
+Table: Arguments of tabletop.learn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `bar` | whole number | No |  |  | Which bar of its pattern, counted from 0. The first if you leave it out. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel, and a drum track with notes. Changes: the wheels.
+
+```spl alone
+track.select t=0
+for s in [0, 7, 10]
+  drum.hit pad=0 s=s
+end
+tabletop.use t=1 preset="drums"
+tabletop.learn track=0
+```
+
+```result
+song.tracks[1].host.state.things[0].set.BEAT: was 22, now 0
+song.tracks[1].host.state.things[1].set.GEAR: added 71.4
+song.tracks[1].host.state.things[1].set.HAMMER: added 100
+song.tracks[1].host.state.things[1].pins length: was 4, now 3
+and 12 more changes
+```
+
+See also: [`tabletop.pattern`](cmd-tabletop.md#tabletop-pattern), [`tabletop.printAll`](cmd-tabletop.md#tabletop-printall).
+
 ## tabletop.level
 
 ```text
@@ -265,7 +343,7 @@ tabletop.level value=80
 song.tracks[0].host.state.level: was 100, now 80
 ```
 
-See also: [`tabletop.from`](cmd-tabletop.md#tabletop-from), [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture), [`tabletop.light`](cmd-tabletop.md#tabletop-light), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic).
+See also: [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture), [`tabletop.learn`](cmd-tabletop.md#tabletop-learn), [`tabletop.light`](cmd-tabletop.md#tabletop-light), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic).
 
 ## tabletop.light
 
@@ -293,7 +371,7 @@ tabletop.light value=40
 song.tracks[0].host.state.light: was 80, now 40
 ```
 
-See also: [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture), [`tabletop.level`](cmd-tabletop.md#tabletop-level), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic), [`tabletop.move`](cmd-tabletop.md#tabletop-move).
+See also: [`tabletop.learn`](cmd-tabletop.md#tabletop-learn), [`tabletop.level`](cmd-tabletop.md#tabletop-level), [`tabletop.mic`](cmd-tabletop.md#tabletop-mic), [`tabletop.move`](cmd-tabletop.md#tabletop-move).
 
 ## tabletop.mic
 
@@ -385,6 +463,129 @@ song.tracks[0].host: was a map, now null
 
 See also: [`tabletop.use`](cmd-tabletop.md#tabletop-use).
 
+## tabletop.pattern
+
+```text
+tabletop.pattern name=TEXT [t=WHOLE]
+```
+
+Puts the drum pattern of a kind of music on the peg wheels. Each wheel takes the part of what it strikes. If a part has no wheel, a wheel with nothing to do gets something else to strike.
+
+Table: Arguments of tabletop.pattern
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The genre's name, in capitals or not: `HOUSE`, `samba`. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheels, and how far out of beat the drive is.
+
+```spl alone
+tabletop.use t=0 preset="drums"
+tabletop.pattern name="FUNK"
+```
+
+```result
+song.tracks[0].host.state.things[0].set.BEAT: was 22, now 16
+song.tracks[0].host.state.things[1].set.GEAR: added 71.4
+song.tracks[0].host.state.things[1].set.HAMMER: added 100
+song.tracks[0].host.state.things[1].pins length: was 4, now 6
+and 16 more changes
+```
+
+See also: [`tabletop.learn`](cmd-tabletop.md#tabletop-learn), [`tabletop.pegs`](cmd-tabletop.md#tabletop-pegs).
+
+## tabletop.pegs
+
+```text
+tabletop.pegs wheels=ANY [t=WHOLE]
+```
+
+Sets the pegs of several wheels at once, and how many steps each has. The train closes up again round wheels that change size.
+
+Table: Arguments of tabletop.pegs
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `wheels` | any value | Yes |  |  | For each slot, `pins` as in `tabletop.pins`, and `count` for the number of steps if it changes. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheels.
+
+```spl alone
+tabletop.use t=0 preset="drums"
+tabletop.pegs wheels={"1": {"pins": [[0, 90], [5, 70]], "count": 12}}
+```
+
+```result
+song.tracks[0].host.state.things[1].x: was -14.9, now -12.6
+song.tracks[0].host.state.things[1].set.COUNT: was 44.8, now 31
+song.tracks[0].host.state.things[1].pins length: was 4, now 2
+song.tracks[0].host.state.things[3].x: was -14.9, now -12.6
+and 3 more changes
+```
+
+See also: [`tabletop.pins`](cmd-tabletop.md#tabletop-pins), [`tabletop.pattern`](cmd-tabletop.md#tabletop-pattern).
+
+## tabletop.pin
+
+```text
+tabletop.pin slot=WHOLE step=NUMBER [high=NUMBER] [t=WHOLE]
+```
+
+Puts a peg into a wheel at a step. A peg already there gets the new height. The higher the peg, the farther the hammer falls and the harder it strikes.
+
+Table: Arguments of tabletop.pin
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | The wheel's slot. |
+| `step` | number | Yes |  |  | Which step, counted from 0. A peg can stand between two steps: `4.3` is a little late. |
+| `high` | number | No |  |  | How high the peg is, from 1 to 100. 80 if you leave it out. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
+
+```spl alone
+tabletop.use t=0 preset="drums"
+tabletop.pin slot=1 step=10 high=60
+```
+
+```result
+song.tracks[0].host.state.things[1].pins length: was 4, now 5
+```
+
+See also: [`tabletop.unpin`](cmd-tabletop.md#tabletop-unpin), [`tabletop.slide`](cmd-tabletop.md#tabletop-slide), [`tabletop.pins`](cmd-tabletop.md#tabletop-pins).
+
+## tabletop.pins
+
+```text
+tabletop.pins slot=WHOLE list=LIST [t=WHOLE]
+```
+
+Sets all of a wheel's pegs at once.
+
+Table: Arguments of tabletop.pins
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | The wheel's slot. |
+| `list` | list | Yes |  |  | Each peg as `[step, height]`, the step from 0 and the height from 1 to 100. An empty list takes them all out. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
+
+```spl alone
+tabletop.use t=0 preset="drums"
+tabletop.pins slot=1 list=[[0, 95], [7, 50], [10, 80]]
+```
+
+```result
+song.tracks[0].host.state.things[1].pins length: was 4, now 3
+```
+
+See also: [`tabletop.pin`](cmd-tabletop.md#tabletop-pin), [`tabletop.pegs`](cmd-tabletop.md#tabletop-pegs).
+
 ## tabletop.place
 
 ```text
@@ -444,7 +645,7 @@ tabletop.pour x=0 y=0 grams=20
 song.tracks[0].host.state.pour: added [0,0,20]
 ```
 
-See also: [`tabletop.off`](cmd-tabletop.md#tabletop-off), [`tabletop.place`](cmd-tabletop.md#tabletop-place), [`tabletop.preset`](cmd-tabletop.md#tabletop-preset), [`tabletop.print`](cmd-tabletop.md#tabletop-print).
+See also: [`tabletop.pins`](cmd-tabletop.md#tabletop-pins), [`tabletop.place`](cmd-tabletop.md#tabletop-place), [`tabletop.preset`](cmd-tabletop.md#tabletop-preset), [`tabletop.print`](cmd-tabletop.md#tabletop-print).
 
 ## tabletop.preset
 
@@ -507,6 +708,34 @@ song.scenes[0].pats length: was 8, now 9
 
 See also: [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture).
 
+## tabletop.printAll
+
+```text
+tabletop.printAll [t=WHOLE]
+```
+
+Writes what every hammer strikes in one round as notes on a new drum track, each at its own place and as hard as it was struck.
+
+Table: Arguments of tabletop.printAll
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the tracks: a new one, last.
+
+```spl alone
+tabletop.use t=0 preset="drums"
+tabletop.printAll
+```
+
+```result
+song.tracks length: was 8, now 9
+song.scenes[0].pats length: was 8, now 9
+```
+
+See also: [`tabletop.print`](cmd-tabletop.md#tabletop-print), [`tabletop.learn`](cmd-tabletop.md#tabletop-learn).
+
 ## tabletop.set
 
 ```text
@@ -536,6 +765,71 @@ song.tracks[0].host.state.things[1].set.SPEED: was 30, now 40
 ```
 
 See also: [`tabletop.preset`](cmd-tabletop.md#tabletop-preset), [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture).
+
+## tabletop.shift
+
+```text
+tabletop.shift slot=WHOLE x=NUMBER y=NUMBER [t=WHOLE]
+```
+
+Moves a toothed wheel and every wheel that turns with it, so the train stays together. If something is in the way, it goes as far as there is room.
+
+Table: Arguments of tabletop.shift
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | The slot of any wheel in the train. |
+| `x` | number | Yes |  |  | Centimetres to the right of the middle, for that wheel. |
+| `y` | number | Yes |  |  | Centimetres towards you from the middle, for that wheel. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+tabletop.use t=0 preset="drums"
+tabletop.shift slot=0 x=20 y=-10
+```
+
+```result
+song.tracks[0].host.state.things[0].x: was 0, now 20
+song.tracks[0].host.state.things[0].y: was 0, now -10
+song.tracks[0].host.state.things[1].x: was -14.9, now 5.1
+song.tracks[0].host.state.things[1].y: was 0, now -10
+and 10 more changes
+```
+
+See also: [`tabletop.move`](cmd-tabletop.md#tabletop-move).
+
+## tabletop.slide
+
+```text
+tabletop.slide slot=WHOLE step=NUMBER to=NUMBER [high=NUMBER] [t=WHOLE]
+```
+
+Slides a peg round its wheel, earlier or later. It stops for no step, so it is how one blow is made to lean.
+
+Table: Arguments of tabletop.slide
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | The wheel's slot. |
+| `step` | number | Yes |  |  | Where the peg is, counted from 0. |
+| `to` | number | Yes |  |  | Where it goes. Past the last step it comes round to the first. |
+| `high` | number | No |  |  | A new height, from 1 to 100. Leave it out to keep the old one. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
+
+```spl alone
+tabletop.use t=0 preset="drums"
+tabletop.slide slot=1 step=8 to=8.25
+```
+
+```result
+song.tracks[0].host.state.things[1].pins[2][0]: was 8, now 8.25
+```
+
+See also: [`tabletop.pin`](cmd-tabletop.md#tabletop-pin).
 
 ## tabletop.string
 
@@ -656,6 +950,35 @@ tabletop.turn slot=1 value=90
 The song does not change.
 
 See also: [`tabletop.move`](cmd-tabletop.md#tabletop-move).
+
+## tabletop.unpin
+
+```text
+tabletop.unpin slot=WHOLE step=NUMBER [t=WHOLE]
+```
+
+Takes the peg out of a wheel at a step.
+
+Table: Arguments of tabletop.unpin
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | The wheel's slot. |
+| `step` | number | Yes |  |  | The peg's step, counted from 0. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
+
+```spl alone
+tabletop.use t=0 preset="drums"
+tabletop.unpin slot=1 step=0
+```
+
+```result
+song.tracks[0].host.state.things[1].pins length: was 4, now 3
+```
+
+See also: [`tabletop.pin`](cmd-tabletop.md#tabletop-pin), [`tabletop.pins`](cmd-tabletop.md#tabletop-pins).
 
 ## tabletop.untie
 

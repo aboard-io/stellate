@@ -45,6 +45,9 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `weighs 2400` | grams. A heavy thing shoves a light one |
 | `price 1.2` | hundredths of one processor core. The test measures it |
 | `preset "Summer" SPEED 64 NEAR 70` | the first is what people hear first |
+| `gear COUNT 3.6 17` | it is a toothed wheel lying flat: how many steps round (a number, or a dial that says), how many centimetres a step is, how high it stands. 3.6 for all of them, so their teeth fit. `drives` at the end: it turns the others and is turned by none |
+| `solid … rim` | X is measured from the wheel's rim (from 9.2 cm at the least), so it moves out as the wheel grows |
+| `pins` | it holds pegs: `t.pins` in the song, `[step, height]`, 48 at most, and `w.me().pin` in the engine |
 | `prints` | it calls `w.hit()`: what it strikes can be written down as notes on a new track |
 | `only one` | a table has one of these at most |
 | `when knocked "…"` | the five questions |
@@ -69,6 +72,12 @@ than this thing. It is asked for two separate things.
 by `body()` and `bodySize()`, 1024 bytes at most: no pointers, no vectors. The table copies it, puts it back when the song jumps,
 and steps on from there with nobody listening (`w.silent`). `begin()` is how it stands at the start of a round. Movement never
 looks at the sound: that is why a jump, a live take and an export come to the same place.
+
+**Turning together**: wheels whose rims touch are one train, and so are two on a belt. The page works out who turns whom
+(`S88Tabletop.trains`) and tells the engine. `drive(w, from, to)` is asked of the wheel that turns a train, before any `step`: where
+is your rim, in steps, before and after these samples. Then `w.rim[w.self]` has the same for every wheel, to the sample. A step
+of a rim is a sixteenth wherever it is, so a wheel of 16 goes round in a bar and one of 5 crosses it. A ring of wheels that
+would each have to turn both ways is jammed: its rims stand still. `w.span` is how many samples the step has.
 
 **Sound**: `play(World&, in, out, n)`, 1 to 16 samples. It may read the body, and keeps what it likes: delay lines, filters. Give
 memory out in `provision(rate)`, never in `play`. `w.into` is how far into the step you are, so movement can be drawn smoothly
@@ -116,6 +125,9 @@ said, `t.goes(i, j)` an angle that runs on smoothly, `t.loud` how loud it is. Wi
   that all of it is one room's furniture.
 - What sounds is seen in the material: `how: [a, b, c]` on a part, always from `t.told`, never from a clock. A metal smears, a
   `skin` bulges, a `string` is as wide as it swings, `water` rings. The top of `ui/tape-materials.js` says what the numbers are.
+- A gear is told `t.rim`: `at` (how far its rim has gone, in steps, smooth from frame to frame), `sign` (which way round), `teeth`
+  (the angle its teeth stand at, so they are in the gaps of the next wheel's), `steps`, `r`, `arm`, `pace`. Draw with `K.gear`. `more(K, name)`,
+  beside `shapes`, makes a part when it is first asked for, for wheels of many sizes.
 - `lift(t)`, beside `draw`, is how far off the floor it hangs, if it does.
 - **Orange means sound.** Nothing else is orange, and whatever is orange is as bright as it is loud.
 - True sizes. The right parts in the right places, made as they would be made. Nothing with a face, no labels, no brands.

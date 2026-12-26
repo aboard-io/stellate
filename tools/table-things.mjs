@@ -15,6 +15,8 @@ const FOLDER = path.join(root, 'ui/table/things'), WOOD = 'src/stellate88/table'
 const CURVES = ['linear', 'exp', 'choice'], HANDLES = ['up', 'across'];
 /** the solids a thing is made of for the others, and what is said of each (ui/table/solid.js) */
 export const SOLIDS = { box: ['X', 'Y', 'LOW', 'W', 'D', 'H'], cylinder: ['X', 'Y', 'LOW', 'R', 'H'], sphere: ['X', 'Y', 'LOW', 'R'], capsule: ['X', 'Y', 'LOW', 'R', 'LONG'] };
+/** the most pegs one wheel holds (World.h's MOST_PINS) */
+export const MOST_PINS = 48;
 export const QUESTIONS = ['knocked', 'blown', 'wet', 'tied', 'alone'];
 
 /** one line of a declaration in words, and what stands in quotes whole */
@@ -23,7 +25,7 @@ const words = line => [...line.matchAll(/"([^"]*)"|(\S+)/g)].map(m => (m[1] ?? m
 /** thing.spl read: { thing, wrong: [what is the matter] } */
 export function parse(text, name = '') {
   const t = { id: '', v: 1, title: '', about: '', dials: [], groups: [], ins: [], outs: [], belt: false, prints: false,
-    one: false, handles: [], presets: [], when: {}, main: '', native: '', price: null, size: null, grams: null, solids: [] };
+    one: false, handles: [], presets: [], when: {}, main: '', native: '', price: null, size: null, grams: null, solids: [], gear: null, pins: false };
   const wrong = [], rests = {};
   const dial = id => t.dials.find(d => d.id === id);
   text.split('\n').forEach((raw, n) => {
@@ -41,10 +43,11 @@ export function parse(text, name = '') {
     else if (w === 'solid') {
       const says = SOLIDS[a[0]], n = says?.length, ways = a[0] === 'box' ? ['turn', 'tip'] : a[0] === 'capsule' ? ['turn'] : [];
       if (!says) { say(`a solid is ${Object.keys(SOLIDS).join(', ')}`); return; }
-      const q = [a[0], ...says.map((_, k) => num(k + 1))], more = a.slice(n + 1);
+      const rim = a.at(-1) === 'rim', q = [a[0], ...says.map((_, k) => num(k + 1))], more = a.slice(n + 1, rim ? -1 : undefined);
       for (let k = 0; k < more.length; k += 2) if (!ways.includes(more[k])) say(`solid ${a[0]} ${says.join(' ')}${ways.map(x => ` [${x} DEGREES]`).join('')}`); else q[n + 1 + ways.indexOf(more[k])] = num(n + 2 + k);
       for (let k = n + 1; k < q.length; ++k) q[k] ||= 0;
       if (q[3] < 0) say('a solid stands on the table, not in it'); if (q.slice(4, n + 1).some(v => !(v > 0))) say('a solid has some size');
+      if (rim) { if (!t.gear) say('a solid stands at the rim of a gear: say gear first'); (t.gear?.rim || []).push(t.solids.length); }
       t.solids.push(q);
     } else if (w === 'price') t.price = num(0);
     else if (w === 'control') {
@@ -56,6 +59,10 @@ export function parse(text, name = '') {
     else if (w === 'group') t.groups.push([a[0], a.slice(1)]);
     else if (w === 'in' || w === 'out') t[w + 's'].push(a[0]);
     else if (w === 'belt') { t.belt = [num(0), num(1), num(2), num(3)]; if (!(t.belt[3] > 0)) say('belt X Y HIGH R: where the wheel is that it goes round'); }
+    else if (w === 'gear') { // gear HOW-MANY STEP HIGH [drives]: a toothed wheel lying flat about its middle, of so many steps (a number, or the control that says) of so many cm
+      const n = Number.isFinite(+a[0]) ? +a[0] : a[0]; t.gear = { steps: n, step: num(1), high: num(2), drives: a[3] === 'drives', rim: [] };
+      if (!(t.gear.step > 0) || !(t.gear.high > 0)) say('gear STEPS CENTIMETRES HIGH [drives]');
+    } else if (w === 'pins') t.pins = true;
     else if (w === 'prints') t.prints = true;
     else if (w === 'only') t.one = true;
     else if (w === 'handle') { t.handles.push([a[0], a[1]]); if (!HANDLES.includes(a[1])) say(`a handle is ${HANDLES.join(', ')}`); }
@@ -64,6 +71,8 @@ export function parse(text, name = '') {
     else say(`there is no such word as ${w}`);
   });
   for (const d of t.dials) { if (d.id in rests) d.rest = rests[d.id]; else wrong.push(`${d.id} has no knob line to say where it rests`); }
+  if (t.gear && typeof t.gear.steps === 'string') { const d = dial(t.gear.steps); if (!d || d.curve !== 'choice') wrong.push(`the gear's steps are ${t.gear.steps}, which is no choice of whole numbers`); }
+  if (t.pins && !t.gear) wrong.push('pegs stand on a gear, and it has none');
   for (const id of Object.keys(rests)) if (!dial(id)) wrong.push(`the knob ${id} has no control`);
   if (name && t.id !== name) wrong.push(`it calls itself ${t.id} in the folder ${name}`);
   return { thing: t, wrong };
@@ -88,7 +97,7 @@ export function check(name) {
   if (!t.title) say('it has no @title'); if (!t.about) say('it has no @about'); else if (t.about.length > 130) say('its @about is one short sentence');
   if (!t.size) say('it does not say how large it stands (stands W D H, in centimetres)');
   if (t.grams == null) say('it does not say what it weighs (weighs GRAMS)');
-  if (!t.solids.length) say(`it does not say how it is solid (solid ${Object.keys(SOLIDS).join(' | ')} ..., in centimetres): the others would go through it`);
+  if (!t.solids.length && !t.gear) say(`it does not say how it is solid (solid ${Object.keys(SOLIDS).join(' | ')} ..., in centimetres): the others would go through it`);
   if (t.price == null) say('it does not say its price (price PERCENT of one core)');
   if (t.dials.length > 24) say('it has more than 24 dials'); if (t.ins.length > 4 || t.outs.length > 4) say('it has more than four ends that go in or come out');
   for (const d of t.dials) {
@@ -194,11 +203,13 @@ export function written() {
     if (shape === 'capsule') values.splice(5, 0, 0); // no height before turn
     return `    { Solid::${shape.toUpperCase()}, ${values.map(f).join(', ')} },`;
   });
+  const shifts = t => t.solids.reduce((n, _, i) => n | (t.gear?.rim.includes(i) ? 1 << i : 0), 0);
+  const gears = t => { const g = t.gear, at = g && typeof g.steps === 'string' ? t.dials.findIndex(d => d.id === g.steps) : -1; return g ? `, { ${f(g.step)}, ${f(g.high)}, ${at < 0 ? f(g.steps) : '0.f'}, ${at}, ${shifts(t)}u, ${g.drives}, ${t.pins} }` : ''; };
   const shapes = list.map(t => [
-    `inline const Solid ${cId(t.id)}_parts[] = {`, ...parts(t), '};',
+    `inline const Solid ${cId(t.id)}_parts[] = {`, ...(t.solids.length ? parts(t) : ['    { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },']), '};',
   ].join('\n')).join('\n');
   const kinds = WAY + `#pragma once\n#include "World.h"\n${list.filter(t => t.native).map(t => `#include "${upper(t.native)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\n${shapes}\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
-    + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
+    + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'}${gears(t)} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
   return { ...wordsForTable(list, starts, WAY), [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
 }
 

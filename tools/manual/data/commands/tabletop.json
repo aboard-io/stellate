@@ -1,6 +1,6 @@
 {
  "about": "The Table is a floor for things that act on each other: by strings, belts, wind and knocks. These commands put them there, tie them and play them.",
- "intro": "One track of a song can have [the Table](#lab:table). What the track plays goes in at one end, through whatever it is led through, and out to the song.\n\nA thing is named by its `slot`, which it keeps for as long as it stands there. In the start called `first`, slot 0 is the way in, 1 the fan and 2 the way out.",
+ "intro": "One track of a song can have [the Table](#lab:table). What the track plays goes in at one end, through whatever it is led through, and out to the song.\n\nA thing is named by its `slot`, which it keeps for as long as it stands there. In the start called `first`, slot 0 is the way in, 1 the fan and 2 the way out.\n\nToothed wheels that touch turn each other. The start called `drums` is a drum machine made of such wheels: slot 0 is the spring drive, and each other slot a wheel whose pegs lift one hammer.",
  "args": {
   "t": "The track, counted from 0. Leave it out for the track the Table is on."
  },
@@ -313,6 +313,147 @@
    "example": "tabletop.use t=0 preset=\"ball\"\ntabletop.print",
    "see": [
     "tabletop.gesture"
+   ]
+  },
+  "tabletop.bring": {
+   "about": "Stands all the things of a starting table beside what is on the Table already. This is how the clockwork drum machine joins other things.",
+   "args": {
+    "preset": "The starting table, such as `drums`."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0\ntabletop.bring preset=\"drums\"",
+   "see": [
+    "tabletop.use",
+    "tabletop.shift"
+   ]
+  },
+  "tabletop.shift": {
+   "about": "Moves a toothed wheel and every wheel that turns with it, so the train stays together. If something is in the way, it goes as far as there is room.",
+   "args": {
+    "slot": "The slot of any wheel in the train.",
+    "x": "Centimetres to the right of the middle, for that wheel.",
+    "y": "Centimetres towards you from the middle, for that wheel."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.shift slot=0 x=20 y=-10",
+   "see": [
+    "tabletop.move"
+   ]
+  },
+  "tabletop.pin": {
+   "about": "Puts a peg into a wheel at a step. A peg already there gets the new height. The higher the peg, the farther the hammer falls and the harder it strikes.",
+   "args": {
+    "slot": "The wheel's slot.",
+    "step": "Which step, counted from 0. A peg can stand between two steps: `4.3` is a little late.",
+    "high": "How high the peg is, from 1 to 100. 80 if you leave it out."
+   },
+   "needs": "a Table with a peg wheel on it",
+   "changes": "the wheel's pegs",
+   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.pin slot=1 step=10 high=60",
+   "see": [
+    "tabletop.unpin",
+    "tabletop.slide",
+    "tabletop.pins"
+   ]
+  },
+  "tabletop.unpin": {
+   "about": "Takes the peg out of a wheel at a step.",
+   "args": {
+    "slot": "The wheel's slot.",
+    "step": "The peg's step, counted from 0."
+   },
+   "needs": "a Table with a peg wheel on it",
+   "changes": "the wheel's pegs",
+   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.unpin slot=1 step=0",
+   "see": [
+    "tabletop.pin",
+    "tabletop.pins"
+   ]
+  },
+  "tabletop.slide": {
+   "about": "Slides a peg round its wheel, earlier or later. It stops for no step, so it is how one blow is made to lean.",
+   "args": {
+    "slot": "The wheel's slot.",
+    "step": "Where the peg is, counted from 0.",
+    "to": "Where it goes. Past the last step it comes round to the first.",
+    "high": "A new height, from 1 to 100. Leave it out to keep the old one."
+   },
+   "needs": "a Table with a peg wheel on it",
+   "changes": "the wheel's pegs",
+   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.slide slot=1 step=8 to=8.25",
+   "see": [
+    "tabletop.pin"
+   ]
+  },
+  "tabletop.pins": {
+   "about": "Sets all of a wheel's pegs at once.",
+   "args": {
+    "slot": "The wheel's slot.",
+    "list": "Each peg as `[step, height]`, the step from 0 and the height from 1 to 100. An empty list takes them all out."
+   },
+   "needs": "a Table with a peg wheel on it",
+   "changes": "the wheel's pegs",
+   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.pins slot=1 list=[[0, 95], [7, 50], [10, 80]]",
+   "see": [
+    "tabletop.pin",
+    "tabletop.pegs"
+   ]
+  },
+  "tabletop.pegs": {
+   "about": "Sets the pegs of several wheels at once, and how many steps each has. The train closes up again round wheels that change size.",
+   "args": {
+    "wheels": "For each slot, `pins` as in `tabletop.pins`, and `count` for the number of steps if it changes."
+   },
+   "needs": "a Table with a peg wheel on it",
+   "changes": "the wheels",
+   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.pegs wheels={\"1\": {\"pins\": [[0, 90], [5, 70]], \"count\": 12}}",
+   "see": [
+    "tabletop.pins",
+    "tabletop.pattern"
+   ]
+  },
+  "tabletop.pattern": {
+   "about": "Puts the drum pattern of a kind of music on the peg wheels. Each wheel takes the part of what it strikes. If a part has no wheel, a wheel with nothing to do gets something else to strike.",
+   "args": {
+    "name": "The genre's name, in capitals or not: `HOUSE`, `samba`.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table with a peg wheel on it",
+   "changes": "the wheels, and how far out of beat the drive is",
+   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.pattern name=\"FUNK\"",
+   "see": [
+    "tabletop.learn",
+    "tabletop.pegs"
+   ]
+  },
+  "tabletop.learn": {
+   "about": "Pegs the wheels with one bar of a drum track. How hard and how early each note is comes along.",
+   "args": {
+    "track": "The drum track, counted from 0.",
+    "bar": "Which bar of its pattern, counted from 0. The first if you leave it out.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table with a peg wheel, and a drum track with notes",
+   "changes": "the wheels",
+   "example": "track.select t=0\nfor s in [0, 7, 10]\n  drum.hit pad=0 s=s\nend\ntabletop.use t=1 preset=\"drums\"\ntabletop.learn track=0",
+   "see": [
+    "tabletop.pattern",
+    "tabletop.printAll"
+   ]
+  },
+  "tabletop.printAll": {
+   "about": "Writes what every hammer strikes in one round as notes on a new drum track, each at its own place and as hard as it was struck.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table with a peg wheel on it",
+   "changes": "the tracks: a new one, last",
+   "example": "tabletop.use t=0 preset=\"drums\"\ntabletop.printAll",
+   "see": [
+    "tabletop.print",
+    "tabletop.learn"
    ]
   }
  }
