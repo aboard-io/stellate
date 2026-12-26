@@ -668,7 +668,7 @@ NoteEv noteFrom(const Json& j) {
         n.p = inum(j, "p", 100); n.c = inum(j, "c", 0); n.r = std::max(1, inum(j, "r", 1)); n.o = num(j, "o", 0);
         n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0;
     }
-    if (j.isObject()) { n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0; n.lead = int16_t(std::clamp(inum(j, "cl", -1), -1, 400)); n.rv = std::clamp(inum(j, "rv", 64), 0, 127); n.flam = std::clamp(num(j, "f", 0), 0.f, 60.f); }
+    if (j.isObject()) { n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0; n.lead = int16_t(std::clamp(inum(j, "cl", -1), -1, 400)); n.rv = std::clamp(inum(j, "rv", 64), 0, 127); n.flam = std::clamp(num(j, "f", 0), 0.f, 60.f); n.j = std::clamp(inum(j, "j", 0), 0, 3); }
     n.v = std::clamp(n.v, 1, 127);
     n.r = std::clamp(n.r, 1, 16);
     if (n.l <= 0) n.l = 1;
@@ -2328,6 +2328,24 @@ Song songFromJson(const Json& j0) {
         std::stable_sort(pts.begin(), pts.end(), [](const TempoPoint& a, const TempoPoint& b) { return a.at < b.at; });
         if (shaped) s.curve.make(s.bpm, pts, swell, (s.loop[1] - s.loop[0]) * 16);
         s.lilt.makeSwell(swell);
+    }
+    if (const Json& p = j["play"]; p.isObject()) {
+        s.play.on = true;
+        s.play.amount = std::clamp(float(p["amount"].num(50)), 0.f, 100.f) / 50;
+        const auto& ph = p["phrases"].items(); // (each beginning and its highest place; last, where the music ends)
+        for (size_t i = 0; i < ph.size(); i += 2) s.play.phrases.push_back({ float(ph[i].num(0)), i + 1 < ph.size() ? float(ph[i + 1].num(0)) : 0.f });
+        for (const auto& q : p["tune"].items()) s.play.tunes.push_back({ float(q[0].num(0)), q[1].integer(-1) });
+        for (const auto& l : p["loud"].items()) {
+            s.play.loud.emplace_back();
+            const auto& x = l.items();
+            for (size_t i = 0; i + 1 < x.size(); i += 2) s.play.loud.back().push_back({ float(x[i].num(0)), float(x[i + 1].num(0)) });
+        }
+        const auto first = [](const auto& a, const auto& b) { return a.at < b.at; };
+        // (what is asked is in a bow's steps of velocity, a sixth of a decibel each: of others half as many)
+        for (int t = 0; t < s.nTracks; ++t) s.play.reach.push_back(bowedOnly(s.tracks[size_t(t)].patch) ? 1.f : .5f);
+        std::stable_sort(s.play.phrases.begin(), s.play.phrases.end(), first);
+        std::stable_sort(s.play.tunes.begin(), s.play.tunes.end(), first);
+        for (auto& l : s.play.loud) std::stable_sort(l.begin(), l.end(), first);
     }
     for (const auto& t : j["tables"].items()) {
         WaveSet w = waveSetFromJson(t);

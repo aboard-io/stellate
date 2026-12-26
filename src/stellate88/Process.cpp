@@ -1998,7 +1998,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             } else off = int(std::floor((pend[i].pos - p0) * sps));
             if (now) {
                 const Pending& e = pend[i];
-                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd, e.x, e.before };
+                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd, e.x, e.before, e.late };
                 ++nd;
                 pend[i] = pend[--numPending];
             } else ++i;
@@ -2063,7 +2063,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             rt.nextX = e.x;
             if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
             else {
-                rt.nextLen = e.len; rt.nextPos = e.pos;
+                rt.nextLen = e.len; rt.nextPos = e.pos - double(e.late);
                 noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
                 rt.nextLen = 0; rt.nextPos = -1;
             }

@@ -64,6 +64,7 @@ struct MNote {
     int16_t u = -1, lead = -1;  // the syllable it sings (Track::words; -1: the vowel before, carried on), its consonants' lead (ms)
     uint8_t rv = 64;            // its release velocity (section 57.3)
     int16_t x = -1;             // its curves (Track::exprs)
+    uint8_t j = 0;              // how a bow joins it (ScorePlayer.h Join)
     enum : uint8_t { G = 1, A = 2, FILL = 4, NOFILL = 8 };
 };
 struct NoteList {

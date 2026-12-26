@@ -1,0 +1,41 @@
+# The score player
+
+Stellate 88, December 2026
+
+A printed score leaves much to its players: who comes forward, how a phrase rises and falls, where it is given time. The library's scores used to be played exactly as counted, nearly every note as loud as the next. A song read from a score now says where its phrases are and who has the tune, and the engine plays them. The code is `src/stellate88/ScorePlayer.h`.
+
+## From the print
+
+`ui/os/doc/musicxml.js` is the only reader of MusicXML, for a file dropped on the page and for `tools/import_midi.mjs`. What the signs mean is in `ui/os/doc/score-marks.js`. It reads slurs, dots, tenuto, accents, `fz` and its relatives, dynamics, hairpins and their words, turns, trills, mordents, tremolos, rolled chords, grace notes, ties, `rit.` and fermatas, and repeats. A note printed hidden, there to hang a turn on, is not struck.
+
+`pizz.` and `arco` are not read yet, nor `con sord.`
+
+## How a note is joined to the last
+
+A note's `j` says what a bow does. It is written only for bowed parts, and only where the notes alone would not show it.
+
+| `j` | Meaning |
+| --- | --- |
+| 0 | As it lies: notes that touch are one stroke |
+| 1 | Under the slur, though they do not touch or are the same note |
+| 2 | A stroke of its own, though they touch |
+| 3 | A stroke of its own, lifted: a dot |
+
+## What the player adds
+
+A song's `play` holds `amount`, `phrases`, `tune` and `loud`. The place in every list is in sixteenths from the start.
+
+- **The tune.** The part that has it comes forward and the others go under. It changes hands over a beat.
+- **Phrases.** Each rises to its highest place and falls. The answer is a little louder than the question.
+- **Time.** All the players wait together at a phrase's end, a third to a half of a sixteenth, and longer at the last one.
+- **Long notes.** They follow the phrase while they are held. On the tune the hand rocks wider and sooner, and the bow is nearer the bridge.
+- **An even hand.** The violin's wood makes some notes jump out by up to 11 dB. The player leans less on those.
+- **Printed hairpins** on a held note are in `loud`. They are the print's, so they sound at any amount.
+
+SCORE PLAYER (`song.player`) turns it from 0 to 100. It stands at 50. At 0 the notes are played exactly as written.
+
+The amounts are in steps of velocity, and a bowed string gives a sixth of a decibel for each. Other instruments give more, so they are asked for half as many steps.
+
+## Checks
+
+`node tests/score-player.test.mjs` plays short lines on the violin. `node tests/note-files.test.mjs` reads small files. `node tests/scores.test.mjs` runs every score.

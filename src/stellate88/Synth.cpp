@@ -91,7 +91,7 @@ inline void envStep(OpState& s, const Env& e, int n, float leak, double sr) {
         const float sus = e.s / 100;
         s.env += (sus - s.env) * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, e.d * sr / 1000)));
     } else if (s.st == 4) {
-        s.env -= s.env * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, (s.fast ? 12 : e.r) * sr / 1000)));
+        s.env -= s.env * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, double(s.fast ? 12.f : std::max(e.r, s.ring)) * sr / 1000)));
         if (s.env < 2e-4f + leak) { s.env = 0; s.st = 0; s.done = true; }
     }
 }
@@ -324,8 +324,8 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
                o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_BUILT || o.type==OP_HAND;
     })))
         v.gesture = rt.performer.press(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,vi,note,v.vel,
-            bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,note), // (a line on a bow: one stroke, whatever string)
-            std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}),throwFor(t));
+            bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,note,uint8_t(flags>>NOTE_JOIN&3)), // (a line on a bow: one stroke, whatever string)
+            std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}),throwFor(t,flags));
     v.gesture.neck=neck;
     v.age = ++ageCount;
     rt.newestAge = v.age; ++rt.starts;
@@ -690,9 +690,9 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     TrackRt& rt = trk[size_t(v.t)];
     const uint64_t at = sampleClock + uint64_t(std::max(0, blockPos));
     const bool stroke = !v.held && bowedOnly(P); // (a bow back on a string that rings)
-    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, note);
+    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, note, uint8_t(flags >> NOTE_JOIN & 3));
     if (v.gesture.slot>=0)
-        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held || flows,v.gesture.hand>=0,throwFor(v.t));
+        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held || flows,v.gesture.hand>=0,throwFor(v.t,flags));
     v.note = note;
     v.posted = false;
     v.pitchTarget = keyPitch(v.t, note);
@@ -786,6 +786,10 @@ void Engine::release(Voice& v, bool fast) {
         if (singing && cur != nullptr && isSingingOp(patchOf(v).ops[size_t(i)])) continue;
         if (s.st && s.st < 4) s.st = 4;
         if (fast) s.fast = true;
+        // (a bow leaves the string ringing: BowPlayer.h)
+        const Patch& P = patchOf(v);
+        const Op& o = P.ops[size_t(i)];
+        s.ring = o.type == OP_PHYS && kind::bowedOf(o.wave) >= 0 ? bow::RING * std::min(1.f, P.player / 100) : 0.f;
         if (s.live != nullptr) s.live->setNote(0, v.vel); // (THE RACKS: the key let go, the design's GATE falls)
     }
     v.mst = 3;

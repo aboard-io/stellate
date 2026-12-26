@@ -14,6 +14,11 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual({ ...M.song.meter }, { num: 6, den: 8 }); assert.strictEqual(M.song.tracks[1].patterns[p].len, 12);
     assert(!C.when('song.meter', { den: 3 }));
   });
+  T['form: SCORE PLAYER is there for a score alone, from 0 to 100'] = () => go(() => {
+    assert(!C.when('song.player', {}));
+    const s = V.clone(M.song); s.play = { amount: 50, phrases: [0, 8, 16, 16], tune: [[0, 0]] }; V.setSong(s);
+    C.exec('song.player', { value: 80 }); assert.strictEqual(M.song.play.amount, 80); C.exec('song.player', { value: 300 }); assert.strictEqual(M.song.play.amount, 100);
+  });
   T['form: a transition\'s mix and amount want a transition'] = () => go(() => {
     assert.strictEqual(C.exec('section.txMix', { k: 0, value: 40 }), false);
     C.exec('section.transition', { k: 0, mode: 'BUILD' }); C.exec('section.txMix', { k: 0, value: 40 }); C.exec('section.txAmount', { k: 0, value: 140 });

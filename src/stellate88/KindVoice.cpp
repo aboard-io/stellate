@@ -39,12 +39,15 @@ kind::Lfo* Engine::kindLfo(const OpState& s, const Op& o, const Voice& v) {
 }
 
 // this track's dice (Touch.h), from the song's seed; and the note's place in the song and its length, as written
-Throw Engine::throwFor(int t) const {
+Throw Engine::throwFor(int t, int flags) const {
     const TrackRt& rt = trk[size_t(t)];
     const uint32_t seed = cur->song.seed;
     const float rate = float(std::max(1.0, double(bpm)) / 15);
-    return { hash32(seed, uint32_t(t), 0, 0x70C4u) | 1u, hash32(seed, uint32_t(t), 0, 0xBE11u) | 1u, std::fabs(rt.nextLen) / rate, rate, rt.nextPos };
+    return { hash32(seed, uint32_t(t), 0, 0x70C4u) | 1u, hash32(seed, uint32_t(t), 0, 0xBE11u) | 1u, std::fabs(rt.nextLen) / rate, rate, rt.nextPos,
+        rt.nextPos >= 0 ? leaning(t, rt.nextPos) : 0.f, uint8_t(flags >> NOTE_JOIN & 3) };
 }
+// what the score asks of a held note at a place in the song, in decibels (ScorePlayer.h)
+float Engine::leaning(int t, double pos) const { return cur->song.play.on && playing && mode == 1 ? cur->song.play.push(t, pos) : 0.f; }
 
 // Transfer differences from the unedited A profile, preserving its tuning,
 // player and native defaults. Per-note gestures are applied afterwards.
@@ -122,7 +125,7 @@ static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     const bool brass = o.type == OP_BRASS, pipes = o.type == OP_WIND && (o.wave == 16 || o.wave == 18 || o.wave == 25); // (a bag has no breath of its own)
     if (pipes) return;
     const bool pipe = o.type == OP_WIND && (o.wave >= 10 && o.wave <= 24 && o.wave != 17);       // (flutes: a thin breath whispers instead of singing softly, so they lean the other way)
-    float push = h.push + between(c);
+    float push = h.push + between(c) + c.lean;
     const float sure = std::clamp((c.vel - (pipe ? .42f : .2f)) * 2.5f, 0.f, 1.f); // (near its softest a pipe stops speaking: the breath only leans up)
     if (push < 0) push *= sure;
     c.vel = kind::clip(c.vel + [&](float d) { return d < 0 ? d * sure : d; }(k * (.12f + 1.05f * c.vel) * ((pipe ? .040f : .055f) * s.force - .025f * (weak - .35f))), .02f, 1);
@@ -151,11 +154,11 @@ static void reedsBy(kind::Ctl& c, const Op& o, const Performer& p, const touch::
     const float k = c.touch;
     const bool mouth = o.wave == 14 || o.wave == kind::PHYS_MELODICA || o.wave == kind::PHYS_MOUTH_ORGANS + 1;
     float push, cents;
-    if (mouth) { const touch::Held h = touch::held(s, time); push = h.push; cents = h.cents; }
+    if (mouth) { const touch::Held h = touch::held(s, time); push = h.push + c.lean; cents = h.cents; }
     else {
         const touch::Bellows b = p.bellows(c.now, c.sr);
         const touch::Held h = touch::held(s, time);
-        push = (o.wave == 13 ? 1.f : .45f) * b.push + .45f * h.push; cents = (b.in ? -.8f : .8f) - .5f * push; // (a reed blown harder is a little flat)
+        push = (o.wave == 13 ? 1.f : .45f) * b.push + .45f * h.push + c.lean; cents = (b.in ? -.8f : .8f) - .5f * push; // (a reed blown harder is a little flat)
     }
     c.pos = kind::clip(c.pos * dB(k * .8f * push), 0, 1);
     c.vel = kind::clip(c.vel + k * (.4f + .7f * c.vel) * (.075f * s.force - .03f * ((s.weak ? 1.f : 0.f) - .35f)), .02f, 1);
@@ -168,14 +171,16 @@ static void reedsBy(kind::Ctl& c, const Op& o, const Performer& p, const touch::
 static void bowedBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float time) {
     const float k = c.touch;
     touch::Held h = touch::held(s, time);
-    h.push += between(c);
+    h.push += between(c) + c.lean;
     c.vel = kind::clip(c.vel + k * (.4f + .7f * c.vel) * (.05f * s.force - .025f * ((s.weak ? 1.f : 0.f) - .35f)), .02f, 1);
     c.posY = kind::clip(c.posY + k * (.05f * s.place - .012f * h.push), 0, 1);
     if (!kind::sectionOf(o.wave)) c.bowMotion *= dB(k * .35f * h.push);
     c.pos = kind::clip(c.pos * dB(k * .5f * h.push), 0, 1);
     c.loose = k; c.wet = s.weak ? 1.f : 0.f;
     c.tilt = k * (.6f * h.push + 1.3f * s.hard - (s.weak ? .4f : 0.f) + 1.1f * bow::restless(s.dice ^ 0x2b5u, .9 * double(time)));
-    c.air = dB(k * .6f * h.push);
+    c.tilt += 2.5f * c.sings; // (the tune is played nearer the bridge)
+    const int which = kind::bowedOf(o.wave);
+    c.air = dB(k * .6f * h.push + c.scored * (which >= 0 && which < 4 ? bow::even(which, c.note) : 0.f));
 }
 static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g,
                     const Patch& patch,const float* lanes) {
@@ -190,6 +195,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
     const float time=c.now>g.start ? float((double(c.now-g.start))/c.sr) : 0;
     c.player=amount;
     c.previous=g.previous;
+    c.brisk=g.brisk();
     c.connection=amount*g.connection;
     const float dt=p.seconds(c.now,c.sr);
     const float movement=g.previous<0 ? 0.f : kind::clip(float(std::abs(c.note-g.previous))/9.f,0,1);
@@ -213,7 +219,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
     } else if (const int bowed=o.type==OP_PHYS ? kind::bowedOf(o.wave) : -1; bowed>=0) {
         c.posY=kind::clip(c.posY+.026f*touch,0,1);
         c.pos=kind::clip(c.pos*(1+.21f*fittedOnset(kind::bowedLike(bowed))+.035f*touch-.075f*c.shift),0,1);
-        const auto h=bow::hold(kind::bowedLike(bowed),c.note,c.vel,c.seed,c.clock,time,amount);
+        const auto h=bow::hold(kind::bowedLike(bowed),c.note,c.vel,c.seed,c.clock,time,amount,c.sings);
         c.bowMotion=h.speed;
         c.hz*=h.pitch;
     }
@@ -225,7 +231,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
         const float edge=std::min(path-float(pass),1-(path-float(pass)));
         const float steady=kind::bowedOf(o.wave)>=0 ? c.bowMotion : 1.f;
         c.bowMotion=steady*g.stroke*(pass%2 ? -1.f:1.f)*
-            (1-amount*(1-kind::clip(edge*45,0,1)));
+            (1-amount*(1-kind::clip(edge*45*(1+3.5f*g.brisk()),0,1)));
     }
     if (o.type==OP_BUILT || o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_PHYS) {
         const float onset=std::max(0.f,1-time*22);
@@ -408,6 +414,9 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
+        if (v.gesture.slot>=0 && !c.drum && playing && mode==1 && cur->song.play.on) {
+            c.sings=cur->song.play.sings(v.t,4*c.beat); c.scored=cur->song.play.amount;
+        }
         perform(c,o,rt.performer,v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
     }
@@ -456,6 +465,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
+        if (v.gesture.slot>=0 && c.held && !c.drum) c.lean=std::clamp(leaning(v.t,4*c.beat)-v.gesture.lean,-9.f,9.f);
         perform(c,o,rt.performer,v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
     }

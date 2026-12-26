@@ -253,7 +253,8 @@ void Engine::freshTake() {
 void Engine::play() {
     if (playing || cur == nullptr) return;
     playing = true;
-    if (warpTail) { warpTail = false; bpm = bpmGoal = bpmBase = cur->song.bpm; bpmRate = 0; }
+    // (the song starts at its own tempo, though it was put on in this very moment: it slid there from the last song's, for two seconds)
+    if (warpTail || (bpmHold <= 0 && !(host.valid && syncToHost.load(std::memory_order_relaxed)))) { warpTail = false; bpm = bpmGoal = bpmBase = cur->song.bpm; bpmRate = 0; }
     freshTake();
     if (mode == 1) enterLocatedBar();
     else queuedPreview = {};
@@ -536,6 +537,11 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         double at = stepPos(t, ks) + (double(x.t) - double(ks - k0)) * D;
         int vel = x.v;
         humanizeNote(S, t, k0, lay < 0 ? i : i + 4096 * (lay + 1), D, tr.human, at, vel); // (a layer's own dice)
+        // the score player (ScorePlayer.h): everyone waits together at a phrase's end, and each plays as loud as its part asks
+        const bool scored = S.play.on && mode == 1 && !drum;
+        const double written = at, late = scored ? S.play.late(at) : 0;
+        double end = at + double(x.len) * D;
+        if (scored) { vel = std::clamp(int(std::lround(float(vel) + S.play.lean(t, at))), 1, 127); end += S.play.late(end); at += late; }
         // the syllable it sings: its own, or (a choir part singing another track's words) the one sounding there when it
         // starts (the same one again: the vowel carried on)
         // its place in its chord, from the top (a part singing another track's words takes the same place's)
@@ -572,7 +578,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
                 if (rt.nSung > (1 << 20)) rt.nSung = 64 + (rt.nSung & 63);
             }
         }
-        int fl = x.flags & (MNote::G | MNote::A);
+        int fl = x.flags & (MNote::G | MNote::A) | (x.j << NOTE_JOIN);
         if (singing) { // (a note after a rest is a phrase's first: BREATH SYNC breathes in before it, the note started that much early)
             // (the style's own breath only where there is time for it: not before the transport's start)
             const double br = inhale > 0 ? before16(at - early, (180 + inhale * 2.2) / 1000) : 0;
@@ -588,9 +594,9 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         }
         const int before = numPending;
         schedule(at - early, ev::ON, t, x.n, vel, fl); // (a render shows the note on its step)
-        if (numPending > before) { Pending& e = pend[numPending - 1]; e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = float(double(x.len) * D) * (singing ? 1.f : -1.f); }
+        if (numPending > before) { Pending& e = pend[numPending - 1]; e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = float(double(x.len) * D) * (singing ? 1.f : -1.f); e.late = float(at - early - written); }
         if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
-        if (!drum && x.len > 0) { const int b2 = numPending; schedule(at + x.len * D - (warpOn ? 0 : 2 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) pend[numPending - 1].layer = int8_t(lay); }
+        if (!drum && x.len > 0) { const int b2 = numPending; schedule(end - (warpOn ? 0 : 2 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) pend[numPending - 1].layer = int8_t(lay); }
     }
 }
 

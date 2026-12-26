@@ -71,6 +71,7 @@ struct PluckState {
 };
 
 struct OpState {
+    float ring = 0;             // ms a string rings on after its bow has gone, if that is longer than RELEASE
     double ph[8] = {}, sp[8] = {}, prev[8] = {};
     double sm[8] = {}; // hard sync in unison: where each copy's own master is in its cycle
     float env = 0;

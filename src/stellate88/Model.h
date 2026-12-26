@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "ScorePlayer.h"
 #include "BowedModels.h"
 #include "Tracks.h"
 #include "SongLimits.h"
@@ -590,8 +591,9 @@ constexpr int maxOpMangles = 2, maxLayers = numOps;
 // g slide, a accent; u the syllable it sings (an index into Track::words, set when the song is read), lead how many ms
 // before the beat its consonants start (-1: as long as they are)
 // flam (JSON "f"): struck twice, a light stroke on the step and the note itself so many ms after it, at any tempo
+// j: how a bow joins it to the note before (ScorePlayer.h Join)
 // rv: its release velocity (JSON "rv", 0..127; 64 as a keyboard without one sends: section 57.3)
-struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; int16_t rule = -1; float flam = 0; }; // (x: its curves, Track::exprs; rule: its place in SubRules::notes when a SUB chooses if it plays, that SUB's index times 1024 added)
+struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0, j = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; int16_t rule = -1; float flam = 0; }; // (x: its curves, Track::exprs; rule: its place in SubRules::notes when a SUB chooses if it plays, that SUB's index times 1024 added)
 
 // speech (Phonemes.cpp): a segment is one Klatt target. kind: V vowel, G the glide of a diphthong, S semivowel,
 // N nasal, F fricative, C stop closure, B burst, A aspiration, P pause
@@ -1109,6 +1111,7 @@ struct Song {
     // the tempo curve (Tempo.h): curve, the points with the swell over them (SONG mode); lilt, the swell alone at the
     // song's tempo (no points, or a scene looping). Neither: the steady clock, and an older stepped map's `tempo`
     TempoMap curve, lilt;
+    ScorePlay play;              // the score player (ScorePlayer.h)
     double bpmAt(int bar) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= bar) b = t.second; else break; } return b; }
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
     std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)

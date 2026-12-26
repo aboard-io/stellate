@@ -106,6 +106,10 @@ struct Ctl {
     // the player's touch on this stroke (Touch.h), all of it nothing at PLAYER 0: dB by which each partial is its own; how much of
     // it is a split twin; how much the thing struck was still moving; seconds a chord's finger comes late; the dice it is thrown with
     float loose = 0, pairs = 0, wet = 0, late = 0; uint32_t dice = 1;
+    float brisk = 0;                   // how short a marked stroke is, 0..1 (Performer.h)
+    float lean = 0;                    // dB the score asks of the held note, since it began (ScorePlayer.h)
+    float scored = 0;                  // how much a player shapes the score, 0 none, 1 natural (ScorePlayer.h)
+    float sings = 0;                   // how much the score has this part sing here, 0 to 1 (ScorePlayer.h)
     float shakeWait = .25f, shakeRate = 1, shakeDeep = 1; // (a model's own vibrato: when, how fast, how deep)
     float tilt = 0;                    // the tone opened (dB over the third partial or so) by the mouth or the arm
     float touch = 0;                   // PLAYER as the touch reads it: 1 is a natural player, 0 none

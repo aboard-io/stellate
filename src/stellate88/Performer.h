@@ -3,6 +3,7 @@
 #pragma once
 #include "Maths.h"
 #include "GestureFit.h"
+#include "ScorePlayer.h"
 #include "Touch.h"
 #include <algorithm>
 #include <cmath>
@@ -48,6 +49,10 @@ struct Grip {
     }
 };
 struct Gesture {
+    float length=0, lean=0;     // (as it was thrown)
+    uint8_t join=0;
+    // how quickly the arm must be moving, 0 a long note .. 1 a short one: only where the score marks the strokes
+    float brisk() const {return join<2 || length<=0 ? 0.f : std::clamp((.7f-length)*2.5f,join==JOIN_STROKE ? .45f : 0.f,1.f);} // (a line played with separate bows still sings)
     touch::Stroke hit; // (what this stroke is like: Touch.h)
     int hand=-1, finger=-1;
     float phrase=0, reach=0;
@@ -63,7 +68,8 @@ struct Gesture {
 };
 // what a note brings the player: the dice of the track's hands and of its bellows, how many seconds it is written to last (0: not
 // known), sixteenths a second, and its place in the song in sixteenths (-1: a live note)
-struct Throw { uint32_t hands = 0, track = 1; float length = 0, rate = 8; double at = -1; };
+// lean: what the score asked of a held note there, dB (ScorePlayer.h)
+struct Throw { uint32_t hands = 0, track = 1; float length = 0, rate = 8; double at = -1; float lean = 0; uint8_t join = 0; };
 struct Performer {
     touch::Arm arm;
     uint32_t bellowsSeed = 1;
@@ -139,7 +145,9 @@ struct Performer {
         return now > changed ? float((double(now-changed))/sr) : 0.f;
     }
     // how long since the last key was let go, 0 while one is held; a stroke goes on over a gap no longer than a bow's lift
-    bool flows(uint64_t now,double sr,int pg,int key) const {
+    bool flows(uint64_t now,double sr,int pg,int key,uint8_t join=JOIN_ANY) const {
+        if (join>=JOIN_STROKE) return false;
+        if (join==JOIN_SLUR) return pg==sound && last>=0 && (held || seconds(now,sr)<=.35f);
         return pg==sound && last>=0 && key!=last && double(now-attack)>=.03*sr && (held || seconds(now,sr)<=.03f);
     }
     float air(float dt) const {
@@ -170,6 +178,7 @@ struct Performer {
             travel=0;
         }
         Gesture g;
+        g.length=dice.length; g.lean=dice.lean; g.join=dice.join;
         g.start=now; g.slot=slot; g.stroke=stroke; g.travel=travel;
         if (!fresh && !chord) {
             g.previous=last;
