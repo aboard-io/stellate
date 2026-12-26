@@ -2,7 +2,7 @@
 // the engines that render apart from the playing one (film, decks, an effect's picture) are given the same card.
 //   S88_ENGINE_DIR=build/wasm node tests/browser/run.mjs singer-card
 import assert from 'node:assert/strict';
-import { chromium, home } from './site.mjs';
+import { chromium, site } from './site.mjs';
 import { whole } from './room.mjs';
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -13,7 +13,7 @@ try {
   let his = 0;
   page.on('request', r => { his += r.url().endsWith('/singer-man.bin'); });
   await page.route('**/cards/singer.bin', r => gone ? r.fulfill({ status: 404, body: '' }) : r.continue());
-  await page.goto(home());
+  await page.goto(site); // (an empty song: in the demo she sings)
   await whole(page);
   assert.equal(await page.evaluate(async () => { await S88Web.banks(); return S88.herCard; }), undefined, 'no song has her: her card is not fetched');
 
