@@ -64,7 +64,9 @@ its replacement, built from nothing. Three designs were made apart and agreed on
   measures it so, and `render` then has it up in about a millisecond.
 - `f0` is not in the frames of a voice: it comes from the plan. `analyse` keeps the singer's beside them, as `f0`.
 - The harmonics' phases are not sent. They follow from `env` (the filter of that shape that rings the least).
-- A 16 kHz recording (slt) has nothing over 7.5 kHz. `vocoder.analyse.widen` makes up the rest from the last band
+- `analyse` holds the nearest level under the pitch, where no harmonic was heard: singing much lower than the
+  recording reads a guess there.
+- A 16 kHz recording (slt) has nothing over 7.5 kHz: `env` drops by 60 dB there, and the noise is silence. `vocoder.analyse.widen` makes up the rest from the last band
   heard. It is a guess: use it in both voices or in neither.
 
 In Python: `sys.path.insert(0, 'tools/sing')`, then `from vocoder import analyse, render, load, save`, and
@@ -77,3 +79,10 @@ from the middle of one sound to the middle of the next, chosen and joined) and *
 
 The owner hears the same phrases, in an unknown order: the old singer, joined, learned, and a real voice through the
 vocoder. If the real voice through the vocoder sounds silly, the vocoder goes and not the voice.
+
+### The ladder
+
+`python -I tools/sing/ladder/ladder.py` writes `build/sing/ladder`: one man and one woman (VocalSet) singing Row your
+boat, as recorded (a), through the vocoder (b), with our pitch (c), and with our timing too (d). The first step that
+sounds wrong is the layer that is wrong. Five of the speaker's sentences go as far as (b). Its numbers say how far
+each copy is from its recording, which is not the same as how it sounds.
